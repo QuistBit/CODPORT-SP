@@ -316,20 +316,13 @@ float AAS_Time( void ) {
 // Returns:					-
 // Changes Globals:		-
 //===========================================================================
-int AAS_LoadFiles( const char *mapname ) {
+static int AAS_LoadFiles( const char *mapname ) {
 	int errnum;
 	char aasfile[MAX_PATH];
-//	char bspfile[MAX_PATH];
 
 	strcpy( ( *aasworld ).mapname, mapname );
-	//NOTE: first reset the entity links into the AAS areas and BSP leaves
-	// the AAS link heap and BSP link heap are reset after respectively the
-	// AAS file and BSP file are loaded
+	// Clear the old entity links before replacing the navigation data.
 	AAS_ResetEntityLinks();
-	//
-
-	// load bsp info
-	AAS_LoadBSPFile();
 
 	//load the aas file
 	Com_sprintf( aasfile, MAX_PATH, "maps/%s.aas", mapname );
@@ -355,24 +348,23 @@ int AAS_LoadFiles( const char *mapname ) {
 int AAS_LoadMap( const char *mapname ) {
 	int errnum;
 	int i;
-	char this_mapname[256], intstr[4];
+	char this_mapname[256];
 	qboolean loaded = qfalse;
 	int missingErrNum = 0;     // TTimo: init
+
+	if ( !mapname ) {
+		return BLERR_NOERROR;
+	}
+
+	// The server supplies one BSP entity string shared by all AAS worlds.
+	AAS_LoadBSPFile();
 
 	for ( i = 0; i < MAX_AAS_WORLDS; i++ )
 	{
 		AAS_SetCurrentWorld( i );
 
-		strncpy( this_mapname, mapname, 256 );
-		strncat( this_mapname, "_b", 256 );
-		sprintf( intstr, "%i", i );
-		strncat( this_mapname, intstr, 256 );
+		Com_sprintf( this_mapname, sizeof( this_mapname ), "%s_b%d", mapname, i );
 
-		//if no mapname is provided then the string indexes are updated
-		if ( !mapname ) {
-			return 0;
-		} //end if
-		  //
 		( *aasworld ).initialized = qfalse;
 		//NOTE: free the routing caches before loading a new map because
 		// to free the caches the old number of areas, number of clusters
