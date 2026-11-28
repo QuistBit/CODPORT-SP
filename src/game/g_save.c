@@ -68,6 +68,8 @@ NOTE TTimo: see show_bug.cgi?id=434 for v17 -> v18 savegames
 */
 
 
+qboolean saveGamePending;
+
 vmCvar_t musicCvar;
 char musicString[MAX_STRING_CHARS];
 
@@ -260,6 +262,8 @@ typedef struct {
 #include "cod_step.h"
 #include "cod_jump_land.h"
 #include "g_func_decs.h" // declare all game functions
+
+static void G_EnableRenderingAfterLoad( gentity_t *ent );
 
 funcList_t funcList[] = {
 	#include "g_funcs.h"
@@ -1971,6 +1975,76 @@ qboolean G_SavePersistant( char *nextmap ) {
 	trap_FS_FCloseFile( f );
 
 	return qtrue;
+}
+
+static void G_EnableRenderingAfterLoad( gentity_t *ent ) {
+	trap_Cvar_Set( "cg_norender", "0" );
+	G_FreeEntity( ent );
+}
+
+void G_CheckPendingSaveGame( void ) {
+	char loading[4];
+	int loadMode;
+	gentity_t *player;
+
+	if ( !saveGamePending ) {
+		return;
+	}
+
+	trap_Cvar_Set( "cg_norender", "1" );
+	trap_Cvar_VariableStringBuffer( "savegame_loading", loading, sizeof( loading ) );
+	trap_Cvar_Set( "g_reloading", "1" );
+
+	loadMode = atoi( loading );
+	if ( loadMode ) {
+		trap_SetConfigstring( CS_SCREENFADE, va( "1 %i 1", level.time - 10 ) );
+		if ( !g_reloading.integer && loadMode == 2 ) {
+			trap_Cvar_Set( "g_reloading", "1" );
+		}
+	}
+
+	// Keep waiting while the legacy cast is spawning or the player is connecting.
+	if ( !AICast_AllCharactersSpawned() ) {
+		return;
+	}
+	player = AICast_FindEntityForName( "player" );
+	if ( !player || !player->client || player->client->pers.connected != CON_CONNECTED ) {
+		return;
+	}
+
+	if ( loadMode ) {
+		gentity_t *thinker;
+
+		trap_Cvar_Set( "savegame_loading", "0" );
+		saveGamePending = qfalse;
+		G_LoadGame( NULL );
+
+		thinker = G_Spawn();
+		thinker->nextthink = level.time + 200;
+		thinker->think = G_EnableRenderingAfterLoad;
+
+		trap_SetConfigstring( CS_SCREENFADE, va( "0 %i 750", level.time + 500 ) );
+		level.reloadPauseTime = level.time + 1100;
+		trap_SendServerCommand( -1, va( "snd_fade 1 %d", 2000 ) );
+
+		AICast_CastScriptThink();
+	} else {
+		cast_state_t *pcs;
+
+		G_LoadPersistant();
+		trap_Cvar_Set( "g_totalPlayTime", "0" );
+		trap_Cvar_Set( "g_attempts", "0" );
+		pcs = AICast_GetCastState( player->s.number );
+		pcs->totalPlayTime = 0;
+		pcs->lastLoadTime = 0;
+		pcs->attempts = 0;
+
+		saveGamePending = qfalse;
+		trap_SendServerCommand( -1, "rockandroll\n" );
+		level.reloadPauseTime = level.time + 1100;
+
+		AICast_CastScriptThink();
+	}
 }
 
 /*

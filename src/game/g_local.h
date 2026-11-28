@@ -1127,6 +1127,8 @@ int Cmd_WolfKick_f( gentity_t *ent );
 // Ridah
 
 // g_save.c
+extern qboolean saveGamePending;
+void G_CheckPendingSaveGame( void );
 qboolean G_SaveGame( char *username );
 void G_LoadGame( char *username );
 qboolean G_SavePersistant( char *nextmap );

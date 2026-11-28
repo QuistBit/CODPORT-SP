@@ -1530,8 +1530,6 @@ extern void AICast_SetFlameDamage ( int entNum , qboolean status ) ;
 extern qboolean AICast_NoFlameDamage ( int entNum ) ;
 extern void AICast_Activate ( int activatorNum , int entNum ) ;
 extern qboolean AICast_SolidsInBBox ( vec3_t pos , vec3_t mins , vec3_t maxs , int entnum , int mask ) ;
-extern void AICast_CheckLoadGame ( void ) ;
-extern void AICast_EnableRenderingThink ( gentity_t * ent ) ;
 extern void AICast_CastScriptThink ( void ) ;
 extern void AICast_DelayedSpawnCast ( gentity_t * ent , int castType ) ;
 extern void AIChar_AIScript_AlertEntity ( gentity_t * ent ) ;

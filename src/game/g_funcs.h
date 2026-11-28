@@ -1530,8 +1530,9 @@
 {"AICast_NoFlameDamage", (byte *)AICast_NoFlameDamage},
 {"AICast_Activate", (byte *)AICast_Activate},
 {"AICast_SolidsInBBox", (byte *)AICast_SolidsInBBox},
-{"AICast_CheckLoadGame", (byte *)AICast_CheckLoadGame},
-{"AICast_EnableRenderingThink", (byte *)AICast_EnableRenderingThink},
+/* Keep the named callbacks readable from legacy saves. */
+{"AICast_CheckLoadGame", (byte *)G_CheckPendingSaveGame},
+{"AICast_EnableRenderingThink", (byte *)G_EnableRenderingAfterLoad},
 {"AICast_CastScriptThink", (byte *)AICast_CastScriptThink},
 {"AICast_DelayedSpawnCast", (byte *)AICast_DelayedSpawnCast},
 {"AIChar_AIScript_AlertEntity", (byte *)AIChar_AIScript_AlertEntity},

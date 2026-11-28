@@ -43,7 +43,8 @@ struct cast_state_s;
 #define DANGER_CLIENTAIM    ( 1 << 1 )
 #define DANGER_FLAMES       ( 1 << 2 )
 
-extern qboolean saveGamePending;
+qboolean AICast_AllCharactersSpawned( void );
+void AICast_CastScriptThink( void );
 
 qboolean AICast_SameTeam( struct cast_state_s *cs, int enemynum );
 struct cast_state_s *AICast_GetCastState( int entitynum );

@@ -65,8 +65,6 @@ cast_state_t    *caststates;
 //number of characters
 int numcast;
 //
-qboolean saveGamePending;
-//
 // minimum time between thinks (maximum is double this)
 int aicast_thinktime;
 // maximum number of character thinks at once
@@ -475,7 +473,6 @@ void AICast_Init( void ) {
 
 	numcast = 0;
 	numSpawningCast = 0;
-	saveGamePending = qtrue;
 
 	trap_Cvar_Register( &aicast_debug, "aicast_debug", "0", 0 );
 	trap_Cvar_Register( &aicast_debugname, "aicast_debugname", "", 0 );
@@ -704,131 +701,8 @@ void AICast_CastScriptThink( void ) {
 	}
 }
 
-/*
-==================
-AICast_EnableRenderingThink
-==================
-*/
-void AICast_EnableRenderingThink( gentity_t *ent ) {
-	trap_Cvar_Set( "cg_norender", "0" );
-//		trap_S_FadeAllSound(1.0f, 1000);	// fade sound up
-	G_FreeEntity( ent );
-}
-
-/*
-==================
-AICast_CheckLoadGame
-
-  at the start of a level, the game is either saved, or loaded
-
-  we must wait for all AI to spawn themselves, and a real client to connect
-==================
-*/
-void AICast_CheckLoadGame( void ) {
-	char loading[4];
-	gentity_t *ent = NULL; // TTimo: VC6 'may be used without having been init'
-	qboolean ready;
-	cast_state_t *pcs;
-
-	// have we already done the save or load?
-	if ( !saveGamePending ) {
-		return;
-	}
-
-	// tell the cgame NOT to render the scene while we are waiting for things to settle
-	trap_Cvar_Set( "cg_norender", "1" );
-
-	trap_Cvar_VariableStringBuffer( "savegame_loading", loading, sizeof( loading ) );
-
-//	reloading = qtrue;
-	trap_Cvar_Set( "g_reloading", "1" );
-
-	if ( strlen( loading ) > 0 && atoi( loading ) != 0 ) {
-		// screen should be black if we are at this stage
-		trap_SetConfigstring( CS_SCREENFADE, va( "1 %i 1", level.time - 10 ) );
-
-//		if (!reloading && atoi(loading) == 2) {
-		if ( !( g_reloading.integer ) && atoi( loading ) == 2 ) {
-			// (SA) hmm, this seems redundant when it sets it above...
-//			reloading = qtrue;	// this gets reset at the Map_Restart() since the server unloads the game dll
-			trap_Cvar_Set( "g_reloading", "1" );
-		}
-
-		ready = qtrue;
-		if ( numSpawningCast != numcast ) {
-			ready = qfalse;
-		} else if ( !( ent = AICast_FindEntityForName( "player" ) ) ) {
-			ready = qfalse;
-		} else if ( !ent->client || ent->client->pers.connected != CON_CONNECTED ) {
-			ready = qfalse;
-		}
-
-		if ( ready ) {
-			trap_Cvar_Set( "savegame_loading", "0" ); // in-case it aborts
-			saveGamePending = qfalse;
-			G_LoadGame( NULL );     // always load the "current" savegame
-
-			// RF, spawn a thinker that will enable rendering after the client has had time to process the entities and setup the display
-			//trap_Cvar_Set( "cg_norender", "0" );
-			ent = G_Spawn();
-			ent->nextthink = level.time + 200;
-			ent->think = AICast_EnableRenderingThink;
-
-			// wait for the clients to return from faded screen
-			//trap_SetConfigstring( CS_SCREENFADE, va("0 %i 1500", level.time + 500) );
-			trap_SetConfigstring( CS_SCREENFADE, va( "0 %i 750", level.time + 500 ) );
-			level.reloadPauseTime = level.time + 1100;
-
-			// make sure sound fades up
-			trap_SendServerCommand( -1, va( "snd_fade 1 %d", 2000 ) );  //----(SA)	added
-
-			AICast_CastScriptThink();
-		}
-	} else {
-
-		ready = qtrue;
-		if ( numSpawningCast != numcast ) {
-			ready = qfalse;
-		} else if ( !( ent = AICast_FindEntityForName( "player" ) ) ) {
-			ready = qfalse;
-		} else if ( !ent->client || ent->client->pers.connected != CON_CONNECTED ) {
-			ready = qfalse;
-		}
-
-		// not loading a game, we must be in a new level, so look for some persistant data to read in, then save the game
-		if ( ready ) {
-			G_LoadPersistant();     // make sure we save the game after we have brought across the items
-
-			trap_Cvar_Set( "g_totalPlayTime", "0" );  // reset play time
-			trap_Cvar_Set( "g_attempts", "0" );
-			pcs = AICast_GetCastState( ent->s.number );
-			pcs->totalPlayTime = 0;
-			pcs->lastLoadTime = 0;
-			pcs->attempts = 0;
-
-			// RF, disabled, since the pregame menu turns this off after the button is pressed, this isn't
-			// required here
-			// RF, spawn a thinker that will enable rendering after the client has had time to process the entities and setup the display
-			//trap_Cvar_Set( "cg_norender", "0" );
-			//ent = G_Spawn();
-			//ent->nextthink = level.time + 200;
-			//ent->think = AICast_EnableRenderingThink;
-
-			saveGamePending = qfalse;
-
-			// wait for the clients to return from faded screen
-//			trap_SetConfigstring( CS_SCREENFADE, va("0 %i 1500", level.time + 500) );
-//			trap_SetConfigstring( CS_SCREENFADE, va("0 %i 750", level.time + 500) );
-			// (SA) send a command that will be interpreted for both the screenfade and any other effects (music cues, pregame menu, etc)
-
-// briefing menu will handle transition, just set a cvar for it to check for drawing the 'continue' button
-			trap_SendServerCommand( -1, "rockandroll\n" );
-
-			level.reloadPauseTime = level.time + 1100;
-
-			AICast_CastScriptThink();
-		}
-	}
+qboolean AICast_AllCharactersSpawned( void ) {
+	return numSpawningCast == numcast;
 }
 
 /*

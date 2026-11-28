@@ -1101,8 +1101,6 @@ void G_RegisterCvars( void ) {
 	level.warmupModificationCount = g_warmup.modificationCount;
 }
 
-extern void AICast_CastScriptThink( void ) ;
-
 /*
 =================
 G_UpdateCvars
@@ -1403,6 +1401,7 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	if ( g_gametype.integer == GT_SINGLE_PLAYER ) {
 		char s[10];
 
+		saveGamePending = qtrue;
 		// Ridah, initialize cast AI system
 		// DHM - Nerve :: Moved this down so that it only happens in SinglePlayer games
 		AICast_Init();
@@ -2567,12 +2566,9 @@ static int G_RunFrameSliceImpl(int levelTime,int budgetMs) {
 		level.previousTime = level.time;
 		level.time = levelTime;
 
-		// Ridah, check for loading a save game
 		if ( g_gametype.integer == GT_SINGLE_PLAYER ) {
-			extern void AICast_CheckLoadGame( void );
-			AICast_CheckLoadGame();
+			G_CheckPendingSaveGame();
 		}
-		// done.
 
 		// get any cvar changes
 		G_UpdateCvars();
