@@ -109,6 +109,9 @@ static int GscCampaignLane47(void){
  return C1CP47_Lane(&gscCampaignOwner47,G_Cod1EntityMapEpoch(),
   g_gametype.integer==GT_SINGLE_PLAYER,G_Cod1MapEntities(),level.restarted);
 }
+int G_Cod1GscNativeCampaignActive(void){
+ return GscCampaignLane47()==1;
+}
 int G_Cod1GscFeature47(c1cp47Feature feature){
  return C1CP47_LaneInteger(GscCampaignLane47(),gscCampaignOwner47.profile,feature,trap_Cvar_VariableIntegerValue);
 }

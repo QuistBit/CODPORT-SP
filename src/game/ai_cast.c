@@ -701,6 +701,10 @@ void AICast_CastScriptThink( void ) {
 	}
 }
 
+qboolean AICast_HasMapCharacters( void ) {
+	return numSpawningCast != 0 || numcast != 0;
+}
+
 qboolean AICast_AllCharactersSpawned( void ) {
 	return numSpawningCast == numcast;
 }

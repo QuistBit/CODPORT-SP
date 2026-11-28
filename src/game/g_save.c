@@ -32,7 +32,9 @@ If you have questions concerning this license or the applicable additional terms
  */
 
 #include "../game/g_local.h"
+#include "g_cod1_campaign_api47.h"
 #include "g_cod1_gsc_test.h"
+#include "g_cod1_entity_host.h"
 #include "g_cod1_player_lifetime.h"
 #include "g_cod1_author_fog.h"
 #include "../game/bg_cod1_actor_runtime.h"
@@ -1982,6 +1984,37 @@ static void G_EnableRenderingAfterLoad( gentity_t *ent ) {
 	G_FreeEntity( ent );
 }
 
+static gentity_t *G_PendingSavePlayer( int loadMode ) {
+	gentity_t *player;
+
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+	/* The native campaign uses the completed local ClientBegin receipt.
+	 * Mixed maps with scheduled RTCW characters use the legacy wait. */
+	if ( !loadMode && G_Cod1GscNativeCampaignActive() && !AICast_HasMapCharacters() ) {
+		GscEntityRef ref;
+		cod1PlayerLifetime_t completion;
+
+		player = &g_entities[0];
+		if ( !G_Cod1EntityCapture( player, &ref ) ||
+			 !G_Cod1PlayerLifetimeRead( &ref, &completion ) ) {
+			return NULL;
+		}
+		return player;
+	}
+#else
+	(void)loadMode;
+#endif
+
+	if ( !AICast_AllCharactersSpawned() ) {
+		return NULL;
+	}
+	player = AICast_FindEntityForName( "player" );
+	if ( !player || !player->client || player->client->pers.connected != CON_CONNECTED ) {
+		return NULL;
+	}
+	return player;
+}
+
 void G_CheckPendingSaveGame( void ) {
 	char loading[4];
 	int loadMode;
@@ -2003,12 +2036,8 @@ void G_CheckPendingSaveGame( void ) {
 		}
 	}
 
-	// Keep waiting while the legacy cast is spawning or the player is connecting.
-	if ( !AICast_AllCharactersSpawned() ) {
-		return;
-	}
-	player = AICast_FindEntityForName( "player" );
-	if ( !player || !player->client || player->client->pers.connected != CON_CONNECTED ) {
+	player = G_PendingSavePlayer( loadMode );
+	if ( !player ) {
 		return;
 	}
 
