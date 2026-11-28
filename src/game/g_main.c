@@ -36,6 +36,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "g_cod1_gsc_test.h"
 #include "g_cod1_author_fog.h"
 #include "g_cod1_entity_host.h"
+#include "g_cod1_player_lifetime.h"
 #include "gsc_host/g_cod1_frame_profile35.h"
 #include "bg_cod1_weapon_io.h"
 #include "bg_cod1_inventory.h"
@@ -1101,6 +1102,15 @@ void G_RegisterCvars( void ) {
 	level.warmupModificationCount = g_warmup.modificationCount;
 }
 
+static gentity_t *G_PregamePlayer( void ) {
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+	if ( G_Cod1GscNativeCampaignActive() && !AICast_HasMapCharacters() ) {
+		return G_Cod1CompletedLocalPlayer();
+	}
+#endif
+	return AICast_FindEntityForName( "player" );
+}
+
 /*
 =================
 G_UpdateCvars
@@ -1127,11 +1137,9 @@ void G_UpdateCvars( void ) {
 					remapped = qtrue;
 				}
 
-				// check for changed values for particular cvars
-				if ( !Q_stricmp( cv->cvarName, "g_playerStart" ) ) {
-					gentity_t *player;
-					player = AICast_FindEntityForName( "player" );
-					if ( player && cv->vmCvar->integer ) {
+				if ( cv->vmCvar == &g_playerStart && g_playerStart.integer ) {
+					gentity_t *player = G_PregamePlayer();
+					if ( player ) {
 						char filename[MAX_QPATH];
 						char mapname[MAX_QPATH];
 

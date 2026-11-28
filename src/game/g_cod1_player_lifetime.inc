@@ -173,6 +173,14 @@ int G_Cod1PlayerLifetimeRead(const GscEntityRef*input,cod1PlayerLifetime_t*out){
     Cod1PlayerLifeOverlap(out,sizeof(*out),&level,sizeof(level)))return 0;
  ref=*input;r=Cod1PlayerLifeCompleted(&ref);if(!r)return 0;*out=r->receipt;return 1;
 }
+gentity_t *G_Cod1CompletedLocalPlayer( void ) {
+ GscEntityRef ref;
+
+ if ( !G_Cod1EntityCapture( &g_entities[0], &ref ) || !Cod1PlayerLifeCompleted( &ref ) ) {
+  return NULL;
+ }
+ return &g_entities[0];
+}
 int G_Cod1PlayerLifetimeSameCompleted(const cod1PlayerLifetime_t*input){
  cod1PlayerLifetime_t q;C1PlayerLife*r;
  if(!input)return 0;q=*input;r=Cod1PlayerLifeCompleted(&q.entity);
