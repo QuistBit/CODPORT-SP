@@ -568,6 +568,16 @@ qboolean G_Script_ScriptRun( gentity_t *ent ) {
 	//if (!g_scripts.integer)
 	//	return qtrue;
 
+    /* Native CoD SP maps do not load RTCW entity script resources. Keep
+     * the old no-event state transition, without a per-entity debug syscall.
+     * A populated legacy event table always retains the original evaluator. */
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+    if ( g_gametype.integer == GT_SINGLE_PLAYER && G_Cod1MapEntities() &&
+         !level.scriptEntity && !ent->scriptEvents ) {
+        ent->scriptStatus.scriptEventIndex = -1;
+        return qtrue;
+    }
+#endif
 	trap_Cvar_Update( &g_scriptDebug );
 
 	if ( !ent->scriptEvents ) {

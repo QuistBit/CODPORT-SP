@@ -1142,6 +1142,24 @@ void G_SpawnEntitiesFromString( void ) {
     G_Cod1GscCampaignMapProfile();
 	G_Cod1MapSpawnBegin(probedMap47);
     G_Cod1GscCampaignObserve47(probedMap47);
+    /* RTCW script formats are not a second authority on native CoD SP maps.
+     * The format probe above is fresh for every GAME_INIT, including restart.
+     * Keep the legacy cast allocation and shared entity code for now. */
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+    if ( g_cod1MapEntities && g_gametype.integer == GT_SINGLE_PLAYER ) {
+        level.scriptAI = NULL;
+        level.scriptEntity = NULL;
+        trap_Cvar_Register( &g_scriptDebug, "g_scriptDebug", "0", 0 );
+        trap_Cvar_Set( "ai_scriptName", "" );
+        trap_Cvar_Set( "g_scriptName", "" );
+        G_Printf( "[OPT_R57A] native BSP59 SP: RTCW .ai and .script loaders bypassed\n" );
+    } else
+#endif
+    {
+        extern void AICast_ScriptLoad( void );
+        if ( g_gametype.integer == GT_SINGLE_PLAYER ) AICast_ScriptLoad();
+        G_Script_ScriptLoad();
+    }
 	G_Cod1SpawnerMapBegin();
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 	Cod1NodeRegistryBegin();

@@ -1408,7 +1408,7 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 		AICast_Init();
 		// done.
 
-		AICast_ScriptLoad();
+		/* Legacy script resources are selected after the BSP format probe. */
 
 		trap_Cvar_VariableStringBuffer( "g_missionStats", s, sizeof( s ) );
 		if ( strlen( s ) < 1 ) {
@@ -1421,8 +1421,7 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 		}
 		trap_Cvar_Set( "cg_yougotMail", "0" );
 	}
-	G_Script_ScriptLoad();
-	// done.
+	// Legacy script loading now belongs to the map-format route in g_spawn.c.
 
 	// reserve some spots for dead player bodies
 	InitBodyQue();
