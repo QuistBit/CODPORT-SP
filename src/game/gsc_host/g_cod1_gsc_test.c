@@ -56,6 +56,7 @@
 #error R76 requires the existing direct-fog game/cgame/renderer build profile
 #endif
 #include "../g_local.h"
+#include "../g_cod1_load_profile.h"
 #include "../g_cod1_entity_host.h"
 #include "g_cod1_frame_profile35.h"
 #include "g_cod1_campaign_config47.h"
@@ -1903,6 +1904,16 @@ admit_program:
 }
 static void GscTestStartPrepared(int levelTime){
     char error[GSC_SESSION_ERROR_CAP]={0};int started;
+    cod1LoadProfile_t startupProfile;
+    char profileMap[MAX_QPATH];
+
+    startupProfile.enabled = qfalse;
+    if ( gscTestClientStartup.phase == 2 ) {
+        Cod1LoadProfileBegin( &startupProfile );
+        if ( startupProfile.enabled ) {
+            trap_Cvar_VariableStringBuffer( "mapname", profileMap, sizeof( profileMap ) );
+        }
+    }
     if(gscTestGraph.selected){
         if(!gscTestGraph.published||!GscTestGraphCurrent(1)||(!gscTestGraph.probe&&gscTestClientStartup.phase!=2)){G_Printf("[GSC R110] later startup requires current graph and exact continuation owner\n");GscTestDrop();GscTestLeave();return;}
         gscTestGraph.started=1;
@@ -1954,8 +1965,13 @@ static void GscTestStartPrepared(int levelTime){
     }
     {cod1LocalizedStartup_t scope;int scoped=gscTestClientStartup.phase==2,ended=1;uint64_t serial=gscTestClientStartup.serial;
     if(scoped&&!GscTestClientStartupBegin(&scope)){G_Printf("[GSC R104] connected startup scope refused\n");GscTestDrop();GscTestLeave();return;}
-    started = GscMapItemBegin(error,sizeof(error)) && GscTestGraphExecuteItems(error,sizeof(error)) && gsc_session_start(gscTestSession, gscTestId, (int64_t)levelTime,
-                           error, sizeof(error));
+    Cod1LoadProfileMark( &startupProfile, "scene_setup" );
+    started = GscMapItemBegin(error,sizeof(error)) && GscTestGraphExecuteItems(error,sizeof(error));
+    Cod1LoadProfileMark( &startupProfile, "prepared_items" );
+    if ( started ) {
+        started = gsc_session_start(gscTestSession, gscTestId, (int64_t)levelTime, error, sizeof(error));
+        Cod1LoadProfileMark( &startupProfile, "session_start" );
+    }
     if(started && gscTestCarbine.selected)
         started=GscTestRegisterPlacedWeapons(error,sizeof(error));
     if(scoped){scope.operation=COD1_LOCALIZED_STARTUP_END;ended=trap_Cod1LocalizedStartup(&scope);
@@ -1989,6 +2005,10 @@ static void GscTestStartPrepared(int levelTime){
 #endif
     G_Printf("[GSC R77] started at game time %dms\n", levelTime);
     GscTestCheckCompleted(); GscTestLeave();
+    Cod1LoadProfileMark( &startupProfile, "startup_finalize" );
+    if ( startupProfile.enabled ) {
+        Cod1LoadProfileReport( &startupProfile, "gsc_client_start", profileMap );
+    }
 }
 
 /* New-map configuration precedes actor census, DATA capture and all script

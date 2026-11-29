@@ -278,6 +278,8 @@ static int Cod1ActorPrefixRun(void *user,const GscActorBootstrapServices *servic
     cod1ActorEntityHookPhaseResult_t hooks;cod1ActorPlacedAitypeEntryRequest_t request;
     cod1ActorPlacedEntryResult_t result;cod1ActorLeaseSnapshot_t actor;
     GscActorBootstrapServices api;uint64_t epoch,receipt;uint32_t i,j;int ok=0;
+    cod1LoadProfile_t actorProfile;
+    char profileMap[MAX_QPATH];
     (void)user;
     if(Cod1ActorPrefixPrivate(error,size)||Cod1AiOverlap(services,services?sizeof(*services):0,error,size))return 0;
     if(!services||!services->current||services->current(services->context)!=1||cod1ActorPrefixBusy||
@@ -293,6 +295,10 @@ static int Cod1ActorPrefixRun(void *user,const GscActorBootstrapServices *servic
     for(i=0;i<cod1AiDomain.spawnerRows;++i)entities.entities[entities.count++]=cod1AiDomainSpawners[i].entity;
     for(i=1;i<entities.count;++i){GscEntityRef ref=entities.entities[i];j=i;
         while(j&&entities.entities[j-1].slot>ref.slot){entities.entities[j]=entities.entities[j-1];--j;}entities.entities[j]=ref;}
+    Cod1LoadProfileBegin( &actorProfile );
+    if ( actorProfile.enabled ) {
+        trap_Cvar_VariableStringBuffer( "mapname", profileMap, sizeof( profileMap ) );
+    }
     cod1ActorPrefixBusy=1;cod1ActorPrefix.entryAttempted=1;
     /* Original initial construction precedes export2 preparation and export7
      * entity hooks. The graph phase itself remains a separate integration gate. */
@@ -300,6 +306,7 @@ static int Cod1ActorPrefixRun(void *user,const GscActorBootstrapServices *servic
     if(!G_Cod1ActorRunEntityHookPhaseViaServices(&api,&entities,&hooks,error,size)){ok=0;goto done;}
     cod1ActorPrefix.hookCount=hooks.hookCount;
     if(!hooks.phaseInvoked||!hooks.allReturned){ok=0;Cod1ActorPrefixFail(error,size,"constructed-cohort hooks did not return");goto done;}
+    Cod1LoadProfileMark( &actorProfile, "entity_hooks" );
     for(i=0;i<cod1ActorPrefix.placedRows;i++){
         cod1ActorBootstrapRow_t*row=&cod1ActorPrefix.rows[i];GscEntityScriptRun entry;cod1ActorLease_t lease=row->lease;
         if(!Cod1ActorPrefixCurrent(receipt)||api.current(api.context)!=1){ok=0;goto done;}
@@ -330,6 +337,7 @@ static int Cod1ActorPrefixRun(void *user,const GscActorBootstrapServices *servic
         }
         ++cod1ActorPrefix.returnedRows;
     }
+    Cod1LoadProfileMark( &actorProfile, "placed_aitype_init" );
     if(api.placed_cohort){int completed;
      if(!api.postcohort_node_owners||cod1ActorLate.armed){ok=0;Cod1ActorPrefixFail(error,size,"post-cohort requires its unused native pending frame");goto done;}
      memset(&cod1ActorLate,0,sizeof(cod1ActorLate));cod1ActorLate.armed=1;cod1ActorLate.service=api.context;
@@ -340,6 +348,7 @@ static int Cod1ActorPrefixRun(void *user,const GscActorBootstrapServices *servic
      if(epoch!=cod1ActorPrefix.epoch||receipt!=cod1ActorPrefix.receipt){ok=0;goto done;}
      if(!ok||!completed){ok=0;Cod1ActorPrefixFail(error,size,"post-cohort actual late native owner phase refused");goto done;}
      G_Printf("[Training startup] completed late path scan after %u placed actors\n",cod1ActorPrefix.returnedRows);
+     Cod1LoadProfileMark( &actorProfile, "postcohort" );
     }
     ok=Cod1ActorPrefixAccounting(epoch)&&api.current(api.context)==1&&
         cod1ActorPrefix.returnedRows==cod1ActorPrefix.placedRows;
@@ -355,7 +364,12 @@ done:
         cod1ActorPrefix.runComplete=0;cod1AiDomain.complete=0;
         if(error&&size&&error[0])Cod1ActorPrefixFail(NULL,0,error);
     }
-    cod1ActorPrefixBusy=0;return ok;
+    cod1ActorPrefixBusy=0;
+    Cod1LoadProfileMark( &actorProfile, ok ? "actor_finalize" : "refused" );
+    if ( actorProfile.enabled ) {
+        Cod1LoadProfileReport( &actorProfile, "gsc_actor_start", profileMap );
+    }
+    return ok;
 }
 static int Cod1ActorPrefixAddModuleName(GscSessionActorBootstrapHost *host,const char *name){
     size_t n;uint32_t i;
