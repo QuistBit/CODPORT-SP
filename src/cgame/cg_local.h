@@ -1609,6 +1609,7 @@ typedef struct {
 	float scrFadeAlpha, scrFadeAlphaCurrent;
 	int scrFadeStartTime;
 	int scrFadeDuration;
+	qboolean scrFadeIsPregame;
 
 	// media
 	cgMedia_t media;

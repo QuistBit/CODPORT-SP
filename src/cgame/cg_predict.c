@@ -743,8 +743,9 @@ void CG_PredictPlayerState( void ) {
 			cg_pmove.cmd.serverTime = ( ( cg_pmove.cmd.serverTime + pmove_msec.integer - 1 ) / pmove_msec.integer ) * pmove_msec.integer;
 		}
 
-		// RF, if waiting for mission stats to go, ignore all input
-		if ( ( cgs.scrFadeAlphaCurrent ) || cg_norender.integer ) {
+		// The CoD pregame overlay can still fade after the local server releases input.
+		if ( cg_norender.integer || ( cgs.scrFadeAlphaCurrent &&
+			 ( !cgs.scrFadeIsPregame || cg_reloading.integer || cg.cameraMode ) ) ) {
 			cg_pmove.cmd.buttons = 0;
 			cg_pmove.cmd.forwardmove = 0;
 			cg_pmove.cmd.rightmove = 0;

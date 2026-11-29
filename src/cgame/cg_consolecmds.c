@@ -327,7 +327,11 @@ static void CG_Camera_f( void ) {
  * Ordinary fade remains unchanged; an already owned opaque script HUD
  * supplies its own original alpha/clock instead of an extra RTCW overlay. */
 static void CG_Cod1PregameStart_f(void) {
-    CG_Fade(0,0,0,0,cg.time,CG_Cod1HudElementsOwnsPregameFade()?0:3000);
+	int duration = CG_Cod1HudElementsOwnsPregameFade() ? 0 : 3000;
+
+	CG_Fade( 0, 0, 0, 0, cg.time, duration );
+	cgs.scrFadeIsPregame = duration && cgs.cod1MapEntities &&
+		cgs.gametype == GT_SINGLE_PLAYER && cgs.localServer;
 }
 
 static void CG_Fade_f( void ) {
