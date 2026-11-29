@@ -270,8 +270,7 @@ int AAS_StartFrame( float time ) {
 		AAS_SetCurrentWorld( i );
 
 		( *aasworld ).time = time;
-		//invalidate the entities
-		AAS_InvalidateEntities();
+		AAS_InvalidateEntities( qfalse );
 		//initialize AAS
 		AAS_ContinueInit( time );
 		//
@@ -421,8 +420,8 @@ int AAS_Setup( void ) {
 		FreeMemory( ( *aasworld ).entities );
 	}
 	( *aasworld ).entities = (aas_entity_t *) GetClearedHunkMemory( ( *aasworld ).maxentities * sizeof( aas_entity_t ) );
-	//invalidate all the entities
-	AAS_InvalidateEntities();
+	// Initialize slot numbers for the new table and clear old validity state.
+	AAS_InvalidateEntities( qtrue );
 
 	//force some recalculations
 	//LibVarSet("forceclustering", "1");			//force clustering calculation

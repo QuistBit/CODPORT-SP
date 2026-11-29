@@ -56,6 +56,9 @@ extern aas_t aasworlds[MAX_AAS_WORLDS];
 
 aas_t *defaultaasworld = aasworlds;
 
+/* The entity info table is shared by both routing worlds. */
+static qboolean aasEntityInfoDirty;
+
 //FIXME: these might change
 enum {
 	ET_GENERAL,
@@ -108,6 +111,7 @@ int AAS_UpdateEntity( int entnum, bot_entitystate_t *state ) {
 	ent->i.number = entnum;
 	//updated so set valid flag
 	ent->i.valid = qtrue;
+	aasEntityInfoDirty = qtrue;
 	//link everything the first frame
 
 	if ( ( *defaultaasworld ).numframes == 1 ) {
@@ -323,8 +327,13 @@ void AAS_ResetEntityLinks( void ) {
 // Returns:					-
 // Changes Globals:		-
 //===========================================================================
-void AAS_InvalidateEntities( void ) {
+void AAS_InvalidateEntities( qboolean force ) {
 	int i;
+
+	if ( !force && !aasEntityInfoDirty ) {
+		return;
+	}
+	aasEntityInfoDirty = qfalse;
 	for ( i = 0; i < ( *defaultaasworld ).maxentities; i++ )
 	{
 		( *defaultaasworld ).entities[i].i.valid = qfalse;

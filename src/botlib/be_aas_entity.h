@@ -36,8 +36,8 @@ If you have questions concerning this license or the applicable additional terms
  *****************************************************************************/
 
 #ifdef AASINTERN
-//invalidates all entity infos
-void AAS_InvalidateEntities( void );
+// Clears published entity info validity. Setup forces initialization of slot numbers.
+void AAS_InvalidateEntities( qboolean force );
 //resets the entity AAS and BSP links (sets areas and leaves pointers to NULL)
 void AAS_ResetEntityLinks( void );
 //updates an entity
