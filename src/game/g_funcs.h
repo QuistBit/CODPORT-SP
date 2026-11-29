@@ -629,8 +629,6 @@
 {"G_Script_EventMatch_StringEqual", (byte *)G_Script_EventMatch_StringEqual},
 {"G_LoadPersistant", (byte *)G_LoadPersistant},
 {"G_SavePersistant", (byte *)G_SavePersistant},
-{"PersReadCastState", (byte *)PersReadCastState},
-{"PersWriteCastState", (byte *)PersWriteCastState},
 {"PersReadEntity", (byte *)PersReadEntity},
 {"PersWriteEntity", (byte *)PersWriteEntity},
 {"PersReadClient", (byte *)PersReadClient},

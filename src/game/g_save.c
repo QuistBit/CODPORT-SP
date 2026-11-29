@@ -235,14 +235,6 @@ static persField_t gclientPersFields[] = {
 	{0, 0}
 };
 
-static persField_t castStatePersFields[] = {
-	// TODO: will we be transporting AI's between levels?
-	// FIXME: if so, we can't save strings in here, so how are we going to create the new AI
-	// in the next level, with all his strings and pointers attached?
-	{0, 0}
-};
-
-
 //.......................................................................................
 // this stores all functions in the game code
 typedef struct {
@@ -1878,38 +1870,6 @@ void PersReadEntity( fileHandle_t f, gentity_t *cl ) {
 
 /*
 ===============
-PersWriteCastState
-===============
-*/
-void PersWriteCastState( fileHandle_t f, cast_state_t *cs ) {
-	persField_t *field;
-
-	// save the fields
-	for ( field = castStatePersFields ; field->len ; field++ )
-	{   // write the block
-		G_SaveWrite( ( void * )( (byte *)cs + field->ofs ), field->len, f );
-	}
-}
-
-/*
-===============
-PersReadCastState
-===============
-*/
-void PersReadCastState( fileHandle_t f, cast_state_t *cs ) {
-	persField_t *field;
-
-	// read the fields
-	for ( field = castStatePersFields ; field->len ; field++ )
-	{   // read the block
-		trap_FS_Read( ( void * )( (byte *)cs + field->ofs ), field->len, f );
-	}
-}
-
-//=========================================================
-
-/*
-===============
 G_SavePersistant
 
   returns qtrue if successful
@@ -1948,9 +1908,6 @@ qboolean G_SavePersistant( char *nextmap ) {
 
 	// write out the client structure
 	PersWriteClient( f, &level.clients[0] );
-
-	// write out the cast_state structure
-	PersWriteCastState( f, AICast_GetCastState( 0 ) );
 
 	trap_FS_FCloseFile( f );
 
@@ -2111,9 +2068,6 @@ void G_LoadPersistant( void ) {
 	G_Cod1PlayerLifetimeActivity( &g_entities[0] );
 	PersReadClient( f, &level.clients[0] );
 	G_Cod1PlayerLifetimeActivity( &g_entities[0] );
-
-	// read the cast_state structure
-	PersReadCastState( f, AICast_GetCastState( 0 ) );
 
 	trap_FS_FCloseFile( f );
 

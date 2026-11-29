@@ -629,8 +629,6 @@ extern qboolean G_Script_EventMatch_IntInRange ( g_script_event_t * event , char
 extern qboolean G_Script_EventMatch_StringEqual ( g_script_event_t * event , char * eventParm ) ;
 extern void G_LoadPersistant ( void ) ;
 extern qboolean G_SavePersistant ( char * nextmap ) ;
-extern void PersReadCastState ( fileHandle_t f , cast_state_t * cs ) ;
-extern void PersWriteCastState ( fileHandle_t f , cast_state_t * cs ) ;
 extern void PersReadEntity ( fileHandle_t f , gentity_t * cl ) ;
 extern void PersWriteEntity ( fileHandle_t f , gentity_t * ent ) ;
 extern void PersReadClient ( fileHandle_t f , gclient_t * cl ) ;
