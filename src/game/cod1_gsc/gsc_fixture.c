@@ -491,16 +491,23 @@ static int find_builtin(const char *name) {
 }
 /* Only the selected R91 policy accepts the authored utility spelling. Exact
  * local declarations still win over this additional spelling. */
-static int program_builtin(const GscProgram *g,const char *name,int owner) {
-    int builtin=find_builtin(name),n;
+static int program_builtin_for_local(const GscProgram *g,const char *name,int local_target) {
+    int builtin,n;
     if(g->names_syntax) {
-        if(owner>=0&&find_func(g,owner,name)>=0)return -1;
+        if(local_target>=0)return -1;
         for(n=0;n<BUILTIN_COUNT;n++)if(callable_name_equal(g,name,builtins[n].name))return n;
         return -1;
     }
-    if(builtin<0&&g->controls_mode&&!strcmp(name,"isDefined")&&
-       (owner<0||find_func(g,owner,name)<0))builtin=find_builtin("isdefined");
+    builtin=find_builtin(name);
+    if(builtin<0&&g->controls_mode&&!strcmp(name,"isDefined")&&local_target<0)
+        builtin=find_builtin("isdefined");
     return builtin;
+}
+static int program_builtin(const GscProgram *g,const char *name,int owner) {
+    int local_target=-1;
+    if(owner>=0&&(g->names_syntax||(g->controls_mode&&!strcmp(name,"isDefined"))))
+        local_target=find_func(g,owner,name);
+    return program_builtin_for_local(g,name,local_target);
 }
 static int control_field_equal(const char *a,const char *b) {
     unsigned char ca,cb;
@@ -3368,33 +3375,33 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
             continue;
         }
         if(i->kind!=I_CALL&&i->kind!=I_THREAD)continue;
-        builtin=i->kind==I_CALL&&!i->module[0]?program_builtin(g,i->name,i->owner_module):-1;
-        music=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?music_descriptor(g,i->name):-1;
-        resource=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?resource_descriptor(g,i->name):-1;
-        objective=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?objective_descriptor(g,i->name):-1;
-        console=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?console_descriptor(g,i->name):-1;
-        hud=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?hud_descriptor(g,i->name):-1;
-        mission=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?mission_descriptor(g,i->name):-1;
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&hud_elem_global(g,i->name)){
+        const int qualified=i->module[0]!=0;
+        const int bare_call=i->kind==I_CALL&&!qualified;
+        const int local_target=!qualified&&(bare_call||i->owner_module>=0)?
+            find_func(g,i->owner_module,i->name):-1;
+        const int try_native=bare_call&&local_target<0;
+        builtin=bare_call?program_builtin_for_local(g,i->name,
+            i->owner_module>=0?local_target:-1):-1;
+        music=try_native?music_descriptor(g,i->name):-1;
+        resource=try_native?resource_descriptor(g,i->name):-1;
+        objective=try_native?objective_descriptor(g,i->name):-1;
+        console=try_native?console_descriptor(g,i->name):-1;
+        hud=try_native?hud_descriptor(g,i->name):-1;
+        mission=try_native?mission_descriptor(g,i->name):-1;
+        if(try_native&&hud_elem_global(g,i->name)){
             if(i->argc){if(error&&error_size)snprintf(error,error_size,"line %d: newHudElem expects no arguments",i->line);return 0;}
             i->target=-1-HUDELEM_TARGET_BASE-GSC_HUDELEM_CREATE;continue;
         }
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&move_delta_descriptor(g,i->name)){if(move_delta_static_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: GetMoveDelta requires current animation and up to2 finite phases",i->line);return 0;}i->target=-1-R243_MOVE_DELTA_STATEMENT_TARGET;continue;}
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&start_origin_descriptor(g,i->name)) {
+        if(try_native&&move_delta_descriptor(g,i->name)){if(move_delta_static_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: GetMoveDelta requires current animation and up to2 finite phases",i->line);return 0;}i->target=-1-R243_MOVE_DELTA_STATEMENT_TARGET;continue;}
+        if(try_native&&start_origin_descriptor(g,i->name)) {
             if(start_origin_static_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: getstartorigin requires vector,vector,fixed Guy animation",i->line);return 0;}
             i->target=-1-(start_origin_descriptor(g,i->name)==2?START_ANGLES_STATEMENT_TARGET:START_ORIGIN_STATEMENT_TARGET);continue;
         }
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&ai_array_descriptor(g,i->name)) {
+        if(try_native&&ai_array_descriptor(g,i->name)) {
             if(ai_array_static_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: getaiarray requires ordinary team strings",i->line);return 0;}
             i->target=-1-AI_ARRAY_STATEMENT_TARGET;continue;
         }
-        {int node_query=i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0?node_query_descriptor(g,i->name):0;
+        {int node_query=try_native?node_query_descriptor(g,i->name):0;
          if(node_query) {
             if(node_query_static_issues(g,node_query,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: node query arguments outside selected domain",i->line);
@@ -3402,7 +3409,7 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
             }
             i->target=-1-NODE_QUERY_TARGET_BASE-node_query;continue;
          }}
-        {int selected_query=i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0?entity_query_descriptor(g,i->name):-1;
+        {int selected_query=try_native?entity_query_descriptor(g,i->name):-1;
          if(selected_query>=0) {
             if(entity_query_static_issues(g,selected_query,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: entity query arguments outside selected domain",i->line);
@@ -3410,28 +3417,25 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
             }
             i->target=-1-ENTITY_QUERY_TARGET_BASE-selected_query;continue;
          }}
-        {int selected_struct=i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0?struct_descriptor(g,i->name):-1;
+        {int selected_struct=try_native?struct_descriptor(g,i->name):-1;
          if(selected_struct>=0){
             if(struct_static_issues(selected_struct,i->argc))return 0;
             i->target=-1-STRUCT_TARGET_BASE-selected_struct;continue;}}
-        {int selected_keybinding=i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0?
+        {int selected_keybinding=try_native?
             keybinding_descriptor(g,i->name,i->args,i->argc):-1;
          if(selected_keybinding>=0){i->target=-1-KEYBINDING_TARGET_BASE-selected_keybinding;continue;}}
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&random_range_descriptor(g,i->name)){if(random_range_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: randomFloatRange requires two numeric arguments",i->line);return 0;}i->target=-1-R232_RANDOM_RANGE_STATEMENT_TARGET;continue;}
-        {int selected_randomfloat=i->kind==I_CALL && !i->module[0] &&
-            find_func(g,i->owner_module,i->name)<0?
+        if(try_native&&random_range_descriptor(g,i->name)){if(random_range_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: randomFloatRange requires two numeric arguments",i->line);return 0;}i->target=-1-R232_RANDOM_RANGE_STATEMENT_TARGET;continue;}
+        {int selected_randomfloat=try_native?
             randomfloat_descriptor(g,i->name,i->args,i->argc):-1;
          if(selected_randomfloat>=0) {
             i->target=-1-RANDOMFLOAT_TARGET_BASE-selected_randomfloat;continue;
          }}
-        {int selected_randomint=i->kind==I_CALL && !i->module[0] &&
-            find_func(g,i->owner_module,i->name)<0?
+        {int selected_randomint=try_native?
             randomint_descriptor(g,i->name,i->args,i->argc):-1;
          if(selected_randomint>=0) {
             i->target=-1-RANDOMINT_TARGET_BASE-selected_randomint;continue;
          }}
-        spawner_array=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?spawner_array_descriptor(g,i->name):-1;
+        spawner_array=try_native?spawner_array_descriptor(g,i->name):-1;
         if(spawner_array>=0) {
             if(spawner_array_static_issues(spawner_array,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: getspawnerarray requires zero arguments",i->line);
@@ -3439,31 +3443,31 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
             }
             i->target=-1-SPAWNER_ARRAY_TARGET_BASE-spawner_array;continue;
         }
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&animation_length_descriptor(g,i->name)) {
+        if(try_native&&animation_length_descriptor(g,i->name)) {
             i->target=-1-ANIMATION_LENGTH_STATEMENT_TARGET;continue;
         }
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&bullet_trace_descriptor(g,i->name)){
+        if(try_native&&bullet_trace_descriptor(g,i->name)){
          if(bullet_trace_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: bulletTrace requires vector,vector,numeric boolean,undefined",i->line);return 0;}
          i->target=-1-BULLET_TRACE_STATEMENT_TARGET;continue;
         }
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&vehicle_spawn_descriptor(g,i->name)){
+        if(try_native&&vehicle_spawn_descriptor(g,i->name)){
          if(vehicle_spawn_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: spawnVehicle requires three strings and two vectors",i->line);return 0;}
          i->target=-1-VEHICLE_SPAWN_STATEMENT_TARGET;continue;
         }
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&turret_precache_descriptor(g,i->name)){
+        if(try_native&&turret_precache_descriptor(g,i->name)){
          if(turret_precache_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: precacheTurret requires valid argument count",i->line);return 0;}
          i->target=-1-TURRET_PRECACHE_STATEMENT_TARGET;continue;
         }
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&turret_spawn_descriptor(g,i->name)){
+        if(try_native&&turret_spawn_descriptor(g,i->name)){
          if(turret_spawn_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: spawnTurret requires string,vector,string",i->line);return 0;}
          i->target=-1-TURRET_SPAWN_STATEMENT_TARGET;continue;
         }
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&model_part_descriptor(g,i->name)){i->target=-1-MODEL_PART_STATEMENT_TARGET;continue;}
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&weapon_classname_descriptor(g,i->name)){i->target=-1-WEAPON_CLASSNAME_STATEMENT_TARGET;continue;}
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&weapon_model_descriptor(g,i->name)) {
+        if(try_native&&model_part_descriptor(g,i->name)){i->target=-1-MODEL_PART_STATEMENT_TARGET;continue;}
+        if(try_native&&weapon_classname_descriptor(g,i->name)){i->target=-1-WEAPON_CLASSNAME_STATEMENT_TARGET;continue;}
+        if(try_native&&weapon_model_descriptor(g,i->name)) {
             i->target=-1-WEAPON_MODEL_STATEMENT_TARGET;continue;
         }
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&vector_math_descriptor(g,i->name)) {
+        if(try_native&&vector_math_descriptor(g,i->name)) {
             int math=vector_math_descriptor(g,i->name);
             if(vector_math_static_issues(g,math,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: invalid selected vector math arguments",i->line);
@@ -3471,14 +3475,12 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
             }
             i->target=-1-VECTOR_MATH_TARGET_BASE-math;continue;
         }
-        native_query=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?native_query_descriptor(g,i->name):-1;
+        native_query=try_native?native_query_descriptor(g,i->name):-1;
         if(native_query>=0) {
             if(native_query_static_issues(g,native_query,i->args,i->argc))return 0;
             i->target=-1-NATIVE_QUERY_TARGET_BASE-native_query;continue;
         }
-        tag_fx=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?tag_fx_descriptor(g,i->name):-1;
+        tag_fx=try_native?tag_fx_descriptor(g,i->name):-1;
         if(tag_fx>=0) {
             if(tag_fx_static_issues(g,tag_fx,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: playfxOnTag requires exactly three arguments",i->line);
@@ -3486,8 +3488,7 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
             }
             i->target=-1-TAG_FX_TARGET_BASE-tag_fx;continue;
         }
-        save_game=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?save_game_descriptor(g,i->name):-1;
+        save_game=try_native?save_game_descriptor(g,i->name):-1;
         if(save_game>=0) {
             if(save_game_static_issues(g,save_game,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: invalid saveGame structural arguments",i->line);
@@ -3495,8 +3496,7 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
             }
             i->target=-1-SAVE_GAME_TARGET_BASE-save_game;continue;
         }
-        precache_item=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?precache_item_descriptor(g,i->name):-1;
+        precache_item=try_native?precache_item_descriptor(g,i->name):-1;
         if(precache_item>=0) {
             if(precache_item_static_issues(g,precache_item,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: invalid precacheItem structural arguments",i->line);
@@ -3504,8 +3504,7 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
             }
             i->target=-1-PRECACHE_ITEM_TARGET_BASE-precache_item;continue;
         }
-        ambient=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?ambient_descriptor(g,i->name):-1;
+        ambient=try_native?ambient_descriptor(g,i->name):-1;
         if(ambient>=0) {
             if(ambient_static_issues(g,ambient,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: invalid ambient structural arguments",i->line);
@@ -3513,8 +3512,7 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
             }
             i->target=-1-AMBIENT_TARGET_BASE-ambient;continue;
         }
-        debug_line=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?debug_line_descriptor(g,i->name):-1;
+        debug_line=try_native?debug_line_descriptor(g,i->name):-1;
         if(debug_line>=0) {
             if(debug_line_static_issues(g,debug_line,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: invalid debug line structural arguments",i->line);
@@ -3522,8 +3520,7 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
             }
             i->target=-1-DEBUG_LINE_TARGET_BASE-debug_line;continue;
         }
-        debug_text=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?debug_text_descriptor(g,i->name):-1;
+        debug_text=try_native?debug_text_descriptor(g,i->name):-1;
         if(debug_text>=0) {
             if(debug_text_static_issues(g,debug_text,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: invalid debug text structural arguments",i->line);
@@ -3531,8 +3528,7 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
             }
             i->target=-1-DEBUG_TEXT_TARGET_BASE-debug_text;continue;
         }
-        shellshock=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?shellshock_descriptor(g,i->name):-1;
+        shellshock=try_native?shellshock_descriptor(g,i->name):-1;
         if(shellshock>=0) {
             if(shellshock_static_issues(g,shellshock,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: invalid shellshock structural arguments",i->line);
@@ -3540,8 +3536,7 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
             }
             i->target=-1-SHELLSHOCK_TARGET_BASE-shellshock;continue;
         }
-        cvar=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?cvar_descriptor(g,i->name):-1;
+        cvar=try_native?cvar_descriptor(g,i->name):-1;
         if(cvar>=0) {
             if(cvar_static_issues(g,cvar,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: invalid cvar structural arguments",i->line);
@@ -3549,8 +3544,7 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
             }
             i->target=-1-CVAR_TARGET_BASE-cvar;continue;
         }
-        fx=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?fx_descriptor(g,i->name):-1;
+        fx=try_native?fx_descriptor(g,i->name):-1;
         if(fx>=0) {
             if(fx_static_issues(g,fx,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: invalid FX structural arguments",i->line);
@@ -3558,8 +3552,7 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
             }
             i->target=-1-FX_TARGET_BASE-fx;continue;
         }
-        quake=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?quake_descriptor(g,i->name):-1;
+        quake=try_native?quake_descriptor(g,i->name):-1;
         if(quake>=0) {
             if(quake_static_issues(g,quake,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: invalid quake structural arguments",i->line);
@@ -3567,8 +3560,7 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
             }
             i->target=-1-QUAKE_TARGET_BASE-quake;continue;
         }
-        blast=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?blast_descriptor(g,i->name):-1;
+        blast=try_native?blast_descriptor(g,i->name):-1;
         if(blast>=0) {
             if(blast_static_issues(g,blast,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: invalid blast structural arguments",i->line);
@@ -3619,8 +3611,12 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
             i->target=-1-builtin;
             continue;
         } else {
-            module=i->module[0]?find_module(g,i->module):i->owner_module;
-            target=module<0?-1:find_func(g,module,i->name);
+            if(qualified) {
+                module=find_module(g,i->module);
+                target=module<0?-1:find_func(g,module,i->name);
+            } else {
+                target=i->owner_module<0?-1:local_target;
+            }
             if(target<0) {
                 if(error&&error_size)
                     snprintf(error,error_size,"line %d: unresolved/unsupported call %s%s%s",
