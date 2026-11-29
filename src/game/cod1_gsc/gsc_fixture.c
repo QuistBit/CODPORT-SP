@@ -5783,18 +5783,23 @@ int gsc_program_syntax_expr_get(const GscProgram *g,int index,GscSyntaxExprInfo 
     for(n=0;n<info.argc;n++)if(info.args[n]<0||info.args[n]>=index)return 0;
     *out=info;return 1;
 }
-static int entity_runtime_preflight(const GscProgram *g,const GscEntityAccessHost *access,
+static int entity_runtime_preflight(const GscProgram *g,const Func *selected,
+                                    const GscEntityAccessHost *access,
                                     const GscEntityControlHost *controls,
                                     char *error,size_t size) {
     int n;
-    if(g->state_mode)for(n=0;n<g->func_count;n++) {
+    int fn_start=selected?(int)(selected-g->funcs):0;
+    int fn_end=selected?fn_start+1:g->func_count;
+    int code_end=selected?selected->end:g->code_count;
+    int expr_end=selected?selected->expr_end:g->expr_count;
+    if(g->state_mode)for(n=fn_start;n<fn_end;n++) {
         int k;const Func *f=&g->funcs[n];
         for(k=0;k<f->argc;k++)if(!strcmp(f->params[k],"self")||!strcmp(f->params[k],"level")) {
             if(error&&size)snprintf(error,size,"self/level parameter bindings are unsupported");
             return 0;
         }
     }
-    for(n=0;n<g->code_count;n++) {
+    for(n=selected?selected->start:0;n<code_end;n++) {
         const Instr *i=&g->code[n];
         int descriptor=entity_method_descriptor(g,i->name);
         int event=entity_event_descriptor(g,i->name);
@@ -5869,7 +5874,7 @@ static int entity_runtime_preflight(const GscProgram *g,const GscEntityAccessHos
             }
         }
     }
-    for(n=0;n<g->expr_count;n++) {
+    for(n=selected?selected->expr_start:0;n<expr_end;n++) {
         const Expr *e=&g->expr[n];
             if(e->kind==E_METHOD_CALL&&!e->module[0]&&entity_method_descriptor(g,e->name)==R243_STANCE_METHOD&&find_func(g,receiver_owner_module(g,n,1),e->name)<0&&stance_static_issues(g,e->args,e->argc)){if(error&&size)snprintf(error,size,"line %d: isStanceAllowed requires one stance string",e->line);return 0;}
             if(e->kind==E_METHOD_CALL&&!e->module[0]&&entity_method_descriptor(g,e->name)==R243_ANIMTIME_METHOD&&find_func(g,receiver_owner_module(g,n,1),e->name)<0&&animtime_static_issues(g,e->args,e->argc)){if(error&&size)snprintf(error,size,"line %d: getAnimTime requires one typed animation",e->line);return 0;}
@@ -5976,7 +5981,7 @@ static int entity_runtime_preflight(const GscProgram *g,const GscEntityAccessHos
     }
     return 1;
 }
-static int runtime_admission_preflight(const GscProgram *program,GscFogCallback fog,void *user,
+static int runtime_admission_preflight(const GscProgram *program,const Func *selected,GscFogCallback fog,void *user,
     const GscEntityHost *entities,const GscEntityAccessHost *access,int events,int state,
     const GscEntityControlHost *controls,int flow,int arrays,const GscEntityCollectionHost *collections,int results,int payloads,int predicates,const GscEntityPredicateHost *predicate_host,
     int actor_spawners,const GscActorSpawnHost *spawn_host,int function_refs,int scalar_switch,int lifetime,int names,int music,const GscMusicHost *music_host,int resources,const GscResourceHost *resource_host,int objectives,const GscObjectiveHost *objective_host,int console,const GscConsoleHost *console_host,int hud,const GscHudHost *hud_host,int mission,const GscMissionHost *mission_host,int blast,const GscBlastHost *blast_host,int quake,const GscQuakeHost *quake_host,int fx,const GscFxHost *fx_host,int cvars,const GscCvarHost *cvar_host,int shellshock,const GscShellshockHost *shellshock_host,int debug_text,const GscDebugTextHost *debug_text_host,int debug_line,const GscDebugLineHost *debug_line_host,int ambient,const GscAmbientHost *ambient_host,int precache_item,const GscPrecacheItemHost *precache_item_host,int save_game,const GscSaveGameHost *save_game_host,int tag_fx,const GscTagFxHost *tag_fx_host,int native_queries,const GscNativeQueryHost *native_query_host,int spawner_arrays,const GscSpawnerArrayHost *spawner_array_host,int randomint,const GscRandomIntHost *randomint_host,int computed_randomint,int structs,int entity_queries,const GscEntityQueryHost *entity_query_host,int dynamic_randomint,int numeric_randomint,int dynamic_randomfloat,char *error,size_t error_size) {
@@ -6071,9 +6076,11 @@ static int runtime_admission_preflight(const GscProgram *program,GscFogCallback 
         if(error&&error_size)snprintf(error,error_size,"flow-aware link and runtime must be selected together");
         return 0;
     }
+    int expr_start=selected?selected->expr_start:0;
+    int expr_end=selected?selected->expr_end:program->expr_count;
     if(entities&&!entities->spawn) {
         int n;
-        for(n=0;n<program->expr_count;n++) {
+        for(n=expr_start;n<expr_end;n++) {
             const Expr *e=&program->expr[n];
             if(e->kind==E_NATIVE_CALL&&e->call_binding==GSC_EXPR_TARGET_ENTITY_NATIVE&&
                e->target==ENTITY_GLOBAL_SPAWN) {
@@ -6082,12 +6089,12 @@ static int runtime_admission_preflight(const GscProgram *program,GscFogCallback 
             }
         }
     }
-    if(entities) {
+    if(entities&&!entities->spawn_with_flags) {
         int n;
-        for(n=0;n<program->expr_count;n++) {
+        for(n=expr_start;n<expr_end;n++) {
             const Expr *e=&program->expr[n];
             if(e->kind==E_NATIVE_CALL&&e->call_binding==GSC_EXPR_TARGET_ENTITY_NATIVE&&
-               e->target==ENTITY_GLOBAL_SPAWN&&e->argc==3&&!entities->spawn_with_flags) {
+               e->target==ENTITY_GLOBAL_SPAWN&&e->argc==3) {
                 if(error&&error_size)snprintf(error,error_size,"spawn flags require an enabled host capability");
                 return 0;
             }
@@ -6213,7 +6220,7 @@ static int runtime_admission_preflight(const GscProgram *program,GscFogCallback 
             "receiver methods/threads require unsupported runtime semantics");
         return 0;
     }
-    if(entities&&!entity_runtime_preflight(program,access,controls,error,error_size))return 0;
+    if(entities&&!entity_runtime_preflight(program,selected,access,controls,error,error_size))return 0;
     if(flow&&!flow_runtime_preflight(program,access,controls,error,error_size))return 0;
     if(arrays&&!array_runtime_preflight(program,collections,error,error_size))return 0;
     if(predicates&&!predicate_runtime_preflight(program,predicate_host,error,error_size))return 0;
@@ -6246,7 +6253,7 @@ static GscRuntime *runtime_new_computed_randomint_common_strict(GscRuntime *targ
     const GscEntityControlHost *controls,int flow,int arrays,const GscEntityCollectionHost *collections,int results,int payloads,int predicates,const GscEntityPredicateHost *predicate_host,
     int actor_spawners,const GscActorSpawnHost *spawn_host,int function_refs,int scalar_switch,int lifetime,int names,int music,const GscMusicHost *music_host,int resources,const GscResourceHost *resource_host,int objectives,const GscObjectiveHost *objective_host,int console,const GscConsoleHost *console_host,int hud,const GscHudHost *hud_host,int mission,const GscMissionHost *mission_host,int blast,const GscBlastHost *blast_host,int quake,const GscQuakeHost *quake_host,int fx,const GscFxHost *fx_host,int cvars,const GscCvarHost *cvar_host,int shellshock,const GscShellshockHost *shellshock_host,int debug_text,const GscDebugTextHost *debug_text_host,int debug_line,const GscDebugLineHost *debug_line_host,int ambient,const GscAmbientHost *ambient_host,int precache_item,const GscPrecacheItemHost *precache_item_host,int save_game,const GscSaveGameHost *save_game_host,int tag_fx,const GscTagFxHost *tag_fx_host,int native_queries,const GscNativeQueryHost *native_query_host,int spawner_arrays,const GscSpawnerArrayHost *spawner_array_host,int randomint,const GscRandomIntHost *randomint_host,int computed_randomint,int structs,int entity_queries,const GscEntityQueryHost *entity_query_host,int dynamic_randomint,int numeric_randomint,int dynamic_randomfloat,char *error,size_t error_size) {
     GscRuntime *r;
-    if(!runtime_admission_preflight(program,fog,user,entities,access,events,state,controls,flow,arrays,collections,results,payloads,predicates,predicate_host,actor_spawners,spawn_host,function_refs,scalar_switch,lifetime,names,music,music_host,resources,resource_host,objectives,objective_host,console,console_host,hud,hud_host,mission,mission_host,blast,blast_host,quake,quake_host,fx,fx_host,cvars,cvar_host,shellshock,shellshock_host,debug_text,debug_text_host,debug_line,debug_line_host,ambient,ambient_host,precache_item,precache_item_host,save_game,save_game_host,tag_fx,tag_fx_host,native_queries,native_query_host,spawner_arrays,spawner_array_host,randomint,randomint_host,computed_randomint,structs,entity_queries,entity_query_host,dynamic_randomint,numeric_randomint,dynamic_randomfloat,error,error_size))return NULL;
+    if(!runtime_admission_preflight(program,NULL,fog,user,entities,access,events,state,controls,flow,arrays,collections,results,payloads,predicates,predicate_host,actor_spawners,spawn_host,function_refs,scalar_switch,lifetime,names,music,music_host,resources,resource_host,objectives,objective_host,console,console_host,hud,hud_host,mission,mission_host,blast,blast_host,quake,quake_host,fx,fx_host,cvars,cvar_host,shellshock,shellshock_host,debug_text,debug_text_host,debug_line,debug_line_host,ambient,ambient_host,precache_item,precache_item_host,save_game,save_game_host,tag_fx,tag_fx_host,native_queries,native_query_host,spawner_arrays,spawner_array_host,randomint,randomint_host,computed_randomint,structs,entity_queries,entity_query_host,dynamic_randomint,numeric_randomint,dynamic_randomfloat,error,error_size))return NULL;
     r=target?target:GSC_RUNTIME_CALLOC(1,sizeof(*r));if(!r) {
         if(error&&error_size)snprintf(error,error_size,"out of memory");
         return NULL;
@@ -6316,18 +6323,22 @@ static GscRuntime *runtime_new_computed_randomint_common_into(GscRuntime *target
     const GscEntityControlHost *controls,int flow,int arrays,const GscEntityCollectionHost *collections,int results,int payloads,int predicates,const GscEntityPredicateHost *predicate_host,
     int actor_spawners,const GscActorSpawnHost *spawn_host,int function_refs,int scalar_switch,int lifetime,int names,int music,const GscMusicHost *music_host,int resources,const GscResourceHost *resource_host,int objectives,const GscObjectiveHost *objective_host,int console,const GscConsoleHost *console_host,int hud,const GscHudHost *hud_host,int mission,const GscMissionHost *mission_host,int blast,const GscBlastHost *blast_host,int quake,const GscQuakeHost *quake_host,int fx,const GscFxHost *fx_host,int cvars,const GscCvarHost *cvar_host,int shellshock,const GscShellshockHost *shellshock_host,int debug_text,const GscDebugTextHost *debug_text_host,int debug_line,const GscDebugLineHost *debug_line_host,int ambient,const GscAmbientHost *ambient_host,int precache_item,const GscPrecacheItemHost *precache_item_host,int save_game,const GscSaveGameHost *save_game_host,int tag_fx,const GscTagFxHost *tag_fx_host,int native_queries,const GscNativeQueryHost *native_query_host,int spawner_arrays,const GscSpawnerArrayHost *spawner_array_host,int randomint,const GscRandomIntHost *randomint_host,int computed_randomint,int structs,int entity_queries,const GscEntityQueryHost *entity_query_host,int dynamic_randomint,int numeric_randomint,int dynamic_randomfloat,char *error,size_t error_size) {
     GscProgram view;GscRuntime *r=NULL;const GscProgram *original=program;char why[384]={0};int f;unsigned char admitted[MAX_FUNCS];
-    int previous_function = -1, disjoint_bodies;
+    int previous_function = -1, disjoint_bodies, dense_bodies;
     unsigned char required[MAX_FUNCS]={0};char firstMissing[300]={0};
     if(!program||!program->function_admission_selected)return runtime_new_computed_randomint_common_strict(target,program,fog,user,entities,access,events,state,controls,flow,arrays,collections,results,payloads,predicates,predicate_host,actor_spawners,spawn_host,function_refs,scalar_switch,lifetime,names,music,music_host,resources,resource_host,objectives,objective_host,console,console_host,hud,hud_host,mission,mission_host,blast,blast_host,quake,quake_host,fx,fx_host,cvars,cvar_host,shellshock,shellshock_host,debug_text,debug_text_host,debug_line,debug_line_host,ambient,ambient_host,precache_item,precache_item_host,save_game,save_game_host,tag_fx,tag_fx_host,native_queries,native_query_host,spawner_arrays,spawner_array_host,randomint,randomint_host,computed_randomint,structs,entity_queries,entity_query_host,dynamic_randomint,numeric_randomint,dynamic_randomfloat,error,error_size);
     if(!program->linked||!function_admission_current(program,program->entry_fn,why,sizeof(why))){if(error&&error_size)snprintf(error,error_size,"%s",why);return NULL;}
     memset(&view,0,sizeof(view));memset(admitted,0,sizeof(admitted));if(!function_admission_view(program,&view))return NULL;
     if(!function_admission_collect(original,original->entry_fn,NULL,required,error,error_size))goto done;
     disjoint_bodies = admission_bodies_disjoint(original);
+    dense_bodies = disjoint_bodies && admission_bodies_dense51(original);
     for(f=0;f<original->func_count;f++)if(original->funcs[f].admission){
+        const Func *selected = dense_bodies ? &view.funcs[f] : NULL;
         runtime_admission_view_function(&view, original, previous_function, f, disjoint_bodies);
         previous_function = f;
         program = &view;
-        admitted[f]=(unsigned char)(runtime_admission_preflight(program,fog,user,entities,access,events,state,controls,flow,arrays,collections,results,payloads,predicates,predicate_host,actor_spawners,spawn_host,function_refs,scalar_switch,lifetime,names,music,music_host,resources,resource_host,objectives,objective_host,console,console_host,hud,hud_host,mission,mission_host,blast,blast_host,quake,quake_host,fx,fx_host,cvars,cvar_host,shellshock,shellshock_host,debug_text,debug_text_host,debug_line,debug_line_host,ambient,ambient_host,precache_item,precache_item_host,save_game,save_game_host,tag_fx,tag_fx_host,native_queries,native_query_host,spawner_arrays,spawner_array_host,randomint,randomint_host,computed_randomint,structs,entity_queries,entity_query_host,dynamic_randomint,numeric_randomint,dynamic_randomfloat,error,error_size)==1);
+        /* Only dense single-function masks can omit the other bodies.
+         * Their parameters are empty and their IR is I_EMPTY/E_NUMBER. */
+        admitted[f]=(unsigned char)(runtime_admission_preflight(program,selected,fog,user,entities,access,events,state,controls,flow,arrays,collections,results,payloads,predicates,predicate_host,actor_spawners,spawn_host,function_refs,scalar_switch,lifetime,names,music,music_host,resources,resource_host,objectives,objective_host,console,console_host,hud,hud_host,mission,mission_host,blast,blast_host,quake,quake_host,fx,fx_host,cvars,cvar_host,shellshock,shellshock_host,debug_text,debug_text_host,debug_line,debug_line_host,ambient,ambient_host,precache_item,precache_item_host,save_game,save_game_host,tag_fx,tag_fx_host,native_queries,native_query_host,spawner_arrays,spawner_array_host,randomint,randomint_host,computed_randomint,structs,entity_queries,entity_query_host,dynamic_randomint,numeric_randomint,dynamic_randomfloat,error,error_size)==1);
         if(!admitted[f]&&required[f]&&!firstMissing[0])snprintf(firstMissing,sizeof(firstMissing),"%.70s::%.55s: %.160s",
             original->modules[original->funcs[f].module],original->funcs[f].name,error&&error_size?error:"");
     }
