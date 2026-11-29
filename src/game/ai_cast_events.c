@@ -333,7 +333,12 @@ void AICast_Die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 
 			// set gib delay
 			if ( cs->aiCharacter == AICHAR_HEINRICH || cs->aiCharacter == AICHAR_HELGA ) {
-				cs->lastLoadTime = level.time + self->client->ps.torsoTimer - 200;
+				int loadTime = level.time + self->client->ps.torsoTimer - 200;
+				if ( self->s.number == 0 ) {
+					G_PlayerRunSetLoadTime( loadTime );
+				} else {
+					cs->lastLoadTime = loadTime;
+				}
 			}
 
 			// set this flag so no other anims override us

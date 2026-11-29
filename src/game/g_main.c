@@ -1410,6 +1410,7 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 		char s[10];
 
 		saveGamePending = qtrue;
+		G_PlayerRunStatsReset();
 		// Ridah, initialize cast AI system
 		// DHM - Nerve :: Moved this down so that it only happens in SinglePlayer games
 		AICast_Init();
@@ -1499,7 +1500,7 @@ void G_ShutdownGame( int restart ) {
 
 	// RF, update the playtime
 	if ( g_gametype.integer == GT_SINGLE_PLAYER ) {
-		AICast_AgePlayTime( 0 );
+		G_PlayerRunAgePlayTime();
 	}
 
 	// Ridah, shutdown the Botlib, so weapons and things get reset upon doing a "map xxx" command

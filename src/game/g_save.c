@@ -71,6 +71,42 @@ NOTE TTimo: see show_bug.cgi?id=434 for v17 -> v18 savegames
 
 qboolean saveGamePending;
 
+static struct {
+	int totalPlayTime;
+	int lastLoadTime;
+	int attempts;
+} playerRunStats;
+
+void G_PlayerRunStatsReset( void ) {
+	memset( &playerRunStats, 0, sizeof( playerRunStats ) );
+}
+
+void G_PlayerRunAgePlayTime( void ) {
+	int elapsed;
+
+	if ( saveGamePending || g_reloading.integer ) {
+		return;
+	}
+	elapsed = level.time - playerRunStats.lastLoadTime;
+	if ( elapsed > 1000 ) {
+		playerRunStats.totalPlayTime += elapsed;
+		trap_Cvar_Set( "g_totalPlayTime", va( "%i", playerRunStats.totalPlayTime ) );
+		playerRunStats.lastLoadTime = level.time;
+	}
+}
+
+void G_PlayerRunSetLoadTime( int time ) {
+	playerRunStats.lastLoadTime = time;
+}
+
+int G_PlayerRunPlayTime( void ) {
+	return playerRunStats.totalPlayTime;
+}
+
+int G_PlayerRunAttempts( void ) {
+	return playerRunStats.attempts;
+}
+
 vmCvar_t musicCvar;
 char musicString[MAX_STRING_CHARS];
 
@@ -924,8 +960,13 @@ void WriteCastState( fileHandle_t f, cast_state_t *cs ) {
 	cast_state_t temp;
 	int length;
 
-	// copy the structure across, then process the fields
+	// Keep the legacy slot-zero fields in the save record.
 	temp = *cs;
+	if ( cs == caststates ) {
+		temp.totalPlayTime = playerRunStats.totalPlayTime;
+		temp.lastLoadTime = playerRunStats.lastLoadTime;
+		temp.attempts = playerRunStats.attempts;
+	}
 
 	// change the pointers to lengths or indexes
 	for ( field = castStateFields ; field->type ; field++ )
@@ -989,6 +1030,11 @@ void ReadCastState( fileHandle_t f, cast_state_t *cs, int size ) {
 
 	// now copy the temp structure into the existing structure
 	memcpy( cs, &temp, size );
+	if ( cs == caststates ) {
+		playerRunStats.totalPlayTime = cs->totalPlayTime;
+		playerRunStats.lastLoadTime = cs->lastLoadTime;
+		playerRunStats.attempts = cs->attempts;
+	}
 
 	// if this is an AI, init the cur_ps
 	if ( cs->bs && !cs->deathTime ) {
@@ -1179,7 +1225,7 @@ qboolean G_SaveGame( char *username ) {
 	G_DPrintf( "G_SaveGame '%s'\n", username );
 
 	// update the playtime
-	AICast_AgePlayTime( 0 );
+	G_PlayerRunAgePlayTime();
 
 	if ( !username ) {
 		username = "current";
@@ -1224,7 +1270,7 @@ qboolean G_SaveGame( char *username ) {
 	}
 
 	// write the totalPlayTime
-	i = caststates[0].totalPlayTime;
+	i = playerRunStats.totalPlayTime;
 	if ( !G_SaveWrite( &i, sizeof( i ), f ) ) {
 		G_SaveWriteError();
 	}
@@ -1246,7 +1292,7 @@ qboolean G_SaveGame( char *username ) {
 
 
 
-	playtime = caststates[0].totalPlayTime;
+	playtime = playerRunStats.totalPlayTime;
 	if ( playtime < 3600000 ) {
 		minutes = ( playtime / 1000 ) / 60;
 	} else {
@@ -1757,10 +1803,10 @@ void G_LoadGame( char *filename ) {
 	// now increment the attempts field and update totalplaytime according to cvar
 	trap_Cvar_Update( &g_attempts );
 	trap_Cvar_Set( "g_attempts", va( "%i", g_attempts.integer + 1 ) );
-	caststates[0].attempts = g_attempts.integer + 1;
-	caststates[0].lastLoadTime = level.time;
-	if ( caststates[0].totalPlayTime < g_totalPlayTime.integer ) {
-		caststates[0].totalPlayTime = g_totalPlayTime.integer;
+	playerRunStats.attempts = g_attempts.integer + 1;
+	playerRunStats.lastLoadTime = level.time;
+	if ( playerRunStats.totalPlayTime < g_totalPlayTime.integer ) {
+		playerRunStats.totalPlayTime = g_totalPlayTime.integer;
 	}
 
 	level.lastLoadTime = leveltime;
@@ -2006,15 +2052,17 @@ void G_CheckPendingSaveGame( void ) {
 
 		AICast_CastScriptThink();
 	} else {
-		cast_state_t *pcs;
-
 		G_LoadPersistant();
 		trap_Cvar_Set( "g_totalPlayTime", "0" );
 		trap_Cvar_Set( "g_attempts", "0" );
-		pcs = AICast_GetCastState( player->s.number );
-		pcs->totalPlayTime = 0;
-		pcs->lastLoadTime = 0;
-		pcs->attempts = 0;
+		if ( player->s.number == 0 ) {
+			G_PlayerRunStatsReset();
+		} else {
+			cast_state_t *pcs = AICast_GetCastState( player->s.number );
+			pcs->totalPlayTime = 0;
+			pcs->lastLoadTime = 0;
+			pcs->attempts = 0;
+		}
 
 		saveGamePending = qfalse;
 		trap_SendServerCommand( -1, "rockandroll\n" );

@@ -983,7 +983,7 @@ void AICast_StartServerFrame( int time ) {
 
 //G_Printf( "AI startserverframe: %i\n", time );
 
-	AICast_AgePlayTime( 0 );
+	G_PlayerRunAgePlayTime();
 
 	if ( elapsed < 0 ) {
 		elapsed = 0;

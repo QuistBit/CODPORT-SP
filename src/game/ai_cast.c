@@ -821,7 +821,13 @@ AICast_AgePlayTime
 ===============
 */
 void AICast_AgePlayTime( int entnum ) {
-	cast_state_t *cs = AICast_GetCastState( entnum );
+	cast_state_t *cs;
+
+	if ( entnum == 0 ) {
+		G_PlayerRunAgePlayTime();
+		return;
+	}
+	cs = AICast_GetCastState( entnum );
 	//
 	if ( saveGamePending ) {
 		return;
@@ -859,8 +865,7 @@ AICast_PlayTime
 ==============
 */
 int AICast_PlayTime( int entnum ) {
-	cast_state_t *cs = AICast_GetCastState( entnum );
-	return ( cs->totalPlayTime );
+	return entnum == 0 ? G_PlayerRunPlayTime() : AICast_GetCastState( entnum )->totalPlayTime;
 }
 
 /*
@@ -869,8 +874,7 @@ AICast_NumAttempts
 ==============
 */
 int AICast_NumAttempts( int entnum ) {
-	cast_state_t *cs = AICast_GetCastState( entnum );
-	return ( cs->attempts );
+	return entnum == 0 ? G_PlayerRunAttempts() : AICast_GetCastState( entnum )->attempts;
 }
 
 void AICast_RegisterPain( int entnum ) {
