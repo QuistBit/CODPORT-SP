@@ -66,9 +66,11 @@ static int placed_cohort_same(GscRuntime*r,const PlacedCohortWitness*w,int extra
    !R242ExactATRBytesEqual(t,m->task_bytes,sizeof(*t))||t->status==TASK_DEAD)return 0;
   if(t->results&&(!m->results_bytes||!R242ExactATRBytesEqual(t->results,m->results_bytes,sizeof(*t->results))))return 0;
  }
- for(n=0;n<r->task_count;n++){Task*t=task_at(r,n);if(!t)return 0;if(t->status==TASK_DEAD)continue;live++;
-  for(k=0;k<w->count;k++)if(w->members[k].slot==n&&w->members[k].allocation==t)break;
-  if(k==w->count&&(!extras||t->serial<w->next_serial))return 0;
+ /* Snapshot members are appended in slot order. Every one was just
+  * checked above, and no callback can change the directory between scans. */
+ for(n=0,k=0;n<r->task_count;n++){Task*t=task_at(r,n);if(!t)return 0;if(t->status==TASK_DEAD)continue;live++;
+  if(k<w->count&&w->members[k].slot==n)k++;
+  else if(!extras||t->serial<w->next_serial)return 0;
  }
  return extras?live>=w->count:live==w->count;
 }
