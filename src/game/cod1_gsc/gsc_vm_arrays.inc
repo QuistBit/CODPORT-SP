@@ -463,10 +463,12 @@ static int array_preflight_error(char *error,size_t size,int line,const char *wh
     if(error&&size)snprintf(error,size,"line %d: %s",line,why);
     return 0;
 }
-static int array_runtime_preflight(const GscProgram *g,const GscEntityCollectionHost *collections,
+static int array_runtime_preflight(const GscProgram *g,const Func *selected,const GscEntityCollectionHost *collections,
                                     char *error,size_t size) {
     int n;
-    for(n=0;n<g->expr_count;n++) {
+    int code_start=selected?selected->start:0,code_end=selected?selected->end:g->code_count;
+    int expr_start=selected?selected->expr_start:0,expr_end=selected?selected->expr_end:g->expr_count;
+    for(n=expr_start;n<expr_end;n++) {
         const Expr *e=&g->expr[n];
         if(e->kind==E_NATIVE_CALL&&e->call_binding==GSC_EXPR_TARGET_ENTITY_NATIVE&&
            e->target==ENTITY_GLOBAL_GETENTARRAY&&(!collections||!collections->lookup_array))
@@ -481,7 +483,7 @@ static int array_runtime_preflight(const GscProgram *g,const GscEntityCollection
                 return array_preflight_error(error,size,e->line,"unsupported literal array key");
         }
     }
-    for(n=0;n<g->code_count;n++) {
+    for(n=code_start;n<code_end;n++) {
         const Instr *i=&g->code[n];
         if(i->kind==I_GAME_SET&&g->expr[i->dest].kind==E_INDEX) {
             if(!array_lvalue_valid(g,i->dest))return array_preflight_error(error,size,i->line,"unsupported indexed lvalue");

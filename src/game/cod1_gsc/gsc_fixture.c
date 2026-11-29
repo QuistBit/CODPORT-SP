@@ -6221,11 +6221,11 @@ static int runtime_admission_preflight(const GscProgram *program,const Func *sel
         return 0;
     }
     if(entities&&!entity_runtime_preflight(program,selected,access,controls,error,error_size))return 0;
-    if(flow&&!flow_runtime_preflight(program,access,controls,error,error_size))return 0;
-    if(arrays&&!array_runtime_preflight(program,collections,error,error_size))return 0;
+    if(flow&&!flow_runtime_preflight(program,selected,access,controls,error,error_size))return 0;
+    if(arrays&&!array_runtime_preflight(program,selected,collections,error,error_size))return 0;
     if(predicates&&!predicate_runtime_preflight(program,predicate_host,error,error_size))return 0;
     if(actor_spawners&&!actor_spawn_runtime_preflight(program,spawn_host,error,error_size))return 0;
-    if(function_refs&&!function_runtime_preflight(program,error,error_size))return 0;
+    if(function_refs&&!function_runtime_preflight(program,selected,error,error_size))return 0;
     if(music&&!music_runtime_preflight(program,music_host,error,error_size))return 0;
     if(resources&&!resource_runtime_preflight(program,resource_host,error,error_size))return 0;
     if(objectives&&!objective_runtime_preflight(program,objective_host,error,error_size))return 0;
@@ -6337,7 +6337,8 @@ static GscRuntime *runtime_new_computed_randomint_common_into(GscRuntime *target
         previous_function = f;
         program = &view;
         /* Only dense single-function masks can omit the other bodies.
-         * Their parameters are empty and their IR is I_EMPTY/E_NUMBER. */
+         * Their parameters are empty and their IR is I_EMPTY/E_NUMBER.
+         * Auxiliary tables such as loop headers are still shared. */
         admitted[f]=(unsigned char)(runtime_admission_preflight(program,selected,fog,user,entities,access,events,state,controls,flow,arrays,collections,results,payloads,predicates,predicate_host,actor_spawners,spawn_host,function_refs,scalar_switch,lifetime,names,music,music_host,resources,resource_host,objectives,objective_host,console,console_host,hud,hud_host,mission,mission_host,blast,blast_host,quake,quake_host,fx,fx_host,cvars,cvar_host,shellshock,shellshock_host,debug_text,debug_text_host,debug_line,debug_line_host,ambient,ambient_host,precache_item,precache_item_host,save_game,save_game_host,tag_fx,tag_fx_host,native_queries,native_query_host,spawner_arrays,spawner_array_host,randomint,randomint_host,computed_randomint,structs,entity_queries,entity_query_host,dynamic_randomint,numeric_randomint,dynamic_randomfloat,error,error_size)==1);
         if(!admitted[f]&&required[f]&&!firstMissing[0])snprintf(firstMissing,sizeof(firstMissing),"%.70s::%.55s: %.160s",
             original->modules[original->funcs[f].module],original->funcs[f].name,error&&error_size?error:"");

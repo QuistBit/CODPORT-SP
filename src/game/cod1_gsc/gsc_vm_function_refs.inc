@@ -47,10 +47,12 @@ static int function_static_target_preflight(const GscProgram *g,int target,int a
     }
     return 1;
 }
-static int function_runtime_preflight(const GscProgram *g,char *error,size_t size) {
+static int function_runtime_preflight(const GscProgram *g,const Func *selected,char *error,size_t size) {
     int n,k,module;
+    int code_start=selected?selected->start:0,code_end=selected?selected->end:g->code_count;
+    int expr_start=selected?selected->expr_start:0,expr_end=selected?selected->expr_end:g->expr_count;
     if(!g->function_ref_mode||!g->function_program_token)return 0;
-    for(n=0;n<g->expr_count;n++) {
+    for(n=expr_start;n<expr_end;n++) {
         const Expr *e=&g->expr[n];
         if(e->kind==E_FUNC_REF) {
             module=e->module[0]?find_module(g,e->module):e->owner_module;
@@ -65,7 +67,7 @@ static int function_runtime_preflight(const GscProgram *g,char *error,size_t siz
             if(!function_static_target_preflight(g,e->a,e->argc,e->line,error,size))return 0;
         }
     }
-    for(n=0;n<g->code_count;n++) {
+    for(n=code_start;n<code_end;n++) {
         const Instr *i=&g->code[n];
         if(i->kind!=I_DYNAMIC_CALL&&i->kind!=I_DYNAMIC_THREAD)continue;
         if(i->expr<0||i->expr>=g->expr_count||i->receiver< -1||i->receiver>=g->expr_count||

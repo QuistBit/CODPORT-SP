@@ -245,10 +245,14 @@ static int flow_mutation_preflight(const GscProgram *g,int lhs,int rhs,int op,
 }
 /* Validate all retained headers, lvalues and lexical transfers, including dead
  * functions. No execution, callbacks or syntax rewriting occurs here. */
-static int flow_runtime_preflight(const GscProgram *g,const GscEntityAccessHost *access,
+static int flow_runtime_preflight(const GscProgram *g,const Func *selected,const GscEntityAccessHost *access,
                                   const GscEntityControlHost *controls,char *error,size_t size) {
     int fn,pc,n,loop_count;FlowLoop stack[MAX_CONTROL_DEPTH];
-    for(fn=0;fn<g->func_count;fn++) {
+    int fn_start=selected?(int)(selected-g->funcs):0;
+    int fn_end=selected?fn_start+1:g->func_count;
+    int code_start=selected?selected->start:0,code_end=selected?selected->end:g->code_count;
+    int expr_start=selected?selected->expr_start:0,expr_end=selected?selected->expr_end:g->expr_count;
+    for(fn=fn_start;fn<fn_end;fn++) {
         const Func *function=&g->funcs[fn];loop_count=0;
         for(n=0;n<function->argc;n++)if(flow_reserved(function->params[n]))
             return flow_preflight_error(error,size,0,"reserved parameter binding");
@@ -306,14 +310,14 @@ static int flow_runtime_preflight(const GscProgram *g,const GscEntityAccessHost 
     }
     /* Mutator/header fields do not carry parser field_write_target. Check their
      * required host writes separately while preserving the inspection IR. */
-    for(n=0;n<g->expr_count;n++) {
+    for(n=expr_start;n<expr_end;n++) {
         const Expr *e=&g->expr[n];int property;
         if(e->kind!=E_FIELD)continue;
         property=control_property_descriptor(g,e->name);
         if((property==ENTITY_PROPERTY_ORIGIN&&(!controls||!controls->setorigin))||
            (property==ENTITY_PROPERTY_ANGLES&&(!access||!access->setangles))) {
             int writes=0,k;
-            for(k=0;k<g->code_count&&!writes;k++)if(g->code[k].kind==I_MUTATE&&g->code[k].dest==n)writes=1;
+            for(k=code_start;k<code_end&&!writes;k++)if(g->code[k].kind==I_MUTATE&&g->code[k].dest==n)writes=1;
             for(k=0;k<g->loop_count&&!writes;k++)
                 if(g->loops[k].init_target==n||g->loops[k].step_target==n)writes=1;
             if(writes)return flow_preflight_error(error,size,e->audit_line,"field mutation requires enabled pose capability");
