@@ -34,7 +34,9 @@ int gsc_session_postcohort_graph_current(GscSession*s,uint64_t id,uint64_t recei
  r=s->runtime;p=s->program;l->late_checking=1;
  ok=session_actor_map_current(s)&&session_postcohort_pure(l)&&session_actor_program_current(s)&&
   session_postcohort_pure(l)&&session_node_scripts_current(s)&&session_postcohort_pure(l);
- l->late_checking=0;return ok&&s->runtime==r&&s->program==p&&session_postcohort_pure(l);
+ /* The last check already covers the live witness after the last owner
+  * callback. Neither it nor the fixed VM lease check reads late_checking. */
+ l->late_checking=0;return ok&&s->runtime==r&&s->program==p;
 }
 int gsc_session_postcohort_native_scope(GscSession*s,uint64_t id,uint64_t receipt,const void*a,int step){
  SessionActorBootstrapLease*l=session_cohort_active;
