@@ -43,7 +43,7 @@ static int ActorLocomotionPrivate(const void*p,size_t n){
    if(!stage&&r->epoch&&(address>l->extent.hi||(address<l->extent.lo&&n<=l->extent.lo-address)))continue;
    if(l->metadata&&ActorOverlap(p,n,l->metadata,sizeof(*l->metadata)))return 1;
    /* An in-flight stage may outlive its source bank after a VFS callback. */
-   if(l->borrowed&&r->epoch!=cod1GenericLookEpoch)continue;
+   if(stage&&l->borrowed&&r->revision!=cod1LocoResources.revision)continue;
    if(l->root&&(TurretBodyPrivate(p,n,l->body)||ActorOverlap(p,n,l->root,sizeof(*l->root))))return 1;
   }
  }
@@ -142,8 +142,9 @@ static int ActorAimFaceActive(const C1GARecord*r){
  * resource, token, descendant and pending checks remain in the full closure. */
 static int ActorOrdinaryClockOwner(const C1GARecord*);
 static int ActorGeneralClockActive(const C1GARecord*r){return ActorOrdinaryClockOwner(r)||ActorLocomotionActive(r)||ActorAimActive(r)||ActorAimFaceActive(r)||ActorProneTreeActive(r)||ActorRestActive(r)||ActorTraverseActive(r)||ActorMovementActive(r);}
-/* ActorGenericReset retires the general clock before freeing this bank. */
-static int ActorLocomotionBorrow(C1LocoLeaf *leaf,int look,int shuffle,uint64_t epoch){
+/* ActorGenericReset retires the general clock before freeing its sources. */
+static int ActorLocomotionBorrow(C1LocoLeaf *leaf,const char *name,int look,int shuffle,
+                                int face,int scripted,uint64_t epoch){
  c1ar14Root_t *root;
  c1ab14Clip_t *body;
  if(epoch!=cod1GenericLookEpoch||cod1GenericLookBusy)return 0;
@@ -153,6 +154,12 @@ static int ActorLocomotionBorrow(C1LocoLeaf *leaf,int look,int shuffle,uint64_t 
  }else if(shuffle>=0){
   root=cod1GenericUnmountedBank.root[shuffle];
   body=cod1GenericUnmountedBank.body[shuffle];
+ }else if(face>=0&&face<C1AFU14_FACES&&ActorFaceReady(epoch)&&!strcmp(name,C1AFU14_Name(face+42))){
+  root=cod1FaceResources.root[face];
+  body=cod1FaceResources.body[face];
+ }else if(scripted>=0&&ActorScriptedReady(epoch)){
+  root=cod1ScriptedResources.bank.root[scripted];
+  body=cod1ScriptedResources.bank.body[scripted];
  }else return 0;
  if(!root||!body)return 0;
  leaf->root=root;leaf->body=body;leaf->borrowed=1;
@@ -165,22 +172,26 @@ static int ActorLocomotionLoad(void){
  if(!epoch||!level.spawning||level.restarted||!cod1EntityActive||r->epoch||r->busy||cod1LocoStage||revision==UINT64_MAX||!ActorGenericBuild()||!ActorRestCatalog()||!ActorTraverseCatalog()||!ActorMovementCatalog())return 0;
  root=ActorGenericOrdinal("walk_and_run_loops");if(!root||(cod1GenericDefinitions[root].flags&7)!=5)return 0;
  v=calloc(1,sizeof(*v));order=calloc(1,sizeof(*order));if(!v||!order)goto done;
- r->busy=epoch;cod1LocoStage=v;v->epoch=epoch;v->root=root;v->transitionRoot=ActorGenericOrdinal("crouch2crouchrun");v->extent.lo=UINTPTR_MAX;
+ r->busy=epoch;cod1LocoStage=v;v->revision=revision;v->root=root;v->transitionRoot=ActorGenericOrdinal("crouch2crouchrun");v->extent.lo=UINTPTR_MAX;
  if(!v->transitionRoot||(cod1GenericDefinitions[v->transitionRoot].flags&7)!=6)goto done;
  if(!ActorCurrentRootOrder(order)||!C1AGF14_Build(cod1GenericDefinitions,C1GA_COUNT,order->order,&v->topology))goto done;
  for(i=1;i<C1GA_COUNT;i++){
   C1LocoLeaf *l;
-  int loop,look,shuffle;
+  const char *name;
+  int loop,look,shuffle,face,scripted;
   if(cod1GenericDefinitions[i].children)continue;
+  name=cod1GenericNames[i].name;
   loop=C1AGT14_Descendant(cod1GenericDefinitions,i,root);
-  look=C1AL14_Index(cod1GenericNames[i].name);
-  shuffle=look<0?ActorGenericShuffleIndex(cod1GenericNames[i].name):-1;
-  if(!loop&&!C1AGT14_Descendant(cod1GenericDefinitions,i,v->transitionRoot)&&look<0&&shuffle<0&&
-     ActorFaceLeafIndex(i)<0&&ActorScriptedIndex(i)<0&&!ActorAimLeaf(i)&&!ActorAimFaceLeaf(i)&&
+  look=C1AL14_Index(name);
+  shuffle=look<0?ActorGenericShuffleIndex(name):-1;
+  face=look<0&&shuffle<0?ActorFaceLeafIndex(i):-1;
+  scripted=look<0&&shuffle<0&&face<0?ActorScriptedIndex(i):-1;
+  if(!loop&&!C1AGT14_Descendant(cod1GenericDefinitions,i,v->transitionRoot)&&look<0&&shuffle<0&&face<0&&
+     scripted<0&&!ActorAimLeaf(i)&&!ActorAimFaceLeaf(i)&&
      !ActorProneTarget(i)&&!ActorRestLeaf(i)&&!ActorTraverseLeaf(i)&&!ActorMovementLeaf(i)&&i!=892)continue;
   l=v->leaf+i;v->ordinals[v->count++]=i;
-  snprintf(path,sizeof(path),"xanim/%s",cod1GenericNames[i].name);
-  if((!ActorLocomotionBorrow(l,look,shuffle,epoch)&&!TurretBankRead(path,&l->root,&l->body,epoch))||
+  snprintf(path,sizeof(path),"xanim/%s",name);
+  if((!ActorLocomotionBorrow(l,name,look,shuffle,face,scripted,epoch)&&!TurretBankRead(path,&l->root,&l->body,epoch))||
      r->revision!=revision||cod1EntityEpoch!=epoch||!level.spawning||!cod1EntityActive||
      (C1AGT14_Descendant(cod1GenericDefinitions,i,root)&&!(l->root->flags&1u))||l->root->bones!=l->body->bones)goto done;
   if(i==892&&!ActorJumperValid(l->root,l->body))goto done;
@@ -197,7 +208,7 @@ static int ActorLocomotionLoad(void){
  if(!v->count||r->revision!=revision||cod1EntityEpoch!=epoch||!level.spawning||level.restarted||!cod1EntityActive||r->busy!=epoch||r->epoch)goto done;
  /* Optional derived index: no new resource admission failure. */
  (void)C1AGC46_Prepare(v->metadata,C1GA_COUNT,&v->metadataRanges);
- v->revision=revision;*r=*v;memset(v,0,sizeof(*v));ok=1;
+ v->epoch=epoch;*r=*v;memset(v,0,sizeof(*v));ok=1;
  G_Printf("[377 general clock bank] root=%u clips=%u authored_notes=%u epoch=%llu ready=1\n",r->root,r->count,r->authored,(unsigned long long)epoch);
 done:
  if(!ok)G_Printf("[377 locomotion bank] refused root=%u path=%s\n",root,v?path:"allocation");
