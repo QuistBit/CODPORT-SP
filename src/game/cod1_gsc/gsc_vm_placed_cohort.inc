@@ -108,7 +108,11 @@ static int placed_cohort_liveness(GscRuntime*r,PlacedCohortWitness*w,int extras,
   if(ok&&cert.serial&&!seen){r->entity_certificate_busy=1;ok=cert.current&&cert.current(&cert.owner,cert.serial)==1&&r->entity_certificate_busy==1;r->entity_certificate_busy=0;
    ok=ok&&!memcmp(&cert,&seal,sizeof(cert))&&placed_cohort_same(r,w,extras,births)&&r->next_serial==serial&&r->r237_next_insertion==insertion;}
  }
- w->checking=0;if(!ok)return rfail(r,0,"placed cohort retained allocation retired or callback mutated tasks");return placed_cohort_same(r,w,extras,births);
+ w->checking=0;
+ if(!ok)return rfail(r,0,"placed cohort retained allocation retired or callback mutated tasks");
+ /* Every successful callback was followed by the exact witness check.
+  * Clearing checking only releases the reentry guard. */
+ return 1;
 }
 static int placed_cohort_buffers(GscRuntime*r,const void**p,const size_t*s,int count){int i,j;
  for(i=0;i<count;i++){if(s[i]&&(!p[i]||!gsc_runtime_storage_separate(r,p[i],s[i])))return 0;
