@@ -1228,53 +1228,10 @@ qboolean G_CheckForExistingModelInfo( gclient_t *cl, char *modelName, animModelI
 	return qfalse;
 }
 
-/*
-==============
-G_GetModelInfo
-==============
-*/
-qboolean G_ParseAnimationFiles( char *modelname, gclient_t *cl );
-qboolean G_GetModelInfo( int clientNum, char *modelName, animModelInfo_t **modelInfo ) {
-
-	if ( !G_CheckForExistingModelInfo( &level.clients[clientNum], modelName, modelInfo ) ) {
-		level.clients[clientNum].modelInfo = *modelInfo;
-		if ( !G_ParseAnimationFiles( modelName, &level.clients[clientNum] ) ) {
-			G_Error( "Failed to load animation scripts for model %s\n", modelName );
-		}
-	}
-
-	return qtrue;
-}
-
-/*
-========================
-G_CoD1DataPresent
-
-The RTCW game module normally requires models/players/<name>/wolfanim.cfg.
-Retail CoD1 does not use that player/animation format at all: it uses xmodel/
-and xanim/ assets. Detect a CoD1 data set by a retail-only marker so the
-bootstrap path can get far enough to bring up the CoD world.
-========================
-*/
-static qboolean G_CoD1DataPresent( void ) {
-	static int cached = -1;
-	fileHandle_t f;
-	int len;
-
-	if ( cached >= 0 ) {
-		return cached ? qtrue : qfalse;
-	}
-
-	len = trap_FS_FOpenFile( "xmodel/playerbody_default", &f, FS_READ );
-	if ( len > 0 ) {
-		trap_FS_FCloseFile( f );
-		cached = 1;
-		G_Printf( "CoD1 compatibility: retail xmodel data detected\n" );
-		return qtrue;
-	}
-
-	cached = 0;
-	return qfalse;
+/* The CoD SP local body is independent of the archived RTCW model cvar. */
+static qboolean G_Cod1LocalPlayerBody( int clientNum ) {
+	return clientNum == 0 && g_gametype.integer == GT_SINGLE_PLAYER &&
+	       G_Cod1MapEntities() && !( g_entities[0].r.svFlags & ( SVF_BOT | SVF_CASTAI ) );
 }
 
 static long G_CoD1AnimNameHash( const char *name ) {
@@ -1296,17 +1253,10 @@ static long G_CoD1AnimNameHash( const char *name ) {
 	return hash;
 }
 
-/*
-========================
-G_InitCoD1AnimationFallback
-
-This is deliberately NOT an implementation of CoD1 XAnim. It is a safe
-placeholder for the RTCW-only player animation table while CoD's XAnim/XModel
-loader is still being ported. Fixed RTCW animation indices remain valid,
-but no third-person animation is produced from this table.
-========================
-*/
-static void G_InitCoD1AnimationFallback( char *modelname, gclient_t *cl ) {
+/* Pmove and client prediction still address the fixed animation indices.
+ * Each index describes a stationary frame: native viewmodel and CoD actor
+ * XAnims are driven independently of the local third-person body. */
+static void G_InitCoD1PlayerAnimInfo( const char *modelname, gclient_t *cl ) {
 	animModelInfo_t *modelInfo;
 	animation_t *anim;
 	int i;
@@ -1336,9 +1286,6 @@ static void G_InitCoD1AnimationFallback( char *modelname, gclient_t *cl ) {
 		anim->priority = 0;
 		anim->duration = 1000;
 	}
-
-	G_Printf( "CoD1 compatibility: RTCW wolfanim missing for '%s'; using bootstrap animation table (%d entries)\n",
-		modelname, modelInfo->numAnimations );
 }
 
 /*
@@ -1360,8 +1307,8 @@ qboolean G_ParseAnimationFiles( char *modelname, gclient_t *cl ) {
 	len = trap_FS_FOpenFile( filename, &f, FS_READ );
 	if ( len <= 0 ) {
 		G_Printf( "G_ParseAnimationFiles(): file '%s' not found\n", filename );       //----(SA)	added
-		if ( G_CoD1DataPresent() ) {
-			G_InitCoD1AnimationFallback( modelname, cl );
+		if ( G_Cod1MapEntities() ) {
+			G_InitCoD1PlayerAnimInfo( modelname, cl );
 			return qtrue;
 		}
 		return qfalse;
@@ -1410,6 +1357,26 @@ qboolean G_ParseAnimationFiles( char *modelname, gclient_t *cl ) {
 	return qtrue;
 }
 
+
+/* Both the server and cgame (through GAME_GETMODELINFO) resolve the same
+ * model slot, including after a userinfo change. */
+qboolean G_GetModelInfo( int clientNum, char *modelName, animModelInfo_t **modelInfo ) {
+	gclient_t *client = &level.clients[clientNum];
+	qboolean nativeBody = G_Cod1LocalPlayerBody( clientNum );
+
+	if ( nativeBody ) {
+		modelName = COD1_PLAYER_BODY_MODEL;
+	}
+	if ( !G_CheckForExistingModelInfo( client, modelName, modelInfo ) ) {
+		client->modelInfo = *modelInfo;
+		if ( nativeBody ) {
+			G_InitCoD1PlayerAnimInfo( modelName, client );
+		} else if ( !G_ParseAnimationFiles( modelName, client ) ) {
+			G_Error( "Failed to load animation scripts for model %s\n", modelName );
+		}
+	}
+	return qtrue;
+}
 
 /*
 ===========
@@ -1503,7 +1470,9 @@ void ClientUserinfoChanged( int clientNum ) {
 	client->ps.stats[STAT_MAX_HEALTH] = client->pers.maxHealth;
 
 	// set model
-	if ( g_forceModel.integer ) {
+	if ( G_Cod1LocalPlayerBody( clientNum ) ) {
+		Q_strncpyz( model, COD1_PLAYER_BODY_MODEL, sizeof( model ) );
+	} else if ( g_forceModel.integer ) {
 		Q_strncpyz( model, DEFAULT_MODEL, sizeof( model ) );
 		Q_strcat( model, sizeof( model ), "/default" );
 	} else {
@@ -1537,11 +1506,7 @@ void ClientUserinfoChanged( int clientNum ) {
 		modelname[ strstr( modelname, "\\" ) - modelname ] = 0;
 	}
 
-	if ( !G_CheckForExistingModelInfo( client, modelname, &client->modelInfo ) ) {
-		if ( !G_ParseAnimationFiles( modelname, client ) ) {
-			G_Error( "Failed to load animation scripts for model %s\n", modelname );
-		}
-	}
+	G_GetModelInfo( clientNum, modelname, &client->modelInfo );
 
 	// team`
 	// DHM - Nerve :: Already took care of models and skins above

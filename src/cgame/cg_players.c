@@ -455,8 +455,10 @@ qboolean CG_CheckForExistingModelInfo( clientInfo_t *ci, char *modelName, animMo
 				// success
 				cgs.animScriptData.clientModels[ci->clientNum] = i + 1;
 				*modelInfo = cgs.animScriptData.modelInfo[i];
-				// calc movespeed/footstep values
-				CG_CalcMoveSpeeds( ci );
+				// Derive stride from the foot tags only for a loaded RTCW mesh.
+				if ( ci->legsModel ) {
+					CG_CalcMoveSpeeds( ci );
+				}
 				return qfalse;  // we need to cache all the assets for this character
 
 			}
@@ -1129,69 +1131,23 @@ static void CG_ColorFromString( const char *v, vec3_t color ) {
 	}
 }
 
-/*
-===================
-CG_CoD1DataPresent
-
-CoD1 character assets are XModel/XAnim, not RTCW models/players/*.md3|mds.
-Until the XModel renderer is wired in, allow the local client to exist without
-forcing the absent RTCW bj2 model. This keeps map bring-up independent from
-third-person character rendering.
-===================
-*/
-static qboolean CG_CoD1DataPresent( void ) {
-	static int cached = -1;
-	fileHandle_t f;
-	int len;
-
-	if ( cached >= 0 ) {
-		return cached ? qtrue : qfalse;
-	}
-
-	len = trap_FS_FOpenFile( "xmodel/playerbody_default", &f, FS_READ );
-	if ( len > 0 ) {
-		trap_FS_FCloseFile( f );
-		cached = 1;
-		return qtrue;
-	}
-
-	cached = 0;
-	return qfalse;
-}
-
-/*
-===================
-CG_LoadClientInfo
-
-Load it now, taking the disk hits.
-This will usually be deferred to a safe time
-===================
-*/
-void CG_LoadClientInfo( clientInfo_t *ci ) {
+/* CG_NewClientInfo stages userinfo in a temporary slot. Its media can be
+ * loaded there, but pose resets must see the published clientinfo. */
+static void CG_LoadClientMedia( clientInfo_t *ci ) {
 	const char  *dir, *fallback;
 	int i;
 	const char  *s;
-	int clientNum;
 	int headfail = 0;
 	char filename[MAX_QPATH];
 
-	/* CoD1 bootstrap: the server supplies a synthetic RTCW animation table,
-	   but retail CoD1 has no RTCW MD3/MDS player media. Do not turn that
-	   expected format mismatch into a fatal error while bringing up the BSP. */
-	if ( CG_CoD1DataPresent() ) {
-		CG_CheckForExistingModelInfo( ci, ci->modelName, &ci->modelInfo );
+	/* CoD maps use XModel/XAnim for actors and the first-person weapon.
+	 * Shared Pmove still needs the server's animation indices for players. */
+	if ( cgs.cod1MapEntities ) {
 		ci->legsModel = 0;
 		ci->torsoModel = 0;
 		ci->headModel = 0;
 		ci->deferred = qfalse;
-		clientNum = ci - cgs.clientinfo;
-		for ( i = 0; i < MAX_GENTITIES; i++ ) {
-			if ( cg_entities[i].currentState.clientNum == clientNum &&
-				cg_entities[i].currentState.eType == ET_PLAYER ) {
-				CG_ResetPlayerEntity( &cg_entities[i] );
-			}
-		}
-		CG_Printf( "CoD1 compatibility: skipping RTCW player model media for '%s' (XModel support pending)\n", ci->modelName );
+		CG_CheckForExistingModelInfo( ci, ci->modelName, &ci->modelInfo );
 		return;
 	}
 
@@ -1271,15 +1227,22 @@ void CG_LoadClientInfo( clientInfo_t *ci ) {
 
 	ci->deferred = qfalse;
 
-	// reset any existing players and bodies, because they might be in bad
-	// frames for this new model
-	clientNum = ci - cgs.clientinfo;
-	for ( i = 0 ; i < MAX_GENTITIES ; i++ ) {
-		if ( cg_entities[i].currentState.clientNum == clientNum
-			 && cg_entities[i].currentState.eType == ET_PLAYER ) {
+}
+
+static void CG_ResetClientPlayerEntities( int clientNum ) {
+	int i;
+
+	for ( i = 0; i < MAX_GENTITIES; i++ ) {
+		if ( cg_entities[i].currentState.clientNum == clientNum &&
+		     cg_entities[i].currentState.eType == ET_PLAYER ) {
 			CG_ResetPlayerEntity( &cg_entities[i] );
 		}
 	}
+}
+
+void CG_LoadClientInfo( clientInfo_t *ci ) {
+	CG_LoadClientMedia( ci );
+	CG_ResetClientPlayerEntities( ci->clientNum );
 }
 
 /*
@@ -1389,7 +1352,7 @@ static void CG_SetDeferredClientInfo( clientInfo_t *ci ) {
 		// an improper team skin.  This will cause a hitch for the first
 		// player, when the second enters.  Combat shouldn't be going on
 		// yet, so it shouldn't matter
-		CG_LoadClientInfo( ci );
+		CG_LoadClientMedia( ci );
 		return;
 	}
 
@@ -1408,7 +1371,7 @@ static void CG_SetDeferredClientInfo( clientInfo_t *ci ) {
 	// we should never get here...
 	CG_Printf( "CG_SetDeferredClientInfo: no valid clients!\n" );
 
-	CG_LoadClientInfo( ci );
+	CG_LoadClientMedia( ci );
 }
 
 
@@ -1420,6 +1383,7 @@ CG_NewClientInfo
 void CG_NewClientInfo( int clientNum ) {
 	clientInfo_t *ci;
 	clientInfo_t newInfo;
+	qboolean loadMedia;
 	const char  *configstring;
 	const char  *v;
 	char        *slash;
@@ -1539,7 +1503,8 @@ void CG_NewClientInfo( int clientNum ) {
 
 	// scan for an existing clientinfo that matches this modelname
 	// so we can avoid loading checks if possible
-	if ( !CG_ScanForExistingClientInfo( &newInfo ) ) {
+	loadMedia = !CG_ScanForExistingClientInfo( &newInfo );
+	if ( loadMedia ) {
 		qboolean forceDefer;
 
 		// RF, disabled this, we can't have this happening in Wolf. If there is not enough memory,
@@ -1570,13 +1535,16 @@ void CG_NewClientInfo( int clientNum ) {
 				newInfo.deferred = qfalse;
 			}
 		} else {
-			CG_LoadClientInfo( &newInfo );
+			CG_LoadClientMedia( &newInfo );
 		}
 	}
 
 	// replace whatever was there with the new one
 	newInfo.infoValid = qtrue;
 	*ci = newInfo;
+	if ( loadMedia && !ci->deferred ) {
+		CG_ResetClientPlayerEntities( ci->clientNum );
+	}
 }
 
 
