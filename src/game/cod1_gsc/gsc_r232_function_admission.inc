@@ -207,7 +207,7 @@ static int program_link(GscProgram *g,const char *entry,int entities,int access,
         if(!function_admission_view(g,&staged))return 0;
         staged.map_developer_linking=1;
         developer_validation_view(&staged);function_admission_requirements(&staged,-1);
-        ok=program_link_strict(&staged,entry,entities,access,events,state,controls,flow,arrays,results,payloads,predicates,actor_spawners,function_refs,error,size);
+        ok=program_link_strict(&staged,NULL,entry,entities,access,events,state,controls,flow,arrays,results,payloads,predicates,actor_spawners,function_refs,error,size);
         if(ok){
             memcpy(g->code,staged.code,(size_t)g->code_count*sizeof(*g->code));
             memcpy(g->expr,staged.expr,(size_t)g->expr_count*sizeof(*g->expr));
@@ -216,7 +216,7 @@ static int program_link(GscProgram *g,const char *entry,int entities,int access,
         }
         function_admission_view_free(&staged);return ok;
     }
-    if(!g||!g->function_admission_selected)return program_link_strict(g,entry,entities,access,events,state,controls,flow,arrays,results,payloads,predicates,actor_spawners,function_refs,error,size);
+    if(!g||!g->function_admission_selected)return program_link_strict(g,NULL,entry,entities,access,events,state,controls,flow,arrays,results,payloads,predicates,actor_spawners,function_refs,error,size);
     if(g->linked||g->invalid||!g->turret_animations_selected||!function_refs||g->func_count<1||g->func_count>MAX_FUNCS||serial==UINT64_MAX)return 0;
     memset(&staged,0,sizeof(staged));memset(&probe,0,sizeof(probe));
     if(!function_admission_view(g,&staged)||!function_admission_view(g,&probe))goto done;
@@ -227,7 +227,7 @@ static int program_link(GscProgram *g,const char *entry,int entities,int access,
          * With dense bodies, those writes are confined to the selected span. */
         probe.linked=0;probe.function_admission_selected=0;
         function_admission_view_select(&probe,g,f-1,f,dense);why[0]=0;
-        fn->admission=!developer_func_hidden(g,f)&&program_link_strict(&probe,entry,entities,access,events,state,controls,flow,arrays,results,payloads,predicates,actor_spawners,function_refs,why,sizeof(why));
+        fn->admission=!developer_func_hidden(g,f)&&program_link_strict(&probe,dense?&probe.funcs[f]:NULL,entry,entities,access,events,state,controls,flow,arrays,results,payloads,predicates,actor_spawners,function_refs,why,sizeof(why));
         if(fn->admission)for(n=fn->start;n<fn->end;n++)if(static_receiver_instruction(&probe.code[n])&&probe.code[n].receiver_binding_kind==GSC_RECEIVER_TARGET_NONE){
             fn->admission=0;snprintf(why,sizeof(why),"line %d: unsupported receiver method/thread %s",probe.code[n].line,probe.code[n].name);break;}
         if(fn->admission)for(n=fn->expr_start;n<fn->expr_end;n++)if(static_receiver_expression(&probe.expr[n])&&probe.expr[n].receiver_binding_kind==GSC_RECEIVER_TARGET_NONE){

@@ -210,6 +210,14 @@ struct GscProgram { int r243s_requested;R243SProgramDescriptor r243s_descriptor;
                     int float_arithmetic_selected,timed_arithmetic_selected,frame_cadence_selected,r237_frame_buckets_selected; char float_arithmetic_module[MAX_MODULE_PATH];
                     GscModuleFloatArithmeticProfile float_arithmetic_profile; };
 
+static GscPreflightRange preflight_range(const GscProgram *program,const Func *selected) {
+    GscPreflightRange range = {
+        selected ? selected->start : 0, selected ? selected->end : program->code_count,
+        selected ? selected->expr_start : 0, selected ? selected->expr_end : program->expr_count
+    };
+    return range;
+}
+
 /* The disk game DLL's isdefined(type 0) path returns false. Keep this
  * distinct from the candidate VM's internal type 6 stack marker. */
 enum { V_UNDEFINED, V_NUMBER, V_STRING, V_VECTOR, V_ENTITY, V_LEVEL, V_ARRAY, V_FUNCTION, V_LOCALIZED_STRING, V_STRUCT, V_ANIM, V_ANIMATION, V_NODE, V_HUDELEM, V_ANIMATION_TREE, V_NAMESPACED_ANIMATION, V_VEHICLE_NODE };
@@ -3248,7 +3256,7 @@ static int objective_preflight_args(const GscProgram *g,int kind,const int *args
 
 #include "gsc_event_payload_preflight.inc"
 
-static int program_link_strict(GscProgram *g,const char *entry_module,int entities,int access,int events,int state,int controls,int flow,int arrays,int results,int payloads,int predicates,int actor_spawners,int function_refs,
+static int program_link_strict(GscProgram *g,const Func *selected,const char *entry_module,int entities,int access,int events,int state,int controls,int flow,int arrays,int results,int payloads,int predicates,int actor_spawners,int function_refs,
                         char *error,size_t error_size) {
     int n,module,target,builtin,music,resource,objective,console,hud,mission,blast,quake,fx,cvar,shellshock,debug_text,debug_line,ambient,precache_item,save_game,tag_fx,native_query,spawner_array;char canonical[MAX_MODULE_PATH];
     if(error&&error_size)error[0]=0;
@@ -3266,20 +3274,21 @@ static int program_link_strict(GscProgram *g,const char *entry_module,int entiti
         if(error&&error_size)snprintf(error,error_size,"invalid entry module or program state");
         return 0;
     }
+    const GscPreflightRange range = preflight_range(g, selected);
     g->entity_mode=entities;
     g->access_mode=access;
     g->event_mode=events;
     g->state_mode=state;
     g->controls_mode=controls;
     g->flow_mode=flow;g->arrays_mode=arrays;g->results_mode=results;g->event_payload_mode=payloads;g->predicate_mode=predicates;g->actor_spawn_mode=actor_spawners;g->function_ref_mode=function_refs;
-    if(!event_payload_preflight(g,error,error_size))return 0;
+    if(!event_payload_preflight(g,&range,error,error_size))return 0;
     g->entry_fn=find_func(g,module,"main");
     if(g->entry_fn<0) {
         if(error&&error_size)snprintf(error,error_size,"main function is required");
         return 0;
     }
     /* Validate every call, including unreachable bodies in every module. */
-    for(n=0;n<g->code_count;n++) {
+    for(n=range.code_start;n<range.code_end;n++) {
         Instr *i=&g->code[n];
         /* R71: exact ordinary local-method candidates join qualified/local
          * thread targets. Unknown ordinary methods remain deferred; computed
@@ -3629,7 +3638,7 @@ static int program_link_strict(GscProgram *g,const char *entry_module,int entiti
     }
     /* Every expression, including ones nested in dead bodies or modules,
      * shares the same registry and must be resolved before runtime creation. */
-    for(n=0;n<g->expr_count;n++) {
+    for(n=range.expr_start;n<range.expr_end;n++) {
         Expr *e=&g->expr[n];
         if(static_receiver_expression(e)) {
             if(!e->module[0]&&move_delta_descriptor(g,e->name)&&find_func(g,receiver_owner_module(g,n,1),e->name)<0) {if(error&&error_size)snprintf(error,error_size,"line %d: GetMoveDelta is a global query",e->line);return 0;}
@@ -3744,7 +3753,7 @@ static int program_link_strict(GscProgram *g,const char *entry_module,int entiti
         e->target=target;
     }
     g->requires_local_expr_call=0;
-    for(n=0;n<g->expr_count;n++) {
+    for(n=range.expr_start;n<range.expr_end;n++) {
         Expr *e=&g->expr[n];ExpressionBinding binding;
         if(e->kind!=E_ISDEFINED&&e->kind!=E_NATIVE_CALL)continue;
         binding=resolve_expression_binding(g,e);
@@ -3753,18 +3762,18 @@ static int program_link_strict(GscProgram *g,const char *entry_module,int entiti
     }
     /* All checks have passed; this allocation-free commit cannot fail. Only
      * the new receiver tags are covered by this transactional guarantee. */
-    for(n=0;n<g->expr_count;n++){const Expr *e=&g->expr[n];int d=actor_look_descriptor(g,e->name),k=actor_look_kind(d),wanted,type;
+    for(n=range.expr_start;n<range.expr_end;n++){const Expr *e=&g->expr[n];int d=actor_look_descriptor(g,e->name),k=actor_look_kind(d),wanted,type;
         if(e->kind!=E_METHOD_CALL||!k||e->module[0]||find_func(g,e->owner_module,e->name)>=0||e->argc!=1)continue;
         wanted=(k==GSC_ACTOR_LOOK_CAN_SHOOT||k==GSC_ACTOR_LOOK_AIM_AT_POS||k==GSC_ACTOR_LOOK_MAY_MOVE)?V_VECTOR:(actor_look_tag(k)||k==GSC_ACTOR_TRAVERSE_MODE)?V_STRING:k==GSC_ACTOR_LOOK_CAN_SEE?V_ENTITY:-1;type=known_value_kind(g,e->args[0]);
         if(wanted>=0&&((type>=0&&type!=wanted)||g->expr[e->args[0]].kind==E_ANIM_REF||g->expr[e->args[0]].kind==E_ANIMTREE_VALUE)){if(error&&error_size)snprintf(error,error_size,"line %d: actor look expression literal type mismatch",e->audit_line);return 0;}
     }
-    for(n=0;n<g->expr_count;n++){const Expr *e=&g->expr[n];int a;
+    for(n=range.expr_start;n<range.expr_end;n++){const Expr *e=&g->expr[n];int a;
         if(e->kind!=E_METHOD_CALL||e->module[0]||find_func(g,e->owner_module,e->name)>=0||actor_look_kind(actor_look_descriptor(g,e->name))!=GSC_ACTOR_LOOK_CHECK_PRONE)continue;
         if(e->argc!=3){if(error&&error_size)snprintf(error,error_size,"checkProne requires three arguments");return 0;}
         for(a=0;a<3;a++){int type=known_value_kind(g,e->args[a]),want=a==0?V_VECTOR:V_NUMBER;
          if((type>=0&&type!=want)||g->expr[e->args[a]].kind==E_ANIM_REF||g->expr[e->args[a]].kind==E_ANIMTREE_VALUE){if(error&&error_size)snprintf(error,error_size,"checkProne expression literal type mismatch");return 0;}}
     }
-    commit_receiver_bindings(g);
+    commit_receiver_bindings(g,&range);
     developer_index_code(g);g->linked=1;return 1;
 }
 #include "gsc_r232_developer.inc"
@@ -5994,10 +6003,7 @@ static int runtime_admission_preflight(const GscProgram *program,const Func *sel
         if(error&&error_size)snprintf(error,error_size,"invalid compiled program");
         return 0;
     }
-    const GscPreflightRange range = {
-        selected ? selected->start : 0, selected ? selected->end : program->code_count,
-        selected ? selected->expr_start : 0, selected ? selected->expr_end : program->expr_count
-    };
+    const GscPreflightRange range = preflight_range(program, selected);
     if(program->dynamic_randomfloat_mode!=dynamic_randomfloat) {
         if(error&&error_size)snprintf(error,error_size,"dynamic randomfloat program and runtime selectors must match");
         return 0;
