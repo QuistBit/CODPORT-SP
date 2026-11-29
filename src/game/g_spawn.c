@@ -38,6 +38,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "bg_cod1_direct_fog.h"
 #endif
 #include "g_cod1_mapspawn.h"
+#include "g_cod1_load_profile.h"
 #include "g_cod1_gsc_test.h"
 #include "g_cod1_entity_host.h"
 #include "g_cod1_spawner.h"
@@ -1139,9 +1140,13 @@ Parses textual entity definitions out of an entstring and spawns gentities.
 */
 void G_SpawnEntitiesFromString( void ) {
     char probedMap47[MAX_QPATH];
+    cod1LoadProfile_t loadProfile;
+
+    Cod1LoadProfileBegin( &loadProfile );
     G_Cod1GscCampaignMapProfile();
 	G_Cod1MapSpawnBegin(probedMap47);
     G_Cod1GscCampaignObserve47(probedMap47);
+    Cod1LoadProfileMark( &loadProfile, "map_profile_and_probe" );
     /* RTCW script formats are not a second authority on native CoD SP maps.
      * The format probe above is fresh for every GAME_INIT, including restart.
      * Keep the legacy cast allocation and shared entity code for now. */
@@ -1170,9 +1175,12 @@ void G_SpawnEntitiesFromString( void ) {
 	// allow calls to G_Spawn*()
 	level.spawning = qtrue;
 	level.numSpawnVars = 0;
+	Cod1LoadProfileMark( &loadProfile, "script_resources_and_spawn_owners" );
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 	Cod1ActorPrefixPrepass();
+	Cod1LoadProfileMark( &loadProfile, "actor_prepass" );
 	if(!G_Cod1GscTestPrepareBeforeBsp(level.time)){G_Error("CoD1 early program preparation refused");return;}
+	Cod1LoadProfileMark( &loadProfile, "gsc_prepare_before_bsp" );
 #endif
 
 	// the worldspawn is not an actual entity, but it still
@@ -1190,9 +1198,11 @@ void G_SpawnEntitiesFromString( void ) {
 #endif
 		G_SpawnGEntityFromSpawnVars();
 	}
+	Cod1LoadProfileMark( &loadProfile, "bsp_entity_spawn" );
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
     if(!Cod1ActorPrepassRecordFinish()){G_Error("CoD1 Actor record replay incomplete: %s",cod1ActorPrefix.error);return;}
     if(!G_Cod1GscTestPreparePlacedResources()){G_Error("CoD1 placed currentstate resource owner refused");return;}
+    Cod1LoadProfileMark( &loadProfile, "placed_resources" );
 #endif
 
 	level.spawning = qfalse;            // any future calls to G_Spawn*() will be errors
@@ -1216,6 +1226,8 @@ void G_SpawnEntitiesFromString( void ) {
 		G_Printf( "CoD1 map entities: %d weapon pickup aliases resolved to existing inventory items\n",
 			g_cod1MapWeaponAliases );
 	}
+	Cod1LoadProfileMark( &loadProfile, "spawn_finalize" );
+	Cod1LoadProfileReport( &loadProfile, "game_map_spawn", probedMap47 );
 }
 
 #if defined(COD1_DIRECT_FOG_WIP) && COD1_DIRECT_FOG_WIP

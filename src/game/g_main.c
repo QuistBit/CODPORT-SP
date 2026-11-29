@@ -37,6 +37,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "g_cod1_author_fog.h"
 #include "g_cod1_entity_host.h"
 #include "g_cod1_player_lifetime.h"
+#include "g_cod1_load_profile.h"
 #include "gsc_host/g_cod1_frame_profile35.h"
 #include "bg_cod1_weapon_io.h"
 #include "bg_cod1_inventory.h"
@@ -1299,6 +1300,13 @@ extern void trap_Cvar_Reset( const char *var_name );
 
 void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	int i;
+	char map[MAX_QPATH];
+	cod1LoadProfile_t loadProfile;
+
+	Cod1LoadProfileBegin( &loadProfile );
+	if ( loadProfile.enabled ) {
+		trap_Cvar_VariableStringBuffer( "mapname", map, sizeof( map ) );
+	}
 
 	g_frameSliceOpen = 0;
 	G_Cod1RngOwnerEnd();
@@ -1436,9 +1444,12 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 
 	ClearRegisteredItems();
 
+	Cod1LoadProfileMark( &loadProfile, "game_setup" );
+
 	// parse the key/value pairs and spawn gentities
 	G_Cod1GscCampaignBegin47(restart);
 	G_SpawnEntitiesFromString();
+	Cod1LoadProfileMark( &loadProfile, "map_entities" );
 
 	// create the camera entity that will communicate with the scripts
 	G_SpawnScriptCamera();
@@ -1462,19 +1473,26 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 		G_SoundIndex( "sound/player/gurp1.wav" );
 		G_SoundIndex( "sound/player/gurp2.wav" );
 	}
+	Cod1LoadProfileMark( &loadProfile, "shared_entities_media" );
 
 	if ( trap_Cvar_VariableIntegerValue( "bot_enable" ) ) {
 		BotAISetup( restart );
 		BotAILoadMap( restart );
 //		G_InitBots( restart );
 	}
+	Cod1LoadProfileMark( &loadProfile, "bot_setup" );
 
 	G_RemapTeamShaders();
 
 	G_Cod1AuthorFogInitAfterMapBootstrap( level.time );
 	G_Cod1EntityMapReady();
+	Cod1LoadProfileMark( &loadProfile, "map_ready" );
 	G_Cod1GscTestInitAfterMapBootstrap( level.time );
+	Cod1LoadProfileMark( &loadProfile, "gsc_after_map" );
 
+	if ( loadProfile.enabled ) {
+		Cod1LoadProfileReport( &loadProfile, "game_init", map );
+	}
 }
 
 
