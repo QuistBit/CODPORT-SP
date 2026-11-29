@@ -3,9 +3,9 @@
  * and raw optional direction are copied; game owns identity and native axes.
  * The resource startup window closes once and never prohibits existing late
  * identities by itself. These typed calls do not add generic native imports. */
-static int fx_runtime_preflight(const GscProgram *g,const GscFxHost *host,char *error,size_t size) {
+static int fx_runtime_preflight(const GscProgram *g,const GscPreflightRange *range,const GscFxHost *host,char *error,size_t size) {
     int n,kind;
-    for(n=0;n<g->code_count;n++) {
+    for(n=range->code_start;n<range->code_end;n++) {
         const Instr *i=&g->code[n];
         if(i->kind!=I_CALL||i->target>=-1-FX_TARGET_BASE||i->target<-1-CVAR_TARGET_BASE)continue;
         kind=-1-FX_TARGET_BASE-i->target;
@@ -19,7 +19,7 @@ static int fx_runtime_preflight(const GscProgram *g,const GscFxHost *host,char *
             return 0;
         }
     }
-    for(n=0;n<g->expr_count;n++) {
+    for(n=range->expr_start;n<range->expr_end;n++) {
         const Expr *e=&g->expr[n];
         if(e->call_binding!=GSC_EXPR_TARGET_FX_NATIVE)continue;
         kind=e->target;

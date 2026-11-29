@@ -15,10 +15,10 @@ static GscObjectiveCallback objective_callback(const GscObjectiveHost *host,int 
     }
     return NULL;
 }
-static int objective_runtime_preflight(const GscProgram *g,const GscObjectiveHost *host,
+static int objective_runtime_preflight(const GscProgram *g,const GscPreflightRange *range,const GscObjectiveHost *host,
     char *error,size_t size) {
     int n,kind;
-    for(n=0;n<g->code_count;n++) {
+    for(n=range->code_start;n<range->code_end;n++) {
         const Instr *i=&g->code[n];
         if(i->kind!=I_CALL||i->target>=-1-OBJECTIVE_TARGET_BASE||i->target<-1-CONSOLE_TARGET_BASE)continue;
         kind=-1-OBJECTIVE_TARGET_BASE-i->target;
@@ -32,7 +32,7 @@ static int objective_runtime_preflight(const GscProgram *g,const GscObjectiveHos
             return 0;
         }
     }
-    for(n=0;n<g->expr_count;n++) {
+    for(n=range->expr_start;n<range->expr_end;n++) {
         const Expr *e=&g->expr[n];
         if(e->call_binding!=GSC_EXPR_TARGET_OBJECTIVE_NATIVE)continue;
         kind=e->target;

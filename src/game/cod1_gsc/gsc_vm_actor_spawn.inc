@@ -1,9 +1,9 @@
 /* R101 typed actor-spawner dispatch. Construction is host-owned; this bridge
  * neither fabricates actor state nor re-enters the public notification API. */
-static int actor_spawn_runtime_preflight(const GscProgram *g,
+static int actor_spawn_runtime_preflight(const GscProgram *g,const GscPreflightRange *range,
     const GscActorSpawnHost *host,char *error,size_t size) {
     int n;
-    for(n=0;n<g->code_count;n++) {
+    for(n=range->code_start;n<range->code_end;n++) {
         const Instr *i=&g->code[n];
         if(i->kind==I_METHOD&&i->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_NATIVE&&
            actor_spawn_native_descriptor(i->receiver_native_target)&&(!host||!host->prepare||!host->finish)) {
@@ -11,7 +11,7 @@ static int actor_spawn_runtime_preflight(const GscProgram *g,
             return 0;
         }
     }
-    for(n=0;n<g->expr_count;n++) {
+    for(n=range->expr_start;n<range->expr_end;n++) {
         const Expr *e=&g->expr[n];
         if(e->kind==E_METHOD_CALL&&e->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_NATIVE&&
            actor_spawn_native_descriptor(e->receiver_native_target)&&(!host||!host->prepare||!host->finish)) {

@@ -3,9 +3,9 @@
  * inventing an ambient x87 rounding mode for fractional milliseconds. Positive
  * finite radius is a bounded visual domain, not an original wrapper predicate.
  * The typed host owns event transport and native four-slot camera evaluation. */
-static int quake_runtime_preflight(const GscProgram *g,const GscQuakeHost *host,char *error,size_t size) {
+static int quake_runtime_preflight(const GscProgram *g,const GscPreflightRange *range,const GscQuakeHost *host,char *error,size_t size) {
     int n,kind;
-    for(n=0;n<g->code_count;n++) {
+    for(n=range->code_start;n<range->code_end;n++) {
         const Instr *i=&g->code[n];
         if(i->kind!=I_CALL||i->target>=-1-QUAKE_TARGET_BASE||i->target<-1-FX_TARGET_BASE)continue;
         kind=-1-QUAKE_TARGET_BASE-i->target;
@@ -19,7 +19,7 @@ static int quake_runtime_preflight(const GscProgram *g,const GscQuakeHost *host,
             return 0;
         }
     }
-    for(n=0;n<g->expr_count;n++) {
+    for(n=range->expr_start;n<range->expr_end;n++) {
         const Expr *e=&g->expr[n];
         if(e->call_binding!=GSC_EXPR_TARGET_QUAKE_NATIVE)continue;
         if(!g->quake_mode||e->kind!=E_NATIVE_CALL||e->module[0]||

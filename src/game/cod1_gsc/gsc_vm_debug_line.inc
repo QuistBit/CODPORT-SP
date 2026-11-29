@@ -4,9 +4,9 @@
  * Original syscall0x52 adds an immutable final0; its engine semantics and the
  * optional word meaning remain unproved. Strict int32/finite data/undefined
  * result and bounded parser16 are selected port policies. */
-static int debug_line_runtime_preflight(const GscProgram *g,const GscDebugLineHost *host,char *error,size_t size) {
+static int debug_line_runtime_preflight(const GscProgram *g,const GscPreflightRange *range,const GscDebugLineHost *host,char *error,size_t size) {
     int n,kind;
-    for(n=0;n<g->code_count;n++) {
+    for(n=range->code_start;n<range->code_end;n++) {
         const Instr *i=&g->code[n];
         if(i->kind!=I_CALL||i->target>=-1-DEBUG_LINE_TARGET_BASE||i->target<-1-AMBIENT_TARGET_BASE)continue;
         kind=-1-DEBUG_LINE_TARGET_BASE-i->target;
@@ -20,7 +20,7 @@ static int debug_line_runtime_preflight(const GscProgram *g,const GscDebugLineHo
             return 0;
         }
     }
-    for(n=0;n<g->expr_count;n++) {
+    for(n=range->expr_start;n<range->expr_end;n++) {
         const Expr *e=&g->expr[n];
         if(e->call_binding!=GSC_EXPR_TARGET_DEBUG_LINE_NATIVE)continue;
         kind=e->target;

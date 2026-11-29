@@ -134,6 +134,10 @@ typedef struct { int owner_switch, line, kind, integer, body_start, body_end,
                  next_case; char string[128]; int string_literal; } CaseNode;
 typedef struct { char name[64]; int module, argc, start, end, params_capacity;
                  char (*params)[64]; int expr_start, expr_end; int admission;char admission_error[256]; } Func;
+/* Native preflight ranges limit iteration, leaving all IR indices absolute. */
+typedef struct {
+    int code_start,code_end,expr_start,expr_end;
+} GscPreflightRange;
 /* Syntax-only developer region. Both spans are half-open; statement regions
  * retain code, and file-scope regions retain their enclosed declarations. */
 typedef struct { int scope, module, line, col, code_start, code_end,
@@ -5990,6 +5994,10 @@ static int runtime_admission_preflight(const GscProgram *program,const Func *sel
         if(error&&error_size)snprintf(error,error_size,"invalid compiled program");
         return 0;
     }
+    const GscPreflightRange range = {
+        selected ? selected->start : 0, selected ? selected->end : program->code_count,
+        selected ? selected->expr_start : 0, selected ? selected->expr_end : program->expr_count
+    };
     if(program->dynamic_randomfloat_mode!=dynamic_randomfloat) {
         if(error&&error_size)snprintf(error,error_size,"dynamic randomfloat program and runtime selectors must match");
         return 0;
@@ -6006,7 +6014,7 @@ static int runtime_admission_preflight(const GscProgram *program,const Func *sel
         if(error&&error_size)snprintf(error,error_size,"entity query program and runtime selectors must match");
         return 0;
     }
-    if(entity_queries&&!entity_queries_runtime_preflight(program,entity_query_host,error,error_size))return 0;
+    if(entity_queries&&!entity_queries_runtime_preflight(program,&range,entity_query_host,error,error_size))return 0;
     if(program->struct_mode!=structs) {
         if(error&&error_size)snprintf(error,error_size,"structure program and runtime selectors must match");
         return 0;
@@ -6076,11 +6084,9 @@ static int runtime_admission_preflight(const GscProgram *program,const Func *sel
         if(error&&error_size)snprintf(error,error_size,"flow-aware link and runtime must be selected together");
         return 0;
     }
-    int expr_start=selected?selected->expr_start:0;
-    int expr_end=selected?selected->expr_end:program->expr_count;
     if(entities&&!entities->spawn) {
         int n;
-        for(n=expr_start;n<expr_end;n++) {
+        for(n=range.expr_start;n<range.expr_end;n++) {
             const Expr *e=&program->expr[n];
             if(e->kind==E_NATIVE_CALL&&e->call_binding==GSC_EXPR_TARGET_ENTITY_NATIVE&&
                e->target==ENTITY_GLOBAL_SPAWN) {
@@ -6091,7 +6097,7 @@ static int runtime_admission_preflight(const GscProgram *program,const Func *sel
     }
     if(entities&&!entities->spawn_with_flags) {
         int n;
-        for(n=expr_start;n<expr_end;n++) {
+        for(n=range.expr_start;n<range.expr_end;n++) {
             const Expr *e=&program->expr[n];
             if(e->kind==E_NATIVE_CALL&&e->call_binding==GSC_EXPR_TARGET_ENTITY_NATIVE&&
                e->target==ENTITY_GLOBAL_SPAWN&&e->argc==3) {
@@ -6223,29 +6229,29 @@ static int runtime_admission_preflight(const GscProgram *program,const Func *sel
     if(entities&&!entity_runtime_preflight(program,selected,access,controls,error,error_size))return 0;
     if(flow&&!flow_runtime_preflight(program,selected,access,controls,error,error_size))return 0;
     if(arrays&&!array_runtime_preflight(program,selected,collections,error,error_size))return 0;
-    if(predicates&&!predicate_runtime_preflight(program,predicate_host,error,error_size))return 0;
-    if(actor_spawners&&!actor_spawn_runtime_preflight(program,spawn_host,error,error_size))return 0;
+    if(predicates&&!predicate_runtime_preflight(program,&range,predicate_host,error,error_size))return 0;
+    if(actor_spawners&&!actor_spawn_runtime_preflight(program,&range,spawn_host,error,error_size))return 0;
     if(function_refs&&!function_runtime_preflight(program,selected,error,error_size))return 0;
-    if(music&&!music_runtime_preflight(program,music_host,error,error_size))return 0;
-    if(resources&&!resource_runtime_preflight(program,resource_host,error,error_size))return 0;
-    if(objectives&&!objective_runtime_preflight(program,objective_host,error,error_size))return 0;
-    if(console&&!console_runtime_preflight(program,console_host,error,error_size))return 0;
-    if(hud&&!hud_runtime_preflight(program,hud_host,error,error_size))return 0;
-    if(mission&&!mission_runtime_preflight(program,mission_host,error,error_size))return 0;
-    if(blast&&!blast_runtime_preflight(program,blast_host,error,error_size))return 0;
-    if(quake&&!quake_runtime_preflight(program,quake_host,error,error_size))return 0;
-    if(fx&&!fx_runtime_preflight(program,fx_host,error,error_size))return 0;
-    if(cvars&&!cvar_runtime_preflight(program,cvar_host,error,error_size))return 0;
-    if(shellshock&&!shellshock_runtime_preflight(program,shellshock_host,error,error_size))return 0;
-    if(debug_text&&!debug_text_runtime_preflight(program,debug_text_host,error,error_size))return 0;
-    if(debug_line&&!debug_line_runtime_preflight(program,debug_line_host,error,error_size))return 0;
-    if(ambient&&!ambient_runtime_preflight(program,ambient_host,error,error_size))return 0;
-    if(precache_item&&!precache_item_runtime_preflight(program,precache_item_host,error,error_size))return 0;
-    if(save_game&&!save_game_runtime_preflight(program,save_game_host,error,error_size))return 0;
-    if(tag_fx&&!tag_fx_runtime_preflight(program,tag_fx_host,error,error_size))return 0;
-    if(native_queries&&!native_queries_runtime_preflight(program,native_query_host,error,error_size))return 0;
-    if(spawner_arrays&&!spawner_arrays_runtime_preflight(program,spawner_array_host,error,error_size))return 0;
-    if(randomint&&!randomint_runtime_preflight(program,randomint_host,error,error_size))return 0;
+    if(music&&!music_runtime_preflight(program,&range,music_host,error,error_size))return 0;
+    if(resources&&!resource_runtime_preflight(program,&range,resource_host,error,error_size))return 0;
+    if(objectives&&!objective_runtime_preflight(program,&range,objective_host,error,error_size))return 0;
+    if(console&&!console_runtime_preflight(program,&range,console_host,error,error_size))return 0;
+    if(hud&&!hud_runtime_preflight(program,&range,hud_host,error,error_size))return 0;
+    if(mission&&!mission_runtime_preflight(program,&range,mission_host,error,error_size))return 0;
+    if(blast&&!blast_runtime_preflight(program,&range,blast_host,error,error_size))return 0;
+    if(quake&&!quake_runtime_preflight(program,&range,quake_host,error,error_size))return 0;
+    if(fx&&!fx_runtime_preflight(program,&range,fx_host,error,error_size))return 0;
+    if(cvars&&!cvar_runtime_preflight(program,&range,cvar_host,error,error_size))return 0;
+    if(shellshock&&!shellshock_runtime_preflight(program,&range,shellshock_host,error,error_size))return 0;
+    if(debug_text&&!debug_text_runtime_preflight(program,&range,debug_text_host,error,error_size))return 0;
+    if(debug_line&&!debug_line_runtime_preflight(program,&range,debug_line_host,error,error_size))return 0;
+    if(ambient&&!ambient_runtime_preflight(program,&range,ambient_host,error,error_size))return 0;
+    if(precache_item&&!precache_item_runtime_preflight(program,&range,precache_item_host,error,error_size))return 0;
+    if(save_game&&!save_game_runtime_preflight(program,&range,save_game_host,error,error_size))return 0;
+    if(tag_fx&&!tag_fx_runtime_preflight(program,&range,tag_fx_host,error,error_size))return 0;
+    if(native_queries&&!native_queries_runtime_preflight(program,&range,native_query_host,error,error_size))return 0;
+    if(spawner_arrays&&!spawner_arrays_runtime_preflight(program,&range,spawner_array_host,error,error_size))return 0;
+    if(randomint&&!randomint_runtime_preflight(program,&range,randomint_host,error,error_size))return 0;
     return 1;
 }
 static GscRuntime *runtime_new_computed_randomint_common_strict(GscRuntime *target,const GscProgram *program,GscFogCallback fog,void *user,

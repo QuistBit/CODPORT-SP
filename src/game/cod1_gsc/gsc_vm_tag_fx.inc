@@ -2,9 +2,9 @@
  * model presence, GetString2/quote check, bone lookup, exact %02d%s token.
  * The publisher owns map dictionary admission and attached event delivery.
  * No world position/axis is guessed from the entity's origin. */
-static int tag_fx_runtime_preflight(const GscProgram *g,const GscTagFxHost *host,char *error,size_t size) {
+static int tag_fx_runtime_preflight(const GscProgram *g,const GscPreflightRange *range,const GscTagFxHost *host,char *error,size_t size) {
     int n,needed=0;
-    for(n=0;n<g->code_count;n++) {
+    for(n=range->code_start;n<range->code_end;n++) {
         const Instr *i=&g->code[n];
         if(i->kind!=I_CALL || i->target>=-1-TAG_FX_TARGET_BASE ||
            i->target < -1-NATIVE_QUERY_TARGET_BASE)continue;
@@ -13,7 +13,7 @@ static int tag_fx_runtime_preflight(const GscProgram *g,const GscTagFxHost *host
            find_func(g,i->owner_module,i->name)>=0 || tag_fx_static_issues(g,GSC_TAG_FX_PLAY,i->args,i->argc))goto invalid;
         needed=1;
     }
-    for(n=0;n<g->expr_count;n++) {
+    for(n=range->expr_start;n<range->expr_end;n++) {
         const Expr *e=&g->expr[n];
         if(e->call_binding!=GSC_EXPR_TARGET_TAG_FX_NATIVE)continue;
         if(!g->tag_fx_mode || e->kind!=E_NATIVE_CALL || e->module[0] ||

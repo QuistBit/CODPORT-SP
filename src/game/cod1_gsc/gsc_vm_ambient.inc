@@ -4,9 +4,9 @@
  * The deterministic biased-nearest profile below is explicitly selected; retail
  * FPU control state is unproved. Finite bounded transitions/ordinary alias
  * string transport and undefined return are selected port admission policies. */
-static int ambient_runtime_preflight(const GscProgram *g,const GscAmbientHost *host,char *error,size_t size) {
+static int ambient_runtime_preflight(const GscProgram *g,const GscPreflightRange *range,const GscAmbientHost *host,char *error,size_t size) {
     int n,kind;
-    for(n=0;n<g->code_count;n++) {
+    for(n=range->code_start;n<range->code_end;n++) {
         const Instr *i=&g->code[n];
         if(i->kind!=I_CALL||i->target>=-1-AMBIENT_TARGET_BASE||i->target<-1-PRECACHE_ITEM_TARGET_BASE)continue;
         kind=-1-AMBIENT_TARGET_BASE-i->target;
@@ -20,7 +20,7 @@ static int ambient_runtime_preflight(const GscProgram *g,const GscAmbientHost *h
             return 0;
         }
     }
-    for(n=0;n<g->expr_count;n++) {
+    for(n=range->expr_start;n<range->expr_end;n++) {
         const Expr *e=&g->expr[n];
         if(e->call_binding!=GSC_EXPR_TARGET_AMBIENT_NATIVE)continue;
         if(!g->ambient_mode||e->kind!=E_NATIVE_CALL||e->module[0]||

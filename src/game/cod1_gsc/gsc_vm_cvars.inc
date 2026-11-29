@@ -1,9 +1,9 @@
 /* R116 selected ordinary-string getter domain and shared localized builder.
  * No generic native import. Raw 0x1000 describes original registration only;
  * the game host owns target flags/name policy. Undefined is port result policy. */
-static int cvar_runtime_preflight(const GscProgram *g,const GscCvarHost *host,char *error,size_t size) {
+static int cvar_runtime_preflight(const GscProgram *g,const GscPreflightRange *range,const GscCvarHost *host,char *error,size_t size) {
     int n,kind;
-    for(n=0;n<g->code_count;n++) {
+    for(n=range->code_start;n<range->code_end;n++) {
         const Instr *i=&g->code[n];
         if(i->kind!=I_CALL||i->target>=-1-CVAR_TARGET_BASE||i->target<-1-SHELLSHOCK_TARGET_BASE)continue;
         kind=-1-CVAR_TARGET_BASE-i->target;
@@ -17,7 +17,7 @@ static int cvar_runtime_preflight(const GscProgram *g,const GscCvarHost *host,ch
             return 0;
         }
     }
-    for(n=0;n<g->expr_count;n++) {
+    for(n=range->expr_start;n<range->expr_end;n++) {
         const Expr *e=&g->expr[n];
         if(e->call_binding!=GSC_EXPR_TARGET_CVAR_NATIVE)continue;
         kind=e->target;
