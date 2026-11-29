@@ -289,7 +289,6 @@ void CheckExitRules( void );
 qboolean AICast_VisibleFromPos( vec3_t srcpos, int srcnum,
 								vec3_t destpos, int destnum, qboolean updateVisPos );
 qboolean AICast_CheckAttackAtPos( int entnum, int enemy, vec3_t pos, qboolean ducking, qboolean allowHitWorld );
-void AICast_Init( void );
 // done.
 
 void G_RetrieveMoveSpeedsFromClient( int entnum, char *text );
@@ -1150,9 +1149,11 @@ void G_UpdateCvars( void ) {
 						// So we should call the script, but not let it actually run. Therefore upon loading, the
 						// script should run, and the camera start.
 
-						saveGamePending = qtrue;    // set this temporarily so we dont actually run the script just yet
-						AICast_ScriptEvent( AICast_GetCastState( player->s.number ), "playerstart", "" );
-						saveGamePending = qfalse;   // set it back
+						if ( AICast_Active() ) {
+							saveGamePending = qtrue;
+							AICast_ScriptEvent( AICast_GetCastState( player->s.number ), "playerstart", "" );
+							saveGamePending = qfalse;
+						}
 
 						// save the "autosave\\<mapname>" savegame, which is taken before any cameras have been played
 						trap_Cvar_VariableStringBuffer( "mapname", mapname, sizeof( mapname ) );
@@ -1241,7 +1242,7 @@ int G_SendMissionStats() {
 	int i, attempts = 0, playtime = 0, minutes, objs = 0, sec = 0, treas = 0;
 	int canExit = 0;
 
-	player = AICast_FindEntityForName( "player" );
+	player = G_PregamePlayer();
 	if ( player ) {
 		attempts = AICast_NumAttempts( player->s.number ) + 1;    // attempts tracks '0' as attempt 1
 		AICast_AgePlayTime( player->s.number );
@@ -1313,6 +1314,7 @@ void G_Cod1CampaignRequireBotLib( void ) {
 		return;
 	}
 	campaignSkipsBotLib = qfalse;
+	AICast_Init();
 	if ( BotAISetup( qfalse ) != BLERR_NOERROR ) {
 		G_Error( "Unable to initialize BotLib for an RTCW character" );
 		return;
@@ -1450,12 +1452,6 @@ void G_InitGame( int levelTime, int randomSeed, int restart, int coldBotRestart 
 
 		saveGamePending = qtrue;
 		G_PlayerRunStatsReset();
-		// Ridah, initialize cast AI system
-		// DHM - Nerve :: Moved this down so that it only happens in SinglePlayer games
-		AICast_Init();
-		// done.
-
-		/* Legacy script resources are selected after the BSP format probe. */
 
 		trap_Cvar_VariableStringBuffer( "g_missionStats", s, sizeof( s ) );
 		if ( strlen( s ) < 1 ) {
@@ -1557,7 +1553,7 @@ void G_ShutdownGame( int restart ) {
 	}
 
 	// Ridah, shutdown the Botlib, so weapons and things get reset upon doing a "map xxx" command
-	if ( trap_Cvar_VariableIntegerValue( "bot_enable" ) ) {
+	if ( AICast_Active() && trap_Cvar_VariableIntegerValue( "bot_enable" ) ) {
 		int i;
 
 		// Ridah, kill AI cast's
@@ -2770,7 +2766,11 @@ static int G_RunFrameSliceImpl(int levelTime,int budgetMs) {
 
 	// Ridah, move the AI
     profilePart=C1FP35_Begin(levelTime);
-	AICast_StartServerFrame( level.time );
+	if ( AICast_Active() ) {
+		AICast_StartServerFrame( level.time );
+	} else if ( g_gametype.integer == GT_SINGLE_PLAYER && !level.intermissiontime && strlen( g_missionStats.string ) <= 1 ) {
+		G_PlayerRunAgePlayTime();
+	}
     C1FP35_End(C1FP35_AI,profilePart,1);
     profilePart=C1FP35_Begin(levelTime);
 

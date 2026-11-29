@@ -595,5 +595,7 @@ void AICast_RecordScriptSound( int client ) {
 	cast_state_t *cs;
 
 	cs = AICast_GetCastState( client );
-	cs->lastScriptSound = level.time;
+	if ( cs ) {
+		cs->lastScriptSound = level.time;
+	}
 }

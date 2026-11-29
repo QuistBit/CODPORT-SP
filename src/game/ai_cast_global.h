@@ -43,6 +43,9 @@ struct cast_state_s;
 #define DANGER_CLIENTAIM    ( 1 << 1 )
 #define DANGER_FLAMES       ( 1 << 2 )
 
+void AICast_BeginLevel( void );
+void AICast_Init( void );
+qboolean AICast_Active( void );
 qboolean AICast_HasMapCharacters( void );
 qboolean AICast_AllCharactersSpawned( void );
 void AICast_CastScriptThink( void );

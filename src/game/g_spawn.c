@@ -1174,10 +1174,10 @@ void G_SpawnEntitiesFromString( void ) {
 	G_Cod1MapSpawnBegin(probedMap47);
 	bspModelMax = g_cod1MapEntities ? &modelMax : NULL;
     G_Cod1GscCampaignObserve47(probedMap47);
+    AICast_BeginLevel();
     Cod1LoadProfileMark( &loadProfile, "map_profile_and_probe" );
     /* RTCW script formats are not a second authority on native CoD SP maps.
-     * The format probe above is fresh for every GAME_INIT, including restart.
-     * Keep the legacy cast allocation and shared entity code for now. */
+     * The format probe above is fresh for every GAME_INIT, including restart. */
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
     if ( g_cod1MapEntities && g_gametype.integer == GT_SINGLE_PLAYER ) {
         level.scriptAI = NULL;

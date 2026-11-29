@@ -141,7 +141,7 @@ AICast_GetCastState
 ============
 */
 cast_state_t *AICast_GetCastState( int entitynum ) {
-	if ( entitynum < 0 || entitynum > level.maxclients ) {
+	if ( entitynum < 0 || entitynum >= aicast_maxclients ) {
 		return NULL;
 	}
 	//
@@ -468,12 +468,34 @@ AICast_Init
 */
 static int numSpawningCast;
 
+void AICast_BeginLevel( void ) {
+	/* The game memory pool is rewound on every GAME_INIT, including restart. */
+	caststates = NULL;
+	aicast_maxclients = 0;
+	numcast = 0;
+	numSpawningCast = 0;
+	if ( g_gametype.integer != GT_SINGLE_PLAYER ) {
+		return;
+	}
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+	if ( G_Cod1GscNativeCampaignActive() ) {
+		return;
+	}
+#endif
+	AICast_Init();
+}
+
+qboolean AICast_Active( void ) {
+	return caststates != NULL;
+}
+
 void AICast_Init( void ) {
 	vmCvar_t cvar;
 	int i;
 
-	numcast = 0;
-	numSpawningCast = 0;
+	if ( caststates ) {
+		return;
+	}
 
 	trap_Cvar_Register( &aicast_debug, "aicast_debug", "0", 0 );
 	trap_Cvar_Register( &aicast_debugname, "aicast_debugname", "", 0 );
@@ -491,13 +513,13 @@ void AICast_Init( void ) {
 	trap_Cvar_Register( &cvar, "aicast_maxthink", "4", 0 );
 	aicast_maxthink = trap_Cvar_VariableIntegerValue( "aicast_maxthink" );
 
-	aicast_maxclients = trap_Cvar_VariableIntegerValue( "sv_maxclients" );
+	aicast_maxclients = level.maxclients;
 
 	aicast_skillscale = (float)trap_Cvar_VariableIntegerValue( "g_gameSkill" ) / (float)GSKILL_MAX;
 
 	caststates = G_Alloc( aicast_maxclients * sizeof( cast_state_t ) );
-	memset( caststates, 0, sizeof( caststates ) );
-	for ( i = 0; i < MAX_CLIENTS; i++ ) {
+	memset( caststates, 0, aicast_maxclients * sizeof( *caststates ) );
+	for ( i = 0; i < aicast_maxclients; i++ ) {
 		caststates[i].entityNum = i;
 	}
 
@@ -520,7 +542,10 @@ gentity_t *AICast_FindEntityForName( char *name ) {
 	gentity_t *trav;
 	int i;
 
-	for ( trav = g_entities, i = 0; i < aicast_maxclients; i++, trav++ ) {
+	if ( g_gametype.integer != GT_SINGLE_PLAYER ) {
+		return NULL;
+	}
+	for ( trav = g_entities, i = 0; i < level.maxclients; i++, trav++ ) {
 		if ( !trav->inuse ) {
 			continue;
 		}
@@ -639,6 +664,9 @@ AICast_DelayedSpawnCast
 void AICast_DelayedSpawnCast( gentity_t *ent, int castType ) {
 	int i;
 
+	if ( g_gametype.integer == GT_SINGLE_PLAYER ) {
+		AICast_Init();
+	}
 	G_Cod1CampaignRequireBotLib();
 
 	// ............................
@@ -690,6 +718,9 @@ void AICast_CastScriptThink( void ) {
 	gentity_t *ent;
 	cast_state_t *cs;
 
+	if ( !caststates ) {
+		return;
+	}
 	for ( i = 0, ent = g_entities, cs = caststates; i < level.maxclients; i++, ent++, cs++ ) {
 		if ( !ent->inuse ) {
 			continue;
@@ -756,17 +787,8 @@ AICast_NoFlameDamage
 qboolean AICast_NoFlameDamage( int entNum ) {
 	cast_state_t *cs;
 
-	if ( entNum >= MAX_CLIENTS ) {
-		return qfalse;
-	}
-
-	// DHM - Nerve :: Not in multiplayer
-	if ( g_gametype.integer != GT_SINGLE_PLAYER ) {
-		return qfalse;
-	}
-
 	cs = AICast_GetCastState( entNum );
-	return ( ( cs->aiFlags & AIFL_NO_FLAME_DAMAGE ) != 0 );
+	return cs && ( cs->aiFlags & AIFL_NO_FLAME_DAMAGE );
 }
 
 /*
@@ -777,16 +799,10 @@ AICast_SetFlameDamage
 void AICast_SetFlameDamage( int entNum, qboolean status ) {
 	cast_state_t *cs;
 
-	if ( entNum >= MAX_CLIENTS ) {
-		return;
-	}
-
-	// DHM - Nerve :: Not in multiplayer
-	if ( g_gametype.integer != GT_SINGLE_PLAYER ) {
-		return;
-	}
-
 	cs = AICast_GetCastState( entNum );
+	if ( !cs ) {
+		return;
+	}
 
 	if ( status ) {
 		cs->aiFlags |= AIFL_NO_FLAME_DAMAGE;
