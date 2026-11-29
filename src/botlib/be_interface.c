@@ -66,7 +66,15 @@ botlib_import_t botimport;
 //
 int bot_developer;
 //qtrue if the library is setup
-int botlibsetup = qfalse;
+static qboolean botLibStarting;
+
+int BotLibIsSetup( void ) {
+	return botlibglobals.botlibsetup;
+}
+
+int BotLibNeedsShutdown( void ) {
+	return botLibStarting || BotLibIsSetup();
+}
 
 //===========================================================================
 //
@@ -159,6 +167,7 @@ qboolean BotLibSetup( char *str ) {
 int Export_BotLibSetup( void ) {
 	int errnum;
 
+	botLibStarting = qtrue;
 	bot_developer = LibVarGetValue( "bot_developer" );
 	//initialize byte swapping (litte endian etc.)
 	Swap_Init();
@@ -188,8 +197,8 @@ int Export_BotLibSetup( void ) {
 		return errnum;
 	}
 
-	botlibsetup = qtrue;
 	botlibglobals.botlibsetup = qtrue;
+	botLibStarting = qfalse;
 
 	return BLERR_NOERROR;
 } //end of the function Export_BotLibSetup
@@ -202,7 +211,7 @@ int Export_BotLibSetup( void ) {
 int Export_BotLibShutdown( void ) {
 	static int recursive = 0;
 
-	if ( !BotLibSetup( "BotLibShutdown" ) ) {
+	if ( !BotLibNeedsShutdown() ) {
 		return BLERR_LIBRARYNOTSETUP;
 	}
 	//
@@ -228,8 +237,8 @@ int Export_BotLibShutdown( void ) {
 	// shut down library log file
 	Log_Shutdown();
 	//
-	botlibsetup = qfalse;
 	botlibglobals.botlibsetup = qfalse;
+	botLibStarting = qfalse;
 	recursive = 0;
 	// print any files still open
 	PC_CheckOpenSourceHandles();

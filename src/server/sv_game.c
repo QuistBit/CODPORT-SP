@@ -1026,13 +1026,18 @@ void SV_ShutdownGameProgs( void ) {
 		SV_FinishFrameSlice();
 	}
 	SV_ResetFrameSlices();
+	if ( gvm ) {
+		SV_Cod1LocalizedEndGameModule();
+		VM_Call( gvm, GAME_SHUTDOWN, qfalse );
+	}
+	// A failed setup or a changed bot_enable can outlive the GAME shutdown hook.
+	if ( BotLibNeedsShutdown() ) {
+		SV_BotLibShutdown();
+	}
+	SV_Cod1PrecacheClearScene();
 	if ( !gvm ) {
-		SV_Cod1PrecacheClearScene();
 		return;
 	}
-	SV_Cod1LocalizedEndGameModule();
-	VM_Call( gvm, GAME_SHUTDOWN, qfalse );
-	SV_Cod1PrecacheClearScene();
 	SV_ClearGameEntityReferences();
 	VM_Free( gvm );
 	gvm = NULL;
@@ -1081,7 +1086,8 @@ static void SV_InitGameVM( qboolean restart ) {
 	SV_Cod1AmbientBeginGameModule();
 	SV_Cod1LocalizedBeginGameModule();
 	sv_cod1EntityParseInit=1;sv_cod1EntityParseRewound=0;
-	VM_Call( gvm, GAME_INIT, svs.time, Com_Milliseconds(), restart );
+	// A fast restart can follow a native campaign that never opened BotLib.
+	VM_Call( gvm, GAME_INIT, svs.time, Com_Milliseconds(), restart, restart && !BotLibIsSetup() );
 	sv_cod1EntityParseInit=0;
 	SV_SetFrameSliceSupport( gvm->dllHandle && gvm->entryPoint &&
 		VM_Call( gvm, GAME_FRAME_SLICE_API ) == COD1_FRAME_SLICE_API );

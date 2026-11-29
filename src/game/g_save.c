@@ -1671,8 +1671,10 @@ void G_LoadGame( char *filename ) {
 
 
 
-	// reset all AAS blocking entities
-	trap_AAS_SetAASBlockingEntity( vec3_origin, vec3_origin, -1 );
+	// Full legacy restores reset the same routing world used by the movers.
+	if ( !G_Cod1CampaignSkipsBotLib() ) {
+		trap_AAS_SetAASBlockingEntity( vec3_origin, vec3_origin, -1 );
+	}
 
 	// read the entity structures
 	trap_FS_Read( &i, sizeof( i ), f );

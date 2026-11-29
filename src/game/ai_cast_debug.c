@@ -44,6 +44,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "../botai/botai.h"          //bot ai interface
 
 #include "ai_cast.h"
+#include "g_cod1_campaign_api47.h"
 
 static int numaifuncs;
 static char     *aifuncs[MAX_AIFUNCS];
@@ -121,6 +122,10 @@ void AICast_DBG_RouteTable_f( vec3_t org, char *param ) {
 		return;
 	}
 
+	G_Cod1CampaignRequireBotLib();
+	if ( G_Cod1CampaignSkipsBotLib() ) {
+		return;
+	}
 	trap_AAS_SetCurrentWorld( 0 );  // use the default world, which should have a routetable
 
 	if ( Q_stricmp( param, "toggle" ) == 0 ) {

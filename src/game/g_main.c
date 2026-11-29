@@ -30,6 +30,7 @@ If you have questions concerning this license or the applicable additional terms
 
 
 #include "g_local.h"
+#include "botlib.h"
 #include "g_cod1_node_host.h"
 #include "g_cod1_path_entity_host.h"
 #include "g_cod1_node_host.h"
@@ -273,7 +274,7 @@ cvarTable_t gameCvarTable[] = {
 static int gameCvarTableSize = sizeof( gameCvarTable ) / sizeof( gameCvarTable[0] );
 
 
-void G_InitGame( int levelTime, int randomSeed, int restart );
+void G_InitGame( int levelTime, int randomSeed, int restart, int coldBotRestart );
 void G_RunFrame( int levelTime );
 static int G_RunFrameSlice(int levelTime,int budgetMs);
 static int g_frameSliceOpen,g_frameSliceTime;
@@ -324,7 +325,7 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
 		  if (atoi(protocol) != COD1_STATE_PROTOCOL)
 		      G_Error("PATCH56: matching WolfSP.exe is required (protocol 54)");
 		}
-		G_InitGame( arg0, arg1, arg2 );
+		G_InitGame( arg0, arg1, arg2, arg3 );
 		return 0;
 	case GAME_SHUTDOWN:
 		G_ShutdownGame( arg0 );
@@ -1298,7 +1299,34 @@ G_InitGame
 */
 extern void trap_Cvar_Reset( const char *var_name );
 
-void G_InitGame( int levelTime, int randomSeed, int restart ) {
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+static qboolean campaignSkipsBotLib;
+
+int G_Cod1CampaignSkipsBotLib( void ) {
+	return campaignSkipsBotLib;
+}
+
+void G_Cod1CampaignRequireBotLib( void ) {
+	int i;
+
+	if ( !campaignSkipsBotLib || !trap_Cvar_VariableIntegerValue( "bot_enable" ) ) {
+		return;
+	}
+	campaignSkipsBotLib = qfalse;
+	if ( BotAISetup( qfalse ) != BLERR_NOERROR ) {
+		G_Error( "Unable to initialize BotLib for an RTCW character" );
+		return;
+	}
+	BotAILoadMap( qfalse );
+	for ( i = 0; i < level.num_entities; i++ ) {
+		if ( g_entities[i].inuse && g_entities[i].AASblocking ) {
+			G_SetAASBlockingEntity( &g_entities[i], qtrue );
+		}
+	}
+}
+#endif
+
+void G_InitGame( int levelTime, int randomSeed, int restart, int coldBotRestart ) {
 	int i;
 	char map[MAX_QPATH];
 	cod1LoadProfile_t loadProfile;
@@ -1309,6 +1337,9 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	}
 
 	g_frameSliceOpen = 0;
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+	campaignSkipsBotLib = qfalse;
+#endif
 	G_Cod1RngOwnerEnd();
 	G_Cod1GscTestShutdown();
 	G_Cod1EntityMapBegin();
@@ -1475,9 +1506,13 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	}
 	Cod1LoadProfileMark( &loadProfile, "shared_entities_media" );
 
-	if ( trap_Cvar_VariableIntegerValue( "bot_enable" ) ) {
-		BotAISetup( restart );
-		BotAILoadMap( restart );
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+	campaignSkipsBotLib = G_Cod1GscNativeCampaignActive() && !AICast_HasMapCharacters();
+#endif
+	if ( !G_Cod1CampaignSkipsBotLib() && trap_Cvar_VariableIntegerValue( "bot_enable" ) ) {
+		int reuseBotLib = restart && !coldBotRestart;
+		BotAISetup( reuseBotLib );
+		BotAILoadMap( reuseBotLib );
 //		G_InitBots( restart );
 	}
 	Cod1LoadProfileMark( &loadProfile, "bot_setup" );
@@ -1539,7 +1574,7 @@ void G_ShutdownGame( int restart ) {
 	G_WriteSessionData();
 
 
-	if ( trap_Cvar_VariableIntegerValue( "bot_enable" ) ) {
+	if ( !G_Cod1CampaignSkipsBotLib() && trap_Cvar_VariableIntegerValue( "bot_enable" ) ) {
 		BotAIShutdown( restart );
 	}
 }

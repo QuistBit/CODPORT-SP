@@ -815,11 +815,13 @@ void AICast_StartFrame( int time ) {
 	if ( level.intermissiontime ) {
 		return;
 	}
-	//
-	// make sure the AAS gets updated
+	// The remaining client-input work is Cast perception, AAS and Cast AI thinking.
+	if ( G_Cod1CampaignSkipsBotLib() ) {
+		lasttime = time;
+		return;
+	}
 	trap_BotLibStartFrame( (float) time / 1000 );
-	//
-	//
+
 	elapsed = time - lasttime;
 	if ( elapsed == 0 ) {
 		return;         // no time has elapsed
@@ -1034,11 +1036,9 @@ void AICast_StartServerFrame( int time ) {
 	if ( level.intermissiontime ) {
 		return;
 	}
-	//
-	// make sure the AAS gets updated
-	trap_BotLibStartFrame( (float) time / 1000 );
-	//
-	//
+	if ( !G_Cod1CampaignSkipsBotLib() ) {
+		trap_BotLibStartFrame( (float) time / 1000 );
+	}
 	if ( time == lasttime ) {
 		return;
 	}
@@ -1515,8 +1515,9 @@ void AICast_EvaluatePmove( int clientnum, pmove_t *pm ) {
 
 	//vec3_t pos, dir;
 	cs = AICast_GetCastState( clientnum );
-	// make sure we are using the right AAS data for this entity (one's that don't get set will default to the player's AAS data)
-	trap_AAS_SetCurrentWorld( cs->aasWorldIndex );
+	if ( !G_Cod1CampaignSkipsBotLib() ) {
+		trap_AAS_SetCurrentWorld( cs->aasWorldIndex );
+	}
 
 	// NOTE: this is only enabled for real clients, so their followers get out of their way
 	//if (cs->bs)

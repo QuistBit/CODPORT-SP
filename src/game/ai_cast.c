@@ -45,6 +45,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "../botai/botai.h"          //bot ai interface
 
 #include "ai_cast.h"
+#include "g_cod1_campaign_api47.h"
 
 /*
 The Wolfenstein AI uses the bot movement functions, and goal handling.
@@ -638,6 +639,8 @@ AICast_DelayedSpawnCast
 void AICast_DelayedSpawnCast( gentity_t *ent, int castType ) {
 	int i;
 
+	G_Cod1CampaignRequireBotLib();
+
 	// ............................
 	// head separation
 	if ( !ent->aiSkin ) {
@@ -801,7 +804,9 @@ G_SetAASBlockingEntity
 */
 void G_SetAASBlockingEntity( gentity_t *ent, qboolean blocking ) {
 	ent->AASblocking = blocking;
-	trap_AAS_SetAASBlockingEntity( ent->r.absmin, ent->r.absmax, blocking );
+	if ( !G_Cod1CampaignSkipsBotLib() ) {
+		trap_AAS_SetAASBlockingEntity( ent->r.absmin, ent->r.absmax, blocking );
+	}
 }
 
 /*

@@ -60,6 +60,9 @@ If you have questions concerning this license or the applicable additional terms
 #include "syn.h"             //synonyms
 #include "match.h"               //string matching types and vars
 
+/* Returns -1 on maps that use the original RTCW BotLib entity parser. */
+int G_Cod1SpawnMaxInlineModel( void );
+
 #define IDEAL_ATTACKDIST            140
 #define WEAPONINDEX_MACHINEGUN  2
 
@@ -2850,9 +2853,6 @@ BotSetupDeathmatchAI
 ==================
 */
 void BotSetupDeathmatchAI( void ) {
-	int ent, modelnum;
-	char model[128];
-
 	gametype = trap_Cvar_VariableIntegerValue( "g_gametype" );
 
 	// Rafael gameskill
@@ -2874,15 +2874,20 @@ void BotSetupDeathmatchAI( void ) {
 		}
 	}
 
-	max_bspmodelindex = 0;
-	for ( ent = trap_AAS_NextBSPEntity( 0 ); ent; ent = trap_AAS_NextBSPEntity( ent ) ) {
-		if ( !trap_AAS_ValueForBSPEpairKey( ent, "model", model, sizeof( model ) ) ) {
-			continue;
-		}
-		if ( model[0] == '*' ) {
-			modelnum = atoi( model + 1 );
-			if ( modelnum > max_bspmodelindex ) {
-				max_bspmodelindex = modelnum;
+	max_bspmodelindex = G_Cod1SpawnMaxInlineModel();
+	if ( max_bspmodelindex < 0 ) {
+		int ent, modelnum;
+		char model[128];
+		max_bspmodelindex = 0;
+		for ( ent = trap_AAS_NextBSPEntity( 0 ); ent; ent = trap_AAS_NextBSPEntity( ent ) ) {
+			if ( !trap_AAS_ValueForBSPEpairKey( ent, "model", model, sizeof( model ) ) ) {
+				continue;
+			}
+			if ( model[0] == '*' ) {
+				modelnum = atoi( model + 1 );
+				if ( modelnum > max_bspmodelindex ) {
+					max_bspmodelindex = modelnum;
+				}
 			}
 		}
 	}
