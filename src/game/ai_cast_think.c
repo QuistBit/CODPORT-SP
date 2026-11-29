@@ -45,6 +45,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "../botai/botai.h"          //bot ai interface
 
 #include "ai_cast.h"
+#include "g_cod1_campaign_api47.h"
 
 /*
 The lowest level of Cast AI thinking.
@@ -918,98 +919,15 @@ void AICast_StartFrame( int time ) {
 	lasttime = time;
 }
 
-/*
-============
-AICast_StartServerFrame
-
-  Do movements, sighting, etc
-============
-*/
-void AICast_StartServerFrame( int time ) {
-	int i, elapsed, count, clCount, activeCount;
-	cast_state_t    *cs;
-	int castcount;
-	static int lasttime;
-	static vmCvar_t aicast_disable;
+static int AICast_MoveServerCharacters( int time, cast_state_t *pcs ) {
+	int i, elapsed, activeCount = 0, castcount = 0;
+	cast_state_t *cs;
 	gentity_t *ent;
-	cast_state_t *pcs;
 	qboolean highPriority;
 	int oldLegsTimer;
 
-	if ( trap_Cvar_VariableIntegerValue( "savegame_loading" ) ) {
-		return;
-	}
-
-	if ( g_gametype.integer != GT_SINGLE_PLAYER ) {
-		return;
-	}
-
-	if ( saveGamePending ) {
-		return;
-	}
-
-	// if waiting at intermission, don't think
-	if ( strlen( g_missionStats.string ) > 1 ) {
-		return;
-	}
-
-	if ( !aicast_disable.handle ) {
-		trap_Cvar_Register( &aicast_disable, "aicast_disable", "0", CVAR_CHEAT );
-	} else
+	for ( i = 0, ent = g_entities; i < level.maxclients; i++, ent++ )
 	{
-		trap_Cvar_Update( &aicast_disable );
-		if ( aicast_disable.integer ) {
-			return;
-		}
-	}
-
-	trap_Cvar_Update( &aicast_debug );
-
-	// no need to think during the intermission
-	if ( level.intermissiontime ) {
-		return;
-	}
-	//
-	// make sure the AAS gets updated
-	trap_BotLibStartFrame( (float) time / 1000 );
-	//
-	//
-	elapsed = time - lasttime;
-	if ( elapsed == 0 ) {
-		return;         // no time has elapsed
-	}
-
-	pcs = AICast_GetCastState( 0 );
-
-//G_Printf( "AI startserverframe: %i\n", time );
-
-	G_PlayerRunAgePlayTime();
-
-	if ( elapsed < 0 ) {
-		elapsed = 0;
-		lasttime = time;
-	}
-	// don't let the framerate drop below 10
-	if ( elapsed > 100 ) {
-		elapsed = 100;
-	}
-	//
-	// process player's current script if it exists
-	AICast_ScriptRun( AICast_GetCastState( 0 ), qfalse );
-	//
-	//AICast_SightUpdate( (int)((float)SIGHT_PER_SEC * ((float)elapsed / 1000)) );
-	//
-	count = 0;
-	castcount = 0;
-	clCount = 0;
-	activeCount = 0;
-	//
-	//update the AI characters
-	for ( i = 0, ent = g_entities; i < level.maxclients /*&& clCount < level.numPlayingClients*/; i++, ent++ )
-	{
-		//if (ent->inuse && ent->client)
-		//	clCount++;
-		//
 		cs = AICast_GetCastState( i );
 		// is this a cast AI?
 		if ( cs->bs ) {
@@ -1066,7 +984,82 @@ void AICast_StartServerFrame( int time ) {
 			}
 		}
 	}
+
+	return activeCount;
+}
+
+/*
+============
+AICast_StartServerFrame
+
+  Do movements, sighting, etc
+============
+*/
+void AICast_StartServerFrame( int time ) {
+	int activeCount = 0;
+	static int lasttime;
+	static vmCvar_t aicast_disable;
+	cast_state_t *pcs;
+
+	if ( trap_Cvar_VariableIntegerValue( "savegame_loading" ) ) {
+		return;
+	}
+
+	if ( g_gametype.integer != GT_SINGLE_PLAYER ) {
+		return;
+	}
+
+	if ( saveGamePending ) {
+		return;
+	}
+
+	// if waiting at intermission, don't think
+	if ( strlen( g_missionStats.string ) > 1 ) {
+		return;
+	}
+
+	if ( !aicast_disable.handle ) {
+		trap_Cvar_Register( &aicast_disable, "aicast_disable", "0", CVAR_CHEAT );
+	} else
+	{
+		trap_Cvar_Update( &aicast_disable );
+		if ( aicast_disable.integer ) {
+			return;
+		}
+	}
+
+	trap_Cvar_Update( &aicast_debug );
+
+	// no need to think during the intermission
+	if ( level.intermissiontime ) {
+		return;
+	}
 	//
+	// make sure the AAS gets updated
+	trap_BotLibStartFrame( (float) time / 1000 );
+	//
+	//
+	if ( time == lasttime ) {
+		return;
+	}
+
+	pcs = AICast_GetCastState( 0 );
+
+	G_PlayerRunAgePlayTime();
+
+	if ( time < lasttime ) {
+		lasttime = time;
+	}
+
+	// An empty script can still clear the player's legacy event index.
+	AICast_ScriptRun( AICast_GetCastState( 0 ), qfalse );
+
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+	if ( !G_Cod1GscNativeCampaignActive() || AICast_HasMapCharacters() )
+#endif
+	{
+		activeCount = AICast_MoveServerCharacters( time, pcs );
+	}
 	lasttime = time;
 	//
 	if ( aicast_debug.integer == 3 ) {
