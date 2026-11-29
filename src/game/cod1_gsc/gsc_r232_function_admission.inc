@@ -153,9 +153,8 @@ static void function_admission_mask(GscProgram *view, int only) {
     developer_validation_view(view);
     function_admission_requirements_range51(view,only,1);
 }
-/* A runtime preflight only reads the temporary IR. With disjoint bodies,
- * moving to the next function changes just two spans. Gaps remain intact.
- * Use the complete mask if the compiler supplied any other layout. */
+/* A read-only preflight can reuse masks for disjoint bodies. The strict
+ * linker also needs full coverage because it can write bindings in gaps. */
 static int admission_bodies_disjoint(const GscProgram *g) {
     int f, code_end = 0, expr_end = 0;
     for (f = 0; f < g->func_count; ++f) {
@@ -169,10 +168,10 @@ static int admission_bodies_disjoint(const GscProgram *g) {
     return 1;
 }
 
-static void runtime_admission_view_function(GscProgram *view, const GscProgram *original,
-                                            int previous, int selected, int disjoint) {
+static void function_admission_view_select(GscProgram *view, const GscProgram *original,
+                                            int previous, int selected, int reuse_mask) {
     const Func *fn = &original->funcs[selected];
-    if (previous < 0 || !disjoint) {
+    if (previous < 0 || !reuse_mask) {
         if (previous >= 0) {
             memcpy(view->code, original->code, (size_t)original->code_count * sizeof(*view->code));
             memcpy(view->expr, original->expr, (size_t)original->expr_count * sizeof(*view->expr));
@@ -201,7 +200,7 @@ static int function_admission_view(const GscProgram *g,GscProgram *view) {
 }
 static void function_admission_view_free(GscProgram *view){free(view->code);free(view->expr);free(view->funcs);memset(view,0,sizeof(*view));}
 static int program_link(GscProgram *g,const char *entry,int entities,int access,int events,int state,int controls,int flow,int arrays,int results,int payloads,int predicates,int actor_spawners,int function_refs,char *error,size_t size) {
-    GscProgram staged,probe;int f,n,module,target,ok=0,local_calls=0;static uint64_t serial;
+    GscProgram staged,probe;int f,n,module,target,dense,ok=0,local_calls=0;static uint64_t serial;
     if(g&&g->map_developer_selected){
         if(g->linked||g->invalid||g->function_admission_selected||g->turret_animations_selected)return 0;
         memset(&staged,0,sizeof(staged));
@@ -221,10 +220,13 @@ static int program_link(GscProgram *g,const char *entry,int entities,int access,
     if(g->linked||g->invalid||!g->turret_animations_selected||!function_refs||g->func_count<1||g->func_count>MAX_FUNCS||serial==UINT64_MAX)return 0;
     memset(&staged,0,sizeof(staged));memset(&probe,0,sizeof(probe));
     if(!function_admission_view(g,&staged)||!function_admission_view(g,&probe))goto done;
+    dense=admission_bodies_dense51(g);
     for(f=0;f<g->func_count;f++){
         Func *fn=&staged.funcs[f];char why[256];
-        memcpy(probe.code,g->code,(size_t)g->code_count*sizeof(*g->code));memcpy(probe.expr,g->expr,(size_t)g->expr_count*sizeof(*g->expr));
-        memcpy(probe.funcs,g->funcs,(size_t)g->func_count*sizeof(*g->funcs));probe.linked=0;probe.function_admission_selected=0;function_admission_mask(&probe,f);why[0]=0;
+        /* The strict linker only writes bindings on non-placeholder IR.
+         * With dense bodies, those writes are confined to the selected span. */
+        probe.linked=0;probe.function_admission_selected=0;
+        function_admission_view_select(&probe,g,f-1,f,dense);why[0]=0;
         fn->admission=!developer_func_hidden(g,f)&&program_link_strict(&probe,entry,entities,access,events,state,controls,flow,arrays,results,payloads,predicates,actor_spawners,function_refs,why,sizeof(why));
         if(fn->admission)for(n=fn->start;n<fn->end;n++)if(static_receiver_instruction(&probe.code[n])&&probe.code[n].receiver_binding_kind==GSC_RECEIVER_TARGET_NONE){
             fn->admission=0;snprintf(why,sizeof(why),"line %d: unsupported receiver method/thread %s",probe.code[n].line,probe.code[n].name);break;}

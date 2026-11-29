@@ -6339,7 +6339,7 @@ static GscRuntime *runtime_new_computed_randomint_common_into(GscRuntime *target
     dense_bodies = disjoint_bodies && admission_bodies_dense51(original);
     for(f=0;f<original->func_count;f++)if(original->funcs[f].admission){
         const Func *selected = dense_bodies ? &view.funcs[f] : NULL;
-        runtime_admission_view_function(&view, original, previous_function, f, disjoint_bodies);
+        function_admission_view_select(&view, original, previous_function, f, disjoint_bodies);
         previous_function = f;
         program = &view;
         /* Only dense single-function masks can omit the other bodies.
