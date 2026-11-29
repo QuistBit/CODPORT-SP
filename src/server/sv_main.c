@@ -823,6 +823,8 @@ Player movement occurs as a result of packet events, which
 happen before SV_Frame is called
 ==================
 */
+#include "sv_tick_profile.inc"
+
 cvar_t *sv_frameSmoothing;
 static struct {
 	qboolean supported;
@@ -848,6 +850,7 @@ void SV_SetFrameSliceSupport( qboolean supported ) {
 }
 
 void SV_ResetFrameSlices( void ) {
+	SV_TickReset();
 	if ( svFrameSlice.started || ( svFrameSlice.supported && sv_frameSmoothing->integer ) ) {
 		Com_Printf( "[frame smoothing] started=%u yielded=%u finished=%u aborted=%u\n",
 			svFrameSlice.started, svFrameSlice.yielded, svFrameSlice.finished,
@@ -857,9 +860,16 @@ void SV_ResetFrameSlices( void ) {
 }
 
 static void SV_PublishFrame( void ) {
+	uint64_t profilePublish = svTickProbe.start ? SV_TickClock() : 0;
 	SV_CheckTimeouts();
 	SV_SendClientMessages();
 	SV_MasterHeartbeat();
+	if ( svTickProbe.start ) {
+		uint64_t end = SV_TickClock();
+		SV_TickReport( end, profilePublish && end >= profilePublish ? end - profilePublish : 0 );
+		svTickProbe.start = 0;
+		svTickProbe.split = 0;
+	}
 }
 
 void SV_FinishFrameSlice( void ) {
@@ -868,6 +878,7 @@ void SV_FinishFrameSlice( void ) {
 	if ( !step ) {
 		return;
 	}
+	if ( svTickProbe.split ) svTickProbe.start = SV_TickClock();
 	/* A nested VM/service boundary must never enter the same drain twice. */
 	svFrameSlice.pendingStep = 0;
 	svFrameSlice.running = qtrue;
@@ -876,6 +887,7 @@ void SV_FinishFrameSlice( void ) {
 	while ( sv.timeResidual >= step ) {
 		sv.timeResidual -= step;
 		svs.time += step;
+		SV_TickNext( svs.time );
 		VM_Call( gvm, GAME_RUN_FRAME, svs.time );
 	}
 	if ( com_speeds->integer ) {
@@ -894,9 +906,11 @@ void SV_Frame( int msec ) {
 void SV_FrameWithBudget( int msec, int sliceBudgetMsec ) {
 	int frameMsec;
 	int startTime;
+	uint64_t profileEntry;
 	unsigned sliceStart = sliceBudgetMsec > 0 ? (unsigned)Sys_Milliseconds() : 0;
 
 	SV_FinishFrameSlice();
+	profileEntry = SV_TickEntry();
 
 	// the menu kills the server with this cvar
 	if ( sv_killserver->integer ) {
@@ -955,6 +969,7 @@ void SV_FrameWithBudget( int msec, int sliceBudgetMsec ) {
 		return;
 	}
 
+	SV_TickOpen( profileEntry, frameMsec );
 	// update infostrings if anything has been changed
 	if ( cvar_modifiedFlags & CVAR_SERVERINFO ) {
 		SV_SetConfigstring( CS_SERVERINFO, Cvar_InfoString( CVAR_SERVERINFO ) );
@@ -1002,6 +1017,7 @@ void SV_FrameWithBudget( int msec, int sliceBudgetMsec ) {
 			svFrameSlice.pendingStep = frameMsec;
 			svFrameSlice.elapsedGameMsec = com_speeds->integer ? Sys_Milliseconds() - startTime : 0;
 			svFrameSlice.yielded++;
+			SV_TickYield();
 			return;
 		}
 		if ( result != 1 ) {
@@ -1012,6 +1028,7 @@ void SV_FrameWithBudget( int msec, int sliceBudgetMsec ) {
 	while ( sv.timeResidual >= frameMsec ) {
 		sv.timeResidual -= frameMsec;
 		svs.time += frameMsec;
+		SV_TickNext( svs.time );
 
 		// let everything in the world think and move
 		VM_Call( gvm, GAME_RUN_FRAME, svs.time );

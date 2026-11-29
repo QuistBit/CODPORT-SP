@@ -18,6 +18,7 @@ static uint64_t r237_profile_begin53(GscR237Profile53*p){return p&&p->clock?p->c
 static void r237_profile_end53(GscR237Profile53*p,unsigned stage,uint64_t start){uint64_t end;if(!p)return;++p->calls[stage];end=p->clock?p->clock():0;if(!start||!end||end<start){++p->clock_failures;return;}p->ticks[stage]+=end-start;}
 static int run_task(GscRuntime*r,Task*t,int*b){++r->calls;*b-=r->action%7;t->depth=0;t->serial+=1000;return r->action%3!=0;}
 static int run_task_results(GscRuntime*r,Task*t,int*b){return run_task(r,t,b);}
+static int run_selected_task(GscRuntime*r,Task*t,int*b){return r->results_enabled?run_task_results(r,t,b):run_task(r,t,b);}
 #include "gsc_vm_r237_source_profile55.inc"
 int main(void){
  Func funcs[2]={{"run",0,0,2},{"waiter",1,2,4}};char modules[2][128]={"maps/training","animscripts/stop"};Instr code[4]={{11},{12},{21},{22}};

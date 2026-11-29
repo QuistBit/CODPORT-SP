@@ -27,6 +27,8 @@ static int array_sparse_unshared(GscRuntime *r,uint32_t owner,const ArrayLvalue 
             R233_ARRAY_REF(&task->frames[f].self);
             for(k=0;k<task->frames[f].local_count;k++)R233_ARRAY_REF(&task->frames[f].locals[k].value);
         }
+        if (task->stack) for (k=0; k<task->stack->count; ++k)
+            R233_ARRAY_REF(&task->stack->values[k]);
         s=task->results;if(!s)continue;
         for(k=0;k<s->node_count;k++) {
             ResultsNode *node=&s->nodes[k];R233_ARRAY_REF(&node->a);R233_ARRAY_REF(&node->b);R233_ARRAY_REF(&node->receiver);
@@ -77,6 +79,8 @@ static void array_collect_roots(GscRuntime *r,ArrayCollection *c) {
             for(k=0;k<task->frames[f].local_count;k++)
                 array_collect_value(r,c,&task->frames[f].locals[k].value);
         }
+        if (task->stack) for (k=0; k<task->stack->count; ++k)
+            array_collect_value(r,c,&task->stack->values[k]);
         s=task->results;if(!s)continue;
         for(k=0;k<s->node_count;k++) {
             ResultsNode *node=&s->nodes[k];

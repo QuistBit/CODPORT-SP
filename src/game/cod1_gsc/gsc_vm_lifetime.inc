@@ -24,6 +24,7 @@ static int task_member(const GscRuntime *r,const Task *task) {
 static void task_results_clear(Task *task) {
     if(task->results)GSC_RUNTIME_FREE(task->results);
     task->results=NULL;
+    if (task->stack) stack_task_free(task);
 }
 /* Grow only the directory. Tasks, frames and controller ownership stay
  * at stable addresses. The legacy lifetime selection retains its ceiling. */

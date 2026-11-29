@@ -1269,6 +1269,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
     trap_Cvar_Register(&gscTestEnabled, "g_cod1GscTest", "0", 0);
     trap_Cvar_Register(&gscTestScript, "g_cod1GscTestScript", GSC_TEST_DEFAULT, 0);
     trap_Cvar_Register(&gscTestEntities, "g_cod1GscEntityTest", "0", 0);
+    trap_Cvar_Register(NULL,"g_cod1GscStackVm","0",0);
     trap_Cvar_Register(NULL,"g_cod1GscClientStartup","0",0);
     /* Compiled only into the opt-in DLL. Also identifies disabled baseline
      * runs, without reading GSC or changing fog in that mode. */
@@ -1852,6 +1853,13 @@ admit_program:
     }
     if(gscTestTurret.selected&&!GscTestTurretAdmit(error,sizeof(error),&readonlyContext)){G_Printf("[GSC R74] turret resource admission failed: %s\n",error);GscTestDrop();GscTestLeave();return;}
     if(!gsc_session_prepare_runtime(gscTestSession,gscTestId,error,sizeof(error))){G_Printf("[GSC R70] runtime preparation failed: %s\n",error);GscTestDrop();GscTestLeave();return;}
+    if (trap_Cvar_VariableIntegerValue("g_cod1GscStackVm")) {
+        if (!gsc_session_select_stack_vm(gscTestSession,gscTestId,error,sizeof(error))) {
+            G_Printf("[GSC] stack VM compilation failed: %s\n",error);
+            GscTestDrop(); GscTestLeave(); return;
+        }
+        G_Printf("[GSC] experimental stack VM selected\n");
+    }
     if (readonlyContext.map.current && readonlyContext.animation.current) {
         readonlyContext.frame_active=GscTestReadOnlyFrameActive;
         G_Cod1BindReadOnlyActor(&readonlyContext);

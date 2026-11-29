@@ -103,7 +103,7 @@ int gsc_start_entity_hooks(GscRuntime *r,const GscEntityHookBootstrapEntry *inpu
         }
         if(!push_frame(r,task,fns[i],NULL,0,&self,0))goto failed;
         r->resources_entry_serial=task->serial;r->resources_closed=0;r->precache_item_initial_window=1;
-        r->executing_task=task;accepted=run_task_results(r,task,&budget);r->executing_task=NULL;
+        r->executing_task=task;accepted=run_selected_task(r,task,&budget);r->executing_task=NULL;
         r->resources_closed=1;r->precache_item_initial_window=0;
         if(r->error[0]||(!accepted&&!(task->status==TASK_DEAD&&task->context_retired)))goto failed;
         if(task->context_retired)result.runs[i].status=GSC_ENTITY_ENTRY_CANCELLED;

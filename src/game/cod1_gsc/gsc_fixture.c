@@ -225,6 +225,8 @@ typedef struct { uint64_t program, runtime; int module, function; } FunctionIden
 typedef struct { int kind, integer; float number; int integer_exact; int32_t integer_value; char str[128];
                  float vector[3]; GscEntityRef entity; GscNodeRef node; GscVehicleNodeRef vehicle_node; GscHudElemRef hud; uint32_t array; FunctionIdentity function;
                  uint32_t object; uint64_t object_token; } Value;
+#include "gsc_stack_code.h"
+#include "gsc_stack_runtime.h"
 typedef struct { char name[64]; Value value; } Local;
 typedef struct { int owner, kind, index, start, end, cond; } FlowLoop;
 typedef struct { int fn, pc, local_count; Value self; Local locals[MAX_LOCALS];
@@ -244,7 +246,7 @@ typedef struct { int status, depth, wake_ms,cadence_event_resume; uint64_t seria
                  int event_match_active,event_filter_count;
                  Value event_filters[GSC_EVENT_PAYLOAD_CAPACITY];
                  uint64_t blast_wait_serial;
-                 Frame frames[MAX_FRAMES]; ResultsTask *results; Value *initial_thread_result; } Task;
+                 Frame frames[MAX_FRAMES]; ResultsTask *results; StackTask *stack; Value *initial_thread_result; } Task;
 typedef struct {Task *task;uint64_t serial;GscMapExecutionCertificate map;GscEntityExecutionCertificate entity;} ConfiguredPrecacheNode;
 #include "gsc_placed_cohort_private.h"
 typedef struct PlacedCohortWitness PlacedCohortWitness;
@@ -281,7 +283,7 @@ static int move_delta_private(const void*,size_t);
 static int r243_animtime_vm_private(const void*,size_t);
 static int r243_command_vm_private(const void*,size_t);
 static int r243_critical_vm_private(const void*,size_t);
-struct GscRuntime { GscDeveloperScriptSelection developer_admission;int developer_admitted; uint64_t node_script_cache;unsigned node_script_count;struct {char name[64];FunctionIdentity identity;} node_scripts[GSC_NODE_SCRIPT_CAPACITY]; R243AnimTimeHost animtime_host;int animtime_enabled,animtime_busy; R243StanceHost stance_host;int stance_enabled,stance_busy;R243MoveDeltaHost move_delta;int move_delta_enabled,move_delta_busy; R243ActorFloatHost actor_float_host;int actor_float_enabled,actor_float_busy;unsigned actor_float_mask; R243SProfile r243s_profile; const GscProgram *program; GscFogCallback fog; void *user;
+struct GscRuntime { StackProgram stack_program; GscDeveloperScriptSelection developer_admission;int developer_admitted; uint64_t node_script_cache;unsigned node_script_count;struct {char name[64];FunctionIdentity identity;} node_scripts[GSC_NODE_SCRIPT_CAPACITY]; R243AnimTimeHost animtime_host;int animtime_enabled,animtime_busy; R243StanceHost stance_host;int stance_enabled,stance_busy;R243MoveDeltaHost move_delta;int move_delta_enabled,move_delta_busy; R243ActorFloatHost actor_float_host;int actor_float_enabled,actor_float_busy;unsigned actor_float_mask; R243SProfile r243s_profile; const GscProgram *program; GscFogCallback fog; void *user;
                     int endon_enabled,waittillmatch_enabled,owned_wait_delivery_enabled;
                     int started, advancing, now_ms, task_count; uint64_t next_serial;
                     int bootstrap_started,bootstrap_returned,configured_main_attempted;
@@ -410,6 +412,8 @@ struct GscRuntime { GscDeveloperScriptSelection developer_admission;int develope
                     ArrayContainer arrays[GSC_ARRAY_CONTAINER_CAPACITY];
                     ArrayEntry array_entries[GSC_ARRAY_ENTRY_CAPACITY]; int bsp_construction_only,bsp_promoted; };
 
+static int run_selected_task(GscRuntime *, Task *, int *);
+static void stack_task_free(Task *);
 static int r237_busy(const GscRuntime *);
 static int r237_queue_available(GscRuntime *,int,int);
 static int r237_queue_offer(GscRuntime *,Task *,int,int);
@@ -5669,6 +5673,24 @@ static int run_task(GscRuntime *r,Task *task,int *budget) {
     return 1;
 }
 #include "gsc_vm_results.inc"
+#include "gsc_stack_compile.inc"
+#include "gsc_stack_host.inc"
+#include "gsc_stack_exec.inc"
+
+static int run_selected_task(GscRuntime *r, Task *task, int *budget) {
+    if (r->stack_program.words) return run_task_stack(r, task, budget);
+    return r->results_enabled ? run_task_results(r, task, budget) : run_task(r, task, budget);
+}
+
+int gsc_runtime_select_stack_vm(GscRuntime *r, char *error, size_t cap) {
+    if (!r || !r->program || !r->program->linked || r->started || r->executing_task ||
+        r->task_count || r->stack_program.words || r->error[0]) {
+        if (error && cap) snprintf(error, cap, "stack VM selection requires an idle linked runtime before start");
+        return 0;
+    }
+    return stack_compile(r->program, &r->stack_program, error, cap);
+}
+
 #include "gsc_vm_array_collect.inc"
 #include "gsc_vm_array_cow_r238.inc"
 
@@ -7022,6 +7044,9 @@ GscRuntime *gsc_runtime_new_with_keybinding(const GscProgram *program,GscFogCall
 
 void gsc_runtime_free(GscRuntime *runtime) {
     if(!runtime)return;
+    if(runtime->stack_program.words && (runtime->advancing || runtime->executing_task)){
+        rfail(runtime,0,"stack VM destruction during execution"); return;
+    }
     if(runtime->r54_dirty_scope){rfail(runtime,0,"runtime destruction during queue audit");return;}
     if(runtime->r55_breakdown_scope){rfail(runtime,0,"runtime destruction during source observation");return;}
     if(runtime->origin_method_busy){rfail(runtime,0,"GetOrigin runtime destruction during callback");return;}
@@ -7054,6 +7079,7 @@ void gsc_runtime_free(GscRuntime *runtime) {
         Task *task=task_at(runtime,n);task_results_clear(task);
         if(runtime->lifetime_enabled)GSC_RUNTIME_FREE(task);
     }
+    stack_code_free(&runtime->stack_program);
     GSC_RUNTIME_FREE(runtime->extra_tasks);
     gsc_native_registry_free(runtime->native_registry);
     runtime->native_registry=NULL;
@@ -7241,9 +7267,7 @@ int gsc_advance(GscRuntime *r,int now_ms) {
     for(n=0;n<r->task_count;n++) {
         if(!refresh_state_context(r,task_at(r,n))) {r->execution_budget=NULL;r->advancing=0;return 0;}
         if(!refresh_wait_owner(r,task_at(r,n))) {r->execution_budget=NULL;r->advancing=0;return 0;}
-        if(task_at(r,n)->status==TASK_DEAD&&task_at(r,n)->results) {
-            GSC_RUNTIME_FREE(task_at(r,n)->results);task_at(r,n)->results=NULL;
-        }
+        if(task_at(r,n)->status==TASK_DEAD) task_results_clear(task_at(r,n));
         if(task_at(r,n)->status==TASK_SLEEP&&task_at(r,n)->wake_ms<=now_ms)
             task_at(r,n)->status=TASK_READY;
     }
@@ -7267,15 +7291,13 @@ int gsc_advance(GscRuntime *r,int now_ms) {
             r->cadence_drain_ms=chosen->wake_ms;
         }
         r->executing_task=chosen;
-        if(!(r->results_enabled?run_task_results(r,chosen,&budget):
-             run_task(r,chosen,&budget))) {
+        if(!run_selected_task(r,chosen,&budget)) {
             r->executing_task=NULL;
             if(r->resources_enabled&&chosen->serial==r->resources_entry_serial)r->resources_closed=1;
             /* Private cancellation signal: no fabricated Value and no runtime
              * error. Ordinary callback/type/reentry failures remain fatal. */
             if(r->state_enabled&&chosen->status==TASK_DEAD&&!r->error[0]) {
-                if(chosen->results)GSC_RUNTIME_FREE(chosen->results);
-                chosen->results=NULL;
+                task_results_clear(chosen);
                 continue;
             }
             r->execution_budget=NULL;r->advancing=0;return 0;
@@ -7287,9 +7309,7 @@ int gsc_advance(GscRuntime *r,int now_ms) {
          * This is a conservative port window, not native child-order parity. */
         if(r->resources_enabled&&chosen->serial==r->resources_entry_serial&&
            chosen->status!=TASK_READY)r->resources_closed=1;
-        if(chosen->status==TASK_DEAD&&chosen->results) {
-            GSC_RUNTIME_FREE(chosen->results);chosen->results=NULL;
-        }
+        if(chosen->status==TASK_DEAD) task_results_clear(chosen);
     }
     if(r->frame_cadence_enabled)r->cadence_drain_ms=now_ms;
     r->execution_budget=NULL;r->advancing=0;

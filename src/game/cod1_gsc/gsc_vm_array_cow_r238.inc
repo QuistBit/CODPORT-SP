@@ -94,6 +94,7 @@ static int r238_cow_references_reference(GscRuntime*r,const ArrayLvalue*path,int
   t=task_at(r,n);if(t->status==TASK_DEAD)continue;R238_COUNT(&t->initial_self);
   for(k=0;k<t->event_filter_count;k++)R238_COUNT(&t->event_filters[k]);
   for(f=0;f<t->depth;f++){R238_COUNT(&t->frames[f].self);for(k=0;k<t->frames[f].local_count;k++)R238_COUNT(&t->frames[f].locals[k].value);}
+  if (t->stack) for (k=0; k<t->stack->count; ++k) R238_COUNT(&t->stack->values[k]);
   s=t->results;if(!s)continue;
   for(k=0;k<s->node_count;k++){
    ResultsNode*node=s->nodes+k;R238_COUNT(&node->a);R238_COUNT(&node->b);R238_COUNT(&node->receiver);
@@ -141,6 +142,7 @@ static int r238_cow_references(GscRuntime*r,const ArrayLvalue*path,int*refs,int 
   t=task_at(r,n);if(t->status==TASK_DEAD)continue;R238_COUNT(&t->initial_self);
   for(k=0;k<t->event_filter_count;k++)R238_COUNT(&t->event_filters[k]);
   for(f=0;f<t->depth;f++){R238_COUNT(&t->frames[f].self);for(k=0;k<t->frames[f].local_count;k++)R238_COUNT(&t->frames[f].locals[k].value);}
+  if (t->stack) for (k=0; k<t->stack->count; ++k) R238_COUNT(&t->stack->values[k]);
   s=t->results;if(!s)continue;
   for(k=0;k<s->node_count;k++){
    ResultsNode*node=s->nodes+k;R238_COUNT(&node->a);R238_COUNT(&node->b);R238_COUNT(&node->receiver);

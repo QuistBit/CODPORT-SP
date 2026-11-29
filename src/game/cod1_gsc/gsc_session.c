@@ -1851,6 +1851,15 @@ void gsc_session_bind_readonly_context(GscSession *s, uint64_t id,
     const GscEntityHost *host, const GscReadOnlyContext *context) {
     gsc_session_bind_scan(s,id,host,context,0);
 }
+int gsc_session_select_stack_vm(GscSession *s, uint64_t id, char *error, size_t cap) {
+    int selected;
+    if (!session_enter(s, error, cap)) return 0;
+    if (!session_id_matches(s, id) || s->view.state != GSC_SESSION_PREPARED)
+        return session_leave_rejected(s, "stack VM requires a prepared session", error, cap);
+    selected = gsc_runtime_select_stack_vm(s->runtime, error, cap);
+    s->busy = 0;
+    return selected;
+}
 int gsc_session_prepare_runtime(GscSession *s,uint64_t id,char *err,size_t cap){
     char why[GSC_SESSION_ERROR_CAP];int promote;
     GscEntityHost runtime_entities;

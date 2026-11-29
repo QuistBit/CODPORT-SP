@@ -109,7 +109,7 @@ static int r237_dispatch_task53(GscRuntime *r,Task *chosen,int *budget,uint64_t 
    else if(p&&p->source_detail)ok=r55_run_source(r,chosen,budget,p);
    else {
     t=r237_profile_begin53(p);
-    ok=r->results_enabled?run_task_results(r,chosen,budget):run_task(r,chosen,budget);
+    ok=run_selected_task(r,chosen,budget);
     r237_profile_end53(p,GSC53_SOURCE,t);
    }
    r->array_dispatch_root=NULL;r->array_next_scan=0;r->array_next_entry_scan=0;
@@ -120,7 +120,7 @@ static int r237_dispatch_task53(GscRuntime *r,Task *chosen,int *budget,uint64_t 
    if(chosen->status==TASK_READY)return rfail(r,0,"R237 continuation returned without a suspension");
   }
   if(r->resources_enabled&&chosen->serial==r->resources_entry_serial)r->resources_closed=1;
-  if(chosen->status==TASK_DEAD&&chosen->results){GSC_RUNTIME_FREE(chosen->results);chosen->results=NULL;}
+  if(chosen->status==TASK_DEAD)task_results_clear(chosen);
  return 1;
 }
 static int r237_dispatch_task(GscRuntime *r,Task *chosen,int *budget,uint64_t stamp){return r237_dispatch_task53(r,chosen,budget,stamp,NULL);}

@@ -17,7 +17,7 @@ static int r55_run_source(GscRuntime *r,Task *task,int *budget,GscR237Profile53 
     uint64_t prior=p->ticks[GSC53_SOURCE],failures=p->clock_failures,t;
     r55_source_capture(r,task,&sample);
     t=r237_profile_begin53(p);
-    ok=r->results_enabled?run_task_results(r,task,budget):run_task(r,task,budget);
+    ok=run_selected_task(r,task,budget);
     r237_profile_end53(p,GSC53_SOURCE,t);
     if(p->clock_failures==failures){
         sample.ticks=p->ticks[GSC53_SOURCE]-prior;

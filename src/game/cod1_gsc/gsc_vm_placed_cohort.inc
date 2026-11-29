@@ -5,7 +5,9 @@
 #include "../../qcommon/cod1_exact_bytes_r242.h"
 #include "gsc_vm_cohort_storage.inc"
 enum {PLACED_COHORT_READY=1,PLACED_COHORT_AITYPED,PLACED_COHORT_BUSY,PLACED_COHORT_FAILED,PLACED_COHORT_POST,PLACED_COHORT_LATE,PLACED_COHORT_LATE_DONE};
-typedef struct {int slot;Task*allocation;unsigned char*task_bytes;unsigned char*results_bytes;} PlacedCohortMember;
+typedef struct {int slot;Task*allocation;unsigned char*task_bytes;unsigned char*results_bytes;
+ StackTask *stack_state; Value *operands;
+} PlacedCohortMember;
 struct PlacedCohortWitness {
  int phase,count,checking,now,bucket,cadence,frame_open,frame_target,start_draining,frame_budget,late_call;
  uint32_t row;uint64_t owner,instance,program_id,catalog,next_serial,insertion,frame_generation,time_root;
@@ -21,7 +23,8 @@ struct PlacedCohortPost {
 };
 static void placed_cohort_free(GscRuntime*r,PlacedCohortWitness*w){int n;if(!w)return;
  placed_cohort_free(r,w->pending);w->pending=NULL;cohort_storage_free(r,w->storage);w->storage=NULL;
- for(n=0;n<w->count;n++){GSC_RUNTIME_FREE(w->members[n].task_bytes);GSC_RUNTIME_FREE(w->members[n].results_bytes);}
+ for(n=0;n<w->count;n++){GSC_RUNTIME_FREE(w->members[n].task_bytes);GSC_RUNTIME_FREE(w->members[n].results_bytes);
+  GSC_RUNTIME_FREE(w->members[n].stack_state); GSC_RUNTIME_FREE(w->members[n].operands);}
  GSC_RUNTIME_FREE(w->members);GSC_RUNTIME_FREE(w);
 }
 static int placed_cohort_destructing(GscRuntime*r){
@@ -33,6 +36,11 @@ static int placed_cohort_witness_private(const PlacedCohortWitness*w,const void*
   Cod1ModelStringOverlap(p,size,w->members,(size_t)w->count*sizeof(*w->members)))return 1;
  for(n=0;n<w->count;n++)if(Cod1ModelStringOverlap(p,size,w->members[n].allocation,sizeof(Task))||
   (w->members[n].task_bytes&&((const Task*)w->members[n].task_bytes)->results&&Cod1ModelStringOverlap(p,size,((const Task*)w->members[n].task_bytes)->results,sizeof(ResultsTask)))||
+  (w->members[n].stack_state &&
+   (Cod1ModelStringOverlap(p,size,w->members[n].stack_state,sizeof(StackTask)) ||
+    Cod1ModelStringOverlap(p,size,((const Task*)w->members[n].task_bytes)->stack,sizeof(StackTask)) ||
+    Cod1ModelStringOverlap(p,size,w->members[n].stack_state->values,(size_t)w->members[n].stack_state->capacity*sizeof(Value)) ||
+    Cod1ModelStringOverlap(p,size,w->members[n].operands,(size_t)w->members[n].stack_state->count*sizeof(Value)))) ||
   Cod1ModelStringOverlap(p,size,w->members[n].task_bytes,sizeof(Task))||
   (w->members[n].results_bytes&&Cod1ModelStringOverlap(p,size,w->members[n].results_bytes,sizeof(ResultsTask))))return 1;
  return placed_cohort_witness_private(w->pending,p,size);
@@ -64,6 +72,8 @@ static int placed_cohort_same(GscRuntime*r,const PlacedCohortWitness*w,int extra
  for(n=0;n<w->count;n++){const PlacedCohortMember*m=&w->members[n];Task*t;
   if(m->slot<0||m->slot>=r->task_count||(t=task_at(r,m->slot))!=m->allocation||!t||
    !R242ExactATRBytesEqual(t,m->task_bytes,sizeof(*t))||t->status==TASK_DEAD)return 0;
+  if(t->stack && (!m->stack_state || memcmp(t->stack,m->stack_state,sizeof(*t->stack)) ||
+     (t->stack->count && memcmp(t->stack->values,m->operands,(size_t)t->stack->count*sizeof(Value)))))return 0;
   if(t->results&&(!m->results_bytes||!R242ExactATRBytesEqual(t->results,m->results_bytes,sizeof(*t->results))))return 0;
  }
  /* Snapshot members are appended in slot order. Every one was just
@@ -82,6 +92,17 @@ static PlacedCohortWitness*placed_cohort_snapshot(GscRuntime*r,uint64_t owner,ui
  if(count){w->members=GSC_RUNTIME_CALLOC((size_t)count,sizeof(*w->members));if(!w->members){w->count=0;placed_cohort_free(r,w);return NULL;}}
  for(n=0;n<r->task_count;n++){Task*t=task_at(r,n);PlacedCohortMember*m;if(t->status==TASK_DEAD)continue;
   if(k>=count)goto fail;m=&w->members[k++];m->slot=n;m->allocation=t;m->task_bytes=GSC_RUNTIME_CALLOC(1,sizeof(*t));if(!m->task_bytes)goto fail;
+  if(t->stack){
+   m->stack_state=GSC_RUNTIME_CALLOC(1,sizeof(*m->stack_state));
+   if(!m->stack_state)goto fail;
+   *m->stack_state=*t->stack;
+   if(t->stack->count){
+    size_t count=(size_t)t->stack->count;
+    m->operands=GSC_RUNTIME_CALLOC(count,sizeof(*m->operands));
+    if(!m->operands)goto fail;
+    memcpy(m->operands,t->stack->values,count*sizeof(*m->operands));
+   }
+  }
   memcpy(m->task_bytes,t,sizeof(*t));if(t->results){m->results_bytes=GSC_RUNTIME_CALLOC(1,sizeof(*t->results));if(!m->results_bytes)goto fail;memcpy(m->results_bytes,t->results,sizeof(*t->results));}
  }
  if(k!=count||!placed_cohort_same(r,w,0,1))goto fail;return w;

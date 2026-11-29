@@ -424,6 +424,7 @@ int gsc_session_destroy(GscSession *, char *error, size_t size);
  * stage. Selectors remain closed while the program exists. */
 int gsc_session_prepare_program(GscSession *,const char *,int,uint64_t *,char *,size_t);
 int gsc_session_prepare_runtime(GscSession *,uint64_t,char *,size_t);
+int gsc_session_select_stack_vm(GscSession *,uint64_t,char *,size_t);
 void gsc_session_bind_readonly_context(GscSession *, uint64_t, const GscEntityHost *,
     const GscReadOnlyContext *);
 int gsc_session_load(GscSession *, const char *path, int bootstrap_ready,

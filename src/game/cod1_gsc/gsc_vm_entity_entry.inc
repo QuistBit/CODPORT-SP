@@ -78,8 +78,7 @@ static int execute_entity_values_owned_map_r243(GscRuntime *r,const GscEntityScr
         r->factory_init_serial=task->serial;
     }
     if(placed&&!placed_return_bind(r,placed,task,fn,&entry))goto done;
-    ok=r->results_enabled?run_task_results(r,task,r->execution_budget):
-                         run_task(r,task,r->execution_budget);
+    ok=run_selected_task(r,task,r->execution_budget);
     r->executing_task=caller;
     if(r->error[0]){ok=0;goto done;}
     if(!ok&&!(task->status==TASK_DEAD&&task->context_retired))goto done;

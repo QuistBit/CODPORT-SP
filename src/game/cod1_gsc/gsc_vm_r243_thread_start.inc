@@ -108,7 +108,7 @@ static int r243_spawn_initial(GscRuntime*r,int fn,const Value*args,int argc,cons
  if(!r237_owner_current(r,time_root)){rfail(r,line,"R243 time-root changed during child formal binding");goto child_done;}
  joined=configured_precache_child_begin(r,parent,child);
  child->initial_thread_result=initial_result;
- ran=1;ok=run_task_results(r,child,r->execution_budget);
+ ran=1;ok=run_selected_task(r,child,r->execution_budget);
  child->initial_thread_result=NULL;
  if(!r237_owner_current(r,time_root))rfail(r,line,"R243 time-root changed during child source");
 child_done:
