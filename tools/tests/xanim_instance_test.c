@@ -148,11 +148,16 @@ static void Lifecycle(void) {
     /* A service ancestor stays alive for a child with client weights. */
     assert(C1XAnimStart(&tx,&t) && C1XAnimBegin(&tx,.05f) && C1XAnimCommit(&tx));
     assert(t.live==3 && C1XAnimResolve(&t,old)->client.goalWeight==.6f);
-    assert(C1XAnimStart(&tx,&t) && C1XAnimPublish(&tx));
-    assert(C1XAnimResolve(&t,old)->client.phase==.2f && C1XAnimRead(&tx,leaf)->client.phase==.3f);
-    assert(C1XAnimRead(&tx,leaf)->client.cycle==26 && C1XAnimRead(&tx,leaf)->client.oldCycle==51 &&
-           C1XAnimRead(&tx,leaf)->client.oldPhase==.11f && C1XAnimRead(&tx,leaf)->flag.token==39);
-    assert(C1XAnimCommit(&tx));
+    assert(C1XAnimStart(&tx,&t));
+    assert(C1XAnimResolve(&t,old)->client.phase==.2f && C1XAnimPublish(&t));
+    assert(C1XAnimResolve(&t,old)->client.phase==.3f && C1XAnimGet(&t,leaf)->client.cycle==26);
+    assert(C1XAnimGet(&t,leaf)->client.oldCycle==51 && C1XAnimGet(&t,leaf)->client.oldPhase==.11f &&
+           C1XAnimGet(&t,leaf)->flag.token==39 && !C1XAnimCommit(&tx));
+    C1XAnimDiscard(&tx);
+    {
+        uint64_t revision=t.revision;
+        assert(C1XAnimPublish(&t) && revision==t.revision);
+    }
     assert(C1XAnimStart(&tx,&t) && C1XAnimBegin(&tx,.05f));
     assert(!C1XAnimRead(&tx,leaf) && !C1XAnimRead(&tx,parent) && C1XAnimResolve(&t,old));
     for (i=0;i<tx.count;i++) if (C1XAnimTouched(&tx,i,&ordinal,&present) && ordinal==leaf) break;

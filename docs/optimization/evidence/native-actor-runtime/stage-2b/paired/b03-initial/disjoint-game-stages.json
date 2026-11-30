@@ -1,0 +1,99 @@
+{
+  "control": {
+    "before_m1": {
+      "logical_interval": [
+        15650,
+        130400
+      ],
+      "game": {
+        "ticks": 2290,
+        "first": 15800,
+        "last": 130250,
+        "mean_ms_per_tick": {
+          "gsc": 14.049655,
+          "entities": 0.049729,
+          "ai": 0.021481,
+          "game_post": 0.00288,
+          "game_outside_listed_children": 0.009031
+        }
+      },
+      "native": {
+        "ticks": 2290,
+        "first": 15750,
+        "last": 130200,
+        "mean_ms_per_tick": {
+          "course": 3.457457,
+          "vm_current": 3.022593,
+          "vm_exclusive": 0.235922,
+          "native_other": 1.060288,
+          "native_outside_listed_children": 0.034652,
+          "actors": 5.146827
+        }
+      }
+    }
+  },
+  "candidate": {
+    "before_m1": {
+      "logical_interval": [
+        15650,
+        127500
+      ],
+      "game": {
+        "ticks": 2235,
+        "first": 15800,
+        "last": 127500,
+        "mean_ms_per_tick": {
+          "gsc": 11.668078,
+          "entities": 0.044367,
+          "ai": 0.080117,
+          "game_post": 0.00276,
+          "game_outside_listed_children": 0.008228
+        }
+      },
+      "native": {
+        "ticks": 2235,
+        "first": 15750,
+        "last": 127450,
+        "mean_ms_per_tick": {
+          "course": 2.623618,
+          "vm_current": 2.248809,
+          "vm_exclusive": 0.201575,
+          "native_other": 0.870682,
+          "native_outside_listed_children": 0.030181,
+          "actors": 4.278613
+        }
+      }
+    },
+    "to_victory": {
+      "logical_interval": [
+        15650,
+        320650
+      ],
+      "game": {
+        "ticks": 6095,
+        "first": 15800,
+        "last": 320500,
+        "mean_ms_per_tick": {
+          "gsc": 5.385694,
+          "entities": 0.049805,
+          "ai": 0.039058,
+          "game_post": 0.002926,
+          "game_outside_listed_children": 0.008332
+        }
+      },
+      "native": {
+        "ticks": 6095,
+        "first": 15750,
+        "last": 320450,
+        "mean_ms_per_tick": {
+          "course": 0.962159,
+          "vm_current": 1.082549,
+          "vm_exclusive": 0.143864,
+          "native_other": 0.421741,
+          "native_outside_listed_children": 0.029253,
+          "actors": 1.581898
+        }
+      }
+    }
+  }
+}

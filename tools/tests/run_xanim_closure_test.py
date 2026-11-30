@@ -23,7 +23,7 @@ def main():
         face = extract("g_cod1_actor_face_frame.inc", "static int ActorFaceFrameClosureView(",
                        "static int ActorFaceFrameClosure(const C1GARecord*r){")
         loco = extract("g_cod1_actor_locomotion_resources.inc", "static int ActorLocomotionClosureView(",
-                       "static int ActorLocomotionCommandClosure(")
+                       "/* Ordinary MAIN is selected")
         (tmp / "game_closures.inc").write_text(loco + face, encoding="utf-8")
         loco_file = "g_cod1_actor_locomotion_resources.inc"
         text = (HOST / loco_file).read_text(encoding="utf-8")
@@ -34,6 +34,9 @@ def main():
         predicates = extract(named, "static int ActorGenericNamedActive(", "static void ActorGenericNamedCancelSubtree")
         predicates += extract(named, "static int ActorGenericNamedPending(", "static int ActorGenericNamedAdvance(")
         (tmp / "named_active.inc").write_text(predicates, encoding="utf-8")
+        projection = extract("g_cod1_actor_generic_host.inc", "/* Keep the count as well as membership.",
+                             "/* Read-only current pose sample.")
+        (tmp / "game_pose_projection.inc").write_text(projection, encoding="utf-8")
         include = ROOT / "src/qcommon"
         if shutil.which("cl"):
             exe = tmp / "closures.exe"

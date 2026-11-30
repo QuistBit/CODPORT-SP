@@ -37,11 +37,14 @@ def main():
     with tempfile.TemporaryDirectory() as temporary:
         directory = Path(temporary)
         source = (ROOT / "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc").read_text()
-        start = source.index("static int ActorLocomotionCommandClosure(")
+        start = source.index("static int ActorSpecializedSetCanStage(")
         end = source.index('#include "g_cod1_phase_profile46.h"', start)
         (directory / "game-locomotion-command.inc").write_text(source[start:end])
         host = ROOT / "src/game/gsc_host"
         generic = (host / "g_cod1_actor_generic_host.inc").read_text()
+        start = generic.index("static int ActorXAnimFinishSpecialized(")
+        end = generic.index("/* Mutators are pure node/Look arithmetic", start)
+        (directory / "game-specialized-command.inc").write_text(generic[start:end])
         start = generic.index("static int ActorGenericPrivate(const void *p,size_t n) {")
         end = generic.index("static void ActorGenericRetire", start)
         (directory / "game-private-ranges.inc").write_text(generic[start:end])

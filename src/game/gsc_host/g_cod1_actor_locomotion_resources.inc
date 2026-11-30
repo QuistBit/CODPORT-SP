@@ -298,6 +298,40 @@ static int ActorLocomotionClosure(const C1GARecord*r){
 /* Ordinary MAIN is selected by actor/controller state. Its root, leaf and
  * registration admission can read the proposal before the dense read view
  * is published. A synchronous callback never sees this prospective state. */
+/* Unflagged 47E5D0 resets its target registration before 47E290. Without a
+ * sync group only that node is rephased, so no external note table is read.
+ * If a sync group exists, require a known note source for every live name.
+ * This conservative preflight never substitutes a different clip's notes. */
+static int ActorSpecializedSetCanStage(const C1GARecord*r,const GscActorAnimationRequest*q){
+ unsigned n,i;
+ if(!q||q->method!=GSC_ACTOR_ANIMATION_SET||q->notify[0]||
+    !ActorGenericBinding(q->animation,q->runtime_identity)||!r->notify||
+    r->notify->nameCount>C1GA_COUNT||!r->names)return 0;
+ for(n=q->animation[0].ordinal;n;n=cod1GenericDefinitions[n].parent)
+  if(cod1GenericDefinitions[n].children&&(cod1GenericDefinitions[n].flags&4))break;
+ if(!n||!r->notify->nameCount)return 1;
+ if(!ActorLocomotionReady(cod1EntityEpoch))return 0;
+ for(i=0;i<r->notify->nameCount;i++){
+  unsigned node=r->names[i].ordinal,leaf;
+  if(node>=C1GA_COUNT)return 0;
+  leaf=cod1GenericDefinitions[node].children?r->notify->flags[node].descendant:node;
+  if(leaf>=C1GA_COUNT||(leaf&&!cod1LocoResources.metadata[leaf]))return 0;
+ }
+ return 1;
+}
+static int ActorSpecializedSetCurrent(const C1ActorXAnimCommand*edit){
+ return edit->resources==cod1LocoResources.revision;
+}
+static int ActorXAnimStageSpecializedSet(C1ActorXAnimCommand*edit,const GscActorAnimationRequest*q){
+ c1XAnimCommand_t cmd={0};float scalar[3];
+ if(ActorGenericNamedPending(edit->source))return 0;
+ memcpy(scalar,q->scalar_bits,sizeof(scalar));
+ cmd.kind=C1XANIM_SET;cmd.target=q->animation[0].ordinal;
+ cmd.weight=scalar[0];cmd.blend=scalar[1];cmd.rate=scalar[2];
+ edit->target=cmd.target;edit->resources=cod1LocoResources.revision;
+ return ActorXAnimStageCommand(edit,&cmd,cod1LocoResources.metadata) &&
+        ActorXAnimCommandGenerations(edit,cmd.target,0);
+}
 static int ActorLocomotionCommandClosure(const C1GARecord*r,C1ActorXAnimCommand*edit){
  C1ActorXAnimView view;
  unsigned i;
@@ -334,7 +368,7 @@ static int ActorLocomotionMutate(C1GARecord*r,const GscActorAnimationRequest*q){
  c1XAnimCommand_t cmd={0};
  if(edit && edit->stage!=r)edit=NULL;
  if(!ActorLocomotionReady(cod1EntityEpoch)||!ActorScriptedClockSelected(r->lease.actorIndex)||!ActorGenericBinding(q->animation,q->runtime_identity)||
-    !r->notify||ActorGenericNamedPending(r)||r->notify->serial==UINT64_MAX)return 0;
+    !r->notify||ActorGenericNamedPending(r)||(!edit&&r->notify->serial==UINT64_MAX))return 0;
  memcpy(f,q->scalar_bits,12);
  named=q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL||q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART||
        q->method==GSC_ACTOR_ANIMATION_FLAGGED_KNOB||q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART;
@@ -365,7 +399,12 @@ static int ActorLocomotionMutate(C1GARecord*r,const GscActorAnimationRequest*q){
   if(ok)for(i=0;i<C1GA_COUNT;i++)if(C1AGT14_Descendant(cod1GenericDefinitions,i,n)){r->notify->flags[i].token=0;r->notify->flags[i].cursor=-1;}
  }
  if(!ok)return 0;
+ if(edit&&!edit->direct){
+  named=ActorXAnimCommandHasRegistration(edit,n,named);
+  if(named&&r->notify->serial==UINT64_MAX)return 0;
+ }
  if(edit&&edit->direct){
+  edit->locomotionProvider=1;
   edit->named=named;edit->target=n;edit->resources=cod1LocoResources.revision;
   if(named)memcpy(edit->name,q->notify,(size_t)(end-q->notify)+1);
   return ActorXAnimCommandGenerations(edit,n,named);

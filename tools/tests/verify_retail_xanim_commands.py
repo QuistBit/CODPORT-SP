@@ -148,14 +148,14 @@ class Retail:
         return result
 
 
-def compare(image, exe, reverse):
+def compare(image, exe, reverse, commands=COMMANDS):
     original = Retail(image, reverse)
-    feed = "".join(" ".join(map(str, c)) + "\n" for c in COMMANDS)
+    feed = "".join(" ".join(map(str, c)) + "\n" for c in commands)
     out = subprocess.run([exe, "--stream", str(int(reverse))], input=feed, text=True,
                          capture_output=True, check=True)
     lines = iter(out.stdout.splitlines())
     rows = 0
-    for step, c in enumerate(COMMANDS):
+    for step, c in enumerate(commands):
         original.execute(c)
         expected = original.snapshot()
         actual = [[int(x, 16) for x in next(lines).split()] for _ in range(int(next(lines)))]
@@ -178,6 +178,48 @@ def main():
         parser.error("expected the fixed-up ENGINE image used in the actor architecture audit")
     rows = sum(compare(image, str(args.test_executable.resolve()), rev) for rev in (False, True))
     print(f"original x86: {len(COMMANDS)*2} transitions, {rows} sparse rows with both clock banks and registration")
+    reached = ((0, 6, 0, 21, 1, 0, 1, 0), (0, 6, 0, 0, 1, .1, 1, 0))
+    for reverse in (False, True):
+        original = Retail(image, reverse)
+        original.execute(reached[0])
+        before = original.snapshot()
+        original.execute(reached[1])
+        after = original.snapshot()
+        a = next(row for row in before if row[0] == 6)
+        b = next(row for row in after if row[0] == 6)
+        assert a[2:4] == [0, 21] and b[2:4] == [0xFFFF, 0]
+        assert [row[0] for row in before] == [row[0] for row in after]
+        assert all(x[:2] == y[:2] and x[4:] == y[4:] for x, y in zip(before, after))
+        compare(image, str(args.test_executable.resolve()), reverse, reached)
+        branch = (reached[0], (0, 2, 0, 0, .25, .1, 1, 0))
+        original = Retail(image, reverse)
+        original.execute(branch[0])
+        named = next(row for row in original.snapshot() if row[0] == 6)
+        original.execute(branch[1])
+        assert named[2:4] == [0, 21]
+        assert next(row for row in original.snapshot() if row[0] == 6) == named
+        compare(image, str(args.test_executable.resolve()), reverse, branch)
+    print("original x86 47E5D0: reached-weight SET cancels the token and cursor with both clock banks unchanged, both child orders")
+    print("original x86 47E5D0: SET of an unsynchronized branch preserves its named child's full row, both child orders")
+    for reverse in (False, True):
+        for kind in (0, 2, 3):
+            commands = ((kind, 6, 0, 21, .0005, .125, 1, 0),
+                        (kind, 7, 0, 22, 1, 0, 1, 0),
+                        (kind, 6, 0, 21, .0005, .125, 1, 0),
+                        (kind, 7, 0, 24, .0005, .125, 1, 0))
+            original = Retail(image, reverse)
+            original.execute(commands[0])
+            rows = {r[0]: r for r in original.snapshot()}
+            assert 6 not in rows and rows[2][8] == bits(1)
+            original.execute(commands[1])
+            original.execute(commands[2])
+            rows = {r[0]: r for r in original.snapshot()}
+            assert 6 not in rows and rows[7][3] == (22 if kind == 0 else 0)
+            original.execute(commands[3])
+            rows = {r[0]: r for r in original.snapshot()}
+            assert rows[7][3] == 24 and rows[7][8] == bits(0)
+            compare(image, str(args.test_executable.resolve()), reverse, commands)
+    print("original x86: positive subthreshold SET, KNOB, KNOB_ALL on absent and present targets, both child orders")
 
 
 if __name__ == "__main__":

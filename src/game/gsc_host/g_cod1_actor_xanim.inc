@@ -178,15 +178,9 @@ void G_Cod1ActorPublishAnimClocks(void) {
     for (i=0;i<COD1_ACTOR_CAPACITY;i++) {
         C1GARecord *r=cod1GenericActors+i;
         C1ActorXAnim *owner;
-        c1XAnimTxn_t tx;
         if (!r->used) continue;
         owner=ActorXAnimAcquire(r);
-        if (!owner || !C1XAnimStart(&tx,&owner->tree)) {
-            G_Error("Could not access XAnim instance for publication");
-            return;
-        }
-        if (!C1XAnimPublish(&tx) || !C1XAnimCommit(&tx)) {
-            C1XAnimDiscard(&tx);
+        if (!owner || !C1XAnimPublish(&owner->tree)) {
             G_Error("Could not publish XAnim context");
             return;
         }
@@ -206,7 +200,7 @@ typedef struct C1ActorXAnimCommand {
     uint64_t identity, revision;
     uint64_t resources;
     unsigned target;
-    int direct, named;
+    int direct, named, specialized, faceProvider, locomotionProvider;
     char name[64];
 } C1ActorXAnimCommand;
 
@@ -239,14 +233,25 @@ static int ActorXAnimStageCommand(C1ActorXAnimCommand *edit, const c1XAnimComman
     return 1;
 }
 
+/* A positive sub-threshold goal on an absent target can still change
+ * siblings and ancestors. Only a materialized target can own its name.
+ * Existing rows retain the command's supplied token even at zero goal. */
+static int ActorXAnimCommandHasRegistration(const C1ActorXAnimCommand *edit,unsigned target,int requested){
+    return requested && C1XAnimRead(&edit->tx,target)!=NULL;
+}
+
 /* The shared engine token value is relative to the host. Generations
  * distinguish repeated registrations of the same token while an event is
  * pending. Even a clock-identical named command creates a new generation. */
 static int ActorXAnimCommandGenerations(C1ActorXAnimCommand *edit, unsigned target, int named) {
     unsigned i;
+    if(edit->direct){
+        named=ActorXAnimCommandHasRegistration(edit,target,named);
+        edit->named=named;
+    }
     if (named) {
         c1XAnimRow_t *r=C1XAnimEdit(&edit->tx,target);
-        if (!r || !r->flag.token) return 0;
+        if (!r || !r->flag.token || (edit->direct && edit->source->notify->serial==UINT64_MAX))return 0;
     }
     for(i=0;i<edit->tx.count;i++) {
         c1XAnimChange_t *change=edit->tx.changes+i;
@@ -308,4 +313,78 @@ static int ActorXAnimPublishCommand(C1ActorXAnimCommand *edit){
     }
     ++live->revision;
     return 1;
+}
+
+/* Specialized compatibility predicates use GAME's existing numeric read
+ * view. After the last external callback, overlay just the journal entries
+ * while the sparse owner retains its committed version. Save the actual
+ * dense images even for previously absent rows (a legacy provider may
+ * have left a valid dormant phase). */
+typedef struct {
+    c1atl14Node_t clock;
+    c1afl14State_t flag;
+    uint64_t generation, pending;
+    int32_t pendingTick;
+} C1ActorXAnimSavedCell;
+typedef struct {
+    C1ActorXAnimSavedCell *cells,local[8];
+    C1GANameEntry *names,localNames[4];
+    unsigned nameCount,savedNames;
+    uint64_t serial;
+} C1ActorXAnimProjection;
+
+static void ActorXAnimReleaseProjection(C1ActorXAnimProjection *p){
+    if(p->cells!=p->local)free(p->cells);
+    if(p->names!=p->localNames)free(p->names);
+}
+
+static int ActorXAnimProjectCommand(C1ActorXAnimCommand *edit,C1ActorXAnimProjection *p){
+    C1GARecord *r=edit->stage;
+    unsigned i,count=edit->tx.count;
+    int namesChanged=edit->named;
+    p->nameCount=r->notify->nameCount;p->serial=r->notify->serial;
+    p->cells=count<=8?p->local:malloc(count*sizeof(*p->cells));
+    if(!p->cells)return 0;
+    for(i=0;i<count&&!namesChanged;i++){
+        const c1XAnimChange_t *e=edit->tx.changes+i;
+        namesChanged=r->notify->flags[e->ordinal].token && !e->row.flag.token;
+    }
+    if(namesChanged){
+        p->savedNames=p->nameCount+(edit->named&&p->nameCount<C1GA_COUNT);
+        p->names=p->savedNames<=4?p->localNames:malloc(p->savedNames*sizeof(*p->names));
+        if(!p->names)return 0;
+        memcpy(p->names,r->names,p->savedNames*sizeof(*p->names));
+    }
+    for(i=0;i<count;i++){
+        const c1XAnimChange_t *e=edit->tx.changes+i;
+        unsigned n=e->ordinal;C1ActorXAnimSavedCell *saved=p->cells+i;
+        saved->clock=r->nodes[n];saved->flag=r->notify->flags[n];
+        saved->generation=r->notify->generation[n];saved->pending=r->notify->pending[n];
+        saved->pendingTick=r->notify->pendingTick[n];
+        r->nodes[n]=e->row.server;r->notify->flags[n]=e->row.flag;
+        r->notify->generation[n]=e->row.registrationGeneration;
+        if(!e->row.flag.token){
+            if(saved->flag.token)(void)ActorGenericNameSet(r,n,NULL,0);
+            r->notify->pending[n]=0;r->notify->pendingTick[n]=0;
+        }
+    }
+    if(edit->named){
+        (void)ActorGenericNameSet(r,edit->target,edit->name,strlen(edit->name));
+        r->notify->serial++;r->notify->pending[edit->target]=0;r->notify->pendingTick[edit->target]=0;
+    }
+    return 1;
+}
+
+static void ActorXAnimRestoreCommand(C1ActorXAnimCommand *edit,const C1ActorXAnimProjection *p){
+    C1GARecord *r=edit->stage;
+    unsigned i;
+    for(i=0;i<edit->tx.count;i++){
+        unsigned n=edit->tx.changes[i].ordinal;
+        const C1ActorXAnimSavedCell *saved=p->cells+i;
+        r->nodes[n]=saved->clock;r->notify->flags[n]=saved->flag;
+        r->notify->generation[n]=saved->generation;r->notify->pending[n]=saved->pending;
+        r->notify->pendingTick[n]=saved->pendingTick;
+    }
+    if(p->savedNames)memcpy(r->names,p->names,p->savedNames*sizeof(*p->names));
+    r->notify->nameCount=p->nameCount;r->notify->serial=p->serial;
 }

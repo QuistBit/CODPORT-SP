@@ -337,34 +337,36 @@ static int C1XAnimBegin(c1XAnimTxn_t *tx,float dt) {
 /* Post-snapshot 47B010..47B054: six stores. The previous server time
  * becomes the current client time. Client oldPhase/oldCycle and the common
  * registration are untouched. This boundary executes no notetracks. */
-static int C1XAnimPublishNode(c1XAnimTxn_t *tx,unsigned n) {
-    const c1XAnimRow_t *view=C1XAnimRead(tx,n);
-    unsigned child=view->firstChild;
-    c1atl14Node_t next=view->client;
-    next.phase=view->server.oldPhase; next.cycle=view->server.oldCycle;
-    next.goalWeight=view->server.goalWeight; next.rate=view->server.rate;
-    next.remaining=view->server.remaining; next.currentWeight=view->server.currentWeight;
-    if (memcmp(&view->client,&next,sizeof(next))) {
-        c1XAnimRow_t *r=C1XAnimEdit(tx,n);
-        if (!r) return 0;
-        r->client=next;
-    }
+static int C1XAnimPublishNode(c1XAnimTree_t *tree,unsigned ordinal) {
+    c1XAnimRow_t *row=tree->rows+tree->slots[ordinal];
+    c1atl14Node_t next=row->client;
+    unsigned child=row->firstChild;
+    int changed;
+    next.phase=row->server.oldPhase;
+    next.cycle=row->server.oldCycle;
+    next.goalWeight=row->server.goalWeight;
+    next.rate=row->server.rate;
+    next.remaining=row->server.remaining;
+    next.currentWeight=row->server.currentWeight;
+    changed=memcmp(&row->client,&next,sizeof(next))!=0;
+    if (changed) row->client=next;
     while (child!=C1XANIM_NONE) {
-        unsigned next=C1XAnimRead(tx,child)->nextSibling;
-        if (!C1XAnimPublishNode(tx,child)) return 0;
-        child=next;
+        changed|=C1XAnimPublishNode(tree,child);
+        child=tree->rows[tree->slots[child]].nextSibling;
     }
+    return changed;
+}
+
+/* A snapshot was accepted. GAME owns the main thread, topology and both
+ * validated clock banks for this whole traversal. No allocation, script or
+ * tree mutation can interrupt the transfer. Invalidate external proposals
+ * once if any client clock changed. */
+static int C1XAnimPublish(c1XAnimTree_t *tree) {
+    if (!tree || !tree->slots || tree->revision==UINT64_MAX) return 0;
+    if (tree->slots[0] && C1XAnimPublishNode(tree,0)) ++tree->revision;
     return 1;
 }
 
-static int C1XAnimPublish(c1XAnimTxn_t *tx) {
-    if (!tx || !tx->tree || tx->failed || tx->revision!=tx->tree->revision) return C1XAnimFail(tx);
-    return !C1XAnimRead(tx,0) || C1XAnimPublishNode(tx,0);
-}
-
-/* Former dense validation covered every ordinal per call. Constructors and
- * prior commits establish these clock bounds for all unchanged live rows.
- * Check an edited bank at its publication boundary. */
 static int C1XAnimValidClock(const c1atl14Node_t *n) {
     return C1ATL14_Finite(n->phase) && n->phase>=0 && n->phase<=1 &&
         C1ATL14_Finite(n->oldPhase) && n->oldPhase>=0 && n->oldPhase<=1 &&

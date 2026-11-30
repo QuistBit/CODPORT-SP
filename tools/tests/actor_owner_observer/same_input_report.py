@@ -44,7 +44,11 @@ def summarize(path, archive=None, clock_only=False):
                     names[owner] = line[1:line.index(" ladder]")]
                     add(owner, "landings")
                 elif line.startswith("[Foley note bucket]"):
-                    if args["result"] == "1":
+                    if line.startswith("[Foley note bucket] committed script retirement "):
+                        if t < 0 or "frame" not in args:
+                            raise ValueError("Incomplete script retirement: " + line)
+                        add(owner, "script_retirements")
+                    elif args["result"] == "1":
                         bucket.add((owner,t))
                 elif line.startswith("[Foley note]"):
                     if args["woken"] == "1":
@@ -89,7 +93,7 @@ def summarize(path, archive=None, clock_only=False):
     if any(ops[k][1] != len(v) or len(v) != cursor[k] for k,v in queue.items()) or stats["notes"] != stats["accepted"]:
         raise ValueError("Incomplete receipt sequence")
     return {"counts": stats, "note_lines_sha256": sequence.hexdigest(), "owners": dict(sorted(by_owner.items())),
-            "course": {names[who]: {"owner": who, "goals": len(goals[who]), "ladder_steps_19_to_21": ladder[who]}
+            "course": {names.get(who, who): {"owner": who, "goals": len(goals[who]), "ladder_steps_19_to_21": ladder[who]}
                        for who in sorted(goals)}}
 
 

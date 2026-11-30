@@ -6,7 +6,11 @@
 #include "../../qcommon/cod1_actor_face_unmounted14.h"
 #include "../../qcommon/cod1_actor_notetrack_metadata14.h"
 #include "../bg_cod1_face_unmounted_actor_wire.h"
-typedef struct {uint64_t epoch,revision,busy;const void*stage;size_t stageBytes;c1ar14Root_t*root[5];c1ab14Clip_t*body[5];c1anm14Metadata_t metadata[5];} C1FaceResources;
+typedef struct {
+ uint64_t epoch,revision,busy;const void*stage;size_t stageBytes;
+ c1ar14Root_t*root[5];c1ab14Clip_t*body[5];c1anm14Metadata_t metadata[5];
+ const c1anm14Metadata_t *byOrdinal[C1GA_COUNT];
+} C1FaceResources;
 static C1FaceResources cod1FaceResources;
 static int ActorFaceDataPrivate(const void*p,size_t n,const C1FaceResources*r){unsigned i;for(i=0;i<5;i++)if(TurretBodyPrivate(p,n,r->body[i])||ActorOverlap(p,n,r->root[i],r->root[i]?sizeof(*r->root[i]):0))return 1;return 0;}
 static int ActorFacePrivate(const void*p,size_t n){C1FaceResources*r=&cod1FaceResources;
@@ -20,6 +24,7 @@ static void ActorFaceReset(void){unsigned i;C1FaceResources*r=&cod1FaceResources
  ActorScriptedReset();ActorFaceTagReset();ActorFaceFrameReset();
  if(r->revision!=UINT64_MAX)r->revision++;
  for(i=0;i<5;i++){C1AR14_Free(r->root[i]);C1AB14_Free(r->body[i]);r->root[i]=NULL;r->body[i]=NULL;}memset(r->metadata,0,sizeof(r->metadata));r->epoch=0;
+ memset(r->byOrdinal,0,sizeof(r->byOrdinal));
  /* Retain a loading callback's busy/stage lease until its owner unwinds. */
 }
 /* Each bank is immutable after its complete load-time validation.
@@ -46,7 +51,12 @@ int G_Cod1ActorFaceResourcesLoad(void){C1FaceResources stage,*r=&cod1FaceResourc
   if(!TurretBankRead(path,stage.root+i,stage.body+i,epoch)||r->revision!=revision||cod1EntityEpoch!=epoch||!level.spawning||!cod1EntityActive||!C1AFU14_ValidFace(i,stage.root[i],stage.body[i])||!C1ANM14_Build(stage.root[i],stage.metadata+i))goto done;
  }
  if(r->revision!=revision||cod1EntityEpoch!=epoch||!level.spawning||!cod1EntityActive||r->busy!=epoch||r->epoch||cod1GenericLookEpoch!=epoch||!C1AUT14_Ready(&cod1GenericUnmountedBank))goto done;
- for(i=0;i<5;i++){r->root[i]=stage.root[i];r->body[i]=stage.body[i];r->metadata[i]=stage.metadata[i];stage.root[i]=NULL;stage.body[i]=NULL;}r->epoch=epoch;ok=1;
+ for(i=0;i<5;i++){r->root[i]=stage.root[i];r->body[i]=stage.body[i];r->metadata[i]=stage.metadata[i];stage.root[i]=NULL;stage.body[i]=NULL;}
+ for(i=0;i<C1AFU14_NODES;i++){
+  const c1afu14Definition_t *d=c1afu14Definitions+i;
+  if(d->leaf>=42)r->byOrdinal[d->ordinal]=&r->metadata[d->leaf-42];
+ }
+ r->epoch=epoch;ok=1;
  done:for(i=0;i<5;i++){C1AR14_Free(stage.root[i]);C1AB14_Free(stage.body[i]);}r->stage=NULL;r->stageBytes=0;if(r->busy==epoch)r->busy=0;return ok;
 }
 

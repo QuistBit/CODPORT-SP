@@ -1,0 +1,334 @@
+{
+  "method": "Nearest recorded first-snapshot phase for the same named actor and clip. VISPOSE is the accepted interpolated pose, not necessarily at that first endpoint. Retail joint sample and body weight are read from the original local client skeleton. These are observations across runs, not a synchronous floating-point parity test.",
+  "bone_order": [
+    "bip01 l foot",
+    "bip01 r foot",
+    "bip01 head"
+  ],
+  "comparison": [
+    {
+      "source_run": 0,
+      "name": "Ambrose",
+      "leaf": "ladder_climbup",
+      "frame": 428,
+      "retail_game_ms": 91700,
+      "retail_phase": 0.09600000083446503,
+      "retail_weight": 0.6403599977493286,
+      "retail_alpha": 0.2800000011920929,
+      "retail_n": 113,
+      "retail_z": [
+        14.0366849899292,
+        5.265885829925537,
+        58.41758346557617
+      ],
+      "control": {
+        "port_samples_for_actor_frame": 5,
+        "source_endpoint_phase_difference": 0.05399999916553497,
+        "port": {
+          "tick": 92500,
+          "n": 113,
+          "phase": 0.15,
+          "z": [
+            22.43193,
+            6.1793,
+            57.12321
+          ]
+        },
+        "z_difference": [
+          8.39525,
+          0.91341,
+          -1.29437
+        ]
+      },
+      "candidate": {
+        "port_samples_for_actor_frame": 5,
+        "source_endpoint_phase_difference": 0.20399999916553496,
+        "port": {
+          "tick": 96800,
+          "n": 115,
+          "phase": 0.3,
+          "z": [
+            16.69214,
+            18.99129,
+            64.29844
+          ]
+        },
+        "z_difference": [
+          2.65546,
+          13.7254,
+          5.88086
+        ]
+      }
+    },
+    {
+      "source_run": 0,
+      "name": "Murphy",
+      "leaf": "ladder_climboff",
+      "frame": 429,
+      "retail_game_ms": 92450,
+      "retail_phase": 0.6237930655479431,
+      "retail_weight": 1.0,
+      "retail_alpha": 0.05999999865889549,
+      "retail_n": 111,
+      "retail_z": [
+        4.390454292297363,
+        -9.203446388244629,
+        36.48011016845703
+      ],
+      "control": {
+        "port_samples_for_actor_frame": 4,
+        "source_endpoint_phase_difference": 0.0650030655479431,
+        "port": {
+          "tick": 93250,
+          "n": 115,
+          "phase": 0.55879,
+          "z": [
+            0.76729,
+            0.17989,
+            42.70979
+          ]
+        },
+        "z_difference": [
+          -3.62316,
+          9.38334,
+          6.22968
+        ]
+      },
+      "candidate": {
+        "port_samples_for_actor_frame": 3,
+        "source_endpoint_phase_difference": 0.1167230655479431,
+        "port": {
+          "tick": 98500,
+          "n": 111,
+          "phase": 0.50707,
+          "z": [
+            -2.16346,
+            7.2631,
+            45.35389
+          ]
+        },
+        "z_difference": [
+          -6.55391,
+          16.46655,
+          8.87378
+        ]
+      }
+    },
+    {
+      "source_run": 0,
+      "name": "Lawrence",
+      "leaf": "ladder_climboff",
+      "frame": 429,
+      "retail_game_ms": 93600,
+      "retail_phase": 0.5948275923728943,
+      "retail_weight": 1.0,
+      "retail_alpha": 0.5,
+      "retail_n": 115,
+      "retail_z": [
+        3.324985980987549,
+        -4.8830485343933105,
+        39.97449493408203
+      ],
+      "control": {
+        "port_samples_for_actor_frame": 4,
+        "source_endpoint_phase_difference": 0.05675240762710576,
+        "port": {
+          "tick": 89250,
+          "n": 113,
+          "phase": 0.65158,
+          "z": [
+            5.58088,
+            -14.6042,
+            29.93921
+          ]
+        },
+        "z_difference": [
+          2.25589,
+          -9.72115,
+          -10.03528
+        ]
+      },
+      "candidate": {
+        "port_samples_for_actor_frame": 3,
+        "source_endpoint_phase_difference": 0.09841759237289427,
+        "port": {
+          "tick": 97750,
+          "n": 113,
+          "phase": 0.49641,
+          "z": [
+            -0.48336,
+            3.07685,
+            43.83848
+          ]
+        },
+        "z_difference": [
+          -3.80835,
+          7.9599,
+          3.86399
+        ]
+      }
+    },
+    {
+      "source_run": 0,
+      "name": "Lawrence",
+      "leaf": "ladder_climbon",
+      "frame": 430,
+      "retail_game_ms": 95200,
+      "retail_phase": 0.3568965494632721,
+      "retail_weight": 1.0,
+      "retail_alpha": 0.8999999761581421,
+      "retail_n": 115,
+      "retail_z": [
+        4.806193828582764,
+        -15.18517017364502,
+        21.885223388671875
+      ],
+      "control": {
+        "port_samples_for_actor_frame": 4,
+        "source_endpoint_phase_difference": 0.1086234505367279,
+        "port": {
+          "tick": 90750,
+          "n": 113,
+          "phase": 0.46552,
+          "z": [
+            9.77987,
+            -12.39678,
+            27.34691
+          ]
+        },
+        "z_difference": [
+          4.97368,
+          2.78839,
+          5.46169
+        ]
+      },
+      "candidate": {
+        "port_samples_for_actor_frame": 4,
+        "source_endpoint_phase_difference": 0.005173450536727908,
+        "port": {
+          "tick": 99300,
+          "n": 113,
+          "phase": 0.36207,
+          "z": [
+            3.58398,
+            -17.40529,
+            24.20555
+          ]
+        },
+        "z_difference": [
+          -1.22221,
+          -2.22012,
+          2.32033
+        ]
+      }
+    },
+    {
+      "source_run": 0,
+      "name": "Lawrence",
+      "leaf": "ladder_climbon",
+      "frame": 430,
+      "retail_game_ms": 95650,
+      "retail_phase": 0.8037930727005005,
+      "retail_weight": 1.0,
+      "retail_alpha": 0.5400000214576721,
+      "retail_n": 115,
+      "retail_z": [
+        4.658829212188721,
+        17.40445899963379,
+        55.77680969238281
+      ],
+      "control": {
+        "port_samples_for_actor_frame": 4,
+        "source_endpoint_phase_difference": 0.07965307270050048,
+        "port": {
+          "tick": 91000,
+          "n": 113,
+          "phase": 0.72414,
+          "z": [
+            -5.01917,
+            16.06779,
+            51.12729
+          ]
+        },
+        "z_difference": [
+          -9.678,
+          -1.33667,
+          -4.64952
+        ]
+      },
+      "candidate": {
+        "port_samples_for_actor_frame": 4,
+        "source_endpoint_phase_difference": 0.02379692729949956,
+        "port": {
+          "tick": 99750,
+          "n": 113,
+          "phase": 0.82759,
+          "z": [
+            12.42037,
+            10.98828,
+            56.97176
+          ]
+        },
+        "z_difference": [
+          7.76154,
+          -6.41618,
+          1.19495
+        ]
+      }
+    },
+    {
+      "source_run": 0,
+      "name": "Murphy",
+      "leaf": "ladder_climbdown",
+      "frame": 431,
+      "retail_game_ms": 95650,
+      "retail_phase": 0.6154998540878296,
+      "retail_weight": 1.0,
+      "retail_alpha": 0.5400000214576721,
+      "retail_n": 111,
+      "retail_z": [
+        11.485710144042969,
+        26.659669876098633,
+        64.32898712158203
+      ],
+      "control": {
+        "port_samples_for_actor_frame": 5,
+        "source_endpoint_phase_difference": 0.040499854087829634,
+        "port": {
+          "tick": 95750,
+          "n": 115,
+          "phase": 0.575,
+          "z": [
+            11.7508,
+            25.80548,
+            64.12193
+          ]
+        },
+        "z_difference": [
+          0.26509,
+          -0.85419,
+          -0.20706
+        ]
+      },
+      "candidate": {
+        "port_samples_for_actor_frame": 6,
+        "source_endpoint_phase_difference": 0.00950014591217041,
+        "port": {
+          "tick": 101750,
+          "n": 111,
+          "phase": 0.625,
+          "z": [
+            14.02677,
+            21.22037,
+            63.37878
+          ]
+        },
+        "z_difference": [
+          2.54106,
+          -5.4393,
+          -0.95021
+        ]
+      }
+    }
+  ]
+}

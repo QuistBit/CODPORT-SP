@@ -1,0 +1,83 @@
+{
+  "control": {
+    "ok": true,
+    "exit": 0,
+    "script_events": [
+      "z:        here.",
+      "z:        got1carbine",
+      "z:        got2carbine"
+    ]
+  },
+  "candidate": [
+    [
+      "training",
+      578,
+      "Server: training"
+    ],
+    [
+      "start",
+      10209,
+      "z:        here."
+    ],
+    [
+      "m1_2",
+      21361,
+      "z:        got2carbine"
+    ],
+    [
+      "range",
+      22319,
+      "z:       carbine1"
+    ],
+    [
+      "planted",
+      33735,
+      "serverCommand: 776 : gmb \"TRAINING_EXPLOSIVESPLANTED\u0015\""
+    ],
+    [
+      "victory",
+      35970,
+      "[R229] ORIGINAL_VICTORY_SCREEN_REQUESTED"
+    ],
+    [
+      "next",
+      35988,
+      "[R229] ORIGINAL_NEXT_MAP_QUEUED us_intro"
+    ],
+    [
+      "intro",
+      36006,
+      "Server: us_intro"
+    ],
+    [
+      "script",
+      36126,
+      "[GSC R77] prepared maps/us_intro.gsc (no effects during load)"
+    ],
+    [
+      "connected",
+      41960,
+      "Going from CS_PRIMED to CS_ACTIVE for Player"
+    ],
+    [
+      "gsc",
+      41966,
+      "[GSC R77] started at game time 324050ms"
+    ],
+    [
+      "voice",
+      42160,
+      "[R194] SOUND_SENT alias=us_introbrief_foley1 path=sound/voiceovers/us/intro/Intro_Brief_Foley_01.wav owner=0"
+    ],
+    [
+      "ack",
+      42170,
+      "clientCommand: Player : 92 : c1d 1 0000000000000002 0000000000000001 00000000 00000001 0000000000000002 0000072b"
+    ],
+    [
+      "picture",
+      42253,
+      "Wrote screenshots/r58_us_intro.jpg"
+    ]
+  ]
+}

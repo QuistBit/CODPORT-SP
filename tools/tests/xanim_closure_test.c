@@ -30,6 +30,8 @@ static int ActorOverlap(const void *a,size_t na,const void *b,size_t nb) {
     uintptr_t x=(uintptr_t)a,y=(uintptr_t)b;return x<=y?y-x<na:x-y<nb;
 }
 #include "instance_owner.inc"
+#include "cod1_actor_look_tree14_defs.h"
+#include "game_pose_projection.inc"
 static int ActorLocomotionReady(uint64_t epoch){return ready && epoch==cod1EntityEpoch;}
 static int ActorScriptedClockSelected(unsigned index){return !index && scripted;}
 static int ActorFaceTreeValid(const c1atl14Node_t *n){++denseChecks;return C1AGT14_ValidScalar(cod1GenericDefinitions,n,C1GA_COUNT);}
@@ -221,8 +223,68 @@ static void Transaction(void) {
     ++live->lease.generation;assert(!ActorXAnimClosureView(live,NULL,&v));
 }
 
+/* Compare the projected 98 weights and every unsupported live leaf with
+ * the former dense GAME loop, including repeated turret overwrites. */
+static void ProjectWeights(void) {
+    static const float steps[]={0,.001f,.05f,.25f};
+    const uint32_t minusZero=0x80000000u;
+    unsigned trial,step,i,j;
+    memset(&receipts,0,sizeof(receipts));
+    receipts.ownerIdentity=21;
+    for(trial=0;trial<20;trial++){
+        C1ActorXAnimView view;
+        memset(clocks,0,sizeof(clocks));
+        for(i=0;i<C1GA_COUNT;i++){
+            unsigned seed=i*17+trial*23;
+            clocks[i].rate=1;
+            if(seed%47==0 || (i>=1609 && i<=1613)){
+                clocks[i].currentWeight=seed%4*.25f;
+                clocks[i].goalWeight=seed%3*.375f;
+                clocks[i].remaining=seed%7*.035f;
+            }
+        }
+        if(!trial)memcpy(&clocks[2077].goalWeight,&minusZero,sizeof(minusZero));
+        Import();
+        assert(ActorXAnimClosureView(live,NULL,&view));
+        for(step=0;step<sizeof(steps)/sizeof(*steps);step++){
+            float expected[98],actual[98];
+            unsigned char leaves[C1GA_COUNT];
+            unsigned col=0,count=0;
+            C1ActorSampleCoverage covered={0};
+            for(i=0;i<C1GA_COUNT;i++){
+                c1atl14Node_t clock=clocks[i];
+                assert(C1ATL14_AdvanceWeight(&clock,steps[step]));
+                leaves[i]=!cod1GenericDefinitions[i].children && (clock.currentWeight||clock.goalWeight);
+                if(col<C1ALT14_NODES && c1alt14Definitions[col].ordinal==i)expected[col++]=clock.currentWeight;
+            }
+            assert(col==C1ALT14_NODES && ActorSampleGenericWeights(live,&view,steps[step],actual,&covered));
+            assert(!memcmp(actual,expected,sizeof(actual)));
+            /* Covered leaves are removed by GAME after the two MG banks.
+             * Overwrite some unrelated and representable ordinals twice. */
+            for(j=0;j<50;j++){
+                unsigned ordinal=(j%25)*43+1,active=(j+trial)%4!=0;
+                if(j%5==0)ordinal=1610+j%4;
+                ActorSampleSetLeaf(&covered,ordinal,active);
+                leaves[ordinal]=(unsigned char)active;
+            }
+            for(j=0;j<C1ALT14_NODES;j++){
+                unsigned ordinal=c1alt14Definitions[j].ordinal;
+                assert(ActorSampleColumn(ordinal)==(int)j);
+                if(c1alt14Definitions[j].leaf<0)continue;
+                leaves[ordinal]=0;ActorSampleSetLeaf(&covered,ordinal,0);
+            }
+            for(i=0;i<C1GA_COUNT;i++){
+                assert(!!(covered.leaves[i/32]&((uint32_t)1<<(i%32)))==!!leaves[i]);
+                count+=!!leaves[i];
+            }
+            assert(count==covered.count);
+        }
+    }
+    printf("GAME MG/Look projection: 80 dense/native pairs, 7840 bit-exact weights and all leaf masks passed\n");
+}
+
 int main(void) {
-    Setup();Admission();Face();Classify();Transaction();ActorXAnimRetire(0);
+    Setup();Admission();Face();Classify();Transaction();ActorXAnimRetire(0);ProjectWeights();ActorXAnimRetire(0);
     printf("GAME XAnim closure: %u dense/native result pairs, live/foreign/stale views, proposed rows and cold import fences passed\n",comparisons);
     return 0;
 }

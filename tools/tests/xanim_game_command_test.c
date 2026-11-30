@@ -77,6 +77,21 @@ static int ActorLocomotionClosure(const C1GARecord *r) {
     return resourceAvailable && C1AGT14_Valid(cod1GenericDefinitions,r->nodes,C1GA_COUNT);
 }
 #include "game-locomotion-command.inc"
+static int ActorGenericActiveAssets(const C1GARecord*r,int face,int mg,unsigned map[2][25],
+                                    const void *banks,uint64_t epoch,const C1ActorXAnimView *view){
+    unsigned n;
+    (void)face;(void)mg;(void)map;(void)banks;(void)epoch;
+    for(n=ActorXAnimClosureFirst(view);n<C1GA_COUNT;n=ActorXAnimClosureNext(view,n))
+        if(memcmp(&ActorXAnimViewRow(view,n)->server,r->nodes+n,sizeof(r->nodes[n])))return 0;
+    return resourceAvailable;
+}
+static int ActorFaceCommandCurrent(const C1ActorXAnimCommand *c){(void)c;return 0;}
+static int ActorLocomotionClosureView(const C1GARecord*r,const C1ActorXAnimView *v){(void)v;return ActorLocomotionClosure(r);}
+static int ActorFaceFrameCanMutateProposal(const C1GARecord*r,int face,const c1XAnimTxn_t*tx){
+    return !face && r && tx;
+}
+static void ActorFaceFrameFinishSelection(const C1GARecord*r,int face){if(!r||face)abort();}
+#include "game-specialized-command.inc"
 
 static void check(int ok,const char *expr,int line) {
     if(!ok) {fprintf(stderr,"host line %d: %s\n",line,expr);exit(1);}
@@ -121,10 +136,10 @@ static void init(void) {
 }
 
 static int direct;
-static int invoke(unsigned target,unsigned method,const char *name,int stale) {
+static int invoke_weight(unsigned target,unsigned method,const char *name,float weight,int stale) {
     C1GARecord *live=cod1GenericActors, stage=*live;
     C1ActorXAnimCommand command={0};
-    GscActorAnimationRequest q={0};float scalar[]={1,.125f,1};
+    GscActorAnimationRequest q={0};float scalar[]={weight,.125f,1};
     int ok;
     stage.nodes=clocks[1]; stage.notify=receipts+1;stage.names=names[1];
     memcpy(stage.nodes,live->nodes,sizeof(clocks[0]));*stage.notify=*live->notify;
@@ -171,6 +186,39 @@ static int invoke(unsigned target,unsigned method,const char *name,int stale) {
     CHECK(!cod1GenericOperation.commandGuard && !cod1GenericOperation.command);
     return ok;
 }
+static int invoke(unsigned n,unsigned method,const char *name,int stale){
+    return invoke_weight(n,method,name,1,stale);
+}
+
+static void check_subthreshold(unsigned method){
+    C1GARecord *r=cod1GenericActors;C1ActorXAnim *owner;const c1XAnimRow_t *row;
+    memset(clocks,0,sizeof(clocks));memset(receipts,0,sizeof(receipts));memset(names,0,sizeof(names));
+    memset(r,0,sizeof(*r));cod1GenericDefinitions[1].flags=5;init();
+    CHECK(!invoke_weight(2,method,"zero",0,0));
+    CHECK(!r->notify->serial&&!r->notify->nameCount);
+    CHECK(invoke_weight(2,method,"omitted",.0005f,0));
+    owner=ActorXAnimAcquire(r);
+    CHECK(C1XAnimGet(&owner->tree,1)->server.goalWeight==1&&!C1XAnimGet(&owner->tree,2));
+    CHECK(!r->notify->serial&&!r->notify->nameCount);
+    CHECK(invoke(3,method,"sibling",0));
+    CHECK(r->notify->serial==1&&r->notify->generation[3]==1);
+    CHECK(invoke_weight(2,method,"absent",.0005f,0));
+    CHECK(!C1XAnimGet(&owner->tree,2)&&!r->notify->nameCount&&r->notify->serial==1);
+    row=C1XAnimGet(&owner->tree,3);
+    CHECK(row&&!row->server.goalWeight&&!row->flag.token&&!row->registrationGeneration);
+    CHECK(invoke_weight(3,method,"present",.0005f,0));
+    row=C1XAnimGet(&owner->tree,3);
+    CHECK(row&&!row->server.goalWeight&&row->flag.token==4&&row->registrationGeneration==2);
+    CHECK(!strcmp(ActorGenericName(r,3),"present")&&r->notify->serial==2);
+    CHECK(invoke_weight(3,method,"renamed",.0005f,0));
+    CHECK(r->notify->generation[3]==3 && !strcmp(ActorGenericName(r,3),"renamed"));
+    r->notify->serial=UINT64_MAX;++r->revision;
+    CHECK(!invoke_weight(3,method,"overflow",.0005f,0));
+    CHECK(r->notify->generation[3]==3&&!strcmp(ActorGenericName(r,3),"renamed"));
+    CHECK(invoke_weight(2,method,"unused",.0005f,0));
+    CHECK(!r->notify->nameCount&&r->notify->serial==UINT64_MAX);
+    ActorXAnimRetire(0);
+}
 
 static void check_dispatch(void) {
     C1GARecord *r=cod1GenericActors; const c1XAnimRow_t *row; uint64_t rev,serial;
@@ -194,10 +242,88 @@ static void check_dispatch(void) {
     CHECK(!cod1ActorXAnim[0].tree.slots && r->notify->serial==serial);
 }
 
+static void specialized_set(unsigned n,float weight,int scenario,int expected){
+    C1GARecord *r=cod1GenericActors;
+    C1ActorXAnimCommand command={0};
+    GscActorAnimationRequest q={0};
+    C1GANotifyState before=*r->notify;
+    c1atl14Node_t beforeClocks[C1GA_COUNT];
+    C1GANameEntry beforeNames[C1GA_COUNT];
+    unsigned map[2][25]={{0}};
+    float f[]={weight,0,1};
+    int ok;
+    memcpy(beforeClocks,r->nodes,sizeof(beforeClocks));memcpy(beforeNames,r->names,sizeof(beforeNames));
+    q.method=GSC_ACTOR_ANIMATION_SET;q.runtime_identity=q.animation[0].runtime_identity=3;
+    q.animation[0].ordinal=n;memcpy(q.scalar_bits,f,sizeof(f));
+    CHECK(ActorSpecializedSetCanStage(r,&q));
+    command.direct=command.specialized=1;command.source=command.stage=r;
+    cod1GenericOperation.command=cod1GenericOperation.commandGuard=&command;
+    ok=ActorXAnimStageSpecializedSet(&command,&q);
+    cod1GenericOperation.command=NULL;
+    if(ok){
+        CHECK(!memcmp(&before,r->notify,sizeof(before))&&!memcmp(beforeClocks,r->nodes,sizeof(beforeClocks)));
+        CHECK(callbackProbe(&command));
+        if(scenario==1)++cod1LocoResources.revision;
+        if(scenario==2)resourceAvailable=0;
+        if(scenario==3)++r->revision;
+        ok=ActorXAnimFinishSpecialized(&command,0,map);
+    }
+    CHECK(ok==expected);
+    if(!ok){
+        CHECK(!memcmp(beforeClocks,r->nodes,sizeof(beforeClocks)));
+        CHECK(!memcmp(&before,r->notify,sizeof(before))&&!memcmp(beforeNames,r->names,sizeof(beforeNames)));
+    }
+    resourceAvailable=1;
+#include "game-direct-command-release.inc"
+}
+
+static void check_specialized(void){
+    C1GARecord *r=cod1GenericActors;C1ActorXAnim *owner;
+    uint64_t generation,serial;c1atl14Node_t reached,client;
+    memset(clocks,0,sizeof(clocks));memset(receipts,0,sizeof(receipts));memset(names,0,sizeof(names));
+    memset(r,0,sizeof(*r));cod1GenericDefinitions[1].flags=0;init();
+    specialized_set(2,1,0,1); /* registered state absent; real SET creates its chain */
+    specialized_set(3,1,0,1);
+    owner=ActorXAnimAcquire(r);
+    r->notify->flags[3].token=4;r->notify->flags[3].cursor=0;
+    r->notify->generation[3]=r->notify->serial=17;
+    CHECK(ActorGenericNameSet(r,3,"keep",4));
+    ++r->revision;CHECK(ActorXAnimAcquire(r));
+    generation=r->notify->generation[3];serial=r->notify->serial;
+    client=C1XAnimGet(&owner->tree,3)->client;
+    specialized_set(1,.25f,0,1); /* unsynchronized expression branch, registered child */
+    CHECK(r->notify->generation[3]==generation&&!strcmp(ActorGenericName(r,3),"keep"));
+    CHECK(!memcmp(&client,&C1XAnimGet(&owner->tree,3)->client,sizeof(client)));
+    reached=r->nodes[3];
+    specialized_set(3,1,1,0); /* resource revision changed in final callback */
+    specialized_set(3,1,2,0); /* active resource rejects after reversible projection */
+    specialized_set(3,1,3,0); /* owner revision changed in final callback */
+    r->notify->pending[3]=47;r->notify->pendingTick[3]=100;++r->revision;
+    specialized_set(3,1,0,0);
+    CHECK(r->notify->pending[3]==47&&r->notify->generation[3]==generation);
+    r->notify->pending[3]=0;r->notify->pendingTick[3]=0;++r->revision;
+    specialized_set(3,1,0,1); /* unchanged clocks still cancel the target registration */
+    CHECK(!memcmp(&reached,r->nodes+3,sizeof(reached)));
+    CHECK(!r->notify->flags[3].token&&r->notify->flags[3].cursor==-1);
+    CHECK(!r->notify->generation[3]&&!r->notify->nameCount&&!r->notify->pending[3]);
+    CHECK(r->notify->serial==serial&&!C1XAnimGet(&owner->tree,3)->registrationGeneration);
+    CHECK(!memcmp(&client,&C1XAnimGet(&owner->tree,3)->client,sizeof(client)));
+    ActorXAnimRetire(0);
+}
+
 int main(void) {
     check_dispatch();direct=1;
     memset(clocks,0,sizeof(clocks));memset(receipts,0,sizeof(receipts));memset(names,0,sizeof(names));
     memset(cod1GenericActors,0,sizeof(cod1GenericActors));check_dispatch();
+    check_specialized();
+    for(direct=0;direct<=1;direct++){
+        check_subthreshold(GSC_ACTOR_ANIMATION_FLAGGED_KNOB);
+        check_subthreshold(GSC_ACTOR_ANIMATION_FLAGGED_RESTART);
+        check_subthreshold(GSC_ACTOR_ANIMATION_FLAGGED_ALL);
+        check_subthreshold(GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART);
+    }
+    puts("Positive subthreshold named knob: absent target preserves sibling/ancestor effects without a generation; present target registers at zero goal");
+    puts("Specialized SET: unnamed target, named child, exact reached-clock cancellation, external fence and reversible asset rejection");
     puts("GAME GSC staged and direct dispatch: same names, generation, cancellation and resource/revision/lifetime rejection; live read view unchanged until publish");
     return 0;
 }
