@@ -1640,6 +1640,7 @@ static void CG_DrawActiveFrameUntracedR241( int serverTime, stereoFrame_t stereo
 		CG_DrawInformation();
 		return;
 	}
+    if (cg.sharedDObjHost && cg_sharedDObj.integer) CGSP_UpdateSnapshotClocks(cg.snap);
     if(cg.snap)CG_Cod1PlayerShock();
     CG_Cod1FoleySceneFrame();
     CG_Cod1VoiceFrame();

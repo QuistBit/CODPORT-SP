@@ -14,6 +14,8 @@ static void CGFA4_Reset(void);static int CGFA4_Entity(centity_t*);
 static void CGUA3_Reset(void);static int CGUA3_Entity(centity_t*);
 static void CGTA2_Reset(void);static int CGTA2_Entity(const entityState_t*,qboolean);
 static void CG_TrainingRigsReset(void);
+static void CGSP_SubmittedModel(const snapshot_t *snap, const entityState_t *actor,
+                                const cod1TurretActorResourceState_t *definition, int handle, unsigned bones);
 void CG_Cod1TurretActorReset(void){unsigned i,g,j;CG_TrainingRigsReset();CGFA4_Reset();CGUA3_Reset();CGTA2_Reset();for(i=0;i<CGTA_CACHE;i++){C1AW14_Free(cgtaCache[i].body);memset(cgtaCache+i,0,sizeof(cgtaCache[i]));}for(g=0;g<2;g++)for(j=0;j<21;j++){C1AB14_Free(cgtaClips[g][j]);cgtaClips[g][j]=NULL;}cgtaBankState=0;}
 static void*CGTA_Read(const char*path,int*size){fileHandle_t f=0;void*p;int n=trap_FS_FOpenFile(path,&f,FS_READ);if(n<1||n>16*1024*1024||!f){if(f)trap_FS_FCloseFile(f);return NULL;}p=malloc(n);if(!p){trap_FS_FCloseFile(f);return NULL;}trap_FS_Read(p,n,f);trap_FS_FCloseFile(f);*size=n;return p;}
 static int CGTA_LoadClips(void){static const char*rows[]={"15up","level","15down"};static const char*yaws[]={"45right","30right","15right","forward","15left","30left","45left"};unsigned g,r,y;if(cgtaBankState)return cgtaBankState>0;cgtaBankState=-1;
@@ -43,7 +45,9 @@ static int CG_Cod1TurretActorEntity(centity_t*cent){const entityState_t*s=NULL,*
  r=CGTA_Resource(CG_ConfigString(s->cod1TurretActorConfig));if(!r||!CGTA14_Sample(&r->bank,s->cod1TurretActorCurrent,s->cod1TurretActorPhases,accumulated,128)||!C1AW14_Build(r->body,accumulated,r->bank.bones,&pose))return 1;
  memset(&state,0,sizeof(state));state.version=COD1_TURRET_ACTOR_RENDER_VERSION;state.size=sizeof(state);state.hModel=r->handle;state.ownerNum=s->number;state.epochLo=s->cod1TurretEpochLo;state.epochHi=s->cod1TurretEpochHi;state.generation=s->cod1TurretActorGeneration;state.sampleTick=s->cod1TurretActorTick;state.boneCount=pose.bones;VectorCopy(s->pos.trBase,state.origin);VectorCopy(s->apos.trBase,state.baseAngles);
  for(i=0;i<pose.bones;i++){double norm=0;for(k=0;k<4;k++)norm+=(double)pose.q[i][k]*pose.q[i][k];if(!(norm>1e-15&&norm<1e15))return 1;norm=sqrt(norm);for(k=0;k<4;k++)state.q[i][k]=(float)(pose.q[i][k]/norm);memcpy(state.p[i],pose.matrix[i]+12,12);}
- trap_R_AddCod1TurretActorToScene(&state);return 1;
+ if (trap_R_AddCod1TurretActorToScene(&state) == 1 && cg.sharedDObjHost && cg_sharedDObj.integer && cg_sharedDObjCompare.integer)
+    CGSP_SubmittedModel(cg.snap, s, &r->definition, r->handle, state.boneCount);
+ return 1;
 }
 #include "cg_cod1_turret_actor_look.inc"
 

@@ -85,6 +85,8 @@ static int CGUA3_Entity(centity_t*cent){cgua3Lease_t lease;cgua3Resource_t*r;con
  stage="normalize";
  memset(&state,0,sizeof(state));state.version=COD1_TURRET_ACTOR_RENDER_GENERIC_VERSION;state.size=sizeof(state);state.hModel=r->handle;state.ownerNum=lease.actor.number;state.epochLo=lease.actor.cod1TurretEpochLo;state.epochHi=lease.actor.cod1TurretEpochHi;state.generation=lease.actor.cod1TurretActorGeneration;state.sampleTick=lease.actor.cod1TurretActorTick;state.boneCount=pose.bones;memcpy(state.origin,lease.actor.pos.trBase,12);memcpy(state.baseAngles,lease.actor.apos.trBase,12);
  for(i=0;i<pose.bones;i++){double norm=0;for(k=0;k<4;k++)norm+=(double)pose.q[i][k]*pose.q[i][k];if(!(norm>1e-15&&norm<1e15))goto done;norm=sqrt(norm);for(k=0;k<4;k++)state.q[i][k]=(float)(pose.q[i][k]/norm);memcpy(state.p[i],pose.matrix[i]+12,12);}if(!CGUA3_Current(&lease))goto done;stage="renderer-submit";ok=trap_R_AddCod1TurretActorToScene(&state)==1;
+ if(ok && cg.sharedDObjHost && cg_sharedDObj.integer && cg_sharedDObjCompare.integer)
+    CGSP_SubmittedModel(lease.snapshot, &lease.actor, &r->definition, r->handle, state.boneCount);
  done:
  /* Opt-in diagnostic at source-snapshot cadence, not every render frame.
   * Rendering refusal remains refusal: never replace it with a bind pose. */

@@ -32,6 +32,7 @@ If you have questions concerning this license or the applicable additional terms
 
 
 #include "cg_local.h"
+#include "../qcommon/cod1_shared_dobj.h"
 
 
 
@@ -374,6 +375,15 @@ static snapshot_t *CG_ReadNextSnapshot( void ) {
 		// try to read the snapshot from the client system
 		cgs.processedSnapshotNum++;
 		r = trap_GetSnapshot( cgs.processedSnapshotNum, dest );
+        {
+            unsigned side=(unsigned)(dest-cg.activeSnapshots);
+            cg.sharedDObjSnapshot[side].message=cgs.processedSnapshotNum;
+            cg.sharedDObjSnapshot[side].session=0;
+            if(r && cg.sharedDObjHost && cg_sharedDObj.integer && cg_sharedDObjCompare.integer){
+                trap_C1SP_Stamp(cgs.processedSnapshotNum,dest->serverTime,&cg.sharedDObjSnapshot[side].session);
+                CGSP_Receive(dest,(int)side);
+            }
+        }
 
 		// FIXME: why would trap_GetSnapshot return a snapshot with the same server time
 		if ( cg.snap && r && dest->serverTime == cg.snap->serverTime ) {

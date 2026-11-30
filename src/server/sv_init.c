@@ -34,6 +34,7 @@ If you have questions concerning this license or the applicable additional terms
 */
 
 #include "server.h"
+#include "sv_cod1_shared_api.h"
 #include "../qcommon/cod1_load_profile.h"
 #include <stdint.h>
 
@@ -982,6 +983,7 @@ void SV_Init( void ) {
 	sv_privatePassword = Cvar_Get( "sv_privatePassword", "", CVAR_TEMP );
 	sv_fps = Cvar_Get( "sv_fps", "20", CVAR_TEMP );
 	sv_frameSmoothing = Cvar_Get( "sv_framerate_smoothing", "0", CVAR_TEMP );
+	sv_c1SharedDObj = Cvar_Get("g_cod1SharedDObj", "0", CVAR_TEMP);
 	sv_timeout = Cvar_Get( "sv_timeout", "120", CVAR_TEMP );
 	sv_zombietime = Cvar_Get( "sv_zombietime", "2", CVAR_TEMP );
 	Cvar_Get( "nextmap", "", CVAR_TEMP );

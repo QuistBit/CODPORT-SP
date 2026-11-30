@@ -143,6 +143,7 @@ static int TurretPrepare(C1TRecord *r,int now) {
 #include "g_cod1_actor_scripted_controller.inc"
 #include "g_cod1_actor_controller_animation.inc"
 #include "g_cod1_turret_actor_tags.inc"
+#include "g_cod1_shared_dobj.inc"
 #include "g_cod1_actor_unmounted_tags.inc"
 #include "g_cod1_turret_shot_host.inc"
 int G_Cod1TurretSpawn(gentity_t *ent) {

@@ -142,8 +142,10 @@ static void ActorGenericRetire(uint32_t index,const GscEntityRef*owner){
  if(cod1GenericOperation.busy)cod1GenericOperation.cancelled=1;
  ActorGenericFreeOwned(r);memset(r,0,sizeof(*r));
 }
+static void ActorSharedDObjReset(void);
 static void ActorGenericReset(void) {
  unsigned i;
+ ActorSharedDObjReset();
  cod1GenericTopology.count=0;C1AGO14_Retire(&cod1GenericSourceOrder);
  ActorLocomotionReset();ActorFaceReset();if(cod1GenericOperation.busy)cod1GenericOperation.cancelled=1;
  cod1NativeAnimEnabled=0;cod1NativeDObjEnabled=0;

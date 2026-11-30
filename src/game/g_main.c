@@ -37,6 +37,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "g_cod1_gsc_test.h"
 #include "g_cod1_author_fog.h"
 #include "g_cod1_entity_host.h"
+#include "../qcommon/cod1_shared_dobj.h"
 #include "g_cod1_player_lifetime.h"
 #include "g_cod1_load_profile.h"
 #include "gsc_host/g_cod1_frame_profile35.h"
@@ -354,7 +355,10 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
 		G_RunFrame( arg0 );
 		return 0;
 	case GAME_COD1_XANIM_PUBLISH:
-        if (arg0) G_Cod1ActorPublishAnimClocks();
+        if (arg0 == 0 && (uint32_t)arg1 == C1SP_ABI) return (int)C1SP_ABI;
+        if (arg0 == 1) G_Cod1ActorPublishAnimClocks();
+        if ((arg0 == 1 || arg0 == 2) && (uint32_t)arg1 == C1SP_ABI)
+            G_Cod1PublishSharedDObjs(arg0 == 1);
         return COD1_XANIM_PUBLISH_API;
 	case GAME_FRAME_SLICE_API:
 		return COD1_FRAME_SLICE_API;

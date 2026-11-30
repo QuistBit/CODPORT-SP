@@ -1,11 +1,12 @@
 #include "../qcommon/cod1_actor_prone_pose_apply14.h"
-static int CGFA4_SourceSampleImpl(const cgfa4Lease_t*l,cgfa4Resource_t*r,c1ab14Accumulator_t*out){
- c1asp14Packet_t packet;c1asp14Decoded_t decoded;c1ast14Bank_t bank;unsigned i;
- if(!C1SourcePoseWireRead(&l->actor,&packet)||!C1ASP14_Decode(&packet,&decoded)||!CGFA4_Current(l))return 0;
- CGAP32_Decoded((unsigned)l->actor.number,&decoded);
- memset(&bank,0,sizeof(bank));bank.bones=r->resource->assembly->topology.boneCount;bank.count=decoded.leaves;
- for(i=0;i<decoded.leaves;i++){
-  unsigned id=decoded.resource[i];c1ab14Clip_t*clip=cgSourcePoseClips[id];
+/* Both snapshot lanes sample the same immutable clip/model bindings. */
+static int CGFA4_SourceDecoded(const cgfa4Lease_t *l,cgfa4Resource_t *r,
+ const c1asp14Decoded_t *decoded,const float controller[6],c1ab14Accumulator_t *out){
+ c1ast14Bank_t bank;unsigned i;
+ CGAP32_Decoded((unsigned)l->actor.number,decoded);
+ memset(&bank,0,sizeof(bank));bank.bones=r->resource->assembly->topology.boneCount;bank.count=decoded->leaves;
+ for(i=0;i<decoded->leaves;i++){
+  unsigned id=decoded->resource[i];c1ab14Clip_t*clip=cgSourcePoseClips[id];
   if(!clip){char path[128];int size=0;void*raw;c1ab14Clip_t*staged=NULL;
    uint64_t start=CGAP32_Start();int ok;
    snprintf(path,sizeof(path),"xanim/%s",c1asp14Name[id]);raw=CGFA4_Read(l,path,&size);
@@ -25,12 +26,15 @@ static int CGFA4_SourceSampleImpl(const cgfa4Lease_t*l,cgfa4Resource_t*r,c1ab14A
   bank.clip[i]=clip;memcpy(bank.map[i],r->sourceMap[id],128);
  }
  if(!CGFA4_Current(l))return 0;
- if(!decoded.leaves)memset(out,0,bank.bones*sizeof(*out));
- else if(!CGAP32_Tree(&bank,decoded.node,decoded.count,out,128))return 0;
- return C1APP14_Apply(r->resource,packet.controller,out,bank.bones)&&CGFA4_Current(l);
+ if(!decoded->leaves)memset(out,0,bank.bones*sizeof(*out));
+ else if(!CGAP32_Tree(&bank,decoded->node,decoded->count,out,128))return 0;
+ return C1APP14_Apply(r->resource,controller,out,bank.bones)&&CGFA4_Current(l);
 }
 static int CGFA4_SourceSample(const cgfa4Lease_t*l,cgfa4Resource_t*r,c1ab14Accumulator_t*out){
- uint64_t start=CGAP32_Start();int ok=CGFA4_SourceSampleImpl(l,r,out);
+ c1asp14Packet_t packet;c1asp14Decoded_t decoded;
+ uint64_t start=CGAP32_Start();
+ int ok=C1SourcePoseWireRead(&l->actor,&packet)&&C1ASP14_Decode(&packet,&decoded)&&CGFA4_Current(l) &&
+        CGFA4_SourceDecoded(l,r,&decoded,packet.controller,out);
  if(start)CGAP32_End(C1AP32_SOURCE,start,ok,(unsigned)l->actor.number);
  return ok;
 }

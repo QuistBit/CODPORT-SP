@@ -2,36 +2,9 @@
  * unit: sv_world.c. Bind transforms are source records, never a current pose.
  * Ordinary SV_UnlinkEntity deliberately does not dispose these instances.
  * Port limits (255 resources and 16 MiB/blob) are not retail pool parity. */
-#include "../qcommon/cod1_dobj_topology.h"
-
-#define CD_RESOURCE_MAX 255
+#include "sv_cod1_dobj_pool.h"
 #define CD_BLOB_MAX (16 * 1024 * 1024)
 
-typedef struct {
-    int slot;
-    uint64_t identity;
-} cod1DObjResourceRef_t;
-
-typedef struct {
-    unsigned int references;
-    uint64_t identity;
-    char path[COD1_DOBJ_NAME_MAX];
-    c1mrResource_t *resource;
-    cod1ModelResourceReference_t registeredBase;
-} cod1DObjResourceEntry_t;
-
-typedef struct {
-    cod1SpatialActorKey_t key;
-    sharedEntity_t *entity;
-    uint64_t serial;
-    c1dtTopology_t topology;
-    cod1DObjResourceRef_t resources[COD1_DOBJ_MODELS_MAX];
-    uint32_t authoredCount;
-    cod1DObjModel_t authored[COD1_DOBJ_MODELS_MAX];
-} cod1DObjInstance_t;
-
-static cod1DObjResourceEntry_t cod1DObjResources[CD_RESOURCE_MAX];
-static cod1DObjInstance_t *cod1DObjInstances[MAX_GENTITIES];
 static uint64_t cod1DObjEpoch, cod1DObjMutation, cod1DObjResourceIdentity;
 static uint64_t cod1DObjTopologySerial;
 static int cod1DObjBuildBusy, cod1DObjBuildCancelled;
@@ -78,14 +51,6 @@ static int CD_ModelPath(const char *s) {
         !Q_stricmpn(s, "xmodel/", 7) && s[7];
 }
 
-static int CD_Associated(const cod1DObjInstance_t *object) {
-    int slot;
-    if (!object || !CS_TableReady()) return 0;
-    slot = (int)object->key.slot;
-    return slot >= 0 && slot < sv.num_entities && slot < ENTITYNUM_WORLD &&
-        SV_GentityNum(slot) == object->entity && object->entity->s.number == slot;
-}
-
 static int CD_OwnedHull(int slot,const sharedEntity_t*ent){
  int x,zmin,zmax;if(!ent->r.contents&&!ent->s.solid)return 1;
  if(ent->r.contents!=CONTENTS_BODY||!cod1SpatialActors[slot].active||!CS_StateValid(slot,ent)||!CS_Bounds(ent->r.mins,ent->r.maxs))return 0;
@@ -129,28 +94,6 @@ static int CD_TransactionValid(const cod1SpatialActorKey_t *key,
     return cod1DObjBuildBusy && !cod1DObjBuildCancelled &&
         cod1DObjMutation == mutation && CS_KeyEqual(&cod1DObjPendingKey, key) &&
         CD_Eligible(key, &current) == COD1_DOBJ_OK && current == entity;
-}
-
-static void CD_ReleaseResource(cod1DObjResourceRef_t *ref) {
-    cod1DObjResourceEntry_t *entry;
-    if (!ref->identity || ref->slot < 0 || ref->slot >= CD_RESOURCE_MAX) return;
-    entry = &cod1DObjResources[ref->slot];
-    if (entry->identity == ref->identity && entry->references) {
-        --entry->references;
-        if (!entry->references) {
-            if (entry->resource) Z_Free(entry->resource);
-            memset(entry, 0, sizeof(*entry));
-        }
-    }
-    ref->identity = 0;
-    ref->slot = -1;
-}
-
-static void CD_DisposeInstance(cod1DObjInstance_t *object) {
-    unsigned int i;
-    if (!object) return;
-    for (i = 0; i < COD1_DOBJ_MODELS_MAX; ++i) CD_ReleaseResource(&object->resources[i]);
-    Z_Free(object);
 }
 
 static int CD_AcquireResource(const char *path, const cod1SpatialActorKey_t *key,
@@ -224,6 +167,7 @@ finished:
 
 static void SV_Cod1DObjClearScene(void) {
     int i;
+    SV_C1SP_Reset();
     CD_CancelPending();
     CD_Mutated();
     for (i = 0; i < MAX_GENTITIES; ++i) {
@@ -266,9 +210,8 @@ int SV_Cod1DObjBuild(const cod1DObjBuild_t *request, cod1DObjSummary_t *summary)
     cod1DObjBuildBusy = 1; cod1DObjBuildCancelled = 0;
     cod1DObjPendingKey = input.key;
     mutation = cod1DObjMutation;
-    candidate = (cod1DObjInstance_t *)Z_Malloc((int)sizeof(*candidate));
+    candidate = CD_NewInstance();
     if (!candidate) { status = COD1_DOBJ_UNAVAILABLE; goto finished; }
-    memset(candidate, 0, sizeof(*candidate));
     candidate->key = input.key; candidate->entity = entity;
     candidate->authoredCount = input.modelCount;
     memcpy(candidate->authored, input.models, input.modelCount * sizeof(input.models[0]));
@@ -369,3 +312,4 @@ int SV_Cod1DObjSceneReset(const cod1DObjSceneReset_t *request) {
 }
 
 #include "sv_cod1_dobj_query.inc"
+#include "sv_cod1_shared_dobj.inc"

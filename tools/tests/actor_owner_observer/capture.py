@@ -22,7 +22,8 @@ def save(path, data):
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
-def launch_settings(profile, assets, actor_events, native_anim, native_dobj=None):
+def launch_settings(profile, assets, actor_events, native_anim, native_dobj=None, shared_dobj=None,
+                    shared_compare=None):
     spec = json.loads((EVIDENCE / "control.json").read_text())
     command = {"fs_basepath": profile, "fs_homepath": profile, "fs_cdpath": assets,
                **spec["settings"]}
@@ -37,6 +38,12 @@ def launch_settings(profile, assets, actor_events, native_anim, native_dobj=None
         config["g_cod1NativeDObj"] = native_dobj
     if native_anim is not None:
         command["g_cod1NativeAnimTree"] = native_anim
+    if shared_dobj is not None:
+        config["g_cod1SharedDObj"] = shared_dobj
+    if shared_compare is not None:
+        if "g_cod1NativeAnimTree" in command:
+            config["g_cod1NativeAnimTree"] = command.pop("g_cod1NativeAnimTree")
+        command["cg_cod1SharedDObjCompare"] = shared_compare
     # The engine reserves the first of 32 command slots for text before '+'.
     # Keep +spmap in its own slot even with native-tree diagnostics enabled.
     config["cg_debugEvents"] = command.pop("cg_debugEvents")
@@ -167,6 +174,10 @@ def main():
                     help="select the campaign animation-tree implementation")
     ap.add_argument("--native-dobj", type=int, choices=(0, 1),
                     help="select the server bone query implementation (1 enables the native tree)")
+    ap.add_argument("--shared-dobj", type=int, choices=(0, 1),
+                    help="select the local SP shared DObj path before the level starts")
+    ap.add_argument("--shared-compare", type=int, choices=(0, 1),
+                    help="enable same-input numerical comparisons in the shared path")
     args = ap.parse_args()
     if args.native_dobj and args.native_anim == 0:
         ap.error("--native-dobj 1 requires --native-anim 1")
@@ -201,11 +212,16 @@ def main():
                                    for name in modules})
     cfg = main_dir / "wolfconfig.cfg"
     shutil.copy2(ROOT / "packaging/windows/wolfconfig.cfg", cfg)
-    settings, config = launch_settings(profile, assets, args.actor_events, args.native_anim, args.native_dobj)
+    settings, config = launch_settings(profile, assets, args.actor_events, args.native_anim,
+                                       args.native_dobj, args.shared_dobj, args.shared_compare)
     with cfg.open("a", encoding="ascii") as f:
         f.write('\nbind f "+activate"\nbind F9 "exec course_action.cfg"\n')
         for name, value in config.items():
             f.write(f"set {name} {value}\n")
+        if args.shared_dobj is not None:
+            f.write("g_cod1SharedDObj\n")
+        if args.shared_compare is not None:
+            f.write("cg_cod1SharedDObjCompare\n")
     save(output / "profile-settings.json", config)
     argv = [str(bin_dir / "WolfSP.exe")]
     for name, value in settings.items():

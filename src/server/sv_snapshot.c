@@ -28,6 +28,7 @@ If you have questions concerning this license or the applicable additional terms
 
 
 #include "server.h"
+#include "sv_cod1_shared_api.h"
 #include "../game/bg_cod1_lean.h"
 
 
@@ -836,7 +837,7 @@ void SV_SendClientSnapshot( client_t *client ) {
 SV_SendClientMessages
 =======================
 */
-qboolean SV_SendClientMessagesWithResult( void ) {
+qboolean SV_SendClientMessagesForPublish(qboolean capture) {
 	qboolean localSnapshot = qfalse;
 	int i;
 	client_t    *c;
@@ -861,10 +862,21 @@ qboolean SV_SendClientMessagesWithResult( void ) {
 		}
 
 		// generate and send a new message
-		if ( SV_TrySendClientSnapshot( c ) && i == 0 && c->state == CS_ACTIVE &&
-		     c->netchan.remoteAddress.type == NA_LOOPBACK ) localSnapshot = qtrue;
+		{
+			/* A fragmented transmit can retain outgoingSequence until its last fragment. */
+			int message = c->netchan.outgoingSequence;
+			if ( SV_TrySendClientSnapshot( c ) && i == 0 && c->state == CS_ACTIVE &&
+			     c->netchan.remoteAddress.type == NA_LOOPBACK ) {
+				localSnapshot = qtrue;
+				if (capture) SV_C1SP_Begin(message, svs.time, &c->frames[message & PACKET_MASK]);
+			}
+		}
 	}
 	return localSnapshot;
+}
+
+qboolean SV_SendClientMessagesWithResult(void) {
+    return SV_SendClientMessagesForPublish(qfalse);
 }
 
 void SV_SendClientMessages( void ) {

@@ -29,6 +29,7 @@ If you have questions concerning this license or the applicable additional terms
 // cl_cgame.c  -- client system interaction with client game
 
 #include "client.h"
+#include "../qcommon/cod1_shared_dobj.h"
 #include "../qcommon/cod1_load_profile.h"
 #include "../qcommon/cod1_client_trace_r241.h"
 #include "../qcommon/vm_local.h"
@@ -666,6 +667,25 @@ int CL_CgameSystemCalls( int *args ) {
 	case CG_R_ADDREFENTITYTOSCENE:
 		re.AddRefEntityToScene( VMA( 1 ) );
 		return 0;
+    case CG_C1SP_STAMP: {
+        uint64_t *stamp = VMA(3);
+        if (!stamp || !com_sv_running->integer || clc.demoplaying ||
+            clc.netchan.remoteAddress.type != NA_LOOPBACK) return 0;
+        *stamp = C1SP_Stamp(args[1], args[2]);
+        return *stamp != 0;
+    }
+    case CG_C1SP_CURRENT:
+        if (!com_sv_running->integer || clc.demoplaying ||
+            clc.netchan.remoteAddress.type != NA_LOOPBACK) return 0;
+        return C1SP_ClientCurrent((unsigned)args[1], VMA(2), VMA(3));
+    case CG_C1SP_READ:
+        if (!com_sv_running->integer || clc.demoplaying ||
+            clc.netchan.remoteAddress.type != NA_LOOPBACK) return 0;
+        return C1SP_ClientRead(VMA(1), VMA(2), args[3] ? VMA(3) : NULL, (unsigned)args[4]);
+    case CG_C1SP_MODEL:
+        if (!com_sv_running->integer || clc.demoplaying ||
+            clc.netchan.remoteAddress.type != NA_LOOPBACK) return 0;
+        return C1SP_ClientModel(VMA(1), VMA(2));
 	case CG_COD1_NATIVE_VIEW:
 		return RE_AddCod1NativeView( VMA( 1 ), VMA( 2 ), VMA( 3 ) );
     case CG_COD1_TURRET:
@@ -1137,7 +1157,11 @@ CL_CGameRendering
 */
 void CL_CGameRendering( stereoFrame_t stereo ) {
     CL_R241TraceCGameBegin(stereo);
-	VM_Call( cgvm, CG_DRAW_ACTIVE_FRAME, cl.serverTime, stereo, clc.demoplaying );
+    int local = com_sv_running->integer && !clc.demoplaying &&
+                clc.netchan.remoteAddress.type == NA_LOOPBACK;
+    int delta = local ? SV_C1SP_RenderMsec(cls.frametime, cls.framecount) : 0;
+    VM_Call(cgvm, CG_DRAW_ACTIVE_FRAME, cl.serverTime, stereo, clc.demoplaying,
+            delta, local ? (int)C1SP_ABI : 0);
     CL_R241TraceCGameEnd();
 	VM_Debug( 0 );
 }

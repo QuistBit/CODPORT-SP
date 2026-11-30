@@ -752,6 +752,8 @@ typedef struct {
 	snapshot_t  *snap;              // cg.snap->serverTime <= cg.time
 	snapshot_t  *nextSnap;          // cg.nextSnap->serverTime > cg.time, or NULL
 	snapshot_t activeSnapshots[2];
+    struct { uint64_t session; int message; } sharedDObjSnapshot[2];
+    int sharedDObjHost;
 
 	float frameInterpolation;       // (float)( cg.time - cg.frame->serverTime ) / (cg.nextFrame->serverTime - cg.frame->serverTime)
 
@@ -1682,6 +1684,12 @@ extern vmCvar_t cg_draw2D;
 extern vmCvar_t cg_drawFrags;
 extern vmCvar_t cg_animSpeed;
 extern vmCvar_t cg_debugAnim;
+extern vmCvar_t cg_sharedDObj, cg_sharedDObjCompare;
+void CGSP_ShutdownReport(void);
+void CGSP_Report(void);
+void CGSP_HostStep(int enabled,int dt);
+void CGSP_UpdateSnapshotClocks(const snapshot_t *snap);
+void CGSP_Receive(snapshot_t *snap,int side);
 extern vmCvar_t cg_debugPosition;
 extern vmCvar_t cg_debugEvents;
 extern vmCvar_t cg_drawSpreadScale;

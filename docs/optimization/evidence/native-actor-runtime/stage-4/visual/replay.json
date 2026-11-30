@@ -1,0 +1,71 @@
+{
+  "platform": "MSVC x86 release with archived Windows header sets",
+  "snapshot_cgame_sha256": "e1b68b365c14262ecadec3122c4821382552422f2aaac4427dcbefefd61e913a",
+  "pre_render": {
+    "interpolation_a": 10,
+    "first_latest_publication_b": 11,
+    "hidden_steps": 4,
+    "true_zero_steps": 1,
+    "member_skipped_draws": 1,
+    "current_row_reads": 2,
+    "renderer_or_endpoint_samples": 0,
+    "phase_after_first_step": 0.375,
+    "phase_after_last_step": 0.875,
+    "old_phase_and_cycle_preserved_on_real_transfer": true
+  },
+  "r232_mounted_component": {
+    "source": "look-CG-renderer-first/goldens.bin",
+    "sha256": "ae7e56a76ca89fd9ec0f9cb78c06ae1ae785bbf0806f6cb7a502212bf2c89ab7",
+    "measured_wire_v2_poses": 20,
+    "v2_bone_rows": 2360,
+    "attached_models": 8,
+    "separate_MG_group_weights_per_pose": 50,
+    "separate_MG_group_leaf_phase_reads": 840,
+    "rows_with_generic_weight_in_inputs_min_max": [
+      66,
+      98
+    ],
+    "v2_legacy_cgame_all_bones_bitwise_equal": true,
+    "retail_v2_model_position_max": 3.814697265625e-06,
+    "retail_v2_normalized_quaternion_max": 0,
+    "derived_v1_body_only_cases": 20,
+    "v1_legacy_submission_bone_rows_bitwise_equal": 1460
+  },
+  "training_723i": {
+    "wire_pairs": 6,
+    "full_endpoints": 12,
+    "endpoint_bone_rows": 1176,
+    "interpolated_bone_rows": 588,
+    "bones_bit_equal": true,
+    "captured_joints": 54,
+    "captured_pelvis_quaternions": 6,
+    "archived_joint_xyz_max": 0,
+    "archived_pelvis_quaternion_max": 0,
+    "pairs_sha256": "b85168b96520858c9168e0ef8ab430f7691a300ada8072ad39d13fab822cbe9d"
+  },
+  "avery_r237": {
+    "wire_version": 4,
+    "poses": 150,
+    "bones": 98,
+    "full_bone_rows": 14700,
+    "captured_models": 3,
+    "expressions": 5,
+    "rows_positive_phase": 150,
+    "mechanisms_bit_equal": true,
+    "retail_model_position_max": 7.62939453125e-06,
+    "retail_normalized_quaternion_max": 0,
+    "wire_sha256": "0fb47e14eeb4d34b54f3417e6a0dfc01d917add1c19cb51c9c37edde38e5a8d0",
+    "game_tag_input_sha256": "e31e86d07579769e824a6d8f3be6a4991e41cdbf587dbb1835859ffef1051cc7",
+    "native_pose_sha256": "4181541c20c797526a761c66d3de25151e2d6f2570b74f32a4907f8175bac45d"
+  },
+  "production_replay": {
+    "build": "native-stage4-production-05",
+    "checks": [
+      "paired_endpoints=12 compared_bones=1176 identical_interpolations=6 archivePositionMax=0 archiveQuatMax=0",
+      "avery_face_endpoints=150 identical_bone_rows=14700 activePhaseRows=150 expressionMask=31 nativePositionMax=7.62939453e-06 nativeQuatMax=0",
+      "mounted_v2_endpoints=20 identical_bone_rows=2360 mgLeafPhaseReads=840 minGenericRows=66 maxGenericRows=98 nativePositionMax=3.81469727e-06 nativeQuatMax=0",
+      "mounted_v1_from_valid_groups=20 identical_base_bone_rows=1460 separate_attachment_assembly=1",
+      "prerender_old_A=10 latest_B=11 hidden_steps=4 real_zero=1 skipped_draws=1 new_transfers=2 endpoint_samples=0 early_phase=.375 final_phase=.875"
+    ]
+  }
+}

@@ -8,7 +8,7 @@
 #include "../game/bg_cod1_face_unmounted_actor_wire.h"
 typedef struct {cod1TurretActorResourceState_t definition;int handle,version;c1ad14Resource_t*resource;c1ast14Bank_t bank;unsigned char jumperMap[128];int jumperMapped;unsigned char gaitMap[128];int gaitMapped;unsigned char crouchMap[128];int crouchMapped;unsigned char crouch1Map[128];int crouch1Mapped;unsigned char crouch3Map[128];int crouch3Mapped;unsigned char crouch4Map[128];int crouch4Mapped;unsigned char diveMap[128];int diveMapped;unsigned char crawlMap[128];int crawlMapped;unsigned char runMap[128];int runMapped;unsigned char entryMap[5][128];int entryMapped[5];unsigned char ladderMap[4][128];int ladderMapped[4];unsigned char restMap[4][128];int restMapped[4];unsigned char walkMap[3][128];int walkMapped[3];unsigned char sourceMap[C1ASP14_RESOURCES][128],sourceMapped[C1ASP14_RESOURCES];} cgfa4Resource_t;
 typedef c1afu14Bank_t cgfa4Clips_t;
-typedef struct {uint64_t revision;snapshot_t*snapshot;entityState_t actor;char config[1024];} cgfa4Lease_t;
+typedef struct {uint64_t revision;snapshot_t*snapshot;entityState_t actor;const entityState_t *presentation;char config[1024];} cgfa4Lease_t;
 static cgfa4Resource_t cgfa4Resources[CGTA_CACHE];static cgfa4Clips_t cgfa4Clips;static int cgfa4Ready;static uint64_t cgfa4Revision=1,cgfa4Busy;
 static c1asb14Bank_t scriptedClips;
 static c1ab14Clip_t *cgSourcePoseClips[C1ASP14_RESOURCES];
@@ -18,10 +18,16 @@ static int CGFA4_ValidWire(const entityState_t *actor,int now) {
     if(actor->cod1TurretActorVersion==COD1_SCRIPTED_ACTOR_WIRE_VERSION)return C1ScriptedWireValid(actor,now);
     return C1FUAW_Valid(actor,now);
 }
+/* Resource reads fence the actual received snapshot. Overlay values may
+ * belong to an independently prepared local pose. */
+static const entityState_t *CGFA4_Presentation(const cgfa4Lease_t *lease){
+ return lease->presentation?lease->presentation:&lease->actor;
+}
+static void CGSP_Reset(void);
 static void CGFA4_FreeClips(cgfa4Clips_t*b){C1AFU14_Free(b);}
 static c1ab14Clip_t *cgJumperClip;
 #include "cg_cod1_recyclable_resource40.inc"
-static void CGFA4_Reset(void){unsigned i;for(i=0;i<C1ASP14_RESOURCES;i++){C1AB14_Free(cgSourcePoseClips[i]);cgSourcePoseClips[i]=NULL;}CGFA4_RecyclableReset();C1AB14_Free(cgJumperClip);cgJumperClip=NULL;if(!++cgfa4Revision)++cgfa4Revision;for(i=0;i<CGTA_CACHE;i++){C1AD14_Free(cgfa4Resources[i].resource);memset(cgfa4Resources+i,0,sizeof(cgfa4Resources[i]));}for(i=0;i<5;i++){C1AB14_Free(entryClips[i]);entryClips[i]=NULL;}C1AB14_Free(foleyWalk);foleyWalk=NULL;C1AB14_Free(rifleCrouchRun);rifleCrouchRun=NULL;C1AB14_Free(rifleCrouchRun1);rifleCrouchRun1=NULL;C1AB14_Free(rifleCrouchRun3);rifleCrouchRun3=NULL;C1AB14_Free(rifleCrouchRun4);rifleCrouchRun4=NULL;C1AB14_Free(wallDive);wallDive=NULL;C1AB14_Free(proneCrawl);proneCrawl=NULL;C1AB14_Free(precombatRun);precombatRun=NULL;for(i=0;i<4;i++){C1AB14_Free(ladderClips[i]);ladderClips[i]=NULL;C1AB14_Free(restClips[i]);restClips[i]=NULL;}for(i=0;i<3;i++){C1AB14_Free(courseWalk[i]);courseWalk[i]=NULL;}C1ASB14_Free(&scriptedClips);CGFA4_FreeClips(&cgfa4Clips);cgfa4Ready=0;}
+static void CGFA4_Reset(void){unsigned i;CGSP_Reset();for(i=0;i<C1ASP14_RESOURCES;i++){C1AB14_Free(cgSourcePoseClips[i]);cgSourcePoseClips[i]=NULL;}CGFA4_RecyclableReset();C1AB14_Free(cgJumperClip);cgJumperClip=NULL;if(!++cgfa4Revision)++cgfa4Revision;for(i=0;i<CGTA_CACHE;i++){C1AD14_Free(cgfa4Resources[i].resource);memset(cgfa4Resources+i,0,sizeof(cgfa4Resources[i]));}for(i=0;i<5;i++){C1AB14_Free(entryClips[i]);entryClips[i]=NULL;}C1AB14_Free(foleyWalk);foleyWalk=NULL;C1AB14_Free(rifleCrouchRun);rifleCrouchRun=NULL;C1AB14_Free(rifleCrouchRun1);rifleCrouchRun1=NULL;C1AB14_Free(rifleCrouchRun3);rifleCrouchRun3=NULL;C1AB14_Free(rifleCrouchRun4);rifleCrouchRun4=NULL;C1AB14_Free(wallDive);wallDive=NULL;C1AB14_Free(proneCrawl);proneCrawl=NULL;C1AB14_Free(precombatRun);precombatRun=NULL;for(i=0;i<4;i++){C1AB14_Free(ladderClips[i]);ladderClips[i]=NULL;C1AB14_Free(restClips[i]);restClips[i]=NULL;}for(i=0;i<3;i++){C1AB14_Free(courseWalk[i]);courseWalk[i]=NULL;}C1ASB14_Free(&scriptedClips);CGFA4_FreeClips(&cgfa4Clips);cgfa4Ready=0;}
 static int CGFA4_Current(const cgfa4Lease_t*l){int i,actors=0;if(!l||l->revision!=cgfa4Revision||!cgs.cod1MapEntities||(!l->snapshot||(cg.snap!=l->snapshot&&cg.nextSnap!=l->snapshot))||!CGFA4_ValidWire(&l->actor,l->snapshot->serverTime))return 0;for(i=0;i<l->snapshot->numEntities;i++)if(l->snapshot->entities[i].number==l->actor.number){if(memcmp(l->snapshot->entities+i,&l->actor,sizeof(l->actor)))return 0;actors++;}return actors==1&&!strcmp(CG_ConfigString(l->actor.cod1TurretActorConfig),l->config)&&l->revision==cgfa4Revision&&(cg.snap==l->snapshot||cg.nextSnap==l->snapshot);}
 static void*CGFA4_Read(const cgfa4Lease_t*l,const char*path,int*size){fileHandle_t f=0;void*data=NULL;int n=trap_FS_FOpenFile(path,&f,FS_READ);if(!CGFA4_Current(l)||n<1||n>16*1024*1024||!f)goto done;data=malloc(n);if(!data)goto done;memset(data,0,n);trap_FS_Read(data,n,f);if(!CGFA4_Current(l)){free(data);data=NULL;}else *size=n;done:if(f)trap_FS_FCloseFile(f);if(!CGFA4_Current(l)){free(data);data=NULL;}return data;}
 static int CGFA4_LoadClips(const cgfa4Lease_t*l){cgfa4Clips_t staged;unsigned i;int n,ok=0;void*data=NULL;char path[128];if(cgfa4Ready)return CGFA4_Current(l);memset(&staged,0,sizeof(staged));for(i=0;i<47;i++){snprintf(path,sizeof(path),"xanim/%s",C1AFU14_Name(i));data=CGFA4_Read(l,path,&n);if(!data||!C1AFU14_Add(&staged,i,data,n))goto done;free(data);data=NULL;}if(!CGFA4_Current(l)||!C1AFU14_Ready(&staged))goto done;cgfa4Clips=staged;memset(&staged,0,sizeof(staged));cgfa4Ready=1;ok=1;done:free(data);CGFA4_FreeClips(&staged);return ok;}
@@ -169,8 +175,8 @@ static int CGFA4_CourseApproach(const cgfa4Lease_t *lease,cgfa4Resource_t *resou
     c1ast14Node_t nodes[]={{0,-1,-1,1,0},{726,0,0},{727,0,1}};
     c1ast14Bank_t bank={0};
     c1ab14Accumulator_t mixed[128];
-    const float blend=lease->actor.cod1TurretActorPhases[1][13];
-    int frames[]={COD1_FRAME_PRECOMBAT_RUN,lease->actor.frame};
+    const float blend=CGFA4_Presentation(lease)->cod1TurretActorPhases[1][13];
+    int frames[]={COD1_FRAME_PRECOMBAT_RUN,CGFA4_Presentation(lease)->frame};
     unsigned i,j;
     bank.bones=resource->bank.bones;
     bank.count=2;
@@ -195,8 +201,8 @@ static int CGFA4_CourseApproach(const cgfa4Lease_t *lease,cgfa4Resource_t *resou
  * and 668 (shuffle). Directional leaves share the group 726 phase. */
 static int CGFA4_CourseEntry(const cgfa4Lease_t *lease,cgfa4Resource_t *resource,
                              float phase,c1ab14Accumulator_t *pose){
-    const float *p=lease->actor.cod1TurretActorPhases[1];
-    int shuffleB=(lease->actor.cod1TurretActorFlags&COD1_ENTRY_SHUFFLE_B)!=0;
+    const float *p=CGFA4_Presentation(lease)->cod1TurretActorPhases[1];
+    int shuffleB=(CGFA4_Presentation(lease)->cod1TurretActorFlags&COD1_ENTRY_SHUFFLE_B)!=0;
     int frames[5]={COD1_CLIP_ENTRY_RIGHT,COD1_CLIP_ENTRY_LEFT,COD1_CLIP_ENTRY_BACK,
                    COD1_FRAME_PRECOMBAT_RUN,shuffleB?COD1_CLIP_ENTRY_SHUFFLE_B:COD1_CLIP_ENTRY_SHUFFLE_A};
     c1ast14Node_t nodes[]={
@@ -225,27 +231,27 @@ static int CGFA4_CourseEntry(const cgfa4Lease_t *lease,cgfa4Resource_t *resource
 
 static int CGFA4_CourseClipImpl(const cgfa4Lease_t *lease,cgfa4Resource_t *resource,
                             float phase,c1ab14Accumulator_t *pose){
-    int flags=lease->actor.cod1TurretActorFlags;
+    int flags=CGFA4_Presentation(lease)->cod1TurretActorFlags;
     if(flags & COD1_COURSE_ENTRY_BIT)return CGFA4_CourseEntry(lease,resource,phase,pose);
     if(flags & COD1_COURSE_APPROACH_BIT){
         if(!CGFA4_CourseApproach(lease,resource,phase,pose))return 0;
-    }else if(!CGFA4_CourseLayer(lease,resource,lease->actor.frame,phase,1,pose))return 0;
+    }else if(!CGFA4_CourseLayer(lease,resource,CGFA4_Presentation(lease)->frame,phase,1,pose))return 0;
     if((flags & ~COD1_COURSE_APPROACH_BIT)!=COD1_COURSE_STOP_FLAGS)return 1;
     return CGFA4_CourseLayer(lease,resource,COD1_CLIP_CROUCH_STOP,
-                             lease->actor.cod1TurretActorPhases[1][11],lease->actor.cod1TurretActorPhases[1][12],pose);
+                             CGFA4_Presentation(lease)->cod1TurretActorPhases[1][11],CGFA4_Presentation(lease)->cod1TurretActorPhases[1][12],pose);
 }
 static int CGFA4_CourseClip(const cgfa4Lease_t *lease,cgfa4Resource_t *resource,
                             float phase,c1ab14Accumulator_t *pose){
-    uint64_t start=CGAP32_Start();unsigned owner=(unsigned)lease->actor.number;
-    int ladder=COD1_IS_LADDER_FRAME(lease->actor.frame);
+    uint64_t start=CGAP32_Start();unsigned owner=(unsigned)CGFA4_Presentation(lease)->number;
+    int ladder=COD1_IS_LADDER_FRAME(CGFA4_Presentation(lease)->frame);
     int ok=CGFA4_CourseClipImpl(lease,resource,phase,pose);
     if(start)CGAP32_End(ladder?C1AP32_COURSE_LADDER:C1AP32_COURSE,start,ok,owner);
     return ok;
 }
 static int CGFA4_Jumper(const cgfa4Lease_t *lease,cgfa4Resource_t *resource,c1ab14Accumulator_t *pose){
  c1ab14Accumulator_t part[128]={0};unsigned i;float weight,phase;
- if(lease->actor.effect1Time!=0x4a5202)return 1;
- memcpy(&weight,&lease->actor.effect2Time,4);memcpy(&phase,&lease->actor.effect3Time,4);
+ if(CGFA4_Presentation(lease)->effect1Time!=0x4a5202)return 1;
+ memcpy(&weight,&CGFA4_Presentation(lease)->effect2Time,4);memcpy(&phase,&CGFA4_Presentation(lease)->effect3Time,4);
  if(!(weight>=0&&weight<=1&&phase>=0&&phase<=1))return 0;
  if(!weight)return 1;
  if(!cgJumperClip){
@@ -275,17 +281,12 @@ typedef struct {
     cod1TurretActorRenderState_t pose;
 } cgfa4Endpoint_t;
 static cgfa4Endpoint_t cgfa4Endpoints[32][2];
-static cgfa4Endpoint_t *CGFA4_PoseImpl(const cgfa4Lease_t *lease,cgfa4Resource_t *r,int *profileHit){
-    const entityState_t *s=&lease->actor;
-    cgfa4Endpoint_t *pair=cgfa4Endpoints[s->number%32],*slot;
-    cod1TurretActorRenderState_t *state;
-    c1ast14Node_t nodes[C1ASB14_NODES];c1ab14Accumulator_t accumulated[128];
-    c1aw14Pose_t pose;unsigned i,k;
-    for(i=0;i<2;i++)
-        if(pair[i].revision==lease->revision && pair[i].pose.hModel==r->handle &&
-           !memcmp(&pair[i].wire,s,sizeof(*s))){if(profileHit)*profileHit=1;return pair+i;}
-    slot=pair[0].pose.sampleTick<=pair[1].pose.sampleTick?pair:pair+1;
-    slot->revision=0;state=&slot->pose;
+static int CGFA4_SamplePose(const cgfa4Lease_t *lease,cgfa4Resource_t *r,
+ const c1ast14Node_t *fixed,const c1asp14Decoded_t *source,const float controller[6],
+ cod1TurretActorRenderState_t *state){
+ const entityState_t *s=CGFA4_Presentation(lease);
+ c1ast14Node_t nodes[C1ASB14_NODES];c1ab14Accumulator_t accumulated[128];
+ c1aw14Pose_t pose;unsigned i,k;
  float localPhases[2][21];int baseFlags=s->cod1TurretActorFlags & ~COD1_COURSE_EXTRA_FLAGS;int walking=s->cod1TurretActorVersion==COD1_SCRIPTED_ACTOR_WIRE_VERSION && (baseFlags==3 || baseFlags==COD1_COURSE_STOP_FLAGS);
  memcpy(localPhases,s->cod1TurretActorPhases,sizeof(localPhases));if(walking){
   if(s->frame==0 && baseFlags==3)localPhases[1][10]=0;
@@ -295,14 +296,26 @@ static cgfa4Endpoint_t *CGFA4_PoseImpl(const cgfa4Lease_t *lease,cgfa4Resource_t
   memcpy(&localPhases[1][16],&s->effect2Time,sizeof(float));
  if(r && s->cod1TurretActorVersion==COD1_SOURCE_POSE_WIRE_VERSION){
   float phase=0;int gait=C1SourceWalkRead(s,&phase);
-  if(gait<0||!CGFA4_SourceSample(lease,r,accumulated))return NULL;
-  if(gait&&!CGFA4_Walk(lease,r,phase,accumulated))return NULL;
-  if(!CGAP32_Skeleton(r->resource,accumulated,r->bank.bones,&pose))return NULL;
- }else if(!r||!CGFA4_Current(lease)||!(r->version==COD1_SCRIPTED_ACTOR_WIRE_VERSION?
- C1ASB14_NodesFull(lease->actor.cod1TurretActorGenericCurrent,localPhases,lease->actor.cod1TurretActorCurrent,nodes):
- C1AFU14_Nodes(lease->actor.cod1TurretActorGenericCurrent,localPhases,nodes))||!CGAP32_Tree(&r->bank,nodes,r->version==COD1_SCRIPTED_ACTOR_WIRE_VERSION?C1ASB14_NODES:56,accumulated,128)||(walking&&!((COD1_IS_RIFLE_CROUCHRUN(s->frame)||s->frame==COD1_FRAME_WALL_DIVE||s->frame==COD1_FRAME_PRONE_CRAWL||s->frame==COD1_FRAME_PRECOMBAT_RUN||COD1_IS_LADDER_FRAME(s->frame)||COD1_IS_REST_FRAME(s->frame)||COD1_IS_COURSE_WALK_FRAME(s->frame))?CGFA4_CourseClip:CGFA4_Walk)(lease,r,s->cod1TurretActorPhases[1][10],accumulated))||!CGFA4_Jumper(lease,r,accumulated)||!CGAP32_Skeleton(r->resource,accumulated,r->bank.bones,&pose))return NULL;
- memset(state,0,sizeof(*state));state->version=COD1_TURRET_ACTOR_RENDER_GENERIC_VERSION;state->size=sizeof(*state);state->hModel=r->handle;state->ownerNum=lease->actor.number;state->epochLo=lease->actor.cod1TurretEpochLo;state->epochHi=lease->actor.cod1TurretEpochHi;state->generation=lease->actor.cod1TurretActorGeneration;state->sampleTick=lease->actor.cod1TurretActorTick;state->boneCount=pose.bones;memcpy(state->origin,lease->actor.pos.trBase,12);memcpy(state->baseAngles,lease->actor.apos.trBase,12);
- for(i=0;i<pose.bones;i++){double norm=0;for(k=0;k<4;k++)norm+=(double)pose.q[i][k]*pose.q[i][k];if(!(norm>1e-15&&norm<1e15))return NULL;norm=sqrt(norm);for(k=0;k<4;k++)state->q[i][k]=(float)(pose.q[i][k]/norm);memcpy(state->p[i],pose.matrix[i]+12,12);}if(!CGFA4_Current(lease))return NULL;
+  if(gait<0||!(source?CGFA4_SourceDecoded(lease,r,source,controller,accumulated):CGFA4_SourceSample(lease,r,accumulated)))return 0;
+  if(gait&&!CGFA4_Walk(lease,r,phase,accumulated))return 0;
+  if(!CGAP32_Skeleton(r->resource,accumulated,r->bank.bones,&pose))return 0;
+ }else if(!r||!CGFA4_Current(lease)||(!fixed&&!(r->version==COD1_SCRIPTED_ACTOR_WIRE_VERSION?
+ C1ASB14_NodesFull(s->cod1TurretActorGenericCurrent,localPhases,s->cod1TurretActorCurrent,nodes):
+ C1AFU14_Nodes(s->cod1TurretActorGenericCurrent,localPhases,nodes)))||!CGAP32_Tree(&r->bank,fixed?fixed:nodes,r->version==COD1_SCRIPTED_ACTOR_WIRE_VERSION?C1ASB14_NODES:56,accumulated,128)||(walking&&!((COD1_IS_RIFLE_CROUCHRUN(s->frame)||s->frame==COD1_FRAME_WALL_DIVE||s->frame==COD1_FRAME_PRONE_CRAWL||s->frame==COD1_FRAME_PRECOMBAT_RUN||COD1_IS_LADDER_FRAME(s->frame)||COD1_IS_REST_FRAME(s->frame)||COD1_IS_COURSE_WALK_FRAME(s->frame))?CGFA4_CourseClip:CGFA4_Walk)(lease,r,s->cod1TurretActorPhases[1][10],accumulated))||!CGFA4_Jumper(lease,r,accumulated)||!CGAP32_Skeleton(r->resource,accumulated,r->bank.bones,&pose))return 0;
+ memset(state,0,sizeof(*state));state->version=COD1_TURRET_ACTOR_RENDER_GENERIC_VERSION;state->size=sizeof(*state);state->hModel=r->handle;state->ownerNum=s->number;state->epochLo=s->cod1TurretEpochLo;state->epochHi=s->cod1TurretEpochHi;state->generation=s->cod1TurretActorGeneration;state->sampleTick=s->cod1TurretActorTick;state->boneCount=pose.bones;memcpy(state->origin,s->pos.trBase,12);memcpy(state->baseAngles,s->apos.trBase,12);
+ for(i=0;i<pose.bones;i++){double norm=0;for(k=0;k<4;k++)norm+=(double)pose.q[i][k]*pose.q[i][k];if(!(norm>1e-15&&norm<1e15))return 0;norm=sqrt(norm);for(k=0;k<4;k++)state->q[i][k]=(float)(pose.q[i][k]/norm);memcpy(state->p[i],pose.matrix[i]+12,12);}if(!CGFA4_Current(lease))return 0;
+ return 1;
+}
+static cgfa4Endpoint_t *CGFA4_PoseImpl(const cgfa4Lease_t *lease,cgfa4Resource_t *r,int *profileHit){
+    const entityState_t *s=&lease->actor;
+    cgfa4Endpoint_t *pair=cgfa4Endpoints[s->number%32],*slot;
+    unsigned i;
+    for(i=0;i<2;i++)
+        if(pair[i].revision==lease->revision && pair[i].pose.hModel==r->handle &&
+           !memcmp(&pair[i].wire,s,sizeof(*s))){if(profileHit)*profileHit=1;return pair+i;}
+    slot=pair[0].pose.sampleTick<=pair[1].pose.sampleTick?pair:pair+1;
+    slot->revision=0;
+    if(!CGFA4_SamplePose(lease,r,NULL,NULL,NULL,&slot->pose))return NULL;
     slot->wire=*s;slot->revision=lease->revision;return slot;
 }
 static cgfa4Endpoint_t *CGFA4_Pose(const cgfa4Lease_t *lease,cgfa4Resource_t *r){
@@ -330,11 +343,14 @@ static void CG_BlendActorPose(cod1TurretActorRenderState_t *out,const cod1Turret
         for(j=0;j<3;j++)out->p[bone][j]+=f*(next->p[bone][j]-out->p[bone][j]);
     }
 }
+#include "cg_cod1_shared_pose.inc"
 static int CGFA4_Entity(centity_t*cent){cgfa4Lease_t lease;cgfa4Resource_t*r;const entityState_t*s=NULL;int j,actors=0,ok=0;cod1TurretActorRenderState_t state;
  if(!cent||!cg.snap||!cgs.cod1MapEntities||cgfa4Busy)return 1;for(j=0;j<cg.snap->numEntities;j++)if(cg.snap->entities[j].number==cent->currentState.number){s=cg.snap->entities+j;actors++;}if(actors!=1||!s||(s->eFlags&EF_NODRAW)||!CGFA4_ValidWire(s,cg.snap->serverTime))return 1;
  memset(&lease,0,sizeof(lease));lease.revision=cgfa4Revision;lease.snapshot=cg.snap;lease.actor=*s;{const char*text=CG_ConfigString(s->cod1TurretActorConfig);if(!text||strlen(text)>=sizeof(lease.config))return 1;strcpy(lease.config,text);}if(!CGFA4_Current(&lease))return 1;cgfa4Busy=lease.revision;
  int baseFlags=s->cod1TurretActorFlags & ~COD1_COURSE_EXTRA_FLAGS;
  int walking=s->cod1TurretActorVersion==COD1_SCRIPTED_ACTOR_WIRE_VERSION && (baseFlags==3 || baseFlags==COD1_COURSE_STOP_FLAGS);
+ cgspEndpoint_t *poolA=NULL,*poolB=NULL;
+ int shared=CGSP_Enabled(),compare=shared && cg_sharedDObjCompare.integer,blended=0;
  cgfa4Endpoint_t *first,*second;const entityState_t *n=&cent->nextState;
  uint64_t profileActor,profilePart;CGAP32_Frame();profileActor=CGAP32_Start();
  if(s->cod1TurretActorVersion==COD1_SOURCE_POSE_WIRE_VERSION){static unsigned seen[MAX_GENTITIES];if(!seen[s->number]++)CG_Printf("[378 client arrived] owner=%d tick=%d\n",s->number,s->cod1TurretActorTick);}
@@ -342,6 +358,7 @@ static int CGFA4_Entity(centity_t*cent){cgfa4Lease_t lease;cgfa4Resource_t*r;con
  if(profilePart)CGAP32_End(C1AP32_RESOURCE,profilePart,r!=NULL,(unsigned)s->number);
  if(!r||!CGFA4_Current(&lease)||(first=CGFA4_Pose(&lease,r))==NULL)goto done;
  state=first->pose;
+ if(compare)poolA=CGSP_Endpoint(&lease,r,&state);
  if(cg.nextSnap && cent->interpolate && cg.frameInterpolation>0 && cg.frameInterpolation<=1 &&
     n->number==s->number && n->eType==s->eType && !(n->eFlags&EF_NODRAW) &&
     !((s->eFlags^n->eFlags)&EF_TELEPORT_BIT) && n->cod1TurretActorTick>s->cod1TurretActorTick &&
@@ -352,6 +369,7 @@ static int CGFA4_Entity(centity_t*cent){cgfa4Lease_t lease;cgfa4Resource_t*r;con
     nextLease.snapshot=cg.nextSnap;nextLease.actor=*n;
     if(CGFA4_Current(&nextLease) && (second=CGFA4_Pose(&nextLease,r))!=NULL &&
        second->pose.boneCount==state.boneCount){
+        if(compare){poolB=CGSP_Endpoint(&nextLease,r,&second->pose);blended=1;}
         profilePart=CGAP32_Start();CG_BlendActorPose(&state,&second->pose,cg.frameInterpolation);
         if(profilePart)CGAP32_End(C1AP32_BLEND,profilePart,1,(unsigned)s->number);
         if(cg_debugAnim.integer>2)CG_Printf("[Training render pose] owner=%d/%u t=%d first=%d next=%d f=%.4f x=%.3f joint=%.4f\n",
@@ -362,6 +380,10 @@ static int CGFA4_Entity(centity_t*cent){cgfa4Lease_t lease;cgfa4Resource_t*r;con
  if(!CGFA4_Current(&lease))goto done;
  profilePart=CGAP32_Start();ok=trap_R_AddCod1TurretActorToScene(&state)==1;
  if(profilePart)CGAP32_End(C1AP32_SUBMIT,profilePart,ok,(unsigned)s->number);
+ if(ok&&shared){
+    if(compare)CGSP_Render(&lease,r,poolA,poolB,blended,&state);
+    else CGSP_SampleCurrentPose(&lease,r);
+ }
  if(ok && cg_debugAnim.integer && s->cod1TurretActorVersion==COD1_SOURCE_POSE_WIRE_VERSION){
   float phase=0;int gait=C1SourceWalkRead(s,&phase);static unsigned seen[MAX_GENTITIES];static int tick[MAX_GENTITIES];
   if(gait==1)seen[s->number]=s->cod1TurretActorGeneration;

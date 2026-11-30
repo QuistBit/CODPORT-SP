@@ -72,6 +72,8 @@ static int CGTA2_Entity(const entityState_t *candidate,qboolean prepareOnly){cgt
  }
  if(!CGTA2_Current(&lease))goto done;
  ok=trap_R_AddCod1TurretActorToScene(&state)==1;
+ if(ok && cg.sharedDObjHost && cg_sharedDObj.integer && cg_sharedDObjCompare.integer)
+    CGSP_SubmittedModel(lease.snapshot, &lease.actor, &r->definition, r->handle, state.boneCount);
  if(ok && !gun && cg_debugAnim.integer>1){
   static int previousTick=-1;
   if(previousTick!=state.sampleTick){

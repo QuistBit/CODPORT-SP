@@ -29,6 +29,8 @@ If you have questions concerning this license or the applicable additional terms
 // sv_game.c -- interface to the game dll
 
 #include "server.h"
+#include "sv_cod1_shared_api.h"
+#include "../qcommon/cod1_shared_dobj.h"
 #include "sv_cod1_model_configstring_r50.h"
 
 #include "../qcommon/vm_local.h"
@@ -468,6 +470,9 @@ int SV_GameSystemCalls( int *args ) {
 		return SV_Cod1SpatialActorContents(VMA(1));
 	case G_COD1_SPATIAL_SCENE_RESET:
 		return SV_Cod1SpatialSceneReset(VMA(1));
+    case G_C1SP_PUT:
+        if (!gvm || !gvm->dllHandle || !gvm->entryPoint) return 0;
+        return C1SP_ServerPut(VMA(1), args[2] ? VMA(2) : NULL);
 	case G_COD1_DOBJ_BUILD:
 		return SV_Cod1DObjBuild(VMA(1), VMA(2));
 	case G_COD1_DOBJ_FREE:
@@ -1091,7 +1096,10 @@ static void SV_InitGameVM( qboolean restart ) {
 	sv_cod1EntityParseInit=0;
 	SV_SetXAnimPublishSupport( gvm->dllHandle && gvm->entryPoint &&
         Cvar_VariableIntegerValue("g_cod1NativeAnimTree") &&
-        VM_Call(gvm,GAME_COD1_XANIM_PUBLISH,0)==COD1_XANIM_PUBLISH_API );
+        VM_Call(gvm,GAME_COD1_XANIM_PUBLISH,0,0)==COD1_XANIM_PUBLISH_API );
+	SV_SetSharedDObjSupport( gvm->dllHandle && gvm->entryPoint &&
+        Cvar_VariableIntegerValue("g_cod1NativeAnimTree") &&
+        (uint32_t)VM_Call(gvm,GAME_COD1_XANIM_PUBLISH,0,(int)C1SP_ABI)==C1SP_ABI );
 	SV_SetFrameSliceSupport( gvm->dllHandle && gvm->entryPoint &&
 		VM_Call( gvm, GAME_FRAME_SLICE_API ) == COD1_FRAME_SLICE_API );
 

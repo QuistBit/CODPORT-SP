@@ -28,6 +28,7 @@ If you have questions concerning this license or the applicable additional terms
 
 
 #include "server.h"
+#include "sv_cod1_shared_api.h"
 #include "../qcommon/cod1_client_trace_r241.h"
 #include <stdint.h>
 
@@ -824,9 +825,30 @@ happen before SV_Frame is called
 ==================
 */
 #include "sv_tick_profile.inc"
+#include "../qcommon/cod1_shared_dobj.h"
+#include "sv_cod1_client_clock.h"
 
 cvar_t *sv_frameSmoothing;
+cvar_t *sv_c1SharedDObj;
+static svC1ClientClock_t svC1Clock;
+static qboolean svC1DrawAllowed;
+static qboolean svC1Supported;
 static qboolean svXAnimPublish, svXAnimNeedsPublish;
+
+void SV_SetSharedDObjSupport(qboolean supported) {
+    svC1Supported = supported;
+}
+
+int SV_C1SP_RenderMsec(int inputMsec, int clientFrame) {
+    return SV_C1ClockDraw(&svC1Clock, inputMsec, clientFrame, svC1DrawAllowed && svXAnimPublish && svC1Supported &&
+        sv_c1SharedDObj && sv_c1SharedDObj->integer && sv.state == SS_GAME && !sv.restarting &&
+        svs.clients && svs.clients[0].state == CS_ACTIVE && svs.clients[0].netchan.remoteAddress.type == NA_LOOPBACK);
+}
+
+void SV_C1SP_ResetDraw(void) {
+    memset(&svC1Clock, 0, sizeof(svC1Clock));
+    svC1DrawAllowed = qfalse;
+}
 
 void SV_SetXAnimPublishSupport( qboolean supported ) {
     svXAnimPublish = supported;
@@ -856,6 +878,8 @@ void SV_SetFrameSliceSupport( qboolean supported ) {
 }
 
 void SV_ResetFrameSlices( void ) {
+	svC1Supported = qfalse;
+	SV_C1SP_Reset();
 	svXAnimPublish = svXAnimNeedsPublish = qfalse;
 	SV_TickReset();
 	if ( svFrameSlice.started || ( svFrameSlice.supported && sv_frameSmoothing->integer ) ) {
@@ -868,15 +892,28 @@ void SV_ResetFrameSlices( void ) {
 
 static void SV_PublishFrame( qboolean advanced ) {
 	qboolean localSnapshot;
+	int shadow, transfer;
 	uint64_t profilePublish = svTickProbe.start ? SV_TickClock() : 0;
 	SV_CheckTimeouts();
 	if ( svXAnimPublish && advanced ) svXAnimNeedsPublish = qtrue;
-	localSnapshot = SV_SendClientMessagesWithResult();
+	localSnapshot = SV_SendClientMessagesForPublish(svC1Supported && svXAnimPublish &&
+		sv_c1SharedDObj && sv_c1SharedDObj->integer);
 	/* ENGINE 44DA1C/44DA24. A rate-limited send can follow its completed
 	 * simulation on a later client frame. Consume the publication once. */
-	if ( localSnapshot && svXAnimNeedsPublish ) {
-		svXAnimNeedsPublish = qfalse;
-		VM_Call( gvm, GAME_COD1_XANIM_PUBLISH, 1 );
+	if ( localSnapshot ) {
+		transfer = svXAnimNeedsPublish;
+		shadow = SV_C1SP_Open();
+		if (transfer) svXAnimNeedsPublish = qfalse;
+		if (shadow) {
+			VM_Call(gvm, GAME_COD1_XANIM_PUBLISH, transfer ? 1 : 2, (int)C1SP_ABI);
+			if (!SV_C1SP_End()) svC1Clock.ready = qfalse;
+			else if (transfer) {
+				SV_C1ClockPublished(&svC1Clock, sv.timeResidual, sv_fps->integer > 0 ? 1000/sv_fps->integer : 0);
+				svC1DrawAllowed = qtrue;
+			}
+		} else if (transfer) {
+			VM_Call(gvm, GAME_COD1_XANIM_PUBLISH, 1, 0);
+		}
 	}
 	SV_MasterHeartbeat();
 	if ( svTickProbe.start ) {
@@ -941,8 +978,10 @@ void SV_FrameWithBudget( int msec, int sliceBudgetMsec ) {
 
 	// allow pause if only the local client is connected
 	if ( SV_CheckPaused() ) {
+		svC1DrawAllowed = qfalse;
 		return;
 	}
+	svC1DrawAllowed = qtrue;
 
 	// if it isn't time for the next frame, do nothing
 	if ( sv_fps->integer < 1 ) {

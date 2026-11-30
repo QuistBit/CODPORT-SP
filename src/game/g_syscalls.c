@@ -29,6 +29,7 @@ If you have questions concerning this license or the applicable additional terms
 // Copyright (C) 1999-2000 Id Software, Inc.
 //
 #include "g_local.h"
+#include "../qcommon/cod1_shared_dobj.h"
 #include "../qcommon/cod1_model_configstring_r50.h"
 
 // this file is only included when building a dll
@@ -312,6 +313,10 @@ int trap_Cod1SpatialActorContents(const cod1SpatialActorContents_t *request) {
 
 int trap_Cod1SpatialSceneReset(const cod1SpatialSceneReset_t *request) {
 	return syscall(G_COD1_SPATIAL_SCENE_RESET, request);
+}
+
+int trap_C1SP_Put(const c1spObject_t *object, const c1spRow_t *rows) {
+    return syscall(G_C1SP_PUT, object, rows);
 }
 
 int trap_Cod1DObjBuild(const cod1DObjBuild_t *request, cod1DObjSummary_t *out) {

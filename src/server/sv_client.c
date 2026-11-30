@@ -29,6 +29,7 @@ If you have questions concerning this license or the applicable additional terms
 // sv_client.c -- server code for dealing with clients
 
 #include "server.h"
+#include "sv_cod1_shared_api.h"
 
 static void SV_CloseDownload( client_t *cl );
 
@@ -400,6 +401,7 @@ gotnewcl:
 	// this is the only place a client_t is ever initialized
 	*newcl = temp;
 	clientNum = newcl - svs.clients;
+	if (clientNum == 0) SV_C1SP_Reset(); /* New channel may reuse both message number and time. */
 	ent = SV_GentityNum( clientNum );
 	newcl->gentity = ent;
 
@@ -476,6 +478,7 @@ void SV_DropClient( client_t *drop, const char *reason ) {
 	if ( drop->state == CS_ZOMBIE ) {
 		return;     // already dropped
 	}
+	if (drop == svs.clients) SV_C1SP_Reset();
 
 	// Kill any download
 	SV_CloseDownload( drop );

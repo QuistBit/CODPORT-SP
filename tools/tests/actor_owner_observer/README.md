@@ -52,3 +52,22 @@ For timing, use the production GAME and CGAME modules and pass `--native-anim 1 
 ## Server DObj comparison
 
 Use a common CGAME and observer executable for both runs. In the capture commands above add `--native-anim 1 --native-dobj 0` for the full-skeleton control and `--native-anim 1 --native-dobj 1` for requested server bones. Both settings take effect before the Training server initializes. Each run records the selected DObj setting in `profile-settings.json`. [Measured binaries and results](../../../docs/optimization/evidence/native-actor-runtime/stage-3/paired/README.md)
+
+## Shared SP DObj measurement
+
+Clone the Stage 4 revision into a separate source directory. From that directory run the commands below with the same x86 toolchain as the production build. The adapter preserves both new server ABI includes where they appear adjacent to the archived observer declarations. The original QPC event types, call sites and binary format are unchanged.
+
+~~~bat
+python tools/tests/actor_owner_observer/prepare_shared_observer.py . --check
+python tools/tests/actor_owner_observer/prepare_shared_observer.py .
+python tools/build_windows.py --output "%LAB%\observed-stage4"
+set "ENGINE=%LAB%\observed-stage4\bin"
+set "GAME=%LAB%\production-stage4\bin\qagamex86.dll"
+set "KIT=%CD%\tools\tests\actor_owner_observer"
+python "%KIT%\capture.py" --engine-bin "%ENGINE%" --game "%GAME%" --assets "%ASSETS%" --output "%LAB%\shared-off" --native-anim 1 --native-dobj 1 --shared-dobj 0 --shared-compare 0
+python "%KIT%\capture.py" --engine-bin "%ENGINE%" --game "%GAME%" --assets "%ASSETS%" --output "%LAB%\shared-on" --native-anim 1 --native-dobj 1 --shared-dobj 1 --shared-compare 0
+python "%KIT%\report.py" "%LAB%\shared-off"
+python "%KIT%\report.py" "%LAB%\shared-on"
+~~~
+
+Use the same CGAME, GAME and UI from one production build for both runs. Copy its CGAME and UI into the separate observer bin if they have different hashes. The profile setting selects the path before Training starts and prints its value to the console. For both timing runs, complete the on-foot route through the original victory menu and wait for the connected client to answer the first Foley voice in us_intro. Use a third run with `--actor-events 2 --shared-dobj 1 --shared-compare 1` for visual evidence. Its per-map `[shared pose]` rows are cumulative. On the last level run `cg_sharedDObjReport` before quitting. Retain the closing pose and model rows of each map, including their reason and message number.

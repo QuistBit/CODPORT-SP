@@ -35,6 +35,7 @@ If you have questions concerning this license or the applicable additional terms
 
 
 #include "cg_local.h"
+#include "../qcommon/cod1_shared_dobj.h"
 #include "cg_cod1_load_profile51.h"
 #include "cg_r241_frame_trace.h"
 #include "../game/bg_cod1_ambient.h"
@@ -70,6 +71,9 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
 	case CG_GET_TAG:
 		return CG_GetTag( arg0, (char *)arg1, (orientation_t *)arg2 );
 	case CG_DRAW_ACTIVE_FRAME:
+        cg.sharedDObjHost=(arg4==(int)C1SP_ABI);
+        if(arg1!=STEREO_RIGHT)
+            CGSP_HostStep(cg.sharedDObjHost && cg_sharedDObj.integer,arg3);
 		CG_DrawActiveFrame( arg0, arg1, arg2 );
 		return 0;
 	case CG_EVENT_HANDLING:
@@ -176,6 +180,7 @@ vmCvar_t cg_drawStatus;
 vmCvar_t cg_animSpeed;
 vmCvar_t cg_drawSpreadScale;
 vmCvar_t cg_debugAnim;
+vmCvar_t cg_sharedDObj, cg_sharedDObjCompare;
 vmCvar_t cg_debugPosition;
 vmCvar_t cg_debugEvents;
 vmCvar_t cg_errorDecay;
@@ -426,6 +431,8 @@ cvarTable_t cvarTable[] = {
 	// done.
 
 	{ &cg_animSpeed, "cg_animspeed", "1", CVAR_CHEAT },
+	{ &cg_sharedDObj, "g_cod1SharedDObj", "0", 0 },
+	{ &cg_sharedDObjCompare, "cg_cod1SharedDObjCompare", "0", 0 },
 	{ &cg_debugAnim, "cg_debuganim", "0", CVAR_CHEAT },
 	{ &cg_debugPosition, "cg_debugposition", "0", CVAR_CHEAT },
 	{ &cg_debugEvents, "cg_debugevents", "0", CVAR_CHEAT },
@@ -2573,6 +2580,7 @@ Called before every level change or subsystem restart
 =================
 */
 void CG_Shutdown( void ) {
+    CGSP_ShutdownReport();
     CG_R241TraceReset();
     CG_Cod1SubtitleReset();
     CG_Cod1TurretActorReset();

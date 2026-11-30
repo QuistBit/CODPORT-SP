@@ -437,6 +437,7 @@ typedef struct {
 } consoleCommand_t;
 
 static consoleCommand_t commands[] = {
+    { "cg_sharedDObjReport", CGSP_Report },
     { "cod1_fx_test", CG_Cod1EfxTest_f },
     { "cod1_fx_info", CG_Cod1EfxInfo_f },
     { "cod1_muzzle_info", CG_Cod1MuzzleInfo_f },
