@@ -19,6 +19,7 @@ typedef struct {c1afl14State_t flags[C1GA_COUNT];unsigned nameCount;uint64_t gen
 typedef struct {unsigned ordinal;char text[64];} C1GANameEntry;
 typedef struct {
  int used,tick,detachedMG,mgTick;cod1ActorLease_t lease;uint64_t runtime,catalog,revision;
+ GscEntityRef lastMGGun;uint64_t detachedMGIdentity;
  c1atl14Node_t *nodes;C1GANotifyState *notify;C1GANameEntry *names;uint32_t lookCells[16];
 } C1GARecord;
 #include "g_cod1_actor_notify_names.inc"
@@ -304,6 +305,8 @@ static int ActorDismountTransfer(const cod1ActorLease_t *lease,C1TRecord *gun,in
     for(group=0;group<2;group++)for(j=0;j<25;j++)
         actor->nodes[map[group][j]]=trees[group].node[j];
     actor->detachedMG=1;
+    actor->lastMGGun=gun->owner;
+    actor->detachedMGIdentity=cod1TurretAnimations[gun-cod1Turrets].actorClockIdentity;
     actor->mgTick=now;
     actor->revision++;
     return 1;

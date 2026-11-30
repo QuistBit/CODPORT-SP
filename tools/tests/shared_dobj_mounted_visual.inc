@@ -1,4 +1,4 @@
-#include "../../src/cgame/cg_cod1_shared_mounted_rows.h"
+#include "cg_cod1_shared_mounted_rows.h"
 
 /* R232 stores the numeric inputs to both MG groups and the composed result
  * from original instructions. The eight names and the actor/gun association
@@ -58,6 +58,47 @@ static void VisualMounted(const char *goldenPath){
                 rows[k].server.currentWeight=rows[k].client.currentWeight=.03125f;
         }
         CHECK(C1ALT14_Nodes(w,phases,dense));
+        {
+            c1spRow_t united[C1ALT14_NODES]={0};
+            c1spObject_t object={0};
+            c1ast14Node_t fixed[C1ALT14_NODES];
+            cod1TurretActorRenderState_t direct;
+            unsigned g,j;
+            for(i=0;i<C1ALT14_NODES;i++){
+                united[i].ordinal=(uint16_t)c1alt14Definitions[i].ordinal;
+                united[i].server.currentWeight=w[i];united[i].client.currentWeight=w[i];
+            }
+            for(g=0;g<2;g++)for(j=0;j<25;j++){
+                c1spRow_t *u=united+profile.groupSlot[g][j];u->provider=C1SP_MG_MOUNTED;
+                u->server=clocks[g][j];u->client=clocks[g][j];
+            }
+            CHECK(CGSP_MountedNodesUnified(united,98,0,fixed)&&!memcmp(dense,fixed,sizeof(fixed)));
+            for(i=0;i<C1ALT14_NODES;i++)united[i].server.currentWeight=0;
+            CHECK(CGSP_MountedNodesUnified(united,98,1,fixed)&&!memcmp(dense,fixed,sizeof(fixed)));
+            object.key.slot=l.actor.number;object.key.generation=l.actor.cod1TurretActorGeneration;
+            object.key.epoch=123ULL|(456ULL<<32);object.actorTick=l.actor.cod1TurretActorTick;
+            object.version=2;object.flags=1;object.abi=C1SP_ABI;object.clockTransfer=47;object.mg.seedTransfer=47;object.mg.bankReceipt=99;object.count=98;object.treeRevision=8;object.mg.epoch=object.key.epoch;
+            object.mg.kind=C1SP_MG_MOUNTED;object.mg.identity=77;object.mg.revision=frame+1;
+            object.mg.sampleTick=object.actorTick;object.mg.genericTick=100;
+            object.mg.gunSlot=l.gun.number;object.mg.gunGeneration=l.gun.cod1TurretGeneration;
+            memcpy(object.origin,l.actor.pos.trBase,12);memcpy(object.angles,l.actor.apos.trBase,12);
+            CHECK(CGSP_MountedSource(&object,&l,1));
+            { c1spObject_t changed=object;changed.mg.revision++;CHECK(!CGSP_SameTransfer(&changed,&object)); }
+            CHECK(CGSP_MountedSample(&l,r,&object,united,1,&direct)&&!memcmp(&direct,&wire,sizeof(wire)));
+            object.mg.gunGeneration++;CHECK(!CGSP_MountedSource(&object,&l,1));object.mg.gunGeneration--;
+            object.actorTick=object.mg.sampleTick=object.actorTick+50;
+            CHECK(!CGSP_MountedSource(&object,&l,1)&&CGSP_MountedSource(&object,&l,0));
+            object.actorTick=object.mg.sampleTick=actor->cod1TurretActorTick;
+            for(i=0;i<98;i++)united[i].server=united[i].client;
+            VisualMountedModes(&l,r,&object,united,frame);
+            /* Both real group phases can change with constant generic revision. */
+            for(g=0;g<2;g++)for(j=0;j<21;j++)united[profile.groupSlot[g][j+4]].client.phase=1.0f-phases[g][j];
+            CHECK(CGSP_MountedNodesUnified(united,98,1,fixed));
+            for(g=0;g<2;g++)for(j=0;j<21;j++)CHECK(fixed[profile.groupSlot[g][j+4]].phase==1.0f-phases[g][j]);
+            united[profile.groupSlot[0][0]].provider=C1SP_MG_NONE;
+            CHECK(!CGSP_MountedNodesUnified(united,98,1,fixed));
+        }
+
         CHECK(CGSP_MountedNodes(&profile,rows,n,0,groups,nodes)&&!memcmp(nodes,dense,sizeof(nodes)));
         for(i=0;i<n;i++)memset(&rows[i].server,0,sizeof(rows[i].server));
         CHECK(CGSP_MountedNodes(&profile,rows,n,1,groups,nodes)&&!memcmp(nodes,dense,sizeof(nodes)));
@@ -109,8 +150,8 @@ static void VisualMounted(const char *goldenPath){
             memset(actor->cod1TurretActorCurrent,0,sizeof(actor->cod1TurretActorCurrent));
         }
     }
-    CHECK(fgetc(f)==EOF);fclose(f);
+    CHECK(fgetc(f)==EOF);fclose(f);CGSP_Reset();
     printf("mounted_v2_endpoints=20 identical_bone_rows=2360 mgLeafPhaseReads=%u minGenericRows=%u maxGenericRows=%u nativePositionMax=%.9g nativeQuatMax=%.9g\n",groupPhaseReads,minRows,maxRows,posMax,quatMax);
-    CHECK(bodyCases>0);
+    CHECK(bodyCases>0);printf("unified_v2_same_native_samples=20 distinct_same_generic_revision_group_phases=840 full_poses=20 peer_validation=1\n");
     printf("mounted_v1_from_valid_groups=%u identical_base_bone_rows=%u separate_attachment_assembly=1\n",bodyCases,bodyRows);
 }

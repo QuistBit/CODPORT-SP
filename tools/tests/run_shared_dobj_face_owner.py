@@ -10,7 +10,9 @@ import tempfile
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path, help="the r237-face-joined-chain directory")
-    archive = parser.parse_args().archive.resolve()
+    parser.add_argument("--ordinary", type=Path, help="R232 unmounted-CG-renderer-fenced/goldens.bin")
+    args = parser.parse_args()
+    archive = args.archive.resolve()
     producer = archive / "producer-second-ASAN"
     source = Path(__file__).with_name("shared_dobj_face_owner_test.c").resolve()
     inputs = {
@@ -19,6 +21,8 @@ def main():
         producer / "actual-avery-face-tags.bin": "e31e86d07579769e824a6d8f3be6a4991e41cdbf587dbb1835859ffef1051cc7",
         archive / "consumer-second-ASAN" / "joined-native-goldens.bin": "4181541c20c797526a761c66d3de25151e2d6f2570b74f32a4907f8175bac45d",
     }
+    if args.ordinary:
+        inputs[args.ordinary] = "6cfae39283c897d210c060a89ed2b193b19a229ce1cf127359385cf6c7140d1d"
     for path, expected in inputs.items():
         if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
             raise ValueError(f"R237 capture changed: {path}")
@@ -35,7 +39,8 @@ def main():
         subprocess.run(["cl", "/nologo", "/std:c11", "/O2", "/MT", "/Gy", "/DWIN32", "/D_WINDOWS",
                         "/D_CRT_SECURE_NO_WARNINGS", str(source), "/Fe" + str(exe),
                         "/link", "/OPT:REF", "/STACK:8388608"], cwd=tmp, check=True)
-        subprocess.run([exe, producer / "original", producer / "actual-avery-face-wires.bin"], check=True)
+        extension = [args.ordinary.resolve()] if args.ordinary else []
+        subprocess.run([exe, producer / "original", producer / "actual-avery-face-wires.bin", *extension], check=True)
 
 
 if __name__ == "__main__":

@@ -124,28 +124,12 @@ static void CGSP_CompareCurrentPose(const cgfa4Lease_t *lease, cgfa4Resource_t *
  * in the separate comparison mode. */
 static void CGSP_SampleCurrentPose(const cgfa4Lease_t *lease,cgfa4Resource_t *r) {
     const entityState_t *actor=&lease->actor;
-    cgspActor_t *slot=cgspActors[actor->number];
-    cgspClockOwner_t *owner;
+    cgspClockOwner_t *owner=CGSP_BorrowCurrent(actor,&r->definition,r->handle,r->resource->assembly->topology.boneCount,0);
     cod1TurretActorRenderState_t pose;
     int profile;
-    if (!slot || cgspFrameMsec<0) return;
-    owner=&slot->clock;
-    if (owner->valid!=1 || owner->lastStep!=cgspStep) return;
+    if (!owner) return;
     profile=owner->object.version==COD1_SOURCE_POSE_WIRE_VERSION ? COD1_SCRIPTED_ACTOR_WIRE_VERSION : owner->object.version;
-    if (owner->current.generation!=(unsigned)actor->cod1TurretActorGeneration ||
-        owner->current.epoch!=(((uint64_t)(uint32_t)actor->cod1TurretEpochHi<<32)|(uint32_t)actor->cod1TurretEpochLo) ||
-        profile!=r->version) {
-        ++cgspStats.waitingModels;
-        return;
-    }
-    if (owner->checkedTopology!=owner->object.key.topology || owner->checkedHandle!=r->handle) {
-        c1spModels_t models;
-        if (!trap_C1SP_Model(&owner->current,&models)) { ++cgspStats.clockRefused; return; }
-        owner->modelMatches=CGSP_MatchesComposition(&models,&r->definition,r->resource->assembly->topology.boneCount,0);
-        owner->checkedTopology=models.topology;
-        owner->checkedHandle=r->handle;
-    }
-    if (!owner->modelMatches) { ++cgspStats.waitingModels; return; }
+    if (profile!=r->version) { ++cgspStats.waitingModels; return; }
     if (!CGSP_Sample(lease,r,&owner->object,owner->rows,1,&pose)) { ++cgspStats.clockRefused; return; }
     ++cgspStats.frames;
     ++cgspStats.legacySubmissions;

@@ -68,7 +68,7 @@ static int CGSP_FixedNodes(const c1spRow_t *rows,unsigned count,int client,
     static c1ast14Node_t layout[C1ASB14_NODES];
     static int ready;
     unsigned i;
-    if(!rows||!count||count>C1ASP14_CATALOG||(slots!=56 && slots!=C1ASB14_NODES))return 0;
+    if(!rows||!count||count>C1ASP14_CATALOG||(slots!=C1AUT14_NODES && slots!=C1AFU14_NODES && slots!=C1ASB14_NODES))return 0;
     if(!ready){
         for(i=0;i<C1ASB14_NODES;i++){
             const c1afu14Definition_t *def=C1ASB14_Definition(i);

@@ -1,4 +1,4 @@
-#if C1SP_ABI >= 0x44535003
+#include "shared_dobj_mounted_hook.inc"
 /* Common engine syscalls are substituted at the module boundary. The
  * installed CGAME receives the historical endpoint, then calls its ordinary
  * pre-render entry. No renderer or visible actor submissions are required. */
@@ -12,6 +12,10 @@ static int VisualCurrent(unsigned slot,c1spRead_t *q,c1spObject_t *o){
     ++preQueries;*q=preRead;*o=preCurrent;return 1;
 }
 static int VisualRead(const c1spRead_t *q,c1spObject_t *o,c1spRow_t *rows,unsigned capacity){
+    if(mockMounted){
+        CHECK(q->slot==mockMounted->key.slot&&q->actorTick==mockMounted->actorTick);
+        *o=*mockMounted;if(rows){CHECK(capacity==o->count);memcpy(rows,mockMountedRows,capacity*sizeof(*rows));}return 1;
+    }
     if(!q->current){
         CHECK(q->message==10&&q->time==1000&&!rows&&!capacity);
         *o=preHistorical;return 1;
@@ -25,9 +29,7 @@ static void VisualPrerender(void){
     cgspClockOwner_t *owner;
     unsigned i,readAtTransfer;
     cg.sharedDObjHost=1;cg_sharedDObj.integer=1;
-#ifdef CGSP_TEST_SEPARATE_COMPARE
     cg_sharedDObjCompare.integer=1;
-#endif
     memset(actor,0,sizeof(*actor));
     actor->number=144;actor->eFlags=EF_NODRAW;actor->cod1TurretActorVersion=25;
     actor->cod1TurretActorGeneration=7;actor->cod1TurretActorTick=1000;actor->cod1TurretEpochLo=3;
@@ -81,4 +83,3 @@ static void VisualPrerender(void){
            cgspStats.steps,cgspStats.zeroSteps,cgspStats.skippedDraws,preReads,cgspStats.endpoints);
     CGSP_Reset();cg.sharedDObjHost=0;cg_sharedDObj.integer=0;
 }
-#endif

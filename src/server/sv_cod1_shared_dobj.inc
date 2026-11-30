@@ -2,6 +2,8 @@
  * points to storage in GAME or consults the current server slot on a read. */
 #include "../qcommon/cod1_shared_dobj.h"
 #include "../game/bg_cod1_face_unmounted_actor_wire.h"
+#include "../game/bg_cod1_unmounted_actor_wire.h"
+#include "../game/bg_cod1_turret_wire.h"
 #include "../game/scripted_wire.h"
 #include "../game/source_pose_wire.h"
 
@@ -14,7 +16,7 @@ typedef struct {
     cod1DObjInstance_t *model;
     c1spClocks_t *clocks;
     c1spObject_t state;
-    int visible;
+    int visible, peerVisible, promised;
 } c1spEntity_t;
 
 typedef struct {
@@ -64,6 +66,29 @@ static int SP_Required(int version) {
         version == COD1_SCRIPTED_ACTOR_WIRE_VERSION || version == COD1_SOURCE_POSE_WIRE_VERSION;
 }
 
+static int SP_MGMode(int version,int flags) {
+    return version==COD1_TURRET_ACTOR_WIRE_GENERIC_VERSION ? C1SP_MG_MOUNTED :
+        version==COD1_UNMOUNTED_ACTOR_WIRE_VERSION && flags==COD1_UNMOUNTED_MG_FLAGS ? C1SP_MG_DETACHED : 0;
+}
+
+static int SP_GunPeer(const entityState_t *s,const c1spMGSource_t *mg,int tick) {
+    return s && !(s->eFlags&EF_NODRAW) && s->number==(int)mg->gunSlot && C1TW_Valid(s,tick) &&
+        (unsigned)s->cod1TurretGeneration==mg->gunGeneration && s->cod1TurretTick==tick &&
+        (uint32_t)s->cod1TurretEpochLo==(uint32_t)mg->epoch && (uint32_t)s->cod1TurretEpochHi==(uint32_t)(mg->epoch>>32);
+}
+
+static int SP_FrameGun(const clientSnapshot_t *frame,const c1spObject_t *o) {
+    int lo=0,hi=frame->num_entities;
+    while(lo<hi) {
+        int mid=lo+(hi-lo)/2;
+        const entityState_t *s=svs.snapshotEntities+(frame->first_entity+mid)%svs.numSnapshotEntities;
+        if(s->number<(int)o->mg.gunSlot)lo=mid+1;
+        else if(s->number>(int)o->mg.gunSlot)hi=mid;
+        else return SP_GunPeer(s,&o->mg,o->actorTick);
+    }
+    return 0;
+}
+
 static int SP_Composition(const cod1DObjInstance_t *m, const entityState_t *s) {
     cod1TurretActorResourceState_t parsed;
     const char *text;
@@ -102,6 +127,11 @@ static void SP_SnapshotEntity(c1spEntity_t *e, cod1DObjInstance_t *model, const 
     o->config = s->cod1TurretActorConfig;
     o->frame = s->frame;
     o->flags = s->cod1TurretActorFlags;
+    o->mg.kind=SP_MGMode(o->version,o->flags);
+    if(o->mg.kind==C1SP_MG_MOUNTED) {
+        o->mg.epoch=o->key.epoch;o->mg.gunSlot=(unsigned)s->cod1TurretActorGun;
+        o->mg.gunGeneration=(unsigned)s->cod1TurretActorGunGeneration;
+    }
     o->effect[0] = s->effect1Time; o->effect[1] = s->effect2Time; o->effect[2] = s->effect3Time;
     memcpy(o->origin, s->pos.trBase, sizeof(o->origin));
     memcpy(o->angles, s->apos.trBase, sizeof(o->angles));
@@ -166,12 +196,23 @@ void SV_C1SP_Begin(int message, int time, const clientSnapshot_t *frame) {
         }
         spPending.entities[spPending.count].visible = 1;
         SP_SnapshotEntity(&spPending.entities[spPending.count++], m, s);
+        if(spPending.entities[spPending.count-1].state.mg.kind==C1SP_MG_MOUNTED)
+            spPending.entities[spPending.count-1].peerVisible=SP_FrameGun(frame,&spPending.entities[spPending.count-1].state);
     }
 }
 
 int SV_C1SP_Open(void) { return spPending.session != 0; }
 
 static int SP_SameSnapshot(const c1spObject_t *a, const c1spObject_t *b) {
+    if(a->mg.kind!=b->mg.kind) return 0;
+    if(a->mg.kind) {
+        if(!b->mg.identity || !b->mg.revision || !b->mg.seedTransfer || !b->mg.bankReceipt ||
+           b->mg.seedTransfer>b->clockTransfer || b->mg.epoch!=b->key.epoch || b->mg.gunSlot>=MAX_GENTITIES ||
+           !b->mg.gunGeneration || b->mg.genericTick>b->actorTick || b->mg.sampleTick>b->actorTick) return 0;
+        if(a->mg.kind==C1SP_MG_MOUNTED && (a->mg.gunSlot!=b->mg.gunSlot || a->mg.gunGeneration!=b->mg.gunGeneration ||
+           b->mg.sampleTick!=b->actorTick || b->mg.gunSlot>=(unsigned)sv.num_entities ||
+           !SP_GunPeer(&SV_GentityNum(b->mg.gunSlot)->s,&b->mg,b->actorTick))) return 0;
+    }
     return a->key.epoch == b->key.epoch && a->key.generation == b->key.generation &&
         a->key.topology == b->key.topology && a->actorTick == b->actorTick &&
         a->version == b->version && a->config == b->config && a->frame == b->frame && a->flags == b->flags &&
@@ -215,7 +256,8 @@ static c1spEntity_t *SP_AddCurrentOwner(const c1spObject_t *o) {
         m->references == UINT_MAX) return NULL;
     s = &m->entity->s;
     if (s->number != (int)o->key.slot || s->cod1TurretActorVersion != o->version ||
-        !SP_Required(o->version) || !SP_Composition(m,s)) return NULL;
+        (!SP_Required(o->version) && !SP_MGMode(o->version,o->flags) &&
+         !(o->version==COD1_UNMOUNTED_ACTOR_WIRE_VERSION && o->flags==1)) || !SP_Composition(m,s)) return NULL;
     if (spPending.count == spPending.capacity) {
         int cap = spPending.capacity ? 2*spPending.capacity : 8;
         if (cap > MAX_GENTITIES) cap = MAX_GENTITIES;
@@ -245,11 +287,13 @@ int C1SP_ServerPut(const c1spObject_t *o, const c1spRow_t *rows) {
     if (!e) return !spFailed;
     if (e->clocks || !o->count || o->count > C1SP_NONE || !o->key.tree || !o->treeRevision ||
         !SP_SameSnapshot(&e->state,o) || cod1DObjInstances[o->key.slot] != e->model) goto fail;
+    e->promised=1;
     if (!rows) {
         last = spLatest < 0 ? NULL : SP_Entity(&spHistory[spLatest & PACKET_MASK], o->key.slot);
         if (!last || !last->clocks || last->model != e->model || last->state.version != o->version ||
             last->state.key.tree != o->key.tree ||
             last->state.treeRevision != o->treeRevision || last->state.count != o->count ||
+            memcmp(&last->state.mg,&o->mg,sizeof(o->mg)) ||
             memcmp(last->state.resources, o->resources, sizeof(o->resources))) return C1SP_NEED_ROWS;
         bank = last->clocks;
         if (bank->references == UINT_MAX) goto fail;
@@ -276,7 +320,7 @@ int SV_C1SP_End(void) {
     if (!SV_C1SP_Open()) return 0;
     for (i = 0; !spFailed && i < spPending.count; ++i) {
         c1spEntity_t *e = &spPending.entities[i];
-        if (cod1DObjInstances[e->state.key.slot] != e->model || (!e->clocks && SP_Required(e->state.version)))
+        if (cod1DObjInstances[e->state.key.slot] != e->model || (!e->clocks && (e->promised || SP_Required(e->state.version))))
             spFailed = 1;
     }
     if (spFailed) { SP_Release(&spPending); return 0; }
@@ -329,7 +373,8 @@ static c1spEntity_t *SP_ReadEntity(const c1spRead_t *q) {
 int C1SP_ClientRead(const c1spRead_t *q, c1spObject_t *o, c1spRow_t *rows, unsigned capacity) {
     c1spEntity_t *e = SP_ReadEntity(q);
     size_t bytes;
-    if (!e || !e->clocks || !o || (!rows && capacity) || (rows && capacity < e->state.count)) return 0;
+    if (!e || !e->clocks || !o || (!q->current && e->state.mg.kind==C1SP_MG_MOUNTED && !e->peerVisible) ||
+        (!rows && capacity) || (rows && capacity < e->state.count)) return 0;
     bytes = rows ? e->state.count*sizeof(*rows) : 0;
     if (CD_ExportOverlap(o,sizeof(*o),rows,bytes) || CD_ExportOverlap(o,sizeof(*o),q,sizeof(*q)) ||
         CD_ExportOverlap(rows,bytes,q,sizeof(*q))) return 0;

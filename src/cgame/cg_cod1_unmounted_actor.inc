@@ -69,24 +69,54 @@ static int CGUA3_Briefing(cgua3Resource_t *r,const cgua3Lease_t *l,
     nodes[54]=(c1ast14Node_t){1647,53,43,1,ms*(30.0f/166000.0f)};
     return 55;
 }
-static int CGUA3_Entity(centity_t*cent){cgua3Lease_t lease;cgua3Resource_t*r;const entityState_t*s=NULL;unsigned i,k;int j,actors=0,ok=0;const char*stage="resource";int gesture=0,bodyActive=0,elapsed=-1;c1ast14Node_t nodes[55];c1ab14Accumulator_t accumulated[128];c1aw14Pose_t pose;cod1TurretActorRenderState_t state;
+static void CGSP_UnmountedRender(const cgua3Lease_t *lease,cgua3Resource_t *resource,
+                                 const cod1TurretActorRenderState_t *submitted);
+
+/* The voice cue remains a CGAME controller. Both row providers sample it
+ * at the current CG time, including two draws of the same network packet. */
+static int CGUA3_PreparedPose(const cgua3Lease_t *lease,cgua3Resource_t *r,
+        const entityState_t *placement,c1ast14Node_t nodes[55],int *gesture,int *elapsed,
+        int *bodyActive,const char **stage,cod1TurretActorRenderState_t *state) {
+    c1ab14Accumulator_t accumulated[128];
+    c1aw14Pose_t pose;
+    unsigned i,k;
+    *stage="sample";
+    *gesture=CGUA3_Briefing(r,lease,nodes,elapsed,bodyActive);
+    if(!CGUA3_Current(lease))return 0;
+    if(*gesture){
+        c1ast14Bank_t bank=r->bank;
+        bank.count=*gesture==55 ? 44 : 43;
+        if(!C1AST14_Sample(&bank,nodes,*gesture,accumulated,128))return 0;
+    }else if(!C1AST14_Sample(&r->bank,nodes,50,accumulated,128))return 0;
+    *stage="build-pose";
+    if(!C1AD14_Build(r->resource,accumulated,r->bank.bones,&pose))return 0;
+    *stage="normalize";
+    memset(state,0,sizeof(*state));
+    state->version=COD1_TURRET_ACTOR_RENDER_GENERIC_VERSION;
+    state->size=sizeof(*state);state->hModel=r->handle;state->ownerNum=placement->number;
+    state->epochLo=placement->cod1TurretEpochLo;state->epochHi=placement->cod1TurretEpochHi;
+    state->generation=placement->cod1TurretActorGeneration;state->sampleTick=placement->cod1TurretActorTick;
+    state->boneCount=pose.bones;
+    memcpy(state->origin,placement->pos.trBase,sizeof(state->origin));
+    memcpy(state->baseAngles,placement->apos.trBase,sizeof(state->baseAngles));
+    for(i=0; i<pose.bones; ++i){
+        double norm=0;
+        for(k=0;k<4;++k)norm+=(double)pose.q[i][k]*pose.q[i][k];
+        if(!(norm>1e-15 && norm<1e15))return 0;
+        norm=sqrt(norm);
+        for(k=0;k<4;++k)state->q[i][k]=(float)(pose.q[i][k]/norm);
+        memcpy(state->p[i],pose.matrix[i]+12,12);
+    }
+    return CGUA3_Current(lease);
+}
+static int CGUA3_Entity(centity_t*cent){cgua3Lease_t lease;cgua3Resource_t*r;const entityState_t*s=NULL;int j,actors=0,ok=0;const char*stage="resource";int gesture=0,bodyActive=0,elapsed=-1;c1ast14Node_t nodes[55];cod1TurretActorRenderState_t state;
  if(!cent||!cg.snap||!cgs.cod1MapEntities||cgua3Busy)return 1;for(j=0;j<cg.snap->numEntities;j++)if(cg.snap->entities[j].number==cent->currentState.number){s=cg.snap->entities+j;actors++;}if(actors!=1||!s||(s->eFlags&EF_NODRAW)||s->cod1TurretActorVersion!=COD1_UNMOUNTED_ACTOR_WIRE_VERSION||!C1UAW_Valid(s,cg.snap->serverTime))return 1;
  memset(&lease,0,sizeof(lease));lease.revision=cgua3Revision;lease.snapshot=cg.snap;lease.actor=*s;{const char*text=CG_ConfigString(s->cod1TurretActorConfig);if(!text||strlen(text)>=sizeof(lease.config))return 1;strcpy(lease.config,text);}if(!CGUA3_Current(&lease))return 1;cgua3Busy=lease.revision;
  r=CGUA3_Resource(&lease);if(!r||!CGUA3_Current(&lease))goto done;
  stage="wire-to-nodes";if(!C1AUT14_Nodes(lease.actor.cod1TurretActorGenericCurrent,lease.actor.cod1TurretActorPhases,nodes))goto done;
- stage="sample";
- gesture=CGUA3_Briefing(r,&lease,nodes,&elapsed,&bodyActive);
- if(!CGUA3_Current(&lease))goto done;
- if(gesture){
-    c1ast14Bank_t bank=r->bank;bank.count=gesture==55?44:43;
-    if(!C1AST14_Sample(&bank,nodes,gesture,accumulated,128))goto done;
- }else if(!C1AST14_Sample(&r->bank,nodes,50,accumulated,128))goto done;
- stage="build-pose";if(!C1AD14_Build(r->resource,accumulated,r->bank.bones,&pose))goto done;
- stage="normalize";
- memset(&state,0,sizeof(state));state.version=COD1_TURRET_ACTOR_RENDER_GENERIC_VERSION;state.size=sizeof(state);state.hModel=r->handle;state.ownerNum=lease.actor.number;state.epochLo=lease.actor.cod1TurretEpochLo;state.epochHi=lease.actor.cod1TurretEpochHi;state.generation=lease.actor.cod1TurretActorGeneration;state.sampleTick=lease.actor.cod1TurretActorTick;state.boneCount=pose.bones;memcpy(state.origin,lease.actor.pos.trBase,12);memcpy(state.baseAngles,lease.actor.apos.trBase,12);
- for(i=0;i<pose.bones;i++){double norm=0;for(k=0;k<4;k++)norm+=(double)pose.q[i][k]*pose.q[i][k];if(!(norm>1e-15&&norm<1e15))goto done;norm=sqrt(norm);for(k=0;k<4;k++)state.q[i][k]=(float)(pose.q[i][k]/norm);memcpy(state.p[i],pose.matrix[i]+12,12);}if(!CGUA3_Current(&lease))goto done;stage="renderer-submit";ok=trap_R_AddCod1TurretActorToScene(&state)==1;
- if(ok && cg.sharedDObjHost && cg_sharedDObj.integer && cg_sharedDObjCompare.integer)
-    CGSP_SubmittedModel(lease.snapshot, &lease.actor, &r->definition, r->handle, state.boneCount);
+ if(!CGUA3_PreparedPose(&lease,r,&lease.actor,nodes,&gesture,&elapsed,&bodyActive,&stage,&state))goto done;
+ stage="renderer-submit";ok=trap_R_AddCod1TurretActorToScene(&state)==1;
+ if(ok && cg.sharedDObjHost && cg_sharedDObj.integer)CGSP_UnmountedRender(&lease,r,&state);
  done:
  /* Opt-in diagnostic at source-snapshot cadence, not every render frame.
   * Rendering refusal remains refusal: never replace it with a bind pose. */

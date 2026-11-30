@@ -1,6 +1,7 @@
 /* Linked into an isolated CGAME cg_ents.c. Binary samples and game resources
  * are read from the supplied local files. The original archive omitted full
  * model compositions; the same explicit attachments are used on both paths. */
+#include "../game/bg_cod1_voice_stream.h"
 #include <stdarg.h>
 #include <stdio.h>
 #define CHECK(x) do{if(!(x)){fprintf(stderr,"failed line %d: %s\n",__LINE__,#x);exit(2);}}while(0)
@@ -10,13 +11,32 @@ static FILE *visualFiles[16];
 static c1spModels_t visualModels;
 static cod1TurretActorRenderState_t visualSubmitted;
 static unsigned visualSubmissions;
+static unsigned visualVoicePlays,visualVoiceCommands,visualVoiceAcks;
+static const char *const visualVoiceArgv[]={
+    "c1v","1","0000000000000002","0000000000000006","sound/voiceovers/us/training/Training_Foley_01.wav",
+    "000000c7","00000003","4586c800","c59c6800","c2afbf57","3f2e147b","3f800000","42a00000","459c4000",
+    "0000000000000001","000000e4","SUBTITLE_TRAINING_FOLEY_START1","00000000","00000000"};
 void dllEntry(int(QDECL *callback)(int,...));
 #include "shared_dobj_prerender_visual.inc"
 
 static int QDECL VisualSystem(int op,...){
     va_list args;int result=0;
     va_start(args,op);
-    if(op==CG_FS_FOPENFILE){
+    if(op==CG_GETSERVERCOMMAND){
+        CHECK(va_arg(args,int)==177);++visualVoiceCommands;result=1;
+    }else if(op==CG_ARGC){result=sizeof(visualVoiceArgv)/sizeof(*visualVoiceArgv);}
+    else if(op==CG_ARGV){
+        int index=va_arg(args,int);char *out=va_arg(args,char*);int cap=va_arg(args,int);
+        CHECK(index>=0&&(unsigned)index<sizeof(visualVoiceArgv)/sizeof(*visualVoiceArgv));snprintf(out,cap,"%s",visualVoiceArgv[index]);
+    }else if(op==CG_CVAR_VARIABLESTRINGBUFFER){
+        const char *key=va_arg(args,const char*);char *out=va_arg(args,char*);int cap=va_arg(args,int);
+        snprintf(out,cap,"%s",!strcmp(key,"ui_cod1Language")?"english":"");
+    }else if(op==CG_COD1_VOICE_STREAM){
+        const int *request=va_arg(args,const int*);
+        if(*request==C1V_STREAM_PLAY){++visualVoicePlays;result=5500;}else result=0;
+    }else if(op==CG_SENDCLIENTCOMMAND){
+        const char *command=va_arg(args,const char*);CHECK(!strncmp(command,"c1d ",4));++visualVoiceAcks;
+    }else if(op==CG_FS_FOPENFILE){
         const char *name=va_arg(args,const char*);fileHandle_t *handle=va_arg(args,fileHandle_t*);
         int mode=va_arg(args,int),i;FILE *file;
         CHECK(mode==FS_READ&&!strstr(name,"..")&&!strchr(name,':'));
@@ -36,7 +56,6 @@ static int QDECL VisualSystem(int op,...){
     }else if(op==CG_FS_FCLOSEFILE){
         int h=va_arg(args,int);CHECK(h>0&&h<16&&visualFiles[h]);fclose(visualFiles[h]);visualFiles[h]=NULL;
     }
-#if C1SP_ABI >= 0x44535003
     else if(op==CG_C1SP_CURRENT){
         unsigned slot=va_arg(args,unsigned);c1spRead_t *q=va_arg(args,c1spRead_t*);
         c1spObject_t *o=va_arg(args,c1spObject_t*);result=VisualCurrent(slot,q,o);
@@ -44,7 +63,6 @@ static int QDECL VisualSystem(int op,...){
         const c1spRead_t *q=va_arg(args,const c1spRead_t*);c1spObject_t *o=va_arg(args,c1spObject_t*);
         c1spRow_t *rows=va_arg(args,c1spRow_t*);unsigned cap=va_arg(args,unsigned);result=VisualRead(q,o,rows,cap);
     }
-#endif
     else if(op==CG_C1SP_MODEL){
         (void)va_arg(args,const c1spRead_t*);*va_arg(args,c1spModels_t*)=visualModels;result=1;
     }else if(op==CG_COD1_TURRET_ACTOR_REGISTER)result=1;
@@ -123,9 +141,9 @@ static cgfa4Resource_t *VisualEndpoint(snapshot_t *snap,const char *config,const
             strcpy(visualModels.models[j].tag,resource->definition.tag[j]);
         }
     }
-    CHECK(CGSP_Model(&endpoint,resource));
-    strcpy(visualModels.models[0].model,resource->definition.model[0]);CHECK(!CGSP_Model(&endpoint,resource));
-    strcpy(visualModels.models[0].model,"xmodel/unrelated");CHECK(!CGSP_Model(&endpoint,resource));
+    CHECK(CGSP_ValidateModel(&endpoint.read,endpoint.object.key.topology,&resource->definition,resource->resource->assembly->topology.boneCount,0));
+    strcpy(visualModels.models[0].model,resource->definition.model[0]);CHECK(!CGSP_ValidateModel(&endpoint.read,endpoint.object.key.topology,&resource->definition,resource->resource->assembly->topology.boneCount,0));
+    strcpy(visualModels.models[0].model,"xmodel/unrelated");CHECK(!CGSP_ValidateModel(&endpoint.read,endpoint.object.key.topology,&resource->definition,resource->resource->assembly->topology.boneCount,0));
     CHECK(CGFA4_SamplePose(&lease,resource,NULL,NULL,NULL,wire));
     obj.key.slot=s->number;obj.key.generation=s->cod1TurretActorGeneration;
     obj.key.epoch=(uint32_t)s->cod1TurretEpochLo|((uint64_t)(uint32_t)s->cod1TurretEpochHi<<32);
@@ -192,12 +210,14 @@ static void VisualAvery(const char *wirePath,const char *tagPath,const char *gol
     printf("avery_face_endpoints=150 identical_bone_rows=14700 activePhaseRows=%u expressionMask=%u nativePositionMax=%.9g nativeQuatMax=%.9g\n",nonzero,leafMask,posMax,quatMax);
 }
 #include "shared_dobj_mounted_visual.inc"
+#include "shared_dobj_unmounted_visual.inc"
+#include "shared_dobj_voice_visual.inc"
 int main(int argc,char **argv){
     static const char *const body[]={"character_airborne_101","character_airborne","character_airborne_101slvup",
         "character_airborne_101slvup","character_airborne_101slvup","character_airborne"};
     static const char *const joint[]={"bip01 pelvis","bip01 head","bip01 spine","bip01 l foot","bip01 r foot","bip01 l calf","bip01 r calf","bip01 l thigh","bip01 r thigh"};
     FILE *archive;unsigned i,j,k,totalBones=0;float archivePos=0,archiveQuat=0;
-    CHECK(argc==2||argc==5||argc==6);archive=fopen(argv[1],"rb");CHECK(archive);
+    CHECK(argc==2||argc==5||argc==7);archive=fopen(argv[1],"rb");CHECK(archive);
     CHECK(sizeof(visualWire_t)==820&&sizeof(visualFrame_t)==184);dllEntry(VisualSystem);
     cgs.cod1MapEntities=qtrue;cg.snap=cg.activeSnapshots;cg.nextSnap=cg.activeSnapshots+1;
     for(i=0;i<6;i++){
@@ -229,9 +249,8 @@ int main(int argc,char **argv){
     CHECK(fgetc(archive)==EOF);fclose(archive);CHECK(archivePos==0&&archiveQuat==0);
     printf("paired_endpoints=12 compared_bones=%u identical_interpolations=6 archivePositionMax=%.8g archiveQuatMax=%.8g\n",totalBones,archivePos,archiveQuat);
     if(argc>=5&&strcmp(argv[2],"-"))VisualAvery(argv[2],argv[3],argv[4]);
-    if(argc==6)VisualMounted(argv[5]);
-#if C1SP_ABI >= 0x44535003
+    if(argc>=6)VisualMounted(argv[5]);
+    if(argc==7){VisualUnmounted(argv[6]);VisualVoicePose(argv[6]);}
     VisualPrerender();
-#endif
     CGTA2_Reset();CGFA4_Reset();return 0;
 }

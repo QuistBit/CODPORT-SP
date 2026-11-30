@@ -5,7 +5,7 @@
  * engine/GAME/CGAME header sets used to build the three modules. */
 #include "cod1_actor_tree_clock14.h"
 
-#define C1SP_ABI UINT32_C(0x44535003)
+#define C1SP_ABI UINT32_C(0x44535004)
 #define C1SP_NONE UINT16_MAX
 #define C1SP_NEED_ROWS (-1)
 #define C1SP_MODEL_LIMIT 8
@@ -24,8 +24,15 @@ typedef struct {
     c1atl14Node_t server, client;
     float frequency;
     uint16_t ordinal, parent, firstChild, nextSibling;
-    uint16_t flags, clientType, descendant, leaf, loop;
+    uint16_t flags, clientType, descendant, leaf, loop, provider;
 } c1spRow_t;
+
+enum { C1SP_MG_NONE, C1SP_MG_MOUNTED, C1SP_MG_DETACHED };
+typedef struct {
+    uint64_t epoch, identity, revision, seedTransfer, bankReceipt;
+    uint32_t gunSlot, gunGeneration, kind;
+    int32_t sampleTick, genericTick;
+} c1spMGSource_t;
 
 typedef struct {
     c1spKey_t key;
@@ -33,6 +40,7 @@ typedef struct {
     uint32_t abi, count;
     int32_t actorTick, version, config, frame, flags, effect[3];
     float origin[3], angles[3], controller[6], overlayPhase[11];
+    c1spMGSource_t mg;
 } c1spObject_t;
 
 /* The connection stamp is acquired for a specific received message.

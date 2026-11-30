@@ -1,4 +1,3 @@
-#pragma comment(linker,"/EXPORT:C1SPPerfEvent")
 /* Isolated x86 observer, shared by Wolf and the diagnostic CGAME via one
  * named export. Record writes occur on the caller thread. The first sample
  * of each selected engine frame is a common timeline anchor. */
@@ -26,7 +25,7 @@ static BOOL CALLBACK SPPerfStart(PINIT_ONCE once,void *unused,void **ctx) {
     if(spPerf){spPerf->hz=hz.QuadPart;spPerf->cap=SP_PERF_MAX;spPerf->stride=sizeof(SPPerfRow);spPerf->version=1;}
     return TRUE;
 }
-void __cdecl C1SPPerfEvent(int code,int edge,int actor,int wire) {
+__declspec(dllexport) void __cdecl C1SPPerfEvent(int code,int edge,int actor,int wire) {
     LARGE_INTEGER q;LONG i;SPPerfRow *r;
     if(!spActive||!spPerf)return;
     QueryPerformanceCounter(&q);

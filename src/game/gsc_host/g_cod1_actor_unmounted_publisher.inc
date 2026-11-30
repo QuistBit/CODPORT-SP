@@ -278,6 +278,10 @@ source_pose_ready:
  if(!(wire.cod1TurretActorVersion==COD1_SOURCE_POSE_WIRE_VERSION?C1SourcePoseWireValid(&wire,now):(scripted?C1ScriptedWireValid(&wire,now):C1UAW_Valid(&wire,now)))||!ActorUnmountedPublishCurrent(c)||memcmp(cod1UnmountedPublished+c->lease.actorIndex,&saved,sizeof(saved)))goto done;
  if(g_debugMove.integer && now%250==0 && TrainingTraversalPoseCurrent(&c->record))
   G_Printf("[570 traversal wire] tick=%d owner=%u assignment=%llu clip=%d phase=%.6f version=%d frame=%d flags=%d\n",now,c->actor.slot,(unsigned long long)c->record.goal.assignment,c->record.motion.route.ladderFrame?c->record.motion.route.ladderFrame:COD1_FRAME_WALL_DIVE,c->record.motion.route.divePhase,wire.cod1TurretActorVersion,wire.frame,wire.cod1TurretActorFlags);
+ if(wire.cod1TurretActorVersion==COD1_UNMOUNTED_ACTOR_WIRE_VERSION) {
+  next.sharedGenericRevision=c->generic.revision;
+  next.sharedMGRevision=c->generic.detachedMG?c->generic.revision:0;
+ }
  e=g_entities+c->actor.slot;e->s=wire;e->flags&=~FL_NODRAW;cod1UnmountedPublished[c->lease.actorIndex]=next;
  /* Origin, bounds and contents stay at the already linked actual pose.
   * The checked spatial lane remains NOCLIENT. The server admits only the

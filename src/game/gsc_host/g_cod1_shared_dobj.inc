@@ -2,12 +2,14 @@
  * retains the matching composed DObj. GAME supplies committed native rows
  * and the mover's layer; the clocks are never decoded from entityState. */
 #include "../../qcommon/cod1_shared_dobj_export.h"
+#include "../bg_cod1_unmounted_actor_wire.h"
 
 static c1spRow_t *actorSharedRows;
 static unsigned actorSharedCapacity;
 static uint64_t actorSharedTransfer;
 
 static void ActorSharedDObjReset(void) {
+    ActorSharedMGReset();
     free(actorSharedRows);
     actorSharedRows = NULL;
     actorSharedCapacity = 0;
@@ -35,12 +37,12 @@ static int ActorSharedClip(unsigned ordinal, float *frequency, uint16_t *loop) {
 /* FACE owns five roots and borrows the 42 Look/shuffle roots. This profile
  * can be published independently of the locomotion loader. Its single-frame
  * Look clips have zero frequency (no serialized intervals). */
-static int ActorSharedFaceClip(unsigned ordinal, float *frequency, uint16_t *loop) {
+static int ActorSharedUnmountedRoot(unsigned ordinal, float *frequency, uint16_t *loop,int face) {
     unsigned i;
     for (i = 0; i < C1AFU14_NODES; ++i) {
         const c1afu14Definition_t *d = c1afu14Definitions + i;
         const c1ar14Root_t *root;
-        if (d->ordinal != ordinal || d->leaf < 0) continue;
+        if (d->ordinal != ordinal || d->leaf < 0 || (!face && d->leaf>=42)) continue;
         if (d->leaf < 2) root = cod1GenericUnmountedBank.root[d->leaf];
         else if (d->leaf < 42) root = cod1GenericUnmountedBank.look.root[d->leaf-2];
         else root = cod1FaceResources.root[d->leaf-42];
@@ -51,24 +53,37 @@ static int ActorSharedFaceClip(unsigned ordinal, float *frequency, uint16_t *loo
     }
     return 0;
 }
+static int ActorSharedFaceClip(unsigned ordinal,float *frequency,uint16_t *loop) {
+    return ActorSharedUnmountedRoot(ordinal,frequency,loop,1);
+}
+static int ActorSharedBaseClip(unsigned ordinal,float *frequency,uint16_t *loop) {
+    return ActorSharedUnmountedRoot(ordinal,frequency,loop,0);
+}
 
-static void ActorSharedPublishOne(const C1GARecord *record) {
+static void ActorSharedPublishOne(const C1GARecord *record,int transferred) {
     const cod1ActorRecord_t *actor;
     const entityState_t *published;
     C1ActorXAnim *owner;
     c1spObject_t object = {0};
     uint16_t index[C1GA_COUNT];
-    int status, baseFlags, face;
+    int status, baseFlags, face, mg, unmounted;
     if (!record->used || !ActorLeaseValid(&record->lease)) return;
     actor = cod1Actors + record->lease.actorIndex;
     if (!actor->dobj.present || actor->dobj.busy || !actor->dobj.summary.topologySerial) return;
     published = &g_entities[record->lease.entity.slot].s;
+    mg = published->cod1TurretActorVersion == COD1_TURRET_ACTOR_WIRE_GENERIC_VERSION ||
+        (published->cod1TurretActorVersion == COD1_UNMOUNTED_ACTOR_WIRE_VERSION &&
+         published->cod1TurretActorFlags == COD1_UNMOUNTED_MG_FLAGS);
     face = published->cod1TurretActorVersion == COD1_FACE_UNMOUNTED_ACTOR_WIRE_VERSION;
-    if (face) {
+    unmounted=published->cod1TurretActorVersion==COD1_UNMOUNTED_ACTOR_WIRE_VERSION &&
+        published->cod1TurretActorFlags==1;
+    if (face || unmounted) {
         const C1TActorPublished *binding = cod1UnmountedPublished + record->lease.actorIndex;
         if (actor->turretMount.mounted || !binding->used || !ActorRefEqual(&binding->owner,&record->lease.entity) ||
-            !ActorFaceReady(record->lease.entity.epoch) || record->tick != published->cod1TurretActorTick) return;
-    } else if (published->cod1TurretActorVersion != COD1_SOURCE_POSE_WIRE_VERSION &&
+            record->tick!=published->cod1TurretActorTick || (face ? !ActorFaceReady(record->lease.entity.epoch) :
+            (record->detachedMG || binding->sharedGenericRevision!=record->revision ||
+             cod1GenericLookEpoch!=record->lease.entity.epoch || cod1GenericLookBusy))) return;
+    } else if (!mg && published->cod1TurretActorVersion != COD1_SOURCE_POSE_WIRE_VERSION &&
         published->cod1TurretActorVersion != COD1_SCRIPTED_ACTOR_WIRE_VERSION) return;
     object.key.slot = record->lease.entity.slot;
     object.key.epoch = record->lease.entity.epoch;
@@ -100,6 +115,7 @@ static void ActorSharedPublishOne(const C1GARecord *record) {
     object.effect[2] = published->effect3Time;
     memcpy(object.origin, published->pos.trBase, sizeof(object.origin));
     memcpy(object.angles, published->apos.trBase, sizeof(object.angles));
+    if (mg) { ActorSharedMGPublish(record,owner,actor,published,&object,transferred); return; }
     if (object.version == COD1_SOURCE_POSE_WIRE_VERSION) {
         if (!ActorPronePosePacket(actor, object.actorTick, object.controller)) return;
     } else if (object.version == COD1_SCRIPTED_ACTOR_WIRE_VERSION) {
@@ -118,7 +134,7 @@ static void ActorSharedPublishOne(const C1GARecord *record) {
         actorSharedCapacity = object.count;
     }
     if (C1SP_ExportRows(&owner->tree, actorSharedRows, actorSharedCapacity, index,
-                        face ? ActorSharedFaceClip : ActorSharedClip))
+                        face ? ActorSharedFaceClip : unmounted ? ActorSharedBaseClip : ActorSharedClip))
         (void)trap_C1SP_Put(&object, actorSharedRows);
 }
 
@@ -130,5 +146,5 @@ void G_Cod1PublishSharedDObjs(int transferred) {
         ++actorSharedTransfer;
     }
     for (i = 0; i < COD1_ACTOR_CAPACITY; ++i)
-        ActorSharedPublishOne(cod1GenericActors+i);
+        ActorSharedPublishOne(cod1GenericActors+i,transferred);
 }

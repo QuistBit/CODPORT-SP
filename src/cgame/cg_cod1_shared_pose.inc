@@ -8,7 +8,7 @@ typedef struct {
     c1spRead_t read;
     c1spObject_t object;
     c1spRow_t *rows;
-    int sampled;
+    int loaded, boundHandle, sampled;
     cod1TurretActorRenderState_t serverPose;
 } cgspEndpoint_t;
 typedef struct {
@@ -18,7 +18,8 @@ typedef struct {
     unsigned capacity;
     uint64_t lastStep;
     uint64_t checkedTopology;
-    int checkedHandle, modelMatches;
+    int checkedHandle, checkedBaseOnly, modelMatches;
+    unsigned checkedBones;
     int valid;
 } cgspClockOwner_t;
 typedef struct {
@@ -51,16 +52,23 @@ static cgspActor_t *CGSP_Actor(unsigned slot) {
 
 static int CGSP_Enabled(void){return cg.sharedDObjHost && cg_sharedDObj.integer;}
 static int CGSP_SameTransfer(const c1spObject_t *a,const c1spObject_t *b){
-    return a->treeRevision==b->treeRevision && a->clockTransfer==b->clockTransfer &&
+    return a->mg.identity==b->mg.identity && a->mg.revision==b->mg.revision &&
+        a->mg.seedTransfer==b->mg.seedTransfer && a->mg.bankReceipt==b->mg.bankReceipt && a->mg.kind==b->mg.kind && a->mg.gunSlot==b->mg.gunSlot && a->mg.gunGeneration==b->mg.gunGeneration &&
+        a->mg.genericTick==b->mg.genericTick && a->mg.sampleTick==b->mg.sampleTick &&
+        a->treeRevision==b->treeRevision && a->clockTransfer==b->clockTransfer &&
         !memcmp(a->resources,b->resources,sizeof(a->resources)) && a->key.epoch==b->key.epoch &&
         a->key.slot==b->key.slot && a->key.generation==b->key.generation &&
         a->key.topology==b->key.topology && a->key.tree==b->key.tree;
 }
 #include "cg_cod1_shared_model.inc"
+#include "cg_cod1_shared_binding.inc"
 
+static void CGSP_LogMounted(const char *);
+static void CGSP_ResetMounted(void);
 static void CGSP_Log(const char *reason){
     const cgspStats_t *s=&cgspStats;
     CGSP_LogModels(reason);
+    CGSP_LogMounted(reason);
     CG_Printf("[shared pose] map=%s reason=%s message=%d compare=%d source=%u scripted=%u face=%u mounted=%u generic=%u unmounted=%u other=%u missing=%u refused=%u models=%u endpoints=%u endpointBad=%u blends=%u blendBad=%u pos=%.8g quat=%.8g clockCopies=%u clientFrames=%u steps=%u zero=%u events=%u clockRefused=%u skippedDraws=%u waitingModel=%u newerThanA=%u independentPoseDifferences=%u clientPos=%.8g clientQuat=%.8g submittedShared=0 submittedLegacyShadowed=%u negZeroOrigin=%u negZeroAngles=%u\n",
         cgs.mapname,reason,cgs.processedSnapshotNum,cg_sharedDObjCompare.integer,s->wire[29],s->wire[25],s->wire[4],s->wire[1],s->wire[2],s->wire[3],s->otherWire,
         s->unavailable,s->refused,s->modelMismatch,s->endpoints,s->endpointMismatch,
@@ -78,6 +86,7 @@ static void CGSP_Reset(void){
     unsigned i;
     if(cgspStep)CGSP_Log("reset");
     CGSP_ResetModels();
+    CGSP_ResetMounted();
     for(i=0;i<MAX_GENTITIES;i++)if(cgspActors[i]){
         cgspActor_t *a=cgspActors[i];
         free(a->endpoint[0].rows);free(a->endpoint[1].rows);free(a->clock.rows);
@@ -105,7 +114,8 @@ void CGSP_Receive(snapshot_t *snap,int side){
         cgspActor_t *actor;cgspEndpoint_t *ep;
         if(!s->cod1TurretActorVersion)continue;
         if((unsigned)s->cod1TurretActorVersion<32)cgspStats.wire[s->cod1TurretActorVersion]++;
-        if(s->cod1TurretActorVersion!=COD1_SCRIPTED_ACTOR_WIRE_VERSION &&
+        if(s->cod1TurretActorVersion!=COD1_UNMOUNTED_ACTOR_WIRE_VERSION && s->cod1TurretActorVersion!=COD1_TURRET_ACTOR_WIRE_GENERIC_VERSION &&
+           s->cod1TurretActorVersion!=COD1_SCRIPTED_ACTOR_WIRE_VERSION &&
            s->cod1TurretActorVersion!=COD1_SOURCE_POSE_WIRE_VERSION &&
            s->cod1TurretActorVersion!=COD1_FACE_UNMOUNTED_ACTOR_WIRE_VERSION){cgspStats.otherWire++;continue;}
         if((unsigned)s->number>=MAX_GENTITIES){cgspStats.refused++;continue;}
@@ -122,14 +132,9 @@ void CGSP_Receive(snapshot_t *snap,int side){
         }
         actor=CGSP_Actor((unsigned)s->number);
         if(!actor){cgspStats.refused++;continue;}
-        ep=&actor->endpoint[side];ep->sampled=0;ep->read=read;
+        ep=&actor->endpoint[side];ep->loaded=ep->sampled=0;ep->read=read;
         ep->object=object;
     }
-}
-static int CGSP_Model(const cgspEndpoint_t *ep,const cgfa4Resource_t *resource){
-    c1spModels_t models;
-    return trap_C1SP_Model(&ep->read, &models) && models.topology == ep->object.key.topology &&
-        CGSP_MatchesComposition(&models, &resource->definition, resource->resource->assembly->topology.boneCount, 0);
 }
 /* MSG_WriteDeltaEntity emits the same zero bit for either sign, and the
  * receiver stores positive zero. Leave the retained GAME transforms intact. */
@@ -207,25 +212,13 @@ static int CGSP_Compare(const cod1TurretActorRenderState_t *a,const cod1TurretAc
 }
 static cgspEndpoint_t *CGSP_Endpoint(const cgfa4Lease_t *l,cgfa4Resource_t *r,
                                      const cod1TurretActorRenderState_t *legacy){
-    int side=(l->snapshot==&cg.activeSnapshots[1]);
-    cgspActor_t *actor=cgspActors[l->actor.number];
-    cgspEndpoint_t *ep;
-    c1spRow_t *rows;c1spObject_t object;
-    if(!actor)return NULL;
-    ep=&actor->endpoint[side];
-    if(!ep->read.session||ep->read.session!=cg.sharedDObjSnapshot[side].session||
-       ep->read.message!=cg.sharedDObjSnapshot[side].message||ep->read.time!=l->snapshot->serverTime||
-       ep->read.actorTick!=l->actor.cod1TurretActorTick||ep->read.generation!=(unsigned)l->actor.cod1TurretActorGeneration)return NULL;
+    cgspEndpoint_t *ep=CGSP_BorrowEndpoint(l->snapshot,&l->actor,&r->definition,r->handle,
+                                             r->resource->assembly->topology.boneCount,0);
+    if(!ep)return NULL;
     if(!ep->sampled){
         ep->sampled=-1;
-        if(!CGSP_Model(ep,r)){cgspStats.modelMismatch++;return NULL;}
-        rows=(c1spRow_t*)realloc(ep->rows,ep->object.count*sizeof(*rows));
-        if(!rows){cgspStats.refused++;return NULL;}
-        ep->rows=rows;
-        if(!trap_C1SP_Read(&ep->read,&object,rows,ep->object.count)||
-           !CGSP_SameTransfer(&ep->object,&object)||ep->object.count!=object.count||
-           !CGSP_Sample(l,r,&object,rows,0,&ep->serverPose)){
-            cgspStats.refused++;return NULL;
+        if(!CGSP_Sample(l,r,&ep->object,ep->rows,0,&ep->serverPose)){
+            ++cgspStats.refused;return NULL;
         }
         ep->sampled=1;cgspStats.endpoints++;
         if(!CGSP_Compare(&ep->serverPose,legacy,&cgspStats.maxPos,&cgspStats.maxQuat)){
@@ -280,3 +273,7 @@ static void CGSP_Render(const cgfa4Lease_t *l,cgfa4Resource_t *r,cgspEndpoint_t 
     }
     CGSP_CompareCurrentPose(l,r,a,b);
 }
+
+#include "cg_cod1_shared_mounted.inc"
+
+#include "cg_cod1_shared_unmounted.inc"

@@ -6,10 +6,20 @@
 #include "../../qcommon/cod1_actor_turret_tree14.h"
 typedef struct {
  int used,selected,gunActive,gunTick;GscEntityRef gun,actor;cod1ActorLease_t lease;
- uint64_t runtime,catalog,treeSerial;c1att14Tree_t actorTree[2];c1atl14Node_t gunNode[2];
+ uint64_t runtime,catalog,treeSerial,actorClockIdentity,actorClockRevision;
+ c1att14Tree_t actorTree[2];c1atl14Node_t gunNode[2];
 } C1TARecord;
 static int ActorGenericTurretCommit(const GscTurretAnimationRequest *,const C1TARecord *);
 static C1TARecord cod1TurretAnimations[C1T_CAPACITY];
+static uint64_t cod1TurretActorClockSerial;
+/* Publication epochs distinguish reused gun records. Simple reads at the
+ * same sample tick keep their revision; an explicit numerical edit or a
+ * committed clock step gives the optional sidecar a fresh receipt. */
+static void TurretActorClockChanged(C1TARecord *row) {
+ if(cod1TurretActorClockSerial==UINT64_MAX){row->actorClockRevision=0;return;}
+ row->actorClockRevision=++cod1TurretActorClockSerial;
+ if(!row->actorClockIdentity)row->actorClockIdentity=row->actorClockRevision;
+}
 static GscAnimationCatalogEntry cod1TurretAnimationDeclarations[2][2];
 static Cod1ATRWatch cod1TurretWatches[2];
 static Cod1ATRSeal cod1TurretSeals[2];
@@ -394,6 +404,9 @@ static int TurretAnimationInvoke(void *user,const GscTurretAnimationRequest *inp
     memcmp(&g_entities[r->owner.slot],&gunBody,sizeof(gunBody))||memcmp(&g_entities[next.actor.slot],&actorBody,sizeof(actorBody))||
     memcmp(&cod1Actors[next.lease.actorIndex].turretMount,&mount,sizeof(mount)))goto done;
  if(!ActorGenericTurretCommit(&q,&next))goto done;
+ if(!next.actorClockIdentity || next.selected!=saved.selected ||
+    next.actorTree[0].sampleTick!=saved.actorTree[0].sampleTick || next.actorTree[1].sampleTick!=saved.actorTree[1].sampleTick ||
+    (isActor && memcmp(next.actorTree,saved.actorTree,sizeof(next.actorTree))))TurretActorClockChanged(&next);
  cod1TurretAnimations[index]=next;ok=1;
 done:cod1TurretAnimationOperation.busy=0;return ok;
 }
@@ -413,6 +426,8 @@ static int TurretAnimationGunSamples(const C1TRecord *input,int now,float phases
  r=TurretFind(&input->owner);if(r!=input)return -1;index=(int)(r-cod1Turrets);value=cod1TurretAnimations[index];
  if(!value.used||!value.gunActive)return 0;
  if(!TurretAnimationLive(&value,r,now)||!TurretAnimationAdvance(&value,now))return -1;
+ if(value.actorTree[0].sampleTick!=cod1TurretAnimations[index].actorTree[0].sampleTick ||
+    value.actorTree[1].sampleTick!=cod1TurretAnimations[index].actorTree[1].sampleTick)TurretActorClockChanged(&value);
  cod1TurretAnimations[index]=value;for(i=0;i<2;i++){phases[i]=value.gunNode[i].phase;weights[i]=value.gunNode[i].currentWeight;}return 1;
 }
 static int TurretAnimationActorRead(const C1TRecord *input,int now,c1att14Tree_t out[2],int *selected) {
@@ -421,6 +436,8 @@ static int TurretAnimationActorRead(const C1TRecord *input,int now,c1att14Tree_t
  r=TurretFind(&input->owner);if(r!=input)return -1;index=(int)(r-cod1Turrets);value=cod1TurretAnimations[index];
  if(!value.used||value.selected<0)return 0;
  if(!TurretAnimationLive(&value,r,now)||!TurretAnimationAdvance(&value,now))return -1;
+ if(value.actorTree[0].sampleTick!=cod1TurretAnimations[index].actorTree[0].sampleTick ||
+    value.actorTree[1].sampleTick!=cod1TurretAnimations[index].actorTree[1].sampleTick)TurretActorClockChanged(&value);
  cod1TurretAnimations[index]=value;memcpy(out,value.actorTree,sizeof(value.actorTree));*selected=value.selected;return 1;
 }
 static int TurretAnimationActorCommit(const C1TRecord *input,int now,const c1att14Tree_t before[2],const c1att14Tree_t after[2]) {
@@ -430,5 +447,8 @@ static int TurretAnimationActorCommit(const C1TRecord *input,int now,const c1att
  if(!TurretAnimationLive(row,r,now)||memcmp(row->actorTree,before,sizeof(row->actorTree)))return 0;
  for(i=0;i<2;i++)if(after[i].magic!=C1ATT14_MAGIC||after[i].sampleTick!=now||memcmp(after[i].bank,before[i].bank,sizeof(after[i].bank))||
     memcmp(after[i].frequency,before[i].frequency,sizeof(after[i].frequency))||after[i].loop!=before[i].loop)return 0;
- memcpy(row->actorTree,after,sizeof(row->actorTree));return 1;
+ if(memcmp(before,after,sizeof(row->actorTree))) {
+  memcpy(row->actorTree,after,sizeof(row->actorTree));TurretActorClockChanged(row);
+ }
+ return 1;
 }

@@ -137,6 +137,57 @@ static void modelOnlyAndFace(const c1spRow_t rows[2]) {
     cod1DObjInstances[slot]=NULL; CD_DisposeInstance(replacement);
 }
 
+static void mountedAndDetached(const c1spRow_t rows[2]) {
+    const unsigned slot=198;
+    entityState_t *gun=&entities[1].s,*actor=&entities[slot].s;
+    cod1DObjInstance_t *body;
+    c1spObject_t o,out;
+    c1spRead_t q;
+    c1spModels_t models;
+    memset(gun,0,sizeof(*gun));gun->number=1;gun->modelindex=1;gun->cod1TurretEpochLo=44;
+    gun->cod1TurretVersion=COD1_TURRET_WIRE_VERSION;gun->cod1TurretGeneration=8;gun->cod1TurretTick=5000;
+    sv.configstrings[CS_COD1_TURRET_ACTORS]="c1ta1|mounted@";
+    body=create(slot,7,200,CS_COD1_TURRET_ACTORS,"xmodel/mounted");
+    actor->cod1TurretActorTick=5000;actor->cod1TurretActorVersion=2;
+    actor->cod1TurretActorGun=1;actor->cod1TurretActorGunGeneration=8;
+    o=objectFor(body,20);o.clockTransfer=8;o.mg.identity=16;o.mg.revision=30;o.mg.seedTransfer=8;
+    o.mg.bankReceipt=7;o.mg.genericTick=4950;o.mg.sampleTick=5000;
+    frame(100,5000,slot);assert(C1SP_ServerPut(&o,rows) && SV_C1SP_End());
+    q=query(&o,100,5000);assert(C1SP_ClientRead(&q,&out,NULL,0) && out.mg.revision==30);
+    frame(101,5000,slot);assert(C1SP_ServerPut(&o,NULL)==1 && SV_C1SP_End());
+    ++o.mg.revision;
+    frame(102,5000,slot);assert(C1SP_ServerPut(&o,NULL)==C1SP_NEED_ROWS && C1SP_ServerPut(&o,rows) && SV_C1SP_End());
+    ++o.mg.gunGeneration;
+    frame(103,5000,slot);assert(!C1SP_ServerPut(&o,rows) && !SV_C1SP_End());
+    --o.mg.gunGeneration;
+    /* Published live peer remains valid, but this snapshot omits the gun.
+     * The current pool can answer; historical render pairing cannot. */
+    snapshot.first_entity=0;snapshot.num_entities=1;visible[0]=*actor;
+    SV_C1SP_Begin(104,5000,&snapshot);
+    assert(C1SP_ServerPut(&o,NULL)==1 && SV_C1SP_End());
+    q=query(&o,104,5000);
+    assert(C1SP_ClientModel(&q,&models) && !C1SP_ClientRead(&q,&out,NULL,0));
+    assert(C1SP_ClientCurrent(slot,&q,&out) && C1SP_ClientRead(&q,&out,NULL,0));
+    /* Gun entity slot is reused. Detached actor owns its 50 transferred
+     * clocks, including the provenance of the old, now-retired gun. */
+    ++gun->cod1TurretGeneration;actor->cod1TurretActorVersion=3;actor->cod1TurretActorFlags=COD1_UNMOUNTED_MG_FLAGS;
+    actor->cod1TurretActorGun=-1;actor->cod1TurretActorGunGeneration=0;
+    o.version=3;o.flags=COD1_UNMOUNTED_MG_FLAGS;o.mg.kind=C1SP_MG_DETACHED;o.mg.genericTick=5000;
+    frame(105,5000,slot);assert(C1SP_ServerPut(&o,NULL)==C1SP_NEED_ROWS && C1SP_ServerPut(&o,rows) && SV_C1SP_End());
+    q=query(&o,105,5000);
+    assert(C1SP_ClientRead(&q,&out,NULL,0) && out.mg.gunGeneration==8 && out.mg.kind==C1SP_MG_DETACHED);
+    actor->cod1TurretActorFlags=1;
+    o=objectFor(body,40);
+    frame(106,5000,slot);
+    assert(C1SP_ServerPut(&o,NULL)==C1SP_NEED_ROWS && !SV_C1SP_End()); /* announced v3 rows never arrived */
+    frame(107,5000,slot);
+    assert(C1SP_ServerPut(&o,rows) && SV_C1SP_End());
+    q=query(&o,107,5000);
+    assert(C1SP_ClientRead(&q,&out,NULL,0) && out.version==3 && !out.mg.kind);
+    SV_C1SP_Reset();cod1DObjInstances[slot]=NULL;CD_DisposeInstance(body);
+    memset(gun,0,sizeof(*gun));
+}
+
 int main(void) {
     const unsigned slot=199;
     cod1DObjInstance_t *old,*next;
@@ -247,6 +298,7 @@ int main(void) {
     SV_C1SP_Reset();
     cod1DObjInstances[slot]=NULL; CD_DisposeInstance(next);
     modelOnlyAndFace(rows);
+    mountedAndDetached(rows);
     assert(allocated==disposed);
     puts("PASS shared DObj history, both clocks, residual, v1/2/3 retained model-only, v4 FACE and profile change");
     return 0;

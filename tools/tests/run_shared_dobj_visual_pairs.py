@@ -23,8 +23,6 @@ def build(out, production):
     unit="src/cgame/cg_ents.c"
     source=inputs/unit
     with source.open("ab") as dst:
-        if "cg_sharedDObjCompare" in (inputs/"src/cgame/cg_cod1_shared_pose.inc").read_text():
-            dst.write(b"\n#define CGSP_TEST_SEPARATE_COMPARE 1\n")
         dst.write(('\n#include "'+Path(__file__).with_name("shared_dobj_visual_pairs.inc").as_posix()+'"\n').encode("utf-8"))
     target=json.loads((ROOT/"tools/windows-x86.json").read_text())["cgame"]
     group,=[g for g in target["compile"] if unit in g["sources"]]
@@ -32,7 +30,7 @@ def build(out, production):
     for header,name in headers.items():
         shutil.copyfile(ROOT/name,inputs/header)
     flags=["/I"+str(inputs/x[2:]) if x.startswith("/I") else x for x in group["flags"]]
-    run("cl.exe",flags+[str(source)],out,"pairs-compile")
+    run("cl.exe",flags+["/I"+str(inputs/"src/cgame"),str(source)],out,"pairs-compile")
     raw=arguments(production/"obj/cgame/link.rsp")
     excluded=("/out:","/map:","/pdb:","/implib:","/def:","/subsystem:","/entry:")
     flags=[x for x in raw if x.lower()!="/dll" and not x.lower().startswith(excluded)]
@@ -70,6 +68,10 @@ def replay(out,exe,main,pairs,avery,mounted):
             if not avery:
                 command.extend(["-"]*3)
             command.append(str(path))
+            path=mounted.resolve()/"unmounted-CG-renderer-fenced/goldens.bin"
+            if hashlib.sha256(path.read_bytes()).hexdigest()!="6cfae39283c897d210c060a89ed2b193b19a229ce1cf127359385cf6c7140d1d":
+                raise ValueError("Unexpected R232 unmounted Look capture")
+            command.append(str(path))
         proc=subprocess.Popen(command,cwd=out,stdin=subprocess.PIPE,
                               stdout=subprocess.PIPE,text=True)
         try:
@@ -79,11 +81,11 @@ def replay(out,exe,main,pairs,avery,mounted):
                     continue
                 name=line[6:].strip()
                 lower=name.lower()
-                if not re.fullmatch(r"(?:xanim|xmodel|xmodelparts)/[a-z0-9_.-]+",lower):
+                if not re.fullmatch(r"(?:(?:xanim|xmodel|xmodelparts)/[a-z0-9_.-]+|localizedstrings/english/[a-z0-9_.-]+)",lower):
                     raise ValueError(name)
                 if lower in files:
                     archive,actual=files[lower];data=archive.read(actual);path=out/name
-                    path.parent.mkdir(exist_ok=True);path.write_bytes(data)
+                    path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
                 proc.stdin.write("\n");proc.stdin.flush()
             if proc.wait()!=0:
                 raise RuntimeError("Native CGAME replay failed")
@@ -98,7 +100,7 @@ if __name__=="__main__":
     parser.add_argument("--main",type=Path,required=True,help="Original main directory containing PK3s")
     parser.add_argument("--pairs",type=Path,required=True,help="Archived 723I pairs.bin")
     parser.add_argument("--avery-archive",type=Path,help="Optional R237 directory containing both producer and native consumer captures")
-    parser.add_argument("--mounted-archive",type=Path,help="Optional R232 directory containing look-CG-renderer-first/goldens.bin")
+    parser.add_argument("--mounted-archive",type=Path,help="Optional R232 directory containing both original mounted and unmounted renderer captures")
     parser.add_argument("--scratch",type=Path,help="Optional empty directory to retain build logs locally")
     args=parser.parse_args()
     if args.scratch:

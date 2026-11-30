@@ -66,7 +66,7 @@ static int C1SP_ClientRebaseRows(c1spRow_t *dst,const c1spRow_t *seed,unsigned c
         dst[i]=*s;
         if (!m->previousPlusOne || !s->generation) continue;
         old=previous+m->previousPlusOne-1;
-        if (s->generation!=old->generation) continue; /* freed and reused */
+        if (s->provider!=old->provider || s->generation!=old->generation) continue;
         if (!m->reachable) {
             m->pruned=!s->server.currentWeight && !s->server.goalWeight &&
                 (!transfer || (!s->client.currentWeight && !s->client.goalWeight));
