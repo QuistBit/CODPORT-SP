@@ -11,7 +11,7 @@ enum {C1CTRL_INIT=1,C1CTRL_SELECT,C1CTRL_UPDATE};
 typedef union {GscActorInitReturnRequest init;GscActorControllerRequest step;} C1ControllerRequest;
 typedef struct {
  int busy,cancelled,checking,kind,now;uint64_t epoch,resourceRevision,faceResourceRevision;
- C1GARecord genericHeaderBefore,genericDeepBefore;C1FaceFrame frameBefore;
+ C1GARecord genericHeaderBefore;uint64_t treeOwnerIdentity;C1FaceFrame frameBefore;
  C1NormalRecord *recordPointerBefore;C1NormalRecord recordBefore;
  cod1EntityNativeStaticRecord_t nativeStaticBefore;int nativeStaticPresent;
  struct C1ControllerExpected *expected;
@@ -197,8 +197,6 @@ static int ActorControllerPrivate(const void*p,size_t n){C1ControllerOperation*o
   ActorOverlap(p,n,o,sizeof(*o))||ActorOverlap(p,n,o->before,o->before?sizeof(*o->before):0)||
   ActorOverlap(p,n,o->stage,o->stage?sizeof(*o->stage):0)||
   ActorOverlap(p,n,o->entity,o->entity?sizeof(*o->entity):0)||
-  ActorOverlap(p,n,o->genericDeepBefore.nodes,o->genericDeepBefore.nodes?C1GA_COUNT*sizeof(*o->genericDeepBefore.nodes):0)||
-  ActorGenericNamesPrivate(p,n,&o->genericDeepBefore)||ActorOverlap(p,n,o->genericDeepBefore.notify,o->genericDeepBefore.notify?sizeof(*o->genericDeepBefore.notify):0)||
   ActorOverlap(p,n,e,e?sizeof(*e):0)||
   (e&&(ActorOverlap(p,n,e->generic.nodes,e->generic.nodes?C1GA_COUNT*sizeof(*e->generic.nodes):0)||
        ActorGenericNamesPrivate(p,n,&e->generic)||ActorOverlap(p,n,e->generic.notify,e->generic.notify?sizeof(*e->generic.notify):0)));
@@ -248,10 +246,10 @@ static int ActorControllerSnapshotStable(const C1ControllerOperation*o){
  const C1GARecord*g=cod1GenericActors+o->lease.actorIndex;
  const C1NormalRecord*r=cod1NormalRecords[o->lease.actorIndex];
  const cod1EntityNativeStaticRecord_t*s=NativeStaticFind(&o->lease.entity);
+ /* The controller holds a read lease. Published tree writes advance revision,
+  * retirement drops the owner, and public buffers exclude its private storage. */
  if(memcmp(g,&o->genericHeaderBefore,sizeof(*g))||!g->nodes||!g->notify||
-    !o->genericDeepBefore.nodes||!o->genericDeepBefore.notify||
-    !R242ExactATRBytesEqual(g->nodes,o->genericDeepBefore.nodes,C1GA_COUNT*sizeof(*g->nodes))||
-    !R242ExactATRBytesEqual(g->notify,o->genericDeepBefore.notify,sizeof(*g->notify))||!ActorGenericNamesEqual(g,&o->genericDeepBefore)||
+    g->notify->ownerIdentity!=o->treeOwnerIdentity||
     !R242ExactATRBytesEqual(cod1FaceFrames+o->lease.actorIndex,&o->frameBefore,sizeof(o->frameBefore))||
     r!=o->recordPointerBefore||(r&&!R242ExactATRBytesEqual(r,&o->recordBefore,sizeof(*r)))||
     ((s!=NULL)!=o->nativeStaticPresent)||(s&&!R242ExactATRBytesEqual(s,&o->nativeStaticBefore,sizeof(*s))))return 0;
@@ -274,7 +272,6 @@ static int ActorControllerCurrent(void*context){
 }
 static void ActorControllerEnd(void){C1ControllerOperation*o=&cod1ControllerOperation;
  ActorControllerProviderReset();ActorControllerExpectedFree(o);
- ActorGenericFreeOwned(&o->genericDeepBefore);
  free(o->before);free(o->stage);free(o->entity);memset(o,0,sizeof(*o));
 }
 static int C1ObserveInit(const char *predicate,int accepted){if(!accepted)G_Printf("[Foley private] init rejected %s\n",predicate);return accepted;}
@@ -292,7 +289,9 @@ static int ActorControllerBegin(const void*input,size_t bytes,int kind,const Gsc
  *o->before=*o->stage=cod1Actors[o->lease.actorIndex];*o->entity=g_entities[o->lease.entity.slot];
  o->resourceRevision=cod1ScriptedResources.revision;o->faceResourceRevision=cod1FaceResources.revision;
  o->genericHeaderBefore=cod1GenericActors[o->lease.actorIndex];
- if(!C1ObserveInit("ActorGenericClone(&o->genericDeepBefore,&o->genericHeaderBefore)",ActorGenericClone(&o->genericDeepBefore,&o->genericHeaderBefore)))goto fail;
+ if(!o->genericHeaderBefore.nodes||!o->genericHeaderBefore.notify||!o->genericHeaderBefore.names||
+    o->genericHeaderBefore.notify->nameCount>C1GA_COUNT)goto fail;
+ o->treeOwnerIdentity=o->genericHeaderBefore.notify->ownerIdentity;
  o->frameBefore=cod1FaceFrames[o->lease.actorIndex];
  o->recordPointerBefore=cod1NormalRecords[o->lease.actorIndex];
  if(o->recordPointerBefore)o->recordBefore=*o->recordPointerBefore;
@@ -421,7 +420,7 @@ static int ActorControllerExpectedBase(C1ControllerOperation*o){
  e->actor=*o->before;e->entity=*o->entity;e->frame=o->frameBefore;
  e->recordPointer=o->recordPointerBefore;e->record=o->recordBefore;
  e->nativeStaticPresent=o->nativeStaticPresent;e->nativeStatic=o->nativeStaticBefore;
- return ActorGenericClone(&e->generic,&o->genericDeepBefore);
+ return ActorGenericClone(&e->generic,cod1GenericActors+o->lease.actorIndex);
 }
 /* Full callback-free output comparison. Non-null replacement owned arrays
  * may reuse an address; identity is not inferred from malloc address novelty. */
@@ -442,12 +441,10 @@ static int ActorControllerExpectedMatches(C1ControllerOperation*o){
   R242ExactATRBytesEqual(cod1Actors+o->lease.actorIndex,&e->actor,sizeof(e->actor))&&
   R242ExactATRBytesEqual(g_entities+o->lease.entity.slot,&e->entity,sizeof(e->entity));
 }
-/* No callbacks/allocation after comparison before this transfer. The original
- * per-operation BEFORE clone is freed, never the already-replaced LIVE arrays. */
+/* No callback between output verification and accepting the new owner stamp. */
 static void ActorControllerExpectedRebase(C1ControllerOperation*o,int actorStage){
  C1ControllerExpected*e=o->expected;
- ActorGenericFreeOwned(&o->genericDeepBefore);o->genericDeepBefore=e->generic;
- e->generic.nodes=NULL;e->generic.notify=NULL;e->generic.names=NULL;
+ o->treeOwnerIdentity=e->generic.notify->ownerIdentity;
  o->genericHeaderBefore=cod1GenericActors[o->lease.actorIndex];o->frameBefore=e->frame;
  o->recordPointerBefore=e->recordPointer;o->recordBefore=e->record;
  o->nativeStaticPresent=e->nativeStaticPresent;o->nativeStaticBefore=e->nativeStatic;

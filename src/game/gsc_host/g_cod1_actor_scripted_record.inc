@@ -213,17 +213,17 @@ int G_Cod1ActorScriptedRecordUpdate(const GscEntityRef*input,int now,int*outPres
   ++cod1Actors[lease.actorIndex].scriptedAux.revision;*outPresent=0;ok=1;goto done;
  }
  if(!ActorControllerProviderArmFrame(C1CP_RECORD_UPDATE,&owner,now,ActorNormalUpdateCurrent,u))goto done;
- c=ActorFaceFrameEnter(&owner,now,ActorNormalUpdateCurrent,u);if(!c)goto done;
+ c=ActorFaceFrameRead(&owner,now,ActorNormalUpdateCurrent,u);if(!c)goto done;
  next=u->before;clip=next.value.clip;
  if(clip>=C1GA_COUNT||next.value.mode||!next.present||c->frame.count||
     c->saved.tick!=now||c->saved.runtime!=next.runtime||c->saved.catalog!=next.catalog||
-    !(c->stage.nodes[clip].goalWeight>0)||
-    !ActorNormalLeafSample(clip,next.clipNative,c->stage.nodes+clip,&sample))goto done;
+    !(c->tree->nodes[clip].goalWeight>0)||
+    !ActorNormalLeafSample(clip,next.clipNative,c->tree->nodes+clip,&sample))goto done;
  memcpy(&rate,&u->rateBits,4);
  if(!C1ASR14_UpdatePose(&next.value,sample.q2,sample.translation,rate,&pose))goto done;
  if(!next.value.firstUpdate)next.value.firstUpdate=1;
  else{
-  const c1atl14Node_t*n=c->stage.nodes+clip;
+  const c1atl14Node_t*n=c->tree->nodes+clip;
   /* Constructor109 is the actual allocating writer in this selected complete
    * preallocated tree; retained lease + positive GOAL preserve known slot.
    * A cleared/unknown slot is refused above, never inferred from record heap
@@ -234,11 +234,13 @@ int G_Cod1ActorScriptedRecordUpdate(const GscEntityRef*input,int now,int*outPres
   if(finished){
    /*431B0: real109 retains selected leaf goal1/.2/rate1, removes notify,
     * does not force restart; native record packed clip becomes zero. */
-   if(!C1AGT14_SetAnim(cod1GenericDefinitions,c->stage.nodes,C1GA_COUNT,clip,1,.2f,1,0))goto done;
+   if(!ActorFaceFrameStage(c)||!C1AGT14_SetAnim(cod1GenericDefinitions,c->stage.nodes,C1GA_COUNT,clip,1,.2f,1,0))goto done;
    ActorGenericNamedCancelSubtree(&c->stage,clip);next.value.clip=0;
   }
  }
- if(next.revision==UINT64_MAX||!ActorFaceFrameCommit(c,&c->frame))goto done;
+ if(next.revision==UINT64_MAX)goto done;
+ if(c->stage.nodes){if(!ActorFaceFrameCommit(c,&c->frame))goto done;}
+ else if(!ActorFaceFrameCommitMetadata(c,&c->frame))goto done;
  ++next.revision;next.updated=now;*u->live=next;
  /* Native13590 writes entity E0/EC only. Trajectories, velocity, spatial
   * links and publication belong to their later real pipeline, not this step. */

@@ -643,6 +643,13 @@ int G_Cod1ActorGenericPresent(const GscEntityRef *ref) {
  if(!row->used)return 0;
  return cod1GenericEpoch==cod1EntityEpoch&&!memcmp(&row->lease,&lease,sizeof(lease))?1:-1;
 }
+/* A callback may retire the actor and recycle its backing block. Compare the
+ * captured header before following the current owner's notification pointer. */
+static int ActorGenericReadOwnerCurrent(const C1GARecord *live,const C1GARecord *header,uint64_t identity){
+ if(memcmp(live,header,sizeof(*live)))return 0;
+ if(!live->used)return !identity&&!live->nodes;
+ return live->nodes&&live->notify&&identity&&live->notify->ownerIdentity==identity;
+}
 static const c1al14Bank_t *ActorGenericLookBankView(const GscEntityRef *ref,int now) {
  if(now!=level.time||G_Cod1ActorGenericPresent(ref)!=1||cod1GenericLookEpoch!=cod1EntityEpoch||!C1AL14_Ready(&cod1GenericLookBank))return NULL;
  return &cod1GenericLookBank;
@@ -651,7 +658,7 @@ static const c1al14Bank_t *ActorGenericLookBankView(const GscEntityRef *ref,int 
  * Look's eye query uses this very pose before its next state transaction. */
 int G_Cod1ActorGenericSample(const GscEntityRef *input,int now,float output[98],int (*current)(void*),void *ctx) {
  C1GARecord saved;GscEntityRef owner;cod1ActorLease_t lease,after;
- c1atl14Node_t *nodes=NULL;float values[98],dt;C1TRecord *gun=NULL;c1att14Tree_t mg[2];
+ unsigned char activeLeaf[C1GA_COUNT];unsigned sample=0;float values[C1ALT14_NODES],dt;C1TRecord *gun=NULL;c1att14Tree_t mg[2];
  cod1ActorRecord_t *actorCopy=NULL;gentity_t *entityCopy=NULL;
  unsigned i,t,j,map[2][25];uint64_t epoch;int selected=-1,have=0,ok=0;
  if(!input||!output||!current||now!=level.time||cod1GenericOperation.busy||
@@ -661,38 +668,45 @@ int G_Cod1ActorGenericSample(const GscEntityRef *input,int now,float output[98],
  saved=cod1GenericActors[lease.actorIndex];if(saved.tick>now||!ActorGenericMGMap(map))goto done;
  actorCopy=malloc(sizeof(*actorCopy));entityCopy=malloc(sizeof(*entityCopy));if(!actorCopy||!entityCopy)goto done;
  memcpy(actorCopy,&cod1Actors[lease.actorIndex],sizeof(*actorCopy));memcpy(entityCopy,&g_entities[owner.slot],sizeof(*entityCopy));
- nodes=malloc(C1GA_COUNT*sizeof(*nodes));if(!nodes)goto done;memcpy(nodes,saved.nodes,C1GA_COUNT*sizeof(*nodes));
- cod1GenericOperation.stage=nodes;cod1GenericOperation.bytes=C1GA_COUNT*sizeof(*nodes);
  if(current(ctx)!=1||cod1GenericOperation.cancelled||epoch!=cod1EntityEpoch||memcmp(input,&owner,sizeof(owner))||
     memcmp(&saved,cod1GenericActors+lease.actorIndex,sizeof(saved))||memcmp(actorCopy,&cod1Actors[lease.actorIndex],sizeof(*actorCopy))||memcmp(entityCopy,&g_entities[owner.slot],sizeof(*entityCopy)))goto done;
  if(!ActorGenericDt(now-saved.tick,&dt))goto done;
- for(i=0;i<C1GA_COUNT;i++)if(!C1ATL14_AdvanceWeight(nodes+i,dt))goto done;
+ /* Only weights from this projection are returned. Validate all clocks before
+  * TurretAnimationActorRead, which may commit the mounted turret's sample. */
+ for(i=0;i<C1GA_COUNT;i++){
+  c1atl14Node_t node=saved.nodes[i];
+  if(!C1ATL14_AdvanceWeight(&node,dt))goto done;
+  activeLeaf[i]=!cod1GenericDefinitions[i].children&&(node.currentWeight||node.goalWeight);
+  if(sample<C1ALT14_NODES&&c1alt14Definitions[sample].ordinal==i)values[sample++]=node.currentWeight;
+ }
+ if(sample!=C1ALT14_NODES)goto done;
  for(i=0;i<C1T_CAPACITY;i++)if(cod1Turrets[i].used&&ActorRefEqual(&cod1Turrets[i].actor,&owner)){if(gun)goto done;gun=cod1Turrets+i;}
  have=gun ? TurretAnimationActorRead(gun,now,mg,&selected)
           : ActorDismountTrees(&saved,map,now,mg);
  if(gun && !have && saved.detachedMG)have=ActorDismountTrees(&saved,map,now,mg);
  if(have<0)goto done;
- if(have==1)for(t=0;t<2;t++)for(j=0;j<25;j++)nodes[map[t][j]]=mg[t].node[j];
- for(i=1;i<C1GA_COUNT;i++)if(!cod1GenericDefinitions[i].children&&(nodes[i].currentWeight||nodes[i].goalWeight)){
-  int covered=0;for(j=0;j<C1ALT14_NODES;j++)if(c1alt14Definitions[j].ordinal==i&&c1alt14Definitions[j].leaf>=0)covered=1;
-  if(!covered)goto done;
+ if(have==1)for(t=0;t<2;t++)for(j=0;j<25;j++){
+  unsigned ordinal=map[t][j];const c1atl14Node_t *node=&mg[t].node[j];
+  activeLeaf[ordinal]=!cod1GenericDefinitions[ordinal].children&&(node->currentWeight||node->goalWeight);
+  for(i=0;i<C1ALT14_NODES;i++)if(c1alt14Definitions[i].ordinal==ordinal){values[i]=node->currentWeight;break;}
  }
  for(i=0;i<C1ALT14_NODES;i++){
   unsigned ordinal=c1alt14Definitions[i].ordinal;
   if(ordinal>=C1GA_COUNT||(i&&strcmp(c1alt14NodeNames[i],cod1GenericNames[ordinal].name)))goto done;
-  values[i]=nodes[ordinal].currentWeight;
+  if(c1alt14Definitions[i].leaf>=0)activeLeaf[ordinal]=0;
  }
+ for(i=1;i<C1GA_COUNT;i++)if(activeLeaf[i])goto done;
  if(current(ctx)!=1||cod1GenericOperation.cancelled||epoch!=cod1EntityEpoch||memcmp(input,&owner,sizeof(owner))||
     memcmp(&saved,cod1GenericActors+lease.actorIndex,sizeof(saved))||!ActorGoalLease(&owner,&after)||memcmp(&lease,&after,sizeof(lease))||
     memcmp(actorCopy,&cod1Actors[lease.actorIndex],sizeof(*actorCopy))||memcmp(entityCopy,&g_entities[owner.slot],sizeof(*entityCopy)))goto done;
  memcpy(output,values,sizeof(values));ok=1;
-done:free(nodes);free(actorCopy);free(entityCopy);cod1GenericOperation.stage=NULL;cod1GenericOperation.bytes=0;cod1GenericOperation.notifyStage=NULL;cod1GenericOperation.notifyBytes=0;cod1GenericOperation.nameStage=NULL;cod1GenericOperation.nameBytes=0;cod1GenericOperation.busy=0;return ok;
+done:free(actorCopy);free(entityCopy);cod1GenericOperation.stage=NULL;cod1GenericOperation.bytes=0;cod1GenericOperation.notifyStage=NULL;cod1GenericOperation.notifyBytes=0;cod1GenericOperation.nameStage=NULL;cod1GenericOperation.nameBytes=0;cod1GenericOperation.busy=0;return ok;
 }
 /* Read only the actual already advanced unmounted tree. A future walk entry
  * must select and clock its genuine clips before this view can publish them. */
 int G_Cod1ActorUnmountedSample(const GscEntityRef *input,int now,float output[98],float phases[2][21],int (*current)(void*),void *ctx){
  GscEntityRef owner;cod1ActorLease_t lease,after;C1GARecord saved;
- cod1ActorRecord_t *actorCopy=NULL;gentity_t *entityCopy=NULL;c1atl14Node_t *copy=NULL;
+ cod1ActorRecord_t *actorCopy=NULL;gentity_t *entityCopy=NULL;
  float values[98]={0},times[2][21]={{0}};c1ast14Node_t checked[50];uint64_t epoch;unsigned i,j;int ok=0;
  if(!input||!output||!phases||!current||now!=level.time||cod1GenericOperation.busy||
     !ActorGoalBuffers(input,sizeof(*input),output,sizeof(values),NULL,0)||!ActorGoalBuffers(input,sizeof(*input),phases,sizeof(times),NULL,0)||
@@ -700,33 +714,30 @@ int G_Cod1ActorUnmountedSample(const GscEntityRef *input,int now,float output[98
  owner=*input;epoch=cod1EntityEpoch;cod1GenericOperation.busy=1;cod1GenericOperation.cancelled=0;
  if(!ActorGoalLease(&owner,&lease)||G_Cod1ActorGenericPresent(&owner)!=1||cod1Actors[lease.actorIndex].turretMount.mounted||cod1GenericLookEpoch!=epoch||!C1AUT14_Ready(&cod1GenericUnmountedBank))goto done;
  saved=cod1GenericActors[lease.actorIndex];if(saved.tick!=now)goto done;
- actorCopy=malloc(sizeof(*actorCopy));entityCopy=malloc(sizeof(*entityCopy));copy=malloc(C1GA_COUNT*sizeof(*copy));if(!actorCopy||!entityCopy||!copy)goto done;
- memcpy(actorCopy,cod1Actors+lease.actorIndex,sizeof(*actorCopy));memcpy(entityCopy,g_entities+owner.slot,sizeof(*entityCopy));memcpy(copy,saved.nodes,C1GA_COUNT*sizeof(*copy));
- cod1GenericOperation.stage=copy;cod1GenericOperation.bytes=C1GA_COUNT*sizeof(*copy);
+ actorCopy=malloc(sizeof(*actorCopy));entityCopy=malloc(sizeof(*entityCopy));if(!actorCopy||!entityCopy)goto done;
+ memcpy(actorCopy,cod1Actors+lease.actorIndex,sizeof(*actorCopy));memcpy(entityCopy,g_entities+owner.slot,sizeof(*entityCopy));
  if(current(ctx)!=1||now!=level.time||epoch!=cod1EntityEpoch||cod1GenericOperation.cancelled||memcmp(input,&owner,sizeof(owner))||
     memcmp(&saved,cod1GenericActors+lease.actorIndex,sizeof(saved))||memcmp(actorCopy,cod1Actors+lease.actorIndex,sizeof(*actorCopy))||memcmp(entityCopy,g_entities+owner.slot,sizeof(*entityCopy)))goto done;
  if(saved.detachedMG){
-  C1GARecord view=saved;
-  view.nodes=copy;
-  if(!ActorDismountSample(&view,values,times))goto done;
+  if(!ActorDismountSample(&saved,values,times))goto done;
  }else{
- for(i=1;i<C1GA_COUNT;i++)if(!cod1GenericDefinitions[i].children&&(copy[i].currentWeight||copy[i].goalWeight)){
+ for(i=1;i<C1GA_COUNT;i++)if(!cod1GenericDefinitions[i].children&&(saved.nodes[i].currentWeight||saved.nodes[i].goalWeight)){
   int covered=0;for(j=0;j<C1AUT14_NODES;j++)if(c1aut14Definitions[j].ordinal==i&&c1aut14Definitions[j].leaf>=0)covered=1;if(!covered)goto done;
  }
  for(i=0;i<C1AUT14_NODES;i++){
   const c1aut14Definition_t *d=c1aut14Definitions+i;
   if(d->ordinal>=C1GA_COUNT||(d->leaf>=0&&strcmp(c1aut14Names[d->leaf],cod1GenericNames[d->ordinal].name))||
      (i&&cod1GenericDefinitions[d->ordinal].parent!=c1aut14Definitions[d->parent].ordinal))goto done;
-  values[i]=copy[d->ordinal].currentWeight;if(d->leaf>=0&&d->leaf<2)times[0][d->leaf]=copy[d->ordinal].phase;
+  values[i]=saved.nodes[d->ordinal].currentWeight;if(d->leaf>=0&&d->leaf<2)times[0][d->leaf]=saved.nodes[d->ordinal].phase;
  }
  if(!C1AUT14_Nodes(values,times,checked))goto done;
  }
  if(current(ctx)!=1||now!=level.time||epoch!=cod1EntityEpoch||cod1GenericOperation.cancelled||memcmp(input,&owner,sizeof(owner))||
     memcmp(&saved,cod1GenericActors+lease.actorIndex,sizeof(saved))||!ActorGoalLease(&owner,&after)||memcmp(&lease,&after,sizeof(lease))||
     memcmp(actorCopy,cod1Actors+lease.actorIndex,sizeof(*actorCopy))||memcmp(entityCopy,g_entities+owner.slot,sizeof(*entityCopy))||
-    !R242ExactATRBytesEqual(copy,saved.nodes,C1GA_COUNT*sizeof(*copy))||cod1GenericLookEpoch!=epoch||!C1AUT14_Ready(&cod1GenericUnmountedBank))goto done;
+    cod1GenericLookEpoch!=epoch||!C1AUT14_Ready(&cod1GenericUnmountedBank))goto done;
  memcpy(output,values,sizeof(values));memcpy(phases,times,sizeof(times));ok=1;
-done:free(copy);free(actorCopy);free(entityCopy);cod1GenericOperation.stage=NULL;cod1GenericOperation.bytes=0;cod1GenericOperation.notifyStage=NULL;cod1GenericOperation.notifyBytes=0;cod1GenericOperation.nameStage=NULL;cod1GenericOperation.nameBytes=0;cod1GenericOperation.busy=0;return ok;
+done:free(actorCopy);free(entityCopy);cod1GenericOperation.stage=NULL;cod1GenericOperation.bytes=0;cod1GenericOperation.notifyStage=NULL;cod1GenericOperation.notifyBytes=0;cod1GenericOperation.nameStage=NULL;cod1GenericOperation.nameBytes=0;cod1GenericOperation.busy=0;return ok;
 }
 static int ActorGenericNoChange(C1GARecord *record,void *unused){(void)record;(void)unused;return 1;}
 /* ENGINE112 reads the interval of the already advanced authoritative tree.
@@ -742,7 +753,7 @@ static int ActorGenericRootMGCurrent(const GscEntityRef *owner,int index,const C
 int G_Cod1ActorRootInterval(const GscEntityRef *input,int now,int goalByte,c1ari14Result_t *output,int (*current)(void*),void *ctx){
  GscEntityRef owner;cod1ActorLease_t lease,after;C1GARecord saved;
  cod1ActorRecord_t *actorCopy=NULL;gentity_t *entityCopy=NULL;
- c1atl14Node_t *copy=NULL;c1ari14Node_t nodes[C1ALT14_NODES];
+ unsigned char mgIndex[C1GA_COUNT]={0};c1ari14Node_t nodes[C1ALT14_NODES];
  const c1ar14Root_t *bank[C1ALT14_LEAVES];c1ari14Result_t value;
  C1TRecord gunSaved;C1TARecord mgSaved;unsigned map[2][25],t;int gunIndex=-1;
  uint64_t epoch;unsigned i,j,count,leaves;int unmounted,ok=0;
@@ -755,27 +766,29 @@ int G_Cod1ActorRootInterval(const GscEntityRef *input,int now,int goalByte,c1ari
  for(i=0;i<C1T_CAPACITY;i++)if(cod1Turrets[i].used&&ActorRefEqual(&cod1Turrets[i].actor,&owner)){if(gunIndex>=0)goto done;gunIndex=(int)i;}
  if(gunIndex>=0){gunSaved=cod1Turrets[gunIndex];mgSaved=cod1TurretAnimations[gunIndex];}
  if(!ActorGenericRootMGCurrent(&owner,gunIndex,&gunSaved,&mgSaved,now))goto done;
- actorCopy=malloc(sizeof(*actorCopy));entityCopy=malloc(sizeof(*entityCopy));copy=malloc(2*C1GA_COUNT*sizeof(*copy));
- if(!actorCopy||!entityCopy||!copy)goto done;
- memcpy(actorCopy,cod1Actors+lease.actorIndex,sizeof(*actorCopy));memcpy(entityCopy,g_entities+owner.slot,sizeof(*entityCopy));memcpy(copy,saved.nodes,C1GA_COUNT*sizeof(*copy));memcpy(copy+C1GA_COUNT,copy,C1GA_COUNT*sizeof(*copy));
+ actorCopy=malloc(sizeof(*actorCopy));entityCopy=malloc(sizeof(*entityCopy));
+ if(!actorCopy||!entityCopy)goto done;
+ memcpy(actorCopy,cod1Actors+lease.actorIndex,sizeof(*actorCopy));memcpy(entityCopy,g_entities+owner.slot,sizeof(*entityCopy));
  unmounted=!actorCopy->turretMount.mounted && !saved.detachedMG;count=unmounted?C1AUT14_NODES:C1ALT14_NODES;leaves=unmounted?C1AUT14_LEAVES:C1ALT14_LEAVES;
- cod1GenericOperation.stage=copy;cod1GenericOperation.bytes=2*C1GA_COUNT*sizeof(*copy);
  if(current(ctx)!=1||now!=level.time||cod1GenericOperation.cancelled||epoch!=cod1EntityEpoch||memcmp(input,&owner,sizeof(owner))||!ActorGenericRootMGCurrent(&owner,gunIndex,&gunSaved,&mgSaved,now)||
     memcmp(&saved,cod1GenericActors+lease.actorIndex,sizeof(saved))||memcmp(actorCopy,cod1Actors+lease.actorIndex,sizeof(*actorCopy))||memcmp(entityCopy,g_entities+owner.slot,sizeof(*entityCopy)))goto done;
- for(i=1;i<C1GA_COUNT;i++)if(!cod1GenericDefinitions[i].children&&(copy[i].currentWeight||copy[i].goalWeight)){
+ for(i=1;i<C1GA_COUNT;i++)if(!cod1GenericDefinitions[i].children&&(saved.nodes[i].currentWeight||saved.nodes[i].goalWeight)){
   int covered=0;for(j=0;j<count;j++)if(unmounted?(c1aut14Definitions[j].ordinal==i&&c1aut14Definitions[j].leaf>=0):(c1alt14Definitions[j].ordinal==i&&c1alt14Definitions[j].leaf>=0))covered=1;if(!covered)goto done;
  }
  /* Copy an already advanced live MG owner, never ActorRead (which advances).
   * Same-tick mount selection may legitimately be newer than the generic copy. */
  if(gunIndex>=0)for(t=0;t<2;t++)for(j=0;j<25;j++){
-  if(mgSaved.used&&mgSaved.selected>=0)copy[map[t][j]]=mgSaved.actorTree[t].node[j];
-  else if(!saved.detachedMG && (copy[map[t][j]].currentWeight||copy[map[t][j]].goalWeight))goto done;
+  if(mgSaved.used&&mgSaved.selected>=0)mgIndex[map[t][j]]=(unsigned char)(1+t*25+j);
+  else if(!saved.detachedMG && (saved.nodes[map[t][j]].currentWeight||saved.nodes[map[t][j]].goalWeight))goto done;
  }
  for(i=0;i<count;i++){
   const c1alt14Definition_t *d=c1alt14Definitions+i;const c1atl14Node_t *n;
   unsigned ordinal=unmounted?c1aut14Definitions[i].ordinal:d->ordinal;int parent=unmounted?c1aut14Definitions[i].parent:d->parent,leaf=unmounted?c1aut14Definitions[i].leaf:d->leaf;
   if(ordinal>=C1GA_COUNT||(!unmounted&&i&&strcmp(c1alt14NodeNames[i],cod1GenericNames[ordinal].name))||
-     (unmounted&&leaf>=0&&strcmp(c1aut14Names[leaf],cod1GenericNames[ordinal].name)))goto done;n=copy+ordinal;
+     (unmounted&&leaf>=0&&strcmp(c1aut14Names[leaf],cod1GenericNames[ordinal].name)))goto done;
+  if(mgIndex[ordinal]){
+   unsigned cell=mgIndex[ordinal]-1;n=&mgSaved.actorTree[cell/25].node[cell%25];
+  }else n=&saved.nodes[ordinal];
   nodes[i].ordinal=ordinal;nodes[i].parent=parent;nodes[i].leaf=leaf;
   nodes[i].currentWeight=n->currentWeight;nodes[i].goalWeight=n->goalWeight;nodes[i].oldPhase=n->oldPhase;nodes[i].phase=n->phase;
  }
@@ -791,9 +804,9 @@ int G_Cod1ActorRootInterval(const GscEntityRef *input,int now,int goalByte,c1ari
  if(current(ctx)!=1||now!=level.time||cod1GenericOperation.cancelled||epoch!=cod1EntityEpoch||memcmp(input,&owner,sizeof(owner))||!ActorGenericRootMGCurrent(&owner,gunIndex,&gunSaved,&mgSaved,now)||
     memcmp(&saved,cod1GenericActors+lease.actorIndex,sizeof(saved))||!ActorGoalLease(&owner,&after)||memcmp(&lease,&after,sizeof(lease))||
     memcmp(actorCopy,cod1Actors+lease.actorIndex,sizeof(*actorCopy))||memcmp(entityCopy,g_entities+owner.slot,sizeof(*entityCopy))||
-    !R242ExactATRBytesEqual(copy+C1GA_COUNT,saved.nodes,C1GA_COUNT*sizeof(*copy))||!TurretAnimationBanks()||cod1GenericLookEpoch!=epoch||!C1AL14_Ready(&cod1GenericLookBank))goto done;
+    !TurretAnimationBanks()||cod1GenericLookEpoch!=epoch||!C1AL14_Ready(&cod1GenericLookBank))goto done;
  memcpy(output,&value,sizeof(value));ok=1;
-done:free(copy);free(actorCopy);free(entityCopy);cod1GenericOperation.stage=NULL;cod1GenericOperation.bytes=0;cod1GenericOperation.notifyStage=NULL;cod1GenericOperation.notifyBytes=0;cod1GenericOperation.nameStage=NULL;cod1GenericOperation.nameBytes=0;cod1GenericOperation.busy=0;return ok;
+done:free(actorCopy);free(entityCopy);cod1GenericOperation.stage=NULL;cod1GenericOperation.bytes=0;cod1GenericOperation.notifyStage=NULL;cod1GenericOperation.notifyBytes=0;cod1GenericOperation.nameStage=NULL;cod1GenericOperation.nameBytes=0;cod1GenericOperation.busy=0;return ok;
 }
 int G_Cod1ActorGenericFrame(const GscEntityRef *ref,int now,int (*current)(void*),void *ctx){
  cod1ActorLease_t lease;C1GARecord *row;int present;

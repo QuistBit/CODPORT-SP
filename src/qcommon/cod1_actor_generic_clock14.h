@@ -2,6 +2,7 @@
 #define COD1_ACTOR_GENERIC_CLOCK14_H
 #include "cod1_actor_generic_flagged14.h"
 #include "cod1_actor_clock_ranges46.h"
+#include "cod1_actor_clock_changes.h"
 /* Original server47CCD0 closure. Search and advance deliberately differ in
  * float materialization. Sync descendants share the root's phase and cycle;
  * the event order is native preorder. VM delivery remains with the caller. */
@@ -12,6 +13,7 @@ typedef struct {
  const c1agt14Definition_t*d;const c1agf14Topology_t*t;
  const c1anm14Metadata_t*const*m;const float*frequency;
  c1atl14Node_t*n;c1afl14State_t*f;c1agc14Step_t*out;int owner,ok;
+ c1ClockChanges_t *changes;
 } c1agc14Context_t;
 typedef struct {float current,old,next,delta;unsigned cycle,oldCycle;} c1agc14Search_t;
 static int C1AGC14_Cycles(unsigned a,unsigned b){return (int)(int16_t)a-(int)(int16_t)b;}
@@ -66,6 +68,14 @@ static int C1AGC14_Emit(c1agc14Context_t*c,unsigned i,unsigned leaf,unsigned pay
  c1agc14Event_t*e;if(c->out->count==C1AGC14_MAX_EVENTS){c->ok=0;return 0;}
  e=c->out->event+c->out->count++;e->node=i;e->leaf=leaf;e->notify=c->f[i].token;e->payload=(uint16_t)payload;return 1;
 }
+static void C1AGC14_StoreCursor(c1agc14Context_t*c,unsigned i,int cursor){
+ c1afl14State_t flag=c->f[i];flag.cursor=(int16_t)cursor;
+ if(!C1ClockWriteFlag(c->changes,c->f,i,&flag))c->ok=0;
+}
+static void C1AGC14_StorePhase(c1agc14Context_t*c,unsigned i,float phase,unsigned cycle){
+ c1atl14Node_t node=c->n[i];node.phase=phase;node.cycle=cycle;
+ if(!C1ClockWriteNode(c->changes,c->n,i,&node))c->ok=0;
+}
 static void C1AGC14_Notify(c1agc14Context_t*c,unsigned i,float old,float next){
  unsigned leaf,j,cursor;const c1anm14Metadata_t*m;
  if(!c->owner||!c->f[i].token||!c->ok)return;
@@ -81,12 +91,12 @@ static void C1AGC14_Notify(c1agc14Context_t*c,unsigned i,float old,float next){
    for(j=cursor;j<m->count;j++)if(!C1AGC14_Emit(c,i,leaf,m->notes[j].token))return;
    for(j=0;j<m->count&&next>m->notes[j].phase;j++)if(!C1AGC14_Emit(c,i,leaf,m->notes[j].token))return;
   }else return;
-  c->f[i].cursor=(int16_t)C1ANC14_Cursor(m->notes,m->count,next);
+  C1AGC14_StoreCursor(c,i,C1ANC14_Cursor(m->notes,m->count,next));
  }else if(next==1){
   if(old<=m->notes[cursor].phase)for(j=cursor;j<m->count;j++)if(!C1AGC14_Emit(c,i,leaf,m->notes[j].token))return;
  }else if(next>m->notes[cursor].phase&&old<=m->notes[cursor].phase){
   for(j=cursor;j<m->count&&next>m->notes[j].phase;j++)if(!C1AGC14_Emit(c,i,leaf,m->notes[j].token))return;
-  c->f[i].cursor=(int16_t)C1ANC14_Cursor(m->notes,m->count,next);
+  C1AGC14_StoreCursor(c,i,C1ANC14_Cursor(m->notes,m->count,next));
  }
 }
 static void C1AGC14_SyncNotify(c1agc14Context_t*c,unsigned root,float old,float next){
@@ -95,7 +105,7 @@ static void C1AGC14_SyncNotify(c1agc14Context_t*c,unsigned root,float old,float 
   if(c->n[child].currentWeight>0&&c->n[child].goalWeight>0)C1AGC14_SyncNotify(c,child,old,next);
 }
 static void C1AGC14_SyncStore(c1agc14Context_t*c,unsigned root,float phase,unsigned cycle){
- unsigned child;c->n[root].phase=phase;c->n[root].cycle=cycle;
+ unsigned child;C1AGC14_StorePhase(c,root,phase,cycle);
  for(child=c->t->first[root];child!=C1AGF14_NONE;child=c->t->next[child])C1AGC14_SyncStore(c,child,phase,cycle);
 }
 static void C1AGC14_AdvanceNode(c1agc14Context_t*c,unsigned root,float dt,int notify){
@@ -114,7 +124,7 @@ static void C1AGC14_AdvanceNode(c1agc14Context_t*c,unsigned root,float dt,int no
  if((double)n->phase-phase>C1AGC14_Cycles(cycle,n->cycle))return;
  rounded=(float)phase;
  if(branch){if(notify)C1AGC14_SyncNotify(c,root,n->phase,rounded);C1AGC14_SyncStore(c,root,rounded,cycle);}
- else{if(notify)C1AGC14_Notify(c,root,n->phase,rounded);n->phase=rounded;n->cycle=cycle;}
+ else{if(notify)C1AGC14_Notify(c,root,n->phase,rounded);C1AGC14_StorePhase(c,root,rounded,cycle);}
 }
 /* A validation ledger belongs to one synchronous admission only. Nothing
  * is retained across clock steps, actor changes or VM callbacks. Each
@@ -154,7 +164,7 @@ static int C1AGC14_Inner(c1agc14Context_t*c,float dt,int notify){
 }
 static int C1AGC14_AdvanceStorageIndexed(const c1agt14Definition_t*d,c1atl14Node_t*n,c1afl14State_t*f,
  const c1agf14Topology_t*t,const c1anm14Metadata_t*const*m,const float*frequency,
- float dt,int owner,int notify,c1agc14Step_t*out,int disposable,const c1agc46Ranges_t*ranges){
+ float dt,int owner,int notify,c1agc14Step_t*out,int disposable,const c1agc46Ranges_t*ranges,c1ClockChanges_t*changes){
  c1agc14Context_t c;c1agc14Step_t*step=NULL;c1atl14Node_t*stage=NULL;c1afl14State_t*flags=NULL;
  unsigned i,count;int ok=0,indexed;size_t nb,fb,db,mb,rb;
  if(!d||!n||!f||!t||!m||!frequency||!out||!t->count||t->count>C1AGF14_MAX)return 0;
@@ -169,7 +179,7 @@ static int C1AGC14_AdvanceStorageIndexed(const c1agt14Definition_t*d,c1atl14Node
  if(disposable){stage=n;flags=f;step=out;}
  else {stage=malloc(nb);flags=malloc(fb);step=malloc(sizeof(*step));if(!stage||!flags||!step)goto done;
  memcpy(stage,n,nb);memcpy(flags,f,fb);}
- memset(&c,0,sizeof(c));c.d=d;c.t=t;c.m=m;c.frequency=frequency;c.n=stage;c.f=flags;c.out=step;c.owner=owner;
+ memset(&c,0,sizeof(c));c.d=d;c.t=t;c.m=m;c.frequency=frequency;c.n=stage;c.f=flags;c.out=step;c.owner=owner;c.changes=changes;
 #if defined(_MSC_VER)&&defined(_M_IX86)
  {unsigned char saved[108];uint32_t mx,nearest=0x1f80;const unsigned short cw=0x027f;
  __asm fnsave saved
@@ -189,7 +199,7 @@ done:if(!disposable){free(stage);free(flags);free(step);}return ok;
 static int C1AGC14_AdvanceStorage(const c1agt14Definition_t*d,c1atl14Node_t*n,c1afl14State_t*f,
  const c1agf14Topology_t*t,const c1anm14Metadata_t*const*m,const float*frequency,
  float dt,int owner,int notify,c1agc14Step_t*out,int disposable){
- return C1AGC14_AdvanceStorageIndexed(d,n,f,t,m,frequency,dt,owner,notify,out,disposable,NULL);
+ return C1AGC14_AdvanceStorageIndexed(d,n,f,t,m,frequency,dt,owner,notify,out,disposable,NULL,NULL);
 }
 static int C1AGC14_Advance(const c1agt14Definition_t*d,c1atl14Node_t*n,c1afl14State_t*f,
  const c1agf14Topology_t*t,const c1anm14Metadata_t*const*m,const float*frequency,
@@ -203,6 +213,6 @@ static int C1AGC14_AdvanceDisposable(const c1agt14Definition_t*d,c1atl14Node_t*n
 static int C1AGC14_AdvanceDisposablePrepared(const c1agt14Definition_t*d,c1atl14Node_t*n,c1afl14State_t*f,
  const c1agf14Topology_t*t,const c1anm14Metadata_t*const*m,const float*frequency,
  float dt,int owner,int notify,c1agc14Step_t*out,const c1agc46Ranges_t*ranges){
- return C1AGC14_AdvanceStorageIndexed(d,n,f,t,m,frequency,dt,owner,notify,out,1,ranges);
+ return C1AGC14_AdvanceStorageIndexed(d,n,f,t,m,frequency,dt,owner,notify,out,1,ranges,NULL);
 }
 #endif

@@ -58,11 +58,11 @@ static int ActorControllerAnimationCurrent(void*context){
 static int ActorControllerPreparedInvoke(C1ControllerAnimationOperation*o){
  C1FaceFrameCall*c;C1FaceFrame next;GscEntityRef owner=o->q.entity;int ok=0;
  if(!ActorControllerAnimationArmFrame(o,&owner,ActorControllerAnimationCurrent,o))return 0;
- c=ActorFaceFrameEnter(&owner,o->now,ActorControllerAnimationCurrent,o);if(!c)return 0;
+ c=ActorFaceFrameRead(&owner,o->now,ActorControllerAnimationCurrent,o);if(!c)return 0;
  if(!c->frame.scripted||c->frame.open||!c->frame.done||c->frame.count||
     c->frame.frame!=o->q.frame_generation||c->frame.tick!=o->now||c->saved.tick!=o->now)goto done;
  next=c->frame;next.open=1;next.done=0;
- ok=ActorFaceFrameCommit(c,&next);
+ ok=ActorFaceFrameCommitMetadata(c,&next);
  done:ActorFaceFrameLeave(c);return ok;
 }
 static int ActorControllerAnimationDeliver(void*context,const cod1ActorFaceNote_t*note){

@@ -20,20 +20,27 @@ typedef struct {uint16_t descendant;int16_t cursor;uint16_t token,clientType;} c
 typedef struct {unsigned count;unsigned first[C1AGF14_MAX],next[C1AGF14_MAX],order[C1AGF14_MAX];} c1agf14Topology_t;
 typedef struct {unsigned node,leaf;uint16_t notify,payload;} c1agc14Event_t;
 typedef struct {unsigned count,resume;float usedDt;c1agc14Event_t event[C1AGC14_MAX_EVENTS];} c1agc14Step_t;
-typedef struct {const c1agt14Definition_t*d;const c1agf14Topology_t*t;const c1anm14Metadata_t*const*m;const float*frequency;c1atl14Node_t*n;c1afl14State_t*f;c1agc14Step_t*out;int owner,ok;} c1agc14Context_t;
+#define COD1_ACTOR_FLAGGED_LEAF14_H
+#include "cod1_actor_clock_changes.h"
+typedef struct {const c1agt14Definition_t*d;const c1agf14Topology_t*t;const c1anm14Metadata_t*const*m;const float*frequency;c1atl14Node_t*n;c1afl14State_t*f;c1agc14Step_t*out;int owner,ok;c1ClockChanges_t *changes;} c1agc14Context_t;
 typedef struct {float current,old,next,delta;unsigned cycle,oldCycle;} c1agc14Search_t;
 static int C1ATL14_Finite(float f){uint32_t u;memcpy(&u,&f,4);return (u&0x7f800000u)!=0x7f800000u;}
+#define C1AGT14_ValidScalar ReferenceValidScalar
 #include "tree.inc"
-#define C1AGT14_Valid C1AGT14_ValidScalar
+#undef C1AGT14_ValidScalar
+#include "current_tree.inc"
 #include "deps.inc"
 #include "metadata.inc"
 static unsigned validations;
 static int counted(const c1anm14Metadata_t*m){++validations;return C1AGM14_Valid(m);}
 #define C1AGM14_Valid counted
-#include "kernel.inc"
-#define C1AGC14_Inner ReferenceInner
-#include "old_inner.inc"
-#undef C1AGC14_Inner
+#define C1AGT14_Valid ReferenceValidScalar
+#define Ref_MAX_EVENTS C1AGC14_MAX_EVENTS
+#include "reference_kernel.inc"
+#include "reference_inner.inc"
+#undef C1AGT14_Valid
+#define C1AGT14_Valid C1AGT14_ValidScalar
+#include "current_kernel.inc"
 #include "new_inner.inc"
 #undef C1AGM14_Valid
 static c1agt14Definition_t d[C1AGF14_MAX];static c1agf14Topology_t t;
@@ -54,9 +61,9 @@ static void setup(unsigned count,unsigned notes,int loop){unsigned i;assert(coun
  meta(&a,notes,loop);meta(&b,notes,loop);m[3]=&a;m[4]=&b;frequency[3]=frequency[4]=2;
  for(i=1;i<4;i++){f[i].token=(uint16_t)(i+1);f[i].cursor=0;if(i!=3)f[i].descendant=3;}
 }
-static int compare(float dt,int owner,int notify,int expect){c1agc14Step_t ro,no;c1agc14Context_t r={d,&t,m,frequency,oldn,oldf,&ro,owner,0},c={d,&t,m,frequency,newn,newf,&no,owner,0};int x,y,rf,nf;unsigned rv,nv;
+static int compare(float dt,int owner,int notify,int expect){c1agc14Step_t ro,no;c1agc14Context_t r={d,&t,m,frequency,oldn,oldf,&ro,owner,0,NULL},c={d,&t,m,frequency,newn,newf,&no,owner,0,NULL};int x,y,rf,nf;unsigned rv,nv;
  memcpy(oldn,n,sizeof(n));memcpy(newn,n,sizeof(n));memcpy(oldf,f,sizeof(f));memcpy(newf,f,sizeof(f));memset(&ro,0xab,sizeof(ro));memset(&no,0xab,sizeof(no));
- feclearexcept(FE_ALL_EXCEPT);validations=0;x=ReferenceInner(&r,dt,notify);rv=validations;rf=fetestexcept(FE_ALL_EXCEPT);
+ feclearexcept(FE_ALL_EXCEPT);validations=0;x=Ref_Inner(&r,dt,notify);rv=validations;rf=fetestexcept(FE_ALL_EXCEPT);
  feclearexcept(FE_ALL_EXCEPT);validations=0;y=C1AGC14_Inner(&c,dt,notify);nv=validations;nf=fetestexcept(FE_ALL_EXCEPT);
  assert(x==y&&r.ok==c.ok&&rf==nf&&nv<=rv&&!memcmp(oldn,newn,sizeof(n))&&!memcmp(oldf,newf,sizeof(f))&&!memcmp(&ro,&no,sizeof(ro)));
  if(expect>=0)assert(x==expect);
@@ -64,6 +71,7 @@ static int compare(float dt,int owner,int notify,int expect){c1agc14Step_t ro,no
  return x;
 }
 int main(void){unsigned i,j;unsigned long base,after;
+ (void)C1ClockExchange;(void)C1ClockDispose;
  setup(2078,16,0);base=oldChecks;after=newChecks;assert(compare(.1f,1,1,1));assert(oldChecks-base==5&&newChecks-after==2);
  /* Reuse is only inside an invocation; metadata changes at same address
   * must be rejected, including a resource with no active current weight. */

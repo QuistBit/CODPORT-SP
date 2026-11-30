@@ -21,7 +21,10 @@ extract() {
 }
 mkdir "$tmp/old" "$tmp/new"
 extract "$tmp/r40face.inc" "$tmp/old"
-extract "$src/g_cod1_actor_face_frame.inc" "$tmp/new"
+# This experiment injects writes into the private comparison copies of R45D.
+# Keep its two reference implementations reproducible after the ownership change.
+git show "a149786:$src/g_cod1_actor_face_frame.inc" > "$tmp/r45dface.inc"
+extract "$tmp/r45dface.inc" "$tmp/new"
 # At R45D1 the actual function bodies are byte-identical. Keep the old
 # fragments separate so future production changes are still tested.
 test "$(git hash-object "$tmp/old/face_core.inc")" = ca9944da0a41e954ad7599062a799125e9d6b4bc

@@ -22,7 +22,13 @@ typedef int (*cod1ActorFaceNoteCallback)(void*,cod1ActorFaceNote_t*);
 typedef struct {int selected,open,done,tick,poisoned,scripted,gameFrame;uint64_t runtime,catalog,identity,frame;cod1ActorLease_t lease;unsigned count,nextNote;cod1ActorFaceNote_t notes[COUNT];} C1FaceFrame;
 typedef struct {struct {int mounted;} turretMount;unsigned value;} cod1ActorRecord_t;
 typedef struct {unsigned value;} gentity_t;
-typedef struct {GscEntityRef owner;cod1ActorLease_t lease;C1GARecord saved,stage,baseline;C1FaceFrame frame;cod1ActorRecord_t*actor;gentity_t*entity;uint64_t epoch,faceRevision,scriptedRevision;int now;const GscEntityRef*borrowed;int(*current)(void*);void*ctx;} C1FaceFrameCall;
+typedef struct {GscEntityRef owner;cod1ActorLease_t lease;C1GARecord saved,stage;
+#ifdef AUTHORITATIVE_TREE
+ const C1GARecord *tree;uint64_t treeIdentity;
+#else
+ C1GARecord baseline;
+#endif
+ C1FaceFrame frame;cod1ActorRecord_t*actor;gentity_t*entity;uint64_t epoch,faceRevision,scriptedRevision;int now;const GscEntityRef*borrowed;int(*current)(void*);void*ctx;} C1FaceFrameCall;
 static C1GARecord cod1GenericActors[1];
 static C1FaceFrame cod1FaceFrames[1];
 static cod1ActorRecord_t cod1Actors[1];
@@ -63,8 +69,15 @@ static int ActorFaceReady(uint64_t e){return faceOK&&e==cod1EntityEpoch;}
 static int ActorScriptedReady(uint64_t e){return scriptedOK&&e==cod1EntityEpoch;}
 static int ActorFaceFrameClosure(const C1GARecord*r){return closureOK&&r->nodes&&r->notify&&r->names;}
 static int R242ExactATRBytesEqual(const void*a,const void*b,size_t n){return a&&b&&!memcmp(a,b,n);}
+#ifndef AUTHORITATIVE_TREE
 static int ActorGenericNamesEqual(const C1GARecord*a,const C1GARecord*b){return a&&b&&a->notify&&b->notify&&a->names&&b->names&&a->notify->nameCount<=C1GA_COUNT&&a->notify->nameCount==b->notify->nameCount&&R242ExactATRBytesEqual(a->names,b->names,(size_t)a->notify->nameCount*sizeof(*a->names));}
+#endif
 #include "face_core.inc"
+#ifdef AUTHORITATIVE_TREE
+static C1FaceFrameCall *ActorFaceFrameAcquire(const GscEntityRef *owner,int now,int(*current)(void*),void*ctx,int write){
+ return write?ActorFaceFrameEnter(owner,now,current,ctx):ActorFaceFrameRead(owner,now,current,ctx);
+}
+#endif
 #include "face_drain.inc"
 static void clearIdle(void){ActorClonePoolClear();
 #ifndef REFERENCE_R40
@@ -84,10 +97,11 @@ static void fresh(unsigned generation){C1GARecord*r=cod1GenericActors;C1FaceFram
  f->selected=f->open=f->done=f->scripted=1;f->count=COUNT;f->tick=100;f->frame=9;f->runtime=r->runtime;f->catalog=r->catalog;f->identity=r->notify->ownerIdentity;f->lease=r->lease;f->notes[0].ordinal=1;f->notes[1].ordinal=2;
 }
 static void setup(void){assert(!live);memset(&cod1GenericOperation,0,sizeof(cod1GenericOperation));memset(&level,0,sizeof(level));memset(cod1Actors,0,sizeof(cod1Actors));memset(g_entities,0,sizeof(g_entities));level.time=100;cod1EntityEpoch=cod1GenericEpoch=1;cod1FaceResources.revision=cod1ScriptedResources.revision=1;cod1EntityReady=leaseOK=faceOK=scriptedOK=closureOK=providerOK=1;failAt=0;providerCalls=callbackCalls=deliveryCalls=0;memset(accepted,0,sizeof(accepted));fresh(1);input=cod1GenericActors[0].lease.entity;}
-enum Action { NONE,REFUSE,NODE,NOTIFY,NAME,FRAME,ACTOR,ENTITY,BORROWED,LEASE,REVISION,FACE_REV,SCRIPT_REV,EPOCH,TIME,SPAWN,RESTART,FACE_READY,SCRIPT_READY,CANCEL,RESET,REPLACE,REENTER,CLOSURE };
+enum Action { NONE,REFUSE,NODE,NOTIFY,NAME,FRAME,ACTOR,ENTITY,BORROWED,LEASE,REVISION,FACE_REV,SCRIPT_REV,EPOCH,TIME,SPAWN,RESTART,FACE_READY,SCRIPT_READY,CANCEL,RESET,REPLACE,REENTER,CLOSURE,IDENTITY,RECYCLE };
 typedef struct {enum Action action;unsigned on;unsigned refuseDelivery,editPacket;enum Action deliveryAction;} Control;
 static int current(void*ctx);
 static int act(enum Action a,void*ctx){C1GARecord*r=cod1GenericActors;switch(a){
+ case IDENTITY:r->notify->ownerIdentity++;break;case RECYCLE:++r->lease.serial;++r->lease.entity.generation;break;
  case NONE:return 1;case REFUSE:return 0;case NODE:r->nodes[17].cycle++;break;case NOTIFY:r->notify->pending[23]++;break;case NAME:r->names[0].text[0]^=1;break;case FRAME:cod1FaceFrames[0].gameFrame++;break;case ACTOR:cod1Actors[0].value++;break;case ENTITY:g_entities[0].value++;break;case BORROWED:input.generation++;break;case LEASE:leaseOK=0;break;case REVISION:r->revision++;break;case FACE_REV:cod1FaceResources.revision++;break;case SCRIPT_REV:cod1ScriptedResources.revision++;break;case EPOCH:cod1GenericEpoch++;break;case TIME:level.time++;break;case SPAWN:level.spawning=1;break;case RESTART:level.restarted=1;break;case FACE_READY:faceOK=0;break;case SCRIPT_READY:scriptedOK=0;break;case CANCEL:cod1GenericOperation.cancelled=1;break;case RESET:case REPLACE:cod1GenericOperation.cancelled=1;ActorGenericFreeOwned(r);memset(r,0,sizeof(*r));memset(cod1FaceFrames,0,sizeof(cod1FaceFrames));clearIdle();if(a==REPLACE){++cod1FaceResources.revision;fresh(2);}break;case REENTER:assert(!ActorFaceFrameAcquire(&input,100,current,ctx,1));break;case CLOSURE:closureOK=0;break;
  }return 1;}
 static int current(void*ctx){Control*c=ctx;++callbackCalls;return callbackCalls==c->on?act(c->action,ctx):1;}
@@ -95,17 +109,55 @@ static int deliver(void*ctx,cod1ActorFaceNote_t*p){Control*c=ctx;unsigned ordina
 int main(void){unsigned a,w,checks=0;C1FaceFrameCall*c;C1FaceFrame next;Control q;
  /* Actual entry and fence under every independent mutation, read and write. */
  for(w=0;w<=1;w++)for(a=REFUSE;a<=REPLACE;a++){
+#ifdef AUTHORITATIVE_TREE
+  /* Raw writes to a file-private GAME allocation are the historical R45D3
+   * counterexample. Providers only receive requests, results and note packets. */
+  if(a==NODE||a==NOTIFY||a==NAME)continue;
+#endif
   setup();q=(Control){(enum Action)a,1,0,0,NONE};assert(!ActorFaceFrameAcquire(&input,100,current,&q,(int)w));assert(callbackCalls==1&&providerCalls==1);idle();destroy();checks++;
  }
  /* Successful entry followed by mutation at actual Commit callback. */
  for(a=REFUSE;a<=REPLACE;a++){
+#ifdef AUTHORITATIVE_TREE
+  /* Raw writes to a file-private GAME allocation are the historical R45D3
+   * counterexample. Providers only receive requests, results and note packets. */
+  if(a==NODE||a==NOTIFY||a==NAME)continue;
+#endif
   setup();q=(Control){(enum Action)a,2,0,0,NONE};c=ActorFaceFrameEnter(&input,100,current,&q);assert(c);next=c->frame;c->stage.nodes[5].cycle=99;assert(!ActorFaceFrameCommit(c,&next));if(a!=RESET&&a!=REPLACE)assert(cod1GenericActors[0].nodes[5].cycle==0);ActorFaceFrameLeave(c);destroy();checks++;
  }
  setup();q=(Control){REENTER,1,0,0,NONE};c=ActorFaceFrameEnter(&input,100,current,&q);assert(c&&providerCalls==2&&callbackCalls==1);next=c->frame;c->stage.nodes[5].cycle=99;assert(ActorFaceFrameCommit(c,&next));assert(cod1GenericActors[0].nodes[5].cycle==99&&cod1GenericActors[0].revision==11);ActorFaceFrameLeave(c);destroy();checks++;
  setup();q=(Control){CLOSURE,2,0,0,NONE};c=ActorFaceFrameEnter(&input,100,current,&q);assert(c);next=c->frame;assert(!ActorFaceFrameCommit(c,&next));ActorFaceFrameLeave(c);destroy();checks++;
  setup();q=(Control){0};providerOK=0;assert(!ActorFaceFrameEnter(&input,100,current,&q)&&providerCalls==1&&!callbackCalls);destroy();checks++;
  setup();q=(Control){0};failAt=allocations+1;assert(!ActorFaceFrameEnter(&input,100,current,&q)&&!callbackCalls);destroy();checks++;
+#ifdef AUTHORITATIVE_TREE
+ setup();q=(Control){0};{
+  unsigned before=allocations;
+  c=ActorFaceFrameRead(&input,100,current,&q);
+  assert(c&&c->tree==cod1GenericActors&&!c->stage.nodes&&allocations==before+1);
+  next=c->frame;
+  assert(ActorFaceFrameCommitMetadata(c,&next)&&allocations==before+1);
+  ActorFaceFrameLeave(c);assert(cod1GenericActors->revision==11);
+  failAt=allocations+1;
+  assert(!ActorFaceFrameEnter(&input,100,current,&q));
+  assert(cod1GenericActors->revision==11&&cod1GenericActors->nodes);
+  destroy();checks++;
+ }
+ setup();q=(Control){CLOSURE,2,0,0,NONE};
+ c=ActorFaceFrameRead(&input,100,current,&q);assert(c);next=c->frame;
+ assert(!ActorFaceFrameCommitMetadata(c,&next)&&cod1GenericActors->revision==10);
+ ActorFaceFrameLeave(c);destroy();checks++;
+ for(a=IDENTITY;a<=RECYCLE;a++){
+  setup();q=(Control){(enum Action)a,2,0,0,NONE};
+  c=ActorFaceFrameRead(&input,100,current,&q);assert(c);next=c->frame;
+  assert(!ActorFaceFrameCommitMetadata(c,&next)&&cod1GenericActors->revision==10);
+  ActorFaceFrameLeave(c);destroy();checks++;
+ }
+ setup();q=(Control){0};cod1GenericActors->revision=UINT64_MAX;
+ assert(!ActorFaceFrameRead(&input,100,current,&q)&&!callbackCalls);
+ destroy();checks++;
+#else
  setup();q=(Control){0};c=ActorFaceFrameAcquire(&input,100,current,&q,0);assert(c&&!c->stage.nodes&&c->baseline.nodes);ActorFaceFrameLeave(c);destroy();checks++;
+#endif
  /* Real receipt loop: second delivery or current refusal must not repeat first. */
  for(a=0;a<2;a++){
   setup();q=(Control){a?REFUSE:NONE,a?3:0,a?0:2,0,NONE};assert(!G_Cod1ActorFaceFrameDrain(&input,100,9,current,deliver,&q));assert(accepted[0]==1&&!accepted[1]&&cod1FaceFrames[0].nextNote==1&&!cod1FaceFrames[0].poisoned);q=(Control){0};assert(G_Cod1ActorFaceFrameDrain(&input,100,9,current,deliver,&q));assert(accepted[0]==1&&accepted[1]==1&&!cod1FaceFrames[0].count&&!cod1FaceFrames[0].open);destroy();checks++;
@@ -114,7 +166,7 @@ int main(void){unsigned a,w,checks=0;C1FaceFrameCall*c;C1FaceFrame next;Control 
  for(a=0;a<2;a++){
   setup();q=(Control){NONE,0,a?1:0,1,NONE};assert(!G_Cod1ActorFaceFrameDrain(&input,100,9,current,deliver,&q));assert(cod1FaceFrames[0].poisoned&&!cod1FaceFrames[0].open&&!cod1FaceFrames[0].count);q=(Control){0};assert(!G_Cod1ActorFaceFrameDrain(&input,100,9,current,deliver,&q)&&deliveryCalls==1);destroy();checks++;
  }
- setup();q=(Control){NONE,0,0,0,NODE};assert(!G_Cod1ActorFaceFrameDrain(&input,100,9,current,deliver,&q)&&cod1FaceFrames[0].poisoned);destroy();checks++;
+ setup();q=(Control){NONE,0,0,0,REVISION};assert(!G_Cod1ActorFaceFrameDrain(&input,100,9,current,deliver,&q)&&cod1FaceFrames[0].poisoned);destroy();checks++;
  setup();q=(Control){NONE,0,0,0,REPLACE};assert(!G_Cod1ActorFaceFrameDrain(&input,100,9,current,deliver,&q));assert(cod1FaceFrames[0].identity==2&&!cod1FaceFrames[0].poisoned);destroy();checks++;
  setup();q=(Control){0};assert(!G_Cod1ActorFaceFrameDrain(&input,100,8,current,deliver,&q)&&!deliveryCalls);destroy();checks++;
  printf("R45D1: %u callback/receipt scenarios PASS\n",checks);return 0;

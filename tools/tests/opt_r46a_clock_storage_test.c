@@ -15,7 +15,8 @@ typedef struct {uint16_t descendant;int16_t cursor;uint16_t token,clientType;} c
 typedef struct {unsigned count,first[C1AGF14_MAX],next[C1AGF14_MAX],order[C1AGF14_MAX];} c1agf14Topology_t;
 typedef struct {unsigned node,leaf;uint16_t notify,payload;} c1agc14Event_t;
 typedef struct {unsigned count,resume;float usedDt;c1agc14Event_t event[1024];} c1agc14Step_t;
-typedef struct {const c1agt14Definition_t*d;const c1agf14Topology_t*t;const c1anm14Metadata_t*const*m;const float*frequency;c1atl14Node_t*n;c1afl14State_t*f;c1agc14Step_t*out;int owner,ok;} c1agc14Context_t;
+typedef struct c1ClockChanges_s c1ClockChanges_t;
+typedef struct {const c1agt14Definition_t*d;const c1agf14Topology_t*t;const c1anm14Metadata_t*const*m;const float*frequency;c1atl14Node_t*n;c1afl14State_t*f;c1agc14Step_t*out;int owner,ok;c1ClockChanges_t*changes;} c1agc14Context_t;
 static int C1ANC14_Overlap(const void*a,size_t an,const void*b,size_t bn){uintptr_t x=(uintptr_t)a,y=(uintptr_t)b;return x<=y?y-x<an:x-y<bn;}
 #include "cod1_actor_clock_ranges46.h"
 static unsigned called;static int innerOK;

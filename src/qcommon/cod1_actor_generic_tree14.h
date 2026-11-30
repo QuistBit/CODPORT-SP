@@ -7,7 +7,9 @@
 #include "cod1_actor_tree_clock14.h"
 #include <stdlib.h>
 #include "cod1_actor_definition14.h"
-static int C1AGT14_ValidScalar(const c1agt14Definition_t*d,const c1atl14Node_t*n,unsigned count){
+static int C1AGT14_ValidScalar(const c1agt14Definition_t*d,const c1atl14Node_t*n,unsigned count);
+static int C1AGT14_ValidView(const c1agt14Definition_t*d,const c1atl14Node_t*n,unsigned count,
+ const c1atl14Node_t *(*read)(const void*,unsigned),const void *context){
  unsigned i,k,depth,children[4096];
  if(!d||!n||!count||count>4096||d[0].parent)return 0;
  {uintptr_t a=(uintptr_t)d,b=(uintptr_t)n;size_t da=count*sizeof(*d),nb=count*sizeof(*n);if(a<=b?b-a<da:a-b<nb)return 0;}
@@ -18,10 +20,14 @@ static int C1AGT14_ValidScalar(const c1agt14Definition_t*d,const c1atl14Node_t*n
   if(children[i]!=d[i].children)return 0;
   /* A future ancestor has not necessarily passed its own row validation yet. */
   for(k=i,depth=0;k;){if(k>=count||++depth>64)return 0;k=d[k].parent;}
-  if(!C1ATL14_Finite(n[i].phase)||n[i].phase<0||n[i].phase>1||!C1ATL14_Finite(n[i].oldPhase)||n[i].oldPhase<0||n[i].oldPhase>1||
-     !C1ATL14_Finite(n[i].remaining)||n[i].remaining<0||!C1ATL14_Finite(n[i].goalWeight)||n[i].goalWeight<0||n[i].goalWeight>1||
-     !C1ATL14_Finite(n[i].currentWeight)||n[i].currentWeight<0||n[i].currentWeight>1||!C1ATL14_Finite(n[i].rate)||n[i].rate<0||n[i].rate>100||n[i].cycle>65535||n[i].oldCycle>65535)return 0;
+  const c1atl14Node_t *node=read?read(context,i):n+i;
+  if(!C1ATL14_Finite(node->phase)||node->phase<0||node->phase>1||!C1ATL14_Finite(node->oldPhase)||node->oldPhase<0||node->oldPhase>1||
+     !C1ATL14_Finite(node->remaining)||node->remaining<0||!C1ATL14_Finite(node->goalWeight)||node->goalWeight<0||node->goalWeight>1||
+     !C1ATL14_Finite(node->currentWeight)||node->currentWeight<0||node->currentWeight>1||!C1ATL14_Finite(node->rate)||node->rate<0||node->rate>100||node->cycle>65535||node->oldCycle>65535)return 0;
  }return 1;
+}
+static int C1AGT14_ValidScalar(const c1agt14Definition_t*d,const c1atl14Node_t*n,unsigned count){
+ return C1AGT14_ValidView(d,n,count,NULL,NULL);
 }
 /* Exact per-thread topology proof. Compare the complete definition bytes
  * on each call, and validate every live node on each call. Exceptional IEEE

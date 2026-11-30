@@ -10,11 +10,11 @@ typedef struct {
 typedef struct {
     GscEntityRef owner;cod1ActorLease_t lease;C1GARecord generic;
     cod1ActorRecord_t actor;gentity_t entity;C1TRecord gun;C1TARecord mg;
-    c1atl14Node_t original[C1GA_COUNT],working[C1GA_COUNT];
+    unsigned char mgCell[C1GA_COUNT];
     C1ActorRootOrderScratch scratch;
     unsigned mgMap[2][25],source[128],leafSource[82],count,leaves;
     c1arc14Node_t nodes[128];const c1ar14Root_t *roots[82];const c1ab14Clip_t *bodies[82];
-    uint64_t epoch,receipt,lookRevision,faceRevision,scriptedRevision;int now,gunIndex;
+    uint64_t epoch,receipt,lookRevision,faceRevision,scriptedRevision,treeIdentity;int now,gunIndex;
 } C1ActorCurrentRoot;
 static const c1ago14Prepared_t *ActorCurrentRootPrepared(void) {
     return cod1EntityActive&&cod1EntityEpoch==cod1GenericEpoch&&
@@ -28,17 +28,24 @@ static int ActorCurrentRootOrder(C1ActorRootOrderScratch *v) {
                     v->first,v->next,v->order,&v->frontier))return 1;
     return C1AGO14_Build(cod1GenericDefinitions,C1GA_COUNT,v->first,v->next,v->order,&v->frontier);
 }
-/* The immutable actor snapshot is also the ordinary read-only projection.
- * The reserved writable overlay is populated only for a mounted actor. */
-static const c1atl14Node_t *ActorCurrentRootNodes(const C1ActorCurrentRoot *v) {
-    return v->actor.turretMount.mounted?v->working:v->original;
+/* Only the mounted turret overrides clock rows. Its captured actorTree
+ * already holds the complete 50 numeric cells, indexed by source ordinal.
+ * No projected state is written to the actor or exposed across callbacks. */
+static const c1atl14Node_t *ActorCurrentRootNode(const void *context,unsigned ordinal){
+    const C1ActorCurrentRoot *v=context;
+    unsigned slot=v->mgCell[ordinal];
+    if(slot){unsigned cell=slot-1;return &v->mg.actorTree[cell/25].node[cell%25];}
+    return v->generic.nodes+ordinal;
 }
-static int ActorCurrentRootPrepareNodes(C1ActorCurrentRoot *v) {
+static int ActorCurrentRootPrepareNodes(C1ActorCurrentRoot *v){
     unsigned t,j;
     if(!v->actor.turretMount.mounted)return 1;
     if(v->gunIndex<0||!v->mg.used||v->mg.selected<0)return 0;
-    memcpy(v->working,v->original,sizeof(v->working));
-    for(t=0;t<2;t++)for(j=0;j<25;j++)v->working[v->mgMap[t][j]]=v->mg.actorTree[t].node[j];
+    for(t=0;t<2;t++)for(j=0;j<25;j++){
+        unsigned ordinal=v->mgMap[t][j];
+        if(ordinal>=C1GA_COUNT)return 0;
+        v->mgCell[ordinal]=(unsigned char)(1+t*25+j);
+    }
     return 1;
 }
 static int ActorCurrentRootResource(const C1ActorCurrentRoot *v,unsigned ordinal,
@@ -59,11 +66,11 @@ static int ActorCurrentRootResource(const C1ActorCurrentRoot *v,unsigned ordinal
         (*root)->intervals==(*root)->frames-1+((*root)->flags&1u)&&(*root)->fps&&(*root)->fps<=120;
 }
 static int ActorCurrentRootCollect(C1ActorCurrentRoot *v,unsigned source,int parent,unsigned depth,
-    const int *first,const int *next,const unsigned *order,const c1atl14Node_t *projection) {
+    const int *first,const int *next,const unsigned *order) {
     const c1atl14Node_t *live;const c1ar14Root_t *root;const c1ab14Clip_t *body;
     c1arc14Node_t *n;unsigned here,leaf;int child;
     if(source>=C1GA_COUNT||depth>32||v->count>=128)return 0;
-    here=v->count++;n=v->nodes+here;memset(n,0,sizeof(*n));live=projection+source;
+    here=v->count++;n=v->nodes+here;memset(n,0,sizeof(*n));live=ActorCurrentRootNode(v,source);
     v->source[here]=source;n->ordinal=order[source];n->parent=parent;n->leaf=-1;
     n->definition_children=cod1GenericDefinitions[source].children;
     n->phase=live->phase;n->goalWeight=live->goalWeight;n->currentWeight=live->currentWeight;
@@ -85,8 +92,8 @@ static int ActorCurrentRootCollect(C1ActorCurrentRoot *v,unsigned source,int par
     for(child=first[source];child>=0;child=next[child]){
         /* Exhaustively inspect EVERY actual definition child. Omit only its
          * genuine zero goal; unknown positive resources are never an identity. */
-        if(projection[child].goalWeight>0&&
-           !ActorCurrentRootCollect(v,(unsigned)child,(int)here,depth+1,first,next,order,projection))return 0;
+        if(ActorCurrentRootNode(v,(unsigned)child)->goalWeight>0&&
+           !ActorCurrentRootCollect(v,(unsigned)child,(int)here,depth+1,first,next,order))return 0;
     }
     return 1;
 }
@@ -95,10 +102,9 @@ static int ActorCurrentRootCollect(C1ActorCurrentRoot *v,unsigned source,int par
  * neither the topology pointer nor a view is stored in the stage. */
 static int ActorCurrentRootProject(C1ActorCurrentRoot *v,unsigned source) {
     const c1ago14Prepared_t *p=ActorCurrentRootPrepared();
-    const c1atl14Node_t *projection=ActorCurrentRootNodes(v);
-    if(p)return ActorCurrentRootCollect(v,source,-1,0,p->first,p->next,p->order,projection);
+    if(p)return ActorCurrentRootCollect(v,source,-1,0,p->first,p->next,p->order);
     if(!ActorCurrentRootOrder(&v->scratch))return 0;
-    return ActorCurrentRootCollect(v,source,-1,0,v->scratch.first,v->scratch.next,v->scratch.order,projection);
+    return ActorCurrentRootCollect(v,source,-1,0,v->scratch.first,v->scratch.next,v->scratch.order);
 }
 static int ActorCurrentRootFence(const C1ActorCurrentRoot *v,const GscEntityRef *input) {
     cod1ActorLease_t lease;
@@ -108,8 +114,7 @@ static int ActorCurrentRootFence(const C1ActorCurrentRoot *v,const GscEntityRef 
         v->faceRevision==cod1FaceResources.revision&&v->scriptedRevision==cod1ScriptedResources.revision&&cod1EntityReady&&!level.spawning&&!level.restarted&&
         !memcmp(input,&v->owner,sizeof(v->owner))&&ActorGoalLease(&v->owner,&lease)&&
         !memcmp(&lease,&v->lease,sizeof(lease))&&
-        !memcmp(&v->generic,cod1GenericActors+lease.actorIndex,sizeof(v->generic))&&
-        !memcmp(v->original,v->generic.nodes,sizeof(v->original))&&
+        ActorGenericReadOwnerCurrent(cod1GenericActors+lease.actorIndex,&v->generic,v->treeIdentity)&&
         !memcmp(&v->actor,cod1Actors+lease.actorIndex,sizeof(v->actor))&&
         !memcmp(&v->entity,g_entities+v->owner.slot,sizeof(v->entity))&&
         ActorGenericRootMGCurrent(&v->owner,v->gunIndex,&v->gun,&v->mg,v->now)&&
@@ -130,22 +135,24 @@ int G_Cod1ActorRootCurrent(const GscEntityRef *input,int now,unsigned sourceOrdi
     v->owner=*input;v->lease=lease;v->now=now;v->epoch=cod1EntityEpoch;v->receipt=cod1GenericReceipt;
     v->lookRevision=cod1GenericLookRevision;v->faceRevision=cod1FaceResources.revision;v->scriptedRevision=cod1ScriptedResources.revision;v->gunIndex=-1;
     v->generic=cod1GenericActors[lease.actorIndex];
-    if(v->generic.tick!=now||!v->generic.nodes||!v->generic.runtime||!v->generic.catalog||
+    if(v->generic.tick!=now||!v->generic.nodes||!v->generic.notify||!v->generic.runtime||!v->generic.catalog||
        !ActorGenericMGMap(v->mgMap)||!TurretAnimationBanks()||
        cod1GenericLookEpoch!=v->epoch||!C1AUT14_Ready(&cod1GenericUnmountedBank))goto done;
     v->actor=cod1Actors[lease.actorIndex];v->entity=g_entities[v->owner.slot];
-    memcpy(v->original,v->generic.nodes,sizeof(v->original));
+    v->treeIdentity=v->generic.notify->ownerIdentity;
     for(i=0;i<C1T_CAPACITY;i++)if(cod1Turrets[i].used&&ActorRefEqual(&cod1Turrets[i].actor,&v->owner)){
         if(v->gunIndex>=0)goto done;v->gunIndex=(int)i;v->gun=cod1Turrets[i];v->mg=cod1TurretAnimations[i];
     }
     if(!ActorGenericRootMGCurrent(&v->owner,v->gunIndex,&v->gun,&v->mg,now))goto done;
     if(!ActorCurrentRootPrepareNodes(v))goto done;
     if(!cod1GenericDefinitions[sourceOrdinal].children&&
-       !(ActorCurrentRootNodes(v)[sourceOrdinal].goalWeight>0))goto done;
+       !(ActorCurrentRootNode(v,sourceOrdinal)->goalWeight>0))goto done;
     cod1GenericOperation.busy=1;cod1GenericOperation.cancelled=0;
     cod1GenericOperation.stage=v;cod1GenericOperation.bytes=sizeof(*v);
     if(current(context)!=1||!ActorCurrentRootFence(v,input)||
-       !C1AGT14_Valid(cod1GenericDefinitions,ActorCurrentRootNodes(v),C1GA_COUNT)||
+       !(v->actor.turretMount.mounted?
+         C1AGT14_ValidView(cod1GenericDefinitions,v->generic.nodes,C1GA_COUNT,ActorCurrentRootNode,v):
+         C1AGT14_Valid(cod1GenericDefinitions,v->generic.nodes,C1GA_COUNT))||
        !ActorCurrentRootProject(v,sourceOrdinal)||
        !C1ARC14_Current(v->roots,v->leaves,v->nodes,v->count,0,&result))goto unlock;
     if(current(context)!=1||!ActorCurrentRootFence(v,input))goto unlock;

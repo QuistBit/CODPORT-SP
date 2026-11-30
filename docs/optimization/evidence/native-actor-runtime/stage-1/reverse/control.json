@@ -1,0 +1,223 @@
+{
+  "run": "reverse-control",
+  "maps": [
+    "training"
+  ],
+  "log_sha256": "f67ac851a651b166e7ef52a8079e903c3a57b57eb66b4c1b6c6f7ac93ea2ad29",
+  "modules": {
+    "cgamex86.dll": "1fa924d21e03a3d4a4ed1c1059c5797d9f55f0495b4aa2a422f32fea75f2268c",
+    "qagamex86.dll": "d82cdd14a4cd0804e123efe2b87261bac5ae895369f91be3277e2998d35977ae",
+    "uix86.dll": "aacfee50ec38f9497b85f2bd9956e2c7f27381a24c86028117a2264e32058ded",
+    "WolfSP.exe": "6307ab039ff77af1930b47adad049fc618b37da8e7751f94757f6ab7fca1d045"
+  },
+  "images": {
+    "traversal_course_exit.jpg": {
+      "size": [
+        640,
+        480
+      ],
+      "luma_stddev": 45.0
+    }
+  },
+  "intervals": {
+    "before_m1": {
+      "logical_ms": [
+        15650,
+        128050
+      ],
+      "server_active_ms": {
+        "n": 2249,
+        "mean": 14.83498,
+        "p95": 25.3252,
+        "p99": 34.9622,
+        "max": 52.2794,
+        "threshold": 2,
+        "over": 2224
+      },
+      "server_with_idle_ms": {
+        "n": 2249,
+        "mean": 15.07867,
+        "p95": 25.5682,
+        "p99": 35.1664,
+        "max": 52.5425,
+        "threshold": 2,
+        "over": 2233
+      },
+      "publication_ms": {
+        "n": 2249,
+        "mean": 0.16044,
+        "p95": 0.2286,
+        "p99": 0.398,
+        "max": 0.7333
+      },
+      "split": 2093,
+      "inclusive_stages": {
+        "native": {
+          "ticks": 2245,
+          "mean": 8.0161,
+          "max": 44.2014
+        },
+        "course": {
+          "ticks": 2245,
+          "mean": 4.08581,
+          "max": 43.0087
+        },
+        "vm_current": {
+          "ticks": 2245,
+          "mean": 2.55252,
+          "max": 19.5326
+        },
+        "vm_exclusive": {
+          "ticks": 2245,
+          "mean": 0.19561,
+          "max": 11.9034
+        },
+        "native_other": {
+          "ticks": 2245,
+          "mean": 1.15114,
+          "max": 19.8648
+        },
+        "actors": {
+          "ticks": 2245,
+          "mean": 5.41592,
+          "max": 35.073
+        },
+        "game": {
+          "ticks": 2245,
+          "mean": 14.50275,
+          "max": 52.2575
+        },
+        "gsc": {
+          "ticks": 2245,
+          "mean": 14.43355,
+          "max": 52.1687
+        },
+        "entities": {
+          "ticks": 2245,
+          "mean": 0.04364,
+          "max": 0.5475
+        },
+        "ai": {
+          "ticks": 2245,
+          "mean": 0.01404,
+          "max": 0.7383
+        },
+        "game_post": {
+          "ticks": 2245,
+          "mean": 0.00294,
+          "max": 0.0919
+        },
+        "bucket_admit": {
+          "ticks": 1885,
+          "mean": 0.00088,
+          "max": 0.0168
+        },
+        "bucket_vm": {
+          "ticks": 1885,
+          "mean": 3.50357,
+          "max": 39.6224
+        },
+        "bucket_post": {
+          "ticks": 1885,
+          "mean": 0.00185,
+          "max": 0.2777
+        }
+      },
+      "render_frametime_ms": {
+        "n": 6522,
+        "mean": 17.23239,
+        "p95": 19.7368,
+        "p99": 27.7422,
+        "max": 170.9083,
+        "threshold": 16.666666666666668,
+        "over": 3827
+      },
+      "render_fps": 58.03,
+      "continuous_sv_entry_ms": {
+        "n": 8616,
+        "mean": 4.0233,
+        "p95": 11.8777,
+        "p99": 17.695,
+        "max": 119.8891
+      },
+      "main_thread_segment_ms": {
+        "n": 13042,
+        "mean": 4.94847,
+        "p95": 14.0462,
+        "p99": 19.9636,
+        "max": 157.6651
+      },
+      "sampled_memory_mib": {
+        "working_set": {
+          "n": 419,
+          "mean": 670.95834,
+          "p95": 687.73047,
+          "p99": 687.79688,
+          "max": 687.80469
+        },
+        "private": {
+          "n": 419,
+          "mean": 865.94142,
+          "p95": 881.05078,
+          "p99": 881.05078,
+          "max": 881.05078
+        }
+      },
+      "sampled_cpu_percent_of_machine": {
+        "overall": 29.46,
+        "game": 12.68,
+        "rest": 16.78
+      }
+    }
+  },
+  "sv_spawn_ms": [
+    3443.204
+  ],
+  "trace_records": 57038,
+  "memory_samples": 600,
+  "from_process_start_ms": {
+    "training": 1088.3,
+    "here": 45242.42,
+    "m1": 157551.95
+  },
+  "qpc_frequency": 10000000,
+  "qpc_memory_markers_ns": {
+    "training": 170789592513700,
+    "here": 170833746639400,
+    "m1": 170946056169000
+  },
+  "process_start_qpc_ns": 170788504214600,
+  "settings": {
+    "fs_game": "main",
+    "r_fullscreen": "0",
+    "r_mode": "3",
+    "r_ignorehwgamma": "1",
+    "sys_cpuMHz": "3000",
+    "vm_game": "0",
+    "vm_cgame": "0",
+    "vm_ui": "0",
+    "com_introplayed": "1",
+    "com_maxfps": "60",
+    "r_smp": "1",
+    "r_swapInterval": "0",
+    "com_multithreading": "1",
+    "com_workerThreads": "-1",
+    "com_asyncLog": "1",
+    "sv_framerate_smoothing": "1",
+    "cl_freelook": "1",
+    "cg_debugEvents": "0",
+    "r_cod1StaticLighting": "1",
+    "cg_footsteps": "1",
+    "r_cod1EfxShaders": "1",
+    "dmflags": "0",
+    "developer": "1",
+    "logfile": "2",
+    "g_cod1GscStackVm": "1",
+    "g_cod1FrameProfile": "1",
+    "sv_gscTickProfile": "1"
+  },
+  "runtime_settings": {
+    "g_debugMove": 0
+  },
+  "original_voice_client_ack": false
+}

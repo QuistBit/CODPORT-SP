@@ -4,11 +4,11 @@ static int ActorSourcePoseSample(const GscEntityRef*input,int now,c1asp14Packet_
  uint64_t profileStart=0,profileEpoch=0;unsigned profileOwner=0,profileLadder=0;
  if(!input||!out||!current||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),NULL,0)||ActorGenericPrivate(out,sizeof(*out)))return 0;
  profileEpoch=cod1EntityEpoch;profileOwner=input->slot;profileStart=ActorProfileStart31();
- c=ActorFaceFrameAcquire(input,now,current,ctx,0);if(!c){if(profileStart)ActorProfileFinish31(1,profileStart,profileEpoch,now,profileOwner,0,0,0,0,0);return 0;}
+ c=ActorFaceFrameRead(input,now,current,ctx);if(!c){if(profileStart)ActorProfileFinish31(1,profileStart,profileEpoch,now,profileOwner,0,0,0,0,0);return 0;}
  jumper=TrainingJumperAllocation(input);if(jumper)jumpRevision=cod1JumperResources.revision;
  if(!c->frame.scripted||c->saved.tick!=now||
-    !(jumper?ActorFaceFrameClosure(&c->baseline):ActorLocomotionClosure(&c->baseline)))goto done;
- if(!C1ASP14_CollectDecoded(cod1GenericDefinitions,c->baseline.nodes,C1GA_COUNT,&packet,&decoded))goto done;
+    !(jumper?ActorFaceFrameClosure(c->tree):ActorLocomotionClosure(c->tree)))goto done;
+ if(!C1ASP14_CollectDecoded(cod1GenericDefinitions,c->tree->nodes,C1GA_COUNT,&packet,&decoded))goto done;
  for(i=0;i<decoded.leaves;i++){
   unsigned resource=decoded.resource[i],source=c1asp14Source[resource];
   if(strcmp(cod1GenericNames[source].name,c1asp14Name[resource]))goto done;
@@ -16,7 +16,7 @@ static int ActorSourcePoseSample(const GscEntityRef*input,int now,c1asp14Packet_
   else if(!ActorLocomotionBody(source)||!ActorLocomotionRoot(source))goto done;
  }
  if(!ActorPronePosePacket(c->actor,now,packet.controller))goto done;
- if(current(ctx)!=1||!ActorFaceFrameFence(c)||
+ if(!ActorFaceFrameReadCurrent(c)||
     (jumper&&(!TrainingJumperAllocation(input)||!ActorJumperReady(c->epoch)||cod1JumperResources.revision!=jumpRevision)))goto done;
  *out=packet;ok=1;
 done:ActorFaceFrameLeave(c);

@@ -31,7 +31,7 @@ typedef struct {
  cod1ActorRecord_t actorBefore;
  gentity_t entityBefore;
  C1GARecord genericBefore;
- c1atl14Node_t *nodesBefore;
+ uint64_t treeOwnerIdentity;
  cod1ActorModelComposition_t composition;
  float origin[3],angles[3],weights[98],phases[2][21];
  int now;
@@ -66,7 +66,7 @@ static int ActorFaceTagPrivate(const void *p,size_t n){
  ActorOverlap(p,n,&cod1FaceTagOperation,sizeof(cod1FaceTagOperation)))return 1;
  for(r=cod1FaceTagResources;r;r=r->next)if(ActorOverlap(p,n,r,sizeof(*r))||ActorFaceTagResourcePrivate(p,n,r->full))return 1;
  if(!c)return 0;
- if(ActorOverlap(p,n,c,sizeof(*c))||ActorOverlap(p,n,c->stageResource,sizeof(*c->stageResource))||ActorOverlap(p,n,c->nodesBefore,C1GA_COUNT*sizeof(*c->nodesBefore))||
+ if(ActorOverlap(p,n,c,sizeof(*c))||ActorOverlap(p,n,c->stageResource,sizeof(*c->stageResource))||
  ActorOverlap(p,n,c->readBuffer,c->readBytes)||ActorFaceTagResourcePrivate(p,n,c->stageFull))return 1;
  for(i=0;i<8;i++)if(ActorOverlap(p,n,c->models[i],c->modelBytes[i])||ActorOverlap(p,n,c->parts[i],c->partBytes[i]))return 1;
  return 0;
@@ -106,8 +106,7 @@ static int ActorFaceTagCurrent(const C1FActorTagCall *c){
  return !a->turretMount.mounted&&a->dobj.present&&!a->dobj.busy&&!a->dobj.summary.skippedCount&&
  a->dobj.summary.modelCount==c->composition.descriptorCount&&
  R242ExactATRBytesEqual(a,&c->actorBefore,sizeof(*a))&&R242ExactATRBytesEqual(g_entities+c->actor.slot,&c->entityBefore,sizeof(c->entityBefore))&&
- !memcmp(g,&c->genericBefore,sizeof(*g))&&c->nodesBefore&&g->nodes&&
- R242ExactATRBytesEqual(g->nodes,c->nodesBefore,C1GA_COUNT*sizeof(*g->nodes));
+ ActorGenericReadOwnerCurrent(g,&c->genericBefore,c->treeOwnerIdentity);
 }
 static int ActorFaceTagFence(C1FActorTagCall *c){
  return ActorFaceTagCurrent(c)&&c->current(c->context)==1&&ActorFaceTagCurrent(c);
@@ -181,14 +180,13 @@ int G_Cod1ActorFaceTagMatrix(const GscEntityRef *actor,const char *name,int now,
  if(!ActorGoalLease(actor,&c->lease)||cod1Actors[c->lease.actorIndex].turretMount.mounted)goto done;
  c->scripted=ActorScriptedClockSelected(c->lease.actorIndex);
  c->actorBefore=cod1Actors[c->lease.actorIndex];c->entityBefore=g_entities[actor->slot];c->genericBefore=cod1GenericActors[c->lease.actorIndex];
- if(!c->genericBefore.used||!c->genericBefore.nodes)goto done;
+ if(!c->genericBefore.used||!c->genericBefore.nodes||!c->genericBefore.notify)goto done;
+ c->treeOwnerIdentity=c->genericBefore.notify->ownerIdentity;
  c->jumper=c->scripted&&TrainingJumperAllocation(actor);
  if(c->jumper)c->jumperRevision=cod1JumperResources.revision;
  c->sourcePose=c->scripted?(c->jumper?ActorJumperSourceTagSelected(&c->genericBefore):ActorSourcePoseSelection(&c->genericBefore)):0;
  if(c->sourcePose<0)goto done;
  if(c->sourcePose){c->sourceRevision=ActorSourceTagRevision(actor->epoch);if(!c->sourceRevision||c->genericBefore.tick!=now)goto done;}
- c->nodesBefore=malloc(C1GA_COUNT*sizeof(*c->nodesBefore));if(!c->nodesBefore)goto done;
- memcpy(c->nodesBefore,c->genericBefore.nodes,C1GA_COUNT*sizeof(*c->nodesBefore));
  c->composition=c->actorBefore.modelComposition;memcpy(c->origin,c->entityBefore.r.currentOrigin,12);memcpy(c->angles,c->entityBefore.r.currentAngles,12);
  cod1FaceTagOperation=c;cod1FaceTagBusy=c->actor.epoch;
  if(!c->sourcePose){
@@ -209,10 +207,10 @@ int G_Cod1ActorFaceTagMatrix(const GscEntityRef *actor,const char *name,int now,
  if(!ActorFaceTagFence(c)||!ActorGoalBuffers(actor,sizeof(*actor),out,64,NULL,0)||
  !ActorGoalBuffers(name,strlen(c->copiedName)+1,out,64,NULL,0)||ActorFaceTagPrivate(out,64))goto done;
  memcpy(out,matrix,64);ok=1;
- if(c->sourcePose&&c->jumper&&g_debugMove.integer>1)G_Printf("[386 jumper eye] owner=%u/%u tick=%d tag=%s phase=%.6f jumpWeight=%.6f runWeight=%.6f xyz=%.6f %.6f %.6f\n",c->actor.slot,c->actor.generation,now,c->copiedName,c->nodesBefore[892].phase,c->nodesBefore[892].currentWeight,c->nodesBefore[164].currentWeight,matrix[12],matrix[13],matrix[14]);
+ if(c->sourcePose&&c->jumper&&g_debugMove.integer>1)G_Printf("[386 jumper eye] owner=%u/%u tick=%d tag=%s phase=%.6f jumpWeight=%.6f runWeight=%.6f xyz=%.6f %.6f %.6f\n",c->actor.slot,c->actor.generation,now,c->copiedName,c->genericBefore.nodes[892].phase,c->genericBefore.nodes[892].currentWeight,c->genericBefore.nodes[164].currentWeight,matrix[12],matrix[13],matrix[14]);
  if(c->sourcePose&&g_debugMove.integer>1)G_Printf("[379 source tag] owner=%u tick=%d tag=%s source_clock=1 xyz=%.6f %.6f %.6f\n",c->actor.slot,now,c->copiedName,matrix[12],matrix[13],matrix[14]);
 done:
- if(c){for(i=0;i<8;i++){free(c->models[i]);free(c->parts[i]);}C1AD14_Free(c->stageFull);free(c->stageResource);free(c->nodesBefore);
+ if(c){for(i=0;i<8;i++){free(c->models[i]);free(c->parts[i]);}C1AD14_Free(c->stageFull);free(c->stageResource);
  if(cod1FaceTagOperation==c){cod1FaceTagOperation=NULL;if(cod1FaceTagBusy==c->actor.epoch)cod1FaceTagBusy=0;}free(c);}
  return ok;
 }

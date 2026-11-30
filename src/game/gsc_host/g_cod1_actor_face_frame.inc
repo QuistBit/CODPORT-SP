@@ -18,7 +18,7 @@ typedef struct {
  unsigned scriptedCount,scriptedSource[32],scriptedNative[32];int scriptedParent[32];
  cod1ActorFaceNote_t notes[C1ANC14_MAX_NOTES];
 } C1FaceFrame;
-static int ActorLocomotionFrameAdvance(C1GARecord*,C1FaceFrame*,float);
+static int ActorLocomotionFrameAdvance(const C1GARecord*,C1FaceFrame*,float,c1ClockChanges_t*);
 static C1FaceFrame cod1FaceFrames[COD1_ACTOR_CAPACITY];
 #if defined(_MSC_VER) && defined(_M_IX86) && _M_IX86_FP >= 2
 #include <emmintrin.h>
@@ -88,7 +88,7 @@ static void ActorFaceFrameRetire(uint32_t index,const GscEntityRef*owner){
 }
 static int ActorFaceClockSelected(unsigned index){return index<COD1_ACTOR_CAPACITY&&cod1FaceFrames[index].selected;}
 static int ActorScriptedClockSelected(unsigned index){return ActorFaceClockSelected(index)&&cod1FaceFrames[index].scripted;}
-static int ActorScriptedFrameAdvance(C1GARecord*,C1FaceFrame*,float);
+static int ActorScriptedFrameAdvance(const C1GARecord*,C1FaceFrame*,float,c1ClockChanges_t*);
 static int MoodyIdleTree(const C1GARecord*);
 static int MoodyNamedIdle(const C1GARecord*);
 static int MoodyStopped(const C1GARecord*);
@@ -251,60 +251,119 @@ static int ActorFaceFrameClosure(const C1GARecord*r){
  return ok;
 }
 typedef struct {
- GscEntityRef owner;cod1ActorLease_t lease;C1GARecord saved,stage,baseline;
+ GscEntityRef owner;cod1ActorLease_t lease;C1GARecord saved,stage;
+ const C1GARecord *tree; uint64_t treeIdentity;
  C1FaceFrame frame;cod1ActorRecord_t*actor;gentity_t*entity;
  uint64_t epoch,faceRevision,scriptedRevision;int now;const GscEntityRef*borrowed;int(*current)(void*);void*ctx;
 } C1FaceFrameCall;
 #include "g_cod1_face_frame_workspace45.h"
 static C1FaceFrameCall*cod1FaceFrameOperation;
-static int ActorFaceFramePrivate(const void*p,size_t n){C1FaceFrameCall*c=cod1FaceFrameOperation;
+/* Only cod1GenericActors owns the published tree. A synchronous reader borrows
+ * it until the next host callback. Storage is private to GAME. Retirement and
+ * map reset cancel the operation before releasing storage; no borrowed pointer
+ * may be dereferenced after a callback until the lease has been checked. */
+static int ActorFaceFramePrivate(const void *p,size_t n){
 #if defined(_MSC_VER) && defined(_M_IX86) && _M_IX86_FP >= 2
  if(ActorOverlap(p,n,&faceTopology,sizeof(faceTopology)))return 1;
 #endif
- if(ActorOverlap(p,n,cod1FaceFrames,sizeof(cod1FaceFrames))||ActorOverlap(p,n,&cod1FaceFrameOperation,sizeof(cod1FaceFrameOperation)))return 1;
- if(ActorFaceFrameWorkspacePrivate(p,n))return 1;
- return c&&(ActorOverlap(p,n,c->baseline.nodes,c->baseline.nodes?C1GA_COUNT*sizeof(*c->baseline.nodes):0)||ActorGenericNamesPrivate(p,n,&c->baseline)||ActorOverlap(p,n,c->baseline.notify,c->baseline.notify?sizeof(*c->baseline.notify):0));
+ return ActorOverlap(p,n,cod1FaceFrames,sizeof(cod1FaceFrames)) ||
+        ActorOverlap(p,n,&cod1FaceFrameOperation,sizeof(cod1FaceFrameOperation)) ||
+        ActorFaceFrameWorkspacePrivate(p,n);
 }
-static int ActorFaceFrameFence(C1FaceFrameCall*c){
- cod1ActorLease_t after;C1GARecord*r=cod1GenericActors+c->lease.actorIndex;
- return !cod1GenericOperation.cancelled&&c->now==level.time&&c->epoch==cod1EntityEpoch&&c->epoch==cod1GenericEpoch&&cod1EntityReady&&!level.spawning&&!level.restarted&&ActorFaceReady(c->epoch)&&c->faceRevision==cod1FaceResources.revision&&c->scriptedRevision==cod1ScriptedResources.revision&&(!c->frame.scripted||ActorScriptedReady(c->epoch))&&
-  !memcmp(c->borrowed,&c->owner,sizeof(c->owner))&&ActorGoalLease(&c->owner,&after)&&!memcmp(&c->lease,&after,sizeof(after))&&
-  !memcmp(r,&c->saved,sizeof(c->saved))&&R242ExactATRBytesEqual(r->nodes,c->baseline.nodes,C1GA_COUNT*sizeof(*r->nodes))&&R242ExactATRBytesEqual(r->notify,c->baseline.notify,sizeof(*r->notify))&&ActorGenericNamesEqual(r,&c->baseline)&&
-  R242ExactATRBytesEqual(cod1FaceFrames+c->lease.actorIndex,&c->frame,sizeof(c->frame))&&
-  R242ExactATRBytesEqual(cod1Actors+c->lease.actorIndex,c->actor,sizeof(*c->actor))&&R242ExactATRBytesEqual(g_entities+c->owner.slot,c->entity,sizeof(*c->entity));
+static int ActorFaceFrameFence(C1FaceFrameCall *c){
+ cod1ActorLease_t after;
+ const C1GARecord *r=c->tree;
+ if(cod1FaceFrameOperation!=c || cod1GenericOperation.cancelled ||
+    c->now!=level.time || c->epoch!=cod1EntityEpoch || c->epoch!=cod1GenericEpoch ||
+    !cod1EntityReady || level.spawning || level.restarted || !ActorFaceReady(c->epoch) ||
+    c->faceRevision!=cod1FaceResources.revision || c->scriptedRevision!=cod1ScriptedResources.revision ||
+    (c->frame.scripted&&!ActorScriptedReady(c->epoch)))return 0;
+ if(memcmp(c->borrowed,&c->owner,sizeof(c->owner)) ||
+    !ActorGoalLease(&c->owner,&after) || memcmp(&c->lease,&after,sizeof(after)))return 0;
+ /* The header holds the revision, allocation, runtime, catalog and pointers.
+  * Only inspect the pointed-to identity after checking cancellation and header. */
+ return !memcmp(r,&c->saved,sizeof(c->saved)) && r->notify->ownerIdentity==c->treeIdentity &&
+        R242ExactATRBytesEqual(cod1FaceFrames+c->lease.actorIndex,&c->frame,sizeof(c->frame)) &&
+        R242ExactATRBytesEqual(cod1Actors+c->lease.actorIndex,c->actor,sizeof(*c->actor)) &&
+        R242ExactATRBytesEqual(g_entities+c->owner.slot,c->entity,sizeof(*c->entity));
 }
-static C1FaceFrameCall*ActorFaceFrameAcquire(const GscEntityRef*input,int now,int(*current)(void*),void*ctx,int writable){
- C1FaceFrameCall*c=NULL;C1GARecord*r;
+static int ActorFaceFrameReadCurrent(C1FaceFrameCall *c){
+ return c->current(c->ctx)==1 && ActorFaceFrameFence(c);
+}
+static void ActorFaceFrameLeave(C1FaceFrameCall *c){
+ ActorGenericFreeOwned(&c->stage);
+ cod1FaceFrameOperation=NULL;
+ cod1GenericOperation.stage=NULL;cod1GenericOperation.bytes=0;
+ cod1GenericOperation.notifyStage=NULL;cod1GenericOperation.notifyBytes=0;
+ cod1GenericOperation.nameStage=NULL;cod1GenericOperation.nameBytes=0;
+ cod1GenericOperation.busy=0;
+ ActorFaceFrameFree(c);
+}
+static C1FaceFrameCall *ActorFaceFrameRead(const GscEntityRef *input,int now,int(*current)(void*),void *ctx){
+ C1FaceFrameCall *c;
+ const C1GARecord *r;
  if(!ActorControllerProviderEnter(C1CP_FRAME_ENTER,input,now,current,ctx))return NULL;
- if(!input||!current||now<0||now!=level.time||cod1GenericOperation.busy||!ActorGoalBuffers(input,sizeof(*input),NULL,0,NULL,0)||ActorGenericPrivate(input,sizeof(*input)))return NULL;
- c=ActorFaceFrameAllocate();if(!c)return NULL;c->owner=*input;c->borrowed=input;c->now=now;c->current=current;c->ctx=ctx;c->epoch=cod1EntityEpoch;c->faceRevision=cod1FaceResources.revision;c->scriptedRevision=cod1ScriptedResources.revision;
- if(!ActorGoalLease(&c->owner,&c->lease)||cod1Actors[c->lease.actorIndex].turretMount.mounted)goto rejected;
- r=cod1GenericActors+c->lease.actorIndex;if(!r->used||!r->runtime||!r->catalog||!r->notify||memcmp(&r->lease,&c->lease,sizeof(c->lease))||r->revision==UINT64_MAX||!ActorFaceFrameClosure(r))goto rejected;
- c->saved=*r;c->frame=cod1FaceFrames[c->lease.actorIndex];
- if(c->frame.poisoned||(c->frame.selected&&(memcmp(&c->frame.lease,&c->lease,sizeof(c->lease))||c->frame.runtime!=r->runtime||c->frame.catalog!=r->catalog||c->frame.identity!=r->notify->ownerIdentity)))goto rejected;
- if((writable&&!ActorGenericClone(&c->stage,r))||!ActorGenericClone(&c->baseline,r))goto rejected;
- memcpy(c->actor,cod1Actors+c->lease.actorIndex,sizeof(*c->actor));memcpy(c->entity,g_entities+c->owner.slot,sizeof(*c->entity));
+ if(!input||!current||now<0||now!=level.time||cod1GenericOperation.busy||
+    !ActorGoalBuffers(input,sizeof(*input),NULL,0,NULL,0)||ActorGenericPrivate(input,sizeof(*input)))return NULL;
+ c=ActorFaceFrameAllocate();
+ if(!c)return NULL;
+ c->owner=*input;c->borrowed=input;c->now=now;c->current=current;c->ctx=ctx;
+ c->epoch=cod1EntityEpoch;c->faceRevision=cod1FaceResources.revision;c->scriptedRevision=cod1ScriptedResources.revision;
+ if(!ActorGoalLease(&c->owner,&c->lease)||cod1Actors[c->lease.actorIndex].turretMount.mounted)goto refused;
+ r=cod1GenericActors+c->lease.actorIndex;
+ if(!r->used||!r->runtime||!r->catalog||!r->nodes||!r->notify||!r->names||
+    r->notify->nameCount>C1GA_COUNT||memcmp(&r->lease,&c->lease,sizeof(c->lease))||
+    r->revision==UINT64_MAX||!ActorFaceFrameClosure(r))goto refused;
+ c->tree=r;c->saved=*r;c->treeIdentity=r->notify->ownerIdentity;
+ c->frame=cod1FaceFrames[c->lease.actorIndex];
+ if(c->frame.poisoned||(c->frame.selected&&(memcmp(&c->frame.lease,&c->lease,sizeof(c->lease))||
+    c->frame.runtime!=r->runtime||c->frame.catalog!=r->catalog||c->frame.identity!=c->treeIdentity)))goto refused;
+ memcpy(c->actor,cod1Actors+c->lease.actorIndex,sizeof(*c->actor));
+ memcpy(c->entity,g_entities+c->owner.slot,sizeof(*c->entity));
  cod1FaceFrameOperation=c;cod1GenericOperation.busy=1;cod1GenericOperation.cancelled=0;
- cod1GenericOperation.stage=c->stage.nodes;
- cod1GenericOperation.bytes=writable?C1GA_COUNT*sizeof(*c->stage.nodes):0;
- cod1GenericOperation.notifyStage=c->stage.notify;
- cod1GenericOperation.notifyBytes=writable?sizeof(*c->stage.notify):0;cod1GenericOperation.nameStage=c->stage.names;cod1GenericOperation.nameBytes=writable?C1GA_COUNT*sizeof(*c->stage.names):0;
- if(current(ctx)!=1||!ActorFaceFrameFence(c)){cod1FaceFrameOperation=NULL;cod1GenericOperation.busy=0;cod1GenericOperation.stage=NULL;cod1GenericOperation.bytes=0;cod1GenericOperation.notifyStage=NULL;cod1GenericOperation.notifyBytes=0;cod1GenericOperation.nameStage=NULL;cod1GenericOperation.nameBytes=0;goto rejected;}
+ if(ActorFaceFrameReadCurrent(c))return c;
+ ActorFaceFrameLeave(c);
+ return NULL;
+refused:
+ ActorFaceFrameFree(c);
+ return NULL;
+}
+/* Fallible edits kept private until commit. Readers and metadata changes
+ * never allocate this workspace. */
+static int ActorFaceFrameStage(C1FaceFrameCall *c){
+ if(!ActorGenericClone(&c->stage,c->tree))return 0;
+ cod1GenericOperation.stage=c->stage.nodes;cod1GenericOperation.bytes=C1GA_COUNT*sizeof(*c->stage.nodes);
+ cod1GenericOperation.notifyStage=c->stage.notify;cod1GenericOperation.notifyBytes=sizeof(*c->stage.notify);
+ cod1GenericOperation.nameStage=c->stage.names;cod1GenericOperation.nameBytes=C1GA_COUNT*sizeof(*c->stage.names);
+ return 1;
+}
+static C1FaceFrameCall *ActorFaceFrameEnter(const GscEntityRef *input,int now,int(*current)(void*),void *ctx){
+ C1FaceFrameCall *c=ActorFaceFrameRead(input,now,current,ctx);
+ if(c&&!ActorFaceFrameStage(c)){ActorFaceFrameLeave(c);return NULL;}
  return c;
- rejected:if(c){ActorGenericFreeOwned(&c->stage);ActorGenericFreeOwned(&c->baseline);ActorFaceFrameFree(c);}return NULL;
 }
-static C1FaceFrameCall*ActorFaceFrameEnter(const GscEntityRef*input,int now,int(*current)(void*),void*ctx){
- return ActorFaceFrameAcquire(input,now,current,ctx,1);
+/* Caller completed every fallible operation and has revalidated the owner.
+ * Publishing the frame and revision is one GAME-thread operation. */
+static void ActorFaceFramePublish(C1FaceFrameCall *c,const C1FaceFrame *next){
+ cod1GenericActors[c->lease.actorIndex].revision++;
+ cod1FaceFrames[c->lease.actorIndex]=*next;
 }
-static void ActorFaceFrameLeave(C1FaceFrameCall*c){ActorGenericFreeOwned(&c->stage);ActorGenericFreeOwned(&c->baseline);ActorFaceFrameFree(c);cod1FaceFrameOperation=NULL;cod1GenericOperation.stage=NULL;cod1GenericOperation.bytes=0;cod1GenericOperation.notifyStage=NULL;cod1GenericOperation.notifyBytes=0;cod1GenericOperation.nameStage=NULL;cod1GenericOperation.nameBytes=0;cod1GenericOperation.busy=0;}
-static int ActorFaceFrameCommit(C1FaceFrameCall*c,const C1FaceFrame*next){
- C1GARecord*r=cod1GenericActors+c->lease.actorIndex;
- if(c->current(c->ctx)!=1||!ActorFaceFrameFence(c)||!ActorFaceFrameClosure(&c->stage))return 0;
- c->stage.revision++;ActorGenericFreeOwned(r);*r=c->stage;c->stage.nodes=NULL;c->stage.notify=NULL;c->stage.names=NULL;cod1FaceFrames[c->lease.actorIndex]=*next;return 1;
+static int ActorFaceFrameCommitMetadata(C1FaceFrameCall *c,const C1FaceFrame *next){
+ /* Profile eligibility can also change outside the tree during current(). */
+ if(!ActorFaceFrameReadCurrent(c)||!ActorFaceFrameClosure(c->tree))return 0;
+ ActorFaceFramePublish(c,next);
+ return 1;
+}
+static int ActorFaceFrameCommit(C1FaceFrameCall *c,const C1FaceFrame *next){
+ C1GARecord *r=cod1GenericActors+c->lease.actorIndex;
+ if(!ActorFaceFrameReadCurrent(c)||!ActorFaceFrameClosure(&c->stage))return 0;
+ ActorGenericFreeOwned(r);*r=c->stage;c->stage.nodes=NULL;c->stage.notify=NULL;c->stage.names=NULL;
+ ActorFaceFramePublish(c,next);
+ return 1;
 }
 int G_Cod1ActorFaceClockSelect(const GscEntityRef*input,int now,int(*current)(void*),void*ctx){
- C1FaceFrameCall*c=ActorFaceFrameEnter(input,now,current,ctx);C1FaceFrame next;int ok=0;if(!c)return 0;
- if(c->frame.selected||c->saved.tick!=now)goto done;memset(&next,0,sizeof(next));next.selected=1;next.tick=now;next.runtime=c->saved.runtime;next.catalog=c->saved.catalog;next.identity=c->saved.notify->ownerIdentity;next.lease=c->lease;ok=ActorFaceFrameCommit(c,&next);
+ C1FaceFrameCall*c=ActorFaceFrameRead(input,now,current,ctx);C1FaceFrame next;int ok=0;if(!c)return 0;
+ if(c->frame.selected||c->saved.tick!=now)goto done;memset(&next,0,sizeof(next));next.selected=1;next.tick=now;next.runtime=c->saved.runtime;next.catalog=c->saved.catalog;next.identity=c->saved.notify->ownerIdentity;next.lease=c->lease;ok=ActorFaceFrameCommitMetadata(c,&next);
  done:ActorFaceFrameLeave(c);return ok;
 }
 /* Native 2001F34F and 2001F400 pass the same float 0.05 for each dispatched
@@ -321,48 +380,78 @@ static int ActorFrameCadence(const C1FaceFrame *frame,int now,uint64_t generatio
  if(delta==150)G_Printf("[Foley cadence] actual adjacent GAME frames %d..%d times %d..%d generation=%llu\n",frame->gameFrame,level.framenum,frame->tick,now,(unsigned long long)generation);
  return delta==50||delta==100||delta==150;
 }
+/* current() may inspect or retire this actor. Supply its old state until it
+ * returns. The closure below only reads map and actor state. In this closed
+ * section the sparse exchange is reversible, and no callback can see it. */
+static int ActorFaceClockCommit(C1FaceFrameCall *c,const C1FaceFrame *next,c1ClockChanges_t *changes,int tick){
+ C1GARecord *owner;int oldTick,current;
+ /* Nested host queries reject output buffers overlapping this proposal.
+  * No more entries can be added, so both ranges stay fixed across current. */
+ cod1GenericOperation.stage=changes;cod1GenericOperation.bytes=sizeof(*changes);
+ cod1GenericOperation.notifyStage=changes->entries;
+ cod1GenericOperation.notifyBytes=changes->capacity*sizeof(*changes->entries);
+ current=ActorFaceFrameReadCurrent(c);
+ cod1GenericOperation.stage=NULL;cod1GenericOperation.bytes=0;
+ cod1GenericOperation.notifyStage=NULL;cod1GenericOperation.notifyBytes=0;
+ if(!current)return 0;
+ owner=cod1GenericActors+c->lease.actorIndex;
+ oldTick=owner->tick;owner->tick=tick;
+ C1ClockExchange(changes,owner->nodes,owner->notify->flags);
+ if(!ActorFaceFrameClosureInner(owner)){
+  C1ClockExchange(changes,owner->nodes,owner->notify->flags);
+  owner->tick=oldTick;return 0;
+ }
+ ActorFaceFramePublish(c,next);
+ return 1;
+}
 int G_Cod1ActorFaceFrameBegin(const GscEntityRef*input,int now,uint64_t generation,int(*current)(void*),void*ctx){
- C1FaceFrameCall*c=ActorFaceFrameEnter(input,now,current,ctx);C1FaceFrame next;unsigned i;float dt;int ok=0;if(!c)return 0;
+ C1FaceFrameCall*c=ActorFaceFrameRead(input,now,current,ctx);C1FaceFrame next;c1ClockChanges_t changes={0};float dt;int ok=0;if(!c)return 0;
  if(!c->frame.selected||c->frame.open||c->frame.count||!generation||generation<=c->frame.frame||c->saved.tick!=c->frame.tick||!ActorFrameCadence(&c->frame,now,generation)||!ActorGenericDt(50,&dt))goto done;
  next=c->frame;next.open=1;next.done=0;next.tick=now;next.frame=generation;if(next.scripted)next.gameFrame=level.framenum;
- if(!C1AFW601_Private(cod1GenericDefinitions,c->stage.nodes,C1GA_COUNT,dt))goto done;
- c->stage.tick=now;ok=ActorFaceFrameCommit(c,&next);
- done:ActorFaceFrameLeave(c);return ok;
+ if(!C1AFW601_Project(cod1GenericDefinitions,c->tree->nodes,C1GA_COUNT,dt,&changes))goto done;
+ ok=ActorFaceClockCommit(c,&next,&changes,now);
+ done:C1ClockDispose(&changes);ActorFaceFrameLeave(c);return ok;
 }
-static int ActorFaceFrameAdvanceNode(C1GARecord*r,unsigned ordinal,float dt,int notify,c1anc14Step_t*out){
+static int ActorFaceFrameAdvanceLeaf(unsigned ordinal,c1atl14Node_t *node,c1afl14State_t *flag,float dt,int notify,c1anc14Step_t*out){
  int face=ActorFaceLeafIndex(ordinal),shuffle=ActorGenericShuffleIndex(cod1GenericNames[ordinal].name);const c1anm14Metadata_t*m;unsigned event;
- if(face>=0){m=cod1FaceResources.metadata+face;return m->loop?C1ANC14_AdvanceLoopEnd(r->nodes+ordinal,r->notify->flags+ordinal,m->notes,m->frequency,dt,1,notify,out):C1ANC14_Advance(r->nodes+ordinal,r->notify->flags+ordinal,m->notes,m->count,m->frequency,0,dt,1,notify,out);}
- if(shuffle>=0){const c1ar14Root_t*root=cod1GenericUnmountedBank.root[shuffle];c1afl14State_t flags=r->notify->flags[ordinal];float frequency;
+ if(face>=0){m=cod1FaceResources.metadata+face;return m->loop?C1ANC14_AdvanceLoopEnd(node,flag,m->notes,m->frequency,dt,1,notify,out):C1ANC14_Advance(node,flag,m->notes,m->count,m->frequency,0,dt,1,notify,out);}
+ if(shuffle>=0){const c1ar14Root_t*root=cod1GenericUnmountedBank.root[shuffle];c1afl14State_t flags=*flag;float frequency;
   if(flags.token||root->noteCount)return 0;
   /* Precomputed validated resource frequency, same PC53 checkpoint as loader. */
   {c1anm14Metadata_t metadata;if(!C1ANM14_Build(root,&metadata))return 0;frequency=metadata.frequency;}
-  return C1AFC14_Advance(r->nodes+ordinal,&flags,frequency,root->flags&1,dt,1,0,&event);
+  return C1AFC14_Advance(node,&flags,frequency,root->flags&1,dt,1,0,&event);
  }
  return C1AL14_Index(cod1GenericNames[ordinal].name)>=0;
 }
+static int ActorFaceFrameAdvanceNode(const C1GARecord *r,unsigned ordinal,float dt,int notify,c1anc14Step_t *out,c1ClockChanges_t *changes){
+ c1atl14Node_t node=*C1ClockNode(changes,r->nodes,ordinal);
+ c1afl14State_t flag=*C1ClockFlag(changes,r->notify->flags,ordinal);
+ if(!ActorFaceFrameAdvanceLeaf(ordinal,&node,&flag,dt,notify,out))return 0;
+ return C1ClockWriteNode(changes,r->nodes,ordinal,&node)&&C1ClockWriteFlag(changes,r->notify->flags,ordinal,&flag);
+}
 int G_Cod1ActorFaceFrameStep(const GscEntityRef*input,int now,uint64_t generation,int*resume,int(*current)(void*),void*ctx){
- C1FaceFrameCall*c;C1FaceFrame next;c1anc14Step_t step,other;unsigned i,j,lead=0;float dt;int ok=0;
+ C1FaceFrameCall*c;C1FaceFrame next;c1ClockChanges_t changes={0};c1anc14Step_t step,other;unsigned i,j,lead=0;float dt;int ok=0;
  if(!resume||!ActorGoalBuffers(input,input?sizeof(*input):0,resume,sizeof(*resume),NULL,0)||ActorGenericPrivate(resume,sizeof(*resume))||ActorOverlap(input,input?sizeof(*input):0,resume,sizeof(*resume)))return 0;
- c=ActorFaceFrameEnter(input,now,current,ctx);if(!c)return 0;
+ c=ActorFaceFrameRead(input,now,current,ctx);if(!c)return 0;
  if(!c->frame.selected||!c->frame.open||c->frame.done||c->frame.count||!generation||generation!=c->frame.frame||c->saved.tick!=now||!ActorGenericDt(50,&dt))goto done;
  next=c->frame;memset(&step,0,sizeof(step));step.usedDt=dt;
- if(ActorGeneralClockActive(&c->stage)){
-  if(!ActorLocomotionFrameAdvance(&c->stage,&next,dt)||!ActorFaceFrameCommit(c,&next))goto done;
+ if(ActorGeneralClockActive(c->tree)){
+  if(!ActorLocomotionFrameAdvance(c->tree,&next,dt,&changes)||!ActorFaceClockCommit(c,&next,&changes,now))goto done;
   *resume=next.done?0:1;ok=1;goto done;
  }
- if(c->frame.scripted&&(ActorStandingBody(&c->stage)||!ActorRunnerFaceOwner(&c->stage))){
-  if(!ActorScriptedFrameAdvance(&c->stage,&next,dt))goto done;
-  if(!ActorFaceFrameCommit(c,&next))goto done;*resume=next.done?0:1;ok=1;goto done;
+ if(c->frame.scripted&&(ActorStandingBody(c->tree)||!ActorRunnerFaceOwner(c->tree))){
+  if(!ActorScriptedFrameAdvance(c->tree,&next,dt,&changes))goto done;
+  if(!ActorFaceClockCommit(c,&next,&changes,now))goto done;*resume=next.done?0:1;ok=1;goto done;
  }
- for(i=1;i<C1GA_COUNT;i++)if(c->stage.notify->flags[i].token){if(lead||ActorFaceLeafIndex(i)<0)goto done;lead=i;}
- if(lead&&!ActorFaceFrameAdvanceNode(&c->stage,lead,dt,1,&step))goto done;
- for(i=1;i<C1GA_COUNT;i++)if(i!=lead&&!cod1GenericDefinitions[i].children&&(c->stage.nodes[i].currentWeight||c->stage.nodes[i].goalWeight))if(!ActorFaceFrameAdvanceNode(&c->stage,i,step.usedDt,0,&other))goto done;
+ for(i=1;i<C1GA_COUNT;i++)if(c->tree->notify->flags[i].token){if(lead||ActorFaceLeafIndex(i)<0)goto done;lead=i;}
+ if(lead&&!ActorFaceFrameAdvanceNode(c->tree,lead,dt,1,&step,&changes))goto done;
+ for(i=1;i<C1GA_COUNT;i++)if(i!=lead&&!cod1GenericDefinitions[i].children&&(c->tree->nodes[i].currentWeight||c->tree->nodes[i].goalWeight))if(!ActorFaceFrameAdvanceNode(c->tree,i,step.usedDt,0,&other,&changes))goto done;
  if(step.count){const c1anm14Metadata_t*m=cod1FaceResources.metadata+ActorFaceLeafIndex(lead);
   for(j=0;j<step.count;j++){cod1ActorFaceNote_t*q=next.notes+j;memset(q,0,sizeof(*q));q->entity=c->owner;q->runtime=c->saved.runtime;q->catalog=c->saved.catalog;q->owner_identity=c->saved.notify->ownerIdentity;q->generation=c->saved.notify->generation[lead];q->frame_generation=generation;q->ordinal=lead;q->produced_ms=now;memcpy(q->event,ActorGenericName(&c->saved,lead),64);if(!C1ANM14_Resolve(m,step.payload[j],q->payload))goto done;}
  }
  next.count=step.count;next.done=step.resume?0:1;if(next.done&&!next.count)next.open=0;
- if(!ActorFaceFrameCommit(c,&next))goto done;*resume=(int)step.resume;ok=1;
- done:ActorFaceFrameLeave(c);return ok;
+ if(!ActorFaceClockCommit(c,&next,&changes,now))goto done;*resume=(int)step.resume;ok=1;
+ done:C1ClockDispose(&changes);ActorFaceFrameLeave(c);return ok;
 }
 static void ActorFaceFramePoison(C1FaceFrameCall*c){C1FaceFrame*f=cod1FaceFrames+c->lease.actorIndex;
  /* An external recipient may already have accepted an effect. Never retry it
@@ -371,11 +460,11 @@ static void ActorFaceFramePoison(C1FaceFrameCall*c){C1FaceFrame*f=cod1FaceFrames
 }
 int G_Cod1ActorFaceFrameDrain(const GscEntityRef*input,int now,uint64_t generation,int(*current)(void*),cod1ActorFaceNoteCallback deliver,void*ctx){
  C1FaceFrameCall*c;C1FaceFrame next;cod1ActorFaceNote_t packet,copy;unsigned i;int accepted,ok=0;
- if(!deliver)return 0;c=ActorFaceFrameEnter(input,now,current,ctx);if(!c)return 0;
+ if(!deliver)return 0;c=ActorFaceFrameRead(input,now,current,ctx);if(!c)return 0;
  if(!c->frame.selected||!c->frame.open||!generation||generation!=c->frame.frame||c->saved.tick!=now)goto done;
  next=c->frame;
  for(i=next.nextNote;i<next.count;i++){packet=next.notes[i];copy=packet;
-  if(current(ctx)!=1||!ActorFaceFrameFence(c))goto done;
+  if(!ActorFaceFrameReadCurrent(c))goto done;
   accepted=deliver(ctx,&packet);
   if(accepted!=1){if(memcmp(&packet,&copy,sizeof(packet))||!ActorFaceFrameFence(c))ActorFaceFramePoison(c);goto done;}
   if(memcmp(&packet,&copy,sizeof(packet))||!ActorFaceFrameFence(c)){ActorFaceFramePoison(c);goto done;}
@@ -384,6 +473,6 @@ int G_Cod1ActorFaceFrameDrain(const GscEntityRef*input,int now,uint64_t generati
   memset(cod1FaceFrames[c->lease.actorIndex].notes+i,0,sizeof(packet));c->frame.notes[i]=cod1FaceFrames[c->lease.actorIndex].notes[i];cod1FaceFrames[c->lease.actorIndex].nextNote=i+1;c->frame.nextNote=i+1;
  }
  memset(next.notes,0,sizeof(next.notes));next.count=next.nextNote=0;if(next.done)next.open=0;
- ok=ActorFaceFrameCommit(c,&next);
+ ok=ActorFaceFrameCommitMetadata(c,&next);
  done:ActorFaceFrameLeave(c);return ok;
 }

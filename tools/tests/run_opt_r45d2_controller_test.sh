@@ -22,6 +22,11 @@ extract() {
 mkdir "$tmp/old" "$tmp/new"
 extract "$tmp/r40.inc" "$tmp/old"
 extract "$src/g_cod1_actor_scripted_controller.inc" "$tmp/new"
+awk '/^static int ActorGenericNotifyOwnerCurrent\(/ {on=1} on {print}' "$src/g_cod1_actor_named_notify.inc" > "$tmp/new/drain.inc"
+awk '/^static inline int ActorOverlap\(/ {on=1} /^static int ActorArguments\(/ {exit} on {print}' "$src/g_cod1_actor_registry.inc" > "$tmp/new/ranges.inc"
+awk '/^static int ActorGenericNamesPrivate\(/ {on=1} /^\/\* Clear tokenless/ {exit} on {print}' "$src/g_cod1_actor_notify_names.inc" >> "$tmp/new/ranges.inc"
+awk '/^static int ActorGenericPrivate\(/ {on=1} /^static void ActorGenericRetire\(/ {exit} on {print}' "$src/g_cod1_actor_generic_host.inc" >> "$tmp/new/ranges.inc"
+awk '/^static int ActorGenericReadOwnerCurrent\(/ {p=1} /^static const c1al14Bank_t \*ActorGenericLookBankView\(/ {exit} p' "$src/g_cod1_actor_generic_host.inc" >> "$tmp/new/ranges.inc"
 test "$(git hash-object "$tmp/reference.inc")" = 34a88b8984e4e94338374f5ecb88f46a66cb9762
 test "$(git hash-object "$tmp/old/gate.inc")" = de86ec558ac8e5efd77a0be14fd0284271748772
 test "$(git hash-object "$tmp/old/scope.inc")" = f361404026927cea27e5f83f1c3e35f1e3069b82

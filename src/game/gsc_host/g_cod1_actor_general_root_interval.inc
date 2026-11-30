@@ -17,18 +17,18 @@ int G_Cod1ActorGeneralRootInterval(const GscEntityRef*input,int now,int goal,c1a
  b->owner=*input;b->lease=lease;b->now=now;b->epoch=cod1EntityEpoch;b->receipt=cod1GenericReceipt;
  b->lookRevision=cod1GenericLookRevision;b->faceRevision=cod1FaceResources.revision;b->scriptedRevision=cod1ScriptedResources.revision;b->gunIndex=-1;
  v->locoRevision=cod1LocoResources.revision;b->generic=cod1GenericActors[lease.actorIndex];
- if(b->generic.tick!=now||!b->generic.nodes||!b->generic.runtime||!b->generic.catalog||!ActorLocomotionReady(b->epoch)||
+ if(b->generic.tick!=now||!b->generic.nodes||!b->generic.notify||!b->generic.runtime||!b->generic.catalog||!ActorLocomotionReady(b->epoch)||
     !ActorGeneralClockActive(&b->generic)||!ActorLocomotionClosure(&b->generic))goto done;
  b->actor=cod1Actors[lease.actorIndex];b->entity=g_entities[b->owner.slot];
  if(b->actor.turretMount.mounted||b->generic.detachedMG)return free(v),0;
- memcpy(b->original,b->generic.nodes,sizeof(b->original));memcpy(b->working,b->original,sizeof(b->working));
+ b->treeIdentity=b->generic.notify->ownerIdentity;
  for(i=0;i<C1T_CAPACITY;i++)if(cod1Turrets[i].used&&ActorRefEqual(&cod1Turrets[i].actor,&b->owner)){
   if(b->gunIndex>=0)goto done;b->gunIndex=(int)i;b->gun=cod1Turrets[i];b->mg=cod1TurretAnimations[i];
  }
  for(i=0;i<C1GA_COUNT;i++)v->bank[i]=ActorLocomotionRoot(i);
  cod1GenericOperation.busy=1;cod1GenericOperation.cancelled=0;cod1GenericOperation.stage=v;cod1GenericOperation.bytes=sizeof(*v);
  if(current(ctx)!=1||!ActorGeneralIntervalFence(v,input)||
-    !C1AGR14_Project(cod1GenericDefinitions,b->working,v->bank,C1GA_COUNT,goal,&v->projection)||
+    !C1AGR14_Project(cod1GenericDefinitions,b->generic.nodes,v->bank,C1GA_COUNT,goal,&v->projection)||
     !C1ARI14_Interval(v->projection.roots,v->projection.leaves,v->projection.nodes,v->projection.count,goal,&result))goto unlock;
  if(current(ctx)!=1||!ActorGeneralIntervalFence(v,input))goto unlock;
  for(i=0;i<v->projection.leaves;i++)if(ActorLocomotionRoot(v->projection.leafSource[i])!=v->projection.roots[i])goto unlock;

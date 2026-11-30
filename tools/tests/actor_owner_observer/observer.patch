@@ -1,0 +1,177 @@
+diff --git a/src/server/sv_main.c b/src/server/sv_main.c
+--- a/src/server/sv_main.c
++++ b/src/server/sv_main.c
+@@ -28,6 +28,7 @@
+ 
+ 
+ #include "server.h"
++extern void ActorTrace(int type, int arg);
+ #include "../qcommon/cod1_client_trace_r241.h"
+ #include <stdint.h>
+ 
+@@ -880,6 +881,7 @@
+ 	}
+ 	if ( svTickProbe.split ) svTickProbe.start = SV_TickClock();
+ 	/* A nested VM/service boundary must never enter the same drain twice. */
++	ActorTrace(4, svs.time);
+ 	svFrameSlice.pendingStep = 0;
+ 	svFrameSlice.running = qtrue;
+ 	start = (unsigned)Sys_Milliseconds();
+@@ -897,13 +899,20 @@
+ 	svFrameSlice.finished++;
+ 	SV_PublishFrame();
+ 	svFrameSliceDrainMsec = (int)( (unsigned)Sys_Milliseconds() - start );
++	ActorTrace(5, svs.time);
+ }
+ 
+ void SV_Frame( int msec ) {
+ 	SV_FrameWithBudget( msec, 0 );
+ }
+ 
++static void ActorObservedFrame( int msec, int sliceBudgetMsec );
+ void SV_FrameWithBudget( int msec, int sliceBudgetMsec ) {
++    ActorTrace(2, svs.time);
++    ActorObservedFrame(msec, sliceBudgetMsec);
++    ActorTrace(3, svs.time);
++}
++static void ActorObservedFrame( int msec, int sliceBudgetMsec ) {
+ 	int frameMsec;
+ 	int startTime;
+ 	uint64_t profileEntry;
+diff --git a/src/server/sv_init.c b/src/server/sv_init.c
+--- a/src/server/sv_init.c
++++ b/src/server/sv_init.c
+@@ -34,6 +34,7 @@
+ */
+ 
+ #include "server.h"
++extern void ActorTrace(int type, int arg);
+ #include "../qcommon/cod1_load_profile.h"
+ #include <stdint.h>
+ 
+@@ -663,7 +664,13 @@
+ This is NOT called for map_restart
+ ================
+ */
++static void ActorObservedSpawn( char *server, qboolean killBots );
+ void SV_SpawnServer( char *server, qboolean killBots ) {
++    ActorTrace(11, 0);
++    ActorObservedSpawn(server, killBots);
++    ActorTrace(12, 0);
++}
++static void ActorObservedSpawn( char *server, qboolean killBots ) {
+ 	int i;
+ 	int checksum;
+ 	qboolean isBot;
+diff --git a/src/qcommon/common.c b/src/qcommon/common.c
+--- a/src/qcommon/common.c
++++ b/src/qcommon/common.c
+@@ -29,6 +29,7 @@
+ // common.c -- misc functions used in client and server
+ 
+ #include "../game/q_shared.h"
++extern void ActorTrace(int type, int arg);
+ #include "qcommon.h"
+ #include "cod1_client_trace_r241.h"
+ #include <setjmp.h>
+@@ -2520,6 +2521,7 @@
+ 		msec = com_frameTime - lastTime;
+ 	} while ( msec < earlyWait );
+     CL_R241TraceMark(CT241_CAP_EXIT);
++    ActorTrace(7, com_frameNumber);
+ 	/* Event timestamps and profiling milliseconds have different origins on
+ 	 * Windows. Keep both ends of the available-budget interval on one clock. */
+ 	sampledCapExit = sv_frameSmoothing && sv_frameSmoothing->integer;
+@@ -2594,7 +2596,9 @@
+ 			timeBeforeEvents = Sys_Milliseconds();
+ 		}
+ 		if ( framePeriod && measureClient && frameRate == com_maxfps->integer ) {
++			ActorTrace(8, com_frameNumber);
+ 			Com_WaitForLocalDraw( lastClientEnd, framePeriod - lastClientMsec );
++			ActorTrace(9, com_frameNumber);
+ 		}
+ 		if ( !deferEvents ) {
+ 			Com_EventLoop();
+@@ -2688,6 +2692,7 @@
+     Hunk_ProfileFrame36();
+     Com_PublishLog();
+     CL_R241TraceFrameEnd();
++	ActorTrace(10, com_frameNumber);
+ 	com_frameNumber++;
+ }
+ 
+diff --git a/src/win32/win_glimp.c b/src/win32/win_glimp.c
+--- a/src/win32/win_glimp.c
++++ b/src/win32/win_glimp.c
+@@ -42,6 +42,7 @@
+ ** related functions that are relevant ONLY to win_glimp.c
+ */
+ #include <assert.h>
++extern void ActorTrace(int type, int arg);
+ #include "../renderer/tr_local.h"
+ #include "../qcommon/qcommon.h"
+ #include "../qcommon/cod1_client_trace_r241.h"
+@@ -1263,6 +1264,7 @@
+ 		{
+ 			SwapBuffers( glw_state.hDC );
+ 		}
++        ActorTrace(1, 0);
+         if ( !glConfig.smpActive ) CL_R241TraceMark(CT241_SWAP_EXIT);
+ 	}
+ 
+diff --git a/tools/windows-x86.json b/tools/windows-x86.json
+--- a/tools/windows-x86.json
++++ b/tools/windows-x86.json
+@@ -801,6 +801,7 @@
+           "src/qcommon/common.c",
+           "src/server/sv_game.c",
+           "src/server/sv_init.c",
++          "src/win32/actor_owner_observer.c",
+           "src/server/sv_main.c"
+         ]
+       },
+@@ -1285,6 +1286,7 @@
+       "src/server/sv_game.c",
+       "src/server/sv_init.c",
+       "src/server/sv_main.c",
++      "src/win32/actor_owner_observer.c",
+       "src/server/sv_net_chan.c",
+       "src/server/sv_snapshot.c",
+       "src/server/sv_world.c",
+diff --git a/src/win32/actor_owner_observer.c b/src/win32/actor_owner_observer.c
+new file mode 100644
+--- /dev/null
++++ b/src/win32/actor_owner_observer.c
+@@ -0,0 +1,32 @@
++#define WIN32_LEAN_AND_MEAN
++#include <windows.h>
++#include <stdint.h>
++#include <stdio.h>
++#define N 524288
++#pragma pack(push,4)
++typedef struct { int64_t stamp; unsigned tid; int type, arg; } Item;
++typedef struct { unsigned version; volatile LONG count; int capacity, stride; int64_t freq; Item data[N]; } Buffer;
++#pragma pack(pop)
++static Buffer *trace;
++static INIT_ONCE once = INIT_ONCE_STATIC_INIT;
++static BOOL CALLBACK start_trace(PINIT_ONCE _,void *unused,void **ctx) {
++    char path[MAX_PATH]; LARGE_INTEGER f;
++    DWORD len=GetEnvironmentVariableA("CODPORT_ACTOR_TRACE",path,sizeof(path));
++    if(!len||len>=sizeof(path)||!QueryPerformanceFrequency(&f))return TRUE;
++    HANDLE file=CreateFileA(path,GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ,0,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,0);
++    if(file==INVALID_HANDLE_VALUE)return TRUE;
++    HANDLE map=CreateFileMappingA(file,0,PAGE_READWRITE,0,sizeof(Buffer),0);
++    if(map){ trace=MapViewOfFile(map,FILE_MAP_WRITE,0,0,sizeof(Buffer)); CloseHandle(map); }
++    CloseHandle(file);
++    if(trace){trace->capacity=N;trace->stride=sizeof(Item);trace->freq=f.QuadPart;trace->version=1;}
++    return TRUE;
++}
++void ActorTrace(int type,int arg) {
++    LARGE_INTEGER q;
++    InitOnceExecuteOnce(&once,start_trace,0,0);
++    if(!trace || !QueryPerformanceCounter(&q)) return;
++    LONG i=InterlockedIncrement(&trace->count)-1;
++    if(i>=0 && i<N) {
++        Item *v=&trace->data[i]; v->stamp=q.QuadPart;v->tid=GetCurrentThreadId();v->type=type;v->arg=arg;
++    }
++}

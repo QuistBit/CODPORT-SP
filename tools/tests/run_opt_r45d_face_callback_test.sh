@@ -28,7 +28,7 @@ test "$(git hash-object "$tmp/old/face_core.inc")" = ca9944da0a41e954ad7599062a7
 test "$(git hash-object "$tmp/old/face_drain.inc")" = bee28e3d168aadf8cff3f3fa62250633ceb22345
 test "$(git hash-object "$tmp/reference.inc")" = 34a88b8984e4e94338374f5ecb88f46a66cb9762
 for mode in old new; do
- flags=
+ flags=-DAUTHORITATIVE_TREE
  if [ "$mode" = old ]; then flags=-DREFERENCE_R40; fi
  ${CC:-cc} -std=c99 -O2 -Wall -Wextra -Werror -Wno-misleading-indentation $flags -I"$tmp/$mode" -I"$tmp" -I"$src" "$test" -o "$tmp/$mode-strict"
  "$tmp/$mode-strict"

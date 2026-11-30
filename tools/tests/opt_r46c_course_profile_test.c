@@ -47,12 +47,15 @@ typedef struct {unsigned count;} c1agc14Step_t;
 static int cod1GenericDefinitions[2];
 static struct {int topology,metadata[2];float frequency[2];int metadataRanges;} cod1LocoResources;
 static Notify notify;static int nodes[2];static C1GARecord r;static c1agc14Step_t step;
-static int C1AGC14_AdvanceDisposablePrepared(const int*d,int*n,int*f,const int*t,const int*m,const float*frequency,float dt,int owner,int send,c1agc14Step_t*s,const int*index){
+typedef struct {int unused;} c1ClockChanges_t;
+static c1ClockChanges_t changes;
+static int C1AGC14_AdvanceStorageIndexed(const int*d,int*n,int*f,const int*t,const int*m,const float*frequency,float dt,int owner,int send,c1agc14Step_t*s,int disposable,const int*index,c1ClockChanges_t*edits){
+ assert(disposable&&edits==&changes);
  assert(d==cod1GenericDefinitions&&n==nodes&&f==notify.flags&&t==&cod1LocoResources.topology&&m==cod1LocoResources.metadata&&frequency==cod1LocoResources.frequency&&dt==.05f&&owner==1&&send==1&&s==&step&&index==&cod1LocoResources.metadataRanges);++calls;trace[nt++]=1;mutation();if(result)s->count=3;return result;
 }
 #include "kernel_profile.inc"
 static void reset(void){starts=finishes=calls=callbacks=deliveries=nt=0;recordedStage=recordedOwner=0;recordedNow=recordedOK=0;recordedEpoch=recordedStart=0;cod1EntityEpoch=5;level.time=100;level.framenum=2;ref.slot=7;lease.entity=ref;note.entity=ref;note.produced_ms=100;resume=retired=-1;weights[97]=-1;step.count=0;r.lease=lease;r.nodes=nodes;r.notify=&notify;}
-static int invoke(unsigned stage){switch(stage){case 0:return CourseClockBegin46(&ref,100,gen,current,&context);case 1:return CourseClockStep46(&ref,100,gen,&resume,current,&context);case 2:return CourseClockDrain46(&ref,100,gen,current,deliver,&context);case 3:return CourseClockSample46(&ref,100,weights,phases,facial,current,&context);case 4:return CourseClockBucket46(&ref,100,gen,&lease,&retired);case 5:return CourseClockQueue46(&note);default:return ActorLocomotionKernel46(&r,.05f,&step);}}
+static int invoke(unsigned stage){switch(stage){case 0:return CourseClockBegin46(&ref,100,gen,current,&context);case 1:return CourseClockStep46(&ref,100,gen,&resume,current,&context);case 2:return CourseClockDrain46(&ref,100,gen,current,deliver,&context);case 3:return CourseClockSample46(&ref,100,weights,phases,facial,current,&context);case 4:return CourseClockBucket46(&ref,100,gen,&lease,&retired);case 5:return CourseClockQueue46(&note);default:return ActorLocomotionKernel46(&r,.05f,&step,&changes);}}
 int main(void){unsigned s,e,k,checks=0;
  for(s=0;s<7;s++)for(e=0;e<2;e++)for(k=0;k<2;k++){
   reset();enabled=e;result=(int)k;change=0;assert(invoke(s)==result&&calls==1&&callbacks==(s<4)&&deliveries==(s==2&&k));assert(trace[0]==1);if(s<4)assert(trace[1]==2);if(s==2&&k)assert(trace[2]==3);

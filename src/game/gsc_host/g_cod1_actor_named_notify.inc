@@ -52,13 +52,14 @@ int G_Cod1ActorGenericNotifyDrain(const GscEntityRef*input,int now,int(*current)
  epoch=cod1GenericEpoch;identity=r->notify->ownerIdentity;revision=r->revision;cod1GenericOperation.busy=1;cod1GenericOperation.cancelled=0;
  if(current(ctx)!=1||memcmp(input,&owner,sizeof(owner))||!ActorGenericNotifyOwnerCurrent(r,&owner,&lease,epoch,identity,revision,now))goto done;
  for(i=1;i<C1GA_COUNT;i++)if(r->notify->pending[i]){
-  if(r->notify->pending[i]!=r->notify->generation[i]||r->notify->flags[i].token!=i+1||!ActorGenericName(r,i)[0]||r->notify->pendingTick[i]>now)goto done;
+  if(revision==UINT64_MAX||r->notify->pending[i]!=r->notify->generation[i]||r->notify->flags[i].token!=i+1||!ActorGenericName(r,i)[0]||r->notify->pendingTick[i]>now)goto done;
   memset(&packet,0,sizeof(packet));packet.entity=owner;packet.runtime=r->runtime;packet.catalog=r->catalog;packet.owner_identity=identity;packet.generation=r->notify->pending[i];packet.ordinal=i;packet.produced_ms=r->notify->pendingTick[i];memcpy(packet.event,ActorGenericName(r,i),64);strcpy(packet.payload,"end");copy=packet;
   if(current(ctx)!=1||memcmp(input,&owner,sizeof(owner))||!ActorGenericNotifyOwnerCurrent(r,&owner,&lease,epoch,identity,revision,now))goto done;
   accepted=deliver(ctx,&packet);
   if(!ActorGenericNotifyOwnerCurrent(r,&owner,&lease,epoch,identity,revision,now)||memcmp(&packet,&copy,sizeof(packet))||memcmp(input,&owner,sizeof(owner)))goto done;
   if(accepted!=1)goto done;
-  r->notify->pending[i]=0;r->notify->pendingTick[i]=0;
+  /* Acceptance consumes this generation, even if a later delivery refuses. */
+  r->notify->pending[i]=0;r->notify->pendingTick[i]=0;revision=++r->revision;
   if(current(ctx)!=1||memcmp(input,&owner,sizeof(owner))||!ActorGenericNotifyOwnerCurrent(r,&owner,&lease,epoch,identity,revision,now))goto done;
  }
  ok=1;

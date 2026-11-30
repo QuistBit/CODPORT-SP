@@ -11,14 +11,14 @@ typedef struct {unsigned ordinal,definition_children;int parent,leaf,runtime_pre
 typedef struct {unsigned id;} c1ar14Root_t;
 typedef struct {unsigned id;} c1ab14Clip_t;
 #define PROJECTION_FIELDS \
- c1atl14Node_t working[C1GA_COUNT]; \
  unsigned source[128],leafSource[82],count,leaves; \
  c1arc14Node_t nodes[128];const c1ar14Root_t *roots[82];const c1ab14Clip_t *bodies[82];
 typedef struct {int first[C1GA_COUNT],next[C1GA_COUNT];unsigned order[C1GA_COUNT],frontier;} C1ActorRootOrderScratch;
-typedef struct {PROJECTION_FIELDS int first[C1GA_COUNT],next[C1GA_COUNT];unsigned order[C1GA_COUNT],frontier;} LegacyRoot;
+typedef struct {PROJECTION_FIELDS c1atl14Node_t working[C1GA_COUNT];int first[C1GA_COUNT],next[C1GA_COUNT];unsigned order[C1GA_COUNT],frontier;} LegacyRoot;
 typedef struct {
  PROJECTION_FIELDS C1ActorRootOrderScratch scratch;
- c1atl14Node_t original[C1GA_COUNT];
+ struct {c1atl14Node_t *nodes;} generic;
+ unsigned char mgCell[C1GA_COUNT];
  struct {struct {int mounted;} turretMount;} actor;
  struct {int used,selected;struct {c1atl14Node_t node[25];} actorTree[2];} mg;
  int gunIndex;unsigned mgMap[2][25];
@@ -39,7 +39,7 @@ static int ActorCurrentRootResource(const void *v,unsigned source,const c1ar14Ro
 static LegacyRoot old;
 static C1ActorCurrentRoot now;
 static C1ActorRootOrderScratch untouched;
-static c1atl14Node_t snapshot[C1GA_COUNT],unusedOverlay[C1GA_COUNT];
+static c1atl14Node_t snapshot[C1GA_COUNT],ownerNodes[C1GA_COUNT];
 static uint32_t rng=0xf16a378du;
 static unsigned rnd(void){rng^=rng<<13;rng^=rng>>17;rng^=rng<<5;return rng;}
 static unsigned comparisons,hits,misses,successes,refusals,mountedCases,ordinaryCases,mountRefusals;
@@ -62,8 +62,7 @@ static void compareOne(unsigned selected,unsigned density,int mounted){
   old.working[i].oldPhase=(float)(rnd()%9)/8;old.working[i].remaining=(float)(rnd()%17)/8;
   old.working[i].rate=(float)(rnd()%9)/8;old.working[i].cycle=rnd()%65536;old.working[i].oldCycle=rnd()%65536;
  }
- memcpy(now.original,old.working,sizeof(old.working));memcpy(snapshot,now.original,sizeof(snapshot));
- memset(now.working,0xa5,sizeof(now.working));memcpy(unusedOverlay,now.working,sizeof(unusedOverlay));
+ now.generic.nodes=ownerNodes;memcpy(ownerNodes,old.working,sizeof(ownerNodes));memcpy(snapshot,ownerNodes,sizeof(snapshot));
  now.actor.turretMount.mounted=mounted;now.gunIndex=mounted?0:-1;now.mg.used=mounted;now.mg.selected=mounted?1:-1;
  if(mounted)for(t=0;t<2;t++)for(j=0;j<25;j++){
   unsigned k=1+(t*25+j)*37;
@@ -73,8 +72,7 @@ static void compareOne(unsigned selected,unsigned density,int mounted){
   old.working[k]=now.mg.actorTree[t].node[j];
  }
  assert(ActorCurrentRootPrepareNodes(&now));
- assert(ActorCurrentRootNodes(&now)==(mounted?now.working:now.original));
- assert(!memcmp(old.working,ActorCurrentRootNodes(&now),sizeof(old.working)));
+ for(i=0;i<C1GA_COUNT;i++)assert(!memcmp(old.working+i,ActorCurrentRootNode(&now,i),sizeof(old.working[i])));
  if(mounted)mountedCases++;else ordinaryCases++;
  saved=cod1GenericSourceOrder;
  hit=cod1EntityActive&&cod1EntityEpoch==cod1GenericEpoch&&cod1TurretAnimationReceipt==cod1GenericReceipt&&
@@ -86,9 +84,8 @@ static void compareOne(unsigned selected,unsigned density,int mounted){
  assert(!memcmp(oldTrace,trace,n*sizeof(*trace)));
  assert(!memcmp(old.nodes,now.nodes,sizeof(old.nodes))&&!memcmp(old.source,now.source,sizeof(old.source)));
  assert(!memcmp(old.roots,now.roots,sizeof(old.roots))&&!memcmp(old.bodies,now.bodies,sizeof(old.bodies)));
- assert(!memcmp(old.leafSource,now.leafSource,sizeof(old.leafSource))&&!memcmp(old.working,ActorCurrentRootNodes(&now),sizeof(old.working)));
- assert(!memcmp(snapshot,now.original,sizeof(snapshot)));
- if(!mounted)assert(!memcmp(unusedOverlay,now.working,sizeof(unusedOverlay)));
+ assert(!memcmp(old.leafSource,now.leafSource,sizeof(old.leafSource)));
+ assert(!memcmp(snapshot,ownerNodes,sizeof(snapshot)));
  assert(!memcmp(&saved,&cod1GenericSourceOrder,sizeof(saved)));
  if(hit){assert(!memcmp(&untouched,&now.scratch,sizeof(untouched)));hits++;}
  else{assert(!memcmp(old.first,now.scratch.first,sizeof(old.first))&&!memcmp(old.next,now.scratch.next,sizeof(old.next))&&!memcmp(old.order,now.scratch.order,sizeof(old.order))&&old.frontier==now.scratch.frontier);misses++;}
@@ -100,11 +97,11 @@ static void compare(unsigned selected,unsigned density){
 static void refusedMounts(void){
  unsigned i;
  for(i=0;i<3;i++){
-  memset(&now,0,sizeof(now));memset(now.working,0xa5,sizeof(now.working));memcpy(unusedOverlay,now.working,sizeof(unusedOverlay));
-  memcpy(now.original,snapshot,sizeof(snapshot));now.actor.turretMount.mounted=1;
+  memset(&now,0,sizeof(now));now.generic.nodes=ownerNodes;
+  memcpy(ownerNodes,snapshot,sizeof(snapshot));now.actor.turretMount.mounted=1;
   now.gunIndex=i==0?-1:0;now.mg.used=i!=1;now.mg.selected=i==2?-1:0;
   assert(!ActorCurrentRootPrepareNodes(&now));
-  assert(!memcmp(now.original,snapshot,sizeof(snapshot))&&!memcmp(now.working,unusedOverlay,sizeof(unusedOverlay)));
+  assert(!memcmp(ownerNodes,snapshot,sizeof(snapshot)));
   mountRefusals++;
  }
 }
@@ -125,6 +122,6 @@ int main(void){
   assert(!C1AGO14_Prepare(&cod1GenericSourceOrder,cod1GenericDefinitions,C1GA_COUNT,5,i+1));compare(0,25);
  }
  refusedMounts();
- printf("R44C projection: %u comparisons, %u hits, %u misses, %u success, %u refusal; ordinary=%u mounted=%u mount refusals=%u; node snapshot=%zu bytes\n",comparisons,hits,misses,successes,refusals,ordinaryCases,mountedCases,mountRefusals,sizeof(now.original));
+ printf("R44C projection: %u comparisons, %u hits, %u misses, %u success, %u refusal; ordinary=%u mounted=%u mount refusals=%u; mount ordinal index=%zu bytes\n",comparisons,hits,misses,successes,refusals,ordinaryCases,mountedCases,mountRefusals,sizeof(now.mgCell));
  return 0;
 }

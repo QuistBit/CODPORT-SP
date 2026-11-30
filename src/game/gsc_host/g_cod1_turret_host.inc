@@ -476,9 +476,9 @@ int FoleyPrivateDispatch(const GscEntityRef *ref,int now,uint64_t generation,int
 int TrainingJumperRunRate(const GscEntityRef *ref,int now,float rate,int(*current)(void*),void *ctx){
  C1FaceFrameCall *c;int ok=0;
  if(!(rate>=.8f&&rate<=1.2f)||!TrainingJumperAllocation(ref)||cod1Actors[trainingJumperOwner.actorIndex].courseRunRate)return 0;
- c=ActorFaceFrameAcquire(ref,now,current,ctx,0);if(!c)return 0;
- if(c->frame.open||!c->frame.done||c->saved.tick!=now||c->baseline.nodes[892].phase<1)goto done;
- if(current(ctx)!=1||!ActorFaceFrameFence(c))goto done;
+ c=ActorFaceFrameRead(ref,now,current,ctx);if(!c)return 0;
+ if(c->frame.open||!c->frame.done||c->saved.tick!=now||c->tree->nodes[892].phase<1)goto done;
+ if(!ActorFaceFrameReadCurrent(c))goto done;
  cod1Actors[c->lease.actorIndex].courseRunRate=rate;ok=1;
  done:ActorFaceFrameLeave(c);return ok;
 }

@@ -26,7 +26,7 @@ test "$(git hash-object "$tmp/knob.new")" = 55c362b02e8550f02034a9650be459b37fa1
 test "$(git hash-object "$tmp/ancestor.new")" = 26ac556f1b894c7478bf51a30e04881f3c91a685
 test "$(git hash-object "$tmp/deps.inc")" = 50ff7cd26b964c37ddf3ad7b6e6917a7b3fce3cb
 test "$(git hash-object "$tmp/helper.inc")" = 11f7a8ff5c920713c269a578e4866a8913b62789
-test "$(git hash-object "$tmp/valid.inc")" = a5cf2de33e1e258a339ee37d676bbf1e10f5c235
+test "$(git hash-object "$tmp/valid.inc")" = a3d21be8eb923970403fd6ea4ac924c7e54578ab
 test "$(git hash-object "$tmp/goal.inc")" = be4294a25441d703d052db237d64a023907c724e
 touch "$tmp/cod1_actor_generic_tree14.h" "$tmp/cod1_actor_knob_all14.h"
 cp tools/tests/opt_r49c_disposable_knob_test.c "$tmp/test.c"

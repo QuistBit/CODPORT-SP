@@ -18,7 +18,7 @@ sed -n '/^\/\* Only a canonical, already-cleared inactive node/,/^static int C1A
 } > "$tmp/deps.inc"
 test "$(git hash-object "$tmp/clear_old.inc")" = 6d12d9719629fc3fb4b65100651dd51066872214
 test "$(git hash-object "$tmp/clear_new.inc")" = c70bbb0043320e492387193121f8a207a7203d61
-test "$(git hash-object "$tmp/deps.inc")" = 93c3be22e6a910cd7b84b39c0668528147ab3de1
+test "$(git hash-object "$tmp/deps.inc")" = 25d6ec7b0eb07d52811851c3bd0a7475df2d6b09
 cp tools/tests/opt_r49a_clear_dormant_test.c "$tmp/test.c"
 cc -std=c11 -O2 -Wall -Wextra -Werror -Wno-misleading-indentation -frounding-math "$tmp/test.c" -lm -o "$tmp/test"
 "$tmp/test"

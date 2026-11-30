@@ -1,0 +1,1049 @@
+[
+  {
+    "raw_jsonl_sha256": "56f7b2c8eb55d893fa16ec641353118a6fcf34feeec0f72ad0b2fb917fdbe010",
+    "course_json_sha256": "1eeba68168e0aebe77ec8b479d2800409122e93affb26e6e5f0fd5e2f5ac0aba",
+    "binaries_sha256": {
+      "codsp.exe": "af73842df4612ac8ea0163d0d65def6f1052733d1765ec1a4c093c4cf771d79b",
+      "gamex86.dll": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "cgamex86.dll": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b"
+    },
+    "input_save_sha256": "ea6f8bc393c577b4a63c44f1362be4125b695896d1b8224725786481f586c8eb",
+    "observer": {
+      "frames": 1550,
+      "roster": {
+        "9": "Davis",
+        "67": "Foley",
+        "88": "Lawrence",
+        "89": "Mantarro",
+        "90": "Murphy",
+        "91": "Elder",
+        "92": "Ambrose",
+        "93": "Cline"
+      },
+      "observations": {
+        "actor_rows": 9287,
+        "complete_joint_sets": 476,
+        "moving_origin_interpolants": 3716
+      },
+      "counts": {
+        "snapshot_pending": 21,
+        "changed_clock": 526,
+        "changed_actor": 67,
+        "unmapped": 1
+      }
+    },
+    "recorded_ladder_arrivals": [
+      "Pvt. Ambrose",
+      "Pvt. Cline",
+      "Pvt. Davis",
+      "Pvt. Elder",
+      "Pvt. Lawrence",
+      "Pvt. Mantarro",
+      "Pvt. Murphy"
+    ],
+    "last_player_sample": [
+      95150,
+      "monitor",
+      0,
+      [
+        4721.45654296875,
+        -4004.8466796875,
+        -87.87495422363281
+      ],
+      [
+        0.0,
+        -80.9912109375,
+        0.0
+      ],
+      [
+        0.0,
+        -80.9912109375,
+        0.0
+      ]
+    ],
+    "recorded_player_actions": 894,
+    "actor_coverage": {
+      "Davis": {
+        "actor_rows": 1122,
+        "complete_joint_sets": 76,
+        "wire_exit_to_ladder_band": 11
+      },
+      "Foley": {
+        "actor_rows": 1130,
+        "complete_joint_sets": 64
+      },
+      "Lawrence": {
+        "actor_rows": 1144,
+        "complete_joint_sets": 62,
+        "wire_exit_to_ladder_band": 7,
+        "ladder_state_joint_sets": 3
+      },
+      "Mantarro": {
+        "actor_rows": 1162,
+        "complete_joint_sets": 64,
+        "wire_exit_to_ladder_band": 7
+      },
+      "Murphy": {
+        "actor_rows": 1178,
+        "complete_joint_sets": 57,
+        "wire_exit_to_ladder_band": 5,
+        "ladder_state_joint_sets": 2
+      },
+      "Elder": {
+        "actor_rows": 1164,
+        "complete_joint_sets": 46,
+        "wire_exit_to_ladder_band": 1
+      },
+      "Ambrose": {
+        "actor_rows": 1187,
+        "complete_joint_sets": 52,
+        "wire_exit_to_ladder_band": 5,
+        "ladder_state_joint_sets": 1
+      },
+      "Cline": {
+        "actor_rows": 1200,
+        "complete_joint_sets": 55,
+        "wire_exit_to_ladder_band": 10
+      }
+    },
+    "model_space_bone_order": [
+      "bip01 l foot",
+      "bip01 r foot",
+      "bip01 head"
+    ],
+    "client_leaf_fields": [
+      "definition_index",
+      "name",
+      "phase",
+      "old_phase",
+      "cycle",
+      "goal_weight",
+      "weight"
+    ],
+    "origin_interpolation_abs_max_axis_error": {
+      "n": 3716,
+      "min": 0.0,
+      "median": 0.00014649296645075083,
+      "p95_nearest_rank": 0.0002440852695144713,
+      "max": 2.8897949003439862
+    },
+    "origin_interpolation_at_most_0.0005": 3663,
+    "state11_ladder_joint_samples": [
+      {
+        "name": "Ambrose",
+        "slot": 92,
+        "game_ms": 91700,
+        "render_ms": 91614,
+        "snap_ms": [
+          91600,
+          91650
+        ],
+        "alpha": 0.2800000011920929,
+        "game_origin": [
+          4872.0,
+          -5507.0,
+          -77.66278076171875
+        ],
+        "display_origin": [
+          4872.0,
+          -5507.0,
+          -80.25917053222656
+        ],
+        "stack": [
+          4,
+          11
+        ],
+        "stance_mask": 1,
+        "bone_count": 113,
+        "bone_indices": {
+          "bip01 l foot": 18,
+          "bip01 r foot": 19,
+          "bip01 head": 32
+        },
+        "bone_local_xyz": {
+          "bip01 l foot": [
+            0.7071923613548279,
+            5.161922931671143,
+            14.0366849899292
+          ],
+          "bip01 r foot": [
+            5.936489582061768,
+            -4.9668779373168945,
+            5.265885829925537
+          ],
+          "bip01 head": [
+            0.5936200618743896,
+            0.32801109552383423,
+            58.41758346557617
+          ]
+        },
+        "leaves": [
+          [
+            109,
+            "ladder_climbup",
+            0.09600000083446503,
+            0.07500000298023224,
+            0,
+            1.0,
+            0.6403599977493286
+          ]
+        ]
+      },
+      {
+        "name": "Murphy",
+        "slot": 90,
+        "game_ms": 92450,
+        "render_ms": 92353,
+        "snap_ms": [
+          92350,
+          92400
+        ],
+        "alpha": 0.05999999865889549,
+        "game_origin": [
+          4720.0,
+          -5503.49169921875,
+          79.16529846191406
+        ],
+        "display_origin": [
+          4720.0,
+          -5503.49169921875,
+          72.13933563232422
+        ],
+        "stack": [
+          4,
+          11
+        ],
+        "stance_mask": 1,
+        "bone_count": 111,
+        "bone_indices": {
+          "bip01 l foot": 18,
+          "bip01 r foot": 19,
+          "bip01 head": 32
+        },
+        "bone_local_xyz": {
+          "bip01 l foot": [
+            1.1537247896194458,
+            6.002995491027832,
+            4.390454292297363
+          ],
+          "bip01 r foot": [
+            10.585622787475586,
+            -5.827746868133545,
+            -9.203446388244629
+          ],
+          "bip01 head": [
+            14.985872268676758,
+            -0.30426040291786194,
+            36.48011016845703
+          ]
+        },
+        "leaves": [
+          [
+            110,
+            "ladder_climboff",
+            0.6237930655479431,
+            0.6206896305084229,
+            0,
+            1.0,
+            1.0
+          ]
+        ]
+      },
+      {
+        "name": "Lawrence",
+        "slot": 88,
+        "game_ms": 93600,
+        "render_ms": 93525,
+        "snap_ms": [
+          93500,
+          93550
+        ],
+        "alpha": 0.5,
+        "game_origin": [
+          4808.708984375,
+          -5503.37548828125,
+          73.97422790527344
+        ],
+        "display_origin": [
+          4808.708984375,
+          -5503.37548828125,
+          70.12934875488281
+        ],
+        "stack": [
+          4,
+          11
+        ],
+        "stance_mask": 1,
+        "bone_count": 115,
+        "bone_indices": {
+          "bip01 l foot": 18,
+          "bip01 r foot": 19,
+          "bip01 head": 32
+        },
+        "bone_local_xyz": {
+          "bip01 l foot": [
+            -0.7918774485588074,
+            5.982966899871826,
+            3.324985980987549
+          ],
+          "bip01 r foot": [
+            10.631049156188965,
+            -5.903125286102295,
+            -4.8830485343933105
+          ],
+          "bip01 head": [
+            14.386765480041504,
+            0.13358493149280548,
+            39.97449493408203
+          ]
+        },
+        "leaves": [
+          [
+            110,
+            "ladder_climboff",
+            0.5948275923728943,
+            0.5782758593559265,
+            0,
+            1.0,
+            1.0
+          ]
+        ]
+      },
+      {
+        "name": "Lawrence",
+        "slot": 88,
+        "game_ms": 95200,
+        "render_ms": 95145,
+        "snap_ms": [
+          95100,
+          95150
+        ],
+        "alpha": 0.8999999761581421,
+        "game_origin": [
+          4800.08203125,
+          -5691.81396484375,
+          85.9667739868164
+        ],
+        "display_origin": [
+          4799.84521484375,
+          -5691.8173828125,
+          85.97124481201172
+        ],
+        "stack": [
+          4,
+          11
+        ],
+        "stance_mask": 1,
+        "bone_count": 115,
+        "bone_indices": {
+          "bip01 l foot": 18,
+          "bip01 r foot": 19,
+          "bip01 head": 32
+        },
+        "bone_local_xyz": {
+          "bip01 l foot": [
+            10.858197212219238,
+            8.44282054901123,
+            4.806193828582764
+          ],
+          "bip01 r foot": [
+            9.745962142944336,
+            2.59706711769104,
+            -15.18517017364502
+          ],
+          "bip01 head": [
+            27.583208084106445,
+            0.2481362521648407,
+            21.885223388671875
+          ]
+        },
+        "leaves": [
+          [
+            111,
+            "ladder_climbon",
+            0.3568965494632721,
+            0.3403448164463043,
+            0,
+            1.0,
+            1.0
+          ]
+        ]
+      },
+      {
+        "name": "Lawrence",
+        "slot": 88,
+        "game_ms": 95650,
+        "render_ms": 95577,
+        "snap_ms": [
+          95550,
+          95600
+        ],
+        "alpha": 0.5400000214576721,
+        "game_origin": [
+          4802.65234375,
+          -5693.62060546875,
+          26.5753173828125
+        ],
+        "display_origin": [
+          4802.65234375,
+          -5693.62060546875,
+          36.701393127441406
+        ],
+        "stack": [
+          4,
+          11
+        ],
+        "stance_mask": 1,
+        "bone_count": 115,
+        "bone_indices": {
+          "bip01 l foot": 18,
+          "bip01 r foot": 19,
+          "bip01 head": 32
+        },
+        "bone_local_xyz": {
+          "bip01 l foot": [
+            9.800287246704102,
+            5.095425128936768,
+            4.658829212188721
+          ],
+          "bip01 r foot": [
+            6.407505512237549,
+            -4.023748397827148,
+            17.40445899963379
+          ],
+          "bip01 head": [
+            -1.1506329774856567,
+            -0.32553279399871826,
+            55.77680969238281
+          ]
+        },
+        "leaves": [
+          [
+            111,
+            "ladder_climbon",
+            0.8037930727005005,
+            0.7872413396835327,
+            0,
+            1.0,
+            1.0
+          ]
+        ]
+      },
+      {
+        "name": "Murphy",
+        "slot": 90,
+        "game_ms": 95650,
+        "render_ms": 95577,
+        "snap_ms": [
+          95550,
+          95600
+        ],
+        "alpha": 0.5400000214576721,
+        "game_origin": [
+          4714.65234375,
+          -5693.62060546875,
+          -68.78557586669922
+        ],
+        "display_origin": [
+          4714.65234375,
+          -5693.62060546875,
+          -63.7912712097168
+        ],
+        "stack": [
+          4,
+          11
+        ],
+        "stance_mask": 1,
+        "bone_count": 111,
+        "bone_indices": {
+          "bip01 l foot": 18,
+          "bip01 r foot": 19,
+          "bip01 head": 32
+        },
+        "bone_local_xyz": {
+          "bip01 l foot": [
+            9.812837600708008,
+            5.035563945770264,
+            11.485710144042969
+          ],
+          "bip01 r foot": [
+            6.7724833488464355,
+            -4.087906360626221,
+            26.659669876098633
+          ],
+          "bip01 head": [
+            -0.017707111313939095,
+            -0.18273599445819855,
+            64.32898712158203
+          ]
+        },
+        "leaves": [
+          [
+            112,
+            "ladder_climbdown",
+            0.6154998540878296,
+            0.5914998650550842,
+            1,
+            1.0,
+            1.0
+          ]
+        ]
+      }
+    ],
+    "foley_positive_locomotion_joint_samples": [],
+    "foley_node1_to_node2": {
+      "position_rows_interior": 0,
+      "joint_sets_interior": 0,
+      "first_last_interior": [
+        null,
+        null
+      ],
+      "positive_named_leaf_counts_in_recorded_clocks": {}
+    },
+    "foley_observed_origins_first_last": [
+      [
+        3150,
+        4313.0,
+        -5005.0,
+        -87.87371063232422
+      ],
+      [
+        95700,
+        4303.0,
+        -4911.0,
+        -87.87481689453125
+      ]
+    ],
+    "foley_visible_cache_positive_weight_leaves": {
+      "stand_alertb_look_right_90": 64,
+      "stand_alertb_look_left_90": 64,
+      "eyes_lookright_30": 46,
+      "eyes_lookdown_30": 47,
+      "training_facial_foley_01_listenup": 2,
+      "training_foley_todayobstacle": 2,
+      "eyes_lookleft_30": 18,
+      "training_facial_foley_09_locationobjective": 2,
+      "training_foley_breathing_loop": 47,
+      "training_facial_foley_10_approach": 3,
+      "eyes_lookup_30": 17,
+      "training_facial_foley_12_thatsit": 7,
+      "training_foley_checkedoff": 6,
+      "training_facial_foley_13_opengate": 5,
+      "training_foley_opengate": 5,
+      "facial_neutral": 16,
+      "training_foley_letsmove": 4,
+      "facial_alert01": 17,
+      "facial_alert02": 12,
+      "training_foley_nowjump": 2
+    }
+  },
+  {
+    "raw_jsonl_sha256": "e9cb7fa05a37be23bc0eba86745c86534068a3d11441dd6b72423a3e224cc6ae",
+    "course_json_sha256": "10e04a9469b0c345aa9aa667a9c2544a39c4fa704373da6a41f1c52b5a406005",
+    "binaries_sha256": {
+      "codsp.exe": "af73842df4612ac8ea0163d0d65def6f1052733d1765ec1a4c093c4cf771d79b",
+      "gamex86.dll": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "cgamex86.dll": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b"
+    },
+    "input_save_sha256": "ea6f8bc393c577b4a63c44f1362be4125b695896d1b8224725786481f586c8eb",
+    "observer": {
+      "frames": 1528,
+      "roster": {
+        "9": "Davis",
+        "67": "Foley",
+        "88": "Lawrence",
+        "89": "Mantarro",
+        "90": "Murphy",
+        "91": "Elder",
+        "92": "Ambrose",
+        "93": "Cline"
+      },
+      "observations": {
+        "actor_rows": 9480,
+        "complete_joint_sets": 403,
+        "moving_origin_interpolants": 3838
+      },
+      "counts": {
+        "snapshot_pending": 17,
+        "changed_clock": 423,
+        "changed_actor": 57,
+        "unmapped": 1
+      }
+    },
+    "recorded_ladder_arrivals": [
+      "Pvt. Ambrose",
+      "Pvt. Cline",
+      "Pvt. Davis",
+      "Pvt. Elder",
+      "Pvt. Lawrence",
+      "Pvt. Mantarro",
+      "Pvt. Murphy"
+    ],
+    "last_player_sample": [
+      95250,
+      "foley",
+      0,
+      [
+        4725.93408203125,
+        -5058.7314453125,
+        -95.87494659423828
+      ],
+      [
+        0.0,
+        -179.27490234375,
+        0.0
+      ],
+      [
+        0.0,
+        -179.27490234375,
+        0.0
+      ]
+    ],
+    "recorded_player_actions": 1173,
+    "actor_coverage": {
+      "Davis": {
+        "actor_rows": 1153,
+        "complete_joint_sets": 44
+      },
+      "Foley": {
+        "actor_rows": 1167,
+        "complete_joint_sets": 48
+      },
+      "Lawrence": {
+        "actor_rows": 1178,
+        "complete_joint_sets": 46
+      },
+      "Mantarro": {
+        "actor_rows": 1192,
+        "complete_joint_sets": 63,
+        "wire_exit_to_ladder_band": 3
+      },
+      "Murphy": {
+        "actor_rows": 1196,
+        "complete_joint_sets": 58,
+        "wire_exit_to_ladder_band": 2
+      },
+      "Elder": {
+        "actor_rows": 1189,
+        "complete_joint_sets": 49,
+        "wire_exit_to_ladder_band": 7
+      },
+      "Ambrose": {
+        "actor_rows": 1197,
+        "complete_joint_sets": 45
+      },
+      "Cline": {
+        "actor_rows": 1208,
+        "complete_joint_sets": 50
+      }
+    },
+    "model_space_bone_order": [
+      "bip01 l foot",
+      "bip01 r foot",
+      "bip01 head"
+    ],
+    "client_leaf_fields": [
+      "definition_index",
+      "name",
+      "phase",
+      "old_phase",
+      "cycle",
+      "goal_weight",
+      "weight"
+    ],
+    "origin_interpolation_abs_max_axis_error": {
+      "n": 3838,
+      "min": 0.0,
+      "median": 0.00015624977822881192,
+      "p95_nearest_rank": 0.00024413704522885382,
+      "max": 4.842382799903135
+    },
+    "origin_interpolation_at_most_0.0005": 3779,
+    "state11_ladder_joint_samples": [],
+    "foley_positive_locomotion_joint_samples": [],
+    "foley_node1_to_node2": {
+      "position_rows_interior": 17,
+      "joint_sets_interior": 0,
+      "first_last_interior": [
+        [
+          81800,
+          4303.00048828125,
+          -4911.0087890625,
+          -87.87481689453125
+        ],
+        [
+          82950,
+          4313.96875,
+          -5067.55615234375,
+          -87.87481689453125
+        ]
+      ],
+      "positive_named_leaf_counts_in_recorded_clocks": {}
+    },
+    "foley_observed_origins_first_last": [
+      [
+        3150,
+        4313.0,
+        -5005.0,
+        -87.87371063232422
+      ],
+      [
+        96750,
+        4314.0,
+        -5068.0,
+        -87.87481689453125
+      ]
+    ],
+    "foley_visible_cache_positive_weight_leaves": {
+      "stand_alertb_look_right_90": 48,
+      "stand_alertb_look_left_90": 48,
+      "eyes_lookleft_30": 20,
+      "eyes_lookdown_30": 40,
+      "facial_alert01": 17,
+      "training_foley_readsigns": 2,
+      "training_foley_breathing_loop": 32,
+      "training_facial_foley_09_locationobjective": 2,
+      "training_facial_foley_10_approach": 2,
+      "eyes_lookright_30": 28,
+      "training_facial_foley_12_thatsit": 7,
+      "training_foley_checkedoff": 6,
+      "training_facial_foley_13_opengate": 7,
+      "training_foley_opengate": 7,
+      "eyes_lookup_30": 7,
+      "facial_alert02": 12,
+      "facial_neutral": 4,
+      "training_foley_nowjump": 3
+    }
+  },
+  {
+    "raw_jsonl_sha256": "fd7722b8fdd95c7588f1d297bdc2103276973f1515c28f0582114823316bc228",
+    "course_json_sha256": "fea2c939d6d0d627578d8e77b658dfd86fdd26705c15bd633e062c6f669667b2",
+    "binaries_sha256": {
+      "codsp.exe": "af73842df4612ac8ea0163d0d65def6f1052733d1765ec1a4c093c4cf771d79b",
+      "gamex86.dll": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "cgamex86.dll": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b"
+    },
+    "input_save_sha256": "ea6f8bc393c577b4a63c44f1362be4125b695896d1b8224725786481f586c8eb",
+    "observer": {
+      "frames": 1660,
+      "roster": {
+        "9": "Davis",
+        "67": "Foley",
+        "88": "Lawrence",
+        "89": "Mantarro",
+        "90": "Murphy",
+        "91": "Elder",
+        "92": "Ambrose",
+        "93": "Cline"
+      },
+      "observations": {
+        "actor_rows": 1660,
+        "complete_joint_sets": 79,
+        "moving_origin_interpolants": 67
+      },
+      "counts": {
+        "snapshot_pending": 100,
+        "changed_clock": 144,
+        "changed_actor": 61,
+        "unmapped": 3
+      }
+    },
+    "recorded_ladder_arrivals": [
+      "Pvt. Ambrose",
+      "Pvt. Cline",
+      "Pvt. Davis",
+      "Pvt. Elder",
+      "Pvt. Lawrence",
+      "Pvt. Mantarro",
+      "Pvt. Murphy"
+    ],
+    "last_player_sample": [
+      97200,
+      "foley",
+      0,
+      [
+        4731.09326171875,
+        -5059.46484375,
+        -95.87494659423828
+      ],
+      [
+        0.0,
+        -179.373779296875,
+        0.0
+      ],
+      [
+        0.0,
+        -179.373779296875,
+        0.0
+      ]
+    ],
+    "recorded_player_actions": 1115,
+    "actor_coverage": {
+      "Foley": {
+        "actor_rows": 1660,
+        "complete_joint_sets": 79
+      }
+    },
+    "model_space_bone_order": [
+      "bip01 l foot",
+      "bip01 r foot",
+      "bip01 head"
+    ],
+    "client_leaf_fields": [
+      "definition_index",
+      "name",
+      "phase",
+      "old_phase",
+      "cycle",
+      "goal_weight",
+      "weight"
+    ],
+    "origin_interpolation_abs_max_axis_error": {
+      "n": 67,
+      "min": 0.0,
+      "median": 0.00013672234490513802,
+      "p95_nearest_rank": 0.00024402426788583398,
+      "max": 1.4995702574960887
+    },
+    "origin_interpolation_at_most_0.0005": 65,
+    "state11_ladder_joint_samples": [],
+    "foley_positive_locomotion_joint_samples": [
+      {
+        "name": "Foley",
+        "slot": 67,
+        "game_ms": 80200,
+        "render_ms": 80126,
+        "snap_ms": [
+          80100,
+          80150
+        ],
+        "alpha": 0.5199999809265137,
+        "game_origin": [
+          4303.63232421875,
+          -4920.02978515625,
+          -87.87481689453125
+        ],
+        "display_origin": [
+          4303.21533203125,
+          -4914.080078125,
+          -87.87481689453125
+        ],
+        "stack": [
+          4
+        ],
+        "stance_mask": 7,
+        "bone_count": 104,
+        "bone_indices": {
+          "bip01 l foot": 18,
+          "bip01 r foot": 19,
+          "bip01 head": 32
+        },
+        "bone_local_xyz": {
+          "bip01 l foot": [
+            -15.671304702758789,
+            4.58513879776001,
+            6.768980979919434
+          ],
+          "bip01 r foot": [
+            0.08488781750202179,
+            -7.266153335571289,
+            7.001184940338135
+          ],
+          "bip01 head": [
+            -4.014662742614746,
+            1.4188671112060547,
+            62.68907928466797
+          ]
+        },
+        "leaves": [
+          [
+            712,
+            "unarmed_run_officer",
+            0.1889999955892563,
+            0.16499999165534973,
+            0,
+            1.0,
+            0.4205799996852875
+          ]
+        ]
+      },
+      {
+        "name": "Foley",
+        "slot": 67,
+        "game_ms": 80650,
+        "render_ms": 80559,
+        "snap_ms": [
+          80550,
+          80600
+        ],
+        "alpha": 0.18000000715255737,
+        "game_origin": [
+          4308.3671875,
+          -4987.59765625,
+          -87.87481689453125
+        ],
+        "display_origin": [
+          4307.849609375,
+          -4980.21044921875,
+          -87.87481689453125
+        ],
+        "stack": [
+          4
+        ],
+        "stance_mask": 7,
+        "bone_count": 104,
+        "bone_indices": {
+          "bip01 l foot": 18,
+          "bip01 r foot": 19,
+          "bip01 head": 32
+        },
+        "bone_local_xyz": {
+          "bip01 l foot": [
+            -3.9592721462249756,
+            4.0762176513671875,
+            6.129129886627197
+          ],
+          "bip01 r foot": [
+            -29.141401290893555,
+            -3.659224271774292,
+            14.03116512298584
+          ],
+          "bip01 head": [
+            -7.3935933113098145,
+            0.17123544216156006,
+            62.363224029541016
+          ]
+        },
+        "leaves": [
+          [
+            712,
+            "unarmed_run_officer",
+            0.838499903678894,
+            0.8249999284744263,
+            0,
+            1.0,
+            1.0
+          ]
+        ]
+      },
+      {
+        "name": "Foley",
+        "slot": 67,
+        "game_ms": 80950,
+        "render_ms": 80851,
+        "snap_ms": [
+          80850,
+          80900
+        ],
+        "alpha": 0.019999999552965164,
+        "game_origin": [
+          4312.47705078125,
+          -5046.26025390625,
+          -87.87481689453125
+        ],
+        "display_origin": [
+          4311.4931640625,
+          -5032.21337890625,
+          -87.87481689453125
+        ],
+        "stack": [
+          4
+        ],
+        "stance_mask": 7,
+        "bone_count": 104,
+        "bone_indices": {
+          "bip01 l foot": 18,
+          "bip01 r foot": 19,
+          "bip01 head": 32
+        },
+        "bone_local_xyz": {
+          "bip01 l foot": [
+            -31.652772903442383,
+            3.8642823696136475,
+            15.278482437133789
+          ],
+          "bip01 r foot": [
+            2.2545735836029053,
+            -3.8180058002471924,
+            11.009034156799316
+          ],
+          "bip01 head": [
+            -8.38468074798584,
+            0.4649306535720825,
+            63.91656494140625
+          ]
+        },
+        "leaves": [
+          [
+            712,
+            "unarmed_run_officer",
+            0.2764999270439148,
+            0.2749999165534973,
+            1,
+            1.0,
+            1.0
+          ]
+        ]
+      }
+    ],
+    "foley_node1_to_node2": {
+      "position_rows_interior": 69,
+      "joint_sets_interior": 3,
+      "first_last_interior": [
+        [
+          80050,
+          4303.00048828125,
+          -4911.0087890625,
+          -87.87481689453125
+        ],
+        [
+          81300,
+          4313.96875,
+          -5067.55615234375,
+          -87.87481689453125
+        ]
+      ],
+      "positive_named_leaf_counts_in_recorded_clocks": {
+        "stand_alertb_look_right_90": 69,
+        "stand_alertb_look_left_90": 69,
+        "eyes_lookright_30": 17,
+        "eyes_lookdown_30": 62,
+        "facial_neutral": 17,
+        "training_foley_breathing_loop": 25,
+        "unarmed_run_officer": 66,
+        "facial_alert02": 21,
+        "eyes_lookleft_30": 52,
+        "facial_alert01": 42,
+        "eyes_lookup_30": 5,
+        "leaderwalk_cocky_idle": 11
+      }
+    },
+    "foley_observed_origins_first_last": [
+      [
+        68500,
+        4303.0,
+        -4911.0,
+        -87.87481689453125
+      ],
+      [
+        97700,
+        4314.0,
+        -5068.0,
+        -87.87481689453125
+      ]
+    ],
+    "foley_visible_cache_positive_weight_leaves": {
+      "stand_alertb_look_right_90": 79,
+      "stand_alertb_look_left_90": 79,
+      "eyes_lookright_30": 77,
+      "eyes_lookdown_30": 75,
+      "facial_alert02": 16,
+      "training_foley_breathing_loop": 77,
+      "facial_neutral": 48,
+      "unarmed_run_officer": 3,
+      "eyes_lookleft_30": 2,
+      "facial_alert01": 18,
+      "eyes_lookup_30": 4
+    }
+  }
+]
