@@ -826,6 +826,12 @@ happen before SV_Frame is called
 #include "sv_tick_profile.inc"
 
 cvar_t *sv_frameSmoothing;
+static qboolean svXAnimPublish, svXAnimNeedsPublish;
+
+void SV_SetXAnimPublishSupport( qboolean supported ) {
+    svXAnimPublish = supported;
+    svXAnimNeedsPublish = qfalse;
+}
 static struct {
 	qboolean supported;
 	qboolean running;
@@ -850,6 +856,7 @@ void SV_SetFrameSliceSupport( qboolean supported ) {
 }
 
 void SV_ResetFrameSlices( void ) {
+	svXAnimPublish = svXAnimNeedsPublish = qfalse;
 	SV_TickReset();
 	if ( svFrameSlice.started || ( svFrameSlice.supported && sv_frameSmoothing->integer ) ) {
 		Com_Printf( "[frame smoothing] started=%u yielded=%u finished=%u aborted=%u\n",
@@ -859,10 +866,18 @@ void SV_ResetFrameSlices( void ) {
 	memset( &svFrameSlice, 0, sizeof( svFrameSlice ) );
 }
 
-static void SV_PublishFrame( void ) {
+static void SV_PublishFrame( qboolean advanced ) {
+	qboolean localSnapshot;
 	uint64_t profilePublish = svTickProbe.start ? SV_TickClock() : 0;
 	SV_CheckTimeouts();
-	SV_SendClientMessages();
+	if ( svXAnimPublish && advanced ) svXAnimNeedsPublish = qtrue;
+	localSnapshot = SV_SendClientMessagesWithResult();
+	/* ENGINE 44DA1C/44DA24. A rate-limited send can follow its completed
+	 * simulation on a later client frame. Consume the publication once. */
+	if ( localSnapshot && svXAnimNeedsPublish ) {
+		svXAnimNeedsPublish = qfalse;
+		VM_Call( gvm, GAME_COD1_XANIM_PUBLISH, 1 );
+	}
 	SV_MasterHeartbeat();
 	if ( svTickProbe.start ) {
 		uint64_t end = SV_TickClock();
@@ -895,7 +910,7 @@ void SV_FinishFrameSlice( void ) {
 	}
 	svFrameSlice.running = qfalse;
 	svFrameSlice.finished++;
-	SV_PublishFrame();
+	SV_PublishFrame( qtrue );
 	svFrameSliceDrainMsec = (int)( (unsigned)Sys_Milliseconds() - start );
 }
 
@@ -904,6 +919,7 @@ void SV_Frame( int msec ) {
 }
 
 void SV_FrameWithBudget( int msec, int sliceBudgetMsec ) {
+	qboolean due;
 	int frameMsec;
 	int startTime;
 	uint64_t profileEntry;
@@ -969,6 +985,7 @@ void SV_FrameWithBudget( int msec, int sliceBudgetMsec ) {
 		return;
 	}
 
+	due = sv.timeResidual >= frameMsec;
 	SV_TickOpen( profileEntry, frameMsec );
 	// update infostrings if anything has been changed
 	if ( cvar_modifiedFlags & CVAR_SERVERINFO ) {
@@ -1038,7 +1055,7 @@ void SV_FrameWithBudget( int msec, int sliceBudgetMsec ) {
 		time_game = Sys_Milliseconds() - startTime;
 	}
 
-	SV_PublishFrame();
+	SV_PublishFrame( due );
 }
 
 //============================================================================

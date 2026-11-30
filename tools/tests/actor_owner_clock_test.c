@@ -116,9 +116,10 @@ static void LateRefusal(void){
 /* Exercise the production commit seam. The callback observes the pre-step
  * owner, can revoke it, and may read or write only external buffers. */
 typedef struct {unsigned actorIndex;} TestLease;
-typedef struct {TestLease lease;} C1FaceFrameCall;
-typedef struct {int frame;} C1FaceFrame;
-typedef struct {c1afl14State_t *flags;} TestNotify;
+#include "cod1_xanim_instance.h"
+typedef struct {TestLease lease;c1XAnimTxn_t *xanim;struct {uint64_t revision;} saved;} C1FaceFrameCall;
+typedef struct {int frame,tick;} C1FaceFrame;
+typedef struct {c1afl14State_t *flags;uint64_t pending[N],generation[N];int pendingTick[N];} TestNotify;
 typedef struct {int tick;c1atl14Node_t *nodes;TestNotify *notify;} C1GARecord;
 static C1GARecord cod1GenericActors[1];
 static struct {void *stage,*notifyStage;size_t bytes,notifyBytes;} cod1GenericOperation;
@@ -126,10 +127,13 @@ static int mode,currentCalls,closureCalls,published;
 static TestNotify testNotify;
 static c1ClockChanges_t *testChanges;
 static int ActorFaceFrameReadCurrent(C1FaceFrameCall *c){
- (void)c;currentCalls++;
+ currentCalls++;
+ if(!c->xanim){
  assert(cod1GenericOperation.stage==testChanges&&cod1GenericOperation.bytes==sizeof(*testChanges));
  assert(cod1GenericOperation.notifyStage==testChanges->entries&&cod1GenericOperation.notifyBytes==testChanges->capacity*sizeof(*testChanges->entries));
+ }
  assert(cod1GenericActors[0].tick==50&&!memcmp(live.n,before.n,sizeof(live.n))&&!memcmp(live.f,before.f,sizeof(live.f)));
+ if(c->xanim&&mode==3)C1XAnimDestroy(c->xanim->tree);
  if(mode==1){cod1GenericActors[0].nodes=NULL;cod1GenericActors[0].notify=NULL;return 0;}
  return 1;
 }
@@ -141,6 +145,16 @@ static int ActorFaceFrameClosureInner(const C1GARecord *r){
 }
 static void ActorFaceFramePublish(C1FaceFrameCall *c,const C1FaceFrame *next){
  assert(c->lease.actorIndex==0&&next->frame==538);published++;
+}
+static int removedName;
+static int ActorGenericNameSet(C1GARecord *r,unsigned n,const char *s,size_t len){
+ assert(r==cod1GenericActors&&n==40&&!s&&!len);removedName=1;return 1;
+}
+static int ActorFaceFrameClosureNative(const C1GARecord *r,const c1XAnimTxn_t *tx){
+ assert(tx && tx->tree);return ActorFaceFrameClosureInner(r);
+}
+static void ActorXAnimAcceptMetadata(C1GARecord *r,uint64_t previous){
+ assert(r==cod1GenericActors && !previous);
 }
 #include <clock_commit.inc>
 static void TestCommit(void){
@@ -159,6 +173,48 @@ static void TestCommit(void){
   assert(!cod1GenericOperation.stage&&!cod1GenericOperation.notifyStage&&!cod1GenericOperation.bytes&&!cod1GenericOperation.notifyBytes);
   if(mode!=0)assert(cod1GenericActors[0].tick==50&&!memcmp(before.n,live.n,sizeof(live.n))&&!memcmp(before.f,live.f,sizeof(live.f)));
   C1ClockDispose(&changes);
+ }
+}
+static void TestNativeCommit(void){
+ unsigned i;
+ for(mode=0;mode<7;mode++){
+  c1XAnimTree_t tree={0};c1XAnimTxn_t tx={0};
+  C1FaceFrameCall call={0};C1FaceFrame next={538,100};
+  Init(0);before=live;
+  assert(C1XAnimInit(&tree,live.d,&live.topology)&&C1XAnimStart(&tx,&tree));
+  for(i=0;i<N;i++)assert(C1XAnimEnsure(&tx,i,C1XANIM_SERVER,C1XANIM_ZERO_ANCESTORS));
+  for(i=0;i<N;i++){
+   c1XAnimRow_t *row=C1XAnimEdit(&tx,i);
+   row->server=live.n[i];row->flag=live.f[i];
+  }
+  assert(C1XAnimCommit(&tx)&&C1XAnimStart(&tx,&tree));
+  for(i=0;i<32;i++){
+   c1XAnimRow_t *row=C1XAnimEdit(&tx,i);
+   row->server.phase=.5f;row->flag.cursor=10;
+  }
+  if(mode==4)C1XAnimEdit(&tx,32)->server.rate=-1;
+  removedName=0;memset(&testNotify,0,sizeof(testNotify));
+  if(mode>=5){
+   assert(C1XAnimRemoveLeaf(&tx,40));
+   testNotify.generation[40]=13;testNotify.pendingTick[40]=50;
+   if(mode==6)testNotify.pending[40]=13;
+  }
+  call.xanim=&tx;testNotify.flags=live.f;
+  cod1GenericActors[0].nodes=live.n;cod1GenericActors[0].notify=&testNotify;cod1GenericActors[0].tick=50;
+  published=closureCalls=currentCalls=0;
+  assert(ActorXAnimFrameCommit(&call,&next,&tx)==(mode==0||mode==5));
+  assert(currentCalls==1&&published==(mode==0||mode==5)&&closureCalls==(mode!=1&&mode!=3&&mode!=6));
+  assert(removedName==(mode==5));
+  if(mode==5)assert(!testNotify.generation[40]&&!testNotify.pendingTick[40]&&!testNotify.pending[40]);
+  if(mode==6)assert(testNotify.generation[40]==13&&testNotify.pendingTick[40]==50&&testNotify.pending[40]==13);
+  if(mode&&mode!=5){
+   assert(cod1GenericActors[0].tick==50&&!memcmp(before.n,live.n,sizeof(live.n))&&!memcmp(before.f,live.f,sizeof(live.f)));
+  }else for(i=0;i<N;i++){
+   const c1XAnimRow_t *row=C1XAnimGet(&tree,i);
+   if(mode==5&&i==40){assert(!row&&live.n[i].rate==1&&live.f[i].cursor==-1);continue;}
+   assert(!memcmp(&row->server,live.n+i,sizeof(row->server))&&!memcmp(&row->flag,live.f+i,sizeof(row->flag)));
+  }
+  C1XAnimDiscard(&tx);C1XAnimDestroy(&tree);
  }
 }
 static void DenseEdits(void){
@@ -201,9 +257,9 @@ static void TestMountedValidation(void){
  assert(!C1AGT14_ValidView(live.d,live.n,N,MountedClock,&cell));
 }
 int main(void){
- unsigned s;for(s=0;s<128;s++)Run(s);LateRefusal();TestCommit();DenseEdits();TestMountedValidation();
+ unsigned s;for(s=0;s<128;s++)Run(s);LateRefusal();TestCommit();TestNativeCommit();DenseEdits();TestMountedValidation();
  assert(events&&partial&&grown&&refusals);
- printf("Actor clock: %u matching transitions, %u notes, %u partial steps, %u refusals, %u spilled proposals, 3 callback/closure cases, 4096 dense edits\n",passes,events,partial,refusals,grown);
+ printf("Actor clock: %u matching transitions, %u notes, %u partial steps, %u refusals, %u spilled proposals, 10 callback/closure cases, 4096 dense edits\n",passes,events,partial,refusals,grown);
  return 0;
 }
 #endif

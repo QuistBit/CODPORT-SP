@@ -9,9 +9,9 @@ typedef struct {
 typedef struct {
  uint64_t epoch,revision,busy;unsigned root,transitionRoot,count,authored;
  C1LocoLeaf leaf[C1GA_COUNT];float frequency[C1GA_COUNT];unsigned ordinals[C1GA_COUNT];
+ unsigned char clockClass[C1GA_COUNT];
  const c1anm14Metadata_t*metadata[C1GA_COUNT];
  TurretClipExtent extent;
- c1agf14Topology_t topology;
  c1agc46Ranges_t metadataRanges;
 } C1LocoResources;
 static C1LocoResources cod1LocoResources,*cod1LocoStage;
@@ -141,7 +141,33 @@ static int ActorAimFaceActive(const C1GARecord*r){
  * nonzero body weights. Keep the canonical lease and selected frame; all
  * resource, token, descendant and pending checks remain in the full closure. */
 static int ActorOrdinaryClockOwner(const C1GARecord*);
-static int ActorGeneralClockActive(const C1GARecord*r){return ActorOrdinaryClockOwner(r)||ActorLocomotionActive(r)||ActorAimActive(r)||ActorAimFaceActive(r)||ActorProneTreeActive(r)||ActorRestActive(r)||ActorTraverseActive(r)||ActorMovementActive(r);}
+enum {C1LOCO_WEIGHT=1,C1LOCO_TOKEN_OR_WEIGHT=2};
+static unsigned char ActorLocoClockClass(unsigned n){
+ if(ActorAimFaceLeaf(n)||ActorRestLeaf(n)||ActorTraverseLeaf(n)||ActorMovementLeaf(n))return C1LOCO_TOKEN_OR_WEIGHT;
+ return ActorAimTarget(n)?C1LOCO_WEIGHT:0;
+}
+static int ActorGeneralClockActiveView(const C1GARecord*r,const C1ActorXAnimView*view){
+ unsigned i;int prepared;
+ if(ActorOrdinaryClockOwner(r)||ActorLocomotionActive(r))return 1;
+ if(!view)return ActorAimActive(r)||ActorAimFaceActive(r)||ActorProneTreeActive(r)||
+                 ActorRestActive(r)||ActorTraverseActive(r)||ActorMovementActive(r);
+ prepared=ActorLocomotionReady(cod1EntityEpoch)&&ActorScriptedClockSelected(r->lease.actorIndex)&&
+          !cod1Actors[r->lease.actorIndex].turretMount.mounted;
+ for(i=ActorXAnimClosureFirst(view);i<C1GA_COUNT;i=ActorXAnimClosureNext(view,i)){
+  const c1XAnimRow_t *row=ActorXAnimViewRow(view,i);
+  int weighted=row->server.currentWeight||row->server.goalWeight;
+  if(weighted&&ActorProneTarget(i))return 1;
+  if(prepared){
+   unsigned char type=cod1LocoResources.clockClass[i];
+   if((weighted&&type)||(row->flag.token&&type==C1LOCO_TOKEN_OR_WEIGHT))return 1;
+  }
+ }
+ return 0;
+}
+static int ActorGeneralClockActive(const C1GARecord*r){
+ C1ActorXAnimView v;
+ return ActorGeneralClockActiveView(r,ActorXAnimClosureView(r,NULL,&v)?&v:NULL);
+}
 /* ActorGenericReset retires the general clock before freeing its sources. */
 static int ActorLocomotionBorrow(C1LocoLeaf *leaf,const char *name,int look,int shuffle,
                                 int face,int scripted,uint64_t epoch){
@@ -166,19 +192,20 @@ static int ActorLocomotionBorrow(C1LocoLeaf *leaf,const char *name,int look,int 
  return 1;
 }
 static int ActorLocomotionLoad(void){
- C1LocoResources*r=&cod1LocoResources,*v=NULL;C1ActorRootOrderScratch*order=NULL;
+ C1LocoResources*r=&cod1LocoResources,*v=NULL;
  uint64_t epoch=cod1EntityEpoch,revision=r->revision;unsigned root,i;int ok=0;char path[128]="topology";
  if(ActorLocomotionReady(epoch))return 1;
  if(!epoch||!level.spawning||level.restarted||!cod1EntityActive||r->epoch||r->busy||cod1LocoStage||revision==UINT64_MAX||!ActorGenericBuild()||!ActorRestCatalog()||!ActorTraverseCatalog()||!ActorMovementCatalog())return 0;
  root=ActorGenericOrdinal("walk_and_run_loops");if(!root||(cod1GenericDefinitions[root].flags&7)!=5)return 0;
- v=calloc(1,sizeof(*v));order=calloc(1,sizeof(*order));if(!v||!order)goto done;
+ v=calloc(1,sizeof(*v));if(!v)goto done;
  r->busy=epoch;cod1LocoStage=v;v->revision=revision;v->root=root;v->transitionRoot=ActorGenericOrdinal("crouch2crouchrun");v->extent.lo=UINTPTR_MAX;
  if(!v->transitionRoot||(cod1GenericDefinitions[v->transitionRoot].flags&7)!=6)goto done;
- if(!ActorCurrentRootOrder(order)||!C1AGF14_Build(cod1GenericDefinitions,C1GA_COUNT,order->order,&v->topology))goto done;
+ if(cod1GenericTopology.count!=C1GA_COUNT)goto done;
  for(i=1;i<C1GA_COUNT;i++){
   C1LocoLeaf *l;
   const char *name;
   int loop,look,shuffle,face,scripted;
+  v->clockClass[i]=ActorLocoClockClass(i);
   if(cod1GenericDefinitions[i].children)continue;
   name=cod1GenericNames[i].name;
   loop=C1AGT14_Descendant(cod1GenericDefinitions,i,root);
@@ -212,7 +239,7 @@ static int ActorLocomotionLoad(void){
  G_Printf("[377 general clock bank] root=%u clips=%u authored_notes=%u epoch=%llu ready=1\n",r->root,r->count,r->authored,(unsigned long long)epoch);
 done:
  if(!ok)G_Printf("[377 locomotion bank] refused root=%u path=%s\n",root,v?path:"allocation");
- ActorLocomotionFree(v);free(v);free(order);cod1LocoStage=NULL;if(r->busy==epoch)r->busy=0;return ok;
+ ActorLocomotionFree(v);free(v);cod1LocoStage=NULL;if(r->busy==epoch)r->busy=0;return ok;
 }
 static int ActorLocomotionTarget(unsigned n){
  return ActorLocomotionReady(cod1EntityEpoch)&&n<C1GA_COUNT&&(ActorProneTarget(n)||ActorMovementLeaf(n)||ActorTraverseLeaf(n)||ActorRestLeaf(n)||C1AGT14_Descendant(cod1GenericDefinitions,n,cod1LocoResources.root)||C1AGT14_Descendant(cod1GenericDefinitions,n,cod1LocoResources.transitionRoot));
@@ -245,12 +272,12 @@ static int ActorLocomotionFourInactive(const C1GARecord*r,unsigned i){
  (void)r;(void)i;return 0;
 #endif
 }
-static int ActorLocomotionClosure(const C1GARecord*r){
+static int ActorLocomotionClosureView(const C1GARecord*r,const C1ActorXAnimView*view){
  unsigned i;
  if(!r||!r->notify||!r->nodes||!ActorLocomotionReady(cod1EntityEpoch)||!ActorScriptedClockSelected(r->lease.actorIndex)||
-    cod1Actors[r->lease.actorIndex].turretMount.mounted||!ActorFaceTreeValid(r->nodes))return 0;
- for(i=0;i<C1GA_COUNT;i++){
-  if(i+3<C1GA_COUNT&&ActorLocomotionFourInactive(r,i)){i+=3;continue;}
+    cod1Actors[r->lease.actorIndex].turretMount.mounted||(!view&&!ActorFaceTreeValid(r->nodes)))return 0;
+ for(i=ActorXAnimClosureFirst(view);i<C1GA_COUNT;i=ActorXAnimClosureNext(view,i)){
+  if(!view&&i+3<C1GA_COUNT&&ActorLocomotionFourInactive(r,i)){i+=3;continue;}
   unsigned leaf=cod1GenericDefinitions[i].children?r->notify->flags[i].descendant:i;
   if(r->notify->pending[i])return 0;
   if(i==892&&(r->nodes[i].currentWeight||r->nodes[i].goalWeight||r->notify->flags[i].token)&&!ActorJumperTreeLeaf(r,i))return 0;
@@ -264,8 +291,48 @@ static int ActorLocomotionClosure(const C1GARecord*r){
  }
  return 1;
 }
+static int ActorLocomotionClosure(const C1GARecord*r){
+ C1ActorXAnimView view;
+ return ActorLocomotionClosureView(r,ActorXAnimClosureView(r,NULL,&view)?&view:NULL);
+}
+/* Ordinary MAIN is selected by actor/controller state. Its root, leaf and
+ * registration admission can read the proposal before the dense read view
+ * is published. A synchronous callback never sees this prospective state. */
+static int ActorLocomotionCommandClosure(const C1GARecord*r,C1ActorXAnimCommand*edit){
+ C1ActorXAnimView view;
+ unsigned i;
+ if(!ActorOrdinaryClockOwner(r)||cod1Actors[r->lease.actorIndex].turretMount.mounted||
+    !ActorXAnimClosureView(r,&edit->tx,&view)||!edit->owner->commandBaseValid||
+    edit->resources!=cod1LocoResources.revision)return 0;
+ for(i=ActorXAnimClosureFirst(&view);i<C1GA_COUNT;i=ActorXAnimClosureNext(&view,i)){
+  const c1XAnimRow_t*row=ActorXAnimViewRow(&view,i);
+  unsigned leaf=cod1GenericDefinitions[i].children?row->flag.descendant:i;
+  int weighted=row->server.currentWeight||row->server.goalWeight;
+  if(r->notify->pending[i])return 0;
+  if(i==892&&(weighted||row->flag.token)&&!ActorJumperTreeLeaf(r,i))return 0;
+  if(!cod1GenericDefinitions[i].children&&weighted){
+   const c1ar14Root_t *root=ActorLocomotionRoot(i);unsigned p,mode=0;
+   if(!root||!cod1LocoResources.metadata[i])return 0;
+   for(p=cod1GenericDefinitions[i].parent;p;p=cod1GenericDefinitions[p].parent){
+    mode=cod1GenericDefinitions[p].flags&3;if(mode)break;
+   }
+   if(mode&&((root->flags&1)!=(mode==1)))return 0;
+  }
+  if(row->flag.token){
+   const char *name=edit->named&&edit->target==i?edit->name:ActorGenericName(r,i);
+   if(row->flag.token!=i+1||!row->registrationGeneration||!name[0]||!leaf||leaf>=C1GA_COUNT||
+      !cod1LocoResources.metadata[leaf]||row->flag.cursor< -1||row->flag.cursor>=(int)cod1LocoResources.metadata[leaf]->count||
+      (cod1GenericDefinitions[i].children&&(cod1GenericDefinitions[leaf].children||
+       !C1AGT14_Descendant(cod1GenericDefinitions,leaf,i))))return 0;
+  }
+ }
+ return 1;
+}
 static int ActorLocomotionMutate(C1GARecord*r,const GscActorAnimationRequest*q){
  unsigned n=q->animation[0].ordinal,i,token=0,stop=0;float f[3];int named=0,ok=0;const char*end=NULL;
+ C1ActorXAnimCommand *edit=cod1GenericOperation.command;
+ c1XAnimCommand_t cmd={0};
+ if(edit && edit->stage!=r)edit=NULL;
  if(!ActorLocomotionReady(cod1EntityEpoch)||!ActorScriptedClockSelected(r->lease.actorIndex)||!ActorGenericBinding(q->animation,q->runtime_identity)||
     !r->notify||ActorGenericNamedPending(r)||r->notify->serial==UINT64_MAX)return 0;
  memcpy(f,q->scalar_bits,12);
@@ -276,48 +343,83 @@ static int ActorLocomotionMutate(C1GARecord*r,const GscActorAnimationRequest*q){
  if(q->method==GSC_ACTOR_ANIMATION_KNOB_ALL||q->method==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART||
     q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL||q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART){
   if(!ActorGenericBinding(q->animation+1,q->runtime_identity))return 0;stop=q->animation[1].ordinal;
-  ok=C1AGFL14_Select(cod1GenericDefinitions,r->nodes,r->notify->flags,&cod1LocoResources.topology,cod1LocoResources.metadata,n,stop,token,f[0],f[1],f[2],
-       q->method==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART||q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART);
+  cmd.kind=C1XANIM_KNOB_ALL;
+  cmd.restart=q->method==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART||q->method==GSC_ACTOR_ANIMATION_FLAGGED_ALL_RESTART;
  }else if(q->method==GSC_ACTOR_ANIMATION_SET||q->method==GSC_ACTOR_ANIMATION_KNOB||
           q->method==GSC_ACTOR_ANIMATION_FLAGGED_KNOB||q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART){
-  ok=C1AGFL14_Set(cod1GenericDefinitions,r->nodes,r->notify->flags,&cod1LocoResources.topology,cod1LocoResources.metadata,n,token,f[0],f[1],f[2],
-      q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART,q->method!=GSC_ACTOR_ANIMATION_SET);
+  cmd.kind=q->method==GSC_ACTOR_ANIMATION_SET?C1XANIM_SET:C1XANIM_KNOB;
+  cmd.restart=q->method==GSC_ACTOR_ANIMATION_FLAGGED_RESTART;
  }else if(q->method==GSC_ACTOR_ANIMATION_CLEAR){
+  cmd.kind=C1XANIM_CLEAR;
+ }else return 0;
+ cmd.target=n;cmd.stop=stop;cmd.token=token;cmd.weight=f[0];cmd.blend=cmd.kind==C1XANIM_CLEAR?f[0]:f[1];cmd.rate=f[2];
+ if(edit){
+  if(named && !cmd.weight)return 0;
+  ok=ActorXAnimStageCommand(edit,&cmd,cod1LocoResources.metadata);
+ }else if(cmd.kind==C1XANIM_KNOB_ALL){
+  ok=C1AGFL14_Select(cod1GenericDefinitions,r->nodes,r->notify->flags,&cod1GenericTopology,cod1LocoResources.metadata,n,stop,token,f[0],f[1],f[2],cmd.restart);
+ }else if(cmd.kind==C1XANIM_SET||cmd.kind==C1XANIM_KNOB){
+  ok=C1AGFL14_Set(cod1GenericDefinitions,r->nodes,r->notify->flags,&cod1GenericTopology,cod1LocoResources.metadata,n,token,f[0],f[1],f[2],cmd.restart,cmd.kind==C1XANIM_KNOB);
+ }else{
   ok=C1AGT14_Clear(cod1GenericDefinitions,r->nodes,C1GA_COUNT,n,f[0]);
   if(ok)for(i=0;i<C1GA_COUNT;i++)if(C1AGT14_Descendant(cod1GenericDefinitions,i,n)){r->notify->flags[i].token=0;r->notify->flags[i].cursor=-1;}
  }
  if(!ok)return 0;
+ if(edit&&edit->direct){
+  edit->named=named;edit->target=n;edit->resources=cod1LocoResources.revision;
+  if(named)memcpy(edit->name,q->notify,(size_t)(end-q->notify)+1);
+  return ActorXAnimCommandGenerations(edit,n,named);
+ }
  if(!ActorGenericClearUnnamed(r))return 0;
  if(named){if(!ActorGenericNameSet(r,n,q->notify,(size_t)(end-q->notify)))return 0;r->notify->generation[n]=++r->notify->serial;r->notify->pending[n]=0;r->notify->pendingTick[n]=0;}
- return ActorLocomotionClosure(r);
+ return (!edit||ActorXAnimCommandGenerations(edit,n,named))&&ActorLocomotionClosure(r);
 }
 #include "g_cod1_phase_profile46.h"
 static int ActorLocomotionKernel46(const C1GARecord*r,float dt,c1agc14Step_t*step,c1ClockChanges_t *changes){
 #if defined(_WIN32) && defined(_MSC_VER) && defined(_M_IX86)
  C1PhaseProfile46 t=ActorPhaseProfileStart46(&r->lease.entity,level.time);
 #endif
- int ok=C1AGC14_AdvanceStorageIndexed(cod1GenericDefinitions,r->nodes,r->notify->flags,&cod1LocoResources.topology,cod1LocoResources.metadata,
+ int ok=C1AGC14_AdvanceStorageIndexed(cod1GenericDefinitions,r->nodes,r->notify->flags,&cod1GenericTopology,cod1LocoResources.metadata,
                     cod1LocoResources.frequency,dt,1,1,step,1,&cod1LocoResources.metadataRanges,changes);
 #if defined(_WIN32) && defined(_MSC_VER) && defined(_M_IX86)
  ActorPhaseProfileEnd46(C1AP46_CLOCK_KERNEL,t,ok);
 #endif
  return ok;
 }
-static int ActorLocomotionFrameAdvance(const C1GARecord*r,C1FaceFrame*f,float dt,c1ClockChanges_t *changes){
- c1agc14Step_t*step;unsigned i;int ok=0;
- if(!ActorLocomotionClosure(r))return 0;step=malloc(sizeof(*step));if(!step)return 0;
- if(!ActorLocomotionKernel46(r,dt,step,changes)||step->count>C1ANC14_MAX_NOTES)goto done;
+static int ActorLocomotionDecodeFrame(const C1GARecord*r,C1FaceFrame*f,const c1agc14Step_t*step){
+ unsigned i;
+ if(step->count>C1ANC14_MAX_NOTES)return 0;
  for(i=0;i<step->count;i++){
   const c1agc14Event_t*e=step->event+i;cod1ActorFaceNote_t*q=f->notes+i;const c1anm14Metadata_t*m;
-  if(e->node>=C1GA_COUNT||e->notify!=e->node+1||!r->notify->generation[e->node]||!ActorGenericName(r,e->node)[0])goto done;
+  if(e->node>=C1GA_COUNT||e->notify!=e->node+1||!r->notify->generation[e->node]||!ActorGenericName(r,e->node)[0])return 0;
   memset(q,0,sizeof(*q));q->entity=r->lease.entity;q->runtime=r->runtime;q->catalog=r->catalog;q->owner_identity=r->notify->ownerIdentity;
   q->generation=r->notify->generation[e->node];q->frame_generation=f->frame;q->ordinal=e->node;q->produced_ms=f->tick;
   memcpy(q->event,ActorGenericName(r,e->node),64);
   if(!e->leaf)strcpy(q->payload,"end");
-  else{if(e->leaf>=C1GA_COUNT||!(m=cod1LocoResources.metadata[e->leaf])||!e->payload||e->payload>m->count)goto done;memcpy(q->payload,m->payload[e->payload-1],128);}
+  else{if(e->leaf>=C1GA_COUNT||!(m=cod1LocoResources.metadata[e->leaf])||!e->payload||e->payload>m->count)return 0;memcpy(q->payload,m->payload[e->payload-1],128);}
  }
- f->count=step->count;f->done=!step->resume;if(f->done&&!f->count)f->open=0;ok=1;
-done:free(step);return ok;
+ f->count=step->count;f->done=!step->resume;if(f->done&&!f->count)f->open=0;return 1;
+}
+static int ActorLocomotionFrameAdvance(const C1GARecord*r,C1FaceFrame*f,float dt,c1ClockChanges_t *changes){
+ c1agc14Step_t *step;int ok;
+ if(!ActorLocomotionClosure(r))return 0;
+ step=malloc(sizeof(*step));if(!step)return 0;
+ ok=ActorLocomotionKernel46(r,dt,step,changes)&&ActorLocomotionDecodeFrame(r,f,step);
+ free(step);return ok;
+}
+#include "../../qcommon/cod1_xanim_clock.h"
+static int ActorXAnimFrameAdvance(const C1GARecord*r,C1FaceFrame*f,float dt,c1XAnimTxn_t *tx){
+ c1agc14Step_t *step=malloc(sizeof(*step));int ok;
+ if(!step)return 0;
+#if defined(_WIN32) && defined(_MSC_VER) && defined(_M_IX86)
+ C1PhaseProfile46 t=ActorPhaseProfileStart46(&r->lease.entity,level.time);
+#endif
+ ok=C1XAnimStep(tx,cod1LocoResources.metadata,cod1LocoResources.frequency,dt,1,1,step);
+#if defined(_WIN32) && defined(_MSC_VER) && defined(_M_IX86)
+ ActorPhaseProfileEnd46(C1AP46_CLOCK_KERNEL,t,ok);
+#endif
+ if(ok)ok=ActorLocomotionDecodeFrame(r,f,step);
+ free(step);return ok;
 }
 
 #include "../../qcommon/cod1_actor_general_root_interval14.h"
@@ -325,14 +427,16 @@ done:free(step);return ok;
 /* ActorLocomotionLoad published the immutable child lists and source root
  * bank together. Only children with positive current weight contribute to
  * ENGINE112; a retired child can still retain an earlier phase interval. */
-static int MotionActiveRootNodes(const c1atl14Node_t *nodes,unsigned ordinal,
-                                 int parent,unsigned depth,c1agr14Projection_t *out){
-    const c1agf14Topology_t *tree=&cod1LocoResources.topology;
-    const c1atl14Node_t *live=nodes+ordinal;
+static int MotionActiveRootNodes(const c1atl14Node_t *nodes,const c1XAnimTree_t *instance,
+                                 unsigned ordinal,int parent,unsigned depth,int goal,
+                                 c1agr14Projection_t *out){
+    const c1XAnimRow_t *row=instance?C1XAnimGet(instance,ordinal):NULL;
+    const c1atl14Node_t *live=row?&row->server:nodes+ordinal;
     unsigned child,here;
     c1ari14Node_t *copy;
-    if(depth>32 || out->count>=sizeof(out->nodes)/sizeof(out->nodes[0]))return 0;
+    if((instance&&!row) || depth>32 || out->count>=sizeof(out->nodes)/sizeof(out->nodes[0]))return 0;
     here=out->count++;
+    out->source[here]=ordinal;
     copy=out->nodes+here;
     copy->ordinal=ordinal;
     copy->parent=parent;
@@ -341,15 +445,24 @@ static int MotionActiveRootNodes(const c1atl14Node_t *nodes,unsigned ordinal,
     copy->goalWeight=live->goalWeight;
     copy->oldPhase=live->oldPhase;
     copy->phase=live->phase;
-    if(tree->first[ordinal]==C1AGF14_NONE){
-        const c1ar14Root_t *root=cod1LocoResources.leaf[ordinal].root;
+    if(!cod1GenericDefinitions[ordinal].children){
+        const c1ar14Root_t *root=ActorLocomotionRoot(ordinal);
         if(!root || out->leaves>=sizeof(out->roots)/sizeof(out->roots[0]))return 0;
         copy->leaf=(int)out->leaves;
+        out->leafSource[out->leaves]=ordinal;
         out->roots[out->leaves++]=root;
+    }else if(row){
+        for(child=row->firstChild;child!=C1XANIM_NONE;){
+            const c1XAnimRow_t *part=C1XAnimGet(instance,child);
+            if(!part)return 0;
+            if((goal?part->server.goalWeight:part->server.currentWeight)>0 &&
+               !MotionActiveRootNodes(nodes,instance,child,(int)here,depth+1,goal,out))return 0;
+            child=part->nextSibling;
+        }
     }else{
-        for(child=tree->first[ordinal];child!=C1AGF14_NONE;child=tree->next[child]){
-            if(nodes[child].currentWeight>0 &&
-               !MotionActiveRootNodes(nodes,child,(int)here,depth+1,out))return 0;
+        for(child=cod1GenericTopology.first[ordinal];child!=C1AGF14_NONE;child=cod1GenericTopology.next[child]){
+            if((goal?nodes[child].goalWeight:nodes[child].currentWeight)>0 &&
+               !MotionActiveRootNodes(nodes,NULL,child,(int)here,depth+1,goal,out))return 0;
         }
     }
     return 1;
@@ -361,8 +474,10 @@ static int MotionWireExitDistance(const cod1ActorLease_t *lease,int now,float *s
     c1ari14Result_t root;
     if(!actor->used || !actor->nodes || actor->tick!=now ||
        memcmp(&actor->lease,lease,sizeof(*lease)) || !ActorLocomotionReady(cod1EntityEpoch))return 0;
+    C1ActorXAnim *owner=cod1NativeAnimEnabled?ActorXAnimAcquire(actor):NULL;
+    if(cod1NativeAnimEnabled&&!owner)return 0;
     active.count=active.leaves=0;
-    if(!MotionActiveRootNodes(actor->nodes,0,-1,0,&active) ||
+    if(!MotionActiveRootNodes(actor->nodes,owner?&owner->tree:NULL,0,-1,0,0,&active) ||
        !C1ARI14_Interval(active.roots,active.leaves,active.nodes,active.count,0,&root))return 0;
     *step=hypotf(root.translation[0],root.translation[1]);
     return 1;

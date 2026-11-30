@@ -353,6 +353,9 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
 	case GAME_RUN_FRAME:
 		G_RunFrame( arg0 );
 		return 0;
+	case GAME_COD1_XANIM_PUBLISH:
+        if (arg0) G_Cod1ActorPublishAnimClocks();
+        return COD1_XANIM_PUBLISH_API;
 	case GAME_FRAME_SLICE_API:
 		return COD1_FRAME_SLICE_API;
 	case GAME_RUN_FRAME_SLICE:

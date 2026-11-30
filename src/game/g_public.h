@@ -521,8 +521,10 @@ typedef enum {
 	GAME_COD1_STATE_ABI,
 	GAME_COD1_NAV_RESOURCE_RETIRED, /* uint32 low, high; cancellation only */
 	GAME_FRAME_SLICE_API,
-	GAME_RUN_FRAME_SLICE /* (levelTime, budgetMs): 0 pending, 1 committed. Zero budget drains. */
+	GAME_RUN_FRAME_SLICE, /* (levelTime, budgetMs): 0 pending, 1 committed. Zero budget drains. */
 
+	GAME_COD1_XANIM_PUBLISH /* 0: capability query; 1: after snapshot publication */
 } gameExport_t;
 
+#define COD1_XANIM_PUBLISH_API 0x58410101
 #define COD1_FRAME_SLICE_API 0x46530101

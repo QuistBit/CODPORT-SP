@@ -29,7 +29,7 @@ def function(source, name):
     return source[m.start():source.index("\n}", m.end()) + 2]
 
 
-def install(copy):
+def install(copy, native=False):
     copy = copy.resolve()
     if (copy / "src").resolve() == (ROOT / "src").resolve():
         raise ValueError("Use an isolated checkout")
@@ -68,6 +68,8 @@ int ShadowOldClock(const c1agt14Definition_t*d,c1atl14Node_t*n,c1afl14State_t*f,
         body = body.replace("ActorLocomotionKernel46(r,dt,step)", "ShadowOldClock(cod1GenericDefinitions,r->nodes,"
                             "r->notify->flags,&cod1LocoResources.topology,cod1LocoResources.metadata,"
                             "cod1LocoResources.frequency,dt,1,1,step,&cod1LocoResources.metadataRanges)")
+        if native:
+            body = body.replace("cod1LocoResources.topology", "cod1GenericTopology")
         reference.append(body)
     step = function(face, "G_Cod1ActorFaceFrameStep")
     numeric = step[step.index(" next=c->frame;"):step.index(" done:ActorFaceFrameLeave(c);")]
@@ -89,11 +91,35 @@ extern int ShadowOldClock(const c1agt14Definition_t*,c1atl14Node_t*,c1afl14State
     with (directory / names[1]).open("ab") as f:
         f.write(b'\n#include "shadow_old.inc"\n#include "shadow_host.inc"\n')
     path = directory / names[0]
-    edit(path, "static int ActorFaceClockCommit(", """static void ShadowPrepare(C1FaceFrameCall*,const C1FaceFrame*,int);
+    anchor = "static int ActorXAnimFrameCommit(" if native else "static int ActorFaceClockCommit("
+    edit(path, anchor, """static void ShadowPrepare(C1FaceFrameCall*,const C1FaceFrame*,int);
 static void ShadowCheck(C1FaceFrameCall*,const C1FaceFrame*,const C1GARecord*);
 static void ShadowResume(C1FaceFrameCall*,int);
 static void ShadowReceipt(C1FaceFrameCall*,unsigned,const cod1ActorFaceNote_t*,int);
-static int ActorFaceClockCommit(""")
+""" + anchor)
+    if native:
+        edit(path, " previous=r->tick;", " ShadowPrepare(c,next,next->tick);\n previous=r->tick;")
+        edit(path, " ActorXAnimFrameMirror(r,tx,1);",
+             " ActorXAnimFrameMirror(r,tx,1);\n ShadowCheck(c,next,r);")
+        edit(path, "  if(ok)*resume=next.done?0:1;",
+             "  if(ok){*resume=next.done?0:1;ShadowResume(c,*resume);}")
+        edit(path, "  accepted=deliver(ctx,&packet);", "  accepted=deliver(ctx,&packet);\n  ShadowReceipt(c,i,&copy,accepted);")
+        # Sparse Begin can retire a row once both clock banks release it.
+        # The dense oracle can keep the old phase/rate on that absent ordinal.
+        # Normalize only absent + unregistered rows. A later activation must
+        # match independently on the first same-input step that sees it.
+        shadow = directory / "shadow_host.inc"
+        edit(shadow, "    if (!shadow.accepted ||", """    for (i=0;i<C1GA_COUNT;i++) {
+        if (!C1XAnimRead(c->xanim,i) && !shadow.nodes[i].currentWeight &&
+            !shadow.nodes[i].goalWeight && !shadow.notify.flags[i].token &&
+            !owner->nodes[i].currentWeight && !owner->nodes[i].goalWeight &&
+            !owner->notify->flags[i].token) {
+            shadow.nodes[i]=owner->nodes[i];
+            shadow.notify.flags[i]=owner->notify->flags[i];
+        }
+    }
+    if (!shadow.accepted ||""")
+        return
     edit(path, " oldTick=owner->tick;", " ShadowPrepare(c,next,tick);\n oldTick=owner->tick;")
     edit(path, " ActorFaceFramePublish(c,next);\n return 1;\n}\nint G_Cod1ActorFaceFrameBegin",
          " ShadowCheck(c,next,owner);\n ActorFaceFramePublish(c,next);\n return 1;\n}\nint G_Cod1ActorFaceFrameBegin")
@@ -105,4 +131,6 @@ static int ActorFaceClockCommit(""")
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("isolated_source_copy", type=Path)
-    install(ap.parse_args().isolated_source_copy)
+    ap.add_argument("--native", action="store_true", help="compare sparse live clocks and event packets")
+    options = ap.parse_args()
+    install(options.isolated_source_copy, options.native)

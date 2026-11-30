@@ -39,6 +39,30 @@ SCOPES = {
     'log': '',
 }
 
+# Keep category IDs and old-tree scope assignments stable. For the sparse
+# build the enclosing callbacks no longer run the old dense numerical kernel.
+NATIVE_SCOPES = {
+    'tree': ('ActorXAnimAcquire ActorXAnimFrameCommit ActorXAnimStageCommand '
+             'ActorXAnimPublishCommand C1XAnimApply C1XAnimCollectPose MotionActiveRootNodes'),
+    'xanim': 'C1XAnimBegin C1XAnimStep C1XAnimCommandStage',
+    'notes': 'C1XAnimNotify',
+    'ownership': ('ActorXAnimClosureView ActorFaceFrameClosureNative ActorFaceFrameClosureView '
+                  'ActorLocomotionClosureView ActorLocomotionCommandClosure '
+                  'ActorGeneralClockActiveView ActorControllerExpectedTree'),
+}
+
+
+def scopes_for(checkout):
+    scopes = SCOPES.copy()
+    host = checkout / 'src/game/gsc_host/g_cod1_actor_face_frame.inc'
+    if 'static int ActorFaceFrameReadCurrent(' in host.read_text(encoding='latin1'):
+        scopes['ownership'] += ' ActorFaceFrameReadCurrent'
+    if (checkout / 'src/qcommon/cod1_xanim_instance.h').is_file():
+        for category, entries in NATIVE_SCOPES.items():
+            scopes[category] += ' ' + entries
+    return scopes
+
+
 DECL = 'extern int C1AuditActive,C1AuditSwitch(int);extern void C1AuditBegin(int),C1AuditEnd(void),C1AuditPrint(int);\n'
 def wrapper(match, category):
     scope, typ, name, params = match.group('scope', 'typ', 'name', 'params')
@@ -81,11 +105,12 @@ def write_tree(checkout, dest):
         shutil.copytree(checkout / directory, dest / directory,
                         ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
     src = dest / 'src'
-    goals = {name: i for i, group in enumerate(SCOPES.values()) for name in group.split()}
+    scopes = scopes_for(checkout)
+    goals = {name: i for i, group in enumerate(scopes.values()) for name in group.split()}
     names = '|'.join(sorted(goals, key=len, reverse=True))
     pattern = re.compile(
         r'^(?P<scope>(?:static\s+)?(?:C1AR14_NOINLINE\s+)?)'
-        r'(?P<typ>int|unsigned|qboolean)\s+(?P<name>' + names + r')'
+        r'(?P<typ>int|unsigned|qboolean|C1ActorXAnim\s*\*)\s*(?P<name>' + names + r')'
         r'\s*\((?P<params>[^;{}]*?)\)\s*\{', re.M
     )
     seen = {}

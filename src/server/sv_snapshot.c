@@ -773,14 +773,14 @@ Also called by SV_FinalMessage
 
 =======================
 */
-void SV_SendClientSnapshot( client_t *client ) {
+static qboolean SV_TrySendClientSnapshot( client_t *client ) {
 	byte msg_buf[SV_MESSAGE_BUFFER_SIZE];
 	msg_t msg;
 	svDownloadSend_t downloadSend;
 
 	//RF, AI don't need snapshots built
 	if ( client->gentity && client->gentity->r.svFlags & SVF_CASTAI ) {
-		return;
+		return qfalse;
 	}
 
 	// build the snapshot
@@ -789,7 +789,7 @@ void SV_SendClientSnapshot( client_t *client ) {
 	// bots need to have their snapshots build, but
 	// the query them directly without needing to be sent
 	if ( client->gentity && client->gentity->r.svFlags & SVF_BOT ) {
-		return;
+		return qfalse;
 	}
 
 	MSG_Init( &msg, msg_buf, MAX_MSGLEN );
@@ -811,7 +811,7 @@ void SV_SendClientSnapshot( client_t *client ) {
 	 * cleared packet, an omitted command tail, or a synthetic snapshot. */
 	if ( !SV_MessageFitsWithEOF( &msg ) ) {
 		SV_SendMessageToClient( &msg, client );
-		return;
+		return qfalse;
 	}
 
 	SV_WriteDownloadToClient( client, &msg, &downloadSend );
@@ -821,16 +821,23 @@ void SV_SendClientSnapshot( client_t *client ) {
 		client->downloadXmitBlock = downloadSend.xmitBlock;
 		client->downloadSendTime = downloadSend.sendTime;
 		if ( downloadSend.clearName ) *client->downloadName = 0;
+		return qtrue;
 	}
+	return qfalse;
 }
 
+
+void SV_SendClientSnapshot( client_t *client ) {
+    (void)SV_TrySendClientSnapshot( client );
+}
 
 /*
 =======================
 SV_SendClientMessages
 =======================
 */
-void SV_SendClientMessages( void ) {
+qboolean SV_SendClientMessagesWithResult( void ) {
+	qboolean localSnapshot = qfalse;
 	int i;
 	client_t    *c;
 
@@ -854,7 +861,12 @@ void SV_SendClientMessages( void ) {
 		}
 
 		// generate and send a new message
-		SV_SendClientSnapshot( c );
+		if ( SV_TrySendClientSnapshot( c ) && i == 0 && c->state == CS_ACTIVE &&
+		     c->netchan.remoteAddress.type == NA_LOOPBACK ) localSnapshot = qtrue;
 	}
+	return localSnapshot;
 }
 
+void SV_SendClientMessages( void ) {
+    (void)SV_SendClientMessagesWithResult();
+}

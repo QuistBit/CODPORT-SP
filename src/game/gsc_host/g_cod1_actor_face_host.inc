@@ -65,7 +65,8 @@ int G_Cod1ActorFaceUnmountedSample(const GscEntityRef *input,int now,float outpu
  memcpy(actorCopy,cod1Actors+lease.actorIndex,sizeof(*actorCopy));memcpy(entityCopy,g_entities+owner.slot,sizeof(*entityCopy));
  if(current(ctx)!=1||now!=level.time||epoch!=cod1EntityEpoch||cod1GenericOperation.cancelled||memcmp(input,&owner,sizeof(owner))||
     !ActorGenericReadOwnerCurrent(cod1GenericActors+lease.actorIndex,&saved,identity)||memcmp(actorCopy,cod1Actors+lease.actorIndex,sizeof(*actorCopy))||memcmp(entityCopy,g_entities+owner.slot,sizeof(*entityCopy)))goto done;
- for(i=1;i<C1GA_COUNT;i++)if(!cod1GenericDefinitions[i].children&&(saved.nodes[i].currentWeight||saved.nodes[i].goalWeight)){
+ C1ActorXAnimView v;const C1ActorXAnimView *view=ActorXAnimClosureView(cod1GenericActors+lease.actorIndex,NULL,&v)?&v:NULL;
+ for(i=ActorXAnimNextWeightedLeaf(&saved,view,C1XANIM_NONE);i<C1GA_COUNT;i=ActorXAnimNextWeightedLeaf(&saved,view,i)){
   int covered=0;for(j=0;j<C1AFU14_NODES;j++)if(c1afu14Definitions[j].ordinal==i&&c1afu14Definitions[j].leaf>=0)covered=1;if(!covered)goto done;
  }
  for(i=0;i<C1AFU14_NODES;i++){

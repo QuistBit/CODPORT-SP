@@ -17,9 +17,7 @@ diff --git a/src/server/sv_main.c b/src/server/sv_main.c
  	svFrameSlice.pendingStep = 0;
  	svFrameSlice.running = qtrue;
  	start = (unsigned)Sys_Milliseconds();
-@@ -897,13 +899,20 @@
- 	svFrameSlice.finished++;
- 	SV_PublishFrame();
+@@ -899,8 +901,16 @@
  	svFrameSliceDrainMsec = (int)( (unsigned)Sys_Milliseconds() - start );
 +	ActorTrace(5, svs.time);
  }
@@ -29,15 +27,18 @@ diff --git a/src/server/sv_main.c b/src/server/sv_main.c
  }
  
 +static void ActorObservedFrame( int msec, int sliceBudgetMsec );
- void SV_FrameWithBudget( int msec, int sliceBudgetMsec ) {
++void SV_FrameWithBudget( int msec, int sliceBudgetMsec ) {
 +    ActorTrace(2, svs.time);
 +    ActorObservedFrame(msec, sliceBudgetMsec);
 +    ActorTrace(3, svs.time);
 +}
-+static void ActorObservedFrame( int msec, int sliceBudgetMsec ) {
- 	int frameMsec;
- 	int startTime;
- 	uint64_t profileEntry;
++#define SV_FrameWithBudget ActorObservedFrame
+ void SV_FrameWithBudget( int msec, int sliceBudgetMsec ) {
+@@ -910,3 +920,4 @@
+ 	unsigned sliceStart = sliceBudgetMsec > 0 ? (unsigned)Sys_Milliseconds() : 0;
++#undef SV_FrameWithBudget
+ 
+ 	SV_FinishFrameSlice();
 diff --git a/src/server/sv_init.c b/src/server/sv_init.c
 --- a/src/server/sv_init.c
 +++ b/src/server/sv_init.c

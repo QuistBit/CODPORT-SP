@@ -10,6 +10,7 @@ typedef struct {
 typedef struct {
     GscEntityRef owner;cod1ActorLease_t lease;C1GARecord generic;
     cod1ActorRecord_t actor;gentity_t entity;C1TRecord gun;C1TARecord mg;
+    const c1XAnimTree_t *instance;
     unsigned char mgCell[C1GA_COUNT];
     C1ActorRootOrderScratch scratch;
     unsigned mgMap[2][25],source[128],leafSource[82],count,leaves;
@@ -34,6 +35,11 @@ static int ActorCurrentRootOrder(C1ActorRootOrderScratch *v) {
 static const c1atl14Node_t *ActorCurrentRootNode(const void *context,unsigned ordinal){
     const C1ActorCurrentRoot *v=context;
     unsigned slot=v->mgCell[ordinal];
+    if(v->instance){
+        static const c1atl14Node_t absent={0,0,0,0,0,1,0,0};
+        const c1XAnimRow_t *row=C1XAnimGet(v->instance,ordinal);
+        return row ? &row->server : &absent;
+    }
     if(slot){unsigned cell=slot-1;return &v->mg.actorTree[cell/25].node[cell%25];}
     return v->generic.nodes+ordinal;
 }
@@ -89,9 +95,19 @@ static int ActorCurrentRootCollect(C1ActorCurrentRoot *v,unsigned source,int par
         leaf=v->leaves++;n->leaf=(int)leaf;v->roots[leaf]=root;v->bodies[leaf]=body;v->leafSource[leaf]=source;
         return 1;
     }
+    if(v->instance){
+        const c1XAnimRow_t *row=C1XAnimGet(v->instance,source);
+        unsigned n;
+        for(n=row?row->firstChild:C1XANIM_NONE;n!=C1XANIM_NONE;){
+            const c1XAnimRow_t *part=C1XAnimGet(v->instance,n);
+            if(!part)return 0;
+            if(part->server.goalWeight>0 &&
+               !ActorCurrentRootCollect(v,n,(int)here,depth+1,first,next,order))return 0;
+            n=part->nextSibling;
+        }
+        return 1;
+    }
     for(child=first[source];child>=0;child=next[child]){
-        /* Exhaustively inspect EVERY actual definition child. Omit only its
-         * genuine zero goal; unknown positive resources are never an identity. */
         if(ActorCurrentRootNode(v,(unsigned)child)->goalWeight>0&&
            !ActorCurrentRootCollect(v,(unsigned)child,(int)here,depth+1,first,next,order))return 0;
     }
@@ -149,12 +165,17 @@ int G_Cod1ActorRootCurrent(const GscEntityRef *input,int now,unsigned sourceOrdi
        !(ActorCurrentRootNode(v,sourceOrdinal)->goalWeight>0))goto done;
     cod1GenericOperation.busy=1;cod1GenericOperation.cancelled=0;
     cod1GenericOperation.stage=v;cod1GenericOperation.bytes=sizeof(*v);
-    if(current(context)!=1||!ActorCurrentRootFence(v,input)||
-       !(v->actor.turretMount.mounted?
-         C1AGT14_ValidView(cod1GenericDefinitions,v->generic.nodes,C1GA_COUNT,ActorCurrentRootNode,v):
-         C1AGT14_Valid(cod1GenericDefinitions,v->generic.nodes,C1GA_COUNT))||
-       !ActorCurrentRootProject(v,sourceOrdinal)||
+    if(current(context)!=1||!ActorCurrentRootFence(v,input))goto unlock;
+    if(cod1NativeAnimEnabled && !v->actor.turretMount.mounted){
+        C1ActorXAnim *owner=ActorXAnimAcquire(cod1GenericActors+lease.actorIndex);
+        if(!owner)goto unlock;
+        v->instance=&owner->tree;
+    }else if(!(v->actor.turretMount.mounted?
+               C1AGT14_ValidView(cod1GenericDefinitions,v->generic.nodes,C1GA_COUNT,ActorCurrentRootNode,v):
+               C1AGT14_Valid(cod1GenericDefinitions,v->generic.nodes,C1GA_COUNT)))goto unlock;
+    if(!ActorCurrentRootProject(v,sourceOrdinal)||
        !C1ARC14_Current(v->roots,v->leaves,v->nodes,v->count,0,&result))goto unlock;
+    v->instance=NULL;
     if(current(context)!=1||!ActorCurrentRootFence(v,input))goto unlock;
     for(i=0;i<v->leaves;i++)if(!ActorCurrentRootResource(v,v->leafSource[i],&root,&body)||
         root!=v->roots[i]||body!=v->bodies[i])goto unlock;

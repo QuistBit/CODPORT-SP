@@ -22,6 +22,21 @@ def save(path, data):
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
+def launch_settings(profile, assets, actor_events, native_anim):
+    spec = json.loads((EVIDENCE / "control.json").read_text())
+    command = {"fs_basepath": profile, "fs_homepath": profile, "fs_cdpath": assets,
+               **spec["settings"]}
+    config = dict(spec["runtime_settings"])
+    if actor_events:
+        config.update(g_debugMove=int(actor_events), cg_debugAnim=1)
+    if native_anim is not None:
+        command["g_cod1NativeAnimTree"] = native_anim
+    # The engine reserves the first of 32 command slots for text before '+'.
+    # Keep +spmap in its own slot even with native-tree diagnostics enabled.
+    config["cg_debugEvents"] = command.pop("cg_debugEvents")
+    return command, config
+
+
 class MemoryCounters(c.Structure):
     _fields_ = [("cb", w.DWORD), ("faults", w.DWORD)] + [
         (name, c.c_size_t) for name in ("peak_ws", "ws", "peak_pool", "pool",
@@ -140,7 +155,10 @@ def main():
     ap.add_argument("--game", type=Path, required=True, help="selected qagamex86.dll")
     ap.add_argument("--assets", type=Path, required=True, help="retail installation containing main/pak*.pk3")
     ap.add_argument("--output", type=Path, required=True, help="new run directory")
-    ap.add_argument("--actor-events", action="store_true", help="log route and animation diagnostics for semantic runs")
+    ap.add_argument("--actor-events", type=int, nargs="?", const=1, default=0, choices=(1, 2),
+                    help="log route and animation diagnostics; level 2 includes command details")
+    ap.add_argument("--native-anim", type=int, choices=(0, 1),
+                    help="select the campaign animation-tree implementation")
     args = ap.parse_args()
     if os.name != "nt":
         ap.error("Windows is required")
@@ -173,13 +191,12 @@ def main():
                                    for name in modules})
     cfg = main_dir / "wolfconfig.cfg"
     shutil.copy2(ROOT / "packaging/windows/wolfconfig.cfg", cfg)
+    settings, config = launch_settings(profile, assets, args.actor_events, args.native_anim)
     with cfg.open("a", encoding="ascii") as f:
         f.write('\nbind f "+activate"\nbind F9 "exec course_action.cfg"\n')
-    spec = json.loads((EVIDENCE / "control.json").read_text())
-    settings = {"fs_basepath": profile, "fs_homepath": profile, "fs_cdpath": assets,
-                **spec["settings"], **spec["runtime_settings"]}
-    if args.actor_events:
-        settings.update(g_debugMove=1, cg_debugAnim=1)
+        for name, value in config.items():
+            f.write(f"set {name} {value}\n")
+    save(output / "profile-settings.json", config)
     argv = [str(bin_dir / "WolfSP.exe")]
     for name, value in settings.items():
         argv.extend(["+set", name, str(value)])

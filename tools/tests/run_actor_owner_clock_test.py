@@ -21,7 +21,9 @@ def main():
         host = (ROOT / "src/game/gsc_host/g_cod1_actor_face_frame.inc").read_text()
         begin = host.index("static int ActorFaceClockCommit(")
         end = host.index("int G_Cod1ActorFaceFrameBegin(", begin)
-        (work / "clock_commit.inc").write_text(host[begin:end])
+        native = host.index("static void ActorXAnimFrameMirror(")
+        native_end = host.index("static int ActorXAnimRunFrame(", native)
+        (work / "clock_commit.inc").write_text(host[native:native_end] + host[begin:end])
         if shutil.which("cl"):
             flags = ["cl", "/nologo", "/std:c11", "/O2", "/fp:precise"]
             subprocess.run(flags + ["/c", "/DCLOCK_REFERENCE", f"/I{work}", f"/I{HEADERS}",

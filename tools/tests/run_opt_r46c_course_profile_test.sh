@@ -4,7 +4,7 @@ cd "$(git rev-parse --show-toplevel)"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 src=src/game/gsc_host
-awk '/^static int ActorLocomotionKernel46\(/ {on=1} /^static int ActorLocomotionFrameAdvance\(/ {exit} on {print}' "$src/g_cod1_actor_locomotion_resources.inc" > "$tmp/kernel_profile.inc"
+awk '/^static int ActorLocomotionKernel46\(/ {on=1} /^static int ActorLocomotionDecodeFrame\(/ {exit} on {print}' "$src/g_cod1_actor_locomotion_resources.inc" > "$tmp/kernel_profile.inc"
 test -s "$tmp/kernel_profile.inc"
 for target in portable winbranch; do
  defines=

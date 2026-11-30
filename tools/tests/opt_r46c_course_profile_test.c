@@ -49,9 +49,10 @@ static struct {int topology,metadata[2];float frequency[2];int metadataRanges;} 
 static Notify notify;static int nodes[2];static C1GARecord r;static c1agc14Step_t step;
 typedef struct {int unused;} c1ClockChanges_t;
 static c1ClockChanges_t changes;
+static int cod1GenericTopology;
 static int C1AGC14_AdvanceStorageIndexed(const int*d,int*n,int*f,const int*t,const int*m,const float*frequency,float dt,int owner,int send,c1agc14Step_t*s,int disposable,const int*index,c1ClockChanges_t*edits){
  assert(disposable&&edits==&changes);
- assert(d==cod1GenericDefinitions&&n==nodes&&f==notify.flags&&t==&cod1LocoResources.topology&&m==cod1LocoResources.metadata&&frequency==cod1LocoResources.frequency&&dt==.05f&&owner==1&&send==1&&s==&step&&index==&cod1LocoResources.metadataRanges);++calls;trace[nt++]=1;mutation();if(result)s->count=3;return result;
+ assert(d==cod1GenericDefinitions&&n==nodes&&f==notify.flags&&t==&cod1GenericTopology&&m==cod1LocoResources.metadata&&frequency==cod1LocoResources.frequency&&dt==.05f&&owner==1&&send==1&&s==&step&&index==&cod1LocoResources.metadataRanges);++calls;trace[nt++]=1;mutation();if(result)s->count=3;return result;
 }
 #include "kernel_profile.inc"
 static void reset(void){starts=finishes=calls=callbacks=deliveries=nt=0;recordedStage=recordedOwner=0;recordedNow=recordedOK=0;recordedEpoch=recordedStart=0;cod1EntityEpoch=5;level.time=100;level.framenum=2;ref.slot=7;lease.entity=ref;note.entity=ref;note.produced_ms=100;resume=retired=-1;weights[97]=-1;step.count=0;r.lease=lease;r.nodes=nodes;r.notify=&notify;}

@@ -1089,6 +1089,9 @@ static void SV_InitGameVM( qboolean restart ) {
 	// A fast restart can follow a native campaign that never opened BotLib.
 	VM_Call( gvm, GAME_INIT, svs.time, Com_Milliseconds(), restart, restart && !BotLibIsSetup() );
 	sv_cod1EntityParseInit=0;
+	SV_SetXAnimPublishSupport( gvm->dllHandle && gvm->entryPoint &&
+        Cvar_VariableIntegerValue("g_cod1NativeAnimTree") &&
+        VM_Call(gvm,GAME_COD1_XANIM_PUBLISH,0)==COD1_XANIM_PUBLISH_API );
 	SV_SetFrameSliceSupport( gvm->dllHandle && gvm->entryPoint &&
 		VM_Call( gvm, GAME_FRAME_SLICE_API ) == COD1_FRAME_SLICE_API );
 

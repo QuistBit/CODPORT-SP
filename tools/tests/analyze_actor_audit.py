@@ -53,12 +53,15 @@ def read_log(path):
                 header, sep, values = line.partition(' buckets ')
                 fields = time_fields(header)
                 elapsed = [int(value) for value in values.split()]
+                root_difference = abs(sum(elapsed) - fields['total'])
                 if (not sep or fields['closed'] or len(elapsed) != len(SCOPES)
-                        or min(elapsed) < 0 or sum(elapsed) != fields['total'] or fields['hz'] <= 0):
+                        or min(elapsed) < 0 or root_difference or fields['hz'] <= 0):
                     raise ValueError(f'incomplete or overlapping actor intervals: {line.strip()}')
-                item = samples.setdefault(fields['tick'], [0, 0, [0.] * len(SCOPES)])
+                item = samples.setdefault(fields['tick'], [0, 0, [0.] * len(SCOPES), 0., 0])
                 item[0] += 1
                 item[1] += fields['changes']
+                item[3] += 1000 * fields['total'] / fields['hz']
+                item[4] = max(item[4], root_difference)
                 for i, raw in enumerate(elapsed):
                     item[2][i] += 1000 * raw / fields['hz']
     if bounds.keys() != {'start', 'end'} or bounds['start'] >= bounds['end']:
@@ -92,7 +95,7 @@ def extract_log(path, dest):
                         output.write(line)
 
 
-def summarize(windows, samples, begin, end):
+def summarize(windows, samples, begin, end, show_partition=False):
     rows = [w for w in windows if begin <= w['first'] and w['last'] < end]
     if not rows or any(w['failed'] or w['ticks'] <= 0 for w in rows):
         raise ValueError(f'missing or failed complete actor windows in [{begin},{end})')
@@ -138,18 +141,31 @@ def summarize(windows, samples, begin, end):
             'slowest_five_percent_mean_self_ms': means(peak_set),
             'peak_tick_self_ms': means([peak_tick]),
         })
+        if show_partition:
+            # read_log checked sum(bucket_ticks) == the independently timed root
+            # interval for every raw QPC slice, before converting to milliseconds.
+            root_mean = statistics.fmean(samples[t][3] for t in ticks)
+            self_times = result['mean_self_ms']
+            result['partition'] = {
+                'validated_slices': result['sample_slices'],
+                'max_abs_root_minus_sum_qpc_ticks': max(samples[t][4] for t in ticks),
+                'mean_timed_root_ms': root_mean,
+                'mean_sum_self_ms': math.fsum(self_times.values()),
+                'unclassified_ms': self_times['other'],
+                'unclassified_share': self_times['other'] / root_mean if root_mean else None,
+            }
     return result
 
 
-def analyze(path):
+def analyze(path, show_partition=False):
     bounds, ladder, windows, samples, calibration = read_log(path)
-    result = {'route': summarize(windows,samples,bounds['start'],bounds['end'])}
+    result = {'route': summarize(windows,samples,bounds['start'],bounds['end'],show_partition)}
     if ladder and all('428' in row for row in ladder.values()):
         first = min(row['428'] for row in ladder.values())
         last = max(row['23'] for row in ladder.values())
         occupancy = Counter(sum(row['428'] <= t <= row['23'] for row in ladder.values())
                             for t in range(first,last+1,50))
-        result.update({'owners': ladder, 'ladder': summarize(windows,samples,first,last+1),
+        result.update({'owners': ladder, 'ladder': summarize(windows,samples,first,last+1,show_partition),
                        'ladder_occupancy_ticks': occupancy})
     elif ladder:
         result['owners'] = ladder
@@ -163,7 +179,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('log', type=Path)
     parser.add_argument('--extract', type=Path, help='also write a new compact .gz evidence file')
+    parser.add_argument('--partition', action='store_true', help='report validated self-time closure and unclassified share')
     options = parser.parse_args()
     if options.extract is not None:
         extract_log(options.log, options.extract)
-    print(json.dumps(analyze(options.log), indent=2, ensure_ascii=False))
+    print(json.dumps(analyze(options.log, options.partition), indent=2, ensure_ascii=False))

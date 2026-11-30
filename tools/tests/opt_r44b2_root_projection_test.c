@@ -8,6 +8,10 @@
 #include "cod1_actor_prepared_order14.h"
 typedef struct {float phase,oldPhase,remaining,goalWeight,currentWeight,rate;unsigned cycle,oldCycle;} c1atl14Node_t;
 typedef struct {unsigned ordinal,definition_children;int parent,leaf,runtime_present;float goalWeight,currentWeight,phase;} c1arc14Node_t;
+#define C1XANIM_NONE UINT16_MAX
+typedef struct {unsigned firstChild,nextSibling;c1atl14Node_t server;} c1XAnimRow_t;
+typedef struct {c1XAnimRow_t *rows[C1GA_COUNT];} c1XAnimTree_t;
+static const c1XAnimRow_t *C1XAnimGet(const c1XAnimTree_t *tree,unsigned n){return tree->rows[n];}
 typedef struct {unsigned id;} c1ar14Root_t;
 typedef struct {unsigned id;} c1ab14Clip_t;
 #define PROJECTION_FIELDS \
@@ -17,6 +21,7 @@ typedef struct {int first[C1GA_COUNT],next[C1GA_COUNT];unsigned order[C1GA_COUNT
 typedef struct {PROJECTION_FIELDS c1atl14Node_t working[C1GA_COUNT];int first[C1GA_COUNT],next[C1GA_COUNT];unsigned order[C1GA_COUNT],frontier;} LegacyRoot;
 typedef struct {
  PROJECTION_FIELDS C1ActorRootOrderScratch scratch;
+ const c1XAnimTree_t *instance;
  struct {c1atl14Node_t *nodes;} generic;
  unsigned char mgCell[C1GA_COUNT];
  struct {struct {int mounted;} turretMount;} actor;
@@ -79,6 +84,24 @@ static void compareOne(unsigned selected,unsigned density,int mounted){
   saved.ready&&cod1GenericEpoch&&cod1GenericReceipt&&saved.epoch==cod1GenericEpoch&&saved.receipt==cod1GenericReceipt&&saved.count==C1GA_COUNT;
  assert((ActorCurrentRootPrepared()!=NULL)==hit);
  traceCount=0;a=LegacyOrder(&old)&&LegacyCollect(&old,selected,-1,0);n=traceCount;memcpy(oldTrace,trace,n*sizeof(*trace));
+ if(hit&&!mounted){
+  static c1XAnimTree_t instance;
+  static c1XAnimRow_t rows[C1GA_COUNT];
+  memset(&instance,0,sizeof(instance));
+  for(i=0;i<C1GA_COUNT;i++){
+   rows[i].server=ownerNodes[i];rows[i].firstChild=rows[i].nextSibling=C1XANIM_NONE;
+   if(cod1GenericDefinitions[i].children || ownerNodes[i].goalWeight || i==selected)instance.rows[i]=rows+i;
+  }
+  for(i=0;i<C1GA_COUNT;i++)if(instance.rows[i]){
+   int ch;
+   unsigned *edge=&rows[i].firstChild;
+   for(ch=old.first[i];ch>=0;ch=old.next[ch])if(instance.rows[ch]){
+    *edge=(unsigned)ch;edge=&rows[ch].nextSibling;
+   }
+   *edge=C1XANIM_NONE;
+  }
+  now.instance=&instance;
+ }
  traceCount=0;b=ActorCurrentRootProject(&now,selected);
  assert(a==b&&old.count==now.count&&old.leaves==now.leaves&&n==traceCount);
  assert(!memcmp(oldTrace,trace,n*sizeof(*trace)));

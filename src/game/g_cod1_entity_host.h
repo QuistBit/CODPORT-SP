@@ -239,6 +239,7 @@ int G_Cod1ScriptModelResolve( const char *path, const char **stablePath );
 #define G_Cod1EntityMapEnd() ((void)0)
 #define G_Cod1EntityBorn(ent) ((void)0)
 #endif
+void G_Cod1ActorPublishAnimClocks(void);
 #endif
 
 int G_Cod1GscTestFollowupActive(void);

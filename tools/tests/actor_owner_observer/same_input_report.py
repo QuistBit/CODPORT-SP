@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 
 
-def summarize(path, archive=None):
+def summarize(path, archive=None, clock_only=False):
     opener = gzip.open if path.suffix == ".gz" else open
     output = gzip.open(archive, "wt", encoding="utf-8", compresslevel=9) if archive else None
     ops, queue, cursor, goal, goals, names = {}, {}, {}, {}, defaultdict(list), {}
@@ -76,13 +76,16 @@ def summarize(path, archive=None):
                     add(owner, "accepted")
     finally:
         if output: output.close()
-    if not reached or not stats["after_partial"] or not stats["steps_after_bucket_same_tick"]:
-        raise ValueError("Missing second M1, partial update, or same-tick update after scripting")
-    if len(goals) != 7 or any(steps != list(range(1,23)) for steps in goals.values()):
-        raise ValueError("Incomplete seven-actor course")
-    for who in goals:
-        if by_owner[who]["landings"] != 2 or not ladder[who]["step"] or not ladder[who]["begin"]:
-            raise ValueError(f"Incomplete ladder coverage: {who}")
+    if not reached or not stats["after_partial"] or not stats["notes"]:
+        raise ValueError("Missing second M1, partial update, or notetrack")
+    if not clock_only:
+        if not stats["steps_after_bucket_same_tick"]:
+            raise ValueError("Missing same-tick update after scripting")
+        if len(goals) != 7 or any(steps != list(range(1,23)) for steps in goals.values()):
+            raise ValueError("Incomplete seven-actor course")
+        for who in goals:
+            if by_owner[who]["landings"] != 2 or not ladder[who]["step"] or not ladder[who]["begin"]:
+                raise ValueError(f"Incomplete ladder coverage: {who}")
     if any(ops[k][1] != len(v) or len(v) != cursor[k] for k,v in queue.items()) or stats["notes"] != stats["accepted"]:
         raise ValueError("Incomplete receipt sequence")
     return {"counts": stats, "note_lines_sha256": sequence.hexdigest(), "owners": dict(sorted(by_owner.items())),
@@ -94,5 +97,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("log", type=Path)
     parser.add_argument("--archive", type=Path, help="compress the required log rows in original order")
+    parser.add_argument("--clock-only", action="store_true",
+                        help="check exact clocks, packets and receipts on a g_debugMove=0 run")
     args = parser.parse_args()
-    print(json.dumps(summarize(args.log, args.archive), indent=2, ensure_ascii=False))
+    print(json.dumps(summarize(args.log, args.archive, args.clock_only), indent=2, ensure_ascii=False))

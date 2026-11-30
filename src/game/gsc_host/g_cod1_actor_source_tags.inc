@@ -5,7 +5,7 @@ static uint64_t ActorSourceTagRevision(uint64_t epoch){return ActorLocomotionRea
 static int ActorSourceTagSample(C1FActorTagCall*c,C1FActorTagResource*r,c1ab14Accumulator_t*out,unsigned*bones){
  c1asp14Packet_t packet;c1asp14Decoded_t decoded;c1ast14Bank_t bank;unsigned i;
  if(!c||!r||!out||!bones||!c->sourcePose||!ActorFaceTagFence(c)||
-    !C1ASP14_CollectDecoded(cod1GenericDefinitions,c->genericBefore.nodes,C1GA_COUNT,&packet,&decoded))return 0;
+    !ActorSourcePoseCollect(&c->genericBefore,&packet,&decoded))return 0;
  memset(&bank,0,sizeof(bank));bank.bones=r->full->assembly->topology.boneCount;bank.count=decoded.leaves;
  if(r->sourceRevision!=c->sourceRevision){memset(r->sourceMapped,0,sizeof(r->sourceMapped));r->sourceRevision=c->sourceRevision;}
  for(i=0;i<decoded.leaves;i++){

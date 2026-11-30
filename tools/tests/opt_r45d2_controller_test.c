@@ -52,6 +52,7 @@ typedef struct C1ControllerExpected {
  cod1EntityNativeStaticRecord_t nativeStatic;int nativeStaticPresent;
  cod1ActorRecord_t actor;gentity_t entity;
  int committed,present;
+ uint64_t readTreeRevision;
 } C1ControllerExpected;
 typedef struct {int pending,parent,entered,frames;GscEntityRef owner;int now;int(*current)(void*);void*context;} C1ControllerProviderGate;
 static C1ControllerProviderGate cod1ControllerProviderGate;
@@ -88,7 +89,11 @@ static int ActorFaceReady(uint64_t e){return faceOK&&e==cod1EntityEpoch;}
 static const cod1EntityNativeStaticRecord_t *NativeStaticFind(const GscEntityRef*r){return staticPresent&&ActorRefEqual(r,&owner)?&nativeStatic:NULL;}
 static int R242ExactATRBytesEqual(const void*a,const void*b,size_t n){return a&&b&&!memcmp(a,b,n);}
 static int ActorGenericNamesEqual(const C1GARecord*a,const C1GARecord*b){return a&&b&&a->notify&&b->notify&&a->names&&b->names&&a->notify->nameCount<=C1GA_COUNT&&a->notify->nameCount==b->notify->nameCount&&!memcmp(a->names,b->names,(size_t)a->notify->nameCount*sizeof(*a->names));}
-static void ActorControllerExpectedFree(C1ControllerOperation*o){if(o->expected){ActorGenericFreeOwned(&o->expected->generic);free(o->expected);o->expected=NULL;}}
+#ifndef REFERENCE_R40
+static uint64_t testNativeRevision;
+static uint64_t ActorXAnimReadRevision(const C1GARecord *g){return g==cod1GenericActors?testNativeRevision:0;}
+#endif
+static void ActorControllerExpectedFree(C1ControllerOperation*o){if(o->expected){if(!o->expected->readTreeRevision)ActorGenericFreeOwned(&o->expected->generic);free(o->expected);o->expected=NULL;}}
 #include "gate.inc"
 #include "scope.inc"
 #include "expected.inc"
@@ -149,12 +154,16 @@ static int ActorGoalBuffers(const void *p,size_t n,void *v,size_t vn,void *e,siz
 }
 #define COD1_ACTOR_CAPACITY 1
 static struct {uintptr_t lo,hi;} cod1GenericClipExtent;
-static int cod1GenericMGMap,cod1GenericLookBusy,cod1GenericLookRevision,cod1GenericSourceOrder,cod1GenericNotifyIdentity;
+static int cod1GenericMGMap,cod1GenericLookBusy,cod1GenericLookRevision,cod1GenericSourceOrder,cod1GenericTopology,cod1GenericNotifyIdentity;
 static unsigned cod1GenericDefinitions[C1GA_COUNT],cod1GenericNames[C1GA_COUNT];
 static const char actorGenericEmptyName[64]={0};
 static int ActorLocomotionPrivate(const void *p,size_t n){(void)p;(void)n;return 0;}
 static int ActorFacePrivate(const void *p,size_t n){(void)p;(void)n;return 0;}
 static int ActorGenericClipRanges(const void *p,size_t n,void *extent){(void)p;(void)n;(void)extent;return 0;}
+static int cod1NativeAnimEnabled,cod1ActorXAnim[COD1_ACTOR_CAPACITY];
+static int ActorXAnimStoragePrivate(unsigned i,const void *p,size_t n){
+ (void)i;(void)p;(void)n;return 0;
+}
 #include "ranges.inc"
 static const char *ActorGenericName(const C1GARecord *r,unsigned i){
  unsigned j;for(j=0;j<r->notify->nameCount;j++)if(r->names[j].ordinal==i)return r->names[j].text;
@@ -242,6 +251,25 @@ int main(void){int p,i;GscEntityRef wrong;unsigned beforeCalls;action=OK;
  setup();failAt=allocs+2;assert(!ActorControllerExpectedBase(o)&&o->expected&&!o->expected->generic.nodes);done();
  printf("R45D2 controller: %u scenarios PASS\n",checks);
 #ifndef REFERENCE_R40
+ checks=0;
+ /* A genuine metadata publication retains both the GAME backing and native
+  * clock revision. Promotion for finished clips restores an owned preimage. */
+ setup();testNativeRevision=3;beforeCalls=allocs;
+ assert(ActorControllerExpectedBase(o) && allocs==beforeCalls+1);
+ assert(o->expected->generic.nodes==cod1GenericActors[0].nodes && o->expected->readTreeRevision==3);
+ o->expected->generic.revision++;assert(!ActorControllerExpectedMatches(o));
+ ++cod1GenericActors[0].revision;assert(ActorControllerExpectedMatches(o));
+ ++testNativeRevision;assert(!ActorControllerExpectedMatches(o));--testNativeRevision;
+ ++cod1GenericActors[0].notify->ownerIdentity;assert(!ActorControllerExpectedMatches(o));--cod1GenericActors[0].notify->ownerIdentity;
+ done();
+ setup();testNativeRevision=3;assert(ActorControllerExpectedBase(o));
+ assert(ActorControllerExpectedOwnTree(o->expected) && !o->expected->readTreeRevision);
+ assert(o->expected->generic.nodes!=cod1GenericActors[0].nodes);
+ o->expected->generic.nodes[17].cycle++;assert(!ActorControllerExpectedMatches(o));
+ expectedPublish();assert(ActorControllerExpectedMatches(o));done();
+ setup();testNativeRevision=3;assert(ActorControllerExpectedBase(o));failAt=allocs+1;
+ assert(!ActorControllerExpectedOwnTree(o->expected) && !o->expected->readTreeRevision && !o->expected->generic.nodes);done();
+ testNativeRevision=0;printf("Native controller metadata/promotion: %u scenarios PASS\n",checks);
  checks=0;exerciseDrain();printf("Actor notify drain: %u scenarios PASS\n",checks);
  exerciseReadOwner();puts("Actor read lease: revision, owner recycling and empty slot PASS");
 #endif

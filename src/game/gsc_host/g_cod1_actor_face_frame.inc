@@ -19,6 +19,8 @@ typedef struct {
  cod1ActorFaceNote_t notes[C1ANC14_MAX_NOTES];
 } C1FaceFrame;
 static int ActorLocomotionFrameAdvance(const C1GARecord*,C1FaceFrame*,float,c1ClockChanges_t*);
+static int ActorXAnimFrameAdvance(const C1GARecord*,C1FaceFrame*,float,c1XAnimTxn_t*);
+static int ActorFaceFrameClosureNative(const C1GARecord*,const c1XAnimTxn_t*);
 static C1FaceFrame cod1FaceFrames[COD1_ACTOR_CAPACITY];
 #if defined(_MSC_VER) && defined(_M_IX86) && _M_IX86_FP >= 2
 #include <emmintrin.h>
@@ -184,8 +186,10 @@ static int ActorFaceFourDormant(const C1GARecord*r,unsigned i){
  (void)r;(void)i;return 0;
 #endif
 }
-static int ActorFaceFrameClosureInner(const C1GARecord*r){
- if(ActorGeneralClockActive(r))return ActorLocomotionClosure(r);
+static int ActorLocomotionClosureView(const C1GARecord*,const C1ActorXAnimView*);
+static int ActorGeneralClockActiveView(const C1GARecord*,const C1ActorXAnimView*);
+static int ActorFaceFrameClosureView(const C1GARecord*r,const C1ActorXAnimView *view){
+ if(ActorGeneralClockActiveView(r,view))return ActorLocomotionClosureView(r,view);
  unsigned i,p;int named=0,idleNamed=0,scripted=r&&r->lease.actorIndex<COD1_ACTOR_CAPACITY&&ActorScriptedClockSelected(r->lease.actorIndex);
  if(!r||!r->nodes||!r->notify||!ActorFaceReady(cod1EntityEpoch))return 0;
  /* stop::main starts its idle face before selecting standanim. Moody's
@@ -201,9 +205,9 @@ static int ActorFaceFrameClosureInner(const C1GARecord*r){
  int faceStart=(runnerFace&&!initialMoody)?0:2;
  if(ActorStandingBody(r)||(initialMoody&&MoodyNamedIdle(r)))runnerFace=0;
  if(runnerFace)scripted=0;
- for(i=0;i<C1GA_COUNT;i++){
+ for(i=ActorXAnimClosureFirst(view);i<C1GA_COUNT;i=ActorXAnimClosureNext(view,i)){
   int face=-1,look,shuffle,extra;
-  if(i+4<=C1GA_COUNT&&ActorFaceFourDormant(r,i)){i+=3;continue;}
+  if(!view&&i+4<=C1GA_COUNT&&ActorFaceFourDormant(r,i)){i+=3;continue;}
   if(r->notify->pending[i])return 0;
   if(!r->notify->flags[i].token && (cod1GenericDefinitions[i].children ||
       (!r->nodes[i].currentWeight && !r->nodes[i].goalWeight)))continue;
@@ -235,13 +239,25 @@ static int ActorFaceFrameClosureInner(const C1GARecord*r){
   if(idleNamed!=1)return 0;
   if(named!=1){
    if(named!=2||(!ActorStandingBody(r)&&!FoleyNormalIdleOwner(r)&&!MoodyNamedIdle(r)))return 0;
-   for(i=0;i<C1GA_COUNT;i++)if(r->notify->flags[i].token&&ActorFaceLeafIndex(i)<0&&!C1ASB14_Standing(i)&&!C1ASB14_Body(ActorScriptedIndex(i)))return 0;
+   for(i=ActorXAnimClosureFirst(view);i<C1GA_COUNT;i=ActorXAnimClosureNext(view,i))if(r->notify->flags[i].token&&ActorFaceLeafIndex(i)<0&&!C1ASB14_Standing(i)&&!C1ASB14_Body(ActorScriptedIndex(i)))return 0;
   }
  }
- return ActorFaceTreeValid(r->nodes);
+ return view!=NULL||ActorFaceTreeValid(r->nodes);
+}
+/* Dense callers may be inspecting an unpublished private workspace. The
+ * native commit caller has projected its touched clocks/flags into that
+ * same GAME numeric view before calling this function in the closed fence.
+ * Gameplay/lease predicates still see current actor state on every call. */
+static int ActorFaceFrameClosureInner(const C1GARecord*r){
+ return ActorFaceFrameClosureView(r,NULL);
+}
+static int ActorFaceFrameClosureNative(const C1GARecord*r,const c1XAnimTxn_t*tx){
+ C1ActorXAnimView view;
+ if(!ActorXAnimClosureView(r,tx,&view))return ActorFaceFrameClosureInner(r);
+ return ActorFaceFrameClosureView(r,&view);
 }
 static int ActorFaceFrameClosure(const C1GARecord*r){
- int ok=ActorFaceFrameClosureInner(r);
+ int ok=ActorFaceFrameClosureNative(r,NULL);
  if(!ok&&r&&r->lease.entity.slot==174&&g_debugMove.integer){unsigned i;
   G_Printf("[382 closure] tick=%d scripted=%d stopped=%d idle=%d runner=%d standing=%d normal=%d\n",r->tick,
    ActorScriptedClockSelected(r->lease.actorIndex),MoodyStopped(r),MoodyNamedIdle(r),ActorRunnerFaceOwner(r),ActorStandingBody(r),FoleyNormalIdleOwner(r));
@@ -253,6 +269,7 @@ static int ActorFaceFrameClosure(const C1GARecord*r){
 typedef struct {
  GscEntityRef owner;cod1ActorLease_t lease;C1GARecord saved,stage;
  const C1GARecord *tree; uint64_t treeIdentity;
+ c1XAnimTxn_t *xanim;
  C1FaceFrame frame;cod1ActorRecord_t*actor;gentity_t*entity;
  uint64_t epoch,faceRevision,scriptedRevision;int now;const GscEntityRef*borrowed;int(*current)(void*);void*ctx;
 } C1FaceFrameCall;
@@ -266,6 +283,10 @@ static int ActorFaceFramePrivate(const void *p,size_t n){
 #if defined(_MSC_VER) && defined(_M_IX86) && _M_IX86_FP >= 2
  if(ActorOverlap(p,n,&faceTopology,sizeof(faceTopology)))return 1;
 #endif
+ const c1XAnimTxn_t *tx=cod1FaceFrameOperation ? cod1FaceFrameOperation->xanim : NULL;
+ if(tx && (ActorOverlap(p,n,tx,sizeof(*tx)) ||
+           ActorOverlap(p,n,tx->changes,tx->capacity*sizeof(*tx->changes)) ||
+           ActorOverlap(p,n,tx->table,2*tx->capacity*sizeof(*tx->table))))return 1;
  return ActorOverlap(p,n,cod1FaceFrames,sizeof(cod1FaceFrames)) ||
         ActorOverlap(p,n,&cod1FaceFrameOperation,sizeof(cod1FaceFrameOperation)) ||
         ActorFaceFrameWorkspacePrivate(p,n);
@@ -352,6 +373,7 @@ static int ActorFaceFrameCommitMetadata(C1FaceFrameCall *c,const C1FaceFrame *ne
  /* Profile eligibility can also change outside the tree during current(). */
  if(!ActorFaceFrameReadCurrent(c)||!ActorFaceFrameClosure(c->tree))return 0;
  ActorFaceFramePublish(c,next);
+ ActorXAnimAcceptMetadata(c->tree,c->saved.revision);
  return 1;
 }
 static int ActorFaceFrameCommit(C1FaceFrameCall *c,const C1FaceFrame *next){
@@ -380,6 +402,71 @@ static int ActorFrameCadence(const C1FaceFrame *frame,int now,uint64_t generatio
  if(delta==150)G_Printf("[Foley cadence] actual adjacent GAME frames %d..%d times %d..%d generation=%llu\n",frame->gameFrame,level.framenum,frame->tick,now,(unsigned long long)generation);
  return delta==50||delta==100||delta==150;
 }
+/* Open one transaction per partial step so a notetrack can change the live
+ * tree before GAME starts the next step with the same dt. */
+static int ActorXAnimFrameStart(C1FaceFrameCall *call,c1XAnimTxn_t *tx) {
+ C1ActorXAnim *owner=ActorXAnimAcquire(call->tree);
+ if(!owner || !C1XAnimStart(tx,&owner->tree))return 0;
+ call->xanim=tx;
+ return 1;
+}
+
+/* Begin and Step edit or retire existing rows. The committed native row is
+ * the rollback image. The numeric view is exposed only inside this closed
+ * section, after the final reentrant callback. No second journal is needed. */
+static void ActorXAnimFrameMirror(C1GARecord *r,const c1XAnimTxn_t *tx,int proposed) {
+ const c1atl14Node_t emptyNode={0,0,0,0,0,1,0,0};
+ const c1afl14State_t emptyFlag={0,-1,0,0};
+ unsigned i;
+ for(i=0;i<tx->count;i++) {
+  const c1XAnimChange_t *edit=tx->changes+i;
+  unsigned n=edit->ordinal;
+  const c1XAnimRow_t *row=proposed?(edit->present?&edit->row:NULL):C1XAnimGet(tx->tree,n);
+  r->nodes[n]=row?row->server:emptyNode;
+  r->notify->flags[n]=row?row->flag:emptyFlag;
+ }
+}
+
+static int ActorXAnimFrameCommit(C1FaceFrameCall *c,const C1FaceFrame *next,c1XAnimTxn_t *tx) {
+ C1GARecord *r=cod1GenericActors+c->lease.actorIndex;
+ unsigned i;int previous;
+ if(!ActorFaceFrameReadCurrent(c) || tx->failed || tx->revision!=tx->tree->revision)return 0;
+ for(i=0;i<tx->count;i++){
+  const c1XAnimChange_t *e=tx->changes+i;
+  if(!e->present && r->notify->pending[e->ordinal])return 0;
+ }
+ previous=r->tick;
+ r->tick=next->tick;
+ ActorXAnimFrameMirror(r,tx,1);
+ if(!ActorFaceFrameClosureNative(r,tx) || !C1XAnimApply(tx)){
+  ActorXAnimFrameMirror(r,tx,0);
+  r->tick=previous;
+  return 0;
+ }
+ /* A retired row releases its registration. A queued face packet already
+  * owns its strings and generation; a legacy pending receipt fenced above
+  * retains the row until consumed. All operations below are infallible. */
+ for(i=0;i<tx->count;i++)if(!tx->changes[i].present){
+  unsigned n=tx->changes[i].ordinal;
+  ActorGenericNameSet(r,n,NULL,0);
+  r->notify->generation[n]=0;
+  r->notify->pendingTick[n]=0;
+ }
+ ActorFaceFramePublish(c,next);
+ ActorXAnimAcceptMetadata(r,c->saved.revision);
+ return 1;
+}
+
+static int ActorXAnimRunFrame(C1FaceFrameCall *c,C1FaceFrame *next,float dt,int step) {
+ c1XAnimTxn_t tx={0};
+ int ok=ActorXAnimFrameStart(c,&tx) &&
+        (step?ActorXAnimFrameAdvance(c->tree,next,dt,&tx):C1XAnimBegin(&tx,dt)) &&
+        ActorXAnimFrameCommit(c,next,&tx);
+ c->xanim=NULL;
+ C1XAnimDiscard(&tx);
+ return ok;
+}
+
 /* current() may inspect or retire this actor. Supply its old state until it
  * returns. The closure below only reads map and actor state. In this closed
  * section the sparse exchange is reversible, and no callback can see it. */
@@ -405,12 +492,17 @@ static int ActorFaceClockCommit(C1FaceFrameCall *c,const C1FaceFrame *next,c1Clo
  return 1;
 }
 int G_Cod1ActorFaceFrameBegin(const GscEntityRef*input,int now,uint64_t generation,int(*current)(void*),void*ctx){
- C1FaceFrameCall*c=ActorFaceFrameRead(input,now,current,ctx);C1FaceFrame next;c1ClockChanges_t changes={0};float dt;int ok=0;if(!c)return 0;
+ C1FaceFrameCall*c=ActorFaceFrameRead(input,now,current,ctx);C1FaceFrame next;c1ClockChanges_t changes;float dt;int ok=0;if(!c)return 0;
  if(!c->frame.selected||c->frame.open||c->frame.count||!generation||generation<=c->frame.frame||c->saved.tick!=c->frame.tick||!ActorFrameCadence(&c->frame,now,generation)||!ActorGenericDt(50,&dt))goto done;
  next=c->frame;next.open=1;next.done=0;next.tick=now;next.frame=generation;if(next.scripted)next.gameFrame=level.framenum;
- if(!C1AFW601_Project(cod1GenericDefinitions,c->tree->nodes,C1GA_COUNT,dt,&changes))goto done;
- ok=ActorFaceClockCommit(c,&next,&changes,now);
- done:C1ClockDispose(&changes);ActorFaceFrameLeave(c);return ok;
+ if(cod1NativeAnimEnabled)ok=ActorXAnimRunFrame(c,&next,dt,0);
+ else {
+  memset(&changes,0,sizeof(changes));
+  ok=C1AFW601_Project(cod1GenericDefinitions,c->tree->nodes,C1GA_COUNT,dt,&changes) &&
+     ActorFaceClockCommit(c,&next,&changes,now);
+  C1ClockDispose(&changes);
+ }
+ done:ActorFaceFrameLeave(c);return ok;
 }
 static int ActorFaceFrameAdvanceLeaf(unsigned ordinal,c1atl14Node_t *node,c1afl14State_t *flag,float dt,int notify,c1anc14Step_t*out){
  int face=ActorFaceLeafIndex(ordinal),shuffle=ActorGenericShuffleIndex(cod1GenericNames[ordinal].name);const c1anm14Metadata_t*m;unsigned event;
@@ -430,28 +522,36 @@ static int ActorFaceFrameAdvanceNode(const C1GARecord *r,unsigned ordinal,float 
  return C1ClockWriteNode(changes,r->nodes,ordinal,&node)&&C1ClockWriteFlag(changes,r->notify->flags,ordinal,&flag);
 }
 int G_Cod1ActorFaceFrameStep(const GscEntityRef*input,int now,uint64_t generation,int*resume,int(*current)(void*),void*ctx){
- C1FaceFrameCall*c;C1FaceFrame next;c1ClockChanges_t changes={0};c1anc14Step_t step,other;unsigned i,j,lead=0;float dt;int ok=0;
+ C1FaceFrameCall*c;C1FaceFrame next;c1ClockChanges_t changes;c1anc14Step_t step,other;unsigned i,j,lead=0;float dt;int ok=0;
  if(!resume||!ActorGoalBuffers(input,input?sizeof(*input):0,resume,sizeof(*resume),NULL,0)||ActorGenericPrivate(resume,sizeof(*resume))||ActorOverlap(input,input?sizeof(*input):0,resume,sizeof(*resume)))return 0;
  c=ActorFaceFrameRead(input,now,current,ctx);if(!c)return 0;
  if(!c->frame.selected||!c->frame.open||c->frame.done||c->frame.count||!generation||generation!=c->frame.frame||c->saved.tick!=now||!ActorGenericDt(50,&dt))goto done;
- next=c->frame;memset(&step,0,sizeof(step));step.usedDt=dt;
+ next=c->frame;
+ if(cod1NativeAnimEnabled){
+  ok=ActorXAnimRunFrame(c,&next,dt,1);
+  if(ok)*resume=next.done?0:1;
+  goto done;
+ }
+ memset(&changes,0,sizeof(changes));memset(&step,0,sizeof(step));step.usedDt=dt;
  if(ActorGeneralClockActive(c->tree)){
-  if(!ActorLocomotionFrameAdvance(c->tree,&next,dt,&changes)||!ActorFaceClockCommit(c,&next,&changes,now))goto done;
-  *resume=next.done?0:1;ok=1;goto done;
+  if(!ActorLocomotionFrameAdvance(c->tree,&next,dt,&changes))goto legacyDone;
+  if(!ActorFaceClockCommit(c,&next,&changes,now))goto legacyDone;
+  *resume=next.done?0:1;ok=1;goto legacyDone;
  }
  if(c->frame.scripted&&(ActorStandingBody(c->tree)||!ActorRunnerFaceOwner(c->tree))){
-  if(!ActorScriptedFrameAdvance(c->tree,&next,dt,&changes))goto done;
-  if(!ActorFaceClockCommit(c,&next,&changes,now))goto done;*resume=next.done?0:1;ok=1;goto done;
+  if(!ActorScriptedFrameAdvance(c->tree,&next,dt,&changes))goto legacyDone;
+  if(!ActorFaceClockCommit(c,&next,&changes,now))goto legacyDone;*resume=next.done?0:1;ok=1;goto legacyDone;
  }
- for(i=1;i<C1GA_COUNT;i++)if(c->tree->notify->flags[i].token){if(lead||ActorFaceLeafIndex(i)<0)goto done;lead=i;}
- if(lead&&!ActorFaceFrameAdvanceNode(c->tree,lead,dt,1,&step,&changes))goto done;
- for(i=1;i<C1GA_COUNT;i++)if(i!=lead&&!cod1GenericDefinitions[i].children&&(c->tree->nodes[i].currentWeight||c->tree->nodes[i].goalWeight))if(!ActorFaceFrameAdvanceNode(c->tree,i,step.usedDt,0,&other,&changes))goto done;
+ for(i=1;i<C1GA_COUNT;i++)if(c->tree->notify->flags[i].token){if(lead||ActorFaceLeafIndex(i)<0)goto legacyDone;lead=i;}
+ if(lead&&!ActorFaceFrameAdvanceNode(c->tree,lead,dt,1,&step,&changes))goto legacyDone;
+ for(i=1;i<C1GA_COUNT;i++)if(i!=lead&&!cod1GenericDefinitions[i].children&&(c->tree->nodes[i].currentWeight||c->tree->nodes[i].goalWeight))if(!ActorFaceFrameAdvanceNode(c->tree,i,step.usedDt,0,&other,&changes))goto legacyDone;
  if(step.count){const c1anm14Metadata_t*m=cod1FaceResources.metadata+ActorFaceLeafIndex(lead);
-  for(j=0;j<step.count;j++){cod1ActorFaceNote_t*q=next.notes+j;memset(q,0,sizeof(*q));q->entity=c->owner;q->runtime=c->saved.runtime;q->catalog=c->saved.catalog;q->owner_identity=c->saved.notify->ownerIdentity;q->generation=c->saved.notify->generation[lead];q->frame_generation=generation;q->ordinal=lead;q->produced_ms=now;memcpy(q->event,ActorGenericName(&c->saved,lead),64);if(!C1ANM14_Resolve(m,step.payload[j],q->payload))goto done;}
+  for(j=0;j<step.count;j++){cod1ActorFaceNote_t*q=next.notes+j;memset(q,0,sizeof(*q));q->entity=c->owner;q->runtime=c->saved.runtime;q->catalog=c->saved.catalog;q->owner_identity=c->saved.notify->ownerIdentity;q->generation=c->saved.notify->generation[lead];q->frame_generation=generation;q->ordinal=lead;q->produced_ms=now;memcpy(q->event,ActorGenericName(&c->saved,lead),64);if(!C1ANM14_Resolve(m,step.payload[j],q->payload))goto legacyDone;}
  }
  next.count=step.count;next.done=step.resume?0:1;if(next.done&&!next.count)next.open=0;
- if(!ActorFaceClockCommit(c,&next,&changes,now))goto done;*resume=(int)step.resume;ok=1;
- done:C1ClockDispose(&changes);ActorFaceFrameLeave(c);return ok;
+ if(!ActorFaceClockCommit(c,&next,&changes,now))goto legacyDone;*resume=(int)step.resume;ok=1;
+ legacyDone:C1ClockDispose(&changes);
+ done:ActorFaceFrameLeave(c);return ok;
 }
 static void ActorFaceFramePoison(C1FaceFrameCall*c){C1FaceFrame*f=cod1FaceFrames+c->lease.actorIndex;
  /* An external recipient may already have accepted an effect. Never retry it

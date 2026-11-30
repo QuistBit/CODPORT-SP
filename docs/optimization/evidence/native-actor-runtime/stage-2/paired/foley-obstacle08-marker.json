@@ -1,0 +1,180 @@
+{
+  "control": {
+    "line_number": 17683,
+    "marker": "[R194] SOUND_SENT alias=training_foley_obstacle08 path=sound/voiceovers/us/training/Training_Foley_22.wav owner=199",
+    "preceding_tick": {
+      "map": "training",
+      "active": "1",
+      "time": "92700",
+      "step": "50",
+      "n": "1",
+      "due": "1",
+      "split": "1",
+      "total_us": "22759.700",
+      "publish_us": "189.200",
+      "idle_us": "276.200",
+      "idle_n": "2"
+    },
+    "completed_tick": {
+      "map": "training",
+      "active": "1",
+      "time": "92750",
+      "step": "50",
+      "n": "1",
+      "due": "1",
+      "split": "1",
+      "total_us": "31671.000",
+      "publish_us": "226.000",
+      "idle_us": "259.600",
+      "idle_n": "2"
+    },
+    "continuous_server_entries_with_same_logical_time": [
+      {
+        "event": 2,
+        "ms": 25.72
+      },
+      {
+        "event": 4,
+        "ms": 6.1988
+      },
+      {
+        "event": 2,
+        "ms": 0.1843
+      }
+    ],
+    "stage_windows_containing_tick": [
+      {
+        "stage": "game",
+        "first": "92550",
+        "last": "92750",
+        "ticks": "5",
+        "max_tick_ticks": "314300",
+        "max_call_ticks": "257081",
+        "hz": "10000000"
+      },
+      {
+        "stage": "native",
+        "first": "92750",
+        "last": "92950",
+        "ticks": "5",
+        "max_tick_ticks": "258133",
+        "max_call_ticks": "245047",
+        "hz": "10000000"
+      },
+      {
+        "stage": "course",
+        "first": "92750",
+        "last": "92950",
+        "ticks": "5",
+        "max_tick_ticks": "251353",
+        "max_call_ticks": "242620",
+        "hz": "10000000"
+      },
+      {
+        "stage": "vm_current",
+        "first": "92750",
+        "last": "92950",
+        "ticks": "5",
+        "max_tick_ticks": "1347",
+        "max_call_ticks": "1347",
+        "hz": "10000000"
+      },
+      {
+        "stage": "actors",
+        "first": "92750",
+        "last": "92950",
+        "ticks": "5",
+        "max_tick_ticks": "47515",
+        "max_call_ticks": "47515",
+        "hz": "10000000"
+      }
+    ]
+  },
+  "candidate": {
+    "line_number": 17342,
+    "marker": "[R194] SOUND_SENT alias=training_foley_obstacle08 path=sound/voiceovers/us/training/Training_Foley_22.wav owner=199",
+    "preceding_tick": {
+      "map": "training",
+      "active": "1",
+      "time": "89650",
+      "step": "50",
+      "n": "1",
+      "due": "1",
+      "split": "1",
+      "total_us": "36485.700",
+      "publish_us": "519.200",
+      "idle_us": "0.000",
+      "idle_n": "0"
+    },
+    "completed_tick": {
+      "map": "training",
+      "active": "1",
+      "time": "89700",
+      "step": "50",
+      "n": "1",
+      "due": "1",
+      "split": "1",
+      "total_us": "206010.900",
+      "publish_us": "10.800",
+      "idle_us": "0.000",
+      "idle_n": "0"
+    },
+    "continuous_server_entries_with_same_logical_time": [
+      {
+        "event": 2,
+        "ms": 192.3531
+      },
+      {
+        "event": 4,
+        "ms": 13.935
+      }
+    ],
+    "stage_windows_containing_tick": [
+      {
+        "stage": "native",
+        "first": "89500",
+        "last": "89700",
+        "ticks": "5",
+        "max_tick_ticks": "2015439",
+        "max_call_ticks": "1921215",
+        "hz": "10000000"
+      },
+      {
+        "stage": "course",
+        "first": "89500",
+        "last": "89700",
+        "ticks": "5",
+        "max_tick_ticks": "2009762",
+        "max_call_ticks": "1919714",
+        "hz": "10000000"
+      },
+      {
+        "stage": "vm_current",
+        "first": "89500",
+        "last": "89700",
+        "ticks": "5",
+        "max_tick_ticks": "2465",
+        "max_call_ticks": "2465",
+        "hz": "10000000"
+      },
+      {
+        "stage": "actors",
+        "first": "89500",
+        "last": "89700",
+        "ticks": "5",
+        "max_tick_ticks": "67505",
+        "max_call_ticks": "67505",
+        "hz": "10000000"
+      },
+      {
+        "stage": "game",
+        "first": "89550",
+        "last": "89750",
+        "ticks": "5",
+        "max_tick_ticks": "2059836",
+        "max_call_ticks": "1923395",
+        "hz": "10000000"
+      }
+    ]
+  }
+}

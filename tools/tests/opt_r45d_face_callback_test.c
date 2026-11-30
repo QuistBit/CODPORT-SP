@@ -72,6 +72,11 @@ static int R242ExactATRBytesEqual(const void*a,const void*b,size_t n){return a&&
 #ifndef AUTHORITATIVE_TREE
 static int ActorGenericNamesEqual(const C1GARecord*a,const C1GARecord*b){return a&&b&&a->notify&&b->notify&&a->names&&b->names&&a->notify->nameCount<=C1GA_COUNT&&a->notify->nameCount==b->notify->nameCount&&R242ExactATRBytesEqual(a->names,b->names,(size_t)a->notify->nameCount*sizeof(*a->names));}
 #endif
+#ifdef AUTHORITATIVE_TREE
+static void ActorXAnimAcceptMetadata(const C1GARecord *r,uint64_t previous){
+ assert(r==cod1GenericActors && r->revision==previous+1);
+}
+#endif
 #include "face_core.inc"
 #ifdef AUTHORITATIVE_TREE
 static C1FaceFrameCall *ActorFaceFrameAcquire(const GscEntityRef *owner,int now,int(*current)(void*),void*ctx,int write){
