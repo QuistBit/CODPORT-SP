@@ -12,7 +12,7 @@ import zipfile
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[6]
 
-def run(main):
+def run(main, source=HERE/'replay.c', compile_flags=()):
     witness=gzip.decompress((HERE/'active-witness.bin.gz').read_bytes())
     magic,tick,slot,generation,kind,models,bone,bones=struct.unpack_from('<8I',witness)
     assert magic==0x31574154 and models in range(1,9) and 0<bone<bones<128
@@ -37,7 +37,7 @@ def run(main):
                 resources[name]=dict(archive=pak.name,sha256=hashlib.sha256(data).hexdigest())
                 (out/f'{i}.{kind_}').write_bytes(data)
         cmd=['cl','/nologo','/O2','/Ob1','/MT','/fp:precise','/std:c11','/D_CRT_SECURE_NO_WARNINGS',
-             '/I'+str(ROOT/'src'),str(HERE/'replay.c'),'/Fewitness.exe','/link','/STACK:4194304']
+             *compile_flags,'/I'+str(ROOT/'src'),str(source),'/Fewitness.exe','/link','/STACK:4194304']
         subprocess.run(cmd,cwd=out,check=True)
         summary=subprocess.check_output([str(out/'witness.exe')],cwd=out,text=True).strip()
     return dict(result=summary,resources=resources,witness_sha256=hashlib.sha256(witness).hexdigest())

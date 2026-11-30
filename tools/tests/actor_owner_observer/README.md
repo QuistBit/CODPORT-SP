@@ -44,3 +44,11 @@ The start marker is the first completed active Training tick on or after the fir
 Apply the observer patch to each isolated checkout as described above. It covers both publication signatures. Use the same executable for both runs. Select the matching GAME module and supply `--native-anim 0` or `--native-anim 1` to `capture.py`. Use a new profile for each pass. The settings in the profile must match the launch receipt.
 
 To check the sparse clocks on the input of a live step, run `python same_input.py --native <isolated-source-copy>` before building the diagnostic GAME. On a quiet run use `python same_input_report.py <console-log> --clock-only --archive <evidence.log.gz>`. This mode verifies every packet, resume and receipt before the second M1 pickup. Use the full course markers in a separate movement diagnostic for the per-actor ladder assertions. The diagnostic GAME must be excluded from frame-time comparisons.
+
+## Server DObj comparison
+
+For timing, use the production GAME and CGAME modules and pass `--native-anim 1 --native-dobj 1` to `capture.py`. Use the same CGAME and observer executable with the control GAME. In the separate pose check, copy the Stage 3 source tree, run `python dobj_group_shadow.py <isolated-source-copy>` and build GAME from that copy. The hook compares each requested world matrix and every available model-space quaternion and matrix with the dense result during the same call. The return value and caller-visible output come from the ordinary query. Run `python dobj_shadow_report.py <rtcwconsole.log> <output-directory>` to write a summary and a compressed request trace. [First TAG_EYE run and retail x86 oracle](../../../docs/optimization/evidence/native-actor-runtime/stage-3/paired/eye-first/README.md)
+
+## Server DObj comparison
+
+Use a common CGAME and observer executable for both runs. In the capture commands above add `--native-anim 1 --native-dobj 0` for the full-skeleton control and `--native-anim 1 --native-dobj 1` for requested server bones. Both settings take effect before the Training server initializes. Each run records the selected DObj setting in `profile-settings.json`. [Measured binaries and results](../../../docs/optimization/evidence/native-actor-runtime/stage-3/paired/README.md)

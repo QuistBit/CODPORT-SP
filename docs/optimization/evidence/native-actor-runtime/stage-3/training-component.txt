@@ -1,0 +1,13 @@
+training.c
+sample_projections=145 requested_eye_dependency_lanes=9 benchmark_samples_per_kernel=3200 packed=0 full_us=18.410 partial_us=3.652
+sample_projections=290 requested_eye_dependency_lanes=9 benchmark_samples_per_kernel=3200 packed=1 full_us=17.667 partial_us=1.808
+tick=25000 owner=199/228 kind=3 tag=TAG_EYE index=77 models=4 bones=104 active_accumulators=74 source_nodes=13 leaves=5: channels, model_q, model_matrices, tag_world bit-exact
+training.c
+sample_projections=145 requested_eye_dependency_lanes=9 benchmark_samples_per_kernel=3200 packed=0 full_us=103.713 partial_us=13.784
+sample_projections=290 requested_eye_dependency_lanes=9 benchmark_samples_per_kernel=3200 packed=1 full_us=107.649 partial_us=11.675
+tick=25000 owner=199/228 kind=3 tag=TAG_EYE index=77 models=4 bones=104 active_accumulators=74 source_nodes=13 leaves=5: channels, model_q, model_matrices, tag_world bit-exact
+dobj_bone_query_test.c
+127 physical bones: cold, warm, changed branches, duplicate source, explicit attachment, failed build, stale plans and reset match dense matrices
+Training tick=25000 owner=199/228 TAG_EYE index=77: 9 cold rows, 0 on repeat, 104/104 model rows and recorded world matrix bit-exact
+dobj_group_provider_test.c
+3 GAME providers, 8 poses x 104 physical bones, 84 stock clips: bit-exact model q/matrices and world tags; fire-only phase changed 103 matrices with identical generic weights

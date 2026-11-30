@@ -138,7 +138,7 @@ static int ActorGenericPrivate(const void *p,size_t n) {
 static void ActorGenericRetire(uint32_t index,const GscEntityRef*owner){
  C1GARecord*r;if(!owner||index>=COD1_ACTOR_CAPACITY)return;r=cod1GenericActors+index;
  if(!r->used||r->lease.actorIndex!=index||!ActorRefEqual(&r->lease.entity,owner))return;
- ActorFaceFrameRetire(index,owner);ActorXAnimRetire(index);
+ ActorFaceFrameRetire(index,owner);ActorFaceBonesRetire(index);ActorXAnimRetire(index);
  if(cod1GenericOperation.busy)cod1GenericOperation.cancelled=1;
  ActorGenericFreeOwned(r);memset(r,0,sizeof(*r));
 }
@@ -146,7 +146,7 @@ static void ActorGenericReset(void) {
  unsigned i;
  cod1GenericTopology.count=0;C1AGO14_Retire(&cod1GenericSourceOrder);
  ActorLocomotionReset();ActorFaceReset();if(cod1GenericOperation.busy)cod1GenericOperation.cancelled=1;
- cod1NativeAnimEnabled=0;
+ cod1NativeAnimEnabled=0;cod1NativeDObjEnabled=0;
  for(i=0;i<COD1_ACTOR_CAPACITY;i++){ActorXAnimRetire(i);ActorGenericFreeOwned(cod1GenericActors+i);memset(&cod1GenericActors[i],0,sizeof(C1GARecord));}
  ActorClonePoolClear();
  memset(&cod1GenericMGMap,0,sizeof(cod1GenericMGMap));
@@ -226,6 +226,7 @@ static int ActorGenericBuild(void) {
  }
  memcpy(cod1GenericDefinitions,d,C1GA_COUNT*sizeof(*d));memcpy(cod1GenericNames,names,C1GA_COUNT*sizeof(*names));
  cod1NativeAnimEnabled=trap_Cvar_VariableIntegerValue("g_cod1NativeAnimTree")!=0;
+ cod1NativeDObjEnabled=cod1NativeAnimEnabled&&trap_Cvar_VariableIntegerValue("g_cod1NativeDObj")!=0;
  cod1GenericEpoch=epoch;cod1GenericReceipt=receipt;ok=1;
 done:gsc_animation_catalog_free(catalog);free(d);free(names);free(nodes);cod1GenericOperation.stage=NULL;cod1GenericOperation.bytes=0;cod1GenericOperation.notifyStage=NULL;cod1GenericOperation.notifyBytes=0;cod1GenericOperation.nameStage=NULL;cod1GenericOperation.nameBytes=0;cod1GenericOperation.busy=0;return ok;
 }

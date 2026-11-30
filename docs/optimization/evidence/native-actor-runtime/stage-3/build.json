@@ -1,0 +1,30 @@
+{
+  "platform": "Windows x86",
+  "recipe": "tools/build_windows.ps1",
+  "recipe_sha256": "098a803f26b7bc754215b657bd53daf95084f73c08247b50d079b040a9605561",
+  "exit_code": 0,
+  "modules": {
+    "cgamex86.dll": "c2d48e2996a2368bdc51c284aa1ffaebc6e3190d6830b809596a7a26b2a729ef",
+    "qagamex86.dll": "a1fcae758229926cd6671b5e70e873d150264cb654853b3159ec921b6ee3c829",
+    "uix86.dll": "630257b7e1a01be4ec1997fb9d42e4490d1f3b63450dbc80f54b23186e358843",
+    "WolfSP.exe": "537424ff4ed0e07d44595ee9d2eae83700faaf8d40afc0462014dec2f0dd21a9"
+  },
+  "modified_runtime_sources": {
+    "src/game/gsc_host/g_cod1_actor_dobj_bones.h": "38e14b89436e071236f47b32a7092747987c527889eab40b23e06e1b06a146cc",
+    "src/game/gsc_host/g_cod1_actor_group_bones.inc": "bda9db207296286471986610cbf9e9b99729837b63c07e7661988d46026d2e7e",
+    "src/qcommon/cod1_actor_sample_bones14.h": "58501417ba1f62ce70c15d1876ba058612dabb5217586f0056dbab2c134d3e82",
+    "src/qcommon/cod1_dobj_bone_query.h": "039c0df093aa32112118aae46fb9fb5714a00f3f985ab84184b31ef4b967635c",
+    "src/game/gsc_host/g_cod1_actor_face_tags.inc": "b9ff398f746008be475cb431e9a1195c1dd2e0a6ca2cdc3164c6df73e870df7a",
+    "src/game/gsc_host/g_cod1_actor_generic_host.inc": "d08a8c94cbf50c332bcc12a0cd5da49efabcfce4ab94e3fbe2847958178f46d4",
+    "src/game/gsc_host/g_cod1_actor_source_tags.inc": "06777647dbefc38467824559f534fc272d483df0bffc881d9e0f0d6d5c8e7a5b",
+    "src/game/gsc_host/g_cod1_actor_unmounted_tags.inc": "80dc005f429d335e4d57e795be827cfe020e55a1eb70d6a4d96fa3655fb64e5f",
+    "src/game/gsc_host/g_cod1_actor_xanim.inc": "911a57b797a91db8c642a14249d1bfc14b33e77eda8509bc3e49cfba21379f9a",
+    "src/game/gsc_host/g_cod1_entity_host.c": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4",
+    "src/game/gsc_host/g_cod1_gsc_test.c": "27731409358dc2ad566a667701b932560660a37c48058415aa6111f72e804dd4",
+    "src/game/gsc_host/g_cod1_turret_actor_tags.inc": "455faf9f4c5947197bb4ecd4782fb40718ec96ca7003f55d7a4ce8384c3c7429",
+    "src/qcommon/cod1_actor_bone14.h": "16a6ebb78222a41bbe30dcf573aac39169d08af38864351ee4c650af72eaf04a",
+    "src/qcommon/cod1_actor_prone_pose_apply14.h": "f669f81f5cd84928eb8595ee2dbd57ec9d07fccb70283221fd21fee0901ae38b",
+    "src/qcommon/cod1_actor_sparse_tree14.h": "3022efdee3ec78ca100447facd8804c360d476e31a963e5c7a99905e3052f5ce",
+    "src/qcommon/cod1_xanim_instance.h": "49beebbef7f99e4e095781cf0ff4cce3e5f4458394758096f0df72e7702bc4d8"
+  }
+}

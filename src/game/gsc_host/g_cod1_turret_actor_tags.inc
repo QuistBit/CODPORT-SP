@@ -6,11 +6,12 @@
 #include "../../qcommon/cod1_actor_look_tree14.h"
 #include "../../cgame/cod1_turret_actor_pose14.h"
 #include "../g_cod1_turret_actor_tags.h"
-typedef struct {uint64_t epoch;cod1ActorModelComposition_t composition;c1at14Resource_t*resource;c1ad14Resource_t*full;cgta14Bank_t bank;} C1TActorTagResource;
+#include "g_cod1_actor_group_bones.inc"
+typedef struct {uint64_t epoch;cod1ActorModelComposition_t composition;c1at14Resource_t*resource;c1ad14Resource_t*full;cgta14Bank_t bank;C1GroupTagBinding *genericBinding;} C1TActorTagResource;
 static C1TActorTagResource cod1TurretActorTagResources[8];
 static uint64_t cod1TurretActorTagBusy,cod1TurretActorTagSerial;
-static int TurretActorTagPrivate(const void*p,size_t n){unsigned i,j;if(ActorOverlap(p,n,cod1TurretActorTagResources,sizeof(cod1TurretActorTagResources))||ActorOverlap(p,n,&cod1TurretActorTagBusy,sizeof(cod1TurretActorTagBusy))||ActorOverlap(p,n,&cod1TurretActorTagSerial,sizeof(cod1TurretActorTagSerial)))return 1;for(i=0;i<8;i++){c1ad14Resource_t*full=cod1TurretActorTagResources[i].full;c1at14Resource_t*r=cod1TurretActorTagResources[i].resource;if(r&&(ActorOverlap(p,n,r,sizeof(*r))||ActorOverlap(p,n,r->body,sizeof(*r->body))))return 1;if(full){if(ActorOverlap(p,n,full,sizeof(*full)))return 1;for(j=0;j<8;j++)if(full->raw[j]&&ActorOverlap(p,n,full->raw[j],sizeof(*full->raw[j])))return 1;}}return 0;}
-static void TurretActorTagReset(void){unsigned i;++cod1TurretActorTagSerial;if(!cod1TurretActorTagSerial)++cod1TurretActorTagSerial;for(i=0;i<8;i++){C1AD14_Free(cod1TurretActorTagResources[i].full);memset(cod1TurretActorTagResources+i,0,sizeof(cod1TurretActorTagResources[i]));}/* A callback may reset while loading: retain its busy lease until unwind. */}
+static int TurretActorTagPrivate(const void*p,size_t n){unsigned i,j;if(ActorGroupTagPrivate(p,n)||ActorOverlap(p,n,cod1TurretActorTagResources,sizeof(cod1TurretActorTagResources))||ActorOverlap(p,n,&cod1TurretActorTagBusy,sizeof(cod1TurretActorTagBusy))||ActorOverlap(p,n,&cod1TurretActorTagSerial,sizeof(cod1TurretActorTagSerial)))return 1;for(i=0;i<8;i++){c1ad14Resource_t*full=cod1TurretActorTagResources[i].full;c1at14Resource_t*r=cod1TurretActorTagResources[i].resource;if(ActorOverlap(p,n,cod1TurretActorTagResources[i].genericBinding,sizeof(C1GroupTagBinding)))return 1;if(r&&(ActorOverlap(p,n,r,sizeof(*r))||ActorOverlap(p,n,r->body,sizeof(*r->body))))return 1;if(full){if(ActorOverlap(p,n,full,sizeof(*full)))return 1;for(j=0;j<8;j++)if(full->raw[j]&&ActorOverlap(p,n,full->raw[j],sizeof(*full->raw[j])))return 1;}}return 0;}
+static void TurretActorTagReset(void){unsigned i;ActorGroupBonesForget(C1BONE_MOUNTED_GENERIC,C1BONE_MOUNTED_GENERIC);++cod1TurretActorTagSerial;if(!cod1TurretActorTagSerial)++cod1TurretActorTagSerial;for(i=0;i<8;i++){free(cod1TurretActorTagResources[i].genericBinding);C1AD14_Free(cod1TurretActorTagResources[i].full);memset(cod1TurretActorTagResources+i,0,sizeof(cod1TurretActorTagResources[i]));}/* A callback may reset while loading: retain its busy lease until unwind. */}
 typedef struct {const GscEntityRef*borrowed;const char*name;char copiedName[128];uint64_t serial;GscEntityRef actor;C1TRecord*record,gun;cod1ActorLease_t lease;C1TARecord animation;cod1ActorRecord_t actorBefore;gentity_t entityBefore;cod1ActorModelComposition_t composition;float origin[3],angles[3],genericCurrent[98];int generic,now;int(*current)(void*);void*context;} C1TActorTagCall;
 static int TurretActorTagUninterrupted(void*unused){(void)unused;return 1;}
 static int TurretActorTagPrepareCurrent(C1TActorTagCall*c){GscEntityRef actor;
@@ -50,7 +51,12 @@ int G_Cod1TurretActorTagMatrix(const GscEntityRef*actor,const char*name,int now,
  if(!TurretAnimationLive(&c.animation,c.record,now)||c.animation.actorTree[0].sampleTick!=now||c.animation.actorTree[1].sampleTick!=now||!TurretActorTagFence(&c))return 0;cod1TurretActorTagBusy=c.actor.epoch;
  resource=TurretActorTagResource(&c);if(!resource||!TurretActorTagFence(&c)||(bone=C1AT14_Find(resource->resource,c.copiedName))<0)goto done;
  for(g=0;g<2;g++){for(i=0;i<25;i++)weights[g][i]=c.animation.actorTree[g].node[i].currentWeight;for(i=0;i<21;i++)phases[g][i]=c.animation.actorTree[g].node[4+i].phase;}
- if(c.generic){const c1al14Bank_t*look=ActorGenericLookBankView(&c.actor,now);const c1ab14Clip_t*mg[2][21];c1ast14Bank_t bank;c1ast14Node_t nodes[98];c1aw14Pose_t placed;
+ if(c.generic&&cod1NativeDObjEnabled){
+  const c1al14Bank_t *look=ActorGenericLookBankView(&c.actor,now);
+  if(!ActorGroupQueryBones(&c.lease,c.actorBefore.dobj.summary.topologySerial,resource->full,
+      &resource->genericBinding,C1BONE_MOUNTED_GENERIC,look,c.genericCurrent,phases,&c.gun.owner,
+      c.animation.treeSerial,(unsigned)bone,c.origin,c.angles,matrix))goto done;
+ }else if(c.generic){const c1al14Bank_t*look=ActorGenericLookBankView(&c.actor,now);const c1ab14Clip_t*mg[2][21];c1ast14Bank_t bank;c1ast14Node_t nodes[98];c1aw14Pose_t placed;
   for(g=0;g<2;g++)for(i=0;i<21;i++)mg[g][i]=cod1TurretBodies[g][20-i];
   if(!look||!C1ALT14_Bank(resource->full,mg,look,&bank)||!C1ALT14_Nodes(c.genericCurrent,phases,nodes)||!C1AST14_Sample(&bank,nodes,98,accum,128)||!C1AD14_Build(resource->full,accum,bank.bones,&body)||!C1AW584_TagMatrix(&body,c.origin,c.angles,(unsigned)bone,matrix))goto done;
  }else if(!CGTA14_Sample(&resource->bank,weights,phases,accum,128)||!C1AW14_Build(resource->resource->body,accum,resource->bank.bones,&body)||!C1AT14_Build(resource->resource,&body,&frame)||!C1AT14_WorldMatrix(&frame,(unsigned)bone,c.origin,c.angles,matrix))goto done;

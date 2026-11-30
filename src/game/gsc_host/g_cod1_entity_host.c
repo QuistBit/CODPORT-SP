@@ -75,6 +75,7 @@ static int ActorFaceClockSelected(unsigned);
 static int ActorFacePoseRead(const GscEntityRef*,GscStringCastValue*,char*,size_t);
 static int ActorFaceTagPrivate(const void *,size_t);
 static void ActorFaceTagReset(void);
+static void ActorFaceBonesRetire(unsigned index);
 static int ActorGenericPrivate(const void *,size_t);
 static void ActorGenericReset(void);
 static void ActorLocomotionReset(void);

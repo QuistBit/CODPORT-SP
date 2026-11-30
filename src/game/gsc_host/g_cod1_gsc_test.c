@@ -1271,6 +1271,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
     trap_Cvar_Register(&gscTestEntities, "g_cod1GscEntityTest", "0", 0);
     trap_Cvar_Register(NULL,"g_cod1GscStackVm","0",0);
     trap_Cvar_Register(NULL,"g_cod1NativeAnimTree","0",0);
+    trap_Cvar_Register(NULL,"g_cod1NativeDObj","0",0);
     trap_Cvar_Register(NULL,"g_cod1GscClientStartup","0",0);
     /* Compiled only into the opt-in DLL. Also identifies disabled baseline
      * runs, without reading GSC or changing fog in that mode. */

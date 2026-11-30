@@ -27,7 +27,7 @@ typedef struct {
     unsigned count, live, capacity, high, freeHead;
     uint16_t *slots;
     c1XAnimRow_t *rows;
-    uint64_t revision, serial;
+    uint64_t revision, serial, serverPoseRevision;
 } c1XAnimTree_t;
 
 typedef struct {
@@ -57,21 +57,22 @@ typedef struct {
  * shared immutable resources; topology must have been built for these defs. */
 static int C1XAnimInit(c1XAnimTree_t *t,const c1agt14Definition_t *defs,const c1agf14Topology_t *topology) {
     if (!t || t->slots || !defs || !topology || !topology->count || topology->count>C1AGF14_MAX ||
-        t->revision==UINT64_MAX) return 0;
+        t->revision==UINT64_MAX || t->serverPoseRevision==UINT64_MAX) return 0;
     t->slots=calloc(topology->count,sizeof(*t->slots));
     if (!t->slots) return 0;
     t->defs=defs; t->topology=topology; t->count=topology->count;
     ++t->revision;
+    ++t->serverPoseRevision;
     return 1;
 }
 
 static void C1XAnimDestroy(c1XAnimTree_t *t) {
-    uint64_t revision,serial;
+    uint64_t revision,serial,poseRevision;
     if (!t || !t->slots) return;
-    revision=t->revision; serial=t->serial;
+    revision=t->revision; serial=t->serial; poseRevision=t->serverPoseRevision;
     free(t->rows); free(t->slots); memset(t,0,sizeof(*t));
     t->revision=revision==UINT64_MAX?UINT64_MAX:revision+1;
-    t->serial=serial;
+    t->serial=serial; t->serverPoseRevision=poseRevision;
 }
 
 static const c1XAnimRow_t *C1XAnimGet(const c1XAnimTree_t *t,unsigned ordinal) {
@@ -393,6 +394,7 @@ static size_t C1XAnimTxnBytes(const c1XAnimTxn_t *tx) {
 static int C1XAnimApply(c1XAnimTxn_t *tx) {
     c1XAnimTree_t *t;
     unsigned i,need,adds=0;
+    int changedPose=0;
     if (!tx || !(t=tx->tree) || tx->failed || tx->revision!=t->revision || t->revision==UINT64_MAX) return C1XAnimFail(tx);
     need=t->live;
     for (i=0;i<tx->count;++i) {
@@ -406,10 +408,22 @@ static int C1XAnimApply(c1XAnimTxn_t *tx) {
             ((!prior || memcmp(&r->server,&prior->server,sizeof(r->server))) && !C1XAnimValidClock(&r->server)) ||
             ((!prior || memcmp(&r->client,&prior->client,sizeof(r->client))) && !C1XAnimValidClock(&r->client)) ||
             r->flag.cursor< -1 || r->flag.cursor>255 || r->flag.descendant>=t->count)) return C1XAnimFail(tx);
+        /* The model-space sampler observes current weight and the phase of
+         * contributing leaves. Registrations, client publication and future
+         * goals alone do not invalidate a calculated bone. */
+        if (!changedPose) {
+            const c1atl14Node_t *before=old?&t->rows[slot].server:NULL;
+            uint32_t weight=0,next=0;
+            if(before)memcpy(&weight,&before->currentWeight,sizeof(weight));
+            if(e->present)memcpy(&next,&r->server.currentWeight,sizeof(next));
+            changedPose=weight!=next || ((next&UINT32_C(0x7fffffff)) &&
+                         !t->defs[e->ordinal].children && before &&
+                         memcmp(&before->phase,&r->server.phase,sizeof(before->phase)));
+        }
         if (e->present && (!old || e->created)) { ++adds; ++need; }
         if (old && (!e->present || e->created)) --need;
     }
-    if (need>t->count || (uint64_t)adds>UINT64_MAX-t->serial) return C1XAnimFail(tx);
+    if ((changedPose && t->serverPoseRevision==UINT64_MAX) || need>t->count || (uint64_t)adds>UINT64_MAX-t->serial) return C1XAnimFail(tx);
     if (need>t->capacity) {
         unsigned size=t->capacity ? 2*t->capacity : 8;
         c1XAnimRow_t *grown;
@@ -441,6 +455,7 @@ static int C1XAnimApply(c1XAnimTxn_t *tx) {
         t->rows[slot]=e->row;
     }
     t->live=need;
+    if (changedPose) ++t->serverPoseRevision;
     if (tx->count) ++t->revision;
     /* Retain the touched ordinals until the owner publishes its sidecars. */
     tx->failed=1;

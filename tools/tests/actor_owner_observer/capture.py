@@ -22,13 +22,19 @@ def save(path, data):
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
-def launch_settings(profile, assets, actor_events, native_anim):
+def launch_settings(profile, assets, actor_events, native_anim, native_dobj=None):
     spec = json.loads((EVIDENCE / "control.json").read_text())
     command = {"fs_basepath": profile, "fs_homepath": profile, "fs_cdpath": assets,
                **spec["settings"]}
     config = dict(spec["runtime_settings"])
     if actor_events:
         config.update(g_debugMove=int(actor_events), cg_debugAnim=1)
+    if native_dobj is not None:
+        if native_dobj and native_anim == 0:
+            raise ValueError("Native server DObj queries require the native animation tree")
+        if native_dobj:
+            native_anim = 1
+        config["g_cod1NativeDObj"] = native_dobj
     if native_anim is not None:
         command["g_cod1NativeAnimTree"] = native_anim
     # The engine reserves the first of 32 command slots for text before '+'.
@@ -159,7 +165,11 @@ def main():
                     help="log route and animation diagnostics; level 2 includes command details")
     ap.add_argument("--native-anim", type=int, choices=(0, 1),
                     help="select the campaign animation-tree implementation")
+    ap.add_argument("--native-dobj", type=int, choices=(0, 1),
+                    help="select the server bone query implementation (1 enables the native tree)")
     args = ap.parse_args()
+    if args.native_dobj and args.native_anim == 0:
+        ap.error("--native-dobj 1 requires --native-anim 1")
     if os.name != "nt":
         ap.error("Windows is required")
     sampler = Sampler()
@@ -191,7 +201,7 @@ def main():
                                    for name in modules})
     cfg = main_dir / "wolfconfig.cfg"
     shutil.copy2(ROOT / "packaging/windows/wolfconfig.cfg", cfg)
-    settings, config = launch_settings(profile, assets, args.actor_events, args.native_anim)
+    settings, config = launch_settings(profile, assets, args.actor_events, args.native_anim, args.native_dobj)
     with cfg.open("a", encoding="ascii") as f:
         f.write('\nbind f "+activate"\nbind F9 "exec course_action.cfg"\n')
         for name, value in config.items():

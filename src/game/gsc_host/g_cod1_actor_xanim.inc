@@ -11,6 +11,7 @@ typedef struct {
 
 static C1ActorXAnim cod1ActorXAnim[COD1_ACTOR_CAPACITY];
 static int cod1NativeAnimEnabled;
+static int cod1NativeDObjEnabled;
 
 static void ActorXAnimRetire(unsigned index) {
     C1ActorXAnim *owner = cod1ActorXAnim + index;

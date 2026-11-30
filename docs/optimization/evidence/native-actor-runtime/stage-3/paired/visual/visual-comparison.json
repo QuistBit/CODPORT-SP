@@ -1,0 +1,225 @@
+{
+  "control": {
+    "pose_samples": 7714,
+    "interpolated_samples": 7240,
+    "strict_interior": 7233,
+    "bone_counts": [
+      104,
+      105,
+      106,
+      107,
+      109,
+      111,
+      115
+    ],
+    "max_linear_error": 4.67e-06,
+    "max_quaternion_error": 1.1e-07,
+    "actors_on_course": [
+      141,
+      220,
+      221,
+      222,
+      223,
+      224,
+      225
+    ],
+    "course_interpolated_frames": [
+      [
+        0,
+        4910
+      ],
+      [
+        425,
+        58
+      ],
+      [
+        428,
+        36
+      ],
+      [
+        429,
+        24
+      ],
+      [
+        430,
+        26
+      ],
+      [
+        431,
+        33
+      ]
+    ],
+    "foley_moving_samples": 54,
+    "screenshots": [
+      {
+        "stage": 1,
+        "owner": 141,
+        "depth": 886.3,
+        "tick": 58550,
+        "frame": 425
+      },
+      {
+        "stage": 3,
+        "owner": 221,
+        "depth": 850.1,
+        "tick": 90500,
+        "frame": 428
+      }
+    ]
+  },
+  "candidate": {
+    "pose_samples": 6546,
+    "interpolated_samples": 6172,
+    "strict_interior": 6165,
+    "bone_counts": [
+      104,
+      105,
+      106,
+      107,
+      109,
+      111,
+      113,
+      117
+    ],
+    "max_linear_error": 4.03e-06,
+    "max_quaternion_error": 1e-07,
+    "actors_on_course": [
+      141,
+      220,
+      221,
+      222,
+      223,
+      224,
+      225
+    ],
+    "course_interpolated_frames": [
+      [
+        0,
+        4101
+      ],
+      [
+        425,
+        107
+      ],
+      [
+        428,
+        37
+      ],
+      [
+        429,
+        25
+      ],
+      [
+        430,
+        27
+      ],
+      [
+        431,
+        36
+      ]
+    ],
+    "foley_moving_samples": 52,
+    "screenshots": [
+      {
+        "stage": 1,
+        "owner": 141,
+        "depth": 579.2,
+        "tick": 50850,
+        "frame": 425
+      },
+      {
+        "stage": 3,
+        "owner": 223,
+        "depth": 596.1,
+        "tick": 86750,
+        "frame": 428
+      }
+    ]
+  },
+  "matching_goals": 154,
+  "matching_landings": 14,
+  "matching_render_actor_frame_keys": 54,
+  "render_keys_only_control": [
+    [
+      233,
+      12,
+      0
+    ],
+    [
+      233,
+      13,
+      0
+    ],
+    [
+      233,
+      14,
+      0
+    ],
+    [
+      233,
+      15,
+      0
+    ],
+    [
+      240,
+      5,
+      0
+    ],
+    [
+      240,
+      10,
+      0
+    ],
+    [
+      257,
+      2,
+      0
+    ]
+  ],
+  "render_keys_only_candidate": [
+    [
+      233,
+      8,
+      0
+    ],
+    [
+      233,
+      9,
+      0
+    ],
+    [
+      233,
+      10,
+      0
+    ],
+    [
+      240,
+      13,
+      0
+    ],
+    [
+      278,
+      3,
+      0
+    ]
+  ],
+  "cross_run_joint_observations": {
+    "ladder_time_frame_owner_and_phase_matches": 0,
+    "max_ladder_z_difference_including_variable_render_alpha": null
+  },
+  "method": "Joint error within each interpolation is checked against both real endpoints after renderer accepted the pose. Absolute render alpha varies across the two independently played camera routes.",
+  "modules": {
+    "control": {
+      "cgamex86.dll": "9e89c6c899dc6b8afa692efcb94562dbf28e2b601ef67d88ae213c67d49a3fb6",
+      "qagamex86.dll": "16c19a6bf9e4a127f1f920e548f905e5cc74000e99cade407259de78220c65a3",
+      "uix86.dll": "aacfee50ec38f9497b85f2bd9956e2c7f27381a24c86028117a2264e32058ded",
+      "WolfSP.exe": "393d2284b88e2cd7f7daa1a84b712e952ce52709440b87fa336da71fcf1d531e"
+    },
+    "candidate": {
+      "cgamex86.dll": "5463c2d7f4d4caa9ba8a90949f77da5c3f475e4901ebe13b12aa97319104c421",
+      "qagamex86.dll": "603d2d85104f7fcb6b1a6b07d86b9b4abae2da4c31b54ba699c9b89f3d2d6f75",
+      "uix86.dll": "aacfee50ec38f9497b85f2bd9956e2c7f27381a24c86028117a2264e32058ded",
+      "WolfSP.exe": "393d2284b88e2cd7f7daa1a84b712e952ce52709440b87fa336da71fcf1d531e"
+    }
+  }
+}

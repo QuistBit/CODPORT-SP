@@ -51,24 +51,48 @@ static int C1AB14_DecodePair(const void*data,size_t size,c1ar14Root_t**root,c1ab
 #else
 #define C1AB14_NOINLINE
 #endif
+/* Both full and requested-bone sampling use the same interpolator. The full
+ * API keeps its previous input validation and commits its staged output. */
+static int C1AB14_AccumulateTrack(const c1ab14Bone_t *b,unsigned intervals,float phase,
+        unsigned frame,float frameValue,float weight,float qscale,c1ab14Accumulator_t *dst){
+ unsigned k,j,last;double f;
+ if(b->nq){
+  last=b->nq-1;
+  j=(phase==1||!intervals)?last:(b->nq>1?C1AR14_Interval(b->qi,b->nq,frame):0);
+  f=j<last?((double)frameValue-b->qi[j])/(b->qi[j+1]-b->qi[j]):0;
+  for(k=b->simple?2:0;k<4;k++){
+   double value=b->q[j][k];
+   if(j<last)value+=(b->q[j+1][k]-b->q[j][k])*f;
+   dst->q[k]=(float)(value*qscale+dst->q[k]);
+  }
+ }else{
+  if(!b->simple)return 0;
+  dst->q[3]=(float)((double)weight+dst->q[3]);
+ }
+ if(b->nt){
+  last=b->nt-1;
+  j=(phase==1||!intervals)?last:(b->nt>1?C1AR14_Interval(b->ti,b->nt,frame):0);
+  f=j<last?((double)frameValue-b->ti[j])/(b->ti[j+1]-b->ti[j]):0;
+  for(k=0;k<3;k++){
+   double value=b->t[j][k];
+   if(j<last)value+=((double)b->t[j+1][k]-b->t[j][k])*f;
+   dst->t[k]=(float)(value*weight+dst->t[k]);
+  }
+ }
+ dst->weight=(float)((double)weight+dst->weight);return 1;
+}
 static C1AB14_NOINLINE int C1AB14_AccumulateInner(const c1ab14Clip_t*c,float phase,float weight,c1ab14Accumulator_t*out,unsigned capacity){
- c1ab14Accumulator_t staged[C1AB14_BONES];unsigned i,k,j,frame;float frameValue,qscale;uint32_t u;const uint32_t scaleBits=0x38000100u;
+ c1ab14Accumulator_t staged[C1AB14_BONES];unsigned i,k,frame;float frameValue,qscale;uint32_t u;const uint32_t scaleBits=0x38000100u;
  if(!c||!out||c->magic!=C1AB14_MAGIC||!c->bones||c->bones>C1AB14_BONES||capacity<c->bones||!(phase>=0&&phase<=1)||!(weight>=0&&weight<=1))return 0;
  memcpy(&qscale,&scaleBits,4);qscale=(float)((double)weight*qscale);frameValue=(float)((double)c->intervals*phase);frame=(unsigned)((double)c->intervals*phase);
  if(C1AB14_Overlap(c,sizeof(*c),out,c->bones*sizeof(*out)))return 0;
  for(i=0;i<c->bones;i++){const c1ab14Bone_t*b=&c->bone[i];size_t n=c->bones*sizeof(*out);if(C1AB14_Overlap(b->qi,b->nq*2,out,n)||C1AB14_Overlap(b->q,b->nq*8,out,n)||C1AB14_Overlap(b->ti,b->nt*2,out,n)||C1AB14_Overlap(b->t,b->nt*12,out,n))return 0;}
  memcpy(staged,out,c->bones*sizeof(*out));
  for(i=0;i<c->bones;i++){
-  const c1ab14Bone_t*b=&c->bone[i];double f;unsigned last;
+  const c1ab14Bone_t*b=&c->bone[i];
   if(!C1AR14_ValidTrack(b->qi,b->nq,c->intervals)||!C1AR14_ValidTrack(b->ti,b->nt,c->intervals))return 0;
   for(k=0;k<8;k++){memcpy(&u,((float*)&staged[i])+k,4);if((u&0x7f800000u)==0x7f800000u)return 0;}
-  if(b->nq){last=b->nq-1;j=(phase==1||!c->intervals)?last:((b->nq>1)?C1AR14_Interval(b->qi,b->nq,frame):0);f=j<last?((double)frameValue-b->qi[j])/(b->qi[j+1]-b->qi[j]):0;
-   for(k=b->simple?2:0;k<4;k++){double value=b->q[j][k];if(j<last)value+=(b->q[j+1][k]-b->q[j][k])*f;staged[i].q[k]=(float)(value*qscale+staged[i].q[k]);}
-  }else {if(!b->simple)return 0;staged[i].q[3]=(float)((double)weight+staged[i].q[3]);}
-  if(b->nt){last=b->nt-1;j=(phase==1||!c->intervals)?last:((b->nt>1)?C1AR14_Interval(b->ti,b->nt,frame):0);f=j<last?((double)frameValue-b->ti[j])/(b->ti[j+1]-b->ti[j]):0;
-   for(k=0;k<3;k++){double value=b->t[j][k];if(j<last)value+=((double)b->t[j+1][k]-b->t[j][k])*f;staged[i].t[k]=(float)(value*weight+staged[i].t[k]);}
-  }
-  staged[i].weight=(float)((double)weight+staged[i].weight);
+  if(!C1AB14_AccumulateTrack(b,c->intervals,phase,frame,frameValue,weight,qscale,staged+i))return 0;
  }
  memcpy(out,staged,c->bones*sizeof(*out));return 1;
 }

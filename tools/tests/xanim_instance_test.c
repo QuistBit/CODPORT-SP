@@ -243,8 +243,43 @@ static void Capacity(void) {
     C1XAnimDestroy(&t);
 }
 
+static void ServerPoseRevision(void) {
+    c1XAnimTree_t tree={0};
+    c1XAnimTxn_t tx;
+    c1XAnimRow_t *leaf;
+    uint64_t first,active;
+    Define(8,0);
+    assert(C1XAnimInit(&tree,defs,&topology));
+    assert(C1XAnimStart(&tx,&tree));
+    leaf=C1XAnimEnsure(&tx,0,C1XANIM_SERVER,C1XANIM_ZERO_ANCESTORS);assert(leaf);
+    leaf->server.currentWeight=leaf->server.goalWeight=1;
+    assert(C1XAnimCommit(&tx));
+    first=tree.serverPoseRevision;
+    assert(C1XAnimStart(&tx,&tree));
+    leaf=C1XAnimEnsure(&tx,7,C1XANIM_SERVER,C1XANIM_ZERO_ANCESTORS);assert(leaf);
+    leaf->server.goalWeight=1;leaf->server.phase=.2f;leaf->client.currentWeight=.25f;
+    assert(C1XAnimCommit(&tx) && tree.serverPoseRevision==first);
+    assert(C1XAnimStart(&tx,&tree));
+    leaf=C1XAnimEdit(&tx,7);leaf->server.currentWeight=.5f;
+    C1XAnimEdit(&tx,0)->server.currentWeight=1;
+    assert(C1XAnimCommit(&tx) && tree.serverPoseRevision==first+1);
+    active=tree.serverPoseRevision;
+    assert(C1XAnimStart(&tx,&tree));
+    leaf=C1XAnimEdit(&tx,7);leaf->flag.token=19;leaf->server.rate=1.5f;
+    leaf->server.oldPhase=.04f;C1XAnimEdit(&tx,0)->server.phase=.7f;
+    assert(C1XAnimCommit(&tx) && C1XAnimPublish(&tree) && tree.serverPoseRevision==active);
+    assert(C1XAnimStart(&tx,&tree));
+    leaf=C1XAnimEdit(&tx,7);leaf->server.phase=.3f;
+    assert(C1XAnimCommit(&tx) && tree.serverPoseRevision==active+1);
+    tree.serverPoseRevision=UINT64_MAX;
+    assert(C1XAnimStart(&tx,&tree));
+    C1XAnimEdit(&tx,7)->server.currentWeight=.125f;
+    assert(!C1XAnimCommit(&tx) && C1XAnimGet(&tree,7)->server.currentWeight==.5f);
+    C1XAnimDiscard(&tx);C1XAnimDestroy(&tree);
+}
+
 int main(void) {
-    Capacity(); DenseParity(0); DenseParity(1); Lifecycle(); AllocationFailure();
+    Capacity(); DenseParity(0); DenseParity(1); Lifecycle(); AllocationFailure(); ServerPoseRevision();
     printf("Sparse XAnim: %u bit-identical dense-row weights; timed ancestors, opposite banks, "
            "4096-node install/prune, generation reuse, fenced commit and allocation failures checked\n",comparisons);
     return 0;
