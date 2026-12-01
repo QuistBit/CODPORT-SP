@@ -6,7 +6,8 @@
 /* The tree owns physical XAnim rows. Rebuilding just the DObj composition
  * can retain the same tree. The caller also checks the connection session. */
 static int C1SP_ClientSameTree(const c1spObject_t *a, const c1spObject_t *b) {
-    return a->key.tree && a->key.tree==b->key.tree && a->key.epoch==b->key.epoch &&
+    /* A bare MG actor has its own serial domain, separate from generic XAnim. */
+    return (a->version==1)==(b->version==1) && a->key.tree && a->key.tree==b->key.tree && a->key.epoch==b->key.epoch &&
         a->key.slot==b->key.slot && a->key.generation==b->key.generation;
 }
 

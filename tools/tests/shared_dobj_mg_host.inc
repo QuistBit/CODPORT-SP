@@ -9,32 +9,43 @@ typedef struct { GscEntityRef entity;unsigned actorIndex; } TestLease;
 typedef struct { int used;GscEntityRef actor,owner; } C1TRecord;
 typedef struct { int used,selected;TestLease lease;GscEntityRef actor,gun;
     uint64_t actorClockIdentity,actorClockRevision;c1att14Tree_t actorTree[2]; } C1TARecord;
-typedef struct { TestLease lease;uint64_t revision,detachedMGIdentity;int tick,mgTick,detachedMG;
+typedef struct { int used;TestLease lease;uint64_t revision,detachedMGIdentity;int tick,mgTick,detachedMG;
     GscEntityRef lastMGGun;const c1atl14Node_t *nodes; } C1GARecord;
 typedef struct { int used;GscEntityRef owner;uint64_t sharedGenericRevision,sharedMGRevision; } C1TActorPublished;
 typedef struct { uint64_t identity;c1XAnimTree_t tree; } C1ActorXAnim;
-typedef struct { struct { int mounted;GscEntityRef occupiedGun,requestedGun; } turretMount; } cod1ActorRecord_t;
+typedef struct { struct { int mounted;GscEntityRef occupiedGun,requestedGun; } turretMount;struct {int present,busy;struct {uint64_t topologySerial;} summary;} dobj; } cod1ActorRecord_t;
 static C1TRecord cod1Turrets[1];
 static C1TARecord cod1TurretAnimations[1];
 static C1TActorPublished cod1TurretPublished[1],cod1UnmountedPublished[1];
 static uint64_t cod1EntityEpoch=44,cod1GenericLookEpoch=44,cod1GenericLookBusy,cod1TurretBankEpoch=44,cod1TurretAnimationReceipt=11;
 static const c1ar14Root_t *cod1TurretRoots[2][21];
+static uint16_t cod1TurretActorOrdinals[2][25];
+static uint64_t cod1TurretAnimationEpoch=44;
+static cod1ActorRecord_t cod1Actors[1];
+static C1GARecord cod1GenericActors[1];
+static struct { entityState_t s; } g_entities[160];
+static int ActorLeaseValid(const TestLease *l) {return l->actorIndex==0 && l->entity.epoch==44 && l->entity.slot==149 && l->entity.generation==7;}
 static int ActorGenericMGMap(unsigned result[2][25]) {memcpy(result,map,sizeof(map));return 1;}
 static int ActorRefEqual(const GscEntityRef *a,const GscEntityRef *b) {return a->slot==b->slot && a->generation==b->generation && a->epoch==b->epoch;}
 static C1TRecord *TurretFind(const GscEntityRef *o) {return ActorRefEqual(o,&cod1Turrets->owner)?cod1Turrets:NULL;}
 static int ActorGenericDt(int n,float *dt) {if(n<0 || n>60000)return 0;*dt=n*.001f;return 1;}
 #include "../../src/game/gsc_host/g_cod1_shared_mg.inc"
+#include "../../src/game/gsc_host/g_cod1_shared_mg_body.inc"
+#include "../../src/qcommon/cod1_shared_dobj_transfer.h"
+#include "../../src/qcommon/cod1_shared_dobj_clock.h"
+#include "../../src/cgame/cg_cod1_shared_mg_body.h"
 
 static c1spObject_t observedSource;
 static c1atl14Node_t observedClient,observedServer;
 static unsigned wantOrdinal,requests,copies;
 static int alias;
+static c1spRow_t latest[98];
 int trap_C1SP_Put(const c1spObject_t *object,const c1spRow_t *rows) {
     unsigned i;
     observedSource=*object;
     if(!rows) {++requests;return alias?1:C1SP_NEED_ROWS;}
     for(i=0;i<object->count && rows[i].ordinal!=wantOrdinal;++i) {}
-    assert(i<object->count);observedClient=rows[i].client;observedServer=rows[i].server;++copies;return 1;
+    assert(i<object->count);memcpy(latest,rows,object->count*sizeof(*rows));observedClient=rows[i].client;observedServer=rows[i].server;++copies;return 1;
 }
 
 static void checkHost(const c1XAnimTree_t *tree,c1atl14Node_t groups[2][25]) {
@@ -79,4 +90,57 @@ static void checkHost(const c1XAnimTree_t *tree,c1atl14Node_t groups[2][25]) {
     assert(copies==4 && observedSource.mg.kind==C1SP_MG_DETACHED && observedSource.mg.gunGeneration==4 &&
            observedServer.phase==.8125f && observedClient.phase==.6875f);
     ActorSharedMGReset();
+    /* An independently selected MG actor has no generic clock allocation. */
+    {
+        C1TARecord *a=cod1TurretAnimations;
+        entityState_t *s=&g_entities[149].s;
+        const c1spRow_t *leaf;
+        c1spObject_t previous;
+        c1spEventQueue_t queue={0};
+        float weight[2][25],phase[2][21],server[2][21];
+        unsigned sent,frames;
+        *cod1Actors=actor;cod1Actors->turretMount.mounted=1;
+        cod1Actors->dobj.present=1;cod1Actors->dobj.summary.topologySerial=35;
+        cod1Turrets->owner=gun;cod1TurretPublished->sharedGenericRevision=0;
+        for(g=0;g<2;++g)for(k=0;k<25;++k)cod1TurretActorOrdinals[g][k]=(uint16_t)map[g][k];
+        s->cod1TurretActorVersion=1;s->number=149;s->cod1TurretActorGeneration=7;s->cod1TurretActorGun=148;
+        s->cod1TurretActorGunGeneration=4;s->cod1TurretEpochLo=44;s->cod1TurretActorTick=500;
+        a->actorTree[1].loop=1;
+        for(k=0;k<21;++k)a->actorTree[1].frequency[k]=6;
+        /* The R232 v1 MSG/CG driver generated exactly these 200 inputs.
+         * Each is passed through the real GAME no-generic publisher. */
+        for(frames=0;frames<200;++frames) {
+            ++a->actorClockRevision;cod1TurretPublished->sharedMGRevision=a->actorClockRevision;
+            for(g=0;g<2;++g)for(k=0;k<25;++k) {
+                c1atl14Node_t *node=a->actorTree[g].node+k;
+                node->currentWeight=node->goalWeight=(float)((frames+g*5+k*11)%100+1)/100;node->rate=1;
+                if(k>=4)node->phase=(float)((frames*3+g*7+(k-4)*11)%101)/100;
+                node->oldPhase=.125f;
+            }
+            sent=copies;ActorSharedBodyPublish(0,4+frames,1);assert(copies==sent+1 && observedSource.count==51);
+            assert(CGSP_BodyInputs(latest,51,0,weight,phase));
+            for(g=0;g<2;++g)for(k=0;k<25;++k) {
+                assert(weight[g][k]==a->actorTree[g].node[k].currentWeight);
+                if(k>=4)assert(phase[g][k-4]==a->actorTree[g].node[k].phase);
+            }
+        }
+        memcpy(server,phase,sizeof(phase));
+        assert(CGSP_BodyInputs(latest,51,1,weight,phase)&&phase[1][0]==.125f);
+        assert(C1SP_AdvanceClient(latest,51,.025f,NULL,NULL,&queue)&&!queue.count);
+        assert(CGSP_BodyInputs(latest,51,1,weight,phase)&&phase[1][0]>.125f);
+        assert(CGSP_BodyInputs(latest,51,0,weight,phase)&&!memcmp(server,phase,sizeof(server)));
+        previous=observedSource;previous.version=2;
+        assert(!C1SP_ClientSameTree(&previous,&observedSource)); /* even equal independent serial numbers */
+        sent=requests;++a->gun.generation;ActorSharedBodyPublish(0,204,0);--a->gun.generation;
+        ++a->lease.entity.generation;ActorSharedBodyPublish(0,204,0);--a->lease.entity.generation;
+        cod1GenericActors->used=1;ActorSharedBodyPublish(0,204,0);cod1GenericActors->used=0;
+        ++a->actorClockRevision;ActorSharedBodyPublish(0,204,0);--a->actorClockRevision;
+        cod1TurretPublished->used=0;ActorSharedBodyPublish(0,204,0);cod1TurretPublished->used=1;
+        assert(requests==sent);
+        ++a->actorClockIdentity;++a->actorClockRevision;cod1TurretPublished->sharedMGRevision=a->actorClockRevision;
+        ActorSharedBodyPublish(0,204,0);assert(requests==sent);
+        ActorSharedBodyPublish(0,205,1);assert(requests==sent+1&&observedSource.mg.seedTransfer==205);
+        ActorSharedMGReset();
+        puts("PASS R232 v1: 200 GAME->CG numeric inputs, 10000 weights+8400 phases; independent client step, stale publication/gun/lease, profile change and fresh transfer");
+    }
 }

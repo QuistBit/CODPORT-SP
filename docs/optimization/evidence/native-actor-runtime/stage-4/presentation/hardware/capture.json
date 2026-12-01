@@ -1,0 +1,91 @@
+{
+  "modules": {
+    "cgamex86.dll": "cca714a6ee21a8c700a150e73d7fd22bf45b58dbbd8a313592cb96cb07f90b01",
+    "qagamex86.dll": "bb702f41890df77e2e432aa88a1613e09a4cba44f928e7d3437f4485d61adb47",
+    "uix86.dll": "607a5b417c18f982735a2b8545f912362d46def22b0ca28427a48ce96014e045",
+    "WolfSP.exe": "3702b06fae577f37a00b945cf9dc33b1b1ebdb8ed52b9b214b26ed3a9d874e4a"
+  },
+  "underlying_stock": {
+    "WolfSP.exe": "13d5ae3877905a72c1d03c44a0a9b10a65c646670e87413aca2e5fbacc042667",
+    "qagamex86.dll": "b872cbf29e1840e21f60ca2138157b3b3002c5db5b3b729f8db41aa154da5f3c",
+    "cgamex86.dll": "31183ef7278587b6146dcdbd7d786fe47cfb1fbb9462cce8246bb4ae34358663",
+    "uix86.dll": "607a5b417c18f982735a2b8545f912362d46def22b0ca28427a48ce96014e045"
+  },
+  "underlying_observer": {
+    "WolfSP.exe": "7b1930c2e24d2926a11acafbd731257846a92e8ad4fbf4a17157ce9f301bfa50",
+    "qagamex86.dll": "b872cbf29e1840e21f60ca2138157b3b3002c5db5b3b729f8db41aa154da5f3c",
+    "cgamex86.dll": "31183ef7278587b6146dcdbd7d786fe47cfb1fbb9462cce8246bb4ae34358663",
+    "uix86.dll": "607a5b417c18f982735a2b8545f912362d46def22b0ca28427a48ce96014e045"
+  },
+  "changed_units": {
+    "src/renderer/tr_scene.c": {
+      "original_source": "eb94ef4a448a3bcc9bb037308220d360564711dbc0d9c33e8c43260f960b48f4",
+      "group": 4,
+      "headers": "575B",
+      "object": "de2d4e4486327cf9a50f6e4b2e813a7d45a1427948b94d301a010d9439c7d539"
+    },
+    "src/renderer/tr_main.c": {
+      "original_source": "883ee97f922a3e7c507c36cec42855dd75afcf2f63110a7ee9a29ec9cb46aa29",
+      "group": 2,
+      "headers": "575C",
+      "object": "51deb2e6cf7788509ced8772aea10522e34ec9072d95fc1433192f62523ea75f"
+    },
+    "src/cgame/cg_ents.c": {
+      "original_source": "d1ae1b6fbff3a9244556f9ffa6860d3838426f5948d2de555aa1c2c726b26aee",
+      "group": 1,
+      "headers": "572A",
+      "object": "28f3007369a82038853d435ab8607a2f97f9cea3841f77f17d238ec7fa842df7"
+    },
+    "src/server/sv_world.c": {
+      "original_source": "8426e048de4df24d1422a83f1432a8063a9a06858d641d59c01d2c22b2f7dbda",
+      "group": 7,
+      "headers": "541A",
+      "object": "6a61444a7779bfa26e3bdd55adb17260afbb15632aaaa51984d25dbe25ce7935"
+    },
+    "src/game/gsc_host/g_cod1_entity_host.c": {
+      "original_source": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4",
+      "group": 1,
+      "headers": null,
+      "object": "c80e2d05d3f6d25bc930544ab306e1e140062c69c1ed9810f381b2c496f978ec"
+    }
+  },
+  "probe_source": "8ab59196d1223b12059a8ed89d00ecf635d2fd621ce1ba30dbde0d317d1e95ef",
+  "source_adapter": "494706f894174f3ce102d1d83ffbe5461f0b4424f85d53576b1f0810a3d53df1",
+  "scope_adapter": "73c427af5d2f9db40575a9bddc98d704695e3c56adc649554cc2ab8d1f55f933",
+  "cost_observer": "7b430007674a26ddeb08c8caed5d29d893d2851819591108f0f3775dcbd2e998",
+  "prior_modules": {
+    "cgamex86.dll": "73147915422a30d6c16f332da032f622bb4c1ab8b824b376237abbf0bab89ad0",
+    "qagamex86.dll": "bb702f41890df77e2e432aa88a1613e09a4cba44f928e7d3437f4485d61adb47",
+    "uix86.dll": "607a5b417c18f982735a2b8545f912362d46def22b0ca28427a48ce96014e045",
+    "WolfSP.exe": "3702b06fae577f37a00b945cf9dc33b1b1ebdb8ed52b9b214b26ed3a9d874e4a"
+  },
+  "changed": {
+    "observer": "fafb9b77bfc397a7afc2c3e385ba4a492dac685c600c9efb7c7e9a214f99a3e1",
+    "adapter": "2406789ec5a39c8534c81ce498bbfa6f2ec4960acda57e6870308c49f82e8fc1",
+    "CGAME_TU": "cg_ents"
+  },
+  "run_settings": {
+    "shared_dobj": 1,
+    "shared_compare": 0,
+    "native_dobj": 1,
+    "native_xanim": 1,
+    "shared_render": 1,
+    "debug_move": 2,
+    "mode": "visual",
+    "route": "full"
+  },
+  "original_console_sha256": "95b0af4b475ebb16d23aadea69fe21c0eefb766830d9024aefcc5b4a3c6dded6",
+  "player_route_completed": true,
+  "closing_cgame_rows": [
+    "[shared presentation] map=maps/training.bsp reason=shutdown poses=108120 blendedWorld=99633 render=1 renderFallback=27 renderRefused=0 compared=0 worldDifferences=0 maxOrigin=0 maxAngle=0 boneDifferences=0 maxLocalPos=0 maxLocalQuat=0",
+    "[shared mounted] map=maps/training.bsp reason=shutdown message=24571 profile=v2_mounted presented=8467 clockAvailable=8467 clockMissing=0 otherSource=0 endpoints=0 endpointUnavailable=0 currentSample=8467 submittedCompared=0",
+    "[shared mounted] map=maps/training.bsp reason=shutdown message=24571 profile=v3_detached presented=0 clockAvailable=0 clockMissing=0 otherSource=0 endpoints=0 endpointUnavailable=0 currentSample=0 submittedCompared=0",
+    "[shared mounted] map=maps/training.bsp reason=shutdown message=24571 profile=v1_body presented=0 clockAvailable=0 clockMissing=0 otherSource=0 endpoints=0 endpointUnavailable=0 currentSample=0 submittedCompared=0",
+    "[shared pose] map=maps/training.bsp reason=shutdown message=24571 compare=0 source=0 scripted=0 face=0 mounted=0 generic=0 unmounted=0 other=0 missing=0 refused=0 models=0 endpoints=0 endpointBad=0 blends=0 blendBad=0 pos=0 quat=0 clockCopies=37531 clientFrames=108120 steps=108131 zero=1904 events=0 clockRefused=0 skippedDraws=0 waitingModel=0 newerThanA=0 independentPoseDifferences=0 clientPos=0 clientQuat=0 submittedShared=99653 submittedLegacyShadowed=8467 negZeroOrigin=0 negZeroAngles=0",
+    "[shared presentation] map=maps/us_intro.bsp reason=command poses=0 blendedWorld=0 render=1 renderFallback=0 renderRefused=0 compared=0 worldDifferences=0 maxOrigin=0 maxAngle=0 boneDifferences=0 maxLocalPos=0 maxLocalQuat=0",
+    "[shared mounted] map=maps/us_intro.bsp reason=command message=24870 profile=v2_mounted presented=0 clockAvailable=0 clockMissing=0 otherSource=0 endpoints=0 endpointUnavailable=0 currentSample=0 submittedCompared=0",
+    "[shared mounted] map=maps/us_intro.bsp reason=command message=24870 profile=v3_detached presented=0 clockAvailable=0 clockMissing=0 otherSource=0 endpoints=0 endpointUnavailable=0 currentSample=0 submittedCompared=0",
+    "[shared mounted] map=maps/us_intro.bsp reason=command message=24870 profile=v1_body presented=0 clockAvailable=0 clockMissing=0 otherSource=0 endpoints=0 endpointUnavailable=0 currentSample=0 submittedCompared=0",
+    "[shared pose] map=maps/us_intro.bsp reason=command message=24870 compare=0 source=0 scripted=0 face=0 mounted=0 generic=0 unmounted=0 other=0 missing=0 refused=0 models=0 endpoints=0 endpointBad=0 blends=0 blendBad=0 pos=0 quat=0 clockCopies=0 clientFrames=0 steps=0 zero=0 events=0 clockRefused=0 skippedDraws=0 waitingModel=0 newerThanA=0 independentPoseDifferences=0 clientPos=0 clientQuat=0 submittedShared=0 submittedLegacyShadowed=0 negZeroOrigin=0 negZeroAngles=0"
+  ]
+}

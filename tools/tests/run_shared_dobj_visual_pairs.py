@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 import zipfile
 import sys
+import struct
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/"tools"))
@@ -48,6 +49,11 @@ AVERY_INPUTS={
 def replay(out,exe,main,pairs,avery,mounted):
     if hashlib.sha256(pairs.read_bytes()).hexdigest()!="b85168b96520858c9168e0ef8ab430f7691a300ada8072ad39d13fab822cbe9d":
         raise ValueError("Unexpected archived 723I input")
+    placement=ROOT/"docs/optimization/evidence/native-actor-runtime/stage-4/presentation/retail-placement.json"
+    observations=json.loads(placement.read_bytes())
+    with (out/"retail-placement.bin").open("wb") as dest:
+        for c in observations["cases"]:
+            dest.write(struct.pack("<19f",*c["a"],*c["b"],c["fraction"],*c["placement"]))
     paths=sorted(main.glob("*.pk3"))
     archives=[zipfile.ZipFile(p) for p in paths]
     try:
@@ -110,3 +116,4 @@ if __name__=="__main__":
         with tempfile.TemporaryDirectory() as directory:
             work=Path(directory)
             replay(work,build(work,args.production.resolve()),args.main.resolve(),args.pairs.resolve(),args.avery_archive,args.mounted_archive)
+

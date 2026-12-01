@@ -2,7 +2,7 @@
 
 typedef struct {
     uint64_t tree,epoch,identity,genericRevision,seedRevision,seedTransfer;
-    unsigned seedKind;
+    unsigned seedKind,body;
     c1spMGSource_t source;
     unsigned count;
     c1atl14Node_t client[2][25];
@@ -45,16 +45,65 @@ static int ActorSharedMGDefinition(const c1XAnimTree_t *tree) {
     return 1;
 }
 
+#include "../../qcommon/cod1_shared_dobj_mg_body.h"
+
+static void ActorSharedMGCommit(const C1GARecord *r,const C1ActorXAnim *x,const C1TARecord *animation,
+                                c1spObject_t *o,float dt,int transferred) {
+    unsigned i,g,body=o->version==COD1_TURRET_ACTOR_WIRE_VERSION;
+    unsigned index=body ? animation->lease.actorIndex : r->lease.actorIndex;
+    uint64_t identity=o->mg.identity,revision=o->mg.revision;
+    unsigned kind=o->mg.kind;
+    c1spMGClocks_t clocks;
+    C1ActorSharedMG *cache;
+    int fresh;
+    cache=actorSharedMG[index];
+    if(!cache) { cache=calloc(1,sizeof(*cache));if(!cache)return;actorSharedMG[index]=cache; }
+    fresh=cache->tree!=o->key.tree || cache->body!=body || cache->epoch!=o->key.epoch || cache->identity!=identity;
+    if(fresh) {
+        if(!transferred) return; /* No actual client clock transfer to seed this allocation yet. */
+        memset(cache,0,sizeof(*cache));cache->body=body;cache->tree=o->key.tree;cache->epoch=o->key.epoch;cache->identity=identity;
+    }
+    if(transferred && (cache->seedRevision!=revision || cache->seedKind!=(unsigned)kind)) {
+        cache->seedTransfer=o->clockTransfer;cache->seedRevision=revision;cache->seedKind=(unsigned)kind;
+    }
+    o->mg.seedTransfer=cache->seedTransfer;
+    if(cache->count && cache->genericRevision==o->treeRevision && !memcmp(&cache->source,&o->mg,sizeof(o->mg))) {
+        o->count=cache->count;
+        if(trap_C1SP_Put(o,NULL)==C1SP_NEED_ROWS) (void)trap_C1SP_Put(o,cache->rows);
+        return;
+    }
+    cache->count=0;
+    memset(&clocks,0,sizeof(clocks));clocks.identity=identity;
+    for(g=0;g<2;++g) {
+        clocks.client[g]=cache->client[g];
+        clocks.frequency[g]=animation ? animation->actorTree[g].frequency : actorSharedMGDefinition.frequency[g];
+        clocks.loop[g]=animation ? animation->actorTree[g].loop : actorSharedMGDefinition.loop[g];
+        for(i=0;i<25;++i) {
+            const c1atl14Node_t *server=animation ? &animation->actorTree[g].node[i] :
+                r->nodes+actorSharedMGDefinition.map[g][i];
+            clocks.server[g][i]=server;
+            if(transferred) {
+                c1atl14Node_t *client=cache->client[g]+i;
+                client->phase=server->oldPhase;client->cycle=server->oldCycle;client->rate=server->rate;
+                client->currentWeight=server->currentWeight;client->goalWeight=server->goalWeight;
+                client->remaining=server->remaining;
+            }
+        }
+    }
+    if(body) cache->count=C1SP_MGBodyRows(cod1TurretActorOrdinals,&clocks,cache->rows,C1ALT14_NODES);
+    else cache->count=C1SP_MGRows(&actorSharedMGDefinition.layout,&x->tree,&clocks,r->nodes,dt,cache->rows,C1ALT14_NODES);
+    if(!cache->count) return;
+    cache->source=o->mg;cache->genericRevision=o->treeRevision;o->count=cache->count;
+    if(trap_C1SP_Put(o,NULL)==C1SP_NEED_ROWS) (void)trap_C1SP_Put(o,cache->rows);
+}
+
 static void ActorSharedMGPublish(const C1GARecord *r,const C1ActorXAnim *x,const cod1ActorRecord_t *actor,
                                 const entityState_t *s,c1spObject_t *o,int transferred) {
-    C1ActorSharedMG *cache;
     const C1TARecord *animation=NULL;
     const GscEntityRef *peer;
-    c1spMGClocks_t clocks;
     uint64_t identity,revision;
-    unsigned i,g;
     float dt;
-    int now=o->actorTick,kind,sampleTick,fresh;
+    int now=o->actorTick,kind,sampleTick;
 
     if(!ActorSharedMGDefinition(&x->tree) || r->tick>now || !ActorGenericDt(now-r->tick,&dt)) return;
     if(s->cod1TurretActorVersion==COD1_TURRET_ACTOR_WIRE_GENERIC_VERSION) {
@@ -86,42 +135,5 @@ static void ActorSharedMGPublish(const C1GARecord *r,const C1ActorXAnim *x,const
     o->mg.epoch=peer->epoch;o->mg.gunSlot=peer->slot;o->mg.gunGeneration=peer->generation;
     o->mg.identity=identity;o->mg.revision=revision;o->mg.sampleTick=sampleTick;
     o->mg.genericTick=r->tick;o->mg.kind=(uint32_t)kind;o->mg.bankReceipt=cod1TurretAnimationReceipt;
-    cache=actorSharedMG[r->lease.actorIndex];
-    if(!cache) { cache=calloc(1,sizeof(*cache));if(!cache)return;actorSharedMG[r->lease.actorIndex]=cache; }
-    fresh=cache->tree!=x->identity || cache->epoch!=o->key.epoch || cache->identity!=identity;
-    if(fresh) {
-        if(!transferred) return; /* No actual client clock transfer to seed this allocation yet. */
-        memset(cache,0,sizeof(*cache));cache->tree=x->identity;cache->epoch=o->key.epoch;cache->identity=identity;
-    }
-    if(transferred && (cache->seedRevision!=revision || cache->seedKind!=(unsigned)kind)) {
-        cache->seedTransfer=o->clockTransfer;cache->seedRevision=revision;cache->seedKind=(unsigned)kind;
-    }
-    o->mg.seedTransfer=cache->seedTransfer;
-    if(cache->count && cache->genericRevision==o->treeRevision && !memcmp(&cache->source,&o->mg,sizeof(o->mg))) {
-        o->count=cache->count;
-        if(trap_C1SP_Put(o,NULL)==C1SP_NEED_ROWS) (void)trap_C1SP_Put(o,cache->rows);
-        return;
-    }
-    cache->count=0;
-    memset(&clocks,0,sizeof(clocks));clocks.identity=identity;
-    for(g=0;g<2;++g) {
-        clocks.client[g]=cache->client[g];
-        clocks.frequency[g]=animation ? animation->actorTree[g].frequency : actorSharedMGDefinition.frequency[g];
-        clocks.loop[g]=animation ? animation->actorTree[g].loop : actorSharedMGDefinition.loop[g];
-        for(i=0;i<25;++i) {
-            const c1atl14Node_t *server=animation ? &animation->actorTree[g].node[i] :
-                r->nodes+actorSharedMGDefinition.map[g][i];
-            clocks.server[g][i]=server;
-            if(transferred) {
-                c1atl14Node_t *client=cache->client[g]+i;
-                client->phase=server->oldPhase;client->cycle=server->oldCycle;client->rate=server->rate;
-                client->currentWeight=server->currentWeight;client->goalWeight=server->goalWeight;
-                client->remaining=server->remaining;
-            }
-        }
-    }
-    cache->count=C1SP_MGRows(&actorSharedMGDefinition.layout,&x->tree,&clocks,r->nodes,dt,cache->rows,C1ALT14_NODES);
-    if(!cache->count) return;
-    cache->source=o->mg;cache->genericRevision=o->treeRevision;o->count=cache->count;
-    if(trap_C1SP_Put(o,NULL)==C1SP_NEED_ROWS) (void)trap_C1SP_Put(o,cache->rows);
+    ActorSharedMGCommit(r,x,animation,o,dt,transferred);
 }

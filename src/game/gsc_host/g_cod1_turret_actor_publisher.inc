@@ -140,8 +140,8 @@ static int TurretActorPublish(const GscEntityRef*gun,int now,int(*current)(void*
  if(!C1TAW_Valid(&wire,now)||!TurretActorPublishFence(&c)||memcmp(&cod1TurretPublished[index],&saved,sizeof(saved)))return 0;
  if(wire.cod1TurretActorVersion==COD1_TURRET_ACTOR_WIRE_GENERIC_VERSION) {
   next.sharedGenericRevision=cod1GenericActors[c.lease.actorIndex].revision;
-  next.sharedMGRevision=c.animation.actorClockRevision;
- }
+ } else next.sharedGenericRevision=0;
+ next.sharedMGRevision=c.animation.actorClockRevision;
  wire.eFlags&=~EF_NODRAW;e->s=wire;e->flags&=~FL_NODRAW;if(!cod1Actors[c.lease.actorIndex].motion.active || cod1Actors[c.lease.actorIndex].motion.model)
    e->r.svFlags&=~SVF_NOCLIENT;
  cod1TurretPublished[index]=next;

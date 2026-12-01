@@ -23,7 +23,7 @@ def save(path, data):
 
 
 def launch_settings(profile, assets, actor_events, native_anim, native_dobj=None, shared_dobj=None,
-                    shared_compare=None):
+                    shared_compare=None, shared_render=None):
     spec = json.loads((EVIDENCE / "control.json").read_text())
     command = {"fs_basepath": profile, "fs_homepath": profile, "fs_cdpath": assets,
                **spec["settings"]}
@@ -40,6 +40,8 @@ def launch_settings(profile, assets, actor_events, native_anim, native_dobj=None
         command["g_cod1NativeAnimTree"] = native_anim
     if shared_dobj is not None:
         config["g_cod1SharedDObj"] = shared_dobj
+    if shared_render is not None:
+        config["cg_cod1SharedDObjRender"] = shared_render
     if shared_compare is not None:
         if "g_cod1NativeAnimTree" in command:
             config["g_cod1NativeAnimTree"] = command.pop("g_cod1NativeAnimTree")
@@ -178,6 +180,8 @@ def main():
                     help="select the local SP shared DObj path before the level starts")
     ap.add_argument("--shared-compare", type=int, choices=(0, 1),
                     help="enable same-input numerical comparisons in the shared path")
+    ap.add_argument("--shared-render", type=int, choices=(0, 1),
+                    help="submit the independent local DObj pose for source and scripted actors")
     args = ap.parse_args()
     if args.native_dobj and args.native_anim == 0:
         ap.error("--native-dobj 1 requires --native-anim 1")
@@ -213,13 +217,15 @@ def main():
     cfg = main_dir / "wolfconfig.cfg"
     shutil.copy2(ROOT / "packaging/windows/wolfconfig.cfg", cfg)
     settings, config = launch_settings(profile, assets, args.actor_events, args.native_anim,
-                                       args.native_dobj, args.shared_dobj, args.shared_compare)
+                                       args.native_dobj, args.shared_dobj, args.shared_compare, args.shared_render)
     with cfg.open("a", encoding="ascii") as f:
         f.write('\nbind f "+activate"\nbind F9 "exec course_action.cfg"\n')
         for name, value in config.items():
             f.write(f"set {name} {value}\n")
         if args.shared_dobj is not None:
             f.write("g_cod1SharedDObj\n")
+        if args.shared_render is not None:
+            f.write("cg_cod1SharedDObjRender\n")
         if args.shared_compare is not None:
             f.write("cg_cod1SharedDObjCompare\n")
     save(output / "profile-settings.json", config)

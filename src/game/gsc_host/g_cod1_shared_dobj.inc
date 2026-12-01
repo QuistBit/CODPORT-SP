@@ -145,6 +145,8 @@ void G_Cod1PublishSharedDObjs(int transferred) {
         if (actorSharedTransfer == UINT64_MAX) return;
         ++actorSharedTransfer;
     }
-    for (i = 0; i < COD1_ACTOR_CAPACITY; ++i)
-        ActorSharedPublishOne(cod1GenericActors+i,transferred);
+    for (i=0;i<COD1_ACTOR_CAPACITY;++i) {
+        if(cod1GenericActors[i].used) ActorSharedPublishOne(cod1GenericActors+i,transferred);
+        else if(cod1Actors[i].turretMount.mounted) ActorSharedBodyPublish(i,actorSharedTransfer,transferred);
+    }
 }

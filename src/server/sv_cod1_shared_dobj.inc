@@ -67,7 +67,7 @@ static int SP_Required(int version) {
 }
 
 static int SP_MGMode(int version,int flags) {
-    return version==COD1_TURRET_ACTOR_WIRE_GENERIC_VERSION ? C1SP_MG_MOUNTED :
+    return (version==COD1_TURRET_ACTOR_WIRE_GENERIC_VERSION || version==COD1_TURRET_ACTOR_WIRE_VERSION) ? C1SP_MG_MOUNTED :
         version==COD1_UNMOUNTED_ACTOR_WIRE_VERSION && flags==COD1_UNMOUNTED_MG_FLAGS ? C1SP_MG_DETACHED : 0;
 }
 

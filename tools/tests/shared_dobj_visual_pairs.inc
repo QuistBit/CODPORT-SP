@@ -11,6 +11,10 @@ static FILE *visualFiles[16];
 static c1spModels_t visualModels;
 static cod1TurretActorRenderState_t visualSubmitted;
 static unsigned visualSubmissions;
+static const cod1TurretActorRenderState_t *directExpected;
+static cod1TurretActorRenderState_t directPayload[2];
+static unsigned directCalls,directAccepted,directAcceptedFlag[2],directSource[2],directRejectOnce;
+static unsigned directCaseCount,directAttemptsTotal,directAcceptedTotal;
 static unsigned visualVoicePlays,visualVoiceCommands,visualVoiceAcks;
 static const char *const visualVoiceArgv[]={
     "c1v","1","0000000000000002","0000000000000006","sound/voiceovers/us/training/Training_Foley_01.wav",
@@ -66,7 +70,17 @@ static int QDECL VisualSystem(int op,...){
     else if(op==CG_C1SP_MODEL){
         (void)va_arg(args,const c1spRead_t*);*va_arg(args,c1spModels_t*)=visualModels;result=1;
     }else if(op==CG_COD1_TURRET_ACTOR_REGISTER)result=1;
-    else if(op==CG_COD1_TURRET_ACTOR_ADD){visualSubmitted=*va_arg(args,const cod1TurretActorRenderState_t*);++visualSubmissions;result=1;}
+    else if(op==CG_COD1_TURRET_ACTOR_ADD){
+        const cod1TurretActorRenderState_t *state=va_arg(args,const cod1TurretActorRenderState_t*);
+        result=1;
+        if(directExpected){
+            unsigned n=directCalls++;CHECK(n<2);directPayload[n]=*state;
+            directSource[n]=(state==directExpected);
+            if(directRejectOnce){CHECK(n==0&&directSource[n]);directRejectOnce=0;result=0;}
+            directAcceptedFlag[n]=result;directAccepted+=(unsigned)result;
+        }
+        if(result){visualSubmitted=*state;++visualSubmissions;}
+    }
     else if(op==CG_PRINT||op==CG_ERROR){fprintf(stderr,"%s",va_arg(args,const char*));CHECK(op!=CG_ERROR);}
     else {fprintf(stderr,"unexpected syscall %d\n",op);exit(2);}
     va_end(args);return result;
@@ -161,6 +175,8 @@ static cgfa4Resource_t *VisualEndpoint(snapshot_t *snap,const char *config,const
 }
 /* The producer, retained native ENGINE replay and model table are paired by
  * actor, tick, selected leaf and every one of the 140 input floats. */
+#include "shared_dobj_direct_render.inc"
+
 static void VisualAvery(const char *wirePath,const char *tagPath,const char *goldenPath){
     FILE *wire=fopen(wirePath,"rb"),*tags=fopen(tagPath,"rb"),*golden=fopen(goldenPath,"rb");
     uint32_t h[7];
@@ -212,6 +228,8 @@ static void VisualAvery(const char *wirePath,const char *tagPath,const char *gol
 #include "shared_dobj_mounted_visual.inc"
 #include "shared_dobj_unmounted_visual.inc"
 #include "shared_dobj_voice_visual.inc"
+#include "shared_dobj_placement_visual.inc"
+
 int main(int argc,char **argv){
     static const char *const body[]={"character_airborne_101","character_airborne","character_airborne_101slvup",
         "character_airborne_101slvup","character_airborne_101slvup","character_airborne"};
@@ -231,6 +249,7 @@ int main(int argc,char **argv){
             resource=VisualEndpoint(cg.activeSnapshots+j,config,NULL,dense+j,pool+j);
             totalBones+=dense[j].boneCount;
         }
+        VisualDirectRender(resource,dense,dense+1);
         CG_BlendActorPose(dense,dense+1,frame.data[0]);CG_BlendActorPose(pool,pool+1,frame.data[0]);
         CHECK(!memcmp(dense,pool,sizeof(*dense)));CHECK(frame.h[6]==511);
         for(j=0;j<9;j++){
@@ -248,9 +267,12 @@ int main(int argc,char **argv){
     }
     CHECK(fgetc(archive)==EOF);fclose(archive);CHECK(archivePos==0&&archiveQuat==0);
     printf("paired_endpoints=12 compared_bones=%u identical_interpolations=6 archivePositionMax=%.8g archiveQuatMax=%.8g\n",totalBones,archivePos,archiveQuat);
+    CHECK(directCaseCount==6&&directAttemptsTotal==30&&directAcceptedTotal==24);
+    printf("direct_renderer_723i_pairs=6 accepted_shared=6 refused_shared=6 stale_generation=6 stale_epoch=6 accepted_legacy=18 attempts=30 accepted=24\n");
     if(argc>=5&&strcmp(argv[2],"-"))VisualAvery(argv[2],argv[3],argv[4]);
     if(argc>=6)VisualMounted(argv[5]);
     if(argc==7){VisualUnmounted(argv[6]);VisualVoicePose(argv[6]);}
+    VisualPlacement();
     VisualPrerender();
     CGTA2_Reset();CGFA4_Reset();return 0;
 }

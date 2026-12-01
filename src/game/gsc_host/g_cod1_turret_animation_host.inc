@@ -21,6 +21,7 @@ static void TurretActorClockChanged(C1TARecord *row) {
  if(!row->actorClockIdentity)row->actorClockIdentity=row->actorClockRevision;
 }
 static GscAnimationCatalogEntry cod1TurretAnimationDeclarations[2][2];
+static uint16_t cod1TurretActorOrdinals[2][25];
 static Cod1ATRWatch cod1TurretWatches[2];
 static Cod1ATRSeal cod1TurretSeals[2];
 static unsigned char *cod1TurretAnimationReference[2];
@@ -33,7 +34,7 @@ static int TurretAnimationPrivate(const void *p,size_t n) {
  int i;
  if(ActorOverlap(p,n,cod1TurretSeals,sizeof(cod1TurretSeals))||ActorOverlap(p,n,cod1TurretWatches,sizeof(cod1TurretWatches))||
     ActorOverlap(p,n,cod1TurretAnimations,sizeof(cod1TurretAnimations))||
-    ActorOverlap(p,n,cod1TurretAnimationDeclarations,sizeof(cod1TurretAnimationDeclarations))||
+    ActorOverlap(p,n,cod1TurretActorOrdinals,sizeof(cod1TurretActorOrdinals))||ActorOverlap(p,n,cod1TurretAnimationDeclarations,sizeof(cod1TurretAnimationDeclarations))||
     ActorOverlap(p,n,cod1TurretAnimationReference,sizeof(cod1TurretAnimationReference))||
     ActorOverlap(p,n,cod1TurretAnimationATR,sizeof(cod1TurretAnimationATR))||
     ActorOverlap(p,n,cod1TurretAnimationATRBytes,sizeof(cod1TurretAnimationATRBytes))||
@@ -55,6 +56,7 @@ static void TurretAnimationReset(void) {
   else {free(cod1TurretAnimationReference[i]);free(cod1TurretAnimationATR[i]);}
   cod1TurretAnimationReference[i]=NULL;cod1TurretAnimationATR[i]=NULL;cod1TurretAnimationATRBytes[i]=0;}
  memset(cod1TurretAnimations,0,sizeof(cod1TurretAnimations));
+ memset(cod1TurretActorOrdinals,0,sizeof(cod1TurretActorOrdinals));
  memset(cod1TurretAnimationDeclarations,0,sizeof(cod1TurretAnimationDeclarations));
  memset(cod1TurretAnimationHash,0,sizeof(cod1TurretAnimationHash));
  cod1TurretAnimationEpoch=cod1TurretAnimationReceipt=0;
@@ -93,6 +95,7 @@ static int TurretAnimationLoad(void) {
  static const char *const height[3]={"15down","level","15up"};
  static const char *const roles[2]={"aim","fire"};
  unsigned char *bytes[2]={NULL,NULL},*reference[2]={NULL,NULL};size_t sizes[2]={0,0};GscAnimationCatalog *catalog=NULL;
+ uint16_t ordinals[2][25];
  GscAnimationCatalogEntry declarations[2][2],row,leaf;char path[128],why[256];fileHandle_t file=0;
  uint64_t epoch=cod1EntityEpoch;int t,i,j,k,length,ok=0;
  if(cod1TurretAnimationEpoch==epoch&&epoch)return TurretAnimationBanks();
@@ -112,12 +115,17 @@ static int TurretAnimationLoad(void) {
    else {
     if(declarations[t][i].flags!=(uint32_t)(GSC_ANIMATION_NODE_BRANCH|GSC_ANIMATION_NODE_COMPLETE|
         (i?GSC_ANIMATION_NODE_LOOPSYNC:GSC_ANIMATION_NODE_NONLOOPSYNC)))goto done;
+    if(declarations[t][i].ordinal>=UINT16_MAX)goto done;
+    ordinals[i][0]=(uint16_t)declarations[t][i].ordinal;
     for(j=0;j<3;j++){
      snprintf(path,sizeof(path),"standMG42gunner_%s_%s",roles[i],height[j]);
      if(!TurretAnimationDeclaration(catalog,path,&row)||row.parent!=declarations[t][i].ordinal||row.flags!=GSC_ANIMATION_NODE_BRANCH)goto done;
+     if(row.ordinal>=UINT16_MAX)goto done;
+     ordinals[i][3-j]=(uint16_t)row.ordinal;
      for(k=0;k<7;k++){
       snprintf(path,sizeof(path),"standMG42gunner_%s_%s_%s",roles[i],yaw[k],height[j]);
-      if(!TurretAnimationDeclaration(catalog,path,&leaf)||leaf.parent!=row.ordinal||leaf.flags)goto done;
+      if(!TurretAnimationDeclaration(catalog,path,&leaf)||leaf.parent!=row.ordinal||leaf.flags||leaf.ordinal>=UINT16_MAX)goto done;
+      ordinals[i][4+(2-j)*7+6-k]=(uint16_t)leaf.ordinal;
      }
     }
    }
@@ -139,6 +147,7 @@ static int TurretAnimationLoad(void) {
    cod1TurretAnimationReference[t]=cod1TurretWatches[t].base+sizes[t];
   }
  }
+ memcpy(cod1TurretActorOrdinals,ordinals,sizeof(ordinals));
  memcpy(cod1TurretAnimationDeclarations,declarations,sizeof(declarations));cod1TurretAnimationEpoch=epoch;
  cod1TurretAnimationReceipt=++cod1TurretAnimationSerial;ok=TurretAnimationBanks();
 done:

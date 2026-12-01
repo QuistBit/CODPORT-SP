@@ -48,6 +48,7 @@ static int ActorRefEqual(const Ref *a,const Ref *b) {
     return a->slot==b->slot && a->generation==b->generation && a->epoch==b->epoch;
 }
 static C1ActorXAnim *ActorXAnimAcquire(const C1GARecord *r) { return r->used ? &instance : NULL; }
+static void ActorSharedBodyPublish(unsigned i,uint64_t transfer,int moved){(void)i;(void)transfer;(void)moved;}
 static void ActorSharedMGReset(void) {}
 static void ActorSharedMGPublish(const C1GARecord *r,const C1ActorXAnim *x,const cod1ActorRecord_t *a,
                                  const entityState_t *s,c1spObject_t *o,int transferred) {

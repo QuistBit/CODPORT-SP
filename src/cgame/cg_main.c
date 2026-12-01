@@ -180,7 +180,7 @@ vmCvar_t cg_drawStatus;
 vmCvar_t cg_animSpeed;
 vmCvar_t cg_drawSpreadScale;
 vmCvar_t cg_debugAnim;
-vmCvar_t cg_sharedDObj, cg_sharedDObjCompare;
+vmCvar_t cg_sharedDObj, cg_sharedDObjCompare, cg_sharedDObjRender;
 vmCvar_t cg_debugPosition;
 vmCvar_t cg_debugEvents;
 vmCvar_t cg_errorDecay;
@@ -433,6 +433,7 @@ cvarTable_t cvarTable[] = {
 	{ &cg_animSpeed, "cg_animspeed", "1", CVAR_CHEAT },
 	{ &cg_sharedDObj, "g_cod1SharedDObj", "0", 0 },
 	{ &cg_sharedDObjCompare, "cg_cod1SharedDObjCompare", "0", 0 },
+	{ &cg_sharedDObjRender, "cg_cod1SharedDObjRender", "0", 0 },
 	{ &cg_debugAnim, "cg_debuganim", "0", CVAR_CHEAT },
 	{ &cg_debugPosition, "cg_debugposition", "0", CVAR_CHEAT },
 	{ &cg_debugEvents, "cg_debugevents", "0", CVAR_CHEAT },

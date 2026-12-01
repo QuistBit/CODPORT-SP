@@ -86,11 +86,12 @@ static int CGSP_SameModel(const cgspEndpoint_t *ep,const cgspClockOwner_t *owner
 }
 
 static void CGSP_CompareCurrentPose(const cgfa4Lease_t *lease, cgfa4Resource_t *resource,
-                                    const cgspEndpoint_t *a, const cgspEndpoint_t *b) {
+                                    const cgspEndpoint_t *a, const cgspEndpoint_t *b,
+                                    const cod1TurretActorRenderState_t *submitted) {
     cgspClockOwner_t *owner = &cgspActors[lease->actor.number]->clock;
     const cgspEndpoint_t *endpoint;
     const cod1TurretActorRenderState_t *reference;
-    cod1TurretActorRenderState_t serverPose,clientPose;
+    cod1TurretActorRenderState_t serverPose;
     int profile;
     if (owner->valid != 1 || owner->lastStep != cgspStep || cgspFrameMsec<0) return;
     endpoint = CGSP_SameModel(b,owner) && b->read.message==owner->current.message ? b : a;
@@ -100,7 +101,7 @@ static void CGSP_CompareCurrentPose(const cgfa4Lease_t *lease, cgfa4Resource_t *
         return;
     }
     if (owner->current.message!=a->read.message) ++cgspStats.newerThanA;
-    if (!CGSP_Sample(lease,resource,&owner->object,owner->rows,1,&clientPose)) {
+    if (!CGSP_Sample(lease,resource,&owner->object,owner->rows,1,&owner->visual)) {
         ++cgspStats.clockRefused;
         return;
     }
@@ -114,23 +115,31 @@ static void CGSP_CompareCurrentPose(const cgfa4Lease_t *lease, cgfa4Resource_t *
         reference = &serverPose;
     }
     ++cgspStats.frames;
-    if (!CGSP_Compare(&clientPose,reference,&cgspStats.clientMaxPos,&cgspStats.clientMaxQuat))
+    if (!CGSP_Compare(&owner->visual,reference,&cgspStats.clientMaxPos,&cgspStats.clientMaxQuat))
         ++cgspStats.changedPoses;
+    CGSP_PresentClient(&lease->actor,owner,submitted);
 }
 
 /* Quiet shadow. The renderer still consumes the legacy pose. Resolve the
  * immutable model binding once per handle and generation, then sample only
  * the current client bank. Numerical endpoint and interpolation checks run
  * in the separate comparison mode. */
-static void CGSP_SampleCurrentPose(const cgfa4Lease_t *lease,cgfa4Resource_t *r) {
+static cgspClockOwner_t *CGSP_SampleCurrentPose(const cgfa4Lease_t *lease,cgfa4Resource_t *r) {
     const entityState_t *actor=&lease->actor;
     cgspClockOwner_t *owner=CGSP_BorrowCurrent(actor,&r->definition,r->handle,r->resource->assembly->topology.boneCount,0);
-    cod1TurretActorRenderState_t pose;
     int profile;
-    if (!owner) return;
+    if (!owner) return NULL;
     profile=owner->object.version==COD1_SOURCE_POSE_WIRE_VERSION ? COD1_SCRIPTED_ACTOR_WIRE_VERSION : owner->object.version;
-    if (profile!=r->version) { ++cgspStats.waitingModels; return; }
-    if (!CGSP_Sample(lease,r,&owner->object,owner->rows,1,&pose)) { ++cgspStats.clockRefused; return; }
+    if (profile!=r->version) { ++cgspStats.waitingModels; return NULL; }
+    /* Both stereo eyes use this physical frame's model-local pose. World
+     * placement can be read cheaply again if the presentation view changed. */
+    if (owner->visualStep==cgspStep && owner->visual.hModel==r->handle &&
+        owner->visual.sampleTick==owner->object.actorTick) {
+        CGSP_PlaceClient(actor,&cg_entities[actor->number],&owner->visual);
+        return owner;
+    }
+    if (!CGSP_Sample(lease,r,&owner->object,owner->rows,1,&owner->visual)) { ++cgspStats.clockRefused; return NULL; }
     ++cgspStats.frames;
-    ++cgspStats.legacySubmissions;
+    CGSP_PresentClient(actor,owner,NULL);
+    return owner;
 }

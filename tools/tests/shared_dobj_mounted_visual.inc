@@ -1,3 +1,4 @@
+#include "shared_dobj_body_visual.inc"
 #include "cg_cod1_shared_mounted_rows.h"
 
 /* R232 stores the numeric inputs to both MG groups and the composed result
@@ -150,8 +151,9 @@ static void VisualMounted(const char *goldenPath){
             memset(actor->cod1TurretActorCurrent,0,sizeof(actor->cod1TurretActorCurrent));
         }
     }
-    CHECK(fgetc(f)==EOF);fclose(f);CGSP_Reset();
+    CHECK(fgetc(f)==EOF);fclose(f);VisualBody200(&profile,composition);CGSP_Reset();
     printf("mounted_v2_endpoints=20 identical_bone_rows=2360 mgLeafPhaseReads=%u minGenericRows=%u maxGenericRows=%u nativePositionMax=%.9g nativeQuatMax=%.9g\n",groupPhaseReads,minRows,maxRows,posMax,quatMax);
     CHECK(bodyCases>0);printf("unified_v2_same_native_samples=20 distinct_same_generic_revision_group_phases=840 full_poses=20 peer_validation=1\n");
     printf("mounted_v1_from_valid_groups=%u identical_base_bone_rows=%u separate_attachment_assembly=1\n",bodyCases,bodyRows);
 }
+

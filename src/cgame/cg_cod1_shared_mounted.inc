@@ -4,14 +4,14 @@ typedef struct {
     unsigned presented,clockAvailable,clockMissing,otherSource,endpointOK;
     unsigned endpointUnavailable,currentSample,submittedCompared;
 } cgspMountedStats_t;
-static cgspMountedStats_t cgspMountedStats[2];
+static cgspMountedStats_t cgspMountedStats[3];
 static void CGSP_ResetMounted(void){memset(cgspMountedStats,0,sizeof(cgspMountedStats));}
 static void CGSP_LogMounted(const char *reason){
     unsigned i;
-    for(i=0;i<2;i++){
+    for(i=0;i<3;i++){
         const cgspMountedStats_t *s=cgspMountedStats+i;
         CG_Printf("[shared mounted] map=%s reason=%s message=%d profile=%s presented=%u clockAvailable=%u clockMissing=%u otherSource=%u endpoints=%u endpointUnavailable=%u currentSample=%u submittedCompared=%u\n",
-            cgs.mapname,reason,cgs.processedSnapshotNum,i?"v3_detached":"v2_mounted",s->presented,s->clockAvailable,
+            cgs.mapname,reason,cgs.processedSnapshotNum,i==2?"v1_body":i?"v3_detached":"v2_mounted",s->presented,s->clockAvailable,
             s->clockMissing,s->otherSource,s->endpointOK,s->endpointUnavailable,s->currentSample,s->submittedCompared);
     }
 }
@@ -28,7 +28,7 @@ static int CGSP_MountedSource(const c1spObject_t *o,const cgta2Lease_t *l,int en
        o->mg.genericTick>o->actorTick||o->mg.sampleTick>o->actorTick||
        (endpoint&&o->actorTick!=l->actor.cod1TurretActorTick))return 0;
     if(CGTA2_Detached(&l->actor))return o->mg.kind==C1SP_MG_DETACHED;
-    return o->version==COD1_TURRET_ACTOR_WIRE_GENERIC_VERSION&&o->mg.kind==C1SP_MG_MOUNTED&&
+    return (o->version==COD1_TURRET_ACTOR_WIRE_VERSION || o->version==COD1_TURRET_ACTOR_WIRE_GENERIC_VERSION) &&o->mg.kind==C1SP_MG_MOUNTED&&
         o->mg.gunSlot==(unsigned)l->gun.number&&o->mg.gunGeneration==(unsigned)l->gun.cod1TurretGeneration&&
         o->mg.sampleTick==o->actorTick&&(!endpoint||o->actorTick==l->gun.cod1TurretTick);
 }
@@ -65,7 +65,7 @@ static void CGSP_MountedRender(const cgta2Lease_t *l,cgta2Resource_t *r,
     cgspActor_t *slot=cgspActors[l->actor.number];
     cgspClockOwner_t *owner;
     cgspMountedStats_t *stats=cgspMountedStats+(CGTA2_Detached(&l->actor)!=0);
-    cod1TurretActorRenderState_t pose,reference;
+    cod1TurretActorRenderState_t reference;
     ++stats->presented;
     if(cg_sharedDObjCompare.integer&&a&&(!blended||b)){
         reference=*a;
@@ -83,11 +83,14 @@ static void CGSP_MountedRender(const cgta2Lease_t *l,cgta2Resource_t *r,
     ++stats->clockAvailable;
     owner=CGSP_BorrowCurrent(&l->actor,&r->definition,r->handle,r->bank.bones,0);
     if(!owner)return;
-    if(!CGSP_MountedSample(l,r,&owner->object,owner->rows,1,&pose)){++cgspStats.clockRefused;return;}
+    if(!CGSP_MountedSample(l,r,&owner->object,owner->rows,1,&owner->visual)){++cgspStats.clockRefused;return;}
     ++cgspStats.frames;++stats->currentSample;
     if(cg_sharedDObjCompare.integer){
         if(!CGSP_MountedSample(l,r,&owner->object,owner->rows,0,&reference)){++cgspStats.clockRefused;return;}
-        if(!CGSP_Compare(&pose,&reference,&cgspStats.clientMaxPos,&cgspStats.clientMaxQuat))++cgspStats.changedPoses;
+        if(!CGSP_Compare(&owner->visual,&reference,&cgspStats.clientMaxPos,&cgspStats.clientMaxQuat))++cgspStats.changedPoses;
     }else ++cgspStats.legacySubmissions;
+    CGSP_PresentClient(&l->actor,owner,submitted);
 }
 
+
+#include "cg_cod1_shared_mg_body.inc"

@@ -1684,7 +1684,7 @@ extern vmCvar_t cg_draw2D;
 extern vmCvar_t cg_drawFrags;
 extern vmCvar_t cg_animSpeed;
 extern vmCvar_t cg_debugAnim;
-extern vmCvar_t cg_sharedDObj, cg_sharedDObjCompare;
+extern vmCvar_t cg_sharedDObj, cg_sharedDObjCompare, cg_sharedDObjRender;
 void CGSP_ShutdownReport(void);
 void CGSP_Report(void);
 void CGSP_HostStep(int enabled,int dt);

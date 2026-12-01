@@ -21,7 +21,7 @@ static int CGSP_UnmountedPose(const cgua3Lease_t *l,cgua3Resource_t *r,const c1s
 static void CGSP_UnmountedRender(const cgua3Lease_t *l,cgua3Resource_t *r,
                                  const cod1TurretActorRenderState_t *submitted) {
     cgspClockOwner_t *owner;
-    cod1TurretActorRenderState_t pose,reference;
+    cod1TurretActorRenderState_t reference;
     if(cg_sharedDObjCompare.integer){
         cgspEndpoint_t *ep=CGSP_BorrowEndpoint(l->snapshot,&l->actor,&r->definition,r->handle,r->bank.bones,0);
         if(ep){
@@ -37,10 +37,11 @@ static void CGSP_UnmountedRender(const cgua3Lease_t *l,cgua3Resource_t *r,
     }
     owner=CGSP_BorrowCurrent(&l->actor,&r->definition,r->handle,r->bank.bones,0);
     if(!owner || owner->object.version!=COD1_UNMOUNTED_ACTOR_WIRE_VERSION || owner->object.flags!=1)return;
-    if(!CGSP_UnmountedPose(l,r,&owner->object,owner->rows,1,&pose)){++cgspStats.clockRefused;return;}
+    if(!CGSP_UnmountedPose(l,r,&owner->object,owner->rows,1,&owner->visual)){++cgspStats.clockRefused;return;}
     ++cgspStats.frames;
     if(cg_sharedDObjCompare.integer){
         if(!CGSP_UnmountedPose(l,r,&owner->object,owner->rows,0,&reference)){++cgspStats.clockRefused;return;}
-        if(!CGSP_Compare(&pose,&reference,&cgspStats.clientMaxPos,&cgspStats.clientMaxQuat))++cgspStats.changedPoses;
+        if(!CGSP_Compare(&owner->visual,&reference,&cgspStats.clientMaxPos,&cgspStats.clientMaxQuat))++cgspStats.changedPoses;
     }else ++cgspStats.legacySubmissions;
+    CGSP_PresentClient(&l->actor,owner,submitted);
 }

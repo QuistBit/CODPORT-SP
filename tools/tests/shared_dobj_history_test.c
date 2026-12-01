@@ -137,7 +137,7 @@ static void modelOnlyAndFace(const c1spRow_t rows[2]) {
     cod1DObjInstances[slot]=NULL; CD_DisposeInstance(replacement);
 }
 
-static void mountedAndDetached(const c1spRow_t rows[2]) {
+static void mountedAndDetached(const c1spRow_t rows[2],int version) {
     const unsigned slot=198;
     entityState_t *gun=&entities[1].s,*actor=&entities[slot].s;
     cod1DObjInstance_t *body;
@@ -148,7 +148,7 @@ static void mountedAndDetached(const c1spRow_t rows[2]) {
     gun->cod1TurretVersion=COD1_TURRET_WIRE_VERSION;gun->cod1TurretGeneration=8;gun->cod1TurretTick=5000;
     sv.configstrings[CS_COD1_TURRET_ACTORS]="c1ta1|mounted@";
     body=create(slot,7,200,CS_COD1_TURRET_ACTORS,"xmodel/mounted");
-    actor->cod1TurretActorTick=5000;actor->cod1TurretActorVersion=2;
+    actor->cod1TurretActorTick=5000;actor->cod1TurretActorVersion=version;
     actor->cod1TurretActorGun=1;actor->cod1TurretActorGunGeneration=8;
     o=objectFor(body,20);o.clockTransfer=8;o.mg.identity=16;o.mg.revision=30;o.mg.seedTransfer=8;
     o.mg.bankReceipt=7;o.mg.genericTick=4950;o.mg.sampleTick=5000;
@@ -298,7 +298,8 @@ int main(void) {
     SV_C1SP_Reset();
     cod1DObjInstances[slot]=NULL; CD_DisposeInstance(next);
     modelOnlyAndFace(rows);
-    mountedAndDetached(rows);
+    mountedAndDetached(rows,1);
+    mountedAndDetached(rows,2);
     assert(allocated==disposed);
     puts("PASS shared DObj history, both clocks, residual, v1/2/3 retained model-only, v4 FACE and profile change");
     return 0;

@@ -351,12 +351,33 @@ static int CGFA4_Entity(centity_t*cent){cgfa4Lease_t lease;cgfa4Resource_t*r;con
  int walking=s->cod1TurretActorVersion==COD1_SCRIPTED_ACTOR_WIRE_VERSION && (baseFlags==3 || baseFlags==COD1_COURSE_STOP_FLAGS);
  cgspEndpoint_t *poolA=NULL,*poolB=NULL;
  int shared=CGSP_Enabled(),compare=shared && cg_sharedDObjCompare.integer,blended=0;
+ int direct=shared && !compare && cg_sharedDObjRender.integer &&
+     (s->cod1TurretActorVersion==COD1_SOURCE_POSE_WIRE_VERSION ||
+      s->cod1TurretActorVersion==COD1_SCRIPTED_ACTOR_WIRE_VERSION);
  cgfa4Endpoint_t *first,*second;const entityState_t *n=&cent->nextState;
  uint64_t profileActor,profilePart;CGAP32_Frame();profileActor=CGAP32_Start();
  if(s->cod1TurretActorVersion==COD1_SOURCE_POSE_WIRE_VERSION){static unsigned seen[MAX_GENTITIES];if(!seen[s->number]++)CG_Printf("[378 client arrived] owner=%d tick=%d\n",s->number,s->cod1TurretActorTick);}
  profilePart=CGAP32_Start();r=CGFA4_Resource(&lease);
  if(profilePart)CGAP32_End(C1AP32_RESOURCE,profilePart,r!=NULL,(unsigned)s->number);
- if(!r||!CGFA4_Current(&lease)||(first=CGFA4_Pose(&lease,r))==NULL)goto done;
+ if(!r||!CGFA4_Current(&lease))goto done;
+ if(direct){
+    cgspClockOwner_t *owner=CGSP_SampleCurrentPose(&lease,r);
+    if(owner){
+        profilePart=CGAP32_Start();
+        ok=trap_R_AddCod1TurretActorToScene(&owner->visual)==1;
+        if(profilePart)CGAP32_End(C1AP32_SUBMIT,profilePart,ok,(unsigned)s->number);
+        if(ok){
+            ++cgspStats.submittedShared;
+            if(!cg_debugAnim.integer)goto done;
+            state=owner->visual;
+            goto reportPose;
+        }
+        ++cgspStats.renderRefused;
+    }
+    ++cgspStats.renderFallback;
+    if(!CGFA4_Current(&lease))goto done;
+ }
+ if((first=CGFA4_Pose(&lease,r))==NULL)goto done;
  state=first->pose;
  if(compare)poolA=CGSP_Endpoint(&lease,r,&state);
  if(cg.nextSnap && cent->interpolate && cg.frameInterpolation>0 && cg.frameInterpolation<=1 &&
@@ -382,8 +403,9 @@ static int CGFA4_Entity(centity_t*cent){cgfa4Lease_t lease;cgfa4Resource_t*r;con
  if(profilePart)CGAP32_End(C1AP32_SUBMIT,profilePart,ok,(unsigned)s->number);
  if(ok&&shared){
     if(compare)CGSP_Render(&lease,r,poolA,poolB,blended,&state);
-    else CGSP_SampleCurrentPose(&lease,r);
+    else if(!direct && CGSP_SampleCurrentPose(&lease,r))++cgspStats.legacySubmissions;
  }
+reportPose:
  if(ok && cg_debugAnim.integer && s->cod1TurretActorVersion==COD1_SOURCE_POSE_WIRE_VERSION){
   float phase=0;int gait=C1SourceWalkRead(s,&phase);static unsigned seen[MAX_GENTITIES];static int tick[MAX_GENTITIES];
   if(gait==1)seen[s->number]=s->cod1TurretActorGeneration;

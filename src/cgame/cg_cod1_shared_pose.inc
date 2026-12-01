@@ -21,6 +21,8 @@ typedef struct {
     int checkedHandle, checkedBaseOnly, modelMatches;
     unsigned checkedBones;
     int valid;
+    cod1TurretActorRenderState_t visual;
+    uint64_t visualStep;
 } cgspClockOwner_t;
 typedef struct {
     cgspEndpoint_t endpoint[2];
@@ -32,6 +34,7 @@ typedef struct {
     unsigned endpoints,endpointMismatch,blends,blendMismatch,frames,clockRefused,skippedDraws,waitingModels,newerThanA;
     unsigned clientEvents,changedPoses,clientInputs,steps,zeroSteps,legacySubmissions;
     unsigned negativeZeroOrigins,negativeZeroAngles;
+    unsigned submittedShared,renderFallback,renderRefused;
     float maxPos,maxQuat,clientMaxPos,clientMaxQuat;
 } cgspStats_t;
 static cgspActor_t *cgspActors[MAX_GENTITIES];
@@ -52,7 +55,7 @@ static cgspActor_t *CGSP_Actor(unsigned slot) {
 
 static int CGSP_Enabled(void){return cg.sharedDObjHost && cg_sharedDObj.integer;}
 static int CGSP_SameTransfer(const c1spObject_t *a,const c1spObject_t *b){
-    return a->mg.identity==b->mg.identity && a->mg.revision==b->mg.revision &&
+    return a->version==b->version && a->mg.identity==b->mg.identity && a->mg.revision==b->mg.revision &&
         a->mg.seedTransfer==b->mg.seedTransfer && a->mg.bankReceipt==b->mg.bankReceipt && a->mg.kind==b->mg.kind && a->mg.gunSlot==b->mg.gunSlot && a->mg.gunGeneration==b->mg.gunGeneration &&
         a->mg.genericTick==b->mg.genericTick && a->mg.sampleTick==b->mg.sampleTick &&
         a->treeRevision==b->treeRevision && a->clockTransfer==b->clockTransfer &&
@@ -63,28 +66,48 @@ static int CGSP_SameTransfer(const c1spObject_t *a,const c1spObject_t *b){
 #include "cg_cod1_shared_model.inc"
 #include "cg_cod1_shared_binding.inc"
 
+static int CGSP_CompareBones(const cod1TurretActorRenderState_t *,const cod1TurretActorRenderState_t *,float *,float *);
+#include "cg_cod1_shared_presentation.inc"
+
 static void CGSP_LogMounted(const char *);
 static void CGSP_ResetMounted(void);
 static void CGSP_Log(const char *reason){
     const cgspStats_t *s=&cgspStats;
+    CGSP_LogPresentation(reason);
     CGSP_LogModels(reason);
     CGSP_LogMounted(reason);
-    CG_Printf("[shared pose] map=%s reason=%s message=%d compare=%d source=%u scripted=%u face=%u mounted=%u generic=%u unmounted=%u other=%u missing=%u refused=%u models=%u endpoints=%u endpointBad=%u blends=%u blendBad=%u pos=%.8g quat=%.8g clockCopies=%u clientFrames=%u steps=%u zero=%u events=%u clockRefused=%u skippedDraws=%u waitingModel=%u newerThanA=%u independentPoseDifferences=%u clientPos=%.8g clientQuat=%.8g submittedShared=0 submittedLegacyShadowed=%u negZeroOrigin=%u negZeroAngles=%u\n",
+    CG_Printf("[shared pose] map=%s reason=%s message=%d compare=%d source=%u scripted=%u face=%u mounted=%u generic=%u unmounted=%u other=%u missing=%u refused=%u models=%u endpoints=%u endpointBad=%u blends=%u blendBad=%u pos=%.8g quat=%.8g clockCopies=%u clientFrames=%u steps=%u zero=%u events=%u clockRefused=%u skippedDraws=%u waitingModel=%u newerThanA=%u independentPoseDifferences=%u clientPos=%.8g clientQuat=%.8g submittedShared=%u submittedLegacyShadowed=%u negZeroOrigin=%u negZeroAngles=%u\n",
         cgs.mapname,reason,cgs.processedSnapshotNum,cg_sharedDObjCompare.integer,s->wire[29],s->wire[25],s->wire[4],s->wire[1],s->wire[2],s->wire[3],s->otherWire,
         s->unavailable,s->refused,s->modelMismatch,s->endpoints,s->endpointMismatch,
         s->blends,s->blendMismatch,s->maxPos,s->maxQuat,s->clientInputs,s->frames,s->steps,
         s->zeroSteps,s->clientEvents,s->clockRefused,s->skippedDraws,s->waitingModels,s->newerThanA,s->changedPoses,
-        s->clientMaxPos,s->clientMaxQuat,s->legacySubmissions,s->negativeZeroOrigins,s->negativeZeroAngles);
+        s->clientMaxPos,s->clientMaxQuat,s->submittedShared,s->legacySubmissions,s->negativeZeroOrigins,s->negativeZeroAngles);
 }
 void CGSP_ShutdownReport(void){
     if(cgspStep){CGSP_Log("shutdown");cgspStep=0;}
 }
 void CGSP_Report(void){
-    if(CGSP_Enabled()&&cgspStep)CGSP_Log("command");
+    char *end;
+    const char *arg;
+    long index;
+    cgspClockOwner_t *owner;
+    const cod1TurretActorRenderState_t *v;
+    if(!CGSP_Enabled() || !cgspStep)return;
+    CGSP_Log("command");
+    if(trap_Argc()!=2)return;
+    arg=CG_Argv(1);index=strtol(arg,&end,10);
+    if(!arg[0] || *end || index<0 || index>=MAX_GENTITIES || !cgspActors[index])return;
+    owner=&cgspActors[index]->clock;
+    if(owner->valid!=1 || owner->visualStep!=cgspStep)return;
+    v=&owner->visual;
+    CG_Printf("[shared rendered actor] slot=%d generation=%u tick=%d bones=%d origin=%.6f,%.6f,%.6f angles=%.6f,%.6f,%.6f root=%.6f,%.6f,%.6f\n",
+              v->ownerNum,v->generation,v->sampleTick,v->boneCount,v->origin[0],v->origin[1],v->origin[2],
+              v->baseAngles[0],v->baseAngles[1],v->baseAngles[2],v->p[0][0],v->p[0][1],v->p[0][2]);
 }
 static void CGSP_Reset(void){
     unsigned i;
     if(cgspStep)CGSP_Log("reset");
+    memset(&cgspPresentation,0,sizeof(cgspPresentation));
     CGSP_ResetModels();
     CGSP_ResetMounted();
     for(i=0;i<MAX_GENTITIES;i++)if(cgspActors[i]){
@@ -114,7 +137,7 @@ void CGSP_Receive(snapshot_t *snap,int side){
         cgspActor_t *actor;cgspEndpoint_t *ep;
         if(!s->cod1TurretActorVersion)continue;
         if((unsigned)s->cod1TurretActorVersion<32)cgspStats.wire[s->cod1TurretActorVersion]++;
-        if(s->cod1TurretActorVersion!=COD1_UNMOUNTED_ACTOR_WIRE_VERSION && s->cod1TurretActorVersion!=COD1_TURRET_ACTOR_WIRE_GENERIC_VERSION &&
+        if(s->cod1TurretActorVersion!=COD1_TURRET_ACTOR_WIRE_VERSION && s->cod1TurretActorVersion!=COD1_UNMOUNTED_ACTOR_WIRE_VERSION && s->cod1TurretActorVersion!=COD1_TURRET_ACTOR_WIRE_GENERIC_VERSION &&
            s->cod1TurretActorVersion!=COD1_SCRIPTED_ACTOR_WIRE_VERSION &&
            s->cod1TurretActorVersion!=COD1_SOURCE_POSE_WIRE_VERSION &&
            s->cod1TurretActorVersion!=COD1_FACE_UNMOUNTED_ACTOR_WIRE_VERSION){cgspStats.otherWire++;continue;}
@@ -189,10 +212,15 @@ static void CGSP_Difference(const char *stage,const cod1TurretActorRenderState_t
 }
 static int CGSP_Compare(const cod1TurretActorRenderState_t *a,const cod1TurretActorRenderState_t *b,
                         float *maxPos,float *maxQuat){
-    unsigned i,k;int same=1;
+    int same = 1;
     if(a->boneCount!=b->boneCount||a->hModel!=b->hModel||a->ownerNum!=b->ownerNum||
        a->generation!=b->generation||a->sampleTick!=b->sampleTick||a->epochLo!=b->epochLo||
        a->epochHi!=b->epochHi||memcmp(a->origin,b->origin,12)||memcmp(a->baseAngles,b->baseAngles,12))same=0;
+    return CGSP_CompareBones(a,b,maxPos,maxQuat) && same;
+}
+static int CGSP_CompareBones(const cod1TurretActorRenderState_t *a,const cod1TurretActorRenderState_t *b,
+                             float *maxPos,float *maxQuat){
+    unsigned i,k;int same=1;
     if(a->boneCount!=b->boneCount)return 0;
     for(i=0;i<(unsigned)a->boneCount;i++){
         for(k=0;k<3;k++){
@@ -271,7 +299,7 @@ static void CGSP_Render(const cgfa4Lease_t *l,cgfa4Resource_t *r,cgspEndpoint_t 
         }
         cgspStats.legacySubmissions++;
     }
-    CGSP_CompareCurrentPose(l,r,a,b);
+    CGSP_CompareCurrentPose(l,r,a,b,submitted);
 }
 
 #include "cg_cod1_shared_mounted.inc"

@@ -1,0 +1,82 @@
+{
+  "cgame_sha256": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+  "engine_sha256": "4ab9724df2d2f85d9eeaece6982b5856ab4bab4c227d1673704eecd0c2ff2ef9",
+  "training_bsp_sha256": "578de844172916ab49949bb3ccadd67eeaf2589e7ce800d320116d22d0aca665",
+  "m1garand_sha256": "4e6d1cabe43ff82edf093def579052ca459029ef4a3df903aeaeacd28cf95317",
+  "calls": {
+    "0x300236a0": [],
+    "0x30026fb0": [
+      "0x3002ae87"
+    ],
+    "0x3002acc0": [
+      "0x3002b33d"
+    ],
+    "0x3002b1b0": [
+      "0x30026d32"
+    ]
+  },
+  "trap94_sites": [
+    "0x300236a1",
+    "0x30026fd4"
+  ],
+  "engine_traps": {
+    "0x93": "0x403501",
+    "0x94": "0x403515"
+  },
+  "registration_strings": [
+    "CG_RegisterWeapon: No hand model specified for [%s]",
+    "CG_RegisterWeapon: No idle anim specified for [%s]",
+    "VIEWMODEL"
+  ],
+  "stock_m1_slots": {
+    "noteTrackSoundA": "",
+    "noteTrackSoundB": "",
+    "noteTrackSoundC": "",
+    "noteTrackSoundD": ""
+  },
+  "training_actors": [
+    {
+      "classname": "actor_ally_airborne_garand",
+      "targetname": "runner",
+      "script_friendname": "Pvt. Davis"
+    },
+    {
+      "classname": "actor_ally_airborne_officer_thompson",
+      "targetname": "foley"
+    },
+    {
+      "classname": "actor_ally_airborne_garand",
+      "script_friendname": "Sgt. Avery"
+    },
+    {
+      "classname": "actor_ally_airborne_garand",
+      "targetname": "runner",
+      "script_friendname": "Pvt. Lawrence"
+    },
+    {
+      "classname": "actor_ally_airborne_garand",
+      "targetname": "runner",
+      "script_friendname": "Pvt. Mantarro"
+    },
+    {
+      "classname": "actor_ally_airborne_garand",
+      "targetname": "runner",
+      "script_friendname": "Pvt. Murphy"
+    },
+    {
+      "classname": "actor_ally_airborne_garand",
+      "targetname": "runner",
+      "script_friendname": "Pvt. Elder"
+    },
+    {
+      "classname": "actor_ally_airborne_garand",
+      "targetname": "runner",
+      "script_friendname": "Pvt. Ambrose"
+    },
+    {
+      "classname": "actor_ally_airborne_garand",
+      "targetname": "runner",
+      "script_friendname": "Pvt. Cline"
+    }
+  ]
+}
