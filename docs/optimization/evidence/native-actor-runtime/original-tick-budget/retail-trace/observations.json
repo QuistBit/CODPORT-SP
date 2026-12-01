@@ -1,0 +1,150 @@
+{
+  "pipe": {
+    "pose_log_sha256": "56f7b2c8eb55d893fa16ec641353118a6fcf34feeec0f72ad0b2fb917fdbe010",
+    "course_sha256": "1eeba68168e0aebe77ec8b479d2800409122e93affb26e6e5f0fd5e2f5ac0aba",
+    "sample_target_hz": 14.0,
+    "records": 1550,
+    "observed_game_times": 1265,
+    "first_last_game_ms": [
+      3150,
+      95700
+    ],
+    "adjacent_observed_game_delta_ms": {
+      "50": 679,
+      "100": 583,
+      "150": 2
+    },
+    "distinct_render_ms_per_observed_game_time": {
+      "1": 1186,
+      "2": 79
+    },
+    "snapshot_width_ms_per_record": {
+      "0": 2,
+      "50": 1547,
+      "150": 1
+    },
+    "same_game_and_snapshot_pair_strict_interior_render_ms_histogram": {
+      "1": 1162,
+      "2": 74
+    },
+    "same_game_and_snapshot_pair_example": {
+      "game": 4700,
+      "snapshot_ms": [
+        4600,
+        4650
+      ],
+      "render_ms_and_alpha": [
+        [
+          4615,
+          0.30000001192092896
+        ],
+        [
+          4631,
+          0.6200000047683716
+        ]
+      ]
+    }
+  },
+  "wire": {
+    "pose_log_sha256": "e9cb7fa05a37be23bc0eba86745c86534068a3d11441dd6b72423a3e224cc6ae",
+    "course_sha256": "10e04a9469b0c345aa9aa667a9c2544a39c4fa704373da6a41f1c52b5a406005",
+    "sample_target_hz": 14.0,
+    "records": 1528,
+    "observed_game_times": 1276,
+    "first_last_game_ms": [
+      3150,
+      96750
+    ],
+    "adjacent_observed_game_delta_ms": {
+      "50": 682,
+      "100": 590,
+      "150": 2,
+      "200": 1
+    },
+    "distinct_render_ms_per_observed_game_time": {
+      "1": 1217,
+      "2": 59
+    },
+    "snapshot_width_ms_per_record": {
+      "0": 1,
+      "50": 1526,
+      "150": 1
+    },
+    "same_game_and_snapshot_pair_strict_interior_render_ms_histogram": {
+      "1": 1199,
+      "2": 58
+    },
+    "same_game_and_snapshot_pair_example": {
+      "game": 3450,
+      "snapshot_ms": [
+        3350,
+        3400
+      ],
+      "render_ms_and_alpha": [
+        [
+          3375,
+          0.5
+        ],
+        [
+          3391,
+          0.8199999928474426
+        ]
+      ]
+    }
+  },
+  "foley": {
+    "pose_log_sha256": "fd7722b8fdd95c7588f1d297bdc2103276973f1515c28f0582114823316bc228",
+    "course_sha256": "fea2c939d6d0d627578d8e77b658dfd86fdd26705c15bd633e062c6f669667b2",
+    "sample_target_hz": 210.0,
+    "records": 1660,
+    "observed_game_times": 579,
+    "first_last_game_ms": [
+      68500,
+      97700
+    ],
+    "adjacent_observed_game_delta_ms": {
+      "50": 572,
+      "100": 6
+    },
+    "distinct_render_ms_per_observed_game_time": {
+      "1": 34,
+      "2": 62,
+      "3": 430,
+      "4": 53
+    },
+    "snapshot_width_ms_per_record": {
+      "50": 1660
+    },
+    "same_game_and_snapshot_pair_strict_interior_render_ms_histogram": {
+      "1": 35,
+      "2": 61,
+      "3": 449,
+      "4": 34
+    },
+    "same_game_and_snapshot_pair_example": {
+      "game": 68800,
+      "snapshot_ms": [
+        68700,
+        68750
+      ],
+      "render_ms_and_alpha": [
+        [
+          68701,
+          0.019999999552965164
+        ],
+        [
+          68717,
+          0.3400000035762787
+        ],
+        [
+          68733,
+          0.6600000262260437
+        ],
+        [
+          68749,
+          0.9800000190734863
+        ]
+      ]
+    }
+  }
+}

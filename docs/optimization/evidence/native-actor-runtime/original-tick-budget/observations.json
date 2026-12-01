@@ -1,0 +1,240 @@
+{
+  "sha256": {
+    "CoDSP.exe": "af73842df4612ac8ea0163d0d65def6f1052733d1765ec1a4c093c4cf771d79b",
+    "gamex86.dll": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+    "ENGINE-final-fixups.bin": "4ab9724df2d2f85d9eeaece6982b5856ab4bab4c227d1673704eecd0c2ff2ef9",
+    "GAME-decoded.bin": "36a492e2c176bfb27e200f5a81f6e66803148fa4109eff6521bb9606165263f9"
+  },
+  "instruction_bytes": {
+    "0x44d130": "bf 32 00 00 00 03 ce",
+    "0x44d18b": "3b cf 7d 11",
+    "0x44d205": "0f 31 5a 8b e8",
+    "0x44d31d": "8b 3d 78 bc 52 01 2b fd 2b fe 03 f8 3b fb 7e 4b",
+    "0x44d33f": "8d 04 2f 50",
+    "0x44d348": "53 6a 0b",
+    "0x44d379": "0f 31 5a 85 ff",
+    "0x44d3af": "89 0c 95 ac bc 52 01",
+    "0x44d41a": "8b 15 78 bc 52 01 8b cb 2b ca",
+    "0x44d44f": "89 0c 95 84 bc 52 01",
+    "0x44d469": "89 1d 78 bc 52 01",
+    "0x2001f0a0": "83 c0 32 a3 58 b2 2d 20",
+    "0x2001f41f": "ff 15 b8 9a 0e 20 85 db 75 0c 52 0f 31 5a 2b c7 0f 89 b1 fe ff ff",
+    "0x43081c": "e8 ef c6 01 00",
+    "0x430893": "e8 e8 d6 fd ff",
+    "0x430966": "2b d9 53"
+  },
+  "tick_cases": [
+    {
+      "residual_in_ms": 0,
+      "elapsed_ms": 49,
+      "residual_out_ms": 49,
+      "game_time_ms": 2050,
+      "full_calls": 0,
+      "publications": 0
+    },
+    {
+      "residual_in_ms": 49,
+      "elapsed_ms": 1,
+      "residual_out_ms": 0,
+      "game_time_ms": 2050,
+      "full_calls": 1,
+      "publications": 1
+    },
+    {
+      "residual_in_ms": 0,
+      "elapsed_ms": 50,
+      "residual_out_ms": 0,
+      "game_time_ms": 2050,
+      "full_calls": 1,
+      "publications": 1
+    },
+    {
+      "residual_in_ms": 35,
+      "elapsed_ms": 125,
+      "residual_out_ms": 10,
+      "game_time_ms": 2150,
+      "full_calls": 3,
+      "publications": 1
+    }
+  ],
+  "controlled_tsc_cases": [
+    {
+      "case": "room",
+      "previous_end": 1000,
+      "begin": 1180,
+      "end": 1340,
+      "open_in": 1,
+      "sum_interval": 300,
+      "sum_error": 0,
+      "grant": 120,
+      "passed_deadline": 1300,
+      "next_error": 4,
+      "next_interval": null
+    },
+    {
+      "case": "more-history",
+      "previous_end": 1000,
+      "begin": 1180,
+      "end": 1340,
+      "open_in": 1,
+      "sum_interval": 700,
+      "sum_error": 0,
+      "grant": 520,
+      "passed_deadline": 1700,
+      "next_error": 36,
+      "next_interval": null
+    },
+    {
+      "case": "positive-error",
+      "previous_end": 1000,
+      "begin": 1180,
+      "end": 1230,
+      "open_in": 1,
+      "sum_interval": 300,
+      "sum_error": 55,
+      "grant": 65,
+      "passed_deadline": 1245,
+      "next_error": 1,
+      "next_interval": null
+    },
+    {
+      "case": "negative-error-clamped",
+      "previous_end": 1000,
+      "begin": 1180,
+      "end": 1225,
+      "open_in": 1,
+      "sum_interval": 300,
+      "sum_error": -50,
+      "grant": 120,
+      "passed_deadline": 1300,
+      "next_error": 7,
+      "next_interval": null
+    },
+    {
+      "case": "overdue",
+      "previous_end": 1000,
+      "begin": 1180,
+      "end": 1192,
+      "open_in": 1,
+      "sum_interval": 100,
+      "sum_error": 0,
+      "grant": -80,
+      "passed_deadline": null,
+      "next_error": -8,
+      "next_interval": 19
+    },
+    {
+      "case": "cancelled-by-error",
+      "previous_end": 1000,
+      "begin": 1180,
+      "end": 1192,
+      "open_in": 1,
+      "sum_interval": 200,
+      "sum_error": 30,
+      "grant": -10,
+      "passed_deadline": null,
+      "next_error": 0,
+      "next_interval": 19
+    },
+    {
+      "case": "exact-zero",
+      "previous_end": 1000,
+      "begin": 1180,
+      "end": 1192,
+      "open_in": 1,
+      "sum_interval": 180,
+      "sum_error": 0,
+      "grant": 0,
+      "passed_deadline": null,
+      "next_error": 0,
+      "next_interval": null
+    },
+    {
+      "case": "first-slot-after-publication",
+      "previous_end": 1000,
+      "begin": 1180,
+      "end": 1340,
+      "open_in": 0,
+      "sum_interval": 300,
+      "sum_error": 0,
+      "grant": 120,
+      "passed_deadline": 1300,
+      "next_error": 4,
+      "next_interval": 34
+    },
+    {
+      "case": "low-word-wrap",
+      "previous_end": 4294967232,
+      "begin": 4294967280,
+      "end": 69,
+      "open_in": 1,
+      "sum_interval": 120,
+      "sum_error": 0,
+      "grant": 72,
+      "passed_deadline": 56,
+      "next_error": 1,
+      "next_interval": null
+    }
+  ],
+  "checkpoint_cases": [
+    {
+      "full": 0,
+      "deadline": 1300,
+      "tsc_low": 1299,
+      "order": [
+        "current scripts",
+        "read TSC",
+        "continue"
+      ]
+    },
+    {
+      "full": 0,
+      "deadline": 1300,
+      "tsc_low": 1300,
+      "order": [
+        "current scripts",
+        "read TSC",
+        "yield"
+      ]
+    },
+    {
+      "full": 0,
+      "deadline": 1300,
+      "tsc_low": 1340,
+      "order": [
+        "current scripts",
+        "read TSC",
+        "yield"
+      ]
+    },
+    {
+      "full": 0,
+      "deadline": 8,
+      "tsc_low": 4294967294,
+      "order": [
+        "current scripts",
+        "read TSC",
+        "continue"
+      ]
+    },
+    {
+      "full": 0,
+      "deadline": 4294967294,
+      "tsc_low": 8,
+      "order": [
+        "current scripts",
+        "read TSC",
+        "yield"
+      ]
+    },
+    {
+      "full": 1,
+      "deadline": 0,
+      "tsc_low": 1340,
+      "order": [
+        "current scripts",
+        "continue"
+      ]
+    }
+  ]
+}

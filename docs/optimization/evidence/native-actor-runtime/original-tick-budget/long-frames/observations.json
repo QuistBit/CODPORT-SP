@@ -1,0 +1,130 @@
+{
+  "control": {
+    "source": "control-qpc.bin.gz",
+    "source_gzip_sha256": "26d8523e0259ecfbdb51a63483b5dcde88c9e7707c099ace5b5d7a3d678caee3",
+    "hz": 10000000,
+    "logical_ms": [
+      15650,
+      128350
+    ],
+    "intervals": 6686,
+    "over_1000_over_30_ms": 5,
+    "with_server_overlap": 5,
+    "with_game_overlap": 5,
+    "server_overlap_percent": 28.5224,
+    "long_frame_sums_ms": {
+      "duration": 208.2975,
+      "server": 59.4115,
+      "game": 57.8046,
+      "packet_self": 1.1007,
+      "other_server": 0.5062
+    },
+    "longest_swap_interval": 930,
+    "long_frames": [
+      {
+        "swap_interval": 151,
+        "start_qpc": 2131112150946,
+        "end_qpc": 2131112487537,
+        "duration_qpc": 336591,
+        "server_qpc": 53744,
+        "game_qpc": 50298,
+        "packet_self_qpc": 1604,
+        "other_server_qpc": 1842
+      },
+      {
+        "swap_interval": 930,
+        "start_qpc": 2131243327810,
+        "end_qpc": 2131243883200,
+        "duration_qpc": 555390,
+        "server_qpc": 181788,
+        "game_qpc": 177349,
+        "packet_self_qpc": 1590,
+        "other_server_qpc": 2849
+      },
+      {
+        "swap_interval": 1887,
+        "start_qpc": 2131405062679,
+        "end_qpc": 2131405413503,
+        "duration_qpc": 350824,
+        "server_qpc": 208011,
+        "game_qpc": 204498,
+        "packet_self_qpc": 3387,
+        "other_server_qpc": 126
+      },
+      {
+        "swap_interval": 2292,
+        "start_qpc": 2131473539515,
+        "end_qpc": 2131473924112,
+        "duration_qpc": 384597,
+        "server_qpc": 42865,
+        "game_qpc": 40889,
+        "packet_self_qpc": 1863,
+        "other_server_qpc": 113
+      },
+      {
+        "swap_interval": 4531,
+        "start_qpc": 2131851092330,
+        "end_qpc": 2131851547903,
+        "duration_qpc": 455573,
+        "server_qpc": 107707,
+        "game_qpc": 105012,
+        "packet_self_qpc": 2563,
+        "other_server_qpc": 132
+      }
+    ]
+  },
+  "candidate": {
+    "source": "candidate-qpc.bin.gz",
+    "source_gzip_sha256": "b074cd7e16dfc743c443341f55f7f01527000afe8c0ff1b5db0eeebd7e281d72",
+    "hz": 10000000,
+    "logical_ms": [
+      15650,
+      123750
+    ],
+    "intervals": 6421,
+    "over_1000_over_30_ms": 3,
+    "with_server_overlap": 3,
+    "with_game_overlap": 3,
+    "server_overlap_percent": 14.1318,
+    "long_frame_sums_ms": {
+      "duration": 110.1499,
+      "server": 15.5662,
+      "game": 14.5631,
+      "packet_self": 0.5242,
+      "other_server": 0.4789
+    },
+    "longest_swap_interval": 4269,
+    "long_frames": [
+      {
+        "swap_interval": 1433,
+        "start_qpc": 2132868068631,
+        "end_qpc": 2132868409608,
+        "duration_qpc": 340977,
+        "server_qpc": 78928,
+        "game_qpc": 74597,
+        "packet_self_qpc": 1528,
+        "other_server_qpc": 2803
+      },
+      {
+        "swap_interval": 4269,
+        "start_qpc": 2133345825776,
+        "end_qpc": 2133346224494,
+        "duration_qpc": 398718,
+        "server_qpc": 23436,
+        "game_qpc": 21130,
+        "packet_self_qpc": 2208,
+        "other_server_qpc": 98
+      },
+      {
+        "swap_interval": 5674,
+        "start_qpc": 2133582873985,
+        "end_qpc": 2133583235789,
+        "duration_qpc": 361804,
+        "server_qpc": 53298,
+        "game_qpc": 49904,
+        "packet_self_qpc": 1506,
+        "other_server_qpc": 1888
+      }
+    ]
+  }
+}
