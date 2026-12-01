@@ -19,10 +19,46 @@ void R_Cod1TurretActorReset(void){cod1TurretActorModel_t*r=cod1TurretActorResour
  memset(&cod1ActorSkinScratch,0,sizeof(cod1ActorSkinScratch));
 }
 static int R_Cod1TurretActorPath(char out[128],const char*prefix,const char*name){size_t i,n;if(!name||!memchr(name,0,64)||!(n=strlen(name))||n>=64||strstr(name,"..")||strchr(name,':')||strchr(name,'\\')||strchr(name,'/'))return 0;for(i=0;i<n;i++)if((unsigned char)name[i]<32)return 0;if(strlen(prefix)+n>=128)return 0;strcpy(out,prefix);strcat(out,name);return 1;}
+/* The base model already owns the skeleton. Only publish an optional LOD
+ * when its mesh and every shader in that level's own material list exist. */
+static void R_LoadActorLod(cod1TurretActorModel_t *model,unsigned part,unsigned lod){
+ const xm14Model *meta=&model->resource->part[part].model;
+ shader_t *shaders[XM14_SURFS];char path[128];void *data=NULL;int bytes,s;
+ if(!meta->lod[lod][0]||meta->ns[lod]<1||meta->ns[lod]>XM14_SURFS)return;
+ for(s=0;s<meta->ns[lod];s++){
+  if(!R_Cod1TurretActorPath(path,"skins/",meta->skin[lod][s]))return;
+  shaders[s]=R_FindShader(path,LIGHTMAP_NONE,qtrue);
+  if(!shaders[s]||shaders[s]->defaultShader)return;
+ }
+ if(!R_Cod1TurretActorPath(path,"xmodelsurfs/",meta->lod[lod]))return;
+ bytes=ri.FS_ReadFile(path,&data);
+ if(bytes>0&&C1AA14_LoadLod(model->resource,part,lod,data,(size_t)bytes))
+  memcpy(model->alternateShader[lod-1][part],shaders,(size_t)meta->ns[lod]*sizeof(*shaders));
+ if(data)ri.FS_FreeFile(data);
+}
+static int R_ReserveActorLodScratch(const c1aa14Resource_t *r){
+ size_t bytes=C1AA14_Align(sizeof(c1aa14Frame_t));unsigned p,lod,s;
+ for(p=0;p<r->partCount;p++){
+  size_t maximum=0;
+  for(lod=0;lod<C1AA14_LODS;lod++){
+   c1aa14MeshView_t mesh;size_t level;
+   if(!C1AA14_MeshView(r->part+p,(int)lod,&mesh))continue;
+   level=C1AA14_Align(mesh.count*sizeof(c1aa14Surface_t));
+   for(s=0;s<mesh.count;s++){
+    const cnSourceSurface_t *sf=mesh.surfaces+s;
+    if(!C1AA14_Add(&level,C1AA14_Align(sf->numVerts*sizeof(c1aa14Vertex_t)))||
+       !C1AA14_Add(&level,C1AA14_Align(sf->numIndexes*sizeof(unsigned short))))return 0;
+   }
+   if(level>maximum)maximum=level;
+  }
+  if(!maximum||!C1AA14_Add(&bytes,maximum))return 0;
+ }
+ return R_ReserveActorSkinScratch(bytes+15);
+}
 /* Called only through the typed registration export, not a fixed actor alias. */
 qhandle_t RE_RegisterCod1TurretActor(const cod1TurretActorResourceState_t*input){
  cod1TurretActorResourceState_t def;cod1TurretActorModel_t*r,*old;model_t*model;
- c1aa14PartInput_t parts[C1AA14_PARTS];void*data[C1AA14_PARTS][3];char partNames[C1AA14_PARTS][64];unsigned i,j;int ok=0;
+ c1aa14PartInput_t parts[C1AA14_PARTS];void*data[C1AA14_PARTS][3];char partNames[C1AA14_PARTS][64];unsigned i,j;int ok=0,numLods=1;
  if(!tr.registered||!input)return 0;memcpy(&def,input,sizeof(def));
  if(def.version!=COD1_TURRET_ACTOR_RESOURCE_VERSION||def.size!=sizeof(def)||def.partCount<1||def.partCount>C1AA14_PARTS)return 0;
  for(i=0;i<C1AA14_PARTS;i++){
@@ -47,19 +83,28 @@ qhandle_t RE_RegisterCod1TurretActor(const cod1TurretActorResourceState_t*input)
  {cv14Skeleton bind=r->resource->part[0].mesh.bind;cv14Pose empty;cv14Transform identity;cnsArena_t arena;c1aa14Frame_t*captured;
   memset(&empty,0,sizeof(empty));CV14_Identity(&identity);CV14_ApplyPose(&bind,&empty,&identity);memset(&arena,0,sizeof(arena));arena.capacity=16u*1024u*1024u;arena.data=malloc(arena.capacity);if(!arena.data)goto done;
   captured=C1AA14_Capture(r->resource,bind.world,bind.n,&arena);if(captured)memcpy(r->bounds,captured->bounds,sizeof(r->bounds));free(arena.data);
-  /* Bind and animated captures share the same topology and vertex counts.
-   * Allow padding for a different base address in the reusable arena. */
-  if(!captured || !R_ReserveActorSkinScratch(arena.used + 15))goto done;
+  /* Keep LOD0 usable even when scratch for a larger alternative cannot grow. */
+  if(!captured || !R_ReserveActorSkinScratch(arena.used+15))goto done;
+ }
+ for(i=0;i<(unsigned)def.partCount;i++)for(j=1;j<C1AA14_LODS;j++){
+  R_LoadActorLod(r,i,j);
+  if(R_Cod1ActorLodAvailable(r,i,(int)j)&&numLods<(int)j+1)numLods=(int)j+1;
+ }
+ if(numLods>1&&!R_ReserveActorLodScratch(r->resource)){
+  C1AA14_DiscardLods(r->resource);memset(r->alternateShader,0,sizeof(r->alternateShader));numLods=1;
  }
  /* Sealing is optional: allocation/protection failure preserves the strict
   * existing resource. Successful copies contain no pointer to the old owner. */
- if(C1AA14_Seal(r->resource,&r->sealed)){C1AA14_Free(r->resource);r->resource=(c1aa14Resource_t*)r->sealed.resource;C1AA575_Build(r->resource,&r->poseBounds);}
+ if(C1AA14_Seal(r->resource,&r->sealed)){
+  C1AA14_Free(r->resource);r->resource=(c1aa14Resource_t*)r->sealed.resource;
+  C1AA575_Build(r->resource,&r->poseBounds);C1AA575_BuildLevels(r->resource,&r->lodBounds,C1AA14_LODS);
+ }
  for(i=0;i<(unsigned)def.partCount;i++)for(j=0;j<(unsigned)r->resource->part[i].mesh.numSurfaces;j++){
   char path[128];if(!R_Cod1TurretActorPath(path,"skins/",r->resource->part[i].model.skin[0][j]))goto done;
   r->shader[i][j]=R_FindShader(path,LIGHTMAP_NONE,qtrue);if(!r->shader[i][j]||r->shader[i][j]->defaultShader)goto done;
  }
  model=R_AllocModel();if(!model)goto done;
- Com_sprintf(model->name,sizeof(model->name),"@cod1_turret_actor_%d",model->index);model->type=MOD_COD1_TURRET_ACTOR;model->cod1TurretActor=r;model->numLods=1;model->dataSize=sizeof(*r);r->handle=model->index;r->next=cod1TurretActorResources;cod1TurretActorResources=r;ok=1;
+ Com_sprintf(model->name,sizeof(model->name),"@cod1_turret_actor_%d",model->index);model->type=MOD_COD1_TURRET_ACTOR;model->cod1TurretActor=r;model->numLods=numLods;model->dataSize=sizeof(*r);r->handle=model->index;r->next=cod1TurretActorResources;cod1TurretActorResources=r;ok=1;
  done:/* FS_ReadFile uses temporary Hunk storage; unwind our reads in LIFO
        * order on success and on any partially loaded prefix. */
  for(i=C1AA14_PARTS;i>0;--i)for(j=3;j>0;--j)if(data[i-1][j-1])ri.FS_FreeFile(data[i-1][j-1]);

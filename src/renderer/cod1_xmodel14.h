@@ -19,7 +19,7 @@
 typedef struct { const unsigned char *p; size_t n, at; int ok; } xm14Reader;
 typedef struct { float normal[3], uv[2], xyz[3]; } xm14Vertex;
 typedef struct { int nv, nt; xm14Vertex *v; unsigned short *idx; } xm14Surface;
-typedef struct { char lod[3][XM14_NAME]; char skin[3][XM14_SURFS][XM14_NAME]; int ns[3]; c1mBounds_t bounds; } xm14Model;
+typedef struct { char lod[3][XM14_NAME]; char skin[3][XM14_SURFS][XM14_NAME]; int ns[3]; c1mBounds_t bounds; float distance[3]; } xm14Model;
 typedef struct { int ns; xm14Surface s[XM14_SURFS]; } xm14Mesh;
 static int XM14_Take(xm14Reader *r, size_t n) {
     if (!r->ok || n > r->n-r->at) { r->ok=0; return 0; }
@@ -47,7 +47,7 @@ static int XM14_Model(const void *data, size_t n, xm14Model *m) {
     xm14Reader r; unsigned int count, sub; int i,j;
     memset(m,0,sizeof(*m)); r.p=(const unsigned char*)data;r.n=n;r.at=0;r.ok=1;
     if(XM14_U16(&r)!=14 || !C1M_ReadBounds(r.p,r.n,&r.at,&m->bounds))return 0;
-    for(i=0;i<3;i++){ XM14_F32(&r); if(!XM14_String(&r,m->lod[i]))return 0; }
+    for(i=0;i<3;i++){ m->distance[i]=XM14_F32(&r); if(!XM14_String(&r,m->lod[i]))return 0; }
     if(!XM14_Take(&r,4))return 0;
     count=XM14_U32(&r);
     if(count>r.n/40)return 0;
