@@ -1,0 +1,214 @@
+{
+  "off": {
+    "frame": {
+      "wall_ms": 57.4987,
+      "qpc": [
+        2824931591881,
+        2824932166868
+      ],
+      "thread": 351172,
+      "trace_args": [
+        107550,
+        107750
+      ],
+      "inside": null,
+      "covering": {
+        "samples": 3,
+        "wall_ms": 310.9596,
+        "kernel_ms": 0.0,
+        "user_ms": 46.875,
+        "cycles": 207187120
+      },
+      "full_calls": [
+        {
+          "target_ms": 107600,
+          "wall_ms": 7.8505
+        },
+        {
+          "target_ms": 107650,
+          "wall_ms": 17.0327
+        },
+        {
+          "target_ms": 107700,
+          "wall_ms": 15.8662
+        },
+        {
+          "target_ms": 107750,
+          "wall_ms": 16.1473
+        }
+      ]
+    },
+    "game_finish": {
+      "wall_ms": 34.7823,
+      "qpc": [
+        2824662032170,
+        2824662379993
+      ],
+      "thread": 351172,
+      "trace_args": [
+        80800,
+        80800
+      ],
+      "inside": null,
+      "covering": {
+        "samples": 2,
+        "wall_ms": 63.6585,
+        "kernel_ms": 0.0,
+        "user_ms": 62.5,
+        "cycles": 153686680
+      }
+    },
+    "game_partial": {
+      "wall_ms": 25.6057,
+      "qpc": [
+        2824759810172,
+        2824760066229
+      ],
+      "thread": 351172,
+      "trace_args": [
+        90600,
+        90600
+      ],
+      "inside": null,
+      "covering": {
+        "samples": 3,
+        "wall_ms": 122.3803,
+        "kernel_ms": 0.0,
+        "user_ms": 93.75,
+        "cycles": 281151920
+      }
+    },
+    "incoming_packet": {
+      "wall_ms": 1.0475,
+      "qpc": [
+        2825037495600,
+        2825037506075
+      ],
+      "thread": 351172,
+      "trace_args": [
+        6830,
+        6830
+      ],
+      "inside": null,
+      "covering": {
+        "samples": 2,
+        "wall_ms": 61.2473,
+        "kernel_ms": 0.0,
+        "user_ms": 15.625,
+        "cycles": 77219520
+      }
+    }
+  },
+  "on": {
+    "frame": {
+      "wall_ms": 416.0441,
+      "qpc": [
+        2821345525998,
+        2821349686439
+      ],
+      "thread": 351204,
+      "trace_args": [
+        108150,
+        108200
+      ],
+      "inside": {
+        "samples": 7,
+        "wall_ms": 367.7381,
+        "kernel_ms": 0.0,
+        "user_ms": 0.0,
+        "cycles": 0
+      },
+      "covering": {
+        "samples": 9,
+        "wall_ms": 489.9719,
+        "kernel_ms": 31.25,
+        "user_ms": 46.875,
+        "cycles": 139498240
+      },
+      "full_calls": [
+        {
+          "target_ms": 108200,
+          "wall_ms": 415.7436
+        }
+      ]
+    },
+    "game_finish": {
+      "wall_ms": 415.7436,
+      "qpc": [
+        2821345526084,
+        2821349683520
+      ],
+      "thread": 351204,
+      "trace_args": [
+        108200,
+        108200
+      ],
+      "inside": {
+        "samples": 7,
+        "wall_ms": 367.7381,
+        "kernel_ms": 0.0,
+        "user_ms": 0.0,
+        "cycles": 0
+      },
+      "covering": {
+        "samples": 9,
+        "wall_ms": 489.9719,
+        "kernel_ms": 31.25,
+        "user_ms": 46.875,
+        "cycles": 139498240
+      }
+    },
+    "game_partial": {
+      "wall_ms": 225.4185,
+      "qpc": [
+        2821469192707,
+        2821471446892
+      ],
+      "thread": 351204,
+      "trace_args": [
+        120050,
+        120050
+      ],
+      "inside": {
+        "samples": 4,
+        "wall_ms": 185.0714,
+        "kernel_ms": 0.0,
+        "user_ms": 0.0,
+        "cycles": 0
+      },
+      "covering": {
+        "samples": 6,
+        "wall_ms": 306.8035,
+        "kernel_ms": 0.0,
+        "user_ms": 62.5,
+        "cycles": 166331480
+      }
+    },
+    "incoming_packet": {
+      "wall_ms": 419.6594,
+      "qpc": [
+        2821416266732,
+        2821420463326
+      ],
+      "thread": 351204,
+      "trace_args": [
+        6601,
+        6601
+      ],
+      "inside": {
+        "samples": 7,
+        "wall_ms": 366.6754,
+        "kernel_ms": 0.0,
+        "user_ms": 0.0,
+        "cycles": 0
+      },
+      "covering": {
+        "samples": 9,
+        "wall_ms": 489.9475,
+        "kernel_ms": 0.0,
+        "user_ms": 31.25,
+        "cycles": 98841960
+      }
+    }
+  }
+}
