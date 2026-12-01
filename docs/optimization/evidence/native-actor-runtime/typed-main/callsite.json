@@ -1,0 +1,36 @@
+{
+  "sha256": "bbc39cbc68bfe27ef3e6258b823f0b50433f92153494f2fcb85327a42ff2c9df",
+  "map_sha256": "c0e559b4e0c8f4754a1900274aead8f7e4439edc3e9c5c87cf3eab619bf8c4b7",
+  "functions": {
+    "_GscTestRunnerFrame": [
+      "0x1028f390",
+      "0x10290650"
+    ],
+    "_session_locomotion_execute": [
+      "0x1011d1c0",
+      "0x1011d6a0"
+    ],
+    "_locomotion_vm_execute": [
+      "0x100f6b50",
+      "0x100f76e0"
+    ]
+  },
+  "calls": [
+    {
+      "caller": "_GscTestRunnerFrame",
+      "call": "0x1029033c",
+      "bytes": "e87fcee8ff",
+      "target": "0x1011d1c0",
+      "callee": "_session_locomotion_execute",
+      "preceding_bytes": "8bcf5056ff353cc7d910ff3538c7d910"
+    },
+    {
+      "caller": "_session_locomotion_execute",
+      "call": "0x1011d528",
+      "bytes": "e82396fdff",
+      "target": "0x100f6b50",
+      "callee": "_locomotion_vm_execute",
+      "preceding_bytes": "45108d9520ffffff508d8540ffffff50"
+    }
+  ]
+}

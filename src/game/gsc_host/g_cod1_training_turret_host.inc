@@ -776,15 +776,16 @@ static void GscTestRunnerFrame(unsigned index,int now){
   if(runner->published){
    GscTrainingAppearance appearance;
    const GscThreadEntityAuthorityHost *authority=G_Cod1ActorThreadAuthorityHost();
-   GscEntityExecutionCertificate cert={0};char error[GSC_SESSION_ERROR_CAP]={0};
+   GscEntityExecutionCertificate cert={0};GscLocomotionMainResult mainResult={0};
    int source=(!goal.assigned || (motion.active && motion.assignment==goal.assignment &&
       motion.arrived && !motion.moving && !motion.blocked))?1:2;
    if(TrainingReadRunnerAppearance(owner,1,&appearance)){
     stage="owned locomotion MAIN";
-    if(!authority->resolve(authority->user,owner,&cert,error,sizeof(error))||
-       !G_Cod1ActorLocomotionSource(owner,cert.serial,now,source,&source,GscTestTurretCurrent,NULL)||
-       !gsc_session_locomotion_main(gscTestSession,gscTestId,&cert,source,error,sizeof(error))){
-     G_Printf("[Training] %s owned locomotion failed source=%d: %s\n",name,source,error);goto stop;
+    if(authority->resolve(authority->user,owner,&cert,mainResult.error,sizeof(mainResult.error))&&
+       G_Cod1ActorLocomotionSource(owner,cert.serial,now,source,&source,GscTestTurretCurrent,NULL))
+     mainResult=gsc_session_owned_locomotion_main(gscTestSession,gscTestId,cert,source);
+    if(!mainResult.ok){
+     G_Printf("[Training] %s owned locomotion failed source=%d: %s\n",name,source,mainResult.error);goto stop;
     }
     /* Entry can execute original script immediately. Re-read the actual goal
      * and mover before consuming either snapshot after that VM boundary. */

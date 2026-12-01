@@ -777,6 +777,8 @@ int gsc_session_select_r228_training_opening(GscSession *,char *,size_t);
 int gsc_session_select_r225_training_followup(GscSession *,char *,size_t);
 int gsc_session_initial_stop_main(GscSession*,uint64_t,const GscEntityExecutionCertificate*,char*,size_t);
 int gsc_session_locomotion_main(GscSession*,uint64_t,const GscEntityExecutionCertificate*,int,char*,size_t);
+typedef struct { int ok; char error[GSC_SESSION_ERROR_CAP]; } GscLocomotionMainResult;
+GscLocomotionMainResult gsc_session_owned_locomotion_main(GscSession*,uint64_t,GscEntityExecutionCertificate,int);
 int gsc_session_course_anim_entry(GscSession *,uint64_t,const GscEntityExecutionCertificate *,int,char *,size_t);
 int gsc_session_training_appearance(GscSession*,uint64_t,const GscEntityRef*,int,GscTrainingAppearance*);
 int gsc_session_select_map_actor_goal(GscSession*,char*,size_t);
