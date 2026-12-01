@@ -45,6 +45,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "../renderer/tr_local.h"
 #include "../qcommon/qcommon.h"
 #include "../qcommon/cod1_client_trace_r241.h"
+#include "../qcommon/cod1_client_frame_scopes.h"
 #include "resource.h"
 #include "glw_win.h"
 #include "win_local.h"
@@ -1254,7 +1255,11 @@ void GLimp_EndFrame( void ) {
     if ( !glConfig.smpActive ) CL_R241TracePresent(r_swapInterval->integer,qwglSwapIntervalEXT!=NULL,glConfig.stereoEnabled,1);
 	// don't flip if drawing to front buffer
 	if ( Q_stricmp( r_drawBuffer->string, "GL_FRONT" ) != 0 ) {
-        if ( !glConfig.smpActive ) CL_R241TraceMark(CT241_SWAP_ENTER);
+        frameTraceToken_t trace = {0, 0};
+        if ( !glConfig.smpActive ) {
+            CL_R241TraceMark(CT241_SWAP_ENTER);
+            trace = CL_FrameTraceEnter(FRAME_PHASE_SWAP);
+        }
 		if ( glConfig.driverType > GLDRV_ICD ) {
 			if ( !qwglSwapBuffers( glw_state.hDC ) ) {
 				ri.Error( ERR_FATAL, "GLimp_EndFrame() - SwapBuffers() failed!\n" );
@@ -1263,7 +1268,10 @@ void GLimp_EndFrame( void ) {
 		{
 			SwapBuffers( glw_state.hDC );
 		}
-        if ( !glConfig.smpActive ) CL_R241TraceMark(CT241_SWAP_EXIT);
+        if ( !glConfig.smpActive ) {
+            CL_FrameTraceLeave(trace, FRAME_PHASE_SWAP);
+            CL_R241TraceMark(CT241_SWAP_EXIT);
+        }
 	}
 
 	// check logging

@@ -1,4 +1,5 @@
 #include "tr_cod1_turret_actor.h"
+#include "../qcommon/cod1_client_frame_scopes.h"
 void R_AddCod1TurretActorSurfaces(trRefEntity_t*ent){
  cod1TurretActorSubmission_t*snapshot;unsigned i;
  if(!ent||!tr.currentModel||tr.currentModel->type!=MOD_COD1_TURRET_ACTOR||!(snapshot=ent->cod1TurretActorSubmission)||snapshot->state.hModel!=ent->e.hModel)return;
@@ -16,4 +17,5 @@ void R_AddCod1TurretActorSurfaces(trRefEntity_t*ent){
  if(!snapshot->surfaces||snapshot->surfaces>COD1_TURRET_ACTOR_SURFACES)return;
  R_SetupEntityLighting(&tr.refdef,ent);
  for(i=0;i<snapshot->surfaces;i++)R_AddDrawSurf((surfaceType_t*)(snapshot->geometry+i),snapshot->shader[i],0,qfalse,qfalse);
+ if(!tr.viewParms.isPortal)CL_FrameTraceActor(snapshot->state.ownerNum);
 }

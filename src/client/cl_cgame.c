@@ -29,6 +29,7 @@ If you have questions concerning this license or the applicable additional terms
 // cl_cgame.c  -- client system interaction with client game
 
 #include "client.h"
+#include "../qcommon/cod1_client_frame_scopes.h"
 #include "../qcommon/cod1_shared_dobj.h"
 #include "../qcommon/cod1_load_profile.h"
 #include "../qcommon/cod1_client_trace_r241.h"
@@ -724,7 +725,11 @@ int CL_CgameSystemCalls( int *args ) {
 		re.SetFog( args[1], args[2], args[3], VMF( 4 ), VMF( 5 ), VMF( 6 ), VMF( 7 ) );
 		return 0;
 	case CG_R_RENDERSCENE:
-		re.RenderScene( VMA( 1 ) );
+		{
+		    frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_RENDER_SCENE);
+		    re.RenderScene( VMA( 1 ) );
+		    CL_FrameTraceLeave(trace, FRAME_PHASE_RENDER_SCENE);
+		}
 		return 0;
 	case CG_R_SETCOLOR:
 		re.SetColor( VMA( 1 ) );
@@ -1160,8 +1165,10 @@ void CL_CGameRendering( stereoFrame_t stereo ) {
     int local = com_sv_running->integer && !clc.demoplaying &&
                 clc.netchan.remoteAddress.type == NA_LOOPBACK;
     int delta = local ? SV_C1SP_RenderMsec(cls.frametime, cls.framecount) : 0;
+    frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_CGAME);
     VM_Call(cgvm, CG_DRAW_ACTIVE_FRAME, cl.serverTime, stereo, clc.demoplaying,
             delta, local ? (int)C1SP_ABI : 0);
+    CL_FrameTraceLeave(trace, FRAME_PHASE_CGAME);
     CL_R241TraceCGameEnd();
 	VM_Debug( 0 );
 }

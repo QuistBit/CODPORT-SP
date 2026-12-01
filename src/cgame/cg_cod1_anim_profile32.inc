@@ -1,4 +1,5 @@
 /* Native Windows CGame observer; no renderer-thread access, no heap. */
+#include "../qcommon/cod1_client_frame_scopes.h"
 #if defined(_WIN32) && defined(_MSC_VER) && defined(_M_IX86)
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -53,12 +54,18 @@ static void CGAP32_Decoded(unsigned owner,const c1asp14Decoded_t *d){unsigned i,
 #endif
 /* Preserve the original sampler and skeleton builder, including their failures. */
 static int CGAP32_Tree(const c1ast14Bank_t *b,const c1ast14Node_t *n,unsigned count,c1ab14Accumulator_t *out,unsigned capacity){
- uint64_t start=CGAP32_Start();int ok=C1AST14_Sample(b,n,count,out,capacity);
+ uint64_t start=CGAP32_Start();
+ frameTraceToken_t trace=CG_FrameTraceEnter(FRAME_PHASE_ANIM_TREE);
+ int ok=C1AST14_Sample(b,n,count,out,capacity);
+ CG_FrameTraceLeave(trace,FRAME_PHASE_ANIM_TREE);
  if(start)CGAP32_End(C1AP32_TREE,start,ok,0);
  return ok;
 }
 static int CGAP32_Skeleton(const c1ad14Resource_t *r,const c1ab14Accumulator_t *a,unsigned n,c1aw14Pose_t *out){
- uint64_t start=CGAP32_Start();int ok=C1AD14_Build(r,a,n,out);
+ uint64_t start=CGAP32_Start();
+ frameTraceToken_t trace=CG_FrameTraceEnter(FRAME_PHASE_SKELETON);
+ int ok=C1AD14_Build(r,a,n,out);
+ CG_FrameTraceLeave(trace,FRAME_PHASE_SKELETON);
  if(start)CGAP32_End(C1AP32_SKELETON,start,ok,0);
  return ok;
 }

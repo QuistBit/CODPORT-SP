@@ -31,6 +31,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "cg_local.h"
 static void CG_Cod1PlayerShock(void);
 #include "cg_r241_frame_trace.h"
+#include "../qcommon/cod1_client_frame_scopes.h"
 #include "cg_cod1_step.h"
 #include "cg_cod1_bob.h"
 #include "cg_cod1_wide.h"
@@ -1629,7 +1630,11 @@ static void CG_DrawActiveFrameUntracedR241( int serverTime, stereoFrame_t stereo
 	DEBUGTIME
 
 	// set up cg.snap and possibly cg.nextSnap
-	CG_ProcessSnapshots();
+	{
+	    frameTraceToken_t trace = CG_FrameTraceEnter(FRAME_PHASE_SNAPSHOT_APPLY);
+	    CG_ProcessSnapshots();
+	    CG_FrameTraceLeave(trace, FRAME_PHASE_SNAPSHOT_APPLY);
+	}
 
 	DEBUGTIME
 
@@ -1640,7 +1645,11 @@ static void CG_DrawActiveFrameUntracedR241( int serverTime, stereoFrame_t stereo
 		CG_DrawInformation();
 		return;
 	}
-    if (cg.sharedDObjHost && cg_sharedDObj.integer) CGSP_UpdateSnapshotClocks(cg.snap);
+    {
+        frameTraceToken_t trace = CG_FrameTraceEnter(FRAME_PHASE_ANIM_TREE);
+        if (cg.sharedDObjHost && cg_sharedDObj.integer) CGSP_UpdateSnapshotClocks(cg.snap);
+        CG_FrameTraceLeave(trace, FRAME_PHASE_ANIM_TREE);
+    }
     if(cg.snap)CG_Cod1PlayerShock();
     CG_Cod1FoleySceneFrame();
     CG_Cod1VoiceFrame();
@@ -1692,11 +1701,14 @@ static void CG_DrawActiveFrameUntracedR241( int serverTime, stereoFrame_t stereo
 	cg.renderingThirdPerson = cg_thirdPerson.integer /*|| (cg.snap->ps.stats[STAT_HEALTH] <= 0)*/;
 
 	// build cg.refdef
-	inwater = CG_CalcViewValues();
-
-	CG_CalcShakeCamera();
-	CG_ApplyShakeCamera();
-    CG_Cod1ScriptQuakeApply();
+    {
+        frameTraceToken_t trace = CG_FrameTraceEnter(FRAME_PHASE_CAMERA);
+        inwater = CG_CalcViewValues();
+        CG_CalcShakeCamera();
+        CG_ApplyShakeCamera();
+        CG_Cod1ScriptQuakeApply();
+        CG_FrameTraceLeave(trace, FRAME_PHASE_CAMERA);
+    }
     CG_R241TraceView();
 
 	DEBUGTIME
@@ -1721,7 +1733,11 @@ static void CG_DrawActiveFrameUntracedR241( int serverTime, stereoFrame_t stereo
 
 	// build the render lists
 	if ( !cg.hyperspace ) {
-		CG_AddPacketEntities();         // adter calcViewValues, so predicted player state is correct
+		{
+		    frameTraceToken_t trace = CG_FrameTraceEnter(FRAME_PHASE_ENTITIES);
+		    CG_AddPacketEntities();         // adter calcViewValues, so predicted player state is correct
+		    CG_FrameTraceLeave(trace, FRAME_PHASE_ENTITIES);
+		}
 		CG_Cod1ActorDebugAdd();
 		CG_AddMarks();
 

@@ -21,7 +21,7 @@ enum {CG241_LERP,CG241_ORIGIN,CG241_ANGLES=CG241_ORIGIN+3,
  CG241_VELOCITY=CG241_ANGLES+3,CG241_VIEWORG=CG241_VELOCITY+3,
  CG241_AXIS=CG241_VIEWORG+3,CG241_FOV=CG241_AXIS+9,
  CG241_ERROR=CG241_FOV+2,CG241_SENS=CG241_ERROR+3,CG241_SPEED,CG241_STEP_CHANGE,CG241_ZOOM_VALUE,CG241_FLOATS};
-typedef struct {unsigned ordinal,mask;uint64_t t[6];int i[CG241_INTS];float f[CG241_FLOATS];int pred_pm_flags,snap_pm_flags,predict_mask;uint64_t predict_begin,predict_end;} CG241Row;
+typedef struct {unsigned ordinal,mask;uint64_t t[6];int i[CG241_INTS];float f[CG241_FLOATS];int pred_pm_flags,snap_pm_flags,predict_mask;uint64_t predict_begin,predict_end; frameTraceScopes_t scopes; unsigned snapshotActors;} CG241Row;
 static struct {
  int active,current,count,reason,overflow,invalid,busy,dumped;unsigned id,map,pid;
  uint64_t frequency,start,deadline,last;CG241Row rows[CG241_ROWS];
@@ -33,6 +33,32 @@ static int CG241_Clock(uint64_t*out){LARGE_INTEGER q;
  cg241.last=(uint64_t)q.QuadPart;*out=cg241.last-cg241.start;return 1;
 }
 static CG241Row*CG241_Current(void){return cg241.active&&cg241.current>=0&&cg241.current<cg241.count?cg241.rows+cg241.current:NULL;}
+frameTraceToken_t CG_FrameTraceEnter(unsigned phase) {
+    frameTraceToken_t token = {0, 0};
+    CG241Row *row = CG241_Current();
+    uint64_t now;
+    if (!row || !CG241_Clock(&now)) return token;
+    if (!FrameTraceEnter(&row->scopes, phase, now)) {
+        cg241.invalid = 1;
+        CG241_Stop(6);
+        return token;
+    }
+    token.capture = cg241.id;
+    token.row = cg241.current;
+    return token;
+}
+
+void CG_FrameTraceLeave(frameTraceToken_t token, unsigned phase) {
+    uint64_t now;
+    CG241Row *row;
+    if (!token.capture || token.capture != cg241.id || token.row != cg241.current) return;
+    row = CG241_Current();
+    if (row && CG241_Clock(&now) && !FrameTraceLeave(&row->scopes, phase, now)) {
+        cg241.invalid = 1;
+        CG241_Stop(6);
+    }
+}
+
 void CG_R241TraceReset(void){if(cg241Mutation!=UINT_MAX)cg241Mutation++;memset(&cg241,0,sizeof(cg241));cg241.current=-1;}
 void CG_R241TraceBegin(int time,int stereo){CG241Row*r;uint64_t now;
  if(!cg241.active)return;
@@ -60,6 +86,9 @@ static void CG241_State(CG241Row*r){int k,j;
  r->i[CG241_COMMAND_TIME]=cg.predictedPlayerState.commandTime;r->i[CG241_ERROR_TIME]=cg.predictedErrorTime;
  r->i[CG241_STEP_TIME]=cg.cod1StepTime;r->i[CG241_FRAME]=cg.clientFrame;r->i[CG241_BOB]=cg.predictedPlayerState.bobCycle;
  r->i[CG241_PREDICT_BRANCH]=(cg.demoPlayback||(cg.snap&&(cg.snap->ps.pm_flags&PMF_FOLLOW)))?1:(cg_nopredict.integer||cg_synchronousClients.integer||(cg.snap&&(cg.snap->ps.eFlags&EF_MG42_ACTIVE)))?2:0;
+ if(cg.snap)for(k=0;k<cg.snap->numEntities;k++) {
+  if(cg.snap->entities[k].cod1TurretActorVersion)++r->snapshotActors;
+ }
  r->f[CG241_LERP]=cg.frameInterpolation;
  for(k=0;k<3;k++){r->f[CG241_ORIGIN+k]=cg.predictedPlayerState.origin[k];r->f[CG241_ANGLES+k]=cg.predictedPlayerState.viewangles[k];
   r->f[CG241_VELOCITY+k]=cg.predictedPlayerState.velocity[k];r->f[CG241_VIEWORG+k]=cg.refdef.vieworg[k];r->f[CG241_ERROR+k]=cg.predictedError[k];
@@ -71,6 +100,7 @@ void CG_R241TraceHudBegin(void){CG241Row*r=CG241_Current();uint64_t now;if(!r||!
 void CG_R241TraceHudEnd(void){CG241Row*r=CG241_Current();uint64_t now;if(!r||!CG241_Clock(&now))return;r->t[4]=now;r->mask|=CG241_HUD_END;r->i[CG241_ZOOM_AFTER]=cg.zoomTime;}
 void CG_R241TraceEnd(void){CG241Row*r=CG241_Current();uint64_t now;
  if(!r||!CG241_Clock(&now))return;r->t[5]=now;r->mask|=CG241_END;if(!(r->mask&CG241_WORLD))CG241_State(r);
+ if(r->scopes.depth){cg241.invalid=1;CG241_Stop(6);}
  cg241.current=-1;if(cg241.last>=cg241.deadline)CG241_Stop(1);
 }
 static int CG241_Control(int starting,unsigned*id,unsigned*map,unsigned*pid,uint64_t*frequency,uint64_t*start,uint64_t*deadline){char text[192],tail;LARGE_INTEGER f,q;
@@ -87,12 +117,19 @@ static int CG241_Dump(void){char path[80],line[2048];fileHandle_t file=0;int n,k
  if(exists>=0||!CG241_ExportCurrent(generation,id)){CG_Printf("R241 CG existing/stale export refused, never overwritten: %s\n",path);return 0;}
  trap_FS_FOpenFile(path,&file,FS_WRITE);if(!file)return 0;if(!CG241_ExportCurrent(generation,id)){trap_FS_FCloseFile(file);return 0;}
  Com_sprintf(line,sizeof(line),"#id=%u,map=%u,pid=%u,frequency="CG241_U64",start="CG241_U64",deadline="CG241_U64",count=%d,reason=%d,overflow=%d,invalid=%d,write_status=issued_not_verified\n",cg241.id,cg241.map,cg241.pid,cg241.frequency,cg241.start,cg241.deadline,cg241.count,cg241.reason,cg241.overflow,cg241.invalid);ok=CG241_Write(file,line,generation,id);if(!ok){trap_FS_FCloseFile(file);return 0;}
- strcpy(line,"ordinal,mask,begin,view,world,hud_begin,hud_end,end,input_time,cg_time,old_entry,dt_entry,dt_exit,snap_time,next_time,draw2d,camera,pm_type,pred_flags,snap_flags,pred_heavy,snap_heavy,viewlocked,viewlocked_entity,next_tele,this_tele,zoom_before,zoom_after,binoc,zoomval_integer,command_time,error_time,step_time,stereo,cg_frame,bob_cycle,prediction_branch,interpolation,origin_x,origin_y,origin_z,angle_x,angle_y,angle_z,velocity_x,velocity_y,velocity_z,view_x,view_y,view_z,axis00,axis01,axis02,axis10,axis11,axis12,axis20,axis21,axis22,fov_x,fov_y,error_x,error_y,error_z,sensitivity,bob_speed,step_change,zoomval,pred_pm_flags,snap_pm_flags,predict_mask,predict_begin,predict_end\n");ok=CG241_Write(file,line,generation,id);if(!ok){trap_FS_FCloseFile(file);return 0;}
+ strcpy(line,"ordinal,mask,begin,view,world,hud_begin,hud_end,end,input_time,cg_time,old_entry,dt_entry,dt_exit,snap_time,next_time,draw2d,camera,pm_type,pred_flags,snap_flags,pred_heavy,snap_heavy,viewlocked,viewlocked_entity,next_tele,this_tele,zoom_before,zoom_after,binoc,zoomval_integer,command_time,error_time,step_time,stereo,cg_frame,bob_cycle,prediction_branch,interpolation,origin_x,origin_y,origin_z,angle_x,angle_y,angle_z,velocity_x,velocity_y,velocity_z,view_x,view_y,view_z,axis00,axis01,axis02,axis10,axis11,axis12,axis20,axis21,axis22,fov_x,fov_y,error_x,error_y,error_z,sensitivity,bob_speed,step_change,zoomval,pred_pm_flags,snap_pm_flags,predict_mask,predict_begin,predict_end,snapshot_apply_self,camera_self,entities_self,anim_tree_self,skeleton_self,snapshot_actor_records\n");ok=CG241_Write(file,line,generation,id);if(!ok){trap_FS_FCloseFile(file);return 0;}
  for(n=0;n<cg241.count;n++){CG241Row*r=cg241.rows+n;Com_sprintf(line,sizeof(line),"%u,%u",r->ordinal,r->mask);at=(int)strlen(line);
   for(k=0;k<6;k++){Com_sprintf(line+at,sizeof(line)-at,","CG241_U64,r->t[k]);at=(int)strlen(line);}
   for(k=0;k<CG241_INTS;k++){Com_sprintf(line+at,sizeof(line)-at,",%d",r->i[k]);at=(int)strlen(line);}
   for(k=0;k<CG241_FLOATS;k++){Com_sprintf(line+at,sizeof(line)-at,",%.9g",(double)r->f[k]);at=(int)strlen(line);}
-  Com_sprintf(line+at,sizeof(line)-at,",%d,%d,%d,"CG241_U64","CG241_U64"\n",r->pred_pm_flags,r->snap_pm_flags,r->predict_mask,r->predict_begin,r->predict_end);ok=CG241_Write(file,line,generation,id);if(!ok)break;
+  Com_sprintf(line+at,sizeof(line)-at,",%d,%d,%d,"CG241_U64","CG241_U64"\n",r->pred_pm_flags,r->snap_pm_flags,r->predict_mask,r->predict_begin,r->predict_end);
+  at=(int)strlen(line);
+  line[--at]=0;
+  for(k=FRAME_PHASE_SNAPSHOT_APPLY;k<=FRAME_PHASE_SKELETON;k++){
+   Com_sprintf(line+at,sizeof(line)-at,","CG241_U64,r->scopes.self[k]);
+   at=(int)strlen(line);
+  }
+  Com_sprintf(line+at,sizeof(line)-at,",%u\n",r->snapshotActors);ok=CG241_Write(file,line,generation,id);if(!ok)break;
  }
  if(ok){Com_sprintf(line,sizeof(line),"#END,id=%u,rows=%d\n",cg241.id,cg241.count);ok=CG241_Write(file,line,generation,id);}trap_FS_FCloseFile(file);ok=ok&&CG241_ExportCurrent(generation,id);if(ok)cg241.dumped=1;return ok;
 }

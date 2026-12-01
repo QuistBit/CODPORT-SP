@@ -27,6 +27,7 @@ If you have questions concerning this license or the applicable additional terms
 */
 
 #include "tr_local.h"
+#include "../qcommon/cod1_client_frame_scopes.h"
 
 backEndData_t   *backEndData[SMP_FRAMES];
 backEndState_t backEnd;
@@ -403,7 +404,10 @@ void RB_BeginDrawingView( void ) {
 
 	// sync with gl if needed
 	if ( r_finish->integer == 1 && !glState.finishCalled ) {
-		qglFinish();
+        frameTraceToken_t trace = {0, 0};
+        if ( !glConfig.smpActive ) trace = CL_FrameTraceEnter(FRAME_PHASE_GL_FINISH);
+        qglFinish();
+        if ( !glConfig.smpActive ) CL_FrameTraceLeave(trace, FRAME_PHASE_GL_FINISH);
 		glState.finishCalled = qtrue;
 	}
 	if ( r_finish->integer == 0 ) {
@@ -1589,7 +1593,10 @@ const void  *RB_SwapBuffers( const void *data ) {
 
 
 	if ( !glState.finishCalled ) {
-		qglFinish();
+        frameTraceToken_t trace = {0, 0};
+        if ( !glConfig.smpActive ) trace = CL_FrameTraceEnter(FRAME_PHASE_GL_FINISH);
+        qglFinish();
+        if ( !glConfig.smpActive ) CL_FrameTraceLeave(trace, FRAME_PHASE_GL_FINISH);
 	}
 
 	GLimp_LogComment( "***************** RB_SwapBuffers *****************\n\n\n" );

@@ -31,6 +31,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "../game/q_shared.h"
 #include "qcommon.h"
 #include "cod1_client_trace_r241.h"
+#include "cod1_client_frame_scopes.h"
 #include <setjmp.h>
 #if defined(_WIN32) && defined(_M_IX86)
 #include "cod1_jobs_win.inc"
@@ -1712,7 +1713,11 @@ void Com_RunAndTimeServerPacket( netadr_t *evFrom, msg_t *buf ) {
 		t1 = Sys_Milliseconds();
 	}
 
-	SV_PacketEvent( *evFrom, buf );
+	{
+	    frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_SERVER);
+	    SV_PacketEvent( *evFrom, buf );
+	    CL_FrameTraceLeave(trace, FRAME_PHASE_SERVER);
+	}
 
 	if ( com_speeds->integer ) {
 		t2 = Sys_Milliseconds();
@@ -1767,16 +1772,32 @@ int Com_EventLoop( void ) {
 		case SE_NONE:
 			break;
 		case SE_KEY:
-			CL_KeyEvent( ev.evValue, ev.evValue2, ev.evTime );
+			{
+			    frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_INPUT);
+			    CL_KeyEvent( ev.evValue, ev.evValue2, ev.evTime );
+			    CL_FrameTraceLeave(trace, FRAME_PHASE_INPUT);
+			}
 			break;
 		case SE_CHAR:
-			CL_CharEvent( ev.evValue );
+			{
+			    frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_INPUT);
+			    CL_CharEvent( ev.evValue );
+			    CL_FrameTraceLeave(trace, FRAME_PHASE_INPUT);
+			}
 			break;
 		case SE_MOUSE:
-			CL_MouseEvent( ev.evValue, ev.evValue2, ev.evTime );
+			{
+			    frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_INPUT);
+			    CL_MouseEvent( ev.evValue, ev.evValue2, ev.evTime );
+			    CL_FrameTraceLeave(trace, FRAME_PHASE_INPUT);
+			}
 			break;
 		case SE_JOYSTICK_AXIS:
-			CL_JoystickEvent( ev.evValue, ev.evValue2, ev.evTime );
+			{
+			    frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_INPUT);
+			    CL_JoystickEvent( ev.evValue, ev.evValue2, ev.evTime );
+			    CL_FrameTraceLeave(trace, FRAME_PHASE_INPUT);
+			}
 			break;
 		case SE_CONSOLE:
 			Cbuf_AddText( (char *)ev.evPtr );
@@ -2426,6 +2447,7 @@ static struct {
 } comDrawPace;
 
 void Com_PaceLocalDraw(void) {
+    frameTraceToken_t trace;
     unsigned now, before;
     int clientWork;
     if (comDrawPace.delay <= 0) return;
@@ -2434,7 +2456,9 @@ void Com_PaceLocalDraw(void) {
                  (SV_FrameSliceDrainMsec() - comDrawPace.serverAtStart);
     if (clientWork < 0) clientWork = 0;
     before = now;
+    trace = CL_FrameTraceEnter(FRAME_PHASE_DRAW_WAIT);
     Com_WaitForLocalDraw(comDrawPace.previousEnd, comDrawPace.delay + clientWork);
+    CL_FrameTraceLeave(trace, FRAME_PHASE_DRAW_WAIT);
     comDrawPace.waited = (unsigned)Sys_Milliseconds() - before;
     comDrawPace.delay = 0;
 }
@@ -2530,15 +2554,19 @@ void Com_Frame( void ) {
 	} else {
 		periodRemainder = 0;
 	}
-	do {
-		com_frameTime = Com_EventLoop();
-		if ( lastTime > com_frameTime ) {
-			lastTime = com_frameTime;       // possible on first frame
-			earlyWait = minMsec;
-			framePeriod = periodRemainder = 0;
-		}
-		msec = com_frameTime - lastTime;
-	} while ( msec < earlyWait );
+	{
+		frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_CAP_POLL);
+		do {
+			com_frameTime = Com_EventLoop();
+			if ( lastTime > com_frameTime ) {
+				lastTime = com_frameTime;       // possible on first frame
+				earlyWait = minMsec;
+				framePeriod = periodRemainder = 0;
+			}
+			msec = com_frameTime - lastTime;
+		} while ( msec < earlyWait );
+		CL_FrameTraceLeave(trace, FRAME_PHASE_CAP_POLL);
+	}
     CL_R241TraceMark(CT241_CAP_EXIT);
 	/* Event timestamps and profiling milliseconds have different origins on
 	 * Windows. Keep both ends of the available-budget interval on one clock. */
@@ -2581,7 +2609,11 @@ void Com_Frame( void ) {
 		lastClientMsec = 0;
 	}
     CL_R241TraceMark(CT241_SV_ENTER);
-	SV_FrameWithBudget( msec, sliceBudget, measureClient );
+	{
+	    frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_SERVER);
+	    SV_FrameWithBudget( msec, sliceBudget, measureClient );
+	    CL_FrameTraceLeave(trace, FRAME_PHASE_SERVER);
+	}
     CL_R241TraceMark(CT241_SV_EXIT);
 
 	// if "dedicated" has been modified, start up

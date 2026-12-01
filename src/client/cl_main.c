@@ -2032,7 +2032,11 @@ void CL_Frame( int msec ) {
 	// update the screen
     /* Spend the local render opportunity on the current GAME cursor. The
      * following scene still uses the last complete server snapshot. */
-    SV_RunClientFrameSlice();
+    {
+        frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_SERVER);
+        SV_RunClientFrameSlice();
+        CL_FrameTraceLeave(trace, FRAME_PHASE_SERVER);
+    }
     Com_PaceLocalDraw();
 	SCR_UpdateScreen();
 

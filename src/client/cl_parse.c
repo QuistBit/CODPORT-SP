@@ -29,6 +29,7 @@ If you have questions concerning this license or the applicable additional terms
 // cl_parse.c  -- parse a message received from the server
 
 #include "client.h"
+#include "../qcommon/cod1_client_frame_scopes.h"
 
 char *svc_strings[256] = {
 	"svc_bad",
@@ -645,7 +646,11 @@ void CL_ParseServerMessage( msg_t *msg ) {
 			CL_ParseGamestate( msg );
 			break;
 		case svc_snapshot:
-			CL_ParseSnapshot( msg );
+			{
+			    frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_SNAPSHOT_DECODE);
+			    CL_ParseSnapshot( msg );
+			    CL_FrameTraceLeave(trace, FRAME_PHASE_SNAPSHOT_DECODE);
+			}
 			break;
 		case svc_download:
 			CL_ParseDownload( msg );

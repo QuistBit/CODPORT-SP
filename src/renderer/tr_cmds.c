@@ -27,6 +27,7 @@ If you have questions concerning this license or the applicable additional terms
 */
 
 #include "tr_local.h"
+#include "../qcommon/cod1_client_frame_scopes.h"
 
 volatile renderCommandList_t    *renderCommandList;
 
@@ -160,7 +161,11 @@ void R_IssueRenderCommands( qboolean runPerformanceCounters ) {
 	if ( !r_skipBackEnd->integer ) {
 		// let it start on the new batch
 		if ( !glConfig.smpActive ) {
-			RB_ExecuteRenderCommands( cmdList->cmds );
+			{
+			    frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_BACKEND);
+			    RB_ExecuteRenderCommands( cmdList->cmds );
+			    CL_FrameTraceLeave(trace, FRAME_PHASE_BACKEND);
+			}
 		} else {
 			GLimp_WakeRenderer( cmdList );
 		}
