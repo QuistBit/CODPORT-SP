@@ -120,12 +120,30 @@ def reverse(folder):
     assert set(pid for _,active in gzjson(folder,"pid-observer") for pid in active)=={gzjson(folder,"gpu")["pid"]}
     return {"M1":frame_stats(swaps,a,b,hz),"active_server":data,"windows":windows}
 
+def single_actor(folder):
+    receipt=json_file(folder/"receipt.json")
+    assert hashlib.sha256((folder/"rows.csv.gz").read_bytes()).hexdigest()==receipt["selected_archive_sha256"]
+    with gzip.open(folder/"rows.csv.gz","rt") as f:
+        rows=[{k:int(v) for k,v in r.items()} for r in csv.DictReader(f)]
+    result={}
+    for dist in (0,400,900,1300):
+        selected=[r for r in rows if r["distance"]==dist]
+        assert selected and all(r["admitted"]==r["submitted"]==r["count"]==1 and not r["compactActors"] for r in selected)
+        fields=("surfaces","vertices","influences","indexes","lod0","lod1","lod2")
+        geo={k:selected[0][k] for k in fields}
+        assert all(all(r[k]==geo[k] for k in geo) for r in selected)
+        result[str(dist)]={"geometry":geo,"actor_ms":{k:stats([r[k]*1000/r["frequency"] for r in selected]) for k in ("submit","front","skin","copy","lighting")}}
+    return result
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("case", choices=["fixed","full-on","full-off","reverse-on","reverse-off"])
+    parser.add_argument("case", choices=["fixed","full-on","full-off","reverse-on","reverse-off","single-actor"])
     parser.add_argument("--write",action="store_true")
     args=parser.parse_args(); folder=HERE/args.case
-    result=fixed(folder) if args.case=="fixed" else reverse(folder) if args.case.startswith("reverse-") else full(folder)
+    if args.case=="fixed": result=fixed(folder)
+    elif args.case=="single-actor": result=single_actor(folder)
+    elif args.case.startswith("reverse-"): result=reverse(folder)
+    else: result=full(folder)
     dest=folder/"result.json"
     if args.write: dest.write_text(json.dumps(result,indent=2)+"\n",encoding="utf8")
     else: assert json_file(dest)==result

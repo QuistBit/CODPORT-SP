@@ -1,0 +1,57 @@
+{
+  "modules": {
+    "cgamex86.dll": "05044aff2467cef270837bbbab0840f264fc84e4944b6b62f0388f46dd83d76d",
+    "qagamex86.dll": "942b3a7df67ba7d88c5618345f5c8c6894d2133b18416821d9536b17da3fa87b",
+    "uix86.dll": "c2a96112d1a9e09f6b7619bbc516120a8e7490774b2a2c731924921e2224909f",
+    "WolfSP.exe": "d9ace0a60eee32351fdaea33e728b713d3858f7735200fb5dcf7056352296465"
+  },
+  "mode": "read",
+  "seven": true,
+  "journal_sha256": {
+    "journal.dat": "f28dfe787865db858fd59da8c0797638b109751296adf62006ea236ebe8146f5",
+    "journaldata.dat": "d35046d400dc585991cf2ec5027c1b7f72a0d9f51c85bca4dd583516c48b5218"
+  },
+  "console_sha256": "45be7090394b02669014b40b6fbf55d347ac8504503bf8e932eb1806dac2f698",
+  "steps": [
+    "stock replay accepted all seven"
+  ],
+  "archive_sha256": "679c3e33334c53cd47a0cec3aeb76588704bb2c4603a0429a341c7f9891f6785",
+  "arguments": [
+    "<runtime>/WolfSP.exe",
+    "+set",
+    "fs_basepath",
+    "<profile>\\profile",
+    "+set",
+    "fs_homepath",
+    "<profile>\\profile",
+    "+set",
+    "fs_cdpath",
+    "<assets>",
+    "+set",
+    "fs_game",
+    "main",
+    "+set",
+    "vm_game",
+    "0",
+    "+set",
+    "vm_cgame",
+    "0",
+    "+set",
+    "vm_ui",
+    "0",
+    "+set",
+    "in_mouse",
+    "-1",
+    "+set",
+    "developer",
+    "1",
+    "+set",
+    "logfile",
+    "2",
+    "+set",
+    "journal",
+    "2",
+    "+spmap",
+    "training"
+  ]
+}
