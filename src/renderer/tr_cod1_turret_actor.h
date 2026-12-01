@@ -37,6 +37,7 @@ struct cod1TurretActorSubmission_s {
  float bounds[2][3];
  unsigned surfaces;
  srfTriangles_t *geometry;
+ srfCod1ActorGeometry_t *compact;
  shader_t **shader;
 };
 int R_CaptureCod1TurretActor(const cod1TurretActorRenderState_t*,trRefEntity_t*);

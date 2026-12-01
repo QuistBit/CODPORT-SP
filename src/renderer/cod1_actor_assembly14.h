@@ -32,7 +32,7 @@ typedef struct {
 typedef struct {unsigned partCount;size_t sourceBytes;c1dtTopology_t topology;c1aa14Part_t part[C1AA14_PARTS];} c1aa14Resource_t;
 typedef struct {const cnSourceSurface_t *surfaces;unsigned count;int lod;} c1aa14MeshView_t;
 typedef unsigned char c1aa14Proofs_t[C1AA14_LODS][C1AA14_PARTS][XM14_SURFS];
-typedef struct {float xyz[3],normal[3],uv[2];} c1aa14Vertex_t;
+#include "cod1_actor_geometry.h"
 typedef struct {unsigned part,localSurface,lod;char material[XM14_NAME];int vertices,indexes;c1aa14Vertex_t *vertex;unsigned short *index;} c1aa14Surface_t;
 typedef struct {
  unsigned partCount,boneCount,surfaceCount,firstBone[C1AA14_PARTS],partBones[C1AA14_PARTS];
@@ -184,10 +184,10 @@ fallback:C1J_FpRestore(&before,0,0);return 0;
 }
 #endif
 
-static c1aa14Frame_t *C1AA14_CaptureCheckedMode(const c1aa14Resource_t *r,const cv14Transform *currentBodyWorld,unsigned bodyBones,cnsArena_t *arena,int full,int sealed,const c1aa14Proofs_t *weightProof,const signed char *levels){
+static c1aa14Frame_t *C1AA14_CaptureInto(const c1aa14Resource_t *r,const cv14Transform *currentBodyWorld,unsigned bodyBones,cnsArena_t *arena,int full,int sealed,const c1aa14Proofs_t *weightProof,const signed char *levels,cnsArena_t *geometry){
  c1dtModelInput_t inputs[C1AA14_PARTS];c1dtTopology_t topology;cv14Transform world[C1DT_MAX_BONES];unsigned char state[C1DT_MAX_BONES];
  c1aa14Frame_t *frame;unsigned char *cursor;size_t bytes,before;unsigned p,s,i,ns=0,at=0,totalVertices=0;int j,k,w,parallelDone=0;float norm;cv14Skeleton posed;cnSkinPose_t skinPose;
- c1aa14MeshView_t mesh[C1AA14_PARTS];unsigned proofBit=0;
+ c1aa14MeshView_t mesh[C1AA14_PARTS];unsigned proofBit=0;size_t metadata,geometryBefore=0;
 #if defined(_MSC_VER) && defined(_M_IX86)
  if(weightProof){unsigned short cw;__asm fnstcw cw
   proofBit=(cw&0x0300)==0?2:((cw&0x0300)==0x0200||(cw&0x0300)==0x0300?1:0);
@@ -241,8 +241,14 @@ static c1aa14Frame_t *C1AA14_CaptureCheckedMode(const c1aa14Resource_t *r,const 
   }
  }
  if(!ns||!C1AA14_Add(&bytes,C1AA14_Align((size_t)ns*sizeof(c1aa14Surface_t))))return NULL;
- before=arena->used;frame=(c1aa14Frame_t*)CNS_Alloc(arena,bytes,16);if(!frame)return NULL;memset(frame,0,bytes);frame->partCount=r->partCount;frame->boneCount=topology.boneCount;frame->surfaceCount=ns;
- memcpy(frame->world,world,topology.boneCount*sizeof(*world));frame->surface=(c1aa14Surface_t*)((unsigned char*)frame+C1AA14_Align(sizeof(*frame)));cursor=(unsigned char*)frame+C1AA14_Align(sizeof(*frame))+C1AA14_Align((size_t)ns*sizeof(*frame->surface));
+ metadata=C1AA14_Align(sizeof(*frame))+C1AA14_Align((size_t)ns*sizeof(*frame->surface));
+ before=arena->used;frame=(c1aa14Frame_t*)CNS_Alloc(arena,geometry?metadata:bytes,16);if(!frame)return NULL;
+ memset(frame,0,geometry?metadata:bytes);frame->partCount=r->partCount;frame->boneCount=topology.boneCount;frame->surfaceCount=ns;
+ memcpy(frame->world,world,topology.boneCount*sizeof(*world));frame->surface=(c1aa14Surface_t*)((unsigned char*)frame+C1AA14_Align(sizeof(*frame)));
+ if(geometry){
+  geometryBefore=geometry->used;cursor=CNS_Alloc(geometry,bytes-metadata,16);
+  if(!cursor)goto bad;
+ }else cursor=(unsigned char*)frame+metadata;
  for(k=0;k<3;k++){frame->bounds[0][k]=FLT_MAX;frame->bounds[1][k]=-FLT_MAX;}
 #ifdef C1AA14_PARALLEL
  if(totalVertices>512&&C1J_Enabled())parallelDone=C1AA14_TrySkin(r,&topology,world,frame,cursor,totalVertices,mesh);
@@ -272,7 +278,10 @@ static c1aa14Frame_t *C1AA14_CaptureCheckedMode(const c1aa14Resource_t *r,const 
   }
  }
  return frame;
-bad:arena->used=before;return NULL;
+bad:arena->used=before;if(geometry)geometry->used=geometryBefore;return NULL;
+}
+static c1aa14Frame_t *C1AA14_CaptureCheckedMode(const c1aa14Resource_t *r,const cv14Transform *pose,unsigned bones,cnsArena_t *arena,int full,int sealed,const c1aa14Proofs_t *proofs,const signed char *levels){
+ return C1AA14_CaptureInto(r,pose,bones,arena,full,sealed,proofs,levels,NULL);
 }
 /* The raw API retains every topology/index check. The registered path is
  * reserved for separately owned OS-protected source allocations. All current

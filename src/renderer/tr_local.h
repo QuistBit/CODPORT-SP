@@ -692,10 +692,19 @@ typedef enum {
 	SF_FLARE,
 	SF_ENTITY,              // beams, rails, lightning, etc that can be determined by entity
 	SF_DISPLAY_LIST,
+	SF_COD1_ACTOR_GEOMETRY,
 
 	SF_NUM_SURFACE_TYPES,
 	SF_MAX = 0xffffffff         // ensures that sizeof( surfaceType_t ) == sizeof( int )
 } surfaceType_t;
+
+#include "cod1_actor_geometry.h"
+typedef struct {
+	surfaceType_t surfaceType;
+	int numVerts, numIndexes;
+	const c1aa14Vertex_t *verts;
+	const unsigned short *indexes;
+} srfCod1ActorGeometry_t;
 
 typedef struct drawSurf_s {
 	unsigned sort;                      // bit combination for fast compares

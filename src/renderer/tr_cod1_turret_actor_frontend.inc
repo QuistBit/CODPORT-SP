@@ -103,8 +103,8 @@ static void R_ReportActorLod(const cod1TurretActorSubmission_t *capture, const c
         }
     }
     for (surface = 0; surface < capture->surfaces; ++surface) {
-        vertices += capture->geometry[surface].numVerts;
-        indexes += capture->geometry[surface].numIndexes;
+        vertices += capture->compact ? capture->compact[surface].numVerts : capture->geometry[surface].numVerts;
+        indexes += capture->compact ? capture->compact[surface].numIndexes : capture->geometry[surface].numIndexes;
     }
     ri.Printf(PRINT_ALL, "[ACTOR_LOD] owner=%d generation=%u parts=%u levels=%s surfaces=%u verts=%u weights=%u indexes=%u\n",
         owner, capture->state.generation, resource->partCount, levels, capture->surfaces, vertices, influences, indexes);
@@ -140,7 +140,9 @@ void R_AddCod1TurretActorSurfaces(trRefEntity_t *ent) {
     }
     if (!snapshot->surfaces || snapshot->surfaces > COD1_TURRET_ACTOR_SURFACES) return;
     R_SetupEntityLighting(&tr.refdef, ent);
-    for (i = 0; i < snapshot->surfaces; ++i)
-        R_AddDrawSurf((surfaceType_t *)(snapshot->geometry + i), snapshot->shader[i], 0, qfalse, qfalse);
+    for (i = 0; i < snapshot->surfaces; ++i) {
+        surfaceType_t *surface = snapshot->compact ? &snapshot->compact[i].surfaceType : &snapshot->geometry[i].surfaceType;
+        R_AddDrawSurf(surface, snapshot->shader[i], 0, qfalse, qfalse);
+    }
     if (!tr.viewParms.isPortal) CL_FrameTraceActor(snapshot->state.ownerNum);
 }

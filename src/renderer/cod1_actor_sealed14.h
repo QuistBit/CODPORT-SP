@@ -95,4 +95,26 @@ static c1aa14Frame_t *C1AA14_CaptureRegisteredLods(const c1aa14Seal_t *seal,cons
 static c1aa14Frame_t *C1AA14_CaptureRegistered(const c1aa14Seal_t *seal,const c1aa14Resource_t *resource,const cv14Transform *pose,unsigned bones,cnsArena_t *arena,int full){
  return C1AA14_CaptureRegisteredLods(seal,resource,pose,bones,arena,full,NULL);
 }
+/* Render-only, synchronous producer. Only the detached vertex and index
+ * arrays survive the call chain; frame/surface metadata lives in scratch.
+ * Unsealed callers retain their original contiguous capture. */
+static c1aa14Frame_t *C1AA14_CaptureSealedGeometry(const c1aa14Seal_t *seal,const c1aa14Resource_t *resource,
+ const cv14Transform *pose,unsigned bones,cnsArena_t *scratch,cnsArena_t *geometry,int full,const signed char *levels){
+ const cnsArena_t *areas[2];unsigned i;
+ if(!seal||!seal->storage||seal->storage!=seal->resource||seal->resource!=resource||
+    seal->bytes<C1AA14_Align(sizeof(*resource))+C1AA14_Align(sizeof(c1aa14Proofs_t))||
+    !scratch||!geometry||scratch==geometry)return NULL;
+ areas[0]=scratch;areas[1]=geometry;
+ for(i=0;i<2;i++){
+  const cnsArena_t *a=areas[i];
+  if(!a->data||a->used>a->capacity||(uintptr_t)a->data>UINTPTR_MAX-a->capacity||
+     C1AA14_Overlap(a->data,a->capacity,seal,sizeof(*seal))||
+     C1AA14_Overlap(a->data,a->capacity,seal->storage,seal->bytes)||
+     C1AA14_Overlap(a->data,a->capacity,scratch,sizeof(*scratch))||
+     C1AA14_Overlap(a->data,a->capacity,geometry,sizeof(*geometry)))return NULL;
+ }
+ if(C1AA14_Overlap(scratch->data,scratch->capacity,geometry->data,geometry->capacity))return NULL;
+ return C1AA14_CaptureInto(resource,pose,bones,scratch,full,1,
+  (const c1aa14Proofs_t*)((const unsigned char*)seal->storage+C1AA14_Align(sizeof(*resource))),levels,geometry);
+}
 #endif
