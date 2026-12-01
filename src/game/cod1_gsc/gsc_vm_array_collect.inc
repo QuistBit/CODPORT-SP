@@ -9,13 +9,46 @@ typedef struct {
     uint32_t map[GSC_ARRAY_CONTAINER_CAPACITY+1];
     int count,failed,remap;
 } ArrayCollection;
+/* Locals and suspended operands own their cells. Visit just array handles,
+ * by address, so collection rewrites the actual slot and COW sees each alias. */
+typedef int (*ArrayTaskHandleVisit)(GscRuntime *,uint32_t *,const uint64_t *,void *);
+static int array_task_handles(GscRuntime *r,Task *t,ArrayTaskHandleVisit visit,void *context) {
+    int f,k;
+    for(f=0;f<t->depth;f++) {
+        Frame *frame=t->frames+f;
+        if(frame->self.kind==V_ARRAY&&!visit(r,&frame->self.array,&frame->self.object_token,context))return 0;
+        if(frame->compact) {
+            for(k=0;k<frame->local_count;k++) {
+                StackValue *v=frame->compact->values+k;
+                if(v->kind==V_ARRAY&&!visit(r,&v->u.reference.id,&v->u.reference.token,context))return 0;
+            }
+        } else {
+            for(k=0;k<frame->local_count;k++) {
+                Value *v=&frame->classic->locals[k].value;
+                if(v->kind==V_ARRAY&&!visit(r,&v->array,&v->object_token,context))return 0;
+            }
+        }
+    }
+    if(t->stack)for(k=0;k<t->stack->count;k++) {
+        StackValue *v=t->stack->values+k;
+        if(v->kind==V_ARRAY&&!visit(r,&v->u.reference.id,&v->u.reference.token,context))return 0;
+    }
+    return 1;
+}
+typedef struct {uint32_t owner; int count;} ArrayAliasCount;
+static int array_unshared_handle(GscRuntime *r,uint32_t *id,const uint64_t *token,void *context) {
+    ArrayAliasCount *alias=context;
+    (void)r;(void)token;
+    return *id!=alias->owner||++alias->count<=1;
+}
 /* Native 4603C0 copies a referenced container before indexed mutation.
  * Until that path is reconstructed, the new sparse lane must not silently use
  * the legacy shared-DAG mutation. Conservatively include all persistent and
  * suspended roots, excluding only the current lvalue's borrowed captures. */
 static int array_sparse_unshared(GscRuntime *r,uint32_t owner,const ArrayLvalue *path) {
-    int count=0,n,f,k,j;Task *task;ResultsTask *s;
-#define R233_ARRAY_REF(v) do{if((v)->kind==V_ARRAY&&(v)->array==owner&&++count>1)return 0;}while(0)
+    ArrayAliasCount alias={owner,0};
+    int n,f,k,j;Task *task;ResultsTask *s;
+#define R233_ARRAY_REF(v) do{if((v)->kind==V_ARRAY&&(v)->array==owner&&++alias.count>1)return 0;}while(0)
     if(r->game_array_enabled)R233_ARRAY_REF(&r->game_array_root);
     for(n=0;n<r->state_field_capacity;n++)if(r->state_fields[n].used)R233_ARRAY_REF(&r->state_fields[n].value);
     for(n=0;n<r->array_entry_count;n++)R233_ARRAY_REF(&r->array_entries[n].value);
@@ -23,12 +56,7 @@ static int array_sparse_unshared(GscRuntime *r,uint32_t owner,const ArrayLvalue 
         task=task_at(r,n);if(task->status==TASK_DEAD)continue;
         R233_ARRAY_REF(&task->initial_self);
         for(k=0;k<task->event_filter_count;k++)R233_ARRAY_REF(&task->event_filters[k]);
-        for(f=0;f<task->depth;f++) {
-            R233_ARRAY_REF(&task->frames[f].self);
-            for(k=0;k<task->frames[f].local_count;k++)R233_ARRAY_REF(&task->frames[f].locals[k].value);
-        }
-        if (task->stack) for (k=0; k<task->stack->count; ++k)
-            R233_ARRAY_REF(&task->stack->values[k]);
+        if(!array_task_handles(r,task,array_unshared_handle,&alias))return 0;
         s=task->results;if(!s)continue;
         for(k=0;k<s->node_count;k++) {
             ResultsNode *node=&s->nodes[k];R233_ARRAY_REF(&node->a);R233_ARRAY_REF(&node->b);R233_ARRAY_REF(&node->receiver);
@@ -63,6 +91,11 @@ static void array_collect_reference(GscRuntime *r,ArrayCollection *c,uint32_t *h
 static void array_collect_value(GscRuntime *r,ArrayCollection *c,Value *v) {
     if(v->kind==V_ARRAY)array_collect_reference(r,c,&v->array,&v->object_token);
 }
+static int array_collect_handle(GscRuntime *r,uint32_t *id,const uint64_t *token,void *context) {
+    ArrayCollection *c=context;
+    array_collect_reference(r,c,id,token);
+    return !c->failed;
+}
 static void array_collect_roots(GscRuntime *r,ArrayCollection *c) {
     int n,f,k,j;Task *task;ResultsTask *s;
     if(r->game_array_enabled)array_collect_value(r,c,&r->game_array_root);
@@ -74,13 +107,7 @@ static void array_collect_roots(GscRuntime *r,ArrayCollection *c) {
         task=task_at(r,n);if(task->status==TASK_DEAD)continue;
         array_collect_value(r,c,&task->initial_self);
         for(k=0;k<task->event_filter_count;k++)array_collect_value(r,c,&task->event_filters[k]);
-        for(f=0;f<task->depth;f++) {
-            array_collect_value(r,c,&task->frames[f].self);
-            for(k=0;k<task->frames[f].local_count;k++)
-                array_collect_value(r,c,&task->frames[f].locals[k].value);
-        }
-        if (task->stack) for (k=0; k<task->stack->count; ++k)
-            array_collect_value(r,c,&task->stack->values[k]);
+        if(!array_task_handles(r,task,array_collect_handle,c))return;
         s=task->results;if(!s)continue;
         for(k=0;k<s->node_count;k++) {
             ResultsNode *node=&s->nodes[k];

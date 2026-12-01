@@ -27,7 +27,7 @@ static int stack_leaf_value(GscRuntime *r, Frame *f, int index, int line, Value 
         if(game_array_selected(r,e->name))return game_array_read(r,line,out);
         k=frame_local_find55(f,e->name,1);
         if(k>=0){
-            *out=f->locals[k].value;return 1;
+            return frame_local_read(r,f,k,out);
         }
         /* Missing local lookup creates an undefined (type 0) value in the
          * candidate VM. This is observable through isdefined. */

@@ -4,18 +4,26 @@
 int gsc_runtime_r243_controller_storage_separate(const GscRuntime*r,const void*p,size_t n){
  const GscProgram*g;int i;
  if(!r||r243_source_private(r,p,n)||!gsc_runtime_storage_separate(r,p,n))return 0;g=r->program;
- if(r->stack_program.words && (Cod1ModelStringOverlap(p,n,r->stack_program.words,(size_t)r->stack_program.capacity*sizeof(uint32_t)) ||
-    Cod1ModelStringOverlap(p,n,r->stack_program.entry,((size_t)g->func_count+1)*sizeof(int))))return 0;
  if(!g||Cod1ModelStringOverlap(p,n,g,sizeof(*g)))return 0;
+ if(r->stack_program.words){
+  const StackProgram *code=&r->stack_program;
+  if(Cod1ModelStringOverlap(p,n,code->words,(size_t)code->capacity*sizeof(*code->words))||
+     Cod1ModelStringOverlap(p,n,code->entry,((size_t)g->func_count+1)*sizeof(*code->entry))||
+     Cod1ModelStringOverlap(p,n,code->locals,(size_t)code->function_count*sizeof(*code->locals)))return 0;
+ }
 #define C1CTRL_BANK(field,capacity) if(Cod1ModelStringOverlap(p,n,g->field,(size_t)g->capacity*sizeof(*g->field)))return 0
  C1CTRL_BANK(expr,expr_capacity);C1CTRL_BANK(code,code_capacity);C1CTRL_BANK(loops,loop_capacity);
  C1CTRL_BANK(whiles,while_capacity);C1CTRL_BANK(do_whiles,do_while_capacity);C1CTRL_BANK(switches,switch_capacity);C1CTRL_BANK(cases,case_capacity);
  C1CTRL_BANK(funcs,func_capacity);C1CTRL_BANK(modules,module_capacity);C1CTRL_BANK(dev_blocks,dev_capacity);C1CTRL_BANK(strings,string_capacity);
 #undef C1CTRL_BANK
- for(i=0;i<g->func_count;i++)if(Cod1ModelStringOverlap(p,n,g->funcs[i].params,(size_t)g->funcs[i].params_capacity*sizeof(*g->funcs[i].params)))return 0;
+ for(i=0;i<g->func_count;i++){
+  if(Cod1ModelStringOverlap(p,n,g->funcs[i].params,(size_t)g->funcs[i].params_capacity*sizeof(*g->funcs[i].params)))return 0;
+  if(i<r->stack_program.function_count){
+   const StackLocalLayout *layout=r->stack_program.locals+i;
+   if(Cod1ModelStringOverlap(p,n,layout->names,(size_t)layout->capacity*sizeof(*layout->names)))return 0;
+  }
+ }
  for(i=0;i<r->task_count;i++){const Task*t=task_at(r,i);
-  if(t->stack && (Cod1ModelStringOverlap(p,n,t->stack,sizeof(*t->stack)) ||
-     Cod1ModelStringOverlap(p,n,t->stack->values,(size_t)t->stack->capacity*sizeof(Value))))return 0;
   if(Cod1ModelStringOverlap(p,n,t,sizeof(*t))||Cod1ModelStringOverlap(p,n,t->results,t->results?sizeof(*t->results):0))return 0;}
  return gsc_native_registry_storage_separate(r->native_registry,p,n);
 }

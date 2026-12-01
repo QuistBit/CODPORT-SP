@@ -4,7 +4,7 @@ static int state_ref_equal(const GscEntityRef *a,const GscEntityRef *b) {
     return a->epoch==b->epoch&&a->slot==b->slot&&a->generation==b->generation;
 }
 static void entity_task_retire(Task *task) {
-    task->context_retired=1;task->depth=0;task->status=TASK_DEAD;
+    task->context_retired=1;task_retire_frames(task);task->status=TASK_DEAD;
     task->event_scope=EVENT_LEVEL;
     memset(&task->event_owner,0,sizeof(task->event_owner));task->event[0]=0;
 }

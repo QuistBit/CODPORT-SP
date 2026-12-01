@@ -2,6 +2,7 @@
  * resolved branches; it never walks expression children or loop records. */
 typedef struct {
     const GscProgram *ir;
+    StackStrings *pool;
     StackProgram code;
     int *labels, *branches;
     int line, fn;
@@ -15,6 +16,9 @@ typedef struct StackControl {
 } StackControl;
 
 static void stack_code_free(StackProgram *p) {
+    int i;
+    for(i=0;i<p->function_count;i++)free(p->locals[i].names);
+    free(p->locals);
     free(p->words);
     free(p->entry);
     memset(p,0,sizeof(*p));
@@ -77,6 +81,54 @@ static void sb_patch_list(StackCompiler *c,int head,int target) {
 
 static int sb_expr(StackCompiler *c,int id,int depth);
 
+static int sb_special_name(const char *name) {
+    return literal_name(name)||!strcmp(name,"self")||!strcmp(name,"level")||
+           !strcmp(name,"anim")||!strcmp(name,"game");
+}
+static int sb_add_local(StackCompiler *c,const char *name) {
+    StackLocalLayout *l=&c->code.locals[c->fn];
+    if(stack_local_key(l,name)>=0)return 1;
+    if(l->count==l->capacity) {
+        int cap=l->capacity?l->capacity*2:4;
+        const char **fresh;
+        if(cap>SB_LOCAL_MISSING)return sb_error(c,"too many local keys");
+        fresh=realloc(l->names,(size_t)cap*sizeof(*fresh));
+        if(!fresh)return sb_error(c,"local key allocation failed");
+        l->names=fresh;l->capacity=cap;
+    }
+    l->names[l->count++]=name;
+    return 1;
+}
+static int sb_add_target(StackCompiler *c,int id) {
+    const GscProgram *g=c->ir;
+    while(id>=0 && id<g->expr_count && g->expr[id].kind==E_INDEX)id=g->expr[id].a;
+    return id<0 || id>=g->expr_count || g->expr[id].kind!=E_VAR || sb_add_local(c,g->expr[id].name);
+}
+static int sb_bind_locals(StackCompiler *c,const Func *f) {
+    int pc,k;
+    /* The parser rejects duplicate formals. Their key is their argument index. */
+    for(k=0;k<f->argc;k++){
+        if(!sb_add_local(c,f->params[k]))return 0;
+        if(sb_special_name(f->params[k])||strlen(f->params[k])>=sizeof(((Local*)0)->name))
+            c->code.locals[c->fn].special_formals|=1u<<k;
+    }
+    for(pc=f->start;pc<f->end;pc++) {
+        const Instr *i=&c->ir->code[pc];
+        int skip=developer_skip_region(c->ir,pc);
+        if(skip>pc){pc=skip-1;continue;}
+        if(i->kind==I_SET && !sb_add_local(c,i->name))return 0;
+        if((i->kind==I_GAME_SET||i->kind==I_MUTATE) && !sb_add_target(c,i->dest))return 0;
+        if(i->kind==I_FOR && i->dest>=0 && i->dest<c->ir->loop_count) {
+            const ForNode *loop=&c->ir->loops[i->dest];
+            if(!sb_add_target(c,loop->init_target)||!sb_add_target(c,loop->step_target))return 0;
+        }
+        if(i->kind==I_WAITER || (i->kind==I_METHOD &&
+           i->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_EVENT && i->receiver_event_target==ENTITY_EVENT_WAITTILL))
+            for(k=1;k<i->argc;k++)if(!sb_add_target(c,i->args[k]))return 0;
+    }
+    return 1;
+}
+
 static int sb_arguments(StackCompiler *c,const int *args,int argc,int depth) {
     if(argc<0 || argc>MAX_PARAMS)return sb_error(c,"invalid argument count");
     while(argc)if(!sb_expr(c,args[--argc],depth))return 0;
@@ -90,8 +142,23 @@ static int sb_expr(StackCompiler *c,int id,int depth) {
     if(depth>128)return sb_error(c,"expression nesting limit");
     e=&c->ir->expr[id];
     switch(e->kind) {
-      case E_NUMBER: case E_STRING: case E_RAW_STRING: case E_LOCALIZED_STRING:
-      case E_RAW_LOCALIZED_STRING: case E_VAR: case E_EMPTY_ARRAY: case E_FUNC_REF:
+      case E_VAR:
+        if(!sb_special_name(e->name)){
+            int key=stack_local_key(&c->code.locals[c->fn],e->name);
+            return sb_emit(c,SB_LOCAL,key<0?SB_LOCAL_MISSING:key);
+        }
+        return sb_emit(c,SB_ATOM,id);
+      case E_STRING: case E_LOCALIZED_STRING: {
+        const char *end=(const char *)memchr(e->name,0,sizeof(e->name));
+        uint32_t id;
+        if(!end)return sb_error(c,"unterminated string literal");
+        id=stack_string_intern(c->pool,e->name,(size_t)(end-e->name),0);
+        if(!id)return sb_error(c,"string literal allocation failed");
+        if(id>SB_MAX_WORDS)return sb_error(c,"string literal exceeds word range");
+        return sb_emit(c,e->kind==E_STRING?SB_STRING:SB_ISTRING,(int)id);
+      }
+      case E_NUMBER: case E_RAW_STRING: case E_RAW_LOCALIZED_STRING:
+      case E_EMPTY_ARRAY: case E_FUNC_REF:
       case E_ANIM_REF: case E_ANIMTREE_VALUE:
         return sb_emit(c,SB_ATOM,id);
       case E_UNARY: case E_CAST: case E_FIELD: case E_ISDEFINED:
@@ -163,6 +230,8 @@ static int sb_assign(StackCompiler *c,int lhs,int rhs,int op) {
         if(!sb_expr(c,rhs,0))return 0;
     } else if(!sb_emit(c,SB_ONE,0))return 0;
     if(op && (!sb_emit(c,SB_MUTATE,lhs) || !sb_word(c,(uint32_t)op)))return 0;
+    if(!count && !field && !sb_special_name(g->expr[root].name) && strlen(g->expr[root].name)<sizeof(((Local*)0)->name))
+        return sb_emit(c,SB_SET_LOCAL,stack_local_key(&c->code.locals[c->fn],g->expr[root].name));
     if(!count)return sb_emit(c,SB_STORE,root);
     return sb_emit(c,SB_STORE_PATH,root) &&
            sb_word(c,(uint32_t)count|(array_assignment_clear(g,rhs,op)?256u:0u));
@@ -268,7 +337,10 @@ static int sb_stmt(StackCompiler *c,int id,int end,StackControl *control,int *pe
     if(!sb_emit(c,SB_STMT,id))return 0;
     switch(i->kind) {
       case I_EMPTY:return 1;
-      case I_SET:return sb_expr(c,i->expr,0) && sb_emit(c,SB_SET,id);
+      case I_SET:
+        if(!sb_expr(c,i->expr,0))return 0;
+        if(sb_special_name(i->name)||strlen(i->name)>=sizeof(((Local*)0)->name))return sb_emit(c,SB_SET,id);
+        return sb_emit(c,SB_SET_LOCAL,stack_local_key(&c->code.locals[c->fn],i->name));
       case I_GAME_SET: case I_MUTATE:
         return sb_assign(c,i->dest,i->expr,i->kind==I_MUTATE?i->op:0);
       case I_WAIT:return sb_expr(c,i->expr,0) && sb_emit(c,SB_WAIT,id);
@@ -336,23 +408,25 @@ static int sb_block(StackCompiler *c,int start,int end,StackControl *control) {
 
 /* Publish only a completely compiled program. Leave an existing image intact
  * on failure so its dependent runtime can still unwind normally. */
-static int stack_compile(const GscProgram *g,StackProgram *out,char *error,size_t error_size) {
+static int stack_compile(const GscProgram *g,StackProgram *out,StackStrings *pool,char *error,size_t error_size) {
     StackCompiler c={0};
     int fn,ok=0;
-    c.ir=g; c.error=error; c.error_size=error_size; c.fn=-1;
+    c.ir=g; c.pool=pool; c.error=error; c.error_size=error_size; c.fn=-1;
     if(!g || !out || !g->linked)return sb_error(&c,"requires a linked program");
     c.labels=malloc(((size_t)g->code_count+1)*sizeof(*c.labels));
     c.branches=malloc(((size_t)g->code_count+1)*sizeof(*c.branches));
     c.code.entry=calloc((size_t)g->func_count+1,sizeof(*c.code.entry));
-    if(!c.labels || !c.branches || !c.code.entry) {
+    c.code.locals=calloc((size_t)g->func_count+1,sizeof(*c.code.locals));
+    if(!c.labels || !c.branches || !c.code.entry || !c.code.locals) {
         sb_error(&c,"function/branch table allocation failed");
         goto finish;
     }
+    c.code.function_count=g->func_count;
     for(fn=0;fn<g->func_count;fn++) {
         const Func *f=&g->funcs[fn];
         c.fn=fn;
         c.code.entry[fn]=c.code.count;
-        if(!sb_block(&c,f->start,f->end,NULL) || !sb_emit(&c,SB_RETURN,0))goto finish;
+        if(!sb_bind_locals(&c,f) || !sb_block(&c,f->start,f->end,NULL) || !sb_emit(&c,SB_RETURN,0))goto finish;
     }
     c.code.entry[g->func_count]=c.code.count;
     stack_code_free(out);

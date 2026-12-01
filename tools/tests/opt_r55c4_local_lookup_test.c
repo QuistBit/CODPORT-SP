@@ -32,10 +32,10 @@ int main(void){
   before=f;
   for(dir=0;dir<2;dir++){
    comparisons=0;a=reference(&f,name,dir);old_calls+=comparisons;
-   comparisons=0;b=frame_local_find55(&f,name,dir);new_calls+=comparisons;
+   comparisons=0;b=frame_classic_find55(f.locals,f.local_count,name,dir);new_calls+=comparisons;
    assert(a==b&&!memcmp(&before,&f,sizeof(f)));if(a>=0)++hit;else ++miss;
   }
  }
- {Frame f={0};f.local_count=3;strcpy(f.locals[0].name,"same");strcpy(f.locals[1].name,"same");strcpy(f.locals[2].name,"same");assert(frame_local_find55(&f,"same",0)==0&&frame_local_find55(&f,"same",1)==2);}
+ {Frame f={0};f.local_count=3;strcpy(f.locals[0].name,"same");strcpy(f.locals[1].name,"same");strcpy(f.locals[2].name,"same");assert(frame_classic_find55(f.locals,f.local_count,"same",0)==0&&frame_classic_find55(f.locals,f.local_count,"same",1)==2);}
  assert(hit&&miss&&new_calls<old_calls);printf("R55C4 PASS: 400000 lookups hits=%u misses=%u strcmp=%llu -> %llu\n",hit,miss,(unsigned long long)old_calls,(unsigned long long)new_calls);return 0;
 }

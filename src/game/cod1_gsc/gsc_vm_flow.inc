@@ -164,7 +164,7 @@ static int flow_switch_select(GscRuntime *r,Frame *f,int owner,const Value *sele
     }
     if(matched<0)matched=node->default_case;
     if(matched<0||r->program->cases[matched].body_start==control.end){f->pc=control.end;return 1;}
-    f->loops[f->loop_count++]=control;f->pc=r->program->cases[matched].body_start;return 1;
+    f->classic->loops[f->loop_count++]=control;f->pc=r->program->cases[matched].body_start;return 1;
 }
 static int flow_for_step(GscRuntime *r,Task *task,Frame *f,const FlowLoop *loop,int *budget) {
     const ForNode *node=&r->program->loops[loop->index];int line=node->line;
@@ -193,10 +193,10 @@ static int flow_loop_begin(GscRuntime *r,Task *task,Frame *f,int owner,
        !flow_condition(r,task,f,loop.cond,instruction->line,budget,&passes))return 0;
     if(task->status==TASK_DEAD)return 1;
     if(!passes){f->pc=loop.end;return 1;}
-    f->loops[f->loop_count++]=loop;f->pc=loop.start;return 1;
+    f->classic->loops[f->loop_count++]=loop;f->pc=loop.start;return 1;
 }
 static int flow_loop_boundary(GscRuntime *r,Task *task,Frame *f,int *budget) {
-    FlowLoop loop=f->loops[f->loop_count-1];int passes=1;
+    FlowLoop loop=f->classic->loops[f->loop_count-1];int passes=1;
     int line=r->program->code[loop.owner].line;
     if(loop.kind==I_SWITCH){f->loop_count--;f->pc=loop.end;return 1;}
     if(loop.kind==I_FOR&&!flow_for_step(r,task,f,&loop,budget))return 0;
@@ -209,10 +209,10 @@ static int flow_loop_boundary(GscRuntime *r,Task *task,Frame *f,int *budget) {
 }
 static int flow_transfer(GscRuntime *r,Frame *f,const Instr *instruction) {
     int n;
-    for(n=f->loop_count-1;n>=0;n--)if(f->loops[n].owner==instruction->target) {
-        if(instruction->kind==I_CONTINUE&&f->loops[n].kind==I_SWITCH)
+    for(n=f->loop_count-1;n>=0;n--)if(f->classic->loops[n].owner==instruction->target) {
+        if(instruction->kind==I_CONTINUE&&f->classic->loops[n].kind==I_SWITCH)
             return rfail(r,instruction->line,"continue cannot target a switch");
-        f->pc=f->loops[n].end;
+        f->pc=f->classic->loops[n].end;
         f->loop_count=instruction->kind==I_BREAK?n:n+1;
         return 1;
     }

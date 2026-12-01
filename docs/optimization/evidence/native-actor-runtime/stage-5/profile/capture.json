@@ -1,0 +1,49 @@
+{
+  "input_sha256": "a69766987c189597d3b3e8474d8b6e8f53942560f9f4324c3b351a167b13b334",
+  "log_sha256": "95ef1828d59e9edc8ee1698d91f0392916353f449f7f3900f4bad96cad8d79c4",
+  "flags": {
+    "shared_dobj": 0,
+    "shared_compare": 0,
+    "native_dobj": 1,
+    "native_xanim": 1,
+    "shared_render": 0,
+    "debug_move": 2,
+    "mode": "visual",
+    "route": "full",
+    "modules": {
+      "cgamex86.dll": "b99c7a97014817ea4c52cb0dda7130612c45af5468c10c9d00afe60c7b77725a",
+      "qagamex86.dll": "cc0b2ebdc801229b329b27a1a3d3435e9d2707b341683d8cc4ca95224a5b78cc",
+      "uix86.dll": "bc508e1dde6fb532e9f45a596332961c61a4f80a8a1276b110c76cd64031f2be",
+      "WolfSP.exe": "d21045c45735a0e14c67a2baf59361ef35dfbc13ad4b0713155cb3d3cbe09080"
+    },
+    "g_cod1GscStackVm": 1
+  },
+  "profile": {
+    "replacement": "src/game/cod1_gsc/gsc_fixture.c",
+    "stock_obj": "572c3100094b5daa9b4a25626d39dd6df817795433fda9ecd510f986161d5305",
+    "diagnostic_obj": "6d526b515faa1f03effe08bae6b10049571f726c4a12636e869369a43d3c2739",
+    "sampling": "generation % 8 == 0",
+    "scope_groups": {
+      "RUN": "run_task_stack",
+      "CALL": "stack_call stack_global_value stack_method_values",
+      "NATIVE": "invoke_builtin_statement hud_method_invoke",
+      "EVENT": "stack_event_values stack_deliver_event",
+      "GC": "array_collect_at_boundary",
+      "COW": "r238_array_cow_commit",
+      "INTERN": "stack_string_intern stack_string_release",
+      "FRAME": "push_frame_core frame_release",
+      "LOCAL": "stack_local_slot stack_assign_cell frame_local_read frame_local_store",
+      "VALUE": "stack_value_read stack_value_pack stack_value_copy",
+      "PHASE": "r237_frame_phase_slice53"
+    },
+    "profiler_source": "c7f4fadabe0461ff0ab23aae0123863154d0c22541aa028a1c6896a010e5acaf",
+    "generator": "496f05e23985f4965f001e86bd40345aa7dbe4aeb4c77b86e95b9fde0f3daedf",
+    "stock_game": "d46321dbcfbff32901e82ef91adf42088a1f93780c09a32cca964ec6988c60cb"
+  },
+  "diagnostic_modules": {
+    "cgamex86.dll": "b99c7a97014817ea4c52cb0dda7130612c45af5468c10c9d00afe60c7b77725a",
+    "qagamex86.dll": "cc0b2ebdc801229b329b27a1a3d3435e9d2707b341683d8cc4ca95224a5b78cc",
+    "uix86.dll": "bc508e1dde6fb532e9f45a596332961c61a4f80a8a1276b110c76cd64031f2be",
+    "WolfSP.exe": "d21045c45735a0e14c67a2baf59361ef35dfbc13ad4b0713155cb3d3cbe09080"
+  }
+}

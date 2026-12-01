@@ -5,8 +5,10 @@
 #include "../../qcommon/cod1_exact_bytes_r242.h"
 #include "gsc_vm_cohort_storage.inc"
 enum {PLACED_COHORT_READY=1,PLACED_COHORT_AITYPED,PLACED_COHORT_BUSY,PLACED_COHORT_FAILED,PLACED_COHORT_POST,PLACED_COHORT_LATE,PLACED_COHORT_LATE_DONE};
+typedef struct {void *bytes;size_t size;int held;} PlacedFrameImage;
 typedef struct {int slot;Task*allocation;unsigned char*task_bytes;unsigned char*results_bytes;
- StackTask *stack_state; Value *operands;
+ StackTask *stack_state; StackValue *operands; int operands_held;
+ PlacedFrameImage frames[MAX_FRAMES];
 } PlacedCohortMember;
 struct PlacedCohortWitness {
  int phase,count,checking,now,bucket,cadence,frame_open,frame_target,start_draining,frame_budget,late_call;
@@ -21,17 +23,75 @@ struct PlacedCohortPost {
  GscEntityExecutionCertificate certificate;GscPlacedCohortPostHost host;
  const GscPlacedCohortPostHost*input;const void*authority;
 };
-static void placed_cohort_free(GscRuntime*r,PlacedCohortWitness*w){int n;if(!w)return;
+/* A byte image alone cannot witness string identity. An atom slot can be
+ * reused between two callbacks. Hold a reference for each active string
+ * in the image, including suspended operands above a caller's base. */
+static int placed_copy_cells(StackStrings *pool,StackValue *to,const StackValue *from,int count,int *held){
+ int i;
+ for(i=0;i<count;i++){
+  memset(to+i,0,sizeof(*to));
+  if(!stack_value_copy(pool,to+i,from+i))return 0;
+  ++*held;
+ }
+ return 1;
+}
+static void placed_release_cells(StackStrings *pool,StackValue *cells,int count){
+ int i;for(i=0;i<count;i++)stack_value_clear(pool,cells+i);
+}
+static void placed_cohort_free(GscRuntime*r,PlacedCohortWitness*w){int n,f;if(!w)return;
  placed_cohort_free(r,w->pending);w->pending=NULL;cohort_storage_free(r,w->storage);w->storage=NULL;
- for(n=0;n<w->count;n++){GSC_RUNTIME_FREE(w->members[n].task_bytes);GSC_RUNTIME_FREE(w->members[n].results_bytes);
-  GSC_RUNTIME_FREE(w->members[n].stack_state); GSC_RUNTIME_FREE(w->members[n].operands);}
+ for(n=0;n<w->count;n++){PlacedCohortMember *m=w->members+n;
+  for(f=0;f<MAX_FRAMES;f++){
+   PlacedFrameImage *image=m->frames+f;
+   if(image->held)placed_release_cells(&r->stack_strings,((StackLocalFrame*)image->bytes)->values,image->held);
+   GSC_RUNTIME_FREE(image->bytes);
+  }
+  placed_release_cells(&r->stack_strings,m->operands,m->operands_held);
+  GSC_RUNTIME_FREE(m->task_bytes);GSC_RUNTIME_FREE(m->results_bytes);
+  GSC_RUNTIME_FREE(m->stack_state);GSC_RUNTIME_FREE(m->operands);}
  GSC_RUNTIME_FREE(w->members);GSC_RUNTIME_FREE(w);
 }
 static int placed_cohort_destructing(GscRuntime*r){
  if(r->placed_cohort_post||(r->placed_cohort&&(r->placed_cohort->phase==PLACED_COHORT_BUSY||r->placed_cohort->phase==PLACED_COHORT_LATE))){
   rfail(r,0,"placed cohort runtime destruction during transaction");return 1;}return 0;
 }
-static int placed_cohort_witness_private(const PlacedCohortWitness*w,const void*p,size_t size){int n;
+/* Conservative address envelope of every frame/operand allocation ever
+ * attached to this runtime. Actual ownership in its holes is determined
+ * from live pointers. No allocator/generation callbacks occur here. */
+static void stack_owners_track(GscRuntime*r,const void*p,size_t bytes){
+ uintptr_t start=(uintptr_t)p,end;
+ if(!start||!bytes)return;
+ end=bytes-1>UINTPTR_MAX-start?UINTPTR_MAX:start+bytes-1;
+ if(!r->stack_owners_lo||start<r->stack_owners_lo)r->stack_owners_lo=start;
+ if(end>r->stack_owners_hi)r->stack_owners_hi=end;
+}
+/* A retired task can still have frame storage pinned by a synchronous host
+ * callback. These frames remain private until the actual teardown. */
+static int placed_owned_depth(const Task *t){
+ return t->depth>t->retired_depth?t->depth:t->retired_depth;
+}
+static int stack_frame_owners_private(const GscRuntime*r,const void*p,size_t size){
+ uintptr_t start=(uintptr_t)p;int n,f;
+ if(!p||!size)return 0;
+ if(stack_strings_private(&r->stack_strings,p,size))return 1;
+ if(start>UINTPTR_MAX-size)return 1;
+ if(!r->stack_owners_lo||start>r->stack_owners_hi||
+    (start<r->stack_owners_lo&&size<=r->stack_owners_lo-start))return 0;
+ for(n=0;n<r->task_count;n++){
+  const Task *t=task_at(r,n);int owned;
+  if(!t)continue;
+  owned=placed_owned_depth(t);if(owned<0||owned>MAX_FRAMES)return 1;
+  if(t->stack&&(Cod1ModelStringOverlap(p,size,t->stack,sizeof(*t->stack))||
+      Cod1ModelStringOverlap(p,size,t->stack->values,(size_t)t->stack->capacity*sizeof(*t->stack->values))))return 1;
+  for(f=0;f<owned;f++){
+   const Frame *frame=t->frames+f;
+   if(frame->compact&&Cod1ModelStringOverlap(p,size,frame->compact,stack_local_frame_bytes(frame)))return 1;
+   if(frame->classic&&Cod1ModelStringOverlap(p,size,frame->classic,sizeof(*frame->classic)))return 1;
+  }
+ }
+ return 0;
+}
+static int placed_cohort_witness_private(const PlacedCohortWitness*w,const void*p,size_t size){int n,f;
  if(!w)return 0;if(cohort_storage_private(w->storage,p,size)||Cod1ModelStringOverlap(p,size,w,sizeof(*w))||
   Cod1ModelStringOverlap(p,size,w->members,(size_t)w->count*sizeof(*w->members)))return 1;
  for(n=0;n<w->count;n++)if(Cod1ModelStringOverlap(p,size,w->members[n].allocation,sizeof(Task))||
@@ -39,10 +99,20 @@ static int placed_cohort_witness_private(const PlacedCohortWitness*w,const void*
   (w->members[n].stack_state &&
    (Cod1ModelStringOverlap(p,size,w->members[n].stack_state,sizeof(StackTask)) ||
     Cod1ModelStringOverlap(p,size,((const Task*)w->members[n].task_bytes)->stack,sizeof(StackTask)) ||
-    Cod1ModelStringOverlap(p,size,w->members[n].stack_state->values,(size_t)w->members[n].stack_state->capacity*sizeof(Value)) ||
-    Cod1ModelStringOverlap(p,size,w->members[n].operands,(size_t)w->members[n].stack_state->count*sizeof(Value)))) ||
+    Cod1ModelStringOverlap(p,size,w->members[n].stack_state->values,(size_t)w->members[n].stack_state->capacity*sizeof(StackValue)) ||
+    Cod1ModelStringOverlap(p,size,w->members[n].operands,(size_t)w->members[n].stack_state->count*sizeof(StackValue)))) ||
   Cod1ModelStringOverlap(p,size,w->members[n].task_bytes,sizeof(Task))||
   (w->members[n].results_bytes&&Cod1ModelStringOverlap(p,size,w->members[n].results_bytes,sizeof(ResultsTask))))return 1;
+ for(n=0;n<w->count;n++){
+  const PlacedCohortMember *m=w->members+n;const Task *saved=(const Task*)m->task_bytes;
+  if(!saved)continue;
+  for(f=0;f<placed_owned_depth(saved);f++){
+   const Frame *frame=saved->frames+f;const PlacedFrameImage *image=m->frames+f;
+   const void *previous=frame->compact?(const void*)frame->compact:(const void*)frame->classic;
+   if(Cod1ModelStringOverlap(p,size,image->bytes,image->size)||
+      Cod1ModelStringOverlap(p,size,previous,image->size))return 1;
+  }
+ }
  return placed_cohort_witness_private(w->pending,p,size);
 }
 static int placed_cohort_private(const GscRuntime*r,const void*p,size_t size){return r&&
@@ -59,6 +129,21 @@ static void placed_cohort_clock(GscRuntime*r,PlacedCohortWitness*w){
  w->frame_open=r->r237_frame_open;w->frame_target=r->r237_frame_target_ms;w->start_draining=r->r237_start_draining;w->frame_budget=r->r237_frame_budget;
  w->anim_map=r->anim_data;
 }
+static int placed_frame_snapshot(GscRuntime *r,const Frame *frame,PlacedFrameImage *image){
+ const void *allocation;
+ if(!!frame->compact==!!frame->classic||frame->local_count<0||frame->local_count>MAX_LOCALS)return 0;
+ if(frame->compact){
+  if(!frame->compact->layout||frame->local_count>frame->compact->layout->count||
+     frame->compact->strings!=&r->stack_strings)return 0;
+  allocation=frame->compact;image->size=stack_local_frame_bytes(frame);
+ }
+ else{allocation=frame->classic;image->size=sizeof(*frame->classic);}
+ if(!image->size)return 0;
+ image->bytes=GSC_RUNTIME_CALLOC(1,image->size);if(!image->bytes)return 0;
+ memcpy(image->bytes,allocation,image->size);
+ return !frame->compact||placed_copy_cells(&r->stack_strings,((StackLocalFrame*)image->bytes)->values,
+                                        frame->compact->values,frame->local_count,&image->held);
+}
 /* No foreign callbacks here. Compare Task first; a retired task may have freed
  * its Results allocation. Never dereference a saved Results pointer. */
 static int placed_cohort_same(GscRuntime*r,const PlacedCohortWitness*w,int extras,int births){int n,k,live=0;
@@ -72,8 +157,16 @@ static int placed_cohort_same(GscRuntime*r,const PlacedCohortWitness*w,int extra
  for(n=0;n<w->count;n++){const PlacedCohortMember*m=&w->members[n];Task*t;
   if(m->slot<0||m->slot>=r->task_count||(t=task_at(r,m->slot))!=m->allocation||!t||
    !R242ExactATRBytesEqual(t,m->task_bytes,sizeof(*t))||t->status==TASK_DEAD)return 0;
+  /* The task header includes the allocation generation and pointer for each
+   * frame. A cancelled, popped or reused frame cannot reach this dereference. */
+  for(k=0;k<placed_owned_depth(t);k++){
+   const Frame *frame=t->frames+k;const PlacedFrameImage *image=m->frames+k;
+   if(frame->compact&&frame->compact->layout!=((const StackLocalFrame*)image->bytes)->layout)return 0;
+   if(!R242ExactATRBytesEqual(frame->compact?(const void*)frame->compact:(const void*)frame->classic,
+                              image->bytes,image->size))return 0;
+  }
   if(t->stack && (!m->stack_state || memcmp(t->stack,m->stack_state,sizeof(*t->stack)) ||
-     (t->stack->count && memcmp(t->stack->values,m->operands,(size_t)t->stack->count*sizeof(Value)))))return 0;
+     (t->stack->count && memcmp(t->stack->values,m->operands,(size_t)t->stack->count*sizeof(*m->operands)))))return 0;
   if(t->results&&(!m->results_bytes||!R242ExactATRBytesEqual(t->results,m->results_bytes,sizeof(*t->results))))return 0;
  }
  /* Snapshot members are appended in slot order. Every one was just
@@ -85,14 +178,18 @@ static int placed_cohort_same(GscRuntime*r,const PlacedCohortWitness*w,int extra
  return extras?live>=w->count:live==w->count;
 }
 static PlacedCohortWitness*placed_cohort_snapshot(GscRuntime*r,uint64_t owner,uint32_t row,const GscEntityExecutionCertificate*c,const GscMapExecutionCertificate*map){
- PlacedCohortWitness*w;int n,k=0,count=gsc_active_threads(r);
+ PlacedCohortWitness*w;int n,f,k=0,count=gsc_active_threads(r);
  if(count<0||count>GSC_LIFETIME_TASK_CAPACITY||r->next_serial==UINT64_MAX)return NULL;
  w=GSC_RUNTIME_CALLOC(1,sizeof(*w));if(!w)return NULL;w->count=count;w->owner=owner;w->row=row;w->entity=c->owner;w->certificate=*c;w->map=*map;
  placed_cohort_clock(r,w);
  if(count){w->members=GSC_RUNTIME_CALLOC((size_t)count,sizeof(*w->members));if(!w->members){w->count=0;placed_cohort_free(r,w);return NULL;}}
  for(n=0;n<r->task_count;n++){Task*t=task_at(r,n);PlacedCohortMember*m;if(t->status==TASK_DEAD)continue;
-  if(k>=count)goto fail;m=&w->members[k++];m->slot=n;m->allocation=t;m->task_bytes=GSC_RUNTIME_CALLOC(1,sizeof(*t));if(!m->task_bytes)goto fail;
+  if(k>=count||t->depth<0||t->retired_depth<0||placed_owned_depth(t)>MAX_FRAMES)goto fail;m=&w->members[k++];m->slot=n;m->allocation=t;m->task_bytes=GSC_RUNTIME_CALLOC(1,sizeof(*t));if(!m->task_bytes)goto fail;
+  memcpy(m->task_bytes,t,sizeof(*t));
+  for(f=0;f<placed_owned_depth(t);f++)if(!placed_frame_snapshot(r,t->frames+f,m->frames+f))goto fail;
   if(t->stack){
+   if(t->stack->count<0||t->stack->count>t->stack->capacity||
+      (t->stack->count&&(!t->stack->values||t->stack->strings!=&r->stack_strings)))goto fail;
    m->stack_state=GSC_RUNTIME_CALLOC(1,sizeof(*m->stack_state));
    if(!m->stack_state)goto fail;
    *m->stack_state=*t->stack;
@@ -100,10 +197,10 @@ static PlacedCohortWitness*placed_cohort_snapshot(GscRuntime*r,uint64_t owner,ui
     size_t count=(size_t)t->stack->count;
     m->operands=GSC_RUNTIME_CALLOC(count,sizeof(*m->operands));
     if(!m->operands)goto fail;
-    memcpy(m->operands,t->stack->values,count*sizeof(*m->operands));
+    if(!placed_copy_cells(&r->stack_strings,m->operands,t->stack->values,(int)count,&m->operands_held))goto fail;
    }
   }
-  memcpy(m->task_bytes,t,sizeof(*t));if(t->results){m->results_bytes=GSC_RUNTIME_CALLOC(1,sizeof(*t->results));if(!m->results_bytes)goto fail;memcpy(m->results_bytes,t->results,sizeof(*t->results));}
+  if(t->results){m->results_bytes=GSC_RUNTIME_CALLOC(1,sizeof(*t->results));if(!m->results_bytes)goto fail;memcpy(m->results_bytes,t->results,sizeof(*t->results));}
  }
  if(k!=count||!placed_cohort_same(r,w,0,1))goto fail;return w;
 fail:placed_cohort_free(r,w);return NULL;

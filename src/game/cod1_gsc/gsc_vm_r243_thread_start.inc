@@ -118,7 +118,7 @@ child_done:
  else if(child->context_retired&&child->status==TASK_DEAD)ok=1;
  else if(ok&&child->status!=TASK_DEAD&&child->status!=TASK_SLEEP&&child->status!=TASK_EVENT)
   ok=rfail(r,line,"R243 child did not reach a continuation boundary");
- if(!ok&&!child->context_retired){child->status=TASK_DEAD;child->depth=0;}
+ if(!ok&&!child->context_retired){child->status=TASK_DEAD;task_retire_frames(child);}
  if(child->status==TASK_DEAD||!ran)task_results_clear(child);
  --child->host_entry_pins;
 done:

@@ -32,7 +32,7 @@ static int r243_pop_normal_frame(GscRuntime*r,Task*t,int line){
  if(r->r243s_profile.enabled){
   if(!r243s_profile_current(r))return rfail(r,line,"staged profile identity changed");
   if(f->fn==r->r243s_profile.descriptor->init_fn)return r243s_pop_original_init_frame(r,t,line);
-  f->loop_count=0;--t->depth;return 1;
+  frame_release(f);--t->depth;return 1;
  }
 
  /* The dynamic spawn factory executes its original native postinit exactly
@@ -40,11 +40,11 @@ static int r243_pop_normal_frame(GscRuntime*r,Task*t,int line){
  if(r->factory_init_entry && t->serial==r->factory_init_serial && t->depth==1 &&
     f->self.kind==V_ENTITY && state_ref_equal(&f->self.entity,&r->actor_spawn_issued.owner) &&
     !strcmp(r->program->modules[fn->module],"animscripts/init")&&!strcmp(fn->name,"main")){
-  f->loop_count=0;--t->depth;return 1;
+  frame_release(f);--t->depth;return 1;
  }
  if(placed_return_matches(r,t,f->fn))return placed_return_pop(r,t,line);
  if(!r->r243_controller_enabled||strcmp(r->program->modules[fn->module],"animscripts/init")||strcmp(fn->name,"main")){
-  f->loop_count=0;--t->depth;return 1;
+  frame_release(f);--t->depth;return 1;
  }
  if(r->r243_controller_callback_busy||r->entity_method_busy||r->entity_field_busy||
     r->entity_prepare_busy||r->entity_certificate_busy||!r->execution_budget||t->host_entry_pins==UINT_MAX)
@@ -60,7 +60,7 @@ static int r243_pop_normal_frame(GscRuntime*r,Task*t,int line){
  l.q.task_serial=l.serial;l.q.now_ms=l.now;
  /* The frame is really gone before any postinit callback. A later refusal
   * retains that committed return and any genuine native prefix. */
- f->loop_count=0;--t->depth;l.depth=t->depth;r->r243_controller_callback_busy=1;
+ frame_release(f);--t->depth;l.depth=t->depth;r->r243_controller_callback_busy=1;
  error[0]=0;
  if(!r243_init_return_current(&l))goto retired;
  ok=l.host.init_return(l.host.user,&l.q,error,sizeof(error),r243_init_return_current,&l);error[sizeof(error)-1]=0;

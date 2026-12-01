@@ -78,7 +78,7 @@ static int results_readonly_path(GscRuntime *r,Task *task,int frame,const Result
             root=&r->game_array_root;
         }else{
             k=frame_local_find55(f,e->name,1);
-            if(k>=0)root=&f->locals[k].value;
+            if(k>=0)root=&f->classic->locals[k].value;
         }
     }else{
         index=state_field_index(r,&p->path.owner,e->name);
@@ -164,7 +164,7 @@ static int results_guard_read(GscRuntime *r,Task *task,int line,int *nativeRead)
                     if(!game_array_read(r,line,&root))return 0;
                 } else {
                     k=frame_local_find55(f,e->name,1);
-                    if(k>=0)root=f->locals[k].value;
+                    if(k>=0)root=f->classic->locals[k].value;
                 }
             } else {
                 int field=state_field_index(r,&p->path.owner,e->name);
@@ -899,7 +899,7 @@ static int results_condition(GscRuntime *r,const Value *value,int line,int *pass
 static int results_loop(GscRuntime *r,Task *task,Frame *f,ResultsPending *p,int line,int *budget,int entryChecked) {
     const GscProgram *g=r->program;int status,passes=1;
     if(p->stage==0) {
-        if(p->boundary)p->loop=f->loops[f->loop_count-1];
+        if(p->boundary)p->loop=f->classic->loops[f->loop_count-1];
         else if(!flow_loop_record(g,p->instruction,&p->loop)||f->loop_count>=MAX_CONTROL_DEPTH)
             return rfail(r,line,"invalid loop context");
         p->stage=1;
@@ -936,7 +936,7 @@ static int results_loop(GscRuntime *r,Task *task,Frame *f,ResultsPending *p,int 
             if(!results_condition(r,&p->value,line,&passes))return 0;
         }
         if(passes) {
-            if(!p->boundary)f->loops[f->loop_count++]=p->loop;
+            if(!p->boundary)f->classic->loops[f->loop_count++]=p->loop;
             f->pc=p->loop.start;
         } else {
             if(p->boundary)f->loop_count--;
@@ -977,9 +977,9 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                 if(r->array_next_entry_scan>=GSC_ARRAY_ENTRY_CAPACITY-GSC_ARRAY_CONTAINER_CAPACITY)
                     r->array_next_entry_scan=GSC_ARRAY_ENTRY_CAPACITY-GSC_ARRAY_CONTAINER_CAPACITY;
             }
-            if(f->loop_count&&f->pc>=f->loops[f->loop_count-1].end) {
-                if(f->pc>f->loops[f->loop_count-1].end)return rfail(r,0,"escaped active loop body");
-                p->active=1;p->boundary=1;p->instruction=f->loops[f->loop_count-1].owner;
+            if(f->loop_count&&f->pc>=f->classic->loops[f->loop_count-1].end) {
+                if(f->pc>f->classic->loops[f->loop_count-1].end)return rfail(r,0,"escaped active loop body");
+                p->active=1;p->boundary=1;p->instruction=f->classic->loops[f->loop_count-1].owner;
             } else if(f->pc>=fun->end) {
                 Value undefined;memset(&undefined,0,sizeof(undefined));
                 if(!results_return(r,task,&undefined,0))return 0;

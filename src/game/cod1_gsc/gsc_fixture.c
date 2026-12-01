@@ -226,17 +226,31 @@ typedef struct { int kind, integer; float number; int integer_exact; int32_t int
                  float vector[3]; GscEntityRef entity; GscNodeRef node; GscVehicleNodeRef vehicle_node; GscHudElemRef hud; uint32_t array; FunctionIdentity function;
                  uint32_t object; uint64_t object_token; } Value;
 #include "gsc_stack_code.h"
+#include "gsc_stack_value.h"
 #include "gsc_stack_runtime.h"
 typedef struct { char name[64]; Value value; } Local;
 typedef struct { int owner, kind, index, start, end, cond; } FlowLoop;
-typedef struct { int fn, pc, local_count; Value self; Local locals[MAX_LOCALS];
-                 int loop_count; FlowLoop loops[MAX_CONTROL_DEPTH]; } Frame;
+typedef struct { Local locals[MAX_LOCALS]; FlowLoop loops[MAX_CONTROL_DEPTH]; } ClassicFrameStorage;
+typedef struct {
+    const StackLocalLayout *layout;
+    StackStrings *strings;
+    unsigned char *slots; /* points past the aligned cells into this same allocation */
+    StackValue values[];
+} StackLocalFrame;
+typedef struct {
+    int fn, pc, local_count, loop_count;
+    uint64_t allocation;
+    Value self;
+    ClassicFrameStorage *classic;
+    StackLocalFrame *compact;
+} Frame;
 #include "gsc_vm_local_lookup55.inc"
+#include "gsc_stack_locals.inc"
 enum { TASK_READY, TASK_SLEEP, TASK_EVENT, TASK_DEAD };
 enum { EVENT_LEVEL=0, EVENT_ENTITY, EVENT_STRUCT };
 typedef struct ResultsTask ResultsTask;
 typedef struct { int scope;uint32_t struct_id;GscEntityRef owner;char event[128]; } EndonSubscription;
-typedef struct { int status, depth, wake_ms,cadence_event_resume; uint64_t serial; int r237_enqueued; uint64_t r237_insertion,r243_time_root_incarnation; char event[128];
+typedef struct { int status, depth, retired_depth, wake_ms,cadence_event_resume; uint64_t serial,frame_sequence; int r237_enqueued; uint64_t r237_insertion,r243_time_root_incarnation; char event[128];
                  int event_scope; uint32_t event_struct_id; GscEntityRef event_owner; Value initial_self;
                  unsigned host_entry_pins,retained_owner_refs; int context_retired;
                  GscEntityExecutionCertificate certificate;
@@ -283,7 +297,7 @@ static int move_delta_private(const void*,size_t);
 static int r243_animtime_vm_private(const void*,size_t);
 static int r243_command_vm_private(const void*,size_t);
 static int r243_critical_vm_private(const void*,size_t);
-struct GscRuntime { StackProgram stack_program; GscDeveloperScriptSelection developer_admission;int developer_admitted; uint64_t node_script_cache;unsigned node_script_count;struct {char name[64];FunctionIdentity identity;} node_scripts[GSC_NODE_SCRIPT_CAPACITY]; R243AnimTimeHost animtime_host;int animtime_enabled,animtime_busy; R243StanceHost stance_host;int stance_enabled,stance_busy;R243MoveDeltaHost move_delta;int move_delta_enabled,move_delta_busy; R243ActorFloatHost actor_float_host;int actor_float_enabled,actor_float_busy;unsigned actor_float_mask; R243SProfile r243s_profile; const GscProgram *program; GscFogCallback fog; void *user;
+struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; uintptr_t stack_owners_lo, stack_owners_hi; GscDeveloperScriptSelection developer_admission;int developer_admitted; uint64_t node_script_cache;unsigned node_script_count;struct {char name[64];FunctionIdentity identity;} node_scripts[GSC_NODE_SCRIPT_CAPACITY]; R243AnimTimeHost animtime_host;int animtime_enabled,animtime_busy; R243StanceHost stance_host;int stance_enabled,stance_busy;R243MoveDeltaHost move_delta;int move_delta_enabled,move_delta_busy; R243ActorFloatHost actor_float_host;int actor_float_enabled,actor_float_busy;unsigned actor_float_mask; R243SProfile r243s_profile; const GscProgram *program; GscFogCallback fog; void *user;
                     int endon_enabled,waittillmatch_enabled,owned_wait_delivery_enabled;
                     int started, advancing, now_ms, task_count; uint64_t next_serial;
                     int bootstrap_started,bootstrap_returned,configured_main_attempted;
@@ -429,6 +443,8 @@ enum { B_STATEMENT, B_EXPRESSION };
 enum { B_RET_VOID=-1, B_EFFECT_PURE, B_EFFECT_EXP_FOG, B_EFFECT_CULL_FOG };
 #define B_VALUE(kind) (1u << (kind))
 static int rfail(GscRuntime*,int,const char*,...);
+#include "gsc_stack_value.inc"
+#include "gsc_vm_frame_storage.inc"
 static void configured_precache_close(GscRuntime*);
 static int Cod1ModelStringOverlap(const void *,size_t,const void *,size_t);
 static int entity_ref_equal(const GscEntityRef *,const GscEntityRef *);
@@ -440,6 +456,8 @@ static int actor_animation_binding(GscRuntime *,const Value *,int,GscAnimationLe
 #endif
 /* Includes unused allocated cells: moving state to heap must not turn private
  * VM memory into legal host output/error storage. Allocator reentry poisons. */
+static void stack_owners_track(GscRuntime*,const void*,size_t);
+static int stack_frame_owners_private(const GscRuntime*,const void*,size_t);
 static GSC_STATE_INLINE int runtime_private_overlap(const GscRuntime*r,const void*p,size_t bytes){
  if(!r||!bytes)return 0;
  if(r->state_arena_busy){rfail((GscRuntime*)r,0,"state arena allocator reentered");return 1;}
@@ -449,7 +467,8 @@ static GSC_STATE_INLINE int runtime_private_overlap(const GscRuntime*r,const voi
   (r->extra_tasks && Cod1ModelStringOverlap(p,bytes,r->extra_tasks,(size_t)r->extra_capacity*sizeof(*r->extra_tasks)))||
   (r->state_fields&&Cod1ModelStringOverlap(p,bytes,r->state_fields,(size_t)r->state_field_capacity*sizeof(*r->state_fields)))||
   (r->state_scratch&&Cod1ModelStringOverlap(p,bytes,r->state_scratch,r->state_scratch_bytes))||
-  (r->r329_cow_scratch&&Cod1ModelStringOverlap(p,bytes,r->r329_cow_scratch,r->r329_cow_scratch_bytes));
+  (r->r329_cow_scratch&&Cod1ModelStringOverlap(p,bytes,r->r329_cow_scratch,r->r329_cow_scratch_bytes))||
+  stack_frame_owners_private(r,p,bytes);
 }
 struct Builtin {
     const char *name;
@@ -5117,7 +5136,7 @@ static int eval_inner(GscRuntime *r,Frame *f,int index,int depth,Value *out,int 
         if(game_array_selected(r,e->name))return game_array_read(r,line,out);
         k=frame_local_find55(f,e->name,1);
         if(k>=0){
-            *out=f->locals[k].value;if(localOnly)*localOnly=1;return 1;
+            if(!frame_local_read(r,f,k,out))return 0;if(localOnly)*localOnly=1;return 1;
         }
         /* Missing local lookup creates an undefined (type 0) value in the
          * candidate VM. This is observable through isdefined. */
@@ -5226,34 +5245,70 @@ static int eval(GscRuntime *r,Frame *f,int index,int depth,Value *out,int line) 
     }
     return ok;
 }
+static int local_identity_current(GscRuntime *r,const Value *v,int line) {
+    if(v->kind==V_ANIM)return rfail(r,line,"whole anim owner binding is unsupported");
+    if(animation_namespace_kind(v->kind)){if(!animation_namespace_value_valid(r,v))return rfail(r,line,"invalid animation metadata local value");if(!anim_data_current(r,r->executing_task))return 0;}
+    if(v->kind==V_ANIMATION){if(!animation_value_valid(r,v))return rfail(r,line,"invalid animation reference local value");if(!anim_data_current(r,r->executing_task))return 0;}
+    if(v->kind==V_FUNCTION&&!function_value_valid(r,v))return rfail(r,line,"invalid function reference local value");
+    if(v->kind==V_STRUCT&&!struct_value_valid(r,v))return rfail(r,line,"invalid structure local value");
+    if(v->kind==V_VEHICLE_NODE&&!vehicle_node_value_valid(r,v))return rfail(r,line,"invalid vehicle-node local identity");
+    if(v->kind==V_NODE&&!node_value_valid(r,v))return rfail(r,line,"invalid node reference local value");
+    if(v->kind==V_HUDELEM&&!hud_value_valid(r,v))return rfail(r,line,"invalid HUD element local value");
+    return 1;
+}
+static int stack_assign_cell(GscRuntime *r,Frame *f,int key,const StackValue *value,int line) {
+    int slot,previous_count;
+    StackValue identity;
+    /* Primitive cells are already owned by this runtime. Identity types retain
+     * the same assignment-time validation as the control interpreter. */
+    switch(value->kind) {
+      case V_UNDEFINED: case V_NUMBER: case V_STRING: case V_LOCALIZED_STRING:
+      case V_VECTOR: case V_ENTITY: case V_LEVEL: case V_ARRAY: break;
+      default: {
+        Value checked;
+        uint64_t allocation=f->allocation;
+        identity=*value;
+        value=&identity; /* validation of an animation can reenter the host */
+        if(!stack_value_read(&r->stack_strings,value,&checked))
+            return rfail(r,line,"invalid compact assignment");
+        if(!local_identity_current(r,&checked,line) || !allocation || f->allocation!=allocation)return 0;
+        break;
+      }
+    }
+    previous_count=f->local_count;
+    slot=stack_reserve_key(r,f,key,line);
+    if(slot<0)return 0;
+    if(!stack_value_copy(&r->stack_strings,&f->compact->values[slot],value)){
+        if(slot==previous_count){f->local_count=previous_count;f->compact->slots[key]=0;}
+        return rfail(r,line,"invalid compact local value");
+    }
+    return 1;
+}
 static int assignment(GscRuntime *r,Frame *f,const char *name,Value v,int line) {
-    int k;
+    int slot;
+    uint64_t allocation=f->allocation;
     if(game_array_selected(r,name)) {
         if(!game_array_value_valid(r,&v))
             return rfail(r,line,"selected game root requires a same-runtime array");
         r->game_array_root=v;return 1;
     }
-    if((r->anim_data_enabled&&!strcmp(name,"anim"))||v.kind==V_ANIM)return rfail(r,line,"whole anim owner binding is unsupported");
-    if(animation_namespace_kind(v.kind)){if(!animation_namespace_value_valid(r,&v))return rfail(r,line,"invalid animation metadata local value");if(!anim_data_current(r,r->executing_task))return 0;}
-    if(v.kind==V_ANIMATION){if(!animation_value_valid(r,&v))return rfail(r,line,"invalid animation reference local value");if(!anim_data_current(r,r->executing_task))return 0;}
-    if(v.kind==V_FUNCTION&&!function_value_valid(r,&v))return rfail(r,line,"invalid function reference local value");
-    if(v.kind==V_STRUCT&&!struct_value_valid(r,&v))return rfail(r,line,"invalid structure local value");
-    if(v.kind==V_VEHICLE_NODE&&!vehicle_node_value_valid(r,&v))return rfail(r,line,"invalid vehicle-node local identity");
-    if(v.kind==V_NODE&&!node_value_valid(r,&v))return rfail(r,line,"invalid node reference local value");
-    if(v.kind==V_HUDELEM&&!hud_value_valid(r,&v))return rfail(r,line,"invalid HUD element local value");
+    if(r->anim_data_enabled&&!strcmp(name,"anim"))return rfail(r,line,"whole anim owner binding is unsupported");
+    if(!local_identity_current(r,&v,line) || f->allocation!=allocation || !allocation)return 0;
     if(r->flow_enabled&&(literal_name(name)||!strcmp(name,"self")||!strcmp(name,"level")))
         return rfail(r,line,"reserved local binding");
-    if(strlen(name)>=sizeof(f->locals[0].name))return rfail(r,line,"local name too long");
-    k=frame_local_find55(f,name,0);
-    if(k>=0) {
-        f->locals[k].value=v;return 1;
+    if(f->compact){
+        StackValue fresh={0};
+        if(!stack_value_pack(&r->stack_strings,&v,&fresh))return rfail(r,line,"cannot store compact local");
+        slot=frame_local_reserve(r,f,name,line);
+        if(slot<0){stack_value_clear(&r->stack_strings,&fresh);return 0;}
+        stack_value_clear(&r->stack_strings,&f->compact->values[slot]);
+        f->compact->values[slot]=fresh;return 1;
     }
-    if(f->local_count>=MAX_LOCALS)return rfail(r,line,"local limit");
-    str_copy(f->locals[f->local_count].name,sizeof(f->locals[0].name),name);
-    f->locals[f->local_count++].value=v;return 1;
+    slot=frame_local_reserve(r,f,name,line);
+    return slot>=0 && frame_local_store(r,f,slot,&v,line);
 }
-static int push_frame(GscRuntime *r,Task *task,int fn,const Value *args,int argc,
-                      const Value *self,int line) {
+static int push_frame_core(GscRuntime *r,Task *task,int fn,const Value *args,const StackValue *reverse_args,
+                           int argc,const Value *self,int line) {
     /* After start the linked program and per-runtime admission mask are fixed.
      * Developer and ownership checks still run on every entry. Only successful
      * structural closure walks are shared by subsequent calls to that function. */
@@ -5270,8 +5325,8 @@ static int push_frame(GscRuntime *r,Task *task,int fn,const Value *args,int argc
         }
     }
 
-    Frame *f;const Func *function;int n,bound;
-    if(fn<0||fn>=r->program->func_count||argc<0||argc>MAX_PARAMS||(!args&&argc))
+    Frame *f;const Func *function;int n,bound,depth;uint64_t allocation;
+    if(fn<0||fn>=r->program->func_count||argc<0||argc>MAX_PARAMS||(!args&&!reverse_args&&argc))
         return rfail(r,line,"invalid script call frame arguments");
     if(self&&(self->kind==V_ANIM||self->kind==V_ANIMATION||animation_namespace_kind(self->kind)))return rfail(r,line,"whole anim owner script receiver is unsupported");
     if(self&&self->kind==V_NODE)return rfail(r,line,"node script receiver is unsupported");
@@ -5280,16 +5335,52 @@ static int push_frame(GscRuntime *r,Task *task,int fn,const Value *args,int argc
     if(function->argc<0||function->argc>MAX_PARAMS)
         return rfail(r,line,"invalid script function parameter count");
     if(task->depth>=MAX_FRAMES)return rfail(r,line,"call depth limit");
-    f=&task->frames[task->depth++];memset(f,0,sizeof(*f));
+    if(task->frame_sequence==UINT64_MAX)return rfail(r,line,"frame generation exhausted");
+    depth=task->depth;
+    f=&task->frames[depth];
+    if(r->stack_program.words){
+        const StackLocalLayout *layout=&r->stack_program.locals[fn];
+        size_t bytes=stack_local_storage_bytes(layout);
+        f->compact=GSC_RUNTIME_CALLOC(1,bytes);
+        if(!f->compact)return rfail(r,line,"stack local allocation failed");
+        stack_local_init_storage(f->compact,layout,&r->stack_strings);
+        stack_owners_track(r,f->compact,bytes);
+    }else{
+        f->classic=GSC_RUNTIME_CALLOC(1,sizeof(*f->classic));
+        if(!f->classic)return rfail(r,line,"control local allocation failed");
+        stack_owners_track(r,f->classic,sizeof(*f->classic));
+    }
+    allocation=f->allocation=++task->frame_sequence;
+    ++task->depth;
     f->fn=fn;f->pc=function->start;
     if(self)f->self=*self;
     bound=argc<function->argc?argc:function->argc;
-    for(n=0;n<bound;n++)if(!assignment(r,f,function->params[n],args[n],line))return 0;
+    for(n=0;n<bound;n++){
+        if(reverse_args){
+            const StackValue *actual=&reverse_args[argc-1-n];
+            if(f->compact && !(f->compact->layout->special_formals&(1u<<n))){
+                if(!stack_assign_cell(r,f,n,actual,line))goto failed;
+            }else{
+                Value expanded;
+                if(!stack_value_read(&r->stack_strings,actual,&expanded) ||
+                   !assignment(r,f,function->params[n],expanded,line))goto failed;
+            }
+        }else if(!assignment(r,f,function->params[n],args[n],line))goto failed;
+    }
     /* Original formal bind opcodes precede checkclearparams (opcode 32).
      * Excess actuals fault before the first body instruction; they are not
      * ignored and they do not concatenate into the last formal parameter. */
-    if(argc>function->argc)return rfail(r,line,"function called with too many parameters");
+    if(argc>function->argc){rfail(r,line,"function called with too many parameters");goto failed;}
     return 1;
+failed:
+    if(task->depth==depth+1 && f->allocation==allocation){--task->depth;frame_release(f);}
+    return 0;
+}
+static int push_frame(GscRuntime *r,Task *task,int fn,const Value *args,int argc,const Value *self,int line){
+    return push_frame_core(r,task,fn,args,NULL,argc,self,line);
+}
+static int push_frame_cells(GscRuntime *r,Task *task,int fn,const StackValue *reverse_args,int argc,const Value *self,int line){
+    return push_frame_core(r,task,fn,NULL,reverse_args,argc,self,line);
 }
 #include "gsc_vm_lifetime.inc"
 #include "gsc_vm_r243_thread_start.inc"
@@ -5313,7 +5404,7 @@ static int spawn(GscRuntime *r,int fn,const Value *args,int argc,const Value *se
     if(r->placed_init_initial_scope&&self->kind==V_LEVEL)memset(&task->certificate,0,sizeof(task->certificate));
     if(self)task->initial_self=*self;
     if(!push_frame(r,task,fn,args,argc,self,line)) {
-        if(r->lifetime_enabled) {task->depth=0;task->status=TASK_DEAD;task_results_clear(task);}
+        if(r->lifetime_enabled) {task_retire_frames(task);task->status=TASK_DEAD;task_results_clear(task);}
         return 0;
     }
     if(r->r237_frame_buckets_enabled&&!r237_queue_offer(r,task,r237_bucket(r),line))return 0;
@@ -5389,7 +5480,7 @@ static int refresh_wait_owner(GscRuntime *r,Task *task) {
     alive=event_owner_live(r,&task->event_owner);
     if(!entity_certificate_current(r,task))return !r->error[0];
     if(alive<0)return 0;
-    if(!alive) {r54_dirty_mark_task(r,task);task->depth=0;task->status=TASK_DEAD;clear_wait_owner(task);}
+    if(!alive) {r54_dirty_mark_task(r,task);task_retire_frames(task);task->status=TASK_DEAD;clear_wait_owner(task);}
     return 1;
 }
 static int run_entity_event(GscRuntime *r,Task *task,int descriptor,const Value *receiver,
@@ -5448,14 +5539,14 @@ static int run_task(GscRuntime *r,Task *task,int *budget) {
         if(--*budget<0)return rfail(r,0,"instruction budget exceeded");
         f=&task->frames[task->depth-1];fun=&g->funcs[f->fn];
         if(r->flow_enabled&&f->loop_count) {
-            FlowLoop *loop=&f->loops[f->loop_count-1];
+            FlowLoop *loop=&f->classic->loops[f->loop_count-1];
             if(f->pc>loop->end)return rfail(r,0,"escaped active loop body");
             if(f->pc==loop->end) {
                 if(!flow_loop_boundary(r,task,f,budget))return 0;
                 continue;
             }
         }
-        if(f->pc>=fun->end) {if(r243_controller_lane_selected(r)||r->placed_return){if(!r243_pop_normal_frame(r,task,0))return 0;}else task->depth--;continue;}
+        if(f->pc>=fun->end) {if(r243_controller_lane_selected(r)||r->placed_return){if(!r243_pop_normal_frame(r,task,0))return 0;}else frame_release(&task->frames[--task->depth]);continue;}
         {int next_pc=developer_skip_region(g,f->pc);if(next_pc!=f->pc){f->pc=next_pc;continue;}}
         i=&g->code[f->pc++];
         switch(i->kind) {
@@ -5683,12 +5774,18 @@ static int run_selected_task(GscRuntime *r, Task *task, int *budget) {
 }
 
 int gsc_runtime_select_stack_vm(GscRuntime *r, char *error, size_t cap) {
+    StackStrings literals = {0};
     if (!r || !r->program || !r->program->linked || r->started || r->executing_task ||
         r->task_count || r->stack_program.words || r->error[0]) {
         if (error && cap) snprintf(error, cap, "stack VM selection requires an idle linked runtime before start");
         return 0;
     }
-    return stack_compile(r->program, &r->stack_program, error, cap);
+    if (!stack_compile(r->program, &r->stack_program, &literals, error, cap)) {
+        stack_strings_destroy(&literals);
+        return 0;
+    }
+    r->stack_strings = literals;
+    return 1;
 }
 
 #include "gsc_vm_array_collect.inc"
@@ -7091,6 +7188,7 @@ void gsc_runtime_free(GscRuntime *runtime) {
      if(scratch)(void)state_storage_free(runtime,scratch);}
     state_fields_release(runtime);
     placed_cohort_free(runtime,runtime->placed_cohort);runtime->placed_cohort=NULL;
+    stack_strings_destroy(&runtime->stack_strings);
     GSC_RUNTIME_FREE(runtime);
 }
 static int runtime_start_capabilities(GscRuntime *r) {

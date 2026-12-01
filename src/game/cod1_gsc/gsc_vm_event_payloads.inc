@@ -30,6 +30,8 @@ static int payload_register(GscRuntime *r,Task *task,Frame *frame,
             for(k=0;k<unique;k++)if(!strcmp(names[k],name))break;
             if(k==unique) {
                 if(base+unique>=MAX_LOCALS)return rfail(r,line,"waittill output local limit");
+                if(frame->compact && stack_local_key(frame->compact->layout,name)<0)
+                    return rfail(r,line,"unlinked waittill output");
                 str_copy(names[unique++],64,name);
             }
             k+=base;
@@ -41,10 +43,8 @@ static int payload_register(GscRuntime *r,Task *task,Frame *frame,
     /* Capacity for ALL unique bindings has passed; commit cannot fail. A
      * preexisting local retains its value until the notification is delivered. */
     for(k=0;k<unique;k++) {
-        Local *local=&frame->locals[base+k];memset(local,0,sizeof(*local));
-        str_copy(local->name,sizeof(local->name),names[k]);
+        if(frame_local_reserve(r,frame,names[k],line)!=base+k) return 0;
     }
-    frame->local_count=base+unique;
     task->event_frame=(int)(frame-task->frames);task->event_count=argc-1;
     task->event_match_active=task->event_filter_count=0;
     memset(task->event_filters,0,sizeof(task->event_filters));
@@ -73,7 +73,9 @@ static int blast_waiter_selected(const Task *task,const GscBlastWaiterSet *selec
 }
 static int payload_deliver_owner(GscRuntime *r,const GscEntityRef *owner,const char *event,
     const Value *values,int count,int line,const GscBlastWaiterSet *selected,uint32_t object) {
-    int n,k,awakened=0,queued=0;Value undefined;memset(&undefined,0,sizeof(undefined));
+    int n,k,awakened=0,queued=0,compact_count=0;
+    Value undefined = {0};
+    StackValue cells[GSC_EVENT_PAYLOAD_CAPACITY] = {{0}};
     if(count<0||count>GSC_EVENT_PAYLOAD_CAPACITY||(!values&&count)) {
         rfail(r,line,"invalid event payload count");return -1;
     }
@@ -102,18 +104,40 @@ static int payload_deliver_owner(GscRuntime *r,const GscEntityRef *owner,const c
             task->event_slots[k]>=task->frames[task->event_frame].local_count) {
             rfail(r,line,"invalid event waiter binding");return -1;
         }
+        if(task->frames[task->event_frame].compact && task->event_count>compact_count)
+            compact_count=task->event_count;
         if(r->r237_frame_buckets_enabled){if(task->r237_enqueued){rfail(r,line,"R237 waiter already queued");return -1;}queued++;}
     }
     if(r->r237_frame_buckets_enabled&&!r237_queue_available(r,queued,line))return -1;
+    /* Reserve at most one reference per actual payload before changing any
+     * waiter or endon. Every destination has already reserved its slot. */
+    if(compact_count>count)compact_count=count;
+    for(k=0;k<compact_count;k++) {
+        if(!stack_value_pack(&r->stack_strings,&values[k],&cells[k])) {
+            rfail(r,line,"cannot retain event payload");
+            awakened=-1;
+            goto release_payload;
+        }
+    }
     endon_cancel_owner(r,owner,event,object);
     for(n=0;n<r->task_count;n++) {
         Task *task=task_at(r,n);Frame *frame;
         if(!payload_matches_owner(task,owner,event,object)||!blast_waiter_selected(task,selected))continue;
         if(!waittillmatch_matches(task,values,count))continue;
-        if(r->r237_frame_buckets_enabled&&!r237_queue_offer(r,task,r237_bucket(r),line))return -1;
+        if(r->r237_frame_buckets_enabled&&!r237_queue_offer(r,task,r237_bucket(r),line)) {
+            awakened=-1;
+            goto release_payload;
+        }
         frame=&task->frames[task->event_frame];
-        for(k=0;k<task->event_count;k++)
-            frame->locals[task->event_slots[k]].value=k<count?values[k]:undefined;
+        for(k=0;k<task->event_count;k++) {
+            int slot=task->event_slots[k];
+            if(frame->compact) {
+                /* A missing actual is a zero (undefined) cell. */
+                stack_value_copy(&r->stack_strings,&frame->compact->values[slot],&cells[k]);
+            } else {
+                frame->classic->locals[slot].value=k<count?values[k]:undefined;
+            }
+        }
         if(r->frame_cadence_enabled){task->wake_ms=r->cadence_drain_ms;task->cadence_event_resume=1;}
         task->event_match_active=task->event_filter_count=0;
         memset(task->event_filters,0,sizeof(task->event_filters));
@@ -122,6 +146,8 @@ static int payload_deliver_owner(GscRuntime *r,const GscEntityRef *owner,const c
         if(r->owned_wait_delivery_enabled)clear_wait_owner(task);
         task->status=TASK_READY;awakened++;
     }
+release_payload:
+    for(k=0;k<compact_count;k++)stack_value_clear(&r->stack_strings,&cells[k]);
     return awakened;
 }
 static int payload_deliver_selected(GscRuntime *r,const GscEntityRef *owner,const char *event,

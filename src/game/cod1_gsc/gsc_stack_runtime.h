@@ -9,7 +9,8 @@ typedef struct {
 } StackFrame;
 
 typedef struct StackTask {
-    Value *values;
+    StackValue *values;
+    StackStrings *strings;
     int count, capacity;
     StackFrame frames[MAX_FRAMES];
 } StackTask;

@@ -230,6 +230,31 @@ static void animation_events(int stack) {
     finish(&t);
 }
 
+/* One notification, two independently suspended frames and two names
+ * bound to the same cell. A missing third actual overwrites the old value. */
+static void repeated_payload_slots(int stack) {
+    Trial t;
+    GscEventValue payload[2] = {{0}};
+    GscMapExecutionCertificate map = {1, map_current};
+    int awakened = 0;
+    prepare(&t,
+            "main(){level thread waiter(10);level thread waiter(20);}"
+            "waiter(n){v=1;missing=42;level waittill(\"wire\",v,v,missing);"
+            "report(n+(v==\"second\")+isdefined(missing)*4);}", stack);
+    require(&t, gsc_start_with_map(t.vm, &map, trial_current, &t), "start duplicate wait slots");
+    payload[0].kind = payload[1].kind = GSC_EVENT_STRING;
+    strcpy(payload[0].string, "first-host-only");
+    strcpy(payload[1].string, "second");
+    require(&t, gsc_notify_with_payload(t.vm, "wire", payload, 2, &awakened) &&
+                awakened == 2 && t.count == 0, "deliver duplicate wait slots");
+    memset(payload, 0, sizeof(payload));
+    frame(&t, 1);
+    require(&t, t.count == 2 && ((t.output[0] == 11 && t.output[1] == 21) ||
+                                 (t.output[0] == 21 && t.output[1] == 11)),
+            "each resumed frame kept the second payload");
+    finish(&t);
+}
+
 static void path_case(int stack) {
     Trial t;
     prepare(&t,
@@ -403,6 +428,7 @@ int main(int argc, char **argv) {
     plain_store_order(stack);
     vector_order(stack);
     events(stack);
+    repeated_payload_slots(stack);
     animation_events(stack);
     event_evaluation(stack);
     cancel_nested(stack);

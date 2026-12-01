@@ -22,6 +22,7 @@ static int task_member(const GscRuntime *r,const Task *task) {
     return 0;
 }
 static void task_results_clear(Task *task) {
+    task_frames_clear(task);
     if(task->results)GSC_RUNTIME_FREE(task->results);
     task->results=NULL;
     if (task->stack) stack_task_free(task);
