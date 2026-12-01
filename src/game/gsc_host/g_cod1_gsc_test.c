@@ -2158,6 +2158,12 @@ static int GscTestBeginFrame(int levelTime,char *error){
     }
     if(!GscChangeFrame()){G_Printf("[Campaign] changelevel frame ownership refused\n");GscTestDrop();GscTestLeave();return 0;}
     if(gscTestCompleted||gscChangeLevel.phase==3){GscTestLeave();return 0;}
+    /* GAME 2001F145 services the previous tick's mission request in phase
+     * zero, before script notifications and actor work can post another. */
+    if(!GscTestFinaleFrame(error,GSC_SESSION_ERROR_CAP)){
+        G_Printf("[R229] finale frame refused: %s\n",error);
+        GscTestDrop();GscTestLeave();return 0;
+    }
     if(!GscSoundNotifyFlush(levelTime,error,GSC_SESSION_ERROR_CAP)){G_Printf("[R227] sound completion failed: %s\n",error);GscTestDrop();GscTestLeave();return 0;}
     return 1;
 }
@@ -2259,9 +2265,6 @@ int G_Cod1GscTestRunFrameSlice(int levelTime,int (*deadline)(void)){
             GscTestDrop();
             return GscTestFinishFrame();
         }
-    }
-    if(!GscTestFinaleFrame(error,sizeof(error))){
-        G_Printf("[R229] finale frame refused: %s\n",error);GscTestDrop();return GscTestFinishFrame();
     }
     GscTestCheckCompleted();
     if(!gscTestCompleted&&!gscTestStopRequested&&!GscTestLoopFxFrame()){

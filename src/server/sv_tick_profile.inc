@@ -16,8 +16,8 @@
 
 static cvar_t *svGscTickProfile;
 static struct {
-    uint64_t frequency, start, carried, idle;
-    int time, step, due, ordinal, split, idleCalls, badClock;
+    uint64_t frequency, start, carried, idle, longest;
+    int time, step, due, ordinal, split, segments, partialCalls, idleCalls, badClock;
 } svTickProbe;
 
 static uint64_t SV_TickClock(void) {
@@ -42,11 +42,24 @@ static uint64_t SV_TickClock(void) {
 
 static uint64_t SV_TickEntry(void) {
     if(!svGscTickProfile)svGscTickProfile=Cvar_Get("sv_gscTickProfile","0",CVAR_TEMP);
+    if (!svGscTickProfile->integer && svTickProbe.split) {
+        Com_Printf("[GSC_TICK_ABORT] time=%d\n",svTickProbe.time);
+        memset(&svTickProbe,0,sizeof(svTickProbe));
+    }
     return svGscTickProfile->integer && !svTickProbe.badClock ? SV_TickClock() : 0;
 }
 
 static void SV_TickOpen(uint64_t entry,int step) {
     if(!entry || step<=0)return;
+    /* Partial work in the preceding draw belongs to the still-open
+     * logical tick. Time spent between service entries is excluded. */
+    if(svTickProbe.split) {
+        svTickProbe.start=entry;
+        if(sv.timeResidual>=step) svTickProbe.due=sv.timeResidual/step;
+        return;
+    }
+    svTickProbe.segments=svTickProbe.partialCalls=0;
+    svTickProbe.longest=0;
     svTickProbe.start=entry;
     svTickProbe.carried=0;
     svTickProbe.split=0;
@@ -56,27 +69,34 @@ static void SV_TickOpen(uint64_t entry,int step) {
     svTickProbe.time=svs.time+step;
 }
 
+static void SV_TickOpenPartial(uint64_t entry,int step) {
+    SV_TickOpen(entry,step);
+    if(svTickProbe.start && !svTickProbe.due)svTickProbe.due=1;
+}
+
 static double SV_TickUsec(uint64_t ticks) {
     return (double)ticks*1000000.0/(double)svTickProbe.frequency;
 }
 
 static void SV_TickReport(uint64_t end,uint64_t publish) {
-    uint64_t total;
+    uint64_t total, span;
     if(!svTickProbe.start || end<svTickProbe.start) {
         Com_Printf("[GSC_TICK_INVALID] incomplete clock segment\n");
         return;
     }
-    total=svTickProbe.carried+end-svTickProbe.start;
+    span=end-svTickProbe.start;
+    total=svTickProbe.carried+span;
     if(!svTickProbe.due) {
         svTickProbe.idle+=total;
         ++svTickProbe.idleCalls;
         return;
     }
-    Com_Printf("[GSC_TICK] map=%s active=%d time=%d step=%d n=%d due=%d split=%d total_us=%.3f publish_us=%.3f idle_us=%.3f idle_n=%d\n",
+    Com_Printf("[GSC_TICK] map=%s active=%d time=%d step=%d n=%d due=%d split=%d total_us=%.3f publish_us=%.3f idle_us=%.3f idle_n=%d segments=%u max_segment_us=%.3f partial_calls=%d\n",
         sv_mapname->string,svs.clients && svs.clients[0].state==CS_ACTIVE,
         svTickProbe.time,svTickProbe.step,svTickProbe.ordinal,svTickProbe.due,
         svTickProbe.split,SV_TickUsec(total),SV_TickUsec(publish),
-        SV_TickUsec(svTickProbe.idle),svTickProbe.idleCalls);
+        SV_TickUsec(svTickProbe.idle),svTickProbe.idleCalls,(unsigned)svTickProbe.segments+1,
+        SV_TickUsec(span>svTickProbe.longest?span:svTickProbe.longest), svTickProbe.partialCalls);
     svTickProbe.idle=0;
     svTickProbe.idleCalls=0;
 }
@@ -86,6 +106,8 @@ static void SV_TickNext(int time) {
     SV_TickReport(SV_TickClock(),0);
     svTickProbe.time=time;
     ++svTickProbe.ordinal;
+    svTickProbe.segments=svTickProbe.partialCalls=0;
+    svTickProbe.longest=0;
     svTickProbe.split=0;
     svTickProbe.carried=0;
     svTickProbe.start=SV_TickClock();
@@ -100,6 +122,8 @@ static void SV_TickYield(void) {
         svTickProbe.start=0;
         return;
     }
+    if(now-svTickProbe.start>svTickProbe.longest)svTickProbe.longest=now-svTickProbe.start;
+    ++svTickProbe.segments;
     svTickProbe.carried+=now-svTickProbe.start;
     svTickProbe.start=0;
     svTickProbe.split=1;

@@ -1,0 +1,206 @@
+{
+  "before_m1": {
+    "open_targets_with_observed_tail": 2278,
+    "targets_spanning_at_least_two_swap_returns": 2276,
+    "distributions": {
+      "partials_per_open_target": {
+        "1": 527,
+        "2": 1532,
+        "3": 219
+      },
+      "distinct_physical_host_frames_with_partial": {
+        "1": 527,
+        "2": 1532,
+        "3": 219
+      },
+      "distinct_gameplay_draw_opportunities_with_partial": {
+        "1": 527,
+        "2": 1532,
+        "3": 219
+      },
+      "completed_swaps_after_open_before_full_tail": {
+        "1": 2,
+        "2": 164,
+        "3": 2074,
+        "4": 38
+      },
+      "host_starts_after_open_before_full_tail": {
+        "2": 95,
+        "3": 2148,
+        "4": 35
+      },
+      "draw_opportunities_after_open_before_full_tail": {
+        "1": 94,
+        "2": 2149,
+        "3": 35
+      },
+      "completed_swaps_in_any_partial": {
+        "0": 92,
+        "1": 1340,
+        "2": 819,
+        "3": 27
+      },
+      "swap_returns_strictly_between_calls": {
+        "0": 1913,
+        "1": 57
+      },
+      "swap_returns_during_next_call": {
+        "0": 1060,
+        "1": 910
+      },
+      "swap_returns_start_to_start": {
+        "0": 39,
+        "1": 1930,
+        "2": 1
+      },
+      "swap_returns_end_to_end": {
+        "0": 1011,
+        "1": 951,
+        "2": 8
+      },
+      "intervening_host_starts": {
+        "1": 1968,
+        "2": 2
+      },
+      "intervening_gameplay_draw_opportunities": {
+        "1": 1968,
+        "2": 2
+      }
+    },
+    "examples": {
+      "two_swaps_during_open_tick": {
+        "target": 15650,
+        "open_return_qpc": 2087300786427,
+        "full_entry_qpc": 2087301277471,
+        "partial_qpc": [
+          [
+            2087300786428,
+            2087300856833,
+            830
+          ],
+          [
+            2087300960387,
+            2087300967495,
+            831
+          ]
+        ],
+        "swap_return_qpc": [
+          2087300821174,
+          2087300994560,
+          2087301158361
+        ]
+      }
+    },
+    "swap_return_threads": {
+      "285040": 6774
+    },
+    "main_threads": [
+      285688
+    ]
+  },
+  "to_victory": {
+    "open_targets_with_observed_tail": 6191,
+    "targets_spanning_at_least_two_swap_returns": 6178,
+    "distributions": {
+      "partials_per_open_target": {
+        "0": 2,
+        "1": 4396,
+        "2": 1574,
+        "3": 219
+      },
+      "distinct_physical_host_frames_with_partial": {
+        "0": 2,
+        "1": 4396,
+        "2": 1574,
+        "3": 219
+      },
+      "distinct_gameplay_draw_opportunities_with_partial": {
+        "0": 2,
+        "1": 4396,
+        "2": 1574,
+        "3": 219
+      },
+      "completed_swaps_after_open_before_full_tail": {
+        "1": 13,
+        "2": 583,
+        "3": 5454,
+        "4": 139,
+        "5": 2
+      },
+      "host_starts_after_open_before_full_tail": {
+        "1": 1,
+        "2": 246,
+        "3": 5869,
+        "4": 75
+      },
+      "draw_opportunities_after_open_before_full_tail": {
+        "0": 1,
+        "1": 245,
+        "2": 5870,
+        "3": 75
+      },
+      "completed_swaps_in_any_partial": {
+        "0": 1801,
+        "1": 3525,
+        "2": 836,
+        "3": 27
+      },
+      "swap_returns_strictly_between_calls": {
+        "0": 1953,
+        "1": 59
+      },
+      "swap_returns_during_next_call": {
+        "0": 1083,
+        "1": 929
+      },
+      "swap_returns_start_to_start": {
+        "0": 46,
+        "1": 1964,
+        "2": 2
+      },
+      "swap_returns_end_to_end": {
+        "0": 1032,
+        "1": 972,
+        "2": 8
+      },
+      "intervening_host_starts": {
+        "1": 2010,
+        "2": 2
+      },
+      "intervening_gameplay_draw_opportunities": {
+        "1": 2010,
+        "2": 2
+      }
+    },
+    "examples": {
+      "two_swaps_during_open_tick": {
+        "target": 15650,
+        "open_return_qpc": 2087300786427,
+        "full_entry_qpc": 2087301277471,
+        "partial_qpc": [
+          [
+            2087300786428,
+            2087300856833,
+            830
+          ],
+          [
+            2087300960387,
+            2087300967495,
+            831
+          ]
+        ],
+        "swap_return_qpc": [
+          2087300821174,
+          2087300994560,
+          2087301158361
+        ]
+      }
+    },
+    "swap_return_threads": {
+      "285040": 18404
+    },
+    "main_threads": [
+      285688
+    ]
+  }
+}

@@ -237,8 +237,10 @@ static void CG_TransitionSnapshot( void ) {
 		CG_Error( "CG_TransitionSnapshot: NULL cg.nextSnap" );
 	}
 
-	// execute any server string commands before transitioning entities
-	CG_ExecuteNewServerCommands( cg.nextSnap->serverCommandSequence );
+	/* SP consumed this snapshot's reliable sequence when it became next. */
+	if ( cgs.gametype != GT_SINGLE_PLAYER ) {
+		CG_ExecuteNewServerCommands( cg.nextSnap->serverCommandSequence );
+	}
 
 	// if we had a map_restart, set everthing with initial
 
@@ -295,12 +297,21 @@ CG_SetNextSnap
 A new snapshot has just been read in from the client system.
 ===================
 */
-static void CG_SetNextSnap( snapshot_t *snap ) {
+static qboolean CG_SetNextSnap( snapshot_t *snap ) {
+	snapshot_t *previous = cg.snap;
 	int num;
 	entityState_t       *es;
 	centity_t           *cent;
 
 	cg.nextSnap = snap;
+	/* SP CGAME 300221CD..300221E7 dispatches the accepted snapshot's
+	 * reliable commands before testing its interpolation time. */
+	if ( cgs.gametype == GT_SINGLE_PLAYER ) {
+		CG_ExecuteNewServerCommands( snap->serverCommandSequence );
+		if ( cg.snap != previous || cg.nextSnap != snap ) {
+			return qfalse;
+		}
+	}
 
 	BG_PlayerStateToEntityState( &snap->ps, &cg_entities[ snap->ps.clientNum ].nextState, qfalse );
 	cg_entities[ cg.snap->ps.clientNum ].interpolate = qtrue;
@@ -342,6 +353,7 @@ static void CG_SetNextSnap( snapshot_t *snap ) {
 
 	// sort out solid entities
 	CG_BuildSolidList();
+	return qtrue;
 }
 
 
@@ -519,7 +531,9 @@ void CG_ProcessSnapshots( void ) {
 				break;
 			}
 
-			CG_SetNextSnap( snap );
+			if ( !CG_SetNextSnap( snap ) ) {
+				return;
+			}
 
 			// if time went backwards, we have a level restart
 			if ( cg.nextSnap->serverTime < cg.snap->serverTime ) {

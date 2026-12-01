@@ -883,7 +883,10 @@ void SCR_DebugGraph( float value, int color );   // FIXME: move logging to commo
 void SV_Init( void );
 void SV_Shutdown( char *finalmsg );
 void SV_Frame( int msec );
-void SV_FrameWithBudget( int msec, int sliceBudgetMsec );
+void SV_RunClientFrameSlice(void);
+void Com_PaceLocalDraw(void);
+qboolean Com_CanSmoothLocalFrame(void);
+void SV_FrameWithBudget( int msec, int sliceBudgetMsec, qboolean allowPartial );
 qboolean SV_FrameSlicePending( void );
 void SV_FinishFrameSlice( void );
 int SV_FrameSliceDrainMsec( void );

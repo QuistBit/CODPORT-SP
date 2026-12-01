@@ -277,8 +277,10 @@ static int gameCvarTableSize = sizeof( gameCvarTable ) / sizeof( gameCvarTable[0
 
 void G_InitGame( int levelTime, int randomSeed, int restart, int coldBotRestart );
 void G_RunFrame( int levelTime );
+static int G_OpenFrame(int levelTime);
 static int G_RunFrameSlice(int levelTime,int budgetMs);
-static int g_frameSliceOpen,g_frameSliceTime;
+enum { G_FRAME_CLOSED, G_FRAME_PREPARE, G_FRAME_SCRIPT, G_FRAME_ENTITIES, G_FRAME_TAIL, G_FRAME_RESTART };
+static int g_frameSliceStage,g_frameSliceTime,g_frameSliceEntity;
 static unsigned g_frameSliceStart,g_frameSliceBudget;
 static int G_FrameSliceExpired(void){
     return (unsigned)trap_Milliseconds()-g_frameSliceStart>=g_frameSliceBudget;
@@ -364,6 +366,8 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
 		return COD1_FRAME_SLICE_API;
 	case GAME_RUN_FRAME_SLICE:
 		return G_RunFrameSlice(arg0,arg1);
+	case GAME_OPEN_FRAME:
+		return G_OpenFrame(arg0);
 	case GAME_CONSOLE_COMMAND:
 		return ConsoleCommand();
 	case BOTAI_START_FRAME:
@@ -1345,7 +1349,7 @@ void G_InitGame( int levelTime, int randomSeed, int restart, int coldBotRestart 
 		trap_Cvar_VariableStringBuffer( "mapname", map, sizeof( map ) );
 	}
 
-	g_frameSliceOpen = 0;
+	g_frameSliceStage = G_FRAME_CLOSED;
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 	campaignSkipsBotLib = qfalse;
 #endif
@@ -1541,7 +1545,7 @@ G_ShutdownGame
 =================
 */
 void G_ShutdownGame( int restart ) {
-	g_frameSliceOpen = 0;
+	g_frameSliceStage = G_FRAME_CLOSED;
 	G_Cod1RngOwnerEnd();
 	G_Cod1GscTestShutdown();
 	if ( g_gametype.integer != GT_SINGLE_PLAYER ) {
@@ -2606,170 +2610,191 @@ G_RunFrame
 Advances the non-player objects in the world
 ================
 */
-static int G_RunFrameSliceImpl(int levelTime,int budgetMs) {
-	int i;
-	gentity_t   *ent;
-    c1fp35Token profilePart;
-    int gscDone;
-//int start, end;
-
-    if(g_frameSliceOpen && g_frameSliceTime!=levelTime){
-        G_Error("GAME frame resumed with a different tick");
+static int G_OpenFrame(int levelTime) {
+    if (g_frameSliceStage != G_FRAME_CLOSED) {
+        if (g_frameSliceTime == levelTime) return 1;
+        G_Error("GAME frame opened with a different tick");
+        return 0;
+    }
+    g_frameSliceTime = levelTime;
+    g_frameSliceEntity = 0;
+    if (level.restarted) {
+        g_frameSliceStage = G_FRAME_RESTART;
         return 1;
     }
-    g_frameSliceBudget=budgetMs>0?(unsigned)budgetMs:0;
-    if(g_frameSliceBudget)g_frameSliceStart=(unsigned)trap_Milliseconds();
-    if(!g_frameSliceOpen){
-		// if we are waiting for the level to restart, do nothing
-		if ( level.restarted ) {
-			G_Cod1RngOwnerEnd();
-			G_Cod1GscTestShutdown();
-			return 1;
-		}
+    ++level.framenum;
+    level.previousTime = level.time;
+    level.time = levelTime;
+    g_frameSliceStage = G_FRAME_PREPARE;
+    return 1;
+}
 
-		level.framenum++;
-		level.previousTime = level.time;
-		level.time = levelTime;
-
-		if ( g_gametype.integer == GT_SINGLE_PLAYER ) {
-			G_CheckPendingSaveGame();
-		}
-
-		// get any cvar changes
-		G_UpdateCvars();
-
-        g_frameSliceOpen=1;
-        g_frameSliceTime=levelTime;
-    }
-    profilePart=C1FP35_Begin(levelTime);
-    gscDone=G_Cod1GscTestRunFrameSlice(levelTime,g_frameSliceBudget?G_FrameSliceExpired:NULL);
-    C1FP35_End(C1FP35_GSC,profilePart,gscDone?1:2);
-    if(!gscDone)return 0;
-    profilePart=C1FP35_Begin(levelTime);
-	/* Retire delivered loop owners even after VM completion or destruction. */
-	G_Cod1GscLoopSoundFrame();
-
-	//
-	// go through all allocated objects
-	//
-	//start = trap_Milliseconds();
-	ent = &g_entities[0];
-	for ( i = 0 ; i < level.num_entities ; i++, ent++ ) {
-		if ( !ent->inuse ) {
-			continue;
-		}
-
-		// check EF_NODRAW status for non-clients
-		if ( i > level.maxclients ) {
-			if ( ent->flags & FL_NODRAW ) {
-				ent->s.eFlags |= EF_NODRAW;
-			} else {
-				ent->s.eFlags &= ~EF_NODRAW;
-			}
-		}
-
-		// RF, if this entity is attached to a parent, move it around with it, so the server thinks it's at least close to where the client will view it
-		if ( ent->tagParent ) {
-			vec3_t org;
-			BG_EvaluateTrajectory( &ent->tagParent->s.pos, level.time, org );
-			G_SetOrigin( ent, org );
-			VectorCopy( org, ent->s.origin );
-			if ( ent->r.linked ) {    // update position
-				trap_LinkEntity( ent );
-			}
-		}
-
-		// clear events that are too old
-		if ( ent->eventTime && level.time - ent->eventTime > EVENT_VALID_MSEC ) {
-			if ( ent->s.event ) {
-				ent->s.event = 0;   // &= EV_EVENT_BITS;
-			}
-			// RF, clear all listed events (fixes hearing lots of sounds and events after vid_restart)
-			memset( ent->s.events, 0, sizeof( ent->s.events ) );
-			memset( ent->s.eventParms, 0, sizeof( ent->s.eventParms ) );
-			ent->s.eventSequence = 0;
-			if ( ent->client ) {
-				memset( ent->client->ps.events, 0, sizeof( ent->client->ps.events ) );
-				memset( ent->client->ps.eventParms, 0, sizeof( ent->client->ps.eventParms ) );
-				ent->client->ps.eventSequence = 0;
-				ent->client->ps.oldEventSequence = 0;
-				ent->client->ps.entityEventSequence = 0;
-			}
-			if ( ent->freeAfterEvent ) {
-				// tempEntities or dropped items completely go away after their event
-				G_FreeEntity( ent );
-				continue;
-			} else if ( ent->unlinkAfterEvent ) {
-				// items that will respawn will hide themselves after their pickup event
-				ent->unlinkAfterEvent = qfalse;
-				trap_UnlinkEntity( ent );
-			}
-			ent->eventTime = 0;
-		}
-
-		// MrE: let the server know about bbox or capsule collision
-		if ( ent->s.eFlags & EF_CAPSULE ) {
-			ent->r.svFlags |= SVF_CAPSULE;
+/* A slot and its parent placement, event retirement, link and think form one
+ * synchronous operation. The cursor advances only after the slot returns. */
+static void G_RunFrameEntity(int i, gentity_t *ent) {
+	// check EF_NODRAW status for non-clients
+	if ( i > level.maxclients ) {
+		if ( ent->flags & FL_NODRAW ) {
+			ent->s.eFlags |= EF_NODRAW;
 		} else {
-			ent->r.svFlags &= ~SVF_CAPSULE;
+			ent->s.eFlags &= ~EF_NODRAW;
 		}
+	}
 
-		// temporary entities don't think
+	// RF, if this entity is attached to a parent, move it around with it, so the server thinks it's at least close to where the client will view it
+	if ( ent->tagParent ) {
+		vec3_t org;
+		BG_EvaluateTrajectory( &ent->tagParent->s.pos, level.time, org );
+		G_SetOrigin( ent, org );
+		VectorCopy( org, ent->s.origin );
+		if ( ent->r.linked ) {    // update position
+			trap_LinkEntity( ent );
+		}
+	}
+
+	// clear events that are too old
+	if ( ent->eventTime && level.time - ent->eventTime > EVENT_VALID_MSEC ) {
+		if ( ent->s.event ) {
+			ent->s.event = 0;   // &= EV_EVENT_BITS;
+		}
+		// RF, clear all listed events (fixes hearing lots of sounds and events after vid_restart)
+		memset( ent->s.events, 0, sizeof( ent->s.events ) );
+		memset( ent->s.eventParms, 0, sizeof( ent->s.eventParms ) );
+		ent->s.eventSequence = 0;
+		if ( ent->client ) {
+			memset( ent->client->ps.events, 0, sizeof( ent->client->ps.events ) );
+			memset( ent->client->ps.eventParms, 0, sizeof( ent->client->ps.eventParms ) );
+			ent->client->ps.eventSequence = 0;
+			ent->client->ps.oldEventSequence = 0;
+			ent->client->ps.entityEventSequence = 0;
+		}
 		if ( ent->freeAfterEvent ) {
-			continue;
+			// tempEntities or dropped items completely go away after their event
+			G_FreeEntity( ent );
+			return;
+		} else if ( ent->unlinkAfterEvent ) {
+			// items that will respawn will hide themselves after their pickup event
+			ent->unlinkAfterEvent = qfalse;
+			trap_UnlinkEntity( ent );
 		}
+		ent->eventTime = 0;
+	}
 
-		if ( !ent->r.linked && ent->neverFree ) {
-			continue;
-		}
+	// MrE: let the server know about bbox or capsule collision
+	if ( ent->s.eFlags & EF_CAPSULE ) {
+		ent->r.svFlags |= SVF_CAPSULE;
+	} else {
+		ent->r.svFlags &= ~SVF_CAPSULE;
+	}
 
-		if ( ent->s.eType == ET_MISSILE
-			 || ent->s.eType == ET_FLAMEBARREL
-			 || ent->s.eType == ET_FP_PARTS
-			 || ent->s.eType == ET_FIRE_COLUMN
-			 || ent->s.eType == ET_FIRE_COLUMN_SMOKE
-			 || ent->s.eType == ET_EXPLO_PART
-			 || ent->s.eType == ET_RAMJET ) {
-			G_RunMissile( ent );
-			continue;
-		}
+	// temporary entities don't think
+	if ( ent->freeAfterEvent ) {
+		return;
+	}
 
-		if ( ent->s.eType == ET_ZOMBIESPIT ) {
-			G_RunSpit( ent );
-			continue;
-		}
+	if ( !ent->r.linked && ent->neverFree ) {
+		return;
+	}
 
-		if ( ent->s.eType == ET_ITEM || ent->physicsObject ) {
-			G_RunItem( ent );
-			continue;
-		}
+	if ( ent->s.eType == ET_MISSILE
+		 || ent->s.eType == ET_FLAMEBARREL
+		 || ent->s.eType == ET_FP_PARTS
+		 || ent->s.eType == ET_FIRE_COLUMN
+		 || ent->s.eType == ET_FIRE_COLUMN_SMOKE
+		 || ent->s.eType == ET_EXPLO_PART
+		 || ent->s.eType == ET_RAMJET ) {
+		G_RunMissile( ent );
+		return;
+	}
 
-		if ( ent->s.eType == ET_ALARMBOX ) {
-			if ( ent->flags & FL_TEAMSLAVE ) {
-				continue;
-			}
-			G_RunThink( ent );
-			continue;
-		}
+	if ( ent->s.eType == ET_ZOMBIESPIT ) {
+		G_RunSpit( ent );
+		return;
+	}
 
-		if ( ent->s.eType == ET_MOVER || ent->s.eType == ET_PROP ) {
-			G_RunMover( ent );
-			continue;
-		}
+	if ( ent->s.eType == ET_ITEM || ent->physicsObject ) {
+		G_RunItem( ent );
+		return;
+	}
 
-		if ( i < MAX_CLIENTS ) {
-			G_RunClient( ent );
-			continue;
+	if ( ent->s.eType == ET_ALARMBOX ) {
+		if ( ent->flags & FL_TEAMSLAVE ) {
+			return;
 		}
+		G_RunThink( ent );
+		return;
+	}
+
+	if ( ent->s.eType == ET_MOVER || ent->s.eType == ET_PROP ) {
+		G_RunMover( ent );
+		return;
+	}
+
+	if ( i < MAX_CLIENTS ) {
+		G_RunClient( ent );
+		return;
+	}
 
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
-        if(G_Cod1ScriptMotionFrame(ent)==2)continue;
-        if(!G_Cod1EntityLinkRunEntity(ent)){G_Error("CoD structural link frame lost its current owner");continue;}
+	if(G_Cod1ScriptMotionFrame(ent)==2)return;
+	if(!G_Cod1EntityLinkRunEntity(ent)){G_Error("CoD structural link frame lost its current owner");return;}
 #endif
-		G_RunThink( ent );
-	}
-//end = trap_Milliseconds();
-    C1FP35_End(C1FP35_ENTITIES,profilePart,1);
+	G_RunThink( ent );
+}
+
+static int G_RunFrameSliceImpl(int levelTime,int budgetMs) {
+    c1fp35Token profilePart;
+    gentity_t *ent;
+    int i;
+
+    if (g_frameSliceStage == G_FRAME_CLOSED || g_frameSliceTime != levelTime) {
+        G_Error("GAME frame step requires the matching open tick");
+        return COD1_FRAME_MORE;
+    }
+    if (g_frameSliceStage == G_FRAME_RESTART) {
+        if (budgetMs > 0) return COD1_FRAME_TAIL;
+        G_Cod1RngOwnerEnd();
+        G_Cod1GscTestShutdown();
+        g_frameSliceStage = G_FRAME_CLOSED;
+        return COD1_FRAME_DONE;
+    }
+    g_frameSliceBudget = budgetMs > 0 ? (unsigned)budgetMs : 0;
+    if (g_frameSliceBudget) g_frameSliceStart = (unsigned)trap_Milliseconds();
+    if (g_frameSliceStage == G_FRAME_PREPARE) {
+        if (g_gametype.integer == GT_SINGLE_PLAYER) G_CheckPendingSaveGame();
+        G_UpdateCvars();
+        g_frameSliceStage = G_FRAME_SCRIPT;
+    }
+    if (g_frameSliceStage == G_FRAME_SCRIPT) {
+        int done;
+        profilePart = C1FP35_Begin(levelTime);
+        done = G_Cod1GscTestRunFrameSlice(levelTime,g_frameSliceBudget ? G_FrameSliceExpired : NULL);
+        C1FP35_End(C1FP35_GSC,profilePart,done ? 1 : 2);
+        if (!done) return COD1_FRAME_MORE;
+        /* Retire delivered loop owners even after VM completion or destruction. */
+        G_Cod1GscLoopSoundFrame();
+        g_frameSliceStage = G_FRAME_ENTITIES;
+    }
+    if (g_frameSliceStage == G_FRAME_ENTITIES) {
+        profilePart = C1FP35_Begin(levelTime);
+        while (g_frameSliceEntity < level.num_entities) {
+            i = g_frameSliceEntity;
+            ent = &g_entities[i];
+            if (!ent->inuse) {
+                ++g_frameSliceEntity;
+                continue;
+            }
+            G_RunFrameEntity(i,ent);
+            ++g_frameSliceEntity;
+            if (g_frameSliceBudget && g_frameSliceEntity < level.num_entities && G_FrameSliceExpired()) {
+                C1FP35_End(C1FP35_ENTITIES,profilePart,2);
+                return COD1_FRAME_MORE;
+            }
+        }
+        C1FP35_End(C1FP35_ENTITIES,profilePart,1);
+        g_frameSliceStage = G_FRAME_TAIL;
+    }
+    if (g_frameSliceBudget) return COD1_FRAME_TAIL;
 
 	// Ridah, move the AI
     profilePart=C1FP35_Begin(levelTime);
@@ -2820,19 +2845,20 @@ static int G_RunFrameSliceImpl(int levelTime,int budgetMs) {
 	// Ridah, check if we are reloading, and times have expired
 	CheckReloadStatus();
 
-    g_frameSliceOpen=0;
+    g_frameSliceStage = G_FRAME_CLOSED;
     C1FP35_End(C1FP35_GAME_POST,profilePart,1);
-    return 1;
+    return COD1_FRAME_DONE;
 }
 
 static int G_RunFrameSlice(int levelTime,int budgetMs){
     c1fp35Token profile=C1FP35_Begin(levelTime);
     int result=G_RunFrameSliceImpl(levelTime,budgetMs);
-    C1FP35_End(C1FP35_GAME,profile,result?1:2);
+    C1FP35_End(C1FP35_GAME,profile,result==COD1_FRAME_DONE?1:2);
     return result;
 }
 
 void G_RunFrame(int levelTime){
-    if(g_frameSliceOpen && g_frameSliceTime!=levelTime)G_RunFrameSlice(g_frameSliceTime,0);
-    G_RunFrameSlice(levelTime,0);
+    if (g_frameSliceStage != G_FRAME_CLOSED && g_frameSliceTime != levelTime)
+        G_RunFrameSlice(g_frameSliceTime,0);
+    if (G_OpenFrame(levelTime)) G_RunFrameSlice(levelTime,0);
 }

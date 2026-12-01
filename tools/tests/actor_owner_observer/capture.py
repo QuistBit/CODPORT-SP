@@ -23,11 +23,13 @@ def save(path, data):
 
 
 def launch_settings(profile, assets, actor_events, native_anim, native_dobj=None, shared_dobj=None,
-                    shared_compare=None, shared_render=None):
+                    shared_compare=None, shared_render=None, frame_smoothing=None):
     spec = json.loads((EVIDENCE / "control.json").read_text())
     command = {"fs_basepath": profile, "fs_homepath": profile, "fs_cdpath": assets,
                **spec["settings"]}
     config = dict(spec["runtime_settings"])
+    if frame_smoothing is not None:
+        command["sv_framerate_smoothing"] = frame_smoothing
     if actor_events:
         config.update(g_debugMove=int(actor_events), cg_debugAnim=1)
     if native_dobj is not None:
@@ -166,6 +168,8 @@ class Sampler:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--frame-smoothing", type=int, choices=(0, 1),
+                    help="select the Stage 6 server scheduler for this process")
     ap.add_argument("--engine-bin", type=Path, required=True, help="observed build's bin directory")
     ap.add_argument("--game", type=Path, required=True, help="selected qagamex86.dll")
     ap.add_argument("--assets", type=Path, required=True, help="retail installation containing main/pak*.pk3")
@@ -217,7 +221,8 @@ def main():
     cfg = main_dir / "wolfconfig.cfg"
     shutil.copy2(ROOT / "packaging/windows/wolfconfig.cfg", cfg)
     settings, config = launch_settings(profile, assets, args.actor_events, args.native_anim,
-                                       args.native_dobj, args.shared_dobj, args.shared_compare, args.shared_render)
+                                      args.native_dobj, args.shared_dobj, args.shared_compare, args.shared_render,
+                                      args.frame_smoothing)
     with cfg.open("a", encoding="ascii") as f:
         f.write('\nbind f "+activate"\nbind F9 "exec course_action.cfg"\n')
         for name, value in config.items():
@@ -226,6 +231,8 @@ def main():
             f.write("g_cod1SharedDObj\n")
         if args.shared_render is not None:
             f.write("cg_cod1SharedDObjRender\n")
+        if args.frame_smoothing is not None:
+            f.write("sv_framerate_smoothing\ng_cod1GscStackVm\n")
         if args.shared_compare is not None:
             f.write("cg_cod1SharedDObjCompare\n")
     save(output / "profile-settings.json", config)

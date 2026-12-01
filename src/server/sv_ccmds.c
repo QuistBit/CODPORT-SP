@@ -29,6 +29,8 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "server.h"
 
+void SV_FinishFrameSlice( void );
+
 /*
 ===============================================================================
 
@@ -204,6 +206,37 @@ static qboolean SV_ReadSaveGameHeader( const char *filename, const byte *buffer,
 }
 
 
+static qboolean SV_MapAvailable( const char *map ) {
+	char expanded[MAX_QPATH];
+	if ( !map[0] || strlen( map ) + sizeof( "maps/.bsp" ) > sizeof( expanded ) ) {
+		Com_Printf( "Invalid map name %s\n", map );
+		return qfalse;
+	}
+	Com_sprintf( expanded, sizeof( expanded ), "maps/%s.bsp", map );
+	if ( FS_ReadFile( expanded, NULL ) == -1 ) {
+		Com_Printf( "Can't find map %s\n", expanded );
+		return qfalse;
+	}
+	return qtrue;
+}
+
+/* GAME loads current.svg after the server has restarted. */
+static qboolean SV_CopyCurrentSave( const char *save, const byte *buffer, int size ) {
+	if ( Q_stricmp( save, "save/current.svg" ) ) {
+		fileHandle_t file = FS_FOpenFileWrite( "save/current.svg" );
+		int written = 0;
+		if ( file ) {
+			written = FS_Write( buffer, size, file );
+			FS_FCloseFile( file );
+		}
+		if ( written != size || FS_ReadFile( "save/current.svg", NULL ) != size ) {
+			Com_Printf( "Unable to copy savegame %s\n", save );
+			return qfalse;
+		}
+	}
+	return qtrue;
+}
+
 /*
 ==================
 SV_Map_f
@@ -212,92 +245,56 @@ Restart the server on a different map
 ==================
 */
 static void SV_Map_f( void ) {
-	char        *cmd;
-	char        *map;
-	char smapname[MAX_QPATH];
-	char mapname[MAX_QPATH];
+	char command[MAX_QPATH], mapname[MAX_QPATH], savemap[MAX_QPATH];
+	const char *cmd;
+	const char *arg = Cmd_Argv( 1 );
+	byte *buffer = NULL;
+	int size = 0, savegameTime = -1;
 	qboolean killBots, cheat, buildScript;
-	char expanded[MAX_QPATH];
-	int savegameTime = -1;
 
-	map = Cmd_Argv( 1 );
-	if ( !map ) {
+	if ( !arg || !*arg || strlen( arg ) >= sizeof( mapname ) ) {
 		return;
 	}
-
+	Q_strncpyz( command, Cmd_Argv( 0 ), sizeof( command ) );
+	Q_strncpyz( mapname, arg, sizeof( mapname ) );
 	buildScript = Cvar_VariableIntegerValue( "com_buildScript" );
-
-	if ( !buildScript && sv_reloading->integer && sv_reloading->integer != RELOAD_NEXTMAP ) {  // game is in 'reload' mode, don't allow starting new maps yet.
+	if ( !buildScript && sv_reloading->integer && sv_reloading->integer != RELOAD_NEXTMAP ) {
 		return;
 	}
-
-	// Ridah: trap a savegame load
-	if ( strstr( map, ".svg" ) ) {
-		// open the savegame, read the mapname, and copy it to the map string
-		char savemap[MAX_QPATH];
-		byte *buffer;
-		int size, csize;
-
-		if ( !( strstr( map, "save/" ) == map ) ) {
-			Com_sprintf( savemap, sizeof( savemap ), "save/%s", map );
+	if ( strstr( mapname, ".svg" ) ) {
+		if ( !strncmp( mapname, "save/", 5 ) ) {
+			Q_strncpyz( savemap, mapname, sizeof( savemap ) );
 		} else {
-			strcpy( savemap, map );
+			if ( strlen( mapname ) + sizeof( "save/" ) > sizeof( savemap ) ) return;
+			Com_sprintf( savemap, sizeof( savemap ), "save/%s", mapname );
 		}
-
 		size = FS_ReadFile( savemap, (void **)&buffer );
 		if ( size < 0 || !buffer ) {
 			Com_Printf( "Can't find savegame %s\n", savemap );
 			return;
 		}
-
-		if ( !SV_ReadSaveGameHeader( savemap, buffer, size, smapname, &savegameTime ) ) {
+		if ( !SV_ReadSaveGameHeader( savemap, buffer, size, mapname, &savegameTime ) ) {
 			Hunk_FreeTempMemory( buffer );
 			return;
 		}
-
-		if ( Q_stricmp( savemap, "save/current.svg" ) != 0 ) {
-			// copy it to the current savegame file
-			FS_WriteFile( "save/current.svg", buffer, size );
-			// make sure it is the correct size
-			csize = FS_ReadFile( "save/current.svg", NULL );
-			if ( csize != size ) {
-				Hunk_FreeTempMemory( buffer );
-				FS_Delete( "save/current.svg" );
-// TTimo
-#ifdef __linux__
-				Com_Error( ERR_DROP, "Unable to save game.\n\nPlease check that you have at least 5mb free of disk space in your home directory." );
-#else
-				Com_Error( ERR_DROP, "Insufficient free disk space.\n\nPlease free at least 5mb of free space on game drive." );
-#endif
-				return;
-			}
-		}
-
-		// set the cvar, so the game knows it needs to load the savegame once the clients have connected
-		Cvar_Set( "savegame_loading", "1" );
-		// set the filename
-		Cvar_Set( "savegame_filename", savemap );
-
-		map = smapname;
-
-		if ( savegameTime >= 0 ) {
-			svs.time = savegameTime;
-		}
-
-		Hunk_FreeTempMemory( buffer );
-	} else {
-		Cvar_Set( "savegame_loading", "0" );  // make sure it's turned off
-		// set the filename
-		Cvar_Set( "savegame_filename", "" );
 	}
-	// done.
-
-	// make sure the level exists before trying to change, so that
-	// a typo at the server console won't end the game
-	Com_sprintf( expanded, sizeof( expanded ), "maps/%s.bsp", map );
-	if ( FS_ReadFile( expanded, NULL ) == -1 ) {
-		Com_Printf( "Can't find map %s\n", expanded );
+	if ( !SV_MapAvailable( mapname ) ) {
+		if ( buffer ) Hunk_FreeTempMemory( buffer );
 		return;
+	}
+
+	/* The old GAME may call back through command services while draining. */
+	SV_FinishFrameSlice();
+	if ( buffer ) {
+		qboolean copied = SV_CopyCurrentSave( savemap, buffer, size );
+		Hunk_FreeTempMemory( buffer );
+		if ( !copied ) return;
+		Cvar_Set( "savegame_loading", "1" );
+		Cvar_Set( "savegame_filename", savemap );
+		if ( savegameTime >= 0 ) svs.time = savegameTime;
+	} else {
+		Cvar_Set( "savegame_loading", "0" );
+		Cvar_Set( "savegame_filename", "" );
 	}
 
 	Cvar_Set( "r_mapFogColor", "0" );       //----(SA)	added
@@ -313,7 +310,7 @@ static void SV_Map_f( void ) {
 
 	Cvar_SetValue( "g_episode", 0 ); //----(SA) added
 
-	cmd = Cmd_Argv( 0 );
+	cmd = command;
 	if ( Q_stricmpn( cmd, "sp", 2 ) == 0 ) {
 		Cvar_SetValue( "g_gametype", GT_SINGLE_PLAYER );
 		Cvar_SetValue( "g_doWarmup", 0 );
@@ -340,10 +337,6 @@ static void SV_Map_f( void ) {
 	}
 
 
-	// save the map name here cause on a map restart we reload the q3config.cfg
-	// and thus nuke the arguments of the map command
-	Q_strncpyz( mapname, map, sizeof( mapname ) );
-
 	// start up the map
 	SV_SpawnServer( mapname, killBots );
 
@@ -367,83 +360,30 @@ Completely restarts a level, but doesn't send a new gamestate to the clients.
 This allows fair starts with variable load times.
 ================
 */
-static void SV_MapRestart_f( void ) {
+static void SV_RestartAccepted( int delay, char *activeMap,
+		const char *save, byte *buffer, int size, int savegameTime ) {
 	int i;
-	client_t    *client;
-	char        *denied;
+	client_t *client;
+	char *denied;
 	qboolean isBot;
-	int delay;
 
-	// make sure we aren't restarting twice in the same frame
-	if ( com_frameTime == sv.serverId ) {
-		return;
+	SV_FinishFrameSlice();
+	if ( save ) {
+		qboolean copied = SV_CopyCurrentSave( save, buffer, size );
+		Hunk_FreeTempMemory( buffer );
+		if ( !copied ) return;
+		Cvar_Set( "savegame_loading", "2" );
+		Cvar_Set( "savegame_filename", save );
 	}
-
-	// make sure server is running
-	if ( !com_sv_running->integer ) {
-		Com_Printf( "Server is not running.\n" );
-		return;
-	}
-
-	if ( sv.restartTime ) {
-		return;
-	}
-
-	if ( Cmd_Argc() > 1 ) {
-		delay = atoi( Cmd_Argv( 1 ) );
-	} else {
-		if ( sv_gametype->integer == GT_SINGLE_PLAYER ) { // (SA) no pause by default in sp
-			delay = 0;
-		} else {
-			delay = 5;
-		}
-	}
-	if ( delay && !Cvar_VariableValue( "g_doWarmup" ) ) {
-		sv.restartTime = svs.time + delay * 1000;
-		SV_SetConfigstring( CS_WARMUP, va( "%i", sv.restartTime ) );
-		return;
-	}
+	if ( savegameTime >= 0 ) svs.time = savegameTime;
 
 	// check for changes in variables that can't just be restarted
 	// check for maxclients change
 	if ( sv_maxclients->modified || sv_gametype->modified ) {
-		char mapname[MAX_QPATH];
-
 		Com_Printf( "variable change -- restarting.\n" );
-		// restart the map the slow way
-		Q_strncpyz( mapname, Cvar_VariableString( "mapname" ), sizeof( mapname ) );
-
-		SV_SpawnServer( mapname, qfalse );
+		SV_SpawnServer( activeMap, qfalse );
 		return;
 	}
-
-	// Ridah, check for loading a saved game
-	if ( Cvar_VariableIntegerValue( "savegame_loading" ) ) {
-		// open the current savegame, and find out what the time is, everything else we can ignore
-		char *savemap = "save/current.svg";
-		byte *buffer;
-		int size, savegameTime;
-
-		size = FS_ReadFile( savemap, (void **)&buffer );
-		if ( size < 0 || !buffer ) {
-			Com_Printf( "Can't find savegame %s\n", savemap );
-			Cvar_Set( "savegame_loading", "0" );
-			return;
-		}
-
-		if ( !SV_ReadSaveGameHeader( savemap, buffer, size, NULL, &savegameTime ) ) {
-			Hunk_FreeTempMemory( buffer );
-			Cvar_Set( "savegame_loading", "0" );
-			return;
-		}
-
-		if ( savegameTime >= 0 ) {
-			svs.time = savegameTime;
-		}
-
-		Hunk_FreeTempMemory( buffer );
-	}
-	// done.
 
 	// toggle the server bit so clients can detect that a
 	// map_restart has happened
@@ -509,6 +449,58 @@ static void SV_MapRestart_f( void ) {
 	svs.time += 100;
 }
 
+static void SV_MapRestart_f( void ) {
+	int delay, savegameTime = -1;
+	char activeMap[MAX_QPATH], savedMap[MAX_QPATH];
+
+	// make sure we aren't restarting twice in the same frame
+	if ( com_frameTime == sv.serverId ) {
+		return;
+	}
+
+	// make sure server is running
+	if ( !com_sv_running->integer ) {
+		Com_Printf( "Server is not running.\n" );
+		return;
+	}
+
+	if ( sv.restartTime ) {
+		return;
+	}
+
+	if ( Cmd_Argc() > 1 ) {
+		delay = atoi( Cmd_Argv( 1 ) );
+	} else {
+		if ( sv_gametype->integer == GT_SINGLE_PLAYER ) { // (SA) no pause by default in sp
+			delay = 0;
+		} else {
+			delay = 5;
+		}
+	}
+	Q_strncpyz( activeMap, Cvar_VariableString( "mapname" ), sizeof( activeMap ) );
+	if ( Cvar_VariableIntegerValue( "savegame_loading" ) ) {
+		const char *save = "save/current.svg";
+		byte *buffer;
+		int size = FS_ReadFile( save, (void **)&buffer );
+		qboolean accepted;
+		if ( size < 0 || !buffer ) {
+			Com_Printf( "Can't find savegame %s\n", save );
+			return;
+		}
+		accepted = SV_ReadSaveGameHeader( save, buffer, size, savedMap, &savegameTime ) &&
+				!Q_stricmp( savedMap, activeMap );
+		Hunk_FreeTempMemory( buffer );
+		if ( !accepted ) return;
+	}
+	if ( !SV_MapAvailable( activeMap ) ) return;
+	if ( delay && !Cvar_VariableValue( "g_doWarmup" ) ) {
+		sv.restartTime = svs.time + delay * 1000;
+		SV_SetConfigstring( CS_WARMUP, va( "%i", sv.restartTime ) );
+		return;
+	}
+	SV_RestartAccepted( delay, activeMap, NULL, NULL, 0, savegameTime );
+}
+
 /*
 =================
 SV_LoadGame_f
@@ -517,7 +509,7 @@ SV_LoadGame_f
 void    SV_LoadGame_f( void ) {
 	char filename[MAX_QPATH], mapname[MAX_QPATH];
 	byte *buffer;
-	int size;
+	int size, savegameTime;
 
 	// dont allow command if another loadgame is pending
 	if ( Cvar_VariableIntegerValue( "savegame_loading" ) ) {
@@ -553,7 +545,8 @@ void    SV_LoadGame_f( void ) {
 	}
 
 	// Only the port's own save format can be passed to the game VM.
-	if ( !SV_ReadSaveGameHeader( filename, buffer, size, mapname, NULL ) ) {
+	if ( !SV_ReadSaveGameHeader( filename, buffer, size, mapname, &savegameTime ) ||
+		 !SV_MapAvailable( mapname ) ) {
 		Hunk_FreeTempMemory( buffer );
 		return;
 	}
@@ -562,19 +555,11 @@ void    SV_LoadGame_f( void ) {
 		// check mapname
 		if ( !Q_stricmp( mapname, sv_mapname->string ) ) {    // same
 
-			if ( Q_stricmp( filename, "save/current.svg" ) != 0 ) {
-				// copy it to the current savegame file
-				FS_WriteFile( "save/current.svg", buffer, size );
+			if ( !sv.restartTime ) {
+				SV_RestartAccepted( 0, mapname, filename, buffer, size, savegameTime );
+			} else {
+				Hunk_FreeTempMemory( buffer );
 			}
-
-			Hunk_FreeTempMemory( buffer );
-
-			Cvar_Set( "savegame_loading", "2" );  // 2 means it's a restart, so stop rendering until we are loaded
-			// set the filename
-			Cvar_Set( "savegame_filename", filename );
-			// quick-restart the server
-			SV_MapRestart_f();  // savegame will be loaded after restart
-
 			return;
 		}
 	}

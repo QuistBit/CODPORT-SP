@@ -28,6 +28,10 @@ If you have questions concerning this license or the applicable additional terms
 
 
 #include "server.h"
+/* This unit also builds against the historical snapshot wire layout. */
+qboolean SV_FrameSlicePending(void);
+void SV_FinishFrameSlice(void);
+
 #include "sv_cod1_shared_api.h"
 #include "../game/bg_cod1_lean.h"
 
@@ -829,6 +833,20 @@ static qboolean SV_TrySendClientSnapshot( client_t *client ) {
 
 
 void SV_SendClientSnapshot( client_t *client ) {
+    if (SV_FrameSlicePending()) {
+        /* Only the terminal shutdown/pure-rejection paths use this immediate
+         * send. A new snapshot would stamp a future pose with the last
+         * published server time. The closing packet only needs its commands. */
+        byte bytes[SV_MESSAGE_BUFFER_SIZE];
+        msg_t msg;
+        SV_FinishFrameSlice();
+        MSG_Init(&msg, bytes, MAX_MSGLEN);
+        msg.allowoverflow = qtrue;
+        MSG_WriteLong(&msg, client->lastClientCommand);
+        SV_UpdateServerCommandsToClient(client, &msg);
+        SV_SendMessageToClient(&msg, client);
+        return;
+    }
     (void)SV_TrySendClientSnapshot( client );
 }
 

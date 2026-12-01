@@ -38,9 +38,10 @@ static cvar_t *Cvar_Get(const char *name, const char *value, int flags) {
     return &enabled;
 }
 static const char *rows[] = {
-    "[GSC_TICK] map=training active=1 time=150 step=50 n=1 due=2 split=1 total_us=2000.000 publish_us=0.000 idle_us=250.000 idle_n=1\n",
-    "[GSC_TICK] map=training active=1 time=200 step=50 n=2 due=2 split=0 total_us=2600.000 publish_us=400.000 idle_us=0.000 idle_n=0\n",
-    "[GSC_TICK] map=training active=1 time=250 step=50 n=1 due=1 split=0 total_us=500.000 publish_us=50.000 idle_us=0.000 idle_n=0\n"
+    "[GSC_TICK] map=training active=1 time=150 step=50 n=1 due=2 split=1 total_us=2000.000 publish_us=0.000 idle_us=250.000 idle_n=1 segments=2 max_segment_us=1400.000 partial_calls=0\n",
+    "[GSC_TICK] map=training active=1 time=200 step=50 n=2 due=2 split=0 total_us=2600.000 publish_us=400.000 idle_us=0.000 idle_n=0 segments=1 max_segment_us=2600.000 partial_calls=0\n",
+    "[GSC_TICK] map=training active=1 time=250 step=50 n=1 due=1 split=0 total_us=500.000 publish_us=50.000 idle_us=0.000 idle_n=0 segments=1 max_segment_us=500.000 partial_calls=0\n",
+    "[GSC_TICK] map=training active=1 time=300 step=50 n=1 due=1 split=1 total_us=2100.000 publish_us=100.000 idle_us=0.000 idle_n=0 segments=3 max_segment_us=900.000 partial_calls=0\n"
 };
 static int emitted;
 static void Com_Printf(const char *format, ...) {
@@ -49,7 +50,7 @@ static void Com_Printf(const char *format, ...) {
     va_start(args, format);
     vsnprintf(text, sizeof(text), format, args);
     va_end(args);
-    assert(emitted < 3 && !strcmp(text, rows[emitted]));
+    assert(emitted < 4 && !strcmp(text, rows[emitted]));
     ++emitted;
     fputs(text, stdout);
 }
@@ -89,6 +90,19 @@ int main(void) {
     SV_TickOpen(SV_TickEntry(), 50);
     clockUS = 18450;
     publish(50);
+    /* Original ENGINE: two draws cost active time before the 50ms deadline.
+     * Neither advances published time or emits a record. */
+    svs.time=250;
+    clockUS=20000; sv.timeResidual=10;
+    SV_TickOpenPartial(SV_TickEntry(),50);
+    clockUS+=400; SV_TickYield();
+    clockUS=31000; sv.timeResidual=20;
+    SV_TickOpenPartial(SV_TickEntry(),50);
+    clockUS+=800; SV_TickYield();
+    assert(emitted==3 && svTickProbe.time==300 && svs.time==250);
+    clockUS=55000; sv.timeResidual=50;
+    SV_TickOpen(SV_TickEntry(),50);
+    clockUS+=800; publish(100);
     SV_TickReset();
-    return emitted != 3;
+    return emitted != 4;
 }

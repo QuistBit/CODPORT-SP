@@ -2030,6 +2030,10 @@ void CL_Frame( int msec ) {
 	CL_SetCGameTime();
 
 	// update the screen
+    /* Spend the local render opportunity on the current GAME cursor. The
+     * following scene still uses the last complete server snapshot. */
+    SV_RunClientFrameSlice();
+    Com_PaceLocalDraw();
 	SCR_UpdateScreen();
 
 	// Ridah, don't update if we're doing a quick reload

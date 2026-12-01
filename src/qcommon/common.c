@@ -2379,12 +2379,12 @@ int Com_ModifyMsec( int msec ) {
 
 #define LOCAL_FRAME_SLICE_MAX_MSEC 8
 
-static qboolean Com_CanSmoothLocalFrame( int minMsec ) {
+qboolean Com_CanSmoothLocalFrame(void) {
 	return sv_frameSmoothing && sv_frameSmoothing->integer &&
 		!com_dedicated->integer && !com_dedicated->modified && com_sv_running->integer &&
 		!com_timedemo->integer && !com_journal->integer && !com_fixedtime->integer &&
 		com_timescale->value == 1.0f && !cl_paused->integer &&
-		com_maxfps->integer > 0 && minMsec > 1 && CL_CanRunLocalFrameSlice();
+		com_maxfps->integer > 0 && 1000 / com_maxfps->integer > 1 && CL_CanRunLocalFrameSlice();
 }
 
 /* The nominal frame period may be fractional on the event clock. */
@@ -2398,8 +2398,7 @@ static int Com_LocalFramePeriod( int rate, int *remainder ) {
 	return period;
 }
 
-/* Only pacing uses this clock. A partial GAME tick must not reenter the
- * event queue. Normal client/server event dispatch follows below. */
+/* Pacing is measured independently of active client and server work. */
 static void Com_WaitForLocalDraw( unsigned lastEnd, int delay ) {
 	unsigned elapsed;
 	if ( delay <= 0 ) {
@@ -2419,6 +2418,27 @@ static void Com_WaitForLocalDraw( unsigned lastEnd, int delay ) {
 	}
 }
 
+/* At the draw boundary some of the usual client work has already run.
+ * Wait after the server visit, so a light or absent slice retains the cap. */
+static struct {
+    unsigned previousEnd, clientStart, waited;
+    int delay, serverAtStart;
+} comDrawPace;
+
+void Com_PaceLocalDraw(void) {
+    unsigned now, before;
+    int clientWork;
+    if (comDrawPace.delay <= 0) return;
+    now = (unsigned)Sys_Milliseconds();
+    clientWork = (int)(now - comDrawPace.clientStart) -
+                 (SV_FrameSliceDrainMsec() - comDrawPace.serverAtStart);
+    if (clientWork < 0) clientWork = 0;
+    before = now;
+    Com_WaitForLocalDraw(comDrawPace.previousEnd, comDrawPace.delay + clientWork);
+    comDrawPace.waited = (unsigned)Sys_Milliseconds() - before;
+    comDrawPace.delay = 0;
+}
+
 /*
 =================
 Com_Frame
@@ -2434,9 +2454,9 @@ void Com_Frame( void ) {
 	int frameRate, earlyWait, framePeriod = 0;
 	int key;
 	int sliceBudget = 0, clientStart = 0;
-	int deferredServerMsec = 0, deferredEventsMsec = 0;
+	int clientServerMsec = 0;
 	unsigned capExitMsec = 0;
-	qboolean sampledCapExit, measureClient, deferEvents;
+	qboolean sampledCapExit, measureClient;
 
 	int timeBeforeFirstEvents;
 	int timeBeforeServer;
@@ -2498,11 +2518,11 @@ void Com_Frame( void ) {
 	}
 	earlyWait = minMsec;
 	if ( lastClientRate > 0 && frameRate == lastClientRate && lastClientMsec > 0 &&
-		Com_CanSmoothLocalFrame( minMsec ) &&
+		Com_CanSmoothLocalFrame() &&
 		!Cvar_VariableIntegerValue( "r_swapInterval" ) ) {
 		framePeriod = Com_LocalFramePeriod( frameRate, &periodRemainder );
 		/* Keep pumping normal input for the excess at low FPS limits. The
-		 * client and the first local server slice can fill the rest. */
+		 * client and the next local GAME visit can fill the rest. */
 		earlyWait = minMsec - lastClientMsec - LOCAL_FRAME_SLICE_MAX_MSEC;
 		if ( earlyWait < 1 ) {
 			earlyWait = 1;
@@ -2542,13 +2562,13 @@ void Com_Frame( void ) {
 	}
 
 	/* Reserve the previous client frame's elapsed time before lending the
-	 * remaining presentation budget to the first due local SP tick. */
-	measureClient = sampledCapExit && Com_CanSmoothLocalFrame( minMsec );
-	if ( measureClient && lastClientMsec > 0 ) {
+	 * remaining presentation budget to the local SP draw opportunity. */
+	measureClient = sampledCapExit && Com_CanSmoothLocalFrame();
+	if ( measureClient ) {
 		unsigned elapsed = (unsigned)Sys_Milliseconds() - capExitMsec;
 		int available = minMsec - lastClientMsec - 1;
-		/* A slow client frame still gets a chance to draw at the first yield. */
-		sliceBudget = 1;
+		/* The draw checks the remaining allowance again at its own boundary. */
+		sliceBudget = 0;
 		if ( available > 0 && elapsed < (unsigned)available ) {
 			sliceBudget = available - (int)elapsed;
 			if ( sliceBudget > LOCAL_FRAME_SLICE_MAX_MSEC ) {
@@ -2561,8 +2581,7 @@ void Com_Frame( void ) {
 		lastClientMsec = 0;
 	}
     CL_R241TraceMark(CT241_SV_ENTER);
-	SV_FrameWithBudget( msec, sliceBudget );
-	deferEvents = SV_FrameSlicePending();
+	SV_FrameWithBudget( msec, sliceBudget, measureClient );
     CL_R241TraceMark(CT241_SV_EXIT);
 
 	// if "dedicated" has been modified, start up
@@ -2593,13 +2612,10 @@ void Com_Frame( void ) {
 		if ( com_speeds->integer ) {
 			timeBeforeEvents = Sys_Milliseconds();
 		}
-		if ( framePeriod && measureClient && frameRate == com_maxfps->integer ) {
-			Com_WaitForLocalDraw( lastClientEnd, framePeriod - lastClientMsec );
-		}
-		if ( !deferEvents ) {
-			Com_EventLoop();
-			Cbuf_Execute();
-		}
+        /* Retail 42F3E6 delivers input even while GAME 11 is suspended.
+         * Lifecycle and direct semantic barriers retain their own drains. */
+        Com_EventLoop();
+        Cbuf_Execute();
 
 		//
 		// client side
@@ -2608,36 +2624,25 @@ void Com_Frame( void ) {
 			timeBeforeClient = Sys_Milliseconds();
 		}
 
-		if ( measureClient ) {
-			clientStart = Sys_Milliseconds();
-		}
-		CL_Frame( msec );
-		if ( measureClient ) {
-			lastClientEnd = (unsigned)Sys_Milliseconds();
-			lastClientMsec = (int)( lastClientEnd - (unsigned)clientStart );
-			/* Begin pacing only after this native local SP server actually yielded. */
-			lastClientRate = ( deferEvents || lastClientRate == frameRate ) ? frameRate : 0;
-			if ( deferEvents && !SV_FrameSlicePending() ) {
-				/* A direct client service may have drained the server inside CL_Frame. */
-				lastClientMsec -= SV_FrameSliceDrainMsec();
-			}
-		}
-		if ( deferEvents ) {
-			unsigned eventStart = 0;
-			qboolean profile = com_speeds->integer != 0;
-			/* The old snapshot supplied this draw. Finish the due work before
-			 * consuming loopback commands or executing the command buffer. */
-			SV_FinishFrameSlice();
-			if ( profile ) {
-				deferredServerMsec = SV_FrameSliceDrainMsec();
-				eventStart = (unsigned)Sys_Milliseconds();
-			}
-			Com_EventLoop();
-			Cbuf_Execute();
-			if ( profile ) {
-				deferredEventsMsec = (int)( (unsigned)Sys_Milliseconds() - eventStart );
-			}
-		}
+        memset(&comDrawPace, 0, sizeof(comDrawPace));
+        comDrawPace.serverAtStart = SV_FrameSliceDrainMsec();
+        if (measureClient) {
+            clientStart = Sys_Milliseconds();
+            comDrawPace.clientStart = (unsigned)clientStart;
+            if (framePeriod && frameRate == com_maxfps->integer) {
+                comDrawPace.previousEnd = lastClientEnd;
+                comDrawPace.delay = framePeriod - lastClientMsec;
+            }
+        }
+        CL_Frame(msec);
+        clientServerMsec = SV_FrameSliceDrainMsec() - comDrawPace.serverAtStart;
+        if (measureClient) {
+            lastClientEnd = (unsigned)Sys_Milliseconds();
+            lastClientMsec = (int)(lastClientEnd - (unsigned)clientStart) -
+                clientServerMsec - (int)comDrawPace.waited;
+            if (lastClientMsec < 0) lastClientMsec = 0;
+            lastClientRate = (SV_FrameSlicePending() || lastClientRate == frameRate) ? frameRate : 0;
+        }
 
 		if ( com_speeds->integer ) {
 			timeAfter = Sys_Milliseconds();
@@ -2654,11 +2659,9 @@ void Com_Frame( void ) {
 		sv = timeBeforeEvents - timeBeforeServer;
 		ev = timeBeforeServer - timeBeforeFirstEvents + timeBeforeClient - timeBeforeEvents;
 		cl = timeAfter - timeBeforeClient;
-		/* Wall after the swap belongs to the deferred server and event passes.
-		 * This also accounts for an early drain inside a direct client service. */
-		sv += deferredServerMsec;
-		ev += deferredEventsMsec;
-		cl -= deferredServerMsec + deferredEventsMsec;
+        sv += clientServerMsec;
+        cl -= clientServerMsec;
+        time_game += clientServerMsec;
 		sv -= time_game;
 		cl -= time_frontend + time_backend;
 

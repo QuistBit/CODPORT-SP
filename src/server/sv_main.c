@@ -854,28 +854,7 @@ void SV_SetXAnimPublishSupport( qboolean supported ) {
     svXAnimPublish = supported;
     svXAnimNeedsPublish = qfalse;
 }
-static struct {
-	qboolean supported;
-	qboolean running;
-	int pendingStep;
-	int elapsedGameMsec;
-	unsigned started, yielded, finished;
-} svFrameSlice;
-/* Retain wall time across an early CGame/lifecycle barrier until the owner
- * Com_Frame has attributed it, even if that barrier replaced the game VM. */
-static int svFrameSliceDrainMsec;
-
-int SV_FrameSliceDrainMsec( void ) {
-	return svFrameSliceDrainMsec;
-}
-
-qboolean SV_FrameSlicePending( void ) {
-	return svFrameSlice.pendingStep != 0;
-}
-
-void SV_SetFrameSliceSupport( qboolean supported ) {
-	svFrameSlice.supported = supported;
-}
+#include "sv_cod1_frame_work.inc"
 
 void SV_ResetFrameSlices( void ) {
 	svC1Supported = qfalse;
@@ -883,11 +862,17 @@ void SV_ResetFrameSlices( void ) {
 	svXAnimPublish = svXAnimNeedsPublish = qfalse;
 	SV_TickReset();
 	if ( svFrameSlice.started || ( svFrameSlice.supported && sv_frameSmoothing->integer ) ) {
-		Com_Printf( "[frame smoothing] started=%u yielded=%u finished=%u aborted=%u\n",
-			svFrameSlice.started, svFrameSlice.yielded, svFrameSlice.finished,
-			(unsigned)( SV_FrameSlicePending() || svFrameSlice.running ) );
+		Com_Printf( "[frame smoothing] opened=%u partial=%u repeated=%u finished=%u barriers=%u aborted=%u\n",
+            svFrameSlice.started, svFrameSlice.partialCalls, svFrameSlice.repeated, svFrameSlice.finished,
+            svFrameSlice.barriers, (unsigned)(SV_FrameSlicePending() || svFrameSlice.running) );
 	}
 	memset( &svFrameSlice, 0, sizeof( svFrameSlice ) );
+}
+
+static int SV_FrameQuantum(void) {
+    int fps = sv_fps->integer;
+    if (fps < 1) return 100;
+    return fps > 1000 ? 1 : 1000 / fps;
 }
 
 static void SV_PublishFrame( qboolean advanced ) {
@@ -908,7 +893,7 @@ static void SV_PublishFrame( qboolean advanced ) {
 			VM_Call(gvm, GAME_COD1_XANIM_PUBLISH, transfer ? 1 : 2, (int)C1SP_ABI);
 			if (!SV_C1SP_End()) svC1Clock.ready = qfalse;
 			else if (transfer) {
-				SV_C1ClockPublished(&svC1Clock, sv.timeResidual, sv_fps->integer > 0 ? 1000/sv_fps->integer : 0);
+				SV_C1ClockPublished(&svC1Clock, sv.timeResidual, SV_FrameQuantum());
 				svC1DrawAllowed = qtrue;
 			}
 		} else if (transfer) {
@@ -924,46 +909,21 @@ static void SV_PublishFrame( qboolean advanced ) {
 	}
 }
 
-void SV_FinishFrameSlice( void ) {
-	int step = svFrameSlice.pendingStep;
-	unsigned start;
-	if ( !step ) {
-		return;
-	}
-	if ( svTickProbe.split ) svTickProbe.start = SV_TickClock();
-	/* A nested VM/service boundary must never enter the same drain twice. */
-	svFrameSlice.pendingStep = 0;
-	svFrameSlice.running = qtrue;
-	start = (unsigned)Sys_Milliseconds();
-	VM_Call( gvm, GAME_RUN_FRAME, svs.time );
-	while ( sv.timeResidual >= step ) {
-		sv.timeResidual -= step;
-		svs.time += step;
-		SV_TickNext( svs.time );
-		VM_Call( gvm, GAME_RUN_FRAME, svs.time );
-	}
-	if ( com_speeds->integer ) {
-		time_game = svFrameSlice.elapsedGameMsec + (int)( (unsigned)Sys_Milliseconds() - start );
-	}
-	svFrameSlice.running = qfalse;
-	svFrameSlice.finished++;
-	SV_PublishFrame( qtrue );
-	svFrameSliceDrainMsec = (int)( (unsigned)Sys_Milliseconds() - start );
-}
 
 void SV_Frame( int msec ) {
-	SV_FrameWithBudget( msec, 0 );
+	SV_FrameWithBudget( msec, 0, qfalse );
 }
 
-void SV_FrameWithBudget( int msec, int sliceBudgetMsec ) {
-	qboolean due;
+void SV_FrameWithBudget( int msec, int sliceBudgetMsec, qboolean allowPartial ) {
+	qboolean due, local, beforeDeadline;
 	int frameMsec;
 	int startTime;
 	uint64_t profileEntry;
 	unsigned sliceStart = sliceBudgetMsec > 0 ? (unsigned)Sys_Milliseconds() : 0;
 
-	SV_FinishFrameSlice();
-	profileEntry = SV_TickEntry();
+    SV_ClearFrameOffer();
+    svFrameSliceDrainMsec = 0;
+    profileEntry = SV_TickEntry();
 
 	// the menu kills the server with this cvar
 	if ( sv_killserver->integer ) {
@@ -987,7 +947,8 @@ void SV_FrameWithBudget( int msec, int sliceBudgetMsec ) {
 	if ( sv_fps->integer < 1 ) {
 		Cvar_Set( "sv_fps", "10" );
 	}
-	frameMsec = 1000 / sv_fps->integer ;
+	/* Hold the quantum as well as its target when sv_fps changes mid-tick. */
+    frameMsec = svFrameSlice.step ? svFrameSlice.step : SV_FrameQuantum();
 
 	sv.timeResidual += msec;
 
@@ -1025,7 +986,15 @@ void SV_FrameWithBudget( int msec, int sliceBudgetMsec ) {
 	}
 
 	due = sv.timeResidual >= frameMsec;
-	SV_TickOpen( profileEntry, frameMsec );
+    local = allowPartial && SV_CanOpenLocalFrame();
+    /* A completed tree which has yet to reach a local snapshot must retain
+     * its GAME publication source until the rate-limited send accepts it. */
+    beforeDeadline = !due && (SV_FrameSlicePending() || (local && !svXAnimNeedsPublish));
+    if (beforeDeadline)
+        SV_TickOpenPartial(profileEntry, frameMsec);
+    else SV_TickOpen(profileEntry, frameMsec);
+    if (due && svTickProbe.start)
+        svTickProbe.due = 1 + (sv.timeResidual - frameMsec) / SV_FrameQuantum();
 	// update infostrings if anything has been changed
 	if ( cvar_modifiedFlags & CVAR_SERVERINFO ) {
 		SV_SetConfigstring( CS_SERVERINFO, Cvar_InfoString( CVAR_SERVERINFO ) );
@@ -1049,52 +1018,34 @@ void SV_FrameWithBudget( int msec, int sliceBudgetMsec ) {
 		SV_BotFrame( svs.time );
 	}
 
-	/* The first due tick may yield to exactly one ordinary local draw.
-	 * Boot, fast-restart and legacy callers retain GAME_RUN_FRAME. */
-	if ( sliceBudgetMsec > 0 ) {
-		unsigned elapsed = (unsigned)Sys_Milliseconds() - sliceStart;
-		sliceBudgetMsec = elapsed < (unsigned)sliceBudgetMsec ? sliceBudgetMsec - (int)elapsed : 0;
-	}
-	CL_R241TraceServerBudget( sliceBudgetMsec, sv.timeResidual, frameMsec );
-	if ( sliceBudgetMsec > 0 && svFrameSlice.supported && sv.state == SS_GAME &&
-		!sv.restarting && !sv.restartTime && sv_gametype->integer == GT_SINGLE_PLAYER &&
-		svs.clients && svs.clients[0].state == CS_ACTIVE &&
-		svs.clients[0].netchan.remoteAddress.type == NA_LOOPBACK &&
-		sv.timeResidual >= frameMsec ) {
-		int result;
-		sv.timeResidual -= frameMsec;
-		svs.time += frameMsec;
-		svFrameSlice.started++;
-		svFrameSlice.running = qtrue;
-		result = VM_Call( gvm, GAME_RUN_FRAME_SLICE, svs.time, sliceBudgetMsec );
-		svFrameSlice.running = qfalse;
-		if ( result == 0 ) {
-			svFrameSliceDrainMsec = 0;
-			svFrameSlice.pendingStep = frameMsec;
-			svFrameSlice.elapsedGameMsec = com_speeds->integer ? Sys_Milliseconds() - startTime : 0;
-			svFrameSlice.yielded++;
-			SV_TickYield();
-			return;
-		}
-		if ( result != 1 ) {
-			Com_Error( ERR_DROP, "GAME_RUN_FRAME_SLICE returned %d", result );
-		}
-	}
-	// run the game simulation in chunks
-	while ( sv.timeResidual >= frameMsec ) {
-		sv.timeResidual -= frameMsec;
-		svs.time += frameMsec;
-		SV_TickNext( svs.time );
-
-		// let everything in the world think and move
-		VM_Call( gvm, GAME_RUN_FRAME, svs.time );
-	}
+    /* ENGINE 44D0F9 opens the next GAME time before the due test.
+     * As in GAME 6, loopback usercmds can enter this logical time between
+     * partial visits. GAME 11 full and publication still require a due step. */
+    if (beforeDeadline) {
+        SV_OpenUpcomingFrame(frameMsec);
+        SV_TickYield();
+    } else {
+        while (sv.timeResidual >= frameMsec) {
+            sv.timeResidual -= frameMsec;
+            svs.time += frameMsec;
+            SV_TickNext(svs.time);
+            if (svTickProbe.start) svTickProbe.step = frameMsec;
+            SV_RunDueFrame();
+            frameMsec = SV_FrameQuantum();
+        }
+        SV_PublishFrame(due);
+    }
+    if (sliceBudgetMsec > 0) {
+        unsigned elapsed = (unsigned)Sys_Milliseconds() - sliceStart;
+        sliceBudgetMsec = elapsed < (unsigned)sliceBudgetMsec ? sliceBudgetMsec - (int)elapsed : 0;
+    }
+    CL_R241TraceServerBudget(sliceBudgetMsec, sv.timeResidual, frameMsec);
+    if (local && !svXAnimNeedsPublish) SV_OfferFrameSlice(frameMsec, sliceBudgetMsec);
 
 	if ( com_speeds->integer ) {
 		time_game = Sys_Milliseconds() - startTime;
 	}
 
-	SV_PublishFrame( due );
 }
 
 //============================================================================

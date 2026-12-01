@@ -1,0 +1,15 @@
+cod1_server_frame_work_test.c
+outer deadline (10/20/49/50), repeated visits, one clock, full publication, pause, catch-up, rate limit and barriers passed
+cod1_game_frame_work_test.c
+open/idempotence, different tick, script resume, entity cursor/retire/parent, deferred tail, full drain, restart: passed
+cod1_server_load_barrier_test.c
+save/header/BSP rejection, accepted fast and slow loads, reentrant argv, current-save copy and restart: passed
+cod1_mission_frame_order_test.c
+mission serviced before GSC; next tick, strict deadlines, UI pause, unrendered catch-up: passed
+cod1_snapshot_command_order_test.c
+snapshot reliable order: SP next, pause/resume, exactly once, MP transition, 3 reentrant cases passed
+server_tick_profile_test.c
+[GSC_TICK] map=training active=1 time=150 step=50 n=1 due=2 split=1 total_us=2000.000 publish_us=0.000 idle_us=250.000 idle_n=1 segments=2 max_segment_us=1400.000 partial_calls=0
+[GSC_TICK] map=training active=1 time=200 step=50 n=2 due=2 split=0 total_us=2600.000 publish_us=400.000 idle_us=0.000 idle_n=0 segments=1 max_segment_us=2600.000 partial_calls=0
+[GSC_TICK] map=training active=1 time=250 step=50 n=1 due=1 split=0 total_us=500.000 publish_us=50.000 idle_us=0.000 idle_n=0 segments=1 max_segment_us=500.000 partial_calls=0
+[GSC_TICK] map=training active=1 time=300 step=50 n=1 due=1 split=1 total_us=2100.000 publish_us=100.000 idle_us=0.000 idle_n=0 segments=3 max_segment_us=900.000 partial_calls=0
