@@ -46,6 +46,11 @@ static inline int FrameTraceLeave(frameTraceScopes_t *scopes, unsigned phase, ui
 frameTraceToken_t CL_FrameTraceEnter(unsigned phase);
 void CL_FrameTraceLeave(frameTraceToken_t token, unsigned phase);
 void CL_FrameTraceActor(int entityNum);
+int CL_FrameTraceWaitBegin(unsigned lastPresentEnd, unsigned delay, unsigned entryMsec);
+void CL_FrameTraceSleepBegin(unsigned requestedMsec);
+void CL_FrameTraceSleepEnd(void);
+void CL_FrameTraceWaitEnd(unsigned exitMsec, unsigned spins);
+void CL_FrameTraceBeforeDraw(void);
 frameTraceToken_t CG_FrameTraceEnter(unsigned phase);
 void CG_FrameTraceLeave(frameTraceToken_t token, unsigned phase);
 

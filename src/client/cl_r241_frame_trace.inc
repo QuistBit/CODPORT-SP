@@ -28,6 +28,10 @@ typedef struct {
  frameTraceScopes_t scopes;
  uint32_t drawnOwners[(MAX_GENTITIES + 31) / 32];
  unsigned drawnActors;
+ struct {
+    uint64_t enter, sleepEnter, sleepExit, leave, draw, threadBefore, threadAfter;
+    unsigned deadline, entryMsec, exitMsec, request, spins, seen, haveThreadTimes;
+ } pace;
 } CT241Row;
 static struct {
  int initialized,active,current,count,reason,overflow,invalid,cgLost,cgAck,dumped,busy;
@@ -80,6 +84,49 @@ void CL_FrameTraceActor(int entityNum) {
         row->drawnOwners[entityNum / 32] |= mask;
         ++row->drawnActors;
     }
+}
+
+static int CT241_ThreadTime(uint64_t *result) {
+    FILETIME create, leave, kernel, user;
+    if (!GetThreadTimes(GetCurrentThread(), &create, &leave, &kernel, &user)) return 0;
+    *result = (((uint64_t)kernel.dwHighDateTime << 32) | kernel.dwLowDateTime)
+            + (((uint64_t)user.dwHighDateTime << 32) | user.dwLowDateTime);
+    return 1;
+}
+
+int CL_FrameTraceWaitBegin(unsigned previousEnd, unsigned delay, unsigned entryMsec) {
+    CT241Row *row = CT241_Current();
+    if (!row || !CT241_Clock(&row->pace.enter)) return 0;
+    row->pace.deadline = previousEnd + delay;
+    row->pace.entryMsec = entryMsec;
+    row->pace.seen = 1;
+    return 1;
+}
+
+void CL_FrameTraceSleepBegin(unsigned requestedMsec) {
+    CT241Row *row = CT241_Current();
+    if (!row) return;
+    row->pace.request = requestedMsec;
+    row->pace.haveThreadTimes = CT241_ThreadTime(&row->pace.threadBefore);
+    CT241_Clock(&row->pace.sleepEnter);
+}
+
+void CL_FrameTraceSleepEnd(void) {
+    CT241Row *row = CT241_Current();
+    if (!row || !CT241_Clock(&row->pace.sleepExit)) return;
+    row->pace.haveThreadTimes &= CT241_ThreadTime(&row->pace.threadAfter);
+}
+
+void CL_FrameTraceWaitEnd(unsigned exitMsec, unsigned spins) {
+    CT241Row *row = CT241_Current();
+    if (!row || !CT241_Clock(&row->pace.leave)) return;
+    row->pace.exitMsec = exitMsec;
+    row->pace.spins = spins;
+}
+
+void CL_FrameTraceBeforeDraw(void) {
+    CT241Row *row = CT241_Current();
+    if (row) CT241_Clock(&row->pace.draw);
 }
 
 static void CT241_State(CT241Row*r){usercmd_t*c=&cl.cmds[cl.cmdNumber&CMD_MASK];
@@ -158,7 +205,7 @@ static int CT241_Dump(void){fileHandle_t f;char path[80],line[2048];int i,j,ok=1
  if(FS_FileExists(path)||!CT241_ExportCurrent(generation,id)){Com_Printf("R241 trace: existing/stale engine export refused, never overwritten: %s\n",path);return 0;}
  f=FS_FOpenFileWrite(path);if(!f)return 0;if(!CT241_ExportCurrent(generation,id)){FS_FCloseFile(f);return 0;}
  Com_sprintf(line,sizeof(line),"#id=%u,map=%u,pid=%u,frequency="CT241_U64",start="CT241_U64",deadline="CT241_U64",count=%d,reason=%d,overflow=%d,invalid=%d,cg_lost=%d,cg_ack=%d\n",ct241.id,ct241.map,ct241.pid,ct241.frequency,ct241.start,ct241.deadline,ct241.count,ct241.reason,ct241.overflow,ct241.invalid,ct241.cgLost,ct241.cgAck);ok=CT241_Write(f,line,generation,id);if(!ok){FS_FCloseFile(f);return 0;}
- ok&=CT241_Write(f,"frame,partial,begin,end,mask,cap_enter,cap_exit,sv_enter,sv_exit,end_enter,end_exit,swap_enter,swap_exit,cg_count,cg0_stereo,cg0_time,cg0_begin,cg0_end,cg1_stereo,cg1_time,cg1_begin,cg1_end,ends,swaps,state,keycatchers,realtime,frame_msec,raw_msec,server_time,delta,snap_time,extrapolated,cmd_number,cmd_time,cmd_yaw,cmd_pitch,unconsumed_dx,unconsumed_dy,player_flags,heavy,viewlocked,viewlocked_entity,maxfps,swap_interval,swap_extension,present_stereo,front,interval_calls,interval_result,frame_slice_at_swap,snap_time_at_swap,slice_budget_ms,due_ticks,pending_before_draw,input_event_self,usercmd_self,snapshot_decode_self,server_self,cap_poll_self,draw_wait_self,cgame_self,render_scene_self,backend_self,gl_finish_self,swap_self,unculled_actor_submissions\n",generation,id);if(!ok){FS_FCloseFile(f);return 0;}
+ ok&=CT241_Write(f,"frame,partial,begin,end,mask,cap_enter,cap_exit,sv_enter,sv_exit,end_enter,end_exit,swap_enter,swap_exit,cg_count,cg0_stereo,cg0_time,cg0_begin,cg0_end,cg1_stereo,cg1_time,cg1_begin,cg1_end,ends,swaps,state,keycatchers,realtime,frame_msec,raw_msec,server_time,delta,snap_time,extrapolated,cmd_number,cmd_time,cmd_yaw,cmd_pitch,unconsumed_dx,unconsumed_dy,player_flags,heavy,viewlocked,viewlocked_entity,maxfps,swap_interval,swap_extension,present_stereo,front,interval_calls,interval_result,frame_slice_at_swap,snap_time_at_swap,slice_budget_ms,due_ticks,pending_before_draw,input_event_self,usercmd_self,snapshot_decode_self,server_self,cap_poll_self,draw_wait_self,cgame_self,render_scene_self,backend_self,gl_finish_self,swap_self,unculled_actor_submissions,pace_seen,pace_qpc_enter,pace_qpc_leave,pace_deadline_ms,pace_entry_ms,pace_exit_ms,pace_sleep_request_ms,pace_sleep_qpc_enter,pace_sleep_qpc_leave,pace_spins,pace_thread_times_valid,pace_thread_100ns_before,pace_thread_100ns_after,draw_qpc_enter\n",generation,id);if(!ok){FS_FCloseFile(f);return 0;}
  for(i=0;i<ct241.count;i++){CT241Row*r=ct241.rows+i;int at;
   Com_sprintf(line,sizeof(line),"%d,%d,"CT241_U64","CT241_U64",%u",r->frame,r->partial,r->begin,r->end,r->mask);at=(int)strlen(line);
   for(j=0;j<CT241_STAGE_COUNT;j++){Com_sprintf(line+at,sizeof(line)-at,","CT241_U64,r->t[j]);at=(int)strlen(line);}
@@ -169,7 +216,10 @@ static int CT241_Dump(void){fileHandle_t f;char path[80],line[2048];int i,j,ok=1
    Com_sprintf(line+at,sizeof(line)-at,","CT241_U64,r->scopes.self[j]);
    at=(int)strlen(line);
   }
-  Com_sprintf(line+at,sizeof(line)-at,",%u\n",r->drawnActors);
+  Com_sprintf(line+at,sizeof(line)-at,",%u,%u," CT241_U64 "," CT241_U64 ",%u,%u,%u,%u," CT241_U64 "," CT241_U64 ",%u,%u," CT241_U64 "," CT241_U64 "," CT241_U64 "\n",
+      r->drawnActors,r->pace.seen,r->pace.enter,r->pace.leave,r->pace.deadline,r->pace.entryMsec,r->pace.exitMsec,
+      r->pace.request,r->pace.sleepEnter,r->pace.sleepExit,r->pace.spins,r->pace.haveThreadTimes,
+      r->pace.threadBefore,r->pace.threadAfter,r->pace.draw);
   ok&=CT241_Write(f,line,generation,id);if(!ok)break;
  }
  if(ok){Com_sprintf(line,sizeof(line),"#END,id=%u,rows=%d\n",ct241.id,ct241.count);ok=CT241_Write(f,line,generation,id);}FS_FCloseFile(f);return ok&&CT241_ExportCurrent(generation,id);

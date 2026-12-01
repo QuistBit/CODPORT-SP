@@ -2038,6 +2038,7 @@ void CL_Frame( int msec ) {
         CL_FrameTraceLeave(trace, FRAME_PHASE_SERVER);
     }
     Com_PaceLocalDraw();
+    CL_FrameTraceBeforeDraw();
 	SCR_UpdateScreen();
 
 	// Ridah, don't update if we're doing a quick reload

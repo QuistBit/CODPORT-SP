@@ -1,0 +1,303 @@
+diff --git a/src/client/cl_main.c b/src/client/cl_main.c
+index cd4c74a..f9d2aba 100644
+--- a/src/client/cl_main.c
++++ b/src/client/cl_main.c
+@@ -2037,7 +2037,7 @@ void CL_Frame( int msec ) {
+         SV_RunClientFrameSlice();
+         CL_FrameTraceLeave(trace, FRAME_PHASE_SERVER);
+     }
+-    Com_PaceLocalDraw();
++    CL_FrameTraceBeforeDraw();
+ 	SCR_UpdateScreen();
+ 
+ 	// Ridah, don't update if we're doing a quick reload
+diff --git a/src/client/cl_r241_frame_trace.inc b/src/client/cl_r241_frame_trace.inc
+index a2eed66..409264c 100644
+--- a/src/client/cl_r241_frame_trace.inc
++++ b/src/client/cl_r241_frame_trace.inc
+@@ -28,6 +28,10 @@ typedef struct {
+  frameTraceScopes_t scopes;
+  uint32_t drawnOwners[(MAX_GENTITIES + 31) / 32];
+  unsigned drawnActors;
++ struct {
++    uint64_t enter, sleepEnter, sleepExit, leave, draw, threadBefore, threadAfter;
++    unsigned deadline, entryMsec, exitMsec, request, spins, seen, haveThreadTimes;
++ } pace;
+ } CT241Row;
+ static struct {
+  int initialized,active,current,count,reason,overflow,invalid,cgLost,cgAck,dumped,busy;
+@@ -82,6 +86,49 @@ void CL_FrameTraceActor(int entityNum) {
+     }
+ }
+ 
++static int CT241_ThreadTime(uint64_t *result) {
++    FILETIME create, leave, kernel, user;
++    if (!GetThreadTimes(GetCurrentThread(), &create, &leave, &kernel, &user)) return 0;
++    *result = (((uint64_t)kernel.dwHighDateTime << 32) | kernel.dwLowDateTime)
++            + (((uint64_t)user.dwHighDateTime << 32) | user.dwLowDateTime);
++    return 1;
++}
++
++int CL_FrameTraceWaitBegin(unsigned previousEnd, unsigned delay, unsigned entryMsec) {
++    CT241Row *row = CT241_Current();
++    if (!row || !CT241_Clock(&row->pace.enter)) return 0;
++    row->pace.deadline = previousEnd + delay;
++    row->pace.entryMsec = entryMsec;
++    row->pace.seen = 1;
++    return 1;
++}
++
++void CL_FrameTraceSleepBegin(unsigned requestedMsec) {
++    CT241Row *row = CT241_Current();
++    if (!row) return;
++    row->pace.request = requestedMsec;
++    row->pace.haveThreadTimes = CT241_ThreadTime(&row->pace.threadBefore);
++    CT241_Clock(&row->pace.sleepEnter);
++}
++
++void CL_FrameTraceSleepEnd(void) {
++    CT241Row *row = CT241_Current();
++    if (!row || !CT241_Clock(&row->pace.sleepExit)) return;
++    row->pace.haveThreadTimes &= CT241_ThreadTime(&row->pace.threadAfter);
++}
++
++void CL_FrameTraceWaitEnd(unsigned exitMsec, unsigned spins) {
++    CT241Row *row = CT241_Current();
++    if (!row || !CT241_Clock(&row->pace.leave)) return;
++    row->pace.exitMsec = exitMsec;
++    row->pace.spins = spins;
++}
++
++void CL_FrameTraceBeforeDraw(void) {
++    CT241Row *row = CT241_Current();
++    if (row) CT241_Clock(&row->pace.draw);
++}
++
+ static void CT241_State(CT241Row*r){usercmd_t*c=&cl.cmds[cl.cmdNumber&CMD_MASK];
+  r->state=cls.state;r->keyCatchers=cls.keyCatchers;r->realtime=cls.realtime;
+  r->frameMsec=cls.frametime;r->rawMsec=com_frameMsec;r->serverTime=cl.serverTime;
+@@ -158,7 +205,7 @@ static int CT241_Dump(void){fileHandle_t f;char path[80],line[2048];int i,j,ok=1
+  if(FS_FileExists(path)||!CT241_ExportCurrent(generation,id)){Com_Printf("R241 trace: existing/stale engine export refused, never overwritten: %s\n",path);return 0;}
+  f=FS_FOpenFileWrite(path);if(!f)return 0;if(!CT241_ExportCurrent(generation,id)){FS_FCloseFile(f);return 0;}
+  Com_sprintf(line,sizeof(line),"#id=%u,map=%u,pid=%u,frequency="CT241_U64",start="CT241_U64",deadline="CT241_U64",count=%d,reason=%d,overflow=%d,invalid=%d,cg_lost=%d,cg_ack=%d\n",ct241.id,ct241.map,ct241.pid,ct241.frequency,ct241.start,ct241.deadline,ct241.count,ct241.reason,ct241.overflow,ct241.invalid,ct241.cgLost,ct241.cgAck);ok=CT241_Write(f,line,generation,id);if(!ok){FS_FCloseFile(f);return 0;}
+- ok&=CT241_Write(f,"frame,partial,begin,end,mask,cap_enter,cap_exit,sv_enter,sv_exit,end_enter,end_exit,swap_enter,swap_exit,cg_count,cg0_stereo,cg0_time,cg0_begin,cg0_end,cg1_stereo,cg1_time,cg1_begin,cg1_end,ends,swaps,state,keycatchers,realtime,frame_msec,raw_msec,server_time,delta,snap_time,extrapolated,cmd_number,cmd_time,cmd_yaw,cmd_pitch,unconsumed_dx,unconsumed_dy,player_flags,heavy,viewlocked,viewlocked_entity,maxfps,swap_interval,swap_extension,present_stereo,front,interval_calls,interval_result,frame_slice_at_swap,snap_time_at_swap,slice_budget_ms,due_ticks,pending_before_draw,input_event_self,usercmd_self,snapshot_decode_self,server_self,cap_poll_self,draw_wait_self,cgame_self,render_scene_self,backend_self,gl_finish_self,swap_self,unculled_actor_submissions\n",generation,id);if(!ok){FS_FCloseFile(f);return 0;}
++ ok&=CT241_Write(f,"frame,partial,begin,end,mask,cap_enter,cap_exit,sv_enter,sv_exit,end_enter,end_exit,swap_enter,swap_exit,cg_count,cg0_stereo,cg0_time,cg0_begin,cg0_end,cg1_stereo,cg1_time,cg1_begin,cg1_end,ends,swaps,state,keycatchers,realtime,frame_msec,raw_msec,server_time,delta,snap_time,extrapolated,cmd_number,cmd_time,cmd_yaw,cmd_pitch,unconsumed_dx,unconsumed_dy,player_flags,heavy,viewlocked,viewlocked_entity,maxfps,swap_interval,swap_extension,present_stereo,front,interval_calls,interval_result,frame_slice_at_swap,snap_time_at_swap,slice_budget_ms,due_ticks,pending_before_draw,input_event_self,usercmd_self,snapshot_decode_self,server_self,cap_poll_self,draw_wait_self,cgame_self,render_scene_self,backend_self,gl_finish_self,swap_self,unculled_actor_submissions,pace_seen,pace_qpc_enter,pace_qpc_leave,pace_deadline_ms,pace_entry_ms,pace_exit_ms,pace_sleep_request_ms,pace_sleep_qpc_enter,pace_sleep_qpc_leave,pace_spins,pace_thread_times_valid,pace_thread_100ns_before,pace_thread_100ns_after,draw_qpc_enter,cap_event_wait_self\n",generation,id);if(!ok){FS_FCloseFile(f);return 0;}
+  for(i=0;i<ct241.count;i++){CT241Row*r=ct241.rows+i;int at;
+   Com_sprintf(line,sizeof(line),"%d,%d,"CT241_U64","CT241_U64",%u",r->frame,r->partial,r->begin,r->end,r->mask);at=(int)strlen(line);
+   for(j=0;j<CT241_STAGE_COUNT;j++){Com_sprintf(line+at,sizeof(line)-at,","CT241_U64,r->t[j]);at=(int)strlen(line);}
+@@ -169,7 +216,10 @@ static int CT241_Dump(void){fileHandle_t f;char path[80],line[2048];int i,j,ok=1
+    Com_sprintf(line+at,sizeof(line)-at,","CT241_U64,r->scopes.self[j]);
+    at=(int)strlen(line);
+   }
+-  Com_sprintf(line+at,sizeof(line)-at,",%u\n",r->drawnActors);
++  Com_sprintf(line+at,sizeof(line)-at,",%u,%u," CT241_U64 "," CT241_U64 ",%u,%u,%u,%u," CT241_U64 "," CT241_U64 ",%u,%u," CT241_U64 "," CT241_U64 "," CT241_U64 "," CT241_U64 "\n",
++      r->drawnActors,r->pace.seen,r->pace.enter,r->pace.leave,r->pace.deadline,r->pace.entryMsec,r->pace.exitMsec,
++      r->pace.request,r->pace.sleepEnter,r->pace.sleepExit,r->pace.spins,r->pace.haveThreadTimes,
++      r->pace.threadBefore,r->pace.threadAfter,r->pace.draw,r->scopes.self[FRAME_PHASE_CAP_BLOCK]);
+   ok&=CT241_Write(f,line,generation,id);if(!ok)break;
+  }
+  if(ok){Com_sprintf(line,sizeof(line),"#END,id=%u,rows=%d\n",ct241.id,ct241.count);ok=CT241_Write(f,line,generation,id);}FS_FCloseFile(f);return ok&&CT241_ExportCurrent(generation,id);
+diff --git a/src/qcommon/cod1_client_frame_scopes.h b/src/qcommon/cod1_client_frame_scopes.h
+index 243e27c..d528ae1 100644
+--- a/src/qcommon/cod1_client_frame_scopes.h
++++ b/src/qcommon/cod1_client_frame_scopes.h
+@@ -11,7 +11,7 @@ enum {
+     FRAME_PHASE_CGAME, FRAME_PHASE_RENDER_SCENE, FRAME_PHASE_BACKEND,
+     FRAME_PHASE_GL_FINISH, FRAME_PHASE_SWAP,
+     FRAME_PHASE_SNAPSHOT_APPLY, FRAME_PHASE_CAMERA, FRAME_PHASE_ENTITIES,
+-    FRAME_PHASE_ANIM_TREE, FRAME_PHASE_SKELETON, FRAME_PHASE_COUNT
++    FRAME_PHASE_ANIM_TREE, FRAME_PHASE_SKELETON, FRAME_PHASE_CAP_BLOCK, FRAME_PHASE_COUNT
+ };
+ 
+ typedef struct {
+@@ -46,6 +46,11 @@ static inline int FrameTraceLeave(frameTraceScopes_t *scopes, unsigned phase, ui
+ frameTraceToken_t CL_FrameTraceEnter(unsigned phase);
+ void CL_FrameTraceLeave(frameTraceToken_t token, unsigned phase);
+ void CL_FrameTraceActor(int entityNum);
++int CL_FrameTraceWaitBegin(unsigned lastPresentEnd, unsigned delay, unsigned entryMsec);
++void CL_FrameTraceSleepBegin(unsigned requestedMsec);
++void CL_FrameTraceSleepEnd(void);
++void CL_FrameTraceWaitEnd(unsigned exitMsec, unsigned spins);
++void CL_FrameTraceBeforeDraw(void);
+ frameTraceToken_t CG_FrameTraceEnter(unsigned phase);
+ void CG_FrameTraceLeave(frameTraceToken_t token, unsigned phase);
+ 
+diff --git a/src/qcommon/common.c b/src/qcommon/common.c
+index d961fdd..4eb1d27 100644
+--- a/src/qcommon/common.c
++++ b/src/qcommon/common.c
+@@ -2419,48 +2419,18 @@ static int Com_LocalFramePeriod( int rate, int *remainder ) {
+ 	return period;
+ }
+ 
+-/* Pacing is measured independently of active client and server work. */
+-static void Com_WaitForLocalDraw( unsigned lastEnd, int delay ) {
+-	unsigned elapsed;
+-	if ( delay <= 0 ) {
+-		return;
+-	}
+-	elapsed = (unsigned)Sys_Milliseconds() - lastEnd;
+-	if ( elapsed >= (unsigned)delay ) {
+-		return;
+-	}
++/* Windows can wake the existing event pump as soon as input arrives. Bound the
++ * timeout so sources outside the message queue still get serviced regularly. */
++static void Com_WaitLocalFrameEvents(int remaining) {
+ #if defined(_WIN32) && defined(_M_IX86)
+-	if ( (unsigned)delay - elapsed > 1 ) {
+-		Sleep( (unsigned)delay - elapsed - 1 );
+-	}
++    frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_CAP_BLOCK);
++    DWORD timeout = (DWORD)(remaining < 4 ? remaining : 4);
++    if (MsgWaitForMultipleObjectsEx(0, NULL, timeout, QS_ALLINPUT, MWMO_INPUTAVAILABLE) == WAIT_FAILED)
++        Sleep(timeout);
++    CL_FrameTraceLeave(trace, FRAME_PHASE_CAP_BLOCK);
++#else
++    (void)remaining;
+ #endif
+-	while ( (unsigned)Sys_Milliseconds() - lastEnd < (unsigned)delay ) {
+-		/* Finish the existing frame interval on the millisecond clock. */
+-	}
+-}
+-
+-/* At the draw boundary some of the usual client work has already run.
+- * Wait after the server visit, so a light or absent slice retains the cap. */
+-static struct {
+-    unsigned previousEnd, clientStart, waited;
+-    int delay, serverAtStart;
+-} comDrawPace;
+-
+-void Com_PaceLocalDraw(void) {
+-    frameTraceToken_t trace;
+-    unsigned now, before;
+-    int clientWork;
+-    if (comDrawPace.delay <= 0) return;
+-    now = (unsigned)Sys_Milliseconds();
+-    clientWork = (int)(now - comDrawPace.clientStart) -
+-                 (SV_FrameSliceDrainMsec() - comDrawPace.serverAtStart);
+-    if (clientWork < 0) clientWork = 0;
+-    before = now;
+-    trace = CL_FrameTraceEnter(FRAME_PHASE_DRAW_WAIT);
+-    Com_WaitForLocalDraw(comDrawPace.previousEnd, comDrawPace.delay + clientWork);
+-    CL_FrameTraceLeave(trace, FRAME_PHASE_DRAW_WAIT);
+-    comDrawPace.waited = (unsigned)Sys_Milliseconds() - before;
+-    comDrawPace.delay = 0;
+ }
+ 
+ /*
+@@ -2473,9 +2443,9 @@ void Com_Frame( void ) {
+ 	int msec, minMsec;
+ 	static int lastTime;
+ 	static int lastClientMsec;
+-	static int lastClientRate, periodRemainder;
+-	static unsigned lastClientEnd;
+-	int frameRate, earlyWait, framePeriod = 0;
++	static int pacingRate, periodRemainder;
++	int frameRate;
++	qboolean localPacing;
+ 	int key;
+ 	int sliceBudget = 0, clientStart = 0;
+ 	int clientServerMsec = 0;
+@@ -2493,7 +2463,7 @@ void Com_Frame( void ) {
+ 
+ 
+ 	if ( setjmp( abortframe ) ) {
+-		lastClientRate = periodRemainder = 0;
++		pacingRate = periodRemainder = 0;
+         Com_FlushLog();
+         CL_R241TraceAbort();
+ 		return;         // an ERR_DROP was thrown
+@@ -2540,19 +2510,13 @@ void Com_Frame( void ) {
+ 	} else {
+ 		minMsec = 1;
+ 	}
+-	earlyWait = minMsec;
+-	if ( lastClientRate > 0 && frameRate == lastClientRate && lastClientMsec > 0 &&
+-		Com_CanSmoothLocalFrame() &&
+-		!Cvar_VariableIntegerValue( "r_swapInterval" ) ) {
+-		framePeriod = Com_LocalFramePeriod( frameRate, &periodRemainder );
+-		/* Keep pumping normal input for the excess at low FPS limits. The
+-		 * client and the next local GAME visit can fill the rest. */
+-		earlyWait = minMsec - lastClientMsec - LOCAL_FRAME_SLICE_MAX_MSEC;
+-		if ( earlyWait < 1 ) {
+-			earlyWait = 1;
+-		}
++	localPacing = Com_CanSmoothLocalFrame();
++	if (localPacing && !Cvar_VariableIntegerValue("r_swapInterval")) {
++		if (pacingRate != frameRate) periodRemainder = 0;
++		pacingRate = frameRate;
++		minMsec = Com_LocalFramePeriod(frameRate, &periodRemainder);
+ 	} else {
+-		periodRemainder = 0;
++		pacingRate = periodRemainder = 0;
+ 	}
+ 	{
+ 		frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_CAP_POLL);
+@@ -2560,11 +2524,12 @@ void Com_Frame( void ) {
+ 			com_frameTime = Com_EventLoop();
+ 			if ( lastTime > com_frameTime ) {
+ 				lastTime = com_frameTime;       // possible on first frame
+-				earlyWait = minMsec;
+-				framePeriod = periodRemainder = 0;
++				periodRemainder = 0;
+ 			}
+ 			msec = com_frameTime - lastTime;
+-		} while ( msec < earlyWait );
++			if (localPacing && msec < minMsec)
++				Com_WaitLocalFrameEvents(minMsec - msec);
++		} while (msec < minMsec);
+ 		CL_FrameTraceLeave(trace, FRAME_PHASE_CAP_POLL);
+ 	}
+     CL_R241TraceMark(CT241_CAP_EXIT);
+@@ -2605,7 +2570,7 @@ void Com_Frame( void ) {
+ 		}
+ 	}
+ 	if ( !measureClient ) {
+-		lastClientRate = periodRemainder = 0;
++		pacingRate = periodRemainder = 0;
+ 		lastClientMsec = 0;
+ 	}
+     CL_R241TraceMark(CT241_SV_ENTER);
+@@ -2656,24 +2621,15 @@ void Com_Frame( void ) {
+ 			timeBeforeClient = Sys_Milliseconds();
+ 		}
+ 
+-        memset(&comDrawPace, 0, sizeof(comDrawPace));
+-        comDrawPace.serverAtStart = SV_FrameSliceDrainMsec();
+-        if (measureClient) {
+-            clientStart = Sys_Milliseconds();
+-            comDrawPace.clientStart = (unsigned)clientStart;
+-            if (framePeriod && frameRate == com_maxfps->integer) {
+-                comDrawPace.previousEnd = lastClientEnd;
+-                comDrawPace.delay = framePeriod - lastClientMsec;
+-            }
++        {
++            int serverAtClientStart = SV_FrameSliceDrainMsec();
++            if (measureClient) clientStart = Sys_Milliseconds();
++            CL_Frame(msec);
++            clientServerMsec = SV_FrameSliceDrainMsec() - serverAtClientStart;
+         }
+-        CL_Frame(msec);
+-        clientServerMsec = SV_FrameSliceDrainMsec() - comDrawPace.serverAtStart;
+         if (measureClient) {
+-            lastClientEnd = (unsigned)Sys_Milliseconds();
+-            lastClientMsec = (int)(lastClientEnd - (unsigned)clientStart) -
+-                clientServerMsec - (int)comDrawPace.waited;
++            lastClientMsec = Sys_Milliseconds() - clientStart - clientServerMsec;
+             if (lastClientMsec < 0) lastClientMsec = 0;
+-            lastClientRate = (SV_FrameSlicePending() || lastClientRate == frameRate) ? frameRate : 0;
+         }
+ 
+ 		if ( com_speeds->integer ) {
+diff --git a/src/qcommon/qcommon.h b/src/qcommon/qcommon.h
+index eb50fc6..b495053 100644
+--- a/src/qcommon/qcommon.h
++++ b/src/qcommon/qcommon.h
+@@ -884,7 +884,6 @@ void SV_Init( void );
+ void SV_Shutdown( char *finalmsg );
+ void SV_Frame( int msec );
+ void SV_RunClientFrameSlice(void);
+-void Com_PaceLocalDraw(void);
+ qboolean Com_CanSmoothLocalFrame(void);
+ void SV_FrameWithBudget( int msec, int sliceBudgetMsec, qboolean allowPartial );
+ qboolean SV_FrameSlicePending( void );

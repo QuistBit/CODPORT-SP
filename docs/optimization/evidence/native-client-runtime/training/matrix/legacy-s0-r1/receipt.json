@@ -1,0 +1,242 @@
+{
+  "settings": {
+    "stage": "native-client-matrix-legacy-01",
+    "cap": 60,
+    "smoothing": 0,
+    "smp": 1,
+    "swap": 0,
+    "mode": "matrix",
+    "modules": {
+      "cgamex86.dll": "35efa289de46bcfef4ee0a2354ef1f86017ec932c1c6770ad70b280d54ab993a",
+      "qagamex86.dll": "bbc39cbc68bfe27ef3e6258b823f0b50433f92153494f2fcb85327a42ff2c9df",
+      "uix86.dll": "01a378eea8c6110bd8582611a32d82c3d01cc2dcfba81d791af00ee9091b66fd",
+      "WolfSP.exe": "77c74e99f929853a86c29f983442b723cccdb1dd695ff20e3b99fc04fe801456"
+    },
+    "startup": [
+      "<test_bin>/WolfSP.exe",
+      "+set",
+      "fs_basepath",
+      "<run>/profile",
+      "+set",
+      "fs_homepath",
+      "<run>/profile",
+      "+set",
+      "fs_cdpath",
+      "<retail_assets>",
+      "+set",
+      "fs_game",
+      "main",
+      "+set",
+      "r_fullscreen",
+      "0",
+      "+set",
+      "r_mode",
+      "3",
+      "+set",
+      "r_ignorehwgamma",
+      "1",
+      "+set",
+      "sys_cpuMHz",
+      "3000",
+      "+set",
+      "vm_game",
+      "0",
+      "+set",
+      "vm_cgame",
+      "0",
+      "+set",
+      "vm_ui",
+      "0",
+      "+set",
+      "com_introplayed",
+      "1",
+      "+set",
+      "com_maxfps",
+      "60",
+      "+set",
+      "r_smp",
+      "1",
+      "+set",
+      "r_swapInterval",
+      "0",
+      "+set",
+      "com_multithreading",
+      "1",
+      "+set",
+      "com_workerThreads",
+      "-1",
+      "+set",
+      "com_asyncLog",
+      "1",
+      "+set",
+      "sv_framerate_smoothing",
+      "0",
+      "+set",
+      "cl_freelook",
+      "1",
+      "+set",
+      "cg_cod1SharedDObjCompare",
+      "0",
+      "+set",
+      "r_cod1StaticLighting",
+      "1",
+      "+set",
+      "cg_footsteps",
+      "1",
+      "+set",
+      "r_cod1EfxShaders",
+      "1",
+      "+set",
+      "dmflags",
+      "0",
+      "+set",
+      "developer",
+      "1",
+      "+set",
+      "logfile",
+      "2",
+      "+set",
+      "g_cod1GscStackVm",
+      "1",
+      "+set",
+      "g_cod1FrameProfile",
+      "0",
+      "+set",
+      "sv_gscTickProfile",
+      "0",
+      "+spmap",
+      "training"
+    ]
+  },
+  "case": "native-client-mat-legacy-s0-r1",
+  "source_sha256": {
+    "gpu.json": "99f11bc060fe4c000d42c3c102f0315cf8006849b71d50c24db7d870489a1b5f",
+    "memory.json": "2db19a324aa53744bfa3d98d5608e2776bb31603094b5f7edd3651843bfa38e0",
+    "cpu.json": "1fb84330cbb00c172c368ba8ffdfa950c20ee5392c00d8d100f260a08122cf72",
+    "thread-times.jsonl": "23a2a7d57787061f56e1810683640fad43e4b31b76cabfee191773d8536435bd",
+    "runtime-markers.jsonl": "8fdc031d5bf736bb827037ba21e87c0c0a337f8d877e7f4cf93900a6a0289517",
+    "timestamps.bin": "0b115dbdd64a0807c992c5a33ef91fdbb97679a15f86b37e733e67396f7345e9",
+    "pid-observer.json": "594fa91ad2713b4f7fad0f0c371b078bbc81593dcc185dc465b02902ecf83bce",
+    "rtcwconsole.log": "11e45228e7e0ac12d3af464cc18563bbf58ff1547652c6fa25d0227bd0f92d27",
+    "runtime-args.json": "947a5736d125e001556b86d6a3e22dd7de2241d72318d158f9546578822345d5"
+  },
+  "archive_sha256": {
+    "gpu.json.gz": "c26303ff1d0ecbc7814202e0d94e31c2b3ac0cc7e29fbc6414b6f0a3c443e77f",
+    "memory.json.gz": "0a9b289c52fa292771acde3d3b03b6bace2ab51265e21555772b22219f2a56a5",
+    "cpu.json.gz": "599dbb19aed3d862b77a0e99ca5f57876f2110007ac5d78746142e7feaf75f8d",
+    "thread-times.jsonl.gz": "1c138472a6573ff6fef97acb1cee6207490180a751fff6a63e8d2779d37bf271",
+    "runtime-markers.jsonl.gz": "9068f12ea7428a7e24e065afd1caafbd9eeede124a1a7b94b9227a328e9d901e",
+    "timestamps.bin.gz": "a95e28aa5a7896c52aa32e7454659b92660586488cf65499d901711b54a1a1b4",
+    "pid-observer.json.gz": "94bd52df246a468f8579557a4f8dfde96c40a8f716577eefbe4049984bab2505",
+    "matrix-poses.jsonl.gz": "bc980cb72620394f2527cd7a2d258d44fec1ac084946e6fa1d9418724db3d301"
+  },
+  "lifecycle": {},
+  "readback": {
+    "r_smp": [
+      [
+        16,
+        "\"r_smp\" is:\"1^7\" default:\"1^7\""
+      ]
+    ],
+    "r_swapInterval": [
+      [
+        18,
+        "\"r_swapInterval\" is:\"0^7\" default:\"0^7\""
+      ],
+      [
+        9207,
+        "\"r_swapInterval\" is:\"0^7\" default:\"0^7\""
+      ],
+      [
+        9302,
+        "\"r_swapInterval\" is:\"1^7\" default:\"0^7\""
+      ],
+      [
+        9370,
+        "\"r_swapInterval\" is:\"0^7\" default:\"0^7\""
+      ],
+      [
+        9485,
+        "\"r_swapInterval\" is:\"1^7\" default:\"0^7\""
+      ],
+      [
+        9554,
+        "\"r_swapInterval\" is:\"1^7\" default:\"0^7\""
+      ],
+      [
+        9659,
+        "\"r_swapInterval\" is:\"0^7\" default:\"0^7\""
+      ],
+      [
+        9754,
+        "\"r_swapInterval\" is:\"1^7\" default:\"0^7\""
+      ],
+      [
+        9804,
+        "\"r_swapInterval\" is:\"0^7\" default:\"0^7\""
+      ]
+    ],
+    "com_maxfps": [
+      [
+        17,
+        "\"com_maxfps\" is:\"60^7\" default:\"60^7\""
+      ],
+      [
+        9206,
+        "\"com_maxfps\" is:\"0^7\" default:\"85^7\""
+      ],
+      [
+        9301,
+        "\"com_maxfps\" is:\"120^7\" default:\"85^7\""
+      ],
+      [
+        9369,
+        "\"com_maxfps\" is:\"90^7\" default:\"85^7\""
+      ],
+      [
+        9484,
+        "\"com_maxfps\" is:\"60^7\" default:\"85^7\""
+      ],
+      [
+        9553,
+        "\"com_maxfps\" is:\"0^7\" default:\"85^7\""
+      ],
+      [
+        9658,
+        "\"com_maxfps\" is:\"120^7\" default:\"85^7\""
+      ],
+      [
+        9753,
+        "\"com_maxfps\" is:\"90^7\" default:\"85^7\""
+      ],
+      [
+        9803,
+        "\"com_maxfps\" is:\"60^7\" default:\"85^7\""
+      ]
+    ],
+    "g_cod1GscStackVm": [
+      [
+        13,
+        "\"g_cod1GscStackVm\" is:\"1^7\" default:\"1^7\""
+      ]
+    ],
+    "sv_framerate_smoothing": [
+      [
+        12,
+        "\"sv_framerate_smoothing\" is:\"0^7\" default:\"0^7\""
+      ]
+    ],
+    "g_cod1FrameProfile": [
+      [
+        14,
+        "\"g_cod1FrameProfile\" is:\"0^7\" default:\"0^7\""
+      ]
+    ],
+    "sv_gscTickProfile": [
+      [
+        15,
+        "\"sv_gscTickProfile\" is:\"0^7\" default:\"0^7\""
+      ]
+    ]
+  }
+}

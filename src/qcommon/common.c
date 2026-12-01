@@ -2421,22 +2421,28 @@ static int Com_LocalFramePeriod( int rate, int *remainder ) {
 
 /* Pacing is measured independently of active client and server work. */
 static void Com_WaitForLocalDraw( unsigned lastEnd, int delay ) {
-	unsigned elapsed;
+	unsigned entered, elapsed, spins = 0;
+	int trace;
 	if ( delay <= 0 ) {
 		return;
 	}
-	elapsed = (unsigned)Sys_Milliseconds() - lastEnd;
-	if ( elapsed >= (unsigned)delay ) {
-		return;
-	}
+	entered = (unsigned)Sys_Milliseconds();
+	elapsed = entered - lastEnd;
+	trace = CL_FrameTraceWaitBegin(lastEnd, (unsigned)delay, entered);
+	if ( elapsed < (unsigned)delay ) {
 #if defined(_WIN32) && defined(_M_IX86)
-	if ( (unsigned)delay - elapsed > 1 ) {
-		Sleep( (unsigned)delay - elapsed - 1 );
-	}
+		if ( (unsigned)delay - elapsed > 1 ) {
+			unsigned requested = (unsigned)delay - elapsed - 1;
+			if (trace) CL_FrameTraceSleepBegin(requested);
+			Sleep(requested);
+			if (trace) CL_FrameTraceSleepEnd();
+		}
 #endif
-	while ( (unsigned)Sys_Milliseconds() - lastEnd < (unsigned)delay ) {
-		/* Finish the existing frame interval on the millisecond clock. */
+		while ( (unsigned)Sys_Milliseconds() - lastEnd < (unsigned)delay ) {
+			if (trace) ++spins;
+		}
 	}
+	if (trace) CL_FrameTraceWaitEnd((unsigned)Sys_Milliseconds(), spins);
 }
 
 /* At the draw boundary some of the usual client work has already run.

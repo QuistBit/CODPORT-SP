@@ -110,6 +110,8 @@ def analyze(engine, cgame, rate, window_ns=None):
         duration = int(frame["end"]) - int(frame["begin"])
         if new_scopes:
             times = {k: int(frame[k + "_self"]) for k in ENGINE}
+            if "cap_event_wait_self" in frame:
+                times["cap_event_wait"] = int(frame["cap_event_wait_self"])
             if min(times.values()) < 0 or sum(times.values()) > duration:
                 raise ValueError(f"Inconsistent ENGINE self times for {frame['frame']}")
             times["other_main"] = duration - sum(times.values())
@@ -169,7 +171,8 @@ def analyze(engine, cgame, rate, window_ns=None):
             "over_double_budget": sum(x["over_double_budget"] for x in measured),
             "max_main_work_excluding_pacing_ms": max(
                 (int(f["end"]) - int(f["begin"]) - int(f["cap_poll_self"])
-                 - int(f["draw_wait_self"])) * to_ms for f, _ in paired) if new_scopes else None,
+                 - int(f["draw_wait_self"]) - int(f.get("cap_event_wait_self", 0))) * to_ms
+                for f, _ in paired) if new_scopes else None,
             "engine_main_exclusive_ms": {k: dist(v) for k, v in phases.items()},
             "cgame_module_exclusive_ms": {k: dist(v) for k, v in cg_phases.items()},
             "snapshot_actor_records": dist([int(d["snapshot_actor_records"]) for _, d in paired]) if new_cg_scopes else None,

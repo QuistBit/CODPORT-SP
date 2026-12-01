@@ -1,0 +1,3292 @@
+{
+  "legacy": {
+    "120": {
+      "file": "trace-332344-2660073813994-00000001-engine.csv.gz",
+      "wait": {
+        "active_frames": 729,
+        "secondary_wait_calls": 596,
+        "ordered_by_wait_ms": [
+          {
+            "frame": 1526,
+            "rate": 120,
+            "deadline_ms": 53919,
+            "entry_ms": 53914,
+            "exit_ms": 53920,
+            "due_in_ms": 5,
+            "wall_ms": 4.5666,
+            "sleep_request_ms": 4,
+            "sleep_wall_ms": 4.557300000000001,
+            "sleep_wall_minus_request_ms": 0.5573000000000006,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.0017000000000000001,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.10840000000000001
+          },
+          {
+            "frame": 1973,
+            "rate": 120,
+            "deadline_ms": 58061,
+            "entry_ms": 58058,
+            "exit_ms": 58061,
+            "due_in_ms": 3,
+            "wall_ms": 3.3679,
+            "sleep_request_ms": 2,
+            "sleep_wall_ms": 2.3696,
+            "sleep_wall_minus_request_ms": 0.36960000000000015,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 66693,
+            "wait_exit_to_draw_ms": 0.0018000000000000002,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.09670000000000001
+          },
+          {
+            "frame": 1349,
+            "rate": 120,
+            "deadline_ms": 52394,
+            "entry_ms": 52391,
+            "exit_ms": 52394,
+            "due_in_ms": 3,
+            "wall_ms": 3.0981,
+            "sleep_request_ms": 2,
+            "sleep_wall_ms": 2.0954,
+            "sleep_wall_minus_request_ms": 0.09540000000000015,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 53635,
+            "wait_exit_to_draw_ms": 0.0007,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.098
+          },
+          {
+            "frame": 1478,
+            "rate": 120,
+            "deadline_ms": 53511,
+            "entry_ms": 53508,
+            "exit_ms": 53512,
+            "due_in_ms": 3,
+            "wall_ms": 3.0330000000000004,
+            "sleep_request_ms": 2,
+            "sleep_wall_ms": 3.0177,
+            "sleep_wall_minus_request_ms": 1.0177,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.0021000000000000003,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.7407
+          },
+          {
+            "frame": 1604,
+            "rate": 120,
+            "deadline_ms": 54585,
+            "entry_ms": 54582,
+            "exit_ms": 54585,
+            "due_in_ms": 3,
+            "wall_ms": 3.0269,
+            "sleep_request_ms": 2,
+            "sleep_wall_ms": 2.5285,
+            "sleep_wall_minus_request_ms": 0.5285000000000002,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 32567,
+            "wait_exit_to_draw_ms": 0.0019,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.1246
+          },
+          {
+            "frame": 1276,
+            "rate": 120,
+            "deadline_ms": 51764,
+            "entry_ms": 51761,
+            "exit_ms": 51764,
+            "due_in_ms": 3,
+            "wall_ms": 3.0197000000000003,
+            "sleep_request_ms": 2,
+            "sleep_wall_ms": 2.0241000000000002,
+            "sleep_wall_minus_request_ms": 0.024100000000000232,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 66632,
+            "wait_exit_to_draw_ms": 0.0009000000000000001,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.10020000000000001
+          },
+          {
+            "frame": 1391,
+            "rate": 120,
+            "deadline_ms": 52762,
+            "entry_ms": 52759,
+            "exit_ms": 52762,
+            "due_in_ms": 3,
+            "wall_ms": 3.0097,
+            "sleep_request_ms": 2,
+            "sleep_wall_ms": 2.0201000000000002,
+            "sleep_wall_minus_request_ms": 0.02010000000000023,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 52634,
+            "wait_exit_to_draw_ms": 0.0019,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.10700000000000001
+          },
+          {
+            "frame": 1287,
+            "rate": 120,
+            "deadline_ms": 51857,
+            "entry_ms": 51854,
+            "exit_ms": 51857,
+            "due_in_ms": 3,
+            "wall_ms": 2.9845,
+            "sleep_request_ms": 2,
+            "sleep_wall_ms": 2.9791000000000003,
+            "sleep_wall_minus_request_ms": 0.9791000000000003,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.0011,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.1119
+          },
+          {
+            "frame": 1268,
+            "rate": 120,
+            "deadline_ms": 51698,
+            "entry_ms": 51695,
+            "exit_ms": 51698,
+            "due_in_ms": 3,
+            "wall_ms": 2.9839,
+            "sleep_request_ms": 2,
+            "sleep_wall_ms": 2.4558,
+            "sleep_wall_minus_request_ms": 0.4558,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 28070,
+            "wait_exit_to_draw_ms": 0.0009000000000000001,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 1.2848000000000002
+          },
+          {
+            "frame": 1364,
+            "rate": 120,
+            "deadline_ms": 52527,
+            "entry_ms": 52525,
+            "exit_ms": 52528,
+            "due_in_ms": 2,
+            "wall_ms": 2.8952,
+            "sleep_request_ms": 1,
+            "sleep_wall_ms": 1.4164,
+            "sleep_wall_minus_request_ms": 0.4164000000000001,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 68140,
+            "wait_exit_to_draw_ms": 0.002,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.4546
+          },
+          {
+            "frame": 1293,
+            "rate": 120,
+            "deadline_ms": 51907,
+            "entry_ms": 51904,
+            "exit_ms": 51908,
+            "due_in_ms": 3,
+            "wall_ms": 2.8388,
+            "sleep_request_ms": 2,
+            "sleep_wall_ms": 2.8307,
+            "sleep_wall_minus_request_ms": 0.8307000000000002,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.001,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.6779000000000001
+          },
+          {
+            "frame": 1529,
+            "rate": 120,
+            "deadline_ms": 53945,
+            "entry_ms": 53943,
+            "exit_ms": 53945,
+            "due_in_ms": 2,
+            "wall_ms": 2.6748000000000003,
+            "sleep_request_ms": 1,
+            "sleep_wall_ms": 1.5057,
+            "sleep_wall_minus_request_ms": 0.5057,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 52961,
+            "wait_exit_to_draw_ms": 0.0019,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 1.185
+          }
+        ],
+        "sleep_request_ms": {
+          "n": 152,
+          "mean": 1.111842105263158,
+          "p50": 1,
+          "p95": 2,
+          "p99": 2,
+          "p999": 4,
+          "max": 4
+        },
+        "sleep_wall_ms": {
+          "n": 152,
+          "mean": 1.5842973684210528,
+          "p50": 1.4542000000000002,
+          "p95": 2.4558,
+          "p99": 3.0177,
+          "p999": 4.557300000000001,
+          "max": 4.557300000000001
+        },
+        "sleep_wall_minus_request_ms": {
+          "n": 152,
+          "mean": 0.4724552631578948,
+          "p50": 0.40470000000000006,
+          "p95": 1.1755,
+          "p99": 1.4742000000000002,
+          "p999": 1.5235000000000003,
+          "max": 1.5235000000000003
+        },
+        "spins": {
+          "n": 596,
+          "mean": 27845.879194630874,
+          "p50": 23072,
+          "p95": 67870,
+          "p99": 94450,
+          "p999": 102832,
+          "max": 102832
+        },
+        "cap_event_wait_ms": {
+          "n": 0
+        }
+      },
+      "frame": {
+        "capture": {
+          "id": 1,
+          "map": 6,
+          "pid": 332344,
+          "frequency": 10000000,
+          "start": 2660073813994,
+          "deadline": 2660273813994
+        },
+        "paired": 729,
+        "target_fps": 120,
+        "swap_return_ms": {
+          "n": 728,
+          "mean": 9.022083653846154,
+          "p50": 8.7107,
+          "p95": 13.136800000000001,
+          "p99": 17.1287,
+          "p999": 19.8568,
+          "max": 19.8568
+        },
+        "average_fps": 110.83914075366565,
+        "one_percent_low_fps": 54.92517474787629,
+        "point_one_percent_low_fps": 50.36058176544056,
+        "over_budget": 416,
+        "over_double_budget": 9,
+        "max_main_work_excluding_pacing_ms": 19.837,
+        "engine_main_exclusive_ms": {
+          "input_event": {
+            "n": 729,
+            "mean": 6.17283950617284e-06,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0016,
+            "max": 0.0016
+          },
+          "usercmd": {
+            "n": 729,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "snapshot_decode": {
+            "n": 729,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "server": {
+            "n": 729,
+            "mean": 1.2722008230452677,
+            "p50": 0.6047,
+            "p95": 5.0289,
+            "p99": 8.0075,
+            "p999": 12.4414,
+            "max": 12.4414
+          },
+          "cap_poll": {
+            "n": 729,
+            "mean": 0.0036163237311385463,
+            "p50": 0.0029000000000000002,
+            "p95": 0.0038,
+            "p99": 0.0427,
+            "p999": 0.050300000000000004,
+            "max": 0.050300000000000004
+          },
+          "draw_wait": {
+            "n": 729,
+            "mean": 0.6942164609053498,
+            "p50": 0.5295,
+            "p95": 2.0716,
+            "p99": 2.9853,
+            "p999": 4.5679,
+            "max": 4.5679
+          },
+          "cgame": {
+            "n": 729,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "render_scene": {
+            "n": 729,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "backend": {
+            "n": 729,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "gl_finish": {
+            "n": 729,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "swap": {
+            "n": 729,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "other_main": {
+            "n": 729,
+            "mean": 7.0469731138545955,
+            "p50": 6.689900000000001,
+            "p95": 9.7546,
+            "p99": 10.4547,
+            "p999": 12.547400000000001,
+            "max": 12.547400000000001
+          }
+        },
+        "cgame_module_exclusive_ms": {
+          "snapshot_apply": {
+            "n": 729,
+            "mean": 0.017760631001371745,
+            "p50": 0.0011,
+            "p95": 0.031400000000000004,
+            "p99": 0.30910000000000004,
+            "p999": 2.5626,
+            "max": 2.5626
+          },
+          "camera": {
+            "n": 729,
+            "mean": 0.017118381344307272,
+            "p50": 0.0164,
+            "p95": 0.021,
+            "p99": 0.0261,
+            "p999": 0.0408,
+            "max": 0.0408
+          },
+          "entities": {
+            "n": 729,
+            "mean": 0.7359807956104252,
+            "p50": 0.6958000000000001,
+            "p95": 0.9181,
+            "p99": 1.3623,
+            "p999": 1.8470000000000002,
+            "max": 1.8470000000000002
+          },
+          "anim_tree": {
+            "n": 729,
+            "mean": 0.029814677640603564,
+            "p50": 0.0001,
+            "p95": 0.16840000000000002,
+            "p99": 0.19440000000000002,
+            "p999": 0.40640000000000004,
+            "max": 0.40640000000000004
+          },
+          "skeleton": {
+            "n": 729,
+            "mean": 0.032455692729766804,
+            "p50": 0.0,
+            "p95": 0.1763,
+            "p99": 0.2006,
+            "p999": 0.8039000000000001,
+            "max": 0.8039000000000001
+          },
+          "prediction": {
+            "n": 729,
+            "mean": 0.26540411522633744,
+            "p50": 0.26830000000000004,
+            "p95": 0.42610000000000003,
+            "p99": 0.5640000000000001,
+            "p999": 1.2407000000000001,
+            "max": 1.2407000000000001
+          },
+          "other_cgame_module": {
+            "n": 729,
+            "mean": 1.9636331961591222,
+            "p50": 1.4975,
+            "p95": 3.3293000000000004,
+            "p99": 3.8719,
+            "p999": 4.4792000000000005,
+            "max": 4.4792000000000005
+          }
+        },
+        "snapshot_actor_records": {
+          "n": 729,
+          "mean": 11.0,
+          "p50": 11,
+          "p95": 11,
+          "p99": 11,
+          "p999": 11,
+          "max": 11
+        },
+        "unculled_actor_submissions": {
+          "n": 729,
+          "mean": 0.0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "p999": 0,
+          "max": 0
+        },
+        "no_strict_snapshot_pair_frames": 0,
+        "zero_render_clock_steps": 0,
+        "error_stamp_changes": 0,
+        "stored_prediction_error_units": {
+          "n": 729,
+          "mean": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "p999": 0.0,
+          "max": 0.0
+        },
+        "angular_deg_s": {
+          "n": 728,
+          "mean": 15.199119348547935,
+          "p50": 0.0,
+          "p95": 52.30632023131259,
+          "p99": 68.2538524824185,
+          "p999": 82.016248876487,
+          "max": 82.016248876487
+        },
+        "view_units_s": {
+          "n": 728,
+          "mean": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "p999": 0.0,
+          "max": 0.0
+        },
+        "pairs_with_new_usercmd": 728,
+        "near_target_motion": {
+          "tolerance_ms": 1,
+          "angular_deg_s": {
+            "n": 438,
+            "mean": 15.16364055403478,
+            "p50": 0.0,
+            "p95": 57.03207238602861,
+            "p99": 73.4038174905227,
+            "p999": 82.016248876487,
+            "max": 82.016248876487
+          },
+          "view_units_s": {
+            "n": 438,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          }
+        },
+        "slowest": [
+          {
+            "frame": 1744,
+            "swap_interval_ms": 19.8568,
+            "over_budget": true,
+            "over_double_budget": true,
+            "cg_delta_ms": 9,
+            "angular_deg_s": 15.768499508683972,
+            "view_units_s": 0.0,
+            "command_delta_ms": 9,
+            "cg_snapshots_ms": [
+              30650,
+              30700
+            ],
+            "interpolation": 0.959999979
+          },
+          {
+            "frame": 1900,
+            "swap_interval_ms": 18.8663,
+            "over_budget": true,
+            "over_double_budget": true,
+            "cg_delta_ms": 10,
+            "angular_deg_s": 18.634521574660198,
+            "view_units_s": 0.0,
+            "command_delta_ms": 7,
+            "cg_snapshots_ms": [
+              32300,
+              32350
+            ],
+            "interpolation": 0.159999996
+          },
+          {
+            "frame": 1833,
+            "swap_interval_ms": 18.719800000000003,
+            "over_budget": true,
+            "over_double_budget": true,
+            "cg_delta_ms": 11,
+            "angular_deg_s": 20.54074158117777,
+            "view_units_s": 0.0,
+            "command_delta_ms": 9,
+            "cg_snapshots_ms": [
+              31650,
+              31700
+            ],
+            "interpolation": 0.100000001
+          },
+          {
+            "frame": 1853,
+            "swap_interval_ms": 18.284399999999998,
+            "over_budget": true,
+            "over_double_budget": true,
+            "cg_delta_ms": 9,
+            "angular_deg_s": 17.124570922420403,
+            "view_units_s": 0.0,
+            "command_delta_ms": 7,
+            "cg_snapshots_ms": [
+              31850,
+              31900
+            ],
+            "interpolation": 0.0399999991
+          },
+          {
+            "frame": 1874,
+            "swap_interval_ms": 17.901699999999998,
+            "over_budget": true,
+            "over_double_budget": true,
+            "cg_delta_ms": 10,
+            "angular_deg_s": 19.638517442418564,
+            "view_units_s": 0.0,
+            "command_delta_ms": 9,
+            "cg_snapshots_ms": [
+              32050,
+              32100
+            ],
+            "interpolation": 0.140000001
+          },
+          {
+            "frame": 1769,
+            "swap_interval_ms": 17.6576,
+            "over_budget": true,
+            "over_double_budget": true,
+            "cg_delta_ms": 9,
+            "angular_deg_s": 17.732353903961805,
+            "view_units_s": 0.0,
+            "command_delta_ms": 9,
+            "cg_snapshots_ms": [
+              30950,
+              31000
+            ],
+            "interpolation": 0.100000001
+          },
+          {
+            "frame": 1936,
+            "swap_interval_ms": 17.2374,
+            "over_budget": true,
+            "over_double_budget": true,
+            "cg_delta_ms": 8,
+            "angular_deg_s": 16.25266873229763,
+            "view_units_s": 0.0,
+            "command_delta_ms": 9,
+            "cg_snapshots_ms": [
+              32650,
+              32700
+            ],
+            "interpolation": 0.0
+          },
+          {
+            "frame": 1810,
+            "swap_interval_ms": 17.1287,
+            "over_budget": true,
+            "over_double_budget": true,
+            "cg_delta_ms": 10,
+            "angular_deg_s": 20.52477939314021,
+            "view_units_s": 0.0,
+            "command_delta_ms": 10,
+            "cg_snapshots_ms": [
+              31400,
+              31450
+            ],
+            "interpolation": 0.0199999996
+          }
+        ]
+      }
+    },
+    "60": {
+      "file": "trace-332344-2660222836990-00000002-engine.csv.gz",
+      "wait": {
+        "active_frames": 392,
+        "secondary_wait_calls": 392,
+        "ordered_by_wait_ms": [
+          {
+            "frame": 2444,
+            "rate": 60,
+            "deadline_ms": 70360,
+            "entry_ms": 70348,
+            "exit_ms": 70361,
+            "due_in_ms": 12,
+            "wall_ms": 11.7355,
+            "sleep_request_ms": 11,
+            "sleep_wall_ms": 11.7232,
+            "sleep_wall_minus_request_ms": 0.7232000000000003,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.0019,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.11230000000000001
+          },
+          {
+            "frame": 2447,
+            "rate": 60,
+            "deadline_ms": 70411,
+            "entry_ms": 70399,
+            "exit_ms": 70412,
+            "due_in_ms": 12,
+            "wall_ms": 11.5708,
+            "sleep_request_ms": 11,
+            "sleep_wall_ms": 11.5578,
+            "sleep_wall_minus_request_ms": 0.5578000000000003,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.0019,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.11900000000000001
+          },
+          {
+            "frame": 2382,
+            "rate": 60,
+            "deadline_ms": 69321,
+            "entry_ms": 69309,
+            "exit_ms": 69321,
+            "due_in_ms": 12,
+            "wall_ms": 11.1525,
+            "sleep_request_ms": 11,
+            "sleep_wall_ms": 11.138200000000001,
+            "sleep_wall_minus_request_ms": 0.1382000000000012,
+            "charged_cpu_during_sleep_ms": 15.625,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.0027,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.1024
+          },
+          {
+            "frame": 2449,
+            "rate": 60,
+            "deadline_ms": 70445,
+            "entry_ms": 70434,
+            "exit_ms": 70447,
+            "due_in_ms": 11,
+            "wall_ms": 11.0877,
+            "sleep_request_ms": 10,
+            "sleep_wall_ms": 11.074200000000001,
+            "sleep_wall_minus_request_ms": 1.0742000000000012,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.002,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.1723
+          },
+          {
+            "frame": 2357,
+            "rate": 60,
+            "deadline_ms": 68899,
+            "entry_ms": 68888,
+            "exit_ms": 68900,
+            "due_in_ms": 11,
+            "wall_ms": 11.048,
+            "sleep_request_ms": 10,
+            "sleep_wall_ms": 11.035,
+            "sleep_wall_minus_request_ms": 1.0350000000000001,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.0018000000000000002,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.1273
+          },
+          {
+            "frame": 2331,
+            "rate": 60,
+            "deadline_ms": 68455,
+            "entry_ms": 68444,
+            "exit_ms": 68456,
+            "due_in_ms": 11,
+            "wall_ms": 11.039,
+            "sleep_request_ms": 10,
+            "sleep_wall_ms": 11.0274,
+            "sleep_wall_minus_request_ms": 1.0274,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.0018000000000000002,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.18710000000000002
+          },
+          {
+            "frame": 2248,
+            "rate": 60,
+            "deadline_ms": 67059,
+            "entry_ms": 67048,
+            "exit_ms": 67061,
+            "due_in_ms": 11,
+            "wall_ms": 11.0352,
+            "sleep_request_ms": 10,
+            "sleep_wall_ms": 11.0202,
+            "sleep_wall_minus_request_ms": 1.0202000000000009,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.0021000000000000003,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.3801
+          },
+          {
+            "frame": 2433,
+            "rate": 60,
+            "deadline_ms": 70175,
+            "entry_ms": 70164,
+            "exit_ms": 70175,
+            "due_in_ms": 11,
+            "wall_ms": 10.992,
+            "sleep_request_ms": 10,
+            "sleep_wall_ms": 10.9799,
+            "sleep_wall_minus_request_ms": 0.9799000000000007,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.0021000000000000003,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.1014
+          },
+          {
+            "frame": 2265,
+            "rate": 60,
+            "deadline_ms": 67351,
+            "entry_ms": 67340,
+            "exit_ms": 67351,
+            "due_in_ms": 11,
+            "wall_ms": 10.971200000000001,
+            "sleep_request_ms": 10,
+            "sleep_wall_ms": 10.9566,
+            "sleep_wall_minus_request_ms": 0.9565999999999999,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.002,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.19870000000000002
+          },
+          {
+            "frame": 2439,
+            "rate": 60,
+            "deadline_ms": 70275,
+            "entry_ms": 70264,
+            "exit_ms": 70276,
+            "due_in_ms": 11,
+            "wall_ms": 10.9617,
+            "sleep_request_ms": 10,
+            "sleep_wall_ms": 10.9513,
+            "sleep_wall_minus_request_ms": 0.9512999999999998,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.002,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.1057
+          },
+          {
+            "frame": 2361,
+            "rate": 60,
+            "deadline_ms": 68967,
+            "entry_ms": 68956,
+            "exit_ms": 68967,
+            "due_in_ms": 11,
+            "wall_ms": 10.9349,
+            "sleep_request_ms": 10,
+            "sleep_wall_ms": 10.4452,
+            "sleep_wall_minus_request_ms": 0.4451999999999998,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 25606,
+            "wait_exit_to_draw_ms": 0.0018000000000000002,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.11
+          },
+          {
+            "frame": 2310,
+            "rate": 60,
+            "deadline_ms": 68104,
+            "entry_ms": 68093,
+            "exit_ms": 68104,
+            "due_in_ms": 11,
+            "wall_ms": 10.9192,
+            "sleep_request_ms": 10,
+            "sleep_wall_ms": 10.9071,
+            "sleep_wall_minus_request_ms": 0.9070999999999998,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.0021000000000000003,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.11130000000000001
+          }
+        ],
+        "sleep_request_ms": {
+          "n": 375,
+          "mean": 6.506666666666667,
+          "p50": 7,
+          "p95": 10,
+          "p99": 10,
+          "p999": 11,
+          "max": 11
+        },
+        "sleep_wall_ms": {
+          "n": 375,
+          "mean": 6.975549333333333,
+          "p50": 8.0472,
+          "p95": 10.6696,
+          "p99": 11.074200000000001,
+          "p999": 11.7232,
+          "max": 11.7232
+        },
+        "sleep_wall_minus_request_ms": {
+          "n": 375,
+          "mean": 0.468882666666667,
+          "p50": 0.4247000000000005,
+          "p95": 1.0271,
+          "p99": 1.2127999999999997,
+          "p999": 1.7422,
+          "max": 1.7422
+        },
+        "spins": {
+          "n": 392,
+          "mean": 11183.142857142857,
+          "p50": 0,
+          "p95": 60504,
+          "p99": 67328,
+          "p999": 91874,
+          "max": 91874
+        },
+        "cap_event_wait_ms": {
+          "n": 0
+        }
+      },
+      "frame": {
+        "capture": {
+          "id": 2,
+          "map": 6,
+          "pid": 332344,
+          "frequency": 10000000,
+          "start": 2660222836990,
+          "deadline": 2660422836990
+        },
+        "paired": 392,
+        "target_fps": 60,
+        "swap_return_ms": {
+          "n": 391,
+          "mean": 16.82734757033248,
+          "p50": 16.925099999999997,
+          "p95": 18.7739,
+          "p99": 19.254,
+          "p999": 24.2099,
+          "max": 24.2099
+        },
+        "average_fps": 59.42707225962657,
+        "one_percent_low_fps": 47.50808231250341,
+        "point_one_percent_low_fps": 41.305416379249806,
+        "over_budget": 233,
+        "over_double_budget": 0,
+        "max_main_work_excluding_pacing_ms": 21.6763,
+        "engine_main_exclusive_ms": {
+          "input_event": {
+            "n": 392,
+            "mean": 9.693877551020408e-06,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0007,
+            "p999": 0.0012000000000000001,
+            "max": 0.0012000000000000001
+          },
+          "usercmd": {
+            "n": 392,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "snapshot_decode": {
+            "n": 392,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "server": {
+            "n": 392,
+            "mean": 2.442484948979592,
+            "p50": 0.1816,
+            "p95": 7.5533,
+            "p99": 8.809700000000001,
+            "p999": 15.2964,
+            "max": 15.2964
+          },
+          "cap_poll": {
+            "n": 392,
+            "mean": 0.004346428571428572,
+            "p50": 0.003,
+            "p95": 0.0044,
+            "p99": 0.051300000000000005,
+            "p999": 0.057800000000000004,
+            "max": 0.057800000000000004
+          },
+          "draw_wait": {
+            "n": 392,
+            "mean": 6.882143112244898,
+            "p50": 8.0787,
+            "p95": 10.6889,
+            "p99": 11.089400000000001,
+            "p999": 11.737,
+            "max": 11.737
+          },
+          "cgame": {
+            "n": 392,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "render_scene": {
+            "n": 392,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "backend": {
+            "n": 392,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "gl_finish": {
+            "n": 392,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "swap": {
+            "n": 392,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "other_main": {
+            "n": 392,
+            "mean": 7.493635969387756,
+            "p50": 7.1054,
+            "p95": 10.0393,
+            "p99": 10.8126,
+            "p999": 15.307400000000001,
+            "max": 15.307400000000001
+          }
+        },
+        "cgame_module_exclusive_ms": {
+          "snapshot_apply": {
+            "n": 392,
+            "mean": 0.050822959183673466,
+            "p50": 0.0013000000000000002,
+            "p95": 0.2849,
+            "p99": 0.4193,
+            "p999": 7.8173,
+            "max": 7.8173
+          },
+          "camera": {
+            "n": 392,
+            "mean": 0.018644642857142856,
+            "p50": 0.0187,
+            "p95": 0.0227,
+            "p99": 0.026500000000000003,
+            "p999": 0.0362,
+            "max": 0.0362
+          },
+          "entities": {
+            "n": 392,
+            "mean": 0.8024349489795919,
+            "p50": 0.7722,
+            "p95": 1.0391000000000001,
+            "p99": 1.5433000000000001,
+            "p999": 2.1244,
+            "max": 2.1244
+          },
+          "anim_tree": {
+            "n": 392,
+            "mean": 0.05902168367346939,
+            "p50": 0.0001,
+            "p95": 0.1844,
+            "p99": 0.2313,
+            "p999": 0.9733,
+            "max": 0.9733
+          },
+          "skeleton": {
+            "n": 392,
+            "mean": 0.06423520408163266,
+            "p50": 0.0,
+            "p95": 0.192,
+            "p99": 0.2431,
+            "p999": 0.8056000000000001,
+            "max": 0.8056000000000001
+          },
+          "prediction": {
+            "n": 392,
+            "mean": 0.1997415816326531,
+            "p50": 0.2005,
+            "p95": 0.29960000000000003,
+            "p99": 0.34600000000000003,
+            "p999": 0.4078,
+            "max": 0.4078
+          },
+          "other_cgame_module": {
+            "n": 392,
+            "mean": 2.06924056122449,
+            "p50": 1.615,
+            "p95": 3.5225,
+            "p99": 4.1364,
+            "p999": 4.4374,
+            "max": 4.4374
+          }
+        },
+        "snapshot_actor_records": {
+          "n": 392,
+          "mean": 10.971938775510203,
+          "p50": 11,
+          "p95": 11,
+          "p99": 11,
+          "p999": 11,
+          "max": 11
+        },
+        "unculled_actor_submissions": {
+          "n": 392,
+          "mean": 0.0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "p999": 0,
+          "max": 0
+        },
+        "no_strict_snapshot_pair_frames": 0,
+        "zero_render_clock_steps": 0,
+        "error_stamp_changes": 0,
+        "stored_prediction_error_units": {
+          "n": 392,
+          "mean": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "p999": 0.0,
+          "max": 0.0
+        },
+        "angular_deg_s": {
+          "n": 391,
+          "mean": 15.478696651233225,
+          "p50": 0.0,
+          "p95": 39.99572935820262,
+          "p99": 46.01187813251779,
+          "p999": 48.6798633670578,
+          "max": 48.6798633670578
+        },
+        "view_units_s": {
+          "n": 391,
+          "mean": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "p999": 0.0,
+          "max": 0.0
+        },
+        "pairs_with_new_usercmd": 391,
+        "near_target_motion": {
+          "tolerance_ms": 1,
+          "angular_deg_s": {
+            "n": 270,
+            "mean": 14.63880745683742,
+            "p50": 0.0,
+            "p95": 39.26816053930509,
+            "p99": 41.64752614617648,
+            "p999": 45.34913928998168,
+            "max": 45.34913928998168
+          },
+          "view_units_s": {
+            "n": 270,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          }
+        },
+        "slowest": [
+          {
+            "frame": 2353,
+            "swap_interval_ms": 24.2099,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 17,
+            "angular_deg_s": 0.0,
+            "view_units_s": 0.0,
+            "command_delta_ms": 18,
+            "cg_snapshots_ms": [
+              43750,
+              43800
+            ],
+            "interpolation": 0.0799999982
+          },
+          {
+            "frame": 2350,
+            "swap_interval_ms": 21.3184,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 17,
+            "angular_deg_s": 0.0,
+            "view_units_s": 0.0,
+            "command_delta_ms": 17,
+            "cg_snapshots_ms": [
+              43650,
+              43700
+            ],
+            "interpolation": 0.939999998
+          },
+          {
+            "frame": 2393,
+            "swap_interval_ms": 19.4139,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 17,
+            "angular_deg_s": 0.0,
+            "view_units_s": 0.0,
+            "command_delta_ms": 17,
+            "cg_snapshots_ms": [
+              44400,
+              44450
+            ],
+            "interpolation": 0.560000002
+          },
+          {
+            "frame": 2322,
+            "swap_interval_ms": 19.254,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 18,
+            "angular_deg_s": 0.0,
+            "view_units_s": 0.0,
+            "command_delta_ms": 16,
+            "cg_snapshots_ms": [
+              43200,
+              43250
+            ],
+            "interpolation": 0.560000002
+          },
+          {
+            "frame": 2261,
+            "swap_interval_ms": 19.0749,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 18,
+            "angular_deg_s": 0.0,
+            "view_units_s": 0.0,
+            "command_delta_ms": 17,
+            "cg_snapshots_ms": [
+              42200,
+              42250
+            ],
+            "interpolation": 0.180000007
+          },
+          {
+            "frame": 2407,
+            "swap_interval_ms": 19.0691,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 17,
+            "angular_deg_s": 0.0,
+            "view_units_s": 0.0,
+            "command_delta_ms": 17,
+            "cg_snapshots_ms": [
+              44650,
+              44700
+            ],
+            "interpolation": 0.219999999
+          },
+          {
+            "frame": 2449,
+            "swap_interval_ms": 19.042099999999998,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 18,
+            "angular_deg_s": 31.443703231824703,
+            "view_units_s": 0.0,
+            "command_delta_ms": 18,
+            "cg_snapshots_ms": [
+              45350,
+              45400
+            ],
+            "interpolation": 0.340000004
+          },
+          {
+            "frame": 2495,
+            "swap_interval_ms": 19.0385,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 15,
+            "angular_deg_s": 27.69890631128552,
+            "view_units_s": 0.0,
+            "command_delta_ms": 19,
+            "cg_snapshots_ms": [
+              46100,
+              46150
+            ],
+            "interpolation": 0.899999976
+          }
+        ]
+      },
+      "draw_interval_parts": {
+        "up_to_22_ms": {
+          "count": 390,
+          "mean_ms": {
+            "whole": 16.80841794871795,
+            "before_cap": 0.11915410256410257,
+            "cap": 0.11953974358974359,
+            "cap_end_to_draw": 9.249619743589744,
+            "draw_to_swap": 7.320104358974359,
+            "server_self": 2.438391282051282,
+            "secondary_wait_self": 6.885545897435898
+          }
+        },
+        "over_22_ms": {
+          "count": 1,
+          "mean_ms": {
+            "whole": 24.2099,
+            "before_cap": 0.0719,
+            "cap": 0.1043,
+            "cap_end_to_draw": 9.154300000000001,
+            "draw_to_swap": 14.8794,
+            "server_self": 6.3689,
+            "secondary_wait_self": 2.7324
+          }
+        }
+      }
+    },
+    "90": {
+      "file": "trace-332344-2660445541811-00000003-engine.csv.gz",
+      "wait": {
+        "active_frames": 574,
+        "secondary_wait_calls": 561,
+        "ordered_by_wait_ms": [
+          {
+            "frame": 3906,
+            "rate": 90,
+            "deadline_ms": 90207,
+            "entry_ms": 90200,
+            "exit_ms": 90207,
+            "due_in_ms": 7,
+            "wall_ms": 6.8782000000000005,
+            "sleep_request_ms": 6,
+            "sleep_wall_ms": 6.869800000000001,
+            "sleep_wall_minus_request_ms": 0.8698000000000006,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.0015,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.09870000000000001
+          },
+          {
+            "frame": 4021,
+            "rate": 90,
+            "deadline_ms": 91556,
+            "entry_ms": 91549,
+            "exit_ms": 91557,
+            "due_in_ms": 7,
+            "wall_ms": 6.8303,
+            "sleep_request_ms": 6,
+            "sleep_wall_ms": 6.819800000000001,
+            "sleep_wall_minus_request_ms": 0.8198000000000008,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.0019,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.108
+          },
+          {
+            "frame": 4336,
+            "rate": 90,
+            "deadline_ms": 95150,
+            "entry_ms": 95143,
+            "exit_ms": 95151,
+            "due_in_ms": 7,
+            "wall_ms": 6.7919,
+            "sleep_request_ms": 6,
+            "sleep_wall_ms": 6.779800000000001,
+            "sleep_wall_minus_request_ms": 0.7798000000000007,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.0018000000000000002,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.09960000000000001
+          },
+          {
+            "frame": 3813,
+            "rate": 90,
+            "deadline_ms": 89158,
+            "entry_ms": 89151,
+            "exit_ms": 89159,
+            "due_in_ms": 7,
+            "wall_ms": 6.6028,
+            "sleep_request_ms": 6,
+            "sleep_wall_ms": 6.5909,
+            "sleep_wall_minus_request_ms": 0.5909000000000004,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.0022,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.1027
+          },
+          {
+            "frame": 4039,
+            "rate": 90,
+            "deadline_ms": 91762,
+            "entry_ms": 91755,
+            "exit_ms": 91763,
+            "due_in_ms": 7,
+            "wall_ms": 6.574000000000001,
+            "sleep_request_ms": 6,
+            "sleep_wall_ms": 6.5621,
+            "sleep_wall_minus_request_ms": 0.5621,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.002,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.0995
+          },
+          {
+            "frame": 3895,
+            "rate": 90,
+            "deadline_ms": 90084,
+            "entry_ms": 90077,
+            "exit_ms": 90084,
+            "due_in_ms": 7,
+            "wall_ms": 6.511,
+            "sleep_request_ms": 6,
+            "sleep_wall_ms": 6.4973,
+            "sleep_wall_minus_request_ms": 0.4973000000000001,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.0018000000000000002,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.1082
+          },
+          {
+            "frame": 3985,
+            "rate": 90,
+            "deadline_ms": 91153,
+            "entry_ms": 91146,
+            "exit_ms": 91153,
+            "due_in_ms": 7,
+            "wall_ms": 6.4969,
+            "sleep_request_ms": 6,
+            "sleep_wall_ms": 6.4834000000000005,
+            "sleep_wall_minus_request_ms": 0.4834000000000005,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.0019,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.1085
+          },
+          {
+            "frame": 3875,
+            "rate": 90,
+            "deadline_ms": 89858,
+            "entry_ms": 89851,
+            "exit_ms": 89859,
+            "due_in_ms": 7,
+            "wall_ms": 6.4335,
+            "sleep_request_ms": 6,
+            "sleep_wall_ms": 6.421200000000001,
+            "sleep_wall_minus_request_ms": 0.4212000000000007,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.0019,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.09870000000000001
+          },
+          {
+            "frame": 3839,
+            "rate": 90,
+            "deadline_ms": 89455,
+            "entry_ms": 89449,
+            "exit_ms": 89455,
+            "due_in_ms": 6,
+            "wall_ms": 6.431,
+            "sleep_request_ms": 5,
+            "sleep_wall_ms": 5.401400000000001,
+            "sleep_wall_minus_request_ms": 0.40140000000000065,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 55170,
+            "wait_exit_to_draw_ms": 0.0023,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.1105
+          },
+          {
+            "frame": 4065,
+            "rate": 90,
+            "deadline_ms": 92053,
+            "entry_ms": 92047,
+            "exit_ms": 92055,
+            "due_in_ms": 6,
+            "wall_ms": 6.4234,
+            "sleep_request_ms": 5,
+            "sleep_wall_ms": 6.4078,
+            "sleep_wall_minus_request_ms": 1.4078,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.0019,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.1101
+          },
+          {
+            "frame": 3786,
+            "rate": 90,
+            "deadline_ms": 88855,
+            "entry_ms": 88848,
+            "exit_ms": 88855,
+            "due_in_ms": 7,
+            "wall_ms": 6.412100000000001,
+            "sleep_request_ms": 6,
+            "sleep_wall_ms": 6.3937,
+            "sleep_wall_minus_request_ms": 0.39369999999999994,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.004,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.1023
+          },
+          {
+            "frame": 4003,
+            "rate": 90,
+            "deadline_ms": 91355,
+            "entry_ms": 91348,
+            "exit_ms": 91355,
+            "due_in_ms": 7,
+            "wall_ms": 6.3903,
+            "sleep_request_ms": 6,
+            "sleep_wall_ms": 6.3779,
+            "sleep_wall_minus_request_ms": 0.37790000000000035,
+            "charged_cpu_during_sleep_ms": 0.0,
+            "loop_iterations": 0,
+            "wait_exit_to_draw_ms": 0.0021000000000000003,
+            "input_event_self_ms": 0.0,
+            "server_self_ms": 0.1004
+          }
+        ],
+        "sleep_request_ms": {
+          "n": 354,
+          "mean": 3.0762711864406778,
+          "p50": 3,
+          "p95": 5,
+          "p99": 6,
+          "p999": 6,
+          "max": 6
+        },
+        "sleep_wall_ms": {
+          "n": 354,
+          "mean": 3.5912830508474576,
+          "p50": 3.6044,
+          "p95": 5.8201,
+          "p99": 6.5909,
+          "p999": 6.869800000000001,
+          "max": 6.869800000000001
+        },
+        "sleep_wall_minus_request_ms": {
+          "n": 354,
+          "mean": 0.5150118644067798,
+          "p50": 0.4972000000000003,
+          "p95": 1.0292,
+          "p99": 1.4078,
+          "p999": 1.4651,
+          "max": 1.4651
+        },
+        "spins": {
+          "n": 561,
+          "mean": 17495.910873440283,
+          "p50": 0,
+          "p95": 65950,
+          "p99": 88536,
+          "p999": 99426,
+          "max": 99426
+        },
+        "cap_event_wait_ms": {
+          "n": 0
+        }
+      },
+      "frame": {
+        "capture": {
+          "id": 3,
+          "map": 6,
+          "pid": 332344,
+          "frequency": 10000000,
+          "start": 2660445541811,
+          "deadline": 2660645541811
+        },
+        "paired": 574,
+        "target_fps": 90,
+        "swap_return_ms": {
+          "n": 573,
+          "mean": 11.446865968586387,
+          "p50": 11.2171,
+          "p95": 14.0774,
+          "p99": 19.0731,
+          "p999": 21.9155,
+          "max": 21.9155
+        },
+        "average_fps": 87.36015628594745,
+        "one_percent_low_fps": 49.62664222830241,
+        "point_one_percent_low_fps": 45.629805388880015,
+        "over_budget": 310,
+        "over_double_budget": 0,
+        "max_main_work_excluding_pacing_ms": 21.974600000000002,
+        "engine_main_exclusive_ms": {
+          "input_event": {
+            "n": 574,
+            "mean": 6.794425087108013e-06,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0014,
+            "max": 0.0014
+          },
+          "usercmd": {
+            "n": 574,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "snapshot_decode": {
+            "n": 574,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "server": {
+            "n": 574,
+            "mean": 1.628825261324042,
+            "p50": 0.7782,
+            "p95": 5.0902,
+            "p99": 8.1792,
+            "p999": 11.3961,
+            "max": 11.3961
+          },
+          "cap_poll": {
+            "n": 574,
+            "mean": 0.004023867595818816,
+            "p50": 0.003,
+            "p95": 0.004,
+            "p99": 0.044000000000000004,
+            "p999": 0.1393,
+            "max": 0.1393
+          },
+          "draw_wait": {
+            "n": 574,
+            "mean": 2.506473693379791,
+            "p50": 2.1205000000000003,
+            "p95": 5.687,
+            "p99": 6.5125,
+            "p999": 6.8792,
+            "max": 6.8792
+          },
+          "cgame": {
+            "n": 574,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "render_scene": {
+            "n": 574,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "backend": {
+            "n": 574,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "gl_finish": {
+            "n": 574,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "swap": {
+            "n": 574,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "other_main": {
+            "n": 574,
+            "mean": 7.300779616724738,
+            "p50": 6.9897,
+            "p95": 9.974400000000001,
+            "p99": 11.151100000000001,
+            "p999": 15.4709,
+            "max": 15.4709
+          }
+        },
+        "cgame_module_exclusive_ms": {
+          "snapshot_apply": {
+            "n": 574,
+            "mean": 0.01605331010452962,
+            "p50": 0.0011,
+            "p95": 0.0434,
+            "p99": 0.2977,
+            "p999": 0.5954,
+            "max": 0.5954
+          },
+          "camera": {
+            "n": 574,
+            "mean": 0.018709756097560974,
+            "p50": 0.0175,
+            "p95": 0.023100000000000002,
+            "p99": 0.0257,
+            "p999": 0.3766,
+            "max": 0.3766
+          },
+          "entities": {
+            "n": 574,
+            "mean": 0.7736175958188154,
+            "p50": 0.736,
+            "p95": 1.0775000000000001,
+            "p99": 1.4139000000000002,
+            "p999": 1.5834000000000001,
+            "max": 1.5834000000000001
+          },
+          "anim_tree": {
+            "n": 574,
+            "mean": 0.038895644599303135,
+            "p50": 0.0001,
+            "p95": 0.1698,
+            "p99": 0.2712,
+            "p999": 0.7451,
+            "max": 0.7451
+          },
+          "skeleton": {
+            "n": 574,
+            "mean": 0.045090069686411154,
+            "p50": 0.0,
+            "p95": 0.1865,
+            "p99": 0.25320000000000004,
+            "p999": 0.9121,
+            "max": 0.9121
+          },
+          "prediction": {
+            "n": 574,
+            "mean": 0.25069634146341463,
+            "p50": 0.2399,
+            "p95": 0.41100000000000003,
+            "p99": 0.4918,
+            "p999": 1.0243,
+            "max": 1.0243
+          },
+          "other_cgame_module": {
+            "n": 574,
+            "mean": 1.9798618466898956,
+            "p50": 1.6651,
+            "p95": 3.2784,
+            "p99": 3.8166,
+            "p999": 4.3517,
+            "max": 4.3517
+          }
+        },
+        "snapshot_actor_records": {
+          "n": 574,
+          "mean": 11.0,
+          "p50": 11,
+          "p95": 11,
+          "p99": 11,
+          "p999": 11,
+          "max": 11
+        },
+        "unculled_actor_submissions": {
+          "n": 574,
+          "mean": 0.0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "p999": 0,
+          "max": 0
+        },
+        "no_strict_snapshot_pair_frames": 1,
+        "zero_render_clock_steps": 0,
+        "error_stamp_changes": 0,
+        "stored_prediction_error_units": {
+          "n": 574,
+          "mean": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "p999": 0.0,
+          "max": 0.0
+        },
+        "angular_deg_s": {
+          "n": 573,
+          "mean": 15.799408320897776,
+          "p50": 0.0,
+          "p95": 43.875349333793174,
+          "p99": 52.09166804285199,
+          "p999": 74.24862623707237,
+          "max": 74.24862623707237
+        },
+        "view_units_s": {
+          "n": 573,
+          "mean": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "p999": 0.0,
+          "max": 0.0
+        },
+        "pairs_with_new_usercmd": 573,
+        "near_target_motion": {
+          "tolerance_ms": 1,
+          "angular_deg_s": {
+            "n": 357,
+            "mean": 16.222698932130463,
+            "p50": 0.0,
+            "p95": 41.6583883209252,
+            "p99": 48.70829705642923,
+            "p999": 52.09166804285199,
+            "max": 52.09166804285199
+          },
+          "view_units_s": {
+            "n": 357,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          }
+        },
+        "slowest": [
+          {
+            "frame": 3949,
+            "swap_interval_ms": 21.9155,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 10,
+            "angular_deg_s": 0.0,
+            "view_units_s": 0.0,
+            "command_delta_ms": 12,
+            "cg_snapshots_ms": [
+              65650,
+              65700
+            ],
+            "interpolation": 0.119999997
+          },
+          {
+            "frame": 4208,
+            "swap_interval_ms": 20.9632,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 10,
+            "angular_deg_s": 16.508392204758774,
+            "view_units_s": 0.0,
+            "command_delta_ms": 10,
+            "cg_snapshots_ms": [
+              68600,
+              68650
+            ],
+            "interpolation": 0.140000001
+          },
+          {
+            "frame": 3945,
+            "swap_interval_ms": 19.7632,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 11,
+            "angular_deg_s": 0.0,
+            "view_units_s": 0.0,
+            "command_delta_ms": 12,
+            "cg_snapshots_ms": [
+              65600,
+              65650
+            ],
+            "interpolation": 0.119999997
+          },
+          {
+            "frame": 3953,
+            "swap_interval_ms": 19.6379,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 13,
+            "angular_deg_s": 0.0,
+            "view_units_s": 0.0,
+            "command_delta_ms": 10,
+            "cg_snapshots_ms": [
+              65700,
+              65750
+            ],
+            "interpolation": 0.159999996
+          },
+          {
+            "frame": 3956,
+            "swap_interval_ms": 19.549899999999997,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 9,
+            "angular_deg_s": 0.0,
+            "view_units_s": 0.0,
+            "command_delta_ms": 10,
+            "cg_snapshots_ms": [
+              65700,
+              65750
+            ],
+            "interpolation": 0.899999976
+          },
+          {
+            "frame": 3941,
+            "swap_interval_ms": 19.0731,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 10,
+            "angular_deg_s": 0.0,
+            "view_units_s": 0.0,
+            "command_delta_ms": 14,
+            "cg_snapshots_ms": [
+              65550,
+              65600
+            ],
+            "interpolation": 0.0599999987
+          },
+          {
+            "frame": 4085,
+            "swap_interval_ms": 17.8813,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 12,
+            "angular_deg_s": 0.0,
+            "view_units_s": 0.0,
+            "command_delta_ms": 10,
+            "cg_snapshots_ms": [
+              67200,
+              67250
+            ],
+            "interpolation": 0.159999996
+          },
+          {
+            "frame": 3927,
+            "swap_interval_ms": 17.331,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 9,
+            "angular_deg_s": 0.0,
+            "view_units_s": 0.0,
+            "command_delta_ms": 13,
+            "cg_snapshots_ms": [
+              65350,
+              65400
+            ],
+            "interpolation": 0.460000008
+          }
+        ]
+      }
+    }
+  },
+  "single": {
+    "120": {
+      "file": "trace-334392-2661119046113-00000001-engine.csv.gz",
+      "wait": {
+        "active_frames": 716,
+        "secondary_wait_calls": 0,
+        "ordered_by_wait_ms": [],
+        "sleep_request_ms": {
+          "n": 0
+        },
+        "sleep_wall_ms": {
+          "n": 0
+        },
+        "sleep_wall_minus_request_ms": {
+          "n": 0
+        },
+        "spins": {
+          "n": 0
+        },
+        "cap_event_wait_ms": {
+          "n": 716,
+          "mean": 0.9042421787709497,
+          "p50": 0.4662,
+          "p95": 3.0501,
+          "p99": 3.867,
+          "p999": 4.6363,
+          "max": 4.6363
+        }
+      },
+      "frame": {
+        "capture": {
+          "id": 1,
+          "map": 6,
+          "pid": 334392,
+          "frequency": 10000000,
+          "start": 2661119046113,
+          "deadline": 2661319046113
+        },
+        "paired": 716,
+        "target_fps": 120,
+        "swap_return_ms": {
+          "n": 715,
+          "mean": 9.208545734265734,
+          "p50": 8.8764,
+          "p95": 13.9631,
+          "p99": 16.755,
+          "p999": 22.674799999999998,
+          "max": 22.674799999999998
+        },
+        "average_fps": 108.59478020279795,
+        "one_percent_low_fps": 52.63895532729257,
+        "point_one_percent_low_fps": 44.10182228729692,
+        "over_budget": 411,
+        "over_double_budget": 8,
+        "max_main_work_excluding_pacing_ms": 22.749200000000002,
+        "engine_main_exclusive_ms": {
+          "input_event": {
+            "n": 716,
+            "mean": 6.843575418994413e-06,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0018000000000000002,
+            "max": 0.0018000000000000002
+          },
+          "usercmd": {
+            "n": 716,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "snapshot_decode": {
+            "n": 716,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "server": {
+            "n": 716,
+            "mean": 1.282468715083799,
+            "p50": 0.7004,
+            "p95": 5.0078000000000005,
+            "p99": 7.6264,
+            "p999": 11.6281,
+            "max": 11.6281
+          },
+          "cap_poll": {
+            "n": 716,
+            "mean": 0.006391201117318436,
+            "p50": 0.0044,
+            "p95": 0.0114,
+            "p99": 0.0386,
+            "p999": 0.1102,
+            "max": 0.1102
+          },
+          "draw_wait": {
+            "n": 716,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "cgame": {
+            "n": 716,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "render_scene": {
+            "n": 716,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "backend": {
+            "n": 716,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "gl_finish": {
+            "n": 716,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "swap": {
+            "n": 716,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "cap_event_wait": {
+            "n": 716,
+            "mean": 0.9042421787709497,
+            "p50": 0.4662,
+            "p95": 3.0501,
+            "p99": 3.867,
+            "p999": 4.6363,
+            "max": 4.6363
+          },
+          "other_main": {
+            "n": 716,
+            "mean": 7.010824022346369,
+            "p50": 6.7982000000000005,
+            "p95": 9.826600000000001,
+            "p99": 10.5497,
+            "p999": 11.1927,
+            "max": 11.1927
+          }
+        },
+        "cgame_module_exclusive_ms": {
+          "snapshot_apply": {
+            "n": 716,
+            "mean": 0.01685600558659218,
+            "p50": 0.0011,
+            "p95": 0.0324,
+            "p99": 0.3306,
+            "p999": 2.0841000000000003,
+            "max": 2.0841000000000003
+          },
+          "camera": {
+            "n": 716,
+            "mean": 0.017341620111731845,
+            "p50": 0.0165,
+            "p95": 0.021500000000000002,
+            "p99": 0.024800000000000003,
+            "p999": 0.0811,
+            "max": 0.0811
+          },
+          "entities": {
+            "n": 716,
+            "mean": 0.7428810055865923,
+            "p50": 0.7035,
+            "p95": 1.0447,
+            "p99": 1.2798,
+            "p999": 1.8588,
+            "max": 1.8588
+          },
+          "anim_tree": {
+            "n": 716,
+            "mean": 0.03149301675977654,
+            "p50": 0.0001,
+            "p95": 0.16740000000000002,
+            "p99": 0.1898,
+            "p999": 0.7585000000000001,
+            "max": 0.7585000000000001
+          },
+          "skeleton": {
+            "n": 716,
+            "mean": 0.03401326815642458,
+            "p50": 0.0,
+            "p95": 0.1779,
+            "p99": 0.2008,
+            "p999": 0.7416,
+            "max": 0.7416
+          },
+          "prediction": {
+            "n": 716,
+            "mean": 0.27014818435754195,
+            "p50": 0.2652,
+            "p95": 0.4456,
+            "p99": 0.6312,
+            "p999": 1.0553000000000001,
+            "max": 1.0553000000000001
+          },
+          "other_cgame_module": {
+            "n": 716,
+            "mean": 1.917826815642458,
+            "p50": 1.4862,
+            "p95": 3.3413000000000004,
+            "p99": 3.6987,
+            "p999": 4.2602,
+            "max": 4.2602
+          }
+        },
+        "snapshot_actor_records": {
+          "n": 716,
+          "mean": 11.0,
+          "p50": 11,
+          "p95": 11,
+          "p99": 11,
+          "p999": 11,
+          "max": 11
+        },
+        "unculled_actor_submissions": {
+          "n": 716,
+          "mean": 0.0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "p999": 0,
+          "max": 0
+        },
+        "no_strict_snapshot_pair_frames": 1,
+        "zero_render_clock_steps": 0,
+        "error_stamp_changes": 0,
+        "stored_prediction_error_units": {
+          "n": 716,
+          "mean": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "p999": 0.0,
+          "max": 0.0
+        },
+        "angular_deg_s": {
+          "n": 715,
+          "mean": 15.35736298938613,
+          "p50": 0.0001253558533875013,
+          "p95": 51.29674079565066,
+          "p99": 66.85142903500761,
+          "p999": 90.36840039649874,
+          "max": 90.36840039649874
+        },
+        "view_units_s": {
+          "n": 715,
+          "mean": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "p999": 0.0,
+          "max": 0.0
+        },
+        "pairs_with_new_usercmd": 715,
+        "near_target_motion": {
+          "tolerance_ms": 1,
+          "angular_deg_s": {
+            "n": 273,
+            "mean": 18.266795380493203,
+            "p50": 0.0001126320738571006,
+            "p95": 49.44645610442296,
+            "p99": 71.88827252936447,
+            "p999": 78.97158132725919,
+            "max": 78.97158132725919
+          },
+          "view_units_s": {
+            "n": 273,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          }
+        },
+        "slowest": [
+          {
+            "frame": 1772,
+            "swap_interval_ms": 22.674799999999998,
+            "over_budget": true,
+            "over_double_budget": true,
+            "cg_delta_ms": 10,
+            "angular_deg_s": 15.504563695596463,
+            "view_units_s": 0.0,
+            "command_delta_ms": 10,
+            "cg_snapshots_ms": [
+              31250,
+              31300
+            ],
+            "interpolation": 0.0799999982
+          },
+          {
+            "frame": 1903,
+            "swap_interval_ms": 19.793499999999998,
+            "over_budget": true,
+            "over_double_budget": true,
+            "cg_delta_ms": 9,
+            "angular_deg_s": 16.09624883741632,
+            "view_units_s": 0.0,
+            "command_delta_ms": 9,
+            "cg_snapshots_ms": [
+              32600,
+              32650
+            ],
+            "interpolation": 0.0399999991
+          },
+          {
+            "frame": 1831,
+            "swap_interval_ms": 19.237199999999998,
+            "over_budget": true,
+            "over_double_budget": true,
+            "cg_delta_ms": 9,
+            "angular_deg_s": 16.27660582029202,
+            "view_units_s": 0.0,
+            "command_delta_ms": 8,
+            "cg_snapshots_ms": [
+              31900,
+              31950
+            ],
+            "interpolation": 0.100000001
+          },
+          {
+            "frame": 1872,
+            "swap_interval_ms": 18.823800000000002,
+            "over_budget": true,
+            "over_double_budget": true,
+            "cg_delta_ms": 8,
+            "angular_deg_s": 14.882926877824183,
+            "view_units_s": 0.0,
+            "command_delta_ms": 9,
+            "cg_snapshots_ms": [
+              32250,
+              32300
+            ],
+            "interpolation": 0.959999979
+          },
+          {
+            "frame": 1775,
+            "swap_interval_ms": 18.7973,
+            "over_budget": true,
+            "over_double_budget": true,
+            "cg_delta_ms": 11,
+            "angular_deg_s": 20.45604230002557,
+            "view_units_s": 0.0,
+            "command_delta_ms": 9,
+            "cg_snapshots_ms": [
+              31250,
+              31300
+            ],
+            "interpolation": 0.959999979
+          },
+          {
+            "frame": 1797,
+            "swap_interval_ms": 18.7591,
+            "over_budget": true,
+            "over_double_budget": true,
+            "cg_delta_ms": 11,
+            "angular_deg_s": 20.497811848836072,
+            "view_units_s": 0.0,
+            "command_delta_ms": 11,
+            "cg_snapshots_ms": [
+              31550,
+              31600
+            ],
+            "interpolation": 0.0199999996
+          },
+          {
+            "frame": 1887,
+            "swap_interval_ms": 17.138,
+            "over_budget": true,
+            "over_double_budget": true,
+            "cg_delta_ms": 9,
+            "angular_deg_s": 18.590377832401266,
+            "view_units_s": 0.0,
+            "command_delta_ms": 8,
+            "cg_snapshots_ms": [
+              32400,
+              32450
+            ],
+            "interpolation": 0.959999979
+          },
+          {
+            "frame": 1877,
+            "swap_interval_ms": 16.755,
+            "over_budget": true,
+            "over_double_budget": true,
+            "cg_delta_ms": 8,
+            "angular_deg_s": 16.72067603009612,
+            "view_units_s": 0.0,
+            "command_delta_ms": 9,
+            "cg_snapshots_ms": [
+              32350,
+              32400
+            ],
+            "interpolation": 0.0199999996
+          }
+        ]
+      }
+    },
+    "60": {
+      "file": "trace-334392-2661268185759-00000002-engine.csv.gz",
+      "wait": {
+        "active_frames": 389,
+        "secondary_wait_calls": 0,
+        "ordered_by_wait_ms": [],
+        "sleep_request_ms": {
+          "n": 0
+        },
+        "sleep_wall_ms": {
+          "n": 0
+        },
+        "sleep_wall_minus_request_ms": {
+          "n": 0
+        },
+        "spins": {
+          "n": 0
+        },
+        "cap_event_wait_ms": {
+          "n": 389,
+          "mean": 7.044137275064268,
+          "p50": 8.1089,
+          "p95": 11.205,
+          "p99": 11.930800000000001,
+          "p999": 12.8252,
+          "max": 12.8252
+        }
+      },
+      "frame": {
+        "capture": {
+          "id": 2,
+          "map": 6,
+          "pid": 334392,
+          "frequency": 10000000,
+          "start": 2661268185759,
+          "deadline": 2661468185759
+        },
+        "paired": 389,
+        "target_fps": 60,
+        "swap_return_ms": {
+          "n": 388,
+          "mean": 16.89883324742268,
+          "p50": 16.420199999999998,
+          "p95": 25.192,
+          "p99": 27.1485,
+          "p999": 34.8077,
+          "max": 34.8077
+        },
+        "average_fps": 59.17568304027822,
+        "one_percent_low_fps": 34.05930747210117,
+        "point_one_percent_low_fps": 28.72927541894466,
+        "over_budget": 190,
+        "over_double_budget": 1,
+        "max_main_work_excluding_pacing_ms": 24.6128,
+        "engine_main_exclusive_ms": {
+          "input_event": {
+            "n": 389,
+            "mean": 1.4652956298200515e-05,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0008,
+            "p999": 0.0022,
+            "max": 0.0022
+          },
+          "usercmd": {
+            "n": 389,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "snapshot_decode": {
+            "n": 389,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "server": {
+            "n": 389,
+            "mean": 2.47157763496144,
+            "p50": 0.1743,
+            "p95": 7.897,
+            "p99": 10.1499,
+            "p999": 17.1961,
+            "max": 17.1961
+          },
+          "cap_poll": {
+            "n": 389,
+            "mean": 0.015198971722365038,
+            "p50": 0.013600000000000001,
+            "p95": 0.0244,
+            "p99": 0.0616,
+            "p999": 0.09050000000000001,
+            "max": 0.09050000000000001
+          },
+          "draw_wait": {
+            "n": 389,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "cgame": {
+            "n": 389,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "render_scene": {
+            "n": 389,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "backend": {
+            "n": 389,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "gl_finish": {
+            "n": 389,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "swap": {
+            "n": 389,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "cap_event_wait": {
+            "n": 389,
+            "mean": 7.044137275064268,
+            "p50": 8.1089,
+            "p95": 11.205,
+            "p99": 11.930800000000001,
+            "p999": 12.8252,
+            "max": 12.8252
+          },
+          "other_main": {
+            "n": 389,
+            "mean": 7.380930591259641,
+            "p50": 7.0468,
+            "p95": 9.9437,
+            "p99": 10.5191,
+            "p999": 15.289900000000001,
+            "max": 15.289900000000001
+          }
+        },
+        "cgame_module_exclusive_ms": {
+          "snapshot_apply": {
+            "n": 389,
+            "mean": 0.0468280205655527,
+            "p50": 0.0012000000000000001,
+            "p95": 0.2595,
+            "p99": 0.4907,
+            "p999": 7.4377,
+            "max": 7.4377
+          },
+          "camera": {
+            "n": 389,
+            "mean": 0.018650385604113112,
+            "p50": 0.017400000000000002,
+            "p95": 0.022000000000000002,
+            "p99": 0.024800000000000003,
+            "p999": 0.24200000000000002,
+            "max": 0.24200000000000002
+          },
+          "entities": {
+            "n": 389,
+            "mean": 0.798273264781491,
+            "p50": 0.7571,
+            "p95": 1.2343,
+            "p99": 1.5778,
+            "p999": 1.7287000000000001,
+            "max": 1.7287000000000001
+          },
+          "anim_tree": {
+            "n": 389,
+            "mean": 0.06121542416452442,
+            "p50": 0.0001,
+            "p95": 0.19290000000000002,
+            "p99": 0.42000000000000004,
+            "p999": 0.8949,
+            "max": 0.8949
+          },
+          "skeleton": {
+            "n": 389,
+            "mean": 0.06144910025706941,
+            "p50": 0.0,
+            "p95": 0.1923,
+            "p99": 0.23140000000000002,
+            "p999": 0.5719000000000001,
+            "max": 0.5719000000000001
+          },
+          "prediction": {
+            "n": 389,
+            "mean": 0.1974776349614396,
+            "p50": 0.2006,
+            "p95": 0.2927,
+            "p99": 0.38320000000000004,
+            "p999": 0.7003,
+            "max": 0.7003
+          },
+          "other_cgame_module": {
+            "n": 389,
+            "mean": 2.0214768637532132,
+            "p50": 1.5197,
+            "p95": 3.3722000000000003,
+            "p99": 3.7547,
+            "p999": 3.8798000000000004,
+            "max": 3.8798000000000004
+          }
+        },
+        "snapshot_actor_records": {
+          "n": 389,
+          "mean": 11.0,
+          "p50": 11,
+          "p95": 11,
+          "p99": 11,
+          "p999": 11,
+          "max": 11
+        },
+        "unculled_actor_submissions": {
+          "n": 389,
+          "mean": 0.0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "p999": 0,
+          "max": 0
+        },
+        "no_strict_snapshot_pair_frames": 0,
+        "zero_render_clock_steps": 0,
+        "error_stamp_changes": 0,
+        "stored_prediction_error_units": {
+          "n": 389,
+          "mean": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "p999": 0.0,
+          "max": 0.0
+        },
+        "angular_deg_s": {
+          "n": 388,
+          "mean": 17.425540313386243,
+          "p50": 0.0,
+          "p95": 55.52957721761665,
+          "p99": 68.50908789579866,
+          "p999": 81.41560104751572,
+          "max": 81.41560104751572
+        },
+        "view_units_s": {
+          "n": 388,
+          "mean": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "p999": 0.0,
+          "max": 0.0
+        },
+        "pairs_with_new_usercmd": 388,
+        "near_target_motion": {
+          "tolerance_ms": 1,
+          "angular_deg_s": {
+            "n": 71,
+            "mean": 13.454729173483981,
+            "p50": 0.0,
+            "p95": 37.63741988998148,
+            "p99": 40.043263806243395,
+            "p999": 40.043263806243395,
+            "max": 40.043263806243395
+          },
+          "view_units_s": {
+            "n": 71,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          }
+        },
+        "slowest": [
+          {
+            "frame": 2325,
+            "swap_interval_ms": 34.8077,
+            "over_budget": true,
+            "over_double_budget": true,
+            "cg_delta_ms": 17,
+            "angular_deg_s": 0.0,
+            "view_units_s": 0.0,
+            "command_delta_ms": 16,
+            "cg_snapshots_ms": [
+              43750,
+              43800
+            ],
+            "interpolation": 0.219999999
+          },
+          {
+            "frame": 2277,
+            "swap_interval_ms": 28.0455,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 18,
+            "angular_deg_s": 0.0,
+            "view_units_s": 0.0,
+            "command_delta_ms": 16,
+            "cg_snapshots_ms": [
+              42950,
+              43000
+            ],
+            "interpolation": 0.239999995
+          },
+          {
+            "frame": 2519,
+            "swap_interval_ms": 27.4405,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 16,
+            "angular_deg_s": 20.418796339551,
+            "view_units_s": 0.0,
+            "command_delta_ms": 17,
+            "cg_snapshots_ms": [
+              47050,
+              47100
+            ],
+            "interpolation": 0.0799999982
+          },
+          {
+            "frame": 2371,
+            "swap_interval_ms": 27.1485,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 17,
+            "angular_deg_s": 0.0,
+            "view_units_s": 0.0,
+            "command_delta_ms": 17,
+            "cg_snapshots_ms": [
+              44550,
+              44600
+            ],
+            "interpolation": 0.0399999991
+          },
+          {
+            "frame": 2442,
+            "swap_interval_ms": 27.0199,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 18,
+            "angular_deg_s": 23.379565618001504,
+            "view_units_s": 0.0,
+            "command_delta_ms": 17,
+            "cg_snapshots_ms": [
+              45750,
+              45800
+            ],
+            "interpolation": 0.0799999982
+          },
+          {
+            "frame": 2425,
+            "swap_interval_ms": 26.9194,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 18,
+            "angular_deg_s": 23.46685786996674,
+            "view_units_s": 0.0,
+            "command_delta_ms": 17,
+            "cg_snapshots_ms": [
+              45450,
+              45500
+            ],
+            "interpolation": 0.25999999
+          },
+          {
+            "frame": 2549,
+            "swap_interval_ms": 26.8113,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 17,
+            "angular_deg_s": 22.12736954653327,
+            "view_units_s": 0.0,
+            "command_delta_ms": 17,
+            "cg_snapshots_ms": [
+              47550,
+              47600
+            ],
+            "interpolation": 0.219999999
+          },
+          {
+            "frame": 2487,
+            "swap_interval_ms": 26.7409,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 17,
+            "angular_deg_s": 22.185532123153976,
+            "view_units_s": 0.0,
+            "command_delta_ms": 16,
+            "cg_snapshots_ms": [
+              46500,
+              46550
+            ],
+            "interpolation": 0.219999999
+          }
+        ]
+      },
+      "draw_interval_parts": {
+        "up_to_22_ms": {
+          "count": 276,
+          "mean_ms": {
+            "whole": 14.030171739130434,
+            "before_cap": 0.13065326086956525,
+            "cap": 6.143171376811594,
+            "cap_end_to_draw": 0.6597637681159421,
+            "draw_to_swap": 7.096583333333334,
+            "server_self": 0.7462644927536233,
+            "secondary_wait_self": 0.0
+          }
+        },
+        "over_22_ms": {
+          "count": 112,
+          "mean_ms": {
+            "whole": 23.968034821428574,
+            "before_cap": 0.10443303571428572,
+            "cap": 9.693039285714287,
+            "cap_end_to_draw": 6.6634223214285715,
+            "draw_to_swap": 7.5071401785714285,
+            "server_self": 6.69050625,
+            "secondary_wait_self": 0.0
+          }
+        }
+      }
+    },
+    "90": {
+      "file": "trace-334392-2661490674409-00000003-engine.csv.gz",
+      "wait": {
+        "active_frames": 570,
+        "secondary_wait_calls": 0,
+        "ordered_by_wait_ms": [],
+        "sleep_request_ms": {
+          "n": 0
+        },
+        "sleep_wall_ms": {
+          "n": 0
+        },
+        "sleep_wall_minus_request_ms": {
+          "n": 0
+        },
+        "spins": {
+          "n": 0
+        },
+        "cap_event_wait_ms": {
+          "n": 570,
+          "mean": 2.723822456140351,
+          "p50": 2.8986,
+          "p95": 5.6989,
+          "p99": 6.3256000000000006,
+          "p999": 6.7636,
+          "max": 6.7636
+        }
+      },
+      "frame": {
+        "capture": {
+          "id": 3,
+          "map": 6,
+          "pid": 334392,
+          "frequency": 10000000,
+          "start": 2661490674409,
+          "deadline": 2661690674409
+        },
+        "paired": 570,
+        "target_fps": 90,
+        "swap_return_ms": {
+          "n": 569,
+          "mean": 11.53162267135325,
+          "p50": 11.0117,
+          "p95": 16.8477,
+          "p99": 19.410400000000003,
+          "p999": 23.692700000000002,
+          "max": 23.692700000000002
+        },
+        "average_fps": 86.71806462105205,
+        "one_percent_low_fps": 46.978499506725754,
+        "point_one_percent_low_fps": 42.207093324104044,
+        "over_budget": 265,
+        "over_double_budget": 1,
+        "max_main_work_excluding_pacing_ms": 18.7485,
+        "engine_main_exclusive_ms": {
+          "input_event": {
+            "n": 570,
+            "mean": 8.596491228070176e-06,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0016,
+            "max": 0.0016
+          },
+          "usercmd": {
+            "n": 570,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "snapshot_decode": {
+            "n": 570,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "server": {
+            "n": 570,
+            "mean": 1.6497401754385965,
+            "p50": 0.7752,
+            "p95": 5.2003,
+            "p99": 8.2895,
+            "p999": 10.3045,
+            "max": 10.3045
+          },
+          "cap_poll": {
+            "n": 570,
+            "mean": 0.009312280701754386,
+            "p50": 0.0091,
+            "p95": 0.017400000000000002,
+            "p99": 0.0442,
+            "p999": 0.07050000000000001,
+            "max": 0.07050000000000001
+          },
+          "draw_wait": {
+            "n": 570,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "cgame": {
+            "n": 570,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "render_scene": {
+            "n": 570,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "backend": {
+            "n": 570,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "gl_finish": {
+            "n": 570,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "swap": {
+            "n": 570,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          },
+          "cap_event_wait": {
+            "n": 570,
+            "mean": 2.723822456140351,
+            "p50": 2.8986,
+            "p95": 5.6989,
+            "p99": 6.3256000000000006,
+            "p999": 6.7636,
+            "max": 6.7636
+          },
+          "other_main": {
+            "n": 570,
+            "mean": 7.141992982456141,
+            "p50": 6.822,
+            "p95": 9.6141,
+            "p99": 10.2835,
+            "p999": 10.527000000000001,
+            "max": 10.527000000000001
+          }
+        },
+        "cgame_module_exclusive_ms": {
+          "snapshot_apply": {
+            "n": 570,
+            "mean": 0.016392105263157895,
+            "p50": 0.0011,
+            "p95": 0.0328,
+            "p99": 0.32330000000000003,
+            "p999": 0.3553,
+            "max": 0.3553
+          },
+          "camera": {
+            "n": 570,
+            "mean": 0.019090175438596493,
+            "p50": 0.017,
+            "p95": 0.0217,
+            "p99": 0.0275,
+            "p999": 0.5265000000000001,
+            "max": 0.5265000000000001
+          },
+          "entities": {
+            "n": 570,
+            "mean": 0.7572343859649123,
+            "p50": 0.7338,
+            "p95": 0.9704,
+            "p99": 1.3475000000000001,
+            "p999": 1.4597,
+            "max": 1.4597
+          },
+          "anim_tree": {
+            "n": 570,
+            "mean": 0.03744684210526316,
+            "p50": 0.0001,
+            "p95": 0.1665,
+            "p99": 0.19770000000000001,
+            "p999": 0.5441,
+            "max": 0.5441
+          },
+          "skeleton": {
+            "n": 570,
+            "mean": 0.04060315789473685,
+            "p50": 0.0,
+            "p95": 0.1776,
+            "p99": 0.19840000000000002,
+            "p999": 0.5482,
+            "max": 0.5482
+          },
+          "prediction": {
+            "n": 570,
+            "mean": 0.23614859649122807,
+            "p50": 0.23170000000000002,
+            "p95": 0.4101,
+            "p99": 0.43460000000000004,
+            "p999": 1.0550000000000002,
+            "max": 1.0550000000000002
+          },
+          "other_cgame_module": {
+            "n": 570,
+            "mean": 1.9481852631578946,
+            "p50": 1.4089,
+            "p95": 3.3407,
+            "p99": 3.7521,
+            "p999": 4.4515,
+            "max": 4.4515
+          }
+        },
+        "snapshot_actor_records": {
+          "n": 570,
+          "mean": 11.0,
+          "p50": 11,
+          "p95": 11,
+          "p99": 11,
+          "p999": 11,
+          "max": 11
+        },
+        "unculled_actor_submissions": {
+          "n": 570,
+          "mean": 0.0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "p999": 0,
+          "max": 0
+        },
+        "no_strict_snapshot_pair_frames": 3,
+        "zero_render_clock_steps": 0,
+        "error_stamp_changes": 0,
+        "stored_prediction_error_units": {
+          "n": 570,
+          "mean": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "p999": 0.0,
+          "max": 0.0
+        },
+        "angular_deg_s": {
+          "n": 569,
+          "mean": 15.979638149925425,
+          "p50": 0.00014605807271652938,
+          "p95": 47.3147871779962,
+          "p99": 59.49127425315636,
+          "p999": 69.8598096700774,
+          "max": 69.8598096700774
+        },
+        "view_units_s": {
+          "n": 569,
+          "mean": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "p999": 0.0,
+          "max": 0.0
+        },
+        "pairs_with_new_usercmd": 569,
+        "near_target_motion": {
+          "tolerance_ms": 1,
+          "angular_deg_s": {
+            "n": 182,
+            "mean": 15.618496005102765,
+            "p50": 0.00011569076803994914,
+            "p95": 40.176413148939176,
+            "p99": 46.67621034737482,
+            "p999": 65.25485570431458,
+            "max": 65.25485570431458
+          },
+          "view_units_s": {
+            "n": 182,
+            "mean": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 0.0
+          }
+        },
+        "slowest": [
+          {
+            "frame": 4033,
+            "swap_interval_ms": 23.692700000000002,
+            "over_budget": true,
+            "over_double_budget": true,
+            "cg_delta_ms": 13,
+            "angular_deg_s": 5.096161559154226e-05,
+            "view_units_s": 0.0,
+            "command_delta_ms": 11,
+            "cg_snapshots_ms": [
+              67300,
+              67350
+            ],
+            "interpolation": 0.140000001
+          },
+          {
+            "frame": 4157,
+            "swap_interval_ms": 21.578799999999998,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 11,
+            "angular_deg_s": 17.819460192894933,
+            "view_units_s": 0.0,
+            "command_delta_ms": 11,
+            "cg_snapshots_ms": [
+              68700,
+              68750
+            ],
+            "interpolation": 0.860000014
+          },
+          {
+            "frame": 4255,
+            "swap_interval_ms": 21.5382,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 11,
+            "angular_deg_s": 17.85321074450613,
+            "view_units_s": 0.0,
+            "command_delta_ms": 11,
+            "cg_snapshots_ms": [
+              69900,
+              69950
+            ],
+            "interpolation": 0.0799999982
+          },
+          {
+            "frame": 4204,
+            "swap_interval_ms": 21.3921,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 12,
+            "angular_deg_s": 19.51565186740277,
+            "view_units_s": 0.0,
+            "command_delta_ms": 11,
+            "cg_snapshots_ms": [
+              69300,
+              69350
+            ],
+            "interpolation": 0.0399999991
+          },
+          {
+            "frame": 4154,
+            "swap_interval_ms": 20.1058,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 11,
+            "angular_deg_s": 19.12491827047434,
+            "view_units_s": 0.0,
+            "command_delta_ms": 11,
+            "cg_snapshots_ms": [
+              68700,
+              68750
+            ],
+            "interpolation": 0.0199999996
+          },
+          {
+            "frame": 3958,
+            "swap_interval_ms": 19.410400000000003,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 12,
+            "angular_deg_s": 6.220470828657489e-05,
+            "view_units_s": 0.0,
+            "command_delta_ms": 11,
+            "cg_snapshots_ms": [
+              66400,
+              66450
+            ],
+            "interpolation": 0.959999979
+          },
+          {
+            "frame": 4221,
+            "swap_interval_ms": 18.9911,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 13,
+            "angular_deg_s": 24.00786025441178,
+            "view_units_s": 0.0,
+            "command_delta_ms": 12,
+            "cg_snapshots_ms": [
+              69500,
+              69550
+            ],
+            "interpolation": 0.0799999982
+          },
+          {
+            "frame": 3967,
+            "swap_interval_ms": 18.8856,
+            "over_budget": true,
+            "over_double_budget": false,
+            "cg_delta_ms": 12,
+            "angular_deg_s": 6.39332756028791e-05,
+            "view_units_s": 0.0,
+            "command_delta_ms": 11,
+            "cg_snapshots_ms": [
+              66550,
+              66600
+            ],
+            "interpolation": 0.0199999996
+          }
+        ]
+      }
+    }
+  }
+}

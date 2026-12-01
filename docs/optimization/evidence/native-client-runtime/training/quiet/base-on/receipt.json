@@ -1,0 +1,306 @@
+{
+  "settings": {
+    "stage": "native-client-accept-base",
+    "cap": 60,
+    "smoothing": 1,
+    "smp": 0,
+    "swap": 0,
+    "mode": "full",
+    "modules": {
+      "cgamex86.dll": "35efa289de46bcfef4ee0a2354ef1f86017ec932c1c6770ad70b280d54ab993a",
+      "qagamex86.dll": "bbc39cbc68bfe27ef3e6258b823f0b50433f92153494f2fcb85327a42ff2c9df",
+      "uix86.dll": "01a378eea8c6110bd8582611a32d82c3d01cc2dcfba81d791af00ee9091b66fd",
+      "WolfSP.exe": "656a42e5a65a31ab37e1fcd08846ac4cd0cd767f2111434bebd88115fd836591"
+    },
+    "startup": [
+      "<test_bin>/WolfSP.exe",
+      "+set",
+      "fs_basepath",
+      "<run>/profile",
+      "+set",
+      "fs_homepath",
+      "<run>/profile",
+      "+set",
+      "fs_cdpath",
+      "<retail_assets>",
+      "+set",
+      "fs_game",
+      "main",
+      "+set",
+      "r_fullscreen",
+      "0",
+      "+set",
+      "r_mode",
+      "3",
+      "+set",
+      "r_ignorehwgamma",
+      "1",
+      "+set",
+      "sys_cpuMHz",
+      "3000",
+      "+set",
+      "vm_game",
+      "0",
+      "+set",
+      "vm_cgame",
+      "0",
+      "+set",
+      "vm_ui",
+      "0",
+      "+set",
+      "com_introplayed",
+      "1",
+      "+set",
+      "com_maxfps",
+      "60",
+      "+set",
+      "r_smp",
+      "0",
+      "+set",
+      "r_swapInterval",
+      "0",
+      "+set",
+      "com_multithreading",
+      "1",
+      "+set",
+      "com_workerThreads",
+      "-1",
+      "+set",
+      "com_asyncLog",
+      "1",
+      "+set",
+      "sv_framerate_smoothing",
+      "1",
+      "+set",
+      "cl_freelook",
+      "1",
+      "+set",
+      "cg_cod1SharedDObjCompare",
+      "0",
+      "+set",
+      "r_cod1StaticLighting",
+      "1",
+      "+set",
+      "cg_footsteps",
+      "1",
+      "+set",
+      "r_cod1EfxShaders",
+      "1",
+      "+set",
+      "dmflags",
+      "0",
+      "+set",
+      "developer",
+      "1",
+      "+set",
+      "logfile",
+      "2",
+      "+set",
+      "g_cod1GscStackVm",
+      "1",
+      "+set",
+      "g_cod1FrameProfile",
+      "0",
+      "+set",
+      "sv_gscTickProfile",
+      "0",
+      "+spmap",
+      "training"
+    ]
+  },
+  "case": "native-client-base-60-on-full",
+  "source_sha256": {
+    "gpu.json": "eb293ae0f0e180378e4f97c34c97843ee3d8875e805d6fea5429acb23f080dad",
+    "memory.json": "390b49bd1228b612b3aacf8e6166b5f1db73418d6c10707195c942e0a4ee0458",
+    "cpu.json": "e06bb283d2d5a4af9a1628218069c9df9d72388157e5b4cb8c3e95a64785c7de",
+    "thread-times.jsonl": "0260042d6b69f066b031b57a537599b1b9a0ae653ae591ec3a3fbfeb41296d25",
+    "runtime-markers.jsonl": "2d4e243d8ea296034c8a2f6345ed92bca7029c1a3f4f8f88c679168061aca440",
+    "timestamps.bin": "a8a9f2f3dd4e562d8af465acf95942783262f71166b564b81b92efffd9282309",
+    "pid-observer.json": "ae6fc8c09f26fc93fdd74c6d3c604634595c863ae73f3ee414a0af7fb82716c8",
+    "rtcwconsole.log": "fe9ef81d7d2126857a299f845d06fa70a8057f5198deff8d4fd894a52c610bc2",
+    "runtime-args.json": "51e5be611d28030799e889a0444ea9100bd08a8a9540ce1086cb809ba17dcf76"
+  },
+  "archive_sha256": {
+    "gpu.json.gz": "afbf186325de3e921bb7c4c1554a56185644839dd8f2250c02ff332a89f37fa4",
+    "memory.json.gz": "304abe1d1bb65b08538085cd33055f665e61c57dc8e14874078dc9d54c528cca",
+    "cpu.json.gz": "aaa543f31a29cfa24c8f679dc8a0b655b858a72ec7a73d7fdb8a6f1345ee2007",
+    "thread-times.jsonl.gz": "880956804a496663db2e554d2ae4b868d14268e83dff2318f2f1f04567028f60",
+    "runtime-markers.jsonl.gz": "c66b12eb1dd1e6f23fb0720b1a8d2b009c67525a145f9a27f123ceaf8895c1c0",
+    "timestamps.bin.gz": "105d867b8c5a48162195ee1140c460d71d514bb96453ed0ba09c4636006ecd4b",
+    "pid-observer.json.gz": "c97e52bc03cbc2a42a7a70e603db7e9f47d9ea9ccb59494b102c4c770d126127",
+    "victory-input.jsonl.gz": "5654f6f533cdc5f67e404633a2aecb2428f1219b745b114d8f10a03e9dc79bf0",
+    "stage6-path.json.gz": "75811ae3b274884bcbb0df5250fa6707122c7e4eb184ffb2e37087349343dcd5"
+  },
+  "lifecycle": {
+    "ordered": [
+      [
+        583,
+        "Server: training"
+      ],
+      [
+        8468,
+        "Cvar_Set2: cl_paused 1"
+      ],
+      [
+        8915,
+        "Cvar_Set2: ui_notebookCurrentPage 0"
+      ],
+      [
+        8917,
+        "Cvar_Set2: cl_paused 0"
+      ],
+      [
+        9082,
+        "z:        here."
+      ],
+      [
+        11753,
+        "z:        got2carbine"
+      ],
+      [
+        13874,
+        "[R229] ORIGINAL_VICTORY_SCREEN_REQUESTED"
+      ],
+      [
+        13875,
+        "serverCommand: 795 : openvictoryscreen"
+      ],
+      [
+        13877,
+        "Cvar_Set2: cl_paused 1"
+      ],
+      [
+        13886,
+        "Wrote screenshots/r58_victory.jpg"
+      ],
+      [
+        13887,
+        "Cvar_Set2: cl_paused 0"
+      ],
+      [
+        13891,
+        "[R229] ORIGINAL_NEXT_MAP_QUEUED us_intro"
+      ],
+      [
+        13909,
+        "Server: us_intro"
+      ],
+      [
+        19896,
+        "Cvar_Set2: cl_paused 1"
+      ],
+      [
+        19982,
+        "Cvar_Set2: ui_notebookCurrentPage 0"
+      ],
+      [
+        19984,
+        "Cvar_Set2: cl_paused 0"
+      ],
+      [
+        19999,
+        "[R194] SOUND_SENT alias=us_introbrief_foley1 path=sound/voiceovers/us/intro/Intro_Brief_Foley_01.wav owner=0"
+      ],
+      [
+        20006,
+        "clientCommand: Player : 89 : c1d 1 0000000000000002 0000000000000001 00000000 00000001 0000000000000002 0000072b"
+      ]
+    ],
+    "actions": [
+      "original diary",
+      "visible first diary page",
+      "Foley briefing",
+      "five signs",
+      "compass objective published",
+      "foley_move11",
+      "foley_obstacle03",
+      "jumped barrier on foot -4078",
+      "jumped barrier on foot -4228",
+      "jumped barrier on foot -4420",
+      "foley_obstacle04",
+      "foley_obstacle08",
+      "foley_obstacle09",
+      "first M1 confirmed by original script",
+      "first M1 picked up on foot using activate",
+      "second M1 confirmed by original script",
+      "Moody gave the next range instruction",
+      "ordinary obstacle course on foot without teleport or added holds",
+      "carbine1 from the firing line",
+      "carbine2 from the firing line",
+      "entered rifle range on foot",
+      "Springfield collected on foot",
+      "sniper1 from rifle fire",
+      "sniper2 from rifle fire",
+      "Thompson collected on foot",
+      "ten Thompson hits from firing line",
+      "equipped retained Springfield",
+      "Springfield follow-up on foot",
+      "rack grenade collected on foot",
+      "physical grenade target 1",
+      "physical grenade target 2",
+      "physical grenade target 3",
+      "walked through first aid gate",
+      "charge station on foot",
+      "table charge on foot",
+      "original planting instruction",
+      "wall accepted charge on foot",
+      "wall breached on foot",
+      "Moody dismissal",
+      "normal Training victory UI",
+      "victory frame rendered",
+      "us_intro server and script",
+      "us_intro connected client",
+      "stock briefing diary ready for input",
+      "Foley started the stock us_intro briefing",
+      "client acknowledged the first briefing voice",
+      "us_intro server",
+      "us_intro script and connected client",
+      "us_intro client produced a frame",
+      "count of distinct grenade pickup notifications 5"
+    ]
+  },
+  "readback": {
+    "r_smp": [
+      [
+        16,
+        "\"r_smp\" is:\"0^7\" default:\"0^7\""
+      ]
+    ],
+    "r_swapInterval": [
+      [
+        18,
+        "\"r_swapInterval\" is:\"0^7\" default:\"0^7\""
+      ]
+    ],
+    "com_maxfps": [
+      [
+        17,
+        "\"com_maxfps\" is:\"60^7\" default:\"60^7\""
+      ]
+    ],
+    "g_cod1GscStackVm": [
+      [
+        13,
+        "\"g_cod1GscStackVm\" is:\"1^7\" default:\"1^7\""
+      ]
+    ],
+    "sv_framerate_smoothing": [
+      [
+        12,
+        "\"sv_framerate_smoothing\" is:\"1^7\" default:\"1^7\""
+      ]
+    ],
+    "g_cod1FrameProfile": [
+      [
+        14,
+        "\"g_cod1FrameProfile\" is:\"0^7\" default:\"0^7\""
+      ]
+    ],
+    "sv_gscTickProfile": [
+      [
+        15,
+        "\"sv_gscTickProfile\" is:\"0^7\" default:\"0^7\""
+      ]
+    ]
+  }
+}
