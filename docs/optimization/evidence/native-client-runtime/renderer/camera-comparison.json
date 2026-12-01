@@ -1,0 +1,318 @@
+{
+  "decisions_key": "file,old,exact AABB admitted (1) / rejected (0)",
+  "boundary_epsilon": 0.02,
+  "archived_refdefs": {
+    "retail-course": {
+      "refdefs": 9987,
+      "cases": [
+        {
+          "case": "source",
+          "decisions": {
+            "000": 8824,
+            "100": 69,
+            "110": 5,
+            "111": 1089
+          },
+          "near_boundary": 0,
+          "proven_vertices_lost": 0,
+          "first_proven": null
+        },
+        {
+          "case": "wall-dive",
+          "decisions": {
+            "000": 4157,
+            "100": 4728,
+            "110": 10,
+            "111": 1092
+          },
+          "near_boundary": 1,
+          "proven_vertices_lost": 0,
+          "first_proven": null
+        },
+        {
+          "case": "ladder-up",
+          "decisions": {
+            "000": 3156,
+            "100": 42,
+            "110": 3,
+            "111": 6786
+          },
+          "near_boundary": 0,
+          "proven_vertices_lost": 0,
+          "first_proven": null
+        },
+        {
+          "case": "ladder-off",
+          "decisions": {
+            "000": 3128,
+            "100": 69,
+            "110": 3,
+            "111": 6787
+          },
+          "near_boundary": 0,
+          "proven_vertices_lost": 0,
+          "first_proven": null
+        },
+        {
+          "case": "ladder-on",
+          "decisions": {
+            "000": 3044,
+            "100": 55,
+            "110": 13,
+            "111": 6875
+          },
+          "near_boundary": 0,
+          "proven_vertices_lost": 0,
+          "first_proven": null
+        },
+        {
+          "case": "ladder-down",
+          "decisions": {
+            "000": 3050,
+            "100": 64,
+            "110": 9,
+            "111": 6864
+          },
+          "near_boundary": 2,
+          "proven_vertices_lost": 0,
+          "first_proven": null
+        }
+      ]
+    },
+    "b01-60": {
+      "refdefs": 2333,
+      "cases": [
+        {
+          "case": "source",
+          "decisions": {
+            "000": 1722,
+            "100": 10,
+            "110": 1,
+            "111": 600
+          },
+          "near_boundary": 0,
+          "proven_vertices_lost": 0,
+          "first_proven": null
+        },
+        {
+          "case": "wall-dive",
+          "decisions": {
+            "000": 1738,
+            "100": 31,
+            "110": 4,
+            "111": 560
+          },
+          "near_boundary": 0,
+          "proven_vertices_lost": 0,
+          "first_proven": null
+        },
+        {
+          "case": "ladder-up",
+          "decisions": {
+            "000": 820,
+            "100": 6,
+            "110": 1,
+            "111": 1506
+          },
+          "near_boundary": 0,
+          "proven_vertices_lost": 0,
+          "first_proven": null
+        },
+        {
+          "case": "ladder-off",
+          "decisions": {
+            "000": 818,
+            "100": 6,
+            "110": 1,
+            "111": 1508
+          },
+          "near_boundary": 0,
+          "proven_vertices_lost": 0,
+          "first_proven": null
+        },
+        {
+          "case": "ladder-on",
+          "decisions": {
+            "000": 825,
+            "100": 5,
+            "110": 1,
+            "111": 1502
+          },
+          "near_boundary": 0,
+          "proven_vertices_lost": 0,
+          "first_proven": null
+        },
+        {
+          "case": "ladder-down",
+          "decisions": {
+            "000": 828,
+            "100": 4,
+            "110": 1,
+            "111": 1500
+          },
+          "near_boundary": 0,
+          "proven_vertices_lost": 0,
+          "first_proven": null
+        }
+      ]
+    },
+    "phase-60": {
+      "refdefs": 2348,
+      "cases": [
+        {
+          "case": "source",
+          "decisions": {
+            "000": 1726,
+            "100": 11,
+            "110": 1,
+            "111": 610
+          },
+          "near_boundary": 0,
+          "proven_vertices_lost": 0,
+          "first_proven": null
+        },
+        {
+          "case": "wall-dive",
+          "decisions": {
+            "000": 1745,
+            "100": 31,
+            "110": 4,
+            "111": 568
+          },
+          "near_boundary": 0,
+          "proven_vertices_lost": 0,
+          "first_proven": null
+        },
+        {
+          "case": "ladder-up",
+          "decisions": {
+            "000": 843,
+            "100": 6,
+            "110": 1,
+            "111": 1498
+          },
+          "near_boundary": 0,
+          "proven_vertices_lost": 0,
+          "first_proven": null
+        },
+        {
+          "case": "ladder-off",
+          "decisions": {
+            "000": 842,
+            "100": 6,
+            "111": 1500
+          },
+          "near_boundary": 0,
+          "proven_vertices_lost": 0,
+          "first_proven": null
+        },
+        {
+          "case": "ladder-on",
+          "decisions": {
+            "000": 848,
+            "100": 6,
+            "111": 1494
+          },
+          "near_boundary": 0,
+          "proven_vertices_lost": 0,
+          "first_proven": null
+        },
+        {
+          "case": "ladder-down",
+          "decisions": {
+            "000": 851,
+            "100": 5,
+            "111": 1492
+          },
+          "near_boundary": 0,
+          "proven_vertices_lost": 0,
+          "first_proven": null
+        }
+      ]
+    }
+  },
+  "synthetic_edge": [
+    {
+      "case": "source",
+      "decisions": {
+        "011": 1
+      },
+      "near_boundary": 0,
+      "proven_vertices_lost": 1,
+      "first_proven": {
+        "qpc_ns": null,
+        "margins": {
+          "file": -0.9782524000000024,
+          "legacy": 8.006912200000002,
+          "exact": 4.6469649999999945
+        }
+      }
+    },
+    {
+      "case": "wall-dive",
+      "decisions": {
+        "000": 1
+      },
+      "near_boundary": 0,
+      "proven_vertices_lost": 0,
+      "first_proven": null
+    },
+    {
+      "case": "ladder-up",
+      "decisions": {
+        "011": 1
+      },
+      "near_boundary": 0,
+      "proven_vertices_lost": 1,
+      "first_proven": {
+        "qpc_ns": null,
+        "margins": {
+          "file": -0.9782524000000024,
+          "legacy": 8.572517399999995,
+          "exact": 4.105682400000006
+        }
+      }
+    },
+    {
+      "case": "ladder-off",
+      "decisions": {
+        "011": 1
+      },
+      "near_boundary": 0,
+      "proven_vertices_lost": 1,
+      "first_proven": {
+        "qpc_ns": null,
+        "margins": {
+          "file": -0.9782524000000024,
+          "legacy": 10.937049900000005,
+          "exact": 7.024238600000018
+        }
+      }
+    },
+    {
+      "case": "ladder-on",
+      "decisions": {
+        "000": 1
+      },
+      "near_boundary": 0,
+      "proven_vertices_lost": 0,
+      "first_proven": null
+    },
+    {
+      "case": "ladder-down",
+      "decisions": {
+        "011": 1
+      },
+      "near_boundary": 0,
+      "proven_vertices_lost": 1,
+      "first_proven": {
+        "qpc_ns": null,
+        "margins": {
+          "file": -0.9782524000000024,
+          "legacy": 16.509834299999994,
+          "exact": 14.637084999999999
+        }
+      }
+    }
+  ]
+}
