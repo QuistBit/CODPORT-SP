@@ -1,0 +1,185 @@
+{
+  "runtime": {
+    "engine_sha256": "4ab9724df2d2f85d9eeaece6982b5856ab4bab4c227d1673704eecd0c2ff2ef9",
+    "swap_import": "SwapBuffers",
+    "cap": [
+      {
+        "rate": 0,
+        "threshold_ms": 1,
+        "pump_returns_ms": [
+          100,
+          101
+        ]
+      },
+      {
+        "rate": 60,
+        "threshold_ms": 16,
+        "pump_returns_ms": [
+          108,
+          115,
+          116
+        ]
+      },
+      {
+        "rate": 85,
+        "threshold_ms": 11,
+        "pump_returns_ms": [
+          101,
+          110,
+          111
+        ]
+      },
+      {
+        "rate": 125,
+        "threshold_ms": 8,
+        "pump_returns_ms": [
+          107,
+          108
+        ]
+      }
+    ],
+    "active_client": [
+      {
+        "game_time_ms": 2050,
+        "residual_in_ms": 0,
+        "elapsed_ms": 8,
+        "old_cg_ms": 1938,
+        "server_clock_ms": 1958,
+        "stereo": false,
+        "paused_client_send": false,
+        "events": [
+          [
+            "write packet",
+            64,
+            1938
+          ],
+          [
+            "begin field",
+            0
+          ],
+          [
+            "CG draw",
+            1958,
+            0,
+            8
+          ],
+          [
+            "end frame"
+          ]
+        ]
+      },
+      {
+        "game_time_ms": 2050,
+        "residual_in_ms": 8,
+        "elapsed_ms": 16,
+        "old_cg_ms": 1958,
+        "server_clock_ms": 1974,
+        "stereo": false,
+        "paused_client_send": false,
+        "events": [
+          [
+            "write packet",
+            64,
+            1958
+          ],
+          [
+            "begin field",
+            0
+          ],
+          [
+            "CG draw",
+            1974,
+            0,
+            8
+          ],
+          [
+            "end frame"
+          ]
+        ]
+      },
+      {
+        "game_time_ms": 2050,
+        "residual_in_ms": 0,
+        "elapsed_ms": 17,
+        "old_cg_ms": 1960,
+        "server_clock_ms": 1967,
+        "stereo": true,
+        "paused_client_send": false,
+        "events": [
+          [
+            "write packet",
+            64,
+            1960
+          ],
+          [
+            "begin field",
+            1
+          ],
+          [
+            "CG draw",
+            1967,
+            1,
+            8
+          ],
+          [
+            "begin field",
+            2
+          ],
+          [
+            "CG draw",
+            1967,
+            2,
+            8
+          ],
+          [
+            "end frame"
+          ]
+        ]
+      },
+      {
+        "game_time_ms": 2050,
+        "residual_in_ms": 0,
+        "elapsed_ms": 8,
+        "old_cg_ms": 1938,
+        "server_clock_ms": 1950,
+        "stereo": false,
+        "paused_client_send": true,
+        "events": [
+          [
+            "begin field",
+            0
+          ],
+          [
+            "CG draw",
+            1950,
+            0,
+            8
+          ],
+          [
+            "end frame"
+          ]
+        ]
+      }
+    ]
+  },
+  "defaults": {
+    "cgame_sha256": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+    "trap_predicate_and_call": "8b 15 a8 b8 10 30 3b 15 ac b8 10 30 74 0e 68 fc 00 00 00 ff 15 e8 57 06 30",
+    "pak0.pk3": {
+      "configure_cfg_sha256": "a5c3d4dd82b70c4d4e1918a7ff87a7b83c80187bd254ea6bd6c6a9df77610dcf",
+      "settings": {
+        "com_maxfps": "0",
+        "r_swapinterval": "0",
+        "sv_framerate_smoothing": "1"
+      }
+    },
+    "pak8.pk3": {
+      "configure_cfg_sha256": "26d1f5e58e49385c4521f1db26fc73da352ead13c65a2dc21acec75f5b633835",
+      "settings": {
+        "com_maxfps": "0",
+        "r_swapinterval": "0",
+        "sv_framerate_smoothing": "1"
+      }
+    }
+  }
+}

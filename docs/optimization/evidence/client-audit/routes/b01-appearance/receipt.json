@@ -1,0 +1,69 @@
+{
+  "input_case": "client-audit-appearance-60-a",
+  "files": {
+    "trace-326268-2600788477745-00000001-cgame.csv": "3d267946e15b48e994263dd65cf84a3f8a6babdb846a88e57f20541c011cc73b",
+    "trace-326268-2600788477745-00000001-engine.csv": "17f5c4f9403cbcd2200ab59b6ec19a7b5fe1d90d477d176a48d4d55dff5100c4",
+    "cohort": "9da8112c3e75e90b5225200601e1e41394ed20790c9e40dc70258d5d2c8b2a19",
+    "result.json": "d39fe4ad650434dda2af97b227a5f32d52a91132092a04b23d0152fb8cff0532",
+    "complete_timestamps_bin": "7b12be08654e0875661961205332b8a648f5316d203a15591eb94b8069e24903"
+  },
+  "settings": {
+    "shared_dobj": 0,
+    "shared_compare": 0,
+    "native_dobj": 1,
+    "native_xanim": 1,
+    "shared_render": 0,
+    "debug_move": 0,
+    "mode": "quiet",
+    "route": "client-audit-appearance-60-a",
+    "modules": {
+      "cgamex86.dll": "59013425334c04b9d2fc67415eb4b9a221a6a4386c114b27ee3ba530f1037ac8",
+      "qagamex86.dll": "bbc39cbc68bfe27ef3e6258b823f0b50433f92153494f2fcb85327a42ff2c9df",
+      "uix86.dll": "01a378eea8c6110bd8582611a32d82c3d01cc2dcfba81d791af00ee9091b66fd",
+      "WolfSP.exe": "656a42e5a65a31ab37e1fcd08846ac4cd0cd767f2111434bebd88115fd836591"
+    },
+    "g_cod1GscStackVm": 1,
+    "sv_framerate_smoothing": 1,
+    "g_cod1FrameProfile": 0,
+    "sv_gscTickProfile": 0,
+    "cap": 60,
+    "smp": 0,
+    "game": "native-notext-main-v3",
+    "marker_ns": "QPC",
+    "route_success": {
+      "ok": true,
+      "endpoint": "first five in-world seconds after the diary",
+      "steps": [
+        "process_started",
+        "level_initial_diary",
+        "world_revealed",
+        "appearance",
+        "appearance_end"
+      ]
+    },
+    "log_sha256": "d4433abb79ae61064926df7c6e654440c299d65b72cda2584036c2ca56327293",
+    "readback": {
+      "r_smp": [
+        "0^7"
+      ],
+      "com_maxfps": [
+        "60^7"
+      ],
+      "r_swapInterval": [
+        "0^7"
+      ],
+      "g_cod1GscStackVm": [
+        "1^7"
+      ],
+      "g_cod1FrameProfile": [
+        "0^7"
+      ],
+      "sv_gscTickProfile": [
+        "0^7"
+      ]
+    },
+    "render_thread_started": false,
+    "renderer_quit": true,
+    "observer_hz": 10000000
+  }
+}

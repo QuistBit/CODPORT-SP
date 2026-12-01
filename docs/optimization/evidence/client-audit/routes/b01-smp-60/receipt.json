@@ -1,0 +1,80 @@
+{
+  "input_case": "client-audit-smp60-a",
+  "files": {
+    "cohort": "798981d24a31ad8c9031d5c68785db42ce859a5bae597be9ab2fc872d669e194",
+    "result.json": "61062e95fd071696f861015117173009a8d73ec42cec58166521a593a6b1fc0c",
+    "complete_timestamps_bin": "b82f25724680d052b246f60385c39b64a328e574904803bcf7f4d27dae58afec"
+  },
+  "settings": {
+    "shared_dobj": 0,
+    "shared_compare": 0,
+    "native_dobj": 1,
+    "native_xanim": 1,
+    "shared_render": 0,
+    "debug_move": 0,
+    "mode": "quiet",
+    "route": "client-audit-smp60-a",
+    "modules": {
+      "cgamex86.dll": "59013425334c04b9d2fc67415eb4b9a221a6a4386c114b27ee3ba530f1037ac8",
+      "qagamex86.dll": "bbc39cbc68bfe27ef3e6258b823f0b50433f92153494f2fcb85327a42ff2c9df",
+      "uix86.dll": "01a378eea8c6110bd8582611a32d82c3d01cc2dcfba81d791af00ee9091b66fd",
+      "WolfSP.exe": "656a42e5a65a31ab37e1fcd08846ac4cd0cd767f2111434bebd88115fd836591"
+    },
+    "g_cod1GscStackVm": 1,
+    "sv_framerate_smoothing": 1,
+    "g_cod1FrameProfile": 0,
+    "sv_gscTickProfile": 0,
+    "cap": 60,
+    "smp": 1,
+    "game": "native-notext-main-v3",
+    "marker_ns": "QPC",
+    "route_success": {
+      "ok": true,
+      "steps": [
+        "original diary",
+        "visible first diary page",
+        "Foley briefing",
+        "five signs",
+        "compass objective published",
+        "foley_move11",
+        "foley_obstacle03",
+        "jumped barrier on foot -4078",
+        "jumped barrier on foot -4228",
+        "jumped barrier on foot -4420",
+        "foley_obstacle04",
+        "foley_obstacle08",
+        "foley_obstacle09",
+        "first M1 confirmed by original script",
+        "first M1 picked up on foot using activate",
+        "second M1 confirmed by original script",
+        "Moody gave the next range instruction",
+        "ordinary obstacle course on foot without teleport or added holds"
+      ],
+      "exit": 0
+    },
+    "log_sha256": "aefca214dcc13fef63a677d84bab95838072f2f2a14ffde1a88a9133adf80ef8",
+    "readback": {
+      "r_smp": [
+        "1^7"
+      ],
+      "com_maxfps": [
+        "60^7"
+      ],
+      "r_swapInterval": [
+        "0^7"
+      ],
+      "g_cod1GscStackVm": [
+        "1^7"
+      ],
+      "g_cod1FrameProfile": [
+        "0^7"
+      ],
+      "sv_gscTickProfile": [
+        "0^7"
+      ]
+    },
+    "render_thread_started": true,
+    "renderer_quit": true,
+    "observer_hz": 10000000
+  }
+}

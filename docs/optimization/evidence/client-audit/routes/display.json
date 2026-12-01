@@ -1,0 +1,37 @@
+{
+  "display": {
+    "Name": "AMD Custom GPU 0405",
+    "CurrentHorizontalResolution": 800,
+    "CurrentVerticalResolution": 1280,
+    "CurrentRefreshRate": 60,
+    "MinRefreshRate": 60,
+    "MaxRefreshRate": 60,
+    "DriverVersion": "32.0.11002.3007"
+  },
+  "presentmon": {
+    "sha256": "71F38091BB85073D7AFCB0F692A7C1A4F14653421EA6E2451808242E8D1F702F",
+    "exit": 6,
+    "version": null,
+    "output": [
+      "warning: PresentMon requires elevated privilege in order to query processes that are",
+      "         short-running or started on another account.  Without it, those processes will",
+      "         be listed as '<unknown>' and they can't be targeted by --process_name nor trigger",
+      "         --terminate_on_proc_exit.",
+      "error: failed to start trace session: access denied.",
+      "       PresentMon requires either administrative privileges or to be run by a user in the",
+      "       \"Performance Log Users\" user group.  View the readme for more details."
+    ],
+    "args": "--session_name CODPORT_AUDIT_CAPABILITY --process_id <observer-pid> --timed 1 --terminate_after_timed --no_console_stats --no_csv"
+  },
+  "logman": {
+    "args": "start CODPORT_AUDIT_DXGK_CHECK -p Microsoft-Windows-DxgKrnl 0x1 4 -ets",
+    "exit": -2147024891,
+    "output": [
+      "",
+      "Error:",
+      "Access is denied.",
+      "Try running this command as an administrator."
+    ]
+  },
+  "time": "2026-12-01T16:01:08.2717490Z"
+}

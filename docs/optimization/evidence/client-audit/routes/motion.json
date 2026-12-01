@@ -1,0 +1,4343 @@
+{
+  "retail-input": {
+    "wall_observable": "midpoint of bracketed reads of changed refdef clock",
+    "repeated_consecutive_refdef_stamp_discarded": 1,
+    "first_valid": {
+      "qpc_ns": 255452899305750,
+      "cg_ms": 3165,
+      "snapshot_ms": [
+        3150,
+        3200
+      ],
+      "ps_ms": 3126,
+      "latest_cmd_ms": null,
+      "body": [
+        4281.80225,
+        -4616.80078,
+        -90.49489
+      ],
+      "eye": [
+        4281.80225,
+        -4616.80078,
+        -30.49489
+      ],
+      "view_yaw": 110.50598,
+      "body_yaw": 110.50598,
+      "fov_x": 80.0
+    },
+    "first_one_second": {
+      "samples": 55,
+      "first": {
+        "qpc_ns": 255452899305750,
+        "cg_ms": 3165,
+        "snapshot_ms": [
+          3150,
+          3200
+        ],
+        "ps_ms": 3126,
+        "latest_cmd_ms": null,
+        "body": [
+          4281.80225,
+          -4616.80078,
+          -90.49489
+        ],
+        "eye": [
+          4281.80225,
+          -4616.80078,
+          -30.49489
+        ],
+        "view_yaw": 110.50598,
+        "body_yaw": 110.50598,
+        "fov_x": 80.0
+      },
+      "last": {
+        "qpc_ns": 255453895994950,
+        "cg_ms": 4163,
+        "snapshot_ms": [
+          4150,
+          4200
+        ],
+        "ps_ms": 4082,
+        "latest_cmd_ms": null,
+        "body": [
+          4281.80225,
+          -4616.80078,
+          -90.49489
+        ],
+        "eye": [
+          4281.80225,
+          -4616.80078,
+          -30.49489
+        ],
+        "view_yaw": -28.01514,
+        "body_yaw": -28.01514,
+        "fov_x": 80.0
+      },
+      "interval_ms": {
+        "n": 54,
+        "mean": 18.45721,
+        "p50": 15.8164,
+        "p95": 18.0926,
+        "p99": 159.31655,
+        "max": 159.31655
+      },
+      "observations_per_s": 54.17938,
+      "above_1000_over_30_ms": 1,
+      "cg_delta_ms": {
+        "n": 54,
+        "mean": 18.48148,
+        "p50": 16,
+        "p95": 17,
+        "p99": 104,
+        "max": 104
+      },
+      "view_yaw_path_deg": 138.52111,
+      "view_yaw_net_deg": -138.52111,
+      "yaw_step_deg": {
+        "n": 54,
+        "mean": 2.56521,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 138.52111,
+        "max": 138.52111
+      },
+      "yaw_rate_abs_deg_s": {
+        "n": 54,
+        "mean": 16.10131,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 869.47097,
+        "max": 869.47097
+      },
+      "view_yaw_still": 53,
+      "max_consecutive_yaw_still_ms": 837.37265,
+      "cmd_yaw_changed_but_eye_still": null,
+      "eye_xy_path": 0.0,
+      "body_xy_path": 0.0,
+      "eye_xy_displacement": 0.0,
+      "body_xy_displacement": 0.0,
+      "same_cg_stamp": 0,
+      "same_ps_stamp": 36,
+      "same_latest_cmd_stamp": null,
+      "cg_minus_ps_ms": {
+        "n": 55,
+        "mean": 108.25455,
+        "p50": 97,
+        "p95": 196,
+        "p99": 228,
+        "max": 228
+      },
+      "cg_minus_latest_cmd_ms": null
+    },
+    "phases": {
+      "still": {
+        "samples": 295,
+        "first": {
+          "qpc_ns": 255453058622300,
+          "cg_ms": 3269,
+          "snapshot_ms": [
+            3200,
+            3300
+          ],
+          "ps_ms": 3126,
+          "latest_cmd_ms": null,
+          "body": [
+            4281.80225,
+            -4616.80078,
+            -90.49489
+          ],
+          "eye": [
+            4281.80225,
+            -4616.80078,
+            -30.49489
+          ],
+          "view_yaw": -28.01514,
+          "body_yaw": 110.50598,
+          "fov_x": 80.0
+        },
+        "last": {
+          "qpc_ns": 255457889738550,
+          "cg_ms": 8156,
+          "snapshot_ms": [
+            8150,
+            8200
+          ],
+          "ps_ms": 8074,
+          "latest_cmd_ms": null,
+          "body": [
+            4281.80225,
+            -4616.80078,
+            -90.49489
+          ],
+          "eye": [
+            4281.80225,
+            -4616.80078,
+            -30.49489
+          ],
+          "view_yaw": -28.01514,
+          "body_yaw": -28.01514,
+          "fov_x": 80.0
+        },
+        "interval_ms": {
+          "n": 294,
+          "mean": 16.43237,
+          "p50": 15.91935,
+          "p95": 18.0717,
+          "p99": 18.8843,
+          "max": 155.3093
+        },
+        "observations_per_s": 60.8555,
+        "above_1000_over_30_ms": 1,
+        "cg_delta_ms": {
+          "n": 294,
+          "mean": 16.62245,
+          "p50": 16,
+          "p95": 17,
+          "p99": 17,
+          "max": 142
+        },
+        "view_yaw_path_deg": 0.0,
+        "view_yaw_net_deg": 0.0,
+        "yaw_step_deg": {
+          "n": 294,
+          "mean": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 294,
+          "mean": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "view_yaw_still": 294,
+        "max_consecutive_yaw_still_ms": 4831.11625,
+        "cmd_yaw_changed_but_eye_still": null,
+        "eye_xy_path": 0.0,
+        "body_xy_path": 0.0,
+        "eye_xy_displacement": 0.0,
+        "body_xy_displacement": 0.0,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 198,
+        "same_latest_cmd_stamp": null,
+        "cg_minus_ps_ms": {
+          "n": 295,
+          "mean": 103.25424,
+          "p50": 96,
+          "p95": 129,
+          "p99": 222,
+          "max": 238
+        },
+        "cg_minus_latest_cmd_ms": null
+      },
+      "turn": {
+        "samples": 342,
+        "first": {
+          "qpc_ns": 255457906018600,
+          "cg_ms": 8172,
+          "snapshot_ms": [
+            8150,
+            8200
+          ],
+          "ps_ms": 8074,
+          "latest_cmd_ms": null,
+          "body": [
+            4281.80225,
+            -4616.80078,
+            -90.49489
+          ],
+          "eye": [
+            4281.80225,
+            -4616.80078,
+            -30.49489
+          ],
+          "view_yaw": -27.63062,
+          "body_yaw": -28.01514,
+          "fov_x": 80.0
+        },
+        "last": {
+          "qpc_ns": 255463386098950,
+          "cg_ms": 13653,
+          "snapshot_ms": [
+            13650,
+            13700
+          ],
+          "ps_ms": 13572,
+          "latest_cmd_ms": null,
+          "body": [
+            4281.80225,
+            -4616.80078,
+            -90.49489
+          ],
+          "eye": [
+            4281.80225,
+            -4616.80078,
+            -30.49489
+          ],
+          "view_yaw": 164.22363,
+          "body_yaw": 161.98242,
+          "fov_x": 80.0
+        },
+        "interval_ms": {
+          "n": 341,
+          "mean": 16.07062,
+          "p50": 15.8566,
+          "p95": 17.9816,
+          "p99": 18.41455,
+          "max": 18.5742
+        },
+        "observations_per_s": 62.22536,
+        "above_1000_over_30_ms": 0,
+        "cg_delta_ms": {
+          "n": 341,
+          "mean": 16.07331,
+          "p50": 16,
+          "p95": 17,
+          "p99": 17,
+          "max": 17
+        },
+        "view_yaw_path_deg": 191.85425,
+        "view_yaw_net_deg": 191.85425,
+        "yaw_step_deg": {
+          "n": 341,
+          "mean": 0.56262,
+          "p50": 0.5603,
+          "p95": 0.59326,
+          "p99": 0.59875,
+          "max": 0.59876
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 341,
+          "mean": 35.16421,
+          "p50": 35.39667,
+          "p95": 38.94252,
+          "p99": 41.20774,
+          "max": 44.50736
+        },
+        "view_yaw_still": 0,
+        "max_consecutive_yaw_still_ms": 0,
+        "cmd_yaw_changed_but_eye_still": null,
+        "eye_xy_path": 0.0,
+        "body_xy_path": 0.0,
+        "eye_xy_displacement": 0.0,
+        "body_xy_displacement": 0.0,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 231,
+        "same_latest_cmd_stamp": null,
+        "cg_minus_ps_ms": {
+          "n": 342,
+          "mean": 99.2807,
+          "p50": 97,
+          "p95": 128,
+          "p99": 129,
+          "max": 130
+        },
+        "cg_minus_latest_cmd_ms": null,
+        "core_after_trimming_100ms_each_end": {
+          "samples": 330,
+          "view_yaw_still": 0,
+          "cmd_yaw_changed_but_eye_still": null,
+          "max_consecutive_yaw_still_ms": 0,
+          "yaw_rate_abs_deg_s": {
+            "n": 329,
+            "mean": 35.1476,
+            "p50": 35.41365,
+            "p95": 38.85281,
+            "p99": 41.20774,
+            "max": 44.50736
+          },
+          "interval_ms": {
+            "n": 329,
+            "mean": 16.07185,
+            "p50": 15.85645,
+            "p95": 17.8931,
+            "p99": 18.41455,
+            "max": 18.5742
+          }
+        },
+        "unchanged_yaw_interval_end_ms_before_next_marker": []
+      },
+      "walk": {
+        "samples": 187,
+        "first": {
+          "qpc_ns": 255463401983900,
+          "cg_ms": 13669,
+          "snapshot_ms": [
+            13650,
+            13700
+          ],
+          "ps_ms": 13572,
+          "latest_cmd_ms": null,
+          "body": [
+            4281.80225,
+            -4616.80078,
+            -90.49489
+          ],
+          "eye": [
+            4281.58154,
+            -4616.7417,
+            -30.50769
+          ],
+          "view_yaw": 164.50378,
+          "body_yaw": 161.98242,
+          "fov_x": 80.0
+        },
+        "last": {
+          "qpc_ns": 255466392205350,
+          "cg_ms": 16659,
+          "snapshot_ms": [
+            16650,
+            16700
+          ],
+          "ps_ms": 16579,
+          "latest_cmd_ms": null,
+          "body": [
+            3980.125,
+            -4514.0791,
+            -83.29807
+          ],
+          "eye": [
+            3980.1272,
+            -4513.60205,
+            -23.27169
+          ],
+          "view_yaw": 164.50378,
+          "body_yaw": 164.50378,
+          "fov_x": 80.0
+        },
+        "interval_ms": {
+          "n": 186,
+          "mean": 16.07646,
+          "p50": 15.83335,
+          "p95": 17.7869,
+          "p99": 18.99955,
+          "max": 20.37485
+        },
+        "observations_per_s": 62.20275,
+        "above_1000_over_30_ms": 0,
+        "cg_delta_ms": {
+          "n": 186,
+          "mean": 16.07527,
+          "p50": 16,
+          "p95": 17,
+          "p99": 17,
+          "max": 17
+        },
+        "view_yaw_path_deg": 0.0,
+        "view_yaw_net_deg": 0.0,
+        "yaw_step_deg": {
+          "n": 186,
+          "mean": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 186,
+          "mean": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "view_yaw_still": 186,
+        "max_consecutive_yaw_still_ms": 2990.22145,
+        "cmd_yaw_changed_but_eye_still": null,
+        "eye_xy_path": 332.48034,
+        "body_xy_path": 331.8046,
+        "eye_xy_displacement": 318.61028,
+        "body_xy_displacement": 318.68622,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 126,
+        "same_latest_cmd_stamp": null,
+        "cg_minus_ps_ms": {
+          "n": 187,
+          "mean": 99.45989,
+          "p50": 97,
+          "p95": 128,
+          "p99": 129,
+          "max": 130
+        },
+        "cg_minus_latest_cmd_ms": null
+      },
+      "walk_turn": {
+        "samples": 125,
+        "first": {
+          "qpc_ns": 255466409547900,
+          "cg_ms": 16675,
+          "snapshot_ms": [
+            16650,
+            16700
+          ],
+          "ps_ms": 16579,
+          "latest_cmd_ms": null,
+          "body": [
+            3980.125,
+            -4514.0791,
+            -83.29807
+          ],
+          "eye": [
+            3980.1272,
+            -4513.48877,
+            -23.27077
+          ],
+          "view_yaw": 164.99267,
+          "body_yaw": 164.50378,
+          "fov_x": 80.0
+        },
+        "last": {
+          "qpc_ns": 255468397744550,
+          "cg_ms": 18664,
+          "snapshot_ms": [
+            18650,
+            18700
+          ],
+          "ps_ms": 18568,
+          "latest_cmd_ms": null,
+          "body": [
+            3980.125,
+            -4621.24707,
+            -85.07912
+          ],
+          "eye": [
+            3981.57642,
+            -4640.14404,
+            -25.89547
+          ],
+          "view_yaw": -125.38696,
+          "body_yaw": -128.18848,
+          "fov_x": 80.0
+        },
+        "interval_ms": {
+          "n": 124,
+          "mean": 16.03384,
+          "p50": 15.776,
+          "p95": 17.6252,
+          "p99": 18.2286,
+          "max": 18.8987
+        },
+        "observations_per_s": 62.36808,
+        "above_1000_over_30_ms": 0,
+        "cg_delta_ms": {
+          "n": 124,
+          "mean": 16.04032,
+          "p50": 16,
+          "p95": 16,
+          "p99": 17,
+          "max": 17
+        },
+        "view_yaw_path_deg": 69.62037,
+        "view_yaw_net_deg": 69.62037,
+        "yaw_step_deg": {
+          "n": 124,
+          "mean": 0.56145,
+          "p50": 0.56031,
+          "p95": 0.56031,
+          "p99": 0.59327,
+          "max": 0.59876
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 124,
+          "mean": 35.17599,
+          "p50": 35.60825,
+          "p95": 38.80803,
+          "p99": 40.57039,
+          "max": 41.7145
+        },
+        "view_yaw_still": 0,
+        "max_consecutive_yaw_still_ms": 0,
+        "cmd_yaw_changed_but_eye_still": null,
+        "eye_xy_path": 129.47338,
+        "body_xy_path": 111.10645,
+        "eye_xy_displacement": 126.66356,
+        "body_xy_displacement": 107.16797,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 84,
+        "same_latest_cmd_stamp": null,
+        "cg_minus_ps_ms": {
+          "n": 125,
+          "mean": 99.192,
+          "p50": 96,
+          "p95": 128,
+          "p99": 128,
+          "max": 129
+        },
+        "cg_minus_latest_cmd_ms": null,
+        "core_after_trimming_100ms_each_end": {
+          "samples": 113,
+          "view_yaw_still": 0,
+          "cmd_yaw_changed_but_eye_still": null,
+          "max_consecutive_yaw_still_ms": 0,
+          "yaw_rate_abs_deg_s": {
+            "n": 112,
+            "mean": 35.18961,
+            "p50": 35.65468,
+            "p95": 38.80803,
+            "p99": 40.57039,
+            "max": 41.7145
+          },
+          "interval_ms": {
+            "n": 112,
+            "mean": 16.03189,
+            "p50": 15.73495,
+            "p95": 17.716,
+            "p99": 18.2286,
+            "max": 18.8987
+          }
+        },
+        "unchanged_yaw_interval_end_ms_before_next_marker": []
+      },
+      "actors_view": {
+        "samples": 404,
+        "first": {
+          "qpc_ns": 255505105547800,
+          "cg_ms": 55371,
+          "snapshot_ms": [
+            55350,
+            55400
+          ],
+          "ps_ms": 55275,
+          "latest_cmd_ms": null,
+          "body": [
+            4211.19922,
+            -4836.14648,
+            -87.87495
+          ],
+          "eye": [
+            4214.91602,
+            -4836.33447,
+            -27.74829
+          ],
+          "view_yaw": 10.32166,
+          "body_yaw": 5.69641,
+          "fov_x": 80.0
+        },
+        "last": {
+          "qpc_ns": 255511595812700,
+          "cg_ms": 61863,
+          "snapshot_ms": [
+            61850,
+            61900
+          ],
+          "ps_ms": 61783,
+          "latest_cmd_ms": null,
+          "body": [
+            4215.39795,
+            -4836.13281,
+            -87.87495
+          ],
+          "eye": [
+            4215.39795,
+            -4836.13281,
+            -27.87495
+          ],
+          "view_yaw": 65.32471,
+          "body_yaw": 65.32471,
+          "fov_x": 80.0
+        },
+        "interval_ms": {
+          "n": 403,
+          "mean": 16.10488,
+          "p50": 16.00465,
+          "p95": 18.1233,
+          "p99": 19.15465,
+          "max": 20.08935
+        },
+        "observations_per_s": 62.093,
+        "above_1000_over_30_ms": 0,
+        "cg_delta_ms": {
+          "n": 403,
+          "mean": 16.10918,
+          "p50": 16,
+          "p95": 17,
+          "p99": 17,
+          "max": 21
+        },
+        "view_yaw_path_deg": 55.00305,
+        "view_yaw_net_deg": 55.00305,
+        "yaw_step_deg": {
+          "n": 403,
+          "mean": 0.13648,
+          "p50": 0.0,
+          "p95": 0.95581,
+          "p99": 1.48865,
+          "max": 1.61499
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 403,
+          "mean": 8.4494,
+          "p50": 0.0,
+          "p95": 58.27382,
+          "p99": 88.01647,
+          "max": 110.52756
+        },
+        "view_yaw_still": 304,
+        "max_consecutive_yaw_still_ms": 4884.6455,
+        "cmd_yaw_changed_but_eye_still": null,
+        "eye_xy_path": 0.56437,
+        "body_xy_path": 4.19875,
+        "eye_xy_displacement": 0.52242,
+        "body_xy_displacement": 4.19875,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 273,
+        "same_latest_cmd_stamp": null,
+        "cg_minus_ps_ms": {
+          "n": 404,
+          "mean": 99.43812,
+          "p50": 97,
+          "p95": 128,
+          "p99": 129,
+          "max": 133
+        },
+        "cg_minus_latest_cmd_ms": null
+      },
+      "actors_away": {
+        "samples": 404,
+        "first": {
+          "qpc_ns": 255511613277600,
+          "cg_ms": 61879,
+          "snapshot_ms": [
+            61850,
+            61900
+          ],
+          "ps_ms": 61783,
+          "latest_cmd_ms": null,
+          "body": [
+            4215.39795,
+            -4836.13281,
+            -87.87495
+          ],
+          "eye": [
+            4215.39795,
+            -4836.13281,
+            -27.87495
+          ],
+          "view_yaw": 61.86951,
+          "body_yaw": 65.32471,
+          "fov_x": 80.0
+        },
+        "last": {
+          "qpc_ns": 255518086666400,
+          "cg_ms": 68353,
+          "snapshot_ms": [
+            68350,
+            68400
+          ],
+          "ps_ms": 68273,
+          "latest_cmd_ms": null,
+          "body": [
+            4215.39795,
+            -4836.13281,
+            -87.87495
+          ],
+          "eye": [
+            4215.39795,
+            -4836.13281,
+            -27.87495
+          ],
+          "view_yaw": -108.33069,
+          "body_yaw": -108.33069,
+          "fov_x": 80.0
+        },
+        "interval_ms": {
+          "n": 403,
+          "mean": 16.063,
+          "p50": 15.7263,
+          "p95": 17.90065,
+          "p99": 18.49895,
+          "max": 20.98375
+        },
+        "observations_per_s": 62.25487,
+        "above_1000_over_30_ms": 0,
+        "cg_delta_ms": {
+          "n": 403,
+          "mean": 16.06452,
+          "p50": 16,
+          "p95": 16,
+          "p99": 18,
+          "max": 21
+        },
+        "view_yaw_path_deg": 170.20019,
+        "view_yaw_net_deg": -170.20019,
+        "yaw_step_deg": {
+          "n": 403,
+          "mean": 0.42233,
+          "p50": 0.0,
+          "p95": 3.03772,
+          "p99": 3.68042,
+          "max": 3.68042
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 403,
+          "mean": 26.34063,
+          "p50": 0.0,
+          "p95": 182.82225,
+          "p99": 239.70748,
+          "max": 262.32218
+        },
+        "view_yaw_still": 267,
+        "max_consecutive_yaw_still_ms": 4275.72215,
+        "cmd_yaw_changed_but_eye_still": null,
+        "eye_xy_path": 0.0,
+        "body_xy_path": 0.0,
+        "eye_xy_displacement": 0.0,
+        "body_xy_displacement": 0.0,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 273,
+        "same_latest_cmd_stamp": null,
+        "cg_minus_ps_ms": {
+          "n": 404,
+          "mean": 99.09158,
+          "p50": 96,
+          "p95": 128,
+          "p99": 129,
+          "max": 132
+        },
+        "cg_minus_latest_cmd_ms": null
+      }
+    }
+  },
+  "retail-course": {
+    "wall_observable": "midpoint of bracketed reads of changed refdef clock",
+    "repeated_consecutive_refdef_stamp_discarded": 1,
+    "first_valid": {
+      "qpc_ns": 255723427683600,
+      "cg_ms": 3165,
+      "snapshot_ms": [
+        3150,
+        3200
+      ],
+      "ps_ms": 3126,
+      "latest_cmd_ms": null,
+      "body": [
+        4281.80225,
+        -4616.80078,
+        -90.49489
+      ],
+      "eye": [
+        4281.80225,
+        -4616.80078,
+        -30.49489
+      ],
+      "view_yaw": 110.50598,
+      "body_yaw": 110.50598,
+      "fov_x": 80.0
+    },
+    "first_one_second": {
+      "samples": 55,
+      "first": {
+        "qpc_ns": 255723427683600,
+        "cg_ms": 3165,
+        "snapshot_ms": [
+          3150,
+          3200
+        ],
+        "ps_ms": 3126,
+        "latest_cmd_ms": null,
+        "body": [
+          4281.80225,
+          -4616.80078,
+          -90.49489
+        ],
+        "eye": [
+          4281.80225,
+          -4616.80078,
+          -30.49489
+        ],
+        "view_yaw": 110.50598,
+        "body_yaw": 110.50598,
+        "fov_x": 80.0
+      },
+      "last": {
+        "qpc_ns": 255724416988450,
+        "cg_ms": 4155,
+        "snapshot_ms": [
+          4150,
+          4200
+        ],
+        "ps_ms": 4068,
+        "latest_cmd_ms": null,
+        "body": [
+          4281.80225,
+          -4616.80078,
+          -90.49489
+        ],
+        "eye": [
+          4281.80225,
+          -4616.80078,
+          -30.49489
+        ],
+        "view_yaw": -165.95398,
+        "body_yaw": -164.5697,
+        "fov_x": 80.0
+      },
+      "interval_ms": {
+        "n": 54,
+        "mean": 18.32046,
+        "p50": 16.16105,
+        "p95": 26.44395,
+        "p99": 92.643,
+        "max": 92.643
+      },
+      "observations_per_s": 54.58378,
+      "above_1000_over_30_ms": 1,
+      "cg_delta_ms": {
+        "n": 54,
+        "mean": 18.33333,
+        "p50": 16,
+        "p95": 26,
+        "p99": 70,
+        "max": 70
+      },
+      "view_yaw_path_deg": 161.72975,
+      "view_yaw_net_deg": 83.54004,
+      "yaw_step_deg": {
+        "n": 54,
+        "mean": 2.995,
+        "p50": 0.68666,
+        "p95": 2.26868,
+        "p99": 119.63013,
+        "max": 119.63013
+      },
+      "yaw_rate_abs_deg_s": {
+        "n": 54,
+        "mean": 88.60579,
+        "p50": 39.24555,
+        "p95": 112.41962,
+        "p99": 1291.30245,
+        "max": 1291.30245
+      },
+      "view_yaw_still": 0,
+      "max_consecutive_yaw_still_ms": 0,
+      "cmd_yaw_changed_but_eye_still": null,
+      "eye_xy_path": 0.0,
+      "body_xy_path": 0.0,
+      "eye_xy_displacement": 0.0,
+      "body_xy_displacement": 0.0,
+      "same_cg_stamp": 0,
+      "same_ps_stamp": 35,
+      "same_latest_cmd_stamp": null,
+      "cg_minus_ps_ms": {
+        "n": 55,
+        "mean": 103.61818,
+        "p50": 104,
+        "p95": 136,
+        "p99": 180,
+        "max": 180
+      },
+      "cg_minus_latest_cmd_ms": null
+    },
+    "phases": {
+      "actors_view": {
+        "samples": 406,
+        "first": {
+          "qpc_ns": 255778084899200,
+          "cg_ms": 57823,
+          "snapshot_ms": [
+            57800,
+            57850
+          ],
+          "ps_ms": 57725,
+          "latest_cmd_ms": null,
+          "body": [
+            4716.89062,
+            -3946.23828,
+            -87.87492
+          ],
+          "eye": [
+            4715.7915,
+            -3956.06445,
+            -48.57856
+          ],
+          "view_yaw": -85.31982,
+          "body_yaw": -86.23169,
+          "fov_x": 80.0
+        },
+        "last": {
+          "qpc_ns": 255784579306650,
+          "cg_ms": 64316,
+          "snapshot_ms": [
+            64300,
+            64350
+          ],
+          "ps_ms": 64218,
+          "latest_cmd_ms": null,
+          "body": [
+            4717.94189,
+            -3966.29468,
+            -87.87492
+          ],
+          "eye": [
+            4717.94189,
+            -3966.29468,
+            -47.87492
+          ],
+          "view_yaw": -81.05713,
+          "body_yaw": -81.05713,
+          "fov_x": 80.0
+        },
+        "interval_ms": {
+          "n": 405,
+          "mean": 16.03557,
+          "p50": 15.68255,
+          "p95": 17.93485,
+          "p99": 18.8344,
+          "max": 19.9523
+        },
+        "observations_per_s": 62.36135,
+        "above_1000_over_30_ms": 0,
+        "cg_delta_ms": {
+          "n": 405,
+          "mean": 16.0321,
+          "p50": 16,
+          "p95": 16,
+          "p99": 17,
+          "max": 18
+        },
+        "view_yaw_path_deg": 9.00879,
+        "view_yaw_net_deg": 4.26269,
+        "yaw_step_deg": {
+          "n": 405,
+          "mean": 0.02224,
+          "p50": 0.0,
+          "p95": 0.1593,
+          "p99": 0.3186,
+          "max": 0.35156
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 405,
+          "mean": 1.38439,
+          "p50": 0.0,
+          "p95": 9.51647,
+          "p99": 19.10174,
+          "max": 22.39876
+        },
+        "view_yaw_still": 352,
+        "max_consecutive_yaw_still_ms": 2628.7989,
+        "cmd_yaw_changed_but_eye_still": null,
+        "eye_xy_path": 10.53151,
+        "body_xy_path": 20.08396,
+        "eye_xy_displacement": 10.45379,
+        "body_xy_displacement": 20.08393,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 275,
+        "same_latest_cmd_stamp": null,
+        "cg_minus_ps_ms": {
+          "n": 406,
+          "mean": 99.26847,
+          "p50": 96,
+          "p95": 128,
+          "p99": 128,
+          "max": 129
+        },
+        "cg_minus_latest_cmd_ms": null
+      },
+      "actors_away": {
+        "samples": 404,
+        "first": {
+          "qpc_ns": 255784594955900,
+          "cg_ms": 64332,
+          "snapshot_ms": [
+            64300,
+            64350
+          ],
+          "ps_ms": 64218,
+          "latest_cmd_ms": null,
+          "body": [
+            4717.94189,
+            -3966.29468,
+            -87.87492
+          ],
+          "eye": [
+            4717.94189,
+            -3966.29468,
+            -47.87492
+          ],
+          "view_yaw": -77.60742,
+          "body_yaw": -81.05713,
+          "fov_x": 80.0
+        },
+        "last": {
+          "qpc_ns": 255791071602650,
+          "cg_ms": 70809,
+          "snapshot_ms": [
+            70800,
+            70850
+          ],
+          "ps_ms": 70729,
+          "latest_cmd_ms": null,
+          "body": [
+            4717.94189,
+            -3966.29468,
+            -87.87492
+          ],
+          "eye": [
+            4717.94189,
+            -3966.29468,
+            -47.87492
+          ],
+          "view_yaw": 92.27966,
+          "body_yaw": 92.27966,
+          "fov_x": 80.0
+        },
+        "interval_ms": {
+          "n": 403,
+          "mean": 16.07108,
+          "p50": 15.82075,
+          "p95": 17.7665,
+          "p99": 19.04045,
+          "max": 21.9985
+        },
+        "observations_per_s": 62.22356,
+        "above_1000_over_30_ms": 0,
+        "cg_delta_ms": {
+          "n": 403,
+          "mean": 16.07196,
+          "p50": 16,
+          "p95": 16,
+          "p99": 18,
+          "max": 20
+        },
+        "view_yaw_path_deg": 169.88708,
+        "view_yaw_net_deg": 169.88708,
+        "yaw_step_deg": {
+          "n": 403,
+          "mean": 0.42156,
+          "p50": 0.0,
+          "p95": 2.86743,
+          "p99": 3.68042,
+          "max": 3.82324
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 403,
+          "mean": 26.27614,
+          "p50": 0.0,
+          "p95": 180.45894,
+          "p99": 242.5423,
+          "max": 248.5755
+        },
+        "view_yaw_still": 264,
+        "max_consecutive_yaw_still_ms": 4227.6058,
+        "cmd_yaw_changed_but_eye_still": null,
+        "eye_xy_path": 0.0,
+        "body_xy_path": 0.0,
+        "eye_xy_displacement": 0.0,
+        "body_xy_displacement": 0.0,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 273,
+        "same_latest_cmd_stamp": null,
+        "cg_minus_ps_ms": {
+          "n": 404,
+          "mean": 99.24257,
+          "p50": 96,
+          "p95": 128,
+          "p99": 128,
+          "max": 132
+        },
+        "cg_minus_latest_cmd_ms": null
+      },
+      "ladder_watch": {
+        "samples": 406,
+        "first": {
+          "qpc_ns": 255879080571050,
+          "cg_ms": 158818,
+          "snapshot_ms": [
+            158800,
+            158850
+          ],
+          "ps_ms": 158722,
+          "latest_cmd_ms": null,
+          "body": [
+            4717.18457,
+            -4967.17236,
+            -95.87495
+          ],
+          "eye": [
+            4718.04639,
+            -4969.22363,
+            -85.20776
+          ],
+          "view_yaw": -83.25439,
+          "body_yaw": -81.34827,
+          "fov_x": 80.0
+        },
+        "last": {
+          "qpc_ns": 255885618325650,
+          "cg_ms": 165355,
+          "snapshot_ms": [
+            165350,
+            165400
+          ],
+          "ps_ms": 165275,
+          "latest_cmd_ms": null,
+          "body": [
+            4730.50439,
+            -5059.07861,
+            -95.87496
+          ],
+          "eye": [
+            4730.50439,
+            -5059.07861,
+            -84.87496
+          ],
+          "view_yaw": -179.45068,
+          "body_yaw": -179.45068,
+          "fov_x": 80.0
+        },
+        "interval_ms": {
+          "n": 405,
+          "mean": 16.1426,
+          "p50": 15.83415,
+          "p95": 18.05625,
+          "p99": 21.87325,
+          "max": 42.9343
+        },
+        "observations_per_s": 61.94787,
+        "above_1000_over_30_ms": 1,
+        "cg_delta_ms": {
+          "n": 405,
+          "mean": 16.14074,
+          "p50": 16,
+          "p95": 17,
+          "p99": 18,
+          "max": 42
+        },
+        "view_yaw_path_deg": 96.19629,
+        "view_yaw_net_deg": -96.19629,
+        "yaw_step_deg": {
+          "n": 405,
+          "mean": 0.23752,
+          "p50": 0.06593,
+          "p95": 1.41175,
+          "p99": 2.22474,
+          "max": 2.56531
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 405,
+          "mean": 14.68779,
+          "p50": 4.34085,
+          "p95": 85.43101,
+          "p99": 140.91975,
+          "max": 154.40784
+        },
+        "view_yaw_still": 191,
+        "max_consecutive_yaw_still_ms": 1489.90385,
+        "cmd_yaw_changed_but_eye_still": null,
+        "eye_xy_path": 91.65893,
+        "body_xy_path": 93.288,
+        "eye_xy_displacement": 90.71449,
+        "body_xy_displacement": 92.86644,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 274,
+        "same_latest_cmd_stamp": null,
+        "cg_minus_ps_ms": {
+          "n": 406,
+          "mean": 99.39163,
+          "p50": 96,
+          "p95": 128,
+          "p99": 129,
+          "max": 138
+        },
+        "cg_minus_latest_cmd_ms": null
+      }
+    }
+  },
+  "b01-60": {
+    "wall_observable": "all-return QPC inside R241 swap",
+    "windows": {
+      "1": {
+        "engine_frames": 164,
+        "cg_fields": 163,
+        "paired": 163,
+        "first_row": {
+          "qpc_ns": 256926794320600,
+          "cg_ms": 15694,
+          "snapshot_ms": [
+            15650,
+            15700
+          ],
+          "ps_ms": 15680,
+          "latest_cmd_ms": 15680,
+          "body": [
+            4283.85059,
+            -4612.8252,
+            -66.66223
+          ],
+          "eye": [
+            4283.85059,
+            -4612.8252,
+            -30.66223
+          ],
+          "view_yaw": -82.00195,
+          "body_yaw": -82.00195,
+          "fov_x": 90.0
+        },
+        "last_row": {
+          "qpc_ns": 256929541646300,
+          "cg_ms": 18446,
+          "snapshot_ms": [
+            18400,
+            18450
+          ],
+          "ps_ms": 18431,
+          "latest_cmd_ms": 18431,
+          "body": [
+            4283.85059,
+            -4612.8252,
+            -66.66223
+          ],
+          "eye": [
+            4283.85059,
+            -4612.8252,
+            -30.66223
+          ],
+          "view_yaw": -105.00183,
+          "body_yaw": -105.00183,
+          "fov_x": 90.0
+        }
+      },
+      "2": {
+        "engine_frames": 832,
+        "cg_fields": 831,
+        "paired": 831,
+        "first_row": {
+          "qpc_ns": 256929683631700,
+          "cg_ms": 18590,
+          "snapshot_ms": [
+            18550,
+            18600
+          ],
+          "ps_ms": 18573,
+          "latest_cmd_ms": 18573,
+          "body": [
+            4283.85059,
+            -4612.8252,
+            -66.66223
+          ],
+          "eye": [
+            4283.85059,
+            -4612.8252,
+            -30.66223
+          ],
+          "view_yaw": -105.00183,
+          "body_yaw": -105.00183,
+          "fov_x": 90.0
+        },
+        "last_row": {
+          "qpc_ns": 256944024346600,
+          "cg_ms": 32928,
+          "snapshot_ms": [
+            32900,
+            32950
+          ],
+          "ps_ms": 32912,
+          "latest_cmd_ms": 32912,
+          "body": [
+            4329.20557,
+            -3793.54785,
+            -68.4059
+          ],
+          "eye": [
+            4328.64258,
+            -3794.34351,
+            -31.8967
+          ],
+          "view_yaw": 144.7229,
+          "body_yaw": 144.7229,
+          "fov_x": 90.0
+        }
+      },
+      "3": {
+        "engine_frames": 655,
+        "cg_fields": 654,
+        "paired": 654,
+        "first_row": {
+          "qpc_ns": 256986658275700,
+          "cg_ms": 75559,
+          "snapshot_ms": [
+            75550,
+            75600
+          ],
+          "ps_ms": 75543,
+          "latest_cmd_ms": 75543,
+          "body": [
+            4723.57764,
+            -3995.08057,
+            -63.87491
+          ],
+          "eye": [
+            4722.41553,
+            -3995.07495,
+            -49.36755
+          ],
+          "view_yaw": -90.28015,
+          "body_yaw": -90.28015,
+          "fov_x": 90.0
+        },
+        "last_row": {
+          "qpc_ns": 256997758728300,
+          "cg_ms": 86661,
+          "snapshot_ms": [
+            86650,
+            86700
+          ],
+          "ps_ms": 86645,
+          "latest_cmd_ms": 86645,
+          "body": [
+            4723.52832,
+            -4005.0813,
+            -63.87491
+          ],
+          "eye": [
+            4723.52832,
+            -4005.0813,
+            -47.87491
+          ],
+          "view_yaw": 98.71765,
+          "body_yaw": 98.71765,
+          "fov_x": 90.0
+        }
+      },
+      "4": {
+        "engine_frames": 686,
+        "cg_fields": 685,
+        "paired": 685,
+        "first_row": {
+          "qpc_ns": 257008575073300,
+          "cg_ms": 97481,
+          "snapshot_ms": [
+            97450,
+            97500
+          ],
+          "ps_ms": 97463,
+          "latest_cmd_ms": 97463,
+          "body": [
+            4720.38721,
+            -4678.8877,
+            -63.87491
+          ],
+          "eye": [
+            4720.06152,
+            -4678.92041,
+            -27.55899
+          ],
+          "view_yaw": -84.28162,
+          "body_yaw": -84.28162,
+          "fov_x": 90.0
+        },
+        "last_row": {
+          "qpc_ns": 257020154672100,
+          "cg_ms": 109052,
+          "snapshot_ms": [
+            109050,
+            109100
+          ],
+          "ps_ms": 109035,
+          "latest_cmd_ms": 109035,
+          "body": [
+            4720.7334,
+            -4682.34521,
+            -63.87491
+          ],
+          "eye": [
+            4720.7334,
+            -4682.34521,
+            -27.87491
+          ],
+          "view_yaw": -90.28015,
+          "body_yaw": -90.28015,
+          "fov_x": 90.0
+        }
+      }
+    },
+    "first_valid": {
+      "qpc_ns": 256926794320600,
+      "cg_ms": 15694,
+      "snapshot_ms": [
+        15650,
+        15700
+      ],
+      "ps_ms": 15680,
+      "latest_cmd_ms": 15680,
+      "body": [
+        4283.85059,
+        -4612.8252,
+        -66.66223
+      ],
+      "eye": [
+        4283.85059,
+        -4612.8252,
+        -30.66223
+      ],
+      "view_yaw": -82.00195,
+      "body_yaw": -82.00195,
+      "fov_x": 90.0
+    },
+    "first_one_second": {
+      "samples": 60,
+      "first": {
+        "qpc_ns": 256926794320600,
+        "cg_ms": 15694,
+        "snapshot_ms": [
+          15650,
+          15700
+        ],
+        "ps_ms": 15680,
+        "latest_cmd_ms": 15680,
+        "body": [
+          4283.85059,
+          -4612.8252,
+          -66.66223
+        ],
+        "eye": [
+          4283.85059,
+          -4612.8252,
+          -30.66223
+        ],
+        "view_yaw": -82.00195,
+        "body_yaw": -82.00195,
+        "fov_x": 90.0
+      },
+      "last": {
+        "qpc_ns": 256927792511200,
+        "cg_ms": 16694,
+        "snapshot_ms": [
+          16650,
+          16700
+        ],
+        "ps_ms": 16678,
+        "latest_cmd_ms": 16678,
+        "body": [
+          4283.85059,
+          -4612.8252,
+          -66.66223
+        ],
+        "eye": [
+          4283.85059,
+          -4612.8252,
+          -30.66223
+        ],
+        "view_yaw": -140.99853,
+        "body_yaw": -140.99854,
+        "fov_x": 90.0
+      },
+      "interval_ms": {
+        "n": 59,
+        "mean": 16.91848,
+        "p50": 17.042,
+        "p95": 19.8365,
+        "p99": 26.0619,
+        "max": 26.0619
+      },
+      "observations_per_s": 59.10695,
+      "above_1000_over_30_ms": 0,
+      "cg_delta_ms": {
+        "n": 59,
+        "mean": 16.94915,
+        "p50": 17,
+        "p95": 20,
+        "p99": 24,
+        "max": 24
+      },
+      "view_yaw_path_deg": 127.00196,
+      "view_yaw_net_deg": -58.99658,
+      "yaw_step_deg": {
+        "n": 59,
+        "mean": 2.15258,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 92.99927,
+        "max": 92.99927
+      },
+      "yaw_rate_abs_deg_s": {
+        "n": 59,
+        "mean": 148.43797,
+        "p50": 0.0,
+        "p95": 2e-05,
+        "p99": 6774.2742,
+        "max": 6774.2742
+      },
+      "view_yaw_still": 57,
+      "max_consecutive_yaw_still_ms": 492.521,
+      "cmd_yaw_changed_but_eye_still": 0,
+      "eye_xy_path": 0.0,
+      "body_xy_path": 0.0,
+      "eye_xy_displacement": 0.0,
+      "body_xy_displacement": 0.0,
+      "same_cg_stamp": 0,
+      "same_ps_stamp": 0,
+      "same_latest_cmd_stamp": 0,
+      "cg_minus_ps_ms": {
+        "n": 60,
+        "mean": 16.9,
+        "p50": 17,
+        "p95": 19,
+        "p99": 24,
+        "max": 24
+      },
+      "cg_minus_latest_cmd_ms": {
+        "n": 60,
+        "mean": 16.9,
+        "p50": 17,
+        "p95": 19,
+        "p99": 24,
+        "max": 24
+      }
+    },
+    "phases": {
+      "still": {
+        "samples": 271,
+        "first": {
+          "qpc_ns": 256929735508800,
+          "cg_ms": 18641,
+          "snapshot_ms": [
+            18600,
+            18650
+          ],
+          "ps_ms": 18623,
+          "latest_cmd_ms": 18623,
+          "body": [
+            4283.85059,
+            -4612.8252,
+            -66.66223
+          ],
+          "eye": [
+            4283.85059,
+            -4612.8252,
+            -30.66223
+          ],
+          "view_yaw": -105.00183,
+          "body_yaw": -105.00183,
+          "fov_x": 90.0
+        },
+        "last": {
+          "qpc_ns": 256934277472300,
+          "cg_ms": 23179,
+          "snapshot_ms": [
+            23150,
+            23200
+          ],
+          "ps_ms": 23160,
+          "latest_cmd_ms": 23160,
+          "body": [
+            4283.85059,
+            -4612.8252,
+            -66.66223
+          ],
+          "eye": [
+            4283.85059,
+            -4612.8252,
+            -30.66223
+          ],
+          "view_yaw": -103.80981,
+          "body_yaw": -103.80981,
+          "fov_x": 90.0
+        },
+        "interval_ms": {
+          "n": 270,
+          "mean": 16.82209,
+          "p50": 16.8364,
+          "p95": 18.4356,
+          "p99": 19.3073,
+          "max": 21.2728
+        },
+        "observations_per_s": 59.44566,
+        "above_1000_over_30_ms": 0,
+        "cg_delta_ms": {
+          "n": 270,
+          "mean": 16.80741,
+          "p50": 17,
+          "p95": 19,
+          "p99": 20,
+          "max": 22
+        },
+        "view_yaw_path_deg": 1.19202,
+        "view_yaw_net_deg": 1.19202,
+        "yaw_step_deg": {
+          "n": 270,
+          "mean": 0.00441,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.63172
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 270,
+          "mean": 0.26027,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 39.15661
+        },
+        "view_yaw_still": 268,
+        "max_consecutive_yaw_still_ms": 4507.8238,
+        "cmd_yaw_changed_but_eye_still": 0,
+        "eye_xy_path": 0.0,
+        "body_xy_path": 0.0,
+        "eye_xy_displacement": 0.0,
+        "body_xy_displacement": 0.0,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 0,
+        "same_latest_cmd_stamp": 0,
+        "cg_minus_ps_ms": {
+          "n": 271,
+          "mean": 16.81181,
+          "p50": 17,
+          "p95": 19,
+          "p99": 20,
+          "max": 22
+        },
+        "cg_minus_latest_cmd_ms": {
+          "n": 271,
+          "mean": 16.81181,
+          "p50": 17,
+          "p95": 19,
+          "p99": 20,
+          "max": 22
+        }
+      },
+      "turn": {
+        "samples": 294,
+        "first": {
+          "qpc_ns": 256934294269800,
+          "cg_ms": 23195,
+          "snapshot_ms": [
+            23150,
+            23200
+          ],
+          "ps_ms": 23179,
+          "latest_cmd_ms": 23179,
+          "body": [
+            4283.85059,
+            -4612.8252,
+            -66.66223
+          ],
+          "eye": [
+            4283.85059,
+            -4612.8252,
+            -30.66223
+          ],
+          "view_yaw": -103.24951,
+          "body_yaw": -103.24951,
+          "fov_x": 90.0
+        },
+        "last": {
+          "qpc_ns": 256939360526000,
+          "cg_ms": 28259,
+          "snapshot_ms": [
+            28250,
+            28300
+          ],
+          "ps_ms": 28244,
+          "latest_cmd_ms": 28244,
+          "body": [
+            4284.54346,
+            -4610.70703,
+            -66.83611
+          ],
+          "eye": [
+            4284.56787,
+            -4610.71484,
+            -30.72149
+          ],
+          "view_yaw": 72.33948,
+          "body_yaw": 72.33948,
+          "fov_x": 90.0
+        },
+        "interval_ms": {
+          "n": 293,
+          "mean": 17.29098,
+          "p50": 16.915,
+          "p95": 22.2202,
+          "p99": 31.046,
+          "max": 36.9423
+        },
+        "observations_per_s": 57.83363,
+        "above_1000_over_30_ms": 2,
+        "cg_delta_ms": {
+          "n": 293,
+          "mean": 17.28328,
+          "p50": 17,
+          "p95": 21,
+          "p99": 32,
+          "max": 39
+        },
+        "view_yaw_path_deg": 175.58899,
+        "view_yaw_net_deg": 175.58899,
+        "yaw_step_deg": {
+          "n": 293,
+          "mean": 0.59928,
+          "p50": 0.59326,
+          "p95": 0.76904,
+          "p99": 1.11511,
+          "max": 1.32934
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 293,
+          "mean": 35.60718,
+          "p50": 34.74164,
+          "p95": 48.00487,
+          "p99": 82.81953,
+          "max": 177.64168
+        },
+        "view_yaw_still": 3,
+        "max_consecutive_yaw_still_ms": 50.2185,
+        "cmd_yaw_changed_but_eye_still": 0,
+        "eye_xy_path": 2.22897,
+        "body_xy_path": 2.22861,
+        "eye_xy_displacement": 2.22893,
+        "body_xy_displacement": 2.22861,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 0,
+        "same_latest_cmd_stamp": 0,
+        "cg_minus_ps_ms": {
+          "n": 294,
+          "mean": 17.27891,
+          "p50": 17,
+          "p95": 21,
+          "p99": 32,
+          "max": 39
+        },
+        "cg_minus_latest_cmd_ms": {
+          "n": 294,
+          "mean": 17.27891,
+          "p50": 17,
+          "p95": 21,
+          "p99": 32,
+          "max": 39
+        },
+        "core_after_trimming_100ms_each_end": {
+          "samples": 282,
+          "view_yaw_still": 0,
+          "cmd_yaw_changed_but_eye_still": 0,
+          "max_consecutive_yaw_still_ms": 0,
+          "yaw_rate_abs_deg_s": {
+            "n": 281,
+            "mean": 36.00405,
+            "p50": 34.60276,
+            "p95": 48.00487,
+            "p99": 82.81953,
+            "max": 177.64168
+          },
+          "interval_ms": {
+            "n": 281,
+            "mean": 17.31284,
+            "p50": 16.916,
+            "p95": 22.2202,
+            "p99": 31.046,
+            "max": 36.9423
+          }
+        },
+        "unchanged_yaw_interval_end_ms_before_next_marker": [
+          33.7772,
+          17.4011,
+          0.6279
+        ]
+      },
+      "walk": {
+        "samples": 153,
+        "first": {
+          "qpc_ns": 256939379572200,
+          "cg_ms": 28279,
+          "snapshot_ms": [
+            28250,
+            28300
+          ],
+          "ps_ms": 28259,
+          "latest_cmd_ms": 28259,
+          "body": [
+            4284.92725,
+            -4609.53516,
+            -66.91565
+          ],
+          "eye": [
+            4284.98877,
+            -4609.55469,
+            -30.72797
+          ],
+          "view_yaw": 72.33948,
+          "body_yaw": 72.33948,
+          "fov_x": 90.0
+        },
+        "last": {
+          "qpc_ns": 256941938037700,
+          "cg_ms": 30842,
+          "snapshot_ms": [
+            30800,
+            30850
+          ],
+          "ps_ms": 30826,
+          "latest_cmd_ms": 30826,
+          "body": [
+            4431.50342,
+            -4149.44775,
+            -64.25568
+          ],
+          "eye": [
+            4432.63721,
+            -4149.77002,
+            -27.34829
+          ],
+          "view_yaw": 74.12476,
+          "body_yaw": 74.12476,
+          "fov_x": 90.0
+        },
+        "interval_ms": {
+          "n": 152,
+          "mean": 16.83201,
+          "p50": 16.8637,
+          "p95": 18.3926,
+          "p99": 19.5472,
+          "max": 20.712
+        },
+        "observations_per_s": 59.41061,
+        "above_1000_over_30_ms": 0,
+        "cg_delta_ms": {
+          "n": 152,
+          "mean": 16.86184,
+          "p50": 17,
+          "p95": 19,
+          "p99": 20,
+          "max": 23
+        },
+        "view_yaw_path_deg": 1.78528,
+        "view_yaw_net_deg": 1.78528,
+        "yaw_step_deg": {
+          "n": 152,
+          "mean": 0.01175,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.59326,
+          "max": 0.63172
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 152,
+          "mean": 0.70515,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 35.50411,
+          "max": 37.11335
+        },
+        "view_yaw_still": 149,
+        "max_consecutive_yaw_still_ms": 2508.5245,
+        "cmd_yaw_changed_but_eye_still": 0,
+        "eye_xy_path": 483.3532,
+        "body_xy_path": 482.8774,
+        "eye_xy_displacement": 482.90993,
+        "body_xy_displacement": 482.87162,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 0,
+        "same_latest_cmd_stamp": 0,
+        "cg_minus_ps_ms": {
+          "n": 153,
+          "mean": 16.88235,
+          "p50": 17,
+          "p95": 19,
+          "p99": 20,
+          "max": 23
+        },
+        "cg_minus_latest_cmd_ms": {
+          "n": 153,
+          "mean": 16.88235,
+          "p50": 17,
+          "p95": 19,
+          "p99": 20,
+          "max": 23
+        }
+      },
+      "walk_turn": {
+        "samples": 109,
+        "first": {
+          "qpc_ns": 256941956192300,
+          "cg_ms": 30859,
+          "snapshot_ms": [
+            30850,
+            30900
+          ],
+          "ps_ms": 30842,
+          "latest_cmd_ms": 30842,
+          "body": [
+            4432.3999,
+            -4146.5415,
+            -64.2343
+          ],
+          "eye": [
+            4433.64258,
+            -4146.88086,
+            -27.34902
+          ],
+          "view_yaw": 74.71801,
+          "body_yaw": 74.71802,
+          "fov_x": 90.0
+        },
+        "last": {
+          "qpc_ns": 256944007107200,
+          "cg_ms": 32912,
+          "snapshot_ms": [
+            32900,
+            32950
+          ],
+          "ps_ms": 32897,
+          "latest_cmd_ms": 32897,
+          "body": [
+            4330.65674,
+            -3794.81885,
+            -68.27241
+          ],
+          "eye": [
+            4330.06055,
+            -3795.66187,
+            -31.67381
+          ],
+          "view_yaw": 144.7229,
+          "body_yaw": 144.7229,
+          "fov_x": 90.0
+        },
+        "interval_ms": {
+          "n": 108,
+          "mean": 18.98995,
+          "p50": 16.8074,
+          "p95": 22.6615,
+          "p99": 62.1876,
+          "max": 171.0174
+        },
+        "observations_per_s": 52.65943,
+        "above_1000_over_30_ms": 3,
+        "cg_delta_ms": {
+          "n": 108,
+          "mean": 19.00926,
+          "p50": 17,
+          "p95": 24,
+          "p99": 60,
+          "max": 172
+        },
+        "view_yaw_path_deg": 70.00489,
+        "view_yaw_net_deg": 70.00489,
+        "yaw_step_deg": {
+          "n": 108,
+          "mean": 0.64819,
+          "p50": 0.59326,
+          "p95": 0.80749,
+          "p99": 2.1698,
+          "max": 6.0205
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 108,
+          "mean": 36.10701,
+          "p50": 34.65296,
+          "p95": 69.16184,
+          "p99": 96.81196,
+          "max": 117.84041
+        },
+        "view_yaw_still": 3,
+        "max_consecutive_yaw_still_ms": 50.6592,
+        "cmd_yaw_changed_but_eye_still": 0,
+        "eye_xy_path": 390.56196,
+        "body_xy_path": 390.11649,
+        "eye_xy_displacement": 366.17484,
+        "body_xy_displacement": 366.14272,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 0,
+        "same_latest_cmd_stamp": 0,
+        "cg_minus_ps_ms": {
+          "n": 109,
+          "mean": 18.99083,
+          "p50": 17,
+          "p95": 24,
+          "p99": 60,
+          "max": 172
+        },
+        "cg_minus_latest_cmd_ms": {
+          "n": 109,
+          "mean": 18.99083,
+          "p50": 17,
+          "p95": 24,
+          "p99": 60,
+          "max": 172
+        },
+        "core_after_trimming_100ms_each_end": {
+          "samples": 97,
+          "view_yaw_still": 0,
+          "cmd_yaw_changed_but_eye_still": 0,
+          "max_consecutive_yaw_still_ms": 0,
+          "yaw_rate_abs_deg_s": {
+            "n": 96,
+            "mean": 37.29748,
+            "p50": 34.90719,
+            "p95": 71.68995,
+            "p99": 117.84041,
+            "max": 117.84041
+          },
+          "interval_ms": {
+            "n": 96,
+            "mean": 19.25634,
+            "p50": 16.7715,
+            "p95": 27.6759,
+            "p99": 171.0174,
+            "max": 171.0174
+          }
+        },
+        "unchanged_yaw_interval_end_ms_before_next_marker": [
+          34.9981,
+          19.2766,
+          1.9875
+        ]
+      },
+      "actors_view": {
+        "samples": 321,
+        "first": {
+          "qpc_ns": 256987214148700,
+          "cg_ms": 76111,
+          "snapshot_ms": [
+            76100,
+            76150
+          ],
+          "ps_ms": 76095,
+          "latest_cmd_ms": 76095,
+          "body": [
+            4723.52832,
+            -4005.0813,
+            -63.87491
+          ],
+          "eye": [
+            4723.52832,
+            -4005.0813,
+            -47.87491
+          ],
+          "view_yaw": -81.28235,
+          "body_yaw": -81.28235,
+          "fov_x": 90.0
+        },
+        "last": {
+          "qpc_ns": 256992713246200,
+          "cg_ms": 81615,
+          "snapshot_ms": [
+            81600,
+            81650
+          ],
+          "ps_ms": 81598,
+          "latest_cmd_ms": 81598,
+          "body": [
+            4723.52832,
+            -4005.0813,
+            -63.87491
+          ],
+          "eye": [
+            4723.52832,
+            -4005.0813,
+            -47.87491
+          ],
+          "view_yaw": 98.71765,
+          "body_yaw": 98.71765,
+          "fov_x": 90.0
+        },
+        "interval_ms": {
+          "n": 320,
+          "mean": 17.18468,
+          "p50": 16.982,
+          "p95": 20.6214,
+          "p99": 24.5,
+          "max": 29.8823
+        },
+        "observations_per_s": 58.19137,
+        "above_1000_over_30_ms": 0,
+        "cg_delta_ms": {
+          "n": 320,
+          "mean": 17.2,
+          "p50": 17,
+          "p95": 21,
+          "p99": 26,
+          "max": 28
+        },
+        "view_yaw_path_deg": 180.0,
+        "view_yaw_net_deg": 180.0,
+        "yaw_step_deg": {
+          "n": 320,
+          "mean": 0.5625,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 180.0
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 320,
+          "mean": 60.27259,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 19287.22956
+        },
+        "view_yaw_still": 319,
+        "max_consecutive_yaw_still_ms": 5149.4848,
+        "cmd_yaw_changed_but_eye_still": 0,
+        "eye_xy_path": 0.0,
+        "body_xy_path": 0.0,
+        "eye_xy_displacement": 0.0,
+        "body_xy_displacement": 0.0,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 0,
+        "same_latest_cmd_stamp": 0,
+        "cg_minus_ps_ms": {
+          "n": 321,
+          "mean": 17.19626,
+          "p50": 17,
+          "p95": 21,
+          "p99": 26,
+          "max": 28
+        },
+        "cg_minus_latest_cmd_ms": {
+          "n": 321,
+          "mean": 17.19626,
+          "p50": 17,
+          "p95": 21,
+          "p99": 26,
+          "max": 28
+        }
+      },
+      "actors_away": {
+        "samples": 299,
+        "first": {
+          "qpc_ns": 256992728775200,
+          "cg_ms": 81630,
+          "snapshot_ms": [
+            81600,
+            81650
+          ],
+          "ps_ms": 81615,
+          "latest_cmd_ms": 81615,
+          "body": [
+            4723.52832,
+            -4005.0813,
+            -63.87491
+          ],
+          "eye": [
+            4723.52832,
+            -4005.0813,
+            -47.87491
+          ],
+          "view_yaw": 98.71765,
+          "body_yaw": 98.71765,
+          "fov_x": 90.0
+        },
+        "last": {
+          "qpc_ns": 256997742030800,
+          "cg_ms": 86645,
+          "snapshot_ms": [
+            86600,
+            86650
+          ],
+          "ps_ms": 86628,
+          "latest_cmd_ms": 86628,
+          "body": [
+            4723.52832,
+            -4005.0813,
+            -63.87491
+          ],
+          "eye": [
+            4723.52832,
+            -4005.0813,
+            -47.87491
+          ],
+          "view_yaw": 98.71765,
+          "body_yaw": 98.71765,
+          "fov_x": 90.0
+        },
+        "interval_ms": {
+          "n": 298,
+          "mean": 16.82301,
+          "p50": 16.7601,
+          "p95": 18.3569,
+          "p99": 19.347,
+          "max": 24.732
+        },
+        "observations_per_s": 59.44241,
+        "above_1000_over_30_ms": 0,
+        "cg_delta_ms": {
+          "n": 298,
+          "mean": 16.82886,
+          "p50": 17,
+          "p95": 19,
+          "p99": 19,
+          "max": 23
+        },
+        "view_yaw_path_deg": 0.0,
+        "view_yaw_net_deg": 0.0,
+        "yaw_step_deg": {
+          "n": 298,
+          "mean": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 298,
+          "mean": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "view_yaw_still": 298,
+        "max_consecutive_yaw_still_ms": 5013.2556,
+        "cmd_yaw_changed_but_eye_still": 0,
+        "eye_xy_path": 0.0,
+        "body_xy_path": 0.0,
+        "eye_xy_displacement": 0.0,
+        "body_xy_displacement": 0.0,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 0,
+        "same_latest_cmd_stamp": 0,
+        "cg_minus_ps_ms": {
+          "n": 299,
+          "mean": 16.82274,
+          "p50": 17,
+          "p95": 19,
+          "p99": 19,
+          "max": 23
+        },
+        "cg_minus_latest_cmd_ms": {
+          "n": 299,
+          "mean": 16.82274,
+          "p50": 17,
+          "p95": 19,
+          "p99": 19,
+          "max": 23
+        }
+      },
+      "ladder_watch": {
+        "samples": 592,
+        "first": {
+          "qpc_ns": 257009128602600,
+          "cg_ms": 98026,
+          "snapshot_ms": [
+            98000,
+            98050
+          ],
+          "ps_ms": 98011,
+          "latest_cmd_ms": 98011,
+          "body": [
+            4720.7334,
+            -4682.34521,
+            -63.87491
+          ],
+          "eye": [
+            4720.7334,
+            -4682.34521,
+            -27.87491
+          ],
+          "view_yaw": -90.28015,
+          "body_yaw": -90.28015,
+          "fov_x": 90.0
+        },
+        "last": {
+          "qpc_ns": 257019114559100,
+          "cg_ms": 108014,
+          "snapshot_ms": [
+            108000,
+            108050
+          ],
+          "ps_ms": 107996,
+          "latest_cmd_ms": 107996,
+          "body": [
+            4720.7334,
+            -4682.34521,
+            -63.87491
+          ],
+          "eye": [
+            4720.7334,
+            -4682.34521,
+            -27.87491
+          ],
+          "view_yaw": -90.28015,
+          "body_yaw": -90.28015,
+          "fov_x": 90.0
+        },
+        "interval_ms": {
+          "n": 591,
+          "mean": 16.89671,
+          "p50": 16.8932,
+          "p95": 18.7763,
+          "p99": 22.1447,
+          "max": 24.2324
+        },
+        "observations_per_s": 59.18311,
+        "above_1000_over_30_ms": 0,
+        "cg_delta_ms": {
+          "n": 591,
+          "mean": 16.90017,
+          "p50": 17,
+          "p95": 19,
+          "p99": 23,
+          "max": 26
+        },
+        "view_yaw_path_deg": 0.0,
+        "view_yaw_net_deg": 0.0,
+        "yaw_step_deg": {
+          "n": 591,
+          "mean": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 591,
+          "mean": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "view_yaw_still": 591,
+        "max_consecutive_yaw_still_ms": 9985.9565,
+        "cmd_yaw_changed_but_eye_still": 0,
+        "eye_xy_path": 0.0,
+        "body_xy_path": 0.0,
+        "eye_xy_displacement": 0.0,
+        "body_xy_displacement": 0.0,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 0,
+        "same_latest_cmd_stamp": 0,
+        "cg_minus_ps_ms": {
+          "n": 592,
+          "mean": 16.89696,
+          "p50": 17,
+          "p95": 19,
+          "p99": 23,
+          "max": 26
+        },
+        "cg_minus_latest_cmd_ms": {
+          "n": 592,
+          "mean": 16.89696,
+          "p50": 17,
+          "p95": 19,
+          "p99": 23,
+          "max": 26
+        }
+      }
+    }
+  },
+  "phase-60": {
+    "wall_observable": "R241 swap_exit QPC",
+    "windows": {
+      "1": {
+        "engine_frames": 164,
+        "cg_fields": 163,
+        "paired": 163,
+        "first_row": {
+          "qpc_ns": 258627316487300,
+          "cg_ms": 15630,
+          "snapshot_ms": [
+            15600,
+            15650
+          ],
+          "ps_ms": 15614,
+          "latest_cmd_ms": 15614,
+          "body": [
+            4283.85059,
+            -4612.8252,
+            -66.66223
+          ],
+          "eye": [
+            4283.85059,
+            -4612.8252,
+            -30.66223
+          ],
+          "view_yaw": -82.00195,
+          "body_yaw": -82.00195,
+          "fov_x": 90.0
+        },
+        "last_row": {
+          "qpc_ns": 258630060089800,
+          "cg_ms": 18380,
+          "snapshot_ms": [
+            18350,
+            18400
+          ],
+          "ps_ms": 18362,
+          "latest_cmd_ms": 18362,
+          "body": [
+            4283.85059,
+            -4612.8252,
+            -66.66223
+          ],
+          "eye": [
+            4283.85059,
+            -4612.8252,
+            -30.66223
+          ],
+          "view_yaw": -105.00183,
+          "body_yaw": -105.00183,
+          "fov_x": 90.0
+        }
+      },
+      "2": {
+        "engine_frames": 854,
+        "cg_fields": 853,
+        "paired": 853,
+        "first_row": {
+          "qpc_ns": 258630203786900,
+          "cg_ms": 18523,
+          "snapshot_ms": [
+            18500,
+            18550
+          ],
+          "ps_ms": 18502,
+          "latest_cmd_ms": 18502,
+          "body": [
+            4283.85059,
+            -4612.8252,
+            -66.66223
+          ],
+          "eye": [
+            4283.85059,
+            -4612.8252,
+            -30.66223
+          ],
+          "view_yaw": -105.00183,
+          "body_yaw": -105.00183,
+          "fov_x": 90.0
+        },
+        "last_row": {
+          "qpc_ns": 258644553447900,
+          "cg_ms": 32872,
+          "snapshot_ms": [
+            32850,
+            32900
+          ],
+          "ps_ms": 32853,
+          "latest_cmd_ms": 32853,
+          "body": [
+            4328.7915,
+            -3790.46411,
+            -68.44844
+          ],
+          "eye": [
+            4328.36865,
+            -3791.0708,
+            -31.89808
+          ],
+          "view_yaw": 145.10742,
+          "body_yaw": 145.10742,
+          "fov_x": 90.0
+        }
+      },
+      "3": {
+        "engine_frames": 658,
+        "cg_fields": 657,
+        "paired": 657,
+        "first_row": {
+          "qpc_ns": 258685909319300,
+          "cg_ms": 74226,
+          "snapshot_ms": [
+            74200,
+            74250
+          ],
+          "ps_ms": 74208,
+          "latest_cmd_ms": 74208,
+          "body": [
+            4722.15283,
+            -3998.0022,
+            -63.87494
+          ],
+          "eye": [
+            4721.08008,
+            -3998.00415,
+            -49.25295
+          ],
+          "view_yaw": -89.89563,
+          "body_yaw": -89.89563,
+          "fov_x": 90.0
+        },
+        "last_row": {
+          "qpc_ns": 258697006783900,
+          "cg_ms": 85325,
+          "snapshot_ms": [
+            85300,
+            85350
+          ],
+          "ps_ms": 85308,
+          "latest_cmd_ms": 85308,
+          "body": [
+            4722.16846,
+            -4006.51807,
+            -63.87494
+          ],
+          "eye": [
+            4722.16846,
+            -4006.51807,
+            -47.87494
+          ],
+          "view_yaw": 98.10791,
+          "body_yaw": 98.10791,
+          "fov_x": 90.0
+        }
+      },
+      "4": {
+        "engine_frames": 676,
+        "cg_fields": 675,
+        "paired": 675,
+        "first_row": {
+          "qpc_ns": 258707784148000,
+          "cg_ms": 96100,
+          "snapshot_ms": [
+            96100,
+            -1
+          ],
+          "ps_ms": 96084,
+          "latest_cmd_ms": 96084,
+          "body": [
+            4719.50488,
+            -4681.74805,
+            -63.87491
+          ],
+          "eye": [
+            4719.19727,
+            -4681.78613,
+            -27.56746
+          ],
+          "view_yaw": -82.89734,
+          "body_yaw": -82.89734,
+          "fov_x": 90.0
+        },
+        "last_row": {
+          "qpc_ns": 258719350689100,
+          "cg_ms": 107664,
+          "snapshot_ms": [
+            107650,
+            107700
+          ],
+          "ps_ms": 107646,
+          "latest_cmd_ms": 107646,
+          "body": [
+            4719.91455,
+            -4685.0376,
+            -63.87495
+          ],
+          "eye": [
+            4719.91455,
+            -4685.0376,
+            -27.87495
+          ],
+          "view_yaw": -90.89539,
+          "body_yaw": -90.89539,
+          "fov_x": 90.0
+        }
+      }
+    },
+    "first_valid": {
+      "qpc_ns": 258627316487300,
+      "cg_ms": 15630,
+      "snapshot_ms": [
+        15600,
+        15650
+      ],
+      "ps_ms": 15614,
+      "latest_cmd_ms": 15614,
+      "body": [
+        4283.85059,
+        -4612.8252,
+        -66.66223
+      ],
+      "eye": [
+        4283.85059,
+        -4612.8252,
+        -30.66223
+      ],
+      "view_yaw": -82.00195,
+      "body_yaw": -82.00195,
+      "fov_x": 90.0
+    },
+    "first_one_second": {
+      "samples": 60,
+      "first": {
+        "qpc_ns": 258627316487300,
+        "cg_ms": 15630,
+        "snapshot_ms": [
+          15600,
+          15650
+        ],
+        "ps_ms": 15614,
+        "latest_cmd_ms": 15614,
+        "body": [
+          4283.85059,
+          -4612.8252,
+          -66.66223
+        ],
+        "eye": [
+          4283.85059,
+          -4612.8252,
+          -30.66223
+        ],
+        "view_yaw": -82.00195,
+        "body_yaw": -82.00195,
+        "fov_x": 90.0
+      },
+      "last": {
+        "qpc_ns": 258628308706900,
+        "cg_ms": 16628,
+        "snapshot_ms": [
+          16600,
+          16650
+        ],
+        "ps_ms": 16610,
+        "latest_cmd_ms": 16610,
+        "body": [
+          4283.85059,
+          -4612.8252,
+          -66.66223
+        ],
+        "eye": [
+          4283.85059,
+          -4612.8252,
+          -30.66223
+        ],
+        "view_yaw": -140.99853,
+        "body_yaw": -140.99854,
+        "fov_x": 90.0
+      },
+      "interval_ms": {
+        "n": 59,
+        "mean": 16.81728,
+        "p50": 16.987,
+        "p95": 18.7506,
+        "p99": 26.211,
+        "max": 26.211
+      },
+      "observations_per_s": 59.46264,
+      "above_1000_over_30_ms": 0,
+      "cg_delta_ms": {
+        "n": 59,
+        "mean": 16.91525,
+        "p50": 17,
+        "p95": 20,
+        "p99": 27,
+        "max": 27
+      },
+      "view_yaw_path_deg": 127.00196,
+      "view_yaw_net_deg": -58.99658,
+      "yaw_step_deg": {
+        "n": 59,
+        "mean": 2.15258,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 92.99927,
+        "max": 92.99927
+      },
+      "yaw_rate_abs_deg_s": {
+        "n": 59,
+        "mean": 139.98207,
+        "p50": 0.0,
+        "p95": 2e-05,
+        "p99": 6340.71511,
+        "max": 6340.71511
+      },
+      "view_yaw_still": 57,
+      "max_consecutive_yaw_still_ms": 503.2492,
+      "cmd_yaw_changed_but_eye_still": 0,
+      "eye_xy_path": 0.0,
+      "body_xy_path": 0.0,
+      "eye_xy_displacement": 0.0,
+      "body_xy_displacement": 0.0,
+      "same_cg_stamp": 0,
+      "same_ps_stamp": 0,
+      "same_latest_cmd_stamp": 0,
+      "cg_minus_ps_ms": {
+        "n": 60,
+        "mean": 16.9,
+        "p50": 17,
+        "p95": 20,
+        "p99": 27,
+        "max": 27
+      },
+      "cg_minus_latest_cmd_ms": {
+        "n": 60,
+        "mean": 16.9,
+        "p50": 17,
+        "p95": 20,
+        "p99": 27,
+        "max": 27
+      }
+    },
+    "phases": {
+      "still": {
+        "samples": 272,
+        "first": {
+          "qpc_ns": 258630239283000,
+          "cg_ms": 18556,
+          "snapshot_ms": [
+            18550,
+            18600
+          ],
+          "ps_ms": 18538,
+          "latest_cmd_ms": 18538,
+          "body": [
+            4283.85059,
+            -4612.8252,
+            -66.66223
+          ],
+          "eye": [
+            4283.85059,
+            -4612.8252,
+            -30.66223
+          ],
+          "view_yaw": -105.00183,
+          "body_yaw": -105.00183,
+          "fov_x": 90.0
+        },
+        "last": {
+          "qpc_ns": 258634795072000,
+          "cg_ms": 23111,
+          "snapshot_ms": [
+            23100,
+            23150
+          ],
+          "ps_ms": 23095,
+          "latest_cmd_ms": 23095,
+          "body": [
+            4283.85059,
+            -4612.8252,
+            -66.66223
+          ],
+          "eye": [
+            4283.85059,
+            -4612.8252,
+            -30.66223
+          ],
+          "view_yaw": -103.28247,
+          "body_yaw": -103.28247,
+          "fov_x": 90.0
+        },
+        "interval_ms": {
+          "n": 271,
+          "mean": 16.81103,
+          "p50": 16.8125,
+          "p95": 18.501,
+          "p99": 19.4657,
+          "max": 20.1432
+        },
+        "observations_per_s": 59.48476,
+        "above_1000_over_30_ms": 0,
+        "cg_delta_ms": {
+          "n": 271,
+          "mean": 16.80812,
+          "p50": 17,
+          "p95": 19,
+          "p99": 20,
+          "max": 22
+        },
+        "view_yaw_path_deg": 1.71936,
+        "view_yaw_net_deg": 1.71936,
+        "yaw_step_deg": {
+          "n": 271,
+          "mean": 0.00634,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.5603,
+          "max": 0.59875
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 271,
+          "mean": 0.38693,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 33.64439,
+          "max": 37.51428
+        },
+        "view_yaw_still": 268,
+        "max_consecutive_yaw_still_ms": 4506.5486,
+        "cmd_yaw_changed_but_eye_still": 0,
+        "eye_xy_path": 0.0,
+        "body_xy_path": 0.0,
+        "eye_xy_displacement": 0.0,
+        "body_xy_displacement": 0.0,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 0,
+        "same_latest_cmd_stamp": 0,
+        "cg_minus_ps_ms": {
+          "n": 272,
+          "mean": 16.8125,
+          "p50": 17,
+          "p95": 19,
+          "p99": 20,
+          "max": 22
+        },
+        "cg_minus_latest_cmd_ms": {
+          "n": 272,
+          "mean": 16.8125,
+          "p50": 17,
+          "p95": 19,
+          "p99": 20,
+          "max": 22
+        }
+      },
+      "turn": {
+        "samples": 301,
+        "first": {
+          "qpc_ns": 258634811673400,
+          "cg_ms": 23125,
+          "snapshot_ms": [
+            23100,
+            23150
+          ],
+          "ps_ms": 23111,
+          "latest_cmd_ms": 23111,
+          "body": [
+            4283.85059,
+            -4612.8252,
+            -66.66223
+          ],
+          "eye": [
+            4283.85059,
+            -4612.8252,
+            -30.66223
+          ],
+          "view_yaw": -102.72217,
+          "body_yaw": -102.72217,
+          "fov_x": 90.0
+        },
+        "last": {
+          "qpc_ns": 258639871923400,
+          "cg_ms": 28186,
+          "snapshot_ms": [
+            28150,
+            28200
+          ],
+          "ps_ms": 28170,
+          "latest_cmd_ms": 28170,
+          "body": [
+            4284.59766,
+            -4610.51367,
+            -66.8501
+          ],
+          "eye": [
+            4284.63574,
+            -4610.52539,
+            -30.71351
+          ],
+          "view_yaw": 72.54822,
+          "body_yaw": 72.54822,
+          "fov_x": 90.0
+        },
+        "interval_ms": {
+          "n": 300,
+          "mean": 16.8675,
+          "p50": 16.9073,
+          "p95": 19.214,
+          "p99": 20.744,
+          "max": 29.7576
+        },
+        "observations_per_s": 59.28561,
+        "above_1000_over_30_ms": 0,
+        "cg_delta_ms": {
+          "n": 300,
+          "mean": 16.87,
+          "p50": 17,
+          "p95": 20,
+          "p99": 21,
+          "max": 30
+        },
+        "view_yaw_path_deg": 175.27039,
+        "view_yaw_net_deg": 175.27039,
+        "yaw_step_deg": {
+          "n": 300,
+          "mean": 0.58423,
+          "p50": 0.59326,
+          "p95": 0.66468,
+          "p99": 0.73608,
+          "max": 1.04919
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 300,
+          "mean": 35.29802,
+          "p50": 34.72493,
+          "p95": 44.67851,
+          "p99": 55.93125,
+          "max": 119.36528
+        },
+        "view_yaw_still": 3,
+        "max_consecutive_yaw_still_ms": 51.3491,
+        "cmd_yaw_changed_but_eye_still": 0,
+        "eye_xy_path": 2.43025,
+        "body_xy_path": 2.42926,
+        "eye_xy_displacement": 2.43014,
+        "body_xy_displacement": 2.42926,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 0,
+        "same_latest_cmd_stamp": 0,
+        "cg_minus_ps_ms": {
+          "n": 301,
+          "mean": 16.86047,
+          "p50": 17,
+          "p95": 20,
+          "p99": 21,
+          "max": 30
+        },
+        "cg_minus_latest_cmd_ms": {
+          "n": 301,
+          "mean": 16.86047,
+          "p50": 17,
+          "p95": 20,
+          "p99": 21,
+          "max": 30
+        },
+        "core_after_trimming_100ms_each_end": {
+          "samples": 289,
+          "view_yaw_still": 0,
+          "cmd_yaw_changed_but_eye_still": 0,
+          "max_consecutive_yaw_still_ms": 0,
+          "yaw_rate_abs_deg_s": {
+            "n": 288,
+            "mean": 35.65843,
+            "p50": 34.76656,
+            "p95": 44.7816,
+            "p99": 56.46872,
+            "max": 119.36528
+          },
+          "interval_ms": {
+            "n": 288,
+            "mean": 16.86467,
+            "p50": 16.9073,
+            "p95": 19.214,
+            "p99": 21.2522,
+            "max": 29.7576
+          }
+        },
+        "unchanged_yaw_interval_end_ms_before_next_marker": [
+          35.4607,
+          19.6088,
+          1.8858
+        ]
+      },
+      "walk": {
+        "samples": 153,
+        "first": {
+          "qpc_ns": 258639888941000,
+          "cg_ms": 28205,
+          "snapshot_ms": [
+            28200,
+            28250
+          ],
+          "ps_ms": 28186,
+          "latest_cmd_ms": 28186,
+          "body": [
+            4285.01953,
+            -4609.2085,
+            -66.9392
+          ],
+          "eye": [
+            4285.1001,
+            -4609.23389,
+            -30.7231
+          ],
+          "view_yaw": 72.54822,
+          "body_yaw": 72.54822,
+          "fov_x": 90.0
+        },
+        "last": {
+          "qpc_ns": 258642446947100,
+          "cg_ms": 30763,
+          "snapshot_ms": [
+            30750,
+            30800
+          ],
+          "ps_ms": 30745,
+          "latest_cmd_ms": 30745,
+          "body": [
+            4429.57812,
+            -4149.79004,
+            -64.2996
+          ],
+          "eye": [
+            4430.56445,
+            -4150.06592,
+            -27.38828
+          ],
+          "view_yaw": 74.37195,
+          "body_yaw": 74.37195,
+          "fov_x": 90.0
+        },
+        "interval_ms": {
+          "n": 152,
+          "mean": 16.82899,
+          "p50": 16.7825,
+          "p95": 18.4567,
+          "p99": 20.8976,
+          "max": 21.021
+        },
+        "observations_per_s": 59.42128,
+        "above_1000_over_30_ms": 0,
+        "cg_delta_ms": {
+          "n": 152,
+          "mean": 16.82895,
+          "p50": 17,
+          "p95": 19,
+          "p99": 21,
+          "max": 22
+        },
+        "view_yaw_path_deg": 1.82373,
+        "view_yaw_net_deg": 1.82373,
+        "yaw_step_deg": {
+          "n": 152,
+          "mean": 0.012,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.63171,
+          "max": 0.63172
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 152,
+          "mean": 0.6939,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 36.67234,
+          "max": 37.81008
+        },
+        "view_yaw_still": 149,
+        "max_consecutive_yaw_still_ms": 2505.9928,
+        "cmd_yaw_changed_but_eye_still": 0,
+        "eye_xy_path": 482.09284,
+        "body_xy_path": 481.63101,
+        "eye_xy_displacement": 481.6587,
+        "body_xy_displacement": 481.62486,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 0,
+        "same_latest_cmd_stamp": 0,
+        "cg_minus_ps_ms": {
+          "n": 153,
+          "mean": 16.84314,
+          "p50": 17,
+          "p95": 19,
+          "p99": 21,
+          "max": 22
+        },
+        "cg_minus_latest_cmd_ms": {
+          "n": 153,
+          "mean": 16.84314,
+          "p50": 17,
+          "p95": 19,
+          "p99": 21,
+          "max": 22
+        }
+      },
+      "walk_turn": {
+        "samples": 123,
+        "first": {
+          "qpc_ns": 258642464607400,
+          "cg_ms": 30778,
+          "snapshot_ms": [
+            30750,
+            30800
+          ],
+          "ps_ms": 30763,
+          "latest_cmd_ms": 30763,
+          "body": [
+            4430.57422,
+            -4146.5166,
+            -64.27583
+          ],
+          "eye": [
+            4431.71289,
+            -4146.82227,
+            -27.36824
+          ],
+          "view_yaw": 74.96521,
+          "body_yaw": 74.96521,
+          "fov_x": 90.0
+        },
+        "last": {
+          "qpc_ns": 258644519995000,
+          "cg_ms": 32836,
+          "snapshot_ms": [
+            32800,
+            32850
+          ],
+          "ps_ms": 32821,
+          "latest_cmd_ms": 32821,
+          "body": [
+            4331.73535,
+            -3793.00122,
+            -68.17771
+          ],
+          "eye": [
+            4331.28857,
+            -3793.6416,
+            -31.50916
+          ],
+          "view_yaw": 145.10742,
+          "body_yaw": 145.10742,
+          "fov_x": 90.0
+        },
+        "interval_ms": {
+          "n": 122,
+          "mean": 16.84744,
+          "p50": 16.8493,
+          "p95": 18.2558,
+          "p99": 19.1514,
+          "max": 19.4218
+        },
+        "observations_per_s": 59.3562,
+        "above_1000_over_30_ms": 0,
+        "cg_delta_ms": {
+          "n": 122,
+          "mean": 16.86885,
+          "p50": 17,
+          "p95": 19,
+          "p99": 20,
+          "max": 20
+        },
+        "view_yaw_path_deg": 70.14221,
+        "view_yaw_net_deg": 70.14221,
+        "yaw_step_deg": {
+          "n": 122,
+          "mean": 0.57494,
+          "p50": 0.59326,
+          "p95": 0.66467,
+          "p99": 0.67016,
+          "max": 0.69763
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 122,
+          "mean": 34.32158,
+          "p50": 34.36446,
+          "p95": 42.19958,
+          "p99": 45.51321,
+          "max": 51.19875
+        },
+        "view_yaw_still": 3,
+        "max_consecutive_yaw_still_ms": 50.1346,
+        "cmd_yaw_changed_but_eye_still": 0,
+        "eye_xy_path": 391.13566,
+        "body_xy_path": 390.77342,
+        "eye_xy_displacement": 367.18065,
+        "body_xy_displacement": 367.07254,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 0,
+        "same_latest_cmd_stamp": 0,
+        "cg_minus_ps_ms": {
+          "n": 123,
+          "mean": 16.85366,
+          "p50": 17,
+          "p95": 19,
+          "p99": 20,
+          "max": 20
+        },
+        "cg_minus_latest_cmd_ms": {
+          "n": 123,
+          "mean": 16.85366,
+          "p50": 17,
+          "p95": 19,
+          "p99": 20,
+          "max": 20
+        },
+        "core_after_trimming_100ms_each_end": {
+          "samples": 111,
+          "view_yaw_still": 0,
+          "cmd_yaw_changed_but_eye_still": 0,
+          "max_consecutive_yaw_still_ms": 0,
+          "yaw_rate_abs_deg_s": {
+            "n": 110,
+            "mean": 35.22533,
+            "p50": 34.41461,
+            "p95": 42.19958,
+            "p99": 45.51321,
+            "max": 51.19875
+          },
+          "interval_ms": {
+            "n": 110,
+            "mean": 16.8372,
+            "p50": 16.8445,
+            "p95": 18.308,
+            "p99": 19.1514,
+            "max": 19.4218
+          }
+        },
+        "unchanged_yaw_interval_end_ms_before_next_marker": [
+          44.3855,
+          28.7258,
+          12.0225
+        ]
+      },
+      "actors_view": {
+        "samples": 325,
+        "first": {
+          "qpc_ns": 258686444905000,
+          "cg_ms": 74763,
+          "snapshot_ms": [
+            74750,
+            74800
+          ],
+          "ps_ms": 74748,
+          "latest_cmd_ms": 74748,
+          "body": [
+            4722.16846,
+            -4006.51807,
+            -63.87494
+          ],
+          "eye": [
+            4722.16846,
+            -4006.51807,
+            -47.87494
+          ],
+          "view_yaw": -80.89234,
+          "body_yaw": -80.89233,
+          "fov_x": 90.0
+        },
+        "last": {
+          "qpc_ns": 258691951505100,
+          "cg_ms": 80277,
+          "snapshot_ms": [
+            80250,
+            80300
+          ],
+          "ps_ms": 80260,
+          "latest_cmd_ms": 80260,
+          "body": [
+            4722.16846,
+            -4006.51807,
+            -63.87494
+          ],
+          "eye": [
+            4722.16846,
+            -4006.51807,
+            -47.87494
+          ],
+          "view_yaw": 98.10791,
+          "body_yaw": 98.10791,
+          "fov_x": 90.0
+        },
+        "interval_ms": {
+          "n": 324,
+          "mean": 16.99568,
+          "p50": 16.7616,
+          "p95": 19.3387,
+          "p99": 22.6296,
+          "max": 25.7062
+        },
+        "observations_per_s": 58.83848,
+        "above_1000_over_30_ms": 0,
+        "cg_delta_ms": {
+          "n": 324,
+          "mean": 17.01852,
+          "p50": 17,
+          "p95": 20,
+          "p99": 24,
+          "max": 27
+        },
+        "view_yaw_path_deg": 179.00024,
+        "view_yaw_net_deg": 179.00024,
+        "yaw_step_deg": {
+          "n": 324,
+          "mean": 0.55247,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 179.00024
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 324,
+          "mean": 43.31942,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 14035.492
+        },
+        "view_yaw_still": 323,
+        "max_consecutive_yaw_still_ms": 5161.2973,
+        "cmd_yaw_changed_but_eye_still": 0,
+        "eye_xy_path": 0.0,
+        "body_xy_path": 0.0,
+        "eye_xy_displacement": 0.0,
+        "body_xy_displacement": 0.0,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 0,
+        "same_latest_cmd_stamp": 0,
+        "cg_minus_ps_ms": {
+          "n": 325,
+          "mean": 17.01231,
+          "p50": 17,
+          "p95": 20,
+          "p99": 24,
+          "max": 27
+        },
+        "cg_minus_latest_cmd_ms": {
+          "n": 325,
+          "mean": 17.01231,
+          "p50": 17,
+          "p95": 20,
+          "p99": 24,
+          "max": 27
+        }
+      },
+      "actors_away": {
+        "samples": 299,
+        "first": {
+          "qpc_ns": 258691969576700,
+          "cg_ms": 80294,
+          "snapshot_ms": [
+            80250,
+            80300
+          ],
+          "ps_ms": 80277,
+          "latest_cmd_ms": 80277,
+          "body": [
+            4722.16846,
+            -4006.51807,
+            -63.87494
+          ],
+          "eye": [
+            4722.16846,
+            -4006.51807,
+            -47.87494
+          ],
+          "view_yaw": 98.10791,
+          "body_yaw": 98.10791,
+          "fov_x": 90.0
+        },
+        "last": {
+          "qpc_ns": 258696973611200,
+          "cg_ms": 85291,
+          "snapshot_ms": [
+            85250,
+            85300
+          ],
+          "ps_ms": 85274,
+          "latest_cmd_ms": 85274,
+          "body": [
+            4722.16846,
+            -4006.51807,
+            -63.87494
+          ],
+          "eye": [
+            4722.16846,
+            -4006.51807,
+            -47.87494
+          ],
+          "view_yaw": 98.10791,
+          "body_yaw": 98.10791,
+          "fov_x": 90.0
+        },
+        "interval_ms": {
+          "n": 298,
+          "mean": 16.79206,
+          "p50": 16.8231,
+          "p95": 18.2696,
+          "p99": 18.9914,
+          "max": 19.5124
+        },
+        "observations_per_s": 59.55195,
+        "above_1000_over_30_ms": 0,
+        "cg_delta_ms": {
+          "n": 298,
+          "mean": 16.76846,
+          "p50": 17,
+          "p95": 19,
+          "p99": 20,
+          "max": 20
+        },
+        "view_yaw_path_deg": 0.0,
+        "view_yaw_net_deg": 0.0,
+        "yaw_step_deg": {
+          "n": 298,
+          "mean": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 298,
+          "mean": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "view_yaw_still": 298,
+        "max_consecutive_yaw_still_ms": 5004.0345,
+        "cmd_yaw_changed_but_eye_still": 0,
+        "eye_xy_path": 0.0,
+        "body_xy_path": 0.0,
+        "eye_xy_displacement": 0.0,
+        "body_xy_displacement": 0.0,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 0,
+        "same_latest_cmd_stamp": 0,
+        "cg_minus_ps_ms": {
+          "n": 299,
+          "mean": 16.76923,
+          "p50": 17,
+          "p95": 19,
+          "p99": 20,
+          "max": 20
+        },
+        "cg_minus_latest_cmd_ms": {
+          "n": 299,
+          "mean": 16.76923,
+          "p50": 17,
+          "p95": 19,
+          "p99": 20,
+          "max": 20
+        }
+      },
+      "ladder_watch": {
+        "samples": 582,
+        "first": {
+          "qpc_ns": 258708338906900,
+          "cg_ms": 96657,
+          "snapshot_ms": [
+            96650,
+            96700
+          ],
+          "ps_ms": 96640,
+          "latest_cmd_ms": 96640,
+          "body": [
+            4719.91455,
+            -4685.0376,
+            -63.87495
+          ],
+          "eye": [
+            4719.91455,
+            -4685.0376,
+            -27.87495
+          ],
+          "view_yaw": -90.89539,
+          "body_yaw": -90.89539,
+          "fov_x": 90.0
+        },
+        "last": {
+          "qpc_ns": 258718320937600,
+          "cg_ms": 106637,
+          "snapshot_ms": [
+            106600,
+            106650
+          ],
+          "ps_ms": 106620,
+          "latest_cmd_ms": 106620,
+          "body": [
+            4719.91455,
+            -4685.0376,
+            -63.87495
+          ],
+          "eye": [
+            4719.91455,
+            -4685.0376,
+            -27.87495
+          ],
+          "view_yaw": -90.89539,
+          "body_yaw": -90.89539,
+          "fov_x": 90.0
+        },
+        "interval_ms": {
+          "n": 581,
+          "mean": 17.18078,
+          "p50": 16.8133,
+          "p95": 19.3976,
+          "p99": 30.899,
+          "max": 48.148
+        },
+        "observations_per_s": 58.20459,
+        "above_1000_over_30_ms": 4,
+        "cg_delta_ms": {
+          "n": 581,
+          "mean": 17.17728,
+          "p50": 17,
+          "p95": 20,
+          "p99": 31,
+          "max": 51
+        },
+        "view_yaw_path_deg": 0.0,
+        "view_yaw_net_deg": 0.0,
+        "yaw_step_deg": {
+          "n": 581,
+          "mean": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 581,
+          "mean": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "view_yaw_still": 581,
+        "max_consecutive_yaw_still_ms": 9982.0307,
+        "cmd_yaw_changed_but_eye_still": 0,
+        "eye_xy_path": 0.0,
+        "body_xy_path": 0.0,
+        "eye_xy_displacement": 0.0,
+        "body_xy_displacement": 0.0,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 0,
+        "same_latest_cmd_stamp": 0,
+        "cg_minus_ps_ms": {
+          "n": 582,
+          "mean": 17.17698,
+          "p50": 17,
+          "p95": 20,
+          "p99": 31,
+          "max": 51
+        },
+        "cg_minus_latest_cmd_ms": {
+          "n": 582,
+          "mean": 17.17698,
+          "p50": 17,
+          "p95": 20,
+          "p99": 31,
+          "max": 51
+        }
+      }
+    }
+  },
+  "prediction-60": {
+    "wall_observable": "R241 swap_exit QPC",
+    "windows": {
+      "1": {
+        "engine_frames": 162,
+        "cg_fields": 161,
+        "paired": 161,
+        "first_row": {
+          "qpc_ns": 258903362357700,
+          "cg_ms": 15695,
+          "snapshot_ms": [
+            15650,
+            15700
+          ],
+          "ps_ms": 15678,
+          "latest_cmd_ms": 15678,
+          "body": [
+            4283.85059,
+            -4612.8252,
+            -66.66223
+          ],
+          "eye": [
+            4283.85059,
+            -4612.8252,
+            -30.66223
+          ],
+          "view_yaw": -82.00195,
+          "body_yaw": -82.00195,
+          "fov_x": 90.0
+        },
+        "last_row": {
+          "qpc_ns": 258906229608200,
+          "cg_ms": 18562,
+          "snapshot_ms": [
+            18550,
+            18600
+          ],
+          "ps_ms": 18546,
+          "latest_cmd_ms": 18546,
+          "body": [
+            4283.85059,
+            -4612.8252,
+            -66.66223
+          ],
+          "eye": [
+            4283.85059,
+            -4612.8252,
+            -30.66223
+          ],
+          "view_yaw": -105.00183,
+          "body_yaw": -105.00183,
+          "fov_x": 90.0
+        }
+      },
+      "2": {
+        "engine_frames": 855,
+        "cg_fields": 854,
+        "paired": 854,
+        "first_row": {
+          "qpc_ns": 258906372192300,
+          "cg_ms": 18705,
+          "snapshot_ms": [
+            18700,
+            18750
+          ],
+          "ps_ms": 18689,
+          "latest_cmd_ms": 18689,
+          "body": [
+            4283.85059,
+            -4612.8252,
+            -66.66223
+          ],
+          "eye": [
+            4283.85059,
+            -4612.8252,
+            -30.66223
+          ],
+          "view_yaw": -105.00183,
+          "body_yaw": -105.00183,
+          "fov_x": 90.0
+        },
+        "last_row": {
+          "qpc_ns": 258920762995300,
+          "cg_ms": 33094,
+          "snapshot_ms": [
+            33050,
+            33100
+          ],
+          "ps_ms": 33081,
+          "latest_cmd_ms": 33081,
+          "body": [
+            4326.58203,
+            -3787.80859,
+            -68.65284
+          ],
+          "eye": [
+            4326.12549,
+            -3788.47681,
+            -32.12912
+          ],
+          "view_yaw": 145.66772,
+          "body_yaw": 145.66772,
+          "fov_x": 90.0
+        }
+      }
+    },
+    "first_valid": {
+      "qpc_ns": 258903362357700,
+      "cg_ms": 15695,
+      "snapshot_ms": [
+        15650,
+        15700
+      ],
+      "ps_ms": 15678,
+      "latest_cmd_ms": 15678,
+      "body": [
+        4283.85059,
+        -4612.8252,
+        -66.66223
+      ],
+      "eye": [
+        4283.85059,
+        -4612.8252,
+        -30.66223
+      ],
+      "view_yaw": -82.00195,
+      "body_yaw": -82.00195,
+      "fov_x": 90.0
+    },
+    "first_one_second": {
+      "samples": 50,
+      "first": {
+        "qpc_ns": 258903362357700,
+        "cg_ms": 15695,
+        "snapshot_ms": [
+          15650,
+          15700
+        ],
+        "ps_ms": 15678,
+        "latest_cmd_ms": 15678,
+        "body": [
+          4283.85059,
+          -4612.8252,
+          -66.66223
+        ],
+        "eye": [
+          4283.85059,
+          -4612.8252,
+          -30.66223
+        ],
+        "view_yaw": -82.00195,
+        "body_yaw": -82.00195,
+        "fov_x": 90.0
+      },
+      "last": {
+        "qpc_ns": 258904351564400,
+        "cg_ms": 16684,
+        "snapshot_ms": [
+          16650,
+          16700
+        ],
+        "ps_ms": 16665,
+        "latest_cmd_ms": 16665,
+        "body": [
+          4283.85059,
+          -4612.8252,
+          -66.66223
+        ],
+        "eye": [
+          4283.85059,
+          -4612.8252,
+          -30.66223
+        ],
+        "view_yaw": -140.99853,
+        "body_yaw": -140.99854,
+        "fov_x": 90.0
+      },
+      "interval_ms": {
+        "n": 49,
+        "mean": 20.18789,
+        "p50": 16.9943,
+        "p95": 23.5172,
+        "p99": 163.7054,
+        "max": 163.7054
+      },
+      "observations_per_s": 49.53464,
+      "above_1000_over_30_ms": 1,
+      "cg_delta_ms": {
+        "n": 49,
+        "mean": 20.18367,
+        "p50": 17,
+        "p95": 24,
+        "p99": 162,
+        "max": 162
+      },
+      "view_yaw_path_deg": 127.00196,
+      "view_yaw_net_deg": -58.99658,
+      "yaw_step_deg": {
+        "n": 49,
+        "mean": 2.59188,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 92.99927,
+        "max": 92.99927
+      },
+      "yaw_rate_abs_deg_s": {
+        "n": 49,
+        "mean": 166.25829,
+        "p50": 0.0,
+        "p95": 2e-05,
+        "p99": 6311.28225,
+        "max": 6311.28225
+      },
+      "view_yaw_still": 47,
+      "max_consecutive_yaw_still_ms": 507.3773,
+      "cmd_yaw_changed_but_eye_still": 0,
+      "eye_xy_path": 0.0,
+      "body_xy_path": 0.0,
+      "eye_xy_displacement": 0.0,
+      "body_xy_displacement": 0.0,
+      "same_cg_stamp": 0,
+      "same_ps_stamp": 0,
+      "same_latest_cmd_stamp": 0,
+      "cg_minus_ps_ms": {
+        "n": 50,
+        "mean": 20.12,
+        "p50": 17,
+        "p95": 24,
+        "p99": 162,
+        "max": 162
+      },
+      "cg_minus_latest_cmd_ms": {
+        "n": 50,
+        "mean": 20.12,
+        "p50": 17,
+        "p95": 24,
+        "p99": 162,
+        "max": 162
+      }
+    },
+    "phases": {
+      "still": {
+        "samples": 271,
+        "first": {
+          "qpc_ns": 258906406882200,
+          "cg_ms": 18740,
+          "snapshot_ms": [
+            18700,
+            18750
+          ],
+          "ps_ms": 18723,
+          "latest_cmd_ms": 18723,
+          "body": [
+            4283.85059,
+            -4612.8252,
+            -66.66223
+          ],
+          "eye": [
+            4283.85059,
+            -4612.8252,
+            -30.66223
+          ],
+          "view_yaw": -105.00183,
+          "body_yaw": -105.00183,
+          "fov_x": 90.0
+        },
+        "last": {
+          "qpc_ns": 258910963665200,
+          "cg_ms": 23295,
+          "snapshot_ms": [
+            23250,
+            23300
+          ],
+          "ps_ms": 23280,
+          "latest_cmd_ms": 23280,
+          "body": [
+            4283.85059,
+            -4612.8252,
+            -66.66223
+          ],
+          "eye": [
+            4283.85059,
+            -4612.8252,
+            -30.66223
+          ],
+          "view_yaw": -103.84278,
+          "body_yaw": -103.84277,
+          "fov_x": 90.0
+        },
+        "interval_ms": {
+          "n": 270,
+          "mean": 16.87697,
+          "p50": 16.8519,
+          "p95": 19.0861,
+          "p99": 19.9775,
+          "max": 20.7628
+        },
+        "observations_per_s": 59.25233,
+        "above_1000_over_30_ms": 0,
+        "cg_delta_ms": {
+          "n": 270,
+          "mean": 16.87037,
+          "p50": 17,
+          "p95": 20,
+          "p99": 21,
+          "max": 21
+        },
+        "view_yaw_path_deg": 1.15905,
+        "view_yaw_net_deg": 1.15905,
+        "yaw_step_deg": {
+          "n": 270,
+          "mean": 0.00429,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.63171
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 270,
+          "mean": 0.26132,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 39.99282
+        },
+        "view_yaw_still": 268,
+        "max_consecutive_yaw_still_ms": 4523.7331,
+        "cmd_yaw_changed_but_eye_still": 0,
+        "eye_xy_path": 0.0,
+        "body_xy_path": 0.0,
+        "eye_xy_displacement": 0.0,
+        "body_xy_displacement": 0.0,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 0,
+        "same_latest_cmd_stamp": 0,
+        "cg_minus_ps_ms": {
+          "n": 271,
+          "mean": 16.87085,
+          "p50": 17,
+          "p95": 20,
+          "p99": 21,
+          "max": 21
+        },
+        "cg_minus_latest_cmd_ms": {
+          "n": 271,
+          "mean": 16.87085,
+          "p50": 17,
+          "p95": 20,
+          "p99": 21,
+          "max": 21
+        }
+      },
+      "turn": {
+        "samples": 302,
+        "first": {
+          "qpc_ns": 258910980487700,
+          "cg_ms": 23312,
+          "snapshot_ms": [
+            23300,
+            23350
+          ],
+          "ps_ms": 23295,
+          "latest_cmd_ms": 23295,
+          "body": [
+            4283.85059,
+            -4612.8252,
+            -66.66223
+          ],
+          "eye": [
+            4283.85059,
+            -4612.8252,
+            -30.66223
+          ],
+          "view_yaw": -103.24951,
+          "body_yaw": -103.24951,
+          "fov_x": 90.0
+        },
+        "last": {
+          "qpc_ns": 258916055847100,
+          "cg_ms": 28393,
+          "snapshot_ms": [
+            28350,
+            28400
+          ],
+          "ps_ms": 28378,
+          "latest_cmd_ms": 28378,
+          "body": [
+            4284.58936,
+            -4610.53564,
+            -66.84881
+          ],
+          "eye": [
+            4284.62695,
+            -4610.54736,
+            -30.71334
+          ],
+          "view_yaw": 72.58667,
+          "body_yaw": 72.58667,
+          "fov_x": 90.0
+        },
+        "interval_ms": {
+          "n": 301,
+          "mean": 16.86166,
+          "p50": 16.8626,
+          "p95": 19.0963,
+          "p99": 21.2651,
+          "max": 26.6216
+        },
+        "observations_per_s": 59.30614,
+        "above_1000_over_30_ms": 0,
+        "cg_delta_ms": {
+          "n": 301,
+          "mean": 16.8804,
+          "p50": 17,
+          "p95": 20,
+          "p99": 22,
+          "max": 26
+        },
+        "view_yaw_path_deg": 175.83618,
+        "view_yaw_net_deg": 175.83618,
+        "yaw_step_deg": {
+          "n": 301,
+          "mean": 0.58417,
+          "p50": 0.59326,
+          "p95": 0.69763,
+          "p99": 0.73608,
+          "max": 0.94482
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 301,
+          "mean": 35.32524,
+          "p50": 34.69292,
+          "p95": 44.75385,
+          "p99": 55.57519,
+          "max": 145.85793
+        },
+        "view_yaw_still": 3,
+        "max_consecutive_yaw_still_ms": 50.0442,
+        "cmd_yaw_changed_but_eye_still": 0,
+        "eye_xy_path": 2.40662,
+        "body_xy_path": 2.4058,
+        "eye_xy_displacement": 2.40651,
+        "body_xy_displacement": 2.4058,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 0,
+        "same_latest_cmd_stamp": 0,
+        "cg_minus_ps_ms": {
+          "n": 302,
+          "mean": 16.88079,
+          "p50": 17,
+          "p95": 20,
+          "p99": 22,
+          "max": 26
+        },
+        "cg_minus_latest_cmd_ms": {
+          "n": 302,
+          "mean": 16.88079,
+          "p50": 17,
+          "p95": 20,
+          "p99": 22,
+          "max": 26
+        },
+        "core_after_trimming_100ms_each_end": {
+          "samples": 290,
+          "view_yaw_still": 0,
+          "cmd_yaw_changed_but_eye_still": 0,
+          "max_consecutive_yaw_still_ms": 0,
+          "yaw_rate_abs_deg_s": {
+            "n": 289,
+            "mean": 35.70855,
+            "p50": 34.74847,
+            "p95": 44.94377,
+            "p99": 58.71996,
+            "max": 145.85793
+          },
+          "interval_ms": {
+            "n": 289,
+            "mean": 16.87026,
+            "p50": 16.8626,
+            "p95": 19.1293,
+            "p99": 21.3218,
+            "max": 26.6216
+          }
+        },
+        "unchanged_yaw_interval_end_ms_before_next_marker": [
+          38.6691,
+          24.229,
+          6.5667
+        ]
+      },
+      "walk": {
+        "samples": 152,
+        "first": {
+          "qpc_ns": 258916072924200,
+          "cg_ms": 28410,
+          "snapshot_ms": [
+            28400,
+            28450
+          ],
+          "ps_ms": 28393,
+          "latest_cmd_ms": 28393,
+          "body": [
+            4284.97607,
+            -4609.33643,
+            -66.93079
+          ],
+          "eye": [
+            4285.05469,
+            -4609.36133,
+            -30.71899
+          ],
+          "view_yaw": 72.58667,
+          "body_yaw": 72.58667,
+          "fov_x": 90.0
+        },
+        "last": {
+          "qpc_ns": 258918625311000,
+          "cg_ms": 30962,
+          "snapshot_ms": [
+            30950,
+            31000
+          ],
+          "ps_ms": 30945,
+          "latest_cmd_ms": 30945,
+          "body": [
+            4428.7915,
+            -4151.21045,
+            -64.31799
+          ],
+          "eye": [
+            4429.5752,
+            -4151.43896,
+            -27.43137
+          ],
+          "view_yaw": 73.74023,
+          "body_yaw": 73.74023,
+          "fov_x": 90.0
+        },
+        "interval_ms": {
+          "n": 151,
+          "mean": 16.90322,
+          "p50": 16.8581,
+          "p95": 19.244,
+          "p99": 20.8557,
+          "max": 27.6803
+        },
+        "observations_per_s": 59.16031,
+        "above_1000_over_30_ms": 0,
+        "cg_delta_ms": {
+          "n": 151,
+          "mean": 16.90066,
+          "p50": 17,
+          "p95": 19,
+          "p99": 21,
+          "max": 28
+        },
+        "view_yaw_path_deg": 1.15356,
+        "view_yaw_net_deg": 1.15356,
+        "yaw_step_deg": {
+          "n": 151,
+          "mean": 0.00764,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.56031,
+          "max": 0.59326
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 151,
+          "mean": 0.42804,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 32.19239,
+          "max": 32.44089
+        },
+        "view_yaw_still": 149,
+        "max_consecutive_yaw_still_ms": 2516.6945,
+        "cmd_yaw_changed_but_eye_still": 0,
+        "eye_xy_path": 480.61816,
+        "body_xy_path": 480.17479,
+        "eye_xy_displacement": 480.1865,
+        "body_xy_displacement": 480.16902,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 0,
+        "same_latest_cmd_stamp": 0,
+        "cg_minus_ps_ms": {
+          "n": 152,
+          "mean": 16.90132,
+          "p50": 17,
+          "p95": 19,
+          "p99": 21,
+          "max": 28
+        },
+        "cg_minus_latest_cmd_ms": {
+          "n": 152,
+          "mean": 16.90132,
+          "p50": 17,
+          "p95": 19,
+          "p99": 21,
+          "max": 28
+        }
+      },
+      "walk_turn": {
+        "samples": 125,
+        "first": {
+          "qpc_ns": 258918640637800,
+          "cg_ms": 30979,
+          "snapshot_ms": [
+            30950,
+            31000
+          ],
+          "ps_ms": 30962,
+          "latest_cmd_ms": 30962,
+          "body": [
+            4429.7417,
+            -4148.12207,
+            -64.29533
+          ],
+          "eye": [
+            4430.67383,
+            -4148.38232,
+            -27.38733
+          ],
+          "view_yaw": 74.40491,
+          "body_yaw": 74.40491,
+          "fov_x": 90.0
+        },
+        "last": {
+          "qpc_ns": 258920730524400,
+          "cg_ms": 33061,
+          "snapshot_ms": [
+            33050,
+            33100
+          ],
+          "ps_ms": 33044,
+          "latest_cmd_ms": 33044,
+          "body": [
+            4330.0127,
+            -3790.72583,
+            -68.33742
+          ],
+          "eye": [
+            4329.5083,
+            -3791.46411,
+            -31.65684
+          ],
+          "view_yaw": 145.66772,
+          "body_yaw": 145.66772,
+          "fov_x": 90.0
+        },
+        "interval_ms": {
+          "n": 124,
+          "mean": 16.85392,
+          "p50": 16.922,
+          "p95": 18.6315,
+          "p99": 19.2491,
+          "max": 19.3572
+        },
+        "observations_per_s": 59.33336,
+        "above_1000_over_30_ms": 0,
+        "cg_delta_ms": {
+          "n": 124,
+          "mean": 16.79032,
+          "p50": 17,
+          "p95": 19,
+          "p99": 20,
+          "max": 20
+        },
+        "view_yaw_path_deg": 71.26281,
+        "view_yaw_net_deg": 71.26281,
+        "yaw_step_deg": {
+          "n": 124,
+          "mean": 0.5747,
+          "p50": 0.59326,
+          "p95": 0.66467,
+          "p99": 0.66467,
+          "max": 0.67016
+        },
+        "yaw_rate_abs_deg_s": {
+          "n": 124,
+          "mean": 34.24719,
+          "p50": 34.71411,
+          "p95": 40.89216,
+          "p99": 44.06247,
+          "max": 44.92213
+        },
+        "view_yaw_still": 3,
+        "max_consecutive_yaw_still_ms": 50.1861,
+        "cmd_yaw_changed_but_eye_still": 0,
+        "eye_xy_path": 395.97004,
+        "body_xy_path": 395.59168,
+        "eye_xy_displacement": 370.97853,
+        "body_xy_displacement": 371.04979,
+        "same_cg_stamp": 0,
+        "same_ps_stamp": 0,
+        "same_latest_cmd_stamp": 0,
+        "cg_minus_ps_ms": {
+          "n": 125,
+          "mean": 16.792,
+          "p50": 17,
+          "p95": 19,
+          "p99": 20,
+          "max": 20
+        },
+        "cg_minus_latest_cmd_ms": {
+          "n": 125,
+          "mean": 16.792,
+          "p50": 17,
+          "p95": 19,
+          "p99": 20,
+          "max": 20
+        },
+        "core_after_trimming_100ms_each_end": {
+          "samples": 113,
+          "view_yaw_still": 0,
+          "cmd_yaw_changed_but_eye_still": 0,
+          "max_consecutive_yaw_still_ms": 0,
+          "yaw_rate_abs_deg_s": {
+            "n": 112,
+            "mean": 35.13363,
+            "p50": 34.71411,
+            "p95": 41.07985,
+            "p99": 44.06247,
+            "max": 44.92213
+          },
+          "interval_ms": {
+            "n": 112,
+            "mean": 16.8443,
+            "p50": 16.8637,
+            "p95": 18.7535,
+            "p99": 19.2491,
+            "max": 19.3572
+          }
+        },
+        "unchanged_yaw_interval_end_ms_before_next_marker": [
+          46.0415,
+          29.1195,
+          11.0024
+        ]
+      }
+    }
+  }
+}
