@@ -1,0 +1,273 @@
+{
+  "after_fields": [
+    "GAME_ms",
+    "ENGINE_clock_ms",
+    "residual_ms",
+    "open",
+    "frame_ms",
+    "CG_draw_step_ms"
+  ],
+  "game_call_fields": [
+    "op",
+    "GAME_ms_on_entry",
+    "ENGINE_clock_on_entry"
+  ],
+  "cases": {
+    "map_seed": {
+      "previous_client_ms": 9000,
+      "seeded_client_ms": 250,
+      "residual_ms": 49,
+      "requested_cl_paused": 1,
+      "game_calls": [
+        [
+          22,
+          250,
+          9000
+        ]
+      ]
+    },
+    "restart_seed": {
+      "previous_client_ms": 9000,
+      "seeded_client_ms": 500,
+      "residual_ms": 49,
+      "requested_cl_paused": 0,
+      "game_calls": [
+        [
+          22,
+          500,
+          9000
+        ]
+      ]
+    },
+    "zero_elapsed_after_restart": {
+      "elapsed_ms": 0,
+      "after": [
+        550,
+        499,
+        49,
+        1,
+        0,
+        0
+      ],
+      "game_calls": [
+        [
+          10,
+          500,
+          500
+        ],
+        [
+          22,
+          550,
+          500
+        ]
+      ]
+    },
+    "first_due": {
+      "elapsed_ms": 1,
+      "after": [
+        550,
+        500,
+        0,
+        0,
+        1,
+        0
+      ],
+      "game_calls": [
+        [
+          22,
+          550,
+          499
+        ],
+        [
+          11,
+          550,
+          500
+        ],
+        [
+          24,
+          550,
+          500
+        ]
+      ]
+    },
+    "three_due": {
+      "elapsed_ms": 125,
+      "after": [
+        2150,
+        2110,
+        10,
+        0,
+        125,
+        10
+      ],
+      "game_calls": [
+        [
+          10,
+          2000,
+          1985
+        ],
+        [
+          22,
+          2050,
+          1985
+        ],
+        [
+          11,
+          2050,
+          2110
+        ],
+        [
+          10,
+          2050,
+          2110
+        ],
+        [
+          11,
+          2100,
+          2110
+        ],
+        [
+          10,
+          2100,
+          2110
+        ],
+        [
+          11,
+          2150,
+          2110
+        ],
+        [
+          24,
+          2150,
+          2110
+        ]
+      ]
+    },
+    "paused_open_before_due": {
+      "elapsed_ms": 8,
+      "after": [
+        2050,
+        1996,
+        46,
+        1,
+        8,
+        8
+      ],
+      "game_calls": [
+        [
+          22,
+          2050,
+          1988
+        ]
+      ]
+    },
+    "paused_open_due": {
+      "elapsed_ms": 6,
+      "after": [
+        2050,
+        2002,
+        2,
+        0,
+        6,
+        2
+      ],
+      "game_calls": [
+        [
+          22,
+          2050,
+          1996
+        ],
+        [
+          11,
+          2050,
+          2002
+        ],
+        [
+          24,
+          2050,
+          2002
+        ]
+      ]
+    },
+    "paused_closed": {
+      "elapsed_ms": 17,
+      "after": [
+        2050,
+        2002,
+        2,
+        0,
+        17,
+        0
+      ],
+      "game_calls": []
+    },
+    "transition_handled": {
+      "elapsed_ms": 9,
+      "after": [
+        2050,
+        1968,
+        18,
+        1,
+        0,
+        0
+      ],
+      "game_calls": []
+    },
+    "pending_save_align": {
+      "elapsed_ms": 16,
+      "after": [
+        2050,
+        2050,
+        49,
+        1,
+        80,
+        80
+      ],
+      "game_calls": [
+        [
+          22,
+          2050,
+          1970
+        ]
+      ]
+    },
+    "aligned_save_then_due": {
+      "elapsed_ms": 16,
+      "after": [
+        2050,
+        2015,
+        15,
+        0,
+        16,
+        15
+      ],
+      "game_calls": [
+        [
+          22,
+          2050,
+          2050
+        ],
+        [
+          9,
+          2050,
+          2050
+        ],
+        [
+          22,
+          2050,
+          2050
+        ],
+        [
+          11,
+          2050,
+          2015
+        ],
+        [
+          24,
+          2050,
+          2015
+        ]
+      ]
+    }
+  }
+}
