@@ -1,0 +1,50 @@
+{
+  "format": 3,
+  "retained_v2_receipt_sha256": "7d9a7e8ae6392dcb0724ab987d5fd302398fe10cccfe9592b2c0bd6645bc6ab3",
+  "v2_wolf_sha256": "2de0fe38ffc4e38157560a60adec2c1172aefea84a029291d6dd33dc548bdb1d",
+  "measured_wolf_sha256": "656a42e5a65a31ab37e1fcd08846ac4cd0cd767f2111434bebd88115fd836591",
+  "relinked_wolf_sha256": "fa737f5eb1913242f7d4d21d8f4b50007889c93bfd355edf23444d96bf296434",
+  "patch_sha256": "aa924adcf6c26d7a6f1c99c11c31df30b3bffa99cc51d6697b958bde683ce6cd",
+  "measured_source": {
+    "src/qcommon/common.c": {
+      "v2": "c576dd371c5d59643c4f2fe87d858b36212e9bcff2098e1037739d9a90f4c336",
+      "v3": "5d38fd67859c465b58515d07c165439e58dea198314d2ef37326cc3c6c2dc11d"
+    },
+    "src/server/sv_main.c": {
+      "v2": "96b919dae7da26ae73ffc1edb5f9a5f1e9d661fe73bbf2b55164c56058db32bc",
+      "v3": "e78ec7ab321761a0f32c6abde664606edce62c8aad6a45d6b55a9cfde061a628"
+    },
+    "src/server/sv_tick_profile.inc": {
+      "v2": "cd39d3822dc2800811bcf1479d886e6f0a4b35e78ee5f1839b1890a365e73375",
+      "v3": "f92e98d62db5235feeb7f344708596895a77acec652d8caac206c9f29a38972a"
+    },
+    "src/win32/actor_owner_observer.c": {
+      "v2": "d7c066fc128f9b8a684c1783329f790155548042448f3a079e411c6dc30b47de",
+      "v3": "7f3d7c42095dcbfa3988d57e5d1f62fbb76bde5b1e134471b6aa521f53490767"
+    }
+  },
+  "relink_source_equal_after_normalizing_line_endings": true,
+  "unchanged_v2_input_objects": {
+    "renderer.lib": "617d3be240c182dabbe85f2d342656034bc2683b6686f8134782e3b735ab2b2f",
+    "win_wndproc.obj": "0ff3cb67e0f84f3bbc9eb996b31c35f0588e3eaa89c428499b1eea19c4be509f",
+    "sv_init.obj": "a46b79d54b15d14e068f489a1cc914b5333b1eec51cb0fffd8aad022bb293087"
+  },
+  "trace_layout": {
+    "header": "<Iiiiq",
+    "item": "<qIii",
+    "capacity": 524288
+  },
+  "v3_calls": {
+    "completion_between_due": "0x004637b3",
+    "publish": "0x004637c7",
+    "completion_after_publish": "0x004637d8",
+    "print": "0x0042c1e5"
+  },
+  "execution": {
+    "same_events_on_relink": true,
+    "print_cases": 6,
+    "due_cases": 5
+  },
+  "compiled_overlay_sha256": "6cecc3a5019b3e4f5e272c57ddaf6ce6456266e23dcd54184e6e8c60bcfdd85f",
+  "packaged_patch_source_equal_to_compiled": true
+}

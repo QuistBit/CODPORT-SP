@@ -1,0 +1,30 @@
+--- a/src/qcommon/common.c
++++ b/src/qcommon/common.c
+@@ -199,0 +200,6 @@
++
++    /* Stock GSC prints each println argument, then a separate newline. */
++    if (msg[0] == 'z') {
++        if (!strcmp(msg,"z:        here.")) ActorTrace(29,1);
++        else if (!strcmp(msg,"z:        got2carbine")) ActorTrace(29,2);
++    }
+--- a/src/server/sv_main.c
++++ b/src/server/sv_main.c
+@@ -1034,0 +1035,2 @@
++        int measuredTime = 0;
++        qboolean measuredDue = qfalse;
+@@ -1040,0 +1043,2 @@
++            measuredTime = svs.time;
++            measuredDue = qtrue;
+@@ -1041,0 +1046 @@
++            if (sv.timeResidual >= frameMsec) ActorTrace(28,measuredTime);
+@@ -1043,0 +1049 @@
++        if (measuredDue) ActorTrace(28,measuredTime);
+--- a/src/server/sv_tick_profile.inc
++++ b/src/server/sv_tick_profile.inc
+@@ -87 +86,0 @@
+-    ActorTrace(28, svTickProbe.time);
+--- a/src/win32/actor_owner_observer.c
++++ b/src/win32/actor_owner_observer.c
+@@ -21 +21 @@
+-    if(trace){trace->capacity=N;trace->stride=sizeof(Item);trace->freq=f.QuadPart;trace->version=2;}
++    if(trace){trace->capacity=N;trace->stride=sizeof(Item);trace->freq=f.QuadPart;trace->version=3;}

@@ -1,0 +1,95 @@
+{
+  "source_log_sha256": "0150b77394e208cb954b4ecc9a33394ef03ca775f53d4a87314ee504ead2d2b7",
+  "events": [
+    {
+      "line": 136169,
+      "preceding_tick": 404400,
+      "event": "[R229] ORIGINAL_VICTORY_SCREEN_REQUESTED"
+    },
+    {
+      "line": 136178,
+      "preceding_tick": 404450,
+      "event": "serverCommand: 812 : openvictoryscreen"
+    },
+    {
+      "line": 136180,
+      "preceding_tick": 404450,
+      "event": "Cvar_Set2: cl_paused 1"
+    },
+    {
+      "line": 136190,
+      "preceding_tick": 404450,
+      "event": "Wrote screenshots/r58_victory.jpg"
+    },
+    {
+      "line": 136191,
+      "preceding_tick": 404450,
+      "event": "Cvar_Set2: cl_paused 0"
+    },
+    {
+      "line": 136196,
+      "preceding_tick": 404500,
+      "event": "[R229] ORIGINAL_NEXT_MAP_QUEUED us_intro"
+    },
+    {
+      "line": 136215,
+      "preceding_tick": 404550,
+      "event": "Server: us_intro"
+    },
+    {
+      "line": 142165,
+      "preceding_tick": 405150,
+      "event": "Going from CS_PRIMED to CS_ACTIVE for Player"
+    },
+    {
+      "line": 142174,
+      "preceding_tick": 405150,
+      "event": "[GSC R77] started at game time 405200ms"
+    },
+    {
+      "line": 142230,
+      "preceding_tick": 405550,
+      "event": "Cvar_Set2: cl_paused 1"
+    },
+    {
+      "line": 142318,
+      "preceding_tick": 405550,
+      "event": "Cvar_Set2: cl_paused 0"
+    },
+    {
+      "line": 142345,
+      "preceding_tick": 406150,
+      "event": "[R194] SOUND_SENT alias=us_introbrief_foley1 path=sound/voiceovers/us/intro/Intro_Brief_Foley_01.wav owner=0"
+    }
+  ],
+  "physical_input": [
+    {
+      "event": "Next Level mouse down",
+      "qpc_ns": 213035394275000
+    },
+    {
+      "event": "Next Level mouse up",
+      "qpc_ns": 213035502181700
+    }
+  ],
+  "image_evidence": {
+    "r58_victory.jpg": {
+      "sha256": "7ca8e052e3a3dc5bcdca7998096daf3e113f0f8e7dd9bcaad5ffa00c0cbfe32e",
+      "size": [
+        640,
+        480
+      ],
+      "bytes": 64383,
+      "luma_stddev": 49.084
+    },
+    "r58_us_intro.jpg": {
+      "sha256": "2951a45fa6d21bb5a5251e0747202e5a8ac0a25e2ad1222d662918c807bd4425",
+      "size": [
+        640,
+        480
+      ],
+      "bytes": 137987,
+      "luma_stddev": 58.281
+    }
+  }
+}

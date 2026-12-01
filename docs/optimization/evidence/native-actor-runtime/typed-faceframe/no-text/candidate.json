@@ -1,0 +1,80 @@
+{
+  "trace_records": 121374,
+  "qpc_hz": 10000000,
+  "marker_qpc": [
+    2132627239496,
+    2133708191578
+  ],
+  "qpc": [
+    2132627217943,
+    2133708853141
+  ],
+  "logical_ms": [
+    15650,
+    123750
+  ],
+  "quantum_ms": 50,
+  "tick_service_ms": {
+    "n": 2163,
+    "mean": 10.614323116042534,
+    "p95": 18.2408,
+    "p99": 23.3866,
+    "max": 37.2379,
+    "over2": 2152
+  },
+  "exclusive_ms": {
+    "game_frame_calls": {
+      "n": 2163,
+      "mean": 9.748787101248267,
+      "p95": 17.3809,
+      "p99": 22.4907,
+      "max": 35.986000000000004,
+      "over2": 2107
+    },
+    "incoming_packets": {
+      "n": 2163,
+      "mean": 0.5822736014794268,
+      "p95": 0.8882,
+      "p99": 1.202,
+      "max": 1.8488,
+      "over2": 0
+    },
+    "other_server": {
+      "n": 2163,
+      "mean": 0.2832624133148405,
+      "p95": 0.3619,
+      "p99": 0.7302000000000001,
+      "max": 1.0194,
+      "over2": 0
+    }
+  },
+  "longest_server_service_ms": 22.7821,
+  "main_runs_excluding_frame_cap_ms": {
+    "n": 12839,
+    "mean": 4.058852613131864,
+    "p95": 8.308900000000001,
+    "p99": 11.4909,
+    "max": 33.1486,
+    "over2": 9559
+  },
+  "renderer_frame_ms": {
+    "n": 6421,
+    "mean": 16.842391465503816,
+    "p95": 19.4226,
+    "p99": 20.9179,
+    "max": 39.8718,
+    "over2": 6421
+  },
+  "renderer_fps": 59.37399104207832,
+  "spawn_ms": 3342.05,
+  "peak_working_set_mib": 662.34765625,
+  "peak_private_mib": 842.9609375,
+  "cpu_other_percent": 7.432628223703275,
+  "cpu_game_percent": 11.77738336713996,
+  "modules": {
+    "cgamex86.dll": "59013425334c04b9d2fc67415eb4b9a221a6a4386c114b27ee3ba530f1037ac8",
+    "qagamex86.dll": "cab6b1755344bfb21462b4a1ed2fef78337cb118929e173bc4124c36f93d747d",
+    "uix86.dll": "01a378eea8c6110bd8582611a32d82c3d01cc2dcfba81d791af00ee9091b66fd",
+    "WolfSP.exe": "656a42e5a65a31ab37e1fcd08846ac4cd0cd767f2111434bebd88115fd836591"
+  }
+}

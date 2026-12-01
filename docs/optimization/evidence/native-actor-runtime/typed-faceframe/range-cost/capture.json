@@ -1,0 +1,97 @@
+{
+  "base_commit": "9ef4cbc",
+  "candidate_game_compared_sha256": "cab6b1755344bfb21462b4a1ed2fef78337cb118929e173bc4124c36f93d747d",
+  "normal_base_game_sha256": "bbc39cbc68bfe27ef3e6258b823f0b50433f92153494f2fcb85327a42ff2c9df",
+  "actual_diagnostic_modules": {
+    "cgamex86.dll": "59013425334c04b9d2fc67415eb4b9a221a6a4386c114b27ee3ba530f1037ac8",
+    "qagamex86.dll": "56db88cb1fb25c7d41dd1f9d474995be03d846c41623f6c3df8d13b3027e6fdd",
+    "uix86.dll": "01a378eea8c6110bd8582611a32d82c3d01cc2dcfba81d791af00ee9091b66fd",
+    "WolfSP.exe": "656a42e5a65a31ab37e1fcd08846ac4cd0cd767f2111434bebd88115fd836591"
+  },
+  "settings": {
+    "shared_dobj": 0,
+    "shared_compare": 0,
+    "native_dobj": 1,
+    "native_xanim": 1,
+    "shared_render": 0,
+    "debug_move": 0,
+    "mode": "quiet",
+    "route": "short",
+    "g_cod1GscStackVm": 1,
+    "sv_framerate_smoothing": 1,
+    "g_cod1FrameProfile": 0,
+    "sv_gscTickProfile": 0
+  },
+  "readbacks": {
+    "sv_gscTickProfile": [
+      "0^7"
+    ],
+    "g_cod1FrameProfile": [
+      "0^7"
+    ],
+    "sv_framerate_smoothing": [
+      "1^7"
+    ],
+    "g_cod1GscStackVm": [
+      "1^7"
+    ],
+    "g_cod1SharedDObj": [
+      "0^7"
+    ],
+    "cg_cod1SharedDObjRender": [
+      "0^7"
+    ],
+    "cg_cod1SharedDObjCompare": [
+      "0^7"
+    ]
+  },
+  "confirmed_route": [
+    "original diary",
+    "Foley briefing",
+    "jumped barrier on foot -4078",
+    "jumped barrier on foot -4228",
+    "jumped barrier on foot -4420",
+    "first M1 confirmed by original script",
+    "second M1 confirmed by original script",
+    "Moody gave the next range instruction",
+    "ordinary obstacle course on foot without teleport or added holds"
+  ],
+  "exit": 0,
+  "raw_console_sha256": "5847376696dbe8e90ac045eb843b389317c81238c4c01a7d41d2617c1d3943e6",
+  "raw_engine_buffer_sha256": "6323d0d880c0aec8656332a6ef00cb9f3b1a437b9c8737e4292515f4da166a7b",
+  "raw_range_csv_sha256": "3899b4972a670ac48ae970f25a35c0fdda616b674e8d6f2a53ff6c3c3ded1171",
+  "changed_translation_unit": "src/game/gsc_host/g_cod1_entity_host.c",
+  "frozen_includes": {
+    "src/game/gsc_host/g_cod1_turret_host.inc": {
+      "stock_sha256": "49c42f259a7ba97666cc58fd4a84ade930af951378ae6d70304fbbdf389bb8ad",
+      "candidate_sha256": "c4ac54b61366845ee4b8d8b9309932c2a75b7885d05369d39773fcd76198979d"
+    },
+    "src/game/gsc_host/g_cod1_actor_face_frame.inc": {
+      "stock_sha256": "b5838842c1e156b4abd3ecd99a5621b156718c003948b870a5e0906e32bf3620",
+      "candidate_sha256": "dec9dc7cdf7f2548b0cc19da21cde67862365410f9ec45450feb69ca8359e406"
+    },
+    "src/game/gsc_host/g_cod1_actor_scripted_frame.inc": {
+      "stock_sha256": "8772382de8046acfaea1d8124ca781e78e32534b087bb054886fce8a501858a3",
+      "candidate_sha256": "fdb4aef13e53f0ec292486515f386dbf249194982887f33a3c28157352d4edb4"
+    },
+    "src/game/gsc_host/g_cod1_actor_source_pose.inc": {
+      "stock_sha256": "195e335a08ff81409073bfeda3a2bb1aac99630bc875f1cf5cbf6193fba278a8",
+      "candidate_sha256": "12a5548f44ffa8e7ce6cb2c4d119b22a891f2d3946596c0897ee11fce58cf79a"
+    },
+    "src/game/gsc_host/g_cod1_actor_scripted_record.inc": {
+      "stock_sha256": "fc1161acc94be706f93800f328834317cd459c26348c0273b5601a1b67381e4e",
+      "candidate_sha256": "b10d90e0bc20a5290d0aa315d1f0bfa3e58afec4bb74ac656d84aa90b3cc0401"
+    },
+    "src/game/gsc_host/g_cod1_actor_controller_animation.inc": {
+      "stock_sha256": "36ce15aa52586e5d01f1898f40abf13a94c035af3933723da794b2b225aaffbd",
+      "candidate_sha256": "4d930a6f61dfa744fafcec2732abf0c2d961e6992a419fb277d25d10676d7a93"
+    }
+  },
+  "instrument_sha256": {
+    "build.py": "5a61ff273275c764eeaf1a7868050afafc80ad94f352ee6676f6be0ee7985794",
+    "prepare.py": "aa57b2e5fd41492ffb19f7ba5425edcdb8c794b20b3b2b9809ac1153db4bad7b",
+    "ranges.inc": "f103ffdb7cb9450814b7daceded4ba4ffd24d6fb4b375a9e04be42d4e4f1ab3c"
+  },
+  "game_map_sha256": "25d264dafdd30a8be844d0977ca2084f6495f53bb567d56584479bb9aae2e79f",
+  "g_clients_relative_virtual_address": 88362432
+}

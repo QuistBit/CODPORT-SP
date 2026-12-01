@@ -1,4 +1,4 @@
-"""Decode V1/V2 observer timestamps. Each range is inside one map (zero-based)."""
+"""Decode observer timestamps. Each range is inside one map (zero-based)."""
 import argparse
 from bisect import bisect_left,bisect_right
 from collections import Counter,defaultdict
@@ -11,9 +11,9 @@ CLOSE = {3:2,5:4,10:7,9:8,12:11,14:13,16:15,18:17,20:19,22:21,24:23,27:26}
 HEADER=struct.Struct('<Iiiiq')
 RECORD=struct.Struct('<qIii')
 
-def parse(raw):
+def parse(raw, route_marks=None):
     version,n,capacity,stride,hz=HEADER.unpack_from(raw)
-    if version not in (1,2) or not 0<n<=capacity or stride!=RECORD.size or hz<=0:
+    if version not in (1,2,3) or not 0<n<=capacity or stride!=RECORD.size or hz<=0:
         raise ValueError(f'invalid or truncated QPC log {version,n,capacity,stride,hz}')
     if len(raw)<HEADER.size+n*stride:raise ValueError('missing declared records')
     spans=defaultdict(list);pending=defaultdict(list);results=[];swaps=[];last_partial={}
@@ -22,6 +22,10 @@ def parse(raw):
         if not ts:raise ValueError(f'empty record {index}')
         if version==1 and tag>12:raise ValueError('V2 mark in a V1 capture')
         if tag==1:swaps.append(ts);continue
+        if tag==29 and version==3:
+            if arg not in (1,2):raise ValueError(f'unknown route marker {arg}')
+            if route_marks is not None:route_marks.append((ts,arg))
+            continue
         if tag==28:ticks.append((ts,arg));continue
         if tag==25:
             if tid not in last_partial:raise ValueError('partial result lacks preceding call')
@@ -130,7 +134,7 @@ def measure(decoded,map_id,first,last):
     server=union([s for name in outer for s in windows(selected.get(name,[]))])
     server_active=outside(server,cuts)
     ticks_with_packets=None
-    if version==2 and ticks:
+    if version>=2 and ticks:
         # Boundaries are the exact observed calls emitting completed logical
         # ticks. A catch-up batch can contain several such calls in one host entry.
         bounds=completed_bounds(spans,ticks,begin_map,end_map,first,last,legacy)
