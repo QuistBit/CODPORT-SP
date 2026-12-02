@@ -29,6 +29,7 @@ If you have questions concerning this license or the applicable additional terms
 // cl_scrn.c -- master for refresh, status bar, console, chat, notify, etc
 
 #include "client.h"
+#include "cl_cod1_snapshot_slice.h"
 #include "../qcommon/cod1_client_trace_r241.h"
 
 qboolean scr_initialized;           // ready to draw
@@ -451,7 +452,7 @@ SCR_DrawScreenField
 This will be called twice if rendering in stereo mode
 ==================
 */
-void SCR_DrawScreenField( stereoFrame_t stereoFrame ) {
+static void SCR_DrawScreenField( stereoFrame_t stereoFrame, int drawMode ) {
 	re.BeginFrame( stereoFrame );
 
 	// wide aspect ratio screens need to have the sides cleared
@@ -510,7 +511,7 @@ void SCR_DrawScreenField( stereoFrame_t stereoFrame ) {
 			VM_Call( uivm, UI_DRAW_CONNECT_SCREEN, qtrue );
 			break;
 		case CA_ACTIVE:
-			CL_CGameRendering( stereoFrame );
+			CL_RenderCGameFrame( stereoFrame, drawMode );
 			SCR_DrawDemoRecording();
 			break;
 		}
@@ -538,10 +539,12 @@ This is called every frame, and can also be called explicitly to flush
 text to the screen.
 ==================
 */
-void SCR_UpdateScreen( void ) {
+void SCR_UpdateFrameScreen( int drawMode ) {
 	static int recursive;
+    qboolean stereo;
 
 	if ( !scr_initialized ) {
+        if (drawMode == C1_DRAW_DEFERRED_PACE) Com_FinishDeferredDrawPace();
 		return;             // not initialized yet
 	}
 
@@ -551,11 +554,13 @@ void SCR_UpdateScreen( void ) {
 	recursive = 1;
 
 	// if running in stereo, we need to draw the frame twice
-	if ( cls.glconfig.stereoEnabled ) {
-		SCR_DrawScreenField( STEREO_LEFT );
-		SCR_DrawScreenField( STEREO_RIGHT );
-	} else {
-		SCR_DrawScreenField( STEREO_CENTER );
+    stereo = cls.glconfig.stereoEnabled;
+    SCR_DrawScreenField(stereo ? STEREO_LEFT : STEREO_CENTER, drawMode);
+    /* Covers a menu, early CG exit or replaced VM. Explicit nested redraws
+     * receive RAW and cannot spend the outer display's wait. */
+    if (drawMode == C1_DRAW_DEFERRED_PACE) Com_FinishDeferredDrawPace();
+	if ( stereo ) {
+		SCR_DrawScreenField( STEREO_RIGHT, qfalse );
 	}
 
     CL_R241TraceMark(CT241_END_ENTER);
@@ -567,4 +572,8 @@ void SCR_UpdateScreen( void ) {
     CL_R241TraceMark(CT241_END_EXIT);
 
 	recursive = 0;
+}
+
+void SCR_UpdateScreen( void ) {
+    SCR_UpdateFrameScreen(qfalse);
 }

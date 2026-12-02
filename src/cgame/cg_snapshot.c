@@ -150,6 +150,7 @@ void CG_SetInitialSnapshot( snapshot_t *snap ) {
 	CG_BuildSolidList();
 
 	CG_ExecuteNewServerCommands( snap->serverCommandSequence );
+    if (cg.snap != snap) return;
 
 #if defined(COD1_DIRECT_FOG_WIP) && COD1_DIRECT_FOG_WIP
 	/* CG_Init already loaded the world, which resets renderer fog. Process
@@ -299,6 +300,7 @@ A new snapshot has just been read in from the client system.
 */
 static qboolean CG_SetNextSnap( snapshot_t *snap ) {
 	snapshot_t *previous = cg.snap;
+    int received = cgs.processedSnapshotNum;
 	int num;
 	entityState_t       *es;
 	centity_t           *cent;
@@ -308,7 +310,7 @@ static qboolean CG_SetNextSnap( snapshot_t *snap ) {
 	 * reliable commands before testing its interpolation time. */
 	if ( cgs.gametype == GT_SINGLE_PLAYER ) {
 		CG_ExecuteNewServerCommands( snap->serverCommandSequence );
-		if ( cg.snap != previous || cg.nextSnap != snap ) {
+		if ( cg.snap != previous || cg.nextSnap != snap || cgs.processedSnapshotNum != received ) {
 			return qfalse;
 		}
 	}
@@ -418,6 +420,7 @@ static snapshot_t *CG_ReadNextSnapshot( void ) {
 				int i;
 				centity_t backupCent;
 				CG_SetInitialSnapshot( dest );
+                if (cg.snap != dest) return NULL;
 				cg.nextFrameTeleport = qtrue;
 				cg.damageTime = 0;
 				cg.duckTime = -1;
@@ -486,7 +489,7 @@ of an interpolating one)
 
 ============
 */
-void CG_ProcessSnapshots( void ) {
+qboolean CG_ProcessSnapshots( void ) {
 	snapshot_t      *snap;
 	int n;
 
@@ -507,13 +510,14 @@ void CG_ProcessSnapshots( void ) {
 		snap = CG_ReadNextSnapshot();
 		if ( !snap ) {
 			// we can't continue until we get a snapshot
-			return;
+			return qfalse;
 		}
 
 		// set our weapon selection to what
 		// the playerstate is currently using
 		if ( !( snap->snapFlags & SNAPFLAG_NOT_ACTIVE ) ) {
 			CG_SetInitialSnapshot( snap );
+            if (cg.snap != snap) return qfalse;
 		}
 	}
 
@@ -528,11 +532,12 @@ void CG_ProcessSnapshots( void ) {
 			// if we still don't have a nextframe, we will just have to
 			// extrapolate
 			if ( !snap ) {
+                if (!cg.snap) return qfalse;
 				break;
 			}
 
 			if ( !CG_SetNextSnap( snap ) ) {
-				return;
+				return qfalse;
 			}
 
 			// if time went backwards, we have a level restart
@@ -561,5 +566,5 @@ void CG_ProcessSnapshots( void ) {
 	if ( cg.nextSnap != NULL && cg.nextSnap->serverTime <= cg.time ) {
 		CG_Error( "CG_ProcessSnapshots: cg.nextSnap->serverTime <= cg.time" );
 	}
-
+	return qtrue;
 }

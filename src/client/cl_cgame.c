@@ -29,6 +29,7 @@ If you have questions concerning this license or the applicable additional terms
 // cl_cgame.c  -- client system interaction with client game
 
 #include "client.h"
+#include "cl_cod1_snapshot_slice.h"
 #include "../server/sv_cod1_local_clock_api.h"
 #include "../qcommon/cod1_client_frame_scopes.h"
 #include "../qcommon/cod1_shared_dobj.h"
@@ -69,6 +70,7 @@ qboolean CL_CanRunLocalFrameSlice( void ) {
 	return cls.state == CA_ACTIVE && cgvm && cl.snap.valid && !cls.keyCatchers
 		&& !clc.demoplaying && !clc.demorecording && !cl_avidemo->integer;
 }
+#include "cl_cod1_snapshot_slice.inc"
 
 /*
 ====================
@@ -439,6 +441,8 @@ CL_ShutdonwCGame
 ====================
 */
 void CL_ShutdownCGame( void ) {
+    CL_LocalClockClear();
+    CL_ResetSnapshotPartial();
     CL_R241TraceMapReset();
     CL_Cod1KeyBindingStop();
 	cls.keyCatchers &= ~KEYCATCH_CGAME;
@@ -571,6 +575,10 @@ int CL_CgameSystemCalls( int *args ) {
 		return 0;
 	case CG_COD1_ALIAS_SLAVE:
         S_Cod1AliasSlave(VMA(1));return 0;
+    case CG_COD1_SNAPSHOT_PARTIAL:
+        return CL_VisitSnapshotPartial();
+    case CG_COD1_SNAPSHOT_PACE:
+        return CL_VisitSnapshotPace();
 	case CG_COD1_LOOP_STREAM:
         return S_Cod1LoopStream(VMA(1));
 	case CG_COD1_VOICE_STREAM:
@@ -1102,6 +1110,7 @@ void CL_InitCGame( void ) {
 	if (VM_Call(cgvm, CG_COD1_STATE_ABI, sizeof(playerState_t), sizeof(usercmd_t)) != COD1_ACTOR_CGAME_ABI) {
 		Com_Error(ERR_DROP, "CoD1 actor: rebuild and copy cgamex86.dll together with WolfSP.exe");
 	}
+    CL_InitSnapshotPartial();
 	cls.state = CA_LOADING;
 	Cod1LoadProfileMark( &loadProfile, "reset_vm_create_abi" );
 
@@ -1163,17 +1172,25 @@ qboolean CL_GameCommand( void ) {
 CL_CGameRendering
 =====================
 */
-void CL_CGameRendering( stereoFrame_t stereo ) {
+void CL_RenderCGameFrame( stereoFrame_t stereo, int drawMode ) {
+    unsigned previousSliceDraw = clSliceDraw;
     CL_R241TraceCGameBegin(stereo);
     int local = com_sv_running->integer && !clc.demoplaying &&
                 clc.netchan.remoteAddress.type == NA_LOOPBACK;
     int delta = local ? SV_C1SP_RenderMsec(cls.frametime, cls.framecount) : 0;
     frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_CGAME);
+    CL_EnterSnapshotDraw(local && stereo != STEREO_RIGHT ? drawMode : C1_DRAW_RAW);
     VM_Call(cgvm, CG_DRAW_ACTIVE_FRAME, cl.serverTime, stereo, clc.demoplaying,
-            delta, local ? (int)C1SP_ABI : 0);
+            delta, local ? (int)C1SP_ABI : 0, !clSliceDraw ? 0 :
+            (drawMode == C1_DRAW_DEFERRED_PACE ? CG_SNAPSHOT_PACE_ABI : CG_SNAPSHOT_PARTIAL_ABI));
+    clSliceDraw = previousSliceDraw;
     CL_FrameTraceLeave(trace, FRAME_PHASE_CGAME);
     CL_R241TraceCGameEnd();
 	VM_Debug( 0 );
+}
+
+void CL_CGameRendering( stereoFrame_t stereo ) {
+    CL_RenderCGameFrame(stereo, qfalse);
 }
 
 

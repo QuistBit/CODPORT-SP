@@ -63,6 +63,14 @@ int     trap_Milliseconds( void ) {
 	return syscall( CG_MILLISECONDS );
 }
 
+int trap_SnapshotPartial( void ) {
+    return syscall( CG_COD1_SNAPSHOT_PARTIAL );
+}
+
+int trap_SnapshotPace( void ) {
+	return syscall( CG_COD1_SNAPSHOT_PACE );
+}
+
 void    trap_Cvar_Register( vmCvar_t *vmCvar, const char *varName, const char *defaultValue, int flags ) {
 	syscall( CG_CVAR_REGISTER, vmCvar, varName, defaultValue, flags );
 }

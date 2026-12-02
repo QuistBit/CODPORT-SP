@@ -50,6 +50,14 @@ int forceModelModificationCount = -1;
 
 void CG_Init( int serverMessageNum, int serverCommandSequence );
 void CG_Shutdown( void );
+unsigned cg_snapshotEpoch;
+static qboolean cg_snapshotPartialHost, cg_snapshotPaceHost;
+
+static int CG_SnapshotDrawMode(int marker, int stereo) {
+    if (!cg_snapshotPartialHost || stereo == STEREO_RIGHT) return C1_DRAW_RAW;
+    if (marker == CG_SNAPSHOT_PACE_ABI && cg_snapshotPaceHost) return C1_DRAW_DEFERRED_PACE;
+    return marker == CG_SNAPSHOT_PARTIAL_ABI ? C1_DRAW_PARTIAL : C1_DRAW_RAW;
+}
 
 
 /*
@@ -74,7 +82,7 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
         cg.sharedDObjHost=(arg4==(int)C1SP_ABI);
         if(arg1!=STEREO_RIGHT)
             CGSP_HostStep(cg.sharedDObjHost && cg_sharedDObj.integer,arg3);
-		CG_DrawActiveFrame( arg0, arg1, arg2 );
+		CG_DrawActiveFrame( arg0, arg1, arg2, CG_SnapshotDrawMode(arg5,arg1) );
 		return 0;
 	case CG_EVENT_HANDLING:
 		CG_EventHandling( arg0 );
@@ -82,8 +90,17 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
 	case CG_COD1_KEYBINDING_QUERY:
         return CG_Cod1KeyBindingQueryNative(arg0,arg1);
 	case CG_COD1_STATE_ABI:
+        if (arg0 == CG_SNAPSHOT_PARTIAL_ABI && arg1 == ~CG_SNAPSHOT_PARTIAL_ABI) {
+            cg_snapshotPartialHost = qtrue;
+            return CG_SNAPSHOT_PARTIAL_ABI;
+        }
+        if (arg0 == CG_SNAPSHOT_PACE_ABI && arg1 == ~CG_SNAPSHOT_PACE_ABI) {
+            cg_snapshotPaceHost = qtrue;
+            return CG_SNAPSHOT_PACE_ABI;
+        }
 		return arg0 == sizeof(playerState_t) && arg1 == sizeof(usercmd_t) ? COD1_ACTOR_CGAME_ABI : -1;
 	case CG_INIT:
+        ++cg_snapshotEpoch;
 		{ char protocol[16];
 		  trap_Cvar_VariableStringBuffer("protocol", protocol, sizeof(protocol));
 		  if (atoi(protocol) != COD1_STATE_PROTOCOL)
@@ -92,6 +109,8 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
 		CG_Init( arg0, arg1 );
 		return 0;
 	case CG_SHUTDOWN:
+        ++cg_snapshotEpoch;
+        cg_snapshotPartialHost = cg_snapshotPaceHost = qfalse;
 		CG_Shutdown();
 		return 0;
 	case CG_CONSOLE_COMMAND:

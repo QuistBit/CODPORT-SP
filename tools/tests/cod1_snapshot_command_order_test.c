@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../../src/qcommon/cod1_snapshot_draw.h"
 
 typedef int qboolean;
 enum { qfalse, qtrue };
@@ -20,12 +21,30 @@ static struct {
     snapshot_t *snap,*nextSnap;
     int time,latestSnapshotTime,latestSnapshotNum,thisFrameTeleport,nextFrameTeleport,demoPlayback;
 } cg;
-static struct { int gametype,serverCommandSequence; } cgs;
+static struct { int gametype,serverCommandSequence,processedSnapshotNum; } cgs;
 static struct { int integer; } cg_nopredict,cg_synchronousClients;
 static centity_t cg_entities[4];
 static snapshot_t first,second,third,*incoming;
-enum { KEEP, CLEAR_BOTH, REPLACE_CURRENT, REPLACE_NEXT };
+enum { KEEP, CLEAR_BOTH, REPLACE_CURRENT, REPLACE_NEXT, CHANGE_MAP, REUSE_SLOT };
 static int reentry,current_command,read_sequence[8],read_count,dispatch_count;
+static unsigned cg_snapshotEpoch;
+typedef int frameTraceToken_t;
+enum { FRAME_PHASE_SNAPSHOT_APPLY };
+static int applyScope,visits,restoreInTrap,paceVisits,visitsAtPace;
+static frameTraceToken_t CG_FrameTraceEnter(int phase) { assert(phase==FRAME_PHASE_SNAPSHOT_APPLY&&!applyScope); return ++applyScope; }
+static void CG_FrameTraceLeave(int token,int phase) { assert(token==1&&phase==FRAME_PHASE_SNAPSHOT_APPLY&&applyScope==1);--applyScope; }
+static int trap_SnapshotPartial(void) {
+    assert(!applyScope && cg.snap && cg.nextSnap && cg.snap!=cg.nextSnap && cgs.serverCommandSequence==22);
+    ++visits;
+    if(restoreInTrap==1){++cg_snapshotEpoch;cg.snap=&third;cg.nextSnap=NULL;}
+    return restoreInTrap==2 ? -1 : 0;
+}
+static int trap_SnapshotPace(void) {
+    assert(!applyScope);
+    visitsAtPace = visits;
+    ++paceVisits;
+    return 0;
+}
 static int popup_count,paused,solids,converted,transitions,setup_at_popup;
 static qboolean CG_SetNextSnap(snapshot_t *snap);
 
@@ -61,6 +80,8 @@ static void trap_UI_Popup(const char *name) {
     case CLEAR_BOTH: cg.snap=NULL; cg.nextSnap=NULL; break;
     case REPLACE_CURRENT: cg.snap=&third; break;
     case REPLACE_NEXT: assert(CG_SetNextSnap(&third)); break;
+    case CHANGE_MAP: ++cg_snapshotEpoch; break;
+    case REUSE_SLOT: ++cgs.processedSnapshotNum; break;
     }
 }
 #include "cg_cod1_mission_transition.inc"
@@ -133,6 +154,31 @@ static void reentrant(int mode) {
 }
 int main(void) {
     sp_pause(); multiplayer(); reentrant(CLEAR_BOTH); reentrant(REPLACE_CURRENT); reentrant(REPLACE_NEXT);
+    setup(GT_SINGLE_PLAYER,KEEP);
+    assert(CG_ApplyFrameSnapshots(qfalse)&&!visits&&popup_count==1);
+    assert(CG_ApplyFrameSnapshots(qtrue)&&visits==1);
+    restoreInTrap=1;assert(!CG_ApplyFrameSnapshots(qtrue)&&visits==2);restoreInTrap=0;
+    setup(GT_SINGLE_PLAYER,KEEP);incoming=NULL;
+    assert(CG_ApplyFrameSnapshots(qtrue)&&visits==2);
+    setup(GT_SINGLE_PLAYER,CHANGE_MAP);
+    assert(!CG_ApplyFrameSnapshots(qtrue)&&visits==2);
+    setup(GT_SINGLE_PLAYER,REPLACE_NEXT);
+    assert(!CG_ApplyFrameSnapshots(qtrue)&&visits==2);
+    setup(GT_SINGLE_PLAYER,REUSE_SLOT);
+    assert(!CG_ApplyFrameSnapshots(qtrue)&&visits==2);
+    setup(GT_OTHER,KEEP);assert(CG_ApplyFrameSnapshots(qtrue)&&visits==2);
+    setup(GT_SINGLE_PLAYER,KEEP);restoreInTrap=2;
+    assert(!CG_ApplyFrameSnapshots(qtrue)&&visits==3);
+    setup(GT_SINGLE_PLAYER,KEEP);restoreInTrap=0;
+    assert(CG_ApplyFrameSnapshots(C1_DRAW_DEFERRED_PACE) && visits==4 && paceVisits==1 && visitsAtPace==4);
+    setup(GT_SINGLE_PLAYER,KEEP);incoming=NULL;
+    assert(CG_ApplyFrameSnapshots(C1_DRAW_DEFERRED_PACE) && visits==4 && paceVisits==2);
+    setup(GT_SINGLE_PLAYER,CHANGE_MAP);
+    assert(!CG_ApplyFrameSnapshots(C1_DRAW_DEFERRED_PACE) && visits==4 && paceVisits==2);
+    setup(GT_SINGLE_PLAYER,KEEP);restoreInTrap=2;
+    assert(!CG_ApplyFrameSnapshots(C1_DRAW_DEFERRED_PACE) && visits==5 && paceVisits==2);
     puts("snapshot reliable order: SP next, pause/resume, exactly once, MP transition, 3 reentrant cases passed");
+    puts("CG partial: context after reliable, missing B, outer permission, MP and epoch/pointer replacement passed");
+    puts("CG deferred pace: distinct B -> partial then pace; absent B -> pace; stale -> host fallback passed");
     return 0;
 }

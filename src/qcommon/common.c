@@ -2450,23 +2450,41 @@ static void Com_WaitForLocalDraw( unsigned lastEnd, int delay ) {
 static struct {
     unsigned previousEnd, clientStart, waited;
     int delay, serverAtStart;
+    qboolean deferred;
 } comDrawPace;
+
+static int Com_LocalDrawDelay(unsigned now) {
+    int clientWork = (int)(now - comDrawPace.clientStart) -
+                     (SV_FrameSliceDrainMsec() - comDrawPace.serverAtStart);
+    return comDrawPace.delay + (clientWork > 0 ? clientWork : 0);
+}
+
+/* Keep the same presentation deadline when the snapshot draw services the wait. */
+qboolean Com_DeferLocalDrawPace(void) {
+    if (comDrawPace.delay <= 0) return qfalse;
+    if (comDrawPace.deferred) return qtrue;
+    comDrawPace.delay = Com_LocalDrawDelay((unsigned)Sys_Milliseconds());
+    comDrawPace.deferred = qtrue;
+    return qtrue;
+}
 
 void Com_PaceLocalDraw(void) {
     frameTraceToken_t trace;
-    unsigned now, before;
-    int clientWork;
+    unsigned before;
+    int delay;
     if (comDrawPace.delay <= 0) return;
-    now = (unsigned)Sys_Milliseconds();
-    clientWork = (int)(now - comDrawPace.clientStart) -
-                 (SV_FrameSliceDrainMsec() - comDrawPace.serverAtStart);
-    if (clientWork < 0) clientWork = 0;
-    before = now;
+    before = (unsigned)Sys_Milliseconds();
+    delay = comDrawPace.deferred ? comDrawPace.delay : Com_LocalDrawDelay(before);
+    comDrawPace.deferred = qfalse;
     trace = CL_FrameTraceEnter(FRAME_PHASE_DRAW_WAIT);
-    Com_WaitForLocalDraw(comDrawPace.previousEnd, comDrawPace.delay + clientWork);
+    Com_WaitForLocalDraw(comDrawPace.previousEnd, delay);
     CL_FrameTraceLeave(trace, FRAME_PHASE_DRAW_WAIT);
     comDrawPace.waited = (unsigned)Sys_Milliseconds() - before;
     comDrawPace.delay = 0;
+}
+
+void Com_FinishDeferredDrawPace(void) {
+    if (comDrawPace.deferred) Com_PaceLocalDraw();
 }
 
 /*

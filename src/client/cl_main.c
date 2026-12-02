@@ -29,6 +29,7 @@ If you have questions concerning this license or the applicable additional terms
 // cl_main.c  -- client main loop
 
 #include "client.h"
+#include "cl_cod1_snapshot_slice.h"
 #include "../qcommon/cod1_load_profile.h"
 #include <limits.h>
 #include "cl_r241_frame_trace.inc"
@@ -1965,6 +1966,7 @@ CL_Frame
 ==================
 */
 void CL_Frame( int msec ) {
+    int snapshotDrawMode;
 
 	if ( !com_cl_running->integer ) {
 		return;
@@ -2030,16 +2032,17 @@ void CL_Frame( int msec ) {
 	CL_SetCGameTime();
 
 	// update the screen
-    /* Spend the local render opportunity on the current GAME cursor. The
-     * following scene still uses the last complete server snapshot. */
-    {
+    /* Older CG modules consume the offer here. A negotiated main draw can
+     * consume it after reliable commands and a distinct next snapshot. */
+    snapshotDrawMode = CL_SnapshotDrawMode();
+    if (snapshotDrawMode == C1_DRAW_RAW) {
         frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_SERVER);
         SV_RunClientFrameSlice();
         CL_FrameTraceLeave(trace, FRAME_PHASE_SERVER);
     }
-    Com_PaceLocalDraw();
+    if (snapshotDrawMode != C1_DRAW_DEFERRED_PACE) Com_PaceLocalDraw();
     CL_FrameTraceBeforeDraw();
-	SCR_UpdateScreen();
+	SCR_UpdateFrameScreen(snapshotDrawMode);
 
 	// Ridah, don't update if we're doing a quick reload
 //	if (Cvar_VariableIntegerValue("savegame_loading") != 2) {

@@ -1866,7 +1866,8 @@ void CG_ZoomIn_f( void );
 void CG_ZoomOut_f( void );
 void CG_ZoomUp_f( void );
 
-void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demoPlayback );
+void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demoPlayback,
+                         int drawMode );
 
 void CG_Concussive( centity_t *cent );
 //
@@ -2266,7 +2267,8 @@ void CG_RumbleEfx( float pitch, float yaw );
 //
 // cg_snapshot.c
 //
-void CG_ProcessSnapshots( void );
+qboolean CG_ProcessSnapshots( void );
+extern unsigned cg_snapshotEpoch;
 
 //
 // cg_info.c
@@ -2331,6 +2333,8 @@ void        trap_Endgame( void );   //----(SA)	added
 // milliseconds should only be used for performance tuning, never
 // for anything game related.  Get time from the CG_DrawActiveFrame parameter
 int         trap_Milliseconds( void );
+int trap_SnapshotPartial( void );
+int trap_SnapshotPace( void );
 
 // console variable interaction
 void        trap_Cvar_Register( vmCvar_t *vmCvar, const char *varName, const char *defaultValue, int flags );
