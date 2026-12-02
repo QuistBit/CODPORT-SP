@@ -1,30 +1,34 @@
 # Состояние автономной работы GAME
 
-| Поле | Состояние на 2 декабря 2026 года |
+| Поле | Состояние на 3 декабря 2026 года |
 |---|---|
 | Рабочая копия | `C:\Users\Administrator\Documents\Codex\CODPORT-SP-native-game-runtime` |
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `ad2b52c11b9af227a3e5efd0517ae11d27f92065` |
-| Итерация | `0010` |
-| Этап | P6, original-resource integration завершена |
-| Текущая подзадача | NGR-0604 DONE, E0012 ACCEPTED_INTEGRATION |
-| Проверки текущего опыта | 80 positive native runs, восемь negative checks, strict dependency provenance и cleanup шести private directories PASS |
-| Производственное состояние | Принятая версия `ad2b52c`, существующая сборка src-tree `71dd23a5739b0fa92ab70769e419c9c3cc7c20d4` |
+| Последний принятый коммит до итерации | `0398466138b0784ed67fa76796e18c5729fd821a` |
+| Итерация | `0011` |
+| Этап | P1/P3/P6, конечный FACE resource-entry baseline принят |
+| Текущая подзадача | NGR-0104 IN_PROGRESS, E0013 ACCEPTED_BASELINE, E0014 TODO |
+| Проверки текущего опыта | 468 cases в четырёх canonical раундах, quiet и x86 ASan PASS, central 15 suites/16 runs PASS, 32 baseline-процесса PASS |
+| Производственное состояние | Принятая версия `0398466`, существующая сборка src-tree `71dd23a5739b0fa92ab70769e419c9c3cc7c20d4` |
 | Автоматизация | `codport-sp-game`, активна каждые 30 минут в этом чате |
 
 Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
 
 **Текущая работа**
 
-E0012 принят как интеграция existing original-resource witness/group suites в central driver через явный `--main`. Report schema 2 сохраняет 13 default suites без assets и выбирает 15 при Main. Фактические witness/provider markers, resource identity и прежние bitwise/phase checks прошли. Выполнены 64 native runs на 15 suites в четырёх раундах, 14 на прежних 13 suites без assets и два resource runs под Python `-O`. Итого 80 positive native runs, два preparation `--names` отдельно. [Итог](evidence/iteration-0010/validation-summary.json) · [Central report](evidence/iteration-0010/components.json)
+E0013 принят как конечный baseline actual `ActorFaceTagRead/Resource` под actual Current/Fence с original Foley composition, четыре models, восемь model/parts, 104 bones и TAG_EYE 77. Исполнены C1AD14_Create/cache/staging/free и управляемые FS callbacks с mutation/unwind/retry cases. 468 cases прошли в четырёх canonical процессах, одном quiet и одном x86 ASan с пустым stderr. Canonical/ASan accounting подтверждает 4989 allocations и frees, final live 0. Прежние 15 central suites дали ещё 16 functional runs. [Итог](evidence/iteration-0011/validation-summary.json) · [Компонент](evidence/iteration-0011/resource-components.json)
 
-Восемь negative checks PASS, включая actual native exit0 synthetic-only без witness marker, corrupt resource SHA refusal под `-O` и отсутствующий compiler dependency manifest. Все шесть private input directories удалены, failed reports/logs сохранены. Retained provenance содержит 32 compiled binary records, 20 emitted dependency manifests, из них шесть resource, 26 generator manifests и 126 raw log pairs. Обязательный read-only `verify_native_game_resource_manifest.py` проверяет compiler provenance отдельно от functional acceptance. [Protocol и cleanup](evidence/iteration-0010/protocol-checks.json) · [Dependency gate](evidence/iteration-0010/resource-dependency-checks.json) · [Manifest](evidence/iteration-0010/input-manifest.json)
+32 quiet baseline-процесса, восемь повторов warm/cold при 1/32 owners, выполнили 3206400 queries. Медианы CPU мкс/operation — warm 9,1015625/7,734375 и cold 3847,65625/3945,3125. Область включает fixture call-template copy, stdio FS, actual resource/reset/fences. Все owners используют одну composition/cache, вывод о linear scaling и полном Matrix/tick не делается. Четыре calibration и четыре counted процесса учтены отдельно. [Методика](BENCHMARKS.md) · [Baseline](evidence/iteration-0011/baseline.json)
 
 E0007 сохраняет решение REJECTED и восстановленный production. Повтор подхода требует новых значимых доказательств. История и выборки доступны в [решении](evidence/iteration-0005/decision.json) и [журнале опытов](EXPERIMENTS.md).
 
-Следующий точный шаг — P1/NGR-0104, actual `ActorFaceTagRead/Resource` под принятыми Current/Fence с original Foley composition, четыре models, восемь model/parts, 104 bones и TAG_EYE 77. Проверить cold/cache-hit и owner/generation/input/resource/map-reset mutations после FS open/read/close, отказ без stale publication/leak и корректный retry после unwind. Production C1AD14_Create/cache сохраняется, неисполненные clock/Session readiness явно задать fixtures. Затем separate counted/quiet baseline, без production-кандидата до lifetime/reentry proof. [Точный план](evidence/iteration-0010/next-face-resource-replay.md)
+Следующий точный шаг — E0014 в NGR-0104, проверить отдельный production-кандидат удаления только duplicate private `C1FActorTagCall.composition` и присваивания. Читать собственный immutable `actorBefore.modelComposition`, сохранить owned cache-slot key, полный key compare и все fences. Размер поля 2052 байта, actual sizeof/alignment и allocation bytes измерить компилятором. До решения нужны control/candidate 468 cases, owner/central regressions, quiet/ASan, полная сборка и сравнимые A/B B/A warm/cold при 1/32 owners. Кандидат в итерации 0011 не вносился, ускорение не доказано. [Доказательство и план](evidence/iteration-0011/next-candidate.md)
+
+Actual wrong x86 EXE с exit0 отказал из-за отсутствующего benchmark receipt, partial failed report сохранён. Все девять private directories удалены. Provenance содержит 18 binary records, 12 dependency manifests, 25 generator manifests и 83 raw log pairs. Strict Source/Includes/hash checks и прежний resource verifier для двух builds PASS. [Protocol](evidence/iteration-0011/protocol-checks.json) · [Manifest](evidence/iteration-0011/input-manifest.json) · [Граница](evidence/iteration-0011/face-resource-boundaries.md)
+
+E0012/NGR-0604 принят. Central resource integration дала 80 positive native runs и восемь negative checks, шесть private directories удалены. Strict compiler provenance gate прошёл отдельно от functional acceptance. Эти доказательства, default 13/resource 15 suites и accepted resource identities сохраняются. [Итог](evidence/iteration-0010/validation-summary.json) · [Protocol](evidence/iteration-0010/protocol-checks.json) · [Dependency gate](evidence/iteration-0010/resource-dependency-checks.json)
 
 Итерация 0009 приняла E0011 только для bounded GRAPH, receipt 1, nodes 199, links 2234, BeginRefs 20 и pre-continue target_status 2. Продолжение отказало в maps/_load на строке 51, конкретный operand не установлен. Session не started, post-check отсутствует, frame-smoothing receipt `opened=0` не исключает startup settling GAME_RUN_FRAME. Семь protocol cases и реальный watchdog PASS. Полный активный тик не подтверждён. [Результат](evidence/iteration-0009/graph-probe.json) · [Protocol](evidence/iteration-0009/protocol-checks.json) · [Provenance](evidence/iteration-0009/input-manifest.json)
 
@@ -44,6 +48,6 @@ E0004 проверял реальные GETEYE adapters при явно отме
 
 Полный campaign headless остаётся BLOCKED по server startup/player lifecycle. Обычный campaign owner отклоняет dedicated, продолжение startup ожидает локального игрока. Bounded GRAPH публикация подтверждена отдельно от отказавшего продолжения и полного campaign. Pose probe BLOCKED по отсутствующему r236 script. Доступность оригинальных ресурсов учитывается отдельно от этих blockers.
 
-Итерация 0009 опубликована в `ad2b52c11b9af227a3e5efd0517ae11d27f92065`. Итерация 0010 завершила E0012/NGR-0604. Production diff пустой, numeric C sources не менялись, полная GAME сборка src-tree 71dd23 переиспользована. Нового ASan не запускали, original ASan E0010 сохраняется отдельно. Direct-child CPU/wall/memory — функциональные diagnostics, новая performance-оценка и полный GAME acceptance отсутствуют. SHA публикации определяется вершиной Git собственной ветки.
+Итерация 0010 опубликована в `0398466138b0784ed67fa76796e18c5729fd821a`. Итерация 0011 завершила E0013 конечной baseline-приёмкой. Измерения относятся к 2 декабря UTC, текущее состояние — 3 декабря по местному времени. Production diff пустой, полная сборка src-tree 71dd23 переиспользована. Новое ускорение и полный GAME acceptance отсутствуют. SHA публикации определяется вершиной Git собственной ветки.
 
 Публикуемый SHA определяется по Git после отправки собственной ветки. Для публикации доступен GitHub connector с `force:false` и `expected_sha`, проверкой идентичности дерева, fetch и soft sync.

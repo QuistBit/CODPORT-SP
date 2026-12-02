@@ -160,7 +160,7 @@ def prepare_resources(suite, main, executable, logs, report, measure, api):
                 raise RuntimeError("Original group --names failed; see retained resource-names logs")
             names = Path(names_run["stdout"]).read_text(encoding="utf-8").splitlines()
             receipt["resources"].extend(extract_clips(directory, main, names, expected["clips"]))
-        elif suite != "dobj-bone-witness":
+        elif suite not in ("dobj-bone-witness", "actor-face-resource"):
             raise ValueError(f"Not an original-resource suite: {suite}")
         receipt["status"] = "prepared"
         yield {"cwd": directory, "arguments": ["--witness"] if suite == "dobj-bone-witness" else []}

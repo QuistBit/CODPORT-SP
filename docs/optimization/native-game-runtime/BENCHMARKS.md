@@ -358,3 +358,26 @@ python tools/tests/verify_native_game_resource_manifest.py build/native-game-run
 ```
 
 Production diff пустой, полная GAME сборка src-tree 71dd23 переиспользована. Новый ASan не запускали, original ASan E0010 остаётся отдельным результатом. Следующий P1 scope — actual ActorFaceTagRead/Resource под Current/Fence с original Foley inputs и FS mutation/unwind, затем отдельный counted/quiet baseline. [Следующий план](evidence/iteration-0010/next-face-resource-replay.md)
+
+## Итерация 0011 — FACE resource-entry replay
+
+E0013 ACCEPTED_BASELINE на версии `0398466138b0784ed67fa76796e18c5729fd821a`, принятая production src-tree `71dd23a5739b0fa92ab70769e419c9c3cc7c20d4`. Конечный scope — actual ActorFaceTagRead/Resource, Current/Fence и C1AD14_Create/cache/staging/free на original Foley composition. FS callbacks контролируются, actual resource bytes и retained hashes сохраняют принятый вход. Readiness/clock/Session и прочие невыполненные leaves явно fixtures. [Граница](evidence/iteration-0011/face-resource-boundaries.md)
+
+468 cases прошли в четырёх canonical процессах, одном quiet и одном x86 ASan с пустым stderr. Canonical/ASan accounting даёт 4989 allocations/frees, final live 0. Прежние 15 central suites дали 16 functional runs. [Компонент](evidence/iteration-0011/resource-components.json) · [Central](evidence/iteration-0011/existing-components.json)
+
+Финальная quiet серия содержит 32 процесса, восемь повторов четырёх cells, warm N 200000 и cold N 400, всего 3206400 queries. Минимальный process CPU 1,4375 с. Отдельно сохранены четыре calibration процесса с warm 200000/cold 2000 и четыре counted процесса N 10. Измерения относятся к 2 декабря UTC, итоговое состояние — к 3 декабря местного времени. [Baseline](evidence/iteration-0011/baseline.json) · [Calibration](evidence/iteration-0011/calibration.json)
+
+| Режим | Owners | CPU мкс/operation | Wall мкс/operation | Peak working set байт |
+|---|---|---|---|---|
+| warm | 1 | 9,1015625 | 9,37870625 | 9666560 |
+| warm | 32 | 7,734375 | 7,7782495 | 14139392 |
+| cold | 1 | 3847,65625 | 3926,58012497 | 9736192 |
+| cold | 32 | 3945,3125 | 4010,27 | 14209024 |
+
+CPU/wall охватывают fixture full-call template copy, stdio FS, actual resource/reset/fences, warm prefill и final cache Reset в whole-child measurement. Все owners используют одну composition/cache. Это не full Matrix/sampler/tick, не evidence linear scaling и не control/candidate performance-опыт. Quiet hot loop не включает observation writes и poison, counted процессы с final baseline не смешиваются.
+
+При N 10 warm даёт allocations/frees 10/10, 197360 allocated bytes, FS/Create 0, current callbacks 20. Cold даёт allocations/frees 160/153, 6208170 allocated bytes, по 80 open/read/close, Create 10 и current callbacks 270. Последний cache удерживает семь allocations до final Reset вне observation window. Benchmark allocation tracking выключен, tracked_live 0 из этого receipt не заменяет canonical/ASan leak proof. Layout actual call 19736, cache entry 64344, models 4, bones 104, tag 77. [Counts](evidence/iteration-0011/counts.json)
+
+Driver отказал actual wrong x86 EXE с exit0 без benchmark receipt, сохранил partial failed report и cleanup. Все девять private directories удалены. Strict Source/Includes/hash collector и existing resource verifier двух builds прошли. Сохранены 18 binary records, 12 dependency manifests, 25 generator manifests и 83 raw log pairs. [Protocol](evidence/iteration-0011/protocol-checks.json) · [Manifest](evidence/iteration-0011/input-manifest.json) · [Logs](evidence/iteration-0011/component-logs.json)
+
+Production diff пустой, полная GAME сборка переиспользована. E0014 ещё не выполнялся. Следующий отдельный кандидат удаляет только duplicate private 2052-byte composition и читает actorBefore snapshot, сохраняя owned cache key и fences. Control/candidate sizeof/allocation, 468 cases/quiet/ASan, owner/central regressions, полная сборка и paired A/B B/A нужны до решения. Изменение размера call меняет и synthetic template-copy стоимость, поэтому будущий вывод останется ограничен этой component seam. [Команды воспроизведения](evidence/iteration-0011/REPRODUCE.md) · [План E0014](evidence/iteration-0011/next-candidate.md)

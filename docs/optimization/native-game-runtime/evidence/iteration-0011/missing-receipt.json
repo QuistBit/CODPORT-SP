@@ -1,0 +1,138 @@
+{
+  "status": "failed",
+  "source_parent": "0398466138b0784ed67fa76796e18c5729fd821a",
+  "driver_sha256": "4aa74cbc4e9b71c54e780621c98bc48f3771da5d64a3d226e7a1b8da0c52daae",
+  "binary": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0011\\existing-components\\dobj-bone-query\\dobj-bone-query.exe",
+  "binary_sha256": "6b93fd998ae1cefff5e9261e748a6a246e932e885f84de18ceefc1f3a1794f8e",
+  "counted": false,
+  "environment": {
+    "os": "Windows-2025Server-10.0.26100-SP0",
+    "cpu": "Intel64 Family 15 Model 6 Stepping 1, GenuineIntel"
+  },
+  "scope": "whole direct child; actual Read/Resource/Reset/cleanup and pre/post Fence plus fixture call-template copy and stdio FS; no sampler, public tag query or full GAME tick",
+  "comparison": "single source, different warm/cold workloads; no performance candidate or A/B acceleration claim",
+  "steps": [],
+  "runs": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0011\\existing-components\\dobj-bone-query\\dobj-bone-query.exe",
+        "benchmark",
+        "10",
+        "warm",
+        "1"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-resources-niunt7v7",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0011\\missing-receipt",
+      "exit_code": 0,
+      "wall_seconds": 0.03003509994596243,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 0.0,
+      "peak_working_set_bytes": 5226496,
+      "peak_pagefile_bytes": 1404928,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0011\\missing-receipt\\run-01-warm-1.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0011\\missing-receipt\\run-01-warm-1.stderr.log",
+      "round": 1,
+      "mode": "warm",
+      "actors": 1,
+      "queries": 10
+    }
+  ],
+  "resource_inputs": [
+    {
+      "suite": "actor-face-resource",
+      "main": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main",
+      "status": "failed",
+      "working_directory": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-resources-niunt7v7",
+      "retained_log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0011\\missing-receipt",
+      "commercial_bytes_in_build_directory": false,
+      "temporary_assets_removed": true,
+      "helper_sha256": "a935ed5f40450370feee836ac1927b0c64d72fb89be65ecc7e3137623a9afdd4",
+      "extract_runner_sha256": "58a4937d2ee374cb01d92bf3aa7a29eec4b5141d6faa1f46c6e4a8b0bdda5878",
+      "resources": [
+        {
+          "file": "0.model",
+          "path": "xmodel/character_foley",
+          "archive": "pak0.pk3",
+          "sha256": "dee958f4a1c218d66e3d4156f78182484df50bc65af7a9978d29f17bbe3e3c70",
+          "bytes": 1049
+        },
+        {
+          "file": "1.model",
+          "path": "xmodel/head_foley",
+          "archive": "pak0.pk3",
+          "sha256": "0e40c53648525a5cace5992d4b503b799c23eef48b4e59d8a808342d5932652d",
+          "bytes": 222
+        },
+        {
+          "file": "2.model",
+          "path": "xmodel/gear_US_helmet_scrim",
+          "archive": "pak0.pk3",
+          "sha256": "db8f00a4578f2b0107a834e10295779e757659def5964bbcbdff3e56d0b96659",
+          "bytes": 112
+        },
+        {
+          "file": "3.model",
+          "path": "xmodel/gear_US_Foley",
+          "archive": "pak0.pk3",
+          "sha256": "9e5e9e273c3dbe247c017e9669f02b17e6b4671e3c930fce5d336846bf79b427",
+          "bytes": 262
+        },
+        {
+          "file": "0.parts",
+          "path": "xmodelparts/Foley1",
+          "archive": "pak0.pk3",
+          "sha256": "abbb94cd23585e2899ed19c69789ed792a553c7e2444176eb3f9d6474dcb2487",
+          "bytes": 4342
+        },
+        {
+          "file": "1.parts",
+          "path": "xmodelparts/FoleyHead1",
+          "archive": "pak0.pk3",
+          "sha256": "bc5fc9e45151d53ea135e7355163cac4548489dcd2c04576aa93279e8c285012",
+          "bytes": 1287
+        },
+        {
+          "file": "2.parts",
+          "path": "xmodelparts/gear_US_helmet1",
+          "archive": "pak0.pk3",
+          "sha256": "fbbeae32b932e03d0936f31c2f16a5991f2d7ef68039008f5b69b41d23ac4c36",
+          "bytes": 42
+        },
+        {
+          "file": "3.parts",
+          "path": "xmodelparts/gear_US_Foley1",
+          "archive": "pak0.pk3",
+          "sha256": "b4130fffb4a94aba105afe904e479b717e73114aa0aacf0df21f03a35c59053e",
+          "bytes": 337
+        }
+      ],
+      "receipt_sources": [
+        {
+          "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0008\\original-resources.json",
+          "sha256": "f6c0126a6f0c926d8e04bb9f25102190ee5881b2e88a859468e5e2ede02c78a4"
+        },
+        {
+          "path": "docs\\optimization\\evidence\\native-actor-runtime\\stage-2b\\paired\\cost\\replay.json",
+          "sha256": "ad188748fc529864847d97c9ad2ff2c3eb6b8e46e5867350f06f43016075017e"
+        },
+        {
+          "path": "docs\\optimization\\evidence\\native-actor-runtime\\stage-2b\\paired\\cost\\active-witness.bin.gz",
+          "sha256": "ab86b0cf839ed5dd057a602e4af25be524d38a84f1111e1e56b4d4350dfb51de"
+        }
+      ],
+      "witness": {
+        "tick": 25000,
+        "slot": 199,
+        "generation": 228,
+        "tag": "TAG_EYE",
+        "bone": 77,
+        "bones": 104
+      },
+      "witness_sha256": "c45e57db047ed23cfa0e763431e4284db0ea2f96d2f22a4efedb8f5e3a3d2b9a",
+      "witness_bytes": 26092,
+      "error": "ValueError: Missing or ambiguous FACE_RESOURCE_BENCHMARK receipt"
+    }
+  ],
+  "error": "ValueError: Missing or ambiguous FACE_RESOURCE_BENCHMARK receipt"
+}
