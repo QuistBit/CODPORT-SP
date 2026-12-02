@@ -1,0 +1,36 @@
+{
+  "status": "passed",
+  "queries_per_cell": 64,
+  "cells": 6,
+  "per_operation": {
+    "ordinary": {
+      "allocations": 3,
+      "requested_bytes": 17496,
+      "explicit_memcpy_calls": 22,
+      "explicit_memcpy_bytes": 17776
+    },
+    "specialized": {
+      "allocations": 3,
+      "requested_bytes": 17496,
+      "explicit_memcpy_calls": 23,
+      "explicit_memcpy_bytes": 17788
+    },
+    "dense": {
+      "allocations": 6,
+      "requested_bytes": 167112,
+      "explicit_memcpy_calls": 23,
+      "explicit_memcpy_bytes": 441680,
+      "clone_pool_hits": 1,
+      "clone_requested_bytes": 124704,
+      "pre_mutator_dense_guard_rows": 2077
+    }
+  },
+  "all_modes": {
+    "goal_buffers": 3,
+    "goal_leases": 2,
+    "current_callbacks": 2,
+    "steady_imports": 0,
+    "steady_reallocations": 0
+  },
+  "limits": "requested explicit malloc/calloc/memcpy calls under scoped macros, not all compiler copies or process allocation total; final cleanup excluded counters but included process CPU; clone pool hit is not a malloc"
+}

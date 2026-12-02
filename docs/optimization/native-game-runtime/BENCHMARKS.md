@@ -403,4 +403,38 @@ Call 19736→17688, reduction 2048 байт при duplicate member 2052 из-з
 
 Полная сборка четырёх MSVC x86 модулей PASS, src-tree `5c53f3c6a396a7021f6cc498f72c7ba1f54f3ce1`, copied GAME include SHA совпал. Новый runtime bounded graph smoke сохранил receipt 1/199/2234/20 и target_status 2, original maps/_load line 51 продолжение отказало. Parent HEAD metadata в graph report отделена от runtime candidate build manifest. Полный campaign/tick не подтверждён. [Build](evidence/iteration-0012/build-manifest.json) · [Graph smoke](evidence/iteration-0012/graph-smoke.json)
 
-Strict provenance PASS, 18 candidate binary records, 12 dependency manifests, 25 generator manifests, 112 raw log records и семь удалённых private input dirs. Архив E0014 формируется после публикации с actual SOURCE_SHA без original resources/OpenAL. Следующий finite baseline — SETANIM Invoke/Core direct sparse и dense compatibility с branch/cost receipts, без повторного внедрения существующего sparse/journal. [Итог](evidence/iteration-0012/validation-summary.json) · [Manifest](evidence/iteration-0012/input-manifest.json) · [Следующий план](evidence/iteration-0012/next-setanim.md)
+Strict provenance PASS, 18 candidate binary records, 12 dependency manifests, 25 generator manifests, 112 raw log records и семь удалённых private input dirs. Архив E0014 создан с SOURCE_SHA `ae34de431fe5a97acd1528042918002853d530dd`, SHA-256 `3ac9698a747e0d30b03173eee2ef9db41c45968e7864522f29735800cabca7e6`, без original resources/OpenAL. Следующий finite baseline — SETANIM Invoke/Core direct sparse и dense compatibility с branch/cost receipts, без повторного внедрения существующего sparse/journal. [Итог](evidence/iteration-0012/validation-summary.json) · [Manifest](evidence/iteration-0012/input-manifest.json) · [Следующий план](evidence/iteration-0012/next-setanim.md)
+
+## Итерация 0013 — SETANIM transaction replay и baseline
+
+E0015 ACCEPTED_COMPONENT_BASELINE, parent `ae34de431fe5a97acd1528042918002853d530dd`, accepted production src-tree `5c53f3c6a396a7021f6cc498f72c7ba1f54f3ce1`. Actual typed Invoke→Transaction→Core, parser/GenericBuild и whole XAnim/Clone выполняются на real GAME layouts и original ATR2078/five clips. Controller/current/clock/resource/frame admission, TurretAnimationBanks и source broker functions fixtures, actual SourceEnter/positive controller authority и VM/Session/mounted/detached/full tick вне scope. Native sparse/journal уже реализованы, production-кандидата нет. [Граница](evidence/iteration-0013/setanim-transaction-boundaries.md)
+
+Final193 cases canonical×4, quiet/ASan с пустым stderr и central15/16 PASS. Финальные 36 quiet процессов, шесть повторов на каждую из шести cells, выполнили 5040000 operations. N ordinary/specialized200000, dense20000, minimum process CPU2,25 с. Шесть calibration и шесть counted процессов отдельно, их timing с final baseline не смешивается. [Итог](evidence/iteration-0013/validation-summary.json) · [Baseline](evidence/iteration-0013/baseline.json)
+
+Ранние timing reports superseded из-за fixture defect в size0 storage guard. Без production `if(!size)return0` NULL0 вызывал лишние private traversals. Fixture-only строка исправлена, старый owned benchmark child остановлен с failed report/cleanup. Старые времена не принимаются и не смешиваются с final серией, canonical/quiet/ASan/counts/protocol/calibration/baseline повторены на final binaries. Production и valid central15/16 не менялись. [Superseded](evidence/iteration-0013/superseded-fixture.json)
+
+| Режим | Owners | CPU мкс/operation | Wall мкс/operation | Peak working set байт |
+|---|---|---|---|---|
+| ordinary | 1 | 11,7578125 | 12,021633 | 10260480 |
+| ordinary | 32 | 14,5703125 | 14,71261775 | 15589376 |
+| specialized | 1 | 11,953125 | 12,12586075 | 10264576 |
+| specialized | 32 | 14,8046875 | 15,19590725 | 15585280 |
+| dense | 1 | 123,4375 | 125,93033 | 10665984 |
+| dense | 32 | 136,71875 | 138,7515225 | 15798272 |
+
+Whole-child CPU/wall включает initialization/prefill/import и final cleanup, operation counters — только warmed interval. Dense native-off control не задаёт частоту fallback в native кампании, отношение dense/direct не определяет долю каждого адаптера. Гарантированы receipts exact modes/actors/N/accepted/target1691/2078 и alternating .25/.75 checksum. Полный GSC/VM marshalling и полный SV тик не измерены.
+
+Per operation counted ordinary имеет allocations3/requested17496B, explicit memcpy22/17776B, specialized3/17496B и23/17788B, dense6/167112B и23/441680B. Dense clone pool hit1/request124704B — не дополнительный malloc, reached pre-mutator guard rows2077. Common GoalBuffers3, GoalLease2, current callbacks2, steady imports/realloc0, direct journal cell/commit1. Explicit macro memcpy не равен compiler-generated copies или физическому трафику. Final pool cleanup вне counters входит в CPU, malloc/calloc−free без realloc/pool не доказывает leak. [Формулы](evidence/iteration-0013/counter-formulas.json) · [Counts](evidence/iteration-0013/counts.json)
+
+Два native-exit0 negative cases отказали при canonical-as-quiet и functional-only-as-benchmark, failed reports/cleanup сохранены. Три asset-helper checks PASS, 12 private contexts удалены. Strict collector содержит18 binary records,12 dependency manifests,22 generator manifests и91 raw log record. Production не изменён, прежняя полная сборка/архив E0014 используются, нового release/speed claim нет. [Protocol](evidence/iteration-0013/benchmark-protocol.json) · [Asset checks](evidence/iteration-0013/asset-helper-checks.json) · [Manifest](evidence/iteration-0013/input-manifest.json)
+
+Повтор в MSVC x86 developer environment требует новых либо пустых build directories. Original bytes остаются private temporary inputs. Команды ASan и exact compiler/source dependencies сохранены в component/input manifests.
+
+```powershell
+python tools/tests/run_actor_setanim_transaction_test.py --main "C:\Program Files (x86)\Steam\steamapps\common\Call of Duty\Main" --build-dir build/setanim-repeat
+python tools/tests/run_actor_setanim_transaction_test.py --main "C:\Program Files (x86)\Steam\steamapps\common\Call of Duty\Main" --timing --build-dir build/setanim-quiet-repeat
+python tools/tests/benchmark_actor_setanim_transaction.py --binary build/setanim-repeat/actor-setanim-transaction.exe --main "C:\Program Files (x86)\Steam\steamapps\common\Call of Duty\Main" --output-dir build/setanim-counts-repeat --ordinary-queries 64 --specialized-queries 64 --dense-queries 64 --rounds 1 --counted
+python tools/tests/benchmark_actor_setanim_transaction.py --binary build/setanim-quiet-repeat/actor-setanim-transaction.exe --main "C:\Program Files (x86)\Steam\steamapps\common\Call of Duty\Main" --output-dir build/setanim-baseline-repeat --ordinary-queries 200000 --specialized-queries 200000 --dense-queries 20000 --rounds 6
+```
+
+Следующий NGR-0106 выполняет fixture-only sampled exclusive QPC-wall attribution goal/private/capture/journal/commit/current/other. Начальный период127, rotating offset и N кратное period×owners дают проверяемое owner coverage. Quiet pilot ≥1 с CPU, далее восемь AB/BA quiet/profiled пар каждой из шести cells. Predeclared median paired CPU overhead ≤+5% каждой cell, один более редкий coprime retry допустим, повторный отказ INCONCLUSIVE. Nested exclusive spans/other и unchanged stripped body обязательны, QPC не CPU. Production candidate только после устойчивого cost доказательства, три capture malloc — гипотеза. [Точный следующий план](evidence/iteration-0013/next-setanim-profile.md)
