@@ -25,7 +25,7 @@ import time
 ROOT = Path(__file__).resolve().parents[2]
 GSC = ROOT / "src/game/cod1_gsc"
 SUITES = ("gsc-compare", "gsc-value", "gsc-storage", "gsc-frame",
-          "xanim-clock", "xanim-pose", "actor-float-query")
+          "xanim-clock", "xanim-pose", "actor-float-query", "actor-eye-query")
 
 
 class MemoryCounters(ctypes.Structure):
@@ -102,6 +102,14 @@ def windows_api():
 
 
 def sources_for(suite):
+    if suite == "actor-eye-query":
+        return [ROOT / path for path in (
+            "tools/tests/actor_eye_query_test.c", "tools/tests/run_actor_eye_query_test.py",
+            "tools/tests/actor_float_query_test.c", "tools/tests/run_actor_float_query_test.py",
+            "src/game/gsc_host/g_cod1_actor_registry.inc", "src/game/gsc_host/g_cod1_entity_host.c",
+            "src/game/gsc_host/g_cod1_actor_goal.inc", "src/game/gsc_host/g_cod1_actor_look_host.inc",
+            "src/game/gsc_host/g_cod1_actor_face_tags.inc", "src/game/gsc_host/g_cod1_actor_unmounted_tags.inc",
+            "src/game/gsc_host/g_cod1_turret_actor_tags.inc", "src/qcommon/cod1_actor_tags14.h")]
     if suite == "actor-float-query":
         return [ROOT / path for path in (
             "tools/tests/actor_float_query_test.c",
@@ -151,7 +159,10 @@ def run_suites(options, compiler, report, api):
         directory.mkdir()
         executable = directory / (suite + ".exe")
         sources = sources_for(suite)
-        if suite == "actor-float-query":
+        if suite == "actor-eye-query":
+            from run_actor_eye_query_test import build_command
+            command = build_command(directory)
+        elif suite == "actor-float-query":
             from run_actor_float_query_test import build_command
             command = build_command(directory)
         else:

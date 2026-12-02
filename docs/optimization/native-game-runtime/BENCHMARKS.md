@@ -85,3 +85,40 @@ python tools/tests/benchmark_actor_float_query.py --control build/float-control-
 ```
 
 Регрессионный driver принимает `--suite actor-float-query`. Его существующие наборы и входные аргументы сохранены. Полная сборка production модулей из итерации 0001 соответствует текущим исходникам `src`, которые после опыта совпадают с принятой базой. Полное исполнение GAME тика и прохождение кампании в итерации 0002 не выполнялись.
+
+
+## Итерация 0003 — GETEYE и чтение translation из Matrix
+
+Контроль соответствует production из `ca9622eb034d59bb01b851d7ce15d2bf01ce92e8`. Кандидат изменяет только GAME `g_cod1_actor_look_host.inc`. GETEYE вызывает существующий Matrix provider и читает translation, сохраняя прежнюю проверку диапазона всех 16 элементов через integer bits и caller FP state. Standalone replay использует реальные Goal/Look/Eye функции, World adapters, MatrixAngles и DObj matrix math. Matrix services над двухкостной позой, ресурсы ENGINE, выбор часов и внешние authorities заданы fixtures.
+
+После всех компиляций выполнены 8 чередующихся пар A/B и B/A на каждом из трёх маршрутов. На процесс приходится 40 000 запросов, всего 48 процессов и 1 920 000 запросов. Инициализация fixture выполняется один раз перед горячим циклом. В timing выключены observation counters, tracing и malloc poison. Окружение VPS и MSVC x86 соответствует предыдущим сериям.
+
+| Route | Медиана CPU контроля, с | Медиана CPU кандидата, с | Медиана попарного изменения CPU | Медиана wall контроля, с | Медиана wall кандидата, с | CPU лучше/равно/хуже |
+|---|---:|---:|---:|---:|---:|---:|
+| face | 0.710938 | 0.640625 | -11.249% | 0.746976 | 0.658499 | 6/0/2 |
+| turret | 0.632812 | 0.593750 | -5.000% | 0.646006 | 0.605559 | 6/1/1 |
+| unmounted | 0.679688 | 0.617188 | -9.015% | 0.693452 | 0.633682 | 6/1/1 |
+
+CPU и wall относятся ко всему тестовому процессу с инициализацией и проверкой. Во всех трёх нагрузках медиана CPU снизилась. Из 24 пар получены 18 улучшений, 2 равенства и 4 ухудшения, вариация VPS сохраняется. Кандидат E0005 принят по компонентным критериям и устранению ненужного вычисления углов. Полная ресурсная цепочка, реальные provider ownership internals, полный GETEYE в живой сцене и полный SV тик этой серией не измеряются. [Выборки](evidence/iteration-0003/paired.json) · [Принятый патч](evidence/iteration-0003/candidate.patch)
+
+Каждый вариант прошёл четыре функциональных раунда по 834 случая, тихие бинарники отдельно прошли тот же набор. Кандидат прошёл 834 случая под MSVC AddressSanitizer x86. Проверены точный callback order, owner/deletion/reuse/reentry, отказы и сохранность output, all16 matrix cells с NaN/Inf/sNaN и границей ±1e6, signed zero, subnormal, zero/sheared basis. Девять FP-cases на трёх маршрутах сохранили CW, MXCSR и exception flags при очищенном invalid sticky bit. [Контроль](evidence/iteration-0003/components-control.json) · [Кандидат](evidence/iteration-0003/components-candidate.json) · [ASan](evidence/iteration-0003/asan.json)
+
+Count-серия сохранила одну allocation 16 504 байта и один free на запрос. Число callback и fences сохранилось — 6/5/6 для face/turret/unmounted. Преобразование углов изменилось с одного на ноль, buffer checks с 27/21/23 на 19/17/19. Это удалённые World adapter проверки owned stack arrays. Защита caller buffers, provider guards и EyeSnapshots остаётся в production path.
+
+Счётчик явных memcpy в Eye include вырос с 16 504 до 16 580 байт, поскольку 16 alias-safe integer reads и копирование translation наблюдаются отдельно, а World/provider copies находятся вне этой группы. По этому счётчику нельзя определить полный физический трафик памяти. Размер allocation сохраняется, небольшие различия process peak working set включают страницы кода и окружение. [Счётчики](evidence/iteration-0003/query-counts.json)
+
+Все четыре production модуля собраны штатным Windows x86 builder. Source subtree, production blob и SHA256, patch hash, конфигурация и бинарные хеши зафиксированы отдельно. Проверка исходного subtree позволяет сопоставить сборку с опубликованным коммитом. [Манифест сборки](evidence/iteration-0003/build-manifest.json) · [Входы компиляции](evidence/iteration-0003/input-manifest.json) · [Полные журналы](evidence/iteration-0003/component-logs.json)
+
+Воспроизводить серию следует в MSVC x86 environment на контрольной production версии и с теми же replay files. Для кандидата применить сохранённый патч в отдельной экспериментальной рабочей копии.
+
+```powershell
+git apply --reverse docs/optimization/native-game-runtime/evidence/iteration-0003/candidate.patch
+python tools/tests/run_actor_eye_query_test.py --build-dir build/eye-control
+python tools/tests/run_actor_eye_query_test.py --build-dir build/eye-control-time --timing
+git apply docs/optimization/native-game-runtime/evidence/iteration-0003/candidate.patch
+python tools/tests/run_actor_eye_query_test.py --build-dir build/eye-candidate
+python tools/tests/run_actor_eye_query_test.py --build-dir build/eye-candidate-time --timing
+python tools/tests/benchmark_actor_eye_query.py --control build/eye-control-time/actor-eye-query.exe --candidate build/eye-candidate-time/actor-eye-query.exe --iterations 40000 --rounds 8 --output-dir build/eye-paired
+```
+
+При проверке опубликованного кандидата контроль получают обратным применением patch только к его production файлу. Полный Game startup, исходные ресурсы, визуальные маршруты, save/load и переход кампании остаются интеграционными проверками.

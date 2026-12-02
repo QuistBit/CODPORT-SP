@@ -60,6 +60,49 @@
 
 **E0004. Производственный GETEYE replay**
 
-Статус TODO, следующий точный опыт NGR-0103. Продолжить существующую карту самого дорогого архивного native geteye с 1,201 мс на выборочный инструментированный тик. Проверить [ActorEyeInvoke](../../../src/game/gsc_host/g_cod1_actor_look_host.inc#L162), [ActorFaceTagCurrent](../../../src/game/gsc_host/g_cod1_actor_face_tags.inc#L102), `ActorFaceQueryBones` и `G_Cod1ActorFaceTagMatrix/World`. Использовать существующие профили и XAnim/DObj fixtures.
+Статус DONE по компонентному replay, итерация 0003, опыт NGR-0103. Использована существующая карта самого дорогого архивного native geteye с 1,201 мс на выборочный инструментированный тик, из них 0,844 мс отнесено к ownership. Профиль определяет выбор пути, его длительности включают инструментирование. [Архив geteye](../evidence/native-actor-runtime/stage-6/cost/normal-input/README.md)
 
-Подготовить replay производственного пути с синтетическими валидными позами. Сохранить owner/reentry boundaries и исходные отказы при отсутствии доступной позы. Bind-eye fallback исключён требованиями сохранения поведения. После функционального baseline измерить allocations, copies, provider resolution, CPU, wall и память. Архитектурное изменение выбирать по установленной стоимости и доступной проверяемой границе. Реализация и результаты E0004 ещё отсутствуют.
+`tools/tests/actor_eye_query_test.c` и runner переиспользуют float fixture с фактическими GAME records, исходными Goal/Look/Eye helpers, тремя производственными World wrappers, `C1AT14_MatrixAngles` и двухкостным `C1DObjWorldTag`. Центральный driver получил suite `actor-eye-query`. Matrix providers, FS/resources/clocks и внешняя VM authority явно представлены fixtures. Полная производственная resource/provider цепочка и SV тик в этом опыте не запускаются.
+
+Control и candidate E0005 прошли по четыре раунда 834 cases. Тихие бинарники отдельно прошли те же 834 cases. MSVC x86 ASan candidate прошёл 834 cases с пустым stderr, retained allocations 0. На трёх routes подтверждены битовые результаты и trace. Матрицы проверены во всех 16 ячейках на включённых ±1000000, next float за границей, NaN, sNaN и Inf. Прежние результаты zero, shear, subnormal и signed zero сохранены. Девять FP cases на трёх routes подтвердили прежнюю очистку invalid sticky, точное сохранение остальных sticky bits, CW и MXCSR. [Контроль](evidence/iteration-0003/components-control.json) · [Кандидат](evidence/iteration-0003/components-candidate.json) · [ASan](evidence/iteration-0003/asan.json) · [Журналы](evidence/iteration-0003/component-logs.json)
+
+Функциональная приёмка ограничена production ActorEyeInvoke и adapters при отмеченных fixtures. Полный GETEYE provider/ownership baseline выделен в NGR-0104. Bind-eye fallback исключён требованиями сохранения поведения.
+
+
+**E0005. GETEYE через существующую матрицу тега**
+
+Статус ACCEPTED по компонентным критериям и полной сборке, итерация 0003. Функциональный replay E0004 завершён. Гипотеза состоит в том, что ActorEyeInvoke оплачивает World adapter и преобразование углов, хотя публикует только translation. Существующий ActorLookTagMatrix выбирает те же scripted, mounted и unmounted providers с прежними fences. Во всех World wrappers положение копируется из matrix[12..14].
+
+Кандидат добавляет private `ActorEyeMatrixOrigin` в `g_cod1_actor_look_host.inc`. Integer gate проверяет IEEE32 magnitude bits всех 16 ячеек не выше `0x49742400`, что сохраняет включённый диапазон ±1000000 и отказ для next float, NaN и Inf. Translation копируется из ячеек 12–14. ActorEyeInvoke вызывает существующий ActorLookTagMatrix с прежним выбором providers и fences. ActorLookPreparePose, EyeSnapshots, caller FP state, финальные range/output guards сохраняются. Проверки World adapters на локальных выходных буферах были избыточны для принадлежащей текущему вызову stack-памяти. Provider pose calculators, общие заголовки, ABI и клиентские области кандидатом не меняются. [Патч](evidence/iteration-0003/candidate.patch)
+
+Функциональная часть приёмки PASS по E0004. Для face, turret и unmounted routes завершены по восемь тихих пар A/B и B/A с 40000 queries на процесс, всего 48 child-run и 1920000 queries. `benchmark_actor_eye_query.py` использует Windows API общего driver. CPU user/kernel, wall, peak working set и peak pagefile измерены отдельно. Контроль и кандидат используют одни входы и providers, observation counters выключены. [Парные данные](evidence/iteration-0003/paired.json) · [Счётчики](evidence/iteration-0003/query-counts.json) · [Manifest](evidence/iteration-0003/input-manifest.json)
+
+| Route | CPU control, медиана с | CPU candidate, медиана с | Медиана попарного CPU изменения | Wall control, медиана с | Wall candidate, медиана с | CPU победы/равенства/проигрыши |
+|---|---|---|---|---|---|---|
+| face | 0,7109375 | 0,640625 | −11,248736% | 0,746975750 | 0,658498950 | 6/0/2 |
+| turret | 0,6328125 | 0,59375 | −5% | 0,646005800 | 0,605558550 | 6/1/1 |
+| unmounted | 0,6796875 | 0,6171875 | −9,015152% | 0,693451550 | 0,633681850 | 6/1/1 |
+
+Победа означает меньший CPU candidate в отдельной паре. Проценты вычислены попарно, таблица сохраняет и абсолютные медианы. Не во всех парах выиграл кандидат, медиана CPU уменьшилась на каждом маршруте. Результат учитывает вариацию VPS и относится к указанным workload.
+
+Медиана peak working set control равна 9502720 байтам для всех routes, candidate — 9488384, 9484288 и 9488384 байтам соответственно. Размер allocation EyeSnapshot сохраняется равным 16504 байтам, call context 104 байта, generic record 184 байта. Различие process working set не свидетельствует об уменьшении этих структур.
+
+| Route | Buffer checks control/candidate | Scope checks обоих вариантов | Lease checks обоих вариантов | External fences/current callbacks |
+|---|---|---|---|---|
+| face | 27/19 | 15 | 17 | 6/6 |
+| turret | 21/17 | 13 | 15 | 5/5 |
+| unmounted | 23/19 | 15 | 17 | 6/6 |
+
+На запрос обоих вариантов приходится одно allocation и одно free размером 16504 байта, один matrix call. Преобразования углов сокращены с одного до нуля. Снятые buffer checks относятся к принадлежащим текущему вызову локальным World adapter buffers, реальные caller/provider guards сохранены.
+
+Счётчик `QueryCopy` изменился с 16504 до 16580 байт. Он включает новые 64 байта integer bit loads и 12 байт translation, а World copy и внутренние provider copies за его границей. Для суммарной стоимости копирования требуется общая область измерения, текущие числа характеризуют отмеченные сайты. [Счётчики по маршрутам](evidence/iteration-0003/query-counts.json)
+
+Решение E0005 — ACCEPTED по компонентным критериям и полной сборке. Прежние результаты, отказы, callback/FP/range boundaries подтверждены, преобразование неиспользуемых углов исключено, попарная медиана CPU уменьшилась на всех трёх routes. Производственное изменение ограничено private helper и использованием существующего matrix adapter в `g_cod1_actor_look_host.inc`. Полная сборка `WolfSP.exe`, GAME, CGAME и UI завершилась PASS. Источник сборки — parent `ca9622eb034d59bb01b851d7ce15d2bf01ce92e8` с принятым патчем E0005, src-tree `71dd23a5739b0fa92ab70769e419c9c3cc7c20d4`. [Манифест сборки и бинарников](evidence/iteration-0003/build-manifest.json)
+
+Результат ограничен адаптерным workload с явно отмеченными fixtures. Полный ресурсный путь, реальные внутренние provider ownership операции, игровой маршрут и полный активный SV тик остаются отдельными проверками. Для игровой приёмки использовать реальные ресурсы и все три routes с прежними flags, callbacks и events.
+
+**E0006. GETEYE provider и ownership baseline**
+
+Статус TODO, задача NGR-0104. Продолжить имеющуюся карту `ActorFaceTagCurrent`, `ActorFaceQueryBones` и `ActorGroupQueryBones`. Использовать существующие `run_dobj_bone_query_test.py` и `run_dobj_group_provider_test.py`, синтетические валидные позы и архивный профиль. Архив geteye включает 0,844 мс ownership внутри 1,201 мс обработчика, поэтому адаптерная приёмка E0004 не исчерпывает его производственную стоимость.
+
+Следующий шаг — подготовить replay реальной provider/resource цепочки с owner/reentry, callbacks и исходными отказами, сохранить baseline allocations, copies, provider resolution, CPU/wall и память. Более крупные изменения P3 выбирать после измерения этой границы и подтверждения владения. Реализация и результаты E0006 отсутствуют.

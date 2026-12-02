@@ -1,0 +1,263 @@
+{
+  "scope": "explicit GAME Eye caller wrappers and Goal/Look observers with fixture Matrix services; provider-internal ownership and all resource operations are excluded",
+  "records": [
+    {
+      "variant": "control",
+      "route": "face",
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0003\\components-control\\actor-eye-query\\actor-eye-query.exe",
+        "benchmark",
+        "1",
+        "face"
+      ],
+      "exit_code": 0,
+      "stdout": "EYE_LAYOUT {\"snapshot\":16504,\"actor\":13376,\"entity\":3128,\"call\":104,\"generic_record\":184}\nEYE_BENCHMARK {\"iterations\":1,\"route\":0,\"checksum\":3260416000}\nEYE_COUNTERS {\"allocations\":1,\"frees\":1,\"allocated_bytes\":16504,\"live\":0,\"memcpy_bytes\":16504,\"scope_checks\":15,\"fences\":6,\"buffer_checks\":27,\"lease_checks\":17,\"current_callbacks\":6,\"face_matrix\":1,\"turret_matrix\":0,\"unmounted_matrix\":0,\"angle_conversions\":1,\"prepare_calls\":0,\"fallback_calls\":0}\n",
+      "stderr": "",
+      "eye_layout": {
+        "snapshot": 16504,
+        "actor": 13376,
+        "entity": 3128,
+        "call": 104,
+        "generic_record": 184
+      },
+      "eye_benchmark": {
+        "iterations": 1,
+        "route": 0,
+        "checksum": 3260416000
+      },
+      "eye_counters": {
+        "allocations": 1,
+        "frees": 1,
+        "allocated_bytes": 16504,
+        "live": 0,
+        "memcpy_bytes": 16504,
+        "scope_checks": 15,
+        "fences": 6,
+        "buffer_checks": 27,
+        "lease_checks": 17,
+        "current_callbacks": 6,
+        "face_matrix": 1,
+        "turret_matrix": 0,
+        "unmounted_matrix": 0,
+        "angle_conversions": 1,
+        "prepare_calls": 0,
+        "fallback_calls": 0
+      }
+    },
+    {
+      "variant": "control",
+      "route": "turret",
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0003\\components-control\\actor-eye-query\\actor-eye-query.exe",
+        "benchmark",
+        "1",
+        "turret"
+      ],
+      "exit_code": 0,
+      "stdout": "EYE_LAYOUT {\"snapshot\":16504,\"actor\":13376,\"entity\":3128,\"call\":104,\"generic_record\":184}\nEYE_BENCHMARK {\"iterations\":1,\"route\":1,\"checksum\":3260416000}\nEYE_COUNTERS {\"allocations\":1,\"frees\":1,\"allocated_bytes\":16504,\"live\":0,\"memcpy_bytes\":16504,\"scope_checks\":13,\"fences\":5,\"buffer_checks\":21,\"lease_checks\":15,\"current_callbacks\":5,\"face_matrix\":0,\"turret_matrix\":1,\"unmounted_matrix\":0,\"angle_conversions\":1,\"prepare_calls\":0,\"fallback_calls\":0}\n",
+      "stderr": "",
+      "eye_layout": {
+        "snapshot": 16504,
+        "actor": 13376,
+        "entity": 3128,
+        "call": 104,
+        "generic_record": 184
+      },
+      "eye_benchmark": {
+        "iterations": 1,
+        "route": 1,
+        "checksum": 3260416000
+      },
+      "eye_counters": {
+        "allocations": 1,
+        "frees": 1,
+        "allocated_bytes": 16504,
+        "live": 0,
+        "memcpy_bytes": 16504,
+        "scope_checks": 13,
+        "fences": 5,
+        "buffer_checks": 21,
+        "lease_checks": 15,
+        "current_callbacks": 5,
+        "face_matrix": 0,
+        "turret_matrix": 1,
+        "unmounted_matrix": 0,
+        "angle_conversions": 1,
+        "prepare_calls": 0,
+        "fallback_calls": 0
+      }
+    },
+    {
+      "variant": "control",
+      "route": "unmounted",
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0003\\components-control\\actor-eye-query\\actor-eye-query.exe",
+        "benchmark",
+        "1",
+        "unmounted"
+      ],
+      "exit_code": 0,
+      "stdout": "EYE_LAYOUT {\"snapshot\":16504,\"actor\":13376,\"entity\":3128,\"call\":104,\"generic_record\":184}\nEYE_BENCHMARK {\"iterations\":1,\"route\":2,\"checksum\":3260416000}\nEYE_COUNTERS {\"allocations\":1,\"frees\":1,\"allocated_bytes\":16504,\"live\":0,\"memcpy_bytes\":16504,\"scope_checks\":15,\"fences\":6,\"buffer_checks\":23,\"lease_checks\":17,\"current_callbacks\":6,\"face_matrix\":0,\"turret_matrix\":0,\"unmounted_matrix\":1,\"angle_conversions\":1,\"prepare_calls\":0,\"fallback_calls\":0}\n",
+      "stderr": "",
+      "eye_layout": {
+        "snapshot": 16504,
+        "actor": 13376,
+        "entity": 3128,
+        "call": 104,
+        "generic_record": 184
+      },
+      "eye_benchmark": {
+        "iterations": 1,
+        "route": 2,
+        "checksum": 3260416000
+      },
+      "eye_counters": {
+        "allocations": 1,
+        "frees": 1,
+        "allocated_bytes": 16504,
+        "live": 0,
+        "memcpy_bytes": 16504,
+        "scope_checks": 15,
+        "fences": 6,
+        "buffer_checks": 23,
+        "lease_checks": 17,
+        "current_callbacks": 6,
+        "face_matrix": 0,
+        "turret_matrix": 0,
+        "unmounted_matrix": 1,
+        "angle_conversions": 1,
+        "prepare_calls": 0,
+        "fallback_calls": 0
+      }
+    },
+    {
+      "variant": "candidate",
+      "route": "face",
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0003\\components-candidate\\actor-eye-query\\actor-eye-query.exe",
+        "benchmark",
+        "1",
+        "face"
+      ],
+      "exit_code": 0,
+      "stdout": "EYE_LAYOUT {\"snapshot\":16504,\"actor\":13376,\"entity\":3128,\"call\":104,\"generic_record\":184}\nEYE_BENCHMARK {\"iterations\":1,\"route\":0,\"checksum\":3260416000}\nEYE_COUNTERS {\"allocations\":1,\"frees\":1,\"allocated_bytes\":16504,\"live\":0,\"memcpy_bytes\":16580,\"scope_checks\":15,\"fences\":6,\"buffer_checks\":19,\"lease_checks\":17,\"current_callbacks\":6,\"face_matrix\":1,\"turret_matrix\":0,\"unmounted_matrix\":0,\"angle_conversions\":0,\"prepare_calls\":0,\"fallback_calls\":0}\n",
+      "stderr": "",
+      "eye_layout": {
+        "snapshot": 16504,
+        "actor": 13376,
+        "entity": 3128,
+        "call": 104,
+        "generic_record": 184
+      },
+      "eye_benchmark": {
+        "iterations": 1,
+        "route": 0,
+        "checksum": 3260416000
+      },
+      "eye_counters": {
+        "allocations": 1,
+        "frees": 1,
+        "allocated_bytes": 16504,
+        "live": 0,
+        "memcpy_bytes": 16580,
+        "scope_checks": 15,
+        "fences": 6,
+        "buffer_checks": 19,
+        "lease_checks": 17,
+        "current_callbacks": 6,
+        "face_matrix": 1,
+        "turret_matrix": 0,
+        "unmounted_matrix": 0,
+        "angle_conversions": 0,
+        "prepare_calls": 0,
+        "fallback_calls": 0
+      }
+    },
+    {
+      "variant": "candidate",
+      "route": "turret",
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0003\\components-candidate\\actor-eye-query\\actor-eye-query.exe",
+        "benchmark",
+        "1",
+        "turret"
+      ],
+      "exit_code": 0,
+      "stdout": "EYE_LAYOUT {\"snapshot\":16504,\"actor\":13376,\"entity\":3128,\"call\":104,\"generic_record\":184}\nEYE_BENCHMARK {\"iterations\":1,\"route\":1,\"checksum\":3260416000}\nEYE_COUNTERS {\"allocations\":1,\"frees\":1,\"allocated_bytes\":16504,\"live\":0,\"memcpy_bytes\":16580,\"scope_checks\":13,\"fences\":5,\"buffer_checks\":17,\"lease_checks\":15,\"current_callbacks\":5,\"face_matrix\":0,\"turret_matrix\":1,\"unmounted_matrix\":0,\"angle_conversions\":0,\"prepare_calls\":0,\"fallback_calls\":0}\n",
+      "stderr": "",
+      "eye_layout": {
+        "snapshot": 16504,
+        "actor": 13376,
+        "entity": 3128,
+        "call": 104,
+        "generic_record": 184
+      },
+      "eye_benchmark": {
+        "iterations": 1,
+        "route": 1,
+        "checksum": 3260416000
+      },
+      "eye_counters": {
+        "allocations": 1,
+        "frees": 1,
+        "allocated_bytes": 16504,
+        "live": 0,
+        "memcpy_bytes": 16580,
+        "scope_checks": 13,
+        "fences": 5,
+        "buffer_checks": 17,
+        "lease_checks": 15,
+        "current_callbacks": 5,
+        "face_matrix": 0,
+        "turret_matrix": 1,
+        "unmounted_matrix": 0,
+        "angle_conversions": 0,
+        "prepare_calls": 0,
+        "fallback_calls": 0
+      }
+    },
+    {
+      "variant": "candidate",
+      "route": "unmounted",
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0003\\components-candidate\\actor-eye-query\\actor-eye-query.exe",
+        "benchmark",
+        "1",
+        "unmounted"
+      ],
+      "exit_code": 0,
+      "stdout": "EYE_LAYOUT {\"snapshot\":16504,\"actor\":13376,\"entity\":3128,\"call\":104,\"generic_record\":184}\nEYE_BENCHMARK {\"iterations\":1,\"route\":2,\"checksum\":3260416000}\nEYE_COUNTERS {\"allocations\":1,\"frees\":1,\"allocated_bytes\":16504,\"live\":0,\"memcpy_bytes\":16580,\"scope_checks\":15,\"fences\":6,\"buffer_checks\":19,\"lease_checks\":17,\"current_callbacks\":6,\"face_matrix\":0,\"turret_matrix\":0,\"unmounted_matrix\":1,\"angle_conversions\":0,\"prepare_calls\":0,\"fallback_calls\":0}\n",
+      "stderr": "",
+      "eye_layout": {
+        "snapshot": 16504,
+        "actor": 13376,
+        "entity": 3128,
+        "call": 104,
+        "generic_record": 184
+      },
+      "eye_benchmark": {
+        "iterations": 1,
+        "route": 2,
+        "checksum": 3260416000
+      },
+      "eye_counters": {
+        "allocations": 1,
+        "frees": 1,
+        "allocated_bytes": 16504,
+        "live": 0,
+        "memcpy_bytes": 16580,
+        "scope_checks": 15,
+        "fences": 6,
+        "buffer_checks": 19,
+        "lease_checks": 17,
+        "current_callbacks": 6,
+        "face_matrix": 0,
+        "turret_matrix": 0,
+        "unmounted_matrix": 1,
+        "angle_conversions": 0,
+        "prepare_calls": 0,
+        "fallback_calls": 0
+      }
+    }
+  ]
+}
