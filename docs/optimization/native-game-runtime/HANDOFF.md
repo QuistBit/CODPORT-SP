@@ -1,6 +1,6 @@
 # Передача работы по серверному runtime
 
-Рабочая ветка `optimization/native-game-runtime` создана от `architecture/native-actor-runtime` на `be32540c857f6b099eade25f843065263eb19c6b`. Последний принятый коммит до итерации 0005 — `de60127dcb7c1b229ff76b33a89dcdac0678175c`. Итерация 0005 закрыта, E0007 REJECTED по предварительным критериям. Production восстановлен, расширенные guard/FP проверки и gated paired tool приняты. Текущий публикуемый SHA подтверждается по Git. [Состояние](STATE.md) · [Правила продолжения](AUTOMATION.md)
+Рабочая ветка `optimization/native-game-runtime` создана от `architecture/native-actor-runtime` на `be32540c857f6b099eade25f843065263eb19c6b`. Последний принятый коммит до итерации 0006 — `f8bd0f5dad02f1305eebc2e66f09c96a1e8b653e`. E0007 сохраняет решение REJECTED. Итерация 0006 закрыла E0008 ограниченной FACE Current/Fence baseline-приёмкой. NGR-0104 остаётся IN_PROGRESS. Текущий публикуемый SHA подтверждается по Git. [Состояние](STATE.md) · [Правила продолжения](AUTOMATION.md)
 
 **Подсистемы и ближайшая работа**
 
@@ -25,6 +25,14 @@ E0007 завершён в итерации 0005. Контроль и канди�
 Следующий точный шаг — existing NGR-0104, производственный ActorFaceTagCurrent/QueryBones owner-boundary replay с прежними внешними FS/current fences, сменой owner/generation и reentry. Использовать существующую карту и архив ownership 0,844 мс. Повтор E0007 требует новых значимых доказательств. Отдельный E0008 в этой итерации не создавался.
 
 Пустой production diff и девять совпавших контрольных source hashes подтвердили восстановление. Src-tree `71dd23a5739b0fa92ab70769e419c9c3cc7c20d4` соответствует существующим полной сборке и архиву итерации 0003. [Restored state](evidence/iteration-0005/restored-state.json)
+
+E0008 выполняет фактические `ActorFaceTagCurrent`, `ActorFaceTagFence`, `ActorGenericReadOwnerCurrent`, GoalBuffers/Lease и реальные types в конечном fixture. Четыре раунда по 168 cases, quiet и MSVC x86 ASan прошли с retained allocations 0. 34 post-callback mutations после первого успешного Current подтвердили Fence 0 при одном callback. Включены header-first bad notify pointer, same-address/new identity, freed old operation, private/staging/source/jumper и generic-payload contract. [Компонент](evidence/iteration-0006/face-components.json) · [Quiet/ASan](evidence/iteration-0006/standalone-checks.json)
+
+Baseline — 32 процесса, восемь повторов current/fence при 1/32 actors, 500000 queries на процесс и 16000000 всего. Медианы CPU мкс/query — 1,109375/2,234375 для одного actor и 1,6875/2,8125 для 32. Timing задаёт scripted 1, generic.used 1, sourcePose/jumper 0, AVX2 1. CPU включает indirect dispatch, последовательный выбор контекста и инициализацию. Requested comparison spans характеризуют аргументы сравнений, физический трафик и копирование требуют собственной области измерения. [Методика](BENCHMARKS.md) · [Выборки](evidence/iteration-0006/baseline.json)
+
+Current сохраняет полное сравнение actor/entity bytes и проверку header перед notify dereference. Fence охватывает Current, external current и повторный Current. FS и source-pose callbacks, XAnim Acquire/reimport/ClosureView сохраняют отдельные boundaries. Readiness и broad storage fixture leaves требуют дополнительной проверки на настоящей resource/storage цепочке. [Карта E0008](evidence/iteration-0006/face-owner-boundaries.md)
+
+Следующий точный scope в NGR-0104 — actual `G_Cod1EntityStorageProtected` wrapper и `ActorControllerPrivate` с полной fixed-capacity/NamesPrivate обработкой. Прочие nested Turret/Generic/resource range leaves остаются явно контролируемыми. Сначала функциональные guards, counted observations и baseline расширенной границы, затем выбор производственной гипотезы по фактам. E0008 production исходники сохраняет, src-tree соответствует сборке и архиву итерации 0003. [Manifest](evidence/iteration-0006/input-manifest.json)
 
 Новая ready-ветвь находится после bank/input/key/reset operations и обходит только локальный plan с count 0. WorldTag сохраняет output/cache alias guards, численные отказы и четыре native transforms. Pure helper не вызывает current/GSC/FS, outer provider fences сохраняют прежние обязанности. Статический разбор предполагает валидные immutable resource/topology, внешний lease authority и отсутствие несогласованной параллельной записи в cache. Оригинальная ready-mask/ancestor архитектура служит контекстом, CPU оригинала и полный тик этим разбором не сопоставляются. [Доказательство E0007](evidence/iteration-0005/fast-path-proof.md)
 

@@ -6,25 +6,29 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `de60127dcb7c1b229ff76b33a89dcdac0678175c` |
-| Итерация | `0005` |
-| Этап | P1/P3/P6, warm ready-target plan |
-| Текущая подзадача | Итерация 0005 закрыта, E0007 REJECTED, NGR-0104 остаётся IN_PROGRESS |
-| Проверки текущего опыта | 384 cases/quiet/ASan PASS, 96 paired-процессов PASS, критерии приёмки не выполнены |
-| Производственное состояние | Production восстановлен к принятому HEAD, E0007 исключён, src-tree `71dd23a5739b0fa92ab70769e419c9c3cc7c20d4` |
+| Последний принятый коммит до итерации | `f8bd0f5dad02f1305eebc2e66f09c96a1e8b653e` |
+| Итерация | `0006` |
+| Этап | P1/P3/P6, FACE Current/Fence ownership baseline |
+| Текущая подзадача | Итерация 0006 закрыта, E0008 PASS, NGR-0104 остаётся IN_PROGRESS |
+| Проверки текущего опыта | 168 cases/quiet/ASan PASS, 11 suites/48 центральных процессов, baseline 32 процесса PASS |
+| Производственное состояние | Принятая версия `f8bd0f5`, src-tree `71dd23a5739b0fa92ab70769e419c9c3cc7c20d4` |
 | Автоматизация | `codport-sp-game`, активна каждые 30 минут в этом чате |
 
 Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
 
 **Текущая работа**
 
-Создан `actor_bone_provider_test.c` с runner для фактического разреженного GAME bone provider/cache. Его граница охватывает реальные GAME lease/layout structs, `ActorServerBonesFor`, `ActorGroupTagBank/QueryBones`, production bank/nodes/sample/sparse build и world math. Используются синтетические DObj с 55 костями и 84 typed clips. Внешние resource FS, clock selection, provider fences и reentry в текущем компоненте не исполняются. [Карта границ](evidence/iteration-0004/provider-boundaries.md) · [Проверки](evidence/iteration-0004/provider-components.json)
+E0008 завершил конечный FACE ownership baseline на фактических `ActorFaceTagCurrent`, `ActorFaceTagFence`, `ActorGenericReadOwnerCurrent`, GoalBuffers/Lease и реальных GAME types. Resource readiness, clock selector и внешние current services задаются управляемыми fixture preconditions. Производственный ActorFaceTagPrivate включён через узкий ENGINE storage leaf, остальные private subtrees контролируются fixtures. Полные FS/resources, GSC VM и matrix-provider chain сохраняют отдельные границы. [Карта](evidence/iteration-0006/face-owner-boundaries.md)
 
 E0007 отклонён по объявленным до измерений критериям. Совокупная warm-медиана CPU −2,621336996%, победы/равенства/проигрыши 14/2/8 при требовании минимум 16 побед. Unmounted cold +5,55555556% превысил порог +3%, наблюдение соответствует одному кванту CPU counter и не подтверждает достоверную регрессию. Собственное production изменение восстановлено, patch и выборки сохранены. Повтор подхода требует новых значимых доказательств. [Решение](evidence/iteration-0005/decision.json) · [Опыт E0007](EXPERIMENTS.md)
 
-Следующий точный шаг — существующий NGR-0104, производственный `ActorFaceTagCurrent/QueryBones` owner-boundary replay с прежними внешними FS/current fences. Использовать текущую карту и архив ownership 0,844 мс внутри geteye на выборочном инструментированном тике. Отдельно воспроизвести захват ресурсов, проверки до/после внешних входов, смену owner/generation и reentry, сохранив численные результаты и исходные отказы. Новый опыт формулируется по этой границе после E0007.
+Следующий точный шаг в NGR-0104 — расширить конечный storage scope фактическим `G_Cod1EntityStorageProtected` wrapper и `ActorControllerPrivate` с полной fixed-capacity/NamesPrivate обработкой. Остальные nested Turret/Generic/resource range leaves сохранить явно контролируемыми. Получить функциональные проверки, counters и baseline этой новой границы с прежними внешними FS/current fences. Следующий production кандидат зависит от покрытия и измеренной стоимости.
 
-Контроль прошёл четыре центральных раунда нового fixture по 384 cases, кандидат — десять suites по четыре раунда. Всего 48 центральных функциональных процессов, отдельно quiet control/candidate и candidate ASan прошли по 384 cases с retained allocations 0. Полный 55-bone numeric oracle проверен функционально, временные пары проверяют workload receipts и translation checksum. 96 performance-процессов завершили 48384000 queries. Расширенный fixture и gated paired tool приняты как инфраструктура. [Контроль](evidence/iteration-0005/components-control.json) · [Кандидат](evidence/iteration-0005/components-candidate.json) · [Quiet/ASan](evidence/iteration-0005/standalone-checks.json) · [Парные данные](evidence/iteration-0005/paired.json)
+Четыре раунда по 168 cases, quiet и MSVC x86 ASan прошли с retained allocations 0. 34 post-callback mutations выполнены после первого успешного Current и подтвердили Fence 0 при одном callback. С прежними компонентами получены 11 suites и 48 центральных функциональных процессов. [Компонент](evidence/iteration-0006/face-components.json) · [Quiet/ASan](evidence/iteration-0006/standalone-checks.json)
+
+Baseline завершил 32 процесса по 500000 queries, восемь повторов current/fence при 1/32 actors, всего 16000000 queries. Медианы CPU мкс/query составили 1,109375/2,234375 для 1 actor и 1,6875/2,8125 для 32 actors. Это исходная серия одной принятой реализации с контролируемыми preconditions. [Baseline](evidence/iteration-0006/baseline.json) · [Счётчики](evidence/iteration-0006/counts.json)
+
+Предыдущая итерация 0005 сохранила расширенные 384 cases, quiet/ASan, gated paired tool и отклонённый E0007. Её функциональные процессы, 96 performance-процессов и 48384000 queries документированы отдельно. [Проверки предыдущего этапа](evidence/iteration-0005/components-candidate.json) · [Quiet/ASan](evidence/iteration-0005/standalone-checks.json) · [Парные данные](evidence/iteration-0005/paired.json)
 
 **Принятые результаты и сборка**
 
@@ -38,6 +42,6 @@ E0004 проверял реальные GETEYE adapters при явно отме
 
 Полный campaign headless остаётся BLOCKED. Обычный campaign owner отклоняет dedicated, продолжение startup ожидает локального игрока, оригинальные PK3 отсутствуют в проверенных Desktop и Downloads. Доступные graph/pose probes сохраняют собственные условия приёмки. Независимая компонентная работа продолжается.
 
-Итерация 0004 опубликована в `de60127dcb7c1b229ff76b33a89dcdac0678175c`. Итерация 0005 закрыта с REJECTED production кандидатом и принятием расширенных guard/FP проверок и gated measurement tool. Production diff пустой, девять source hashes контрольного manifest совпадают с текущими файлами. Src-tree соответствует принятой сборке итерации 0003. Manifest сохраняет compile-time production hashes, восемь dependency records, 11 suite binary entries и 179 raw logs. [Восстановление](evidence/iteration-0005/restored-state.json) · [Manifest](evidence/iteration-0005/input-manifest.json) · [Журналы](evidence/iteration-0005/component-logs.json)
+Итерация 0005 опубликована в `f8bd0f5dad02f1305eebc2e66f09c96a1e8b653e`. Итерация 0006 закрыта ограниченной baseline-приёмкой E0008. Production diff пустой, src-tree и существующая полная сборка сохраняют соответствие. Manifest содержит семь dependency records, 11 suite binary entries и timing binary linkage, сохранены 100 raw logs. E0007 остаётся REJECTED. [Manifest](evidence/iteration-0006/input-manifest.json) · [Журналы](evidence/iteration-0006/component-logs.json)
 
 Публикуемый SHA определяется по Git после отправки собственной ветки. Для публикации доступен GitHub connector с `force:false` и `expected_sha`, проверкой идентичности дерева, fetch и soft sync.

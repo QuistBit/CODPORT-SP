@@ -201,3 +201,38 @@ python tools/tests/run_actor_bone_provider_test.py --build-dir build/bone-candid
 git apply --reverse docs/optimization/native-game-runtime/evidence/iteration-0005/candidate.patch
 python tools/tests/compare_actor_bone_provider.py --control build/bone-control-time/actor-bone-provider.exe --candidate build/bone-candidate-time/actor-bone-provider.exe --output-dir build/bone-plan-paired --warm-iterations 1000000 --cold-iterations 8000 --rounds 8
 ```
+
+## Итерация 0006 — FACE Current/Fence ownership baseline
+
+E0008 PASS по ограниченной baseline-приёмке на production версии `f8bd0f5dad02f1305eebc2e66f09c96a1e8b653e`. Конечный fixture исполняет фактические Current/Fence/ActorGenericReadOwnerCurrent, GoalBuffers/Lease и реальные GAME types. Readiness, clock selector и external current services контролируются preconditions. Полная FS/resource, GSC VM и matrix-provider цепочка остаётся отдельной границей. [Карта](evidence/iteration-0006/face-owner-boundaries.md)
+
+Четыре канонических раунда по 168 cases, quiet и MSVC x86 ASan прошли 168 cases с retained allocations 0. 34 post-callback mutations выполнены после первого успешного Current и подтвердили Fence 0 при одном callback. С существующей regression получены 11 suites и 48 центральных функциональных процессов. [Компонент](evidence/iteration-0006/face-components.json) · [Quiet/ASan](evidence/iteration-0006/standalone-checks.json)
+
+Существующие десять suites завершили 44 функциональных процесса PASS. Driver `benchmark_actor_face_owner.py` проверяет receipts по N, mode, actors, accepted и checksum. Отрицательная protocol-проверка подала настоящий x86 бинарник с exit 0 без FACE receipt, driver вернул exit 1 и сохранил failed report, как требовалось. [Existing components](evidence/iteration-0006/existing-components.json) · [Protocol check](evidence/iteration-0006/protocol-failure-check.json)
+
+Timing preconditions задают `scripted=1`, `generic.used=1`, `sourcePose=0`, `jumper=0`. Производственный ActorFaceTagPrivate включён через узкий ENGINE storage leaf, остальные ENGINE private subtrees остаются fixtures. При 1/32 actors контексты выбираются последовательно, вызов проходит через volatile function pointer. CPU включает dispatch, выбор контекста и инициализацию. Счётчик requested comparison spans описывает длины запрошенных сравнений, чтение обоих буферов и ранний отказ имеют собственную фактическую стоимость, суммарный физический трафик либо копирование этим счётчиком не определяется.
+
+Baseline завершил восемь повторов каждого current/fence workload при 1/32 actors, по 500000 queries на процесс. Всего 32 процесса и 16000000 queries. Mode и порядок actor working sets обращаются через раунд. Общее число queries одинаково при 1 и 32 actors, меняется working set последовательных контекстов. Все receipts подтвердили accepted N и стабильный checksum. [Полные выборки](evidence/iteration-0006/baseline.json)
+
+| Actors | Mode | Медиана CPU процесса, с | Медиана wall процесса, с | CPU мкс/query | Медиана peak working set, байт |
+|---|---|---|---|---|---|
+| 1 | current | 0,5546875 | 0,573507 | 1,109375 | 9158656 |
+| 1 | fence | 1,1171875 | 1,133937 | 2,234375 | 9158656 |
+| 32 | current | 0,84375 | 0,864651 | 1,6875 | 13627392 |
+| 32 | fence | 1,40625 | 1,430666 | 2,8125 | 13631488 |
+
+CPU — user и kernel прямого дочернего процесса, wall включает scheduling VPS. Инициализация, выбор контекста, indirect dispatch и завершающая проверка входят в интервал и нормализацию на query. Медианы peak pagefile лежат в пределах 10387456–10391552 байт. Это исходная серия одной реализации с отмеченными preconditions. Оригинальная GAME и полный активный тик не сопоставлялись.
+
+Размеры x86 fixture — actor 13376, entity 3128, generic 184, call 19736, resource 64344, notify 58208 байт, AVX2 flag 1. Четыре counted-процесса по десять queries прошли invariants. На Current приходятся два GoalBuffers, один Lease, один generic-header comparison span 184, actor span 13376 и entity span 3128 байт. Шесть storage-service calls содержат четыре zero-size, фактически ActorFaceTagPrivate выполняет два обхода. Fence удваивает Current и spans, добавляя один external current. Нормальные traces `VG` и `FVGCVG`. [Счётчики](evidence/iteration-0006/counts.json)
+
+Статическая и runtime приёмка ограничены указанными функциями. Реальные broad storage scans, XAnim Acquire/reimport/ClosureView, полные FS/resources/GSC VM и matrix-provider chain сохраняют отдельные границы. Следующий finite scope — actual `G_Cod1EntityStorageProtected` wrapper и `ActorControllerPrivate` с полной fixed-capacity/NamesPrivate обработкой, при контролируемых остальных nested leaves.
+
+Manifest сохраняет семь dependency records, 11 suite binary entries и timing binary hashes. 100 raw logs сохранены отдельно. Production diff пустой, src-tree `71dd23a5739b0fa92ab70769e419c9c3cc7c20d4` соответствует прежней полной сборке и архиву итерации 0003. [Manifest](evidence/iteration-0006/input-manifest.json) · [Raw logs](evidence/iteration-0006/component-logs.json)
+
+В MSVC x86 environment для воспроизведения использовать новые каталоги.
+
+```powershell
+python tools/tests/run_actor_face_owner_test.py --build-dir build/face-owner-repeat
+python tools/tests/run_actor_face_owner_test.py --build-dir build/face-owner-time-repeat --timing
+python tools/tests/benchmark_actor_face_owner.py --binary build/face-owner-time-repeat/actor-face-owner.exe --output-dir build/face-owner-baseline-repeat --iterations 500000 --rounds 8 --actors 1 --actors 32
+```

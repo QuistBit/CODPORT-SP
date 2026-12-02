@@ -1,0 +1,286 @@
+{
+  "status": "passed",
+  "started_utc": "2026-12-02T18:18:55.095041+00:00",
+  "source_parent": "f8bd0f5dad02f1305eebc2e66f09c96a1e8b653e",
+  "source_status": "M docs/optimization/NATIVE_GAME_RUNTIME.md\n M docs/optimization/native-game-runtime/BENCHMARKS.md\n M docs/optimization/native-game-runtime/EXPERIMENTS.md\n M docs/optimization/native-game-runtime/HANDOFF.md\n M docs/optimization/native-game-runtime/STATE.md\n M docs/optimization/native-game-runtime/TASKS.md\n M tools/tests/run_native_game_runtime.py\n?? docs/optimization/native-game-runtime/evidence/iteration-0006/\n?? tools/tests/actor_face_owner_test.c\n?? tools/tests/benchmark_actor_face_owner.py\n?? tools/tests/run_actor_face_owner_test.py",
+  "binary": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner\\actor-face-owner.exe",
+  "binary_sha256": "9b91c408c18afea32f8cab19d14f7de02a0e3d217712bb83fc570b103908f020",
+  "drivers": [
+    {
+      "path": "tools\\tests\\benchmark_actor_face_owner.py",
+      "sha256": "89deba455755e6ef4b552382626df1d2134b1e061ba137331b786d1fe1ef6b49"
+    },
+    {
+      "path": "tools\\tests\\benchmark_actor_eye_query.py",
+      "sha256": "0c37b4d2091cdb00f6c5cadc09fe74ad44aa10a763526fec07b03fac702d6fb1"
+    },
+    {
+      "path": "tools\\tests\\run_native_game_runtime.py",
+      "sha256": "3f6a17f0f27e2c36fbbafea7980754481cebca2783e80f8574f2f49041a05f61"
+    }
+  ],
+  "environment": {
+    "os": "Windows-2025Server-10.0.26100-SP0",
+    "cpu": "Intel64 Family 15 Model 6 Stepping 1, GenuineIntel",
+    "logical_cpu_count": 4,
+    "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]"
+  },
+  "iterations_per_process": 10,
+  "rounds": 1,
+  "actor_counts": [
+    1,
+    32
+  ],
+  "runs": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner\\actor-face-owner.exe",
+        "benchmark",
+        "10",
+        "current",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\counts",
+      "exit_code": 0,
+      "wall_seconds": 0.028524499968625605,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.03125,
+      "peak_working_set_bytes": 9170944,
+      "peak_pagefile_bytes": 10383360,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\counts\\run-01-actors-01-current.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\counts\\run-01-actors-01-current.stderr.log",
+      "round": 1,
+      "mode": "current",
+      "actors": 1,
+      "queries": 10,
+      "receipt": {
+        "iterations": 10,
+        "mode": 0,
+        "actors": 1,
+        "accepted": 10,
+        "checksum": 15711547894383643130
+      },
+      "cpu_seconds_per_query": 0.003125,
+      "wall_seconds_per_query": 0.0028524499968625603,
+      "observed_counters": {
+        "current_checks": 10,
+        "fences": 0,
+        "external_current": 0,
+        "goal_buffers": 20,
+        "goal_lease": 0,
+        "actor_lease": 10,
+        "storage_fixture_calls": 60,
+        "storage_fixture_requested_bytes": 240,
+        "face_private": 20,
+        "generic_header_checks": 10,
+        "generic_header_requested_bytes": 1840,
+        "actor_exact_checks": 10,
+        "actor_requested_bytes": 133760,
+        "entity_exact_checks": 10,
+        "entity_requested_bytes": 31280,
+        "memcmp_calls": 30,
+        "memcmp_requested_bytes": 2080
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner\\actor-face-owner.exe",
+        "benchmark",
+        "10",
+        "fence",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\counts",
+      "exit_code": 0,
+      "wall_seconds": 0.029268300044350326,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.03125,
+      "peak_working_set_bytes": 9179136,
+      "peak_pagefile_bytes": 10391552,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\counts\\run-01-actors-01-fence.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\counts\\run-01-actors-01-fence.stderr.log",
+      "round": 1,
+      "mode": "fence",
+      "actors": 1,
+      "queries": 10,
+      "receipt": {
+        "iterations": 10,
+        "mode": 1,
+        "actors": 1,
+        "accepted": 10,
+        "checksum": 15711547894383643130
+      },
+      "cpu_seconds_per_query": 0.003125,
+      "wall_seconds_per_query": 0.0029268300044350327,
+      "observed_counters": {
+        "current_checks": 20,
+        "fences": 10,
+        "external_current": 10,
+        "goal_buffers": 40,
+        "goal_lease": 0,
+        "actor_lease": 20,
+        "storage_fixture_calls": 120,
+        "storage_fixture_requested_bytes": 480,
+        "face_private": 40,
+        "generic_header_checks": 20,
+        "generic_header_requested_bytes": 3680,
+        "actor_exact_checks": 20,
+        "actor_requested_bytes": 267520,
+        "entity_exact_checks": 20,
+        "entity_requested_bytes": 62560,
+        "memcmp_calls": 60,
+        "memcmp_requested_bytes": 4160
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner\\actor-face-owner.exe",
+        "benchmark",
+        "10",
+        "current",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\counts",
+      "exit_code": 0,
+      "wall_seconds": 0.032702900003641844,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.03125,
+      "peak_working_set_bytes": 13643776,
+      "peak_pagefile_bytes": 10391552,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\counts\\run-01-actors-32-current.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\counts\\run-01-actors-32-current.stderr.log",
+      "round": 1,
+      "mode": "current",
+      "actors": 32,
+      "queries": 10,
+      "receipt": {
+        "iterations": 10,
+        "mode": 0,
+        "actors": 32,
+        "accepted": 10,
+        "checksum": 15711547894383643130
+      },
+      "cpu_seconds_per_query": 0.003125,
+      "wall_seconds_per_query": 0.0032702900003641843,
+      "observed_counters": {
+        "current_checks": 10,
+        "fences": 0,
+        "external_current": 0,
+        "goal_buffers": 20,
+        "goal_lease": 0,
+        "actor_lease": 10,
+        "storage_fixture_calls": 60,
+        "storage_fixture_requested_bytes": 240,
+        "face_private": 20,
+        "generic_header_checks": 10,
+        "generic_header_requested_bytes": 1840,
+        "actor_exact_checks": 10,
+        "actor_requested_bytes": 133760,
+        "entity_exact_checks": 10,
+        "entity_requested_bytes": 31280,
+        "memcmp_calls": 30,
+        "memcmp_requested_bytes": 2080
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\face-components\\actor-face-owner\\actor-face-owner.exe",
+        "benchmark",
+        "10",
+        "fence",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\counts",
+      "exit_code": 0,
+      "wall_seconds": 0.04067610006313771,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.03125,
+      "peak_working_set_bytes": 13643776,
+      "peak_pagefile_bytes": 10391552,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\counts\\run-01-actors-32-fence.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0006\\counts\\run-01-actors-32-fence.stderr.log",
+      "round": 1,
+      "mode": "fence",
+      "actors": 32,
+      "queries": 10,
+      "receipt": {
+        "iterations": 10,
+        "mode": 1,
+        "actors": 32,
+        "accepted": 10,
+        "checksum": 15711547894383643130
+      },
+      "cpu_seconds_per_query": 0.003125,
+      "wall_seconds_per_query": 0.004067610006313771,
+      "observed_counters": {
+        "current_checks": 20,
+        "fences": 10,
+        "external_current": 10,
+        "goal_buffers": 40,
+        "goal_lease": 0,
+        "actor_lease": 20,
+        "storage_fixture_calls": 120,
+        "storage_fixture_requested_bytes": 480,
+        "face_private": 40,
+        "generic_header_checks": 20,
+        "generic_header_requested_bytes": 3680,
+        "actor_exact_checks": 20,
+        "actor_requested_bytes": 267520,
+        "entity_exact_checks": 20,
+        "entity_requested_bytes": 62560,
+        "memcmp_calls": 60,
+        "memcmp_requested_bytes": 4160
+      }
+    }
+  ],
+  "limitations": [
+    "One source/binary baseline, no optimization candidate.",
+    "Readiness/clock/storage authority leaves are controlled fixture services.",
+    "No FS acquisition, ActorFaceQueryBones, original GSC or full provider chain.",
+    "CPU and wall include setup, context selection and validation.",
+    "Actor counts vary the working set at the same total query count.",
+    "VPS scheduling affects wall time; CPU accounting has finite resolution.",
+    "No complete GAME tick or original-engine performance is measured."
+  ],
+  "finished_utc": "2026-12-02T18:18:55.758689+00:00",
+  "summary": {
+    "1/current": {
+      "cpu_seconds": 0.03125,
+      "wall_seconds": 0.028524499968625605,
+      "cpu_seconds_per_query": 0.003125,
+      "wall_seconds_per_query": 0.0028524499968625603,
+      "peak_working_set_bytes": 9170944,
+      "peak_pagefile_bytes": 10383360
+    },
+    "1/fence": {
+      "cpu_seconds": 0.03125,
+      "wall_seconds": 0.029268300044350326,
+      "cpu_seconds_per_query": 0.003125,
+      "wall_seconds_per_query": 0.0029268300044350327,
+      "peak_working_set_bytes": 9179136,
+      "peak_pagefile_bytes": 10391552
+    },
+    "32/current": {
+      "cpu_seconds": 0.03125,
+      "wall_seconds": 0.032702900003641844,
+      "cpu_seconds_per_query": 0.003125,
+      "wall_seconds_per_query": 0.0032702900003641843,
+      "peak_working_set_bytes": 13643776,
+      "peak_pagefile_bytes": 10391552
+    },
+    "32/fence": {
+      "cpu_seconds": 0.03125,
+      "wall_seconds": 0.04067610006313771,
+      "cpu_seconds_per_query": 0.003125,
+      "wall_seconds_per_query": 0.004067610006313771,
+      "peak_working_set_bytes": 13643776,
+      "peak_pagefile_bytes": 10391552
+    }
+  },
+  "counter_validation": "passed",
+  "counter_scope": "Requested comparison spans, not physical reads/copies; narrow face-private storage fixture."
+}

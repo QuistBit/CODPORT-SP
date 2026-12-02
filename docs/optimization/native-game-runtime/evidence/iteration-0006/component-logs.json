@@ -1,0 +1,1395 @@
+[
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-compare",
+    "phase": "compile",
+    "round": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "gsc_stack_compare.c\r\ngsc_fixture.c\r\ngsc_session.c\r\ngsc_native_imports.c\r\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043a\u043e\u0434\u0430...\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-value",
+    "phase": "compile",
+    "round": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "gsc_stack_value_test.c\r\ngsc_native_imports.c\r\ngsc_session.c\r\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043a\u043e\u0434\u0430...\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-storage",
+    "phase": "compile",
+    "round": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "gsc_stack_storage_test.c\r\ngsc_native_imports.c\r\ngsc_session.c\r\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043a\u043e\u0434\u0430...\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-frame",
+    "phase": "compile",
+    "round": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "gsc_stack_frame_test.c\r\ngsc_native_imports.c\r\ngsc_session.c\r\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043a\u043e\u0434\u0430...\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "xanim-clock",
+    "phase": "compile",
+    "round": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "xanim_clock_test.c\r\nC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\qcommon\\cod1_actor_clock_ranges46.h(22): warning C4090: \"\u0444\u0443\u043d\u043a\u0446\u0438\u044f\": \u0440\u0430\u0437\u043d\u044b\u0435 \u043a\u0432\u0430\u043b\u0438\u0444\u0438\u043a\u0430\u0442\u043e\u0440\u044b \"const\"\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "xanim-pose",
+    "phase": "compile",
+    "round": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "xanim_pose_test.c\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "actor-float-query",
+    "phase": "compile",
+    "round": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "actor_float_query_test.c\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "actor-eye-query",
+    "phase": "compile",
+    "round": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "actor_eye_query_test.c\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "dobj-bone-query",
+    "phase": "compile",
+    "round": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "dobj_bone_query_test.c\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "actor-bone-provider",
+    "phase": "compile",
+    "round": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "actor_bone_provider_test.c\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-compare",
+    "phase": "run",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "control semantics passed\r\ncontrol fixture scheduler samples=240 median_ms=0.6927 p95_ms=0.8015 max_ms=1.1592\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-compare",
+    "phase": "run",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "stack semantics passed\r\nstack fixture scheduler samples=240 median_ms=0.0753 p95_ms=0.1429 max_ms=0.2880\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-compare",
+    "phase": "run",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "stack semantics passed\r\nstack fixture scheduler samples=240 median_ms=0.0650 p95_ms=0.1015 max_ms=0.3901\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-compare",
+    "phase": "run",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "control semantics passed\r\ncontrol fixture scheduler samples=240 median_ms=0.5156 p95_ms=0.6872 max_ms=1.0778\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-compare",
+    "phase": "run",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "control semantics passed\r\ncontrol fixture scheduler samples=240 median_ms=0.5509 p95_ms=0.7187 max_ms=1.6995\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-compare",
+    "phase": "run",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "stack semantics passed\r\nstack fixture scheduler samples=240 median_ms=0.0782 p95_ms=0.1127 max_ms=0.1540\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-compare",
+    "phase": "run",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "stack semantics passed\r\nstack fixture scheduler samples=240 median_ms=0.0799 p95_ms=0.1862 max_ms=1.6536\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-compare",
+    "phase": "run",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "control semantics passed\r\ncontrol fixture scheduler samples=240 median_ms=0.6025 p95_ms=0.8174 max_ms=1.0327\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-value",
+    "phase": "run",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "Value=280 StackValue=32 kinds=17 exact-int=3 float-bits=2 grow-failures=4 failed-op-restored=1 transient-atoms=1000 bound-ops=40 compile-retry=1 objective-refusal=1 raw-preserved=2 live-allocations=0\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-value",
+    "phase": "run",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "Value=280 StackValue=32 kinds=17 exact-int=3 float-bits=2 grow-failures=4 failed-op-restored=1 transient-atoms=1000 bound-ops=40 compile-retry=1 objective-refusal=1 raw-preserved=2 live-allocations=0\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-value",
+    "phase": "run",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "Value=280 StackValue=32 kinds=17 exact-int=3 float-bits=2 grow-failures=4 failed-op-restored=1 transient-atoms=1000 bound-ops=40 compile-retry=1 objective-refusal=1 raw-preserved=2 live-allocations=0\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-value",
+    "phase": "run",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "Value=280 StackValue=32 kinds=17 exact-int=3 float-bits=2 grow-failures=4 failed-op-restored=1 transient-atoms=1000 bound-ops=40 compile-retry=1 objective-refusal=1 raw-preserved=2 live-allocations=0\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-storage",
+    "phase": "run",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "11 classic/compact callback fences, output boundaries and atomic physical array remap passed\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-storage",
+    "phase": "run",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "11 classic/compact callback fences, output boundaries and atomic physical array remap passed\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-storage",
+    "phase": "run",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "11 classic/compact callback fences, output boundaries and atomic physical array remap passed\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-storage",
+    "phase": "run",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "11 classic/compact callback fences, output boundaries and atomic physical array remap passed\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-frame",
+    "phase": "run",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "frame canonical=0 compact=0 empty=0 forty-five-keys=0 classic=11776\r\nframe canonical=0 compact=1 empty=16 forty-five-keys=1085 classic=11776\r\nframe canonical=1 compact=0 empty=0 forty-five-keys=0 classic=11776\r\nframe canonical=1 compact=1 empty=16 forty-five-keys=1085 classic=11776\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-frame",
+    "phase": "run",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "frame canonical=0 compact=0 empty=0 forty-five-keys=0 classic=11776\r\nframe canonical=0 compact=1 empty=16 forty-five-keys=1085 classic=11776\r\nframe canonical=1 compact=0 empty=0 forty-five-keys=0 classic=11776\r\nframe canonical=1 compact=1 empty=16 forty-five-keys=1085 classic=11776\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-frame",
+    "phase": "run",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "frame canonical=0 compact=0 empty=0 forty-five-keys=0 classic=11776\r\nframe canonical=0 compact=1 empty=16 forty-five-keys=1085 classic=11776\r\nframe canonical=1 compact=0 empty=0 forty-five-keys=0 classic=11776\r\nframe canonical=1 compact=1 empty=16 forty-five-keys=1085 classic=11776\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "gsc-frame",
+    "phase": "run",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "frame canonical=0 compact=0 empty=0 forty-five-keys=0 classic=11776\r\nframe canonical=0 compact=1 empty=16 forty-five-keys=1085 classic=11776\r\nframe canonical=1 compact=0 empty=0 forty-five-keys=0 classic=11776\r\nframe canonical=1 compact=1 empty=16 forty-five-keys=1085 classic=11776\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "xanim-clock",
+    "phase": "run",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "sparse XAnim: 362 differential steps, 106 partial, 1682 events, 58 packets on repeated steps, 294 held sync rows, 4494 absent checks, 1 rollback\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "xanim-clock",
+    "phase": "run",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "sparse XAnim: 362 differential steps, 106 partial, 1682 events, 58 packets on repeated steps, 294 held sync rows, 4494 absent checks, 1 rollback\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "xanim-clock",
+    "phase": "run",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "sparse XAnim: 362 differential steps, 106 partial, 1682 events, 58 packets on repeated steps, 294 held sync rows, 4494 absent checks, 1 rollback\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "xanim-clock",
+    "phase": "run",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "sparse XAnim: 362 differential steps, 106 partial, 1682 events, 58 packets on repeated steps, 294 held sync rows, 4494 absent checks, 1 rollback\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "xanim-pose",
+    "phase": "run",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "source pose: 626 identical packets and decoded poses, 6 atomic refusals, largest packet 60, all 263 mapped leaves, native and reversed sibling orders\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "xanim-pose",
+    "phase": "run",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "source pose: 626 identical packets and decoded poses, 6 atomic refusals, largest packet 60, all 263 mapped leaves, native and reversed sibling orders\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "xanim-pose",
+    "phase": "run",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "source pose: 626 identical packets and decoded poses, 6 atomic refusals, largest packet 60, all 263 mapped leaves, native and reversed sibling orders\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "xanim-pose",
+    "phase": "run",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "source pose: 626 identical packets and decoded poses, 6 atomic refusals, largest packet 60, all 263 mapped leaves, native and reversed sibling orders\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "actor-float-query",
+    "phase": "run",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "LAYOUT {\"frame\":30864,\"actor\":13376,\"body\":3128,\"sentient\":152,\"sentients\":5472,\"actor_registry\":1024,\"sentient_registry\":1024,\"players\":5120,\"connected\":512,\"census_request\":8,\"census\":776,\"sentients_offset\":16840,\"players_offset\":24360,\"enemy_block\":7520}\r\nMODE functional counters=1 malloc_poison=0xA5\r\nTRACE path=BECHECECFHECECBEC\r\nTRACE enemy=BECHECECGFPHECECPQFPHECECPFPHECECPqFPHECECPBECVFPHECECPFPHECECPvP\r\nPASS actor float query functional_cases=357 retained_allocations=0\r\nCOUNTERS {\"allocations\":338,\"allocation_failures\":1,\"frees\":337,\"allocated_bytes\":10401168,\"live\":0,\"query_memcpy_calls\":782,\"query_memcpy_bytes\":1947700,\"query_memset_calls\":12524,\"query_memset_bytes\":10888648,\"frame_zero_bytes\":10401168,\"exact_calls\":9548,\"exact_requested_bytes\":47281000,\"lease_checks\":12187,\"fences\":1117,\"buffer_checks\":509,\"host_time_checks\":1387,\"exact_call_checks\":3268,\"current_callbacks\":3268,\"census_queries\":234,\"census_validations\":122,\"player_reads\":263,\"player_checks\":1886}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "actor-float-query",
+    "phase": "run",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "LAYOUT {\"frame\":30864,\"actor\":13376,\"body\":3128,\"sentient\":152,\"sentients\":5472,\"actor_registry\":1024,\"sentient_registry\":1024,\"players\":5120,\"connected\":512,\"census_request\":8,\"census\":776,\"sentients_offset\":16840,\"players_offset\":24360,\"enemy_block\":7520}\r\nMODE functional counters=1 malloc_poison=0xA5\r\nTRACE path=BECHECECFHECECBEC\r\nTRACE enemy=BECHECECGFPHECECPQFPHECECPFPHECECPqFPHECECPBECVFPHECECPFPHECECPvP\r\nPASS actor float query functional_cases=357 retained_allocations=0\r\nCOUNTERS {\"allocations\":338,\"allocation_failures\":1,\"frees\":337,\"allocated_bytes\":10401168,\"live\":0,\"query_memcpy_calls\":782,\"query_memcpy_bytes\":1947700,\"query_memset_calls\":12524,\"query_memset_bytes\":10888648,\"frame_zero_bytes\":10401168,\"exact_calls\":9548,\"exact_requested_bytes\":47281000,\"lease_checks\":12187,\"fences\":1117,\"buffer_checks\":509,\"host_time_checks\":1387,\"exact_call_checks\":3268,\"current_callbacks\":3268,\"census_queries\":234,\"census_validations\":122,\"player_reads\":263,\"player_checks\":1886}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "actor-float-query",
+    "phase": "run",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "LAYOUT {\"frame\":30864,\"actor\":13376,\"body\":3128,\"sentient\":152,\"sentients\":5472,\"actor_registry\":1024,\"sentient_registry\":1024,\"players\":5120,\"connected\":512,\"census_request\":8,\"census\":776,\"sentients_offset\":16840,\"players_offset\":24360,\"enemy_block\":7520}\r\nMODE functional counters=1 malloc_poison=0xA5\r\nTRACE path=BECHECECFHECECBEC\r\nTRACE enemy=BECHECECGFPHECECPQFPHECECPFPHECECPqFPHECECPBECVFPHECECPFPHECECPvP\r\nPASS actor float query functional_cases=357 retained_allocations=0\r\nCOUNTERS {\"allocations\":338,\"allocation_failures\":1,\"frees\":337,\"allocated_bytes\":10401168,\"live\":0,\"query_memcpy_calls\":782,\"query_memcpy_bytes\":1947700,\"query_memset_calls\":12524,\"query_memset_bytes\":10888648,\"frame_zero_bytes\":10401168,\"exact_calls\":9548,\"exact_requested_bytes\":47281000,\"lease_checks\":12187,\"fences\":1117,\"buffer_checks\":509,\"host_time_checks\":1387,\"exact_call_checks\":3268,\"current_callbacks\":3268,\"census_queries\":234,\"census_validations\":122,\"player_reads\":263,\"player_checks\":1886}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "actor-float-query",
+    "phase": "run",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "LAYOUT {\"frame\":30864,\"actor\":13376,\"body\":3128,\"sentient\":152,\"sentients\":5472,\"actor_registry\":1024,\"sentient_registry\":1024,\"players\":5120,\"connected\":512,\"census_request\":8,\"census\":776,\"sentients_offset\":16840,\"players_offset\":24360,\"enemy_block\":7520}\r\nMODE functional counters=1 malloc_poison=0xA5\r\nTRACE path=BECHECECFHECECBEC\r\nTRACE enemy=BECHECECGFPHECECPQFPHECECPFPHECECPqFPHECECPBECVFPHECECPFPHECECPvP\r\nPASS actor float query functional_cases=357 retained_allocations=0\r\nCOUNTERS {\"allocations\":338,\"allocation_failures\":1,\"frees\":337,\"allocated_bytes\":10401168,\"live\":0,\"query_memcpy_calls\":782,\"query_memcpy_bytes\":1947700,\"query_memset_calls\":12524,\"query_memset_bytes\":10888648,\"frame_zero_bytes\":10401168,\"exact_calls\":9548,\"exact_requested_bytes\":47281000,\"lease_checks\":12187,\"fences\":1117,\"buffer_checks\":509,\"host_time_checks\":1387,\"exact_call_checks\":3268,\"current_callbacks\":3268,\"census_queries\":234,\"census_validations\":122,\"player_reads\":263,\"player_checks\":1886}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "actor-eye-query",
+    "phase": "run",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "EYE_LAYOUT {\"snapshot\":16504,\"actor\":13376,\"entity\":3128,\"call\":104,\"generic_record\":184}\r\nTRACE route=0 callbacks=6 sequence=FCFCFCSFCFCrFC\r\nTRACE route=1 callbacks=5 sequence=FCFCTFCFCrFC\r\nTRACE route=2 callbacks=6 sequence=FCFCFCUFCFCrFC\r\nPASS actor eye query functional_cases=834 retained_allocations=0\r\nEYE_COUNTERS {\"allocations\":822,\"frees\":819,\"allocated_bytes\":13516776,\"live\":0,\"memcpy_bytes\":13550756,\"scope_checks\":8693,\"fences\":3764,\"buffer_checks\":11100,\"lease_checks\":10154,\"current_callbacks\":3707,\"face_matrix\":239,\"turret_matrix\":239,\"unmounted_matrix\":238,\"angle_conversions\":0,\"prepare_calls\":4,\"fallback_calls\":2}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "actor-eye-query",
+    "phase": "run",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "EYE_LAYOUT {\"snapshot\":16504,\"actor\":13376,\"entity\":3128,\"call\":104,\"generic_record\":184}\r\nTRACE route=0 callbacks=6 sequence=FCFCFCSFCFCrFC\r\nTRACE route=1 callbacks=5 sequence=FCFCTFCFCrFC\r\nTRACE route=2 callbacks=6 sequence=FCFCFCUFCFCrFC\r\nPASS actor eye query functional_cases=834 retained_allocations=0\r\nEYE_COUNTERS {\"allocations\":822,\"frees\":819,\"allocated_bytes\":13516776,\"live\":0,\"memcpy_bytes\":13550756,\"scope_checks\":8693,\"fences\":3764,\"buffer_checks\":11100,\"lease_checks\":10154,\"current_callbacks\":3707,\"face_matrix\":239,\"turret_matrix\":239,\"unmounted_matrix\":238,\"angle_conversions\":0,\"prepare_calls\":4,\"fallback_calls\":2}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "actor-eye-query",
+    "phase": "run",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "EYE_LAYOUT {\"snapshot\":16504,\"actor\":13376,\"entity\":3128,\"call\":104,\"generic_record\":184}\r\nTRACE route=0 callbacks=6 sequence=FCFCFCSFCFCrFC\r\nTRACE route=1 callbacks=5 sequence=FCFCTFCFCrFC\r\nTRACE route=2 callbacks=6 sequence=FCFCFCUFCFCrFC\r\nPASS actor eye query functional_cases=834 retained_allocations=0\r\nEYE_COUNTERS {\"allocations\":822,\"frees\":819,\"allocated_bytes\":13516776,\"live\":0,\"memcpy_bytes\":13550756,\"scope_checks\":8693,\"fences\":3764,\"buffer_checks\":11100,\"lease_checks\":10154,\"current_callbacks\":3707,\"face_matrix\":239,\"turret_matrix\":239,\"unmounted_matrix\":238,\"angle_conversions\":0,\"prepare_calls\":4,\"fallback_calls\":2}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "actor-eye-query",
+    "phase": "run",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "EYE_LAYOUT {\"snapshot\":16504,\"actor\":13376,\"entity\":3128,\"call\":104,\"generic_record\":184}\r\nTRACE route=0 callbacks=6 sequence=FCFCFCSFCFCrFC\r\nTRACE route=1 callbacks=5 sequence=FCFCTFCFCrFC\r\nTRACE route=2 callbacks=6 sequence=FCFCFCUFCFCrFC\r\nPASS actor eye query functional_cases=834 retained_allocations=0\r\nEYE_COUNTERS {\"allocations\":822,\"frees\":819,\"allocated_bytes\":13516776,\"live\":0,\"memcpy_bytes\":13550756,\"scope_checks\":8693,\"fences\":3764,\"buffer_checks\":11100,\"lease_checks\":10154,\"current_callbacks\":3707,\"face_matrix\":239,\"turret_matrix\":239,\"unmounted_matrix\":238,\"angle_conversions\":0,\"prepare_calls\":4,\"fallback_calls\":2}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "dobj-bone-query",
+    "phase": "run",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "127 physical bones: cold, warm, changed branches, duplicate source, explicit attachment, failed build, stale plans and reset match dense matrices\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "dobj-bone-query",
+    "phase": "run",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "127 physical bones: cold, warm, changed branches, duplicate source, explicit attachment, failed build, stale plans and reset match dense matrices\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "dobj-bone-query",
+    "phase": "run",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "127 physical bones: cold, warm, changed branches, duplicate source, explicit attachment, failed build, stale plans and reset match dense matrices\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "dobj-bone-query",
+    "phase": "run",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "127 physical bones: cold, warm, changed branches, duplicate source, explicit attachment, failed build, stale plans and reset match dense matrices\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "actor-bone-provider",
+    "phase": "run",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nPASS actor bone provider cases=384 retained_allocations=0\r\nBONE_COUNTERS {\"queries\":369,\"cache_lookups\":365,\"cache_resets\":40,\"plans\":362,\"planned_rows\":408,\"samples\":142,\"sampled_rows\":402,\"builds\":141,\"built_rows\":396,\"binding_allocations\":9,\"allocation_failures\":1,\"group_input_memcpy_bytes\":16800,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "actor-bone-provider",
+    "phase": "run",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nPASS actor bone provider cases=384 retained_allocations=0\r\nBONE_COUNTERS {\"queries\":369,\"cache_lookups\":365,\"cache_resets\":40,\"plans\":362,\"planned_rows\":408,\"samples\":142,\"sampled_rows\":402,\"builds\":141,\"built_rows\":396,\"binding_allocations\":9,\"allocation_failures\":1,\"group_input_memcpy_bytes\":16800,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "actor-bone-provider",
+    "phase": "run",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nPASS actor bone provider cases=384 retained_allocations=0\r\nBONE_COUNTERS {\"queries\":369,\"cache_lookups\":365,\"cache_resets\":40,\"plans\":362,\"planned_rows\":408,\"samples\":142,\"sampled_rows\":402,\"builds\":141,\"built_rows\":396,\"binding_allocations\":9,\"allocation_failures\":1,\"group_input_memcpy_bytes\":16800,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "existing-components.json",
+    "suite": "actor-bone-provider",
+    "phase": "run",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "BONE_LAYOUT {\"key\":104,\"owner\":10400,\"group_inputs\":648,\"binding\":14160,\"physical_bones\":55,\"synthetic_clips\":84}\r\nPASS actor bone provider cases=384 retained_allocations=0\r\nBONE_COUNTERS {\"queries\":369,\"cache_lookups\":365,\"cache_resets\":40,\"plans\":362,\"planned_rows\":408,\"samples\":142,\"sampled_rows\":402,\"builds\":141,\"built_rows\":396,\"binding_allocations\":9,\"allocation_failures\":1,\"group_input_memcpy_bytes\":16800,\"live\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "face-components.json",
+    "suite": "actor-face-owner",
+    "phase": "compile",
+    "round": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "actor_face_owner_test.c\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "face-components.json",
+    "suite": "actor-face-owner",
+    "phase": "run",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nTRACE mode=0 sequence=VG\r\nTRACE mode=1 sequence=FVGCVG\r\nPASS actor face owner cases=168 retained_allocations=0\r\nFACE_OWNER_COUNTERS {\"current_checks\":230,\"fences\":110,\"external_current\":75,\"goal_buffers\":385,\"goal_lease\":150,\"actor_lease\":328,\"storage_fixture_calls\":1124,\"storage_fixture_requested_bytes\":4468,\"face_private\":395,\"generic_header_checks\":144,\"generic_header_requested_bytes\":26496,\"actor_exact_checks\":148,\"actor_requested_bytes\":1979648,\"entity_exact_checks\":142,\"entity_requested_bytes\":444176,\"memcmp_calls\":509,\"memcmp_requested_bytes\":30888}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "face-components.json",
+    "suite": "actor-face-owner",
+    "phase": "run",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nTRACE mode=0 sequence=VG\r\nTRACE mode=1 sequence=FVGCVG\r\nPASS actor face owner cases=168 retained_allocations=0\r\nFACE_OWNER_COUNTERS {\"current_checks\":230,\"fences\":110,\"external_current\":75,\"goal_buffers\":385,\"goal_lease\":150,\"actor_lease\":328,\"storage_fixture_calls\":1124,\"storage_fixture_requested_bytes\":4468,\"face_private\":395,\"generic_header_checks\":144,\"generic_header_requested_bytes\":26496,\"actor_exact_checks\":148,\"actor_requested_bytes\":1979648,\"entity_exact_checks\":142,\"entity_requested_bytes\":444176,\"memcmp_calls\":509,\"memcmp_requested_bytes\":30888}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "face-components.json",
+    "suite": "actor-face-owner",
+    "phase": "run",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nTRACE mode=0 sequence=VG\r\nTRACE mode=1 sequence=FVGCVG\r\nPASS actor face owner cases=168 retained_allocations=0\r\nFACE_OWNER_COUNTERS {\"current_checks\":230,\"fences\":110,\"external_current\":75,\"goal_buffers\":385,\"goal_lease\":150,\"actor_lease\":328,\"storage_fixture_calls\":1124,\"storage_fixture_requested_bytes\":4468,\"face_private\":395,\"generic_header_checks\":144,\"generic_header_requested_bytes\":26496,\"actor_exact_checks\":148,\"actor_requested_bytes\":1979648,\"entity_exact_checks\":142,\"entity_requested_bytes\":444176,\"memcmp_calls\":509,\"memcmp_requested_bytes\":30888}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "face-components.json",
+    "suite": "actor-face-owner",
+    "phase": "run",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nTRACE mode=0 sequence=VG\r\nTRACE mode=1 sequence=FVGCVG\r\nPASS actor face owner cases=168 retained_allocations=0\r\nFACE_OWNER_COUNTERS {\"current_checks\":230,\"fences\":110,\"external_current\":75,\"goal_buffers\":385,\"goal_lease\":150,\"actor_lease\":328,\"storage_fixture_calls\":1124,\"storage_fixture_requested_bytes\":4468,\"face_private\":395,\"generic_header_checks\":144,\"generic_header_requested_bytes\":26496,\"actor_exact_checks\":148,\"actor_requested_bytes\":1979648,\"entity_exact_checks\":142,\"entity_requested_bytes\":444176,\"memcmp_calls\":509,\"memcmp_requested_bytes\":30888}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "standalone-checks.json",
+    "build": "face-timing",
+    "phase": "compile",
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "actor_face_owner_test.c\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "standalone-checks.json",
+    "build": "face-timing",
+    "phase": "run",
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nTRACE mode=0 sequence=VG\r\nTRACE mode=1 sequence=FVGCVG\r\nPASS actor face owner cases=168 retained_allocations=0\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "standalone-checks.json",
+    "build": "face-asan",
+    "phase": "compile",
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "actor_face_owner_test.c\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "standalone-checks.json",
+    "build": "face-asan",
+    "phase": "run",
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nTRACE mode=0 sequence=VG\r\nTRACE mode=1 sequence=FVGCVG\r\nPASS actor face owner cases=168 retained_allocations=0\r\nFACE_OWNER_COUNTERS {\"current_checks\":230,\"fences\":110,\"external_current\":75,\"goal_buffers\":385,\"goal_lease\":150,\"actor_lease\":328,\"storage_fixture_calls\":1124,\"storage_fixture_requested_bytes\":4468,\"face_private\":395,\"generic_header_checks\":144,\"generic_header_requested_bytes\":26496,\"actor_exact_checks\":148,\"actor_requested_bytes\":1979648,\"entity_exact_checks\":142,\"entity_requested_bytes\":444176,\"memcmp_calls\":509,\"memcmp_requested_bytes\":30888}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 1,
+    "mode": "current",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":0,\"actors\":1,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 1,
+    "mode": "fence",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":1,\"actors\":1,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 32,
+    "mode": "current",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":0,\"actors\":32,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 32,
+    "mode": "fence",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":1,\"actors\":32,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 32,
+    "mode": "fence",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":1,\"actors\":32,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 32,
+    "mode": "current",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":0,\"actors\":32,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 1,
+    "mode": "fence",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":1,\"actors\":1,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 1,
+    "mode": "current",
+    "round": 2,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":0,\"actors\":1,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 1,
+    "mode": "current",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":0,\"actors\":1,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 1,
+    "mode": "fence",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":1,\"actors\":1,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 32,
+    "mode": "current",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":0,\"actors\":32,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 32,
+    "mode": "fence",
+    "round": 3,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":1,\"actors\":32,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 32,
+    "mode": "fence",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":1,\"actors\":32,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 32,
+    "mode": "current",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":0,\"actors\":32,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 1,
+    "mode": "fence",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":1,\"actors\":1,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 1,
+    "mode": "current",
+    "round": 4,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":0,\"actors\":1,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 1,
+    "mode": "current",
+    "round": 5,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":0,\"actors\":1,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 1,
+    "mode": "fence",
+    "round": 5,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":1,\"actors\":1,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 32,
+    "mode": "current",
+    "round": 5,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":0,\"actors\":32,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 32,
+    "mode": "fence",
+    "round": 5,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":1,\"actors\":32,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 32,
+    "mode": "fence",
+    "round": 6,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":1,\"actors\":32,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 32,
+    "mode": "current",
+    "round": 6,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":0,\"actors\":32,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 1,
+    "mode": "fence",
+    "round": 6,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":1,\"actors\":1,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 1,
+    "mode": "current",
+    "round": 6,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":0,\"actors\":1,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 1,
+    "mode": "current",
+    "round": 7,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":0,\"actors\":1,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 1,
+    "mode": "fence",
+    "round": 7,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":1,\"actors\":1,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 32,
+    "mode": "current",
+    "round": 7,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":0,\"actors\":32,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 32,
+    "mode": "fence",
+    "round": 7,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":1,\"actors\":32,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 32,
+    "mode": "fence",
+    "round": 8,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":1,\"actors\":32,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 32,
+    "mode": "current",
+    "round": 8,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":0,\"actors\":32,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 1,
+    "mode": "fence",
+    "round": 8,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":1,\"actors\":1,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "baseline.json",
+    "actors": 1,
+    "mode": "current",
+    "round": 8,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":500000,\"mode\":0,\"actors\":1,\"accepted\":500000,\"checksum\":550336875421770656}\r\nFACE_OWNER_COUNTERS {\"current_checks\":0,\"fences\":0,\"external_current\":0,\"goal_buffers\":0,\"goal_lease\":0,\"actor_lease\":0,\"storage_fixture_calls\":0,\"storage_fixture_requested_bytes\":0,\"face_private\":0,\"generic_header_checks\":0,\"generic_header_requested_bytes\":0,\"actor_exact_checks\":0,\"actor_requested_bytes\":0,\"entity_exact_checks\":0,\"entity_requested_bytes\":0,\"memcmp_calls\":0,\"memcmp_requested_bytes\":0}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "counts.json",
+    "actors": 1,
+    "mode": "current",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":10,\"mode\":0,\"actors\":1,\"accepted\":10,\"checksum\":15711547894383643130}\r\nFACE_OWNER_COUNTERS {\"current_checks\":10,\"fences\":0,\"external_current\":0,\"goal_buffers\":20,\"goal_lease\":0,\"actor_lease\":10,\"storage_fixture_calls\":60,\"storage_fixture_requested_bytes\":240,\"face_private\":20,\"generic_header_checks\":10,\"generic_header_requested_bytes\":1840,\"actor_exact_checks\":10,\"actor_requested_bytes\":133760,\"entity_exact_checks\":10,\"entity_requested_bytes\":31280,\"memcmp_calls\":30,\"memcmp_requested_bytes\":2080}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "counts.json",
+    "actors": 1,
+    "mode": "fence",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":10,\"mode\":1,\"actors\":1,\"accepted\":10,\"checksum\":15711547894383643130}\r\nFACE_OWNER_COUNTERS {\"current_checks\":20,\"fences\":10,\"external_current\":10,\"goal_buffers\":40,\"goal_lease\":0,\"actor_lease\":20,\"storage_fixture_calls\":120,\"storage_fixture_requested_bytes\":480,\"face_private\":40,\"generic_header_checks\":20,\"generic_header_requested_bytes\":3680,\"actor_exact_checks\":20,\"actor_requested_bytes\":267520,\"entity_exact_checks\":20,\"entity_requested_bytes\":62560,\"memcmp_calls\":60,\"memcmp_requested_bytes\":4160}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "counts.json",
+    "actors": 32,
+    "mode": "current",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":10,\"mode\":0,\"actors\":32,\"accepted\":10,\"checksum\":15711547894383643130}\r\nFACE_OWNER_COUNTERS {\"current_checks\":10,\"fences\":0,\"external_current\":0,\"goal_buffers\":20,\"goal_lease\":0,\"actor_lease\":10,\"storage_fixture_calls\":60,\"storage_fixture_requested_bytes\":240,\"face_private\":20,\"generic_header_checks\":10,\"generic_header_requested_bytes\":1840,\"actor_exact_checks\":10,\"actor_requested_bytes\":133760,\"entity_exact_checks\":10,\"entity_requested_bytes\":31280,\"memcmp_calls\":30,\"memcmp_requested_bytes\":2080}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "counts.json",
+    "actors": 32,
+    "mode": "fence",
+    "round": 1,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "FACE_OWNER_LAYOUT {\"actor\":13376,\"entity\":3128,\"generic_header\":184,\"call\":19736,\"resource\":64344,\"notify\":58208,\"avx2\":1}\r\nFACE_OWNER_BENCHMARK {\"iterations\":10,\"mode\":1,\"actors\":32,\"accepted\":10,\"checksum\":15711547894383643130}\r\nFACE_OWNER_COUNTERS {\"current_checks\":20,\"fences\":10,\"external_current\":10,\"goal_buffers\":40,\"goal_lease\":0,\"actor_lease\":20,\"storage_fixture_calls\":120,\"storage_fixture_requested_bytes\":480,\"face_private\":40,\"generic_header_checks\":20,\"generic_header_requested_bytes\":3680,\"actor_exact_checks\":20,\"actor_requested_bytes\":267520,\"entity_exact_checks\":20,\"entity_requested_bytes\":62560,\"memcmp_calls\":60,\"memcmp_requested_bytes\":4160}\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "report": "protocol-failure-check.json",
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "Value=280 StackValue=32 kinds=17 exact-int=3 float-bits=2 grow-failures=4 failed-op-restored=1 transient-atoms=1000 bound-ops=40 compile-retry=1 objective-refusal=1 raw-preserved=2 live-allocations=0\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  }
+]
