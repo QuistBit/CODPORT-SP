@@ -1,0 +1,80 @@
+{
+  "status": "passed",
+  "expected_driver_exit_code": 1,
+  "expected_report_status": "failed",
+  "purpose": "A successful wrong x86 binary without RESOURCE receipt must be rejected while preserving the report.",
+  "observed_report": {
+    "status": "failed",
+    "started_utc": "2026-12-02T19:18:52.422972+00:00",
+    "source_parent": "e10b5ddadec62f9032147d2c0c6bf6a39eec1bc9",
+    "source_status": "M docs/optimization/NATIVE_GAME_RUNTIME.md\n M docs/optimization/native-game-runtime/BENCHMARKS.md\n M docs/optimization/native-game-runtime/EXPERIMENTS.md\n M docs/optimization/native-game-runtime/HANDOFF.md\n M docs/optimization/native-game-runtime/STATE.md\n M docs/optimization/native-game-runtime/TASKS.md\n M tools/tests/run_native_game_runtime.py\n?? docs/optimization/native-game-runtime/evidence/iteration-0008/\n?? tools/tests/actor_resource_storage_test.c\n?? tools/tests/benchmark_actor_resource_storage.py\n?? tools/tests/run_actor_resource_storage_test.py",
+    "binary": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-value\\gsc-value.exe",
+    "binary_sha256": "f614c39dc62b12ecf491445ba940ef2b0160548ac275fd70b2f21538af4cb2b7",
+    "drivers": [
+      {
+        "path": "tools\\tests\\benchmark_actor_resource_storage.py",
+        "sha256": "4562162d870e5d9aa73830e0e5af890557ed32d6e6fd3c135a4149ebc0cca6f0"
+      },
+      {
+        "path": "tools\\tests\\benchmark_actor_eye_query.py",
+        "sha256": "0c37b4d2091cdb00f6c5cadc09fe74ad44aa10a763526fec07b03fac702d6fb1"
+      },
+      {
+        "path": "tools\\tests\\run_native_game_runtime.py",
+        "sha256": "ceb8e8a3ccab35b4253d189b54c6fffb9f82acd78620268feb736499e9d4f1cf"
+      }
+    ],
+    "environment": {
+      "os": "Windows-2025Server-10.0.26100-SP0",
+      "cpu": "Intel64 Family 15 Model 6 Stepping 1, GenuineIntel",
+      "logical_cpu_count": 4,
+      "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]"
+    },
+    "iterations_per_process": 1,
+    "rounds": 1,
+    "actor_counts": [
+      1
+    ],
+    "scenarios": [
+      "empty"
+    ],
+    "runs": [
+      {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\existing-components\\gsc-value\\gsc-value.exe",
+          "benchmark",
+          "1",
+          "empty",
+          "1"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\missing-receipt-probe-stratified",
+        "exit_code": 0,
+        "wall_seconds": 0.030103600001893938,
+        "user_cpu_seconds": 0.015625,
+        "kernel_cpu_seconds": 0.0,
+        "cpu_seconds": 0.015625,
+        "peak_working_set_bytes": 5361664,
+        "peak_pagefile_bytes": 7049216,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\missing-receipt-probe-stratified\\run-01-actors-01-empty.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\missing-receipt-probe-stratified\\run-01-actors-01-empty.stderr.log",
+        "round": 1,
+        "scenario": "empty",
+        "actors": 1,
+        "queries": 1
+      }
+    ],
+    "grouping": "Actor/scenario plus observed generic/turret extent geometry; branch variants are never pooled.",
+    "limitations": [
+      "One binary baseline; no optimization candidate.",
+      "Synthetic decoded resources and actor allocations; other privacy leaves are controlled.",
+      "A confirmed-public hole is distinct from a sealed bank's private internal padding.",
+      "CPU/wall include setup, dispatch and validation; initialization is not subtracted.",
+      "Address ranges and metadata checks do not imply payload copies.",
+      "CPU counters have finite resolution; VPS scheduling affects wall time.",
+      "No complete GAME tick or original ENGINE performance is measured."
+    ],
+    "error": "RuntimeError: Missing or ambiguous benchmark receipt: run-01-actors-01-empty",
+    "finished_utc": "2026-12-02T19:18:53.283679+00:00",
+    "summary": {}
+  }
+}

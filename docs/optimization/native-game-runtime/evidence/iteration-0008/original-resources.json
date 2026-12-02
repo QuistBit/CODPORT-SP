@@ -1,0 +1,789 @@
+{
+  "status": "passed",
+  "source_parent": "e10b5ddadec62f9032147d2c0c6bf6a39eec1bc9",
+  "main": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main",
+  "archive_inventory": [
+    {
+      "name": "localized_english_pak0.pk3",
+      "bytes": 167895169
+    },
+    {
+      "name": "localized_english_pak1.pk3",
+      "bytes": 126070475
+    },
+    {
+      "name": "localized_english_pak2.pk3",
+      "bytes": 17592
+    },
+    {
+      "name": "localized_english_pak3.pk3",
+      "bytes": 8501
+    },
+    {
+      "name": "localized_english_pak5.pk3",
+      "bytes": 9544
+    },
+    {
+      "name": "pak0.pk3",
+      "bytes": 164229067
+    },
+    {
+      "name": "pak1.pk3",
+      "bytes": 165964103
+    },
+    {
+      "name": "pak2.pk3",
+      "bytes": 165555454
+    },
+    {
+      "name": "pak3.pk3",
+      "bytes": 167888227
+    },
+    {
+      "name": "pak4.pk3",
+      "bytes": 167607183
+    },
+    {
+      "name": "pak5.pk3",
+      "bytes": 80540215
+    },
+    {
+      "name": "pak6.pk3",
+      "bytes": 613326
+    },
+    {
+      "name": "pak8.pk3",
+      "bytes": 1091088
+    },
+    {
+      "name": "pak9.pk3",
+      "bytes": 18971056
+    },
+    {
+      "name": "paka.pk3",
+      "bytes": 3101786
+    },
+    {
+      "name": "pakb.pk3",
+      "bytes": 5087181
+    }
+  ],
+  "scope": "Archived Training DObj witness and controlled three-provider replay on original models and 84 clips; no full GAME or campaign execution.",
+  "commercial_assets_published": false,
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\dobj_bone_query_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\bone-witness\\includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\bone-witness\\bone-witness.exe",
+        "/link",
+        "/STACK:4194304"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\bone-witness",
+      "exit_code": 0,
+      "wall_seconds": 1.0879658999620005,
+      "user_cpu_seconds": 1.515625,
+      "kernel_cpu_seconds": 0.21875,
+      "cpu_seconds": 1.734375,
+      "peak_working_set_bytes": 38035456,
+      "peak_pagefile_bytes": 35037184,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\bone-witness\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\bone-witness\\compile.stderr.log",
+      "label": "bone-witness",
+      "phase": "compile"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\bone-witness\\bone-witness.exe",
+        "--witness"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\bone-witness",
+      "exit_code": 0,
+      "wall_seconds": 0.06084779999218881,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.046875,
+      "peak_working_set_bytes": 5935104,
+      "peak_pagefile_bytes": 1953792,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\bone-witness\\functional.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\bone-witness\\functional.stderr.log",
+      "label": "bone-witness",
+      "phase": "run"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\dobj_group_provider_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\group-provider\\includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\group-provider\\group-provider.exe",
+        "/link",
+        "/STACK:4194304"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\group-provider",
+      "exit_code": 0,
+      "wall_seconds": 1.4798018999863416,
+      "user_cpu_seconds": 2.96875,
+      "kernel_cpu_seconds": 0.109375,
+      "cpu_seconds": 3.078125,
+      "peak_working_set_bytes": 40808448,
+      "peak_pagefile_bytes": 37773312,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\group-provider\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\group-provider\\compile.stderr.log",
+      "label": "group-provider",
+      "phase": "compile"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\group-provider\\group-provider.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\group-provider",
+      "exit_code": 0,
+      "wall_seconds": 0.08897510007955134,
+      "user_cpu_seconds": 0.0625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.078125,
+      "peak_working_set_bytes": 12169216,
+      "peak_pagefile_bytes": 8712192,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\group-provider\\functional.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\group-provider\\functional.stderr.log",
+      "label": "group-provider",
+      "phase": "run"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/fp:precise",
+        "/fsanitize=address",
+        "/Zi",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\dobj_group_provider_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\group-provider\\asan-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\group-provider\\group-provider-asan.exe",
+        "/link",
+        "/DEBUG",
+        "/STACK:4194304"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\group-provider",
+      "exit_code": 0,
+      "wall_seconds": 3.0347221000120044,
+      "user_cpu_seconds": 2.8125,
+      "kernel_cpu_seconds": 0.25,
+      "cpu_seconds": 3.0625,
+      "peak_working_set_bytes": 41664512,
+      "peak_pagefile_bytes": 40529920,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\group-provider\\asan-compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\group-provider\\asan-compile.stderr.log",
+      "label": "original-group-asan",
+      "phase": "compile"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\group-provider\\group-provider-asan.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\group-provider",
+      "exit_code": 0,
+      "wall_seconds": 0.3972321000183001,
+      "user_cpu_seconds": 0.28125,
+      "kernel_cpu_seconds": 0.125,
+      "cpu_seconds": 0.40625,
+      "peak_working_set_bytes": 45219840,
+      "peak_pagefile_bytes": 321556480,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\group-provider\\asan-functional.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0008\\original-resources\\group-provider\\asan-functional.stderr.log",
+      "label": "original-group-asan",
+      "phase": "run"
+    }
+  ],
+  "binaries": [
+    {
+      "label": "bone-witness",
+      "sha256": "4da53d566280ab08d91ae27e75b13a4ed5558717bd33fb9de86b2a74fed99a4b",
+      "source": "dobj_bone_query_test.c",
+      "source_sha256": "8d92fa2e716111079ec1f59e61b01ef34829510cb12e7afce8473180c28d3b78"
+    },
+    {
+      "label": "group-provider",
+      "sha256": "dcd6d0bbe339157b2362d5583840b065723adaadabf567b2baa21009a68c2e9d",
+      "source": "dobj_group_provider_test.c",
+      "source_sha256": "2d0ee4394c8635666c957b3363ddf153c28340b43b163220e447c55d20559e04"
+    },
+    {
+      "label": "original-group-asan",
+      "sha256": "f3caf12c86a6bd050bf805a228da54d802d6fc1d37f6143eebbdcde944817edf",
+      "source": "dobj_group_provider_test.c",
+      "source_sha256": "2d0ee4394c8635666c957b3363ddf153c28340b43b163220e447c55d20559e04"
+    }
+  ],
+  "clips": [
+    {
+      "path": "xanim/casualcornerA_left_lookleft",
+      "archive": "pak0.pk3",
+      "bytes": 134,
+      "sha256": "b9d92bed7dfe62e2336cebf6c9c511ef622890e6541063203f957617d174d6a6"
+    },
+    {
+      "path": "xanim/casualcornerA_left_lookright",
+      "archive": "pak0.pk3",
+      "bytes": 134,
+      "sha256": "0bf55da5966c990b575f4eaf36c857dd828542fe5a216a6c7b51db8f91c584ae"
+    },
+    {
+      "path": "xanim/casualcornerA_right_lookleft",
+      "archive": "pak0.pk3",
+      "bytes": 134,
+      "sha256": "d144fa33ba181bfa60d6b13dbe8570a4692377c133d1d44a07dab47467881d2a"
+    },
+    {
+      "path": "xanim/casualcornerA_right_lookright",
+      "archive": "pak0.pk3",
+      "bytes": 134,
+      "sha256": "34b0d19f19d1002d5f94b624fbb1ba170cf3d9404442bdbdb87b1152a8259cd4"
+    },
+    {
+      "path": "xanim/casualcornerB_left_lookleft",
+      "archive": "pak0.pk3",
+      "bytes": 134,
+      "sha256": "a99632e2cb09d0f317259a042e645bfe3810e3925b4d916d8ec2bd0265a9027a"
+    },
+    {
+      "path": "xanim/casualcornerB_left_lookright",
+      "archive": "pak0.pk3",
+      "bytes": 134,
+      "sha256": "f3b4fe047af2491131eb39593e5f56216e89acbdb78e42ddb233516c725c6f4c"
+    },
+    {
+      "path": "xanim/casualcornerB_right_lookleft",
+      "archive": "pak0.pk3",
+      "bytes": 134,
+      "sha256": "3d16f847aabecfe22db5704bb1be379728ba08ff4438573d881bddda3b7e5066"
+    },
+    {
+      "path": "xanim/casualcornerB_right_lookright",
+      "archive": "pak0.pk3",
+      "bytes": 134,
+      "sha256": "2fd5dec094b45a412c9e26689dd489d28cf21ca568af4654de0582684c31801b"
+    },
+    {
+      "path": "xanim/casualcornercrouchA_left_lookleft",
+      "archive": "pak0.pk3",
+      "bytes": 134,
+      "sha256": "b8638d479b30e2d6967c1617795251de15211bb9efbcf419362cf5f5f5cb91cb"
+    },
+    {
+      "path": "xanim/casualcornercrouchA_left_lookright",
+      "archive": "pak0.pk3",
+      "bytes": 134,
+      "sha256": "1475f399197b98e02e068164ae389565c4317205c287d9ddc98d3512601acce4"
+    },
+    {
+      "path": "xanim/casualcornercrouchA_right_lookleft",
+      "archive": "pak0.pk3",
+      "bytes": 134,
+      "sha256": "6dd372769033a5f92f2b21dde06d363418a2c49f9f8e882f4e169131006453a2"
+    },
+    {
+      "path": "xanim/casualcornercrouchA_right_lookright",
+      "archive": "pak0.pk3",
+      "bytes": 134,
+      "sha256": "db59eaa654ee733885de21efc102849ee31ba08fc6cf4f4345acff9026ed2ad5"
+    },
+    {
+      "path": "xanim/casualcornercrouchB_left_lookleft",
+      "archive": "pak0.pk3",
+      "bytes": 134,
+      "sha256": "b8638d479b30e2d6967c1617795251de15211bb9efbcf419362cf5f5f5cb91cb"
+    },
+    {
+      "path": "xanim/casualcornercrouchB_left_lookright",
+      "archive": "pak0.pk3",
+      "bytes": 134,
+      "sha256": "1475f399197b98e02e068164ae389565c4317205c287d9ddc98d3512601acce4"
+    },
+    {
+      "path": "xanim/casualcornercrouchB_right_lookleft",
+      "archive": "pak0.pk3",
+      "bytes": 134,
+      "sha256": "77a935e63b352bb2b668507c37b981a03cbcf93e68b585d976a2e8207641cb14"
+    },
+    {
+      "path": "xanim/casualcornercrouchB_right_lookright",
+      "archive": "pak0.pk3",
+      "bytes": 134,
+      "sha256": "95fae65508a2cf7e98a2711c48b590a2759913cd69f7da18f822023581c43676"
+    },
+    {
+      "path": "xanim/cornerA_stand_left_lookleft",
+      "archive": "pak0.pk3",
+      "bytes": 134,
+      "sha256": "3c4e400d2d4cde78826c9f43cf23ddefa59b8da544b2399108e2393097ed2130"
+    },
+    {
+      "path": "xanim/cornerA_stand_left_lookright",
+      "archive": "pak0.pk3",
+      "bytes": 134,
+      "sha256": "1e695fa20ab803b76b580dcfff80e943a9657f8b6c548845cc7ce2c74b391bde"
+    },
+    {
+      "path": "xanim/crouch_aim_aim_left_60",
+      "archive": "pak0.pk3",
+      "bytes": 92,
+      "sha256": "dbd710c72059fbbf23d2938e836fe03d0102482a4850afd4255983360f0454c7"
+    },
+    {
+      "path": "xanim/crouch_aim_aim_right_60",
+      "archive": "pak0.pk3",
+      "bytes": 92,
+      "sha256": "1636c6a9f38b1f21c194d5b24474f61158490a5e9699a9804095b03e8a8b3d8f"
+    },
+    {
+      "path": "xanim/crouch_aim_look_left_90",
+      "archive": "pak0.pk3",
+      "bytes": 54,
+      "sha256": "05b41b52100c79d49004043dcb8765253889e87e4748b2cddd52a8345693c417"
+    },
+    {
+      "path": "xanim/crouch_aim_look_right_90",
+      "archive": "pak0.pk3",
+      "bytes": 54,
+      "sha256": "5b79b2e03d136cc09360f7bf75998424fbcc47d7e0e495f258d50089a853aecd"
+    },
+    {
+      "path": "xanim/crouch_alerta_look_left_90",
+      "archive": "pak0.pk3",
+      "bytes": 134,
+      "sha256": "38ab4a2f9a024e53fe76374b7f8273ead1d6c9c7aadad75d53fe0eedc3efb3e0"
+    },
+    {
+      "path": "xanim/crouch_alerta_look_right_90",
+      "archive": "pak0.pk3",
+      "bytes": 134,
+      "sha256": "de4db893c747dbcca91c2886d54357d79b9c546ddfdb11d1f159ed1e13727ca9"
+    },
+    {
+      "path": "xanim/crouch_alertb_look_left_90",
+      "archive": "pak0.pk3",
+      "bytes": 134,
+      "sha256": "d79674610e224839fac204842467c13a89d99c79cba3e79336e1326c04c2cd44"
+    },
+    {
+      "path": "xanim/crouch_alertb_look_right_90",
+      "archive": "pak0.pk3",
+      "bytes": 134,
+      "sha256": "b5ef7691edaae5742158799dbdd4d006973d6a81ecd0b4da4dfdc7e7a6a6581a"
+    },
+    {
+      "path": "xanim/eyes_lookdown_30",
+      "archive": "pak0.pk3",
+      "bytes": 176,
+      "sha256": "4339fd26cabe6db5d104da41f95826b872265f23bb2a8eeba06825eab90cb2a3"
+    },
+    {
+      "path": "xanim/eyes_lookleft_30",
+      "archive": "pak0.pk3",
+      "bytes": 176,
+      "sha256": "77a7187bb0e3406483276b7aea1831b1cae60fdd91333e7becda4eb1bd366e2f"
+    },
+    {
+      "path": "xanim/eyes_lookright_30",
+      "archive": "pak0.pk3",
+      "bytes": 176,
+      "sha256": "3995f9d832c65310bd39a786ae5476828a255304fad18843b881f202a77d02a9"
+    },
+    {
+      "path": "xanim/eyes_lookup_30",
+      "archive": "pak0.pk3",
+      "bytes": 176,
+      "sha256": "0cad6ab410c3dbf0fd32bc8b1b7a980a88a8f2b71b1bea03fae1485679c7a557"
+    },
+    {
+      "path": "xanim/Sniper60_lookleft_fullbody",
+      "archive": "pak0.pk3",
+      "bytes": 1322,
+      "sha256": "2924e77c160978f0fdc052f841192d8c8a00b0d4b20c22b00b65fb71504790fc"
+    },
+    {
+      "path": "xanim/Sniper60_lookright_fullbody",
+      "archive": "pak0.pk3",
+      "bytes": 1322,
+      "sha256": "0f6581e26efa361f6787767e5da51f88fde6115bddd6d18ba68e9674905e9172"
+    },
+    {
+      "path": "xanim/standMG42gunner_aim_15left_15down",
+      "archive": "pak0.pk3",
+      "bytes": 1393,
+      "sha256": "ef23e09b7c67ed944aa8186c505fd52cb22b0146084acf617604ad2df77b6de9"
+    },
+    {
+      "path": "xanim/standMG42gunner_aim_15left_15up",
+      "archive": "pak0.pk3",
+      "bytes": 1393,
+      "sha256": "013f7597d461b3e7f6af0168192e651d7a15634e1d7ba47a6d9bebf5ad06a60f"
+    },
+    {
+      "path": "xanim/standMG42gunner_aim_15left_level",
+      "archive": "pak0.pk3",
+      "bytes": 1393,
+      "sha256": "f4e0f8676b2a9236b506e462f7bc89d96fc5b9d171ffa04cf5bc706c22c2b25e"
+    },
+    {
+      "path": "xanim/standMG42gunner_aim_15right_15down",
+      "archive": "pak0.pk3",
+      "bytes": 1405,
+      "sha256": "336cc8ed6fd0780a7bd380f262031e773e3d0baac2432e5d0a260ab3b817a172"
+    },
+    {
+      "path": "xanim/standMG42gunner_aim_15right_15up",
+      "archive": "pak0.pk3",
+      "bytes": 1405,
+      "sha256": "813e907acf390de83a7e38569264a4ccf2c27332ff10ca09d2100805ed24d663"
+    },
+    {
+      "path": "xanim/standMG42gunner_aim_15right_level",
+      "archive": "pak0.pk3",
+      "bytes": 1405,
+      "sha256": "7b1378d7e8b832c6b1f73143b9b10e19395c064067a8eb5f64cbd04c4aa4df08"
+    },
+    {
+      "path": "xanim/standMG42gunner_aim_30left_15down",
+      "archive": "pak0.pk3",
+      "bytes": 1393,
+      "sha256": "3dcdbd2758b82ea1ab6bcfd55b90dd4b5d57058941a546625b615e1a9f26164e"
+    },
+    {
+      "path": "xanim/standMG42gunner_aim_30left_15up",
+      "archive": "pak0.pk3",
+      "bytes": 1393,
+      "sha256": "40db043e62cdb893d3d3f8e881e4f91d61e346b5916f815f324c585c91fe7f7d"
+    },
+    {
+      "path": "xanim/standMG42gunner_aim_30left_level",
+      "archive": "pak0.pk3",
+      "bytes": 1393,
+      "sha256": "fc323bc9e96dc8eaeafdbd615c4e7d51d86be6b272d7b6d4b13b353bb5617eef"
+    },
+    {
+      "path": "xanim/standMG42gunner_aim_30right_15down",
+      "archive": "pak0.pk3",
+      "bytes": 1405,
+      "sha256": "69fc43aba1c1baf5126f488f8b227f6653f2eb4a96f229c15188ec7a83c2c6e0"
+    },
+    {
+      "path": "xanim/standMG42gunner_aim_30right_15up",
+      "archive": "pak0.pk3",
+      "bytes": 1405,
+      "sha256": "88658206181b9054bddb8d74c08f47069455e2c4956887a2adb79d06bd8db3c5"
+    },
+    {
+      "path": "xanim/standMG42gunner_aim_30right_level",
+      "archive": "pak0.pk3",
+      "bytes": 1405,
+      "sha256": "7668199ca45d209bb88e27f252de5faf711d0db7c0a141c6d3cbc65064c7e4c1"
+    },
+    {
+      "path": "xanim/standMG42gunner_aim_45left_15down",
+      "archive": "pak0.pk3",
+      "bytes": 1393,
+      "sha256": "3c771fb808e5d521a5bdd49083cd9277c6cdd80b727c1c600bcc91550e7a618b"
+    },
+    {
+      "path": "xanim/standMG42gunner_aim_45left_15up",
+      "archive": "pak0.pk3",
+      "bytes": 1393,
+      "sha256": "9a5ce70d7b2b75c8ce5af720551debe02ada8b21f591cf847df7cf7f99b2c83a"
+    },
+    {
+      "path": "xanim/standMG42gunner_aim_45left_level",
+      "archive": "pak0.pk3",
+      "bytes": 1393,
+      "sha256": "3055cc6409efb000121cc58afb597648617fc871d0c5e8d88831aadb8e30347a"
+    },
+    {
+      "path": "xanim/standMG42gunner_aim_45right_15down",
+      "archive": "pak0.pk3",
+      "bytes": 1405,
+      "sha256": "71367ca87eff7fb01801cae0e2e8f28e17fb8dce23fc2bde9f603ad1e245e2db"
+    },
+    {
+      "path": "xanim/standMG42gunner_aim_45right_15up",
+      "archive": "pak0.pk3",
+      "bytes": 1405,
+      "sha256": "1b67052220a38d0869183c29671993bbd997a7d9b904b59689581172c667bf43"
+    },
+    {
+      "path": "xanim/standMG42gunner_aim_45right_level",
+      "archive": "pak0.pk3",
+      "bytes": 1405,
+      "sha256": "7b68a18240093e0cbe362e0e37ca97c505546b6e6fba2d2e883f69a4675c5921"
+    },
+    {
+      "path": "xanim/standMG42gunner_aim_forward_15down",
+      "archive": "pak0.pk3",
+      "bytes": 1391,
+      "sha256": "f57b4c95a6c3e6e0a0b6d0ee949971685452011efee0f3d400ad90a4d9340fe5"
+    },
+    {
+      "path": "xanim/standMG42gunner_aim_forward_15up",
+      "archive": "pak0.pk3",
+      "bytes": 1391,
+      "sha256": "94e6467a06cd519b8bcf1e70e5353134935f54fb32bd2e12da19e57d56b9ab02"
+    },
+    {
+      "path": "xanim/standMG42gunner_aim_forward_level",
+      "archive": "pak0.pk3",
+      "bytes": 1391,
+      "sha256": "a230ea75642f87fd8b609753940c03680f9b29e238003e8c49fd91a828253b0d"
+    },
+    {
+      "path": "xanim/standMG42gunner_fire_15left_15down",
+      "archive": "pak0.pk3",
+      "bytes": 1905,
+      "sha256": "7cca2e818648642d7dd090c111529dcaf5acca5ae1609afbe6772fe4833aff06"
+    },
+    {
+      "path": "xanim/standMG42gunner_fire_15left_15up",
+      "archive": "pak0.pk3",
+      "bytes": 1909,
+      "sha256": "4da15f0bcf732c44523ceff2ced1327c20d2f246892cdaab03a2b0a1588d7081"
+    },
+    {
+      "path": "xanim/standMG42gunner_fire_15left_level",
+      "archive": "pak0.pk3",
+      "bytes": 1939,
+      "sha256": "5f58cbf6763a7e5ab14dc0233c2bf1714d83cd66f8d5a13f86f54df178f0cb7e"
+    },
+    {
+      "path": "xanim/standMG42gunner_fire_15right_15down",
+      "archive": "pak0.pk3",
+      "bytes": 1999,
+      "sha256": "ed7d23c44e7f76a941684851fba5b53067c8e5e74e58662223701f10b2a5d490"
+    },
+    {
+      "path": "xanim/standMG42gunner_fire_15right_15up",
+      "archive": "pak0.pk3",
+      "bytes": 2016,
+      "sha256": "d838041259bb07f82d7899fe08f91527c35d9f389f287cc0241c752fd771ae1c"
+    },
+    {
+      "path": "xanim/standMG42gunner_fire_15right_level",
+      "archive": "pak0.pk3",
+      "bytes": 2002,
+      "sha256": "43f0f3f62ef801fec701003da19a132d1e17e5f1c91c60d4faf179d27edd97ce"
+    },
+    {
+      "path": "xanim/standMG42gunner_fire_30left_15down",
+      "archive": "pak0.pk3",
+      "bytes": 1922,
+      "sha256": "7ea55bb6cedc06fdedac56761092cb608418d6e3f495f4b94f2d3fe1d363d9ac"
+    },
+    {
+      "path": "xanim/standMG42gunner_fire_30left_15up",
+      "archive": "pak0.pk3",
+      "bytes": 1928,
+      "sha256": "dcae1b3dea0d2c8f1873593f3896b4010e6fd3831b086bd2a672890d7ef17836"
+    },
+    {
+      "path": "xanim/standMG42gunner_fire_30left_level",
+      "archive": "pak0.pk3",
+      "bytes": 1949,
+      "sha256": "05635bea376073fbff772d1d0eebb54c0889dc4781718933c8281baf8320499b"
+    },
+    {
+      "path": "xanim/standMG42gunner_fire_30right_15down",
+      "archive": "pak0.pk3",
+      "bytes": 1984,
+      "sha256": "690b34b15811256f8e22d44f2d6697fd349dfa099157deba1361cdf6ad432453"
+    },
+    {
+      "path": "xanim/standMG42gunner_fire_30right_15up",
+      "archive": "pak0.pk3",
+      "bytes": 1964,
+      "sha256": "d49970ff7c28e95ce25a40456af0c7686749730bbfb23d64a72f91d5806914ae"
+    },
+    {
+      "path": "xanim/standMG42gunner_fire_30right_level",
+      "archive": "pak0.pk3",
+      "bytes": 1993,
+      "sha256": "737683a98d641f9bb8e660fe9bd9403d616aaf907c76f8914b5f97d97078bf49"
+    },
+    {
+      "path": "xanim/standMG42gunner_fire_45left_15down",
+      "archive": "pak0.pk3",
+      "bytes": 1905,
+      "sha256": "1515152f76020b3a23195e3585f707b4952a9f5129eb75ecb2d0f7c1788308a9"
+    },
+    {
+      "path": "xanim/standMG42gunner_fire_45left_15up",
+      "archive": "pak0.pk3",
+      "bytes": 1906,
+      "sha256": "0111467c84d3d767742aa1ef5f75ca512bb79453e171350437f7eaa8fbb7ac4d"
+    },
+    {
+      "path": "xanim/standMG42gunner_fire_45left_level",
+      "archive": "pak0.pk3",
+      "bytes": 1935,
+      "sha256": "9b30d80d8b1455e4cddb552d6e3d6e392b0426fd311a1092c79c59173a56959a"
+    },
+    {
+      "path": "xanim/standMG42gunner_fire_45right_15down",
+      "archive": "pak0.pk3",
+      "bytes": 1969,
+      "sha256": "641586a211b8ca255cc3c0b81a639b3c985e4e4d26d98a06c045c95b536b7655"
+    },
+    {
+      "path": "xanim/standMG42gunner_fire_45right_15up",
+      "archive": "pak0.pk3",
+      "bytes": 2002,
+      "sha256": "97d278bada9244df07bd757f08bb5ad8ff2806e5a87e4c0d166cc66b1cd7ec5b"
+    },
+    {
+      "path": "xanim/standMG42gunner_fire_45right_level",
+      "archive": "pak0.pk3",
+      "bytes": 1994,
+      "sha256": "c0d91fdb77fbe7a66e9c4f175979a1b7db2fee19ea37d5437435c247af619139"
+    },
+    {
+      "path": "xanim/standMG42gunner_fire_forward_15down",
+      "archive": "pak0.pk3",
+      "bytes": 1952,
+      "sha256": "23bd85ff23e33f472e93b27d032857fb614cd8e3ad438771b62b932c4a7094f2"
+    },
+    {
+      "path": "xanim/standMG42gunner_fire_forward_15up",
+      "archive": "pak0.pk3",
+      "bytes": 2020,
+      "sha256": "9ab31f3696fab418c990c3d56969cbda55ddb887f8624eb7d43f762407654a5a"
+    },
+    {
+      "path": "xanim/standMG42gunner_fire_forward_level",
+      "archive": "pak0.pk3",
+      "bytes": 1953,
+      "sha256": "5dee1b8b322fa82144093955c362b842bb2bd4a0b006092c9f70b59bf47652de"
+    },
+    {
+      "path": "xanim/stand_aim_aim_left_60",
+      "archive": "pak0.pk3",
+      "bytes": 92,
+      "sha256": "0531d1de9d371299bf130ed66828f4493ce761d02926bbdcd0b4fb624396b729"
+    },
+    {
+      "path": "xanim/stand_aim_aim_right_60",
+      "archive": "pak0.pk3",
+      "bytes": 92,
+      "sha256": "7932ab4cfa72a50595522948284bf0d2e2168d563cf57bc54299e3625d5f3be7"
+    },
+    {
+      "path": "xanim/stand_aim_look_left_90",
+      "archive": "pak0.pk3",
+      "bytes": 54,
+      "sha256": "b62f4e9c5541b648c05d02f5fad19dd6ae3b90aebebab80abb5f6bb74d2041ff"
+    },
+    {
+      "path": "xanim/stand_aim_look_right_90",
+      "archive": "pak0.pk3",
+      "bytes": 54,
+      "sha256": "a11feb3e8d59e01f819c0e1809832ecfe695ce1bcff6bbb469f50a6f484a2481"
+    },
+    {
+      "path": "xanim/stand_alerta_shuffle_forward",
+      "archive": "pak0.pk3",
+      "bytes": 3815,
+      "sha256": "72e5e050b8c6455725ef7bde9abf7e5f61d1610cd6f8f719e21e28783a4a450f"
+    },
+    {
+      "path": "xanim/stand_alertB_look_left_90",
+      "archive": "pak0.pk3",
+      "bytes": 1375,
+      "sha256": "bc4f947102dc45be36f70330d97a734002bd5e4b0d90dc566bc0a81caaede2e9"
+    },
+    {
+      "path": "xanim/stand_alertB_look_right_90",
+      "archive": "pak0.pk3",
+      "bytes": 1375,
+      "sha256": "419b2b25db0e633123f22815c28021e5dde0de9bf0f3f808cb9c7dd042b6dfe8"
+    },
+    {
+      "path": "xanim/stand_alertb_shuffle_forward",
+      "archive": "pak0.pk3",
+      "bytes": 4058,
+      "sha256": "20cd3a4e0f81a077b503b6bb9de8403aa238d6a0dd30e4eafa9eaee30a826959"
+    },
+    {
+      "path": "xanim/stand_alert_look_left_90",
+      "archive": "pak0.pk3",
+      "bytes": 134,
+      "sha256": "d14d8dfe4707b737bbc90485597815660efcd450b5763d64147f2af8be7c7ff5"
+    },
+    {
+      "path": "xanim/stand_alert_look_right_90",
+      "archive": "pak0.pk3",
+      "bytes": 134,
+      "sha256": "5a953ba6d57f0d3ea803a981423e966f32728cfea6ef49b5ed7ef94731199ce8"
+    }
+  ],
+  "model_parts_receipt": {
+    "xmodel/character_foley": {
+      "archive": "pak0.pk3",
+      "sha256": "dee958f4a1c218d66e3d4156f78182484df50bc65af7a9978d29f17bbe3e3c70"
+    },
+    "xmodel/head_foley": {
+      "archive": "pak0.pk3",
+      "sha256": "0e40c53648525a5cace5992d4b503b799c23eef48b4e59d8a808342d5932652d"
+    },
+    "xmodel/gear_US_helmet_scrim": {
+      "archive": "pak0.pk3",
+      "sha256": "db8f00a4578f2b0107a834e10295779e757659def5964bbcbdff3e56d0b96659"
+    },
+    "xmodel/gear_US_Foley": {
+      "archive": "pak0.pk3",
+      "sha256": "9e5e9e273c3dbe247c017e9669f02b17e6b4671e3c930fce5d336846bf79b427"
+    },
+    "xmodelparts/Foley1": {
+      "archive": "pak0.pk3",
+      "sha256": "abbb94cd23585e2899ed19c69789ed792a553c7e2444176eb3f9d6474dcb2487"
+    },
+    "xmodelparts/FoleyHead1": {
+      "archive": "pak0.pk3",
+      "sha256": "bc5fc9e45151d53ea135e7355163cac4548489dcd2c04576aa93279e8c285012"
+    },
+    "xmodelparts/gear_US_helmet1": {
+      "archive": "pak0.pk3",
+      "sha256": "fbbeae32b932e03d0936f31c2f16a5991f2d7ef68039008f5b69b41d23ac4c36"
+    },
+    "xmodelparts/gear_US_Foley1": {
+      "archive": "pak0.pk3",
+      "sha256": "b4130fffb4a94aba105afe904e479b717e73114aa0aacf0df21f03a35c59053e"
+    }
+  },
+  "commands_reproduce": [
+    [
+      "python",
+      "tools/tests/run_dobj_bone_query_test.py",
+      "--main",
+      "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main"
+    ],
+    [
+      "python",
+      "tools/tests/run_dobj_group_provider_test.py",
+      "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main"
+    ]
+  ],
+  "original_group_asan": "passed",
+  "model_parts_hashes_verified": 8
+}

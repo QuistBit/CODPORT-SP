@@ -1,6 +1,6 @@
 # Передача работы по серверному runtime
 
-Рабочая ветка `optimization/native-game-runtime` создана от `architecture/native-actor-runtime` на `be32540c857f6b099eade25f843065263eb19c6b`. Последний принятый коммит до итерации 0007 — `7e5fa254e92968ddcc2039cd4b213be454cddb7d`. E0007 сохраняет решение REJECTED. Итерация 0007 закрыла E0009 ограниченной StorageProtected/ControllerPrivate baseline-приёмкой. NGR-0104 остаётся IN_PROGRESS. Текущий публикуемый SHA подтверждается по Git. [Состояние](STATE.md) · [Правила продолжения](AUTOMATION.md)
+Рабочая ветка `optimization/native-game-runtime` создана от `architecture/native-actor-runtime` на `be32540c857f6b099eade25f843065263eb19c6b`. Последний принятый коммит до итерации 0008 — `e10b5ddadec62f9032147d2c0c6bf6a39eec1bc9`. E0007 сохраняет решение REJECTED. Итерация 0008 закрыла E0010 ограниченной baseline-приёмкой и original-resource validation. Следующий приоритет — real-resource GAME probes P0, NGR-0104 остаётся IN_PROGRESS. Текущий публикуемый SHA подтверждается по Git. [Состояние](STATE.md) · [Правила продолжения](AUTOMATION.md)
 
 **Подсистемы и ближайшая работа**
 
@@ -42,6 +42,14 @@ E0009 завершён в итерации 0007. Фактические StorageP
 
 Следующий точный scope в NGR-0104 — actual TurretStoragePrivate→GenericPrivate→clip/resource ranges с packed/split banks и empty/occupied owners. Прочие leaves сохранить явно контролируемыми. Сначала функциональные guards и baseline расширенной границы, затем выбор производственной гипотезы по фактам. Production diff пустой, актуальны существующие сборка и архив итерации 0003. [Manifest](evidence/iteration-0007/input-manifest.json)
 
+E0010 завершён в итерации 0008. Включены actual Turret/Generic/XAnim/Names/Clip predicates, layouts, DecodePair/packing, выбранный reset и sealed Create test. Fixture содержит 42 Generic и 44 Turret pairs синтетических one-bone clips, actor capacity 32, clone pool 2 и вручную подготовленные sparse arrays capacity 3. Прочие Init/partial body leaves контролируются. Четыре раунда по 1595 cases, quiet и MSVC x86 ASan прошли, суммарно 13 suites и 56 центральных функциональных процессов. [Компонент](evidence/iteration-0008/resource-components.json) · [Quiet/ASan](evidence/iteration-0008/standalone-checks.json)
+
+Карта E0010 сохраняет 32-slot защиту независимо от used, sparse capacity+1 sentinel/spare и полный clone triple. Immutable clip extent, точные split holes, packed clips и sealed whole-bank padding сохраняют прежнюю private семантику. Lifetime публикации/reset/clone pool/native realloc и outer authority отделены от адресной классификации. [Карта](evidence/iteration-0008/resource-storage-boundaries.md)
+
+Финальные 80 baseline-процессов и 40000000 queries сгруппированы по actors/scenario/generic/turret extent flags. В финальной серии десять strata имеют n 8, outside/empty g0-t0, holes g1-t0. Initial drift с g1-t1 вызвал остановку строгого driver, его mixed-branch медианы исключены. Timing packed allocations unsealed, native_anim 1, clone pool 2, input 1 byte. Sealed Create/reset подтверждён функционально. [Стратифицированные результаты](BENCHMARKS.md) · [Диагностика](evidence/iteration-0008/geometry-drift-report.json)
+
+Следующий приоритет — P0/NGR-0004, существующие real-resource GAME probes на найденном Steam Main. Проверить конфигурацию и gate существующих dedicated graph prepare/continue/check или pose probes, сохранить ограниченный production startup/log и результаты. Full campaign startup/player lifecycle остаётся отдельно BLOCKED, отсутствие assets больше не является блокером. Новая synthetic leaf задача автоматически не выбирается.
+
 Новая ready-ветвь находится после bank/input/key/reset operations и обходит только локальный plan с count 0. WorldTag сохраняет output/cache alias guards, численные отказы и четыре native transforms. Pure helper не вызывает current/GSC/FS, outer provider fences сохраняют прежние обязанности. Статический разбор предполагает валидные immutable resource/topology, внешний lease authority и отсутствие несогласованной параллельной записи в cache. Оригинальная ready-mask/ancestor архитектура служит контекстом, CPU оригинала и полный тик этим разбором не сопоставляются. [Доказательство E0007](evidence/iteration-0005/fast-path-proof.md)
 
 Процессная блокировка находится в `tools/automation/native_game_runtime_lock.py`. Запускать acquire в PTY, хранить session_id до release и освобождать mutex при любом исходе. Автоматизация `codport-sp-game` активна каждые 30 минут в этом чате. Её регулярные запуски должны продолжать точный шаг из STATE и TASKS после сверки фактического рабочего дерева.
@@ -52,7 +60,7 @@ E0009 завершён в итерации 0007. Фактические StorageP
 
 Для ограниченного graph startup доступны [cod1_graph_prepare, cod1_graph_continue и cod1_graph_check](../../../src/game/gsc_host/g_cod1_gsc_test.c#L2094) при dedicated 1 и выбранном `GRAPH_STARTUP` 2. Существует [управляемый turret pose probe](../../../src/game/gsc_host/g_cod1_gsc_test.c#L855). Эти входы следует проверять по текущему коду с требуемыми ресурсами и полным набором gate-настроек. Сам факт их наличия не подтверждает исполнение обычного пути кампании.
 
-Оригинальные PK3 не найдены в проверенных Desktop и Downloads. Коммерческие ресурсы не включаются в evidence или архивы сборок. Полный campaign headless записан BLOCKED с двумя зависимостями, доступными оригинальными ресурсами и воспроизведением серверного startup/player lifecycle с прежними условиями приёмки. Готовить отдельный предлагаемый patch, если нужен общий интерфейс, и описывать его цель до интеграции.
+Оригинальные ресурсы найдены в `C:\Program Files (x86)\Steam\steamapps\common\Call of Duty\Main`, доступны 16 PK3. Original-resource Training witness подтвердил 104/104 model rows и recorded world matrix побитово, три GAME group providers — 8 poses × 104 bones на 84 stock clips. Original-group MSVC x86 ASan PASS. Fire-only phase изменил 103 матрицы при прежних generic weights. Команды, хеши и имена сохранены, извлечённые коммерческие файлы остаются в ignored build. Полный campaign headless остаётся BLOCKED по server startup/player lifecycle. [Original validation](evidence/iteration-0008/original-resources.json)
 
 **Компонентная приёмка**
 

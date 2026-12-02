@@ -269,3 +269,50 @@ python tools/tests/benchmark_actor_controller_storage.py --binary build/controll
 ```
 
 Следующий scope — actual TurretStoragePrivate→GenericPrivate→clip/resource ranges, packed/split banks и empty/occupied owners. Прочие leaves остаются явно контролируемыми, полная private chain требует отдельного подтверждения.
+
+## Итерация 0008 — Turret/Generic/clip/bank range baseline
+
+E0010 PASS по ограниченной baseline-приёмке на версии `e10b5ddadec62f9032147d2c0c6bf6a39eec1bc9`. Включены actual Turret/Generic/XAnim/Names/Clip predicates, реальные layouts, DecodePair/packing, выбранный reset и sealed Create test. Fixture содержит 42 Generic и 44 Turret pairs синтетических one-bone clips, actor capacity 32, clone pool 2, вручную подготовленные sparse arrays capacity 3. Остальные Init/partial body leaves контролируются. [Карта](evidence/iteration-0008/resource-storage-boundaries.md)
+
+Четыре канонических раунда по 1595 cases, quiet и MSVC x86 ASan прошли. С существующей regression выполнены 13 suites и 56 центральных функциональных процессов. Все три финальных варианта пересобраны после последней коррекции комментария split reset. Preliminary diagnostics остаются локальными либо явно отмеченной диагностикой измерителя. [Компонент](evidence/iteration-0008/resource-components.json) · [Quiet/ASan](evidence/iteration-0008/standalone-checks.json)
+
+Первоначальный строгий driver остановил замер при allocator-dependent смене Turret extent membership Generic-hole probe. Его driver/report сохранены как диагностика. Финальный driver группирует результаты по actors/scenario/generic_extent_contains_input/turret_extent_contains_input, проверяет остальные receipt invariants и не объединяет geometry strata. Это коррекция benchmark по наблюдённой геометрии, новая production гипотеза не вводилась. [Остановленный замер](evidence/iteration-0008/geometry-drift-report.json) · [Его driver](evidence/iteration-0008/geometry-drift-driver.py)
+
+Финальные 80 процессов выполнили по 500000 queries, всего 40000000 запросов классификации. Timing flags native_anim_enabled 1, clone_pool_entries 2, sealed false, input_bytes 1. Packed timing использует individual packed allocations. Sealed whole-bank Create/reset проверен функционально. В этой серии десять итоговых strata имели по восемь samples, g0-t0 для outside/empty и g1-t0 для holes. Наблюдавшийся в остановленной серии g1-t1 в эти медианы не включён. [Все strata и команды](evidence/iteration-0008/baseline.json)
+
+| Actors | Scenario | Geometry | n | CPU мкс/query | Wall мкс/query | Медиана peak working set, байт |
+|---|---|---|---|---|---|---|
+| 1 | empty | g0-t0 | 8 | 0,9375 | 0,959257 | 5376000 |
+| 1 | packed-outside | g0-t0 | 8 | 0,359375 | 0,370052 | 17049600 |
+| 1 | packed-hole | g1-t0 | 8 | 0,796875 | 0,845827 | 17047552 |
+| 1 | split-outside | g0-t0 | 8 | 0,375 | 0,377990 | 17031168 |
+| 1 | split-hole | g1-t0 | 8 | 1,46875 | 1,486786 | 17031168 |
+| 32 | empty | g0-t0 | 8 | 1,34375 | 1,364813 | 10735616 |
+| 32 | packed-outside | g0-t0 | 8 | 0,671875 | 0,729252 | 22409216 |
+| 32 | packed-hole | g1-t0 | 8 | 1 | 1,046033 | 22411264 |
+| 32 | split-outside | g0-t0 | 8 | 0,6875 | 0,705693 | 22370304 |
+| 32 | split-hole | g1-t0 | 8 | 1,84375 | 1,926784 | 22370304 |
+
+CPU user/kernel и wall охватывают весь процесс с инициализацией и проверкой. Нормализация на query сохраняет эти составляющие. Working set отражает конфигурацию fixture. Это разные workloads одной реализации, ускорение новой GAME ревизии и полный SV тик здесь не измерялись.
+
+Counted 80 процессов N 10 валидированы по receipts и geometry strata. На query приходятся 32 XAnim и 32 Names checks. Source formulas для empty описывают только roots 42/44, packed clips используют два ranges на pair, split — шесть на pair для one-bone fixture. Эти counters характеризуют guards и range extents, физические payload reads либо copies ими не устанавливаются. [Счётчики](evidence/iteration-0008/counts.json)
+
+### Оригинальные ресурсы
+
+В `C:\Program Files (x86)\Steam\steamapps\common\Call of Duty\Main` доступны 16 PK3. Existing original-resource Training witness на tick 25000, owners 199/228, TAG_EYE 77 подтвердил 9 cold rows, 0 repeat rows, 104/104 model rows и recorded world matrix побитово. Три GAME group providers проверили 8 poses × 104 bones на 84 stock clips, quaternions/matrices/world tags совпали побитово. Fire-only phase изменил 103 матрицы при прежних generic weights, фазы сохраняют самостоятельную наблюдаемость. Дополнительный original-group MSVC x86 ASan PASS. Две original functional проверки и original ASan учтены отдельно от 56 центральных процессов. [Команды, имена, результаты и хеши](evidence/iteration-0008/original-resources.json)
+
+Извлечённые коммерческие `.model/.parts/.clip` файлы остаются только в ignored build. Публикуются метаданные и результаты. Original-resource validation не исполняет полный campaign startup/player lifecycle, GSC VM либо полный GAME тик.
+
+Witness receipt содержит восемь model/xmodelparts записей, фактически извлечённых и проверенных SHA этим тестом. 84 group clips имеют отдельные текущие archive/hash metadata и decode validation.
+
+Manifest содержит 12 dependency records, 13 suite binary entries и три original-test binaries. 276 raw logs сохранены. Production diff пустой, существующая полная сборка и архив итерации 0003 соответствуют src-tree. [Manifest](evidence/iteration-0008/input-manifest.json) · [Logs](evidence/iteration-0008/component-logs.json)
+
+В MSVC x86 environment для синтетической серии использовать новые каталоги, точные original-resource команды сохранены в `original-resources.json`.
+
+```powershell
+python tools/tests/run_actor_resource_storage_test.py --build-dir build/resource-storage-repeat
+python tools/tests/run_actor_resource_storage_test.py --build-dir build/resource-storage-time-repeat --timing
+python tools/tests/benchmark_actor_resource_storage.py --binary build/resource-storage-time-repeat/actor-resource-storage.exe --output-dir build/resource-storage-baseline-repeat --iterations 500000 --rounds 8
+```
+
+Следующий приоритет — существующие real-resource GAME probes P0/NGR-0004. Asset dependency разрешена, campaign startup/player lifecycle сохраняет отдельную приёмку.
