@@ -315,6 +315,108 @@ static void BoneFailureCases(void) {
     CHECK(!memcmp(out, before, sizeof(out))); boneCases += 2;
 }
 
+static void BoneWarmRefusal(unsigned provider, unsigned bone, const float position[3], const float angles[3]) {
+    c1DObjBones_t beforeCache = cod1ActorServerBones[0].bones;
+    float out[16], before[16];
+    memset(out, 0x6d, sizeof(out)); memcpy(before, out, sizeof(out));
+    CHECK(!BoneQuery(boneLeases, provider, bone, position, angles, out));
+    CHECK(!memcmp(out, before, sizeof(out)));
+    CHECK(!memcmp(&cod1ActorServerBones[0].bones, &beforeCache, sizeof(beforeCache))); ++boneCases;
+}
+static void BonePlacedResult(unsigned provider, unsigned bone, const c1aw14Pose_t *dense,
+                             const float position[3], const float angles[3]) {
+    float expected[16], actual[16];
+    CHECK(C1AW584_TagMatrix(dense, position, angles, bone, expected));
+    CHECK(BoneQuery(boneLeases, provider, bone, position, angles, actual));
+    CHECK(!memcmp(expected, actual, sizeof(actual))); ++boneCases;
+}
+#if defined(_MSC_VER) && defined(_M_IX86)
+static void BoneWarmFP(unsigned provider) {
+    unsigned kind; uint32_t mx, hostileMX, afterMX, snan = UINT32_C(0x7f800001);
+    unsigned short cw, hostileCW, afterCW, status, afterStatus;
+    unsigned char callerX87[108];
+    float position[3], out[16], before[16]; int accepted;
+    for (kind = 0; kind < 2; ++kind) {
+        memcpy(position, boneOrigin, sizeof(position));
+        if (!kind) memcpy(position, &snan, sizeof(snan));
+        memset(out, 0x6d, sizeof(out)); memcpy(before, out, sizeof(out));
+        __asm fnstcw cw
+        __asm stmxcsr mx
+        hostileCW = (unsigned short)(cw | 0x0c3fu);
+        hostileMX = (mx & ~UINT32_C(0x3f)) | UINT32_C(0xe044);
+        __asm fnsave callerX87
+        __asm fldcw hostileCW
+        __asm ldmxcsr hostileMX
+        __asm fnstsw status
+        accepted = BoneQuery(boneLeases, provider, 54, position, boneAngles, out);
+        __asm fnstsw afterStatus
+        __asm fnstcw afterCW
+        __asm stmxcsr afterMX
+        __asm ldmxcsr mx
+        __asm frstor callerX87
+        CHECK(accepted == (kind != 0));
+        CHECK(afterCW == hostileCW && afterMX == hostileMX && (afterStatus & 0x3fu) == (status & 0x3fu));
+        if (!kind) CHECK(!memcmp(out, before, sizeof(out)));
+        ++boneCases;
+    }
+}
+#endif
+static void BoneWarmGuardCases(void) {
+    static const uint32_t invalid[] = { UINT32_C(0x7fc00000), UINT32_C(0x7f800001),
+        UINT32_C(0x7f800000), UINT32_C(0xff800000) };
+    c1aw14Pose_t dense; c1DObjBones_t beforeCache;
+    float position[16], angles[3], expected[16]; unsigned provider, kind, axis;
+    for (provider = C1BONE_UNMOUNTED; provider <= C1BONE_MOUNTED_GENERIC; ++provider) {
+        BoneWorld(); BoneInputs(provider); BoneCompare(provider, 54, boneOrigin); BoneDense(provider, &dense);
+        BoneWarmRefusal(provider, BONE_ROWS, boneOrigin, boneAngles);
+        BoneWarmRefusal(provider, UINT_MAX, boneOrigin, boneAngles);
+        BoneWarmRefusal(provider, 54, NULL, boneAngles);
+        BoneWarmRefusal(provider, 54, boneOrigin, NULL);
+        beforeCache = cod1ActorServerBones[0].bones;
+        CHECK(!BoneQuery(boneLeases, provider, 54, boneOrigin, boneAngles, NULL));
+        CHECK(!memcmp(&beforeCache, &cod1ActorServerBones[0].bones, sizeof(beforeCache))); ++boneCases;
+        for (axis = 0; axis < 3; ++axis) for (kind = 0; kind < sizeof(invalid) / sizeof(invalid[0]); ++kind) {
+            memcpy(position, boneOrigin, 12); memcpy(position + axis, invalid + kind, 4);
+            BoneWarmRefusal(provider, 54, position, boneAngles);
+            memcpy(angles, boneAngles, 12); memcpy(angles + axis, invalid + kind, 4);
+            BoneWarmRefusal(provider, 54, boneOrigin, angles);
+        }
+        for (axis = 0; axis < 3; ++axis) {
+            uint32_t beyond = UINT32_C(0x45610001), edge = UINT32_C(0x45610000);
+            memcpy(angles, boneAngles, 12); memcpy(angles + axis, &beyond, 4);
+            BoneWarmRefusal(provider, 54, boneOrigin, angles);
+            beyond |= UINT32_C(0x80000000); memcpy(angles + axis, &beyond, 4);
+            BoneWarmRefusal(provider, 54, boneOrigin, angles);
+            memcpy(angles + axis, &edge, 4); BonePlacedResult(provider, 54, &dense, boneOrigin, angles);
+            edge |= UINT32_C(0x80000000); memcpy(angles + axis, &edge, 4);
+            BonePlacedResult(provider, 54, &dense, boneOrigin, angles);
+        }
+        { const uint32_t placement[3] = { UINT32_C(0x80000000), UINT32_C(0x00000001), UINT32_C(0x7f7fffff) };
+          memcpy(position, placement, 12); BonePlacedResult(provider, 54, &dense, position, boneAngles); }
+        beforeCache = cod1ActorServerBones[0].bones;
+        CHECK(!BoneQuery(boneLeases, provider, 54, boneOrigin, boneAngles,
+                         (float *)&cod1ActorServerBones[0].bones));
+        CHECK(!memcmp(&beforeCache, &cod1ActorServerBones[0].bones, sizeof(beforeCache))); ++boneCases;
+        CHECK(!BoneQuery(boneLeases, provider, 54, boneOrigin, boneAngles,
+                         cod1ActorServerBones[0].bones.pose.matrix[54]));
+        CHECK(!memcmp(&beforeCache, &cod1ActorServerBones[0].bones, sizeof(beforeCache))); ++boneCases;
+        memcpy(position, boneOrigin, 12);
+        CHECK(C1AW584_TagMatrix(&dense, position, boneAngles, 54, expected));
+        CHECK(BoneQuery(boneLeases, provider, 54, position, boneAngles, position));
+        CHECK(!memcmp(position, expected, sizeof(expected))); ++boneCases;
+        BonePlacedResult(provider, 32, &dense, boneOrigin, boneAngles);
+        BonePlacedResult(provider, 54, &dense, boneOrigin, boneAngles);
+#if defined(_MSC_VER) && defined(_M_IX86)
+        BoneWarmFP(provider);
+#endif
+        cod1ActorServerBones[0].serial = UINT64_MAX;
+        BonePlacedResult(provider, 54, &dense, boneOrigin, boneAngles);
+        cod1ActorServerBones[0].bones.revision = UINT64_MAX;
+        BonePlacedResult(provider, 54, &dense, boneOrigin, boneAngles);
+        ++boneTopology; BoneWarmRefusal(provider, 54, boneOrigin, boneAngles);
+    }
+}
+
 static void BonePrintCounters(void) {
     printf("BONE_COUNTERS {\"queries\":%" PRIu64 ",\"cache_lookups\":%" PRIu64
            ",\"cache_resets\":%" PRIu64 ",\"plans\":%" PRIu64 ",\"planned_rows\":%" PRIu64
@@ -352,7 +454,7 @@ int main(int argc, char **argv) {
     printf("BONE_LAYOUT {\"key\":%zu,\"owner\":%zu,\"group_inputs\":%zu,\"binding\":%zu,\"physical_bones\":%u,\"synthetic_clips\":%u}\n",
         sizeof(C1ActorBoneKey), sizeof(C1ActorBoneOwner), sizeof(C1GroupTagInputs), sizeof(C1GroupTagBinding), BONE_ROWS, BONE_CLIPS);
     if (argc > 1) return !strcmp(argv[1], "benchmark") ? BoneBenchmark(argc, argv) : 2;
-    BoneGroupCases(); BoneKeyCases(); BoneLeaseCases(); BoneFailureCases(); BoneCleanup();
+    BoneGroupCases(); BoneKeyCases(); BoneLeaseCases(); BoneFailureCases(); BoneWarmGuardCases(); BoneCleanup();
     printf("PASS actor bone provider cases=%u retained_allocations=%" PRIu64 "\n", boneCases, counts.live);
     BonePrintCounters(); return 0;
 }

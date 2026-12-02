@@ -1,0 +1,16 @@
+diff --git a/src/game/gsc_host/g_cod1_actor_group_bones.inc b/src/game/gsc_host/g_cod1_actor_group_bones.inc
+index e6293d8..87e0301 100644
+--- a/src/game/gsc_host/g_cod1_actor_group_bones.inc
++++ b/src/game/gsc_host/g_cod1_actor_group_bones.inc
+@@ -82,7 +82,10 @@ static int ActorGroupQueryBones(const cod1ActorLease_t *lease,uint64_t topology,
+     }
+     key.pose=previous->revision;
+     bones=ActorServerBonesFor(lease->actorIndex,full,&key);
+-    if(!bones||!C1DObjPlanBone(bones,bone,&plan))return 0;
++    if(!bones)return 0;
++    /* A ready row needs only fresh world placement, not another local plan. */
++    if(C1DObjBoneReady(bones,bone))return C1DObjWorldTag(bones,bone,origin,angles,out);
++    if(!C1DObjPlanBone(bones,bone,&plan))return 0;
+     if(plan.count){
+         c1ast14Node_t nodes[C1ALT14_NODES];
+         c1ab14Accumulator_t compact[128];

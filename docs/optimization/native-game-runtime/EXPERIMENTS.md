@@ -119,4 +119,30 @@ Control и candidate E0005 прошли по четыре раунда 834 cases
 
 **E0007. Warm ready target без локального zero-plan**
 
-Статус TODO. Следующий точный шаг — после существующих input/key checks отдельно проверить переход от `C1DObjBoneReady` к `C1DObjWorldTag` при уже готовой целевой кости. Гипотеза касается создания и копирования локального плана с нулевым числом строк. Сохранить все input/key checks и численные World guards, cold/warm, stale-plan, failure и invalidation поведение. Затем выполнить самостоятельные A/B и B/A на той же нагрузке с CPU/wall и памятью. Производственный кандидат E0007 в итерации 0004 не создавался. Полный `ActorFaceTagCurrent/QueryBones`, FS и внешний owner chain остаются последующей частью NGR-0104.
+Статус REJECTED, итерация 0005. Исходная production версия — `de60127dcb7c1b229ff76b33a89dcdac0678175c`. Гипотеза касается создания и копирования локального плана с нулевым числом строк. Кандидат group query после существующих input/key checks проверял `C1DObjBoneReady` и вызывал прежний `C1DObjWorldTag` для готовой целевой кости. Cold path, input/key checks и численные World guards сохранялись. [Сохранённый патч](evidence/iteration-0005/candidate.patch)
+
+Статический разбор помещает новую ветвь после прежних bank/input/key/reset operations. Старый ready PlanBone создавал только локальный count 0 plan, не менял cache/pose/revision и не доходил до Build. Оба пути вызывают тот же WorldTag с output/cache alias guard, численными отказами и четырьмя native transforms. Stable ready cache при MAX revision/serial сохраняет прежний допуск, изменённый ключ с исчерпанным reset отказывает прежним путём. Предпосылки — валидные immutable resource/topology, lease после внешней authority и отсутствие несогласованной параллельной записи в cache. [Доказательство границы](evidence/iteration-0005/fast-path-proof.md)
+
+Контроль прошёл четыре центральных раунда по 384 cases, кандидат — все десять suites по четыре раунда, суммарно 48 центральных функциональных процессов. Quiet control/candidate и candidate ASan отдельно прошли по 384 cases с retained allocations 0. Холодные/тёплые запросы, stale plans, failures, invalidation, численные и alias guards прошли. Расширенный fixture и gated paired tool приняты как инфраструктура. [Контроль](evidence/iteration-0005/components-control.json) · [Кандидат](evidence/iteration-0005/components-candidate.json) · [Quiet и ASan](evidence/iteration-0005/standalone-checks.json)
+
+Критерии performance-приёмки объявлены до измерений. Функциональные, ASan, числовые результаты и guards должны пройти. Совокупная медиана попарного CPU изменения 24 warm-пар должна быть не выше −2%, кандидат должен выиграть не менее 16 из 24 warm-пар. Медиана отдельного warm provider не должна превышать +2%, отдельного cold provider +3%. При неясном результате либо невыполнении критериев кандидат отклоняется, patch и evidence сохраняются, собственное production изменение восстанавливается. Архитектурное объяснение без подтверждённых данных оригинала не заменяет эти критерии.
+
+Финальная сравнительная серия завершила восемь пар A/B и B/A для каждого из трёх providers и двух modes. Warm использует 1000000 queries на процесс, cold 8000, всего 96 процессов и 48384000 queries. Dense production path использован для функционального сравнения. Производственный контроль и кандидат собраны отдельно, измерение выполнено `compare_actor_bone_provider.py` с отдельными CPU, wall и памятью. [Выборки](evidence/iteration-0005/paired.json)
+
+Новые FP assertions проверяют CW, MXCSR и exception flags, полный x87 stack oracle в эту проверку не входит. Полные 55-bone матрицы сопоставлены функциональным numeric oracle.
+
+Временная серия проверила receipts каждой пары, iterations/provider/mode и checksum translation. Этот checksum характеризует translation в benchmark workload. Полный матричный oracle относится к функциональной серии. Компиляторы завершены до 96 performance-процессов.
+
+| Provider | Медиана попарного warm CPU изменения | Медиана попарного cold CPU изменения |
+|---|---|---|
+| unmounted | −2,6011994% | +5,55555556% |
+| dismount | −0,8510168% | −0,111234705% |
+| mounted | −3,4785239% | 0% |
+
+Совокупная медиана 24 warm-пар равна −2,621336996%, победы/равенства/проигрыши 14/2/8. Требование минимум 16 побед не выполнено. Unmounted cold превысил порог +3%, его попарная медиана CPU delta соответствует одному кванту 15,625 мс при длительности около 0,28 с. Этого недостаточно для утверждения подтверждённой регрессии, заранее объявленные условия приёмки также не выполнены. [Подробные CPU/wall/memory](BENCHMARKS.md)
+
+Решение E0007 — REJECTED по предварительно объявленным критериям. Patch, функциональные проверки, count-серия и временные выборки сохранены. Повтор подхода требует новых значимых доказательств. Следующий точный шаг в NGR-0104 — производственный `ActorFaceTagCurrent/QueryBones` owner-boundary replay с прежними внешними FS/current fences и архивной картой ownership. Новый идентификатор опыта выбирается при формулировании этого следующего опыта.
+
+Собственный production hunk восстановлен к принятому HEAD, src-tree снова равен `71dd23a5739b0fa92ab70769e419c9c3cc7c20d4`. Полная сборка и архив итерации 0003 сохраняют соответствие production исходникам. [Машинное решение](evidence/iteration-0005/decision.json) · [Provenance](evidence/iteration-0005/input-manifest.json)
+
+18 count-процессов подтвердили warm plans 10 у контроля и 1 у кандидата при прежних остальных work/copy/allocation counters. Собственный production diff после восстановления пустой, девять контрольных source hashes совпадают с текущими файлами. [Count control](evidence/iteration-0005/counts-control.json) · [Count candidate](evidence/iteration-0005/counts-candidate.json) · [Проверка восстановления](evidence/iteration-0005/restored-state.json)

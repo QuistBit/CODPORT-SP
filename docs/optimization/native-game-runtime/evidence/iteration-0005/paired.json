@@ -1,0 +1,4313 @@
+{
+  "status": "passed",
+  "mode": "paired",
+  "started_utc": "2026-12-02T17:35:25.505443+00:00",
+  "source_parent": "de60127dcb7c1b229ff76b33a89dcdac0678175c",
+  "source_status": "M docs/optimization/NATIVE_GAME_RUNTIME.md\n M docs/optimization/native-game-runtime/BENCHMARKS.md\n M docs/optimization/native-game-runtime/EXPERIMENTS.md\n M docs/optimization/native-game-runtime/HANDOFF.md\n M docs/optimization/native-game-runtime/STATE.md\n M docs/optimization/native-game-runtime/TASKS.md\n M src/game/gsc_host/g_cod1_actor_group_bones.inc\n M tools/tests/actor_bone_provider_test.c\n?? docs/optimization/native-game-runtime/evidence/iteration-0005/\n?? tools/tests/compare_actor_bone_provider.py",
+  "tracked_source_diff_sha256": "35195af7796012d2df1ede3ca1b3f522616a1aa9705f974b10a7b8ee5f45a7f5",
+  "binaries": {
+    "control": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+      "sha256": "dcd61b51b4c0e9c478216299535e953aa6a9dea742b29b451427062c54c9d8e4"
+    },
+    "candidate": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+      "sha256": "177dfb6326c64fed51586ca85de468700783346635125c0d7d637671ccb33120"
+    }
+  },
+  "drivers": [
+    {
+      "path": "tools\\tests\\compare_actor_bone_provider.py",
+      "sha256": "d3e7a130d6f4c44eadb8d620b0dabb91e6e6fbf6755df35b67a9426c8c494781"
+    },
+    {
+      "path": "tools\\tests\\benchmark_actor_eye_query.py",
+      "sha256": "0c37b4d2091cdb00f6c5cadc09fe74ad44aa10a763526fec07b03fac702d6fb1"
+    },
+    {
+      "path": "tools\\tests\\run_native_game_runtime.py",
+      "sha256": "5b84e216a759eccb3f3ece5538cc8d66bee4db828a6a4feeeade7831f08bd7a5"
+    }
+  ],
+  "environment": {
+    "os": "Windows-2025Server-10.0.26100-SP0",
+    "cpu": "Intel64 Family 15 Model 6 Stepping 1, GenuineIntel",
+    "logical_cpu_count": 4,
+    "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]"
+  },
+  "rounds": 8,
+  "iterations": {
+    "warm": 1000000,
+    "cold": 8000
+  },
+  "routes": [
+    "unmounted/warm",
+    "unmounted/cold",
+    "dismount/warm",
+    "dismount/cold",
+    "mounted/warm",
+    "mounted/cold"
+  ],
+  "runs": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "unmounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.8643248000880703,
+      "user_cpu_seconds": 1.78125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.8125,
+      "peak_working_set_bytes": 16637952,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-01-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-01-control.stderr.log",
+      "route": "unmounted/warm",
+      "provider": "unmounted",
+      "workload": "warm",
+      "round": 1,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 3,
+        "mode": 0,
+        "checksum": 2753703718470179648
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "unmounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.7808624000754207,
+      "user_cpu_seconds": 1.734375,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 1.78125,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12468224,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-01-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-01-candidate.stderr.log",
+      "route": "unmounted/warm",
+      "provider": "unmounted",
+      "workload": "warm",
+      "round": 1,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 3,
+        "mode": 0,
+        "checksum": 2753703718470179648
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "unmounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 2.080622600042261,
+      "user_cpu_seconds": 1.984375,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 2.0625,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12464128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-02-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-02-candidate.stderr.log",
+      "route": "unmounted/warm",
+      "provider": "unmounted",
+      "workload": "warm",
+      "round": 2,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 3,
+        "mode": 0,
+        "checksum": 2753703718470179648
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "unmounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.8940931000979617,
+      "user_cpu_seconds": 1.796875,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 1.859375,
+      "peak_working_set_bytes": 16629760,
+      "peak_pagefile_bytes": 12455936,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-02-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-02-control.stderr.log",
+      "route": "unmounted/warm",
+      "provider": "unmounted",
+      "workload": "warm",
+      "round": 2,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 3,
+        "mode": 0,
+        "checksum": 2753703718470179648
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "unmounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.8034025999950245,
+      "user_cpu_seconds": 1.75,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.78125,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12464128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-03-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-03-control.stderr.log",
+      "route": "unmounted/warm",
+      "provider": "unmounted",
+      "workload": "warm",
+      "round": 3,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 3,
+        "mode": 0,
+        "checksum": 2753703718470179648
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "unmounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.818642699974589,
+      "user_cpu_seconds": 1.78125,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 1.78125,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-03-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-03-candidate.stderr.log",
+      "route": "unmounted/warm",
+      "provider": "unmounted",
+      "workload": "warm",
+      "round": 3,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 3,
+        "mode": 0,
+        "checksum": 2753703718470179648
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "unmounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.8226717000361532,
+      "user_cpu_seconds": 1.765625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.78125,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12464128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-04-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-04-candidate.stderr.log",
+      "route": "unmounted/warm",
+      "provider": "unmounted",
+      "workload": "warm",
+      "round": 4,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 3,
+        "mode": 0,
+        "checksum": 2753703718470179648
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "unmounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.8226474999682978,
+      "user_cpu_seconds": 1.734375,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 1.78125,
+      "peak_working_set_bytes": 16629760,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-04-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-04-control.stderr.log",
+      "route": "unmounted/warm",
+      "provider": "unmounted",
+      "workload": "warm",
+      "round": 4,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 3,
+        "mode": 0,
+        "checksum": 2753703718470179648
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "unmounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.8687541000545025,
+      "user_cpu_seconds": 1.765625,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 1.828125,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-05-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-05-control.stderr.log",
+      "route": "unmounted/warm",
+      "provider": "unmounted",
+      "workload": "warm",
+      "round": 5,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 3,
+        "mode": 0,
+        "checksum": 2753703718470179648
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "unmounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.7532333999406546,
+      "user_cpu_seconds": 1.703125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.71875,
+      "peak_working_set_bytes": 16637952,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-05-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-05-candidate.stderr.log",
+      "route": "unmounted/warm",
+      "provider": "unmounted",
+      "workload": "warm",
+      "round": 5,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 3,
+        "mode": 0,
+        "checksum": 2753703718470179648
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "unmounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.748353899922222,
+      "user_cpu_seconds": 1.65625,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 1.703125,
+      "peak_working_set_bytes": 16629760,
+      "peak_pagefile_bytes": 12468224,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-06-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-06-candidate.stderr.log",
+      "route": "unmounted/warm",
+      "provider": "unmounted",
+      "workload": "warm",
+      "round": 6,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 3,
+        "mode": 0,
+        "checksum": 2753703718470179648
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "unmounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.8486869999906048,
+      "user_cpu_seconds": 1.796875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.828125,
+      "peak_working_set_bytes": 16629760,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-06-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-06-control.stderr.log",
+      "route": "unmounted/warm",
+      "provider": "unmounted",
+      "workload": "warm",
+      "round": 6,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 3,
+        "mode": 0,
+        "checksum": 2753703718470179648
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "unmounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.9185761000262573,
+      "user_cpu_seconds": 1.84375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.875,
+      "peak_working_set_bytes": 16629760,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-07-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-07-control.stderr.log",
+      "route": "unmounted/warm",
+      "provider": "unmounted",
+      "workload": "warm",
+      "round": 7,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 3,
+        "mode": 0,
+        "checksum": 2753703718470179648
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "unmounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.7970640999265015,
+      "user_cpu_seconds": 1.75,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 1.796875,
+      "peak_working_set_bytes": 16629760,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-07-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-07-candidate.stderr.log",
+      "route": "unmounted/warm",
+      "provider": "unmounted",
+      "workload": "warm",
+      "round": 7,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 3,
+        "mode": 0,
+        "checksum": 2753703718470179648
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "unmounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.7988482000073418,
+      "user_cpu_seconds": 1.6875,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 1.734375,
+      "peak_working_set_bytes": 16637952,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-08-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-08-candidate.stderr.log",
+      "route": "unmounted/warm",
+      "provider": "unmounted",
+      "workload": "warm",
+      "round": 8,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 3,
+        "mode": 0,
+        "checksum": 2753703718470179648
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "unmounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.8284133999841288,
+      "user_cpu_seconds": 1.765625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.796875,
+      "peak_working_set_bytes": 16637952,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-08-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-warm-08-control.stderr.log",
+      "route": "unmounted/warm",
+      "provider": "unmounted",
+      "workload": "warm",
+      "round": 8,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 3,
+        "mode": 0,
+        "checksum": 2753703718470179648
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "unmounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.32832390000112355,
+      "user_cpu_seconds": 0.265625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.296875,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12455936,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-01-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-01-control.stderr.log",
+      "route": "unmounted/cold",
+      "provider": "unmounted",
+      "workload": "cold",
+      "round": 1,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 3,
+        "mode": 1,
+        "checksum": 2791609554609945664
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "unmounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.2936392000410706,
+      "user_cpu_seconds": 0.265625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.28125,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-01-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-01-candidate.stderr.log",
+      "route": "unmounted/cold",
+      "provider": "unmounted",
+      "workload": "cold",
+      "round": 1,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 3,
+        "mode": 1,
+        "checksum": 2791609554609945664
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "unmounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.28324709995649755,
+      "user_cpu_seconds": 0.265625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.28125,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12464128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-02-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-02-candidate.stderr.log",
+      "route": "unmounted/cold",
+      "provider": "unmounted",
+      "workload": "cold",
+      "round": 2,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 3,
+        "mode": 1,
+        "checksum": 2791609554609945664
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "unmounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.28232889994978905,
+      "user_cpu_seconds": 0.28125,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 0.28125,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12464128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-02-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-02-control.stderr.log",
+      "route": "unmounted/cold",
+      "provider": "unmounted",
+      "workload": "cold",
+      "round": 2,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 3,
+        "mode": 1,
+        "checksum": 2791609554609945664
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "unmounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.2701836000196636,
+      "user_cpu_seconds": 0.234375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.265625,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-03-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-03-control.stderr.log",
+      "route": "unmounted/cold",
+      "provider": "unmounted",
+      "workload": "cold",
+      "round": 3,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 3,
+        "mode": 1,
+        "checksum": 2791609554609945664
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "unmounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.2633870999561623,
+      "user_cpu_seconds": 0.21875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.25,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-03-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-03-candidate.stderr.log",
+      "route": "unmounted/cold",
+      "provider": "unmounted",
+      "workload": "cold",
+      "round": 3,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 3,
+        "mode": 1,
+        "checksum": 2791609554609945664
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "unmounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.3198261000216007,
+      "user_cpu_seconds": 0.28125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.296875,
+      "peak_working_set_bytes": 16629760,
+      "peak_pagefile_bytes": 12464128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-04-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-04-candidate.stderr.log",
+      "route": "unmounted/cold",
+      "provider": "unmounted",
+      "workload": "cold",
+      "round": 4,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 3,
+        "mode": 1,
+        "checksum": 2791609554609945664
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "unmounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.31890160008333623,
+      "user_cpu_seconds": 0.234375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.265625,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12455936,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-04-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-04-control.stderr.log",
+      "route": "unmounted/cold",
+      "provider": "unmounted",
+      "workload": "cold",
+      "round": 4,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 3,
+        "mode": 1,
+        "checksum": 2791609554609945664
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "unmounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.2798801000462845,
+      "user_cpu_seconds": 0.234375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.265625,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12455936,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-05-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-05-control.stderr.log",
+      "route": "unmounted/cold",
+      "provider": "unmounted",
+      "workload": "cold",
+      "round": 5,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 3,
+        "mode": 1,
+        "checksum": 2791609554609945664
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "unmounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.32959909993223846,
+      "user_cpu_seconds": 0.234375,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.28125,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-05-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-05-candidate.stderr.log",
+      "route": "unmounted/cold",
+      "provider": "unmounted",
+      "workload": "cold",
+      "round": 5,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 3,
+        "mode": 1,
+        "checksum": 2791609554609945664
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "unmounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.3008395000360906,
+      "user_cpu_seconds": 0.265625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.296875,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-06-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-06-candidate.stderr.log",
+      "route": "unmounted/cold",
+      "provider": "unmounted",
+      "workload": "cold",
+      "round": 6,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 3,
+        "mode": 1,
+        "checksum": 2791609554609945664
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "unmounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.2990601999917999,
+      "user_cpu_seconds": 0.234375,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.28125,
+      "peak_working_set_bytes": 16629760,
+      "peak_pagefile_bytes": 12455936,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-06-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-06-control.stderr.log",
+      "route": "unmounted/cold",
+      "provider": "unmounted",
+      "workload": "cold",
+      "round": 6,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 3,
+        "mode": 1,
+        "checksum": 2791609554609945664
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "unmounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.2981206000549719,
+      "user_cpu_seconds": 0.28125,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 0.28125,
+      "peak_working_set_bytes": 16629760,
+      "peak_pagefile_bytes": 12455936,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-07-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-07-control.stderr.log",
+      "route": "unmounted/cold",
+      "provider": "unmounted",
+      "workload": "cold",
+      "round": 7,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 3,
+        "mode": 1,
+        "checksum": 2791609554609945664
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "unmounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.3007241999730468,
+      "user_cpu_seconds": 0.296875,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 0.296875,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12464128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-07-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-07-candidate.stderr.log",
+      "route": "unmounted/cold",
+      "provider": "unmounted",
+      "workload": "cold",
+      "round": 7,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 3,
+        "mode": 1,
+        "checksum": 2791609554609945664
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "unmounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.3338008999126032,
+      "user_cpu_seconds": 0.3125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.328125,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12464128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-08-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-08-candidate.stderr.log",
+      "route": "unmounted/cold",
+      "provider": "unmounted",
+      "workload": "cold",
+      "round": 8,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 3,
+        "mode": 1,
+        "checksum": 2791609554609945664
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "unmounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.31135139998514205,
+      "user_cpu_seconds": 0.265625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.28125,
+      "peak_working_set_bytes": 16629760,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-08-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\unmounted-cold-08-control.stderr.log",
+      "route": "unmounted/cold",
+      "provider": "unmounted",
+      "workload": "cold",
+      "round": 8,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 3,
+        "mode": 1,
+        "checksum": 2791609554609945664
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "dismount",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.9378821999998763,
+      "user_cpu_seconds": 1.859375,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.875,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12451840,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-01-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-01-control.stderr.log",
+      "route": "dismount/warm",
+      "provider": "dismount",
+      "workload": "warm",
+      "round": 1,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 4,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "dismount",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.846287399996072,
+      "user_cpu_seconds": 1.734375,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 1.796875,
+      "peak_working_set_bytes": 16629760,
+      "peak_pagefile_bytes": 12468224,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-01-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-01-candidate.stderr.log",
+      "route": "dismount/warm",
+      "provider": "dismount",
+      "workload": "warm",
+      "round": 1,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 4,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "dismount",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.9369479999877512,
+      "user_cpu_seconds": 1.8125,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 1.875,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12455936,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-02-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-02-candidate.stderr.log",
+      "route": "dismount/warm",
+      "provider": "dismount",
+      "workload": "warm",
+      "round": 2,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 4,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "dismount",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.9255433999933302,
+      "user_cpu_seconds": 1.765625,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 1.828125,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12455936,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-02-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-02-control.stderr.log",
+      "route": "dismount/warm",
+      "provider": "dismount",
+      "workload": "warm",
+      "round": 2,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 4,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "dismount",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.8519709999673069,
+      "user_cpu_seconds": 1.78125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.8125,
+      "peak_working_set_bytes": 16637952,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-03-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-03-control.stderr.log",
+      "route": "dismount/warm",
+      "provider": "dismount",
+      "workload": "warm",
+      "round": 3,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 4,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "dismount",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.8347320000175387,
+      "user_cpu_seconds": 1.78125,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 1.828125,
+      "peak_working_set_bytes": 16629760,
+      "peak_pagefile_bytes": 12464128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-03-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-03-candidate.stderr.log",
+      "route": "dismount/warm",
+      "provider": "dismount",
+      "workload": "warm",
+      "round": 3,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 4,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "dismount",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.8896781000075862,
+      "user_cpu_seconds": 1.8125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.84375,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-04-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-04-candidate.stderr.log",
+      "route": "dismount/warm",
+      "provider": "dismount",
+      "workload": "warm",
+      "round": 4,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 4,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "dismount",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.8312576999887824,
+      "user_cpu_seconds": 1.734375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.765625,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-04-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-04-control.stderr.log",
+      "route": "dismount/warm",
+      "provider": "dismount",
+      "workload": "warm",
+      "round": 4,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 4,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "dismount",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.8461080000270158,
+      "user_cpu_seconds": 1.796875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.828125,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12451840,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-05-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-05-control.stderr.log",
+      "route": "dismount/warm",
+      "provider": "dismount",
+      "workload": "warm",
+      "round": 5,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 4,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "dismount",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.8186956000281498,
+      "user_cpu_seconds": 1.765625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.78125,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-05-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-05-candidate.stderr.log",
+      "route": "dismount/warm",
+      "provider": "dismount",
+      "workload": "warm",
+      "round": 5,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 4,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "dismount",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.8103888999903575,
+      "user_cpu_seconds": 1.734375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.765625,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12464128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-06-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-06-candidate.stderr.log",
+      "route": "dismount/warm",
+      "provider": "dismount",
+      "workload": "warm",
+      "round": 6,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 4,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "dismount",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.8573033000575379,
+      "user_cpu_seconds": 1.8125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.84375,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12455936,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-06-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-06-control.stderr.log",
+      "route": "dismount/warm",
+      "provider": "dismount",
+      "workload": "warm",
+      "round": 6,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 4,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "dismount",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.83321299997624,
+      "user_cpu_seconds": 1.75,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 1.75,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12455936,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-07-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-07-control.stderr.log",
+      "route": "dismount/warm",
+      "provider": "dismount",
+      "workload": "warm",
+      "round": 7,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 4,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "dismount",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.7977948000188917,
+      "user_cpu_seconds": 1.734375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.765625,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12468224,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-07-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-07-candidate.stderr.log",
+      "route": "dismount/warm",
+      "provider": "dismount",
+      "workload": "warm",
+      "round": 7,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 4,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "dismount",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.7223365000681952,
+      "user_cpu_seconds": 1.671875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.703125,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-08-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-08-candidate.stderr.log",
+      "route": "dismount/warm",
+      "provider": "dismount",
+      "workload": "warm",
+      "round": 8,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 4,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "dismount",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.844525699969381,
+      "user_cpu_seconds": 1.71875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.75,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12455936,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-08-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-warm-08-control.stderr.log",
+      "route": "dismount/warm",
+      "provider": "dismount",
+      "workload": "warm",
+      "round": 8,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 4,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "dismount",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.511659900075756,
+      "user_cpu_seconds": 0.453125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.484375,
+      "peak_working_set_bytes": 16629760,
+      "peak_pagefile_bytes": 12464128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-01-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-01-control.stderr.log",
+      "route": "dismount/cold",
+      "provider": "dismount",
+      "workload": "cold",
+      "round": 1,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 4,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "dismount",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.5104287000140175,
+      "user_cpu_seconds": 0.484375,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.5,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-01-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-01-candidate.stderr.log",
+      "route": "dismount/cold",
+      "provider": "dismount",
+      "workload": "cold",
+      "round": 1,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 4,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "dismount",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.5425774999894202,
+      "user_cpu_seconds": 0.5,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.515625,
+      "peak_working_set_bytes": 16629760,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-02-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-02-candidate.stderr.log",
+      "route": "dismount/cold",
+      "provider": "dismount",
+      "workload": "cold",
+      "round": 2,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 4,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "dismount",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.5043539999751374,
+      "user_cpu_seconds": 0.453125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.46875,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12464128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-02-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-02-control.stderr.log",
+      "route": "dismount/cold",
+      "provider": "dismount",
+      "workload": "cold",
+      "round": 2,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 4,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "dismount",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.4703922999324277,
+      "user_cpu_seconds": 0.421875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.453125,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12455936,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-03-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-03-control.stderr.log",
+      "route": "dismount/cold",
+      "provider": "dismount",
+      "workload": "cold",
+      "round": 3,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 4,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "dismount",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.4835014999844134,
+      "user_cpu_seconds": 0.453125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.46875,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-03-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-03-candidate.stderr.log",
+      "route": "dismount/cold",
+      "provider": "dismount",
+      "workload": "cold",
+      "round": 3,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 4,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "dismount",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.47885740001220256,
+      "user_cpu_seconds": 0.453125,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 0.453125,
+      "peak_working_set_bytes": 16637952,
+      "peak_pagefile_bytes": 12464128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-04-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-04-candidate.stderr.log",
+      "route": "dismount/cold",
+      "provider": "dismount",
+      "workload": "cold",
+      "round": 4,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 4,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "dismount",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.5376734000165015,
+      "user_cpu_seconds": 0.484375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.515625,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12455936,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-04-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-04-control.stderr.log",
+      "route": "dismount/cold",
+      "provider": "dismount",
+      "workload": "cold",
+      "round": 4,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 4,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "dismount",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.4571696000639349,
+      "user_cpu_seconds": 0.421875,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.4375,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12464128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-05-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-05-control.stderr.log",
+      "route": "dismount/cold",
+      "provider": "dismount",
+      "workload": "cold",
+      "round": 5,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 4,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "dismount",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.47592939995229244,
+      "user_cpu_seconds": 0.390625,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 0.453125,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12455936,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-05-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-05-candidate.stderr.log",
+      "route": "dismount/cold",
+      "provider": "dismount",
+      "workload": "cold",
+      "round": 5,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 4,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "dismount",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.4485457999398932,
+      "user_cpu_seconds": 0.421875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.453125,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-06-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-06-candidate.stderr.log",
+      "route": "dismount/cold",
+      "provider": "dismount",
+      "workload": "cold",
+      "round": 6,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 4,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "dismount",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.5095844999887049,
+      "user_cpu_seconds": 0.46875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.5,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12464128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-06-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-06-control.stderr.log",
+      "route": "dismount/cold",
+      "provider": "dismount",
+      "workload": "cold",
+      "round": 6,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 4,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "dismount",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.45912190002854913,
+      "user_cpu_seconds": 0.421875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.453125,
+      "peak_working_set_bytes": 16629760,
+      "peak_pagefile_bytes": 12455936,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-07-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-07-control.stderr.log",
+      "route": "dismount/cold",
+      "provider": "dismount",
+      "workload": "cold",
+      "round": 7,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 4,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "dismount",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.4786760000279173,
+      "user_cpu_seconds": 0.421875,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.4375,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-07-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-07-candidate.stderr.log",
+      "route": "dismount/cold",
+      "provider": "dismount",
+      "workload": "cold",
+      "round": 7,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 4,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "dismount",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.4400735000381246,
+      "user_cpu_seconds": 0.40625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.421875,
+      "peak_working_set_bytes": 16637952,
+      "peak_pagefile_bytes": 12464128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-08-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-08-candidate.stderr.log",
+      "route": "dismount/cold",
+      "provider": "dismount",
+      "workload": "cold",
+      "round": 8,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 4,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "dismount",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.46878160000778735,
+      "user_cpu_seconds": 0.421875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.453125,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-08-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\dismount-cold-08-control.stderr.log",
+      "route": "dismount/cold",
+      "provider": "dismount",
+      "workload": "cold",
+      "round": 8,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 4,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "mounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.8810190999647602,
+      "user_cpu_seconds": 1.6875,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 1.75,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12455936,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-01-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-01-control.stderr.log",
+      "route": "mounted/warm",
+      "provider": "mounted",
+      "workload": "warm",
+      "round": 1,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 5,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "mounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.7566821000073105,
+      "user_cpu_seconds": 1.640625,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 1.6875,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-01-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-01-candidate.stderr.log",
+      "route": "mounted/warm",
+      "provider": "mounted",
+      "workload": "warm",
+      "round": 1,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 5,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "mounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.7688009000848979,
+      "user_cpu_seconds": 1.734375,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.75,
+      "peak_working_set_bytes": 16637952,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-02-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-02-candidate.stderr.log",
+      "route": "mounted/warm",
+      "provider": "mounted",
+      "workload": "warm",
+      "round": 2,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 5,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "mounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.8568748999387026,
+      "user_cpu_seconds": 1.796875,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.8125,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-02-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-02-control.stderr.log",
+      "route": "mounted/warm",
+      "provider": "mounted",
+      "workload": "warm",
+      "round": 2,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 5,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "mounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.8844654000131413,
+      "user_cpu_seconds": 1.84375,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.859375,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12464128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-03-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-03-control.stderr.log",
+      "route": "mounted/warm",
+      "provider": "mounted",
+      "workload": "warm",
+      "round": 3,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 5,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "mounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.77484570001252,
+      "user_cpu_seconds": 1.734375,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 1.734375,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-03-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-03-candidate.stderr.log",
+      "route": "mounted/warm",
+      "provider": "mounted",
+      "workload": "warm",
+      "round": 3,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 5,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "mounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.8776768000097945,
+      "user_cpu_seconds": 1.859375,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.875,
+      "peak_working_set_bytes": 16629760,
+      "peak_pagefile_bytes": 12455936,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-04-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-04-candidate.stderr.log",
+      "route": "mounted/warm",
+      "provider": "mounted",
+      "workload": "warm",
+      "round": 4,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 5,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "mounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.8387935999780893,
+      "user_cpu_seconds": 1.734375,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 1.8125,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12455936,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-04-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-04-control.stderr.log",
+      "route": "mounted/warm",
+      "provider": "mounted",
+      "workload": "warm",
+      "round": 4,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 5,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "mounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.7855442999862134,
+      "user_cpu_seconds": 1.71875,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.734375,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-05-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-05-control.stderr.log",
+      "route": "mounted/warm",
+      "provider": "mounted",
+      "workload": "warm",
+      "round": 5,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 5,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "mounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.8580970000475645,
+      "user_cpu_seconds": 1.765625,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 1.8125,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12464128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-05-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-05-candidate.stderr.log",
+      "route": "mounted/warm",
+      "provider": "mounted",
+      "workload": "warm",
+      "round": 5,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 5,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "mounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.7948863999918103,
+      "user_cpu_seconds": 1.703125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.71875,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12464128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-06-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-06-candidate.stderr.log",
+      "route": "mounted/warm",
+      "provider": "mounted",
+      "workload": "warm",
+      "round": 6,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 5,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "mounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.8281720000086352,
+      "user_cpu_seconds": 1.765625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.78125,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-06-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-06-control.stderr.log",
+      "route": "mounted/warm",
+      "provider": "mounted",
+      "workload": "warm",
+      "round": 6,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 5,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "mounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.9205048999283463,
+      "user_cpu_seconds": 1.875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.90625,
+      "peak_working_set_bytes": 16629760,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-07-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-07-control.stderr.log",
+      "route": "mounted/warm",
+      "provider": "mounted",
+      "workload": "warm",
+      "round": 7,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 5,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "mounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.7997469999827445,
+      "user_cpu_seconds": 1.765625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.796875,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12464128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-07-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-07-candidate.stderr.log",
+      "route": "mounted/warm",
+      "provider": "mounted",
+      "workload": "warm",
+      "round": 7,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 5,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "mounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.774026400060393,
+      "user_cpu_seconds": 1.734375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.765625,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-08-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-08-candidate.stderr.log",
+      "route": "mounted/warm",
+      "provider": "mounted",
+      "workload": "warm",
+      "round": 8,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 5,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "1000000",
+        "mounted",
+        "warm"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.7977502000285313,
+      "user_cpu_seconds": 1.71875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.75,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-08-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-warm-08-control.stderr.log",
+      "route": "mounted/warm",
+      "provider": "mounted",
+      "workload": "warm",
+      "round": 8,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 1000000,
+      "receipt": {
+        "iterations": 1000000,
+        "provider": 5,
+        "mode": 0,
+        "checksum": 2187765849185616000
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "mounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.4765230999328196,
+      "user_cpu_seconds": 0.4375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.46875,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-01-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-01-control.stderr.log",
+      "route": "mounted/cold",
+      "provider": "mounted",
+      "workload": "cold",
+      "round": 1,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 5,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "mounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.46767359995283186,
+      "user_cpu_seconds": 0.421875,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.46875,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12464128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-01-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-01-candidate.stderr.log",
+      "route": "mounted/cold",
+      "provider": "mounted",
+      "workload": "cold",
+      "round": 1,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 5,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "mounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.48663739999756217,
+      "user_cpu_seconds": 0.421875,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 0.484375,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-02-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-02-candidate.stderr.log",
+      "route": "mounted/cold",
+      "provider": "mounted",
+      "workload": "cold",
+      "round": 2,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 5,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "mounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.48720530001446605,
+      "user_cpu_seconds": 0.453125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.484375,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12455936,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-02-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-02-control.stderr.log",
+      "route": "mounted/cold",
+      "provider": "mounted",
+      "workload": "cold",
+      "round": 2,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 5,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "mounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.44861560000572354,
+      "user_cpu_seconds": 0.390625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.421875,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-03-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-03-control.stderr.log",
+      "route": "mounted/cold",
+      "provider": "mounted",
+      "workload": "cold",
+      "round": 3,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 5,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "mounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.45530669996514916,
+      "user_cpu_seconds": 0.40625,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.453125,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12464128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-03-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-03-candidate.stderr.log",
+      "route": "mounted/cold",
+      "provider": "mounted",
+      "workload": "cold",
+      "round": 3,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 5,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "mounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.4591503000119701,
+      "user_cpu_seconds": 0.421875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.453125,
+      "peak_working_set_bytes": 16629760,
+      "peak_pagefile_bytes": 12464128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-04-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-04-candidate.stderr.log",
+      "route": "mounted/cold",
+      "provider": "mounted",
+      "workload": "cold",
+      "round": 4,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 5,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "mounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.5052707999711856,
+      "user_cpu_seconds": 0.46875,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.484375,
+      "peak_working_set_bytes": 16629760,
+      "peak_pagefile_bytes": 12455936,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-04-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-04-control.stderr.log",
+      "route": "mounted/cold",
+      "provider": "mounted",
+      "workload": "cold",
+      "round": 4,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 5,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "mounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.4832740999991074,
+      "user_cpu_seconds": 0.4375,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.453125,
+      "peak_working_set_bytes": 16629760,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-05-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-05-control.stderr.log",
+      "route": "mounted/cold",
+      "provider": "mounted",
+      "workload": "cold",
+      "round": 5,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 5,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "mounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.5191398999886587,
+      "user_cpu_seconds": 0.453125,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.5,
+      "peak_working_set_bytes": 16629760,
+      "peak_pagefile_bytes": 12464128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-05-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-05-candidate.stderr.log",
+      "route": "mounted/cold",
+      "provider": "mounted",
+      "workload": "cold",
+      "round": 5,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 5,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "mounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.432472400018014,
+      "user_cpu_seconds": 0.359375,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.40625,
+      "peak_working_set_bytes": 16637952,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-06-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-06-candidate.stderr.log",
+      "route": "mounted/cold",
+      "provider": "mounted",
+      "workload": "cold",
+      "round": 6,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 5,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "mounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.48131860001012683,
+      "user_cpu_seconds": 0.4375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.46875,
+      "peak_working_set_bytes": 16629760,
+      "peak_pagefile_bytes": 12455936,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-06-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-06-control.stderr.log",
+      "route": "mounted/cold",
+      "provider": "mounted",
+      "workload": "cold",
+      "round": 6,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 5,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "mounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.46224440005607903,
+      "user_cpu_seconds": 0.4375,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.453125,
+      "peak_working_set_bytes": 16629760,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-07-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-07-control.stderr.log",
+      "route": "mounted/cold",
+      "provider": "mounted",
+      "workload": "cold",
+      "round": 7,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 5,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "mounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.48805970000103116,
+      "user_cpu_seconds": 0.4375,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.453125,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-07-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-07-candidate.stderr.log",
+      "route": "mounted/cold",
+      "provider": "mounted",
+      "workload": "cold",
+      "round": 7,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 5,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\candidate-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "mounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.46242370002437383,
+      "user_cpu_seconds": 0.4375,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.453125,
+      "peak_working_set_bytes": 16637952,
+      "peak_pagefile_bytes": 12464128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-08-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-08-candidate.stderr.log",
+      "route": "mounted/cold",
+      "provider": "mounted",
+      "workload": "cold",
+      "round": 8,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 5,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\control-timing\\actor-bone-provider.exe",
+        "benchmark",
+        "8000",
+        "mounted",
+        "cold"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.43952110002283007,
+      "user_cpu_seconds": 0.421875,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.4375,
+      "peak_working_set_bytes": 16633856,
+      "peak_pagefile_bytes": 12460032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-08-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0005\\paired\\mounted-cold-08-control.stderr.log",
+      "route": "mounted/cold",
+      "provider": "mounted",
+      "workload": "cold",
+      "round": 8,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "queries": 8000,
+      "receipt": {
+        "iterations": 8000,
+        "provider": 5,
+        "mode": 1,
+        "checksum": 9811413721142499968
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "route": "unmounted/warm",
+      "round": 1,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.03125,
+        "wall_seconds": -0.0834624000126496,
+        "peak_working_set_bytes": -4096,
+        "peak_pagefile_bytes": 8192
+      },
+      "cpu_percent_change": -1.7241379310344827
+    },
+    {
+      "route": "unmounted/warm",
+      "round": 2,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.203125,
+        "wall_seconds": 0.18652949994429946,
+        "peak_working_set_bytes": 4096,
+        "peak_pagefile_bytes": 8192
+      },
+      "cpu_percent_change": 10.92436974789916
+    },
+    {
+      "route": "unmounted/warm",
+      "round": 3,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.0,
+        "wall_seconds": 0.015240099979564548,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": -4096
+      },
+      "cpu_percent_change": 0.0
+    },
+    {
+      "route": "unmounted/warm",
+      "round": 4,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.0,
+        "wall_seconds": 2.420006785541773e-05,
+        "peak_working_set_bytes": 4096,
+        "peak_pagefile_bytes": 4096
+      },
+      "cpu_percent_change": 0.0
+    },
+    {
+      "route": "unmounted/warm",
+      "round": 5,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.109375,
+        "wall_seconds": -0.11552070011384785,
+        "peak_working_set_bytes": 4096,
+        "peak_pagefile_bytes": 0
+      },
+      "cpu_percent_change": -5.982905982905983
+    },
+    {
+      "route": "unmounted/warm",
+      "round": 6,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.125,
+        "wall_seconds": -0.10033310006838292,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 8192
+      },
+      "cpu_percent_change": -6.837606837606837
+    },
+    {
+      "route": "unmounted/warm",
+      "round": 7,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.078125,
+        "wall_seconds": -0.12151200009975582,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 0
+      },
+      "cpu_percent_change": -4.166666666666667
+    },
+    {
+      "route": "unmounted/warm",
+      "round": 8,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.0625,
+        "wall_seconds": -0.02956519997678697,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 0
+      },
+      "cpu_percent_change": -3.4782608695652173
+    },
+    {
+      "route": "unmounted/cold",
+      "round": 1,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.015625,
+        "wall_seconds": -0.03468469996005297,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 4096
+      },
+      "cpu_percent_change": -5.2631578947368425
+    },
+    {
+      "route": "unmounted/cold",
+      "round": 2,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.0,
+        "wall_seconds": 0.0009182000067085028,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 0
+      },
+      "cpu_percent_change": 0.0
+    },
+    {
+      "route": "unmounted/cold",
+      "round": 3,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.015625,
+        "wall_seconds": -0.006796500063501298,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 0
+      },
+      "cpu_percent_change": -5.882352941176471
+    },
+    {
+      "route": "unmounted/cold",
+      "round": 4,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.03125,
+        "wall_seconds": 0.0009244999382644892,
+        "peak_working_set_bytes": -4096,
+        "peak_pagefile_bytes": 8192
+      },
+      "cpu_percent_change": 11.764705882352942
+    },
+    {
+      "route": "unmounted/cold",
+      "round": 5,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.015625,
+        "wall_seconds": 0.04971899988595396,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 4096
+      },
+      "cpu_percent_change": 5.882352941176471
+    },
+    {
+      "route": "unmounted/cold",
+      "round": 6,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.015625,
+        "wall_seconds": 0.0017793000442907214,
+        "peak_working_set_bytes": 4096,
+        "peak_pagefile_bytes": 4096
+      },
+      "cpu_percent_change": 5.555555555555555
+    },
+    {
+      "route": "unmounted/cold",
+      "round": 7,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.015625,
+        "wall_seconds": 0.002603599918074906,
+        "peak_working_set_bytes": 4096,
+        "peak_pagefile_bytes": 8192
+      },
+      "cpu_percent_change": 5.555555555555555
+    },
+    {
+      "route": "unmounted/cold",
+      "round": 8,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.046875,
+        "wall_seconds": 0.022449499927461147,
+        "peak_working_set_bytes": 4096,
+        "peak_pagefile_bytes": 4096
+      },
+      "cpu_percent_change": 16.666666666666668
+    },
+    {
+      "route": "dismount/warm",
+      "round": 1,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.078125,
+        "wall_seconds": -0.09159480000380427,
+        "peak_working_set_bytes": -4096,
+        "peak_pagefile_bytes": 16384
+      },
+      "cpu_percent_change": -4.166666666666667
+    },
+    {
+      "route": "dismount/warm",
+      "round": 2,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.046875,
+        "wall_seconds": 0.011404599994421005,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 0
+      },
+      "cpu_percent_change": 2.5641025641025643
+    },
+    {
+      "route": "dismount/warm",
+      "round": 3,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.015625,
+        "wall_seconds": -0.017238999949768186,
+        "peak_working_set_bytes": -8192,
+        "peak_pagefile_bytes": 4096
+      },
+      "cpu_percent_change": 0.8620689655172413
+    },
+    {
+      "route": "dismount/warm",
+      "round": 4,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.078125,
+        "wall_seconds": 0.058420400018803775,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 0
+      },
+      "cpu_percent_change": 4.424778761061947
+    },
+    {
+      "route": "dismount/warm",
+      "round": 5,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.046875,
+        "wall_seconds": -0.02741239999886602,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 8192
+      },
+      "cpu_percent_change": -2.5641025641025643
+    },
+    {
+      "route": "dismount/warm",
+      "round": 6,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.078125,
+        "wall_seconds": -0.046914400067180395,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 8192
+      },
+      "cpu_percent_change": -4.237288135593221
+    },
+    {
+      "route": "dismount/warm",
+      "round": 7,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.015625,
+        "wall_seconds": -0.035418199957348406,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 12288
+      },
+      "cpu_percent_change": 0.8928571428571429
+    },
+    {
+      "route": "dismount/warm",
+      "round": 8,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.046875,
+        "wall_seconds": -0.12218919990118593,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 4096
+      },
+      "cpu_percent_change": -2.6785714285714284
+    },
+    {
+      "route": "dismount/cold",
+      "round": 1,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.015625,
+        "wall_seconds": -0.001231200061738491,
+        "peak_working_set_bytes": 4096,
+        "peak_pagefile_bytes": -4096
+      },
+      "cpu_percent_change": 3.225806451612903
+    },
+    {
+      "route": "dismount/cold",
+      "round": 2,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.046875,
+        "wall_seconds": 0.03822350001428276,
+        "peak_working_set_bytes": -4096,
+        "peak_pagefile_bytes": -4096
+      },
+      "cpu_percent_change": 10.0
+    },
+    {
+      "route": "dismount/cold",
+      "round": 3,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.015625,
+        "wall_seconds": 0.013109200051985681,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 4096
+      },
+      "cpu_percent_change": 3.4482758620689653
+    },
+    {
+      "route": "dismount/cold",
+      "round": 4,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.0625,
+        "wall_seconds": -0.058816000004298985,
+        "peak_working_set_bytes": 4096,
+        "peak_pagefile_bytes": 8192
+      },
+      "cpu_percent_change": -12.121212121212121
+    },
+    {
+      "route": "dismount/cold",
+      "round": 5,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.015625,
+        "wall_seconds": 0.01875979988835752,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": -8192
+      },
+      "cpu_percent_change": 3.5714285714285716
+    },
+    {
+      "route": "dismount/cold",
+      "round": 6,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.046875,
+        "wall_seconds": -0.061038700048811734,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": -4096
+      },
+      "cpu_percent_change": -9.375
+    },
+    {
+      "route": "dismount/cold",
+      "round": 7,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.015625,
+        "wall_seconds": 0.01955409999936819,
+        "peak_working_set_bytes": 4096,
+        "peak_pagefile_bytes": 4096
+      },
+      "cpu_percent_change": -3.4482758620689653
+    },
+    {
+      "route": "dismount/cold",
+      "round": 8,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.03125,
+        "wall_seconds": -0.028708099969662726,
+        "peak_working_set_bytes": 4096,
+        "peak_pagefile_bytes": 4096
+      },
+      "cpu_percent_change": -6.896551724137931
+    },
+    {
+      "route": "mounted/warm",
+      "round": 1,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.0625,
+        "wall_seconds": -0.12433699995744973,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 4096
+      },
+      "cpu_percent_change": -3.5714285714285716
+    },
+    {
+      "route": "mounted/warm",
+      "round": 2,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.0625,
+        "wall_seconds": -0.08807399985380471,
+        "peak_working_set_bytes": 4096,
+        "peak_pagefile_bytes": 0
+      },
+      "cpu_percent_change": -3.4482758620689653
+    },
+    {
+      "route": "mounted/warm",
+      "round": 3,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.125,
+        "wall_seconds": -0.10961970000062138,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": -4096
+      },
+      "cpu_percent_change": -6.722689075630252
+    },
+    {
+      "route": "mounted/warm",
+      "round": 4,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.0625,
+        "wall_seconds": 0.0388832000317052,
+        "peak_working_set_bytes": -4096,
+        "peak_pagefile_bytes": 0
+      },
+      "cpu_percent_change": 3.4482758620689653
+    },
+    {
+      "route": "mounted/warm",
+      "round": 5,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.078125,
+        "wall_seconds": 0.07255270006135106,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 4096
+      },
+      "cpu_percent_change": 4.504504504504505
+    },
+    {
+      "route": "mounted/warm",
+      "round": 6,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.0625,
+        "wall_seconds": -0.0332856000168249,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 4096
+      },
+      "cpu_percent_change": -3.508771929824561
+    },
+    {
+      "route": "mounted/warm",
+      "round": 7,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.109375,
+        "wall_seconds": -0.12075789994560182,
+        "peak_working_set_bytes": 4096,
+        "peak_pagefile_bytes": 4096
+      },
+      "cpu_percent_change": -5.737704918032787
+    },
+    {
+      "route": "mounted/warm",
+      "round": 8,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.015625,
+        "wall_seconds": -0.023723799968138337,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 0
+      },
+      "cpu_percent_change": 0.8928571428571429
+    },
+    {
+      "route": "mounted/cold",
+      "round": 1,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.0,
+        "wall_seconds": -0.00884949997998774,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 4096
+      },
+      "cpu_percent_change": 0.0
+    },
+    {
+      "route": "mounted/cold",
+      "round": 2,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.0,
+        "wall_seconds": -0.0005679000169038773,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 4096
+      },
+      "cpu_percent_change": 0.0
+    },
+    {
+      "route": "mounted/cold",
+      "round": 3,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.03125,
+        "wall_seconds": 0.006691099959425628,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 4096
+      },
+      "cpu_percent_change": 7.407407407407407
+    },
+    {
+      "route": "mounted/cold",
+      "round": 4,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.03125,
+        "wall_seconds": -0.04612049995921552,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 8192
+      },
+      "cpu_percent_change": -6.451612903225806
+    },
+    {
+      "route": "mounted/cold",
+      "round": 5,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.046875,
+        "wall_seconds": 0.035865799989551306,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 4096
+      },
+      "cpu_percent_change": 10.344827586206897
+    },
+    {
+      "route": "mounted/cold",
+      "round": 6,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.0625,
+        "wall_seconds": -0.048846199992112815,
+        "peak_working_set_bytes": 8192,
+        "peak_pagefile_bytes": 4096
+      },
+      "cpu_percent_change": -13.333333333333334
+    },
+    {
+      "route": "mounted/cold",
+      "round": 7,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.0,
+        "wall_seconds": 0.02581529994495213,
+        "peak_working_set_bytes": 4096,
+        "peak_pagefile_bytes": 0
+      },
+      "cpu_percent_change": 0.0
+    },
+    {
+      "route": "mounted/cold",
+      "round": 8,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.015625,
+        "wall_seconds": 0.02290260000154376,
+        "peak_working_set_bytes": 4096,
+        "peak_pagefile_bytes": 4096
+      },
+      "cpu_percent_change": 3.5714285714285716
+    }
+  ],
+  "limitations": [
+    "Synthetic decoded resources, no original PK3 or outer provider ownership chain.",
+    "Direct-process CPU/wall include fixture initialization and validation.",
+    "CPU counters have finite resolution; VPS scheduling affects wall time.",
+    "Cold MG input phase invalidates cache even where its synthetic clip is static.",
+    "This component comparison does not measure a complete GAME tick."
+  ],
+  "finished_utc": "2026-12-02T17:37:15.061001+00:00",
+  "summary": {
+    "unmounted/warm": {
+      "control": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 1.8203125,
+          "wall_seconds": 1.8565059000393376,
+          "peak_working_set_bytes": 16631808.0,
+          "peak_pagefile_bytes": 12460032.0
+        }
+      },
+      "candidate": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 1.78125,
+          "wall_seconds": 1.7979561499669217,
+          "peak_working_set_bytes": 16633856.0,
+          "peak_pagefile_bytes": 12462080.0
+        }
+      },
+      "completed_pairs": 8,
+      "median_candidate_minus_control": {
+        "cpu_seconds": -0.046875,
+        "wall_seconds": -0.05651379999471828,
+        "peak_working_set_bytes": 0.0,
+        "peak_pagefile_bytes": 2048.0
+      },
+      "median_cpu_percent_change": -2.60119940029985
+    },
+    "unmounted/cold": {
+      "control": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 0.28125,
+          "wall_seconds": 0.2985904000233859,
+          "peak_working_set_bytes": 16633856.0,
+          "peak_pagefile_bytes": 12455936.0
+        }
+      },
+      "candidate": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 0.2890625,
+          "wall_seconds": 0.3007818500045687,
+          "peak_working_set_bytes": 16633856.0,
+          "peak_pagefile_bytes": 12462080.0
+        }
+      },
+      "completed_pairs": 8,
+      "median_candidate_minus_control": {
+        "cpu_seconds": 0.015625,
+        "wall_seconds": 0.0013518999912776053,
+        "peak_working_set_bytes": 0.0,
+        "peak_pagefile_bytes": 4096.0
+      },
+      "median_cpu_percent_change": 5.555555555555555
+    },
+    "dismount/warm": {
+      "control": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 1.8203125,
+          "wall_seconds": 1.8490394999971613,
+          "peak_working_set_bytes": 16633856.0,
+          "peak_pagefile_bytes": 12455936.0
+        }
+      },
+      "candidate": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 1.7890625,
+          "wall_seconds": 1.8267138000228442,
+          "peak_working_set_bytes": 16633856.0,
+          "peak_pagefile_bytes": 12462080.0
+        }
+      },
+      "completed_pairs": 8,
+      "median_candidate_minus_control": {
+        "cpu_seconds": -0.015625,
+        "wall_seconds": -0.031415299978107214,
+        "peak_working_set_bytes": 0.0,
+        "peak_pagefile_bytes": 6144.0
+      },
+      "median_cpu_percent_change": -0.8510167992926615
+    },
+    "dismount/cold": {
+      "control": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 0.4609375,
+          "wall_seconds": 0.48737314995378256,
+          "peak_working_set_bytes": 16633856.0,
+          "peak_pagefile_bytes": 12462080.0
+        }
+      },
+      "candidate": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 0.453125,
+          "wall_seconds": 0.47876670002005994,
+          "peak_working_set_bytes": 16633856.0,
+          "peak_pagefile_bytes": 12460032.0
+        }
+      },
+      "completed_pairs": 8,
+      "median_candidate_minus_control": {
+        "cpu_seconds": 0.0,
+        "wall_seconds": 0.005938999995123595,
+        "peak_working_set_bytes": 2048.0,
+        "peak_pagefile_bytes": 0.0
+      },
+      "median_cpu_percent_change": -0.11123470522803114
+    },
+    "mounted/warm": {
+      "control": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 1.796875,
+          "wall_seconds": 1.847834249958396,
+          "peak_working_set_bytes": 16633856.0,
+          "peak_pagefile_bytes": 12460032.0
+        }
+      },
+      "candidate": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 1.7578125,
+          "wall_seconds": 1.7848660500021651,
+          "peak_working_set_bytes": 16633856.0,
+          "peak_pagefile_bytes": 12460032.0
+        }
+      },
+      "completed_pairs": 8,
+      "median_candidate_minus_control": {
+        "cpu_seconds": -0.0625,
+        "wall_seconds": -0.060679799935314804,
+        "peak_working_set_bytes": 0.0,
+        "peak_pagefile_bytes": 2048.0
+      },
+      "median_cpu_percent_change": -3.478523895946763
+    },
+    "mounted/cold": {
+      "control": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 0.4609375,
+          "wall_seconds": 0.4789208499714732,
+          "peak_working_set_bytes": 16631808.0,
+          "peak_pagefile_bytes": 12460032.0
+        }
+      },
+      "candidate": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 0.453125,
+          "wall_seconds": 0.46504864998860285,
+          "peak_working_set_bytes": 16633856.0,
+          "peak_pagefile_bytes": 12464128.0
+        }
+      },
+      "completed_pairs": 8,
+      "median_candidate_minus_control": {
+        "cpu_seconds": 0.0,
+        "wall_seconds": 0.0030615999712608755,
+        "peak_working_set_bytes": 0.0,
+        "peak_pagefile_bytes": 4096.0
+      },
+      "median_cpu_percent_change": 0.0
+    }
+  }
+}

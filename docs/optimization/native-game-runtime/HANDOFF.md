@@ -1,6 +1,6 @@
 # Передача работы по серверному runtime
 
-Рабочая ветка `optimization/native-game-runtime` создана от `architecture/native-actor-runtime` на `be32540c857f6b099eade25f843065263eb19c6b`. Последний принятый коммит до итерации 0004 — `32f213b0045bd21b65224c41e13ba5073b856975`. Итерация 0004 закрыла E0006 ограниченной group helper/cache приёмкой и baseline. NGR-0104 остаётся IN_PROGRESS, следующий точный опыт E0007 TODO. Текущий публикуемый SHA подтверждается по Git. [Состояние](STATE.md) · [Правила продолжения](AUTOMATION.md)
+Рабочая ветка `optimization/native-game-runtime` создана от `architecture/native-actor-runtime` на `be32540c857f6b099eade25f843065263eb19c6b`. Последний принятый коммит до итерации 0005 — `de60127dcb7c1b229ff76b33a89dcdac0678175c`. Итерация 0005 закрыта, E0007 REJECTED по предварительным критериям. Production восстановлен, расширенные guard/FP проверки и gated paired tool приняты. Текущий публикуемый SHA подтверждается по Git. [Состояние](STATE.md) · [Правила продолжения](AUTOMATION.md)
 
 **Подсистемы и ближайшая работа**
 
@@ -18,7 +18,15 @@ Stale-owner case проверяет actual `ActorLeaseValid` перед helper. 
 
 72 baseline-процесса и 12384000 queries описывают warm/cold/dense workload одной ревизии. Девять count-процессов подтверждают warm единственный sample/build шести ancestor rows и cold повторную работу на каждом запросе. Dense group counters не охватывают реально выполненные dense sample/build 55 костей. У mounted/dismount cold synthetic clips с нулевыми intervals допускают прежнюю численную матрицу после invalidation. [Методика и память](BENCHMARKS.md) · [Данные](evidence/iteration-0004/baseline.json)
 
-Следующий E0007 проверяет warm ready target после всех input/key checks с переходом `C1DObjBoneReady` к `C1DObjWorldTag` и обходом локального zero-plan. Требуются отдельные A/B и B/A, прежние World guards и regression cold/warm, stale plans, failures и invalidation. Производственный кандидат в итерации 0004 не вводился. Src-tree совпадает с принятой сборкой и архивом итерации 0003. [План E0007](EXPERIMENTS.md) · [Manifest](evidence/iteration-0004/input-manifest.json)
+Итерация 0004 подготовила гипотезу E0007, warm ready target после всех input/key checks с переходом `C1DObjBoneReady` к `C1DObjWorldTag` и обходом локального zero-plan. Проверка гипотезы выполнена отдельно в итерации 0005 по предварительным критериям. [Опыт E0007](EXPERIMENTS.md) · [Manifest исходного baseline](evidence/iteration-0004/input-manifest.json)
+
+E0007 завершён в итерации 0005. Контроль и кандидат прошли 384 cases, quiet/ASan и 96 временных процессов с gated receipts. Warm aggregate median −2,621336996%, но победы/равенства/проигрыши 14/2/8 не достигли объявленных 16 побед. Unmounted cold +5,55555556% превысил критерий +3%, при одном кванте CPU counter 15,625 мс это не подтверждает достоверную регрессию. Доказательств приёмки недостаточно, production hunk восстановлен, patch сохранён. Src-tree соответствует принятой сборке и архиву итерации 0003. [Решение](evidence/iteration-0005/decision.json) · [Выборки](evidence/iteration-0005/paired.json)
+
+Следующий точный шаг — existing NGR-0104, производственный ActorFaceTagCurrent/QueryBones owner-boundary replay с прежними внешними FS/current fences, сменой owner/generation и reentry. Использовать существующую карту и архив ownership 0,844 мс. Повтор E0007 требует новых значимых доказательств. Отдельный E0008 в этой итерации не создавался.
+
+Пустой production diff и девять совпавших контрольных source hashes подтвердили восстановление. Src-tree `71dd23a5739b0fa92ab70769e419c9c3cc7c20d4` соответствует существующим полной сборке и архиву итерации 0003. [Restored state](evidence/iteration-0005/restored-state.json)
+
+Новая ready-ветвь находится после bank/input/key/reset operations и обходит только локальный plan с count 0. WorldTag сохраняет output/cache alias guards, численные отказы и четыре native transforms. Pure helper не вызывает current/GSC/FS, outer provider fences сохраняют прежние обязанности. Статический разбор предполагает валидные immutable resource/topology, внешний lease authority и отсутствие несогласованной параллельной записи в cache. Оригинальная ready-mask/ancestor архитектура служит контекстом, CPU оригинала и полный тик этим разбором не сопоставляются. [Доказательство E0007](evidence/iteration-0005/fast-path-proof.md)
 
 Процессная блокировка находится в `tools/automation/native_game_runtime_lock.py`. Запускать acquire в PTY, хранить session_id до release и освобождать mutex при любом исходе. Автоматизация `codport-sp-game` активна каждые 30 минут в этом чате. Её регулярные запуски должны продолжать точный шаг из STATE и TASKS после сверки фактического рабочего дерева.
 

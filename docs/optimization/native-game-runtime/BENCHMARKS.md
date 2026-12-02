@@ -160,3 +160,44 @@ python tools/tests/benchmark_actor_bone_provider.py --binary build/bone-provider
 ```
 
 Следующий опыт E0007 отдельно проверяет warm ready-target обход локального zero-plan через A/B и B/A при прежних input/key/World guards. Полные resource/provider ownership, игровой маршрут и SV тик сохраняют отдельные критерии.
+
+## Итерация 0005 — warm ready-target plan
+
+E0007 REJECTED. Контроль соответствует `de60127dcb7c1b229ff76b33a89dcdac0678175c`, кандидат group query обходил локальный zero-plan для готовой кости после прежних input/key checks через `C1DObjBoneReady` и существующий `C1DObjWorldTag`. Cold path сохранялся. Контроль и кандидат собраны отдельно с production hashes времени компиляции. [Патч](evidence/iteration-0005/candidate.patch) · [Manifest](evidence/iteration-0005/input-manifest.json)
+
+До измерений объявлены критерии приёмки. Все функциональные/ASan/numeric/guard проверки проходят, совокупная медиана CPU изменения 24 warm-пар не выше −2%, минимум 16 warm-пар улучшаются. Медиана отдельного warm provider допускается до +2%, cold provider до +3%. При невыполнении критериев кандидат отклоняется с сохранением patch/evidence и восстановлением собственного production изменения. [Критерии опыта](EXPERIMENTS.md)
+
+Серия завершила восемь чередующихся пар для трёх providers и двух modes, warm по 1000000 queries на процесс, cold по 8000, всего 96 процессов и 48384000 queries. `compare_actor_bone_provider.py` проверяет receipts каждой пары по iterations/provider/mode и translation checksum. Dense path использован функционально. Компиляторы завершены до временной серии. [Все выборки](evidence/iteration-0005/paired.json)
+
+До временной серии контроль прошёл четыре раунда нового fixture по 384 cases, кандидат — все десять suites по четыре раунда, суммарно 48 центральных функциональных процессов. Отдельно quiet control/candidate и candidate ASan прошли 384 cases с retained allocations 0. FP assertions охватывают CW/MXCSR и exception flags. Полный 55-bone numeric oracle применяется функционально, временные пары проверяют workload receipts и translation checksum. Performance-процессы выполняются после завершения тяжёлых компиляций.
+
+| Provider/mode | CPU control, медиана с | CPU candidate, медиана с | Медиана попарного CPU изменения | Wall control, медиана с | Wall candidate, медиана с |
+|---|---|---|---|---|---|
+| unmounted/warm | 1,8203125 | 1,78125 | −2,6011994% | 1,856506 | 1,797956 |
+| unmounted/cold | 0,28125 | 0,2890625 | +5,55555556% | 0,298590 | 0,300782 |
+| dismount/warm | 1,8203125 | 1,7890625 | −0,8510168% | 1,849039 | 1,826714 |
+| dismount/cold | 0,4609375 | 0,453125 | −0,111234705% | 0,487373 | 0,478767 |
+| mounted/warm | 1,796875 | 1,7578125 | −3,4785239% | 1,847834 | 1,784866 |
+| mounted/cold | 0,4609375 | 0,453125 | 0% | 0,478921 | 0,465049 |
+
+Медианы process peak working set лежат в пределах 16631808–16633856 байт, peak pagefile 12455936–12464128 байт. CPU и wall включают инициализацию и проверку процесса. Проценты вычислены попарно, поэтому их медианы отличаются от отношения абсолютных медиан. Полный x87 stack oracle не выполнялся, FP assertions охватывают указанные выше control/status области.
+
+Совокупная warm-медиана −2,621336996% проходит порог −2%, однако победы/равенства/проигрыши 14/2/8 не достигают объявленных 16 побед. Unmounted cold даёт +5,55555556% при попарном delta 15,625 мс, одном кванте CPU counter на процессе около 0,28 с. Подтверждённая регрессия этим результатом не установлена, требуемые доказательства приёмки отсутствуют. Кандидат REJECTED, выборочная повторная серия для поиска более удобного результата не проводилась.
+
+Численные и guard проверки, расширенный fixture и gated comparison tool приняты. Count-серии control/candidate сохранены отдельно. Область synthetic clips и внешних authorities соответствует E0006, полный GETEYE и SV тик этим опытом не измеряются. [Контроль](evidence/iteration-0005/components-control.json) · [Кандидат](evidence/iteration-0005/components-candidate.json) · [Quiet/ASan](evidence/iteration-0005/standalone-checks.json) · [Count control](evidence/iteration-0005/counts-control.json) · [Count candidate](evidence/iteration-0005/counts-candidate.json) · [Raw logs](evidence/iteration-0005/component-logs.json)
+
+Машинное решение сохраняет предварительные критерии и фактические gates. Production hunk восстановлен, полная сборка итерации 0003 соответствует принятому src-tree. Manifest связывает контроль и кандидат с compile-time production hashes, восемью dependency records, 11 suite binary entries и timing binary hashes. 179 raw logs сохранены. [Решение](evidence/iteration-0005/decision.json) · [Manifest](evidence/iteration-0005/input-manifest.json)
+
+Хеш изменённого group include в compiler dependencies взят из source manifest соответствующей compile generation отдельно для control и candidate. Восстановленный текущий файл не подменяет исходную версию кандидата. Остальные frozen dependencies и сохранённые generated files идентифицированы своими хешами, точный способ записан в `hashing_method` manifest.
+
+18 count-процессов подтвердили warm plans 10/1 для control/candidate, остальные work/copy/allocation counters совпали. Восстановление проверено пустым production diff и совпадением девяти контрольных source hashes с текущими файлами. [Restored state](evidence/iteration-0005/restored-state.json)
+
+Для воспроизведения использовать принятое состояние production и сохранённый отклонённый patch в отдельной экспериментальной копии, с текущим расширенным fixture.
+
+```powershell
+python tools/tests/run_actor_bone_provider_test.py --build-dir build/bone-control-time --timing
+git apply docs/optimization/native-game-runtime/evidence/iteration-0005/candidate.patch
+python tools/tests/run_actor_bone_provider_test.py --build-dir build/bone-candidate-time --timing
+git apply --reverse docs/optimization/native-game-runtime/evidence/iteration-0005/candidate.patch
+python tools/tests/compare_actor_bone_provider.py --control build/bone-control-time/actor-bone-provider.exe --candidate build/bone-candidate-time/actor-bone-provider.exe --output-dir build/bone-plan-paired --warm-iterations 1000000 --cold-iterations 8000 --rounds 8
+```
