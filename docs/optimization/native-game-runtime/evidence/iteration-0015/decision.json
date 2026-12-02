@@ -1,0 +1,36 @@
+{
+  "decision": "ACCEPTED_DETAIL_SOURCE_EVIDENCE",
+  "production_changed": false,
+  "semantic_checks_passed": true,
+  "asan_stderr_empty": true,
+  "overhead_gate_passed": true,
+  "stability_gate_passed": true,
+  "source_phase_cost_proof_available": true,
+  "eligible_source_cells": [
+    {
+      "mode": "ordinary",
+      "actors": 1,
+      "phase": "fence_guards"
+    },
+    {
+      "mode": "specialized",
+      "actors": 1,
+      "phase": "fence_guards"
+    },
+    {
+      "mode": "ordinary",
+      "actors": 32,
+      "phase": "fence_guards"
+    },
+    {
+      "mode": "specialized",
+      "actors": 32,
+      "phase": "fence_guards"
+    }
+  ],
+  "performance_candidate": false,
+  "speed_claim": false,
+  "full_game_tick_acceptance": false,
+  "source_review": "detail-boundaries.md",
+  "limits": "QPC detail categories are instrumented wall, bookkeeping is only a measured subset; process CPU includes all instrumentation effects; source-phase evidence does not accept a production candidate"
+}

@@ -19,9 +19,11 @@ from run_native_game_runtime import measure, windows_api, require_x86, git_outpu
 ROOT, HOST = base.ROOT, base.HOST
 
 
-def build_command(directory, timing=False, profiling=False, asan=False):
+def build_command(directory, timing=False, profiling=False, asan=False, detail=False):
     if profiling and not timing:
         raise ValueError("profiling requires timing=True (operation counters disabled)")
+    if detail and not (profiling and timing):
+        raise ValueError("detail requires profiling=True and timing=True")
     directory = Path(directory).resolve()
     command = base.build_command(directory, timing)
     # Rename only the pre-existing observer wrapper; the production body under
@@ -88,6 +90,37 @@ def build_command(directory, timing=False, profiling=False, asan=False):
         if instrumented.count(before) != count:
             raise ValueError(f"Core profiling anchor changed: expected {count}: {before}")
         instrumented = instrumented.replace(before, after)
+    if detail:
+        def detail_anchor(before, after):
+            nonlocal instrumented
+            if instrumented.count(before) != 1:
+                raise ValueError("Core detail anchor changed: " + before)
+            replacements.append((before, after, 1))
+            instrumented = instrumented.replace(before, after)
+
+        # Preserve every original short-circuit and goto. New phase frames are
+        # closed before any original jump leaves their exact source span.
+        start = instrumented.index(" if(!ActorGoalLease(&owner,&lease))")
+        end = instrumented.index(" if(!ActorGenericMGMap(map))", start)
+        span = instrumented[start:end]
+        detail_anchor(span, " SAD_ENTER(SAD_FENCE);\n" + span.replace("goto done;", "SAD_LEAVE(SAD_FENCE);goto done;") + " SAD_LEAVE(SAD_FENCE);\n")
+        start = instrumented.index(" if(!ActorGenericMGMap(map))")
+        end = instrumented.index(" /* A specialized provider", start)
+        span = instrumented[start:end]
+        detail_anchor(span, " SAD_ENTER(SAD_MG_PREPARE);\n" + span.replace("goto done;", "SAD_LEAVE(SAD_MG_PREPARE);goto done;") + " SAD_LEAVE(SAD_MG_PREPARE);\n")
+        start = instrumented.index("currentFence:\n")
+        end = instrumented.index(" if(command.direct){", start)
+        span = instrumented[start:end]
+        detail_anchor(span, span.replace("currentFence:\n", "currentFence:\n SAD_ENTER(SAD_FENCE);\n").replace("goto done;", "SAD_LEAVE(SAD_FENCE);goto done;") + " SAD_LEAVE(SAD_FENCE);\n")
+        start = instrumented.index("  for(t=0;t<2;t++)for(j=0;j<25;j++){", instrumented.index(" if(command.direct){"))
+        end = instrumented.index("  if(command.specialized)", start)
+        span = instrumented[start:end]
+        guard = "if(row&&memcmp(&row->server,old->nodes+n,sizeof(row->server)))goto done;"
+        if span.count(guard) != 1 or span.count("goto done;") != 1:
+            raise ValueError("MG row guard detail refusal anchor changed")
+        detail_anchor(span, "  SAD_ENTER(SAD_MG_ROWS);\n" + span.replace(guard, guard.replace("goto done;", "{SAD_LEAVE(SAD_MG_ROWS);goto done;}")) + "  SAD_LEAVE(SAD_MG_ROWS);\n")
+        detail_anchor("done:cod1GenericOperation.command=", "done:SAD_ENTER(SAD_CLEANUP);cod1GenericOperation.command=")
+        detail_anchor("cod1GenericOperation.busy=0;return ok;", "cod1GenericOperation.busy=0;SAD_LEAVE(SAD_CLEANUP);return ok;")
     stripped = instrumented
     for before, after, count in reversed(replacements):
         if stripped.count(after) != count:
@@ -103,6 +136,8 @@ def build_command(directory, timing=False, profiling=False, asan=False):
     command[command.index("/Fe:" + str(directory / "actor-eye-query.exe"))] = "/Fe:" + str(directory / "actor-setanim-transaction.exe")
     if profiling:
         command.insert(1, "/DSETANIM_PROFILE_ENABLED=1")
+    if detail:
+        command.insert(1, "/DSETANIM_DETAIL_ENABLED=1")
     if asan:
         command = ["/Od" if flag == "/O2" else flag for flag in command]
         command[1:1] = ["/fsanitize=address", "/Zi"]
@@ -114,7 +149,7 @@ def build_command(directory, timing=False, profiling=False, asan=False):
         "sources": [{"path": str(p.relative_to(ROOT)), "sha256": hashlib.sha256(p.read_bytes()).hexdigest()} for p in sources],
         "fragments": [{"path": p.name, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()} for p in sorted(directory.glob("*.inc"))],
         "command": command, "compiler": {"path": str(compiler), "sha256": hashlib.sha256(compiler.read_bytes()).hexdigest()},
-        "target_arch": os.environ.get("VSCMD_ARG_TGT_ARCH"), "asan": bool(asan),
+        "target_arch": os.environ.get("VSCMD_ARG_TGT_ARCH"), "asan": bool(asan), "detail": bool(detail),
         "source_tree": git_output("rev-parse", "HEAD:src"),
         "tracked_diff_sha256": hashlib.sha256(git_bytes("diff", "--binary", "HEAD", "--", "src", "tools/tests")).hexdigest()}
     build_id = digest(json.dumps(identity, sort_keys=True))
@@ -138,7 +173,8 @@ def build_command(directory, timing=False, profiling=False, asan=False):
             "stripped_sha256": digest(stripped), "exact_match": stripped == original_core,
             "anchors": [{"source": before, "generated": after, "matches": count} for before, after, count in replacements]},
         "goal_observer_reverse_proof": True,
-        "qpc_reads_formula": "4 * sum(entry_counts.values())"}
+        "qpc_reads_formula": "4 * sum(top.entry_counts.values()) + 4 * sum(detail.entry_counts[phase] for phase not in ('entry_dispatch', 'bookkeeping'))" if detail else "4 * sum(entry_counts.values())",
+        "body_hash_normalization": "UTF-8 universal-newline text; raw source and generated file hashes are separate"}
     with (directory / "actor-setanim-source-manifest.json").open("x", encoding="utf-8") as destination:
         json.dump(manifest, destination, indent=2)
     return command
@@ -152,7 +188,9 @@ def main():
     parser.add_argument("--timing", action="store_true")
     parser.add_argument("--profiling", action="store_true", help="sampled profiling with operation counters disabled")
     parser.add_argument("--asan", action="store_true", help="MSVC AddressSanitizer, debug symbols and /Od")
+    parser.add_argument("--detail", action="store_true", help="partition sampled other into source phases; implies --profiling")
     args = parser.parse_args()
+    if args.detail: args.profiling = True
     if args.profiling: args.timing = True
     if os.name != "nt" or os.environ.get("VSCMD_ARG_TGT_ARCH", "").lower() != "x86" or not shutil.which("cl"):
         parser.error("use an MSVC x86 developer environment on Windows")
@@ -171,7 +209,7 @@ def main():
         directory.mkdir(parents=True, exist_ok=True)
         report = {"status": "running", "steps": [], "resource_inputs": []}; api = windows_api()
         try:
-            compiled = measure(build_command(directory, args.timing, args.profiling, args.asan), directory, "compile", api); report["steps"].append(compiled)
+            compiled = measure(build_command(directory, args.timing, args.profiling, args.asan, args.detail), directory, "compile", api); report["steps"].append(compiled)
             if compiled["exit_code"]: raise RuntimeError("Compilation failed; see retained compiler logs")
             exe = directory / "actor-setanim-transaction.exe"; require_x86(exe)
             report["binary_sha256"] = hashlib.sha256(exe.read_bytes()).hexdigest()

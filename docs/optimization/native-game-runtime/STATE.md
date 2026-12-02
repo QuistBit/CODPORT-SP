@@ -6,11 +6,11 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `317433eff6f7db6f8fd769bbcb36f08f5707fc55` |
-| Итерация | `0014` |
-| Этап | P1/P3/P6, bounded sampled SETANIM attribution принято |
-| Текущая подзадача | E0016 ACCEPTED_ATTRIBUTION, NGR-0106 DONE, следующий NGR-0107 TODO |
-| Проверки текущего опыта | 193+5 cases, central15/16, counted6,96children/13549376 operations, overhead/stability и strict collector PASS |
+| Последний принятый коммит до итерации | `1ad5181d8f8511264dd43e6b1f1631aa2fe48616` |
+| Итерация | `0015` |
+| Этап | P1/P3/P6, SETANIM detail source evidence принято |
+| Текущая подзадача | E0017 ACCEPTED_DETAIL_SOURCE_EVIDENCE, NGR-0107 DONE, следующий NGR-0108 TODO |
+| Проверки текущего опыта | Final5configs193+5+3/ASan, central15/16/counts6,64children/12903200 operations, overhead/source-stability и strict collector PASS |
 | Производственное состояние | Принят E0014, src-tree `5c53f3c6a396a7021f6cc498f72c7ba1f54f3ce1`, полная MSVC x86 сборка четырёх модулей PASS |
 | Автоматизация | `codport-sp-game`, активна каждые 30 минут в этом чате |
 
@@ -18,19 +18,21 @@
 
 **Текущая работа**
 
-E0016 принят как bounded ACCEPTED_ATTRIBUTION того же actual Invoke/Transaction/Core. Profiling только fixture, original ATR2078/five clips, target1691/branch1614 и прежняя controlled-authority граница сохранены. Counted/quiet/profiled configs различаются явно, disabled/nonsampled observation и source bodies проверены. Production-кандидата и speed claim нет. [Решение](evidence/iteration-0014/decision.json) · [Граница](evidence/iteration-0014/profile-boundaries.md)
+E0017 принят как bounded ACCEPTED_DETAIL_SOURCE_EVIDENCE. Восемь fixture-only detail categories точно partition native other, source semantics/top categories и прежняя controlled-authority граница сохранены. Fence_guards largest8/8 каждой ordinary/specialized×1/32 cell, включая видимые bookkeeping/residual. Raw6,8457–7,2749мкс/sample и48,58–50,94%other относятся к instrumented wall всей фазы с двумя leases и полными guards, не к CRT memcmp CPU. Production patch не вносился. [Решение](evidence/iteration-0015/decision.json) · [Review](evidence/iteration-0015/detail-boundaries.md)
 
-96 children выполнили 13549376 operations, восемь AB/BA quiet/profiled пар×6 cells, median CPU overhead от −0,588235% до +4,695513%, все ≤+5%. Other крупнейший8/8 каждой cell, stability gate PASS. В native cells raw other54,92–67,19% sampled wall и10,81–11,82мкс/sample включает measured bookkeeping2,266–2,306мкс и прочую perturbation/unclassified work. Это не CPU и не именованная GAME функция. Individual paired CPU range −9,375…+12,578616%, near-boundary specialized32 сохранены, retries не требовались. [Данные](evidence/iteration-0014/paired.json) · [Разбор bookkeeping](evidence/iteration-0014/attribution-reading.json)
+64 children выполнили12903200 operations, восемь AB/BA пар×4 native cells. Median CPU overhead ordinary1/32 +4,341737/+2,591787%, specialized1/32 +1,374619/+0,460829%, все≤+5%. Source stability PASS, retries0. Bookkeeping3,459–3,591мкс/sample,24,56–26,18%other, не вычитается для чистого GAME времени/CPU. Individual CPU range−9,523810…+12,345679% и VPS dispersion сохранены. [Итог](evidence/iteration-0015/validation-summary.json) · [Чтение результатов](evidence/iteration-0015/fence-reading.json)
+
+Legacy basic build выявил fixture macro parameter ticks/struct.ticks collision, два parameters исправлены в delta. Ранние reports superseded, все пять final configs повторены — canonical4/quiet1/basics1/detailed4/ASan-detail1 по193+5+3 cases PASS, ASan stderr пустой. Central15/16 иcounts6 с exact E0015 formulas PASS. [Компонент](evidence/iteration-0015/detail-components.json) · [Superseded](evidence/iteration-0015/superseded-compile.json)
+
+Pilot8children CALIBRATED отдельно от formal gates. Protocol2successful-native wrong routes+12corrupted detail receipts refused, legacy basic positive32samples/80reads=2560 PASS. Strict collector проверил5×(28body proofs+Goal reverse), actual commands/flags/buildIDs/receipts. Сохранены20 binaries/14deps/28generators/129raw logs,13 final private contexts удалены, два ранних superseded contexts отдельно. [Manifest](evidence/iteration-0015/input-manifest.json) · [Protocol](evidence/iteration-0015/detail-protocol.json)
 
 E0007 сохраняет решение REJECTED и восстановленный production. Повтор подхода требует новых значимых доказательств. История и выборки доступны в [решении](evidence/iteration-0005/decision.json) и [журнале опытов](EXPERIMENTS.md).
 
 E0014 принят только как ARCHITECTURAL_ONLY, private call сокращён на 2048 байт. Его semantic/full-build/no-regression gates прошли, speed gate FAIL из-за warm1 wins 5/8 при требуемых 6/8. Доказанное ускорение не заявляется. Принятые functional/paired/graph evidence сохранены отдельно. [Решение](evidence/iteration-0012/decision.json) · [Итог](evidence/iteration-0012/validation-summary.json)
 
-Canonical4/quiet1/profiled4/ASan-profiled1 проверили193 прежних и5 profiler cases, ASan stderr пустой. Central15/16, counted6cells с exact E0015 formulas и12 protocol refusals PASS. Pilot12children CALIBRATED отдельно, minimum quietCPU2,46875с, formal acceptance на нём не основана. Period127, N native1/32=200025/203200, dense1/32=20066/20320 и owner coverage соблюдены. [Итог](evidence/iteration-0014/validation-summary.json) · [Методика и CLI](BENCHMARKS.md)
+E0016/NGR-0106 сохраняет ACCEPTED_ATTRIBUTION, 193+5 cases/ASan, central15/16, counts6,96children/13549376 operations и strict collector PASS. Other largest8/8 каждой cell включал bookkeeping, не определил production bottleneck. Его данные и VPS dispersion остаются reference, не переносятся как результат E0017. [Итог E0016](evidence/iteration-0014/validation-summary.json) · [Raw reading](evidence/iteration-0014/attribution-reading.json)
 
-Следующий точный шаг — NGR-0107, fixture-only detail native other на ordinary/specialized×1/32. Entry_dispatch/fence_guards/mg_prepare/mg_row_guard/ordinary_closure/cleanup/bookkeeping/residual должны точно partition top-level other, старые top totals сохраняются. Восемь quiet/profiled AB/BA пар×4 native cells, CPU overhead≤+5% и source-phase stability≥6/8, bookkeeping/residual видимы. Без source cost proof NO_CANDIDATE_COST_PROOF/INCONCLUSIVE и независимая готовая задача, без бесконечной детализации. Три malloc не выбраны. [Точный план](evidence/iteration-0014/next-other-attribution.md)
-
-Strict provenance PASS, четыре build группы с28 body proofs иGoalBuffers reverse proof каждой, actual compiler commands/build_id/source/binary links проверены. Сохранены19 binary records,13 dependency manifests,25 generator manifests и162 raw log records,11 private contexts удалены. [Manifest](evidence/iteration-0014/input-manifest.json) · [Protocol](evidence/iteration-0014/profile-protocol.json)
+Следующий точный шаг — NGR-0108, proposed эксперимент ровно четырёх full actor/entity mismatch comparisons→`!R242ExactATRBytesEqual` на двух fences. Сначала focused actual-header SSE/доступный AVX/guard-page/FP/cold-dispatch proof. Полные snapshots/padding, allocations, guards/order и оба callbacks сохраняются, request/ref/lease CRT untouched. Затем actual Invoke/quiet/ASan/central и8AB/BA пар×4 cells. До принятия ≥5% median CPU improvement и≥6/8 wins КАЖДОЙ cell, all semantic/provenance/full4module build/graph smoke PASS. Любой провал REJECT/restore, ARCHITECTURAL_ONLY fallback отсутствует. Candidate ещё не реализован. [Точный план](evidence/iteration-0015/next-exact-fences.md)
 
 E0015/NGR-0105 сохраняет ACCEPTED_COMPONENT_BASELINE, final193 cases canonical×4/quiet/ASan, central15/16,36 quiet процессов/5040000 operations и strict collector PASS. Только исправленная final fixture допустима для profiling, ранний size0 fixture timing superseded. [Итог E0015](evidence/iteration-0013/validation-summary.json) · [Counters](evidence/iteration-0013/counter-formulas.json) · [Superseded](evidence/iteration-0013/superseded-fixture.json)
 
@@ -56,6 +58,6 @@ E0004 проверял реальные GETEYE adapters при явно отме
 
 Полный campaign headless остаётся BLOCKED по server startup/player lifecycle. Обычный campaign owner отклоняет dedicated, продолжение startup ожидает локального игрока. Bounded GRAPH публикация подтверждена отдельно от отказавшего продолжения и полного campaign. Pose probe BLOCKED по отсутствующему r236 script. Доступность оригинальных ресурсов учитывается отдельно от этих blockers.
 
-Итерация 0013 опубликована в `317433eff6f7db6f8fd769bbcb36f08f5707fc55`. Итерация 0014 завершила E0016/NGR-0106 только в bounded profiling scope. Production src-tree5c53 unchanged, сборка/архив E0014 актуальны, новой полной сборки/release нет. E0014 остаётся ARCHITECTURAL_ONLY, нового production-кандидата, speed claim и полного GAME acceptance нет. SHA публикации определяется вершиной Git собственной ветки.
+Итерация 0014 опубликована в `1ad5181d8f8511264dd43e6b1f1631aa2fe48616`. Итерация 0015 завершила E0017/NGR-0107 только как bounded source evidence. Production5c53 unchanged, сборка/архив E0014 актуальны, нового fullbuild/release нет. E0014 остаётся ARCHITECTURAL_ONLY, нового production patch/speed claim/full GAME acceptance нет. SHA публикации определяется вершиной Git собственной ветки.
 
 Публикуемый SHA определяется по Git после отправки собственной ветки. Для публикации доступен GitHub connector с `force:false` и `expected_sha`, проверкой идентичности дерева, fetch и soft sync.

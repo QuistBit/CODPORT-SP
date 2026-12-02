@@ -481,3 +481,49 @@ python tools/tests/profile_actor_setanim_transaction.py --quiet build/setanim-pr
 ```
 
 Следующий NGR-0107 добавляет disjoint detail только top-level native other, four cells ordinary/specialized×1/32. Entry_dispatch/fence_guards/mg_prepare/mg_row_guard/ordinary_closure/cleanup/bookkeeping/residual суммируются в прежний other, новая QPC formula проверяется независимо. Overhead≤+5% каждой cell и source-phase stability≥6/8 применяются заново. Без source cost proof NO_CANDIDATE_COST_PROOF/INCONCLUSIVE и независимая обоснованная задача, без бесконечной детализации. Три malloc patch не выбран. [Точный следующий план](evidence/iteration-0014/next-other-attribution.md)
+
+## Итерация 0015 — Native SETANIM other detail
+
+E0017 ACCEPTED_DETAIL_SOURCE_EVIDENCE, parent `1ad5181d8f8511264dd43e6b1f1631aa2fe48616`, production src-tree `5c53f3c6a396a7021f6cc498f72c7ba1f54f3ce1` unchanged. Fixture-only eight-detail partition native other сохраняет восемь top categories/actual bodies/requests/resources. Exact semantic/partition/disabled/ASan/source/dependency/buildID/command/binary gates PASS. Production patch/speed claim нет. [Решение](evidence/iteration-0015/decision.json) · [Review](evidence/iteration-0015/detail-boundaries.md)
+
+Period127/rotating offset/N кратное period×owners и coverage соблюдены. Formal64children выполнили12903200 operations, N1/32=200025/203200, eight AB/BA pairs×4 cells. Median CPU overhead≤+5% каждой cell, fence_guards largest8/8 каждой с видимым bookkeeping/residual, gates PASS без retries. Integer detail ticks точно partition other, не прибавляются к total. QPC — instrumented wall, process CPU/wall/memory отдельно. [Formal paired](evidence/iteration-0015/paired.json)
+
+До timing legacy basic configuration выявила fixture macro-parameter collision ticks/struct.ticks. После двух parameter renames в delta все5 configs пересобраны, ранние reports superseded. Final193+5+3 cases canonical4/quiet1/basics1/detailed4/ASan-detail1, central15/16/counts6 и protocol14 refusals PASS. Pilot8 CALIBRATED отдельно, single-pair ordinary1+5,5944% не формальный verdict. Legacy basic positive32samples/80reads=2560 preserved. [Superseded](evidence/iteration-0015/superseded-compile.json) · [Итог](evidence/iteration-0015/validation-summary.json)
+
+Первая таблица — whole-child process CPU/wall. Median overhead рассчитан по восьми парным отношениям каждой cell, не из unpaired medians. Startup/prefill/cleanup входят в child, PK3 preparation снаружи. VPS dispersion и пары с превышением+5% не скрываются, gate задан для медианы.
+
+| Режим | Owners | CPU overhead median % | Wall overhead median % | CPU range по парам % | Peak working set байт |
+|---|---|---|---|---|---|
+| ordinary | 1 | +4,341737 | +4,327893 | −2,994012…+12,345679 | 10272768 |
+| ordinary | 32 | +2,591787 | +2,563392 | −5,339806…+6,703911 | 15593472 |
+| specialized | 1 | +1,374619 | +2,582122 | −8,552632…+6,896552 | 10268672 |
+| specialized | 32 | +0,460829 | −0,676185 | −9,523810…+8,415842 | 15593472 |
+
+Следующая таблица — median instrumented QPC мкс/sample, не CPU. Все восемь detail categories видимы. Сумма raw integer ticks каждого sample точно равна other, но сумма независимых медиан не обязана совпасть с median other. Bookkeeping — только measured subset всей perturbation, его не вычитают для чистого GAME времени.
+
+| Detail | Ordinary1 | Ordinary32 | Specialized1 | Specialized32 |
+|---|---|---|---|---|
+| entry_dispatch | 0,381333 | 0,403750 | 0,378349 | 0,390563 |
+| fence_guards | 6,845714 | 6,891187 | 6,961968 | 7,274906 |
+| mg_prepare | 0,131778 | 0,132125 | 0,128921 | 0,140219 |
+| mg_row_guard | 0,737651 | 0,731750 | 0,704952 | 0,782406 |
+| ordinary_closure | 0,427587 | 0,534438 | 0 | 0 |
+| cleanup | 0,317238 | 0,332219 | 0,307937 | 0,342281 |
+| bookkeeping | 3,515873 | 3,590938 | 3,459238 | 3,569563 |
+| residual | 1,607270 | 1,628188 | 1,552095 | 1,834000 |
+| top-level other reference | 13,939873 | 14,187531 | 13,662222 | 14,425688 |
+
+Fence_guards8/8 largest каждой cell,48,58–50,94%other, включает два leases и всю guard/comparison chain. Это не изолированное CRT memcmp CPU, не ожидаемая экономия6,8–7,3мкс. Bookkeeping24,56–26,18%other остаётся рядом. Source8-slot MG scan/50row reads и33008 actor/entity comparison bytes — структурные counts, не CPU attribution. [Source reading](evidence/iteration-0015/fence-reading.json) · [Полные данные](evidence/iteration-0015/paired.json)
+
+Normal detailed reads108/104 clocks/sample, bookkeeping entries54/52 и обе integer partitions независимо проверены. Counted6cells равны E0015; пять configs имеют28body proofs+Goal reverse и actual flags/buildID/commands linkage.20 binaries/14dependency manifests/28generators/129raw logs,13 final private contexts удалены, два ранних superseded отдельно. Production5c53 unchanged, existing E0014 build/archive остаются current, нового fullbuild/release нет. [Manifest](evidence/iteration-0015/input-manifest.json) · [Protocol](evidence/iteration-0015/detail-protocol.json)
+
+Воспроизведение quiet/detail и formal серии из MSVC x86 developer environment, на новых либо пустых directories. Остальные configs/ASan и точные compiler commands сохранены в manifests. `--detail` сохраняет legacy basic профиль отдельной configuration.
+
+```powershell
+python tools/tests/run_actor_setanim_transaction_test.py --main "C:\Program Files (x86)\Steam\steamapps\common\Call of Duty\Main" --timing --build-dir build/setanim-detail-quiet-repeat
+python tools/tests/run_actor_setanim_transaction_test.py --main "C:\Program Files (x86)\Steam\steamapps\common\Call of Duty\Main" --detail --build-dir build/setanim-detail-repeat
+python tools/tests/profile_actor_setanim_transaction.py --quiet build/setanim-detail-quiet-repeat/actor-setanim-transaction.exe --profiled build/setanim-detail-repeat/actor-setanim-transaction.exe --main "C:\Program Files (x86)\Steam\steamapps\common\Call of Duty\Main" --output-dir build/setanim-detail-pilot-repeat --detail --period 127 --native-queries 200000 --pilot-only
+python tools/tests/profile_actor_setanim_transaction.py --quiet build/setanim-detail-quiet-repeat/actor-setanim-transaction.exe --profiled build/setanim-detail-repeat/actor-setanim-transaction.exe --main "C:\Program Files (x86)\Steam\steamapps\common\Call of Duty\Main" --output-dir build/setanim-detail-formal-repeat --detail --period 127 --native-queries 200000 --pairs 8
+```
+
+Следующий NGR-0108 только PROPOSED, четыре actor/entity mismatch expressions→!R242ExactATRBytesEqual, actual header/backend unchanged, full snapshots/padding/guards/order/two callbacks и request/ref/lease CRT сохраняются. Focused actual-header SSE/доступный AVX/guard-page/FP/cold-dispatch proof предшествует candidate. Quiet8AB/BA pairs×4 native cells должны дать≥5% median CPU improvement и≥6/8 wins КАЖДОЙ cell, all semantic/provenance/fullbuild/graph smoke PASS. Любой провал REJECT/restore, ARCHITECTURAL_ONLY fallback нет. E0017 production patch не содержит. [Точный план](evidence/iteration-0015/next-exact-fences.md)

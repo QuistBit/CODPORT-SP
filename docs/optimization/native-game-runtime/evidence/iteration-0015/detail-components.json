@@ -1,0 +1,849 @@
+{
+  "status": "passed",
+  "source_parent": "1ad5181d8f8511264dd43e6b1f1631aa2fe48616",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\canonical",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_setanim_transaction_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\canonical\\actor-setanim-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\canonical\\actor-setanim-transaction.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\canonical",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\canonical",
+      "exit_code": 0,
+      "wall_seconds": 2.5863077000249177,
+      "user_cpu_seconds": 4.84375,
+      "kernel_cpu_seconds": 0.140625,
+      "cpu_seconds": 4.984375,
+      "peak_working_set_bytes": 44486656,
+      "peak_pagefile_bytes": 40951808,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\canonical\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\canonical\\compile.stderr.log",
+      "phase": "compile",
+      "build": "canonical"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\canonical\\actor-setanim-transaction.exe"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-15_z6chx",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\canonical",
+      "exit_code": 0,
+      "wall_seconds": 0.40673040004912764,
+      "user_cpu_seconds": 0.34375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.375,
+      "peak_working_set_bytes": 16408576,
+      "peak_pagefile_bytes": 15532032,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\canonical\\functional-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\canonical\\functional-01.stderr.log",
+      "phase": "run",
+      "build": "canonical",
+      "round": 1
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\canonical\\actor-setanim-transaction.exe"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-15_z6chx",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\canonical",
+      "exit_code": 0,
+      "wall_seconds": 0.3684259000001475,
+      "user_cpu_seconds": 0.28125,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 0.359375,
+      "peak_working_set_bytes": 16003072,
+      "peak_pagefile_bytes": 15482880,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\canonical\\functional-02.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\canonical\\functional-02.stderr.log",
+      "phase": "run",
+      "build": "canonical",
+      "round": 2
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\canonical\\actor-setanim-transaction.exe"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-15_z6chx",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\canonical",
+      "exit_code": 0,
+      "wall_seconds": 0.33079330006148666,
+      "user_cpu_seconds": 0.25,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 0.3125,
+      "peak_working_set_bytes": 16183296,
+      "peak_pagefile_bytes": 15482880,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\canonical\\functional-03.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\canonical\\functional-03.stderr.log",
+      "phase": "run",
+      "build": "canonical",
+      "round": 3
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\canonical\\actor-setanim-transaction.exe"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-15_z6chx",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\canonical",
+      "exit_code": 0,
+      "wall_seconds": 0.31666709994897246,
+      "user_cpu_seconds": 0.203125,
+      "kernel_cpu_seconds": 0.109375,
+      "cpu_seconds": 0.3125,
+      "peak_working_set_bytes": 15966208,
+      "peak_pagefile_bytes": 15486976,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\canonical\\functional-04.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\canonical\\functional-04.stderr.log",
+      "phase": "run",
+      "build": "canonical",
+      "round": 4
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/DACTOR_FLOAT_QUERY_TIMING=1",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\quiet",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_setanim_transaction_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\quiet\\actor-setanim-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\quiet\\actor-setanim-transaction.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\quiet",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\quiet",
+      "exit_code": 0,
+      "wall_seconds": 2.433007900021039,
+      "user_cpu_seconds": 4.4375,
+      "kernel_cpu_seconds": 0.296875,
+      "cpu_seconds": 4.734375,
+      "peak_working_set_bytes": 45187072,
+      "peak_pagefile_bytes": 40734720,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\quiet\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\quiet\\compile.stderr.log",
+      "phase": "compile",
+      "build": "quiet"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\quiet\\actor-setanim-transaction.exe"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-zpktrlbc",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\quiet",
+      "exit_code": 0,
+      "wall_seconds": 0.3282879999605939,
+      "user_cpu_seconds": 0.234375,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 0.296875,
+      "peak_working_set_bytes": 16621568,
+      "peak_pagefile_bytes": 15527936,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\quiet\\functional-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\quiet\\functional-01.stderr.log",
+      "phase": "run",
+      "build": "quiet",
+      "round": 1
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/DSETANIM_PROFILE_ENABLED=1",
+        "/DACTOR_FLOAT_QUERY_TIMING=1",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-basic",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_setanim_transaction_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-basic\\actor-setanim-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-basic\\actor-setanim-transaction.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-basic",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-basic",
+      "exit_code": 0,
+      "wall_seconds": 3.318411499960348,
+      "user_cpu_seconds": 5.421875,
+      "kernel_cpu_seconds": 0.28125,
+      "cpu_seconds": 5.703125,
+      "peak_working_set_bytes": 45072384,
+      "peak_pagefile_bytes": 40726528,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-basic\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-basic\\compile.stderr.log",
+      "phase": "compile",
+      "build": "profiled-basic"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-basic\\actor-setanim-transaction.exe"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-td47fc30",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-basic",
+      "exit_code": 0,
+      "wall_seconds": 0.2915187000762671,
+      "user_cpu_seconds": 0.1875,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 0.265625,
+      "peak_working_set_bytes": 16629760,
+      "peak_pagefile_bytes": 15527936,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-basic\\functional-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-basic\\functional-01.stderr.log",
+      "phase": "run",
+      "build": "profiled-basic",
+      "round": 1
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/DSETANIM_DETAIL_ENABLED=1",
+        "/DSETANIM_PROFILE_ENABLED=1",
+        "/DACTOR_FLOAT_QUERY_TIMING=1",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_setanim_transaction_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail\\actor-setanim-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail\\actor-setanim-transaction.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail",
+      "exit_code": 0,
+      "wall_seconds": 3.1685431000078097,
+      "user_cpu_seconds": 5.359375,
+      "kernel_cpu_seconds": 0.21875,
+      "cpu_seconds": 5.578125,
+      "peak_working_set_bytes": 45965312,
+      "peak_pagefile_bytes": 41512960,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail\\compile.stderr.log",
+      "phase": "compile",
+      "build": "profiled-detail"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail\\actor-setanim-transaction.exe"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-lnw3i19g",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail",
+      "exit_code": 0,
+      "wall_seconds": 0.32134600006975234,
+      "user_cpu_seconds": 0.21875,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 0.296875,
+      "peak_working_set_bytes": 16629760,
+      "peak_pagefile_bytes": 15536128,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail\\functional-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail\\functional-01.stderr.log",
+      "phase": "run",
+      "build": "profiled-detail",
+      "round": 1
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail\\actor-setanim-transaction.exe"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-lnw3i19g",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail",
+      "exit_code": 0,
+      "wall_seconds": 0.30475670006126165,
+      "user_cpu_seconds": 0.203125,
+      "kernel_cpu_seconds": 0.09375,
+      "cpu_seconds": 0.296875,
+      "peak_working_set_bytes": 16187392,
+      "peak_pagefile_bytes": 15462400,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail\\functional-02.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail\\functional-02.stderr.log",
+      "phase": "run",
+      "build": "profiled-detail",
+      "round": 2
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail\\actor-setanim-transaction.exe"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-lnw3i19g",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail",
+      "exit_code": 0,
+      "wall_seconds": 0.2934146000770852,
+      "user_cpu_seconds": 0.234375,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.28125,
+      "peak_working_set_bytes": 15970304,
+      "peak_pagefile_bytes": 15462400,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail\\functional-03.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail\\functional-03.stderr.log",
+      "phase": "run",
+      "build": "profiled-detail",
+      "round": 3
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail\\actor-setanim-transaction.exe"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-lnw3i19g",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail",
+      "exit_code": 0,
+      "wall_seconds": 0.2921212000073865,
+      "user_cpu_seconds": 0.203125,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 0.28125,
+      "peak_working_set_bytes": 16187392,
+      "peak_pagefile_bytes": 15458304,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail\\functional-04.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail\\functional-04.stderr.log",
+      "phase": "run",
+      "build": "profiled-detail",
+      "round": 4
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/fsanitize=address",
+        "/Zi",
+        "/DSETANIM_DETAIL_ENABLED=1",
+        "/DSETANIM_PROFILE_ENABLED=1",
+        "/DACTOR_FLOAT_QUERY_TIMING=1",
+        "/nologo",
+        "/std:c11",
+        "/Od",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\asan-detail",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_setanim_transaction_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\asan-detail\\actor-setanim-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\asan-detail\\actor-setanim-transaction.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\asan-detail",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\asan-detail",
+      "exit_code": 0,
+      "wall_seconds": 2.8649878000142053,
+      "user_cpu_seconds": 1.875,
+      "kernel_cpu_seconds": 0.21875,
+      "cpu_seconds": 2.09375,
+      "peak_working_set_bytes": 35418112,
+      "peak_pagefile_bytes": 32485376,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\asan-detail\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\asan-detail\\compile.stderr.log",
+      "phase": "compile",
+      "build": "asan-detail"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\asan-detail\\actor-setanim-transaction.exe"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-q9irsyss",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\asan-detail",
+      "exit_code": 0,
+      "wall_seconds": 1.264740900020115,
+      "user_cpu_seconds": 1.078125,
+      "kernel_cpu_seconds": 0.125,
+      "cpu_seconds": 1.203125,
+      "peak_working_set_bytes": 97935360,
+      "peak_pagefile_bytes": 401227776,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\asan-detail\\functional-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\asan-detail\\functional-01.stderr.log",
+      "phase": "run",
+      "build": "asan-detail",
+      "round": 1
+    }
+  ],
+  "binaries": [
+    {
+      "build": "canonical",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\canonical\\actor-setanim-transaction.exe",
+      "sha256": "7a8e0e5ffcfc321af5b7a4f1d533bebdf408e8a7218565b2dd44089e04e7bc29",
+      "timing": false,
+      "profiling": false,
+      "detail": false,
+      "asan": false
+    },
+    {
+      "build": "quiet",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\quiet\\actor-setanim-transaction.exe",
+      "sha256": "a69575d7ba3a34fd1feab82ec5192082bf8140848e9e560e591e9cf1debc7b7a",
+      "timing": true,
+      "profiling": false,
+      "detail": false,
+      "asan": false
+    },
+    {
+      "build": "profiled-basic",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-basic\\actor-setanim-transaction.exe",
+      "sha256": "1053f587bbd577857a46f91208dac8696bf675fc82a837cec642985b45bc0eff",
+      "timing": true,
+      "profiling": true,
+      "detail": false,
+      "asan": false
+    },
+    {
+      "build": "profiled-detail",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail\\actor-setanim-transaction.exe",
+      "sha256": "ae840061ac8295edf4f2e8868817cb01b52bae1d5cb66e1d05bb97d574d2ab72",
+      "timing": true,
+      "profiling": true,
+      "detail": true,
+      "asan": false
+    },
+    {
+      "build": "asan-detail",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\asan-detail\\actor-setanim-transaction.exe",
+      "sha256": "3dee290232e7d7b317dc282c0dcba440d1ab4d1df9ad85f3f803917d030f8786",
+      "timing": true,
+      "profiling": true,
+      "detail": true,
+      "asan": true
+    }
+  ],
+  "resource_inputs": [
+    {
+      "suite": "actor-setanim-transaction",
+      "main": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main",
+      "working_directory": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-15_z6chx",
+      "retained_log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\canonical",
+      "status": "completed",
+      "temporary_assets_removed": true,
+      "commercial_bytes_in_build_directory": false,
+      "helper_sha256": "0d02e06fea8e7234f3d7c110ad635371221c75c220c9d4a8cff85f3ffc26d6f8",
+      "archive_pin": {
+        "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0009\\input-manifest.json",
+        "sha256": "106eb15999f882ff61a40e220d735f76953d67b1adbae1823624cc71ef1a755a"
+      },
+      "resources": [
+        {
+          "path": "animtrees/generic_human.atr",
+          "file": "generic_human.atr",
+          "bytes": 82787,
+          "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c",
+          "archive": "pak5.pk3",
+          "archive_bytes": 80540215,
+          "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+          "archive_mtime_ns": 1795688411644611700
+        },
+        {
+          "path": "xanim/facial_alert01",
+          "file": "2.clip",
+          "bytes": 3918,
+          "sha256": "b2e19d77cf34a67b7a4965e81ff8b3b2991d1dfa24079d00a2a6bb357f2ca9e1",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/facial_alert02",
+          "file": "3.clip",
+          "bytes": 3674,
+          "sha256": "895ab94ee63a26fc64d4d88d2ddaf2b34fa8ededefcb7550d45c2911650773d7",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/facial_neutral",
+          "file": "4.clip",
+          "bytes": 2339,
+          "sha256": "edcf4021c6cd924ecf98d9219f88a4ec08006391b6d836fc2134c0b2ccce2a46",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/Training_facial_Elder_001_goodtoseeyou",
+          "file": "0.clip",
+          "bytes": 11616,
+          "sha256": "f2e5a64db4530f4bc66f1c0ae3b4c5c2c7917d81dd3e0ab948ce8e14625caa76",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/Training_facial_Elder_002_goodluck",
+          "file": "1.clip",
+          "bytes": 5557,
+          "sha256": "1facf232d9a4318eb4b6b7b10de9299a44e58557436ff1e34a4281d214dd3790",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        }
+      ]
+    },
+    {
+      "suite": "actor-setanim-transaction",
+      "main": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main",
+      "working_directory": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-zpktrlbc",
+      "retained_log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\quiet",
+      "status": "completed",
+      "temporary_assets_removed": true,
+      "commercial_bytes_in_build_directory": false,
+      "helper_sha256": "0d02e06fea8e7234f3d7c110ad635371221c75c220c9d4a8cff85f3ffc26d6f8",
+      "archive_pin": {
+        "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0009\\input-manifest.json",
+        "sha256": "106eb15999f882ff61a40e220d735f76953d67b1adbae1823624cc71ef1a755a"
+      },
+      "resources": [
+        {
+          "path": "animtrees/generic_human.atr",
+          "file": "generic_human.atr",
+          "bytes": 82787,
+          "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c",
+          "archive": "pak5.pk3",
+          "archive_bytes": 80540215,
+          "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+          "archive_mtime_ns": 1795688411644611700
+        },
+        {
+          "path": "xanim/facial_alert01",
+          "file": "2.clip",
+          "bytes": 3918,
+          "sha256": "b2e19d77cf34a67b7a4965e81ff8b3b2991d1dfa24079d00a2a6bb357f2ca9e1",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/facial_alert02",
+          "file": "3.clip",
+          "bytes": 3674,
+          "sha256": "895ab94ee63a26fc64d4d88d2ddaf2b34fa8ededefcb7550d45c2911650773d7",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/facial_neutral",
+          "file": "4.clip",
+          "bytes": 2339,
+          "sha256": "edcf4021c6cd924ecf98d9219f88a4ec08006391b6d836fc2134c0b2ccce2a46",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/Training_facial_Elder_001_goodtoseeyou",
+          "file": "0.clip",
+          "bytes": 11616,
+          "sha256": "f2e5a64db4530f4bc66f1c0ae3b4c5c2c7917d81dd3e0ab948ce8e14625caa76",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/Training_facial_Elder_002_goodluck",
+          "file": "1.clip",
+          "bytes": 5557,
+          "sha256": "1facf232d9a4318eb4b6b7b10de9299a44e58557436ff1e34a4281d214dd3790",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        }
+      ]
+    },
+    {
+      "suite": "actor-setanim-transaction",
+      "main": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main",
+      "working_directory": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-td47fc30",
+      "retained_log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-basic",
+      "status": "completed",
+      "temporary_assets_removed": true,
+      "commercial_bytes_in_build_directory": false,
+      "helper_sha256": "0d02e06fea8e7234f3d7c110ad635371221c75c220c9d4a8cff85f3ffc26d6f8",
+      "archive_pin": {
+        "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0009\\input-manifest.json",
+        "sha256": "106eb15999f882ff61a40e220d735f76953d67b1adbae1823624cc71ef1a755a"
+      },
+      "resources": [
+        {
+          "path": "animtrees/generic_human.atr",
+          "file": "generic_human.atr",
+          "bytes": 82787,
+          "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c",
+          "archive": "pak5.pk3",
+          "archive_bytes": 80540215,
+          "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+          "archive_mtime_ns": 1795688411644611700
+        },
+        {
+          "path": "xanim/facial_alert01",
+          "file": "2.clip",
+          "bytes": 3918,
+          "sha256": "b2e19d77cf34a67b7a4965e81ff8b3b2991d1dfa24079d00a2a6bb357f2ca9e1",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/facial_alert02",
+          "file": "3.clip",
+          "bytes": 3674,
+          "sha256": "895ab94ee63a26fc64d4d88d2ddaf2b34fa8ededefcb7550d45c2911650773d7",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/facial_neutral",
+          "file": "4.clip",
+          "bytes": 2339,
+          "sha256": "edcf4021c6cd924ecf98d9219f88a4ec08006391b6d836fc2134c0b2ccce2a46",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/Training_facial_Elder_001_goodtoseeyou",
+          "file": "0.clip",
+          "bytes": 11616,
+          "sha256": "f2e5a64db4530f4bc66f1c0ae3b4c5c2c7917d81dd3e0ab948ce8e14625caa76",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/Training_facial_Elder_002_goodluck",
+          "file": "1.clip",
+          "bytes": 5557,
+          "sha256": "1facf232d9a4318eb4b6b7b10de9299a44e58557436ff1e34a4281d214dd3790",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        }
+      ]
+    },
+    {
+      "suite": "actor-setanim-transaction",
+      "main": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main",
+      "working_directory": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-lnw3i19g",
+      "retained_log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail",
+      "status": "completed",
+      "temporary_assets_removed": true,
+      "commercial_bytes_in_build_directory": false,
+      "helper_sha256": "0d02e06fea8e7234f3d7c110ad635371221c75c220c9d4a8cff85f3ffc26d6f8",
+      "archive_pin": {
+        "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0009\\input-manifest.json",
+        "sha256": "106eb15999f882ff61a40e220d735f76953d67b1adbae1823624cc71ef1a755a"
+      },
+      "resources": [
+        {
+          "path": "animtrees/generic_human.atr",
+          "file": "generic_human.atr",
+          "bytes": 82787,
+          "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c",
+          "archive": "pak5.pk3",
+          "archive_bytes": 80540215,
+          "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+          "archive_mtime_ns": 1795688411644611700
+        },
+        {
+          "path": "xanim/facial_alert01",
+          "file": "2.clip",
+          "bytes": 3918,
+          "sha256": "b2e19d77cf34a67b7a4965e81ff8b3b2991d1dfa24079d00a2a6bb357f2ca9e1",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/facial_alert02",
+          "file": "3.clip",
+          "bytes": 3674,
+          "sha256": "895ab94ee63a26fc64d4d88d2ddaf2b34fa8ededefcb7550d45c2911650773d7",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/facial_neutral",
+          "file": "4.clip",
+          "bytes": 2339,
+          "sha256": "edcf4021c6cd924ecf98d9219f88a4ec08006391b6d836fc2134c0b2ccce2a46",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/Training_facial_Elder_001_goodtoseeyou",
+          "file": "0.clip",
+          "bytes": 11616,
+          "sha256": "f2e5a64db4530f4bc66f1c0ae3b4c5c2c7917d81dd3e0ab948ce8e14625caa76",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/Training_facial_Elder_002_goodluck",
+          "file": "1.clip",
+          "bytes": 5557,
+          "sha256": "1facf232d9a4318eb4b6b7b10de9299a44e58557436ff1e34a4281d214dd3790",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        }
+      ]
+    },
+    {
+      "suite": "actor-setanim-transaction",
+      "main": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main",
+      "working_directory": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-q9irsyss",
+      "retained_log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\asan-detail",
+      "status": "completed",
+      "temporary_assets_removed": true,
+      "commercial_bytes_in_build_directory": false,
+      "helper_sha256": "0d02e06fea8e7234f3d7c110ad635371221c75c220c9d4a8cff85f3ffc26d6f8",
+      "archive_pin": {
+        "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0009\\input-manifest.json",
+        "sha256": "106eb15999f882ff61a40e220d735f76953d67b1adbae1823624cc71ef1a755a"
+      },
+      "resources": [
+        {
+          "path": "animtrees/generic_human.atr",
+          "file": "generic_human.atr",
+          "bytes": 82787,
+          "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c",
+          "archive": "pak5.pk3",
+          "archive_bytes": 80540215,
+          "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+          "archive_mtime_ns": 1795688411644611700
+        },
+        {
+          "path": "xanim/facial_alert01",
+          "file": "2.clip",
+          "bytes": 3918,
+          "sha256": "b2e19d77cf34a67b7a4965e81ff8b3b2991d1dfa24079d00a2a6bb357f2ca9e1",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/facial_alert02",
+          "file": "3.clip",
+          "bytes": 3674,
+          "sha256": "895ab94ee63a26fc64d4d88d2ddaf2b34fa8ededefcb7550d45c2911650773d7",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/facial_neutral",
+          "file": "4.clip",
+          "bytes": 2339,
+          "sha256": "edcf4021c6cd924ecf98d9219f88a4ec08006391b6d836fc2134c0b2ccce2a46",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/Training_facial_Elder_001_goodtoseeyou",
+          "file": "0.clip",
+          "bytes": 11616,
+          "sha256": "f2e5a64db4530f4bc66f1c0ae3b4c5c2c7917d81dd3e0ab948ce8e14625caa76",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/Training_facial_Elder_002_goodluck",
+          "file": "1.clip",
+          "bytes": 5557,
+          "sha256": "1facf232d9a4318eb4b6b7b10de9299a44e58557436ff1e34a4281d214dd3790",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        }
+      ]
+    }
+  ],
+  "scope": "same E0015 full-layout production component; only fixture detail profiling changes; no full GAME tick or production change",
+  "cases_per_process": 193,
+  "profiler_cases_per_process": 5,
+  "detail_cases_per_process": 3
+}

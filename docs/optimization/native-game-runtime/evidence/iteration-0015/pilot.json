@@ -1,0 +1,2126 @@
+{
+  "status": "passed",
+  "source_parent": "1ad5181d8f8511264dd43e6b1f1631aa2fe48616",
+  "driver_sha256": "66f2bdcb3123cdf5ab904367df7a10470b6c3c866e88e256e2c0946287a7df62",
+  "pilot_only": true,
+  "detail": true,
+  "binaries": [
+    {
+      "variant": "quiet",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\quiet\\actor-setanim-transaction.exe",
+      "sha256": "a69575d7ba3a34fd1feab82ec5192082bf8140848e9e560e591e9cf1debc7b7a",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\quiet\\actor-setanim-source-manifest.json",
+      "manifest_sha256": "49e77c9de32d91906e11cef23268bf1740b7dd99c00d98c0c96a1d694d934b6c",
+      "build_id": "0b49849a2e20dfc6d6d216a81095d6f324fef573afc71d29909d3b0145cb37db"
+    },
+    {
+      "variant": "profiled",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail\\actor-setanim-transaction.exe",
+      "sha256": "ae840061ac8295edf4f2e8868817cb01b52bae1d5cb66e1d05bb97d574d2ab72",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail\\actor-setanim-source-manifest.json",
+      "manifest_sha256": "33a90ca12d5c589a3e115d297b65f0624f4f063047af6632eb117721ad71ec6c",
+      "build_id": "100c65b698b93104e4a3c61c525b15bfad9fe541cafee5b78f7dbfb5cb965168"
+    }
+  ],
+  "environment": {
+    "os": "Windows-2025Server-10.0.26100-SP0",
+    "cpu": "Intel64 Family 15 Model 6 Stepping 1, GenuineIntel"
+  },
+  "scope": "same E0015 full-layout typed Invoke/Core component; controlled controller/current/clock/resource/frame admission; no VM/Session, mounted/detached, full GAME tick or production change",
+  "measurement": "exclusive sampled QPC wall spans; separate whole-child process CPU/wall/memory including startup/prefill/cleanup; original PK3 preparation outside measured child",
+  "predeclared_gate": {
+    "maximum_median_cpu_overhead_percent_each_cell": 5,
+    "minimum_quiet_cpu_seconds": 1,
+    "stable_largest_category_minimum_wins_in_8_profiles": 6,
+    "detail_source_cost_requires_largest_including_bookkeeping_and_residual": true,
+    "sampling_period": 127,
+    "offset_policy": "(17 * zero_based_pair_index) % period"
+  },
+  "pairs": [
+    {
+      "pair": 1,
+      "mode": "ordinary",
+      "actors": 1,
+      "queries": 200025,
+      "period": 127,
+      "offset": 0,
+      "order": [
+        "quiet",
+        "profiled"
+      ],
+      "quiet": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\quiet\\actor-setanim-transaction.exe",
+          "benchmark",
+          "200025",
+          "ordinary",
+          "1",
+          "127",
+          "0"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-c8re78u7",
+        "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\pilot",
+        "exit_code": 0,
+        "wall_seconds": 2.250486799981445,
+        "user_cpu_seconds": 2.21875,
+        "kernel_cpu_seconds": 0.015625,
+        "cpu_seconds": 2.234375,
+        "peak_working_set_bytes": 10264576,
+        "peak_pagefile_bytes": 7024640,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\pilot\\pair-01-ordinary-1-quiet.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\pilot\\pair-01-ordinary-1-quiet.stderr.log",
+        "receipt": {
+          "iterations": 200025,
+          "mode": 0,
+          "actors": 1,
+          "accepted": 200025,
+          "checksum": 14267508234452467712,
+          "ordinals": 2078,
+          "target": 1691
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 992,
+          "clone_block": 266008,
+          "actor_capacity": 32,
+          "ordinals": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_requested_bytes": 0,
+          "clones": 0,
+          "clone_requested_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "completed_imports": 0,
+          "completed_import_rows": 0,
+          "command_stages": 0,
+          "journal_cells": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0,
+          "dense_stages": 0,
+          "dense_guard_rows_before_mutator": 0,
+          "goal_buffers": 0,
+          "goal_leases": 0,
+          "current_callbacks": 0,
+          "invokes": 0,
+          "accepted": 0
+        },
+        "reallocations": {
+          "calls": 0,
+          "requested_bytes": 0
+        },
+        "profile": {
+          "schema": 1,
+          "enabled": false,
+          "configuration": "quiet",
+          "build_id": "0b49849a2e20dfc6d6d216a81095d6f324fef573afc71d29909d3b0145cb37db",
+          "period": 127,
+          "offset": 0,
+          "iterations": 200025,
+          "actors": 1,
+          "samples": 0,
+          "per_owner_counts": [
+            0
+          ],
+          "first_sampled_ordinal": null,
+          "last_sampled_ordinal": null,
+          "frequency": 0,
+          "category_ticks": {
+            "goal_buffers": 0,
+            "private_ranges": 0,
+            "capture_request": 0,
+            "capture_actor_entity": 0,
+            "journal_stage": 0,
+            "commit": 0,
+            "current": 0,
+            "other": 0
+          },
+          "entry_counts": {
+            "goal_buffers": 0,
+            "private_ranges": 0,
+            "capture_request": 0,
+            "capture_actor_entity": 0,
+            "journal_stage": 0,
+            "commit": 0,
+            "current": 0,
+            "other": 0
+          },
+          "total_ticks": 0,
+          "bookkeeping_ticks": 0,
+          "qpc_reads": 0,
+          "balanced": true,
+          "monotonic": true,
+          "final_depth": 0,
+          "max_depth": 0,
+          "clock_failures": 0
+        },
+        "detail": {
+          "schema": 1,
+          "enabled": false,
+          "configuration": "quiet",
+          "build_id": "0b49849a2e20dfc6d6d216a81095d6f324fef573afc71d29909d3b0145cb37db",
+          "period": 127,
+          "offset": 0,
+          "iterations": 200025,
+          "actors": 1,
+          "samples": 0,
+          "per_owner_counts": [
+            0
+          ],
+          "first_sampled_ordinal": null,
+          "last_sampled_ordinal": null,
+          "frequency": 0,
+          "category_ticks": {
+            "entry_dispatch": 0,
+            "fence_guards": 0,
+            "mg_prepare": 0,
+            "mg_row_guard": 0,
+            "ordinary_closure": 0,
+            "cleanup": 0,
+            "bookkeeping": 0,
+            "residual": 0
+          },
+          "entry_counts": {
+            "entry_dispatch": 0,
+            "fence_guards": 0,
+            "mg_prepare": 0,
+            "mg_row_guard": 0,
+            "ordinary_closure": 0,
+            "cleanup": 0,
+            "bookkeeping": 0,
+            "residual": 0
+          },
+          "total_ticks": 0,
+          "top_other_ticks": 0,
+          "bookkeeping_ticks": 0,
+          "extra_qpc_reads": 0,
+          "qpc_reads": 0,
+          "balanced": true,
+          "monotonic": true,
+          "final_depth": 0,
+          "max_depth": 0,
+          "clock_failures": 0
+        }
+      },
+      "profiled": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail\\actor-setanim-transaction.exe",
+          "benchmark",
+          "200025",
+          "ordinary",
+          "1",
+          "127",
+          "0"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-c8re78u7",
+        "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\pilot",
+        "exit_code": 0,
+        "wall_seconds": 2.388446200056933,
+        "user_cpu_seconds": 2.328125,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 2.359375,
+        "peak_working_set_bytes": 10268672,
+        "peak_pagefile_bytes": 7020544,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\pilot\\pair-01-ordinary-1-profiled.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\pilot\\pair-01-ordinary-1-profiled.stderr.log",
+        "receipt": {
+          "iterations": 200025,
+          "mode": 0,
+          "actors": 1,
+          "accepted": 200025,
+          "checksum": 14267508234452467712,
+          "ordinals": 2078,
+          "target": 1691
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 992,
+          "clone_block": 266008,
+          "actor_capacity": 32,
+          "ordinals": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_requested_bytes": 0,
+          "clones": 0,
+          "clone_requested_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "completed_imports": 0,
+          "completed_import_rows": 0,
+          "command_stages": 0,
+          "journal_cells": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0,
+          "dense_stages": 0,
+          "dense_guard_rows_before_mutator": 0,
+          "goal_buffers": 0,
+          "goal_leases": 0,
+          "current_callbacks": 0,
+          "invokes": 0,
+          "accepted": 0
+        },
+        "reallocations": {
+          "calls": 0,
+          "requested_bytes": 0
+        },
+        "profile": {
+          "schema": 1,
+          "enabled": true,
+          "configuration": "profiled",
+          "build_id": "100c65b698b93104e4a3c61c525b15bfad9fe541cafee5b78f7dbfb5cb965168",
+          "period": 127,
+          "offset": 0,
+          "iterations": 200025,
+          "actors": 1,
+          "samples": 1575,
+          "per_owner_counts": [
+            1575
+          ],
+          "first_sampled_ordinal": 0,
+          "last_sampled_ordinal": 199898,
+          "frequency": 10000000,
+          "category_ticks": {
+            "goal_buffers": 11083,
+            "private_ranges": 36127,
+            "capture_request": 5051,
+            "capture_actor_entity": 20408,
+            "journal_stage": 10081,
+            "commit": 5343,
+            "current": 2203,
+            "other": 211098
+          },
+          "entry_counts": {
+            "goal_buffers": 4725,
+            "private_ranges": 15750,
+            "capture_request": 1575,
+            "capture_actor_entity": 1575,
+            "journal_stage": 1575,
+            "commit": 1575,
+            "current": 3150,
+            "other": 1575
+          },
+          "total_ticks": 301394,
+          "bookkeeping_ticks": 54112,
+          "qpc_reads": 170100,
+          "balanced": true,
+          "monotonic": true,
+          "final_depth": 0,
+          "max_depth": 3,
+          "clock_failures": 0
+        },
+        "detail": {
+          "schema": 1,
+          "enabled": true,
+          "configuration": "profiled",
+          "build_id": "100c65b698b93104e4a3c61c525b15bfad9fe541cafee5b78f7dbfb5cb965168",
+          "period": 127,
+          "offset": 0,
+          "iterations": 200025,
+          "actors": 1,
+          "samples": 1575,
+          "per_owner_counts": [
+            1575
+          ],
+          "first_sampled_ordinal": 0,
+          "last_sampled_ordinal": 199898,
+          "frequency": 10000000,
+          "category_ticks": {
+            "entry_dispatch": 5683,
+            "fence_guards": 102514,
+            "mg_prepare": 2104,
+            "mg_row_guard": 10754,
+            "ordinary_closure": 6807,
+            "cleanup": 4663,
+            "bookkeeping": 54112,
+            "residual": 24461
+          },
+          "entry_counts": {
+            "entry_dispatch": 1575,
+            "fence_guards": 3150,
+            "mg_prepare": 1575,
+            "mg_row_guard": 1575,
+            "ordinary_closure": 1575,
+            "cleanup": 1575,
+            "bookkeeping": 85050,
+            "residual": 1575
+          },
+          "total_ticks": 211098,
+          "top_other_ticks": 211098,
+          "bookkeeping_ticks": 54112,
+          "extra_qpc_reads": 44100,
+          "qpc_reads": 170100,
+          "balanced": true,
+          "monotonic": true,
+          "final_depth": 0,
+          "max_depth": 3,
+          "clock_failures": 0
+        }
+      },
+      "cpu_overhead_percent": 5.594405594405605,
+      "wall_overhead_percent": 6.130202588907663
+    },
+    {
+      "pair": 1,
+      "mode": "specialized",
+      "actors": 1,
+      "queries": 200025,
+      "period": 127,
+      "offset": 0,
+      "order": [
+        "quiet",
+        "profiled"
+      ],
+      "quiet": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\quiet\\actor-setanim-transaction.exe",
+          "benchmark",
+          "200025",
+          "specialized",
+          "1",
+          "127",
+          "0"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-c8re78u7",
+        "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\pilot",
+        "exit_code": 0,
+        "wall_seconds": 2.308870700071566,
+        "user_cpu_seconds": 2.28125,
+        "kernel_cpu_seconds": 0.0,
+        "cpu_seconds": 2.28125,
+        "peak_working_set_bytes": 10264576,
+        "peak_pagefile_bytes": 7024640,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\pilot\\pair-01-specialized-1-quiet.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\pilot\\pair-01-specialized-1-quiet.stderr.log",
+        "receipt": {
+          "iterations": 200025,
+          "mode": 1,
+          "actors": 1,
+          "accepted": 200025,
+          "checksum": 14267508234452467712,
+          "ordinals": 2078,
+          "target": 1691
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 992,
+          "clone_block": 266008,
+          "actor_capacity": 32,
+          "ordinals": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_requested_bytes": 0,
+          "clones": 0,
+          "clone_requested_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "completed_imports": 0,
+          "completed_import_rows": 0,
+          "command_stages": 0,
+          "journal_cells": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0,
+          "dense_stages": 0,
+          "dense_guard_rows_before_mutator": 0,
+          "goal_buffers": 0,
+          "goal_leases": 0,
+          "current_callbacks": 0,
+          "invokes": 0,
+          "accepted": 0
+        },
+        "reallocations": {
+          "calls": 0,
+          "requested_bytes": 0
+        },
+        "profile": {
+          "schema": 1,
+          "enabled": false,
+          "configuration": "quiet",
+          "build_id": "0b49849a2e20dfc6d6d216a81095d6f324fef573afc71d29909d3b0145cb37db",
+          "period": 127,
+          "offset": 0,
+          "iterations": 200025,
+          "actors": 1,
+          "samples": 0,
+          "per_owner_counts": [
+            0
+          ],
+          "first_sampled_ordinal": null,
+          "last_sampled_ordinal": null,
+          "frequency": 0,
+          "category_ticks": {
+            "goal_buffers": 0,
+            "private_ranges": 0,
+            "capture_request": 0,
+            "capture_actor_entity": 0,
+            "journal_stage": 0,
+            "commit": 0,
+            "current": 0,
+            "other": 0
+          },
+          "entry_counts": {
+            "goal_buffers": 0,
+            "private_ranges": 0,
+            "capture_request": 0,
+            "capture_actor_entity": 0,
+            "journal_stage": 0,
+            "commit": 0,
+            "current": 0,
+            "other": 0
+          },
+          "total_ticks": 0,
+          "bookkeeping_ticks": 0,
+          "qpc_reads": 0,
+          "balanced": true,
+          "monotonic": true,
+          "final_depth": 0,
+          "max_depth": 0,
+          "clock_failures": 0
+        },
+        "detail": {
+          "schema": 1,
+          "enabled": false,
+          "configuration": "quiet",
+          "build_id": "0b49849a2e20dfc6d6d216a81095d6f324fef573afc71d29909d3b0145cb37db",
+          "period": 127,
+          "offset": 0,
+          "iterations": 200025,
+          "actors": 1,
+          "samples": 0,
+          "per_owner_counts": [
+            0
+          ],
+          "first_sampled_ordinal": null,
+          "last_sampled_ordinal": null,
+          "frequency": 0,
+          "category_ticks": {
+            "entry_dispatch": 0,
+            "fence_guards": 0,
+            "mg_prepare": 0,
+            "mg_row_guard": 0,
+            "ordinary_closure": 0,
+            "cleanup": 0,
+            "bookkeeping": 0,
+            "residual": 0
+          },
+          "entry_counts": {
+            "entry_dispatch": 0,
+            "fence_guards": 0,
+            "mg_prepare": 0,
+            "mg_row_guard": 0,
+            "ordinary_closure": 0,
+            "cleanup": 0,
+            "bookkeeping": 0,
+            "residual": 0
+          },
+          "total_ticks": 0,
+          "top_other_ticks": 0,
+          "bookkeeping_ticks": 0,
+          "extra_qpc_reads": 0,
+          "qpc_reads": 0,
+          "balanced": true,
+          "monotonic": true,
+          "final_depth": 0,
+          "max_depth": 0,
+          "clock_failures": 0
+        }
+      },
+      "profiled": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail\\actor-setanim-transaction.exe",
+          "benchmark",
+          "200025",
+          "specialized",
+          "1",
+          "127",
+          "0"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-c8re78u7",
+        "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\pilot",
+        "exit_code": 0,
+        "wall_seconds": 2.3626134999794886,
+        "user_cpu_seconds": 2.328125,
+        "kernel_cpu_seconds": 0.0,
+        "cpu_seconds": 2.328125,
+        "peak_working_set_bytes": 10268672,
+        "peak_pagefile_bytes": 7020544,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\pilot\\pair-01-specialized-1-profiled.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\pilot\\pair-01-specialized-1-profiled.stderr.log",
+        "receipt": {
+          "iterations": 200025,
+          "mode": 1,
+          "actors": 1,
+          "accepted": 200025,
+          "checksum": 14267508234452467712,
+          "ordinals": 2078,
+          "target": 1691
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 992,
+          "clone_block": 266008,
+          "actor_capacity": 32,
+          "ordinals": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_requested_bytes": 0,
+          "clones": 0,
+          "clone_requested_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "completed_imports": 0,
+          "completed_import_rows": 0,
+          "command_stages": 0,
+          "journal_cells": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0,
+          "dense_stages": 0,
+          "dense_guard_rows_before_mutator": 0,
+          "goal_buffers": 0,
+          "goal_leases": 0,
+          "current_callbacks": 0,
+          "invokes": 0,
+          "accepted": 0
+        },
+        "reallocations": {
+          "calls": 0,
+          "requested_bytes": 0
+        },
+        "profile": {
+          "schema": 1,
+          "enabled": true,
+          "configuration": "profiled",
+          "build_id": "100c65b698b93104e4a3c61c525b15bfad9fe541cafee5b78f7dbfb5cb965168",
+          "period": 127,
+          "offset": 0,
+          "iterations": 200025,
+          "actors": 1,
+          "samples": 1575,
+          "per_owner_counts": [
+            1575
+          ],
+          "first_sampled_ordinal": 0,
+          "last_sampled_ordinal": 199898,
+          "frequency": 10000000,
+          "category_ticks": {
+            "goal_buffers": 11524,
+            "private_ranges": 36190,
+            "capture_request": 5018,
+            "capture_actor_entity": 18169,
+            "journal_stage": 9870,
+            "commit": 9557,
+            "current": 2414,
+            "other": 197952
+          },
+          "entry_counts": {
+            "goal_buffers": 4725,
+            "private_ranges": 15750,
+            "capture_request": 1575,
+            "capture_actor_entity": 1575,
+            "journal_stage": 1575,
+            "commit": 1575,
+            "current": 3150,
+            "other": 1575
+          },
+          "total_ticks": 290694,
+          "bookkeeping_ticks": 49921,
+          "qpc_reads": 163800,
+          "balanced": true,
+          "monotonic": true,
+          "final_depth": 0,
+          "max_depth": 3,
+          "clock_failures": 0
+        },
+        "detail": {
+          "schema": 1,
+          "enabled": true,
+          "configuration": "profiled",
+          "build_id": "100c65b698b93104e4a3c61c525b15bfad9fe541cafee5b78f7dbfb5cb965168",
+          "period": 127,
+          "offset": 0,
+          "iterations": 200025,
+          "actors": 1,
+          "samples": 1575,
+          "per_owner_counts": [
+            1575
+          ],
+          "first_sampled_ordinal": 0,
+          "last_sampled_ordinal": 199898,
+          "frequency": 10000000,
+          "category_ticks": {
+            "entry_dispatch": 5234,
+            "fence_guards": 102450,
+            "mg_prepare": 2110,
+            "mg_row_guard": 10780,
+            "ordinary_closure": 0,
+            "cleanup": 4684,
+            "bookkeeping": 49921,
+            "residual": 22773
+          },
+          "entry_counts": {
+            "entry_dispatch": 1575,
+            "fence_guards": 3150,
+            "mg_prepare": 1575,
+            "mg_row_guard": 1575,
+            "ordinary_closure": 0,
+            "cleanup": 1575,
+            "bookkeeping": 81900,
+            "residual": 1575
+          },
+          "total_ticks": 197952,
+          "top_other_ticks": 197952,
+          "bookkeeping_ticks": 49921,
+          "extra_qpc_reads": 37800,
+          "qpc_reads": 163800,
+          "balanced": true,
+          "monotonic": true,
+          "final_depth": 0,
+          "max_depth": 3,
+          "clock_failures": 0
+        }
+      },
+      "cpu_overhead_percent": 2.0547945205479534,
+      "wall_overhead_percent": 2.3276660709608876
+    },
+    {
+      "pair": 1,
+      "mode": "ordinary",
+      "actors": 32,
+      "queries": 203200,
+      "period": 127,
+      "offset": 0,
+      "order": [
+        "quiet",
+        "profiled"
+      ],
+      "quiet": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\quiet\\actor-setanim-transaction.exe",
+          "benchmark",
+          "203200",
+          "ordinary",
+          "32",
+          "127",
+          "0"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-c8re78u7",
+        "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\pilot",
+        "exit_code": 0,
+        "wall_seconds": 2.985960299964063,
+        "user_cpu_seconds": 2.9375,
+        "kernel_cpu_seconds": 0.0,
+        "cpu_seconds": 2.9375,
+        "peak_working_set_bytes": 15585280,
+        "peak_pagefile_bytes": 15462400,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\pilot\\pair-01-ordinary-32-quiet.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\pilot\\pair-01-ordinary-32-quiet.stderr.log",
+        "receipt": {
+          "iterations": 203200,
+          "mode": 0,
+          "actors": 32,
+          "accepted": 203200,
+          "checksum": 8765458909331718144,
+          "ordinals": 2078,
+          "target": 1691
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 992,
+          "clone_block": 266008,
+          "actor_capacity": 32,
+          "ordinals": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_requested_bytes": 0,
+          "clones": 0,
+          "clone_requested_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "completed_imports": 0,
+          "completed_import_rows": 0,
+          "command_stages": 0,
+          "journal_cells": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0,
+          "dense_stages": 0,
+          "dense_guard_rows_before_mutator": 0,
+          "goal_buffers": 0,
+          "goal_leases": 0,
+          "current_callbacks": 0,
+          "invokes": 0,
+          "accepted": 0
+        },
+        "reallocations": {
+          "calls": 0,
+          "requested_bytes": 0
+        },
+        "profile": {
+          "schema": 1,
+          "enabled": false,
+          "configuration": "quiet",
+          "build_id": "0b49849a2e20dfc6d6d216a81095d6f324fef573afc71d29909d3b0145cb37db",
+          "period": 127,
+          "offset": 0,
+          "iterations": 203200,
+          "actors": 32,
+          "samples": 0,
+          "per_owner_counts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_sampled_ordinal": null,
+          "last_sampled_ordinal": null,
+          "frequency": 0,
+          "category_ticks": {
+            "goal_buffers": 0,
+            "private_ranges": 0,
+            "capture_request": 0,
+            "capture_actor_entity": 0,
+            "journal_stage": 0,
+            "commit": 0,
+            "current": 0,
+            "other": 0
+          },
+          "entry_counts": {
+            "goal_buffers": 0,
+            "private_ranges": 0,
+            "capture_request": 0,
+            "capture_actor_entity": 0,
+            "journal_stage": 0,
+            "commit": 0,
+            "current": 0,
+            "other": 0
+          },
+          "total_ticks": 0,
+          "bookkeeping_ticks": 0,
+          "qpc_reads": 0,
+          "balanced": true,
+          "monotonic": true,
+          "final_depth": 0,
+          "max_depth": 0,
+          "clock_failures": 0
+        },
+        "detail": {
+          "schema": 1,
+          "enabled": false,
+          "configuration": "quiet",
+          "build_id": "0b49849a2e20dfc6d6d216a81095d6f324fef573afc71d29909d3b0145cb37db",
+          "period": 127,
+          "offset": 0,
+          "iterations": 203200,
+          "actors": 32,
+          "samples": 0,
+          "per_owner_counts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_sampled_ordinal": null,
+          "last_sampled_ordinal": null,
+          "frequency": 0,
+          "category_ticks": {
+            "entry_dispatch": 0,
+            "fence_guards": 0,
+            "mg_prepare": 0,
+            "mg_row_guard": 0,
+            "ordinary_closure": 0,
+            "cleanup": 0,
+            "bookkeeping": 0,
+            "residual": 0
+          },
+          "entry_counts": {
+            "entry_dispatch": 0,
+            "fence_guards": 0,
+            "mg_prepare": 0,
+            "mg_row_guard": 0,
+            "ordinary_closure": 0,
+            "cleanup": 0,
+            "bookkeeping": 0,
+            "residual": 0
+          },
+          "total_ticks": 0,
+          "top_other_ticks": 0,
+          "bookkeeping_ticks": 0,
+          "extra_qpc_reads": 0,
+          "qpc_reads": 0,
+          "balanced": true,
+          "monotonic": true,
+          "final_depth": 0,
+          "max_depth": 0,
+          "clock_failures": 0
+        }
+      },
+      "profiled": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail\\actor-setanim-transaction.exe",
+          "benchmark",
+          "203200",
+          "ordinary",
+          "32",
+          "127",
+          "0"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-c8re78u7",
+        "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\pilot",
+        "exit_code": 0,
+        "wall_seconds": 3.024835800053552,
+        "user_cpu_seconds": 2.96875,
+        "kernel_cpu_seconds": 0.015625,
+        "cpu_seconds": 2.984375,
+        "peak_working_set_bytes": 15589376,
+        "peak_pagefile_bytes": 15458304,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\pilot\\pair-01-ordinary-32-profiled.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\pilot\\pair-01-ordinary-32-profiled.stderr.log",
+        "receipt": {
+          "iterations": 203200,
+          "mode": 0,
+          "actors": 32,
+          "accepted": 203200,
+          "checksum": 8765458909331718144,
+          "ordinals": 2078,
+          "target": 1691
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 992,
+          "clone_block": 266008,
+          "actor_capacity": 32,
+          "ordinals": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_requested_bytes": 0,
+          "clones": 0,
+          "clone_requested_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "completed_imports": 0,
+          "completed_import_rows": 0,
+          "command_stages": 0,
+          "journal_cells": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0,
+          "dense_stages": 0,
+          "dense_guard_rows_before_mutator": 0,
+          "goal_buffers": 0,
+          "goal_leases": 0,
+          "current_callbacks": 0,
+          "invokes": 0,
+          "accepted": 0
+        },
+        "reallocations": {
+          "calls": 0,
+          "requested_bytes": 0
+        },
+        "profile": {
+          "schema": 1,
+          "enabled": true,
+          "configuration": "profiled",
+          "build_id": "100c65b698b93104e4a3c61c525b15bfad9fe541cafee5b78f7dbfb5cb965168",
+          "period": 127,
+          "offset": 0,
+          "iterations": 203200,
+          "actors": 32,
+          "samples": 1600,
+          "per_owner_counts": [
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50
+          ],
+          "first_sampled_ordinal": 0,
+          "last_sampled_ordinal": 203073,
+          "frequency": 10000000,
+          "category_ticks": {
+            "goal_buffers": 11685,
+            "private_ranges": 72561,
+            "capture_request": 6632,
+            "capture_actor_entity": 23708,
+            "journal_stage": 12132,
+            "commit": 5893,
+            "current": 3407,
+            "other": 219644
+          },
+          "entry_counts": {
+            "goal_buffers": 4800,
+            "private_ranges": 16000,
+            "capture_request": 1600,
+            "capture_actor_entity": 1600,
+            "journal_stage": 1600,
+            "commit": 1600,
+            "current": 3200,
+            "other": 1600
+          },
+          "total_ticks": 355662,
+          "bookkeeping_ticks": 53684,
+          "qpc_reads": 172800,
+          "balanced": true,
+          "monotonic": true,
+          "final_depth": 0,
+          "max_depth": 3,
+          "clock_failures": 0
+        },
+        "detail": {
+          "schema": 1,
+          "enabled": true,
+          "configuration": "profiled",
+          "build_id": "100c65b698b93104e4a3c61c525b15bfad9fe541cafee5b78f7dbfb5cb965168",
+          "period": 127,
+          "offset": 0,
+          "iterations": 203200,
+          "actors": 32,
+          "samples": 1600,
+          "per_owner_counts": [
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50
+          ],
+          "first_sampled_ordinal": 0,
+          "last_sampled_ordinal": 203073,
+          "frequency": 10000000,
+          "category_ticks": {
+            "entry_dispatch": 5749,
+            "fence_guards": 105363,
+            "mg_prepare": 1964,
+            "mg_row_guard": 12091,
+            "ordinary_closure": 8068,
+            "cleanup": 4993,
+            "bookkeeping": 53684,
+            "residual": 27732
+          },
+          "entry_counts": {
+            "entry_dispatch": 1600,
+            "fence_guards": 3200,
+            "mg_prepare": 1600,
+            "mg_row_guard": 1600,
+            "ordinary_closure": 1600,
+            "cleanup": 1600,
+            "bookkeeping": 86400,
+            "residual": 1600
+          },
+          "total_ticks": 219644,
+          "top_other_ticks": 219644,
+          "bookkeeping_ticks": 53684,
+          "extra_qpc_reads": 44800,
+          "qpc_reads": 172800,
+          "balanced": true,
+          "monotonic": true,
+          "final_depth": 0,
+          "max_depth": 3,
+          "clock_failures": 0
+        }
+      },
+      "cpu_overhead_percent": 1.5957446808510634,
+      "wall_overhead_percent": 1.301942965884595
+    },
+    {
+      "pair": 1,
+      "mode": "specialized",
+      "actors": 32,
+      "queries": 203200,
+      "period": 127,
+      "offset": 0,
+      "order": [
+        "quiet",
+        "profiled"
+      ],
+      "quiet": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\quiet\\actor-setanim-transaction.exe",
+          "benchmark",
+          "203200",
+          "specialized",
+          "32",
+          "127",
+          "0"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-c8re78u7",
+        "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\pilot",
+        "exit_code": 0,
+        "wall_seconds": 2.961319900001399,
+        "user_cpu_seconds": 2.921875,
+        "kernel_cpu_seconds": 0.015625,
+        "cpu_seconds": 2.9375,
+        "peak_working_set_bytes": 15585280,
+        "peak_pagefile_bytes": 15462400,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\pilot\\pair-01-specialized-32-quiet.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\pilot\\pair-01-specialized-32-quiet.stderr.log",
+        "receipt": {
+          "iterations": 203200,
+          "mode": 1,
+          "actors": 32,
+          "accepted": 203200,
+          "checksum": 8765458909331718144,
+          "ordinals": 2078,
+          "target": 1691
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 992,
+          "clone_block": 266008,
+          "actor_capacity": 32,
+          "ordinals": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_requested_bytes": 0,
+          "clones": 0,
+          "clone_requested_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "completed_imports": 0,
+          "completed_import_rows": 0,
+          "command_stages": 0,
+          "journal_cells": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0,
+          "dense_stages": 0,
+          "dense_guard_rows_before_mutator": 0,
+          "goal_buffers": 0,
+          "goal_leases": 0,
+          "current_callbacks": 0,
+          "invokes": 0,
+          "accepted": 0
+        },
+        "reallocations": {
+          "calls": 0,
+          "requested_bytes": 0
+        },
+        "profile": {
+          "schema": 1,
+          "enabled": false,
+          "configuration": "quiet",
+          "build_id": "0b49849a2e20dfc6d6d216a81095d6f324fef573afc71d29909d3b0145cb37db",
+          "period": 127,
+          "offset": 0,
+          "iterations": 203200,
+          "actors": 32,
+          "samples": 0,
+          "per_owner_counts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_sampled_ordinal": null,
+          "last_sampled_ordinal": null,
+          "frequency": 0,
+          "category_ticks": {
+            "goal_buffers": 0,
+            "private_ranges": 0,
+            "capture_request": 0,
+            "capture_actor_entity": 0,
+            "journal_stage": 0,
+            "commit": 0,
+            "current": 0,
+            "other": 0
+          },
+          "entry_counts": {
+            "goal_buffers": 0,
+            "private_ranges": 0,
+            "capture_request": 0,
+            "capture_actor_entity": 0,
+            "journal_stage": 0,
+            "commit": 0,
+            "current": 0,
+            "other": 0
+          },
+          "total_ticks": 0,
+          "bookkeeping_ticks": 0,
+          "qpc_reads": 0,
+          "balanced": true,
+          "monotonic": true,
+          "final_depth": 0,
+          "max_depth": 0,
+          "clock_failures": 0
+        },
+        "detail": {
+          "schema": 1,
+          "enabled": false,
+          "configuration": "quiet",
+          "build_id": "0b49849a2e20dfc6d6d216a81095d6f324fef573afc71d29909d3b0145cb37db",
+          "period": 127,
+          "offset": 0,
+          "iterations": 203200,
+          "actors": 32,
+          "samples": 0,
+          "per_owner_counts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "first_sampled_ordinal": null,
+          "last_sampled_ordinal": null,
+          "frequency": 0,
+          "category_ticks": {
+            "entry_dispatch": 0,
+            "fence_guards": 0,
+            "mg_prepare": 0,
+            "mg_row_guard": 0,
+            "ordinary_closure": 0,
+            "cleanup": 0,
+            "bookkeeping": 0,
+            "residual": 0
+          },
+          "entry_counts": {
+            "entry_dispatch": 0,
+            "fence_guards": 0,
+            "mg_prepare": 0,
+            "mg_row_guard": 0,
+            "ordinary_closure": 0,
+            "cleanup": 0,
+            "bookkeeping": 0,
+            "residual": 0
+          },
+          "total_ticks": 0,
+          "top_other_ticks": 0,
+          "bookkeeping_ticks": 0,
+          "extra_qpc_reads": 0,
+          "qpc_reads": 0,
+          "balanced": true,
+          "monotonic": true,
+          "final_depth": 0,
+          "max_depth": 0,
+          "clock_failures": 0
+        }
+      },
+      "profiled": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\profiled-detail\\actor-setanim-transaction.exe",
+          "benchmark",
+          "203200",
+          "specialized",
+          "32",
+          "127",
+          "0"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-c8re78u7",
+        "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\pilot",
+        "exit_code": 0,
+        "wall_seconds": 3.0373617000877857,
+        "user_cpu_seconds": 2.96875,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 3.0,
+        "peak_working_set_bytes": 15589376,
+        "peak_pagefile_bytes": 15458304,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\pilot\\pair-01-specialized-32-profiled.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\pilot\\pair-01-specialized-32-profiled.stderr.log",
+        "receipt": {
+          "iterations": 203200,
+          "mode": 1,
+          "actors": 32,
+          "accepted": 203200,
+          "checksum": 8765458909331718144,
+          "ordinals": 2078,
+          "target": 1691
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "generic_header": 184,
+          "request": 992,
+          "clone_block": 266008,
+          "actor_capacity": 32,
+          "ordinals": 2078
+        },
+        "counters": {
+          "allocations": 0,
+          "allocated_bytes": 0,
+          "frees": 0,
+          "copy_calls": 0,
+          "copy_requested_bytes": 0,
+          "clones": 0,
+          "clone_requested_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "completed_imports": 0,
+          "completed_import_rows": 0,
+          "command_stages": 0,
+          "journal_cells": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0,
+          "dense_stages": 0,
+          "dense_guard_rows_before_mutator": 0,
+          "goal_buffers": 0,
+          "goal_leases": 0,
+          "current_callbacks": 0,
+          "invokes": 0,
+          "accepted": 0
+        },
+        "reallocations": {
+          "calls": 0,
+          "requested_bytes": 0
+        },
+        "profile": {
+          "schema": 1,
+          "enabled": true,
+          "configuration": "profiled",
+          "build_id": "100c65b698b93104e4a3c61c525b15bfad9fe541cafee5b78f7dbfb5cb965168",
+          "period": 127,
+          "offset": 0,
+          "iterations": 203200,
+          "actors": 32,
+          "samples": 1600,
+          "per_owner_counts": [
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50
+          ],
+          "first_sampled_ordinal": 0,
+          "last_sampled_ordinal": 203073,
+          "frequency": 10000000,
+          "category_ticks": {
+            "goal_buffers": 11872,
+            "private_ranges": 71775,
+            "capture_request": 5595,
+            "capture_actor_entity": 22655,
+            "journal_stage": 10942,
+            "commit": 11097,
+            "current": 2343,
+            "other": 219750
+          },
+          "entry_counts": {
+            "goal_buffers": 4800,
+            "private_ranges": 16000,
+            "capture_request": 1600,
+            "capture_actor_entity": 1600,
+            "journal_stage": 1600,
+            "commit": 1600,
+            "current": 3200,
+            "other": 1600
+          },
+          "total_ticks": 356029,
+          "bookkeeping_ticks": 55950,
+          "qpc_reads": 166400,
+          "balanced": true,
+          "monotonic": true,
+          "final_depth": 0,
+          "max_depth": 3,
+          "clock_failures": 0
+        },
+        "detail": {
+          "schema": 1,
+          "enabled": true,
+          "configuration": "profiled",
+          "build_id": "100c65b698b93104e4a3c61c525b15bfad9fe541cafee5b78f7dbfb5cb965168",
+          "period": 127,
+          "offset": 0,
+          "iterations": 203200,
+          "actors": 32,
+          "samples": 1600,
+          "per_owner_counts": [
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50
+          ],
+          "first_sampled_ordinal": 0,
+          "last_sampled_ordinal": 203073,
+          "frequency": 10000000,
+          "category_ticks": {
+            "entry_dispatch": 5756,
+            "fence_guards": 111600,
+            "mg_prepare": 2061,
+            "mg_row_guard": 11810,
+            "ordinary_closure": 0,
+            "cleanup": 7555,
+            "bookkeeping": 55950,
+            "residual": 25018
+          },
+          "entry_counts": {
+            "entry_dispatch": 1600,
+            "fence_guards": 3200,
+            "mg_prepare": 1600,
+            "mg_row_guard": 1600,
+            "ordinary_closure": 0,
+            "cleanup": 1600,
+            "bookkeeping": 83200,
+            "residual": 1600
+          },
+          "total_ticks": 219750,
+          "top_other_ticks": 219750,
+          "bookkeeping_ticks": 55950,
+          "extra_qpc_reads": 38400,
+          "qpc_reads": 166400,
+          "balanced": true,
+          "monotonic": true,
+          "final_depth": 0,
+          "max_depth": 3,
+          "clock_failures": 0
+        }
+      },
+      "cpu_overhead_percent": 2.127659574468077,
+      "wall_overhead_percent": 2.5678347039220784
+    }
+  ],
+  "resource_inputs": [
+    {
+      "suite": "actor-setanim-transaction",
+      "main": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main",
+      "working_directory": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-c8re78u7",
+      "retained_log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0015\\final\\pilot",
+      "status": "completed",
+      "temporary_assets_removed": true,
+      "commercial_bytes_in_build_directory": false,
+      "helper_sha256": "0d02e06fea8e7234f3d7c110ad635371221c75c220c9d4a8cff85f3ffc26d6f8",
+      "archive_pin": {
+        "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0009\\input-manifest.json",
+        "sha256": "106eb15999f882ff61a40e220d735f76953d67b1adbae1823624cc71ef1a755a"
+      },
+      "resources": [
+        {
+          "path": "animtrees/generic_human.atr",
+          "file": "generic_human.atr",
+          "bytes": 82787,
+          "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c",
+          "archive": "pak5.pk3",
+          "archive_bytes": 80540215,
+          "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+          "archive_mtime_ns": 1795688411644611700
+        },
+        {
+          "path": "xanim/facial_alert01",
+          "file": "2.clip",
+          "bytes": 3918,
+          "sha256": "b2e19d77cf34a67b7a4965e81ff8b3b2991d1dfa24079d00a2a6bb357f2ca9e1",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/facial_alert02",
+          "file": "3.clip",
+          "bytes": 3674,
+          "sha256": "895ab94ee63a26fc64d4d88d2ddaf2b34fa8ededefcb7550d45c2911650773d7",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/facial_neutral",
+          "file": "4.clip",
+          "bytes": 2339,
+          "sha256": "edcf4021c6cd924ecf98d9219f88a4ec08006391b6d836fc2134c0b2ccce2a46",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/Training_facial_Elder_001_goodtoseeyou",
+          "file": "0.clip",
+          "bytes": 11616,
+          "sha256": "f2e5a64db4530f4bc66f1c0ae3b4c5c2c7917d81dd3e0ab948ce8e14625caa76",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/Training_facial_Elder_002_goodluck",
+          "file": "1.clip",
+          "bytes": 5557,
+          "sha256": "1facf232d9a4318eb4b6b7b10de9299a44e58557436ff1e34a4281d214dd3790",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        }
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "mode": "ordinary",
+      "actors": 1,
+      "queries": 200025,
+      "pairs": 1,
+      "median_cpu_overhead_percent": 5.594405594405605,
+      "median_wall_overhead_percent": 6.130202588907663,
+      "overhead_gate_passed": false,
+      "median_quiet_cpu_us_per_operation": 11.17047869016373,
+      "median_profiled_cpu_us_per_operation": 11.795400574928134,
+      "minimum_quiet_process_cpu_seconds": 2.234375,
+      "peak_working_set_bytes": 10268672,
+      "largest_category_counts": {
+        "goal_buffers": 0,
+        "private_ranges": 0,
+        "capture_request": 0,
+        "capture_actor_entity": 0,
+        "journal_stage": 0,
+        "commit": 0,
+        "current": 0,
+        "other": 1
+      },
+      "instrumented_wall_categories": {
+        "goal_buffers": {
+          "median_us_per_sample": 0.7036825396825397,
+          "median_fraction_of_sampled_wall": 0.03677246395084176
+        },
+        "private_ranges": {
+          "median_us_per_sample": 2.2937777777777777,
+          "median_fraction_of_sampled_wall": 0.11986635434016603
+        },
+        "capture_request": {
+          "median_us_per_sample": 0.3206984126984127,
+          "median_fraction_of_sampled_wall": 0.016758794136578697
+        },
+        "capture_actor_entity": {
+          "median_us_per_sample": 1.2957460317460316,
+          "median_fraction_of_sampled_wall": 0.06771203142730114
+        },
+        "journal_stage": {
+          "median_us_per_sample": 0.6400634920634921,
+          "median_fraction_of_sampled_wall": 0.0334479120354088
+        },
+        "commit": {
+          "median_us_per_sample": 0.3392380952380952,
+          "median_fraction_of_sampled_wall": 0.017727625632892492
+        },
+        "current": {
+          "median_us_per_sample": 0.13987301587301587,
+          "median_fraction_of_sampled_wall": 0.007309369131435928
+        },
+        "other": {
+          "median_us_per_sample": 13.40304761904762,
+          "median_fraction_of_sampled_wall": 0.7004054493453752
+        }
+      },
+      "stable_largest_category": null,
+      "detail_largest_counts": {
+        "entry_dispatch": 0,
+        "fence_guards": 1,
+        "mg_prepare": 0,
+        "mg_row_guard": 0,
+        "ordinary_closure": 0,
+        "cleanup": 0,
+        "bookkeeping": 0,
+        "residual": 0
+      },
+      "stable_largest_detail": null,
+      "source_phase_cost_proof": false,
+      "instrumented_wall_details": {
+        "entry_dispatch": {
+          "median_us_per_sample": 0.36082539682539677,
+          "median_fraction_of_other": 0.02692114562904433
+        },
+        "fence_guards": {
+          "median_us_per_sample": 6.508825396825396,
+          "median_fraction_of_other": 0.48562279131019714
+        },
+        "mg_prepare": {
+          "median_us_per_sample": 0.1335873015873016,
+          "median_fraction_of_other": 0.009966934788581606
+        },
+        "mg_row_guard": {
+          "median_us_per_sample": 0.6827936507936508,
+          "median_fraction_of_other": 0.05094316383859629
+        },
+        "ordinary_closure": {
+          "median_us_per_sample": 0.43219047619047624,
+          "median_fraction_of_other": 0.03224568683739306
+        },
+        "cleanup": {
+          "median_us_per_sample": 0.2960634920634921,
+          "median_fraction_of_other": 0.02208926659655705
+        },
+        "bookkeeping": {
+          "median_us_per_sample": 3.4356825396825394,
+          "median_fraction_of_other": 0.2563359198097566
+        },
+        "residual": {
+          "median_us_per_sample": 1.553079365079365,
+          "median_fraction_of_other": 0.1158750911898739
+        }
+      }
+    },
+    {
+      "mode": "specialized",
+      "actors": 1,
+      "queries": 200025,
+      "pairs": 1,
+      "median_cpu_overhead_percent": 2.0547945205479534,
+      "median_wall_overhead_percent": 2.3276660709608876,
+      "overhead_gate_passed": true,
+      "median_quiet_cpu_us_per_operation": 11.404824396950382,
+      "median_profiled_cpu_us_per_operation": 11.639170103737033,
+      "minimum_quiet_process_cpu_seconds": 2.28125,
+      "peak_working_set_bytes": 10268672,
+      "largest_category_counts": {
+        "goal_buffers": 0,
+        "private_ranges": 0,
+        "capture_request": 0,
+        "capture_actor_entity": 0,
+        "journal_stage": 0,
+        "commit": 0,
+        "current": 0,
+        "other": 1
+      },
+      "instrumented_wall_categories": {
+        "goal_buffers": {
+          "median_us_per_sample": 0.7316825396825397,
+          "median_fraction_of_sampled_wall": 0.03964306108829216
+        },
+        "private_ranges": {
+          "median_us_per_sample": 2.2977777777777777,
+          "median_fraction_of_sampled_wall": 0.12449517361899455
+        },
+        "capture_request": {
+          "median_us_per_sample": 0.3186031746031746,
+          "median_fraction_of_sampled_wall": 0.017262138193426764
+        },
+        "capture_actor_entity": {
+          "median_us_per_sample": 1.1535873015873017,
+          "median_fraction_of_sampled_wall": 0.06250215002717634
+        },
+        "journal_stage": {
+          "median_us_per_sample": 0.6266666666666667,
+          "median_fraction_of_sampled_wall": 0.03395322916881669
+        },
+        "commit": {
+          "median_us_per_sample": 0.6067936507936508,
+          "median_fraction_of_sampled_wall": 0.032876495558903866
+        },
+        "current": {
+          "median_us_per_sample": 0.15326984126984128,
+          "median_fraction_of_sampled_wall": 0.008304264965909169
+        },
+        "other": {
+          "median_us_per_sample": 12.568380952380952,
+          "median_fraction_of_sampled_wall": 0.6809634873784804
+        }
+      },
+      "stable_largest_category": null,
+      "detail_largest_counts": {
+        "entry_dispatch": 0,
+        "fence_guards": 1,
+        "mg_prepare": 0,
+        "mg_row_guard": 0,
+        "ordinary_closure": 0,
+        "cleanup": 0,
+        "bookkeeping": 0,
+        "residual": 0
+      },
+      "stable_largest_detail": null,
+      "source_phase_cost_proof": false,
+      "instrumented_wall_details": {
+        "entry_dispatch": {
+          "median_us_per_sample": 0.3323174603174603,
+          "median_fraction_of_other": 0.02644075331393469
+        },
+        "fence_guards": {
+          "median_us_per_sample": 6.504761904761905,
+          "median_fraction_of_other": 0.5175497090203686
+        },
+        "mg_prepare": {
+          "median_us_per_sample": 0.13396825396825396,
+          "median_fraction_of_other": 0.010659149692854834
+        },
+        "mg_row_guard": {
+          "median_us_per_sample": 0.6844444444444444,
+          "median_fraction_of_other": 0.054457646298092466
+        },
+        "ordinary_closure": {
+          "median_us_per_sample": 0.0,
+          "median_fraction_of_other": 0.0
+        },
+        "cleanup": {
+          "median_us_per_sample": 0.2973968253968254,
+          "median_fraction_of_other": 0.02366230197219528
+        },
+        "bookkeeping": {
+          "median_us_per_sample": 3.1695873015873017,
+          "median_fraction_of_other": 0.25218739896540576
+        },
+        "residual": {
+          "median_us_per_sample": 1.445904761904762,
+          "median_fraction_of_other": 0.1150430407371484
+        }
+      }
+    },
+    {
+      "mode": "ordinary",
+      "actors": 32,
+      "queries": 203200,
+      "pairs": 1,
+      "median_cpu_overhead_percent": 1.5957446808510634,
+      "median_wall_overhead_percent": 1.301942965884595,
+      "overhead_gate_passed": true,
+      "median_quiet_cpu_us_per_operation": 14.456200787401574,
+      "median_profiled_cpu_us_per_operation": 14.686884842519685,
+      "minimum_quiet_process_cpu_seconds": 2.9375,
+      "peak_working_set_bytes": 15589376,
+      "largest_category_counts": {
+        "goal_buffers": 0,
+        "private_ranges": 0,
+        "capture_request": 0,
+        "capture_actor_entity": 0,
+        "journal_stage": 0,
+        "commit": 0,
+        "current": 0,
+        "other": 1
+      },
+      "instrumented_wall_categories": {
+        "goal_buffers": {
+          "median_us_per_sample": 0.7303125,
+          "median_fraction_of_sampled_wall": 0.03285422676586197
+        },
+        "private_ranges": {
+          "median_us_per_sample": 4.5350625,
+          "median_fraction_of_sampled_wall": 0.20401673498996237
+        },
+        "capture_request": {
+          "median_us_per_sample": 0.41450000000000004,
+          "median_fraction_of_sampled_wall": 0.018646917579049772
+        },
+        "capture_actor_entity": {
+          "median_us_per_sample": 1.4817500000000001,
+          "median_fraction_of_sampled_wall": 0.0666587940235392
+        },
+        "journal_stage": {
+          "median_us_per_sample": 0.75825,
+          "median_fraction_of_sampled_wall": 0.03411103800799636
+        },
+        "commit": {
+          "median_us_per_sample": 0.3683125,
+          "median_fraction_of_sampled_wall": 0.016569102125051312
+        },
+        "current": {
+          "median_us_per_sample": 0.2129375,
+          "median_fraction_of_sampled_wall": 0.009579319691167456
+        },
+        "other": {
+          "median_us_per_sample": 13.72775,
+          "median_fraction_of_sampled_wall": 0.6175638668173715
+        }
+      },
+      "stable_largest_category": null,
+      "detail_largest_counts": {
+        "entry_dispatch": 0,
+        "fence_guards": 1,
+        "mg_prepare": 0,
+        "mg_row_guard": 0,
+        "ordinary_closure": 0,
+        "cleanup": 0,
+        "bookkeeping": 0,
+        "residual": 0
+      },
+      "stable_largest_detail": null,
+      "source_phase_cost_proof": false,
+      "instrumented_wall_details": {
+        "entry_dispatch": {
+          "median_us_per_sample": 0.3593125,
+          "median_fraction_of_other": 0.02617417275227186
+        },
+        "fence_guards": {
+          "median_us_per_sample": 6.5851875,
+          "median_fraction_of_other": 0.4796989674200069
+        },
+        "mg_prepare": {
+          "median_us_per_sample": 0.12275,
+          "median_fraction_of_other": 0.008941742091748466
+        },
+        "mg_row_guard": {
+          "median_us_per_sample": 0.7556875,
+          "median_fraction_of_other": 0.05504816885505636
+        },
+        "ordinary_closure": {
+          "median_us_per_sample": 0.50425,
+          "median_fraction_of_other": 0.036732166596856734
+        },
+        "cleanup": {
+          "median_us_per_sample": 0.3120625,
+          "median_fraction_of_other": 0.022732239442006155
+        },
+        "bookkeeping": {
+          "median_us_per_sample": 3.35525,
+          "median_fraction_of_other": 0.2444136876035767
+        },
+        "residual": {
+          "median_us_per_sample": 1.73325,
+          "median_fraction_of_other": 0.1262588552384768
+        }
+      }
+    },
+    {
+      "mode": "specialized",
+      "actors": 32,
+      "queries": 203200,
+      "pairs": 1,
+      "median_cpu_overhead_percent": 2.127659574468077,
+      "median_wall_overhead_percent": 2.5678347039220784,
+      "overhead_gate_passed": true,
+      "median_quiet_cpu_us_per_operation": 14.456200787401574,
+      "median_profiled_cpu_us_per_operation": 14.763779527559056,
+      "minimum_quiet_process_cpu_seconds": 2.9375,
+      "peak_working_set_bytes": 15589376,
+      "largest_category_counts": {
+        "goal_buffers": 0,
+        "private_ranges": 0,
+        "capture_request": 0,
+        "capture_actor_entity": 0,
+        "journal_stage": 0,
+        "commit": 0,
+        "current": 0,
+        "other": 1
+      },
+      "instrumented_wall_categories": {
+        "goal_buffers": {
+          "median_us_per_sample": 0.742,
+          "median_fraction_of_sampled_wall": 0.0333455982518278
+        },
+        "private_ranges": {
+          "median_us_per_sample": 4.4859375,
+          "median_fraction_of_sampled_wall": 0.20159874616955362
+        },
+        "capture_request": {
+          "median_us_per_sample": 0.3496875,
+          "median_fraction_of_sampled_wall": 0.015715011979361232
+        },
+        "capture_actor_entity": {
+          "median_us_per_sample": 1.4159375,
+          "median_fraction_of_sampled_wall": 0.0636324569066003
+        },
+        "journal_stage": {
+          "median_us_per_sample": 0.683875,
+          "median_fraction_of_sampled_wall": 0.03073345148850234
+        },
+        "commit": {
+          "median_us_per_sample": 0.6935625000000001,
+          "median_fraction_of_sampled_wall": 0.03116880928238992
+        },
+        "current": {
+          "median_us_per_sample": 0.1464375,
+          "median_fraction_of_sampled_wall": 0.006580924587603819
+        },
+        "other": {
+          "median_us_per_sample": 13.734375,
+          "median_fraction_of_sampled_wall": 0.617225001334161
+        }
+      },
+      "stable_largest_category": null,
+      "detail_largest_counts": {
+        "entry_dispatch": 0,
+        "fence_guards": 1,
+        "mg_prepare": 0,
+        "mg_row_guard": 0,
+        "ordinary_closure": 0,
+        "cleanup": 0,
+        "bookkeeping": 0,
+        "residual": 0
+      },
+      "stable_largest_detail": null,
+      "source_phase_cost_proof": false,
+      "instrumented_wall_details": {
+        "entry_dispatch": {
+          "median_us_per_sample": 0.35975,
+          "median_fraction_of_other": 0.026193401592719
+        },
+        "fence_guards": {
+          "median_us_per_sample": 6.975,
+          "median_fraction_of_other": 0.5078498293515359
+        },
+        "mg_prepare": {
+          "median_us_per_sample": 0.1288125,
+          "median_fraction_of_other": 0.009378839590443685
+        },
+        "mg_row_guard": {
+          "median_us_per_sample": 0.738125,
+          "median_fraction_of_other": 0.05374288964732651
+        },
+        "ordinary_closure": {
+          "median_us_per_sample": 0.0,
+          "median_fraction_of_other": 0.0
+        },
+        "cleanup": {
+          "median_us_per_sample": 0.4721875,
+          "median_fraction_of_other": 0.034379977246871446
+        },
+        "bookkeeping": {
+          "median_us_per_sample": 3.496875,
+          "median_fraction_of_other": 0.2546075085324232
+        },
+        "residual": {
+          "median_us_per_sample": 1.563625,
+          "median_fraction_of_other": 0.11384755403868031
+        }
+      }
+    }
+  ],
+  "overhead_gate_passed": false,
+  "stability_gate_passed": false,
+  "decision": "CALIBRATED",
+  "eligible_source_cells": [],
+  "source_phase_cost_proof_available": false
+}
