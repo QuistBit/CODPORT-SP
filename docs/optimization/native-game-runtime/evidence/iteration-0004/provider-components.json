@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "started_utc": "2026-12-02T17:13:00.976754+00:00",
+  "source_sha": "32f213b0045bd21b65224c41e13ba5073b856975",
+  "source_status": "M docs/optimization/NATIVE_GAME_RUNTIME.md\n M docs/optimization/native-game-runtime/BENCHMARKS.md\n M docs/optimization/native-game-runtime/EXPERIMENTS.md\n M docs/optimization/native-game-runtime/HANDOFF.md\n M docs/optimization/native-game-runtime/STATE.md\n M docs/optimization/native-game-runtime/TASKS.md\n M tools/tests/run_native_game_runtime.py\n?? docs/optimization/native-game-runtime/evidence/iteration-0004/\n?? tools/tests/actor_bone_provider_test.c\n?? tools/tests/benchmark_actor_bone_provider.py\n?? tools/tests/run_actor_bone_provider_test.py",
+  "source_diff_sha256": "2df1816a74ad1c4f74417c38638224431281eb98832fa1030fe22ef70a2bca9b",
+  "source_diff_scope": "tracked changes under src and tools/tests",
+  "driver_sha256": "5b84e216a759eccb3f3ece5538cc8d66bee4db828a6a4feeeade7831f08bd7a5",
+  "environment": {
+    "os": "Windows-2025Server-10.0.26100-SP0",
+    "cpu": "Intel64 Family 15 Model 6 Stepping 1, GenuineIntel",
+    "logical_cpu_count": 4,
+    "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+    "compiler": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+    "target": "x86",
+    "msvc_version": "14.52.37025",
+    "windows_sdk": "10.0.26100.0\\"
+  },
+  "rounds": 4,
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0004\\provider-components\\actor-bone-provider",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_bone_provider_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0004\\provider-components\\actor-bone-provider\\actor-bone-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0004\\provider-components\\actor-bone-provider\\actor-bone-provider.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0004\\provider-components\\actor-bone-provider",
+      "exit_code": 0,
+      "wall_seconds": 1.8318839999847114,
+      "user_cpu_seconds": 3.015625,
+      "kernel_cpu_seconds": 0.359375,
+      "cpu_seconds": 3.375,
+      "peak_working_set_bytes": 37400576,
+      "peak_pagefile_bytes": 29061120,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0004\\provider-components\\actor-bone-provider\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0004\\provider-components\\actor-bone-provider\\compile.stderr.log",
+      "suite": "actor-bone-provider",
+      "phase": "compile"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0004\\provider-components\\actor-bone-provider\\actor-bone-provider.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0004\\provider-components\\actor-bone-provider",
+      "exit_code": 0,
+      "wall_seconds": 0.1604622999439016,
+      "user_cpu_seconds": 0.078125,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.125,
+      "peak_working_set_bytes": 17158144,
+      "peak_pagefile_bytes": 12632064,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0004\\provider-components\\actor-bone-provider\\run-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0004\\provider-components\\actor-bone-provider\\run-01.stderr.log",
+      "suite": "actor-bone-provider",
+      "phase": "run",
+      "round": 1,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0004\\provider-components\\actor-bone-provider\\actor-bone-provider.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0004\\provider-components\\actor-bone-provider",
+      "exit_code": 0,
+      "wall_seconds": 0.10093899990897626,
+      "user_cpu_seconds": 0.0625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.078125,
+      "peak_working_set_bytes": 16728064,
+      "peak_pagefile_bytes": 12591104,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0004\\provider-components\\actor-bone-provider\\run-02.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0004\\provider-components\\actor-bone-provider\\run-02.stderr.log",
+      "suite": "actor-bone-provider",
+      "phase": "run",
+      "round": 2,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0004\\provider-components\\actor-bone-provider\\actor-bone-provider.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0004\\provider-components\\actor-bone-provider",
+      "exit_code": 0,
+      "wall_seconds": 0.1083814000012353,
+      "user_cpu_seconds": 0.0625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.09375,
+      "peak_working_set_bytes": 16723968,
+      "peak_pagefile_bytes": 12587008,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0004\\provider-components\\actor-bone-provider\\run-03.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0004\\provider-components\\actor-bone-provider\\run-03.stderr.log",
+      "suite": "actor-bone-provider",
+      "phase": "run",
+      "round": 3,
+      "backend": null
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0004\\provider-components\\actor-bone-provider\\actor-bone-provider.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0004\\provider-components\\actor-bone-provider",
+      "exit_code": 0,
+      "wall_seconds": 0.09909140004310757,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.078125,
+      "peak_working_set_bytes": 16728064,
+      "peak_pagefile_bytes": 12591104,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0004\\provider-components\\actor-bone-provider\\run-04.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0004\\provider-components\\actor-bone-provider\\run-04.stderr.log",
+      "suite": "actor-bone-provider",
+      "phase": "run",
+      "round": 4,
+      "backend": null
+    }
+  ],
+  "binaries": [
+    {
+      "suite": "actor-bone-provider",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0004\\provider-components\\actor-bone-provider\\actor-bone-provider.exe",
+      "sha256": "6aefc90615dc9c10150ba3fa5d24c177a7682e13b41eadcf68c0c1ca6e4b9473",
+      "sources": [
+        {
+          "path": "tools\\tests\\actor_bone_provider_test.c",
+          "sha256": "9290d0ab09915bb90862cb120f7d9de5e8158c8fac1f519dcf262788195fdec1"
+        },
+        {
+          "path": "tools\\tests\\run_actor_bone_provider_test.py",
+          "sha256": "d8879bc06c0039f7dc9a58b5ce56402059a53a770eda07cdc4e1e865627a1089"
+        },
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_query_test.py",
+          "sha256": "69a2894a62ed292678f3756bac9207528214b80d68ef373342a0a8939850b2c5"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_dobj_bones.h",
+          "sha256": "38e14b89436e071236f47b32a7092747987c527889eab40b23e06e1b06a146cc"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_group_bones.inc",
+          "sha256": "7804902b591c0fef2dd5ef5c4ce0260ebcdbb850f9d0ee8b89d1bed6b92813d5"
+        },
+        {
+          "path": "src\\qcommon\\cod1_dobj_bone_query.h",
+          "sha256": "ce0fb950bf537870a74839777ed2573b9e1241c07efbe046913381387677d418"
+        }
+      ]
+    }
+  ],
+  "measurement_scope": "direct child process, including initialization and all checks",
+  "limitations": [
+    "Component runs do not execute a complete GAME server tick.",
+    "Compiler/linker descendants are excluded from compile CPU accounting.",
+    "GSC control/stack are existing executors on the same source revision.",
+    "VPS scheduling can increase wall time without increasing process CPU."
+  ],
+  "finished_utc": "2026-12-02T17:13:04.423896+00:00"
+}

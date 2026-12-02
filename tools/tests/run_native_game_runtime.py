@@ -25,7 +25,8 @@ import time
 ROOT = Path(__file__).resolve().parents[2]
 GSC = ROOT / "src/game/cod1_gsc"
 SUITES = ("gsc-compare", "gsc-value", "gsc-storage", "gsc-frame",
-          "xanim-clock", "xanim-pose", "actor-float-query", "actor-eye-query")
+          "xanim-clock", "xanim-pose", "actor-float-query", "actor-eye-query",
+          "dobj-bone-query", "actor-bone-provider")
 
 
 class MemoryCounters(ctypes.Structure):
@@ -102,6 +103,12 @@ def windows_api():
 
 
 def sources_for(suite):
+    if suite == "actor-bone-provider":
+        return [ROOT / path for path in (
+            "tools/tests/actor_bone_provider_test.c", "tools/tests/run_actor_bone_provider_test.py",
+            "tools/tests/actor_float_query_test.c", "tools/tests/run_actor_float_query_test.py",
+            "tools/tests/run_actor_eye_query_test.py", "src/game/gsc_host/g_cod1_actor_dobj_bones.h",
+            "src/game/gsc_host/g_cod1_actor_group_bones.inc", "src/qcommon/cod1_dobj_bone_query.h")]
     if suite == "actor-eye-query":
         return [ROOT / path for path in (
             "tools/tests/actor_eye_query_test.c", "tools/tests/run_actor_eye_query_test.py",
@@ -165,11 +172,17 @@ def run_suites(options, compiler, report, api):
         elif suite == "actor-float-query":
             from run_actor_float_query_test import build_command
             command = build_command(directory)
+        elif suite == "actor-bone-provider":
+            from run_actor_bone_provider_test import build_command
+            command = build_command(directory)
         else:
             command = [compiler, "/nologo", "/std:c11", "/O2", "/Gy", "/fp:precise",
                        "/D_CRT_SECURE_NO_WARNINGS", "/I" + str(ROOT / "src/qcommon"),
                        *map(str, sources), "/Fe:" + str(executable),
                        "/link", "/OPT:REF", "/STACK:8388608"]
+            if suite == "dobj-bone-query":
+                command[command.index("/link"):command.index("/link")] = [
+                    "/sourceDependencies", str(directory / "dobj-bone-includes.json")]
         build = measure(command, directory, "compile", api)
         build.update(suite=suite, phase="compile")
         report["steps"].append(build)

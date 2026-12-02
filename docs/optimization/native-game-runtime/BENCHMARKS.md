@@ -122,3 +122,41 @@ python tools/tests/benchmark_actor_eye_query.py --control build/eye-control-time
 ```
 
 При проверке опубликованного кандидата контроль получают обратным применением patch только к его production файлу. Полный Game startup, исходные ресурсы, визуальные маршруты, save/load и переход кампании остаются интеграционными проверками.
+
+## Итерация 0004 — GAME bone provider/cache baseline
+
+Статус PASS по ограниченной компонентной приёмке E0006. Исходная production версия — `32f213b0045bd21b65224c41e13ba5073b856975`, `src` неизменён. Replay исполняет реальные GAME lease/layout structs, `ActorServerBonesFor`, `ActorGroupTagBank/QueryBones`, production bank/nodes/sample/sparse build/world math, синтетические DObj на 55 костей и 84 typed clips. Внешние resource FS, clock selection, provider fences и reentry лежат за границей компонента. Stale lease проверяется actual ActorLeaseValid перед helper. [Границы](evidence/iteration-0004/provider-boundaries.md)
+
+Существующая regression прошла девять suites по четыре раунда, включая `dobj-bone-query`, всего 40 процессов с учётом обоих режимов GSC compare. Суммарный CPU составил 3,859375 с, wall 4,4636698997 с, максимальный peak working set 9981952 байта. Новый компонент добавил четыре прогона по 225 cases, всего десять suites и 44 функциональных процесса. Quiet-сборка и debug MSVC x86 ASan отдельно прошли 225 cases с retained allocations 0. [Existing components](evidence/iteration-0004/existing-components.json) · [Новый компонент](evidence/iteration-0004/provider-components.json) · [ASan](evidence/iteration-0004/asan.json)
+
+Финальный baseline использует один timing-бинарник принятой production версии. Для unmounted, dismount и mounted выполнены warm, cold и dense workload с восемью повторами каждой ячейки. Порядок providers и modes обращается через раунд. Warm содержит 500000 queries на процесс, cold/dense по 8000, всего 72 процесса и 12384000 queries. Observation counters, tracing и poison в timing выключены. [Полные выборки и команды](evidence/iteration-0004/baseline.json)
+
+| Provider | Mode | Медиана CPU процесса, с | Медиана wall процесса, с | CPU мкс/query | Медиана peak working set, байт |
+|---|---|---|---|---|---|
+| unmounted | warm | 0,9296875 | 0,957386 | 1,859375 | 16637952 |
+| unmounted | cold | 0,3046875 | 0,315499 | 38,0859375 | 16637952 |
+| unmounted | dense | 0,546875 | 0,561008 | 68,359375 | 16646144 |
+| dismount | warm | 0,9765625 | 1,005958 | 1,953125 | 16637952 |
+| dismount | cold | 0,5 | 0,515611 | 62,5 | 16637952 |
+| dismount | dense | 0,8515625 | 0,886122 | 106,4453125 | 16656384 |
+| mounted | warm | 0,921875 | 1,005195 | 1,84375 | 16637952 |
+| mounted | cold | 0,5 | 0,514177 | 62,5 | 16637952 |
+| mounted | dense | 0,84375 | 0,856720 | 105,46875 | 16658432 |
+
+CPU — user и kernel прямого дочернего процесса, wall включает вытеснение VPS. Инициализация fixture и завершающая проверка входят в оба интервала. Деление на query count сохраняет стоимость инициализации в нормализованном результате. Peak pagefile медианы лежат в пределах 12460032–12480512 байт. Это исходная серия разных workload одной ревизии, приёмка нового production ускорения не выполнялась.
+
+Девять observation-процессов по десять queries используют отдельный counted-бинарник. Warm даёт plans 10, reset/sample/build 1, шесть sampled/built rows и 560 байт group input copies. Cold даёт по десять reset/sample/build, 60 rows и 5600 байт copies. Один binding allocation и live 0 сохраняются. Dense counters group path равны нулю по области инструмента, реальный dense путь выполняет `C1AST14_Sample` и `C1AD14_Build` 55 костей на query. [Счётчики](evidence/iteration-0004/query-counts.json)
+
+Cold mounted/dismount чередует phase[8] group 0, у соответствующих синтетических clips intervals 0. Cache инвалидируется и заново семплирует/строит шесть строк, хотя матрица может остаться численно прежней. Unmounted cold использует animated clip 0 с 25 intervals. Поэтому cold измеряет input-revision invalidation этого набора, оригинальные MG assets и их нагрузка требуют своего replay.
+
+Manifest сохраняет десять записей suite binaries, шесть compiler dependency reports, generated source manifests и retained timing binary hashes. 137 raw logs сохранены отдельно. Производственный src-tree остаётся `71dd23a5739b0fa92ab70769e419c9c3cc7c20d4`, полная сборка и архив итерации 0003 соответствуют этим исходникам. [Manifest](evidence/iteration-0004/input-manifest.json) · [Журналы](evidence/iteration-0004/component-logs.json)
+
+В MSVC x86 environment для воспроизведения использовать новые каталоги.
+
+```powershell
+python tools/tests/run_actor_bone_provider_test.py --build-dir build/bone-provider-repeat
+python tools/tests/run_actor_bone_provider_test.py --build-dir build/bone-provider-time-repeat --timing
+python tools/tests/benchmark_actor_bone_provider.py --binary build/bone-provider-time-repeat/actor-bone-provider.exe --output-dir build/bone-provider-baseline-repeat --warm-iterations 500000 --cold-iterations 8000 --dense-iterations 8000 --rounds 8
+```
+
+Следующий опыт E0007 отдельно проверяет warm ready-target обход локального zero-plan через A/B и B/A при прежних input/key/World guards. Полные resource/provider ownership, игровой маршрут и SV тик сохраняют отдельные критерии.
