@@ -3,7 +3,7 @@
 /* Native look approach and override body turn. Default/path target
  * production remains separate; no synthetic GSC completion event. */
 typedef struct {cod1ActorLease_t lease;uint64_t runtime,catalog;int tick,active;} C1AOClock;
-typedef struct {GscEntityRef ref;cod1ActorLease_t lease;cod1ActorRecord_t actor;gentity_t body;C1GARecord graph;C1AIRecord immediate;C1AOClock clock;c1atl14Node_t nodes[C1GA_COUNT];const GscEntityRef*source;int now;uint64_t serial,locoRevision;int locoReady;int(*current)(void*);void*ctx;} C1AOCall;
+typedef struct {GscEntityRef ref;cod1ActorLease_t lease;cod1ActorRecord_t actor;gentity_t body;C1GARecord graph;C1AIRecord immediate;C1AOClock clock;uint64_t treeOwnerIdentity;const GscEntityRef*source;int now;uint64_t serial,locoRevision;int locoReady;int(*current)(void*);void*ctx;} C1AOCall;
 static C1AOClock cod1OrientationClocks[COD1_ACTOR_CAPACITY];
 static C1AOCall*cod1OrientationCall;
 static uint64_t cod1OrientationSerial;
@@ -15,7 +15,7 @@ static int ActorOrientationScope(C1AOCall*c){cod1ActorLease_t lease;C1GARecord*g
     !ActorGoalBuffers(c->source,sizeof(*c->source),NULL,0,NULL,0)||memcmp(c->source,&c->ref,sizeof(c->ref))||!ActorGoalLease(&c->ref,&lease)||memcmp(&lease,&c->lease,sizeof(lease)))return 0;
  g=cod1GenericActors+c->lease.actorIndex;
  return !memcmp(&c->actor,cod1Actors+c->lease.actorIndex,sizeof(c->actor))&&!memcmp(&c->body,g_entities+c->ref.slot,sizeof(c->body))&&!memcmp(&c->immediate,cod1ActorImmediate+c->lease.actorIndex,sizeof(c->immediate))&&
-  !memcmp(&c->clock,cod1OrientationClocks+c->lease.actorIndex,sizeof(c->clock))&&!memcmp(&c->graph,g,sizeof(*g))&&(!g->nodes?!g->used:!memcmp(c->nodes,g->nodes,sizeof(c->nodes)));
+  !memcmp(&c->clock,cod1OrientationClocks+c->lease.actorIndex,sizeof(c->clock))&&ActorGenericReadOwnerCurrent(g,&c->graph,c->treeOwnerIdentity);
 }
 static int ActorOrientationFence(C1AOCall*c){return ActorOrientationScope(c)&&c->current(c->ctx)==1&&ActorOrientationScope(c);}
 /* Rotation changes the checked engine spatial record as well as the GAME
@@ -45,8 +45,8 @@ static int ActorOrientationFrame(const GscEntityRef*input,int now,int(*current)(
  if(cod1OrientationCall){cod1OrientationCancelled=1;return 0;}
  if(!input||!current||now!=level.time||!ActorControllerForeignMutationAllowed()||cod1OrientationSerial==UINT64_MAX||!ActorGoalBuffers(input,sizeof(*input),NULL,0,NULL,0)||ActorOrientationPrivate(input,sizeof(*input)))return 0;
  ref=*input;if(!ActorGoalLease(&ref,&lease))return 0;index=lease.actorIndex;
- if(cod1GenericActors[index].used&&!cod1GenericActors[index].nodes)return 0;
- c=calloc(1,sizeof(*c));if(!c)return 0;c->ref=ref;c->locoRevision=cod1LocoResources.revision;c->locoReady=ActorLocomotionReady(ref.epoch);c->lease=lease;c->source=input;c->now=now;c->current=current;c->ctx=ctx;c->actor=cod1Actors[index];c->body=g_entities[ref.slot];c->graph=cod1GenericActors[index];c->immediate=cod1ActorImmediate[index];c->clock=cod1OrientationClocks[index];if(c->graph.nodes)memcpy(c->nodes,c->graph.nodes,sizeof(c->nodes));
+ if(cod1GenericActors[index].used&&(!cod1GenericActors[index].nodes||!cod1GenericActors[index].notify))return 0;
+ c=calloc(1,sizeof(*c));if(!c)return 0;c->ref=ref;c->locoRevision=cod1LocoResources.revision;c->locoReady=ActorLocomotionReady(ref.epoch);c->lease=lease;c->source=input;c->now=now;c->current=current;c->ctx=ctx;c->actor=cod1Actors[index];c->body=g_entities[ref.slot];c->graph=cod1GenericActors[index];c->immediate=cod1ActorImmediate[index];c->clock=cod1OrientationClocks[index];if(c->graph.used)c->treeOwnerIdentity=c->graph.notify->ownerIdentity;
  cod1OrientationCall=c;cod1OrientationCancelled=0;c->serial=++cod1OrientationSerial;
  if(!ActorOrientationFence(c))goto done;
  /* Publish the native selected target in the orientation frame, under the

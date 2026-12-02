@@ -45,6 +45,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "../botai/botai.h"          //bot ai interface
 
 #include "ai_cast.h"
+#include "g_cod1_campaign_api47.h"
 
 /*
 The Wolfenstein AI uses the bot movement functions, and goal handling.
@@ -64,8 +65,6 @@ routines which are heavily associated with the AAS information.
 cast_state_t    *caststates;
 //number of characters
 int numcast;
-//
-qboolean saveGamePending;
 //
 // minimum time between thinks (maximum is double this)
 int aicast_thinktime;
@@ -142,7 +141,7 @@ AICast_GetCastState
 ============
 */
 cast_state_t *AICast_GetCastState( int entitynum ) {
-	if ( entitynum < 0 || entitynum > level.maxclients ) {
+	if ( entitynum < 0 || entitynum >= aicast_maxclients ) {
 		return NULL;
 	}
 	//
@@ -469,13 +468,34 @@ AICast_Init
 */
 static int numSpawningCast;
 
+void AICast_BeginLevel( void ) {
+	/* The game memory pool is rewound on every GAME_INIT, including restart. */
+	caststates = NULL;
+	aicast_maxclients = 0;
+	numcast = 0;
+	numSpawningCast = 0;
+	if ( g_gametype.integer != GT_SINGLE_PLAYER ) {
+		return;
+	}
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+	if ( G_Cod1GscNativeCampaignActive() ) {
+		return;
+	}
+#endif
+	AICast_Init();
+}
+
+qboolean AICast_Active( void ) {
+	return caststates != NULL;
+}
+
 void AICast_Init( void ) {
 	vmCvar_t cvar;
 	int i;
 
-	numcast = 0;
-	numSpawningCast = 0;
-	saveGamePending = qtrue;
+	if ( caststates ) {
+		return;
+	}
 
 	trap_Cvar_Register( &aicast_debug, "aicast_debug", "0", 0 );
 	trap_Cvar_Register( &aicast_debugname, "aicast_debugname", "", 0 );
@@ -493,13 +513,13 @@ void AICast_Init( void ) {
 	trap_Cvar_Register( &cvar, "aicast_maxthink", "4", 0 );
 	aicast_maxthink = trap_Cvar_VariableIntegerValue( "aicast_maxthink" );
 
-	aicast_maxclients = trap_Cvar_VariableIntegerValue( "sv_maxclients" );
+	aicast_maxclients = level.maxclients;
 
 	aicast_skillscale = (float)trap_Cvar_VariableIntegerValue( "g_gameSkill" ) / (float)GSKILL_MAX;
 
 	caststates = G_Alloc( aicast_maxclients * sizeof( cast_state_t ) );
-	memset( caststates, 0, sizeof( caststates ) );
-	for ( i = 0; i < MAX_CLIENTS; i++ ) {
+	memset( caststates, 0, aicast_maxclients * sizeof( *caststates ) );
+	for ( i = 0; i < aicast_maxclients; i++ ) {
 		caststates[i].entityNum = i;
 	}
 
@@ -522,7 +542,10 @@ gentity_t *AICast_FindEntityForName( char *name ) {
 	gentity_t *trav;
 	int i;
 
-	for ( trav = g_entities, i = 0; i < aicast_maxclients; i++, trav++ ) {
+	if ( g_gametype.integer != GT_SINGLE_PLAYER ) {
+		return NULL;
+	}
+	for ( trav = g_entities, i = 0; i < level.maxclients; i++, trav++ ) {
 		if ( !trav->inuse ) {
 			continue;
 		}
@@ -641,6 +664,11 @@ AICast_DelayedSpawnCast
 void AICast_DelayedSpawnCast( gentity_t *ent, int castType ) {
 	int i;
 
+	if ( g_gametype.integer == GT_SINGLE_PLAYER ) {
+		AICast_Init();
+	}
+	G_Cod1CampaignRequireBotLib();
+
 	// ............................
 	// head separation
 	if ( !ent->aiSkin ) {
@@ -690,6 +718,9 @@ void AICast_CastScriptThink( void ) {
 	gentity_t *ent;
 	cast_state_t *cs;
 
+	if ( !caststates ) {
+		return;
+	}
 	for ( i = 0, ent = g_entities, cs = caststates; i < level.maxclients; i++, ent++, cs++ ) {
 		if ( !ent->inuse ) {
 			continue;
@@ -704,131 +735,12 @@ void AICast_CastScriptThink( void ) {
 	}
 }
 
-/*
-==================
-AICast_EnableRenderingThink
-==================
-*/
-void AICast_EnableRenderingThink( gentity_t *ent ) {
-	trap_Cvar_Set( "cg_norender", "0" );
-//		trap_S_FadeAllSound(1.0f, 1000);	// fade sound up
-	G_FreeEntity( ent );
+qboolean AICast_HasMapCharacters( void ) {
+	return numSpawningCast != 0 || numcast != 0;
 }
 
-/*
-==================
-AICast_CheckLoadGame
-
-  at the start of a level, the game is either saved, or loaded
-
-  we must wait for all AI to spawn themselves, and a real client to connect
-==================
-*/
-void AICast_CheckLoadGame( void ) {
-	char loading[4];
-	gentity_t *ent = NULL; // TTimo: VC6 'may be used without having been init'
-	qboolean ready;
-	cast_state_t *pcs;
-
-	// have we already done the save or load?
-	if ( !saveGamePending ) {
-		return;
-	}
-
-	// tell the cgame NOT to render the scene while we are waiting for things to settle
-	trap_Cvar_Set( "cg_norender", "1" );
-
-	trap_Cvar_VariableStringBuffer( "savegame_loading", loading, sizeof( loading ) );
-
-//	reloading = qtrue;
-	trap_Cvar_Set( "g_reloading", "1" );
-
-	if ( strlen( loading ) > 0 && atoi( loading ) != 0 ) {
-		// screen should be black if we are at this stage
-		trap_SetConfigstring( CS_SCREENFADE, va( "1 %i 1", level.time - 10 ) );
-
-//		if (!reloading && atoi(loading) == 2) {
-		if ( !( g_reloading.integer ) && atoi( loading ) == 2 ) {
-			// (SA) hmm, this seems redundant when it sets it above...
-//			reloading = qtrue;	// this gets reset at the Map_Restart() since the server unloads the game dll
-			trap_Cvar_Set( "g_reloading", "1" );
-		}
-
-		ready = qtrue;
-		if ( numSpawningCast != numcast ) {
-			ready = qfalse;
-		} else if ( !( ent = AICast_FindEntityForName( "player" ) ) ) {
-			ready = qfalse;
-		} else if ( !ent->client || ent->client->pers.connected != CON_CONNECTED ) {
-			ready = qfalse;
-		}
-
-		if ( ready ) {
-			trap_Cvar_Set( "savegame_loading", "0" ); // in-case it aborts
-			saveGamePending = qfalse;
-			G_LoadGame( NULL );     // always load the "current" savegame
-
-			// RF, spawn a thinker that will enable rendering after the client has had time to process the entities and setup the display
-			//trap_Cvar_Set( "cg_norender", "0" );
-			ent = G_Spawn();
-			ent->nextthink = level.time + 200;
-			ent->think = AICast_EnableRenderingThink;
-
-			// wait for the clients to return from faded screen
-			//trap_SetConfigstring( CS_SCREENFADE, va("0 %i 1500", level.time + 500) );
-			trap_SetConfigstring( CS_SCREENFADE, va( "0 %i 750", level.time + 500 ) );
-			level.reloadPauseTime = level.time + 1100;
-
-			// make sure sound fades up
-			trap_SendServerCommand( -1, va( "snd_fade 1 %d", 2000 ) );  //----(SA)	added
-
-			AICast_CastScriptThink();
-		}
-	} else {
-
-		ready = qtrue;
-		if ( numSpawningCast != numcast ) {
-			ready = qfalse;
-		} else if ( !( ent = AICast_FindEntityForName( "player" ) ) ) {
-			ready = qfalse;
-		} else if ( !ent->client || ent->client->pers.connected != CON_CONNECTED ) {
-			ready = qfalse;
-		}
-
-		// not loading a game, we must be in a new level, so look for some persistant data to read in, then save the game
-		if ( ready ) {
-			G_LoadPersistant();     // make sure we save the game after we have brought across the items
-
-			trap_Cvar_Set( "g_totalPlayTime", "0" );  // reset play time
-			trap_Cvar_Set( "g_attempts", "0" );
-			pcs = AICast_GetCastState( ent->s.number );
-			pcs->totalPlayTime = 0;
-			pcs->lastLoadTime = 0;
-			pcs->attempts = 0;
-
-			// RF, disabled, since the pregame menu turns this off after the button is pressed, this isn't
-			// required here
-			// RF, spawn a thinker that will enable rendering after the client has had time to process the entities and setup the display
-			//trap_Cvar_Set( "cg_norender", "0" );
-			//ent = G_Spawn();
-			//ent->nextthink = level.time + 200;
-			//ent->think = AICast_EnableRenderingThink;
-
-			saveGamePending = qfalse;
-
-			// wait for the clients to return from faded screen
-//			trap_SetConfigstring( CS_SCREENFADE, va("0 %i 1500", level.time + 500) );
-//			trap_SetConfigstring( CS_SCREENFADE, va("0 %i 750", level.time + 500) );
-			// (SA) send a command that will be interpreted for both the screenfade and any other effects (music cues, pregame menu, etc)
-
-// briefing menu will handle transition, just set a cvar for it to check for drawing the 'continue' button
-			trap_SendServerCommand( -1, "rockandroll\n" );
-
-			level.reloadPauseTime = level.time + 1100;
-
-			AICast_CastScriptThink();
-		}
-	}
+qboolean AICast_AllCharactersSpawned( void ) {
+	return numSpawningCast == numcast;
 }
 
 /*
@@ -875,17 +787,8 @@ AICast_NoFlameDamage
 qboolean AICast_NoFlameDamage( int entNum ) {
 	cast_state_t *cs;
 
-	if ( entNum >= MAX_CLIENTS ) {
-		return qfalse;
-	}
-
-	// DHM - Nerve :: Not in multiplayer
-	if ( g_gametype.integer != GT_SINGLE_PLAYER ) {
-		return qfalse;
-	}
-
 	cs = AICast_GetCastState( entNum );
-	return ( ( cs->aiFlags & AIFL_NO_FLAME_DAMAGE ) != 0 );
+	return cs && ( cs->aiFlags & AIFL_NO_FLAME_DAMAGE );
 }
 
 /*
@@ -896,16 +799,10 @@ AICast_SetFlameDamage
 void AICast_SetFlameDamage( int entNum, qboolean status ) {
 	cast_state_t *cs;
 
-	if ( entNum >= MAX_CLIENTS ) {
-		return;
-	}
-
-	// DHM - Nerve :: Not in multiplayer
-	if ( g_gametype.integer != GT_SINGLE_PLAYER ) {
-		return;
-	}
-
 	cs = AICast_GetCastState( entNum );
+	if ( !cs ) {
+		return;
+	}
 
 	if ( status ) {
 		cs->aiFlags |= AIFL_NO_FLAME_DAMAGE;
@@ -923,7 +820,9 @@ G_SetAASBlockingEntity
 */
 void G_SetAASBlockingEntity( gentity_t *ent, qboolean blocking ) {
 	ent->AASblocking = blocking;
-	trap_AAS_SetAASBlockingEntity( ent->r.absmin, ent->r.absmax, blocking );
+	if ( !G_Cod1CampaignSkipsBotLib() ) {
+		trap_AAS_SetAASBlockingEntity( ent->r.absmin, ent->r.absmax, blocking );
+	}
 }
 
 /*
@@ -943,7 +842,13 @@ AICast_AgePlayTime
 ===============
 */
 void AICast_AgePlayTime( int entnum ) {
-	cast_state_t *cs = AICast_GetCastState( entnum );
+	cast_state_t *cs;
+
+	if ( entnum == 0 ) {
+		G_PlayerRunAgePlayTime();
+		return;
+	}
+	cs = AICast_GetCastState( entnum );
 	//
 	if ( saveGamePending ) {
 		return;
@@ -981,8 +886,7 @@ AICast_PlayTime
 ==============
 */
 int AICast_PlayTime( int entnum ) {
-	cast_state_t *cs = AICast_GetCastState( entnum );
-	return ( cs->totalPlayTime );
+	return entnum == 0 ? G_PlayerRunPlayTime() : AICast_GetCastState( entnum )->totalPlayTime;
 }
 
 /*
@@ -991,8 +895,7 @@ AICast_NumAttempts
 ==============
 */
 int AICast_NumAttempts( int entnum ) {
-	cast_state_t *cs = AICast_GetCastState( entnum );
-	return ( cs->attempts );
+	return entnum == 0 ? G_PlayerRunAttempts() : AICast_GetCastState( entnum )->attempts;
 }
 
 void AICast_RegisterPain( int entnum ) {

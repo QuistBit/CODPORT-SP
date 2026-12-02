@@ -1,0 +1,28 @@
+{
+  "original_reference": "Retail renderer captures R232/R237; 723I supplied port joint selections and both wire endpoints",
+  "production": "native-stage4b-production-01",
+  "production_source_manifest_sha256": "9d4fbeeef0fada3af258daf178a6db2da88c89158381c75feed9369d26fb8fe7",
+  "stock_cgame_sha256": "e91cae14df17412a014f37af61e25fff0210701578888ed29a5b71f3a3fc33f8",
+  "driver_sha256": "b2c5a4e13745d40fbb0cec3f12e0eeb93b2538aec25bf0104f26c3c1d2cd7637",
+  "exe_sha256": "3d19c47d6f0e3721592b44282f13c178dbefc8c2d58a0bffb5be1a7c3848c5b5",
+  "raw_report_sha256": "201eabc85a0ccb46cfd636df2baf189e99210d33bb8f0905d28b14968fa47909",
+  "exit": 0,
+  "membership_anchor": "native-stage4-production05-visual-full/profile/main/rtcwconsole.log",
+  "source_fixtures": {
+    "wire_723I": "b85168b96520858c9168e0ef8ab430f7691a300ada8072ad39d13fab822cbe9d",
+    "R232_mounted": "ae7e56a76ca89fd9ec0f9cb78c06ae1ae785bbf0806f6cb7a502212bf2c89ab7",
+    "R232_unmounted": "6cfae39283c897d210c060a89ed2b193b19a229ce1cf127359385cf6c7140d1d"
+  },
+  "fields": [
+    "paired_endpoints=12 compared_bones=1176 identical_interpolations=6 archivePositionMax=0 archiveQuatMax=0",
+    "avery_face_endpoints=150 identical_bone_rows=14700 activePhaseRows=150 expressionMask=31 nativePositionMax=7.62939453e-06 nativeQuatMax=0",
+    "[shared mounted] map= reason=reset message=0 profile=v2_mounted presented=59 clockAvailable=59 clockMissing=0 otherSource=0 endpoints=20 endpointUnavailable=0 currentSample=59 submittedCompared=39",
+    "[shared mounted] map= reason=reset message=0 profile=v3_detached presented=59 clockAvailable=59 clockMissing=0 otherSource=0 endpoints=20 endpointUnavailable=0 currentSample=59 submittedCompared=39",
+    "mounted_v2_endpoints=20 identical_bone_rows=2360 mgLeafPhaseReads=840 minGenericRows=66 maxGenericRows=98 nativePositionMax=3.81469727e-06 nativeQuatMax=0",
+    "unified_v2_same_native_samples=20 distinct_same_generic_revision_group_phases=840 full_poses=20 peer_validation=1",
+    "mounted_v1_from_valid_groups=20 identical_base_bone_rows=1460 separate_attachment_assembly=1",
+    "unmounted_v3_original_frames=20 rendererSubmissions=20 exactBankBoneRows=2360 animatedRows=33 nativePosMax=3.81469727e-06 nativeQuatMax=2.98001573e-08",
+    "foley_reliable=1 streamPlay=1 audioAck=1 fixedSnapshotElapsedCases=7 changedFullPoses=6 bones=104 staleEpochRefusals=1 staleGenerationRefusals=1",
+    "prerender_old_A=10 latest_B=11 hidden_steps=4 real_zero=1 skipped_draws=1 new_transfers=2 endpoint_samples=0 early_phase=.375 final_phase=.875"
+  ]
+}

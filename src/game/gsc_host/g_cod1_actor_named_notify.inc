@@ -1,7 +1,15 @@
 /* R233 owned name/state foundation. No script command is admitted here and
  * no completion event is fabricated. The enclosing record owns lease, runtime,
  * catalog, revision and staged commit; this sidecar follows that ownership. */
-static int ActorGenericNamedActive(const C1GARecord*r){unsigned i;if(!r->notify)return 0;for(i=0;i<C1GA_COUNT;i++)if(r->notify->flags[i].token)return 1;return 0;}
+static int ActorGenericNamedActive(const C1GARecord*r){
+ C1ActorXAnimView v;unsigned i;
+ if(!r->notify)return 0;
+ if(ActorXAnimClosureView(r,NULL,&v)){
+  for(i=ActorXAnimClosureFirst(&v);i<C1GA_COUNT;i=ActorXAnimClosureNext(&v,i))
+   if(ActorXAnimViewRow(&v,i)->flag.token)return 1;
+ }else for(i=0;i<C1GA_COUNT;i++)if(r->notify->flags[i].token)return 1;
+ return 0;
+}
 static void ActorGenericNamedCancelSubtree(C1GARecord*r,unsigned root){unsigned i;if(!r->notify)return;for(i=0;i<C1GA_COUNT;i++)if(C1AGT14_Descendant(cod1GenericDefinitions,i,root)){
  memset(r->notify->flags+i,0,sizeof(r->notify->flags[i]));r->notify->flags[i].cursor=-1;(void)ActorGenericNameSet(r,i,NULL,0);r->notify->generation[i]=0;r->notify->pending[i]=0;r->notify->pendingTick[i]=0;
 }}
@@ -19,7 +27,12 @@ static int ActorGenericNamedLeafStage(C1GARecord*stage,void*user){
  stage->notify->pending[n]=0;stage->notify->pendingTick[n]=0;stage->notify->generation[n]=++stage->notify->serial;return 1;
 }
 
-static int ActorGenericNamedPending(const C1GARecord*r){unsigned i;if(!r->notify)return 0;for(i=0;i<C1GA_COUNT;i++)if(r->notify->pending[i])return 1;return 0;}
+static int ActorGenericNamedPending(const C1GARecord*r){
+ C1ActorXAnimView view;unsigned i;
+ if(!r->notify || ActorXAnimClosureView(r,NULL,&view))return 0;
+ for(i=0;i<C1GA_COUNT;i++)if(r->notify->pending[i])return 1;
+ return 0;
+}
 static int ActorGenericNamedAdvance(C1GARecord*r,unsigned ordinal,const c1ar14Root_t*root,float dt,int now){
  c1atl14Node_t next;unsigned event=0;int ok;float frequency;
  if(!r->notify||ordinal>=C1GA_COUNT||!root||root->noteCount||root->intervals>4095||!root->fps||root->fps>120||r->notify->pending[ordinal]||!r->notify->generation[ordinal]||!ActorGenericName(r,ordinal)[0])return 0;
@@ -51,14 +64,16 @@ int G_Cod1ActorGenericNotifyDrain(const GscEntityRef*input,int now,int(*current)
  if(!r->used)return 1;if(!r->notify||r->tick>now||memcmp(&r->lease,&lease,sizeof(lease)))return 0;
  epoch=cod1GenericEpoch;identity=r->notify->ownerIdentity;revision=r->revision;cod1GenericOperation.busy=1;cod1GenericOperation.cancelled=0;
  if(current(ctx)!=1||memcmp(input,&owner,sizeof(owner))||!ActorGenericNotifyOwnerCurrent(r,&owner,&lease,epoch,identity,revision,now))goto done;
+ if(ActorXAnimReadRevision(r)){ok=1;goto done;} /* certified no pending receipts */
  for(i=1;i<C1GA_COUNT;i++)if(r->notify->pending[i]){
-  if(r->notify->pending[i]!=r->notify->generation[i]||r->notify->flags[i].token!=i+1||!ActorGenericName(r,i)[0]||r->notify->pendingTick[i]>now)goto done;
+  if(revision==UINT64_MAX||r->notify->pending[i]!=r->notify->generation[i]||r->notify->flags[i].token!=i+1||!ActorGenericName(r,i)[0]||r->notify->pendingTick[i]>now)goto done;
   memset(&packet,0,sizeof(packet));packet.entity=owner;packet.runtime=r->runtime;packet.catalog=r->catalog;packet.owner_identity=identity;packet.generation=r->notify->pending[i];packet.ordinal=i;packet.produced_ms=r->notify->pendingTick[i];memcpy(packet.event,ActorGenericName(r,i),64);strcpy(packet.payload,"end");copy=packet;
   if(current(ctx)!=1||memcmp(input,&owner,sizeof(owner))||!ActorGenericNotifyOwnerCurrent(r,&owner,&lease,epoch,identity,revision,now))goto done;
   accepted=deliver(ctx,&packet);
   if(!ActorGenericNotifyOwnerCurrent(r,&owner,&lease,epoch,identity,revision,now)||memcmp(&packet,&copy,sizeof(packet))||memcmp(input,&owner,sizeof(owner)))goto done;
   if(accepted!=1)goto done;
-  r->notify->pending[i]=0;r->notify->pendingTick[i]=0;
+  /* Acceptance consumes this generation, even if a later delivery refuses. */
+  r->notify->pending[i]=0;r->notify->pendingTick[i]=0;revision=++r->revision;
   if(current(ctx)!=1||memcmp(input,&owner,sizeof(owner))||!ActorGenericNotifyOwnerCurrent(r,&owner,&lease,epoch,identity,revision,now))goto done;
  }
  ok=1;

@@ -1,0 +1,134 @@
+{
+  "retail": {
+    "still": {
+      "changed_views": 175,
+      "camera_observation_interval_ms": {
+        "count": 174,
+        "median": 15.79078,
+        "p95": 17.95615,
+        "max": 18.5139
+      },
+      "swap_returns": 175,
+      "swap_views_seen_by_passive": 175,
+      "handler_read_ms": {
+        "count": 175,
+        "median": 0.0143,
+        "p95": 0.0172,
+        "max": 0.0233
+      },
+      "swap_intervals_ms": {
+        "count": 174,
+        "median": 16.02025,
+        "p95": 16.8437,
+        "max": 17.5633
+      }
+    },
+    "turn": {
+      "changed_views": 243,
+      "camera_observation_interval_ms": {
+        "count": 242,
+        "median": 15.93615,
+        "p95": 18.66375,
+        "max": 33.8855
+      },
+      "swap_returns": 243,
+      "swap_views_seen_by_passive": 243,
+      "handler_read_ms": {
+        "count": 243,
+        "median": 0.015,
+        "p95": 0.0197,
+        "max": 0.131
+      },
+      "swap_intervals_ms": {
+        "count": 242,
+        "median": 16.0881,
+        "p95": 19.0972,
+        "max": 36.3239
+      }
+    },
+    "walk": {
+      "changed_views": 68,
+      "camera_observation_interval_ms": {
+        "count": 67,
+        "median": 15.9301,
+        "p95": 17.8147,
+        "max": 18.8172
+      },
+      "swap_returns": 68,
+      "swap_views_seen_by_passive": 68,
+      "handler_read_ms": {
+        "count": 68,
+        "median": 0.01475,
+        "p95": 0.0195,
+        "max": 0.0208
+      },
+      "swap_intervals_ms": {
+        "count": 67,
+        "median": 16.0125,
+        "p95": 16.8625,
+        "max": 17.563
+      }
+    },
+    "walk_turn": {
+      "changed_views": 109,
+      "camera_observation_interval_ms": {
+        "count": 108,
+        "median": 15.79988,
+        "p95": 18.01635,
+        "max": 18.86985
+      },
+      "swap_returns": 109,
+      "swap_views_seen_by_passive": 109,
+      "handler_read_ms": {
+        "count": 109,
+        "median": 0.0141,
+        "p95": 0.0171,
+        "max": 0.0714
+      },
+      "swap_intervals_ms": {
+        "count": 108,
+        "median": 16.05695,
+        "p95": 17.092,
+        "max": 17.5168
+      }
+    }
+  },
+  "retail-passive": {
+    "still": {
+      "changed_views": 174,
+      "camera_observation_interval_ms": {
+        "count": 173,
+        "median": 16.04125,
+        "p95": 18.0174,
+        "max": 19.9248
+      }
+    },
+    "turn": {
+      "changed_views": 250,
+      "camera_observation_interval_ms": {
+        "count": 249,
+        "median": 15.8757,
+        "p95": 17.8151,
+        "max": 18.2211
+      }
+    },
+    "walk": {
+      "changed_views": 68,
+      "camera_observation_interval_ms": {
+        "count": 67,
+        "median": 15.76445,
+        "p95": 17.68385,
+        "max": 18.4512
+      }
+    },
+    "walk_turn": {
+      "changed_views": 109,
+      "camera_observation_interval_ms": {
+        "count": 108,
+        "median": 15.76055,
+        "p95": 17.92655,
+        "max": 18.57475
+      }
+    }
+  }
+}

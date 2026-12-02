@@ -3,10 +3,10 @@ static int entity_query_host_ready(const GscEntityQueryHost *host,int kind) {
     return host&&(kind==GSC_ENTITY_QUERY_BY_NUMBER?host->by_number!=NULL:
         kind==GSC_ENTITY_QUERY_SPAWNER_TEAM?host->collect_team!=NULL:0);
 }
-static int entity_queries_runtime_preflight(const GscProgram *g,
+static int entity_queries_runtime_preflight(const GscProgram *g,const GscPreflightRange *range,
     const GscEntityQueryHost *host,char *error,size_t size) {
     int n,kind;
-    for(n=0;n<g->code_count;n++) {
+    for(n=range->code_start;n<range->code_end;n++) {
         const Instr *i=&g->code[n];
         if(i->kind!=I_CALL||i->target>=-1-ENTITY_QUERY_TARGET_BASE||
            i->target<-1-ENTITY_QUERY_TARGET_BASE-GSC_ENTITY_QUERY_SPAWNER_TEAM)continue;
@@ -18,7 +18,7 @@ static int entity_queries_runtime_preflight(const GscProgram *g,
             return 0;
         }
     }
-    for(n=0;n<g->expr_count;n++) {
+    for(n=range->expr_start;n<range->expr_end;n++) {
         const Expr *e=&g->expr[n];
         if(e->call_binding!=GSC_EXPR_TARGET_ENTITY_QUERY_NATIVE)continue;
         if(!g->entity_queries_mode||e->kind!=E_NATIVE_CALL||e->module[0]||

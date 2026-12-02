@@ -5,7 +5,7 @@
 #include "../../qcommon/cod1_actor_multi_named_clock14.h"
 static int ActorNormalNativeOrdinal(unsigned,unsigned*);
 static int ActorScriptedMap(C1FaceFrame*f){
- C1ActorCurrentRoot*map;unsigned marks[C1GA_COUNT]={0},i,k,n=0;int parent;
+ C1ActorRootOrderScratch*map;unsigned marks[C1GA_COUNT]={0},i,k,n=0;int parent;
  if(!ActorScriptedReady(cod1EntityEpoch))return 0;
  map=calloc(1,sizeof(*map));if(!map)return 0;
  if(!ActorCurrentRootOrder(map)){free(map);return 0;}
@@ -27,10 +27,10 @@ int G_Cod1ActorScriptedClockSelect(const GscEntityRef*input,int now,int(*current
  C1FaceFrameCall*c;C1FaceFrame next;int ok=0;
  if(!ActorControllerProviderEnter(C1CP_CLOCK_SELECT,input,now,current,ctx)||
     !ActorControllerProviderArmFrame(C1CP_CLOCK_SELECT,input,now,current,ctx))return 0;
- c=ActorFaceFrameEnter(input,now,current,ctx);if(!c)return 0;
- if(c->frame.selected||c->saved.tick!=now||!ActorScriptedReady(c->epoch)||ActorGenericNamedActive(&c->stage))goto done;
+ c=ActorFaceFrameRead(input,now,current,ctx);if(!c)return 0;
+ if(c->frame.selected||c->saved.tick!=now||!ActorScriptedReady(c->epoch)||ActorGenericNamedActive(c->tree))goto done;
  memset(&next,0,sizeof(next));next.selected=next.scripted=1;next.tick=now;next.gameFrame=level.framenum;next.runtime=c->saved.runtime;next.catalog=c->saved.catalog;next.identity=c->saved.notify->ownerIdentity;next.lease=c->lease;
- if(!ActorScriptedMap(&next))goto done;ok=ActorFaceFrameCommit(c,&next);
+ if(!ActorScriptedMap(&next))goto done;ok=ActorFaceFrameCommitMetadata(c,&next);
  done:ActorFaceFrameLeave(c);return ok;
 }
 static int ActorScriptedMutate(C1GARecord*r,void*user){
@@ -114,42 +114,42 @@ int G_Cod1ActorScriptedSampleFull(const GscEntityRef*input,int now,float output[
  if(facial && (!ActorGoalBuffers(input,sizeof(*input),facial,sizeof(face),NULL,0) ||
     ActorOverlap(facial,sizeof(face),output,sizeof(weights)) || ActorOverlap(facial,sizeof(face),phases,sizeof(times)) ||
     ActorGenericPrivate(facial,sizeof(face))))return 0;
- /* The baseline is private until leave. Sampling never commits a staged tree. */
- c=ActorFaceFrameAcquire(input,now,current,ctx,0);if(!c)return 0;
+ /* The read lease covers sampling. Validate again before publishing the outputs. */
+ c=ActorFaceFrameRead(input,now,current,ctx);if(!c)return 0;
  if(!c->frame.scripted||c->saved.tick!=now||!ActorScriptedReady(c->epoch))goto done;
  for(i=0;i<C1ASB14_NODES;i++){
   const c1afu14Definition_t*d=C1ASB14_Definition(i);unsigned source=d->ordinal;const char*name;
   if(source>=C1GA_COUNT||(i&&cod1GenericDefinitions[source].parent!=C1ASB14_Definition((unsigned)d->parent)->ordinal))goto done;
   if(d->leaf>=0){name=d->leaf<47?C1AFU14_Name((unsigned)d->leaf):c1asb14Names[d->leaf-47];if(strcmp(name,cod1GenericNames[source].name))goto done;}
-  if(source==131){weights[97]=c->baseline.nodes[source].currentWeight;
-   if(weights[97])times[1][16]=c->baseline.nodes[source].phase;
+  if(source==131){weights[97]=c->tree->nodes[source].currentWeight;
+   if(weights[97])times[1][16]=c->tree->nodes[source].phase;
    continue;
   }
   if(i>=C1ASB14_STAND_FIRST){
    unsigned wire=C1ASB14_BASE_NODES+i-C1ASB14_STAND_FIRST;
-   weights[wire]=c->baseline.nodes[source].currentWeight;
-   if(weights[wire])weights[wire+C1ASB14_STANDING]=c->baseline.nodes[source].phase;
+   weights[wire]=c->tree->nodes[source].currentWeight;
+   if(weights[wire])weights[wire+C1ASB14_STANDING]=c->tree->nodes[source].phase;
    continue;
   }
   if(i>=C1ASB14_BASE_NODES){
    unsigned slot=i-C1ASB14_BASE_NODES;
-   face[0][slot]=c->baseline.nodes[source].currentWeight;
+   face[0][slot]=c->tree->nodes[source].currentWeight;
    if(face[0][slot]){
     if(!facial)goto done;
-    face[1][slot]=c->baseline.nodes[source].phase;
+    face[1][slot]=c->tree->nodes[source].phase;
    }
    continue;
   }
-  weights[i]=c->baseline.nodes[source].currentWeight;if(d->phase>=0){
+  weights[i]=c->tree->nodes[source].currentWeight;if(d->phase>=0){
    if(d->phase>=C1ASB14_PHASES)goto done;
    /* Extended gesture phases share the route part of the snapshot.
     * A fully faded leaf no longer contributes to the pose. Keep its live
     * tree clock for callbacks and export a phase only when it contributes. */
    if(d->phase<32 || weights[i]>0)
-       times[d->phase/21][d->phase%21]=c->baseline.nodes[source].phase;
+       times[d->phase/21][d->phase%21]=c->tree->nodes[source].phase;
   }
  }
- if(!C1ASB14_NodesFull(weights,times,face,checked)||current(ctx)!=1||!ActorFaceFrameFence(c))goto done;
+ if(!C1ASB14_NodesFull(weights,times,face,checked)||!ActorFaceFrameReadCurrent(c))goto done;
  memcpy(output,weights,sizeof(weights));memcpy(phases,times,sizeof(times));if(facial)memcpy(facial,face,sizeof(face));ok=1;
  done:ActorFaceFrameLeave(c);return ok;
 }
@@ -158,7 +158,7 @@ int G_Cod1ActorScriptedSample(const GscEntityRef*owner,int now,float weights[98]
 }
 /* A pair may fade while a new authored pair becomes current. Only named leaves
  * participate in earliest-event selection. The rest advance on that same dt. */
-static int ActorScriptedFrameAdvance(C1GARecord*r,C1FaceFrame*f,float dt){
+static int ActorScriptedFrameAdvance(const C1GARecord*r,C1FaceFrame*f,float dt,c1ClockChanges_t *changes){
  c1amn14Node_t nodes[32];
  c1afl14State_t flags[2];
  c1amn14Step_t step;
@@ -202,23 +202,26 @@ static int ActorScriptedFrameAdvance(C1GARecord*r,C1FaceFrame*f,float dt){
  }
  const c1ar14Root_t *bodyRoot=ActorScriptedRoot(selected[0]);
  if(!bodyRoot||!C1AMN14_AdvanceBodyPair(nodes,used,flags,metadata[0],metadata[1],dt,1,1,idle,bodyRoot->noteCount,&step))return 0;
- for(i=0;i<used;i++)r->nodes[source[i]]=nodes[i].clock;
- for(i=0;i<2;i++)r->notify->flags[selected[i]]=flags[i];
+ for(i=0;i<used;i++)if(!C1ClockWriteNode(changes,r->nodes,source[i],&nodes[i].clock))return 0;
+ for(i=0;i<2;i++)if(!C1ClockWriteFlag(changes,r->notify->flags,selected[i],flags+i))return 0;
  for(i=1;i<C1GA_COUNT;i++){
   int index;
   if(cod1GenericDefinitions[i].children||i==selected[0]||i==selected[1]||
      (!r->nodes[i].currentWeight&&!r->nodes[i].goalWeight))continue;
   if(r->notify->flags[i].token)return 0;
   active=1;
-  for(p=i;;p=cod1GenericDefinitions[p].parent){if(!r->nodes[p].currentWeight){active=0;break;}if(!p)break;}
+  for(p=i;;p=cod1GenericDefinitions[p].parent){if(!C1ClockNode(changes,r->nodes,p)->currentWeight){active=0;break;}if(!p)break;}
   if(!active)continue;
   index=ActorScriptedIndex(i);
   if(index>=0||(i==892&&TrainingJumperAllocation(&r->lease.entity))){
    const c1anm14Metadata_t*m=i==892?&cod1JumperResources.metadata:cod1ScriptedResources.bank.metadata+index;
+   c1atl14Node_t node=*C1ClockNode(changes,r->nodes,i);
+   c1afl14State_t flag=*C1ClockFlag(changes,r->notify->flags,i);
    if(m->loop){
-    if((!C1ASB14_TowerLoop(i) && !C1ASB14_Standing(i)) || !C1ANC14_AdvanceLoopEnd(r->nodes+i,r->notify->flags+i,m->notes,m->frequency,step.usedDt,1,0,&other))return 0;
-   }else if(!C1ANC14_Advance(r->nodes+i,r->notify->flags+i,m->notes,m->count,m->frequency,0,step.usedDt,1,0,&other))return 0;
-  }else if(!ActorFaceFrameAdvanceNode(r,i,step.usedDt,0,&other))return 0;
+    if((!C1ASB14_TowerLoop(i) && !C1ASB14_Standing(i)) || !C1ANC14_AdvanceLoopEnd(&node,&flag,m->notes,m->frequency,step.usedDt,1,0,&other))return 0;
+   }else if(!C1ANC14_Advance(&node,&flag,m->notes,m->count,m->frequency,0,step.usedDt,1,0,&other))return 0;
+   if(!C1ClockWriteNode(changes,r->nodes,i,&node)||!C1ClockWriteFlag(changes,r->notify->flags,i,&flag))return 0;
+  }else if(!ActorFaceFrameAdvanceNode(r,i,step.usedDt,0,&other,changes))return 0;
  }
  if(step.count>C1ANC14_MAX_NOTES)return 0;
  for(k=0;k<step.count;k++){

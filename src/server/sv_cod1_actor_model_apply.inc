@@ -185,9 +185,9 @@ static int CAM_Apply(const cod1ActorModelApply_t *request,
     cod1DObjBuildBusy=1;cod1DObjBuildCancelled=0;cod1DObjPendingKey=input.build.key;
     mutation=cod1DObjMutation;
     if(input.modelIndex) {
-        candidate=(cod1DObjInstance_t *)Z_Malloc((int)sizeof(*candidate));
+        candidate=CD_NewInstance();
         if(!candidate){status=COD1_DOBJ_UNAVAILABLE;goto finished;}
-        memset(candidate,0,sizeof(*candidate));candidate->key=input.build.key;
+        candidate->key=input.build.key;
         candidate->entity=entity;candidate->authoredCount=input.build.modelCount;
         memcpy(candidate->authored,input.build.models,input.build.modelCount*sizeof(input.build.models[0]));
         for(i=0;i<input.build.modelCount;++i) {

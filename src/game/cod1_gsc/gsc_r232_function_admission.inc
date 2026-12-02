@@ -12,7 +12,7 @@ static int admission_target_push(const GscProgram *g,int target,unsigned char se
     if(target<0||target>=g->func_count)return 0;
     if(!seen[target]){if(*count>=MAX_FUNCS)return 0;seen[target]=1;stack[(*count)++]=target;}return 1;
 }
-static int function_admission_collect(const GscProgram *g,int first,const unsigned char *runtime_mask,unsigned char *collected,char *error,size_t size) {
+static int function_admission_collect_impl(const GscProgram *g,int first,const unsigned char *runtime_mask,unsigned char *collected,int merge,char *error,size_t size) {
     unsigned char seen[MAX_FUNCS];int stack[MAX_FUNCS],count=0,n,f,target,blocked=0;const Func *fn;
     if(!g||!g->function_admission_selected)return g!=NULL;
     if(g->func_count<1||g->func_count>MAX_FUNCS||!g->function_admission_token)return 0;
@@ -34,8 +34,14 @@ static int function_admission_collect(const GscProgram *g,int first,const unsign
             else if(e->kind==E_DYNAMIC_CALL&&e->a>=0&&e->a<g->expr_count&&g->expr[e->a].kind==E_FUNC_REF)target=g->expr[e->a].target;
             if(target>=0&&!admission_target_push(g,target,seen,stack,&count))return 0;
         }
-    }if(blocked)return 0;if(collected)memcpy(collected,seen,sizeof(seen));return 1;
+    }if(blocked)return 0;
+    if(collected){
+        if(merge){for(n=0;n<g->func_count;n++)if(seen[n])collected[n]=1;}
+        else memcpy(collected,seen,sizeof(seen));
+    }
+    return 1;
 }
+static int function_admission_collect(const GscProgram *g,int first,const unsigned char *runtime_mask,unsigned char *collected,char *error,size_t size){return function_admission_collect_impl(g,first,runtime_mask,collected,0,error,size);}
 static int function_admission_current_mask(const GscProgram *g,int first,const unsigned char *runtime_mask,char *error,size_t size){return function_admission_collect(g,first,runtime_mask,NULL,error,size);}
 static int function_admission_current(const GscProgram *g,int first,char *error,size_t size){return function_admission_current_mask(g,first,NULL,error,size);}
 static int function_admission_runtime_current(const GscRuntime *r,int first,char *error,size_t size){
@@ -43,18 +49,46 @@ static int function_admission_runtime_current(const GscRuntime *r,int first,char
     return r->function_admission_token==r->program->function_admission_token&&
         function_admission_current_mask(r->program,first,r->function_admission,error,size);
 }
+/* The caller has already checked the immutable linked-runtime cache lane.
+ * Every visited function's complete outgoing closure is contained in the
+ * successful walk. Publish all those proofs, never any prefix on failure. */
+static int function_admission_runtime_cache(GscRuntime *r,int first,char *error,size_t size){
+    if(!r||!r->program)return 0;
+    if(!r->program->function_admission_selected)return 1;
+    return r->function_admission_token==r->program->function_admission_token&&
+        function_admission_collect_impl(r->program,first,r->function_admission,
+            r->verified_function_closure,1,error,size);
+}
 /* Parser-wide OR flags describe the retained whole corpus. A validation view
  * must instead derive its requirements from the unmasked IR, otherwise an
  * unentered future callback's thread-expression/raw literal poisons every
  * unrelated function. The executable program and its source are untouched. */
-static void function_admission_requirements(GscProgram*v,int only){
-    int n,f;v->requires_game_values=v->requires_receiver_method=0;
+/* Only masked single-function views may use the narrower range. Require
+ * complete, ordered coverage of both IR tables; a gap or overlap may retain
+ * observable operations outside the selected body, so use the full scan. */
+static int admission_bodies_dense51(const GscProgram *g) {
+    int f,code_end=0,expr_end=0;
+    for(f=0;f<g->func_count;f++) {
+        const Func *fn=&g->funcs[f];
+        if(fn->start!=code_end || fn->end<fn->start || fn->end>g->code_count ||
+           fn->expr_start!=expr_end || fn->expr_end<fn->expr_start || fn->expr_end>g->expr_count)return 0;
+        code_end=fn->end;expr_end=fn->expr_end;
+    }
+    return code_end==g->code_count && expr_end==g->expr_count;
+}
+static void function_admission_requirements_range51(GscProgram*v,int only,int masked){
+    int n,f,cb=0,ce=v->code_count,eb=0,ee=v->expr_count;
+    if(masked && only>=0 && only<v->func_count && admission_bodies_dense51(v)) {
+        const Func *fn=&v->funcs[only];
+        cb=fn->start;ce=fn->end;eb=fn->expr_start;ee=fn->expr_end;
+    }
+    v->requires_game_values=v->requires_receiver_method=0;
     v->requires_literal_semantics=v->requires_loop_semantics=v->requires_localized_string=v->requires_flow_semantics=0;
     v->requires_vector_semantics=v->requires_anim_ref_semantics=v->requires_dynamic_call=v->requires_empty_array_semantics=0;
     v->requires_scoped_expr_call=v->requires_mutation_semantics=v->requires_cast_semantics=v->requires_func_ref_semantics=0;
     v->requires_animtree_value_semantics=v->requires_integer_op_semantics=v->requires_switch_semantics=0;
     v->requires_raw_string_semantics=v->requires_thread_expr_semantics=v->requires_do_while_semantics=v->requires_local_expr_call=0;
-    for(n=0;n<v->expr_count;n++){const Expr*e=v->expr+n;
+    for(n=eb;n<ee;n++){const Expr*e=v->expr+n;
         if(e->kind==E_VAR){if(literal_name(e->name))v->requires_literal_semantics=1;if(!strcmp(e->name,"level")||!strcmp(e->name,"self"))v->requires_game_values=1;}
         if(e->kind==E_FIELD||e->kind==E_INDEX)v->requires_game_values=1;
         if(e->kind==E_METHOD_CALL||(e->kind==E_THREAD_CALL&&e->b>=0))v->requires_receiver_method=1;
@@ -72,7 +106,7 @@ static void function_admission_requirements(GscProgram*v,int only){
         if(e->kind==E_THREAD_CALL)v->requires_thread_expr_semantics=1;
         if((e->kind==E_NATIVE_CALL||e->kind==E_ISDEFINED)&&e->call_binding==GSC_EXPR_TARGET_LOCAL_SCRIPT)v->requires_local_expr_call=1;
     }
-    for(n=0;n<v->code_count;n++){const Instr*i=v->code+n;
+    for(n=cb;n<ce;n++){const Instr*i=v->code+n;
         if(i->kind==I_GAME_SET)v->requires_game_values=1;
         if(i->kind==I_METHOD||i->kind==I_METHOD_THREAD)v->requires_receiver_method=1;
         if(i->kind==I_FOR){v->requires_loop_semantics=1;if(i->dest>=0&&i->dest<v->loop_count&&v->loops[i->dest].step_kind>=FOR_INCREMENT)v->requires_mutation_semantics=1;}
@@ -86,12 +120,15 @@ static void function_admission_requirements(GscProgram*v,int only){
     }
     v->requires_dev_block=0;
     if(!v->developer_selected)for(n=0;n<v->dev_count;n++){const DevBlock*b=v->dev_blocks+n;
-        for(f=0;f<v->func_count;f++)if((only>=0?f==only:v->funcs[f].admission)){
+        for(f=only>=0?only:0;f<v->func_count&&(only<0||f==only);f++)if((only>=0?f==only:v->funcs[f].admission)){
             const Func*fn=v->funcs+f;
             if((b->scope==GSC_DEV_FILE&&f>=b->func_start&&f<b->func_end)||
                (b->scope==GSC_DEV_STATEMENT&&fn->module==b->module&&b->code_start>=fn->start&&b->code_end<=fn->end&&b->expr_start>=fn->expr_start&&b->expr_end<=fn->expr_end))v->requires_dev_block=1;
         }
     }
+}
+static void function_admission_requirements(GscProgram*v,int only){
+    function_admission_requirements_range51(v,only,0);
 }
 static void function_admission_hide_body(GscProgram *view, int f) {
     Func *fn = &view->funcs[f];
@@ -114,11 +151,10 @@ static void function_admission_mask(GscProgram *view, int only) {
             function_admission_hide_body(view, f);
     }
     developer_validation_view(view);
-    function_admission_requirements(view,only);
+    function_admission_requirements_range51(view,only,1);
 }
-/* A runtime preflight only reads the temporary IR. With disjoint bodies,
- * moving to the next function changes just two spans. Gaps remain intact.
- * Use the complete mask if the compiler supplied any other layout. */
+/* A read-only preflight can reuse masks for disjoint bodies. The strict
+ * linker also needs full coverage because it can write bindings in gaps. */
 static int admission_bodies_disjoint(const GscProgram *g) {
     int f, code_end = 0, expr_end = 0;
     for (f = 0; f < g->func_count; ++f) {
@@ -132,10 +168,10 @@ static int admission_bodies_disjoint(const GscProgram *g) {
     return 1;
 }
 
-static void runtime_admission_view_function(GscProgram *view, const GscProgram *original,
-                                            int previous, int selected, int disjoint) {
+static void function_admission_view_select(GscProgram *view, const GscProgram *original,
+                                            int previous, int selected, int reuse_mask) {
     const Func *fn = &original->funcs[selected];
-    if (previous < 0 || !disjoint) {
+    if (previous < 0 || !reuse_mask) {
         if (previous >= 0) {
             memcpy(view->code, original->code, (size_t)original->code_count * sizeof(*view->code));
             memcpy(view->expr, original->expr, (size_t)original->expr_count * sizeof(*view->expr));
@@ -153,7 +189,7 @@ static void runtime_admission_view_function(GscProgram *view, const GscProgram *
         memcpy(view->expr + fn->expr_start, original->expr + fn->expr_start,
                (size_t)(fn->expr_end - fn->expr_start) * sizeof(*view->expr));
     developer_validation_view(view);
-    function_admission_requirements(view, selected);
+    function_admission_requirements_range51(view, selected,1);
 }
 static int function_admission_view(const GscProgram *g,GscProgram *view) {
     *view=*g;view->code=NULL;view->expr=NULL;view->funcs=NULL;
@@ -164,14 +200,14 @@ static int function_admission_view(const GscProgram *g,GscProgram *view) {
 }
 static void function_admission_view_free(GscProgram *view){free(view->code);free(view->expr);free(view->funcs);memset(view,0,sizeof(*view));}
 static int program_link(GscProgram *g,const char *entry,int entities,int access,int events,int state,int controls,int flow,int arrays,int results,int payloads,int predicates,int actor_spawners,int function_refs,char *error,size_t size) {
-    GscProgram staged,probe;int f,n,module,target,ok=0,local_calls=0;static uint64_t serial;
+    GscProgram staged,probe;int f,n,module,target,dense,ok=0,local_calls=0;static uint64_t serial;
     if(g&&g->map_developer_selected){
         if(g->linked||g->invalid||g->function_admission_selected||g->turret_animations_selected)return 0;
         memset(&staged,0,sizeof(staged));
         if(!function_admission_view(g,&staged))return 0;
         staged.map_developer_linking=1;
         developer_validation_view(&staged);function_admission_requirements(&staged,-1);
-        ok=program_link_strict(&staged,entry,entities,access,events,state,controls,flow,arrays,results,payloads,predicates,actor_spawners,function_refs,error,size);
+        ok=program_link_strict(&staged,NULL,entry,entities,access,events,state,controls,flow,arrays,results,payloads,predicates,actor_spawners,function_refs,error,size);
         if(ok){
             memcpy(g->code,staged.code,(size_t)g->code_count*sizeof(*g->code));
             memcpy(g->expr,staged.expr,(size_t)g->expr_count*sizeof(*g->expr));
@@ -180,15 +216,18 @@ static int program_link(GscProgram *g,const char *entry,int entities,int access,
         }
         function_admission_view_free(&staged);return ok;
     }
-    if(!g||!g->function_admission_selected)return program_link_strict(g,entry,entities,access,events,state,controls,flow,arrays,results,payloads,predicates,actor_spawners,function_refs,error,size);
+    if(!g||!g->function_admission_selected)return program_link_strict(g,NULL,entry,entities,access,events,state,controls,flow,arrays,results,payloads,predicates,actor_spawners,function_refs,error,size);
     if(g->linked||g->invalid||!g->turret_animations_selected||!function_refs||g->func_count<1||g->func_count>MAX_FUNCS||serial==UINT64_MAX)return 0;
     memset(&staged,0,sizeof(staged));memset(&probe,0,sizeof(probe));
     if(!function_admission_view(g,&staged)||!function_admission_view(g,&probe))goto done;
+    dense=admission_bodies_dense51(g);
     for(f=0;f<g->func_count;f++){
         Func *fn=&staged.funcs[f];char why[256];
-        memcpy(probe.code,g->code,(size_t)g->code_count*sizeof(*g->code));memcpy(probe.expr,g->expr,(size_t)g->expr_count*sizeof(*g->expr));
-        memcpy(probe.funcs,g->funcs,(size_t)g->func_count*sizeof(*g->funcs));probe.linked=0;probe.function_admission_selected=0;function_admission_mask(&probe,f);why[0]=0;
-        fn->admission=!developer_func_hidden(g,f)&&program_link_strict(&probe,entry,entities,access,events,state,controls,flow,arrays,results,payloads,predicates,actor_spawners,function_refs,why,sizeof(why));
+        /* The strict linker only writes bindings on non-placeholder IR.
+         * With dense bodies, those writes are confined to the selected span. */
+        probe.linked=0;probe.function_admission_selected=0;
+        function_admission_view_select(&probe,g,f-1,f,dense);why[0]=0;
+        fn->admission=!developer_func_hidden(g,f)&&program_link_strict(&probe,dense?&probe.funcs[f]:NULL,entry,entities,access,events,state,controls,flow,arrays,results,payloads,predicates,actor_spawners,function_refs,why,sizeof(why));
         if(fn->admission)for(n=fn->start;n<fn->end;n++)if(static_receiver_instruction(&probe.code[n])&&probe.code[n].receiver_binding_kind==GSC_RECEIVER_TARGET_NONE){
             fn->admission=0;snprintf(why,sizeof(why),"line %d: unsupported receiver method/thread %s",probe.code[n].line,probe.code[n].name);break;}
         if(fn->admission)for(n=fn->expr_start;n<fn->expr_end;n++)if(static_receiver_expression(&probe.expr[n])&&probe.expr[n].receiver_binding_kind==GSC_RECEIVER_TARGET_NONE){

@@ -26,26 +26,14 @@ int gsc_runtime_r237_frame_view(const GscRuntime *r,GscR237FrameView *out){
  memset(&v,0,sizeof(v));v.host_now_ms=r->now_ms;v.vm_bucket_ms=r237_bucket(r);
  v.frame_open=r->r237_frame_open;v.frame_generation=r->r237_frame_generation;*out=v;return 1;
 }
-static int r237_queue_available(GscRuntime *r,int count,int line){
- if(!r237_owner_current(r,r237_owner_stamp(r)))return rfail(r,line,"R237 required time-root unavailable");
- if(count<0||!r237_insertion_next(r)||r237_bucket(r)<0||r237_bucket(r)>INT32_C(0xffffff)||
- (uint64_t)count>UINT64_MAX-r237_insertion_next(r))return rfail(r,line,"R237 bucket insertion identity/domain exhausted");
- return 1;
-}
-static int r237_queue_offer(GscRuntime *r,Task *t,int key,int line){
- uint64_t stamp=r237_owner_stamp(r),insertion;int member=!r243_time_root_required(r);
- if(!r237_owner_current(r,stamp))return rfail(r,line,"R237 queue time-root retired");
- if(!member)member=task_member(r,t);
- if(!member)return rfail(r,line,"R237 queue Task belongs to another namespace");
- if(key<r237_bucket(r)||key>INT32_C(0xffffff))return rfail(r,line,"R237 queue key outside nonwrapping cursor domain");
- if(t->r237_enqueued){
-  /* Native GetVariable(existing key) does not relink the child. */
-  if(t->r243_time_root_incarnation!=stamp||t->wake_ms!=key||!t->r237_insertion)return rfail(r,line,"R237 task already owns another queue key");
-  return 1;
- }
- if(!r237_queue_available(r,1,line))return 0;
- insertion=r237_insertion_claim(r,line);if(!insertion)return 0;
- t->wake_ms=key;t->r237_insertion=insertion;t->r243_time_root_incarnation=stamp;t->r237_enqueued=1;return 1;
+#include "gsc_vm_r237_queue_admission.inc"
+#include "gsc_r237_profile53.h"
+static uint64_t r237_profile_begin53(GscR237Profile53 *p){return p&&p->clock?p->clock():0;}
+static void r237_profile_end53(GscR237Profile53 *p,unsigned stage,uint64_t start){
+ uint64_t end;if(!p)return;
+ ++p->calls[stage];end=p->clock?p->clock():0;
+ if(!start||!end||end<start){++p->clock_failures;return;}
+ p->ticks[stage]+=end-start;
 }
 /* Original wait_value4645F3: nonnegative float seconds must be strictly
  * below FLOAT16777 at55B8C8. FMUL1000 stores FLOAT32, then PC53 adds2^-30
@@ -100,18 +88,30 @@ static int r237_timed_wait(GscRuntime *r,Task *t,const Value *value,int line){
  if(bootstrap)r->training_tower_bootstrap_waited=1;
  return 1;
 }
-static int r237_dispatch_task(GscRuntime *r,Task *chosen,int *budget,uint64_t stamp){
- int ok;
+#include "gsc_vm_r237_source_profile55.inc"
+#include "gsc_vm_r237_breakdown55.inc"
+static int r237_dispatch_task53(GscRuntime *r,Task *chosen,int *budget,uint64_t stamp,GscR237Profile53 *p){
+ int ok;uint64_t t;
+  r54_dirty_mark_task(r,chosen);
   chosen->r237_enqueued=0;chosen->r237_insertion=0;chosen->r243_time_root_incarnation=0;
-  if(!refresh_state_context(r,chosen)||!refresh_wait_owner(r,chosen))return 0;
-  if(!r237_owner_current(r,stamp))return rfail(r,0,"R237 time-root changed during queued certificate callbacks");
+  t=r237_profile_begin53(p);
+  ok=refresh_state_context(r,chosen)&&refresh_wait_owner(r,chosen);
+  if(ok&&!r237_owner_current(r,stamp))ok=rfail(r,0,"R237 time-root changed during queued certificate callbacks");
+  r237_profile_end53(p,GSC53_TASK_GUARD,t);
+  if(!ok)return 0;
   if(chosen->status!=TASK_DEAD){
    chosen->status=TASK_READY;
    if(chosen->event_scope==EVENT_ENTITY)clear_wait_owner(chosen);
    r->executing_task=chosen;
    configured_precache_dispatch_begin(r,chosen);
    if(r->r238_array_value_cow_enabled)r->array_dispatch_root=chosen;
-   ok=r->results_enabled?run_task_results(r,chosen,budget):run_task(r,chosen,budget);
+   if(p&&p->source_breakdown)ok=r55_run_source_breakdown(r,chosen,budget,p);
+   else if(p&&p->source_detail)ok=r55_run_source(r,chosen,budget,p);
+   else {
+    t=r237_profile_begin53(p);
+    ok=run_selected_task(r,chosen,budget);
+    r237_profile_end53(p,GSC53_SOURCE,t);
+   }
    r->array_dispatch_root=NULL;r->array_next_scan=0;r->array_next_entry_scan=0;
    configured_precache_dispatch_end(r,chosen);
    r->executing_task=NULL;
@@ -120,42 +120,73 @@ static int r237_dispatch_task(GscRuntime *r,Task *chosen,int *budget,uint64_t st
    if(chosen->status==TASK_READY)return rfail(r,0,"R237 continuation returned without a suspension");
   }
   if(r->resources_enabled&&chosen->serial==r->resources_entry_serial)r->resources_closed=1;
-  if(chosen->status==TASK_DEAD&&chosen->results){GSC_RUNTIME_FREE(chosen->results);chosen->results=NULL;}
+  if(chosen->status==TASK_DEAD)task_results_clear(chosen);
  return 1;
 }
-static int r237_drain_bucket_slice(GscRuntime *r,int *budget,int (*expired)(void),int *next_pending){
- Task *chosen;int n,bucket,next;uint64_t stamp=r237_owner_stamp(r);
+static int r237_dispatch_task(GscRuntime *r,Task *chosen,int *budget,uint64_t stamp){return r237_dispatch_task53(r,chosen,budget,stamp,NULL);}
+#include "gsc_r237_queue_sync54.h"
+#include "gsc_vm_r237_queue_shadow54.inc"
+#include "gsc_vm_r237_dirty_audit54.inc"
+#include "gsc_vm_r237_verified_choice54.inc"
+static int r237_drain_bucket_core54(GscRuntime *r,int *budget,int (*expired)(void),int *next_pending,GscR237Profile53 *p){
+ Task *chosen;int n,bucket,next,ok,before;uint64_t stamp=r237_owner_stamp(r),timer53;R237QueueView39 view;
  while(!r->error[0]){
-  if(!r237_owner_current(r,stamp))return rfail(r,0,"R237 drain time-root retired");
+  if(!r237_queue_view39(r,&view)||view.stamp!=stamp)return rfail(r,0,"R237 drain time-root retired");
   /* No callbacks during this scan: cursor and task directory are stable. */
-  bucket=r237_bucket(r);next=INT32_MAX;chosen=NULL;
+  bucket=view.bucket;next=INT32_MAX;chosen=NULL;
+  timer53=r237_profile_begin53(p);
+  if(p){++p->scans;if((unsigned)r->task_count>p->max_tasks)p->max_tasks=(unsigned)r->task_count;}
   for(n=0;n<r->task_count;n++){
    Task *t=task_at(r,n);
    if(t->status!=TASK_READY&&t->status!=TASK_SLEEP)continue;
    if(t->r243_time_root_incarnation!=stamp||!t->r237_enqueued||!t->r237_insertion||t->wake_ms<bucket||t->wake_ms>INT32_C(0xffffff))
-    return rfail(r,0,"R237 pending task has invalid queue ownership");
+    {if(p)p->examined+=(uint64_t)n+1;r237_profile_end53(p,GSC53_SCAN,timer53);return rfail(r,0,"R237 pending task has invalid queue ownership");}
    if(t->wake_ms==bucket){
-    if(chosen&&t->r237_insertion==chosen->r237_insertion)return rfail(r,0,"R237 duplicate queue insertion identity");
+    if(chosen&&t->r237_insertion==chosen->r237_insertion){if(p)p->examined+=(uint64_t)n+1;r237_profile_end53(p,GSC53_SCAN,timer53);return rfail(r,0,"R237 duplicate queue insertion identity");}
     if(!chosen||t->r237_insertion>chosen->r237_insertion)chosen=t;
    }else if(t->wake_ms<next)next=t->wake_ms;
   }
+  if(p)p->examined+=(uint64_t)n;
+  r237_profile_end53(p,GSC53_SCAN,timer53);
+  if(p&&p->queue_shadow){
+   timer53=r237_profile_begin53(p);
+   r237_shadow_compare54(r,stamp,bucket,chosen,next,p);
+   r237_profile_end53(p,GSC53_QUEUE_SHADOW,timer53);
+  }
+  if(p&&r->r54_dirty_scope){
+   timer53=r237_profile_begin53(p);
+   r54_dirty_audit(r,stamp,bucket,chosen,next,p);
+   r237_profile_end53(p,GSC53_QUEUE_DIRTY,timer53);
+  }
+  if(p&&p->queue_indexed){
+   if(r54_verified_choice(r,stamp,bucket,&chosen,&next))++p->indexed_choices;
+   else ++p->indexed_fallbacks;
+  }
   if(!chosen){if(next_pending)*next_pending=next;return 1;}
-  if(!r237_dispatch_task(r,chosen,budget,stamp))return 0;
+  before=p?*budget:0;timer53=r237_profile_begin53(p);
+  ok=r237_dispatch_task53(r,chosen,budget,stamp,p);
+  if(p){++p->dispatches;if(before>*budget)p->budget_spent+=(uint64_t)((int64_t)before-*budget);}
+  r237_profile_end53(p,GSC53_DISPATCH,timer53);
+  if(!ok)return 0;
   if(expired && expired())return 2;
  }
  return 0;
 }
+#include "gsc_vm_r237_dirty_drain54.inc"
 static int r237_drain_bucket(GscRuntime *r,int *budget){
- return r237_drain_bucket_slice(r,budget,NULL,NULL);
+ return r237_drain_bucket_slice53(r,budget,NULL,NULL,NULL);
 }
-static int r237_finish_operation(GscRuntime *r,int ok){
+static int r237_finish_operation53(GscRuntime *r,int ok,GscR237Profile53 *p){
+ uint64_t t;
  /* A genuine bootstrap operation may finish before the configured root is
   * born. UNBORN grants nothing and remains armable only by the actual root. */
  if(r->configured_precache_phase!=CONFIGURED_PRECACHE_UNBORN)configured_precache_close(r);
  r->execution_budget=NULL;r->executing_task=NULL;r->advancing=0;
  if(!ok||r->error[0])return 0;
- endon_collect_retired(r);return array_collect_safe_point(r);
+ t=r237_profile_begin53(p);endon_collect_retired(r);r237_profile_end53(p,GSC53_ENDON,t);
+ t=r237_profile_begin53(p);ok=array_collect_safe_point(r);r237_profile_end53(p,GSC53_ARRAY,t);return ok;
 }
+static int r237_finish_operation(GscRuntime *r,int ok){return r237_finish_operation53(r,ok,NULL);}
 /* GAME 1ED87 enters the cached map function synchronously. The ordinary
  * export7 frame runner later owns the other due/retained continuations. */
 static int r237_run_start_root(GscRuntime *r,uint64_t serial){
@@ -193,17 +224,18 @@ int gsc_r237_frame_begin(GscRuntime *r,int host_now,uint64_t *out_generation){
  r->r237_frame_budget=MAX_STEPS;r->r237_frame_generation++;*out_generation=r->r237_frame_generation;return 1;
 }
 static int r237_frame_valid(GscRuntime *r,uint64_t generation){
- return gsc_runtime_r237_frame_buckets_selected(r)&&r237_owner_current(r,r->r237_frame_time_root)&&r->started&&r->r237_frame_open&&generation&&
- generation==r->r237_frame_generation&&r237_bucket(r)>=0&&r237_bucket(r)<=r->r237_frame_target_ms&&
+ R237QueueView39 view;
+ return gsc_runtime_r237_frame_buckets_selected(r)&&r237_queue_view39(r,&view)&&view.stamp==r->r237_frame_time_root&&r->started&&r->r237_frame_open&&generation&&
+ generation==r->r237_frame_generation&&view.bucket>=0&&view.bucket<=r->r237_frame_target_ms&&
  r->r237_frame_target_ms==r->now_ms&&r->r237_frame_target_ms<=INT32_C(0xffffff);
 }
-int gsc_r237_frame_phase_slice(GscRuntime *r,uint64_t generation,int exclusive,int (*expired)(void)){
+static int r237_frame_phase_slice53(GscRuntime *r,uint64_t generation,int exclusive,int (*expired)(void),GscR237Profile53 *p){
  int ok=1,next;
  if(r&&r237_busy(r))return rfail(r,0,"reentrant R237 frame scheduler call");
  if((exclusive!=0 && exclusive!=1) || !r237_frame_valid(r,generation))return 0;
  r->advancing=1;r->execution_budget=&r->r237_frame_budget;
  while(!exclusive || r237_bucket(r)<r->r237_frame_target_ms){
-  ok=r237_drain_bucket_slice(r,&r->r237_frame_budget,expired,&next);
+  ok=r237_drain_bucket_slice53(r,&r->r237_frame_budget,expired,&next,p);
   if(ok==2){
    /* The selected Task has already suspended or retired. There is no active
     * stack, borrowed receiver, or array root to retain across the host call.
@@ -218,7 +250,14 @@ int gsc_r237_frame_phase_slice(GscRuntime *r,uint64_t generation,int exclusive,i
   if(!r237_bucket_set(r,next,r->r237_frame_time_root)){ok=0;break;}
  }
  if(ok && exclusive)r->r237_frame_open=0;
- return r237_finish_operation(r,ok);
+ return r237_finish_operation53(r,ok,p);
+}
+int gsc_r237_frame_phase_slice(GscRuntime *r,uint64_t generation,int exclusive,int (*expired)(void)){
+ return r237_frame_phase_slice53(r,generation,exclusive,expired,NULL);
+}
+int gsc_r237_frame_phase_profile53(GscRuntime *r,uint64_t generation,int exclusive,int (*expired)(void),GscR237Profile53 *p){
+ if(!p||!gsc_runtime_storage_separate(r,p,sizeof(*p))||!p->clock||!p->hz)return 0;
+ return r237_frame_phase_slice53(r,generation,exclusive,expired,p);
 }
 int gsc_r237_run_current_bucket(GscRuntime *r,uint64_t generation){
  return gsc_r237_frame_phase_slice(r,generation,0,NULL);

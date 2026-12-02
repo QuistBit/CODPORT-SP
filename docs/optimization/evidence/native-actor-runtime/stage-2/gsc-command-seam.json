@@ -1,0 +1,419 @@
+{
+  "control_file_sha256": "933a8276c3e3b5d55445d7af4efaa08bce8f88f0ce4d23e7fcf5924f7d55d32e",
+  "candidate_file_sha256": "869a77d804e5bc7718f766db90b8da1f964c821d2c99aba4d45a6ea13e1ce626",
+  "control_rows": 30358,
+  "candidate_rows": 30871,
+  "matched": 13549,
+  "candidate_routes": [
+    {
+      "direct": false,
+      "compatibility": "mounted",
+      "accepted": 1,
+      "count": 3
+    },
+    {
+      "direct": false,
+      "compatibility": "none",
+      "accepted": 1,
+      "count": 2264
+    },
+    {
+      "direct": false,
+      "compatibility": "specialized",
+      "accepted": 1,
+      "count": 21609
+    },
+    {
+      "direct": true,
+      "compatibility": "none",
+      "accepted": 1,
+      "count": 6995
+    }
+  ],
+  "accepted_by_candidate_route": {
+    "compatibility mounted": {
+      "matched": 3,
+      "control": {
+        "mean_ms": 0.06403333333333333,
+        "p50_ms": 0.0449,
+        "p95_ms": 0.1024,
+        "max_ms": 0.1024
+      },
+      "candidate": {
+        "mean_ms": 0.06083333333333333,
+        "p50_ms": 0.0414,
+        "p95_ms": 0.1034,
+        "max_ms": 0.1034
+      },
+      "median_paired_delta_ms": -0.0034000000000000002
+    },
+    "compatibility none": {
+      "matched": 961,
+      "control": {
+        "mean_ms": 0.18338106139438085,
+        "p50_ms": 0.1735,
+        "p95_ms": 0.2401,
+        "max_ms": 0.6585
+      },
+      "candidate": {
+        "mean_ms": 0.2076498439125911,
+        "p50_ms": 0.185,
+        "p95_ms": 0.2975,
+        "max_ms": 1.4734
+      },
+      "median_paired_delta_ms": 0.011800000000000005
+    },
+    "compatibility specialized": {
+      "matched": 9065,
+      "control": {
+        "mean_ms": 0.08556329840044116,
+        "p50_ms": 0.0749,
+        "p95_ms": 0.1394,
+        "max_ms": 1.0035
+      },
+      "candidate": {
+        "mean_ms": 0.08970143408714852,
+        "p50_ms": 0.078,
+        "p95_ms": 0.1496,
+        "max_ms": 1.0042
+      },
+      "median_paired_delta_ms": 0.0031000000000000055
+    },
+    "direct": {
+      "matched": 3520,
+      "control": {
+        "mean_ms": 0.1115362215909089,
+        "p50_ms": 0.10405,
+        "p95_ms": 0.1569,
+        "max_ms": 0.7056
+      },
+      "candidate": {
+        "mean_ms": 0.03855127840909098,
+        "p50_ms": 0.0259,
+        "p95_ms": 0.0853,
+        "max_ms": 0.7618
+      },
+      "median_paired_delta_ms": -0.0707
+    }
+  },
+  "direct_by_method": {
+    "1": {
+      "matched": 164,
+      "control": {
+        "mean_ms": 0.10569085365853659,
+        "p50_ms": 0.1009,
+        "p95_ms": 0.1303,
+        "max_ms": 0.1704
+      },
+      "candidate": {
+        "mean_ms": 0.05973841463414632,
+        "p50_ms": 0.0583,
+        "p95_ms": 0.0749,
+        "max_ms": 0.5347
+      },
+      "median_paired_delta_ms": -0.042300000000000004
+    },
+    "2": {
+      "matched": 2362,
+      "control": {
+        "mean_ms": 0.1041735393734125,
+        "p50_ms": 0.0969,
+        "p95_ms": 0.1412,
+        "max_ms": 0.7056
+      },
+      "candidate": {
+        "mean_ms": 0.02617146486028796,
+        "p50_ms": 0.0226,
+        "p95_ms": 0.0445,
+        "max_ms": 0.4815
+      },
+      "median_paired_delta_ms": -0.0725
+    },
+    "7": {
+      "matched": 53,
+      "control": {
+        "mean_ms": 0.13623584905660377,
+        "p50_ms": 0.1169,
+        "p95_ms": 0.2472,
+        "max_ms": 0.3401
+      },
+      "candidate": {
+        "mean_ms": 0.04424150943396227,
+        "p50_ms": 0.0387,
+        "p95_ms": 0.0693,
+        "max_ms": 0.0886
+      },
+      "median_paired_delta_ms": -0.0776
+    },
+    "12": {
+      "matched": 496,
+      "control": {
+        "mean_ms": 0.1357651209677419,
+        "p50_ms": 0.1301,
+        "p95_ms": 0.1765,
+        "max_ms": 0.6076
+      },
+      "candidate": {
+        "mean_ms": 0.0766153225806451,
+        "p50_ms": 0.0701,
+        "p95_ms": 0.1112,
+        "max_ms": 0.7618
+      },
+      "median_paired_delta_ms": -0.05645
+    },
+    "14": {
+      "matched": 445,
+      "control": {
+        "mean_ms": 0.12282314606741582,
+        "p50_ms": 0.1138,
+        "p95_ms": 0.167,
+        "max_ms": 0.5372
+      },
+      "candidate": {
+        "mean_ms": 0.05334921348314609,
+        "p50_ms": 0.0561,
+        "p95_ms": 0.0872,
+        "max_ms": 0.3855
+      },
+      "median_paired_delta_ms": -0.0693
+    }
+  },
+  "owners": [
+    {
+      "owner": 141,
+      "generation": 1,
+      "control_rows": 1088,
+      "candidate_rows": 1103,
+      "matched": 593,
+      "matched_accepted_direct": 477
+    },
+    {
+      "owner": 174,
+      "generation": 1,
+      "control_rows": 341,
+      "candidate_rows": 342,
+      "matched": 110,
+      "matched_accepted_direct": 0
+    },
+    {
+      "owner": 199,
+      "generation": 228,
+      "control_rows": 18195,
+      "candidate_rows": 18664,
+      "matched": 8104,
+      "matched_accepted_direct": 0
+    },
+    {
+      "owner": 208,
+      "generation": 1,
+      "control_rows": 3,
+      "candidate_rows": 3,
+      "matched": 3,
+      "matched_accepted_direct": 0
+    },
+    {
+      "owner": 220,
+      "generation": 1,
+      "control_rows": 1147,
+      "candidate_rows": 1023,
+      "matched": 545,
+      "matched_accepted_direct": 437
+    },
+    {
+      "owner": 221,
+      "generation": 1,
+      "control_rows": 1128,
+      "candidate_rows": 1140,
+      "matched": 551,
+      "matched_accepted_direct": 433
+    },
+    {
+      "owner": 222,
+      "generation": 1,
+      "control_rows": 1077,
+      "candidate_rows": 1091,
+      "matched": 635,
+      "matched_accepted_direct": 510
+    },
+    {
+      "owner": 223,
+      "generation": 1,
+      "control_rows": 2057,
+      "candidate_rows": 2080,
+      "matched": 851,
+      "matched_accepted_direct": 733
+    },
+    {
+      "owner": 224,
+      "generation": 1,
+      "control_rows": 1046,
+      "candidate_rows": 1159,
+      "matched": 582,
+      "matched_accepted_direct": 470
+    },
+    {
+      "owner": 225,
+      "generation": 1,
+      "control_rows": 1088,
+      "candidate_rows": 1100,
+      "matched": 581,
+      "matched_accepted_direct": 460
+    },
+    {
+      "owner": 233,
+      "generation": 2,
+      "control_rows": 258,
+      "candidate_rows": 218,
+      "matched": 46,
+      "matched_accepted_direct": 0
+    },
+    {
+      "owner": 233,
+      "generation": 3,
+      "control_rows": 202,
+      "candidate_rows": 226,
+      "matched": 104,
+      "matched_accepted_direct": 0
+    },
+    {
+      "owner": 233,
+      "generation": 4,
+      "control_rows": 194,
+      "candidate_rows": 258,
+      "matched": 100,
+      "matched_accepted_direct": 0
+    },
+    {
+      "owner": 233,
+      "generation": 5,
+      "control_rows": 226,
+      "candidate_rows": 194,
+      "matched": 86,
+      "matched_accepted_direct": 0
+    },
+    {
+      "owner": 233,
+      "generation": 10,
+      "control_rows": 258,
+      "candidate_rows": 0,
+      "matched": 0,
+      "matched_accepted_direct": 0
+    },
+    {
+      "owner": 233,
+      "generation": 11,
+      "control_rows": 242,
+      "candidate_rows": 218,
+      "matched": 60,
+      "matched_accepted_direct": 0
+    },
+    {
+      "owner": 233,
+      "generation": 12,
+      "control_rows": 218,
+      "candidate_rows": 234,
+      "matched": 127,
+      "matched_accepted_direct": 0
+    },
+    {
+      "owner": 233,
+      "generation": 13,
+      "control_rows": 0,
+      "candidate_rows": 218,
+      "matched": 0,
+      "matched_accepted_direct": 0
+    },
+    {
+      "owner": 240,
+      "generation": 1,
+      "control_rows": 194,
+      "candidate_rows": 250,
+      "matched": 97,
+      "matched_accepted_direct": 0
+    },
+    {
+      "owner": 240,
+      "generation": 2,
+      "control_rows": 242,
+      "candidate_rows": 186,
+      "matched": 39,
+      "matched_accepted_direct": 0
+    },
+    {
+      "owner": 240,
+      "generation": 3,
+      "control_rows": 226,
+      "candidate_rows": 234,
+      "matched": 67,
+      "matched_accepted_direct": 0
+    },
+    {
+      "owner": 240,
+      "generation": 4,
+      "control_rows": 250,
+      "candidate_rows": 194,
+      "matched": 108,
+      "matched_accepted_direct": 0
+    },
+    {
+      "owner": 240,
+      "generation": 11,
+      "control_rows": 242,
+      "candidate_rows": 266,
+      "matched": 53,
+      "matched_accepted_direct": 0
+    },
+    {
+      "owner": 240,
+      "generation": 12,
+      "control_rows": 186,
+      "candidate_rows": 194,
+      "matched": 107,
+      "matched_accepted_direct": 0
+    },
+    {
+      "owner": 240,
+      "generation": 13,
+      "control_rows": 0,
+      "candidate_rows": 34,
+      "matched": 0,
+      "matched_accepted_direct": 0
+    },
+    {
+      "owner": 248,
+      "generation": 1,
+      "control_rows": 0,
+      "candidate_rows": 242,
+      "matched": 0,
+      "matched_accepted_direct": 0
+    },
+    {
+      "owner": 278,
+      "generation": 1,
+      "control_rows": 250,
+      "candidate_rows": 0,
+      "matched": 0,
+      "matched_accepted_direct": 0
+    }
+  ],
+  "provenance": {
+    "control": {
+      "base": "owner-e1-r3",
+      "base_host_sha256": "661fbd12b84db8e0378082d431c19005e6286868b48a3db38919fe00f9e1d80f",
+      "direct_in_snapshot": false,
+      "qpc": "ActorGenericTransactionCore entry through return, before logging",
+      "game_sha256": "739b6f5f633449947b0709182ea5220619da83f9131bbc00ca9ca4e10112800e",
+      "full_console_sha256": "a1b4d2d6f543d39c9068e9a81d9854a7b91bf506243dc3d4b9f536afd90a0e97",
+      "route_exit_success": true
+    },
+    "candidate": {
+      "base": "native-stage2-final-02",
+      "base_host_sha256": "069232741b53f8a4b91475d3bb078b4cf05c66ce68606705e5e3cae64e96e50f",
+      "direct_in_snapshot": true,
+      "qpc": "ActorGenericTransactionCore entry through return, before logging",
+      "game_sha256": "3c680decbecfbc0f0f872541073bc967872fbe22ec512080ec05592877238346",
+      "full_console_sha256": "6c688f9ac0ecd8b26ef6d4505477f19e1541d09a45bba7061ea3b81702c13a32",
+      "route_exit_success": true
+    }
+  }
+}

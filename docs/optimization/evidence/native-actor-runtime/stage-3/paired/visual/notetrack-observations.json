@@ -1,0 +1,2310 @@
+{
+  "control": {
+    "samples": 1671,
+    "recipients": [
+      "141/1",
+      "174/1",
+      "220/1",
+      "221/1",
+      "222/1",
+      "223/1",
+      "224/1",
+      "225/1",
+      "233/12",
+      "233/13",
+      "233/14",
+      "233/15",
+      "233/2",
+      "233/3",
+      "233/4",
+      "233/5",
+      "240/1",
+      "240/10",
+      "240/11",
+      "240/12",
+      "240/2",
+      "240/3",
+      "240/4",
+      "240/5",
+      "257/2"
+    ],
+    "payloads": {
+      "footscrape": 41,
+      "end": 1046,
+      "finish": 18,
+      "footstep": 566
+    },
+    "dispositions": {
+      "1,1": 1437,
+      "1,0": 234
+    },
+    "same_recipient_tick_multiple": 0,
+    "same_tick_payload_order": {},
+    "raw_order_sha256": "ae4941c2c55bb94f3d5a6ca6ab0a91fad76e5358dee302233cf060178964e8c8"
+  },
+  "candidate": {
+    "samples": 1477,
+    "recipients": [
+      "141/1",
+      "174/1",
+      "220/1",
+      "221/1",
+      "222/1",
+      "223/1",
+      "224/1",
+      "225/1",
+      "233/10",
+      "233/2",
+      "233/3",
+      "233/4",
+      "233/5",
+      "233/8",
+      "233/9",
+      "240/1",
+      "240/11",
+      "240/12",
+      "240/2",
+      "240/3",
+      "240/4",
+      "278/3"
+    ],
+    "payloads": {
+      "end": 929,
+      "finish": 16,
+      "footscrape": 28,
+      "footstep": 504
+    },
+    "dispositions": {
+      "1,1": 1264,
+      "1,0": 213
+    },
+    "same_recipient_tick_multiple": 0,
+    "same_tick_payload_order": {},
+    "raw_order_sha256": "d78a6d9b60e30dbba34ce469ae2d1cb79492bb53c6f0eed73be06a67e8210630"
+  },
+  "route_groups_with_any_note": 146,
+  "route_groups_identical": 74,
+  "route_groups_identical_after_collapsing_immediate_exact_repeats": 99,
+  "steps_observed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+  ],
+  "groups": [
+    {
+      "owner": "141/1",
+      "step": 1,
+      "node": 1,
+      "control_count": 4,
+      "candidate_count": 4,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "141/1",
+      "step": 2,
+      "node": 3,
+      "control_count": 2,
+      "candidate_count": 1,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 1,
+      "first_control": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": null
+    },
+    {
+      "owner": "141/1",
+      "step": 3,
+      "node": 6,
+      "control_count": 3,
+      "candidate_count": 3,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "141/1",
+      "step": 4,
+      "node": 8,
+      "control_count": 1,
+      "candidate_count": 2,
+      "identical": false,
+      "identical_run_collapsed": true,
+      "common_prefix": 1,
+      "first_control": null,
+      "first_candidate": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "141/1",
+      "step": 5,
+      "node": 9,
+      "control_count": 2,
+      "candidate_count": 3,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 1,
+      "first_control": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": [
+        151,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "141/1",
+      "step": 6,
+      "node": 38,
+      "control_count": 1,
+      "candidate_count": 1,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "141/1",
+      "step": 8,
+      "node": 11,
+      "control_count": 3,
+      "candidate_count": 4,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 3,
+      "first_control": null,
+      "first_candidate": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "141/1",
+      "step": 9,
+      "node": 37,
+      "control_count": 2,
+      "candidate_count": 1,
+      "identical": false,
+      "identical_run_collapsed": true,
+      "common_prefix": 1,
+      "first_control": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": null
+    },
+    {
+      "owner": "141/1",
+      "step": 11,
+      "node": 13,
+      "control_count": 3,
+      "candidate_count": 4,
+      "identical": false,
+      "identical_run_collapsed": true,
+      "common_prefix": 1,
+      "first_control": [
+        151,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ],
+      "first_candidate": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "141/1",
+      "step": 12,
+      "node": 15,
+      "control_count": 2,
+      "candidate_count": 1,
+      "identical": false,
+      "identical_run_collapsed": true,
+      "common_prefix": 1,
+      "first_control": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": null
+    },
+    {
+      "owner": "141/1",
+      "step": 13,
+      "node": 17,
+      "control_count": 1,
+      "candidate_count": 2,
+      "identical": false,
+      "identical_run_collapsed": true,
+      "common_prefix": 1,
+      "first_control": null,
+      "first_candidate": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "141/1",
+      "step": 14,
+      "node": 20,
+      "control_count": 7,
+      "candidate_count": 7,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "141/1",
+      "step": 15,
+      "node": 22,
+      "control_count": 4,
+      "candidate_count": 4,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "141/1",
+      "step": 16,
+      "node": 25,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "141/1",
+      "step": 17,
+      "node": 26,
+      "control_count": 1,
+      "candidate_count": 1,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "141/1",
+      "step": 18,
+      "node": 27,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "141/1",
+      "step": 19,
+      "node": 28,
+      "control_count": 17,
+      "candidate_count": 18,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 17,
+      "first_control": null,
+      "first_candidate": [
+        164,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "141/1",
+      "step": 20,
+      "node": 29,
+      "control_count": 3,
+      "candidate_count": 4,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 1,
+      "first_control": [
+        164,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ],
+      "first_candidate": [
+        164,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "141/1",
+      "step": 21,
+      "node": 30,
+      "control_count": 15,
+      "candidate_count": 18,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 0,
+      "first_control": [
+        164,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ],
+      "first_candidate": [
+        164,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "141/1",
+      "step": 22,
+      "node": 34,
+      "control_count": 30,
+      "candidate_count": 34,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 0,
+      "first_control": [
+        164,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ],
+      "first_candidate": [
+        164,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "220/1",
+      "step": 1,
+      "node": 39,
+      "control_count": 4,
+      "candidate_count": 1,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 0,
+      "first_control": [
+        164,
+        "animdone",
+        "footstep",
+        1,
+        0
+      ],
+      "first_candidate": [
+        131,
+        "transAnimDone2",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "220/1",
+      "step": 2,
+      "node": 40,
+      "control_count": 2,
+      "candidate_count": 3,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 0,
+      "first_control": [
+        151,
+        "animdone",
+        "end",
+        1,
+        0
+      ],
+      "first_candidate": [
+        142,
+        "transAnimDone1",
+        "footstep",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "220/1",
+      "step": 3,
+      "node": 43,
+      "control_count": 3,
+      "candidate_count": 4,
+      "identical": false,
+      "identical_run_collapsed": true,
+      "common_prefix": 3,
+      "first_control": null,
+      "first_candidate": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "220/1",
+      "step": 4,
+      "node": 45,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "220/1",
+      "step": 5,
+      "node": 46,
+      "control_count": 4,
+      "candidate_count": 3,
+      "identical": false,
+      "identical_run_collapsed": true,
+      "common_prefix": 1,
+      "first_control": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": [
+        151,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "220/1",
+      "step": 6,
+      "node": 107,
+      "control_count": 1,
+      "candidate_count": 1,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "220/1",
+      "step": 7,
+      "node": 47,
+      "control_count": 1,
+      "candidate_count": 1,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "220/1",
+      "step": 8,
+      "node": 48,
+      "control_count": 3,
+      "candidate_count": 3,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "220/1",
+      "step": 9,
+      "node": 72,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "220/1",
+      "step": 11,
+      "node": 50,
+      "control_count": 4,
+      "candidate_count": 4,
+      "identical": false,
+      "identical_run_collapsed": true,
+      "common_prefix": 1,
+      "first_control": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": [
+        151,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "220/1",
+      "step": 12,
+      "node": 52,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "220/1",
+      "step": 13,
+      "node": 54,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "220/1",
+      "step": 14,
+      "node": 57,
+      "control_count": 7,
+      "candidate_count": 7,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "220/1",
+      "step": 15,
+      "node": 59,
+      "control_count": 4,
+      "candidate_count": 4,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "220/1",
+      "step": 16,
+      "node": 62,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "220/1",
+      "step": 17,
+      "node": 63,
+      "control_count": 1,
+      "candidate_count": 1,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "220/1",
+      "step": 18,
+      "node": 64,
+      "control_count": 2,
+      "candidate_count": 3,
+      "identical": false,
+      "identical_run_collapsed": true,
+      "common_prefix": 2,
+      "first_control": null,
+      "first_candidate": [
+        164,
+        "animdone",
+        "footstep",
+        1,
+        0
+      ]
+    },
+    {
+      "owner": "220/1",
+      "step": 19,
+      "node": 65,
+      "control_count": 18,
+      "candidate_count": 14,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 0,
+      "first_control": [
+        164,
+        "animdone",
+        "footstep",
+        1,
+        0
+      ],
+      "first_candidate": [
+        164,
+        "animdone",
+        "end",
+        1,
+        0
+      ]
+    },
+    {
+      "owner": "220/1",
+      "step": 20,
+      "node": 66,
+      "control_count": 3,
+      "candidate_count": 3,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "220/1",
+      "step": 21,
+      "node": 67,
+      "control_count": 19,
+      "candidate_count": 15,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 3,
+      "first_control": [
+        164,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ],
+      "first_candidate": [
+        164,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "220/1",
+      "step": 22,
+      "node": 71,
+      "control_count": 42,
+      "candidate_count": 30,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 0,
+      "first_control": [
+        164,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": [
+        164,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "221/1",
+      "step": 1,
+      "node": 73,
+      "control_count": 4,
+      "candidate_count": 5,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 4,
+      "first_control": null,
+      "first_candidate": [
+        151,
+        "animdone",
+        "end",
+        1,
+        0
+      ]
+    },
+    {
+      "owner": "221/1",
+      "step": 2,
+      "node": 74,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 0,
+      "first_control": [
+        151,
+        "animdone",
+        "end",
+        1,
+        0
+      ],
+      "first_candidate": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "221/1",
+      "step": 3,
+      "node": 77,
+      "control_count": 4,
+      "candidate_count": 4,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "221/1",
+      "step": 4,
+      "node": 79,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "221/1",
+      "step": 5,
+      "node": 80,
+      "control_count": 6,
+      "candidate_count": 4,
+      "identical": false,
+      "identical_run_collapsed": true,
+      "common_prefix": 3,
+      "first_control": [
+        151,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ],
+      "first_candidate": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "221/1",
+      "step": 6,
+      "node": 108,
+      "control_count": 1,
+      "candidate_count": 1,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "221/1",
+      "step": 7,
+      "node": 81,
+      "control_count": 1,
+      "candidate_count": 1,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "221/1",
+      "step": 8,
+      "node": 82,
+      "control_count": 4,
+      "candidate_count": 2,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 2,
+      "first_control": [
+        151,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ],
+      "first_candidate": null
+    },
+    {
+      "owner": "221/1",
+      "step": 9,
+      "node": 106,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "221/1",
+      "step": 11,
+      "node": 84,
+      "control_count": 5,
+      "candidate_count": 3,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 2,
+      "first_control": [
+        151,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ],
+      "first_candidate": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "221/1",
+      "step": 12,
+      "node": 86,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "221/1",
+      "step": 13,
+      "node": 88,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "221/1",
+      "step": 14,
+      "node": 91,
+      "control_count": 8,
+      "candidate_count": 7,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 0,
+      "first_control": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": [
+        229,
+        "transAnimDone2",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "221/1",
+      "step": 15,
+      "node": 93,
+      "control_count": 4,
+      "candidate_count": 4,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "221/1",
+      "step": 16,
+      "node": 96,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "221/1",
+      "step": 17,
+      "node": 97,
+      "control_count": 1,
+      "candidate_count": 1,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "221/1",
+      "step": 18,
+      "node": 98,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "221/1",
+      "step": 19,
+      "node": 99,
+      "control_count": 17,
+      "candidate_count": 12,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 12,
+      "first_control": [
+        164,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ],
+      "first_candidate": null
+    },
+    {
+      "owner": "221/1",
+      "step": 20,
+      "node": 100,
+      "control_count": 3,
+      "candidate_count": 3,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 1,
+      "first_control": [
+        164,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ],
+      "first_candidate": [
+        164,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "221/1",
+      "step": 21,
+      "node": 101,
+      "control_count": 20,
+      "candidate_count": 14,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 1,
+      "first_control": [
+        164,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ],
+      "first_candidate": [
+        164,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "221/1",
+      "step": 22,
+      "node": 105,
+      "control_count": 38,
+      "candidate_count": 22,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 0,
+      "first_control": [
+        164,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": [
+        164,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "222/1",
+      "step": 1,
+      "node": 73,
+      "control_count": 5,
+      "candidate_count": 5,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "222/1",
+      "step": 2,
+      "node": 74,
+      "control_count": 1,
+      "candidate_count": 1,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "222/1",
+      "step": 3,
+      "node": 77,
+      "control_count": 3,
+      "candidate_count": 4,
+      "identical": false,
+      "identical_run_collapsed": true,
+      "common_prefix": 3,
+      "first_control": null,
+      "first_candidate": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "222/1",
+      "step": 4,
+      "node": 79,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "222/1",
+      "step": 5,
+      "node": 80,
+      "control_count": 3,
+      "candidate_count": 4,
+      "identical": false,
+      "identical_run_collapsed": true,
+      "common_prefix": 1,
+      "first_control": [
+        151,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ],
+      "first_candidate": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "222/1",
+      "step": 6,
+      "node": 108,
+      "control_count": 2,
+      "candidate_count": 1,
+      "identical": false,
+      "identical_run_collapsed": true,
+      "common_prefix": 1,
+      "first_control": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": null
+    },
+    {
+      "owner": "222/1",
+      "step": 8,
+      "node": 82,
+      "control_count": 3,
+      "candidate_count": 3,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 1,
+      "first_control": [
+        151,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ],
+      "first_candidate": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "222/1",
+      "step": 9,
+      "node": 106,
+      "control_count": 2,
+      "candidate_count": 1,
+      "identical": false,
+      "identical_run_collapsed": true,
+      "common_prefix": 1,
+      "first_control": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": null
+    },
+    {
+      "owner": "222/1",
+      "step": 11,
+      "node": 84,
+      "control_count": 2,
+      "candidate_count": 4,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 2,
+      "first_control": null,
+      "first_candidate": [
+        151,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "222/1",
+      "step": 12,
+      "node": 86,
+      "control_count": 2,
+      "candidate_count": 1,
+      "identical": false,
+      "identical_run_collapsed": true,
+      "common_prefix": 1,
+      "first_control": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": null
+    },
+    {
+      "owner": "222/1",
+      "step": 13,
+      "node": 88,
+      "control_count": 2,
+      "candidate_count": 3,
+      "identical": false,
+      "identical_run_collapsed": true,
+      "common_prefix": 2,
+      "first_control": null,
+      "first_candidate": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "222/1",
+      "step": 14,
+      "node": 91,
+      "control_count": 7,
+      "candidate_count": 8,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 0,
+      "first_control": [
+        229,
+        "transAnimDone2",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "222/1",
+      "step": 15,
+      "node": 93,
+      "control_count": 4,
+      "candidate_count": 4,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "222/1",
+      "step": 16,
+      "node": 96,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "222/1",
+      "step": 17,
+      "node": 97,
+      "control_count": 1,
+      "candidate_count": 1,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "222/1",
+      "step": 18,
+      "node": 98,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "222/1",
+      "step": 19,
+      "node": 99,
+      "control_count": 15,
+      "candidate_count": 14,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 14,
+      "first_control": [
+        164,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ],
+      "first_candidate": null
+    },
+    {
+      "owner": "222/1",
+      "step": 20,
+      "node": 100,
+      "control_count": 3,
+      "candidate_count": 3,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 1,
+      "first_control": [
+        164,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": [
+        164,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "222/1",
+      "step": 21,
+      "node": 101,
+      "control_count": 19,
+      "candidate_count": 16,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 0,
+      "first_control": [
+        164,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": [
+        164,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "222/1",
+      "step": 22,
+      "node": 105,
+      "control_count": 32,
+      "candidate_count": 22,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 0,
+      "first_control": [
+        151,
+        "animdone",
+        "end",
+        1,
+        0
+      ],
+      "first_candidate": [
+        164,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "223/1",
+      "step": 1,
+      "node": 117,
+      "control_count": 5,
+      "candidate_count": 5,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "223/1",
+      "step": 2,
+      "node": 118,
+      "control_count": 1,
+      "candidate_count": 1,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "223/1",
+      "step": 3,
+      "node": 119,
+      "control_count": 4,
+      "candidate_count": 4,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "223/1",
+      "step": 4,
+      "node": 120,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "223/1",
+      "step": 5,
+      "node": 121,
+      "control_count": 4,
+      "candidate_count": 3,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 1,
+      "first_control": [
+        151,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ],
+      "first_candidate": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "223/1",
+      "step": 6,
+      "node": 137,
+      "control_count": 1,
+      "candidate_count": 1,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "223/1",
+      "step": 7,
+      "node": 122,
+      "control_count": 0,
+      "candidate_count": 1,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 0,
+      "first_control": null,
+      "first_candidate": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "223/1",
+      "step": 8,
+      "node": 123,
+      "control_count": 4,
+      "candidate_count": 4,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 0,
+      "first_control": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": [
+        151,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "223/1",
+      "step": 9,
+      "node": 136,
+      "control_count": 2,
+      "candidate_count": 1,
+      "identical": false,
+      "identical_run_collapsed": true,
+      "common_prefix": 1,
+      "first_control": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": null
+    },
+    {
+      "owner": "223/1",
+      "step": 10,
+      "node": 124,
+      "control_count": 0,
+      "candidate_count": 1,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 0,
+      "first_control": null,
+      "first_candidate": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "223/1",
+      "step": 11,
+      "node": 125,
+      "control_count": 4,
+      "candidate_count": 4,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 0,
+      "first_control": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": [
+        151,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "223/1",
+      "step": 12,
+      "node": 126,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "223/1",
+      "step": 13,
+      "node": 127,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "223/1",
+      "step": 14,
+      "node": 128,
+      "control_count": 8,
+      "candidate_count": 7,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 0,
+      "first_control": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": [
+        229,
+        "transAnimDone2",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "223/1",
+      "step": 15,
+      "node": 129,
+      "control_count": 4,
+      "candidate_count": 4,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "223/1",
+      "step": 16,
+      "node": 130,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "223/1",
+      "step": 17,
+      "node": 138,
+      "control_count": 1,
+      "candidate_count": 1,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "223/1",
+      "step": 18,
+      "node": 131,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "223/1",
+      "step": 19,
+      "node": 132,
+      "control_count": 18,
+      "candidate_count": 18,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "223/1",
+      "step": 20,
+      "node": 133,
+      "control_count": 4,
+      "candidate_count": 5,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 4,
+      "first_control": null,
+      "first_candidate": [
+        164,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "223/1",
+      "step": 21,
+      "node": 134,
+      "control_count": 20,
+      "candidate_count": 19,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 0,
+      "first_control": [
+        164,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": [
+        164,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "223/1",
+      "step": 22,
+      "node": 135,
+      "control_count": 44,
+      "candidate_count": 33,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 0,
+      "first_control": [
+        164,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ],
+      "first_candidate": [
+        164,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "224/1",
+      "step": 1,
+      "node": 1,
+      "control_count": 5,
+      "candidate_count": 5,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "224/1",
+      "step": 2,
+      "node": 3,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "224/1",
+      "step": 3,
+      "node": 6,
+      "control_count": 4,
+      "candidate_count": 4,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "224/1",
+      "step": 4,
+      "node": 8,
+      "control_count": 3,
+      "candidate_count": 3,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "224/1",
+      "step": 5,
+      "node": 9,
+      "control_count": 4,
+      "candidate_count": 4,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 0,
+      "first_control": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": [
+        151,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "224/1",
+      "step": 6,
+      "node": 38,
+      "control_count": 1,
+      "candidate_count": 1,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "224/1",
+      "step": 7,
+      "node": 10,
+      "control_count": 1,
+      "candidate_count": 1,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "224/1",
+      "step": 8,
+      "node": 11,
+      "control_count": 4,
+      "candidate_count": 4,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 0,
+      "first_control": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": [
+        151,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "224/1",
+      "step": 9,
+      "node": 37,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "224/1",
+      "step": 11,
+      "node": 13,
+      "control_count": 6,
+      "candidate_count": 5,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 1,
+      "first_control": [
+        151,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ],
+      "first_candidate": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "224/1",
+      "step": 12,
+      "node": 15,
+      "control_count": 2,
+      "candidate_count": 3,
+      "identical": false,
+      "identical_run_collapsed": true,
+      "common_prefix": 2,
+      "first_control": null,
+      "first_candidate": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "224/1",
+      "step": 13,
+      "node": 17,
+      "control_count": 4,
+      "candidate_count": 3,
+      "identical": false,
+      "identical_run_collapsed": true,
+      "common_prefix": 3,
+      "first_control": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": null
+    },
+    {
+      "owner": "224/1",
+      "step": 14,
+      "node": 20,
+      "control_count": 7,
+      "candidate_count": 7,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "224/1",
+      "step": 15,
+      "node": 22,
+      "control_count": 4,
+      "candidate_count": 4,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "224/1",
+      "step": 16,
+      "node": 25,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "224/1",
+      "step": 17,
+      "node": 26,
+      "control_count": 1,
+      "candidate_count": 1,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "224/1",
+      "step": 18,
+      "node": 27,
+      "control_count": 3,
+      "candidate_count": 3,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "224/1",
+      "step": 19,
+      "node": 28,
+      "control_count": 18,
+      "candidate_count": 18,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "224/1",
+      "step": 20,
+      "node": 29,
+      "control_count": 4,
+      "candidate_count": 4,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "224/1",
+      "step": 21,
+      "node": 30,
+      "control_count": 17,
+      "candidate_count": 17,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "224/1",
+      "step": 22,
+      "node": 34,
+      "control_count": 42,
+      "candidate_count": 32,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 5,
+      "first_control": [
+        164,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": [
+        164,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "225/1",
+      "step": 1,
+      "node": 39,
+      "control_count": 5,
+      "candidate_count": 5,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "225/1",
+      "step": 2,
+      "node": 40,
+      "control_count": 2,
+      "candidate_count": 1,
+      "identical": false,
+      "identical_run_collapsed": true,
+      "common_prefix": 1,
+      "first_control": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": null
+    },
+    {
+      "owner": "225/1",
+      "step": 3,
+      "node": 43,
+      "control_count": 2,
+      "candidate_count": 3,
+      "identical": false,
+      "identical_run_collapsed": true,
+      "common_prefix": 2,
+      "first_control": null,
+      "first_candidate": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "225/1",
+      "step": 4,
+      "node": 45,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "225/1",
+      "step": 5,
+      "node": 46,
+      "control_count": 2,
+      "candidate_count": 4,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 2,
+      "first_control": null,
+      "first_candidate": [
+        151,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "225/1",
+      "step": 6,
+      "node": 107,
+      "control_count": 1,
+      "candidate_count": 1,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "225/1",
+      "step": 8,
+      "node": 48,
+      "control_count": 3,
+      "candidate_count": 3,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 0,
+      "first_control": [
+        151,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ],
+      "first_candidate": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "225/1",
+      "step": 9,
+      "node": 72,
+      "control_count": 1,
+      "candidate_count": 2,
+      "identical": false,
+      "identical_run_collapsed": true,
+      "common_prefix": 1,
+      "first_control": null,
+      "first_candidate": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "225/1",
+      "step": 10,
+      "node": 49,
+      "control_count": 1,
+      "candidate_count": 0,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 0,
+      "first_control": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": null
+    },
+    {
+      "owner": "225/1",
+      "step": 11,
+      "node": 50,
+      "control_count": 3,
+      "candidate_count": 3,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "225/1",
+      "step": 12,
+      "node": 52,
+      "control_count": 1,
+      "candidate_count": 2,
+      "identical": false,
+      "identical_run_collapsed": true,
+      "common_prefix": 1,
+      "first_control": null,
+      "first_candidate": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "225/1",
+      "step": 13,
+      "node": 54,
+      "control_count": 2,
+      "candidate_count": 3,
+      "identical": false,
+      "identical_run_collapsed": true,
+      "common_prefix": 2,
+      "first_control": null,
+      "first_candidate": [
+        151,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "225/1",
+      "step": 14,
+      "node": 57,
+      "control_count": 7,
+      "candidate_count": 7,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "225/1",
+      "step": 15,
+      "node": 59,
+      "control_count": 4,
+      "candidate_count": 4,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "225/1",
+      "step": 16,
+      "node": 62,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "225/1",
+      "step": 17,
+      "node": 63,
+      "control_count": 1,
+      "candidate_count": 1,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "225/1",
+      "step": 18,
+      "node": 64,
+      "control_count": 2,
+      "candidate_count": 2,
+      "identical": true,
+      "identical_run_collapsed": true
+    },
+    {
+      "owner": "225/1",
+      "step": 19,
+      "node": 65,
+      "control_count": 15,
+      "candidate_count": 16,
+      "identical": false,
+      "identical_run_collapsed": true,
+      "common_prefix": 15,
+      "first_control": null,
+      "first_candidate": [
+        164,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "225/1",
+      "step": 20,
+      "node": 66,
+      "control_count": 2,
+      "candidate_count": 3,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 0,
+      "first_control": [
+        164,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ],
+      "first_candidate": [
+        164,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "225/1",
+      "step": 21,
+      "node": 67,
+      "control_count": 16,
+      "candidate_count": 16,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 0,
+      "first_control": [
+        164,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ],
+      "first_candidate": [
+        164,
+        "runanim",
+        "end",
+        1,
+        1
+      ]
+    },
+    {
+      "owner": "225/1",
+      "step": 22,
+      "node": 71,
+      "control_count": 35,
+      "candidate_count": 33,
+      "identical": false,
+      "identical_run_collapsed": false,
+      "common_prefix": 4,
+      "first_control": [
+        164,
+        "runanim",
+        "end",
+        1,
+        1
+      ],
+      "first_candidate": [
+        164,
+        "runanim",
+        "footstep",
+        1,
+        1
+      ]
+    }
+  ]
+}

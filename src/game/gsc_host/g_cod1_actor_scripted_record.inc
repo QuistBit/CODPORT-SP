@@ -49,7 +49,7 @@ static int ActorNormalLeafSample(unsigned source,unsigned native,const c1atl14No
  return C1ARC14_Current(bank,1,&node,1,0,out);
 }
 static int ActorNormalNativeOrdinal(unsigned source,unsigned*out){
- C1ActorCurrentRoot*map;int ok=0;if(!out||source>=C1GA_COUNT)return 0;
+ C1ActorRootOrderScratch*map;int ok=0;if(!out||source>=C1GA_COUNT)return 0;
  map=calloc(1,sizeof(*map));if(!map)return 0;
  if(ActorCurrentRootOrder(map)){*out=map->order[source];ok=1;}free(map);return ok;
 }
@@ -105,7 +105,7 @@ static int ActorNormalConstruct(C1NormalOperation*o){
   /* Actual three Look bindings are taken from the live owner. A different
    * tree/role binding remains held; no initial-default yaw is substituted. */
   unsigned s=look.nodes[0],l=look.nodes[1],rr=look.nodes[2];
-  G_Printf("[Foley start] owned Look bindings %u %u %u\n",s,l,rr);
+  if(g_debugMove.integer)G_Printf("[Foley start] owned Look bindings %u %u %u\n",s,l,rr);
   if(s!=4||l!=2040||rr!=2059||strcmp(cod1GenericNames[s].name,"look_straight")||
      strcmp(cod1GenericNames[l].name,"look_left")||strcmp(cod1GenericNames[rr].name,"look_right")){G_Printf("[Foley start] rejected at record.inc line 104\n");return 0;}
   straight=r->nodes[s].currentWeight;left=r->nodes[l].currentWeight;right=r->nodes[rr].currentWeight;
@@ -133,7 +133,7 @@ static int ActorNormalConstruct(C1NormalOperation*o){
 static int ActorNormalStart(void*u,const GscActorScriptedPrefixRequest*input,char*error,size_t cap,
  int(*current)(void*),void*ctx){
  C1NormalOperation*o=&cod1NormalOperation;cod1ActorLease_t l;C1NormalRecord*record=NULL;GscEntityRef owner;int ok=0;(void)u;
- G_Printf("[Foley start] entered GAME at tick=%d\n",level.time);
+ if(g_debugMove.integer)G_Printf("[Foley start] entered GAME at tick=%d\n",level.time);
  if(!ActorControllerAnimationMutationAllowed()||!ActorControllerForeignMutationAllowed()){G_Printf("[Foley start] rejected at record.inc line 130\n");return 0;}
  if(o->busy){o->cancelled=1;{G_Printf("[Foley start] rejected at record.inc line 131\n");return 0;}}
  if(!input||!current||!ActorGoalBuffers(input,sizeof(*input),NULL,0,error,cap)||
@@ -152,7 +152,7 @@ static int ActorNormalStart(void*u,const GscActorScriptedPrefixRequest*input,cha
    * allocation remains exact; the same exclusive aux owner now owns the heap. */
  cod1NormalRecords[l.actorIndex]=record;record=NULL;
  cod1Actors[l.actorIndex].scriptedAux.record=FRESH_AUX_OWNED;
- G_Printf("[Foley start] committed normal body actor=%u clip=%u tick=%d goal=%g token=%u\n",owner.slot,o->q.animation.ordinal,o->q.now_ms,cod1GenericActors[l.actorIndex].nodes[o->q.animation.ordinal].goalWeight,cod1GenericActors[l.actorIndex].notify->flags[o->q.animation.ordinal].token);
+ if(g_debugMove.integer)G_Printf("[Foley start] committed normal body actor=%u clip=%u tick=%d goal=%g token=%u\n",owner.slot,o->q.animation.ordinal,o->q.now_ms,cod1GenericActors[l.actorIndex].nodes[o->q.animation.ordinal].goalWeight,cod1GenericActors[l.actorIndex].notify->flags[o->q.animation.ordinal].token);
  cod1Actors[l.actorIndex].scriptedAux.prefix=FRESH_PREFIX_UNUSED;
  ++cod1Actors[l.actorIndex].scriptedAux.revision;ok=1;
 done:
@@ -213,17 +213,17 @@ int G_Cod1ActorScriptedRecordUpdate(const GscEntityRef*input,int now,int*outPres
   ++cod1Actors[lease.actorIndex].scriptedAux.revision;*outPresent=0;ok=1;goto done;
  }
  if(!ActorControllerProviderArmFrame(C1CP_RECORD_UPDATE,&owner,now,ActorNormalUpdateCurrent,u))goto done;
- c=ActorFaceFrameEnter(&owner,now,ActorNormalUpdateCurrent,u);if(!c)goto done;
+ c=ActorFaceFrameRead(&owner,now,ActorNormalUpdateCurrent,u);if(!c)goto done;
  next=u->before;clip=next.value.clip;
  if(clip>=C1GA_COUNT||next.value.mode||!next.present||c->frame.count||
     c->saved.tick!=now||c->saved.runtime!=next.runtime||c->saved.catalog!=next.catalog||
-    !(c->stage.nodes[clip].goalWeight>0)||
-    !ActorNormalLeafSample(clip,next.clipNative,c->stage.nodes+clip,&sample))goto done;
+    !(c->tree->nodes[clip].goalWeight>0)||
+    !ActorNormalLeafSample(clip,next.clipNative,c->tree->nodes+clip,&sample))goto done;
  memcpy(&rate,&u->rateBits,4);
  if(!C1ASR14_UpdatePose(&next.value,sample.q2,sample.translation,rate,&pose))goto done;
  if(!next.value.firstUpdate)next.value.firstUpdate=1;
  else{
-  const c1atl14Node_t*n=c->stage.nodes+clip;
+  const c1atl14Node_t*n=c->tree->nodes+clip;
   /* Constructor109 is the actual allocating writer in this selected complete
    * preallocated tree; retained lease + positive GOAL preserve known slot.
    * A cleared/unknown slot is refused above, never inferred from record heap
@@ -234,11 +234,13 @@ int G_Cod1ActorScriptedRecordUpdate(const GscEntityRef*input,int now,int*outPres
   if(finished){
    /*431B0: real109 retains selected leaf goal1/.2/rate1, removes notify,
     * does not force restart; native record packed clip becomes zero. */
-   if(!C1AGT14_SetAnim(cod1GenericDefinitions,c->stage.nodes,C1GA_COUNT,clip,1,.2f,1,0))goto done;
+   if(!ActorFaceFrameStage(c)||!C1AGT14_SetAnim(cod1GenericDefinitions,c->stage.nodes,C1GA_COUNT,clip,1,.2f,1,0))goto done;
    ActorGenericNamedCancelSubtree(&c->stage,clip);next.value.clip=0;
   }
  }
- if(next.revision==UINT64_MAX||!ActorFaceFrameCommit(c,&c->frame))goto done;
+ if(next.revision==UINT64_MAX)goto done;
+ if(c->stage.nodes){if(!ActorFaceFrameCommit(c,&c->frame))goto done;}
+ else if(!ActorFaceFrameCommitMetadata(c,&c->frame))goto done;
  ++next.revision;next.updated=now;*u->live=next;
  /* Native13590 writes entity E0/EC only. Trajectories, velocity, spatial
   * links and publication belong to their later real pipeline, not this step. */

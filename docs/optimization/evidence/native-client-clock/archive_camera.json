@@ -1,0 +1,2857 @@
+{
+  "retail-input": {
+    "boundary": "external refdef reads",
+    "state_source": "snapshot A",
+    "phases": {
+      "still": {
+        "routine_pairs": 287,
+        "long_pairs": 1,
+        "wall_ms": {
+          "n": 287,
+          "min": 4.3663,
+          "p05": 14.012,
+          "p50": 15.9024,
+          "p95": 18.01615,
+          "p99": 18.8741,
+          "max": 23.4726
+        },
+        "yaw_deg_s": {
+          "n": 287,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "yaw_rate_change_deg_s": {
+          "n": 285,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "horizontal_units_s": {
+          "n": 287,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "horizontal_rate_change_units_s": {
+          "n": 285,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "stationary_yaw_pairs": 287,
+        "stationary_camera_pairs": 287,
+        "changed_cmd_with_stationary_yaw": null,
+        "delta_clocks": {
+          "cg_ms": {
+            "distribution": {
+              "n": 287,
+              "min": 16,
+              "p05": 16,
+              "p50": 16,
+              "p95": 16,
+              "p99": 17,
+              "max": 142
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "ps_ms": {
+            "distribution": {
+              "n": 287,
+              "min": 0,
+              "p05": 0,
+              "p50": 0,
+              "p95": 49,
+              "p99": 64,
+              "max": 164
+            },
+            "repeated": 193,
+            "regressed": 0
+          },
+          "snap_a_ms": {
+            "distribution": {
+              "n": 287,
+              "min": 0,
+              "p05": 0,
+              "p50": 0,
+              "p95": 50,
+              "p99": 50,
+              "max": 150
+            },
+            "repeated": 193,
+            "regressed": 0
+          },
+          "snap_b_ms": {
+            "distribution": {
+              "n": 287,
+              "min": 0,
+              "p05": 0,
+              "p50": 0,
+              "p95": 50,
+              "p99": 50,
+              "max": 150
+            },
+            "repeated": 193,
+            "regressed": 0
+          }
+        },
+        "clock_offsets": {
+          "cg_minus_ps_ms": {
+            "n": 287,
+            "min": 80,
+            "p05": 80,
+            "p50": 96,
+            "p95": 129,
+            "p99": 222,
+            "max": 238
+          },
+          "cg_minus_snap_a_ms": {
+            "n": 287,
+            "min": 0,
+            "p05": 2,
+            "p50": 25,
+            "p95": 48,
+            "p99": 49,
+            "max": 134
+          },
+          "cg_minus_snap_b_ms": {
+            "n": 287,
+            "min": -50,
+            "p05": -48,
+            "p50": -25,
+            "p95": -3,
+            "p99": -1,
+            "max": -1
+          }
+        },
+        "yaw_change_at_next_frame_by_snapshot_transition": {
+          "a_held": {
+            "n": 193,
+            "min": 0.0,
+            "p05": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "a_changed": {
+            "n": 94,
+            "min": 0.0,
+            "p05": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          }
+        }
+      },
+      "turn": {
+        "routine_pairs": 329,
+        "long_pairs": 0,
+        "wall_ms": {
+          "n": 329,
+          "min": 12.58895,
+          "p05": 14.7164,
+          "p50": 15.85645,
+          "p95": 17.8931,
+          "p99": 18.41455,
+          "max": 18.5742
+        },
+        "yaw_deg_s": {
+          "n": 329,
+          "min": 30.128844,
+          "p05": 31.444125,
+          "p50": 35.413652,
+          "p95": 38.852807,
+          "p99": 41.207742,
+          "max": 44.507356
+        },
+        "yaw_rate_change_deg_s": {
+          "n": 328,
+          "min": 0.030956,
+          "p05": 0.247855,
+          "p50": 3.173512,
+          "p95": 7.522569,
+          "p99": 11.801894,
+          "max": 13.209302
+        },
+        "horizontal_units_s": {
+          "n": 329,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "horizontal_rate_change_units_s": {
+          "n": 328,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "stationary_yaw_pairs": 0,
+        "stationary_camera_pairs": 329,
+        "changed_cmd_with_stationary_yaw": null,
+        "delta_clocks": {
+          "cg_ms": {
+            "distribution": {
+              "n": 329,
+              "min": 16,
+              "p05": 16,
+              "p50": 16,
+              "p95": 17,
+              "p99": 17,
+              "max": 17
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "ps_ms": {
+            "distribution": {
+              "n": 329,
+              "min": 0,
+              "p05": 0,
+              "p50": 0,
+              "p95": 49,
+              "p99": 64,
+              "max": 65
+            },
+            "repeated": 223,
+            "regressed": 0
+          },
+          "snap_a_ms": {
+            "distribution": {
+              "n": 329,
+              "min": 0,
+              "p05": 0,
+              "p50": 0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 223,
+            "regressed": 0
+          },
+          "snap_b_ms": {
+            "distribution": {
+              "n": 329,
+              "min": 0,
+              "p05": 0,
+              "p50": 0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 223,
+            "regressed": 0
+          }
+        },
+        "clock_offsets": {
+          "cg_minus_ps_ms": {
+            "n": 329,
+            "min": 80,
+            "p05": 80,
+            "p50": 96,
+            "p95": 128,
+            "p99": 129,
+            "max": 130
+          },
+          "cg_minus_snap_a_ms": {
+            "n": 329,
+            "min": 0,
+            "p05": 2,
+            "p50": 25,
+            "p95": 47,
+            "p99": 49,
+            "max": 49
+          },
+          "cg_minus_snap_b_ms": {
+            "n": 329,
+            "min": -50,
+            "p05": -48,
+            "p50": -25,
+            "p95": -3,
+            "p99": -1,
+            "max": -1
+          }
+        },
+        "yaw_change_at_next_frame_by_snapshot_transition": {
+          "a_held": {
+            "n": 223,
+            "min": 0.0,
+            "p05": 0.09618,
+            "p50": 1.563523,
+            "p95": 4.227354,
+            "p99": 7.25211,
+            "max": 9.171408
+          },
+          "a_changed": {
+            "n": 106,
+            "min": 0.012638,
+            "p05": 0.145972,
+            "p50": 1.416979,
+            "p95": 4.518076,
+            "p99": 5.518534,
+            "max": 5.560364
+          }
+        }
+      },
+      "walk": {
+        "routine_pairs": 174,
+        "long_pairs": 0,
+        "wall_ms": {
+          "n": 174,
+          "min": 10.97915,
+          "p05": 14.7219,
+          "p50": 15.82525,
+          "p95": 17.7869,
+          "p99": 18.99955,
+          "max": 20.37485
+        },
+        "yaw_deg_s": {
+          "n": 174,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "yaw_rate_change_deg_s": {
+          "n": 173,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "horizontal_units_s": {
+          "n": 174,
+          "min": 6.604438,
+          "p05": 6.815941,
+          "p50": 174.97745,
+          "p95": 205.197047,
+          "p99": 227.624786,
+          "max": 276.120534
+        },
+        "horizontal_rate_change_units_s": {
+          "n": 173,
+          "min": 0.022364,
+          "p05": 0.158333,
+          "p50": 4.189647,
+          "p95": 34.385699,
+          "p99": 118.511115,
+          "max": 126.924199
+        },
+        "stationary_yaw_pairs": 174,
+        "stationary_camera_pairs": 0,
+        "changed_cmd_with_stationary_yaw": null,
+        "delta_clocks": {
+          "cg_ms": {
+            "distribution": {
+              "n": 174,
+              "min": 16,
+              "p05": 16,
+              "p50": 16.0,
+              "p95": 17,
+              "p99": 17,
+              "max": 17
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "ps_ms": {
+            "distribution": {
+              "n": 174,
+              "min": 0,
+              "p05": 0,
+              "p50": 0.0,
+              "p95": 49,
+              "p99": 64,
+              "max": 65
+            },
+            "repeated": 118,
+            "regressed": 0
+          },
+          "snap_a_ms": {
+            "distribution": {
+              "n": 174,
+              "min": 0,
+              "p05": 0,
+              "p50": 0.0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 118,
+            "regressed": 0
+          },
+          "snap_b_ms": {
+            "distribution": {
+              "n": 174,
+              "min": 0,
+              "p05": 0,
+              "p50": 0.0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 118,
+            "regressed": 0
+          }
+        },
+        "clock_offsets": {
+          "cg_minus_ps_ms": {
+            "n": 174,
+            "min": 80,
+            "p05": 80,
+            "p50": 97.0,
+            "p95": 128,
+            "p99": 129,
+            "max": 130
+          },
+          "cg_minus_snap_a_ms": {
+            "n": 174,
+            "min": 0,
+            "p05": 2,
+            "p50": 25.0,
+            "p95": 47,
+            "p99": 49,
+            "max": 49
+          },
+          "cg_minus_snap_b_ms": {
+            "n": 174,
+            "min": -50,
+            "p05": -48,
+            "p50": -25.0,
+            "p95": -3,
+            "p99": -1,
+            "max": -1
+          }
+        },
+        "yaw_change_at_next_frame_by_snapshot_transition": {
+          "a_held": {
+            "n": 118,
+            "min": 0.0,
+            "p05": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "a_changed": {
+            "n": 56,
+            "min": 0.0,
+            "p05": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          }
+        }
+      },
+      "walk_turn": {
+        "routine_pairs": 112,
+        "long_pairs": 0,
+        "wall_ms": {
+          "n": 112,
+          "min": 13.432,
+          "p05": 14.65635,
+          "p50": 15.7483,
+          "p95": 17.716,
+          "p99": 18.2286,
+          "max": 18.8987
+        },
+        "yaw_deg_s": {
+          "n": 112,
+          "min": 29.647958,
+          "p05": 31.627232,
+          "p50": 35.698796,
+          "p95": 38.808026,
+          "p99": 40.570386,
+          "max": 41.714502
+        },
+        "yaw_rate_change_deg_s": {
+          "n": 111,
+          "min": 0.0151,
+          "p05": 0.341831,
+          "p50": 3.627754,
+          "p95": 7.329389,
+          "p99": 9.54175,
+          "max": 9.662771
+        },
+        "horizontal_units_s": {
+          "n": 112,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 10.197267,
+          "p95": 218.037004,
+          "p99": 237.041678,
+          "max": 244.109665
+        },
+        "horizontal_rate_change_units_s": {
+          "n": 111,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 1.446675,
+          "p95": 27.89309,
+          "p99": 53.96575,
+          "max": 59.837762
+        },
+        "stationary_yaw_pairs": 0,
+        "stationary_camera_pairs": 11,
+        "changed_cmd_with_stationary_yaw": null,
+        "delta_clocks": {
+          "cg_ms": {
+            "distribution": {
+              "n": 112,
+              "min": 16,
+              "p05": 16,
+              "p50": 16.0,
+              "p95": 16,
+              "p99": 17,
+              "max": 17
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "ps_ms": {
+            "distribution": {
+              "n": 112,
+              "min": 0,
+              "p05": 0,
+              "p50": 0.0,
+              "p95": 49,
+              "p99": 64,
+              "max": 64
+            },
+            "repeated": 76,
+            "regressed": 0
+          },
+          "snap_a_ms": {
+            "distribution": {
+              "n": 112,
+              "min": 0,
+              "p05": 0,
+              "p50": 0.0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 76,
+            "regressed": 0
+          },
+          "snap_b_ms": {
+            "distribution": {
+              "n": 112,
+              "min": 0,
+              "p05": 0,
+              "p50": 0.0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 76,
+            "regressed": 0
+          }
+        },
+        "clock_offsets": {
+          "cg_minus_ps_ms": {
+            "n": 112,
+            "min": 80,
+            "p05": 80,
+            "p50": 96.0,
+            "p95": 128,
+            "p99": 128,
+            "max": 129
+          },
+          "cg_minus_snap_a_ms": {
+            "n": 112,
+            "min": 0,
+            "p05": 2,
+            "p50": 24.0,
+            "p95": 47,
+            "p99": 49,
+            "max": 49
+          },
+          "cg_minus_snap_b_ms": {
+            "n": 112,
+            "min": -50,
+            "p05": -48,
+            "p50": -26.0,
+            "p95": -3,
+            "p99": -1,
+            "max": -1
+          }
+        },
+        "yaw_change_at_next_frame_by_snapshot_transition": {
+          "a_held": {
+            "n": 76,
+            "min": 0.028535,
+            "p05": 0.140745,
+            "p50": 1.287632,
+            "p95": 4.840394,
+            "p99": 6.499039,
+            "max": 6.499039
+          },
+          "a_changed": {
+            "n": 36,
+            "min": 0.052221,
+            "p05": 0.052221,
+            "p50": 2.17465,
+            "p95": 4.792603,
+            "p99": 6.476792,
+            "max": 6.476792
+          }
+        }
+      }
+    }
+  },
+  "b01-60": {
+    "boundary": "all-return QPC inside R241 swap",
+    "state_source": "predicted",
+    "phases": {
+      "still": {
+        "routine_pairs": 259,
+        "long_pairs": 0,
+        "wall_ms": {
+          "n": 259,
+          "min": 10.9465,
+          "p05": 15.1539,
+          "p50": 16.8282,
+          "p95": 18.4356,
+          "p99": 19.3073,
+          "max": 21.2728
+        },
+        "yaw_deg_s": {
+          "n": 259,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "yaw_rate_change_deg_s": {
+          "n": 258,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "horizontal_units_s": {
+          "n": 259,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "horizontal_rate_change_units_s": {
+          "n": 258,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "stationary_yaw_pairs": 259,
+        "stationary_camera_pairs": 259,
+        "changed_cmd_with_stationary_yaw": 0,
+        "delta_clocks": {
+          "cg_ms": {
+            "distribution": {
+              "n": 259,
+              "min": 11,
+              "p05": 14,
+              "p50": 17,
+              "p95": 19,
+              "p99": 20,
+              "max": 22
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "cmd_ms": {
+            "distribution": {
+              "n": 259,
+              "min": 11,
+              "p05": 14,
+              "p50": 17,
+              "p95": 19,
+              "p99": 20,
+              "max": 22
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "ps_ms": {
+            "distribution": {
+              "n": 259,
+              "min": 11,
+              "p05": 14,
+              "p50": 17,
+              "p95": 19,
+              "p99": 20,
+              "max": 22
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "snap_a_ms": {
+            "distribution": {
+              "n": 259,
+              "min": 0,
+              "p05": 0,
+              "p50": 0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 172,
+            "regressed": 0
+          },
+          "snap_b_ms": {
+            "distribution": {
+              "n": 259,
+              "min": 0,
+              "p05": 0,
+              "p50": 0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 172,
+            "regressed": 0
+          }
+        },
+        "clock_offsets": {
+          "cg_minus_cmd_ms": {
+            "n": 259,
+            "min": 11,
+            "p05": 14,
+            "p50": 17,
+            "p95": 19,
+            "p99": 20,
+            "max": 22
+          },
+          "cg_minus_ps_ms": {
+            "n": 259,
+            "min": 11,
+            "p05": 14,
+            "p50": 17,
+            "p95": 19,
+            "p99": 20,
+            "max": 22
+          },
+          "cg_minus_snap_a_ms": {
+            "n": 259,
+            "min": 0,
+            "p05": 8,
+            "p50": 28,
+            "p95": 46,
+            "p99": 48,
+            "max": 49
+          },
+          "cg_minus_snap_b_ms": {
+            "n": 259,
+            "min": -50,
+            "p05": -42,
+            "p50": -22,
+            "p95": -4,
+            "p99": -2,
+            "max": -1
+          }
+        },
+        "yaw_change_at_next_frame_by_snapshot_transition": {
+          "a_held": {
+            "n": 172,
+            "min": 0.0,
+            "p05": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "a_changed": {
+            "n": 87,
+            "min": 0.0,
+            "p05": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          }
+        }
+      },
+      "turn": {
+        "routine_pairs": 279,
+        "long_pairs": 2,
+        "wall_ms": {
+          "n": 279,
+          "min": 6.1227,
+          "p05": 14.9355,
+          "p50": 16.915,
+          "p95": 20.2823,
+          "p99": 30.1194,
+          "max": 31.046
+        },
+        "yaw_deg_s": {
+          "n": 279,
+          "min": 12.790727,
+          "p05": 25.507828,
+          "p50": 34.74164,
+          "p95": 49.974615,
+          "p99": 82.81953,
+          "max": 177.641677
+        },
+        "yaw_rate_change_deg_s": {
+          "n": 276,
+          "min": 0.085845,
+          "p05": 0.522317,
+          "p50": 4.890154,
+          "p95": 29.607142,
+          "p99": 62.253561,
+          "max": 164.85095
+        },
+        "horizontal_units_s": {
+          "n": 279,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "horizontal_rate_change_units_s": {
+          "n": 276,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "stationary_yaw_pairs": 0,
+        "stationary_camera_pairs": 279,
+        "changed_cmd_with_stationary_yaw": 0,
+        "delta_clocks": {
+          "cg_ms": {
+            "distribution": {
+              "n": 279,
+              "min": 6,
+              "p05": 14,
+              "p50": 17,
+              "p95": 21,
+              "p99": 32,
+              "max": 39
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "cmd_ms": {
+            "distribution": {
+              "n": 279,
+              "min": 6,
+              "p05": 14,
+              "p50": 17,
+              "p95": 21,
+              "p99": 32,
+              "max": 39
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "ps_ms": {
+            "distribution": {
+              "n": 279,
+              "min": 6,
+              "p05": 14,
+              "p50": 17,
+              "p95": 21,
+              "p99": 32,
+              "max": 39
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "snap_a_ms": {
+            "distribution": {
+              "n": 279,
+              "min": 0,
+              "p05": 0,
+              "p50": 0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 183,
+            "regressed": 0
+          },
+          "snap_b_ms": {
+            "distribution": {
+              "n": 279,
+              "min": -27251,
+              "p05": 0,
+              "p50": 0,
+              "p95": 50,
+              "p99": 50,
+              "max": 27301
+            },
+            "repeated": 182,
+            "regressed": 1
+          }
+        },
+        "clock_offsets": {
+          "cg_minus_cmd_ms": {
+            "n": 279,
+            "min": 6,
+            "p05": 14,
+            "p50": 17,
+            "p95": 21,
+            "p99": 32,
+            "max": 39
+          },
+          "cg_minus_ps_ms": {
+            "n": 279,
+            "min": 6,
+            "p05": 14,
+            "p50": 17,
+            "p95": 21,
+            "p99": 32,
+            "max": 39
+          },
+          "cg_minus_snap_a_ms": {
+            "n": 279,
+            "min": 0,
+            "p05": 5,
+            "p50": 28,
+            "p95": 46,
+            "p99": 48,
+            "max": 49
+          },
+          "cg_minus_snap_b_ms": {
+            "n": 279,
+            "min": -50,
+            "p05": -45,
+            "p50": -22,
+            "p95": -3,
+            "p99": -1,
+            "max": 27251
+          }
+        },
+        "yaw_change_at_next_frame_by_snapshot_transition": {
+          "a_held": {
+            "n": 183,
+            "min": 0.0,
+            "p05": 0.098028,
+            "p50": 2.559548,
+            "p95": 19.950856,
+            "p99": 48.878851,
+            "max": 142.655185
+          },
+          "a_changed": {
+            "n": 96,
+            "min": 0.052688,
+            "p05": 0.141521,
+            "p50": 2.914591,
+            "p95": 12.350043,
+            "p99": 15.842628,
+            "max": 15.842628
+          }
+        }
+      },
+      "walk": {
+        "routine_pairs": 141,
+        "long_pairs": 0,
+        "wall_ms": {
+          "n": 141,
+          "min": 11.3065,
+          "p05": 15.3348,
+          "p50": 16.8678,
+          "p95": 18.3926,
+          "p99": 19.5472,
+          "max": 20.712
+        },
+        "yaw_deg_s": {
+          "n": 141,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "yaw_rate_change_deg_s": {
+          "n": 140,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "horizontal_units_s": {
+          "n": 141,
+          "min": 117.233377,
+          "p05": 155.22127,
+          "p50": 191.968072,
+          "p95": 228.620646,
+          "p99": 260.912127,
+          "max": 285.673071
+        },
+        "horizontal_rate_change_units_s": {
+          "n": 140,
+          "min": 0.250955,
+          "p05": 0.913756,
+          "p50": 23.072186,
+          "p95": 63.582691,
+          "p99": 136.678849,
+          "max": 138.871322
+        },
+        "stationary_yaw_pairs": 141,
+        "stationary_camera_pairs": 0,
+        "changed_cmd_with_stationary_yaw": 0,
+        "delta_clocks": {
+          "cg_ms": {
+            "distribution": {
+              "n": 141,
+              "min": 10,
+              "p05": 15,
+              "p50": 17,
+              "p95": 19,
+              "p99": 20,
+              "max": 23
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "cmd_ms": {
+            "distribution": {
+              "n": 141,
+              "min": 10,
+              "p05": 15,
+              "p50": 17,
+              "p95": 19,
+              "p99": 20,
+              "max": 23
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "ps_ms": {
+            "distribution": {
+              "n": 141,
+              "min": 10,
+              "p05": 15,
+              "p50": 17,
+              "p95": 19,
+              "p99": 20,
+              "max": 23
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "snap_a_ms": {
+            "distribution": {
+              "n": 141,
+              "min": 0,
+              "p05": 0,
+              "p50": 0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 94,
+            "regressed": 0
+          },
+          "snap_b_ms": {
+            "distribution": {
+              "n": 141,
+              "min": 0,
+              "p05": 0,
+              "p50": 0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 94,
+            "regressed": 0
+          }
+        },
+        "clock_offsets": {
+          "cg_minus_cmd_ms": {
+            "n": 141,
+            "min": 10,
+            "p05": 15,
+            "p50": 17,
+            "p95": 19,
+            "p99": 20,
+            "max": 23
+          },
+          "cg_minus_ps_ms": {
+            "n": 141,
+            "min": 10,
+            "p05": 15,
+            "p50": 17,
+            "p95": 19,
+            "p99": 20,
+            "max": 23
+          },
+          "cg_minus_snap_a_ms": {
+            "n": 141,
+            "min": 0,
+            "p05": 5,
+            "p50": 28,
+            "p95": 46,
+            "p99": 47,
+            "max": 48
+          },
+          "cg_minus_snap_b_ms": {
+            "n": 141,
+            "min": -50,
+            "p05": -45,
+            "p50": -22,
+            "p95": -4,
+            "p99": -3,
+            "max": -2
+          }
+        },
+        "yaw_change_at_next_frame_by_snapshot_transition": {
+          "a_held": {
+            "n": 94,
+            "min": 0.0,
+            "p05": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "a_changed": {
+            "n": 47,
+            "min": 0.0,
+            "p05": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          }
+        }
+      },
+      "walk_turn": {
+        "routine_pairs": 93,
+        "long_pairs": 3,
+        "wall_ms": {
+          "n": 93,
+          "min": 11.2637,
+          "p05": 14.2963,
+          "p50": 16.7562,
+          "p95": 20.7572,
+          "p99": 29.9233,
+          "max": 29.9233
+        },
+        "yaw_deg_s": {
+          "n": 93,
+          "min": 18.524611,
+          "p05": 25.931611,
+          "p50": 34.991692,
+          "p95": 69.161842,
+          "p99": 117.840409,
+          "max": 117.840409
+        },
+        "yaw_rate_change_deg_s": {
+          "n": 90,
+          "min": 0.197925,
+          "p05": 0.587469,
+          "p50": 4.959278,
+          "p95": 30.904102,
+          "p99": 99.315797,
+          "max": 99.315797
+        },
+        "horizontal_units_s": {
+          "n": 93,
+          "min": 101.633715,
+          "p05": 151.392243,
+          "p50": 192.704922,
+          "p95": 272.963238,
+          "p99": 1184.136219,
+          "max": 1184.136219
+        },
+        "horizontal_rate_change_units_s": {
+          "n": 90,
+          "min": 0.026698,
+          "p05": 0.989267,
+          "p50": 25.335637,
+          "p95": 129.10633,
+          "p99": 582.93944,
+          "max": 582.93944
+        },
+        "stationary_yaw_pairs": 0,
+        "stationary_camera_pairs": 0,
+        "changed_cmd_with_stationary_yaw": 0,
+        "delta_clocks": {
+          "cg_ms": {
+            "distribution": {
+              "n": 93,
+              "min": 11,
+              "p05": 14,
+              "p50": 17,
+              "p95": 24,
+              "p99": 60,
+              "max": 60
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "cmd_ms": {
+            "distribution": {
+              "n": 93,
+              "min": 11,
+              "p05": 14,
+              "p50": 17,
+              "p95": 22,
+              "p99": 172,
+              "max": 172
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "ps_ms": {
+            "distribution": {
+              "n": 93,
+              "min": 11,
+              "p05": 14,
+              "p50": 17,
+              "p95": 22,
+              "p99": 172,
+              "max": 172
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "snap_a_ms": {
+            "distribution": {
+              "n": 93,
+              "min": 0,
+              "p05": 0,
+              "p50": 0,
+              "p95": 50,
+              "p99": 200,
+              "max": 200
+            },
+            "repeated": 61,
+            "regressed": 0
+          },
+          "snap_b_ms": {
+            "distribution": {
+              "n": 93,
+              "min": 0,
+              "p05": 0,
+              "p50": 0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 61,
+            "regressed": 0
+          }
+        },
+        "clock_offsets": {
+          "cg_minus_cmd_ms": {
+            "n": 93,
+            "min": 11,
+            "p05": 14,
+            "p50": 17,
+            "p95": 24,
+            "p99": 60,
+            "max": 60
+          },
+          "cg_minus_ps_ms": {
+            "n": 93,
+            "min": 11,
+            "p05": 14,
+            "p50": 17,
+            "p95": 24,
+            "p99": 60,
+            "max": 60
+          },
+          "cg_minus_snap_a_ms": {
+            "n": 93,
+            "min": 1,
+            "p05": 6,
+            "p50": 27,
+            "p95": 45,
+            "p99": 46,
+            "max": 46
+          },
+          "cg_minus_snap_b_ms": {
+            "n": 93,
+            "min": -49,
+            "p05": -44,
+            "p50": -23,
+            "p95": -5,
+            "p99": -4,
+            "max": -4
+          }
+        },
+        "yaw_change_at_next_frame_by_snapshot_transition": {
+          "a_held": {
+            "n": 61,
+            "min": 0.0,
+            "p05": 0.225068,
+            "p50": 2.341173,
+            "p95": 10.766733,
+            "p99": 82.114477,
+            "max": 82.114477
+          },
+          "a_changed": {
+            "n": 32,
+            "min": 0.599533,
+            "p05": 0.599533,
+            "p50": 3.029906,
+            "p95": 44.568083,
+            "p99": 45.161324,
+            "max": 45.161324
+          }
+        }
+      }
+    },
+    "steady_turn_command": {
+      "view_step_minus_command_deg_abs": {
+        "n": 279,
+        "min": 0.0,
+        "p05": 0.0,
+        "p50": 1e-06,
+        "p95": 6e-06,
+        "p99": 7e-06,
+        "max": 9e-06
+      },
+      "command_minus_35deg_s_times_client_step_deg_abs": {
+        "n": 279,
+        "min": 2.4e-05,
+        "p05": 0.000303,
+        "p50": 0.001738,
+        "p95": 0.004258,
+        "p99": 0.00519,
+        "max": 0.00519
+      },
+      "client_step_minus_swap_gap_ms_abs": {
+        "n": 279,
+        "min": 0.0035,
+        "p05": 0.0403,
+        "p50": 1.3454,
+        "p95": 9.5739,
+        "p99": 17.9336,
+        "max": 24.8773
+      }
+    }
+  },
+  "phase-60": {
+    "boundary": "R241 swap_exit QPC",
+    "state_source": "predicted",
+    "phases": {
+      "still": {
+        "routine_pairs": 259,
+        "long_pairs": 0,
+        "wall_ms": {
+          "n": 259,
+          "min": 13.1762,
+          "p05": 15.0258,
+          "p50": 16.8658,
+          "p95": 18.5503,
+          "p99": 19.4657,
+          "max": 20.1432
+        },
+        "yaw_deg_s": {
+          "n": 259,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "yaw_rate_change_deg_s": {
+          "n": 258,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "horizontal_units_s": {
+          "n": 259,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "horizontal_rate_change_units_s": {
+          "n": 258,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "stationary_yaw_pairs": 259,
+        "stationary_camera_pairs": 259,
+        "changed_cmd_with_stationary_yaw": 0,
+        "delta_clocks": {
+          "cg_ms": {
+            "distribution": {
+              "n": 259,
+              "min": 12,
+              "p05": 14,
+              "p50": 17,
+              "p95": 20,
+              "p99": 20,
+              "max": 22
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "cmd_ms": {
+            "distribution": {
+              "n": 259,
+              "min": 12,
+              "p05": 14,
+              "p50": 17,
+              "p95": 20,
+              "p99": 20,
+              "max": 22
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "ps_ms": {
+            "distribution": {
+              "n": 259,
+              "min": 12,
+              "p05": 14,
+              "p50": 17,
+              "p95": 20,
+              "p99": 20,
+              "max": 22
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "snap_a_ms": {
+            "distribution": {
+              "n": 259,
+              "min": 0,
+              "p05": 0,
+              "p50": 0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 172,
+            "regressed": 0
+          },
+          "snap_b_ms": {
+            "distribution": {
+              "n": 259,
+              "min": 0,
+              "p05": 0,
+              "p50": 0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 172,
+            "regressed": 0
+          }
+        },
+        "clock_offsets": {
+          "cg_minus_cmd_ms": {
+            "n": 259,
+            "min": 12,
+            "p05": 14,
+            "p50": 17,
+            "p95": 20,
+            "p99": 20,
+            "max": 22
+          },
+          "cg_minus_ps_ms": {
+            "n": 259,
+            "min": 12,
+            "p05": 14,
+            "p50": 17,
+            "p95": 20,
+            "p99": 20,
+            "max": 22
+          },
+          "cg_minus_snap_a_ms": {
+            "n": 259,
+            "min": 1,
+            "p05": 9,
+            "p50": 28,
+            "p95": 46,
+            "p99": 49,
+            "max": 49
+          },
+          "cg_minus_snap_b_ms": {
+            "n": 259,
+            "min": -49,
+            "p05": -41,
+            "p50": -22,
+            "p95": -4,
+            "p99": -1,
+            "max": -1
+          }
+        },
+        "yaw_change_at_next_frame_by_snapshot_transition": {
+          "a_held": {
+            "n": 172,
+            "min": 0.0,
+            "p05": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "a_changed": {
+            "n": 87,
+            "min": 0.0,
+            "p05": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          }
+        }
+      },
+      "turn": {
+        "routine_pairs": 288,
+        "long_pairs": 0,
+        "wall_ms": {
+          "n": 288,
+          "min": 7.3632,
+          "p05": 14.6493,
+          "p50": 16.9092,
+          "p95": 19.214,
+          "p99": 21.2522,
+          "max": 29.7576
+        },
+        "yaw_deg_s": {
+          "n": 288,
+          "min": 13.45676,
+          "p05": 27.356185,
+          "p50": 34.770975,
+          "p95": 44.781603,
+          "p99": 56.468719,
+          "max": 119.365283
+        },
+        "yaw_rate_change_deg_s": {
+          "n": 287,
+          "min": 0.035198,
+          "p05": 0.290461,
+          "p50": 6.301978,
+          "p95": 20.901211,
+          "p99": 86.99466,
+          "max": 105.908522
+        },
+        "horizontal_units_s": {
+          "n": 288,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "horizontal_rate_change_units_s": {
+          "n": 287,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "stationary_yaw_pairs": 0,
+        "stationary_camera_pairs": 288,
+        "changed_cmd_with_stationary_yaw": 0,
+        "delta_clocks": {
+          "cg_ms": {
+            "distribution": {
+              "n": 288,
+              "min": 7,
+              "p05": 14,
+              "p50": 17.0,
+              "p95": 20,
+              "p99": 21,
+              "max": 30
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "cmd_ms": {
+            "distribution": {
+              "n": 288,
+              "min": 7,
+              "p05": 14,
+              "p50": 17.0,
+              "p95": 20,
+              "p99": 21,
+              "max": 30
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "ps_ms": {
+            "distribution": {
+              "n": 288,
+              "min": 7,
+              "p05": 14,
+              "p50": 17.0,
+              "p95": 20,
+              "p99": 21,
+              "max": 30
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "snap_a_ms": {
+            "distribution": {
+              "n": 288,
+              "min": 0,
+              "p05": 0,
+              "p50": 0.0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 191,
+            "regressed": 0
+          },
+          "snap_b_ms": {
+            "distribution": {
+              "n": 288,
+              "min": -25151,
+              "p05": 0,
+              "p50": 0.0,
+              "p95": 50,
+              "p99": 50,
+              "max": 25201
+            },
+            "repeated": 190,
+            "regressed": 1
+          }
+        },
+        "clock_offsets": {
+          "cg_minus_cmd_ms": {
+            "n": 288,
+            "min": 7,
+            "p05": 14,
+            "p50": 17.0,
+            "p95": 20,
+            "p99": 21,
+            "max": 30
+          },
+          "cg_minus_ps_ms": {
+            "n": 288,
+            "min": 7,
+            "p05": 14,
+            "p50": 17.0,
+            "p95": 20,
+            "p99": 21,
+            "max": 30
+          },
+          "cg_minus_snap_a_ms": {
+            "n": 288,
+            "min": 0,
+            "p05": 6,
+            "p50": 28.0,
+            "p95": 47,
+            "p99": 49,
+            "max": 49
+          },
+          "cg_minus_snap_b_ms": {
+            "n": 288,
+            "min": -50,
+            "p05": -44,
+            "p50": -22.0,
+            "p95": -3,
+            "p99": -1,
+            "max": 25151
+          }
+        },
+        "yaw_change_at_next_frame_by_snapshot_transition": {
+          "a_held": {
+            "n": 191,
+            "min": 0.0,
+            "p05": 0.149306,
+            "p50": 3.785148,
+            "p95": 12.711462,
+            "p99": 21.61629,
+            "max": 84.292232
+          },
+          "a_changed": {
+            "n": 97,
+            "min": 0.0,
+            "p05": 0.27018,
+            "p50": 2.974933,
+            "p95": 11.0291,
+            "p99": 72.612405,
+            "max": 72.612405
+          }
+        }
+      },
+      "walk": {
+        "routine_pairs": 140,
+        "long_pairs": 0,
+        "wall_ms": {
+          "n": 140,
+          "min": 12.8168,
+          "p05": 15.1382,
+          "p50": 16.77795,
+          "p95": 18.4567,
+          "p99": 20.8976,
+          "max": 21.021
+        },
+        "yaw_deg_s": {
+          "n": 140,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "yaw_rate_change_deg_s": {
+          "n": 139,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "horizontal_units_s": {
+          "n": 140,
+          "min": 142.78789,
+          "p05": 155.820815,
+          "p50": 191.144996,
+          "p95": 228.477377,
+          "p99": 250.188643,
+          "max": 252.00984
+        },
+        "horizontal_rate_change_units_s": {
+          "n": 139,
+          "min": 0.169441,
+          "p05": 2.756485,
+          "p50": 23.088932,
+          "p95": 72.362429,
+          "p99": 98.350113,
+          "max": 107.400754
+        },
+        "stationary_yaw_pairs": 140,
+        "stationary_camera_pairs": 0,
+        "changed_cmd_with_stationary_yaw": 0,
+        "delta_clocks": {
+          "cg_ms": {
+            "distribution": {
+              "n": 140,
+              "min": 13,
+              "p05": 14,
+              "p50": 17.0,
+              "p95": 19,
+              "p99": 21,
+              "max": 22
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "cmd_ms": {
+            "distribution": {
+              "n": 140,
+              "min": 13,
+              "p05": 14,
+              "p50": 17.0,
+              "p95": 19,
+              "p99": 21,
+              "max": 22
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "ps_ms": {
+            "distribution": {
+              "n": 140,
+              "min": 13,
+              "p05": 14,
+              "p50": 17.0,
+              "p95": 19,
+              "p99": 21,
+              "max": 22
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "snap_a_ms": {
+            "distribution": {
+              "n": 140,
+              "min": 0,
+              "p05": 0,
+              "p50": 0.0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 93,
+            "regressed": 0
+          },
+          "snap_b_ms": {
+            "distribution": {
+              "n": 140,
+              "min": 0,
+              "p05": 0,
+              "p50": 0.0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 93,
+            "regressed": 0
+          }
+        },
+        "clock_offsets": {
+          "cg_minus_cmd_ms": {
+            "n": 140,
+            "min": 13,
+            "p05": 14,
+            "p50": 17.0,
+            "p95": 19,
+            "p99": 21,
+            "max": 22
+          },
+          "cg_minus_ps_ms": {
+            "n": 140,
+            "min": 13,
+            "p05": 14,
+            "p50": 17.0,
+            "p95": 19,
+            "p99": 21,
+            "max": 22
+          },
+          "cg_minus_snap_a_ms": {
+            "n": 140,
+            "min": 0,
+            "p05": 7,
+            "p50": 27.0,
+            "p95": 47,
+            "p99": 48,
+            "max": 49
+          },
+          "cg_minus_snap_b_ms": {
+            "n": 140,
+            "min": -50,
+            "p05": -43,
+            "p50": -23.0,
+            "p95": -3,
+            "p99": -2,
+            "max": -1
+          }
+        },
+        "yaw_change_at_next_frame_by_snapshot_transition": {
+          "a_held": {
+            "n": 93,
+            "min": 0.0,
+            "p05": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "a_changed": {
+            "n": 47,
+            "min": 0.0,
+            "p05": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          }
+        }
+      },
+      "walk_turn": {
+        "routine_pairs": 110,
+        "long_pairs": 0,
+        "wall_ms": {
+          "n": 110,
+          "min": 13.6259,
+          "p05": 15.0384,
+          "p50": 16.849,
+          "p95": 18.308,
+          "p99": 19.1514,
+          "max": 19.4218
+        },
+        "yaw_deg_s": {
+          "n": 110,
+          "min": 25.740057,
+          "p05": 29.024428,
+          "p50": 34.467843,
+          "p95": 42.199579,
+          "p99": 45.513214,
+          "max": 51.198745
+        },
+        "yaw_rate_change_deg_s": {
+          "n": 109,
+          "min": 0.046006,
+          "p05": 0.475195,
+          "p50": 5.015145,
+          "p95": 14.942265,
+          "p99": 24.046523,
+          "max": 25.458689
+        },
+        "horizontal_units_s": {
+          "n": 110,
+          "min": 126.27081,
+          "p05": 160.807651,
+          "p50": 194.03809,
+          "p95": 225.557402,
+          "p99": 228.245525,
+          "max": 231.651243
+        },
+        "horizontal_rate_change_units_s": {
+          "n": 109,
+          "min": 0.297991,
+          "p05": 1.760559,
+          "p50": 22.180687,
+          "p95": 57.033165,
+          "p99": 76.614566,
+          "max": 100.652119
+        },
+        "stationary_yaw_pairs": 0,
+        "stationary_camera_pairs": 0,
+        "changed_cmd_with_stationary_yaw": 0,
+        "delta_clocks": {
+          "cg_ms": {
+            "distribution": {
+              "n": 110,
+              "min": 12,
+              "p05": 15,
+              "p50": 17.0,
+              "p95": 19,
+              "p99": 19,
+              "max": 20
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "cmd_ms": {
+            "distribution": {
+              "n": 110,
+              "min": 12,
+              "p05": 15,
+              "p50": 17.0,
+              "p95": 19,
+              "p99": 19,
+              "max": 20
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "ps_ms": {
+            "distribution": {
+              "n": 110,
+              "min": 12,
+              "p05": 15,
+              "p50": 17.0,
+              "p95": 19,
+              "p99": 19,
+              "max": 20
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "snap_a_ms": {
+            "distribution": {
+              "n": 110,
+              "min": 0,
+              "p05": 0,
+              "p50": 0.0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 73,
+            "regressed": 0
+          },
+          "snap_b_ms": {
+            "distribution": {
+              "n": 110,
+              "min": 0,
+              "p05": 0,
+              "p50": 0.0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 73,
+            "regressed": 0
+          }
+        },
+        "clock_offsets": {
+          "cg_minus_cmd_ms": {
+            "n": 110,
+            "min": 12,
+            "p05": 15,
+            "p50": 17.0,
+            "p95": 19,
+            "p99": 19,
+            "max": 20
+          },
+          "cg_minus_ps_ms": {
+            "n": 110,
+            "min": 12,
+            "p05": 15,
+            "p50": 17.0,
+            "p95": 19,
+            "p99": 19,
+            "max": 20
+          },
+          "cg_minus_snap_a_ms": {
+            "n": 110,
+            "min": 0,
+            "p05": 8,
+            "p50": 27.0,
+            "p95": 46,
+            "p99": 47,
+            "max": 49
+          },
+          "cg_minus_snap_b_ms": {
+            "n": 110,
+            "min": -50,
+            "p05": -42,
+            "p50": -23.0,
+            "p95": -4,
+            "p99": -3,
+            "max": -1
+          }
+        },
+        "yaw_change_at_next_frame_by_snapshot_transition": {
+          "a_held": {
+            "n": 73,
+            "min": 0.0,
+            "p05": 0.161531,
+            "p50": 2.309568,
+            "p95": 7.47311,
+            "p99": 8.949834,
+            "max": 8.949834
+          },
+          "a_changed": {
+            "n": 37,
+            "min": 0.0,
+            "p05": 0.033617,
+            "p50": 1.765533,
+            "p95": 10.413889,
+            "p99": 16.09942,
+            "max": 16.09942
+          }
+        }
+      }
+    },
+    "steady_turn_command": {
+      "view_step_minus_command_deg_abs": {
+        "n": 288,
+        "min": 0.0,
+        "p05": 0.0,
+        "p50": 1e-06,
+        "p95": 5e-06,
+        "p99": 6e-06,
+        "max": 8e-06
+      },
+      "command_minus_35deg_s_times_client_step_deg_abs": {
+        "n": 288,
+        "min": 0.000303,
+        "p05": 0.000303,
+        "p50": 0.001738,
+        "p95": 0.003779,
+        "p99": 0.00519,
+        "max": 0.009272
+      },
+      "client_step_minus_swap_gap_ms_abs": {
+        "n": 288,
+        "min": 0.0007,
+        "p05": 0.074,
+        "p50": 1.7412,
+        "p95": 5.8324,
+        "p99": 12.7576,
+        "max": 20.1784
+      }
+    }
+  },
+  "prediction-60": {
+    "boundary": "R241 swap_exit QPC",
+    "state_source": "predicted",
+    "phases": {
+      "still": {
+        "routine_pairs": 258,
+        "long_pairs": 0,
+        "wall_ms": {
+          "n": 258,
+          "min": 13.3979,
+          "p05": 14.7839,
+          "p50": 16.86085,
+          "p95": 19.1495,
+          "p99": 19.9775,
+          "max": 20.7628
+        },
+        "yaw_deg_s": {
+          "n": 258,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "yaw_rate_change_deg_s": {
+          "n": 257,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "horizontal_units_s": {
+          "n": 258,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "horizontal_rate_change_units_s": {
+          "n": 257,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "stationary_yaw_pairs": 258,
+        "stationary_camera_pairs": 258,
+        "changed_cmd_with_stationary_yaw": 0,
+        "delta_clocks": {
+          "cg_ms": {
+            "distribution": {
+              "n": 258,
+              "min": 13,
+              "p05": 14,
+              "p50": 17.0,
+              "p95": 20,
+              "p99": 21,
+              "max": 21
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "cmd_ms": {
+            "distribution": {
+              "n": 258,
+              "min": 13,
+              "p05": 14,
+              "p50": 17.0,
+              "p95": 20,
+              "p99": 21,
+              "max": 21
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "ps_ms": {
+            "distribution": {
+              "n": 258,
+              "min": 13,
+              "p05": 14,
+              "p50": 17.0,
+              "p95": 20,
+              "p99": 21,
+              "max": 21
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "snap_a_ms": {
+            "distribution": {
+              "n": 258,
+              "min": 0,
+              "p05": 0,
+              "p50": 0.0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 171,
+            "regressed": 0
+          },
+          "snap_b_ms": {
+            "distribution": {
+              "n": 258,
+              "min": 0,
+              "p05": 0,
+              "p50": 0.0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 171,
+            "regressed": 0
+          }
+        },
+        "clock_offsets": {
+          "cg_minus_cmd_ms": {
+            "n": 258,
+            "min": 13,
+            "p05": 14,
+            "p50": 17.0,
+            "p95": 20,
+            "p99": 21,
+            "max": 21
+          },
+          "cg_minus_ps_ms": {
+            "n": 258,
+            "min": 13,
+            "p05": 14,
+            "p50": 17.0,
+            "p95": 20,
+            "p99": 21,
+            "max": 21
+          },
+          "cg_minus_snap_a_ms": {
+            "n": 258,
+            "min": 0,
+            "p05": 5,
+            "p50": 27.0,
+            "p95": 46,
+            "p99": 47,
+            "max": 49
+          },
+          "cg_minus_snap_b_ms": {
+            "n": 258,
+            "min": -50,
+            "p05": -45,
+            "p50": -23.0,
+            "p95": -4,
+            "p99": -3,
+            "max": -1
+          }
+        },
+        "yaw_change_at_next_frame_by_snapshot_transition": {
+          "a_held": {
+            "n": 171,
+            "min": 0.0,
+            "p05": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "a_changed": {
+            "n": 87,
+            "min": 0.0,
+            "p05": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          }
+        }
+      },
+      "turn": {
+        "routine_pairs": 289,
+        "long_pairs": 0,
+        "wall_ms": {
+          "n": 289,
+          "min": 6.4777,
+          "p05": 14.7324,
+          "p50": 16.8626,
+          "p95": 19.1293,
+          "p99": 21.3218,
+          "max": 26.6216
+        },
+        "yaw_deg_s": {
+          "n": 289,
+          "min": 14.012462,
+          "p05": 26.650708,
+          "p50": 34.748469,
+          "p95": 44.943765,
+          "p99": 58.719956,
+          "max": 145.85793
+        },
+        "yaw_rate_change_deg_s": {
+          "n": 288,
+          "min": 0.015307,
+          "p05": 0.32722,
+          "p50": 5.606077,
+          "p95": 23.266275,
+          "p99": 76.674533,
+          "max": 131.845468
+        },
+        "horizontal_units_s": {
+          "n": 289,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "horizontal_rate_change_units_s": {
+          "n": 288,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "stationary_yaw_pairs": 0,
+        "stationary_camera_pairs": 289,
+        "changed_cmd_with_stationary_yaw": 0,
+        "delta_clocks": {
+          "cg_ms": {
+            "distribution": {
+              "n": 289,
+              "min": 7,
+              "p05": 14,
+              "p50": 17,
+              "p95": 20,
+              "p99": 22,
+              "max": 26
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "cmd_ms": {
+            "distribution": {
+              "n": 289,
+              "min": 7,
+              "p05": 14,
+              "p50": 17,
+              "p95": 20,
+              "p99": 22,
+              "max": 26
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "ps_ms": {
+            "distribution": {
+              "n": 289,
+              "min": 7,
+              "p05": 14,
+              "p50": 17,
+              "p95": 20,
+              "p99": 22,
+              "max": 26
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "snap_a_ms": {
+            "distribution": {
+              "n": 289,
+              "min": 0,
+              "p05": 0,
+              "p50": 0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 192,
+            "regressed": 0
+          },
+          "snap_b_ms": {
+            "distribution": {
+              "n": 289,
+              "min": 0,
+              "p05": 0,
+              "p50": 0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 192,
+            "regressed": 0
+          }
+        },
+        "clock_offsets": {
+          "cg_minus_cmd_ms": {
+            "n": 289,
+            "min": 7,
+            "p05": 14,
+            "p50": 17,
+            "p95": 20,
+            "p99": 22,
+            "max": 26
+          },
+          "cg_minus_ps_ms": {
+            "n": 289,
+            "min": 7,
+            "p05": 14,
+            "p50": 17,
+            "p95": 20,
+            "p99": 22,
+            "max": 26
+          },
+          "cg_minus_snap_a_ms": {
+            "n": 289,
+            "min": 0,
+            "p05": 6,
+            "p50": 28,
+            "p95": 47,
+            "p99": 49,
+            "max": 49
+          },
+          "cg_minus_snap_b_ms": {
+            "n": 289,
+            "min": -50,
+            "p05": -44,
+            "p50": -22,
+            "p95": -3,
+            "p99": -1,
+            "max": -1
+          }
+        },
+        "yaw_change_at_next_frame_by_snapshot_transition": {
+          "a_held": {
+            "n": 192,
+            "min": 0.01368,
+            "p05": 0.118437,
+            "p50": 3.034806,
+            "p95": 10.328983,
+            "p99": 20.945157,
+            "max": 111.227898
+          },
+          "a_changed": {
+            "n": 97,
+            "min": 0.0,
+            "p05": 0.133348,
+            "p50": 2.476169,
+            "p95": 16.65669,
+            "p99": 60.962993,
+            "max": 60.962993
+          }
+        }
+      },
+      "walk": {
+        "routine_pairs": 140,
+        "long_pairs": 0,
+        "wall_ms": {
+          "n": 140,
+          "min": 12.7404,
+          "p05": 14.5363,
+          "p50": 16.81465,
+          "p95": 19.2374,
+          "p99": 20.8557,
+          "max": 27.6803
+        },
+        "yaw_deg_s": {
+          "n": 140,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "yaw_rate_change_deg_s": {
+          "n": 139,
+          "min": 0.0,
+          "p05": 0.0,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0
+        },
+        "horizontal_units_s": {
+          "n": 140,
+          "min": 95.971796,
+          "p05": 160.619654,
+          "p50": 191.795002,
+          "p95": 226.521955,
+          "p99": 268.295703,
+          "max": 296.757423
+        },
+        "horizontal_rate_change_units_s": {
+          "n": 139,
+          "min": 0.02904,
+          "p05": 3.277926,
+          "p50": 18.217337,
+          "p95": 67.311157,
+          "p99": 133.775504,
+          "max": 172.323908
+        },
+        "stationary_yaw_pairs": 140,
+        "stationary_camera_pairs": 0,
+        "changed_cmd_with_stationary_yaw": 0,
+        "delta_clocks": {
+          "cg_ms": {
+            "distribution": {
+              "n": 140,
+              "min": 13,
+              "p05": 14,
+              "p50": 17.0,
+              "p95": 19,
+              "p99": 21,
+              "max": 28
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "cmd_ms": {
+            "distribution": {
+              "n": 140,
+              "min": 13,
+              "p05": 14,
+              "p50": 17.0,
+              "p95": 19,
+              "p99": 21,
+              "max": 28
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "ps_ms": {
+            "distribution": {
+              "n": 140,
+              "min": 13,
+              "p05": 14,
+              "p50": 17.0,
+              "p95": 19,
+              "p99": 21,
+              "max": 28
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "snap_a_ms": {
+            "distribution": {
+              "n": 140,
+              "min": 0,
+              "p05": 0,
+              "p50": 0.0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 93,
+            "regressed": 0
+          },
+          "snap_b_ms": {
+            "distribution": {
+              "n": 140,
+              "min": 0,
+              "p05": 0,
+              "p50": 0.0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 93,
+            "regressed": 0
+          }
+        },
+        "clock_offsets": {
+          "cg_minus_cmd_ms": {
+            "n": 140,
+            "min": 13,
+            "p05": 14,
+            "p50": 17.0,
+            "p95": 19,
+            "p99": 21,
+            "max": 28
+          },
+          "cg_minus_ps_ms": {
+            "n": 140,
+            "min": 13,
+            "p05": 14,
+            "p50": 17.0,
+            "p95": 19,
+            "p99": 21,
+            "max": 28
+          },
+          "cg_minus_snap_a_ms": {
+            "n": 140,
+            "min": 1,
+            "p05": 9,
+            "p50": 27.5,
+            "p95": 46,
+            "p99": 49,
+            "max": 49
+          },
+          "cg_minus_snap_b_ms": {
+            "n": 140,
+            "min": -49,
+            "p05": -41,
+            "p50": -22.5,
+            "p95": -4,
+            "p99": -1,
+            "max": -1
+          }
+        },
+        "yaw_change_at_next_frame_by_snapshot_transition": {
+          "a_held": {
+            "n": 93,
+            "min": 0.0,
+            "p05": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "a_changed": {
+            "n": 47,
+            "min": 0.0,
+            "p05": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          }
+        }
+      },
+      "walk_turn": {
+        "routine_pairs": 112,
+        "long_pairs": 0,
+        "wall_ms": {
+          "n": 112,
+          "min": 14.4417,
+          "p05": 15.0848,
+          "p50": 16.866,
+          "p95": 18.7535,
+          "p99": 19.2491,
+          "max": 19.3572
+        },
+        "yaw_deg_s": {
+          "n": 112,
+          "min": 27.384064,
+          "p05": 29.78271,
+          "p50": 34.779861,
+          "p95": 41.07985,
+          "p99": 44.06247,
+          "max": 44.922131
+        },
+        "yaw_rate_change_deg_s": {
+          "n": 111,
+          "min": 0.002084,
+          "p05": 0.752086,
+          "p50": 3.974509,
+          "p95": 12.588591,
+          "p99": 14.954563,
+          "max": 15.139422
+        },
+        "horizontal_units_s": {
+          "n": 112,
+          "min": 142.41847,
+          "p05": 157.37368,
+          "p50": 191.522128,
+          "p95": 228.744692,
+          "p99": 240.064923,
+          "max": 254.142547
+        },
+        "horizontal_rate_change_units_s": {
+          "n": 111,
+          "min": 0.318815,
+          "p05": 2.078143,
+          "p50": 25.801305,
+          "p95": 66.892524,
+          "p99": 77.341735,
+          "max": 90.474769
+        },
+        "stationary_yaw_pairs": 0,
+        "stationary_camera_pairs": 0,
+        "changed_cmd_with_stationary_yaw": 0,
+        "delta_clocks": {
+          "cg_ms": {
+            "distribution": {
+              "n": 112,
+              "min": 13,
+              "p05": 14,
+              "p50": 17.0,
+              "p95": 19,
+              "p99": 20,
+              "max": 20
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "cmd_ms": {
+            "distribution": {
+              "n": 112,
+              "min": 13,
+              "p05": 14,
+              "p50": 17.0,
+              "p95": 19,
+              "p99": 20,
+              "max": 20
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "ps_ms": {
+            "distribution": {
+              "n": 112,
+              "min": 13,
+              "p05": 14,
+              "p50": 17.0,
+              "p95": 19,
+              "p99": 20,
+              "max": 20
+            },
+            "repeated": 0,
+            "regressed": 0
+          },
+          "snap_a_ms": {
+            "distribution": {
+              "n": 112,
+              "min": 0,
+              "p05": 0,
+              "p50": 0.0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 74,
+            "regressed": 0
+          },
+          "snap_b_ms": {
+            "distribution": {
+              "n": 112,
+              "min": 0,
+              "p05": 0,
+              "p50": 0.0,
+              "p95": 50,
+              "p99": 50,
+              "max": 50
+            },
+            "repeated": 74,
+            "regressed": 0
+          }
+        },
+        "clock_offsets": {
+          "cg_minus_cmd_ms": {
+            "n": 112,
+            "min": 13,
+            "p05": 14,
+            "p50": 17.0,
+            "p95": 19,
+            "p99": 20,
+            "max": 20
+          },
+          "cg_minus_ps_ms": {
+            "n": 112,
+            "min": 13,
+            "p05": 14,
+            "p50": 17.0,
+            "p95": 19,
+            "p99": 20,
+            "max": 20
+          },
+          "cg_minus_snap_a_ms": {
+            "n": 112,
+            "min": 0,
+            "p05": 8,
+            "p50": 28.0,
+            "p95": 46,
+            "p99": 47,
+            "max": 49
+          },
+          "cg_minus_snap_b_ms": {
+            "n": 112,
+            "min": -50,
+            "p05": -42,
+            "p50": -22.0,
+            "p95": -4,
+            "p99": -3,
+            "max": -1
+          }
+        },
+        "yaw_change_at_next_frame_by_snapshot_transition": {
+          "a_held": {
+            "n": 74,
+            "min": 0.005151,
+            "p05": 0.273824,
+            "p50": 2.804085,
+            "p95": 7.109841,
+            "p99": 9.568564,
+            "max": 9.568564
+          },
+          "a_changed": {
+            "n": 38,
+            "min": 0.006722,
+            "p05": 0.006722,
+            "p50": 2.00044,
+            "p95": 6.069522,
+            "p99": 9.744703,
+            "max": 9.744703
+          }
+        }
+      }
+    },
+    "steady_turn_command": {
+      "view_step_minus_command_deg_abs": {
+        "n": 289,
+        "min": 0.0,
+        "p05": 0.0,
+        "p50": 1e-06,
+        "p95": 5e-06,
+        "p99": 6e-06,
+        "max": 7e-06
+      },
+      "command_minus_35deg_s_times_client_step_deg_abs": {
+        "n": 289,
+        "min": 0.000176,
+        "p05": 0.000303,
+        "p50": 0.001738,
+        "p95": 0.003779,
+        "p99": 0.00519,
+        "max": 0.007231
+      },
+      "client_step_minus_swap_gap_ms_abs": {
+        "n": 289,
+        "min": 0.0079,
+        "p05": 0.073,
+        "p50": 1.3595,
+        "p95": 5.8773,
+        "p99": 11.6216,
+        "max": 20.5223
+      }
+    }
+  }
+}

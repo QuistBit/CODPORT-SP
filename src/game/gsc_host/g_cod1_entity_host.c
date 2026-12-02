@@ -7,6 +7,7 @@
  * require their own confirmed contracts. */
 #include "../g_local.h"
 #include "../g_cod1_entity_host.h"
+#include "../g_cod1_gsc_test.h"
 #include "../g_cod1_vehicle.h"
 #include "../g_cod1_turret_factory.h"
 #include "../g_cod1_player_lifetime.h"
@@ -29,6 +30,7 @@
 #include "../g_cod1_grenade_player.h"
 
 static uint64_t cod1EntityEpoch;
+#include "g_cod1_anim_profile31.inc"
 static uint32_t cod1EntityGeneration[MAX_GENTITIES];
 static unsigned char cod1EntityRetired[MAX_GENTITIES];
 static int cod1EntityReady, cod1EntityActive;
@@ -73,6 +75,7 @@ static int ActorFaceClockSelected(unsigned);
 static int ActorFacePoseRead(const GscEntityRef*,GscStringCastValue*,char*,size_t);
 static int ActorFaceTagPrivate(const void *,size_t);
 static void ActorFaceTagReset(void);
+static void ActorFaceBonesRetire(unsigned index);
 static int ActorGenericPrivate(const void *,size_t);
 static void ActorGenericReset(void);
 static void ActorLocomotionReset(void);
@@ -144,7 +147,7 @@ static void AmmoCandidateRetire( const GscEntityRef *entity ) {
 }
 
 static int EntityDiagnosticsEnabled( void ) {
-    int mode = trap_Cvar_VariableIntegerValue( "g_cod1GscEntityTest" );
+    int mode = G_Cod1GscFeature47(C1CP47_F_MODE);
     return mode == 1 || mode == 2 || mode == 3 || mode == 5 || mode == 6 || mode == 7 || mode == 8 || mode == 9 || mode == 10 || mode == 11 || mode == 12 || mode == 13 || mode == 15 || mode == 16 || mode == 17 || mode == 18 || (mode == 19 || mode == 20);
 }
 
@@ -163,9 +166,9 @@ static void EntityError( char *error, size_t size, const char *text ) {
 #include "g_cod1_actor_scripted_queue.inc"
 #include "g_cod1_actor_presence.inc"
 #include "g_cod1_actor_goal.inc"
+static int EntityValidate(void *user,const GscEntityRef *ref);
 #include "g_cod1_actor_postinit_position.inc"
 #include "g_cod1_actor_postinit_placed_target.inc"
-static int EntityValidate(void *user,const GscEntityRef *ref);
 #include "g_cod1_entity_native_static.inc"
 #include "g_cod1_placed_actor_intake.inc"
 #include "g_cod1_actor_spatial.inc"
@@ -210,6 +213,7 @@ static int ActorEngineSceneCleanup( void ) {
 }
 
 void G_Cod1EntityMapBegin( void ) {
+    G_Cod1GscCampaignRetire47();
     if(!G_Cod1TurretFactoryMapCleanup()||!G_Cod1VehicleMapCleanup()){G_Error("vehicle cleanup refused at map boundary");return;}
     MoveDeltaBankReset();
     G_Cod1PlayerLifetimeMapReset();
@@ -248,6 +252,7 @@ void G_Cod1EntityMapReady( void ) {
 }
 
 void G_Cod1EntityMapEnd( void ) {
+    G_Cod1GscCampaignRetire47();
     if(!G_Cod1TurretFactoryMapCleanup()||!G_Cod1VehicleMapCleanup()){G_Error("vehicle cleanup refused at map boundary");return;}
     MoveDeltaBankReset();
     G_Cod1PlayerLifetimeMapReset();
@@ -1193,7 +1198,7 @@ static int EntityCollectionMode( uint64_t epoch, int entityCount, int *capturedM
     /* Every trap is a possible lifecycle boundary. The final collection scan
      * runs after these callbacks, so no engine pointer crosses a callback. */
     if ( !EntityCollectionContext( epoch, entityCount ) ||
-         trap_Cvar_VariableIntegerValue( "g_cod1GscTest" ) != 1 ||
+         G_Cod1GscFeature47(C1CP47_F_ENABLE) != 1 ||
          !EntityCollectionContext( epoch, entityCount ) ||
          trap_Cvar_VariableIntegerValue( "savegame_loading" ) != 0 ||
          !EntityCollectionContext( epoch, entityCount ) ) {
@@ -1202,7 +1207,7 @@ static int EntityCollectionMode( uint64_t epoch, int entityCount, int *capturedM
     /* R193 FIX1: the shipped mode40 Session already supplies collections.
      * Admit that selected capability here too; keep every lifecycle check
      * and the two-sample mode fence. No blanket future-mode admission. */
-    mode = trap_Cvar_VariableIntegerValue( "g_cod1GscEntityTest" );
+    mode = G_Cod1GscFeature47(C1CP47_F_MODE);
     if ( !EntityCollectionContext( epoch, entityCount ) ||
          ( mode != 8 && mode != 9 && mode != 10 && mode != 11 && mode != 12 && mode != 13 && mode != 15 && mode != 16 && mode != 17 && mode != 18 && (mode != 19 && mode != 20) && mode != 30 && mode != 31 && mode != 40 && (mode!=41&&mode!=42&&mode!=43) ) ||
          ( *capturedMode && mode != *capturedMode ) ) return 0;

@@ -1,0 +1,65 @@
+{
+  "stock": {
+    "WolfSP.exe": "6f5145c9e1b1566b38fba9d9e5ef75ea49784b90c5df6d47bd01be454ac19bf5",
+    "qagamex86.dll": "8bb6c8db4e13af0a747c0c0e7cf514042e042504eb1fe19a1613fe81f1d93308",
+    "cgamex86.dll": "e91cae14df17412a014f37af61e25fff0210701578888ed29a5b71f3a3fc33f8",
+    "uix86.dll": "62f6365277bec03fa2ad63bd0dee3b6a6e542dac7d03f9e377f716126ccd569c"
+  },
+  "instrumented": {
+    "src/qcommon/common.c": "a549fe1f3d273e8e59c4b36353d42c1a889999d4a937bb416425e72002c34db9",
+    "src/server/sv_init.c": "169a4af00724568cb66f0d263c68e9d449b1e47314120263969689100915d520",
+    "src/server/sv_main.c": "63bf06850b1b8181f42b0bdb1a2555127360b95239f79222519b98c6a1aeb677",
+    "src/win32/win_glimp.c": "fef06ddbbb9ad685354b035a336a35a8cd27a5470943286eaaf13001353a904b",
+    "src/win32/win_wndproc.c": "3db78243146ad5857fc2a3971066f3bdbc014f6195a824835d671642b447104d",
+    "src/win32/actor_owner_observer.c": "0ceb50e41118d5cfcd5789ead7ec0ce03be137fae89d7ecab59d793b4715308e"
+  },
+  "header_sets": {
+    "src/qcommon/common.c": {
+      "stock_group": 1,
+      "set": null
+    },
+    "src/server/sv_init.c": {
+      "stock_group": 1,
+      "set": null
+    },
+    "src/server/sv_main.c": {
+      "stock_group": 1,
+      "set": null
+    },
+    "src/win32/win_glimp.c": {
+      "stock_group": 7,
+      "set": "702A"
+    },
+    "src/win32/win_wndproc.c": {
+      "stock_group": 2,
+      "set": "118C"
+    },
+    "src/game/g_main.c": {
+      "stock_group": 1,
+      "set": null
+    }
+  },
+  "source_sha256": {
+    "src/qcommon/common.c": "0fffaa2cc4b30233e54debbcc8eb32512e6baef89aad8831d9dc7cb704073679",
+    "src/server/sv_init.c": "854e21eca1204ca697337e59f9fac444af77bebf7ba227bb2c8aa2bab953bd37",
+    "src/server/sv_main.c": "4e412c860e30dd07085c364964fa7d2efaa0477ece0ceaf374b5f5c76ea06c70",
+    "src/win32/win_glimp.c": "d92afe2de9141227b03c7c5043ce4dd08d7bb33cbdc5bb9049fce27e05e96063",
+    "src/win32/win_wndproc.c": "8bf1e229090dfb2b0855e42aabb21591863aff6b8bceb37dc42e8eb00133d7a2",
+    "src/game/g_main.c": "511f292f1ba5b26ed3f5296d81e5ea2ee3d75a286145bd5ffecaaca5550caaa8"
+  },
+  "adjusted_context_sha256": "5e97b9cea627967117a0f5110e16a0258dfd1e1d1f1c19feba1f7ef010f4e112",
+  "qpc_patch_sha256": "e5e09fd8b4b68085d54b8c34b20cb345e1a9d8a13fc87ee023b3fba6df47631e",
+  "input_event_shim_sha256": "31f95571faf68437767682536cf7d3b4ec4494c1354ae1ad59bd803dc11356ce",
+  "game_data_geometry": [
+    88011348,
+    3874816,
+    34816
+  ],
+  "g_clients_rva": 88325568,
+  "modules": {
+    "WolfSP.exe": "6fd8fe385fb32cae3ba54f8265b0951ab64f2aa1e9d4903f649e032026b989ca",
+    "qagamex86.dll": "8bb6c8db4e13af0a747c0c0e7cf514042e042504eb1fe19a1613fe81f1d93308",
+    "cgamex86.dll": "e91cae14df17412a014f37af61e25fff0210701578888ed29a5b71f3a3fc33f8",
+    "uix86.dll": "62f6365277bec03fa2ad63bd0dee3b6a6e542dac7d03f9e377f716126ccd569c"
+  }
+}

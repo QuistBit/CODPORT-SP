@@ -29,6 +29,7 @@ If you have questions concerning this license or the applicable additional terms
 // sv_bot.c
 
 #include "server.h"
+#include <stdint.h>
 #include "../game/botlib.h"
 #include "../botai/botai.h"
 
@@ -140,7 +141,7 @@ void BotDrawDebugPolygons( void ( *drawPoly )( int color, int numPoints, float *
 		bot_testroutevispos = Cvar_Get( "bot_testroutevispos", "0", 0 );
 	}
 	//
-	if ( bot_debug->integer ) {
+	if ( bot_debug->integer && BotLibIsSetup() ) {
 		parm0 = 0;
 		if ( svs.clients[0].lastUsercmd.buttons & BUTTON_ATTACK ) {
 			parm0 |= 1;
@@ -340,12 +341,41 @@ void BotImport_FreeMemory( void *ptr ) {
 	free( ptr );
 }
 
+/* A fast restart or the first late RTCW character can open BotLib after the
+ * map hunk mark. Keep that instance's permanent blocks until its shutdown.
+ * Ordinary map loads continue to use the engine hunk. */
+typedef struct botHunkBlock_s {
+	struct botHunkBlock_s *next;
+} botHunkBlock_t;
+static qboolean botLibLateSetup;
+static botHunkBlock_t *botLibLateBlocks;
+
+static void SV_FreeLateBotBlocks( void ) {
+	while ( botLibLateBlocks ) {
+		botHunkBlock_t *block = botLibLateBlocks;
+		botLibLateBlocks = block->next;
+		free( block );
+	}
+	botLibLateSetup = qfalse;
+}
+
 /*
 =================
 BotImport_HunkAlloc
 =================
 */
 void *BotImport_HunkAlloc( int size ) {
+	if ( botLibLateSetup ) {
+		// Match the normal Hunk_Alloc contract, including its base alignment.
+		botHunkBlock_t *block = size > 0 ? calloc( 1, sizeof( *block ) + 31 + (size_t)size ) : NULL;
+		if ( !block ) {
+			Com_Error( ERR_DROP, "BotLib: could not allocate %d bytes", size );
+			return NULL;
+		}
+		block->next = botLibLateBlocks;
+		botLibLateBlocks = block;
+		return (void *)( ( (uintptr_t)( block + 1 ) + 31 ) & ~(uintptr_t)31 );
+	}
 	if ( Hunk_CheckMark() ) {
 		Com_Error( ERR_DROP, "SV_Bot_HunkAlloc: Alloc with marks already set\n" );
 	}
@@ -470,7 +500,7 @@ SV_BotFrame
 ==================
 */
 void SV_BotFrame( int time ) {
-	if ( !bot_enable ) {
+	if ( !bot_enable || !BotLibIsSetup() ) {
 		return;
 	}
 	//NOTE: maybe the game is already shutdown
@@ -486,6 +516,7 @@ SV_BotLibSetup
 ===============
 */
 int SV_BotLibSetup( void ) {
+	int result;
 	if ( !bot_enable ) {
 		return 0;
 	}
@@ -495,7 +526,12 @@ int SV_BotLibSetup( void ) {
 		return -1;
 	}
 
-	return botlib_export->BotLibSetup();
+	botLibLateSetup = Hunk_CheckMark();
+	result = botlib_export->BotLibSetup();
+	if ( result != BLERR_NOERROR ) {
+		SV_BotLibShutdown();
+	}
+	return result;
 }
 
 /*
@@ -507,12 +543,15 @@ it is changing to a different game directory.
 ===============
 */
 int SV_BotLibShutdown( void ) {
+	int result;
 
 	if ( !botlib_export ) {
 		return -1;
 	}
 
-	return botlib_export->BotLibShutdown();
+	result = botlib_export->BotLibShutdown();
+	SV_FreeLateBotBlocks();
+	return result;
 }
 
 /*

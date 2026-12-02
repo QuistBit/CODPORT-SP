@@ -29,6 +29,8 @@ If you have questions concerning this license or the applicable additional terms
 // Copyright (C) 1999-2000 Id Software, Inc.
 //
 #include "g_local.h"
+#include "../qcommon/cod1_shared_dobj.h"
+#include "../qcommon/cod1_model_configstring_r50.h"
 
 // this file is only included when building a dll
 // g_syscalls.asm is included instead when building a qvm
@@ -181,6 +183,10 @@ void trap_GetConfigstring( int num, char *buffer, int bufferSize ) {
 	syscall( G_GET_CONFIGSTRING, num, buffer, bufferSize );
 }
 
+int trap_Cod1FindModelConfigstringR50(const char *name){
+	return syscall(G_COD1_FIND_MODEL_CONFIGSTRING_R50,name);
+}
+
 void trap_GetUserinfo( int num, char *buffer, int bufferSize ) {
 	syscall( G_GET_USERINFO, num, buffer, bufferSize );
 }
@@ -307,6 +313,10 @@ int trap_Cod1SpatialActorContents(const cod1SpatialActorContents_t *request) {
 
 int trap_Cod1SpatialSceneReset(const cod1SpatialSceneReset_t *request) {
 	return syscall(G_COD1_SPATIAL_SCENE_RESET, request);
+}
+
+int trap_C1SP_Put(const c1spObject_t *object, const c1spRow_t *rows) {
+    return syscall(G_C1SP_PUT, object, rows);
 }
 
 int trap_Cod1DObjBuild(const cod1DObjBuild_t *request, cod1DObjSummary_t *out) {

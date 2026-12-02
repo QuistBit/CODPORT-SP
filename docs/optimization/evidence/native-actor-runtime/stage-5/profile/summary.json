@@ -1,0 +1,461 @@
+{
+  "frequency": 10000000,
+  "sample_policy": "generation % 8 == 0",
+  "validated_complete_rows": 1077,
+  "intervals": {
+    "before_m1": {
+      "ticks": 375,
+      "logical_ms": [
+        15650,
+        165650
+      ],
+      "observed_union_ms": {
+        "mean": 7.321444,
+        "p95": 25.2946,
+        "max": 44.687
+      },
+      "scope": {
+        "run": {
+          "calls": 2927,
+          "own_ms_per_sample": {
+            "mean": 0.807452,
+            "p95": 3.0836,
+            "max": 6.7751
+          },
+          "inclusive_ms_per_sample": {
+            "mean": 8.098457,
+            "p95": 31.0666,
+            "max": 56.1445
+          },
+          "percent_of_union": 11.02859
+        },
+        "call": {
+          "calls": 64257,
+          "own_ms_per_sample": {
+            "mean": 0.152536,
+            "p95": 0.5659,
+            "max": 1.1948
+          },
+          "inclusive_ms_per_sample": {
+            "mean": 12.195032,
+            "p95": 40.3277,
+            "max": 79.2566
+          },
+          "percent_of_union": 2.08341
+        },
+        "argv": {
+          "calls": 30787,
+          "own_ms_per_sample": {
+            "mean": 0.008547,
+            "p95": 0.0318,
+            "max": 0.0496
+          },
+          "inclusive_ms_per_sample": {
+            "mean": 0.016521,
+            "p95": 0.0578,
+            "max": 0.0994
+          },
+          "percent_of_union": 0.11674
+        },
+        "native": {
+          "calls": 25176,
+          "own_ms_per_sample": {
+            "mean": 5.361711,
+            "p95": 18.2996,
+            "max": 32.9309
+          },
+          "inclusive_ms_per_sample": {
+            "mean": 5.37332,
+            "p95": 18.2996,
+            "max": 32.9309
+          },
+          "percent_of_union": 73.23297
+        },
+        "event": {
+          "calls": 4134,
+          "own_ms_per_sample": {
+            "mean": 0.086105,
+            "p95": 0.3958,
+            "max": 1.4084
+          },
+          "inclusive_ms_per_sample": {
+            "mean": 0.086407,
+            "p95": 0.3963,
+            "max": 1.4093
+          },
+          "percent_of_union": 1.17606
+        },
+        "gc": {
+          "calls": 931,
+          "own_ms_per_sample": {
+            "mean": 0.306309,
+            "p95": 0.6638,
+            "max": 1.2142
+          },
+          "inclusive_ms_per_sample": {
+            "mean": 0.306309,
+            "p95": 0.6638,
+            "max": 1.2142
+          },
+          "percent_of_union": 4.18373
+        },
+        "cow": {
+          "calls": 2319,
+          "own_ms_per_sample": {
+            "mean": 0.350168,
+            "p95": 1.7136,
+            "max": 4.1
+          },
+          "inclusive_ms_per_sample": {
+            "mean": 0.353795,
+            "p95": 2.0768,
+            "max": 4.1184
+          },
+          "percent_of_union": 4.78278
+        },
+        "intern": {
+          "calls": 53454,
+          "own_ms_per_sample": {
+            "mean": 0.014253,
+            "p95": 0.052,
+            "max": 0.1035
+          },
+          "inclusive_ms_per_sample": {
+            "mean": 0.014253,
+            "p95": 0.052,
+            "max": 0.1035
+          },
+          "percent_of_union": 0.19467
+        },
+        "frame": {
+          "calls": 19804,
+          "own_ms_per_sample": {
+            "mean": 0.052235,
+            "p95": 0.2248,
+            "max": 0.4714
+          },
+          "inclusive_ms_per_sample": {
+            "mean": 0.059914,
+            "p95": 0.2615,
+            "max": 0.5366
+          },
+          "percent_of_union": 0.71346
+        },
+        "local": {
+          "calls": 142939,
+          "own_ms_per_sample": {
+            "mean": 0.033164,
+            "p95": 0.1222,
+            "max": 0.2559
+          },
+          "inclusive_ms_per_sample": {
+            "mean": 0.046071,
+            "p95": 0.1702,
+            "max": 0.8601
+          },
+          "percent_of_union": 0.45297
+        },
+        "value": {
+          "calls": 510127,
+          "own_ms_per_sample": {
+            "mean": 0.086134,
+            "p95": 0.3116,
+            "max": 1.0237
+          },
+          "inclusive_ms_per_sample": {
+            "mean": 0.093604,
+            "p95": 0.3434,
+            "max": 1.0534
+          },
+          "percent_of_union": 1.17646
+        },
+        "phase": {
+          "calls": 980,
+          "own_ms_per_sample": {
+            "mean": 0.06283,
+            "p95": 0.1345,
+            "max": 0.4225
+          },
+          "inclusive_ms_per_sample": {
+            "mean": 7.236568,
+            "p95": 22.5877,
+            "max": 44.6812
+          },
+          "percent_of_union": 0.85817
+        }
+      },
+      "opcodes": {
+        "mean": 1202.541333,
+        "p95": 4201,
+        "max": 7437
+      },
+      "local_reads": {
+        "mean": 179.936,
+        "p95": 608,
+        "max": 1050
+      },
+      "local_writes": {
+        "mean": 63.096,
+        "p95": 205,
+        "max": 347
+      },
+      "compact_frame_bytes": {
+        "mean": 26404.981333,
+        "p95": 30294,
+        "max": 31955
+      },
+      "classic_frame_bytes": {
+        "mean": 0.0,
+        "p95": 0,
+        "max": 0
+      },
+      "operand_capacity_bytes": {
+        "mean": 53486.933333,
+        "p95": 59648,
+        "max": 60672
+      },
+      "live_atoms": {
+        "mean": 2366.202667,
+        "p95": 2367,
+        "max": 2368
+      },
+      "atom_capacity_bytes": {
+        "mean": 606208.0,
+        "p95": 606208,
+        "max": 606208
+      },
+      "min_qpc_pair": {
+        "mean": 0.0,
+        "p95": 0,
+        "max": 0
+      }
+    },
+    "to_victory": {
+      "ticks": 1038,
+      "logical_ms": [
+        15650,
+        432000
+      ],
+      "observed_union_ms": {
+        "mean": 2.927889,
+        "p95": 13.4468,
+        "max": 44.687
+      },
+      "scope": {
+        "run": {
+          "calls": 3171,
+          "own_ms_per_sample": {
+            "mean": 0.299907,
+            "p95": 1.7805,
+            "max": 6.7751
+          },
+          "inclusive_ms_per_sample": {
+            "mean": 3.078532,
+            "p95": 15.9939,
+            "max": 56.1445
+          },
+          "percent_of_union": 10.2431
+        },
+        "call": {
+          "calls": 65827,
+          "own_ms_per_sample": {
+            "mean": 0.056818,
+            "p95": 0.3049,
+            "max": 1.1948
+          },
+          "inclusive_ms_per_sample": {
+            "mean": 4.64805,
+            "p95": 21.7673,
+            "max": 88.3447
+          },
+          "percent_of_union": 1.94058
+        },
+        "argv": {
+          "calls": 31660,
+          "own_ms_per_sample": {
+            "mean": 0.00317,
+            "p95": 0.0178,
+            "max": 0.0496
+          },
+          "inclusive_ms_per_sample": {
+            "mean": 0.006146,
+            "p95": 0.0344,
+            "max": 0.0994
+          },
+          "percent_of_union": 0.10826
+        },
+        "native": {
+          "calls": 25829,
+          "own_ms_per_sample": {
+            "mean": 2.038267,
+            "p95": 9.0096,
+            "max": 41.2064
+          },
+          "inclusive_ms_per_sample": {
+            "mean": 2.044046,
+            "p95": 9.0096,
+            "max": 41.5397
+          },
+          "percent_of_union": 69.6156
+        },
+        "event": {
+          "calls": 4319,
+          "own_ms_per_sample": {
+            "mean": 0.032158,
+            "p95": 0.2058,
+            "max": 1.4084
+          },
+          "inclusive_ms_per_sample": {
+            "mean": 0.032315,
+            "p95": 0.206,
+            "max": 1.4093
+          },
+          "percent_of_union": 1.09834
+        },
+        "gc": {
+          "calls": 2276,
+          "own_ms_per_sample": {
+            "mean": 0.262083,
+            "p95": 0.5236,
+            "max": 1.2142
+          },
+          "inclusive_ms_per_sample": {
+            "mean": 0.262083,
+            "p95": 0.5236,
+            "max": 1.2142
+          },
+          "percent_of_union": 8.95125
+        },
+        "cow": {
+          "calls": 2370,
+          "own_ms_per_sample": {
+            "mean": 0.129579,
+            "p95": 0.7795,
+            "max": 4.1
+          },
+          "inclusive_ms_per_sample": {
+            "mean": 0.130895,
+            "p95": 0.7848,
+            "max": 4.1184
+          },
+          "percent_of_union": 4.42567
+        },
+        "intern": {
+          "calls": 54660,
+          "own_ms_per_sample": {
+            "mean": 0.005281,
+            "p95": 0.0314,
+            "max": 0.1035
+          },
+          "inclusive_ms_per_sample": {
+            "mean": 0.005281,
+            "p95": 0.0314,
+            "max": 0.1035
+          },
+          "percent_of_union": 0.18037
+        },
+        "frame": {
+          "calls": 20028,
+          "own_ms_per_sample": {
+            "mean": 0.019243,
+            "p95": 0.112,
+            "max": 0.4714
+          },
+          "inclusive_ms_per_sample": {
+            "mean": 0.022081,
+            "p95": 0.1303,
+            "max": 0.5366
+          },
+          "percent_of_union": 0.65723
+        },
+        "local": {
+          "calls": 147434,
+          "own_ms_per_sample": {
+            "mean": 0.012342,
+            "p95": 0.0682,
+            "max": 0.2559
+          },
+          "inclusive_ms_per_sample": {
+            "mean": 0.017089,
+            "p95": 0.09,
+            "max": 0.8601
+          },
+          "percent_of_union": 0.42154
+        },
+        "value": {
+          "calls": 525234,
+          "own_ms_per_sample": {
+            "mean": 0.032121,
+            "p95": 0.1839,
+            "max": 1.0237
+          },
+          "inclusive_ms_per_sample": {
+            "mean": 0.034871,
+            "p95": 0.2016,
+            "max": 1.0534
+          },
+          "percent_of_union": 1.09706
+        },
+        "phase": {
+          "calls": 2323,
+          "own_ms_per_sample": {
+            "mean": 0.036921,
+            "p95": 0.1006,
+            "max": 0.4225
+          },
+          "inclusive_ms_per_sample": {
+            "mean": 2.852402,
+            "p95": 13.3301,
+            "max": 44.6812
+          },
+          "percent_of_union": 1.261
+        }
+      },
+      "opcodes": {
+        "mean": 448.358382,
+        "p95": 2691,
+        "max": 7437
+      },
+      "local_reads": {
+        "mean": 67.454721,
+        "p95": 388,
+        "max": 1050
+      },
+      "local_writes": {
+        "mean": 23.535645,
+        "p95": 131,
+        "max": 347
+      },
+      "compact_frame_bytes": {
+        "mean": 16252.474952,
+        "p95": 29278,
+        "max": 31955
+      },
+      "classic_frame_bytes": {
+        "mean": 0.0,
+        "p95": 0,
+        "max": 0
+      },
+      "operand_capacity_bytes": {
+        "mean": 38386.928709,
+        "p95": 58880,
+        "max": 60672
+      },
+      "live_atoms": {
+        "mean": 2366.073218,
+        "p95": 2367,
+        "max": 2368
+      },
+      "atom_capacity_bytes": {
+        "mean": 606208.0,
+        "p95": 606208,
+        "max": 606208
+      },
+      "min_qpc_pair": {
+        "mean": 0.0,
+        "p95": 0,
+        "max": 0
+      }
+    }
+  }
+}

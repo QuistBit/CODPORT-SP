@@ -36,7 +36,7 @@ static int placed_return_pop(GscRuntime*r,Task*t,int line){PlacedInitReturnScope
  l->program=r->program;l->instance=r->array_token;l->catalog=r->animation_namespace.identity;l->now=r->now_ms;l->bucket=r237_bucket(r);l->animMap=r->anim_data;
  l->budget=r->execution_budget;l->budgetValue=*l->budget;
  memset(&l->request,0,sizeof(l->request));l->request.entity=l->certificate.owner;l->request.runtime_identity=l->instance;l->request.catalog_identity=l->catalog;l->request.task_serial=l->serial;l->request.now_ms=l->now;l->seal=l->request;host=l->host;
- ++t->host_entry_pins;f->loop_count=0;--t->depth;l->popped=l->busy=1;
+ ++t->host_entry_pins;frame_release(f);--t->depth;l->popped=l->busy=1;
  ok=placed_return_current(l);
  if(ok)ok=host.invoke(host.user,&l->request,error,sizeof(error),placed_return_current,l);
  error[sizeof(error)-1]=0;

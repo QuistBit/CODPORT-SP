@@ -497,19 +497,25 @@ static void CG_TouchTriggerPrediction( void ) {
 
 
 
-static void CG_ReadPredictionCommands( int cmdNum, usercmd_t *cmd, usercmd_t *oldcmd,
+static qboolean CG_ReadPredictionCommands( int cmdNum, usercmd_t *cmd, usercmd_t *oldcmd,
 		usercmd_t *previousRawCmd, qboolean *previousRawValid ) {
-	qboolean currentValid = trap_GetUserCmd( cmdNum, cmd );
-	if ( *previousRawValid ) {
+	qboolean havePrevious = *previousRawValid;
+
+	if ( cmdNum <= 0 || !trap_GetUserCmd( cmdNum, cmd ) ) {
+		*previousRawValid = qfalse;
+		return qfalse;
+	}
+	if ( havePrevious ) {
 		*oldcmd = *previousRawCmd;
-	} else {
-		trap_GetUserCmd( cmdNum - 1, oldcmd );
+	} else if ( cmdNum > 1 ) {
+		havePrevious = trap_GetUserCmd( cmdNum - 1, oldcmd );
 	}
-	*previousRawValid = currentValid;
-	if ( currentValid ) {
-		*previousRawCmd = *cmd;
-	}
+
+	*previousRawCmd = *cmd;
+	*previousRawValid = qtrue;
+	return havePrevious;
 }
+
 
 /*
 =================
@@ -606,8 +612,8 @@ void CG_PredictPlayerState( void ) {
 	// can't accurately predict a current position, so just freeze at
 	// the last good position we had
 	cmdNum = current - CMD_BACKUP + 1;
-	trap_GetUserCmd( cmdNum, &oldestCmd );
-	if ( oldestCmd.serverTime > cg.snap->ps.commandTime
+	if ( cmdNum > 0 && trap_GetUserCmd( cmdNum, &oldestCmd )
+		 && oldestCmd.serverTime > cg.snap->ps.commandTime
 		 && oldestCmd.serverTime < cg.time ) {  // special check for map_restart
 		if ( cg_showmiss.integer ) {
 			CG_Printf( "exceeded PACKET_BACKUP on commands\n" );
@@ -616,7 +622,9 @@ void CG_PredictPlayerState( void ) {
 	}
 
 	// get the latest command so we can know which commands are from previous map_restarts
-	trap_GetUserCmd( current, &latestCmd );
+	if ( current <= 0 || !trap_GetUserCmd( current, &latestCmd ) ) {
+		return;
+	}
 
 	// get the most recent information we have, even if
 	// the server time is beyond our current cg.time,
@@ -659,11 +667,13 @@ void CG_PredictPlayerState( void ) {
 	// run cmds
 	moved = qfalse;
 	for ( cmdNum = current - CMD_BACKUP + 1 ; cmdNum <= current ; cmdNum++ ) {
-		// The client command ring is immutable during synchronous prediction.
-		// Reuse the previous raw command, not the command modified by Pmove.
-		// Keep the original failed-read behavior (destination unchanged).
-		CG_ReadPredictionCommands( cmdNum, &cg_pmove.cmd, &cg_pmove.oldcmd,
-			&previousRawCmd, &previousRawValid );
+		// Cache the unmodified current command for the next slot, even when
+		// its own predecessor is unavailable at the edge of the ring.
+		qboolean havePrevious = CG_ReadPredictionCommands( cmdNum, &cg_pmove.cmd,
+			&cg_pmove.oldcmd, &previousRawCmd, &previousRawValid );
+		if ( !previousRawValid ) {
+			continue;
+		}
 
 		if ( cg_pmove.pmove_fixed ) {
 			PM_UpdateViewAngles( cg_pmove.ps, &cg_pmove.cmd, CG_Trace );
@@ -676,6 +686,12 @@ void CG_PredictPlayerState( void ) {
 
 		// don't do anything if the command was from a previous map_restart
 		if ( cg_pmove.cmd.serverTime > latestCmd.serverTime ) {
+			continue;
+		}
+
+		// Fixed-step look can use the current command alone. Movement needs
+		// its consecutive predecessor as well.
+		if ( !havePrevious ) {
 			continue;
 		}
 
@@ -743,8 +759,9 @@ void CG_PredictPlayerState( void ) {
 			cg_pmove.cmd.serverTime = ( ( cg_pmove.cmd.serverTime + pmove_msec.integer - 1 ) / pmove_msec.integer ) * pmove_msec.integer;
 		}
 
-		// RF, if waiting for mission stats to go, ignore all input
-		if ( ( cgs.scrFadeAlphaCurrent ) || cg_norender.integer ) {
+		// The CoD pregame overlay can still fade after the local server releases input.
+		if ( cg_norender.integer || ( cgs.scrFadeAlphaCurrent &&
+			 ( !cgs.scrFadeIsPregame || cg_reloading.integer || cg.cameraMode ) ) ) {
 			cg_pmove.cmd.buttons = 0;
 			cg_pmove.cmd.forwardmove = 0;
 			cg_pmove.cmd.rightmove = 0;

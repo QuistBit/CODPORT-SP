@@ -7,8 +7,8 @@
 #include "../g_cod1_actor_bootstrap.h"
 typedef struct {
  GscActorScriptedPrefixRequest request;cod1ActorLease_t lease;
- cod1ActorRecord_t actor;gentity_t entity;C1GARecord generic;
- const c1atl14Node_t*nodeOwner;const C1GANotifyState*notifyOwner;const C1GANameEntry*nameOwner;
+ cod1ActorRecord_t actor;gentity_t entity;C1GARecord ownerHeader,edit;
+ uint64_t treeIdentity;
  uint64_t epoch,receipt,lookRevision,faceRevision,scriptedRevision,jumperRevision;int dynamic;
  const void *previousRecord;
  uint64_t previousRevision;
@@ -26,8 +26,8 @@ static int FreshStoragePrivate(const void*p,size_t n){
  FreshPrefixCall*c=freshOperation.stage;
  return ActorOverlap(p,n,&freshPrefixHost,sizeof(freshPrefixHost))||ActorOverlap(p,n,&freshOperation,sizeof(freshOperation))||
   (c&&(ActorOverlap(p,n,c,sizeof(*c))||
-   ActorOverlap(p,n,c->generic.nodes,c->generic.nodes?C1GA_COUNT*sizeof(*c->generic.nodes):0)||
-   ActorGenericNamesPrivate(p,n,&c->generic)||ActorOverlap(p,n,c->generic.notify,c->generic.notify?sizeof(*c->generic.notify):0)));
+   ActorOverlap(p,n,c->edit.nodes,c->edit.nodes?C1GA_COUNT*sizeof(*c->edit.nodes):0)||
+   ActorGenericNamesPrivate(p,n,&c->edit)||ActorOverlap(p,n,c->edit.notify,c->edit.notify?sizeof(*c->edit.notify):0)));
 }
 static void FreshOperationCancelOwner(uint32_t i,const GscEntityRef*o){
  FreshPrefixCall*c=freshOperation.stage;
@@ -108,23 +108,11 @@ static int FreshOwnerCurrent(const FreshPrefixCall*c){
   a->link==FRESH_LINK_UNATTACHED&&a->prefix==FRESH_PREFIX_UNUSED&&FreshRecordCurrent(c)&&
   !memcmp(&c->actor,cod1Actors+after.actorIndex,sizeof(c->actor))&&
   !memcmp(&c->entity,g_entities+after.entity.slot,sizeof(c->entity))&&
-  c->generic.used&&c->generic.runtime==c->request.runtime_identity&&
-  c->generic.catalog==c->request.catalog_identity&&
-  !memcmp(&c->generic.lease,&after,sizeof(after))&&
-  /* Owned clone has different nodes/notify pointer values, compare metadata
-   * explicitly, then full real arrays: no shallow struct memcmp shortcut. */
-  !memcmp(&cod1GenericActors[after.actorIndex].lease,&c->lease,sizeof(c->lease))&&
-  cod1GenericActors[after.actorIndex].nodes==c->nodeOwner&&
-  cod1GenericActors[after.actorIndex].notify==c->notifyOwner&&cod1GenericActors[after.actorIndex].names==c->nameOwner&&
-  cod1GenericActors[after.actorIndex].used==c->generic.used&&
-  cod1GenericActors[after.actorIndex].tick==c->generic.tick&&
-  cod1GenericActors[after.actorIndex].runtime==c->generic.runtime&&
-  cod1GenericActors[after.actorIndex].catalog==c->generic.catalog&&
-  cod1GenericActors[after.actorIndex].revision==c->generic.revision&&
-  !memcmp(cod1GenericActors[after.actorIndex].lookCells,c->generic.lookCells,sizeof(c->generic.lookCells))&&
-  cod1GenericActors[after.actorIndex].nodes&&cod1GenericActors[after.actorIndex].notify&&
-  !memcmp(c->generic.nodes,cod1GenericActors[after.actorIndex].nodes,C1GA_COUNT*sizeof(*c->generic.nodes))&&
-  !memcmp(c->generic.notify,cod1GenericActors[after.actorIndex].notify,sizeof(*c->generic.notify))&&ActorGenericNamesEqual(&c->generic,cod1GenericActors+after.actorIndex);
+  c->ownerHeader.used&&c->ownerHeader.runtime==c->request.runtime_identity&&
+  c->ownerHeader.catalog==c->request.catalog_identity&&
+  !memcmp(&c->ownerHeader.lease,&after,sizeof(after))&&
+  !memcmp(cod1GenericActors+after.actorIndex,&c->ownerHeader,sizeof(c->ownerHeader))&&
+  c->ownerHeader.notify->ownerIdentity==c->treeIdentity;
 }
 static int TrainingRigStart(int kind,const GscActorScriptedPrefixRequest *input,
  GscEntityExecutionCertificate *out,int *admitted,int(*current)(void*),void *context){
@@ -203,10 +191,11 @@ static int FreshPrefixInvoke(void*user,const GscActorScriptedPrefixRequest*input
  c->lookRevision=cod1GenericLookRevision;c->faceRevision=cod1FaceResources.revision;
  c->scriptedRevision=cod1ScriptedResources.revision;
  c->actor=cod1Actors[lease.actorIndex];c->entity=g_entities[lease.entity.slot];
- c->nodeOwner=cod1GenericActors[lease.actorIndex].nodes;
- c->notifyOwner=cod1GenericActors[lease.actorIndex].notify;c->nameOwner=cod1GenericActors[lease.actorIndex].names;
+ c->ownerHeader=cod1GenericActors[lease.actorIndex];
+ if(!c->ownerHeader.nodes||!c->ownerHeader.notify||!c->ownerHeader.names||
+    c->ownerHeader.notify->nameCount>C1GA_COUNT)goto done;
+ c->treeIdentity=c->ownerHeader.notify->ownerIdentity;
  if(!MoodyPreviousRecord(c,&c->previousRecord,&c->previousRevision,&c->previousClip))goto done;
- if(!ActorGenericClone(&c->generic,cod1GenericActors+lease.actorIndex))goto done;
  freshOperation.busy=1;freshOperation.cancelled=0;freshOperation.stage=c;
  /* Existing Session guard owns current/context and its captured real map cert.
   * No caller-provided numeric receipt or successful fake current is a provider. */
@@ -219,18 +208,19 @@ static int FreshPrefixInvoke(void*user,const GscActorScriptedPrefixRequest*input
   * restart. Prepare the private tree before changing the real queue. */
  if(c->previousClip){
   unsigned n=c->previousClip;
-  if(c->generic.revision==UINT64_MAX || !ActorFaceFrameCanMutate(&c->generic,0,0) ||
-     !C1AGT14_SetAnim(cod1GenericDefinitions,c->generic.nodes,C1GA_COUNT,n,1,.2f,1,0))goto done;
-  ActorGenericNamedCancelSubtree(&c->generic,n);
-  if(!ActorFaceFrameCanMutate(&c->generic,0,0))goto done;
+  if(c->ownerHeader.revision==UINT64_MAX || !ActorGenericClone(&c->edit,&c->ownerHeader) ||
+     !ActorFaceFrameCanMutate(&c->edit,0,0) ||
+     !C1AGT14_SetAnim(cod1GenericDefinitions,c->edit.nodes,C1GA_COUNT,n,1,.2f,1,0))goto done;
+  ActorGenericNamedCancelSubtree(&c->edit,n);
+  if(!ActorFaceFrameCanMutate(&c->edit,0,0))goto done;
  }
  why[0]=0;
  if(!G_Cod1ActorScriptedQueuePush(&lease,&admitted,why,sizeof(why)))goto done;
  if(admitted!=0&&admitted!=1)goto done; /* old producer promises0/1; no fake cast */
  if(c->previousClip){
   C1GARecord *live=cod1GenericActors+lease.actorIndex;
-  memcpy(live->nodes,c->generic.nodes,C1GA_COUNT*sizeof(*live->nodes));
-  memcpy(live->notify,c->generic.notify,sizeof(*live->notify));memcpy(live->names,c->generic.names,(size_t)c->generic.notify->nameCount*sizeof(*live->names));++live->revision;
+  ActorGenericFreeOwned(live);*live=c->edit;++live->revision;
+  c->edit.nodes=NULL;c->edit.notify=NULL;c->edit.names=NULL;
  }
  if(c->previousRecord && g_debugMove.integer)
   G_Printf("[Training gesture replacement] owner=%u/%u now=%d old=%u next=%u op=%d state=%d\n",
@@ -244,7 +234,7 @@ static int FreshPrefixInvoke(void*user,const GscActorScriptedPrefixRequest*input
  /* Deliberately NO finish callback, init fields, pose goal, record construction,
   * controller pump, task/global readiness, implicit successful end or rollback. */
  done:
- if(c){ActorGenericFreeOwned(&c->generic);free(c);}
+ if(c){ActorGenericFreeOwned(&c->edit);free(c);}
  freshOperation.stage=NULL;freshOperation.busy=0;freshOperation.cancelled=0;
  if(!ok)EntityError(error,cap,"fresh scripted prefix requires current exclusive normal/unattached Actor owner and selected resources (HELD)");
  return ok;

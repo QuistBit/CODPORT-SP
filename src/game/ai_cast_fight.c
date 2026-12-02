@@ -783,6 +783,9 @@ qboolean AICast_CheckAttackAtPos( int entnum, int enemy, vec3_t pos, qboolean du
 	cast_state_t *cs;
 
 	cs = AICast_GetCastState( entnum );
+	if ( !cs || !cs->bs ) {
+		return qfalse;
+	}
 	ent = &g_entities[cs->bs->entitynum];
 
 	VectorCopy( ent->r.currentOrigin, savepos );
@@ -1814,6 +1817,9 @@ void AICast_RecordWeaponFire( gentity_t *ent ) {
 	float range;
 
 	cs = AICast_GetCastState( ent->s.number );
+	if ( !cs ) {
+		return;
+	}
 	cs->lastWeaponFired = level.time;
 	cs->lastWeaponFiredWeaponNum = ent->client->ps.weapon;
 	VectorCopy( ent->r.currentOrigin, cs->lastWeaponFiredPos );
@@ -2122,8 +2128,10 @@ void AICast_CheckDangerousEntity( gentity_t *ent, int dangerFlags, float dangerD
 	gentity_t *trav;
 	int i, endTime;
 	float dist;
-	//
-	//
+
+	if ( !caststates ) {
+		return;
+	}
 	if ( dangerFlags & DANGER_MISSILE ) {
 		// predict where the entity will explode
 		if ( !( endTime = G_PredictMissile( ent, ent->nextthink - level.time, org, qtrue ) ) ) {
@@ -2227,16 +2235,7 @@ qboolean AICast_HasFiredWeapon( int entNum, int weapon ) {
 }
 
 qboolean AICast_AllowFlameDamage( int entNum ) {
-	// DHM - Nerve :: caststates are not initialized in multiplayer
-	if ( g_gametype.integer != GT_SINGLE_PLAYER ) {
-		return qtrue;
-	}
-	// dhm
-
-	if ( caststates[entNum].aiFlags & AIFL_NO_FLAME_DAMAGE ) {
-		return qfalse;
-	}
-	return qtrue;
+	return !AICast_NoFlameDamage( entNum );
 }
 
 /*
@@ -2251,6 +2250,9 @@ void AICast_ProcessBullet( gentity_t *attacker, vec3_t start, vec3_t end ) {
 	vec3_t vProj, vDir, dir;
 	cast_state_t *cs;
 
+	if ( !caststates ) {
+		return;
+	}
 	VectorSubtract( end, start, dir );
 
 	// RF, AI should hear this pass by them really closely, or hitting a wall close by
@@ -2323,11 +2325,9 @@ void AICast_AudibleEvent( int srcnum, vec3_t pos, float range ) {
 	gentity_t *ent, *sent;
 	float adjustedRange, localDist;
 
-	// DHM - Nerve :: caststates are not initialized in multiplayer
-	if ( g_gametype.integer != GT_SINGLE_PLAYER ) {
+	if ( !caststates ) {
 		return;
 	}
-	// dhm
 
 	if ( g_debugAudibleEvents.integer ) {
 		G_Printf( "AICast_AudibleEvent: (%0.1f %0.1f %0.1f) range: %0.0f\n",  pos[0], pos[1], pos[2], range );

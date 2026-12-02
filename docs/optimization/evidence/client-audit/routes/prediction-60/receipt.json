@@ -1,0 +1,72 @@
+{
+  "input_case": "client-audit-prediction-60-a",
+  "files": {
+    "trace-320280-2589033464911-00000001-cgame.csv": "43ae6b1b834f9fc27745a7ba404326890bb5f21ef5a649b1d4b21b06f43069f7",
+    "trace-320280-2589033464911-00000001-engine.csv": "89d2a7ab2105c3c8bdc90b1a6792a400b746c79435c64ed4ff81ea69531fd758",
+    "trace-320280-2589063567885-00000002-cgame.csv": "9d39e00b83a0fb41f9b6b99385cdf97fbffb5d364af77266afb8cb263bbc8646",
+    "trace-320280-2589063567885-00000002-engine.csv": "4d61ec3822f48888724ead4abdd205e84cb80b53e348b221966eeb2ed32def13",
+    "cohort": "05dda977e09eb1d9af1c719dcfecc7798855716dd62bfc5b0a6fbc53d66f19aa",
+    "result.json": "17c88e37765032fecdd128effdef5954a7b527547d8320c5d48ab29081ef5515"
+  },
+  "settings": {
+    "shared_dobj": 0,
+    "shared_compare": 0,
+    "native_dobj": 1,
+    "native_xanim": 1,
+    "shared_render": 0,
+    "debug_move": 0,
+    "mode": "quiet",
+    "route": "client-audit-prediction-60-a",
+    "modules": {
+      "cgamex86.dll": "35efa289de46bcfef4ee0a2354ef1f86017ec932c1c6770ad70b280d54ab993a",
+      "qagamex86.dll": "bbc39cbc68bfe27ef3e6258b823f0b50433f92153494f2fcb85327a42ff2c9df",
+      "uix86.dll": "01a378eea8c6110bd8582611a32d82c3d01cc2dcfba81d791af00ee9091b66fd",
+      "WolfSP.exe": "21a68ba2892f11d06c32045e4da9e6c376e5e84bd3921f8202b54df8be236c2d"
+    },
+    "g_cod1GscStackVm": 1,
+    "sv_framerate_smoothing": 1,
+    "g_cod1FrameProfile": 0,
+    "sv_gscTickProfile": 0,
+    "cap": 60,
+    "smp": 0,
+    "game": "client-audit-prediction-input",
+    "marker_ns": "QPC",
+    "route_success": {
+      "ok": true,
+      "endpoint": "end of four camera inputs",
+      "steps": [
+        "process_started",
+        "level_initial_diary",
+        "briefing_entered",
+        "still",
+        "turn",
+        "walk",
+        "walk_turn",
+        "ordinary_route"
+      ]
+    },
+    "log_sha256": "7fabdd9103d8981460fe1e724bd010185fd6184333bd4a1edd52a15d6e0f5b13",
+    "readback": {
+      "r_smp": [
+        "0^7"
+      ],
+      "com_maxfps": [
+        "60^7"
+      ],
+      "r_swapInterval": [
+        "0^7"
+      ],
+      "g_cod1GscStackVm": [
+        "1^7"
+      ],
+      "g_cod1FrameProfile": [
+        "0^7"
+      ],
+      "sv_gscTickProfile": [
+        "0^7"
+      ]
+    },
+    "render_thread_started": false,
+    "renderer_quit": true
+  }
+}

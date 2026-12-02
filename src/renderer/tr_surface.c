@@ -1660,6 +1660,35 @@ void RB_SurfaceSkip( void *surf ) {
 }
 
 
+/* Registered actor meshes have fewer than SHADER_MAX_VERTEXES vertices and
+ * SHADER_MAX_INDEXES indices per surface. Their skinned arrays belong to the
+ * queued SMP frame and have no static-model precalculated lighting. */
+static void RB_SurfaceCod1ActorGeometry(const srfCod1ActorGeometry_t *surface) {
+	int i, base;
+	RB_CHECKOVERFLOW(surface->numVerts, surface->numIndexes);
+	RB_Cod1TrackModelDiffuse(qfalse);
+	base = tess.numVertexes;
+	for (i = 0; i < surface->numIndexes; ++i)
+		tess.indexes[tess.numIndexes+i] = base + surface->indexes[i];
+	tess.numIndexes += surface->numIndexes;
+	for (i = 0; i < surface->numVerts; ++i) {
+		const c1aa14Vertex_t *vertex = surface->verts + i;
+		int dst = base + i;
+		memcpy(tess.xyz[dst], vertex->xyz, sizeof(vertex->xyz));
+		if (tess.shader->needsNormal)
+			memcpy(tess.normal[dst], vertex->normal, sizeof(vertex->normal));
+		memcpy(tess.texCoords[dst][0], vertex->uv, sizeof(vertex->uv));
+		memset(tess.texCoords[dst][1], 0, sizeof(tess.texCoords[dst][1]));
+		memset(tess.vertexColors[dst], 255, sizeof(tess.vertexColors[dst]));
+		if (tess.shader->cod1StaticModelSource) {
+			ri.Error(ERR_DROP,"R52: static triangle has no precalc input");
+			return;
+		}
+		tess.vertexDlightBits[dst] = 0;
+	}
+	tess.numVertexes += surface->numVerts;
+}
+
 void( *rb_surfaceTable[SF_NUM_SURFACE_TYPES] ) ( void * ) = {
 	( void( * ) ( void* ) )RB_SurfaceBad,          // SF_BAD,
 	( void( * ) ( void* ) )RB_SurfaceSkip,         // SF_SKIP,
@@ -1672,5 +1701,6 @@ void( *rb_surfaceTable[SF_NUM_SURFACE_TYPES] ) ( void * ) = {
 	( void( * ) ( void* ) )RB_SurfaceAnim,         // SF_MDS,
 	( void( * ) ( void* ) )RB_SurfaceFlare,        // SF_FLARE,
 	( void( * ) ( void* ) )RB_SurfaceEntity,       // SF_ENTITY
-	( void( * ) ( void* ) )RB_SurfaceDisplayList   // SF_DISPLAY_LIST
+	( void( * ) ( void* ) )RB_SurfaceDisplayList,  // SF_DISPLAY_LIST
+	( void( * ) ( void* ) )RB_SurfaceCod1ActorGeometry
 };

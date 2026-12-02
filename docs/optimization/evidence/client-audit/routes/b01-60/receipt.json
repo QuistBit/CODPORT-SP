@@ -1,0 +1,87 @@
+{
+  "input_case": "client-audit-b01-60-b",
+  "files": {
+    "trace-319004-2569267775188-00000001-cgame.csv": "df7e132872328b4500978e47466bc8ef5a3ebc768511356f1e155b1288990a7f",
+    "trace-319004-2569267775188-00000001-engine.csv": "cbef241be20bc5bdc45a2de1ae7aeee1f310842777322d2089cc5516511d433e",
+    "trace-319004-2569296690867-00000002-cgame.csv": "dd78cfdc83dac9493d1f1208e10d9b0f6bd3f98091018d06d51b04efee538028",
+    "trace-319004-2569296690867-00000002-engine.csv": "2a5d35ee2ad1db6e225cfa844b7801b8f3346ad84e284bd5ea148c2b2a8fdb0c",
+    "trace-319004-2569866414483-00000003-cgame.csv": "0bc0a699afaf6f559232b8c6004aa4f5a2ae96dc6f12b461a7e56839493efbdc",
+    "trace-319004-2569866414483-00000003-engine.csv": "2fd3c5536483596aad64bd1d10c2107255039a53d154a6e1fc94f281e7c13ad4",
+    "trace-319004-2570085589165-00000004-cgame.csv": "2d2b4fa42b4c0215595fa867b05e739aca7cd5a8d09ba00e5ab35d8ff2e9317f",
+    "trace-319004-2570085589165-00000004-engine.csv": "8344a0196a444e4c97ab76ee032d316d59de718ff6504357f5bb19b6542c75e0",
+    "cohort": "b200e3ced3d6def79321ef32cb550b0a6246b6af9b43ce0f2c40eacf30d99e9d",
+    "result.json": "e4a2f32a95820e66093fe5970c0e5ba150e41f381e3cbe413fe07343abfc578a",
+    "complete_timestamps_bin": "675b815109453afb57962573155522ffb51cc70abe450c682c6b1a5152b33081"
+  },
+  "settings": {
+    "shared_dobj": 0,
+    "shared_compare": 0,
+    "native_dobj": 1,
+    "native_xanim": 1,
+    "shared_render": 0,
+    "debug_move": 0,
+    "mode": "quiet",
+    "route": "client-audit-b01-60-b",
+    "modules": {
+      "cgamex86.dll": "59013425334c04b9d2fc67415eb4b9a221a6a4386c114b27ee3ba530f1037ac8",
+      "qagamex86.dll": "bbc39cbc68bfe27ef3e6258b823f0b50433f92153494f2fcb85327a42ff2c9df",
+      "uix86.dll": "01a378eea8c6110bd8582611a32d82c3d01cc2dcfba81d791af00ee9091b66fd",
+      "WolfSP.exe": "656a42e5a65a31ab37e1fcd08846ac4cd0cd767f2111434bebd88115fd836591"
+    },
+    "g_cod1GscStackVm": 1,
+    "sv_framerate_smoothing": 1,
+    "g_cod1FrameProfile": 0,
+    "sv_gscTickProfile": 0,
+    "cap": 60,
+    "smp": 0,
+    "game": "native-notext-main-v3",
+    "marker_ns": "QPC",
+    "route_success": {
+      "ok": true,
+      "steps": [
+        "original diary",
+        "Foley briefing",
+        "five signs",
+        "compass objective published",
+        "foley_move11",
+        "foley_obstacle03",
+        "jumped barrier on foot -4078",
+        "jumped barrier on foot -4228",
+        "jumped barrier on foot -4420",
+        "foley_obstacle04",
+        "foley_obstacle08",
+        "foley_obstacle09",
+        "first M1 confirmed by original script",
+        "first M1 picked up on foot using activate",
+        "second M1 confirmed by original script",
+        "Moody gave the next range instruction",
+        "ordinary obstacle course on foot without teleport or added holds"
+      ],
+      "exit": 0
+    },
+    "log_sha256": "fdf24ed5116a1c0315cd944656b94f89c2a6feee498302b96eaf00c59901d4a3",
+    "readback": {
+      "r_smp": [
+        "0^7"
+      ],
+      "com_maxfps": [
+        "60^7"
+      ],
+      "r_swapInterval": [
+        "0^7"
+      ],
+      "g_cod1GscStackVm": [
+        "1^7"
+      ],
+      "g_cod1FrameProfile": [
+        "0^7"
+      ],
+      "sv_gscTickProfile": [
+        "0^7"
+      ]
+    },
+    "render_thread_started": false,
+    "renderer_quit": true,
+    "observer_hz": 10000000
+  }
+}

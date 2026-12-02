@@ -1,0 +1,74 @@
+{
+  "input_case": "client-audit-port120",
+  "files": {
+    "trace-313780-2593897585486-00000001-cgame.csv": "8ce6cc95987b374e38b58995644eace4c77a864069cd46cdbfed7a1a09c2b173",
+    "trace-313780-2593897585486-00000001-engine.csv": "1b90eea423cf40f6b160da41adcee46947bc601e890c12ab255e07b0328e90ed",
+    "trace-313780-2593926243878-00000002-cgame.csv": "e64a884aeefc62a1e0e9843587e4583f65e88a6f64f413434ba494f3739b12d8",
+    "trace-313780-2593926243878-00000002-engine.csv": "f37b316a8385768f70aa2be79062b6809fed1e36a7ce6f3992afdf13f5a8a692",
+    "cohort": "b77b7eda1adb58933335c32db69941f2caf7128d12b9e5418ce4a2ae9ddaf4ec",
+    "result.json": "17c88e37765032fecdd128effdef5954a7b527547d8320c5d48ab29081ef5515",
+    "complete_timestamps_bin": "0a65cca15ab136f906fdc87f236a46bb53ff0430aa5dbbc9fec7b084ff7470c0"
+  },
+  "settings": {
+    "shared_dobj": 0,
+    "shared_compare": 0,
+    "native_dobj": 1,
+    "native_xanim": 1,
+    "shared_render": 0,
+    "debug_move": 0,
+    "mode": "quiet",
+    "route": "client-audit-port120",
+    "modules": {
+      "cgamex86.dll": "59013425334c04b9d2fc67415eb4b9a221a6a4386c114b27ee3ba530f1037ac8",
+      "qagamex86.dll": "bbc39cbc68bfe27ef3e6258b823f0b50433f92153494f2fcb85327a42ff2c9df",
+      "uix86.dll": "01a378eea8c6110bd8582611a32d82c3d01cc2dcfba81d791af00ee9091b66fd",
+      "WolfSP.exe": "656a42e5a65a31ab37e1fcd08846ac4cd0cd767f2111434bebd88115fd836591"
+    },
+    "g_cod1GscStackVm": 1,
+    "sv_framerate_smoothing": 1,
+    "g_cod1FrameProfile": 0,
+    "sv_gscTickProfile": 0,
+    "cap": 120,
+    "smp": 0,
+    "game": "native-notext-main-v3",
+    "marker_ns": "QPC",
+    "route_success": {
+      "ok": true,
+      "endpoint": "end of four camera inputs",
+      "steps": [
+        "process_started",
+        "level_initial_diary",
+        "briefing_entered",
+        "still",
+        "turn",
+        "walk",
+        "walk_turn",
+        "ordinary_route"
+      ]
+    },
+    "log_sha256": "65fdbcbadebefff76d19f366e00a900b20720243e4f93b5d4143e311b772ed48",
+    "readback": {
+      "r_smp": [
+        "0^7"
+      ],
+      "com_maxfps": [
+        "120^7"
+      ],
+      "r_swapInterval": [
+        "0^7"
+      ],
+      "g_cod1GscStackVm": [
+        "1^7"
+      ],
+      "g_cod1FrameProfile": [
+        "0^7"
+      ],
+      "sv_gscTickProfile": [
+        "0^7"
+      ]
+    },
+    "render_thread_started": false,
+    "renderer_quit": true,
+    "observer_hz": 10000000
+  }
+}

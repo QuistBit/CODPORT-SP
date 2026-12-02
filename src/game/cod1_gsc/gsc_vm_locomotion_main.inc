@@ -1,3 +1,4 @@
+#include "gsc_locomotion_owned.h"
 /* Reuse the same successful linked-program closure proof already used by
  * push_frame. Runtime token, mask and function identity must still match;
  * controller, map, entity and callback checks below remain per-frame. */
@@ -16,22 +17,21 @@ static int locomotion_admission_current(GscRuntime*r,int fn,char*why,size_t size
 /* Owned ordinary animation MAIN. Keys name program-bound original sources;
  * they are not native AI categories or movement-ready flags. Existing frame,
  * map, entity, endon and retained-reference services remain authoritative. */
-int gsc_runtime_locomotion_main(GscRuntime*r,const GscEntityExecutionCertificate*input,
- const GscMapExecutionCertificate*map,int source,GscEntityScriptRun*out){
+static int locomotion_vm_available(const GscRuntime *r,int source){
+ return r&&r->program&&source>=0&&source<=2&&r->r243_controller_enabled&&
+  !r->r243_controller_busy&&!r->r243_controller_capture&&!r237_busy(r)&&r->started&&!r->error[0]&&
+  !r->advancing&&!r->executing_task&&!r->entity_entry_depth&&!r->entity_sequence_busy&&
+  r237_owner_current(r,r->r237_frame_time_root)&&!r->r237_frame_open&&r237_bucket(r)==r->now_ms;
+}
+/* Both adapters supply either checked borrowed ranges or their own C locals.
+ * The final application still sees the current map and certificate. */
+static int locomotion_vm_execute(GscRuntime*r,const GscEntityExecutionCertificate*input,
+ const GscMapExecutionCertificate*map,int source,GscEntityScriptRun*out,int owned){
  R243ControllerCall call;R243ControllerLease*l=&call.lease;R243MainCapture*c=&call.capture;
  R243ControllerMainOwner*owner=NULL;R243MainReplacement replacement={0};
  GscEntityExecutionCertificate cert;GscEntityScriptEntry entry={0};GscEntityScriptRun run={0};
  GscActorControllerSelection selected={0};GscMainReplacementService service={0};
  int i,module,fn,ok=0;char why[384];
- if(!r||!input||!map||!out||(source<0||source>2)||!r->r243_controller_enabled||
-    r->r243_controller_busy||r->r243_controller_capture||r237_busy(r)||!r->started||r->error[0]||
-    r->advancing||r->executing_task||r->entity_entry_depth||r->entity_sequence_busy||
-    !r237_owner_current(r,r->r237_frame_time_root)||r->r237_frame_open||r237_bucket(r)!=r->now_ms||
-    !gsc_runtime_r243_controller_storage_separate(r,input,sizeof(*input))||
-    !gsc_runtime_r243_controller_storage_separate(r,map,sizeof(*map))||
-    !gsc_runtime_r243_controller_storage_separate(r,out,sizeof(*out))||
-    Cod1ModelStringOverlap(input,sizeof(*input),out,sizeof(*out))||
-    Cod1ModelStringOverlap(map,sizeof(*map),out,sizeof(*out)))return 0;
  cert=*input;if(!cert.serial||!cert.current||!cert.owner.epoch||!cert.owner.generation||
     !map->receipt||!map->current||!r->r237_frame_generation||r->r243_next_main_receipt==UINT64_MAX)return 0;
  if(source){
@@ -83,7 +83,12 @@ int gsc_runtime_locomotion_main(GscRuntime*r,const GscEntityExecutionCertificate
   if(!i||!c->claimed||c->pending||!r243_controller_current(l)||
      (run.status!=GSC_ENTITY_ENTRY_WAITING&&run.status!=GSC_ENTITY_ENTRY_SLEEPING))goto done;
  }
- if(memcmp(input,&cert,sizeof(cert))||memcmp(map,&l->map,sizeof(*map))||!r243_main_owner_current(l,owner))goto done;
+ if(memcmp(input,&cert,sizeof(cert))||memcmp(map,&l->map,sizeof(*map))||
+    (owned&&!gsc_session_locomotion_map_matches(r,l->map))||
+    !r243_main_owner_current(l,owner))goto done;
+ /* owner_current calls the actor and map services. The Session may have
+  * replaced its map binding even when the old provider still answers true. */
+ if(owned&&!gsc_session_locomotion_map_matches(r,l->map))goto done;
  owner->last_frame=l->q.frame_generation;
  if(selected.source_changed)
  G_Printf("[464 owned MAIN] tick=%d owner=%u source=%s task=%llu selection=%llu receipt=%llu\n",
@@ -94,4 +99,23 @@ done:
  if(!ok)r243_main_capture_abort(c);
  r->r243_controller_capture=NULL;r->r243_controller_capture_bytes=0;r->r243_controller_busy=0;r->advancing=0;
  return ok;
+}
+
+int gsc_runtime_locomotion_main(GscRuntime*r,const GscEntityExecutionCertificate*input,
+ const GscMapExecutionCertificate*map,int source,GscEntityScriptRun*out){
+ if(!input||!map||!out||!locomotion_vm_available(r,source)||
+    !gsc_runtime_r243_controller_storage_separate(r,input,sizeof(*input))||
+    !gsc_runtime_r243_controller_storage_separate(r,map,sizeof(*map))||
+    !gsc_runtime_r243_controller_storage_separate(r,out,sizeof(*out))||
+    Cod1ModelStringOverlap(input,sizeof(*input),out,sizeof(*out))||
+    Cod1ModelStringOverlap(map,sizeof(*map),out,sizeof(*out)))return 0;
+ return locomotion_vm_execute(r,input,map,source,out,0);
+}
+
+GscLocomotionRun gsc_runtime_owned_locomotion_main(GscRuntime*r){
+ GscLocomotionRun result={0};
+ GscLocomotionRequest request=gsc_session_take_locomotion(r);
+ if(request.actor.serial&&locomotion_vm_available(r,request.source))
+  result.ok=locomotion_vm_execute(r,&request.actor,&request.map,request.source,&result.run,1);
+ return result;
 }

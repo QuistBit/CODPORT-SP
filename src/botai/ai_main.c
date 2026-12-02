@@ -36,6 +36,7 @@ If you have questions concerning this license or the applicable additional terms
  *****************************************************************************/
 
 #include "../game/g_local.h"
+#include "../game/g_cod1_campaign_api47.h"
 #include "../game/q_shared.h"
 #include "../game/botlib.h"      //bot lib interface
 #include "../game/be_aas.h"
@@ -620,6 +621,10 @@ int BotAISetupClient( int client, struct bot_settings_s *settings ) {
 	bot_state_t *bs;
 	int errnum;
 
+	G_Cod1CampaignRequireBotLib();
+	if ( G_Cod1CampaignSkipsBotLib() ) {
+		return qfalse;
+	}
 	if ( !botstates[client] ) {
 		botstates[client] = G_Alloc( sizeof( bot_state_t ) );
 	}
@@ -1177,7 +1182,7 @@ int BotAISetup( int restart ) {
 
 	errnum = BotInitLibrary();
 	if ( errnum != BLERR_NOERROR ) {
-		return qfalse;
+		return errnum;
 	}
 	return BLERR_NOERROR;
 }

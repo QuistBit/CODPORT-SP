@@ -1,0 +1,997 @@
+{
+  "events": 57953,
+  "qpc_hz": 10000000,
+  "thread_samples": 1648,
+  "mode": {
+    "stage": "native-client-matrix-single-01",
+    "cap": 60,
+    "smoothing": 1,
+    "smp": 1,
+    "swap": 0,
+    "mode": "matrix",
+    "modules": {
+      "cgamex86.dll": "35efa289de46bcfef4ee0a2354ef1f86017ec932c1c6770ad70b280d54ab993a",
+      "qagamex86.dll": "bbc39cbc68bfe27ef3e6258b823f0b50433f92153494f2fcb85327a42ff2c9df",
+      "uix86.dll": "01a378eea8c6110bd8582611a32d82c3d01cc2dcfba81d791af00ee9091b66fd",
+      "WolfSP.exe": "d0771f66f81b5759516729c2d9ceba8ce8866c22932111d5689052a955e480be"
+    },
+    "startup": [
+      "<test_bin>/WolfSP.exe",
+      "+set",
+      "fs_basepath",
+      "<run>/profile",
+      "+set",
+      "fs_homepath",
+      "<run>/profile",
+      "+set",
+      "fs_cdpath",
+      "<retail_assets>",
+      "+set",
+      "fs_game",
+      "main",
+      "+set",
+      "r_fullscreen",
+      "0",
+      "+set",
+      "r_mode",
+      "3",
+      "+set",
+      "r_ignorehwgamma",
+      "1",
+      "+set",
+      "sys_cpuMHz",
+      "3000",
+      "+set",
+      "vm_game",
+      "0",
+      "+set",
+      "vm_cgame",
+      "0",
+      "+set",
+      "vm_ui",
+      "0",
+      "+set",
+      "com_introplayed",
+      "1",
+      "+set",
+      "com_maxfps",
+      "60",
+      "+set",
+      "r_smp",
+      "1",
+      "+set",
+      "r_swapInterval",
+      "0",
+      "+set",
+      "com_multithreading",
+      "1",
+      "+set",
+      "com_workerThreads",
+      "-1",
+      "+set",
+      "com_asyncLog",
+      "1",
+      "+set",
+      "sv_framerate_smoothing",
+      "1",
+      "+set",
+      "cl_freelook",
+      "1",
+      "+set",
+      "cg_cod1SharedDObjCompare",
+      "0",
+      "+set",
+      "r_cod1StaticLighting",
+      "1",
+      "+set",
+      "cg_footsteps",
+      "1",
+      "+set",
+      "r_cod1EfxShaders",
+      "1",
+      "+set",
+      "dmflags",
+      "0",
+      "+set",
+      "developer",
+      "1",
+      "+set",
+      "logfile",
+      "2",
+      "+set",
+      "g_cod1GscStackVm",
+      "1",
+      "+set",
+      "g_cod1FrameProfile",
+      "0",
+      "+set",
+      "sv_gscTickProfile",
+      "0",
+      "+spmap",
+      "training"
+    ]
+  },
+  "pid_samples": 48,
+  "conditions": {
+    "60 0": {
+      "driver": {
+        "requested": 0,
+        "set_return": true,
+        "render_smp": true,
+        "driver_interval": 0
+      },
+      "phases": {
+        "hold": {
+          "wgl_return_interval_ms": {
+            "n": 178,
+            "mean": 16.85349,
+            "p50": 16.9848,
+            "p95": 25.5378,
+            "p99": 26.9621,
+            "max": 27.9022,
+            "gt25": 11,
+            "gt50": 0,
+            "returns_per_s": 59.3349,
+            "gt2_panel_periods": 0,
+            "longest_qpc": [
+              2662115570903,
+              2662115849925
+            ]
+          },
+          "windows": {
+            "thread_samples": 48,
+            "main_thread_cpu_percent_one_core": 30.674,
+            "main_thread_kernel_ms": 78.125,
+            "main_thread_user_ms": 812.5,
+            "main_thread_cycles": 2746325120,
+            "thread_first_last_ns": [
+              266208953337500,
+              266211856895300
+            ],
+            "gpu_poll_samples": 3,
+            "active_gpu_engines": {
+              "pid_334044_luid_0x00000000_0x0000AC4F_phys_0_eng_0_engtype_3D": {
+                "n": 3,
+                "mean_percent": 12.686,
+                "max_percent": 12.763
+              }
+            },
+            "process": {
+              "peak_working_set_mib": 637.0390625,
+              "peak_private_mib": 821.0078125,
+              "cpu_other_percent": 8.881578947368421,
+              "cpu_game_percent": 6.907894736842105
+            }
+          }
+        },
+        "turn": {
+          "wgl_return_interval_ms": {
+            "n": 154,
+            "mean": 16.836,
+            "p50": 16.7526,
+            "p95": 25.1508,
+            "p99": 28.1343,
+            "max": 28.9663,
+            "gt25": 10,
+            "gt50": 0,
+            "returns_per_s": 59.3965,
+            "gt2_panel_periods": 0,
+            "longest_qpc": [
+              2662146137311,
+              2662146426974
+            ]
+          },
+          "windows": {
+            "thread_samples": 43,
+            "main_thread_cpu_percent_one_core": 39.371,
+            "main_thread_kernel_ms": 187.5,
+            "main_thread_user_ms": 828.125,
+            "main_thread_cycles": 2839038160,
+            "thread_first_last_ns": [
+              266212227546400,
+              266214807141100
+            ],
+            "gpu_poll_samples": 3,
+            "active_gpu_engines": {
+              "pid_334044_luid_0x00000000_0x0000AC4F_phys_0_eng_0_engtype_3D": {
+                "n": 3,
+                "mean_percent": 11.541,
+                "max_percent": 12.328
+              }
+            },
+            "process": {
+              "peak_working_set_mib": 637.25390625,
+              "peak_private_mib": 821.07421875,
+              "cpu_other_percent": 16.423357664233578,
+              "cpu_game_percent": 11.587591240875913
+            }
+          }
+        }
+      },
+      "viewpos": [
+        [
+          4283,
+          -4612,
+          -30,
+          0
+        ],
+        [
+          4283,
+          -4612,
+          -30,
+          102
+        ]
+      ]
+    },
+    "60 1": {
+      "driver": {
+        "requested": 1,
+        "set_return": true,
+        "render_smp": true,
+        "driver_interval": 1
+      },
+      "phases": {
+        "hold": {
+          "wgl_return_interval_ms": {
+            "n": 85,
+            "mean": 35.03909,
+            "p50": 34.9923,
+            "p95": 36.4834,
+            "p99": 41.8334,
+            "max": 41.8334,
+            "gt25": 85,
+            "gt50": 0,
+            "returns_per_s": 28.5396,
+            "gt2_panel_periods": 81,
+            "longest_qpc": [
+              2662386537402,
+              2662386955736
+            ]
+          },
+          "windows": {
+            "thread_samples": 49,
+            "main_thread_cpu_percent_one_core": 20.642,
+            "main_thread_kernel_ms": 78.125,
+            "main_thread_user_ms": 531.25,
+            "main_thread_cycles": 1862629440,
+            "thread_first_last_ns": [
+              266238432792000,
+              266241384952900
+            ],
+            "gpu_poll_samples": 3,
+            "active_gpu_engines": {
+              "pid_334044_luid_0x00000000_0x0000AC4F_phys_0_eng_0_engtype_3D": {
+                "n": 3,
+                "mean_percent": 5.114,
+                "max_percent": 5.458
+              }
+            },
+            "process": {
+              "peak_working_set_mib": 644.63671875,
+              "peak_private_mib": 827.6796875,
+              "cpu_other_percent": 10.36096256684492,
+              "cpu_game_percent": 3.8101604278074865
+            }
+          }
+        },
+        "turn": {
+          "wgl_return_interval_ms": {
+            "n": 72,
+            "mean": 35.68203,
+            "p50": 35.3422,
+            "p95": 37.8921,
+            "p99": 38.2336,
+            "max": 38.2336,
+            "gt25": 72,
+            "gt50": 0,
+            "returns_per_s": 28.0253,
+            "gt2_panel_periods": 72,
+            "longest_qpc": [
+              2662423845511,
+              2662424227847
+            ]
+          },
+          "windows": {
+            "thread_samples": 42,
+            "main_thread_cpu_percent_one_core": 23.497,
+            "main_thread_kernel_ms": 46.875,
+            "main_thread_user_ms": 546.875,
+            "main_thread_cycles": 1824820480,
+            "thread_first_last_ns": [
+              266241756123000,
+              266244283059500
+            ],
+            "gpu_poll_samples": 3,
+            "active_gpu_engines": {
+              "pid_334044_luid_0x00000000_0x0000AC4F_phys_0_eng_0_engtype_3D": {
+                "n": 3,
+                "mean_percent": 4.939,
+                "max_percent": 5.26
+              }
+            },
+            "process": {
+              "peak_working_set_mib": 644.71875,
+              "peak_private_mib": 827.6796875,
+              "cpu_other_percent": 12.662337662337663,
+              "cpu_game_percent": 5.438311688311688
+            }
+          }
+        }
+      },
+      "viewpos": [
+        [
+          4283,
+          -4612,
+          -30,
+          0
+        ],
+        [
+          4283,
+          -4612,
+          -30,
+          101
+        ]
+      ]
+    },
+    "90 0": {
+      "driver": {
+        "requested": 0,
+        "set_return": true,
+        "render_smp": true,
+        "driver_interval": 0
+      },
+      "phases": {
+        "hold": {
+          "wgl_return_interval_ms": {
+            "n": 264,
+            "mean": 11.35165,
+            "p50": 11.141,
+            "p95": 18.7608,
+            "p99": 20.6784,
+            "max": 21.3951,
+            "gt25": 0,
+            "gt50": 0,
+            "returns_per_s": 88.0929,
+            "gt2_panel_periods": 0,
+            "longest_qpc": [
+              2662469554483,
+              2662469768434
+            ]
+          },
+          "windows": {
+            "thread_samples": 49,
+            "main_thread_cpu_percent_one_core": 34.783,
+            "main_thread_kernel_ms": 187.5,
+            "main_thread_user_ms": 843.75,
+            "main_thread_cycles": 3128202280,
+            "thread_first_last_ns": [
+              266245829482800,
+              266248794304500
+            ],
+            "gpu_poll_samples": 3,
+            "active_gpu_engines": {
+              "pid_334044_luid_0x00000000_0x0000AC4F_phys_0_eng_0_engtype_3D": {
+                "n": 3,
+                "mean_percent": 15.619,
+                "max_percent": 16.712
+              }
+            },
+            "process": {
+              "peak_working_set_mib": 644.9921875,
+              "peak_private_mib": 827.6796875,
+              "cpu_other_percent": 14.870689655172415,
+              "cpu_game_percent": 8.836206896551724
+            }
+          }
+        },
+        "turn": {
+          "wgl_return_interval_ms": {
+            "n": 228,
+            "mean": 11.42306,
+            "p50": 11.0097,
+            "p95": 19.1224,
+            "p99": 20.9993,
+            "max": 22.1218,
+            "gt25": 0,
+            "gt50": 0,
+            "returns_per_s": 87.5422,
+            "gt2_panel_periods": 0,
+            "longest_qpc": [
+              2662514071227,
+              2662514292445
+            ]
+          },
+          "windows": {
+            "thread_samples": 42,
+            "main_thread_cpu_percent_one_core": 55.82,
+            "main_thread_kernel_ms": 218.75,
+            "main_thread_user_ms": 1187.5,
+            "main_thread_cycles": 3591651840,
+            "thread_first_last_ns": [
+              266249166833200,
+              266251686087500
+            ],
+            "gpu_poll_samples": 3,
+            "active_gpu_engines": {
+              "pid_334044_luid_0x00000000_0x0000AC4F_phys_0_eng_0_engtype_3D": {
+                "n": 3,
+                "mean_percent": 14.951,
+                "max_percent": 15.255
+              }
+            },
+            "process": {
+              "peak_working_set_mib": 645.109375,
+              "peak_private_mib": 827.6796875,
+              "cpu_other_percent": 11.27450980392157,
+              "cpu_game_percent": 17.075163398692812
+            }
+          }
+        }
+      },
+      "viewpos": [
+        [
+          4283,
+          -4612,
+          -30,
+          0
+        ],
+        [
+          4283,
+          -4612,
+          -30,
+          102
+        ]
+      ]
+    },
+    "90 1": {
+      "driver": {
+        "requested": 1,
+        "set_return": true,
+        "render_smp": true,
+        "driver_interval": 1
+      },
+      "phases": {
+        "hold": {
+          "wgl_return_interval_ms": {
+            "n": 82,
+            "mean": 36.17306,
+            "p50": 36.2042,
+            "p95": 37.9313,
+            "p99": 38.1198,
+            "max": 38.1198,
+            "gt25": 82,
+            "gt50": 0,
+            "returns_per_s": 27.6449,
+            "gt2_panel_periods": 82,
+            "longest_qpc": [
+              2662184819401,
+              2662185200599
+            ]
+          },
+          "windows": {
+            "thread_samples": 49,
+            "main_thread_cpu_percent_one_core": 21.658,
+            "main_thread_kernel_ms": 62.5,
+            "main_thread_user_ms": 578.125,
+            "main_thread_cycles": 1936262720,
+            "thread_first_last_ns": [
+              266216285972900,
+              266219243879600
+            ],
+            "gpu_poll_samples": 3,
+            "active_gpu_engines": {
+              "pid_334044_luid_0x00000000_0x0000AC4F_phys_0_eng_0_engtype_3D": {
+                "n": 3,
+                "mean_percent": 6.371,
+                "max_percent": 6.411
+              }
+            },
+            "process": {
+              "peak_working_set_mib": 638.98828125,
+              "peak_private_mib": 822.69140625,
+              "cpu_other_percent": 8.529411764705882,
+              "cpu_game_percent": 4.779411764705882
+            }
+          }
+        },
+        "turn": {
+          "wgl_return_interval_ms": {
+            "n": 71,
+            "mean": 36.54398,
+            "p50": 36.396,
+            "p95": 38.8092,
+            "p99": 39.186,
+            "max": 39.186,
+            "gt25": 71,
+            "gt50": 0,
+            "returns_per_s": 27.3643,
+            "gt2_panel_periods": 71,
+            "longest_qpc": [
+              2662207023546,
+              2662207415406
+            ]
+          },
+          "windows": {
+            "thread_samples": 42,
+            "main_thread_cpu_percent_one_core": 25.438,
+            "main_thread_kernel_ms": 78.125,
+            "main_thread_user_ms": 562.5,
+            "main_thread_cycles": 1940351560,
+            "thread_first_last_ns": [
+              266219612591600,
+              266222131006900
+            ],
+            "gpu_poll_samples": 3,
+            "active_gpu_engines": {
+              "pid_334044_luid_0x00000000_0x0000AC4F_phys_0_eng_0_engtype_3D": {
+                "n": 3,
+                "mean_percent": 6.252,
+                "max_percent": 6.906
+              }
+            },
+            "process": {
+              "peak_working_set_mib": 639.41796875,
+              "peak_private_mib": 823.1015625,
+              "cpu_other_percent": 6.1688311688311686,
+              "cpu_game_percent": 6.89935064935065
+            }
+          }
+        }
+      },
+      "viewpos": [
+        [
+          4283,
+          -4612,
+          -30,
+          0
+        ],
+        [
+          4283,
+          -4612,
+          -30,
+          102
+        ]
+      ]
+    },
+    "120 0": {
+      "driver": {
+        "requested": 0,
+        "set_return": true,
+        "render_smp": true,
+        "driver_interval": 0
+      },
+      "phases": {
+        "hold": {
+          "wgl_return_interval_ms": {
+            "n": 348,
+            "mean": 8.6181,
+            "p50": 8.2406,
+            "p95": 15.1147,
+            "p99": 17.1019,
+            "max": 19.7937,
+            "gt25": 0,
+            "gt50": 0,
+            "returns_per_s": 116.0348,
+            "gt2_panel_periods": 0,
+            "longest_qpc": [
+              2662242172177,
+              2662242370114
+            ]
+          },
+          "windows": {
+            "thread_samples": 49,
+            "main_thread_cpu_percent_one_core": 49.016,
+            "main_thread_kernel_ms": 187.5,
+            "main_thread_user_ms": 1265.625,
+            "main_thread_cycles": 3807197520,
+            "thread_first_last_ns": [
+              266223678123000,
+              266226642726800
+            ],
+            "gpu_poll_samples": 3,
+            "active_gpu_engines": {
+              "pid_334044_luid_0x00000000_0x0000AC4F_phys_0_eng_0_engtype_3D": {
+                "n": 3,
+                "mean_percent": 22.164,
+                "max_percent": 22.41
+              }
+            },
+            "process": {
+              "peak_working_set_mib": 639.62890625,
+              "peak_private_mib": 823.1015625,
+              "cpu_other_percent": 8.577127659574469,
+              "cpu_game_percent": 11.702127659574469
+            }
+          }
+        },
+        "turn": {
+          "wgl_return_interval_ms": {
+            "n": 298,
+            "mean": 8.73256,
+            "p50": 8.3793,
+            "p95": 13.3695,
+            "p99": 16.3426,
+            "max": 26.891,
+            "gt25": 1,
+            "gt50": 0,
+            "returns_per_s": 114.514,
+            "gt2_panel_periods": 0,
+            "longest_qpc": [
+              2662269602422,
+              2662269871332
+            ]
+          },
+          "windows": {
+            "thread_samples": 42,
+            "main_thread_cpu_percent_one_core": 61.678,
+            "main_thread_kernel_ms": 203.125,
+            "main_thread_user_ms": 1359.375,
+            "main_thread_cycles": 4310274920,
+            "thread_first_last_ns": [
+              266227012912100,
+              266229546228200
+            ],
+            "gpu_poll_samples": 3,
+            "active_gpu_engines": {
+              "pid_334044_luid_0x00000000_0x0000AC4F_phys_0_eng_0_engtype_3D": {
+                "n": 3,
+                "mean_percent": 21.69,
+                "max_percent": 22.958
+              }
+            },
+            "process": {
+              "peak_working_set_mib": 641.984375,
+              "peak_private_mib": 825.21875,
+              "cpu_other_percent": 5.845323741007194,
+              "cpu_game_percent": 20.23381294964029
+            }
+          }
+        }
+      },
+      "viewpos": [
+        [
+          4283,
+          -4612,
+          -30,
+          0
+        ],
+        [
+          4283,
+          -4612,
+          -30,
+          101
+        ]
+      ]
+    },
+    "120 1": {
+      "driver": {
+        "requested": 1,
+        "set_return": true,
+        "render_smp": true,
+        "driver_interval": 1
+      },
+      "phases": {
+        "hold": {
+          "wgl_return_interval_ms": {
+            "n": 85,
+            "mean": 35.0236,
+            "p50": 35.0887,
+            "p95": 36.3639,
+            "p99": 38.0351,
+            "max": 38.0351,
+            "gt25": 85,
+            "gt50": 0,
+            "returns_per_s": 28.5522,
+            "gt2_panel_periods": 80,
+            "longest_qpc": [
+              2662560205980,
+              2662560586331
+            ]
+          },
+          "windows": {
+            "thread_samples": 49,
+            "main_thread_cpu_percent_one_core": 22.634,
+            "main_thread_kernel_ms": 125.0,
+            "main_thread_user_ms": 546.875,
+            "main_thread_cycles": 1725906000,
+            "thread_first_last_ns": [
+              266253225256800,
+              266256193632400
+            ],
+            "gpu_poll_samples": 3,
+            "active_gpu_engines": {
+              "pid_334044_luid_0x00000000_0x0000AC4F_phys_0_eng_0_engtype_3D": {
+                "n": 3,
+                "mean_percent": 4.77,
+                "max_percent": 5.333
+              }
+            },
+            "process": {
+              "peak_working_set_mib": 647.01171875,
+              "peak_private_mib": 829.5546875,
+              "cpu_other_percent": 12.5,
+              "cpu_game_percent": 4.166666666666667
+            }
+          }
+        },
+        "turn": {
+          "wgl_return_interval_ms": {
+            "n": 72,
+            "mean": 35.60509,
+            "p50": 35.4494,
+            "p95": 37.8816,
+            "p99": 38.6321,
+            "max": 38.6321,
+            "gt25": 72,
+            "gt50": 0,
+            "returns_per_s": 28.0859,
+            "gt2_panel_periods": 72,
+            "longest_qpc": [
+              2662571300944,
+              2662571687265
+            ]
+          },
+          "windows": {
+            "thread_samples": 43,
+            "main_thread_cpu_percent_one_core": 24.134,
+            "main_thread_kernel_ms": 125.0,
+            "main_thread_user_ms": 500.0,
+            "main_thread_cycles": 1779526560,
+            "thread_first_last_ns": [
+              266256502380100,
+              266259092127100
+            ],
+            "gpu_poll_samples": 3,
+            "active_gpu_engines": {
+              "pid_334044_luid_0x00000000_0x0000AC4F_phys_0_eng_0_engtype_3D": {
+                "n": 3,
+                "mean_percent": 4.904,
+                "max_percent": 5.402
+              }
+            },
+            "process": {
+              "peak_working_set_mib": 647.03515625,
+              "peak_private_mib": 829.5546875,
+              "cpu_other_percent": 10.776545166402535,
+              "cpu_game_percent": 5.467511885895404
+            }
+          }
+        }
+      },
+      "viewpos": [
+        [
+          4283,
+          -4612,
+          -30,
+          0
+        ],
+        [
+          4283,
+          -4612,
+          -30,
+          102
+        ]
+      ]
+    },
+    "0 0": {
+      "driver": {
+        "requested": 0,
+        "set_return": true,
+        "render_smp": true,
+        "driver_interval": 0
+      },
+      "phases": {
+        "hold": {
+          "wgl_return_interval_ms": {
+            "n": 669,
+            "mean": 4.49173,
+            "p50": 3.7619,
+            "p95": 10.0375,
+            "p99": 15.8233,
+            "max": 21.0093,
+            "gt25": 0,
+            "gt50": 0,
+            "returns_per_s": 222.6315,
+            "gt2_panel_periods": 0,
+            "longest_qpc": [
+              2662622655675,
+              2662622865768
+            ]
+          },
+          "windows": {
+            "thread_samples": 49,
+            "main_thread_cpu_percent_one_core": 81.255,
+            "main_thread_kernel_ms": 453.125,
+            "main_thread_user_ms": 1953.125,
+            "main_thread_cycles": 6782502720,
+            "thread_first_last_ns": [
+              266260570118100,
+              266263531487500
+            ],
+            "gpu_poll_samples": 3,
+            "active_gpu_engines": {
+              "pid_334044_luid_0x00000000_0x0000AC4F_phys_0_eng_0_engtype_3D": {
+                "n": 3,
+                "mean_percent": 27.126,
+                "max_percent": 27.678
+              }
+            },
+            "process": {
+              "peak_working_set_mib": 647.57421875,
+              "peak_private_mib": 829.5546875,
+              "cpu_other_percent": 18.5,
+              "cpu_game_percent": 22.857142857142858
+            }
+          }
+        },
+        "turn": {
+          "wgl_return_interval_ms": {
+            "n": 442,
+            "mean": 5.88837,
+            "p50": 5.2409,
+            "p95": 11.0038,
+            "p99": 14.6155,
+            "max": 20.9445,
+            "gt25": 0,
+            "gt50": 0,
+            "returns_per_s": 169.8262,
+            "gt2_panel_periods": 0,
+            "longest_qpc": [
+              2662642672152,
+              2662642881597
+            ]
+          },
+          "windows": {
+            "thread_samples": 42,
+            "main_thread_cpu_percent_one_core": 86.399,
+            "main_thread_kernel_ms": 296.875,
+            "main_thread_user_ms": 1890.625,
+            "main_thread_cycles": 6060357520,
+            "thread_first_last_ns": [
+              266263902559300,
+              266266434427300
+            ],
+            "gpu_poll_samples": 3,
+            "active_gpu_engines": {
+              "pid_334044_luid_0x00000000_0x0000AC4F_phys_0_eng_0_engtype_3D": {
+                "n": 3,
+                "mean_percent": 27.664,
+                "max_percent": 28.523
+              }
+            },
+            "process": {
+              "peak_working_set_mib": 649.58203125,
+              "peak_private_mib": 831.30078125,
+              "cpu_other_percent": 12.741935483870968,
+              "cpu_game_percent": 29.032258064516128
+            }
+          }
+        }
+      },
+      "viewpos": [
+        [
+          4283,
+          -4612,
+          -30,
+          0
+        ],
+        [
+          4283,
+          -4612,
+          -30,
+          101
+        ]
+      ]
+    },
+    "0 1": {
+      "driver": {
+        "requested": 1,
+        "set_return": true,
+        "render_smp": true,
+        "driver_interval": 1
+      },
+      "phases": {
+        "hold": {
+          "wgl_return_interval_ms": {
+            "n": 74,
+            "mean": 40.66069,
+            "p50": 35.4048,
+            "p95": 37.6409,
+            "p99": 348.1878,
+            "max": 348.1878,
+            "gt25": 74,
+            "gt50": 3,
+            "returns_per_s": 24.5938,
+            "gt2_panel_periods": 72,
+            "longest_qpc": [
+              2662318538812,
+              2662322020690
+            ]
+          },
+          "windows": {
+            "thread_samples": 49,
+            "main_thread_cpu_percent_one_core": 21.145,
+            "main_thread_kernel_ms": 78.125,
+            "main_thread_user_ms": 546.875,
+            "main_thread_cycles": 1812795040,
+            "thread_first_last_ns": [
+              266231085296000,
+              266234041008900
+            ],
+            "gpu_poll_samples": 3,
+            "active_gpu_engines": {
+              "pid_334044_luid_0x00000000_0x0000AC4F_phys_0_eng_0_engtype_3D": {
+                "n": 3,
+                "mean_percent": 4.741,
+                "max_percent": 6.539
+              }
+            },
+            "process": {
+              "peak_working_set_mib": 642.4296875,
+              "peak_private_mib": 825.625,
+              "cpu_other_percent": 27.352941176470587,
+              "cpu_game_percent": 4.044117647058823
+            }
+          }
+        },
+        "turn": {
+          "wgl_return_interval_ms": {
+            "n": 72,
+            "mean": 35.55091,
+            "p50": 35.1161,
+            "p95": 37.6078,
+            "p99": 38.557,
+            "max": 38.557,
+            "gt25": 72,
+            "gt50": 0,
+            "returns_per_s": 28.1287,
+            "gt2_panel_periods": 72,
+            "longest_qpc": [
+              2662351473998,
+              2662351859568
+            ]
+          },
+          "windows": {
+            "thread_samples": 43,
+            "main_thread_cpu_percent_one_core": 24.666,
+            "main_thread_kernel_ms": 62.5,
+            "main_thread_user_ms": 578.125,
+            "main_thread_cycles": 1867856200,
+            "thread_first_last_ns": [
+              266234348870500,
+              266236946066800
+            ],
+            "gpu_poll_samples": 3,
+            "active_gpu_engines": {
+              "pid_334044_luid_0x00000000_0x0000AC4F_phys_0_eng_0_engtype_3D": {
+                "n": 3,
+                "mean_percent": 4.856,
+                "max_percent": 5.006
+              }
+            },
+            "process": {
+              "peak_working_set_mib": 642.51171875,
+              "peak_private_mib": 825.625,
+              "cpu_other_percent": 13.717532467532468,
+              "cpu_game_percent": 5.275974025974026
+            }
+          }
+        }
+      },
+      "viewpos": [
+        [
+          4283,
+          -4612,
+          -30,
+          0
+        ],
+        [
+          4283,
+          -4612,
+          -30,
+          103
+        ]
+      ]
+    }
+  }
+}

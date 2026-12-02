@@ -6,7 +6,11 @@
 #include "../../qcommon/cod1_actor_face_unmounted14.h"
 #include "../../qcommon/cod1_actor_notetrack_metadata14.h"
 #include "../bg_cod1_face_unmounted_actor_wire.h"
-typedef struct {uint64_t epoch,revision,busy;const void*stage;size_t stageBytes;c1ar14Root_t*root[5];c1ab14Clip_t*body[5];c1anm14Metadata_t metadata[5];} C1FaceResources;
+typedef struct {
+ uint64_t epoch,revision,busy;const void*stage;size_t stageBytes;
+ c1ar14Root_t*root[5];c1ab14Clip_t*body[5];c1anm14Metadata_t metadata[5];
+ const c1anm14Metadata_t *byOrdinal[C1GA_COUNT];
+} C1FaceResources;
 static C1FaceResources cod1FaceResources;
 static int ActorFaceDataPrivate(const void*p,size_t n,const C1FaceResources*r){unsigned i;for(i=0;i<5;i++)if(TurretBodyPrivate(p,n,r->body[i])||ActorOverlap(p,n,r->root[i],r->root[i]?sizeof(*r->root[i]):0))return 1;return 0;}
 static int ActorFacePrivate(const void*p,size_t n){C1FaceResources*r=&cod1FaceResources;
@@ -20,6 +24,7 @@ static void ActorFaceReset(void){unsigned i;C1FaceResources*r=&cod1FaceResources
  ActorScriptedReset();ActorFaceTagReset();ActorFaceFrameReset();
  if(r->revision!=UINT64_MAX)r->revision++;
  for(i=0;i<5;i++){C1AR14_Free(r->root[i]);C1AB14_Free(r->body[i]);r->root[i]=NULL;r->body[i]=NULL;}memset(r->metadata,0,sizeof(r->metadata));r->epoch=0;
+ memset(r->byOrdinal,0,sizeof(r->byOrdinal));
  /* Retain a loading callback's busy/stage lease until its owner unwinds. */
 }
 /* Each bank is immutable after its complete load-time validation.
@@ -46,41 +51,47 @@ int G_Cod1ActorFaceResourcesLoad(void){C1FaceResources stage,*r=&cod1FaceResourc
   if(!TurretBankRead(path,stage.root+i,stage.body+i,epoch)||r->revision!=revision||cod1EntityEpoch!=epoch||!level.spawning||!cod1EntityActive||!C1AFU14_ValidFace(i,stage.root[i],stage.body[i])||!C1ANM14_Build(stage.root[i],stage.metadata+i))goto done;
  }
  if(r->revision!=revision||cod1EntityEpoch!=epoch||!level.spawning||!cod1EntityActive||r->busy!=epoch||r->epoch||cod1GenericLookEpoch!=epoch||!C1AUT14_Ready(&cod1GenericUnmountedBank))goto done;
- for(i=0;i<5;i++){r->root[i]=stage.root[i];r->body[i]=stage.body[i];r->metadata[i]=stage.metadata[i];stage.root[i]=NULL;stage.body[i]=NULL;}r->epoch=epoch;ok=1;
+ for(i=0;i<5;i++){r->root[i]=stage.root[i];r->body[i]=stage.body[i];r->metadata[i]=stage.metadata[i];stage.root[i]=NULL;stage.body[i]=NULL;}
+ for(i=0;i<C1AFU14_NODES;i++){
+  const c1afu14Definition_t *d=c1afu14Definitions+i;
+  if(d->leaf>=42)r->byOrdinal[d->ordinal]=&r->metadata[d->leaf-42];
+ }
+ r->epoch=epoch;ok=1;
  done:for(i=0;i<5;i++){C1AR14_Free(stage.root[i]);C1AB14_Free(stage.body[i]);}r->stage=NULL;r->stageBytes=0;if(r->busy==epoch)r->busy=0;return ok;
 }
 
 int G_Cod1ActorFaceUnmountedSample(const GscEntityRef *input,int now,float output[98],float phases[2][21],int (*current)(void*),void *ctx){
  GscEntityRef owner;cod1ActorLease_t lease,after;C1GARecord saved;
- cod1ActorRecord_t *actorCopy=NULL;gentity_t *entityCopy=NULL;c1atl14Node_t *copy=NULL;
- float values[98]={0},times[2][21]={{0}};c1ast14Node_t checked[C1AFU14_NODES];uint64_t epoch;unsigned i,j;int ok=0;
+ cod1ActorRecord_t *actorCopy=NULL;gentity_t *entityCopy=NULL;
+ float values[98]={0},times[2][21]={{0}};c1ast14Node_t checked[C1AFU14_NODES];uint64_t epoch,identity;unsigned i,j;int ok=0;
  if(!input||!output||!phases||!current||now!=level.time||cod1GenericOperation.busy||
     !ActorGoalBuffers(input,sizeof(*input),output,sizeof(values),NULL,0)||!ActorGoalBuffers(input,sizeof(*input),phases,sizeof(times),NULL,0)||
     ActorOverlap(output,sizeof(values),phases,sizeof(times))||ActorGenericPrivate(input,sizeof(*input))||ActorGenericPrivate(output,sizeof(values))||ActorGenericPrivate(phases,sizeof(times)))return 0;
  owner=*input;epoch=cod1EntityEpoch;cod1GenericOperation.busy=1;cod1GenericOperation.cancelled=0;
  if(!ActorGoalLease(&owner,&lease)||G_Cod1ActorGenericPresent(&owner)!=1||cod1Actors[lease.actorIndex].turretMount.mounted||!ActorFaceReady(epoch))goto done;
- saved=cod1GenericActors[lease.actorIndex];if(saved.tick!=now)goto done;
- actorCopy=malloc(sizeof(*actorCopy));entityCopy=malloc(sizeof(*entityCopy));copy=malloc(C1GA_COUNT*sizeof(*copy));if(!actorCopy||!entityCopy||!copy)goto done;
- memcpy(actorCopy,cod1Actors+lease.actorIndex,sizeof(*actorCopy));memcpy(entityCopy,g_entities+owner.slot,sizeof(*entityCopy));memcpy(copy,saved.nodes,C1GA_COUNT*sizeof(*copy));
- cod1GenericOperation.stage=copy;cod1GenericOperation.bytes=C1GA_COUNT*sizeof(*copy);
+ saved=cod1GenericActors[lease.actorIndex];if(saved.tick!=now||!saved.notify)goto done;
+ identity=saved.notify->ownerIdentity;
+ actorCopy=malloc(sizeof(*actorCopy));entityCopy=malloc(sizeof(*entityCopy));if(!actorCopy||!entityCopy)goto done;
+ memcpy(actorCopy,cod1Actors+lease.actorIndex,sizeof(*actorCopy));memcpy(entityCopy,g_entities+owner.slot,sizeof(*entityCopy));
  if(current(ctx)!=1||now!=level.time||epoch!=cod1EntityEpoch||cod1GenericOperation.cancelled||memcmp(input,&owner,sizeof(owner))||
-    memcmp(&saved,cod1GenericActors+lease.actorIndex,sizeof(saved))||memcmp(actorCopy,cod1Actors+lease.actorIndex,sizeof(*actorCopy))||memcmp(entityCopy,g_entities+owner.slot,sizeof(*entityCopy)))goto done;
- for(i=1;i<C1GA_COUNT;i++)if(!cod1GenericDefinitions[i].children&&(copy[i].currentWeight||copy[i].goalWeight)){
+    !ActorGenericReadOwnerCurrent(cod1GenericActors+lease.actorIndex,&saved,identity)||memcmp(actorCopy,cod1Actors+lease.actorIndex,sizeof(*actorCopy))||memcmp(entityCopy,g_entities+owner.slot,sizeof(*entityCopy)))goto done;
+ C1ActorXAnimView v;const C1ActorXAnimView *view=ActorXAnimClosureView(cod1GenericActors+lease.actorIndex,NULL,&v)?&v:NULL;
+ for(i=ActorXAnimNextWeightedLeaf(&saved,view,C1XANIM_NONE);i<C1GA_COUNT;i=ActorXAnimNextWeightedLeaf(&saved,view,i)){
   int covered=0;for(j=0;j<C1AFU14_NODES;j++)if(c1afu14Definitions[j].ordinal==i&&c1afu14Definitions[j].leaf>=0)covered=1;if(!covered)goto done;
  }
  for(i=0;i<C1AFU14_NODES;i++){
   const c1afu14Definition_t *d=c1afu14Definitions+i;
   if(d->ordinal>=C1GA_COUNT||(d->leaf>=0&&strcmp(C1AFU14_Name(d->leaf),cod1GenericNames[d->ordinal].name))||
      (i&&cod1GenericDefinitions[d->ordinal].parent!=c1afu14Definitions[d->parent].ordinal))goto done;
-  values[i]=copy[d->ordinal].currentWeight;if(d->phase>=0)times[0][d->phase]=copy[d->ordinal].phase;
+  values[i]=saved.nodes[d->ordinal].currentWeight;if(d->phase>=0)times[0][d->phase]=saved.nodes[d->ordinal].phase;
  }
  if(!C1AFU14_Nodes(values,times,checked))goto done;
  if(current(ctx)!=1||now!=level.time||epoch!=cod1EntityEpoch||cod1GenericOperation.cancelled||memcmp(input,&owner,sizeof(owner))||
-    memcmp(&saved,cod1GenericActors+lease.actorIndex,sizeof(saved))||!ActorGoalLease(&owner,&after)||memcmp(&lease,&after,sizeof(lease))||
+    !ActorGenericReadOwnerCurrent(cod1GenericActors+lease.actorIndex,&saved,identity)||!ActorGoalLease(&owner,&after)||memcmp(&lease,&after,sizeof(lease))||
     memcmp(actorCopy,cod1Actors+lease.actorIndex,sizeof(*actorCopy))||memcmp(entityCopy,g_entities+owner.slot,sizeof(*entityCopy))||
-    memcmp(copy,saved.nodes,C1GA_COUNT*sizeof(*copy))||!ActorFaceReady(epoch))goto done;
+    !ActorFaceReady(epoch))goto done;
  memcpy(output,values,sizeof(values));memcpy(phases,times,sizeof(times));ok=1;
-done:free(copy);free(actorCopy);free(entityCopy);cod1GenericOperation.stage=NULL;cod1GenericOperation.bytes=0;cod1GenericOperation.notifyStage=NULL;cod1GenericOperation.notifyBytes=0;cod1GenericOperation.nameStage=NULL;cod1GenericOperation.nameBytes=0;cod1GenericOperation.busy=0;return ok;
+done:free(actorCopy);free(entityCopy);cod1GenericOperation.stage=NULL;cod1GenericOperation.bytes=0;cod1GenericOperation.notifyStage=NULL;cod1GenericOperation.notifyBytes=0;cod1GenericOperation.nameStage=NULL;cod1GenericOperation.nameBytes=0;cod1GenericOperation.busy=0;return ok;
 }
 
 int G_Cod1ActorFaceUnmountedPublish(const GscEntityRef*input,int now,int(*current)(void*),void*ctx){

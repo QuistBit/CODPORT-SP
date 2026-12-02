@@ -31,6 +31,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "cg_local.h"
 static void CG_Cod1PlayerShock(void);
 #include "cg_r241_frame_trace.h"
+#include "../qcommon/cod1_client_frame_scopes.h"
 #include "cg_cod1_step.h"
 #include "cg_cod1_bob.h"
 #include "cg_cod1_wide.h"
@@ -1578,7 +1579,26 @@ CG_DrawActiveFrame
 Generates and draws a game scene and status information at the given time.
 =================
 */
-static void CG_DrawActiveFrameUntracedR241( int serverTime, stereoFrame_t stereoView, qboolean demoPlayback ) {
+static qboolean CG_ApplyFrameSnapshots(int drawMode) {
+    unsigned epoch = cg_snapshotEpoch;
+    qboolean applied;
+    frameTraceToken_t trace = CG_FrameTraceEnter(FRAME_PHASE_SNAPSHOT_APPLY);
+    applied = CG_ProcessSnapshots();
+    CG_FrameTraceLeave(trace, FRAME_PHASE_SNAPSHOT_APPLY);
+    if (!drawMode) return qtrue;
+    if (epoch != cg_snapshotEpoch || (!applied && cg.snap)) return qfalse;
+    if (applied &&
+        cgs.gametype == GT_SINGLE_PLAYER && cg.snap && cg.nextSnap && cg.snap != cg.nextSnap) {
+        snapshot_t *current = cg.snap, *next = cg.nextSnap;
+        int received = cgs.processedSnapshotNum, time = cg.time;
+        if (trap_SnapshotPartial() < 0 || epoch != cg_snapshotEpoch ||
+            current != cg.snap || next != cg.nextSnap || received != cgs.processedSnapshotNum || time != cg.time)
+            return qfalse;
+    }
+    return drawMode != C1_DRAW_DEFERRED_PACE || trap_SnapshotPace() >= 0;
+}
+
+static void CG_DrawActiveFrameUntracedR241( int serverTime, stereoFrame_t stereoView, qboolean demoPlayback, int drawMode ) {
 	int inwater;
 
 	cg.cld = 0;         // NERVE - SMF - reset clientDamage
@@ -1629,7 +1649,7 @@ static void CG_DrawActiveFrameUntracedR241( int serverTime, stereoFrame_t stereo
 	DEBUGTIME
 
 	// set up cg.snap and possibly cg.nextSnap
-	CG_ProcessSnapshots();
+	if (!CG_ApplyFrameSnapshots(drawMode)) return;
 
 	DEBUGTIME
 
@@ -1640,6 +1660,11 @@ static void CG_DrawActiveFrameUntracedR241( int serverTime, stereoFrame_t stereo
 		CG_DrawInformation();
 		return;
 	}
+    {
+        frameTraceToken_t trace = CG_FrameTraceEnter(FRAME_PHASE_ANIM_TREE);
+        if (cg.sharedDObjHost && cg_sharedDObj.integer) CGSP_UpdateSnapshotClocks(cg.snap);
+        CG_FrameTraceLeave(trace, FRAME_PHASE_ANIM_TREE);
+    }
     if(cg.snap)CG_Cod1PlayerShock();
     CG_Cod1FoleySceneFrame();
     CG_Cod1VoiceFrame();
@@ -1691,11 +1716,14 @@ static void CG_DrawActiveFrameUntracedR241( int serverTime, stereoFrame_t stereo
 	cg.renderingThirdPerson = cg_thirdPerson.integer /*|| (cg.snap->ps.stats[STAT_HEALTH] <= 0)*/;
 
 	// build cg.refdef
-	inwater = CG_CalcViewValues();
-
-	CG_CalcShakeCamera();
-	CG_ApplyShakeCamera();
-    CG_Cod1ScriptQuakeApply();
+    {
+        frameTraceToken_t trace = CG_FrameTraceEnter(FRAME_PHASE_CAMERA);
+        inwater = CG_CalcViewValues();
+        CG_CalcShakeCamera();
+        CG_ApplyShakeCamera();
+        CG_Cod1ScriptQuakeApply();
+        CG_FrameTraceLeave(trace, FRAME_PHASE_CAMERA);
+    }
     CG_R241TraceView();
 
 	DEBUGTIME
@@ -1720,7 +1748,11 @@ static void CG_DrawActiveFrameUntracedR241( int serverTime, stereoFrame_t stereo
 
 	// build the render lists
 	if ( !cg.hyperspace ) {
-		CG_AddPacketEntities();         // adter calcViewValues, so predicted player state is correct
+		{
+		    frameTraceToken_t trace = CG_FrameTraceEnter(FRAME_PHASE_ENTITIES);
+		    CG_AddPacketEntities();         // adter calcViewValues, so predicted player state is correct
+		    CG_FrameTraceLeave(trace, FRAME_PHASE_ENTITIES);
+		}
 		CG_Cod1ActorDebugAdd();
 		CG_AddMarks();
 
@@ -1825,8 +1857,8 @@ static void CG_Cod1PlayerShock(void){
         if(cg_debugAnim.integer>1)CG_Printf("[shellshock CG] expired effect=%d at=%d\n",index,cg.time);
     }
 }
-void CG_DrawActiveFrame(int serverTime,stereoFrame_t stereoView,qboolean demoPlayback){
+void CG_DrawActiveFrame(int serverTime,stereoFrame_t stereoView,qboolean demoPlayback,int drawMode){
     CG_R241TraceBegin(serverTime,stereoView);
-    CG_DrawActiveFrameUntracedR241(serverTime,stereoView,demoPlayback);
+    CG_DrawActiveFrameUntracedR241(serverTime,stereoView,demoPlayback,drawMode);
     CG_R241TraceEnd();
 }

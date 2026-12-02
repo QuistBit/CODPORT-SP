@@ -5,10 +5,10 @@
  * Original positive bound uses low32 IMUL and SAR15; it is not modulo/scaled64.
  * State commits in the typed GAME host before result publication. A later
  * callback, assignment or scheduler refusal never restores the consumed draw. */
-static int randomint_runtime_preflight(const GscProgram *g,
+static int randomint_runtime_preflight(const GscProgram *g,const GscPreflightRange *range,
     const GscRandomIntHost *host,char *error,size_t size) {
     int n;
-    for(n=0;n<g->code_count;n++) {
+    for(n=range->code_start;n<range->code_end;n++) {
         const Instr *i=&g->code[n];
         if(i->kind!=I_CALL || i->target>=-1-RANDOMINT_TARGET_BASE ||
            i->target<-1-RANDOMFLOAT_TARGET_BASE)continue;
@@ -20,7 +20,7 @@ static int randomint_runtime_preflight(const GscProgram *g,
             return 0;
         }
     }
-    for(n=0;n<g->expr_count;n++) {
+    for(n=range->expr_start;n<range->expr_end;n++) {
         const Expr *e=&g->expr[n];
         if(e->call_binding!=GSC_EXPR_TARGET_RANDOMINT_NATIVE)continue;
         if(!g->randomint_mode || e->kind!=E_NATIVE_CALL || e->module[0] ||

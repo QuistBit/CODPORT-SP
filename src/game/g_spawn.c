@@ -38,6 +38,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "bg_cod1_direct_fog.h"
 #endif
 #include "g_cod1_mapspawn.h"
+#include "g_cod1_load_profile.h"
 #include "g_cod1_gsc_test.h"
 #include "g_cod1_entity_host.h"
 #include "g_cod1_spawner.h"
@@ -1015,9 +1016,10 @@ level's entity strings into level.spawnVars[]
 This does not actually spawn an entity.
 ====================
 */
-qboolean G_ParseSpawnVars( void ) {
+static qboolean G_ParseMapSpawnVars( int *maxInlineModel ) {
 	char keyname[MAX_TOKEN_CHARS];
 	char com_token[MAX_TOKEN_CHARS];
+	const char *model = NULL;
 
 	level.numSpawnVars = 0;
 	level.numSpawnVarChars = 0;
@@ -1055,12 +1057,35 @@ qboolean G_ParseSpawnVars( void ) {
 		}
 		level.spawnVars[ level.numSpawnVars ][0] = G_AddSpawnVarToken( keyname );
 		level.spawnVars[ level.numSpawnVars ][1] = G_AddSpawnVarToken( com_token );
+		if ( maxInlineModel && keyname[0] == 'm' && !strcmp( keyname, "model" ) ) {
+			model = level.spawnVars[ level.numSpawnVars ][1];
+		}
 		level.numSpawnVars++;
 	}
 
+	/* BotLib prepends epairs. Its model query therefore returns the last
+	 * matching field, truncated to the 128-byte buffer in bot AI. */
+	if ( model && model[0] == '*' ) {
+		char text[128];
+		int index;
+		Q_strncpyz( text, model, sizeof( text ) );
+		index = atoi( text + 1 );
+		if ( index > *maxInlineModel ) {
+			*maxInlineModel = index;
+		}
+	}
 	return qtrue;
 }
 
+qboolean G_ParseSpawnVars( void ) {
+	return G_ParseMapSpawnVars( NULL );
+}
+
+static int cod1SpawnMaxInlineModel = -1;
+
+int G_Cod1SpawnMaxInlineModel( void ) {
+	return cod1SpawnMaxInlineModel;
+}
 
 
 /*QUAKED worldspawn (0 0 0) ? sun_cameraflare
@@ -1138,8 +1163,36 @@ Parses textual entity definitions out of an entstring and spawns gentities.
 ==============
 */
 void G_SpawnEntitiesFromString( void ) {
+    char probedMap47[MAX_QPATH];
+    cod1LoadProfile_t loadProfile;
+	int modelMax = 0;
+	int *bspModelMax;
+
+	cod1SpawnMaxInlineModel = -1;
+    Cod1LoadProfileBegin( &loadProfile );
     G_Cod1GscCampaignMapProfile();
-	G_Cod1MapSpawnBegin();
+	G_Cod1MapSpawnBegin(probedMap47);
+	bspModelMax = g_cod1MapEntities ? &modelMax : NULL;
+    G_Cod1GscCampaignObserve47(probedMap47);
+    AICast_BeginLevel();
+    Cod1LoadProfileMark( &loadProfile, "map_profile_and_probe" );
+    /* RTCW script formats are not a second authority on native CoD SP maps.
+     * The format probe above is fresh for every GAME_INIT, including restart. */
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+    if ( g_cod1MapEntities && g_gametype.integer == GT_SINGLE_PLAYER ) {
+        level.scriptAI = NULL;
+        level.scriptEntity = NULL;
+        trap_Cvar_Register( &g_scriptDebug, "g_scriptDebug", "0", 0 );
+        trap_Cvar_Set( "ai_scriptName", "" );
+        trap_Cvar_Set( "g_scriptName", "" );
+        G_Printf( "[OPT_R57A] native BSP59 SP: RTCW .ai and .script loaders bypassed\n" );
+    } else
+#endif
+    {
+        extern void AICast_ScriptLoad( void );
+        if ( g_gametype.integer == GT_SINGLE_PLAYER ) AICast_ScriptLoad();
+        G_Script_ScriptLoad();
+    }
 	G_Cod1SpawnerMapBegin();
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 	Cod1NodeRegistryBegin();
@@ -1150,29 +1203,34 @@ void G_SpawnEntitiesFromString( void ) {
 	// allow calls to G_Spawn*()
 	level.spawning = qtrue;
 	level.numSpawnVars = 0;
+	Cod1LoadProfileMark( &loadProfile, "script_resources_and_spawn_owners" );
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 	Cod1ActorPrefixPrepass();
+	Cod1LoadProfileMark( &loadProfile, "actor_prepass" );
 	if(!G_Cod1GscTestPrepareBeforeBsp(level.time)){G_Error("CoD1 early program preparation refused");return;}
+	Cod1LoadProfileMark( &loadProfile, "gsc_prepare_before_bsp" );
 #endif
 
 	// the worldspawn is not an actual entity, but it still
 	// has a "spawn" function to perform any global setup
 	// needed by a level (setting configstrings or cvars, etc)
-	if ( !G_ParseSpawnVars() ) {
+	if ( !G_ParseMapSpawnVars( bspModelMax ) ) {
 		G_Error( "SpawnEntities: no entities" );
 	}
 	SP_worldspawn();
 
 	// parse ents
-	while ( G_ParseSpawnVars() ) {
+	while ( G_ParseMapSpawnVars( bspModelMax ) ) {
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
         if(!Cod1ActorPrepassRecordAdmit()){G_Error("CoD1 Actor record replay refused: %s",cod1ActorPrefix.error);return;}
 #endif
 		G_SpawnGEntityFromSpawnVars();
 	}
+	Cod1LoadProfileMark( &loadProfile, "bsp_entity_spawn" );
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
     if(!Cod1ActorPrepassRecordFinish()){G_Error("CoD1 Actor record replay incomplete: %s",cod1ActorPrefix.error);return;}
     if(!G_Cod1GscTestPreparePlacedResources()){G_Error("CoD1 placed currentstate resource owner refused");return;}
+    Cod1LoadProfileMark( &loadProfile, "placed_resources" );
 #endif
 
 	level.spawning = qfalse;            // any future calls to G_Spawn*() will be errors
@@ -1196,6 +1254,11 @@ void G_SpawnEntitiesFromString( void ) {
 		G_Printf( "CoD1 map entities: %d weapon pickup aliases resolved to existing inventory items\n",
 			g_cod1MapWeaponAliases );
 	}
+	if ( bspModelMax ) {
+		cod1SpawnMaxInlineModel = modelMax;
+	}
+	Cod1LoadProfileMark( &loadProfile, "spawn_finalize" );
+	Cod1LoadProfileReport( &loadProfile, "game_map_spawn", probedMap47 );
 }
 
 #if defined(COD1_DIRECT_FOG_WIP) && COD1_DIRECT_FOG_WIP

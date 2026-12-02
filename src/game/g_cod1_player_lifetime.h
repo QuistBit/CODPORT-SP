@@ -14,6 +14,7 @@ typedef struct {
 int G_Cod1StartupPlayerEvent(const GscEntityRef*);
 int G_Cod1StartupPlayerPath(const GscEntityRef*,cod1PlayerLifetime_t*);
 int G_Cod1PlayerLifetimeRead(const GscEntityRef*,cod1PlayerLifetime_t*);
+gentity_t *G_Cod1CompletedLocalPlayer( void );
 /* Historical completed-spawn identity survives ordinary input/pregame flags.
  * g_reloading/saveGamePending do not say whether ClientBegin returned.
  * Full restore retires before copies; persistent transfer advances activity.

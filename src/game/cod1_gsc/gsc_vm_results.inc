@@ -65,31 +65,35 @@ static int results_readonly_receiver(GscRuntime *r,const Value *v,int *read) {
  * the ordered guard below. A mismatch falls back there for its original
  * error/retirement order. No failed speculative read may set r->error. */
 static int results_readonly_path(GscRuntime *r,Task *task,int frame,const ResultsPending *p){
-    Value root,current,next;const Expr *e;int k,index;
+    const Value *root=NULL,*current,*next;const Expr *e;int k,index;
     if(p->path.root<0||p->path.root>=r->program->expr_count)return 0;
-    e=&r->program->expr[p->path.root];memset(&root,0,sizeof(root));
+    e=&r->program->expr[p->path.root];
+    /* This speculative path contains only VM-owned reads, no host callbacks.
+     * NULL denotes the original zero-initialized V_UNDEFINED value. Borrow
+     * only inside this check; never retain an address across evaluator calls. */
     if(e->kind==E_VAR){
-        Frame *f=&task->frames[frame];
+        const Frame *f=&task->frames[frame];
         if(game_array_selected(r,e->name)){
             if(!game_array_value_valid(r,&r->game_array_root))return 0;
-            root=r->game_array_root;
-        }else for(k=f->local_count-1;k>=0;k--)if(!strcmp(f->locals[k].name,e->name)){
-            root=f->locals[k].value;break;
+            root=&r->game_array_root;
+        }else{
+            k=frame_local_find55(f,e->name,1);
+            if(k>=0)root=&f->classic->locals[k].value;
         }
     }else{
         index=state_field_index(r,&p->path.owner,e->name);
-        if(index>=0)root=r->state_fields[index].value;
+        if(index>=0)root=&r->state_fields[index].value;
     }
-    if(!results_same_value(&root,&p->path.base))return 0;
-    current=p->path.base;
+    if(root?!results_same_value(root,&p->path.base):p->path.base.kind!=V_UNDEFINED)return 0;
+    current=&p->path.base;
     for(k=0;k<p->key_index&&k<p->path.count-1;k++){
-        memset(&next,0,sizeof(next));
-        if(current.kind==V_ARRAY){
-            if(!array_value_valid(r,current.array))return 0;
-            index=array_entry_find(r,current.array,&p->path.keys[k]);
-            if(index>=0)next=r->array_entries[index].value;
+        next=NULL;
+        if(current&&current->kind==V_ARRAY){
+            if(!array_value_valid(r,current->array))return 0;
+            index=array_entry_find(r,current->array,&p->path.keys[k]);
+            if(index>=0)next=&r->array_entries[index].value;
         }
-        if(!results_same_ancestor(&next,&p->ancestors[k]))return 0;
+        if(next?!results_same_ancestor(next,&p->ancestors[k]):p->ancestors[k].kind!=V_UNDEFINED)return 0;
         current=next;
     }
     return 1;
@@ -138,7 +142,7 @@ static int results_guard_read(GscRuntime *r,Task *task,int line,int *nativeRead)
          * Failed/unsupported scans and generic hosts retain the exit call. */
         if(read && !(r->native_readonly_scan && alive && eligible) &&
            !entity_certificate_current(r,task))return 0;
-        if(!alive){entity_task_retire(task);return 0;}
+        if(!alive){r54_dirty_mark_task(r,task);entity_task_retire(task);return 0;}
         if(eligible){
             if(nativeRead)*nativeRead=eligible==1;
             return 1;
@@ -158,8 +162,9 @@ static int results_guard_read(GscRuntime *r,Task *task,int line,int *nativeRead)
                 Frame *f=&task->frames[n];
                 if(game_array_selected(r,e->name)) {
                     if(!game_array_read(r,line,&root))return 0;
-                } else for(k=f->local_count-1;k>=0;k--)if(!strcmp(f->locals[k].name,e->name)) {
-                    root=f->locals[k].value;break;
+                } else {
+                    k=frame_local_find55(f,e->name,1);
+                    if(k>=0)root=f->classic->locals[k].value;
                 }
             } else {
                 int field=state_field_index(r,&p->path.owner,e->name);
@@ -183,7 +188,7 @@ static int results_guard_read(GscRuntime *r,Task *task,int line,int *nativeRead)
     return refresh_state_context(r,task)&&task->status!=TASK_DEAD;
 }
 static int results_guard(GscRuntime *r,Task *task,int line){
-    return results_guard_read(r,task,line,NULL);
+    return R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,line,NULL));
 }
 static int results_node_push(GscRuntime *r,Task *task,int frame,int expression,int destination,int line) {
     ResultsNode *node;ResultsTask *state=task->results;
@@ -275,6 +280,7 @@ static int results_operator(GscRuntime *r,const Expr *e,Value a,Value b,int line
     }
     return isfinite(out->number)?1:rfail(r,line,"nonfinite expression");
 }
+#include "gsc_vm_results_binary56.inc"
 /* 1: result delivered, 2: callee pushed; 0: refusal/cancellation. No expression
  * is restarted on resume. Parent destination and already computed values live
  * in the task-owned nodes. All node transitions share the scheduler budget. */
@@ -306,10 +312,12 @@ static int results_eval_checked(GscRuntime *r,Task *task,Frame *f,int expression
         if(!flow_budget(r,budget,line))return 0;
         if(continuationChecked){
             nativeRead=1;continuationChecked=0;
-        }else if(!results_guard_read(r,task,line,&nativeRead))return 0;
-        memset(&value,0,sizeof(value));
+        }else if(!R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,line,&nativeRead)))return 0;
+        /* Scratch is not a continuation root. Clear it only on paths that
+         * can produce a value; child pushes do not use or publish it. */
         switch(e->kind) {
           case E_NUMBER:case E_STRING:case E_LOCALIZED_STRING:case E_VAR:case E_EMPTY_ARRAY:case E_FUNC_REF:case E_ANIM_REF:case E_ANIMTREE_VALUE:
+            memset(&value,0,sizeof(value));
             if(!eval_inner(r,f,node->expression,0,&value,line,&localOnly))return 0;
             done=1;break;
           case E_UNARY:case E_CAST:case E_FIELD:case E_ISDEFINED:
@@ -317,19 +325,25 @@ static int results_eval_checked(GscRuntime *r,Task *task,Frame *f,int expression
             if(node->phase==0) {
                 node->phase=1;if(!results_node_push(r,task,frame,e->a,-1,line))return 0;continuationChecked=nativeRead;continue;
             }
+            memset(&value,0,sizeof(value));
             if(e->kind==E_CAST) {
                 if(e->float_arithmetic==2){if(!r232_source_float_cast(r,e->op,&node->a,line,&value))return 0;}
                 else if(e->float_arithmetic==1){if(!r->timed_arithmetic_enabled)return rfail(r,line,"selected module numeric casts are unsupported");if(!float_arithmetic_cast(r,e->op,&node->a,line,&value))return 0;}
                 else
                 if(!r->scalar_switch_enabled||!scalar_cast(r,e->op,&node->a,line,&value))return 0;
             } else if(e->kind==E_UNARY) {
-                if(!results_operator(r,e,node->a,node->b,line,&value))return 0;
+                /* Exact integer negation uses no foreign type adapter.
+                 * Keep snapshots for all other unary operand families. */
+                if(e->op=='-'&&r->scalar_switch_enabled&&node->a.kind==V_NUMBER&&
+                   node->a.integer==1&&node->b.kind==V_UNDEFINED) {
+                    if(!scalar_unary(r,&node->a,line,&value))return 0;
+                } else if(!results_operator(r,e,node->a,node->b,line,&value))return 0;
                 localOnly=node->a.kind==V_NUMBER || e->op=='!';
             } else if(e->kind==E_FIELD) {
                 localOnly=node->a.kind==V_ARRAY || string_size_field(&node->a,e->name);
                 if(!(localOnly?array_field_read(r,&node->a,e->name,line,&value):
                     state_field_read(r,&node->a,e->name,line,&value)))return 0;
-            } else if(!invoke_builtin_expression(r,e->target,&node->a,1,line,&value))return 0;
+            } else if(!R55B_CALL(r,R55B_NATIVE_EXPR,invoke_builtin_expression(r,e->target,&node->a,1,line,&value)))return 0;
             done=1;break;
           case E_BINARY:case E_INDEX:
             if(node->phase==0) {
@@ -342,13 +356,15 @@ static int results_eval_checked(GscRuntime *r,Task *task,Frame *f,int expression
                         return rfail(r,line,"vector/entity boolean semantics are unsupported");
                     if(e->float_arithmetic&&(e->op==T_AND||e->op==T_OR)&&node->a.kind==V_NUMBER&&!node->a.integer)return rfail(r,line,"selected module float boolean operation is unsupported");
                     if((e->op==T_AND&&!truth(node->a))||(e->op==T_OR&&truth(node->a))) {
+                        memset(&value,0,sizeof(value));
                         value.kind=V_NUMBER;value.integer=1;value.number=(float)(e->op==T_OR);localOnly=1;done=1;break;
                     }
                 }
                 node->phase=2;if(!results_node_push(r,task,frame,e->b,-2,line))return 0;continuationChecked=nativeRead;continue;
             }
+            memset(&value,0,sizeof(value));
             if(!(e->kind==E_INDEX?array_index_read(r,&node->a,&node->b,line,&value):
-                results_operator(r,e,node->a,node->b,line,&value)))return 0;
+                results_binary56(r,e,&node->a,&node->b,line,&value)))return 0;
             /* Index lookup reads the VM's own values. Both int32 operands
              * select the in-process integer lane of the scalar evaluator. */
             localOnly=e->kind==E_INDEX || (node->a.kind==V_NUMBER && node->a.integer &&
@@ -361,7 +377,7 @@ static int results_eval_checked(GscRuntime *r,Task *task,Frame *f,int expression
              * same evaluation order as the other script calls below. */
           case E_DYNAMIC_CALL:
             if((e->kind==E_DYNAMIC_CALL || e->op==GSC_THREAD_EXPR_COMPUTED) && !r->function_refs_enabled)return rfail(r,line,"computed call mode is unavailable");
-            if(node->phase==RESULTS_CALL_READY){value=node->a;done=1;break;}
+            if(node->phase==RESULTS_CALL_READY){memset(&value,0,sizeof(value));value=node->a;done=1;break;}
             if(node->phase==RESULTS_CALL_WAIT)return rfail(r,line,"computed callee result is unavailable");
             if(node->phase==0) {
                 /* Original script compiler emits the reversed argument list
@@ -393,6 +409,7 @@ static int results_eval_checked(GscRuntime *r,Task *task,Frame *f,int expression
             if(e->kind==E_THREAD_CALL){
 enter_thread_expression:
                 if(!results_guard(r,task,line))return 0;
+                memset(&value,0,sizeof(value));
                 if(!r243_spawn_initial(r,target,node->args,e->argc,e->b>=0?&node->receiver:&f->self,line,&value))return 0;
                 if(task->status==TASK_DEAD || !results_guard(r,task,line))return 0;
                 done=1;break;
@@ -406,7 +423,7 @@ script_call:
             script=e->kind==E_SCOPED_CALL||e->call_binding==GSC_EXPR_TARGET_LOCAL_SCRIPT||
                 (e->kind==E_METHOD_CALL&&(e->receiver_binding_kind==GSC_RECEIVER_TARGET_LOCAL_SCRIPT||
                  e->receiver_binding_kind==GSC_RECEIVER_TARGET_QUALIFIED_SCRIPT));
-            if(node->phase==RESULTS_CALL_READY) {value=node->a;done=1;break;}
+            if(node->phase==RESULTS_CALL_READY) {memset(&value,0,sizeof(value));value=node->a;done=1;break;}
             if(node->phase==RESULTS_CALL_WAIT)return rfail(r,line,"callee result is unavailable");
             /* Native method/vector argument order retains its older bounded
              * policy. R122 changes only selected script call evaluation. */
@@ -441,6 +458,7 @@ script_call:
                     node->receiver_guard=1;
                 }
             }
+            memset(&value,0,sizeof(value));
             if(e->kind==E_VECTOR) {
                 value.kind=V_VECTOR;
                 for(k=0;k<3;k++) {
@@ -451,48 +469,48 @@ script_call:
             } else if(e->kind==E_METHOD_CALL&&
                       e->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_NATIVE) {
                 if(R243ActorFloatMask(e->receiver_native_target)){
-                    if(e->receiver_script_target!=-1||e->receiver_event_target!=-1||e->module[0]||entity_method_descriptor(r->program,e->name)!=e->receiver_native_target||!r243_actor_float_call(r,&node->receiver,e->receiver_native_target,argc,line,&value))return 0;
+                    if(e->receiver_script_target!=-1||e->receiver_event_target!=-1||e->module[0]||entity_method_descriptor(r->program,e->name)!=e->receiver_native_target||!R55B_CALL(r,R55B_NATIVE_EXPR,r243_actor_float_call(r,&node->receiver,e->receiver_native_target,argc,line,&value)))return 0;
                 }else if(e->receiver_native_target==R243_ANIMTIME_METHOD){
-                    if(e->receiver_script_target!=-1||e->receiver_event_target!=-1||e->module[0]||entity_method_descriptor(r->program,e->name)!=R243_ANIMTIME_METHOD||!r243_animtime_call(r,&node->receiver,node->args,argc,line,&value))return 0;
+                    if(e->receiver_script_target!=-1||e->receiver_event_target!=-1||e->module[0]||entity_method_descriptor(r->program,e->name)!=R243_ANIMTIME_METHOD||!R55B_CALL(r,R55B_NATIVE_EXPR,r243_animtime_call(r,&node->receiver,node->args,argc,line,&value)))return 0;
                 }else if(e->receiver_native_target==R243_STANCE_METHOD){
-                    if(e->receiver_script_target!=-1||e->receiver_event_target!=-1||e->module[0]||entity_method_descriptor(r->program,e->name)!=R243_STANCE_METHOD||!r243_stance_call(r,&node->receiver,node->args,argc,line,&value))return 0;                }else if(actor_look_kind(e->receiver_native_target)){
-                    if(e->receiver_script_target!=-1||e->receiver_event_target!=-1||e->module[0]||actor_look_descriptor(r->program,e->name)!=e->receiver_native_target||!actor_look_invoke(r,&node->receiver,e->receiver_native_target,node->args,argc,line,&value))return 0;
+                    if(e->receiver_script_target!=-1||e->receiver_event_target!=-1||e->module[0]||entity_method_descriptor(r->program,e->name)!=R243_STANCE_METHOD||!R55B_CALL(r,R55B_NATIVE_EXPR,r243_stance_call(r,&node->receiver,node->args,argc,line,&value)))return 0;                }else if(actor_look_kind(e->receiver_native_target)){
+                    if(e->receiver_script_target!=-1||e->receiver_event_target!=-1||e->module[0]||actor_look_descriptor(r->program,e->name)!=e->receiver_native_target||!R55B_CALL(r,R55B_NATIVE_EXPR,actor_look_invoke(r,&node->receiver,e->receiver_native_target,node->args,argc,line,&value)))return 0;
                 } else if(turret_method_kind(e->receiver_native_target)) {
                     if(e->receiver_script_target!=-1||e->receiver_event_target!=-1||e->module[0]||
                        turret_method_descriptor(r->program,e->name)!=e->receiver_native_target||
-                       !turret_invoke(r,&node->receiver,e->receiver_native_target,node->args,argc,line,&value))return 0;
+                       !R55B_CALL(r,R55B_NATIVE_EXPR,turret_invoke(r,&node->receiver,e->receiver_native_target,node->args,argc,line,&value)))return 0;
                 } else if(attachment_query_kind(e->receiver_native_target)) {
                     if(e->receiver_script_target!=-1||e->receiver_event_target!=-1||e->module[0]||
                        attachment_query_descriptor(r->program,e->name)!=e->receiver_native_target||
-                       !attachment_query_invoke(r,&node->receiver,e->receiver_native_target,node->args,argc,line,&value))return 0;
+                       !R55B_CALL(r,R55B_NATIVE_EXPR,attachment_query_invoke(r,&node->receiver,e->receiver_native_target,node->args,argc,line,&value)))return 0;
                 } else if(spatial_method_kind(e->receiver_native_target)) {
                     if(e->receiver_script_target!=-1||e->receiver_event_target!=-1||e->module[0]||
                        spatial_method_descriptor(r->program,e->name)!=e->receiver_native_target||
-                       !spatial_native_invoke(r,&node->receiver,e->receiver_native_target,node->args,argc,line,&value))return 0;
+                       !R55B_CALL(r,R55B_NATIVE_EXPR,spatial_native_invoke(r,&node->receiver,e->receiver_native_target,node->args,argc,line,&value)))return 0;
                 } else if(entity_coordinate(e->receiver_native_target)) {
                     if(e->receiver_script_target!=-1||e->receiver_event_target!=-1||e->module[0]||
                        entity_coordinate_descriptor(r->program,e->name)!=e->receiver_native_target||
-                       !entity_coordinate_invoke(r,&node->receiver,e->receiver_native_target,node->args,argc,line,&value))return 0;
+                       !R55B_CALL(r,R55B_NATIVE_EXPR,entity_coordinate_invoke(r,&node->receiver,e->receiver_native_target,node->args,argc,line,&value)))return 0;
                 } else if(entity_operation(e->receiver_native_target)) {
                     if(e->receiver_script_target!=-1||e->receiver_event_target!=-1||e->module[0]||
                        entity_operation_descriptor(r->program,e->name)!=e->receiver_native_target||
-                       !entity_operation_invoke(r,&node->receiver,e->receiver_native_target,node->args,argc,line,&value))return 0;
+                       !R55B_CALL(r,R55B_NATIVE_EXPR,entity_operation_invoke(r,&node->receiver,e->receiver_native_target,node->args,argc,line,&value)))return 0;
                 } else if(player_method_kind(e->receiver_native_target)) {
                     if(e->receiver_script_target!=-1||e->receiver_event_target!=-1||e->module[0]||
                        player_method_descriptor(r->program,e->name)!=e->receiver_native_target||
-                       !player_native_invoke(r,&node->receiver,e->receiver_native_target,node->args,argc,line,&value))return 0;
+                       !R55B_CALL(r,R55B_NATIVE_EXPR,player_native_invoke(r,&node->receiver,e->receiver_native_target,node->args,argc,line,&value)))return 0;
                 } else if(e->receiver_native_target==ENTITY_METHOD_ISCRITICAL) {
                     if(e->receiver_script_target!=-1||e->receiver_event_target!=-1||e->module[0]||
                        !callable_name_equal(r->program,e->name,"isincriticalsection")||
-                       !actor_critical_invoke(r,&node->receiver,ENTITY_METHOD_ISCRITICAL,node->args,argc,line,&value))return 0;
+                       !R55B_CALL(r,R55B_NATIVE_EXPR,actor_critical_invoke(r,&node->receiver,ENTITY_METHOD_ISCRITICAL,node->args,argc,line,&value)))return 0;
                 } else if(e->receiver_native_target==ENTITY_METHOD_GETNUMBER) {
                     if(!r->native_queries_enabled||e->receiver_script_target!=-1||e->receiver_event_target!=-1||e->module[0]||
                        (!callable_name_equal(r->program,e->name,"getentitynumber")&&!callable_name_equal(r->program,e->name,"getentnum"))||
-                       !native_entity_number(r,&node->receiver,argc,line,&value))return 0;
+                       !R55B_CALL(r,R55B_NATIVE_EXPR,native_entity_number(r,&node->receiver,argc,line,&value)))return 0;
                 } else if(!r->actor_spawners_enabled||!actor_spawn_native_descriptor(e->receiver_native_target)||
                    e->receiver_script_target!=-1||e->receiver_event_target!=-1||e->module[0]||
                    !callable_name_equal(r->program,e->name,actor_spawn_native_name(e->receiver_native_target))||
-                   !actor_spawn_expression(r,e->receiver_native_target,&node->receiver,node->args,argc,line,&value))return 0;
+                   !R55B_CALL(r,R55B_NATIVE_EXPR,actor_spawn_expression(r,e->receiver_native_target,&node->receiver,node->args,argc,line,&value)))return 0;
             } else if(e->kind==E_SCOPED_CALL||e->kind==E_METHOD_CALL||
                       e->call_binding==GSC_EXPR_TARGET_LOCAL_SCRIPT) {
                 Value self=e->kind==E_METHOD_CALL?node->receiver:f->self;
@@ -513,21 +531,21 @@ script_call:
             } else if(e->call_binding==GSC_EXPR_TARGET_HUDELEM_NATIVE) {
                 if(!r->hud_elements_enabled||e->module[0]||e->kind!=E_NATIVE_CALL||e->argc||e->target!=GSC_HUDELEM_CREATE||find_func(r->program,e->owner_module,e->name)>=0||!hud_elem_global(r->program,e->name))return rfail(r,line,"invalid HUD expression binding");
                 if(!hud_create(r,e->argc,line,&value))return 0;
-            } else if(e->call_binding==R243_EXPR_TARGET_MOVE_DELTA){if(!r->move_delta_enabled||e->module[0]||e->kind!=E_NATIVE_CALL||e->target!=1||find_func(r->program,e->owner_module,e->name)>=0||!move_delta_descriptor(r->program,e->name)||move_delta_static_issues(r->program,e->args,e->argc)||!move_delta_call(r,node->args,e->argc,line,&value))return 0;
+            } else if(e->call_binding==R243_EXPR_TARGET_MOVE_DELTA){if(!r->move_delta_enabled||e->module[0]||e->kind!=E_NATIVE_CALL||e->target!=1||find_func(r->program,e->owner_module,e->name)>=0||!move_delta_descriptor(r->program,e->name)||move_delta_static_issues(r->program,e->args,e->argc)||!R55B_CALL(r,R55B_NATIVE_EXPR,move_delta_call(r,node->args,e->argc,line,&value)))return 0;
             } else if(e->call_binding==GSC_EXPR_TARGET_START_ORIGIN_NATIVE) {
                 if((!r->start_origin_enabled&&!r->namespace_start_origin_enabled)||e->module[0]||e->kind!=E_NATIVE_CALL||e->target!=start_origin_descriptor(r->program,e->name)||
                    find_func(r->program,e->owner_module,e->name)>=0||!start_origin_descriptor(r->program,e->name)||
-                   start_origin_static_issues(r->program,e->args,e->argc)||!start_origin_selected_call(r,node->args,e->argc,line,e->target,&value))return 0;
+                   start_origin_static_issues(r->program,e->args,e->argc)||!R55B_CALL(r,R55B_NATIVE_EXPR,start_origin_selected_call(r,node->args,e->argc,line,e->target,&value)))return 0;
             } else if(e->call_binding==GSC_EXPR_TARGET_AI_ARRAY_NATIVE) {
                 if(!r->ai_arrays_enabled||e->module[0]||e->kind!=E_NATIVE_CALL||e->target!=1||
                    find_func(r->program,e->owner_module,e->name)>=0||!ai_array_descriptor(r->program,e->name)||
-                   ai_array_static_issues(r->program,e->args,e->argc)||!ai_array_call(r,node->args,e->argc,line,&value))return 0;
+                   ai_array_static_issues(r->program,e->args,e->argc)||!R55B_CALL(r,R55B_NATIVE_EXPR,ai_array_call(r,node->args,e->argc,line,&value)))return 0;
             } else if(e->call_binding==GSC_EXPR_TARGET_NODE_QUERY_NATIVE) {
                 if(!node_query_capability(r,e->target)||e->module[0]||e->kind!=E_NATIVE_CALL||
                    find_func(r->program,e->owner_module,e->name)>=0||
                    node_query_descriptor(r->program,e->name)!=e->target||
                    node_query_static_issues(r->program,e->target,e->args,e->argc)||
-                   !node_query_call(r,e->target,node->args,e->argc,line,&value))return 0;
+                   !R55B_CALL(r,R55B_NATIVE_EXPR,node_query_call(r,e->target,node->args,e->argc,line,&value)))return 0;
             } else if(e->call_binding==GSC_EXPR_TARGET_VECTOR_MATH_NATIVE) {
                 if(e->kind!=E_NATIVE_CALL||!r->vector_math_enabled||e->module[0]||
                    vector_math_descriptor(r->program,e->name)!=e->target||
@@ -538,7 +556,7 @@ script_call:
                    entity_query_descriptor(r->program,e->name)!=e->target||
                    entity_query_static_issues(r->program,e->target,e->args,e->argc)||
                    find_func(r->program,e->owner_module,e->name)>=0||
-                   !entity_query_call(r,e->target,node->args,e->argc,line,&value))return 0;
+                   !R55B_CALL(r,R55B_NATIVE_EXPR,entity_query_call(r,e->target,node->args,e->argc,line,&value)))return 0;
             } else if(e->call_binding==GSC_EXPR_TARGET_STRUCT_NATIVE) {
                 if(e->kind!=E_NATIVE_CALL||!r->structs_enabled||e->module[0]||
                    struct_descriptor(r->program,e->name)!=e->target||
@@ -568,7 +586,7 @@ script_call:
                    !spawner_array_call(r,e->target,node->args,e->argc,line,&value))return 0;
             } else if(e->call_binding==GSC_EXPR_TARGET_ANIMATION_LENGTH_NATIVE) {
                 if(e->kind!=E_NATIVE_CALL||e->module[0]||!animation_length_descriptor(r->program,e->name)||
-                   find_func(r->program,e->owner_module,e->name)>=0||!animation_length_call(r,node->args,e->argc,e->float_arithmetic,line,&value))return 0;
+                   find_func(r->program,e->owner_module,e->name)>=0||!R55B_CALL(r,R55B_NATIVE_EXPR,animation_length_call(r,node->args,e->argc,e->float_arithmetic,line,&value)))return 0;
             } else if(e->call_binding==GSC_EXPR_TARGET_MODEL_PART_NATIVE){
                 if(e->kind!=E_NATIVE_CALL||e->module[0]||!model_part_descriptor(r->program,e->name)||find_func(r->program,e->owner_module,e->name)>=0||!model_part_call(r,node->args,e->argc,line,&value))return 0;
             } else if(e->call_binding==GSC_EXPR_TARGET_WEAPON_CLASSNAME_NATIVE){
@@ -580,7 +598,7 @@ script_call:
                 if(e->kind!=E_NATIVE_CALL||!r->native_queries_enabled||e->module[0]||
                    native_query_descriptor(r->program,e->name)!=e->target||
                    find_func(r->program,e->owner_module,e->name)>=0||
-                   !native_query_call(r,e->target,node->args,e->argc,line,&value))return 0;
+                   !R55B_CALL(r,R55B_NATIVE_EXPR,native_query_call(r,e->target,node->args,e->argc,line,&value)))return 0;
             } else if(e->call_binding==GSC_EXPR_TARGET_TAG_FX_NATIVE) {
                 if(e->kind!=E_NATIVE_CALL||!r->tag_fx_enabled||e->module[0]||
                    tag_fx_descriptor(r->program,e->name)!=e->target||
@@ -671,15 +689,15 @@ script_call:
             } else if(e->call_binding==GSC_EXPR_TARGET_ENTITY_NATIVE) {
                 if(!entity_global_expression_binding(r,e))
                     return rfail(r,line,"invalid entity expression binding");
-                if(!(e->target==ENTITY_GLOBAL_SPAWN?bridge_spawn(r,node->args,e->argc,
-                         e->argc==3?e->args[2]:-1,line,&value):
-                     e->target==ENTITY_GLOBAL_GETENTARRAY?array_getentarray(r,node->args,e->argc,line,&value):
-                     e->target==ENTITY_GLOBAL_ISAI?actor_presence_expression(r,node->args,e->argc,line,&value):
+                if(!(e->target==ENTITY_GLOBAL_SPAWN?R55B_CALL(r,R55B_NATIVE_EXPR,bridge_spawn(r,node->args,e->argc,
+                         e->argc==3?e->args[2]:-1,line,&value)):
+                     e->target==ENTITY_GLOBAL_GETENTARRAY?R55B_CALL(r,R55B_NATIVE_EXPR,array_getentarray(r,node->args,e->argc,line,&value)):
+                     e->target==ENTITY_GLOBAL_ISAI?R55B_CALL(r,R55B_NATIVE_EXPR,actor_presence_expression(r,node->args,e->argc,line,&value)):
                      e->target==ENTITY_GLOBAL_ISALIVE||e->target==ENTITY_GLOBAL_ISSENTIENT?
-                         predicate_expression(r,e->target,node->args,e->argc,line,&value):
-                     bridge_getent(r,node->args,e->argc,line,&value)))return 0;
+                         R55B_CALL(r,R55B_NATIVE_EXPR,predicate_expression(r,e->target,node->args,e->argc,line,&value)):
+                     R55B_CALL(r,R55B_NATIVE_EXPR,bridge_getent(r,node->args,e->argc,line,&value))))return 0;
             } else if(e->call_binding!=GSC_EXPR_TARGET_BUILTIN||
-                      !invoke_builtin_expression(r,e->target,node->args,e->argc,line,&value))return 0;
+                      !R55B_CALL(r,R55B_NATIVE_EXPR,invoke_builtin_expression(r,e->target,node->args,e->argc,line,&value)))return 0;
             done=1;break;
           default:return rfail(r,line,"unsupported resumable expression kind");
         }
@@ -689,7 +707,7 @@ script_call:
             state->node_count--;
             /* Dropping a node after a VM-local operation only removes guards. Recheck after
              * all other operations, including host-backed variable reads. */
-            if(!parentChecked && !results_guard_read(r,task,line,&parentChecked))return 0;
+            if(!parentChecked && !R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,line,&parentChecked)))return 0;
             if(!state->node_count||state->nodes[state->node_count-1].frame!=frame) {
                 *out=value;pending->expression_active=0;return 1;
             }
@@ -711,7 +729,16 @@ script_call:
  * any host call or guard-changing VM mutation. It consumes that proof on
  * its first iteration; all existing post-host and result fences remain. */
 static int results_eval(GscRuntime *r,Task *task,Frame *f,int expression,Value *out,int line,int *budget){
- return results_eval_checked(r,task,f,expression,out,line,budget,0);
+ return R55B_CALL(r,R55B_EVAL,results_eval_checked(r,task,f,expression,out,line,budget,0));
+}
+/* A statement's entry proof is consumed by its first expression only.
+ * Never carry it across a result, receiver validation, yield or host call.
+ * The scheduler clears entryRead before boundary GC; all evaluator and
+ * final effect guards retain their original ordering. */
+static int results_eval_first56(GscRuntime *r,Task *task,Frame *f,int expression,Value *out,int line,int *budget,int *entryRead){
+    int checked=*entryRead;
+    *entryRead=0;
+    return R55B_CALL(r,R55B_EVAL,results_eval_checked(r,task,f,expression,out,line,budget,checked));
 }
 static int results_return(GscRuntime *r,Task *task,const Value *value,int line) {
     ResultsTask *state=task->results;int frame=task->depth-1,consumed;Value returned=*value;
@@ -779,12 +806,14 @@ static int results_mutation(GscRuntime *r,int lhs,int op,const Value *current,co
 /* Lvalue preparation, keys, current value and RHS are independently resumable.
  * The write occurs only at the final phase. Ancestor replacement while yielded
  * refuses rather than retargeting a captured nested array path. */
-static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int op,int line,int *budget) {
+static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int op,int line,int *budget,int entryChecked) {
     ResultsPending *p=&task->results->pending[task->depth-1];
     const Expr *e=&r->program->expr[lhs];int status,n,index;Value key,next,result;
     if(!p->assignment_active) {
         p->assignment_active=1;p->lhs=lhs;p->rhs=rhs;p->op=op;p->assign_phase=0;
         if(e->kind==E_INDEX) {
+            /* Fresh path preparation changes capture metadata. Recheck. */
+            entryChecked=0;
             if(!array_lvalue_valid(r->program,lhs))return rfail(r,line,"unsupported array lvalue");
             index=lhs;while(r->program->expr[index].kind==E_INDEX) {
                 p->chain[p->path.count++]=index;index=r->program->expr[index].a;
@@ -793,12 +822,16 @@ static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int 
         } else if(!flow_lvalue_valid(r->program,lhs))return rfail(r,line,"invalid assignment lvalue");
     }
     while(p->assign_phase<6) {
-        int entryRead=0;
+        int entryRead=entryChecked;
         const Expr *root=e->kind==E_INDEX?&r->program->expr[p->path.root]:e;
-        if(!flow_budget(r,budget,line)||!results_guard_read(r,task,line,&entryRead))return 0;
+        /* The caller's proof is valid only for this first phase. Later
+         * phases may observe a new capture, host effect or changed root. */
+        entryChecked=0;
+        if(!flow_budget(r,budget,line)||
+           (!entryRead&&!R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,line,&entryRead))))return 0;
         if(p->assign_phase==0) {
             if(root->kind==E_FIELD) {
-                status=results_eval_checked(r,task,f,root->a,&p->owner,line,budget,entryRead);
+                status=R55B_CALL(r,R55B_EVAL,results_eval_checked(r,task,f,root->a,&p->owner,line,budget,entryRead));
                 if(status!=1)return status;
                 if(p->owner.kind==V_ARRAY)return rfail(r,line,"array size field is read-only");
                 if(!state_receiver(r,&p->owner,line))return 0;
@@ -809,7 +842,7 @@ static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int 
                     p->current=p->path.base;
                 } else if(op&&!state_field_read(r,&p->owner,root->name,line,&p->current))return 0;
             } else if(e->kind==E_INDEX||op) {
-                status=results_eval_checked(r,task,f,e->kind==E_INDEX?p->path.root:lhs,&p->current,line,budget,entryRead);
+                status=R55B_CALL(r,R55B_EVAL,results_eval_checked(r,task,f,e->kind==E_INDEX?p->path.root:lhs,&p->current,line,budget,entryRead));
                 if(status!=1)return status;
                 if(e->kind==E_INDEX)p->path.base=p->current;
             }
@@ -820,7 +853,7 @@ static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int 
             if(p->current.kind!=V_UNDEFINED&&p->current.kind!=V_ARRAY)
                 return rfail(r,line,"indexed write requires array containers");
             n=p->key_index;
-            status=results_eval_checked(r,task,f,r->program->expr[p->chain[p->path.count-1-n]].b,&key,line,budget,entryRead);
+            status=R55B_CALL(r,R55B_EVAL,results_eval_checked(r,task,f,r->program->expr[p->chain[p->path.count-1-n]].b,&key,line,budget,entryRead));
             if(status!=1)return status;
             if(!results_guard(r,task,line)||!array_key(r,&key,line,&p->path.keys[n]))return 0;
             memset(&next,0,sizeof(next));
@@ -838,13 +871,16 @@ static int results_assign(GscRuntime *r,Task *task,Frame *f,int lhs,int rhs,int 
         } else if(p->assign_phase==3) {
             memset(&p->value,0,sizeof(p->value));p->value.kind=V_NUMBER;p->value.integer=1;p->value.number=1;
             if(rhs>=0) {
-                status=results_eval_checked(r,task,f,rhs,&p->value,line,budget,entryRead);
+                status=R55B_CALL(r,R55B_EVAL,results_eval_checked(r,task,f,rhs,&p->value,line,budget,entryRead));
                 if(status!=1)return status;
             }
             p->assign_phase=4;
         } else if(p->assign_phase==4) {
-            result=p->value;
-            if(op&&!results_mutation(r,lhs,op,&p->current,&p->value,line,&result))return 0;
+            /* The mutation evaluator clears its separate output before
+             * dispatch; do not copy the RHS just to overwrite it. */
+            if(op) {
+                if(!results_mutation(r,lhs,op,&p->current,&p->value,line,&result))return 0;
+            } else result=p->value;
             if(!results_guard(r,task,line))return 0;
             if(!(e->kind==E_INDEX?array_lvalue_commit(r,task,f,&p->path,&result,array_assignment_clear(r->program,p->rhs,p->op),line):
                 e->kind==E_VAR?assignment(r,f,e->name,result,line):
@@ -860,10 +896,10 @@ static int results_condition(GscRuntime *r,const Value *value,int line,int *pass
     if(value->kind>V_STRING)return rfail(r,line,"vector/entity condition semantics are unsupported");
     *passes=truth(*value);return 1;
 }
-static int results_loop(GscRuntime *r,Task *task,Frame *f,ResultsPending *p,int line,int *budget) {
+static int results_loop(GscRuntime *r,Task *task,Frame *f,ResultsPending *p,int line,int *budget,int entryChecked) {
     const GscProgram *g=r->program;int status,passes=1;
     if(p->stage==0) {
-        if(p->boundary)p->loop=f->loops[f->loop_count-1];
+        if(p->boundary)p->loop=f->classic->loops[f->loop_count-1];
         else if(!flow_loop_record(g,p->instruction,&p->loop)||f->loop_count>=MAX_CONTROL_DEPTH)
             return rfail(r,line,"invalid loop context");
         p->stage=1;
@@ -883,7 +919,9 @@ static int results_loop(GscRuntime *r,Task *task,Frame *f,ResultsPending *p,int 
                     node->step_kind==FOR_DECREMENT?GSC_MUT_DEC:node->step_op;
             }
             if(lhs>=0) {
-                status=results_assign(r,task,f,lhs,rhs,op,line,budget);
+                status=results_assign(r,task,f,lhs,rhs,op,line,budget,entryChecked);
+                /* A completed assignment may change captured values. */
+                entryChecked=0;
                 if(status!=1)return status;
             }
         }
@@ -891,12 +929,14 @@ static int results_loop(GscRuntime *r,Task *task,Frame *f,ResultsPending *p,int 
     }
     if(p->stage==2) {
         if((p->boundary||p->loop.kind!=I_DO_WHILE)&&p->loop.cond>=0) {
-            status=results_eval(r,task,f,p->loop.cond,&p->value,line,budget);
+            status=entryChecked?
+                results_eval_first56(r,task,f,p->loop.cond,&p->value,line,budget,&entryChecked):
+                results_eval(r,task,f,p->loop.cond,&p->value,line,budget);
             if(status!=1)return status;
             if(!results_condition(r,&p->value,line,&passes))return 0;
         }
         if(passes) {
-            if(!p->boundary)f->loops[f->loop_count++]=p->loop;
+            if(!p->boundary)f->classic->loops[f->loop_count++]=p->loop;
             f->pc=p->loop.start;
         } else {
             if(p->boundary)f->loop_count--;
@@ -918,7 +958,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
     state=task->results;
     while(task->status==TASK_READY&&task->depth) {
         int entryRead=0;
-        if(!flow_budget(r,budget,0)||!results_guard_read(r,task,0,&entryRead))return 0;
+        if(!flow_budget(r,budget,0)||!R55B_CALL(r,R55B_GUARD,results_guard_read(r,task,0,&entryRead)))return 0;
         f=&task->frames[task->depth-1];fun=&g->funcs[f->fn];p=&state->pending[task->depth-1];
         if(!p->active) {
             /* A top-level scheduler invocation owns this fresh statement.
@@ -937,9 +977,9 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                 if(r->array_next_entry_scan>=GSC_ARRAY_ENTRY_CAPACITY-GSC_ARRAY_CONTAINER_CAPACITY)
                     r->array_next_entry_scan=GSC_ARRAY_ENTRY_CAPACITY-GSC_ARRAY_CONTAINER_CAPACITY;
             }
-            if(f->loop_count&&f->pc>=f->loops[f->loop_count-1].end) {
-                if(f->pc>f->loops[f->loop_count-1].end)return rfail(r,0,"escaped active loop body");
-                p->active=1;p->boundary=1;p->instruction=f->loops[f->loop_count-1].owner;
+            if(f->loop_count&&f->pc>=f->classic->loops[f->loop_count-1].end) {
+                if(f->pc>f->classic->loops[f->loop_count-1].end)return rfail(r,0,"escaped active loop body");
+                p->active=1;p->boundary=1;p->instruction=f->classic->loops[f->loop_count-1].owner;
             } else if(f->pc>=fun->end) {
                 Value undefined;memset(&undefined,0,sizeof(undefined));
                 if(!results_return(r,task,&undefined,0))return 0;
@@ -947,24 +987,24 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
             } else {int next_pc=developer_skip_region(g,f->pc);if(next_pc!=f->pc){f->pc=next_pc;continue;}p->active=1;p->instruction=f->pc++;}
         }
         i=&g->code[p->instruction];status=1;
-        if(p->boundary)status=results_loop(r,task,f,p,i->line,budget);
+        if(p->boundary)status=results_loop(r,task,f,p,i->line,budget,entryRead);
         else switch(i->kind) {
           case I_EMPTY:break;
           case I_SET:
-            status=results_eval_checked(r,task,f,i->expr,&p->value,i->line,budget,entryRead);
+            status=R55B_CALL(r,R55B_EVAL,results_eval_checked(r,task,f,i->expr,&p->value,i->line,budget,entryRead));
             if(status==1&&!assignment(r,f,i->name,p->value,i->line))return 0;
             break;
           case I_GAME_SET:case I_MUTATE:
-            status=results_assign(r,task,f,i->dest,i->expr,i->kind==I_MUTATE?i->op:0,i->line,budget);break;
+            status=results_assign(r,task,f,i->dest,i->expr,i->kind==I_MUTATE?i->op:0,i->line,budget,entryRead);break;
           case I_SWITCH:
             if(!r->scalar_switch_enabled)return rfail(r,i->line,"unsupported switch runtime semantics");
-            status=results_eval_checked(r,task,f,i->expr,&p->value,i->line,budget,entryRead);
+            status=R55B_CALL(r,R55B_EVAL,results_eval_checked(r,task,f,i->expr,&p->value,i->line,budget,entryRead));
             if(status==1&&!flow_switch_select(r,f,p->instruction,&p->value,i->line))return 0;
             break;
           case I_FOR:case I_WHILE:case I_DO_WHILE:
-            status=results_loop(r,task,f,p,i->line,budget);break;
+            status=results_loop(r,task,f,p,i->line,budget,entryRead);break;
           case I_RETURN:
-            if(i->expr>=0)status=results_eval_checked(r,task,f,i->expr,&p->value,i->line,budget,entryRead);
+            if(i->expr>=0)status=R55B_CALL(r,R55B_EVAL,results_eval_checked(r,task,f,i->expr,&p->value,i->line,budget,entryRead));
             if(status==1) {
                 if(!results_return(r,task,&p->value,i->line))return 0;
                 continue;
@@ -979,7 +1019,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                 int evaluated=i->kind==I_WAITER?1:i->argc;
                 while(p->argument<evaluated) {
                     n=p->argument;
-                    status=results_eval(r,task,f,i->args[n],&p->args[n],i->line,budget);
+                    status=results_eval_first56(r,task,f,i->args[n],&p->args[n],i->line,budget,&entryRead);
                     if(status!=1)break;
                     p->argument++;
                 }
@@ -988,7 +1028,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                     NULL,p->args,i->args,i->argc,i->line))return 0;
                 break;
             }
-            status=results_eval_checked(r,task,f,i->expr,&p->value,i->line,budget,entryRead);
+            status=R55B_CALL(r,R55B_EVAL,results_eval_checked(r,task,f,i->expr,&p->value,i->line,budget,entryRead));
             if(status!=1)break;
             if(i->kind==I_JZ) {
                 if(!results_condition(r,&p->value,i->line,&passes))return 0;
@@ -1021,13 +1061,13 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
             if(p->stage==0) {
                 while(p->argument<i->argc) {
                     n=i->argc-1-p->argument;
-                    status=results_eval(r,task,f,i->args[n],&p->args[n],i->line,budget);
+                    status=results_eval_first56(r,task,f,i->args[n],&p->args[n],i->line,budget,&entryRead);
                     if(status!=1)break;
                     p->argument++;
                 }
                 if(status!=1)break;
                 if(i->receiver>=0) {
-                    status=results_eval(r,task,f,i->receiver,&p->receiver,i->line,budget);
+                    status=results_eval_first56(r,task,f,i->receiver,&p->receiver,i->line,budget,&entryRead);
                     if(status!=1)break;
                     if(!state_receiver(r,&p->receiver,i->line))return 0;
                     p->receiver_guard=1;
@@ -1035,7 +1075,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                 p->stage=1;
             }
             if(p->stage==1) {
-                status=results_eval(r,task,f,i->expr,&p->current,i->line,budget);
+                status=results_eval_first56(r,task,f,i->expr,&p->current,i->line,budget,&entryRead);
                 if(status!=1)break;
                 if(!function_value_valid(r,&p->current))return rfail(r,i->line,"computed target requires a current script function reference");
                 p->function_guard=1;p->stage=2;
@@ -1059,7 +1099,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
             if(target>=0) {
                 while(p->argument<i->argc) {
                     n=i->argc-1-p->argument;
-                    status=results_eval(r,task,f,i->args[n],&p->args[n],i->line,budget);
+                    status=results_eval_first56(r,task,f,i->args[n],&p->args[n],i->line,budget,&entryRead);
                     if(status!=1)break;
                     p->argument++;
                 }
@@ -1068,7 +1108,7 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
             if(i->kind==I_METHOD||i->kind==I_METHOD_THREAD) {
                 if(p->stage==0) {
                     int defer;
-                    status=results_eval(r,task,f,i->receiver,&p->receiver,i->line,budget);
+                    status=results_eval_first56(r,task,f,i->receiver,&p->receiver,i->line,budget,&entryRead);
                     if(status!=1)break;
                     defer=r->actor_spawners_enabled&&i->kind==I_METHOD&&
                         i->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_NATIVE&&
@@ -1084,16 +1124,16 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
                   i->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_EVENT&&
                   i->receiver_event_target==ENTITY_EVENT_WAITTILL?1:i->argc)) {
                 n=p->argument;
-                status=results_eval(r,task,f,i->args[n],&p->args[n],i->line,budget);
+                status=results_eval_first56(r,task,f,i->args[n],&p->args[n],i->line,budget,&entryRead);
                 if(status!=1)break;
                 p->argument++;
             }
             if(status!=1)break;
             if(!results_guard(r,task,i->line))return 0;
             if(i->kind==I_CALL&&i->target<0) {
-                if(!invoke_builtin_statement(r,-1-i->target,p->args,i->argc,i->line))return 0;
+                if(!R55B_CALL(r,R55B_NATIVE_STMT,invoke_builtin_statement(r,-1-i->target,p->args,i->argc,i->line)))return 0;
             } else if(i->kind==I_METHOD&&i->receiver_binding_kind==GSC_RECEIVER_TARGET_HUDELEM_NATIVE) {
-                if(!hud_method_invoke(r,&p->receiver,i->receiver_native_target,p->args,i->argc,i->line))return 0;
+                if(!R55B_CALL(r,R55B_NATIVE_STMT,hud_method_invoke(r,&p->receiver,i->receiver_native_target,p->args,i->argc,i->line)))return 0;
             } else if(i->kind==I_METHOD&&i->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_EVENT) {
                 if(r->event_payloads_enabled) {
                     if(!run_payload_event(r,task,f,i->receiver_event_target,&p->receiver,
@@ -1102,27 +1142,27 @@ static int run_task_results(GscRuntime *r,Task *task,int *budget) {
             } else if(i->kind==I_METHOD&&i->receiver_binding_kind==GSC_RECEIVER_TARGET_ENTITY_NATIVE) {
                 int descriptor=i->receiver_native_target;
                 Value ignored;
-                if(!(descriptor==ENTITY_METHOD_SCRIPTED_START?r243_scripted_start_invoke(r,&p->receiver,p->args,i->argc,i->line):descriptor==ENTITY_METHOD_SCRIPT_STATE?r243_script_state_invoke(r,&p->receiver,p->args,i->argc,i->line):descriptor==ENTITY_METHOD_SCRIPTED_PREFIX?r243_scripted_prefix_invoke(r,&p->receiver,p->args,i->argc,i->line):R243ActorFloatMask(descriptor)?r243_actor_float_call(r,&p->receiver,descriptor,i->argc,i->line,&ignored):descriptor==COD1_ALLOWED_STANCES_METHOD?cod1_stance_invoke(r,&p->receiver,p->args,i->argc,i->line,NULL,1):descriptor==R243_STANCE_METHOD?r243_stance_call(r,&p->receiver,p->args,i->argc,i->line,&ignored):descriptor==R243_ANIMTIME_METHOD?r243_animtime_call(r,&p->receiver,p->args,i->argc,i->line,&ignored):descriptor==ENTITY_METHOD_ACTOR_DROP?actor_drop_invoke(r,&p->receiver,p->args,i->argc,i->line):actor_look_kind(descriptor)?actor_look_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line,&ignored):actor_animation_kind(descriptor)?actor_animation_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line):turret_animation_kind(descriptor)?turret_animation_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line):turret_method_kind(descriptor)?turret_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line,&ignored):
-                     attachment_query_kind(descriptor)?attachment_query_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line,&ignored):
-                     descriptor==504?entity_method_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line):
-                 (descriptor==503||descriptor==COD1_SET_GOAL_POS_METHOD||descriptor==COD1_SET_GOAL_ENTITY_METHOD)?actor_goal_invoke(r,descriptor,&p->receiver,p->args,i->argc,i->line):
-                     (descriptor==502 || descriptor==COD1_ROTATE_VELOCITY || descriptor==COD1_MOVE_GRAVITY || descriptor==COD1_LAUNCH || descriptor==COD1_ROTATE_ROLL || descriptor==COD1_ROTATE_TO || descriptor==COD1_MOVE_TO)?yaw_motion_invoke(r,descriptor,&p->receiver,p->args,i->argc,i->line):
-                     (descriptor==501||descriptor==GSC_CONNECTPATHS_METHOD||descriptor==GSC_DISCONNECTPATHS_METHOD||descriptor==GSC_SOLID_METHOD||descriptor==GSC_GRENADE_TOUCH_METHOD||descriptor==GSC_GRENADE_BOUNCE_METHOD)?entity_collision_invoke(r,descriptor,&p->receiver,i->argc,i->line):
-                     spatial_method_kind(descriptor)?spatial_native_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line,&ignored):
-                     entity_coordinate(descriptor)?entity_coordinate_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line,&ignored):
-                     entity_link_method(descriptor)?entity_link_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line):
-                     vehicle_method_kind(descriptor)?vehicle_method_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line):
-                     entity_operation(descriptor)?entity_operation_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line,&ignored):
-                     player_method_kind(descriptor)?player_native_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line,&ignored):
+                if(!(descriptor==ENTITY_METHOD_SCRIPTED_START?R55B_CALL(r,R55B_NATIVE_STMT,r243_scripted_start_invoke(r,&p->receiver,p->args,i->argc,i->line)):descriptor==ENTITY_METHOD_SCRIPT_STATE?R55B_CALL(r,R55B_NATIVE_STMT,r243_script_state_invoke(r,&p->receiver,p->args,i->argc,i->line)):descriptor==ENTITY_METHOD_SCRIPTED_PREFIX?R55B_CALL(r,R55B_NATIVE_STMT,r243_scripted_prefix_invoke(r,&p->receiver,p->args,i->argc,i->line)):R243ActorFloatMask(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,r243_actor_float_call(r,&p->receiver,descriptor,i->argc,i->line,&ignored)):descriptor==COD1_ALLOWED_STANCES_METHOD?R55B_CALL(r,R55B_NATIVE_STMT,cod1_stance_invoke(r,&p->receiver,p->args,i->argc,i->line,NULL,1)):descriptor==R243_STANCE_METHOD?R55B_CALL(r,R55B_NATIVE_STMT,r243_stance_call(r,&p->receiver,p->args,i->argc,i->line,&ignored)):descriptor==R243_ANIMTIME_METHOD?R55B_CALL(r,R55B_NATIVE_STMT,r243_animtime_call(r,&p->receiver,p->args,i->argc,i->line,&ignored)):descriptor==ENTITY_METHOD_ACTOR_DROP?R55B_CALL(r,R55B_NATIVE_STMT,actor_drop_invoke(r,&p->receiver,p->args,i->argc,i->line)):actor_look_kind(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,actor_look_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line,&ignored)):actor_animation_kind(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,actor_animation_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line)):turret_animation_kind(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,turret_animation_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line)):turret_method_kind(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,turret_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line,&ignored)):
+                     attachment_query_kind(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,attachment_query_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line,&ignored)):
+                     descriptor==504?R55B_CALL(r,R55B_NATIVE_STMT,entity_method_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line)):
+                 (descriptor==503||descriptor==COD1_SET_GOAL_POS_METHOD||descriptor==COD1_SET_GOAL_ENTITY_METHOD)?R55B_CALL(r,R55B_NATIVE_STMT,actor_goal_invoke(r,descriptor,&p->receiver,p->args,i->argc,i->line)):
+                     (descriptor==502 || descriptor==COD1_ROTATE_VELOCITY || descriptor==COD1_MOVE_GRAVITY || descriptor==COD1_LAUNCH || descriptor==COD1_ROTATE_ROLL || descriptor==COD1_ROTATE_TO || descriptor==COD1_MOVE_TO)?R55B_CALL(r,R55B_NATIVE_STMT,yaw_motion_invoke(r,descriptor,&p->receiver,p->args,i->argc,i->line)):
+                     (descriptor==501||descriptor==GSC_CONNECTPATHS_METHOD||descriptor==GSC_DISCONNECTPATHS_METHOD||descriptor==GSC_SOLID_METHOD||descriptor==GSC_GRENADE_TOUCH_METHOD||descriptor==GSC_GRENADE_BOUNCE_METHOD)?R55B_CALL(r,R55B_NATIVE_STMT,entity_collision_invoke(r,descriptor,&p->receiver,i->argc,i->line)):
+                     spatial_method_kind(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,spatial_native_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line,&ignored)):
+                     entity_coordinate(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,entity_coordinate_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line,&ignored)):
+                     entity_link_method(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,entity_link_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line)):
+                     vehicle_method_kind(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,vehicle_method_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line)):
+                     entity_operation(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,entity_operation_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line,&ignored)):
+                     player_method_kind(descriptor)?R55B_CALL(r,R55B_NATIVE_STMT,player_native_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line,&ignored)):
                      descriptor>=ENTITY_METHOD_ATTACH&&descriptor<=ENTITY_METHOD_STOPLOOPSOUND?
-                     entity_method_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line):
+                     R55B_CALL(r,R55B_NATIVE_STMT,entity_method_invoke(r,&p->receiver,descriptor,p->args,i->argc,i->line)):
                      actor_spawn_native_descriptor(descriptor)?
-                     actor_spawn_expression(r,descriptor,&p->receiver,p->args,i->argc,i->line,&ignored):
-                     descriptor==ENTITY_METHOD_GETNUMBER?native_entity_number(r,&p->receiver,i->argc,i->line,&ignored):
-                     descriptor==ENTITY_METHOD_SETMODEL?bridge_setmodel(r,&p->receiver,p->args,i->argc,i->line):
+                     R55B_CALL(r,R55B_NATIVE_STMT,actor_spawn_expression(r,descriptor,&p->receiver,p->args,i->argc,i->line,&ignored)):
+                     descriptor==ENTITY_METHOD_GETNUMBER?R55B_CALL(r,R55B_NATIVE_STMT,native_entity_number(r,&p->receiver,i->argc,i->line,&ignored)):
+                     descriptor==ENTITY_METHOD_SETMODEL?R55B_CALL(r,R55B_NATIVE_STMT,bridge_setmodel(r,&p->receiver,p->args,i->argc,i->line)):
                      descriptor==ENTITY_METHOD_HIDE||descriptor==ENTITY_METHOD_SHOW?
-                     bridge_setvisible(r,&p->receiver,descriptor,i->argc,i->line):
-                     bridge_setorigin(r,&p->receiver,p->args,i->argc,i->line)))return 0;
+                     R55B_CALL(r,R55B_NATIVE_STMT,bridge_setvisible(r,&p->receiver,descriptor,i->argc,i->line)):
+                     R55B_CALL(r,R55B_NATIVE_STMT,bridge_setorigin(r,&p->receiver,p->args,i->argc,i->line))))return 0;
             } else {
                 Value self=(i->kind==I_METHOD||i->kind==I_METHOD_THREAD)?p->receiver:f->self;
                 target=(i->kind==I_METHOD||i->kind==I_METHOD_THREAD)?i->receiver_script_target:i->target;

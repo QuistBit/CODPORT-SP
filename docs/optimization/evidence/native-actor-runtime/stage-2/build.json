@@ -1,0 +1,12 @@
+{
+  "platform": "Windows x86",
+  "recipe": "tools/build_windows.ps1",
+  "recipe_sha256": "098a803f26b7bc754215b657bd53daf95084f73c08247b50d079b040a9605561",
+  "modules": {
+    "WolfSP.exe": "8f573c60d7c71a0c1cebc47b9ac25ea1cb91ac8a470c9b3d26e3ecd011c02cfe",
+    "qagamex86.dll": "8b9642416a051d23c879ae628fea37c8e4ed4998894a1d75663df61dd0f44a15",
+    "cgamex86.dll": "ee8dd7e27d910198e489a89a7ac3f7685f7d274fd3fefff6e1c84dd41a0707d0",
+    "uix86.dll": "ca0df284f665f5979fc17a332f450d479cfcf031b2fc54d01d6206b607ca09e4"
+  },
+  "command": "powershell -File tools/build_windows.ps1 -Output <new-output-directory>"
+}

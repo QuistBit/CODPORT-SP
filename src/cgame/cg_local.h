@@ -752,6 +752,8 @@ typedef struct {
 	snapshot_t  *snap;              // cg.snap->serverTime <= cg.time
 	snapshot_t  *nextSnap;          // cg.nextSnap->serverTime > cg.time, or NULL
 	snapshot_t activeSnapshots[2];
+    struct { uint64_t session; int message; } sharedDObjSnapshot[2];
+    int sharedDObjHost;
 
 	float frameInterpolation;       // (float)( cg.time - cg.frame->serverTime ) / (cg.nextFrame->serverTime - cg.frame->serverTime)
 
@@ -1609,6 +1611,7 @@ typedef struct {
 	float scrFadeAlpha, scrFadeAlphaCurrent;
 	int scrFadeStartTime;
 	int scrFadeDuration;
+	qboolean scrFadeIsPregame;
 
 	// media
 	cgMedia_t media;
@@ -1681,6 +1684,12 @@ extern vmCvar_t cg_draw2D;
 extern vmCvar_t cg_drawFrags;
 extern vmCvar_t cg_animSpeed;
 extern vmCvar_t cg_debugAnim;
+extern vmCvar_t cg_sharedDObj, cg_sharedDObjCompare, cg_sharedDObjRender;
+void CGSP_ShutdownReport(void);
+void CGSP_Report(void);
+void CGSP_HostStep(int enabled,int dt);
+void CGSP_UpdateSnapshotClocks(const snapshot_t *snap);
+void CGSP_Receive(snapshot_t *snap,int side);
 extern vmCvar_t cg_debugPosition;
 extern vmCvar_t cg_debugEvents;
 extern vmCvar_t cg_drawSpreadScale;
@@ -1857,7 +1866,8 @@ void CG_ZoomIn_f( void );
 void CG_ZoomOut_f( void );
 void CG_ZoomUp_f( void );
 
-void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demoPlayback );
+void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demoPlayback,
+                         int drawMode );
 
 void CG_Concussive( centity_t *cent );
 //
@@ -2257,7 +2267,8 @@ void CG_RumbleEfx( float pitch, float yaw );
 //
 // cg_snapshot.c
 //
-void CG_ProcessSnapshots( void );
+qboolean CG_ProcessSnapshots( void );
+extern unsigned cg_snapshotEpoch;
 
 //
 // cg_info.c
@@ -2322,6 +2333,8 @@ void        trap_Endgame( void );   //----(SA)	added
 // milliseconds should only be used for performance tuning, never
 // for anything game related.  Get time from the CG_DrawActiveFrame parameter
 int         trap_Milliseconds( void );
+int trap_SnapshotPartial( void );
+int trap_SnapshotPace( void );
 
 // console variable interaction
 void        trap_Cvar_Register( vmCvar_t *vmCvar, const char *varName, const char *defaultValue, int flags );

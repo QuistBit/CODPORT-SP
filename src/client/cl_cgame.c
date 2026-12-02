@@ -29,6 +29,10 @@ If you have questions concerning this license or the applicable additional terms
 // cl_cgame.c  -- client system interaction with client game
 
 #include "client.h"
+#include "cl_cod1_snapshot_slice.h"
+#include "../server/sv_cod1_local_clock_api.h"
+#include "../qcommon/cod1_client_frame_scopes.h"
+#include "../qcommon/cod1_shared_dobj.h"
 #include "../qcommon/cod1_load_profile.h"
 #include "../qcommon/cod1_client_trace_r241.h"
 #include "../qcommon/vm_local.h"
@@ -66,6 +70,7 @@ qboolean CL_CanRunLocalFrameSlice( void ) {
 	return cls.state == CA_ACTIVE && cgvm && cl.snap.valid && !cls.keyCatchers
 		&& !clc.demoplaying && !clc.demorecording && !cl_avidemo->integer;
 }
+#include "cl_cod1_snapshot_slice.inc"
 
 /*
 ====================
@@ -91,6 +96,8 @@ void CL_GetGlconfig( glconfig_t *glconfig ) {
 CL_GetUserCmd
 ====================
 */
+static int clLocalClockCommandFloor;
+
 qboolean CL_GetUserCmd( int cmdNumber, usercmd_t *ucmd ) {
 	// cmds[cmdNumber] is the last properly generated command
 
@@ -101,7 +108,7 @@ qboolean CL_GetUserCmd( int cmdNumber, usercmd_t *ucmd ) {
 
 	// the usercmd has been overwritten in the wrapping
 	// buffer because it is too far out of date
-	if ( cmdNumber <= cl.cmdNumber - CMD_BACKUP ) {
+	if ( cmdNumber <= cl.cmdNumber - CMD_BACKUP || (clLocalClockCommandFloor && cmdNumber <= clLocalClockCommandFloor) ) {
 		return qfalse;
 	}
 
@@ -434,6 +441,8 @@ CL_ShutdonwCGame
 ====================
 */
 void CL_ShutdownCGame( void ) {
+    CL_LocalClockClear();
+    CL_ResetSnapshotPartial();
     CL_R241TraceMapReset();
     CL_Cod1KeyBindingStop();
 	cls.keyCatchers &= ~KEYCATCH_CGAME;
@@ -566,6 +575,10 @@ int CL_CgameSystemCalls( int *args ) {
 		return 0;
 	case CG_COD1_ALIAS_SLAVE:
         S_Cod1AliasSlave(VMA(1));return 0;
+    case CG_COD1_SNAPSHOT_PARTIAL:
+        return CL_VisitSnapshotPartial();
+    case CG_COD1_SNAPSHOT_PACE:
+        return CL_VisitSnapshotPace();
 	case CG_COD1_LOOP_STREAM:
         return S_Cod1LoopStream(VMA(1));
 	case CG_COD1_VOICE_STREAM:
@@ -666,6 +679,25 @@ int CL_CgameSystemCalls( int *args ) {
 	case CG_R_ADDREFENTITYTOSCENE:
 		re.AddRefEntityToScene( VMA( 1 ) );
 		return 0;
+    case CG_C1SP_STAMP: {
+        uint64_t *stamp = VMA(3);
+        if (!stamp || !com_sv_running->integer || clc.demoplaying ||
+            clc.netchan.remoteAddress.type != NA_LOOPBACK) return 0;
+        *stamp = C1SP_Stamp(args[1], args[2]);
+        return *stamp != 0;
+    }
+    case CG_C1SP_CURRENT:
+        if (!com_sv_running->integer || clc.demoplaying ||
+            clc.netchan.remoteAddress.type != NA_LOOPBACK) return 0;
+        return C1SP_ClientCurrent((unsigned)args[1], VMA(2), VMA(3));
+    case CG_C1SP_READ:
+        if (!com_sv_running->integer || clc.demoplaying ||
+            clc.netchan.remoteAddress.type != NA_LOOPBACK) return 0;
+        return C1SP_ClientRead(VMA(1), VMA(2), args[3] ? VMA(3) : NULL, (unsigned)args[4]);
+    case CG_C1SP_MODEL:
+        if (!com_sv_running->integer || clc.demoplaying ||
+            clc.netchan.remoteAddress.type != NA_LOOPBACK) return 0;
+        return C1SP_ClientModel(VMA(1), VMA(2));
 	case CG_COD1_NATIVE_VIEW:
 		return RE_AddCod1NativeView( VMA( 1 ), VMA( 2 ), VMA( 3 ) );
     case CG_COD1_TURRET:
@@ -704,7 +736,11 @@ int CL_CgameSystemCalls( int *args ) {
 		re.SetFog( args[1], args[2], args[3], VMF( 4 ), VMF( 5 ), VMF( 6 ), VMF( 7 ) );
 		return 0;
 	case CG_R_RENDERSCENE:
-		re.RenderScene( VMA( 1 ) );
+		{
+		    frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_RENDER_SCENE);
+		    re.RenderScene( VMA( 1 ) );
+		    CL_FrameTraceLeave(trace, FRAME_PHASE_RENDER_SCENE);
+		}
 		return 0;
 	case CG_R_SETCOLOR:
 		re.SetColor( VMA( 1 ) );
@@ -1074,6 +1110,7 @@ void CL_InitCGame( void ) {
 	if (VM_Call(cgvm, CG_COD1_STATE_ABI, sizeof(playerState_t), sizeof(usercmd_t)) != COD1_ACTOR_CGAME_ABI) {
 		Com_Error(ERR_DROP, "CoD1 actor: rebuild and copy cgamex86.dll together with WolfSP.exe");
 	}
+    CL_InitSnapshotPartial();
 	cls.state = CA_LOADING;
 	Cod1LoadProfileMark( &loadProfile, "reset_vm_create_abi" );
 
@@ -1135,11 +1172,25 @@ qboolean CL_GameCommand( void ) {
 CL_CGameRendering
 =====================
 */
-void CL_CGameRendering( stereoFrame_t stereo ) {
+void CL_RenderCGameFrame( stereoFrame_t stereo, int drawMode ) {
+    unsigned previousSliceDraw = clSliceDraw;
     CL_R241TraceCGameBegin(stereo);
-	VM_Call( cgvm, CG_DRAW_ACTIVE_FRAME, cl.serverTime, stereo, clc.demoplaying );
+    int local = com_sv_running->integer && !clc.demoplaying &&
+                clc.netchan.remoteAddress.type == NA_LOOPBACK;
+    int delta = local ? SV_C1SP_RenderMsec(cls.frametime, cls.framecount) : 0;
+    frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_CGAME);
+    CL_EnterSnapshotDraw(local && stereo != STEREO_RIGHT ? drawMode : C1_DRAW_RAW);
+    VM_Call(cgvm, CG_DRAW_ACTIVE_FRAME, cl.serverTime, stereo, clc.demoplaying,
+            delta, local ? (int)C1SP_ABI : 0, !clSliceDraw ? 0 :
+            (drawMode == C1_DRAW_DEFERRED_PACE ? CG_SNAPSHOT_PACE_ABI : CG_SNAPSHOT_PARTIAL_ABI));
+    clSliceDraw = previousSliceDraw;
+    CL_FrameTraceLeave(trace, FRAME_PHASE_CGAME);
     CL_R241TraceCGameEnd();
 	VM_Debug( 0 );
+}
+
+void CL_CGameRendering( stereoFrame_t stereo ) {
+    CL_RenderCGameFrame(stereo, qfalse);
 }
 
 
@@ -1228,6 +1279,53 @@ void CL_AdjustTimeDelta( void ) {
 CL_FirstSnapshot
 ==================
 */
+static cod1ClockSnap_t clLocalClockProof;
+static uint64_t clLocalClockEpoch;
+
+int CL_LocalClockHost(void) {
+    return com_cl_running && com_cl_running->integer && !clc.demoplaying &&
+        cls.state >= CA_CHALLENGING && clc.serverAddress.type == NA_LOOPBACK;
+}
+
+void CL_LocalClockClear(void) {
+    memset(&clLocalClockProof, 0, sizeof(clLocalClockProof));
+    clLocalClockEpoch = 0;
+    clLocalClockCommandFloor = 0;
+}
+
+void CL_LocalClockParsed(void) {
+    clLocalClockProof.epoch = 0;
+    if (cl.snap.snapFlags & SNAPFLAG_NOT_ACTIVE) return;
+    clLocalClockProof.message = cl.snap.messageNum;
+    clLocalClockProof.time = cl.snap.serverTime;
+    clLocalClockProof.serverCount = cl.snap.snapFlags & SNAPFLAG_SERVERCOUNT;
+    clLocalClockProof.commandTime = cl.snap.ps.commandTime;
+    clLocalClockProof.epoch = SV_LocalClockStamp(&clLocalClockProof);
+}
+
+static int CL_UseLocalClock(void) {
+    int time;
+    if (!clLocalClockProof.epoch || clLocalClockProof.message != cl.snap.messageNum ||
+        clLocalClockProof.time != cl.snap.serverTime || !CL_LocalClockHost() ||
+        !SV_LocalClockRead(&clLocalClockProof, &time)) return 0;
+    if (clLocalClockEpoch != clLocalClockProof.epoch) {
+        /* Setup already seeded both sides from completed GAME. When several
+         * normal frames precede delivery, retain their current timestamp. */
+        int i;
+        clLocalClockEpoch = clLocalClockProof.epoch;
+        clLocalClockCommandFloor = cl.cmdNumber;
+        for (i = 0; i < PACKET_BACKUP; ++i)
+            cl.outPackets[i].p_cmdNumber = cl.cmdNumber;
+        SV_LocalClockBindInput(&clLocalClockProof, clc.netchan.outgoingSequence);
+    }
+    cl.serverTime = cl.oldServerTime = time;
+    cl.oldFrameServerTime = cl.snap.serverTime;
+    cl.serverTimeDelta = time - cls.realtime;
+    cl.extrapolatedSnapshot = qfalse;
+    cl.newSnapshots = qfalse;
+    return 1;
+}
+
 void CL_FirstSnapshot( void ) {
 	// ignore snapshots that don't have entities
 	if ( cl.snap.snapFlags & SNAPFLAG_NOT_ACTIVE ) {
@@ -1286,6 +1384,9 @@ void CL_SetCGameTime( void ) {
 	if ( !cl.snap.valid ) {
 		Com_Error( ERR_DROP, "CL_SetCGameTime: !cl.snap.valid" );
 	}
+
+	/* CL_SendCmd has already copied the previous client time to UserCmd. */
+	if (CL_UseLocalClock()) return;
 
 	// allow pause in single player
 	if ( sv_paused->integer && cl_paused->integer && com_sv_running->integer ) {

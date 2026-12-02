@@ -1,0 +1,141 @@
+{
+  "range_csv_sha256": "3899b4972a670ac48ae970f25a35c0fdda616b674e8d6f2a53ff6c3c3ded1171",
+  "usable_engine_trace_sha256": "5a4833f28812f82add299c4eadf57a24d3a1ceff22a424c8148dd20cbf4f86b1",
+  "logical_ms": [
+    15650,
+    125900
+  ],
+  "simulation_ticks": 2206,
+  "timed_ticks": 276,
+  "hz": 10000000,
+  "bare_counter_ns": 31.714,
+  "unexpected_nested_sites": 0,
+  "exact_calls": 132753,
+  "measured_calls": 16593,
+  "removed_range_ms": {
+    "n": 276,
+    "mean": 0.1304855072463768,
+    "p95": 0.1907,
+    "p99": 0.4147,
+    "max": 0.6451,
+    "over2": 0
+  },
+  "game_ms_same_selected_ticks": 10.996174,
+  "server_ms_same_selected_ticks": 11.785662,
+  "game_fraction_percent": 1.1866,
+  "server_fraction_percent": 1.1072,
+  "sites": {
+    "read_clone": {
+      "calls": 18,
+      "measured": 2,
+      "qpc": 11,
+      "calls_per_logical_tick": 0.00816,
+      "ms_per_selected_tick": 4e-06
+    },
+    "face_select": {
+      "calls": 0,
+      "measured": 0,
+      "qpc": 0,
+      "calls_per_logical_tick": 0.0,
+      "ms_per_selected_tick": 0.0
+    },
+    "face_begin": {
+      "calls": 21378,
+      "measured": 2667,
+      "qpc": 40554,
+      "calls_per_logical_tick": 9.69084,
+      "ms_per_selected_tick": 0.014693
+    },
+    "public_step_read": {
+      "calls": 22552,
+      "measured": 2825,
+      "qpc": 91162,
+      "calls_per_logical_tick": 10.22303,
+      "ms_per_selected_tick": 0.03303
+    },
+    "public_drain_read": {
+      "calls": 1392,
+      "measured": 186,
+      "qpc": 2287,
+      "calls_per_logical_tick": 0.63101,
+      "ms_per_selected_tick": 0.000829
+    },
+    "scripted_select": {
+      "calls": 8,
+      "measured": 2,
+      "qpc": 12,
+      "calls_per_logical_tick": 0.00363,
+      "ms_per_selected_tick": 4e-06
+    },
+    "scripted_sample": {
+      "calls": 20326,
+      "measured": 2538,
+      "qpc": 35634,
+      "calls_per_logical_tick": 9.21396,
+      "ms_per_selected_tick": 0.012911
+    },
+    "turret_inspect": {
+      "calls": 9,
+      "measured": 1,
+      "qpc": 7,
+      "calls_per_logical_tick": 0.00408,
+      "ms_per_selected_tick": 3e-06
+    },
+    "controller_prepared_read": {
+      "calls": 31,
+      "measured": 2,
+      "qpc": 3803,
+      "calls_per_logical_tick": 0.01405,
+      "ms_per_selected_tick": 0.001378
+    },
+    "controller_step_read": {
+      "calls": 34,
+      "measured": 3,
+      "qpc": 109,
+      "calls_per_logical_tick": 0.01541,
+      "ms_per_selected_tick": 3.9e-05
+    },
+    "controller_drain_read": {
+      "calls": 3,
+      "measured": 1,
+      "qpc": 41,
+      "calls_per_logical_tick": 0.00136,
+      "ms_per_selected_tick": 1.5e-05
+    },
+    "normal_record_read": {
+      "calls": 1694,
+      "measured": 210,
+      "qpc": 4528,
+      "calls_per_logical_tick": 0.76791,
+      "ms_per_selected_tick": 0.001641
+    },
+    "source_publish_read": {
+      "calls": 21361,
+      "measured": 2664,
+      "qpc": 52413,
+      "calls_per_logical_tick": 9.68314,
+      "ms_per_selected_tick": 0.01899
+    },
+    "controller_step_arguments": {
+      "calls": 34,
+      "measured": 3,
+      "qpc": 183,
+      "calls_per_logical_tick": 0.01541,
+      "ms_per_selected_tick": 6.6e-05
+    },
+    "public_step_resume_private": {
+      "calls": 22552,
+      "measured": 2825,
+      "qpc": 19368,
+      "calls_per_logical_tick": 10.22303,
+      "ms_per_selected_tick": 0.007017
+    },
+    "source_publish_arguments": {
+      "calls": 21361,
+      "measured": 2664,
+      "qpc": 110028,
+      "calls_per_logical_tick": 9.68314,
+      "ms_per_selected_tick": 0.039865
+    }
+  }
+}

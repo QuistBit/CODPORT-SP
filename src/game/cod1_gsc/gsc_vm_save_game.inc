@@ -4,9 +4,9 @@
  * after evaluation. Paths/default images truncate to 63 bytes. Selected finite
  * GetString formatting follows R121; native argument evaluation remains the
  * inherited LTR port policy. Publication means EXEC_APPEND request only. */
-static int save_game_runtime_preflight(const GscProgram *g,const GscSaveGameHost *host,char *error,size_t size) {
+static int save_game_runtime_preflight(const GscProgram *g,const GscPreflightRange *range,const GscSaveGameHost *host,char *error,size_t size) {
     int n,kind,needed=0;
-    for(n=0;n<g->code_count;n++) {
+    for(n=range->code_start;n<range->code_end;n++) {
         const Instr *i=&g->code[n];
         if(i->kind!=I_CALL||i->target>=-1-SAVE_GAME_TARGET_BASE)continue;
         if(g->tag_fx_mode&&i->target<-1-SAVE_GAME_TARGET_BASE-GSC_SAVE_GAME_REQUEST)continue;
@@ -18,7 +18,7 @@ static int save_game_runtime_preflight(const GscProgram *g,const GscSaveGameHost
         }
         needed=1;
     }
-    for(n=0;n<g->expr_count;n++) {
+    for(n=range->expr_start;n<range->expr_end;n++) {
         const Expr *e=&g->expr[n];
         if(e->call_binding!=GSC_EXPR_TARGET_SAVE_GAME_NATIVE)continue;
         if(!g->save_game_mode||e->kind!=E_NATIVE_CALL||e->module[0]||

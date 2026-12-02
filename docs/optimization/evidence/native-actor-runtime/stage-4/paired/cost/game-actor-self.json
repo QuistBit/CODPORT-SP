@@ -1,0 +1,78 @@
+{
+  "route": {
+    "bounds_half_open": [
+      15650,
+      134000
+    ],
+    "profile_ticks": 2365,
+    "inclusive_mean_ms": 5.495729767441861,
+    "inclusive_max_ms": 231.7759,
+    "max_window": [
+      76000,
+      76200
+    ],
+    "sample_ticks": 296,
+    "sample_slices": 403,
+    "mean_transitions": 14962.18918918919,
+    "unsampled_approx_mean_ms": 5.285536974383761,
+    "sample_mean_ms": 6.964948986486486,
+    "sample_p95_ms": 11.819700000000001,
+    "sample_max_tick": 76050,
+    "sample_max_ms": 231.7747,
+    "mean_self_ms": {
+      "other": 0.22751452702702704,
+      "ai": 0.5712368243243243,
+      "motion": 0.4648712837837838,
+      "tree": 0.7597736486486486,
+      "xanim": 0.01202972972972973,
+      "dobj_tags": 0.08712195945945946,
+      "collision": 0.4263283783783784,
+      "notes": 0.012803716216216215,
+      "vm": 0.01797972972972973,
+      "natives": 0.006590878378378378,
+      "ownership": 3.9149104729729727,
+      "publish": 0.4385037162162162,
+      "log": 0.025284121621621622
+    },
+    "slowest_five_percent_count": 15,
+    "slowest_five_percent_mean_self_ms": {
+      "other": 0.78392,
+      "ai": 1.15468,
+      "motion": 1.2791866666666667,
+      "tree": 1.6082866666666669,
+      "xanim": 0.020873333333333334,
+      "dobj_tags": 0.41542,
+      "collision": 1.3108533333333334,
+      "notes": 0.01846666666666667,
+      "vm": 0.3548,
+      "natives": 0.13005999999999998,
+      "ownership": 22.447113333333334,
+      "publish": 0.9813066666666667,
+      "log": 0.09282666666666665
+    },
+    "peak_tick_self_ms": {
+      "other": 6.6312,
+      "ai": 3.8755,
+      "motion": 1.0319,
+      "tree": 0.84,
+      "xanim": 0.0169,
+      "dobj_tags": 0.087,
+      "collision": 2.3844,
+      "notes": 0.0177,
+      "vm": 0.0,
+      "natives": 0.0,
+      "ownership": 216.2652,
+      "publish": 0.6249,
+      "log": 0.0
+    },
+    "partition": {
+      "validated_slices": 403,
+      "max_abs_root_minus_sum_qpc_ticks": 0,
+      "mean_timed_root_ms": 6.964948986486486,
+      "mean_sum_self_ms": 6.964948986486486,
+      "unclassified_ms": 0.22751452702702704,
+      "unclassified_share": 0.032665641552932355
+    }
+  },
+  "calibration_ms_per_transition": 3.3740234375e-05
+}

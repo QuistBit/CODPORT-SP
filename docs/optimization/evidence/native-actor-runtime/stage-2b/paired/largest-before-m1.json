@@ -1,0 +1,329 @@
+{
+  "control": [
+    {
+      "tick": 42400,
+      "active_ms": 46.6809,
+      "publication_ms": 0.2384,
+      "split": "1",
+      "service_calls": "1",
+      "route_samples_within_one_tick": [],
+      "stage_block_maxima_only": [
+        {
+          "stage": "vm_current",
+          "first": "42250",
+          "last": "42450",
+          "ticks": "5",
+          "max_tick_ticks": "283250",
+          "hz": "10000000"
+        },
+        {
+          "stage": "actors",
+          "first": "42250",
+          "last": "42450",
+          "ticks": "5",
+          "max_tick_ticks": "166518",
+          "hz": "10000000"
+        },
+        {
+          "stage": "game",
+          "first": "42300",
+          "last": "42500",
+          "ticks": "5",
+          "max_tick_ticks": "464254",
+          "hz": "10000000"
+        },
+        {
+          "stage": "entities",
+          "first": "42300",
+          "last": "42500",
+          "ticks": "5",
+          "max_tick_ticks": "575",
+          "hz": "10000000"
+        },
+        {
+          "stage": "ai",
+          "first": "42300",
+          "last": "42500",
+          "ticks": "5",
+          "max_tick_ticks": "26",
+          "hz": "10000000"
+        }
+      ]
+    },
+    {
+      "tick": 73000,
+      "active_ms": 35.1755,
+      "publication_ms": 0.1885,
+      "split": "1",
+      "service_calls": "1",
+      "route_samples_within_one_tick": [],
+      "stage_block_maxima_only": [
+        {
+          "stage": "game",
+          "first": "72800",
+          "last": "73000",
+          "ticks": "5",
+          "max_tick_ticks": "349684",
+          "hz": "10000000"
+        },
+        {
+          "stage": "entities",
+          "first": "72800",
+          "last": "73000",
+          "ticks": "5",
+          "max_tick_ticks": "454",
+          "hz": "10000000"
+        },
+        {
+          "stage": "ai",
+          "first": "72800",
+          "last": "73000",
+          "ticks": "5",
+          "max_tick_ticks": "8",
+          "hz": "10000000"
+        },
+        {
+          "stage": "vm_current",
+          "first": "73000",
+          "last": "73200",
+          "ticks": "5",
+          "max_tick_ticks": "58972",
+          "hz": "10000000"
+        },
+        {
+          "stage": "actors",
+          "first": "73000",
+          "last": "73200",
+          "ticks": "5",
+          "max_tick_ticks": "61299",
+          "hz": "10000000"
+        }
+      ]
+    },
+    {
+      "tick": 88000,
+      "active_ms": 34.730199999999996,
+      "publication_ms": 0.3456,
+      "split": "1",
+      "service_calls": "1",
+      "route_samples_within_one_tick": [
+        [
+          17227,
+          "[Davis route] owner=141/1 tick=87950 moving=0 blocked=0 arrived=1 notified=21 distance=2506.022 position=4872.000,-5542.000,84.125"
+        ],
+        [
+          17251,
+          "[Ambrose route] owner=224/1 tick=88000 moving=0 blocked=0 arrived=1 notified=23 distance=2896.103 position=4867.673,-5693.882,-84.874"
+        ]
+      ],
+      "stage_block_maxima_only": [
+        {
+          "stage": "game",
+          "first": "87800",
+          "last": "88000",
+          "ticks": "5",
+          "max_tick_ticks": "343674",
+          "hz": "10000000"
+        },
+        {
+          "stage": "entities",
+          "first": "87800",
+          "last": "88000",
+          "ticks": "5",
+          "max_tick_ticks": "570",
+          "hz": "10000000"
+        },
+        {
+          "stage": "ai",
+          "first": "87800",
+          "last": "88000",
+          "ticks": "5",
+          "max_tick_ticks": "7",
+          "hz": "10000000"
+        },
+        {
+          "stage": "vm_current",
+          "first": "88000",
+          "last": "88200",
+          "ticks": "5",
+          "max_tick_ticks": "1569",
+          "hz": "10000000"
+        },
+        {
+          "stage": "actors",
+          "first": "88000",
+          "last": "88200",
+          "ticks": "5",
+          "max_tick_ticks": "64045",
+          "hz": "10000000"
+        }
+      ]
+    }
+  ],
+  "candidate": [
+    {
+      "tick": 94400,
+      "active_ms": 45.9324,
+      "publication_ms": 0.3453,
+      "split": "1",
+      "service_calls": "1",
+      "route_samples_within_one_tick": [
+        [
+          17948,
+          "[Mantarro route] owner=221/1 tick=94350 moving=0 blocked=0 arrived=1 notified=24 distance=2958.639 position=4688.000,-5783.000,-84.874"
+        ]
+      ],
+      "stage_block_maxima_only": [
+        {
+          "stage": "vm_current",
+          "first": "94250",
+          "last": "94450",
+          "ticks": "5",
+          "max_tick_ticks": "1975",
+          "hz": "10000000"
+        },
+        {
+          "stage": "actors",
+          "first": "94250",
+          "last": "94450",
+          "ticks": "5",
+          "max_tick_ticks": "80213",
+          "hz": "10000000"
+        },
+        {
+          "stage": "game",
+          "first": "94300",
+          "last": "94500",
+          "ticks": "5",
+          "max_tick_ticks": "455703",
+          "hz": "10000000"
+        },
+        {
+          "stage": "entities",
+          "first": "94300",
+          "last": "94500",
+          "ticks": "5",
+          "max_tick_ticks": "544",
+          "hz": "10000000"
+        },
+        {
+          "stage": "ai",
+          "first": "94300",
+          "last": "94500",
+          "ticks": "5",
+          "max_tick_ticks": "7",
+          "hz": "10000000"
+        }
+      ]
+    },
+    {
+      "tick": 94550,
+      "active_ms": 45.3176,
+      "publication_ms": 0.010199999999999999,
+      "split": "1",
+      "service_calls": "1",
+      "route_samples_within_one_tick": [],
+      "stage_block_maxima_only": [
+        {
+          "stage": "vm_current",
+          "first": "94500",
+          "last": "94700",
+          "ticks": "5",
+          "max_tick_ticks": "91820",
+          "hz": "10000000"
+        },
+        {
+          "stage": "actors",
+          "first": "94500",
+          "last": "94700",
+          "ticks": "5",
+          "max_tick_ticks": "50132",
+          "hz": "10000000"
+        },
+        {
+          "stage": "game",
+          "first": "94550",
+          "last": "94750",
+          "ticks": "5",
+          "max_tick_ticks": "445405",
+          "hz": "10000000"
+        },
+        {
+          "stage": "entities",
+          "first": "94550",
+          "last": "94750",
+          "ticks": "5",
+          "max_tick_ticks": "567",
+          "hz": "10000000"
+        },
+        {
+          "stage": "ai",
+          "first": "94550",
+          "last": "94750",
+          "ticks": "5",
+          "max_tick_ticks": "2676",
+          "hz": "10000000"
+        }
+      ]
+    },
+    {
+      "tick": 93300,
+      "active_ms": 44.8023,
+      "publication_ms": 0.0103,
+      "split": "1",
+      "service_calls": "1",
+      "route_samples_within_one_tick": [
+        [
+          17787,
+          "[Murphy route] owner=222/1 tick=93250 moving=0 blocked=0 arrived=1 notified=22 distance=2632.006 position=4720.000,-5661.000,86.125"
+        ],
+        [
+          17799,
+          "[Mantarro route] owner=221/1 tick=93300 moving=0 blocked=0 arrived=1 notified=23 distance=2865.324 position=4715.673,-5693.882,-84.874"
+        ]
+      ],
+      "stage_block_maxima_only": [
+        {
+          "stage": "vm_current",
+          "first": "93250",
+          "last": "93450",
+          "ticks": "5",
+          "max_tick_ticks": "62005",
+          "hz": "10000000"
+        },
+        {
+          "stage": "actors",
+          "first": "93250",
+          "last": "93450",
+          "ticks": "5",
+          "max_tick_ticks": "102743",
+          "hz": "10000000"
+        },
+        {
+          "stage": "game",
+          "first": "93300",
+          "last": "93500",
+          "ticks": "5",
+          "max_tick_ticks": "424642",
+          "hz": "10000000"
+        },
+        {
+          "stage": "entities",
+          "first": "93300",
+          "last": "93500",
+          "ticks": "5",
+          "max_tick_ticks": "541",
+          "hz": "10000000"
+        },
+        {
+          "stage": "ai",
+          "first": "93300",
+          "last": "93500",
+          "ticks": "5",
+          "max_tick_ticks": "2199",
+          "hz": "10000000"
+        }
+      ]
+    }
+  ]
+}

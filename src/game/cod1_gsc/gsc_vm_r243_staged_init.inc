@@ -238,7 +238,7 @@ static int r243s_pop_original_init_frame(GscRuntime*r,Task*t,int line){
  c->receipt.binding=c->q.binding;c->receipt.runtime_identity=c->instance;c->receipt.catalog_identity=c->catalog;c->receipt.time_root_incarnation=c->time_root;
  c->receipt.actor_serial=c->certificate.serial;c->receipt.entity=c->returning_self.entity;
  /* Genuine normal return, no callback from here until Session entrance. */
- f->loop_count=0;--t->depth;popped=1;c->depth=t->depth;r->r243_controller_callback_busy=1;owner.phase=R243SI_OFFERED;c->phase=R243SI_OFFERED;owner.seal=*c;
+ frame_release(f);--t->depth;popped=1;c->depth=t->depth;r->r243_controller_callback_busy=1;owner.phase=R243SI_OFFERED;c->phase=R243SI_OFFERED;owner.seal=*c;
  if(!r243s_init_scope(c))goto done;
  ok=c->host.init_return(c->host.user,&c->call,&c->broker,r243s_init_current,c);
  if(ok!=1||c->phase!=R243SI_CLAIMED||!r243s_init_current(c)||

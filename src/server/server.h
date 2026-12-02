@@ -359,6 +359,7 @@ void SV_WriteFrameToClient( client_t *client, msg_t *msg );
 qboolean SV_SendMessageToClient( msg_t *msg, client_t *client );
 void SV_DeferClientMessage( client_t *client );
 void SV_SendClientMessages( void );
+qboolean SV_SendClientMessagesWithResult( void );
 void SV_SendClientSnapshot( client_t *client );
 
 //
@@ -372,6 +373,7 @@ sharedEntity_t *SV_GEntityForSvEntity( svEntity_t *svEnt );
 void        SV_InitGameProgs( void );
 void        SV_ShutdownGameProgs( void );
 void SV_SetFrameSliceSupport( qboolean supported );
+void SV_SetXAnimPublishSupport( qboolean supported );
 void SV_ResetFrameSlices( void );
 void        SV_RestartGameProgs( void );
 qboolean    SV_inPVS( const vec3_t p1, const vec3_t p2 );

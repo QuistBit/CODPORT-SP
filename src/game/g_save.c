@@ -32,6 +32,7 @@ If you have questions concerning this license or the applicable additional terms
  */
 
 #include "../game/g_local.h"
+#include "g_cod1_campaign_api47.h"
 #include "g_cod1_gsc_test.h"
 #include "g_cod1_player_lifetime.h"
 #include "g_cod1_author_fog.h"
@@ -67,6 +68,44 @@ saveField structures below.
 NOTE TTimo: see show_bug.cgi?id=434 for v17 -> v18 savegames
 */
 
+
+qboolean saveGamePending;
+
+static struct {
+	int totalPlayTime;
+	int lastLoadTime;
+	int attempts;
+} playerRunStats;
+
+void G_PlayerRunStatsReset( void ) {
+	memset( &playerRunStats, 0, sizeof( playerRunStats ) );
+}
+
+void G_PlayerRunAgePlayTime( void ) {
+	int elapsed;
+
+	if ( saveGamePending || g_reloading.integer ) {
+		return;
+	}
+	elapsed = level.time - playerRunStats.lastLoadTime;
+	if ( elapsed > 1000 ) {
+		playerRunStats.totalPlayTime += elapsed;
+		trap_Cvar_Set( "g_totalPlayTime", va( "%i", playerRunStats.totalPlayTime ) );
+		playerRunStats.lastLoadTime = level.time;
+	}
+}
+
+void G_PlayerRunSetLoadTime( int time ) {
+	playerRunStats.lastLoadTime = time;
+}
+
+int G_PlayerRunPlayTime( void ) {
+	return playerRunStats.totalPlayTime;
+}
+
+int G_PlayerRunAttempts( void ) {
+	return playerRunStats.attempts;
+}
 
 vmCvar_t musicCvar;
 char musicString[MAX_STRING_CHARS];
@@ -232,14 +271,6 @@ static persField_t gclientPersFields[] = {
 	{0, 0}
 };
 
-static persField_t castStatePersFields[] = {
-	// TODO: will we be transporting AI's between levels?
-	// FIXME: if so, we can't save strings in here, so how are we going to create the new AI
-	// in the next level, with all his strings and pointers attached?
-	{0, 0}
-};
-
-
 //.......................................................................................
 // this stores all functions in the game code
 typedef struct {
@@ -260,6 +291,8 @@ typedef struct {
 #include "cod_step.h"
 #include "cod_jump_land.h"
 #include "g_func_decs.h" // declare all game functions
+
+static void G_EnableRenderingAfterLoad( gentity_t *ent );
 
 funcList_t funcList[] = {
 	#include "g_funcs.h"
@@ -917,6 +950,12 @@ void ReadEntity( fileHandle_t f, gentity_t *ent, int size ) {
 
 byte castStateBuf[ 2 * sizeof( cast_state_t ) ];
 
+static void G_StorePlayerRunStats( cast_state_t *record ) {
+	record->totalPlayTime = playerRunStats.totalPlayTime;
+	record->lastLoadTime = playerRunStats.lastLoadTime;
+	record->attempts = playerRunStats.attempts;
+}
+
 /*
 ===============
 WriteCastState
@@ -927,8 +966,17 @@ void WriteCastState( fileHandle_t f, cast_state_t *cs ) {
 	cast_state_t temp;
 	int length;
 
-	// copy the structure across, then process the fields
-	temp = *cs;
+	// The existing save format keeps player run statistics in the slot-zero Cast record.
+	// A native CoD player has no live Cast state or pending RTCW script.
+	if ( cs ) {
+		temp = *cs;
+	} else {
+		memset( &temp, 0, sizeof( temp ) );
+		temp.castScriptStatus.castScriptEventIndex = -1;
+	}
+	if ( !cs || cs == caststates ) {
+		G_StorePlayerRunStats( &temp );
+	}
 
 	// change the pointers to lengths or indexes
 	for ( field = castStateFields ; field->type ; field++ )
@@ -946,10 +994,10 @@ void WriteCastState( fileHandle_t f, cast_state_t *cs ) {
 		G_SaveWriteError();
 	}
 
-	// now write any allocated data following the edict
-	for ( field = castStateFields ; field->type ; field++ )
-	{
-		WriteField2( f, field, (byte *)cs );
+	if ( cs ) {
+		for ( field = castStateFields ; field->type ; field++ ) {
+			WriteField2( f, field, (byte *)cs );
+		}
 	}
 
 }
@@ -965,6 +1013,21 @@ void ReadCastState( fileHandle_t f, cast_state_t *cs, int size ) {
 	cast_state_t temp;
 	int decodedSize;
 
+	if ( (unsigned int)size > sizeof( temp ) ) {
+		G_Error( "G_LoadGame: Cast record size out of range (%i)", size );
+		return;
+	}
+	// The save format permits fields to be appended. Keep the in-memory
+	// values of fields that were not yet part of the saved structure.
+	if ( size < sizeof( temp ) ) {
+		if ( cs ) {
+			temp = *cs;
+		} else {
+			memset( &temp, 0, sizeof( temp ) );
+			G_StorePlayerRunStats( &temp );
+		}
+	}
+
 	if ( ver == 10 ) {
 		trap_FS_Read( &temp, size, f );
 	} else {
@@ -979,9 +1042,19 @@ void ReadCastState( fileHandle_t f, cast_state_t *cs, int size ) {
 	}
 
 	// convert any feilds back to the correct data
-	for ( field = castStateFields ; field->type ; field++ )
-	{
-		ReadField( f, field, (byte *)&temp );
+	for ( field = castStateFields ; field->type ; field++ ) {
+		if ( field->ofs + sizeof( void * ) <= (unsigned int)size ) {
+			ReadField( f, field, (byte *)&temp );
+		}
+	}
+
+	if ( !cs || cs == caststates ) {
+		playerRunStats.totalPlayTime = temp.totalPlayTime;
+		playerRunStats.lastLoadTime = temp.lastLoadTime;
+		playerRunStats.attempts = temp.attempts;
+	}
+	if ( !cs ) {
+		return;
 	}
 
 	// backup any fields that we don't want to read in
@@ -1182,7 +1255,7 @@ qboolean G_SaveGame( char *username ) {
 	G_DPrintf( "G_SaveGame '%s'\n", username );
 
 	// update the playtime
-	AICast_AgePlayTime( 0 );
+	G_PlayerRunAgePlayTime();
 
 	if ( !username ) {
 		username = "current";
@@ -1227,7 +1300,7 @@ qboolean G_SaveGame( char *username ) {
 	}
 
 	// write the totalPlayTime
-	i = caststates[0].totalPlayTime;
+	i = playerRunStats.totalPlayTime;
 	if ( !G_SaveWrite( &i, sizeof( i ), f ) ) {
 		G_SaveWriteError();
 	}
@@ -1249,7 +1322,7 @@ qboolean G_SaveGame( char *username ) {
 
 
 
-	playtime = caststates[0].totalPlayTime;
+	playtime = playerRunStats.totalPlayTime;
 	if ( playtime < 3600000 ) {
 		minutes = ( playtime / 1000 ) / 60;
 	} else {
@@ -1386,9 +1459,9 @@ qboolean G_SaveGame( char *username ) {
 	if ( !G_SaveWrite( &i, sizeof( i ), f ) ) {
 		G_SaveWriteError();
 	}
-	for ( i = 0 ; i < level.numConnectedClients ; i++ )
+	for ( i = 0 ; i < level.numConnectedClients && ( caststates || i == 0 ); i++ )
 	{
-		cs = &caststates[i];
+		cs = caststates ? &caststates[i] : NULL;
 		if ( !g_entities[i].inuse ) {
 			continue;
 		}
@@ -1628,8 +1701,10 @@ void G_LoadGame( char *filename ) {
 
 
 
-	// reset all AAS blocking entities
-	trap_AAS_SetAASBlockingEntity( vec3_origin, vec3_origin, -1 );
+	// Full legacy restores reset the same routing world used by the movers.
+	if ( !G_Cod1CampaignSkipsBotLib() ) {
+		trap_AAS_SetAASBlockingEntity( vec3_origin, vec3_origin, -1 );
+	}
 
 	// read the entity structures
 	trap_FS_Read( &i, sizeof( i ), f );
@@ -1707,11 +1782,11 @@ void G_LoadGame( char *filename ) {
 		if ( i < 0 ) {
 			break;
 		}
-		if ( i > MAX_CLIENTS ) {
+		if ( i >= ( caststates ? aicast_maxclients : 1 ) ) {
 			trap_FS_FCloseFile( f );
-			G_Error( "G_LoadGame: clientnum out of range\n" );
+			G_Error( "G_LoadGame: Cast clientnum out of range\n" );
 		}
-		cs = &caststates[i];
+		cs = caststates ? &caststates[i] : NULL;
 		ReadCastState( f, cs, size );
 	}
 
@@ -1760,10 +1835,10 @@ void G_LoadGame( char *filename ) {
 	// now increment the attempts field and update totalplaytime according to cvar
 	trap_Cvar_Update( &g_attempts );
 	trap_Cvar_Set( "g_attempts", va( "%i", g_attempts.integer + 1 ) );
-	caststates[0].attempts = g_attempts.integer + 1;
-	caststates[0].lastLoadTime = level.time;
-	if ( caststates[0].totalPlayTime < g_totalPlayTime.integer ) {
-		caststates[0].totalPlayTime = g_totalPlayTime.integer;
+	playerRunStats.attempts = g_attempts.integer + 1;
+	playerRunStats.lastLoadTime = level.time;
+	if ( playerRunStats.totalPlayTime < g_totalPlayTime.integer ) {
+		playerRunStats.totalPlayTime = g_totalPlayTime.integer;
 	}
 
 	level.lastLoadTime = leveltime;
@@ -1873,38 +1948,6 @@ void PersReadEntity( fileHandle_t f, gentity_t *cl ) {
 
 /*
 ===============
-PersWriteCastState
-===============
-*/
-void PersWriteCastState( fileHandle_t f, cast_state_t *cs ) {
-	persField_t *field;
-
-	// save the fields
-	for ( field = castStatePersFields ; field->len ; field++ )
-	{   // write the block
-		G_SaveWrite( ( void * )( (byte *)cs + field->ofs ), field->len, f );
-	}
-}
-
-/*
-===============
-PersReadCastState
-===============
-*/
-void PersReadCastState( fileHandle_t f, cast_state_t *cs ) {
-	persField_t *field;
-
-	// read the fields
-	for ( field = castStatePersFields ; field->len ; field++ )
-	{   // read the block
-		trap_FS_Read( ( void * )( (byte *)cs + field->ofs ), field->len, f );
-	}
-}
-
-//=========================================================
-
-/*
-===============
 G_SavePersistant
 
   returns qtrue if successful
@@ -1944,9 +1987,6 @@ qboolean G_SavePersistant( char *nextmap ) {
 	// write out the client structure
 	PersWriteClient( f, &level.clients[0] );
 
-	// write out the cast_state structure
-	PersWriteCastState( f, AICast_GetCastState( 0 ) );
-
 	trap_FS_FCloseFile( f );
 
 	// now check that it is the correct size
@@ -1971,6 +2011,94 @@ qboolean G_SavePersistant( char *nextmap ) {
 	trap_FS_FCloseFile( f );
 
 	return qtrue;
+}
+
+static void G_EnableRenderingAfterLoad( gentity_t *ent ) {
+	trap_Cvar_Set( "cg_norender", "0" );
+	G_FreeEntity( ent );
+}
+
+static gentity_t *G_PendingSavePlayer( int loadMode ) {
+	gentity_t *player;
+
+#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+	/* The native campaign uses the completed local ClientBegin receipt.
+	 * Mixed maps with scheduled RTCW characters use the legacy wait. */
+	if ( !loadMode && G_Cod1GscNativeCampaignActive() && !AICast_HasMapCharacters() ) {
+		return G_Cod1CompletedLocalPlayer();
+	}
+#else
+	(void)loadMode;
+#endif
+
+	if ( !AICast_AllCharactersSpawned() ) {
+		return NULL;
+	}
+	player = AICast_FindEntityForName( "player" );
+	if ( !player || !player->client || player->client->pers.connected != CON_CONNECTED ) {
+		return NULL;
+	}
+	return player;
+}
+
+void G_CheckPendingSaveGame( void ) {
+	char loading[4];
+	int loadMode;
+	gentity_t *player;
+
+	if ( !saveGamePending ) {
+		return;
+	}
+
+	trap_Cvar_Set( "cg_norender", "1" );
+	trap_Cvar_VariableStringBuffer( "savegame_loading", loading, sizeof( loading ) );
+	trap_Cvar_Set( "g_reloading", "1" );
+
+	loadMode = atoi( loading );
+	if ( loadMode ) {
+		trap_SetConfigstring( CS_SCREENFADE, va( "1 %i 1", level.time - 10 ) );
+		if ( !g_reloading.integer && loadMode == 2 ) {
+			trap_Cvar_Set( "g_reloading", "1" );
+		}
+	}
+
+	player = G_PendingSavePlayer( loadMode );
+	if ( !player ) {
+		return;
+	}
+
+	if ( loadMode ) {
+		gentity_t *thinker;
+
+		trap_Cvar_Set( "savegame_loading", "0" );
+		saveGamePending = qfalse;
+		G_LoadGame( NULL );
+
+		thinker = G_Spawn();
+		thinker->nextthink = level.time + 200;
+		thinker->think = G_EnableRenderingAfterLoad;
+
+		trap_SetConfigstring( CS_SCREENFADE, va( "0 %i 750", level.time + 500 ) );
+		level.reloadPauseTime = level.time + 1100;
+		trap_SendServerCommand( -1, va( "snd_fade 1 %d", 2000 ) );
+	} else {
+		G_LoadPersistant();
+		trap_Cvar_Set( "g_totalPlayTime", "0" );
+		trap_Cvar_Set( "g_attempts", "0" );
+		if ( player->s.number == 0 ) {
+			G_PlayerRunStatsReset();
+		} else {
+			cast_state_t *pcs = AICast_GetCastState( player->s.number );
+			pcs->totalPlayTime = 0;
+			pcs->lastLoadTime = 0;
+			pcs->attempts = 0;
+		}
+
+		saveGamePending = qfalse;
+		trap_SendServerCommand( -1, "rockandroll\n" );
+		level.reloadPauseTime = level.time + 1100;
+	}
+	AICast_CastScriptThink();
 }
 
 /*
@@ -2017,9 +2145,6 @@ void G_LoadPersistant( void ) {
 	G_Cod1PlayerLifetimeActivity( &g_entities[0] );
 	PersReadClient( f, &level.clients[0] );
 	G_Cod1PlayerLifetimeActivity( &g_entities[0] );
-
-	// read the cast_state structure
-	PersReadCastState( f, AICast_GetCastState( 0 ) );
 
 	trap_FS_FCloseFile( f );
 

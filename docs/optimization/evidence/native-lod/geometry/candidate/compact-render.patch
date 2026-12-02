@@ -1,0 +1,258 @@
+--- a/src/renderer/cod1_actor_assembly14.h
++++ b/src/renderer/cod1_actor_assembly14.h
+@@ -32,7 +32,7 @@
+ typedef struct {unsigned partCount;size_t sourceBytes;c1dtTopology_t topology;c1aa14Part_t part[C1AA14_PARTS];} c1aa14Resource_t;
+ typedef struct {const cnSourceSurface_t *surfaces;unsigned count;int lod;} c1aa14MeshView_t;
+ typedef unsigned char c1aa14Proofs_t[C1AA14_LODS][C1AA14_PARTS][XM14_SURFS];
+-typedef struct {float xyz[3],normal[3],uv[2];} c1aa14Vertex_t;
++#include "cod1_actor_geometry.h"
+ typedef struct {unsigned part,localSurface,lod;char material[XM14_NAME];int vertices,indexes;c1aa14Vertex_t *vertex;unsigned short *index;} c1aa14Surface_t;
+ typedef struct {
+  unsigned partCount,boneCount,surfaceCount,firstBone[C1AA14_PARTS],partBones[C1AA14_PARTS];
+@@ -184,10 +184,10 @@
+ }
+ #endif
+ 
+-static c1aa14Frame_t *C1AA14_CaptureCheckedMode(const c1aa14Resource_t *r,const cv14Transform *currentBodyWorld,unsigned bodyBones,cnsArena_t *arena,int full,int sealed,const c1aa14Proofs_t *weightProof,const signed char *levels){
++static c1aa14Frame_t *C1AA14_CaptureInto(const c1aa14Resource_t *r,const cv14Transform *currentBodyWorld,unsigned bodyBones,cnsArena_t *arena,int full,int sealed,const c1aa14Proofs_t *weightProof,const signed char *levels,cnsArena_t *geometry){
+  c1dtModelInput_t inputs[C1AA14_PARTS];c1dtTopology_t topology;cv14Transform world[C1DT_MAX_BONES];unsigned char state[C1DT_MAX_BONES];
+  c1aa14Frame_t *frame;unsigned char *cursor;size_t bytes,before;unsigned p,s,i,ns=0,at=0,totalVertices=0;int j,k,w,parallelDone=0;float norm;cv14Skeleton posed;cnSkinPose_t skinPose;
+- c1aa14MeshView_t mesh[C1AA14_PARTS];unsigned proofBit=0;
++ c1aa14MeshView_t mesh[C1AA14_PARTS];unsigned proofBit=0;size_t metadata,geometryBefore=0;
+ #if defined(_MSC_VER) && defined(_M_IX86)
+  if(weightProof){unsigned short cw;__asm fnstcw cw
+   proofBit=(cw&0x0300)==0?2:((cw&0x0300)==0x0200||(cw&0x0300)==0x0300?1:0);
+@@ -241,8 +241,14 @@
+   }
+  }
+  if(!ns||!C1AA14_Add(&bytes,C1AA14_Align((size_t)ns*sizeof(c1aa14Surface_t))))return NULL;
+- before=arena->used;frame=(c1aa14Frame_t*)CNS_Alloc(arena,bytes,16);if(!frame)return NULL;memset(frame,0,bytes);frame->partCount=r->partCount;frame->boneCount=topology.boneCount;frame->surfaceCount=ns;
+- memcpy(frame->world,world,topology.boneCount*sizeof(*world));frame->surface=(c1aa14Surface_t*)((unsigned char*)frame+C1AA14_Align(sizeof(*frame)));cursor=(unsigned char*)frame+C1AA14_Align(sizeof(*frame))+C1AA14_Align((size_t)ns*sizeof(*frame->surface));
++ metadata=C1AA14_Align(sizeof(*frame))+C1AA14_Align((size_t)ns*sizeof(*frame->surface));
++ before=arena->used;frame=(c1aa14Frame_t*)CNS_Alloc(arena,geometry?metadata:bytes,16);if(!frame)return NULL;
++ memset(frame,0,geometry?metadata:bytes);frame->partCount=r->partCount;frame->boneCount=topology.boneCount;frame->surfaceCount=ns;
++ memcpy(frame->world,world,topology.boneCount*sizeof(*world));frame->surface=(c1aa14Surface_t*)((unsigned char*)frame+C1AA14_Align(sizeof(*frame)));
++ if(geometry){
++  geometryBefore=geometry->used;cursor=CNS_Alloc(geometry,bytes-metadata,16);
++  if(!cursor)goto bad;
++ }else cursor=(unsigned char*)frame+metadata;
+  for(k=0;k<3;k++){frame->bounds[0][k]=FLT_MAX;frame->bounds[1][k]=-FLT_MAX;}
+ #ifdef C1AA14_PARALLEL
+  if(totalVertices>512&&C1J_Enabled())parallelDone=C1AA14_TrySkin(r,&topology,world,frame,cursor,totalVertices,mesh);
+@@ -272,7 +278,10 @@
+   }
+  }
+  return frame;
+-bad:arena->used=before;return NULL;
++bad:arena->used=before;if(geometry)geometry->used=geometryBefore;return NULL;
++}
++static c1aa14Frame_t *C1AA14_CaptureCheckedMode(const c1aa14Resource_t *r,const cv14Transform *pose,unsigned bones,cnsArena_t *arena,int full,int sealed,const c1aa14Proofs_t *proofs,const signed char *levels){
++ return C1AA14_CaptureInto(r,pose,bones,arena,full,sealed,proofs,levels,NULL);
+ }
+ /* The raw API retains every topology/index check. The registered path is
+  * reserved for separately owned OS-protected source allocations. All current
+--- /dev/null
++++ b/src/renderer/cod1_actor_geometry.h
+@@ -0,0 +1,6 @@
++#ifndef COD1_ACTOR_GEOMETRY_H
++#define COD1_ACTOR_GEOMETRY_H
++/* CPU-skinned model-space payload. The frame arena owns both referenced
++ * arrays. Numeric API and renderer descriptors share only this vertex layout. */
++typedef struct {float xyz[3],normal[3],uv[2];} c1aa14Vertex_t;
++#endif
+--- a/src/renderer/cod1_actor_sealed14.h
++++ b/src/renderer/cod1_actor_sealed14.h
+@@ -95,4 +95,26 @@
+ static c1aa14Frame_t *C1AA14_CaptureRegistered(const c1aa14Seal_t *seal,const c1aa14Resource_t *resource,const cv14Transform *pose,unsigned bones,cnsArena_t *arena,int full){
+  return C1AA14_CaptureRegisteredLods(seal,resource,pose,bones,arena,full,NULL);
+ }
++/* Render-only, synchronous producer. Only the detached vertex and index
++ * arrays survive the call chain; frame/surface metadata lives in scratch.
++ * Unsealed callers retain their original contiguous capture. */
++static c1aa14Frame_t *C1AA14_CaptureSealedGeometry(const c1aa14Seal_t *seal,const c1aa14Resource_t *resource,
++ const cv14Transform *pose,unsigned bones,cnsArena_t *scratch,cnsArena_t *geometry,int full,const signed char *levels){
++ const cnsArena_t *areas[2];unsigned i;
++ if(!seal||!seal->storage||seal->storage!=seal->resource||seal->resource!=resource||
++    seal->bytes<C1AA14_Align(sizeof(*resource))+C1AA14_Align(sizeof(c1aa14Proofs_t))||
++    !scratch||!geometry||scratch==geometry)return NULL;
++ areas[0]=scratch;areas[1]=geometry;
++ for(i=0;i<2;i++){
++  const cnsArena_t *a=areas[i];
++  if(!a->data||a->used>a->capacity||(uintptr_t)a->data>UINTPTR_MAX-a->capacity||
++     C1AA14_Overlap(a->data,a->capacity,seal,sizeof(*seal))||
++     C1AA14_Overlap(a->data,a->capacity,seal->storage,seal->bytes)||
++     C1AA14_Overlap(a->data,a->capacity,scratch,sizeof(*scratch))||
++     C1AA14_Overlap(a->data,a->capacity,geometry,sizeof(*geometry)))return NULL;
++ }
++ if(C1AA14_Overlap(scratch->data,scratch->capacity,geometry->data,geometry->capacity))return NULL;
++ return C1AA14_CaptureInto(resource,pose,bones,scratch,full,1,
++  (const c1aa14Proofs_t*)((const unsigned char*)seal->storage+C1AA14_Align(sizeof(*resource))),levels,geometry);
++}
+ #endif
+--- a/src/renderer/tr_cod1_turret_actor.h
++++ b/src/renderer/tr_cod1_turret_actor.h
+@@ -37,6 +37,7 @@
+  float bounds[2][3];
+  unsigned surfaces;
+  srfTriangles_t *geometry;
++ srfCod1ActorGeometry_t *compact;
+  shader_t **shader;
+ };
+ int R_CaptureCod1TurretActor(const cod1TurretActorRenderState_t*,trRefEntity_t*);
+--- a/src/renderer/tr_cod1_turret_actor_frontend.inc
++++ b/src/renderer/tr_cod1_turret_actor_frontend.inc
+@@ -103,8 +103,8 @@
+         }
+     }
+     for (surface = 0; surface < capture->surfaces; ++surface) {
+-        vertices += capture->geometry[surface].numVerts;
+-        indexes += capture->geometry[surface].numIndexes;
++        vertices += capture->compact ? capture->compact[surface].numVerts : capture->geometry[surface].numVerts;
++        indexes += capture->compact ? capture->compact[surface].numIndexes : capture->geometry[surface].numIndexes;
+     }
+     ri.Printf(PRINT_ALL, "[ACTOR_LOD] owner=%d generation=%u parts=%u levels=%s surfaces=%u verts=%u weights=%u indexes=%u\n",
+         owner, capture->state.generation, resource->partCount, levels, capture->surfaces, vertices, influences, indexes);
+@@ -140,7 +140,9 @@
+     }
+     if (!snapshot->surfaces || snapshot->surfaces > COD1_TURRET_ACTOR_SURFACES) return;
+     R_SetupEntityLighting(&tr.refdef, ent);
+-    for (i = 0; i < snapshot->surfaces; ++i)
+-        R_AddDrawSurf((surfaceType_t *)(snapshot->geometry + i), snapshot->shader[i], 0, qfalse, qfalse);
++    for (i = 0; i < snapshot->surfaces; ++i) {
++        surfaceType_t *surface = snapshot->compact ? &snapshot->compact[i].surfaceType : &snapshot->geometry[i].surfaceType;
++        R_AddDrawSurf(surface, snapshot->shader[i], 0, qfalse, qfalse);
++    }
+     if (!tr.viewParms.isPortal) CL_FrameTraceActor(snapshot->state.ownerNum);
+ }
+--- a/src/renderer/tr_cod1_turret_actor_submission.inc
++++ b/src/renderer/tr_cod1_turret_actor_submission.inc
+@@ -2,7 +2,7 @@
+ int R_CaptureCod1TurretActorLods(const cod1TurretActorRenderState_t*input,trRefEntity_t*out,const signed char levels[C1AA14_PARTS]){
+  cod1TurretActorRenderState_t state;model_t*model;backEndData_t*frame;cod1TurretActorSubmission_t*snapshot;
+  c1aa14Frame_t*capture;cv14Transform body[COD1_TURRET_ACTOR_BONES];trRefEntity_t entity;
+- size_t before,bytes;unsigned char*cursor;unsigned i,j,k;float zero[3]={0,0,0},unit[3];
++ size_t before,bytes,surfaceBytes;unsigned char*cursor;unsigned i,j,k;float zero[3]={0,0,0},unit[3];qboolean compact;
+  if(!tr.registered||!input)return 0;memcpy(&state,input,sizeof(state));
+  if((state.version!=COD1_TURRET_ACTOR_RENDER_VERSION&&state.version!=COD1_TURRET_ACTOR_RENDER_GENERIC_VERSION)||state.size!=sizeof(state)||state.ownerNum<0||state.ownerNum>=MAX_GENTITIES||
+     !(state.epochLo|state.epochHi)||!state.generation||state.sampleTick<0||state.hModel<1||state.hModel>=tr.numModels||
+@@ -12,15 +12,30 @@
+  model=R_GetModelByHandle(state.hModel);if(model->type!=MOD_COD1_TURRET_ACTOR||!model->cod1TurretActor||!model->cod1TurretActor->resource)return 0;
+  frame=backEndData[tr.smpFrame];if(!frame)return 0;before=frame->cod1TurretArena.used;
+  CNS_Reset(&cod1ActorSkinScratch);
+- capture=C1AA14_CaptureRegisteredLods(&model->cod1TurretActor->sealed,model->cod1TurretActor->resource,body,state.boneCount,&cod1ActorSkinScratch,state.version==COD1_TURRET_ACTOR_RENDER_GENERIC_VERSION,levels);if(!capture)return 0;
++ compact=model->cod1TurretActor->sealed.storage!=NULL;
++ if(compact)
++  capture=C1AA14_CaptureSealedGeometry(&model->cod1TurretActor->sealed,model->cod1TurretActor->resource,body,state.boneCount,&cod1ActorSkinScratch,&frame->cod1TurretArena,state.version==COD1_TURRET_ACTOR_RENDER_GENERIC_VERSION,levels);
++ else
++  capture=C1AA14_CaptureRegisteredLods(&model->cod1TurretActor->sealed,model->cod1TurretActor->resource,body,state.boneCount,&cod1ActorSkinScratch,state.version==COD1_TURRET_ACTOR_RENDER_GENERIC_VERSION,levels);
++ if(!capture)return 0;
+  if(!capture->surfaceCount||capture->surfaceCount>COD1_TURRET_ACTOR_SURFACES)goto bad;
+- bytes=C1AA14_Align(sizeof(*snapshot))+C1AA14_Align(capture->surfaceCount*sizeof(srfTriangles_t))+C1AA14_Align(capture->surfaceCount*sizeof(shader_t*));
+- for(i=0;i<capture->surfaceCount;i++)if(!C1AA14_Add(&bytes,C1AA14_Align(capture->surface[i].vertices*sizeof(drawVert_t)))||!C1AA14_Add(&bytes,C1AA14_Align(capture->surface[i].indexes*sizeof(int))))goto bad;
++ surfaceBytes=C1AA14_Align(capture->surfaceCount*(compact?sizeof(srfCod1ActorGeometry_t):sizeof(srfTriangles_t)));
++ bytes=C1AA14_Align(sizeof(*snapshot))+surfaceBytes+C1AA14_Align(capture->surfaceCount*sizeof(shader_t*));
++ if(!compact)for(i=0;i<capture->surfaceCount;i++)if(!C1AA14_Add(&bytes,C1AA14_Align(capture->surface[i].vertices*sizeof(drawVert_t)))||!C1AA14_Add(&bytes,C1AA14_Align(capture->surface[i].indexes*sizeof(int))))goto bad;
+  snapshot=CNS_Alloc(&frame->cod1TurretArena,bytes,16);if(!snapshot)goto bad;memset(snapshot,0,bytes);snapshot->state=state;memcpy(snapshot->bounds,capture->bounds,sizeof(snapshot->bounds));snapshot->surfaces=capture->surfaceCount;
+- cursor=(unsigned char*)snapshot+C1AA14_Align(sizeof(*snapshot));snapshot->geometry=(srfTriangles_t*)cursor;cursor+=C1AA14_Align(capture->surfaceCount*sizeof(srfTriangles_t));snapshot->shader=(shader_t**)cursor;cursor+=C1AA14_Align(capture->surfaceCount*sizeof(shader_t*));
++ cursor=(unsigned char*)snapshot+C1AA14_Align(sizeof(*snapshot));
++ if(compact)snapshot->compact=(srfCod1ActorGeometry_t*)cursor;else snapshot->geometry=(srfTriangles_t*)cursor;
++ cursor+=surfaceBytes;snapshot->shader=(shader_t**)cursor;cursor+=C1AA14_Align(capture->surfaceCount*sizeof(shader_t*));
+  for(i=0;i<capture->surfaceCount;i++){
+-  const c1aa14Surface_t*src=&capture->surface[i];srfTriangles_t*dst=snapshot->geometry+i;
++  const c1aa14Surface_t*src=&capture->surface[i];srfTriangles_t*dst;
+   if(!(snapshot->shader[i]=R_Cod1ActorLodShader(model->cod1TurretActor,src->part,src->lod,src->localSurface)))goto bad;
++  if(compact){
++   srfCod1ActorGeometry_t *draw=snapshot->compact+i;
++   draw->surfaceType=SF_COD1_ACTOR_GEOMETRY;draw->numVerts=src->vertices;draw->numIndexes=src->indexes;
++   draw->verts=src->vertex;draw->indexes=src->index;
++   continue;
++  }
++  dst=snapshot->geometry+i;
+   dst->surfaceType=SF_TRIANGLES;dst->numVerts=src->vertices;dst->numIndexes=src->indexes;dst->verts=(drawVert_t*)cursor;cursor+=C1AA14_Align(src->vertices*sizeof(drawVert_t));dst->indexes=(int*)cursor;cursor+=C1AA14_Align(src->indexes*sizeof(int));
+   VectorCopy(capture->bounds[0],dst->bounds[0]);VectorCopy(capture->bounds[1],dst->bounds[1]);
+   for(j=0;j<(unsigned)dst->numVerts;j++){drawVert_t*v=dst->verts+j;VectorCopy(src->vertex[j].xyz,v->xyz);VectorCopy(src->vertex[j].normal,v->normal);for(k=0;k<2;k++)v->st[k]=src->vertex[j].uv[k];memset(v->color,255,4);}
+--- a/src/renderer/tr_local.h
++++ b/src/renderer/tr_local.h
+@@ -692,10 +692,19 @@
+ 	SF_FLARE,
+ 	SF_ENTITY,              // beams, rails, lightning, etc that can be determined by entity
+ 	SF_DISPLAY_LIST,
++	SF_COD1_ACTOR_GEOMETRY,
+ 
+ 	SF_NUM_SURFACE_TYPES,
+ 	SF_MAX = 0xffffffff         // ensures that sizeof( surfaceType_t ) == sizeof( int )
+ } surfaceType_t;
++
++#include "cod1_actor_geometry.h"
++typedef struct {
++	surfaceType_t surfaceType;
++	int numVerts, numIndexes;
++	const c1aa14Vertex_t *verts;
++	const unsigned short *indexes;
++} srfCod1ActorGeometry_t;
+ 
+ typedef struct drawSurf_s {
+ 	unsigned sort;                      // bit combination for fast compares
+--- a/src/renderer/tr_main.c
++++ b/src/renderer/tr_main.c
+@@ -1023,6 +1023,14 @@
+ 		VectorCopy( plane4, plane->normal );
+ 		plane->dist = plane4[3];
+ 		return;
++	case SF_COD1_ACTOR_GEOMETRY: {
++		const srfCod1ActorGeometry_t *mesh = (const srfCod1ActorGeometry_t *)surfType;
++		PlaneFromPoints(plane4, mesh->verts[mesh->indexes[0]].xyz,
++			mesh->verts[mesh->indexes[1]].xyz, mesh->verts[mesh->indexes[2]].xyz);
++		VectorCopy(plane4, plane->normal);
++		plane->dist = plane4[3];
++		return;
++	}
+ 	case SF_POLY:
+ 		poly = (srfPoly_t *)surfType;
+ 		PlaneFromPoints( plane4, poly->verts[0].xyz, poly->verts[1].xyz, poly->verts[2].xyz );
+--- a/src/renderer/tr_surface.c
++++ b/src/renderer/tr_surface.c
+@@ -1660,6 +1660,35 @@
+ }
+ 
+ 
++/* Registered actor meshes have fewer than SHADER_MAX_VERTEXES vertices and
++ * SHADER_MAX_INDEXES indices per surface. Their skinned arrays belong to the
++ * queued SMP frame and have no static-model precalculated lighting. */
++static void RB_SurfaceCod1ActorGeometry(const srfCod1ActorGeometry_t *surface) {
++	int i, base;
++	RB_CHECKOVERFLOW(surface->numVerts, surface->numIndexes);
++	RB_Cod1TrackModelDiffuse(qfalse);
++	base = tess.numVertexes;
++	for (i = 0; i < surface->numIndexes; ++i)
++		tess.indexes[tess.numIndexes+i] = base + surface->indexes[i];
++	tess.numIndexes += surface->numIndexes;
++	for (i = 0; i < surface->numVerts; ++i) {
++		const c1aa14Vertex_t *vertex = surface->verts + i;
++		int dst = base + i;
++		memcpy(tess.xyz[dst], vertex->xyz, sizeof(vertex->xyz));
++		if (tess.shader->needsNormal)
++			memcpy(tess.normal[dst], vertex->normal, sizeof(vertex->normal));
++		memcpy(tess.texCoords[dst][0], vertex->uv, sizeof(vertex->uv));
++		memset(tess.texCoords[dst][1], 0, sizeof(tess.texCoords[dst][1]));
++		memset(tess.vertexColors[dst], 255, sizeof(tess.vertexColors[dst]));
++		if (tess.shader->cod1StaticModelSource) {
++			ri.Error(ERR_DROP,"R52: static triangle has no precalc input");
++			return;
++		}
++		tess.vertexDlightBits[dst] = 0;
++	}
++	tess.numVertexes += surface->numVerts;
++}
++
+ void( *rb_surfaceTable[SF_NUM_SURFACE_TYPES] ) ( void * ) = {
+ 	( void( * ) ( void* ) )RB_SurfaceBad,          // SF_BAD,
+ 	( void( * ) ( void* ) )RB_SurfaceSkip,         // SF_SKIP,
+@@ -1672,5 +1701,6 @@
+ 	( void( * ) ( void* ) )RB_SurfaceAnim,         // SF_MDS,
+ 	( void( * ) ( void* ) )RB_SurfaceFlare,        // SF_FLARE,
+ 	( void( * ) ( void* ) )RB_SurfaceEntity,       // SF_ENTITY
+-	( void( * ) ( void* ) )RB_SurfaceDisplayList   // SF_DISPLAY_LIST
++	( void( * ) ( void* ) )RB_SurfaceDisplayList,  // SF_DISPLAY_LIST
++	( void( * ) ( void* ) )RB_SurfaceCod1ActorGeometry
+ };

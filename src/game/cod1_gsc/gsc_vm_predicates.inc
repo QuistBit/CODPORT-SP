@@ -34,10 +34,10 @@ static int predicate_expression(GscRuntime *r,int descriptor,const Value *args,
     if(r->executing_task&&r->executing_task->status==TASK_DEAD)return 0;
     result.number=(float)(alive&&got);*out=result;return 1;
 }
-static int predicate_runtime_preflight(const GscProgram *g,
+static int predicate_runtime_preflight(const GscProgram *g,const GscPreflightRange *range,
     const GscEntityPredicateHost *host,char *error,size_t size) {
     int n;
-    for(n=0;n<g->expr_count;n++) {
+    for(n=range->expr_start;n<range->expr_end;n++) {
         const Expr *e=&g->expr[n];
         if(e->kind!=E_NATIVE_CALL||e->call_binding!=GSC_EXPR_TARGET_ENTITY_NATIVE)continue;
         if((e->target==ENTITY_GLOBAL_ISALIVE&&(!host||!host->isalive))||

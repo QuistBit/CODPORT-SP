@@ -1,0 +1,30 @@
+{
+  "platform": "MSVC x86 Windows /std:c11 /O2",
+  "sha256": {
+    "gsc_stack_storage_test.c": "b4c4ce6440ae1e426cf968ed4e3673b6489f1b2f44af21e76f44c15598fdaf1f",
+    "gsc_stack_value_test.c": "eb84b4378eb4db20b659220e72f4af4ff71b7a873f74394e363dc1b8bb243455",
+    "gsc_stack_frame_test.c": "a6b22850b21b0aeea133d2b7fab4f12eef1fba64a3157df079372944f594c926",
+    "gsc_stack_roots.inc": "fdba2ebd96fa8f5e89207ed216dd7dfe9405450f39e54b307e5090632b69672c",
+    "gsc_stack_compare.c": "77b55e125f6c90ef17f64f5e4158d6c69e45eebb335967e30c5de6bec7cc9d94",
+    "opt_r55c4_local_lookup_test.c": "39e39c190926d938b5a4a5921cd79ee0b90ef47e1c02a2ddf51405bb05e533c2",
+    "opt_r55c3a_cow_lookup_test.c": "74358922982180b8e4b59906e1131dee89b568e8be6dbe562c2f32b5a44d990d",
+    "opt_r55c3b_array_lookup_test.c": "fb52d61d60ba5835873fa99199c279e682c7f95507cec3e99f2303fb2cc9fefa"
+  },
+  "sealed": {
+    "compiler": "MSVC x86 /std:c11 /O2 /Gy; link /OPT:REF /STACK:8388608",
+    "inputs": {
+      "run_gsc_stack_value.py": "3bbbc3db9b30baa81489b15bf21ab45402cf105e504630cc44fb0a188c424259",
+      "run_gsc_stack_compare.py": "a9c62c8bb1b8206711128c9a2ea40c8bf8be128f9cced2ae5c36ea3dae918480",
+      "gsc_stack_compare.c": "77b55e125f6c90ef17f64f5e4158d6c69e45eebb335967e30c5de6bec7cc9d94",
+      "gsc_stack_roots.inc": "fdba2ebd96fa8f5e89207ed216dd7dfe9405450f39e54b307e5090632b69672c",
+      "gsc_stack_frame_test.c": "a6b22850b21b0aeea133d2b7fab4f12eef1fba64a3157df079372944f594c926",
+      "gsc_stack_value_test.c": "eb84b4378eb4db20b659220e72f4af4ff71b7a873f74394e363dc1b8bb243455",
+      "gsc_stack_storage_test.c": "b4c4ce6440ae1e426cf968ed4e3673b6489f1b2f44af21e76f44c15598fdaf1f",
+      "gsc_stack_literal_checks.inc": "d17f214bf826f0fcec13a60e1862645b012b5f3e70836e92e0fc8793760ae4b0"
+    },
+    "frozen_gsc_inputs_match_vm_benchmark": 309,
+    "native_game_sha256": "d46321dbcfbff32901e82ef91adf42088a1f93780c09a32cca964ec6988c60cb",
+    "source": "fresh test root with src pointing to the frozen stage5 production input",
+    "exit": 0
+  }
+}

@@ -1,0 +1,568 @@
+{
+  "events": 236783,
+  "qpc_hz": 10000000,
+  "thread_samples": 5745,
+  "mode": {
+    "stage": "native-client-accept-base",
+    "cap": 60,
+    "smoothing": 0,
+    "smp": 0,
+    "swap": 0,
+    "mode": "full",
+    "modules": {
+      "cgamex86.dll": "35efa289de46bcfef4ee0a2354ef1f86017ec932c1c6770ad70b280d54ab993a",
+      "qagamex86.dll": "bbc39cbc68bfe27ef3e6258b823f0b50433f92153494f2fcb85327a42ff2c9df",
+      "uix86.dll": "01a378eea8c6110bd8582611a32d82c3d01cc2dcfba81d791af00ee9091b66fd",
+      "WolfSP.exe": "656a42e5a65a31ab37e1fcd08846ac4cd0cd767f2111434bebd88115fd836591"
+    },
+    "startup": [
+      "<test_bin>/WolfSP.exe",
+      "+set",
+      "fs_basepath",
+      "<run>/profile",
+      "+set",
+      "fs_homepath",
+      "<run>/profile",
+      "+set",
+      "fs_cdpath",
+      "<retail_assets>",
+      "+set",
+      "fs_game",
+      "main",
+      "+set",
+      "r_fullscreen",
+      "0",
+      "+set",
+      "r_mode",
+      "3",
+      "+set",
+      "r_ignorehwgamma",
+      "1",
+      "+set",
+      "sys_cpuMHz",
+      "3000",
+      "+set",
+      "vm_game",
+      "0",
+      "+set",
+      "vm_cgame",
+      "0",
+      "+set",
+      "vm_ui",
+      "0",
+      "+set",
+      "com_introplayed",
+      "1",
+      "+set",
+      "com_maxfps",
+      "60",
+      "+set",
+      "r_smp",
+      "0",
+      "+set",
+      "r_swapInterval",
+      "0",
+      "+set",
+      "com_multithreading",
+      "1",
+      "+set",
+      "com_workerThreads",
+      "-1",
+      "+set",
+      "com_asyncLog",
+      "1",
+      "+set",
+      "sv_framerate_smoothing",
+      "0",
+      "+set",
+      "cl_freelook",
+      "1",
+      "+set",
+      "cg_cod1SharedDObjCompare",
+      "0",
+      "+set",
+      "r_cod1StaticLighting",
+      "1",
+      "+set",
+      "cg_footsteps",
+      "1",
+      "+set",
+      "r_cod1EfxShaders",
+      "1",
+      "+set",
+      "dmflags",
+      "0",
+      "+set",
+      "developer",
+      "1",
+      "+set",
+      "logfile",
+      "2",
+      "+set",
+      "g_cod1GscStackVm",
+      "1",
+      "+set",
+      "g_cod1FrameProfile",
+      "0",
+      "+set",
+      "sv_gscTickProfile",
+      "0",
+      "+spmap",
+      "training"
+    ]
+  },
+  "pid_samples": 166,
+  "to_M1": {
+    "trace_records": 236783,
+    "qpc_hz": 10000000,
+    "marker_qpc": [
+      2628450157100,
+      2629573142460
+    ],
+    "qpc": [
+      2628449744040,
+      2629573151620
+    ],
+    "logical_ms": [
+      15650,
+      127950
+    ],
+    "quantum_ms": 50,
+    "tick_service_ms": {
+      "n": 2247,
+      "mean": 9.79817854917668,
+      "p95": 17.601100000000002,
+      "p99": 23.1946,
+      "max": 33.2753,
+      "over2": 2216
+    },
+    "exclusive_ms": {
+      "game_frame_calls": {
+        "n": 2247,
+        "mean": 8.85878153093013,
+        "p95": 16.627000000000002,
+        "p99": 22.1751,
+        "max": 32.040800000000004,
+        "over2": 2188
+      },
+      "incoming_packets": {
+        "n": 2247,
+        "mean": 0.502913484646195,
+        "p95": 0.8053,
+        "p99": 1.1339000000000001,
+        "max": 1.8038,
+        "over2": 0
+      },
+      "other_server": {
+        "n": 2247,
+        "mean": 0.436483533600356,
+        "p95": 0.7309,
+        "p99": 1.1865,
+        "max": 1.9703000000000002,
+        "over2": 0
+      }
+    },
+    "longest_server_service_ms": 32.2882,
+    "main_runs_excluding_frame_cap_ms": {
+      "n": 6620,
+      "mean": 10.448052915407855,
+      "p95": 23.2952,
+      "p99": 29.6702,
+      "max": 155.1566,
+      "over2": 6619
+    },
+    "renderer_frame_ms": {
+      "n": 6618,
+      "mean": 16.971745391356905,
+      "p95": 30.279300000000003,
+      "p99": 36.4381,
+      "max": 163.8402,
+      "over2": 6618
+    },
+    "renderer_fps": 58.92145898613727,
+    "spawn_ms": 3677.8307,
+    "cadence": {
+      "completed_ticks": 2247,
+      "wall_seconds": 112.340758,
+      "completed_per_wall_second": 20.00164535119124,
+      "completion_spacing_ms": {
+        "n": 2247,
+        "mean": 49.99588696039164,
+        "p95": 64.2963,
+        "p99": 69.4336,
+        "max": 162.41310000000001
+      },
+      "continuous_server_over_60hz_frame": 123,
+      "active_ticks_over_logical_period": 0,
+      "server_entries_with_multiple_window_completions": 1,
+      "max_window_completions_per_entry": 3,
+      "renderer_intervals": 6618,
+      "renderer_intervals_over_60hz": 2530,
+      "renderer_intervals_over_two_60hz_periods": 135
+    },
+    "windows": {
+      "thread_samples": 1816,
+      "main_thread_cpu_percent_one_core": 93.054,
+      "main_thread_kernel_ms": 8343.75,
+      "main_thread_user_ms": 96171.875,
+      "main_thread_cycles": 294077978880,
+      "thread_first_last_ns": [
+        262844983375600,
+        262957300686000
+      ],
+      "gpu_poll_samples": 107,
+      "active_gpu_engines": {
+        "pid_327240_luid_0x00000000_0x0000AC4F_phys_0_eng_0_engtype_3D": {
+          "n": 107,
+          "mean_percent": 9.536,
+          "max_percent": 15.377
+        }
+      },
+      "process": {
+        "peak_working_set_mib": 660.67578125,
+        "peak_private_mib": 865.88671875,
+        "cpu_other_percent": 13.437543566150843,
+        "cpu_game_percent": 14.507528230865747
+      }
+    },
+    "slow_swaps_main_thread_samples": [
+      {
+        "swap_qpc": [
+          2629463445307,
+          2629465083709
+        ],
+        "wall_ms": 163.8402,
+        "enclosing_samples": {
+          "sample_qpc_ns": [
+            262946338655500,
+            262946561143000
+          ],
+          "thread_cpu_ms": 62.5,
+          "thread_cycles": 185032960
+        },
+        "inside_samples": null
+      },
+      {
+        "swap_qpc": [
+          2628930550179,
+          2628931166789
+        ],
+        "wall_ms": 61.661,
+        "enclosing_samples": {
+          "sample_qpc_ns": [
+            262893050822900,
+            262893175811800
+          ],
+          "thread_cpu_ms": 125.0,
+          "thread_cycles": 328667640
+        },
+        "inside_samples": null
+      },
+      {
+        "swap_qpc": [
+          2628827017448,
+          2628827613781
+        ],
+        "wall_ms": 59.6333,
+        "enclosing_samples": {
+          "sample_qpc_ns": [
+            262882649637700,
+            262882774708700
+          ],
+          "thread_cpu_ms": 109.375,
+          "thread_cycles": 322547400
+        },
+        "inside_samples": null
+      },
+      {
+        "swap_qpc": [
+          2628474503135,
+          2628475085354
+        ],
+        "wall_ms": 58.2219,
+        "enclosing_samples": {
+          "sample_qpc_ns": [
+            262847393284000,
+            262847517965300
+          ],
+          "thread_cpu_ms": 125.0,
+          "thread_cycles": 329040320
+        },
+        "inside_samples": null
+      },
+      {
+        "swap_qpc": [
+          2628733991838,
+          2628734562815
+        ],
+        "wall_ms": 57.0977,
+        "enclosing_samples": {
+          "sample_qpc_ns": [
+            262873345570000,
+            262873468701400
+          ],
+          "thread_cpu_ms": 46.875,
+          "thread_cycles": 300622560
+        },
+        "inside_samples": null
+      }
+    ]
+  },
+  "to_victory_ui": {
+    "bounds_qpc": [
+      2628449744040,
+      2631534926486
+    ],
+    "wgl_return_interval_ms": {
+      "n": 18832,
+      "mean": 16.38162,
+      "p50": 15.966,
+      "p95": 25.5769,
+      "p99": 32.5367,
+      "max": 163.8402,
+      "gt25": 1024,
+      "gt50": 13,
+      "returns_per_s": 61.044,
+      "gt2_panel_periods": 147,
+      "longest_qpc": [
+        2629463445307,
+        2629465083709
+      ]
+    },
+    "windows": {
+      "thread_samples": 4992,
+      "main_thread_cpu_percent_one_core": 93.222,
+      "main_thread_kernel_ms": 20140.625,
+      "main_thread_user_ms": 267437.5,
+      "main_thread_cycles": 804484508520,
+      "thread_first_last_ns": [
+        262844983375600,
+        263153471554200
+      ],
+      "gpu_poll_samples": 294,
+      "active_gpu_engines": {
+        "pid_327240_luid_0x00000000_0x0000AC4F_phys_0_eng_0_engtype_3D": {
+          "n": 294,
+          "mean_percent": 10.288,
+          "max_percent": 16.079
+        }
+      },
+      "process": {
+        "peak_working_set_mib": 666.20703125,
+        "peak_private_mib": 866.15625,
+        "cpu_other_percent": 12.166032953105196,
+        "cpu_game_percent": 13.70342205323194
+      }
+    },
+    "slow_swaps_main_thread_samples": [
+      {
+        "swap_qpc": [
+          2629463445307,
+          2629465083709
+        ],
+        "wall_ms": 163.8402,
+        "enclosing_samples": {
+          "sample_qpc_ns": [
+            262946338655500,
+            262946561143000
+          ],
+          "thread_cpu_ms": 62.5,
+          "thread_cycles": 185032960
+        },
+        "inside_samples": null
+      },
+      {
+        "swap_qpc": [
+          2628930550179,
+          2628931166789
+        ],
+        "wall_ms": 61.661,
+        "enclosing_samples": {
+          "sample_qpc_ns": [
+            262893050822900,
+            262893175811800
+          ],
+          "thread_cpu_ms": 125.0,
+          "thread_cycles": 328667640
+        },
+        "inside_samples": null
+      },
+      {
+        "swap_qpc": [
+          2628827017448,
+          2628827613781
+        ],
+        "wall_ms": 59.6333,
+        "enclosing_samples": {
+          "sample_qpc_ns": [
+            262882649637700,
+            262882774708700
+          ],
+          "thread_cpu_ms": 109.375,
+          "thread_cycles": 322547400
+        },
+        "inside_samples": null
+      },
+      {
+        "swap_qpc": [
+          2630692335128,
+          2630692925441
+        ],
+        "wall_ms": 59.0313,
+        "enclosing_samples": {
+          "sample_qpc_ns": [
+            263069213814500,
+            263069338743700
+          ],
+          "thread_cpu_ms": 78.125,
+          "thread_cycles": 180538400
+        },
+        "inside_samples": null
+      },
+      {
+        "swap_qpc": [
+          2628474503135,
+          2628475085354
+        ],
+        "wall_ms": 58.2219,
+        "enclosing_samples": {
+          "sample_qpc_ns": [
+            262847393284000,
+            262847517965300
+          ],
+          "thread_cpu_ms": 125.0,
+          "thread_cycles": 329040320
+        },
+        "inside_samples": null
+      }
+    ]
+  },
+  "lifecycle": {
+    "ordered": [
+      [
+        583,
+        "Server: training"
+      ],
+      [
+        8462,
+        "Cvar_Set2: cl_paused 1"
+      ],
+      [
+        8909,
+        "Cvar_Set2: ui_notebookCurrentPage 0"
+      ],
+      [
+        8911,
+        "Cvar_Set2: cl_paused 0"
+      ],
+      [
+        9058,
+        "z:        here."
+      ],
+      [
+        11622,
+        "z:        got2carbine"
+      ],
+      [
+        13756,
+        "[R229] ORIGINAL_VICTORY_SCREEN_REQUESTED"
+      ],
+      [
+        13757,
+        "serverCommand: 750 : openvictoryscreen"
+      ],
+      [
+        13759,
+        "Cvar_Set2: cl_paused 1"
+      ],
+      [
+        13768,
+        "Wrote screenshots/r58_victory.jpg"
+      ],
+      [
+        13769,
+        "Cvar_Set2: cl_paused 0"
+      ],
+      [
+        13772,
+        "[R229] ORIGINAL_NEXT_MAP_QUEUED us_intro"
+      ],
+      [
+        13788,
+        "Server: us_intro"
+      ],
+      [
+        19775,
+        "Cvar_Set2: cl_paused 1"
+      ],
+      [
+        19861,
+        "Cvar_Set2: ui_notebookCurrentPage 0"
+      ],
+      [
+        19863,
+        "Cvar_Set2: cl_paused 0"
+      ],
+      [
+        19878,
+        "[R194] SOUND_SENT alias=us_introbrief_foley1 path=sound/voiceovers/us/intro/Intro_Brief_Foley_01.wav owner=0"
+      ],
+      [
+        19885,
+        "clientCommand: Player : 88 : c1d 1 0000000000000002 0000000000000001 00000000 00000001 0000000000000002 0000072b"
+      ]
+    ],
+    "actions": [
+      "original diary",
+      "visible first diary page",
+      "Foley briefing",
+      "five signs",
+      "compass objective published",
+      "foley_move11",
+      "foley_obstacle03",
+      "jumped barrier on foot -4078",
+      "jumped barrier on foot -4228",
+      "jumped barrier on foot -4420",
+      "foley_obstacle04",
+      "foley_obstacle08",
+      "foley_obstacle09",
+      "first M1 confirmed by original script",
+      "first M1 picked up on foot using activate",
+      "second M1 confirmed by original script",
+      "Moody gave the next range instruction",
+      "ordinary obstacle course on foot without teleport or added holds",
+      "carbine1 from the firing line",
+      "carbine2 from the firing line",
+      "entered rifle range on foot",
+      "Springfield collected on foot",
+      "sniper1 from rifle fire",
+      "sniper2 from rifle fire",
+      "Thompson collected on foot",
+      "ten Thompson hits from firing line",
+      "equipped retained Springfield",
+      "Springfield follow-up on foot",
+      "rack grenade collected on foot",
+      "physical grenade target 1",
+      "physical grenade target 2",
+      "physical grenade target 3",
+      "walked through first aid gate",
+      "charge station on foot",
+      "table charge on foot",
+      "original planting instruction",
+      "wall accepted charge on foot",
+      "wall breached on foot",
+      "Moody dismissal",
+      "normal Training victory UI",
+      "victory frame rendered",
+      "us_intro server and script",
+      "us_intro connected client",
+      "stock briefing diary ready for input",
+      "Foley started the stock us_intro briefing",
+      "client acknowledged the first briefing voice",
+      "us_intro server",
+      "us_intro script and connected client",
+      "us_intro client produced a frame",
+      "count of distinct grenade pickup notifications 5"
+    ]
+  }
+}

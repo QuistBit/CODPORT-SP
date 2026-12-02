@@ -1,0 +1,410 @@
+{
+  "raw_rows": 58728,
+  "qpc_frequency": 10000000,
+  "intervals": {
+    "through_m1": {
+      "selected_frames": 1051,
+      "sum_self_qpc": 1163274,
+      "root_union_qpc": 1163274,
+      "categories": {
+        "engine_put_query_or_reuse": {
+          "code": 50,
+          "calls": 11003,
+          "self_qpc": 74819,
+          "mean_self_ms_per_frame": 0.007119,
+          "p95_self_ms_per_frame": 0.0257,
+          "mean_inclusive_ms_per_frame": 0.007119,
+          "self_qpc_by_wire_version": {
+            "2": 7864,
+            "25": 1371,
+            "29": 65584
+          }
+        },
+        "engine_put_with_clock_rows": {
+          "code": 51,
+          "calls": 4073,
+          "self_qpc": 48719,
+          "mean_self_ms_per_frame": 0.004635,
+          "p95_self_ms_per_frame": 0.0153,
+          "mean_inclusive_ms_per_frame": 0.004635,
+          "self_qpc_by_wire_version": {
+            "2": 8081,
+            "25": 1768,
+            "29": 38870
+          }
+        },
+        "game_shared_publication_transfer": {
+          "code": 52,
+          "calls": 387,
+          "self_qpc": 88558,
+          "mean_self_ms_per_frame": 0.008426,
+          "p95_self_ms_per_frame": 0.0325,
+          "mean_inclusive_ms_per_frame": 0.01775,
+          "self_qpc_by_wire_version": {
+            "-1": 88558
+          }
+        },
+        "game_shared_publication_alias": {
+          "code": 53,
+          "calls": 662,
+          "self_qpc": 89617,
+          "mean_self_ms_per_frame": 0.008527,
+          "p95_self_ms_per_frame": 0.024,
+          "mean_inclusive_ms_per_frame": 0.014949,
+          "self_qpc_by_wire_version": {
+            "-1": 89617
+          }
+        },
+        "game_mounted_or_detached_publish": {
+          "code": 54,
+          "calls": 999,
+          "self_qpc": 15861,
+          "mean_self_ms_per_frame": 0.001509,
+          "p95_self_ms_per_frame": 0.0023,
+          "mean_inclusive_ms_per_frame": 0.005509,
+          "self_qpc_by_wire_version": {
+            "2": 15861
+          }
+        },
+        "game_mg_commit": {
+          "code": 55,
+          "calls": 999,
+          "self_qpc": 12773,
+          "mean_self_ms_per_frame": 0.001215,
+          "p95_self_ms_per_frame": 0.0016,
+          "mean_inclusive_ms_per_frame": 0.004,
+          "self_qpc_by_wire_version": {
+            "2": 12773
+          }
+        },
+        "game_body_only_publish": {
+          "code": 56,
+          "calls": 0,
+          "self_qpc": 0,
+          "mean_self_ms_per_frame": 0.0,
+          "p95_self_ms_per_frame": 0.0,
+          "mean_inclusive_ms_per_frame": 0.0,
+          "self_qpc_by_wire_version": {}
+        },
+        "game_mg_build_numeric_rows": {
+          "code": 57,
+          "calls": 370,
+          "self_qpc": 13318,
+          "mean_self_ms_per_frame": 0.001267,
+          "p95_self_ms_per_frame": 0.0043,
+          "mean_inclusive_ms_per_frame": 0.001267,
+          "self_qpc_by_wire_version": {
+            "2": 13318
+          }
+        },
+        "cgame_mounted_or_detached_render": {
+          "code": 58,
+          "calls": 960,
+          "self_qpc": 10723,
+          "mean_self_ms_per_frame": 0.00102,
+          "p95_self_ms_per_frame": 0.0021,
+          "mean_inclusive_ms_per_frame": 0.060616,
+          "self_qpc_by_wire_version": {
+            "2": 10723
+          }
+        },
+        "cgame_mounted_or_detached_endpoint": {
+          "code": 59,
+          "calls": 0,
+          "self_qpc": 0,
+          "mean_self_ms_per_frame": 0.0,
+          "p95_self_ms_per_frame": 0.0,
+          "mean_inclusive_ms_per_frame": 0.0,
+          "self_qpc_by_wire_version": {}
+        },
+        "cgame_mounted_or_detached_client_pose": {
+          "code": 60,
+          "calls": 960,
+          "self_qpc": 626354,
+          "mean_self_ms_per_frame": 0.059596,
+          "p95_self_ms_per_frame": 0.0889,
+          "mean_inclusive_ms_per_frame": 0.059596,
+          "self_qpc_by_wire_version": {
+            "2": 626354
+          }
+        },
+        "cgame_mounted_or_detached_server_pose": {
+          "code": 61,
+          "calls": 0,
+          "self_qpc": 0,
+          "mean_self_ms_per_frame": 0.0,
+          "p95_self_ms_per_frame": 0.0,
+          "mean_inclusive_ms_per_frame": 0.0,
+          "self_qpc_by_wire_version": {}
+        },
+        "cgame_ordinary_unmounted_render": {
+          "code": 62,
+          "calls": 0,
+          "self_qpc": 0,
+          "mean_self_ms_per_frame": 0.0,
+          "p95_self_ms_per_frame": 0.0,
+          "mean_inclusive_ms_per_frame": 0.0,
+          "self_qpc_by_wire_version": {}
+        },
+        "cgame_ordinary_unmounted_client_pose": {
+          "code": 63,
+          "calls": 0,
+          "self_qpc": 0,
+          "mean_self_ms_per_frame": 0.0,
+          "p95_self_ms_per_frame": 0.0,
+          "mean_inclusive_ms_per_frame": 0.0,
+          "self_qpc_by_wire_version": {}
+        },
+        "cgame_ordinary_unmounted_server_pose": {
+          "code": 64,
+          "calls": 0,
+          "self_qpc": 0,
+          "mean_self_ms_per_frame": 0.0,
+          "p95_self_ms_per_frame": 0.0,
+          "mean_inclusive_ms_per_frame": 0.0,
+          "self_qpc_by_wire_version": {}
+        },
+        "cgame_body_only_render": {
+          "code": 65,
+          "calls": 0,
+          "self_qpc": 0,
+          "mean_self_ms_per_frame": 0.0,
+          "p95_self_ms_per_frame": 0.0,
+          "mean_inclusive_ms_per_frame": 0.0,
+          "self_qpc_by_wire_version": {}
+        },
+        "cgame_body_only_client_pose": {
+          "code": 66,
+          "calls": 0,
+          "self_qpc": 0,
+          "mean_self_ms_per_frame": 0.0,
+          "p95_self_ms_per_frame": 0.0,
+          "mean_inclusive_ms_per_frame": 0.0,
+          "self_qpc_by_wire_version": {}
+        },
+        "cgame_body_only_server_pose": {
+          "code": 67,
+          "calls": 0,
+          "self_qpc": 0,
+          "mean_self_ms_per_frame": 0.0,
+          "p95_self_ms_per_frame": 0.0,
+          "mean_inclusive_ms_per_frame": 0.0,
+          "self_qpc_by_wire_version": {}
+        },
+        "host_vm_game_publish": {
+          "code": 91,
+          "calls": 1049,
+          "self_qpc": 182532,
+          "mean_self_ms_per_frame": 0.017367,
+          "p95_self_ms_per_frame": 0.0519,
+          "mean_inclusive_ms_per_frame": 0.050066,
+          "self_qpc_by_wire_version": {
+            "-1": 182532
+          }
+        }
+      }
+    },
+    "full_interval": {
+      "selected_frames": 2974,
+      "sum_self_qpc": 1397123,
+      "root_union_qpc": 1397123,
+      "categories": {
+        "engine_put_query_or_reuse": {
+          "code": 50,
+          "calls": 12925,
+          "self_qpc": 96221,
+          "mean_self_ms_per_frame": 0.003235,
+          "p95_self_ms_per_frame": 0.0132,
+          "mean_inclusive_ms_per_frame": 0.003235,
+          "self_qpc_by_wire_version": {
+            "2": 7864,
+            "25": 1371,
+            "29": 86986
+          }
+        },
+        "engine_put_with_clock_rows": {
+          "code": 51,
+          "calls": 4722,
+          "self_qpc": 62886,
+          "mean_self_ms_per_frame": 0.002115,
+          "p95_self_ms_per_frame": 0.012,
+          "mean_inclusive_ms_per_frame": 0.002115,
+          "self_qpc_by_wire_version": {
+            "2": 8081,
+            "25": 1768,
+            "29": 53037
+          }
+        },
+        "game_shared_publication_transfer": {
+          "code": 52,
+          "calls": 1036,
+          "self_qpc": 143884,
+          "mean_self_ms_per_frame": 0.004838,
+          "p95_self_ms_per_frame": 0.0215,
+          "mean_inclusive_ms_per_frame": 0.008842,
+          "self_qpc_by_wire_version": {
+            "-1": 143884
+          }
+        },
+        "game_shared_publication_alias": {
+          "code": 53,
+          "calls": 1935,
+          "self_qpc": 190970,
+          "mean_self_ms_per_frame": 0.006421,
+          "p95_self_ms_per_frame": 0.0178,
+          "mean_inclusive_ms_per_frame": 0.009178,
+          "self_qpc_by_wire_version": {
+            "-1": 190970
+          }
+        },
+        "game_mounted_or_detached_publish": {
+          "code": 54,
+          "calls": 999,
+          "self_qpc": 15861,
+          "mean_self_ms_per_frame": 0.000533,
+          "p95_self_ms_per_frame": 0.0019,
+          "mean_inclusive_ms_per_frame": 0.001947,
+          "self_qpc_by_wire_version": {
+            "2": 15861
+          }
+        },
+        "game_mg_commit": {
+          "code": 55,
+          "calls": 999,
+          "self_qpc": 12773,
+          "mean_self_ms_per_frame": 0.000429,
+          "p95_self_ms_per_frame": 0.0013,
+          "mean_inclusive_ms_per_frame": 0.001413,
+          "self_qpc_by_wire_version": {
+            "2": 12773
+          }
+        },
+        "game_body_only_publish": {
+          "code": 56,
+          "calls": 0,
+          "self_qpc": 0,
+          "mean_self_ms_per_frame": 0.0,
+          "p95_self_ms_per_frame": 0.0,
+          "mean_inclusive_ms_per_frame": 0.0,
+          "self_qpc_by_wire_version": {}
+        },
+        "game_mg_build_numeric_rows": {
+          "code": 57,
+          "calls": 370,
+          "self_qpc": 13318,
+          "mean_self_ms_per_frame": 0.000448,
+          "p95_self_ms_per_frame": 0.0036,
+          "mean_inclusive_ms_per_frame": 0.000448,
+          "self_qpc_by_wire_version": {
+            "2": 13318
+          }
+        },
+        "cgame_mounted_or_detached_render": {
+          "code": 58,
+          "calls": 960,
+          "self_qpc": 10723,
+          "mean_self_ms_per_frame": 0.000361,
+          "p95_self_ms_per_frame": 0.0013,
+          "mean_inclusive_ms_per_frame": 0.021422,
+          "self_qpc_by_wire_version": {
+            "2": 10723
+          }
+        },
+        "cgame_mounted_or_detached_endpoint": {
+          "code": 59,
+          "calls": 0,
+          "self_qpc": 0,
+          "mean_self_ms_per_frame": 0.0,
+          "p95_self_ms_per_frame": 0.0,
+          "mean_inclusive_ms_per_frame": 0.0,
+          "self_qpc_by_wire_version": {}
+        },
+        "cgame_mounted_or_detached_client_pose": {
+          "code": 60,
+          "calls": 960,
+          "self_qpc": 626354,
+          "mean_self_ms_per_frame": 0.021061,
+          "p95_self_ms_per_frame": 0.0689,
+          "mean_inclusive_ms_per_frame": 0.021061,
+          "self_qpc_by_wire_version": {
+            "2": 626354
+          }
+        },
+        "cgame_mounted_or_detached_server_pose": {
+          "code": 61,
+          "calls": 0,
+          "self_qpc": 0,
+          "mean_self_ms_per_frame": 0.0,
+          "p95_self_ms_per_frame": 0.0,
+          "mean_inclusive_ms_per_frame": 0.0,
+          "self_qpc_by_wire_version": {}
+        },
+        "cgame_ordinary_unmounted_render": {
+          "code": 62,
+          "calls": 0,
+          "self_qpc": 0,
+          "mean_self_ms_per_frame": 0.0,
+          "p95_self_ms_per_frame": 0.0,
+          "mean_inclusive_ms_per_frame": 0.0,
+          "self_qpc_by_wire_version": {}
+        },
+        "cgame_ordinary_unmounted_client_pose": {
+          "code": 63,
+          "calls": 0,
+          "self_qpc": 0,
+          "mean_self_ms_per_frame": 0.0,
+          "p95_self_ms_per_frame": 0.0,
+          "mean_inclusive_ms_per_frame": 0.0,
+          "self_qpc_by_wire_version": {}
+        },
+        "cgame_ordinary_unmounted_server_pose": {
+          "code": 64,
+          "calls": 0,
+          "self_qpc": 0,
+          "mean_self_ms_per_frame": 0.0,
+          "p95_self_ms_per_frame": 0.0,
+          "mean_inclusive_ms_per_frame": 0.0,
+          "self_qpc_by_wire_version": {}
+        },
+        "cgame_body_only_render": {
+          "code": 65,
+          "calls": 0,
+          "self_qpc": 0,
+          "mean_self_ms_per_frame": 0.0,
+          "p95_self_ms_per_frame": 0.0,
+          "mean_inclusive_ms_per_frame": 0.0,
+          "self_qpc_by_wire_version": {}
+        },
+        "cgame_body_only_client_pose": {
+          "code": 66,
+          "calls": 0,
+          "self_qpc": 0,
+          "mean_self_ms_per_frame": 0.0,
+          "p95_self_ms_per_frame": 0.0,
+          "mean_inclusive_ms_per_frame": 0.0,
+          "self_qpc_by_wire_version": {}
+        },
+        "cgame_body_only_server_pose": {
+          "code": 67,
+          "calls": 0,
+          "self_qpc": 0,
+          "mean_self_ms_per_frame": 0.0,
+          "p95_self_ms_per_frame": 0.0,
+          "mean_inclusive_ms_per_frame": 0.0,
+          "self_qpc_by_wire_version": {}
+        },
+        "host_vm_game_publish": {
+          "code": 91,
+          "calls": 2971,
+          "self_qpc": 224133,
+          "mean_self_ms_per_frame": 0.007536,
+          "p95_self_ms_per_frame": 0.0439,
+          "mean_inclusive_ms_per_frame": 0.025556,
+          "self_qpc_by_wire_version": {
+            "-1": 224133
+          }
+        }
+      }
+    }
+  }
+}

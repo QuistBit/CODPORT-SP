@@ -1,0 +1,39 @@
+{
+  "architecture": "Windows x86",
+  "stock_builder": "python tools/build_windows.py --output <fresh directory>",
+  "verified_sources": {
+    "src/game/g_main.c": "90a143ac8a8eb67c8ae5bc90e7b9a4b43eba6484159e1f269430f7fa6089144b",
+    "src/game/g_public.h": "14d993aa549c626636e1ab7f3f25941db511b251365a87bda7828f6a49bfbe7f",
+    "src/server/sv_main.c": "ee95e1fed0cb3699a46d52e708de506c1c67ab78946d60c2fe37de0434a61e1f",
+    "src/server/sv_snapshot.c": "325bb9f4bed9d6ce5a17a8d7eac1f04ab5d07ac6c1238b17937780c3ccd60614",
+    "src/server/sv_game.c": "ba7b2cfe280ab5a1e801b29435e431ff3472d55fbc77b7eb1fcb6199fdb36c33",
+    "src/server/sv_ccmds.c": "0e054fb4bd86d81a5fd18d6800b0ffa982402679ee52e21182ed189d39042f75",
+    "src/server/sv_tick_profile.inc": "b6ed7e4cfda8fb1e6642cf51e8ef174b04a0cd86c39d30e7cb0c32637d142f4f",
+    "src/server/sv_cod1_frame_work.inc": "cec48d8bc5997a10264bfe7ecabb3b1e2da2683772a0d5ca9f41df05aa832cde",
+    "src/client/cl_main.c": "8e22417300a39ce013ee5812b455e2a11804061ac0aed53c1b43e6fe32751f30",
+    "src/qcommon/common.c": "50bb4d0d61df03ffe89d64267ee3c82ea70d6f6d709bdb05c26e9b9203ec8681",
+    "src/qcommon/qcommon.h": "a3d763d9959f334802cb3b0326b6b78cded616008d6a3de24a7736a4f187c5a2"
+  },
+  "builder_SHA256": "bfe8bc02318ea3ddeffa8dfedd46e362c14776ff8928c4a803ea75222c45248e",
+  "full_source_manifest_SHA256": "d923cbffded66e91c711140154895946f62aa1f6c0d5a64bdb2fb389356de72f",
+  "products": {
+    "cgamex86.dll": "7f17ef8b4f9cb2a74addfc979a1b5a2aad29d0b232963e4a181d857a1571ffe4",
+    "qagamex86.dll": "73bd149e56a28e74092ad7ce56dc6f59df80cdbed1e3330ee2a3e41a538a757d",
+    "uix86.dll": "a1622fae7a5fc2af90e606180b45ac7b61b4162af51c35ed001784976474e836",
+    "WolfSP.exe": "4b1d20afa3ce18b4d3b46a43ba8e698b7ca459450404f0392595d3a22408f5eb"
+  },
+  "previous_commit": "354847058b5f8c1bb224078e72fcc9602ac9f28f",
+  "verified_sources_canonical_lf": {
+    "src/game/g_main.c": "d450d88e5860f122770e6489c5f84d8884b7149bfdbc3e21fac6de70e084971e",
+    "src/game/g_public.h": "f62f7e16f9c9b0c42cf1b5f81d4890099f3acefea65594a1b54b7510457b090f",
+    "src/server/sv_main.c": "be916b014ba7b60a5efdc7726c3b1dd0d0c4e33c76014dda7f3b8bbfd213ae2f",
+    "src/server/sv_snapshot.c": "83086c3275e6e89bce5056bb351ff635fa15235fe39d4d1a7b4ec00e8d2efed0",
+    "src/server/sv_game.c": "d40f5b2c57daa3282ee78d4fc16b21c5f34a29a8ecc60f6fc5c8c220ea6037cf",
+    "src/server/sv_ccmds.c": "0e054fb4bd86d81a5fd18d6800b0ffa982402679ee52e21182ed189d39042f75",
+    "src/server/sv_tick_profile.inc": "f92e98d62db5235feeb7f344708596895a77acec652d8caac206c9f29a38972a",
+    "src/server/sv_cod1_frame_work.inc": "a22f2970bc2b6226f43ccaef562ab4fb5a618ba7782734ecf0b8ccdb7e8a635b",
+    "src/client/cl_main.c": "f19ed036732630b8c398fb00d5cd022f5b0aea9bfb37d2dcfafa6cf0df7a68f1",
+    "src/qcommon/common.c": "b085e6906d9e3a6aa17081a473b90f939dd4215348364f942d445e87239d6a1d",
+    "src/qcommon/qcommon.h": "53f16acaf2c85989e6fb103b1d7dc0a0bbe43df5d99e7b2b23b502f0d91b33d4"
+  }
+}

@@ -28,6 +28,12 @@ If you have questions concerning this license or the applicable additional terms
 
 
 #include "server.h"
+#include "sv_cod1_local_clock_api.h"
+/* This unit also builds against the historical snapshot wire layout. */
+qboolean SV_FrameSlicePending(void);
+void SV_FinishFrameSlice(void);
+
+#include "sv_cod1_shared_api.h"
 #include "../game/bg_cod1_lean.h"
 
 
@@ -773,14 +779,14 @@ Also called by SV_FinalMessage
 
 =======================
 */
-void SV_SendClientSnapshot( client_t *client ) {
+static qboolean SV_TrySendClientSnapshot( client_t *client ) {
 	byte msg_buf[SV_MESSAGE_BUFFER_SIZE];
 	msg_t msg;
 	svDownloadSend_t downloadSend;
 
 	//RF, AI don't need snapshots built
 	if ( client->gentity && client->gentity->r.svFlags & SVF_CASTAI ) {
-		return;
+		return qfalse;
 	}
 
 	// build the snapshot
@@ -789,7 +795,7 @@ void SV_SendClientSnapshot( client_t *client ) {
 	// bots need to have their snapshots build, but
 	// the query them directly without needing to be sent
 	if ( client->gentity && client->gentity->r.svFlags & SVF_BOT ) {
-		return;
+		return qfalse;
 	}
 
 	MSG_Init( &msg, msg_buf, MAX_MSGLEN );
@@ -811,7 +817,7 @@ void SV_SendClientSnapshot( client_t *client ) {
 	 * cleared packet, an omitted command tail, or a synthetic snapshot. */
 	if ( !SV_MessageFitsWithEOF( &msg ) ) {
 		SV_SendMessageToClient( &msg, client );
-		return;
+		return qfalse;
 	}
 
 	SV_WriteDownloadToClient( client, &msg, &downloadSend );
@@ -821,16 +827,37 @@ void SV_SendClientSnapshot( client_t *client ) {
 		client->downloadXmitBlock = downloadSend.xmitBlock;
 		client->downloadSendTime = downloadSend.sendTime;
 		if ( downloadSend.clearName ) *client->downloadName = 0;
+		return qtrue;
 	}
+	return qfalse;
 }
 
+
+void SV_SendClientSnapshot( client_t *client ) {
+    if (SV_FrameSlicePending()) {
+        /* Only the terminal shutdown/pure-rejection paths use this immediate
+         * send. A new snapshot would stamp a future pose with the last
+         * published server time. The closing packet only needs its commands. */
+        byte bytes[SV_MESSAGE_BUFFER_SIZE];
+        msg_t msg;
+        SV_FinishFrameSlice();
+        MSG_Init(&msg, bytes, MAX_MSGLEN);
+        msg.allowoverflow = qtrue;
+        MSG_WriteLong(&msg, client->lastClientCommand);
+        SV_UpdateServerCommandsToClient(client, &msg);
+        SV_SendMessageToClient(&msg, client);
+        return;
+    }
+    (void)SV_TrySendClientSnapshot( client );
+}
 
 /*
 =======================
 SV_SendClientMessages
 =======================
 */
-void SV_SendClientMessages( void ) {
+qboolean SV_SendClientMessagesForPublish(qboolean capture) {
+	qboolean localSnapshot = qfalse;
 	int i;
 	client_t    *c;
 
@@ -854,7 +881,24 @@ void SV_SendClientMessages( void ) {
 		}
 
 		// generate and send a new message
-		SV_SendClientSnapshot( c );
+		{
+			/* A fragmented transmit can retain outgoingSequence until its last fragment. */
+			int message = c->netchan.outgoingSequence;
+			if ( SV_TrySendClientSnapshot( c ) && i == 0 && c->state == CS_ACTIVE &&
+			     c->netchan.remoteAddress.type == NA_LOOPBACK ) {
+				localSnapshot = qtrue;
+				SV_LocalClockSigned(message, c->frames[message & PACKET_MASK].ps.commandTime);
+				if (capture) SV_C1SP_Begin(message, svs.time, &c->frames[message & PACKET_MASK]);
+			}
+		}
 	}
+	return localSnapshot;
 }
 
+qboolean SV_SendClientMessagesWithResult(void) {
+    return SV_SendClientMessagesForPublish(qfalse);
+}
+
+void SV_SendClientMessages( void ) {
+    (void)SV_SendClientMessagesWithResult();
+}

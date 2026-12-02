@@ -61,12 +61,6 @@ int SV_Cod1DObjQuery(const cod1DObjQuery_t *request, cod1DObjQueryResult_t *out)
 /* R129 copied topology export. All checks precede the sole output commit;
  * this interval has no allocator, FS call or external callback. The caller
  * receives source topology associations, not borrowed pointers or a pose. */
-static int CD_ExportOverlap(const void *a, size_t an, const void *b, size_t bn) {
-    uintptr_t ap = (uintptr_t)a, bp = (uintptr_t)b;
-    if (!a || !b || !an || !bn) return 0;
-    return ap <= bp ? bp - ap < an : ap - bp < bn;
-}
-
 static int CD_ExportAliased(const cod1DObjExportRequest_t *request,
                            const cod1DObjExportResult_t *out) {
     unsigned int i;

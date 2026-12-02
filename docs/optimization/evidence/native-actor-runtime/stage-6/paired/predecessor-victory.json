@@ -1,0 +1,86 @@
+{
+  "source_log_sha256": "7bcb47af74b6378a156f95af0d751db37e53b278552deb56a0eb88c55e773d3a",
+  "events": [
+    {
+      "line": 35450,
+      "preceding_tick": 317450,
+      "event": "[R229] ORIGINAL_VICTORY_SCREEN_REQUESTED"
+    },
+    {
+      "line": 35452,
+      "preceding_tick": 317500,
+      "event": "serverCommand: 779 : openvictoryscreen"
+    },
+    {
+      "line": 35454,
+      "preceding_tick": 317500,
+      "event": "Cvar_Set2: cl_paused 1"
+    },
+    {
+      "line": 35464,
+      "preceding_tick": 317500,
+      "event": "Wrote screenshots/r58_victory.jpg"
+    },
+    {
+      "line": 35465,
+      "preceding_tick": 317500,
+      "event": "Cvar_Set2: cl_paused 0"
+    },
+    {
+      "line": 35474,
+      "preceding_tick": 317550,
+      "event": "[R229] ORIGINAL_NEXT_MAP_QUEUED us_intro"
+    },
+    {
+      "line": 35492,
+      "preceding_tick": 317600,
+      "event": "Server: us_intro"
+    },
+    {
+      "line": 41446,
+      "preceding_tick": 318200,
+      "event": "Going from CS_PRIMED to CS_ACTIVE for Player"
+    },
+    {
+      "line": 41452,
+      "preceding_tick": 318200,
+      "event": "[GSC R77] started at game time 318250ms"
+    },
+    {
+      "line": 41514,
+      "preceding_tick": 318600,
+      "event": "Cvar_Set2: cl_paused 1"
+    },
+    {
+      "line": 41602,
+      "preceding_tick": 318600,
+      "event": "Cvar_Set2: cl_paused 0"
+    },
+    {
+      "line": 41646,
+      "preceding_tick": 319200,
+      "event": "[R194] SOUND_SENT alias=us_introbrief_foley1 path=sound/voiceovers/us/intro/Intro_Brief_Foley_01.wav owner=0"
+    }
+  ],
+  "physical_input": [],
+  "image_evidence": {
+    "r58_victory.jpg": {
+      "sha256": "fbdba07a347f6dad7d3b96323bb44d69b2e0af0ab5625803d890e7204632151c",
+      "size": [
+        640,
+        480
+      ],
+      "bytes": 50134,
+      "luma_stddev": 45.499
+    },
+    "r58_us_intro.jpg": {
+      "sha256": "955299a5a9c3f1bf5f1489f847a8c42eb141ac6154459360de308d06447e62cc",
+      "size": [
+        640,
+        480
+      ],
+      "bytes": 141028,
+      "luma_stddev": 58.56
+    }
+  }
+}

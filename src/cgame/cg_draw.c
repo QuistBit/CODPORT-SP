@@ -2543,6 +2543,7 @@ void CG_Fade( int r, int g, int b, int a, int time, int duration ) {
 	cgs.scrFadeAlpha = (float)a / 255.0f;
 	cgs.scrFadeStartTime = time;
 	cgs.scrFadeDuration = duration;
+	cgs.scrFadeIsPregame = qfalse;
 
 	if ( cgs.scrFadeStartTime + cgs.scrFadeDuration <= cg.time ) {
 		cgs.scrFadeAlphaCurrent = cgs.scrFadeAlpha;

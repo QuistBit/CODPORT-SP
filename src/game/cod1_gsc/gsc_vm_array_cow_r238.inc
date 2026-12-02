@@ -25,7 +25,10 @@ typedef struct {
  int arrays,entries;
  ArrayContainer containers[GSC_ARRAY_CONTAINER_CAPACITY];
  ArrayEntry members[GSC_ARRAY_ENTRY_CAPACITY];
+ int lookup_entries;
+ uint16_t lookup_head[GSC_ARRAY_CONTAINER_CAPACITY],lookup_tail[GSC_ARRAY_CONTAINER_CAPACITY],lookup_next[GSC_ARRAY_ENTRY_CAPACITY];
 } R238ArrayStage;
+_Static_assert(GSC_ARRAY_ENTRY_CAPACITY<=UINT16_MAX,"COW owner directory uses one-based uint16 slots");
 static int r238_array_value_valid(const GscRuntime*r,const Value*v){
  return r&&v&&v->kind==V_ARRAY&&r238_array_reference_valid(r,v->array,v->object_token);
 }
@@ -62,8 +65,19 @@ static int r238_cow_captured_ancestors(GscRuntime*r,const Task*task,const ArrayL
 /* Refcounts concern reachable owning values, not garbage still present in the
  * bounded arena. The current indexed-lvalue captures borrow their destination;
  * they are retained for GC, but are not extra native value copies. */
+typedef struct { ArrayCollection *graph; int *refs; } R238TaskRefs;
+static int r238_count_task_handle(GscRuntime*r,uint32_t*id,const uint64_t*token,void*context){
+ R238TaskRefs *counts=context;
+ if(counts->graph){
+  array_collect_reference(r,counts->graph,id,token);
+  if(counts->graph->failed)return 0;
+ }else if(!r238_array_reference_valid(r,*id,*token))return 0;
+ if(counts->refs[*id-1]<2)counts->refs[*id-1]++;
+ return 1;
+}
 static int r238_cow_references_reference(GscRuntime*r,const ArrayLvalue*path,int*refs,int line){
  ArrayCollection c;int n,k,f,j;Task*t;ResultsTask*s;
+ R238TaskRefs task_refs={NULL,refs};
  int first[GSC_ARRAY_CONTAINER_CAPACITY],last[GSC_ARRAY_CONTAINER_CAPACITY],next[GSC_ARRAY_ENTRY_CAPACITY];
  if(r->array_count<0||r->array_count>GSC_ARRAY_CONTAINER_CAPACITY||
     r->array_entry_count<0||r->array_entry_count>GSC_ARRAY_ENTRY_CAPACITY)
@@ -90,7 +104,7 @@ static int r238_cow_references_reference(GscRuntime*r,const ArrayLvalue*path,int
  for(n=0;n<r->task_count;n++){
   t=task_at(r,n);if(t->status==TASK_DEAD)continue;R238_COUNT(&t->initial_self);
   for(k=0;k<t->event_filter_count;k++)R238_COUNT(&t->event_filters[k]);
-  for(f=0;f<t->depth;f++){R238_COUNT(&t->frames[f].self);for(k=0;k<t->frames[f].local_count;k++)R238_COUNT(&t->frames[f].locals[k].value);}
+  if(!array_task_handles(r,t,r238_count_task_handle,&task_refs))return rfail(r,line,"R238 array COW root identity invalid");
   s=t->results;if(!s)continue;
   for(k=0;k<s->node_count;k++){
    ResultsNode*node=s->nodes+k;R238_COUNT(&node->a);R238_COUNT(&node->b);R238_COUNT(&node->receiver);
@@ -108,6 +122,7 @@ static int r238_cow_references_reference(GscRuntime*r,const ArrayLvalue*path,int
 }
 static int r238_cow_references(GscRuntime*r,const ArrayLvalue*path,int*refs,int line){
  ArrayCollection c;int n,k,f,j;Task*t;ResultsTask*s;
+ R238TaskRefs task_refs={&c,refs};
  int first[GSC_ARRAY_CONTAINER_CAPACITY],last[GSC_ARRAY_CONTAINER_CAPACITY],next[GSC_ARRAY_ENTRY_CAPACITY];
  if(r->array_count<0||r->array_count>GSC_ARRAY_CONTAINER_CAPACITY||
     r->array_entry_count<0||r->array_entry_count>GSC_ARRAY_ENTRY_CAPACITY)
@@ -137,7 +152,7 @@ static int r238_cow_references(GscRuntime*r,const ArrayLvalue*path,int*refs,int 
  for(n=0;n<r->task_count;n++){
   t=task_at(r,n);if(t->status==TASK_DEAD)continue;R238_COUNT(&t->initial_self);
   for(k=0;k<t->event_filter_count;k++)R238_COUNT(&t->event_filters[k]);
-  for(f=0;f<t->depth;f++){R238_COUNT(&t->frames[f].self);for(k=0;k<t->frames[f].local_count;k++)R238_COUNT(&t->frames[f].locals[k].value);}
+  if(!array_task_handles(r,t,r238_count_task_handle,&task_refs))goto original;
   s=t->results;if(!s)continue;
   for(k=0;k<s->node_count;k++){
    ResultsNode*node=s->nodes+k;R238_COUNT(&node->a);R238_COUNT(&node->b);R238_COUNT(&node->receiver);
@@ -157,10 +172,7 @@ static int r238_cow_references(GscRuntime*r,const ArrayLvalue*path,int*refs,int 
 original:
  return r238_cow_references_reference(r,path,refs,line);
 }
-static int r238_stage_find(const R238ArrayStage*s,uint32_t owner,const ArrayKey*key){
- int n;for(n=0;n<s->entries;n++)if(s->members[n].owner==(int)owner&&array_key_equal(&s->members[n].key,key))return n;
- return -1;
-}
+#include "gsc_vm_cow_lookup55.inc"
 static int r238_stage_new(GscRuntime*r,R238ArrayStage*s,int line,uint32_t*out){
  if(s->arrays>=GSC_ARRAY_CONTAINER_CAPACITY)return rfail(r,line,"R238 array COW container capacity");
  *out=(uint32_t)++s->arrays;memset(s->containers+*out-1,0,sizeof(s->containers[0]));return 1;
@@ -169,18 +181,20 @@ static int r238_stage_new(GscRuntime*r,R238ArrayStage*s,int line,uint32_t*out){
  * CopyArray duplicates a shared nested DAG once for each copied parent entry. */
 static int r238_stage_clone(GscRuntime*r,R238ArrayStage*s,uint32_t source,int line,uint32_t*out){
  struct{uint32_t old_id,new_id;int next;}stack[GSC_ARRAY_CONTAINER_CAPACITY];int top=0,n,k,index;
+ int heads[GSC_ARRAY_CONTAINER_CAPACITY],links[GSC_ARRAY_ENTRY_CAPACITY],indexed=0;
  if(!array_value_valid(r,source)||!r238_stage_new(r,s,line,out))return 0;
  s->containers[*out-1].keybinding=r->arrays[source-1].keybinding;
  stack[0].old_id=source;stack[0].new_id=*out;stack[0].next=0;top=1;
  while(top){
   int frame=top-1;uint32_t old=stack[frame].old_id,fresh=stack[frame].new_id;
-  for(n=stack[frame].next;n<r->array_entry_count;n++)if(r->array_entries[n].owner==(int)old)break;
-  if(n==r->array_entry_count){
+  if(indexed)n=stack[frame].next;
+  else for(n=stack[frame].next;n<r->array_entry_count;n++)if(r->array_entries[n].owner==(int)old)break;
+  if(indexed?n<0:n==r->array_entry_count){
    if(s->containers[fresh-1].count!=r->arrays[old-1].count||
       s->containers[fresh-1].numeric_count!=r->arrays[old-1].numeric_count)return rfail(r,line,"R238 array COW source counts invalid");
    top--;continue;
   }
-  stack[frame].next=n+1;
+  stack[frame].next=indexed?links[n]:n+1;
   if(s->entries>=GSC_ARRAY_ENTRY_CAPACITY)return rfail(r,line,"R238 array COW entry capacity");
   index=s->entries++;s->members[index]=r->array_entries[n];s->members[index].owner=(int)fresh;
   s->containers[fresh-1].count++;if(s->members[index].key.kind==V_NUMBER)s->containers[fresh-1].numeric_count++;
@@ -190,7 +204,24 @@ static int r238_stage_clone(GscRuntime*r,R238ArrayStage*s,uint32_t source,int li
    for(k=0;k<top;k++)if(stack[k].old_id==child)return rfail(r,line,"R238 array COW cycle refused");
    if(top>=GSC_ARRAY_CONTAINER_CAPACITY||!r238_stage_new(r,s,line,&copy))return 0;
    s->containers[copy-1].keybinding=r->arrays[child-1].keybinding;
-   s->members[index].value.array=copy;stack[top].old_id=child;stack[top].new_id=copy;stack[top].next=0;top++;
+   /* Flat clones keep their original one-pass scan. At the first nested
+    * child, index the immutable source arena in source-entry order. The
+    * parent is still the only stack frame. Repeated DAG occurrences retain
+    * separate copies and the same depth-first insertion order. Invalid
+    * unrelated owners are ignored here, as in the original clone scan. */
+   if(!indexed&&top==1&&r->array_count>0&&r->array_count<=GSC_ARRAY_CONTAINER_CAPACITY&&
+      r->array_entry_count>=0&&r->array_entry_count<=GSC_ARRAY_ENTRY_CAPACITY){
+    int i,owner;
+    for(i=0;i<r->array_count;i++)heads[i]=-1;
+    for(i=r->array_entry_count-1;i>=0;i--){
+     owner=r->array_entries[i].owner;
+     if(owner<1||owner>r->array_count)continue;
+     links[i]=heads[owner-1];heads[owner-1]=i;
+    }
+    stack[frame].next=links[n];indexed=1;
+   }
+   s->members[index].value.array=copy;stack[top].old_id=child;stack[top].new_id=copy;
+   stack[top].next=indexed?heads[child-1]:0;top++;
   }
  }
  return 1;
@@ -207,6 +238,50 @@ static int r238_stage_reaches(GscRuntime*r,const R238ArrayStage*s,uint32_t start
   }
  }
  return 0;
+}
+/* One callback-free walk for the ordered ancestor checks. A malformed
+ * reachable edge wins over any later target, unless the first target was
+ * already popped: the original first search would then stop successfully.
+ * Without malformed edges, reachability of any target suffices. Preserve
+ * LIFO discovery order and the original diagnostic for invalid start. */
+static int r238_stage_reaches_any(GscRuntime*r,const R238ArrayStage*s,uint32_t start,
+ const uint32_t*targets,int count,int line){
+ uint32_t stack[GSC_ARRAY_CONTAINER_CAPACITY];
+ unsigned char seen[GSC_ARRAY_CONTAINER_CAPACITY]={0},wanted[GSC_ARRAY_CONTAINER_CAPACITY]={0};
+ int head[GSC_ARRAY_CONTAINER_CAPACITY],links[GSC_ARRAY_ENTRY_CAPACITY];
+ int top=0,n,hit=0,indexed=0,walked=0;
+ if(count<1)return 0;
+ if(!start||s->arrays<1||s->arrays>GSC_ARRAY_CONTAINER_CAPACITY||start>(uint32_t)s->arrays||
+    s->entries<0||s->entries>GSC_ARRAY_ENTRY_CAPACITY){
+  for(n=0;n<count;n++){int result=r238_stage_reaches(r,s,start,targets[n],line);if(result)return result;}
+  return 0;
+ }
+ for(n=0;n<count;n++)if(targets[n]&&targets[n]<=(uint32_t)s->arrays)wanted[targets[n]-1]=1;
+ stack[top++]=start;seen[start-1]=1;
+ while(top){
+  uint32_t id=stack[--top];
+  if(id==targets[0])return 1;
+  if(wanted[id-1])hit=1;
+  /* Flat graphs keep the original first scan. Build the edge directory
+   * only when another container needs expansion, preserving source order. */
+  if(!indexed&&walked){
+   for(n=0;n<s->arrays;n++)head[n]=-1;
+   for(n=s->entries-1;n>=0;n--){
+    int owner=s->members[n].owner;
+    if(owner<1||owner>s->arrays||s->members[n].value.kind!=V_ARRAY)continue;
+    links[n]=head[owner-1];head[owner-1]=n;
+   }
+   indexed=1;
+  }
+  walked=1;
+  for(n=indexed?head[id-1]:0;indexed?n>=0:n<s->entries;n=indexed?links[n]:n+1)
+   if(s->members[n].owner==(int)id&&s->members[n].value.kind==V_ARRAY){
+    uint32_t child=s->members[n].value.array;
+    if(!child||child>(uint32_t)s->arrays){rfail(r,line,"R238 array COW nested RHS handle invalid");return -1;}
+    if(!seen[child-1]){seen[child-1]=1;stack[top++]=child;}
+   }
+ }
+ return hit;
 }
 static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalue*path,
  const Value*value,int state_index,int local_index,int global_root,int line){
@@ -227,7 +302,7 @@ static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalu
  memset(&live,0,sizeof(live));
  if(global_root){if(!game_array_root_matches(r,&path->base,line))return 0;live=r->game_array_root;}
  else if(root->kind==E_FIELD){state_index=state_field_index(r,&path->owner,root->name);if(state_index>=0&&r->state_fields[state_index].used)live=r->state_fields[state_index].value;}
- else if(local_index>=0)live=f->locals[local_index].value;
+ else if(local_index>=0&&!frame_local_read(r,f,local_index,&live))return rfail(r,line,"array local unavailable");
  if(!r238_cow_same(&live,&path->base))return rfail(r,line,"R238 array COW captured root changed");
  if(!r238_cow_captured_ancestors(r,task,path,line))return 0;
  /* Preserve the existing self-insertion frontier. A native compiler may
@@ -258,7 +333,7 @@ static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalu
   r->r329_cow_scratch=s;r->r329_cow_scratch_bytes=sizeof(*s);
  }
  r->state_scratch=s;r->state_scratch_bytes=sizeof(*s);
- s->arrays=r->array_count;s->entries=r->array_entry_count;oldEntries=s->entries;
+ s->arrays=r->array_count;s->entries=r->array_entry_count;oldEntries=s->entries;s->lookup_entries=-1;
  memcpy(s->containers,r->arrays,(size_t)s->arrays*sizeof(*s->containers));
  memcpy(s->members,r->array_entries,(size_t)s->entries*sizeof(*s->members));current=root_value;
  for(n=0;n<path->count;n++){
@@ -283,13 +358,14 @@ static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalu
    s->containers[owner-1].count++;if(key.kind==V_NUMBER)s->containers[owner-1].numeric_count++;
   }
   if(n==path->count-1){
-   if(value->kind==V_ARRAY){int k;for(k=0;k<=n;k++){int cyclic=r238_stage_reaches(r,s,value->array,ancestors[k],line);if(cyclic<0)goto done;if(cyclic){rfail(r,line,"array cycles are unsupported");goto done;}}}
+   if(value->kind==V_ARRAY){int cyclic=r238_stage_reaches_any(r,s,value->array,ancestors,n+1,line);if(cyclic<0)goto done;if(cyclic){rfail(r,line,"array cycles are unsupported");goto done;}}
    s->members[index].value=*value;if(index<oldEntries)touched[touchedCount++]=index;
   }else{
    parent=index;current=s->members[index].value;
    if(current.kind!=V_UNDEFINED&&current.kind!=V_ARRAY){rfail(r,line,"nested array path requires an array or absent member");goto done;}
   }
  }
+ if(!global_root&&root->kind==E_VAR&&!array_local_publish(r,f,local_index,root->name,&root_value,line))goto done;
  /* The entire new arena and owning-cell replacement publish together. There
   * are no host calls, allocations or validation failures after this point. */
  memcpy(r->arrays,s->containers,(size_t)s->arrays*sizeof(*r->arrays));
@@ -302,12 +378,11 @@ static int r238_array_cow_commit(GscRuntime*r,Task*task,Frame*f,const ArrayLvalu
  for(n=0;n<touchedCount;n++)r->array_entries[touched[n]]=s->members[touched[n]];
  if(s->entries>oldEntries)memcpy(r->array_entries+oldEntries,s->members+oldEntries,
      (size_t)(s->entries-oldEntries)*sizeof(*r->array_entries));
- r->array_count=s->arrays;r->array_entry_count=s->entries;
+ r->array_count=s->arrays;r->array_entry_count=s->entries;array_index_appended55(r,oldEntries);
  if(global_root)r->game_array_root=root_value;
- else if(root->kind==E_VAR){if(local_index<0){local_index=f->local_count++;str_copy(f->locals[local_index].name,64,root->name);}f->locals[local_index].value=root_value;}
- else{StateField field;memset(&field,0,sizeof(field));field.used=1;field.owner_kind=path->owner.kind;
+ else if(root->kind!=E_VAR){StateField field;memset(&field,0,sizeof(field));field.used=1;field.owner_kind=path->owner.kind;
   if(path->owner.kind==V_STRUCT||path->owner.kind==V_ANIM)field.struct_owner=path->owner.object;
-  field.owner=path->owner.entity;str_copy(field.name,sizeof(field.name),root->name);field.value=root_value;r->state_fields[state_index]=field;}
+  field.owner=path->owner.entity;str_copy(field.name,sizeof(field.name),root->name);field.value=root_value;state_field_publish(r,state_index,&field);}
  ok=1;
 done:r->state_scratch=NULL;r->state_scratch_bytes=0;return ok&&!r->error[0];
 }

@@ -1,0 +1,65 @@
+{
+  "map_script_sha256": "bb86a2a21f3fa39c8e53ecc59d47c099095a719aa11e59c56d7f87eb24170315",
+  "from_file": "maps/training.gsc inside installed pak4.pk3",
+  "first_node_line": 299,
+  "wait_line": 397,
+  "next_goal_line": 400,
+  "next_sound_line": 402,
+  "trigger_registration": {
+    "line": 731,
+    "observation": "CoD1 R86 TOUCH admitted: entity=168 class=trigger_multiple targetname=prone_mgs inline=19 flags=0"
+  },
+  "trigger_delivery": {
+    "line": 74952,
+    "observation": "[GSC R86] entity event entity=168 generation=1 name=trigger awakened=1"
+  },
+  "sound_after_next_goal": {
+    "line": 74964,
+    "observation": "[R194] SOUND_SENT alias=training_foley_obstacle05 path=sound/voiceovers/us/training/Training_Foley_19.wav owner=199"
+  },
+  "previous_complete_tick": 87700,
+  "next_complete_tick": 87750,
+  "moving_sender_samples": 11,
+  "first_sample": [
+    87750,
+    0.537607,
+    97.6024
+  ],
+  "last_sample": [
+    90250,
+    0.957363,
+    251.2007
+  ],
+  "retail_interior": {
+    "position_rows_interior": 69,
+    "joint_sets_interior": 3,
+    "first_last_interior": [
+      [
+        80050,
+        4303.00048828125,
+        -4911.0087890625,
+        -87.87481689453125
+      ],
+      [
+        81300,
+        4313.96875,
+        -5067.55615234375,
+        -87.87481689453125
+      ]
+    ],
+    "positive_named_leaf_counts_in_recorded_clocks": {
+      "stand_alertb_look_right_90": 69,
+      "stand_alertb_look_left_90": 69,
+      "eyes_lookright_30": 17,
+      "eyes_lookdown_30": 62,
+      "facial_neutral": 17,
+      "training_foley_breathing_loop": 25,
+      "unarmed_run_officer": 66,
+      "facial_alert02": 21,
+      "eyes_lookleft_30": 52,
+      "facial_alert01": 42,
+      "eyes_lookup_30": 5,
+      "leaderwalk_cocky_idle": 11
+    }
+  }
+}

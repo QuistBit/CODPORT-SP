@@ -2,10 +2,10 @@
  * then AddInt/AddFloat/AddString. There is no wrapper argc guard. Extra value
  * expressions evaluate normally; their values are ignored. Ordinary strings
  * <=127 bytes and finite float32 replies are explicit bounded port domains. */
-static int native_queries_runtime_preflight(const GscProgram *g,
+static int native_queries_runtime_preflight(const GscProgram *g,const GscPreflightRange *range,
     const GscNativeQueryHost *host,char *error,size_t size) {
     int n,kind;
-    for(n=0;n<g->code_count;n++) {
+    for(n=range->code_start;n<range->code_end;n++) {
         const Instr *i=&g->code[n];
         if(i->kind!=I_CALL || i->target>=-1-NATIVE_QUERY_TARGET_BASE ||
            i->target<-1-SPAWNER_ARRAY_TARGET_BASE)continue;
@@ -18,7 +18,7 @@ static int native_queries_runtime_preflight(const GscProgram *g,
             return 0;
         }
     }
-    for(n=0;n<g->expr_count;n++) {
+    for(n=range->expr_start;n<range->expr_end;n++) {
         const Expr *e=&g->expr[n];
         if(e->call_binding!=GSC_EXPR_TARGET_NATIVE_QUERY)continue;
         if(e->target==GSC_QUERY_PRECACHE_STRING&&g->precache_string_mode)continue;

@@ -1,0 +1,20 @@
+{
+  "platform": "Windows x86",
+  "recipe": "tools/build_windows.ps1",
+  "recipe_sha256": "098a803f26b7bc754215b657bd53daf95084f73c08247b50d079b040a9605561",
+  "exit_code": 0,
+  "modules": {
+    "cgamex86.dll": "ae29b015c763035a914dce4ef95b40beab142cc5c11b814f5b14944bd1bf4c34",
+    "qagamex86.dll": "d79a499c8ed703d46809d5fcfa2a2ca346f65c6738d2f6d7c02463675638a5b3",
+    "uix86.dll": "3b4fce2e0e1daa3e3d8fe5393610312ec337e86a6d34af07a5b5445335469173",
+    "WolfSP.exe": "4c802a9c939034d37c51d58522bd9fde29db4755504ec5f817211d692b7bc038"
+  },
+  "modified_runtime_sources": {
+    "src/game/gsc_host/g_cod1_actor_generic_host.inc": "12d666e51beb5c0a0c4a46c0b5ea7fab4a4137ee60616880b92b22df2ce19916",
+    "src/game/gsc_host/g_cod1_actor_locomotion_resources.inc": "84e86fab8ba0e6734e91016a777a5c445c65bc886b4b3276b77556ad930b09ea",
+    "src/game/gsc_host/g_cod1_actor_face_frame.inc": "b5838842c1e156b4abd3ecd99a5621b156718c003948b870a5e0906e32bf3620",
+    "src/game/gsc_host/g_cod1_actor_face_host.inc": "28d29bba890eecdaafe5ab00a6f9ec04edcf73f69e6dc1061d8acb5ddc661393",
+    "src/game/gsc_host/g_cod1_actor_xanim.inc": "dc698f1a31ff10e98fc45e6c35be16cca39697f8a63872653f0b2403c4e6b15d",
+    "src/qcommon/cod1_xanim_instance.h": "9798e96f58d7c391512ae7cc47222fb3dacbd3989f1d3dffce46647cf9e5d990"
+  }
+}

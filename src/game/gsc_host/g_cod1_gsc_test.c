@@ -56,10 +56,15 @@
 #error R76 requires the existing direct-fog game/cgame/renderer build profile
 #endif
 #include "../g_local.h"
+#include "../g_cod1_load_profile.h"
 #include "../g_cod1_entity_host.h"
+#include "g_cod1_frame_profile35.h"
+#include "g_cod1_campaign_config47.h"
+#include "g_cod1_campaign_lane47.h"
 #include "../g_cod1_player_lifetime.h"
 #include "../bg_cod1_direct_fog.h"
 #include "../cod1_gsc/gsc_session.h"
+#include "g_cod1_vm_profile53.h"
 #include "../g_cod1_node_host.h"
 #include "../g_cod1_vehicle_nodes.h"
 #include "../g_cod1_spawner_pose.h"
@@ -97,8 +102,113 @@ static int GscTestCarbineStorageProtected(const void *,size_t);
 static int GscTestTurretStorageProtected(const void *,size_t);
 #endif
 
+/* Native profile belongs to one map; the old lane retains each exact live
+ * read. No runtime cvar toggle can switch an existing Session's lane. */
+static c1cp47Owner gscCampaignOwner47;
+static int GscCampaignLane47(void){
+ if(!gscCampaignOwner47.native)return -1;
+ return C1CP47_Lane(&gscCampaignOwner47,G_Cod1EntityMapEpoch(),
+  g_gametype.integer==GT_SINGLE_PLAYER,G_Cod1MapEntities(),level.restarted);
+}
+int G_Cod1GscNativeCampaignActive(void){
+ return GscCampaignLane47()==1;
+}
+int G_Cod1GscFeature47(c1cp47Feature feature){
+ return C1CP47_LaneInteger(GscCampaignLane47(),gscCampaignOwner47.profile,feature,trap_Cvar_VariableIntegerValue);
+}
+static void GscConfigString47(unsigned key,char *out,int cap){
+ C1CP47_LaneString(C1CP47_MapOwnedKey(key)?GscCampaignLane47():-1,
+  gscCampaignOwner47.profile,key,out,cap,trap_Cvar_VariableStringBuffer);
+}
+/* Live map/save validation at native init and frame admission, not on
+ * each immutable feature read. Do not retire a newly created epoch. */
+static int GscCampaignNativeLive47(void){
+ uint64_t epoch;char map[MAX_QPATH];int save;
+ if(!gscCampaignOwner47.native)return 1;
+ epoch=gscCampaignOwner47.epoch;
+ if(GscCampaignLane47()!=1)goto revoked;
+ memset(map,0,sizeof(map));trap_Cvar_VariableStringBuffer("mapname",map,sizeof(map));
+ if(GscCampaignLane47()!=1||gscCampaignOwner47.epoch!=epoch)goto revoked;
+ save=trap_Cvar_VariableIntegerValue("savegame_loading");
+ if(gscCampaignOwner47.epoch==epoch&&GscCampaignLane47()==1&&memchr(map,0,sizeof(map))&&
+    C1CP47_OwnerCurrent(&gscCampaignOwner47,epoch,map,g_gametype.integer==GT_SINGLE_PLAYER,
+      G_Cod1MapEntities(),level.restarted,save))return 1;
+ revoked:
+ if(gscCampaignOwner47.epoch==epoch&&gscCampaignOwner47.native)C1CP47_OwnerRetire(&gscCampaignOwner47);
+ return 0;
+}
+static int GscConfigInteger47(unsigned key){
+ if(key<C1CP47_F_COUNT)return G_Cod1GscFeature47((c1cp47Feature)key);
+ return key==C1CP47_K_SAVE?trap_Cvar_VariableIntegerValue("savegame_loading"):0;
+}
+
+/* R47I: normal fresh SP map admission is automatic; explicit legacy
+ * settings still select the historical diagnostic lane. */
+void G_Cod1GscCampaignRetire47(void){C1CP47_OwnerRetire(&gscCampaignOwner47);}
+void G_Cod1GscCampaignBegin47(int restart){
+ (void)C1CP47_OwnerArm(&gscCampaignOwner47,G_Cod1EntityMapEpoch(),restart);
+}
+static int GscCampaignPending47(uint64_t epoch){
+ return epoch==G_Cod1EntityMapEpoch()&&C1CP47_OwnerPending(&gscCampaignOwner47,epoch);
+}
+void G_Cod1GscCampaignObserve47(const char *probed){
+ uint64_t epoch=G_Cod1EntityMapEpoch();
+ char value[MAX_CVAR_VALUE_STRING],live[MAX_QPATH];
+ unsigned i;int save,dedicated,requested,legacy=0;
+ const char *conflict=NULL;
+ if(!GscCampaignPending47(epoch))return;
+ /* The engine returns an empty string for an unregistered cvar. An
+  * integer read would collapse absence and an explicit diagnostic opt-out. */
+ memset(value,0,sizeof(value));
+ trap_Cvar_VariableStringBuffer("g_cod1CampaignProfile",value,sizeof(value));
+ if(!GscCampaignPending47(epoch))return;
+ requested=memchr(value,0,sizeof(value))!=NULL&&C1CP47_NativeRequested(value);
+ if(!probed||!G_Cod1MapEntities()||g_gametype.integer!=GT_SINGLE_PLAYER||
+    level.restarted||gscTestSession||gscTestBusy||
+    (strcmp(probed,"training")&&strcmp(probed,"us_intro"))){
+  (void)C1CP47_OwnerAdmit(&gscCampaignOwner47,epoch,NULL,NULL,0,0,0,0,0,0,1);
+  if(requested==1&&(value[0]||(probed&&(!strcmp(probed,"training")||!strcmp(probed,"us_intro")))))
+   G_Printf("[Campaign R47I] native profile not admitted: map/format/SP or Session boundary\n");
+  return;
+ }
+ /* Explicit legacy selections win. Read raw values once at admission,
+  * never normalize a diagnostic setting or write a cvar. */
+ for(i=0;i<C1CP47_F_COUNT;i++){
+  memset(value,0,sizeof(value));
+  C1CP47_ReadLegacyString(i,value,sizeof(value),trap_Cvar_VariableStringBuffer);
+  if(!GscCampaignPending47(epoch))return;
+  if(!memchr(value,0,sizeof(value))||!C1CP47_DefaultFeatureString(value)){legacy=1;conflict=C1CP47_KeyName(i);break;}
+ }
+ if(!legacy){
+  memset(value,0,sizeof(value));
+  C1CP47_ReadLegacyString(C1CP47_K_ROOT,value,sizeof(value),trap_Cvar_VariableStringBuffer);
+  if(!GscCampaignPending47(epoch))return;
+  legacy=!memchr(value,0,sizeof(value))||!C1CP47_DefaultRootString(value);
+  if(legacy)conflict=C1CP47_KeyName(C1CP47_K_ROOT);
+ }
+ dedicated=trap_Cvar_VariableIntegerValue("dedicated");
+ if(!GscCampaignPending47(epoch))return;
+ save=trap_Cvar_VariableIntegerValue("savegame_loading");
+ if(!GscCampaignPending47(epoch))return;
+ memset(live,0,sizeof(live));
+ trap_Cvar_VariableStringBuffer("mapname",live,sizeof(live));
+ if(!GscCampaignPending47(epoch))return;
+ if(C1CP47_OwnerAdmit(&gscCampaignOwner47,epoch,probed,memchr(live,0,sizeof(live))?live:NULL,
+    g_gametype.integer==GT_SINGLE_PLAYER,G_Cod1MapEntities(),level.restarted,
+    save,dedicated,legacy,gscTestSession!=NULL||gscTestBusy)&&
+    C1CP47_OwnerCurrent(&gscCampaignOwner47,epoch,live,g_gametype.integer==GT_SINGLE_PLAYER,G_Cod1MapEntities(),level.restarted,save)){
+  if(C1CP47_OwnerActivate(&gscCampaignOwner47,epoch,live,g_gametype.integer==GT_SINGLE_PLAYER,
+       G_Cod1MapEntities(),level.restarted,save,requested))
+   G_Printf("[Campaign R47E] native map profile=%s epoch=%llu\n",live,(unsigned long long)epoch);
+  else G_DPrintf("[Campaign R47E] prospective profile map=%s epoch=%llu (not activated)\n",live,(unsigned long long)epoch);
+ }else if(requested==1){
+  if(conflict)G_Printf("[Campaign R47I] native profile not admitted: legacy configuration %s\n",conflict);
+  else G_Printf("[Campaign R47I] native profile not admitted: live map/save/dedicated or Session boundary\n");
+ }
+}
+
 static int GscTestEntityModeValue( void ) {
-    int mode = trap_Cvar_VariableIntegerValue( "g_cod1GscEntityTest" );
+    int mode = G_Cod1GscFeature47(C1CP47_F_MODE);
     return mode >= 1 && mode<=47 ? mode : 0;
 }
 
@@ -130,7 +240,7 @@ int G_Cod1GscTestUseSelectionModeCurrent( int mode ) {
 
 int G_Cod1GscTestEntityEventsEnabled( void ) {
     return G_Cod1MapEntities() && g_gametype.integer == GT_SINGLE_PLAYER &&
-        trap_Cvar_VariableIntegerValue("g_cod1GscTest") == 1 &&
+        G_Cod1GscFeature47(C1CP47_F_ENABLE) == 1 &&
         GscTestEventModeEnabled(GscTestEntityModeValue()) &&
         trap_Cvar_VariableIntegerValue("savegame_loading") == 0 &&
         ((gscTestEntityMode!=30 && (gscTestEntityMode!=31 && (gscTestEntityMode!=32 && (gscTestEntityMode!=33 && (gscTestEntityMode!=34 && (gscTestEntityMode!=35 && (gscTestEntityMode!=36 && (gscTestEntityMode!=37 && (gscTestEntityMode!=38 && (gscTestEntityMode!=39 && (gscTestEntityMode!=40&&(gscTestEntityMode!=41&&(gscTestEntityMode!=42&&gscTestEntityMode!=43))))))))))))) || (gscTestMapEpoch && gscTestMapEpoch==G_Cod1EntityMapEpoch()));
@@ -163,7 +273,7 @@ static int GscTestModuleReadCurrent( void ) {
     }
     /* These three engine queries are synchronous pure reads. Each invocation
      * of this predicate, including after a host callback, reads live values. */
-    return trap_Cvar_VariableIntegerValue( "g_cod1GscTest" ) == 1 &&
+    return G_Cod1GscFeature47(C1CP47_F_ENABLE) == 1 &&
            GscTestEntityModeValue() == gscTestEntityMode &&
            trap_Cvar_VariableIntegerValue( "savegame_loading" ) == 0;
 }
@@ -661,7 +771,7 @@ static GscSession *GscTestCreateMode40(const GscSessionHost *host,
     char *error,size_t capacity) {
     GscSession *session;GscScriptSoundHost sound;
     GscActorSpawnHost factory={NULL,TrainingFactoryPrepare,TrainingFactoryFinish};
-    int rigs=gscTestEntityMode==43&&trap_Cvar_VariableIntegerValue("g_cod1GscTrainingRigs")==1;
+    int rigs=gscTestEntityMode==43&&G_Cod1GscFeature47(C1CP47_F_RIGS)==1;
     GscSessionEntityQueryHost entity_queries={0};
     GscSessionMusicHost music={0};GscSessionResourceHost resources={0};
     GscSessionObjectiveHost objectives={0};GscSessionConsoleHost console={0};
@@ -704,12 +814,12 @@ static GscSession *GscTestCreateMode40(const GscSessionHost *host,
         &music,&resources,&objectives,&console,&hud,&mission,&blast,&quake,&fx,&cvars,
         &shellshock,&debug_text,&debug_line,&ambient,&precache_item,&save_game,
         &tag_fx,&native_queries,&precache_string,&spawner_arrays,&randomint,&randomfloat,&keybinding,&entity_queries,error,capacity);
-    if(session&&trap_Cvar_VariableIntegerValue("g_cod1GscScriptSound")==1) {
+    if(session&&G_Cod1GscFeature47(C1CP47_F_SOUND)==1) {
         sound.user=NULL;sound.invoke=GscSoundInvoke;
         if(!gsc_session_select_script_sound(session,&sound,error,capacity)) {
             GscTestDestroyUnpublished(session);return NULL;
         }
-        if(trap_Cvar_VariableIntegerValue("g_cod1GscSoundNotify")==1){GscSoundNotifyHost h;h.user=NULL;h.invoke=GscSoundNotifyInvoke;
+        if(G_Cod1GscFeature47(C1CP47_F_SOUND_NOTIFY)==1){GscSoundNotifyHost h;h.user=NULL;h.invoke=GscSoundNotifyInvoke;
          if(!gsc_session_select_sound_notify(session,&h,error,capacity)){GscTestDestroyUnpublished(session);return NULL;}gscSoundNotifySelected=1;}
     }
     return session;
@@ -748,7 +858,8 @@ static int GscTestTurretPoseProbePath(const char*p){return p&&!strcmp(p,"scripts
  * selects no substitute main and grants no completed-scene/AI certificate.
  * Fresh SP, training map, explicit profile flags and all owner gates below
  * remain required. */
-static int GscTestOriginalTrainingPath(const char*p){return p&&!strcmp(p,"maps/training.gsc");}
+#include "g_cod1_campaign_entry47.h"
+static int GscTestOriginalTrainingPath(const char*p){return C1CP47_IsRoot(C1CP47_TRAINING,p);}
 static int GscTestTurretEntryPath(const char*p){return p&&(GscTestOriginalTrainingPath(p)||!strcmp(p,"scripts/gsc_tests/r232_training_turret.gsc")||!strcmp(p,"scripts/gsc_tests/r234_training_turret.gsc")||!strcmp(p,"scripts/gsc_tests/r243_original_shuffle_demo.gsc")||GscTestTurretPoseProbePath(p));}
 
 static int GscTestR198SourcePath(const char *path) {
@@ -982,22 +1093,22 @@ int G_Cod1GscTestConstructBspActor(const void *owner,void *result,char*error,siz
  * all Arm/Current/BEGIN paths still require GraphClientOptions below. */
 static int GscTestGraphClientSelection(void){
  return gscTestEntityMode==43&&g_gametype.integer==GT_SINGLE_PLAYER&&
-  trap_Cvar_VariableIntegerValue("g_cod1GscTest")==1&&
-  trap_Cvar_VariableIntegerValue("g_cod1GscEntityTest")==43&&
-  trap_Cvar_VariableIntegerValue("g_cod1GscClientStartup")==1&&
-  trap_Cvar_VariableIntegerValue("g_cod1GscGraphStartup")==1&&
-  trap_Cvar_VariableIntegerValue("g_cod1GscBspConstruct")==1&&
-  trap_Cvar_VariableIntegerValue("g_cod1GscActorPrefix")==1&&
+  G_Cod1GscFeature47(C1CP47_F_ENABLE)==1&&
+  G_Cod1GscFeature47(C1CP47_F_MODE)==43&&
+  G_Cod1GscFeature47(C1CP47_F_CLIENT_STARTUP)==1&&
+  G_Cod1GscFeature47(C1CP47_F_GRAPH_STARTUP)==1&&
+  G_Cod1GscFeature47(C1CP47_F_BSP_CONSTRUCT)==1&&
+  G_Cod1GscFeature47(C1CP47_F_ACTOR_PREFIX)==1&&
   trap_Cvar_VariableIntegerValue("savegame_loading")==0;
 }
 static int GscTestGraphClientOptions(void){
  return gscTestGraph.selected&&!gscTestGraph.probe&&gscTestGraph.id==gscTestId&&
   gscTestGraph.epoch==G_Cod1EntityMapEpoch()&&gscTestEarlyProgram.consumed&&
   !gscTestStopRequested&&!level.restarted&&gscTestEntityMode==43&&
-  trap_Cvar_VariableIntegerValue("g_cod1GscClientStartup")==1&&
-  trap_Cvar_VariableIntegerValue("g_cod1GscGraphStartup")==1&&
-  trap_Cvar_VariableIntegerValue("g_cod1GscBspConstruct")==1&&
-  trap_Cvar_VariableIntegerValue("g_cod1GscActorPrefix")==1&&
+  G_Cod1GscFeature47(C1CP47_F_CLIENT_STARTUP)==1&&
+  G_Cod1GscFeature47(C1CP47_F_GRAPH_STARTUP)==1&&
+  G_Cod1GscFeature47(C1CP47_F_BSP_CONSTRUCT)==1&&
+  G_Cod1GscFeature47(C1CP47_F_ACTOR_PREFIX)==1&&
   GscTestEarlyCurrent()&&!gscTestStopRequested;
 }
 /* No traps/providers follow this last completed-client/session fence. */
@@ -1047,11 +1158,11 @@ static int GscTestGraphCurrent(int prepared){
     gscTestGraph.epoch!=G_Cod1EntityMapEpoch()||!gscTestEarlyProgram.consumed||
     gscTestStopRequested||level.restarted||level.spawning||gscTestEntityMode!=43||
     !G_Cod1MapEntities()||g_gametype.integer!=GT_SINGLE_PLAYER||
-    trap_Cvar_VariableIntegerValue("g_cod1GscTest")!=1||
-    trap_Cvar_VariableIntegerValue("g_cod1GscEntityTest")!=43||
+    G_Cod1GscFeature47(C1CP47_F_ENABLE)!=1||
+    G_Cod1GscFeature47(C1CP47_F_MODE)!=43||
     trap_Cvar_VariableIntegerValue("savegame_loading")!=0||
-    trap_Cvar_VariableIntegerValue("g_cod1GscGraphStartup")!=(gscTestGraph.probe?2:1)||
-    trap_Cvar_VariableIntegerValue("g_cod1GscClientStartup")!=(gscTestGraph.probe?0:1)||
+    G_Cod1GscFeature47(C1CP47_F_GRAPH_STARTUP)!=(gscTestGraph.probe?2:1)||
+    G_Cod1GscFeature47(C1CP47_F_CLIENT_STARTUP)!=(gscTestGraph.probe?0:1)||
     (gscTestGraph.probe&&trap_Cvar_VariableIntegerValue("dedicated")!=1)||
     !GscTestEarlyCurrent()||!gsc_session_snapshot(gscTestSession,&s)||
     s.session_id!=gscTestId||s.error[0]||s.busy||
@@ -1153,17 +1264,20 @@ static void GscTestInitPhase( int levelTime,int early ) {
     GscTestMissionReset();
     GscTestObjectiveReset();
     GscTestDrop(); /* also handles map_restart without an earlier shutdown */
-    if (gscTestSession) { GscTestLeave(); return; }
+    if (gscTestSession||!GscCampaignNativeLive47()) { GscTestLeave(); return; }
     /* Not archived: deliberately opt-in each test installation/session. */
     trap_Cvar_Register(&gscTestEnabled, "g_cod1GscTest", "0", 0);
     trap_Cvar_Register(&gscTestScript, "g_cod1GscTestScript", GSC_TEST_DEFAULT, 0);
     trap_Cvar_Register(&gscTestEntities, "g_cod1GscEntityTest", "0", 0);
+    trap_Cvar_Register(NULL,"g_cod1GscStackVm","0",0);
+    trap_Cvar_Register(NULL,"g_cod1NativeAnimTree","0",0);
+    trap_Cvar_Register(NULL,"g_cod1NativeDObj","0",0);
     trap_Cvar_Register(NULL,"g_cod1GscClientStartup","0",0);
     /* Compiled only into the opt-in DLL. Also identifies disabled baseline
      * runs, without reading GSC or changing fog in that mode. */
     G_Printf("[GSC R216] build=R216 grenade pickup checkpoint enabled=%d (selected test, not full mission GSC)\n",
-             trap_Cvar_VariableIntegerValue("g_cod1GscTest"));
-    if (trap_Cvar_VariableIntegerValue("g_cod1GscTest") != 1) {
+             G_Cod1GscFeature47(C1CP47_F_ENABLE));
+    if (G_Cod1GscFeature47(C1CP47_F_ENABLE) != 1) {
         GscTestLeave(); return;
     }
     if (g_gametype.integer != GT_SINGLE_PLAYER ||
@@ -1183,19 +1297,19 @@ static void GscTestInitPhase( int levelTime,int early ) {
         if(!GscTestEarlyCapture()){GscTestDrop();GscTestLeave();return;}
     }
     memset(path, 0, sizeof(path));
-    trap_Cvar_VariableStringBuffer("g_cod1GscTestScript", path, sizeof(path));
+    GscConfigString47(C1CP47_K_ROOT, path, sizeof(path));
     path[sizeof(path)-1] = '\0';
     memset(&host, 0, sizeof(host)); host.enabled = 1;
     host.read = GscTestRead; host.release = GscTestRelease; host.fog = GscTestFog;
     gscTestEntityMode = GscTestEntityModeValue();
-    if(trap_Cvar_VariableIntegerValue("g_cod1GscClientStartup")!=0&&
-       !(early&&trap_Cvar_VariableIntegerValue("g_cod1GscGraphStartup")==1?
+    if(G_Cod1GscFeature47(C1CP47_F_CLIENT_STARTUP)!=0&&
+       !(early&&G_Cod1GscFeature47(C1CP47_F_GRAPH_STARTUP)==1?
          (gscTestPreparingEarly&&level.spawning&&!level.restarted&&!gscTestStopRequested&&
           GscTestEarlyCurrent()&&GscTestGraphClientSelection()&&GscTestEarlyCurrent()&&
           !gscTestStopRequested&&gscTestPreparingEarly&&level.spawning&&!level.restarted):
          GscTestClientStartupOptions())){G_Printf("[GSC R104] client startup selection or captured owner refused\n");GscTestDrop();GscTestLeave();return;}
     if((!strcmp(path,"scripts/gsc_tests/r229_training_finale.gsc")||(!strcmp(path,"scripts/gsc_tests/r230_training_voice.gsc")||GscTestTurretEntryPath(path)))){
-        char map[64];trap_Cvar_VariableStringBuffer("mapname",map,sizeof(map));map[sizeof(map)-1]=0;
+        char map[64];GscConfigString47(C1CP47_K_MAP,map,sizeof(map));map[sizeof(map)-1]=0;
         if(strcmp(map,"training")){G_Printf("[R229] Training profile held on next map; briefing GSC not selected\n");GscTestLeave();return;}
     }
     if(GscTestBriefingSelection())gscSoundStreamedSelected=COD1_SS_CAMPAIGN_VOICE_PROFILE;
@@ -1207,24 +1321,24 @@ static void GscTestInitPhase( int levelTime,int early ) {
         }
 #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
         if(!early)trap_Cvar_Register(&gscTestTrainingGrenades,"g_cod1GscTrainingGrenades","0",0);
-        if(trap_Cvar_VariableIntegerValue("g_cod1GscTrainingCarbine")==1){
+        if(G_Cod1GscFeature47(C1CP47_F_CARBINE)==1){
             if((strcmp(path,"scripts/gsc_tests/r222_training_carbine.gsc")&&strcmp(path,"scripts/gsc_tests/r223_training_moody.gsc")&&strcmp(path,"scripts/gsc_tests/r224_training_weapons.gsc")&&strcmp(path,"scripts/gsc_tests/r225_training_followup.gsc")&&strcmp(path,"scripts/gsc_tests/r228_training_opening.gsc")&&(strcmp(path,"scripts/gsc_tests/r229_training_finale.gsc")&&strcmp(path,"scripts/gsc_tests/r230_training_voice.gsc")&&!GscTestTurretEntryPath(path)))||
-               trap_Cvar_VariableIntegerValue("g_cod1GscStreamedVoice")!=((!strcmp(path,"scripts/gsc_tests/r230_training_voice.gsc")||GscTestTurretEntryPath(path)))||
-               trap_Cvar_VariableIntegerValue("g_cod1GscTrainingFinale")!=((!strcmp(path,"scripts/gsc_tests/r229_training_finale.gsc")||(!strcmp(path,"scripts/gsc_tests/r230_training_voice.gsc")||GscTestTurretEntryPath(path))))||
-               trap_Cvar_VariableIntegerValue("g_cod1GscActorPrefix")!=1||
-               trap_Cvar_VariableIntegerValue("g_cod1GscAiArrays")!=1||
-               trap_Cvar_VariableIntegerValue("g_cod1GscDeleteTransactions")!=1||
-               trap_Cvar_VariableIntegerValue("g_cod1GscTrainingGrenades")!=(!strcmp(path,"scripts/gsc_tests/r225_training_followup.gsc")||!strcmp(path,"scripts/gsc_tests/r228_training_opening.gsc")||(!strcmp(path,"scripts/gsc_tests/r229_training_finale.gsc")||(!strcmp(path,"scripts/gsc_tests/r230_training_voice.gsc")||GscTestTurretEntryPath(path))))||
-               trap_Cvar_VariableIntegerValue("g_cod1GscTrainingOpening")!=(!strcmp(path,"scripts/gsc_tests/r228_training_opening.gsc")||(!strcmp(path,"scripts/gsc_tests/r229_training_finale.gsc")||(!strcmp(path,"scripts/gsc_tests/r230_training_voice.gsc")||GscTestTurretEntryPath(path))))){
+               G_Cod1GscFeature47(C1CP47_F_VOICE)!=((!strcmp(path,"scripts/gsc_tests/r230_training_voice.gsc")||GscTestTurretEntryPath(path)))||
+               G_Cod1GscFeature47(C1CP47_F_FINALE)!=((!strcmp(path,"scripts/gsc_tests/r229_training_finale.gsc")||(!strcmp(path,"scripts/gsc_tests/r230_training_voice.gsc")||GscTestTurretEntryPath(path))))||
+               G_Cod1GscFeature47(C1CP47_F_ACTOR_PREFIX)!=1||
+               G_Cod1GscFeature47(C1CP47_F_AI_ARRAYS)!=1||
+               G_Cod1GscFeature47(C1CP47_F_DELETE)!=1||
+               G_Cod1GscFeature47(C1CP47_F_GRENADES)!=(!strcmp(path,"scripts/gsc_tests/r225_training_followup.gsc")||!strcmp(path,"scripts/gsc_tests/r228_training_opening.gsc")||(!strcmp(path,"scripts/gsc_tests/r229_training_finale.gsc")||(!strcmp(path,"scripts/gsc_tests/r230_training_voice.gsc")||GscTestTurretEntryPath(path))))||
+               G_Cod1GscFeature47(C1CP47_F_OPENING)!=(!strcmp(path,"scripts/gsc_tests/r228_training_opening.gsc")||(!strcmp(path,"scripts/gsc_tests/r229_training_finale.gsc")||(!strcmp(path,"scripts/gsc_tests/r230_training_voice.gsc")||GscTestTurretEntryPath(path))))){
                 G_Printf("R222 carbine requires explicit entry and real actor/AI/delete capabilities\n");GscTestLeave();return;
             }
             if(GscTestTurretEntryPath(path)){
-                if(trap_Cvar_VariableIntegerValue("g_cod1GscR232Turret")!=1){G_Printf("R232 requires explicit original turret profile selection\n");GscTestLeave();return;}
+                if(G_Cod1GscFeature47(C1CP47_F_TURRET)!=1){G_Printf("R232 requires explicit original turret profile selection\n");GscTestLeave();return;}
                 gscTestTurret.selected=1;gscTestTurret.epoch=G_Cod1EntityMapEpoch();
             }
             gscTestCarbine.selected=1;gscTestCarbine.moody=strcmp(path,"scripts/gsc_tests/r222_training_carbine.gsc")!=0;gscTestCarbine.opening=!strcmp(path,"scripts/gsc_tests/r228_training_opening.gsc")||(!strcmp(path,"scripts/gsc_tests/r229_training_finale.gsc")||(!strcmp(path,"scripts/gsc_tests/r230_training_voice.gsc")||GscTestTurretEntryPath(path)));gscTestFinaleSelected=(!strcmp(path,"scripts/gsc_tests/r229_training_finale.gsc")||(!strcmp(path,"scripts/gsc_tests/r230_training_voice.gsc")||GscTestTurretEntryPath(path)));gscSoundStreamedSelected=(GscTestOriginalTrainingPath(path)||!strcmp(path,"scripts/gsc_tests/r234_training_turret.gsc")||!strcmp(path,"scripts/gsc_tests/r243_original_shuffle_demo.gsc"))?2:(!strcmp(path,"scripts/gsc_tests/r230_training_voice.gsc")||GscTestTurretEntryPath(path));gscTestCarbine.followup=gscTestCarbine.opening||!strcmp(path,"scripts/gsc_tests/r225_training_followup.gsc");gscTestCarbine.sequence=gscTestCarbine.followup||!strcmp(path,"scripts/gsc_tests/r224_training_weapons.gsc");gscTestCarbine.epoch=G_Cod1EntityMapEpoch();
         }
-        if(trap_Cvar_VariableIntegerValue("g_cod1GscTrainingGrenades")==1) {
+        if(G_Cod1GscFeature47(C1CP47_F_GRENADES)==1) {
             if(strcmp(path,"scripts/gsc_tests/r216_training_grenades.gsc") &&
                strcmp(path,"scripts/gsc_tests/r217_training_consumables.gsc") && !gscTestCarbine.followup) {
                 G_Printf("[R216] grenade profile requires its explicit original-function entry\n");
@@ -1330,15 +1444,15 @@ static void GscTestInitPhase( int levelTime,int early ) {
         /* R202 is a separate fresh-map capability; the normal bomb scene does
          * not enable AI queries or claim a complete training actor domain. */
         if(gscTestEntityMode==43 && gscTestSession &&
-           (trap_Cvar_VariableIntegerValue("g_cod1GscAiArrays")==1 ||
-            trap_Cvar_VariableIntegerValue("g_cod1GscActorPrefix")==1)) {
+           (G_Cod1GscFeature47(C1CP47_F_AI_ARRAYS)==1 ||
+            G_Cod1GscFeature47(C1CP47_F_ACTOR_PREFIX)==1)) {
             if(!gsc_session_select_r202_ai_arrays(gscTestSession,G_Cod1AiArrayHost(),error,sizeof(error))) {
                 G_Printf("[GSC R202] AI query selection failed: %s\n",error);GscTestDrop();GscTestLeave();return;
             }
             G_Printf("[GSC R202] typed AI queries selected; world completeness checked on each query\n");
         }
         if(gscTestEntityMode==43 && gscTestSession &&
-           trap_Cvar_VariableIntegerValue("g_cod1GscActorPrefix")==1) {
+           G_Cod1GscFeature47(C1CP47_F_ACTOR_PREFIX)==1) {
             const GscSessionActorProgramPlan *decl=G_Cod1ActorProgramPlan();
             GscSessionActorProgramPlan plan;char module[128];uint32_t i;
             gscTestActorPrefixEpoch=gscTestMapEpoch;
@@ -1357,7 +1471,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
             if(!((!strcmp(path,"maps/pathfinder.gsc"))?gsc_session_select_map_actor_program(gscTestSession,&plan,error,sizeof(error)):gsc_session_select_actor_program(gscTestSession,&plan,error,sizeof(error)))){
                 G_Printf("[GSC R71] Actor program selection failed: %s\n",error);GscTestDrop();GscTestLeave();return;
             }
-            if(trap_Cvar_VariableIntegerValue("g_cod1GscGraphStartup")==1&&
+            if(G_Cod1GscFeature47(C1CP47_F_GRAPH_STARTUP)==1&&
                !gsc_session_select_owned_wait_delivery(gscTestSession,error,sizeof(error))){
                 G_Printf("[GSC R113] native wait delivery selection failed: %s\n",error);GscTestDrop();GscTestLeave();return;
             }
@@ -1370,7 +1484,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
             G_Printf("[GSC R203] original actor constructor prefix selected; full AI controller remains unavailable\n");
         }
         if(gscTestEntityMode==43 && gscTestSession &&
-           trap_Cvar_VariableIntegerValue("g_cod1GscDeleteTransactions")==1) {
+           G_Cod1GscFeature47(C1CP47_F_DELETE)==1) {
             if(!gsc_session_select_r204_delete_transactions(gscTestSession,
                 GscTestLoopFxDeleteHost(),error,sizeof(error))) {
                 G_Printf("[GSC R204] delete transaction selection failed: %s\n",error);
@@ -1698,7 +1812,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
         GscTestDrop();GscTestLeave();return;
     }
     if(gscVehicleFramesSelected&&!GscMapItemSelect(error,sizeof(error))){G_Printf("[Campaign] item services selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
-    if(gscTestEntityMode==43&&trap_Cvar_VariableIntegerValue("g_cod1GscActorPrefix")==1){
+    if(gscTestEntityMode==43&&G_Cod1GscFeature47(C1CP47_F_ACTOR_PREFIX)==1){
         GscSessionNodeProgramPlan nodes;
         if(!G_Cod1EarlyNodeProgramPlan(&nodes)){G_Printf("[GSC R73] early node declarations unavailable\n");GscTestDrop();GscTestLeave();return;}
         if(nodes.scripts.count){
@@ -1729,10 +1843,11 @@ static void GscTestInitPhase( int levelTime,int early ) {
 admit_program:
     if(gscTestEarlyProgram.consumed&&gscTestEarlyProgram.epoch==G_Cod1EntityMapEpoch()&&gscTestCarbine.selected&&
        !G_Cod1EntitySelectCarbineSpawn(G_Cod1SpawnTrainingWeapon)){G_Printf("[GSC R76] late weapon spawn binding refused\n");GscTestDrop();GscTestLeave();return;}
-    if(gscTestEntityMode==43&&trap_Cvar_VariableIntegerValue("g_cod1GscActorPrefix")==1){
-        const GscSessionActorBootstrapHost *actors=trap_Cvar_VariableIntegerValue("g_cod1GscBspConstruct")==1?G_Cod1ActorBspBootstrapHost():G_Cod1ActorBootstrapHost();
+    if(gscTestEntityMode==43&&G_Cod1GscFeature47(C1CP47_F_ACTOR_PREFIX)==1){
+        const GscSessionActorBootstrapHost *actors=G_Cod1GscFeature47(C1CP47_F_BSP_CONSTRUCT)==1?G_Cod1ActorBspBootstrapHost():G_Cod1ActorBootstrapHost();
         if(gscTestCarbine.selected)actors=gscTestTurret.selected?GscTestTurretActorHost(actors):GscTestCarbineActorHost(actors);
-        if(!actors||!gsc_session_admit_actor_bootstrap(gscTestSession,gscTestId,actors,error,sizeof(error))){G_Printf("[GSC R70] real actor cohort admission failed: %s\n",error);GscTestDrop();GscTestLeave();return;}
+        if(!actors){G_Printf("[GSC R70] real actor cohort host unavailable (retained BSP cohort or capability wrapper refused)\n");GscTestDrop();GscTestLeave();return;}
+        if(!gsc_session_admit_actor_bootstrap(gscTestSession,gscTestId,actors,error,sizeof(error))){G_Printf("[GSC R70] real actor cohort admission failed: %s\n",error);GscTestDrop();GscTestLeave();return;}
         readonlyContext.map=actors->map_certificate;
     }
     if(nodeProgramSelected){GscSessionNodeScriptAdmission nodes;
@@ -1740,28 +1855,35 @@ admit_program:
     }
     if(gscTestTurret.selected&&!GscTestTurretAdmit(error,sizeof(error),&readonlyContext)){G_Printf("[GSC R74] turret resource admission failed: %s\n",error);GscTestDrop();GscTestLeave();return;}
     if(!gsc_session_prepare_runtime(gscTestSession,gscTestId,error,sizeof(error))){G_Printf("[GSC R70] runtime preparation failed: %s\n",error);GscTestDrop();GscTestLeave();return;}
+    if (trap_Cvar_VariableIntegerValue("g_cod1GscStackVm")) {
+        if (!gsc_session_select_stack_vm(gscTestSession,gscTestId,error,sizeof(error))) {
+            G_Printf("[GSC] stack VM compilation failed: %s\n",error);
+            GscTestDrop(); GscTestLeave(); return;
+        }
+        G_Printf("[GSC] experimental stack VM selected\n");
+    }
     if (readonlyContext.map.current && readonlyContext.animation.current) {
         readonlyContext.frame_active=GscTestReadOnlyFrameActive;
         G_Cod1BindReadOnlyActor(&readonlyContext);
         gsc_session_bind_scan(gscTestSession,gscTestId,G_Cod1EntityHost(),&readonlyContext,
-            gscTestEntityMode==43 && trap_Cvar_VariableIntegerValue("g_cod1GscBspConstruct")==1);
+            gscTestEntityMode==43 && G_Cod1GscFeature47(C1CP47_F_BSP_CONSTRUCT)==1);
     }
     if(gscTestEarlyProgram.consumed&&gscTestEarlyProgram.epoch==G_Cod1EntityMapEpoch()&&
        (!GscTestEarlyCurrent()||gscTestStopRequested)){G_Printf("[GSC R76] early configuration retired before constructors\n");GscTestDrop();GscTestLeave();return;}
     if(gscVehicleFramesSelected&&!GscMapLengthResources(error,sizeof(error))){G_Printf("[Campaign] animation length precache refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
     G_Printf("[GSC R77] prepared %s (no effects during load)\n", path);
-    if(trap_Cvar_VariableIntegerValue("g_cod1GscBspConstruct")==1)G_Printf("[GSC R109] retained BSP runtime promoted in place; private fields preserved, no constructor replay\n");
+    if(G_Cod1GscFeature47(C1CP47_F_BSP_CONSTRUCT)==1)G_Printf("[GSC R109] retained BSP runtime promoted in place; private fields preserved, no constructor replay\n");
     /* Distinct synchronous constructor handoff. Original per-BSP scheduling
      * and export2 graph integration remain open; no late-phase readiness is
      * inferred from these original allocations being constructed. */
-    if(gscTestEntityMode==43&&trap_Cvar_VariableIntegerValue("g_cod1GscActorPrefix")==1&&
+    if(gscTestEntityMode==43&&G_Cod1GscFeature47(C1CP47_F_ACTOR_PREFIX)==1&&
        !gsc_session_construct_actors(gscTestSession,gscTestId,error,sizeof(error))){
         G_Printf("[GSC R66] explicit actor construction failed: %s\n",error);
         GscTestDrop();GscTestLeave();return;
     }
-    if(trap_Cvar_VariableIntegerValue("g_cod1GscGraphStartup")!=0){
-        int graphMode=trap_Cvar_VariableIntegerValue("g_cod1GscGraphStartup");
-        if((graphMode!=1&&graphMode!=2)||trap_Cvar_VariableIntegerValue("g_cod1GscBspConstruct")!=1||trap_Cvar_VariableIntegerValue("g_cod1GscClientStartup")!=(graphMode==2?0:1)||(graphMode==2&&trap_Cvar_VariableIntegerValue("dedicated")!=1)){GscTestDrop();GscTestLeave();return;}
+    if(G_Cod1GscFeature47(C1CP47_F_GRAPH_STARTUP)!=0){
+        int graphMode=G_Cod1GscFeature47(C1CP47_F_GRAPH_STARTUP);
+        if((graphMode!=1&&graphMode!=2)||G_Cod1GscFeature47(C1CP47_F_BSP_CONSTRUCT)!=1||G_Cod1GscFeature47(C1CP47_F_CLIENT_STARTUP)!=(graphMode==2?0:1)||(graphMode==2&&trap_Cvar_VariableIntegerValue("dedicated")!=1)){GscTestDrop();GscTestLeave();return;}
         gscTestGraph.probe=graphMode==2;
         if(gscTestEntityMode!=43||!nodeProgramSelected||!gscTestEarlyProgram.consumed){G_Printf("[GSC R110] graph boundary requires early mode43/node program\n");GscTestDrop();GscTestLeave();return;}
         gscTestGraph.id=gscTestId;gscTestGraph.epoch=G_Cod1EntityMapEpoch();gscTestGraph.selected=1;
@@ -1777,7 +1899,7 @@ admit_program:
         GscTestDrop(); GscTestLeave(); return;
     }
     if (gscTestStopRequested) { GscTestLeave(); return; }
-    if(trap_Cvar_VariableIntegerValue("g_cod1GscClientStartup")==1){
+    if(G_Cod1GscFeature47(C1CP47_F_CLIENT_STARTUP)==1){
         if(!GscTestClientStartupArm(path,error,sizeof(error))){G_Printf("[GSC R104] pending startup refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
         if(gscTestGraph.selected&&!GscTestGraphPrepareItems(error,sizeof(error))){G_Printf("[GSC R110] prepared item construction refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
         G_Printf("[GSC R104] prepared startup awaits completed ClientBegin; no script executed\n");GscTestLeave();return;
@@ -1792,6 +1914,16 @@ admit_program:
 }
 static void GscTestStartPrepared(int levelTime){
     char error[GSC_SESSION_ERROR_CAP]={0};int started;
+    cod1LoadProfile_t startupProfile;
+    char profileMap[MAX_QPATH];
+
+    startupProfile.enabled = qfalse;
+    if ( gscTestClientStartup.phase == 2 ) {
+        Cod1LoadProfileBegin( &startupProfile );
+        if ( startupProfile.enabled ) {
+            trap_Cvar_VariableStringBuffer( "mapname", profileMap, sizeof( profileMap ) );
+        }
+    }
     if(gscTestGraph.selected){
         if(!gscTestGraph.published||!GscTestGraphCurrent(1)||(!gscTestGraph.probe&&gscTestClientStartup.phase!=2)){G_Printf("[GSC R110] later startup requires current graph and exact continuation owner\n");GscTestDrop();GscTestLeave();return;}
         gscTestGraph.started=1;
@@ -1801,7 +1933,7 @@ static void GscTestStartPrepared(int levelTime){
         G_Printf("[GSC R114] scene marker refused before start: %s\n",error);
         GscTestDrop();GscTestLeave();return;
     }
-    {char probePath[128];trap_Cvar_VariableStringBuffer("g_cod1GscTestScript",probePath,sizeof(probePath));if((!strcmp(probePath,"maps/vehicle_factory_probe.gsc")||!strcmp(probePath,"maps/pathfinder.gsc"))&&!GscVehicleResourcesBegin()){G_Printf("[vehicle] resource bank refused\n");GscTestDrop();GscTestLeave();return;}}
+    {char probePath[128];GscConfigString47(C1CP47_K_ROOT,probePath,sizeof(probePath));if((!strcmp(probePath,"maps/vehicle_factory_probe.gsc")||!strcmp(probePath,"maps/pathfinder.gsc"))&&!GscVehicleResourcesBegin()){G_Printf("[vehicle] resource bank refused\n");GscTestDrop();GscTestLeave();return;}}
     if((gscTestEntityMode==22 || gscTestEntityMode==23 || gscTestEntityMode==24 || gscTestEntityMode==25 || (gscTestEntityMode==26 || (gscTestEntityMode==27 || (gscTestEntityMode==28 || (gscTestEntityMode==29 || (gscTestEntityMode==30 || (gscTestEntityMode==31 || (gscTestEntityMode==32 || (gscTestEntityMode==33 || (gscTestEntityMode==34 || gscTestEntityMode==35 || gscTestEntityMode==36 || gscTestEntityMode==37 || gscTestEntityMode==38 || gscTestEntityMode==39 || (gscTestEntityMode==40||(gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43))))))))))))) && !GscTestFxBegin(error,sizeof(error))) {
         G_Printf("[GSC R115] FX scene refused before start: %s\n",error);
         GscTestDrop();GscTestLeave();return;
@@ -1843,8 +1975,13 @@ static void GscTestStartPrepared(int levelTime){
     }
     {cod1LocalizedStartup_t scope;int scoped=gscTestClientStartup.phase==2,ended=1;uint64_t serial=gscTestClientStartup.serial;
     if(scoped&&!GscTestClientStartupBegin(&scope)){G_Printf("[GSC R104] connected startup scope refused\n");GscTestDrop();GscTestLeave();return;}
-    started = GscMapItemBegin(error,sizeof(error)) && GscTestGraphExecuteItems(error,sizeof(error)) && gsc_session_start(gscTestSession, gscTestId, (int64_t)levelTime,
-                           error, sizeof(error));
+    Cod1LoadProfileMark( &startupProfile, "scene_setup" );
+    started = GscMapItemBegin(error,sizeof(error)) && GscTestGraphExecuteItems(error,sizeof(error));
+    Cod1LoadProfileMark( &startupProfile, "prepared_items" );
+    if ( started ) {
+        started = gsc_session_start(gscTestSession, gscTestId, (int64_t)levelTime, error, sizeof(error));
+        Cod1LoadProfileMark( &startupProfile, "session_start" );
+    }
     if(started && gscTestCarbine.selected)
         started=GscTestRegisterPlacedWeapons(error,sizeof(error));
     if(scoped){scope.operation=COD1_LOCALIZED_STARTUP_END;ended=trap_Cod1LocalizedStartup(&scope);
@@ -1878,23 +2015,28 @@ static void GscTestStartPrepared(int levelTime){
 #endif
     G_Printf("[GSC R77] started at game time %dms\n", levelTime);
     GscTestCheckCompleted(); GscTestLeave();
+    Cod1LoadProfileMark( &startupProfile, "startup_finalize" );
+    if ( startupProfile.enabled ) {
+        Cod1LoadProfileReport( &startupProfile, "gsc_client_start", profileMap );
+    }
 }
 
 /* New-map configuration precedes actor census, DATA capture and all script
  * loading. No live Session is reconfigured. Scripts stay in original VFS. */
 void G_Cod1GscCampaignMapProfile(void){
- char map[MAX_QPATH],path[MAX_QPATH];unsigned i;
+ char map[MAX_QPATH],path[MAX_QPATH];unsigned i;const c1cp47Route *route;
  static const char*off[]={"g_cod1GscActorPrefix","g_cod1GscAiArrays","g_cod1GscDeleteTransactions","g_cod1GscTrainingGrenades","g_cod1GscTrainingCarbine","g_cod1GscR232Turret","g_cod1GscTrainingFinale","g_cod1GscTrainingOpening","g_cod1GscNativeThreads","g_cod1GscPlacedInit","g_cod1GscPlacedCurrentState","g_cod1GscPlacedCohort","g_cod1GscGraphStartup","g_cod1GscBspConstruct","g_cod1GscMoodyCharacter","g_cod1GscTrainingRigs"};
- if(gscTestSession||gscTestBusy||level.restarted||g_gametype.integer!=GT_SINGLE_PLAYER||trap_Cvar_VariableIntegerValue("savegame_loading")||trap_Cvar_VariableIntegerValue("g_cod1GscTest")!=1||GscTestEntityModeValue()!=43)return;
- trap_Cvar_VariableStringBuffer("mapname",map,sizeof(map));trap_Cvar_VariableStringBuffer("g_cod1GscTestScript",path,sizeof(path));
- if(!strcmp(map,"us_intro")&&GscTestOriginalTrainingPath(path)){
+ if(gscTestSession||gscTestBusy||level.restarted||g_gametype.integer!=GT_SINGLE_PLAYER||trap_Cvar_VariableIntegerValue("savegame_loading")||G_Cod1GscFeature47(C1CP47_F_ENABLE)!=1||GscTestEntityModeValue()!=43)return;
+ GscConfigString47(C1CP47_K_MAP,map,sizeof(map));GscConfigString47(C1CP47_K_ROOT,path,sizeof(path));
+ route=C1CP47_LegacyTransition(map,path);
+ if(route&&route->id==C1CP47_US_INTRO){
   for(i=0;i<sizeof(off)/sizeof(off[0]);i++)trap_Cvar_Set(off[i],"0");
-  trap_Cvar_Set("g_cod1GscTestScript","maps/us_intro.gsc");
+  trap_Cvar_Set("g_cod1GscTestScript",route->root);
   trap_Cvar_Set("g_cod1GscClientStartup","1");trap_Cvar_Set("g_cod1GscScriptSound","1");
   trap_Cvar_Set("g_cod1GscSoundNotify","1");trap_Cvar_Set("g_cod1GscStreamedVoice","1");
   G_Printf("[Campaign] map entry selected original maps/us_intro.gsc\n");
  }
- if(!strcmp(map,"pathfinder")&&!strcmp(path,"maps/pathfinder.gsc")){
+ if(route&&route->id==C1CP47_PATHFINDER){
   trap_Cvar_Set("g_cod1GscAiArrays","1");
   trap_Cvar_Set("g_cod1GscDeleteTransactions","1");
   trap_Cvar_Set("g_cod1GscActorPrefix","1");trap_Cvar_Set("g_cod1GscGraphStartup","1");trap_Cvar_Set("g_cod1GscBspConstruct","1");
@@ -1923,7 +2065,7 @@ void G_Cod1GscTestInitAfterMapBootstrap(int levelTime){GscTestInitPhase(levelTim
  * real connected-client or native full-bootstrap acceptance. */
 int G_Cod1GscTestGraphBeforePlayer(int clientNum){
  GscSessionSnapshot view;uint64_t stage=0;cod1NodeGraphPublication_t info;int ok=0,itemRead=0;
- if(!gscTestGraph.selected)return trap_Cvar_VariableIntegerValue("g_cod1GscGraphStartup")==0;
+ if(!gscTestGraph.selected)return G_Cod1GscFeature47(C1CP47_F_GRAPH_STARTUP)==0;
  if(clientNum!=0||!GscTestEnter())return 0;
  if(!GscTestGraphCurrent(!gscTestGraph.started))goto done;
  if(gscTestGraph.published){ok=!gscTestStopRequested;goto done;}
@@ -1952,7 +2094,7 @@ done:
 int G_Cod1GscTestGraphCommand(const char*name){
  cod1NodeGraphPublication_t info;cod1NodeStageTarget_t target;
  if(!name||(strcmp(name,"cod1_graph_prepare")&&strcmp(name,"cod1_graph_continue")&&strcmp(name,"cod1_graph_check")))return 0;
- if(trap_Cvar_VariableIntegerValue("dedicated")!=1||trap_Cvar_VariableIntegerValue("g_cod1GscGraphStartup")!=2){G_Printf("[GSC R110] bounded graph probe requires selected dedicated mode\n");return 1;}
+ if(trap_Cvar_VariableIntegerValue("dedicated")!=1||G_Cod1GscFeature47(C1CP47_F_GRAPH_STARTUP)!=2){G_Printf("[GSC R110] bounded graph probe requires selected dedicated mode\n");return 1;}
  if(!strcmp(name,"cod1_graph_prepare")){G_Cod1GscTestGraphBeforePlayer(0);return 1;}
  if(!gscTestSession||!gscTestGraph.published)return 1;
  if(!strcmp(name,"cod1_graph_continue")){
@@ -1978,17 +2120,18 @@ static void GscTestGraphClientSpawned(struct gentity_s*entity){GscEntityRef ref;
 }
 /* Real map spawning boundary; no late fake spawning flag or resource stamp. */
 int G_Cod1GscTestPreparePlacedResources(void){
- int selected=trap_Cvar_VariableIntegerValue("g_cod1GscPlacedCurrentState");
+ int selected=G_Cod1GscFeature47(C1CP47_F_PLACED_STATE);
  if(!selected)return 1;
  return selected==1&&level.spawning&&!level.restarted&&GscTestEarlyPending()&&GscTestEarlyCurrent()&&
-  trap_Cvar_VariableIntegerValue("g_cod1GscNativeThreads")==1&&trap_Cvar_VariableIntegerValue("g_cod1GscPlacedInit")==1&&
+  G_Cod1GscFeature47(C1CP47_F_NATIVE_THREADS)==1&&G_Cod1GscFeature47(C1CP47_F_PLACED_INIT)==1&&
   G_Cod1ActorPlacedCurrentResourcesLoad()&&GscTestEarlyCurrent()&&level.spawning&&!level.restarted;
 }
 #include "g_cod1_native_thread_frame.inc"
 static int GscTestFrameSelectionRetired(void){
-    return (gscSoundStreamedSelected&&trap_Cvar_VariableIntegerValue("g_cod1GscStreamedVoice")!=1)||(gscTestFinaleSelected&&trap_Cvar_VariableIntegerValue("g_cod1GscTrainingFinale")!=1)||(gscTestCarbine.opening&&trap_Cvar_VariableIntegerValue("g_cod1GscTrainingOpening")!=1)||(gscSoundNotifySelected&&trap_Cvar_VariableIntegerValue("g_cod1GscSoundNotify")!=1)||(gscTestCarbine.selected && trap_Cvar_VariableIntegerValue("g_cod1GscTrainingCarbine")!=1) || (gscTestDeleteTransactionsSelected && trap_Cvar_VariableIntegerValue("g_cod1GscDeleteTransactions")!=1) ||
-        (gscTestActorPrefixEpoch && trap_Cvar_VariableIntegerValue("g_cod1GscActorPrefix")!=1) ||
-        trap_Cvar_VariableIntegerValue("g_cod1GscTest") != 1 ||
+    if(!GscCampaignNativeLive47())return 1;
+    return (gscSoundStreamedSelected&&G_Cod1GscFeature47(C1CP47_F_VOICE)!=1)||(gscTestFinaleSelected&&G_Cod1GscFeature47(C1CP47_F_FINALE)!=1)||(gscTestCarbine.opening&&G_Cod1GscFeature47(C1CP47_F_OPENING)!=1)||(gscSoundNotifySelected&&G_Cod1GscFeature47(C1CP47_F_SOUND_NOTIFY)!=1)||(gscTestCarbine.selected && G_Cod1GscFeature47(C1CP47_F_CARBINE)!=1) || (gscTestDeleteTransactionsSelected && G_Cod1GscFeature47(C1CP47_F_DELETE)!=1) ||
+        (gscTestActorPrefixEpoch && G_Cod1GscFeature47(C1CP47_F_ACTOR_PREFIX)!=1) ||
+        G_Cod1GscFeature47(C1CP47_F_ENABLE) != 1 ||
         GscTestEntityModeValue() != gscTestEntityMode ||
         trap_Cvar_VariableIntegerValue("savegame_loading") != 0 ||
         level.restarted || ((gscTestEntityMode==44 || gscTestEntityMode==45 || gscTestEntityMode==46 || gscTestEntityMode==47) && (!gscTestMapEpoch || gscTestMapEpoch!=G_Cod1EntityMapEpoch())) || ((gscTestEntityMode==30 || (gscTestEntityMode==31 || (gscTestEntityMode==32 || (gscTestEntityMode==33 || (gscTestEntityMode==34 || gscTestEntityMode==35 || gscTestEntityMode==36 || gscTestEntityMode==37 || gscTestEntityMode==38 || gscTestEntityMode==39 || (gscTestEntityMode==40||(gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43)))))))) &&
@@ -2015,6 +2158,12 @@ static int GscTestBeginFrame(int levelTime,char *error){
     }
     if(!GscChangeFrame()){G_Printf("[Campaign] changelevel frame ownership refused\n");GscTestDrop();GscTestLeave();return 0;}
     if(gscTestCompleted||gscChangeLevel.phase==3){GscTestLeave();return 0;}
+    /* GAME 2001F145 services the previous tick's mission request in phase
+     * zero, before script notifications and actor work can post another. */
+    if(!GscTestFinaleFrame(error,GSC_SESSION_ERROR_CAP)){
+        G_Printf("[R229] finale frame refused: %s\n",error);
+        GscTestDrop();GscTestLeave();return 0;
+    }
     if(!GscSoundNotifyFlush(levelTime,error,GSC_SESSION_ERROR_CAP)){G_Printf("[R227] sound completion failed: %s\n",error);GscTestDrop();GscTestLeave();return 0;}
     return 1;
 }
@@ -2071,7 +2220,9 @@ int G_Cod1GscTestRunFrameSlice(int levelTime,int (*deadline)(void)){
     gscFrameDeadline=deadline;
     if(gscFrameCursor.stage==GSC_FRAME_NATIVE){
         unsigned begin=gscFrameCursor.profile?(unsigned)trap_Milliseconds():0;
+        c1fp35Token profilePart=C1FP35_Begin(levelTime);
         result=gscTestCompleted?1:GscTestNativeFrameAdvance(levelTime,&advanced,expired,error,sizeof(error));
+        C1FP35_End(C1FP35_NATIVE,profilePart,result);
         if(gscFrameCursor.profile)gscFrameCursor.profileElapsed+=(unsigned)trap_Milliseconds()-begin;
         if(result==2)return GscTestPauseFrame();
         if(!result){
@@ -2105,16 +2256,15 @@ int G_Cod1GscTestRunFrameSlice(int levelTime,int (*deadline)(void)){
         if(expired && expired())return GscTestPauseFrame();
     }
     if(gscTestTurret.selected){
+        c1fp35Token profilePart=C1FP35_Begin(levelTime);
         result=GscTestTurretFrame(levelTime,&gscFrameCursor.nextRunner,expired,error,sizeof(error));
+        C1FP35_End(C1FP35_ACTORS,profilePart,result);
         if(result==2)return GscTestPauseFrame();
         if(!result){
             G_Printf("[R232] original turret course frame refused: %s\n",error);
             GscTestDrop();
             return GscTestFinishFrame();
         }
-    }
-    if(!GscTestFinaleFrame(error,sizeof(error))){
-        G_Printf("[R229] finale frame refused: %s\n",error);GscTestDrop();return GscTestFinishFrame();
     }
     GscTestCheckCompleted();
     if(!gscTestCompleted&&!gscTestStopRequested&&!GscTestLoopFxFrame()){
@@ -2339,6 +2489,7 @@ int G_Cod1GscTestCombatDeathEvent( const GscCombatEventTicket *ticket ) {
 }
 
 void G_Cod1GscTestShutdown( void ) {
+    G_Cod1GscCampaignRetire47();
     {char error[GSC_SESSION_ERROR_CAP];if(!GscTestHudReset(error,sizeof(error)))G_Printf("[GSC R200] shutdown HUD cleanup: %s\n",error);}
     G_Cod1PlayerNativeReset();
     GscTestPrecacheStringReset();
@@ -2361,6 +2512,7 @@ void G_Cod1GscTestShutdown( void ) {
     GscTestDrop(); GscTestLeave();
 }
 void G_Cod1GscTestBeforeLoad( void ) {
+    G_Cod1GscCampaignRetire47();
     {char error[GSC_SESSION_ERROR_CAP];if(!GscTestHudReset(error,sizeof(error)))G_Printf("[GSC R200] load HUD cleanup: %s\n",error);}
     G_Cod1PlayerNativeReset();
     GscTestPrecacheStringReset();

@@ -134,6 +134,10 @@ typedef struct { int owner_switch, line, kind, integer, body_start, body_end,
                  next_case; char string[128]; int string_literal; } CaseNode;
 typedef struct { char name[64]; int module, argc, start, end, params_capacity;
                  char (*params)[64]; int expr_start, expr_end; int admission;char admission_error[256]; } Func;
+/* Native preflight ranges limit iteration, leaving all IR indices absolute. */
+typedef struct {
+    int code_start,code_end,expr_start,expr_end;
+} GscPreflightRange;
 /* Syntax-only developer region. Both spans are half-open; statement regions
  * retain code, and file-scope regions retain their enclosed declarations. */
 typedef struct { int scope, module, line, col, code_start, code_end,
@@ -206,6 +210,14 @@ struct GscProgram { int r243s_requested;R243SProgramDescriptor r243s_descriptor;
                     int float_arithmetic_selected,timed_arithmetic_selected,frame_cadence_selected,r237_frame_buckets_selected; char float_arithmetic_module[MAX_MODULE_PATH];
                     GscModuleFloatArithmeticProfile float_arithmetic_profile; };
 
+static GscPreflightRange preflight_range(const GscProgram *program,const Func *selected) {
+    GscPreflightRange range = {
+        selected ? selected->start : 0, selected ? selected->end : program->code_count,
+        selected ? selected->expr_start : 0, selected ? selected->expr_end : program->expr_count
+    };
+    return range;
+}
+
 /* The disk game DLL's isdefined(type 0) path returns false. Keep this
  * distinct from the candidate VM's internal type 6 stack marker. */
 enum { V_UNDEFINED, V_NUMBER, V_STRING, V_VECTOR, V_ENTITY, V_LEVEL, V_ARRAY, V_FUNCTION, V_LOCALIZED_STRING, V_STRUCT, V_ANIM, V_ANIMATION, V_NODE, V_HUDELEM, V_ANIMATION_TREE, V_NAMESPACED_ANIMATION, V_VEHICLE_NODE };
@@ -213,15 +225,32 @@ typedef struct { uint64_t program, runtime; int module, function; } FunctionIden
 typedef struct { int kind, integer; float number; int integer_exact; int32_t integer_value; char str[128];
                  float vector[3]; GscEntityRef entity; GscNodeRef node; GscVehicleNodeRef vehicle_node; GscHudElemRef hud; uint32_t array; FunctionIdentity function;
                  uint32_t object; uint64_t object_token; } Value;
+#include "gsc_stack_code.h"
+#include "gsc_stack_value.h"
+#include "gsc_stack_runtime.h"
 typedef struct { char name[64]; Value value; } Local;
 typedef struct { int owner, kind, index, start, end, cond; } FlowLoop;
-typedef struct { int fn, pc, local_count; Value self; Local locals[MAX_LOCALS];
-                 int loop_count; FlowLoop loops[MAX_CONTROL_DEPTH]; } Frame;
+typedef struct { Local locals[MAX_LOCALS]; FlowLoop loops[MAX_CONTROL_DEPTH]; } ClassicFrameStorage;
+typedef struct {
+    const StackLocalLayout *layout;
+    StackStrings *strings;
+    unsigned char *slots; /* points past the aligned cells into this same allocation */
+    StackValue values[];
+} StackLocalFrame;
+typedef struct {
+    int fn, pc, local_count, loop_count;
+    uint64_t allocation;
+    Value self;
+    ClassicFrameStorage *classic;
+    StackLocalFrame *compact;
+} Frame;
+#include "gsc_vm_local_lookup55.inc"
+#include "gsc_stack_locals.inc"
 enum { TASK_READY, TASK_SLEEP, TASK_EVENT, TASK_DEAD };
 enum { EVENT_LEVEL=0, EVENT_ENTITY, EVENT_STRUCT };
 typedef struct ResultsTask ResultsTask;
 typedef struct { int scope;uint32_t struct_id;GscEntityRef owner;char event[128]; } EndonSubscription;
-typedef struct { int status, depth, wake_ms,cadence_event_resume; uint64_t serial; int r237_enqueued; uint64_t r237_insertion,r243_time_root_incarnation; char event[128];
+typedef struct { int status, depth, retired_depth, wake_ms,cadence_event_resume; uint64_t serial,frame_sequence; int r237_enqueued; uint64_t r237_insertion,r243_time_root_incarnation; char event[128];
                  int event_scope; uint32_t event_struct_id; GscEntityRef event_owner; Value initial_self;
                  unsigned host_entry_pins,retained_owner_refs; int context_retired;
                  GscEntityExecutionCertificate certificate;
@@ -231,7 +260,7 @@ typedef struct { int status, depth, wake_ms,cadence_event_resume; uint64_t seria
                  int event_match_active,event_filter_count;
                  Value event_filters[GSC_EVENT_PAYLOAD_CAPACITY];
                  uint64_t blast_wait_serial;
-                 Frame frames[MAX_FRAMES]; ResultsTask *results; Value *initial_thread_result; } Task;
+                 Frame frames[MAX_FRAMES]; ResultsTask *results; StackTask *stack; Value *initial_thread_result; } Task;
 typedef struct {Task *task;uint64_t serial;GscMapExecutionCertificate map;GscEntityExecutionCertificate entity;} ConfiguredPrecacheNode;
 #include "gsc_placed_cohort_private.h"
 typedef struct PlacedCohortWitness PlacedCohortWitness;
@@ -261,17 +290,20 @@ typedef struct {
  Task*task;GscEntityExecutionCertificate certificate;GscMapExecutionCertificate map;
 } R243ControllerMainOwner;
 typedef struct R243TimeRoot R243TimeRoot;
+#include "gsc_vm_breakdown55.h"
 static int r243_stance_vm_private(const void*,size_t);
 static int r243_actor_float_vm_private(const void*,size_t);
 static int move_delta_private(const void*,size_t);
 static int r243_animtime_vm_private(const void*,size_t);
 static int r243_command_vm_private(const void*,size_t);
 static int r243_critical_vm_private(const void*,size_t);
-struct GscRuntime { GscDeveloperScriptSelection developer_admission;int developer_admitted; uint64_t node_script_cache;unsigned node_script_count;struct {char name[64];FunctionIdentity identity;} node_scripts[GSC_NODE_SCRIPT_CAPACITY]; R243AnimTimeHost animtime_host;int animtime_enabled,animtime_busy; R243StanceHost stance_host;int stance_enabled,stance_busy;R243MoveDeltaHost move_delta;int move_delta_enabled,move_delta_busy; R243ActorFloatHost actor_float_host;int actor_float_enabled,actor_float_busy;unsigned actor_float_mask; R243SProfile r243s_profile; const GscProgram *program; GscFogCallback fog; void *user;
+struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; uintptr_t stack_owners_lo, stack_owners_hi; GscDeveloperScriptSelection developer_admission;int developer_admitted; uint64_t node_script_cache;unsigned node_script_count;struct {char name[64];FunctionIdentity identity;} node_scripts[GSC_NODE_SCRIPT_CAPACITY]; R243AnimTimeHost animtime_host;int animtime_enabled,animtime_busy; R243StanceHost stance_host;int stance_enabled,stance_busy;R243MoveDeltaHost move_delta;int move_delta_enabled,move_delta_busy; R243ActorFloatHost actor_float_host;int actor_float_enabled,actor_float_busy;unsigned actor_float_mask; R243SProfile r243s_profile; const GscProgram *program; GscFogCallback fog; void *user;
                     int endon_enabled,waittillmatch_enabled,owned_wait_delivery_enabled;
                     int started, advancing, now_ms, task_count; uint64_t next_serial;
                     int bootstrap_started,bootstrap_returned,configured_main_attempted;
                     int r237_frame_buckets_enabled,r237_vm_bucket_ms,r237_frame_open,r237_frame_target_ms,r237_start_draining,r237_frame_budget;
+                     void *r54_dirty_scope; size_t r54_dirty_scope_bytes; /* opt-in synchronous scratch */
+                     GscBreakdown55 *r55_breakdown_scope; /* opt-in source observation */
                     uint64_t r237_next_insertion,r237_frame_generation,r237_frame_time_root;
                     R243TimeRoot*r243_time_root;int r243_time_root_teardown;
                     int r243_previous_host_ms,r243_actor_script_scope;
@@ -337,7 +369,7 @@ struct GscRuntime { GscDeveloperScriptSelection developer_admission;int develope
                     GscEntityControlHost controls; int controls_enabled, flow_enabled;
                     int native_hide_import, native_show_import;
                     Task *executing_task;
-                    StateField *state_fields;int state_field_capacity;uint32_t state_field_limit;int state_arena_busy;void *state_scratch;size_t state_scratch_bytes;
+                    StateField *state_fields;int state_field_capacity,state_field_scan_end_plus1;uint32_t state_field_limit;int state_arena_busy;void *state_scratch;size_t state_scratch_bytes;
                     void *r329_cow_scratch;size_t r329_cow_scratch_bytes;
                     GscEntityCollectionHost collections; int arrays_enabled, results_enabled, event_payloads_enabled;
                     int sparse_numeric_arrays_enabled,owned_numeric_delete_enabled,r238_array_value_cow_enabled,r239_mixed_scalar_equality_enabled;int r243_thread_start_enabled,r243_same_bucket_wait_enabled;unsigned r243_thread_start_depth;int r243_scripted_prefix_enabled,r243_scripted_init_fn;GscActorScriptedPrefixHost r243_scripted_prefix;GscActorScriptedStartHost r243_scripted_start;int r243_scripted_start_enabled;GscActorScriptedControllerHost r243_controller;GscControllerSelectWithCleanup r243_select_with_cleanup;int r243_controller_enabled,r243_controller_busy,r243_controller_callback_busy;uint64_t r243_next_main_receipt;R243ControllerMainOwner r243_controller_main[32];GscThreadEntityAuthorityHost r243_thread_entities;int r243_thread_entities_enabled;
@@ -389,9 +421,14 @@ struct GscRuntime { GscDeveloperScriptSelection developer_admission;int develope
                     uint64_t hud_elements_operation,hud_elements_epoch;GscHudElemRef hud_refs[GSC_HUDELEM_CAPACITY];int hud_live[GSC_HUDELEM_CAPACITY];
                     uint64_t map_model_start_stamp; Task *array_dispatch_root; int array_next_scan, array_next_entry_scan;
                     int array_count, array_entry_count;
+                    int array_lookup_entries;
+                    uint16_t array_lookup_head[GSC_ARRAY_CONTAINER_CAPACITY],array_lookup_tail[GSC_ARRAY_CONTAINER_CAPACITY],array_lookup_next[GSC_ARRAY_ENTRY_CAPACITY];
                     ArrayContainer arrays[GSC_ARRAY_CONTAINER_CAPACITY];
                     ArrayEntry array_entries[GSC_ARRAY_ENTRY_CAPACITY]; int bsp_construction_only,bsp_promoted; };
 
+static int run_selected_task(GscRuntime *, Task *, int *);
+static void stack_task_free(Task *);
+static int r237_busy(const GscRuntime *);
 static int r237_queue_available(GscRuntime *,int,int);
 static int r237_queue_offer(GscRuntime *,Task *,int,int);
 static int r237_timed_wait(GscRuntime *,Task *,const Value *,int);
@@ -406,7 +443,12 @@ enum { B_STATEMENT, B_EXPRESSION };
 enum { B_RET_VOID=-1, B_EFFECT_PURE, B_EFFECT_EXP_FOG, B_EFFECT_CULL_FOG };
 #define B_VALUE(kind) (1u << (kind))
 static int rfail(GscRuntime*,int,const char*,...);
+#include "gsc_stack_value.inc"
+#include "gsc_vm_frame_storage.inc"
 static void configured_precache_close(GscRuntime*);
+static int Cod1ModelStringOverlap(const void *,size_t,const void *,size_t);
+static int entity_ref_equal(const GscEntityRef *,const GscEntityRef *);
+static int actor_animation_binding(GscRuntime *,const Value *,int,GscAnimationLengthRequest *);
 #if defined(_MSC_VER)
 #define GSC_STATE_INLINE __forceinline
 #else
@@ -414,14 +456,19 @@ static void configured_precache_close(GscRuntime*);
 #endif
 /* Includes unused allocated cells: moving state to heap must not turn private
  * VM memory into legal host output/error storage. Allocator reentry poisons. */
+static void stack_owners_track(GscRuntime*,const void*,size_t);
+static int stack_frame_owners_private(const GscRuntime*,const void*,size_t);
 static GSC_STATE_INLINE int runtime_private_overlap(const GscRuntime*r,const void*p,size_t bytes){
  if(!r||!bytes)return 0;
  if(r->state_arena_busy){rfail((GscRuntime*)r,0,"state arena allocator reentered");return 1;}
  return Cod1ModelStringOverlap(p,bytes,r,sizeof(*r))||
+  (r->r54_dirty_scope&&Cod1ModelStringOverlap(p,bytes,r->r54_dirty_scope,r->r54_dirty_scope_bytes))||
+  (r->r55_breakdown_scope&&Cod1ModelStringOverlap(p,bytes,r->r55_breakdown_scope,sizeof(*r->r55_breakdown_scope)))||
   (r->extra_tasks && Cod1ModelStringOverlap(p,bytes,r->extra_tasks,(size_t)r->extra_capacity*sizeof(*r->extra_tasks)))||
   (r->state_fields&&Cod1ModelStringOverlap(p,bytes,r->state_fields,(size_t)r->state_field_capacity*sizeof(*r->state_fields)))||
   (r->state_scratch&&Cod1ModelStringOverlap(p,bytes,r->state_scratch,r->state_scratch_bytes))||
-  (r->r329_cow_scratch&&Cod1ModelStringOverlap(p,bytes,r->r329_cow_scratch,r->r329_cow_scratch_bytes));
+  (r->r329_cow_scratch&&Cod1ModelStringOverlap(p,bytes,r->r329_cow_scratch,r->r329_cow_scratch_bytes))||
+  stack_frame_owners_private(r,p,bytes);
 }
 struct Builtin {
     const char *name;
@@ -467,16 +514,23 @@ static int find_builtin(const char *name) {
 }
 /* Only the selected R91 policy accepts the authored utility spelling. Exact
  * local declarations still win over this additional spelling. */
-static int program_builtin(const GscProgram *g,const char *name,int owner) {
-    int builtin=find_builtin(name),n;
+static int program_builtin_for_local(const GscProgram *g,const char *name,int local_target) {
+    int builtin,n;
     if(g->names_syntax) {
-        if(owner>=0&&find_func(g,owner,name)>=0)return -1;
+        if(local_target>=0)return -1;
         for(n=0;n<BUILTIN_COUNT;n++)if(callable_name_equal(g,name,builtins[n].name))return n;
         return -1;
     }
-    if(builtin<0&&g->controls_mode&&!strcmp(name,"isDefined")&&
-       (owner<0||find_func(g,owner,name)<0))builtin=find_builtin("isdefined");
+    builtin=find_builtin(name);
+    if(builtin<0&&g->controls_mode&&!strcmp(name,"isDefined")&&local_target<0)
+        builtin=find_builtin("isdefined");
     return builtin;
+}
+static int program_builtin(const GscProgram *g,const char *name,int owner) {
+    int local_target=-1;
+    if(owner>=0&&(g->names_syntax||(g->controls_mode&&!strcmp(name,"isDefined"))))
+        local_target=find_func(g,owner,name);
+    return program_builtin_for_local(g,name,local_target);
 }
 static int control_field_equal(const char *a,const char *b) {
     unsigned char ca,cb;
@@ -2681,7 +2735,6 @@ static int valid_module_path(const char *path) {
     return component;
 }
 
-static int Cod1ModelStringOverlap(const void *,size_t,const void *,size_t);
 int gsc_program_select_module_float_arithmetic(GscProgram *g,const char *module,const GscModuleFloatArithmeticProfile *input) {
     GscModuleFloatArithmeticProfile profile;char canonical[MAX_MODULE_PATH];
     if(!g||!module||!input||g->invalid||g->linked||g->float_arithmetic_selected||!g->dynamic_randomfloat_syntax||
@@ -3233,7 +3286,7 @@ static int objective_preflight_args(const GscProgram *g,int kind,const int *args
 
 #include "gsc_event_payload_preflight.inc"
 
-static int program_link_strict(GscProgram *g,const char *entry_module,int entities,int access,int events,int state,int controls,int flow,int arrays,int results,int payloads,int predicates,int actor_spawners,int function_refs,
+static int program_link_strict(GscProgram *g,const Func *selected,const char *entry_module,int entities,int access,int events,int state,int controls,int flow,int arrays,int results,int payloads,int predicates,int actor_spawners,int function_refs,
                         char *error,size_t error_size) {
     int n,module,target,builtin,music,resource,objective,console,hud,mission,blast,quake,fx,cvar,shellshock,debug_text,debug_line,ambient,precache_item,save_game,tag_fx,native_query,spawner_array;char canonical[MAX_MODULE_PATH];
     if(error&&error_size)error[0]=0;
@@ -3251,20 +3304,21 @@ static int program_link_strict(GscProgram *g,const char *entry_module,int entiti
         if(error&&error_size)snprintf(error,error_size,"invalid entry module or program state");
         return 0;
     }
+    const GscPreflightRange range = preflight_range(g, selected);
     g->entity_mode=entities;
     g->access_mode=access;
     g->event_mode=events;
     g->state_mode=state;
     g->controls_mode=controls;
     g->flow_mode=flow;g->arrays_mode=arrays;g->results_mode=results;g->event_payload_mode=payloads;g->predicate_mode=predicates;g->actor_spawn_mode=actor_spawners;g->function_ref_mode=function_refs;
-    if(!event_payload_preflight(g,error,error_size))return 0;
+    if(!event_payload_preflight(g,&range,error,error_size))return 0;
     g->entry_fn=find_func(g,module,"main");
     if(g->entry_fn<0) {
         if(error&&error_size)snprintf(error,error_size,"main function is required");
         return 0;
     }
     /* Validate every call, including unreachable bodies in every module. */
-    for(n=0;n<g->code_count;n++) {
+    for(n=range.code_start;n<range.code_end;n++) {
         Instr *i=&g->code[n];
         /* R71: exact ordinary local-method candidates join qualified/local
          * thread targets. Unknown ordinary methods remain deferred; computed
@@ -3344,33 +3398,33 @@ static int program_link_strict(GscProgram *g,const char *entry_module,int entiti
             continue;
         }
         if(i->kind!=I_CALL&&i->kind!=I_THREAD)continue;
-        builtin=i->kind==I_CALL&&!i->module[0]?program_builtin(g,i->name,i->owner_module):-1;
-        music=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?music_descriptor(g,i->name):-1;
-        resource=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?resource_descriptor(g,i->name):-1;
-        objective=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?objective_descriptor(g,i->name):-1;
-        console=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?console_descriptor(g,i->name):-1;
-        hud=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?hud_descriptor(g,i->name):-1;
-        mission=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?mission_descriptor(g,i->name):-1;
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&hud_elem_global(g,i->name)){
+        const int qualified=i->module[0]!=0;
+        const int bare_call=i->kind==I_CALL&&!qualified;
+        const int local_target=!qualified&&(bare_call||i->owner_module>=0)?
+            find_func(g,i->owner_module,i->name):-1;
+        const int try_native=bare_call&&local_target<0;
+        builtin=bare_call?program_builtin_for_local(g,i->name,
+            i->owner_module>=0?local_target:-1):-1;
+        music=try_native?music_descriptor(g,i->name):-1;
+        resource=try_native?resource_descriptor(g,i->name):-1;
+        objective=try_native?objective_descriptor(g,i->name):-1;
+        console=try_native?console_descriptor(g,i->name):-1;
+        hud=try_native?hud_descriptor(g,i->name):-1;
+        mission=try_native?mission_descriptor(g,i->name):-1;
+        if(try_native&&hud_elem_global(g,i->name)){
             if(i->argc){if(error&&error_size)snprintf(error,error_size,"line %d: newHudElem expects no arguments",i->line);return 0;}
             i->target=-1-HUDELEM_TARGET_BASE-GSC_HUDELEM_CREATE;continue;
         }
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&move_delta_descriptor(g,i->name)){if(move_delta_static_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: GetMoveDelta requires current animation and up to2 finite phases",i->line);return 0;}i->target=-1-R243_MOVE_DELTA_STATEMENT_TARGET;continue;}
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&start_origin_descriptor(g,i->name)) {
+        if(try_native&&move_delta_descriptor(g,i->name)){if(move_delta_static_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: GetMoveDelta requires current animation and up to2 finite phases",i->line);return 0;}i->target=-1-R243_MOVE_DELTA_STATEMENT_TARGET;continue;}
+        if(try_native&&start_origin_descriptor(g,i->name)) {
             if(start_origin_static_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: getstartorigin requires vector,vector,fixed Guy animation",i->line);return 0;}
             i->target=-1-(start_origin_descriptor(g,i->name)==2?START_ANGLES_STATEMENT_TARGET:START_ORIGIN_STATEMENT_TARGET);continue;
         }
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&ai_array_descriptor(g,i->name)) {
+        if(try_native&&ai_array_descriptor(g,i->name)) {
             if(ai_array_static_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: getaiarray requires ordinary team strings",i->line);return 0;}
             i->target=-1-AI_ARRAY_STATEMENT_TARGET;continue;
         }
-        {int node_query=i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0?node_query_descriptor(g,i->name):0;
+        {int node_query=try_native?node_query_descriptor(g,i->name):0;
          if(node_query) {
             if(node_query_static_issues(g,node_query,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: node query arguments outside selected domain",i->line);
@@ -3378,7 +3432,7 @@ static int program_link_strict(GscProgram *g,const char *entry_module,int entiti
             }
             i->target=-1-NODE_QUERY_TARGET_BASE-node_query;continue;
          }}
-        {int selected_query=i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0?entity_query_descriptor(g,i->name):-1;
+        {int selected_query=try_native?entity_query_descriptor(g,i->name):-1;
          if(selected_query>=0) {
             if(entity_query_static_issues(g,selected_query,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: entity query arguments outside selected domain",i->line);
@@ -3386,28 +3440,25 @@ static int program_link_strict(GscProgram *g,const char *entry_module,int entiti
             }
             i->target=-1-ENTITY_QUERY_TARGET_BASE-selected_query;continue;
          }}
-        {int selected_struct=i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0?struct_descriptor(g,i->name):-1;
+        {int selected_struct=try_native?struct_descriptor(g,i->name):-1;
          if(selected_struct>=0){
             if(struct_static_issues(selected_struct,i->argc))return 0;
             i->target=-1-STRUCT_TARGET_BASE-selected_struct;continue;}}
-        {int selected_keybinding=i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0?
+        {int selected_keybinding=try_native?
             keybinding_descriptor(g,i->name,i->args,i->argc):-1;
          if(selected_keybinding>=0){i->target=-1-KEYBINDING_TARGET_BASE-selected_keybinding;continue;}}
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&random_range_descriptor(g,i->name)){if(random_range_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: randomFloatRange requires two numeric arguments",i->line);return 0;}i->target=-1-R232_RANDOM_RANGE_STATEMENT_TARGET;continue;}
-        {int selected_randomfloat=i->kind==I_CALL && !i->module[0] &&
-            find_func(g,i->owner_module,i->name)<0?
+        if(try_native&&random_range_descriptor(g,i->name)){if(random_range_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: randomFloatRange requires two numeric arguments",i->line);return 0;}i->target=-1-R232_RANDOM_RANGE_STATEMENT_TARGET;continue;}
+        {int selected_randomfloat=try_native?
             randomfloat_descriptor(g,i->name,i->args,i->argc):-1;
          if(selected_randomfloat>=0) {
             i->target=-1-RANDOMFLOAT_TARGET_BASE-selected_randomfloat;continue;
          }}
-        {int selected_randomint=i->kind==I_CALL && !i->module[0] &&
-            find_func(g,i->owner_module,i->name)<0?
+        {int selected_randomint=try_native?
             randomint_descriptor(g,i->name,i->args,i->argc):-1;
          if(selected_randomint>=0) {
             i->target=-1-RANDOMINT_TARGET_BASE-selected_randomint;continue;
          }}
-        spawner_array=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?spawner_array_descriptor(g,i->name):-1;
+        spawner_array=try_native?spawner_array_descriptor(g,i->name):-1;
         if(spawner_array>=0) {
             if(spawner_array_static_issues(spawner_array,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: getspawnerarray requires zero arguments",i->line);
@@ -3415,31 +3466,31 @@ static int program_link_strict(GscProgram *g,const char *entry_module,int entiti
             }
             i->target=-1-SPAWNER_ARRAY_TARGET_BASE-spawner_array;continue;
         }
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&animation_length_descriptor(g,i->name)) {
+        if(try_native&&animation_length_descriptor(g,i->name)) {
             i->target=-1-ANIMATION_LENGTH_STATEMENT_TARGET;continue;
         }
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&bullet_trace_descriptor(g,i->name)){
+        if(try_native&&bullet_trace_descriptor(g,i->name)){
          if(bullet_trace_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: bulletTrace requires vector,vector,numeric boolean,undefined",i->line);return 0;}
          i->target=-1-BULLET_TRACE_STATEMENT_TARGET;continue;
         }
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&vehicle_spawn_descriptor(g,i->name)){
+        if(try_native&&vehicle_spawn_descriptor(g,i->name)){
          if(vehicle_spawn_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: spawnVehicle requires three strings and two vectors",i->line);return 0;}
          i->target=-1-VEHICLE_SPAWN_STATEMENT_TARGET;continue;
         }
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&turret_precache_descriptor(g,i->name)){
+        if(try_native&&turret_precache_descriptor(g,i->name)){
          if(turret_precache_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: precacheTurret requires valid argument count",i->line);return 0;}
          i->target=-1-TURRET_PRECACHE_STATEMENT_TARGET;continue;
         }
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&turret_spawn_descriptor(g,i->name)){
+        if(try_native&&turret_spawn_descriptor(g,i->name)){
          if(turret_spawn_issues(g,i->args,i->argc)){if(error&&error_size)snprintf(error,error_size,"line %d: spawnTurret requires string,vector,string",i->line);return 0;}
          i->target=-1-TURRET_SPAWN_STATEMENT_TARGET;continue;
         }
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&model_part_descriptor(g,i->name)){i->target=-1-MODEL_PART_STATEMENT_TARGET;continue;}
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&weapon_classname_descriptor(g,i->name)){i->target=-1-WEAPON_CLASSNAME_STATEMENT_TARGET;continue;}
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&weapon_model_descriptor(g,i->name)) {
+        if(try_native&&model_part_descriptor(g,i->name)){i->target=-1-MODEL_PART_STATEMENT_TARGET;continue;}
+        if(try_native&&weapon_classname_descriptor(g,i->name)){i->target=-1-WEAPON_CLASSNAME_STATEMENT_TARGET;continue;}
+        if(try_native&&weapon_model_descriptor(g,i->name)) {
             i->target=-1-WEAPON_MODEL_STATEMENT_TARGET;continue;
         }
-        if(i->kind==I_CALL&&!i->module[0]&&find_func(g,i->owner_module,i->name)<0&&vector_math_descriptor(g,i->name)) {
+        if(try_native&&vector_math_descriptor(g,i->name)) {
             int math=vector_math_descriptor(g,i->name);
             if(vector_math_static_issues(g,math,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: invalid selected vector math arguments",i->line);
@@ -3447,14 +3498,12 @@ static int program_link_strict(GscProgram *g,const char *entry_module,int entiti
             }
             i->target=-1-VECTOR_MATH_TARGET_BASE-math;continue;
         }
-        native_query=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?native_query_descriptor(g,i->name):-1;
+        native_query=try_native?native_query_descriptor(g,i->name):-1;
         if(native_query>=0) {
             if(native_query_static_issues(g,native_query,i->args,i->argc))return 0;
             i->target=-1-NATIVE_QUERY_TARGET_BASE-native_query;continue;
         }
-        tag_fx=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?tag_fx_descriptor(g,i->name):-1;
+        tag_fx=try_native?tag_fx_descriptor(g,i->name):-1;
         if(tag_fx>=0) {
             if(tag_fx_static_issues(g,tag_fx,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: playfxOnTag requires exactly three arguments",i->line);
@@ -3462,8 +3511,7 @@ static int program_link_strict(GscProgram *g,const char *entry_module,int entiti
             }
             i->target=-1-TAG_FX_TARGET_BASE-tag_fx;continue;
         }
-        save_game=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?save_game_descriptor(g,i->name):-1;
+        save_game=try_native?save_game_descriptor(g,i->name):-1;
         if(save_game>=0) {
             if(save_game_static_issues(g,save_game,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: invalid saveGame structural arguments",i->line);
@@ -3471,8 +3519,7 @@ static int program_link_strict(GscProgram *g,const char *entry_module,int entiti
             }
             i->target=-1-SAVE_GAME_TARGET_BASE-save_game;continue;
         }
-        precache_item=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?precache_item_descriptor(g,i->name):-1;
+        precache_item=try_native?precache_item_descriptor(g,i->name):-1;
         if(precache_item>=0) {
             if(precache_item_static_issues(g,precache_item,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: invalid precacheItem structural arguments",i->line);
@@ -3480,8 +3527,7 @@ static int program_link_strict(GscProgram *g,const char *entry_module,int entiti
             }
             i->target=-1-PRECACHE_ITEM_TARGET_BASE-precache_item;continue;
         }
-        ambient=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?ambient_descriptor(g,i->name):-1;
+        ambient=try_native?ambient_descriptor(g,i->name):-1;
         if(ambient>=0) {
             if(ambient_static_issues(g,ambient,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: invalid ambient structural arguments",i->line);
@@ -3489,8 +3535,7 @@ static int program_link_strict(GscProgram *g,const char *entry_module,int entiti
             }
             i->target=-1-AMBIENT_TARGET_BASE-ambient;continue;
         }
-        debug_line=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?debug_line_descriptor(g,i->name):-1;
+        debug_line=try_native?debug_line_descriptor(g,i->name):-1;
         if(debug_line>=0) {
             if(debug_line_static_issues(g,debug_line,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: invalid debug line structural arguments",i->line);
@@ -3498,8 +3543,7 @@ static int program_link_strict(GscProgram *g,const char *entry_module,int entiti
             }
             i->target=-1-DEBUG_LINE_TARGET_BASE-debug_line;continue;
         }
-        debug_text=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?debug_text_descriptor(g,i->name):-1;
+        debug_text=try_native?debug_text_descriptor(g,i->name):-1;
         if(debug_text>=0) {
             if(debug_text_static_issues(g,debug_text,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: invalid debug text structural arguments",i->line);
@@ -3507,8 +3551,7 @@ static int program_link_strict(GscProgram *g,const char *entry_module,int entiti
             }
             i->target=-1-DEBUG_TEXT_TARGET_BASE-debug_text;continue;
         }
-        shellshock=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?shellshock_descriptor(g,i->name):-1;
+        shellshock=try_native?shellshock_descriptor(g,i->name):-1;
         if(shellshock>=0) {
             if(shellshock_static_issues(g,shellshock,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: invalid shellshock structural arguments",i->line);
@@ -3516,8 +3559,7 @@ static int program_link_strict(GscProgram *g,const char *entry_module,int entiti
             }
             i->target=-1-SHELLSHOCK_TARGET_BASE-shellshock;continue;
         }
-        cvar=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?cvar_descriptor(g,i->name):-1;
+        cvar=try_native?cvar_descriptor(g,i->name):-1;
         if(cvar>=0) {
             if(cvar_static_issues(g,cvar,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: invalid cvar structural arguments",i->line);
@@ -3525,8 +3567,7 @@ static int program_link_strict(GscProgram *g,const char *entry_module,int entiti
             }
             i->target=-1-CVAR_TARGET_BASE-cvar;continue;
         }
-        fx=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?fx_descriptor(g,i->name):-1;
+        fx=try_native?fx_descriptor(g,i->name):-1;
         if(fx>=0) {
             if(fx_static_issues(g,fx,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: invalid FX structural arguments",i->line);
@@ -3534,8 +3575,7 @@ static int program_link_strict(GscProgram *g,const char *entry_module,int entiti
             }
             i->target=-1-FX_TARGET_BASE-fx;continue;
         }
-        quake=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?quake_descriptor(g,i->name):-1;
+        quake=try_native?quake_descriptor(g,i->name):-1;
         if(quake>=0) {
             if(quake_static_issues(g,quake,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: invalid quake structural arguments",i->line);
@@ -3543,8 +3583,7 @@ static int program_link_strict(GscProgram *g,const char *entry_module,int entiti
             }
             i->target=-1-QUAKE_TARGET_BASE-quake;continue;
         }
-        blast=i->kind==I_CALL&&!i->module[0]&&
-            find_func(g,i->owner_module,i->name)<0?blast_descriptor(g,i->name):-1;
+        blast=try_native?blast_descriptor(g,i->name):-1;
         if(blast>=0) {
             if(blast_static_issues(g,blast,i->args,i->argc)) {
                 if(error&&error_size)snprintf(error,error_size,"line %d: invalid blast structural arguments",i->line);
@@ -3595,8 +3634,12 @@ static int program_link_strict(GscProgram *g,const char *entry_module,int entiti
             i->target=-1-builtin;
             continue;
         } else {
-            module=i->module[0]?find_module(g,i->module):i->owner_module;
-            target=module<0?-1:find_func(g,module,i->name);
+            if(qualified) {
+                module=find_module(g,i->module);
+                target=module<0?-1:find_func(g,module,i->name);
+            } else {
+                target=i->owner_module<0?-1:local_target;
+            }
             if(target<0) {
                 if(error&&error_size)
                     snprintf(error,error_size,"line %d: unresolved/unsupported call %s%s%s",
@@ -3614,7 +3657,7 @@ static int program_link_strict(GscProgram *g,const char *entry_module,int entiti
     }
     /* Every expression, including ones nested in dead bodies or modules,
      * shares the same registry and must be resolved before runtime creation. */
-    for(n=0;n<g->expr_count;n++) {
+    for(n=range.expr_start;n<range.expr_end;n++) {
         Expr *e=&g->expr[n];
         if(static_receiver_expression(e)) {
             if(!e->module[0]&&move_delta_descriptor(g,e->name)&&find_func(g,receiver_owner_module(g,n,1),e->name)<0) {if(error&&error_size)snprintf(error,error_size,"line %d: GetMoveDelta is a global query",e->line);return 0;}
@@ -3729,7 +3772,7 @@ static int program_link_strict(GscProgram *g,const char *entry_module,int entiti
         e->target=target;
     }
     g->requires_local_expr_call=0;
-    for(n=0;n<g->expr_count;n++) {
+    for(n=range.expr_start;n<range.expr_end;n++) {
         Expr *e=&g->expr[n];ExpressionBinding binding;
         if(e->kind!=E_ISDEFINED&&e->kind!=E_NATIVE_CALL)continue;
         binding=resolve_expression_binding(g,e);
@@ -3738,18 +3781,18 @@ static int program_link_strict(GscProgram *g,const char *entry_module,int entiti
     }
     /* All checks have passed; this allocation-free commit cannot fail. Only
      * the new receiver tags are covered by this transactional guarantee. */
-    for(n=0;n<g->expr_count;n++){const Expr *e=&g->expr[n];int d=actor_look_descriptor(g,e->name),k=actor_look_kind(d),wanted,type;
+    for(n=range.expr_start;n<range.expr_end;n++){const Expr *e=&g->expr[n];int d=actor_look_descriptor(g,e->name),k=actor_look_kind(d),wanted,type;
         if(e->kind!=E_METHOD_CALL||!k||e->module[0]||find_func(g,e->owner_module,e->name)>=0||e->argc!=1)continue;
         wanted=(k==GSC_ACTOR_LOOK_CAN_SHOOT||k==GSC_ACTOR_LOOK_AIM_AT_POS||k==GSC_ACTOR_LOOK_MAY_MOVE)?V_VECTOR:(actor_look_tag(k)||k==GSC_ACTOR_TRAVERSE_MODE)?V_STRING:k==GSC_ACTOR_LOOK_CAN_SEE?V_ENTITY:-1;type=known_value_kind(g,e->args[0]);
         if(wanted>=0&&((type>=0&&type!=wanted)||g->expr[e->args[0]].kind==E_ANIM_REF||g->expr[e->args[0]].kind==E_ANIMTREE_VALUE)){if(error&&error_size)snprintf(error,error_size,"line %d: actor look expression literal type mismatch",e->audit_line);return 0;}
     }
-    for(n=0;n<g->expr_count;n++){const Expr *e=&g->expr[n];int a;
+    for(n=range.expr_start;n<range.expr_end;n++){const Expr *e=&g->expr[n];int a;
         if(e->kind!=E_METHOD_CALL||e->module[0]||find_func(g,e->owner_module,e->name)>=0||actor_look_kind(actor_look_descriptor(g,e->name))!=GSC_ACTOR_LOOK_CHECK_PRONE)continue;
         if(e->argc!=3){if(error&&error_size)snprintf(error,error_size,"checkProne requires three arguments");return 0;}
         for(a=0;a<3;a++){int type=known_value_kind(g,e->args[a]),want=a==0?V_VECTOR:V_NUMBER;
          if((type>=0&&type!=want)||g->expr[e->args[a]].kind==E_ANIM_REF||g->expr[e->args[a]].kind==E_ANIMTREE_VALUE){if(error&&error_size)snprintf(error,error_size,"checkProne expression literal type mismatch");return 0;}}
     }
-    commit_receiver_bindings(g);
+    commit_receiver_bindings(g,&range);
     developer_index_code(g);g->linked=1;return 1;
 }
 #include "gsc_r232_developer.inc"
@@ -4650,6 +4693,7 @@ static int rfail(GscRuntime *r,int line,const char *fmt,...) {
     return 0;
 }
 static Task*task_at(const GscRuntime*,int);
+#include "gsc_vm_r237_dirty_scope54.inc"
 static int task_member(const GscRuntime*,const Task*);
 static int task_directory_limit(const GscRuntime *r){
     return r->lifetime_enabled?GSC_LIFETIME_TASK_CAPACITY+r->extra_capacity:MAX_THREADS;
@@ -5090,8 +5134,9 @@ static int eval_inner(GscRuntime *r,Frame *f,int index,int depth,Value *out,int 
         if(r->state_enabled&&!strcmp(e->name,"level")){out->kind=V_LEVEL;if(localOnly)*localOnly=1;return 1;}
         if(r->anim_data_enabled&&!strcmp(e->name,"anim"))return anim_data_read(r,line,out);
         if(game_array_selected(r,e->name))return game_array_read(r,line,out);
-        for(k=f->local_count-1;k>=0;k--)if(!strcmp(f->locals[k].name,e->name)){
-            *out=f->locals[k].value;if(localOnly)*localOnly=1;return 1;
+        k=frame_local_find55(f,e->name,1);
+        if(k>=0){
+            if(!frame_local_read(r,f,k,out))return 0;if(localOnly)*localOnly=1;return 1;
         }
         /* Missing local lookup creates an undefined (type 0) value in the
          * candidate VM. This is observable through isdefined. */
@@ -5200,33 +5245,70 @@ static int eval(GscRuntime *r,Frame *f,int index,int depth,Value *out,int line) 
     }
     return ok;
 }
+static int local_identity_current(GscRuntime *r,const Value *v,int line) {
+    if(v->kind==V_ANIM)return rfail(r,line,"whole anim owner binding is unsupported");
+    if(animation_namespace_kind(v->kind)){if(!animation_namespace_value_valid(r,v))return rfail(r,line,"invalid animation metadata local value");if(!anim_data_current(r,r->executing_task))return 0;}
+    if(v->kind==V_ANIMATION){if(!animation_value_valid(r,v))return rfail(r,line,"invalid animation reference local value");if(!anim_data_current(r,r->executing_task))return 0;}
+    if(v->kind==V_FUNCTION&&!function_value_valid(r,v))return rfail(r,line,"invalid function reference local value");
+    if(v->kind==V_STRUCT&&!struct_value_valid(r,v))return rfail(r,line,"invalid structure local value");
+    if(v->kind==V_VEHICLE_NODE&&!vehicle_node_value_valid(r,v))return rfail(r,line,"invalid vehicle-node local identity");
+    if(v->kind==V_NODE&&!node_value_valid(r,v))return rfail(r,line,"invalid node reference local value");
+    if(v->kind==V_HUDELEM&&!hud_value_valid(r,v))return rfail(r,line,"invalid HUD element local value");
+    return 1;
+}
+static int stack_assign_cell(GscRuntime *r,Frame *f,int key,const StackValue *value,int line) {
+    int slot,previous_count;
+    StackValue identity;
+    /* Primitive cells are already owned by this runtime. Identity types retain
+     * the same assignment-time validation as the control interpreter. */
+    switch(value->kind) {
+      case V_UNDEFINED: case V_NUMBER: case V_STRING: case V_LOCALIZED_STRING:
+      case V_VECTOR: case V_ENTITY: case V_LEVEL: case V_ARRAY: break;
+      default: {
+        Value checked;
+        uint64_t allocation=f->allocation;
+        identity=*value;
+        value=&identity; /* validation of an animation can reenter the host */
+        if(!stack_value_read(&r->stack_strings,value,&checked))
+            return rfail(r,line,"invalid compact assignment");
+        if(!local_identity_current(r,&checked,line) || !allocation || f->allocation!=allocation)return 0;
+        break;
+      }
+    }
+    previous_count=f->local_count;
+    slot=stack_reserve_key(r,f,key,line);
+    if(slot<0)return 0;
+    if(!stack_value_copy(&r->stack_strings,&f->compact->values[slot],value)){
+        if(slot==previous_count){f->local_count=previous_count;f->compact->slots[key]=0;}
+        return rfail(r,line,"invalid compact local value");
+    }
+    return 1;
+}
 static int assignment(GscRuntime *r,Frame *f,const char *name,Value v,int line) {
-    int k;
+    int slot;
+    uint64_t allocation=f->allocation;
     if(game_array_selected(r,name)) {
         if(!game_array_value_valid(r,&v))
             return rfail(r,line,"selected game root requires a same-runtime array");
         r->game_array_root=v;return 1;
     }
-    if((r->anim_data_enabled&&!strcmp(name,"anim"))||v.kind==V_ANIM)return rfail(r,line,"whole anim owner binding is unsupported");
-    if(animation_namespace_kind(v.kind)){if(!animation_namespace_value_valid(r,&v))return rfail(r,line,"invalid animation metadata local value");if(!anim_data_current(r,r->executing_task))return 0;}
-    if(v.kind==V_ANIMATION){if(!animation_value_valid(r,&v))return rfail(r,line,"invalid animation reference local value");if(!anim_data_current(r,r->executing_task))return 0;}
-    if(v.kind==V_FUNCTION&&!function_value_valid(r,&v))return rfail(r,line,"invalid function reference local value");
-    if(v.kind==V_STRUCT&&!struct_value_valid(r,&v))return rfail(r,line,"invalid structure local value");
-    if(v.kind==V_VEHICLE_NODE&&!vehicle_node_value_valid(r,&v))return rfail(r,line,"invalid vehicle-node local identity");
-    if(v.kind==V_NODE&&!node_value_valid(r,&v))return rfail(r,line,"invalid node reference local value");
-    if(v.kind==V_HUDELEM&&!hud_value_valid(r,&v))return rfail(r,line,"invalid HUD element local value");
+    if(r->anim_data_enabled&&!strcmp(name,"anim"))return rfail(r,line,"whole anim owner binding is unsupported");
+    if(!local_identity_current(r,&v,line) || f->allocation!=allocation || !allocation)return 0;
     if(r->flow_enabled&&(literal_name(name)||!strcmp(name,"self")||!strcmp(name,"level")))
         return rfail(r,line,"reserved local binding");
-    if(strlen(name)>=sizeof(f->locals[0].name))return rfail(r,line,"local name too long");
-    for(k=0;k<f->local_count;k++)if(!strcmp(f->locals[k].name,name)) {
-        f->locals[k].value=v;return 1;
+    if(f->compact){
+        StackValue fresh={0};
+        if(!stack_value_pack(&r->stack_strings,&v,&fresh))return rfail(r,line,"cannot store compact local");
+        slot=frame_local_reserve(r,f,name,line);
+        if(slot<0){stack_value_clear(&r->stack_strings,&fresh);return 0;}
+        stack_value_clear(&r->stack_strings,&f->compact->values[slot]);
+        f->compact->values[slot]=fresh;return 1;
     }
-    if(f->local_count>=MAX_LOCALS)return rfail(r,line,"local limit");
-    str_copy(f->locals[f->local_count].name,sizeof(f->locals[0].name),name);
-    f->locals[f->local_count++].value=v;return 1;
+    slot=frame_local_reserve(r,f,name,line);
+    return slot>=0 && frame_local_store(r,f,slot,&v,line);
 }
-static int push_frame(GscRuntime *r,Task *task,int fn,const Value *args,int argc,
-                      const Value *self,int line) {
+static int push_frame_core(GscRuntime *r,Task *task,int fn,const Value *args,const StackValue *reverse_args,
+                           int argc,const Value *self,int line) {
     /* After start the linked program and per-runtime admission mask are fixed.
      * Developer and ownership checks still run on every entry. Only successful
      * structural closure walks are shared by subsequent calls to that function. */
@@ -5237,14 +5319,14 @@ static int push_frame(GscRuntime *r,Task *task,int fn,const Value *args,int argc
             r->function_admission_token && r->function_admission_token==r->program->function_admission_token &&
             fn>=0 && fn<r->program->func_count && r->function_admission[fn];
         if(!reusable || !r->verified_function_closure[fn]){
-            if(!function_admission_runtime_current(r,fn,why,sizeof(why)))
+            if(!(reusable?function_admission_runtime_cache(r,fn,why,sizeof(why)):
+                          function_admission_runtime_current(r,fn,why,sizeof(why))))
                 return rfail(r,0,"callee admission refused before entry: %s",why);
-            if(reusable)r->verified_function_closure[fn]=1;
         }
     }
 
-    Frame *f;const Func *function;int n,bound;
-    if(fn<0||fn>=r->program->func_count||argc<0||argc>MAX_PARAMS||(!args&&argc))
+    Frame *f;const Func *function;int n,bound,depth;uint64_t allocation;
+    if(fn<0||fn>=r->program->func_count||argc<0||argc>MAX_PARAMS||(!args&&!reverse_args&&argc))
         return rfail(r,line,"invalid script call frame arguments");
     if(self&&(self->kind==V_ANIM||self->kind==V_ANIMATION||animation_namespace_kind(self->kind)))return rfail(r,line,"whole anim owner script receiver is unsupported");
     if(self&&self->kind==V_NODE)return rfail(r,line,"node script receiver is unsupported");
@@ -5253,16 +5335,52 @@ static int push_frame(GscRuntime *r,Task *task,int fn,const Value *args,int argc
     if(function->argc<0||function->argc>MAX_PARAMS)
         return rfail(r,line,"invalid script function parameter count");
     if(task->depth>=MAX_FRAMES)return rfail(r,line,"call depth limit");
-    f=&task->frames[task->depth++];memset(f,0,sizeof(*f));
+    if(task->frame_sequence==UINT64_MAX)return rfail(r,line,"frame generation exhausted");
+    depth=task->depth;
+    f=&task->frames[depth];
+    if(r->stack_program.words){
+        const StackLocalLayout *layout=&r->stack_program.locals[fn];
+        size_t bytes=stack_local_storage_bytes(layout);
+        f->compact=GSC_RUNTIME_CALLOC(1,bytes);
+        if(!f->compact)return rfail(r,line,"stack local allocation failed");
+        stack_local_init_storage(f->compact,layout,&r->stack_strings);
+        stack_owners_track(r,f->compact,bytes);
+    }else{
+        f->classic=GSC_RUNTIME_CALLOC(1,sizeof(*f->classic));
+        if(!f->classic)return rfail(r,line,"control local allocation failed");
+        stack_owners_track(r,f->classic,sizeof(*f->classic));
+    }
+    allocation=f->allocation=++task->frame_sequence;
+    ++task->depth;
     f->fn=fn;f->pc=function->start;
     if(self)f->self=*self;
     bound=argc<function->argc?argc:function->argc;
-    for(n=0;n<bound;n++)if(!assignment(r,f,function->params[n],args[n],line))return 0;
+    for(n=0;n<bound;n++){
+        if(reverse_args){
+            const StackValue *actual=&reverse_args[argc-1-n];
+            if(f->compact && !(f->compact->layout->special_formals&(1u<<n))){
+                if(!stack_assign_cell(r,f,n,actual,line))goto failed;
+            }else{
+                Value expanded;
+                if(!stack_value_read(&r->stack_strings,actual,&expanded) ||
+                   !assignment(r,f,function->params[n],expanded,line))goto failed;
+            }
+        }else if(!assignment(r,f,function->params[n],args[n],line))goto failed;
+    }
     /* Original formal bind opcodes precede checkclearparams (opcode 32).
      * Excess actuals fault before the first body instruction; they are not
      * ignored and they do not concatenate into the last formal parameter. */
-    if(argc>function->argc)return rfail(r,line,"function called with too many parameters");
+    if(argc>function->argc){rfail(r,line,"function called with too many parameters");goto failed;}
     return 1;
+failed:
+    if(task->depth==depth+1 && f->allocation==allocation){--task->depth;frame_release(f);}
+    return 0;
+}
+static int push_frame(GscRuntime *r,Task *task,int fn,const Value *args,int argc,const Value *self,int line){
+    return push_frame_core(r,task,fn,args,NULL,argc,self,line);
+}
+static int push_frame_cells(GscRuntime *r,Task *task,int fn,const StackValue *reverse_args,int argc,const Value *self,int line){
+    return push_frame_core(r,task,fn,NULL,reverse_args,argc,self,line);
 }
 #include "gsc_vm_lifetime.inc"
 #include "gsc_vm_r243_thread_start.inc"
@@ -5286,7 +5404,7 @@ static int spawn(GscRuntime *r,int fn,const Value *args,int argc,const Value *se
     if(r->placed_init_initial_scope&&self->kind==V_LEVEL)memset(&task->certificate,0,sizeof(task->certificate));
     if(self)task->initial_self=*self;
     if(!push_frame(r,task,fn,args,argc,self,line)) {
-        if(r->lifetime_enabled) {task->depth=0;task->status=TASK_DEAD;task_results_clear(task);}
+        if(r->lifetime_enabled) {task_retire_frames(task);task->status=TASK_DEAD;task_results_clear(task);}
         return 0;
     }
     if(r->r237_frame_buckets_enabled&&!r237_queue_offer(r,task,r237_bucket(r),line))return 0;
@@ -5362,7 +5480,7 @@ static int refresh_wait_owner(GscRuntime *r,Task *task) {
     alive=event_owner_live(r,&task->event_owner);
     if(!entity_certificate_current(r,task))return !r->error[0];
     if(alive<0)return 0;
-    if(!alive) {task->depth=0;task->status=TASK_DEAD;clear_wait_owner(task);}
+    if(!alive) {r54_dirty_mark_task(r,task);task_retire_frames(task);task->status=TASK_DEAD;clear_wait_owner(task);}
     return 1;
 }
 static int run_entity_event(GscRuntime *r,Task *task,int descriptor,const Value *receiver,
@@ -5421,14 +5539,14 @@ static int run_task(GscRuntime *r,Task *task,int *budget) {
         if(--*budget<0)return rfail(r,0,"instruction budget exceeded");
         f=&task->frames[task->depth-1];fun=&g->funcs[f->fn];
         if(r->flow_enabled&&f->loop_count) {
-            FlowLoop *loop=&f->loops[f->loop_count-1];
+            FlowLoop *loop=&f->classic->loops[f->loop_count-1];
             if(f->pc>loop->end)return rfail(r,0,"escaped active loop body");
             if(f->pc==loop->end) {
                 if(!flow_loop_boundary(r,task,f,budget))return 0;
                 continue;
             }
         }
-        if(f->pc>=fun->end) {if(r243_controller_lane_selected(r)||r->placed_return){if(!r243_pop_normal_frame(r,task,0))return 0;}else task->depth--;continue;}
+        if(f->pc>=fun->end) {if(r243_controller_lane_selected(r)||r->placed_return){if(!r243_pop_normal_frame(r,task,0))return 0;}else frame_release(&task->frames[--task->depth]);continue;}
         {int next_pc=developer_skip_region(g,f->pc);if(next_pc!=f->pc){f->pc=next_pc;continue;}}
         i=&g->code[f->pc++];
         switch(i->kind) {
@@ -5646,6 +5764,30 @@ static int run_task(GscRuntime *r,Task *task,int *budget) {
     return 1;
 }
 #include "gsc_vm_results.inc"
+#include "gsc_stack_compile.inc"
+#include "gsc_stack_host.inc"
+#include "gsc_stack_exec.inc"
+
+static int run_selected_task(GscRuntime *r, Task *task, int *budget) {
+    if (r->stack_program.words) return run_task_stack(r, task, budget);
+    return r->results_enabled ? run_task_results(r, task, budget) : run_task(r, task, budget);
+}
+
+int gsc_runtime_select_stack_vm(GscRuntime *r, char *error, size_t cap) {
+    StackStrings literals = {0};
+    if (!r || !r->program || !r->program->linked || r->started || r->executing_task ||
+        r->task_count || r->stack_program.words || r->error[0]) {
+        if (error && cap) snprintf(error, cap, "stack VM selection requires an idle linked runtime before start");
+        return 0;
+    }
+    if (!stack_compile(r->program, &r->stack_program, &literals, error, cap)) {
+        stack_strings_destroy(&literals);
+        return 0;
+    }
+    r->stack_strings = literals;
+    return 1;
+}
+
 #include "gsc_vm_array_collect.inc"
 #include "gsc_vm_array_cow_r238.inc"
 
@@ -5769,18 +5911,23 @@ int gsc_program_syntax_expr_get(const GscProgram *g,int index,GscSyntaxExprInfo 
     for(n=0;n<info.argc;n++)if(info.args[n]<0||info.args[n]>=index)return 0;
     *out=info;return 1;
 }
-static int entity_runtime_preflight(const GscProgram *g,const GscEntityAccessHost *access,
+static int entity_runtime_preflight(const GscProgram *g,const Func *selected,
+                                    const GscEntityAccessHost *access,
                                     const GscEntityControlHost *controls,
                                     char *error,size_t size) {
     int n;
-    if(g->state_mode)for(n=0;n<g->func_count;n++) {
+    int fn_start=selected?(int)(selected-g->funcs):0;
+    int fn_end=selected?fn_start+1:g->func_count;
+    int code_end=selected?selected->end:g->code_count;
+    int expr_end=selected?selected->expr_end:g->expr_count;
+    if(g->state_mode)for(n=fn_start;n<fn_end;n++) {
         int k;const Func *f=&g->funcs[n];
         for(k=0;k<f->argc;k++)if(!strcmp(f->params[k],"self")||!strcmp(f->params[k],"level")) {
             if(error&&size)snprintf(error,size,"self/level parameter bindings are unsupported");
             return 0;
         }
     }
-    for(n=0;n<g->code_count;n++) {
+    for(n=selected?selected->start:0;n<code_end;n++) {
         const Instr *i=&g->code[n];
         int descriptor=entity_method_descriptor(g,i->name);
         int event=entity_event_descriptor(g,i->name);
@@ -5855,7 +6002,7 @@ static int entity_runtime_preflight(const GscProgram *g,const GscEntityAccessHos
             }
         }
     }
-    for(n=0;n<g->expr_count;n++) {
+    for(n=selected?selected->expr_start:0;n<expr_end;n++) {
         const Expr *e=&g->expr[n];
             if(e->kind==E_METHOD_CALL&&!e->module[0]&&entity_method_descriptor(g,e->name)==R243_STANCE_METHOD&&find_func(g,receiver_owner_module(g,n,1),e->name)<0&&stance_static_issues(g,e->args,e->argc)){if(error&&size)snprintf(error,size,"line %d: isStanceAllowed requires one stance string",e->line);return 0;}
             if(e->kind==E_METHOD_CALL&&!e->module[0]&&entity_method_descriptor(g,e->name)==R243_ANIMTIME_METHOD&&find_func(g,receiver_owner_module(g,n,1),e->name)<0&&animtime_static_issues(g,e->args,e->argc)){if(error&&size)snprintf(error,size,"line %d: getAnimTime requires one typed animation",e->line);return 0;}
@@ -5962,7 +6109,7 @@ static int entity_runtime_preflight(const GscProgram *g,const GscEntityAccessHos
     }
     return 1;
 }
-static int runtime_admission_preflight(const GscProgram *program,GscFogCallback fog,void *user,
+static int runtime_admission_preflight(const GscProgram *program,const Func *selected,GscFogCallback fog,void *user,
     const GscEntityHost *entities,const GscEntityAccessHost *access,int events,int state,
     const GscEntityControlHost *controls,int flow,int arrays,const GscEntityCollectionHost *collections,int results,int payloads,int predicates,const GscEntityPredicateHost *predicate_host,
     int actor_spawners,const GscActorSpawnHost *spawn_host,int function_refs,int scalar_switch,int lifetime,int names,int music,const GscMusicHost *music_host,int resources,const GscResourceHost *resource_host,int objectives,const GscObjectiveHost *objective_host,int console,const GscConsoleHost *console_host,int hud,const GscHudHost *hud_host,int mission,const GscMissionHost *mission_host,int blast,const GscBlastHost *blast_host,int quake,const GscQuakeHost *quake_host,int fx,const GscFxHost *fx_host,int cvars,const GscCvarHost *cvar_host,int shellshock,const GscShellshockHost *shellshock_host,int debug_text,const GscDebugTextHost *debug_text_host,int debug_line,const GscDebugLineHost *debug_line_host,int ambient,const GscAmbientHost *ambient_host,int precache_item,const GscPrecacheItemHost *precache_item_host,int save_game,const GscSaveGameHost *save_game_host,int tag_fx,const GscTagFxHost *tag_fx_host,int native_queries,const GscNativeQueryHost *native_query_host,int spawner_arrays,const GscSpawnerArrayHost *spawner_array_host,int randomint,const GscRandomIntHost *randomint_host,int computed_randomint,int structs,int entity_queries,const GscEntityQueryHost *entity_query_host,int dynamic_randomint,int numeric_randomint,int dynamic_randomfloat,char *error,size_t error_size) {
@@ -5971,6 +6118,7 @@ static int runtime_admission_preflight(const GscProgram *program,GscFogCallback 
         if(error&&error_size)snprintf(error,error_size,"invalid compiled program");
         return 0;
     }
+    const GscPreflightRange range = preflight_range(program, selected);
     if(program->dynamic_randomfloat_mode!=dynamic_randomfloat) {
         if(error&&error_size)snprintf(error,error_size,"dynamic randomfloat program and runtime selectors must match");
         return 0;
@@ -5987,7 +6135,7 @@ static int runtime_admission_preflight(const GscProgram *program,GscFogCallback 
         if(error&&error_size)snprintf(error,error_size,"entity query program and runtime selectors must match");
         return 0;
     }
-    if(entity_queries&&!entity_queries_runtime_preflight(program,entity_query_host,error,error_size))return 0;
+    if(entity_queries&&!entity_queries_runtime_preflight(program,&range,entity_query_host,error,error_size))return 0;
     if(program->struct_mode!=structs) {
         if(error&&error_size)snprintf(error,error_size,"structure program and runtime selectors must match");
         return 0;
@@ -6059,7 +6207,7 @@ static int runtime_admission_preflight(const GscProgram *program,GscFogCallback 
     }
     if(entities&&!entities->spawn) {
         int n;
-        for(n=0;n<program->expr_count;n++) {
+        for(n=range.expr_start;n<range.expr_end;n++) {
             const Expr *e=&program->expr[n];
             if(e->kind==E_NATIVE_CALL&&e->call_binding==GSC_EXPR_TARGET_ENTITY_NATIVE&&
                e->target==ENTITY_GLOBAL_SPAWN) {
@@ -6068,12 +6216,12 @@ static int runtime_admission_preflight(const GscProgram *program,GscFogCallback 
             }
         }
     }
-    if(entities) {
+    if(entities&&!entities->spawn_with_flags) {
         int n;
-        for(n=0;n<program->expr_count;n++) {
+        for(n=range.expr_start;n<range.expr_end;n++) {
             const Expr *e=&program->expr[n];
             if(e->kind==E_NATIVE_CALL&&e->call_binding==GSC_EXPR_TARGET_ENTITY_NATIVE&&
-               e->target==ENTITY_GLOBAL_SPAWN&&e->argc==3&&!entities->spawn_with_flags) {
+               e->target==ENTITY_GLOBAL_SPAWN&&e->argc==3) {
                 if(error&&error_size)snprintf(error,error_size,"spawn flags require an enabled host capability");
                 return 0;
             }
@@ -6199,32 +6347,32 @@ static int runtime_admission_preflight(const GscProgram *program,GscFogCallback 
             "receiver methods/threads require unsupported runtime semantics");
         return 0;
     }
-    if(entities&&!entity_runtime_preflight(program,access,controls,error,error_size))return 0;
-    if(flow&&!flow_runtime_preflight(program,access,controls,error,error_size))return 0;
-    if(arrays&&!array_runtime_preflight(program,collections,error,error_size))return 0;
-    if(predicates&&!predicate_runtime_preflight(program,predicate_host,error,error_size))return 0;
-    if(actor_spawners&&!actor_spawn_runtime_preflight(program,spawn_host,error,error_size))return 0;
-    if(function_refs&&!function_runtime_preflight(program,error,error_size))return 0;
-    if(music&&!music_runtime_preflight(program,music_host,error,error_size))return 0;
-    if(resources&&!resource_runtime_preflight(program,resource_host,error,error_size))return 0;
-    if(objectives&&!objective_runtime_preflight(program,objective_host,error,error_size))return 0;
-    if(console&&!console_runtime_preflight(program,console_host,error,error_size))return 0;
-    if(hud&&!hud_runtime_preflight(program,hud_host,error,error_size))return 0;
-    if(mission&&!mission_runtime_preflight(program,mission_host,error,error_size))return 0;
-    if(blast&&!blast_runtime_preflight(program,blast_host,error,error_size))return 0;
-    if(quake&&!quake_runtime_preflight(program,quake_host,error,error_size))return 0;
-    if(fx&&!fx_runtime_preflight(program,fx_host,error,error_size))return 0;
-    if(cvars&&!cvar_runtime_preflight(program,cvar_host,error,error_size))return 0;
-    if(shellshock&&!shellshock_runtime_preflight(program,shellshock_host,error,error_size))return 0;
-    if(debug_text&&!debug_text_runtime_preflight(program,debug_text_host,error,error_size))return 0;
-    if(debug_line&&!debug_line_runtime_preflight(program,debug_line_host,error,error_size))return 0;
-    if(ambient&&!ambient_runtime_preflight(program,ambient_host,error,error_size))return 0;
-    if(precache_item&&!precache_item_runtime_preflight(program,precache_item_host,error,error_size))return 0;
-    if(save_game&&!save_game_runtime_preflight(program,save_game_host,error,error_size))return 0;
-    if(tag_fx&&!tag_fx_runtime_preflight(program,tag_fx_host,error,error_size))return 0;
-    if(native_queries&&!native_queries_runtime_preflight(program,native_query_host,error,error_size))return 0;
-    if(spawner_arrays&&!spawner_arrays_runtime_preflight(program,spawner_array_host,error,error_size))return 0;
-    if(randomint&&!randomint_runtime_preflight(program,randomint_host,error,error_size))return 0;
+    if(entities&&!entity_runtime_preflight(program,selected,access,controls,error,error_size))return 0;
+    if(flow&&!flow_runtime_preflight(program,selected,access,controls,error,error_size))return 0;
+    if(arrays&&!array_runtime_preflight(program,selected,collections,error,error_size))return 0;
+    if(predicates&&!predicate_runtime_preflight(program,&range,predicate_host,error,error_size))return 0;
+    if(actor_spawners&&!actor_spawn_runtime_preflight(program,&range,spawn_host,error,error_size))return 0;
+    if(function_refs&&!function_runtime_preflight(program,selected,error,error_size))return 0;
+    if(music&&!music_runtime_preflight(program,&range,music_host,error,error_size))return 0;
+    if(resources&&!resource_runtime_preflight(program,&range,resource_host,error,error_size))return 0;
+    if(objectives&&!objective_runtime_preflight(program,&range,objective_host,error,error_size))return 0;
+    if(console&&!console_runtime_preflight(program,&range,console_host,error,error_size))return 0;
+    if(hud&&!hud_runtime_preflight(program,&range,hud_host,error,error_size))return 0;
+    if(mission&&!mission_runtime_preflight(program,&range,mission_host,error,error_size))return 0;
+    if(blast&&!blast_runtime_preflight(program,&range,blast_host,error,error_size))return 0;
+    if(quake&&!quake_runtime_preflight(program,&range,quake_host,error,error_size))return 0;
+    if(fx&&!fx_runtime_preflight(program,&range,fx_host,error,error_size))return 0;
+    if(cvars&&!cvar_runtime_preflight(program,&range,cvar_host,error,error_size))return 0;
+    if(shellshock&&!shellshock_runtime_preflight(program,&range,shellshock_host,error,error_size))return 0;
+    if(debug_text&&!debug_text_runtime_preflight(program,&range,debug_text_host,error,error_size))return 0;
+    if(debug_line&&!debug_line_runtime_preflight(program,&range,debug_line_host,error,error_size))return 0;
+    if(ambient&&!ambient_runtime_preflight(program,&range,ambient_host,error,error_size))return 0;
+    if(precache_item&&!precache_item_runtime_preflight(program,&range,precache_item_host,error,error_size))return 0;
+    if(save_game&&!save_game_runtime_preflight(program,&range,save_game_host,error,error_size))return 0;
+    if(tag_fx&&!tag_fx_runtime_preflight(program,&range,tag_fx_host,error,error_size))return 0;
+    if(native_queries&&!native_queries_runtime_preflight(program,&range,native_query_host,error,error_size))return 0;
+    if(spawner_arrays&&!spawner_arrays_runtime_preflight(program,&range,spawner_array_host,error,error_size))return 0;
+    if(randomint&&!randomint_runtime_preflight(program,&range,randomint_host,error,error_size))return 0;
     return 1;
 }
 static GscRuntime *runtime_new_computed_randomint_common_strict(GscRuntime *target,const GscProgram *program,GscFogCallback fog,void *user,
@@ -6232,7 +6380,7 @@ static GscRuntime *runtime_new_computed_randomint_common_strict(GscRuntime *targ
     const GscEntityControlHost *controls,int flow,int arrays,const GscEntityCollectionHost *collections,int results,int payloads,int predicates,const GscEntityPredicateHost *predicate_host,
     int actor_spawners,const GscActorSpawnHost *spawn_host,int function_refs,int scalar_switch,int lifetime,int names,int music,const GscMusicHost *music_host,int resources,const GscResourceHost *resource_host,int objectives,const GscObjectiveHost *objective_host,int console,const GscConsoleHost *console_host,int hud,const GscHudHost *hud_host,int mission,const GscMissionHost *mission_host,int blast,const GscBlastHost *blast_host,int quake,const GscQuakeHost *quake_host,int fx,const GscFxHost *fx_host,int cvars,const GscCvarHost *cvar_host,int shellshock,const GscShellshockHost *shellshock_host,int debug_text,const GscDebugTextHost *debug_text_host,int debug_line,const GscDebugLineHost *debug_line_host,int ambient,const GscAmbientHost *ambient_host,int precache_item,const GscPrecacheItemHost *precache_item_host,int save_game,const GscSaveGameHost *save_game_host,int tag_fx,const GscTagFxHost *tag_fx_host,int native_queries,const GscNativeQueryHost *native_query_host,int spawner_arrays,const GscSpawnerArrayHost *spawner_array_host,int randomint,const GscRandomIntHost *randomint_host,int computed_randomint,int structs,int entity_queries,const GscEntityQueryHost *entity_query_host,int dynamic_randomint,int numeric_randomint,int dynamic_randomfloat,char *error,size_t error_size) {
     GscRuntime *r;
-    if(!runtime_admission_preflight(program,fog,user,entities,access,events,state,controls,flow,arrays,collections,results,payloads,predicates,predicate_host,actor_spawners,spawn_host,function_refs,scalar_switch,lifetime,names,music,music_host,resources,resource_host,objectives,objective_host,console,console_host,hud,hud_host,mission,mission_host,blast,blast_host,quake,quake_host,fx,fx_host,cvars,cvar_host,shellshock,shellshock_host,debug_text,debug_text_host,debug_line,debug_line_host,ambient,ambient_host,precache_item,precache_item_host,save_game,save_game_host,tag_fx,tag_fx_host,native_queries,native_query_host,spawner_arrays,spawner_array_host,randomint,randomint_host,computed_randomint,structs,entity_queries,entity_query_host,dynamic_randomint,numeric_randomint,dynamic_randomfloat,error,error_size))return NULL;
+    if(!runtime_admission_preflight(program,NULL,fog,user,entities,access,events,state,controls,flow,arrays,collections,results,payloads,predicates,predicate_host,actor_spawners,spawn_host,function_refs,scalar_switch,lifetime,names,music,music_host,resources,resource_host,objectives,objective_host,console,console_host,hud,hud_host,mission,mission_host,blast,blast_host,quake,quake_host,fx,fx_host,cvars,cvar_host,shellshock,shellshock_host,debug_text,debug_text_host,debug_line,debug_line_host,ambient,ambient_host,precache_item,precache_item_host,save_game,save_game_host,tag_fx,tag_fx_host,native_queries,native_query_host,spawner_arrays,spawner_array_host,randomint,randomint_host,computed_randomint,structs,entity_queries,entity_query_host,dynamic_randomint,numeric_randomint,dynamic_randomfloat,error,error_size))return NULL;
     r=target?target:GSC_RUNTIME_CALLOC(1,sizeof(*r));if(!r) {
         if(error&&error_size)snprintf(error,error_size,"out of memory");
         return NULL;
@@ -6302,18 +6450,23 @@ static GscRuntime *runtime_new_computed_randomint_common_into(GscRuntime *target
     const GscEntityControlHost *controls,int flow,int arrays,const GscEntityCollectionHost *collections,int results,int payloads,int predicates,const GscEntityPredicateHost *predicate_host,
     int actor_spawners,const GscActorSpawnHost *spawn_host,int function_refs,int scalar_switch,int lifetime,int names,int music,const GscMusicHost *music_host,int resources,const GscResourceHost *resource_host,int objectives,const GscObjectiveHost *objective_host,int console,const GscConsoleHost *console_host,int hud,const GscHudHost *hud_host,int mission,const GscMissionHost *mission_host,int blast,const GscBlastHost *blast_host,int quake,const GscQuakeHost *quake_host,int fx,const GscFxHost *fx_host,int cvars,const GscCvarHost *cvar_host,int shellshock,const GscShellshockHost *shellshock_host,int debug_text,const GscDebugTextHost *debug_text_host,int debug_line,const GscDebugLineHost *debug_line_host,int ambient,const GscAmbientHost *ambient_host,int precache_item,const GscPrecacheItemHost *precache_item_host,int save_game,const GscSaveGameHost *save_game_host,int tag_fx,const GscTagFxHost *tag_fx_host,int native_queries,const GscNativeQueryHost *native_query_host,int spawner_arrays,const GscSpawnerArrayHost *spawner_array_host,int randomint,const GscRandomIntHost *randomint_host,int computed_randomint,int structs,int entity_queries,const GscEntityQueryHost *entity_query_host,int dynamic_randomint,int numeric_randomint,int dynamic_randomfloat,char *error,size_t error_size) {
     GscProgram view;GscRuntime *r=NULL;const GscProgram *original=program;char why[384]={0};int f;unsigned char admitted[MAX_FUNCS];
-    int previous_function = -1, disjoint_bodies;
+    int previous_function = -1, disjoint_bodies, dense_bodies;
     unsigned char required[MAX_FUNCS]={0};char firstMissing[300]={0};
     if(!program||!program->function_admission_selected)return runtime_new_computed_randomint_common_strict(target,program,fog,user,entities,access,events,state,controls,flow,arrays,collections,results,payloads,predicates,predicate_host,actor_spawners,spawn_host,function_refs,scalar_switch,lifetime,names,music,music_host,resources,resource_host,objectives,objective_host,console,console_host,hud,hud_host,mission,mission_host,blast,blast_host,quake,quake_host,fx,fx_host,cvars,cvar_host,shellshock,shellshock_host,debug_text,debug_text_host,debug_line,debug_line_host,ambient,ambient_host,precache_item,precache_item_host,save_game,save_game_host,tag_fx,tag_fx_host,native_queries,native_query_host,spawner_arrays,spawner_array_host,randomint,randomint_host,computed_randomint,structs,entity_queries,entity_query_host,dynamic_randomint,numeric_randomint,dynamic_randomfloat,error,error_size);
     if(!program->linked||!function_admission_current(program,program->entry_fn,why,sizeof(why))){if(error&&error_size)snprintf(error,error_size,"%s",why);return NULL;}
     memset(&view,0,sizeof(view));memset(admitted,0,sizeof(admitted));if(!function_admission_view(program,&view))return NULL;
     if(!function_admission_collect(original,original->entry_fn,NULL,required,error,error_size))goto done;
     disjoint_bodies = admission_bodies_disjoint(original);
+    dense_bodies = disjoint_bodies && admission_bodies_dense51(original);
     for(f=0;f<original->func_count;f++)if(original->funcs[f].admission){
-        runtime_admission_view_function(&view, original, previous_function, f, disjoint_bodies);
+        const Func *selected = dense_bodies ? &view.funcs[f] : NULL;
+        function_admission_view_select(&view, original, previous_function, f, disjoint_bodies);
         previous_function = f;
         program = &view;
-        admitted[f]=(unsigned char)(runtime_admission_preflight(program,fog,user,entities,access,events,state,controls,flow,arrays,collections,results,payloads,predicates,predicate_host,actor_spawners,spawn_host,function_refs,scalar_switch,lifetime,names,music,music_host,resources,resource_host,objectives,objective_host,console,console_host,hud,hud_host,mission,mission_host,blast,blast_host,quake,quake_host,fx,fx_host,cvars,cvar_host,shellshock,shellshock_host,debug_text,debug_text_host,debug_line,debug_line_host,ambient,ambient_host,precache_item,precache_item_host,save_game,save_game_host,tag_fx,tag_fx_host,native_queries,native_query_host,spawner_arrays,spawner_array_host,randomint,randomint_host,computed_randomint,structs,entity_queries,entity_query_host,dynamic_randomint,numeric_randomint,dynamic_randomfloat,error,error_size)==1);
+        /* Only dense single-function masks can omit the other bodies.
+         * Their parameters are empty and their IR is I_EMPTY/E_NUMBER.
+         * Auxiliary tables such as loop headers are still shared. */
+        admitted[f]=(unsigned char)(runtime_admission_preflight(program,selected,fog,user,entities,access,events,state,controls,flow,arrays,collections,results,payloads,predicates,predicate_host,actor_spawners,spawn_host,function_refs,scalar_switch,lifetime,names,music,music_host,resources,resource_host,objectives,objective_host,console,console_host,hud,hud_host,mission,mission_host,blast,blast_host,quake,quake_host,fx,fx_host,cvars,cvar_host,shellshock,shellshock_host,debug_text,debug_text_host,debug_line,debug_line_host,ambient,ambient_host,precache_item,precache_item_host,save_game,save_game_host,tag_fx,tag_fx_host,native_queries,native_query_host,spawner_arrays,spawner_array_host,randomint,randomint_host,computed_randomint,structs,entity_queries,entity_query_host,dynamic_randomint,numeric_randomint,dynamic_randomfloat,error,error_size)==1);
         if(!admitted[f]&&required[f]&&!firstMissing[0])snprintf(firstMissing,sizeof(firstMissing),"%.70s::%.55s: %.160s",
             original->modules[original->funcs[f].module],original->funcs[f].name,error&&error_size?error:"");
     }
@@ -6988,6 +7141,11 @@ GscRuntime *gsc_runtime_new_with_keybinding(const GscProgram *program,GscFogCall
 
 void gsc_runtime_free(GscRuntime *runtime) {
     if(!runtime)return;
+    if(runtime->stack_program.words && (runtime->advancing || runtime->executing_task)){
+        rfail(runtime,0,"stack VM destruction during execution"); return;
+    }
+    if(runtime->r54_dirty_scope){rfail(runtime,0,"runtime destruction during queue audit");return;}
+    if(runtime->r55_breakdown_scope){rfail(runtime,0,"runtime destruction during source observation");return;}
     if(runtime->origin_method_busy){rfail(runtime,0,"GetOrigin runtime destruction during callback");return;}
     /* Program selection also covers certificate callbacks before Runtime
      * R243 enablement. Reject before any owner/storage teardown; pins only
@@ -7018,6 +7176,7 @@ void gsc_runtime_free(GscRuntime *runtime) {
         Task *task=task_at(runtime,n);task_results_clear(task);
         if(runtime->lifetime_enabled)GSC_RUNTIME_FREE(task);
     }
+    stack_code_free(&runtime->stack_program);
     GSC_RUNTIME_FREE(runtime->extra_tasks);
     gsc_native_registry_free(runtime->native_registry);
     runtime->native_registry=NULL;
@@ -7029,6 +7188,7 @@ void gsc_runtime_free(GscRuntime *runtime) {
      if(scratch)(void)state_storage_free(runtime,scratch);}
     state_fields_release(runtime);
     placed_cohort_free(runtime,runtime->placed_cohort);runtime->placed_cohort=NULL;
+    stack_strings_destroy(&runtime->stack_strings);
     GSC_RUNTIME_FREE(runtime);
 }
 static int runtime_start_capabilities(GscRuntime *r) {
@@ -7205,9 +7365,7 @@ int gsc_advance(GscRuntime *r,int now_ms) {
     for(n=0;n<r->task_count;n++) {
         if(!refresh_state_context(r,task_at(r,n))) {r->execution_budget=NULL;r->advancing=0;return 0;}
         if(!refresh_wait_owner(r,task_at(r,n))) {r->execution_budget=NULL;r->advancing=0;return 0;}
-        if(task_at(r,n)->status==TASK_DEAD&&task_at(r,n)->results) {
-            GSC_RUNTIME_FREE(task_at(r,n)->results);task_at(r,n)->results=NULL;
-        }
+        if(task_at(r,n)->status==TASK_DEAD) task_results_clear(task_at(r,n));
         if(task_at(r,n)->status==TASK_SLEEP&&task_at(r,n)->wake_ms<=now_ms)
             task_at(r,n)->status=TASK_READY;
     }
@@ -7231,15 +7389,13 @@ int gsc_advance(GscRuntime *r,int now_ms) {
             r->cadence_drain_ms=chosen->wake_ms;
         }
         r->executing_task=chosen;
-        if(!(r->results_enabled?run_task_results(r,chosen,&budget):
-             run_task(r,chosen,&budget))) {
+        if(!run_selected_task(r,chosen,&budget)) {
             r->executing_task=NULL;
             if(r->resources_enabled&&chosen->serial==r->resources_entry_serial)r->resources_closed=1;
             /* Private cancellation signal: no fabricated Value and no runtime
              * error. Ordinary callback/type/reentry failures remain fatal. */
             if(r->state_enabled&&chosen->status==TASK_DEAD&&!r->error[0]) {
-                if(chosen->results)GSC_RUNTIME_FREE(chosen->results);
-                chosen->results=NULL;
+                task_results_clear(chosen);
                 continue;
             }
             r->execution_budget=NULL;r->advancing=0;return 0;
@@ -7251,9 +7407,7 @@ int gsc_advance(GscRuntime *r,int now_ms) {
          * This is a conservative port window, not native child-order parity. */
         if(r->resources_enabled&&chosen->serial==r->resources_entry_serial&&
            chosen->status!=TASK_READY)r->resources_closed=1;
-        if(chosen->status==TASK_DEAD&&chosen->results) {
-            GSC_RUNTIME_FREE(chosen->results);chosen->results=NULL;
-        }
+        if(chosen->status==TASK_DEAD) task_results_clear(chosen);
     }
     if(r->frame_cadence_enabled)r->cadence_drain_ms=now_ms;
     r->execution_budget=NULL;r->advancing=0;

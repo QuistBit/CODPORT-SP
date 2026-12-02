@@ -76,6 +76,8 @@ functions imported from the main executable
 */
 
 #define CGAME_IMPORT_API_VERSION    3
+/* Optional feature query on the existing state ABI export. */
+#include "../qcommon/cod1_snapshot_draw.h"
 
 typedef enum {
 	CG_PRINT,
@@ -233,7 +235,9 @@ typedef enum {
     CG_COD1_TURRET_ACTOR_ADD,
     CG_COD1_TURRET_TAG_FLASH,
     CG_COD1_ALIAS_SLAVE, /* R234 per-invocation original slave cap. */
-    CG_COD1_LOOP_STREAM /* Appended paired persistent PCM API. */
+    CG_COD1_LOOP_STREAM, /* Appended paired persistent PCM API. */
+    CG_COD1_SNAPSHOT_PARTIAL = 252,
+    CG_COD1_SNAPSHOT_PACE = 253
 } cgameImport_t;
 
 

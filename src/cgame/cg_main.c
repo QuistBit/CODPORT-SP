@@ -35,6 +35,8 @@ If you have questions concerning this license or the applicable additional terms
 
 
 #include "cg_local.h"
+#include "../qcommon/cod1_shared_dobj.h"
+#include "cg_cod1_load_profile51.h"
 #include "cg_r241_frame_trace.h"
 #include "../game/bg_cod1_ambient.h"
 #include "../game/bg_cod1_script_hud.h"
@@ -48,6 +50,14 @@ int forceModelModificationCount = -1;
 
 void CG_Init( int serverMessageNum, int serverCommandSequence );
 void CG_Shutdown( void );
+unsigned cg_snapshotEpoch;
+static qboolean cg_snapshotPartialHost, cg_snapshotPaceHost;
+
+static int CG_SnapshotDrawMode(int marker, int stereo) {
+    if (!cg_snapshotPartialHost || stereo == STEREO_RIGHT) return C1_DRAW_RAW;
+    if (marker == CG_SNAPSHOT_PACE_ABI && cg_snapshotPaceHost) return C1_DRAW_DEFERRED_PACE;
+    return marker == CG_SNAPSHOT_PARTIAL_ABI ? C1_DRAW_PARTIAL : C1_DRAW_RAW;
+}
 
 
 /*
@@ -69,7 +79,10 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
 	case CG_GET_TAG:
 		return CG_GetTag( arg0, (char *)arg1, (orientation_t *)arg2 );
 	case CG_DRAW_ACTIVE_FRAME:
-		CG_DrawActiveFrame( arg0, arg1, arg2 );
+        cg.sharedDObjHost=(arg4==(int)C1SP_ABI);
+        if(arg1!=STEREO_RIGHT)
+            CGSP_HostStep(cg.sharedDObjHost && cg_sharedDObj.integer,arg3);
+		CG_DrawActiveFrame( arg0, arg1, arg2, CG_SnapshotDrawMode(arg5,arg1) );
 		return 0;
 	case CG_EVENT_HANDLING:
 		CG_EventHandling( arg0 );
@@ -77,8 +90,17 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
 	case CG_COD1_KEYBINDING_QUERY:
         return CG_Cod1KeyBindingQueryNative(arg0,arg1);
 	case CG_COD1_STATE_ABI:
+        if (arg0 == CG_SNAPSHOT_PARTIAL_ABI && arg1 == ~CG_SNAPSHOT_PARTIAL_ABI) {
+            cg_snapshotPartialHost = qtrue;
+            return CG_SNAPSHOT_PARTIAL_ABI;
+        }
+        if (arg0 == CG_SNAPSHOT_PACE_ABI && arg1 == ~CG_SNAPSHOT_PACE_ABI) {
+            cg_snapshotPaceHost = qtrue;
+            return CG_SNAPSHOT_PACE_ABI;
+        }
 		return arg0 == sizeof(playerState_t) && arg1 == sizeof(usercmd_t) ? COD1_ACTOR_CGAME_ABI : -1;
 	case CG_INIT:
+        ++cg_snapshotEpoch;
 		{ char protocol[16];
 		  trap_Cvar_VariableStringBuffer("protocol", protocol, sizeof(protocol));
 		  if (atoi(protocol) != COD1_STATE_PROTOCOL)
@@ -87,6 +109,8 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
 		CG_Init( arg0, arg1 );
 		return 0;
 	case CG_SHUTDOWN:
+        ++cg_snapshotEpoch;
+        cg_snapshotPartialHost = cg_snapshotPaceHost = qfalse;
 		CG_Shutdown();
 		return 0;
 	case CG_CONSOLE_COMMAND:
@@ -175,6 +199,7 @@ vmCvar_t cg_drawStatus;
 vmCvar_t cg_animSpeed;
 vmCvar_t cg_drawSpreadScale;
 vmCvar_t cg_debugAnim;
+vmCvar_t cg_sharedDObj, cg_sharedDObjCompare, cg_sharedDObjRender;
 vmCvar_t cg_debugPosition;
 vmCvar_t cg_debugEvents;
 vmCvar_t cg_errorDecay;
@@ -425,6 +450,9 @@ cvarTable_t cvarTable[] = {
 	// done.
 
 	{ &cg_animSpeed, "cg_animspeed", "1", CVAR_CHEAT },
+	{ &cg_sharedDObj, "g_cod1SharedDObj", "0", 0 },
+	{ &cg_sharedDObjCompare, "cg_cod1SharedDObjCompare", "0", 0 },
+	{ &cg_sharedDObjRender, "cg_cod1SharedDObjRender", "0", 0 },
 	{ &cg_debugAnim, "cg_debuganim", "0", CVAR_CHEAT },
 	{ &cg_debugPosition, "cg_debugposition", "0", CVAR_CHEAT },
 	{ &cg_debugEvents, "cg_debugevents", "0", CVAR_CHEAT },
@@ -1158,6 +1186,7 @@ void CG_Cod1RegisterScriptShaders(void) {
 }
 
 static void CG_RegisterGraphics( void ) {
+	cod1LoadProfile_t loadProfile;
 	char name[1024];
 
 	int i;
@@ -1178,12 +1207,14 @@ static void CG_RegisterGraphics( void ) {
 
 
 	// clear any references to old media
+	Cod1LoadProfileBegin( &loadProfile );
 	memset( &cg.refdef, 0, sizeof( cg.refdef ) );
 	trap_R_ClearScene();
 
 	CG_LoadingString( cgs.mapname );
 
 	trap_R_LoadWorldMap( cgs.mapname );
+	Cod1LoadProfileMark( &loadProfile, "world_map" );
 
 	// precache status bar pics
 	CG_LoadingString( "game media" );
@@ -1335,6 +1366,7 @@ static void CG_RegisterGraphics( void ) {
 //		cgs.media.teamStatusBar = trap_R_RegisterShader( "gfx/2d/colorbar.tga" );
 //	}
 
+	Cod1LoadProfileMark( &loadProfile, "textures" );
 	CG_LoadingString( " - models" );
 
 	cgs.media.machinegunBrassModel = trap_R_RegisterModel( "models/weapons2/shells/m_shell.md3" );
@@ -1495,6 +1527,7 @@ static void CG_RegisterGraphics( void ) {
 	// only register the items that the server says we need
 	strcpy( items, CG_ConfigString( CS_ITEMS ) );
 
+	Cod1LoadProfileMark( &loadProfile, "models" );
 	CG_LoadingString( " - items" );
 
 	for ( i = 1 ; i < bg_numItems ; i++ ) {
@@ -1506,6 +1539,7 @@ static void CG_RegisterGraphics( void ) {
 		}
 	}
 
+	Cod1LoadProfileMark( &loadProfile, "items" );
 	// wall marks
 	cgs.media.bulletMarkShader = trap_R_RegisterShader( "gfx/damage/bullet_mrk" );
 	cgs.media.burnMarkShader = trap_R_RegisterShader( "gfx/damage/burn_med_mrk" );
@@ -1529,6 +1563,7 @@ static void CG_RegisterGraphics( void ) {
 		cgs.media.bloodDotShaders[i] = trap_R_RegisterShader( name );
 	}
 
+	Cod1LoadProfileMark( &loadProfile, "marks" );
 	CG_LoadingString( " - inline models" );
 
 	// register the inline models
@@ -1551,6 +1586,7 @@ static void CG_RegisterGraphics( void ) {
 		}
 	}
 
+	Cod1LoadProfileMark( &loadProfile, "inline_models" );
 	CG_LoadingString( " - server models" );
 
 	// register all the server specified models
@@ -1564,6 +1600,7 @@ static void CG_RegisterGraphics( void ) {
 		cgs.gameModels[i] = trap_R_RegisterModel( modelName );
 	}
 
+	Cod1LoadProfileMark( &loadProfile, "server_models" );
 	CG_LoadingString( " - particles" );
 	CG_ClearParticles();
 
@@ -1583,6 +1620,8 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.sizeCursor = trap_R_RegisterShaderNoMip( "ui/assets/sizecursor.tga" );
 	cgs.media.selectCursor = trap_R_RegisterShaderNoMip( "ui/assets/selectcursor.tga" );
 	CG_LoadingString( " - game media done" );
+	Cod1LoadProfileMark( &loadProfile, "particles_and_finish" );
+	Cod1LoadProfileReport( &loadProfile, "cg_graphics", cgs.mapname );
 
 }
 
@@ -2364,6 +2403,8 @@ static qboolean CG_Cod1MapHasV59Header(const char *mapname) {
 }
 
 void CG_Init( int serverMessageNum, int serverCommandSequence ) {
+	cod1LoadProfile_t loadProfile;
+	Cod1LoadProfileBegin( &loadProfile );
     CG_R241TraceReset();
     CG_Cod1SubtitleReset();
     CG_Cod1TurretActorReset();
@@ -2456,6 +2497,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence ) {
 	CG_Cod1DirectFogMapInit();
 #endif
 	CW_InitEngineWeapons();
+	Cod1LoadProfileMark( &loadProfile, "reset_metadata_weapondefs" );
 
 	// load the new map
 	CG_LoadingString( "collision map" );
@@ -2463,6 +2505,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence ) {
 	trap_CM_LoadMap( cgs.mapname );
 
 	String_Init();
+	Cod1LoadProfileMark( &loadProfile, "collision_and_strings" );
 
 	cg.loading = qtrue;     // force players to load instead of defer
 
@@ -2470,24 +2513,30 @@ void CG_Init( int serverMessageNum, int serverCommandSequence ) {
 
 	CG_Cod1PickupSoundsInit();
 	CG_RegisterSounds();
+	Cod1LoadProfileMark( &loadProfile, "sounds" );
 
 	CG_LoadingString( "graphics" );
 
 	CG_RegisterGraphics();
+	Cod1LoadProfileMark( &loadProfile, "graphics" );
 	CG_Cod1RegisterScriptShaders();
+	Cod1LoadProfileMark( &loadProfile, "script_shaders" );
     /* The graphics bootstrap clears legacy weapon handles. Consume the
      * independent native item state only after that lifetime boundary. */
     CG_Cod1ItemPrecacheInit();
     CG_Cod1PrecacheConsumableMedia();
     CG_Cod1TurretShotInit();
+	Cod1LoadProfileMark( &loadProfile, "native_item_media" );
 
 	CG_LoadingString( "flamechunks" );
 
 	CG_InitFlameChunks();       // RF, register and clear all flamethrower resources
+	Cod1LoadProfileMark( &loadProfile, "flamechunks" );
 
 	CG_LoadingString( "clients" );
 
 	CG_RegisterClients();       // if low on memory, some clients will be deferred
+	Cod1LoadProfileMark( &loadProfile, "clients" );
 
 	CG_AssetCache();
 	CG_LoadHudMenu();      // load new hud stuff
@@ -2496,6 +2545,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence ) {
 	if ( cgs.cod1MapEntities && cgs.gametype == GT_SINGLE_PLAYER ) {
 		CG_Cod1HudEnabled();
 	}
+	Cod1LoadProfileMark( &loadProfile, "hud_and_asset_cache" );
 
 	cg.loading = qfalse;    // future players will be deferred
 
@@ -2538,6 +2588,8 @@ void CG_Init( int serverMessageNum, int serverCommandSequence ) {
 	}
 	// jpw
 	// -NERVE - SMF
+	Cod1LoadProfileMark( &loadProfile, "finish" );
+	Cod1LoadProfileReport( &loadProfile, "cg_init_detail", cgs.mapname );
 }
 
 /*
@@ -2548,6 +2600,7 @@ Called before every level change or subsystem restart
 =================
 */
 void CG_Shutdown( void ) {
+    CGSP_ShutdownReport();
     CG_R241TraceReset();
     CG_Cod1SubtitleReset();
     CG_Cod1TurretActorReset();

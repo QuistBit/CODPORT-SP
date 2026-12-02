@@ -1,0 +1,420 @@
+{
+  "source": "phase-60",
+  "clock": "ps.commandTime",
+  "ladder": {
+    "actor_sample_span_ns": [
+      258717144328800,
+      258723256078200
+    ],
+    "actor_clock_ms": [
+      105442,
+      111551
+    ],
+    "relative_to_manual_marker_ms": [
+      8821.58,
+      14933.33
+    ],
+    "by_actor_clock_ms": {
+      "Davis": {
+        "inside": [
+          105442,
+          107646
+        ],
+        "ascending": [
+          105560,
+          107532
+        ]
+      },
+      "Lawrence": {
+        "inside": [
+          109453,
+          111551
+        ],
+        "ascending": [
+          109584,
+          111477
+        ]
+      },
+      "Mantarro": {
+        "inside": [
+          108453,
+          110505
+        ],
+        "ascending": [
+          108522,
+          110436
+        ]
+      },
+      "Murphy": {
+        "inside": [
+          105979,
+          108075
+        ],
+        "ascending": [
+          106049,
+          107964
+        ]
+      },
+      "Elder": {
+        "inside": [
+          105979,
+          108143
+        ],
+        "ascending": [
+          106172,
+          108075
+        ]
+      },
+      "Ambrose": {
+        "inside": [
+          107766,
+          109940
+        ],
+        "ascending": [
+          107964,
+          109888
+        ]
+      },
+      "Cline": {
+        "inside": [
+          106984,
+          109129
+        ],
+        "ascending": [
+          107165,
+          109081
+        ]
+      }
+    }
+  },
+  "scenes": {
+    "5": {
+      "bounds_qpc_ns": [
+        258686443817400,
+        258691968843100
+      ],
+      "actors": {
+        "samples": 90,
+        "motion_known": 90,
+        "present_hist": {
+          "7": 90
+        },
+        "moving_hist": {
+          "0": 1,
+          "2": 2,
+          "5": 4,
+          "6": 20,
+          "7": 63
+        },
+        "inside_hist": {
+          "0": 90
+        },
+        "up_hist": {
+          "0": 90
+        },
+        "distinct_inside": [],
+        "distinct_up": []
+      },
+      "refdef": {
+        "available": 325,
+        "joined_all_seven": 325,
+        "motion_known": 325,
+        "ps_proxy_same_seven_booleans": 324,
+        "first_last_ns": [
+          258686451552000,
+          258691965317900
+        ],
+        "max_actor_time_difference_ms": 31.246,
+        "root_in_frustum": {
+          "0": 22,
+          "7": 303
+        },
+        "moving_roots_in_frustum": {
+          "0": 26,
+          "2": 6,
+          "5": 16,
+          "6": 54,
+          "7": 223
+        },
+        "ascending_roots_in_frustum": {
+          "0": 325
+        },
+        "all_seven_moving_and_all_seven_in_frustum": 223,
+        "all_seven_moving_and_zero_in_frustum": 4,
+        "fov_range_xy": [
+          [
+            90.0,
+            90.0
+          ],
+          [
+            73.74,
+            73.74
+          ]
+        ]
+      },
+      "player_state_proxy": {
+        "available": 90,
+        "joined_all_seven": 90,
+        "motion_known": 90,
+        "ps_proxy_same_seven_booleans": null,
+        "first_last_ns": [
+          258686475642300,
+          258691968076600
+        ],
+        "max_actor_time_difference_ms": 0.0,
+        "root_in_frustum": {
+          "0": 6,
+          "7": 84
+        },
+        "moving_roots_in_frustum": {
+          "0": 7,
+          "2": 2,
+          "5": 4,
+          "6": 15,
+          "7": 62
+        },
+        "ascending_roots_in_frustum": {
+          "0": 90
+        },
+        "all_seven_moving_and_all_seven_in_frustum": 62,
+        "all_seven_moving_and_zero_in_frustum": 1,
+        "fov_range_xy": [
+          [
+            90.0,
+            90.0
+          ],
+          [
+            73.74,
+            73.74
+          ]
+        ]
+      },
+      "continuous_swap": null
+    },
+    "6": {
+      "bounds_qpc_ns": [
+        258691968843100,
+        258696985220100
+      ],
+      "actors": {
+        "samples": 81,
+        "motion_known": 81,
+        "present_hist": {
+          "7": 81
+        },
+        "moving_hist": {
+          "5": 1,
+          "6": 2,
+          "7": 78
+        },
+        "inside_hist": {
+          "0": 81
+        },
+        "up_hist": {
+          "0": 81
+        },
+        "distinct_inside": [],
+        "distinct_up": []
+      },
+      "refdef": {
+        "available": 298,
+        "joined_all_seven": 298,
+        "motion_known": 298,
+        "ps_proxy_same_seven_booleans": 298,
+        "first_last_ns": [
+          258691981210300,
+          258696968437400
+        ],
+        "max_actor_time_difference_ms": 31.467,
+        "root_in_frustum": {
+          "0": 298
+        },
+        "moving_roots_in_frustum": {
+          "0": 298
+        },
+        "ascending_roots_in_frustum": {
+          "0": 298
+        },
+        "all_seven_moving_and_all_seven_in_frustum": 0,
+        "all_seven_moving_and_zero_in_frustum": 284,
+        "fov_range_xy": [
+          [
+            90.0,
+            90.0
+          ],
+          [
+            73.74,
+            73.74
+          ]
+        ]
+      },
+      "player_state_proxy": {
+        "available": 81,
+        "joined_all_seven": 81,
+        "motion_known": 81,
+        "ps_proxy_same_seven_booleans": null,
+        "first_last_ns": [
+          258692029980800,
+          258696969939000
+        ],
+        "max_actor_time_difference_ms": 0.0,
+        "root_in_frustum": {
+          "0": 81
+        },
+        "moving_roots_in_frustum": {
+          "0": 81
+        },
+        "ascending_roots_in_frustum": {
+          "0": 81
+        },
+        "all_seven_moving_and_all_seven_in_frustum": 0,
+        "all_seven_moving_and_zero_in_frustum": 78,
+        "fov_range_xy": [
+          [
+            90.0,
+            90.0
+          ],
+          [
+            73.74,
+            73.74
+          ]
+        ]
+      },
+      "continuous_swap": null
+    },
+    "7": {
+      "bounds_qpc_ns": [
+        258717144328800,
+        258723317838500
+      ],
+      "actors": {
+        "samples": 100,
+        "motion_known": 100,
+        "present_hist": {
+          "7": 100
+        },
+        "moving_hist": {
+          "0": 4,
+          "2": 1,
+          "4": 1,
+          "5": 4,
+          "6": 25,
+          "7": 65
+        },
+        "inside_hist": {
+          "1": 26,
+          "2": 17,
+          "3": 39,
+          "4": 18
+        },
+        "up_hist": {
+          "0": 7,
+          "1": 25,
+          "2": 23,
+          "3": 38,
+          "4": 7
+        },
+        "distinct_inside": [
+          "Ambrose",
+          "Cline",
+          "Davis",
+          "Elder",
+          "Lawrence",
+          "Mantarro",
+          "Murphy"
+        ],
+        "distinct_up": [
+          "Ambrose",
+          "Cline",
+          "Davis",
+          "Elder",
+          "Lawrence",
+          "Mantarro",
+          "Murphy"
+        ]
+      },
+      "refdef": {
+        "available": 129,
+        "joined_all_seven": 129,
+        "motion_known": 129,
+        "ps_proxy_same_seven_booleans": 129,
+        "first_last_ns": [
+          258717151845200,
+          258719341066000
+        ],
+        "max_actor_time_difference_ms": 30.797,
+        "root_in_frustum": {
+          "7": 129
+        },
+        "moving_roots_in_frustum": {
+          "0": 5,
+          "2": 3,
+          "5": 15,
+          "6": 89,
+          "7": 17
+        },
+        "ascending_roots_in_frustum": {
+          "0": 11,
+          "1": 32,
+          "2": 7,
+          "3": 57,
+          "4": 22
+        },
+        "all_seven_moving_and_all_seven_in_frustum": 17,
+        "all_seven_moving_and_zero_in_frustum": 0,
+        "fov_range_xy": [
+          [
+            90.0,
+            90.0
+          ],
+          [
+            73.74,
+            73.74
+          ]
+        ]
+      },
+      "player_state_proxy": {
+        "available": 100,
+        "joined_all_seven": 100,
+        "motion_known": 100,
+        "ps_proxy_same_seven_booleans": null,
+        "first_last_ns": [
+          258717144328800,
+          258723256078200
+        ],
+        "max_actor_time_difference_ms": 0.0,
+        "root_in_frustum": {
+          "7": 100
+        },
+        "moving_roots_in_frustum": {
+          "0": 4,
+          "2": 1,
+          "4": 1,
+          "5": 4,
+          "6": 25,
+          "7": 65
+        },
+        "ascending_roots_in_frustum": {
+          "0": 7,
+          "1": 25,
+          "2": 23,
+          "3": 38,
+          "4": 7
+        },
+        "all_seven_moving_and_all_seven_in_frustum": 65,
+        "all_seven_moving_and_zero_in_frustum": 0,
+        "fov_range_xy": [
+          [
+            90.0,
+            90.0
+          ],
+          [
+            73.74,
+            73.74
+          ]
+        ]
+      },
+      "continuous_swap": null
+    }
+  }
+}

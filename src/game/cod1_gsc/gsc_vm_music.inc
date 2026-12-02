@@ -18,10 +18,10 @@ static int music_stop_ms(GscRuntime *r,const Value *argument,int line,int *out) 
     if(converted>(double)INT_MAX)return rfail(r,line,"music stop time overflow");
     *out=(int)converted;return 1;
 }
-static int music_runtime_preflight(const GscProgram *g,const GscMusicHost *host,
+static int music_runtime_preflight(const GscProgram *g,const GscPreflightRange *range,const GscMusicHost *host,
     char *error,size_t size) {
     int n,kind;
-    for(n=0;n<g->code_count;n++) {
+    for(n=range->code_start;n<range->code_end;n++) {
         const Instr *i=&g->code[n];
         if(i->kind!=I_CALL||i->target>=-1-BUILTIN_COUNT||i->target<-1-RESOURCE_TARGET_BASE)continue;
         kind=-1-BUILTIN_COUNT-i->target;

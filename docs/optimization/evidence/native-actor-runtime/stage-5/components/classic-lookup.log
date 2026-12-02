@@ -1,0 +1,6 @@
+opt_r55c4_local_lookup_test.c
+R55C4 PASS: 400000 lookups hits=228190 misses=171810 strcmp=4052163 -> 365113
+opt_r55c3a_cow_lookup_test.c
+R55C3A PASS: 320000 queries hits=112490 misses=207510 reference_rows=38378622 lookup_rows=1250276 build_rows=1488804
+opt_r55c3b_array_lookup_test.c
+R55C3B PASS: 320000 queries hits=109630 misses=210370 append=1360418 bulk=26435 rebuild=105278 reference_rows=21319936 lookup_rows=360059 maintenance_rows=9320147

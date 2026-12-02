@@ -1,0 +1,45 @@
+{
+  "base": "ad5a198",
+  "patch_sha256": "3da521d9e41b9c72e32e810a821a4a3e6cb484f454f5a19c17b9a61a4d6f6fab",
+  "modules": {
+    "cgamex86.dll": "35efa289de46bcfef4ee0a2354ef1f86017ec932c1c6770ad70b280d54ab993a",
+    "qagamex86.dll": "bbc39cbc68bfe27ef3e6258b823f0b50433f92153494f2fcb85327a42ff2c9df",
+    "uix86.dll": "01a378eea8c6110bd8582611a32d82c3d01cc2dcfba81d791af00ee9091b66fd",
+    "WolfSP.exe": "fd79bb9ef24c019846edca153d0ca1e96777561e1f6a02bbd31073b84c086612"
+  },
+  "archive_sha256": {
+    "world.csv.gz": "c0534c730cf8c752700e42984a56f1d43f2c05d1d7c5f5c00e3925e6876d218f",
+    "world-markers.jsonl.gz": "6160432de07766113c2a25bf3cd12a9928d1f9d3560f92ed05d806c2c9187c41",
+    "timestamps.bin.gz": "c3d181b22afe67cefe30020d3d5dbec0c2f5291706885fedfd6749a525029860"
+  },
+  "controls": {
+    "r_cod1ActorLod": 1,
+    "r_privateLodDistance": 0,
+    "sv_framerate_smoothing": 1,
+    "r_smp": 0,
+    "r_swapInterval": 0
+  },
+  "variable_axes": [
+    "com_maxfps",
+    "r_privateLodCount",
+    "r_privateActorCompact",
+    "presentation_order"
+  ],
+  "readback": [
+    "\"r_smp\" is:\"0^7\" default:\"0^7\"",
+    "\"r_swapInterval\" is:\"0^7\" default:\"0^7\""
+  ],
+  "source_scene_sha256": "0ba7cd6a84a88edf3fff1879cbd1383834309f2623db2840d87380d41b3e6ad7",
+  "scene_report": [
+    "[LOD QA reloaded] t=84332 origin=4721.37598,-4685.58838,-27.874939 forward=-4.36049596e-08,-0.99756521,0.0697394684 fov=90,73.7397919 viewport=640x480",
+    "[LOD QA actor] owner=141 tick=84300 modelParts=7 bones=113 origin=4872.31641,-5506.61475,-64.5351105",
+    "[LOD QA actor] owner=220 tick=84300 modelParts=7 bones=115 origin=4848,-5306.25146,-95.6372681",
+    "[LOD QA actor] owner=221 tick=84300 modelParts=7 bones=115 origin=4720,-5507,-65.7029953",
+    "[LOD QA actor] owner=222 tick=84300 modelParts=7 bones=115 origin=4720,-5292.25244,-95.8538208",
+    "[LOD QA actor] owner=223 tick=84300 modelParts=5 bones=107 origin=4600.88623,-5310.15918,-95.5734406",
+    "[LOD QA actor] owner=224 tick=84300 modelParts=7 bones=113 origin=4936,-5310.46631,-95.6641769",
+    "[LOD QA actor] owner=225 tick=84300 modelParts=7 bones=115 origin=4848,-5273.41016,-95.8735428"
+  ],
+  "exit": 0,
+  "detached_frame": "CPU marker after WGL SwapBuffers"
+}

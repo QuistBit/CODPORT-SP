@@ -1,0 +1,538 @@
+{
+  "predecessor": {
+    "stock_name": "native-stage5-production-01",
+    "stock_receipt_sha256": "e327e5aa0fadd3eddf642518deb6006fbf7766335bbaf3664a7968b66b082d5a",
+    "source_manifest_sha256": "9c72c465db550215169090daed636fb314e487ef98e897abb7b077ddd62fd7ee",
+    "stock_source_immutable": true,
+    "builder_sha256": "bfe8bc02318ea3ddeffa8dfedd46e362c14776ff8928c4a803ea75222c45248e",
+    "observer_receipt_sha256": "92135d553c594c8abb9a48b323c72d16967d58c87dfc1bfb7d5d36966f0e9243",
+    "observed": {
+      "stock": {
+        "WolfSP.exe": "757436975cd556670b8c4b95df2d500cb896503c2f338df870aff41671d90040",
+        "qagamex86.dll": "d46321dbcfbff32901e82ef91adf42088a1f93780c09a32cca964ec6988c60cb",
+        "cgamex86.dll": "b99c7a97014817ea4c52cb0dda7130612c45af5468c10c9d00afe60c7b77725a",
+        "uix86.dll": "bc508e1dde6fb532e9f45a596332961c61a4f80a8a1276b110c76cd64031f2be"
+      },
+      "instrumented": {
+        "src/qcommon/common.c": "7eec83450faa563c643e8c19e6bda79baba9c8a3e1d7f5714cb960635cbbde20",
+        "src/server/sv_init.c": "ee0894b4c4e93f6b914ff83cb3007e149e98f58fced582a426506aa9c95ab631",
+        "src/server/sv_main.c": "9160c4c663669c42414feb135c522fd5e9325e125a045b6827680c3f83c4ae59",
+        "src/win32/win_glimp.c": "5051707b4bff688e2fb9afcacfd9071c76c2cbea2e815cfeee99940cebc613f2",
+        "src/win32/win_wndproc.c": "fb01fd3ab0d7655a9a0482c39889f581733684055b940f457bf5eb6a72a92c85",
+        "src/win32/actor_owner_observer.c": "888eede8d6674ac43cff738aefdb8ae8fd6f72115c589f7ebedd0c64602ec658"
+      },
+      "header_sets": {
+        "src/qcommon/common.c": {
+          "stock_group": 1,
+          "set": null,
+          "resolved": {
+            "src/game/q_shared.h": [
+              "src/game/q_shared.h",
+              "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+            ],
+            "src/qcommon/qcommon.h": [
+              "src/qcommon/qcommon.h",
+              "f1c90368ccf12e1e6e1f5398823675f67dc31326ab624c52822bebb4e9a7ccb5"
+            ],
+            "src/qcommon/cm_public.h": [
+              "src/qcommon/cm_public.h",
+              "c1f6333064c1441ebf1f675cf77346a75c618f6082a13d8cd79b96a858ad0867"
+            ],
+            "src/qcommon/cod1_client_trace_r241.h": [
+              "src/qcommon/cod1_client_trace_r241.h",
+              "31958c16c7c52a546cda9e176b966e3a10b2d97c9a29c01e76da8a5cec4c25e8"
+            ],
+            "src/qcommon/cod1_jobs.h": [
+              "src/qcommon/cod1_jobs.h",
+              "360fc590b6756e705ed7500ce6443c226217bdc56bec654efa28021a22bf4b3a"
+            ]
+          },
+          "source_sha256": "0accdd28e01a2d736bdcdd568e00e812344e6f783d048092bca9b4fb20a2c4ea",
+          "flags_sha256": "4da7114060a5bfc939bf6faa8b702ec9f63f9fde6e9215803cd37a4b0fe406cf"
+        },
+        "src/server/sv_init.c": {
+          "stock_group": 1,
+          "set": null,
+          "resolved": {
+            "src/server/server.h": [
+              "src/server/server.h",
+              "8905692ac4250d96853d2a7277b352c5f144b5ed20e5f76d5193e4054ad3333e"
+            ],
+            "src/game/q_shared.h": [
+              "src/game/q_shared.h",
+              "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+            ],
+            "src/qcommon/qcommon.h": [
+              "src/qcommon/qcommon.h",
+              "f1c90368ccf12e1e6e1f5398823675f67dc31326ab624c52822bebb4e9a7ccb5"
+            ],
+            "src/qcommon/cm_public.h": [
+              "src/qcommon/cm_public.h",
+              "c1f6333064c1441ebf1f675cf77346a75c618f6082a13d8cd79b96a858ad0867"
+            ],
+            "src/game/g_public.h": [
+              "src/game/g_public.h",
+              "76110c137245e9461705c7cb6b2ecc8864744d633a9fb74ab7e192b71c1c28fe"
+            ],
+            "src/game/bg_public.h": [
+              "src/game/bg_public.h",
+              "dffd99877c54cd6b73b9a9f72e43de2d3ab864c7bddabc9445cdcbfef13f4a2d"
+            ],
+            "src/game/cod1_spatial.h": [
+              "src/game/cod1_spatial.h",
+              "be46c063ab0e6d22071bc26be254a803b15a02f141c04252a2d2aac1fd0f8fbc"
+            ],
+            "src/game/cod1_precache.h": [
+              "src/game/cod1_precache.h",
+              "6a636de95f843fd8aa8ee53ea7fc35de2e4ba29525ae584a53960590cec539e6"
+            ]
+          },
+          "source_sha256": "4c44b5d0aba4c91919f8b385d881aaecd77be80b2584adf595af76497a39a8df",
+          "flags_sha256": "4da7114060a5bfc939bf6faa8b702ec9f63f9fde6e9215803cd37a4b0fe406cf"
+        },
+        "src/server/sv_main.c": {
+          "stock_group": 1,
+          "set": null,
+          "resolved": {
+            "src/server/server.h": [
+              "src/server/server.h",
+              "8905692ac4250d96853d2a7277b352c5f144b5ed20e5f76d5193e4054ad3333e"
+            ],
+            "src/game/q_shared.h": [
+              "src/game/q_shared.h",
+              "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+            ],
+            "src/qcommon/qcommon.h": [
+              "src/qcommon/qcommon.h",
+              "f1c90368ccf12e1e6e1f5398823675f67dc31326ab624c52822bebb4e9a7ccb5"
+            ],
+            "src/qcommon/cm_public.h": [
+              "src/qcommon/cm_public.h",
+              "c1f6333064c1441ebf1f675cf77346a75c618f6082a13d8cd79b96a858ad0867"
+            ],
+            "src/game/g_public.h": [
+              "src/game/g_public.h",
+              "76110c137245e9461705c7cb6b2ecc8864744d633a9fb74ab7e192b71c1c28fe"
+            ],
+            "src/game/bg_public.h": [
+              "src/game/bg_public.h",
+              "dffd99877c54cd6b73b9a9f72e43de2d3ab864c7bddabc9445cdcbfef13f4a2d"
+            ],
+            "src/game/cod1_spatial.h": [
+              "src/game/cod1_spatial.h",
+              "be46c063ab0e6d22071bc26be254a803b15a02f141c04252a2d2aac1fd0f8fbc"
+            ],
+            "src/game/cod1_precache.h": [
+              "src/game/cod1_precache.h",
+              "6a636de95f843fd8aa8ee53ea7fc35de2e4ba29525ae584a53960590cec539e6"
+            ],
+            "src/qcommon/cod1_client_trace_r241.h": [
+              "src/qcommon/cod1_client_trace_r241.h",
+              "31958c16c7c52a546cda9e176b966e3a10b2d97c9a29c01e76da8a5cec4c25e8"
+            ]
+          },
+          "source_sha256": "24312fcf6f0ade27f6e44db729d0e21fb1bf42e89df216249a1c776b28b6f60d",
+          "flags_sha256": "4da7114060a5bfc939bf6faa8b702ec9f63f9fde6e9215803cd37a4b0fe406cf"
+        },
+        "src/win32/win_glimp.c": {
+          "stock_group": 7,
+          "set": "702A",
+          "resolved": {
+            "src/renderer/tr_local.h": [
+              "tools/source-revisions/118C/renderer/tr_local.h",
+              "6a0a46dd526fb20d5d6e90f0d0f3ea8ec547224e7f6b9336f81375aa94ebc3e3"
+            ],
+            "src/game/q_shared.h": [
+              "src/game/q_shared.h",
+              "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+            ],
+            "src/qcommon/qcommon.h": [
+              "tools/source-revisions/118C/qcommon/qcommon.h",
+              "2b8f77a05d998b25bc7679f2d54f40f24676eb79013c79f09037f03098bbe2e9"
+            ],
+            "src/qcommon/cm_public.h": [
+              "src/qcommon/cm_public.h",
+              "c1f6333064c1441ebf1f675cf77346a75c618f6082a13d8cd79b96a858ad0867"
+            ],
+            "src/qcommon/cod1_client_trace_r241.h": [
+              "tools/source-revisions/702A/qcommon/cod1_client_trace_r241.h",
+              "30d4888e1c5f7d9e5fe5e4a801fe8dd771cda95dcd00312af913da2e8f01e1d5"
+            ]
+          },
+          "source_sha256": "f8314a1703c9bd9ebd3d1891803ee966436b9bae6fc9179e168c21061c1776c4",
+          "flags_sha256": "8add02300000b1568999adcaf9f4ba1e8769374d1dbf700e0e3b2d2e2e133b23"
+        },
+        "src/win32/win_wndproc.c": {
+          "stock_group": 2,
+          "set": "118C",
+          "resolved": {
+            "src/client/client.h": [
+              "tools/source-revisions/118C/client/client.h",
+              "7a6d69aa10df065dee65be5d1e0c2964d9bad817d94b21de61592d8e878ce820"
+            ],
+            "src/game/q_shared.h": [
+              "tools/source-revisions/118C/game/q_shared.h",
+              "d0443d7c6a67ab4eda4f54f9f4668b12f84b4d4da385e1fca289f828d94bd5c6"
+            ],
+            "src/qcommon/qcommon.h": [
+              "tools/source-revisions/118C/qcommon/qcommon.h",
+              "2b8f77a05d998b25bc7679f2d54f40f24676eb79013c79f09037f03098bbe2e9"
+            ],
+            "src/qcommon/cm_public.h": [
+              "tools/source-revisions/118C/qcommon/cm_public.h",
+              "8b07860c5fa118b32d1a603c6218cc10a088538e5c1bed66ef54c331330e5ad6"
+            ],
+            "src/game/bg_public.h": [
+              "tools/source-revisions/118C/game/bg_public.h",
+              "2c39dc0841bada4dc80269e85cc94cfdb870626b568f55c08f8494f29636dcf2"
+            ]
+          },
+          "source_sha256": "df0867b9cea1325baec62810d88f859607e690bb9deafcc4d6e3ec13e97a67f9",
+          "flags_sha256": "51038952862a1c52255ecd1c9ac25de40113f2300e8c066084bd9b74fd256058"
+        },
+        "src/game/g_main.c": {
+          "stock_group": 1,
+          "set": null,
+          "resolved": {
+            "src/game/q_shared.h": [
+              "src/game/q_shared.h",
+              "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+            ],
+            "src/game/bg_public.h": [
+              "src/game/bg_public.h",
+              "dffd99877c54cd6b73b9a9f72e43de2d3ab864c7bddabc9445cdcbfef13f4a2d"
+            ],
+            "src/game/g_public.h": [
+              "src/game/g_public.h",
+              "76110c137245e9461705c7cb6b2ecc8864744d633a9fb74ab7e192b71c1c28fe"
+            ],
+            "src/game/cod1_spatial.h": [
+              "src/game/cod1_spatial.h",
+              "be46c063ab0e6d22071bc26be254a803b15a02f141c04252a2d2aac1fd0f8fbc"
+            ],
+            "src/game/cod1_precache.h": [
+              "src/game/cod1_precache.h",
+              "6a636de95f843fd8aa8ee53ea7fc35de2e4ba29525ae584a53960590cec539e6"
+            ],
+            "src/game/cod1_gsc/gsc_fixture.h": [
+              "src/game/cod1_gsc/gsc_fixture.h",
+              "3c3993b5774b403f60572d314e8c9959ff8c3281aff330df0e3608895e38d2f6"
+            ],
+            "src/game/cod1_gsc/gsc_session.h": [
+              "src/game/cod1_gsc/gsc_session.h",
+              "ba643812ef0d23a6abbf79ff8a998676af2cad216ab9cfa6d43f1e0bb49e677c"
+            ],
+            "src/game/g_cod1_gsc_test.h": [
+              "src/game/g_cod1_gsc_test.h",
+              "9a913100a66fb72b0e2b35488624df400c6a37e5ccd2762def33d1f128cc3286"
+            ],
+            "src/game/g_cod1_actor.h": [
+              "src/game/g_cod1_actor.h",
+              "49304e7b32598e1722f3177eba0bb182e649f0f367e7c8aa809207b644fbbf5a"
+            ],
+            "src/game/bg_cod1_weapondef.h": [
+              "src/game/bg_cod1_weapondef.h",
+              "f1d40da4477d84a273d4f20a29b502a52546632b68988ec557f182972eb0bed9"
+            ]
+          },
+          "source_sha256": "511f292f1ba5b26ed3f5296d81e5ea2ee3d75a286145bd5ffecaaca5550caaa8",
+          "flags_sha256": "9997fa2c63254323cb3d6788984406efcb06616d3f4b5a3736998dcdf2cc04a9"
+        }
+      },
+      "source_sha256": {
+        "src/qcommon/common.c": "72cbea1552876fe173333a60ed767a86fbe140c81777fd02a654c2e6a40cdb9b",
+        "src/server/sv_init.c": "854e21eca1204ca697337e59f9fac444af77bebf7ba227bb2c8aa2bab953bd37",
+        "src/server/sv_main.c": "4e412c860e30dd07085c364964fa7d2efaa0477ece0ceaf374b5f5c76ea06c70",
+        "src/win32/win_glimp.c": "d92afe2de9141227b03c7c5043ce4dd08d7bb33cbdc5bb9049fce27e05e96063",
+        "src/win32/win_wndproc.c": "8bf1e229090dfb2b0855e42aabb21591863aff6b8bceb37dc42e8eb00133d7a2",
+        "src/game/g_main.c": "511f292f1ba5b26ed3f5296d81e5ea2ee3d75a286145bd5ffecaaca5550caaa8"
+      },
+      "adjusted_context_sha256": "5e97b9cea627967117a0f5110e16a0258dfd1e1d1f1c19feba1f7ef010f4e112",
+      "qpc_patch_sha256": "e5e09fd8b4b68085d54b8c34b20cb345e1a9d8a13fc87ee023b3fba6df47631e",
+      "qpc_format_version": 2,
+      "legacy_scheduler": true,
+      "adapter_sha256": "fa24e8a379da4e0ff0e23aac4c65c22253f91128ddbe82623f24b44024fdcf0b",
+      "tick_observer_sha256": "cfca3dd3039a63291ce3837c6b2a89854108e33a3254f74ec310a49e8a09d20f",
+      "input_event_shim_sha256": "31f95571faf68437767682536cf7d3b4ec4494c1354ae1ad59bd803dc11356ce",
+      "game_data_geometry": [
+        88011348,
+        3891200,
+        34816
+      ],
+      "g_clients_rva": 88341952,
+      "modules": {
+        "WolfSP.exe": "ef6083635cc4048fd572caca5853d275abe08467ac2c44bf30e55dad4a845b71",
+        "qagamex86.dll": "d46321dbcfbff32901e82ef91adf42088a1f93780c09a32cca964ec6988c60cb",
+        "cgamex86.dll": "b99c7a97014817ea4c52cb0dda7130612c45af5468c10c9d00afe60c7b77725a",
+        "uix86.dll": "bc508e1dde6fb532e9f45a596332961c61a4f80a8a1276b110c76cd64031f2be"
+      }
+    }
+  },
+  "control_and_candidate": {
+    "stock_name": "native-stage6-production-03",
+    "stock_receipt_sha256": "d46fad33830811d326be0d71df5839ea86b1cac2acf387b217a097377d1e7f82",
+    "source_manifest_sha256": "2a19b8ef69264ced73467e8de6f13cc5a38297c0194cc0945a22de2fd8bbbcea",
+    "stock_source_immutable": true,
+    "builder_sha256": "bfe8bc02318ea3ddeffa8dfedd46e362c14776ff8928c4a803ea75222c45248e",
+    "observer_receipt_sha256": "7d9a7e8ae6392dcb0724ab987d5fd302398fe10cccfe9592b2c0bd6645bc6ab3",
+    "observed": {
+      "stock": {
+        "WolfSP.exe": "f0ca6abf1ba99d11871db065ceb3a01cc5bfdf14409ab8a7ca2ea88ba047f0e3",
+        "qagamex86.dll": "3fa3001ba4772b89a4f28f3c2a67b265c85b2346fd2550a34e583759eb692f1e",
+        "cgamex86.dll": "59013425334c04b9d2fc67415eb4b9a221a6a4386c114b27ee3ba530f1037ac8",
+        "uix86.dll": "01a378eea8c6110bd8582611a32d82c3d01cc2dcfba81d791af00ee9091b66fd"
+      },
+      "instrumented": {
+        "src/qcommon/common.c": "888da775150465c32cede573f493766b58b44078babafa0ab3587391d578ca69",
+        "src/server/sv_init.c": "a46b79d54b15d14e068f489a1cc914b5333b1eec51cb0fffd8aad022bb293087",
+        "src/server/sv_main.c": "4facbefc3556b8f15f360fddee195d973c6331fd197391fcb6fd3d16dc545335",
+        "src/win32/win_glimp.c": "e9888b2ca69f42b339e22ff599221f63e75cef224c65dd54a95eb715cfe10efa",
+        "src/win32/win_wndproc.c": "0ff3cb67e0f84f3bbc9eb996b31c35f0588e3eaa89c428499b1eea19c4be509f",
+        "src/win32/actor_owner_observer.c": "dff0be0d31a0b48adf0b5f9edc87b241d346bf07417e01b7ac27b4314ea7a60c"
+      },
+      "header_sets": {
+        "src/qcommon/common.c": {
+          "stock_group": 1,
+          "set": null,
+          "resolved": {
+            "src/game/q_shared.h": [
+              "src/game/q_shared.h",
+              "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+            ],
+            "src/qcommon/qcommon.h": [
+              "src/qcommon/qcommon.h",
+              "a3d763d9959f334802cb3b0326b6b78cded616008d6a3de24a7736a4f187c5a2"
+            ],
+            "src/qcommon/cm_public.h": [
+              "src/qcommon/cm_public.h",
+              "c1f6333064c1441ebf1f675cf77346a75c618f6082a13d8cd79b96a858ad0867"
+            ],
+            "src/qcommon/cod1_client_trace_r241.h": [
+              "src/qcommon/cod1_client_trace_r241.h",
+              "31958c16c7c52a546cda9e176b966e3a10b2d97c9a29c01e76da8a5cec4c25e8"
+            ],
+            "src/qcommon/cod1_jobs.h": [
+              "src/qcommon/cod1_jobs.h",
+              "360fc590b6756e705ed7500ce6443c226217bdc56bec654efa28021a22bf4b3a"
+            ]
+          },
+          "source_sha256": "50bb4d0d61df03ffe89d64267ee3c82ea70d6f6d709bdb05c26e9b9203ec8681",
+          "flags_sha256": "f1e0d1a2cb2ee4bab291d02d0d989f8305df026187eb9c55f5d0f9626792f533"
+        },
+        "src/server/sv_init.c": {
+          "stock_group": 1,
+          "set": null,
+          "resolved": {
+            "src/server/server.h": [
+              "src/server/server.h",
+              "8905692ac4250d96853d2a7277b352c5f144b5ed20e5f76d5193e4054ad3333e"
+            ],
+            "src/game/q_shared.h": [
+              "src/game/q_shared.h",
+              "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+            ],
+            "src/qcommon/qcommon.h": [
+              "src/qcommon/qcommon.h",
+              "a3d763d9959f334802cb3b0326b6b78cded616008d6a3de24a7736a4f187c5a2"
+            ],
+            "src/qcommon/cm_public.h": [
+              "src/qcommon/cm_public.h",
+              "c1f6333064c1441ebf1f675cf77346a75c618f6082a13d8cd79b96a858ad0867"
+            ],
+            "src/game/g_public.h": [
+              "src/game/g_public.h",
+              "14d993aa549c626636e1ab7f3f25941db511b251365a87bda7828f6a49bfbe7f"
+            ],
+            "src/game/bg_public.h": [
+              "src/game/bg_public.h",
+              "dffd99877c54cd6b73b9a9f72e43de2d3ab864c7bddabc9445cdcbfef13f4a2d"
+            ],
+            "src/game/cod1_spatial.h": [
+              "src/game/cod1_spatial.h",
+              "be46c063ab0e6d22071bc26be254a803b15a02f141c04252a2d2aac1fd0f8fbc"
+            ],
+            "src/game/cod1_precache.h": [
+              "src/game/cod1_precache.h",
+              "6a636de95f843fd8aa8ee53ea7fc35de2e4ba29525ae584a53960590cec539e6"
+            ]
+          },
+          "source_sha256": "4c44b5d0aba4c91919f8b385d881aaecd77be80b2584adf595af76497a39a8df",
+          "flags_sha256": "f1e0d1a2cb2ee4bab291d02d0d989f8305df026187eb9c55f5d0f9626792f533"
+        },
+        "src/server/sv_main.c": {
+          "stock_group": 1,
+          "set": null,
+          "resolved": {
+            "src/server/server.h": [
+              "src/server/server.h",
+              "8905692ac4250d96853d2a7277b352c5f144b5ed20e5f76d5193e4054ad3333e"
+            ],
+            "src/game/q_shared.h": [
+              "src/game/q_shared.h",
+              "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+            ],
+            "src/qcommon/qcommon.h": [
+              "src/qcommon/qcommon.h",
+              "a3d763d9959f334802cb3b0326b6b78cded616008d6a3de24a7736a4f187c5a2"
+            ],
+            "src/qcommon/cm_public.h": [
+              "src/qcommon/cm_public.h",
+              "c1f6333064c1441ebf1f675cf77346a75c618f6082a13d8cd79b96a858ad0867"
+            ],
+            "src/game/g_public.h": [
+              "src/game/g_public.h",
+              "14d993aa549c626636e1ab7f3f25941db511b251365a87bda7828f6a49bfbe7f"
+            ],
+            "src/game/bg_public.h": [
+              "src/game/bg_public.h",
+              "dffd99877c54cd6b73b9a9f72e43de2d3ab864c7bddabc9445cdcbfef13f4a2d"
+            ],
+            "src/game/cod1_spatial.h": [
+              "src/game/cod1_spatial.h",
+              "be46c063ab0e6d22071bc26be254a803b15a02f141c04252a2d2aac1fd0f8fbc"
+            ],
+            "src/game/cod1_precache.h": [
+              "src/game/cod1_precache.h",
+              "6a636de95f843fd8aa8ee53ea7fc35de2e4ba29525ae584a53960590cec539e6"
+            ],
+            "src/qcommon/cod1_client_trace_r241.h": [
+              "src/qcommon/cod1_client_trace_r241.h",
+              "31958c16c7c52a546cda9e176b966e3a10b2d97c9a29c01e76da8a5cec4c25e8"
+            ]
+          },
+          "source_sha256": "ee95e1fed0cb3699a46d52e708de506c1c67ab78946d60c2fe37de0434a61e1f",
+          "flags_sha256": "f1e0d1a2cb2ee4bab291d02d0d989f8305df026187eb9c55f5d0f9626792f533"
+        },
+        "src/win32/win_glimp.c": {
+          "stock_group": 7,
+          "set": "702A",
+          "resolved": {
+            "src/renderer/tr_local.h": [
+              "tools/source-revisions/118C/renderer/tr_local.h",
+              "6a0a46dd526fb20d5d6e90f0d0f3ea8ec547224e7f6b9336f81375aa94ebc3e3"
+            ],
+            "src/game/q_shared.h": [
+              "src/game/q_shared.h",
+              "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+            ],
+            "src/qcommon/qcommon.h": [
+              "tools/source-revisions/118C/qcommon/qcommon.h",
+              "2b8f77a05d998b25bc7679f2d54f40f24676eb79013c79f09037f03098bbe2e9"
+            ],
+            "src/qcommon/cm_public.h": [
+              "src/qcommon/cm_public.h",
+              "c1f6333064c1441ebf1f675cf77346a75c618f6082a13d8cd79b96a858ad0867"
+            ],
+            "src/qcommon/cod1_client_trace_r241.h": [
+              "tools/source-revisions/702A/qcommon/cod1_client_trace_r241.h",
+              "30d4888e1c5f7d9e5fe5e4a801fe8dd771cda95dcd00312af913da2e8f01e1d5"
+            ]
+          },
+          "source_sha256": "f8314a1703c9bd9ebd3d1891803ee966436b9bae6fc9179e168c21061c1776c4",
+          "flags_sha256": "84f7a98a7cf3ab0a1b9cac64fa03050aae14d0937c0170397303b527f357a157"
+        },
+        "src/win32/win_wndproc.c": {
+          "stock_group": 2,
+          "set": "118C",
+          "resolved": {
+            "src/client/client.h": [
+              "tools/source-revisions/118C/client/client.h",
+              "7a6d69aa10df065dee65be5d1e0c2964d9bad817d94b21de61592d8e878ce820"
+            ],
+            "src/game/q_shared.h": [
+              "tools/source-revisions/118C/game/q_shared.h",
+              "d0443d7c6a67ab4eda4f54f9f4668b12f84b4d4da385e1fca289f828d94bd5c6"
+            ],
+            "src/qcommon/qcommon.h": [
+              "tools/source-revisions/118C/qcommon/qcommon.h",
+              "2b8f77a05d998b25bc7679f2d54f40f24676eb79013c79f09037f03098bbe2e9"
+            ],
+            "src/qcommon/cm_public.h": [
+              "tools/source-revisions/118C/qcommon/cm_public.h",
+              "8b07860c5fa118b32d1a603c6218cc10a088538e5c1bed66ef54c331330e5ad6"
+            ],
+            "src/game/bg_public.h": [
+              "tools/source-revisions/118C/game/bg_public.h",
+              "2c39dc0841bada4dc80269e85cc94cfdb870626b568f55c08f8494f29636dcf2"
+            ]
+          },
+          "source_sha256": "df0867b9cea1325baec62810d88f859607e690bb9deafcc4d6e3ec13e97a67f9",
+          "flags_sha256": "ee92c065c4b4fdb94650959250bedf32c96c8d3ca877f2ed886c41e4e872e11f"
+        },
+        "src/game/g_main.c": {
+          "stock_group": 1,
+          "set": null,
+          "resolved": {
+            "src/game/q_shared.h": [
+              "src/game/q_shared.h",
+              "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+            ],
+            "src/game/bg_public.h": [
+              "src/game/bg_public.h",
+              "dffd99877c54cd6b73b9a9f72e43de2d3ab864c7bddabc9445cdcbfef13f4a2d"
+            ],
+            "src/game/g_public.h": [
+              "src/game/g_public.h",
+              "14d993aa549c626636e1ab7f3f25941db511b251365a87bda7828f6a49bfbe7f"
+            ],
+            "src/game/cod1_spatial.h": [
+              "src/game/cod1_spatial.h",
+              "be46c063ab0e6d22071bc26be254a803b15a02f141c04252a2d2aac1fd0f8fbc"
+            ],
+            "src/game/cod1_precache.h": [
+              "src/game/cod1_precache.h",
+              "6a636de95f843fd8aa8ee53ea7fc35de2e4ba29525ae584a53960590cec539e6"
+            ],
+            "src/game/cod1_gsc/gsc_fixture.h": [
+              "src/game/cod1_gsc/gsc_fixture.h",
+              "3c3993b5774b403f60572d314e8c9959ff8c3281aff330df0e3608895e38d2f6"
+            ],
+            "src/game/cod1_gsc/gsc_session.h": [
+              "src/game/cod1_gsc/gsc_session.h",
+              "ba643812ef0d23a6abbf79ff8a998676af2cad216ab9cfa6d43f1e0bb49e677c"
+            ],
+            "src/game/g_cod1_gsc_test.h": [
+              "src/game/g_cod1_gsc_test.h",
+              "9a913100a66fb72b0e2b35488624df400c6a37e5ccd2762def33d1f128cc3286"
+            ],
+            "src/game/g_cod1_actor.h": [
+              "src/game/g_cod1_actor.h",
+              "49304e7b32598e1722f3177eba0bb182e649f0f367e7c8aa809207b644fbbf5a"
+            ],
+            "src/game/bg_cod1_weapondef.h": [
+              "src/game/bg_cod1_weapondef.h",
+              "f1d40da4477d84a273d4f20a29b502a52546632b68988ec557f182972eb0bed9"
+            ]
+          },
+          "source_sha256": "90a143ac8a8eb67c8ae5bc90e7b9a4b43eba6484159e1f269430f7fa6089144b",
+          "flags_sha256": "cf0a985009de2a950d5fd1e1831e8df51d63795d0b9c1498d45ce234fac293af"
+        }
+      },
+      "source_sha256": {
+        "src/qcommon/common.c": "c576dd371c5d59643c4f2fe87d858b36212e9bcff2098e1037739d9a90f4c336",
+        "src/server/sv_init.c": "854e21eca1204ca697337e59f9fac444af77bebf7ba227bb2c8aa2bab953bd37",
+        "src/server/sv_main.c": "96b919dae7da26ae73ffc1edb5f9a5f1e9d661fe73bbf2b55164c56058db32bc",
+        "src/win32/win_glimp.c": "d92afe2de9141227b03c7c5043ce4dd08d7bb33cbdc5bb9049fce27e05e96063",
+        "src/win32/win_wndproc.c": "8bf1e229090dfb2b0855e42aabb21591863aff6b8bceb37dc42e8eb00133d7a2",
+        "src/game/g_main.c": "90a143ac8a8eb67c8ae5bc90e7b9a4b43eba6484159e1f269430f7fa6089144b"
+      },
+      "qpc_format_version": 2,
+      "adapter_sha256": "5ee1374e8c62e55f0aa706dc4ed0d52548c6a08edbc59da6161b08d08db31719",
+      "qpc_patch_sha256": "e5e09fd8b4b68085d54b8c34b20cb345e1a9d8a13fc87ee023b3fba6df47631e",
+      "instrumented_frame_work_sha256": "3682992707aa1798e48a0d24ffd6ae4b84ae07bf3997989042c81fce34fbf5c4",
+      "input_event_shim_sha256": "31f95571faf68437767682536cf7d3b4ec4494c1354ae1ad59bd803dc11356ce",
+      "game_data_geometry": [
+        88009300,
+        3891200,
+        34816
+      ],
+      "g_clients_rva": 88339904,
+      "modules": {
+        "WolfSP.exe": "2de0fe38ffc4e38157560a60adec2c1172aefea84a029291d6dd33dc548bdb1d",
+        "qagamex86.dll": "3fa3001ba4772b89a4f28f3c2a67b265c85b2346fd2550a34e583759eb692f1e",
+        "cgamex86.dll": "59013425334c04b9d2fc67415eb4b9a221a6a4386c114b27ee3ba530f1037ac8",
+        "uix86.dll": "01a378eea8c6110bd8582611a32d82c3d01cc2dcfba81d791af00ee9091b66fd"
+      }
+    }
+  }
+}

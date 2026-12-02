@@ -104,9 +104,9 @@ static int receiver_binding_preflight(const GscProgram *g,int owner,
     }
     return 0;
 }
-static void commit_receiver_bindings(GscProgram *g) {
+static void commit_receiver_bindings(GscProgram *g,const GscPreflightRange *range) {
     int n;
-    for(n=0;n<g->code_count;n++) {
+    for(n=range->code_start;n<range->code_end;n++) {
         Instr *i=&g->code[n];ReceiverBinding b;
         if(!static_receiver_instruction(i))continue;
         b=resolve_receiver_binding(g,receiver_owner_module(g,n,0),
@@ -116,7 +116,7 @@ static void commit_receiver_bindings(GscProgram *g) {
         i->receiver_native_target=b.native_index;
         i->receiver_event_target=b.event_index;
     }
-    for(n=0;n<g->expr_count;n++) {
+    for(n=range->expr_start;n<range->expr_end;n++) {
         Expr *e=&g->expr[n];ReceiverBinding b;
         if(!static_receiver_expression(e))continue;
         b=resolve_receiver_binding(g,receiver_owner_module(g,n,1),

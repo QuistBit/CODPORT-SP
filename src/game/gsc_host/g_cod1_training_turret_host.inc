@@ -77,9 +77,9 @@ static GscActorScriptedControllerHost foleyPrivateController;
 static int FoleyPrivateInitReturn(void *user, const GscActorInitReturnRequest *q, char *error, size_t cap, int (*current)(void *), void *ctx) {
     const GscActorScriptedControllerHost *host = G_Cod1ActorScriptedControllerHost();
     int accepted;
-    G_Printf("[Foley private] ordinary init GAME entry slot=%u gen=%u request=%d level=%d task=%llu\n", q->entity.slot, q->entity.generation, q->now_ms, level.time, (unsigned long long)q->task_serial);
+    if(g_debugMove.integer)G_Printf("[Foley private] ordinary init GAME entry slot=%u gen=%u request=%d level=%d task=%llu\n", q->entity.slot, q->entity.generation, q->now_ms, level.time, (unsigned long long)q->task_serial);
     accepted = host->init_return(user, q, error, cap, current, ctx);
-    G_Printf("[Foley private] ordinary init GAME returned=%d\n", accepted);
+    if(!accepted||g_debugMove.integer)G_Printf("[Foley private] ordinary init GAME returned=%d\n", accepted);
     return accepted;
 }
 static const GscActorScriptedControllerHost *FoleyPrivateController(void) {
@@ -95,7 +95,7 @@ static void GscTestTurretReset(void){memset(&gscTestTurret,0,sizeof(gscTestTurre
 static int GscTestTurretDeveloperCurrent(uint64_t receipt){
  return receipt&&receipt==gscTestTurret.developerReceipt&&gscTestTurret.selected&&
   gscTestTurret.epoch==G_Cod1EntityMapEpoch()&&!level.spawning&&!level.restarted&&
-  trap_Cvar_VariableIntegerValue("g_cod1GscR232Turret")==1&&
+  G_Cod1GscFeature47(C1CP47_F_TURRET)==1&&
   trap_Cvar_VariableIntegerValue("developer_script")==gscTestTurret.developer&&
   GscTestModuleReadCurrent();
 }
@@ -151,14 +151,14 @@ static int GscTestTurretSelect(const GscActorAnimationHost*actorAnimations,
     gscTestTurretCertificateSerial==UINT64_MAX)return 0;
  value=trap_Cvar_VariableIntegerValue("developer_script");if(value!=0&&value!=1)return 0;
  memset(&animations,0,sizeof(animations));memset(&developer,0,sizeof(developer));
- gscTestTurret.programSelected=trap_Cvar_VariableIntegerValue("g_cod1GscActorPrefix")==1;
-  gscTestTurret.nativeThreads=trap_Cvar_VariableIntegerValue("g_cod1GscNativeThreads");
+ gscTestTurret.programSelected=G_Cod1GscFeature47(C1CP47_F_ACTOR_PREFIX)==1;
+  gscTestTurret.nativeThreads=G_Cod1GscFeature47(C1CP47_F_NATIVE_THREADS);
   if((gscTestTurret.nativeThreads!=0&&gscTestTurret.nativeThreads!=1)||
      (gscTestTurret.nativeThreads&&!gscTestTurret.programSelected))return 0;
-  {int placedState=trap_Cvar_VariableIntegerValue("g_cod1GscPlacedCurrentState");
-   if((placedState!=0&&placedState!=1)||(placedState&&(!gscTestTurret.nativeThreads||trap_Cvar_VariableIntegerValue("g_cod1GscPlacedInit")!=1)))return 0;}
- {int cohort=trap_Cvar_VariableIntegerValue("g_cod1GscPlacedCohort");
-  if((cohort!=0&&cohort!=1)||(cohort&&trap_Cvar_VariableIntegerValue("g_cod1GscPlacedCurrentState")!=1))return 0;}
+  {int placedState=G_Cod1GscFeature47(C1CP47_F_PLACED_STATE);
+   if((placedState!=0&&placedState!=1)||(placedState&&(!gscTestTurret.nativeThreads||G_Cod1GscFeature47(C1CP47_F_PLACED_INIT)!=1)))return 0;}
+ {int cohort=G_Cod1GscFeature47(C1CP47_F_PLACED_COHORT);
+  if((cohort!=0&&cohort!=1)||(cohort&&G_Cod1GscFeature47(C1CP47_F_PLACED_STATE)!=1))return 0;}
  if(gscTestTurret.programSelected){
   if(!G_Cod1EarlyTurretProgramPlan(&plan)||plan.developer_enabled!=value)return 0;
  }else{
@@ -173,7 +173,7 @@ static int GscTestTurretSelect(const GscActorAnimationHost*actorAnimations,
  return (gscTestTurret.programSelected?plan.current(plan.user,plan.epoch,plan.receipt):GscTestTurretDeveloperCurrent(developer.certificate.receipt))&&
   gsc_session_select_r232_turrets(gscTestSession,&turret,error,size)&&
   (gscTestTurret.programSelected?gsc_session_select_turret_program(gscTestSession,&plan,error,size):gsc_session_select_r232_turret_animations(gscTestSession,&animations,error,size))&&
-  (!gscTestTurret.programSelected || trap_Cvar_VariableIntegerValue("g_cod1GscTrainingRigs")!=1 ||
+  (!gscTestTurret.programSelected || G_Cod1GscFeature47(C1CP47_F_RIGS)!=1 ||
      (GscTestTrainingRigDeclarations(&plan,error,size)&&GscTestNamespaceStartOriginSelect(error,size)))&&
   gsc_session_select_r243_stance(gscTestSession,R243GameStanceHost(),error,size)&&
   gsc_session_select_r243_animtime(gscTestSession,R243GameAnimTimeHost(),error,size)&&
@@ -202,7 +202,7 @@ static int GscTestTurretSelect(const GscActorAnimationHost*actorAnimations,
     (gsc_session_select_r238_array_value_cow(gscTestSession,error,size)&&
      gsc_session_select_r237_frame_buckets(gscTestSession,error,size)&&
      gsc_session_select_r243_thread_start(gscTestSession,error,size)&&
-     (trap_Cvar_VariableIntegerValue("g_cod1GscPlacedCohort")!=1||
+     (G_Cod1GscFeature47(C1CP47_F_PLACED_COHORT)!=1||
       gsc_session_select_configured_precache_interval(gscTestSession,error,size))&&
      gsc_session_select_r243_same_bucket_wait(gscTestSession,error,size)&&
      gsc_session_select_r243_thread_entities(gscTestSession,G_Cod1ScriptThreadAuthorityHost(),error,size)&&
@@ -230,7 +230,7 @@ static int GscTestTurretAdmit(char*error,size_t size,GscReadOnlyContext *context
  a.animations.host.validate=GscTestTurretAnimationValidate;a.animations.host.invoke=GscTestTurretAnimationInvoke;
  a.developer.enabled=gscTestTurret.developer;a.developer.certificate.receipt=gscTestTurret.developerReceipt;a.developer.certificate.current=GscTestTurretDeveloperCurrent;
  if (!gsc_session_admit_turret_program(gscTestSession,gscTestId,&a,error,size)) return 0;
- if(trap_Cvar_VariableIntegerValue("g_cod1GscTrainingRigs")==1 && !GscTestAnimationNamespaceResources(error,size,1))return 0;
+ if(G_Cod1GscFeature47(C1CP47_F_RIGS)==1 && !GscTestAnimationNamespaceResources(error,size,1))return 0;
  context->animation=a.animations.map_certificate;
  context->developer=a.developer.certificate;
  return 1;
@@ -301,7 +301,7 @@ static int GscTestCourseActorFrame(const GscEntityRef *ref,int now,int(*current)
  int v,m;
  if(!gscTestTurret.nativeThreads)return G_Cod1ActorGenericFrame(ref,now,current,ctx);
  v=gsc_session_r237_frame_view(gscTestSession,gscTestId,&view);m=gsc_session_timing(gscTestSession,&snap);
- if(now<=250)G_Printf("[Foley private] frame clocks slot=%u level=%d origin=%lld last=%lld logical=%d bucket=%d open=%d gen=%llu snapshot=%d view=%d\n",ref->slot,now,(long long)snap.origin_host_ms,(long long)snap.last_host_ms,snap.logical_ms,view.host_now_ms,view.frame_open,(unsigned long long)view.frame_generation,m,v);
+ if(g_debugMove.integer&&now<=250)G_Printf("[Foley private] frame clocks slot=%u level=%d origin=%lld last=%lld logical=%d bucket=%d open=%d gen=%llu snapshot=%d view=%d\n",ref->slot,now,(long long)snap.origin_host_ms,(long long)snap.last_host_ms,snap.logical_ms,view.host_now_ms,view.frame_open,(unsigned long long)view.frame_generation,m,v);
  if(!v||!m||snap.session_id!=gscTestId||snap.busy||snap.has_error||view.frame_open||!view.frame_generation||
     snap.origin_host_ms<0||snap.last_host_ms!=now||now<snap.origin_host_ms||
     now-snap.origin_host_ms!=view.host_now_ms||snap.logical_ms!=view.host_now_ms)return 0;
@@ -388,7 +388,7 @@ int FoleySessionQueueFrameNote(const cod1ActorFaceNote_t *note){
     !memchr(note->event,0,sizeof(note->event))||!memchr(note->payload,0,sizeof(note->payload)))return 0;
  value.kind=GSC_EVENT_STRING;memcpy(value.string,note->payload,sizeof(note->payload));
  ok=gsc_session_notify_entity_with_payload(gscTestSession,gscTestId,&note->entity,note->event,&value,1,&awakened,error,sizeof(error));
- G_Printf("[Foley note] owner=%u/%u tick=%d ordinal=%u event=%s payload=%s accepted=%d woken=%d error=%s\n",
+ if(!ok||awakened<0||error[0]||g_debugMove.integer)G_Printf("[Foley note] owner=%u/%u tick=%d ordinal=%u event=%s payload=%s accepted=%d woken=%d error=%s\n",
     note->entity.slot,note->entity.generation,note->produced_ms,note->ordinal,note->event,note->payload,ok,awakened,error);
  return ok&&awakened>=0&&FoleyFrameNoteCurrent(note)&&GscTestTurretCurrent(NULL);
 }
@@ -416,16 +416,10 @@ int FoleySameBucketRetirement(const GscEntityRef *actor,const cod1ActorLease_t *
  }
  return 0;
 }
-int FoleyRunNoteBucket(const GscEntityRef *actor,int now,uint64_t generation,
-                       const cod1ActorLease_t *retirementLease,int *retired){
- GscR237FrameView view;char error[GSC_SESSION_ERROR_CAP]={0};int ok;
- if(!retired)return 0;
- *retired=0;
- if(!actor||now!=level.time||!GscTestTurretCurrent(NULL)||
-    !TrainingNoteOwner(actor)||!G_Cod1EntitySameAllocation(actor)||
-    !gsc_session_r237_frame_view(gscTestSession,gscTestId,&view)||!view.frame_open||view.frame_generation!=generation)return 0;
- ok=gsc_session_r237_run_current_bucket(gscTestSession,gscTestId,generation,error,sizeof(error));
- G_Printf("[Foley note bucket] owner=%u/%u tick=%d result=%d error=%s\n",actor->slot,actor->generation,now,ok,error);
+static int FoleyBucketPost53(const GscEntityRef *actor,int now,uint64_t generation,
+                             const cod1ActorLease_t *retirementLease,int *retired,int ok,const char *error){
+ GscR237FrameView view;
+ if(!ok||error[0]||g_debugMove.integer)G_Printf("[Foley note bucket] owner=%u/%u tick=%d result=%d error=%s\n",actor->slot,actor->generation,now,ok,error);
  if(!ok||now!=level.time||!GscTestTurretCurrent(NULL)||
     !gsc_session_r237_frame_view(gscTestSession,gscTestId,&view)||!view.frame_open||
     view.frame_generation!=generation)return 0;
@@ -435,6 +429,26 @@ int FoleyRunNoteBucket(const GscEntityRef *actor,int now,uint64_t generation,
  G_Printf("[Foley note bucket] committed script retirement owner=%u/%u tick=%d frame=%llu\n",
     actor->slot,actor->generation,now,(unsigned long long)generation);
  return 1;
+}
+int FoleyRunNoteBucket(const GscEntityRef *actor,int now,uint64_t generation,
+                       const cod1ActorLease_t *retirementLease,int *retired){
+ GscR237FrameView view;char error[GSC_SESSION_ERROR_CAP]={0};int ok;c1fp35Token profile;
+ if(!retired)return 0;
+ *retired=0;
+ profile=C1FP35_Begin(level.time);
+ if(!actor||now!=level.time||!GscTestTurretCurrent(NULL)||
+    !TrainingNoteOwner(actor)||!G_Cod1EntitySameAllocation(actor)||
+    !gsc_session_r237_frame_view(gscTestSession,gscTestId,&view)||!view.frame_open||view.frame_generation!=generation){
+    C1FP35_End(C1FP35_BUCKET_ADMIT,profile,0);return 0;
+ }
+ C1FP35_End(C1FP35_BUCKET_ADMIT,profile,1);
+ profile=C1FP35_Begin(level.time);
+ ok=GscProfilePhase53(gscTestSession,gscTestId,generation,0,NULL,error,sizeof(error),GSC53_NOTE);
+ C1FP35_End(C1FP35_BUCKET_VM,profile,ok);
+ profile=C1FP35_Begin(level.time);
+ ok=FoleyBucketPost53(actor,now,generation,retirementLease,retired,ok,error);
+ C1FP35_End(C1FP35_BUCKET_POST,profile,ok);
+ return ok;
 }
 int FoleyPrivateQueuedController(const GscEntityRef*,int,uint64_t,uint64_t*);
 #include "../state9_result.h"
@@ -722,29 +736,37 @@ static void GscTestRunnerFrame(unsigned index,int now){
   if(!G_Cod1ActorReadGoal(owner,&goal,NULL,0))goto stop;
   if(!G_Cod1ActorMotionRead(owner,&motion))goto stop;
   if(goal.assigned&&(goal.assignment!=runner->diagnosticAssignment||(motion.blocked&&now%1000==0))){
-   cod1NavigationProbe_t p;int valid=G_Cod1NavigationProbe(gscTestSession,gscTestId,owner,now,&p);
-   if(valid)G_Printf("[542 nearest] owner=%u tick=%d assignment=%llu nodes=%d/%d candidates=%u/%u traces=%u/%u origin=%.9g,%.9g,%.9g target=%.9g,%.9g,%.9g start=%.9g,%.9g,%.9g end=%.9g,%.9g,%.9g\n",owner->slot,now,(unsigned long long)p.assignment,p.start,p.goal,p.candidates[0],p.candidates[1],p.traces[0],p.traces[1],p.origin[0],p.origin[1],p.origin[2],p.target[0],p.target[1],p.target[2],p.startNode[0],p.startNode[1],p.startNode[2],p.goalNode[0],p.goalNode[1],p.goalNode[2]);
-   if(valid){int count;unsigned flags;float direction[2];memcpy(&flags,p.path+0x3b8,4);count=(short)(p.path[0x380]|p.path[0x381]<<8);memcpy(direction,p.path+0x398,8);
-    G_Printf("[544 route] owner=%u tick=%d assignment=%llu available=%d native=%d team=%d traces=%u count=%d flags=%x direction=%.9g,%.9g\n",owner->slot,now,(unsigned long long)p.assignment,p.routeAvailable,p.routeResult,p.team,p.routeTraces,count,flags,direction[0],direction[1]);
-    G_Printf("[565 physics probe] owner=%u tick=%d assignment=%llu category=%d root=%d delta=%d physics=%d result=%d traces=%u rootXYZ=%.9g,%.9g,%.9g deltaXYZ=%.9g,%.9g,%.9g end=%.9g,%.9g,%.9g velocity=%.9g,%.9g,%.9g\n",owner->slot,now,(unsigned long long)p.assignment,p.category,p.rootAvailable,p.deltaAvailable,p.physicsAvailable,p.physicsResult,p.physicsTraces,p.root[0],p.root[1],p.root[2],p.delta[0],p.delta[1],p.delta[2],p.physicsEnd[0],p.physicsEnd[1],p.physicsEnd[2],p.physicsVelocity[0],p.physicsVelocity[1],p.physicsVelocity[2]);
-    if(p.routeAvailable&&owner->slot==223&&(goal.assignment!=runner->diagnosticAssignment||now%5000==0)){
-     G_Cod1NavigationDump(now,p.assignment,p.path);
+   /* Skip the optional experiment and its unavailable print when disabled. */
+   int probeMode=trap_Cvar_VariableIntegerValue("g_cod1NavigationProbe");
+   if(probeMode==1||probeMode==2){
+    cod1NavigationProbe_t p;int valid=G_Cod1NavigationProbe(gscTestSession,gscTestId,owner,now,&p);
+    if(valid)G_Printf("[542 nearest] owner=%u tick=%d assignment=%llu nodes=%d/%d candidates=%u/%u traces=%u/%u origin=%.9g,%.9g,%.9g target=%.9g,%.9g,%.9g start=%.9g,%.9g,%.9g end=%.9g,%.9g,%.9g\n",owner->slot,now,(unsigned long long)p.assignment,p.start,p.goal,p.candidates[0],p.candidates[1],p.traces[0],p.traces[1],p.origin[0],p.origin[1],p.origin[2],p.target[0],p.target[1],p.target[2],p.startNode[0],p.startNode[1],p.startNode[2],p.goalNode[0],p.goalNode[1],p.goalNode[2]);
+    if(valid){int count;unsigned flags;float direction[2];memcpy(&flags,p.path+0x3b8,4);count=(short)(p.path[0x380]|p.path[0x381]<<8);memcpy(direction,p.path+0x398,8);
+     G_Printf("[544 route] owner=%u tick=%d assignment=%llu available=%d native=%d team=%d traces=%u count=%d flags=%x direction=%.9g,%.9g\n",owner->slot,now,(unsigned long long)p.assignment,p.routeAvailable,p.routeResult,p.team,p.routeTraces,count,flags,direction[0],direction[1]);
+     G_Printf("[565 physics probe] owner=%u tick=%d assignment=%llu category=%d root=%d delta=%d physics=%d result=%d traces=%u rootXYZ=%.9g,%.9g,%.9g deltaXYZ=%.9g,%.9g,%.9g end=%.9g,%.9g,%.9g velocity=%.9g,%.9g,%.9g\n",owner->slot,now,(unsigned long long)p.assignment,p.category,p.rootAvailable,p.deltaAvailable,p.physicsAvailable,p.physicsResult,p.physicsTraces,p.root[0],p.root[1],p.root[2],p.delta[0],p.delta[1],p.delta[2],p.physicsEnd[0],p.physicsEnd[1],p.physicsEnd[2],p.physicsVelocity[0],p.physicsVelocity[1],p.physicsVelocity[2]);
+     if(p.routeAvailable&&owner->slot==223&&(goal.assignment!=runner->diagnosticAssignment||now%5000==0)){
+      G_Cod1NavigationDump(now,p.assignment,p.path);
+     }
     }
+    else G_Printf("[542 nearest unavailable] owner=%u tick=%d assignment=%llu\n",owner->slot,now,(unsigned long long)goal.assignment);
    }
-   else G_Printf("[542 nearest unavailable] owner=%u tick=%d assignment=%llu\n",owner->slot,now,(unsigned long long)goal.assignment);
   }
   if(goal.assigned&&goal.assignment!=runner->diagnosticAssignment){
-   int kind=G_Cod1RunnerCourseGoal(owner,goal.assignment,&goal.node);
-   if(kind==3||kind==4){
-    cod1NegotiationPair_t pair;int valid=G_Cod1NodeGraphNegotiationPair(gscTestSession,gscTestId,&runner->diagnosticLastNode,&goal.node,&pair);
-    G_Printf("[478 graph pair] owner=%u tick=%d assignment=%llu kind=%d valid=%d begin=%u end=%u\n",owner->slot,now,(unsigned long long)goal.assignment,kind,valid,runner->diagnosticLastNode.index,goal.node.index);
-    if(valid){const float*origin=g_entities[owner->slot].r.currentOrigin;float dx=pair.start[0]-origin[0],dy=pair.start[1]-origin[1];
-     G_Printf("[478 physical pair] owner=%u physical=%u/%u script=%llu/%u yaw=%.6f begin=%.6f,%.6f,%.6f end=%.6f,%.6f,%.6f origin=%.6f,%.6f,%.6f xySquared=%.9f current=%d\n",owner->slot,pair.beginPhysical,pair.endPhysical,(unsigned long long)pair.script.cache,(unsigned)pair.script.entry,pair.yaw,pair.start[0],pair.start[1],pair.start[2],pair.finish[0],pair.finish[1],pair.finish[2],origin[0],origin[1],origin[2],dx*dx+dy*dy,G_Cod1NodeGraphNegotiationCurrent(&pair));
+   if(g_debugMove.integer){
+    int kind=G_Cod1RunnerCourseGoal(owner,goal.assignment,&goal.node);
+    if(kind==3||kind==4){
+     cod1NegotiationPair_t pair;int valid=G_Cod1NodeGraphNegotiationPair(gscTestSession,gscTestId,&runner->diagnosticLastNode,&goal.node,&pair);
+     G_Printf("[478 graph pair] owner=%u tick=%d assignment=%llu kind=%d valid=%d begin=%u end=%u\n",owner->slot,now,(unsigned long long)goal.assignment,kind,valid,runner->diagnosticLastNode.index,goal.node.index);
+     if(valid){const float*origin=g_entities[owner->slot].r.currentOrigin;float dx=pair.start[0]-origin[0],dy=pair.start[1]-origin[1];
+      G_Printf("[478 physical pair] owner=%u physical=%u/%u script=%llu/%u yaw=%.6f begin=%.6f,%.6f,%.6f end=%.6f,%.6f,%.6f origin=%.6f,%.6f,%.6f xySquared=%.9f current=%d\n",owner->slot,pair.beginPhysical,pair.endPhysical,(unsigned long long)pair.script.cache,(unsigned)pair.script.entry,pair.yaw,pair.start[0],pair.start[1],pair.start[2],pair.finish[0],pair.finish[1],pair.finish[2],origin[0],origin[1],origin[2],dx*dx+dy*dy,G_Cod1NodeGraphNegotiationCurrent(&pair));
+     }
     }
    }
+   /* Keep tracking assignments even with diagnostics disabled. */
    runner->diagnosticLastNode=goal.node;runner->diagnosticAssignment=goal.assignment;
   }
-  if(runner->published&&now%500==0){
+  /* This read-only root interval is not consumed by motion or publication. */
+  if(g_debugMove.integer&&runner->published&&now%500==0){
    c1ari14Result_t root;int valid=G_Cod1ActorGeneralRootInterval(owner,now,0,&root,GscTestTurretCurrent,NULL);
    G_Printf("[479 general interval] owner=%u tick=%d valid=%d xyz=%.7f,%.7f,%.7f q=%.7f,%.7f\n",owner->slot,now,valid,valid?root.translation[0]:0,valid?root.translation[1]:0,valid?root.translation[2]:0,valid?root.q2[0]:0,valid?root.q2[1]:0);
   }
@@ -754,15 +776,16 @@ static void GscTestRunnerFrame(unsigned index,int now){
   if(runner->published){
    GscTrainingAppearance appearance;
    const GscThreadEntityAuthorityHost *authority=G_Cod1ActorThreadAuthorityHost();
-   GscEntityExecutionCertificate cert={0};char error[GSC_SESSION_ERROR_CAP]={0};
+   GscEntityExecutionCertificate cert={0};GscLocomotionMainResult mainResult={0};
    int source=(!goal.assigned || (motion.active && motion.assignment==goal.assignment &&
       motion.arrived && !motion.moving && !motion.blocked))?1:2;
    if(TrainingReadRunnerAppearance(owner,1,&appearance)){
     stage="owned locomotion MAIN";
-    if(!authority->resolve(authority->user,owner,&cert,error,sizeof(error))||
-       !G_Cod1ActorLocomotionSource(owner,cert.serial,now,source,&source,GscTestTurretCurrent,NULL)||
-       !gsc_session_locomotion_main(gscTestSession,gscTestId,&cert,source,error,sizeof(error))){
-     G_Printf("[Training] %s owned locomotion failed source=%d: %s\n",name,source,error);goto stop;
+    if(authority->resolve(authority->user,owner,&cert,mainResult.error,sizeof(mainResult.error))&&
+       G_Cod1ActorLocomotionSource(owner,cert.serial,now,source,&source,GscTestTurretCurrent,NULL))
+     mainResult=gsc_session_owned_locomotion_main(gscTestSession,gscTestId,cert,source);
+    if(!mainResult.ok){
+     G_Printf("[Training] %s owned locomotion failed source=%d: %s\n",name,source,mainResult.error);goto stop;
     }
     /* Entry can execute original script immediately. Re-read the actual goal
      * and mover before consuming either snapshot after that VM boundary. */

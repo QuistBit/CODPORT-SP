@@ -61,7 +61,7 @@ static int GscVehicleSessionAdvance(int now,int*advanced,char*error,size_t cap){
  if(decision==C1_NATIVE_FRAME_SAME){*advanced=0;return 1;}
  memset(&c,0,sizeof(c));c.session=gscTestSession;c.id=gscTestId;c.epoch=gscVehicleBankEpoch;c.now=now;
  if(!gsc_session_r237_frame_begin(c.session,c.id,now,&c.generation,error,cap)||!GscVehicleSessionCurrent(&c)||!GscVehicleFrames(now,GscVehicleSessionCurrent,&c,GscVehicleSessionNote,&c)||!GscTurretFactoryFrames(now,GscVehicleSessionCurrent,&c))return GscTestNativeFrameError(error,cap,"vehicle firstthink/frame/world boundary refused");
- return gsc_session_r237_run_current_bucket(c.session,c.id,c.generation,error,cap)&&gsc_session_r237_advance_exclusive(c.session,c.id,c.generation,error,cap);
+ return GscProfilePhase53(c.session,c.id,c.generation,0,NULL,error,cap,GSC53_CURRENT)&&GscProfilePhase53(c.session,c.id,c.generation,1,NULL,error,cap,GSC53_EXCLUSIVE);
 }
 enum { NATIVE_BEGIN,NATIVE_GOALS,NATIVE_RIG,NATIVE_JUMPER_BEGIN,NATIVE_MOODY_BEGIN,
        NATIVE_COURSE,NATIVE_MOODY_END,NATIVE_JUMPER_END,NATIVE_CURRENT,NATIVE_EXCLUSIVE };
@@ -74,7 +74,7 @@ static int GscTestNativeFrameAdvance(int now,int*advanced,int (*expired)(void),c
    if(gscTestTurret.nativeThreads)return GscTestNativeFrameError(error,cap,"native thread selection lost frame capability");
    return gsc_session_advance(gscTestSession,gscTestId,(int64_t)now,error,cap);
   }
-  if(!gscTestTurret.nativeThreads||trap_Cvar_VariableIntegerValue("g_cod1GscNativeThreads")!=1||
+  if(!gscTestTurret.nativeThreads||G_Cod1GscFeature47(C1CP47_F_NATIVE_THREADS)!=1||
      !GscTestEarlyCurrent()||gscTestStopRequested||level.restarted||
      !gsc_session_snapshot(gscTestSession,&s)||s.session_id!=gscTestId||s.busy||s.error[0]||
      !gsc_session_r237_frame_view(gscTestSession,gscTestId,&view)||view.frame_open||s.origin_host_ms<0||
@@ -91,6 +91,8 @@ static int GscTestNativeFrameAdvance(int now,int*advanced,int (*expired)(void),c
  }
  for(;;){
   uint64_t generation=gscFrameCursor.generation;
+  const int stageAtStart=gscFrameCursor.nativeStage;
+  c1fp35Token profilePart=C1FP35_Begin(now);
   switch(gscFrameCursor.nativeStage){
    case NATIVE_GOALS: result=!!G_Cod1TrainingStationaryGoals(now,GscTestTurretCurrent,GscTestTurretGoal,NULL);break;
    case NATIVE_RIG: result=!!TrainingRigFrame(now,TrainingRigNote);break;
@@ -104,11 +106,14 @@ static int GscTestNativeFrameAdvance(int now,int*advanced,int (*expired)(void),c
    case NATIVE_JUMPER_END: result=!!TrainingJumperClock(now,generation,0,GscTestTurretCurrent,NULL);break;
    case NATIVE_CURRENT:
    case NATIVE_EXCLUSIVE:
-    result=gsc_session_r237_frame_phase_slice(gscTestSession,gscTestId,generation,
-              gscFrameCursor.nativeStage==NATIVE_EXCLUSIVE,expired,error,cap);
+    result=GscProfilePhase53(gscTestSession,gscTestId,generation,
+              gscFrameCursor.nativeStage==NATIVE_EXCLUSIVE,expired,error,cap,
+              gscFrameCursor.nativeStage==NATIVE_EXCLUSIVE?GSC53_EXCLUSIVE:GSC53_CURRENT);
     break;
    default:return GscTestNativeFrameError(error,cap,"invalid native frame phase");
   }
+  C1FP35_End(stageAtStart==NATIVE_COURSE?C1FP35_COURSE:stageAtStart==NATIVE_CURRENT?C1FP35_VM_CURRENT:
+             stageAtStart==NATIVE_EXCLUSIVE?C1FP35_VM_EXCLUSIVE:C1FP35_NATIVE_OTHER,profilePart,result);
   if(!result){G_Printf("[native frame] tick=%d failed phase=%d\n",now,gscFrameCursor.nativeStage);return 0;}
   if(result==2)return 2;
   if(gscFrameCursor.nativeStage==NATIVE_EXCLUSIVE)return 1;

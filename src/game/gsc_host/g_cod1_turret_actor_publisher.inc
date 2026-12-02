@@ -1,7 +1,7 @@
 /* Actual live actor composition and current tree snapshot publication.
  * Config records are immutable for this map epoch; no hardcoded Avery model. */
 #include "../bg_cod1_turret_actor_wire.h"
-typedef struct {int used;GscEntityRef owner;entityState_t previous;int oldFlags,oldSvFlags;char hudInfo[256],placedHudName[128];int hudIndex,placedHudRead;} C1TActorPublished;
+typedef struct {int used;GscEntityRef owner;entityState_t previous;int oldFlags,oldSvFlags;char hudInfo[256],placedHudName[128];int hudIndex,placedHudRead;uint64_t sharedGenericRevision,sharedMGRevision;} C1TActorPublished;
 static C1TActorPublished cod1TurretPublished[C1T_CAPACITY];
 static char cod1TurretActorConfigs[MAX_COD1_TURRET_ACTORS][1024];
 static uint64_t cod1TurretActorConfigEpoch,cod1TurretActorConfigBusy;
@@ -138,6 +138,10 @@ static int TurretActorPublish(const GscEntityRef*gun,int now,int(*current)(void*
  }
  ActorHudPublish(&wire,&next,&c.lease);
  if(!C1TAW_Valid(&wire,now)||!TurretActorPublishFence(&c)||memcmp(&cod1TurretPublished[index],&saved,sizeof(saved)))return 0;
+ if(wire.cod1TurretActorVersion==COD1_TURRET_ACTOR_WIRE_GENERIC_VERSION) {
+  next.sharedGenericRevision=cod1GenericActors[c.lease.actorIndex].revision;
+ } else next.sharedGenericRevision=0;
+ next.sharedMGRevision=c.animation.actorClockRevision;
  wire.eFlags&=~EF_NODRAW;e->s=wire;e->flags&=~FL_NODRAW;if(!cod1Actors[c.lease.actorIndex].motion.active || cod1Actors[c.lease.actorIndex].motion.model)
    e->r.svFlags&=~SVF_NOCLIENT;
  cod1TurretPublished[index]=next;

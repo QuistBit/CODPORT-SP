@@ -1,0 +1,51 @@
+{
+  "cl": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.51.36231\\bin\\HostX86\\x86\\cl.EXE",
+  "cl_sha256": "aa25483dec4821a189e494689ff8b619d99224328e290dafd790a96527b568b3",
+  "version": [
+    "Microsoft (R) C/C++ Optimizing Compiler Version 19.51.36260 for x86",
+    "(C) \u0420\u0459\u0420\u0455\u0421\u0402\u0420\u0457\u0420\u0455\u0421\u0402\u0420\u00b0\u0421\u2020\u0420\u0451\u0421\u040f \u0420\u045a\u0420\u00b0\u0420\u2116\u0420\u0454\u0421\u0402\u0420\u0455\u0421\u0403\u0420\u0455\u0421\u201e\u0421\u201a (Microsoft Corporation).  \u0420\u2019\u0421\u0403\u0420\u00b5 \u0420\u0457\u0421\u0402\u0420\u00b0\u0420\u0406\u0420\u00b0 \u0420\u00b7\u0420\u00b0\u0421\u2030\u0420\u0451\u0421\u2030\u0420\u00b5\u0420\u0405\u0421\u2039.",
+    ""
+  ],
+  "old": {
+    "command": [
+      "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.51.36231\\bin\\HostX86\\x86\\cl.EXE",
+      "/nologo",
+      "/std:c11",
+      "/O2",
+      "/Gy",
+      "/D_CRT_SECURE_NO_WARNINGS",
+      "/IC:\\Users\\Deck\\Documents\\Codex\\2026-11-17\\new-chat\\work\\actor-owner-e1\\stage5-vm-benchmark\\old-source\\src\\game\\cod1_gsc",
+      "C:\\Users\\Deck\\Documents\\Codex\\2026-11-17\\new-chat\\work\\actor-owner-e1\\stage5-vm-benchmark\\driver.c",
+      "C:\\Users\\Deck\\Documents\\Codex\\2026-11-17\\new-chat\\work\\actor-owner-e1\\stage5-vm-benchmark\\old-source\\src\\game\\cod1_gsc\\gsc_fixture.c",
+      "C:\\Users\\Deck\\Documents\\Codex\\2026-11-17\\new-chat\\work\\actor-owner-e1\\stage5-vm-benchmark\\old-source\\src\\game\\cod1_gsc\\gsc_session.c",
+      "C:\\Users\\Deck\\Documents\\Codex\\2026-11-17\\new-chat\\work\\actor-owner-e1\\stage5-vm-benchmark\\old-source\\src\\game\\cod1_gsc\\gsc_native_imports.c",
+      "/Fe:compare.exe",
+      "/link",
+      "/OPT:REF",
+      "/STACK:8388608"
+    ],
+    "build_seconds": 7.245360900007654,
+    "exe_sha256": "cc52e1425529b93f48c3d3de45394f5d93dcd97e45112a121d51154eb826238b"
+  },
+  "new": {
+    "command": [
+      "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.51.36231\\bin\\HostX86\\x86\\cl.EXE",
+      "/nologo",
+      "/std:c11",
+      "/O2",
+      "/Gy",
+      "/D_CRT_SECURE_NO_WARNINGS",
+      "/IC:\\Users\\Deck\\Documents\\Codex\\2026-11-17\\new-chat\\work\\actor-owner-e1\\stage5-vm-benchmark\\new-source\\src\\game\\cod1_gsc",
+      "C:\\Users\\Deck\\Documents\\Codex\\2026-11-17\\new-chat\\work\\actor-owner-e1\\stage5-vm-benchmark\\driver.c",
+      "C:\\Users\\Deck\\Documents\\Codex\\2026-11-17\\new-chat\\work\\actor-owner-e1\\stage5-vm-benchmark\\new-source\\src\\game\\cod1_gsc\\gsc_fixture.c",
+      "C:\\Users\\Deck\\Documents\\Codex\\2026-11-17\\new-chat\\work\\actor-owner-e1\\stage5-vm-benchmark\\new-source\\src\\game\\cod1_gsc\\gsc_session.c",
+      "C:\\Users\\Deck\\Documents\\Codex\\2026-11-17\\new-chat\\work\\actor-owner-e1\\stage5-vm-benchmark\\new-source\\src\\game\\cod1_gsc\\gsc_native_imports.c",
+      "/Fe:compare.exe",
+      "/link",
+      "/OPT:REF",
+      "/STACK:8388608"
+    ],
+    "build_seconds": 7.461284999997588,
+    "exe_sha256": "d090e01c0a7645272b297248e7546d7a8ebffb2ff814fe39f0641a235473d88b"
+  }
+}

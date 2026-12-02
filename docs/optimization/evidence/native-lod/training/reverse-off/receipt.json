@@ -1,0 +1,198 @@
+{
+  "settings": {
+    "stage": "lodqa-quiet-02",
+    "cap": 60,
+    "smoothing": 1,
+    "smp": 0,
+    "swap": 0,
+    "mode": "short",
+    "modules": {
+      "cgamex86.dll": "35efa289de46bcfef4ee0a2354ef1f86017ec932c1c6770ad70b280d54ab993a",
+      "qagamex86.dll": "bbc39cbc68bfe27ef3e6258b823f0b50433f92153494f2fcb85327a42ff2c9df",
+      "uix86.dll": "01a378eea8c6110bd8582611a32d82c3d01cc2dcfba81d791af00ee9091b66fd",
+      "WolfSP.exe": "7e89c93a27a6e148f2ab255c7c8f3751c8d6f8e33825c32533cdf0f604fe5759"
+    },
+    "startup": [
+      "<test_bin>/WolfSP.exe",
+      "+set",
+      "fs_basepath",
+      "<run>/profile",
+      "+set",
+      "fs_homepath",
+      "<run>/profile",
+      "+set",
+      "fs_cdpath",
+      "<retail_assets>",
+      "+set",
+      "fs_game",
+      "main",
+      "+set",
+      "r_fullscreen",
+      "0",
+      "+set",
+      "r_mode",
+      "3",
+      "+set",
+      "r_ignorehwgamma",
+      "1",
+      "+set",
+      "sys_cpuMHz",
+      "3000",
+      "+set",
+      "vm_game",
+      "0",
+      "+set",
+      "vm_cgame",
+      "0",
+      "+set",
+      "vm_ui",
+      "0",
+      "+set",
+      "com_introplayed",
+      "1",
+      "+set",
+      "com_maxfps",
+      "60",
+      "+set",
+      "r_smp",
+      "0",
+      "+set",
+      "r_swapInterval",
+      "0",
+      "+set",
+      "com_multithreading",
+      "1",
+      "+set",
+      "com_workerThreads",
+      "-1",
+      "+set",
+      "com_asyncLog",
+      "1",
+      "+set",
+      "sv_framerate_smoothing",
+      "1",
+      "+set",
+      "cl_freelook",
+      "1",
+      "+set",
+      "cg_cod1SharedDObjCompare",
+      "0",
+      "+set",
+      "r_cod1StaticLighting",
+      "1",
+      "+set",
+      "cg_footsteps",
+      "1",
+      "+set",
+      "r_cod1EfxShaders",
+      "1",
+      "+set",
+      "dmflags",
+      "0",
+      "+set",
+      "developer",
+      "1",
+      "+set",
+      "logfile",
+      "2",
+      "+set",
+      "g_cod1GscStackVm",
+      "1",
+      "+set",
+      "g_cod1FrameProfile",
+      "0",
+      "+set",
+      "sv_gscTickProfile",
+      "0",
+      "+spmap",
+      "training"
+    ]
+  },
+  "case": "lodqa-reverse-off",
+  "source_sha256": {
+    "gpu.json": "efad1716491438cd6dff61606734f57d03e3454e951731314c07a64e52f32aec",
+    "memory.json": "df8b3e31bd426b67e8e305c982ed77140a2f5fb3909b0eb8e98d4dac24894643",
+    "cpu.json": "f3aa00a858dddff66ec32e35a42cd0e6cf07afd75ee96c9729b2fd11dd6a85bd",
+    "thread-times.jsonl": "763a55b0bad46e1c735f30d86a604ad731f0f0965cdc4cc1c29a5b77391e40a0",
+    "runtime-markers.jsonl": "f823b12aea90ff2b0422fc6d599fe5e6f9956f6c31c66ae4a3966ac1e9c1006b",
+    "timestamps.bin": "752d1d3159f7863dc072b9e2cb435dcb2cc036aa90c9c5edba0d1504ad31a810",
+    "pid-observer.json": "7a78eb35874a7975b7f724e21a02a6effe2517ae41208d0c1eaeab8416912933",
+    "rtcwconsole.log": "930b32b4e6c0dee258bcecf101731db7fdde695e1aee4323cf2fc8abac12ff86",
+    "runtime-args.json": "a8d4152977bf1f22c906dee4fd41d7a05b8766edd9771fdddb096f65fa211a00"
+  },
+  "archive_sha256": {
+    "gpu.json.gz": "3a8b638858315c0bc9fb9c8da6f90584dc1f1ea2974b5c499624a9da9fa484fb",
+    "memory.json.gz": "fb14d197d93844ddb13c167a5e4cb8dfee3ec75772ef88934eba1d6e1e526fda",
+    "cpu.json.gz": "4e85106c652b0a4db4abf3efbfdd04243bf3e25662de5a8e77fc268eac014309",
+    "thread-times.jsonl.gz": "2dfcf7aa3c8da8e1f90febb9f19d3f97225151e62e0249971a321f2f28ddab34",
+    "runtime-markers.jsonl.gz": "d106eb74a6a94444a03861772af825253e0fae62909bf4c963b54bb1b4ab5e77",
+    "timestamps.bin.gz": "2936651761907401e14800ccda4b7075a56098aabca70bab6c5fb31f380cfb8c",
+    "pid-observer.json.gz": "9956a7f4a83fcbb27e3fe77595f9588320f1d0f91dcbdd30643944a0b17d6707"
+  },
+  "lifecycle": {},
+  "readback": {
+    "r_cod1ActorLod": [
+      [
+        19,
+        "\"r_cod1ActorLod\" is:\"0^7\" default:\"0^7\""
+      ]
+    ],
+    "r_smp": [
+      [
+        16,
+        "\"r_smp\" is:\"0^7\" default:\"0^7\""
+      ]
+    ],
+    "r_swapInterval": [
+      [
+        18,
+        "\"r_swapInterval\" is:\"0^7\" default:\"0^7\""
+      ]
+    ],
+    "com_maxfps": [
+      [
+        17,
+        "\"com_maxfps\" is:\"60^7\" default:\"60^7\""
+      ]
+    ],
+    "g_cod1GscStackVm": [
+      [
+        13,
+        "\"g_cod1GscStackVm\" is:\"1^7\" default:\"1^7\""
+      ]
+    ],
+    "sv_framerate_smoothing": [
+      [
+        12,
+        "\"sv_framerate_smoothing\" is:\"1^7\" default:\"1^7\""
+      ]
+    ],
+    "g_cod1FrameProfile": [
+      [
+        14,
+        "\"g_cod1FrameProfile\" is:\"0^7\" default:\"0^7\""
+      ]
+    ],
+    "sv_gscTickProfile": [
+      [
+        15,
+        "\"sv_gscTickProfile\" is:\"0^7\" default:\"0^7\""
+      ]
+    ]
+  },
+  "build": {
+    "modules": {
+      "cgamex86.dll": "35efa289de46bcfef4ee0a2354ef1f86017ec932c1c6770ad70b280d54ab993a",
+      "qagamex86.dll": "bbc39cbc68bfe27ef3e6258b823f0b50433f92153494f2fcb85327a42ff2c9df",
+      "uix86.dll": "01a378eea8c6110bd8582611a32d82c3d01cc2dcfba81d791af00ee9091b66fd",
+      "WolfSP.exe": "7e89c93a27a6e148f2ab255c7c8f3751c8d6f8e33825c32533cdf0f604fe5759"
+    },
+    "source_sha256": {
+      "renderer/tr_scene.c": "eb94ef4a448a3bcc9bb037308220d360564711dbc0d9c33e8c43260f960b48f4",
+      "renderer/tr_main.c": "883ee97f922a3e7c507c36cec42855dd75afcf2f63110a7ee9a29ec9cb46aa29",
+      "win32/win_glimp.c": "0c1082f11d6c0b4e1bbbb8b20825d0f2a3533ce3d95174a16d598122fed20d07",
+      "renderer/tr_cod1_turret_actor_submission.inc": "836a8da109923c6afe52329a69e9dd4902229777aa393e7e23d242936d624b31",
+      "renderer/tr_cod1_turret_actor_frontend.inc": "862ea6da0a175bae4c24b6a1c2700c47a8769a3535d1e4779d744d2e546c6a57"
+    }
+  }
+}

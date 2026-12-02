@@ -6,12 +6,16 @@
  * the union of transformed influence boxes, expanded for the weight sum
  * and FP rounding. Oversized/unsupported inputs retain eager capture. */
 typedef struct {const c1aa14Resource_t *resource;unsigned bones;unsigned char used[C1DT_MAX_BONES];float offset[C1DT_MAX_BONES][2][3];} c1aaBounds575_t;
-static int C1AA575_Build(const c1aa14Resource_t*r,c1aaBounds575_t*out){
- unsigned p,s,i,w,b,k;double sum;
- if(!r||!out||!r->topology.boneCount||r->topology.boneCount>=C1DT_MAX_BONES)return 0;
+static int C1AA575_BuildLevels(const c1aa14Resource_t*r,c1aaBounds575_t*out,unsigned levels){
+ unsigned p,lod,s,i,w,b,k;double sum;
+ if(!r||!out||!levels||levels>C1AA14_LODS||!r->partCount||r->partCount>C1AA14_PARTS||!r->topology.boneCount||r->topology.boneCount>=C1DT_MAX_BONES)return 0;
  memset(out,0,sizeof(*out));out->bones=r->topology.boneCount;
- for(p=0;p<r->partCount;p++)for(s=0;s<(unsigned)r->part[p].mesh.numSurfaces;s++){
-  const cnSourceSurface_t*sf=r->part[p].mesh.surfaces+s;
+ for(p=0;p<r->partCount;p++)for(lod=0;lod<levels;lod++){
+  c1aa14MeshView_t view;
+  if(lod&&!r->part[p].alternate[lod-1].count)continue;
+  if(!C1AA14_MeshView(r->part+p,(int)lod,&view))return 0;
+  for(s=0;s<view.count;s++){
+  const cnSourceSurface_t*sf=view.surfaces+s;
   for(i=0;i<(unsigned)sf->numVerts;i++){
    const cnSourceVertex_t*v=sf->verts+i;sum=0;
    if(!v->numWeights||v->numWeights>CN_SOURCE_MAX_WEIGHTS)return 0;
@@ -26,9 +30,11 @@ static int C1AA575_Build(const c1aa14Resource_t*r,c1aaBounds575_t*out){
     }out->used[b]=1;
    }if(!(sum>=.999&&sum<=1.001))return 0;
   }
+  }
  }
  out->resource=r;return 1;
 }
+static int C1AA575_Build(const c1aa14Resource_t*r,c1aaBounds575_t*out){return C1AA575_BuildLevels(r,out,1);}
 static int C1AA575_PoseBounds(const c1aaBounds575_t*c,const c1aa14Resource_t*r,const cv14Transform*body,unsigned bones,int full,float bounds[2][3]){
  cv14Transform world[C1DT_MAX_BONES];unsigned char state[C1DT_MAX_BONES]={0};unsigned i,j,k,any=0;float v[3],point[3],margin,magnitude;
  if(!c||c->resource!=r||!r||c->bones!=r->topology.boneCount||!body||!bones||bones!=(full?c->bones:r->part[0].source.skeleton.boneCount))return 0;

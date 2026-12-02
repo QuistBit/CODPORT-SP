@@ -1023,6 +1023,14 @@ void R_PlaneForSurface( surfaceType_t *surfType, cplane_t *plane ) {
 		VectorCopy( plane4, plane->normal );
 		plane->dist = plane4[3];
 		return;
+	case SF_COD1_ACTOR_GEOMETRY: {
+		const srfCod1ActorGeometry_t *mesh = (const srfCod1ActorGeometry_t *)surfType;
+		PlaneFromPoints(plane4, mesh->verts[mesh->indexes[0]].xyz,
+			mesh->verts[mesh->indexes[1]].xyz, mesh->verts[mesh->indexes[2]].xyz);
+		VectorCopy(plane4, plane->normal);
+		plane->dist = plane4[3];
+		return;
+	}
 	case SF_POLY:
 		poly = (srfPoly_t *)surfType;
 		PlaneFromPoints( plane4, poly->verts[0].xyz, poly->verts[1].xyz, poly->verts[2].xyz );

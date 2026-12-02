@@ -29,6 +29,7 @@ If you have questions concerning this license or the applicable additional terms
 // world.c -- world query functions
 
 #include "server.h"
+#include "sv_cod1_shared_api.h"
 #include "../game/bg_cod1_character_contact.h"
 #include <float.h>
 #include "../game/cod1_spatial.h"

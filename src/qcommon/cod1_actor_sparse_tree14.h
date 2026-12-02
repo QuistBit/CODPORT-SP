@@ -47,4 +47,5 @@ static int C1AST14_Sample(const c1ast14Bank_t*b,const c1ast14Node_t*nodes,unsign
  ok=C1AST14_SampleInner(b,nodes,n,out,capacity);
 #endif
  return ok;}
+#include "cod1_actor_sample_bones14.h"
 #endif

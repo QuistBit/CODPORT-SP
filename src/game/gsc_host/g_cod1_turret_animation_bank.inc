@@ -110,7 +110,7 @@ static int TurretBankRead(const char *name,c1ar14Root_t **out,c1ab14Clip_t **bod
  if(bytes<9||bytes>(int)C1AR14_CLIP_LIMIT||!file||epoch!=cod1EntityEpoch||!level.spawning){if(file)trap_FS_FCloseFile(file);return 0;}
  data=malloc(bytes);if(!data){trap_FS_FCloseFile(file);return 0;}
  trap_FS_Read(data,bytes,file);trap_FS_FCloseFile(file);
- if(epoch==cod1EntityEpoch&&level.spawning&&cod1EntityActive)ok=C1AR14_Decode(data,bytes,out)&&C1AB14_Decode(data,bytes,body);
+ if(epoch==cod1EntityEpoch&&level.spawning&&cod1EntityActive)ok=C1AB14_DecodePair(data,bytes,out,body);
  if(ok)TurretPackDecodedBody(body);
  free(data);return ok;
 }

@@ -1,4 +1,5 @@
 #include "../g_cod1_weapon_registration.h"
+#include "../../qcommon/cod1_model_configstring_r50.h"
 #ifndef COD1_REGISTRATION_EXTRA_STORAGE
 #define COD1_REGISTRATION_EXTRA_STORAGE(p,n) 0
 #endif
@@ -53,13 +54,14 @@ static int WeaponRegistrationBuffers(const cod1AmmoRegistryReceipt_t *registry,
         !CAR_Overlap(registry,sizeof(*registry),error,size) && !CAR_Overlap(out,sizeof(*out),error,size);
 }
 static int WeaponRegistrationScope(const WeaponRegistrationLease *lease) {
-    GscSessionSnapshot snapshot;
+    GscSessionClockR50 clock;
     return weaponRegistrationGuard.active && !weaponRegistrationGuard.cancelled &&
         weaponRegistrationGuard.serial==lease->serial && !gscTestItemBusy &&
-        /* CAR first validates current CW token ownership before the older
-         * ItemCurrent fingerprint reads those strings. */
+        /* CAR validates every definition byte and its token ownership against
+         * the full projection. Reuse its exact descriptor fingerprint here;
+         * no callback intervenes before the scene identity check. */
         CAR_Current(&weaponRegistrationRegistry) &&
-        GscTestItemCurrent(&lease->scene) &&
+        GscTestItemCurrentClockChecked(&lease->scene,1,weaponRegistrationRegistry.descriptorFingerprint,&clock) &&
         lease->scene.registry_revision && lease->scene.registry_revision==gscTestItem.registry_revision &&
         lease->scene.registry_revision==CW_RegistryRevision() &&
         lease->scene.registry_revision==weaponRegistrationRegistry.registryRevision &&
@@ -68,8 +70,7 @@ static int WeaponRegistrationScope(const WeaponRegistrationLease *lease) {
         !memcmp(lease->scene.complete,gscTestItem.complete,sizeof(lease->scene.complete)) &&
         !memcmp(lease->scene.published,gscTestItem.published,sizeof(lease->scene.published)) &&
         level.time==lease->server_time &&
-        gsc_session_snapshot(gscTestSession,&snapshot) && snapshot.session_id==lease->scene.id &&
-        snapshot.state==GSC_SESSION_RUNNING && !snapshot.error[0] && snapshot.logical_ms==lease->logical_ms;
+        clock.state==GSC_SESSION_RUNNING && clock.logical_ms==lease->logical_ms;
 }
 static int WeaponRegistrationGet(const WeaponRegistrationLease *lease,int slot,char *text,size_t size) {
     if(!WeaponRegistrationScope(lease))return 0;
@@ -77,11 +78,11 @@ static int WeaponRegistrationGet(const WeaponRegistrationLease *lease,int slot,c
     return WeaponRegistrationScope(lease) && memchr(text,0,size)!=NULL;
 }
 static int WeaponRegistrationMarker(const WeaponRegistrationLease *lease) {
-    static const char *names[6]={"g_cod1GscTest","g_cod1GscEntityTest","savegame_loading","g_cod1GscTest","savegame_loading","g_cod1GscEntityTest"};
+    static const unsigned keys[6]={C1CP47_F_ENABLE,C1CP47_F_MODE,C1CP47_K_SAVE,C1CP47_F_ENABLE,C1CP47_K_SAVE,C1CP47_F_MODE};
     int values[6]={1,lease->scene.mode,0,1,0,lease->scene.mode},i,value;char text[MAX_STRING_CHARS];
     for(i=0;i<6;++i) {
         if(!WeaponRegistrationScope(lease))return 0;
-        value=trap_Cvar_VariableIntegerValue(names[i]);
+        value=GscConfigInteger47(keys[i]);
         if(!WeaponRegistrationScope(lease)||value!=values[i])return 0;
         if(i==0||i==5) {
             value=trap_Cvar_VariableIntegerValue(COD1_AMBIENT_MODULE_CVAR);
@@ -92,16 +93,28 @@ static int WeaponRegistrationMarker(const WeaponRegistrationLease *lease) {
         WeaponRegistrationGet(lease,CS_COD1_ITEM_PRECACHE,text,sizeof(text)) &&
         !strcmp(text,lease->scene.published);
 }
+/* One callback-free server scan replaces a lease check around every slot.
+ * Keep both outer fences, and retain the original read path when the native
+ * provider reports that it is unavailable. No lookup result is cached. */
+static int WeaponRegistrationFindModelSlot(const WeaponRegistrationLease *lease,const char *name){
+    char text[MAX_STRING_CHARS];int slot;
+    if(!WeaponRegistrationScope(lease))return 0;
+    slot=trap_Cod1FindModelConfigstringR50(name);
+    if(!WeaponRegistrationScope(lease))return 0;
+    if(slot>=0)return slot<MAX_MODELS?slot:0;
+    for(slot=1;slot<MAX_MODELS;++slot){
+        if(!WeaponRegistrationGet(lease,CS_MODELS+slot,text,sizeof(text)))return 0;
+        if(!text[0])return 0;
+        if(!strcmp(text,name))return slot;
+    }
+    return 0;
+}
 static int WeaponRegistrationModel(const WeaponRegistrationLease *lease,const char *name,
     cod1WeaponRegistrationModel_t *out) {
     char text[MAX_STRING_CHARS];int slot;
     cod1ModelResourceReference_t request,result,validated;
-    for(slot=1;slot<MAX_MODELS;++slot) {
-        if(!WeaponRegistrationGet(lease,CS_MODELS+slot,text,sizeof(text)))return 0;
-        if(!text[0])return 0;
-        if(!strcmp(text,name))break;
-    }
-    if(slot==MAX_MODELS)return 0;
+    slot=WeaponRegistrationFindModelSlot(lease,name);
+    if(!slot)return 0;
     memset(&request,0,sizeof(request));request.version=COD1_MODEL_RESOURCE_REFERENCE_VERSION;
     request.bytes=sizeof(request);request.operation=COD1_MODEL_RESOURCE_QUERY;strcpy(request.name,name);
     if(!WeaponRegistrationScope(lease) || trap_Cod1ModelResourceReference(&request,&result)!=1 ||
@@ -151,16 +164,16 @@ static int WeaponRegistrationProject(const WeaponRegistrationLease *lease,int se
     return WeaponRegistrationMarker(lease) && WeaponRegistrationScope(lease);
 }
 static int WeaponRegistrationBegin(WeaponRegistrationLease *lease) {
-    GscSessionSnapshot snapshot;
+    GscSessionClockR50 clock;
     if(weaponRegistrationGuard.active){weaponRegistrationGuard.cancelled=1;return 0;}
     if(weaponRegistrationSerial==UINT64_MAX)return 0;
     weaponRegistrationGuard.active=1;weaponRegistrationGuard.cancelled=0;
     weaponRegistrationGuard.serial=++weaponRegistrationSerial;
     memset(lease,0,sizeof(*lease));lease->serial=weaponRegistrationSerial;
     lease->scene=gscTestItem;lease->server_time=level.time;
-    if(!CAR_Current(&weaponRegistrationRegistry) || !GscTestItemCurrent(&lease->scene) ||
-       !gsc_session_snapshot(gscTestSession,&snapshot))return 0;
-    lease->logical_ms=snapshot.logical_ms;return WeaponRegistrationScope(lease);
+    if(!CAR_Current(&weaponRegistrationRegistry) ||
+       !GscTestItemCurrentClockChecked(&lease->scene,1,weaponRegistrationRegistry.descriptorFingerprint,&clock))return 0;
+    lease->logical_ms=clock.logical_ms;return WeaponRegistrationScope(lease);
 }
 static void WeaponRegistrationEnd(void) {weaponRegistrationGuard.active=0;weaponRegistrationGuard.cancelled=0;}
 int G_Cod1ReadWeaponRegistration(const cod1AmmoRegistryReceipt_t *input,int selected,

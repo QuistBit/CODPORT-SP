@@ -1291,7 +1291,7 @@ void ClientThink_real( gentity_t *ent ) {
 
 	// Ridah, allow AI Cast's to evaluate results of their pmove's
 	// DHM - Nerve :: Don't do this in multiplayer
-	if ( g_gametype.integer == GT_SINGLE_PLAYER ) {
+	if ( AICast_Active() ) {
 		extern void AICast_EvaluatePmove( int clientnum, pmove_t *pm );
 		AICast_EvaluatePmove( ent->s.number, &pm );
 	}
@@ -1445,7 +1445,7 @@ void ClientThink( int clientNum ) {
 	}
 
 	// Ridah, let the AI think now
-	if ( g_gametype.integer == GT_SINGLE_PLAYER && !( ent->r.svFlags & SVF_CASTAI ) ) {
+	if ( AICast_Active() && !( ent->r.svFlags & SVF_CASTAI ) ) {
 		AICast_StartFrame( level.time /*ent->client->pers.cmd.serverTime*/ );
 		//AICast_StartServerFrame ( level.time );
 	}
@@ -1647,7 +1647,7 @@ void ClientEndFrame( gentity_t *ent ) {
 
 	// DHM - Nerve :: Only in single player...
 	// Ridah, if they are using a dangerous weapon, let AI do their avoidance
-	if ( g_gametype.integer == GT_SINGLE_PLAYER ) {
+	if ( AICast_Active() ) {
 		switch ( ent->client->ps.weapon ) {
 		case WP_TESLA:          // fear the tesla
 			AICast_CheckDangerousEntity( ent, DANGER_CLIENTAIM, TESLA_RANGE + 150, 0.5, 0.6, ( ent->client->buttons & BUTTON_ATTACK ? qtrue : qfalse ) );

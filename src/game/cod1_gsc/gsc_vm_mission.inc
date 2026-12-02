@@ -5,9 +5,9 @@ static GscMissionCallback mission_callback(const GscMissionHost *host,int kind) 
     if(!host)return NULL;
     return (kind==GSC_MISSION_SUCCESS||kind==GSC_MISSION_CHANGELEVEL)?host->success:kind==GSC_MISSION_FAILED?host->failed:NULL;
 }
-static int mission_runtime_preflight(const GscProgram *g,const GscMissionHost *host,char *error,size_t size) {
+static int mission_runtime_preflight(const GscProgram *g,const GscPreflightRange *range,const GscMissionHost *host,char *error,size_t size) {
     int n,kind;
-    for(n=0;n<g->code_count;n++) {
+    for(n=range->code_start;n<range->code_end;n++) {
         const Instr *i=&g->code[n];
         if(i->kind!=I_CALL||i->target>=-1-MISSION_TARGET_BASE||i->target<-1-BLAST_TARGET_BASE)continue;
         kind=-1-MISSION_TARGET_BASE-i->target;
@@ -21,7 +21,7 @@ static int mission_runtime_preflight(const GscProgram *g,const GscMissionHost *h
             return 0;
         }
     }
-    for(n=0;n<g->expr_count;n++) {
+    for(n=range->expr_start;n<range->expr_end;n++) {
         const Expr *e=&g->expr[n];
         if(e->call_binding!=GSC_EXPR_TARGET_MISSION_NATIVE)continue;
         kind=e->target;

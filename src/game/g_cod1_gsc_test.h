@@ -2,6 +2,7 @@
  * Calls are no-ops when COD1_GSC_TEST_WIP is disabled. No game/save/protocol struct is extended. */
 #ifndef G_COD1_GSC_TEST_H
 #define G_COD1_GSC_TEST_H
+#include "g_cod1_campaign_api47.h"
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 #include <stdint.h>
 #include <stddef.h>

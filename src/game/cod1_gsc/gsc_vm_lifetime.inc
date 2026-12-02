@@ -22,8 +22,10 @@ static int task_member(const GscRuntime *r,const Task *task) {
     return 0;
 }
 static void task_results_clear(Task *task) {
+    task_frames_clear(task);
     if(task->results)GSC_RUNTIME_FREE(task->results);
     task->results=NULL;
+    if (task->stack) stack_task_free(task);
 }
 /* Grow only the directory. Tasks, frames and controller ownership stay
  * at stable addresses. The legacy lifetime selection retains its ceiling. */
@@ -80,6 +82,7 @@ static Task *task_acquire(GscRuntime *r,int line) {
          * field. DEAD task memory cannot deliver a prior wait into a new birth. */
         task_results_clear(task);
     }
+    r54_dirty_mark_task(r,task);
     memset(task,0,sizeof(*task));
     if(r->frame_cadence_enabled){task->wake_ms=r->executing_task?r->cadence_drain_ms:r->now_ms;
         if(r->executing_task)task->cadence_event_resume=r->executing_task->cadence_event_resume;}

@@ -1,0 +1,79 @@
+{
+  "image_sha256": "36a492e2c176bfb27e200f5a81f6e66803148fa4109eff6521bb9606165263f9",
+  "untested_inputs": "ground/path classifier result, paired movement, other states",
+  "now_ms": 1000,
+  "cases": [
+    {
+      "distance": 30,
+      "walkdist": 16,
+      "classifier_input": 0,
+      "remaining_ms": null,
+      "compare_flag": 1,
+      "selected": "run"
+    },
+    {
+      "distance": 16,
+      "walkdist": 16,
+      "classifier_input": 0,
+      "remaining_ms": null,
+      "compare_flag": 1,
+      "selected": "run"
+    },
+    {
+      "distance": 15,
+      "walkdist": 16,
+      "classifier_input": 0,
+      "remaining_ms": null,
+      "compare_flag": 0,
+      "selected": "walk"
+    },
+    {
+      "distance": 90,
+      "walkdist": 128,
+      "classifier_input": 0,
+      "remaining_ms": null,
+      "compare_flag": 0,
+      "selected": "walk"
+    },
+    {
+      "distance": 90,
+      "walkdist": 16,
+      "classifier_input": 0,
+      "remaining_ms": null,
+      "compare_flag": 1,
+      "selected": "run"
+    },
+    {
+      "distance": 90,
+      "walkdist": 16,
+      "classifier_input": 2,
+      "remaining_ms": null,
+      "compare_flag": 1,
+      "selected": "walk"
+    },
+    {
+      "distance": 90,
+      "walkdist": 16,
+      "classifier_input": 0,
+      "remaining_ms": 199,
+      "compare_flag": 1,
+      "selected": "stop"
+    },
+    {
+      "distance": 90,
+      "walkdist": 16,
+      "classifier_input": 0,
+      "remaining_ms": 200,
+      "compare_flag": 1,
+      "selected": "run"
+    },
+    {
+      "distance": 8,
+      "walkdist": 16,
+      "classifier_input": 0,
+      "remaining_ms": 199,
+      "compare_flag": 0,
+      "selected": "stop"
+    }
+  ]
+}

@@ -1,0 +1,4136 @@
+{
+  "b01": {
+    "qpc_hz": 10000000,
+    "main_tid": 316040,
+    "to_second_M1": {
+      "window_qpc": [
+        2569266437403,
+        2570779008023
+      ],
+      "completed": 3025,
+      "due_frame_count": 3015,
+      "identified_post_full_bounds": 3014,
+      "server_peaks": {
+        "game_open": [
+          {
+            "scope": "game_open",
+            "qpc": [
+              2569700903659,
+              2569700903895
+            ],
+            "wall_ms": 0.0236,
+            "script_location": {
+              "after": "ordinary_route",
+              "ms_after": 26081.2712,
+              "before": "actors_view"
+            },
+            "target_ms": 59100,
+            "thread_counters": null
+          },
+          {
+            "scope": "game_open",
+            "qpc": [
+              2570690436734,
+              2570690436954
+            ],
+            "wall_ms": 0.022,
+            "script_location": {
+              "after": "course_resumed_after_ladder",
+              "ms_after": 48908.1058,
+              "before": "GSC got2carbine"
+            },
+            "target_ms": 158050
+          },
+          {
+            "scope": "game_open",
+            "qpc": [
+              2570004016110,
+              2570004016322
+            ],
+            "wall_ms": 0.0212,
+            "script_location": {
+              "after": "course_resumed",
+              "ms_after": 2657.2654,
+              "before": "ladder_watch"
+            },
+            "target_ms": 89400
+          }
+        ],
+        "game_partial": [
+          {
+            "scope": "game_partial",
+            "qpc": [
+              2570251085853,
+              2570251351603
+            ],
+            "wall_ms": 26.575,
+            "script_location": {
+              "after": "course_resumed_after_ladder",
+              "ms_after": 4973.0177,
+              "before": "GSC got2carbine"
+            },
+            "target_ms": 114100,
+            "partial_receipt": 0,
+            "thread_counters": null
+          },
+          {
+            "scope": "game_partial",
+            "qpc": [
+              2570243125356,
+              2570243389356
+            ],
+            "wall_ms": 26.4,
+            "script_location": {
+              "after": "course_resumed_after_ladder",
+              "ms_after": 4176.968,
+              "before": "GSC got2carbine"
+            },
+            "target_ms": 113300,
+            "partial_receipt": 0
+          },
+          {
+            "scope": "game_partial",
+            "qpc": [
+              2570213949155,
+              2570214173165
+            ],
+            "wall_ms": 22.401,
+            "script_location": {
+              "after": "course_resumed_after_ladder",
+              "ms_after": 1259.3479,
+              "before": "GSC got2carbine"
+            },
+            "target_ms": 110400,
+            "partial_receipt": 0
+          }
+        ],
+        "game_finish": [
+          {
+            "scope": "game_finish",
+            "qpc": [
+              2569826458978,
+              2569827074772
+            ],
+            "wall_ms": 61.5794,
+            "script_location": {
+              "after": "ordinary_route",
+              "ms_after": 38636.8031,
+              "before": "actors_view"
+            },
+            "target_ms": 71600,
+            "outer_frame_due_targets_ms": [
+              71600
+            ],
+            "thread_counters": null
+          },
+          {
+            "scope": "game_finish",
+            "qpc": [
+              2570415380350,
+              2570415920667
+            ],
+            "wall_ms": 54.0317,
+            "script_location": {
+              "after": "course_resumed_after_ladder",
+              "ms_after": 21402.4674,
+              "before": "GSC got2carbine"
+            },
+            "target_ms": 130400,
+            "outer_frame_due_targets_ms": [
+              130400,
+              130450,
+              130500
+            ]
+          },
+          {
+            "scope": "game_finish",
+            "qpc": [
+              2569828463279,
+              2569828890108
+            ],
+            "wall_ms": 42.6829,
+            "script_location": {
+              "after": "ordinary_route",
+              "ms_after": 38837.2332,
+              "before": "actors_view"
+            },
+            "target_ms": 71800,
+            "outer_frame_due_targets_ms": [
+              71800
+            ]
+          }
+        ],
+        "frame": [
+          {
+            "scope": "frame",
+            "qpc": [
+              2570415380264,
+              2570416167112
+            ],
+            "wall_ms": 78.6848,
+            "script_location": {
+              "after": "course_resumed_after_ladder",
+              "ms_after": 21402.4588,
+              "before": "GSC got2carbine"
+            },
+            "published_entry_exit_ms": [
+              130350,
+              130500
+            ],
+            "outer_frame_due_targets_ms": [
+              130400,
+              130450,
+              130500
+            ],
+            "parts_ms": {
+              "game_open": 0.0,
+              "game_partial": 0.0,
+              "game_finish": 78.3946,
+              "incoming_packet": 0.0,
+              "post_full_to_final_mark": 0.2763,
+              "other_server": 0.0139
+            },
+            "enclosed_calls": [
+              {
+                "scope": "game_finish",
+                "qpc": [
+                  2570415380350,
+                  2570415920667
+                ],
+                "wall_ms": 54.0317,
+                "script_location": {
+                  "after": "course_resumed_after_ladder",
+                  "ms_after": 21402.4674,
+                  "before": "GSC got2carbine"
+                },
+                "target_ms": 130400,
+                "outer_frame_due_targets_ms": [
+                  130400,
+                  130450,
+                  130500
+                ]
+              },
+              {
+                "scope": "game_finish",
+                "qpc": [
+                  2570415920681,
+                  2570416060378
+                ],
+                "wall_ms": 13.9697,
+                "script_location": {
+                  "after": "course_resumed_after_ladder",
+                  "ms_after": 21456.5005,
+                  "before": "GSC got2carbine"
+                },
+                "target_ms": 130450,
+                "outer_frame_due_targets_ms": [
+                  130400,
+                  130450,
+                  130500
+                ]
+              },
+              {
+                "scope": "game_finish",
+                "qpc": [
+                  2570416060392,
+                  2570416164324
+                ],
+                "wall_ms": 10.3932,
+                "script_location": {
+                  "after": "course_resumed_after_ladder",
+                  "ms_after": 21470.4716,
+                  "before": "GSC got2carbine"
+                },
+                "target_ms": 130500,
+                "outer_frame_due_targets_ms": [
+                  130400,
+                  130450,
+                  130500
+                ]
+              }
+            ],
+            "thread_counters": null
+          },
+          {
+            "scope": "frame",
+            "qpc": [
+              2569826458875,
+              2569827077661
+            ],
+            "wall_ms": 61.8786,
+            "script_location": {
+              "after": "ordinary_route",
+              "ms_after": 38636.7928,
+              "before": "actors_view"
+            },
+            "published_entry_exit_ms": [
+              71550,
+              71600
+            ],
+            "outer_frame_due_targets_ms": [
+              71600
+            ],
+            "parts_ms": {
+              "game_open": 0.0,
+              "game_partial": 0.0,
+              "game_finish": 61.5794,
+              "incoming_packet": 0.0,
+              "post_full_to_final_mark": 0.2862,
+              "other_server": 0.013
+            },
+            "enclosed_calls": [
+              {
+                "scope": "game_finish",
+                "qpc": [
+                  2569826458978,
+                  2569827074772
+                ],
+                "wall_ms": 61.5794,
+                "script_location": {
+                  "after": "ordinary_route",
+                  "ms_after": 38636.8031,
+                  "before": "actors_view"
+                },
+                "target_ms": 71600,
+                "outer_frame_due_targets_ms": [
+                  71600
+                ]
+              }
+            ]
+          },
+          {
+            "scope": "frame",
+            "qpc": [
+              2569827353583,
+              2569827948265
+            ],
+            "wall_ms": 59.4682,
+            "script_location": {
+              "after": "ordinary_route",
+              "ms_after": 38726.2636,
+              "before": "actors_view"
+            },
+            "published_entry_exit_ms": [
+              71600,
+              71700
+            ],
+            "outer_frame_due_targets_ms": [
+              71650,
+              71700
+            ],
+            "parts_ms": {
+              "game_open": 0.0,
+              "game_partial": 0.0,
+              "game_finish": 59.1433,
+              "incoming_packet": 0.0,
+              "post_full_to_final_mark": 0.3096,
+              "other_server": 0.0153
+            },
+            "enclosed_calls": [
+              {
+                "scope": "game_finish",
+                "qpc": [
+                  2569827353688,
+                  2569827682313
+                ],
+                "wall_ms": 32.8625,
+                "script_location": {
+                  "after": "ordinary_route",
+                  "ms_after": 38726.2741,
+                  "before": "actors_view"
+                },
+                "target_ms": 71650,
+                "outer_frame_due_targets_ms": [
+                  71650,
+                  71700
+                ]
+              },
+              {
+                "scope": "game_finish",
+                "qpc": [
+                  2569827682330,
+                  2569827945138
+                ],
+                "wall_ms": 26.2808,
+                "script_location": {
+                  "after": "ordinary_route",
+                  "ms_after": 38759.1383,
+                  "before": "actors_view"
+                },
+                "target_ms": 71700,
+                "outer_frame_due_targets_ms": [
+                  71650,
+                  71700
+                ]
+              }
+            ]
+          }
+        ],
+        "incoming_packet": [
+          {
+            "scope": "incoming_packet",
+            "qpc": [
+              2569824896888,
+              2569824909865
+            ],
+            "wall_ms": 1.2977,
+            "script_location": {
+              "after": "ordinary_route",
+              "ms_after": 38480.5941,
+              "before": "actors_view"
+            },
+            "com_frame_number": 4103,
+            "thread_counters": null
+          },
+          {
+            "scope": "incoming_packet",
+            "qpc": [
+              2570611961681,
+              2570611972620
+            ],
+            "wall_ms": 1.0939,
+            "script_location": {
+              "after": "course_resumed_after_ladder",
+              "ms_after": 41060.6005,
+              "before": "GSC got2carbine"
+            },
+            "com_frame_number": 8636
+          },
+          {
+            "scope": "incoming_packet",
+            "qpc": [
+              2570303944805,
+              2570303955584
+            ],
+            "wall_ms": 1.0779,
+            "script_location": {
+              "after": "course_resumed_after_ladder",
+              "ms_after": 10258.9129,
+              "before": "GSC got2carbine"
+            },
+            "com_frame_number": 6823
+          }
+        ],
+        "barrier": [
+          {
+            "scope": "barrier",
+            "qpc": [
+              2570744845899,
+              2570744857088
+            ],
+            "wall_ms": 1.1189,
+            "script_location": {
+              "after": "course_resumed_after_ladder",
+              "ms_after": 54349.0223,
+              "before": "GSC got2carbine"
+            },
+            "published_entry_exit_ms": [
+              163400,
+              163400
+            ],
+            "thread_counters": null
+          }
+        ],
+        "post_full_to_final_mark": [
+          {
+            "scope": "post_full_to_final_mark",
+            "qpc": [
+              2569555918981,
+              2569555929843
+            ],
+            "wall_ms": 1.0862,
+            "script_location": {
+              "after": "ordinary_route",
+              "ms_after": 11582.8034,
+              "before": "actors_view"
+            },
+            "target_ms": 44550,
+            "outer_frame_due_targets_ms": [
+              44550
+            ],
+            "thread_counters": null
+          },
+          {
+            "scope": "post_full_to_final_mark",
+            "qpc": [
+              2570598933877,
+              2570598943344
+            ],
+            "wall_ms": 0.9467,
+            "script_location": {
+              "after": "course_resumed_after_ladder",
+              "ms_after": 39757.8201,
+              "before": "GSC got2carbine"
+            },
+            "target_ms": 148850,
+            "outer_frame_due_targets_ms": [
+              148850
+            ]
+          },
+          {
+            "scope": "post_full_to_final_mark",
+            "qpc": [
+              2570663470849,
+              2570663480064
+            ],
+            "wall_ms": 0.9215,
+            "script_location": {
+              "after": "course_resumed_after_ladder",
+              "ms_after": 46211.5173,
+              "before": "GSC got2carbine"
+            },
+            "target_ms": 155300,
+            "outer_frame_due_targets_ms": [
+              155300
+            ]
+          }
+        ]
+      },
+      "top_tick_service": [
+        {
+          "target_ms": 71600,
+          "qpc": [
+            2569826029651,
+            2569827077634
+          ],
+          "active_ms": 62.4659,
+          "elapsed_ms": 104.7983,
+          "parts_ms": {
+            "game_open": 0.0005,
+            "game_partial": 0.0,
+            "game_finish": 61.5794,
+            "incoming_packet": 0.575,
+            "post_full_to_final_mark": 0.2862,
+            "other_server": 0.0248
+          },
+          "script_location": {
+            "after": "ordinary_route",
+            "ms_after": 38593.8704,
+            "before": "actors_view"
+          },
+          "outer_frame_due_targets_ms": [
+            71600
+          ],
+          "game_visits": [
+            {
+              "scope": "game_open",
+              "target_ms": 71600,
+              "qpc": [
+                2569826030598,
+                2569826030603
+              ],
+              "overlap_ms": 0.0005
+            },
+            {
+              "scope": "game_finish",
+              "target_ms": 71600,
+              "qpc": [
+                2569826458978,
+                2569827074772
+              ],
+              "overlap_ms": 61.5794
+            }
+          ],
+          "incoming_packet_calls": 2
+        },
+        {
+          "target_ms": 130400,
+          "qpc": [
+            2570414017177,
+            2570415920675
+          ],
+          "active_ms": 57.8188,
+          "elapsed_ms": 190.3498,
+          "parts_ms": {
+            "game_open": 0.0002,
+            "game_partial": 3.578,
+            "game_finish": 54.0317,
+            "incoming_packet": 0.1975,
+            "post_full_to_final_mark": 0.0,
+            "other_server": 0.0114
+          },
+          "script_location": {
+            "after": "course_resumed_after_ladder",
+            "ms_after": 21266.1501,
+            "before": "GSC got2carbine"
+          },
+          "outer_frame_due_targets_ms": [
+            130400,
+            130450,
+            130500
+          ],
+          "game_visits": [
+            {
+              "scope": "game_open",
+              "target_ms": 130400,
+              "qpc": [
+                2570414017897,
+                2570414017899
+              ],
+              "overlap_ms": 0.0002
+            },
+            {
+              "scope": "game_partial",
+              "target_ms": 130400,
+              "qpc": [
+                2570414017900,
+                2570414053680
+              ],
+              "overlap_ms": 3.578,
+              "partial_receipt": 0
+            },
+            {
+              "scope": "game_finish",
+              "target_ms": 130400,
+              "qpc": [
+                2570415380350,
+                2570415920667
+              ],
+              "overlap_ms": 54.0317
+            }
+          ],
+          "incoming_packet_calls": 1
+        },
+        {
+          "target_ms": 113800,
+          "qpc": [
+            2570247972805,
+            2570248813589
+          ],
+          "active_ms": 53.8352,
+          "elapsed_ms": 84.0784,
+          "parts_ms": {
+            "game_open": 0.0005,
+            "game_partial": 29.3682,
+            "game_finish": 23.7685,
+            "incoming_packet": 0.4343,
+            "post_full_to_final_mark": 0.2239,
+            "other_server": 0.0398
+          },
+          "script_location": {
+            "after": "course_resumed_after_ladder",
+            "ms_after": 4661.7129,
+            "before": "GSC got2carbine"
+          },
+          "outer_frame_due_targets_ms": [
+            113800
+          ],
+          "game_visits": [
+            {
+              "scope": "game_open",
+              "target_ms": 113800,
+              "qpc": [
+                2570247973525,
+                2570247973530
+              ],
+              "overlap_ms": 0.0005
+            },
+            {
+              "scope": "game_partial",
+              "target_ms": 113800,
+              "qpc": [
+                2570248079365,
+                2570248153803
+              ],
+              "overlap_ms": 7.4438,
+              "partial_receipt": 0
+            },
+            {
+              "scope": "game_partial",
+              "target_ms": 113800,
+              "qpc": [
+                2570248257310,
+                2570248476554
+              ],
+              "overlap_ms": 21.9244,
+              "partial_receipt": 0
+            },
+            {
+              "scope": "game_finish",
+              "target_ms": 113800,
+              "qpc": [
+                2570248573665,
+                2570248811350
+              ],
+              "overlap_ms": 23.7685
+            }
+          ],
+          "incoming_packet_calls": 3
+        },
+        {
+          "target_ms": 114100,
+          "qpc": [
+            2570250979520,
+            2570251656148
+          ],
+          "active_ms": 46.1079,
+          "elapsed_ms": 67.6628,
+          "parts_ms": {
+            "game_open": 0.0002,
+            "game_partial": 26.575,
+            "game_finish": 18.9434,
+            "incoming_packet": 0.2683,
+            "post_full_to_final_mark": 0.2962,
+            "other_server": 0.0248
+          },
+          "script_location": {
+            "after": "course_resumed_after_ladder",
+            "ms_after": 4962.3844,
+            "before": "GSC got2carbine"
+          },
+          "outer_frame_due_targets_ms": [
+            114100
+          ],
+          "game_visits": [
+            {
+              "scope": "game_open",
+              "target_ms": 114100,
+              "qpc": [
+                2570250980437,
+                2570250980439
+              ],
+              "overlap_ms": 0.0002
+            },
+            {
+              "scope": "game_partial",
+              "target_ms": 114100,
+              "qpc": [
+                2570251085853,
+                2570251351603
+              ],
+              "overlap_ms": 26.575,
+              "partial_receipt": 0
+            },
+            {
+              "scope": "game_finish",
+              "target_ms": 114100,
+              "qpc": [
+                2570251463752,
+                2570251653186
+              ],
+              "overlap_ms": 18.9434
+            }
+          ],
+          "incoming_packet_calls": 2
+        },
+        {
+          "target_ms": 71800,
+          "qpc": [
+            2569828314826,
+            2569828893171
+          ],
+          "active_ms": 43.3725,
+          "elapsed_ms": 57.8345,
+          "parts_ms": {
+            "game_open": 0.0004,
+            "game_partial": 0.0,
+            "game_finish": 42.6829,
+            "incoming_packet": 0.3678,
+            "post_full_to_final_mark": 0.3063,
+            "other_server": 0.0151
+          },
+          "script_location": {
+            "after": "ordinary_route",
+            "ms_after": 38822.3879,
+            "before": "actors_view"
+          },
+          "outer_frame_due_targets_ms": [
+            71800
+          ],
+          "game_visits": [
+            {
+              "scope": "game_open",
+              "target_ms": 71800,
+              "qpc": [
+                2569828315693,
+                2569828315697
+              ],
+              "overlap_ms": 0.0004
+            },
+            {
+              "scope": "game_finish",
+              "target_ms": 71800,
+              "qpc": [
+                2569828463279,
+                2569828890108
+              ],
+              "overlap_ms": 42.6829
+            }
+          ],
+          "incoming_packet_calls": 1
+        }
+      ],
+      "top_swap_intervals": [
+        {
+          "qpc": [
+            2570414300379,
+            2570416265209
+          ],
+          "wall_ms": 196.483,
+          "parts_ms": {
+            "game_open": 0.0002,
+            "game_partial": 0.0,
+            "game_finish": 78.3946,
+            "incoming_packet": 0.1975,
+            "post_full_to_final_mark": 0.2763,
+            "other_server": 0.0148
+          },
+          "script_location": {
+            "after": "course_resumed_after_ladder",
+            "ms_after": 21294.4703,
+            "before": "GSC got2carbine"
+          },
+          "thread_counters": null
+        },
+        {
+          "qpc": [
+            2569428797866,
+            2569430508040
+          ],
+          "wall_ms": 171.0174,
+          "parts_ms": {
+            "game_open": 0.0,
+            "game_partial": 0.8412,
+            "game_finish": 0.0,
+            "incoming_packet": 0.1865,
+            "post_full_to_final_mark": 0.0,
+            "other_server": 0.0121
+          },
+          "script_location": {
+            "after": "walk_turn",
+            "ms_after": 938.7188,
+            "before": "ordinary_route"
+          },
+          "thread_counters": null
+        },
+        {
+          "qpc": [
+            2570079858329,
+            2570081469427
+          ],
+          "wall_ms": 161.1098,
+          "parts_ms": {
+            "game_open": 0.0001,
+            "game_partial": 6.2466,
+            "game_finish": 0.005,
+            "incoming_packet": 0.1611,
+            "post_full_to_final_mark": 0.1812,
+            "other_server": 0.0121
+          },
+          "script_location": {
+            "after": "course_resumed",
+            "ms_after": 10241.4873,
+            "before": "ladder_watch"
+          },
+          "thread_counters": null
+        }
+      ]
+    }
+  },
+  "base-off": {
+    "qpc_hz": 10000000,
+    "main_tid": 324828,
+    "to_second_M1": {
+      "window_qpc": [
+        2628449744040,
+        2629573151620
+      ],
+      "completed": 2247,
+      "due_frame_count": 2245,
+      "identified_post_full_bounds": 2245,
+      "server_peaks": {
+        "game_open": [],
+        "game_partial": [],
+        "game_finish": [
+          {
+            "scope": "game_finish",
+            "qpc": [
+              2628827081496,
+              2628827401904
+            ],
+            "wall_ms": 32.0408,
+            "script_location": {
+              "after": "foley_move11",
+              "ms_after": 24958.9839,
+              "before": "foley_obstacle03"
+            },
+            "target_ms": 53350,
+            "outer_frame_due_targets_ms": [
+              53350
+            ],
+            "thread_counters": {
+              "enclosing": {
+                "poll_start_ns": [
+                  262882589131900,
+                  262882774708700
+                ],
+                "user_ms": 156.25,
+                "kernel_ms": 0.0,
+                "cycles": 481716480
+              },
+              "interior": null
+            }
+          },
+          {
+            "scope": "game_finish",
+            "qpc": [
+              2628777178051,
+              2628777479290
+            ],
+            "wall_ms": 30.1239,
+            "script_location": {
+              "after": "foley_move11",
+              "ms_after": 19968.6394,
+              "before": "foley_obstacle03"
+            },
+            "target_ms": 48350,
+            "outer_frame_due_targets_ms": [
+              48350
+            ]
+          },
+          {
+            "scope": "game_finish",
+            "qpc": [
+              2629208596104,
+              2629208892590
+            ],
+            "wall_ms": 29.6486,
+            "script_location": {
+              "after": "foley_obstacle08",
+              "ms_after": 1000.494,
+              "before": "foley_obstacle09"
+            },
+            "target_ms": 91500,
+            "outer_frame_due_targets_ms": [
+              91500
+            ]
+          }
+        ],
+        "frame": [
+          {
+            "scope": "frame",
+            "qpc": [
+              2628827081356,
+              2628827404238
+            ],
+            "wall_ms": 32.2882,
+            "script_location": {
+              "after": "foley_move11",
+              "ms_after": 24958.9699,
+              "before": "foley_obstacle03"
+            },
+            "published_entry_exit_ms": [
+              53300,
+              53350
+            ],
+            "outer_frame_due_targets_ms": [
+              53350
+            ],
+            "parts_ms": {
+              "game_open": 0.0,
+              "game_partial": 0.0,
+              "game_finish": 32.0408,
+              "incoming_packet": 0.0,
+              "post_full_to_final_mark": 0.2328,
+              "other_server": 0.0146
+            },
+            "enclosed_calls": [
+              {
+                "scope": "game_finish",
+                "qpc": [
+                  2628827081496,
+                  2628827401904
+                ],
+                "wall_ms": 32.0408,
+                "script_location": {
+                  "after": "foley_move11",
+                  "ms_after": 24958.9839,
+                  "before": "foley_obstacle03"
+                },
+                "target_ms": 53350,
+                "outer_frame_due_targets_ms": [
+                  53350
+                ]
+              }
+            ],
+            "thread_counters": {
+              "enclosing": {
+                "poll_start_ns": [
+                  262882589131900,
+                  262882774708700
+                ],
+                "user_ms": 156.25,
+                "kernel_ms": 0.0,
+                "cycles": 481716480
+              },
+              "interior": null
+            }
+          },
+          {
+            "scope": "frame",
+            "qpc": [
+              2629465089128,
+              2629465408916
+            ],
+            "wall_ms": 31.9788,
+            "script_location": {
+              "after": "foley_obstacle09",
+              "ms_after": 15733.8826,
+              "before": "first M1 confirmed by original script"
+            },
+            "published_entry_exit_ms": [
+              117000,
+              117150
+            ],
+            "outer_frame_due_targets_ms": [
+              117050,
+              117100,
+              117150
+            ],
+            "parts_ms": {
+              "game_open": 0.0,
+              "game_partial": 0.0,
+              "game_finish": 31.7495,
+              "incoming_packet": 0.0,
+              "post_full_to_final_mark": 0.2128,
+              "other_server": 0.0165
+            },
+            "enclosed_calls": [
+              {
+                "scope": "game_finish",
+                "qpc": [
+                  2629465089262,
+                  2629465218882
+                ],
+                "wall_ms": 12.962,
+                "script_location": {
+                  "after": "foley_obstacle09",
+                  "ms_after": 15733.896,
+                  "before": "first M1 confirmed by original script"
+                },
+                "target_ms": 117050,
+                "outer_frame_due_targets_ms": [
+                  117050,
+                  117100,
+                  117150
+                ]
+              },
+              {
+                "scope": "game_finish",
+                "qpc": [
+                  2629465218894,
+                  2629465344947
+                ],
+                "wall_ms": 12.6053,
+                "script_location": {
+                  "after": "foley_obstacle09",
+                  "ms_after": 15746.8592,
+                  "before": "first M1 confirmed by original script"
+                },
+                "target_ms": 117100,
+                "outer_frame_due_targets_ms": [
+                  117050,
+                  117100,
+                  117150
+                ]
+              },
+              {
+                "scope": "game_finish",
+                "qpc": [
+                  2629465344960,
+                  2629465406782
+                ],
+                "wall_ms": 6.1822,
+                "script_location": {
+                  "after": "foley_obstacle09",
+                  "ms_after": 15759.4658,
+                  "before": "first M1 confirmed by original script"
+                },
+                "target_ms": 117150,
+                "outer_frame_due_targets_ms": [
+                  117050,
+                  117100,
+                  117150
+                ]
+              }
+            ]
+          },
+          {
+            "scope": "frame",
+            "qpc": [
+              2628777177853,
+              2628777482032
+            ],
+            "wall_ms": 30.4179,
+            "script_location": {
+              "after": "foley_move11",
+              "ms_after": 19968.6196,
+              "before": "foley_obstacle03"
+            },
+            "published_entry_exit_ms": [
+              48300,
+              48350
+            ],
+            "outer_frame_due_targets_ms": [
+              48350
+            ],
+            "parts_ms": {
+              "game_open": 0.0,
+              "game_partial": 0.0,
+              "game_finish": 30.1239,
+              "incoming_packet": 0.0,
+              "post_full_to_final_mark": 0.2735,
+              "other_server": 0.0205
+            },
+            "enclosed_calls": [
+              {
+                "scope": "game_finish",
+                "qpc": [
+                  2628777178051,
+                  2628777479290
+                ],
+                "wall_ms": 30.1239,
+                "script_location": {
+                  "after": "foley_move11",
+                  "ms_after": 19968.6394,
+                  "before": "foley_obstacle03"
+                },
+                "target_ms": 48350,
+                "outer_frame_due_targets_ms": [
+                  48350
+                ]
+              }
+            ]
+          }
+        ],
+        "incoming_packet": [
+          {
+            "scope": "incoming_packet",
+            "qpc": [
+              2629390761658,
+              2629390774170
+            ],
+            "wall_ms": 1.2512,
+            "script_location": {
+              "after": "foley_obstacle09",
+              "ms_after": 8301.1356,
+              "before": "first M1 confirmed by original script"
+            },
+            "com_frame_number": 6361,
+            "thread_counters": {
+              "enclosing": {
+                "poll_start_ns": [
+                  262938968865200,
+                  262939091543500
+                ],
+                "user_ms": 93.75,
+                "kernel_ms": 0.0,
+                "cycles": 319751040
+              },
+              "interior": null
+            }
+          },
+          {
+            "scope": "incoming_packet",
+            "qpc": [
+              2629050185348,
+              2629050196493
+            ],
+            "wall_ms": 1.1145,
+            "script_location": {
+              "after": "foley_obstacle04",
+              "ms_after": 11220.158,
+              "before": "foley_obstacle08"
+            },
+            "com_frame_number": 4375
+          },
+          {
+            "scope": "incoming_packet",
+            "qpc": [
+              2629572532849,
+              2629572543915
+            ],
+            "wall_ms": 1.1066,
+            "script_location": {
+              "after": "first M1 confirmed by original script",
+              "ms_after": 3003.2318,
+              "before": "GSC got2carbine"
+            },
+            "com_frame_number": 7471
+          }
+        ],
+        "barrier": [
+          {
+            "scope": "barrier",
+            "qpc": [
+              2629541331688,
+              2629541331692
+            ],
+            "wall_ms": 0.0004,
+            "script_location": {
+              "after": "foley_obstacle09",
+              "ms_after": 23358.1386,
+              "before": "first M1 confirmed by original script"
+            },
+            "published_entry_exit_ms": [
+              124750,
+              124750
+            ],
+            "thread_counters": {
+              "enclosing": {
+                "poll_start_ns": [
+                  262954012369300,
+                  262954136060000
+                ],
+                "user_ms": 109.375,
+                "kernel_ms": 15.625,
+                "cycles": 313522440
+              },
+              "interior": null
+            }
+          }
+        ],
+        "post_full_to_final_mark": [
+          {
+            "scope": "post_full_to_final_mark",
+            "qpc": [
+              2628944192736,
+              2628944201837
+            ],
+            "wall_ms": 0.9101,
+            "script_location": {
+              "after": "foley_obstacle04",
+              "ms_after": 620.8968,
+              "before": "foley_obstacle08"
+            },
+            "target_ms": 65050,
+            "outer_frame_due_targets_ms": [
+              65050
+            ],
+            "thread_counters": {
+              "enclosing": {
+                "poll_start_ns": [
+                  262894295484600,
+                  262894482452800
+                ],
+                "user_ms": 187.5,
+                "kernel_ms": 0.0,
+                "cycles": 496862240
+              },
+              "interior": null
+            }
+          },
+          {
+            "scope": "post_full_to_final_mark",
+            "qpc": [
+              2628673727604,
+              2628673736391
+            ],
+            "wall_ms": 0.8787,
+            "script_location": {
+              "after": "foley_move11",
+              "ms_after": 9623.5947,
+              "before": "foley_obstacle03"
+            },
+            "target_ms": 38000,
+            "outer_frame_due_targets_ms": [
+              38000
+            ]
+          },
+          {
+            "scope": "post_full_to_final_mark",
+            "qpc": [
+              2628459119066,
+              2628459127174
+            ],
+            "wall_ms": 0.8108,
+            "script_location": {
+              "after": "Foley briefing",
+              "ms_after": 810.1047,
+              "before": "five signs"
+            },
+            "target_ms": 16550,
+            "outer_frame_due_targets_ms": [
+              16550
+            ]
+          }
+        ]
+      },
+      "top_tick_service": [
+        {
+          "target_ms": 53350,
+          "qpc": [
+            2628826658954,
+            2628827404232
+          ],
+          "active_ms": 33.2753,
+          "elapsed_ms": 74.5278,
+          "parts_ms": {
+            "game_open": 0.0,
+            "game_partial": 0.0,
+            "game_finish": 32.0408,
+            "incoming_packet": 0.7993,
+            "post_full_to_final_mark": 0.2328,
+            "other_server": 0.2024
+          },
+          "script_location": {
+            "after": "foley_move11",
+            "ms_after": 24916.7297,
+            "before": "foley_obstacle03"
+          },
+          "outer_frame_due_targets_ms": [
+            53350
+          ],
+          "game_visits": [
+            {
+              "scope": "game_finish",
+              "target_ms": 53350,
+              "qpc": [
+                2628827081496,
+                2628827401904
+              ],
+              "overlap_ms": 32.0408
+            }
+          ],
+          "incoming_packet_calls": 3
+        },
+        {
+          "target_ms": 48350,
+          "qpc": [
+            2628776711600,
+            2628777482025
+          ],
+          "active_ms": 31.3217,
+          "elapsed_ms": 77.0425,
+          "parts_ms": {
+            "game_open": 0.0,
+            "game_partial": 0.0,
+            "game_finish": 30.1239,
+            "incoming_packet": 0.6001,
+            "post_full_to_final_mark": 0.2735,
+            "other_server": 0.3242
+          },
+          "script_location": {
+            "after": "foley_move11",
+            "ms_after": 19921.9943,
+            "before": "foley_obstacle03"
+          },
+          "outer_frame_due_targets_ms": [
+            48350
+          ],
+          "game_visits": [
+            {
+              "scope": "game_finish",
+              "target_ms": 48350,
+              "qpc": [
+                2628777178051,
+                2628777479290
+              ],
+              "overlap_ms": 30.1239
+            }
+          ],
+          "incoming_packet_calls": 3
+        },
+        {
+          "target_ms": 91500,
+          "qpc": [
+            2629208169786,
+            2629208895778
+          ],
+          "active_ms": 30.5863,
+          "elapsed_ms": 72.5992,
+          "parts_ms": {
+            "game_open": 0.0,
+            "game_partial": 0.0,
+            "game_finish": 29.6486,
+            "incoming_packet": 0.3977,
+            "post_full_to_final_mark": 0.3188,
+            "other_server": 0.2212
+          },
+          "script_location": {
+            "after": "foley_obstacle08",
+            "ms_after": 957.8622,
+            "before": "foley_obstacle09"
+          },
+          "outer_frame_due_targets_ms": [
+            91500
+          ],
+          "game_visits": [
+            {
+              "scope": "game_finish",
+              "target_ms": 91500,
+              "qpc": [
+                2629208596104,
+                2629208892590
+              ],
+              "overlap_ms": 29.6486
+            }
+          ],
+          "incoming_packet_calls": 3
+        },
+        {
+          "target_ms": 88800,
+          "qpc": [
+            2629181220846,
+            2629181946011
+          ],
+          "active_ms": 30.491,
+          "elapsed_ms": 72.5165,
+          "parts_ms": {
+            "game_open": 0.0,
+            "game_partial": 0.0,
+            "game_finish": 29.5284,
+            "incoming_packet": 0.4419,
+            "post_full_to_final_mark": 0.2993,
+            "other_server": 0.2214
+          },
+          "script_location": {
+            "after": "foley_obstacle04",
+            "ms_after": 24323.7078,
+            "before": "foley_obstacle08"
+          },
+          "outer_frame_due_targets_ms": [
+            88800
+          ],
+          "game_visits": [
+            {
+              "scope": "game_finish",
+              "target_ms": 88800,
+              "qpc": [
+                2629181647734,
+                2629181943018
+              ],
+              "overlap_ms": 29.5284
+            }
+          ],
+          "incoming_packet_calls": 3
+        },
+        {
+          "target_ms": 48050,
+          "qpc": [
+            2628773744707,
+            2628774474882
+          ],
+          "active_ms": 29.4541,
+          "elapsed_ms": 73.0175,
+          "parts_ms": {
+            "game_open": 0.0,
+            "game_partial": 0.0,
+            "game_finish": 28.4181,
+            "incoming_packet": 0.5439,
+            "post_full_to_final_mark": 0.2478,
+            "other_server": 0.2443
+          },
+          "script_location": {
+            "after": "foley_move11",
+            "ms_after": 19625.305,
+            "before": "foley_obstacle03"
+          },
+          "outer_frame_due_targets_ms": [
+            48050
+          ],
+          "game_visits": [
+            {
+              "scope": "game_finish",
+              "target_ms": 48050,
+              "qpc": [
+                2628774188223,
+                2628774472404
+              ],
+              "overlap_ms": 28.4181
+            }
+          ],
+          "incoming_packet_calls": 3
+        }
+      ],
+      "top_swap_intervals": [
+        {
+          "qpc": [
+            2629463445307,
+            2629465083709
+          ],
+          "wall_ms": 163.8402,
+          "parts_ms": {
+            "game_open": 0.0,
+            "game_partial": 0.0,
+            "game_finish": 5.8731,
+            "incoming_packet": 0.1644,
+            "post_full_to_final_mark": 0.1954,
+            "other_server": 0.0224
+          },
+          "script_location": {
+            "after": "foley_obstacle09",
+            "ms_after": 15569.5005,
+            "before": "first M1 confirmed by original script"
+          },
+          "thread_counters": {
+            "enclosing": {
+              "poll_start_ns": [
+                262946276537600,
+                262946561143000
+              ],
+              "user_ms": 125.0,
+              "kernel_ms": 0.0,
+              "cycles": 332837400
+            },
+            "interior": null
+          }
+        },
+        {
+          "qpc": [
+            2628930550179,
+            2628931166789
+          ],
+          "wall_ms": 61.661,
+          "parts_ms": {
+            "game_open": 0.0,
+            "game_partial": 0.0,
+            "game_finish": 27.1213,
+            "incoming_packet": 0.5008,
+            "post_full_to_final_mark": 0.2455,
+            "other_server": 0.0105
+          },
+          "script_location": {
+            "after": "foley_obstacle03",
+            "ms_after": 10170.0016,
+            "before": "foley_obstacle04"
+          },
+          "thread_counters": {
+            "enclosing": {
+              "poll_start_ns": [
+                262892989095400,
+                262893175811800
+              ],
+              "user_ms": 140.625,
+              "kernel_ms": 46.875,
+              "cycles": 490607320
+            },
+            "interior": null
+          }
+        },
+        {
+          "qpc": [
+            2628827017448,
+            2628827613781
+          ],
+          "wall_ms": 59.6333,
+          "parts_ms": {
+            "game_open": 0.0,
+            "game_partial": 0.0,
+            "game_finish": 32.0408,
+            "incoming_packet": 0.4399,
+            "post_full_to_final_mark": 0.2328,
+            "other_server": 0.0147
+          },
+          "script_location": {
+            "after": "foley_move11",
+            "ms_after": 24952.5791,
+            "before": "foley_obstacle03"
+          },
+          "thread_counters": {
+            "enclosing": {
+              "poll_start_ns": [
+                262882589131900,
+                262882774708700
+              ],
+              "user_ms": 156.25,
+              "kernel_ms": 0.0,
+              "cycles": 481716480
+            },
+            "interior": null
+          }
+        }
+      ]
+    },
+    "primary_thread_median_poll_ms": 61.7743,
+    "victory_ui_external_qpc": 2631534926486,
+    "through_last_tick_before_victory_ui": {
+      "window_qpc": [
+        2628449744040,
+        2631406124522
+      ],
+      "completed": 5913,
+      "due_frame_count": 5911,
+      "identified_post_full_bounds": 5911,
+      "server_peaks": {
+        "game_open": [],
+        "game_partial": [],
+        "game_finish": [
+          {
+            "scope": "game_finish",
+            "qpc": [
+              2628827081496,
+              2628827401904
+            ],
+            "wall_ms": 32.0408,
+            "script_location": {
+              "after": "foley_move11",
+              "ms_after": 24958.9839,
+              "before": "foley_obstacle03"
+            },
+            "target_ms": 53350,
+            "outer_frame_due_targets_ms": [
+              53350
+            ],
+            "thread_counters": {
+              "enclosing": {
+                "poll_start_ns": [
+                  262882589131900,
+                  262882774708700
+                ],
+                "user_ms": 156.25,
+                "kernel_ms": 0.0,
+                "cycles": 481716480
+              },
+              "interior": null
+            }
+          },
+          {
+            "scope": "game_finish",
+            "qpc": [
+              2628777178051,
+              2628777479290
+            ],
+            "wall_ms": 30.1239,
+            "script_location": {
+              "after": "foley_move11",
+              "ms_after": 19968.6394,
+              "before": "foley_obstacle03"
+            },
+            "target_ms": 48350,
+            "outer_frame_due_targets_ms": [
+              48350
+            ]
+          },
+          {
+            "scope": "game_finish",
+            "qpc": [
+              2629208596104,
+              2629208892590
+            ],
+            "wall_ms": 29.6486,
+            "script_location": {
+              "after": "foley_obstacle08",
+              "ms_after": 1000.494,
+              "before": "foley_obstacle09"
+            },
+            "target_ms": 91500,
+            "outer_frame_due_targets_ms": [
+              91500
+            ]
+          }
+        ],
+        "frame": [
+          {
+            "scope": "frame",
+            "qpc": [
+              2628827081356,
+              2628827404238
+            ],
+            "wall_ms": 32.2882,
+            "script_location": {
+              "after": "foley_move11",
+              "ms_after": 24958.9699,
+              "before": "foley_obstacle03"
+            },
+            "published_entry_exit_ms": [
+              53300,
+              53350
+            ],
+            "outer_frame_due_targets_ms": [
+              53350
+            ],
+            "parts_ms": {
+              "game_open": 0.0,
+              "game_partial": 0.0,
+              "game_finish": 32.0408,
+              "incoming_packet": 0.0,
+              "post_full_to_final_mark": 0.2328,
+              "other_server": 0.0146
+            },
+            "enclosed_calls": [
+              {
+                "scope": "game_finish",
+                "qpc": [
+                  2628827081496,
+                  2628827401904
+                ],
+                "wall_ms": 32.0408,
+                "script_location": {
+                  "after": "foley_move11",
+                  "ms_after": 24958.9839,
+                  "before": "foley_obstacle03"
+                },
+                "target_ms": 53350,
+                "outer_frame_due_targets_ms": [
+                  53350
+                ]
+              }
+            ],
+            "thread_counters": {
+              "enclosing": {
+                "poll_start_ns": [
+                  262882589131900,
+                  262882774708700
+                ],
+                "user_ms": 156.25,
+                "kernel_ms": 0.0,
+                "cycles": 481716480
+              },
+              "interior": null
+            }
+          },
+          {
+            "scope": "frame",
+            "qpc": [
+              2629465089128,
+              2629465408916
+            ],
+            "wall_ms": 31.9788,
+            "script_location": {
+              "after": "foley_obstacle09",
+              "ms_after": 15733.8826,
+              "before": "first M1 confirmed by original script"
+            },
+            "published_entry_exit_ms": [
+              117000,
+              117150
+            ],
+            "outer_frame_due_targets_ms": [
+              117050,
+              117100,
+              117150
+            ],
+            "parts_ms": {
+              "game_open": 0.0,
+              "game_partial": 0.0,
+              "game_finish": 31.7495,
+              "incoming_packet": 0.0,
+              "post_full_to_final_mark": 0.2128,
+              "other_server": 0.0165
+            },
+            "enclosed_calls": [
+              {
+                "scope": "game_finish",
+                "qpc": [
+                  2629465089262,
+                  2629465218882
+                ],
+                "wall_ms": 12.962,
+                "script_location": {
+                  "after": "foley_obstacle09",
+                  "ms_after": 15733.896,
+                  "before": "first M1 confirmed by original script"
+                },
+                "target_ms": 117050,
+                "outer_frame_due_targets_ms": [
+                  117050,
+                  117100,
+                  117150
+                ]
+              },
+              {
+                "scope": "game_finish",
+                "qpc": [
+                  2629465218894,
+                  2629465344947
+                ],
+                "wall_ms": 12.6053,
+                "script_location": {
+                  "after": "foley_obstacle09",
+                  "ms_after": 15746.8592,
+                  "before": "first M1 confirmed by original script"
+                },
+                "target_ms": 117100,
+                "outer_frame_due_targets_ms": [
+                  117050,
+                  117100,
+                  117150
+                ]
+              },
+              {
+                "scope": "game_finish",
+                "qpc": [
+                  2629465344960,
+                  2629465406782
+                ],
+                "wall_ms": 6.1822,
+                "script_location": {
+                  "after": "foley_obstacle09",
+                  "ms_after": 15759.4658,
+                  "before": "first M1 confirmed by original script"
+                },
+                "target_ms": 117150,
+                "outer_frame_due_targets_ms": [
+                  117050,
+                  117100,
+                  117150
+                ]
+              }
+            ]
+          },
+          {
+            "scope": "frame",
+            "qpc": [
+              2628777177853,
+              2628777482032
+            ],
+            "wall_ms": 30.4179,
+            "script_location": {
+              "after": "foley_move11",
+              "ms_after": 19968.6196,
+              "before": "foley_obstacle03"
+            },
+            "published_entry_exit_ms": [
+              48300,
+              48350
+            ],
+            "outer_frame_due_targets_ms": [
+              48350
+            ],
+            "parts_ms": {
+              "game_open": 0.0,
+              "game_partial": 0.0,
+              "game_finish": 30.1239,
+              "incoming_packet": 0.0,
+              "post_full_to_final_mark": 0.2735,
+              "other_server": 0.0205
+            },
+            "enclosed_calls": [
+              {
+                "scope": "game_finish",
+                "qpc": [
+                  2628777178051,
+                  2628777479290
+                ],
+                "wall_ms": 30.1239,
+                "script_location": {
+                  "after": "foley_move11",
+                  "ms_after": 19968.6394,
+                  "before": "foley_obstacle03"
+                },
+                "target_ms": 48350,
+                "outer_frame_due_targets_ms": [
+                  48350
+                ]
+              }
+            ]
+          }
+        ],
+        "incoming_packet": [
+          {
+            "scope": "incoming_packet",
+            "qpc": [
+              2630072507135,
+              2630072701254
+            ],
+            "wall_ms": 19.4119,
+            "script_location": {
+              "after": "Springfield collected on foot",
+              "ms_after": 20517.1518,
+              "before": "Thompson collected on foot"
+            },
+            "com_frame_number": 10581,
+            "thread_counters": {
+              "enclosing": {
+                "poll_start_ns": [
+                  263007176976200,
+                  263007301165000
+                ],
+                "user_ms": 93.75,
+                "kernel_ms": 15.625,
+                "cycles": 276694320
+              },
+              "interior": null
+            }
+          },
+          {
+            "scope": "incoming_packet",
+            "qpc": [
+              2630371682311,
+              2630371857354
+            ],
+            "wall_ms": 17.5043,
+            "script_location": {
+              "after": "Springfield follow-up on foot",
+              "ms_after": 10241.9091,
+              "before": "rack grenade collected on foot"
+            },
+            "com_frame_number": 12443
+          },
+          {
+            "scope": "incoming_packet",
+            "qpc": [
+              2630391156454,
+              2630391316327
+            ],
+            "wall_ms": 15.9873,
+            "script_location": {
+              "after": "Springfield follow-up on foot",
+              "ms_after": 12189.3234,
+              "before": "rack grenade collected on foot"
+            },
+            "com_frame_number": 12564
+          }
+        ],
+        "barrier": [
+          {
+            "scope": "barrier",
+            "qpc": [
+              2629541331688,
+              2629541331692
+            ],
+            "wall_ms": 0.0004,
+            "script_location": {
+              "after": "foley_obstacle09",
+              "ms_after": 23358.1386,
+              "before": "first M1 confirmed by original script"
+            },
+            "published_entry_exit_ms": [
+              124750,
+              124750
+            ],
+            "thread_counters": {
+              "enclosing": {
+                "poll_start_ns": [
+                  262954012369300,
+                  262954136060000
+                ],
+                "user_ms": 109.375,
+                "kernel_ms": 15.625,
+                "cycles": 313522440
+              },
+              "interior": null
+            }
+          },
+          {
+            "scope": "barrier",
+            "qpc": [
+              2630769188487,
+              2630769188489
+            ],
+            "wall_ms": 0.0002,
+            "script_location": {
+              "after": "physical grenade target 3",
+              "ms_after": 7638.8369,
+              "before": "walked through first aid gate"
+            },
+            "published_entry_exit_ms": [
+              247550,
+              247550
+            ]
+          }
+        ],
+        "post_full_to_final_mark": [
+          {
+            "scope": "post_full_to_final_mark",
+            "qpc": [
+              2628944192736,
+              2628944201837
+            ],
+            "wall_ms": 0.9101,
+            "script_location": {
+              "after": "foley_obstacle04",
+              "ms_after": 620.8968,
+              "before": "foley_obstacle08"
+            },
+            "target_ms": 65050,
+            "outer_frame_due_targets_ms": [
+              65050
+            ],
+            "thread_counters": {
+              "enclosing": {
+                "poll_start_ns": [
+                  262894295484600,
+                  262894482452800
+                ],
+                "user_ms": 187.5,
+                "kernel_ms": 0.0,
+                "cycles": 496862240
+              },
+              "interior": null
+            }
+          },
+          {
+            "scope": "post_full_to_final_mark",
+            "qpc": [
+              2628673727604,
+              2628673736391
+            ],
+            "wall_ms": 0.8787,
+            "script_location": {
+              "after": "foley_move11",
+              "ms_after": 9623.5947,
+              "before": "foley_obstacle03"
+            },
+            "target_ms": 38000,
+            "outer_frame_due_targets_ms": [
+              38000
+            ]
+          },
+          {
+            "scope": "post_full_to_final_mark",
+            "qpc": [
+              2630788039188,
+              2630788047813
+            ],
+            "wall_ms": 0.8625,
+            "script_location": {
+              "after": "physical grenade target 3",
+              "ms_after": 9523.907,
+              "before": "walked through first aid gate"
+            },
+            "target_ms": 249450,
+            "outer_frame_due_targets_ms": [
+              249450
+            ]
+          }
+        ]
+      },
+      "top_tick_service": [
+        {
+          "target_ms": 177900,
+          "qpc": [
+            2630072177497,
+            2630072925231
+          ],
+          "active_ms": 42.3267,
+          "elapsed_ms": 74.7734,
+          "parts_ms": {
+            "game_open": 0.0,
+            "game_partial": 0.0,
+            "game_finish": 22.2611,
+            "incoming_packet": 19.8045,
+            "post_full_to_final_mark": 0.1073,
+            "other_server": 0.1538
+          },
+          "script_location": {
+            "after": "Springfield collected on foot",
+            "ms_after": 20484.188,
+            "before": "Thompson collected on foot"
+          },
+          "outer_frame_due_targets_ms": [
+            177900
+          ],
+          "game_visits": [
+            {
+              "scope": "game_finish",
+              "target_ms": 177900,
+              "qpc": [
+                2630072701547,
+                2630072924158
+              ],
+              "overlap_ms": 22.2611
+            }
+          ],
+          "incoming_packet_calls": 3
+        },
+        {
+          "target_ms": 53350,
+          "qpc": [
+            2628826658954,
+            2628827404232
+          ],
+          "active_ms": 33.2753,
+          "elapsed_ms": 74.5278,
+          "parts_ms": {
+            "game_open": 0.0,
+            "game_partial": 0.0,
+            "game_finish": 32.0408,
+            "incoming_packet": 0.7993,
+            "post_full_to_final_mark": 0.2328,
+            "other_server": 0.2024
+          },
+          "script_location": {
+            "after": "foley_move11",
+            "ms_after": 24916.7297,
+            "before": "foley_obstacle03"
+          },
+          "outer_frame_due_targets_ms": [
+            53350
+          ],
+          "game_visits": [
+            {
+              "scope": "game_finish",
+              "target_ms": 53350,
+              "qpc": [
+                2628827081496,
+                2628827401904
+              ],
+              "overlap_ms": 32.0408
+            }
+          ],
+          "incoming_packet_calls": 3
+        },
+        {
+          "target_ms": 48350,
+          "qpc": [
+            2628776711600,
+            2628777482025
+          ],
+          "active_ms": 31.3217,
+          "elapsed_ms": 77.0425,
+          "parts_ms": {
+            "game_open": 0.0,
+            "game_partial": 0.0,
+            "game_finish": 30.1239,
+            "incoming_packet": 0.6001,
+            "post_full_to_final_mark": 0.2735,
+            "other_server": 0.3242
+          },
+          "script_location": {
+            "after": "foley_move11",
+            "ms_after": 19921.9943,
+            "before": "foley_obstacle03"
+          },
+          "outer_frame_due_targets_ms": [
+            48350
+          ],
+          "game_visits": [
+            {
+              "scope": "game_finish",
+              "target_ms": 48350,
+              "qpc": [
+                2628777178051,
+                2628777479290
+              ],
+              "overlap_ms": 30.1239
+            }
+          ],
+          "incoming_packet_calls": 3
+        },
+        {
+          "target_ms": 91500,
+          "qpc": [
+            2629208169786,
+            2629208895778
+          ],
+          "active_ms": 30.5863,
+          "elapsed_ms": 72.5992,
+          "parts_ms": {
+            "game_open": 0.0,
+            "game_partial": 0.0,
+            "game_finish": 29.6486,
+            "incoming_packet": 0.3977,
+            "post_full_to_final_mark": 0.3188,
+            "other_server": 0.2212
+          },
+          "script_location": {
+            "after": "foley_obstacle08",
+            "ms_after": 957.8622,
+            "before": "foley_obstacle09"
+          },
+          "outer_frame_due_targets_ms": [
+            91500
+          ],
+          "game_visits": [
+            {
+              "scope": "game_finish",
+              "target_ms": 91500,
+              "qpc": [
+                2629208596104,
+                2629208892590
+              ],
+              "overlap_ms": 29.6486
+            }
+          ],
+          "incoming_packet_calls": 3
+        },
+        {
+          "target_ms": 88800,
+          "qpc": [
+            2629181220846,
+            2629181946011
+          ],
+          "active_ms": 30.491,
+          "elapsed_ms": 72.5165,
+          "parts_ms": {
+            "game_open": 0.0,
+            "game_partial": 0.0,
+            "game_finish": 29.5284,
+            "incoming_packet": 0.4419,
+            "post_full_to_final_mark": 0.2993,
+            "other_server": 0.2214
+          },
+          "script_location": {
+            "after": "foley_obstacle04",
+            "ms_after": 24323.7078,
+            "before": "foley_obstacle08"
+          },
+          "outer_frame_due_targets_ms": [
+            88800
+          ],
+          "game_visits": [
+            {
+              "scope": "game_finish",
+              "target_ms": 88800,
+              "qpc": [
+                2629181647734,
+                2629181943018
+              ],
+              "overlap_ms": 29.5284
+            }
+          ],
+          "incoming_packet_calls": 3
+        }
+      ],
+      "top_swap_intervals": [
+        {
+          "qpc": [
+            2629463445307,
+            2629465083709
+          ],
+          "wall_ms": 163.8402,
+          "parts_ms": {
+            "game_open": 0.0,
+            "game_partial": 0.0,
+            "game_finish": 5.8731,
+            "incoming_packet": 0.1644,
+            "post_full_to_final_mark": 0.1954,
+            "other_server": 0.0224
+          },
+          "script_location": {
+            "after": "foley_obstacle09",
+            "ms_after": 15569.5005,
+            "before": "first M1 confirmed by original script"
+          },
+          "thread_counters": {
+            "enclosing": {
+              "poll_start_ns": [
+                262946276537600,
+                262946561143000
+              ],
+              "user_ms": 125.0,
+              "kernel_ms": 0.0,
+              "cycles": 332837400
+            },
+            "interior": null
+          }
+        },
+        {
+          "qpc": [
+            2628930550179,
+            2628931166789
+          ],
+          "wall_ms": 61.661,
+          "parts_ms": {
+            "game_open": 0.0,
+            "game_partial": 0.0,
+            "game_finish": 27.1213,
+            "incoming_packet": 0.5008,
+            "post_full_to_final_mark": 0.2455,
+            "other_server": 0.0105
+          },
+          "script_location": {
+            "after": "foley_obstacle03",
+            "ms_after": 10170.0016,
+            "before": "foley_obstacle04"
+          },
+          "thread_counters": {
+            "enclosing": {
+              "poll_start_ns": [
+                262892989095400,
+                262893175811800
+              ],
+              "user_ms": 140.625,
+              "kernel_ms": 46.875,
+              "cycles": 490607320
+            },
+            "interior": null
+          }
+        },
+        {
+          "qpc": [
+            2628827017448,
+            2628827613781
+          ],
+          "wall_ms": 59.6333,
+          "parts_ms": {
+            "game_open": 0.0,
+            "game_partial": 0.0,
+            "game_finish": 32.0408,
+            "incoming_packet": 0.4399,
+            "post_full_to_final_mark": 0.2328,
+            "other_server": 0.0147
+          },
+          "script_location": {
+            "after": "foley_move11",
+            "ms_after": 24952.5791,
+            "before": "foley_obstacle03"
+          },
+          "thread_counters": {
+            "enclosing": {
+              "poll_start_ns": [
+                262882589131900,
+                262882774708700
+              ],
+              "user_ms": 156.25,
+              "kernel_ms": 0.0,
+              "cycles": 481716480
+            },
+            "interior": null
+          }
+        }
+      ]
+    }
+  },
+  "base-on": {
+    "qpc_hz": 10000000,
+    "main_tid": 331580,
+    "to_second_M1": {
+      "window_qpc": [
+        2641173259848,
+        2642305230227
+      ],
+      "completed": 2264,
+      "due_frame_count": 2264,
+      "identified_post_full_bounds": 2263,
+      "server_peaks": {
+        "game_open": [
+          {
+            "scope": "game_open",
+            "qpc": [
+              2641447778328,
+              2641447781016
+            ],
+            "wall_ms": 0.2688,
+            "script_location": {
+              "after": "foley_move11",
+              "ms_after": 14804.5306,
+              "before": "foley_obstacle03"
+            },
+            "target_ms": 43100,
+            "thread_counters": {
+              "enclosing": {
+                "poll_start_ns": [
+                  264144685990000,
+                  264144808963200
+                ],
+                "user_ms": 78.125,
+                "kernel_ms": 0.0,
+                "cycles": 248778040
+              },
+              "interior": null
+            }
+          },
+          {
+            "scope": "game_open",
+            "qpc": [
+              2641179112047,
+              2641179112832
+            ],
+            "wall_ms": 0.0785,
+            "script_location": {
+              "after": "Foley briefing",
+              "ms_after": 545.3725,
+              "before": "five signs"
+            },
+            "target_ms": 16250
+          },
+          {
+            "scope": "game_open",
+            "qpc": [
+              2642045757424,
+              2642045757628
+            ],
+            "wall_ms": 0.0204,
+            "script_location": {
+              "after": "foley_obstacle09",
+              "ms_after": 1133.0584,
+              "before": "first M1 confirmed by original script"
+            },
+            "target_ms": 102900
+          }
+        ],
+        "game_partial": [
+          {
+            "scope": "game_partial",
+            "qpc": [
+              2641958769083,
+              2641959060800
+            ],
+            "wall_ms": 29.1717,
+            "script_location": {
+              "after": "foley_obstacle08",
+              "ms_after": 3317.8413,
+              "before": "foley_obstacle09"
+            },
+            "target_ms": 94200,
+            "partial_receipt": 0,
+            "thread_counters": {
+              "enclosing": {
+                "poll_start_ns": [
+                  264195802363300,
+                  264195924547900
+                ],
+                "user_ms": 78.125,
+                "kernel_ms": 0.0,
+                "cycles": 165690840
+              },
+              "interior": null
+            }
+          },
+          {
+            "scope": "game_partial",
+            "qpc": [
+              2641924624054,
+              2641924880935
+            ],
+            "wall_ms": 25.6881,
+            "script_location": {
+              "after": "foley_obstacle04",
+              "ms_after": 24959.7054,
+              "before": "foley_obstacle08"
+            },
+            "target_ms": 90800,
+            "partial_receipt": 0
+          },
+          {
+            "scope": "game_partial",
+            "qpc": [
+              2641908769216,
+              2641908975761
+            ],
+            "wall_ms": 20.6545,
+            "script_location": {
+              "after": "foley_obstacle04",
+              "ms_after": 23374.2216,
+              "before": "foley_obstacle08"
+            },
+            "target_ms": 89200,
+            "partial_receipt": 0
+          }
+        ],
+        "game_finish": [
+          {
+            "scope": "game_finish",
+            "qpc": [
+              2641571177949,
+              2641571497279
+            ],
+            "wall_ms": 31.933,
+            "script_location": {
+              "after": "foley_obstacle03",
+              "ms_after": 332.6715,
+              "before": "foley_obstacle04"
+            },
+            "target_ms": 55400,
+            "outer_frame_due_targets_ms": [
+              55400
+            ],
+            "thread_counters": {
+              "enclosing": {
+                "poll_start_ns": [
+                  264156998468100,
+                  264157184205500
+                ],
+                "user_ms": 156.25,
+                "kernel_ms": 15.625,
+                "cycles": 404735240
+              },
+              "interior": null
+            }
+          },
+          {
+            "scope": "game_finish",
+            "qpc": [
+              2641574171584,
+              2641574465126
+            ],
+            "wall_ms": 29.3542,
+            "script_location": {
+              "after": "foley_obstacle03",
+              "ms_after": 632.035,
+              "before": "foley_obstacle04"
+            },
+            "target_ms": 55700,
+            "outer_frame_due_targets_ms": [
+              55700
+            ]
+          },
+          {
+            "scope": "game_finish",
+            "qpc": [
+              2641571687991,
+              2641571954825
+            ],
+            "wall_ms": 26.6834,
+            "script_location": {
+              "after": "foley_obstacle03",
+              "ms_after": 383.6757,
+              "before": "foley_obstacle04"
+            },
+            "target_ms": 55450,
+            "outer_frame_due_targets_ms": [
+              55450
+            ]
+          }
+        ],
+        "frame": [
+          {
+            "scope": "frame",
+            "qpc": [
+              2641571177837,
+              2641571501172
+            ],
+            "wall_ms": 32.3335,
+            "script_location": {
+              "after": "foley_obstacle03",
+              "ms_after": 332.6603,
+              "before": "foley_obstacle04"
+            },
+            "published_entry_exit_ms": [
+              55350,
+              55400
+            ],
+            "outer_frame_due_targets_ms": [
+              55400
+            ],
+            "parts_ms": {
+              "game_open": 0.0,
+              "game_partial": 0.0,
+              "game_finish": 31.933,
+              "incoming_packet": 0.0,
+              "post_full_to_final_mark": 0.3863,
+              "other_server": 0.0142
+            },
+            "enclosed_calls": [
+              {
+                "scope": "game_finish",
+                "qpc": [
+                  2641571177949,
+                  2641571497279
+                ],
+                "wall_ms": 31.933,
+                "script_location": {
+                  "after": "foley_obstacle03",
+                  "ms_after": 332.6715,
+                  "before": "foley_obstacle04"
+                },
+                "target_ms": 55400,
+                "outer_frame_due_targets_ms": [
+                  55400
+                ]
+              }
+            ],
+            "thread_counters": {
+              "enclosing": {
+                "poll_start_ns": [
+                  264156998468100,
+                  264157184205500
+                ],
+                "user_ms": 156.25,
+                "kernel_ms": 15.625,
+                "cycles": 404735240
+              },
+              "interior": null
+            }
+          },
+          {
+            "scope": "frame",
+            "qpc": [
+              2641574171467,
+              2641574475711
+            ],
+            "wall_ms": 30.4244,
+            "script_location": {
+              "after": "foley_obstacle03",
+              "ms_after": 632.0233,
+              "before": "foley_obstacle04"
+            },
+            "published_entry_exit_ms": [
+              55650,
+              55700
+            ],
+            "outer_frame_due_targets_ms": [
+              55700
+            ],
+            "parts_ms": {
+              "game_open": 0.0,
+              "game_partial": 0.0,
+              "game_finish": 29.3542,
+              "incoming_packet": 0.0,
+              "post_full_to_final_mark": 1.0549,
+              "other_server": 0.0153
+            },
+            "enclosed_calls": [
+              {
+                "scope": "game_finish",
+                "qpc": [
+                  2641574171584,
+                  2641574465126
+                ],
+                "wall_ms": 29.3542,
+                "script_location": {
+                  "after": "foley_obstacle03",
+                  "ms_after": 632.035,
+                  "before": "foley_obstacle04"
+                },
+                "target_ms": 55700,
+                "outer_frame_due_targets_ms": [
+                  55700
+                ]
+              }
+            ]
+          },
+          {
+            "scope": "frame",
+            "qpc": [
+              2641571687870,
+              2641571959189
+            ],
+            "wall_ms": 27.1319,
+            "script_location": {
+              "after": "foley_obstacle03",
+              "ms_after": 383.6636,
+              "before": "foley_obstacle04"
+            },
+            "published_entry_exit_ms": [
+              55400,
+              55450
+            ],
+            "outer_frame_due_targets_ms": [
+              55450
+            ],
+            "parts_ms": {
+              "game_open": 0.0,
+              "game_partial": 0.0,
+              "game_finish": 26.6834,
+              "incoming_packet": 0.0,
+              "post_full_to_final_mark": 0.2772,
+              "other_server": 0.1713
+            },
+            "enclosed_calls": [
+              {
+                "scope": "game_finish",
+                "qpc": [
+                  2641571687991,
+                  2641571954825
+                ],
+                "wall_ms": 26.6834,
+                "script_location": {
+                  "after": "foley_obstacle03",
+                  "ms_after": 383.6757,
+                  "before": "foley_obstacle04"
+                },
+                "target_ms": 55450,
+                "outer_frame_due_targets_ms": [
+                  55450
+                ]
+              }
+            ]
+          }
+        ],
+        "incoming_packet": [
+          {
+            "scope": "incoming_packet",
+            "qpc": [
+              2642051035360,
+              2642051047304
+            ],
+            "wall_ms": 1.1944,
+            "script_location": {
+              "after": "foley_obstacle09",
+              "ms_after": 1660.852,
+              "before": "first M1 confirmed by original script"
+            },
+            "com_frame_number": 5984,
+            "thread_counters": {
+              "enclosing": {
+                "poll_start_ns": [
+                  264205012426700,
+                  264205136034300
+                ],
+                "user_ms": 62.5,
+                "kernel_ms": 0.0,
+                "cycles": 162152760
+              },
+              "interior": null
+            }
+          },
+          {
+            "scope": "incoming_packet",
+            "qpc": [
+              2641782251589,
+              2641782263403
+            ],
+            "wall_ms": 1.1814,
+            "script_location": {
+              "after": "foley_obstacle04",
+              "ms_after": 10722.4589,
+              "before": "foley_obstacle08"
+            },
+            "com_frame_number": 4418
+          },
+          {
+            "scope": "incoming_packet",
+            "qpc": [
+              2642085802054,
+              2642085813468
+            ],
+            "wall_ms": 1.1414,
+            "script_location": {
+              "after": "foley_obstacle09",
+              "ms_after": 5137.5214,
+              "before": "first M1 confirmed by original script"
+            },
+            "com_frame_number": 6190
+          }
+        ],
+        "barrier": [
+          {
+            "scope": "barrier",
+            "qpc": [
+              2642272159730,
+              2642272159801
+            ],
+            "wall_ms": 0.0071,
+            "script_location": {
+              "after": "foley_obstacle09",
+              "ms_after": 23773.289,
+              "before": "first M1 confirmed by original script"
+            },
+            "published_entry_exit_ms": [
+              125450,
+              125450
+            ],
+            "thread_counters": {
+              "enclosing": {
+                "poll_start_ns": [
+                  264227103951900,
+                  264227228170600
+                ],
+                "user_ms": 46.875,
+                "kernel_ms": 31.25,
+                "cycles": 179646320
+              },
+              "interior": null
+            }
+          }
+        ],
+        "post_full_to_final_mark": [
+          {
+            "scope": "post_full_to_final_mark",
+            "qpc": [
+              2641964261852,
+              2641964274482
+            ],
+            "wall_ms": 1.263,
+            "script_location": {
+              "after": "foley_obstacle08",
+              "ms_after": 3867.1182,
+              "before": "foley_obstacle09"
+            },
+            "target_ms": 94700,
+            "outer_frame_due_targets_ms": [
+              94700
+            ],
+            "thread_counters": {
+              "enclosing": {
+                "poll_start_ns": [
+                  264196357204500,
+                  264196482376100
+                ],
+                "user_ms": 62.5,
+                "kernel_ms": 0.0,
+                "cycles": 179250400
+              },
+              "interior": null
+            }
+          },
+          {
+            "scope": "post_full_to_final_mark",
+            "qpc": [
+              2641350159146,
+              2641350170605
+            ],
+            "wall_ms": 1.1459,
+            "script_location": {
+              "after": "foley_move11",
+              "ms_after": 5042.6124,
+              "before": "foley_obstacle03"
+            },
+            "target_ms": 33300,
+            "outer_frame_due_targets_ms": [
+              33300
+            ]
+          },
+          {
+            "scope": "post_full_to_final_mark",
+            "qpc": [
+              2641574465126,
+              2641574475675
+            ],
+            "wall_ms": 1.0549,
+            "script_location": {
+              "after": "foley_obstacle03",
+              "ms_after": 661.3892,
+              "before": "foley_obstacle04"
+            },
+            "target_ms": 55700,
+            "outer_frame_due_targets_ms": [
+              55700
+            ]
+          }
+        ]
+      },
+      "top_tick_service": [
+        {
+          "target_ms": 93200,
+          "qpc": [
+            2641948669424,
+            2641949417197
+          ],
+          "active_ms": 48.1097,
+          "elapsed_ms": 74.7773,
+          "parts_ms": {
+            "game_open": 0.0001,
+            "game_partial": 34.3958,
+            "game_finish": 12.9559,
+            "incoming_packet": 0.4152,
+            "post_full_to_final_mark": 0.3032,
+            "other_server": 0.0395
+          },
+          "script_location": {
+            "after": "foley_obstacle08",
+            "ms_after": 2307.8754,
+            "before": "foley_obstacle09"
+          },
+          "outer_frame_due_targets_ms": [
+            93200
+          ],
+          "game_visits": [
+            {
+              "scope": "game_open",
+              "target_ms": 93200,
+              "qpc": [
+                2641948670224,
+                2641948670225
+              ],
+              "overlap_ms": 0.0001
+            },
+            {
+              "scope": "game_partial",
+              "target_ms": 93200,
+              "qpc": [
+                2641948670226,
+                2641948841493
+              ],
+              "overlap_ms": 17.1267,
+              "partial_receipt": 0
+            },
+            {
+              "scope": "game_partial",
+              "target_ms": 93200,
+              "qpc": [
+                2641948935266,
+                2641948994704
+              ],
+              "overlap_ms": 5.9438,
+              "partial_receipt": 0
+            },
+            {
+              "scope": "game_partial",
+              "target_ms": 93200,
+              "qpc": [
+                2641949084016,
+                2641949197269
+              ],
+              "overlap_ms": 11.3253,
+              "partial_receipt": 0
+            },
+            {
+              "scope": "game_finish",
+              "target_ms": 93200,
+              "qpc": [
+                2641949284606,
+                2641949414165
+              ],
+              "overlap_ms": 12.9559
+            }
+          ],
+          "incoming_packet_calls": 3
+        },
+        {
+          "target_ms": 90800,
+          "qpc": [
+            2641924623174,
+            2641925202185
+          ],
+          "active_ms": 35.3256,
+          "elapsed_ms": 57.9011,
+          "parts_ms": {
+            "game_open": 0.0001,
+            "game_partial": 29.6539,
+            "game_finish": 4.9076,
+            "incoming_packet": 0.4489,
+            "post_full_to_final_mark": 0.2915,
+            "other_server": 0.0236
+          },
+          "script_location": {
+            "after": "foley_obstacle04",
+            "ms_after": 24959.6174,
+            "before": "foley_obstacle08"
+          },
+          "outer_frame_due_targets_ms": [
+            90800
+          ],
+          "game_visits": [
+            {
+              "scope": "game_open",
+              "target_ms": 90800,
+              "qpc": [
+                2641924624052,
+                2641924624053
+              ],
+              "overlap_ms": 0.0001
+            },
+            {
+              "scope": "game_partial",
+              "target_ms": 90800,
+              "qpc": [
+                2641924624054,
+                2641924880935
+              ],
+              "overlap_ms": 25.6881,
+              "partial_receipt": 0
+            },
+            {
+              "scope": "game_partial",
+              "target_ms": 90800,
+              "qpc": [
+                2641924990002,
+                2641925029660
+              ],
+              "overlap_ms": 3.9658,
+              "partial_receipt": 0
+            },
+            {
+              "scope": "game_finish",
+              "target_ms": 90800,
+              "qpc": [
+                2641925150194,
+                2641925199270
+              ],
+              "overlap_ms": 4.9076
+            }
+          ],
+          "incoming_packet_calls": 2
+        },
+        {
+          "target_ms": 94200,
+          "qpc": [
+            2641958768516,
+            2641959156583
+          ],
+          "active_ms": 34.4509,
+          "elapsed_ms": 38.8067,
+          "parts_ms": {
+            "game_open": 0.0002,
+            "game_partial": 29.1717,
+            "game_finish": 4.7558,
+            "incoming_packet": 0.2677,
+            "post_full_to_final_mark": 0.243,
+            "other_server": 0.0125
+          },
+          "script_location": {
+            "after": "foley_obstacle08",
+            "ms_after": 3317.7846,
+            "before": "foley_obstacle09"
+          },
+          "outer_frame_due_targets_ms": [
+            94200
+          ],
+          "game_visits": [
+            {
+              "scope": "game_open",
+              "target_ms": 94200,
+              "qpc": [
+                2641958769080,
+                2641958769082
+              ],
+              "overlap_ms": 0.0002
+            },
+            {
+              "scope": "game_partial",
+              "target_ms": 94200,
+              "qpc": [
+                2641958769083,
+                2641959060800
+              ],
+              "overlap_ms": 29.1717,
+              "partial_receipt": 0
+            },
+            {
+              "scope": "game_finish",
+              "target_ms": 94200,
+              "qpc": [
+                2641959106595,
+                2641959154153
+              ],
+              "overlap_ms": 4.7558
+            }
+          ],
+          "incoming_packet_calls": 1
+        },
+        {
+          "target_ms": 55400,
+          "qpc": [
+            2641571003887,
+            2641571501142
+          ],
+          "active_ms": 32.5572,
+          "elapsed_ms": 49.7255,
+          "parts_ms": {
+            "game_open": 0.001,
+            "game_partial": 0.0,
+            "game_finish": 31.933,
+            "incoming_packet": 0.2198,
+            "post_full_to_final_mark": 0.3863,
+            "other_server": 0.0171
+          },
+          "script_location": {
+            "after": "foley_obstacle03",
+            "ms_after": 315.2653,
+            "before": "foley_obstacle04"
+          },
+          "outer_frame_due_targets_ms": [
+            55400
+          ],
+          "game_visits": [
+            {
+              "scope": "game_open",
+              "target_ms": 55400,
+              "qpc": [
+                2641571005653,
+                2641571005663
+              ],
+              "overlap_ms": 0.001
+            },
+            {
+              "scope": "game_finish",
+              "target_ms": 55400,
+              "qpc": [
+                2641571177949,
+                2641571497279
+              ],
+              "overlap_ms": 31.933
+            }
+          ],
+          "incoming_packet_calls": 1
+        },
+        {
+          "target_ms": 54900,
+          "qpc": [
+            2641565608050,
+            2641566241684
+          ],
+          "active_ms": 32.2448,
+          "elapsed_ms": 63.3634,
+          "parts_ms": {
+            "game_open": 0.0002,
+            "game_partial": 28.7747,
+            "game_finish": 2.3372,
+            "incoming_packet": 0.8779,
+            "post_full_to_final_mark": 0.2201,
+            "other_server": 0.0347
+          },
+          "script_location": {
+            "after": "foley_move11",
+            "ms_after": 26587.5028,
+            "before": "foley_obstacle03"
+          },
+          "outer_frame_due_targets_ms": [
+            54900
+          ],
+          "game_visits": [
+            {
+              "scope": "game_open",
+              "target_ms": 54900,
+              "qpc": [
+                2641565608686,
+                2641565608688
+              ],
+              "overlap_ms": 0.0002
+            },
+            {
+              "scope": "game_partial",
+              "target_ms": 54900,
+              "qpc": [
+                2641565608689,
+                2641565699328
+              ],
+              "overlap_ms": 9.0639,
+              "partial_receipt": 0
+            },
+            {
+              "scope": "game_partial",
+              "target_ms": 54900,
+              "qpc": [
+                2641565798346,
+                2641565951716
+              ],
+              "overlap_ms": 15.337,
+              "partial_receipt": 0
+            },
+            {
+              "scope": "game_partial",
+              "target_ms": 54900,
+              "qpc": [
+                2641566058616,
+                2641566102354
+              ],
+              "overlap_ms": 4.3738,
+              "partial_receipt": 0
+            },
+            {
+              "scope": "game_finish",
+              "target_ms": 54900,
+              "qpc": [
+                2641566216111,
+                2641566239483
+              ],
+              "overlap_ms": 2.3372
+            }
+          ],
+          "incoming_packet_calls": 3
+        }
+      ],
+      "top_swap_intervals": [
+        {
+          "qpc": [
+            2641571171479,
+            2641571681209
+          ],
+          "wall_ms": 50.973,
+          "parts_ms": {
+            "game_open": 0.002,
+            "game_partial": 0.0,
+            "game_finish": 31.933,
+            "incoming_packet": 0.2198,
+            "post_full_to_final_mark": 0.3863,
+            "other_server": 0.0167
+          },
+          "script_location": {
+            "after": "foley_obstacle03",
+            "ms_after": 332.0245,
+            "before": "foley_obstacle04"
+          },
+          "thread_counters": {
+            "enclosing": {
+              "poll_start_ns": [
+                264156998468100,
+                264157184205500
+              ],
+              "user_ms": 156.25,
+              "kernel_ms": 15.625,
+              "cycles": 404735240
+            },
+            "interior": null
+          }
+        },
+        {
+          "qpc": [
+            2641574166339,
+            2641574632036
+          ],
+          "wall_ms": 46.5697,
+          "parts_ms": {
+            "game_open": 0.001,
+            "game_partial": 0.0,
+            "game_finish": 29.3542,
+            "incoming_packet": 0.2245,
+            "post_full_to_final_mark": 1.0549,
+            "other_server": 0.0172
+          },
+          "script_location": {
+            "after": "foley_obstacle03",
+            "ms_after": 631.5105,
+            "before": "foley_obstacle04"
+          },
+          "thread_counters": {
+            "enclosing": {
+              "poll_start_ns": [
+                264157307028400,
+                264157492894300
+              ],
+              "user_ms": 171.875,
+              "kernel_ms": 0.0,
+              "cycles": 476380800
+            },
+            "interior": null
+          }
+        },
+        {
+          "qpc": [
+            2641570057348,
+            2641570486050
+          ],
+          "wall_ms": 42.8702,
+          "parts_ms": {
+            "game_open": 0.0,
+            "game_partial": 19.225,
+            "game_finish": 0.0,
+            "incoming_packet": 0.4958,
+            "post_full_to_final_mark": 0.0,
+            "other_server": 0.0135
+          },
+          "script_location": {
+            "after": "foley_obstacle03",
+            "ms_after": 220.6114,
+            "before": "foley_obstacle04"
+          },
+          "thread_counters": {
+            "enclosing": {
+              "poll_start_ns": [
+                264156937721500,
+                264157064659400
+              ],
+              "user_ms": 93.75,
+              "kernel_ms": 15.625,
+              "cycles": 297613400
+            },
+            "interior": null
+          }
+        }
+      ]
+    },
+    "primary_thread_median_poll_ms": 61.8073,
+    "victory_ui_external_qpc": 2644258301592,
+    "through_last_tick_before_victory_ui": {
+      "window_qpc": [
+        2641173259848,
+        2644132220322
+      ],
+      "completed": 5918,
+      "due_frame_count": 5913,
+      "identified_post_full_bounds": 5911,
+      "server_peaks": {
+        "game_open": [
+          {
+            "scope": "game_open",
+            "qpc": [
+              2641447778328,
+              2641447781016
+            ],
+            "wall_ms": 0.2688,
+            "script_location": {
+              "after": "foley_move11",
+              "ms_after": 14804.5306,
+              "before": "foley_obstacle03"
+            },
+            "target_ms": 43100,
+            "thread_counters": {
+              "enclosing": {
+                "poll_start_ns": [
+                  264144685990000,
+                  264144808963200
+                ],
+                "user_ms": 78.125,
+                "kernel_ms": 0.0,
+                "cycles": 248778040
+              },
+              "interior": null
+            }
+          },
+          {
+            "scope": "game_open",
+            "qpc": [
+              2641179112047,
+              2641179112832
+            ],
+            "wall_ms": 0.0785,
+            "script_location": {
+              "after": "Foley briefing",
+              "ms_after": 545.3725,
+              "before": "five signs"
+            },
+            "target_ms": 16250
+          },
+          {
+            "scope": "game_open",
+            "qpc": [
+              2643969209703,
+              2643969210295
+            ],
+            "wall_ms": 0.0592,
+            "script_location": {
+              "after": "wall breached on foot",
+              "ms_after": 525.2704,
+              "before": "Moody dismissal"
+            },
+            "target_ms": 295250
+          }
+        ],
+        "game_partial": [
+          {
+            "scope": "game_partial",
+            "qpc": [
+              2641958769083,
+              2641959060800
+            ],
+            "wall_ms": 29.1717,
+            "script_location": {
+              "after": "foley_obstacle08",
+              "ms_after": 3317.8413,
+              "before": "foley_obstacle09"
+            },
+            "target_ms": 94200,
+            "partial_receipt": 0,
+            "thread_counters": {
+              "enclosing": {
+                "poll_start_ns": [
+                  264195802363300,
+                  264195924547900
+                ],
+                "user_ms": 78.125,
+                "kernel_ms": 0.0,
+                "cycles": 165690840
+              },
+              "interior": null
+            }
+          },
+          {
+            "scope": "game_partial",
+            "qpc": [
+              2641924624054,
+              2641924880935
+            ],
+            "wall_ms": 25.6881,
+            "script_location": {
+              "after": "foley_obstacle04",
+              "ms_after": 24959.7054,
+              "before": "foley_obstacle08"
+            },
+            "target_ms": 90800,
+            "partial_receipt": 0
+          },
+          {
+            "scope": "game_partial",
+            "qpc": [
+              2641908769216,
+              2641908975761
+            ],
+            "wall_ms": 20.6545,
+            "script_location": {
+              "after": "foley_obstacle04",
+              "ms_after": 23374.2216,
+              "before": "foley_obstacle08"
+            },
+            "target_ms": 89200,
+            "partial_receipt": 0
+          }
+        ],
+        "game_finish": [
+          {
+            "scope": "game_finish",
+            "qpc": [
+              2641571177949,
+              2641571497279
+            ],
+            "wall_ms": 31.933,
+            "script_location": {
+              "after": "foley_obstacle03",
+              "ms_after": 332.6715,
+              "before": "foley_obstacle04"
+            },
+            "target_ms": 55400,
+            "outer_frame_due_targets_ms": [
+              55400
+            ],
+            "thread_counters": {
+              "enclosing": {
+                "poll_start_ns": [
+                  264156998468100,
+                  264157184205500
+                ],
+                "user_ms": 156.25,
+                "kernel_ms": 15.625,
+                "cycles": 404735240
+              },
+              "interior": null
+            }
+          },
+          {
+            "scope": "game_finish",
+            "qpc": [
+              2641574171584,
+              2641574465126
+            ],
+            "wall_ms": 29.3542,
+            "script_location": {
+              "after": "foley_obstacle03",
+              "ms_after": 632.035,
+              "before": "foley_obstacle04"
+            },
+            "target_ms": 55700,
+            "outer_frame_due_targets_ms": [
+              55700
+            ]
+          },
+          {
+            "scope": "game_finish",
+            "qpc": [
+              2641571687991,
+              2641571954825
+            ],
+            "wall_ms": 26.6834,
+            "script_location": {
+              "after": "foley_obstacle03",
+              "ms_after": 383.6757,
+              "before": "foley_obstacle04"
+            },
+            "target_ms": 55450,
+            "outer_frame_due_targets_ms": [
+              55450
+            ]
+          }
+        ],
+        "frame": [
+          {
+            "scope": "frame",
+            "qpc": [
+              2641571177837,
+              2641571501172
+            ],
+            "wall_ms": 32.3335,
+            "script_location": {
+              "after": "foley_obstacle03",
+              "ms_after": 332.6603,
+              "before": "foley_obstacle04"
+            },
+            "published_entry_exit_ms": [
+              55350,
+              55400
+            ],
+            "outer_frame_due_targets_ms": [
+              55400
+            ],
+            "parts_ms": {
+              "game_open": 0.0,
+              "game_partial": 0.0,
+              "game_finish": 31.933,
+              "incoming_packet": 0.0,
+              "post_full_to_final_mark": 0.3863,
+              "other_server": 0.0142
+            },
+            "enclosed_calls": [
+              {
+                "scope": "game_finish",
+                "qpc": [
+                  2641571177949,
+                  2641571497279
+                ],
+                "wall_ms": 31.933,
+                "script_location": {
+                  "after": "foley_obstacle03",
+                  "ms_after": 332.6715,
+                  "before": "foley_obstacle04"
+                },
+                "target_ms": 55400,
+                "outer_frame_due_targets_ms": [
+                  55400
+                ]
+              }
+            ],
+            "thread_counters": {
+              "enclosing": {
+                "poll_start_ns": [
+                  264156998468100,
+                  264157184205500
+                ],
+                "user_ms": 156.25,
+                "kernel_ms": 15.625,
+                "cycles": 404735240
+              },
+              "interior": null
+            }
+          },
+          {
+            "scope": "frame",
+            "qpc": [
+              2641574171467,
+              2641574475711
+            ],
+            "wall_ms": 30.4244,
+            "script_location": {
+              "after": "foley_obstacle03",
+              "ms_after": 632.0233,
+              "before": "foley_obstacle04"
+            },
+            "published_entry_exit_ms": [
+              55650,
+              55700
+            ],
+            "outer_frame_due_targets_ms": [
+              55700
+            ],
+            "parts_ms": {
+              "game_open": 0.0,
+              "game_partial": 0.0,
+              "game_finish": 29.3542,
+              "incoming_packet": 0.0,
+              "post_full_to_final_mark": 1.0549,
+              "other_server": 0.0153
+            },
+            "enclosed_calls": [
+              {
+                "scope": "game_finish",
+                "qpc": [
+                  2641574171584,
+                  2641574465126
+                ],
+                "wall_ms": 29.3542,
+                "script_location": {
+                  "after": "foley_obstacle03",
+                  "ms_after": 632.035,
+                  "before": "foley_obstacle04"
+                },
+                "target_ms": 55700,
+                "outer_frame_due_targets_ms": [
+                  55700
+                ]
+              }
+            ]
+          },
+          {
+            "scope": "frame",
+            "qpc": [
+              2641571687870,
+              2641571959189
+            ],
+            "wall_ms": 27.1319,
+            "script_location": {
+              "after": "foley_obstacle03",
+              "ms_after": 383.6636,
+              "before": "foley_obstacle04"
+            },
+            "published_entry_exit_ms": [
+              55400,
+              55450
+            ],
+            "outer_frame_due_targets_ms": [
+              55450
+            ],
+            "parts_ms": {
+              "game_open": 0.0,
+              "game_partial": 0.0,
+              "game_finish": 26.6834,
+              "incoming_packet": 0.0,
+              "post_full_to_final_mark": 0.2772,
+              "other_server": 0.1713
+            },
+            "enclosed_calls": [
+              {
+                "scope": "game_finish",
+                "qpc": [
+                  2641571687991,
+                  2641571954825
+                ],
+                "wall_ms": 26.6834,
+                "script_location": {
+                  "after": "foley_obstacle03",
+                  "ms_after": 383.6757,
+                  "before": "foley_obstacle04"
+                },
+                "target_ms": 55450,
+                "outer_frame_due_targets_ms": [
+                  55450
+                ]
+              }
+            ]
+          }
+        ],
+        "incoming_packet": [
+          {
+            "scope": "incoming_packet",
+            "qpc": [
+              2643103103456,
+              2643103273087
+            ],
+            "wall_ms": 16.9631,
+            "script_location": {
+              "after": "Springfield follow-up on foot",
+              "ms_after": 10249.0293,
+              "before": "rack grenade collected on foot"
+            },
+            "com_frame_number": 12207,
+            "thread_counters": {
+              "enclosing": {
+                "poll_start_ns": [
+                  264310221297200,
+                  264310343205200
+                ],
+                "user_ms": 15.625,
+                "kernel_ms": 0.0,
+                "cycles": 129969560
+              },
+              "interior": null
+            }
+          },
+          {
+            "scope": "incoming_packet",
+            "qpc": [
+              2643142097946,
+              2643142258926
+            ],
+            "wall_ms": 16.098,
+            "script_location": {
+              "after": "Springfield follow-up on foot",
+              "ms_after": 14148.4783,
+              "before": "rack grenade collected on foot"
+            },
+            "com_frame_number": 12437
+          },
+          {
+            "scope": "incoming_packet",
+            "qpc": [
+              2643112802900,
+              2643112958601
+            ],
+            "wall_ms": 15.5701,
+            "script_location": {
+              "after": "Springfield follow-up on foot",
+              "ms_after": 11218.9737,
+              "before": "rack grenade collected on foot"
+            },
+            "com_frame_number": 12264
+          }
+        ],
+        "barrier": [
+          {
+            "scope": "barrier",
+            "qpc": [
+              2642272159730,
+              2642272159801
+            ],
+            "wall_ms": 0.0071,
+            "script_location": {
+              "after": "foley_obstacle09",
+              "ms_after": 23773.289,
+              "before": "first M1 confirmed by original script"
+            },
+            "published_entry_exit_ms": [
+              125450,
+              125450
+            ],
+            "thread_counters": {
+              "enclosing": {
+                "poll_start_ns": [
+                  264227103951900,
+                  264227228170600
+                ],
+                "user_ms": 46.875,
+                "kernel_ms": 31.25,
+                "cycles": 179646320
+              },
+              "interior": null
+            }
+          },
+          {
+            "scope": "barrier",
+            "qpc": [
+              2643505569656,
+              2643505569715
+            ],
+            "wall_ms": 0.0059,
+            "script_location": {
+              "after": "physical grenade target 3",
+              "ms_after": 7796.4483,
+              "before": "walked through first aid gate"
+            },
+            "published_entry_exit_ms": [
+              248800,
+              248800
+            ]
+          }
+        ],
+        "post_full_to_final_mark": [
+          {
+            "scope": "post_full_to_final_mark",
+            "qpc": [
+              2641964261852,
+              2641964274482
+            ],
+            "wall_ms": 1.263,
+            "script_location": {
+              "after": "foley_obstacle08",
+              "ms_after": 3867.1182,
+              "before": "foley_obstacle09"
+            },
+            "target_ms": 94700,
+            "outer_frame_due_targets_ms": [
+              94700
+            ],
+            "thread_counters": {
+              "enclosing": {
+                "poll_start_ns": [
+                  264196357204500,
+                  264196482376100
+                ],
+                "user_ms": 62.5,
+                "kernel_ms": 0.0,
+                "cycles": 179250400
+              },
+              "interior": null
+            }
+          },
+          {
+            "scope": "post_full_to_final_mark",
+            "qpc": [
+              2641350159146,
+              2641350170605
+            ],
+            "wall_ms": 1.1459,
+            "script_location": {
+              "after": "foley_move11",
+              "ms_after": 5042.6124,
+              "before": "foley_obstacle03"
+            },
+            "target_ms": 33300,
+            "outer_frame_due_targets_ms": [
+              33300
+            ]
+          },
+          {
+            "scope": "post_full_to_final_mark",
+            "qpc": [
+              2641574465126,
+              2641574475675
+            ],
+            "wall_ms": 1.0549,
+            "script_location": {
+              "after": "foley_obstacle03",
+              "ms_after": 661.3892,
+              "before": "foley_obstacle04"
+            },
+            "target_ms": 55700,
+            "outer_frame_due_targets_ms": [
+              55700
+            ]
+          }
+        ]
+      },
+      "top_tick_service": [
+        {
+          "target_ms": 93200,
+          "qpc": [
+            2641948669424,
+            2641949417197
+          ],
+          "active_ms": 48.1097,
+          "elapsed_ms": 74.7773,
+          "parts_ms": {
+            "game_open": 0.0001,
+            "game_partial": 34.3958,
+            "game_finish": 12.9559,
+            "incoming_packet": 0.4152,
+            "post_full_to_final_mark": 0.3032,
+            "other_server": 0.0395
+          },
+          "script_location": {
+            "after": "foley_obstacle08",
+            "ms_after": 2307.8754,
+            "before": "foley_obstacle09"
+          },
+          "outer_frame_due_targets_ms": [
+            93200
+          ],
+          "game_visits": [
+            {
+              "scope": "game_open",
+              "target_ms": 93200,
+              "qpc": [
+                2641948670224,
+                2641948670225
+              ],
+              "overlap_ms": 0.0001
+            },
+            {
+              "scope": "game_partial",
+              "target_ms": 93200,
+              "qpc": [
+                2641948670226,
+                2641948841493
+              ],
+              "overlap_ms": 17.1267,
+              "partial_receipt": 0
+            },
+            {
+              "scope": "game_partial",
+              "target_ms": 93200,
+              "qpc": [
+                2641948935266,
+                2641948994704
+              ],
+              "overlap_ms": 5.9438,
+              "partial_receipt": 0
+            },
+            {
+              "scope": "game_partial",
+              "target_ms": 93200,
+              "qpc": [
+                2641949084016,
+                2641949197269
+              ],
+              "overlap_ms": 11.3253,
+              "partial_receipt": 0
+            },
+            {
+              "scope": "game_finish",
+              "target_ms": 93200,
+              "qpc": [
+                2641949284606,
+                2641949414165
+              ],
+              "overlap_ms": 12.9559
+            }
+          ],
+          "incoming_packet_calls": 3
+        },
+        {
+          "target_ms": 90800,
+          "qpc": [
+            2641924623174,
+            2641925202185
+          ],
+          "active_ms": 35.3256,
+          "elapsed_ms": 57.9011,
+          "parts_ms": {
+            "game_open": 0.0001,
+            "game_partial": 29.6539,
+            "game_finish": 4.9076,
+            "incoming_packet": 0.4489,
+            "post_full_to_final_mark": 0.2915,
+            "other_server": 0.0236
+          },
+          "script_location": {
+            "after": "foley_obstacle04",
+            "ms_after": 24959.6174,
+            "before": "foley_obstacle08"
+          },
+          "outer_frame_due_targets_ms": [
+            90800
+          ],
+          "game_visits": [
+            {
+              "scope": "game_open",
+              "target_ms": 90800,
+              "qpc": [
+                2641924624052,
+                2641924624053
+              ],
+              "overlap_ms": 0.0001
+            },
+            {
+              "scope": "game_partial",
+              "target_ms": 90800,
+              "qpc": [
+                2641924624054,
+                2641924880935
+              ],
+              "overlap_ms": 25.6881,
+              "partial_receipt": 0
+            },
+            {
+              "scope": "game_partial",
+              "target_ms": 90800,
+              "qpc": [
+                2641924990002,
+                2641925029660
+              ],
+              "overlap_ms": 3.9658,
+              "partial_receipt": 0
+            },
+            {
+              "scope": "game_finish",
+              "target_ms": 90800,
+              "qpc": [
+                2641925150194,
+                2641925199270
+              ],
+              "overlap_ms": 4.9076
+            }
+          ],
+          "incoming_packet_calls": 2
+        },
+        {
+          "target_ms": 94200,
+          "qpc": [
+            2641958768516,
+            2641959156583
+          ],
+          "active_ms": 34.4509,
+          "elapsed_ms": 38.8067,
+          "parts_ms": {
+            "game_open": 0.0002,
+            "game_partial": 29.1717,
+            "game_finish": 4.7558,
+            "incoming_packet": 0.2677,
+            "post_full_to_final_mark": 0.243,
+            "other_server": 0.0125
+          },
+          "script_location": {
+            "after": "foley_obstacle08",
+            "ms_after": 3317.7846,
+            "before": "foley_obstacle09"
+          },
+          "outer_frame_due_targets_ms": [
+            94200
+          ],
+          "game_visits": [
+            {
+              "scope": "game_open",
+              "target_ms": 94200,
+              "qpc": [
+                2641958769080,
+                2641958769082
+              ],
+              "overlap_ms": 0.0002
+            },
+            {
+              "scope": "game_partial",
+              "target_ms": 94200,
+              "qpc": [
+                2641958769083,
+                2641959060800
+              ],
+              "overlap_ms": 29.1717,
+              "partial_receipt": 0
+            },
+            {
+              "scope": "game_finish",
+              "target_ms": 94200,
+              "qpc": [
+                2641959106595,
+                2641959154153
+              ],
+              "overlap_ms": 4.7558
+            }
+          ],
+          "incoming_packet_calls": 1
+        },
+        {
+          "target_ms": 55400,
+          "qpc": [
+            2641571003887,
+            2641571501142
+          ],
+          "active_ms": 32.5572,
+          "elapsed_ms": 49.7255,
+          "parts_ms": {
+            "game_open": 0.001,
+            "game_partial": 0.0,
+            "game_finish": 31.933,
+            "incoming_packet": 0.2198,
+            "post_full_to_final_mark": 0.3863,
+            "other_server": 0.0171
+          },
+          "script_location": {
+            "after": "foley_obstacle03",
+            "ms_after": 315.2653,
+            "before": "foley_obstacle04"
+          },
+          "outer_frame_due_targets_ms": [
+            55400
+          ],
+          "game_visits": [
+            {
+              "scope": "game_open",
+              "target_ms": 55400,
+              "qpc": [
+                2641571005653,
+                2641571005663
+              ],
+              "overlap_ms": 0.001
+            },
+            {
+              "scope": "game_finish",
+              "target_ms": 55400,
+              "qpc": [
+                2641571177949,
+                2641571497279
+              ],
+              "overlap_ms": 31.933
+            }
+          ],
+          "incoming_packet_calls": 1
+        },
+        {
+          "target_ms": 54900,
+          "qpc": [
+            2641565608050,
+            2641566241684
+          ],
+          "active_ms": 32.2448,
+          "elapsed_ms": 63.3634,
+          "parts_ms": {
+            "game_open": 0.0002,
+            "game_partial": 28.7747,
+            "game_finish": 2.3372,
+            "incoming_packet": 0.8779,
+            "post_full_to_final_mark": 0.2201,
+            "other_server": 0.0347
+          },
+          "script_location": {
+            "after": "foley_move11",
+            "ms_after": 26587.5028,
+            "before": "foley_obstacle03"
+          },
+          "outer_frame_due_targets_ms": [
+            54900
+          ],
+          "game_visits": [
+            {
+              "scope": "game_open",
+              "target_ms": 54900,
+              "qpc": [
+                2641565608686,
+                2641565608688
+              ],
+              "overlap_ms": 0.0002
+            },
+            {
+              "scope": "game_partial",
+              "target_ms": 54900,
+              "qpc": [
+                2641565608689,
+                2641565699328
+              ],
+              "overlap_ms": 9.0639,
+              "partial_receipt": 0
+            },
+            {
+              "scope": "game_partial",
+              "target_ms": 54900,
+              "qpc": [
+                2641565798346,
+                2641565951716
+              ],
+              "overlap_ms": 15.337,
+              "partial_receipt": 0
+            },
+            {
+              "scope": "game_partial",
+              "target_ms": 54900,
+              "qpc": [
+                2641566058616,
+                2641566102354
+              ],
+              "overlap_ms": 4.3738,
+              "partial_receipt": 0
+            },
+            {
+              "scope": "game_finish",
+              "target_ms": 54900,
+              "qpc": [
+                2641566216111,
+                2641566239483
+              ],
+              "overlap_ms": 2.3372
+            }
+          ],
+          "incoming_packet_calls": 3
+        }
+      ],
+      "top_swap_intervals": [
+        {
+          "qpc": [
+            2642547273753,
+            2642549037327
+          ],
+          "wall_ms": 176.3574,
+          "parts_ms": {
+            "game_open": 0.0,
+            "game_partial": 0.0,
+            "game_finish": 0.0,
+            "incoming_packet": 0.1751,
+            "post_full_to_final_mark": 0.0,
+            "other_server": 0.0101
+          },
+          "script_location": {
+            "after": "carbine2 from the firing line",
+            "ms_after": 6515.0416,
+            "before": "entered rifle range on foot"
+          },
+          "thread_counters": {
+            "enclosing": {
+              "poll_start_ns": [
+                264254618601700,
+                264254947982400
+              ],
+              "user_ms": 31.25,
+              "kernel_ms": 15.625,
+              "cycles": 180683440
+            },
+            "interior": null
+          }
+        },
+        {
+          "qpc": [
+            2643849566470,
+            2643851235289
+          ],
+          "wall_ms": 166.8819,
+          "parts_ms": {
+            "game_open": 0.0,
+            "game_partial": 0.0,
+            "game_finish": 0.0,
+            "incoming_packet": 0.1876,
+            "post_full_to_final_mark": 0.0,
+            "other_server": 0.0139
+          },
+          "script_location": {
+            "after": "original planting instruction",
+            "ms_after": 14418.2133,
+            "before": "wall accepted charge on foot"
+          },
+          "thread_counters": {
+            "enclosing": {
+              "poll_start_ns": [
+                264384871485400,
+                264385180637200
+              ],
+              "user_ms": 46.875,
+              "kernel_ms": 15.625,
+              "cycles": 125616400
+            },
+            "interior": null
+          }
+        },
+        {
+          "qpc": [
+            2641571171479,
+            2641571681209
+          ],
+          "wall_ms": 50.973,
+          "parts_ms": {
+            "game_open": 0.002,
+            "game_partial": 0.0,
+            "game_finish": 31.933,
+            "incoming_packet": 0.2198,
+            "post_full_to_final_mark": 0.3863,
+            "other_server": 0.0167
+          },
+          "script_location": {
+            "after": "foley_obstacle03",
+            "ms_after": 332.0245,
+            "before": "foley_obstacle04"
+          },
+          "thread_counters": {
+            "enclosing": {
+              "poll_start_ns": [
+                264156998468100,
+                264157184205500
+              ],
+              "user_ms": 156.25,
+              "kernel_ms": 15.625,
+              "cycles": 404735240
+            },
+            "interior": null
+          }
+        }
+      ]
+    }
+  }
+}

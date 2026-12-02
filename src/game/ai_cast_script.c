@@ -410,7 +410,7 @@ void AICast_ScriptParse( cast_state_t *cs ) {
 	int bracketLevel;
 	qboolean buildScript;       //----(SA)	added
 
-	if ( !level.scriptAI ) {
+	if ( !level.scriptAI || !cs ) {
 		return;
 	}
 
@@ -656,6 +656,9 @@ AICast_ScriptEvent
 void AICast_ScriptEvent( struct cast_state_s *cs, char *eventStr, char *params ) {
 	int i, eventNum;
 
+	if ( !cs ) {
+		return;
+	}
 	eventNum = -1;
 
 	// find out which event this is

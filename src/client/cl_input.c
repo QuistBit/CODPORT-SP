@@ -29,6 +29,7 @@ If you have questions concerning this license or the applicable additional terms
 // cl.input.c  -- builds an intended movement command to send to the server
 
 #include "client.h"
+#include "../qcommon/cod1_client_frame_scopes.h"
 
 unsigned frame_msec;
 int old_com_frameTime;
@@ -921,7 +922,11 @@ void CL_SendCmd( void ) {
 	}
 
 	// we create commands even if a demo is playing,
-	CL_CreateNewCommands();
+	{
+	    frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_USERCMD);
+	    CL_CreateNewCommands();
+	    CL_FrameTraceLeave(trace, FRAME_PHASE_USERCMD);
+	}
 
 	// don't send a packet if the last packet was sent too recently
 	if ( !CL_ReadyToSendPacket() ) {

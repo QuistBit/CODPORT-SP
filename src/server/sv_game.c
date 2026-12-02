@@ -29,6 +29,10 @@ If you have questions concerning this license or the applicable additional terms
 // sv_game.c -- interface to the game dll
 
 #include "server.h"
+#include "sv_cod1_local_clock_api.h"
+#include "sv_cod1_shared_api.h"
+#include "../qcommon/cod1_shared_dobj.h"
+#include "sv_cod1_model_configstring_r50.h"
 
 #include "../qcommon/vm_local.h"
 #include "sv_cod1_navigation_owner.inc"
@@ -467,6 +471,9 @@ int SV_GameSystemCalls( int *args ) {
 		return SV_Cod1SpatialActorContents(VMA(1));
 	case G_COD1_SPATIAL_SCENE_RESET:
 		return SV_Cod1SpatialSceneReset(VMA(1));
+    case G_C1SP_PUT:
+        if (!gvm || !gvm->dllHandle || !gvm->entryPoint) return 0;
+        return C1SP_ServerPut(VMA(1), args[2] ? VMA(2) : NULL);
 	case G_COD1_DOBJ_BUILD:
 		return SV_Cod1DObjBuild(VMA(1), VMA(2));
 	case G_COD1_DOBJ_FREE:
@@ -506,6 +513,10 @@ int SV_GameSystemCalls( int *args ) {
 	case G_GET_CONFIGSTRING:
 		SV_GetConfigstring( args[1], VMA( 2 ), args[3] );
 		return 0;
+	case G_COD1_FIND_MODEL_CONFIGSTRING_R50:
+		/* Native-only, callback-free read of the same model prefix. */
+		if(!gvm||!gvm->dllHandle||!gvm->entryPoint||currentVM!=gvm)return -1;
+		return C1R50_FindModelConfigstring(sv.configstrings+CS_MODELS,MAX_MODELS,VMA(1));
 	case G_SET_USERINFO:
 		SV_SetUserinfo( args[1], VMA( 2 ) );
 		return 0;
@@ -1021,13 +1032,19 @@ void SV_ShutdownGameProgs( void ) {
 		SV_FinishFrameSlice();
 	}
 	SV_ResetFrameSlices();
+	SV_LocalClockReset();
+	if ( gvm ) {
+		SV_Cod1LocalizedEndGameModule();
+		VM_Call( gvm, GAME_SHUTDOWN, qfalse );
+	}
+	// A failed setup or a changed bot_enable can outlive the GAME shutdown hook.
+	if ( BotLibNeedsShutdown() ) {
+		SV_BotLibShutdown();
+	}
+	SV_Cod1PrecacheClearScene();
 	if ( !gvm ) {
-		SV_Cod1PrecacheClearScene();
 		return;
 	}
-	SV_Cod1LocalizedEndGameModule();
-	VM_Call( gvm, GAME_SHUTDOWN, qfalse );
-	SV_Cod1PrecacheClearScene();
 	SV_ClearGameEntityReferences();
 	VM_Free( gvm );
 	gvm = NULL;
@@ -1076,8 +1093,15 @@ static void SV_InitGameVM( qboolean restart ) {
 	SV_Cod1AmbientBeginGameModule();
 	SV_Cod1LocalizedBeginGameModule();
 	sv_cod1EntityParseInit=1;sv_cod1EntityParseRewound=0;
-	VM_Call( gvm, GAME_INIT, svs.time, Com_Milliseconds(), restart );
+	// A fast restart can follow a native campaign that never opened BotLib.
+	VM_Call( gvm, GAME_INIT, svs.time, Com_Milliseconds(), restart, restart && !BotLibIsSetup() );
 	sv_cod1EntityParseInit=0;
+	SV_SetXAnimPublishSupport( gvm->dllHandle && gvm->entryPoint &&
+        Cvar_VariableIntegerValue("g_cod1NativeAnimTree") &&
+        VM_Call(gvm,GAME_COD1_XANIM_PUBLISH,0,0)==COD1_XANIM_PUBLISH_API );
+	SV_SetSharedDObjSupport( gvm->dllHandle && gvm->entryPoint &&
+        Cvar_VariableIntegerValue("g_cod1NativeAnimTree") &&
+        (uint32_t)VM_Call(gvm,GAME_COD1_XANIM_PUBLISH,0,(int)C1SP_ABI)==C1SP_ABI );
 	SV_SetFrameSliceSupport( gvm->dllHandle && gvm->entryPoint &&
 		VM_Call( gvm, GAME_FRAME_SLICE_API ) == COD1_FRAME_SLICE_API );
 
@@ -1102,6 +1126,7 @@ void SV_RestartGameProgs( void ) {
 	}
 	SV_Cod1LocalizedEndGameModule();
 	SV_ResetFrameSlices();
+	SV_LocalClockReset();
 	VM_Call( gvm, GAME_SHUTDOWN, qtrue );
 	SV_ClearGameEntityReferences();
 
@@ -1156,6 +1181,7 @@ qboolean SV_GameCommand( void ) {
 		return qfalse;
 	}
 
+	SV_FinishFrameSlice();
 	return VM_Call( gvm, GAME_CONSOLE_COMMAND );
 }
 

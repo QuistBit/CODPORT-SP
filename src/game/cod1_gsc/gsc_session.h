@@ -424,6 +424,7 @@ int gsc_session_destroy(GscSession *, char *error, size_t size);
  * stage. Selectors remain closed while the program exists. */
 int gsc_session_prepare_program(GscSession *,const char *,int,uint64_t *,char *,size_t);
 int gsc_session_prepare_runtime(GscSession *,uint64_t,char *,size_t);
+int gsc_session_select_stack_vm(GscSession *,uint64_t,char *,size_t);
 void gsc_session_bind_readonly_context(GscSession *, uint64_t, const GscEntityHost *,
     const GscReadOnlyContext *);
 int gsc_session_load(GscSession *, const char *path, int bootstrap_ready,
@@ -776,6 +777,8 @@ int gsc_session_select_r228_training_opening(GscSession *,char *,size_t);
 int gsc_session_select_r225_training_followup(GscSession *,char *,size_t);
 int gsc_session_initial_stop_main(GscSession*,uint64_t,const GscEntityExecutionCertificate*,char*,size_t);
 int gsc_session_locomotion_main(GscSession*,uint64_t,const GscEntityExecutionCertificate*,int,char*,size_t);
+typedef struct { int ok; char error[GSC_SESSION_ERROR_CAP]; } GscLocomotionMainResult;
+GscLocomotionMainResult gsc_session_owned_locomotion_main(GscSession*,uint64_t,GscEntityExecutionCertificate,int);
 int gsc_session_course_anim_entry(GscSession *,uint64_t,const GscEntityExecutionCertificate *,int,char *,size_t);
 int gsc_session_training_appearance(GscSession*,uint64_t,const GscEntityRef*,int,GscTrainingAppearance*);
 int gsc_session_select_map_actor_goal(GscSession*,char*,size_t);

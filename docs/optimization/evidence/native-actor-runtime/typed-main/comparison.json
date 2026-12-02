@@ -1,0 +1,799 @@
+{
+  "public_equal": 26,
+  "typed_equal": 22,
+  "callback_key": {
+    "m": "map.current",
+    "c": "actor certificate.current",
+    "v": "allocator.validate",
+    "s": "select",
+    "a": "animation step",
+    "0": "prepare replacement",
+    "1": "commit replacement",
+    "i": "enter recursive Session call",
+    "r": "recursive Session returned"
+  },
+  "cases": [
+    {
+      "vm": "classic",
+      "scenario": "retain_waiter",
+      "result": "equal",
+      "baseline": {
+        "ok": "1",
+        "session_state": "3",
+        "selected": "1",
+        "last_frame": "8",
+        "task_serial": "6",
+        "receipt": "7",
+        "references": "1",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "",
+        "callbacks": "mcmvmmvmcmvmsmvmmvmmvmcmvmm"
+      },
+      "typed": {
+        "ok": "1",
+        "session_state": "3",
+        "selected": "1",
+        "last_frame": "8",
+        "task_serial": "6",
+        "receipt": "7",
+        "references": "1",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "",
+        "callbacks": "mcmvmmvmcmvmsmvmmvmmvmcmvmm"
+      }
+    },
+    {
+      "vm": "classic",
+      "scenario": "retain_sleeper",
+      "result": "equal",
+      "baseline": {
+        "ok": "1",
+        "session_state": "3",
+        "selected": "1",
+        "last_frame": "8",
+        "task_serial": "6",
+        "receipt": "7",
+        "references": "1",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "",
+        "callbacks": "mcmvmmvmcmvmsmvmmvmmvmcmvmm"
+      },
+      "typed": {
+        "ok": "1",
+        "session_state": "3",
+        "selected": "1",
+        "last_frame": "8",
+        "task_serial": "6",
+        "receipt": "7",
+        "references": "1",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "",
+        "callbacks": "mcmvmmvmcmvmsmvmmvmmvmcmvmm"
+      }
+    },
+    {
+      "vm": "classic",
+      "scenario": "stale_input",
+      "result": "equal",
+      "baseline": {
+        "ok": "0",
+        "session_state": "3",
+        "selected": "0",
+        "last_frame": "0",
+        "task_serial": "6",
+        "receipt": "7",
+        "references": "1",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "locomotion MAIN lacks live actor, map or animation root",
+        "callbacks": "mc"
+      },
+      "typed": {
+        "ok": "0",
+        "session_state": "3",
+        "selected": "0",
+        "last_frame": "0",
+        "task_serial": "6",
+        "receipt": "7",
+        "references": "1",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "locomotion MAIN lacks live actor, map or animation root",
+        "callbacks": "mc"
+      }
+    },
+    {
+      "vm": "classic",
+      "scenario": "borrowed_actor_mutated",
+      "result": "equal",
+      "baseline": {
+        "ok": "0",
+        "session_state": "3",
+        "selected": "0",
+        "last_frame": "0",
+        "task_serial": "6",
+        "receipt": "7",
+        "references": "1",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "locomotion MAIN lacks live actor, map or animation root",
+        "callbacks": "mc"
+      },
+      "typed": {
+        "ok": "0",
+        "session_state": "3",
+        "selected": "0",
+        "last_frame": "0",
+        "task_serial": "6",
+        "receipt": "7",
+        "references": "1",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "locomotion MAIN lacks live actor, map or animation root",
+        "callbacks": "mc"
+      }
+    },
+    {
+      "vm": "classic",
+      "scenario": "map_replaced",
+      "result": "equal",
+      "baseline": {
+        "ok": "0",
+        "session_state": "5",
+        "selected": "1",
+        "last_frame": "0",
+        "task_serial": "0",
+        "receipt": "0",
+        "references": "0",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "GSC execution failed",
+        "callbacks": "mcmvmmvmcmvmsmvmmvm"
+      },
+      "typed": {
+        "ok": "0",
+        "session_state": "5",
+        "selected": "1",
+        "last_frame": "0",
+        "task_serial": "0",
+        "receipt": "0",
+        "references": "0",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "GSC execution failed",
+        "callbacks": "mcmvmmvmcmvmsmvmmvm"
+      }
+    },
+    {
+      "vm": "classic",
+      "scenario": "actor_reused",
+      "result": "equal",
+      "baseline": {
+        "ok": "0",
+        "session_state": "5",
+        "selected": "1",
+        "last_frame": "0",
+        "task_serial": "0",
+        "receipt": "0",
+        "references": "0",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "GSC execution failed",
+        "callbacks": "mcmvmmvmcmvmsmvmmv"
+      },
+      "typed": {
+        "ok": "0",
+        "session_state": "5",
+        "selected": "1",
+        "last_frame": "0",
+        "task_serial": "0",
+        "receipt": "0",
+        "references": "0",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "GSC execution failed",
+        "callbacks": "mcmvmmvmcmvmsmvmmv"
+      }
+    },
+    {
+      "vm": "classic",
+      "scenario": "reentrant_session",
+      "result": "equal",
+      "baseline": {
+        "ok": "0",
+        "session_state": "5",
+        "selected": "1",
+        "last_frame": "0",
+        "task_serial": "0",
+        "receipt": "0",
+        "references": "0",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "reentrant adapter operation",
+        "callbacks": "mcmvmmvmcmvmsmvmirmvmmvmcmvm"
+      },
+      "typed": {
+        "ok": "0",
+        "session_state": "5",
+        "selected": "1",
+        "last_frame": "0",
+        "task_serial": "0",
+        "receipt": "0",
+        "references": "0",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "reentrant adapter operation",
+        "callbacks": "mcmvmmvmcmvmsmvmirmvmmvmcmvm"
+      }
+    },
+    {
+      "vm": "classic",
+      "scenario": "replace_without_release",
+      "result": "equal",
+      "baseline": {
+        "ok": "0",
+        "session_state": "5",
+        "selected": "1",
+        "last_frame": "0",
+        "task_serial": "0",
+        "receipt": "0",
+        "references": "0",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "GSC execution failed",
+        "callbacks": "mcmvmmvmcmvmsmvmmvm"
+      },
+      "typed": {
+        "ok": "0",
+        "session_state": "5",
+        "selected": "1",
+        "last_frame": "0",
+        "task_serial": "0",
+        "receipt": "0",
+        "references": "0",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "GSC execution failed",
+        "callbacks": "mcmvmmvmcmvmsmvmmvm"
+      }
+    },
+    {
+      "vm": "classic",
+      "scenario": "external_range_mutated",
+      "result": "pointer-only external alias",
+      "baseline": {
+        "ok": "0",
+        "session_state": "5",
+        "selected": "1",
+        "last_frame": "0",
+        "task_serial": "0",
+        "receipt": "0",
+        "references": "0",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "locomotion MAIN resources retired",
+        "callbacks": "mcmvmmvmcmvmsmvmmvmmvmcmvmm"
+      },
+      "typed": null
+    },
+    {
+      "vm": "classic",
+      "scenario": "map_replaced_in_last_callback",
+      "result": "typed retired the late-replaced map",
+      "baseline": {
+        "ok": "1",
+        "session_state": "3",
+        "selected": "1",
+        "last_frame": "8",
+        "task_serial": "6",
+        "receipt": "7",
+        "references": "1",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "",
+        "callbacks": "mcmvmmvmcmvmsmvmmvmmvmcmvmm"
+      },
+      "typed": {
+        "ok": "0",
+        "session_state": "5",
+        "selected": "1",
+        "last_frame": "0",
+        "task_serial": "0",
+        "receipt": "0",
+        "references": "0",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "GSC execution failed",
+        "callbacks": "mcmvmmvmcmvmsmvmmvmmvmcmvm"
+      }
+    },
+    {
+      "vm": "classic",
+      "scenario": "replace",
+      "result": "equal",
+      "baseline": {
+        "ok": "1",
+        "session_state": "3",
+        "selected": "1",
+        "last_frame": "8",
+        "task_serial": "7",
+        "receipt": "8",
+        "references": "1",
+        "old_owner_releases": "1",
+        "animation_steps": "1",
+        "error": "",
+        "callbacks": "mcmvmmvmcmvmsmvm0mvmcmvmmvm1mvmcmvmmvmmvmmvmcvmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmccmvmamvmmvmccmvmmvmcmvmm"
+      },
+      "typed": {
+        "ok": "1",
+        "session_state": "3",
+        "selected": "1",
+        "last_frame": "8",
+        "task_serial": "7",
+        "receipt": "8",
+        "references": "1",
+        "old_owner_releases": "1",
+        "animation_steps": "1",
+        "error": "",
+        "callbacks": "mcmvmmvmcmvmsmvm0mvmcmvmmvm1mvmcmvmmvmmvmmvmcvmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmccmvmamvmmvmccmvmmvmcmvmm"
+      }
+    },
+    {
+      "vm": "classic",
+      "scenario": "retire_after_replace",
+      "result": "equal",
+      "baseline": {
+        "ok": "0",
+        "session_state": "5",
+        "selected": "1",
+        "last_frame": "0",
+        "task_serial": "0",
+        "receipt": "0",
+        "references": "0",
+        "old_owner_releases": "1",
+        "animation_steps": "1",
+        "error": "line 0: actor-script phase6 continuation refused",
+        "callbacks": "mcmvmmvmcmvmsmvm0mvmcmvmmvm1mvmcmvmmvmmvmmvmcvmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmccmvmamvmmv"
+      },
+      "typed": {
+        "ok": "0",
+        "session_state": "5",
+        "selected": "1",
+        "last_frame": "0",
+        "task_serial": "0",
+        "receipt": "0",
+        "references": "0",
+        "old_owner_releases": "1",
+        "animation_steps": "1",
+        "error": "line 0: actor-script phase6 continuation refused",
+        "callbacks": "mcmvmmvmcmvmsmvm0mvmcmvmmvm1mvmcmvmmvmmvmmvmcvmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmccmvmamvmmv"
+      }
+    },
+    {
+      "vm": "classic",
+      "scenario": "first_entry",
+      "result": "equal",
+      "baseline": {
+        "ok": "1",
+        "session_state": "3",
+        "selected": "1",
+        "last_frame": "8",
+        "task_serial": "7",
+        "receipt": "8",
+        "references": "1",
+        "old_owner_releases": "0",
+        "animation_steps": "1",
+        "error": "",
+        "callbacks": "mcmvmsmvmmvmcvmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmccmvmamvmmvmccmvmmvmcmvmm"
+      },
+      "typed": {
+        "ok": "1",
+        "session_state": "3",
+        "selected": "1",
+        "last_frame": "8",
+        "task_serial": "7",
+        "receipt": "8",
+        "references": "1",
+        "old_owner_releases": "0",
+        "animation_steps": "1",
+        "error": "",
+        "callbacks": "mcmvmsmvmmvmcvmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmcmmcmmcvmmcmmcmmcmmcvmmcmmcmmccmvmamvmmvmccmvmmvmcmvmm"
+      }
+    },
+    {
+      "vm": "stack",
+      "scenario": "retain_waiter",
+      "result": "equal",
+      "baseline": {
+        "ok": "1",
+        "session_state": "3",
+        "selected": "1",
+        "last_frame": "8",
+        "task_serial": "6",
+        "receipt": "7",
+        "references": "1",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "",
+        "callbacks": "mcmvmmvmcmvmsmvmmvmmvmcmvmm"
+      },
+      "typed": {
+        "ok": "1",
+        "session_state": "3",
+        "selected": "1",
+        "last_frame": "8",
+        "task_serial": "6",
+        "receipt": "7",
+        "references": "1",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "",
+        "callbacks": "mcmvmmvmcmvmsmvmmvmmvmcmvmm"
+      }
+    },
+    {
+      "vm": "stack",
+      "scenario": "retain_sleeper",
+      "result": "equal",
+      "baseline": {
+        "ok": "1",
+        "session_state": "3",
+        "selected": "1",
+        "last_frame": "8",
+        "task_serial": "6",
+        "receipt": "7",
+        "references": "1",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "",
+        "callbacks": "mcmvmmvmcmvmsmvmmvmmvmcmvmm"
+      },
+      "typed": {
+        "ok": "1",
+        "session_state": "3",
+        "selected": "1",
+        "last_frame": "8",
+        "task_serial": "6",
+        "receipt": "7",
+        "references": "1",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "",
+        "callbacks": "mcmvmmvmcmvmsmvmmvmmvmcmvmm"
+      }
+    },
+    {
+      "vm": "stack",
+      "scenario": "stale_input",
+      "result": "equal",
+      "baseline": {
+        "ok": "0",
+        "session_state": "3",
+        "selected": "0",
+        "last_frame": "0",
+        "task_serial": "6",
+        "receipt": "7",
+        "references": "1",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "locomotion MAIN lacks live actor, map or animation root",
+        "callbacks": "mc"
+      },
+      "typed": {
+        "ok": "0",
+        "session_state": "3",
+        "selected": "0",
+        "last_frame": "0",
+        "task_serial": "6",
+        "receipt": "7",
+        "references": "1",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "locomotion MAIN lacks live actor, map or animation root",
+        "callbacks": "mc"
+      }
+    },
+    {
+      "vm": "stack",
+      "scenario": "borrowed_actor_mutated",
+      "result": "equal",
+      "baseline": {
+        "ok": "0",
+        "session_state": "3",
+        "selected": "0",
+        "last_frame": "0",
+        "task_serial": "6",
+        "receipt": "7",
+        "references": "1",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "locomotion MAIN lacks live actor, map or animation root",
+        "callbacks": "mc"
+      },
+      "typed": {
+        "ok": "0",
+        "session_state": "3",
+        "selected": "0",
+        "last_frame": "0",
+        "task_serial": "6",
+        "receipt": "7",
+        "references": "1",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "locomotion MAIN lacks live actor, map or animation root",
+        "callbacks": "mc"
+      }
+    },
+    {
+      "vm": "stack",
+      "scenario": "map_replaced",
+      "result": "equal",
+      "baseline": {
+        "ok": "0",
+        "session_state": "5",
+        "selected": "1",
+        "last_frame": "0",
+        "task_serial": "0",
+        "receipt": "0",
+        "references": "0",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "GSC execution failed",
+        "callbacks": "mcmvmmvmcmvmsmvmmvm"
+      },
+      "typed": {
+        "ok": "0",
+        "session_state": "5",
+        "selected": "1",
+        "last_frame": "0",
+        "task_serial": "0",
+        "receipt": "0",
+        "references": "0",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "GSC execution failed",
+        "callbacks": "mcmvmmvmcmvmsmvmmvm"
+      }
+    },
+    {
+      "vm": "stack",
+      "scenario": "actor_reused",
+      "result": "equal",
+      "baseline": {
+        "ok": "0",
+        "session_state": "5",
+        "selected": "1",
+        "last_frame": "0",
+        "task_serial": "0",
+        "receipt": "0",
+        "references": "0",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "GSC execution failed",
+        "callbacks": "mcmvmmvmcmvmsmvmmv"
+      },
+      "typed": {
+        "ok": "0",
+        "session_state": "5",
+        "selected": "1",
+        "last_frame": "0",
+        "task_serial": "0",
+        "receipt": "0",
+        "references": "0",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "GSC execution failed",
+        "callbacks": "mcmvmmvmcmvmsmvmmv"
+      }
+    },
+    {
+      "vm": "stack",
+      "scenario": "reentrant_session",
+      "result": "equal",
+      "baseline": {
+        "ok": "0",
+        "session_state": "5",
+        "selected": "1",
+        "last_frame": "0",
+        "task_serial": "0",
+        "receipt": "0",
+        "references": "0",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "reentrant adapter operation",
+        "callbacks": "mcmvmmvmcmvmsmvmirmvmmvmcmvm"
+      },
+      "typed": {
+        "ok": "0",
+        "session_state": "5",
+        "selected": "1",
+        "last_frame": "0",
+        "task_serial": "0",
+        "receipt": "0",
+        "references": "0",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "reentrant adapter operation",
+        "callbacks": "mcmvmmvmcmvmsmvmirmvmmvmcmvm"
+      }
+    },
+    {
+      "vm": "stack",
+      "scenario": "replace_without_release",
+      "result": "equal",
+      "baseline": {
+        "ok": "0",
+        "session_state": "5",
+        "selected": "1",
+        "last_frame": "0",
+        "task_serial": "0",
+        "receipt": "0",
+        "references": "0",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "GSC execution failed",
+        "callbacks": "mcmvmmvmcmvmsmvmmvm"
+      },
+      "typed": {
+        "ok": "0",
+        "session_state": "5",
+        "selected": "1",
+        "last_frame": "0",
+        "task_serial": "0",
+        "receipt": "0",
+        "references": "0",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "GSC execution failed",
+        "callbacks": "mcmvmmvmcmvmsmvmmvm"
+      }
+    },
+    {
+      "vm": "stack",
+      "scenario": "external_range_mutated",
+      "result": "pointer-only external alias",
+      "baseline": {
+        "ok": "0",
+        "session_state": "5",
+        "selected": "1",
+        "last_frame": "0",
+        "task_serial": "0",
+        "receipt": "0",
+        "references": "0",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "locomotion MAIN resources retired",
+        "callbacks": "mcmvmmvmcmvmsmvmmvmmvmcmvmm"
+      },
+      "typed": null
+    },
+    {
+      "vm": "stack",
+      "scenario": "map_replaced_in_last_callback",
+      "result": "typed retired the late-replaced map",
+      "baseline": {
+        "ok": "1",
+        "session_state": "3",
+        "selected": "1",
+        "last_frame": "8",
+        "task_serial": "6",
+        "receipt": "7",
+        "references": "1",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "",
+        "callbacks": "mcmvmmvmcmvmsmvmmvmmvmcmvmm"
+      },
+      "typed": {
+        "ok": "0",
+        "session_state": "5",
+        "selected": "1",
+        "last_frame": "0",
+        "task_serial": "0",
+        "receipt": "0",
+        "references": "0",
+        "old_owner_releases": "0",
+        "animation_steps": "0",
+        "error": "GSC execution failed",
+        "callbacks": "mcmvmmvmcmvmsmvmmvmmvmcmvm"
+      }
+    },
+    {
+      "vm": "stack",
+      "scenario": "replace",
+      "result": "equal",
+      "baseline": {
+        "ok": "1",
+        "session_state": "3",
+        "selected": "1",
+        "last_frame": "8",
+        "task_serial": "7",
+        "receipt": "8",
+        "references": "1",
+        "old_owner_releases": "1",
+        "animation_steps": "1",
+        "error": "",
+        "callbacks": "mcmvmmvmcmvmsmvm0mvmcmvmmvm1mvmcmvmmvmmvmmvmcvmmccmvmamvmmvmccmvmmvmcmvmm"
+      },
+      "typed": {
+        "ok": "1",
+        "session_state": "3",
+        "selected": "1",
+        "last_frame": "8",
+        "task_serial": "7",
+        "receipt": "8",
+        "references": "1",
+        "old_owner_releases": "1",
+        "animation_steps": "1",
+        "error": "",
+        "callbacks": "mcmvmmvmcmvmsmvm0mvmcmvmmvm1mvmcmvmmvmmvmmvmcvmmccmvmamvmmvmccmvmmvmcmvmm"
+      }
+    },
+    {
+      "vm": "stack",
+      "scenario": "retire_after_replace",
+      "result": "equal",
+      "baseline": {
+        "ok": "0",
+        "session_state": "5",
+        "selected": "1",
+        "last_frame": "0",
+        "task_serial": "0",
+        "receipt": "0",
+        "references": "0",
+        "old_owner_releases": "1",
+        "animation_steps": "1",
+        "error": "line 0: actor-script phase6 continuation refused",
+        "callbacks": "mcmvmmvmcmvmsmvm0mvmcmvmmvm1mvmcmvmmvmmvmmvmcvmmccmvmamvmmv"
+      },
+      "typed": {
+        "ok": "0",
+        "session_state": "5",
+        "selected": "1",
+        "last_frame": "0",
+        "task_serial": "0",
+        "receipt": "0",
+        "references": "0",
+        "old_owner_releases": "1",
+        "animation_steps": "1",
+        "error": "line 0: actor-script phase6 continuation refused",
+        "callbacks": "mcmvmmvmcmvmsmvm0mvmcmvmmvm1mvmcmvmmvmmvmmvmcvmmccmvmamvmmv"
+      }
+    },
+    {
+      "vm": "stack",
+      "scenario": "first_entry",
+      "result": "equal",
+      "baseline": {
+        "ok": "1",
+        "session_state": "3",
+        "selected": "1",
+        "last_frame": "8",
+        "task_serial": "7",
+        "receipt": "8",
+        "references": "1",
+        "old_owner_releases": "0",
+        "animation_steps": "1",
+        "error": "",
+        "callbacks": "mcmvmsmvmmvmcvmmccmvmamvmmvmccmvmmvmcmvmm"
+      },
+      "typed": {
+        "ok": "1",
+        "session_state": "3",
+        "selected": "1",
+        "last_frame": "8",
+        "task_serial": "7",
+        "receipt": "8",
+        "references": "1",
+        "old_owner_releases": "0",
+        "animation_steps": "1",
+        "error": "",
+        "callbacks": "mcmvmsmvmmvmcvmmccmvmamvmmvmccmvmmvmcmvmm"
+      }
+    }
+  ]
+}

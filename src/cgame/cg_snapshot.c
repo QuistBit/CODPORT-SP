@@ -32,6 +32,7 @@ If you have questions concerning this license or the applicable additional terms
 
 
 #include "cg_local.h"
+#include "../qcommon/cod1_shared_dobj.h"
 
 
 
@@ -149,6 +150,7 @@ void CG_SetInitialSnapshot( snapshot_t *snap ) {
 	CG_BuildSolidList();
 
 	CG_ExecuteNewServerCommands( snap->serverCommandSequence );
+    if (cg.snap != snap) return;
 
 #if defined(COD1_DIRECT_FOG_WIP) && COD1_DIRECT_FOG_WIP
 	/* CG_Init already loaded the world, which resets renderer fog. Process
@@ -236,8 +238,10 @@ static void CG_TransitionSnapshot( void ) {
 		CG_Error( "CG_TransitionSnapshot: NULL cg.nextSnap" );
 	}
 
-	// execute any server string commands before transitioning entities
-	CG_ExecuteNewServerCommands( cg.nextSnap->serverCommandSequence );
+	/* SP consumed this snapshot's reliable sequence when it became next. */
+	if ( cgs.gametype != GT_SINGLE_PLAYER ) {
+		CG_ExecuteNewServerCommands( cg.nextSnap->serverCommandSequence );
+	}
 
 	// if we had a map_restart, set everthing with initial
 
@@ -294,12 +298,22 @@ CG_SetNextSnap
 A new snapshot has just been read in from the client system.
 ===================
 */
-static void CG_SetNextSnap( snapshot_t *snap ) {
+static qboolean CG_SetNextSnap( snapshot_t *snap ) {
+	snapshot_t *previous = cg.snap;
+    int received = cgs.processedSnapshotNum;
 	int num;
 	entityState_t       *es;
 	centity_t           *cent;
 
 	cg.nextSnap = snap;
+	/* SP CGAME 300221CD..300221E7 dispatches the accepted snapshot's
+	 * reliable commands before testing its interpolation time. */
+	if ( cgs.gametype == GT_SINGLE_PLAYER ) {
+		CG_ExecuteNewServerCommands( snap->serverCommandSequence );
+		if ( cg.snap != previous || cg.nextSnap != snap || cgs.processedSnapshotNum != received ) {
+			return qfalse;
+		}
+	}
 
 	BG_PlayerStateToEntityState( &snap->ps, &cg_entities[ snap->ps.clientNum ].nextState, qfalse );
 	cg_entities[ cg.snap->ps.clientNum ].interpolate = qtrue;
@@ -341,6 +355,7 @@ static void CG_SetNextSnap( snapshot_t *snap ) {
 
 	// sort out solid entities
 	CG_BuildSolidList();
+	return qtrue;
 }
 
 
@@ -374,6 +389,15 @@ static snapshot_t *CG_ReadNextSnapshot( void ) {
 		// try to read the snapshot from the client system
 		cgs.processedSnapshotNum++;
 		r = trap_GetSnapshot( cgs.processedSnapshotNum, dest );
+        {
+            unsigned side=(unsigned)(dest-cg.activeSnapshots);
+            cg.sharedDObjSnapshot[side].message=cgs.processedSnapshotNum;
+            cg.sharedDObjSnapshot[side].session=0;
+            if(r && cg.sharedDObjHost && cg_sharedDObj.integer && cg_sharedDObjCompare.integer){
+                trap_C1SP_Stamp(cgs.processedSnapshotNum,dest->serverTime,&cg.sharedDObjSnapshot[side].session);
+                CGSP_Receive(dest,(int)side);
+            }
+        }
 
 		// FIXME: why would trap_GetSnapshot return a snapshot with the same server time
 		if ( cg.snap && r && dest->serverTime == cg.snap->serverTime ) {
@@ -396,6 +420,7 @@ static snapshot_t *CG_ReadNextSnapshot( void ) {
 				int i;
 				centity_t backupCent;
 				CG_SetInitialSnapshot( dest );
+                if (cg.snap != dest) return NULL;
 				cg.nextFrameTeleport = qtrue;
 				cg.damageTime = 0;
 				cg.duckTime = -1;
@@ -464,7 +489,7 @@ of an interpolating one)
 
 ============
 */
-void CG_ProcessSnapshots( void ) {
+qboolean CG_ProcessSnapshots( void ) {
 	snapshot_t      *snap;
 	int n;
 
@@ -485,13 +510,14 @@ void CG_ProcessSnapshots( void ) {
 		snap = CG_ReadNextSnapshot();
 		if ( !snap ) {
 			// we can't continue until we get a snapshot
-			return;
+			return qfalse;
 		}
 
 		// set our weapon selection to what
 		// the playerstate is currently using
 		if ( !( snap->snapFlags & SNAPFLAG_NOT_ACTIVE ) ) {
 			CG_SetInitialSnapshot( snap );
+            if (cg.snap != snap) return qfalse;
 		}
 	}
 
@@ -506,10 +532,13 @@ void CG_ProcessSnapshots( void ) {
 			// if we still don't have a nextframe, we will just have to
 			// extrapolate
 			if ( !snap ) {
+                if (!cg.snap) return qfalse;
 				break;
 			}
 
-			CG_SetNextSnap( snap );
+			if ( !CG_SetNextSnap( snap ) ) {
+				return qfalse;
+			}
 
 			// if time went backwards, we have a level restart
 			if ( cg.nextSnap->serverTime < cg.snap->serverTime ) {
@@ -537,5 +566,5 @@ void CG_ProcessSnapshots( void ) {
 	if ( cg.nextSnap != NULL && cg.nextSnap->serverTime <= cg.time ) {
 		CG_Error( "CG_ProcessSnapshots: cg.nextSnap->serverTime <= cg.time" );
 	}
-
+	return qtrue;
 }

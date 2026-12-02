@@ -28,6 +28,8 @@ If you have questions concerning this license or the applicable additional terms
 
 
 #include "server.h"
+#include "sv_cod1_local_clock_api.h"
+#include "sv_cod1_shared_api.h"
 #include "../qcommon/cod1_client_trace_r241.h"
 #include <stdint.h>
 
@@ -823,80 +825,107 @@ Player movement occurs as a result of packet events, which
 happen before SV_Frame is called
 ==================
 */
+#include "sv_tick_profile.inc"
+#include "../qcommon/cod1_shared_dobj.h"
+#include "sv_cod1_client_clock.h"
+
 cvar_t *sv_frameSmoothing;
-static struct {
-	qboolean supported;
-	qboolean running;
-	int pendingStep;
-	int elapsedGameMsec;
-	unsigned started, yielded, finished;
-} svFrameSlice;
-/* Retain wall time across an early CGame/lifecycle barrier until the owner
- * Com_Frame has attributed it, even if that barrier replaced the game VM. */
-static int svFrameSliceDrainMsec;
+cvar_t *sv_c1SharedDObj;
+static svC1ClientClock_t svC1Clock;
+static qboolean svC1DrawAllowed;
+static qboolean svC1Supported;
+static qboolean svXAnimPublish, svXAnimNeedsPublish;
 
-int SV_FrameSliceDrainMsec( void ) {
-	return svFrameSliceDrainMsec;
+void SV_SetSharedDObjSupport(qboolean supported) {
+    svC1Supported = supported;
 }
 
-qboolean SV_FrameSlicePending( void ) {
-	return svFrameSlice.pendingStep != 0;
+int SV_C1SP_RenderMsec(int inputMsec, int clientFrame) {
+    return SV_C1ClockDraw(&svC1Clock, inputMsec, clientFrame, svC1DrawAllowed && svXAnimPublish && svC1Supported &&
+        sv_c1SharedDObj && sv_c1SharedDObj->integer && sv.state == SS_GAME && !sv.restarting &&
+        svs.clients && svs.clients[0].state == CS_ACTIVE && svs.clients[0].netchan.remoteAddress.type == NA_LOOPBACK);
 }
 
-void SV_SetFrameSliceSupport( qboolean supported ) {
-	svFrameSlice.supported = supported;
+void SV_C1SP_ResetDraw(void) {
+    memset(&svC1Clock, 0, sizeof(svC1Clock));
+    svC1DrawAllowed = qfalse;
 }
+
+void SV_SetXAnimPublishSupport( qboolean supported ) {
+    svXAnimPublish = supported;
+    svXAnimNeedsPublish = qfalse;
+}
+#include "sv_cod1_local_clock.inc"
+#include "sv_cod1_frame_work.inc"
 
 void SV_ResetFrameSlices( void ) {
+	svC1Supported = qfalse;
+	SV_C1SP_Reset();
+	svXAnimPublish = svXAnimNeedsPublish = qfalse;
+	SV_TickReset();
 	if ( svFrameSlice.started || ( svFrameSlice.supported && sv_frameSmoothing->integer ) ) {
-		Com_Printf( "[frame smoothing] started=%u yielded=%u finished=%u aborted=%u\n",
-			svFrameSlice.started, svFrameSlice.yielded, svFrameSlice.finished,
-			(unsigned)( SV_FrameSlicePending() || svFrameSlice.running ) );
+		Com_Printf( "[frame smoothing] opened=%u partial=%u repeated=%u finished=%u barriers=%u aborted=%u\n",
+            svFrameSlice.started, svFrameSlice.partialCalls, svFrameSlice.repeated, svFrameSlice.finished,
+            svFrameSlice.barriers, (unsigned)(SV_FrameSlicePending() || svFrameSlice.running) );
 	}
 	memset( &svFrameSlice, 0, sizeof( svFrameSlice ) );
 }
 
-static void SV_PublishFrame( void ) {
-	SV_CheckTimeouts();
-	SV_SendClientMessages();
-	SV_MasterHeartbeat();
+static int SV_FrameQuantum(void) {
+    int fps = sv_fps->integer;
+    if (fps < 1) return 100;
+    return fps > 1000 ? 1 : 1000 / fps;
 }
 
-void SV_FinishFrameSlice( void ) {
-	int step = svFrameSlice.pendingStep;
-	unsigned start;
-	if ( !step ) {
-		return;
+static void SV_PublishFrame( qboolean advanced ) {
+	qboolean localSnapshot;
+	int shadow, transfer;
+	uint64_t profilePublish = svTickProbe.start ? SV_TickClock() : 0;
+	SV_CheckTimeouts();
+	if ( svXAnimPublish && advanced ) svXAnimNeedsPublish = qtrue;
+	localSnapshot = SV_SendClientMessagesForPublish(svC1Supported && svXAnimPublish &&
+		sv_c1SharedDObj && sv_c1SharedDObj->integer);
+	/* ENGINE 44DA1C/44DA24. A rate-limited send can follow its completed
+	 * simulation on a later client frame. Consume the publication once. */
+	if ( localSnapshot ) {
+		transfer = svXAnimNeedsPublish;
+		shadow = SV_C1SP_Open();
+		if (transfer) svXAnimNeedsPublish = qfalse;
+		if (shadow) {
+			VM_Call(gvm, GAME_COD1_XANIM_PUBLISH, transfer ? 1 : 2, (int)C1SP_ABI);
+			if (!SV_C1SP_End()) svC1Clock.ready = qfalse;
+			else if (transfer) {
+				SV_C1ClockPublished(&svC1Clock, sv.timeResidual, SV_FrameQuantum());
+				svC1DrawAllowed = qtrue;
+			}
+		} else if (transfer) {
+			VM_Call(gvm, GAME_COD1_XANIM_PUBLISH, 1, 0);
+		}
 	}
-	/* A nested VM/service boundary must never enter the same drain twice. */
-	svFrameSlice.pendingStep = 0;
-	svFrameSlice.running = qtrue;
-	start = (unsigned)Sys_Milliseconds();
-	VM_Call( gvm, GAME_RUN_FRAME, svs.time );
-	while ( sv.timeResidual >= step ) {
-		sv.timeResidual -= step;
-		svs.time += step;
-		VM_Call( gvm, GAME_RUN_FRAME, svs.time );
+	SV_MasterHeartbeat();
+	if ( svTickProbe.start ) {
+		uint64_t end = SV_TickClock();
+		SV_TickReport( end, profilePublish && end >= profilePublish ? end - profilePublish : 0 );
+		svTickProbe.start = 0;
+		svTickProbe.split = 0;
 	}
-	if ( com_speeds->integer ) {
-		time_game = svFrameSlice.elapsedGameMsec + (int)( (unsigned)Sys_Milliseconds() - start );
-	}
-	svFrameSlice.running = qfalse;
-	svFrameSlice.finished++;
-	SV_PublishFrame();
-	svFrameSliceDrainMsec = (int)( (unsigned)Sys_Milliseconds() - start );
 }
+
 
 void SV_Frame( int msec ) {
-	SV_FrameWithBudget( msec, 0 );
+	SV_FrameWithBudget( msec, 0, qfalse );
 }
 
-void SV_FrameWithBudget( int msec, int sliceBudgetMsec ) {
+void SV_FrameWithBudget( int msec, int sliceBudgetMsec, qboolean allowPartial ) {
+	qboolean due, local, beforeDeadline;
 	int frameMsec;
 	int startTime;
+	uint64_t profileEntry;
 	unsigned sliceStart = sliceBudgetMsec > 0 ? (unsigned)Sys_Milliseconds() : 0;
 
-	SV_FinishFrameSlice();
+    SV_ClearFrameOffer();
+    svFrameSliceDrainMsec = 0;
+    profileEntry = SV_TickEntry();
 
 	// the menu kills the server with this cvar
 	if ( sv_killserver->integer ) {
@@ -910,15 +939,18 @@ void SV_FrameWithBudget( int msec, int sliceBudgetMsec ) {
 	}
 
 	// allow pause if only the local client is connected
-	if ( SV_CheckPaused() ) {
+	if ( SV_CheckPaused() && !(SV_LocalClockLive() && SV_FrameSlicePending()) ) {
+		svC1DrawAllowed = qfalse;
 		return;
 	}
+	svC1DrawAllowed = qtrue;
 
 	// if it isn't time for the next frame, do nothing
 	if ( sv_fps->integer < 1 ) {
 		Cvar_Set( "sv_fps", "10" );
 	}
-	frameMsec = 1000 / sv_fps->integer ;
+	/* Hold the quantum as well as its target when sv_fps changes mid-tick. */
+    frameMsec = svFrameSlice.step ? svFrameSlice.step : SV_FrameQuantum();
 
 	sv.timeResidual += msec;
 
@@ -955,6 +987,17 @@ void SV_FrameWithBudget( int msec, int sliceBudgetMsec ) {
 		return;
 	}
 
+	SV_LocalClockFrame(frameMsec);
+	due = sv.timeResidual >= frameMsec;
+    local = allowPartial && SV_CanOpenLocalFrame();
+    /* A completed tree which has yet to reach a local snapshot must retain
+     * its GAME publication source until the rate-limited send accepts it. */
+    beforeDeadline = !due && (SV_FrameSlicePending() || (local && !svXAnimNeedsPublish));
+    if (beforeDeadline)
+        SV_TickOpenPartial(profileEntry, frameMsec);
+    else SV_TickOpen(profileEntry, frameMsec);
+    if (due && svTickProbe.start)
+        svTickProbe.due = 1 + (sv.timeResidual - frameMsec) / SV_FrameQuantum();
 	// update infostrings if anything has been changed
 	if ( cvar_modifiedFlags & CVAR_SERVERINFO ) {
 		SV_SetConfigstring( CS_SERVERINFO, Cvar_InfoString( CVAR_SERVERINFO ) );
@@ -978,50 +1021,35 @@ void SV_FrameWithBudget( int msec, int sliceBudgetMsec ) {
 		SV_BotFrame( svs.time );
 	}
 
-	/* The first due tick may yield to exactly one ordinary local draw.
-	 * Boot, fast-restart and legacy callers retain GAME_RUN_FRAME. */
-	if ( sliceBudgetMsec > 0 ) {
-		unsigned elapsed = (unsigned)Sys_Milliseconds() - sliceStart;
-		sliceBudgetMsec = elapsed < (unsigned)sliceBudgetMsec ? sliceBudgetMsec - (int)elapsed : 0;
-	}
-	CL_R241TraceServerBudget( sliceBudgetMsec, sv.timeResidual, frameMsec );
-	if ( sliceBudgetMsec > 0 && svFrameSlice.supported && sv.state == SS_GAME &&
-		!sv.restarting && !sv.restartTime && sv_gametype->integer == GT_SINGLE_PLAYER &&
-		svs.clients && svs.clients[0].state == CS_ACTIVE &&
-		svs.clients[0].netchan.remoteAddress.type == NA_LOOPBACK &&
-		sv.timeResidual >= frameMsec ) {
-		int result;
-		sv.timeResidual -= frameMsec;
-		svs.time += frameMsec;
-		svFrameSlice.started++;
-		svFrameSlice.running = qtrue;
-		result = VM_Call( gvm, GAME_RUN_FRAME_SLICE, svs.time, sliceBudgetMsec );
-		svFrameSlice.running = qfalse;
-		if ( result == 0 ) {
-			svFrameSliceDrainMsec = 0;
-			svFrameSlice.pendingStep = frameMsec;
-			svFrameSlice.elapsedGameMsec = com_speeds->integer ? Sys_Milliseconds() - startTime : 0;
-			svFrameSlice.yielded++;
-			return;
-		}
-		if ( result != 1 ) {
-			Com_Error( ERR_DROP, "GAME_RUN_FRAME_SLICE returned %d", result );
-		}
-	}
-	// run the game simulation in chunks
-	while ( sv.timeResidual >= frameMsec ) {
-		sv.timeResidual -= frameMsec;
-		svs.time += frameMsec;
-
-		// let everything in the world think and move
-		VM_Call( gvm, GAME_RUN_FRAME, svs.time );
-	}
+    /* ENGINE 44D0F9 opens the next GAME time before the due test.
+     * As in GAME 6, loopback usercmds can enter this logical time between
+     * partial visits. GAME 11 full and publication still require a due step. */
+    if (beforeDeadline) {
+        SV_OpenUpcomingFrame(frameMsec);
+        SV_TickYield();
+    } else {
+        while (sv.timeResidual >= frameMsec) {
+            sv.timeResidual -= frameMsec;
+            svs.time += frameMsec;
+            SV_TickNext(svs.time);
+            if (svTickProbe.start) svTickProbe.step = frameMsec;
+            SV_RunDueFrame();
+            SV_LocalClockCompleted();
+            frameMsec = SV_FrameQuantum();
+        }
+        SV_PublishFrame(due);
+    }
+    if (sliceBudgetMsec > 0) {
+        unsigned elapsed = (unsigned)Sys_Milliseconds() - sliceStart;
+        sliceBudgetMsec = elapsed < (unsigned)sliceBudgetMsec ? sliceBudgetMsec - (int)elapsed : 0;
+    }
+    CL_R241TraceServerBudget(sliceBudgetMsec, sv.timeResidual, frameMsec);
+    if (local && !svXAnimNeedsPublish) SV_OfferFrameSlice(frameMsec, sliceBudgetMsec);
 
 	if ( com_speeds->integer ) {
 		time_game = Sys_Milliseconds() - startTime;
 	}
 
-	SV_PublishFrame();
 }
 
 //============================================================================

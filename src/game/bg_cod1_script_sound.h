@@ -103,6 +103,7 @@ static const char *Cod1SS_Cell(const char *p,const char *end,char *out,size_t ca
  }
  if(quoted)*bad=1;out[n]=0;return p;
 }
+#include "bg_cod1_sound_skip56.inc"
 static int Cod1SS_Number(const char *p,float fallback,float *out) {
  const char *s=p,*end;char *e;double v;int digits=0;
  while(*s==' '||*s=='\t')++s;if(!*s){*out=fallback;return 1;}
@@ -147,21 +148,40 @@ static int Cod1SS_Loadspec(const char *spec,const char *map) {
  }
  return !excluded&&(!positive||match);
 }
-static Cod1SSResourceStatus Cod1ScriptSoundParseTableMode(const char *data,size_t size,
- const char *alias,const char *map,Cod1SSPlan *out,Cod1SSDiagnostic *diag,int allowVoice,int loopMode) {
+#include "bg_cod1_sound_rows56.inc"
+static Cod1SSResourceStatus Cod1ScriptSoundParseTableIndexed56(const char *data,size_t size,
+ const char *alias,const char *map,Cod1SSPlan *out,Cod1SSDiagnostic *diag,int allowVoice,int loopMode,const Cod1SSRows56 *index) {
  enum {NAME,SEQUENCE,FILEPATH,VMIN,VMAX,PMIN,PMAX,DMIN,DMAX,CHANNEL,TYPE,PROB,LOOP,MASTER,LOADSPEC,SUBTITLE,NFIELDS};
  const char *keys[NFIELDS]={"name","sequence","file","vol_min","vol_max","pitch_min","pitch_max","dist_min","dist_max","channel","type","probability","loop","masterslave","loadspec","subtitle"};
  const char *p,*end,*le,*next;int idx[NFIELDS],field[64],header=0,col,bad,k,selected;unsigned line=0,j;
  char cell[256],values[NFIELDS][256];Cod1SSPlan plan;Cod1SSVariant v;size_t aliaslen;
+ uint32_t hash=0,slot=0;
+ if(index&&index->ready!=1)index=NULL;
  if(diag){diag->reason=COD1_SS_REASON_NONE;diag->line=0;}
  if(!data||!size||size>COD1_SS_TABLE_BYTES||!out||!Cod1SS_Length(alias,COD1_SS_TEXT_BYTES,&aliaslen)||!aliaslen||!Cod1SS_Token(alias,COD1_SS_TEXT_BYTES)||Cod1SS_Loadspec("",map)<0||memchr(data,0,size))return Cod1SS_Fail(diag,COD1_SS_REASON_INPUT,0);
  memset(&plan,0,sizeof(plan));memcpy(plan.alias,alias,aliaslen+1);for(k=0;k<NFIELDS;++k)idx[k]=-1;
  p=data;end=p+size;if(size>=3&&(unsigned char)p[0]==239&&(unsigned char)p[1]==187&&(unsigned char)p[2]==191)p+=3;
- while(p<end){++line;le=Cod1SS_Delimiter(p,end,'\r','\n');next=le;if(next<end&&*next=='\r')++next;if(next<end&&*next=='\n')++next;
+ if(index){hash=Cod1SS_RowHash56(alias);slot=index->head[hash%COD1_SS56_BUCKETS];}
+ while(p<end){
+  if(header&&index){
+   const Cod1SSRow56 *row;
+   while(slot&&index->rows[slot-1].hash!=hash)slot=index->rows[slot-1].next;
+   if(!slot)break;
+   row=&index->rows[slot-1];slot=row->next;p=data+row->offset;line=row->line-1;
+  }
+  ++line;le=Cod1SS_Delimiter(p,end,'\r','\n');next=le;if(next<end&&*next=='\r')++next;if(next<end&&*next=='\n')++next;
   bad=0;for(k=0;k<NFIELDS;++k)values[k][0]=0;col=0;
   if(p==le){p=next;continue;}
   /* Empty/# first columns are ignored by the original CSV's own header. */
-  {const char *first=Cod1SS_Cell(p,le,cell,sizeof(cell),&bad);(void)first;if(!bad&&(!cell[0]||cell[0]=='#')){p=next;continue;}}
+  {const char *first=Cod1SS_Cell(p,le,cell,sizeof(cell),&bad);
+   if(!bad&&(!cell[0]||cell[0]=='#')){p=next;continue;}
+   /* Name-first unrelated rows still require identical CSV validation.
+    * Only their unused field materialization is omitted. */
+   if(header&&idx[NAME]==0&&!bad&&!Cod1SS_Equal(cell,alias)){
+    if(!Cod1SS_UnselectedRow56(first,le))return Cod1SS_Fail(diag,COD1_SS_REASON_CSV,line);
+    p=next;continue;
+   }
+  }
   while(p<le){p=Cod1SS_Cell(p,le,cell,sizeof(cell),&bad);if(col>=64)bad=1;
    if(!header){for(k=0;k<NFIELDS;++k)if(Cod1SS_Equal(cell,keys[k])){if(idx[k]>=0)bad=1;idx[k]=col;}}
    else if(col<64 && field[col]>=0)memcpy(values[field[col]],cell,strlen(cell)+1);
@@ -210,6 +230,10 @@ static Cod1SSResourceStatus Cod1ScriptSoundParseTableMode(const char *data,size_
  if(!plan.count)return COD1_SS_RESOURCE_NONE;
  *out=plan;return COD1_SS_RESOURCE_READY;
 }
+static Cod1SSResourceStatus Cod1ScriptSoundParseTableMode(const char *data,size_t size,
+ const char *alias,const char *map,Cod1SSPlan *out,Cod1SSDiagnostic *diag,int allowVoice,int loopMode) {
+ return Cod1ScriptSoundParseTableIndexed56(data,size,alias,map,out,diag,allowVoice,loopMode,NULL);
+}
 static Cod1SSResourceStatus Cod1ScriptSoundParseTableSelected(const char *data,size_t size,
  const char *alias,const char *map,Cod1SSPlan *out,Cod1SSDiagnostic *diag,int allowVoice) {
  return Cod1ScriptSoundParseTableMode(data,size,alias,map,out,diag,allowVoice,0);
@@ -234,11 +258,12 @@ static int Cod1SS_Basename(const char *s) {
  for(i=0;i<n;++i){unsigned c=(unsigned char)s[i];if(!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='_'||c=='-'||c=='.'))return 0;}
  return s[0]!='.'&&strstr(s,"..")==NULL;
 }
+#include "bg_cod1_sound_absence56.inc"
 /* Full table scan, fail-closed on cross-table ambiguity. Original table merge/
  * override order has NOT been recovered. All eligible variants must exist;
  * there is no first-four truncation, direct-file shortcut, or RTCW fallback. */
-static Cod1SSResourceStatus Cod1ScriptSoundResolveMode(const Cod1SSFiles *files,const char *alias,
- const char *map,Cod1SSPlan *out,Cod1SSDiagnostic *diag,int allowVoice,int loopMode) {
+static Cod1SSResourceStatus Cod1ScriptSoundResolveModeCached56(const Cod1SSFiles *files,const char *alias,
+ const char *map,Cod1SSPlan *out,Cod1SSDiagnostic *diag,int allowVoice,int loopMode,Cod1SSAbsentCache56 *cache) {
  char names[COD1_SS_LIST_BYTES],path[COD1_SS_PATH_BYTES],*data;size_t offsets[COD1_SS_TABLES],at=0,n,size;int count,i,j,read_ok,status,found=0,current;
  Cod1SSPlan result,candidate;Cod1SSDiagnostic detail;
  if(diag){diag->reason=COD1_SS_REASON_NONE;diag->line=0;}
@@ -256,7 +281,7 @@ static Cod1SSResourceStatus Cod1ScriptSoundResolveMode(const Cod1SSFiles *files,
   if(files->current(files->user)!=1)return Cod1SS_Fail(diag,COD1_SS_REASON_STALE,0);
   read_ok=files->read(files->user,path,&data,&size);current=files->current(files->user);
   status=COD1_SS_RESOURCE_HELD;detail.reason=COD1_SS_REASON_VFS;detail.line=0;
-  if(current==1&&read_ok==1&&data&&size&&size<=COD1_SS_TABLE_BYTES)status=Cod1ScriptSoundParseTableMode(data,size,alias,map,&candidate,&detail,allowVoice,loopMode);
+  if(current==1&&read_ok==1&&data&&size&&size<=COD1_SS_TABLE_BYTES)status=Cod1SS_ParseCached56(cache,path,data,size,alias,map,&candidate,&detail,allowVoice,loopMode);
   /* A provider-owned buffer is released even when its read failed or lease
    * expired. No subsequent state/output publication occurs after stale release. */
   if(data)files->release(files->user,data);
@@ -271,6 +296,10 @@ static Cod1SSResourceStatus Cod1ScriptSoundResolveMode(const Cod1SSFiles *files,
  }
  if(files->current(files->user)!=1)return Cod1SS_Fail(diag,COD1_SS_REASON_STALE,0);
  *out=result;return COD1_SS_RESOURCE_READY;
+}
+static Cod1SSResourceStatus Cod1ScriptSoundResolveMode(const Cod1SSFiles *files,const char *alias,
+ const char *map,Cod1SSPlan *out,Cod1SSDiagnostic *diag,int allowVoice,int loopMode) {
+ return Cod1ScriptSoundResolveModeCached56(files,alias,map,out,diag,allowVoice,loopMode,NULL);
 }
 static Cod1SSResourceStatus Cod1ScriptSoundResolveSelected(const Cod1SSFiles *files,const char *alias,
  const char *map,Cod1SSPlan *out,Cod1SSDiagnostic *diag,int allowVoice) {

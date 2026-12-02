@@ -29,6 +29,8 @@ If you have questions concerning this license or the applicable additional terms
 // sv_client.c -- server code for dealing with clients
 
 #include "server.h"
+#include "sv_cod1_local_clock_api.h"
+#include "sv_cod1_shared_api.h"
 
 static void SV_CloseDownload( client_t *cl );
 
@@ -400,6 +402,7 @@ gotnewcl:
 	// this is the only place a client_t is ever initialized
 	*newcl = temp;
 	clientNum = newcl - svs.clients;
+	if (clientNum == 0) SV_C1SP_Reset(); /* New channel may reuse both message number and time. */
 	ent = SV_GentityNum( clientNum );
 	newcl->gentity = ent;
 
@@ -438,6 +441,7 @@ gotnewcl:
 	Com_DPrintf( "Going from CS_FREE to CS_CONNECTED for %s\n", newcl->name );
 
 	newcl->state = CS_CONNECTED;
+	SV_LocalClockConnect(newcl == svs.clients && from.type == NA_LOOPBACK, from.type == NA_BOT);
 	newcl->nextSnapshotTime = svs.time;
 	newcl->lastPacketTime = svs.time;
 	newcl->lastConnectTime = svs.time;
@@ -476,6 +480,7 @@ void SV_DropClient( client_t *drop, const char *reason ) {
 	if ( drop->state == CS_ZOMBIE ) {
 		return;     // already dropped
 	}
+	if (drop == svs.clients) SV_C1SP_Reset();
 
 	// Kill any download
 	SV_CloseDownload( drop );
@@ -633,6 +638,10 @@ void SV_ClientEnterWorld( client_t *client, usercmd_t *cmd ) {
 	client->deltaMessage = -1;
 	client->nextSnapshotTime = svs.time;    // generate a snapshot immediately
 	client->lastUsercmd = *cmd;
+	if (clientNum == 0 && client->netchan.remoteAddress.type == NA_LOOPBACK) {
+		int spawnTime = SV_LocalClockEnterTime();
+		if (spawnTime >= 0) client->lastUsercmd.serverTime = spawnTime;
+	}
 
 	// call the game begin function
 	VM_Call( gvm, GAME_CLIENT_BEGIN, client - svs.clients );
@@ -1400,6 +1409,11 @@ static void SV_UserMove( client_t *cl, msg_t *msg, qboolean delta ) {
 		cl->deltaMessage = -1;
 		return;
 	}
+
+	/* Reliable commands and ClientBegin have already run. Earlier input packets
+	 * were formed before the local client accepted this simulation epoch. */
+	if (cl == svs.clients && cl->netchan.remoteAddress.type == NA_LOOPBACK &&
+	    !SV_LocalClockAcceptInput(cl->netchan.incomingSequence)) return;
 
 	// usually, the first couple commands will be duplicates
 	// of ones we have previously received, but the servertimes

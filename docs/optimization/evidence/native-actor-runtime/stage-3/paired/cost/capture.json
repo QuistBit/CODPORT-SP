@@ -1,0 +1,59 @@
+{
+  "private_uninstrumented_game_sha256": "14bbd06463360fd7a647c5671902d0638885b402126b47dfead70d38161dbc7f",
+  "production_game_sha256": "a1fcae758229926cd6671b5e70e873d150264cb654853b3159ec921b6ee3c829",
+  "diagnostic_link_objects": [
+    "g_cod1_entity_host.obj",
+    "g_cod1_gsc_test.obj",
+    "g_main.obj",
+    "g_syscalls.obj",
+    "gsc_fixture.obj",
+    "gsc_session.obj"
+  ],
+  "remaining_objects_from": "production_game",
+  "diagnostic_modules": {
+    "cgamex86.dll": "1fa924d21e03a3d4a4ed1c1059c5797d9f55f0495b4aa2a422f32fea75f2268c",
+    "qagamex86.dll": "b4646fc0609dcc97edd63e451df610b6d67414f5db3d102f7086f327df43f4f1",
+    "uix86.dll": "aacfee50ec38f9497b85f2bd9956e2c7f27381a24c86028117a2264e32058ded",
+    "WolfSP.exe": "393d2284b88e2cd7f7daa1a84b712e952ce52709440b87fa336da71fcf1d531e"
+  },
+  "scope_map": {
+    "other": "",
+    "ai": "TrainingControllerAtClosedFrame gsc_session_locomotion_main G_Cod1ActorLookFrame G_Cod1TurretMountFrame G_Cod1TurretFrame",
+    "motion": "G_Cod1ActorMotionFrame ActorLocomotionSelect ActorProneRun",
+    "tree": "GscTestCourseActorFrame G_Cod1ActorGenericFrame ActorSourcePoseSample G_Cod1ActorScriptedSampleFull ActorGenericTransactionCore ActorXAnimAcquire ActorXAnimFrameCommit ActorXAnimStageCommand ActorXAnimPublishCommand C1XAnimApply C1XAnimCollectPose MotionActiveRootNodes",
+    "xanim": "C1AR14_SampleInner ActorLocomotionKernel46 C1AST14_Sample C1XAnimBegin C1XAnimStep C1XAnimCommandStage C1AST14_SampleBones",
+    "dobj_tags": "G_Cod1ActorFaceTagWorld G_Cod1ActorFaceTagMatrix G_Cod1ActorUnmountedTagMatrix G_Cod1ActorUnmountedTagWorld G_Cod1ActorQueryDObj G_Cod1ActorCaptureDObj",
+    "collision": "MotionCourseSweep MotionFloor trap_Cod1SpatialCapsuleTrace trap_Cod1SpatialBoxTrace trap_Cod1SpatialPointTrace trap_Cod1SpatialActorContents trap_PointContents trap_EntitiesInBox trap_EntityContact",
+    "notes": "G_Cod1ActorGenericNotifyDrain G_Cod1ActorFaceFrameDrain FoleySessionQueueFrameNote FoleyRunNoteBucket C1XAnimNotify",
+    "vm": "run_task_stack",
+    "natives": "stack_global_value stack_method_values invoke_builtin_statement hud_method_invoke",
+    "ownership": "gsc_runtime_r243_controller_storage_separate ActorOrientationFence ActorFaceFrameFence ActorControllerScope ActorGenericPrivate ActorFaceTagPrivate ActorLocomotionPrivate ActorScriptedDataPrivate ActorScriptedPrivate ActorLookPrivate ActorNormalPrivate ActorFaceDataPrivate ActorGenericClipRanges ActorLeaseRecordsValid ActorUnmountedPublishFence ActorLookFence ActorFaceTreeValid ActorFaceFrameClosureInner ActorLocomotionClosure TurretBodyRanges TurretBankPrivate ActorMayMoveCurrent MoveDeltaBankPrivate G_Cod1EntitySameAllocation GscTestTurretCurrent session_script_roots_cache_current R242ExactATRBytesEqual ActorFaceFrameReadCurrent ActorXAnimClosureView ActorFaceFrameClosureNative ActorFaceFrameClosureView ActorLocomotionClosureView ActorLocomotionCommandClosure ActorGeneralClockActiveView ActorControllerExpectedTree",
+    "publish": "G_Cod1ActorUnmountedPublish G_Cod1TurretMountedFrame",
+    "log": ""
+  },
+  "route_ok": true,
+  "route_exit": 0,
+  "original_events": [
+    "z:        here.",
+    "z:        got1carbine",
+    "z:        got2carbine"
+  ],
+  "pid": 201332,
+  "sole_wolf_observations": 76,
+  "settings": {
+    "g_cod1GscStackVm": "1",
+    "g_cod1FrameProfile": "1",
+    "sv_gscTickProfile": "1",
+    "g_cod1NativeAnimTree": "1",
+    "g_debugMove": "0",
+    "g_cod1NativeDObj": "1"
+  },
+  "qpc_generator_sha256": "2e859b317e8eeef6b48ea0baebad1595472ea8ae26f1ba4a60b5acb4a7ba737a",
+  "sha256": {
+    "prepare_cost.py": "57a018fa078d9a698fe22c875c74d177ca28c65f30d1e8557aed5f2ed2483564",
+    "cost-observer.inc": "1de03a7b9725ce4086effedbf2674d60e82e29517989f451552f16376be030be",
+    "ladder-events.txt": "28f4193c75bff2b2e5baab01100d6bd529ea3ba8fa0763b76f411e81a49252f1",
+    "cache-events.bin.gz": "f12a9e51826e598a19f97f0c9d9e11caf1c4e1a01ebc2c6e335d7c13a51f2d12",
+    "candidate-cost.log.gz": "999b3c11152a9f5dc2e3a208ccd2c089f9820661f9f3a0f39162f01a86214ea9"
+  }
+}

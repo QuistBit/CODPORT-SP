@@ -826,6 +826,8 @@ require a reload of all the media
 static void CG_MapRestart( void ) {
 //	char buff[64];
 	int i;
+    ++cg_snapshotEpoch;
+	cgs.scrFadeIsPregame = qfalse;
     CG_Cod1HudElementsReset(qtrue);
     CG_Cod1HudElementsConfigChanged(CS_COD1_SCRIPT_HUD);
     CG_Cod1AmbientReset(qfalse);

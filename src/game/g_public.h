@@ -521,8 +521,14 @@ typedef enum {
 	GAME_COD1_STATE_ABI,
 	GAME_COD1_NAV_RESOURCE_RETIRED, /* uint32 low, high; cancellation only */
 	GAME_FRAME_SLICE_API,
-	GAME_RUN_FRAME_SLICE /* (levelTime, budgetMs): 0 pending, 1 committed. Zero budget drains. */
+	GAME_RUN_FRAME_SLICE, /* (opened levelTime, budgetMs): zero budget finishes the frame. */
 
+	GAME_COD1_XANIM_PUBLISH, /* 0: capability query; 1: after snapshot publication */
+	GAME_OPEN_FRAME, /* (levelTime): begin one logical tick; repeat with the same time is idempotent */
+	GAME_COD1_LOCAL_CLOCK /* mode 0: ABI; magic: last complete GAME time or -1 */
 } gameExport_t;
 
-#define COD1_FRAME_SLICE_API 0x46530101
+#define COD1_XANIM_PUBLISH_API 0x58410101
+#define COD1_LOCAL_CLOCK_API 0x4C430101
+#define COD1_FRAME_SLICE_API 0x46530102
+enum { COD1_FRAME_MORE=0, COD1_FRAME_DONE=1, COD1_FRAME_TAIL=2 };

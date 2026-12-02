@@ -164,7 +164,7 @@ static int flow_switch_select(GscRuntime *r,Frame *f,int owner,const Value *sele
     }
     if(matched<0)matched=node->default_case;
     if(matched<0||r->program->cases[matched].body_start==control.end){f->pc=control.end;return 1;}
-    f->loops[f->loop_count++]=control;f->pc=r->program->cases[matched].body_start;return 1;
+    f->classic->loops[f->loop_count++]=control;f->pc=r->program->cases[matched].body_start;return 1;
 }
 static int flow_for_step(GscRuntime *r,Task *task,Frame *f,const FlowLoop *loop,int *budget) {
     const ForNode *node=&r->program->loops[loop->index];int line=node->line;
@@ -193,10 +193,10 @@ static int flow_loop_begin(GscRuntime *r,Task *task,Frame *f,int owner,
        !flow_condition(r,task,f,loop.cond,instruction->line,budget,&passes))return 0;
     if(task->status==TASK_DEAD)return 1;
     if(!passes){f->pc=loop.end;return 1;}
-    f->loops[f->loop_count++]=loop;f->pc=loop.start;return 1;
+    f->classic->loops[f->loop_count++]=loop;f->pc=loop.start;return 1;
 }
 static int flow_loop_boundary(GscRuntime *r,Task *task,Frame *f,int *budget) {
-    FlowLoop loop=f->loops[f->loop_count-1];int passes=1;
+    FlowLoop loop=f->classic->loops[f->loop_count-1];int passes=1;
     int line=r->program->code[loop.owner].line;
     if(loop.kind==I_SWITCH){f->loop_count--;f->pc=loop.end;return 1;}
     if(loop.kind==I_FOR&&!flow_for_step(r,task,f,&loop,budget))return 0;
@@ -209,10 +209,10 @@ static int flow_loop_boundary(GscRuntime *r,Task *task,Frame *f,int *budget) {
 }
 static int flow_transfer(GscRuntime *r,Frame *f,const Instr *instruction) {
     int n;
-    for(n=f->loop_count-1;n>=0;n--)if(f->loops[n].owner==instruction->target) {
-        if(instruction->kind==I_CONTINUE&&f->loops[n].kind==I_SWITCH)
+    for(n=f->loop_count-1;n>=0;n--)if(f->classic->loops[n].owner==instruction->target) {
+        if(instruction->kind==I_CONTINUE&&f->classic->loops[n].kind==I_SWITCH)
             return rfail(r,instruction->line,"continue cannot target a switch");
-        f->pc=f->loops[n].end;
+        f->pc=f->classic->loops[n].end;
         f->loop_count=instruction->kind==I_BREAK?n:n+1;
         return 1;
     }
@@ -245,10 +245,14 @@ static int flow_mutation_preflight(const GscProgram *g,int lhs,int rhs,int op,
 }
 /* Validate all retained headers, lvalues and lexical transfers, including dead
  * functions. No execution, callbacks or syntax rewriting occurs here. */
-static int flow_runtime_preflight(const GscProgram *g,const GscEntityAccessHost *access,
+static int flow_runtime_preflight(const GscProgram *g,const Func *selected,const GscEntityAccessHost *access,
                                   const GscEntityControlHost *controls,char *error,size_t size) {
     int fn,pc,n,loop_count;FlowLoop stack[MAX_CONTROL_DEPTH];
-    for(fn=0;fn<g->func_count;fn++) {
+    int fn_start=selected?(int)(selected-g->funcs):0;
+    int fn_end=selected?fn_start+1:g->func_count;
+    int code_start=selected?selected->start:0,code_end=selected?selected->end:g->code_count;
+    int expr_start=selected?selected->expr_start:0,expr_end=selected?selected->expr_end:g->expr_count;
+    for(fn=fn_start;fn<fn_end;fn++) {
         const Func *function=&g->funcs[fn];loop_count=0;
         for(n=0;n<function->argc;n++)if(flow_reserved(function->params[n]))
             return flow_preflight_error(error,size,0,"reserved parameter binding");
@@ -306,14 +310,14 @@ static int flow_runtime_preflight(const GscProgram *g,const GscEntityAccessHost 
     }
     /* Mutator/header fields do not carry parser field_write_target. Check their
      * required host writes separately while preserving the inspection IR. */
-    for(n=0;n<g->expr_count;n++) {
+    for(n=expr_start;n<expr_end;n++) {
         const Expr *e=&g->expr[n];int property;
         if(e->kind!=E_FIELD)continue;
         property=control_property_descriptor(g,e->name);
         if((property==ENTITY_PROPERTY_ORIGIN&&(!controls||!controls->setorigin))||
            (property==ENTITY_PROPERTY_ANGLES&&(!access||!access->setangles))) {
             int writes=0,k;
-            for(k=0;k<g->code_count&&!writes;k++)if(g->code[k].kind==I_MUTATE&&g->code[k].dest==n)writes=1;
+            for(k=code_start;k<code_end&&!writes;k++)if(g->code[k].kind==I_MUTATE&&g->code[k].dest==n)writes=1;
             for(k=0;k<g->loop_count&&!writes;k++)
                 if(g->loops[k].init_target==n||g->loops[k].step_target==n)writes=1;
             if(writes)return flow_preflight_error(error,size,e->audit_line,"field mutation requires enabled pose capability");

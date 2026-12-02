@@ -1,0 +1,98 @@
+{
+  "candidate-03-00": {
+    "world_rows": 628,
+    "pacing_observed": 625,
+    "before_cg": 625,
+    "in_cg_before_prediction": 0,
+    "in_cg_before_view": 0,
+    "cg_pace_view_world_swap": 0,
+    "recorded_a_b_when_cg_pace": 0,
+    "in_cg_with_positive_server_scope": 0,
+    "outer_sv_before_cg": 628,
+    "other": 0,
+    "map_exit": [
+      {
+        "opened": 525,
+        "partial": 952,
+        "repeated": 418,
+        "finished": 524,
+        "barriers": 4,
+        "aborted": 1
+      }
+    ],
+    "within_input_windows": {
+      "still": {
+        "intervals": 164,
+        "p50_ms": 16.9267,
+        "p95_ms": 18.7373,
+        "max_ms": 25.1186
+      },
+      "turn": {
+        "intervals": 236,
+        "p50_ms": 16.85995,
+        "p95_ms": 19.3394,
+        "max_ms": 30.3409
+      },
+      "walk": {
+        "intervals": 64,
+        "p50_ms": 16.91105,
+        "p95_ms": 19.4462,
+        "max_ms": 25.9522
+      },
+      "walk_turn": {
+        "intervals": 101,
+        "p50_ms": 16.8209,
+        "p95_ms": 18.9866,
+        "max_ms": 59.9997
+      }
+    }
+  },
+  "candidate-12": {
+    "world_rows": 626,
+    "pacing_observed": 626,
+    "before_cg": 0,
+    "in_cg_before_prediction": 626,
+    "in_cg_before_view": 626,
+    "cg_pace_view_world_swap": 626,
+    "recorded_a_b_when_cg_pace": 626,
+    "in_cg_with_positive_server_scope": 626,
+    "outer_sv_before_cg": 626,
+    "other": 0,
+    "map_exit": [
+      {
+        "opened": 518,
+        "partial": 902,
+        "repeated": 380,
+        "finished": 518,
+        "barriers": 3,
+        "aborted": 0
+      }
+    ],
+    "within_input_windows": {
+      "still": {
+        "intervals": 164,
+        "p50_ms": 16.9857,
+        "p95_ms": 19.1086,
+        "max_ms": 21.6619
+      },
+      "turn": {
+        "intervals": 235,
+        "p50_ms": 16.8869,
+        "p95_ms": 19.0098,
+        "max_ms": 25.1106
+      },
+      "walk": {
+        "intervals": 64,
+        "p50_ms": 17.02735,
+        "p95_ms": 19.8893,
+        "max_ms": 25.0618
+      },
+      "walk_turn": {
+        "intervals": 102,
+        "p50_ms": 16.84465,
+        "p95_ms": 19.215,
+        "max_ms": 26.9181
+      }
+    }
+  }
+}

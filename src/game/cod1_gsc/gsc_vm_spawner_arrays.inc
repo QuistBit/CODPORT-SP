@@ -1,10 +1,10 @@
 /* R131 source-owned complete typed spawner collection bridge. This builds
  * private VM arrays; it neither imports retail array handles nor invents native
  * actor/sentient entities. The frozen 256 numeric-key bound refuses overflow. */
-static int spawner_arrays_runtime_preflight(const GscProgram *g,
+static int spawner_arrays_runtime_preflight(const GscProgram *g,const GscPreflightRange *range,
     const GscSpawnerArrayHost *host,char *error,size_t size) {
     int n;
-    for(n=0;n<g->code_count;n++) {
+    for(n=range->code_start;n<range->code_end;n++) {
         const Instr *i=&g->code[n];
         if(i->kind!=I_CALL||i->target>=-1-SPAWNER_ARRAY_TARGET_BASE ||
            i->target<-1-RANDOMINT_TARGET_BASE)continue;
@@ -16,7 +16,7 @@ static int spawner_arrays_runtime_preflight(const GscProgram *g,
             return 0;
         }
     }
-    for(n=0;n<g->expr_count;n++) {
+    for(n=range->expr_start;n<range->expr_end;n++) {
         const Expr *e=&g->expr[n];
         if(e->call_binding!=GSC_EXPR_TARGET_SPAWNER_ARRAY_NATIVE)continue;
         if(!g->spawner_arrays_mode||e->kind!=E_NATIVE_CALL||e->module[0]||
@@ -72,7 +72,7 @@ static int spawner_array_call(GscRuntime *r,int kind,const Value *args,int argc,
         ArrayEntry entry;memset(&entry,0,sizeof(entry));entry.owner=(int)result.array;
         entry.key.kind=V_NUMBER;entry.key.number=(int)n;
         entry.value.kind=V_ENTITY;entry.value.entity=refs[n];
-        r->array_entries[r->array_entry_count++]=entry;
+        array_entry_append55(r,&entry);
     }
     r->arrays[result.array-1].count=r->arrays[result.array-1].numeric_count=(int)count;
     /* Publication remains private until every full identity and task lease is
@@ -87,5 +87,5 @@ static int spawner_array_call(GscRuntime *r,int kind,const Value *args,int argc,
 rollback:
     memset(&r->arrays[old_arrays],0,(size_t)(r->array_count-old_arrays)*sizeof(r->arrays[0]));
     memset(&r->array_entries[old_entries],0,(size_t)(r->array_entry_count-old_entries)*sizeof(r->array_entries[0]));
-    r->array_count=old_arrays;r->array_entry_count=old_entries;return 0;
+    r->array_count=old_arrays;r->array_entry_count=old_entries;array_index_rebuild55(r);return 0;
 }

@@ -31,6 +31,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "../game/q_shared.h"
 #include "qcommon.h"
 #include "cod1_client_trace_r241.h"
+#include "cod1_client_frame_scopes.h"
 #include <setjmp.h>
 #if defined(_WIN32) && defined(_M_IX86)
 #include "cod1_jobs_win.inc"
@@ -940,6 +941,43 @@ static hunkUsed_t  *hunk_permanent, *hunk_temp;
 static byte    *s_hunkData = NULL;
 static int s_hunkTotal;
 
+#include "cod1_hunk_profile36.h"
+static c1hp36Stats hunkProfile36;
+static cvar_t *com_cod1HunkProfile;
+static unsigned hunkProfileLast36;
+static uint64_t Hunk_ProfilePermanent36(void){return (uint64_t)hunk_low.permanent+(uint64_t)hunk_high.permanent;}
+static uint64_t Hunk_ProfileUsed36(void){return (uint64_t)hunk_low.temp+(uint64_t)hunk_high.temp;}
+static void Hunk_ProfilePrint36(const char *reason){
+ const c1hp36Stats *p=&hunkProfile36;
+ uint64_t permanent=Hunk_ProfilePermanent36(),used=Hunk_ProfileUsed36();
+ if(!s_hunkData||!p->epoch)return;
+ Com_Printf("[OPT_HUNK] reason=%s epoch=%llu frame=%d total=%d permanent=%llu used=%llu free=%llu peak_used=%llu peak_permanent=%llu peak_temp=%llu retained=%llu peak_retained=%llu fs_stack=%d\n",
+  reason,(unsigned long long)p->epoch,com_frameNumber,s_hunkTotal,(unsigned long long)permanent,(unsigned long long)used,
+  (unsigned long long)(used<=(uint64_t)s_hunkTotal?(uint64_t)s_hunkTotal-used:0),
+  (unsigned long long)p->peakUsed,(unsigned long long)p->peakPermanent,(unsigned long long)p->peakTemp,
+  (unsigned long long)p->retained,(unsigned long long)p->peakRetained,FS_LoadStack());
+ Com_Printf("[OPT_HUNK] epoch=%llu perm_calls=%llu perm_bytes=%llu temp_calls=%llu temp_bytes=%llu free_calls=%llu nonfinal=%llu nonfinal_bytes=%llu clear_calls=%llu cleared_bytes=%llu cleared_live_bytes=%llu largest_temp=%llu\n",
+  (unsigned long long)p->epoch,(unsigned long long)p->permCalls,(unsigned long long)p->permBytes,(unsigned long long)p->tempCalls,(unsigned long long)p->tempBytes,
+  (unsigned long long)p->freeCalls,(unsigned long long)p->nonFinal,(unsigned long long)p->nonFinalBytes,(unsigned long long)p->clearCalls,
+  (unsigned long long)p->clearedBytes,(unsigned long long)p->clearedLiveBytes,(unsigned long long)p->largestTemp);
+}
+static void Hunk_ProfileCheckpoint36(const char *reason){
+ if(com_cod1HunkProfile&&com_cod1HunkProfile->integer==1)Hunk_ProfilePrint36(reason);
+}
+static void Hunk_ProfileFrame36(void){
+ unsigned now;
+ if(!com_cod1HunkProfile||com_cod1HunkProfile->integer!=1)return;
+ /* No asynchronous renderer inspection: normal allocator-owner checkpoints
+  * and explicit meminfo still exist in SMP. */
+#if defined(_WIN32) && defined(_M_IX86)
+ if(R241TraceRendererSmpActive())return;
+#else
+ if(Cvar_VariableIntegerValue("r_smp"))return;
+#endif
+ now=(unsigned)com_frameTime;
+ if(now-hunkProfileLast36>=5000u){hunkProfileLast36=now;Hunk_ProfilePrint36("periodic");}
+}
+
 static int s_zoneTotal;
 //static	int		s_smallZoneTotal; // TTimo: unused
 
@@ -981,6 +1019,7 @@ void Com_Meminfo_f( void ) {
 	Com_Printf( "\n" );
 
 	//Com_Printf( "        %i number of tagged renderer allocations\n", g_numTaggedAllocs);
+	Hunk_ProfilePrint36("meminfo");
 }
 
 /*
@@ -1147,6 +1186,7 @@ void Com_InitHunkMemory( void ) {
 	}
 	// cacheline align
 	s_hunkData = ( byte * )( ( (int)s_hunkData + 31 ) & ~31 );
+	com_cod1HunkProfile = Cvar_Get("com_cod1HunkProfile","0",0);
 	Hunk_Clear();
 
 	Cmd_AddCommand( "meminfo", Com_Meminfo_f );
@@ -1180,6 +1220,7 @@ The server calls this after the level and game VM have been loaded
 void Hunk_SetMark( void ) {
 	hunk_low.mark = hunk_low.permanent;
 	hunk_high.mark = hunk_high.permanent;
+	Hunk_ProfileCheckpoint36("mark");
 }
 
 /*
@@ -1190,8 +1231,10 @@ The client calls this before starting a vid_restart or snd_restart
 =================
 */
 void Hunk_ClearToMark( void ) {
+	Hunk_ProfileCheckpoint36("before_mark_clear");
 	hunk_low.permanent = hunk_low.temp = hunk_low.mark;
 	hunk_high.permanent = hunk_high.temp = hunk_high.mark;
+	C1HP36_Reset(&hunkProfile36,Hunk_ProfilePermanent36(),Hunk_ProfileUsed36());
 }
 
 /*
@@ -1228,6 +1271,7 @@ void Hunk_Clear( void ) {
 #ifndef DEDICATED
 	CIN_CloseAllVideos();
 #endif
+	Hunk_ProfileCheckpoint36("before_clear");
 	hunk_low.mark = 0;
 	hunk_low.permanent = 0;
 	hunk_low.temp = 0;
@@ -1240,6 +1284,7 @@ void Hunk_Clear( void ) {
 
 	hunk_permanent = &hunk_low;
 	hunk_temp = &hunk_high;
+	C1HP36_Reset(&hunkProfile36,0,0);
 
 	Cvar_Set( "com_hunkused", va( "%i", hunk_low.permanent + hunk_high.permanent ) );
 	Com_Printf( "Hunk_Clear: reset the hunk ok\n" );
@@ -1311,6 +1356,7 @@ void *Hunk_Alloc( int size, ha_pref preference ) {
 	}
 
 	hunk_permanent->temp = hunk_permanent->permanent;
+	C1HP36_Alloc(&hunkProfile36,(uint64_t)size,0,Hunk_ProfilePermanent36(),Hunk_ProfileUsed36());
 
 	memset( buf, 0, size );
 
@@ -1382,6 +1428,7 @@ void *Hunk_AllocateTempMemory( int size ) {
 
 	hdr->magic = HUNK_MAGIC;
 	hdr->size = size;
+	C1HP36_Alloc(&hunkProfile36,(uint64_t)size,1,Hunk_ProfilePermanent36(),Hunk_ProfileUsed36());
 
 	// don't bother clearing, because we are going to load a file over it
 	return buf;
@@ -1395,6 +1442,7 @@ Hunk_FreeTempMemory
 */
 void Hunk_FreeTempMemory( void *buf ) {
 	hunkHeader_t    *hdr;
+	int final=0;
 
 	// free with Z_Free if the hunk has not been initialized
 	// this allows the config and product id files ( journal files too ) to be loaded
@@ -1418,16 +1466,19 @@ void Hunk_FreeTempMemory( void *buf ) {
 	if ( hunk_temp == &hunk_low ) {
 		if ( hdr == ( void * )( s_hunkData + hunk_temp->temp - hdr->size ) ) {
 			hunk_temp->temp -= hdr->size;
+			final=1;
 		} else {
 			Com_Printf( "Hunk_FreeTempMemory: not the final block\n" );
 		}
 	} else {
 		if ( hdr == ( void * )( s_hunkData + s_hunkTotal - hunk_temp->temp ) ) {
 			hunk_temp->temp -= hdr->size;
+			final=1;
 		} else {
 			Com_Printf( "Hunk_FreeTempMemory: not the final block\n" );
 		}
 	}
+	C1HP36_Free(&hunkProfile36,(uint64_t)hdr->size,final,Hunk_ProfilePermanent36(),Hunk_ProfileUsed36());
 }
 
 
@@ -1442,6 +1493,7 @@ permanent allocs use this side.
 */
 void Hunk_ClearTempMemory( void ) {
 	if ( s_hunkData != NULL ) {
+		C1HP36_ClearTemp(&hunkProfile36,(uint64_t)(hunk_temp->temp-hunk_temp->permanent));
 		hunk_temp->temp = hunk_temp->permanent;
 	}
 }
@@ -1661,7 +1713,11 @@ void Com_RunAndTimeServerPacket( netadr_t *evFrom, msg_t *buf ) {
 		t1 = Sys_Milliseconds();
 	}
 
-	SV_PacketEvent( *evFrom, buf );
+	{
+	    frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_SERVER);
+	    SV_PacketEvent( *evFrom, buf );
+	    CL_FrameTraceLeave(trace, FRAME_PHASE_SERVER);
+	}
 
 	if ( com_speeds->integer ) {
 		t2 = Sys_Milliseconds();
@@ -1716,16 +1772,32 @@ int Com_EventLoop( void ) {
 		case SE_NONE:
 			break;
 		case SE_KEY:
-			CL_KeyEvent( ev.evValue, ev.evValue2, ev.evTime );
+			{
+			    frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_INPUT);
+			    CL_KeyEvent( ev.evValue, ev.evValue2, ev.evTime );
+			    CL_FrameTraceLeave(trace, FRAME_PHASE_INPUT);
+			}
 			break;
 		case SE_CHAR:
-			CL_CharEvent( ev.evValue );
+			{
+			    frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_INPUT);
+			    CL_CharEvent( ev.evValue );
+			    CL_FrameTraceLeave(trace, FRAME_PHASE_INPUT);
+			}
 			break;
 		case SE_MOUSE:
-			CL_MouseEvent( ev.evValue, ev.evValue2, ev.evTime );
+			{
+			    frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_INPUT);
+			    CL_MouseEvent( ev.evValue, ev.evValue2, ev.evTime );
+			    CL_FrameTraceLeave(trace, FRAME_PHASE_INPUT);
+			}
 			break;
 		case SE_JOYSTICK_AXIS:
-			CL_JoystickEvent( ev.evValue, ev.evValue2, ev.evTime );
+			{
+			    frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_INPUT);
+			    CL_JoystickEvent( ev.evValue, ev.evValue2, ev.evTime );
+			    CL_FrameTraceLeave(trace, FRAME_PHASE_INPUT);
+			}
 			break;
 		case SE_CONSOLE:
 			Cbuf_AddText( (char *)ev.evPtr );
@@ -2328,12 +2400,12 @@ int Com_ModifyMsec( int msec ) {
 
 #define LOCAL_FRAME_SLICE_MAX_MSEC 8
 
-static qboolean Com_CanSmoothLocalFrame( int minMsec ) {
+qboolean Com_CanSmoothLocalFrame(void) {
 	return sv_frameSmoothing && sv_frameSmoothing->integer &&
 		!com_dedicated->integer && !com_dedicated->modified && com_sv_running->integer &&
 		!com_timedemo->integer && !com_journal->integer && !com_fixedtime->integer &&
 		com_timescale->value == 1.0f && !cl_paused->integer &&
-		com_maxfps->integer > 0 && minMsec > 1 && CL_CanRunLocalFrameSlice();
+		com_maxfps->integer > 0 && 1000 / com_maxfps->integer > 1 && CL_CanRunLocalFrameSlice();
 }
 
 /* The nominal frame period may be fractional on the event clock. */
@@ -2347,25 +2419,72 @@ static int Com_LocalFramePeriod( int rate, int *remainder ) {
 	return period;
 }
 
-/* Only pacing uses this clock. A partial GAME tick must not reenter the
- * event queue. Normal client/server event dispatch follows below. */
+/* Pacing is measured independently of active client and server work. */
 static void Com_WaitForLocalDraw( unsigned lastEnd, int delay ) {
-	unsigned elapsed;
+	unsigned entered, elapsed, spins = 0;
+	int trace;
 	if ( delay <= 0 ) {
 		return;
 	}
-	elapsed = (unsigned)Sys_Milliseconds() - lastEnd;
-	if ( elapsed >= (unsigned)delay ) {
-		return;
-	}
+	entered = (unsigned)Sys_Milliseconds();
+	elapsed = entered - lastEnd;
+	trace = CL_FrameTraceWaitBegin(lastEnd, (unsigned)delay, entered);
+	if ( elapsed < (unsigned)delay ) {
 #if defined(_WIN32) && defined(_M_IX86)
-	if ( (unsigned)delay - elapsed > 1 ) {
-		Sleep( (unsigned)delay - elapsed - 1 );
-	}
+		if ( (unsigned)delay - elapsed > 1 ) {
+			unsigned requested = (unsigned)delay - elapsed - 1;
+			if (trace) CL_FrameTraceSleepBegin(requested);
+			Sleep(requested);
+			if (trace) CL_FrameTraceSleepEnd();
+		}
 #endif
-	while ( (unsigned)Sys_Milliseconds() - lastEnd < (unsigned)delay ) {
-		/* Finish the existing frame interval on the millisecond clock. */
+		while ( (unsigned)Sys_Milliseconds() - lastEnd < (unsigned)delay ) {
+			if (trace) ++spins;
+		}
 	}
+	if (trace) CL_FrameTraceWaitEnd((unsigned)Sys_Milliseconds(), spins);
+}
+
+/* At the draw boundary some of the usual client work has already run.
+ * Wait after the server visit, so a light or absent slice retains the cap. */
+static struct {
+    unsigned previousEnd, clientStart, waited;
+    int delay, serverAtStart;
+    qboolean deferred;
+} comDrawPace;
+
+static int Com_LocalDrawDelay(unsigned now) {
+    int clientWork = (int)(now - comDrawPace.clientStart) -
+                     (SV_FrameSliceDrainMsec() - comDrawPace.serverAtStart);
+    return comDrawPace.delay + (clientWork > 0 ? clientWork : 0);
+}
+
+/* Keep the same presentation deadline when the snapshot draw services the wait. */
+qboolean Com_DeferLocalDrawPace(void) {
+    if (comDrawPace.delay <= 0) return qfalse;
+    if (comDrawPace.deferred) return qtrue;
+    comDrawPace.delay = Com_LocalDrawDelay((unsigned)Sys_Milliseconds());
+    comDrawPace.deferred = qtrue;
+    return qtrue;
+}
+
+void Com_PaceLocalDraw(void) {
+    frameTraceToken_t trace;
+    unsigned before;
+    int delay;
+    if (comDrawPace.delay <= 0) return;
+    before = (unsigned)Sys_Milliseconds();
+    delay = comDrawPace.deferred ? comDrawPace.delay : Com_LocalDrawDelay(before);
+    comDrawPace.deferred = qfalse;
+    trace = CL_FrameTraceEnter(FRAME_PHASE_DRAW_WAIT);
+    Com_WaitForLocalDraw(comDrawPace.previousEnd, delay);
+    CL_FrameTraceLeave(trace, FRAME_PHASE_DRAW_WAIT);
+    comDrawPace.waited = (unsigned)Sys_Milliseconds() - before;
+    comDrawPace.delay = 0;
+}
+
+void Com_FinishDeferredDrawPace(void) {
+    if (comDrawPace.deferred) Com_PaceLocalDraw();
 }
 
 /*
@@ -2383,9 +2502,9 @@ void Com_Frame( void ) {
 	int frameRate, earlyWait, framePeriod = 0;
 	int key;
 	int sliceBudget = 0, clientStart = 0;
-	int deferredServerMsec = 0, deferredEventsMsec = 0;
+	int clientServerMsec = 0;
 	unsigned capExitMsec = 0;
-	qboolean sampledCapExit, measureClient, deferEvents;
+	qboolean sampledCapExit, measureClient;
 
 	int timeBeforeFirstEvents;
 	int timeBeforeServer;
@@ -2447,11 +2566,11 @@ void Com_Frame( void ) {
 	}
 	earlyWait = minMsec;
 	if ( lastClientRate > 0 && frameRate == lastClientRate && lastClientMsec > 0 &&
-		Com_CanSmoothLocalFrame( minMsec ) &&
+		Com_CanSmoothLocalFrame() &&
 		!Cvar_VariableIntegerValue( "r_swapInterval" ) ) {
 		framePeriod = Com_LocalFramePeriod( frameRate, &periodRemainder );
 		/* Keep pumping normal input for the excess at low FPS limits. The
-		 * client and the first local server slice can fill the rest. */
+		 * client and the next local GAME visit can fill the rest. */
 		earlyWait = minMsec - lastClientMsec - LOCAL_FRAME_SLICE_MAX_MSEC;
 		if ( earlyWait < 1 ) {
 			earlyWait = 1;
@@ -2459,15 +2578,19 @@ void Com_Frame( void ) {
 	} else {
 		periodRemainder = 0;
 	}
-	do {
-		com_frameTime = Com_EventLoop();
-		if ( lastTime > com_frameTime ) {
-			lastTime = com_frameTime;       // possible on first frame
-			earlyWait = minMsec;
-			framePeriod = periodRemainder = 0;
-		}
-		msec = com_frameTime - lastTime;
-	} while ( msec < earlyWait );
+	{
+		frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_CAP_POLL);
+		do {
+			com_frameTime = Com_EventLoop();
+			if ( lastTime > com_frameTime ) {
+				lastTime = com_frameTime;       // possible on first frame
+				earlyWait = minMsec;
+				framePeriod = periodRemainder = 0;
+			}
+			msec = com_frameTime - lastTime;
+		} while ( msec < earlyWait );
+		CL_FrameTraceLeave(trace, FRAME_PHASE_CAP_POLL);
+	}
     CL_R241TraceMark(CT241_CAP_EXIT);
 	/* Event timestamps and profiling milliseconds have different origins on
 	 * Windows. Keep both ends of the available-budget interval on one clock. */
@@ -2491,13 +2614,13 @@ void Com_Frame( void ) {
 	}
 
 	/* Reserve the previous client frame's elapsed time before lending the
-	 * remaining presentation budget to the first due local SP tick. */
-	measureClient = sampledCapExit && Com_CanSmoothLocalFrame( minMsec );
-	if ( measureClient && lastClientMsec > 0 ) {
+	 * remaining presentation budget to the local SP draw opportunity. */
+	measureClient = sampledCapExit && Com_CanSmoothLocalFrame();
+	if ( measureClient ) {
 		unsigned elapsed = (unsigned)Sys_Milliseconds() - capExitMsec;
 		int available = minMsec - lastClientMsec - 1;
-		/* A slow client frame still gets a chance to draw at the first yield. */
-		sliceBudget = 1;
+		/* The draw checks the remaining allowance again at its own boundary. */
+		sliceBudget = 0;
 		if ( available > 0 && elapsed < (unsigned)available ) {
 			sliceBudget = available - (int)elapsed;
 			if ( sliceBudget > LOCAL_FRAME_SLICE_MAX_MSEC ) {
@@ -2510,8 +2633,11 @@ void Com_Frame( void ) {
 		lastClientMsec = 0;
 	}
     CL_R241TraceMark(CT241_SV_ENTER);
-	SV_FrameWithBudget( msec, sliceBudget );
-	deferEvents = SV_FrameSlicePending();
+	{
+	    frameTraceToken_t trace = CL_FrameTraceEnter(FRAME_PHASE_SERVER);
+	    SV_FrameWithBudget( msec, sliceBudget, measureClient );
+	    CL_FrameTraceLeave(trace, FRAME_PHASE_SERVER);
+	}
     CL_R241TraceMark(CT241_SV_EXIT);
 
 	// if "dedicated" has been modified, start up
@@ -2542,13 +2668,10 @@ void Com_Frame( void ) {
 		if ( com_speeds->integer ) {
 			timeBeforeEvents = Sys_Milliseconds();
 		}
-		if ( framePeriod && measureClient && frameRate == com_maxfps->integer ) {
-			Com_WaitForLocalDraw( lastClientEnd, framePeriod - lastClientMsec );
-		}
-		if ( !deferEvents ) {
-			Com_EventLoop();
-			Cbuf_Execute();
-		}
+        /* Retail 42F3E6 delivers input even while GAME 11 is suspended.
+         * Lifecycle and direct semantic barriers retain their own drains. */
+        Com_EventLoop();
+        Cbuf_Execute();
 
 		//
 		// client side
@@ -2557,36 +2680,25 @@ void Com_Frame( void ) {
 			timeBeforeClient = Sys_Milliseconds();
 		}
 
-		if ( measureClient ) {
-			clientStart = Sys_Milliseconds();
-		}
-		CL_Frame( msec );
-		if ( measureClient ) {
-			lastClientEnd = (unsigned)Sys_Milliseconds();
-			lastClientMsec = (int)( lastClientEnd - (unsigned)clientStart );
-			/* Begin pacing only after this native local SP server actually yielded. */
-			lastClientRate = ( deferEvents || lastClientRate == frameRate ) ? frameRate : 0;
-			if ( deferEvents && !SV_FrameSlicePending() ) {
-				/* A direct client service may have drained the server inside CL_Frame. */
-				lastClientMsec -= SV_FrameSliceDrainMsec();
-			}
-		}
-		if ( deferEvents ) {
-			unsigned eventStart = 0;
-			qboolean profile = com_speeds->integer != 0;
-			/* The old snapshot supplied this draw. Finish the due work before
-			 * consuming loopback commands or executing the command buffer. */
-			SV_FinishFrameSlice();
-			if ( profile ) {
-				deferredServerMsec = SV_FrameSliceDrainMsec();
-				eventStart = (unsigned)Sys_Milliseconds();
-			}
-			Com_EventLoop();
-			Cbuf_Execute();
-			if ( profile ) {
-				deferredEventsMsec = (int)( (unsigned)Sys_Milliseconds() - eventStart );
-			}
-		}
+        memset(&comDrawPace, 0, sizeof(comDrawPace));
+        comDrawPace.serverAtStart = SV_FrameSliceDrainMsec();
+        if (measureClient) {
+            clientStart = Sys_Milliseconds();
+            comDrawPace.clientStart = (unsigned)clientStart;
+            if (framePeriod && frameRate == com_maxfps->integer) {
+                comDrawPace.previousEnd = lastClientEnd;
+                comDrawPace.delay = framePeriod - lastClientMsec;
+            }
+        }
+        CL_Frame(msec);
+        clientServerMsec = SV_FrameSliceDrainMsec() - comDrawPace.serverAtStart;
+        if (measureClient) {
+            lastClientEnd = (unsigned)Sys_Milliseconds();
+            lastClientMsec = (int)(lastClientEnd - (unsigned)clientStart) -
+                clientServerMsec - (int)comDrawPace.waited;
+            if (lastClientMsec < 0) lastClientMsec = 0;
+            lastClientRate = (SV_FrameSlicePending() || lastClientRate == frameRate) ? frameRate : 0;
+        }
 
 		if ( com_speeds->integer ) {
 			timeAfter = Sys_Milliseconds();
@@ -2603,11 +2715,9 @@ void Com_Frame( void ) {
 		sv = timeBeforeEvents - timeBeforeServer;
 		ev = timeBeforeServer - timeBeforeFirstEvents + timeBeforeClient - timeBeforeEvents;
 		cl = timeAfter - timeBeforeClient;
-		/* Wall after the swap belongs to the deferred server and event passes.
-		 * This also accounts for an early drain inside a direct client service. */
-		sv += deferredServerMsec;
-		ev += deferredEventsMsec;
-		cl -= deferredServerMsec + deferredEventsMsec;
+        sv += clientServerMsec;
+        cl -= clientServerMsec;
+        time_game += clientServerMsec;
 		sv -= time_game;
 		cl -= time_frontend + time_backend;
 
@@ -2634,6 +2744,7 @@ void Com_Frame( void ) {
 	// old net chan encryption key
 	key = lastTime * 0x87243987;
 
+    Hunk_ProfileFrame36();
     Com_PublishLog();
     CL_R241TraceFrameEnd();
 	com_frameNumber++;
@@ -2646,6 +2757,7 @@ Com_Shutdown
 */
 void Com_Shutdown( void ) {
  C1J_Shutdown();
+ Hunk_ProfileCheckpoint36("shutdown");
 	if ( logfile ) {
 		FS_FCloseFile( logfile );
 		logNeedsFlush = qfalse;

@@ -4,7 +4,7 @@ static int state_ref_equal(const GscEntityRef *a,const GscEntityRef *b) {
     return a->epoch==b->epoch&&a->slot==b->slot&&a->generation==b->generation;
 }
 static void entity_task_retire(Task *task) {
-    task->context_retired=1;task->depth=0;task->status=TASK_DEAD;
+    task->context_retired=1;task_retire_frames(task);task->status=TASK_DEAD;
     task->event_scope=EVENT_LEVEL;
     memset(&task->event_owner,0,sizeof(task->event_owner));task->event[0]=0;
 }
@@ -40,7 +40,7 @@ static int entity_certificate_current(GscRuntime *r,Task *task) {
         if(!r237_owner_current(r,time_root))return rfail(r,0,"time-root changed during map execution certificate");
         if(r->error[0])return 0;
         if(current!=0&&current!=1)return rfail(r,0,"invalid map execution certificate result");
-        if(!current){entity_task_retire(task);return 0;}
+        if(!current){r54_dirty_mark_task(r,task);entity_task_retire(task);return 0;}
     }
     if(!task->certificate.serial)return 1;
     if(task->status==TASK_DEAD)return 0;
@@ -52,7 +52,7 @@ static int entity_certificate_current(GscRuntime *r,Task *task) {
     if(!r237_owner_current(r,time_root))return rfail(r,0,"time-root changed during entity execution certificate");
     if(r->error[0])return 0;
     if(current!=0&&current!=1)return rfail(r,0,"invalid entity execution certificate result");
-    if(!current)entity_task_retire(task);
+    if(!current){r54_dirty_mark_task(r,task);entity_task_retire(task);}
     return current;
 }
 static int entity_task_current(GscRuntime *r) {
@@ -123,7 +123,7 @@ static int state_receiver(GscRuntime *r,const Value *receiver,int line) {
         if(r->native_readonly_scan && alive && owners && !r->error[0])return 1;
         if(!entity_certificate_current(r,task)||r->error[0])return 0;
         if(!alive)return rfail(r,line,"state receiver is stale or missing");
-        if(!owners)entity_task_retire(task);
+        if(!owners){r54_dirty_mark_task(r,task);entity_task_retire(task);}
         return 1;
     }
     alive=state_entity_live(r,&receiver->entity);
@@ -132,8 +132,8 @@ static int state_receiver(GscRuntime *r,const Value *receiver,int line) {
     return 1;
 }
 static int state_field_index(GscRuntime *r,const Value *receiver,const char *name) {
-    int n;
-    for(n=0;n<r->state_field_capacity;n++) {
+    int n,end=state_fields_scan_end(r);
+    for(n=0;n<end;n++) {
         const StateField *field=&r->state_fields[n];
         /* Both predicates are pure reads of VM-owned storage. Compare the
          * complete owner first; other actors' fields need no name comparison.
@@ -205,7 +205,7 @@ static int state_field_write(GscRuntime *r,const Value *receiver,const char *nam
     if(index<0){if(!state_fields_reserve_free(r,1,line))return 0;
      for(n=0;n<r->state_field_capacity;n++)if(!r->state_fields[n].used){index=n;break;}
      if(index<0)return rfail(r,line,"state arena reserved slot unavailable");}
-    r->state_fields[index]=copy;return 1;
+    state_field_publish(r,index,&copy);return 1;
 }
 /* The event owner is a pending wait, not self. Keep both initial ownership and
  * temporary receiver-call contexts alive across sleep/events/frame unwinding.
@@ -293,6 +293,6 @@ static int refresh_state_context(GscRuntime *r,Task *task) {
     }
     return 1;
 retired:
-    entity_task_retire(task);
+    r54_dirty_mark_task(r,task);entity_task_retire(task);
     return 1;
 }

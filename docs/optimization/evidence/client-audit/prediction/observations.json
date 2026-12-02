@@ -1,0 +1,497 @@
+{
+  "cgame_sha256": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+  "engine_sha256": "4ab9724df2d2f85d9eeaece6982b5856ab4bab4c227d1673704eecd0c2ff2ef9",
+  "ps_bytes": 29664,
+  "prediction": [
+    {
+      "case": "no-latest",
+      "command_reads": 1,
+      "first_reads": [
+        [
+          0,
+          false
+        ]
+      ],
+      "final_reads": [
+        [
+          0,
+          false
+        ]
+      ],
+      "copies": [
+        [
+          "0x3001efbb",
+          990,
+          10
+        ]
+      ],
+      "movement": [],
+      "fixed_step_viewangle_calls": 0,
+      "first_viewangle_ids": [],
+      "corrected_vector": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "corrected_at_ms": 0,
+      "final_ps_time": 990
+    },
+    {
+      "case": "ring-edge",
+      "command_reads": 69,
+      "first_reads": [
+        [
+          70,
+          true
+        ],
+        [
+          7,
+          true
+        ],
+        [
+          6,
+          false
+        ],
+        [
+          8,
+          true
+        ]
+      ],
+      "final_reads": [
+        [
+          67,
+          true
+        ],
+        [
+          69,
+          true
+        ],
+        [
+          70,
+          true
+        ],
+        [
+          69,
+          true
+        ]
+      ],
+      "copies": [
+        [
+          "0x3001f066",
+          1000,
+          12
+        ],
+        [
+          "0x3001f07b",
+          1000,
+          11
+        ]
+      ],
+      "movement": [
+        [
+          8,
+          1004,
+          7
+        ],
+        [
+          68,
+          1016,
+          67
+        ],
+        [
+          70,
+          1024,
+          69
+        ]
+      ],
+      "fixed_step_viewangle_calls": 0,
+      "first_viewangle_ids": [],
+      "corrected_vector": [
+        3.0,
+        4.0,
+        5.0
+      ],
+      "corrected_at_ms": 1034,
+      "final_ps_time": 1024
+    },
+    {
+      "case": "same-ring-next-draw",
+      "command_reads": 69,
+      "first_reads": [
+        [
+          70,
+          true
+        ],
+        [
+          7,
+          true
+        ],
+        [
+          6,
+          false
+        ],
+        [
+          8,
+          true
+        ]
+      ],
+      "final_reads": [
+        [
+          67,
+          true
+        ],
+        [
+          69,
+          true
+        ],
+        [
+          70,
+          true
+        ],
+        [
+          69,
+          true
+        ]
+      ],
+      "copies": [
+        [
+          "0x3001f066",
+          1024,
+          11
+        ],
+        [
+          "0x3001f07b",
+          1000,
+          11
+        ]
+      ],
+      "movement": [
+        [
+          8,
+          1004,
+          7
+        ],
+        [
+          68,
+          1016,
+          67
+        ],
+        [
+          70,
+          1024,
+          69
+        ]
+      ],
+      "fixed_step_viewangle_calls": 0,
+      "first_viewangle_ids": [],
+      "corrected_vector": [
+        3.0,
+        4.0,
+        5.0
+      ],
+      "corrected_at_ms": 1034,
+      "final_ps_time": 1024
+    },
+    {
+      "case": "early-ring",
+      "command_reads": 67,
+      "first_reads": [
+        [
+          2,
+          true
+        ],
+        [
+          -61,
+          false
+        ],
+        [
+          -60,
+          false
+        ],
+        [
+          -59,
+          false
+        ]
+      ],
+      "final_reads": [
+        [
+          1,
+          true
+        ],
+        [
+          0,
+          false
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          1,
+          true
+        ]
+      ],
+      "copies": [
+        [
+          "0x3001efbb",
+          990,
+          10
+        ],
+        [
+          "0x3001f066",
+          990,
+          10
+        ],
+        [
+          "0x3001f07b",
+          1000,
+          11
+        ]
+      ],
+      "movement": [
+        [
+          2,
+          1008,
+          1
+        ]
+      ],
+      "fixed_step_viewangle_calls": 0,
+      "first_viewangle_ids": [],
+      "corrected_vector": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "corrected_at_ms": 0,
+      "final_ps_time": 1008
+    },
+    {
+      "case": "fixed-edge",
+      "command_reads": 69,
+      "first_reads": [
+        [
+          70,
+          true
+        ],
+        [
+          7,
+          true
+        ],
+        [
+          6,
+          false
+        ],
+        [
+          8,
+          true
+        ]
+      ],
+      "final_reads": [
+        [
+          67,
+          true
+        ],
+        [
+          69,
+          true
+        ],
+        [
+          70,
+          true
+        ],
+        [
+          69,
+          true
+        ]
+      ],
+      "copies": [
+        [
+          "0x3001efbb",
+          990,
+          10
+        ],
+        [
+          "0x3001f066",
+          990,
+          10
+        ],
+        [
+          "0x3001f07b",
+          1000,
+          11
+        ]
+      ],
+      "movement": [
+        [
+          8,
+          1008,
+          7
+        ],
+        [
+          68,
+          1016,
+          67
+        ],
+        [
+          70,
+          1024,
+          69
+        ]
+      ],
+      "fixed_step_viewangle_calls": 64,
+      "first_viewangle_ids": [
+        7,
+        8
+      ],
+      "corrected_vector": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "corrected_at_ms": 0,
+      "final_ps_time": 1024
+    },
+    {
+      "case": "fixed-early",
+      "command_reads": 67,
+      "first_reads": [
+        [
+          2,
+          true
+        ],
+        [
+          -61,
+          false
+        ],
+        [
+          -60,
+          false
+        ],
+        [
+          -59,
+          false
+        ]
+      ],
+      "final_reads": [
+        [
+          1,
+          true
+        ],
+        [
+          0,
+          false
+        ],
+        [
+          2,
+          true
+        ],
+        [
+          1,
+          true
+        ]
+      ],
+      "copies": [
+        [
+          "0x3001efbb",
+          990,
+          10
+        ],
+        [
+          "0x3001f066",
+          990,
+          10
+        ],
+        [
+          "0x3001f07b",
+          1000,
+          11
+        ]
+      ],
+      "movement": [
+        [
+          2,
+          1008,
+          1
+        ]
+      ],
+      "fixed_step_viewangle_calls": 2,
+      "first_viewangle_ids": [
+        1,
+        2
+      ],
+      "corrected_vector": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "corrected_at_ms": 0,
+      "final_ps_time": 1008
+    }
+  ],
+  "camera": [
+    {
+      "cg_ms": 1010,
+      "error_at": 1000,
+      "pm_type": 0,
+      "corrected_base": [
+        109.0,
+        218.0,
+        327.0
+      ],
+      "submitted_in_control": [
+        109.0,
+        218.0,
+        327.0
+      ],
+      "retained_error_at": 1000
+    },
+    {
+      "cg_ms": 1050,
+      "error_at": 1000,
+      "pm_type": 0,
+      "corrected_base": [
+        105.0,
+        210.0,
+        315.0
+      ],
+      "submitted_in_control": [
+        105.0,
+        210.0,
+        315.0
+      ],
+      "retained_error_at": 1000
+    },
+    {
+      "cg_ms": 1100,
+      "error_at": 1000,
+      "pm_type": 0,
+      "corrected_base": [
+        100.0,
+        200.0,
+        300.0
+      ],
+      "submitted_in_control": [
+        100.0,
+        200.0,
+        300.0
+      ],
+      "retained_error_at": 0
+    },
+    {
+      "cg_ms": 1050,
+      "error_at": 1000,
+      "pm_type": 1,
+      "corrected_base": [
+        100.0,
+        200.0,
+        300.0
+      ],
+      "submitted_in_control": [
+        100.0,
+        200.0,
+        300.0
+      ],
+      "retained_error_at": 1000
+    }
+  ]
+}

@@ -1,0 +1,639 @@
+{
+  "poses_sha256": "18aad44a4c4210ef13cf03e40fab69fbd0713827cb708e828dade5ea422e79c5",
+  "input_files": {
+    "xmodel/character_airborne_101": "7d6237e003a171bdbcd80cc0653d3b92252983e4cfbfacf1dfa87230a2d874ba",
+    "xmodelparts/USAirborne1": "4ee072d41f0a0d5a43e1f2b86da8a761db9b9746c4a33938146c5664fef76bcc",
+    "xmodelsurfs/USAirborne1": "6f3af94b0f268ee11249ba608f0d0e4180260c17650123513fd4b3504b444f86",
+    "xmodelsurfs/USAirborneA_LOD11": "41b606823bdc20f660d0ec5e701e9ae4dda414be82a6be0adf9a8fa151883ced",
+    "xmodelsurfs/USAirborneLOWsegmented1": "3f26321259f053bd7ce06440b470f7bc97c6f856b20f069b816ba887a4c75465",
+    "xmodel/character_airborne": "9f27e9948b18c447ec37345963ee11a3e51c3ce6816eba24b544c5bc87111753",
+    "xmodel/character_airborne_101slvup": "181c479a2e35c5cfb96889a85ff93ad59c49a790e093ae9299511ada3ac6f0db",
+    "xmodelparts/USAirborneslvup1": "862499b02aa3ef7b3b1f8fe733216c7412bc918f94c087fc9aaa1ef5b6954fec",
+    "xmodelsurfs/USAirborneslvup1": "3302eeaea4d60782926d8db8a65f058e187489c6174bebda99754009bb0ee67e",
+    "xmodelsurfs/USAirborne82slvup_MED1": "131a17dd7233adefbdbb7613e74e3fc56f1ae7621e0b17789ca7c24ba9af6b98",
+    "xmodel/basehead_a_02": "d986bb5b542913aa5f8c95a49c652065b415ab2d983a97ab633ed34989f3e3c2",
+    "xmodelparts/basehead1": "4d84be718bde86881b4fa365664407e6aed7a7ba871dc2d6e967edbd5b0e5178",
+    "xmodelsurfs/basehead1": "f73431e79cd29cd329eb1c861eb2d01b4f9b8adbf882ff809a3c92e859722bb0",
+    "xmodelsurfs/Blake0": "af6dd7600a860dba23d05ff2f0428621c3c43cc4d1df6d2ffe3b9622a644a9a6",
+    "xmodelsurfs/lowpoly0": "db437a655cf37181d88ad0def5e45300974ae23769b20587ad5b6f602ed2115c",
+    "xmodel/gear_US_helmet_net": "2f3b448b68cd6542aa8200de4c9fdb57bb1559004c3c9874f385c9642af93f39",
+    "xmodelparts/gear_US_helmet1": "fbbeae32b932e03d0936f31c2f16a5991f2d7ef68039008f5b69b41d23ac4c36",
+    "xmodelsurfs/gear_US_helmet1": "d3d4aa34f7004d186f5dba4cd3deaf6d740e6f6529131f102a831babe4778733"
+  },
+  "models": {
+    "character_airborne_101": [
+      {
+        "index": 0,
+        "threshold": 800.0,
+        "name": "USAirborne1",
+        "same_name_parts_bones": 73,
+        "vertices": 1501,
+        "triangles": 1940,
+        "influences": 2233
+      },
+      {
+        "index": 1,
+        "threshold": 1200.0,
+        "name": "USAirborneA_LOD11",
+        "same_name_parts_bones": null,
+        "vertices": 514,
+        "triangles": 548,
+        "influences": 813
+      },
+      {
+        "index": 2,
+        "threshold": 0.0,
+        "name": "USAirborneLOWsegmented1",
+        "same_name_parts_bones": null,
+        "vertices": 426,
+        "triangles": 224,
+        "influences": 426
+      }
+    ],
+    "character_airborne": [
+      {
+        "index": 0,
+        "threshold": 800.0,
+        "name": "USAirborne1",
+        "same_name_parts_bones": 73,
+        "vertices": 1501,
+        "triangles": 1940,
+        "influences": 2233
+      },
+      {
+        "index": 1,
+        "threshold": 1200.0,
+        "name": "USAirborneA_LOD11",
+        "same_name_parts_bones": null,
+        "vertices": 514,
+        "triangles": 548,
+        "influences": 813
+      },
+      {
+        "index": 2,
+        "threshold": 0.0,
+        "name": "USAirborneLOWsegmented1",
+        "same_name_parts_bones": null,
+        "vertices": 426,
+        "triangles": 224,
+        "influences": 426
+      }
+    ],
+    "character_airborne_101slvup": [
+      {
+        "index": 0,
+        "threshold": 800.0,
+        "name": "USAirborneslvup1",
+        "same_name_parts_bones": 73,
+        "vertices": 1547,
+        "triangles": 1960,
+        "influences": 2259
+      },
+      {
+        "index": 1,
+        "threshold": 1200.0,
+        "name": "USAirborne82slvup_MED1",
+        "same_name_parts_bones": null,
+        "vertices": 546,
+        "triangles": 542,
+        "influences": 936
+      },
+      {
+        "index": 2,
+        "threshold": 0.0,
+        "name": "USAirborneLOWsegmented1",
+        "same_name_parts_bones": null,
+        "vertices": 426,
+        "triangles": 224,
+        "influences": 426
+      }
+    ],
+    "basehead_a_02": [
+      {
+        "index": 0,
+        "threshold": 400.0,
+        "name": "basehead1",
+        "same_name_parts_bones": 24,
+        "vertices": 539,
+        "triangles": 868,
+        "influences": 835
+      },
+      {
+        "index": 1,
+        "threshold": 800.0,
+        "name": "Blake0",
+        "same_name_parts_bones": null,
+        "vertices": 136,
+        "triangles": 218,
+        "influences": 136
+      },
+      {
+        "index": 2,
+        "threshold": 3000.0,
+        "name": "lowpoly0",
+        "same_name_parts_bones": null,
+        "vertices": 66,
+        "triangles": 40,
+        "influences": 66
+      }
+    ],
+    "gear_US_helmet_net": [
+      {
+        "index": 0,
+        "threshold": 0.0,
+        "name": "gear_US_helmet1",
+        "same_name_parts_bones": 1,
+        "vertices": 134,
+        "triangles": 194,
+        "influences": 134
+      }
+    ]
+  },
+  "poses": [
+    {
+      "case": "source",
+      "actor": 141,
+      "vertices": 2174,
+      "outside_file": 137,
+      "file": [
+        -63.0217476,
+        -63.0217476,
+        -63.0217476,
+        63.0217476,
+        63.0217476,
+        63.0217476
+      ],
+      "legacy": [
+        -23.2352104,
+        -20.6086102,
+        -2.45158768,
+        15.9553967,
+        15.7898254,
+        72.0069122
+      ],
+      "exact": [
+        -19.4457226,
+        -15.3106079,
+        -0.698406696,
+        14.5569248,
+        11.5571575,
+        68.646965
+      ],
+      "origin": [
+        4929.0,
+        -3435.0,
+        -87.873703
+      ],
+      "angles": [
+        0.0,
+        275.0,
+        0.0
+      ]
+    },
+    {
+      "case": "wall-dive",
+      "actor": 225,
+      "vertices": 2174,
+      "outside_file": 0,
+      "file": [
+        -63.0217476,
+        -63.0217476,
+        -63.0217476,
+        63.0217476,
+        63.0217476,
+        63.0217476
+      ],
+      "legacy": [
+        -25.5205479,
+        -24.9619713,
+        -10.6182156,
+        25.3174,
+        25.0510902,
+        44.5682068
+      ],
+      "exact": [
+        -22.8708763,
+        -20.5973892,
+        -8.97309971,
+        21.8224602,
+        21.4260197,
+        40.3633728
+      ],
+      "origin": [
+        4827.09473,
+        -4084.27686,
+        -79.4040375
+      ],
+      "angles": [
+        0.0,
+        270.009094,
+        0.0
+      ]
+    },
+    {
+      "case": "ladder-up",
+      "actor": 221,
+      "vertices": 2220,
+      "outside_file": 580,
+      "file": [
+        -63.0217476,
+        -63.0217476,
+        -63.0217476,
+        63.0217476,
+        63.0217476,
+        63.0217476
+      ],
+      "legacy": [
+        -12.5213366,
+        -17.9631672,
+        -4.71684313,
+        22.3483086,
+        20.8949585,
+        72.5725174
+      ],
+      "exact": [
+        -8.72803402,
+        -14.9735241,
+        -2.78720903,
+        20.8673782,
+        17.7207451,
+        68.1056824
+      ],
+      "origin": [
+        4720.0,
+        -5507.0,
+        -76.6655502
+      ],
+      "angles": [
+        0.0,
+        270.0,
+        0.0
+      ]
+    },
+    {
+      "case": "ladder-off",
+      "actor": 221,
+      "vertices": 2220,
+      "outside_file": 808,
+      "file": [
+        -63.0217476,
+        -63.0217476,
+        -63.0217476,
+        63.0217476,
+        63.0217476,
+        63.0217476
+      ],
+      "legacy": [
+        -12.5096979,
+        -19.2789669,
+        -3.88502359,
+        22.5202732,
+        20.2033615,
+        74.9370499
+      ],
+      "exact": [
+        -8.90185642,
+        -16.569519,
+        -1.90733135,
+        20.8853016,
+        17.2799721,
+        71.0242386
+      ],
+      "origin": [
+        4720.0,
+        -5507.0,
+        17.28615
+      ],
+      "angles": [
+        0.0,
+        270.0,
+        0.0
+      ]
+    },
+    {
+      "case": "ladder-on",
+      "actor": 221,
+      "vertices": 2220,
+      "outside_file": 0,
+      "file": [
+        -63.0217476,
+        -63.0217476,
+        -63.0217476,
+        63.0217476,
+        63.0217476,
+        63.0217476
+      ],
+      "legacy": [
+        -26.8046474,
+        -22.1181755,
+        -3.04158878,
+        18.9284039,
+        21.1918869,
+        48.305172
+      ],
+      "exact": [
+        -20.1720104,
+        -19.4133949,
+        -1.36240005,
+        13.9912767,
+        14.1684074,
+        39.9882164
+      ],
+      "origin": [
+        4713.74023,
+        -5672.88477,
+        86.1249924
+      ],
+      "angles": [
+        0.0,
+        343.345245,
+        0.0
+      ]
+    },
+    {
+      "case": "ladder-down",
+      "actor": 222,
+      "vertices": 2174,
+      "outside_file": 729,
+      "file": [
+        -63.0217476,
+        -63.0217476,
+        -63.0217476,
+        63.0217476,
+        63.0217476,
+        63.0217476
+      ],
+      "legacy": [
+        -14.9349184,
+        -20.9069138,
+        -3.00082779,
+        22.2647572,
+        23.9439888,
+        80.5098343
+      ],
+      "exact": [
+        -10.7195635,
+        -15.6098852,
+        -1.19021547,
+        20.4371185,
+        17.3627148,
+        78.637085
+      ],
+      "origin": [
+        4714.6582,
+        -5693.62012,
+        -24.5800724
+      ],
+      "angles": [
+        0.0,
+        90.0,
+        0.0
+      ]
+    }
+  ],
+  "total_vertices": 13182,
+  "outside_legacy": 0,
+  "outside_file": 2254,
+  "alternate_meshes": [
+    {
+      "case": "source",
+      "part": 0,
+      "lod": 1,
+      "surfaces": 17,
+      "vertices": 514,
+      "influences": 813,
+      "max_bone": 71,
+      "base_skeleton_bones": 73
+    },
+    {
+      "case": "source",
+      "part": 0,
+      "lod": 2,
+      "surfaces": 14,
+      "vertices": 426,
+      "influences": 426,
+      "max_bone": 39,
+      "base_skeleton_bones": 73
+    },
+    {
+      "case": "source",
+      "part": 1,
+      "lod": 1,
+      "surfaces": 1,
+      "vertices": 136,
+      "influences": 136,
+      "max_bone": 2,
+      "base_skeleton_bones": 24
+    },
+    {
+      "case": "source",
+      "part": 1,
+      "lod": 2,
+      "surfaces": 1,
+      "vertices": 66,
+      "influences": 66,
+      "max_bone": 2,
+      "base_skeleton_bones": 24
+    },
+    {
+      "case": "wall-dive",
+      "part": 0,
+      "lod": 1,
+      "surfaces": 17,
+      "vertices": 514,
+      "influences": 813,
+      "max_bone": 71,
+      "base_skeleton_bones": 73
+    },
+    {
+      "case": "wall-dive",
+      "part": 0,
+      "lod": 2,
+      "surfaces": 14,
+      "vertices": 426,
+      "influences": 426,
+      "max_bone": 39,
+      "base_skeleton_bones": 73
+    },
+    {
+      "case": "wall-dive",
+      "part": 1,
+      "lod": 1,
+      "surfaces": 1,
+      "vertices": 136,
+      "influences": 136,
+      "max_bone": 2,
+      "base_skeleton_bones": 24
+    },
+    {
+      "case": "wall-dive",
+      "part": 1,
+      "lod": 2,
+      "surfaces": 1,
+      "vertices": 66,
+      "influences": 66,
+      "max_bone": 2,
+      "base_skeleton_bones": 24
+    },
+    {
+      "case": "ladder-up",
+      "part": 0,
+      "lod": 1,
+      "surfaces": 9,
+      "vertices": 546,
+      "influences": 936,
+      "max_bone": 70,
+      "base_skeleton_bones": 73
+    },
+    {
+      "case": "ladder-up",
+      "part": 0,
+      "lod": 2,
+      "surfaces": 14,
+      "vertices": 426,
+      "influences": 426,
+      "max_bone": 39,
+      "base_skeleton_bones": 73
+    },
+    {
+      "case": "ladder-up",
+      "part": 1,
+      "lod": 1,
+      "surfaces": 1,
+      "vertices": 136,
+      "influences": 136,
+      "max_bone": 2,
+      "base_skeleton_bones": 24
+    },
+    {
+      "case": "ladder-up",
+      "part": 1,
+      "lod": 2,
+      "surfaces": 1,
+      "vertices": 66,
+      "influences": 66,
+      "max_bone": 2,
+      "base_skeleton_bones": 24
+    },
+    {
+      "case": "ladder-off",
+      "part": 0,
+      "lod": 1,
+      "surfaces": 9,
+      "vertices": 546,
+      "influences": 936,
+      "max_bone": 70,
+      "base_skeleton_bones": 73
+    },
+    {
+      "case": "ladder-off",
+      "part": 0,
+      "lod": 2,
+      "surfaces": 14,
+      "vertices": 426,
+      "influences": 426,
+      "max_bone": 39,
+      "base_skeleton_bones": 73
+    },
+    {
+      "case": "ladder-off",
+      "part": 1,
+      "lod": 1,
+      "surfaces": 1,
+      "vertices": 136,
+      "influences": 136,
+      "max_bone": 2,
+      "base_skeleton_bones": 24
+    },
+    {
+      "case": "ladder-off",
+      "part": 1,
+      "lod": 2,
+      "surfaces": 1,
+      "vertices": 66,
+      "influences": 66,
+      "max_bone": 2,
+      "base_skeleton_bones": 24
+    },
+    {
+      "case": "ladder-on",
+      "part": 0,
+      "lod": 1,
+      "surfaces": 9,
+      "vertices": 546,
+      "influences": 936,
+      "max_bone": 70,
+      "base_skeleton_bones": 73
+    },
+    {
+      "case": "ladder-on",
+      "part": 0,
+      "lod": 2,
+      "surfaces": 14,
+      "vertices": 426,
+      "influences": 426,
+      "max_bone": 39,
+      "base_skeleton_bones": 73
+    },
+    {
+      "case": "ladder-on",
+      "part": 1,
+      "lod": 1,
+      "surfaces": 1,
+      "vertices": 136,
+      "influences": 136,
+      "max_bone": 2,
+      "base_skeleton_bones": 24
+    },
+    {
+      "case": "ladder-on",
+      "part": 1,
+      "lod": 2,
+      "surfaces": 1,
+      "vertices": 66,
+      "influences": 66,
+      "max_bone": 2,
+      "base_skeleton_bones": 24
+    },
+    {
+      "case": "ladder-down",
+      "part": 0,
+      "lod": 1,
+      "surfaces": 17,
+      "vertices": 514,
+      "influences": 813,
+      "max_bone": 71,
+      "base_skeleton_bones": 73
+    },
+    {
+      "case": "ladder-down",
+      "part": 0,
+      "lod": 2,
+      "surfaces": 14,
+      "vertices": 426,
+      "influences": 426,
+      "max_bone": 39,
+      "base_skeleton_bones": 73
+    },
+    {
+      "case": "ladder-down",
+      "part": 1,
+      "lod": 1,
+      "surfaces": 1,
+      "vertices": 136,
+      "influences": 136,
+      "max_bone": 2,
+      "base_skeleton_bones": 24
+    },
+    {
+      "case": "ladder-down",
+      "part": 1,
+      "lod": 2,
+      "surfaces": 1,
+      "vertices": 66,
+      "influences": 66,
+      "max_bone": 2,
+      "base_skeleton_bones": 24
+    }
+  ]
+}

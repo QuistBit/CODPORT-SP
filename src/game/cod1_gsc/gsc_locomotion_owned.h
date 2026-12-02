@@ -1,0 +1,16 @@
+#ifndef GSC_LOCOMOTION_OWNED_H
+#define GSC_LOCOMOTION_OWNED_H
+#include "gsc_fixture.h"
+
+typedef struct {
+ GscEntityExecutionCertificate actor;
+ GscMapExecutionCertificate map;
+ int source;
+} GscLocomotionRequest;
+typedef struct { int ok; GscEntityScriptRun run; } GscLocomotionRun;
+/* Single-use handoff between the real Session and its own VM. None of these
+ * calls accept a writable range, a map observer, or a caller-supplied grant. */
+GscLocomotionRequest gsc_session_take_locomotion(const GscRuntime *);
+int gsc_session_locomotion_map_matches(const GscRuntime *,GscMapExecutionCertificate);
+GscLocomotionRun gsc_runtime_owned_locomotion_main(GscRuntime *);
+#endif

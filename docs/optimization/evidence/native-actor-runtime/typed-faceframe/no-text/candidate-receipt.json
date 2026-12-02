@@ -1,0 +1,47 @@
+{
+  "log_sha256": "02619461559e4610c0246e7eed145f54203452ca7301afbbb602e2b6e6e2f046",
+  "setting_readbacks": {
+    "g_cod1FrameProfile": "\"g_cod1FrameProfile\" is:\"0^7\" default:\"0^7\"",
+    "sv_gscTickProfile": "\"sv_gscTickProfile\" is:\"0^7\" default:\"0^7\"",
+    "sv_framerate_smoothing": "\"sv_framerate_smoothing\" is:\"1^7\" default:\"1^7\"",
+    "g_cod1GscStackVm": "\"g_cod1GscStackVm\" is:\"1^7\" default:\"1^7\"",
+    "g_cod1SharedDObj": "\"g_cod1SharedDObj\" is:\"0^7\" default:\"0^7\"",
+    "cg_cod1SharedDObjRender": "\"cg_cod1SharedDObjRender\" is:\"0^7\" default:\"0^7\"",
+    "cg_cod1SharedDObjCompare": "\"cg_cod1SharedDObjCompare\" is:\"0^7\" default:\"0^7\"",
+    "g_debugMove": "Cvar_Set2: g_debugMove 0"
+  },
+  "profile_records": 0,
+  "required_steps": [
+    "Foley briefing",
+    "first M1 confirmed by original script",
+    "second M1 confirmed by original script",
+    "Moody gave the next range instruction"
+  ],
+  "exit": 0,
+  "startup": {
+    "shared_dobj": 0,
+    "shared_compare": 0,
+    "native_dobj": 1,
+    "native_xanim": 1,
+    "shared_render": 0,
+    "debug_move": 0,
+    "mode": "quiet",
+    "route": "short",
+    "modules": {
+      "cgamex86.dll": "59013425334c04b9d2fc67415eb4b9a221a6a4386c114b27ee3ba530f1037ac8",
+      "qagamex86.dll": "cab6b1755344bfb21462b4a1ed2fef78337cb118929e173bc4124c36f93d747d",
+      "uix86.dll": "01a378eea8c6110bd8582611a32d82c3d01cc2dcfba81d791af00ee9091b66fd",
+      "WolfSP.exe": "656a42e5a65a31ab37e1fcd08846ac4cd0cd767f2111434bebd88115fd836591"
+    },
+    "g_cod1GscStackVm": 1,
+    "sv_framerate_smoothing": 1,
+    "g_cod1FrameProfile": 0,
+    "sv_gscTickProfile": 0
+  },
+  "modules": {
+    "cgamex86.dll": "59013425334c04b9d2fc67415eb4b9a221a6a4386c114b27ee3ba530f1037ac8",
+    "qagamex86.dll": "cab6b1755344bfb21462b4a1ed2fef78337cb118929e173bc4124c36f93d747d",
+    "uix86.dll": "01a378eea8c6110bd8582611a32d82c3d01cc2dcfba81d791af00ee9091b66fd",
+    "WolfSP.exe": "656a42e5a65a31ab37e1fcd08846ac4cd0cd767f2111434bebd88115fd836591"
+  }
+}

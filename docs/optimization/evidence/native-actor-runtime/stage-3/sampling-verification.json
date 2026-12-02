@@ -1,0 +1,23 @@
+{
+  "msvc_x86_release": {
+    "exit": 0,
+    "projections": 84
+  },
+  "msvc_x86_asan": {
+    "exit": 0,
+    "projections": 84
+  },
+  "full_original_replay_stdout": [
+    "requested names: poses=150 unique=94 matrices=14100 maximum=7.62939453e-06",
+    "R237 actual Avery facial TAG_EYE original native replay: 671570 checks PASS cases=150 leaves=47 nodes=56 bones=98 original47BD40_leafCalls=180 floatbits_exact=1 world4766E0_cases=150 maxQ=0 maxP=7.62939453e-06 maxAxis=5.96046448e-08",
+    "R237 actual GAME tags native47BD40_4766E0: cases=150 maxError=5.96046448e-08 actor=Avery compositionModels=3 PASS"
+  ],
+  "sha256": {
+    "src/qcommon/cod1_actor_bone14.h": "16a6ebb78222a41bbe30dcf573aac39169d08af38864351ee4c650af72eaf04a",
+    "src/qcommon/cod1_actor_sparse_tree14.h": "3022efdee3ec78ca100447facd8804c360d476e31a963e5c7a99905e3052f5ce",
+    "src/qcommon/cod1_actor_sample_bones14.h": "58501417ba1f62ce70c15d1876ba058612dabb5217586f0056dbab2c134d3e82",
+    "tools/tests/xanim_sample_bones_test.c": "b9df9eb3b124686f7591cc90b606fe4b1413691463c9776ecfbb9579f6a16cf9",
+    "tools/tests/run_xanim_sample_bones_test.py": "dd0dad4ad88c9cbbb72f122881e802c5fc9a08083b068bcceda6086b7783d3e8"
+  },
+  "training_witness_sha256": "c45e57db047ed23cfa0e763431e4284db0ea2f96d2f22a4efedb8f5e3a3d2b9a"
+}

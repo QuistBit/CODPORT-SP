@@ -11,7 +11,7 @@ enum {C1CTRL_INIT=1,C1CTRL_SELECT,C1CTRL_UPDATE};
 typedef union {GscActorInitReturnRequest init;GscActorControllerRequest step;} C1ControllerRequest;
 typedef struct {
  int busy,cancelled,checking,kind,now;uint64_t epoch,resourceRevision,faceResourceRevision;
- C1GARecord genericHeaderBefore,genericDeepBefore;C1FaceFrame frameBefore;
+ C1GARecord genericHeaderBefore;uint64_t treeOwnerIdentity;C1FaceFrame frameBefore;
  C1NormalRecord *recordPointerBefore;C1NormalRecord recordBefore;
  cod1EntityNativeStaticRecord_t nativeStaticBefore;int nativeStaticPresent;
  struct C1ControllerExpected *expected;
@@ -28,6 +28,7 @@ typedef struct C1ControllerExpected {
  cod1EntityNativeStaticRecord_t nativeStatic;int nativeStaticPresent;
  cod1ActorRecord_t actor;gentity_t entity;
  int committed,present;
+ uint64_t readTreeRevision;
 } C1ControllerExpected;
 typedef struct {
  int pending,parent,entered,frames;
@@ -197,14 +198,15 @@ static int ActorControllerPrivate(const void*p,size_t n){C1ControllerOperation*o
   ActorOverlap(p,n,o,sizeof(*o))||ActorOverlap(p,n,o->before,o->before?sizeof(*o->before):0)||
   ActorOverlap(p,n,o->stage,o->stage?sizeof(*o->stage):0)||
   ActorOverlap(p,n,o->entity,o->entity?sizeof(*o->entity):0)||
-  ActorOverlap(p,n,o->genericDeepBefore.nodes,o->genericDeepBefore.nodes?C1GA_COUNT*sizeof(*o->genericDeepBefore.nodes):0)||
-  ActorGenericNamesPrivate(p,n,&o->genericDeepBefore)||ActorOverlap(p,n,o->genericDeepBefore.notify,o->genericDeepBefore.notify?sizeof(*o->genericDeepBefore.notify):0)||
   ActorOverlap(p,n,e,e?sizeof(*e):0)||
   (e&&(ActorOverlap(p,n,e->generic.nodes,e->generic.nodes?C1GA_COUNT*sizeof(*e->generic.nodes):0)||
        ActorGenericNamesPrivate(p,n,&e->generic)||ActorOverlap(p,n,e->generic.notify,e->generic.notify?sizeof(*e->generic.notify):0)));
 }
 static void ActorControllerExpectedFree(C1ControllerOperation*o){
- if(o->expected){ActorGenericFreeOwned(&o->expected->generic);free(o->expected);o->expected=NULL;}
+ if(o->expected){
+  if(!o->expected->readTreeRevision)ActorGenericFreeOwned(&o->expected->generic);
+  free(o->expected);o->expected=NULL;
+ }
 }
 static void ActorControllerGrantPoison(void){
  if(cod1ControllerOperation.busy)cod1ControllerOperation.cancelled=1;
@@ -248,10 +250,10 @@ static int ActorControllerSnapshotStable(const C1ControllerOperation*o){
  const C1GARecord*g=cod1GenericActors+o->lease.actorIndex;
  const C1NormalRecord*r=cod1NormalRecords[o->lease.actorIndex];
  const cod1EntityNativeStaticRecord_t*s=NativeStaticFind(&o->lease.entity);
+ /* The controller holds a read lease. Published tree writes advance revision,
+  * retirement drops the owner, and public buffers exclude its private storage. */
  if(memcmp(g,&o->genericHeaderBefore,sizeof(*g))||!g->nodes||!g->notify||
-    !o->genericDeepBefore.nodes||!o->genericDeepBefore.notify||
-    !R242ExactATRBytesEqual(g->nodes,o->genericDeepBefore.nodes,C1GA_COUNT*sizeof(*g->nodes))||
-    !R242ExactATRBytesEqual(g->notify,o->genericDeepBefore.notify,sizeof(*g->notify))||!ActorGenericNamesEqual(g,&o->genericDeepBefore)||
+    g->notify->ownerIdentity!=o->treeOwnerIdentity||
     !R242ExactATRBytesEqual(cod1FaceFrames+o->lease.actorIndex,&o->frameBefore,sizeof(o->frameBefore))||
     r!=o->recordPointerBefore||(r&&!R242ExactATRBytesEqual(r,&o->recordBefore,sizeof(*r)))||
     ((s!=NULL)!=o->nativeStaticPresent)||(s&&!R242ExactATRBytesEqual(s,&o->nativeStaticBefore,sizeof(*s))))return 0;
@@ -274,7 +276,6 @@ static int ActorControllerCurrent(void*context){
 }
 static void ActorControllerEnd(void){C1ControllerOperation*o=&cod1ControllerOperation;
  ActorControllerProviderReset();ActorControllerExpectedFree(o);
- ActorGenericFreeOwned(&o->genericDeepBefore);
  free(o->before);free(o->stage);free(o->entity);memset(o,0,sizeof(*o));
 }
 static int C1ObserveInit(const char *predicate,int accepted){if(!accepted)G_Printf("[Foley private] init rejected %s\n",predicate);return accepted;}
@@ -292,7 +293,9 @@ static int ActorControllerBegin(const void*input,size_t bytes,int kind,const Gsc
  *o->before=*o->stage=cod1Actors[o->lease.actorIndex];*o->entity=g_entities[o->lease.entity.slot];
  o->resourceRevision=cod1ScriptedResources.revision;o->faceResourceRevision=cod1FaceResources.revision;
  o->genericHeaderBefore=cod1GenericActors[o->lease.actorIndex];
- if(!C1ObserveInit("ActorGenericClone(&o->genericDeepBefore,&o->genericHeaderBefore)",ActorGenericClone(&o->genericDeepBefore,&o->genericHeaderBefore)))goto fail;
+ if(!o->genericHeaderBefore.nodes||!o->genericHeaderBefore.notify||!o->genericHeaderBefore.names||
+    o->genericHeaderBefore.notify->nameCount>C1GA_COUNT)goto fail;
+ o->treeOwnerIdentity=o->genericHeaderBefore.notify->ownerIdentity;
  o->frameBefore=cod1FaceFrames[o->lease.actorIndex];
  o->recordPointerBefore=cod1NormalRecords[o->lease.actorIndex];
  if(o->recordPointerBefore)o->recordBefore=*o->recordPointerBefore;
@@ -421,33 +424,51 @@ static int ActorControllerExpectedBase(C1ControllerOperation*o){
  e->actor=*o->before;e->entity=*o->entity;e->frame=o->frameBefore;
  e->recordPointer=o->recordPointerBefore;e->record=o->recordBefore;
  e->nativeStaticPresent=o->nativeStaticPresent;e->nativeStatic=o->nativeStaticBefore;
- return ActorGenericClone(&e->generic,&o->genericDeepBefore);
+ const C1GARecord *g=cod1GenericActors+o->lease.actorIndex;
+ if(g->names && g->notify && g->notify->nameCount<=C1GA_COUNT && (e->readTreeRevision=ActorXAnimReadRevision(g))!=0){
+  e->generic=*g;return 1;
+ }
+ return ActorGenericClone(&e->generic,g);
+}
+/* Metadata-only providers cannot publish tree edits. Promote the expectation
+ * to a private copy only when predicting the finished-clip SetAnim. */
+static int ActorControllerExpectedOwnTree(C1ControllerExpected *e){
+ C1GARecord source;
+ if(!e->readTreeRevision)return 1;
+ source=e->generic;e->readTreeRevision=0;
+ return ActorGenericClone(&e->generic,&source);
+}
+static int ActorControllerExpectedTree(const C1ControllerOperation *o,const C1ControllerExpected *e,const C1GARecord *g){
+ C1GARecord h=e->generic;
+ if(!g->nodes || !g->notify || !e->generic.nodes || !e->generic.notify)return 0;
+ if(e->readTreeRevision)
+  return !memcmp(g,&h,sizeof(h)) && g->notify->ownerIdentity==o->treeOwnerIdentity &&
+         ActorXAnimReadRevision(g)==e->readTreeRevision;
+ h.nodes=g->nodes;h.notify=g->notify;h.names=g->names;
+ return !memcmp(g,&h,sizeof(h)) &&
+        R242ExactATRBytesEqual(g->nodes,e->generic.nodes,C1GA_COUNT*sizeof(*g->nodes)) &&
+        R242ExactATRBytesEqual(g->notify,e->generic.notify,sizeof(*g->notify)) && ActorGenericNamesEqual(g,&e->generic);
 }
 /* Full callback-free output comparison. Non-null replacement owned arrays
  * may reuse an address; identity is not inferred from malloc address novelty. */
 static int ActorControllerExpectedMatches(C1ControllerOperation*o){
  const C1ControllerExpected*e=o->expected;const C1GARecord*g;
- const C1NormalRecord*r;const cod1EntityNativeStaticRecord_t*s;C1GARecord h;
+ const C1NormalRecord*r;const cod1EntityNativeStaticRecord_t*s;
  if(!e||!ActorControllerIdentity(o)||o->checking||cod1GenericOperation.busy||
     cod1FaceFrameOperation||cod1NormalUpdate.busy||cod1NormalOperation.busy)return 0;
  g=cod1GenericActors+o->lease.actorIndex;r=cod1NormalRecords[o->lease.actorIndex];
- s=NativeStaticFind(&o->lease.entity);h=e->generic;h.nodes=g->nodes;h.notify=g->notify;h.names=g->names;
- return g->nodes&&g->notify&&e->generic.nodes&&e->generic.notify&&
-  !memcmp(g,&h,sizeof(h))&&
-  R242ExactATRBytesEqual(g->nodes,e->generic.nodes,C1GA_COUNT*sizeof(*g->nodes))&&
-  R242ExactATRBytesEqual(g->notify,e->generic.notify,sizeof(*g->notify))&&ActorGenericNamesEqual(g,&e->generic)&&
+ s=NativeStaticFind(&o->lease.entity);
+ return ActorControllerExpectedTree(o,e,g)&&
   R242ExactATRBytesEqual(cod1FaceFrames+o->lease.actorIndex,&e->frame,sizeof(e->frame))&&
   r==e->recordPointer&&(!r||R242ExactATRBytesEqual(r,&e->record,sizeof(*r)))&&
   ((s!=NULL)==e->nativeStaticPresent)&&(!s||R242ExactATRBytesEqual(s,&e->nativeStatic,sizeof(*s)))&&
   R242ExactATRBytesEqual(cod1Actors+o->lease.actorIndex,&e->actor,sizeof(e->actor))&&
   R242ExactATRBytesEqual(g_entities+o->lease.entity.slot,&e->entity,sizeof(e->entity));
 }
-/* No callbacks/allocation after comparison before this transfer. The original
- * per-operation BEFORE clone is freed, never the already-replaced LIVE arrays. */
+/* No callback between output verification and accepting the new owner stamp. */
 static void ActorControllerExpectedRebase(C1ControllerOperation*o,int actorStage){
  C1ControllerExpected*e=o->expected;
- ActorGenericFreeOwned(&o->genericDeepBefore);o->genericDeepBefore=e->generic;
- e->generic.nodes=NULL;e->generic.notify=NULL;e->generic.names=NULL;
+ o->treeOwnerIdentity=e->generic.notify->ownerIdentity;
  o->genericHeaderBefore=cod1GenericActors[o->lease.actorIndex];o->frameBefore=e->frame;
  o->recordPointerBefore=e->recordPointer;o->recordBefore=e->record;
  o->nativeStaticPresent=e->nativeStaticPresent;o->nativeStaticBefore=e->nativeStatic;
@@ -458,7 +479,7 @@ static int ActorControllerInitClock(C1ControllerOperation*o){
  C1ControllerExpected*e;GscEntityRef ref=o->lease.entity;int called,finished;
  if(!C1ObserveInit("ActorControllerExpectedBase(o)",ActorControllerExpectedBase(o)))return 0;e=o->expected;
  if(e->frame.selected||e->frame.count||e->generic.tick!=o->now||
-    ActorGenericNamedActive(&e->generic)||e->generic.revision==UINT64_MAX)return 0;
+    ActorGenericNamedActive(e->readTreeRevision ? cod1GenericActors+o->lease.actorIndex : &e->generic)||e->generic.revision==UINT64_MAX)return 0;
  memset(&e->frame,0,sizeof(e->frame));e->frame.selected=e->frame.scripted=1;
  e->frame.tick=o->now;e->frame.gameFrame=level.framenum;e->frame.runtime=e->generic.runtime;e->frame.catalog=e->generic.catalog;
  e->frame.identity=e->generic.notify->ownerIdentity;e->frame.lease=o->lease;
@@ -477,13 +498,13 @@ static int ActorControllerInitReturnSelected(void*u,const GscActorInitReturnRequ
  /* Trust boundary: configured Session invokes ONLY after actual canonical
   * animscripts/init::main normal pop, with authenticated returningFrame.self.
   * task_serial is an identity supplied by that VM owner, never ready proof. */
- if(ref.slot<MAX_GENTITIES && cod1ActorByEntity[ref.slot]){
+ if(g_debugMove.integer&&ref.slot<MAX_GENTITIES && cod1ActorByEntity[ref.slot]){
  unsigned idx=cod1ActorByEntity[ref.slot]-1;
  if(idx<COD1_ACTOR_CAPACITY){C1GARecord *g=cod1GenericActors+idx;
  G_Printf("[Foley private] init source slot=%u used=%d nodes=%d notify=%d tick=%d now=%d controller=%d\n",ref.slot,g->used,g->nodes!=NULL,g->notify!=NULL,g->tick,input->now_ms,cod1Actors[idx].scriptedController.initialized);}}
  if(!input->task_serial||!input->runtime_identity||!input->catalog_identity||input->now_ms<0||
     input->now_ms>INT_MAX-2000||!ActorControllerBegin(input,sizeof(*input),C1CTRL_INIT,&ref,input->now_ms,current,ctx))return 0;
- a=o->stage;m=&a->scriptedController; G_Printf("[Foley private] stage top=%d row=%d criticalTop=%d criticalRow=%d commands=%d genericTick=%d selected=%d\n",a->turretMount.currentTop,a->turretMount.currentStack[0],a->critical.top,a->critical.stack[0],a->critical.command_count,o->genericHeaderBefore.tick,o->frameBefore.selected);
+ a=o->stage;m=&a->scriptedController; if(g_debugMove.integer)G_Printf("[Foley private] stage top=%d row=%d criticalTop=%d criticalRow=%d commands=%d genericTick=%d selected=%d\n",a->turretMount.currentTop,a->turretMount.currentStack[0],a->critical.top,a->critical.stack[0],a->critical.command_count,o->genericHeaderBefore.tick,o->frameBefore.selected);
  if(m->entered||m->initTask||m->currentSource||!(dynamic==2?ActorPlacedControllerAdmission(input,&o->lease,current,ctx):dynamic==1?ActorSpawnControllerAdmission(input,&o->lease,current,ctx):dynamic==0?C1ObserveInit("FreshBootstrapTarget(&o->lease)",FreshBootstrapTarget(&o->lease)):0)||
     !C1ObserveInit("ActorControllerFreshDomain(a)",ActorControllerFreshDomain(a))||a->turretMount.currentTop||a->turretMount.currentStack[0]!=4||
     a->critical.command_count||a->critical.top||a->critical.stack[0]!=4)goto done;
@@ -709,7 +730,7 @@ static int ActorControllerPrepareRecordUpdate(C1ControllerOperation*o){
   finished=C1ASR14_Finished(1,node->phase,node->oldPhase,(uint16_t)node->cycle,(uint16_t)node->oldCycle);
   if(finished<0)return 0;
   if(finished){
-   if(!C1AGT14_SetAnim(cod1GenericDefinitions,e->generic.nodes,C1GA_COUNT,clip,1,.2f,1,0))return 0;
+   if(!ActorControllerExpectedOwnTree(e)||!C1AGT14_SetAnim(cod1GenericDefinitions,e->generic.nodes,C1GA_COUNT,clip,1,.2f,1,0))return 0;
    ActorGenericNamedCancelSubtree(&e->generic,clip);n->value.clip=0;
   }
  }

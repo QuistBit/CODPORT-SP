@@ -1,0 +1,716 @@
+{
+  "predecessor": {
+    "before_m1": {
+      "service_peak": 51.7181,
+      "service_tick": 91550,
+      "service_tick_line": 17624,
+      "engine_at_service_peak_us": 50362.9,
+      "engine_peak_tick": 91550,
+      "engine_peak_ms": 50.3629,
+      "nearest_markers": [
+        {
+          "line": 17623,
+          "event": "[R194] SOUND_SENT alias=step_run_dirt path=sound/footsteps/foot_dirt04.wav owner=225"
+        },
+        {
+          "line": 17628,
+          "event": "serverCommand: 557 : gmb \"SCRIPT_HINT_DOUBLETAPSTANDKEY\u0014KEY_SPACE\""
+        }
+      ],
+      "stage_window_peaks_ms": [
+        {
+          "line": 17638,
+          "stage": "native",
+          "first": "91500",
+          "last": "91700",
+          "max_tick_ms": 42.9571
+        },
+        {
+          "line": 17639,
+          "stage": "course",
+          "first": "91500",
+          "last": "91700",
+          "max_tick_ms": 42.3701
+        },
+        {
+          "line": 17640,
+          "stage": "vm_current",
+          "first": "91500",
+          "last": "91700",
+          "max_tick_ms": 0.4804
+        },
+        {
+          "line": 17641,
+          "stage": "vm_exclusive",
+          "first": "91500",
+          "last": "91700",
+          "max_tick_ms": 0.7356
+        },
+        {
+          "line": 17642,
+          "stage": "native_other",
+          "first": "91500",
+          "last": "91700",
+          "max_tick_ms": 0.2866
+        },
+        {
+          "line": 17643,
+          "stage": "actors",
+          "first": "91500",
+          "last": "91700",
+          "max_tick_ms": 7.2734
+        },
+        {
+          "line": 17644,
+          "stage": "bucket_admit",
+          "first": "91500",
+          "last": "91700",
+          "max_tick_ms": 0.0053
+        },
+        {
+          "line": 17645,
+          "stage": "bucket_vm",
+          "first": "91500",
+          "last": "91700",
+          "max_tick_ms": 41.1535
+        },
+        {
+          "line": 17646,
+          "stage": "bucket_post",
+          "first": "91500",
+          "last": "91700",
+          "max_tick_ms": 0.0183
+        },
+        {
+          "line": 17655,
+          "stage": "game",
+          "first": "91550",
+          "last": "91750",
+          "max_tick_ms": 49.2369
+        },
+        {
+          "line": 17656,
+          "stage": "gsc",
+          "first": "91550",
+          "last": "91750",
+          "max_tick_ms": 49.1567
+        },
+        {
+          "line": 17657,
+          "stage": "entities",
+          "first": "91550",
+          "last": "91750",
+          "max_tick_ms": 0.0642
+        },
+        {
+          "line": 17658,
+          "stage": "ai",
+          "first": "91550",
+          "last": "91750",
+          "max_tick_ms": 0.0007
+        },
+        {
+          "line": 17659,
+          "stage": "game_post",
+          "first": "91550",
+          "last": "91750",
+          "max_tick_ms": 0.0036
+        }
+      ]
+    },
+    "to_victory": {
+      "service_peak": 51.7181,
+      "service_tick": 91550,
+      "service_tick_line": 17624,
+      "engine_at_service_peak_us": 50362.9,
+      "engine_peak_tick": 91550,
+      "engine_peak_ms": 50.3629,
+      "nearest_markers": [
+        {
+          "line": 17623,
+          "event": "[R194] SOUND_SENT alias=step_run_dirt path=sound/footsteps/foot_dirt04.wav owner=225"
+        },
+        {
+          "line": 17628,
+          "event": "serverCommand: 557 : gmb \"SCRIPT_HINT_DOUBLETAPSTANDKEY\u0014KEY_SPACE\""
+        }
+      ],
+      "stage_window_peaks_ms": [
+        {
+          "line": 17638,
+          "stage": "native",
+          "first": "91500",
+          "last": "91700",
+          "max_tick_ms": 42.9571
+        },
+        {
+          "line": 17639,
+          "stage": "course",
+          "first": "91500",
+          "last": "91700",
+          "max_tick_ms": 42.3701
+        },
+        {
+          "line": 17640,
+          "stage": "vm_current",
+          "first": "91500",
+          "last": "91700",
+          "max_tick_ms": 0.4804
+        },
+        {
+          "line": 17641,
+          "stage": "vm_exclusive",
+          "first": "91500",
+          "last": "91700",
+          "max_tick_ms": 0.7356
+        },
+        {
+          "line": 17642,
+          "stage": "native_other",
+          "first": "91500",
+          "last": "91700",
+          "max_tick_ms": 0.2866
+        },
+        {
+          "line": 17643,
+          "stage": "actors",
+          "first": "91500",
+          "last": "91700",
+          "max_tick_ms": 7.2734
+        },
+        {
+          "line": 17644,
+          "stage": "bucket_admit",
+          "first": "91500",
+          "last": "91700",
+          "max_tick_ms": 0.0053
+        },
+        {
+          "line": 17645,
+          "stage": "bucket_vm",
+          "first": "91500",
+          "last": "91700",
+          "max_tick_ms": 41.1535
+        },
+        {
+          "line": 17646,
+          "stage": "bucket_post",
+          "first": "91500",
+          "last": "91700",
+          "max_tick_ms": 0.0183
+        },
+        {
+          "line": 17655,
+          "stage": "game",
+          "first": "91550",
+          "last": "91750",
+          "max_tick_ms": 49.2369
+        },
+        {
+          "line": 17656,
+          "stage": "gsc",
+          "first": "91550",
+          "last": "91750",
+          "max_tick_ms": 49.1567
+        },
+        {
+          "line": 17657,
+          "stage": "entities",
+          "first": "91550",
+          "last": "91750",
+          "max_tick_ms": 0.0642
+        },
+        {
+          "line": 17658,
+          "stage": "ai",
+          "first": "91550",
+          "last": "91750",
+          "max_tick_ms": 0.0007
+        },
+        {
+          "line": 17659,
+          "stage": "game_post",
+          "first": "91550",
+          "last": "91750",
+          "max_tick_ms": 0.0036
+        }
+      ]
+    }
+  },
+  "control": {
+    "before_m1": {
+      "service_peak": 47.1036,
+      "service_tick": 121250,
+      "service_tick_line": 20405,
+      "engine_at_service_peak_us": 26291.0,
+      "engine_peak_tick": 91350,
+      "engine_peak_ms": 42.4823,
+      "nearest_markers": [
+        {
+          "line": 20404,
+          "event": "[R194] SOUND_SENT alias=step_run_dirt path=sound/footsteps/foot_dirt03.wav owner=240"
+        },
+        {
+          "line": 20437,
+          "event": "[R194] SOUND_SENT alias=step_run_dirt path=sound/footsteps/foot_dirt04.wav owner=240"
+        }
+      ],
+      "stage_window_peaks_ms": [
+        {
+          "line": 20407,
+          "stage": "game",
+          "first": "121050",
+          "last": "121250",
+          "max_tick_ms": 26.0156
+        },
+        {
+          "line": 20408,
+          "stage": "gsc",
+          "first": "121050",
+          "last": "121250",
+          "max_tick_ms": 25.9428
+        },
+        {
+          "line": 20409,
+          "stage": "entities",
+          "first": "121050",
+          "last": "121250",
+          "max_tick_ms": 0.0397
+        },
+        {
+          "line": 20410,
+          "stage": "ai",
+          "first": "121050",
+          "last": "121250",
+          "max_tick_ms": 0.0008
+        },
+        {
+          "line": 20411,
+          "stage": "game_post",
+          "first": "121050",
+          "last": "121250",
+          "max_tick_ms": 0.0034
+        },
+        {
+          "line": 20419,
+          "stage": "native",
+          "first": "121250",
+          "last": "121450",
+          "max_tick_ms": 16.0183
+        },
+        {
+          "line": 20420,
+          "stage": "course",
+          "first": "121250",
+          "last": "121450",
+          "max_tick_ms": 3.6767
+        },
+        {
+          "line": 20421,
+          "stage": "vm_current",
+          "first": "121250",
+          "last": "121450",
+          "max_tick_ms": 4.5288
+        },
+        {
+          "line": 20422,
+          "stage": "vm_exclusive",
+          "first": "121250",
+          "last": "121450",
+          "max_tick_ms": 0.1924
+        },
+        {
+          "line": 20423,
+          "stage": "native_other",
+          "first": "121250",
+          "last": "121450",
+          "max_tick_ms": 14.9734
+        },
+        {
+          "line": 20424,
+          "stage": "actors",
+          "first": "121250",
+          "last": "121450",
+          "max_tick_ms": 5.5098
+        },
+        {
+          "line": 20425,
+          "stage": "bucket_admit",
+          "first": "121250",
+          "last": "121450",
+          "max_tick_ms": 0.0014
+        },
+        {
+          "line": 20426,
+          "stage": "bucket_vm",
+          "first": "121250",
+          "last": "121450",
+          "max_tick_ms": 14.5272
+        },
+        {
+          "line": 20427,
+          "stage": "bucket_post",
+          "first": "121250",
+          "last": "121450",
+          "max_tick_ms": 0.0051
+        }
+      ]
+    },
+    "to_victory": {
+      "service_peak": 437.7563,
+      "service_tick": 203400,
+      "service_tick_line": 26782,
+      "engine_at_service_peak_us": 436485.4,
+      "engine_peak_tick": 203400,
+      "engine_peak_ms": 436.4854,
+      "nearest_markers": [
+        {
+          "line": 26621,
+          "event": "[R194] SOUND_SENT alias=training_moody_smg06 path=sound/voiceovers/us/training/Training_Moody_024.wav owner=174"
+        },
+        {
+          "line": 26925,
+          "event": "serverCommand: 711 : gmb \"SCRIPT_HINT_MELEEATTACK\u0014KEY_SHIFT\""
+        }
+      ],
+      "stage_window_peaks_ms": [
+        {
+          "line": 26784,
+          "stage": "native",
+          "first": "203250",
+          "last": "203450",
+          "max_tick_ms": 0.8518
+        },
+        {
+          "line": 26785,
+          "stage": "course",
+          "first": "203250",
+          "last": "203450",
+          "max_tick_ms": 0.0001
+        },
+        {
+          "line": 26786,
+          "stage": "vm_current",
+          "first": "203250",
+          "last": "203450",
+          "max_tick_ms": 0.5759
+        },
+        {
+          "line": 26787,
+          "stage": "vm_exclusive",
+          "first": "203250",
+          "last": "203450",
+          "max_tick_ms": 0.1335
+        },
+        {
+          "line": 26788,
+          "stage": "native_other",
+          "first": "203250",
+          "last": "203450",
+          "max_tick_ms": 0.4621
+        },
+        {
+          "line": 26789,
+          "stage": "actors",
+          "first": "203250",
+          "last": "203450",
+          "max_tick_ms": 0.0393
+        },
+        {
+          "line": 26790,
+          "stage": "bucket_admit",
+          "first": "203250",
+          "last": "203450",
+          "max_tick_ms": 0.0007
+        },
+        {
+          "line": 26791,
+          "stage": "bucket_vm",
+          "first": "203250",
+          "last": "203450",
+          "max_tick_ms": 0.2127
+        },
+        {
+          "line": 26792,
+          "stage": "bucket_post",
+          "first": "203250",
+          "last": "203450",
+          "max_tick_ms": 0.0009
+        },
+        {
+          "line": 26794,
+          "stage": "game",
+          "first": "203300",
+          "last": "203500",
+          "max_tick_ms": 436.3389
+        },
+        {
+          "line": 26795,
+          "stage": "gsc",
+          "first": "203300",
+          "last": "203500",
+          "max_tick_ms": 436.2636
+        },
+        {
+          "line": 26796,
+          "stage": "entities",
+          "first": "203300",
+          "last": "203500",
+          "max_tick_ms": 0.0467
+        },
+        {
+          "line": 26797,
+          "stage": "ai",
+          "first": "203300",
+          "last": "203500",
+          "max_tick_ms": 0.001
+        },
+        {
+          "line": 26798,
+          "stage": "game_post",
+          "first": "203300",
+          "last": "203500",
+          "max_tick_ms": 0.004
+        }
+      ]
+    }
+  },
+  "candidate": {
+    "before_m1": {
+      "service_peak": 36.8177,
+      "service_tick": 91450,
+      "service_tick_line": 17573,
+      "engine_at_service_peak_us": 36100.5,
+      "engine_peak_tick": 91450,
+      "engine_peak_ms": 36.1005,
+      "nearest_markers": [
+        {
+          "line": 17572,
+          "event": "[R194] SOUND_SENT alias=step_run_dirt path=sound/footsteps/foot_dirt01.wav owner=223"
+        },
+        {
+          "line": 17583,
+          "event": "[R194] SOUND_SENT alias=step_run_dirt path=sound/footsteps/foot_dirt02.wav owner=141"
+        }
+      ],
+      "stage_window_peaks_ms": [
+        {
+          "line": 17574,
+          "stage": "native",
+          "first": "91250",
+          "last": "91450",
+          "max_tick_ms": 31.4687
+        },
+        {
+          "line": 17575,
+          "stage": "course",
+          "first": "91250",
+          "last": "91450",
+          "max_tick_ms": 30.7305
+        },
+        {
+          "line": 17576,
+          "stage": "vm_current",
+          "first": "91250",
+          "last": "91450",
+          "max_tick_ms": 7.1828
+        },
+        {
+          "line": 17577,
+          "stage": "vm_exclusive",
+          "first": "91250",
+          "last": "91450",
+          "max_tick_ms": 0.4555
+        },
+        {
+          "line": 17578,
+          "stage": "native_other",
+          "first": "91250",
+          "last": "91450",
+          "max_tick_ms": 0.2711
+        },
+        {
+          "line": 17579,
+          "stage": "actors",
+          "first": "91250",
+          "last": "91450",
+          "max_tick_ms": 4.4796
+        },
+        {
+          "line": 17580,
+          "stage": "bucket_admit",
+          "first": "91250",
+          "last": "91450",
+          "max_tick_ms": 0.0042
+        },
+        {
+          "line": 17581,
+          "stage": "bucket_vm",
+          "first": "91250",
+          "last": "91450",
+          "max_tick_ms": 29.8
+        },
+        {
+          "line": 17582,
+          "stage": "bucket_post",
+          "first": "91250",
+          "last": "91450",
+          "max_tick_ms": 0.0108
+        },
+        {
+          "line": 17597,
+          "stage": "game",
+          "first": "91300",
+          "last": "91500",
+          "max_tick_ms": 35.7379
+        },
+        {
+          "line": 17598,
+          "stage": "gsc",
+          "first": "91300",
+          "last": "91500",
+          "max_tick_ms": 35.6797
+        },
+        {
+          "line": 17599,
+          "stage": "entities",
+          "first": "91300",
+          "last": "91500",
+          "max_tick_ms": 0.0458
+        },
+        {
+          "line": 17600,
+          "stage": "ai",
+          "first": "91300",
+          "last": "91500",
+          "max_tick_ms": 0.2765
+        },
+        {
+          "line": 17601,
+          "stage": "game_post",
+          "first": "91300",
+          "last": "91500",
+          "max_tick_ms": 0.0087
+        }
+      ]
+    },
+    "to_victory": {
+      "service_peak": 36.8177,
+      "service_tick": 91450,
+      "service_tick_line": 17573,
+      "engine_at_service_peak_us": 36100.5,
+      "engine_peak_tick": 91450,
+      "engine_peak_ms": 36.1005,
+      "nearest_markers": [
+        {
+          "line": 17572,
+          "event": "[R194] SOUND_SENT alias=step_run_dirt path=sound/footsteps/foot_dirt01.wav owner=223"
+        },
+        {
+          "line": 17583,
+          "event": "[R194] SOUND_SENT alias=step_run_dirt path=sound/footsteps/foot_dirt02.wav owner=141"
+        }
+      ],
+      "stage_window_peaks_ms": [
+        {
+          "line": 17574,
+          "stage": "native",
+          "first": "91250",
+          "last": "91450",
+          "max_tick_ms": 31.4687
+        },
+        {
+          "line": 17575,
+          "stage": "course",
+          "first": "91250",
+          "last": "91450",
+          "max_tick_ms": 30.7305
+        },
+        {
+          "line": 17576,
+          "stage": "vm_current",
+          "first": "91250",
+          "last": "91450",
+          "max_tick_ms": 7.1828
+        },
+        {
+          "line": 17577,
+          "stage": "vm_exclusive",
+          "first": "91250",
+          "last": "91450",
+          "max_tick_ms": 0.4555
+        },
+        {
+          "line": 17578,
+          "stage": "native_other",
+          "first": "91250",
+          "last": "91450",
+          "max_tick_ms": 0.2711
+        },
+        {
+          "line": 17579,
+          "stage": "actors",
+          "first": "91250",
+          "last": "91450",
+          "max_tick_ms": 4.4796
+        },
+        {
+          "line": 17580,
+          "stage": "bucket_admit",
+          "first": "91250",
+          "last": "91450",
+          "max_tick_ms": 0.0042
+        },
+        {
+          "line": 17581,
+          "stage": "bucket_vm",
+          "first": "91250",
+          "last": "91450",
+          "max_tick_ms": 29.8
+        },
+        {
+          "line": 17582,
+          "stage": "bucket_post",
+          "first": "91250",
+          "last": "91450",
+          "max_tick_ms": 0.0108
+        },
+        {
+          "line": 17597,
+          "stage": "game",
+          "first": "91300",
+          "last": "91500",
+          "max_tick_ms": 35.7379
+        },
+        {
+          "line": 17598,
+          "stage": "gsc",
+          "first": "91300",
+          "last": "91500",
+          "max_tick_ms": 35.6797
+        },
+        {
+          "line": 17599,
+          "stage": "entities",
+          "first": "91300",
+          "last": "91500",
+          "max_tick_ms": 0.0458
+        },
+        {
+          "line": 17600,
+          "stage": "ai",
+          "first": "91300",
+          "last": "91500",
+          "max_tick_ms": 0.2765
+        },
+        {
+          "line": 17601,
+          "stage": "game_post",
+          "first": "91300",
+          "last": "91500",
+          "max_tick_ms": 0.0087
+        }
+      ]
+    }
+  }
+}

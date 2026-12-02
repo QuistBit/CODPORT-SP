@@ -1,0 +1,47 @@
+{
+  "baseline": "4b official x86 ABI 0x44535004",
+  "real_mounted_fixture": {
+    "real_original_mounted_actors": 2,
+    "checks": 550,
+    "actual_CM_floor_and_solid_block": true,
+    "actual_publisher_config_retry": true,
+    "whole_original_animscript_execution_claimed": false,
+    "human_picture_claimed": false,
+    "private_fault_setup": "Actual Begin under prepared spawning phase creates fresh namespace, currentcallback returns0onceafteractualconfigwrite; no mockedCM/actor/mount/publisher implementation"
+  },
+  "archived_current_pose_bytes": [
+    {
+      "start": "0x47bd40",
+      "end": "0x47c41a",
+      "sha256": "fc2e1a07b6589853e4615b23f5c13dfb71b7bc3b34f386157964a5f6588fd3fb"
+    },
+    {
+      "start": "0x524810",
+      "end": "0x52484d",
+      "sha256": "f36f56e85a3b8f0b9f0aaa3f1a49f9bda1143c728ff69d6c27517e4f359a69b8"
+    }
+  ],
+  "sources": {
+    "actor-publisher-third/result.json": "7a83b99d72b54e8569e0d1f231053ae99e9d5a2412ed6a01bbbd2a60f840f6ab",
+    "actor-gun-wire-frozen/result.json": "b66e09b0224969a8675b82d9285ba09e703033de9cba61e34e134fb7dbabbf2c",
+    "body-tree-native-current/result.json": "da3cec981b87c5ad1e4361ba60af70bb199aa03062913669870f921061da6e34"
+  },
+  "r232_v1_driver_sha256": "a45f1a398831ccf7e0db95fee9509e2a5ea41ec2e55c4dc03a1832ea1bdc8b29",
+  "r232_driver_inputs": "current[g][i] = ((frame+5*g+11*i)%100+1)/100.f, phase[g][i] = ((3*frame+7*g+11*i)%101)/100.f; frames 0..199",
+  "game_cases": 200,
+  "game_weights": 10000,
+  "game_phases": 8400,
+  "cg_compared_endpoints": 200,
+  "cg_compared_model_bones": 14600,
+  "cg_client_steps": 400,
+  "cg_compare_off_and_on_accepted": 400,
+  "cg_local_client_poses_differing_from_server_at_compare_on": 200,
+  "normal_training_v1_observed": false,
+  "normal_training_4c_timing": null,
+  "evidence_logs": {
+    "components": "d365c712e25f74e89325438e230a419d2757929dfd2892e771e19e1fdcafa132",
+    "cgame": "2ceeb81641c9d36f449e054cf9edc25549a85dbb4495a7f8b2d1bfafcd7d11b7",
+    "runtime_cohorts": "e10656a04674ee4603f255b1b8ea07a7ea72057f93b54c1464a6ce5ad4141d03"
+  },
+  "scope": "Independent client .93 and renderer input checked before optional world presentation hook. Final combined world-presentation test tracked separately."
+}

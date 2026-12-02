@@ -1,0 +1,142 @@
+{
+  "frames": [
+    {
+      "event": "send entry",
+      "opened": 1,
+      "frame": 41,
+      "game": 2000,
+      "previous": 1950,
+      "phase": 7,
+      "cursor": 6,
+      "engine": 1950,
+      "residual": 0
+    },
+    {
+      "event": "publication returned",
+      "opened": 0,
+      "frame": 41,
+      "game": 2000,
+      "previous": 1950,
+      "phase": 7,
+      "cursor": 6,
+      "engine": 1950,
+      "residual": 0
+    },
+    {
+      "event": "same host frame CG trap FC returned, nonpositive budget",
+      "opened": 1,
+      "frame": 42,
+      "game": 2050,
+      "previous": 2000,
+      "phase": 0,
+      "cursor": 6,
+      "engine": 1950,
+      "residual": 0
+    },
+    {
+      "event": "next normal SV partial",
+      "opened": 1,
+      "frame": 42,
+      "game": 2050,
+      "previous": 2000,
+      "phase": 0,
+      "cursor": 6,
+      "engine": 1958,
+      "residual": 8
+    },
+    {
+      "event": "control: next normal SV with zero elapsed",
+      "opened": 1,
+      "frame": 42,
+      "game": 2050,
+      "previous": 2000,
+      "phase": 0,
+      "cursor": 6,
+      "engine": 1950,
+      "residual": 0
+    }
+  ],
+  "commands": [
+    24,
+    10,
+    22,
+    10,
+    22,
+    6,
+    6,
+    6,
+    6
+  ],
+  "input": [
+    {
+      "branch": "0x200124a5",
+      "open": 1,
+      "phase": 3,
+      "cursor": 4,
+      "level_time": 2050,
+      "engine_last": 2033,
+      "game_last": 2033,
+      "previous_cmd": 1999,
+      "server_receipt": 2050,
+      "ps_command_time": 2000,
+      "incoming": 2033,
+      "latest": 2033
+    },
+    {
+      "branch": "0x200129b5",
+      "open": 1,
+      "phase": 3,
+      "cursor": 4,
+      "level_time": 2050,
+      "engine_last": 2033,
+      "game_last": 2033,
+      "previous_cmd": 1999,
+      "server_receipt": 2050,
+      "ps_command_time": 2033,
+      "incoming": 2033,
+      "latest": 2033
+    },
+    {
+      "branch": "0x44918a",
+      "open": 1,
+      "phase": 3,
+      "cursor": 4,
+      "level_time": 2050,
+      "engine_last": 1999,
+      "game_last": 1999,
+      "previous_cmd": 0,
+      "server_receipt": 0,
+      "ps_command_time": 2000,
+      "incoming": 2099,
+      "latest": 2050
+    },
+    {
+      "branch": "0x200124a5",
+      "open": 1,
+      "phase": 3,
+      "cursor": 4,
+      "level_time": 2050,
+      "engine_last": 2999,
+      "game_last": 2250,
+      "previous_cmd": 1999,
+      "server_receipt": 2050,
+      "ps_command_time": 2000,
+      "incoming": 2999,
+      "latest": 2999
+    },
+    {
+      "branch": "0x200124a5",
+      "open": 1,
+      "phase": 3,
+      "cursor": 4,
+      "level_time": 2050,
+      "engine_last": 1,
+      "game_last": 1050,
+      "previous_cmd": 1999,
+      "server_receipt": 2050,
+      "ps_command_time": 950,
+      "incoming": 1,
+      "latest": 1
+    }
+  ]
+}

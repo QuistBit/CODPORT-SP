@@ -1,0 +1,94 @@
+{
+  "archive_root_hint": "Codex/2026-10-16/new-chat/work",
+  "schema": "R232 and R237 controlled GAME/CGAME/renderer reference receipts, SHA-256 of unmodified input bytes",
+  "fixtures": {
+    "v1_actor_and_gun": {
+      "path": "r232-design/actor-gun-wire-frozen",
+      "receipt_sha256": "b66e09b0224969a8675b82d9285ba09e703033de9cba61e34e134fb7dbabbf2c",
+      "summary": [
+        "PASS checks=18428 frames=200 decoded183fields_pair_samples=400 Huffman_bytes=97074 actual_CG_actor_and_animated_gun_typedqueue=1 exact92actorfloats=1"
+      ]
+    },
+    "v1_renderer": {
+      "path": "r232-design/actor-renderer-frozen",
+      "receipt_sha256": "10a94d5fbfda66525ce017d1ced6a3446fdf78e73ced3aa9bb9445f68f830e97",
+      "summary": [
+        "R232 actual actor renderer: 3/8 parts, 4 poses, 11532 vertices, 14944 triangles, 255510 checks PASS; actual registration/capture/frontend/SF_TRIANGLES, no GL/client"
+      ]
+    },
+    "v2_mounted_look": {
+      "path": "r232-design/look-CG-renderer-first",
+      "receipt_sha256": "b9e01d6f0108ed5fd7c99381e8c2a8fbb3acf6ada92e4279604fac306687b1f1",
+      "summary": [
+        "LOOK_RENDERER checks=379868 native_vertices=74466 native_triangles=93450 maxPoint=9.11733287e-06 maxNormal=2.95786836e-07 immutable_after_resource_free=1 actual_SF_TRIANGLES=1",
+        "R232 actual Look CG/renderer: 19756 checks PASS frames=20 MSG281_vector40=1 original82clips_8parts=1 native47BD40_4766E0_goldens=1 actual_SF_TRIANGLES=1 reset_fences=1 no_GL=1"
+      ],
+      "goldens": {
+        "name": "goldens.bin",
+        "sha256": "ae7e56a76ca89fd9ec0f9cb78c06ae1ae785bbf0806f6cb7a502212bf2c89ab7",
+        "header_u32": [
+          842222663,
+          1,
+          98,
+          82,
+          118,
+          20,
+          10244
+        ],
+        "bytes": 216108
+      }
+    },
+    "v3_unmounted": {
+      "path": "r232-design/unmounted-CG-renderer-fenced",
+      "receipt_sha256": "1a69c4e34b740b2afd2e2da2cdb5516a4fdf1bfddf81c97de07c9e897a1ba067",
+      "summary": [
+        "LOOK_RENDERER checks=379868 native_vertices=74466 native_triangles=93450 maxPoint=8.46232304e-06 maxNormal=2.79097625e-07 immutable_after_resource_free=1 actual_SF_TRIANGLES=1",
+        "R232 actual unmounted CG/renderer: 19009 checks PASS frames=20 MSG281_vector40=1 original42clips_8parts=1 native47BD40_4766E0_goldens=1 actual_SF_TRIANGLES=1 reset_fences=1 no_GL=1"
+      ],
+      "goldens": {
+        "name": "goldens.bin",
+        "sha256": "6cfae39283c897d210c060a89ed2b193b19a229ce1cf127359385cf6c7140d1d",
+        "header_u32": [
+          842222663,
+          1,
+          50,
+          42,
+          118,
+          20,
+          10244
+        ],
+        "bytes": 216108
+      }
+    },
+    "v4_avery": {
+      "path": "r237-face-joined-chain/consumer-second-ASAN",
+      "receipt_sha256": "a518346105f38ba9ce39d4397175f4d07547b0448a69a91c3d840a894817f1d6",
+      "summary": [
+        "JOINED_AVERY_RENDERER checks=1704591 native_vertices=337440 native_triangles=459344 maxPoint=9.94601115e-06 maxNormal=2.44522391e-07 immutable_after_resource_free=1 actual_SF_TRIANGLES=1",
+        "R237 joined actual GAME MSG CG renderer: 110983 checks PASS actualPublications=150 epochs=5 actor=Avery models=3 bones=98 exactMSG281_vector40=1 native150poses=1 warm_no_FS=1 real_dispatch=1 corrupt_rejection=1 no_client=1"
+      ],
+      "goldens": {
+        "name": "joined-native-goldens.bin",
+        "sha256": "4181541c20c797526a761c66d3de25151e2d6f2570b74f32a4907f8175bac45d",
+        "header_u32": [
+          842222663,
+          4,
+          56,
+          47,
+          98,
+          150,
+          10244
+        ],
+        "bytes": 1620628
+      },
+      "producer_wires": {
+        "path": "../producer-second-ASAN/actual-avery-face-wires.bin",
+        "sha256": "0fb47e14eeb4d34b54f3417e6a0dfc01d917add1c19cb51c9c37edde38e5a8d0"
+      },
+      "producer_tags": {
+        "path": "../producer-second-ASAN/actual-avery-face-tags.bin",
+        "sha256": "e31e86d07579769e824a6d8f3be6a4991e41cdbf587dbb1835859ffef1051cc7"
+      }
+    }
+  }
+}

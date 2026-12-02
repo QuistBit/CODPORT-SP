@@ -1,0 +1,2015 @@
+{
+  "detailed": {
+    "hz": 10000000,
+    "ticks": 140,
+    "logical_ms": [
+      16400,
+      17300,
+      18200,
+      19100,
+      19350,
+      20250,
+      21150,
+      21650,
+      22800,
+      23700,
+      24600,
+      25500,
+      25750,
+      26650,
+      27550,
+      28050,
+      29200,
+      30100,
+      31000,
+      31900,
+      32150,
+      33050,
+      33950,
+      34450,
+      35600,
+      36500,
+      37400,
+      38300,
+      38550,
+      39450,
+      40350,
+      40850,
+      42000,
+      42900,
+      43800,
+      44700,
+      44950,
+      45850,
+      46750,
+      47250,
+      48400,
+      49300,
+      50200,
+      51100,
+      51350,
+      52250,
+      53150,
+      53650,
+      54800,
+      55700,
+      56600,
+      57500,
+      57750,
+      58650,
+      59550,
+      60050,
+      61200,
+      62100,
+      63000,
+      63900,
+      64150,
+      65050,
+      65950,
+      66450,
+      67600,
+      68500,
+      69400,
+      70300,
+      70550,
+      71450,
+      72350,
+      72850,
+      74000,
+      74900,
+      75800,
+      76700,
+      76950,
+      77850,
+      78750,
+      79250,
+      80400,
+      81300,
+      82200,
+      83100,
+      83350,
+      84250,
+      85150,
+      85650,
+      86800,
+      87700,
+      88600,
+      89500,
+      89750,
+      90650,
+      91550,
+      92050,
+      93200,
+      94100,
+      95000,
+      95900,
+      96150,
+      97050,
+      97950,
+      98450,
+      99600,
+      100500,
+      101400,
+      102300,
+      102550,
+      103450,
+      104350,
+      104850,
+      106000,
+      106900,
+      107800,
+      108700,
+      108950,
+      109850,
+      110750,
+      111250,
+      112400,
+      113300,
+      114200,
+      115100,
+      115350,
+      116250,
+      117150,
+      117650,
+      118800,
+      119700,
+      120600,
+      121500,
+      121750,
+      122650,
+      123550,
+      124050,
+      125200,
+      126100,
+      127000,
+      127900
+    ],
+    "active_game_ms": {
+      "mean": 19.587334,
+      "p95": 37.3668,
+      "max": 73.2503
+    },
+    "actor_ms": {
+      "mean": 7.875337,
+      "p95": 13.165,
+      "max": 16.2965
+    },
+    "group_self_ms": {
+      "mean": 8.750266,
+      "p95": 14.8824,
+      "max": 21.3528
+    },
+    "root_qpc_boundaries": {
+      "mean": 166788.157143,
+      "p95": 321822,
+      "max": 383520
+    },
+    "bare_qpc_ticks": {
+      "mean": 0.322998,
+      "p95": 0.322998,
+      "max": 0.322998
+    },
+    "sites": [
+      {
+        "name": "TurretBodyRanges",
+        "total_calls": 4438116,
+        "calls_per_tick": {
+          "mean": 31700.828571,
+          "p95": 46731,
+          "max": 51390
+        },
+        "self_ms": {
+          "mean": 1.647551,
+          "p95": 2.7613,
+          "max": 3.0506
+        },
+        "inclusive_ms": {
+          "mean": 1.647551,
+          "p95": 2.7613,
+          "max": 3.0506
+        },
+        "actor_self_ms": {
+          "mean": 1.096863,
+          "p95": 1.9003,
+          "max": 2.3965
+        },
+        "under_native_ms_per_tick": {
+          "spatial_native_invoke": 0.186684,
+          "actor_animation_invoke": 0.065021,
+          "actor_look_invoke": 0.036183,
+          "predicate_expression": 0.00261,
+          "player_native_invoke": 0.000934,
+          "turret_invoke": 0.000548,
+          "r243_actor_float_call": 0.000536,
+          "actor_goal_invoke": 0.000109,
+          "animation_length_call": 8.8e-05,
+          "r243_script_state_invoke": 1.8e-05,
+          "entity_operation_invoke": 1.6e-05
+        }
+      },
+      {
+        "name": "ActorGenericClipRanges",
+        "total_calls": 65290,
+        "calls_per_tick": {
+          "mean": 466.357143,
+          "p95": 710,
+          "max": 768
+        },
+        "self_ms": {
+          "mean": 0.906511,
+          "p95": 1.5064,
+          "max": 1.7931
+        },
+        "inclusive_ms": {
+          "mean": 1.943659,
+          "p95": 3.2187,
+          "max": 3.6416
+        },
+        "actor_self_ms": {
+          "mean": 0.680453,
+          "p95": 1.2173,
+          "max": 1.469
+        },
+        "under_native_ms_per_tick": {
+          "spatial_native_invoke": 0.089444
+        }
+      },
+      {
+        "name": "G_Cod1EntitySameAllocation",
+        "total_calls": 2488860,
+        "calls_per_tick": {
+          "mean": 17777.571429,
+          "p95": 48663,
+          "max": 59030
+        },
+        "self_ms": {
+          "mean": 0.875879,
+          "p95": 2.4517,
+          "max": 3.6365
+        },
+        "inclusive_ms": {
+          "mean": 0.875879,
+          "p95": 2.4517,
+          "max": 3.6365
+        },
+        "actor_self_ms": {
+          "mean": 0.177682,
+          "p95": 0.235,
+          "max": 0.8297
+        },
+        "under_native_ms_per_tick": {
+          "actor_animation_invoke": 0.119274,
+          "r243_actor_float_call": 0.098199,
+          "r243_stance_call": 0.054451,
+          "actor_look_invoke": 0.046929,
+          "spatial_native_invoke": 0.039259,
+          "native_query_call": 0.015478,
+          "weapon_model_call": 0.008909,
+          "predicate_expression": 0.005342,
+          "random_range_call": 0.003413,
+          "entity_method_invoke": 0.003297,
+          "player_native_invoke": 0.002886,
+          "actor_presence_expression": 0.001952,
+          "actor_goal_invoke": 0.001041,
+          "node_query_call": 0.000868,
+          "invoke_builtin_expression": 0.000814,
+          "array_getentarray": 0.000805,
+          "turret_invoke": 0.000501,
+          "invoke_builtin_statement": 0.000489,
+          "entity_operation_invoke": 0.000367,
+          "cod1_stance_invoke": 0.000349,
+          "actor_critical_invoke": 0.000244,
+          "animation_length_call": 0.000238,
+          "entity_coordinate_invoke": 0.000138,
+          "r243_script_state_invoke": 0.000111,
+          "move_delta_call": 6.1e-05,
+          "bridge_getent": 9e-06
+        }
+      },
+      {
+        "name": "ActorLeaseRecordsValid",
+        "total_calls": 1934910,
+        "calls_per_tick": {
+          "mean": 13820.785714,
+          "p95": 38803,
+          "max": 47155
+        },
+        "self_ms": {
+          "mean": 0.754311,
+          "p95": 2.0176,
+          "max": 5.4504
+        },
+        "inclusive_ms": {
+          "mean": 0.754311,
+          "p95": 2.0176,
+          "max": 5.4504
+        },
+        "actor_self_ms": {
+          "mean": 0.126831,
+          "p95": 0.1761,
+          "max": 0.6994
+        },
+        "under_native_ms_per_tick": {
+          "actor_animation_invoke": 0.113024,
+          "r243_actor_float_call": 0.07891,
+          "r243_stance_call": 0.05138,
+          "actor_look_invoke": 0.044144,
+          "spatial_native_invoke": 0.035156,
+          "native_query_call": 0.009761,
+          "weapon_model_call": 0.00706,
+          "predicate_expression": 0.004561,
+          "random_range_call": 0.003329,
+          "player_native_invoke": 0.002908,
+          "actor_presence_expression": 0.00177,
+          "entity_method_invoke": 0.001345,
+          "actor_goal_invoke": 0.000981,
+          "node_query_call": 0.000857,
+          "invoke_builtin_expression": 0.000736,
+          "array_getentarray": 0.000654,
+          "entity_operation_invoke": 0.000349,
+          "cod1_stance_invoke": 0.000324,
+          "invoke_builtin_statement": 0.000241,
+          "actor_critical_invoke": 0.000225,
+          "animation_length_call": 0.000222,
+          "turret_invoke": 0.000143,
+          "r243_script_state_invoke": 0.000116,
+          "entity_coordinate_invoke": 9.4e-05,
+          "move_delta_call": 6.4e-05,
+          "bridge_getent": 1.1e-05
+        }
+      },
+      {
+        "name": "ActorGenericPrivate",
+        "total_calls": 185273,
+        "calls_per_tick": {
+          "mean": 1323.378571,
+          "p95": 2027,
+          "max": 2351
+        },
+        "self_ms": {
+          "mean": 0.61612,
+          "p95": 1.0131,
+          "max": 1.3696
+        },
+        "inclusive_ms": {
+          "mean": 4.825891,
+          "p95": 7.9116,
+          "max": 9.2892
+        },
+        "actor_self_ms": {
+          "mean": 0.296536,
+          "p95": 0.4435,
+          "max": 1.0899
+        },
+        "under_native_ms_per_tick": {
+          "spatial_native_invoke": 0.091533,
+          "actor_animation_invoke": 0.084877,
+          "actor_look_invoke": 0.052984,
+          "predicate_expression": 0.00421,
+          "player_native_invoke": 0.001596,
+          "turret_invoke": 0.000858,
+          "r243_actor_float_call": 0.000848,
+          "actor_goal_invoke": 0.000159,
+          "animation_length_call": 0.000104,
+          "entity_operation_invoke": 2.1e-05,
+          "r243_script_state_invoke": 1.8e-05
+        }
+      },
+      {
+        "name": "R242ExactATRBytesEqual",
+        "total_calls": 141934,
+        "calls_per_tick": {
+          "mean": 1013.814286,
+          "p95": 1453,
+          "max": 1870
+        },
+        "self_ms": {
+          "mean": 0.610482,
+          "p95": 1.0321,
+          "max": 1.5514
+        },
+        "inclusive_ms": {
+          "mean": 0.610482,
+          "p95": 1.0321,
+          "max": 1.5514
+        },
+        "actor_self_ms": {
+          "mean": 0.324132,
+          "p95": 0.512,
+          "max": 0.7669
+        },
+        "under_native_ms_per_tick": {
+          "player_native_invoke": 0.093804,
+          "r243_actor_float_call": 0.019908,
+          "spatial_native_invoke": 0.017546,
+          "actor_look_invoke": 0.01133,
+          "r243_stance_call": 0.005241,
+          "actor_animation_invoke": 0.003066,
+          "cod1_stance_invoke": 3.9e-05
+        }
+      },
+      {
+        "name": "ActorLocomotionPrivate",
+        "total_calls": 185273,
+        "calls_per_tick": {
+          "mean": 1323.378571,
+          "p95": 2027,
+          "max": 2351
+        },
+        "self_ms": {
+          "mean": 0.469159,
+          "p95": 0.7796,
+          "max": 1.3143
+        },
+        "inclusive_ms": {
+          "mean": 0.662264,
+          "p95": 1.1227,
+          "max": 1.6044
+        },
+        "actor_self_ms": {
+          "mean": 0.324536,
+          "p95": 0.5771,
+          "max": 0.9268
+        },
+        "under_native_ms_per_tick": {
+          "spatial_native_invoke": 0.050333,
+          "actor_animation_invoke": 0.010911,
+          "actor_look_invoke": 0.006769,
+          "predicate_expression": 0.000572,
+          "player_native_invoke": 0.000265,
+          "r243_actor_float_call": 0.000119,
+          "turret_invoke": 0.00011,
+          "actor_goal_invoke": 2.3e-05,
+          "animation_length_call": 1.5e-05,
+          "r243_script_state_invoke": 6e-06,
+          "entity_operation_invoke": 3e-06
+        }
+      },
+      {
+        "name": "ActorFaceTagPrivate",
+        "total_calls": 190513,
+        "calls_per_tick": {
+          "mean": 1360.807143,
+          "p95": 2091,
+          "max": 2439
+        },
+        "self_ms": {
+          "mean": 0.421954,
+          "p95": 0.7657,
+          "max": 1.2799
+        },
+        "inclusive_ms": {
+          "mean": 0.421954,
+          "p95": 0.7657,
+          "max": 1.2799
+        },
+        "actor_self_ms": {
+          "mean": 0.193711,
+          "p95": 0.3311,
+          "max": 0.7351
+        },
+        "under_native_ms_per_tick": {
+          "spatial_native_invoke": 0.063952,
+          "actor_animation_invoke": 0.053924,
+          "actor_look_invoke": 0.034561,
+          "predicate_expression": 0.003839,
+          "player_native_invoke": 0.00168,
+          "r243_actor_float_call": 0.000839,
+          "turret_invoke": 0.000759,
+          "actor_goal_invoke": 0.000138,
+          "animation_length_call": 0.000104,
+          "r243_script_state_invoke": 4.3e-05,
+          "entity_operation_invoke": 1.2e-05
+        }
+      },
+      {
+        "name": "ActorFaceDataPrivate",
+        "total_calls": 185273,
+        "calls_per_tick": {
+          "mean": 1323.378571,
+          "p95": 2027,
+          "max": 2351
+        },
+        "self_ms": {
+          "mean": 0.386836,
+          "p95": 0.6021,
+          "max": 1.113
+        },
+        "inclusive_ms": {
+          "mean": 0.718309,
+          "p95": 1.167,
+          "max": 1.8597
+        },
+        "actor_self_ms": {
+          "mean": 0.178841,
+          "p95": 0.249,
+          "max": 0.6928
+        },
+        "under_native_ms_per_tick": {
+          "spatial_native_invoke": 0.061252,
+          "actor_animation_invoke": 0.059806,
+          "actor_look_invoke": 0.037688,
+          "predicate_expression": 0.002224,
+          "player_native_invoke": 0.000738,
+          "turret_invoke": 0.000542,
+          "r243_actor_float_call": 0.000491,
+          "actor_goal_invoke": 0.000104,
+          "animation_length_call": 6e-05,
+          "entity_operation_invoke": 1.4e-05,
+          "r243_script_state_invoke": 9e-06
+        }
+      },
+      {
+        "name": "ActorLookFence",
+        "total_calls": 14718,
+        "calls_per_tick": {
+          "mean": 105.128571,
+          "p95": 219,
+          "max": 236
+        },
+        "self_ms": {
+          "mean": 0.358766,
+          "p95": 0.7244,
+          "max": 1.3653
+        },
+        "inclusive_ms": {
+          "mean": 1.615026,
+          "p95": 3.8142,
+          "max": 5.1766
+        },
+        "actor_self_ms": {
+          "mean": 0.136806,
+          "p95": 0.3989,
+          "max": 0.7902
+        },
+        "under_native_ms_per_tick": {
+          "actor_look_invoke": 0.111171,
+          "spatial_native_invoke": 0.099226,
+          "actor_animation_invoke": 0.002128
+        }
+      },
+      {
+        "name": "ActorScriptedPrivate",
+        "total_calls": 185273,
+        "calls_per_tick": {
+          "mean": 1323.378571,
+          "p95": 2027,
+          "max": 2351
+        },
+        "self_ms": {
+          "mean": 0.198984,
+          "p95": 0.3191,
+          "max": 0.5592
+        },
+        "inclusive_ms": {
+          "mean": 0.472258,
+          "p95": 0.773,
+          "max": 1.1352
+        },
+        "actor_self_ms": {
+          "mean": 0.092649,
+          "p95": 0.129,
+          "max": 0.494
+        },
+        "under_native_ms_per_tick": {
+          "spatial_native_invoke": 0.030154,
+          "actor_animation_invoke": 0.029792,
+          "actor_look_invoke": 0.018539,
+          "predicate_expression": 0.001444,
+          "player_native_invoke": 0.00047,
+          "turret_invoke": 0.000313,
+          "r243_actor_float_call": 0.000291,
+          "actor_goal_invoke": 6.3e-05,
+          "animation_length_call": 3.1e-05,
+          "r243_script_state_invoke": 7e-06,
+          "entity_operation_invoke": 6e-06
+        }
+      },
+      {
+        "name": "MoveDeltaBankPrivate",
+        "total_calls": 330700,
+        "calls_per_tick": {
+          "mean": 2362.142857,
+          "p95": 3606,
+          "max": 4212
+        },
+        "self_ms": {
+          "mean": 0.198076,
+          "p95": 0.3209,
+          "max": 0.6405
+        },
+        "inclusive_ms": {
+          "mean": 0.198076,
+          "p95": 0.3209,
+          "max": 0.6405
+        },
+        "actor_self_ms": {
+          "mean": 0.090824,
+          "p95": 0.1385,
+          "max": 0.1673
+        },
+        "under_native_ms_per_tick": {
+          "spatial_native_invoke": 0.033732,
+          "actor_animation_invoke": 0.029763,
+          "actor_look_invoke": 0.022997,
+          "predicate_expression": 0.000785,
+          "player_native_invoke": 0.000491,
+          "turret_invoke": 0.000315,
+          "r243_actor_float_call": 0.000264,
+          "actor_goal_invoke": 5.7e-05,
+          "animation_length_call": 1.9e-05,
+          "r243_script_state_invoke": 7e-06,
+          "entity_operation_invoke": 6e-06,
+          "move_delta_call": 4e-06
+        }
+      },
+      {
+        "name": "ActorScriptedDataPrivate",
+        "total_calls": 185273,
+        "calls_per_tick": {
+          "mean": 1323.378571,
+          "p95": 2027,
+          "max": 2351
+        },
+        "self_ms": {
+          "mean": 0.187447,
+          "p95": 0.3062,
+          "max": 0.7925
+        },
+        "inclusive_ms": {
+          "mean": 0.208864,
+          "p95": 0.3354,
+          "max": 0.813
+        },
+        "actor_self_ms": {
+          "mean": 0.090211,
+          "p95": 0.1464,
+          "max": 0.1696
+        },
+        "under_native_ms_per_tick": {
+          "spatial_native_invoke": 0.027697,
+          "actor_animation_invoke": 0.023904,
+          "actor_look_invoke": 0.019224,
+          "predicate_expression": 0.001116,
+          "player_native_invoke": 0.000328,
+          "r243_actor_float_call": 0.000242,
+          "turret_invoke": 0.000228,
+          "actor_goal_invoke": 4.5e-05,
+          "animation_length_call": 2.7e-05,
+          "entity_operation_invoke": 8e-06,
+          "r243_script_state_invoke": 4e-06
+        }
+      },
+      {
+        "name": "GscTestTurretCurrent",
+        "total_calls": 65757,
+        "calls_per_tick": {
+          "mean": 469.692857,
+          "p95": 659,
+          "max": 734
+        },
+        "self_ms": {
+          "mean": 0.164782,
+          "p95": 0.277,
+          "max": 0.6595
+        },
+        "inclusive_ms": {
+          "mean": 0.164782,
+          "p95": 0.277,
+          "max": 0.6595
+        },
+        "actor_self_ms": {
+          "mean": 0.074904,
+          "p95": 0.1326,
+          "max": 0.3193
+        },
+        "under_native_ms_per_tick": {
+          "actor_animation_invoke": 0.022039,
+          "spatial_native_invoke": 0.018072,
+          "actor_look_invoke": 0.012657,
+          "turret_invoke": 0.00019
+        }
+      },
+      {
+        "name": "ActorFaceFrameClosureView",
+        "total_calls": 14139,
+        "calls_per_tick": {
+          "mean": 100.992857,
+          "p95": 138,
+          "max": 154
+        },
+        "self_ms": {
+          "mean": 0.131694,
+          "p95": 0.2137,
+          "max": 0.3113
+        },
+        "inclusive_ms": {
+          "mean": 0.322521,
+          "p95": 0.537,
+          "max": 0.7102
+        },
+        "actor_self_ms": {
+          "mean": 0.027283,
+          "p95": 0.0485,
+          "max": 0.0774
+        },
+        "under_native_ms_per_tick": {
+          "actor_animation_invoke": 0.037748,
+          "actor_look_invoke": 0.015741,
+          "spatial_native_invoke": 2.1e-05
+        }
+      },
+      {
+        "name": "ActorOrientationFence",
+        "total_calls": 2733,
+        "calls_per_tick": {
+          "mean": 19.521429,
+          "p95": 20,
+          "max": 22
+        },
+        "self_ms": {
+          "mean": 0.124987,
+          "p95": 0.157,
+          "max": 0.5849
+        },
+        "inclusive_ms": {
+          "mean": 0.422873,
+          "p95": 0.5254,
+          "max": 1.1879
+        },
+        "actor_self_ms": {
+          "mean": 0.111996,
+          "p95": 0.1386,
+          "max": 0.571
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "ActorLocomotionClosureView",
+        "total_calls": 10677,
+        "calls_per_tick": {
+          "mean": 76.264286,
+          "p95": 116,
+          "max": 130
+        },
+        "self_ms": {
+          "mean": 0.10576,
+          "p95": 0.2258,
+          "max": 0.5002
+        },
+        "inclusive_ms": {
+          "mean": 0.127605,
+          "p95": 0.3131,
+          "max": 0.5445
+        },
+        "actor_self_ms": {
+          "mean": 0.049944,
+          "p95": 0.1312,
+          "max": 0.4057
+        },
+        "under_native_ms_per_tick": {
+          "actor_animation_invoke": 0.012116,
+          "actor_look_invoke": 0.000716,
+          "spatial_native_invoke": 0.000371
+        }
+      },
+      {
+        "name": "ActorNormalPrivate",
+        "total_calls": 160338,
+        "calls_per_tick": {
+          "mean": 1145.271429,
+          "p95": 1731,
+          "max": 1994
+        },
+        "self_ms": {
+          "mean": 0.104119,
+          "p95": 0.1696,
+          "max": 0.2357
+        },
+        "inclusive_ms": {
+          "mean": 0.104119,
+          "p95": 0.1696,
+          "max": 0.2357
+        },
+        "actor_self_ms": {
+          "mean": 0.049573,
+          "p95": 0.0767,
+          "max": 0.0889
+        },
+        "under_native_ms_per_tick": {
+          "spatial_native_invoke": 0.017831,
+          "actor_animation_invoke": 0.013446,
+          "actor_look_invoke": 0.010884,
+          "predicate_expression": 0.000561,
+          "player_native_invoke": 0.000296,
+          "turret_invoke": 0.00018,
+          "r243_actor_float_call": 0.000166,
+          "actor_goal_invoke": 3.2e-05,
+          "animation_length_call": 1.2e-05,
+          "entity_operation_invoke": 4e-06,
+          "r243_script_state_invoke": 4e-06
+        }
+      },
+      {
+        "name": "ActorMayMoveCurrent",
+        "total_calls": 4150,
+        "calls_per_tick": {
+          "mean": 29.642857,
+          "p95": 124,
+          "max": 126
+        },
+        "self_ms": {
+          "mean": 0.087059,
+          "p95": 0.3675,
+          "max": 0.8224
+        },
+        "inclusive_ms": {
+          "mean": 0.630618,
+          "p95": 2.7596,
+          "max": 3.6543
+        },
+        "actor_self_ms": {
+          "mean": 0.08609,
+          "p95": 0.3675,
+          "max": 0.8224
+        },
+        "under_native_ms_per_tick": {
+          "actor_animation_invoke": 0.000808,
+          "actor_look_invoke": 0.00023
+        }
+      },
+      {
+        "name": "ActorLookPrivate",
+        "total_calls": 197961,
+        "calls_per_tick": {
+          "mean": 1414.007143,
+          "p95": 2220,
+          "max": 2379
+        },
+        "self_ms": {
+          "mean": 0.074649,
+          "p95": 0.1157,
+          "max": 0.5123
+        },
+        "inclusive_ms": {
+          "mean": 0.074649,
+          "p95": 0.1157,
+          "max": 0.5123
+        },
+        "actor_self_ms": {
+          "mean": 0.037337,
+          "p95": 0.0599,
+          "max": 0.4357
+        },
+        "under_native_ms_per_tick": {
+          "spatial_native_invoke": 0.014336,
+          "actor_look_invoke": 0.008959,
+          "actor_animation_invoke": 0.007488,
+          "predicate_expression": 0.000236,
+          "player_native_invoke": 0.000144,
+          "r243_actor_float_call": 9.6e-05,
+          "turret_invoke": 9.4e-05,
+          "actor_goal_invoke": 1.6e-05,
+          "animation_length_call": 7e-06,
+          "entity_operation_invoke": 3e-06,
+          "r243_script_state_invoke": 3e-06
+        }
+      },
+      {
+        "name": "ActorGeneralClockActiveView",
+        "total_calls": 18938,
+        "calls_per_tick": {
+          "mean": 135.271429,
+          "p95": 190,
+          "max": 205
+        },
+        "self_ms": {
+          "mean": 0.067689,
+          "p95": 0.0988,
+          "max": 0.1344
+        },
+        "inclusive_ms": {
+          "mean": 0.080912,
+          "p95": 0.1149,
+          "max": 0.1572
+        },
+        "actor_self_ms": {
+          "mean": 0.018241,
+          "p95": 0.0302,
+          "max": 0.0341
+        },
+        "under_native_ms_per_tick": {
+          "actor_animation_invoke": 0.016393,
+          "actor_look_invoke": 0.006111,
+          "spatial_native_invoke": 0.001924
+        }
+      },
+      {
+        "name": "TurretBankPrivate",
+        "total_calls": 160353,
+        "calls_per_tick": {
+          "mean": 1145.378571,
+          "p95": 1731,
+          "max": 1994
+        },
+        "self_ms": {
+          "mean": 0.065144,
+          "p95": 0.1059,
+          "max": 0.143
+        },
+        "inclusive_ms": {
+          "mean": 0.065144,
+          "p95": 0.1059,
+          "max": 0.143
+        },
+        "actor_self_ms": {
+          "mean": 0.031265,
+          "p95": 0.0475,
+          "max": 0.0727
+        },
+        "under_native_ms_per_tick": {
+          "spatial_native_invoke": 0.011411,
+          "actor_animation_invoke": 0.008481,
+          "actor_look_invoke": 0.006752,
+          "predicate_expression": 0.000269,
+          "player_native_invoke": 0.000142,
+          "turret_invoke": 0.000101,
+          "r243_actor_float_call": 9.7e-05,
+          "actor_goal_invoke": 2e-05,
+          "animation_length_call": 1.5e-05,
+          "r243_script_state_invoke": 4e-06,
+          "entity_operation_invoke": 2e-06
+        }
+      },
+      {
+        "name": "ActorControllerScope",
+        "total_calls": 7652,
+        "calls_per_tick": {
+          "mean": 54.657143,
+          "p95": 98,
+          "max": 100
+        },
+        "self_ms": {
+          "mean": 0.041899,
+          "p95": 0.0663,
+          "max": 0.4671
+        },
+        "inclusive_ms": {
+          "mean": 0.195313,
+          "p95": 0.338,
+          "max": 0.6271
+        },
+        "actor_self_ms": {
+          "mean": 0.039605,
+          "p95": 0.065,
+          "max": 0.4671
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "ActorFaceFrameFence",
+        "total_calls": 11872,
+        "calls_per_tick": {
+          "mean": 84.8,
+          "p95": 110,
+          "max": 126
+        },
+        "self_ms": {
+          "mean": 0.037411,
+          "p95": 0.0483,
+          "max": 0.3813
+        },
+        "inclusive_ms": {
+          "mean": 0.247838,
+          "p95": 0.3657,
+          "max": 0.6879
+        },
+        "actor_self_ms": {
+          "mean": 0.016892,
+          "p95": 0.0194,
+          "max": 0.3568
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "ActorUnmountedPublishFence",
+        "total_calls": 5578,
+        "calls_per_tick": {
+          "mean": 39.842857,
+          "p95": 48,
+          "max": 52
+        },
+        "self_ms": {
+          "mean": 0.029193,
+          "p95": 0.0347,
+          "max": 0.294
+        },
+        "inclusive_ms": {
+          "mean": 0.095154,
+          "p95": 0.1237,
+          "max": 0.3599
+        },
+        "actor_self_ms": {
+          "mean": 0.026151,
+          "p95": 0.0313,
+          "max": 0.292
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "ActorFaceFrameReadCurrent",
+        "total_calls": 11392,
+        "calls_per_tick": {
+          "mean": 81.371429,
+          "p95": 96,
+          "max": 106
+        },
+        "self_ms": {
+          "mean": 0.022861,
+          "p95": 0.0348,
+          "max": 0.2355
+        },
+        "inclusive_ms": {
+          "mean": 0.351962,
+          "p95": 0.543,
+          "max": 0.8883
+        },
+        "actor_self_ms": {
+          "mean": 0.013485,
+          "p95": 0.0272,
+          "max": 0.0445
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "ActorFaceTreeValid",
+        "total_calls": 1446,
+        "calls_per_tick": {
+          "mean": 10.328571,
+          "p95": 39,
+          "max": 52
+        },
+        "self_ms": {
+          "mean": 0.021414,
+          "p95": 0.0657,
+          "max": 0.0992
+        },
+        "inclusive_ms": {
+          "mean": 0.03949,
+          "p95": 0.1152,
+          "max": 0.1804
+        },
+        "actor_self_ms": {
+          "mean": 0.013964,
+          "p95": 0.0621,
+          "max": 0.0956
+        },
+        "under_native_ms_per_tick": {
+          "actor_look_invoke": 0.004591,
+          "actor_animation_invoke": 0.002256,
+          "spatial_native_invoke": 0.000522
+        }
+      },
+      {
+        "name": "ActorFaceFrameClosureNative",
+        "total_calls": 14139,
+        "calls_per_tick": {
+          "mean": 100.992857,
+          "p95": 138,
+          "max": 154
+        },
+        "self_ms": {
+          "mean": 0.016634,
+          "p95": 0.025,
+          "max": 0.04
+        },
+        "inclusive_ms": {
+          "mean": 0.350306,
+          "p95": 0.5733,
+          "max": 0.7622
+        },
+        "actor_self_ms": {
+          "mean": 0.004129,
+          "p95": 0.0069,
+          "max": 0.0108
+        },
+        "under_native_ms_per_tick": {
+          "actor_animation_invoke": 0.004068,
+          "actor_look_invoke": 0.000524,
+          "spatial_native_invoke": 2.1e-05
+        }
+      },
+      {
+        "name": "ActorXAnimClosureView",
+        "total_calls": 22628,
+        "calls_per_tick": {
+          "mean": 161.628571,
+          "p95": 234,
+          "max": 259
+        },
+        "self_ms": {
+          "mean": 0.016022,
+          "p95": 0.0237,
+          "max": 0.0322
+        },
+        "inclusive_ms": {
+          "mean": 0.016022,
+          "p95": 0.0237,
+          "max": 0.0322
+        },
+        "actor_self_ms": {
+          "mean": 0.004817,
+          "p95": 0.007,
+          "max": 0.0133
+        },
+        "under_native_ms_per_tick": {
+          "actor_animation_invoke": 0.003158,
+          "actor_look_invoke": 0.000247,
+          "spatial_native_invoke": 0.000189
+        }
+      },
+      {
+        "name": "ActorLocomotionCommandClosure",
+        "total_calls": 434,
+        "calls_per_tick": {
+          "mean": 3.1,
+          "p95": 17,
+          "max": 23
+        },
+        "self_ms": {
+          "mean": 0.004232,
+          "p95": 0.0177,
+          "max": 0.0495
+        },
+        "inclusive_ms": {
+          "mean": 0.004722,
+          "p95": 0.0207,
+          "max": 0.0538
+        },
+        "actor_self_ms": {
+          "mean": 5.3e-05,
+          "p95": 0.0,
+          "max": 0.0074
+        },
+        "under_native_ms_per_tick": {
+          "actor_animation_invoke": 0.004232
+        }
+      },
+      {
+        "name": "ActorLocomotionClosure",
+        "total_calls": 1507,
+        "calls_per_tick": {
+          "mean": 10.764286,
+          "p95": 19,
+          "max": 25
+        },
+        "self_ms": {
+          "mean": 0.001604,
+          "p95": 0.0029,
+          "max": 0.0096
+        },
+        "inclusive_ms": {
+          "mean": 0.026303,
+          "p95": 0.0927,
+          "max": 0.3797
+        },
+        "actor_self_ms": {
+          "mean": 0.001394,
+          "p95": 0.0027,
+          "max": 0.0096
+        },
+        "under_native_ms_per_tick": {
+          "actor_animation_invoke": 3.4e-05
+        }
+      },
+      {
+        "name": "ActorFaceFrameClosureInner",
+        "total_calls": 1070,
+        "calls_per_tick": {
+          "mean": 7.642857,
+          "p95": 22,
+          "max": 31
+        },
+        "self_ms": {
+          "mean": 0.000889,
+          "p95": 0.0025,
+          "max": 0.0042
+        },
+        "inclusive_ms": {
+          "mean": 0.080202,
+          "p95": 0.1978,
+          "max": 0.2883
+        },
+        "actor_self_ms": {
+          "mean": 0.000461,
+          "p95": 0.0019,
+          "max": 0.0037
+        },
+        "under_native_ms_per_tick": {
+          "actor_look_invoke": 0.000291,
+          "actor_animation_invoke": 0.000122,
+          "spatial_native_invoke": 9e-06
+        }
+      },
+      {
+        "name": "ActorControllerExpectedTree",
+        "total_calls": 108,
+        "calls_per_tick": {
+          "mean": 0.771429,
+          "p95": 2,
+          "max": 2
+        },
+        "self_ms": {
+          "mean": 0.000147,
+          "p95": 0.0004,
+          "max": 0.0005
+        },
+        "inclusive_ms": {
+          "mean": 0.000256,
+          "p95": 0.0005,
+          "max": 0.0049
+        },
+        "actor_self_ms": {
+          "mean": 0.000126,
+          "p95": 0.0003,
+          "max": 0.0005
+        },
+        "under_native_ms_per_tick": {}
+      }
+    ]
+  },
+  "outer_only": {
+    "hz": 10000000,
+    "ticks": 141,
+    "logical_ms": [
+      15900,
+      16150,
+      17050,
+      17950,
+      18450,
+      19600,
+      20500,
+      21400,
+      22300,
+      22550,
+      23450,
+      24350,
+      24850,
+      26000,
+      26900,
+      27800,
+      28700,
+      28950,
+      29850,
+      30750,
+      31250,
+      32400,
+      33300,
+      34200,
+      35100,
+      35350,
+      36250,
+      37150,
+      37650,
+      38800,
+      39700,
+      40600,
+      41500,
+      41750,
+      42650,
+      43550,
+      44050,
+      45200,
+      46100,
+      47000,
+      47900,
+      48150,
+      49050,
+      49950,
+      50450,
+      51600,
+      52500,
+      53400,
+      54300,
+      54550,
+      55450,
+      56350,
+      56850,
+      58000,
+      58900,
+      59800,
+      60700,
+      60950,
+      61850,
+      62750,
+      63250,
+      64400,
+      65300,
+      66200,
+      67100,
+      67350,
+      68250,
+      69150,
+      69650,
+      70800,
+      71700,
+      72600,
+      73500,
+      73750,
+      74650,
+      75550,
+      76050,
+      77200,
+      78100,
+      79000,
+      79900,
+      80150,
+      81050,
+      81950,
+      82450,
+      83600,
+      84500,
+      85400,
+      86300,
+      86550,
+      87450,
+      88350,
+      88850,
+      90000,
+      90900,
+      91800,
+      92700,
+      92950,
+      93850,
+      94750,
+      95250,
+      96400,
+      97300,
+      98200,
+      99100,
+      99350,
+      100250,
+      101150,
+      101650,
+      102800,
+      103700,
+      104600,
+      105500,
+      105750,
+      106650,
+      107550,
+      108050,
+      109200,
+      110100,
+      111000,
+      111900,
+      112150,
+      113050,
+      113950,
+      114450,
+      115600,
+      116500,
+      117400,
+      118300,
+      118550,
+      119450,
+      120350,
+      120850,
+      122000,
+      122900,
+      123800,
+      124700,
+      124950,
+      125850,
+      126750,
+      127250
+    ],
+    "active_game_ms": {
+      "mean": 14.359816,
+      "p95": 29.6038,
+      "max": 35.8868
+    },
+    "actor_ms": {
+      "mean": 5.277683,
+      "p95": 9.4051,
+      "max": 21.4732
+    },
+    "group_self_ms": {
+      "mean": 4.609494,
+      "p95": 8.0443,
+      "max": 12.1414
+    },
+    "root_qpc_boundaries": {
+      "mean": 69165.588652,
+      "p95": 189070,
+      "max": 211470
+    },
+    "bare_qpc_ticks": {
+      "mean": 0.322998,
+      "p95": 0.322998,
+      "max": 0.322998
+    },
+    "sites": [
+      {
+        "name": "ActorGenericPrivate",
+        "total_calls": 149707,
+        "calls_per_tick": {
+          "mean": 1061.751773,
+          "p95": 1687,
+          "max": 1887
+        },
+        "self_ms": {
+          "mean": 1.090729,
+          "p95": 1.7279,
+          "max": 2.3241
+        },
+        "inclusive_ms": {
+          "mean": 1.090729,
+          "p95": 1.7279,
+          "max": 2.3241
+        },
+        "actor_self_ms": {
+          "mean": 0.527166,
+          "p95": 0.9333,
+          "max": 1.1201
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "G_Cod1EntitySameAllocation",
+        "total_calls": 2198381,
+        "calls_per_tick": {
+          "mean": 15591.35461,
+          "p95": 46315,
+          "max": 52927
+        },
+        "self_ms": {
+          "mean": 0.75115,
+          "p95": 2.0728,
+          "max": 3.0175
+        },
+        "inclusive_ms": {
+          "mean": 0.75115,
+          "p95": 2.0728,
+          "max": 3.0175
+        },
+        "actor_self_ms": {
+          "mean": 0.133894,
+          "p95": 0.2052,
+          "max": 0.8528
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "ActorLeaseRecordsValid",
+        "total_calls": 1737278,
+        "calls_per_tick": {
+          "mean": 12321.120567,
+          "p95": 37206,
+          "max": 42720
+        },
+        "self_ms": {
+          "mean": 0.639999,
+          "p95": 1.7249,
+          "max": 2.6605
+        },
+        "inclusive_ms": {
+          "mean": 0.639999,
+          "p95": 1.7249,
+          "max": 2.6605
+        },
+        "actor_self_ms": {
+          "mean": 0.113204,
+          "p95": 0.1767,
+          "max": 0.7254
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "ActorLookFence",
+        "total_calls": 10510,
+        "calls_per_tick": {
+          "mean": 74.539007,
+          "p95": 114,
+          "max": 157
+        },
+        "self_ms": {
+          "mean": 0.376413,
+          "p95": 0.6042,
+          "max": 0.897
+        },
+        "inclusive_ms": {
+          "mean": 0.376413,
+          "p95": 0.6042,
+          "max": 0.897
+        },
+        "actor_self_ms": {
+          "mean": 0.154433,
+          "p95": 0.2227,
+          "max": 0.4915
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "ActorFaceFrameReadCurrent",
+        "total_calls": 11417,
+        "calls_per_tick": {
+          "mean": 80.971631,
+          "p95": 93,
+          "max": 109
+        },
+        "self_ms": {
+          "mean": 0.266999,
+          "p95": 0.4303,
+          "max": 0.8654
+        },
+        "inclusive_ms": {
+          "mean": 0.266999,
+          "p95": 0.4303,
+          "max": 0.8654
+        },
+        "actor_self_ms": {
+          "mean": 0.133107,
+          "p95": 0.2002,
+          "max": 0.7255
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "ActorFaceFrameClosureNative",
+        "total_calls": 14128,
+        "calls_per_tick": {
+          "mean": 100.198582,
+          "p95": 135,
+          "max": 157
+        },
+        "self_ms": {
+          "mean": 0.258721,
+          "p95": 0.4101,
+          "max": 0.4924
+        },
+        "inclusive_ms": {
+          "mean": 0.258721,
+          "p95": 0.4101,
+          "max": 0.4924
+        },
+        "actor_self_ms": {
+          "mean": 0.081133,
+          "p95": 0.1895,
+          "max": 0.2614
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "ActorMayMoveCurrent",
+        "total_calls": 4155,
+        "calls_per_tick": {
+          "mean": 29.468085,
+          "p95": 124,
+          "max": 130
+        },
+        "self_ms": {
+          "mean": 0.230884,
+          "p95": 1.0317,
+          "max": 1.3347
+        },
+        "inclusive_ms": {
+          "mean": 0.230884,
+          "p95": 1.0317,
+          "max": 1.3347
+        },
+        "actor_self_ms": {
+          "mean": 0.229095,
+          "p95": 1.0317,
+          "max": 1.3347
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "R242ExactATRBytesEqual",
+        "total_calls": 47540,
+        "calls_per_tick": {
+          "mean": 337.163121,
+          "p95": 719,
+          "max": 1123
+        },
+        "self_ms": {
+          "mean": 0.195277,
+          "p95": 0.4824,
+          "max": 0.6236
+        },
+        "inclusive_ms": {
+          "mean": 0.195277,
+          "p95": 0.4824,
+          "max": 0.6236
+        },
+        "actor_self_ms": {
+          "mean": 0.070757,
+          "p95": 0.1305,
+          "max": 0.4348
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "ActorOrientationFence",
+        "total_calls": 2737,
+        "calls_per_tick": {
+          "mean": 19.411348,
+          "p95": 20,
+          "max": 22
+        },
+        "self_ms": {
+          "mean": 0.174937,
+          "p95": 0.2378,
+          "max": 0.4933
+        },
+        "inclusive_ms": {
+          "mean": 0.174937,
+          "p95": 0.2378,
+          "max": 0.4933
+        },
+        "actor_self_ms": {
+          "mean": 0.156792,
+          "p95": 0.2163,
+          "max": 0.4766
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "MoveDeltaBankPrivate",
+        "total_calls": 259554,
+        "calls_per_tick": {
+          "mean": 1840.808511,
+          "p95": 2868,
+          "max": 3326
+        },
+        "self_ms": {
+          "mean": 0.156964,
+          "p95": 0.2378,
+          "max": 0.6808
+        },
+        "inclusive_ms": {
+          "mean": 0.156964,
+          "p95": 0.2378,
+          "max": 0.6808
+        },
+        "actor_self_ms": {
+          "mean": 0.065179,
+          "p95": 0.0855,
+          "max": 0.1584
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "ActorControllerScope",
+        "total_calls": 7296,
+        "calls_per_tick": {
+          "mean": 51.744681,
+          "p95": 90,
+          "max": 100
+        },
+        "self_ms": {
+          "mean": 0.131426,
+          "p95": 0.2348,
+          "max": 0.6283
+        },
+        "inclusive_ms": {
+          "mean": 0.131426,
+          "p95": 0.2348,
+          "max": 0.6283
+        },
+        "actor_self_ms": {
+          "mean": 0.120243,
+          "p95": 0.2181,
+          "max": 0.2947
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "ActorNormalPrivate",
+        "total_calls": 124842,
+        "calls_per_tick": {
+          "mean": 885.404255,
+          "p95": 1374,
+          "max": 1563
+        },
+        "self_ms": {
+          "mean": 0.083487,
+          "p95": 0.1229,
+          "max": 0.6354
+        },
+        "inclusive_ms": {
+          "mean": 0.083487,
+          "p95": 0.1229,
+          "max": 0.6354
+        },
+        "actor_self_ms": {
+          "mean": 0.035493,
+          "p95": 0.049,
+          "max": 0.0851
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "GscTestTurretCurrent",
+        "total_calls": 28261,
+        "calls_per_tick": {
+          "mean": 200.432624,
+          "p95": 307,
+          "max": 366
+        },
+        "self_ms": {
+          "mean": 0.063689,
+          "p95": 0.0977,
+          "max": 0.3458
+        },
+        "inclusive_ms": {
+          "mean": 0.063689,
+          "p95": 0.0977,
+          "max": 0.3458
+        },
+        "actor_self_ms": {
+          "mean": 0.025825,
+          "p95": 0.0428,
+          "max": 0.0605
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "TurretBankPrivate",
+        "total_calls": 124883,
+        "calls_per_tick": {
+          "mean": 885.695035,
+          "p95": 1374,
+          "max": 1563
+        },
+        "self_ms": {
+          "mean": 0.050245,
+          "p95": 0.0759,
+          "max": 0.11
+        },
+        "inclusive_ms": {
+          "mean": 0.050245,
+          "p95": 0.0759,
+          "max": 0.11
+        },
+        "actor_self_ms": {
+          "mean": 0.022289,
+          "p95": 0.0305,
+          "max": 0.0494
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "ActorLookPrivate",
+        "total_calls": 132952,
+        "calls_per_tick": {
+          "mean": 942.921986,
+          "p95": 1465,
+          "max": 1677
+        },
+        "self_ms": {
+          "mean": 0.048731,
+          "p95": 0.074,
+          "max": 0.1041
+        },
+        "inclusive_ms": {
+          "mean": 0.048731,
+          "p95": 0.074,
+          "max": 0.1041
+        },
+        "actor_self_ms": {
+          "mean": 0.020777,
+          "p95": 0.0286,
+          "max": 0.0463
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "ActorUnmountedPublishFence",
+        "total_calls": 2726,
+        "calls_per_tick": {
+          "mean": 19.333333,
+          "p95": 20,
+          "max": 22
+        },
+        "self_ms": {
+          "mean": 0.027126,
+          "p95": 0.04,
+          "max": 0.052
+        },
+        "inclusive_ms": {
+          "mean": 0.027126,
+          "p95": 0.04,
+          "max": 0.052
+        },
+        "actor_self_ms": {
+          "mean": 0.023918,
+          "p95": 0.0361,
+          "max": 0.0494
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "ActorLocomotionClosure",
+        "total_calls": 1500,
+        "calls_per_tick": {
+          "mean": 10.638298,
+          "p95": 19,
+          "max": 27
+        },
+        "self_ms": {
+          "mean": 0.020735,
+          "p95": 0.0824,
+          "max": 0.1295
+        },
+        "inclusive_ms": {
+          "mean": 0.020735,
+          "p95": 0.0824,
+          "max": 0.1295
+        },
+        "actor_self_ms": {
+          "mean": 0.01778,
+          "p95": 0.0814,
+          "max": 0.1279
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "ActorGeneralClockActiveView",
+        "total_calls": 4751,
+        "calls_per_tick": {
+          "mean": 33.695035,
+          "p95": 55,
+          "max": 94
+        },
+        "self_ms": {
+          "mean": 0.017138,
+          "p95": 0.0243,
+          "max": 0.0351
+        },
+        "inclusive_ms": {
+          "mean": 0.017138,
+          "p95": 0.0243,
+          "max": 0.0351
+        },
+        "actor_self_ms": {
+          "mean": 0.006073,
+          "p95": 0.0109,
+          "max": 0.0134
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "ActorFaceTagPrivate",
+        "total_calls": 5160,
+        "calls_per_tick": {
+          "mean": 36.595745,
+          "p95": 64,
+          "max": 80
+        },
+        "self_ms": {
+          "mean": 0.008293,
+          "p95": 0.0151,
+          "max": 0.0186
+        },
+        "inclusive_ms": {
+          "mean": 0.008293,
+          "p95": 0.0151,
+          "max": 0.0186
+        },
+        "actor_self_ms": {
+          "mean": 0.001888,
+          "p95": 0.0033,
+          "max": 0.0036
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "ActorFaceFrameFence",
+        "total_calls": 465,
+        "calls_per_tick": {
+          "mean": 3.297872,
+          "p95": 15,
+          "max": 20
+        },
+        "self_ms": {
+          "mean": 0.008111,
+          "p95": 0.0315,
+          "max": 0.0915
+        },
+        "inclusive_ms": {
+          "mean": 0.008111,
+          "p95": 0.0315,
+          "max": 0.0915
+        },
+        "actor_self_ms": {
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "ActorXAnimClosureView",
+        "total_calls": 6402,
+        "calls_per_tick": {
+          "mean": 45.404255,
+          "p95": 64,
+          "max": 82
+        },
+        "self_ms": {
+          "mean": 0.004775,
+          "p95": 0.0065,
+          "max": 0.0143
+        },
+        "inclusive_ms": {
+          "mean": 0.004775,
+          "p95": 0.0065,
+          "max": 0.0143
+        },
+        "actor_self_ms": {
+          "mean": 0.000941,
+          "p95": 0.0015,
+          "max": 0.0025
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "ActorLocomotionCommandClosure",
+        "total_calls": 420,
+        "calls_per_tick": {
+          "mean": 2.978723,
+          "p95": 14,
+          "max": 21
+        },
+        "self_ms": {
+          "mean": 0.003317,
+          "p95": 0.0133,
+          "max": 0.0265
+        },
+        "inclusive_ms": {
+          "mean": 0.003317,
+          "p95": 0.0133,
+          "max": 0.0265
+        },
+        "actor_self_ms": {
+          "mean": 4.6e-05,
+          "p95": 0.0,
+          "max": 0.0065
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "ActorControllerExpectedTree",
+        "total_calls": 110,
+        "calls_per_tick": {
+          "mean": 0.780142,
+          "p95": 2,
+          "max": 2
+        },
+        "self_ms": {
+          "mean": 0.000207,
+          "p95": 0.0004,
+          "max": 0.005
+        },
+        "inclusive_ms": {
+          "mean": 0.000207,
+          "p95": 0.0004,
+          "max": 0.005
+        },
+        "actor_self_ms": {
+          "mean": 0.000157,
+          "p95": 0.0004,
+          "max": 0.005
+        },
+        "under_native_ms_per_tick": {}
+      },
+      {
+        "name": "ActorLocomotionClosureView",
+        "total_calls": 60,
+        "calls_per_tick": {
+          "mean": 0.425532,
+          "p95": 4,
+          "max": 4
+        },
+        "self_ms": {
+          "mean": 0.00014,
+          "p95": 0.0013,
+          "max": 0.0016
+        },
+        "inclusive_ms": {
+          "mean": 0.00014,
+          "p95": 0.0013,
+          "max": 0.0016
+        },
+        "actor_self_ms": {
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "under_native_ms_per_tick": {}
+      }
+    ]
+  }
+}

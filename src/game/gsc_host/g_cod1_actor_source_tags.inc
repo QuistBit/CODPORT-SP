@@ -2,10 +2,11 @@
  * Resources remain borrowed from the map bank, fenced by revision. */
 #include "../../qcommon/cod1_actor_prone_pose_apply14.h"
 static uint64_t ActorSourceTagRevision(uint64_t epoch){return ActorLocomotionReady(epoch)?cod1LocoResources.revision:0;}
-static int ActorSourceTagSample(C1FActorTagCall*c,C1FActorTagResource*r,c1ab14Accumulator_t*out,unsigned*bones){
+static int ActorSourceTagChannels(C1FActorTagCall*c,C1FActorTagResource*r,const c1DObjBonePlan_t *plan,
+ const float controller[6],c1ab14Accumulator_t*out,unsigned*bones){
  c1asp14Packet_t packet;c1asp14Decoded_t decoded;c1ast14Bank_t bank;unsigned i;
  if(!c||!r||!out||!bones||!c->sourcePose||!ActorFaceTagFence(c)||
-    !C1ASP14_CollectDecoded(cod1GenericDefinitions,c->nodesBefore,C1GA_COUNT,&packet,&decoded))return 0;
+    !ActorSourcePoseCollect(&c->genericBefore,&packet,&decoded))return 0;
  memset(&bank,0,sizeof(bank));bank.bones=r->full->assembly->topology.boneCount;bank.count=decoded.leaves;
  if(r->sourceRevision!=c->sourceRevision){memset(r->sourceMapped,0,sizeof(r->sourceMapped));r->sourceRevision=c->sourceRevision;}
  for(i=0;i<decoded.leaves;i++){
@@ -15,8 +16,17 @@ static int ActorSourceTagSample(C1FActorTagCall*c,C1FActorTagResource*r,c1ab14Ac
   bank.clip[i]=clip;memcpy(bank.map[i],r->sourceMap[id],128);
  }
  if(!ActorFaceTagFence(c))return 0;
- if(!decoded.leaves)memset(out,0,bank.bones*sizeof(*out));
- else if(!C1AST14_Sample(&bank,decoded.node,decoded.count,out,128))return 0;
- if(!ActorPronePosePacket(&c->actorBefore,c->now,packet.controller)||!C1APP14_Apply(r->full,packet.controller,out,bank.bones))return 0;
+ if(plan){
+  if(!decoded.leaves)memset(out,0,plan->count*sizeof(*out));
+  else if(!C1AST14_SampleBones(&bank,decoded.node,decoded.count,plan->lane,plan->count,out,128))return 0;
+  if(!C1APP14_Root(r->full,controller,plan->lane[0]?out+plan->lane[0]-1:NULL))return 0;
+ }else{
+  if(!decoded.leaves)memset(out,0,bank.bones*sizeof(*out));
+  else if(!C1AST14_Sample(&bank,decoded.node,decoded.count,out,128))return 0;
+  if(!ActorPronePosePacket(&c->actorBefore,c->now,packet.controller)||!C1APP14_Apply(r->full,packet.controller,out,bank.bones))return 0;
+ }
  if(!ActorFaceTagFence(c))return 0;*bones=bank.bones;return 1;
+}
+static int ActorSourceTagSample(C1FActorTagCall*c,C1FActorTagResource*r,c1ab14Accumulator_t*out,unsigned*bones){
+ return ActorSourceTagChannels(c,r,NULL,NULL,out,bones);
 }

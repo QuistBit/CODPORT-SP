@@ -1,0 +1,428 @@
+{
+  "retail-input": {
+    "domain": "first externally observed stable world camera update (CPU QPC)",
+    "threads": [],
+    "input_intervals": {
+      "still": {
+        "n": 294,
+        "mean_ms": 16.4324,
+        "events_per_s": 60.86,
+        "p50_ms": 15.9283,
+        "p95_ms": 18.0717,
+        "p99_ms": 18.8843,
+        "max_ms": 155.3093,
+        "gt_25_ms": 1,
+        "gt_33_333_ms": 1
+      },
+      "turn": {
+        "n": 341,
+        "mean_ms": 16.0706,
+        "events_per_s": 62.23,
+        "p50_ms": 15.8566,
+        "p95_ms": 17.9816,
+        "p99_ms": 18.4145,
+        "max_ms": 18.5742,
+        "gt_25_ms": 0,
+        "gt_33_333_ms": 0
+      },
+      "walk": {
+        "n": 186,
+        "mean_ms": 16.0765,
+        "events_per_s": 62.2,
+        "p50_ms": 15.8341,
+        "p95_ms": 17.7869,
+        "p99_ms": 18.9995,
+        "max_ms": 20.3748,
+        "gt_25_ms": 0,
+        "gt_33_333_ms": 0
+      },
+      "walk_turn": {
+        "n": 124,
+        "mean_ms": 16.0338,
+        "events_per_s": 62.37,
+        "p50_ms": 15.8041,
+        "p95_ms": 17.6252,
+        "p99_ms": 18.2286,
+        "max_ms": 18.8987,
+        "gt_25_ms": 0,
+        "gt_33_333_ms": 0
+      }
+    }
+  },
+  "retail-90": {
+    "domain": "first externally observed stable world camera update (CPU QPC)",
+    "threads": [],
+    "input_intervals": {
+      "still": {
+        "n": 446,
+        "mean_ms": 11.0313,
+        "events_per_s": 90.65,
+        "p50_ms": 11.0925,
+        "p95_ms": 12.6818,
+        "p99_ms": 13.2268,
+        "max_ms": 20.4978,
+        "gt_25_ms": 0,
+        "gt_33_333_ms": 0
+      },
+      "turn": {
+        "n": 496,
+        "mean_ms": 11.0534,
+        "events_per_s": 90.47,
+        "p50_ms": 11.0818,
+        "p95_ms": 12.7362,
+        "p99_ms": 13.4173,
+        "max_ms": 13.8376,
+        "gt_25_ms": 0,
+        "gt_33_333_ms": 0
+      },
+      "walk": {
+        "n": 256,
+        "mean_ms": 11.697,
+        "events_per_s": 85.49,
+        "p50_ms": 11.0659,
+        "p95_ms": 12.8065,
+        "p99_ms": 13.396,
+        "max_ms": 167.7772,
+        "gt_25_ms": 2,
+        "gt_33_333_ms": 1
+      },
+      "walk_turn": {
+        "n": 179,
+        "mean_ms": 11.0664,
+        "events_per_s": 90.36,
+        "p50_ms": 10.9705,
+        "p95_ms": 13.0775,
+        "p99_ms": 13.6678,
+        "max_ms": 13.8336,
+        "gt_25_ms": 0,
+        "gt_33_333_ms": 0
+      }
+    }
+  },
+  "retail-120": {
+    "domain": "first externally observed stable world camera update (CPU QPC)",
+    "threads": [],
+    "input_intervals": {
+      "still": {
+        "n": 612,
+        "mean_ms": 8.0275,
+        "events_per_s": 124.57,
+        "p50_ms": 8.4292,
+        "p95_ms": 9.4668,
+        "p99_ms": 10.1763,
+        "max_ms": 10.9671,
+        "gt_25_ms": 0,
+        "gt_33_333_ms": 0
+      },
+      "turn": {
+        "n": 683,
+        "mean_ms": 8.0368,
+        "events_per_s": 124.43,
+        "p50_ms": 8.5168,
+        "p95_ms": 9.3838,
+        "p99_ms": 9.9212,
+        "max_ms": 10.4925,
+        "gt_25_ms": 0,
+        "gt_33_333_ms": 0
+      },
+      "walk": {
+        "n": 373,
+        "mean_ms": 8.0405,
+        "events_per_s": 124.37,
+        "p50_ms": 8.4594,
+        "p95_ms": 9.2462,
+        "p99_ms": 10.1409,
+        "max_ms": 10.862,
+        "gt_25_ms": 0,
+        "gt_33_333_ms": 0
+      },
+      "walk_turn": {
+        "n": 250,
+        "mean_ms": 8.0158,
+        "events_per_s": 124.75,
+        "p50_ms": 8.4807,
+        "p95_ms": 9.1601,
+        "p99_ms": 9.5024,
+        "max_ms": 10.1487,
+        "gt_25_ms": 0,
+        "gt_33_333_ms": 0
+      }
+    }
+  },
+  "b01-60": {
+    "domain": "successful WGL returns (CPU QPC)",
+    "threads": [
+      316040
+    ],
+    "input_intervals": {
+      "still": {
+        "n": 270,
+        "mean_ms": 16.8221,
+        "events_per_s": 59.45,
+        "p50_ms": 16.8479,
+        "p95_ms": 18.4356,
+        "p99_ms": 19.3073,
+        "max_ms": 21.2728,
+        "gt_25_ms": 0,
+        "gt_33_333_ms": 0
+      },
+      "turn": {
+        "n": 293,
+        "mean_ms": 17.291,
+        "events_per_s": 57.83,
+        "p50_ms": 16.915,
+        "p95_ms": 22.2202,
+        "p99_ms": 31.046,
+        "max_ms": 36.9423,
+        "gt_25_ms": 8,
+        "gt_33_333_ms": 2
+      },
+      "walk": {
+        "n": 152,
+        "mean_ms": 16.832,
+        "events_per_s": 59.41,
+        "p50_ms": 16.8657,
+        "p95_ms": 18.3926,
+        "p99_ms": 19.5472,
+        "max_ms": 20.712,
+        "gt_25_ms": 0,
+        "gt_33_333_ms": 0
+      },
+      "walk_turn": {
+        "n": 108,
+        "mean_ms": 18.99,
+        "events_per_s": 52.66,
+        "p50_ms": 16.8177,
+        "p95_ms": 22.6615,
+        "p99_ms": 62.1876,
+        "max_ms": 171.0174,
+        "gt_25_ms": 5,
+        "gt_33_333_ms": 3
+      },
+      "actors_view": {
+        "n": 320,
+        "mean_ms": 17.1847,
+        "events_per_s": 58.19,
+        "p50_ms": 16.986,
+        "p95_ms": 20.6214,
+        "p99_ms": 24.5,
+        "max_ms": 29.8823,
+        "gt_25_ms": 1,
+        "gt_33_333_ms": 0
+      },
+      "actors_away": {
+        "n": 298,
+        "mean_ms": 16.823,
+        "events_per_s": 59.44,
+        "p50_ms": 16.765,
+        "p95_ms": 18.3569,
+        "p99_ms": 19.347,
+        "max_ms": 24.732,
+        "gt_25_ms": 0,
+        "gt_33_333_ms": 0
+      },
+      "ladder_watch": {
+        "n": 650,
+        "mean_ms": 16.9329,
+        "events_per_s": 59.06,
+        "p50_ms": 16.8819,
+        "p95_ms": 18.9258,
+        "p99_ms": 22.2886,
+        "max_ms": 25.2559,
+        "gt_25_ms": 1,
+        "gt_33_333_ms": 0
+      }
+    }
+  },
+  "b01-90": {
+    "domain": "successful WGL returns (CPU QPC)",
+    "threads": [
+      325068
+    ],
+    "input_intervals": {
+      "still": {
+        "n": 399,
+        "mean_ms": 11.4256,
+        "events_per_s": 87.52,
+        "p50_ms": 11.3763,
+        "p95_ms": 13.7184,
+        "p99_ms": 15.7885,
+        "max_ms": 19.5472,
+        "gt_25_ms": 0,
+        "gt_33_333_ms": 0
+      },
+      "turn": {
+        "n": 443,
+        "mean_ms": 11.4144,
+        "events_per_s": 87.61,
+        "p50_ms": 11.2131,
+        "p95_ms": 13.9288,
+        "p99_ms": 17.0489,
+        "max_ms": 23.182,
+        "gt_25_ms": 0,
+        "gt_33_333_ms": 0
+      },
+      "walk": {
+        "n": 210,
+        "mean_ms": 12.2336,
+        "events_per_s": 81.74,
+        "p50_ms": 11.1512,
+        "p95_ms": 14.3179,
+        "p99_ms": 21.423,
+        "max_ms": 161.7083,
+        "gt_25_ms": 2,
+        "gt_33_333_ms": 2
+      },
+      "walk_turn": {
+        "n": 178,
+        "mean_ms": 11.5577,
+        "events_per_s": 86.52,
+        "p50_ms": 11.3664,
+        "p95_ms": 15.0496,
+        "p99_ms": 20.0674,
+        "max_ms": 20.3338,
+        "gt_25_ms": 0,
+        "gt_33_333_ms": 0
+      }
+    }
+  },
+  "b01-120": {
+    "domain": "successful WGL returns (CPU QPC)",
+    "threads": [
+      325176
+    ],
+    "input_intervals": {
+      "still": {
+        "n": 510,
+        "mean_ms": 8.9317,
+        "events_per_s": 111.96,
+        "p50_ms": 8.6026,
+        "p95_ms": 12.0575,
+        "p99_ms": 14.1046,
+        "max_ms": 18.2504,
+        "gt_25_ms": 0,
+        "gt_33_333_ms": 0
+      },
+      "turn": {
+        "n": 529,
+        "mean_ms": 9.5679,
+        "events_per_s": 104.52,
+        "p50_ms": 8.7648,
+        "p95_ms": 16.0066,
+        "p99_ms": 19.4719,
+        "max_ms": 22.3696,
+        "gt_25_ms": 0,
+        "gt_33_333_ms": 0
+      },
+      "walk": {
+        "n": 270,
+        "mean_ms": 9.4548,
+        "events_per_s": 105.77,
+        "p50_ms": 8.6165,
+        "p95_ms": 14.3294,
+        "p99_ms": 16.0231,
+        "max_ms": 17.2733,
+        "gt_25_ms": 0,
+        "gt_33_333_ms": 0
+      },
+      "walk_turn": {
+        "n": 237,
+        "mean_ms": 8.7509,
+        "events_per_s": 114.27,
+        "p50_ms": 8.4487,
+        "p95_ms": 12.6293,
+        "p99_ms": 13.906,
+        "max_ms": 16.094,
+        "gt_25_ms": 0,
+        "gt_33_333_ms": 0
+      }
+    }
+  },
+  "b01-smp-60": {
+    "domain": "successful WGL returns (CPU QPC)",
+    "threads": [
+      321572,
+      324176,
+      324392
+    ],
+    "input_intervals": {
+      "still": {
+        "n": 270,
+        "mean_ms": 16.8516,
+        "events_per_s": 59.34,
+        "p50_ms": 16.8521,
+        "p95_ms": 18.5591,
+        "p99_ms": 19.8771,
+        "max_ms": 22.4126,
+        "gt_25_ms": 0,
+        "gt_33_333_ms": 0
+      },
+      "turn": {
+        "n": 300,
+        "mean_ms": 16.8269,
+        "events_per_s": 59.43,
+        "p50_ms": 16.8845,
+        "p95_ms": 18.7414,
+        "p99_ms": 19.7296,
+        "max_ms": 27.8392,
+        "gt_25_ms": 1,
+        "gt_33_333_ms": 0
+      },
+      "walk": {
+        "n": 152,
+        "mean_ms": 16.8588,
+        "events_per_s": 59.32,
+        "p50_ms": 16.7955,
+        "p95_ms": 18.4846,
+        "p99_ms": 19.6229,
+        "max_ms": 22.7213,
+        "gt_25_ms": 0,
+        "gt_33_333_ms": 0
+      },
+      "walk_turn": {
+        "n": 122,
+        "mean_ms": 16.7927,
+        "events_per_s": 59.55,
+        "p50_ms": 16.7889,
+        "p95_ms": 18.3231,
+        "p99_ms": 18.9608,
+        "max_ms": 19.1564,
+        "gt_25_ms": 0,
+        "gt_33_333_ms": 0
+      },
+      "actors_view": {
+        "n": 321,
+        "mean_ms": 17.1641,
+        "events_per_s": 58.26,
+        "p50_ms": 16.9191,
+        "p95_ms": 19.4263,
+        "p99_ms": 27.3708,
+        "max_ms": 31.5441,
+        "gt_25_ms": 10,
+        "gt_33_333_ms": 0
+      },
+      "actors_away": {
+        "n": 297,
+        "mean_ms": 16.8037,
+        "events_per_s": 59.51,
+        "p50_ms": 16.8134,
+        "p95_ms": 18.3976,
+        "p99_ms": 19.309,
+        "max_ms": 20.1767,
+        "gt_25_ms": 0,
+        "gt_33_333_ms": 0
+      },
+      "ladder_watch": {
+        "n": 654,
+        "mean_ms": 16.8117,
+        "events_per_s": 59.48,
+        "p50_ms": 16.8096,
+        "p95_ms": 18.5096,
+        "p99_ms": 19.4812,
+        "max_ms": 22.8233,
+        "gt_25_ms": 0,
+        "gt_33_333_ms": 0
+      }
+    }
+  }
+}

@@ -29,6 +29,7 @@ If you have questions concerning this license or the applicable additional terms
 // cg_syscalls.c -- this file is only included when building a dll
 // cg_syscalls.asm is included instead when building a qvm
 #include "cg_local.h"
+#include "../qcommon/cod1_shared_dobj.h"
 
 static int ( QDECL * syscall )( int arg, ... ) = ( int ( QDECL * )( int, ... ) ) - 1;
 
@@ -60,6 +61,14 @@ void    trap_Error( const char *fmt ) {
 
 int     trap_Milliseconds( void ) {
 	return syscall( CG_MILLISECONDS );
+}
+
+int trap_SnapshotPartial( void ) {
+    return syscall( CG_COD1_SNAPSHOT_PARTIAL );
+}
+
+int trap_SnapshotPace( void ) {
+	return syscall( CG_COD1_SNAPSHOT_PACE );
 }
 
 void    trap_Cvar_Register( vmCvar_t *vmCvar, const char *varName, const char *defaultValue, int flags ) {
@@ -613,3 +622,16 @@ qboolean trap_Cod1KeyBindingScan(int retail,char *buffer,int capacity) {
 
 qhandle_t trap_R_RegisterCod1TurretActor(const cod1TurretActorResourceState_t *resource){return syscall(CG_COD1_TURRET_ACTOR_REGISTER,resource);}
 int trap_R_AddCod1TurretActorToScene(const cod1TurretActorRenderState_t *state){return syscall(CG_COD1_TURRET_ACTOR_ADD,state);}
+
+int trap_C1SP_Stamp(int message,int time,uint64_t *session){
+    return syscall(CG_C1SP_STAMP,message,time,session);
+}
+int trap_C1SP_Current(unsigned slot,c1spRead_t *read,c1spObject_t *object){
+    return syscall(CG_C1SP_CURRENT,slot,read,object);
+}
+int trap_C1SP_Read(const c1spRead_t *read,c1spObject_t *object,c1spRow_t *rows,unsigned capacity){
+    return syscall(CG_C1SP_READ,read,object,rows,capacity);
+}
+int trap_C1SP_Model(const c1spRead_t *read,c1spModels_t *models){
+    return syscall(CG_C1SP_MODEL,read,models);
+}

@@ -1,0 +1,43 @@
+{
+  "case": "lodqa-item-load-02",
+  "modules": {
+    "cgamex86.dll": "d1f7f50000b106ee01cb4b7385d8e8421b87e60ffbdbfb34b722848e5c628701",
+    "qagamex86.dll": "bbc39cbc68bfe27ef3e6258b823f0b50433f92153494f2fcb85327a42ff2c9df",
+    "uix86.dll": "01a378eea8c6110bd8582611a32d82c3d01cc2dcfba81d791af00ee9091b66fd",
+    "WolfSP.exe": "7e89c93a27a6e148f2ab255c7c8f3751c8d6f8e33825c32533cdf0f604fe5759"
+  },
+  "stock_cgame": "05044aff2467cef270837bbbab0840f264fc84e4944b6b62f0388f46dd83d76d",
+  "rebuilt_TUs": [
+    "cg_info",
+    "cg_main",
+    "cg_syscalls",
+    "cg_weapons"
+  ],
+  "stock_objects_relinked": 29,
+  "route": {
+    "ok": true,
+    "target": "in-world first briefing; loading profiler enabled"
+  },
+  "raw_log_sha256": "51435b710a8e71424ea18090f5cc81936a4ad18ee54dacb1e3d477a0b1e02fa3",
+  "raw_line_count": 9236,
+  "selection_sha256": "51dc0443d39f08efe60de17cbe486fb050316ce6aa201bdda0f8330d8e78b8c4",
+  "selected_lines": 97,
+  "frequency": 10000000,
+  "root_ms": 2447.0614,
+  "exclusive_ms": {
+    "renderer_view": 1544.9822,
+    "view_registration": 168.6036,
+    "grenade_feedback": 167.2523,
+    "renderer_shader": 159.8489,
+    "sound": 138.3829,
+    "cgame_open": 120.909,
+    "renderer_world": 81.9544,
+    "loading_ui": 30.6471,
+    "cgame_read": 12.877,
+    "alias_paths": 10.3901,
+    "alias_variants": 5.3709,
+    "renderer_other": 3.169,
+    "loading_string": 2.5255,
+    "item": 0.1485
+  }
+}

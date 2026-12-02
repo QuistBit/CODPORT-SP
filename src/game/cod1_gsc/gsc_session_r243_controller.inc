@@ -1,3 +1,4 @@
+#include "gsc_locomotion_owned.h"
 /* EMPTY-only binding; runtime pointer/task Values never enter GAME. */
 int gsc_session_select_r243_scripted_controller(GscSession*s,const GscActorScriptedControllerHost*h,char*error,size_t cap){
  return gsc_session_select_r243_controller_with_cleanup(s,h,NULL,error,cap);
@@ -194,18 +195,70 @@ int gsc_session_initial_stop_main(GscSession*s,uint64_t id,const GscEntityExecut
  return result.task_serial&&(result.status==GSC_ENTITY_ENTRY_WAITING||result.status==GSC_ENTITY_ENTRY_SLEEPING);
 }
 
-int gsc_session_locomotion_main(GscSession*s,uint64_t id,const GscEntityExecutionCertificate*input,int source,char*error,size_t cap){
+typedef struct {
+ GscSession *session;
+ uint64_t id;
+ int claimed;
+ GscLocomotionRequest request;
+} SessionLocomotionCall;
+/* Sessions execute synchronously. A nested call on a different Session
+ * restores the outer scope before its callback returns. */
+static SessionLocomotionCall *session_locomotion_active;
+
+static int session_locomotion_bound(const SessionLocomotionCall *call,const GscRuntime *runtime){
+ return call&&call->session->runtime==runtime&&call->session->busy&&session_id_matches(call->session,call->id);
+}
+
+GscLocomotionRequest gsc_session_take_locomotion(const GscRuntime *runtime){
+ SessionLocomotionCall *call=session_locomotion_active;
+ GscLocomotionRequest empty={0};
+ if(!session_locomotion_bound(call,runtime)||call->claimed)return empty;
+ call->claimed=1;
+ return call->request;
+}
+
+int gsc_session_locomotion_map_matches(const GscRuntime *runtime,GscMapExecutionCertificate expected){
+ SessionLocomotionCall *call=session_locomotion_active;
+ const GscMapExecutionCertificate *live;
+ /* Reentry is reported by session_after_vm at its existing boundary. */
+ if(!session_locomotion_bound(call,runtime)||!call->claimed)return 0;
+ live=&call->session->actor_bootstrap.map_certificate;
+ return live->receipt==expected.receipt&&live->current==expected.current;
+}
+
+static int session_locomotion_execute(GscSession*s,uint64_t id,const GscEntityExecutionCertificate*input,
+ int source,char*error,size_t cap,int owned){
  GscEntityExecutionCertificate cert;GscEntityScriptRun result={0};int ok;
- if((source<0||source>2)||!session_controller_buffers(s,input,sizeof(*input),NULL,0,error,cap)||!session_enter(s,error,cap))return 0;
+ if(!session_enter(s,error,cap))return 0;
  cert=*input;
  if(!session_id_matches(s,id)||!s->r243_controller_enabled||!s->actor_bootstrap_enabled||
     s->view.state!=GSC_SESSION_RUNNING||!s->runtime||!s->script_roots_ready||
     !session_script_roots_cache_current(s)||!session_r237_frame_resources_current(s)||
     !cert.current||!cert.serial||!cert.current(&cert.owner,cert.serial)||memcmp(input,&cert,sizeof(cert)))
   return session_leave_rejected(s,"locomotion MAIN lacks live actor, map or animation root",error,cap);
- ok=gsc_runtime_locomotion_main(s->runtime,&cert,&s->actor_bootstrap.map_certificate,source,&result);
+ if(owned){
+  SessionLocomotionCall call={s,id,0,{cert,s->actor_bootstrap.map_certificate,source}};
+  SessionLocomotionCall *outer=session_locomotion_active;
+  GscLocomotionRun vm;
+  session_locomotion_active=&call;
+  vm=gsc_runtime_owned_locomotion_main(s->runtime);
+  session_locomotion_active=outer;
+  ok=vm.ok;result=vm.run;
+ }else ok=gsc_runtime_locomotion_main(s->runtime,&cert,&s->actor_bootstrap.map_certificate,source,&result);
  if(ok&&(!session_r237_frame_resources_current(s)||memcmp(input,&cert,sizeof(cert))))
   return session_failed(s,"locomotion MAIN resources retired",error,cap);
  if(!session_after_vm(s,ok,error,cap))return 0;
  return result.task_serial&&(result.status==GSC_ENTITY_ENTRY_WAITING||result.status==GSC_ENTITY_ENTRY_SLEEPING);
+}
+
+int gsc_session_locomotion_main(GscSession*s,uint64_t id,const GscEntityExecutionCertificate*input,int source,char*error,size_t cap){
+ if(source<0||source>2||!session_controller_buffers(s,input,sizeof(*input),NULL,0,error,cap))return 0;
+ return session_locomotion_execute(s,id,input,source,error,cap,0);
+}
+
+GscLocomotionMainResult gsc_session_owned_locomotion_main(GscSession*s,uint64_t id,GscEntityExecutionCertificate cert,int source){
+ GscLocomotionMainResult result={0};
+ if(s&&source>=0&&source<=2&&(!s->runtime||s->program))
+  result.ok=session_locomotion_execute(s,id,&cert,source,result.error,sizeof(result.error),1);
+ return result;
 }

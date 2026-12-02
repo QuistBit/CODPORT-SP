@@ -8,9 +8,9 @@
  * finite values and a 127-byte printable name are selected port admission.
  * CRT locale/formatting parity outside this bounded domain is not claimed.
  * Undefined result is an explicit selected port policy. */
-static int precache_item_runtime_preflight(const GscProgram *g,const GscPrecacheItemHost *host,char *error,size_t size) {
+static int precache_item_runtime_preflight(const GscProgram *g,const GscPreflightRange *range,const GscPrecacheItemHost *host,char *error,size_t size) {
     int n,kind;
-    for(n=0;n<g->code_count;n++) {
+    for(n=range->code_start;n<range->code_end;n++) {
         const Instr *i=&g->code[n];
         if(i->kind!=I_CALL||i->target>=-1-PRECACHE_ITEM_TARGET_BASE)continue;
         if(g->save_game_mode&&i->target<-1-PRECACHE_ITEM_TARGET_BASE-GSC_PRECACHE_ITEM_REGISTER)continue;
@@ -25,7 +25,7 @@ static int precache_item_runtime_preflight(const GscProgram *g,const GscPrecache
             return 0;
         }
     }
-    for(n=0;n<g->expr_count;n++) {
+    for(n=range->expr_start;n<range->expr_end;n++) {
         const Expr *e=&g->expr[n];
         if(e->call_binding!=GSC_EXPR_TARGET_PRECACHE_ITEM_NATIVE)continue;
         if(!g->precache_item_mode||e->kind!=E_NATIVE_CALL||e->module[0]||

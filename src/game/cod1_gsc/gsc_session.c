@@ -1,4 +1,5 @@
 #include "gsc_session.h"
+#include "gsc_session_clock_r50.h"
 #include "gsc_script_roots.h"
 #include "stance-profile.h"
 #include "move-delta-profile.h"
@@ -1850,6 +1851,15 @@ void gsc_session_bind_readonly_context(GscSession *s, uint64_t id,
     const GscEntityHost *host, const GscReadOnlyContext *context) {
     gsc_session_bind_scan(s,id,host,context,0);
 }
+int gsc_session_select_stack_vm(GscSession *s, uint64_t id, char *error, size_t cap) {
+    int selected;
+    if (!session_enter(s, error, cap)) return 0;
+    if (!session_id_matches(s, id) || s->view.state != GSC_SESSION_PREPARED)
+        return session_leave_rejected(s, "stack VM requires a prepared session", error, cap);
+    selected = gsc_runtime_select_stack_vm(s->runtime, error, cap);
+    s->busy = 0;
+    return selected;
+}
 int gsc_session_prepare_runtime(GscSession *s,uint64_t id,char *err,size_t cap){
     char why[GSC_SESSION_ERROR_CAP];int promote;
     GscEntityHost runtime_entities;
@@ -2606,6 +2616,16 @@ int gsc_session_timing(const GscSession *s,GscSessionTiming *out) {
     value.state=s->view.state;value.busy=s->busy;
     value.logical_ms=s->view.logical_ms;value.has_error=s->view.error[0]!=0;
     *out=value;return 1;
+}
+/* Item registration needs only these three view fields. The full snapshot
+ * also scans tasks and copies diagnostic counters, none of which participate
+ * in this admission. Both paths read the same single-threaded Session view. */
+GscSessionClockR50 gsc_session_clock_r50(const GscSession *s,uint64_t id) {
+    GscSessionClockR50 clock={0,0,0};
+    if(s && s->view.session_id==id && !s->view.error[0]) {
+        clock.valid=1;clock.state=s->view.state;clock.logical_ms=s->view.logical_ms;
+    }
+    return clock;
 }
 int gsc_session_snapshot(const GscSession *s, GscSessionSnapshot *out) {
     if (!s || !out) return 0;

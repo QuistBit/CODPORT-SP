@@ -1,0 +1,27 @@
+{
+  "legacy": {
+    "modules": {
+      "cgamex86.dll": "35efa289de46bcfef4ee0a2354ef1f86017ec932c1c6770ad70b280d54ab993a",
+      "qagamex86.dll": "bbc39cbc68bfe27ef3e6258b823f0b50433f92153494f2fcb85327a42ff2c9df",
+      "uix86.dll": "01a378eea8c6110bd8582611a32d82c3d01cc2dcfba81d791af00ee9091b66fd",
+      "WolfSP.exe": "324f9ec2a7728c109b1d135768ecc5ce7f5d9beba1c43c3987394a7af9a12878"
+    },
+    "instrumented_sources": {
+      "src/qcommon/common.c": "842a12b4b10249a1320bc5f1a2ee7a2a1e265d6fcbbdebfd5ea01b43b7721d4a",
+      "src/client/cl_main.c": "bf42839fd8acf175e7461b106449bc269e6f3bc66ae2633e34a7b71d2e515f1c"
+    }
+  },
+  "single": {
+    "modules": {
+      "cgamex86.dll": "35efa289de46bcfef4ee0a2354ef1f86017ec932c1c6770ad70b280d54ab993a",
+      "qagamex86.dll": "bbc39cbc68bfe27ef3e6258b823f0b50433f92153494f2fcb85327a42ff2c9df",
+      "uix86.dll": "01a378eea8c6110bd8582611a32d82c3d01cc2dcfba81d791af00ee9091b66fd",
+      "WolfSP.exe": "93fb780d8ec4d272fb3036d589b3e85ff599b06381b4d32e78f027d938b7b200"
+    },
+    "instrumented_sources": {
+      "src/qcommon/common.c": "0bebdfacf450bc3d923367e7492ff78517cea565f2b67fbfccaf9cf20891195e",
+      "src/client/cl_main.c": "8271d97aa2a178bb724f8755b8f12714038728cac36358e79b087ec912af8865"
+    }
+  },
+  "single_01_patch_sha256": "eac367f358e9c956df944cc8fe20b9b6e0aa41c33ab2ed59e52fabe78f584aeb"
+}

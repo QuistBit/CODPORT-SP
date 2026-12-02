@@ -1,0 +1,219 @@
+[
+  {
+    "run": "motion-retail-01",
+    "observed": "Debugger rejected the tracepoint before acquisition (HRESULT 8000ffff). All four key windows have passive camera readings only.",
+    "conditions": {
+      "heading": {
+        "target": -50,
+        "actual": -50.28442071954201,
+        "attempts": [
+          [
+            69.17541063056977,
+            100,
+            "right"
+          ],
+          [
+            -13.112182124527145,
+            100,
+            "right"
+          ],
+          [
+            -48.9990240488043,
+            20,
+            "right"
+          ]
+        ]
+      },
+      "mode": "one-post-swap-hardware-tracepoint",
+      "before": [
+        4281.80224609375,
+        -4616.80078125,
+        -30.494888305664062
+      ],
+      "initial_yaw": -50.28442071954201,
+      "probe_ready": false,
+      "probe_preliminary_exit": 7,
+      "probe_exit": 7,
+      "after": [
+        3986.50439453125,
+        -4058.125,
+        -31.02045440673828
+      ],
+      "final_yaw": 177.05016920363644
+    },
+    "windows": [
+      {
+        "scene": "still",
+        "kind": "still",
+        "start_ns": 302584559598600,
+        "end_ns": 302587360408300
+      },
+      {
+        "scene": "turn",
+        "kind": "turn",
+        "start_ns": 302587360474300,
+        "end_ns": 302591360335100
+      },
+      {
+        "scene": "walk",
+        "kind": "walk",
+        "start_ns": 302591660253700,
+        "end_ns": 302593109576400
+      },
+      {
+        "scene": "walk_turn",
+        "kind": "walk_turn",
+        "start_ns": 302593109641300,
+        "end_ns": 302595609576300
+      }
+    ],
+    "available": {
+      "conditions.json": "9dc0b3da3938636de8f1228657e8e3d8797f4b873cc45b2b3797bda584a01733",
+      "key-edges.json": "7f36d6e11ccc9e545eaff181b4aedb37804fe383bd504f630edffa138130c609",
+      "meter.log": "b49798bd9374a8d9bcd7f7a6aee41ea3af66d6c6ced3c755c59ea857db9ab72e",
+      "stock-camera.csv.gz": "d46c308a6e99b6a5418494d4f76a3fd572d04cf658bddd2c0128e3a3cef02393",
+      "windows.json": "b443237ce9e9ff2813ba46825ebbb1142f17d04b8b04623de250e7ae4b55a30e"
+    }
+  },
+  {
+    "run": "motion-retail-02",
+    "observed": "Successful 732-return calibrated trial, initial pitch 87.89 degrees; longer walk encountered the boundary at y=-4058.125.",
+    "conditions": {
+      "heading": {
+        "target": -50,
+        "actual": -49.73510988644974,
+        "attempts": [
+          [
+            -137.23571071000828,
+            100,
+            "left"
+          ],
+          [
+            -61.93542248405605,
+            20,
+            "left"
+          ]
+        ]
+      },
+      "mode": "one-post-swap-hardware-tracepoint",
+      "before": [
+        4281.80224609375,
+        -4616.80078125,
+        -30.494888305664062
+      ],
+      "initial_yaw": -49.73510988644974,
+      "probe_ready": true,
+      "probe_preliminary_exit": null,
+      "probe_exit": 0,
+      "after": [
+        3980.125,
+        -4058.125,
+        -31.29022216796875
+      ],
+      "final_yaw": 177.5610401086531
+    },
+    "windows": [
+      {
+        "scene": "still",
+        "kind": "still",
+        "start_ns": 302947600762700,
+        "end_ns": 302950400762700
+      },
+      {
+        "scene": "turn",
+        "kind": "turn",
+        "start_ns": 302950400825300,
+        "end_ns": 302954400763400
+      },
+      {
+        "scene": "walk",
+        "kind": "walk",
+        "start_ns": 302954701610200,
+        "end_ns": 302956150762500
+      },
+      {
+        "scene": "walk_turn",
+        "kind": "walk_turn",
+        "start_ns": 302956150824100,
+        "end_ns": 302958651650300
+      }
+    ],
+    "available": {
+      "conditions.json": "37e1de5ce29220a88281d174108c369194148334f0e1a8e4269831ff6f32fc69",
+      "key-edges.json": "b8eb19090e03b4a1642261c151de0ed61ba7b73151f54dae7b9740c04c261f35",
+      "meter.log": "bfed66db16b5e9478b8d9cce85373976b8c085c4d96a304dc3c8ab62265e5c88",
+      "raw.csv": "9a03d67b95a13da00939a1737b179e7965995d136a346e396383369dd78b14cc",
+      "stock-camera.csv.gz": "d1480856ced0c73f4859086d20598609e29a87ae5ad274ec9fabf61316ff6135",
+      "windows.json": "2176f37ee3fb04a097ad3ef2a476445fca5af57e4183c9fdb54658dcc50a70ce"
+    }
+  },
+  {
+    "run": "motion-port-01",
+    "observed": "The corresponding longer port walk reached the same y=-4058.125 boundary. Measured phase pair uses the shorter common route and corrected retail pitch.",
+    "conditions": {
+      "complete": true,
+      "query_before": [
+        4283,
+        -4612,
+        -30,
+        -82
+      ],
+      "before": [
+        4283,
+        -4612,
+        -30,
+        -50
+      ],
+      "heading": {
+        "target": -50,
+        "actual": -50,
+        "attempts": [
+          [
+            -82,
+            100,
+            "left"
+          ]
+        ]
+      },
+      "after": [
+        3988,
+        -4058,
+        -30,
+        176
+      ]
+    },
+    "windows": [
+      {
+        "scene": "still",
+        "kind": "still",
+        "start_ns": 302883699813700,
+        "end_ns": 302886500083800
+      },
+      {
+        "scene": "turn",
+        "kind": "turn",
+        "start_ns": 302886500367200,
+        "end_ns": 302890499813800
+      },
+      {
+        "scene": "walk",
+        "kind": "walk",
+        "start_ns": 302890802474700,
+        "end_ns": 302892250488700
+      },
+      {
+        "scene": "walk_turn",
+        "kind": "walk_turn",
+        "start_ns": 302892250753400,
+        "end_ns": 302894749813300
+      }
+    ],
+    "available": {
+      "conditions.json": "b89772d808161a47afd674fd353bd16970e9a4f48cfee25802e5599148bfae3c",
+      "key-edges.json": "603f188358a41d51cfde873fdeb29de70585848186b8f809c7d5685a2f98c631",
+      "windows.json": "c1e21607f127ec4bb61da0c5881b97b237eba65bf7e0dec4f448e4f05b5e3075",
+      "trace-367476-3028832927330-00000001-cgame.csv": "9bd2058998907707aba632b22cf0bbd690ec61e88952a3ff6d7b7ac71fd55a6e",
+      "trace-367476-3028832927330-00000001-engine.csv": "a2a1b2361b1a78c1de49907ace7482fd5e7dd2c2f764cc3431135230385d9044"
+    }
+  }
+]

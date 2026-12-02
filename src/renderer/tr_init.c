@@ -30,6 +30,8 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "tr_local.h"
 
+void R_InitCod1ActorLod(void);
+
 /* Show the options compiled into the renderer in the normal console log.
  * A successful source build alone does not establish which executable the
  * user launched, and the optional BSP59 paths are off in a plain Debug build. */
@@ -1254,6 +1256,7 @@ void R_Register( void ) {
 
 	r_measureOverdraw = ri.Cvar_Get( "r_measureOverdraw", "0", CVAR_CHEAT );
 	r_lodscale = ri.Cvar_Get( "r_lodscale", "5", CVAR_CHEAT );
+	R_InitCod1ActorLod();
 	r_norefresh = ri.Cvar_Get( "r_norefresh", "0", CVAR_CHEAT );
 	r_drawentities = ri.Cvar_Get( "r_drawentities", "1", CVAR_CHEAT );
 	r_ignore = ri.Cvar_Get( "r_ignore", "1", CVAR_CHEAT );

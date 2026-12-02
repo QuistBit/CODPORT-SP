@@ -7,9 +7,9 @@ static int payload_output_valid(const GscProgram *g,int expression) {
     return e->kind==E_VAR&&e->name[0]&&strlen(e->name)<64&&
         !literal_name(e->name)&&strcmp(e->name,"self")&&strcmp(e->name,"level");
 }
-static int event_payload_preflight(const GscProgram *g,char *error,size_t size) {
+static int event_payload_preflight(const GscProgram *g,const GscPreflightRange *range,char *error,size_t size) {
     int n,k,wait,argc;const int *args;
-    for(n=0;n<g->code_count;n++) {
+    for(n=range->code_start;n<range->code_end;n++) {
         const Instr *i=&g->code[n];
         if(i->kind==I_WAITER||i->kind==I_NOTIFY) {
             if(!g->event_payload_syntax)continue;

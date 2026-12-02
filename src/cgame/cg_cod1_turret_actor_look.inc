@@ -35,13 +35,21 @@ static cgta2Resource_t*CGTA2_Resource(const cgta2Lease_t*l){cgta2Resource_t stag
  done:for(i=0;i<8;i++){free(models[i]);free(parts[i]);}C1AD14_Free(staged.resource);return ok?slot:NULL;
 }
 static void CG_BlendActorPose(cod1TurretActorRenderState_t*,const cod1TurretActorRenderState_t*,float);
-static int CGTA2_SamplePose(const cgta2Lease_t *lease,cgta2Resource_t *r,cod1TurretActorRenderState_t *state){
- unsigned i,k;c1ast14Node_t nodes[98];c1ab14Accumulator_t accumulated[128];c1aw14Pose_t pose;
- if(!r||!CGTA2_Current(lease)||!C1ALT14_Nodes(lease->actor.cod1TurretActorGenericCurrent,lease->actor.cod1TurretActorPhases,nodes)||!C1AST14_Sample(&r->bank,nodes,98,accumulated,128)||!C1AD14_Build(r->resource,accumulated,r->bank.bones,&pose))return 0;
- memset(state,0,sizeof(*state));state->version=COD1_TURRET_ACTOR_RENDER_GENERIC_VERSION;state->size=sizeof(*state);state->hModel=r->handle;state->ownerNum=lease->actor.number;state->epochLo=lease->actor.cod1TurretEpochLo;state->epochHi=lease->actor.cod1TurretEpochHi;state->generation=lease->actor.cod1TurretActorGeneration;state->sampleTick=lease->actor.cod1TurretActorTick;state->boneCount=pose.bones;memcpy(state->origin,lease->actor.pos.trBase,12);memcpy(state->baseAngles,lease->actor.apos.trBase,12);
+static int CGTA2_PreparedPose(const cgta2Lease_t *lease,cgta2Resource_t *r,const c1ast14Node_t nodes[98],const entityState_t *placement,cod1TurretActorRenderState_t *state){
+ unsigned i,k;c1ab14Accumulator_t accumulated[128];c1aw14Pose_t pose;
+ if(!r||!CGTA2_Current(lease)||!C1AST14_Sample(&r->bank,nodes,98,accumulated,128)||!C1AD14_Build(r->resource,accumulated,r->bank.bones,&pose))return 0;
+ memset(state,0,sizeof(*state));state->version=COD1_TURRET_ACTOR_RENDER_GENERIC_VERSION;state->size=sizeof(*state);state->hModel=r->handle;state->ownerNum=placement->number;state->epochLo=placement->cod1TurretEpochLo;state->epochHi=placement->cod1TurretEpochHi;state->generation=placement->cod1TurretActorGeneration;state->sampleTick=placement->cod1TurretActorTick;state->boneCount=pose.bones;memcpy(state->origin,placement->pos.trBase,12);memcpy(state->baseAngles,placement->apos.trBase,12);
  for(i=0;i<pose.bones;i++){double norm=0;for(k=0;k<4;k++)norm+=(double)pose.q[i][k]*pose.q[i][k];if(!(norm>1e-15&&norm<1e15))return 0;norm=sqrt(norm);for(k=0;k<4;k++)state->q[i][k]=(float)(pose.q[i][k]/norm);memcpy(state->p[i],pose.matrix[i]+12,12);}if(!CGTA2_Current(lease))return 0;return 1;
 }
+static int CGTA2_SamplePose(const cgta2Lease_t *lease,cgta2Resource_t *r,cod1TurretActorRenderState_t *state){
+ c1ast14Node_t nodes[C1ALT14_NODES];
+ return C1ALT14_Nodes(lease->actor.cod1TurretActorGenericCurrent,lease->actor.cod1TurretActorPhases,nodes) &&
+     CGTA2_PreparedPose(lease,r,nodes,&lease->actor,state);
+}
+static const cod1TurretActorRenderState_t *CGSP_MountedEndpoint(const cgta2Lease_t *,cgta2Resource_t *,const cod1TurretActorRenderState_t *);
+static void CGSP_MountedRender(const cgta2Lease_t *,cgta2Resource_t *,const cod1TurretActorRenderState_t *,const cod1TurretActorRenderState_t *,int,const cod1TurretActorRenderState_t *);
 static int CGTA2_Entity(const entityState_t *candidate,qboolean prepareOnly){cgta2Lease_t lease;cgta2Resource_t*r;const entityState_t*s=NULL,*gun=NULL;int j,actors=0,guns=0,ok=0;cod1TurretActorRenderState_t state;
+ int shared=0,compare=0,blended=0;const cod1TurretActorRenderState_t *sharedA=NULL,*sharedB=NULL;
  if(!candidate||!cg.snap||!cgs.cod1MapEntities||cgta2Busy)return 1;for(j=0;j<cg.snap->numEntities;j++)if(cg.snap->entities[j].number==candidate->number){s=cg.snap->entities+j;actors++;}if(actors!=1||!s||(s->eFlags&EF_NODRAW)||(CGTA2_Detached(s)?!C1UAW_Valid(s,cg.snap->serverTime):s->cod1TurretActorVersion!=COD1_TURRET_ACTOR_WIRE_GENERIC_VERSION||!C1TAW_Valid(s,cg.snap->serverTime)))return 1;
  if(!CGTA2_Detached(s)){
  for(j=0;j<cg.snap->numEntities;j++)if(cg.snap->entities[j].number==s->cod1TurretActorGun){gun=cg.snap->entities+j;guns++;}if(guns!=1||!gun||(gun->eFlags&EF_NODRAW)||!C1TW_Valid(gun,cg.snap->serverTime)||gun->cod1TurretGeneration!=s->cod1TurretActorGunGeneration||gun->cod1TurretTick!=s->cod1TurretActorTick||gun->cod1TurretEpochLo!=s->cod1TurretEpochLo||gun->cod1TurretEpochHi!=s->cod1TurretEpochHi)return 1;
@@ -49,6 +57,8 @@ static int CGTA2_Entity(const entityState_t *candidate,qboolean prepareOnly){cgt
  memset(&lease,0,sizeof(lease));lease.revision=cgta2Revision;lease.snapshot=cg.snap;lease.actor=*s;if(gun)lease.gun=*gun;{const char*text=CG_ConfigString(s->cod1TurretActorConfig);if(!text||strlen(text)>=sizeof(lease.config))return 1;strcpy(lease.config,text);}if(!CGTA2_Current(&lease))return 1;cgta2Busy=lease.revision;
  r=CGTA2_Resource(&lease);if(prepareOnly)goto done;
  if(!CGTA2_SamplePose(&lease,r,&state))goto done;
+ shared=cg.sharedDObjHost && cg_sharedDObj.integer && (s->cod1TurretActorVersion==COD1_TURRET_ACTOR_WIRE_GENERIC_VERSION || CGTA2_Detached(s));compare=shared&&cg_sharedDObjCompare.integer;
+ if(compare)sharedA=CGSP_MountedEndpoint(&lease,r,&state);
  if(cg.nextSnap && cg_entities[s->number].interpolate && cg.frameInterpolation>0 && cg.frameInterpolation<=1){
     cgta2Lease_t next=lease;const entityState_t *a=&cg_entities[s->number].nextState,*g=gun?&cg_entities[gun->number].nextState:NULL;
     if(a->number==s->number && a->cod1TurretActorVersion==s->cod1TurretActorVersion &&
@@ -64,6 +74,7 @@ static int CGTA2_Entity(const entityState_t *candidate,qboolean prepareOnly){cgt
         cod1TurretActorRenderState_t pose;
         next.snapshot=cg.nextSnap;next.actor=*a;if(g)next.gun=*g;
         if(CGTA2_Current(&next) && CGTA2_SamplePose(&next,r,&pose) && pose.boneCount==state.boneCount){
+            if(compare)sharedB=CGSP_MountedEndpoint(&next,r,&pose);blended=1;
             CG_BlendActorPose(&state,&pose,cg.frameInterpolation);
             if(cg_debugAnim.integer>2)CG_Printf("[Training mounted render] owner=%d/%u t=%d first=%d next=%d f=%.4f\n",
                 state.ownerNum,state.generation,cg.time,s->cod1TurretActorTick,a->cod1TurretActorTick,cg.frameInterpolation);
@@ -72,6 +83,9 @@ static int CGTA2_Entity(const entityState_t *candidate,qboolean prepareOnly){cgt
  }
  if(!CGTA2_Current(&lease))goto done;
  ok=trap_R_AddCod1TurretActorToScene(&state)==1;
+ if(ok && shared)CGSP_MountedRender(&lease,r,sharedA,sharedB,blended,&state);
+ if(ok && cg.sharedDObjHost && cg_sharedDObj.integer && cg_sharedDObjCompare.integer)
+    CGSP_SubmittedModel(lease.snapshot, &lease.actor, &r->definition, r->handle, state.boneCount);
  if(ok && !gun && cg_debugAnim.integer>1){
   static int previousTick=-1;
   if(previousTick!=state.sampleTick){

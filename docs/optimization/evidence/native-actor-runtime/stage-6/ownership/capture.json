@@ -1,0 +1,78 @@
+{
+  "raw_csv_sha256": "5321e4b9360d870551cad32e61438948f71d2de77c3dd78ccddb18989106288d",
+  "raw_console_sha256": "94c3cea53d64f5061d7536a82d90ad57aecd140f525259246e9df445d78730d5",
+  "runner_exit": 0,
+  "settings": {
+    "shared_dobj": 0,
+    "shared_compare": 0,
+    "native_dobj": 1,
+    "native_xanim": 1,
+    "shared_render": 0,
+    "debug_move": 0,
+    "mode": "quiet",
+    "route": "short",
+    "modules": {
+      "cgamex86.dll": "59013425334c04b9d2fc67415eb4b9a221a6a4386c114b27ee3ba530f1037ac8",
+      "qagamex86.dll": "ea5944bd1a13f17040e6ae501b9f4f89fa53c39ddbb94d1ed1a8225bb36769e4",
+      "uix86.dll": "01a378eea8c6110bd8582611a32d82c3d01cc2dcfba81d791af00ee9091b66fd",
+      "WolfSP.exe": "2de0fe38ffc4e38157560a60adec2c1172aefea84a029291d6dd33dc548bdb1d"
+    },
+    "g_cod1GscStackVm": 1,
+    "sv_framerate_smoothing": 1
+  },
+  "modules": {
+    "cgamex86.dll": "59013425334c04b9d2fc67415eb4b9a221a6a4386c114b27ee3ba530f1037ac8",
+    "qagamex86.dll": "ea5944bd1a13f17040e6ae501b9f4f89fa53c39ddbb94d1ed1a8225bb36769e4",
+    "uix86.dll": "01a378eea8c6110bd8582611a32d82c3d01cc2dcfba81d791af00ee9091b66fd",
+    "WolfSP.exe": "2de0fe38ffc4e38157560a60adec2c1172aefea84a029291d6dd33dc548bdb1d"
+  },
+  "stock_game_sha256": "3fa3001ba4772b89a4f28f3c2a67b265c85b2346fd2550a34e583759eb692f1e",
+  "generated_profiler_sha256": {
+    "build.py": "b64fc1a96b967cdcef3bb3ad6ec910f9c8214ce372d3933b2a337bd57fd139c9",
+    "s6_clock.inc": "e18fcb3190f76931576723943b3a93b224dca3bf7e852740ff7b7013ba027872",
+    "s6_clock.h": "30725076ea0031380c664e3babdcbc27052d805f7f217ca8880f5eff6c33c8cf"
+  },
+  "coverage": {
+    "server_expected_samples": 281,
+    "captured_samples": 281,
+    "expected_missing_ms": [],
+    "extra_game_samples_ms": []
+  },
+  "cohorts": "block=(logical_ms//50)//8; outer_only=((block^(block>>3))&1)!=0",
+  "sites": [
+    "ActorControllerExpectedTree",
+    "ActorControllerScope",
+    "ActorFaceDataPrivate",
+    "ActorFaceFrameClosureInner",
+    "ActorFaceFrameClosureNative",
+    "ActorFaceFrameClosureView",
+    "ActorFaceFrameFence",
+    "ActorFaceFrameReadCurrent",
+    "ActorFaceTagPrivate",
+    "ActorFaceTreeValid",
+    "ActorGeneralClockActiveView",
+    "ActorGenericClipRanges",
+    "ActorGenericPrivate",
+    "ActorLeaseRecordsValid",
+    "ActorLocomotionClosure",
+    "ActorLocomotionClosureView",
+    "ActorLocomotionCommandClosure",
+    "ActorLocomotionPrivate",
+    "ActorLookFence",
+    "ActorLookPrivate",
+    "ActorMayMoveCurrent",
+    "ActorNormalPrivate",
+    "ActorOrientationFence",
+    "ActorScriptedDataPrivate",
+    "ActorScriptedPrivate",
+    "ActorUnmountedPublishFence",
+    "ActorXAnimClosureView",
+    "G_Cod1EntitySameAllocation",
+    "GscTestTurretCurrent",
+    "MoveDeltaBankPrivate",
+    "R242ExactATRBytesEqual",
+    "TurretBankPrivate",
+    "TurretBodyRanges"
+  ],
+  "compare_game_sha256": "3ec0a08a8490497ecf3608bc6b9bdfe2faefb0f3dc9630ebe9c85ad44cb0e61f"
+}

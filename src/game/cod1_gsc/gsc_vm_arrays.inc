@@ -51,12 +51,7 @@ static int array_key(GscRuntime *r,const Value *value,int line,ArrayKey *out) {
 static int array_key_equal(const ArrayKey *a,const ArrayKey *b) {
     return a->kind==b->kind&&(a->kind==V_NUMBER?a->number==b->number:!strcmp(a->string,b->string));
 }
-static int array_entry_find(const GscRuntime *r,uint32_t owner,const ArrayKey *key) {
-    int n;
-    for(n=0;n<r->array_entry_count;n++)if(r->array_entries[n].owner==(int)owner&&
-       array_key_equal(&r->array_entries[n].key,key))return n;
-    return -1;
-}
+#include "gsc_vm_array_lookup55.inc"
 static int array_read_key(GscRuntime *r,uint32_t owner,const ArrayKey *key,int line,Value *out) {
     int index;
     if(!array_value_valid(r,owner))return rfail(r,line,"invalid array handle");
@@ -213,7 +208,7 @@ static int array_owned_numeric_delete(GscRuntime*r,Frame*f,const ArrayLvalue*pat
  if(path->count<1||path->keys[path->count-1].kind!=V_NUMBER)return rfail(r,line,"owned numeric deletion requires a final numeric key");
  memset(&live,0,sizeof(live));
  if(root->kind==E_FIELD){if(state_index>=0&&r->state_fields[state_index].used)live=r->state_fields[state_index].value;}
- else if(local_index>=0)live=f->locals[local_index].value;
+ else if(local_index>=0&&!frame_local_read(r,f,local_index,&live))return rfail(r,line,"array local unavailable");
  if(current.kind!=V_ARRAY||live.kind!=V_ARRAY||current.array!=live.array||current.object_token!=live.object_token)
   return rfail(r,line,"owned numeric deletion root changed or is absent");
  for(n=0;n<path->count;n++){
@@ -225,7 +220,7 @@ static int array_owned_numeric_delete(GscRuntime*r,Frame*f,const ArrayLvalue*pat
    if(r->arrays[owner-1].count<=0||r->arrays[owner-1].numeric_count<=0)return rfail(r,line,"owned numeric deletion count invariant failed");
    r->arrays[owner-1].count--;r->arrays[owner-1].numeric_count--;
    memmove(r->array_entries+index,r->array_entries+index+1,(size_t)(r->array_entry_count-index-1)*sizeof(*r->array_entries));
-   r->array_entry_count--;memset(r->array_entries+r->array_entry_count,0,sizeof(*r->array_entries));return 1;
+   r->array_entry_count--;memset(r->array_entries+r->array_entry_count,0,sizeof(*r->array_entries));array_index_rebuild55(r);return 1;
   }
   if(index<0)return rfail(r,line,"owned numeric deletion missing intermediate parent");current=r->array_entries[index].value;
  }
@@ -239,6 +234,13 @@ static int array_owned_numeric_delete(GscRuntime*r,Frame*f,const ArrayLvalue*pat
  * Program AST is immutable; Results retains the source rhs/op across waits. */
 static int array_assignment_clear(const GscProgram *g,int rhs,int op) {
     return !op && known_value_kind(g,rhs)==V_UNDEFINED;
+}
+/* Called after final validation and before the infallible arena publish.
+ * The cell is always an array handle. Reserving its slot and storing the
+ * handle use the existing frame allocation, with no string or host calls. */
+static int array_local_publish(GscRuntime *r,Frame *f,int slot,const char *name,const Value *v,int line) {
+    if(slot<0)slot=frame_local_reserve(r,f,name,line);
+    return slot>=0&&frame_local_store(r,f,slot,v,line);
 }
 static int array_lvalue_commit(GscRuntime *r,Task *task,Frame *f,const ArrayLvalue *path,
                                const Value *value,int clear,int line) {
@@ -278,7 +280,7 @@ static int array_lvalue_commit(GscRuntime *r,Task *task,Frame *f,const ArrayLval
     } else if(global_root) {
         if(!game_array_root_matches(r,&path->base,line))return 0;
     } else {
-        for(n=0;n<f->local_count;n++)if(!strcmp(f->locals[n].name,root->name)){local_index=n;break;}
+        local_index=frame_local_find55(f,root->name,0);
         if(local_index<0&&f->local_count>=MAX_LOCALS)return rfail(r,line,"local limit");
     }
     if(clear)return array_owned_numeric_delete(r,f,path,state_index,local_index,global_root,line);
@@ -354,6 +356,7 @@ static int array_lvalue_commit(GscRuntime *r,Task *task,Frame *f,const ArrayLval
       for(n=0;n<r->state_field_capacity;n++)if(!r->state_fields[n].used){state_index=n;break;}
       if(state_index<0)return rfail(r,line,"array state reservation unavailable");}
     }
+    if(root->kind==E_VAR&&!global_root&&!array_local_publish(r,f,local_index,root->name,&root_value,line))return 0;
     for(n=0;n<new_count;n++)r->arrays[r->array_count+n]=fresh[n];
     r->array_count+=new_count;
     for(n=0;n<staged_count;n++) {
@@ -362,19 +365,14 @@ static int array_lvalue_commit(GscRuntime *r,Task *task,Frame *f,const ArrayLval
             r->arrays[entry.owner-1].count++;
             if(entry.key.kind==V_NUMBER)r->arrays[entry.owner-1].numeric_count++;
         }
-        r->array_entries[r->array_entry_count++]=entry;
+        array_entry_append55(r,&entry);
     }
     if(existing_final>=0)r->array_entries[existing_final].value=*value;
-    if(root->kind==E_VAR) {
-        if(!global_root) {
-            if(local_index<0){local_index=f->local_count++;str_copy(f->locals[local_index].name,64,root->name);}
-            f->locals[local_index].value=root_value;
-        }
-    } else {
+    if(root->kind!=E_VAR) {
         StateField field;memset(&field,0,sizeof(field));field.used=1;field.owner_kind=path->owner.kind;
         if(path->owner.kind==V_STRUCT||path->owner.kind==V_ANIM)field.struct_owner=path->owner.object;
         field.owner=path->owner.entity;str_copy(field.name,sizeof(field.name),root->name);field.value=root_value;
-        r->state_fields[state_index]=field;
+        state_field_publish(r,state_index,&field);
     }
     return 1;
 }
@@ -445,7 +443,7 @@ static int array_getentarray(GscRuntime *r,const Value *args,int argc,int line,V
     for(n=0;n<count;n++) {
         ArrayEntry entry;memset(&entry,0,sizeof(entry));entry.owner=(int)result.array;
         entry.key.kind=V_NUMBER;entry.key.number=(int)n;entry.value.kind=V_ENTITY;entry.value.entity=refs[n];
-        r->array_entries[r->array_entry_count++]=entry;
+        array_entry_append55(r,&entry);
     }
     r->arrays[result.array-1].count=r->arrays[result.array-1].numeric_count=(int)count;
     /* No result reaches script state before this second full validation. */
@@ -462,16 +460,18 @@ invalid:
 retired:
     memset(&r->arrays[old_arrays],0,(size_t)(r->array_count-old_arrays)*sizeof(r->arrays[0]));
     memset(&r->array_entries[old_entries],0,(size_t)(r->array_entry_count-old_entries)*sizeof(r->array_entries[0]));
-    r->array_count=old_arrays;r->array_entry_count=old_entries;return 0;
+    r->array_count=old_arrays;r->array_entry_count=old_entries;array_index_rebuild55(r);return 0;
 }
 static int array_preflight_error(char *error,size_t size,int line,const char *why) {
     if(error&&size)snprintf(error,size,"line %d: %s",line,why);
     return 0;
 }
-static int array_runtime_preflight(const GscProgram *g,const GscEntityCollectionHost *collections,
+static int array_runtime_preflight(const GscProgram *g,const Func *selected,const GscEntityCollectionHost *collections,
                                     char *error,size_t size) {
     int n;
-    for(n=0;n<g->expr_count;n++) {
+    int code_start=selected?selected->start:0,code_end=selected?selected->end:g->code_count;
+    int expr_start=selected?selected->expr_start:0,expr_end=selected?selected->expr_end:g->expr_count;
+    for(n=expr_start;n<expr_end;n++) {
         const Expr *e=&g->expr[n];
         if(e->kind==E_NATIVE_CALL&&e->call_binding==GSC_EXPR_TARGET_ENTITY_NATIVE&&
            e->target==ENTITY_GLOBAL_GETENTARRAY&&(!collections||!collections->lookup_array))
@@ -486,7 +486,7 @@ static int array_runtime_preflight(const GscProgram *g,const GscEntityCollection
                 return array_preflight_error(error,size,e->line,"unsupported literal array key");
         }
     }
-    for(n=0;n<g->code_count;n++) {
+    for(n=code_start;n<code_end;n++) {
         const Instr *i=&g->code[n];
         if(i->kind==I_GAME_SET&&g->expr[i->dest].kind==E_INDEX) {
             if(!array_lvalue_valid(g,i->dest))return array_preflight_error(error,size,i->line,"unsupported indexed lvalue");
