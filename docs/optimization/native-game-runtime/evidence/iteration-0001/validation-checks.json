@@ -1,0 +1,26 @@
+[
+  {
+    "case": "nonpositive_rounds",
+    "exit_code": 2,
+    "stderr": "usage: run_native_game_runtime.py [-h] [--build-dir BUILD_DIR]\n                                  [--output OUTPUT] [--rounds ROUNDS]\n                                  [--suite {gsc-compare,gsc-value,gsc-storage,gsc-frame,xanim-clock,xanim-pose}]\nrun_native_game_runtime.py: error: --rounds must be positive\n",
+    "passed": true
+  },
+  {
+    "case": "duplicate_suite",
+    "exit_code": 2,
+    "stderr": "usage: run_native_game_runtime.py [-h] [--build-dir BUILD_DIR]\n                                  [--output OUTPUT] [--rounds ROUNDS]\n                                  [--suite {gsc-compare,gsc-value,gsc-storage,gsc-frame,xanim-clock,xanim-pose}]\nrun_native_game_runtime.py: error: --suite entries must be distinct\n",
+    "passed": true
+  },
+  {
+    "case": "existing_build_preserved",
+    "exit_code": 2,
+    "stderr": "usage: run_native_game_runtime.py [-h] [--build-dir BUILD_DIR]\n                                  [--output OUTPUT] [--rounds ROUNDS]\n                                  [--suite {gsc-compare,gsc-value,gsc-storage,gsc-frame,xanim-clock,xanim-pose}]\nrun_native_game_runtime.py: error: --build-dir must be new or empty; existing files are kept\n",
+    "passed": true
+  },
+  {
+    "case": "existing_report_preserved",
+    "exit_code": 2,
+    "stderr": "usage: run_native_game_runtime.py [-h] [--build-dir BUILD_DIR]\n                                  [--output OUTPUT] [--rounds ROUNDS]\n                                  [--suite {gsc-compare,gsc-value,gsc-storage,gsc-frame,xanim-clock,xanim-pose}]\nrun_native_game_runtime.py: error: --output already exists; choose a new report path\n",
+    "passed": true
+  }
+]

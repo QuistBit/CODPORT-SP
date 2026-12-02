@@ -1,0 +1,478 @@
+[
+  {
+    "suite": "gsc-compare",
+    "phase": "compile",
+    "round": null,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "gsc_stack_compare.c\r\ngsc_fixture.c\r\ngsc_session.c\r\ngsc_native_imports.c\r\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043a\u043e\u0434\u0430...\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "gsc-value",
+    "phase": "compile",
+    "round": null,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "gsc_stack_value_test.c\r\ngsc_native_imports.c\r\ngsc_session.c\r\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043a\u043e\u0434\u0430...\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "gsc-storage",
+    "phase": "compile",
+    "round": null,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "gsc_stack_storage_test.c\r\ngsc_native_imports.c\r\ngsc_session.c\r\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043a\u043e\u0434\u0430...\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "gsc-frame",
+    "phase": "compile",
+    "round": null,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "gsc_stack_frame_test.c\r\ngsc_native_imports.c\r\ngsc_session.c\r\n\u0421\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u043a\u043e\u0434\u0430...\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "xanim-clock",
+    "phase": "compile",
+    "round": null,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "xanim_clock_test.c\r\nC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\qcommon\\cod1_actor_clock_ranges46.h(22): warning C4090: \"\u0444\u0443\u043d\u043a\u0446\u0438\u044f\": \u0440\u0430\u0437\u043d\u044b\u0435 \u043a\u0432\u0430\u043b\u0438\u0444\u0438\u043a\u0430\u0442\u043e\u0440\u044b \"const\"\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "xanim-pose",
+    "phase": "compile",
+    "round": null,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "xanim_pose_test.c\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "gsc-compare",
+    "phase": "run",
+    "round": 1,
+    "backend": "control",
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "control semantics passed\r\ncontrol fixture scheduler samples=240 median_ms=0.4977 p95_ms=0.7320 max_ms=1.8640\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "gsc-compare",
+    "phase": "run",
+    "round": 1,
+    "backend": "stack",
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "stack semantics passed\r\nstack fixture scheduler samples=240 median_ms=0.0656 p95_ms=0.1043 max_ms=0.1406\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "gsc-compare",
+    "phase": "run",
+    "round": 2,
+    "backend": "stack",
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "stack semantics passed\r\nstack fixture scheduler samples=240 median_ms=0.0624 p95_ms=0.1073 max_ms=0.1510\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "gsc-compare",
+    "phase": "run",
+    "round": 2,
+    "backend": "control",
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "control semantics passed\r\ncontrol fixture scheduler samples=240 median_ms=0.5197 p95_ms=0.7383 max_ms=0.9514\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "gsc-compare",
+    "phase": "run",
+    "round": 3,
+    "backend": "control",
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "control semantics passed\r\ncontrol fixture scheduler samples=240 median_ms=0.5040 p95_ms=0.7292 max_ms=0.8905\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "gsc-compare",
+    "phase": "run",
+    "round": 3,
+    "backend": "stack",
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "stack semantics passed\r\nstack fixture scheduler samples=240 median_ms=0.0795 p95_ms=0.1277 max_ms=0.3016\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "gsc-compare",
+    "phase": "run",
+    "round": 4,
+    "backend": "stack",
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "stack semantics passed\r\nstack fixture scheduler samples=240 median_ms=0.0702 p95_ms=0.2420 max_ms=4.2538\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "gsc-compare",
+    "phase": "run",
+    "round": 4,
+    "backend": "control",
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "control semantics passed\r\ncontrol fixture scheduler samples=240 median_ms=0.5762 p95_ms=0.7919 max_ms=1.9504\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "gsc-value",
+    "phase": "run",
+    "round": 1,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "Value=280 StackValue=32 kinds=17 exact-int=3 float-bits=2 grow-failures=4 failed-op-restored=1 transient-atoms=1000 bound-ops=40 compile-retry=1 objective-refusal=1 raw-preserved=2 live-allocations=0\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "gsc-value",
+    "phase": "run",
+    "round": 2,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "Value=280 StackValue=32 kinds=17 exact-int=3 float-bits=2 grow-failures=4 failed-op-restored=1 transient-atoms=1000 bound-ops=40 compile-retry=1 objective-refusal=1 raw-preserved=2 live-allocations=0\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "gsc-value",
+    "phase": "run",
+    "round": 3,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "Value=280 StackValue=32 kinds=17 exact-int=3 float-bits=2 grow-failures=4 failed-op-restored=1 transient-atoms=1000 bound-ops=40 compile-retry=1 objective-refusal=1 raw-preserved=2 live-allocations=0\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "gsc-value",
+    "phase": "run",
+    "round": 4,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "Value=280 StackValue=32 kinds=17 exact-int=3 float-bits=2 grow-failures=4 failed-op-restored=1 transient-atoms=1000 bound-ops=40 compile-retry=1 objective-refusal=1 raw-preserved=2 live-allocations=0\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "gsc-storage",
+    "phase": "run",
+    "round": 1,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "11 classic/compact callback fences, output boundaries and atomic physical array remap passed\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "gsc-storage",
+    "phase": "run",
+    "round": 2,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "11 classic/compact callback fences, output boundaries and atomic physical array remap passed\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "gsc-storage",
+    "phase": "run",
+    "round": 3,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "11 classic/compact callback fences, output boundaries and atomic physical array remap passed\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "gsc-storage",
+    "phase": "run",
+    "round": 4,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "11 classic/compact callback fences, output boundaries and atomic physical array remap passed\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "gsc-frame",
+    "phase": "run",
+    "round": 1,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "frame canonical=0 compact=0 empty=0 forty-five-keys=0 classic=11776\r\nframe canonical=0 compact=1 empty=16 forty-five-keys=1085 classic=11776\r\nframe canonical=1 compact=0 empty=0 forty-five-keys=0 classic=11776\r\nframe canonical=1 compact=1 empty=16 forty-five-keys=1085 classic=11776\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "gsc-frame",
+    "phase": "run",
+    "round": 2,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "frame canonical=0 compact=0 empty=0 forty-five-keys=0 classic=11776\r\nframe canonical=0 compact=1 empty=16 forty-five-keys=1085 classic=11776\r\nframe canonical=1 compact=0 empty=0 forty-five-keys=0 classic=11776\r\nframe canonical=1 compact=1 empty=16 forty-five-keys=1085 classic=11776\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "gsc-frame",
+    "phase": "run",
+    "round": 3,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "frame canonical=0 compact=0 empty=0 forty-five-keys=0 classic=11776\r\nframe canonical=0 compact=1 empty=16 forty-five-keys=1085 classic=11776\r\nframe canonical=1 compact=0 empty=0 forty-five-keys=0 classic=11776\r\nframe canonical=1 compact=1 empty=16 forty-five-keys=1085 classic=11776\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "gsc-frame",
+    "phase": "run",
+    "round": 4,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "frame canonical=0 compact=0 empty=0 forty-five-keys=0 classic=11776\r\nframe canonical=0 compact=1 empty=16 forty-five-keys=1085 classic=11776\r\nframe canonical=1 compact=0 empty=0 forty-five-keys=0 classic=11776\r\nframe canonical=1 compact=1 empty=16 forty-five-keys=1085 classic=11776\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "xanim-clock",
+    "phase": "run",
+    "round": 1,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "sparse XAnim: 362 differential steps, 106 partial, 1682 events, 58 packets on repeated steps, 294 held sync rows, 4494 absent checks, 1 rollback\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "xanim-clock",
+    "phase": "run",
+    "round": 2,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "sparse XAnim: 362 differential steps, 106 partial, 1682 events, 58 packets on repeated steps, 294 held sync rows, 4494 absent checks, 1 rollback\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "xanim-clock",
+    "phase": "run",
+    "round": 3,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "sparse XAnim: 362 differential steps, 106 partial, 1682 events, 58 packets on repeated steps, 294 held sync rows, 4494 absent checks, 1 rollback\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "xanim-clock",
+    "phase": "run",
+    "round": 4,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "sparse XAnim: 362 differential steps, 106 partial, 1682 events, 58 packets on repeated steps, 294 held sync rows, 4494 absent checks, 1 rollback\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "xanim-pose",
+    "phase": "run",
+    "round": 1,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "source pose: 626 identical packets and decoded poses, 6 atomic refusals, largest packet 60, all 263 mapped leaves, native and reversed sibling orders\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "xanim-pose",
+    "phase": "run",
+    "round": 2,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "source pose: 626 identical packets and decoded poses, 6 atomic refusals, largest packet 60, all 263 mapped leaves, native and reversed sibling orders\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "xanim-pose",
+    "phase": "run",
+    "round": 3,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "source pose: 626 identical packets and decoded poses, 6 atomic refusals, largest packet 60, all 263 mapped leaves, native and reversed sibling orders\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  },
+  {
+    "suite": "xanim-pose",
+    "phase": "run",
+    "round": 4,
+    "backend": null,
+    "stdout": {
+      "encoding": "utf-8",
+      "content": "source pose: 626 identical packets and decoded poses, 6 atomic refusals, largest packet 60, all 263 mapped leaves, native and reversed sibling orders\r\n"
+    },
+    "stderr": {
+      "encoding": "utf-8",
+      "content": ""
+    }
+  }
+]
