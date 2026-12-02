@@ -107,7 +107,7 @@ static void FRWorld(unsigned actors){unsigned i,j;ActorFaceTagReset();CHECK(!frL
         memset(&actor->modelComposition,0,sizeof(actor->modelComposition));actor->modelComposition.descriptorCount=frWitness.models;
         actor->dobj.summary.modelCount=frWitness.models;
         for(j=0;j<frWitness.models;++j){sprintf(actor->modelComposition.descriptors[j].model,"xmodel/%s",frWitness.model[j]);strcpy(actor->modelComposition.descriptors[j].tag,frWitness.attachment[j]);}
-        c->actorBefore=*actor;c->composition=actor->modelComposition;
+        c->actorBefore=*actor;
     }
     cod1FaceTagOperation=NULL;cod1FaceTagBusy=0;
 }

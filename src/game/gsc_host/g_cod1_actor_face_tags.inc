@@ -33,7 +33,6 @@ typedef struct {
  gentity_t entityBefore;
  C1GARecord genericBefore;
  uint64_t treeOwnerIdentity;
- cod1ActorModelComposition_t composition;
  float origin[3],angles[3],weights[98],phases[2][21];
  int now;
  int (*current)(void*);
@@ -111,7 +110,7 @@ static int ActorFaceTagCurrent(const C1FActorTagCall *c){
  !ActorLeaseValid(&c->lease)||!cod1EntityReady||level.spawning||level.restarted||c->now!=level.time)return 0;
  a=cod1Actors+c->lease.actorIndex;g=cod1GenericActors+c->lease.actorIndex;
  return !a->turretMount.mounted&&a->dobj.present&&!a->dobj.busy&&!a->dobj.summary.skippedCount&&
- a->dobj.summary.modelCount==c->composition.descriptorCount&&
+ a->dobj.summary.modelCount==c->actorBefore.modelComposition.descriptorCount&&
  R242ExactATRBytesEqual(a,&c->actorBefore,sizeof(*a))&&R242ExactATRBytesEqual(g_entities+c->actor.slot,&c->entityBefore,sizeof(c->entityBefore))&&
  ActorGenericReadOwnerCurrent(g,&c->genericBefore,c->treeOwnerIdentity);
 }
@@ -134,17 +133,17 @@ static C1FActorTagResource *ActorFaceTagResource(C1FActorTagCall *c){
  char partNames[8][128],path[256];c1mrModelHeader_t header;unsigned i;
  for(slot=cod1FaceTagResources;slot;slot=slot->next){
   if(slot->epoch==c->actor.epoch&&slot->full&&
-  !memcmp(&slot->composition,&c->composition,sizeof(c->composition)))return slot;
+  !memcmp(&slot->composition,&c->actorBefore.modelComposition,sizeof(c->actorBefore.modelComposition)))return slot;
  }
- if(!c->composition.descriptorCount||c->composition.descriptorCount>8||c->stageResource)return NULL;
+ if(!c->actorBefore.modelComposition.descriptorCount||c->actorBefore.modelComposition.descriptorCount>8||c->stageResource)return NULL;
  /* Private until all resource reads and owner fences have completed. The
   * per-composition descriptor limit remains eight; cache entries are not
   * limited by that unrelated number. All entries retire with the map. */
  c->stageResource=calloc(1,sizeof(*c->stageResource));if(!c->stageResource)return NULL;
  slot=c->stageResource;
  memset(input,0,sizeof(input));
- for(i=0;i<c->composition.descriptorCount;i++){
-  const char *model=c->composition.descriptors[i].model,*tag=c->composition.descriptors[i].tag;
+ for(i=0;i<c->actorBefore.modelComposition.descriptorCount;i++){
+  const char *model=c->actorBefore.modelComposition.descriptors[i].model,*tag=c->actorBefore.modelComposition.descriptors[i].tag;
   if(!memchr(model,0,128)||strncmp(model,"xmodel/",7)||!C1DT_String(tag))return NULL;
   c->models[i]=ActorFaceTagRead(c,model,c->modelBytes+i);
   if(!c->models[i]||!C1MR_DecodeModel(c->models[i],c->modelBytes[i],&header)||!C1MR_CopyName(header.lodName[0],partNames[i]))return NULL;
@@ -153,8 +152,8 @@ static C1FActorTagResource *ActorFaceTagResource(C1FActorTagCall *c){
   input[i].model=c->models[i];input[i].modelBytes=c->modelBytes[i];input[i].parts=c->parts[i];input[i].partsBytes=c->partBytes[i];
   input[i].modelName=model+7;input[i].partsName=partNames[i];input[i].tag=tag;
  }
- if(!C1AD14_Create(input,c->composition.descriptorCount,&c->stageFull)||!ActorFaceTagFence(c)||slot->full)return NULL;
- slot->epoch=c->actor.epoch;slot->composition=c->composition;slot->full=c->stageFull;c->stageFull=NULL;
+ if(!C1AD14_Create(input,c->actorBefore.modelComposition.descriptorCount,&c->stageFull)||!ActorFaceTagFence(c)||slot->full)return NULL;
+ slot->epoch=c->actor.epoch;slot->composition=c->actorBefore.modelComposition;slot->full=c->stageFull;c->stageFull=NULL;
  slot->next=cod1FaceTagResources;cod1FaceTagResources=slot;c->stageResource=NULL;return slot;
 }
 static const c1ast14Bank_t *ActorFaceTagBank(C1FActorTagResource *model,int scripted){
@@ -228,7 +227,7 @@ int G_Cod1ActorFaceTagMatrix(const GscEntityRef *actor,const char *name,int now,
  c->sourcePose=c->scripted?(c->jumper?ActorJumperSourceTagSelected(&c->genericBefore):ActorSourcePoseSelection(&c->genericBefore)):0;
  if(c->sourcePose<0)goto done;
  if(c->sourcePose){c->sourceRevision=ActorSourceTagRevision(actor->epoch);if(!c->sourceRevision||c->genericBefore.tick!=now)goto done;}
- c->composition=c->actorBefore.modelComposition;memcpy(c->origin,c->entityBefore.r.currentOrigin,12);memcpy(c->angles,c->entityBefore.r.currentAngles,12);
+ memcpy(c->origin,c->entityBefore.r.currentOrigin,12);memcpy(c->angles,c->entityBefore.r.currentAngles,12);
  cod1FaceTagOperation=c;cod1FaceTagBusy=c->actor.epoch;
  if(!c->sourcePose){
  if(!(c->scripted?G_Cod1ActorScriptedSampleFull(actor,now,weights,phases,facial,ActorFaceTagUninterrupted,NULL):G_Cod1ActorFaceUnmountedSample(actor,now,weights,phases,ActorFaceTagUninterrupted,NULL)))goto done;

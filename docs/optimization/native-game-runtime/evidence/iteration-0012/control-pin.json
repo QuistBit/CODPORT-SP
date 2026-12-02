@@ -1,0 +1,49 @@
+{
+  "source_parent": "a772b2a9b52cb12f7312ecbed4e232227e6d510a",
+  "source_backup": {
+    "source_sha": "a772b2a9b52cb12f7312ecbed4e232227e6d510a",
+    "files": [
+      {
+        "path": "src/game/gsc_host/g_cod1_actor_face_tags.inc",
+        "sha256": "b9ff398f746008be475cb431e9a1195c1dd2e0a6ca2cdc3164c6df73e870df7a",
+        "bytes": 17131
+      },
+      {
+        "path": "tools/tests/actor_face_owner_test.c",
+        "sha256": "b4413ee2ea53637536c6026a4b68fcff346bef8a1841acb0b20ef2f0295b0d01",
+        "bytes": 20197
+      },
+      {
+        "path": "tools/tests/actor_face_resource_test.c",
+        "sha256": "19af15da7994f572a77fb30580eca66a46b4cf589f045a80dbe6efc259d9c2ad",
+        "bytes": 13816
+      }
+    ]
+  },
+  "resource_components_receipt": "../iteration-0011/resource-components.json",
+  "binaries": [
+    {
+      "build": "canonical",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0011\\canonical\\actor-face-resource.exe",
+      "sha256": "e58c8a3f1f5d99e31b5f8fcae7e812821b0d30a525151ee45ee892db843d70c9",
+      "timing": false,
+      "asan": false
+    },
+    {
+      "build": "quiet",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0011\\quiet\\actor-face-resource.exe",
+      "sha256": "9e69f883265ae13560741bed5d18355f76d571d5b4b9b5012f1fd69e061233e6",
+      "timing": true,
+      "asan": false
+    },
+    {
+      "build": "asan",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0011\\asan\\actor-face-resource.exe",
+      "sha256": "074da5c0d6ac1ba7738b9d4e1d29d4fbcf3cc2bc931c6bbe931a68914142e3b1",
+      "timing": false,
+      "asan": true
+    }
+  ],
+  "source_manifest_reference": "../iteration-0011/input-manifest.json",
+  "accepted_functional_reference": "../iteration-0011/validation-summary.json"
+}

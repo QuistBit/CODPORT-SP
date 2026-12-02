@@ -381,3 +381,26 @@ CPU/wall охватывают fixture full-call template copy, stdio FS, actual 
 Driver отказал actual wrong x86 EXE с exit0 без benchmark receipt, сохранил partial failed report и cleanup. Все девять private directories удалены. Strict Source/Includes/hash collector и existing resource verifier двух builds прошли. Сохранены 18 binary records, 12 dependency manifests, 25 generator manifests и 83 raw log pairs. [Protocol](evidence/iteration-0011/protocol-checks.json) · [Manifest](evidence/iteration-0011/input-manifest.json) · [Logs](evidence/iteration-0011/component-logs.json)
 
 Production diff пустой, полная GAME сборка переиспользована. E0014 ещё не выполнялся. Следующий отдельный кандидат удаляет только duplicate private 2052-byte composition и читает actorBefore snapshot, сохраняя owned cache key и fences. Control/candidate sizeof/allocation, 468 cases/quiet/ASan, owner/central regressions, полная сборка и paired A/B B/A нужны до решения. Изменение размера call меняет и synthetic template-copy стоимость, поэтому будущий вывод останется ограничен этой component seam. [Команды воспроизведения](evidence/iteration-0011/REPRODUCE.md) · [План E0014](evidence/iteration-0011/next-candidate.md)
+
+## Итерация 0012 — Duplicate private FACE composition
+
+E0014 ARCHITECTURAL_ONLY, parent `a772b2a9b52cb12f7312ecbed4e232227e6d510a`. Control использует pinned canonical/quiet/ASan E0013. Candidate удаляет только private duplicate composition, читая immutable actorBefore snapshot, cache key и guards сохранены. Выполнены восемь paired A/B B/A на каждую warm/cold × 1/32 owners cell, одинаковые toolchain/CLI/iterations и gated binding/accepted/checksum/resource receipts. CPU, wall и peak memory сохраняются отдельно. Изменяемая synthetic call-template copy входит в измерение, полный Matrix/tick не подтверждается. [Control pin](evidence/iteration-0012/control-pin.json)
+
+До кода и результатов зафиксированы semantic/build PASS, call/allocation bytes reduction ≥2048, прежние physical binding/receipts/Fence/allocation counts и median CPU regression ≤+3% в каждой из четырёх cells. Speed gate дополнительно требует aggregate warm median ≤−2%, wins ≥12/16 и ≥6/8 для каждой warm cell. При провале speed gate и выполненных остальных gates допустим только ARCHITECTURAL_ONLY без утверждения ускорения по пользовательскому §8, иначе REJECT/restore. [Неизменные критерии](EXPERIMENTS.md)
+
+Semantic/full-build и footprint/no-regression gates PASS, speed gate FAIL из-за warm1 wins 5/8 при требуемых 6/8. Aggregate warm median −5,9114735%, wins 12/16 этого ограничения не отменяют. Принят ARCHITECTURAL_ONLY, доказанное ускорение не заявляется. [Решение](evidence/iteration-0012/decision.json)
+
+| Режим | Owners | Пар | Median CPU delta % | Median wall delta % | Wins/ties/losses |
+|---|---|---|---|---|---|
+| warm | 1 | 8 | −5,81002893 | −7,23388013 | 5/1/2 |
+| warm | 32 | 8 | −6,77982084 | −7,24872487 | 7/1/0 |
+| cold | 1 | 8 | −1,43816351 | −2,73719464 | 5/0/3 |
+| cold | 32 | 8 | −1,01010101 | −0,05019436 | 4/1/3 |
+
+64 quiet процесса выполнили 6412800 operations, warm N 200000 и cold N 400. Whole-child включает actual Read/Resource/reset/cleanup/fences, fixture template copy и stdio FS, warm prefill/final Reset. Все owners используют одну composition/cache. Peak working set/pagefile каждого child сохранены в paired report, process-memory шум не заменяет доказательство точного layout footprint. Четыре counted процесса отдельно, их времена с paired серией не смешиваются. [CPU/wall/memory и raw runs](evidence/iteration-0012/paired.json) · [Counts](evidence/iteration-0012/counts.json)
+
+Call 19736→17688, reduction 2048 байт при duplicate member 2052 из-за alignment. Cache entry 64344 и allocation count 4989 сохранены. Canonical requested bytes 162414045→161422813, разница 991232 равна 484 calls ×2048. Candidate прошёл 468 cases в четырёх canonical процессах, quiet и x86 ASan с пустым stderr, central 15 suites/16 runs. [Компонент](evidence/iteration-0012/resource-components.json)
+
+Полная сборка четырёх MSVC x86 модулей PASS, src-tree `5c53f3c6a396a7021f6cc498f72c7ba1f54f3ce1`, copied GAME include SHA совпал. Новый runtime bounded graph smoke сохранил receipt 1/199/2234/20 и target_status 2, original maps/_load line 51 продолжение отказало. Parent HEAD metadata в graph report отделена от runtime candidate build manifest. Полный campaign/tick не подтверждён. [Build](evidence/iteration-0012/build-manifest.json) · [Graph smoke](evidence/iteration-0012/graph-smoke.json)
+
+Strict provenance PASS, 18 candidate binary records, 12 dependency manifests, 25 generator manifests, 112 raw log records и семь удалённых private input dirs. Архив E0014 формируется после публикации с actual SOURCE_SHA без original resources/OpenAL. Следующий finite baseline — SETANIM Invoke/Core direct sparse и dense compatibility с branch/cost receipts, без повторного внедрения существующего sparse/journal. [Итог](evidence/iteration-0012/validation-summary.json) · [Manifest](evidence/iteration-0012/input-manifest.json) · [Следующий план](evidence/iteration-0012/next-setanim.md)

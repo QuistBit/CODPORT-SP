@@ -164,7 +164,7 @@ static void FaceWorld(unsigned actors) {
         call->scriptedRevision = cod1ScriptedResources.revision; call->scripted = 1;
         call->actor = actor->owner; call->actorBefore = *actor; call->entityBefore = g_entities[actor->owner.slot];
         call->genericBefore = *generic; call->treeOwnerIdentity = faceNotify[i].ownerIdentity;
-        call->composition = actor->modelComposition; call->now = level.time;
+        call->now = level.time;
         call->current = FaceExternalCurrent; call->context = call;
     }
     faceActive = faceFrames; cod1FaceTagOperation = faceActive; trainingJumperOwner = faceActive->lease;
