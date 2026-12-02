@@ -1,0 +1,68 @@
+{
+  "status": "PASS",
+  "cases": [
+    {
+      "case": "exit0 alone",
+      "exit_code": 0,
+      "timeout": false,
+      "expected_status": "STARTUP_INCOMPLETE",
+      "observed_status": "STARTUP_INCOMPLETE",
+      "bounded_graph_success": false
+    },
+    {
+      "case": "handled gate refusal",
+      "exit_code": 0,
+      "timeout": false,
+      "expected_status": "STARTUP_INCOMPLETE",
+      "observed_status": "STARTUP_INCOMPLETE",
+      "bounded_graph_success": false
+    },
+    {
+      "case": "published receipt without command completion",
+      "exit_code": 0,
+      "timeout": false,
+      "expected_status": "STARTUP_INCOMPLETE",
+      "observed_status": "STARTUP_INCOMPLETE",
+      "bounded_graph_success": false
+    },
+    {
+      "case": "complete real log but nonzero process",
+      "exit_code": 1,
+      "timeout": false,
+      "expected_status": "STARTUP_INCOMPLETE",
+      "observed_status": "STARTUP_INCOMPLETE",
+      "bounded_graph_success": false
+    },
+    {
+      "case": "complete real log but watchdog",
+      "exit_code": 0,
+      "timeout": true,
+      "expected_status": "WATCHDOG_TERMINATED",
+      "observed_status": "WATCHDOG_TERMINATED",
+      "bounded_graph_success": false
+    },
+    {
+      "case": "real explicit continuation refusal",
+      "exit_code": 0,
+      "timeout": false,
+      "expected_status": "GRAPH_PUBLISHED_CONTINUATION_REFUSED",
+      "observed_status": "GRAPH_PUBLISHED_CONTINUATION_REFUSED",
+      "bounded_graph_success": true
+    },
+    {
+      "case": "no start/refusal does not imply refusal",
+      "exit_code": 0,
+      "timeout": false,
+      "expected_status": "GRAPH_PUBLISHED_CONTINUATION_UNCONFIRMED",
+      "observed_status": "GRAPH_PUBLISHED_CONTINUATION_UNCONFIRMED",
+      "bounded_graph_success": true
+    }
+  ],
+  "accepted_runner_sha256": "11044ac78ba09143b689514f84f7afa3c72c3e9c88a4df95a1129987b6779075",
+  "real_watchdog": {
+    "report": "graph-probe.json",
+    "label": "watchdog",
+    "timeout_seconds": 1,
+    "owned_child_terminated_and_reaped": true
+  }
+}

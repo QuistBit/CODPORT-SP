@@ -316,3 +316,20 @@ python tools/tests/benchmark_actor_resource_storage.py --binary build/resource-s
 ```
 
 Следующий приоритет — существующие real-resource GAME probes P0/NGR-0004. Asset dependency разрешена, campaign startup/player lifecycle сохраняет отдельную приёмку.
+
+## Итерация 0009 — Existing real-resource GRAPH invocation
+
+E0011 PASS_BOUNDED_GRAPH на версии `0d9776522aef0bc9b3c65344792e0e3ed02aef1c`. Исполнены настоящие ENGINE/GAME из принятой MSVC x86 сборки src-tree `71dd23a5739b0fa92ab70769e419c9c3cc7c20d4`, isolated runtime profile и оригинальные Steam Main ресурсы. Production diff пустой, control/candidate и измерение ускорения отсутствуют. [Graph receipt](evidence/iteration-0009/graph-probe.json) · [Manifest](evidence/iteration-0009/input-manifest.json)
+
+Окончательный `graph-accepted` имеет receipt 1, nodes 199, links 2234, BeginRefs 20 и pre-continue target_status 2. Continue отказал в maps/_load на строке 51, Session не started, post-continue check отсутствует, frame-smoothing receipt `opened=0`. ENGINE startup штатно включает 3+1 settling GAME_RUN_FRAME, отсутствие любых frame calls этим receipt не устанавливается. Exit 0 и explicit completion marker подтверждают завершённость console command stream, успешный campaign start ими не устанавливается. [Logs](evidence/iteration-0009/engine-logs.json)
+
+| Окончательный процесс | CPU с | Wall с | Peak working set байт | Peak pagefile байт | Исход |
+|---|---|---|---|---|---|
+| graph-accepted | 76,46875 | 78,2119586 | 434081792 | 593272832 | exit 0, GRAPH_PUBLISHED_CONTINUATION_REFUSED |
+| watchdog, timeout 1 с | 0,96875 | 1,0295424 | 66396160 | 305188864 | child kill/reap, exit 1, WATCHDOG_TERMINATED |
+
+GetProcessTimes разделяет user/kernel CPU, accepted graph содержит 75/1,46875 с. Эти суммы включают resource loading, early program, constructors, graph preparation, failed continuation и shutdown. Они не определяют активный GAME тик, per-actor стоимость, FPS или performance-выигрыш. `graph-first` и `graph-final` сохранены как exploratory процессы с другими версиями runner, их времена с окончательным запуском не объединяются.
+
+Семь protocol cases PASS проверяют receipt classification при exit0-only, gate refusal, незавершённых командах, nonzero process, watchdog, точном continuation refusal и неподтверждённом continuation. Реальный watchdog отдельно подтвердил termination/reap собственного child. Приёмка E0011 ограничена ранним graph publication, full campaign и полный tick остаются BLOCKED отдельной lifecycle границей, pose route — отсутствующим r236 script. [Protocol](evidence/iteration-0009/protocol-checks.json) · [Статическая карта](evidence/iteration-0009/headless-probe-boundaries.md)
+
+Точные команды, profile/config text, binary/config/runner hashes и 16 PK3 SHA-256 с четырьмя selected-entry hashes сохранены в manifest и receipt. Коммерческие resource bytes не публикуются. Следующий шаг P6/NGR-0604 подключает уже принятые original-resource witness/group suites к central driver через явный `--main`, с изолированными outputs, exact hashes/logs и полным report либо явным missing-assets refusal. После автоматизации существующих проверок продолжить NGR-0104 outer native owner/provider chain.

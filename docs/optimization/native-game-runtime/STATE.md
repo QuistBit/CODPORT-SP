@@ -6,25 +6,27 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `e10b5ddadec62f9032147d2c0c6bf6a39eec1bc9` |
-| Итерация | `0008` |
-| Этап | P1/P3/P6, Turret/Generic/clip/bank ranges |
-| Текущая подзадача | Итерация 0008 закрыта, E0010 PASS, следующий приоритет P0 real-resource GAME probes |
-| Проверки текущего опыта | 1595 cases/quiet/ASan PASS, 13 suites/56 центральных процессов, stratified baseline и original-resource tests PASS |
-| Производственное состояние | Принятая версия `e10b5dd`, src-tree `71dd23a5739b0fa92ab70769e419c9c3cc7c20d4` |
+| Последний принятый коммит до итерации | `0d9776522aef0bc9b3c65344792e0e3ed02aef1c` |
+| Итерация | `0009` |
+| Этап | P0, bounded real-resource ENGINE/GAME invocation завершён |
+| Текущая подзадача | NGR-0004 DONE для GRAPH, E0011 PASS_BOUNDED_GRAPH, NGR-0005 pose BLOCKED |
+| Проверки текущего опыта | Реальный ENGINE/GAME graph publication PASS, continuation refused, семь protocol cases PASS и реальный watchdog PASS |
+| Производственное состояние | Принятая версия `0d97765`, существующая сборка src-tree `71dd23a5739b0fa92ab70769e419c9c3cc7c20d4` |
 | Автоматизация | `codport-sp-game`, активна каждые 30 минут в этом чате |
 
 Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
 
 **Текущая работа**
 
-E0010 завершил конечный actual Turret/Generic/XAnim/Names/Clip range baseline с реальными layouts, DecodePair/packing, выбранным reset и sealed Create test. Fixture использует 42 Generic и 44 Turret pairs синтетических one-bone clips, actor capacity 32, clone pool 2, вручную подготовленные sparse arrays capacity 3. Прочие Init/partial body leaves контролируются, полная private chain и GAME остаются отдельными границами. [Карта](evidence/iteration-0008/resource-storage-boundaries.md)
+E0011 принят только для bounded GRAPH на реальных ENGINE/GAME и оригинальных Steam ресурсах. Окончательный запуск `graph-accepted` завершился с exit 0 и `GRAPH_PUBLISHED_CONTINUATION_REFUSED`. Опубликованы receipt 1, nodes 199, links 2234, BeginRefs 20, до continue target_status 2. Продолжение отказало в `maps/_load` на строке 51 с `state field/script receiver requires an entity or level`, конкретный operand не установлен. Session не started, после continue graph check отсутствует, frame-smoothing receipt `opened=0`. Полный активный тик не подтверждён, settling GAME_RUN_FRAME при startup этим счётчиком не исключаются. [Результат](evidence/iteration-0009/graph-probe.json) · [Фактические логи](evidence/iteration-0009/engine-logs.json)
 
 E0007 сохраняет решение REJECTED и восстановленный production. Повтор подхода требует новых значимых доказательств. История и выборки доступны в [решении](evidence/iteration-0005/decision.json) и [журнале опытов](EXPERIMENTS.md).
 
-Следующий приоритет — P0/NGR-0004, существующие real-resource GAME probes на найденном Steam Main. Проверить gate/config существующих dedicated graph prepare/continue/check или pose probes, подготовить ограниченный production запуск с оригинальными ресурсами, сохранить фактический startup/log и результаты. Полный campaign startup/player lifecycle остаётся отдельной границей. Очередной synthetic range leaf автоматически не выбирается.
+Следующий точный шаг — P6/NGR-0604, интегрировать уже принятые original-resource witness/group suites в `tools/tests/run_native_game_runtime.py` через явный `--main`. Использовать существующие runners, изолированные outputs, exact binary/resource hashes и logs. Приёмка требует полного central report и явного отказа при missing assets. Коммерческие resource bytes не публиковать. Это автоматизация проверок итерации 0008, без повторного исследования. После продолжить P1/NGR-0104 outer native owner/provider chain. E0007 не повторять. Pose probe NGR-0005 BLOCKED, отсутствует требуемый `scripts/gsc_tests/r236_turret_pose_probe.gsc`. [План интеграции](evidence/iteration-0009/next-regression-integration.md) · [Границы запуска](evidence/iteration-0009/headless-probe-boundaries.md) · [Передача](HANDOFF.md)
 
-Четыре канонических раунда по 1595 cases, quiet и MSVC x86 ASan прошли. С существующей regression получены 13 suites и 56 центральных функциональных процессов. Финальные 80 baseline-процессов выполнили 40000000 queries с раздельными geometry strata. Во всех десяти финальных strata наблюдалось по восемь samples, g0-t0 для outside/empty и g1-t0 для holes. Ранее обнаруженный g1-t1 сохранён только как диагностика остановленного замера. [Компонент](evidence/iteration-0008/resource-components.json) · [Baseline](evidence/iteration-0008/baseline.json)
+Сохранены два exploratory graph-процесса и два процесса окончательного runner, accepted graph и watchdog. Семь protocol checks прошли. Реальный watchdog 1 с завершил и reap собственный child, итоговый exit 1, WolfSP после проверки отсутствует. Final graph CPU 76,46875 с и wall 78,2119586 с охватывают startup, ресурсы, constructors, отказ continue и shutdown. Это не время тика и не performance-сравнение. Production diff пустой, полная сборка переиспользована. [Protocol](evidence/iteration-0009/protocol-checks.json) · [Provenance](evidence/iteration-0009/input-manifest.json)
+
+Предыдущая итерация 0008 приняла E0010 с 1595 cases, quiet/ASan, 13 suites, geometry-stratified baseline и original-resource validation. Эти результаты и ограничения сохраняются отдельно. [Компонент](evidence/iteration-0008/resource-components.json) · [Baseline](evidence/iteration-0008/baseline.json) · [Original resources](evidence/iteration-0008/original-resources.json)
 
 Предыдущая итерация 0007 приняла E0009 с 195 cases, quiet/ASan, 12 suites и 32 baseline-процессами. Её адресные range checks и counters имеют ограниченный scope. [Компонент](evidence/iteration-0007/storage-components.json) · [Baseline](evidence/iteration-0007/baseline.json) · [Карта](evidence/iteration-0007/controller-storage-boundaries.md)
 
@@ -44,8 +46,8 @@ E0004 проверял реальные GETEYE adapters при явно отме
 
 Оригинальные ресурсы доступны в `C:\Program Files (x86)\Steam\steamapps\common\Call of Duty\Main`, найдено 16 PK3. Asset dependency разрешена. Original-resource Training witness и три group providers прошли побитовое сравнение model/world данных, дополнительный original-group MSVC x86 ASan PASS. Извлечённые коммерческие файлы остаются только в ignored build, evidence содержит результаты, хеши и имена. [Original resources](evidence/iteration-0008/original-resources.json)
 
-Полный campaign headless остаётся BLOCKED по server startup/player lifecycle. Обычный campaign owner отклоняет dedicated, продолжение startup ожидает локального игрока. Доступные graph/pose probes сохраняют собственные условия приёмки. Доступность оригинальных ресурсов учитывается отдельно от этого lifecycle blocker.
+Полный campaign headless остаётся BLOCKED по server startup/player lifecycle. Обычный campaign owner отклоняет dedicated, продолжение startup ожидает локального игрока. Bounded GRAPH публикация подтверждена отдельно от отказавшего продолжения и полного campaign. Pose probe BLOCKED по отсутствующему r236 script. Доступность оригинальных ресурсов учитывается отдельно от этих blockers.
 
-Итерация 0007 опубликована в `e10b5ddadec62f9032147d2c0c6bf6a39eec1bc9`. Итерация 0008 закрыта ограниченной baseline-приёмкой E0010 и новой original-resource validation. Production diff пустой, src-tree соответствует сборке и архиву итерации 0003. Manifest содержит 12 dependency records, 13 suite binary entries и три original-test binaries, сохранены 276 raw logs. [Manifest](evidence/iteration-0008/input-manifest.json) · [Журналы](evidence/iteration-0008/component-logs.json)
+Итерация 0008 опубликована в `0d9776522aef0bc9b3c65344792e0e3ed02aef1c`. Итерация 0009 завершена ограниченной приёмкой E0011, SHA публикации определяется вершиной Git собственной ветки. Принятая сборка и provenance предыдущего этапа сохранены. Текущий manifest содержит SHA-256 16 PK3 и четырёх выбранных entries без коммерческих ресурсных байтов. [Manifest](evidence/iteration-0009/input-manifest.json)
 
 Публикуемый SHA определяется по Git после отправки собственной ветки. Для публикации доступен GitHub connector с `force:false` и `expected_sha`, проверкой идентичности дерева, fetch и soft sync.
