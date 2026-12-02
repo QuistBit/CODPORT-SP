@@ -30,6 +30,7 @@ static void *SACopy(void *a,const void *b,size_t n){SACOUNT(copies,1);SACOUNT(co
 #define main ActorFloatFixtureMain
 #include "actor_float_query_test.c"
 #undef main
+#include "actor_setanim_profile.h"
 #define malloc SAMalloc
 #define calloc SACalloc
 #define free SAFree
@@ -51,6 +52,8 @@ int G_Cod1EntityStorageProtected(const void *p,size_t n){if(!n)return 0;return A
 #define EYECOUNT SACOUNT
 #include "actor_eye_goals.inc"
 #undef EYECOUNT
+static int ActorGoalBuffers(const void *p,size_t n,void *out,size_t bytes,char *error,size_t size){int ok;
+    SAP_ENTER(SAP_GOAL);ok=SAObservedGoalBuffers(p,n,out,bytes,error,size);SAP_LEAVE(SAP_GOAL);return ok;}
 void QDECL G_Error(const char *format,...){(void)format;fputs("GAME G_Error\n",stderr);exit(1);}
 void QDECL G_DPrintf(const char *format,...){(void)format;}
 int QDECL Q_stricmp(const char *a,const char *b){return _stricmp(a,b);}
@@ -78,8 +81,8 @@ static C1ActorXAnim *ActorXAnimAcquire(const C1GARecord *r){C1ActorXAnim *result
     result=SAOriginalAcquire(r);if(result&&imported){SACOUNT(imports,1);SACOUNT(importRows,C1GA_COUNT);}return result;
 }
 static int ActorXAnimStageCommand(C1ActorXAnimCommand *edit,const c1XAnimCommand_t *cmd,const c1anm14Metadata_t *const *metadata){
-    int ok=SAOriginalStage(edit,cmd,metadata);SACOUNT(stages,1);if(ok)SACOUNT(journalCells,edit->tx.count);return ok;}
-static int ActorXAnimPublishCommand(C1ActorXAnimCommand *edit){int ok=SAOriginalPublish(edit);if(ok)SACOUNT(ordinaryCommits,1);return ok;}
+    int ok;SAP_ENTER(SAP_JOURNAL);ok=SAOriginalStage(edit,cmd,metadata);SAP_LEAVE(SAP_JOURNAL);SACOUNT(stages,1);if(ok)SACOUNT(journalCells,edit->tx.count);return ok;}
+static int ActorXAnimPublishCommand(C1ActorXAnimCommand *edit){int ok;SAP_ENTER(SAP_COMMIT);ok=SAOriginalPublish(edit);SAP_LEAVE(SAP_COMMIT);if(ok)SACOUNT(ordinaryCommits,1);return ok;}
 static int ActorGenericClone(C1GARecord *stage,const C1GARecord *old){c1atl14Node_t *first=actorClonePool[0].nodes,*second=actorClonePool[1].nodes;int ok;
     SACOUNT(clones,1);
 #ifndef ACTOR_FLOAT_QUERY_TIMING
@@ -94,7 +97,10 @@ static int ActorGenericClone(C1GARecord *stage,const C1GARecord *old){c1atl14Nod
 static int ActorLocomotionPrivate(const void *p,size_t n){return ActorOverlap(p,n,&cod1LocoResources,sizeof(cod1LocoResources));}
 static int ActorFacePrivate(const void *p,size_t n){(void)p;(void)n;return 0;}
 static int ActorGenericClipRanges(const void *p,size_t n,TurretClipExtent *extent){(void)p;(void)n;(void)extent;return 0;}
+#define ActorGenericPrivate SAOriginalPrivate
 #include "setanim_ActorGenericPrivate.inc"
+#undef ActorGenericPrivate
+static int ActorGenericPrivate(const void *p,size_t n){int ok;SAP_ENTER(SAP_PRIVATE);ok=SAOriginalPrivate(p,n);SAP_LEAVE(SAP_PRIVATE);return ok;}
 static int ActorScriptedClockSelected(unsigned i){return i<COD1_ACTOR_CAPACITY;}
 static int ActorFaceClockSelected(unsigned i){(void)i;return 0;}
 static int ActorLocomotionReady(uint64_t epoch){return saResourceReady&&epoch==cod1EntityEpoch;}
@@ -161,7 +167,7 @@ static int ActorGenericMutate(C1GARecord *r,void *q){if(!cod1GenericOperation.co
 #define ActorXAnimFinishSpecialized SAOriginalFinish
 #include "setanim_ActorXAnimFinishSpecialized.inc"
 #undef ActorXAnimFinishSpecialized
-static int ActorXAnimFinishSpecialized(C1ActorXAnimCommand *c,int face,unsigned map[2][25]){int ok=SAOriginalFinish(c,face,map);if(ok)SACOUNT(specializedCommits,1);return ok;}
+static int ActorXAnimFinishSpecialized(C1ActorXAnimCommand *c,int face,unsigned map[2][25]){int ok;SAP_ENTER(SAP_COMMIT);ok=SAOriginalFinish(c,face,map);SAP_LEAVE(SAP_COMMIT);if(ok)SACOUNT(specializedCommits,1);return ok;}
 #include "setanim_ActorGenericTransactionCore.inc"
 #include "setanim_ActorGenericTransaction.inc"
 #include "setanim_ActorGenericInvoke.inc"
@@ -218,7 +224,7 @@ static int SACurrent(void *ctx){unsigned actor=*(unsigned*)ctx;C1GARecord *r=cod
         if(cod1GenericOperation.stage)CHECK(!ActorGoalBuffers(cod1GenericOperation.stage,cod1GenericOperation.bytes,NULL,0,NULL,0));
     }return 1;
 }
-static int SAInvoke(unsigned actor,unsigned target,float weight){int ok;saRequest=SARequest(actor,target,weight);if(saObserve)saCallback=0;SACOUNT(invokes,1);ok=ActorGenericInvoke(NULL,&saRequest,saError,sizeof(saError),SACurrent,&actor);if(ok)SACOUNT(accepted,1);return ok;}
+static int SAInvoke(unsigned actor,unsigned target,float weight){int ok,selected;saRequest=SARequest(actor,target,weight);if(saObserve)saCallback=0;SACOUNT(invokes,1);selected=SAP_BEGIN();ok=ActorGenericInvoke(NULL,&saRequest,saError,sizeof(saError),SACurrent,&actor);SAP_END(selected);if(ok)SACOUNT(accepted,1);return ok;}
 typedef struct {c1atl14Node_t nodes[C1GA_COUNT];C1GANotifyState notify;C1GANameEntry names[C1GA_COUNT];} SASnapshot;
 static SASnapshot saSnapshot[2];
 static void SASave(SASnapshot *out,unsigned actor){const C1GARecord *r=cod1GenericActors+actor;memset(out,0,sizeof(*out));memcpy(out->nodes,r->nodes,sizeof(out->nodes));out->notify=*r->notify;out->notify.ownerIdentity=0;memcpy(out->names,r->names,r->notify->nameCount*sizeof(*r->names));}
@@ -273,15 +279,45 @@ static void SAFunctional(void){unsigned mode,fault,callback,i;uint64_t revision;
 static void SAPrintCounters(void){printf("SETANIM_COUNTERS {\"allocations\":%" PRIu64 ",\"allocated_bytes\":%" PRIu64 ",\"frees\":%" PRIu64 ",\"copy_calls\":%" PRIu64 ",\"copy_requested_bytes\":%" PRIu64 ",\"clones\":%" PRIu64 ",\"clone_requested_bytes\":%" PRIu64 ",\"pool_hits\":%" PRIu64 ",\"pool_misses\":%" PRIu64 ",\"completed_imports\":%" PRIu64 ",\"completed_import_rows\":%" PRIu64 ",\"command_stages\":%" PRIu64 ",\"journal_cells\":%" PRIu64 ",\"ordinary_commits\":%" PRIu64 ",\"specialized_commits\":%" PRIu64 ",\"dense_stages\":%" PRIu64 ",\"dense_guard_rows_before_mutator\":%" PRIu64 ",\"goal_buffers\":%" PRIu64 ",\"goal_leases\":%" PRIu64 ",\"current_callbacks\":%" PRIu64 ",\"invokes\":%" PRIu64 ",\"accepted\":%" PRIu64 "}\n",
     saCounts.allocations,saCounts.allocatedBytes,saCounts.frees,saCounts.copies,saCounts.copiedBytes,saCounts.clones,saCounts.cloneBytes,saCounts.poolHits,saCounts.poolMisses,saCounts.imports,saCounts.importRows,saCounts.stages,saCounts.journalCells,saCounts.ordinaryCommits,saCounts.specializedCommits,saCounts.denseStages,saCounts.denseGuardRows,saCounts.bufferChecks,saCounts.leaseChecks,saCounts.callbacks,saCounts.invokes,saCounts.accepted);
     printf("SETANIM_REALLOC {\"calls\":%" PRIu64 ",\"requested_bytes\":%" PRIu64 "}\n",saCounts.reallocations,saCounts.reallocatedBytes);}
-static int SABenchmark(int argc,char **argv){unsigned iterations,actors=1,mode,i;uint64_t accepted=0,checksum=0;int (*volatile invoke)(unsigned,unsigned,float)=SAInvoke;
-    if(argc<4||argc>5||!(iterations=Positive(argv[2],1000000)))return 2;
+/* Profile-only tests exercise the selected production call, never a timer
+ * replacement or simplified handler. The pre-existing 193 gameplay cases and
+ * counted receipts remain unchanged. */
+static void SAProfileFunctional(void){unsigned i,cases=0;uint64_t before;
+    saObserve=traceEnabled=0;SAWorld(32,0);for(i=0;i<32;++i){CHECK(SAInvoke(i,saTargets[0],.5f));CHECK(ActorXAnimAcquire(cod1GenericActors+i));}
+    SAProfileConfigure(127*34+4,32,127,3);
+    SAP_SELECT(4,4);CHECK(SAInvoke(4,saTargets[0],.25f));CHECK(!saProfile.reads&&!saProfile.samples&&!saProfile.depth);++cases;
+    for(i=0;i<32;++i){unsigned ordinal=3+127*i,actor=ordinal%32;SAP_SELECT(ordinal,actor);CHECK(SAInvoke(actor,saTargets[0],.75f));SAProfileCheck();}
+#ifdef SETANIM_PROFILE_ENABLED
+    CHECK(saProfile.samples==32&&saProfile.entries[SAP_GOAL]==3*32&&saProfile.entries[SAP_PRIVATE]==10*32&&saProfile.entries[SAP_REQUEST]==32&&saProfile.entries[SAP_ACTOR_ENTITY]==32&&saProfile.entries[SAP_JOURNAL]==32&&saProfile.entries[SAP_COMMIT]==32&&saProfile.entries[SAP_CURRENT]==2*32&&saProfile.entries[SAP_OTHER]==32);
+    for(i=0;i<32;++i)CHECK(saProfile.owners[i]==1);
+#else
+    CHECK(!saProfile.reads&&!saProfile.samples&&!SAProfileSum());
+#endif
+    ++cases;
+    /* Both callback-fence refusal and real Reset cancellation must unwind all
+     * profile frames. Fault injection is intentionally separate from counters. */
+    saObserve=1;SAWorld(1,0);CHECK(SAInvoke(0,saTargets[0],.5f));saInject=1;saFault=SA_REFUSE;
+    SAP_SELECT(3+127*32,0);CHECK(!SAInvoke(0,saTargets[0],.25f));SAProfileCheck();++cases;
+    SAWorld(1,0);CHECK(SAInvoke(0,saTargets[0],.5f));saInject=2;saFault=SA_MAP_RESET;
+    SAP_SELECT(3+127*33,0);CHECK(!SAInvoke(0,saTargets[0],.25f));SAProfileCheck();++cases;
+    before=saProfile.reads;SAP_SELECT(5,0);CHECK(!SAInvoke(0,saTargets[0],.25f));CHECK(saProfile.reads==before);SAProfileCheck();++cases;
+    printf("SETANIM_PROFILE_TESTS PASS cases=%u original_cases=%u\n",cases,saCases);
+    SAProfilePrint();
+}
+static int SAUnsigned(const char *text,unsigned limit,unsigned *out){char *end;unsigned long value;
+    if(!text||!*text||strspn(text,"0123456789")!=strlen(text))return 0;
+    errno=0;value=strtoul(text,&end,10);if(errno||*end||value>limit)return 0;*out=(unsigned)value;return 1;
+}
+static int SABenchmark(int argc,char **argv){unsigned iterations,actors=1,mode,i,period=127,offset=0;uint64_t accepted=0,checksum=0;int (*volatile invoke)(unsigned,unsigned,float)=SAInvoke;
+    if(argc<4||argc>7||argc==6||!(iterations=Positive(argv[2],1000000)))return 2;
     if(!strcmp(argv[3],"ordinary"))mode=0;else if(!strcmp(argv[3],"specialized"))mode=1;else if(!strcmp(argv[3],"dense"))mode=2;else return 2;
-    if(argc==5&&(!(actors=Positive(argv[4],32))||(actors!=1&&actors!=32)))return 2;
+    if(argc>=5&&(!(actors=Positive(argv[4],32))||(actors!=1&&actors!=32)))return 2;
+    if(argc==7&&(!SAUnsigned(argv[5],1000000,&period)||!period||!SAUnsigned(argv[6],1000000,&offset)||offset>=period||(actors==32&&!(period&1))))return 2;
     saObserve=traceEnabled=0;SAWorld(actors,mode);for(i=0;i<actors;++i){CHECK(SAInvoke(i,saTargets[0],.5f));if(mode!=2)CHECK(ActorXAnimAcquire(cod1GenericActors+i));}
-    memset(&saCounts,0,sizeof(saCounts));
-    for(i=0;i<iterations;++i){unsigned actor=i%actors;uint32_t bits;int ok=invoke(actor,saTargets[0],(i/actors)&1?.75f:.25f);accepted+=ok==1;memcpy(&bits,&cod1GenericActors[actor].nodes[saTargets[0]].goalWeight,4);checksum=checksum*UINT64_C(16777619)^bits;}
-    CHECK(accepted==iterations);printf("SETANIM_BENCHMARK {\"iterations\":%u,\"mode\":%u,\"actors\":%u,\"accepted\":%" PRIu64 ",\"checksum\":%" PRIu64 ",\"ordinals\":2078,\"target\":%u}\n",iterations,mode,actors,accepted,checksum,saTargets[0]);SAPrintCounters();return 0;
+    memset(&saCounts,0,sizeof(saCounts));SAProfileConfigure(iterations,actors,period,offset);
+    for(i=0;i<iterations;++i){unsigned actor=i%actors;uint32_t bits;int ok;SAP_SELECT(i,actor);ok=invoke(actor,saTargets[0],(i/actors)&1?.75f:.25f);accepted+=ok==1;memcpy(&bits,&cod1GenericActors[actor].nodes[saTargets[0]].goalWeight,4);checksum=checksum*UINT64_C(16777619)^bits;}
+    CHECK(accepted==iterations);printf("SETANIM_BENCHMARK {\"iterations\":%u,\"mode\":%u,\"actors\":%u,\"accepted\":%" PRIu64 ",\"checksum\":%" PRIu64 ",\"ordinals\":2078,\"target\":%u}\n",iterations,mode,actors,accepted,checksum,saTargets[0]);SAPrintCounters();SAProfilePrint();return 0;
 }
 int main(int argc,char **argv){unsigned i;int result=0;SAAssets();printf("SETANIM_LAYOUT {\"actor\":%zu,\"entity\":%zu,\"generic_header\":%zu,\"request\":%zu,\"clone_block\":%zu,\"actor_capacity\":%u,\"ordinals\":%u}\n",sizeof(cod1ActorRecord_t),sizeof(gentity_t),sizeof(C1GARecord),sizeof(GscActorAnimationRequest),sizeof(ActorCloneBlock45),COD1_ACTOR_CAPACITY,C1GA_COUNT);
-    if(argc>1)result=!strcmp(argv[1],"benchmark")?SABenchmark(argc,argv):2;else{SAFunctional();printf("PASS actor setanim transaction cases=%u\n",saCases);SAPrintCounters();}
+    if(argc>1)result=!strcmp(argv[1],"benchmark")?SABenchmark(argc,argv):2;else{SAFunctional();printf("PASS actor setanim transaction cases=%u\n",saCases);SAPrintCounters();SAProfileFunctional();}
     SACleanup();C1AGO14_Retire(&cod1GenericSourceOrder);for(i=0;i<5;++i)C1AR14_Free(saRoots[i]);free(saATR);return result;}

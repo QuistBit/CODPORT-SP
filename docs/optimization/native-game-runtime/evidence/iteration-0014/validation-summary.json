@@ -1,0 +1,413 @@
+{
+  "status": "passed",
+  "decision": "ACCEPTED_ATTRIBUTION",
+  "cases_per_process": 193,
+  "profiler_cases_per_process": 5,
+  "canonical_rounds": 4,
+  "quiet_rounds": 1,
+  "profiled_rounds": 4,
+  "asan_profiled_rounds": 1,
+  "asan_stderr_empty": true,
+  "central_suites": 15,
+  "central_functional_runs": 16,
+  "paired_processes": 96,
+  "paired_operations": 13549376,
+  "paired_summary": [
+    {
+      "mode": "ordinary",
+      "actors": 1,
+      "queries": 200025,
+      "pairs": 8,
+      "median_cpu_overhead_percent": 0.3401360544217691,
+      "median_wall_overhead_percent": 1.545968404671061,
+      "overhead_gate_passed": true,
+      "median_quiet_cpu_us_per_operation": 11.678227721534808,
+      "median_profiled_cpu_us_per_operation": 11.678227721534808,
+      "minimum_quiet_process_cpu_seconds": 2.234375,
+      "peak_working_set_bytes": 10268672,
+      "largest_category_counts": {
+        "goal_buffers": 0,
+        "private_ranges": 0,
+        "capture_request": 0,
+        "capture_actor_entity": 0,
+        "journal_stage": 0,
+        "commit": 0,
+        "current": 0,
+        "other": 8
+      },
+      "instrumented_wall_categories": {
+        "goal_buffers": {
+          "median_us_per_sample": 0.6670476190476191,
+          "median_fraction_of_sampled_wall": 0.039015486065202144
+        },
+        "private_ranges": {
+          "median_us_per_sample": 2.3674285714285714,
+          "median_fraction_of_sampled_wall": 0.13794156728292828
+        },
+        "capture_request": {
+          "median_us_per_sample": 0.3231746031746032,
+          "median_fraction_of_sampled_wall": 0.018550658852794385
+        },
+        "capture_actor_entity": {
+          "median_us_per_sample": 1.138126984126984,
+          "median_fraction_of_sampled_wall": 0.06746664573878239
+        },
+        "journal_stage": {
+          "median_us_per_sample": 0.652031746031746,
+          "median_fraction_of_sampled_wall": 0.0379257756298548
+        },
+        "commit": {
+          "median_us_per_sample": 0.2900634920634921,
+          "median_fraction_of_sampled_wall": 0.016784376819883172
+        },
+        "current": {
+          "median_us_per_sample": 0.14136507936507936,
+          "median_fraction_of_sampled_wall": 0.008192310886692087
+        },
+        "other": {
+          "median_us_per_sample": 11.488666666666667,
+          "median_fraction_of_sampled_wall": 0.6719432807811392
+        }
+      },
+      "stable_largest_category": "other"
+    },
+    {
+      "mode": "specialized",
+      "actors": 1,
+      "queries": 200025,
+      "pairs": 8,
+      "median_cpu_overhead_percent": 3.1436987940716143,
+      "median_wall_overhead_percent": 2.3211176222994734,
+      "overhead_gate_passed": true,
+      "median_quiet_cpu_us_per_operation": 11.91257342832146,
+      "median_profiled_cpu_us_per_operation": 11.678227721534808,
+      "minimum_quiet_process_cpu_seconds": 2.140625,
+      "peak_working_set_bytes": 10264576,
+      "largest_category_counts": {
+        "goal_buffers": 0,
+        "private_ranges": 0,
+        "capture_request": 0,
+        "capture_actor_entity": 0,
+        "journal_stage": 0,
+        "commit": 0,
+        "current": 0,
+        "other": 8
+      },
+      "instrumented_wall_categories": {
+        "goal_buffers": {
+          "median_us_per_sample": 0.7052698412698413,
+          "median_fraction_of_sampled_wall": 0.041889943870602284
+        },
+        "private_ranges": {
+          "median_us_per_sample": 2.266412698412698,
+          "median_fraction_of_sampled_wall": 0.13560420882663685
+        },
+        "capture_request": {
+          "median_us_per_sample": 0.32165079365079363,
+          "median_fraction_of_sampled_wall": 0.019313521880633983
+        },
+        "capture_actor_entity": {
+          "median_us_per_sample": 1.177714285714286,
+          "median_fraction_of_sampled_wall": 0.07056617024881039
+        },
+        "journal_stage": {
+          "median_us_per_sample": 0.6591746031746033,
+          "median_fraction_of_sampled_wall": 0.038468949114797577
+        },
+        "commit": {
+          "median_us_per_sample": 0.6087936507936509,
+          "median_fraction_of_sampled_wall": 0.03532077163042861
+        },
+        "current": {
+          "median_us_per_sample": 0.13876190476190475,
+          "median_fraction_of_sampled_wall": 0.00846441232130718
+        },
+        "other": {
+          "median_us_per_sample": 10.808793650793652,
+          "median_fraction_of_sampled_wall": 0.6456158822102429
+        }
+      },
+      "stable_largest_category": "other"
+    },
+    {
+      "mode": "dense",
+      "actors": 1,
+      "queries": 20066,
+      "pairs": 8,
+      "median_cpu_overhead_percent": -0.07543103448276467,
+      "median_wall_overhead_percent": 0.9555067081606028,
+      "overhead_gate_passed": true,
+      "median_quiet_cpu_us_per_operation": 124.58885677265026,
+      "median_profiled_cpu_us_per_operation": 125.36753712747932,
+      "minimum_quiet_process_cpu_seconds": 2.34375,
+      "peak_working_set_bytes": 10674176,
+      "largest_category_counts": {
+        "goal_buffers": 0,
+        "private_ranges": 0,
+        "capture_request": 0,
+        "capture_actor_entity": 0,
+        "journal_stage": 0,
+        "commit": 0,
+        "current": 0,
+        "other": 8
+      },
+      "instrumented_wall_categories": {
+        "goal_buffers": {
+          "median_us_per_sample": 0.8585443037974683,
+          "median_fraction_of_sampled_wall": 0.006355243342547421
+        },
+        "private_ranges": {
+          "median_us_per_sample": 2.3430379746835444,
+          "median_fraction_of_sampled_wall": 0.018370105446281752
+        },
+        "capture_request": {
+          "median_us_per_sample": 0.5981012658227848,
+          "median_fraction_of_sampled_wall": 0.004335955103191017
+        },
+        "capture_actor_entity": {
+          "median_us_per_sample": 2.479746835443038,
+          "median_fraction_of_sampled_wall": 0.01847414617515706
+        },
+        "journal_stage": {
+          "median_us_per_sample": 0.0,
+          "median_fraction_of_sampled_wall": 0.0
+        },
+        "commit": {
+          "median_us_per_sample": 0.0,
+          "median_fraction_of_sampled_wall": 0.0
+        },
+        "current": {
+          "median_us_per_sample": 0.29335443037974684,
+          "median_fraction_of_sampled_wall": 0.0021498312472399373
+        },
+        "other": {
+          "median_us_per_sample": 128.8389240506329,
+          "median_fraction_of_sampled_wall": 0.9495585282869152
+        }
+      },
+      "stable_largest_category": "other"
+    },
+    {
+      "mode": "ordinary",
+      "actors": 32,
+      "queries": 203200,
+      "pairs": 8,
+      "median_cpu_overhead_percent": 2.465181876946587,
+      "median_wall_overhead_percent": 2.5383605499203266,
+      "overhead_gate_passed": true,
+      "median_quiet_cpu_us_per_operation": 14.6484375,
+      "median_profiled_cpu_us_per_operation": 14.95601624015748,
+      "minimum_quiet_process_cpu_seconds": 2.84375,
+      "peak_working_set_bytes": 15589376,
+      "largest_category_counts": {
+        "goal_buffers": 0,
+        "private_ranges": 0,
+        "capture_request": 0,
+        "capture_actor_entity": 0,
+        "journal_stage": 0,
+        "commit": 0,
+        "current": 0,
+        "other": 8
+      },
+      "instrumented_wall_categories": {
+        "goal_buffers": {
+          "median_us_per_sample": 0.729875,
+          "median_fraction_of_sampled_wall": 0.03535047978213316
+        },
+        "private_ranges": {
+          "median_us_per_sample": 4.80903125,
+          "median_fraction_of_sampled_wall": 0.23254221153356383
+        },
+        "capture_request": {
+          "median_us_per_sample": 0.35590625,
+          "median_fraction_of_sampled_wall": 0.01731385519684924
+        },
+        "capture_actor_entity": {
+          "median_us_per_sample": 1.5019687499999999,
+          "median_fraction_of_sampled_wall": 0.07290656724814384
+        },
+        "journal_stage": {
+          "median_us_per_sample": 0.86240625,
+          "median_fraction_of_sampled_wall": 0.03894298074232408
+        },
+        "commit": {
+          "median_us_per_sample": 0.373,
+          "median_fraction_of_sampled_wall": 0.018208679211068255
+        },
+        "current": {
+          "median_us_per_sample": 0.17109375,
+          "median_fraction_of_sampled_wall": 0.007851386912689998
+        },
+        "other": {
+          "median_us_per_sample": 11.81503125,
+          "median_fraction_of_sampled_wall": 0.5682422836906741
+        }
+      },
+      "stable_largest_category": "other"
+    },
+    {
+      "mode": "specialized",
+      "actors": 32,
+      "queries": 203200,
+      "pairs": 8,
+      "median_cpu_overhead_percent": 4.6955128205128265,
+      "median_wall_overhead_percent": 3.7644715313333244,
+      "overhead_gate_passed": true,
+      "median_quiet_cpu_us_per_operation": 14.917568897637796,
+      "median_profiled_cpu_us_per_operation": 15.10980561023622,
+      "minimum_quiet_process_cpu_seconds": 2.875,
+      "peak_working_set_bytes": 15593472,
+      "largest_category_counts": {
+        "goal_buffers": 0,
+        "private_ranges": 0,
+        "capture_request": 0,
+        "capture_actor_entity": 0,
+        "journal_stage": 0,
+        "commit": 0,
+        "current": 0,
+        "other": 8
+      },
+      "instrumented_wall_categories": {
+        "goal_buffers": {
+          "median_us_per_sample": 0.71275,
+          "median_fraction_of_sampled_wall": 0.03507459689684624
+        },
+        "private_ranges": {
+          "median_us_per_sample": 4.88375,
+          "median_fraction_of_sampled_wall": 0.23987327896290153
+        },
+        "capture_request": {
+          "median_us_per_sample": 0.37684375,
+          "median_fraction_of_sampled_wall": 0.017722536644307604
+        },
+        "capture_actor_entity": {
+          "median_us_per_sample": 1.59596875,
+          "median_fraction_of_sampled_wall": 0.07733549295979564
+        },
+        "journal_stage": {
+          "median_us_per_sample": 0.74534375,
+          "median_fraction_of_sampled_wall": 0.036198482322602046
+        },
+        "commit": {
+          "median_us_per_sample": 0.681625,
+          "median_fraction_of_sampled_wall": 0.0334620795089355
+        },
+        "current": {
+          "median_us_per_sample": 0.1520625,
+          "median_fraction_of_sampled_wall": 0.007536558370501632
+        },
+        "other": {
+          "median_us_per_sample": 11.268531249999999,
+          "median_fraction_of_sampled_wall": 0.5492145276880496
+        }
+      },
+      "stable_largest_category": "other"
+    },
+    {
+      "mode": "dense",
+      "actors": 32,
+      "queries": 20320,
+      "pairs": 8,
+      "median_cpu_overhead_percent": -0.5882352941176505,
+      "median_wall_overhead_percent": 0.4534681338240032,
+      "overhead_gate_passed": true,
+      "median_quiet_cpu_us_per_operation": 130.72096456692913,
+      "median_profiled_cpu_us_per_operation": 131.8743848425197,
+      "minimum_quiet_process_cpu_seconds": 2.546875,
+      "peak_working_set_bytes": 15810560,
+      "largest_category_counts": {
+        "goal_buffers": 0,
+        "private_ranges": 0,
+        "capture_request": 0,
+        "capture_actor_entity": 0,
+        "journal_stage": 0,
+        "commit": 0,
+        "current": 0,
+        "other": 8
+      },
+      "instrumented_wall_categories": {
+        "goal_buffers": {
+          "median_us_per_sample": 0.82125,
+          "median_fraction_of_sampled_wall": 0.006042943121137582
+        },
+        "private_ranges": {
+          "median_us_per_sample": 3.453125,
+          "median_fraction_of_sampled_wall": 0.025611517893661194
+        },
+        "capture_request": {
+          "median_us_per_sample": 0.5271875,
+          "median_fraction_of_sampled_wall": 0.0038640414465870537
+        },
+        "capture_actor_entity": {
+          "median_us_per_sample": 3.315625,
+          "median_fraction_of_sampled_wall": 0.024739189629500377
+        },
+        "journal_stage": {
+          "median_us_per_sample": 0.0,
+          "median_fraction_of_sampled_wall": 0.0
+        },
+        "commit": {
+          "median_us_per_sample": 0.0,
+          "median_fraction_of_sampled_wall": 0.0
+        },
+        "current": {
+          "median_us_per_sample": 0.19906250000000003,
+          "median_fraction_of_sampled_wall": 0.0014655913650675938
+        },
+        "other": {
+          "median_us_per_sample": 126.1434375,
+          "median_fraction_of_sampled_wall": 0.9381113804831749
+        }
+      },
+      "stable_largest_category": "other"
+    }
+  ],
+  "overhead_gate_passed": true,
+  "stability_gate_passed": true,
+  "pilot_processes": 12,
+  "counted_processes": 6,
+  "negative_protocol_checks": 12,
+  "binary_records": 19,
+  "dependency_manifests": 13,
+  "generator_manifests": 25,
+  "body_proofs": [
+    {
+      "build": "canonical",
+      "build_id": "2bd462b7be02676667a61bb53d127ea1b7fe552a5f13023b3c71c8cf5c4d6c77",
+      "binary_sha256": "f819e7d74091456082cbc29b6debf292b12277a8bf70df6f2371921fbc47bf4a",
+      "body_proof_count": 28,
+      "all_body_matches": true,
+      "command_matches_actual_compiler": true
+    },
+    {
+      "build": "quiet",
+      "build_id": "c8f06b8cb1f6eb5b9babdcb8631bb92bea58ced4c3acd939453bde221304db90",
+      "binary_sha256": "5397849413cc4d03020b9fa3da48ecec8560ca573059ee3f8029386780aa30d5",
+      "body_proof_count": 28,
+      "all_body_matches": true,
+      "command_matches_actual_compiler": true
+    },
+    {
+      "build": "profiled",
+      "build_id": "f581d48c1909943b079e243c0158f39217085d21d5cae762912dc8da050575e9",
+      "binary_sha256": "e715da0b4f4b405c8e2ddc6c1ec2dd2505af9edd84549fb7805d4802e0a32167",
+      "body_proof_count": 28,
+      "all_body_matches": true,
+      "command_matches_actual_compiler": true
+    },
+    {
+      "build": "asan-profiled",
+      "build_id": "dcd3a055945f3c40c1d36dfbf33951f84136fc5557df9c8ad66e42a1006ae9dd",
+      "binary_sha256": "1e11d6c586d98187a7522926934252cc40dc267597425c5da7487c52e89895a6",
+      "body_proof_count": 28,
+      "all_body_matches": true,
+      "command_matches_actual_compiler": true
+    }
+  ],
+  "raw_log_records": 162,
+  "private_directories_removed": 11,
+  "production_changed": false,
+  "production_src_tree": "5c53f3c6a396a7021f6cc498f72c7ba1f54f3ce1",
+  "full_build_reference": "../iteration-0012/build-manifest.json; same production src tree",
+  "full_game_tick_acceptance": false
+}

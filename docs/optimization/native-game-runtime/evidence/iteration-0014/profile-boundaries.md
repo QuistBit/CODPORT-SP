@@ -1,0 +1,39 @@
+# E0016: границы sampled SETANIM profiler
+
+Read-only review относится к parent `317433eff6f7db6f8fd769bbcb36f08f5707fc55` и [согласованному плану NGR-0106](../iteration-0013/next-setanim-profile.md). Production, общий интерфейс и client код не изменяются. Reviewer не запускает сборки/timing. Functional и performance verdict определяются отдельными результатами root; описание схемы не означает PASS implementation.
+
+## Сохраняемый scope
+
+Профилируется тот же typed actual Invoke/Transaction/Core, original ATR2078/five clips и target1691, same-tick ordinary/specialized/dense ×1/32 fixture owners. Нативный sparse SET уже существует. Controller/current/clock/resource/frame admission и source broker functions остаются fixtures. Полный VM/Session, source-owned controller, mounted/detached clocks, advance, note delivery, campaign и full GAME tick не подтверждаются. [Семантическая карта E0015](../iteration-0013/setanim-transaction-boundaries.md)
+
+Основная проверка — отсутствие изменения production bodies и нагрузки за исключением fixture-only observation. Quiet/Counted должны иметь disabled profile, profiled — прежние operation counters выключены. Нулевые SACounters сами по себе не доказывают quiet binary: schema отдельно идентифицирует profiling configuration.
+
+## Схема и проверяемые инварианты
+
+Согласован `SETANIM_PROFILE`: schema/enabled/configuration/build_id, period/offset/iterations/actors/samples, per_owner_counts, first/last sampled ordinal либо null, QPC frequency, category_ticks/entry_counts восьми категорий, total_ticks/bookkeeping_ticks, qpc_reads, balanced/monotonic/final_depth/max_depth/clock_failures. Все integer/boolean/null поля должны проверяться по типу, а не только Python numeric equality. Receipt должен быть единственным.
+
+Восемь категорий: goal_buffers, private_ranges, capture_request, capture_actor_entity, journal_stage, commit, current, other. При nested вызовах числится ближайшая активная категория, остальные приостановлены. Итоговая сумма exclusive integer ticks равна total; bookkeeping входит в other, не добавляется к total вторично. Stack и status проверяются независимо от self-reported balanced=true; clock failure/negative delta, невозможный depth, missing coverage либо неоднозначный receipt дают отказ.
+
+Семплирование `i % period == offset` при period127 и owner count32 проходит всех owners. Для N, кратного period×actors, expected samples=N/period, per-owner=N/(period×actors), first=offset и last=offset+(samples−1)×period. Период64 не подходит для round-robin32. Quiet/profiled должны исполнять одинаковые requests и independent checksum; QPC не вызывается на nonsampled вызовах либо при disabled profile.
+
+## Значение часов и overhead
+
+QPC ticks — instrumented wall duration. Bookkeeping ticks отмечают только измеренные observation intervals и не равны всей perturbation: цена чтения/перехода частично может остаться в соседнем участке. Их нельзя вычитать из process CPU или превращать в CPU по коэффициенту. Реальный gate измеряет весь quiet/profiled child CPU восемью A/B/B/A парами в каждой из шести cells, median overhead ≤+5% отдельно для каждой. Отдельный предварительный stability gate требует одну largest category минимум в6/8 профилей **каждой** cell; его прохождение не разрешает production patch. Если largest=`other`, требуется отдельное уточнение actual work до выбора production candidate. Timing включает startup/prefill/cleanup; PK3 extraction/hashing выполняются до child.
+
+Выбранные категории объясняют только этот component seam. Они не устанавливают campaign frequency dense fallback и не сравнивают разные workloads как speedup одного поведения. Production candidate, включая объединение трёх capture malloc, требует отдельного source/lifetime/cost proof. E0003 zero/snapshot подход не повторяется.
+
+## Проверка frozen implementation
+
+Проверены [`actor_setanim_profile.h`](../../../../../tools/tests/actor_setanim_profile.h), [C fixture](../../../../../tools/tests/actor_setanim_transaction_test.c), [generator/runner](../../../../../tools/tests/run_actor_setanim_transaction_test.py) и [paired driver](../../../../../tools/tests/profile_actor_setanim_transaction.py). После описанных ниже исправлений статических blockers не найдено; canonical/ASan/measurement results публикует root отдельно. Reviewer эти процессы не запускал.
+
+Header использует два timestamps на Begin/Enter/Leave/End. Интервал до первого timestamp прибавляется прежней active category; interval между timestamps — other/bookkeeping; новый stamp исключает повторное начисление. Root other entry учитывается один раз на selected Invoke. Поэтому actual формула — `qpc_reads = 4 * sum(entry_counts.values())`, без дополнительного root constant. End проверяет per-sample delta суммы против elapsed; SAProfileCheck требует total equality, depth0, отсутствие active/pending и clock failures до receipt. Отрицательный clock delta отмечает monotonic failure и не допускается к приёмке.
+
+`SAP_RETURN(SAP_REQUEST,0)` закрывает profile frame при request malloc refusal. Actor/entity allocation refusal вставляет Leave до `goto done`; successful path закрывает span после обеих полных memcpy. Callback/current wrappers закрываются после возврата, включая actual Reset/cancel. Stack остаётся отдельным fixture owner и не уничтожается generic Reset. Functional profile cases дают32 выбранных owners, nonsampled call и sampled callback1 refusal/callback2 Reset. Нормальный benchmark max depth3; functional callback private oracle может законно дать depth4, поэтому эти два протокола не смешиваются. Allocation-failure ветки проверены здесь статически, а не новым запущенным OOM experiment.
+
+Nonsampled `SAP_SELECT` только читает ordinal/period/offset, `SAP_BEGIN` проверяет pending; Enter/Leave/Current macros сначала проверяют active. Нет QPC, histogram/depth writes либо observation allocations на nonsampled hot path. Disabled build сворачивает timing macros в no-op, Configure/Print выполняют только внеоперационную metadata работу. QPF вызывается лишь в enabled Configure до loop; оно не является скрытым per-query QPC. `SAInvoke` начинает sample непосредственно перед actual Invoke и завершает после него; request factory, file decode, prefill и final cleanup находятся вне sampled interval, но внутри whole-child CPU.
+
+Generator проверяет точное количество anchors (request1, actor/entity1, current2), обратное удаление hooks и equality original Core. Возникающая ошибка вызывает explicit ValueError, не исчезающий под Python `-O` assert. Manifest сохраняет source/generated/stripped hashes и anchors; `body_proofs/all_body_matches` покрывают extracted generic/loco функции и whole XAnim после удаления прежнего observer alias/prototype. Goal wrapper reverse proof не меняет Production_ActorGoalBuffers body. ASan flags включены **до** build identity; Windows header временно сохраняет/восстанавливает существующий INFINITE macro.
+
+Build identity связывает named source/header hashes, generated fragments, exact command/compiler/flags, target, source-tree и tracked diff. Нужен также strict compiler-dependency/binary/resource collector. Driver проверяет build_id как nonempty string, поэтому collector обязан отдельно сопоставить receipt.build_id с соответствующим source manifest.build_id и binary SHA; один self-reported ID не является доказательством происхождения.
+
+Driver независимо проверяет type/schema/layout/checksum, coverage/first/last, exact per-category entries, total sum, bookkeeping subset, QPC formula, depth и disabled zero observations. N округляется вверх до period×actors; period coprime32 и offset17r mod period сохраняют coverage. Выявленный decision defect исправлен: nonpilot требует ровно8 pairs, отдельные overhead/stability gates определяют ACCEPTED_ATTRIBUTION либо INCONCLUSIVE_OVERHEAD/UNSTABLE. Pilot CALIBRATED не принимает attribution. Runtime/failure/cleanup/provenance acceptance остаётся задачей root; статический review не подменяет эти проверки.

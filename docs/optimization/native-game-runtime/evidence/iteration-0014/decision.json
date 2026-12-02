@@ -1,0 +1,13 @@
+{
+  "decision": "ACCEPTED_ATTRIBUTION",
+  "production_changed": false,
+  "semantic_checks_passed": true,
+  "asan_stderr_empty": true,
+  "overhead_gate_passed": true,
+  "stability_gate_passed": true,
+  "performance_candidate": false,
+  "speed_claim": false,
+  "full_game_tick_acceptance": false,
+  "source_review": "profile-boundaries.md",
+  "limits": "QPC categories are instrumented wall, bookkeeping is only a measured subset; process CPU includes all instrumentation effects; other is not a specific production function"
+}
