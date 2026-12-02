@@ -34,6 +34,12 @@ static void SV_TickNext(int stamp) {assert(stamp==svs.time);}
 static void SV_TickYield(void) {}
 static void SV_Shutdown(const char *msg) {(void)msg;assert(0);}
 static int Com_CanSmoothLocalFrame(void) {return !paused;}
+static int enableAbsoluteClock, lastPresentationTime;
+static int SV_LocalClockLive(void) { return enableAbsoluteClock; }
+static void SV_LocalClockFrame(int step) {
+    if (enableAbsoluteClock) lastPresentationTime=svs.time+sv.timeResidual-step;
+}
+static void SV_LocalClockCompleted(void) {}
 static int SV_CheckPaused(void) {return paused;}
 static void SV_BotFrame(int stamp) {(void)stamp;}
 static void NET_Sleep(int msec) {(void)msec;}
@@ -118,6 +124,17 @@ int main(void) {
     SV_FrameWithBudget(1,0,qtrue);draw();assert(logicalOpen==2320 && !svFrameSlice.visits);
     SV_FrameWithBudget(39,8,qtrue);paused=1;draw();assert(!logicalOpen);
     paused=0;
+    fps.integer=20; svs.time=2000; sv.timeResidual=38;
+    enableAbsoluteClock=1;
+    SV_OpenUpcomingFrame(50);
+    paused=1;
+    SV_FrameWithBudget(8,0,qfalse);
+    assert(lastPresentationTime==1996 && sv.timeResidual==46 && svs.time==2000 && logicalOpen==2050);
+    SV_FrameWithBudget(6,0,qfalse);
+    assert(lastPresentationTime==2002 && sv.timeResidual==2 && svs.time==2050 && !logicalOpen);
+    SV_FrameWithBudget(17,0,qfalse);
+    assert(lastPresentationTime==2002 && sv.timeResidual==2 && svs.time==2050);
+    puts("paused open 8+6, full and paused closed 17 matched retail 1996/2002/2002");
     puts("outer deadline (10/20/49/50), repeated visits, one clock, full publication, pause, catch-up, rate limit and barriers passed");
     return 0;
 }

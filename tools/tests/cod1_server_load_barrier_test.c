@@ -98,10 +98,13 @@ static void *VM_ExplicitArgPtr(int vm,int result){(void)vm;(void)result;return N
 static void SV_SetConfigstring(int index,const char *text){assert(index==CS_WARMUP&&text);}
 static void SV_AddServerCommand(client_t *c,const char *s){(void)c;(void)s;}
 static void SV_DropClient(client_t *c,const char *s){(void)c;(void)s;}
+static int clockSettleCount;
+static void SV_LocalClockSettle(void) { ++clockSettleCount; svs.time += 100; }
 static void SV_ClientEnterWorld(client_t *c,int *last){(void)c;(void)last;}
 #include "server_load_functions.inc"
 
 static void init(const char *command,const char *arg) {
+    clockSettleCount=0;
     int version=SAVE_VERSION, savedTime=900, sentinel=-1;
     memset(save,0,sizeof(save));memcpy(save,&version,sizeof(version));strcpy((char*)save+4,"training");
     memcpy(save+4+MAX_QPATH,&savedTime,sizeof(savedTime));memcpy(save+sizeof(save)-4,&sentinel,4);
@@ -113,7 +116,7 @@ static void init(const char *command,const char *arg) {
     *spawned=*recordedSave=*queued=0;
 }
 static void unchanged(void) {
-    assert(held && svs.time==1950 && sv.state==SS_GAME && !sv.restarting && !sv.restartTime);
+    assert(!clockSettleCount && held && svs.time==1950 && sv.state==SS_GAME && !sv.restarting && !sv.restartTime);
     assert(!mutations && !owned && !drains && !spawns && !restarts && !writeCount && !*queued);
 }
 int main(void) {
@@ -130,7 +133,7 @@ int main(void) {
     assert(freed==1&&writeCount==1&&loading==1&&!strcmp(recordedSave,"save/slot.svg")&&cheats);
     init("map","us_intro");SV_Map_f();assert(spawns==1&&!strcmp(spawned,"us_intro")&&!killBotsSeen&&!cheats);
     init("loadgame","slot");SV_LoadGame_f();
-    assert(drains==1&&restarts==1&&spawnTime==900&&writeCount==1&&loading==2&&!strcmp(recordedSave,"save/slot.svg"));
+    assert(clockSettleCount==1&&drains==1&&restarts==1&&spawnTime==900&&writeCount==1&&loading==2&&!strcmp(recordedSave,"save/slot.svg"));
     init("loadgame","slot");failCopy=1;SV_LoadGame_f();
     assert(!mutations&&!owned&&!spawns&&!restarts&&!writeCount&&svs.time==1950);
     init("map_restart","0");loading=2;SV_MapRestart_f();assert(restarts==1&&spawnTime==900&&!owned);

@@ -366,6 +366,9 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
 		return COD1_FRAME_SLICE_API;
 	case GAME_RUN_FRAME_SLICE:
 		return G_RunFrameSlice(arg0,arg1);
+	case GAME_COD1_LOCAL_CLOCK:
+		if (!arg0) return COD1_LOCAL_CLOCK_API;
+		return arg0 == COD1_LOCAL_CLOCK_API && g_frameSliceStage == G_FRAME_CLOSED && !level.restarted ? level.time : -1;
 	case GAME_OPEN_FRAME:
 		return G_OpenFrame(arg0);
 	case GAME_CONSOLE_COMMAND:

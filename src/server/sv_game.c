@@ -29,6 +29,7 @@ If you have questions concerning this license or the applicable additional terms
 // sv_game.c -- interface to the game dll
 
 #include "server.h"
+#include "sv_cod1_local_clock_api.h"
 #include "sv_cod1_shared_api.h"
 #include "../qcommon/cod1_shared_dobj.h"
 #include "sv_cod1_model_configstring_r50.h"
@@ -1031,6 +1032,7 @@ void SV_ShutdownGameProgs( void ) {
 		SV_FinishFrameSlice();
 	}
 	SV_ResetFrameSlices();
+	SV_LocalClockReset();
 	if ( gvm ) {
 		SV_Cod1LocalizedEndGameModule();
 		VM_Call( gvm, GAME_SHUTDOWN, qfalse );
@@ -1124,6 +1126,7 @@ void SV_RestartGameProgs( void ) {
 	}
 	SV_Cod1LocalizedEndGameModule();
 	SV_ResetFrameSlices();
+	SV_LocalClockReset();
 	VM_Call( gvm, GAME_SHUTDOWN, qtrue );
 	SV_ClearGameEntityReferences();
 

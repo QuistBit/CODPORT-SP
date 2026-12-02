@@ -28,6 +28,7 @@ If you have questions concerning this license or the applicable additional terms
 
 
 #include "server.h"
+#include "sv_cod1_local_clock_api.h"
 #include "sv_cod1_shared_api.h"
 #include "../qcommon/cod1_client_trace_r241.h"
 #include <stdint.h>
@@ -854,6 +855,7 @@ void SV_SetXAnimPublishSupport( qboolean supported ) {
     svXAnimPublish = supported;
     svXAnimNeedsPublish = qfalse;
 }
+#include "sv_cod1_local_clock.inc"
 #include "sv_cod1_frame_work.inc"
 
 void SV_ResetFrameSlices( void ) {
@@ -937,7 +939,7 @@ void SV_FrameWithBudget( int msec, int sliceBudgetMsec, qboolean allowPartial ) 
 	}
 
 	// allow pause if only the local client is connected
-	if ( SV_CheckPaused() ) {
+	if ( SV_CheckPaused() && !(SV_LocalClockLive() && SV_FrameSlicePending()) ) {
 		svC1DrawAllowed = qfalse;
 		return;
 	}
@@ -985,6 +987,7 @@ void SV_FrameWithBudget( int msec, int sliceBudgetMsec, qboolean allowPartial ) 
 		return;
 	}
 
+	SV_LocalClockFrame(frameMsec);
 	due = sv.timeResidual >= frameMsec;
     local = allowPartial && SV_CanOpenLocalFrame();
     /* A completed tree which has yet to reach a local snapshot must retain
@@ -1031,6 +1034,7 @@ void SV_FrameWithBudget( int msec, int sliceBudgetMsec, qboolean allowPartial ) 
             SV_TickNext(svs.time);
             if (svTickProbe.start) svTickProbe.step = frameMsec;
             SV_RunDueFrame();
+            SV_LocalClockCompleted();
             frameMsec = SV_FrameQuantum();
         }
         SV_PublishFrame(due);

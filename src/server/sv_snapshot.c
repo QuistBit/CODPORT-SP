@@ -28,6 +28,7 @@ If you have questions concerning this license or the applicable additional terms
 
 
 #include "server.h"
+#include "sv_cod1_local_clock_api.h"
 /* This unit also builds against the historical snapshot wire layout. */
 qboolean SV_FrameSlicePending(void);
 void SV_FinishFrameSlice(void);
@@ -886,6 +887,7 @@ qboolean SV_SendClientMessagesForPublish(qboolean capture) {
 			if ( SV_TrySendClientSnapshot( c ) && i == 0 && c->state == CS_ACTIVE &&
 			     c->netchan.remoteAddress.type == NA_LOOPBACK ) {
 				localSnapshot = qtrue;
+				SV_LocalClockSigned(message, c->frames[message & PACKET_MASK].ps.commandTime);
 				if (capture) SV_C1SP_Begin(message, svs.time, &c->frames[message & PACKET_MASK]);
 			}
 		}

@@ -29,6 +29,7 @@ If you have questions concerning this license or the applicable additional terms
 // cl_parse.c  -- parse a message received from the server
 
 #include "client.h"
+#include "../server/sv_cod1_local_clock_api.h"
 #include "../qcommon/cod1_client_frame_scopes.h"
 
 char *svc_strings[256] = {
@@ -298,6 +299,8 @@ void CL_ParseSnapshot( msg_t *msg ) {
 
 	// copy to the current good spot
 	cl.snap = newSnap;
+	if (!clc.demoplaying && clc.netchan.remoteAddress.type == NA_LOOPBACK)
+		CL_LocalClockParsed();
 	cl.snap.ping = 999;
 	// calculate ping time
 	for ( i = 0 ; i < PACKET_BACKUP ; i++ ) {
@@ -393,6 +396,7 @@ void CL_ParseGamestate( msg_t *msg ) {
 
 	// wipe local client state
 	CL_ClearState();
+	CL_LocalClockClear();
 
 	// a gamestate always marks a server command sequence
 	clc.serverCommandSequence = MSG_ReadLong( msg );

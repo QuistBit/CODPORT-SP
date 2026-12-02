@@ -28,6 +28,7 @@ If you have questions concerning this license or the applicable additional terms
 
 
 #include "server.h"
+#include "sv_cod1_local_clock_api.h"
 
 void SV_FinishFrameSlice( void );
 
@@ -446,7 +447,7 @@ static void SV_RestartAccepted( int delay, char *activeMap,
 
 	// run another frame to allow things to look at all the players
 	VM_Call( gvm, GAME_RUN_FRAME, svs.time );
-	svs.time += 100;
+	SV_LocalClockSettle();
 }
 
 static void SV_MapRestart_f( void ) {

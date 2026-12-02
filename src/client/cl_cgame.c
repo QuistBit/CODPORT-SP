@@ -29,6 +29,7 @@ If you have questions concerning this license or the applicable additional terms
 // cl_cgame.c  -- client system interaction with client game
 
 #include "client.h"
+#include "../server/sv_cod1_local_clock_api.h"
 #include "../qcommon/cod1_client_frame_scopes.h"
 #include "../qcommon/cod1_shared_dobj.h"
 #include "../qcommon/cod1_load_profile.h"
@@ -93,6 +94,8 @@ void CL_GetGlconfig( glconfig_t *glconfig ) {
 CL_GetUserCmd
 ====================
 */
+static int clLocalClockCommandFloor;
+
 qboolean CL_GetUserCmd( int cmdNumber, usercmd_t *ucmd ) {
 	// cmds[cmdNumber] is the last properly generated command
 
@@ -103,7 +106,7 @@ qboolean CL_GetUserCmd( int cmdNumber, usercmd_t *ucmd ) {
 
 	// the usercmd has been overwritten in the wrapping
 	// buffer because it is too far out of date
-	if ( cmdNumber <= cl.cmdNumber - CMD_BACKUP ) {
+	if ( cmdNumber <= cl.cmdNumber - CMD_BACKUP || (clLocalClockCommandFloor && cmdNumber <= clLocalClockCommandFloor) ) {
 		return qfalse;
 	}
 
@@ -1259,6 +1262,53 @@ void CL_AdjustTimeDelta( void ) {
 CL_FirstSnapshot
 ==================
 */
+static cod1ClockSnap_t clLocalClockProof;
+static uint64_t clLocalClockEpoch;
+
+int CL_LocalClockHost(void) {
+    return com_cl_running && com_cl_running->integer && !clc.demoplaying &&
+        cls.state >= CA_CHALLENGING && clc.serverAddress.type == NA_LOOPBACK;
+}
+
+void CL_LocalClockClear(void) {
+    memset(&clLocalClockProof, 0, sizeof(clLocalClockProof));
+    clLocalClockEpoch = 0;
+    clLocalClockCommandFloor = 0;
+}
+
+void CL_LocalClockParsed(void) {
+    clLocalClockProof.epoch = 0;
+    if (cl.snap.snapFlags & SNAPFLAG_NOT_ACTIVE) return;
+    clLocalClockProof.message = cl.snap.messageNum;
+    clLocalClockProof.time = cl.snap.serverTime;
+    clLocalClockProof.serverCount = cl.snap.snapFlags & SNAPFLAG_SERVERCOUNT;
+    clLocalClockProof.commandTime = cl.snap.ps.commandTime;
+    clLocalClockProof.epoch = SV_LocalClockStamp(&clLocalClockProof);
+}
+
+static int CL_UseLocalClock(void) {
+    int time;
+    if (!clLocalClockProof.epoch || clLocalClockProof.message != cl.snap.messageNum ||
+        clLocalClockProof.time != cl.snap.serverTime || !CL_LocalClockHost() ||
+        !SV_LocalClockRead(&clLocalClockProof, &time)) return 0;
+    if (clLocalClockEpoch != clLocalClockProof.epoch) {
+        /* Setup already seeded both sides from completed GAME. When several
+         * normal frames precede delivery, retain their current timestamp. */
+        int i;
+        clLocalClockEpoch = clLocalClockProof.epoch;
+        clLocalClockCommandFloor = cl.cmdNumber;
+        for (i = 0; i < PACKET_BACKUP; ++i)
+            cl.outPackets[i].p_cmdNumber = cl.cmdNumber;
+        SV_LocalClockBindInput(&clLocalClockProof, clc.netchan.outgoingSequence);
+    }
+    cl.serverTime = cl.oldServerTime = time;
+    cl.oldFrameServerTime = cl.snap.serverTime;
+    cl.serverTimeDelta = time - cls.realtime;
+    cl.extrapolatedSnapshot = qfalse;
+    cl.newSnapshots = qfalse;
+    return 1;
+}
+
 void CL_FirstSnapshot( void ) {
 	// ignore snapshots that don't have entities
 	if ( cl.snap.snapFlags & SNAPFLAG_NOT_ACTIVE ) {
@@ -1317,6 +1367,9 @@ void CL_SetCGameTime( void ) {
 	if ( !cl.snap.valid ) {
 		Com_Error( ERR_DROP, "CL_SetCGameTime: !cl.snap.valid" );
 	}
+
+	/* CL_SendCmd has already copied the previous client time to UserCmd. */
+	if (CL_UseLocalClock()) return;
 
 	// allow pause in single player
 	if ( sv_paused->integer && cl_paused->integer && com_sv_running->integer ) {
