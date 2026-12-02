@@ -25,7 +25,7 @@ import time
 ROOT = Path(__file__).resolve().parents[2]
 GSC = ROOT / "src/game/cod1_gsc"
 SUITES = ("gsc-compare", "gsc-value", "gsc-storage", "gsc-frame",
-          "xanim-clock", "xanim-pose")
+          "xanim-clock", "xanim-pose", "actor-float-query")
 
 
 class MemoryCounters(ctypes.Structure):
@@ -102,6 +102,14 @@ def windows_api():
 
 
 def sources_for(suite):
+    if suite == "actor-float-query":
+        return [ROOT / path for path in (
+            "tools/tests/actor_float_query_test.c",
+            "tools/tests/run_actor_float_query_test.py",
+            "src/game/gsc_host/g_cod1_actor_float.inc",
+            "src/game/gsc_host/g_cod1_actor_registry.inc",
+            "src/game/gsc_host/g_cod1_ai_array_host.inc",
+            "src/game/g_cod1_actor.h", "src/game/g_local.h")]
     if suite == "gsc-compare":
         return [ROOT / "tools/tests/gsc_stack_compare.c", GSC / "gsc_fixture.c",
                 GSC / "gsc_session.c", GSC / "gsc_native_imports.c"]
@@ -143,10 +151,14 @@ def run_suites(options, compiler, report, api):
         directory.mkdir()
         executable = directory / (suite + ".exe")
         sources = sources_for(suite)
-        command = [compiler, "/nologo", "/std:c11", "/O2", "/Gy", "/fp:precise",
-                   "/D_CRT_SECURE_NO_WARNINGS", "/I" + str(ROOT / "src/qcommon"),
-                   *map(str, sources), "/Fe:" + str(executable),
-                   "/link", "/OPT:REF", "/STACK:8388608"]
+        if suite == "actor-float-query":
+            from run_actor_float_query_test import build_command
+            command = build_command(directory)
+        else:
+            command = [compiler, "/nologo", "/std:c11", "/O2", "/Gy", "/fp:precise",
+                       "/D_CRT_SECURE_NO_WARNINGS", "/I" + str(ROOT / "src/qcommon"),
+                       *map(str, sources), "/Fe:" + str(executable),
+                       "/link", "/OPT:REF", "/STACK:8388608"]
         build = measure(command, directory, "compile", api)
         build.update(suite=suite, phase="compile")
         report["steps"].append(build)

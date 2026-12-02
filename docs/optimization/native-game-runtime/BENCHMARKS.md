@@ -50,3 +50,38 @@ python tools/tests/run_native_game_runtime.py --build-dir build/native-game-runt
 Пути stdout/stderr в исходном отчёте отражают рабочую копию VPS. Публичный архив текстов сохраняется в component-logs.json. Поля с encoding=base64 сохраняют исходные байты вывода компилятора, когда UTF-8 неприменим.
 
 Для полной baseline-сборки выполнялась команда `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Output build/native-game-runtime/iteration-0001/windows-x86`. Успешно собраны WolfSP.exe, qagamex86.dll, cgamex86.dll и uix86.dll. Сборка находится в локальном build-каталоге. Производственных изменений, требующих промежуточного релиза, в итерации нет. Коммерческие ресурсы не публиковались. Игровое прохождение и полный dedicated campaign не выполнялись.
+
+
+## Итерация 0002 — float query и отклонённое обнуление snapshot
+
+Производственный контроль соответствует `8c2ea859ea9e81c3e2bc09ca3ba0355c13fcd454`. Окружение VPS и MSVC x86 соответствует итерации 0001. Replay использует действительные layouts, float query, census, lease/entity helpers и VectorLengthSquared. VM/Session identity, завершённые player receipts, map/spawner services и course ownership задаются host fixtures. Состояния синтетические и воспроизводимые. Компонентный workload охватывает горячие запросы к неизменному валидному состоянию.
+
+Контроль полностью обнуляет frame 30 864 байта. Кандидат пропускает 7 520 байт трёх массивов и обнуляет остальные 23 344 байта, сохраняя размер allocation и защитные проверки. Выполнены 8 чередующихся пар A/B и B/A для каждого количества записей, 20 000 запросов на child, всего 48 процессов и 960 000 запросов. Все компиляции завершены до временной серии. В timing-бинарниках выключены счётчики наблюдения и poison. Функциональные проверки отдельно используют poison 0xA5.
+
+| Активные sentient | Медиана CPU контроля, с | Медиана CPU кандидата, с | Медиана попарного изменения CPU | Медиана wall контроля, с | Медиана wall кандидата, с |
+|---|---:|---:|---:|---:|---:|
+| 1 | 0.671875 | 0.695312 | +3.544% | 0.704654 | 0.717383 |
+| 32 | 1.179688 | 1.203125 | +1.361% | 1.229471 | 1.219350 |
+| 36 | 1.250000 | 1.234375 | -0.617% | 1.290739 | 1.305151 |
+
+В каждой строке по восемь пар. Отдельные медианы control/candidate и медиана попарных процентов вычислены по своим выборкам. CPU и wall охватывают весь дочерний процесс, включая однократную подготовку fixture и цикл. Медианный peak working set одинаков и составляет 9 003 008 байт. Уменьшение обнулённых байтов frame составляет 24,365%. Устойчивого общего улучшения CPU по трём нагрузкам нет. Кандидат E0003 отклонён, производственный файл возвращён к принятому контролю. [Выборки и попарные изменения](evidence/iteration-0002/paired.json) · [Сохранённый патч](evidence/iteration-0002/candidate.patch)
+
+На каждой стороне выполнены четыре функциональных прогона по 357 случаев, quiet-бинарники также прошли полный набор. Кандидат прошёл тот же набор под MSVC AddressSanitizer x86. Проверены float bits, порядок callback, реентерабельность, отказы выделения и capture, deletion/reuse/map changes, HOLD для противника без observation owner и активного противника в физическом слоте 35. Dormant slot 35 сохраняет прежний успешный результат. Оба исторических теста ownership clock и GAME frame work прошли. UBSan в этом окружении не запускался. [Контроль](evidence/iteration-0002/components-control-verified.json) · [Кандидат](evidence/iteration-0002/components-candidate.json) · [ASan](evidence/iteration-0002/asan.json) · [Исторические регрессии](evidence/iteration-0002/historical-regressions.json)
+
+В отдельной count-серии один ENEMY query выполняет 1 allocation, 1 free, три явных memcpy на 7 520 байт и 6 Game fences. Struct assignments actor/entity добавляют 16 504 байта snapshot. В счётчики memcpy/memset входят явные операции float-query include. Внутренние операции census и другие callees в эти счётчики памяти не входят. Exact requested bytes обозначают длины запрошенных сравнений. Отказы могут прекращать сравнение раньше. [Счётчики трёх методов](evidence/iteration-0002/query-counts.json)
+
+До принятого STATE сохранены hashes исходных файлов, generated includes и фактических compiler dependencies внутри рабочей копии. Внешние SDK headers идентифицируются версией SDK из конфигурации. Первоначальные source manifests различают контроль и опытный файл. После отклонения текущий production source соответствует контролю, generated candidate fragment и его hash сохранены в локальном build. [Входы компиляции и бинарные хеши](evidence/iteration-0002/input-manifest.json) · [Полные журналы](evidence/iteration-0002/component-logs.json)
+
+Для воспроизведения в MSVC x86 environment собрать контроль и кандидат в разные новые каталоги. Для кандидата применить сохранённый патч к контролю только в собственной экспериментальной рабочей копии.
+
+```powershell
+python tools/tests/run_actor_float_query_test.py --build-dir build/float-control
+python tools/tests/run_actor_float_query_test.py --build-dir build/float-control-time --timing
+git apply docs/optimization/native-game-runtime/evidence/iteration-0002/candidate.patch
+python tools/tests/run_actor_float_query_test.py --build-dir build/float-candidate
+python tools/tests/run_actor_float_query_test.py --build-dir build/float-candidate-time --timing
+git apply --reverse docs/optimization/native-game-runtime/evidence/iteration-0002/candidate.patch
+python tools/tests/benchmark_actor_float_query.py --control build/float-control-time/actor-float-query.exe --candidate build/float-candidate-time/actor-float-query.exe --iterations 20000 --rounds 8 --output-dir build/float-paired
+```
+
+Регрессионный driver принимает `--suite actor-float-query`. Его существующие наборы и входные аргументы сохранены. Полная сборка production модулей из итерации 0001 соответствует текущим исходникам `src`, которые после опыта совпадают с принятой базой. Полное исполнение GAME тика и прохождение кампании в итерации 0002 не выполнялись.

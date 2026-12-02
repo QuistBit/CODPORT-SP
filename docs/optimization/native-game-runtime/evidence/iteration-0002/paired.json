@@ -1,0 +1,1695 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "mode": "paired",
+  "started_utc": "2026-12-02T16:11:56.053426+00:00",
+  "source_sha": "8c2ea859ea9e81c3e2bc09ca3ba0355c13fcd454",
+  "source_status": "M docs/optimization/native-game-runtime/AUTOMATION.md\n M docs/optimization/native-game-runtime/EXPERIMENTS.md\n M docs/optimization/native-game-runtime/HANDOFF.md\n M docs/optimization/native-game-runtime/STATE.md\n M docs/optimization/native-game-runtime/TASKS.md\n M src/game/gsc_host/g_cod1_actor_float.inc\n M tools/tests/run_native_game_runtime.py\n?? docs/optimization/native-game-runtime/evidence/iteration-0002/\n?? tools/tests/actor_float_query_test.c\n?? tools/tests/benchmark_actor_float_query.py\n?? tools/tests/run_actor_float_query_test.py",
+  "tracked_source_diff_sha256": "29768d35aa73bf5a5ed882a612cc54228b1814cec24e1c5362c47f1214045ae7",
+  "tracked_source_diff_scope": "tracked changes under src and tools/tests",
+  "measurement_driver": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_native_game_runtime.py",
+    "sha256": "7ba1e6f52682d17295d3036b0761979d80af978d55848e8de2eac0c2f3954187"
+  },
+  "orchestrator_sha256": "b4231060605876e9443ad06af9dc04f2837d42803139735580835fe3363638c4",
+  "binaries": {
+    "control": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\control-timing-verified\\actor-float-query.exe",
+      "sha256": "1919d0930dd1fd4adac2b30f7be3f23d3e14691b23c0b4f54085b99c931f722d"
+    },
+    "candidate": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-timing\\actor-float-query.exe",
+      "sha256": "26a3c95a5741e5c60938b41bae1115a3e6a59b7c7ebe360d5a1938cf0086737c"
+    }
+  },
+  "environment": {
+    "os": "Windows-2025Server-10.0.26100-SP0",
+    "cpu": "Intel64 Family 15 Model 6 Stepping 1, GenuineIntel",
+    "logical_cpu_count": 4,
+    "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]"
+  },
+  "iterations": 20000,
+  "rounds": 8,
+  "rows": [
+    1,
+    32,
+    36
+  ],
+  "measurement_scope": "entire direct child process, including initialization, hot fixture loop and validation",
+  "limitations": [
+    "These samples do not execute a complete GAME server tick.",
+    "Wall time can include VPS scheduling delays without process CPU work.",
+    "Process CPU counters may quantize short samples."
+  ],
+  "runs": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\control-timing-verified\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.6947469000006095,
+      "user_cpu_seconds": 0.640625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.671875,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4870144,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-01-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-01-control.stderr.log",
+      "rows": 1,
+      "round": 1,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-timing\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.7246892000548542,
+      "user_cpu_seconds": 0.703125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.71875,
+      "peak_working_set_bytes": 8998912,
+      "peak_pagefile_bytes": 4874240,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-01-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-01-candidate.stderr.log",
+      "rows": 1,
+      "round": 1,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-timing\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.7101352999452502,
+      "user_cpu_seconds": 0.65625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.6875,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4861952,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-02-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-02-candidate.stderr.log",
+      "rows": 1,
+      "round": 2,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\control-timing-verified\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.6727880999678746,
+      "user_cpu_seconds": 0.640625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.65625,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4861952,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-02-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-02-control.stderr.log",
+      "rows": 1,
+      "round": 2,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\control-timing-verified\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.8592335999710485,
+      "user_cpu_seconds": 0.828125,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 0.828125,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4861952,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-03-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-03-control.stderr.log",
+      "rows": 1,
+      "round": 3,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-timing\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.6874097000109032,
+      "user_cpu_seconds": 0.640625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.671875,
+      "peak_working_set_bytes": 9007104,
+      "peak_pagefile_bytes": 4866048,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-03-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-03-candidate.stderr.log",
+      "rows": 1,
+      "round": 3,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-timing\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.754250600002706,
+      "user_cpu_seconds": 0.71875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.75,
+      "peak_working_set_bytes": 8998912,
+      "peak_pagefile_bytes": 4866048,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-04-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-04-candidate.stderr.log",
+      "rows": 1,
+      "round": 4,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\control-timing-verified\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.6817701000254601,
+      "user_cpu_seconds": 0.65625,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 0.65625,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4866048,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-04-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-04-control.stderr.log",
+      "rows": 1,
+      "round": 4,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\control-timing-verified\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.7145604999968782,
+      "user_cpu_seconds": 0.65625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.671875,
+      "peak_working_set_bytes": 8998912,
+      "peak_pagefile_bytes": 4874240,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-05-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-05-control.stderr.log",
+      "rows": 1,
+      "round": 5,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-timing\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.7219357999274507,
+      "user_cpu_seconds": 0.671875,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.6875,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4866048,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-05-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-05-candidate.stderr.log",
+      "rows": 1,
+      "round": 5,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-timing\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.7128294000867754,
+      "user_cpu_seconds": 0.671875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.703125,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4866048,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-06-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-06-candidate.stderr.log",
+      "rows": 1,
+      "round": 6,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\control-timing-verified\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.6749621999915689,
+      "user_cpu_seconds": 0.625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.65625,
+      "peak_working_set_bytes": 8998912,
+      "peak_pagefile_bytes": 4878336,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-06-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-06-control.stderr.log",
+      "rows": 1,
+      "round": 6,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\control-timing-verified\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.7313412999501452,
+      "user_cpu_seconds": 0.703125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.734375,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4870144,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-07-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-07-control.stderr.log",
+      "rows": 1,
+      "round": 7,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-timing\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.7571643000701442,
+      "user_cpu_seconds": 0.65625,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 0.71875,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4866048,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-07-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-07-candidate.stderr.log",
+      "rows": 1,
+      "round": 7,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-timing\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.6775072000455111,
+      "user_cpu_seconds": 0.65625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.671875,
+      "peak_working_set_bytes": 8998912,
+      "peak_pagefile_bytes": 4874240,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-08-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-08-candidate.stderr.log",
+      "rows": 1,
+      "round": 8,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\control-timing-verified\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "1"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 0.7472942000022158,
+      "user_cpu_seconds": 0.6875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.71875,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4870144,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-08-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-1-round-08-control.stderr.log",
+      "rows": 1,
+      "round": 8,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\control-timing-verified\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.176810499979183,
+      "user_cpu_seconds": 1.15625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.171875,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4874240,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-01-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-01-control.stderr.log",
+      "rows": 32,
+      "round": 1,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-timing\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.207245400059037,
+      "user_cpu_seconds": 1.1875,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.203125,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4866048,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-01-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-01-candidate.stderr.log",
+      "rows": 32,
+      "round": 1,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-timing\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.166999000008218,
+      "user_cpu_seconds": 1.140625,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.15625,
+      "peak_working_set_bytes": 8990720,
+      "peak_pagefile_bytes": 4866048,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-02-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-02-candidate.stderr.log",
+      "rows": 32,
+      "round": 2,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\control-timing-verified\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.13813300000038,
+      "user_cpu_seconds": 1.09375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.125,
+      "peak_working_set_bytes": 9007104,
+      "peak_pagefile_bytes": 4874240,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-02-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-02-control.stderr.log",
+      "rows": 32,
+      "round": 2,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\control-timing-verified\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.2263264999492094,
+      "user_cpu_seconds": 1.203125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.21875,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4866048,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-03-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-03-control.stderr.log",
+      "rows": 32,
+      "round": 3,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-timing\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.2582613000413403,
+      "user_cpu_seconds": 1.1875,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 1.234375,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4861952,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-03-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-03-candidate.stderr.log",
+      "rows": 32,
+      "round": 3,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-timing\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.220834399922751,
+      "user_cpu_seconds": 1.171875,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.1875,
+      "peak_working_set_bytes": 8998912,
+      "peak_pagefile_bytes": 4866048,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-04-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-04-candidate.stderr.log",
+      "rows": 32,
+      "round": 4,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\control-timing-verified\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.242205600021407,
+      "user_cpu_seconds": 1.109375,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 1.171875,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4866048,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-04-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-04-control.stderr.log",
+      "rows": 32,
+      "round": 4,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\control-timing-verified\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.235053800046444,
+      "user_cpu_seconds": 1.203125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.234375,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4870144,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-05-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-05-control.stderr.log",
+      "rows": 32,
+      "round": 5,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-timing\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.2178654000163078,
+      "user_cpu_seconds": 1.15625,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 1.203125,
+      "peak_working_set_bytes": 8994816,
+      "peak_pagefile_bytes": 4861952,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-05-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-05-candidate.stderr.log",
+      "rows": 32,
+      "round": 5,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-timing\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.242407500045374,
+      "user_cpu_seconds": 1.1875,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.203125,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4866048,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-06-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-06-candidate.stderr.log",
+      "rows": 32,
+      "round": 6,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\control-timing-verified\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.2447710999986157,
+      "user_cpu_seconds": 1.21875,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.234375,
+      "peak_working_set_bytes": 8998912,
+      "peak_pagefile_bytes": 4874240,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-06-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-06-control.stderr.log",
+      "rows": 32,
+      "round": 6,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\control-timing-verified\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.2326160999946296,
+      "user_cpu_seconds": 1.15625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.1875,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4866048,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-07-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-07-control.stderr.log",
+      "rows": 32,
+      "round": 7,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-timing\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.235122499987483,
+      "user_cpu_seconds": 1.21875,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.234375,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4866048,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-07-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-07-candidate.stderr.log",
+      "rows": 32,
+      "round": 7,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-timing\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.1626930000493303,
+      "user_cpu_seconds": 1.109375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.140625,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4866048,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-08-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-08-candidate.stderr.log",
+      "rows": 32,
+      "round": 8,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\control-timing-verified\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "32"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.1673843000316992,
+      "user_cpu_seconds": 1.09375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.125,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4866048,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-08-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-32-round-08-control.stderr.log",
+      "rows": 32,
+      "round": 8,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\control-timing-verified\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "36"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.3022867999970913,
+      "user_cpu_seconds": 1.265625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.296875,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4870144,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-01-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-01-control.stderr.log",
+      "rows": 36,
+      "round": 1,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-timing\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "36"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.2960289000766352,
+      "user_cpu_seconds": 1.203125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.21875,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4861952,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-01-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-01-candidate.stderr.log",
+      "rows": 36,
+      "round": 1,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-timing\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "36"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.3354787999996915,
+      "user_cpu_seconds": 1.28125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.3125,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4866048,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-02-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-02-candidate.stderr.log",
+      "rows": 36,
+      "round": 2,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\control-timing-verified\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "36"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.2918727999785915,
+      "user_cpu_seconds": 1.203125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.234375,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4874240,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-02-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-02-control.stderr.log",
+      "rows": 36,
+      "round": 2,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\control-timing-verified\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "36"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.2509488000068814,
+      "user_cpu_seconds": 1.21875,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 1.21875,
+      "peak_working_set_bytes": 8998912,
+      "peak_pagefile_bytes": 4874240,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-03-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-03-control.stderr.log",
+      "rows": 36,
+      "round": 3,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-timing\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "36"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.210763500072062,
+      "user_cpu_seconds": 1.171875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.203125,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4870144,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-03-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-03-candidate.stderr.log",
+      "rows": 36,
+      "round": 3,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-timing\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "36"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.2140540000982583,
+      "user_cpu_seconds": 1.1875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.21875,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4857856,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-04-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-04-candidate.stderr.log",
+      "rows": 36,
+      "round": 4,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\control-timing-verified\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "36"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.2082981000421569,
+      "user_cpu_seconds": 1.140625,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 1.1875,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4874240,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-04-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-04-control.stderr.log",
+      "rows": 36,
+      "round": 4,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\control-timing-verified\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "36"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.2896668000612408,
+      "user_cpu_seconds": 1.234375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.265625,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4870144,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-05-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-05-control.stderr.log",
+      "rows": 36,
+      "round": 5,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-timing\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "36"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.3409514999948442,
+      "user_cpu_seconds": 1.25,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.28125,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4874240,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-05-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-05-candidate.stderr.log",
+      "rows": 36,
+      "round": 5,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-timing\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "36"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.4686483000405133,
+      "user_cpu_seconds": 1.34375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 1.375,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4866048,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-06-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-06-candidate.stderr.log",
+      "rows": 36,
+      "round": 6,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\control-timing-verified\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "36"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.4403864000923932,
+      "user_cpu_seconds": 1.328125,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 1.375,
+      "peak_working_set_bytes": 8998912,
+      "peak_pagefile_bytes": 4870144,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-06-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-06-control.stderr.log",
+      "rows": 36,
+      "round": 6,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\control-timing-verified\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "36"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.2918119999812916,
+      "user_cpu_seconds": 1.25,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.265625,
+      "peak_working_set_bytes": 8998912,
+      "peak_pagefile_bytes": 4866048,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-07-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-07-control.stderr.log",
+      "rows": 36,
+      "round": 7,
+      "variant": "control",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-timing\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "36"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.3142739000031725,
+      "user_cpu_seconds": 1.234375,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 1.25,
+      "peak_working_set_bytes": 9007104,
+      "peak_pagefile_bytes": 4874240,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-07-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-07-candidate.stderr.log",
+      "rows": 36,
+      "round": 7,
+      "variant": "candidate",
+      "order": [
+        "control",
+        "candidate"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\candidate-timing\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "36"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.2485125999664888,
+      "user_cpu_seconds": 1.21875,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 1.21875,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4866048,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-08-candidate.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-08-candidate.stderr.log",
+      "rows": 36,
+      "round": 8,
+      "variant": "candidate",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\control-timing-verified\\actor-float-query.exe",
+        "benchmark",
+        "20000",
+        "36"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired",
+      "exit_code": 0,
+      "wall_seconds": 1.238528999965638,
+      "user_cpu_seconds": 1.234375,
+      "kernel_cpu_seconds": 0.0,
+      "cpu_seconds": 1.234375,
+      "peak_working_set_bytes": 9003008,
+      "peak_pagefile_bytes": 4878336,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-08-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0002\\paired\\rows-36-round-08-control.stderr.log",
+      "rows": 36,
+      "round": 8,
+      "variant": "control",
+      "order": [
+        "candidate",
+        "control"
+      ]
+    }
+  ],
+  "pairs": [
+    {
+      "rows": 1,
+      "round": 1,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.046875,
+        "wall_seconds": 0.029942300054244697,
+        "peak_working_set_bytes": -4096,
+        "peak_pagefile_bytes": 4096
+      },
+      "cpu_percent_change": 6.976744186046512
+    },
+    {
+      "rows": 1,
+      "round": 2,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.03125,
+        "wall_seconds": 0.03734719997737557,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 0
+      },
+      "cpu_percent_change": 4.761904761904762
+    },
+    {
+      "rows": 1,
+      "round": 3,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.15625,
+        "wall_seconds": -0.17182389996014535,
+        "peak_working_set_bytes": 4096,
+        "peak_pagefile_bytes": 4096
+      },
+      "cpu_percent_change": -18.867924528301888
+    },
+    {
+      "rows": 1,
+      "round": 4,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.09375,
+        "wall_seconds": 0.07248049997724593,
+        "peak_working_set_bytes": -4096,
+        "peak_pagefile_bytes": 0
+      },
+      "cpu_percent_change": 14.285714285714286
+    },
+    {
+      "rows": 1,
+      "round": 5,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.015625,
+        "wall_seconds": 0.00737529993057251,
+        "peak_working_set_bytes": 4096,
+        "peak_pagefile_bytes": -8192
+      },
+      "cpu_percent_change": 2.3255813953488373
+    },
+    {
+      "rows": 1,
+      "round": 6,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.046875,
+        "wall_seconds": 0.0378672000952065,
+        "peak_working_set_bytes": 4096,
+        "peak_pagefile_bytes": -12288
+      },
+      "cpu_percent_change": 7.142857142857143
+    },
+    {
+      "rows": 1,
+      "round": 7,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.015625,
+        "wall_seconds": 0.02582300011999905,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": -4096
+      },
+      "cpu_percent_change": -2.127659574468085
+    },
+    {
+      "rows": 1,
+      "round": 8,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.046875,
+        "wall_seconds": -0.06978699995670468,
+        "peak_working_set_bytes": -4096,
+        "peak_pagefile_bytes": 4096
+      },
+      "cpu_percent_change": -6.521739130434782
+    },
+    {
+      "rows": 32,
+      "round": 1,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.03125,
+        "wall_seconds": 0.030434900079853833,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": -8192
+      },
+      "cpu_percent_change": 2.6666666666666665
+    },
+    {
+      "rows": 32,
+      "round": 2,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.03125,
+        "wall_seconds": 0.02886600000783801,
+        "peak_working_set_bytes": -16384,
+        "peak_pagefile_bytes": -8192
+      },
+      "cpu_percent_change": 2.7777777777777777
+    },
+    {
+      "rows": 32,
+      "round": 3,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.015625,
+        "wall_seconds": 0.0319348000921309,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": -4096
+      },
+      "cpu_percent_change": 1.2820512820512822
+    },
+    {
+      "rows": 32,
+      "round": 4,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.015625,
+        "wall_seconds": -0.021371200098656118,
+        "peak_working_set_bytes": -4096,
+        "peak_pagefile_bytes": 0
+      },
+      "cpu_percent_change": 1.3333333333333333
+    },
+    {
+      "rows": 32,
+      "round": 5,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.03125,
+        "wall_seconds": -0.01718840003013611,
+        "peak_working_set_bytes": -8192,
+        "peak_pagefile_bytes": -8192
+      },
+      "cpu_percent_change": -2.5316455696202533
+    },
+    {
+      "rows": 32,
+      "round": 6,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.03125,
+        "wall_seconds": -0.0023635999532416463,
+        "peak_working_set_bytes": 4096,
+        "peak_pagefile_bytes": -8192
+      },
+      "cpu_percent_change": -2.5316455696202533
+    },
+    {
+      "rows": 32,
+      "round": 7,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.046875,
+        "wall_seconds": 0.002506399992853403,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 0
+      },
+      "cpu_percent_change": 3.9473684210526314
+    },
+    {
+      "rows": 32,
+      "round": 8,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.015625,
+        "wall_seconds": -0.004691299982368946,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 0
+      },
+      "cpu_percent_change": 1.3888888888888888
+    },
+    {
+      "rows": 36,
+      "round": 1,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.078125,
+        "wall_seconds": -0.006257899920456111,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": -8192
+      },
+      "cpu_percent_change": -6.024096385542169
+    },
+    {
+      "rows": 36,
+      "round": 2,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.078125,
+        "wall_seconds": 0.043606000021100044,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": -8192
+      },
+      "cpu_percent_change": 6.329113924050633
+    },
+    {
+      "rows": 36,
+      "round": 3,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.015625,
+        "wall_seconds": -0.04018529993481934,
+        "peak_working_set_bytes": 4096,
+        "peak_pagefile_bytes": -4096
+      },
+      "cpu_percent_change": -1.2820512820512822
+    },
+    {
+      "rows": 36,
+      "round": 4,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.03125,
+        "wall_seconds": 0.005755900056101382,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": -16384
+      },
+      "cpu_percent_change": 2.6315789473684212
+    },
+    {
+      "rows": 36,
+      "round": 5,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.015625,
+        "wall_seconds": 0.051284699933603406,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": 4096
+      },
+      "cpu_percent_change": 1.2345679012345678
+    },
+    {
+      "rows": 36,
+      "round": 6,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": 0.0,
+        "wall_seconds": 0.028261899948120117,
+        "peak_working_set_bytes": 4096,
+        "peak_pagefile_bytes": -4096
+      },
+      "cpu_percent_change": 0.0
+    },
+    {
+      "rows": 36,
+      "round": 7,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.015625,
+        "wall_seconds": 0.022461900021880865,
+        "peak_working_set_bytes": 8192,
+        "peak_pagefile_bytes": 8192
+      },
+      "cpu_percent_change": -1.2345679012345678
+    },
+    {
+      "rows": 36,
+      "round": 8,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "candidate_minus_control": {
+        "cpu_seconds": -0.015625,
+        "wall_seconds": 0.009983600000850856,
+        "peak_working_set_bytes": 0,
+        "peak_pagefile_bytes": -12288
+      },
+      "cpu_percent_change": -1.2658227848101267
+    }
+  ],
+  "finished_utc": "2026-12-02T16:12:48.771304+00:00",
+  "summary": {
+    "1": {
+      "control": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 0.671875,
+          "wall_seconds": 0.7046536999987438,
+          "peak_working_set_bytes": 9003008.0,
+          "peak_pagefile_bytes": 4870144.0
+        }
+      },
+      "candidate": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 0.6953125,
+          "wall_seconds": 0.7173826000071131,
+          "peak_working_set_bytes": 9003008.0,
+          "peak_pagefile_bytes": 4866048.0
+        }
+      },
+      "completed_pairs": 8,
+      "median_candidate_minus_control": {
+        "cpu_seconds": 0.0234375,
+        "wall_seconds": 0.027882650087121874,
+        "peak_working_set_bytes": 0.0,
+        "peak_pagefile_bytes": 0.0
+      },
+      "median_cpu_percent_change": 3.5437430786267994
+    },
+    "32": {
+      "control": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 1.1796875,
+          "wall_seconds": 1.2294712999719195,
+          "peak_working_set_bytes": 9003008.0,
+          "peak_pagefile_bytes": 4868096.0
+        }
+      },
+      "candidate": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 1.203125,
+          "wall_seconds": 1.2193498999695294,
+          "peak_working_set_bytes": 9003008.0,
+          "peak_pagefile_bytes": 4866048.0
+        }
+      },
+      "completed_pairs": 8,
+      "median_candidate_minus_control": {
+        "cpu_seconds": 0.015625,
+        "wall_seconds": 7.14000198058784e-05,
+        "peak_working_set_bytes": 0.0,
+        "peak_pagefile_bytes": -6144.0
+      },
+      "median_cpu_percent_change": 1.3611111111111112
+    },
+    "36": {
+      "control": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 1.25,
+          "wall_seconds": 1.2907394000212662,
+          "peak_working_set_bytes": 9003008.0,
+          "peak_pagefile_bytes": 4872192.0
+        }
+      },
+      "candidate": {
+        "samples": 8,
+        "medians": {
+          "cpu_seconds": 1.234375,
+          "wall_seconds": 1.3051514000399038,
+          "peak_working_set_bytes": 9003008.0,
+          "peak_pagefile_bytes": 4866048.0
+        }
+      },
+      "completed_pairs": 8,
+      "median_candidate_minus_control": {
+        "cpu_seconds": -0.0078125,
+        "wall_seconds": 0.01622275001136586,
+        "peak_working_set_bytes": 0.0,
+        "peak_pagefile_bytes": -6144.0
+      },
+      "median_cpu_percent_change": -0.6172839506172839
+    }
+  }
+}
