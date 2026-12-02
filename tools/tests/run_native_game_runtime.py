@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 GSC = ROOT / "src/game/cod1_gsc"
 SUITES = ("gsc-compare", "gsc-value", "gsc-storage", "gsc-frame",
           "xanim-clock", "xanim-pose", "actor-float-query", "actor-eye-query",
-          "dobj-bone-query", "actor-bone-provider", "actor-face-owner")
+          "dobj-bone-query", "actor-bone-provider", "actor-face-owner", "actor-controller-storage")
 
 
 class MemoryCounters(ctypes.Structure):
@@ -103,6 +103,13 @@ def windows_api():
 
 
 def sources_for(suite):
+    if suite == "actor-controller-storage":
+        return [ROOT / path for path in (
+            "tools/tests/actor_controller_storage_test.c", "tools/tests/run_actor_controller_storage_test.py",
+            "tools/tests/actor_float_query_test.c", "tools/tests/run_actor_float_query_test.py",
+            "tools/tests/run_actor_eye_query_test.py", "src/game/gsc_host/g_cod1_entity_host.c",
+            "src/game/gsc_host/g_cod1_actor_scripted_controller.inc",
+            "src/game/gsc_host/g_cod1_actor_notify_names.inc")]
     if suite == "actor-face-owner":
         return [ROOT / path for path in (
             "tools/tests/actor_face_owner_test.c", "tools/tests/run_actor_face_owner_test.py",
@@ -183,6 +190,9 @@ def run_suites(options, compiler, report, api):
             command = build_command(directory)
         elif suite == "actor-face-owner":
             from run_actor_face_owner_test import build_command
+            command = build_command(directory)
+        elif suite == "actor-controller-storage":
+            from run_actor_controller_storage_test import build_command
             command = build_command(directory)
         else:
             command = [compiler, "/nologo", "/std:c11", "/O2", "/Gy", "/fp:precise",

@@ -236,3 +236,36 @@ python tools/tests/run_actor_face_owner_test.py --build-dir build/face-owner-rep
 python tools/tests/run_actor_face_owner_test.py --build-dir build/face-owner-time-repeat --timing
 python tools/tests/benchmark_actor_face_owner.py --binary build/face-owner-time-repeat/actor-face-owner.exe --output-dir build/face-owner-baseline-repeat --iterations 500000 --rounds 8 --actors 1 --actors 32
 ```
+
+## Итерация 0007 — StorageProtected/ControllerPrivate baseline
+
+E0009 PASS по ограниченной baseline-приёмке на версии `7e5fa254e92968ddcc2039cd4b213be454cddb7d`. Исполняются фактический StorageProtected wrapper, ControllerPrivate и GenericNamesPrivate с full capacity 2078 и реальными types. Остальные nested leaves, включая AnimationPrivate, контролируются. Полные storage/resource chain и GAME лежат за текущим scope. [Карта](evidence/iteration-0007/controller-storage-boundaries.md)
+
+Канонические четыре раунда по 195 cases, quiet и MSVC x86 ASan прошли. С прежней regression получены 12 suites и 52 центральных функциональных процесса. Actual scripted_resources prefix включён до FaceFrame. Размеры operation/expected/faceFrame/generic/nodes/names/notify составляют 68384/84720/66304/184/66496/141304/58208 байт. [Компонент](evidence/iteration-0007/storage-components.json) · [Quiet/ASan](evidence/iteration-0007/standalone-checks.json)
+
+Финальная серия использует 32000000 запросов классификации адреса на процесс и восемь повторов каждого empty/occupied × wrapper/controller workload. Всего 32 процесса и 1024000000 queries. Количество запросов увеличено перед финальной серией для уменьшения относительного влияния CPU quantization. Timing counters/poison выключены, компиляции завершены до замера. [Выборки и команды](evidence/iteration-0007/baseline.json)
+
+| State | Mode | Медиана CPU процесса, с | Медиана wall процесса, с | CPU нс/query | Медиана peak working set, байт |
+|---|---|---|---|---|---|
+| empty | wrapper | 2,546875 | 2,6326584 | 79,58984375 | 5054464 |
+| empty | controller | 0,796875 | 0,82515845 | 24,90234375 | 5056512 |
+| occupied | wrapper | 2,8125 | 2,94153485 | 87,890625 | 5435392 |
+| occupied | controller | 1,2265625 | 1,270173 | 38,330078125 | 5431296 |
+
+CPU и wall относятся ко всему процессу, включая инициализацию и проверку. Wall включает scheduling VPS, CPU counter имеет конечный шаг. Нормализация на query сохраняет эти составляющие. Медианы peak pagefile лежат в пределах 5316608–5320704 байт. Это исходная серия одной реализации, ns/query не определяет ускорение GAME либо стоимость полного тика.
+
+Четыре counted-процесса по десять queries прошли invariants. Included production overlap calls на direct query — 12/15 для empty/occupied, wrapper добавляет десять и даёт 22/25. Direct Animation leaf вызывается один раз, wrapper использует 22 controlled leaf calls. NamesPrivate — 0/1, full capacity 2078, включая tail при nameCount 0, защищена. Full-production source counts 13/16 включают дополнительный animation overlap, заменённый leaf. [Счётчики](evidence/iteration-0007/counts.json)
+
+Эти counters учитывают address-range predicates. Logical range-extent sum 449804 описывает длины адресных диапазонов, физическое чтение payload и копирование этим числом не устанавливаются. Expected может заимствовать опубликованное дерево, stage/payload изменяемы. Predicate не вызывает callbacks, Scope/Current authority и lifetimes сохраняют отдельные обязанности.
+
+Финальный driver прошёл отрицательный protocol check с ожидаемым отказом и сохранённым failed report. CLI и child согласованы по реальному максимуму 100000000 queries. Manifest содержит восемь dependency records, 12 binary entries и timing linkage, сохранены 105 raw logs. Production diff пустой, src-tree соответствует сборке и архиву итерации 0003. [Protocol](evidence/iteration-0007/protocol-failure-check.json) · [Manifest](evidence/iteration-0007/input-manifest.json) · [Logs](evidence/iteration-0007/component-logs.json)
+
+В MSVC x86 environment для воспроизведения использовать новые каталоги.
+
+```powershell
+python tools/tests/run_actor_controller_storage_test.py --build-dir build/controller-storage-repeat
+python tools/tests/run_actor_controller_storage_test.py --build-dir build/controller-storage-time-repeat --timing
+python tools/tests/benchmark_actor_controller_storage.py --binary build/controller-storage-time-repeat/actor-controller-storage.exe --output-dir build/controller-storage-baseline-repeat --iterations 32000000 --rounds 8
+```
+
+Следующий scope — actual TurretStoragePrivate→GenericPrivate→clip/resource ranges, packed/split banks и empty/occupied owners. Прочие leaves остаются явно контролируемыми, полная private chain требует отдельного подтверждения.
