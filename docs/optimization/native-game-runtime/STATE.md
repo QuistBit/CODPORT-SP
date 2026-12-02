@@ -6,33 +6,29 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `0d9776522aef0bc9b3c65344792e0e3ed02aef1c` |
-| Итерация | `0009` |
-| Этап | P0, bounded real-resource ENGINE/GAME invocation завершён |
-| Текущая подзадача | NGR-0004 DONE для GRAPH, E0011 PASS_BOUNDED_GRAPH, NGR-0005 pose BLOCKED |
-| Проверки текущего опыта | Реальный ENGINE/GAME graph publication PASS, continuation refused, семь protocol cases PASS и реальный watchdog PASS |
-| Производственное состояние | Принятая версия `0d97765`, существующая сборка src-tree `71dd23a5739b0fa92ab70769e419c9c3cc7c20d4` |
+| Последний принятый коммит до итерации | `ad2b52c11b9af227a3e5efd0517ae11d27f92065` |
+| Итерация | `0010` |
+| Этап | P6, original-resource integration завершена |
+| Текущая подзадача | NGR-0604 DONE, E0012 ACCEPTED_INTEGRATION |
+| Проверки текущего опыта | 80 positive native runs, восемь negative checks, strict dependency provenance и cleanup шести private directories PASS |
+| Производственное состояние | Принятая версия `ad2b52c`, существующая сборка src-tree `71dd23a5739b0fa92ab70769e419c9c3cc7c20d4` |
 | Автоматизация | `codport-sp-game`, активна каждые 30 минут в этом чате |
 
 Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
 
 **Текущая работа**
 
-E0011 принят только для bounded GRAPH на реальных ENGINE/GAME и оригинальных Steam ресурсах. Окончательный запуск `graph-accepted` завершился с exit 0 и `GRAPH_PUBLISHED_CONTINUATION_REFUSED`. Опубликованы receipt 1, nodes 199, links 2234, BeginRefs 20, до continue target_status 2. Продолжение отказало в `maps/_load` на строке 51 с `state field/script receiver requires an entity or level`, конкретный operand не установлен. Session не started, после continue graph check отсутствует, frame-smoothing receipt `opened=0`. Полный активный тик не подтверждён, settling GAME_RUN_FRAME при startup этим счётчиком не исключаются. [Результат](evidence/iteration-0009/graph-probe.json) · [Фактические логи](evidence/iteration-0009/engine-logs.json)
+E0012 принят как интеграция existing original-resource witness/group suites в central driver через явный `--main`. Report schema 2 сохраняет 13 default suites без assets и выбирает 15 при Main. Фактические witness/provider markers, resource identity и прежние bitwise/phase checks прошли. Выполнены 64 native runs на 15 suites в четырёх раундах, 14 на прежних 13 suites без assets и два resource runs под Python `-O`. Итого 80 positive native runs, два preparation `--names` отдельно. [Итог](evidence/iteration-0010/validation-summary.json) · [Central report](evidence/iteration-0010/components.json)
+
+Восемь negative checks PASS, включая actual native exit0 synthetic-only без witness marker, corrupt resource SHA refusal под `-O` и отсутствующий compiler dependency manifest. Все шесть private input directories удалены, failed reports/logs сохранены. Retained provenance содержит 32 compiled binary records, 20 emitted dependency manifests, из них шесть resource, 26 generator manifests и 126 raw log pairs. Обязательный read-only `verify_native_game_resource_manifest.py` проверяет compiler provenance отдельно от functional acceptance. [Protocol и cleanup](evidence/iteration-0010/protocol-checks.json) · [Dependency gate](evidence/iteration-0010/resource-dependency-checks.json) · [Manifest](evidence/iteration-0010/input-manifest.json)
 
 E0007 сохраняет решение REJECTED и восстановленный production. Повтор подхода требует новых значимых доказательств. История и выборки доступны в [решении](evidence/iteration-0005/decision.json) и [журнале опытов](EXPERIMENTS.md).
 
-Следующий точный шаг — P6/NGR-0604, интегрировать уже принятые original-resource witness/group suites в `tools/tests/run_native_game_runtime.py` через явный `--main`. Использовать существующие runners, изолированные outputs, exact binary/resource hashes и logs. Приёмка требует полного central report и явного отказа при missing assets. Коммерческие resource bytes не публиковать. Это автоматизация проверок итерации 0008, без повторного исследования. После продолжить P1/NGR-0104 outer native owner/provider chain. E0007 не повторять. Pose probe NGR-0005 BLOCKED, отсутствует требуемый `scripts/gsc_tests/r236_turret_pose_probe.gsc`. [План интеграции](evidence/iteration-0009/next-regression-integration.md) · [Границы запуска](evidence/iteration-0009/headless-probe-boundaries.md) · [Передача](HANDOFF.md)
+Следующий точный шаг — P1/NGR-0104, actual `ActorFaceTagRead/Resource` под принятыми Current/Fence с original Foley composition, четыре models, восемь model/parts, 104 bones и TAG_EYE 77. Проверить cold/cache-hit и owner/generation/input/resource/map-reset mutations после FS open/read/close, отказ без stale publication/leak и корректный retry после unwind. Production C1AD14_Create/cache сохраняется, неисполненные clock/Session readiness явно задать fixtures. Затем separate counted/quiet baseline, без production-кандидата до lifetime/reentry proof. [Точный план](evidence/iteration-0010/next-face-resource-replay.md)
 
-Сохранены два exploratory graph-процесса и два процесса окончательного runner, accepted graph и watchdog. Семь protocol checks прошли. Реальный watchdog 1 с завершил и reap собственный child, итоговый exit 1, WolfSP после проверки отсутствует. Final graph CPU 76,46875 с и wall 78,2119586 с охватывают startup, ресурсы, constructors, отказ continue и shutdown. Это не время тика и не performance-сравнение. Production diff пустой, полная сборка переиспользована. [Protocol](evidence/iteration-0009/protocol-checks.json) · [Provenance](evidence/iteration-0009/input-manifest.json)
+Итерация 0009 приняла E0011 только для bounded GRAPH, receipt 1, nodes 199, links 2234, BeginRefs 20 и pre-continue target_status 2. Продолжение отказало в maps/_load на строке 51, конкретный operand не установлен. Session не started, post-check отсутствует, frame-smoothing receipt `opened=0` не исключает startup settling GAME_RUN_FRAME. Семь protocol cases и реальный watchdog PASS. Полный активный тик не подтверждён. [Результат](evidence/iteration-0009/graph-probe.json) · [Protocol](evidence/iteration-0009/protocol-checks.json) · [Provenance](evidence/iteration-0009/input-manifest.json)
 
 Предыдущая итерация 0008 приняла E0010 с 1595 cases, quiet/ASan, 13 suites, geometry-stratified baseline и original-resource validation. Эти результаты и ограничения сохраняются отдельно. [Компонент](evidence/iteration-0008/resource-components.json) · [Baseline](evidence/iteration-0008/baseline.json) · [Original resources](evidence/iteration-0008/original-resources.json)
-
-Предыдущая итерация 0007 приняла E0009 с 195 cases, quiet/ASan, 12 suites и 32 baseline-процессами. Её адресные range checks и counters имеют ограниченный scope. [Компонент](evidence/iteration-0007/storage-components.json) · [Baseline](evidence/iteration-0007/baseline.json) · [Карта](evidence/iteration-0007/controller-storage-boundaries.md)
-
-Предыдущая итерация 0006 приняла конечный FACE Current/Fence baseline E0008 с 168 cases, quiet/ASan, 11 suites и 32 baseline-процессами. Его scope и результаты сохраняются отдельно. [Компонент](evidence/iteration-0006/face-components.json) · [Baseline](evidence/iteration-0006/baseline.json) · [Карта границ](evidence/iteration-0006/face-owner-boundaries.md)
-
-Предыдущая итерация 0005 сохранила расширенные 384 cases, quiet/ASan, gated paired tool и отклонённый E0007. Её функциональные процессы, 96 performance-процессов и 48384000 queries документированы отдельно. [Проверки предыдущего этапа](evidence/iteration-0005/components-candidate.json) · [Quiet/ASan](evidence/iteration-0005/standalone-checks.json) · [Парные данные](evidence/iteration-0005/paired.json)
 
 **Принятые результаты и сборка**
 
@@ -48,6 +44,6 @@ E0004 проверял реальные GETEYE adapters при явно отме
 
 Полный campaign headless остаётся BLOCKED по server startup/player lifecycle. Обычный campaign owner отклоняет dedicated, продолжение startup ожидает локального игрока. Bounded GRAPH публикация подтверждена отдельно от отказавшего продолжения и полного campaign. Pose probe BLOCKED по отсутствующему r236 script. Доступность оригинальных ресурсов учитывается отдельно от этих blockers.
 
-Итерация 0008 опубликована в `0d9776522aef0bc9b3c65344792e0e3ed02aef1c`. Итерация 0009 завершена ограниченной приёмкой E0011, SHA публикации определяется вершиной Git собственной ветки. Принятая сборка и provenance предыдущего этапа сохранены. Текущий manifest содержит SHA-256 16 PK3 и четырёх выбранных entries без коммерческих ресурсных байтов. [Manifest](evidence/iteration-0009/input-manifest.json)
+Итерация 0009 опубликована в `ad2b52c11b9af227a3e5efd0517ae11d27f92065`. Итерация 0010 завершила E0012/NGR-0604. Production diff пустой, numeric C sources не менялись, полная GAME сборка src-tree 71dd23 переиспользована. Нового ASan не запускали, original ASan E0010 сохраняется отдельно. Direct-child CPU/wall/memory — функциональные diagnostics, новая performance-оценка и полный GAME acceptance отсутствуют. SHA публикации определяется вершиной Git собственной ветки.
 
 Публикуемый SHA определяется по Git после отправки собственной ветки. Для публикации доступен GitHub connector с `force:false` и `expected_sha`, проверкой идентичности дерева, fetch и soft sync.

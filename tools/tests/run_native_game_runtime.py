@@ -7,6 +7,7 @@ Measurements apply to the selected production component harnesses.
 """
 
 import argparse
+from contextlib import ExitStack
 import ctypes
 from ctypes import wintypes
 from datetime import datetime, timezone
@@ -20,6 +21,8 @@ import struct
 import subprocess
 import sys
 import time
+
+from native_game_resource_suites import RESOURCE_SUITES
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -47,14 +50,15 @@ def sha256(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def measure(command, directory, label, api):
+def measure(command, directory, label, api, *, cwd=None):
     """Keep a query handle open until final process accounting is collected."""
     kernel, psapi = api
+    cwd = directory if cwd is None else cwd
     stdout = directory / (label + ".stdout.log")
     stderr = directory / (label + ".stderr.log")
     with stdout.open("xb") as out, stderr.open("xb") as err:
         start = time.perf_counter()
-        process = subprocess.Popen(command, cwd=directory, stdout=out, stderr=err)
+        process = subprocess.Popen(command, cwd=cwd, stdout=out, stderr=err)
         handle = kernel.OpenProcess(0x0400 | 0x0010, False, process.pid)
         try:
             if not handle:
@@ -80,7 +84,7 @@ def measure(command, directory, label, api):
         return ((value.dwHighDateTime << 32) | value.dwLowDateTime) / 10_000_000
 
     user, system = seconds(user_time), seconds(kernel_time)
-    return {"command": command, "cwd": str(directory), "exit_code": exit_code,
+    return {"command": command, "cwd": str(cwd), "log_directory": str(directory), "exit_code": exit_code,
             "wall_seconds": wall, "user_cpu_seconds": user,
             "kernel_cpu_seconds": system, "cpu_seconds": user + system,
             "peak_working_set_bytes": memory.PeakWorkingSetSize,
@@ -104,6 +108,9 @@ def windows_api():
 
 
 def sources_for(suite):
+    if suite in RESOURCE_SUITES:
+        name = "dobj_bone_query_test.c" if suite == "dobj-bone-witness" else "dobj_group_provider_test.c"
+        return [ROOT / "tools/tests" / name]
     if suite == "actor-resource-storage":
         return [ROOT / path for path in (
             "tools/tests/actor_resource_storage_test.c", "tools/tests/run_actor_resource_storage_test.py",
@@ -180,7 +187,7 @@ def git_output(*arguments):
 
 
 def run_suites(options, compiler, report, api):
-    selected = options.suite or SUITES
+    selected = options.suite or (*SUITES, *(RESOURCE_SUITES if options.main else ()))
     executables = {}
     for suite in selected:
         directory = options.build_dir / suite
@@ -210,7 +217,7 @@ def run_suites(options, compiler, report, api):
                        "/D_CRT_SECURE_NO_WARNINGS", "/I" + str(ROOT / "src/qcommon"),
                        *map(str, sources), "/Fe:" + str(executable),
                        "/link", "/OPT:REF", "/STACK:8388608"]
-            if suite == "dobj-bone-query":
+            if suite == "dobj-bone-query" or suite in RESOURCE_SUITES:
                 command[command.index("/link"):command.index("/link")] = [
                     "/sourceDependencies", str(directory / "dobj-bone-includes.json")]
         build = measure(command, directory, "compile", api)
@@ -224,6 +231,18 @@ def run_suites(options, compiler, report, api):
                                    "sources": [{"path": str(path.relative_to(ROOT)),
                                                 "sha256": sha256(path)} for path in sources]})
         executables[suite] = executable
+    with ExitStack() as resources:
+        run_compiled_suites(options, report, api, selected, executables, resources)
+
+
+def run_compiled_suites(options, report, api, selected, executables, resources):
+    from native_game_resource_suites import prepare_resources, verify_output
+    prepared = {}
+    for suite in selected:
+        if suite in RESOURCE_SUITES:
+            executable = executables[suite]
+            prepared[suite] = resources.enter_context(prepare_resources(
+                suite, options.main, executable, executable.parent, report, measure, api))
     for suite in selected:
         executable = executables[suite]
         directory = executable.parent
@@ -233,12 +252,19 @@ def run_suites(options, compiler, report, api):
                 backends = (None,)
             for backend in backends:
                 label = f"run-{round_index + 1:02d}" + ("-" + backend if backend else "")
-                run = measure([str(executable), *([backend] if backend else [])],
-                              directory, label, api)
+                arguments = prepared[suite]["arguments"] if suite in prepared else ([backend] if backend else [])
+                run = measure([str(executable), *arguments], directory, label, api,
+                              cwd=prepared[suite]["cwd"] if suite in prepared else directory)
                 run.update(suite=suite, phase="run", round=round_index + 1, backend=backend)
                 report["steps"].append(run)
                 if run["exit_code"]:
                     raise RuntimeError(f"Regression failed for {suite}; see {run['stderr']}")
+                if suite in prepared:
+                    try:
+                        run["acceptance"] = verify_output(suite, Path(run["stdout"]).read_text(encoding="utf-8"))
+                    except Exception as error:
+                        run["acceptance"] = {"passed": False, "error": str(error)}
+                        raise
         print(f"PASS {suite}", flush=True)
 
 
@@ -249,13 +275,22 @@ def main():
     parser.add_argument("--output", type=Path, help="JSON report path; default BUILD_DIR/report.json")
     parser.add_argument("--rounds", type=int, default=4,
                         help="positive repetitions per component; alternate GSC pair order")
-    parser.add_argument("--suite", action="append", choices=SUITES,
-                        help="select a component; repeat to select several (default all)")
+    parser.add_argument("--main", type=Path, help="original Main with PK3; adds two resource suites to the default set")
+    parser.add_argument("--suite", action="append", choices=SUITES + RESOURCE_SUITES,
+                        help="select a component; repeat to select several (default 13, or 15 with --main)")
     options = parser.parse_args()
     if options.rounds < 1:
         parser.error("--rounds must be positive")
     if options.suite and len(set(options.suite)) != len(options.suite):
         parser.error("--suite entries must be distinct")
+    if options.suite and any(suite in RESOURCE_SUITES for suite in options.suite) and options.main is None:
+        parser.error("original-resource suites require explicit --main")
+    if options.main is not None:
+        from native_game_resource_suites import validate_main
+        try:
+            options.main = validate_main(options.main)
+        except ValueError as error:
+            parser.error(str(error))
     if os.name != "nt" or os.environ.get("VSCMD_ARG_TGT_ARCH") != "x86":
         parser.error("use an MSVC x86 developer environment on Windows")
     compiler = shutil.which("cl")
@@ -269,9 +304,13 @@ def main():
     if options.build_dir.exists() and (not options.build_dir.is_dir() or any(options.build_dir.iterdir())):
         parser.error("--build-dir must be new or empty; existing files are kept")
     options.output = (options.output or options.build_dir / "report.json").resolve()
+    if options.main is not None:
+        installation = options.main.parent if options.main.name.lower() == "main" else options.main
+        if any(path == installation or path.is_relative_to(installation) for path in (options.build_dir, options.output)):
+            parser.error("build/output paths must stay outside the original game installation")
     if options.output.exists():
         parser.error("--output already exists; choose a new report path")
-    report = {"schema_version": 1, "status": "running",
+    report = {"schema_version": 2, "status": "running",
               "started_utc": datetime.now(timezone.utc).isoformat(),
               "source_sha": git_output("rev-parse", "HEAD"),
               "source_status": git_output("status", "--porcelain"),
@@ -279,12 +318,14 @@ def main():
                   git_bytes("diff", "--binary", "HEAD", "--", "src", "tools/tests")).hexdigest(),
               "source_diff_scope": "tracked changes under src and tools/tests",
               "driver_sha256": sha256(Path(__file__)),
+              "resource_helper_sha256": sha256(Path(__file__).with_name("native_game_resource_suites.py")),
+              "main": str(options.main) if options.main else None,
               "environment": {"os": platform.platform(), "cpu": platform.processor(),
                               "logical_cpu_count": os.cpu_count(), "python": sys.version,
                               "compiler": compiler, "target": "x86",
                               "msvc_version": os.environ.get("VCToolsVersion"),
                               "windows_sdk": os.environ.get("WindowsSDKVersion")},
-              "rounds": options.rounds, "steps": [], "binaries": [],
+              "rounds": options.rounds, "steps": [], "binaries": [], "resource_inputs": [],
               "measurement_scope": "direct child process, including initialization and all checks",
               "limitations": ["Component runs do not execute a complete GAME server tick.",
                               "Compiler/linker descendants are excluded from compile CPU accounting.",

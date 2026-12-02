@@ -1,0 +1,217 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "case": "missing-main",
+      "expected_exit": 2,
+      "observed_exit": 2,
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_native_game_runtime.py",
+        "--suite",
+        "dobj-bone-witness",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0010\\missing-main"
+      ],
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "f4de6e221d501413910e7fefe799fe1f4ed3cd5609a97ef0e9f1928307791cbc"
+    },
+    {
+      "case": "nonexistent-main",
+      "expected_exit": 2,
+      "observed_exit": 2,
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_native_game_runtime.py",
+        "--main",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0010\\no-such-main",
+        "--suite",
+        "dobj-group-provider",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0010\\nonexistent-main"
+      ],
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "bfce9c7077cf88afe9c548ed00f4230436052fb59ced22ad02b59e58baf26035"
+    },
+    {
+      "case": "empty-main",
+      "expected_exit": 2,
+      "observed_exit": 2,
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_native_game_runtime.py",
+        "--main",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0010\\empty-main",
+        "--suite",
+        "dobj-bone-witness",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0010\\empty-main-output"
+      ],
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "bfce9c7077cf88afe9c548ed00f4230436052fb59ced22ad02b59e58baf26035"
+    },
+    {
+      "case": "protected-build",
+      "expected_exit": 2,
+      "observed_exit": 2,
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_native_game_runtime.py",
+        "--main",
+        "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main",
+        "--build-dir",
+        "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\native-runtime-forbidden-test-output"
+      ],
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "61756448903ea83927e9d56938787f4383f838f2ff0955ef4a3254da1af4342c"
+    },
+    {
+      "case": "protected-output",
+      "expected_exit": 2,
+      "observed_exit": 2,
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_native_game_runtime.py",
+        "--main",
+        "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0010\\protected-output",
+        "--output",
+        "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\native-runtime-forbidden-test-report.json"
+      ],
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "61756448903ea83927e9d56938787f4383f838f2ff0955ef4a3254da1af4342c"
+    },
+    {
+      "case": "corrupt-resource",
+      "expected_exit": 1,
+      "observed_exit": 1,
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "-O",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_native_game_runtime.py",
+        "--main",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0010\\corrupt-main",
+        "--suite",
+        "dobj-bone-witness",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0010\\corrupt-resource",
+        "--rounds",
+        "1",
+        "--output",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0010\\corrupt-resource.json"
+      ],
+      "stdout_sha256": "b70c8f2c39e7a94288ddb470d36f5a9e353f1db30f5ac51890e70bd620796411",
+      "stderr_sha256": "f57a2cf5f8551a2d434adb639056dfff11a3e8e5eeacf7e0c46eb655ba4ec06f"
+    },
+    {
+      "case": "marker-negative",
+      "expected_exit": 1,
+      "observed_exit": 1,
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0010\\marker-negative.py",
+        "--main",
+        "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main",
+        "--suite",
+        "dobj-bone-witness",
+        "--rounds",
+        "1",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0010\\marker-negative",
+        "--output",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0010\\marker-negative.json"
+      ],
+      "stdout_sha256": "6125769c142e8dcb711b21a422597cd34dddc066f60c77331bf40dd3917df3d1",
+      "stderr_sha256": "fb85e4a8c1792a50a5ff0034a4c05b350f8c38c237a9dd11245a70733cd818f1"
+    },
+    {
+      "case": "missing-dependency",
+      "expected_exit": 1,
+      "observed_exit": 1,
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\verify_native_game_resource_manifest.py",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0010\\missing-dependency-report.json"
+      ],
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "60d3708533e344bb090d891f1d2cc6c4437434f876563879eb7f9cc5da513ee9"
+    }
+  ],
+  "temporary_asset_cleanup": [
+    {
+      "report": "components",
+      "suite": "dobj-bone-witness",
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-resources-duxcgr75",
+      "removed": true,
+      "resource_count": 8,
+      "status": "completed"
+    },
+    {
+      "report": "components",
+      "suite": "dobj-group-provider",
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-resources-uluk30ys",
+      "removed": true,
+      "resource_count": 92,
+      "status": "completed"
+    },
+    {
+      "report": "optimized-python",
+      "suite": "dobj-bone-witness",
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-resources-cx4zqx55",
+      "removed": true,
+      "resource_count": 8,
+      "status": "completed"
+    },
+    {
+      "report": "optimized-python",
+      "suite": "dobj-group-provider",
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-resources-q80i_z2i",
+      "removed": true,
+      "resource_count": 92,
+      "status": "completed"
+    },
+    {
+      "report": "corrupt-resource",
+      "suite": "dobj-bone-witness",
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-resources-nucxpley",
+      "removed": true,
+      "resource_count": 0,
+      "status": "failed"
+    },
+    {
+      "report": "marker-negative",
+      "suite": "dobj-bone-witness",
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-resources-vntc7lqb",
+      "removed": true,
+      "resource_count": 8,
+      "status": "failed"
+    }
+  ],
+  "optimized_python": "both positive resource suites and corrupt-resource refusal passed with -O",
+  "native_exit0_marker_rejection": {
+    "command": [
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0010\\marker-negative\\dobj-bone-witness\\dobj-bone-witness.exe"
+    ],
+    "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-resources-vntc7lqb",
+    "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0010\\marker-negative\\dobj-bone-witness",
+    "exit_code": 0,
+    "wall_seconds": 0.05865819996688515,
+    "user_cpu_seconds": 0.046875,
+    "kernel_cpu_seconds": 0.0,
+    "cpu_seconds": 0.046875,
+    "peak_working_set_bytes": 5722112,
+    "peak_pagefile_bytes": 1552384,
+    "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0010\\marker-negative\\dobj-bone-witness\\run-01.stdout.log",
+    "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0010\\marker-negative\\dobj-bone-witness\\run-01.stderr.log",
+    "suite": "dobj-bone-witness",
+    "phase": "run",
+    "round": 1,
+    "backend": null,
+    "acceptance": {
+      "passed": false,
+      "error": "Missing or mismatched genuine Training DObj witness result"
+    }
+  },
+  "commercial_resources_published": false
+}

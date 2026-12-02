@@ -333,3 +333,28 @@ GetProcessTimes разделяет user/kernel CPU, accepted graph содерж�
 Семь protocol cases PASS проверяют receipt classification при exit0-only, gate refusal, незавершённых командах, nonzero process, watchdog, точном continuation refusal и неподтверждённом continuation. Реальный watchdog отдельно подтвердил termination/reap собственного child. Приёмка E0011 ограничена ранним graph publication, full campaign и полный tick остаются BLOCKED отдельной lifecycle границей, pose route — отсутствующим r236 script. [Protocol](evidence/iteration-0009/protocol-checks.json) · [Статическая карта](evidence/iteration-0009/headless-probe-boundaries.md)
 
 Точные команды, profile/config text, binary/config/runner hashes и 16 PK3 SHA-256 с четырьмя selected-entry hashes сохранены в manifest и receipt. Коммерческие resource bytes не публикуются. Следующий шаг P6/NGR-0604 подключает уже принятые original-resource witness/group suites к central driver через явный `--main`, с изолированными outputs, exact hashes/logs и полным report либо явным missing-assets refusal. После автоматизации существующих проверок продолжить NGR-0104 outer native owner/provider chain.
+
+## Итерация 0010 — Original-resource suites в central driver
+
+E0012 ACCEPTED_INTEGRATION на версии `ad2b52c11b9af227a3e5efd0517ae11d27f92065`, принятая production src-tree `71dd23a5739b0fa92ab70769e419c9c3cc7c20d4`. NGR-0604 включил existing witness/group suites через явный `--main`, с private temporary data, retained commands/EXE/dependency/resource hashes и logs. Schema 2 различает default 13 и resource 15 suites. Новый performance-кандидат отсутствует. [Принятая граница](evidence/iteration-0010/resource-regression-boundaries.md)
+
+Измеряемая область — прямой функциональный child после extraction/compile, отдельные CPU user/kernel, wall, peak working set/pagefile. Setup внутри C входит в child. Extraction/compile и стоимость временной подготовки в эту область не входят. Короткие functional runs не задают полный активный SV тик, performance baseline кандидата или сравнение ревизий.
+
+| Проверка | Suites | Раунды | Positive native runs | Результат |
+|---|---|---|---|---|
+| Central с Main | 15 | 4 | 64 | PASS |
+| Прежний default без assets | 13 | 1 | 14 | PASS |
+| Resource suites под Python -O | 2 | 1 | 2 | PASS |
+
+Итого 80 positive native runs, два preparation `--names` отдельно. Exact witness/provider markers и прежние bitwise/phase checks прошли. Восемь negative checks PASS включают actual synthetic-only exit0 без witness marker, corrupt-resource SHA refusal под `-O` и отсутствующий compiler dependency manifest. Шесть private directories фактически удалены, retained logs и metadata сохранены. [CPU/wall/memory каждого resource child и итог](evidence/iteration-0010/validation-summary.json) · [Protocol](evidence/iteration-0010/protocol-checks.json)
+
+Provenance содержит 32 compiled binary records, 20 emitted dependency manifests, шесть resource, 26 generator manifests и 126 raw log pairs. Обязательный read-only verifier проверяет compiler provenance отдельно от functional status. Шесть resource builds прошли strict Source/Includes/hash linkage. Missing-dependency negative подтверждает, что central passed не заменяет publication gate. [Dependency checks](evidence/iteration-0010/resource-dependency-checks.json) · [Manifest](evidence/iteration-0010/input-manifest.json) · [Логи](evidence/iteration-0010/component-logs.json)
+
+Повтор интеграционной проверки и отдельного provenance gate выполняется следующими командами из корня репозитория. Подлинные resource bytes остаются во временном private cwd.
+
+```powershell
+python tools/tests/run_native_game_runtime.py --main "C:\Program Files (x86)\Steam\steamapps\common\Call of Duty\Main" --rounds 4 --build-dir build/native-game-runtime/resource-repeat --output build/native-game-runtime/resource-repeat/report.json
+python tools/tests/verify_native_game_resource_manifest.py build/native-game-runtime/resource-repeat/report.json
+```
+
+Production diff пустой, полная GAME сборка src-tree 71dd23 переиспользована. Новый ASan не запускали, original ASan E0010 остаётся отдельным результатом. Следующий P1 scope — actual ActorFaceTagRead/Resource под Current/Fence с original Foley inputs и FS mutation/unwind, затем отдельный counted/quiet baseline. [Следующий план](evidence/iteration-0010/next-face-resource-replay.md)
