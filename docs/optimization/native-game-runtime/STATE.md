@@ -6,16 +6,28 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `6b1260f143ccb06b11f480124fbde7e5b94a4ed9` |
-| Итерация | `0036`, E0038 принята server actor-module canonicalization |
-| Этап | P0/P1/P3/P6, general server actor-module case correction |
-| Текущая подзадача | E0038 / NGR-0117B3 DONE в bounded scope; общий B2 TESTING и NGR-0117/B IN_PROGRESS, далее B4 |
-| Сделано | 5 private GAME files: canonical module key + exact raw hook classname/serial; 4 component configs, full 4 module build и actual ENGINE advancement PASS |
-| Незавершённое | General preflight magicbullet/randomfloat, full E0035 ASan graph/equivalence, complete hook lifetime/gameplay и warm/full GAME остаются открыты |
-| Производственное состояние | Src-tree 5bb7b8df, пять private GAME files; four-module build-v2 PASS; архив запланирован post-publication, receipt пока не объявлен созданным |
+| Последний принятый коммит до итерации | `7263dd1a79c7f2c479b833f9df597d49f2be6ecb` |
+| Итерация | `0037`, E0039 bounded native-preflight localization завершена |
+| Этап | P0/P1/P6, typed native-site и capability localization |
+| Текущая подзадача | E0039 / NGR-0117B4A DONE в bounded scope; B4 и NGR-0117/B IN_PROGRESS, далее B4B и B4C |
+| Сделано | Plain/ASan actual compiler builds, 64 authored cases и 4 whole-original diagnostics; typed owners и numeric/missing-native domains разделены |
+| Незавершённое | Original binary32 getter/FP projection, magicbullet host semantics, full E0035 ASan graph/equivalence и warm/full GAME остаются открыты |
+| Производственное состояние | Src-tree 5bb7b8df неизменён; E0038 four-module build и post-publication package проверены, нового build/archive нет |
 | Автоматизация | `codport-sp-game` ACTIVE после явного возобновления пользователем, API подтверждён, период 30 минут |
 
 Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Итог E0039 — завершена bounded native-preflight localization**
+
+`ACCEPTED_BOUNDED_NATIVE_CAPABILITY_LOCALIZATION`, NGR-0117B4A DONE в ограниченном scope; общий B4 и NGR-0117/B остаются IN_PROGRESS. Actual GSC compiler/typed audit разделил две причины general preflight refusal. В `animscripts/combat.gsc` подтверждён owner `RechamberThread`, randomfloat line 350 с literal 0.2; существующий общий factory имеет draw-capable route, но exact-dyadic numeric domain не допускает этот literal. В `maps/burnville.gsc` подтверждён `temp_bullet`, magicbullet line 563; restored native descriptor/host отсутствует. Это typed-site records отдельных compiled modules, а не новый runtime ENGINE ModuleID или повтор прежнего general Session отказа. [Source boundary](evidence/iteration-0037/source-boundary.md) · [Компоненты](evidence/iteration-0037/component-summary.json)
+
+Plain и ASan builds/runs PASS: 8 compiler TUs, 2 links, по 32 authored cases и 2 unchanged whole-original module diagnostics, всего 64 authored и 4 stock diagnostics. Partial graph link failures на lines 9/13 сохранены как диагностические границы; stock closure/startup не принят. Cross-config semantic records совпали после исключения только build ID/config. Protocol 186 typed refusals, 4 exact local generated-header/manifest tamper/restores и 2 native CLI exit 2 PASS. Runtime execution, RNG draws и GAME runs — 0. [Протокол](evidence/iteration-0037/protocol-summary.json) · [Validation](evidence/iteration-0037/validation-summary.json)
+
+Статический census всех 16 PK3 даёт 901 GSC members/809 effective archive keys и 319 randomfloat/7 magicbullet lexical candidates после overrides. Это не bindings, runtime frequency или выбранная campaign closure. Retail GAME name/function table и два bounded instruction-range decodes сохранены отдельно; indirect getter identity, полная magicbullet semantics и FP equivalence ими не доказаны. Оригинальные payloads/GSC не публикуются, два private contexts очищены. [Original metadata](evidence/iteration-0037/original-native-metadata.json) · [Граница](evidence/iteration-0037/original-native-boundary.md)
+
+Production src-tree `5bb7b8dfe6028421ce9cb716b87eb7c968baf131` неизменён. E0038 package SourceSHA `7263dd1a79c7f2c479b833f9df597d49f2be6ecb`, 8 files/3574935 B, SHA256 `e803345d1e172b9ea68c99fb3ed132f927139427e95cc2a724a6d701556a08e7`, CRC/source/module hashes проверены. Нового four-module build/archive, performance comparison или speed claim нет. E0035 full ASan graph/equivalence, full startup/campaign и полный активный тик остаются непринятыми; 50 мс / 20 Гц сохранены. [Prior-build receipt](evidence/iteration-0037/prior-build-receipt.json)
+
+Collector и независимый readback PASS: 71 raw file / 3370657 restored bytes в одном compressed container; 15 opaque artifacts сохранены только по hash. Приёмка относится к bounded compiler/site diagnostics и provenance, не к runtime behavior. [Решение](evidence/iteration-0037/decision.json) · [Raw index](evidence/iteration-0037/packed/raw-index.json) · [Независимая сверка](evidence/iteration-0037/independent-final-readback.json)
 
 **Итог E0038 — принята server actor-module canonicalization**
 
@@ -201,7 +213,7 @@ Control и candidate benchmark прошли по 6 процессов, резу�
 
 **Следующий точный шаг**
 
-Перед B4 проверить `outputs/CODPORT-SP-native-game-runtime-E0038-windows-x86.json`; если receipt отсутствует, завершить post-publication packaging уже принятого commit и проверить ZIP/source/module hashes, затем продолжать исследование. NGR-0117B4: source-localize exact module/expression/capability для Training randomfloat, line350 и нового Burnville magicbullet, line563; проверить original native semantics и фактическую selected capability domain. Maps/burnville.gsc54680 B/SHA91bdabbb… — unique static hit/inference, не runtime module-ID receipt. Не изменять original GSC, не отключать preflight и не повторять blind flag sets. [Новый blocker](evidence/iteration-0036/engine-boundary.md)
+NGR-0117B4B TODO — доказать original finite binary32 getter/conversion и FP projection contract для общего randomfloat, отдельно от текущего exact-dyadic lane. Сопоставить типы/arity, signed zero, finite extremes и выбранные x87 precision/rounding с final binary32, сохранив shared RNG intent, один committed draw и lifetime/refusal guards. NGR-0117B4C TODO — установить original magicbullet getter/weapon/vector/trace/damage/event contract до реального host. B4A bounded localization DONE, общий B4 IN_PROGRESS. Не выбирать широкий turret/map bundle, не отключать preflight, не менять original GSC и не выдавать compiler diagnostics за runtime execution. [Source scope](evidence/iteration-0037/source-boundary.md) · [Retail/stock boundary](evidence/iteration-0037/original-native-boundary.md)
 
 
 **Сборка и передача**

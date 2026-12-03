@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source_metadata": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0037\\original-native-metadata.json",
+    "bytes": 617909,
+    "sha256": "b825fc6ac94f9db542bf50b784f6bb4ef6136e46356a918d62cf3b727cb02ea9"
+  },
+  "files": [
+    {
+      "file": {
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\gamex86.dll",
+        "bytes": 737280,
+        "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+      },
+      "actual_sections_checked": 4,
+      "name_tuple_witnesses": [
+        {
+          "name": "magicbullet",
+          "tuple_count": 1,
+          "semantic_implementation_claim": false
+        },
+        {
+          "name": "randomfloat",
+          "tuple_count": 1,
+          "semantic_implementation_claim": false
+        }
+      ],
+      "bounded_range_identities": [
+        {
+          "native": "randomfloat",
+          "requested_range": [
+            "0x20034a80",
+            "0x20034ae0"
+          ],
+          "raw_range_sha256": "df268c3a7f93a6015246382f9fa3966c18ded94cd84ff997adb6c832e34c9388",
+          "scratch_disassembly_hash_only": true
+        },
+        {
+          "native": "magicbullet",
+          "requested_range": [
+            "0x20032090",
+            "0x20032130"
+          ],
+          "raw_range_sha256": "7a1f6accf7c1af8d85eadcfce28a2d9f9b904bbdc6867483164f188e0a1f754c",
+          "scratch_disassembly_hash_only": true
+        }
+      ]
+    },
+    {
+      "file": {
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\CoDSP.exe",
+        "bytes": 610816,
+        "sha256": "af73842df4612ac8ea0163d0d65def6f1052733d1765ec1a4c093c4cf771d79b"
+      },
+      "actual_sections_checked": 2,
+      "name_tuple_witnesses": [],
+      "bounded_range_identities": []
+    }
+  ],
+  "original_text_or_binary_payload_written": false,
+  "native_or_disassembler_jobs_invoked": 0,
+  "instructions_redecoded_by_this_auditor": false,
+  "full_native_semantics_claim": false,
+  "script": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0037\\verify_original_binary.py",
+    "bytes": 4122,
+    "sha256": "36a2a480acec59508d4a1c11ada91bc7d962123db718da691b684863cc4781ec"
+  }
+}

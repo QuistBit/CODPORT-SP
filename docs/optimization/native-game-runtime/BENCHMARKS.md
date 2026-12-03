@@ -1174,3 +1174,14 @@ Private history ABI growth 131072 B и local Phase context growth 256 B — sour
 Collector-v2 и независимая metadata сверка PASS: 539 raw files/8974543 restored bytes в 3 compressed containers; 2208 opaque hash-only artifacts в 6 inventory parts. Все 4 private stock contexts очищены. Engine logs119 lines/empty stdout+stderr reviewed, 3 exact logs approved как port diagnostics/metadata без original payload. Collector-v1 отверг лишь Windows8.3/long-name spelling; исходник/failed receipt сохранены, native0/containers0. Native-filesystem ancestor identity/resolved-path proof прошёл для4contexts/12members. Candidate-v1 normalization-only отвергнут source review до native jobs; v2 добавляет exact raw classname/captured serial. [Raw index](evidence/iteration-0036/packed-v2/raw-index.json) · [Audit](evidence/iteration-0036/independent-final-readback.json)
 
 Нового speed/FPS/2ms/full-game claim нет. [Решение](evidence/iteration-0036/decision.json) · [Validation](evidence/iteration-0036/validation-summary.json) · [Протокол](evidence/iteration-0036/acceptance.md) · [Методика](evidence/iteration-0036/README.md)
+
+## Итерация 0037 — native-preflight diagnostic, без performance experiment
+
+Production src-tree 5bb7 неизменён. Plain/ASan builds включили 8 compiler TUs и 2 links; functional children дали 64 authored cases и 4 unchanged whole-original diagnostics. Это actual compiler/link/typed-site work, без runtime/draw/GAME execution, production candidate или timing hypothesis. Cross-config equality проверяет semantics и не превращает конфигурации в performance A/B. [Компоненты](evidence/iteration-0037/component-summary.json) · [Протокол](evidence/iteration-0037/acceptance.md)
+
+| Functional child | CPU, с | Wall, с | Peak working set, B | Peak pagefile, B |
+|---|---:|---:|---:|---:|
+| Plain | 0.078125 | 0.10901750007178634 | 8171520 | 4767744 |
+| ASan | 0.25 | 0.29899889999069273 | 33300480 | 311574528 |
+
+Это single-process bookkeeping, включающий запуск, authored checks, whole-original compile/audit diagnostics и cleanup. Эти два наблюдения не оценивают ASan overhead, numeric projection, native handler cost, полный SV тик или ускорение. 186 typed/4 exact input restores/2 CLI protocol checks и cleanup 2 contexts прошли отдельно. Whole-original partial-link refusals 9/13 и отсутствие runtime execution сохранены явно. Нового four-module build/archive нет; применима verified E0038 сборка с source 5bb7. [Validation](evidence/iteration-0037/validation-summary.json) · [Prior-build receipt](evidence/iteration-0037/prior-build-receipt.json)
