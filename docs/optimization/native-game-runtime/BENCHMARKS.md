@@ -807,3 +807,48 @@ Strict collector:36 binary records,84 compiler dependencies,73 generators,240 ra
 Архив `CODPORT-SP-native-game-runtime-E0023-windows-x86.zip` root создаёт после публикации с фактическим SOURCE_SHA, module hashes, config, +set и manual gameplay checks, без коммерческих ресурсов. На момент этой записи создание архива не подтверждается. SHA архива и source/archive receipt фиксируются в outputs JSON/report вне Git. Следующий запуск сначала восстанавливает packaging при отсутствии receipt, затем продолжает NGR-0201. [Воспроизводимые команды и модули](evidence/iteration-0021/README.md)
 
 Следующий NGR-0201 TODO — bounded native-on, warmed same-tick Look YAW_LIMITS→ActorLookApply→existing Core dense2078 baseline. Нужен новый exact ActorLookApply replay на actual Look arithmetic/header, с independently verified dense branch,64-byte Look oracle, неизменными 2078 node/notify/name cells, callback/refusal/reset/revision/lease и cleanup. Clone/pool/allocation/copy/dense validation/import costs считаются отдельно до CPU/wall/memory repetitions. Простой whitelist ActorLookApply не предлагается: нынешний Apply пишет live64-byte lookCells до final fence и может нарушить rollback. Look cost ещё не измерена, SETANIM dense numbers не являются прогнозом. P2 patch в E0023 не выполнялся. [Следующий bounded scope](evidence/iteration-0021/exact-current-boundaries.md)
+
+
+## Итерация 0022 — State-only Look YAW_LIMITS baseline
+
+E0024 принят как **ACCEPTED_COMPONENT_BASELINE**. Итерация 0022/NGR-0201, parent `01b285ac34c17784d1d95193b9196d63ff87a5ad`, production src-tree `eae7fc69f713d46159eed88441b5c9c26d36d975` не изменён. Исполняются actual GenericTransaction/Core, ActorLookApply и whole MSVC-x86 Look kernel на полных GAME layouts и original ATR2078/5 clips. Native-on, unmounted, warm same-tick YAW_LIMITS с ready0 действительно достигает dense branch, без forced native-off. Это baseline одной revision, не production candidate и не speed claim. [Решение](evidence/iteration-0022/decision.json) · [Критерии](evidence/iteration-0022/acceptance.md) · [Source boundaries](evidence/iteration-0022/look-limits-boundaries.md)
+
+24 cases прошли canonical4/CPU-quiet1/MSVC x86 ASan1 с пустым stderr. Tiny benchmark N128 проверен для 1/32 owners в каждой из 3configurations. Direct C1AL14_Limits проверен при четырёх caller rounding modes с masked exceptions, literal Look64, count0, точным x87 control word и MXCSR, включая sticky flag. Это **только direct kernel FP proof**. Outer Look admission, весь transaction под всеми FP modes и x87 status/register-stack equivalence не приняты.
+
+Happy-state oracle проверяет все 2078 numeric nodes побитово, полный notify object, все 2078 логических name cells через ActorGenericName, initialized owned prefix и остальное record/Actor/Sentient/Entity состояние. Unowned name capacity tail не сравнивается и не обнуляется как output. Имеются non-empty name/notify sentinels. Восемь fault types на callback1/2 сохраняют source-faithful order: callback1 revision bump может быть принят, lease/map mutations выявляются на final fence. Reset законно уничтожает live tree, выдуманный rollback внешнего reset не требуется. Cleanup stages/command pointers/owned triples проверены. [Final components](evidence/iteration-0022/components.json)
+
+Первый pilot N20000 дал CPU0,796875/1,046875 с для 1/32 owners. Он сохранён как CALIBRATION_TOO_SHORT и не входит в formal verdict. Новый fixed N50000 прошёл отдельную calibration: CPU1,828125/3,125 с. Formal12 последовательных children,6samples каждой cell, всего 600000 operations. Порядок 1/32 owners чередуется, собственные тяжёлые jobs завершены до timing.
+
+GetProcessTimes user+kernel CPU, отдельные wall/peakWS/pagefile относятся ко всему child. Входят parsing/construction/setup/prime, request formation, loop/checksum, полный final2078-state oracle, отдельный follow-up Acquire/reconciliation и cleanup. PK3 extraction выполняется до child. Это не isolated handler или clone CPU. Memory columns — максимумы process peaks, не medians и не размеры clone payload. Разные 1/32-owner workloads не являются A/B кандидата и не доказывают ускорение.
+
+| Owners | CPU median, мкс/op | Wall median, мкс/op | CPU child range, с | Max peakWS, B | Max peak pagefile, B |
+|---|---:|---:|---:|---:|---:|
+|1|40,000000|41,057941|1,9375…2,1875|10731520|16101376|
+|32|60,937500|62,533498|2,9531…3,2031|24530944|24514560|
+
+Данные и calibration — [Formal/raw data](evidence/iteration-0022/baseline.json) · [Short pilot](evidence/iteration-0022/pilot-too-short.json) · [Final calibration](evidence/iteration-0022/pilot.json)
+
+Counted companion N128 на 1/32 owners подтвердил steady native-on dense route. На accepted operation наблюдались следующие requests/calls. Allocation/copy counters учитывают только явные interposed вызовы, не compiler assignments, memset, assembly stores или весь физический memory traffic. Requested validation rows2078 — аргумент проверки, не счётчик физических чтений.
+
+| Наблюдение на accepted hot-loop operation | Значение |
+|---|---:|
+| Successful malloc / non-null free |3 /3|
+| Requested allocation bytes |17088|
+| Clone copy / pool hit / pool miss |124840 B /1 /0|
+| Explicit copy calls / requested bytes |25 /142584|
+| Dense validation calls / requested rows |1 /2078|
+| Current callbacks |2|
+| Loop imports / import rows |0 /0|
+| Journal stages / ordinary commits / specialized commits |0 /0 /0|
+
+Explicit copy breakdown: Core snapshots3/17088B, cached MG map1/200B, clone nodes/notify/initialized2-name prefix3/124840B, LookApply4/152B, whole x86 Look kernel14/304B. Сумма 25calls/142584B. Warmed pool hit не означает отсутствие Clone work и не является новым heap allocation. Три free относятся к snapshot allocations, возврат owned triple в pool не является heap free.
+
+Loop imports и journals равны 0. Core revision меняется, prewarmed sparse importedRevision остаётся старой. После loop выполняется один actual Acquire на owner:1 либо 32imports и 2078×owners rows считаются отдельно, но их CPU входит в whole child. Нельзя скрывать это follow-up как бесплатный hit или вычитать unrelated timings ради «чистой стоимости clone». [Counted receipts](evidence/iteration-0022/counts.json) · [Independent cost ledger](evidence/iteration-0022/cost-ledger.json)
+
+Central15 suites/16 runs и SETANIM193+5+3cases в 3 configs PASS. Strict collector:21 binary records,15 compiler dependency manifests,34 generators,73 raw logs,14 final private directories удалены. Ещё 1 superseded dev context удалён отдельно.102 negative protocol checks PASS. Ранний 23-case dev result superseded финальным 24-case source до timing. [Validation](evidence/iteration-0022/validation-summary.json) · [Protocol](evidence/iteration-0022/protocol.json) · [Manifest](evidence/iteration-0022/input-manifest.json) · [Superseded](evidence/iteration-0022/superseded-dev.json)
+
+E0023 archive receipt проверен: `CODPORT-SP-native-game-runtime-E0023-windows-x86.zip`, SOURCE_SHA `01b285ac34c17784d1d95193b9196d63ff87a5ad`,3578404bytes,10files, SHA-256 `25e8d7e4ad09c1bc62956fc3a334dddab9d3f12ea1892dee6051c4c62b58b1c5`. CRC и module hashes подтверждены, packaging recovery не требуется. Это предыдущая accepted сборка с тем же src-tree eae7fc69, нового module build/archive E0024 нет. [Проверенный receipt](evidence/iteration-0022/prior-build-receipt.json) · [Build reference](evidence/iteration-0022/production-build-reference.json)
+
+Следующий NGR-0202 — отдельный private64 proposal proof только для m.frame0/YAW_LIMITS, существующего native-on same-tick unmounted record. Нужна карта reads/writes/external calls и differential против exact dense baseline при ready0/1 с valid nodes, numeric/refusal/callback1/2/reset/reuse/revision-overflow/owner cases. До final fence live Look64, nodes/notify/names и revision должны оставаться прежними. Proposal защищается range/lifetime guard, после callback нельзя использовать освобождённый tree/notify или старый lease/epoch certificate. Успех публикует только 64bytes и один revision increment после всех проверок.
+
+Первый будущий candidate должен сохранить full-tree validation, MG/resource/frame guards и fallback остальных путей, а также прежний stale importedRevision и отдельный follow-up Acquire. ActorXAnimAcceptMetadata не добавляется автоматически. Наивный direct whitelist ActorLookApply остаётся отвергнутым подходом: current Apply пишет live Look64 до callback2/final fence и может нарушить rollback. Public ABI/shared kernels/client/original GSC и simulation50 мс/20 Гц не меняются. Full Look VM/Session/source broker, active Step/pose/Face/MG/notetrack находятся вне этого baseline. Production patch в E0024 не выполнялся. [Точный private64 proof scope](evidence/iteration-0022/look-limits-boundaries.md) · [Воспроизведение](evidence/iteration-0022/README.md)

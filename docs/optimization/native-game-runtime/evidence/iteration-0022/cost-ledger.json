@@ -1,0 +1,52 @@
+{
+  "scope": "explicit interposed calls/requests only; aggregate assignments and assembly stores excluded; requested validation rows are not physical reads; no CPU attribution",
+  "per_accepted_operation": {
+    "allocations": 3,
+    "allocated_bytes": 17088,
+    "frees": 3,
+    "clones": 1,
+    "clone_bytes": 124840,
+    "pool_hits": 1,
+    "pool_misses": 0,
+    "imports": 0,
+    "import_rows": 0,
+    "dense_validation_calls": 1,
+    "dense_validation_rows": 2078,
+    "callbacks": 2,
+    "transactions": 1,
+    "accepted": 1,
+    "journal_stages": 0,
+    "ordinary_commits": 0,
+    "specialized_commits": 0,
+    "copy_calls": 25,
+    "copy_bytes": 142584
+  },
+  "copy_breakdown": [
+    {
+      "region": "Core snapshots",
+      "calls": 3,
+      "bytes": 17088
+    },
+    {
+      "region": "cached MG map",
+      "calls": 1,
+      "bytes": 200
+    },
+    {
+      "region": "Clone nodes/notify/initialized2-name prefix",
+      "calls": 3,
+      "bytes": 124840
+    },
+    {
+      "region": "LookApply",
+      "calls": 4,
+      "bytes": 152
+    },
+    {
+      "region": "whole x86 Look kernel",
+      "calls": 14,
+      "bytes": 304
+    }
+  ],
+  "post_loop_reconcile": "one actual Acquire per owner; imports=owners, rows=2078*owners counted separately from loop but inside wholechildCPU"
+}

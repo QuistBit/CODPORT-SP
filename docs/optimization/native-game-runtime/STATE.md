@@ -6,16 +6,24 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `36eb7831fc845e111321b05988885ad3c3e92788` |
-| Итерация | `0021`, завершена |
-| Этап | P1/P3/P6, private ExactCurrent Scope factor |
-| Текущая подзадача | E0023 ACCEPTED, NGR-0113 DONE |
-| Сделано | Все semantic/source/callback/ASan/CPU/memory gates, полная сборка, graph smoke и profiler compatibility PASS |
-| Незавершённое | Проверка output receipt E0023 перед продолжением, NGR-0201 Look baseline TODO, полный SV тик |
-| Производственное состояние | Принят src-tree `eae7fc69f713d46159eed88441b5c9c26d36d975`, изменён только private factor в stance-vm.inc |
+| Последний принятый коммит до итерации | `01b285ac34c17784d1d95193b9196d63ff87a5ad` |
+| Итерация | `0022`, завершена |
+| Этап | P2/P6, state-only Look YAW_LIMITS baseline |
+| Текущая подзадача | E0024 ACCEPTED_COMPONENT_BASELINE, NGR-0201 DONE |
+| Сделано | Look transaction replay, semantic/ASan/source/count gates и 12 quiet процессов PASS, архив E0023 проверен |
+| Незавершённое | NGR-0202, отдельный private64 staging/lifetime/commit proof до production candidate |
+| Производственное состояние | Принят src-tree `eae7fc69f713d46159eed88441b5c9c26d36d975`, нового production candidate нет |
 | Автоматизация | `codport-sp-game`, активна каждые 30 минут в этом чате |
 
 Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Принятый результат E0024**
+
+Actual Transaction→Core→ActorLookApply и целый MSVC x86 Look arithmetic header исполняются на GAME layouts и original ATR2078. Native-on=1, warm same-tick unmounted YAW_LIMITS достигает dense Clone без forced-off. Outer LookInvokeCore/LookBegin/Fence, VM/Session, controller/source broker и frame/resource/current authority этим replay не подтверждаются. Все 24 cases прошли canonical×4, quiet×1 и ASan×1 с пустым stderr, tiny N128 проверен для 1/32 owners в трёх конфигурациях. Прямой kernel FP oracle прошёл четыре rounding modes, это отдельная проверка kernel, не outer admission. Сохранены Look64, все 2078 nodes и logical names, весь notify и initialized owned name prefix, прочее состояние и callback/refusal/reset/lease/revision guards. Неинициализированный capacity tail не объявляется семантическим output. [Итог](evidence/iteration-0022/validation-summary.json) · [Границы](evidence/iteration-0022/look-limits-boundaries.md)
+
+Формальная серия выполнила 600000 операций в 12 quiet процессах, N50000, по шесть повторов каждой cell с чередованием 1/32. Медианы whole-child CPU составили 40 и 60,9375 мкс/операцию, wall — 41,057941 и 62,533498 мкс. Минимальный CPU child — 1,9375 с. Включены setup/prime, формирование request, loop/checksum, полный final oracle, отдельный follow-up Acquire и cleanup. Это baseline одной revision, не isolated handler/clone CPU или выигрыш новой оптимизации. Pilot N20000 сохранён как слишком короткий, N50000 закреплён отдельной calibration до formal. [Критерии до timing](evidence/iteration-0022/acceptance.md) · [CPU/wall/memory/CLI](BENCHMARKS.md)
+
+Counted companion N128 на обеих cells подтвердил на операцию три allocations/free с requested 17088 B, один clone с 124840 explicit copy bytes и pool hit, 25 explicit memcpy requests/142584 B, 2078 requested validation rows и два callbacks. В loop нет node journals/imports, отдельный follow-up импортирует по 2078 rows для 1/32 owners. Счётчики не включают весь compiler traffic и не доказывают physical reads. Strict collector подтвердил 21 запись бинарников, 15 dependency manifests, 34 generator manifests, 73 raw log records, 102 negative checks и cleanup 14 final private directories. Один superseded dev context учтён отдельно. Production src-tree eae7fc69 не изменён, нового ускорения, module build или архива нет. [Counts](evidence/iteration-0022/counts.json) · [Cost formulas](evidence/iteration-0022/cost-ledger.json) · [Manifest](evidence/iteration-0022/input-manifest.json) · [README](evidence/iteration-0022/README.md)
 
 **Принятый результат E0023**
 
@@ -27,15 +35,13 @@ Control и candidate benchmark прошли по 6 процессов, резу�
 
 **Следующий точный шаг**
 
-Сначала найти E0023 source/archive receipt в outputs JSON/report. Если receipt отсутствует после аварии, восстановить packaging из проверенной E0023 сборки и фактического опубликованного Git SHA, проверить src-tree и module hashes, записать SOURCE_SHA/archive hash без догадки о будущем commit. Затем перейти к NGR-0201.
-
-NGR-0201 TODO/P2 — bounded native-on, warm, same-tick Look YAW_LIMITS baseline: actual ActorLookApply и arithmetic header поверх existing Core/ATR2078/layout/clone replay. Метод меняет Look64 при отсутствии node commands, но сегодня всё равно достигает dense Clone. Сначала подтвердить этот путь без forced native-off, проверить все2078node/notify/name bits, Look64 и остальное состояние, callback1/2 refusal/reset/lease/revision/import и cleanup. Измерить clone/pool/alloc/copy/dense rows/import отдельно, затем CPU/wall/memory на1/32owners. Простой direct whitelist запрещён до private64 staging/lifetime/rollback proof: текущий Apply может записать live state до final fence. [Точный план](evidence/iteration-0021/exact-current-boundaries.md) · [Задачи](TASKS.md)
+NGR-0202 — отдельный private64 proof для frame=0, YAW_LIMITS, existing native-on same-tick unmounted record. Сначала составить карту reads/writes/external calls и дифференциально проверить private proposal против exact dense baseline, включая ready0/1, callbacks 1/2, reset/reuse, owner/revision overflow и отказы. До final fence live Look64, nodes/notify/names и revision неизменны, успех публикует только 64 bytes и один increment. Сохранить full-tree validation, MG/resource/frame guards, прежний stale importedRevision и отдельный follow-up Acquire. Простое расширение direct whitelist и автоматический ActorXAnimAcceptMetadata не обоснованы. Нового production candidate в E0024 нет. [Точный следующий proof](evidence/iteration-0022/look-limits-boundaries.md) · [Задачи](TASKS.md)
 
 **Сборка и передача**
 
 Полная MSVC x86 сборка WolfSP/GAME/CGAME/UI PASS. Actual copied stance SHA совпадает с `d09fb0fd53082bb3981f00e89a4982f0e0f82b56865b7fd360d504d03f3390ee`, src-tree `eae7fc69f713d46159eed88441b5c9c26d36d975`. Новый bounded graph smoke сохранил receipt1/nodes199/links2234/BeginRefs20,target2 и прежний maps/_load51refusal, Session не started. Полный активный тик не принят. [Build manifest](evidence/iteration-0021/build-manifest.json) · [Graph smoke](evidence/iteration-0021/graph-smoke.json)
 
-Пакет `CODPORT-SP-native-game-runtime-E0023-windows-x86.zip` формируется после source commit с фактическим SOURCE_SHA, четырьмя module hashes, configuration/+set/manual checks, без original resources/OpenAL. Source/archive receipt и действительный hash будут в outputs JSON/report. Неизвестные commit/archive SHA здесь не задаются. Исторический E0018 archive сохранён отдельно. [Передача сборки](HANDOFF.md) · [Воспроизведение](evidence/iteration-0021/README.md)
+Пакет `CODPORT-SP-native-game-runtime-E0023-windows-x86.zip` проверен после захвата mutex. SHA256 `25e8d7e4ad09c1bc62956fc3a334dddab9d3f12ea1892dee6051c4c62b58b1c5`, размер 3578404 байт, SourceSHA `01b285ac34c17784d1d95193b9196d63ff87a5ad`, 10 файлов. CRC, module hashes и source receipt PASS, packaging recovery не требуется. Original resources/OpenAL в пакет не входят. Для неизменённого E0024 source применима эта сборка, нового архива нет. [Проверка receipt](evidence/iteration-0022/prior-build-receipt.json) · [Build reference](evidence/iteration-0022/production-build-reference.json) · [Передача](HANDOFF.md)
 
 **Сохранённые результаты и блокеры**
 

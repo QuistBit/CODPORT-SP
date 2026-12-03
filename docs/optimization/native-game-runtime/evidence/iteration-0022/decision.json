@@ -1,0 +1,53 @@
+{
+  "decision": "ACCEPTED_COMPONENT_BASELINE",
+  "production_changed": false,
+  "speed_claim": false,
+  "full_game_tick_acceptance": false,
+  "original_performance_equivalence": false,
+  "baseline_summary": [
+    {
+      "actors": 1,
+      "samples": 6,
+      "queries": 50000,
+      "median_cpu_us_per_operation": 40.0,
+      "minimum_cpu_seconds": 1.9375,
+      "maximum_cpu_seconds": 2.1875,
+      "median_wall_us_per_operation": 41.05794100090861,
+      "maximum_working_set_bytes": 10731520,
+      "maximum_pagefile_bytes": 16101376
+    },
+    {
+      "actors": 32,
+      "samples": 6,
+      "queries": 50000,
+      "median_cpu_us_per_operation": 60.9375,
+      "minimum_cpu_seconds": 2.953125,
+      "maximum_cpu_seconds": 3.203125,
+      "median_wall_us_per_operation": 62.533498000120744,
+      "maximum_working_set_bytes": 24530944,
+      "maximum_pagefile_bytes": 24514560
+    }
+  ],
+  "cost_per_operation": {
+    "allocations": 3,
+    "allocated_bytes": 17088,
+    "frees": 3,
+    "clones": 1,
+    "clone_bytes": 124840,
+    "pool_hits": 1,
+    "pool_misses": 0,
+    "imports": 0,
+    "import_rows": 0,
+    "dense_validation_calls": 1,
+    "dense_validation_rows": 2078,
+    "callbacks": 2,
+    "transactions": 1,
+    "accepted": 1,
+    "journal_stages": 0,
+    "ordinary_commits": 0,
+    "specialized_commits": 0,
+    "copy_calls": 25,
+    "copy_bytes": 142584
+  },
+  "next_gate": "separate private64 staging/writer/lifetime/final-fence/rollback/sparse-owner revision proof before any native direct candidate"
+}

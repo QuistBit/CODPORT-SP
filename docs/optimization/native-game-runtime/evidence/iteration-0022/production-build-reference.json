@@ -1,0 +1,57 @@
+{
+  "status": "passed",
+  "scope": "E0023 full4module/ZIP/source verified; current production source unchanged, no new module build/archive in E0024",
+  "source_commit": "01b285ac34c17784d1d95193b9196d63ff87a5ad",
+  "production_src_tree": "eae7fc69f713d46159eed88441b5c9c26d36d975",
+  "build_manifest": "../iteration-0021/build-manifest.json",
+  "build_manifest_sha256": "5a7bbe5811a43c5a4b5bd77bf440a64737895d62590ae87397fe3aaf96754d84",
+  "binaries": [
+    {
+      "name": "WolfSP.exe",
+      "bytes": 1985536,
+      "sha256": "5c809675ab8e6d6dcf3ac36ed83033ea0d8410249eb14547e14e3fb25348a80c"
+    },
+    {
+      "name": "qagamex86.dll",
+      "bytes": 3972608,
+      "sha256": "9fad6dbf218be5e3d5edf9c214e0fdd0e2ed8d643b2be5a4d29f22a07ba0f946"
+    },
+    {
+      "name": "cgamex86.dll",
+      "bytes": 1221632,
+      "sha256": "240f1be699adb09c23b21217940809deb031a2f6f2f7dd91021de04184d1c623"
+    },
+    {
+      "name": "uix86.dll",
+      "bytes": 318976,
+      "sha256": "1d867bb051efb16aa02f6d90cbeb4745d294789c3843f0965d82a76a77fd94d2"
+    }
+  ],
+  "configuration": [
+    {
+      "path": "tools/build_windows.ps1",
+      "sha256": "098a803f26b7bc754215b657bd53daf95084f73c08247b50d079b040a9605561"
+    },
+    {
+      "path": "tools/windows-x86.json",
+      "sha256": "cce70aeea6461902d9b1cfc9212a0f95a68071ea6f298015497bcb89142269f4"
+    },
+    {
+      "path": "tools/windows-headers.json",
+      "sha256": "3ed705f951179fd23eb590a11e7795a909a83accce653accd7ef11fb3eb22b95"
+    }
+  ],
+  "archive": {
+    "archive": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\outputs\\CODPORT-SP-native-game-runtime-E0023-windows-x86.zip",
+    "sha256": "25e8d7e4ad09c1bc62956fc3a334dddab9d3f12ea1892dee6051c4c62b58b1c5",
+    "bytes": 3578404,
+    "source_commit": "01b285ac34c17784d1d95193b9196d63ff87a5ad",
+    "production_src_tree": "eae7fc69f713d46159eed88441b5c9c26d36d975",
+    "verified_files": 10,
+    "decision": "ACCEPTED",
+    "full_game_tick_acceptance": false,
+    "package_script_sha256": "a22e804c5d65dfc749c68a2a5026abc7ffc0e3d042de168319151a07b0e490b6",
+    "build_manifest_sha256": "5a7bbe5811a43c5a4b5bd77bf440a64737895d62590ae87397fe3aaf96754d84",
+    "validation_summary_sha256": "4721017d5df9b6f154ec9277ed323770fa3255889178f659d115559b3fdfdf22"
+  }
+}

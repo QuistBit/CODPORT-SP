@@ -1,0 +1,758 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source_parent": "01b285ac34c17784d1d95193b9196d63ff87a5ad",
+  "script_sha256": "c6ec356dcd84d803240eccc73e996faeea3c37735f8d121f4760c69f8d8c7e4f",
+  "validator_sha256": "9448bdef8268acbfa0ab11a9bfd38cc8567d7cb9c4a8ad529dd9eb7db15c86df",
+  "driver_sha256": "460da3db92c17dbf599fe6a7e9115ee4f45d46935f0e3ff1578fa75835c27385",
+  "scope": "typed finite Look24/FP4/layout/native-on/2078 logical names, workload and scoped counters; protocol refusal only, not a performance series",
+  "positive": [
+    {
+      "configuration": "canonical",
+      "functional_runs": 4,
+      "cases_each": 24,
+      "fp_rounding_modes": 4,
+      "companion_queries": 128,
+      "companion_actors": [
+        1,
+        32
+      ],
+      "build_id": "7ff0263914c7598131e470708f5f8e8c539d217d648770269643bfb0bc27c896"
+    },
+    {
+      "configuration": "cpu-quiet",
+      "functional_runs": 1,
+      "cases_each": 24,
+      "fp_rounding_modes": 4,
+      "companion_queries": 128,
+      "companion_actors": [
+        1,
+        32
+      ],
+      "build_id": "8158b3291f15cca8bd34366b0211a0d49cd71e0b0f6deba1900233943ad5bd90"
+    },
+    {
+      "configuration": "asan",
+      "functional_runs": 1,
+      "cases_each": 24,
+      "fp_rounding_modes": 4,
+      "companion_queries": 128,
+      "companion_actors": [
+        1,
+        32
+      ],
+      "build_id": "b909f9f5f8edd8222a614a2b4b703e0fa9f18147ed6828baf3ba70374993037b"
+    }
+  ],
+  "negative": [
+    {
+      "name": "result_schema_bool",
+      "refused": true,
+      "error": "ValueError: Wrong Look result proof"
+    },
+    {
+      "name": "result_case_count",
+      "refused": true,
+      "error": "ValueError: Wrong Look result proof"
+    },
+    {
+      "name": "result_case_count_bool",
+      "refused": true,
+      "error": "ValueError: Wrong Look result proof"
+    },
+    {
+      "name": "result_unknown_field",
+      "refused": true,
+      "error": "ValueError: Wrong Look result proof"
+    },
+    {
+      "name": "result_configuration",
+      "refused": true,
+      "error": "ValueError: Wrong Look build identity"
+    },
+    {
+      "name": "result_build_id",
+      "refused": true,
+      "error": "ValueError: Wrong Look build identity"
+    },
+    {
+      "name": "result_core_false",
+      "refused": true,
+      "error": "ValueError: Wrong Look result proof"
+    },
+    {
+      "name": "result_apply_integer",
+      "refused": true,
+      "error": "ValueError: Wrong Look result proof"
+    },
+    {
+      "name": "result_outer_invoke_claim",
+      "refused": true,
+      "error": "ValueError: Wrong Look result proof"
+    },
+    {
+      "name": "result_names_float",
+      "refused": true,
+      "error": "ValueError: Wrong Look result proof"
+    },
+    {
+      "name": "result_names_wrong",
+      "refused": true,
+      "error": "ValueError: Wrong Look result proof"
+    },
+    {
+      "name": "layout_request_wrong",
+      "refused": true,
+      "error": "ValueError: Wrong actual Look layout"
+    },
+    {
+      "name": "layout_request_bool",
+      "refused": true,
+      "error": "ValueError: Wrong Look layout schema"
+    },
+    {
+      "name": "layout_look_state",
+      "refused": true,
+      "error": "ValueError: Wrong actual Look layout"
+    },
+    {
+      "name": "layout_actor_float",
+      "refused": true,
+      "error": "ValueError: Wrong Look layout schema"
+    },
+    {
+      "name": "layout_entity_wrong",
+      "refused": true,
+      "error": "ValueError: Wrong actual Look layout"
+    },
+    {
+      "name": "layout_ordinals",
+      "refused": true,
+      "error": "ValueError: Wrong actual Look layout"
+    },
+    {
+      "name": "layout_name_capacity",
+      "refused": true,
+      "error": "ValueError: Wrong actual Look layout"
+    },
+    {
+      "name": "layout_native_off",
+      "refused": true,
+      "error": "ValueError: Wrong Look layout schema"
+    },
+    {
+      "name": "layout_native_integer",
+      "refused": true,
+      "error": "ValueError: Wrong Look layout schema"
+    },
+    {
+      "name": "fp_cases_bool",
+      "refused": true,
+      "error": "ValueError: Wrong direct-kernel FP control proof"
+    },
+    {
+      "name": "fp_cases_wrong",
+      "refused": true,
+      "error": "ValueError: Wrong direct-kernel FP control proof"
+    },
+    {
+      "name": "fp_rounding_count",
+      "refused": true,
+      "error": "ValueError: Wrong direct-kernel FP control proof"
+    },
+    {
+      "name": "fp_cw_false",
+      "refused": true,
+      "error": "ValueError: Wrong direct-kernel FP control proof"
+    },
+    {
+      "name": "fp_mxcsr_integer",
+      "refused": true,
+      "error": "ValueError: Wrong direct-kernel FP control proof"
+    },
+    {
+      "name": "fp_raw_output_false",
+      "refused": true,
+      "error": "ValueError: Wrong direct-kernel FP control proof"
+    },
+    {
+      "name": "fp_whole_transaction_claim",
+      "refused": true,
+      "error": "ValueError: Wrong direct-kernel FP control proof"
+    },
+    {
+      "name": "case_index_bool",
+      "refused": true,
+      "error": "ValueError: Wrong Look case selection/refusal"
+    },
+    {
+      "name": "case_accepted_integer",
+      "refused": true,
+      "error": "ValueError: Wrong Look case selection/refusal"
+    },
+    {
+      "name": "case_callbacks_wrong",
+      "refused": true,
+      "error": "ValueError: Wrong Look case selection/refusal"
+    },
+    {
+      "name": "case_callback_bool",
+      "refused": true,
+      "error": "ValueError: Wrong Look case selection/refusal"
+    },
+    {
+      "name": "case_negative_fault",
+      "refused": true,
+      "error": "ValueError: Wrong Look case selection/refusal"
+    },
+    {
+      "name": "case_missing_refusal",
+      "refused": true,
+      "error": "ValueError: Wrong Look case selection/refusal"
+    },
+    {
+      "name": "case_revision1_wrong_refusal",
+      "refused": true,
+      "error": "ValueError: Wrong Look case selection/refusal"
+    },
+    {
+      "name": "case_fp_callback_invented",
+      "refused": true,
+      "error": "ValueError: Wrong Look case selection/refusal"
+    },
+    {
+      "name": "missing_result",
+      "refused": true,
+      "error": "ValueError: Missing/duplicate LOOK_STATE_RESULT "
+    },
+    {
+      "name": "duplicate_result",
+      "refused": true,
+      "error": "ValueError: Missing/duplicate LOOK_STATE_RESULT "
+    },
+    {
+      "name": "missing_case",
+      "refused": true,
+      "error": "ValueError: Missing finite Look cases"
+    },
+    {
+      "name": "duplicate_case",
+      "refused": true,
+      "error": "ValueError: Missing finite Look cases"
+    },
+    {
+      "name": "missing_layout",
+      "refused": true,
+      "error": "ValueError: Missing/duplicate LOOK_STATE_LAYOUT "
+    },
+    {
+      "name": "duplicate_layout",
+      "refused": true,
+      "error": "ValueError: Missing/duplicate LOOK_STATE_LAYOUT "
+    },
+    {
+      "name": "missing_fp",
+      "refused": true,
+      "error": "ValueError: Missing/duplicate LOOK_STATE_FP "
+    },
+    {
+      "name": "duplicate_fp",
+      "refused": true,
+      "error": "ValueError: Missing/duplicate LOOK_STATE_FP "
+    },
+    {
+      "name": "missing_pass",
+      "refused": true,
+      "error": "ValueError: Missing finite Look cases"
+    },
+    {
+      "name": "missing_cleanup",
+      "refused": true,
+      "error": "ValueError: Missing production cleanup proof"
+    },
+    {
+      "name": "work_schema_bool",
+      "refused": true,
+      "error": "ValueError: Wrong native-on Look workload/result"
+    },
+    {
+      "name": "work_queries",
+      "refused": true,
+      "error": "ValueError: Wrong native-on Look workload/result"
+    },
+    {
+      "name": "work_actors_bool",
+      "refused": true,
+      "error": "ValueError: Wrong native-on Look workload/result"
+    },
+    {
+      "name": "work_accepted",
+      "refused": true,
+      "error": "ValueError: Wrong native-on Look workload/result"
+    },
+    {
+      "name": "work_checksum",
+      "refused": true,
+      "error": "ValueError: Wrong native-on Look workload/result"
+    },
+    {
+      "name": "work_checksum_float",
+      "refused": true,
+      "error": "ValueError: Wrong native-on Look workload/result"
+    },
+    {
+      "name": "work_configuration",
+      "refused": true,
+      "error": "ValueError: Wrong native-on Look workload/result"
+    },
+    {
+      "name": "work_build_id",
+      "refused": true,
+      "error": "ValueError: Wrong native-on Look workload/result"
+    },
+    {
+      "name": "work_native_off",
+      "refused": true,
+      "error": "ValueError: Wrong native-on Look workload/result"
+    },
+    {
+      "name": "work_ready_invented",
+      "refused": true,
+      "error": "ValueError: Wrong native-on Look workload/result"
+    },
+    {
+      "name": "work_ordinals",
+      "refused": true,
+      "error": "ValueError: Wrong native-on Look workload/result"
+    },
+    {
+      "name": "work_semantic_names",
+      "refused": true,
+      "error": "ValueError: Wrong native-on Look workload/result"
+    },
+    {
+      "name": "counter_unknown_field",
+      "refused": true,
+      "error": "ValueError: Wrong Look counter schema"
+    },
+    {
+      "name": "counter_negative_copy_bytes",
+      "refused": true,
+      "error": "ValueError: Wrong Look counter schema"
+    },
+    {
+      "name": "counter_bool_copy_calls",
+      "refused": true,
+      "error": "ValueError: Wrong Look counter schema"
+    },
+    {
+      "name": "quiet_hot_alloc_counter",
+      "refused": true,
+      "error": "ValueError: CPU-quiet hot observation writes"
+    },
+    {
+      "name": "quiet_hot_clone_counter",
+      "refused": true,
+      "error": "ValueError: CPU-quiet hot observation writes"
+    },
+    {
+      "name": "quiet_hot_import_counter",
+      "refused": true,
+      "error": "ValueError: CPU-quiet hot observation writes"
+    },
+    {
+      "name": "counted_clones",
+      "refused": true,
+      "error": "ValueError: Wrong actual dense path counter clones"
+    },
+    {
+      "name": "counted_pool_hits",
+      "refused": true,
+      "error": "ValueError: Wrong actual dense path counter pool_hits"
+    },
+    {
+      "name": "counted_dense_validation_calls",
+      "refused": true,
+      "error": "ValueError: Wrong actual dense path counter dense_validation_calls"
+    },
+    {
+      "name": "counted_dense_validation_rows",
+      "refused": true,
+      "error": "ValueError: Wrong actual dense path counter dense_validation_rows"
+    },
+    {
+      "name": "counted_callbacks",
+      "refused": true,
+      "error": "ValueError: Wrong actual dense path counter callbacks"
+    },
+    {
+      "name": "counted_transactions",
+      "refused": true,
+      "error": "ValueError: Wrong actual dense path counter transactions"
+    },
+    {
+      "name": "counted_accepted",
+      "refused": true,
+      "error": "ValueError: Wrong actual dense path counter accepted"
+    },
+    {
+      "name": "counted_allocations",
+      "refused": true,
+      "error": "ValueError: Wrong actual dense path counter allocations"
+    },
+    {
+      "name": "counted_unexpected_imports",
+      "refused": true,
+      "error": "ValueError: Wrong actual dense path counter imports"
+    },
+    {
+      "name": "counted_unexpected_import_rows",
+      "refused": true,
+      "error": "ValueError: Wrong actual dense path counter import_rows"
+    },
+    {
+      "name": "counted_unexpected_pool_misses",
+      "refused": true,
+      "error": "ValueError: Wrong actual dense path counter pool_misses"
+    },
+    {
+      "name": "counted_unexpected_journal_stages",
+      "refused": true,
+      "error": "ValueError: Wrong actual dense path counter journal_stages"
+    },
+    {
+      "name": "counted_unexpected_ordinary_commits",
+      "refused": true,
+      "error": "ValueError: Wrong actual dense path counter ordinary_commits"
+    },
+    {
+      "name": "counted_unexpected_specialized_commits",
+      "refused": true,
+      "error": "ValueError: Wrong actual dense path counter specialized_commits"
+    },
+    {
+      "name": "reconcile_not_current",
+      "refused": true,
+      "error": "ValueError: Wrong separately measured follow-up import"
+    },
+    {
+      "name": "quiet_reconcile_counter",
+      "refused": true,
+      "error": "ValueError: Wrong separately measured follow-up import"
+    },
+    {
+      "name": "counted_followup_import_hidden",
+      "refused": true,
+      "error": "ValueError: Wrong separately measured follow-up import"
+    },
+    {
+      "name": "counted_followup_rows",
+      "refused": true,
+      "error": "ValueError: Wrong separately measured follow-up import"
+    },
+    {
+      "name": "reconcile_actor_bool",
+      "refused": true,
+      "error": "ValueError: Wrong separately measured follow-up import"
+    },
+    {
+      "name": "benchmark_missing_workload",
+      "refused": true,
+      "error": "ValueError: Missing/duplicate LOOK_STATE_BENCHMARK "
+    },
+    {
+      "name": "benchmark_duplicate_workload",
+      "refused": true,
+      "error": "ValueError: Missing/duplicate LOOK_STATE_BENCHMARK "
+    },
+    {
+      "name": "benchmark_missing_counters",
+      "refused": true,
+      "error": "ValueError: Missing/duplicate LOOK_STATE_COUNTERS "
+    },
+    {
+      "name": "benchmark_duplicate_counters",
+      "refused": true,
+      "error": "ValueError: Missing/duplicate LOOK_STATE_COUNTERS "
+    },
+    {
+      "name": "benchmark_missing_reconcile",
+      "refused": true,
+      "error": "ValueError: Missing/duplicate LOOK_STATE_RECONCILE "
+    },
+    {
+      "name": "benchmark_duplicate_reconcile",
+      "refused": true,
+      "error": "ValueError: Missing/duplicate LOOK_STATE_RECONCILE "
+    },
+    {
+      "name": "protocol_timing_integer",
+      "refused": true,
+      "error": "ValueError: Invalid Look benchmark protocol"
+    },
+    {
+      "name": "protocol_queries_bool",
+      "refused": true,
+      "error": "ValueError: Invalid Look benchmark protocol"
+    },
+    {
+      "name": "protocol_actor_bool",
+      "refused": true,
+      "error": "ValueError: Invalid Look benchmark protocol"
+    }
+  ],
+  "native_cli": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\cpu-quiet\\actor-look-state.exe",
+        "garbage"
+      ],
+      "exit_code": 2,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\cpu-quiet\\actor-look-state.exe",
+        "benchmark"
+      ],
+      "exit_code": 2,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\cpu-quiet\\actor-look-state.exe",
+        "benchmark",
+        "0",
+        "1"
+      ],
+      "exit_code": 2,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\cpu-quiet\\actor-look-state.exe",
+        "benchmark",
+        "32",
+        "2"
+      ],
+      "exit_code": 2,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\cpu-quiet\\actor-look-state.exe",
+        "benchmark",
+        "31",
+        "32"
+      ],
+      "exit_code": 2,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\cpu-quiet\\actor-look-state.exe",
+        "benchmark",
+        "1000001",
+        "1"
+      ],
+      "exit_code": 2,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\cpu-quiet\\actor-look-state.exe",
+        "benchmark",
+        "-1",
+        "1"
+      ],
+      "exit_code": 2,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\cpu-quiet\\actor-look-state.exe",
+        "benchmark",
+        "128",
+        "1",
+        "extra"
+      ],
+      "exit_code": 2,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    }
+  ],
+  "driver_failures": [
+    {
+      "scenario": "wrong_zero_exit",
+      "driver_exit_code": 1,
+      "error": "ValueError: Missing/duplicate LOOK_STATE_BENCHMARK ",
+      "actual_step": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\cpu-quiet\\actor-look-state.exe"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-6vtdfzpk",
+        "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0022\\protocol-run-final\\wrong_zero_exit",
+        "exit_code": 0,
+        "wall_seconds": 0.12774899997748435,
+        "user_cpu_seconds": 0.0625,
+        "kernel_cpu_seconds": 0.046875,
+        "cpu_seconds": 0.109375,
+        "peak_working_set_bytes": 24428544,
+        "peak_pagefile_bytes": 24375296,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0022\\protocol-run-final\\wrong_zero_exit\\run-01-1.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0022\\protocol-run-final\\wrong_zero_exit\\run-01-1.stderr.log",
+        "round": 1,
+        "actors": 1,
+        "queries": 128
+      },
+      "report": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0022\\protocol-run-final\\wrong_zero_exit\\report.json",
+      "report_sha256": "ecc3dd6f84e435b8e981819807fc2ae0db95d3089b62dcb00a06efc25993ee89",
+      "private_cwds_removed": [
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-6vtdfzpk"
+      ]
+    },
+    {
+      "scenario": "real_stderr",
+      "driver_exit_code": 1,
+      "error": "RuntimeError: Actual Look benchmark failed or wrote stderr; retained logs",
+      "actual_step": {
+        "command": [
+          "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+          "-B",
+          "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0022\\protocol-run-final\\stderr_child.py",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\cpu-quiet\\actor-look-state.exe",
+          "benchmark",
+          "128",
+          "1"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-1p3cednn",
+        "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0022\\protocol-run-final\\real_stderr",
+        "exit_code": 0,
+        "wall_seconds": 0.20802069990895689,
+        "user_cpu_seconds": 0.09375,
+        "kernel_cpu_seconds": 0.0625,
+        "cpu_seconds": 0.15625,
+        "peak_working_set_bytes": 14000128,
+        "peak_pagefile_bytes": 8052736,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0022\\protocol-run-final\\real_stderr\\run-01-1.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0022\\protocol-run-final\\real_stderr\\run-01-1.stderr.log",
+        "round": 1,
+        "actors": 1,
+        "queries": 128
+      },
+      "report": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0022\\protocol-run-final\\real_stderr\\report.json",
+      "report_sha256": "558bc3ecec2f283d7788d83599b4cf216a63f5211e8af65b52679f1db2166755",
+      "private_cwds_removed": [
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-1p3cednn"
+      ]
+    }
+  ],
+  "manifest_gate": [
+    {
+      "scenario": "cpuquiet_config_mismatch",
+      "driver_exit_code": 1,
+      "error": "ValueError: Use counted companion or observation-free CPU-quiet manifest",
+      "actual_children": 0,
+      "resource_contexts": 0,
+      "report": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0022\\protocol-run-final\\manifest-gate-result\\report.json",
+      "report_sha256": "50171114e1b903af8589dd3ed81d8a05813e8472761f8d3ea4d82caed1fbbd32",
+      "copied_binary_sha256": "ee8531bad03f208c4b00506c83cda3d56ccc5d5da8e5b9a310557bafea31b144"
+    }
+  ],
+  "input_logs": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\canonical\\functional-01.stdout.log",
+      "sha256": "18adaf6d9cdf0cdcf055471c8773aae7f13a00519d25d3595bc0c924a3492787",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\canonical\\actor-look-state-source-manifest.json",
+      "manifest_sha256": "d1b4101a86a4090a17af5bdd139def145a964285f53190524c8faff666f1f1f0"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\canonical\\functional-02.stdout.log",
+      "sha256": "18adaf6d9cdf0cdcf055471c8773aae7f13a00519d25d3595bc0c924a3492787",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\canonical\\actor-look-state-source-manifest.json",
+      "manifest_sha256": "d1b4101a86a4090a17af5bdd139def145a964285f53190524c8faff666f1f1f0"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\canonical\\functional-03.stdout.log",
+      "sha256": "18adaf6d9cdf0cdcf055471c8773aae7f13a00519d25d3595bc0c924a3492787",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\canonical\\actor-look-state-source-manifest.json",
+      "manifest_sha256": "d1b4101a86a4090a17af5bdd139def145a964285f53190524c8faff666f1f1f0"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\canonical\\functional-04.stdout.log",
+      "sha256": "18adaf6d9cdf0cdcf055471c8773aae7f13a00519d25d3595bc0c924a3492787",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\canonical\\actor-look-state-source-manifest.json",
+      "manifest_sha256": "d1b4101a86a4090a17af5bdd139def145a964285f53190524c8faff666f1f1f0"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\canonical\\tiny-1.stdout.log",
+      "sha256": "101fd39717effc96db96cfebc98e87d109614f1975a94d5bdcbf8fc62906673e",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\canonical\\actor-look-state-source-manifest.json",
+      "manifest_sha256": "d1b4101a86a4090a17af5bdd139def145a964285f53190524c8faff666f1f1f0"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\canonical\\tiny-32.stdout.log",
+      "sha256": "e4885472a36894790f931ff36ba073d267f4cdd78cbf43159e13cc258a61375d",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\canonical\\actor-look-state-source-manifest.json",
+      "manifest_sha256": "d1b4101a86a4090a17af5bdd139def145a964285f53190524c8faff666f1f1f0"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\cpu-quiet\\functional-01.stdout.log",
+      "sha256": "b3cd421f0799d82307e1913b83448b977d0bbe349727af71a1a1e79bbda42131",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\cpu-quiet\\actor-look-state-source-manifest.json",
+      "manifest_sha256": "71f68bfc6150d9c6aef37b2b8b38a4ebe459f61764d5b739f02fcba854d92045"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\cpu-quiet\\tiny-1.stdout.log",
+      "sha256": "f9ecad9cf1ca97342c8cacc3d28669f81f834c7c69fc9afff62ab7b77f3af4dc",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\cpu-quiet\\actor-look-state-source-manifest.json",
+      "manifest_sha256": "71f68bfc6150d9c6aef37b2b8b38a4ebe459f61764d5b739f02fcba854d92045"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\cpu-quiet\\tiny-32.stdout.log",
+      "sha256": "613e52341484ac9fcc183c5ffa0bae212ab40fd932384b53eed3a625d1bf6889",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\cpu-quiet\\actor-look-state-source-manifest.json",
+      "manifest_sha256": "71f68bfc6150d9c6aef37b2b8b38a4ebe459f61764d5b739f02fcba854d92045"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\asan\\functional-01.stdout.log",
+      "sha256": "61f4ec68b69b14f4541573a4c1a07f8704412086bb7ba4e1c77f109419437d86",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\asan\\actor-look-state-source-manifest.json",
+      "manifest_sha256": "b9e0a44dfddff34fde5b2cab7021bb7d5d0f4f447c5401257701ff78b2d1f0b0"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\asan\\tiny-1.stdout.log",
+      "sha256": "fedebf9c333ccc7fb587e0439699b9c783738fe87be489c7c4cbcd6ac631d600",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\asan\\actor-look-state-source-manifest.json",
+      "manifest_sha256": "b9e0a44dfddff34fde5b2cab7021bb7d5d0f4f447c5401257701ff78b2d1f0b0"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\asan\\tiny-32.stdout.log",
+      "sha256": "eb0b385532aeda62d27bebae5c6b090fa17d78f4235cc06e37b087c0b8da4322",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\asan\\actor-look-state-source-manifest.json",
+      "manifest_sha256": "b9e0a44dfddff34fde5b2cab7021bb7d5d0f4f447c5401257701ff78b2d1f0b0"
+    }
+  ],
+  "binaries": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\canonical\\actor-look-state.exe",
+      "sha256": "a98d31ad1382a7cb31a11cd333b251ef2207c6f3054b05d56e1358c3360751b2"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\cpu-quiet\\actor-look-state.exe",
+      "sha256": "ee8531bad03f208c4b00506c83cda3d56ccc5d5da8e5b9a310557bafea31b144"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0022\\final\\asan\\actor-look-state.exe",
+      "sha256": "11683b6901792abf13af999e16dbe39c8c862298c8544c794f0f5eb351e4125d"
+    }
+  ],
+  "negative_count": 91
+}
