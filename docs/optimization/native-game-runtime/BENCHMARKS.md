@@ -644,3 +644,42 @@ python tools/tests/run_actor_stance_session_test.py --main "$main" --build-dir b
 Один canonicalCLIrun — сокращённаяповторнаяпроверка; принятые 4freshprocesses иточные compiler/childcommands сохранены в components/manifest. Полныйрецепт regressions/resourcegate находится в[README E0020](evidence/iteration-0018/README.md).
 
 Следующий NGR-0111 —8cells legacy/stack×read/setter×1/32, actualscript-owned references,64native calls/batch,wait0.05 и normal50msadvances. No budget raise/Task fabrication/private interpreter/per-operation marker. Отдельный quietmode убирает hot-path observations при actualauthority bodies, counted companion/source proof и final oracle доказываютчисло queries/batches/coverage/result. PilotCPU≥1s/child предшествуетповторнымпроцессам с alternatingcellorder, CPU/wall/memory/dispersion отдельно.22caller+336GAMEregressions/ASan/provenance/private cleanup обязательны, baseline сам не разрешает candidate/speed/full tickclaim. [Конкретныйплан](evidence/iteration-0018/stance-session-boundaries.md)
+
+
+## Итерация 0019 — Actual caller CPU baseline
+
+E0021 ACCEPTED_CALLER_BASELINE, NGR-0111 DONE. Parent `ee156b291048e33255aa2f588deac6e3319820df`, source-tree `962e362c161c4392f6a2e8e661cfd87c64a3b680` unchanged. Восемь existing workloads legacy/stack×read/setter×1/32 исполняют normal Session→VM→Session query→whole GAME stance. Actual authorities/normal IDs иобъявленные controlled resource/entity/certificate leaves сохраняются. Нового production candidate и speed comparison нет. [Решение](evidence/iteration-0019/decision.json) · [Frozen source/scope proof](evidence/iteration-0019/stance-caller-benchmark-boundaries.md)
+
+Final8 tiny cells×N128 прошли canonical4fresh/CPU-quiet1/MSVCx86ASan1, stderr пустой. Старые 22caller и 336GAME cases каждый в 3configs, central15suites/16runs/resource verifier PASS. Отдельный counted8×N128, затем pilot8N65536 CALIBRATED(minCPU2,40625 с) до formal. Formal48 sequential children N65536,6samples каждой 8cell, всего 3145728operations. VM modes соседние, весь cell order direct/reverse чередуется. Managed compilation/suites завершены до timing, каждый formal CPU≥2,296875 с. [Acceptance](evidence/iteration-0019/acceptance.md) · [Final components](evidence/iteration-0019/components.json) · [Pilot](evidence/iteration-0019/pilot.json) · [Baseline/raw data](evidence/iteration-0019/baseline.json)
+
+| Cell | CPU median, мкс/op | Wall median, мкс/op | CPU child range, с | Max peakWS, B | Max peak pagefile, B |
+|---|---:|---:|---:|---:|---:|
+| read1/legacy |83,80413|85,25553|5,109375…5,65625|12472320|10403840|
+| read1/stack |43,51139|44,02671|2,765625…2,9375|12472320|10412032|
+| setter1/legacy |78,08208|79,05054|4,984375…5,484375|12431360|10416128|
+| setter1/stack |36,83567|37,17594|2,3125…2,578125|12472320|10416128|
+| read32/legacy |77,00920|78,56869|4,90625…5,484375|12722176|10592256|
+| read32/stack |41,96167|42,30428|2,609375…2,9375|12722176|10600448|
+| setter32/legacy |74,62502|75,36649|4,8125…5,109375|12713984|10600448|
+| setter32/stack |37,19330|37,69911|2,296875…2,546875|12713984|10596352|
+
+CPU — whole direct-child GetProcessTimes user+kernel, wall отдельно, memory columns — максимумы process peaks, не medians ине размер payload. Входят startup/catalog parsing/script compile/owner priming/VM array-index-checksum/native+caller work/normal advances/final oracle/cleanup. PK3 preparation вне measured child. Different existing VM/read/setter/owner workloads не являются control/candidate оптимизации. Их разность не измеряет exclusive VM argument conversion, real Current или isolated native-handler CPU; E0019 bare GAME вычитать нельзя. Full tick/FPS/original equivalence иновое ускорение не заявляются.
+
+Script сохраняет normal actor refs до loop.32owners —32distinct slots, lifetime serials, full records и registry mappings.64native calls/batch, wait0.05 только между batches, normal50ms advances с unchanged budgets, один final marker без per-operation getent/setorigin. Для N65536 —1024batches/1023advances, final logical51150/host52150. Read mask1 чередует stand/prone по owner turn, setter masks5/3 сдвумя args в одном native call без дополнительного read. Mod65521checksum/final masks иполные snapshots всех owners проверены, setter меняет только actorMask ифинально равен 3.
+
+Counted8×N128 имеет 128queries, каждый owner128 или 4calls, priming lookups1/32, marker1 и actual preincrement query time/round-robin slot. Provider validations21/read/18/setter — counts, не CPU contribution. Certificate/entity counts включают VM/workload/setup иразличаются, полные receipt values в[counts](evidence/iteration-0019/counts.json). CPU-quiet выбирает direct unchanged actual Game host ите же pure map/entity predicates, hot observations нулевые. Completion accepted/allowed — derived final script totals, не hidden query counter. Counted facades не добавляют Current calls. E0020 semantic quiet остаётся отдельным executable/config, его `--timing` не CPU mode E0021.
+
+Same deterministic BenchScript(N,actors,mode), pinned source и parameters без VM/config branches дают одинаковые script bytes static source proof, **runtime script hash не записывался**. Whole actual VM/Session/GAME и four-TU/dependency/body proofs сохраняются. Первый root3config build не имел независимого query-time proof и SUPERSEDED до timing. Все accepted configs собраны заново в final/ с counted q.now=50×floor(ordinal/64) и slot assertions, ранние binaries в timing не участвовали.13final private directories удалены,3superseded отдельно. [Source/boundary proof](evidence/iteration-0019/stance-caller-benchmark-boundaries.md) · [Superseded](evidence/iteration-0019/superseded.json)
+
+Strict collector24binary records/36compiler dependencies/34generators/120raw logs и 16protocol negative checks PASS. Malformedtypes/buildID/checksum/time/advance/count/coverage/finalmask, actual exit0 wrong child, unexpected CLI и injected stderr успешного 128querychild отвергаются, failed reports/logs сохраняются. Protocol injections не production failures. WindowsServer26100/CommonKVM/4logicalCPU/8GB/AVX2, MSVC14.52.37025 x86/SDK10.0.26100.0, Python3.15.2; exact inputs/source/generated/commands/buildIDs/deps/binaries в[manifest](evidence/iteration-0019/input-manifest.json). [Protocol](evidence/iteration-0019/protocol.json) · [Итог](evidence/iteration-0019/validation-summary.json) · [Логи](evidence/iteration-0019/component-logs.json)
+
+Из MSVCx86 developer environment/Python3, новые/пустые directories. Extracted original3ATR остаются private иудаляются, commercial bytes не публикуются. Полный рецепт всех configs/counts/regressions и actual commands в[README E0021](evidence/iteration-0019/README.md).
+
+```powershell
+$main = 'C:\Program Files (x86)\Steam\steamapps\common\Call of Duty\Main'
+python tools/tests/run_actor_stance_session_bench_test.py --main "$main" --timing --build-dir build/stance-caller-repeat/cpu-quiet
+python tools/tests/benchmark_actor_stance_session.py --binary build/stance-caller-repeat/cpu-quiet/actor-stance-session-bench.exe --main "$main" --output-dir build/stance-caller-repeat/pilot --queries 65536 --pilot-only
+python tools/tests/benchmark_actor_stance_session.py --binary build/stance-caller-repeat/cpu-quiet/actor-stance-session-bench.exe --main "$main" --output-dir build/stance-caller-repeat/baseline --queries 65536 --rounds 6
+```
+
+Source962e362 unchanged, E0018four-module/config hashes перепроверены в[buildreference](evidence/iteration-0019/production-build-reference.json), нового module build/archive нет. GAME startup/campaign/player lifecycle, actor animation simulation, real Pathfinder иполныйактивныйтик не исполнены. Следующий NGR-0112 — один sampled source-attribution actual native pipeline в steady batch envelope, exact exclusive QPC wall dispatch/stack_arg_expand/invoke/Game/real Current/outside-native/bookkeeping.8AB/BApairs каждой cell с median CPU overhead≤+5% и largest≥6/8, semantic/body/reverse/partition/coverage/provenance обязательны. Stack argument materialization отдельно только 181–184, legacy arguments уже Values иих вычисление остаётся outside-native. Production candidate требует stable native source cost+lifetime proof; INCONCLUSIVE/NO_NATIVE_COST_PROOF не ведёт к бесконечному OTHER дроблению. [Точный план](evidence/iteration-0019/stance-caller-benchmark-boundaries.md)

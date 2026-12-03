@@ -1,0 +1,31 @@
+{
+  "acceptance": "SUPERSEDED",
+  "reason": "Added missing counted query logical-time and round-robin slot assertion before all timing; excluded from final artifacts",
+  "report_path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0019\\pre-batch-oracle-components.json",
+  "report_sha256": "02e079da7cbd4303bfc987525a46e9408da1b2e065badfab8f7613e96b7005c5",
+  "binaries": [
+    {
+      "build": "canonical",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0019\\canonical\\actor-stance-session-bench.exe",
+      "sha256": "afef8db6506b2f441a39e0c918525196336e4e6f1e24c56173b04770a4269c72",
+      "timing": false,
+      "asan": false
+    },
+    {
+      "build": "cpu-quiet",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0019\\cpu-quiet\\actor-stance-session-bench.exe",
+      "sha256": "2d70947476f7425b95aa824a265799a6466a56d30a2f6598baa874e7a16f93df",
+      "timing": true,
+      "asan": false
+    },
+    {
+      "build": "asan",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0019\\asan\\actor-stance-session-bench.exe",
+      "sha256": "da615fba39f0f62841530d2455396904a7799951d6b4364eb00c7424dda09a71",
+      "timing": false,
+      "asan": true
+    }
+  ],
+  "resource_directories_removed": 3,
+  "used_in_timing": false
+}

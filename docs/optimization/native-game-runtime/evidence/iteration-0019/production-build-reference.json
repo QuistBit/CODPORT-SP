@@ -1,0 +1,45 @@
+{
+  "status": "passed",
+  "scope": "existing E0018 full4module build matches unchanged production source; no new module compilation in E0021",
+  "source_parent": "ee156b291048e33255aa2f588deac6e3319820df",
+  "production_src_tree": "962e362c161c4392f6a2e8e661cfd87c64a3b680",
+  "build_manifest": "../iteration-0016/build-manifest.json",
+  "build_manifest_sha256": "b0db72f15c55e50b30b72ad18d7dee6be919374068aa428ffc14464f5832378d",
+  "binaries": [
+    {
+      "name": "WolfSP.exe",
+      "bytes": 1985536,
+      "sha256": "988c64c9db0cff9f91f27c4458c4fba9f00d8cef39b118f07365c4023176b7a6"
+    },
+    {
+      "name": "qagamex86.dll",
+      "bytes": 3971584,
+      "sha256": "f518ce8a6560a846277dcf1df822bd8fc15083861fed8129f6ba8870c6b16133"
+    },
+    {
+      "name": "cgamex86.dll",
+      "bytes": 1221632,
+      "sha256": "1963afec28c5397dc60ec5f9b80f994cc4bc309a4bdcd24323a469c7f60eb166"
+    },
+    {
+      "name": "uix86.dll",
+      "bytes": 318976,
+      "sha256": "40e9593a34b00f11d64fb43602df8e6ffbd2207942f8aed56b61ca08b0829778"
+    }
+  ],
+  "configuration": [
+    {
+      "path": "tools/build_windows.ps1",
+      "sha256": "098a803f26b7bc754215b657bd53daf95084f73c08247b50d079b040a9605561"
+    },
+    {
+      "path": "tools/windows-x86.json",
+      "sha256": "cce70aeea6461902d9b1cfc9212a0f95a68071ea6f298015497bcb89142269f4"
+    },
+    {
+      "path": "tools/windows-headers.json",
+      "sha256": "3ed705f951179fd23eb590a11e7795a909a83accce653accd7ef11fb3eb22b95"
+    }
+  ],
+  "archive_basename": "CODPORT-SP-native-game-runtime-E0018-windows-x86.zip"
+}
