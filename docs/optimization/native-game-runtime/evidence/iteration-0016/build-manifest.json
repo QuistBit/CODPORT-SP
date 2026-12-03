@@ -1,0 +1,74 @@
+{
+  "source_parent": "2754d9bd18a56690f5bb307f243f25ebc8c1772a",
+  "production_src_tree": "962e362c161c4392f6a2e8e661cfd87c64a3b680",
+  "production_file": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+  "production_file_sha256": "c0d15b3b9cf676a97039bea92d8552396f8c6edd301bfb18bc5fe507cfeffde9",
+  "copied_build_input_sha256": "c0d15b3b9cf676a97039bea92d8552396f8c6edd301bfb18bc5fe507cfeffde9",
+  "unchanged_backend_sha256": "e413b46cf9cd1da89cdf380df8706f198c13e1078967b6a313eea0af0cd1d1cf",
+  "production_patch_sha256": "6bc896819611675562c2d512b9b7f3f89a4622775a630e5ac888fd998738babf",
+  "build_exit_code": 0,
+  "command": [
+    "powershell.exe",
+    "-NoLogo",
+    "-NoProfile",
+    "-ExecutionPolicy",
+    "Bypass",
+    "-File",
+    "tools/build_windows.ps1",
+    "-Output",
+    "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0016\\windows-x86"
+  ],
+  "configuration": [
+    {
+      "path": "tools/build_windows.ps1",
+      "sha256": "098a803f26b7bc754215b657bd53daf95084f73c08247b50d079b040a9605561"
+    },
+    {
+      "path": "tools/windows-x86.json",
+      "sha256": "cce70aeea6461902d9b1cfc9212a0f95a68071ea6f298015497bcb89142269f4"
+    },
+    {
+      "path": "tools/windows-headers.json",
+      "sha256": "3ed705f951179fd23eb590a11e7795a909a83accce653accd7ef11fb3eb22b95"
+    }
+  ],
+  "game_primary_dependency": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0016\\windows-x86\\obj\\game\\dependencies\\g_cod1_entity_host.c.json",
+    "sha256": "9d49cdb7be5877fc890d813d3a87a4730ca3e0d5c9753f48a1e3ed9ba06d123f",
+    "source": "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0016\\windows-x86\\obj\\inputs\\src\\game\\gsc_host\\g_cod1_entity_host.c",
+    "primary_include": "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0016\\windows-x86\\obj\\inputs\\src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+    "backend_include": "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0016\\windows-x86\\obj\\inputs\\src\\qcommon\\cod1_exact_bytes_r242.h"
+  },
+  "binaries": [
+    {
+      "name": "WolfSP.exe",
+      "bytes": 1985536,
+      "sha256": "988c64c9db0cff9f91f27c4458c4fba9f00d8cef39b118f07365c4023176b7a6"
+    },
+    {
+      "name": "qagamex86.dll",
+      "bytes": 3971584,
+      "sha256": "f518ce8a6560a846277dcf1df822bd8fc15083861fed8129f6ba8870c6b16133"
+    },
+    {
+      "name": "cgamex86.dll",
+      "bytes": 1221632,
+      "sha256": "1963afec28c5397dc60ec5f9b80f994cc4bc309a4bdcd24323a469c7f60eb166"
+    },
+    {
+      "name": "uix86.dll",
+      "bytes": 318976,
+      "sha256": "40e9593a34b00f11d64fb43602df8e6ffbd2207942f8aed56b61ca08b0829778"
+    }
+  ],
+  "gameplay_parameters": "+set sv_fps 20 +set g_cod1GscStackVm 1 +set sv_framerate_smoothing 1 +set g_cod1FrameProfile 1 +set sv_gscTickProfile 1 +set logfile 2 +set com_asyncLog 1",
+  "required_gameplay_checks": [
+    "Original campaign transitions/save-load/actor animation events",
+    "Native command callback refusal/deletion/recreation and all Core consumers",
+    "Full active server tick and client integration separately"
+  ],
+  "commercial_resources_in_archive": false,
+  "archive_basename": "CODPORT-SP-native-game-runtime-E0018-windows-x86.zip",
+  "source_role": "candidate working src bytes, exact copied include and index src tree; not parent HEAD src tree",
+  "build_header_scope": "historical compatibility headers can change between compile groups; recipe hashes and actual primary include pinned, no global post-build include claim"
+}

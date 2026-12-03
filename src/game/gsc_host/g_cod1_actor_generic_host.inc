@@ -425,7 +425,7 @@ static int ActorGenericTransactionCore(const GscEntityRef *ref,uint64_t runtime,
  actorCopy=malloc(sizeof(*actorCopy));entityCopy=malloc(sizeof(*entityCopy));if(!actorCopy||!entityCopy){if(error&&cap)snprintf(error,cap,"generic core line=%d",__LINE__);goto done;}
  memcpy(actorCopy,&cod1Actors[lease.actorIndex],sizeof(*actorCopy));memcpy(entityCopy,&g_entities[owner.slot],sizeof(*entityCopy));
  if(current(ctx)!=1||memcmp(ref,&owner,sizeof(owner))||memcmp(copy,borrowed,bytes)||
-    memcmp(actorCopy,&cod1Actors[lease.actorIndex],sizeof(*actorCopy))||memcmp(entityCopy,&g_entities[owner.slot],sizeof(*entityCopy))||
+    !R242ExactATRBytesEqual(actorCopy,&cod1Actors[lease.actorIndex],sizeof(*actorCopy))||!R242ExactATRBytesEqual(entityCopy,&g_entities[owner.slot],sizeof(*entityCopy))||
     cod1GenericOperation.cancelled||epoch!=cod1GenericEpoch){if(error&&cap)snprintf(error,cap,"generic core line=%d",__LINE__);goto done;}
  old=&cod1GenericActors[lease.actorIndex];revision=old->revision;
  if(old->used&&(memcmp(&old->lease,&lease,sizeof(lease))||old->runtime!=runtime||old->catalog!=catalog)){if(error&&cap)snprintf(error,cap,"generic core line=%d",__LINE__);goto done;}
@@ -519,7 +519,7 @@ currentFence:
  if(cod1GenericOperation.cancelled||epoch!=cod1GenericEpoch||!cod1EntityReady||level.spawning||level.restarted||
     current(ctx)!=1||memcmp(copy,borrowed,bytes)||memcmp(ref,&owner,sizeof(owner))||
     !ActorGoalLease(&owner,&after)||memcmp(&lease,&after,sizeof(lease))||
-    memcmp(actorCopy,&cod1Actors[lease.actorIndex],sizeof(*actorCopy))||memcmp(entityCopy,&g_entities[owner.slot],sizeof(*entityCopy))||
+    !R242ExactATRBytesEqual(actorCopy,&cod1Actors[lease.actorIndex],sizeof(*actorCopy))||!R242ExactATRBytesEqual(entityCopy,&g_entities[owner.slot],sizeof(*entityCopy))||
     cod1GenericOperation.cancelled||old->revision!=revision){if(error&&cap)snprintf(error,cap,"generic core line=%d",__LINE__);goto done;}
  if(command.direct){
   if(!ActorFaceFrameCanMutate(old,faceRequested,0))goto done;

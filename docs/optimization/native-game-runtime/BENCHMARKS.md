@@ -527,3 +527,34 @@ python tools/tests/profile_actor_setanim_transaction.py --quiet build/setanim-de
 ```
 
 Следующий NGR-0108 только PROPOSED, четыре actor/entity mismatch expressions→!R242ExactATRBytesEqual, actual header/backend unchanged, full snapshots/padding/guards/order/two callbacks и request/ref/lease CRT сохраняются. Focused actual-header SSE/доступный AVX/guard-page/FP/cold-dispatch proof предшествует candidate. Quiet8AB/BA pairs×4 native cells должны дать≥5% median CPU improvement и≥6/8 wins КАЖДОЙ cell, all semantic/provenance/fullbuild/graph smoke PASS. Любой провал REJECT/restore, ARCHITECTURAL_ONLY fallback нет. E0017 production patch не содержит. [Точный план](evidence/iteration-0015/next-exact-fences.md)
+
+## Итерация0016 — Existing exact-byte snapshot comparisons
+
+E0018 ACCEPTED, NGR-0108 DONE, parent `2754d9bd18a56690f5bb307f243f25ebc8c1772a`. Control src-tree `5c53f3c6a396a7021f6cc498f72c7ba1f54f3ce1`, accepted source `962e362c161c4392f6a2e8e661cfd87c64a3b680`. Ровно четыре full actor/entity comparisons actual GenericCore используют existing exact-byte backend, header/full snapshots/padding/allocations/copies/guard order/two callbacks/request-ref-lease CRT unchanged. Нормализованный whole-file replacement proof PASS. [Решение](evidence/iteration-0016/decision.json) · [Source proof](evidence/iteration-0016/four-site-proof.json)
+
+Quiet formal series — восемь alternating AB/BA pairs×4 cells ordinary/specialized×1/32,64 children по400000operations, всего25600000. Порядок cells меняется, одинаковые actual resources/toolchain/CLI, clocks/profile/counters выключены. Process CPU user+kernel через GetProcessTimes, wall и memory отдельно. Startup/prefill/cleanup входят, PK3 preparation вне child. Минимальный CPU любого child2,78125с. Predeclared gate каждой cell ≥5% median CPU improvement и≥6/8 wins без ARCHITECTURAL_ONLY fallback выполнен. Pilot8 CALIBRATED не входит в formal verdict. [Paired/raw data](evidence/iteration-0016/paired.json) · [Pilot](evidence/iteration-0016/pilot.json)
+
+| Cell | CPU control→candidate, мкс/op | Median paired CPU delta | Median paired wall delta | Wins/ties/losses |
+|---|---:|---:|---:|---:|
+| ordinary,1owner |11,093750→7,441406|−33,150731%|−33,245786%|8/0/0|
+| specialized,1owner |10,937500→7,324219|−33,863240%|−33,566569%|8/0/0|
+| ordinary,32owners |14,375000→10,214844|−30,713421%|−31,174334%|8/0/0|
+| specialized,32owners |14,101563→9,589844|−30,747332%|−31,266315%|8/0/0|
+
+CPU deltas — медианы попарных изменений, не отношения независимых CPU median columns. Individual paired CPU ranges ordinary1 −35,211268…−29,104478%, specialized1 −36,236934…−29,710145%, ordinary32 −33,915212…−26,430518%, specialized32 −38,25…−29,301075%. VPS variation остаётся видимой. Peak WS median одинаков обеим сторонам10256384B при1owner и15581184B при32owners, memory savings не заявляются. CommonKVM/4logicalCPU/8GB, AVX2 available, MSVC14.52.37025 x86/SDK10.0.26100.0, exact binaries/commands/environment в [manifest](evidence/iteration-0016/input-manifest.json).
+
+Focused actual-header canonical×4 fresh cold иASan×1 по1685893calls PASS до production patch. Feature1152/guard220/FP25, all lengths0…1025/full actual13376/3128byte-bit differences,32×32alignments19boundaries иrawNaN/±0 cases покрыты. SSE2/available directAVX/dispatcher сравниваются с CRT; guard pages/RO/canaries и raw x87 control/status/MXCSR сохранены. Это не проверка всех512FXSAVEbytes/caller-volatile vector registers, non-AVX hardware dispatch или non-vector compile fallback. [Focused](evidence/iteration-0016/exact-components.json) · [Граница](evidence/iteration-0016/exact-fence-boundaries.md)
+
+Control и candidate каждый canonical4/quiet1/ASan1 по193+5+3 cases PASS, ASan stderr пустой, central15suites/16runs PASS. Twelve counted children — по6cells каждой стороны — имеют одинаковые receipts/layout/counters/reallocations, snapshots/copies не сокращены. Пять protocol negatives PASS. Strict collector23binaryrecords/17dependency manifests/33generator manifests/145rawlogs проверил actual commands/buildID/source/hash linkage и14removedprivate directories. [Итог](evidence/iteration-0016/validation-summary.json) · [Control counters](evidence/iteration-0016/counts-control.json) · [Candidate counters](evidence/iteration-0016/counts-candidate.json) · [Protocol](evidence/iteration-0016/comparison-protocol.json)
+
+ПолнаяMSVCx86сборка WolfSP/GAME/CGAME/UI PASS. Actual copied primaryinclude SHA c0d15b3b…feffde9 соответствует accepted production, backend SHA e413b46c…d1d1cf unchanged. Runtime candidate tree отдельно от parent HEAD metadata. ENGINE/GAME bounded graph receipt1/199/2234/20,target2 PASS, прежний receiver refusal maps/_load51, Session не started. Компонентное ускорение30,7–33,9% не устанавливает полный активный тик, FPS или оригинальный GAME. Fixture current/controller/frame/resources и VM/Session/mounted/detached вне принятого scope. [Build](evidence/iteration-0016/build-manifest.json) · [Smoke](evidence/iteration-0016/graph-smoke.json)
+
+Воспроизведение из MSVC x86 developer environment на новых build/output directories. Control собирается отдельно из pinned parent2754d9b, candidate из принятой ревизии. Rebuilding обеих сторон из candidate checkout недопустим. Число formal pairs фиксировано driver, `--queries 400000`, без profiler. Полный рецепт focused/canonical/quiet/ASan/counts/central/dependency gate/build/graph и точные child commands сохранены в [README](evidence/iteration-0016/README.md).
+
+```powershell
+python tools/tests/run_exact_bytes_test.py --build-dir build/reproduce-E0018/exact
+python tools/tests/run_exact_bytes_test.py --build-dir build/reproduce-E0018/exact-asan --asan
+python tools/tests/compare_actor_setanim_transactions.py --control '<control-copy>/build/reproduce-E0018/control/quiet/actor-setanim-transaction.exe' --candidate build/reproduce-E0018/candidate/quiet/actor-setanim-transaction.exe --main "C:\Program Files (x86)\Steam\steamapps\common\Call of Duty\Main" --output-dir build/reproduce-E0018/paired --queries 400000
+```
+
+Пакет E0018 четырёх модулей получает фактический SOURCE_SHA после публикации, commercial assets не входят. Следующий NGR-0109 — actual stance read/setter baseline, не дальнейшее расширение memcmp replacements. Архивные598calls/0,360msinclusive/0,256native — только основание приоритета. Минимум192read+12validsetter, failure/lifecycle/counted и repeat1/32 CPU/wall/memory с explicit graph/VM boundaries. [Точный план](evidence/iteration-0016/next-stance-replay.md)

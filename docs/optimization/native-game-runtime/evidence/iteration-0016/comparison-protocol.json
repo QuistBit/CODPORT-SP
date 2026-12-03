@@ -1,0 +1,37 @@
+{
+  "status": "passed",
+  "checks": [
+    {
+      "case": "functional-native-child-routed-as-benchmark",
+      "report": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0016\\reject-functional-native-child-routed-as-benchmark\\report.json",
+      "native_exit_code": 0,
+      "driver_exit_code": 1,
+      "error": "ValueError: Missing or ambiguous SETANIM_BENCHMARK receipt",
+      "injection": "actual quiet child is executed in functional mode, or test writes diagnostic sentinel into retained stderr after successful benchmark; no production process/output is misrepresented as accepted"
+    },
+    {
+      "case": "unexpected-native-stderr",
+      "report": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0016\\reject-unexpected-native-stderr\\report.json",
+      "native_exit_code": 0,
+      "driver_exit_code": 1,
+      "error": "RuntimeError: Native comparison failed or wrote stderr; see retained logs",
+      "injection": "actual quiet child is executed in functional mode, or test writes diagnostic sentinel into retained stderr after successful benchmark; no production process/output is misrepresented as accepted"
+    },
+    {
+      "case": "float-actual-lengths",
+      "basis": "actual focused receipt with one corruption",
+      "error": "Expected exact integer lengths"
+    },
+    {
+      "case": "non-boolean-fp",
+      "basis": "actual focused receipt with one corruption",
+      "error": "Expected bool: fp_preserved"
+    },
+    {
+      "case": "wrong-backend-count",
+      "basis": "actual focused receipt with one corruption",
+      "error": "Backend execution accounting mismatch"
+    }
+  ],
+  "test_source": "import json\nfrom pathlib import Path\nimport sys\n\nrepo=Path(r'C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime')\nbase=repo/'build/native-game-runtime/iteration-0016'\nout=repo/'docs/optimization/native-game-runtime/evidence/iteration-0016'\nmain=Path(r'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main')\ncontrol=base/'control/quiet/actor-setanim-transaction.exe';candidate=base/'candidate/quiet/actor-setanim-transaction.exe'\nsys.path.insert(0,str(repo/'tools/tests'))\nimport compare_actor_setanim_transactions as driver\nfrom run_exact_bytes_test import validate_output\n\nchecks=[];measure=driver.measure\nfor case in ('functional-native-child-routed-as-benchmark','unexpected-native-stderr'):\n    directory=base/('reject-'+case)\n    def altered_process(command,*args,**kwargs):\n        altered=command[:1] if case.startswith('functional-') else command\n        step=measure(altered,*args,**kwargs)\n        if case.startswith('unexpected-'):\n            Path(step['stderr']).write_text('protocol injection: nonempty child diagnostic\\n')\n        return step\n    driver.measure=altered_process\n    sys.argv=['compare_actor_setanim_transactions.py','--control',str(control),'--candidate',str(candidate),\n        '--main',str(main),'--output-dir',str(directory),'--queries','32','--pilot-only']\n    try:result=driver.main()\n    finally:driver.measure=measure\n    report=json.loads((directory/'report.json').read_text())\n    assert result==1 and report['status']=='failed' and report['pairs'][0]['control']['exit_code']==0\n    assert all(r['temporary_assets_removed'] and not Path(r['working_directory']).exists() for r in report['resource_inputs'])\n    checks.append({'case':case,'report':str(directory/'report.json'),'native_exit_code':0,'driver_exit_code':result,\n        'error':report['error'],'injection':'actual quiet child is executed in functional mode, or test writes diagnostic sentinel into retained stderr after successful benchmark; no production process/output is misrepresented as accepted'})\n\nexact_text=(base/'exact/canonical/functional-01.stdout.log').read_text()\nreceipt=validate_output(exact_text)\nfor case,change in (('float-actual-lengths',{'actual_lengths':[13376.0,3128]}),('non-boolean-fp',{'fp_preserved':1}),\n                    ('wrong-backend-count',{'dispatcher_calls':receipt['dispatcher_calls']-1})):\n    changed={**receipt,**change}\n    text='EXACT_BYTES_RESULT '+json.dumps(changed)+'\\nPASS exact bytes\\n'\n    try:validate_output(text)\n    except ValueError as error:checks.append({'case':case,'basis':'actual focused receipt with one corruption','error':str(error)})\n    else:raise AssertionError('Bad focused receipt accepted: '+case)\n(out/'comparison-protocol.json').write_text(json.dumps({'status':'passed','checks':checks,'test_source':Path(__file__).read_text()},indent=2)+'\\n')\nprint('PASS comparison protocol: two native exit0 wrong receipts/diagnostics and three malformed focused receipts refused')\n"
+}
