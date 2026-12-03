@@ -6,16 +6,26 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `ad0f2c0a984a20f002717a0b96f7a81bf7b4545f` |
-| Итерация | `0030`, завершена |
-| Этап | P1/P3/P6, private validated FACE sampler |
-| Текущая подзадача | E0032 REJECTED / NGR-0116 REJECTED; следующий NGR-0117 TODO |
-| Сделано | Семантика/source/ASan/64-process experiment проверены, candidate отклонён и exact control восстановлен |
-| Незавершённое | Actual admission/provider cost в NGR-0117; broader NGR-0104 и P0 campaign/pose blockers |
-| Производственное состояние | Src-tree 5aee восстановлен; production_changed=false, нового speed claim/build/archive нет |
+| Последний принятый коммит до итерации | `4b649ac19d6c2be2db0ee2076ba4fb2479d5b8da` |
+| Итерация | `0031`, завершена |
+| Этап | P0/P1/P6, full actual GAME cold privacy-root proof |
+| Текущая подзадача | E0033 ACCEPTED cold proof / NGR-0117A DONE; overall0117 IN_PROGRESS, B TODO |
+| Сделано | Fresh plain/ASan full GAME linkage, 235 finite executions, protocol/collector/source audit PASS |
+| Незавершённое | NGR-0117B public warm initialization/import map и cost protocol; P0 campaign/pose blockers |
+| Производственное состояние | Src-tree 5aee неизменён; production_changed=false, нового speed claim/four-module build/archive нет |
 | Автоматизация | `codport-sp-game` ACTIVE после явного возобновления пользователем, API подтверждён, период 30 минут |
 
 Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Итог E0033 — принят cold privacy-root proof**
+
+E0033 ACCEPTED_FULL_GAME_COLD_PRIVACY_ROOT_PROOF, NGR-0117A DONE. NGR-0117 в целом остаётся IN_PROGRESS, часть B — TODO. Новый standalone main связан со всеми 60 actual GAME objects в каждой из двух свежих GAME-only конфигураций. Проверен настоящий холодный EntityStorageProtected/private-predicate root без копий production bodies, field stubs или initialized world. Это набор link inputs и полная source closure, а не утверждение исполнения всех 60 object bodies. [Решение](evidence/iteration-0031/decision.json) · [Протокол](evidence/iteration-0031/acceptance.md) · [Source audit](evidence/iteration-0031/harness-source-audit.md)
+
+Plain прошёл четыре свежих процесса, ASan — один, по 47 cases: всего 235 исполнений, 35 positive и 12 negative на child. Семь protected facade/global групп и upstream-only GoalHost образуют восемь проверенных read-only extents. GoalHost классифицируется false именно этим root; это не полный GoalBuffers admission. Проверены три external buffers и NULL только с size0. Fabricated/nonzero-NULL/overflow spans не runtime-проверялись. Область state checks ограничена declared inactive profile/extents/buffers, не whole GAME memory. [Компоненты](evidence/iteration-0031/components.json) · [ABI source proof](evidence/iteration-0031/abi-source-audit.json)
+
+Protocol 1362 typed negatives, 14 input tamper/restored и два native CLI refusal PASS. Collector связал 122 objects (120 GAME +2 main), 122 actual dependencies, 2740 context input records в восьми compilation groups и 1109 unique input identities. Сохранены 23 lossless process records и один superseded dev attempt. Source census отдельно перепроверил 98 bodies/67 files, GStorage source closure 87 и отсутствие recursive source SCC. Это lexical/source readback, не runtime branch coverage. [Validation](evidence/iteration-0031/validation-summary.json) · [Manifest](evidence/iteration-0031/input-manifest.json) · [Independent readback](evidence/iteration-0031/independent-final-readback.json)
+
+Production src-tree `5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a` не менялся. Performance experiment, warm provider/cost, VM/Session/tick и speed claim отсутствуют; CPU/wall/memory — только bookkeeping функциональных процессов. Новых четырёх модулей или архива нет, E0029 source/build reference актуален. Explicit WinMm bytes pinned; default CRT описан compiler/linker/LIB context без индивидуальных library hashes. Первый collector-only Path API failure исправлен, native/build результаты не менялись. [Collector attempts](evidence/iteration-0031/collection-attempts.json) · [Методика](BENCHMARKS.md)
 
 **Итог E0032 — REJECTED**
 
@@ -133,7 +143,7 @@ Control и candidate benchmark прошли по 6 процессов, резу�
 
 **Следующий точный шаг**
 
-NGR-0117: сначала замкнуть actual authority/provider admission в той же GETEYE/FACE композиции. Переиспользовать существующие purity/writer/range audits, явно определить оставшиеся GoalBuffers/GoalLease/entity-storage/registry fixtures, включить выбранные actual GAME predicates с compiler/source/lifetime proof и измерить их стоимость. Сохранять outer clock/VM/Session границы явно; до этого никакого нового check-elision candidate. E0032 не повторять без существенных новых cost evidence. [Задачи](TASKS.md) · [Source boundary](evidence/iteration-0030/source-boundary.md)
+NGR-0117B: составить карту настоящих public initialization/registration/import entry points для прогретых actor/resource/provider states и их ENGINE, clock, certificate и Session prerequisites. Выбрать bounded admitted setup с реальными владельцами и затем отдельно зафиксировать source/lifetime и cost protocol. Если конкретная граница недоступна без обхода lifecycle, сохранить точную причину BLOCKED. E0032 не повторять и не переходить к check elision по одному cold proof. [Задачи](TASKS.md) · [Граница](evidence/iteration-0031/source-boundary.md)
 
 **Сборка и передача**
 

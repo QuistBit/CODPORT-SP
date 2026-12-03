@@ -1063,3 +1063,20 @@ Native / 1 не прошёл ≥6 wins, native / 32 не прошёл ≤−3%me
 Final-v2 6 builds/12×42 cases +24tinyN128 PASS; public30 cases —29 same-world и 1 payload-teardown/fresh-world recovery. Protocol 3214 typed+6 tamper/restored+18 CLI, central 15/16 PASS. Collector15 actual dependencies/55 generator manifests/566 distinct inputs, 180 production body bindings+6 private helpers и отдельно 6 diagnostic allocator clones, 24 layouts, 195 lossless process records.10 final private contexts удалены; 7 superseded attempts/7 contexts отдельно. Raw CRLF source hashes и LF Git blobs проверены раздельно. [Manifest](evidence/iteration-0030/input-manifest.json) · [Restore](evidence/iteration-0030/restoration.json)
 
 Production src 5aee восстановлен, нового full-module build/graph/archive и measured optimization gain нет. E0029 build/archive reference остаётся прежним. Команды и rejected-source replay приведены в [README](evidence/iteration-0030/README.md). Следующий NGR-0117 — actual admission/provider source closure и cost baseline, не новая механическая check deletion.
+
+## Итерация 0031 — cold privacy-root proof, без performance experiment
+
+E0033 ACCEPTED_FULL_GAME_COLD_PRIVACY_ROOT_PROOF, NGR-0117A DONE, часть B TODO. Source 5aee не менялся. Две свежие GAME-only конфигурации включили по 60 production objects и test main; actual EntityStorageProtected/private-predicate root исполнялся без initialized world. Plain 4+ASan 1 по 47 cases дали 235 executions, одинаковые классификации/ABI/read-only flags. [Решение](evidence/iteration-0031/decision.json) · [Протокол](evidence/iteration-0031/acceptance.md)
+
+Следующие данные относятся к целым функциональным процессам, включая CRT/ASan initialization, test setup, 47 probes и cleanup. Это bookkeeping, не handler/query cost, не paired baseline и не ASan overhead estimate. Короткие CPU intervals квантуются, minimum CPU gate здесь не объявлялся. Делить их на 47 ради стоимости admission нельзя.
+
+| Конфигурация | Children | CPU range, с | Wall range, с | Max WS, B | Max pagefile, B |
+|---|---:|---:|---:|---:|---:|
+| Plain | 4 | 0,015625…0,046875 | 0,0249663…0,0675290 | 5980160 | 89133056 |
+| ASan | 1 | 0,109375 | 0,1466078 | 34766848 | 396382208 |
+
+Семь protected facade/global групп и upstream-only GoalHost дают восемь проверенных extents, не семь snapshots. Declared inactive profile, target extents и три external buffers сохраняются; whole GAME memory equality не заявляется. NULLsize0 проверен, fabricated/nonzero-NULL/overflow — нет. Cold static initialization не моделирует warmed actors/resources, полный GoalBuffers admission, VM/Session или server tick.
+
+Collector PASS:122 objects/122 actual dependencies, 2740 context input records в 8 groups, 1109 unique input identities, 23 lossless process records и один superseded dev attempt. Все 60 GAME Source/Includes/config-header states/config связаны с objects каждой стороны, exact main/link commands и map-owner root. Main без `/GL`; только ASan снимает GAME `/GL` и link `/LTCG`. Explicit WinMm file pinned; default CRT только compiler/linker/LIB context, без отдельных library hashes. [Manifest](evidence/iteration-0031/input-manifest.json) · [Header/body source audit](evidence/iteration-0031/harness-source-audit.md)
+
+Protocol 1362 typed negatives+14 actual tamper/restored+2 native CLI PASS. Source-only census98 functions/67 files, GStorage closure 87/recursive SCC 0 не является execution count. Original assets не нужны, commercial payloads отсутствуют. Production performance/новые четыре модуля/архив не принимались; E0029 build reference актуален. [Команды и decode](evidence/iteration-0031/README.md) · [Independent readback](evidence/iteration-0031/independent-final-readback.json)

@@ -1,6 +1,14 @@
 # Передача работы по серверному runtime
 
-Рабочая ветка `optimization/native-game-runtime`, base `be32540c857f6b099eade25f843065263eb19c6b`. Последний принятый коммит до итерации 0030 — `ad0f2c0a984a20f002717a0b96f7a81bf7b4545f`. E0032/NGR-0116 REJECTED по performance gates; exact source 5aee восстановлен, следующая задача NGR-0117 TODO. Автоматизация ACTIVE каждые 30 минут. [State](STATE.md) · [Регламент](AUTOMATION.md)
+Рабочая ветка `optimization/native-game-runtime`, base `be32540c857f6b099eade25f843065263eb19c6b`. Последний принятый коммит до итерации 0031 — `4b649ac19d6c2be2db0ee2076ba4fb2479d5b8da`. E0033 cold privacy-root proof ACCEPTED, NGR-0117A DONE, общий NGR-0117 IN_PROGRESS и B TODO. Production source 5aee неизменён, E0032 сохраняет REJECTED. Automation ACTIVE каждые 30 мин. [State](STATE.md) · [Регламент](AUTOMATION.md)
+
+**Принятый E0033**
+
+Standalone main связан со всеми 60 actual GAME objects в каждой fresh plain/ASan конфигурации; это link-input set, не исполнение всех 60 bodies. Actual cold EntityStorageProtected/private-predicate proof не использует copied production bodies или field/facade stubs. Plain 4+ASan 1 ×47=235 executions PASS, protocol 1362 typed/14 tamper/2 CLI PASS. Восемь read-only extents —7 protected facade/global groups и GoalHost; GoalHost false как upstream-only объект. NULLsize0 only, без runtime overflow/nonzero-NULL/fabricated spans. [Validation](evidence/iteration-0031/validation-summary.json) · [Audit](evidence/iteration-0031/harness-source-audit.md)
+
+122 objects/122 dependencies, 2740 context records/8 groups/1109 unique identities и 23 lossless logs retained; source census98/67/GStorage87/recursive SCC 0 подтверждён как source-only. Заголовки захвачены по compilation group до overwrite; main без /GL, ASan GAME без /GL и /LTCG, exact recipe/config changes pin. Default CRT не индивидуально hashed, WinMm pinned. Один superseded dev и collector-only Path error сохранены отдельно. CPU/wall/WS/pagefile — bookkeeping, не cost/speed proof. [Manifest](evidence/iteration-0031/input-manifest.json) · [Collector attempts](evidence/iteration-0031/collection-attempts.json)
+
+Принят source `5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a`, нового production patch/four-module build/archive нет, E0029 reference действует. NGR-0117B: составить карту настоящих public initialization/registration/import entry points для прогретых actor/resource/provider states и их ENGINE, clock, certificate и Session prerequisites. Выбрать bounded admitted setup с реальными владельцами и затем отдельно зафиксировать source/lifetime и cost protocol. Если конкретная граница недоступна без обхода lifecycle, сохранить точную причину BLOCKED. E0032 не повторять и не переходить к check elision по одному cold proof. [Reproduction](evidence/iteration-0031/README.md)
 
 **Завершённый E0032**
 

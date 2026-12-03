@@ -1,0 +1,18 @@
+{
+  "status": "corrected-infrastructure-only",
+  "attempts": [
+    {
+      "attempt": 1,
+      "component": "scratch collector",
+      "exit_code": 1,
+      "observed_error": "AttributeError: 'str' object has no attribute 'open'",
+      "location": "collect.py: require_x86(m['binary']['path'])",
+      "correction": "Wrap the recorded binary path with pathlib.Path before calling require_x86.",
+      "native_execution_failed": false,
+      "production_changed": false,
+      "native_rebuild_required": false
+    }
+  ],
+  "final_collector_sha256": "e77734edb673a3fbed1e96b94e3b1b04d6cee76efdd8ea50edc0ff08daf9e595",
+  "scope": "A collector type-contract error after successful native tests; not a GAME, ASan, compiler or test-classification failure. The corrected collector is rerun against the same frozen inputs."
+}
