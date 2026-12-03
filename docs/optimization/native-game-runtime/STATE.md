@@ -6,16 +6,30 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `2bd1c3f3ede2678336942ecbb159e3c69820be59` |
-| Итерация | `0025`, завершена |
-| Этап | P2/P3/P6, metadata/import map, cost и bounded proof |
-| Текущая подзадача | E0027 ACCEPTED_BOUNDED_IMPORT_EXPERIMENT, NGR-0204 DONE |
-| Сделано | Map/primary/edge/ASan/count/formal, fresh four-module build и collector PASS |
-| Незавершённое | Только post-commit source/archive/download delivery текущего run, новую разработку не начинать |
+| Последний принятый коммит до итерации | `729cf76b2952e41f7abea04a35f13f4ee5983431` |
+| Итерация | `0026`, завершена |
+| Этап | P2/P3/P6, private Look commit integration proof |
+| Текущая подзадача | E0028 ACCEPTED_BOUNDED_CORE_COMMIT_PROOF, NGR-0205A DONE |
+| Сделано | Core commit proof, canonical/ASan/differential/source-chain/collector и central PASS, E0027 receipt проверен |
+| Незавершённое | Переоценка следующего production приоритета по aggregate cost и actual import frequency, без автоматического Look patch |
 | Производственное состояние | Src-tree `f0c1edaf5900c40a11e7094f2b9f03e78fa92554` не изменяется, нового production candidate нет |
-| Автоматизация | `codport-sp-game` PAUSED по запросу пользователя, API/TOML подтверждены, расписание 30 минут сохранено |
+| Автоматизация | `codport-sp-game` ACTIVE после явного возобновления пользователем, API подтверждён, период 30 минут |
 
 Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Принятый ограниченный результат E0028**
+
+E0028 ACCEPTED_BOUNDED_CORE_COMMIT_PROOF, NGR-0205A DONE. Production src-tree `f0c1edaf5900c40a11e7094f2b9f03e78fa92554` не изменён, production_ready/production_speed_claim=false. Это finite private commit integration proof в generated actual Core overlay. Performance experiment, новая DLL/сборка/архив и full-tick acceptance отсутствуют; применяется проверенная E0027 сборка того же source. После явного resume автоматизация ACTIVE каждые 30 минут. [Решение](evidence/iteration-0026/decision.json) · [Resume](evidence/iteration-0026/automation-resume.json)
+
+Четыре actual-source builds и 10 fresh functional children PASS: canonical×4 и MSVC x86 ASan×1 каждой стороны. Каждый child выполнил 33 cases — 18 primary, 4 edges и 11 новых seams, всего 330 case executions. Полные dense/sparse state, tree counters/clocks/generations, real consumer outcomes и 10 независимых полных notify packet comparisons совпали. Revision differences не нормализовались. Proposed child выполнил 60 helper calls, 48 forwards и 60 callback-free returns; это proof counters, не CPU gain. [Proof](evidence/iteration-0026/proof.json)
+
+Generated overlay ставит private helper после final fences рядом с Look64/revision publication, используя actual Core snapshot после callback1. Descriptor через callback не переносится, outside-Core wrapper отключён у обеих сторон. Сохраняются identity/full lease/importChecked/closure/command/topology/MAX и fallback/refusal guards. Stale numeric/registration state, callback Acquire/publication, cold owner, callback1 revision bump, MAX−1/MAX/serial/pose, отрицательные flags и Look→Look→SETANIM→Look проверены. Production helper этим не внедряется. [Source boundary](evidence/iteration-0026/integration-boundary.md)
+
+Source-chain proof PASS во всех четырёх final build directories, по 217 source bridges каждой. Collector PASS — 19 binary records, 13 dependency manifests, 45 generator manifests и 46 raw log records. Все 6 final private contexts удалены: 4 proof contexts с 48 original resources каждый и 2 central contexts. Central 15 suites/16 runs PASS. Два superseded tooling attempts и один их private context учтены отдельно; compile observer injection и packet parser исправлены до final, не через normalization oracle. [Итог](evidence/iteration-0026/validation-summary.json) · [Manifest](evidence/iteration-0026/input-manifest.json) · [Source chain](evidence/iteration-0026/source-chain-proof.json) · [Superseded](evidence/iteration-0026/superseded-attempts.json)
+
+Доставка E0027 завершена и проверена до E0028. Архив `CODPORT-SP-native-game-runtime-E0027-windows-x86.zip` содержит 10 файлов, размер 3576735 B, SOURCE_SHA `729cf76b2952e41f7abea04a35f13f4ee5983431`, SHA256 `a514489eebd06fc7917e5734ed22ecfdd12fc0808bc8cc4b30935cb3cf5b8aba`. CRC и hashes четырёх модулей PASS, binary при проверке не запускался. Прежняя download-ссылка истекает 4 декабря 2026 года в 06:42:01 UTC. [Receipt](evidence/iteration-0026/prior-build-receipt.json)
+
+Архивная cost-проверка нашла 30 вызовов YAW_LIMITS в 285 выбранных тиках, 29 тиков с ненулевым числом вызовов; вся историческая последовательность содержит 2278 logical ticks. Historical attributed time — 0,027261 мс instrumented QPC scope time на выбранный тик, не GetProcessTimes CPU. Это другой instrumented build и смещённая выборка, не текущая frequency/import causality. E0027 CPU нельзя умножать на 30/285 ради full-tick saving. Следующий приоритет пересматривается по aggregate native/ownership cost и фактической частоте, без автоматического Look patch. [Historical prior](evidence/iteration-0026/historical-cost-priority.json)
 
 **Принятый ограниченный результат E0027**
 
@@ -65,13 +79,13 @@ Control и candidate benchmark прошли по 6 процессов, резу�
 
 **Следующий точный шаг**
 
-Автоматизация PAUSED, нового исследовательского этапа не запускать. Root выполняет post-commit source publication, E0027 archive и remote download delivery, authoritative результат — local outputs ZIP/JSON и download receipt. После явного возобновления первым действием проверить актуальную published/source вершину, E0027 SOURCE_SHA/archive receipt и срок действия ссылки: доставка к тому моменту уже может быть завершена. Затем учитывать новое указание пользователя и cost/frequency uncertainty, не начинать автоматически NGR-0205. Campaign/player lifecycle и r236 pose blockers сохраняются. [Pause](evidence/iteration-0025/automation-pause.json) · [Задачи](TASKS.md)
+Перед выбором следующего production изменения сопоставить historical aggregate native/ownership ranking с текущими доступными cost/import-causality данными и уже выполненными replay. Исторический prior выделяет geteye 1,200748, setanim 0,950693, getclosestenemysqdist 0,545838 и playsound 0,465724 мс instrumented QPC scope time на выбранный тик. Это не текущий CPU профиль. Look helper не внедрять автоматически после E0028; для обоснованного production этапа заново объявить actual-source semantic/CPU/wins/memory/reject criteria. Campaign/player lifecycle и r236 pose blockers сохраняются. [Priority evidence](evidence/iteration-0026/historical-cost-priority.json) · [Задачи](TASKS.md)
 
 **Сборка и передача**
 
 Полная E0026 MSVC x86 сборка WolfSP/GAME/CGAME/UI PASS, src-tree `f0c1edaf5900c40a11e7094f2b9f03e78fa92554`. Обе actual copied Generic/Look .inc и emitted GAME dependencies соответствуют candidate. Qagamex86.dll — 3973120 B, SHA256 `85796330505060b88d7b7bf700f98a15ebe9b76fe0cdf5aec832cdc252a75bfb`. Все четыре module hashes/config/+set/manual checks закреплены в manifest. Полный активный тик не принят. [Build manifest](evidence/iteration-0024/build-manifest.json) · [Graph smoke](evidence/iteration-0024/graph-smoke.json)
 
-Свежая E0027 MSVC x86 сборка четырёх модулей PASS при том же f0c1 source, actual copied inputs и emitted GAME dependencies проверены. Qagamex86.dll —3973120 B, SHA256 `6f6faeed8dc07e5a1ff2e8ba48fc79ffdb7f5f1ebc16ba89ca49ad2558e02f22`. Experimental metadata wrapper в DLL отсутствует, прежняя E0026 runtime проверка того же source не выдаётся за новый gameplay run свежих binaries. `CODPORT-SP-native-game-runtime-E0027-windows-x86.zip` и JSON sidecar создаются root после publication с actual SOURCE_SHA, module hashes/config, без commercial resources/OpenAL. Действительные archive hash/remote URL сохраняются в outputs receipt, неизвестные здесь не задаются. [Fresh build](evidence/iteration-0025/build-manifest.json) · [Передача](evidence/iteration-0025/README.md)
+Свежая E0027 MSVC x86 сборка четырёх модулей PASS при том же f0c1 source, actual copied inputs и emitted GAME dependencies проверены. Qagamex86.dll — 3973120 B, SHA256 `6f6faeed8dc07e5a1ff2e8ba48fc79ffdb7f5f1ebc16ba89ca49ad2558e02f22`. Experimental metadata wrapper в DLL отсутствует. E0027 archive уже опубликован и проверен по receipt E0028, повторная сборка/новый архив при unchanged source в этом proof-only этапе не запланированы. Прежний runtime smoke не выдаётся за новый gameplay run. [Fresh build](evidence/iteration-0025/build-manifest.json) · [Archive receipt](evidence/iteration-0026/prior-build-receipt.json)
 
 Пакет `CODPORT-SP-native-game-runtime-E0026-windows-x86.zip` проверен чтением receipt/ZIP. SourceSHA `2bd1c3f3ede2678336942ecbb159e3c69820be59`, SHA256 `410691d55f81f7b83d1603f946c546b805aef1dde59bb5ba1a82407b3676105b`, размер 3575914 B, 10 файлов. CRC/source manifest/четыре module hashes PASS, original resources/OpenAL отсутствуют, binary не запускался. Production source не меняется, но по новому запросу пользователя после measurement выполняется fresh E0027 compile и отдельный archive/remote download, этот прежний reference их не заменяет. [Archive verification](evidence/iteration-0025/prior-build-receipt.json) · [Build reference](evidence/iteration-0025/production-build-reference.json)
 

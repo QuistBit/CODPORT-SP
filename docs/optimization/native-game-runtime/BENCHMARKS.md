@@ -928,3 +928,28 @@ Counted companion наблюдает реальные Acquire entries/import att
 Primary18 и edge4 cases прошли по12 functional children,12 actual-source builds, canonical/quiet/ASan, tiny12/CLI12 и central15/16 PASS. Collector —31 binaries/22deps/91generators/133rawlogs/17final contexts cleanup,15 contexts с48 original resources. Четыре superseded reports/contexts отдельно. [Итог](evidence/iteration-0025/validation-summary.json) · [Manifest](evidence/iteration-0025/input-manifest.json) · [Paired/raw data](evidence/iteration-0025/paired.json)
 
 Static call reachability/census не устанавливает firing frequency, новый production этап не принят. Автоматизация фактически PAUSED, 30-minute schedule сохранён. Fresh four-module E0027 compile PASS при unchanged source, experimental wrapper не входит в DLL. Root выполняет post-commit archive/download delivery, authoritative receipts сохраняются в outputs. Новая итерация не запускается, на явном resume первым действием проверить published/source/receipt, а не начинать новое исследование автоматически. [Fresh build](evidence/iteration-0025/build-manifest.json) · [Pause](evidence/iteration-0025/automation-pause.json) · [README и CLI](evidence/iteration-0025/README.md)
+
+
+## Итерация 0026 — private Look commit proof без timing
+
+E0028 ACCEPTED_BOUNDED_CORE_COMMIT_PROOF, NGR-0205A DONE. Parent `729cf76b2952e41f7abea04a35f13f4ee5983431`, production src-tree f0c1edaf неизменён. Нового performance candidate, AB/BA timing или numerical speed acceptance в этом proof нет. CPU/wall/memory functional children сохранены только как diagnostics; E0027 formal measurement не повторяется и не переносится на новый helper. Production_ready/production_speed_claim=false. [Решение](evidence/iteration-0026/decision.json)
+
+Четыре actual-source builds и 10 fresh functional children PASS: canonical×4 и MSVC x86 ASan×1 каждой стороны. Каждый child выполнил 33 cases — 18 primary, 4 edges и 11 новых seams, всего 330 case executions. Полные dense/sparse state, tree counters/clocks/generations, real consumer outcomes и 10 независимых полных notify packet comparisons совпали. Revision differences не нормализовались. Proposed child выполнил 60 helper calls, 48 forwards и 60 callback-free returns; это proof counters, не CPU gain. [Proof](evidence/iteration-0026/proof.json)
+
+Generated overlay ставит private helper после final fences рядом с Look64/revision publication, используя actual Core snapshot после callback1. Descriptor через callback не переносится, outside-Core wrapper отключён у обеих сторон. Сохраняются identity/full lease/importChecked/closure/command/topology/MAX и fallback/refusal guards. Stale numeric/registration state, callback Acquire/publication, cold owner, callback1 revision bump, MAX−1/MAX/serial/pose, отрицательные flags и Look→Look→SETANIM→Look проверены. Production helper этим не внедряется. [Source boundary](evidence/iteration-0026/integration-boundary.md)
+
+Source-chain proof PASS во всех четырёх final build directories, по 217 source bridges каждой. Collector PASS — 19 binary records, 13 dependency manifests, 45 generator manifests и 46 raw log records. Все 6 final private contexts удалены: 4 proof contexts с 48 original resources каждый и 2 central contexts. Central 15 suites/16 runs PASS. Два superseded tooling attempts и один их private context учтены отдельно; compile observer injection и packet parser исправлены до final, не через normalization oracle. [Итог](evidence/iteration-0026/validation-summary.json) · [Manifest](evidence/iteration-0026/input-manifest.json) · [Source chain](evidence/iteration-0026/source-chain-proof.json) · [Superseded](evidence/iteration-0026/superseded-attempts.json)
+
+Применяется verified E0027 full-module source/build reference, archive CRC и четыре module hashes PASS. Новый GAME build, graph run и archive не выполнялись, прежний runtime smoke сохраняет свою границу. После явного resume автоматизация ACTIVE с периодом 30 минут. [Build reference](evidence/iteration-0026/production-build-reference.json) · [Receipt](evidence/iteration-0026/prior-build-receipt.json) · [Resume](evidence/iteration-0026/automation-resume.json)
+
+Архивная cost-проверка нашла 30 вызовов YAW_LIMITS в 285 выбранных тиках, 29 тиков с ненулевым числом вызовов; вся историческая последовательность содержит 2278 logical ticks. Historical attributed time — 0,027261 мс instrumented QPC scope time на выбранный тик, не GetProcessTimes CPU. Это другой instrumented build и смещённая выборка, не текущая frequency/import causality. E0027 CPU нельзя умножать на 30/285 ради full-tick saving. Следующий приоритет пересматривается по aggregate native/ownership cost и фактической частоте, без автоматического Look patch. [Historical ranking/raw CSV provenance](evidence/iteration-0026/historical-cost-priority.json)
+
+| Исторический native | Instrumented QPC scope, мс на выбранный тик |
+|---|---:|
+| geteye | 1,200748 |
+| setanim | 0,950693 |
+| getclosestenemysqdist | 0,545838 |
+| playsound | 0,465724 |
+| setlookatyawlimits | 0,027261 |
+
+Таблица направляет переоценку следующего приоритета. Она не устанавливает текущую CPU-стоимость или причинность последующего import. [Воспроизводимые команды proof](evidence/iteration-0026/README.md)
