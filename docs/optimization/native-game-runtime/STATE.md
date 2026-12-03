@@ -6,16 +6,28 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `73610916329bc2f6bd6a74c88006e552d4b25911` |
-| Итерация | `0034`, E0036 diagnostic evidence принят; E0035 full acceptance INCOMPLETE |
-| Этап | P0/P1/P6, actual ASan graph diagnostic и следующий causal cost proof |
-| Текущая подзадача | E0036 / NGR-0117B2B1 DONE; B2B2 и общий B2 TESTING |
-| Сделано | 15 live contexts, balanced resumes, actual module/MAP/PDB/source linkage и 62 protocol refusals |
-| Незавершённое | Causal bank-comparison cost proof, полный ASan graph/equivalence, B3/B4 и warm provider |
-| Производственное состояние | Src-tree 5aee неизменён; GAME compilations 0, без speed claim, нового four-module build или архива |
+| Последний принятый коммит до итерации | `7eea153f6da40a9f8c7814768ab14178475874c7` |
+| Итерация | `0035`, E0037 принят bounded weapon-bank baseline; E0035 full acceptance INCOMPLETE |
+| Этап | P1/P3/P6, actual weapon-bank validation component baseline |
+| Текущая подзадача | E0037 / NGR-0117B2B2 DONE; общий B2/B2B TESTING, далее NGR-0117B3 |
+| Сделано | Actual-source bank fixture: 42 functional children, 32 formal measurements и64 protocol refusals PASS |
+| Незавершённое | E0035 full ASan graph/equivalence, B3/B4 и warm provider/full GAME остаются открыты |
+| Производственное состояние | Src-tree 5aee неизменён; без production speed claim, нового four-module build или архива |
 | Автоматизация | `codport-sp-game` ACTIVE после явного возобновления пользователем, API подтверждён, период 30 минут |
 
 Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Итог E0037 — принят bounded weapon-bank baseline**
+
+ACCEPTED_BOUNDED_WEAPON_BANK_BASELINE. Это baseline existing CAR_CacheMatches и Cod1WeaponMaskCurrent, без production candidate или speed-gain claim. Полный original SP bank — 48 definitions, actual x86 cwDef_t 19440 B, 933120 logical compared definition bytes за успешный проход. PDB layouts, actual loader и source fragments связаны отдельно. Explicit Mask binding остаётся fixture setup, не actual entity lifecycle. [Решение](evidence/iteration-0035/decision.json) · [Validation](evidence/iteration-0035/validation-summary.json) · [Протокол](evidence/iteration-0035/acceptance.md)
+
+42 canonical children PASS: plain 4 и ASan 38. В каждой конфигурации пройден весь диапазон 19440 raw bytes последней definition без пропусков/пересечений. Plain дополнительно имеет576 selected-row и72 повторных state cases, 20088 recovery pairs; ASan 5472/684/25596 соответственно. Все private resource contexts очищены. 51 typed refusals, 8 input tamper/точных восстановлений, 1 wrong-resource refusal и4 native CLI exit2 PASS. Два preparation build failures и original ASan 4860 timeout60 s сохранены; диагностический one-byte PASS исключён из canonical coverage. Follow-up512 batching объявлен до jobs, guards/source/timeout не изменены. [Batch plan](evidence/iteration-0035/functional-batches-v2.json) · [Независимая сверка](evidence/iteration-0035/independent-final-readback.json)
+
+Formal 32 fresh children, восемь alternating A/B и B/A pairs на каждый predicate, PASS. Общий N: CAR 5248, Mask 5760 для обеих конфигураций; 176128 query iterations, minimum scoped thread CPU 0.359375 s при gate≥0.25 s. CPU medians: CAR 74.4 мкс plain /3528.1 мкс ASan; Mask 70.5/3774.7 мкс. Scoped process CPU, QPC wall и whole-child CPU/wall/WS/pagefile сохранены отдельно. Это coupled build-configuration baseline, не production gain или pure SAN-overhead measurement; broad-chain calls/tick не измерены. Квантизация CPU и чуть более широкий CPU bracket допускают CPU немного выше QPC. Python resource extraction вне native child; outer runner wall сохранён отдельно. [Метрики](evidence/iteration-0035/benchmark-summary.json) · [Окружение](evidence/iteration-0035/environment.json)
+
+Collector и независимая сверка PASS: 514 raw files, 11494185 restored bytes в 5 zlib/base64 containers, 10 opaque artifacts только по hash. Сохранены92 reports, 4 compile/3 link attempts, 88 native executions +4 CLI=92; 88 resource contexts очищены. Actual source 19 files/33 body spans, 24 tool/data/Python pins и обе compiler dependency captures проверены; PDB ABI и все 48 original resource metadata совпали. Коммерческие payloads не публикуются. [Raw index](evidence/iteration-0035/packed/raw-index.json) · [Collector](evidence/iteration-0035/packed/collection-verdict.json)
+
+Production src-tree `5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a` unchanged. Нового four-module build/archive нет, E0029 gameplay/build reference действует. Coupled plain/ASan configurations не являются pure SAN-overhead attribution. E0035 full ASan graph/equivalence INCOMPLETE, overall NGR-0117/B/B2 остаётся открытым. Automation ACTIVE каждые 30 минут. [ABI/resource boundary](evidence/iteration-0035/abi-resource-boundary.md) · [Команды](evidence/iteration-0035/README.md)
 
 **Итог E0036 — принят bounded live diagnostic**
 
@@ -175,7 +187,7 @@ Control и candidate benchmark прошли по 6 процессов, резу�
 
 **Следующий точный шаг**
 
-NGR-0117B2B2 TESTING: измерить actual `G_Cod1PathEntityRead → Health/WeaponMask/CAR_Current` bank-byte comparisons. Сначала связать actual definition sizes, bank count, calls и callback/lifetime boundaries; затем объявить bounded plain/ASan cost experiment. Не выводить стоимость или candidate из доли 15 contexts, не отключать sanitizer/full-byte guards и не менять Pathfinder/client/shared interfaces. E0035 full ASan graph/equivalence gates остаются unmet. NGR-0117B3 и B4 сохраняются TODO для module-case identity и randomfloat localization. [Следующая граница](evidence/iteration-0034/runtime-boundary.md)
+NGR-0117B3: проследить original aitype/ally_airborne_BAR_82nd через actual VFS→compiled GSC identity, проверить canonical/casefold aliases, collisions и capacity по всей доступной кампании; при подтверждении реализовать общий server actor-module case fix с автономными regressions. Original GSC, client, shared interfaces и Pathfinder не менять. [Основание](evidence/iteration-0033/bootstrap-blockers.md)
 
 
 **Сборка и передача**

@@ -1130,3 +1130,24 @@ E0036 ACCEPTED_LIVE_GRAPH_DIAGNOSTIC_EVIDENCE. Тот же uninstrumented E0029 
 15 contexts в трёх bursts, 15/15 Suspend/Resume, max actual pause 0.0059148999862372875 с, memory writes 0. Independently checked 347 GAME address sites; offline PDB разрешил 59 distinct RVA, 58 current production-source line witnesses и одну test ObserverVmMain line. EIP и return-minus-one candidates сохранены отдельно. Три actual EIP соответствуют R325_Avx2Equal; 12 compiler-runtime EIP / 11 RVA разрешены matching local ASan PDB. Это context coverage, не CPU share или доказанный cost/cause. [Actual resolution](evidence/iteration-0034/actual-pdb-resolution.json) · [Runtime resolution](evidence/iteration-0034/actual-asan-runtime-resolution.json) · [Limits](evidence/iteration-0034/runtime-boundary.md)
 
 Fixture-v3 проверил 10 normal contexts, шесть identity refusals и preallocation/post-Suspend exception paths. 62 protocol negatives не выполняли новые native jobs. Один accepted fixture compile, три superseded fixture attempts и initial context-zero pre-capture abort сохранены отдельно. Полный E0035 ASan graph/equivalence по-прежнему INCOMPLETE. Следующий B2B2 измеряет actual bank-comparison sizes/calls/cause с отдельным протоколом; отключение SAN/full-byte guards не является следствием этих samples.
+
+
+## Итерация 0035 — existing weapon-bank configuration baseline
+
+Formal 32 fresh children, восемь alternating A/B и B/A pairs на каждый predicate, PASS. Общий N: CAR 5248, Mask 5760 для обеих конфигураций; 176128 query iterations, minimum scoped thread CPU 0.359375 s при gate≥0.25 s. CPU medians: CAR 74.4 мкс plain /3528.1 мкс ASan; Mask 70.5/3774.7 мкс. Scoped process CPU, QPC wall и whole-child CPU/wall/WS/pagefile сохранены отдельно. Это coupled build-configuration baseline, не production gain или pure SAN-overhead measurement; broad-chain calls/tick не измерены. Квантизация CPU и чуть более широкий CPU bracket допускают CPU немного выше QPC. Python resource extraction вне native child; outer runner wall сохранён отдельно. [Метрики](evidence/iteration-0035/benchmark-summary.json) · [Окружение](evidence/iteration-0035/environment.json)
+
+| Predicate / configuration | N / child; repeats | CPU median [min–max], µs/check | Wall median, µs/check | Whole-child CPU / wall median, s | Max WS / pagefile, MiB |
+|---|---:|---:|---:|---:|---:|
+| car/plain | 5248; 8 | 74.4 [68.5–83.4] | 73.1 | 0.5312 / 0.5872 | 9.74 / 7.00 |
+| car/asan | 5248; 8 | 3528.1 [3456.7–3635.3] | 3573.8 | 18.8125 / 19.1094 | 21.02 / 282.57 |
+| mask/plain | 5760; 8 | 70.5 [67.8–73.2] | 71.9 | 0.5547 / 0.6401 | 9.74 / 7.01 |
+| mask/asan | 5760; 8 | 3774.7 [3477.6–3984.9] | 3912.8 | 22.0469 / 22.9125 | 21.02 / 282.57 |
+
+
+Scoped query intervals содержат actual existing predicate + минимальный call/checksum consumer; setup, original resource parsing, cache/snapshot build и printing находятся вне scoped interval. Whole-child CPU/wall/WS/pagefile включают эти этапы и cleanup. Plain/ASan также различаются compiler configuration/LTO, поэтому ratio не выделяет чистый SAN overhead. 48×19440=933120 — logical input extent, не physical traffic/cost. Частоту broader Health/ReadEntity/World chain и full-tick saving из этого component не выводим.
+
+42 canonical children PASS: plain 4 и ASan 38. В каждой конфигурации пройден весь диапазон 19440 raw bytes последней definition без пропусков/пересечений. Plain дополнительно имеет576 selected-row и72 повторных state cases, 20088 recovery pairs; ASan 5472/684/25596 соответственно. Все private resource contexts очищены. 51 typed refusals, 8 input tamper/точных восстановлений, 1 wrong-resource refusal и4 native CLI exit2 PASS. Два preparation build failures и original ASan 4860 timeout60 s сохранены; диагностический one-byte PASS исключён из canonical coverage. Follow-up512 batching объявлен до jobs, guards/source/timeout не изменены. [Batch plan](evidence/iteration-0035/functional-batches-v2.json) · [Независимая сверка](evidence/iteration-0035/independent-final-readback.json)
+
+Collector и независимая сверка PASS: 514 raw files, 11494185 restored bytes в 5 zlib/base64 containers, 10 opaque artifacts только по hash. Сохранены92 reports, 4 compile/3 link attempts, 88 native executions +4 CLI=92; 88 resource contexts очищены. Actual source 19 files/33 body spans, 24 tool/data/Python pins и обе compiler dependency captures проверены; PDB ABI и все 48 original resource metadata совпали. Коммерческие payloads не публикуются. [Raw index](evidence/iteration-0035/packed/raw-index.json) · [Collector](evidence/iteration-0035/packed/collection-verdict.json)
+
+[Решение](evidence/iteration-0035/decision.json) · [Validation](evidence/iteration-0035/validation-summary.json) · [Протокол](evidence/iteration-0035/acceptance.md) · [ABI](evidence/iteration-0035/abi-resource-boundary.md) · [Команды](evidence/iteration-0035/README.md)
