@@ -953,3 +953,30 @@ Source-chain proof PASS во всех четырёх final build directories, п
 | setlookatyawlimits | 0,027261 |
 
 Таблица направляет переоценку следующего приоритета. Она не устанавливает текущую CPU-стоимость или причинность последующего import. [Воспроизводимые команды proof](evidence/iteration-0026/README.md)
+
+
+## Итерация 0027 — GETEYE snapshot backend experiment
+
+E0029 ACCEPTED, NGR-0114 DONE. Parent `cbf730dab5f914e8b3a469a635d28ebc18bfaa4a`, control src-tree f0c1edaf, actual candidate `5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a`. Только два ActorEyeSnapshots CRT boolean comparisons заменены существующим R242ExactATRBytesEqual. Полные Actor13376/Entity3128, padding, шесть predicates успешного caller и все guards сохраняются. Header/backend не менялся. [Predeclared acceptance](evidence/iteration-0027/acceptance.md) · [Source](evidence/iteration-0027/candidate-source.json)
+
+Шесть actual-source builds дали 12 functional children, по canonical×4, semantic quiet×1 и MSVC x86 ASan×1 каждой стороны. Каждый исполнил 834 cases, всего 10008 case executions. Tiny18 включают 12 counted path checks и 6 CPU-quiet zero-observation checks; central15 suites/16 runs PASS. Результаты, FP/provider/buffer/refusal/mutation semantics и пути counters совпали. Exhaustive per-byte/guard-page/backend proof повторно не запускался: reused unchanged E0018 evidence, 5 focused children. Свежие 834 cases покрывают выбранные mutations, не каждый байт всех GAME объектов. [Control](evidence/iteration-0027/components-control.json) · [Candidate](evidence/iteration-0027/components-candidate.json) · [Differential](evidence/iteration-0027/differential.json) · [Reuse boundary](evidence/iteration-0027/reused-exact-proof.json)
+
+Pilot6 children N1000000, minimum CPU6,53125 с, закрепил workload до formal. Formal48 children/48000000 операций, 8 alternating AB/BA пар каждой face/turret/unmounted route, minimum child CPU6,0625 с. Median paired CPU deltas — −51,594552/−52,194071/−45,528431%, все24 пары дали меньший candidate CPU. Каждая route прошла≤−3%, ≥6/8 wins и maximum peakWS/pagefile≤control maximum+1MiB; ARCHITECTURAL_ONLY не использован. GetProcessTimes user+kernel CPU относится ко всему child с setup/hotloop/checks/cleanup, wall и process peaks измерены отдельно. Это accepted component gain, не полный SV тик, FPS или original performance equivalence. [Paired data](evidence/iteration-0027/paired.json) · [Независимый пересчёт](evidence/iteration-0027/paired-independent-summary.json)
+
+Полная WolfSP/GAME/CGAME/UI MSVC x86 сборка PASS, actual/copied Generic+Look+exact-header inputs и emitted GAME dependencies связаны с candidate. Bounded graph exit0 подтвердил receipt1/nodes199/links2234/BeginRefs20/target2 и прежний maps/_load:51 continuation refusal/noSession. HEAD:src до commit обозначал control, runtime_build_source явно связан с candidate. Collector —19 actual compiler dependency records,31 generator manifests,1123 distinct current compiler/SDK inputs и124 lossless raw logs;2 private original-resource contexts удалены. Rejected/superseded attempts в этой итерации нет. [Итог](evidence/iteration-0027/validation-summary.json) · [Build](evidence/iteration-0027/build-manifest.json) · [Graph](evidence/iteration-0027/graph-smoke.json)
+
+| Route | CPU control→candidate, мкс/op | Median paired CPU delta | Wins | Wall control→candidate, мкс/op |
+|---|---:|---:|---:|---:|
+| face | 13,9765625→6,6796875 | −51,594552% | 8/8 | 14,11549775→6,77057225 |
+| turret | 13,0859375→6,2265625 | −52,194071% | 8/8 | 13,28142440→6,29467075 |
+| unmounted | 13,5234375→7,3437500 | −45,528431% | 8/8 | 13,69637660→7,44990935 |
+
+Median paired CPU delta вычислен по восьми парным deltas, не как отношение независимых CPU medians. Median paired wall deltas face/turret/unmounted —−50,994506/−51,848482/−45,416874%. Все samples и order сохранены, виртуализация не устранялась математической коррекцией. Whole-child CPU включает setup/hot loop/exact checks/cleanup; underlying matrix/provider/resource/clock/VM fixtures не превращаются в полный gameplay pipeline.
+
+| Route | Max peakWS control→candidate, B | Max pagefile control→candidate, B |
+|---|---:|---:|
+| face | 9875456→9875456 | 5394432→5390336 |
+| turret | 9871360→9871360 | 5394432→5394432 |
+| unmounted | 9875456→9875456 | 5394432→5390336 |
+
+Memory columns — максимумы process peaks. Структуры и allocations не уменьшались, отличие одной process page не является payload saving. Minimum formal CPU6,0625 с выше predeclared1с. Новая full-module сборка принята, qagamex86.dll3973120B SHA256 `003b66342c7d230549c16b6f8d50f580402c354c64a76b173c143b5c8b14799d`, прочие module/config/+set hashes в build manifest. Candidate graph bounded, не full campaign/player или active tick. Archive E0029 создаётся после publication с actual SOURCE_SHA/receipt; speed claim ограничен указанными component workloads. [Воспроизведение](evidence/iteration-0027/README.md)

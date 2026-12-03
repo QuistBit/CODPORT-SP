@@ -1,0 +1,6 @@
+{
+  "source_parent": "cbf730dab5f914e8b3a469a635d28ebc18bfaa4a",
+  "production_changed": false,
+  "original_actor_eye_snapshots": "static int ActorEyeSnapshots(const C1ALCall*c,const C1ALEyeSnapshot*s){return ActorLookScope((C1ALCall*)c)&&!memcmp(&s->actor,cod1Actors+c->lease.actorIndex,sizeof(s->actor))&&!memcmp(&s->body,g_entities+c->entity.slot,sizeof(s->body));}",
+  "scope": "predeclared two boolean-predicate replacement only"
+}

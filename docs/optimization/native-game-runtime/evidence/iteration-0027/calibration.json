@@ -1,0 +1,17 @@
+{
+  "status": "calibrated",
+  "iterations": 1000000,
+  "minimum_pilot_cpu_seconds": 6.53125,
+  "minimum_formal_cpu_seconds": 1,
+  "routes": [
+    "face",
+    "turret",
+    "unmounted"
+  ],
+  "pairs_per_route": 8,
+  "formal_children": 48,
+  "pilot_sha256": "191a3ac2c55b174d7a3d65ff268fd892d1c7860a19a9e5ac262d7eec48eddfbd",
+  "production_patch_frozen": true,
+  "own_heavy_jobs_stopped": true,
+  "basis": "N1000000 pilot exceeds1.5s margin on allsixchildren; retain fixedN unchanged forformal, no tuning by speed deltas"
+}

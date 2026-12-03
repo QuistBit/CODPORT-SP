@@ -1,0 +1,70 @@
+{
+  "status": "passed",
+  "children": 48,
+  "operations": 48000000,
+  "rows": [
+    {
+      "route": "face",
+      "paired_cpu_delta_percent": -51.59455182293425,
+      "paired_wall_delta_percent": -50.99450619545864,
+      "wins": 8,
+      "minimum_cpu_seconds": 6.390625,
+      "control_cpu_us_per_operation": 13.9765625,
+      "candidate_cpu_us_per_operation": 6.6796875,
+      "memory": {
+        "peak_working_set_bytes": {
+          "control": 9875456,
+          "candidate": 9875456,
+          "passed": true
+        },
+        "peak_pagefile_bytes": {
+          "control": 5394432,
+          "candidate": 5390336,
+          "passed": true
+        }
+      }
+    },
+    {
+      "route": "turret",
+      "paired_cpu_delta_percent": -52.194070905078135,
+      "paired_wall_delta_percent": -51.84848178530245,
+      "wins": 8,
+      "minimum_cpu_seconds": 6.0625,
+      "control_cpu_us_per_operation": 13.0859375,
+      "candidate_cpu_us_per_operation": 6.2265625,
+      "memory": {
+        "peak_working_set_bytes": {
+          "control": 9871360,
+          "candidate": 9871360,
+          "passed": true
+        },
+        "peak_pagefile_bytes": {
+          "control": 5394432,
+          "candidate": 5394432,
+          "passed": true
+        }
+      }
+    },
+    {
+      "route": "unmounted",
+      "paired_cpu_delta_percent": -45.528431156981426,
+      "paired_wall_delta_percent": -45.416873560236695,
+      "wins": 8,
+      "minimum_cpu_seconds": 7.25,
+      "control_cpu_us_per_operation": 13.5234375,
+      "candidate_cpu_us_per_operation": 7.34375,
+      "memory": {
+        "peak_working_set_bytes": {
+          "control": 9875456,
+          "candidate": 9875456,
+          "passed": true
+        },
+        "peak_pagefile_bytes": {
+          "control": 5394432,
+          "candidate": 5390336,
+          "passed": true
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "status": "passed",
+  "role": "reuse of accepted unchanged exact-backend focused evidence; new GETEYE caller proof still required",
+  "header_path": "src/qcommon/cod1_exact_bytes_r242.h",
+  "header_sha256": "e413b46cf9cd1da89cdf380df8706f198c13e1078967b6a313eea0af0cd1d1cf",
+  "source_report": "../iteration-0016/exact-components.json",
+  "source_report_sha256": "c27852c0830de154a1e40146437f6ab32b4e5a20c09e11620d79b33fcbe3a681",
+  "source_input_manifest": "../iteration-0016/input-manifest.json",
+  "source_input_manifest_sha256": "ecb835f2a27b62a6cb2f35424cc659b1ac9002a1d99d16750240403f168cce55",
+  "binaries_verified": [
+    {
+      "build": "canonical",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0016\\exact\\canonical\\exact-bytes.exe",
+      "sha256": "269640e5f97e0874c18e1c2d9da251c2d532ebc81c249a51d383f1465f5b1580",
+      "asan": false
+    },
+    {
+      "build": "asan",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0016\\exact\\asan\\exact-bytes.exe",
+      "sha256": "afdd73fc79d1177bc9bc82ffe75b175f37b8a6d3abe4c752b3b041ca85de2b3f",
+      "asan": true
+    }
+  ],
+  "results": [
+    {
+      "build": "canonical",
+      "round": 1,
+      "schema": 1,
+      "passed": true,
+      "comparisons": 1685893,
+      "dispatcher_calls": 561965,
+      "sse_calls": 561964,
+      "avx_calls": 561964,
+      "feature_cases": 1152,
+      "guard_cases": 220,
+      "fp_cases": 25,
+      "lengths_tested": 1026,
+      "actual_lengths": [
+        13376,
+        3128
+      ],
+      "alignment_pairs": 1024,
+      "vector_path": 1,
+      "has_avx2": true,
+      "cold_dispatch_first": true,
+      "guard_pages": true,
+      "fp_preserved": true,
+      "seed": 1578614993
+    },
+    {
+      "build": "canonical",
+      "round": 2,
+      "schema": 1,
+      "passed": true,
+      "comparisons": 1685893,
+      "dispatcher_calls": 561965,
+      "sse_calls": 561964,
+      "avx_calls": 561964,
+      "feature_cases": 1152,
+      "guard_cases": 220,
+      "fp_cases": 25,
+      "lengths_tested": 1026,
+      "actual_lengths": [
+        13376,
+        3128
+      ],
+      "alignment_pairs": 1024,
+      "vector_path": 1,
+      "has_avx2": true,
+      "cold_dispatch_first": true,
+      "guard_pages": true,
+      "fp_preserved": true,
+      "seed": 1578614993
+    },
+    {
+      "build": "canonical",
+      "round": 3,
+      "schema": 1,
+      "passed": true,
+      "comparisons": 1685893,
+      "dispatcher_calls": 561965,
+      "sse_calls": 561964,
+      "avx_calls": 561964,
+      "feature_cases": 1152,
+      "guard_cases": 220,
+      "fp_cases": 25,
+      "lengths_tested": 1026,
+      "actual_lengths": [
+        13376,
+        3128
+      ],
+      "alignment_pairs": 1024,
+      "vector_path": 1,
+      "has_avx2": true,
+      "cold_dispatch_first": true,
+      "guard_pages": true,
+      "fp_preserved": true,
+      "seed": 1578614993
+    },
+    {
+      "build": "canonical",
+      "round": 4,
+      "schema": 1,
+      "passed": true,
+      "comparisons": 1685893,
+      "dispatcher_calls": 561965,
+      "sse_calls": 561964,
+      "avx_calls": 561964,
+      "feature_cases": 1152,
+      "guard_cases": 220,
+      "fp_cases": 25,
+      "lengths_tested": 1026,
+      "actual_lengths": [
+        13376,
+        3128
+      ],
+      "alignment_pairs": 1024,
+      "vector_path": 1,
+      "has_avx2": true,
+      "cold_dispatch_first": true,
+      "guard_pages": true,
+      "fp_preserved": true,
+      "seed": 1578614993
+    },
+    {
+      "build": "asan",
+      "round": 1,
+      "schema": 1,
+      "passed": true,
+      "comparisons": 1685893,
+      "dispatcher_calls": 561965,
+      "sse_calls": 561964,
+      "avx_calls": 561964,
+      "feature_cases": 1152,
+      "guard_cases": 220,
+      "fp_cases": 25,
+      "lengths_tested": 1026,
+      "actual_lengths": [
+        13376,
+        3128
+      ],
+      "alignment_pairs": 1024,
+      "vector_path": 1,
+      "has_avx2": true,
+      "cold_dispatch_first": true,
+      "guard_pages": true,
+      "fp_preserved": true,
+      "seed": 1578614993
+    }
+  ],
+  "no_new_focused_runtime": true,
+  "new_geteye_runtime_required": true
+}

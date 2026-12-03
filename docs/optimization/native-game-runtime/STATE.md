@@ -6,16 +6,28 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `729cf76b2952e41f7abea04a35f13f4ee5983431` |
-| Итерация | `0026`, завершена |
-| Этап | P2/P3/P6, private Look commit integration proof |
-| Текущая подзадача | E0028 ACCEPTED_BOUNDED_CORE_COMMIT_PROOF, NGR-0205A DONE |
-| Сделано | Core commit proof, canonical/ASan/differential/source-chain/collector и central PASS, E0027 receipt проверен |
-| Незавершённое | Переоценка следующего production приоритета по aggregate cost и actual import frequency, без автоматического Look patch |
-| Производственное состояние | Src-tree `f0c1edaf5900c40a11e7094f2b9f03e78fa92554` не изменяется, нового production candidate нет |
+| Последний принятый коммит до итерации | `cbf730dab5f914e8b3a469a635d28ebc18bfaa4a` |
+| Итерация | `0027`, завершена |
+| Этап | P1/P3/P6, GETEYE exact snapshot predicates |
+| Текущая подзадача | E0029 ACCEPTED, NGR-0114 DONE |
+| Сделано | Fresh semantic/ASan/source/count, formal3routes, full4module/graph и collector PASS |
+| Незавершённое | Post-publication E0029 packaging receipt, затем NGR-0115 actual FACE provider composition proof/baseline |
+| Производственное состояние | Принят src-tree `5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a`, два predicates одного private Look host |
 | Автоматизация | `codport-sp-game` ACTIVE после явного возобновления пользователем, API подтверждён, период 30 минут |
 
 Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Принятый результат E0029**
+
+E0029 ACCEPTED, NGR-0114 DONE. Parent `cbf730dab5f914e8b3a469a635d28ebc18bfaa4a`, control src-tree f0c1edaf, accepted actual candidate `5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a`. Изменены только два boolean `!memcmp` в ActorEyeSnapshots на существующий R242ExactATRBytesEqual. Сохранены Actor13376/Entity3128 включая padding, ActorLookScope и actor-before-body short-circuit order, три snapshot sites/шесть predicates successful caller, allocations/request/providers/math/FP/fences. Exact header/backend/shared/client/original GSC не менялись. E0018 — новое evidence backend на тех же spans; E0005 matrix-origin и отклонённый E0007 warm-plan относятся к другим изменениям. [Prepatch acceptance](evidence/iteration-0027/acceptance.md) · [Source proof](evidence/iteration-0027/candidate-source.json) · [Решение](evidence/iteration-0027/decision.json)
+
+Шесть actual-source builds дали 12 functional children, по canonical×4, semantic quiet×1 и MSVC x86 ASan×1 каждой стороны. Каждый исполнил 834 cases, всего 10008 case executions. Tiny18 включают 12 counted path checks и 6 CPU-quiet zero-observation checks; central15 suites/16 runs PASS. Результаты, FP/provider/buffer/refusal/mutation semantics и пути counters совпали. Exhaustive per-byte/guard-page/backend proof повторно не запускался: reused unchanged E0018 evidence, 5 focused children. Свежие 834 cases покрывают выбранные mutations, не каждый байт всех GAME объектов. [Control](evidence/iteration-0027/components-control.json) · [Candidate](evidence/iteration-0027/components-candidate.json) · [Differential](evidence/iteration-0027/differential.json) · [Reuse boundary](evidence/iteration-0027/reused-exact-proof.json)
+
+Pilot6 children N1000000, minimum CPU6,53125 с, закрепил workload до formal. Formal48 children/48000000 операций, 8 alternating AB/BA пар каждой face/turret/unmounted route, minimum child CPU6,0625 с. Median paired CPU deltas — −51,594552/−52,194071/−45,528431%, все24 пары дали меньший candidate CPU. Каждая route прошла≤−3%, ≥6/8 wins и maximum peakWS/pagefile≤control maximum+1MiB; ARCHITECTURAL_ONLY не использован. GetProcessTimes user+kernel CPU относится ко всему child с setup/hotloop/checks/cleanup, wall и process peaks измерены отдельно. Это accepted component gain, не полный SV тик, FPS или original performance equivalence. [Paired data](evidence/iteration-0027/paired.json) · [Независимый пересчёт](evidence/iteration-0027/paired-independent-summary.json)
+
+Полная WolfSP/GAME/CGAME/UI MSVC x86 сборка PASS, actual/copied Generic+Look+exact-header inputs и emitted GAME dependencies связаны с candidate. Bounded graph exit0 подтвердил receipt1/nodes199/links2234/BeginRefs20/target2 и прежний maps/_load:51 continuation refusal/noSession. HEAD:src до commit обозначал control, runtime_build_source явно связан с candidate. Collector —19 actual compiler dependency records,31 generator manifests,1123 distinct current compiler/SDK inputs и124 lossless raw logs;2 private original-resource contexts удалены. Rejected/superseded attempts в этой итерации нет. [Итог](evidence/iteration-0027/validation-summary.json) · [Build](evidence/iteration-0027/build-manifest.json) · [Graph](evidence/iteration-0027/graph-smoke.json)
+
+`CODPORT-SP-native-game-runtime-E0029-windows-x86.zip` создаёт root после source publication с actual SOURCE_SHA, module hashes/config/+set/manual checks, без original resources/OpenAL. Действительные archive SHA/receipt сохраняются в outputs, заранее не задаются. Перед следующим этапом проверить receipt и при необходимости завершить упаковку уже принятого source. Автоматизация ACTIVE каждые30 минут.
 
 **Принятый ограниченный результат E0028**
 
@@ -79,7 +91,7 @@ Control и candidate benchmark прошли по 6 процессов, резу�
 
 **Следующий точный шаг**
 
-Перед выбором следующего production изменения сопоставить historical aggregate native/ownership ranking с текущими доступными cost/import-causality данными и уже выполненными replay. Исторический prior выделяет geteye 1,200748, setanim 0,950693, getclosestenemysqdist 0,545838 и playsound 0,465724 мс instrumented QPC scope time на выбранный тик. Это не текущий CPU профиль. Look helper не внедрять автоматически после E0028; для обоснованного production этапа заново объявить actual-source semantic/CPU/wins/memory/reject criteria. Campaign/player lifecycle и r236 pose blockers сохраняются. [Priority evidence](evidence/iteration-0026/historical-cost-priority.json) · [Задачи](TASKS.md)
+При отсутствии post-publication E0029 archive receipt сначала завершить delivery принятой сборки и проверить SOURCE_SHA/CRC/module hashes. Затем NGR-0115 — bounded actual GETEYE→FACE Matrix provider composition вместо прежнего Matrix leaf: reuse E0013 Read/Resource/Fence и existing group/native bone tests, связать original-resource FaceTagMatrix/ActorFaceQueryBones с actual Acquire/cache/Current, сначала source/lifetime/output proof и baseline. Broad StorageProtected, source-pose clocks, VM/Session authority остаются явными границами до фактической интеграции; whole-chain claim не заявлять. E0007/E0014 и snapshot backend повторно не исследовать. Campaign/player lifecycle и r236 pose blockers остаются. [Задачи](TASKS.md) · [Provider boundary](evidence/iteration-0027/geteye-source-boundary.md)
 
 **Сборка и передача**
 

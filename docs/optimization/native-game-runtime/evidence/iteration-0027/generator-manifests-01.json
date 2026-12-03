@@ -1,0 +1,2869 @@
+[
+  {
+    "category": "eye-component",
+    "side": "control",
+    "config": "canonical",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\control\\canonical\\actor-eye-snapshot-manifest.json",
+    "sha256": "a8d7b463ca46774ddb5a5e239350aee6c1df962fe81ca4a061d6d0e9bb387a82",
+    "data": {
+      "schema": 1,
+      "candidate": false,
+      "timing": false,
+      "asan": false,
+      "configuration": "counted",
+      "source_mode": "actual-production",
+      "overlay_applied": false,
+      "source_head": "cbf730dab5f914e8b3a469a635d28ebc18bfaa4a",
+      "source_head_src_tree": "f0c1edaf5900c40a11e7094f2b9f03e78fa92554",
+      "source_tree_meaning": "HEAD base tree; uncommitted actual production body and raw diff pinned separately",
+      "production_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "production_look_proof": {
+        "actual_raw_sha256": "db480a7840bfd9a4b56dced282fee7669af297972adc488f809c078078e1be39",
+        "head_raw_sha256": "0737106eeab91fda2fbfc43444a8df95d3a538bc9164a2310348edb19fe15887",
+        "reversed_normalized_sha256": "0737106eeab91fda2fbfc43444a8df95d3a538bc9164a2310348edb19fe15887",
+        "head_normalized_sha256": "0737106eeab91fda2fbfc43444a8df95d3a538bc9164a2310348edb19fe15887",
+        "exact_two_predicate_reverse": true
+      },
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\control\\canonical",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\control\\canonical\\eye_snapshot_main.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\control\\canonical\\actor-eye-snapshot-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\control\\canonical\\actor-eye-snapshot.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "compiler": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+        "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+      },
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "sha256": "4998aeff0fba655d7db899ac8bfd9e47d9f4f67cd454a3c0105cc60237b6fb7d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_float.inc",
+          "sha256": "d27747ba134e41bce8f8705cf17bc01dcd505abb12c5ae901af6a9e94da47e58"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_goal.inc",
+          "sha256": "65b66205da26aef1c4c904f948c5de2af6c3a3092abdf6f146601c65727c9dd3"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "sha256": "db480a7840bfd9a4b56dced282fee7669af297972adc488f809c078078e1be39"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_registry.inc",
+          "sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_unmounted_tags.inc",
+          "sha256": "80dc005f429d335e4d57e795be827cfe020e55a1eb70d6a4d96fa3655fb64e5f"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_ai_array_host.inc",
+          "sha256": "b7711c715c18a8953228d17d8e105e2421c44159c1855bc2187ed75f963f0a9b"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_entity_host.c",
+          "sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_turret_actor_tags.inc",
+          "sha256": "455faf9f4c5947197bb4ecd4782fb40718ec96ca7003f55d7a4ce8384c3c7429"
+        },
+        {
+          "path": "src\\game\\q_math.c",
+          "sha256": "2bdfa312af4c10ec58e519af048c3eadf3163be2c1a1c4f1bfaf17c2e101989f"
+        },
+        {
+          "path": "src\\qcommon\\cod1_actor_tags14.h",
+          "sha256": "f664c3b2b1fa4c86e148096880881cd4f9a10b95b84f644b0803c1aed4b0483c"
+        },
+        {
+          "path": "src\\qcommon\\cod1_dobj_bone_query.h",
+          "sha256": "ce0fb950bf537870a74839777ed2573b9e1241c07efbe046913381387677d418"
+        },
+        {
+          "path": "src\\qcommon\\cod1_exact_bytes_r242.h",
+          "sha256": "e413b46cf9cd1da89cdf380df8706f198c13e1078967b6a313eea0af0cd1d1cf"
+        },
+        {
+          "path": "tools\\tests\\actor_eye_query_test.c",
+          "sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d"
+        },
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_query_test.py",
+          "sha256": "69a2894a62ed292678f3756bac9207528214b80d68ef373342a0a8939850b2c5"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_snapshot_test.py",
+          "sha256": "ac964296ea0d8557a46fd4e9710b794bfbf2beac83d7ed56bb7a8272c58ffa42"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        }
+      ],
+      "parents": [
+        {
+          "path": "actor-float-source-manifest.json",
+          "sha256": "f81991e15b9aca9b50dd4f877488dd4dac3c58c6aeedaf7810dec6d4dc76975d",
+          "role": "intermediate exact parent generation; final compiler inputs below"
+        },
+        {
+          "path": "actor-eye-source-manifest.json",
+          "sha256": "b14f4594a561ef451c8c73dba282fd98ebf584ad45f2a5f475448ca96331c6de",
+          "role": "intermediate exact parent generation; final compiler inputs below"
+        }
+      ],
+      "actual_bodies": [
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookScope",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookScope(C1ALCall*c){cod1ActorLease_t lease;\n return c&&cod1ActorLookOperation.busy&&!cod1ActorLookOperation.cancelled&&c->serial==cod1ActorLookOperation.serial&&c->epoch==cod1EntityEpoch&&cod1EntityReady&&!level.spawning&&!level.restarted&&level.time==c->now&&ActorMapAvailable()&&TurretAnimationMapCurrent(cod1TurretAnimationReceipt)&&\n  ActorGoalBuffers(c->source,c->bytes,NULL,0,NULL,0)&&!ActorLookPrivate(c->source,c->bytes)&&!memcmp(c->source,c->copy,c->bytes)&&ActorGoalLease(&c->entity,&lease)&&!memcmp(&lease,&c->lease,sizeof(lease));\n}\n",
+          "normalized_sha256": "51d580f4f4e8cf2729ba6d2f8a7554ce0d39bb793cb24ee541df45432a474173"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookFence",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookFence(void*context){C1ALCall*c=context;return ActorLookScope(c)&&c->current(c->ctx)==1&&ActorLookScope(c);}\n",
+          "normalized_sha256": "1704d2e84596bc303881a0d8034e84a166055b42bf3d13fdba93dc5e7d7465bb"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookPreparePose",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookPreparePose(C1ALCall*c){C1GARecord*r;\n if(!ActorLookFence(c))return 0;\n if(cod1Actors[c->lease.actorIndex].turretMount.mounted)return 1;\n r=cod1GenericActors+c->lease.actorIndex;\n if(!r->used||r->tick>c->now)return 0;\n if(r->tick<c->now&&!G_Cod1ActorGenericFrame(&c->entity,c->now,ActorLookFence,c))return 0;\n return ActorLookFence(c)&&r->used&&r->tick==c->now;\n}\n",
+          "normalized_sha256": "6cf7d14947e32c5f1bf590c6200d4131a528d57248e986b2caf8feae136874a5"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookTagWorld",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookTagWorld(C1ALCall*c,const char*name,float origin[3],float angles[3]){\n if(ActorScriptedClockSelected(c->lease.actorIndex))return G_Cod1ActorFaceTagWorld(&c->entity,name,c->now,origin,angles,ActorLookFence,c);\n return cod1Actors[c->lease.actorIndex].turretMount.mounted?\n  G_Cod1TurretActorTagWorld(&c->entity,name,c->now,origin,angles,ActorLookFence,c):\n  G_Cod1ActorUnmountedTagWorld(&c->entity,name,c->now,origin,angles,ActorLookFence,c);\n}\n",
+          "normalized_sha256": "111157a29b5c1a68069907e7af138e32dba0ae02b19d7cb6066834ae32a0bb40"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookTagMatrix",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookTagMatrix(C1ALCall*c,const char*name,float matrix[16]){\n if(ActorScriptedClockSelected(c->lease.actorIndex))return G_Cod1ActorFaceTagMatrix(&c->entity,name,c->now,matrix,ActorLookFence,c);\n return cod1Actors[c->lease.actorIndex].turretMount.mounted?\n  G_Cod1TurretActorTagMatrix(&c->entity,name,c->now,matrix,ActorLookFence,c):\n  G_Cod1ActorUnmountedTagMatrix(&c->entity,name,c->now,matrix,ActorLookFence,c);\n}\n",
+          "normalized_sha256": "13ceca4287b4d83f6b55691edef48ded47558562424e1844d87212a67d189b1c"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookBegin",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookBegin(C1ALCall*c,const GscEntityRef*entity,int now,const void*source,size_t bytes,const void*copy,int(*current)(void*),void*ctx){\n if(cod1ActorLookOperation.busy){cod1ActorLookOperation.cancelled=1;return 0;}\n if(!entity||!source||!bytes||!copy||!current||now!=level.time||cod1ActorLookOperation.serial==UINT64_MAX||!ActorGoalBuffers(source,bytes,NULL,0,NULL,0)||ActorLookPrivate(source,bytes))return 0;\n memset(c,0,sizeof(*c));c->entity=*entity;c->source=source;c->bytes=bytes;c->copy=copy;c->now=now;c->epoch=cod1EntityEpoch;c->current=current;c->ctx=ctx;if(!ActorGoalLease(&c->entity,&c->lease))return 0;\n cod1ActorLookOperation.busy=1;cod1ActorLookOperation.cancelled=0;c->serial=++cod1ActorLookOperation.serial;if(!ActorLookFence(c)){cod1ActorLookOperation.busy=0;return 0;}return 1;\n}\n",
+          "normalized_sha256": "38fff522b38802e406ceee2ead145f413b9f402b0feeb615525c37d413bedd68"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorEyeSnapshots",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorEyeSnapshots(const C1ALCall*c,const C1ALEyeSnapshot*s){return ActorLookScope((C1ALCall*)c)&&!memcmp(&s->actor,cod1Actors+c->lease.actorIndex,sizeof(s->actor))&&!memcmp(&s->body,g_entities+c->entity.slot,sizeof(s->body));}\n",
+          "normalized_sha256": "20760e874a1f34beb1bcc40a7cce2d943e5343b3ca7f580586fc3366efde0ed4"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorEyeMatrixOrigin",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorEyeMatrixOrigin(const float matrix[16],float origin[3]){\n unsigned i;\n for(i=0;i<16;i++){\n  uint32_t bits;\n  memcpy(&bits,matrix+i,sizeof(bits));\n  if((bits&UINT32_C(0x7fffffff))>UINT32_C(0x49742400))return 0;\n }\n memcpy(origin,matrix+12,12);return 1;\n}\n",
+          "normalized_sha256": "32125798d9b954f73a12875e7c3722a8df950633db5d8dd071a26d46a0e8b2e8"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorEyeInvoke",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorEyeInvoke(void*unused,const GscSpatialNativeRequest*input,GscSpatialNativeResult*out,char*error,size_t cap,int(*current)(void*),void*ctx){\n GscSpatialNativeRequest q;GscSpatialNativeResult reply;cod1ActorLease_t lease;C1ALCall c;C1ALEyeSnapshot*s=NULL;float matrix[16];int ok=0;(void)unused;\n if(cod1ActorLookOperation.busy){cod1ActorLookOperation.cancelled=1;return 0;}\n if(!input||!out||!current||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(input,sizeof(*input))||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap))return 0;\n q=*input;\n if(q.kind==GSC_SPATIAL_STANDING_NODE){\n  GscNodeRef node={0};\n  if(q.now_ms!=level.time||q.other.epoch||!ActorGoalLease(&q.receiver,&lease)||!current(ctx))return 0;\n  if(!ActorLeaseValid(&lease)||!G_Cod1StandingNode(g_entities[q.receiver.slot].r.currentOrigin,\n      &cod1Actors[lease.actorIndex].standingNode,&node)||!current(ctx)||!ActorLeaseValid(&lease)||memcmp(input,&q,sizeof(q)))return 0;\n  memset(&reply,0,sizeof(reply));reply.kind=GSC_SPATIAL_RESULT_NODE;reply.value=node.generation;\n  reply.node.epochLo=(uint32_t)node.epoch;reply.node.epochHi=(uint32_t)(node.epoch>>32);reply.node.index=node.index;\n  if(!cod1Actors[lease.actorIndex].standingNode.generation && node.generation)\n    G_Printf(\"[Training standing node] owner=%u node=%u xyz=%.2f %.2f %.2f\\n\",q.receiver.slot,node.index,\n     g_entities[q.receiver.slot].r.currentOrigin[0],g_entities[q.receiver.slot].r.currentOrigin[1],g_entities[q.receiver.slot].r.currentOrigin[2]);\n  cod1Actors[lease.actorIndex].standingNode=node;*out=reply;return 1;\n }\n if(q.kind!=GSC_SPATIAL_GET_EYE||!ActorGoalLease(&q.receiver,&lease)){\n  const GscSpatialNativeHost*host=G_Cod1SpatialNativeHost();\n  return host&&host->invoke&&host->invoke(host->user,input,out,error,cap,current,ctx)==1;\n }\n if(q.other.epoch||q.other.slot||q.other.generation||q.now_ms!=level.time)return 0;\n s=malloc(sizeof(*s));if(!s)return 0;memcpy(&s->actor,cod1Actors+lease.actorIndex,sizeof(s->actor));memcpy(&s->body,g_entities+q.receiver.slot,sizeof(s->body));\n cod1ActorLookOperation.stage=s;cod1ActorLookOperation.bytes=sizeof(*s);\n if(!ActorLookBegin(&c,&q.receiver,q.now_ms,input,sizeof(*input),&q,current,ctx))goto done;\n memset(&reply,0,sizeof(reply));\n if(!ActorEyeSnapshots(&c,s)||!ActorLookPreparePose(&c)||!ActorLookTagMatrix(&c,\"TAG_EYE\",matrix)||!ActorEyeMatrixOrigin(matrix,reply.vector)||!ActorLookFence(&c)||!ActorEyeSnapshots(&c,s))goto done;\n if(!isfinite(reply.vector[0])||!isfinite(reply.vector[1])||!isfinite(reply.vector[2]))goto done;\n reply.kind=GSC_SPATIAL_RESULT_VECTOR;\n if(!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap)||!ActorEyeSnapshots(&c,s))goto done;\n *out=reply;ok=1;\ndone:cod1ActorLookOperation.stage=NULL;cod1ActorLookOperation.bytes=0;cod1ActorLookOperation.busy=0;free(s);return ok;\n}\n",
+          "normalized_sha256": "69054a2b0289dd4106c81136de93262510b4235b4afad7ca06fe43a528aa6721"
+        }
+      ],
+      "snapshot_body": "static int ActorEyeSnapshots(const C1ALCall*c,const C1ALEyeSnapshot*s){return ActorLookScope((C1ALCall*)c)&&!memcmp(&s->actor,cod1Actors+c->lease.actorIndex,sizeof(s->actor))&&!memcmp(&s->body,g_entities+c->entity.slot,sizeof(s->body));}\n",
+      "fixture": {
+        "source": "tools\\tests\\actor_eye_query_test.c",
+        "source_raw_sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d",
+        "source_normalized_sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d",
+        "main": [
+          "int main(int argc, char **argv) {",
+          "int EyeSnapshotInheritedMain(int argc, char **argv) {"
+        ],
+        "include_relocations": [
+          [
+            "#include \"actor_float_query_test.c\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/tools/tests/actor_float_query_test.c\""
+          ],
+          [
+            "#include \"../../src/game/g_cod1_actor_face_tags.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/g_cod1_actor_face_tags.h\""
+          ],
+          [
+            "#include \"../../src/game/g_cod1_turret.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/g_cod1_turret.h\""
+          ],
+          [
+            "#include \"../../src/game/g_cod1_node_host.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/g_cod1_node_host.h\""
+          ],
+          [
+            "#include \"../../src/qcommon/cod1_dobj_bone_query.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/qcommon/cod1_dobj_bone_query.h\""
+          ],
+          [
+            "#include \"../../src/qcommon/cod1_actor_tags14.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/qcommon/cod1_actor_tags14.h\""
+          ]
+        ]
+      },
+      "primary": {
+        "path": "eye_snapshot_main.c",
+        "sha256": "9eb72309ad1bb443fe84b6a33f279b05774da611edf482e2d913d92d0a9ef86a",
+        "text": "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/qcommon/cod1_exact_bytes_r242.h\"\n#include \"eye_snapshot_build.inc\"\n#include \"eye_snapshot_parent.inc\"\nint main(int argc,char**argv){int ok=EyeSnapshotInheritedMain(argc,argv);if(!ok)printf(\"EYE_SNAPSHOT_SOURCE {\\\"schema\\\":1,\\\"candidate\\\":%s,\\\"configuration\\\":\\\"%s\\\",\\\"build_id\\\":\\\"%s\\\",\\\"source_mode\\\":\\\"actual-production\\\",\\\"overlay_applied\\\":false}\\n\",EYES_CANDIDATE?\"true\":\"false\",EYES_CONFIGURATION,EYES_BUILD_ID);return ok;}\n"
+      },
+      "fragments": [
+        {
+          "path": "actor_eye_functions.inc",
+          "sha256": "bc3e5f44573edeca767d42dadafae7d7db60c05003c1666e51738cfb48b6b84f"
+        },
+        {
+          "path": "actor_eye_goals.inc",
+          "sha256": "83d8e51d75741f2e4cfb38385c1f0a82a6cc9849ae36b443050bf5015b3ca1e2"
+        },
+        {
+          "path": "actor_eye_layout.inc",
+          "sha256": "cfb52023f03d3c8c90eaae3d96be439692bf69ac027deb8bbf5b6064c5110c2c"
+        },
+        {
+          "path": "actor_eye_world.inc",
+          "sha256": "4899bc435e689990ca9e2ee842182d7c225a04f33e96e41153079c4081c7f1ea"
+        },
+        {
+          "path": "actor_float_core.inc",
+          "sha256": "7959c3aead9963dfabe61f7d20c42d3a746e95cbb29a190a2925d9a9447a783b"
+        },
+        {
+          "path": "actor_float_layout.inc",
+          "sha256": "83c4a67acabb280c5a25859827cea70273f275f092e09adcd188302c15946389"
+        },
+        {
+          "path": "actor_float_query.inc",
+          "sha256": "6954548ef532b69f9af84770b57cb1a15d06b3d427c0b9303e4bed0f98e73363"
+        },
+        {
+          "path": "eye_snapshot_parent.inc",
+          "sha256": "1388cd941dd5eebffc3b485c06db9a62fa353afc0fc5fb94ead775df8f32734a"
+        }
+      ],
+      "scope": "actual Eye834 provider replay; full snapshots/guards/callbacks preserved; controlled ENGINE pose/resources/current, no VM/Session/fulltick claim",
+      "build_id": "71ea4ecb6c7a013b24fa570d3bc8e2fed305449a09e649c406092996d2a3d05f"
+    },
+    "role": "final compiler manifest"
+  },
+  {
+    "category": "eye-component",
+    "side": "control",
+    "config": "canonical",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\control\\canonical\\actor-eye-source-manifest.json",
+    "sha256": "b14f4594a561ef451c8c73dba282fd98ebf584ad45f2a5f475448ca96331c6de",
+    "data": {
+      "timing": false,
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "sha256": "db480a7840bfd9a4b56dced282fee7669af297972adc488f809c078078e1be39"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_goal.inc",
+          "sha256": "65b66205da26aef1c4c904f948c5de2af6c3a3092abdf6f146601c65727c9dd3"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "sha256": "4998aeff0fba655d7db899ac8bfd9e47d9f4f67cd454a3c0105cc60237b6fb7d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_turret_actor_tags.inc",
+          "sha256": "455faf9f4c5947197bb4ecd4782fb40718ec96ca7003f55d7a4ce8384c3c7429"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_unmounted_tags.inc",
+          "sha256": "80dc005f429d335e4d57e795be827cfe020e55a1eb70d6a4d96fa3655fb64e5f"
+        },
+        {
+          "path": "src\\qcommon\\cod1_actor_tags14.h",
+          "sha256": "f664c3b2b1fa4c86e148096880881cd4f9a10b95b84f644b0803c1aed4b0483c"
+        },
+        {
+          "path": "src\\qcommon\\cod1_dobj_bone_query.h",
+          "sha256": "ce0fb950bf537870a74839777ed2573b9e1241c07efbe046913381387677d418"
+        },
+        {
+          "path": "tools\\tests\\actor_eye_query_test.c",
+          "sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_query_test.py",
+          "sha256": "69a2894a62ed292678f3756bac9207528214b80d68ef373342a0a8939850b2c5"
+        }
+      ]
+    },
+    "role": "intermediate generation; actual compilation is the new primary/dependency receipt"
+  },
+  {
+    "category": "eye-component",
+    "side": "control",
+    "config": "canonical",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\control\\canonical\\actor-float-source-manifest.json",
+    "sha256": "f81991e15b9aca9b50dd4f877488dd4dac3c58c6aeedaf7810dec6d4dc76975d",
+    "data": {
+      "timing": false,
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_registry.inc",
+          "sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_entity_host.c",
+          "sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_float.inc",
+          "sha256": "d27747ba134e41bce8f8705cf17bc01dcd505abb12c5ae901af6a9e94da47e58"
+        },
+        {
+          "path": "src\\game\\q_math.c",
+          "sha256": "2bdfa312af4c10ec58e519af048c3eadf3163be2c1a1c4f1bfaf17c2e101989f"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_ai_array_host.inc",
+          "sha256": "b7711c715c18a8953228d17d8e105e2421c44159c1855bc2187ed75f963f0a9b"
+        },
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        }
+      ]
+    },
+    "role": "intermediate generation; actual compilation is the new primary/dependency receipt"
+  },
+  {
+    "category": "eye-component",
+    "side": "control",
+    "config": "cpu-quiet",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\control\\cpu-quiet\\actor-eye-snapshot-manifest.json",
+    "sha256": "fd840a7fde45b9ac0b5e51e1a0db744d8c07ab30df22cd9acaf208e871186738",
+    "data": {
+      "schema": 1,
+      "candidate": false,
+      "timing": true,
+      "asan": false,
+      "configuration": "cpu-quiet",
+      "source_mode": "actual-production",
+      "overlay_applied": false,
+      "source_head": "cbf730dab5f914e8b3a469a635d28ebc18bfaa4a",
+      "source_head_src_tree": "f0c1edaf5900c40a11e7094f2b9f03e78fa92554",
+      "source_tree_meaning": "HEAD base tree; uncommitted actual production body and raw diff pinned separately",
+      "production_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "production_look_proof": {
+        "actual_raw_sha256": "db480a7840bfd9a4b56dced282fee7669af297972adc488f809c078078e1be39",
+        "head_raw_sha256": "0737106eeab91fda2fbfc43444a8df95d3a538bc9164a2310348edb19fe15887",
+        "reversed_normalized_sha256": "0737106eeab91fda2fbfc43444a8df95d3a538bc9164a2310348edb19fe15887",
+        "head_normalized_sha256": "0737106eeab91fda2fbfc43444a8df95d3a538bc9164a2310348edb19fe15887",
+        "exact_two_predicate_reverse": true
+      },
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/DACTOR_FLOAT_QUERY_TIMING=1",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\control\\cpu-quiet",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\control\\cpu-quiet\\eye_snapshot_main.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\control\\cpu-quiet\\actor-eye-snapshot-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\control\\cpu-quiet\\actor-eye-snapshot.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "compiler": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+        "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+      },
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "sha256": "4998aeff0fba655d7db899ac8bfd9e47d9f4f67cd454a3c0105cc60237b6fb7d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_float.inc",
+          "sha256": "d27747ba134e41bce8f8705cf17bc01dcd505abb12c5ae901af6a9e94da47e58"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_goal.inc",
+          "sha256": "65b66205da26aef1c4c904f948c5de2af6c3a3092abdf6f146601c65727c9dd3"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "sha256": "db480a7840bfd9a4b56dced282fee7669af297972adc488f809c078078e1be39"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_registry.inc",
+          "sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_unmounted_tags.inc",
+          "sha256": "80dc005f429d335e4d57e795be827cfe020e55a1eb70d6a4d96fa3655fb64e5f"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_ai_array_host.inc",
+          "sha256": "b7711c715c18a8953228d17d8e105e2421c44159c1855bc2187ed75f963f0a9b"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_entity_host.c",
+          "sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_turret_actor_tags.inc",
+          "sha256": "455faf9f4c5947197bb4ecd4782fb40718ec96ca7003f55d7a4ce8384c3c7429"
+        },
+        {
+          "path": "src\\game\\q_math.c",
+          "sha256": "2bdfa312af4c10ec58e519af048c3eadf3163be2c1a1c4f1bfaf17c2e101989f"
+        },
+        {
+          "path": "src\\qcommon\\cod1_actor_tags14.h",
+          "sha256": "f664c3b2b1fa4c86e148096880881cd4f9a10b95b84f644b0803c1aed4b0483c"
+        },
+        {
+          "path": "src\\qcommon\\cod1_dobj_bone_query.h",
+          "sha256": "ce0fb950bf537870a74839777ed2573b9e1241c07efbe046913381387677d418"
+        },
+        {
+          "path": "src\\qcommon\\cod1_exact_bytes_r242.h",
+          "sha256": "e413b46cf9cd1da89cdf380df8706f198c13e1078967b6a313eea0af0cd1d1cf"
+        },
+        {
+          "path": "tools\\tests\\actor_eye_query_test.c",
+          "sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d"
+        },
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_query_test.py",
+          "sha256": "69a2894a62ed292678f3756bac9207528214b80d68ef373342a0a8939850b2c5"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_snapshot_test.py",
+          "sha256": "ac964296ea0d8557a46fd4e9710b794bfbf2beac83d7ed56bb7a8272c58ffa42"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        }
+      ],
+      "parents": [
+        {
+          "path": "actor-float-source-manifest.json",
+          "sha256": "6a8efcb8d84dbdbc370a31608ea201bf504e2b12e5d4aebe55eb82c40fc12778",
+          "role": "intermediate exact parent generation; final compiler inputs below"
+        },
+        {
+          "path": "actor-eye-source-manifest.json",
+          "sha256": "f98d8d84de9ce460f11f07f792b41932105ffb93c6f0840f9d5f183e183300ef",
+          "role": "intermediate exact parent generation; final compiler inputs below"
+        }
+      ],
+      "actual_bodies": [
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookScope",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookScope(C1ALCall*c){cod1ActorLease_t lease;\n return c&&cod1ActorLookOperation.busy&&!cod1ActorLookOperation.cancelled&&c->serial==cod1ActorLookOperation.serial&&c->epoch==cod1EntityEpoch&&cod1EntityReady&&!level.spawning&&!level.restarted&&level.time==c->now&&ActorMapAvailable()&&TurretAnimationMapCurrent(cod1TurretAnimationReceipt)&&\n  ActorGoalBuffers(c->source,c->bytes,NULL,0,NULL,0)&&!ActorLookPrivate(c->source,c->bytes)&&!memcmp(c->source,c->copy,c->bytes)&&ActorGoalLease(&c->entity,&lease)&&!memcmp(&lease,&c->lease,sizeof(lease));\n}\n",
+          "normalized_sha256": "51d580f4f4e8cf2729ba6d2f8a7554ce0d39bb793cb24ee541df45432a474173"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookFence",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookFence(void*context){C1ALCall*c=context;return ActorLookScope(c)&&c->current(c->ctx)==1&&ActorLookScope(c);}\n",
+          "normalized_sha256": "1704d2e84596bc303881a0d8034e84a166055b42bf3d13fdba93dc5e7d7465bb"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookPreparePose",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookPreparePose(C1ALCall*c){C1GARecord*r;\n if(!ActorLookFence(c))return 0;\n if(cod1Actors[c->lease.actorIndex].turretMount.mounted)return 1;\n r=cod1GenericActors+c->lease.actorIndex;\n if(!r->used||r->tick>c->now)return 0;\n if(r->tick<c->now&&!G_Cod1ActorGenericFrame(&c->entity,c->now,ActorLookFence,c))return 0;\n return ActorLookFence(c)&&r->used&&r->tick==c->now;\n}\n",
+          "normalized_sha256": "6cf7d14947e32c5f1bf590c6200d4131a528d57248e986b2caf8feae136874a5"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookTagWorld",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookTagWorld(C1ALCall*c,const char*name,float origin[3],float angles[3]){\n if(ActorScriptedClockSelected(c->lease.actorIndex))return G_Cod1ActorFaceTagWorld(&c->entity,name,c->now,origin,angles,ActorLookFence,c);\n return cod1Actors[c->lease.actorIndex].turretMount.mounted?\n  G_Cod1TurretActorTagWorld(&c->entity,name,c->now,origin,angles,ActorLookFence,c):\n  G_Cod1ActorUnmountedTagWorld(&c->entity,name,c->now,origin,angles,ActorLookFence,c);\n}\n",
+          "normalized_sha256": "111157a29b5c1a68069907e7af138e32dba0ae02b19d7cb6066834ae32a0bb40"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookTagMatrix",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookTagMatrix(C1ALCall*c,const char*name,float matrix[16]){\n if(ActorScriptedClockSelected(c->lease.actorIndex))return G_Cod1ActorFaceTagMatrix(&c->entity,name,c->now,matrix,ActorLookFence,c);\n return cod1Actors[c->lease.actorIndex].turretMount.mounted?\n  G_Cod1TurretActorTagMatrix(&c->entity,name,c->now,matrix,ActorLookFence,c):\n  G_Cod1ActorUnmountedTagMatrix(&c->entity,name,c->now,matrix,ActorLookFence,c);\n}\n",
+          "normalized_sha256": "13ceca4287b4d83f6b55691edef48ded47558562424e1844d87212a67d189b1c"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookBegin",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookBegin(C1ALCall*c,const GscEntityRef*entity,int now,const void*source,size_t bytes,const void*copy,int(*current)(void*),void*ctx){\n if(cod1ActorLookOperation.busy){cod1ActorLookOperation.cancelled=1;return 0;}\n if(!entity||!source||!bytes||!copy||!current||now!=level.time||cod1ActorLookOperation.serial==UINT64_MAX||!ActorGoalBuffers(source,bytes,NULL,0,NULL,0)||ActorLookPrivate(source,bytes))return 0;\n memset(c,0,sizeof(*c));c->entity=*entity;c->source=source;c->bytes=bytes;c->copy=copy;c->now=now;c->epoch=cod1EntityEpoch;c->current=current;c->ctx=ctx;if(!ActorGoalLease(&c->entity,&c->lease))return 0;\n cod1ActorLookOperation.busy=1;cod1ActorLookOperation.cancelled=0;c->serial=++cod1ActorLookOperation.serial;if(!ActorLookFence(c)){cod1ActorLookOperation.busy=0;return 0;}return 1;\n}\n",
+          "normalized_sha256": "38fff522b38802e406ceee2ead145f413b9f402b0feeb615525c37d413bedd68"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorEyeSnapshots",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorEyeSnapshots(const C1ALCall*c,const C1ALEyeSnapshot*s){return ActorLookScope((C1ALCall*)c)&&!memcmp(&s->actor,cod1Actors+c->lease.actorIndex,sizeof(s->actor))&&!memcmp(&s->body,g_entities+c->entity.slot,sizeof(s->body));}\n",
+          "normalized_sha256": "20760e874a1f34beb1bcc40a7cce2d943e5343b3ca7f580586fc3366efde0ed4"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorEyeMatrixOrigin",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorEyeMatrixOrigin(const float matrix[16],float origin[3]){\n unsigned i;\n for(i=0;i<16;i++){\n  uint32_t bits;\n  memcpy(&bits,matrix+i,sizeof(bits));\n  if((bits&UINT32_C(0x7fffffff))>UINT32_C(0x49742400))return 0;\n }\n memcpy(origin,matrix+12,12);return 1;\n}\n",
+          "normalized_sha256": "32125798d9b954f73a12875e7c3722a8df950633db5d8dd071a26d46a0e8b2e8"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorEyeInvoke",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorEyeInvoke(void*unused,const GscSpatialNativeRequest*input,GscSpatialNativeResult*out,char*error,size_t cap,int(*current)(void*),void*ctx){\n GscSpatialNativeRequest q;GscSpatialNativeResult reply;cod1ActorLease_t lease;C1ALCall c;C1ALEyeSnapshot*s=NULL;float matrix[16];int ok=0;(void)unused;\n if(cod1ActorLookOperation.busy){cod1ActorLookOperation.cancelled=1;return 0;}\n if(!input||!out||!current||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(input,sizeof(*input))||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap))return 0;\n q=*input;\n if(q.kind==GSC_SPATIAL_STANDING_NODE){\n  GscNodeRef node={0};\n  if(q.now_ms!=level.time||q.other.epoch||!ActorGoalLease(&q.receiver,&lease)||!current(ctx))return 0;\n  if(!ActorLeaseValid(&lease)||!G_Cod1StandingNode(g_entities[q.receiver.slot].r.currentOrigin,\n      &cod1Actors[lease.actorIndex].standingNode,&node)||!current(ctx)||!ActorLeaseValid(&lease)||memcmp(input,&q,sizeof(q)))return 0;\n  memset(&reply,0,sizeof(reply));reply.kind=GSC_SPATIAL_RESULT_NODE;reply.value=node.generation;\n  reply.node.epochLo=(uint32_t)node.epoch;reply.node.epochHi=(uint32_t)(node.epoch>>32);reply.node.index=node.index;\n  if(!cod1Actors[lease.actorIndex].standingNode.generation && node.generation)\n    G_Printf(\"[Training standing node] owner=%u node=%u xyz=%.2f %.2f %.2f\\n\",q.receiver.slot,node.index,\n     g_entities[q.receiver.slot].r.currentOrigin[0],g_entities[q.receiver.slot].r.currentOrigin[1],g_entities[q.receiver.slot].r.currentOrigin[2]);\n  cod1Actors[lease.actorIndex].standingNode=node;*out=reply;return 1;\n }\n if(q.kind!=GSC_SPATIAL_GET_EYE||!ActorGoalLease(&q.receiver,&lease)){\n  const GscSpatialNativeHost*host=G_Cod1SpatialNativeHost();\n  return host&&host->invoke&&host->invoke(host->user,input,out,error,cap,current,ctx)==1;\n }\n if(q.other.epoch||q.other.slot||q.other.generation||q.now_ms!=level.time)return 0;\n s=malloc(sizeof(*s));if(!s)return 0;memcpy(&s->actor,cod1Actors+lease.actorIndex,sizeof(s->actor));memcpy(&s->body,g_entities+q.receiver.slot,sizeof(s->body));\n cod1ActorLookOperation.stage=s;cod1ActorLookOperation.bytes=sizeof(*s);\n if(!ActorLookBegin(&c,&q.receiver,q.now_ms,input,sizeof(*input),&q,current,ctx))goto done;\n memset(&reply,0,sizeof(reply));\n if(!ActorEyeSnapshots(&c,s)||!ActorLookPreparePose(&c)||!ActorLookTagMatrix(&c,\"TAG_EYE\",matrix)||!ActorEyeMatrixOrigin(matrix,reply.vector)||!ActorLookFence(&c)||!ActorEyeSnapshots(&c,s))goto done;\n if(!isfinite(reply.vector[0])||!isfinite(reply.vector[1])||!isfinite(reply.vector[2]))goto done;\n reply.kind=GSC_SPATIAL_RESULT_VECTOR;\n if(!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap)||!ActorEyeSnapshots(&c,s))goto done;\n *out=reply;ok=1;\ndone:cod1ActorLookOperation.stage=NULL;cod1ActorLookOperation.bytes=0;cod1ActorLookOperation.busy=0;free(s);return ok;\n}\n",
+          "normalized_sha256": "69054a2b0289dd4106c81136de93262510b4235b4afad7ca06fe43a528aa6721"
+        }
+      ],
+      "snapshot_body": "static int ActorEyeSnapshots(const C1ALCall*c,const C1ALEyeSnapshot*s){return ActorLookScope((C1ALCall*)c)&&!memcmp(&s->actor,cod1Actors+c->lease.actorIndex,sizeof(s->actor))&&!memcmp(&s->body,g_entities+c->entity.slot,sizeof(s->body));}\n",
+      "fixture": {
+        "source": "tools\\tests\\actor_eye_query_test.c",
+        "source_raw_sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d",
+        "source_normalized_sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d",
+        "main": [
+          "int main(int argc, char **argv) {",
+          "int EyeSnapshotInheritedMain(int argc, char **argv) {"
+        ],
+        "include_relocations": [
+          [
+            "#include \"actor_float_query_test.c\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/tools/tests/actor_float_query_test.c\""
+          ],
+          [
+            "#include \"../../src/game/g_cod1_actor_face_tags.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/g_cod1_actor_face_tags.h\""
+          ],
+          [
+            "#include \"../../src/game/g_cod1_turret.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/g_cod1_turret.h\""
+          ],
+          [
+            "#include \"../../src/game/g_cod1_node_host.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/g_cod1_node_host.h\""
+          ],
+          [
+            "#include \"../../src/qcommon/cod1_dobj_bone_query.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/qcommon/cod1_dobj_bone_query.h\""
+          ],
+          [
+            "#include \"../../src/qcommon/cod1_actor_tags14.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/qcommon/cod1_actor_tags14.h\""
+          ]
+        ]
+      },
+      "primary": {
+        "path": "eye_snapshot_main.c",
+        "sha256": "9eb72309ad1bb443fe84b6a33f279b05774da611edf482e2d913d92d0a9ef86a",
+        "text": "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/qcommon/cod1_exact_bytes_r242.h\"\n#include \"eye_snapshot_build.inc\"\n#include \"eye_snapshot_parent.inc\"\nint main(int argc,char**argv){int ok=EyeSnapshotInheritedMain(argc,argv);if(!ok)printf(\"EYE_SNAPSHOT_SOURCE {\\\"schema\\\":1,\\\"candidate\\\":%s,\\\"configuration\\\":\\\"%s\\\",\\\"build_id\\\":\\\"%s\\\",\\\"source_mode\\\":\\\"actual-production\\\",\\\"overlay_applied\\\":false}\\n\",EYES_CANDIDATE?\"true\":\"false\",EYES_CONFIGURATION,EYES_BUILD_ID);return ok;}\n"
+      },
+      "fragments": [
+        {
+          "path": "actor_eye_functions.inc",
+          "sha256": "bc3e5f44573edeca767d42dadafae7d7db60c05003c1666e51738cfb48b6b84f"
+        },
+        {
+          "path": "actor_eye_goals.inc",
+          "sha256": "83d8e51d75741f2e4cfb38385c1f0a82a6cc9849ae36b443050bf5015b3ca1e2"
+        },
+        {
+          "path": "actor_eye_layout.inc",
+          "sha256": "cfb52023f03d3c8c90eaae3d96be439692bf69ac027deb8bbf5b6064c5110c2c"
+        },
+        {
+          "path": "actor_eye_world.inc",
+          "sha256": "4899bc435e689990ca9e2ee842182d7c225a04f33e96e41153079c4081c7f1ea"
+        },
+        {
+          "path": "actor_float_core.inc",
+          "sha256": "7959c3aead9963dfabe61f7d20c42d3a746e95cbb29a190a2925d9a9447a783b"
+        },
+        {
+          "path": "actor_float_layout.inc",
+          "sha256": "83c4a67acabb280c5a25859827cea70273f275f092e09adcd188302c15946389"
+        },
+        {
+          "path": "actor_float_query.inc",
+          "sha256": "6954548ef532b69f9af84770b57cb1a15d06b3d427c0b9303e4bed0f98e73363"
+        },
+        {
+          "path": "eye_snapshot_parent.inc",
+          "sha256": "1388cd941dd5eebffc3b485c06db9a62fa353afc0fc5fb94ead775df8f32734a"
+        }
+      ],
+      "scope": "actual Eye834 provider replay; full snapshots/guards/callbacks preserved; controlled ENGINE pose/resources/current, no VM/Session/fulltick claim",
+      "build_id": "1b6df93437da843b214fb7ab39cd14c0b98dce2884577fa79d4182a31a4d9e1b"
+    },
+    "role": "final compiler manifest"
+  },
+  {
+    "category": "eye-component",
+    "side": "control",
+    "config": "cpu-quiet",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\control\\cpu-quiet\\actor-eye-source-manifest.json",
+    "sha256": "f98d8d84de9ce460f11f07f792b41932105ffb93c6f0840f9d5f183e183300ef",
+    "data": {
+      "timing": true,
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "sha256": "db480a7840bfd9a4b56dced282fee7669af297972adc488f809c078078e1be39"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_goal.inc",
+          "sha256": "65b66205da26aef1c4c904f948c5de2af6c3a3092abdf6f146601c65727c9dd3"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "sha256": "4998aeff0fba655d7db899ac8bfd9e47d9f4f67cd454a3c0105cc60237b6fb7d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_turret_actor_tags.inc",
+          "sha256": "455faf9f4c5947197bb4ecd4782fb40718ec96ca7003f55d7a4ce8384c3c7429"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_unmounted_tags.inc",
+          "sha256": "80dc005f429d335e4d57e795be827cfe020e55a1eb70d6a4d96fa3655fb64e5f"
+        },
+        {
+          "path": "src\\qcommon\\cod1_actor_tags14.h",
+          "sha256": "f664c3b2b1fa4c86e148096880881cd4f9a10b95b84f644b0803c1aed4b0483c"
+        },
+        {
+          "path": "src\\qcommon\\cod1_dobj_bone_query.h",
+          "sha256": "ce0fb950bf537870a74839777ed2573b9e1241c07efbe046913381387677d418"
+        },
+        {
+          "path": "tools\\tests\\actor_eye_query_test.c",
+          "sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_query_test.py",
+          "sha256": "69a2894a62ed292678f3756bac9207528214b80d68ef373342a0a8939850b2c5"
+        }
+      ]
+    },
+    "role": "intermediate generation; actual compilation is the new primary/dependency receipt"
+  },
+  {
+    "category": "eye-component",
+    "side": "control",
+    "config": "cpu-quiet",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\control\\cpu-quiet\\actor-float-source-manifest.json",
+    "sha256": "6a8efcb8d84dbdbc370a31608ea201bf504e2b12e5d4aebe55eb82c40fc12778",
+    "data": {
+      "timing": true,
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_registry.inc",
+          "sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_entity_host.c",
+          "sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_float.inc",
+          "sha256": "d27747ba134e41bce8f8705cf17bc01dcd505abb12c5ae901af6a9e94da47e58"
+        },
+        {
+          "path": "src\\game\\q_math.c",
+          "sha256": "2bdfa312af4c10ec58e519af048c3eadf3163be2c1a1c4f1bfaf17c2e101989f"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_ai_array_host.inc",
+          "sha256": "b7711c715c18a8953228d17d8e105e2421c44159c1855bc2187ed75f963f0a9b"
+        },
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        }
+      ]
+    },
+    "role": "intermediate generation; actual compilation is the new primary/dependency receipt"
+  },
+  {
+    "category": "eye-component",
+    "side": "control",
+    "config": "asan",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\control\\asan\\actor-eye-snapshot-manifest.json",
+    "sha256": "2f1fdb70cb20f30e88dd2bdf83f9a42fee1fa329564f681fdb6668e857a951d5",
+    "data": {
+      "schema": 1,
+      "candidate": false,
+      "timing": false,
+      "asan": true,
+      "configuration": "counted",
+      "source_mode": "actual-production",
+      "overlay_applied": false,
+      "source_head": "cbf730dab5f914e8b3a469a635d28ebc18bfaa4a",
+      "source_head_src_tree": "f0c1edaf5900c40a11e7094f2b9f03e78fa92554",
+      "source_tree_meaning": "HEAD base tree; uncommitted actual production body and raw diff pinned separately",
+      "production_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "production_look_proof": {
+        "actual_raw_sha256": "db480a7840bfd9a4b56dced282fee7669af297972adc488f809c078078e1be39",
+        "head_raw_sha256": "0737106eeab91fda2fbfc43444a8df95d3a538bc9164a2310348edb19fe15887",
+        "reversed_normalized_sha256": "0737106eeab91fda2fbfc43444a8df95d3a538bc9164a2310348edb19fe15887",
+        "head_normalized_sha256": "0737106eeab91fda2fbfc43444a8df95d3a538bc9164a2310348edb19fe15887",
+        "exact_two_predicate_reverse": true
+      },
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/fsanitize=address",
+        "/Zi",
+        "/nologo",
+        "/std:c11",
+        "/Od",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\control\\asan",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\control\\asan\\eye_snapshot_main.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\control\\asan\\actor-eye-snapshot-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\control\\asan\\actor-eye-snapshot.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "compiler": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+        "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+      },
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "sha256": "4998aeff0fba655d7db899ac8bfd9e47d9f4f67cd454a3c0105cc60237b6fb7d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_float.inc",
+          "sha256": "d27747ba134e41bce8f8705cf17bc01dcd505abb12c5ae901af6a9e94da47e58"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_goal.inc",
+          "sha256": "65b66205da26aef1c4c904f948c5de2af6c3a3092abdf6f146601c65727c9dd3"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "sha256": "db480a7840bfd9a4b56dced282fee7669af297972adc488f809c078078e1be39"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_registry.inc",
+          "sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_unmounted_tags.inc",
+          "sha256": "80dc005f429d335e4d57e795be827cfe020e55a1eb70d6a4d96fa3655fb64e5f"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_ai_array_host.inc",
+          "sha256": "b7711c715c18a8953228d17d8e105e2421c44159c1855bc2187ed75f963f0a9b"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_entity_host.c",
+          "sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_turret_actor_tags.inc",
+          "sha256": "455faf9f4c5947197bb4ecd4782fb40718ec96ca7003f55d7a4ce8384c3c7429"
+        },
+        {
+          "path": "src\\game\\q_math.c",
+          "sha256": "2bdfa312af4c10ec58e519af048c3eadf3163be2c1a1c4f1bfaf17c2e101989f"
+        },
+        {
+          "path": "src\\qcommon\\cod1_actor_tags14.h",
+          "sha256": "f664c3b2b1fa4c86e148096880881cd4f9a10b95b84f644b0803c1aed4b0483c"
+        },
+        {
+          "path": "src\\qcommon\\cod1_dobj_bone_query.h",
+          "sha256": "ce0fb950bf537870a74839777ed2573b9e1241c07efbe046913381387677d418"
+        },
+        {
+          "path": "src\\qcommon\\cod1_exact_bytes_r242.h",
+          "sha256": "e413b46cf9cd1da89cdf380df8706f198c13e1078967b6a313eea0af0cd1d1cf"
+        },
+        {
+          "path": "tools\\tests\\actor_eye_query_test.c",
+          "sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d"
+        },
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_query_test.py",
+          "sha256": "69a2894a62ed292678f3756bac9207528214b80d68ef373342a0a8939850b2c5"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_snapshot_test.py",
+          "sha256": "ac964296ea0d8557a46fd4e9710b794bfbf2beac83d7ed56bb7a8272c58ffa42"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        }
+      ],
+      "parents": [
+        {
+          "path": "actor-float-source-manifest.json",
+          "sha256": "f81991e15b9aca9b50dd4f877488dd4dac3c58c6aeedaf7810dec6d4dc76975d",
+          "role": "intermediate exact parent generation; final compiler inputs below"
+        },
+        {
+          "path": "actor-eye-source-manifest.json",
+          "sha256": "b14f4594a561ef451c8c73dba282fd98ebf584ad45f2a5f475448ca96331c6de",
+          "role": "intermediate exact parent generation; final compiler inputs below"
+        }
+      ],
+      "actual_bodies": [
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookScope",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookScope(C1ALCall*c){cod1ActorLease_t lease;\n return c&&cod1ActorLookOperation.busy&&!cod1ActorLookOperation.cancelled&&c->serial==cod1ActorLookOperation.serial&&c->epoch==cod1EntityEpoch&&cod1EntityReady&&!level.spawning&&!level.restarted&&level.time==c->now&&ActorMapAvailable()&&TurretAnimationMapCurrent(cod1TurretAnimationReceipt)&&\n  ActorGoalBuffers(c->source,c->bytes,NULL,0,NULL,0)&&!ActorLookPrivate(c->source,c->bytes)&&!memcmp(c->source,c->copy,c->bytes)&&ActorGoalLease(&c->entity,&lease)&&!memcmp(&lease,&c->lease,sizeof(lease));\n}\n",
+          "normalized_sha256": "51d580f4f4e8cf2729ba6d2f8a7554ce0d39bb793cb24ee541df45432a474173"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookFence",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookFence(void*context){C1ALCall*c=context;return ActorLookScope(c)&&c->current(c->ctx)==1&&ActorLookScope(c);}\n",
+          "normalized_sha256": "1704d2e84596bc303881a0d8034e84a166055b42bf3d13fdba93dc5e7d7465bb"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookPreparePose",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookPreparePose(C1ALCall*c){C1GARecord*r;\n if(!ActorLookFence(c))return 0;\n if(cod1Actors[c->lease.actorIndex].turretMount.mounted)return 1;\n r=cod1GenericActors+c->lease.actorIndex;\n if(!r->used||r->tick>c->now)return 0;\n if(r->tick<c->now&&!G_Cod1ActorGenericFrame(&c->entity,c->now,ActorLookFence,c))return 0;\n return ActorLookFence(c)&&r->used&&r->tick==c->now;\n}\n",
+          "normalized_sha256": "6cf7d14947e32c5f1bf590c6200d4131a528d57248e986b2caf8feae136874a5"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookTagWorld",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookTagWorld(C1ALCall*c,const char*name,float origin[3],float angles[3]){\n if(ActorScriptedClockSelected(c->lease.actorIndex))return G_Cod1ActorFaceTagWorld(&c->entity,name,c->now,origin,angles,ActorLookFence,c);\n return cod1Actors[c->lease.actorIndex].turretMount.mounted?\n  G_Cod1TurretActorTagWorld(&c->entity,name,c->now,origin,angles,ActorLookFence,c):\n  G_Cod1ActorUnmountedTagWorld(&c->entity,name,c->now,origin,angles,ActorLookFence,c);\n}\n",
+          "normalized_sha256": "111157a29b5c1a68069907e7af138e32dba0ae02b19d7cb6066834ae32a0bb40"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookTagMatrix",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookTagMatrix(C1ALCall*c,const char*name,float matrix[16]){\n if(ActorScriptedClockSelected(c->lease.actorIndex))return G_Cod1ActorFaceTagMatrix(&c->entity,name,c->now,matrix,ActorLookFence,c);\n return cod1Actors[c->lease.actorIndex].turretMount.mounted?\n  G_Cod1TurretActorTagMatrix(&c->entity,name,c->now,matrix,ActorLookFence,c):\n  G_Cod1ActorUnmountedTagMatrix(&c->entity,name,c->now,matrix,ActorLookFence,c);\n}\n",
+          "normalized_sha256": "13ceca4287b4d83f6b55691edef48ded47558562424e1844d87212a67d189b1c"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookBegin",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookBegin(C1ALCall*c,const GscEntityRef*entity,int now,const void*source,size_t bytes,const void*copy,int(*current)(void*),void*ctx){\n if(cod1ActorLookOperation.busy){cod1ActorLookOperation.cancelled=1;return 0;}\n if(!entity||!source||!bytes||!copy||!current||now!=level.time||cod1ActorLookOperation.serial==UINT64_MAX||!ActorGoalBuffers(source,bytes,NULL,0,NULL,0)||ActorLookPrivate(source,bytes))return 0;\n memset(c,0,sizeof(*c));c->entity=*entity;c->source=source;c->bytes=bytes;c->copy=copy;c->now=now;c->epoch=cod1EntityEpoch;c->current=current;c->ctx=ctx;if(!ActorGoalLease(&c->entity,&c->lease))return 0;\n cod1ActorLookOperation.busy=1;cod1ActorLookOperation.cancelled=0;c->serial=++cod1ActorLookOperation.serial;if(!ActorLookFence(c)){cod1ActorLookOperation.busy=0;return 0;}return 1;\n}\n",
+          "normalized_sha256": "38fff522b38802e406ceee2ead145f413b9f402b0feeb615525c37d413bedd68"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorEyeSnapshots",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorEyeSnapshots(const C1ALCall*c,const C1ALEyeSnapshot*s){return ActorLookScope((C1ALCall*)c)&&!memcmp(&s->actor,cod1Actors+c->lease.actorIndex,sizeof(s->actor))&&!memcmp(&s->body,g_entities+c->entity.slot,sizeof(s->body));}\n",
+          "normalized_sha256": "20760e874a1f34beb1bcc40a7cce2d943e5343b3ca7f580586fc3366efde0ed4"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorEyeMatrixOrigin",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorEyeMatrixOrigin(const float matrix[16],float origin[3]){\n unsigned i;\n for(i=0;i<16;i++){\n  uint32_t bits;\n  memcpy(&bits,matrix+i,sizeof(bits));\n  if((bits&UINT32_C(0x7fffffff))>UINT32_C(0x49742400))return 0;\n }\n memcpy(origin,matrix+12,12);return 1;\n}\n",
+          "normalized_sha256": "32125798d9b954f73a12875e7c3722a8df950633db5d8dd071a26d46a0e8b2e8"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorEyeInvoke",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorEyeInvoke(void*unused,const GscSpatialNativeRequest*input,GscSpatialNativeResult*out,char*error,size_t cap,int(*current)(void*),void*ctx){\n GscSpatialNativeRequest q;GscSpatialNativeResult reply;cod1ActorLease_t lease;C1ALCall c;C1ALEyeSnapshot*s=NULL;float matrix[16];int ok=0;(void)unused;\n if(cod1ActorLookOperation.busy){cod1ActorLookOperation.cancelled=1;return 0;}\n if(!input||!out||!current||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(input,sizeof(*input))||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap))return 0;\n q=*input;\n if(q.kind==GSC_SPATIAL_STANDING_NODE){\n  GscNodeRef node={0};\n  if(q.now_ms!=level.time||q.other.epoch||!ActorGoalLease(&q.receiver,&lease)||!current(ctx))return 0;\n  if(!ActorLeaseValid(&lease)||!G_Cod1StandingNode(g_entities[q.receiver.slot].r.currentOrigin,\n      &cod1Actors[lease.actorIndex].standingNode,&node)||!current(ctx)||!ActorLeaseValid(&lease)||memcmp(input,&q,sizeof(q)))return 0;\n  memset(&reply,0,sizeof(reply));reply.kind=GSC_SPATIAL_RESULT_NODE;reply.value=node.generation;\n  reply.node.epochLo=(uint32_t)node.epoch;reply.node.epochHi=(uint32_t)(node.epoch>>32);reply.node.index=node.index;\n  if(!cod1Actors[lease.actorIndex].standingNode.generation && node.generation)\n    G_Printf(\"[Training standing node] owner=%u node=%u xyz=%.2f %.2f %.2f\\n\",q.receiver.slot,node.index,\n     g_entities[q.receiver.slot].r.currentOrigin[0],g_entities[q.receiver.slot].r.currentOrigin[1],g_entities[q.receiver.slot].r.currentOrigin[2]);\n  cod1Actors[lease.actorIndex].standingNode=node;*out=reply;return 1;\n }\n if(q.kind!=GSC_SPATIAL_GET_EYE||!ActorGoalLease(&q.receiver,&lease)){\n  const GscSpatialNativeHost*host=G_Cod1SpatialNativeHost();\n  return host&&host->invoke&&host->invoke(host->user,input,out,error,cap,current,ctx)==1;\n }\n if(q.other.epoch||q.other.slot||q.other.generation||q.now_ms!=level.time)return 0;\n s=malloc(sizeof(*s));if(!s)return 0;memcpy(&s->actor,cod1Actors+lease.actorIndex,sizeof(s->actor));memcpy(&s->body,g_entities+q.receiver.slot,sizeof(s->body));\n cod1ActorLookOperation.stage=s;cod1ActorLookOperation.bytes=sizeof(*s);\n if(!ActorLookBegin(&c,&q.receiver,q.now_ms,input,sizeof(*input),&q,current,ctx))goto done;\n memset(&reply,0,sizeof(reply));\n if(!ActorEyeSnapshots(&c,s)||!ActorLookPreparePose(&c)||!ActorLookTagMatrix(&c,\"TAG_EYE\",matrix)||!ActorEyeMatrixOrigin(matrix,reply.vector)||!ActorLookFence(&c)||!ActorEyeSnapshots(&c,s))goto done;\n if(!isfinite(reply.vector[0])||!isfinite(reply.vector[1])||!isfinite(reply.vector[2]))goto done;\n reply.kind=GSC_SPATIAL_RESULT_VECTOR;\n if(!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap)||!ActorEyeSnapshots(&c,s))goto done;\n *out=reply;ok=1;\ndone:cod1ActorLookOperation.stage=NULL;cod1ActorLookOperation.bytes=0;cod1ActorLookOperation.busy=0;free(s);return ok;\n}\n",
+          "normalized_sha256": "69054a2b0289dd4106c81136de93262510b4235b4afad7ca06fe43a528aa6721"
+        }
+      ],
+      "snapshot_body": "static int ActorEyeSnapshots(const C1ALCall*c,const C1ALEyeSnapshot*s){return ActorLookScope((C1ALCall*)c)&&!memcmp(&s->actor,cod1Actors+c->lease.actorIndex,sizeof(s->actor))&&!memcmp(&s->body,g_entities+c->entity.slot,sizeof(s->body));}\n",
+      "fixture": {
+        "source": "tools\\tests\\actor_eye_query_test.c",
+        "source_raw_sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d",
+        "source_normalized_sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d",
+        "main": [
+          "int main(int argc, char **argv) {",
+          "int EyeSnapshotInheritedMain(int argc, char **argv) {"
+        ],
+        "include_relocations": [
+          [
+            "#include \"actor_float_query_test.c\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/tools/tests/actor_float_query_test.c\""
+          ],
+          [
+            "#include \"../../src/game/g_cod1_actor_face_tags.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/g_cod1_actor_face_tags.h\""
+          ],
+          [
+            "#include \"../../src/game/g_cod1_turret.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/g_cod1_turret.h\""
+          ],
+          [
+            "#include \"../../src/game/g_cod1_node_host.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/g_cod1_node_host.h\""
+          ],
+          [
+            "#include \"../../src/qcommon/cod1_dobj_bone_query.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/qcommon/cod1_dobj_bone_query.h\""
+          ],
+          [
+            "#include \"../../src/qcommon/cod1_actor_tags14.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/qcommon/cod1_actor_tags14.h\""
+          ]
+        ]
+      },
+      "primary": {
+        "path": "eye_snapshot_main.c",
+        "sha256": "9eb72309ad1bb443fe84b6a33f279b05774da611edf482e2d913d92d0a9ef86a",
+        "text": "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/qcommon/cod1_exact_bytes_r242.h\"\n#include \"eye_snapshot_build.inc\"\n#include \"eye_snapshot_parent.inc\"\nint main(int argc,char**argv){int ok=EyeSnapshotInheritedMain(argc,argv);if(!ok)printf(\"EYE_SNAPSHOT_SOURCE {\\\"schema\\\":1,\\\"candidate\\\":%s,\\\"configuration\\\":\\\"%s\\\",\\\"build_id\\\":\\\"%s\\\",\\\"source_mode\\\":\\\"actual-production\\\",\\\"overlay_applied\\\":false}\\n\",EYES_CANDIDATE?\"true\":\"false\",EYES_CONFIGURATION,EYES_BUILD_ID);return ok;}\n"
+      },
+      "fragments": [
+        {
+          "path": "actor_eye_functions.inc",
+          "sha256": "bc3e5f44573edeca767d42dadafae7d7db60c05003c1666e51738cfb48b6b84f"
+        },
+        {
+          "path": "actor_eye_goals.inc",
+          "sha256": "83d8e51d75741f2e4cfb38385c1f0a82a6cc9849ae36b443050bf5015b3ca1e2"
+        },
+        {
+          "path": "actor_eye_layout.inc",
+          "sha256": "cfb52023f03d3c8c90eaae3d96be439692bf69ac027deb8bbf5b6064c5110c2c"
+        },
+        {
+          "path": "actor_eye_world.inc",
+          "sha256": "4899bc435e689990ca9e2ee842182d7c225a04f33e96e41153079c4081c7f1ea"
+        },
+        {
+          "path": "actor_float_core.inc",
+          "sha256": "7959c3aead9963dfabe61f7d20c42d3a746e95cbb29a190a2925d9a9447a783b"
+        },
+        {
+          "path": "actor_float_layout.inc",
+          "sha256": "83c4a67acabb280c5a25859827cea70273f275f092e09adcd188302c15946389"
+        },
+        {
+          "path": "actor_float_query.inc",
+          "sha256": "6954548ef532b69f9af84770b57cb1a15d06b3d427c0b9303e4bed0f98e73363"
+        },
+        {
+          "path": "eye_snapshot_parent.inc",
+          "sha256": "1388cd941dd5eebffc3b485c06db9a62fa353afc0fc5fb94ead775df8f32734a"
+        }
+      ],
+      "scope": "actual Eye834 provider replay; full snapshots/guards/callbacks preserved; controlled ENGINE pose/resources/current, no VM/Session/fulltick claim",
+      "build_id": "36da2c08b7fb559b621d20696f07b75d4f85a78e573431276cd8775bb8ce408f"
+    },
+    "role": "final compiler manifest"
+  },
+  {
+    "category": "eye-component",
+    "side": "control",
+    "config": "asan",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\control\\asan\\actor-eye-source-manifest.json",
+    "sha256": "b14f4594a561ef451c8c73dba282fd98ebf584ad45f2a5f475448ca96331c6de",
+    "data": {
+      "timing": false,
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "sha256": "db480a7840bfd9a4b56dced282fee7669af297972adc488f809c078078e1be39"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_goal.inc",
+          "sha256": "65b66205da26aef1c4c904f948c5de2af6c3a3092abdf6f146601c65727c9dd3"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "sha256": "4998aeff0fba655d7db899ac8bfd9e47d9f4f67cd454a3c0105cc60237b6fb7d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_turret_actor_tags.inc",
+          "sha256": "455faf9f4c5947197bb4ecd4782fb40718ec96ca7003f55d7a4ce8384c3c7429"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_unmounted_tags.inc",
+          "sha256": "80dc005f429d335e4d57e795be827cfe020e55a1eb70d6a4d96fa3655fb64e5f"
+        },
+        {
+          "path": "src\\qcommon\\cod1_actor_tags14.h",
+          "sha256": "f664c3b2b1fa4c86e148096880881cd4f9a10b95b84f644b0803c1aed4b0483c"
+        },
+        {
+          "path": "src\\qcommon\\cod1_dobj_bone_query.h",
+          "sha256": "ce0fb950bf537870a74839777ed2573b9e1241c07efbe046913381387677d418"
+        },
+        {
+          "path": "tools\\tests\\actor_eye_query_test.c",
+          "sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_query_test.py",
+          "sha256": "69a2894a62ed292678f3756bac9207528214b80d68ef373342a0a8939850b2c5"
+        }
+      ]
+    },
+    "role": "intermediate generation; actual compilation is the new primary/dependency receipt"
+  },
+  {
+    "category": "eye-component",
+    "side": "control",
+    "config": "asan",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\control\\asan\\actor-float-source-manifest.json",
+    "sha256": "f81991e15b9aca9b50dd4f877488dd4dac3c58c6aeedaf7810dec6d4dc76975d",
+    "data": {
+      "timing": false,
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_registry.inc",
+          "sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_entity_host.c",
+          "sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_float.inc",
+          "sha256": "d27747ba134e41bce8f8705cf17bc01dcd505abb12c5ae901af6a9e94da47e58"
+        },
+        {
+          "path": "src\\game\\q_math.c",
+          "sha256": "2bdfa312af4c10ec58e519af048c3eadf3163be2c1a1c4f1bfaf17c2e101989f"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_ai_array_host.inc",
+          "sha256": "b7711c715c18a8953228d17d8e105e2421c44159c1855bc2187ed75f963f0a9b"
+        },
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        }
+      ]
+    },
+    "role": "intermediate generation; actual compilation is the new primary/dependency receipt"
+  },
+  {
+    "category": "eye-component",
+    "side": "candidate",
+    "config": "canonical",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\candidate\\canonical\\actor-eye-snapshot-manifest.json",
+    "sha256": "da6e2785153382d90b344261cdc9e3cce2fcf1909b2c118b10d5d039cd6e52d2",
+    "data": {
+      "schema": 1,
+      "candidate": true,
+      "timing": false,
+      "asan": false,
+      "configuration": "counted",
+      "source_mode": "actual-production",
+      "overlay_applied": false,
+      "source_head": "cbf730dab5f914e8b3a469a635d28ebc18bfaa4a",
+      "source_head_src_tree": "f0c1edaf5900c40a11e7094f2b9f03e78fa92554",
+      "source_tree_meaning": "HEAD base tree; uncommitted actual production body and raw diff pinned separately",
+      "production_diff_sha256": "28c4498a30d76079426a56922f4b8688563aea8b14f38d8ab43ae63b3143fa33",
+      "production_look_proof": {
+        "actual_raw_sha256": "730c0e76b1602d1b5d820f49c0ae8352c95ce7382da050924a060eb861b864e3",
+        "head_raw_sha256": "0737106eeab91fda2fbfc43444a8df95d3a538bc9164a2310348edb19fe15887",
+        "reversed_normalized_sha256": "0737106eeab91fda2fbfc43444a8df95d3a538bc9164a2310348edb19fe15887",
+        "head_normalized_sha256": "0737106eeab91fda2fbfc43444a8df95d3a538bc9164a2310348edb19fe15887",
+        "exact_two_predicate_reverse": true
+      },
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\candidate\\canonical",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\candidate\\canonical\\eye_snapshot_main.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\candidate\\canonical\\actor-eye-snapshot-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\candidate\\canonical\\actor-eye-snapshot.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "compiler": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+        "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+      },
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "sha256": "4998aeff0fba655d7db899ac8bfd9e47d9f4f67cd454a3c0105cc60237b6fb7d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_float.inc",
+          "sha256": "d27747ba134e41bce8f8705cf17bc01dcd505abb12c5ae901af6a9e94da47e58"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_goal.inc",
+          "sha256": "65b66205da26aef1c4c904f948c5de2af6c3a3092abdf6f146601c65727c9dd3"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "sha256": "730c0e76b1602d1b5d820f49c0ae8352c95ce7382da050924a060eb861b864e3"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_registry.inc",
+          "sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_unmounted_tags.inc",
+          "sha256": "80dc005f429d335e4d57e795be827cfe020e55a1eb70d6a4d96fa3655fb64e5f"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_ai_array_host.inc",
+          "sha256": "b7711c715c18a8953228d17d8e105e2421c44159c1855bc2187ed75f963f0a9b"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_entity_host.c",
+          "sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_turret_actor_tags.inc",
+          "sha256": "455faf9f4c5947197bb4ecd4782fb40718ec96ca7003f55d7a4ce8384c3c7429"
+        },
+        {
+          "path": "src\\game\\q_math.c",
+          "sha256": "2bdfa312af4c10ec58e519af048c3eadf3163be2c1a1c4f1bfaf17c2e101989f"
+        },
+        {
+          "path": "src\\qcommon\\cod1_actor_tags14.h",
+          "sha256": "f664c3b2b1fa4c86e148096880881cd4f9a10b95b84f644b0803c1aed4b0483c"
+        },
+        {
+          "path": "src\\qcommon\\cod1_dobj_bone_query.h",
+          "sha256": "ce0fb950bf537870a74839777ed2573b9e1241c07efbe046913381387677d418"
+        },
+        {
+          "path": "src\\qcommon\\cod1_exact_bytes_r242.h",
+          "sha256": "e413b46cf9cd1da89cdf380df8706f198c13e1078967b6a313eea0af0cd1d1cf"
+        },
+        {
+          "path": "tools\\tests\\actor_eye_query_test.c",
+          "sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d"
+        },
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_query_test.py",
+          "sha256": "69a2894a62ed292678f3756bac9207528214b80d68ef373342a0a8939850b2c5"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_snapshot_test.py",
+          "sha256": "ac964296ea0d8557a46fd4e9710b794bfbf2beac83d7ed56bb7a8272c58ffa42"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        }
+      ],
+      "parents": [
+        {
+          "path": "actor-float-source-manifest.json",
+          "sha256": "f81991e15b9aca9b50dd4f877488dd4dac3c58c6aeedaf7810dec6d4dc76975d",
+          "role": "intermediate exact parent generation; final compiler inputs below"
+        },
+        {
+          "path": "actor-eye-source-manifest.json",
+          "sha256": "5ebd7f308c3ebb9161a280a3fa0143bbda33e57d0fb66b7663124d3258d5e473",
+          "role": "intermediate exact parent generation; final compiler inputs below"
+        }
+      ],
+      "actual_bodies": [
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookScope",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookScope(C1ALCall*c){cod1ActorLease_t lease;\n return c&&cod1ActorLookOperation.busy&&!cod1ActorLookOperation.cancelled&&c->serial==cod1ActorLookOperation.serial&&c->epoch==cod1EntityEpoch&&cod1EntityReady&&!level.spawning&&!level.restarted&&level.time==c->now&&ActorMapAvailable()&&TurretAnimationMapCurrent(cod1TurretAnimationReceipt)&&\n  ActorGoalBuffers(c->source,c->bytes,NULL,0,NULL,0)&&!ActorLookPrivate(c->source,c->bytes)&&!memcmp(c->source,c->copy,c->bytes)&&ActorGoalLease(&c->entity,&lease)&&!memcmp(&lease,&c->lease,sizeof(lease));\n}\n",
+          "normalized_sha256": "51d580f4f4e8cf2729ba6d2f8a7554ce0d39bb793cb24ee541df45432a474173"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookFence",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookFence(void*context){C1ALCall*c=context;return ActorLookScope(c)&&c->current(c->ctx)==1&&ActorLookScope(c);}\n",
+          "normalized_sha256": "1704d2e84596bc303881a0d8034e84a166055b42bf3d13fdba93dc5e7d7465bb"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookPreparePose",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookPreparePose(C1ALCall*c){C1GARecord*r;\n if(!ActorLookFence(c))return 0;\n if(cod1Actors[c->lease.actorIndex].turretMount.mounted)return 1;\n r=cod1GenericActors+c->lease.actorIndex;\n if(!r->used||r->tick>c->now)return 0;\n if(r->tick<c->now&&!G_Cod1ActorGenericFrame(&c->entity,c->now,ActorLookFence,c))return 0;\n return ActorLookFence(c)&&r->used&&r->tick==c->now;\n}\n",
+          "normalized_sha256": "6cf7d14947e32c5f1bf590c6200d4131a528d57248e986b2caf8feae136874a5"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookTagWorld",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookTagWorld(C1ALCall*c,const char*name,float origin[3],float angles[3]){\n if(ActorScriptedClockSelected(c->lease.actorIndex))return G_Cod1ActorFaceTagWorld(&c->entity,name,c->now,origin,angles,ActorLookFence,c);\n return cod1Actors[c->lease.actorIndex].turretMount.mounted?\n  G_Cod1TurretActorTagWorld(&c->entity,name,c->now,origin,angles,ActorLookFence,c):\n  G_Cod1ActorUnmountedTagWorld(&c->entity,name,c->now,origin,angles,ActorLookFence,c);\n}\n",
+          "normalized_sha256": "111157a29b5c1a68069907e7af138e32dba0ae02b19d7cb6066834ae32a0bb40"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookTagMatrix",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookTagMatrix(C1ALCall*c,const char*name,float matrix[16]){\n if(ActorScriptedClockSelected(c->lease.actorIndex))return G_Cod1ActorFaceTagMatrix(&c->entity,name,c->now,matrix,ActorLookFence,c);\n return cod1Actors[c->lease.actorIndex].turretMount.mounted?\n  G_Cod1TurretActorTagMatrix(&c->entity,name,c->now,matrix,ActorLookFence,c):\n  G_Cod1ActorUnmountedTagMatrix(&c->entity,name,c->now,matrix,ActorLookFence,c);\n}\n",
+          "normalized_sha256": "13ceca4287b4d83f6b55691edef48ded47558562424e1844d87212a67d189b1c"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookBegin",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookBegin(C1ALCall*c,const GscEntityRef*entity,int now,const void*source,size_t bytes,const void*copy,int(*current)(void*),void*ctx){\n if(cod1ActorLookOperation.busy){cod1ActorLookOperation.cancelled=1;return 0;}\n if(!entity||!source||!bytes||!copy||!current||now!=level.time||cod1ActorLookOperation.serial==UINT64_MAX||!ActorGoalBuffers(source,bytes,NULL,0,NULL,0)||ActorLookPrivate(source,bytes))return 0;\n memset(c,0,sizeof(*c));c->entity=*entity;c->source=source;c->bytes=bytes;c->copy=copy;c->now=now;c->epoch=cod1EntityEpoch;c->current=current;c->ctx=ctx;if(!ActorGoalLease(&c->entity,&c->lease))return 0;\n cod1ActorLookOperation.busy=1;cod1ActorLookOperation.cancelled=0;c->serial=++cod1ActorLookOperation.serial;if(!ActorLookFence(c)){cod1ActorLookOperation.busy=0;return 0;}return 1;\n}\n",
+          "normalized_sha256": "38fff522b38802e406ceee2ead145f413b9f402b0feeb615525c37d413bedd68"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorEyeSnapshots",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorEyeSnapshots(const C1ALCall*c,const C1ALEyeSnapshot*s){return ActorLookScope((C1ALCall*)c)&&R242ExactATRBytesEqual(&s->actor,cod1Actors+c->lease.actorIndex,sizeof(s->actor))&&R242ExactATRBytesEqual(&s->body,g_entities+c->entity.slot,sizeof(s->body));}\n",
+          "normalized_sha256": "110338253c62c80d07ee1f6230257f131e6ebea72e274528935e9f3dd87129ec"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorEyeMatrixOrigin",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorEyeMatrixOrigin(const float matrix[16],float origin[3]){\n unsigned i;\n for(i=0;i<16;i++){\n  uint32_t bits;\n  memcpy(&bits,matrix+i,sizeof(bits));\n  if((bits&UINT32_C(0x7fffffff))>UINT32_C(0x49742400))return 0;\n }\n memcpy(origin,matrix+12,12);return 1;\n}\n",
+          "normalized_sha256": "32125798d9b954f73a12875e7c3722a8df950633db5d8dd071a26d46a0e8b2e8"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorEyeInvoke",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorEyeInvoke(void*unused,const GscSpatialNativeRequest*input,GscSpatialNativeResult*out,char*error,size_t cap,int(*current)(void*),void*ctx){\n GscSpatialNativeRequest q;GscSpatialNativeResult reply;cod1ActorLease_t lease;C1ALCall c;C1ALEyeSnapshot*s=NULL;float matrix[16];int ok=0;(void)unused;\n if(cod1ActorLookOperation.busy){cod1ActorLookOperation.cancelled=1;return 0;}\n if(!input||!out||!current||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(input,sizeof(*input))||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap))return 0;\n q=*input;\n if(q.kind==GSC_SPATIAL_STANDING_NODE){\n  GscNodeRef node={0};\n  if(q.now_ms!=level.time||q.other.epoch||!ActorGoalLease(&q.receiver,&lease)||!current(ctx))return 0;\n  if(!ActorLeaseValid(&lease)||!G_Cod1StandingNode(g_entities[q.receiver.slot].r.currentOrigin,\n      &cod1Actors[lease.actorIndex].standingNode,&node)||!current(ctx)||!ActorLeaseValid(&lease)||memcmp(input,&q,sizeof(q)))return 0;\n  memset(&reply,0,sizeof(reply));reply.kind=GSC_SPATIAL_RESULT_NODE;reply.value=node.generation;\n  reply.node.epochLo=(uint32_t)node.epoch;reply.node.epochHi=(uint32_t)(node.epoch>>32);reply.node.index=node.index;\n  if(!cod1Actors[lease.actorIndex].standingNode.generation && node.generation)\n    G_Printf(\"[Training standing node] owner=%u node=%u xyz=%.2f %.2f %.2f\\n\",q.receiver.slot,node.index,\n     g_entities[q.receiver.slot].r.currentOrigin[0],g_entities[q.receiver.slot].r.currentOrigin[1],g_entities[q.receiver.slot].r.currentOrigin[2]);\n  cod1Actors[lease.actorIndex].standingNode=node;*out=reply;return 1;\n }\n if(q.kind!=GSC_SPATIAL_GET_EYE||!ActorGoalLease(&q.receiver,&lease)){\n  const GscSpatialNativeHost*host=G_Cod1SpatialNativeHost();\n  return host&&host->invoke&&host->invoke(host->user,input,out,error,cap,current,ctx)==1;\n }\n if(q.other.epoch||q.other.slot||q.other.generation||q.now_ms!=level.time)return 0;\n s=malloc(sizeof(*s));if(!s)return 0;memcpy(&s->actor,cod1Actors+lease.actorIndex,sizeof(s->actor));memcpy(&s->body,g_entities+q.receiver.slot,sizeof(s->body));\n cod1ActorLookOperation.stage=s;cod1ActorLookOperation.bytes=sizeof(*s);\n if(!ActorLookBegin(&c,&q.receiver,q.now_ms,input,sizeof(*input),&q,current,ctx))goto done;\n memset(&reply,0,sizeof(reply));\n if(!ActorEyeSnapshots(&c,s)||!ActorLookPreparePose(&c)||!ActorLookTagMatrix(&c,\"TAG_EYE\",matrix)||!ActorEyeMatrixOrigin(matrix,reply.vector)||!ActorLookFence(&c)||!ActorEyeSnapshots(&c,s))goto done;\n if(!isfinite(reply.vector[0])||!isfinite(reply.vector[1])||!isfinite(reply.vector[2]))goto done;\n reply.kind=GSC_SPATIAL_RESULT_VECTOR;\n if(!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap)||!ActorEyeSnapshots(&c,s))goto done;\n *out=reply;ok=1;\ndone:cod1ActorLookOperation.stage=NULL;cod1ActorLookOperation.bytes=0;cod1ActorLookOperation.busy=0;free(s);return ok;\n}\n",
+          "normalized_sha256": "69054a2b0289dd4106c81136de93262510b4235b4afad7ca06fe43a528aa6721"
+        }
+      ],
+      "snapshot_body": "static int ActorEyeSnapshots(const C1ALCall*c,const C1ALEyeSnapshot*s){return ActorLookScope((C1ALCall*)c)&&R242ExactATRBytesEqual(&s->actor,cod1Actors+c->lease.actorIndex,sizeof(s->actor))&&R242ExactATRBytesEqual(&s->body,g_entities+c->entity.slot,sizeof(s->body));}\n",
+      "fixture": {
+        "source": "tools\\tests\\actor_eye_query_test.c",
+        "source_raw_sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d",
+        "source_normalized_sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d",
+        "main": [
+          "int main(int argc, char **argv) {",
+          "int EyeSnapshotInheritedMain(int argc, char **argv) {"
+        ],
+        "include_relocations": [
+          [
+            "#include \"actor_float_query_test.c\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/tools/tests/actor_float_query_test.c\""
+          ],
+          [
+            "#include \"../../src/game/g_cod1_actor_face_tags.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/g_cod1_actor_face_tags.h\""
+          ],
+          [
+            "#include \"../../src/game/g_cod1_turret.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/g_cod1_turret.h\""
+          ],
+          [
+            "#include \"../../src/game/g_cod1_node_host.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/g_cod1_node_host.h\""
+          ],
+          [
+            "#include \"../../src/qcommon/cod1_dobj_bone_query.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/qcommon/cod1_dobj_bone_query.h\""
+          ],
+          [
+            "#include \"../../src/qcommon/cod1_actor_tags14.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/qcommon/cod1_actor_tags14.h\""
+          ]
+        ]
+      },
+      "primary": {
+        "path": "eye_snapshot_main.c",
+        "sha256": "9eb72309ad1bb443fe84b6a33f279b05774da611edf482e2d913d92d0a9ef86a",
+        "text": "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/qcommon/cod1_exact_bytes_r242.h\"\n#include \"eye_snapshot_build.inc\"\n#include \"eye_snapshot_parent.inc\"\nint main(int argc,char**argv){int ok=EyeSnapshotInheritedMain(argc,argv);if(!ok)printf(\"EYE_SNAPSHOT_SOURCE {\\\"schema\\\":1,\\\"candidate\\\":%s,\\\"configuration\\\":\\\"%s\\\",\\\"build_id\\\":\\\"%s\\\",\\\"source_mode\\\":\\\"actual-production\\\",\\\"overlay_applied\\\":false}\\n\",EYES_CANDIDATE?\"true\":\"false\",EYES_CONFIGURATION,EYES_BUILD_ID);return ok;}\n"
+      },
+      "fragments": [
+        {
+          "path": "actor_eye_functions.inc",
+          "sha256": "f99d2aaa8f8b92ea874865d48b1c5b1f1d497541f54ddf26913e0b0b87d6b7a3"
+        },
+        {
+          "path": "actor_eye_goals.inc",
+          "sha256": "83d8e51d75741f2e4cfb38385c1f0a82a6cc9849ae36b443050bf5015b3ca1e2"
+        },
+        {
+          "path": "actor_eye_layout.inc",
+          "sha256": "cfb52023f03d3c8c90eaae3d96be439692bf69ac027deb8bbf5b6064c5110c2c"
+        },
+        {
+          "path": "actor_eye_world.inc",
+          "sha256": "4899bc435e689990ca9e2ee842182d7c225a04f33e96e41153079c4081c7f1ea"
+        },
+        {
+          "path": "actor_float_core.inc",
+          "sha256": "7959c3aead9963dfabe61f7d20c42d3a746e95cbb29a190a2925d9a9447a783b"
+        },
+        {
+          "path": "actor_float_layout.inc",
+          "sha256": "83c4a67acabb280c5a25859827cea70273f275f092e09adcd188302c15946389"
+        },
+        {
+          "path": "actor_float_query.inc",
+          "sha256": "6954548ef532b69f9af84770b57cb1a15d06b3d427c0b9303e4bed0f98e73363"
+        },
+        {
+          "path": "eye_snapshot_parent.inc",
+          "sha256": "1388cd941dd5eebffc3b485c06db9a62fa353afc0fc5fb94ead775df8f32734a"
+        }
+      ],
+      "scope": "actual Eye834 provider replay; full snapshots/guards/callbacks preserved; controlled ENGINE pose/resources/current, no VM/Session/fulltick claim",
+      "build_id": "5f82ebe3e45f9cac06b737be67cd2b000b3ff3d45ba2c6138bb3461cb0fd264e"
+    },
+    "role": "final compiler manifest"
+  },
+  {
+    "category": "eye-component",
+    "side": "candidate",
+    "config": "canonical",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\candidate\\canonical\\actor-eye-source-manifest.json",
+    "sha256": "5ebd7f308c3ebb9161a280a3fa0143bbda33e57d0fb66b7663124d3258d5e473",
+    "data": {
+      "timing": false,
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "sha256": "730c0e76b1602d1b5d820f49c0ae8352c95ce7382da050924a060eb861b864e3"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_goal.inc",
+          "sha256": "65b66205da26aef1c4c904f948c5de2af6c3a3092abdf6f146601c65727c9dd3"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "sha256": "4998aeff0fba655d7db899ac8bfd9e47d9f4f67cd454a3c0105cc60237b6fb7d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_turret_actor_tags.inc",
+          "sha256": "455faf9f4c5947197bb4ecd4782fb40718ec96ca7003f55d7a4ce8384c3c7429"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_unmounted_tags.inc",
+          "sha256": "80dc005f429d335e4d57e795be827cfe020e55a1eb70d6a4d96fa3655fb64e5f"
+        },
+        {
+          "path": "src\\qcommon\\cod1_actor_tags14.h",
+          "sha256": "f664c3b2b1fa4c86e148096880881cd4f9a10b95b84f644b0803c1aed4b0483c"
+        },
+        {
+          "path": "src\\qcommon\\cod1_dobj_bone_query.h",
+          "sha256": "ce0fb950bf537870a74839777ed2573b9e1241c07efbe046913381387677d418"
+        },
+        {
+          "path": "tools\\tests\\actor_eye_query_test.c",
+          "sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_query_test.py",
+          "sha256": "69a2894a62ed292678f3756bac9207528214b80d68ef373342a0a8939850b2c5"
+        }
+      ]
+    },
+    "role": "intermediate generation; actual compilation is the new primary/dependency receipt"
+  },
+  {
+    "category": "eye-component",
+    "side": "candidate",
+    "config": "canonical",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\candidate\\canonical\\actor-float-source-manifest.json",
+    "sha256": "f81991e15b9aca9b50dd4f877488dd4dac3c58c6aeedaf7810dec6d4dc76975d",
+    "data": {
+      "timing": false,
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_registry.inc",
+          "sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_entity_host.c",
+          "sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_float.inc",
+          "sha256": "d27747ba134e41bce8f8705cf17bc01dcd505abb12c5ae901af6a9e94da47e58"
+        },
+        {
+          "path": "src\\game\\q_math.c",
+          "sha256": "2bdfa312af4c10ec58e519af048c3eadf3163be2c1a1c4f1bfaf17c2e101989f"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_ai_array_host.inc",
+          "sha256": "b7711c715c18a8953228d17d8e105e2421c44159c1855bc2187ed75f963f0a9b"
+        },
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        }
+      ]
+    },
+    "role": "intermediate generation; actual compilation is the new primary/dependency receipt"
+  },
+  {
+    "category": "eye-component",
+    "side": "candidate",
+    "config": "cpu-quiet",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\candidate\\cpu-quiet\\actor-eye-snapshot-manifest.json",
+    "sha256": "29422d792c383022abdbfe435bcecfa9b95d0001112b942eda220a5114cd0648",
+    "data": {
+      "schema": 1,
+      "candidate": true,
+      "timing": true,
+      "asan": false,
+      "configuration": "cpu-quiet",
+      "source_mode": "actual-production",
+      "overlay_applied": false,
+      "source_head": "cbf730dab5f914e8b3a469a635d28ebc18bfaa4a",
+      "source_head_src_tree": "f0c1edaf5900c40a11e7094f2b9f03e78fa92554",
+      "source_tree_meaning": "HEAD base tree; uncommitted actual production body and raw diff pinned separately",
+      "production_diff_sha256": "28c4498a30d76079426a56922f4b8688563aea8b14f38d8ab43ae63b3143fa33",
+      "production_look_proof": {
+        "actual_raw_sha256": "730c0e76b1602d1b5d820f49c0ae8352c95ce7382da050924a060eb861b864e3",
+        "head_raw_sha256": "0737106eeab91fda2fbfc43444a8df95d3a538bc9164a2310348edb19fe15887",
+        "reversed_normalized_sha256": "0737106eeab91fda2fbfc43444a8df95d3a538bc9164a2310348edb19fe15887",
+        "head_normalized_sha256": "0737106eeab91fda2fbfc43444a8df95d3a538bc9164a2310348edb19fe15887",
+        "exact_two_predicate_reverse": true
+      },
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/DACTOR_FLOAT_QUERY_TIMING=1",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\candidate\\cpu-quiet",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\candidate\\cpu-quiet\\eye_snapshot_main.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\candidate\\cpu-quiet\\actor-eye-snapshot-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\candidate\\cpu-quiet\\actor-eye-snapshot.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "compiler": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+        "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+      },
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "sha256": "4998aeff0fba655d7db899ac8bfd9e47d9f4f67cd454a3c0105cc60237b6fb7d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_float.inc",
+          "sha256": "d27747ba134e41bce8f8705cf17bc01dcd505abb12c5ae901af6a9e94da47e58"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_goal.inc",
+          "sha256": "65b66205da26aef1c4c904f948c5de2af6c3a3092abdf6f146601c65727c9dd3"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "sha256": "730c0e76b1602d1b5d820f49c0ae8352c95ce7382da050924a060eb861b864e3"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_registry.inc",
+          "sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_unmounted_tags.inc",
+          "sha256": "80dc005f429d335e4d57e795be827cfe020e55a1eb70d6a4d96fa3655fb64e5f"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_ai_array_host.inc",
+          "sha256": "b7711c715c18a8953228d17d8e105e2421c44159c1855bc2187ed75f963f0a9b"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_entity_host.c",
+          "sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_turret_actor_tags.inc",
+          "sha256": "455faf9f4c5947197bb4ecd4782fb40718ec96ca7003f55d7a4ce8384c3c7429"
+        },
+        {
+          "path": "src\\game\\q_math.c",
+          "sha256": "2bdfa312af4c10ec58e519af048c3eadf3163be2c1a1c4f1bfaf17c2e101989f"
+        },
+        {
+          "path": "src\\qcommon\\cod1_actor_tags14.h",
+          "sha256": "f664c3b2b1fa4c86e148096880881cd4f9a10b95b84f644b0803c1aed4b0483c"
+        },
+        {
+          "path": "src\\qcommon\\cod1_dobj_bone_query.h",
+          "sha256": "ce0fb950bf537870a74839777ed2573b9e1241c07efbe046913381387677d418"
+        },
+        {
+          "path": "src\\qcommon\\cod1_exact_bytes_r242.h",
+          "sha256": "e413b46cf9cd1da89cdf380df8706f198c13e1078967b6a313eea0af0cd1d1cf"
+        },
+        {
+          "path": "tools\\tests\\actor_eye_query_test.c",
+          "sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d"
+        },
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_query_test.py",
+          "sha256": "69a2894a62ed292678f3756bac9207528214b80d68ef373342a0a8939850b2c5"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_snapshot_test.py",
+          "sha256": "ac964296ea0d8557a46fd4e9710b794bfbf2beac83d7ed56bb7a8272c58ffa42"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        }
+      ],
+      "parents": [
+        {
+          "path": "actor-float-source-manifest.json",
+          "sha256": "6a8efcb8d84dbdbc370a31608ea201bf504e2b12e5d4aebe55eb82c40fc12778",
+          "role": "intermediate exact parent generation; final compiler inputs below"
+        },
+        {
+          "path": "actor-eye-source-manifest.json",
+          "sha256": "f4611738ed3f36d4949e123eba9ae43ffb9f35dad5641e931f1f3f120ad5b4d7",
+          "role": "intermediate exact parent generation; final compiler inputs below"
+        }
+      ],
+      "actual_bodies": [
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookScope",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookScope(C1ALCall*c){cod1ActorLease_t lease;\n return c&&cod1ActorLookOperation.busy&&!cod1ActorLookOperation.cancelled&&c->serial==cod1ActorLookOperation.serial&&c->epoch==cod1EntityEpoch&&cod1EntityReady&&!level.spawning&&!level.restarted&&level.time==c->now&&ActorMapAvailable()&&TurretAnimationMapCurrent(cod1TurretAnimationReceipt)&&\n  ActorGoalBuffers(c->source,c->bytes,NULL,0,NULL,0)&&!ActorLookPrivate(c->source,c->bytes)&&!memcmp(c->source,c->copy,c->bytes)&&ActorGoalLease(&c->entity,&lease)&&!memcmp(&lease,&c->lease,sizeof(lease));\n}\n",
+          "normalized_sha256": "51d580f4f4e8cf2729ba6d2f8a7554ce0d39bb793cb24ee541df45432a474173"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookFence",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookFence(void*context){C1ALCall*c=context;return ActorLookScope(c)&&c->current(c->ctx)==1&&ActorLookScope(c);}\n",
+          "normalized_sha256": "1704d2e84596bc303881a0d8034e84a166055b42bf3d13fdba93dc5e7d7465bb"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookPreparePose",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookPreparePose(C1ALCall*c){C1GARecord*r;\n if(!ActorLookFence(c))return 0;\n if(cod1Actors[c->lease.actorIndex].turretMount.mounted)return 1;\n r=cod1GenericActors+c->lease.actorIndex;\n if(!r->used||r->tick>c->now)return 0;\n if(r->tick<c->now&&!G_Cod1ActorGenericFrame(&c->entity,c->now,ActorLookFence,c))return 0;\n return ActorLookFence(c)&&r->used&&r->tick==c->now;\n}\n",
+          "normalized_sha256": "6cf7d14947e32c5f1bf590c6200d4131a528d57248e986b2caf8feae136874a5"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookTagWorld",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookTagWorld(C1ALCall*c,const char*name,float origin[3],float angles[3]){\n if(ActorScriptedClockSelected(c->lease.actorIndex))return G_Cod1ActorFaceTagWorld(&c->entity,name,c->now,origin,angles,ActorLookFence,c);\n return cod1Actors[c->lease.actorIndex].turretMount.mounted?\n  G_Cod1TurretActorTagWorld(&c->entity,name,c->now,origin,angles,ActorLookFence,c):\n  G_Cod1ActorUnmountedTagWorld(&c->entity,name,c->now,origin,angles,ActorLookFence,c);\n}\n",
+          "normalized_sha256": "111157a29b5c1a68069907e7af138e32dba0ae02b19d7cb6066834ae32a0bb40"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookTagMatrix",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookTagMatrix(C1ALCall*c,const char*name,float matrix[16]){\n if(ActorScriptedClockSelected(c->lease.actorIndex))return G_Cod1ActorFaceTagMatrix(&c->entity,name,c->now,matrix,ActorLookFence,c);\n return cod1Actors[c->lease.actorIndex].turretMount.mounted?\n  G_Cod1TurretActorTagMatrix(&c->entity,name,c->now,matrix,ActorLookFence,c):\n  G_Cod1ActorUnmountedTagMatrix(&c->entity,name,c->now,matrix,ActorLookFence,c);\n}\n",
+          "normalized_sha256": "13ceca4287b4d83f6b55691edef48ded47558562424e1844d87212a67d189b1c"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookBegin",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookBegin(C1ALCall*c,const GscEntityRef*entity,int now,const void*source,size_t bytes,const void*copy,int(*current)(void*),void*ctx){\n if(cod1ActorLookOperation.busy){cod1ActorLookOperation.cancelled=1;return 0;}\n if(!entity||!source||!bytes||!copy||!current||now!=level.time||cod1ActorLookOperation.serial==UINT64_MAX||!ActorGoalBuffers(source,bytes,NULL,0,NULL,0)||ActorLookPrivate(source,bytes))return 0;\n memset(c,0,sizeof(*c));c->entity=*entity;c->source=source;c->bytes=bytes;c->copy=copy;c->now=now;c->epoch=cod1EntityEpoch;c->current=current;c->ctx=ctx;if(!ActorGoalLease(&c->entity,&c->lease))return 0;\n cod1ActorLookOperation.busy=1;cod1ActorLookOperation.cancelled=0;c->serial=++cod1ActorLookOperation.serial;if(!ActorLookFence(c)){cod1ActorLookOperation.busy=0;return 0;}return 1;\n}\n",
+          "normalized_sha256": "38fff522b38802e406ceee2ead145f413b9f402b0feeb615525c37d413bedd68"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorEyeSnapshots",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorEyeSnapshots(const C1ALCall*c,const C1ALEyeSnapshot*s){return ActorLookScope((C1ALCall*)c)&&R242ExactATRBytesEqual(&s->actor,cod1Actors+c->lease.actorIndex,sizeof(s->actor))&&R242ExactATRBytesEqual(&s->body,g_entities+c->entity.slot,sizeof(s->body));}\n",
+          "normalized_sha256": "110338253c62c80d07ee1f6230257f131e6ebea72e274528935e9f3dd87129ec"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorEyeMatrixOrigin",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorEyeMatrixOrigin(const float matrix[16],float origin[3]){\n unsigned i;\n for(i=0;i<16;i++){\n  uint32_t bits;\n  memcpy(&bits,matrix+i,sizeof(bits));\n  if((bits&UINT32_C(0x7fffffff))>UINT32_C(0x49742400))return 0;\n }\n memcpy(origin,matrix+12,12);return 1;\n}\n",
+          "normalized_sha256": "32125798d9b954f73a12875e7c3722a8df950633db5d8dd071a26d46a0e8b2e8"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorEyeInvoke",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorEyeInvoke(void*unused,const GscSpatialNativeRequest*input,GscSpatialNativeResult*out,char*error,size_t cap,int(*current)(void*),void*ctx){\n GscSpatialNativeRequest q;GscSpatialNativeResult reply;cod1ActorLease_t lease;C1ALCall c;C1ALEyeSnapshot*s=NULL;float matrix[16];int ok=0;(void)unused;\n if(cod1ActorLookOperation.busy){cod1ActorLookOperation.cancelled=1;return 0;}\n if(!input||!out||!current||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(input,sizeof(*input))||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap))return 0;\n q=*input;\n if(q.kind==GSC_SPATIAL_STANDING_NODE){\n  GscNodeRef node={0};\n  if(q.now_ms!=level.time||q.other.epoch||!ActorGoalLease(&q.receiver,&lease)||!current(ctx))return 0;\n  if(!ActorLeaseValid(&lease)||!G_Cod1StandingNode(g_entities[q.receiver.slot].r.currentOrigin,\n      &cod1Actors[lease.actorIndex].standingNode,&node)||!current(ctx)||!ActorLeaseValid(&lease)||memcmp(input,&q,sizeof(q)))return 0;\n  memset(&reply,0,sizeof(reply));reply.kind=GSC_SPATIAL_RESULT_NODE;reply.value=node.generation;\n  reply.node.epochLo=(uint32_t)node.epoch;reply.node.epochHi=(uint32_t)(node.epoch>>32);reply.node.index=node.index;\n  if(!cod1Actors[lease.actorIndex].standingNode.generation && node.generation)\n    G_Printf(\"[Training standing node] owner=%u node=%u xyz=%.2f %.2f %.2f\\n\",q.receiver.slot,node.index,\n     g_entities[q.receiver.slot].r.currentOrigin[0],g_entities[q.receiver.slot].r.currentOrigin[1],g_entities[q.receiver.slot].r.currentOrigin[2]);\n  cod1Actors[lease.actorIndex].standingNode=node;*out=reply;return 1;\n }\n if(q.kind!=GSC_SPATIAL_GET_EYE||!ActorGoalLease(&q.receiver,&lease)){\n  const GscSpatialNativeHost*host=G_Cod1SpatialNativeHost();\n  return host&&host->invoke&&host->invoke(host->user,input,out,error,cap,current,ctx)==1;\n }\n if(q.other.epoch||q.other.slot||q.other.generation||q.now_ms!=level.time)return 0;\n s=malloc(sizeof(*s));if(!s)return 0;memcpy(&s->actor,cod1Actors+lease.actorIndex,sizeof(s->actor));memcpy(&s->body,g_entities+q.receiver.slot,sizeof(s->body));\n cod1ActorLookOperation.stage=s;cod1ActorLookOperation.bytes=sizeof(*s);\n if(!ActorLookBegin(&c,&q.receiver,q.now_ms,input,sizeof(*input),&q,current,ctx))goto done;\n memset(&reply,0,sizeof(reply));\n if(!ActorEyeSnapshots(&c,s)||!ActorLookPreparePose(&c)||!ActorLookTagMatrix(&c,\"TAG_EYE\",matrix)||!ActorEyeMatrixOrigin(matrix,reply.vector)||!ActorLookFence(&c)||!ActorEyeSnapshots(&c,s))goto done;\n if(!isfinite(reply.vector[0])||!isfinite(reply.vector[1])||!isfinite(reply.vector[2]))goto done;\n reply.kind=GSC_SPATIAL_RESULT_VECTOR;\n if(!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap)||!ActorEyeSnapshots(&c,s))goto done;\n *out=reply;ok=1;\ndone:cod1ActorLookOperation.stage=NULL;cod1ActorLookOperation.bytes=0;cod1ActorLookOperation.busy=0;free(s);return ok;\n}\n",
+          "normalized_sha256": "69054a2b0289dd4106c81136de93262510b4235b4afad7ca06fe43a528aa6721"
+        }
+      ],
+      "snapshot_body": "static int ActorEyeSnapshots(const C1ALCall*c,const C1ALEyeSnapshot*s){return ActorLookScope((C1ALCall*)c)&&R242ExactATRBytesEqual(&s->actor,cod1Actors+c->lease.actorIndex,sizeof(s->actor))&&R242ExactATRBytesEqual(&s->body,g_entities+c->entity.slot,sizeof(s->body));}\n",
+      "fixture": {
+        "source": "tools\\tests\\actor_eye_query_test.c",
+        "source_raw_sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d",
+        "source_normalized_sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d",
+        "main": [
+          "int main(int argc, char **argv) {",
+          "int EyeSnapshotInheritedMain(int argc, char **argv) {"
+        ],
+        "include_relocations": [
+          [
+            "#include \"actor_float_query_test.c\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/tools/tests/actor_float_query_test.c\""
+          ],
+          [
+            "#include \"../../src/game/g_cod1_actor_face_tags.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/g_cod1_actor_face_tags.h\""
+          ],
+          [
+            "#include \"../../src/game/g_cod1_turret.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/g_cod1_turret.h\""
+          ],
+          [
+            "#include \"../../src/game/g_cod1_node_host.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/g_cod1_node_host.h\""
+          ],
+          [
+            "#include \"../../src/qcommon/cod1_dobj_bone_query.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/qcommon/cod1_dobj_bone_query.h\""
+          ],
+          [
+            "#include \"../../src/qcommon/cod1_actor_tags14.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/qcommon/cod1_actor_tags14.h\""
+          ]
+        ]
+      },
+      "primary": {
+        "path": "eye_snapshot_main.c",
+        "sha256": "9eb72309ad1bb443fe84b6a33f279b05774da611edf482e2d913d92d0a9ef86a",
+        "text": "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/qcommon/cod1_exact_bytes_r242.h\"\n#include \"eye_snapshot_build.inc\"\n#include \"eye_snapshot_parent.inc\"\nint main(int argc,char**argv){int ok=EyeSnapshotInheritedMain(argc,argv);if(!ok)printf(\"EYE_SNAPSHOT_SOURCE {\\\"schema\\\":1,\\\"candidate\\\":%s,\\\"configuration\\\":\\\"%s\\\",\\\"build_id\\\":\\\"%s\\\",\\\"source_mode\\\":\\\"actual-production\\\",\\\"overlay_applied\\\":false}\\n\",EYES_CANDIDATE?\"true\":\"false\",EYES_CONFIGURATION,EYES_BUILD_ID);return ok;}\n"
+      },
+      "fragments": [
+        {
+          "path": "actor_eye_functions.inc",
+          "sha256": "f99d2aaa8f8b92ea874865d48b1c5b1f1d497541f54ddf26913e0b0b87d6b7a3"
+        },
+        {
+          "path": "actor_eye_goals.inc",
+          "sha256": "83d8e51d75741f2e4cfb38385c1f0a82a6cc9849ae36b443050bf5015b3ca1e2"
+        },
+        {
+          "path": "actor_eye_layout.inc",
+          "sha256": "cfb52023f03d3c8c90eaae3d96be439692bf69ac027deb8bbf5b6064c5110c2c"
+        },
+        {
+          "path": "actor_eye_world.inc",
+          "sha256": "4899bc435e689990ca9e2ee842182d7c225a04f33e96e41153079c4081c7f1ea"
+        },
+        {
+          "path": "actor_float_core.inc",
+          "sha256": "7959c3aead9963dfabe61f7d20c42d3a746e95cbb29a190a2925d9a9447a783b"
+        },
+        {
+          "path": "actor_float_layout.inc",
+          "sha256": "83c4a67acabb280c5a25859827cea70273f275f092e09adcd188302c15946389"
+        },
+        {
+          "path": "actor_float_query.inc",
+          "sha256": "6954548ef532b69f9af84770b57cb1a15d06b3d427c0b9303e4bed0f98e73363"
+        },
+        {
+          "path": "eye_snapshot_parent.inc",
+          "sha256": "1388cd941dd5eebffc3b485c06db9a62fa353afc0fc5fb94ead775df8f32734a"
+        }
+      ],
+      "scope": "actual Eye834 provider replay; full snapshots/guards/callbacks preserved; controlled ENGINE pose/resources/current, no VM/Session/fulltick claim",
+      "build_id": "a81b0a50b507607ad4db506b20e6687757665cd13e3486f6aa2b6a9228c6c653"
+    },
+    "role": "final compiler manifest"
+  },
+  {
+    "category": "eye-component",
+    "side": "candidate",
+    "config": "cpu-quiet",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\candidate\\cpu-quiet\\actor-eye-source-manifest.json",
+    "sha256": "f4611738ed3f36d4949e123eba9ae43ffb9f35dad5641e931f1f3f120ad5b4d7",
+    "data": {
+      "timing": true,
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "sha256": "730c0e76b1602d1b5d820f49c0ae8352c95ce7382da050924a060eb861b864e3"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_goal.inc",
+          "sha256": "65b66205da26aef1c4c904f948c5de2af6c3a3092abdf6f146601c65727c9dd3"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "sha256": "4998aeff0fba655d7db899ac8bfd9e47d9f4f67cd454a3c0105cc60237b6fb7d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_turret_actor_tags.inc",
+          "sha256": "455faf9f4c5947197bb4ecd4782fb40718ec96ca7003f55d7a4ce8384c3c7429"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_unmounted_tags.inc",
+          "sha256": "80dc005f429d335e4d57e795be827cfe020e55a1eb70d6a4d96fa3655fb64e5f"
+        },
+        {
+          "path": "src\\qcommon\\cod1_actor_tags14.h",
+          "sha256": "f664c3b2b1fa4c86e148096880881cd4f9a10b95b84f644b0803c1aed4b0483c"
+        },
+        {
+          "path": "src\\qcommon\\cod1_dobj_bone_query.h",
+          "sha256": "ce0fb950bf537870a74839777ed2573b9e1241c07efbe046913381387677d418"
+        },
+        {
+          "path": "tools\\tests\\actor_eye_query_test.c",
+          "sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_query_test.py",
+          "sha256": "69a2894a62ed292678f3756bac9207528214b80d68ef373342a0a8939850b2c5"
+        }
+      ]
+    },
+    "role": "intermediate generation; actual compilation is the new primary/dependency receipt"
+  },
+  {
+    "category": "eye-component",
+    "side": "candidate",
+    "config": "cpu-quiet",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\candidate\\cpu-quiet\\actor-float-source-manifest.json",
+    "sha256": "6a8efcb8d84dbdbc370a31608ea201bf504e2b12e5d4aebe55eb82c40fc12778",
+    "data": {
+      "timing": true,
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_registry.inc",
+          "sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_entity_host.c",
+          "sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_float.inc",
+          "sha256": "d27747ba134e41bce8f8705cf17bc01dcd505abb12c5ae901af6a9e94da47e58"
+        },
+        {
+          "path": "src\\game\\q_math.c",
+          "sha256": "2bdfa312af4c10ec58e519af048c3eadf3163be2c1a1c4f1bfaf17c2e101989f"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_ai_array_host.inc",
+          "sha256": "b7711c715c18a8953228d17d8e105e2421c44159c1855bc2187ed75f963f0a9b"
+        },
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        }
+      ]
+    },
+    "role": "intermediate generation; actual compilation is the new primary/dependency receipt"
+  },
+  {
+    "category": "eye-component",
+    "side": "candidate",
+    "config": "asan",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\candidate\\asan\\actor-eye-snapshot-manifest.json",
+    "sha256": "0a25dc3a13b73e9ad99de99366d0bd5e7ce379e22947b2cf97d2a5312edc4ec8",
+    "data": {
+      "schema": 1,
+      "candidate": true,
+      "timing": false,
+      "asan": true,
+      "configuration": "counted",
+      "source_mode": "actual-production",
+      "overlay_applied": false,
+      "source_head": "cbf730dab5f914e8b3a469a635d28ebc18bfaa4a",
+      "source_head_src_tree": "f0c1edaf5900c40a11e7094f2b9f03e78fa92554",
+      "source_tree_meaning": "HEAD base tree; uncommitted actual production body and raw diff pinned separately",
+      "production_diff_sha256": "28c4498a30d76079426a56922f4b8688563aea8b14f38d8ab43ae63b3143fa33",
+      "production_look_proof": {
+        "actual_raw_sha256": "730c0e76b1602d1b5d820f49c0ae8352c95ce7382da050924a060eb861b864e3",
+        "head_raw_sha256": "0737106eeab91fda2fbfc43444a8df95d3a538bc9164a2310348edb19fe15887",
+        "reversed_normalized_sha256": "0737106eeab91fda2fbfc43444a8df95d3a538bc9164a2310348edb19fe15887",
+        "head_normalized_sha256": "0737106eeab91fda2fbfc43444a8df95d3a538bc9164a2310348edb19fe15887",
+        "exact_two_predicate_reverse": true
+      },
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/fsanitize=address",
+        "/Zi",
+        "/nologo",
+        "/std:c11",
+        "/Od",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\candidate\\asan",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\candidate\\asan\\eye_snapshot_main.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\candidate\\asan\\actor-eye-snapshot-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\candidate\\asan\\actor-eye-snapshot.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "compiler": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+        "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+      },
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "sha256": "4998aeff0fba655d7db899ac8bfd9e47d9f4f67cd454a3c0105cc60237b6fb7d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_float.inc",
+          "sha256": "d27747ba134e41bce8f8705cf17bc01dcd505abb12c5ae901af6a9e94da47e58"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_goal.inc",
+          "sha256": "65b66205da26aef1c4c904f948c5de2af6c3a3092abdf6f146601c65727c9dd3"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "sha256": "730c0e76b1602d1b5d820f49c0ae8352c95ce7382da050924a060eb861b864e3"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_registry.inc",
+          "sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_unmounted_tags.inc",
+          "sha256": "80dc005f429d335e4d57e795be827cfe020e55a1eb70d6a4d96fa3655fb64e5f"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_ai_array_host.inc",
+          "sha256": "b7711c715c18a8953228d17d8e105e2421c44159c1855bc2187ed75f963f0a9b"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_entity_host.c",
+          "sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_turret_actor_tags.inc",
+          "sha256": "455faf9f4c5947197bb4ecd4782fb40718ec96ca7003f55d7a4ce8384c3c7429"
+        },
+        {
+          "path": "src\\game\\q_math.c",
+          "sha256": "2bdfa312af4c10ec58e519af048c3eadf3163be2c1a1c4f1bfaf17c2e101989f"
+        },
+        {
+          "path": "src\\qcommon\\cod1_actor_tags14.h",
+          "sha256": "f664c3b2b1fa4c86e148096880881cd4f9a10b95b84f644b0803c1aed4b0483c"
+        },
+        {
+          "path": "src\\qcommon\\cod1_dobj_bone_query.h",
+          "sha256": "ce0fb950bf537870a74839777ed2573b9e1241c07efbe046913381387677d418"
+        },
+        {
+          "path": "src\\qcommon\\cod1_exact_bytes_r242.h",
+          "sha256": "e413b46cf9cd1da89cdf380df8706f198c13e1078967b6a313eea0af0cd1d1cf"
+        },
+        {
+          "path": "tools\\tests\\actor_eye_query_test.c",
+          "sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d"
+        },
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_query_test.py",
+          "sha256": "69a2894a62ed292678f3756bac9207528214b80d68ef373342a0a8939850b2c5"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_snapshot_test.py",
+          "sha256": "ac964296ea0d8557a46fd4e9710b794bfbf2beac83d7ed56bb7a8272c58ffa42"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        }
+      ],
+      "parents": [
+        {
+          "path": "actor-float-source-manifest.json",
+          "sha256": "f81991e15b9aca9b50dd4f877488dd4dac3c58c6aeedaf7810dec6d4dc76975d",
+          "role": "intermediate exact parent generation; final compiler inputs below"
+        },
+        {
+          "path": "actor-eye-source-manifest.json",
+          "sha256": "5ebd7f308c3ebb9161a280a3fa0143bbda33e57d0fb66b7663124d3258d5e473",
+          "role": "intermediate exact parent generation; final compiler inputs below"
+        }
+      ],
+      "actual_bodies": [
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookScope",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookScope(C1ALCall*c){cod1ActorLease_t lease;\n return c&&cod1ActorLookOperation.busy&&!cod1ActorLookOperation.cancelled&&c->serial==cod1ActorLookOperation.serial&&c->epoch==cod1EntityEpoch&&cod1EntityReady&&!level.spawning&&!level.restarted&&level.time==c->now&&ActorMapAvailable()&&TurretAnimationMapCurrent(cod1TurretAnimationReceipt)&&\n  ActorGoalBuffers(c->source,c->bytes,NULL,0,NULL,0)&&!ActorLookPrivate(c->source,c->bytes)&&!memcmp(c->source,c->copy,c->bytes)&&ActorGoalLease(&c->entity,&lease)&&!memcmp(&lease,&c->lease,sizeof(lease));\n}\n",
+          "normalized_sha256": "51d580f4f4e8cf2729ba6d2f8a7554ce0d39bb793cb24ee541df45432a474173"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookFence",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookFence(void*context){C1ALCall*c=context;return ActorLookScope(c)&&c->current(c->ctx)==1&&ActorLookScope(c);}\n",
+          "normalized_sha256": "1704d2e84596bc303881a0d8034e84a166055b42bf3d13fdba93dc5e7d7465bb"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookPreparePose",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookPreparePose(C1ALCall*c){C1GARecord*r;\n if(!ActorLookFence(c))return 0;\n if(cod1Actors[c->lease.actorIndex].turretMount.mounted)return 1;\n r=cod1GenericActors+c->lease.actorIndex;\n if(!r->used||r->tick>c->now)return 0;\n if(r->tick<c->now&&!G_Cod1ActorGenericFrame(&c->entity,c->now,ActorLookFence,c))return 0;\n return ActorLookFence(c)&&r->used&&r->tick==c->now;\n}\n",
+          "normalized_sha256": "6cf7d14947e32c5f1bf590c6200d4131a528d57248e986b2caf8feae136874a5"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookTagWorld",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookTagWorld(C1ALCall*c,const char*name,float origin[3],float angles[3]){\n if(ActorScriptedClockSelected(c->lease.actorIndex))return G_Cod1ActorFaceTagWorld(&c->entity,name,c->now,origin,angles,ActorLookFence,c);\n return cod1Actors[c->lease.actorIndex].turretMount.mounted?\n  G_Cod1TurretActorTagWorld(&c->entity,name,c->now,origin,angles,ActorLookFence,c):\n  G_Cod1ActorUnmountedTagWorld(&c->entity,name,c->now,origin,angles,ActorLookFence,c);\n}\n",
+          "normalized_sha256": "111157a29b5c1a68069907e7af138e32dba0ae02b19d7cb6066834ae32a0bb40"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookTagMatrix",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookTagMatrix(C1ALCall*c,const char*name,float matrix[16]){\n if(ActorScriptedClockSelected(c->lease.actorIndex))return G_Cod1ActorFaceTagMatrix(&c->entity,name,c->now,matrix,ActorLookFence,c);\n return cod1Actors[c->lease.actorIndex].turretMount.mounted?\n  G_Cod1TurretActorTagMatrix(&c->entity,name,c->now,matrix,ActorLookFence,c):\n  G_Cod1ActorUnmountedTagMatrix(&c->entity,name,c->now,matrix,ActorLookFence,c);\n}\n",
+          "normalized_sha256": "13ceca4287b4d83f6b55691edef48ded47558562424e1844d87212a67d189b1c"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorLookBegin",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorLookBegin(C1ALCall*c,const GscEntityRef*entity,int now,const void*source,size_t bytes,const void*copy,int(*current)(void*),void*ctx){\n if(cod1ActorLookOperation.busy){cod1ActorLookOperation.cancelled=1;return 0;}\n if(!entity||!source||!bytes||!copy||!current||now!=level.time||cod1ActorLookOperation.serial==UINT64_MAX||!ActorGoalBuffers(source,bytes,NULL,0,NULL,0)||ActorLookPrivate(source,bytes))return 0;\n memset(c,0,sizeof(*c));c->entity=*entity;c->source=source;c->bytes=bytes;c->copy=copy;c->now=now;c->epoch=cod1EntityEpoch;c->current=current;c->ctx=ctx;if(!ActorGoalLease(&c->entity,&c->lease))return 0;\n cod1ActorLookOperation.busy=1;cod1ActorLookOperation.cancelled=0;c->serial=++cod1ActorLookOperation.serial;if(!ActorLookFence(c)){cod1ActorLookOperation.busy=0;return 0;}return 1;\n}\n",
+          "normalized_sha256": "38fff522b38802e406ceee2ead145f413b9f402b0feeb615525c37d413bedd68"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorEyeSnapshots",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorEyeSnapshots(const C1ALCall*c,const C1ALEyeSnapshot*s){return ActorLookScope((C1ALCall*)c)&&R242ExactATRBytesEqual(&s->actor,cod1Actors+c->lease.actorIndex,sizeof(s->actor))&&R242ExactATRBytesEqual(&s->body,g_entities+c->entity.slot,sizeof(s->body));}\n",
+          "normalized_sha256": "110338253c62c80d07ee1f6230257f131e6ebea72e274528935e9f3dd87129ec"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorEyeMatrixOrigin",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorEyeMatrixOrigin(const float matrix[16],float origin[3]){\n unsigned i;\n for(i=0;i<16;i++){\n  uint32_t bits;\n  memcpy(&bits,matrix+i,sizeof(bits));\n  if((bits&UINT32_C(0x7fffffff))>UINT32_C(0x49742400))return 0;\n }\n memcpy(origin,matrix+12,12);return 1;\n}\n",
+          "normalized_sha256": "32125798d9b954f73a12875e7c3722a8df950633db5d8dd071a26d46a0e8b2e8"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "function": "ActorEyeInvoke",
+          "fragment": "actor_eye_functions.inc",
+          "body": "static int ActorEyeInvoke(void*unused,const GscSpatialNativeRequest*input,GscSpatialNativeResult*out,char*error,size_t cap,int(*current)(void*),void*ctx){\n GscSpatialNativeRequest q;GscSpatialNativeResult reply;cod1ActorLease_t lease;C1ALCall c;C1ALEyeSnapshot*s=NULL;float matrix[16];int ok=0;(void)unused;\n if(cod1ActorLookOperation.busy){cod1ActorLookOperation.cancelled=1;return 0;}\n if(!input||!out||!current||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(input,sizeof(*input))||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap))return 0;\n q=*input;\n if(q.kind==GSC_SPATIAL_STANDING_NODE){\n  GscNodeRef node={0};\n  if(q.now_ms!=level.time||q.other.epoch||!ActorGoalLease(&q.receiver,&lease)||!current(ctx))return 0;\n  if(!ActorLeaseValid(&lease)||!G_Cod1StandingNode(g_entities[q.receiver.slot].r.currentOrigin,\n      &cod1Actors[lease.actorIndex].standingNode,&node)||!current(ctx)||!ActorLeaseValid(&lease)||memcmp(input,&q,sizeof(q)))return 0;\n  memset(&reply,0,sizeof(reply));reply.kind=GSC_SPATIAL_RESULT_NODE;reply.value=node.generation;\n  reply.node.epochLo=(uint32_t)node.epoch;reply.node.epochHi=(uint32_t)(node.epoch>>32);reply.node.index=node.index;\n  if(!cod1Actors[lease.actorIndex].standingNode.generation && node.generation)\n    G_Printf(\"[Training standing node] owner=%u node=%u xyz=%.2f %.2f %.2f\\n\",q.receiver.slot,node.index,\n     g_entities[q.receiver.slot].r.currentOrigin[0],g_entities[q.receiver.slot].r.currentOrigin[1],g_entities[q.receiver.slot].r.currentOrigin[2]);\n  cod1Actors[lease.actorIndex].standingNode=node;*out=reply;return 1;\n }\n if(q.kind!=GSC_SPATIAL_GET_EYE||!ActorGoalLease(&q.receiver,&lease)){\n  const GscSpatialNativeHost*host=G_Cod1SpatialNativeHost();\n  return host&&host->invoke&&host->invoke(host->user,input,out,error,cap,current,ctx)==1;\n }\n if(q.other.epoch||q.other.slot||q.other.generation||q.now_ms!=level.time)return 0;\n s=malloc(sizeof(*s));if(!s)return 0;memcpy(&s->actor,cod1Actors+lease.actorIndex,sizeof(s->actor));memcpy(&s->body,g_entities+q.receiver.slot,sizeof(s->body));\n cod1ActorLookOperation.stage=s;cod1ActorLookOperation.bytes=sizeof(*s);\n if(!ActorLookBegin(&c,&q.receiver,q.now_ms,input,sizeof(*input),&q,current,ctx))goto done;\n memset(&reply,0,sizeof(reply));\n if(!ActorEyeSnapshots(&c,s)||!ActorLookPreparePose(&c)||!ActorLookTagMatrix(&c,\"TAG_EYE\",matrix)||!ActorEyeMatrixOrigin(matrix,reply.vector)||!ActorLookFence(&c)||!ActorEyeSnapshots(&c,s))goto done;\n if(!isfinite(reply.vector[0])||!isfinite(reply.vector[1])||!isfinite(reply.vector[2]))goto done;\n reply.kind=GSC_SPATIAL_RESULT_VECTOR;\n if(!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap)||!ActorEyeSnapshots(&c,s))goto done;\n *out=reply;ok=1;\ndone:cod1ActorLookOperation.stage=NULL;cod1ActorLookOperation.bytes=0;cod1ActorLookOperation.busy=0;free(s);return ok;\n}\n",
+          "normalized_sha256": "69054a2b0289dd4106c81136de93262510b4235b4afad7ca06fe43a528aa6721"
+        }
+      ],
+      "snapshot_body": "static int ActorEyeSnapshots(const C1ALCall*c,const C1ALEyeSnapshot*s){return ActorLookScope((C1ALCall*)c)&&R242ExactATRBytesEqual(&s->actor,cod1Actors+c->lease.actorIndex,sizeof(s->actor))&&R242ExactATRBytesEqual(&s->body,g_entities+c->entity.slot,sizeof(s->body));}\n",
+      "fixture": {
+        "source": "tools\\tests\\actor_eye_query_test.c",
+        "source_raw_sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d",
+        "source_normalized_sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d",
+        "main": [
+          "int main(int argc, char **argv) {",
+          "int EyeSnapshotInheritedMain(int argc, char **argv) {"
+        ],
+        "include_relocations": [
+          [
+            "#include \"actor_float_query_test.c\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/tools/tests/actor_float_query_test.c\""
+          ],
+          [
+            "#include \"../../src/game/g_cod1_actor_face_tags.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/g_cod1_actor_face_tags.h\""
+          ],
+          [
+            "#include \"../../src/game/g_cod1_turret.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/g_cod1_turret.h\""
+          ],
+          [
+            "#include \"../../src/game/g_cod1_node_host.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/g_cod1_node_host.h\""
+          ],
+          [
+            "#include \"../../src/qcommon/cod1_dobj_bone_query.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/qcommon/cod1_dobj_bone_query.h\""
+          ],
+          [
+            "#include \"../../src/qcommon/cod1_actor_tags14.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/qcommon/cod1_actor_tags14.h\""
+          ]
+        ]
+      },
+      "primary": {
+        "path": "eye_snapshot_main.c",
+        "sha256": "9eb72309ad1bb443fe84b6a33f279b05774da611edf482e2d913d92d0a9ef86a",
+        "text": "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/qcommon/cod1_exact_bytes_r242.h\"\n#include \"eye_snapshot_build.inc\"\n#include \"eye_snapshot_parent.inc\"\nint main(int argc,char**argv){int ok=EyeSnapshotInheritedMain(argc,argv);if(!ok)printf(\"EYE_SNAPSHOT_SOURCE {\\\"schema\\\":1,\\\"candidate\\\":%s,\\\"configuration\\\":\\\"%s\\\",\\\"build_id\\\":\\\"%s\\\",\\\"source_mode\\\":\\\"actual-production\\\",\\\"overlay_applied\\\":false}\\n\",EYES_CANDIDATE?\"true\":\"false\",EYES_CONFIGURATION,EYES_BUILD_ID);return ok;}\n"
+      },
+      "fragments": [
+        {
+          "path": "actor_eye_functions.inc",
+          "sha256": "f99d2aaa8f8b92ea874865d48b1c5b1f1d497541f54ddf26913e0b0b87d6b7a3"
+        },
+        {
+          "path": "actor_eye_goals.inc",
+          "sha256": "83d8e51d75741f2e4cfb38385c1f0a82a6cc9849ae36b443050bf5015b3ca1e2"
+        },
+        {
+          "path": "actor_eye_layout.inc",
+          "sha256": "cfb52023f03d3c8c90eaae3d96be439692bf69ac027deb8bbf5b6064c5110c2c"
+        },
+        {
+          "path": "actor_eye_world.inc",
+          "sha256": "4899bc435e689990ca9e2ee842182d7c225a04f33e96e41153079c4081c7f1ea"
+        },
+        {
+          "path": "actor_float_core.inc",
+          "sha256": "7959c3aead9963dfabe61f7d20c42d3a746e95cbb29a190a2925d9a9447a783b"
+        },
+        {
+          "path": "actor_float_layout.inc",
+          "sha256": "83c4a67acabb280c5a25859827cea70273f275f092e09adcd188302c15946389"
+        },
+        {
+          "path": "actor_float_query.inc",
+          "sha256": "6954548ef532b69f9af84770b57cb1a15d06b3d427c0b9303e4bed0f98e73363"
+        },
+        {
+          "path": "eye_snapshot_parent.inc",
+          "sha256": "1388cd941dd5eebffc3b485c06db9a62fa353afc0fc5fb94ead775df8f32734a"
+        }
+      ],
+      "scope": "actual Eye834 provider replay; full snapshots/guards/callbacks preserved; controlled ENGINE pose/resources/current, no VM/Session/fulltick claim",
+      "build_id": "458f22092a745a9b5fbaa0500d9bba65bef5fadf408febacae5fda6a25edcf81"
+    },
+    "role": "final compiler manifest"
+  },
+  {
+    "category": "eye-component",
+    "side": "candidate",
+    "config": "asan",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\candidate\\asan\\actor-eye-source-manifest.json",
+    "sha256": "5ebd7f308c3ebb9161a280a3fa0143bbda33e57d0fb66b7663124d3258d5e473",
+    "data": {
+      "timing": false,
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "sha256": "730c0e76b1602d1b5d820f49c0ae8352c95ce7382da050924a060eb861b864e3"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_goal.inc",
+          "sha256": "65b66205da26aef1c4c904f948c5de2af6c3a3092abdf6f146601c65727c9dd3"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "sha256": "4998aeff0fba655d7db899ac8bfd9e47d9f4f67cd454a3c0105cc60237b6fb7d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_turret_actor_tags.inc",
+          "sha256": "455faf9f4c5947197bb4ecd4782fb40718ec96ca7003f55d7a4ce8384c3c7429"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_unmounted_tags.inc",
+          "sha256": "80dc005f429d335e4d57e795be827cfe020e55a1eb70d6a4d96fa3655fb64e5f"
+        },
+        {
+          "path": "src\\qcommon\\cod1_actor_tags14.h",
+          "sha256": "f664c3b2b1fa4c86e148096880881cd4f9a10b95b84f644b0803c1aed4b0483c"
+        },
+        {
+          "path": "src\\qcommon\\cod1_dobj_bone_query.h",
+          "sha256": "ce0fb950bf537870a74839777ed2573b9e1241c07efbe046913381387677d418"
+        },
+        {
+          "path": "tools\\tests\\actor_eye_query_test.c",
+          "sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_query_test.py",
+          "sha256": "69a2894a62ed292678f3756bac9207528214b80d68ef373342a0a8939850b2c5"
+        }
+      ]
+    },
+    "role": "intermediate generation; actual compilation is the new primary/dependency receipt"
+  },
+  {
+    "category": "eye-component",
+    "side": "candidate",
+    "config": "asan",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\candidate\\asan\\actor-float-source-manifest.json",
+    "sha256": "f81991e15b9aca9b50dd4f877488dd4dac3c58c6aeedaf7810dec6d4dc76975d",
+    "data": {
+      "timing": false,
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_registry.inc",
+          "sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_entity_host.c",
+          "sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_float.inc",
+          "sha256": "d27747ba134e41bce8f8705cf17bc01dcd505abb12c5ae901af6a9e94da47e58"
+        },
+        {
+          "path": "src\\game\\q_math.c",
+          "sha256": "2bdfa312af4c10ec58e519af048c3eadf3163be2c1a1c4f1bfaf17c2e101989f"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_ai_array_host.inc",
+          "sha256": "b7711c715c18a8953228d17d8e105e2421c44159c1855bc2187ed75f963f0a9b"
+        },
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        }
+      ]
+    },
+    "role": "intermediate generation; actual compilation is the new primary/dependency receipt"
+  },
+  {
+    "category": "central",
+    "suite": "actor-float-query",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\central\\actor-float-query\\actor-float-source-manifest.json",
+    "sha256": "f81991e15b9aca9b50dd4f877488dd4dac3c58c6aeedaf7810dec6d4dc76975d",
+    "data": {
+      "timing": false,
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_registry.inc",
+          "sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_entity_host.c",
+          "sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_float.inc",
+          "sha256": "d27747ba134e41bce8f8705cf17bc01dcd505abb12c5ae901af6a9e94da47e58"
+        },
+        {
+          "path": "src\\game\\q_math.c",
+          "sha256": "2bdfa312af4c10ec58e519af048c3eadf3163be2c1a1c4f1bfaf17c2e101989f"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_ai_array_host.inc",
+          "sha256": "b7711c715c18a8953228d17d8e105e2421c44159c1855bc2187ed75f963f0a9b"
+        },
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        }
+      ]
+    }
+  },
+  {
+    "category": "central",
+    "suite": "actor-eye-query",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\central\\actor-eye-query\\actor-eye-source-manifest.json",
+    "sha256": "5ebd7f308c3ebb9161a280a3fa0143bbda33e57d0fb66b7663124d3258d5e473",
+    "data": {
+      "timing": false,
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "sha256": "730c0e76b1602d1b5d820f49c0ae8352c95ce7382da050924a060eb861b864e3"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_goal.inc",
+          "sha256": "65b66205da26aef1c4c904f948c5de2af6c3a3092abdf6f146601c65727c9dd3"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "sha256": "4998aeff0fba655d7db899ac8bfd9e47d9f4f67cd454a3c0105cc60237b6fb7d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_turret_actor_tags.inc",
+          "sha256": "455faf9f4c5947197bb4ecd4782fb40718ec96ca7003f55d7a4ce8384c3c7429"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_unmounted_tags.inc",
+          "sha256": "80dc005f429d335e4d57e795be827cfe020e55a1eb70d6a4d96fa3655fb64e5f"
+        },
+        {
+          "path": "src\\qcommon\\cod1_actor_tags14.h",
+          "sha256": "f664c3b2b1fa4c86e148096880881cd4f9a10b95b84f644b0803c1aed4b0483c"
+        },
+        {
+          "path": "src\\qcommon\\cod1_dobj_bone_query.h",
+          "sha256": "ce0fb950bf537870a74839777ed2573b9e1241c07efbe046913381387677d418"
+        },
+        {
+          "path": "tools\\tests\\actor_eye_query_test.c",
+          "sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_query_test.py",
+          "sha256": "69a2894a62ed292678f3756bac9207528214b80d68ef373342a0a8939850b2c5"
+        }
+      ]
+    }
+  },
+  {
+    "category": "central",
+    "suite": "actor-eye-query",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\central\\actor-eye-query\\actor-float-source-manifest.json",
+    "sha256": "f81991e15b9aca9b50dd4f877488dd4dac3c58c6aeedaf7810dec6d4dc76975d",
+    "data": {
+      "timing": false,
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_registry.inc",
+          "sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_entity_host.c",
+          "sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_float.inc",
+          "sha256": "d27747ba134e41bce8f8705cf17bc01dcd505abb12c5ae901af6a9e94da47e58"
+        },
+        {
+          "path": "src\\game\\q_math.c",
+          "sha256": "2bdfa312af4c10ec58e519af048c3eadf3163be2c1a1c4f1bfaf17c2e101989f"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_ai_array_host.inc",
+          "sha256": "b7711c715c18a8953228d17d8e105e2421c44159c1855bc2187ed75f963f0a9b"
+        },
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        }
+      ]
+    }
+  },
+  {
+    "category": "central",
+    "suite": "actor-bone-provider",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\central\\actor-bone-provider\\actor-bone-source-manifest.json",
+    "sha256": "8e7881e6dc50a012146dd4c38ac7da1434a94f3856b8ac37f2b3325498371bdc",
+    "data": {
+      "timing": false,
+      "resource_fixture": "synthetic decoded clips and 55-bone DObj",
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_dobj_bones.h",
+          "sha256": "38e14b89436e071236f47b32a7092747987c527889eab40b23e06e1b06a146cc"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_group_bones.inc",
+          "sha256": "7804902b591c0fef2dd5ef5c4ce0260ebcdbb850f9d0ee8b89d1bed6b92813d5"
+        },
+        {
+          "path": "src\\qcommon\\cod1_dobj_bone_query.h",
+          "sha256": "ce0fb950bf537870a74839777ed2573b9e1241c07efbe046913381387677d418"
+        },
+        {
+          "path": "src\\qcommon\\cod1_actor_sample_bones14.h",
+          "sha256": "66c05756d92d97965a2d03aac8d7217414b325ae1d4d7f2e90f27ba0ae9f38d5"
+        },
+        {
+          "path": "src\\qcommon\\cod1_actor_sparse_tree14.h",
+          "sha256": "d8ebc6233c10df17786135d3ab0706b469b1483a01fa2ee94ad9edb7c9ba1c21"
+        },
+        {
+          "path": "src\\qcommon\\cod1_actor_unmounted_tree14.h",
+          "sha256": "04bc7ff6137ad44f1672881b9fe606a82ac69a1e39a3c1287af8d512aec22e7d"
+        },
+        {
+          "path": "src\\qcommon\\cod1_actor_look_tree14.h",
+          "sha256": "bb583c227f1c62a58832caf8eaf756a72a19b4b98d072952caad9f1d30d0ad89"
+        },
+        {
+          "path": "tools\\tests\\actor_bone_provider_test.c",
+          "sha256": "ca0b7866ad3ab22bce07e352cac68fc16d6f780b2af689df56d5b563d74269ec"
+        },
+        {
+          "path": "tools\\tests\\run_actor_bone_provider_test.py",
+          "sha256": "d8879bc06c0039f7dc9a58b5ce56402059a53a770eda07cdc4e1e865627a1089"
+        }
+      ]
+    }
+  },
+  {
+    "category": "central",
+    "suite": "actor-bone-provider",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\central\\actor-bone-provider\\actor-eye-source-manifest.json",
+    "sha256": "5ebd7f308c3ebb9161a280a3fa0143bbda33e57d0fb66b7663124d3258d5e473",
+    "data": {
+      "timing": false,
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "sha256": "730c0e76b1602d1b5d820f49c0ae8352c95ce7382da050924a060eb861b864e3"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_goal.inc",
+          "sha256": "65b66205da26aef1c4c904f948c5de2af6c3a3092abdf6f146601c65727c9dd3"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "sha256": "4998aeff0fba655d7db899ac8bfd9e47d9f4f67cd454a3c0105cc60237b6fb7d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_turret_actor_tags.inc",
+          "sha256": "455faf9f4c5947197bb4ecd4782fb40718ec96ca7003f55d7a4ce8384c3c7429"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_unmounted_tags.inc",
+          "sha256": "80dc005f429d335e4d57e795be827cfe020e55a1eb70d6a4d96fa3655fb64e5f"
+        },
+        {
+          "path": "src\\qcommon\\cod1_actor_tags14.h",
+          "sha256": "f664c3b2b1fa4c86e148096880881cd4f9a10b95b84f644b0803c1aed4b0483c"
+        },
+        {
+          "path": "src\\qcommon\\cod1_dobj_bone_query.h",
+          "sha256": "ce0fb950bf537870a74839777ed2573b9e1241c07efbe046913381387677d418"
+        },
+        {
+          "path": "tools\\tests\\actor_eye_query_test.c",
+          "sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_query_test.py",
+          "sha256": "69a2894a62ed292678f3756bac9207528214b80d68ef373342a0a8939850b2c5"
+        }
+      ]
+    }
+  },
+  {
+    "category": "central",
+    "suite": "actor-bone-provider",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\central\\actor-bone-provider\\actor-float-source-manifest.json",
+    "sha256": "f81991e15b9aca9b50dd4f877488dd4dac3c58c6aeedaf7810dec6d4dc76975d",
+    "data": {
+      "timing": false,
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_registry.inc",
+          "sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_entity_host.c",
+          "sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_float.inc",
+          "sha256": "d27747ba134e41bce8f8705cf17bc01dcd505abb12c5ae901af6a9e94da47e58"
+        },
+        {
+          "path": "src\\game\\q_math.c",
+          "sha256": "2bdfa312af4c10ec58e519af048c3eadf3163be2c1a1c4f1bfaf17c2e101989f"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_ai_array_host.inc",
+          "sha256": "b7711c715c18a8953228d17d8e105e2421c44159c1855bc2187ed75f963f0a9b"
+        },
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        }
+      ]
+    }
+  },
+  {
+    "category": "central",
+    "suite": "actor-face-owner",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\central\\actor-face-owner\\actor-eye-source-manifest.json",
+    "sha256": "5ebd7f308c3ebb9161a280a3fa0143bbda33e57d0fb66b7663124d3258d5e473",
+    "data": {
+      "timing": false,
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "sha256": "730c0e76b1602d1b5d820f49c0ae8352c95ce7382da050924a060eb861b864e3"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_goal.inc",
+          "sha256": "65b66205da26aef1c4c904f948c5de2af6c3a3092abdf6f146601c65727c9dd3"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "sha256": "4998aeff0fba655d7db899ac8bfd9e47d9f4f67cd454a3c0105cc60237b6fb7d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_turret_actor_tags.inc",
+          "sha256": "455faf9f4c5947197bb4ecd4782fb40718ec96ca7003f55d7a4ce8384c3c7429"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_unmounted_tags.inc",
+          "sha256": "80dc005f429d335e4d57e795be827cfe020e55a1eb70d6a4d96fa3655fb64e5f"
+        },
+        {
+          "path": "src\\qcommon\\cod1_actor_tags14.h",
+          "sha256": "f664c3b2b1fa4c86e148096880881cd4f9a10b95b84f644b0803c1aed4b0483c"
+        },
+        {
+          "path": "src\\qcommon\\cod1_dobj_bone_query.h",
+          "sha256": "ce0fb950bf537870a74839777ed2573b9e1241c07efbe046913381387677d418"
+        },
+        {
+          "path": "tools\\tests\\actor_eye_query_test.c",
+          "sha256": "3848239f282d28abc5f087582a1c411da9e26ed830cb04d22b20452cf343769d"
+        },
+        {
+          "path": "tools\\tests\\run_actor_eye_query_test.py",
+          "sha256": "69a2894a62ed292678f3756bac9207528214b80d68ef373342a0a8939850b2c5"
+        }
+      ]
+    }
+  },
+  {
+    "category": "central",
+    "suite": "actor-face-owner",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\central\\actor-face-owner\\actor-face-owner-source-manifest.json",
+    "sha256": "e90d1a1f9c39209ee47d8db385cfa06c99bb0d0d68a82e46c1ba90c4119d9421",
+    "data": {
+      "timing": false,
+      "scope": "face Current/Fence and generic header ownership over preloaded synthetic state",
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+          "sha256": "4998aeff0fba655d7db899ac8bfd9e47d9f4f67cd454a3c0105cc60237b6fb7d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_goal.inc",
+          "sha256": "65b66205da26aef1c4c904f948c5de2af6c3a3092abdf6f146601c65727c9dd3"
+        },
+        {
+          "path": "src\\qcommon\\cod1_exact_bytes_r242.h",
+          "sha256": "e413b46cf9cd1da89cdf380df8706f198c13e1078967b6a313eea0af0cd1d1cf"
+        },
+        {
+          "path": "tools\\tests\\actor_face_owner_test.c",
+          "sha256": "e1bb83f149da26f8ed33f619129b9d30f5e217d5344b5431b9792c41fc3295b3"
+        },
+        {
+          "path": "tools\\tests\\run_actor_face_owner_test.py",
+          "sha256": "310204a033793657f4bf391637a91e579e7ec2b692fe252100529b92b01b006d"
+        }
+      ]
+    }
+  },
+  {
+    "category": "central",
+    "suite": "actor-face-owner",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\central\\actor-face-owner\\actor-float-source-manifest.json",
+    "sha256": "f81991e15b9aca9b50dd4f877488dd4dac3c58c6aeedaf7810dec6d4dc76975d",
+    "data": {
+      "timing": false,
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_registry.inc",
+          "sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_entity_host.c",
+          "sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_float.inc",
+          "sha256": "d27747ba134e41bce8f8705cf17bc01dcd505abb12c5ae901af6a9e94da47e58"
+        },
+        {
+          "path": "src\\game\\q_math.c",
+          "sha256": "2bdfa312af4c10ec58e519af048c3eadf3163be2c1a1c4f1bfaf17c2e101989f"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_ai_array_host.inc",
+          "sha256": "b7711c715c18a8953228d17d8e105e2421c44159c1855bc2187ed75f963f0a9b"
+        },
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        }
+      ]
+    }
+  },
+  {
+    "category": "central",
+    "suite": "actor-controller-storage",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\central\\actor-controller-storage\\actor-controller-storage-source-manifest.json",
+    "sha256": "92ef78c4ecfd28bb3e5af265eb8246e684b47868db9d5b196af240e5da1e75ee",
+    "data": {
+      "timing": false,
+      "scope": "actual controller privacy and outer dispatch over preloaded fixture ranges; other subtrees are controlled leaves",
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_notify_names.inc",
+          "sha256": "0f14f7e844ddd2b60571859c4bd336610d0313886dc2ff31d521c752c0620556"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_face_frame.inc",
+          "sha256": "b5838842c1e156b4abd3ecd99a5621b156718c003948b870a5e0906e32bf3620"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_scripted_record.inc",
+          "sha256": "fc1161acc94be706f93800f328834317cd459c26348c0273b5601a1b67381e4e"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_entity_native_static.inc",
+          "sha256": "5fac931bc187c8ed579c258e71f184e57d4a6db5a940675c01bfeb96c8761030"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_scripted_resources.inc",
+          "sha256": "03e3f29f2b726f412087c6774123183959e6b87110f04098f3d6c7b4030c9dea"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_scripted_controller.inc",
+          "sha256": "3b1834b7d51cb92d59d83e1f486e03851eb0bb36186de1502d6513aebf0cf562"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_entity_host.c",
+          "sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_script_model_thread.inc",
+          "sha256": "f96445501c68e05dad71bb07af038690a26418521ce04901fd37b9025b282f3e"
+        },
+        {
+          "path": "tools\\tests\\actor_controller_storage_test.c",
+          "sha256": "f46e8dd34607f5823f0fb87dbc7e69ac925f753014daeac4684e227164b2bcf8"
+        },
+        {
+          "path": "tools\\tests\\run_actor_controller_storage_test.py",
+          "sha256": "02a5dfa8697502180cd380e88c3470b9fa426d4971307395c2a699f99fcba36e"
+        }
+      ]
+    }
+  },
+  {
+    "category": "central",
+    "suite": "actor-controller-storage",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\central\\actor-controller-storage\\actor-float-source-manifest.json",
+    "sha256": "f81991e15b9aca9b50dd4f877488dd4dac3c58c6aeedaf7810dec6d4dc76975d",
+    "data": {
+      "timing": false,
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_registry.inc",
+          "sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_entity_host.c",
+          "sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_float.inc",
+          "sha256": "d27747ba134e41bce8f8705cf17bc01dcd505abb12c5ae901af6a9e94da47e58"
+        },
+        {
+          "path": "src\\game\\q_math.c",
+          "sha256": "2bdfa312af4c10ec58e519af048c3eadf3163be2c1a1c4f1bfaf17c2e101989f"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_ai_array_host.inc",
+          "sha256": "b7711c715c18a8953228d17d8e105e2421c44159c1855bc2187ed75f963f0a9b"
+        },
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        }
+      ]
+    }
+  },
+  {
+    "category": "central",
+    "suite": "actor-resource-storage",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\central\\actor-resource-storage\\actor-float-source-manifest.json",
+    "sha256": "f81991e15b9aca9b50dd4f877488dd4dac3c58c6aeedaf7810dec6d4dc76975d",
+    "data": {
+      "timing": false,
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_registry.inc",
+          "sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_entity_host.c",
+          "sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_float.inc",
+          "sha256": "d27747ba134e41bce8f8705cf17bc01dcd505abb12c5ae901af6a9e94da47e58"
+        },
+        {
+          "path": "src\\game\\q_math.c",
+          "sha256": "2bdfa312af4c10ec58e519af048c3eadf3163be2c1a1c4f1bfaf17c2e101989f"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_ai_array_host.inc",
+          "sha256": "b7711c715c18a8953228d17d8e105e2421c44159c1855bc2187ed75f963f0a9b"
+        },
+        {
+          "path": "tools\\tests\\actor_float_query_test.c",
+          "sha256": "f220e4a3a3046ba45e4c095541df085df2fbfe8ffa82a6e836d40af46a6b2f3f"
+        },
+        {
+          "path": "tools\\tests\\run_actor_float_query_test.py",
+          "sha256": "0b7b603d81f62f40589328127bed8b2544b0e30e7f3c5c557741f57492db73ce"
+        }
+      ]
+    }
+  },
+  {
+    "category": "central",
+    "suite": "actor-resource-storage",
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\central\\actor-resource-storage\\actor-resource-storage-source-manifest.json",
+    "sha256": "ccec6430167af79c56e64e47fa66b9f2a625b91ff31fc1fc6fe3c87a563e3075",
+    "data": {
+      "timing": false,
+      "scope": "Build real Generic/Turret storage predicates over decoded synthetic clips.\n\nNo original resources or resource admission/VM/provider chain runs. Nested\nstorage subtrees are controlled range leaves; all retained layouts, range\npredicates, body packing, clone storage and selected reset bodies are real.\n",
+      "sources": [
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_turret_animation_bank.inc",
+          "sha256": "195b2616e724fb11bae9bfdcead10223595618ab37c9b33772445e79e0c5bc83"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_turret_host.inc",
+          "sha256": "b977f37eae467f0d82a2dcab5e52b5758b5d6d8ed529e6fbea13c8a8ec0a8dcd"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_xanim.inc",
+          "sha256": "911a57b797a91db8c642a14249d1bfc14b33e77eda8509bc3e49cfba21379f9a"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_notify_names.inc",
+          "sha256": "0f14f7e844ddd2b60571859c4bd336610d0313886dc2ff31d521c752c0620556"
+        },
+        {
+          "path": "src\\game\\gsc_host\\g_cod1_actor_clone_storage45.h",
+          "sha256": "cfa7e31f456179b82b5308044722c637f644e7f30b74f607a6918c8a618f21d6"
+        },
+        {
+          "path": "src\\game\\bg_cod1_turret_resources.h",
+          "sha256": "b64cb0572928d93d054a8d4bfd98d79a0ba89cbc6ccea438de7b4d5dbd808eff"
+        },
+        {
+          "path": "tools\\tests\\actor_resource_storage_test.c",
+          "sha256": "de3fce7c56bf4e61bb01020e817aaf1aae6803903f12d085cb46f0f7a7675c14"
+        },
+        {
+          "path": "tools\\tests\\run_actor_resource_storage_test.py",
+          "sha256": "c1a726ce06194b8062ddfc9bc8e9ce7551137d57cab0cd4a6d1a2c72df0ae1a3"
+        }
+      ]
+    }
+  }
+]
