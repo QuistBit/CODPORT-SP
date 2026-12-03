@@ -1185,3 +1185,16 @@ Production src-tree 5bb7 неизменён. Plain/ASan builds включили 
 | ASan | 0.25 | 0.29899889999069273 | 33300480 | 311574528 |
 
 Это single-process bookkeeping, включающий запуск, authored checks, whole-original compile/audit diagnostics и cleanup. Эти два наблюдения не оценивают ASan overhead, numeric projection, native handler cost, полный SV тик или ускорение. 186 typed/4 exact input restores/2 CLI protocol checks и cleanup 2 contexts прошли отдельно. Whole-original partial-link refusals 9/13 и отсутствие runtime execution сохранены явно. Нового four-module build/archive нет; применима verified E0038 сборка с source 5bb7. [Validation](evidence/iteration-0037/validation-summary.json) · [Prior-build receipt](evidence/iteration-0037/prior-build-receipt.json)
+
+## Итерация 0038 — conditional original numeric oracle, без speed experiment
+
+Unchanged source 5bb7, 2 direct-include builds/2 TUs/2 links и 6 inspect/smoke/full children. Actual original scalar calls — 12585984, actual vmMain API exchanges — 4, world/ENGINE initialization — 0. Conditional native arithmetic execution не является initialized GAME/Session authority. Исходная DLL не инструментирована, ASan относится к harness; коэффициент SAN overhead не измерялся. [Компоненты](evidence/iteration-0038/component-summary.json)
+
+| Full functional child | CPU, с | Wall, с | Peak working set, B | Peak pagefile, B |
+|---|---:|---:|---:|---:|
+| Plain | 1.625 | 1.672372700064443 | 6201344 | 4132864 |
+| ASan harness | 2.640625 | 2.7345846999669448 | 17272832 | 287354880 |
+
+Это single functional runs, охватывающие private map/binding, exhaustive pointwise checks/callbacks/FP environment и cleanup. Пер-call CPU, native-handler cost, speed ratio или полный SV тик из них не вычисляются. Каждый full покрывает 16 payloads × 32768 draws × 12 explicit PC/RC; Это 16 declared bounds и все 15-bit draws, не все float32 значения/32-bit RNG seeds. FP sticky flags 0/32 сохранены, полной FP-state/ambient-game-policy equivalence нет. Protocol 202 typed / 4 restores / 2 CLI / 2 missing-DLL и cleanup 6 distinct copies — отдельные проверки. Нового four-module build/archive нет; применима verified E0038 source/build reference. [Протокол](evidence/iteration-0038/acceptance.md) · [Validation](evidence/iteration-0038/validation-summary.json)
+
+`ACCEPTED_CONDITIONAL_RETAIL_RANDOMFLOAT_PROJECTION`; collector/independent readback PASS, 76 raw files / 2108280 restored bytes в одном container и 9 opaque hash-only artifacts. Это retention/provenance, не новая performance серия. [Решение](evidence/iteration-0038/decision.json) · [Сверка](evidence/iteration-0038/independent-final-readback.json)

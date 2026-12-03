@@ -6,16 +6,28 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `7263dd1a79c7f2c479b833f9df597d49f2be6ecb` |
-| Итерация | `0037`, E0039 bounded native-preflight localization завершена |
-| Этап | P0/P1/P6, typed native-site и capability localization |
-| Текущая подзадача | E0039 / NGR-0117B4A DONE в bounded scope; B4 и NGR-0117/B IN_PROGRESS, далее B4B и B4C |
-| Сделано | Plain/ASan actual compiler builds, 64 authored cases и 4 whole-original diagnostics; typed owners и numeric/missing-native domains разделены |
-| Незавершённое | Original binary32 getter/FP projection, magicbullet host semantics, full E0035 ASan graph/equivalence и warm/full GAME остаются открыты |
-| Производственное состояние | Src-tree 5bb7b8df неизменён; E0038 four-module build и post-publication package проверены, нового build/archive нет |
+| Последний принятый коммит до итерации | `38d8fe1ddc901a968627181718227486d842cf8d` |
+| Итерация | `0038`, E0040 conditional original scalar projection proof завершён |
+| Этап | P0/P1/P6, original native arithmetic при declared typed callbacks и FP profiles |
+| Текущая подзадача | E0040 / B4B1 DONE conditional; B4B IN_PROGRESS, B4B2 scoped BLOCKED, B4B3 TODO |
+| Сделано | 2 builds/6 successful children; 12585984 original scalar invocations, 4 actual API handoffs, pointwise numeric/LCG/FP-control proof |
+| Незавершённое | Original ENGINE getter/AddFloat/ambient FP, minimal typed VM/Session capability, magicbullet и warm/full GAME остаются открыты |
+| Производственное состояние | Src-tree 5bb7b8df неизменён; verified E0038 four-module build/archive reference, нового build/archive нет |
 | Автоматизация | `codport-sp-game` ACTIVE после явного возобновления пользователем, API подтверждён, период 30 минут |
 
 Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Итог E0040 — conditional original randomfloat projection proof**
+
+`ACCEPTED_CONDITIONAL_RETAIL_RANDOMFLOAT_PROJECTION`, NGR-0117B4B1 DONE в conditional scope; B4B и общий B4 остаются IN_PROGRESS. Неизменённый original GAME scalar entry реально вызван 12585984 раза через private preferred-base DLL: 2 smoke по 1536 и 2 full по 6291456. Actual vmMain command13 handoff выполнен 4 раза, world/ENGINE initialization — 0. Typed payload/result callbacks являются diagnostic fixtures, не original ENGINE GetFloat/AddFloat, coercion или live shared GAME authority. Original DLL не инструментирована; ASan относится только к harness. [Source boundary](evidence/iteration-0038/source-boundary.md) · [Original handoff](evidence/iteration-0038/original-boundary.md)
+
+Две fresh direct-include builds, 2 compiler TUs/2 links, и 6 inspect/smoke/full children PASS. Каждый full pointwise проверил 16 payload bounds × все 32768 draws × 12 PC/RC profiles, включая LCG state, callbacks и результаты unchanged integer projector; retained exact lane также совпал. Покрытие не включает все float32 значения или все 32-битные RNG seeds. Всего 32 unique cases, 768 cells и 64 guard executions в четырёх smoke/full children. Code/table/control/SP/TOP/post-SHA и cleanup шести distinct private copies PASS. Sticky x87 exception flags наблюдались как 0 либо 32 (precision) и сохранены отдельно; полной FP-state equivalence или ambient original policy это не доказывает. [Компоненты](evidence/iteration-0038/component-summary.json)
+
+Protocol PASS: 202 typed refusals, 4 exact local generated-header/manifest restores, 2 CLI exit 2 и 2 missing-DLL exit 3 без real-DLL context. Cross-config equality исключает только 7 объявленных build/config/fixture-SAN и ambient caller CW/MXCSR fields; wanted CW, payload results и sticky flags не нормализованы. Первые source/syntax corrections выполнены до первой компиляции, failed native attempts нет. CPU/wall/memory — single functional bookkeeping, speed comparison не проводился. [Протокол](evidence/iteration-0038/protocol-summary.json) · [Validation](evidence/iteration-0038/validation-summary.json)
+
+Production src-tree `5bb7b8dfe6028421ce9cb716b87eb7c968baf131` неизменён. E0038 four-module build/archive остаётся проверенным reference, нового gameplay build/archive нет. B4B2 specific ENGINE-body/ambient-FP proof BLOCKED отсутствующим matching decoded image; доступный B4B3 typed capability proof и B4C magicbullet остаются отдельными задачами. Full E0035 ASan graph/equivalence, world/bootstrap/campaign и полный активный тик не приняты. Automation ACTIVE, 30 минут; 50 мс / 20 Гц сохранены.
+
+Collector и независимый final readback PASS: 76 raw files / 2108280 restored bytes в одном compressed container; 9 opaque artifacts сохранены только по hash. Production/source и все native results неизменны. [Решение](evidence/iteration-0038/decision.json) · [Raw index](evidence/iteration-0038/packed/raw-index.json) · [Независимая сверка](evidence/iteration-0038/independent-final-readback.json) · [Команды](evidence/iteration-0038/README.md)
 
 **Итог E0039 — завершена bounded native-preflight localization**
 
@@ -213,7 +225,7 @@ Control и candidate benchmark прошли по 6 процессов, резу�
 
 **Следующий точный шаг**
 
-NGR-0117B4B TODO — доказать original finite binary32 getter/conversion и FP projection contract для общего randomfloat, отдельно от текущего exact-dyadic lane. Сопоставить типы/arity, signed zero, finite extremes и выбранные x87 precision/rounding с final binary32, сохранив shared RNG intent, один committed draw и lifetime/refusal guards. NGR-0117B4C TODO — установить original magicbullet getter/weapon/vector/trace/damage/event contract до реального host. B4A bounded localization DONE, общий B4 IN_PROGRESS. Не выбирать широкий turret/map bundle, не отключать preflight, не менять original GSC и не выдавать compiler diagnostics за runtime execution. [Source scope](evidence/iteration-0037/source-boundary.md) · [Retail/stock boundary](evidence/iteration-0037/original-native-boundary.md)
+NGR-0117B4B3 TODO — отдельный minimal typed-float32 native capability proof на actual VM/Session с unchanged rounded projector, old exact lane и настоящим shared RNG intent/lifetime. Сохранить token exhaustion, callback/currentness и committed draw при позднем отказе; не выбирать целиком turret/map bundle. NGR-0117B4B2 BLOCKED только для exact original ENGINE getter/AddFloat conversion и ambient FP policy: matching decoded ENGINE body отсутствует в проверенных локальных witnesses. Это не блокирует B4B3. B4B1 conditional scalar proof DONE, B4B и общий B4 IN_PROGRESS; B4C magicbullet contract остаётся TODO. [Source scope](evidence/iteration-0038/source-boundary.md) · [Original API boundary](evidence/iteration-0038/original-boundary.md)
 
 
 **Сборка и передача**
