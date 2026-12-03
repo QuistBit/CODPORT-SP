@@ -1,0 +1,252 @@
+{
+  "status": "passed",
+  "decision": "ACCEPTED",
+  "production_changed": true,
+  "formal_operations": 8388608,
+  "formal_processes": 128,
+  "pilot_processes": 16,
+  "paired_summary": [
+    {
+      "mode": "read",
+      "actors": 1,
+      "vm": "legacy",
+      "pairs": 8,
+      "median_cpu_change_percent": -5.429021845206816,
+      "cpu_wins": 7,
+      "minimum_cpu_seconds": 4.953125,
+      "median_cpu_us_per_operation": {
+        "control": 82.25440979003906,
+        "candidate": 79.27417755126953
+      },
+      "median_wall_us_per_operation": {
+        "control": 83.74889221141046,
+        "candidate": 82.0012435918116
+      },
+      "peak_working_set_bytes": {
+        "control": 12468224,
+        "candidate": 12472320
+      },
+      "peak_pagefile_bytes": {
+        "control": 10416128,
+        "candidate": 10395648
+      },
+      "cpu_gate_passed": true,
+      "memory_gate_passed": true
+    },
+    {
+      "mode": "read",
+      "actors": 1,
+      "vm": "stack",
+      "pairs": 8,
+      "median_cpu_change_percent": -5.480480480480482,
+      "cpu_wins": 7,
+      "minimum_cpu_seconds": 2.59375,
+      "median_cpu_us_per_operation": {
+        "control": 44.10743713378906,
+        "candidate": 41.604042053222656
+      },
+      "median_wall_us_per_operation": {
+        "control": 44.91553573604534,
+        "candidate": 42.50208129885635
+      },
+      "peak_working_set_bytes": {
+        "control": 12419072,
+        "candidate": 12472320
+      },
+      "peak_pagefile_bytes": {
+        "control": 10412032,
+        "candidate": 10420224
+      },
+      "cpu_gate_passed": true,
+      "memory_gate_passed": true
+    },
+    {
+      "mode": "setter",
+      "actors": 1,
+      "vm": "legacy",
+      "pairs": 8,
+      "median_cpu_change_percent": -0.7288629737609353,
+      "cpu_wins": 4,
+      "minimum_cpu_seconds": 4.921875,
+      "median_cpu_us_per_operation": {
+        "control": 82.85045623779297,
+        "candidate": 81.89678192138672
+      },
+      "median_wall_us_per_operation": {
+        "control": 84.4777313231404,
+        "candidate": 83.0119445804911
+      },
+      "peak_working_set_bytes": {
+        "control": 12468224,
+        "candidate": 12476416
+      },
+      "peak_pagefile_bytes": {
+        "control": 10424320,
+        "candidate": 10424320
+      },
+      "cpu_gate_passed": true,
+      "memory_gate_passed": true
+    },
+    {
+      "mode": "setter",
+      "actors": 1,
+      "vm": "stack",
+      "pairs": 8,
+      "median_cpu_change_percent": -8.180272108843539,
+      "cpu_wins": 7,
+      "minimum_cpu_seconds": 2.359375,
+      "median_cpu_us_per_operation": {
+        "control": 40.411949157714844,
+        "candidate": 37.43171691894531
+      },
+      "median_wall_us_per_operation": {
+        "control": 40.69408264140151,
+        "candidate": 38.08535003635427
+      },
+      "peak_working_set_bytes": {
+        "control": 12468224,
+        "candidate": 12431360
+      },
+      "peak_pagefile_bytes": {
+        "control": 10420224,
+        "candidate": 10416128
+      },
+      "cpu_gate_passed": true,
+      "memory_gate_passed": true
+    },
+    {
+      "mode": "read",
+      "actors": 32,
+      "vm": "legacy",
+      "pairs": 8,
+      "median_cpu_change_percent": -6.279864093162524,
+      "cpu_wins": 7,
+      "minimum_cpu_seconds": 4.890625,
+      "median_cpu_us_per_operation": {
+        "control": 83.08887481689453,
+        "candidate": 78.7973403930664
+      },
+      "median_wall_us_per_operation": {
+        "control": 83.9967086792015,
+        "candidate": 81.14407424919534
+      },
+      "peak_working_set_bytes": {
+        "control": 12718080,
+        "candidate": 12713984
+      },
+      "peak_pagefile_bytes": {
+        "control": 10600448,
+        "candidate": 10608640
+      },
+      "cpu_gate_passed": true,
+      "memory_gate_passed": true
+    },
+    {
+      "mode": "read",
+      "actors": 32,
+      "vm": "stack",
+      "pairs": 8,
+      "median_cpu_change_percent": -7.567567567567563,
+      "cpu_wins": 8,
+      "minimum_cpu_seconds": 2.546875,
+      "median_cpu_us_per_operation": {
+        "control": 44.345855712890625,
+        "candidate": 41.00799560546875
+      },
+      "median_wall_us_per_operation": {
+        "control": 45.217023468602235,
+        "candidate": 41.39049835227837
+      },
+      "peak_working_set_bytes": {
+        "control": 12718080,
+        "candidate": 12722176
+      },
+      "peak_pagefile_bytes": {
+        "control": 10612736,
+        "candidate": 10600448
+      },
+      "cpu_gate_passed": true,
+      "memory_gate_passed": true
+    },
+    {
+      "mode": "setter",
+      "actors": 32,
+      "vm": "legacy",
+      "pairs": 8,
+      "median_cpu_change_percent": -2.6058631921824116,
+      "cpu_wins": 7,
+      "minimum_cpu_seconds": 4.65625,
+      "median_cpu_us_per_operation": {
+        "control": 76.53236389160156,
+        "candidate": 73.31371307373047
+      },
+      "median_wall_us_per_operation": {
+        "control": 77.62538986266776,
+        "candidate": 74.83782348671753
+      },
+      "peak_working_set_bytes": {
+        "control": 12718080,
+        "candidate": 12726272
+      },
+      "peak_pagefile_bytes": {
+        "control": 10596352,
+        "candidate": 10604544
+      },
+      "cpu_gate_passed": true,
+      "memory_gate_passed": true
+    },
+    {
+      "mode": "setter",
+      "actors": 32,
+      "vm": "stack",
+      "pairs": 8,
+      "median_cpu_change_percent": -5.978714109844724,
+      "cpu_wins": 8,
+      "minimum_cpu_seconds": 2.1875,
+      "median_cpu_us_per_operation": {
+        "control": 39.577484130859375,
+        "candidate": 35.881996154785156
+      },
+      "median_wall_us_per_operation": {
+        "control": 39.74935913131361,
+        "candidate": 36.57929229738954
+      },
+      "peak_working_set_bytes": {
+        "control": 12718080,
+        "candidate": 12726272
+      },
+      "peak_pagefile_bytes": {
+        "control": 10612736,
+        "candidate": 10596352
+      },
+      "cpu_gate_passed": true,
+      "memory_gate_passed": true
+    }
+  ],
+  "cpu_gate_passed": true,
+  "memory_gate_passed": true,
+  "exact_cases": 36,
+  "exact_build_configurations": 6,
+  "exact_processes": 12,
+  "exact_state_and_callback_equivalence": true,
+  "old_benchmark_processes_each_variant": 6,
+  "old_caller_cases": 22,
+  "old_caller_configurations": 3,
+  "old_game_cases": 336,
+  "old_game_configurations": 3,
+  "central_suites": 15,
+  "central_functional_runs": 16,
+  "binary_records": 36,
+  "dependency_manifests": 84,
+  "generator_manifests": 73,
+  "raw_log_records": 240,
+  "private_resource_directories_removed": 24,
+  "full_game_tick_acceptance": false,
+  "protocol_negative_checks": 69,
+  "superseded_dev_private_contexts_removed": 3,
+  "profiler_compatibility_processes": 9,
+  "profiler_current_boundary_explicit": true,
+  "full_module_build_passed": true,
+  "bounded_graph_passed": true,
+  "production_src_tree": "eae7fc69f713d46159eed88441b5c9c26d36d975"
+}

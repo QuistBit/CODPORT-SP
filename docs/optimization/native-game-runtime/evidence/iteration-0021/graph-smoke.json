@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "started_utc": "2026-12-03T03:35:43.214147+00:00",
+  "status": "GRAPH_PUBLISHED_CONTINUATION_REFUSED",
+  "scope": "existing dedicated graph probe; no player, full campaign, or full-tick acceptance",
+  "source_head": "36eb7831fc845e111321b05988885ad3c3e92788",
+  "source_tree": "962e362c161c4392f6a2e8e661cfd87c64a3b680",
+  "runner_sha256": "11044ac78ba09143b689514f84f7afa3c72c3e9c88a4df95a1129987b6779075",
+  "runtime": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\windows-x86\\bin\\WolfSP.exe",
+      "sha256": "5c809675ab8e6d6dcf3ac36ed83033ea0d8410249eb14547e14e3fb25348a80c"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\windows-x86\\bin\\qagamex86.dll",
+      "sha256": "9fad6dbf218be5e3d5edf9c214e0fdd0e2ed8d643b2be5a4d29f22a07ba0f946"
+    }
+  ],
+  "original_pk3": [
+    {
+      "name": "localized_english_pak0.pk3",
+      "bytes": 167895169
+    },
+    {
+      "name": "localized_english_pak1.pk3",
+      "bytes": 126070475
+    },
+    {
+      "name": "localized_english_pak2.pk3",
+      "bytes": 17592
+    },
+    {
+      "name": "localized_english_pak3.pk3",
+      "bytes": 8501
+    },
+    {
+      "name": "localized_english_pak5.pk3",
+      "bytes": 9544
+    },
+    {
+      "name": "pak0.pk3",
+      "bytes": 164229067
+    },
+    {
+      "name": "pak1.pk3",
+      "bytes": 165964103
+    },
+    {
+      "name": "pak2.pk3",
+      "bytes": 165555454
+    },
+    {
+      "name": "pak3.pk3",
+      "bytes": 167888227
+    },
+    {
+      "name": "pak4.pk3",
+      "bytes": 167607183
+    },
+    {
+      "name": "pak5.pk3",
+      "bytes": 80540215
+    },
+    {
+      "name": "pak6.pk3",
+      "bytes": 613326
+    },
+    {
+      "name": "pak8.pk3",
+      "bytes": 1091088
+    },
+    {
+      "name": "pak9.pk3",
+      "bytes": 18971056
+    },
+    {
+      "name": "paka.pk3",
+      "bytes": 3101786
+    },
+    {
+      "name": "pakb.pk3",
+      "bytes": 5087181
+    }
+  ],
+  "configuration": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\graph-smoke\\profile\\main\\training_player.cfg",
+      "sha256": "96944d70d4a272c1e880d0d55cda44150d729932583ad63118c9ba62f46a1aab",
+      "text": "set sv_framerate_smoothing 1\nset sys_cpuMHz 3000\nset r_cod1MaterialTrace 0\nset r_cod1ImageTrace 0\nset r_cod1StaticLighting 1\nset r_cod1StaticLightDebug 0\nset r_cod1PointLighting 0\nset developer 0\nset logfile 1\nset developer 0\nset vm_game 0\nset vm_cgame 0\nset vm_ui 0\nset cg_debugEvents 0\nset cg_footsteps 1\nset r_cod1EfxShaders 1\nset dmflags 0\nset g_cod1GscTest 1\nset g_cod1GscEntityTest 43\nset g_cod1GscScriptSound 1\nset g_cod1GscTrainingOpening 1\nset g_cod1GscTrainingFinale 1\nset g_cod1GscStreamedVoice 1\nset g_cod1GscSoundNotify 1\nset g_cod1GscTestScript maps/training.gsc\nset g_cod1GscTrainingGrenades 1\nset g_cod1GscAiArrays 1\nset g_cod1GscActorPrefix 1\nset g_cod1GscDeleteTransactions 1\nset cg_r196FoleyScene 0\nset cg_r197FoleyTransition 0\nset g_cod1GscTrainingCarbine 1\nset g_cod1GscR232Turret 1\nset g_cod1GscNativeThreads 1\nset g_cod1GscPlacedInit 1\nset g_cod1GscPlacedCurrentState 1\nset g_cod1GscLoadedCaptions 1\nset g_cod1GscMoodyCharacter 1\nset g_cod1GscTrainingRigs 1\nset g_cod1GscClientStartup 1\nset g_cod1GscGraphStartup 1\nset g_cod1GscBspConstruct 1\nset g_cod1GscPlacedCohort 1\n\n"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\graph-smoke\\profile\\main\\native_game_probe.cfg",
+      "sha256": "8ebea7ccddd6fca109fe586027d536b409ce20d468edfbf9b1e003b577243a78",
+      "text": "exec training_player.cfg\nset logfile 2\nset developer_script 0\nset sv_fps 20\nset g_cod1CampaignProfile 0\nset g_cod1GscClientStartup 0\nset g_cod1GscGraphStartup 2\nspmap training\necho NGR_PROBE_BEFORE_PREPARE\ncod1_graph_prepare\ncod1_graph_check\necho NGR_PROBE_BEFORE_CONTINUE\ncod1_graph_continue\nwait 10\ncod1_graph_check\necho NGR_PROBE_COMPLETED\nquit\n"
+    }
+  ],
+  "process": {
+    "command": [
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\windows-x86\\bin\\WolfSP.exe",
+      "+set",
+      "dedicated",
+      "1",
+      "+set",
+      "fs_basepath",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\graph-smoke\\profile",
+      "+set",
+      "fs_homepath",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\graph-smoke\\profile",
+      "+set",
+      "fs_cdpath",
+      "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty",
+      "+set",
+      "fs_game",
+      "main",
+      "+set",
+      "vm_game",
+      "0",
+      "+set",
+      "logfile",
+      "2",
+      "+set",
+      "com_introplayed",
+      "1",
+      "+exec",
+      "native_game_probe.cfg"
+    ],
+    "command_line_bytes": 487,
+    "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\windows-x86\\bin",
+    "pid": 17176,
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_seconds": 72.90945389994886,
+    "user_cpu_seconds": 63.15625,
+    "kernel_cpu_seconds": 1.765625,
+    "cpu_seconds": 64.921875,
+    "peak_working_set_bytes": 434466816,
+    "peak_pagefile_bytes": 593485824
+  },
+  "console": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0021\\graph-smoke\\profile\\main\\rtcwconsole.log",
+    "sha256": "8ed0e89cc3b1e4630de2e1c64bb37ee6960ac04f3c1a3e150ddd46f9445d6634",
+    "bytes": 41533
+  },
+  "stages": {
+    "early_program_compiled": true,
+    "native_constructors_complete": true,
+    "graph_publication": {
+      "receipt": 1,
+      "nodes": 199,
+      "links": 2234,
+      "begin_refs": 20
+    },
+    "session_started": false,
+    "continuation_invoked": true,
+    "continuation_refused": true,
+    "graph_checks_before_continue": [
+      {
+        "nodes": 199,
+        "links": 2234,
+        "begin_refs": 20,
+        "target_status": 2
+      }
+    ],
+    "graph_checks_after_continue": [],
+    "commands_completed": true,
+    "refusals": [
+      "[GSC R78] initial authored fog skipped: requires fresh qualified SP map without isolated GSC test",
+      "[GSC R77] start failed: line 51: state field/script receiver requires an entity or level [maps/_load::main/8550] [maps/training::main/3426]"
+    ],
+    "diagnostics": [
+      "MT316 log active=0 queued=0 written=0 flushed=0 pending=0 backpressure=0 error=0",
+      "[GSC R203] original actor constructor prefix selected; full AI controller remains unavailable",
+      "^1Fatal: can't open maps/training_b0.aas",
+      "^1Fatal: can't open maps/training_b1.aas",
+      "CoD spawn point 156 native placement unavailable",
+      "[GSC R77] start failed: line 51: state field/script receiver requires an entity or level [maps/_load::main/8550] [maps/training::main/3426]"
+    ],
+    "full_campaign_acceptance": false,
+    "full_game_tick_acceptance": false
+  },
+  "source_tree_role": "HEAD is control metadata; runtime source is the rebuilt candidate src tree below",
+  "runtime_build_source": {
+    "production_src_tree": "eae7fc69f713d46159eed88441b5c9c26d36d975",
+    "build_manifest": "build-manifest.json",
+    "production_file_sha256": "d09fb0fd53082bb3981f00e89a4982f0e0f82b56865b7fd360d504d03f3390ee"
+  }
+}

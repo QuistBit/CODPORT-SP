@@ -47,19 +47,29 @@ static int r243_stance_scope(R243StanceCall*c){
  return found&&t&&t->serial==i->serial&&t->status==TASK_READY&&!t->context_retired&&t->depth==i->depth&&
   t->depth>0&&t->depth<=MAX_FRAMES&& &t->frames[t->depth-1]==i->f&&i->f->fn==i->fn&&i->f->pc==i->pc;
 }
-static int r243_stance_current(void*opaque){
- R243StanceCall*c=r243StanceActive;GscRuntime*r;int ok;
- if(!c||(uintptr_t)opaque!=c->seal.call||!r243_stance_scope(c))return 0;
+/* Entry Scope is valid only until the first callback. Every external operation
+ * below retains its own post-callback Scope before borrowed state is reused. */
+static int r243_stance_current_validated(R243StanceCall*c){
+ GscRuntime*r;int ok;
  if(c->checking){c->cancelled=1;return 0;}c->checking=1;r=c->seal.r;
  ok=entity_task_current(r)&&r243_stance_scope(c)&&anim_data_current(r,c->seal.t)&&r243_stance_scope(c)&&
   state_entity_live(r,&c->expected.entity)==1&&r243_stance_scope(c)&&
   c->seal.host.validate(c->seal.host.user,&c->q.entity)==1&&r243_stance_scope(c);
  c->checking=0;if(!ok)c->cancelled=1;return ok;
 }
+static int r243_stance_current(void*opaque){
+ R243StanceCall*c=r243StanceActive;
+ if(!c||(uintptr_t)opaque!=c->seal.call||!r243_stance_scope(c))return 0;
+ return r243_stance_current_validated(c);
+}
 int R243StanceExactCallCurrent(const R243StanceRequest*q,int(*current)(void*),void*context){
  R243StanceCall*c=r243StanceActive;
  if(!c||!q||current!=r243_stance_current||(uintptr_t)context!=c->seal.call||!r243_stance_scope(c)||memcmp(q,&c->expected,sizeof(*q)))return 0;
- return current(context)==1&&r243_stance_scope(c);
+ /* Scope and request were checked above, with no intervening external code.
+  * A successful body already checked Scope after its last callback; clearing
+  * checking changes no field read by Scope. No checked state is cached across
+  * callbacks. */
+ return r243_stance_current_validated(c)==1;
 }
 /* Named readonly native tuples, never a global private-buffer exception.
  * The copied request is checked by VALUE against the independent sealed call

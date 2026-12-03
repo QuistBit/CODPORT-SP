@@ -56,7 +56,16 @@ def build_command(directory,profiling=False,asan=False):
         wrapper=head+"{int npResult;NP_ENTER("+category+");npResult="+new+"("+args+");"+extra+"NP_LEAVE("+category+");return npResult;}\n"
         patch(body,renamed+wrapper)
     def stance(raw,patch):
-        wrap(raw,patch,"r243_stance_current","NPOriginalCurrent",None,"opaque","NP_CURRENT")
+        if "static int r243_stance_current_validated(" in raw:
+            wrap(raw,patch,"r243_stance_current_validated","NPOriginalValidated",None,"c","NP_CURRENT")
+            body=function(raw,"static int r243_stance_current(");head=body[:body.index("{")]
+            call="return r243_stance_current_validated(c);"
+            if body.count(call)!=1:raise ValueError("Raw Current validated-body call changed")
+            original=body.replace("static int r243_stance_current(","static int NPOriginalCurrent(",1).replace(call,"return NPOriginalValidated(c);")
+            wrapper=head+"{int npResult;NP_ENTER(NP_CURRENT);npResult=NPOriginalCurrent(opaque);NP_LEAVE(NP_CURRENT);return npResult;}\n"
+            patch(body,original+wrapper)
+        else:
+            wrap(raw,patch,"r243_stance_current","NPOriginalCurrent",None,"opaque","NP_CURRENT")
         wrap(raw,patch,"cod1_stance_invoke","NPOriginalInvoke",None,"r,receiver,args,argc,line,out,write","NP_INVOKE")
     generate(GSC/"stance-vm.inc","native_stance_vm.inc",stance)
     def stack(raw,patch):
@@ -116,7 +125,8 @@ def build_command(directory,profiling=False,asan=False):
               "source_head":git_output("rev-parse","HEAD"),"source_tree":git_output("rev-parse","HEAD:src"),"tracked_diff_sha256":hashlib.sha256(git_bytes("diff","--binary","HEAD","--","src","tools/tests")).hexdigest(),
               "compiler":{"path":command[0],"sha256":sha(Path(command[0]))},"sources":[{"path":str(p.relative_to(ROOT)),"sha256":sha(p)} for p in inputs],
               "generated":[{"path":p.name,"sha256":sha(p)} for p in sorted(d.glob("*.inc")) if p.name!="stance_session_bench_build.inc"]+[{"path":generated.name,"sha256":sha(generated)}],"body_proofs":proofs,
-              "all_body_matches":all(p["exact_match"] for p in proofs),"qpc_reads_formula":"4*sum(entry_counts excluding bookkeeping)","arg_boundary":"only stack_value_read loop183-184; alloca/receiver/resultzero remain dispatch"}
+              "all_body_matches":all(p["exact_match"] for p in proofs),"qpc_reads_formula":"4*sum(entry_counts excluding bookkeeping)","arg_boundary":"only stack_value_read loop183-184; alloca/receiver/resultzero remain dispatch",
+              "current_boundary":("logical Current: raw r243_stance_current includes entry admission; Exact uses r243_stance_current_validated body excluding Exact prechecks; raw NPOriginalCurrent locally bypasses the helper timer via NPOriginalValidated; one entry per logical path, different source boundary from E0022" if "static int r243_stance_current_validated(" in (GSC/"stance-vm.inc").read_text(encoding="utf-8") else "raw r243_stance_current wrapper including entry admission and complete body")}
     build_id=hashlib.sha256(json.dumps(identity,sort_keys=True).encode()).hexdigest()
     (d/"stance_native_profile_build.inc").write_text(f'#define STANCE_NATIVE_BUILD_ID "{build_id}"\n#define STANCE_NATIVE_CONFIGURATION "{identity["configuration"]}"\n')
     (d/"stance_session_bench_build.inc").write_text(f'#define STANCE_BENCH_BUILD_ID "{build_id}"\n#define STANCE_BENCH_CONFIGURATION "cpu-quiet"\n')

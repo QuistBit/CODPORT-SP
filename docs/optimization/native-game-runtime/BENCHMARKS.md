@@ -760,3 +760,50 @@ python -B tools/tests/verify_actor_stance_native_profile_protocol.py --repo . --
 Source962e не изменён, E0018four-module/config hashes проверены, нового build/archive нет. Full tick/campaign/original equivalence не приняты. [Build reference](evidence/iteration-0020/production-build-reference.json)
 
 NGR-0113 TODO/P1/P3/P6 — отдельный private Scope-redundancy experiment в `R243StanceExactCallCurrent`/known Current. Сначала нужны exact pure dependency/writer/callback proof и differential actual normal-caller cases. Предлагается private validated body. RawCurrent сохраняет имя/identity и entry Scope, все post-callback Scopes остаются. Два callback-free повтора не создают checked capability через callback. Task0, request/nonce/busy/cancelled, reentry/retirement/slot reuse/time/map/resource и stage-aware setter проверяются на actual minted identities. Численные speed/no-regression gates фиксируются до следующего code/timing, затем выполняются E0021 CPU-quiet8 cells/8ABBApairs. При принятии нужны full module build/graph smoke. E0022 wrapper receipt21/18 не охватит direct helper и не переносится молча. Это TODO-гипотеза, production candidate ещё не применён. [Точный следующий план](evidence/iteration-0020/native-pipeline-profile-boundaries.md)
+
+
+## Итерация 0021 — Private ExactCurrent Scope factor
+
+E0023 принят — **ACCEPTED**, NGR-0113 DONE. Родительский коммит `36eb7831fc845e111321b05988885ad3c3e92788`, control src-tree `962e362c161c4392f6a2e8e661cfd87c64a3b680`, принятый candidate src-tree `eae7fc69f713d46159eed88441b5c9c26d36d975`. Изменён только private Scope factor в `stance-vm.inc`, SHA-256 `d09fb0fd53082bb3981f00e89a4982f0e0f82b56865b7fd360d504d03f3390ee`. Raw Current сохраняет имя, function-pointer identity и входной Scope. Все post-callback guards, порядок prechecks, request-by-value, checking/cancelled и membership-before-dereference сохранены. [Решение](evidence/iteration-0021/decision.json) · [Source/lifetime audit](evidence/iteration-0021/exact-current-boundaries.md)
+
+Финальный differential выполнил 36 actual normal-API guard scenarios на control/candidate: canonical4+semantic-quiet1+ASan1 каждой стороны, всего 12 процессов. Все case dictionaries совпали. Проверены полные Actor13376/Sentient152/Entity3128, request bytes, callback order/count/typed arguments/results/errors и stage-aware setter contract. Единственное cross-process исключение — ASLR pointer Entity.targetname в bytes2548…2551. Внутри каждого run полный raw Entity oracle сохраняется; остальные bytes не нормализуются. Semantic quiet включает observations и не является performance CPU-quiet.
+
+Прежний actual benchmark прошёл по 6 процессов каждой стороны, результаты и внешние callback counters равны. Old22caller/336GAME каждый в 3 configs, central15 suites/16 runs и resource dependency verifier PASS. Dev parser slot/schema/full-state oracle исправлены до timing, ранние результаты SUPERSEDED. Все 6 финальных differential configurations собраны заново. Полный каталог R43–R57 не объявляется пройденным по reduced-model tests. [Exact differential](evidence/iteration-0021/exact-components.json) · [Полная reference](evidence/iteration-0021/exact-reference-cases.json)
+
+Performance использует actual E0021 CPU-quiet на 8 cells legacy/stack×read/setter×1/32, N65536. Сохранены ScriptBytes, resource inputs, начальные состояния, budgets,64native calls/batch,wait0.05,normal50msadvances и compiler configuration. Formal128 children/8388608 operations:8 AB/BA pairs каждой cell. Pilot16 использовался отдельно, minimum formal child CPU2,1875 с. Собственные тяжёлые jobs завершены до timing.
+
+До patch/timing закреплены независимые gates: каждая stack cell требует median paired CPU delta≤−3% и≥6/8 wins, каждая legacy cell≤+2%, maximum candidate peakWS≤maximum control peakWS+1048576B в каждой cell, каждый child CPU≥1 с. Все semantic/source/ASan/CPU/memory gates PASS, fallback ARCHITECTURAL_ONLY/STRUCTURAL_ONLY не использовался. Pair delta считается как `(candidate_cpu/control_cpu−1)×100%`, медиана берётся по восьми парам. Она не равна отношению независимых median CPU columns. [Predeclared gates](evidence/iteration-0021/acceptance.md) · [Paired/raw data](evidence/iteration-0021/paired.json)
+
+| Cell | CPU control→candidate, мкс/op | Median paired CPU delta | Wins | Wall control→candidate, мкс/op | CPU delta range |
+|---|---:|---:|---:|---:|---:|
+|read1/legacy|82,25441→79,27418|-5,42902%|7/8|83,74889→82,00124|-13,82716…2,92398%|
+|read1/stack|44,10744→41,60404|-5,48048%|7/8|44,91554→42,50208|-11,70213…4,00000%|
+|setter1/legacy|82,85046→81,89678|-0,72886%|4/8|84,47773→83,01194|-8,95954…5,15152%|
+|setter1/stack|40,41195→37,43172|-8,18027%|7/8|40,69408→38,08535|-11,69591…6,25000%|
+|read32/legacy|83,08887→78,79734|-6,27986%|7/8|83,99671→81,14407|-12,65207…4,37318%|
+|read32/stack|44,34586→41,00800|-7,56757%|8/8|45,21702→41,39050|-11,34021…-1,80723%|
+|setter32/legacy|76,53236→73,31371|-2,60586%|7/8|77,62539→74,83782|-8,74636…4,26829%|
+|setter32/stack|39,57748→35,88200|-5,97871%|8/8|39,74936→36,57929|-15,38462…-2,97619%|
+
+Измерен whole-child GetProcessTimes user+kernel CPU; wall и peakWS/pagefile сохранены отдельно. Включены startup/catalog parsing/script compilation/priming/VM array-index-checksum/native caller work/advances/final oracle/cleanup, PK3 preparation вне child. Individual paired CPU range−15,38462…+6,25% оставлен видимым. Stack выигрыш 5,48048…8,18027% относится к этому component workload, не к полному активному SV тику, FPS или original performance equivalence. Legacy medians отрицательны, но setter1 имеет 4/8 wins и принимается по своему no-regression gate. Memory columns — максимумы process peaks, экономия payload allocations не заявляется.
+
+| Cell | Max peakWS control/candidate, B | Max peak pagefile control/candidate, B |
+|---|---:|---:|
+|read1/legacy|12468224/12472320|10416128/10395648|
+|read1/stack|12419072/12472320|10412032/10420224|
+|setter1/legacy|12468224/12476416|10424320/10424320|
+|setter1/stack|12468224/12431360|10420224/10416128|
+|read32/legacy|12718080/12713984|10600448/10608640|
+|read32/stack|12718080/12722176|10612736/10600448|
+|setter32/legacy|12718080/12726272|10596352/10604544|
+|setter32/stack|12718080/12726272|10612736/10596352|
+
+E0022 profiler compatibility прошла 9 процессов. Logical Current boundary объявлена явно: raw Current включает entry admission, validated helper на Exact path не включает Exact prechecks. Raw-local bypass исключает двойной wrapper entry; реальные raw guards и callback identities сохраняются. Positive logical entries21/18, whole22 receipt278Current и physical-QPC/partition/reverse/quiet-off/ASan gates PASS. Это совместимость наблюдаемости, **нового profile timing нет**. Новая mixed boundary делает старые raw E0022 durations несопоставимыми; уменьшение wrapper count не считается ускорением. [Profiler compatibility](evidence/iteration-0021/profiler-compat.json)
+
+Полная MSVC x86 сборка WolfSP/GAME/CGAME/UI и bounded ENGINE/GAME graph smoke PASS. Receipt1/nodes199/links2234/BeginRefs20,target_status2 сохранены, продолжение отказало по прежнему maps/_load:51, Session не started. Parent HEAD metadata в graph report отделена от фактически пересобранного candidate runtime. Full campaign/tick не принят. [Build](evidence/iteration-0021/build-manifest.json) · [Graph](evidence/iteration-0021/graph-smoke.json)
+
+Strict collector:36 binary records,84 compiler dependencies,73 generators,240 raw logs,24 final private resource directories удалены. Ещё 3 superseded dev contexts удалены отдельно.69 negative checks =55 structural+6 differential+5 CLI+2 real driver failures+1 source gate, PASS. Original resources остаются private, публикуются только metadata/hashes. Component logs сохраняют UTF-8 или lossless zlib+base64 с объявленным encoding и raw SHA/length, VM snapshots закреплены через `.gitattributes -text` для сохранения CRLF SHA. [Итог](evidence/iteration-0021/validation-summary.json) · [Protocol](evidence/iteration-0021/protocol.json) · [Manifest](evidence/iteration-0021/input-manifest.json)
+
+Архив `CODPORT-SP-native-game-runtime-E0023-windows-x86.zip` root создаёт после публикации с фактическим SOURCE_SHA, module hashes, config, +set и manual gameplay checks, без коммерческих ресурсов. На момент этой записи создание архива не подтверждается. SHA архива и source/archive receipt фиксируются в outputs JSON/report вне Git. Следующий запуск сначала восстанавливает packaging при отсутствии receipt, затем продолжает NGR-0201. [Воспроизводимые команды и модули](evidence/iteration-0021/README.md)
+
+Следующий NGR-0201 TODO — bounded native-on, warmed same-tick Look YAW_LIMITS→ActorLookApply→existing Core dense2078 baseline. Нужен новый exact ActorLookApply replay на actual Look arithmetic/header, с independently verified dense branch,64-byte Look oracle, неизменными 2078 node/notify/name cells, callback/refusal/reset/revision/lease и cleanup. Clone/pool/allocation/copy/dense validation/import costs считаются отдельно до CPU/wall/memory repetitions. Простой whitelist ActorLookApply не предлагается: нынешний Apply пишет live64-byte lookCells до final fence и может нарушить rollback. Look cost ещё не измерена, SETANIM dense numbers не являются прогнозом. P2 patch в E0023 не выполнялся. [Следующий bounded scope](evidence/iteration-0021/exact-current-boundaries.md)
