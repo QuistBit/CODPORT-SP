@@ -1,0 +1,614 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source_parent": "cd93e15d86ba9955b4f0d64aa53a8c9a1e8d24ee",
+  "script_sha256": "ea8f42ce381c4271b33a918f45edcb20481a0f86d378d8a7a3f059bea4fd220b",
+  "validator_sha256": "a17d60f5c8780644ad10dc7c83b44bc177d6ec9d7599484c7f58c015b39e3f64",
+  "driver_sha256": "daae6ad74a3574f2aeaa23b2a6e1a880bc1c0da066c1be053495fbf62701de9f",
+  "positive": [
+    {
+      "name": "profiled",
+      "cells": 8,
+      "selftest": {
+        "schema": 1,
+        "kind": "functional_whole22",
+        "enabled": true,
+        "samples": 1,
+        "current_entries": 278,
+        "game_entries": 16,
+        "invoke_entries": 18,
+        "total_ticks": 4982205,
+        "qpc_reads": 1364,
+        "nonbook_entries": 341,
+        "balanced": true,
+        "final_depth": 0
+      },
+      "clock_test": {
+        "schema": 1,
+        "enabled": true,
+        "cases": 4,
+        "actual_qpc_reads": 0,
+        "passed": true
+      }
+    },
+    {
+      "name": "cpu-quiet",
+      "cells": 8,
+      "selftest": {
+        "schema": 1,
+        "kind": "functional_whole22",
+        "enabled": false,
+        "samples": 0,
+        "current_entries": 0,
+        "game_entries": 0,
+        "invoke_entries": 0,
+        "total_ticks": 0,
+        "qpc_reads": 0,
+        "nonbook_entries": 0,
+        "balanced": true,
+        "final_depth": 0
+      },
+      "clock_test": {
+        "schema": 1,
+        "enabled": false,
+        "cases": 0,
+        "actual_qpc_reads": 0,
+        "passed": true
+      }
+    }
+  ],
+  "negative": [
+    {
+      "name": "enabled_mismatch",
+      "refused": true,
+      "error": "ValueError: Wrong actual profile identity"
+    },
+    {
+      "name": "configuration_mismatch",
+      "refused": true,
+      "error": "ValueError: Wrong actual profile identity"
+    },
+    {
+      "name": "build_id_mismatch",
+      "refused": true,
+      "error": "ValueError: Wrong actual profile identity"
+    },
+    {
+      "name": "schema_bool",
+      "refused": true,
+      "error": "ValueError: Wrong profile integer type"
+    },
+    {
+      "name": "period_mismatch",
+      "refused": true,
+      "error": "ValueError: Wrong sample protocol"
+    },
+    {
+      "name": "offset_bool",
+      "refused": true,
+      "error": "ValueError: Wrong profile integer type"
+    },
+    {
+      "name": "iterations_mismatch",
+      "refused": true,
+      "error": "ValueError: Wrong sample protocol"
+    },
+    {
+      "name": "actor_count_mismatch",
+      "refused": true,
+      "error": "ValueError: Wrong sample protocol"
+    },
+    {
+      "name": "vm_mismatch",
+      "refused": true,
+      "error": "ValueError: Wrong actual profile identity"
+    },
+    {
+      "name": "mode_mismatch",
+      "refused": true,
+      "error": "ValueError: Wrong actual profile identity"
+    },
+    {
+      "name": "sample_count_mismatch",
+      "refused": true,
+      "error": "ValueError: Wrong independent steady batch selection"
+    },
+    {
+      "name": "first_batch_included",
+      "refused": true,
+      "error": "ValueError: Wrong independent steady batch selection"
+    },
+    {
+      "name": "last_batch_included",
+      "refused": true,
+      "error": "ValueError: Wrong independent steady batch selection"
+    },
+    {
+      "name": "duplicate_batch",
+      "refused": true,
+      "error": "ValueError: Wrong independent steady batch selection"
+    },
+    {
+      "name": "owner_count_mismatch",
+      "refused": true,
+      "error": "ValueError: Wrong sampled owner coverage"
+    },
+    {
+      "name": "owner_count_bool",
+      "refused": true,
+      "error": "ValueError: Wrong sampled owner coverage"
+    },
+    {
+      "name": "dispatch_entry_missing",
+      "refused": true,
+      "error": "ValueError: Wrong actual native category entries"
+    },
+    {
+      "name": "legacy_arg_entry",
+      "refused": true,
+      "error": "ValueError: Wrong actual native category entries"
+    },
+    {
+      "name": "invoke_entry_missing",
+      "refused": true,
+      "error": "ValueError: Wrong actual native category entries"
+    },
+    {
+      "name": "game_entry_missing",
+      "refused": true,
+      "error": "ValueError: Wrong actual native category entries"
+    },
+    {
+      "name": "current_entry_missing",
+      "refused": true,
+      "error": "ValueError: Wrong actual native category entries"
+    },
+    {
+      "name": "root_entry_extra",
+      "refused": true,
+      "error": "ValueError: Wrong actual native category entries"
+    },
+    {
+      "name": "bookkeeping_entry_extra",
+      "refused": true,
+      "error": "ValueError: Wrong physical read/exclusive partition"
+    },
+    {
+      "name": "tick_partition_mismatch",
+      "refused": true,
+      "error": "ValueError: Wrong physical read/exclusive partition"
+    },
+    {
+      "name": "negative_tick",
+      "refused": true,
+      "error": "ValueError: Wrong profile category schema"
+    },
+    {
+      "name": "float_tick",
+      "refused": true,
+      "error": "ValueError: Wrong profile category schema"
+    },
+    {
+      "name": "bool_tick",
+      "refused": true,
+      "error": "ValueError: Wrong profile category schema"
+    },
+    {
+      "name": "total_mismatch",
+      "refused": true,
+      "error": "ValueError: Wrong physical read/exclusive partition"
+    },
+    {
+      "name": "physical_read_mismatch",
+      "refused": true,
+      "error": "ValueError: Wrong physical read/exclusive partition"
+    },
+    {
+      "name": "physical_read_bool",
+      "refused": true,
+      "error": "ValueError: Wrong profile integer type"
+    },
+    {
+      "name": "open_depth",
+      "refused": true,
+      "error": "ValueError: Unbalanced/nonmonotonic actual profile"
+    },
+    {
+      "name": "wrong_max_depth",
+      "refused": true,
+      "error": "ValueError: Missing real timed sample"
+    },
+    {
+      "name": "clock_failure",
+      "refused": true,
+      "error": "ValueError: Unbalanced/nonmonotonic actual profile"
+    },
+    {
+      "name": "clock_nonmonotonic",
+      "refused": true,
+      "error": "ValueError: Unbalanced/nonmonotonic actual profile"
+    },
+    {
+      "name": "balance_false",
+      "refused": true,
+      "error": "ValueError: Unbalanced/nonmonotonic actual profile"
+    },
+    {
+      "name": "zero_frequency",
+      "refused": true,
+      "error": "ValueError: Missing real timed sample"
+    },
+    {
+      "name": "unknown_category",
+      "refused": true,
+      "error": "ValueError: Wrong profile category schema"
+    },
+    {
+      "name": "unknown_field",
+      "refused": true,
+      "error": "ValueError: Wrong actual profile identity"
+    },
+    {
+      "name": "quiet_frequency",
+      "refused": true,
+      "error": "ValueError: Quiet queried timer frequency"
+    },
+    {
+      "name": "quiet_read",
+      "refused": true,
+      "error": "ValueError: Wrong physical read/exclusive partition"
+    },
+    {
+      "name": "quiet_owner",
+      "refused": true,
+      "error": "ValueError: Wrong sampled owner coverage"
+    },
+    {
+      "name": "quiet_category",
+      "refused": true,
+      "error": "ValueError: Wrong physical read/exclusive partition"
+    },
+    {
+      "name": "work_checksum",
+      "refused": true,
+      "error": "ValueError: Script completion/state oracle mismatch"
+    },
+    {
+      "name": "work_accepted",
+      "refused": true,
+      "error": "ValueError: Script completion/state oracle mismatch"
+    },
+    {
+      "name": "work_mask",
+      "refused": true,
+      "error": "ValueError: Script completion/state oracle mismatch"
+    },
+    {
+      "name": "work_mask_bool",
+      "refused": true,
+      "error": "ValueError: Wrong final mask types"
+    },
+    {
+      "name": "work_build",
+      "refused": true,
+      "error": "ValueError: Wrong benchmark identity"
+    },
+    {
+      "name": "work_configuration",
+      "refused": true,
+      "error": "ValueError: Wrong benchmark identity"
+    },
+    {
+      "name": "hot_observer_write",
+      "refused": true,
+      "error": "ValueError: CPU-quiet observed hot callbacks"
+    },
+    {
+      "name": "missing_bind",
+      "refused": true,
+      "error": "ValueError: Missing genuine Session binding"
+    },
+    {
+      "name": "missing_profile",
+      "refused": true,
+      "error": "ValueError: Missing/duplicate receipt STANCE_NATIVE_PROFILE "
+    },
+    {
+      "name": "duplicate_profile",
+      "refused": true,
+      "error": "ValueError: Missing/duplicate receipt STANCE_NATIVE_PROFILE "
+    },
+    {
+      "name": "duplicate_workload",
+      "refused": true,
+      "error": "ValueError: Missing/duplicate receipt STANCE_SESSION_BENCHMARK "
+    },
+    {
+      "name": "semantic_timer_not_executed",
+      "refused": true,
+      "error": "ValueError: Refusals did not execute all real timers"
+    },
+    {
+      "name": "semantic_timer_depth_open",
+      "refused": true,
+      "error": "ValueError: Unbalanced refusal profile"
+    },
+    {
+      "name": "clock_selftest_fake_qpc",
+      "refused": true,
+      "error": "ValueError: Wrong clock classification selftest"
+    },
+    {
+      "name": "clock_selftest_casecount",
+      "refused": true,
+      "error": "ValueError: Wrong clock classification selftest"
+    },
+    {
+      "name": "clock_selftest_schema_bool",
+      "refused": true,
+      "error": "ValueError: Wrong clock classification selftest"
+    },
+    {
+      "name": "profiling_int",
+      "refused": true,
+      "error": "ValueError: Invalid sampling protocol"
+    },
+    {
+      "name": "period_bool",
+      "refused": true,
+      "error": "ValueError: Invalid sampling protocol"
+    },
+    {
+      "name": "offset_bool",
+      "refused": true,
+      "error": "ValueError: Invalid sampling protocol"
+    },
+    {
+      "name": "period_zero",
+      "refused": true,
+      "error": "ValueError: Invalid sampling protocol"
+    }
+  ],
+  "native_cli": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\final\\profiled\\actor-stance-native-profile.exe",
+        "garbage"
+      ],
+      "exit_code": 2,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\final\\profiled\\actor-stance-native-profile.exe",
+        "benchmark"
+      ],
+      "exit_code": 2,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\final\\profiled\\actor-stance-native-profile.exe",
+        "benchmark",
+        "0",
+        "read",
+        "1",
+        "legacy",
+        "127",
+        "1"
+      ],
+      "exit_code": 2,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\final\\profiled\\actor-stance-native-profile.exe",
+        "benchmark",
+        "64",
+        "read",
+        "1",
+        "legacy",
+        "127",
+        "1"
+      ],
+      "exit_code": 2,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\final\\profiled\\actor-stance-native-profile.exe",
+        "benchmark",
+        "256",
+        "read",
+        "2",
+        "legacy",
+        "127",
+        "1"
+      ],
+      "exit_code": 2,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\final\\profiled\\actor-stance-native-profile.exe",
+        "benchmark",
+        "256",
+        "bad",
+        "1",
+        "legacy",
+        "127",
+        "1"
+      ],
+      "exit_code": 2,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\final\\profiled\\actor-stance-native-profile.exe",
+        "benchmark",
+        "256",
+        "read",
+        "1",
+        "gpu",
+        "127",
+        "1"
+      ],
+      "exit_code": 2,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\final\\profiled\\actor-stance-native-profile.exe",
+        "benchmark",
+        "256",
+        "read",
+        "1",
+        "legacy",
+        "0",
+        "0"
+      ],
+      "exit_code": 2,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\final\\profiled\\actor-stance-native-profile.exe",
+        "benchmark",
+        "256",
+        "read",
+        "1",
+        "legacy",
+        "127",
+        "127"
+      ],
+      "exit_code": 2,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\final\\profiled\\actor-stance-native-profile.exe",
+        "benchmark",
+        "256",
+        "read",
+        "1",
+        "legacy",
+        "-1",
+        "0"
+      ],
+      "exit_code": 2,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\final\\profiled\\actor-stance-native-profile.exe",
+        "benchmark",
+        "1000001",
+        "read",
+        "1",
+        "legacy",
+        "127",
+        "1"
+      ],
+      "exit_code": 2,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    }
+  ],
+  "driver_failures": [
+    {
+      "scenario": "wrong_zero_exit",
+      "driver_exit_code": 1,
+      "status": "failed",
+      "error": "ValueError: Missing/duplicate receipt STANCE_SESSION_BENCHMARK ",
+      "actual_step": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\final\\cpu-quiet\\actor-stance-native-profile.exe"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-stance-session-0mkf5pi2",
+        "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0020\\protocol-run-final\\wrong_zero_exit",
+        "exit_code": 0,
+        "wall_seconds": 0.9023485999787226,
+        "user_cpu_seconds": 0.765625,
+        "kernel_cpu_seconds": 0.125,
+        "cpu_seconds": 0.890625,
+        "peak_working_set_bytes": 13352960,
+        "peak_pagefile_bytes": 11292672,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0020\\protocol-run-final\\wrong_zero_exit\\pair-01-read-1-legacy-quiet.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0020\\protocol-run-final\\wrong_zero_exit\\pair-01-read-1-legacy-quiet.stderr.log"
+      },
+      "report": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0020\\protocol-run-final\\wrong_zero_exit\\report.json",
+      "report_sha256": "e8b46e24548530cfebcc401a0bc8fe48f04053037d3366652dd43e49b23d976e",
+      "private_cwds_removed": [
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-stance-session-0mkf5pi2"
+      ]
+    },
+    {
+      "scenario": "real_stderr",
+      "driver_exit_code": 1,
+      "status": "failed",
+      "error": "RuntimeError: Native profiler child failed or wrote stderr; retained logs",
+      "actual_step": {
+        "command": [
+          "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+          "-B",
+          "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0020\\protocol-run-final\\stderr_child.py",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\final\\cpu-quiet\\actor-stance-native-profile.exe",
+          "benchmark",
+          "256",
+          "read",
+          "1",
+          "legacy",
+          "1",
+          "0"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-stance-session-7mcorlsy",
+        "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0020\\protocol-run-final\\real_stderr",
+        "exit_code": 0,
+        "wall_seconds": 0.24424030003137887,
+        "user_cpu_seconds": 0.109375,
+        "kernel_cpu_seconds": 0.046875,
+        "cpu_seconds": 0.15625,
+        "peak_working_set_bytes": 13676544,
+        "peak_pagefile_bytes": 7749632,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0020\\protocol-run-final\\real_stderr\\pair-01-read-1-legacy-quiet.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0020\\protocol-run-final\\real_stderr\\pair-01-read-1-legacy-quiet.stderr.log"
+      },
+      "report": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0020\\protocol-run-final\\real_stderr\\report.json",
+      "report_sha256": "d5e377d424fd531648e3e6174217dec784d78e3635b17726a5e83fe584deefce",
+      "private_cwds_removed": [
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-stance-session-7mcorlsy"
+      ]
+    }
+  ],
+  "input_logs": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\final\\profiled\\functional-01.stdout.log",
+      "sha256": "73289b5a2ec699ef938bf28827b46c62e3b56a4ca132608911bd04ef4838ca52"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\final\\cpu-quiet\\functional-01.stdout.log",
+      "sha256": "68dad828eac6bae65f1688501ef6d7b94bf02a8125cfc9de40e7507d78c1fb72"
+    }
+  ],
+  "binaries": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\final\\profiled\\actor-stance-native-profile.exe",
+      "sha256": "82cfd4e1e4bf7e82b7cff15833eca5e1fceeddbf8b8f1f91d26fa45300153597"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0020\\final\\cpu-quiet\\actor-stance-native-profile.exe",
+      "sha256": "45c7fc1a5c8acd21b4c7a090dcaf19edaeda3683909cead300057cef5a079fab"
+    }
+  ],
+  "negative_count": 62
+}

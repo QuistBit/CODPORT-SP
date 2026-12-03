@@ -683,3 +683,80 @@ python tools/tests/benchmark_actor_stance_session.py --binary build/stance-calle
 ```
 
 Source962e362 unchanged, E0018four-module/config hashes перепроверены в[buildreference](evidence/iteration-0019/production-build-reference.json), нового module build/archive нет. GAME startup/campaign/player lifecycle, actor animation simulation, real Pathfinder иполныйактивныйтик не исполнены. Следующий NGR-0112 — один sampled source-attribution actual native pipeline в steady batch envelope, exact exclusive QPC wall dispatch/stack_arg_expand/invoke/Game/real Current/outside-native/bookkeeping.8AB/BApairs каждой cell с median CPU overhead≤+5% и largest≥6/8, semantic/body/reverse/partition/coverage/provenance обязательны. Stack argument materialization отдельно только 181–184, legacy arguments уже Values иих вычисление остаётся outside-native. Production candidate требует stable native source cost+lifetime proof; INCONCLUSIVE/NO_NATIVE_COST_PROOF не ведёт к бесконечному OTHER дроблению. [Точный план](evidence/iteration-0019/stance-caller-benchmark-boundaries.md)
+
+
+## Итерация 0020 — Finite actual-native pipeline attribution
+
+E0022 ACCEPTED_NATIVE_REGION_EVIDENCE, NGR-0112 DONE. Родительский коммит `cd93e15d86ba9955b4f0d64aa53a8c9a1e8d24ee`, дерево production-исходников `962e362c161c4392f6a2e8e661cfd87c64a3b680` не изменено. Сохранены восемь workloads E0021: legacy/stack×read/setter×1/32, normal caller, script, N65536, budgets,64-call batches,wait0.05,50ms advances и actual authorities. Получено source evidence, production optimization не выполнена. [Решение](evidence/iteration-0020/decision.json) · [Frozen scope](evidence/iteration-0020/native-pipeline-profile-boundaries.md)
+
+Формальная серия содержит 128 дочерних процессов и 8388608 операций: по 8 AB/BA quiet/profiled pairs для каждой из 8 cells. Порядок cells чередуется, offset меняется от 0 до 7 при period127. Минимальный CPU interval —2,328125 с, pilot16 отдельно имеет статус CALIBRATED. Все восемь median CPU overhead≤+5%, largest category устойчива в 8/8 pairs каждой cell. Current крупнейшая во всех stack cells, outside_native — во всех legacy cells. Current принят как eligible native region для read/setter при 1/32 owners. [Predeclared gates](evidence/iteration-0020/acceptance.md) · [Formal/raw](evidence/iteration-0020/attribution.json) · [Pilot](evidence/iteration-0020/pilot.json)
+
+| Cell | Median paired CPU overhead | Median paired wall delta | CPU overhead range | Largest / stability |
+|---|---:|---:|---:|---|
+|read1/legacy|-1,33049%|-0,62216%|-5,63003…5,70571%|outside_native,8/8|
+|read1/stack|2,39360%|2,79218%|-6,25000…11,36364%|current,8/8|
+|setter1/legacy|-2,41826%|-2,24988%|-4,74684…1,81818%|outside_native,8/8|
+|setter1/stack|2,89090%|0,83453%|-7,05882…8,17610%|current,8/8|
+|read32/legacy|0,01089%|-0,21187%|-10,17442…17,57188%|outside_native,8/8|
+|read32/stack|0,80431%|-0,21183%|-2,82486…3,26087%|current,8/8|
+|setter32/legacy|-3,13873%|-2,83931%|-5,67010…4,77612%|outside_native,8/8|
+|setter32/stack|1,65351%|-0,09512%|-7,10383…7,31707%|current,8/8|
+
+CPU и wall deltas вычислены попарно из whole-child times, исходный разброс сохранён. Диапазон individual CPU overhead составляет−10,17442…+17,57188%. Gate относится к медиане каждой cell, а не к каждой паре. Отрицательный legacy overhead не является speed claim. Whole-child interval включает bootstrap, catalog parsing, script compilation, priming, VM loop/index/checksum, native и caller work, advances, final oracle и cleanup. PK3 extraction выполняется вне child. CPU служит overhead gate, не используется для корректировки QPC или вычисления handler CPU. Max process memory приведена отдельно, экономия payload allocations не заявляется.
+
+| Cell | Max peakWS quiet/profiled, B | Max peak pagefile quiet/profiled, B |
+|---|---:|---:|
+|read1/legacy|12570624/12570624|10493952/10481664|
+|read1/stack|12570624/12570624|10502144/10481664|
+|setter1/legacy|12525568/12570624|10489856/10489856|
+|setter1/stack|12525568/12570624|10493952/10481664|
+|read32/legacy|12808192/12820480|10653696/10674176|
+|read32/stack|12820480/12820480|10665984/10686464|
+|setter32/legacy|12808192/12820480|10674176/10657792|
+|setter32/stack|12808192/12820480|10678272/10682368|
+
+Следующие таблицы показывают median raw QPC в мкс на один selected stance native call. Current агрегирует 21/read и 18/setter function entries, поэтому это не время одного короткого Current callback. Каждый selected64-call batch содержит всех 32 owners по 2 раза либо 1 owner64 раза. Integer partition каждого batch точен, но независимые медианы категорий не обязаны суммироваться в median root.
+
+**stack, raw QPC мкс/selected native call**
+
+| Category | read1 | read32 | setter1 | setter32 |
+|---|---:|---:|---:|---:|
+|dispatch|1,20534|1,15401|1,26918|1,27144|
+|stack_arg_expand|0,11363|0,10148|0,14948|0,13984|
+|invoke_self|1,61479|1,54615|1,69549|1,58429|
+|game_self|14,15688|14,80079|11,76132|12,15044|
+|current|25,74349|24,00990|21,45049|21,06224|
+|outside_native|4,67795|4,08389|4,98160|4,47656|
+|bookkeeping|2,90241|2,71181|2,36348|2,30334|
+
+**legacy, raw QPC мкс/selected native call**
+
+| Category | read1 | read32 | setter1 | setter32 |
+|---|---:|---:|---:|---:|
+|dispatch|0,22054|0,23681|0,13490|0,13507|
+|stack_arg_expand|0,00000|0,00000|0,00000|0,00000|
+|invoke_self|1,68264|1,70412|1,68090|1,73521|
+|game_self|13,88707|15,59653|11,49404|13,34316|
+|current|23,96311|25,62017|20,91904|22,20103|
+|outside_native|42,68304|40,37459|44,94071|42,68479|
+|bookkeeping|2,66425|2,63522|2,31615|2,35029|
+
+Median per-pair Current fraction для stack составляет 48,90313…50,74136%, outside_native для legacy —46,45982…54,92739%, bookkeeping —2,81399…5,65018% по raw ticks/total ticks. Это доли instrumented wall, не CPU. Bookkeeping содержит только measured transition windows. Timer/return/compiler edges могут оставаться в соседних source intervals. CPU correction/subtraction не выполняется, экономия 21…25 мкс не обещается.
+
+Legacy typed dispatch получает уже собранные Values: outer branch/fetch остаётся вне span, descriptor-name validation находится внутри measured tail. Whole stack bridge включает receiver/result/STACK_HOST_ARGS allocation, а stack_arg_expand — только actual stack_value_read loop183–184. Это разные domains, разность legacy/stack не равна цене 32→280conversion. Current с вложенными VM/Session/resource/entity/provider validations исключается из Game/invoke self ровно один раз. Current вне Game остаётся в категории Current. Steady public advance исключает first setup и last marker batch. Driver независимо перечисляет eligible/selected ordinals, получая 8 либо 9samples на child.
+
+Physical QPC reads=4×sum(nonbook entry counts), bookkeeping entries=reads/2. На selected64-call batch приходится: legacy/read1537entries/6148reads, stack/read1601/6404, legacy/setter1345/5380, stack/setter1409/5636. Positive maxdepth5/finaldepth0,failures0,monotonic/balanced/partition/coverage PASS. Quiet hooks compile-off, unsampled paths не выполняют QPC/counter/histogram writes. Metadata owner histogram начисляется в bookkeeping только при actual Game accepted1. При отказе input не читается.
+
+Финальные quiet4/profiled4/profiledASan1 fresh composite runs прошли проверку:8 cells N256/period127/offset1 с реальным steady batch1, whole actual22-refusal functional root и clock classifier. Whole22 pin —278Current/16Game/18invoke/341nonbook/1364physical reads, balanced. Этот envelope не входит в steady series. Clock classifier проверяет 4success/backward/failure/negative cases без actual QPC reads и не подменяет measurement clock. Прежние 8 bench/22 caller/336 Game×3 configs/central15-16/resource verifier PASS. [Компоненты](evidence/iteration-0020/components.json) · [8 cell](evidence/iteration-0020/benchmark-regression.json) · [22 caller](evidence/iteration-0020/caller-regression.json) · [336 GAME](evidence/iteration-0020/stance-regression.json) · [Resource gate](evidence/iteration-0020/existing-resource-dependencies.json)
+
+Strict collector проверил 27 binary records,48 compiler dependencies,46 generators,208 raw logs и cleanup15 private contexts — PASS.75 negative checks включают 62 strict schema checks,11native CLI checks и 2real driver failed reports. Инъекции не являются production failures. Generated gsc_fixture.native.c честно указан compiler Source,5 inputs+VM primary имеют exact reverse proof. Self-ID headers, raw sources, dependencies, commands, build IDs и binaries связаны. Окружение: MSVC14.52.37025 x86/SDK10.0.26100.0, WindowsServer26100/CommonKVM/4 logical CPU/8 GB/AVX2, Python3.15.2. [Manifest](evidence/iteration-0020/input-manifest.json) · [Итог](evidence/iteration-0020/validation-summary.json) · [Protocol](evidence/iteration-0020/protocol.json)
+
+Полный рецепт MSVC init/build/pilot/formal/protocol находится в [README E0022](evidence/iteration-0020/README.md). Runner по умолчанию исполняет один composite child. Принятые 4 quiet+4 profiled+1 ASan — дополнительные fresh processes тех же pinned binaries. Verifier запускается после timing:
+
+```powershell
+python -B tools/tests/verify_actor_stance_native_profile_protocol.py --repo . --build-root build/native-game-runtime/iteration-0020/final --main "$main" --output build/protocol-repeat.json --scratch build/protocol-repeat-runs --allow-native
+```
+
+Source962e не изменён, E0018four-module/config hashes проверены, нового build/archive нет. Full tick/campaign/original equivalence не приняты. [Build reference](evidence/iteration-0020/production-build-reference.json)
+
+NGR-0113 TODO/P1/P3/P6 — отдельный private Scope-redundancy experiment в `R243StanceExactCallCurrent`/known Current. Сначала нужны exact pure dependency/writer/callback proof и differential actual normal-caller cases. Предлагается private validated body. RawCurrent сохраняет имя/identity и entry Scope, все post-callback Scopes остаются. Два callback-free повтора не создают checked capability через callback. Task0, request/nonce/busy/cancelled, reentry/retirement/slot reuse/time/map/resource и stage-aware setter проверяются на actual minted identities. Численные speed/no-regression gates фиксируются до следующего code/timing, затем выполняются E0021 CPU-quiet8 cells/8ABBApairs. При принятии нужны full module build/graph smoke. E0022 wrapper receipt21/18 не охватит direct helper и не переносится молча. Это TODO-гипотеза, production candidate ещё не применён. [Точный следующий план](evidence/iteration-0020/native-pipeline-profile-boundaries.md)
