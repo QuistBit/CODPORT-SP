@@ -6,16 +6,32 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `0037fa2d2f96dfc3ca5a4308a6859b28c3a26fbc` |
-| Итерация | `0028`, завершена |
-| Этап | P1/P3/P6, actual GETEYE→FACE Matrix composition proof |
-| Текущая подзадача | E0030 ACCEPTED_BOUNDED_GETEYE_FACE_COMPOSITION_PROOF, NGR-0115A DONE |
-| Сделано | Actual composition/numeric/source/ASan/protocol/collector и central PASS, E0029 delivery verified |
-| Незавершённое | NGR-0115B predeclare measured baseline и true CPU-quiet equivalence, без production candidate |
-| Производственное состояние | Принятый E0029 src-tree5aee неизменён, E0030 не содержит production candidate |
+| Последний принятый коммит до итерации | `669ea3ec11970a2f851611711f406d8da83741dc` |
+| Итерация | `0029`, завершена |
+| Этап | P1/P3/P6, true-quiet actual GETEYE/FACE measured baseline |
+| Текущая подзадача | E0031 ACCEPTED_BOUNDED_GETEYE_FACE_BASELINE, NGR-0115B DONE |
+| Сделано | Truequiet/source/functional/protocol, pilot/formal32children, collector/central PASS |
+| Незавершённое | NGR-0116 source/history/purity/admission/writer map private sampler; broader0104 open |
+| Производственное состояние | Принятый src-tree5aee unchanged, E0031 не содержит production optimization |
 | Автоматизация | `codport-sp-game` ACTIVE после явного возобновления пользователем, API подтверждён, период 30 минут |
 
 Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Принятый baseline E0031**
+
+E0031 ACCEPTED_BOUNDED_GETEYE_FACE_BASELINE, NGR-0115B DONE; NGR-0115 частиA/B завершены, broader NGR-0104 остаётся open. Parent `669ea3ec11970a2f851611711f406d8da83741dc`, production src-tree `5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a` unchanged. Existing NativeDObj1/actual dense0×1/32owners, warm original headlook2041, TAG_EYE77 на104-bone assembly с9native requested rows. Это measured baseline существующих backend modes, не production optimization/candidate/gain. [Pre-pilot protocol](evidence/iteration-0029/acceptance.md) · [Решение](evidence/iteration-0029/decision.json)
+
+Три actual-source builds и6 default functional children×12=72cases PASS, отдельно12 tiny CLI children N128. Counted4/true-quiet1/ASan-quiet1 children не являются новым прогоном старых21cases; frozen E0030 proof126cases/312matches переиспользован отдельно. Protocol —737 typed negatives,2actual input-integrity refusals/restored и9CLI exit2 children. [Components](evidence/iteration-0029/components.json) · [Protocol](evidence/iteration-0029/protocol-checks.json) · [Reused proofA](evidence/iteration-0029/reused-proof-receipt.json)
+
+Один pilot по4cells сN32768 дал minCPU1,578125с≥1,5с, этот общийN фиксирован до formal. Formal32children/16pairs/1048576queries,8AB/BA pairs на owner cell, minCPU1,609375с. Median process CPU native1/dense0 —50,783157/101,089478мкс для1owner и76,055527/132,322311мкс для32owners. Paired native/dense CPU ratios0,49651025/0,58017601 — diagnostics existing modes одного source, не новый optimization gain. Numeric speed/wins/memory-improvement gate не применялся. [Formal/raw samples](evidence/iteration-0029/formal.json) · [Independent summary](evidence/iteration-0029/paired-independent-summary.json)
+
+Actual hot path сохраняет7Current callbacks,17Scope,40buffer и24lease checks наquery. Counted companion —4alloc/4free и50696requestedB; native Acquire/cache/Plan по1, planned rows/import/sample/build0 в warm loop; dense выполняет full sample/build104. Explicit intercepted memcpy requests native60/34676B, dense257/51088B, без C struct assignments/calloc zeroing/minimal checksum extraction и без physical-memory/CPU attribution. Quiet cleanup подтверждают actual retirement/private fields, hot counted balance, ASan и reused E0030 tracked proof; old efLive bypassed и не является новым heap ledger.
+
+Collector PASS —12actual dependency records,31generator manifests,392distinct current compiler/SDK inputs,90body/compiler bindings,12typed layouts и3SET/Core/Acquire ancestry readbacks. Сохранены105 lossless process records. Все7accepted private contexts удалены:component3+central2+pilot1+formal1;3dev contexts отдельно,4attempts superseded. Central15 suites/16 runs PASS. [Validation](evidence/iteration-0029/validation-summary.json) · [Manifest](evidence/iteration-0029/input-manifest.json) · [Source readback](evidence/iteration-0029/source-chain-readback.json) · [Audit](evidence/iteration-0029/final-audit.md)
+
+Whole-child CPU/wall/peaks включают decode/setup/prime/independent dense-math oracle/checksum/cleanup; original56 extraction внеchild. N — totalqueries round-robin, Nкратно32. Backend фиксирован для всех public Tag/Eye calls, dense math oracle его не переключает. Prebuilt requests, volatile Invoke/Current/gate и minimal checksum в loop, старые EF spies/captures/fault/FNV scans bypassed, BF counters только companion. Production Scope/Fence/lease/private/Plan дажеcount0 сохранены. Clock/privateFrame/eligibility/broad authority остаются bounded fixtures.
+
+Нового module build/archive/source optimization нет, previous accepted E0029 source5aee остаётся reference. E0030 evidence и pre-pilot acceptancec071…3ccc1 не менялись. Автоматизация ACTIVE каждые30 минут. Следующий NGR-0116 — сначала source/history/purity/admission/writer-map proof возможного private validated sampler, без automatic production patch.
 
 **Принятый proof E0030**
 
@@ -107,7 +123,7 @@ Control и candidate benchmark прошли по 6 процессов, резу�
 
 **Следующий точный шаг**
 
-NGR-0115 частьB — до timing отдельно объявить measured scope/workload/counters и подготовить true CPU-quiet hot path поверх принятой actual GetEye/FACE composition. Сохранить production bodies/source ancestry и numeric/callback/lifetime oracles, доказать quiet equivalence, отделить fixture bookkeeping/fault checks от измеряемого пути. Затем выполнять воспроизводимый CPU/wall/memory baseline по заранее заданной методике; semantic-quiet частиA не считать автоматически performance-ready. Это не новый production candidate, E0029 gains не переносить на full provider/tick или gameplay frequency. Campaign/player lifecycle, r236 pose и прочие VM/Session/source-pose authority границы сохраняются. [Задачи](TASKS.md) · [Scope](evidence/iteration-0028/acceptance.md)
+NGR-0116: сначала reuse existing history и проверить purity/admission/writer map actual public FaceSample call внутри GFMatrix с известным pure Uninterrupted callback. Оценить возможность private worker с reuse16504B snapshot/двух allocations только внутри callback-free closed interval; это counts hypothesis, не CPU saving. Сохранить public Sample/externalcallback contract, все fences/leases/full56nodes/weighted-leaf checks; ClosureView брать с LIVE published record после header validation, не shallow-copy view. Перед любым bounded candidate нужны source/lifetime/differential proof и отдельные predeclared A/B gates, никаких механических guard deletions/automatic patch. Broad NGR-0104, campaign/player/r236/fulltick/VM-Session authority границы сохраняются. [Audit/boundary](evidence/iteration-0029/quiet-source-boundary.md) · [Задачи](TASKS.md)
 
 **Сборка и передача**
 

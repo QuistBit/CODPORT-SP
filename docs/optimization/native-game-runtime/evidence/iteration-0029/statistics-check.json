@@ -1,0 +1,137 @@
+{
+  "status": "passed",
+  "scope": "Independent mathematical receipt; no native GAME or timing sample is run.",
+  "summary_function_sha256": "e6af0bd6a789d4c233dc15ac170413e1fd59f5a41daeadcdc2e908247f1d23e8",
+  "checks": {
+    "median_of_paired_ratios": true,
+    "not_ratio_of_medians": true,
+    "native_per_query": true,
+    "dense_per_query": true,
+    "cpu_range": true,
+    "memory_maximum": true,
+    "minimum_duration": true
+  },
+  "synthetic_inputs": {
+    "iterations": 32,
+    "runs": [
+      {
+        "owners": 1,
+        "backend": "native",
+        "cpu_seconds": 1.0,
+        "wall_seconds": 2.0,
+        "peak_working_set_bytes": 100,
+        "peak_pagefile_bytes": 200
+      },
+      {
+        "owners": 1,
+        "backend": "native",
+        "cpu_seconds": 9.0,
+        "wall_seconds": 18.0,
+        "peak_working_set_bytes": 110,
+        "peak_pagefile_bytes": 220
+      },
+      {
+        "owners": 1,
+        "backend": "dense",
+        "cpu_seconds": 2.0,
+        "wall_seconds": 4.0,
+        "peak_working_set_bytes": 120,
+        "peak_pagefile_bytes": 240
+      },
+      {
+        "owners": 1,
+        "backend": "dense",
+        "cpu_seconds": 3.0,
+        "wall_seconds": 6.0,
+        "peak_working_set_bytes": 130,
+        "peak_pagefile_bytes": 260
+      }
+    ],
+    "pairs": [
+      {
+        "owners": 1,
+        "native_over_dense_cpu_ratio": 0.5,
+        "native_over_dense_wall_ratio": 0.5
+      },
+      {
+        "owners": 1,
+        "native_over_dense_cpu_ratio": 3.0,
+        "native_over_dense_wall_ratio": 3.0
+      }
+    ]
+  },
+  "summary": [
+    {
+      "owners": 1,
+      "queries_per_child": 32,
+      "pairs": 2,
+      "minimum_cpu_seconds": 1.0,
+      "median_paired_native_over_dense_cpu_ratio": 1.75,
+      "median_paired_native_over_dense_wall_ratio": 1.75,
+      "existing_backends": {
+        "native": {
+          "samples": 2,
+          "medians": {
+            "cpu_seconds": 5.0,
+            "wall_seconds": 10.0,
+            "peak_working_set_bytes": 105.0,
+            "peak_pagefile_bytes": 210.0
+          },
+          "ranges": {
+            "cpu_seconds": {
+              "minimum": 1.0,
+              "maximum": 9.0
+            },
+            "wall_seconds": {
+              "minimum": 2.0,
+              "maximum": 18.0
+            },
+            "peak_working_set_bytes": {
+              "minimum": 100,
+              "maximum": 110
+            },
+            "peak_pagefile_bytes": {
+              "minimum": 200,
+              "maximum": 220
+            }
+          },
+          "median_cpu_microseconds_per_query": 156250.0,
+          "median_wall_microseconds_per_query": 312500.0,
+          "maximum_peak_working_set_bytes": 110,
+          "maximum_peak_pagefile_bytes": 220
+        },
+        "dense": {
+          "samples": 2,
+          "medians": {
+            "cpu_seconds": 2.5,
+            "wall_seconds": 5.0,
+            "peak_working_set_bytes": 125.0,
+            "peak_pagefile_bytes": 250.0
+          },
+          "ranges": {
+            "cpu_seconds": {
+              "minimum": 2.0,
+              "maximum": 3.0
+            },
+            "wall_seconds": {
+              "minimum": 4.0,
+              "maximum": 6.0
+            },
+            "peak_working_set_bytes": {
+              "minimum": 120,
+              "maximum": 130
+            },
+            "peak_pagefile_bytes": {
+              "minimum": 240,
+              "maximum": 260
+            }
+          },
+          "median_cpu_microseconds_per_query": 78125.0,
+          "median_wall_microseconds_per_query": 156250.0,
+          "maximum_peak_working_set_bytes": 130,
+          "maximum_peak_pagefile_bytes": 260
+        }
+      }
+    }
+  ]
+}

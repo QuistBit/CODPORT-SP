@@ -999,3 +999,39 @@ Collector PASS —12 actual dependency records,28 generator manifests,383 distin
 Original resource set — ATR+47clips+8Foley model/parts entries,56 ресурсов, их archive/header/helper provenance pinned. Payloads находятся только в disposable temp context вне retained build/evidence и удалены; retained metadata не содержит commercial bytes.32 owners делят одну composition, это не scaling32 distinct resources. Численно приняты TAG_EYE77 matrix/eye outputs и9ready native rows, не all104 bones/campaign/fulltick.
 
 Verified E0029 archive/source/CRC/four modules и accepted build/validation hashes PASS, новый module build/archive не выполнялся. NGR-0115B должен отдельно определить hot-loop scope/setup boundaries/counters, true quiet equivalence и CPU/wall/memory методику до первого timing. E0029 component gains и historical QPC ranking не переносить на новую композицию или current gameplay frequency. [Receipt](evidence/iteration-0028/prior-build-receipt.json) · [README/CLI](evidence/iteration-0028/README.md)
+
+
+## Итерация0029 — true-quiet GetEye/FACE baseline
+
+E0031 ACCEPTED_BOUNDED_GETEYE_FACE_BASELINE, NGR-0115B DONE. Parent `669ea3ec11970a2f851611711f406d8da83741dc`, src-tree5aee unchanged. Baseline_only=true, measured_component_gain/production_speed_claim=false: existing native1/dense0, не новая revisionoptimization. [Protocol](evidence/iteration-0029/acceptance.md) · [Validation](evidence/iteration-0029/validation-summary.json)
+
+Три actual-source builds и6 default functional children×12=72cases PASS, отдельно12 tiny CLI children N128. Counted4/true-quiet1/ASan-quiet1 children не являются новым прогоном старых21cases; frozen E0030 proof126cases/312matches переиспользован отдельно. Protocol —737 typed negatives,2actual input-integrity refusals/restored и9CLI exit2 children. [Components](evidence/iteration-0029/components.json) · [Protocol](evidence/iteration-0029/protocol-checks.json) · [Reused proofA](evidence/iteration-0029/reused-proof-receipt.json)
+
+Один pilot по4cells сN32768 дал minCPU1,578125с≥1,5с, этот общийN фиксирован до formal. Formal32children/16pairs/1048576queries,8AB/BA pairs на owner cell, minCPU1,609375с. Median process CPU native1/dense0 —50,783157/101,089478мкс для1owner и76,055527/132,322311мкс для32owners. Paired native/dense CPU ratios0,49651025/0,58017601 — diagnostics existing modes одного source, не новый optimization gain. Numeric speed/wins/memory-improvement gate не применялся. [Formal/raw samples](evidence/iteration-0029/formal.json) · [Independent summary](evidence/iteration-0029/paired-independent-summary.json)
+
+Actual hot path сохраняет7Current callbacks,17Scope,40buffer и24lease checks наquery. Counted companion —4alloc/4free и50696requestedB; native Acquire/cache/Plan по1, planned rows/import/sample/build0 в warm loop; dense выполняет full sample/build104. Explicit intercepted memcpy requests native60/34676B, dense257/51088B, без C struct assignments/calloc zeroing/minimal checksum extraction и без physical-memory/CPU attribution. Quiet cleanup подтверждают actual retirement/private fields, hot counted balance, ASan и reused E0030 tracked proof; old efLive bypassed и не является новым heap ledger.
+
+Collector PASS —12actual dependency records,31generator manifests,392distinct current compiler/SDK inputs,90body/compiler bindings,12typed layouts и3SET/Core/Acquire ancestry readbacks. Сохранены105 lossless process records. Все7accepted private contexts удалены:component3+central2+pilot1+formal1;3dev contexts отдельно,4attempts superseded. Central15 suites/16 runs PASS. [Validation](evidence/iteration-0029/validation-summary.json) · [Manifest](evidence/iteration-0029/input-manifest.json) · [Source readback](evidence/iteration-0029/source-chain-readback.json) · [Audit](evidence/iteration-0029/final-audit.md)
+
+| Owners | Existing backend | Median process CPU, мкс/query | Median wall, мкс/query | Process CPU range, с |
+|---|---|---:|---:|---:|
+| 1 | native1 | 50,783157 | 52,392613 | 1,609375…1,765625 |
+| 1 | dense0 | 101,089478 | 103,257784 | 3,093750…3,546875 |
+| 32 | native1 | 76,055527 | 77,141382 | 2,265625…2,687500 |
+| 32 | dense0 | 132,322311 | 134,402338 | 4,015625…4,640625 |
+
+| Owners | Paired median CPU native/dense | Paired median wall native/dense |
+|---|---:|---:|
+| 1 | 0,49651025 | 0,50365928 |
+| 32 | 0,58017601 | 0,57520402 |
+
+Ratios — medians парных отношений, не отношения независимых medians. Знак/величина mode difference не были speed acceptance gate. Все32 samples/order/ranges сохранены, включая VPS wall dispersion. Wholechild включает original-resource decode/setup/prime/full oracles/checksum/cleanup, не pure handlerCPU; extraction доchild. N32768 totalqueries и balanced round-robin, не32768 наowner. Fixed headlook2041 и warmcache не являются firstquery-after-each20Hzpose/fulltick model.
+
+| Owners | Max peakWS native/dense, B | Max pagefile native/dense, B |
+|---|---:|---:|
+| 1 | 20287488/20279296 | 18407424/18407424 |
+| 32 | 25743360/25546752 | 26849280/26849280 |
+
+Peaks — весь process/setup/oracle, не isolated payload footprint. Memory improvement gate отсутствовал. Старый EFledger bypassed, !efLive0 не новый leak proof; cleanup scope ограничен actual ownership/retire checks, hot4/4balance, ASan/reused E0030 lifecycle proof. Explicit copy counts не включают struct assignments/calloc zeroing/checksum extraction и не являются physical traffic/CPU attribution.
+
+Production/source/fullmodule/archive новых нет. Следующий NGR-0116 сначала source/history/purity/admission/writer map private sampler с full56/weighted-leaf checks и live published ClosureView послеheaderValidation. Potential2alloc16504B не считать CPU saving без новой paired candidate measurement. [Readable scope/CLI](evidence/iteration-0029/README.md)
