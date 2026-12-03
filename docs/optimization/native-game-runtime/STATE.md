@@ -6,16 +6,28 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `c5c82906eb58de6b4c63b457a62259c288f074c3` |
-| Итерация | `0023`, завершена |
-| Этап | P2/P3/P6, private64 Look proposal proof |
-| Текущая подзадача | E0025 ACCEPTED_BOUNDED_PROPOSAL_PROOF, NGR-0202 DONE |
-| Сделано | Конечный dense/proposal differential, ASan, privacy/cleanup/source/protocol и strict collector PASS |
-| Незавершённое | NGR-0203, отдельная приёмка точного production candidate, performance и integration |
-| Производственное состояние | Принят src-tree `eae7fc69f713d46159eed88441b5c9c26d36d975`, нового production candidate нет |
+| Последний принятый коммит до итерации | `5b08f2e37e083799553437326b48bf6c88087058` |
+| Итерация | `0024`, завершена |
+| Этап | P2/P3/P6, production Look64 experiment |
+| Текущая подзадача | E0026 ACCEPTED, NGR-0203 DONE |
+| Сделано | Actual-source semantic/count/ASan, formal CPU/memory, full-build/graph и strict collector PASS |
+| Незавершённое | NGR-0204 consumer/cost/certificate proof, отдельные campaign/pose/gameplay проверки |
+| Производственное состояние | Принят src-tree `f0c1edaf5900c40a11e7094f2b9f03e78fa92554`, narrow private64 Look staging без dense Clone |
 | Автоматизация | `codport-sp-game`, активна каждые 30 минут в этом чате |
 
 Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Принятый результат E0026**
+
+Принята exact production реализация private64 Look staging без dense Clone для native-on same-tick unmounted/non-detached frame=0 YAW_LIMITS. Control собран до patch, candidate — из actual source с адаптированным generator, не из прежнего overlay. Dense validation, все fences/ranges/borrowed cleanup и stale importedRevision сохранены. Изменены только два private .inc файла Generic/Look, shared/client/arithmetic interfaces не менялись. [Критерии до patch/timing](evidence/iteration-0024/acceptance.md) · [Решение](evidence/iteration-0024/decision.json) · [Source proof](evidence/iteration-0024/production-source-body-proof.json)
+
+До timing прошли 16 actual-source builds и 26 semantic children — proof 12, tiny benchmark 8 и прежний SETANIM 6. Все 31 permitted-API cases совпали, raw private-write counterexample сохранил ожидаемое различие. Central 15 suites/16 runs и четыре final counted children PASS. На операцию candidate имеет 23 explicit copy requests/17808 B против 25/142584 B control и Clone 0 против 1. Три snapshot allocations/17088 B, 2078 requested validation rows, два callbacks и прежний follow-up import сохранены. Эти счётчики не являются physical traffic или CPU attribution. Предыдущий counted driver report из-за postcheck Path/hash ошибки сохраняется как superseded.
+
+Формальная серия N100000, 32 children/3200000 операций, 8 AB/BA пар каждой cell. Paired median CPU deltas для 1/32 owners — −31,291349/−36,062599%, по 8/8 wins, minimum child CPU 2,5 с. Медианы CPU control→candidate — 39,84375→27,890625 и 56,953125→35,46875 мкс/op, wall — 40,886315→28,367770 и 58,337786→36,550112 мкс/op. Все CPU/memory gates PASS, ARCHITECTURAL_ONLY не использован. Это whole-child component gain с setup/prime/request/checksum/final oracle/follow-up import/cleanup, не полный SV тик. [Paired data](evidence/iteration-0024/paired.json) · [CPU/wall/memory/CLI](BENCHMARKS.md)
+
+Полная четырёхмодульная сборка и bounded graph PASS. Graph сохранил receipt1/nodes199/links2234/BeginRefs20/target2 и прежний maps/_load:51 refusal, Session не started. Strict collector подтвердил 35 записей бинарников, 26 dependency manifests, 71 generator manifests, 119 raw log records и cleanup 21 final private contexts. Protocol прошёл 574 typed checks, 4 actual CLI refusals и 2 real driver failures до assets. Два superseded reports и два их contexts учтены отдельно. [Итог](evidence/iteration-0024/validation-summary.json) · [Manifest](evidence/iteration-0024/input-manifest.json) · [Graph](evidence/iteration-0024/graph-smoke.json)
+
+Предварительно закреплены 8 AB/BA пар каждой 1/32-owner cell, fixed N после pilot ≥1 CPU с. Главный speed gate — median paired CPU ≤−3% и ≥6/8 wins каждой cell, candidate peakWS/pagefile ≤control maximum+1 MiB. Заранее разрешён ARCHITECTURAL_ONLY без speed claim, только если все semantic/source/full-build/integration gates PASS, Clone устранён и каждая CPU cell ≤+2% при тех же memory limits. Иначе сохранить evidence и восстановить только собственные production hunks. Полная сборка/graph подтверждают candidate до production принятия, archive — после publication с actual SOURCE_SHA.
 
 **Принятый ограниченный proof E0025**
 
@@ -43,11 +55,13 @@ Control и candidate benchmark прошли по 6 процессов, резу�
 
 **Следующий точный шаг**
 
-NGR-0203 требует отдельного acceptance.md до production patch/timing, exact source/differential/ASan/privacy gates и численных per-cell CPU/wins/memory thresholds с reject/restore правилом. Generator нужно адаптировать к source-patched actual Core и связать actual compiler inputs, прежний overlay proof нельзя вслепую применить как production patch. Сопоставимые native-on 1/32-owner A/B выполняются с fixed N после pilot ≥1 CPU с, 8 AB/BA пар каждой cell. Full four-module build, bounded graph и archive относятся к принятому production изменению. Сохраняются dense validation, все fences, writer/pointer boundaries и stale sparse import. Простой whitelist и автоматический ActorXAnimAcceptMetadata не приняты. [Proof boundaries](evidence/iteration-0023/private-look-proof-boundaries.md) · [Задачи](TASKS.md)
+Перед следующим этапом проверить E0026 source/archive receipt в outputs и восстановить упаковку при отсутствии. Затем NGR-0204 — actual consumer/cost map follow-up Acquire/import после metadata-only Look и отдельный identity/lease/revision/closure/generation/lifetime proof applicability существующего ActorXAnimAcceptMetadata. Частота и цена reconciliation требуют фактических данных, automatic certificate accept не внедрён. Campaign/player lifecycle и отсутствующий r236 pose script остаются отдельными blockers. [Принятые границы](evidence/iteration-0024/production-look-boundaries.md) · [Задачи](TASKS.md)
 
 **Сборка и передача**
 
-Полная MSVC x86 сборка WolfSP/GAME/CGAME/UI PASS. Actual copied stance SHA совпадает с `d09fb0fd53082bb3981f00e89a4982f0e0f82b56865b7fd360d504d03f3390ee`, src-tree `eae7fc69f713d46159eed88441b5c9c26d36d975`. Новый bounded graph smoke сохранил receipt1/nodes199/links2234/BeginRefs20,target2 и прежний maps/_load51refusal, Session не started. Полный активный тик не принят. [Build manifest](evidence/iteration-0021/build-manifest.json) · [Graph smoke](evidence/iteration-0021/graph-smoke.json)
+Полная E0026 MSVC x86 сборка WolfSP/GAME/CGAME/UI PASS, src-tree `f0c1edaf5900c40a11e7094f2b9f03e78fa92554`. Обе actual copied Generic/Look .inc и emitted GAME dependencies соответствуют candidate. Qagamex86.dll — 3973120 B, SHA256 `85796330505060b88d7b7bf700f98a15ebe9b76fe0cdf5aec832cdc252a75bfb`. Все четыре module hashes/config/+set/manual checks закреплены в manifest. Полный активный тик не принят. [Build manifest](evidence/iteration-0024/build-manifest.json) · [Graph smoke](evidence/iteration-0024/graph-smoke.json)
+
+Пакет `CODPORT-SP-native-game-runtime-E0026-windows-x86.zip` создаётся после source publication с actual SOURCE_SHA, четырьмя module hashes и configuration. Source/archive receipt и действительный SHA будут в outputs JSON/report, неизвестный commit/archive hash здесь не задаётся. Original resources/OpenAL не включаются. Новый запуск сперва восстанавливает packaging при отсутствии receipt. [Воспроизведение и передача](evidence/iteration-0024/README.md)
 
 Пакет `CODPORT-SP-native-game-runtime-E0023-windows-x86.zip` проверен после захвата mutex. SHA256 `25e8d7e4ad09c1bc62956fc3a334dddab9d3f12ea1892dee6051c4c62b58b1c5`, размер 3578404 байт, SourceSHA `01b285ac34c17784d1d95193b9196d63ff87a5ad`, 10 файлов. CRC, module hashes и source receipt PASS, packaging recovery не требуется. Original resources/OpenAL в пакет не входят. Для неизменённого E0024 source применима эта сборка, нового архива нет. [Проверка receipt](evidence/iteration-0022/prior-build-receipt.json) · [Build reference](evidence/iteration-0022/production-build-reference.json) · [Передача](HANDOFF.md)
 

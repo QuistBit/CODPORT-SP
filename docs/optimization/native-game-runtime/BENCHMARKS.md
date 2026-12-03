@@ -874,3 +874,32 @@ CPU/wall/peak-memory функциональных процессов сохра�
 
 
 Финальный collector PASS:21 записей бинарников,6 proposal compiler dependency manifests и 9 central dependency manifests,62 raw log records.8 final private resource contexts удалены. Отдельно сохранены 5 superseded dev builds и 4 dev contexts, они не входят в принятую приёмку. Input manifest связывает proof.json builds[].inputs с final/intermediate manifests, actual compiler commands, всеми compiler inputs и hashes. Отдельный несуществующий generated manifest здесь не предполагается. [Validation](evidence/iteration-0023/validation-summary.json) · [Decision](evidence/iteration-0023/decision.json) · [Manifest](evidence/iteration-0023/input-manifest.json) · [Superseded](evidence/iteration-0023/superseded-dev.json)
+
+
+## Итерация 0024 — production Look64 staging
+
+E0026 **ACCEPTED**, NGR-0203 DONE. Parent `5b08f2e37e083799553437326b48bf6c88087058`, control src-tree `eae7fc69f713d46159eed88441b5c9c26d36d975`, принят candidate `f0c1edaf5900c40a11e7094f2b9f03e78fa92554`. Native-on ready0 same-tick unmounted YAW_LIMITS исполняет actual production Transaction/Core/LookApply и whole MSVC x86 kernel с original ATR2078/пятью clips. Control построен до patch, candidate — из actual source. Прежний overlay не подменяет production. Semantic/count/formal/full-build/graph/collector gates PASS. [Критерии до patch/timing](evidence/iteration-0024/acceptance.md) · [Source proof](evidence/iteration-0024/production-source-body-proof.json) · [Решение](evidence/iteration-0024/decision.json)
+
+До timing прошли 16 actual-source builds и 26 semantic children — proof12, tiny benchmark8, прежний SETANIM6. Все 31 permitted-API return/order/digest совпали, raw private-write counterexample сохранил ожидаемое различие. Canonical/quiet/ASan, central15/16 и final counted4 PASS. Бounded API/writer и pointer-observability ограничения прежние, generation/serial fault не подтверждает full recreate, resource Build refusal не подтверждает late active-assets path. [Control](evidence/iteration-0024/components-control.json) · [Candidate](evidence/iteration-0024/components-candidate.json) · [Before timing](evidence/iteration-0024/before-timing.json)
+
+N100000 закреплён отдельным pilot до formal. Формальная серия выполнила 3200000 операций в 32 последовательных children, восемь AB/BA пар каждой 1/32-owner cell. Minimum child CPU — 2,5 с. Paired delta рассчитывается для каждой пары, затем берётся median восьми deltas, а не отношение независимых CPU medians. Заранее закреплённый gate каждой cell — CPU delta≤−3%, ≥6/8 wins и maximum candidate peakWS/pagefile≤control maximum+1 MiB. Все performance gates PASS, альтернативный ARCHITECTURAL_ONLY не выбран.
+
+| Owners | CPU control→candidate, мкс/op | Median paired CPU delta | Wins | Wall control→candidate, мкс/op |
+|---|---:|---:|---:|---:|
+| 1 | 39,843750→27,890625 | −31,291349% | 8/8 | 40,886315→28,367770 |
+| 32 | 56,953125→35,468750 | −36,062599% | 8/8 | 58,337786→36,550112 |
+
+| Owners | Paired CPU delta range | Max peakWS control→candidate, B | Max pagefile control→candidate, B |
+|---|---:|---:|---:|
+| 1 | −34,843206…−25,431034% | 10731520→10534912 | 16101376→15839232 |
+| 32 | −40,935673…−33,006536% | 24530944→24358912 | 24514560→24252416 |
+
+Raw samples и обе формы CPU/memory summary сохранены в [paired report](evidence/iteration-0024/paired.json). Memory columns — максимумы process peaks, не payload savings или medians. Разброс VPS не скрыт, все 16 пар дали меньший candidate CPU.
+
+GetProcessTimes user+kernel CPU, отдельные wall/peakWS/pagefile относятся ко всему child. Входят parsing/setup/prime/request formation/loop/checksum/full final oracle/follow-up Acquire/import/cleanup, PK3 extraction вне child. Это component gain в указанном workload, не isolated handler/Clone CPU, full tick, FPS или original performance equivalence.
+
+Final counted companion подтвердил на операцию Clone0 против1 и 23 explicit copy requests/17808 B против25/142584 B. Три snapshot allocations/17088 B, 2078 requested validation rows и два callbacks сохранены. В loop нет imports, follow-up Acquire/reconciliation сохранён отдельно и входит в whole child CPU. Explicit counts не включают весь compiler traffic, requested rows не являются физическими reads. Прежний counted driver report из-за postcheck Path/hash ошибки — superseded, не отказ production candidate.
+
+Полная четырёхмодульная MSVC x86 сборка PASS, обе actual copied .inc и emitted GAME dependencies соответствуют candidate source. Bounded graph exit0 сохранил receipt1/nodes199/links2234/BeginRefs20/target2 и maps/_load:51 refusal/noSession, full campaign не принят. Collector — 35 binary records, 26 dependency manifests, 71 generators, 119 raw log records, 21 final private contexts cleanup. Protocol — 574 typed checks, 4 actual CLI refusals и 2 real driver failures до assets. Два superseded reports и contexts отдельно. [Итог](evidence/iteration-0024/validation-summary.json) · [Counts](evidence/iteration-0024/counts.json) · [Manifest](evidence/iteration-0024/input-manifest.json) · [Graph](evidence/iteration-0024/graph-smoke.json)
+
+Archive E0026 создаётся после source publication с actual SOURCE_SHA, source/archive receipt/hash сохраняются в outputs. Неизвестный commit/archive hash не задаётся. Следующий NGR-0204 отдельно исследует actual consumer/cost/certificate boundary follow-up import, не внедряя automatic AcceptMetadata. [Build](evidence/iteration-0024/build-manifest.json) · [README и CLI](evidence/iteration-0024/README.md)

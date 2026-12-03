@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source_only": true,
+  "control_commit": "5b08f2e37e083799553437326b48bf6c88087058",
+  "control_src_tree": "eae7fc69f713d46159eed88441b5c9c26d36d975",
+  "files": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "control_git_raw_sha256": "0072a26bd256c29715e736eb0905651678cd81b29cd781e51e67022d14b1f742",
+      "control_snapshot_path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0024\\control-source\\g_cod1_actor_generic_host.inc",
+      "control_snapshot_raw_sha256": "c0d15b3b9cf676a97039bea92d8552396f8c6edd301bfb18bc5fe507cfeffde9",
+      "control_normalized_sha256": "0072a26bd256c29715e736eb0905651678cd81b29cd781e51e67022d14b1f742",
+      "candidate_raw_sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11",
+      "candidate_normalized_sha256": "90fe0c142876c8274a7eda7e7e0bfc71d1097b2019a5e55822268da156353f56"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "control_git_raw_sha256": "4324cb13bff757cd55ab51d1390044e2cf107d8735b5934ba107d1fe126e425d",
+      "control_snapshot_path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0024\\control-source\\g_cod1_actor_look_host.inc",
+      "control_snapshot_raw_sha256": "f9f5b05dfa0ec816a1ede091d1f0c10d9e59aca6206766326c7be5bd71581ead",
+      "control_normalized_sha256": "4324cb13bff757cd55ab51d1390044e2cf107d8735b5934ba107d1fe126e425d",
+      "candidate_raw_sha256": "db480a7840bfd9a4b56dced282fee7669af297972adc488f809c078078e1be39",
+      "candidate_normalized_sha256": "0737106eeab91fda2fbfc43444a8df95d3a538bc9164a2310348edb19fe15887"
+    }
+  ],
+  "body_proofs": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "function": "ActorGenericTransactionCore",
+      "control_normalized_sha256": "f8575a7302a6a28e3c2137905413df6e0c5495ce5143fec5b5884ba247e552c3",
+      "candidate_normalized_sha256": "59adfa4ef34aaa4c8240c922acbcb02b3102897a5d3e6c417bc999bbfa0366a6",
+      "unchanged": false
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "function": "ActorGenericPrivate",
+      "control_normalized_sha256": "5e104aba3ca62c79b0c796fcbe210822e9d41d81d55bde57b15877fe00346248",
+      "candidate_normalized_sha256": "399b2b882906e381cd20db7f53558c4290815a595df197f65948256c60f57d4d",
+      "unchanged": false
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "function": "ActorLookBinding",
+      "control_normalized_sha256": "cb5b2030b7f1196409c26f81d0f5ed6b7be84e540ac3ee8e9c3626569ce110c7",
+      "candidate_normalized_sha256": "cb5b2030b7f1196409c26f81d0f5ed6b7be84e540ac3ee8e9c3626569ce110c7",
+      "unchanged": true
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "function": "ActorLookApply",
+      "control_normalized_sha256": "fe6963d6c5930309700fec08ea0510506375757e18771673701abb6c92044776",
+      "candidate_normalized_sha256": "fe6963d6c5930309700fec08ea0510506375757e18771673701abb6c92044776",
+      "unchanged": true
+    }
+  ],
+  "actual_helper_normalized_sha256": "ae0729f6ceb80b780f6c4ae15ff418ac00ce887787c9cc04e9cbff5f3b57ba09",
+  "helper_matches_frozen_E0025": true,
+  "full_sources_match_exact_E0025_transform": true,
+  "full_sources_reverse_to_control": true,
+  "common_guard_order_unchanged_except_declared_private_proposal": true,
+  "artifact": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0023\\proposed-private-look-state.patch",
+  "artifact_sha256": "3ba788b1c7d92ad7890e6c48e6c1a11905f5ad7e0528802338e7be90e59b41b1",
+  "actual_source_diff_sha256": "6279e1db90c408db0eccd79cb4250bd6d96c8eae0df96240921fbdb5a3cca2f9",
+  "changed_source_paths": [
+    "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+    "src/game/gsc_host/g_cod1_actor_look_host.inc"
+  ],
+  "shared_public_interfaces_changed": false,
+  "reviewer_native_jobs": 0,
+  "scope": "exact actual production transfer/source reverse only; no build/performance/full-tick/gameplay verdict"
+}

@@ -83,6 +83,10 @@ static int ActorLookApply(C1GARecord*r,void*user){C1ALMutation*m=user;c1al14Stat
  }
  memcpy(r->lookCells,&result.state,64);return 1;
 }
+
+static int ActorLookStateOnlyProposal(int(*mutate)(C1GARecord*,void*),void*user){
+ const C1ALMutation*m=user;return mutate==ActorLookApply&&m&&!m->frame&&m->q.method==GSC_ACTOR_LOOK_YAW_LIMITS;
+}
 #include "g_cod1_actor_may_move.inc"
 #include "g_cod1_actor_check_prone.inc"
 #include "g_cod1_actor_canshoot.inc"
