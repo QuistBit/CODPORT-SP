@@ -1080,3 +1080,20 @@ E0033 ACCEPTED_FULL_GAME_COLD_PRIVACY_ROOT_PROOF, NGR-0117A DONE, часть B T
 Collector PASS:122 objects/122 actual dependencies, 2740 context input records в 8 groups, 1109 unique input identities, 23 lossless process records и один superseded dev attempt. Все 60 GAME Source/Includes/config-header states/config связаны с objects каждой стороны, exact main/link commands и map-owner root. Main без `/GL`; только ASan снимает GAME `/GL` и link `/LTCG`. Explicit WinMm file pinned; default CRT только compiler/linker/LIB context, без отдельных library hashes. [Manifest](evidence/iteration-0031/input-manifest.json) · [Header/body source audit](evidence/iteration-0031/harness-source-audit.md)
 
 Protocol 1362 typed negatives+14 actual tamper/restored+2 native CLI PASS. Source-only census98 functions/67 files, GStorage closure 87/recursive SCC 0 не является execution count. Original assets не нужны, commercial payloads отсутствуют. Production performance/новые четыре модуля/архив не принимались; E0029 build reference актуален. [Команды и decode](evidence/iteration-0031/README.md) · [Independent readback](evidence/iteration-0031/independent-final-readback.json)
+
+## Итерация 0032 — public pre-ready lifecycle, без benchmark
+
+E0034 ACCEPTED_PUBLIC_PRE_READY_ENTITY_LIFECYCLE_PROOF, B1 DONE; overall NGR-0117/B IN_PROGRESS, B2 TODO. Повторно использованы 60 plain и 60 ASan GAME objects/IR E0033, новые только 2 main objects/deps и 2 EXE links. Это не новая 120-object compilation. Source 5aee неизменён. [Решение](evidence/iteration-0032/decision.json) · [Протокол](evidence/iteration-0032/acceptance.md)
+
+Whole-child CPU/wall/WS/pagefile ниже — bookkeeping функциональных процессов, включая CRT/ASan startup, один prefix fixture, actual APIs/callbacks/assertions/cleanup. Не calibrated benchmark и не per-call cost; делить на 18 или сравнивать с E0033 ради attribution нельзя. Один ASan sample не оценивает overhead.
+
+| Конфигурация | Children | CPU range, с | Wall range, с | Max WS, B | Max pagefile, B |
+|---|---:|---:|---:|---:|---:|
+| Plain | 4 | 0, 093750…0, 109375 | 0, 1095122…0, 1229546 | 41443328 | 89157632 |
+| ASan | 1 | 0, 281250 | 0, 2655800 | 70549504 | 398503936 |
+
+По 18 cases в 5 children:90 executions PASS;3 epochs, 5 Spawn, 7 Free/Unlink, 2 Locate на child. Actual reuse и injected innerFree→Spawn/MapEnd проверяют source owner fences, не warm actor/Anim или full ENGINE scene. Prefix fixture — три GAME-owned assignments один раз, не полная initialization; no private/mapflag/cvar seeding. Ready profile false, RNG LEGACY 0. Actual/default producer strides 3128 / 2248 / ref 16 / lease 40 и MAX_CLIENTS 128 получены из source/typed-C witness, не ручного layout расчёта.
+
+Collector:120 reused GAME objects/deps +2 fresh main objects/deps, 2 EXE/24 symbol bindings, 978 current source/header bridge records, 59 unique fresh-main inputs, 58 source bodies/32 files и 14 lossless processes. Source head старого IR 4b64 и нового main 4a47 различаются при общем src 5aee. Parent E0033 proof сохранён immutable SHA reference, старые main objects не linked и cold 47-cases не повторялись. Explicit WinMm bytes pinned; implicit CRT имеет только compiler/linker/LIB context. [Manifest](evidence/iteration-0032/input-manifest.json) · [Parent E0033](evidence/iteration-0031/input-manifest.json)
+
+Protocol: 832 typed+14 tamper/restored+2 native CLI PASS. Один dev parser-only mismatch сохранён с native exit 0 и точными прежними sources. Collector-only NameError также сохранён, без изменения native proof. Ни speed/performance/fulltick claim, ни нового four-module build/archive нет. B2 изучает actual FS/BSP59/bootstrap/authority internal dependencies до следующего warm protocol. [Decode и команды](evidence/iteration-0032/README.md) · [Independent readback](evidence/iteration-0032/independent-final-readback.json)

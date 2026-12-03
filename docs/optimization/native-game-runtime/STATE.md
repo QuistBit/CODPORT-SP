@@ -6,16 +6,26 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `4b649ac19d6c2be2db0ee2076ba4fb2479d5b8da` |
-| Итерация | `0031`, завершена |
-| Этап | P0/P1/P6, full actual GAME cold privacy-root proof |
-| Текущая подзадача | E0033 ACCEPTED cold proof / NGR-0117A DONE; overall0117 IN_PROGRESS, B TODO |
-| Сделано | Fresh plain/ASan full GAME linkage, 235 finite executions, protocol/collector/source audit PASS |
-| Незавершённое | NGR-0117B public warm initialization/import map и cost protocol; P0 campaign/pose blockers |
+| Последний принятый коммит до итерации | `4a474499019ac548309ae6dfe01a0556d9a74abe` |
+| Итерация | `0032`, завершена |
+| Этап | P0/P1/P6, actual public lifecycle/registry и warm-provider boundary map |
+| Текущая подзадача | E0034 ACCEPTED / NGR-0117B1 DONE, overall B IN_PROGRESS, B2 TODO |
+| Сделано | Actual public lifecycle/reentry/cleanup 90 executions, protocol/collector/source proof PASS |
+| Незавершённое | B2 actual FS/BSP59 bootstrap/authority dependency map, затем warm provider/cost; P0 blockers отдельно |
 | Производственное состояние | Src-tree 5aee неизменён; production_changed=false, нового speed claim/four-module build/archive нет |
 | Автоматизация | `codport-sp-game` ACTIVE после явного возобновления пользователем, API подтверждён, период 30 минут |
 
 Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Итог E0034 — принят pre-ready lifecycle proof**
+
+E0034 ACCEPTED_PUBLIC_PRE_READY_ENTITY_LIFECYCLE_PROOF, NGR-0117B1 DONE. Общие NGR-0117 и B остаются IN_PROGRESS, следующий B2 — TODO. Настоящие MapBegin/Ready refusal/MapEnd, G_Spawn/Init/Free/Capture/SameAllocation и source reentry fences проверены на полном actual GAME code. Единственный main fixture — три GAME-owned level assignments из G_InitGame prefix один раз; это не ENGINE input или полная initialization. Private Actor/Generic/map state, cvars/mapflag и entity fields вручную не заполнялись. [Решение](evidence/iteration-0032/decision.json) · [Протокол](evidence/iteration-0032/acceptance.md)
+
+Четыре plain и один ASan процесс прошли по 18 cases, всего 90 исполнений. На каждый процесс приходятся три эпохи, пять Spawn, семь Free/Unlink и два Locate. Same-slot reuse получен actual Free/Spawn; injected inner Free→Spawn сохраняет новую allocation через outer fence, MapEnd делает старую identity неактуальной. Все test-spawned entities освобождены, final public epoch 0. Adapter ограничен source-validated Locate registration и already-unlinked Unlink при пустом spatial/worldsector; unknown trap fatal. Ready profile false, RNG LEGACY 0, actor reserve отказал, warm Anim не запускался. [Компоненты](evidence/iteration-0032/components.json) · [Source audit](evidence/iteration-0032/harness-source-audit.md)
+
+Повторно использованы 120 GAME objects/dependency records E0033, source head 4b649ac; новые — только 2 main objects/deps, 2 EXE и 24 symbol-owner bindings при new main head 4a47449, общем src 5aee. Current source/header bridge — 978 records, 59 unique fresh-main inputs, 58 source bodies/32 files и 14 lossless process records проверены. Protocol: 832 typed+14 tamper/restored+2 native CLI PASS. Old E0033 main не линковался, прежние 47 cases не исполнялись заново. [Validation](evidence/iteration-0032/validation-summary.json) · [Manifest](evidence/iteration-0032/input-manifest.json) · [Independent readback](evidence/iteration-0032/independent-final-readback.json)
+
+Production src-tree `5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a` unchanged, GAME не перекомпилировался. CPU/wall/memory — bookkeeping, без cost/speed/fulltick claim. Нового four-module build/archive нет, E0029 reference действует. Dev-v1 native 18 assertions прошли, superseded только parser metadata mismatch; исправленный collector-only NameError сохранён отдельно, не Game failure. [Superseded](evidence/iteration-0032/superseded-attempts-01.json) · [Collector attempts](evidence/iteration-0032/collection-attempts.json) · [Метрики](BENCHMARKS.md)
 
 **Итог E0033 — принят cold privacy-root proof**
 
@@ -143,7 +153,7 @@ Control и candidate benchmark прошли по 6 процессов, резу�
 
 **Следующий точный шаг**
 
-NGR-0117B: составить карту настоящих public initialization/registration/import entry points для прогретых actor/resource/provider states и их ENGINE, clock, certificate и Session prerequisites. Выбрать bounded admitted setup с реальными владельцами и затем отдельно зафиксировать source/lifetime и cost protocol. Если конкретная граница недоступна без обхода lifecycle, сохранить точную причину BLOCKED. E0032 не повторять и не переходить к check elision по одному cold proof. [Задачи](TASKS.md) · [Граница](evidence/iteration-0031/source-boundary.md)
+NGR-0117B2 TODO: сначала source-audit design существующего actual ENGINE dedicated graph-bootstrap и test-only GAME vmMain observer wrapper. Требуются прежний ABI и чистое forwarding всех normal calls; отдельный private probe console command может читать только public allocation/lease/provider state после настоящих map+graphprepare по картам. Предпочтительны реальные ENGINE FS/BSP/model services, без fake warm state или original GSC edits. Это design option, ещё не реализован и не принят; bootstrap/authority dependency map остаётся TODO. Любое необходимое shared-interface изменение — отдельное предложение. [Задачи](TASKS.md) · [Dependencies](evidence/iteration-0032/source-census.json)
 
 **Сборка и передача**
 

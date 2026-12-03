@@ -1,0 +1,1224 @@
+{
+  "schema": 1,
+  "scope": "Selected phase-aware source map, not exhaustive whole-GAME call closure or runtime/import/cost measurement. Lexical calls include guarded branches. No native jobs or production modifications.",
+  "parent": "4a474499019ac548309ae6dfe01a0556d9a74abe",
+  "production_src_tree": "5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a",
+  "functions": [
+    {
+      "name": "G_Cod1EntityMapBegin",
+      "path": "src/game/gsc_host/g_cod1_entity_host.c",
+      "source_raw_sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4",
+      "source_encoding": "utf-8-sig",
+      "start_line": 215,
+      "end_line": 247,
+      "body_lf_utf8_sha256": "a5ba802d2869cd5cda287b9ed23e27af79feafb8d0119e83e1c6646d65a76417",
+      "body": "void G_Cod1EntityMapBegin( void ) {\n    G_Cod1GscCampaignRetire47();\n    if(!G_Cod1TurretFactoryMapCleanup()||!G_Cod1VehicleMapCleanup()){G_Error(\"vehicle cleanup refused at map boundary\");return;}\n    MoveDeltaBankReset();\n    G_Cod1PlayerLifetimeMapReset();\n    if(!G_Cod1LoopSoundMapCleanup()||!G_Cod1LoopFxMapCleanup()){G_Error(\"R243 loop FX owner cleanup refused before map boundary\");return;}\n    uint64_t previousEpoch = cod1EntityEpoch;\n    int previousActive = cod1EntityActive;\n    int cleaned = ActorEngineSceneCleanup();\n    if ( cod1EntityEpoch != previousEpoch || cod1EntityActive != previousActive ) return;\n    if ( !cleaned ) { G_Error( \"R146: native entity scene cleanup failed before map begin\" ); return; }\n    EntityLinksReset();ModelPartReset();\n    memset(scriptModelThreads,0,sizeof(scriptModelThreads));\n    ActorPoolReset();\n    TurretReset();\n    StartOriginResourcesReset();\n    DeleteTransactionOwnerReset();\n    G_Cod1ItemLifecycleReset();\n    G_Cod1DroppedItemsReset();\n    G_Cod1YawMotionReset();\n    NativeStaticMapReset();\n    memset( cod1AmmoCandidates, 0, sizeof( cod1AmmoCandidates ) );\n    cod1EntityReady = 0;\n    cod1EntityActive = 0;\n    if ( cod1EntityEpoch == UINT64_MAX ) {\n        /* Never wrap: no reference may alias an earlier map incarnation. */\n        return;\n    }\n    ++cod1EntityEpoch;\n    cod1EntityActive = cod1EntityEpoch != UINT64_MAX;\n    memset( cod1EntityGeneration, 0, sizeof( cod1EntityGeneration ) );\n    memset( cod1EntityRetired, 0, sizeof( cod1EntityRetired ) );\n}",
+      "direct_lexical_calls": [
+        "ActorEngineSceneCleanup",
+        "ActorPoolReset",
+        "DeleteTransactionOwnerReset",
+        "EntityLinksReset",
+        "G_Cod1DroppedItemsReset",
+        "G_Cod1GscCampaignRetire47",
+        "G_Cod1ItemLifecycleReset",
+        "G_Cod1LoopFxMapCleanup",
+        "G_Cod1LoopSoundMapCleanup",
+        "G_Cod1PlayerLifetimeMapReset",
+        "G_Cod1TurretFactoryMapCleanup",
+        "G_Cod1VehicleMapCleanup",
+        "G_Cod1YawMotionReset",
+        "G_Error",
+        "ModelPartReset",
+        "MoveDeltaBankReset",
+        "NativeStaticMapReset",
+        "StartOriginResourcesReset",
+        "TurretReset",
+        "memset"
+      ]
+    },
+    {
+      "name": "G_Cod1EntityMapReady",
+      "path": "src/game/gsc_host/g_cod1_entity_host.c",
+      "source_raw_sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4",
+      "source_encoding": "utf-8-sig",
+      "start_line": 249,
+      "end_line": 252,
+      "body_lf_utf8_sha256": "a5f15632f7f3c7450237eb0920fd7fefb2a6252effe0d7d98b5d21d9c7bbded6",
+      "body": "void G_Cod1EntityMapReady( void ) {\n    cod1EntityReady = cod1EntityActive && cod1EntityEpoch && cod1EntityEpoch != UINT64_MAX &&\n        G_Cod1MapEntities() && g_gametype.integer == GT_SINGLE_PLAYER;\n}",
+      "direct_lexical_calls": [
+        "G_Cod1MapEntities"
+      ]
+    },
+    {
+      "name": "G_Cod1EntityMapEnd",
+      "path": "src/game/gsc_host/g_cod1_entity_host.c",
+      "source_raw_sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4",
+      "source_encoding": "utf-8-sig",
+      "start_line": 254,
+      "end_line": 279,
+      "body_lf_utf8_sha256": "3abe3b1976f896e1b2765598e7a81272be8ed592e0de04205a76fbb53c58dde9",
+      "body": "void G_Cod1EntityMapEnd( void ) {\n    G_Cod1GscCampaignRetire47();\n    if(!G_Cod1TurretFactoryMapCleanup()||!G_Cod1VehicleMapCleanup()){G_Error(\"vehicle cleanup refused at map boundary\");return;}\n    MoveDeltaBankReset();\n    G_Cod1PlayerLifetimeMapReset();\n    if(!G_Cod1LoopSoundMapCleanup()||!G_Cod1LoopFxMapCleanup()){G_Error(\"R243 loop FX owner cleanup refused before map boundary\");return;}\n    uint64_t previousEpoch = cod1EntityEpoch;\n    int previousActive = cod1EntityActive;\n    int cleaned = ActorEngineSceneCleanup();\n    if ( cod1EntityEpoch != previousEpoch || cod1EntityActive != previousActive ) return;\n    if ( !cleaned ) { G_Error( \"R146: native entity scene cleanup failed before map end\" ); return; }\n    G_Cod1NodeRegistryClear();\n    EntityLinksReset();ModelPartReset();\n    memset(scriptModelThreads,0,sizeof(scriptModelThreads));\n    ActorPoolReset();\n    TurretReset();\n    StartOriginResourcesReset();\n    DeleteTransactionOwnerReset();\n    G_Cod1ItemLifecycleReset();\n    G_Cod1DroppedItemsReset();\n    G_Cod1YawMotionReset();\n    NativeStaticMapReset();\n    memset( cod1AmmoCandidates, 0, sizeof( cod1AmmoCandidates ) );\n    cod1EntityReady = 0;\n    cod1EntityActive = 0;\n}",
+      "direct_lexical_calls": [
+        "ActorEngineSceneCleanup",
+        "ActorPoolReset",
+        "DeleteTransactionOwnerReset",
+        "EntityLinksReset",
+        "G_Cod1DroppedItemsReset",
+        "G_Cod1GscCampaignRetire47",
+        "G_Cod1ItemLifecycleReset",
+        "G_Cod1LoopFxMapCleanup",
+        "G_Cod1LoopSoundMapCleanup",
+        "G_Cod1NodeRegistryClear",
+        "G_Cod1PlayerLifetimeMapReset",
+        "G_Cod1TurretFactoryMapCleanup",
+        "G_Cod1VehicleMapCleanup",
+        "G_Cod1YawMotionReset",
+        "G_Error",
+        "ModelPartReset",
+        "MoveDeltaBankReset",
+        "NativeStaticMapReset",
+        "StartOriginResourcesReset",
+        "TurretReset",
+        "memset"
+      ]
+    },
+    {
+      "name": "G_Cod1EntityBorn",
+      "path": "src/game/gsc_host/g_cod1_entity_host.c",
+      "source_raw_sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4",
+      "source_encoding": "utf-8-sig",
+      "start_line": 281,
+      "end_line": 318,
+      "body_lf_utf8_sha256": "b40ba62b29c36aa8434530c70217deb9a3504ebad4bf53a34d4670cc19817126",
+      "body": "void G_Cod1EntityBorn( gentity_t *ent ) {\n    int slot;\n    GscEntityRef previous;\n    if ( !ent ) return;\n    slot = ent->s.number;\n    if ( slot < 0 || slot >= MAX_GENTITIES || ent != &g_entities[slot] ) return;\n    previous.epoch = cod1EntityEpoch;\n    previous.slot = (uint32_t)slot;\n    previous.generation = cod1EntityGeneration[slot];\n    if(!G_Cod1TurretFactoryBeforeFree(&previous)||!G_Cod1VehicleBeforeFree(&previous)){G_Error(\"vehicle cleanup refused before allocation birth\");return;}\n    G_Cod1PlayerLifetimeBeforeBirth(ent,&previous);\n    {\n        int previousActive = cod1EntityActive;\n        int cleaned = ActorDObjFreeOwner( &previous );\n        if ( cod1EntityEpoch != previous.epoch || cod1EntityActive != previousActive ||\n             cod1EntityGeneration[slot] != previous.generation ) return;\n        if ( !cleaned ) { G_Error( \"R104: native actor DObj cleanup failed before allocation birth\" ); return; }\n        cleaned = ActorSpatialUnlinkOwner( &previous );\n        if ( cod1EntityEpoch != previous.epoch || cod1EntityActive != previousActive ||\n             cod1EntityGeneration[slot] != previous.generation ) return;\n        if ( !cleaned ) { G_Error( \"R103: native actor cleanup failed before allocation birth\" ); return; }\n        cleaned = AmmoDObjFreeOwner( &previous, 1, NULL, 0 );\n        if ( cod1EntityEpoch != previous.epoch || cod1EntityActive != previousActive ||\n             cod1EntityGeneration[slot] != previous.generation ) return;\n        if ( !cleaned ) { G_Error( \"R143: ammo DObj cleanup failed before allocation birth\" ); return; }\n    }\n    if(!EntityLinksRetire(&previous,1)){G_Error(\"CoD structural link cleanup refused before birth\");return;}\n    ActorRetireEntity( &previous );\n    AmmoCandidateRetire( &previous );\n    NativeStaticDetachAndRetire(&previous);\n    if ( cod1EntityGeneration[slot] == UINT32_MAX ) {\n        /* An exhausted slot stays retired until a different map epoch. */\n        cod1EntityRetired[slot] = 1;\n        return;\n    }\n    ++cod1EntityGeneration[slot];\n    G_Cod1PlayerLifetimeAfterBirth(ent);\n}",
+      "direct_lexical_calls": [
+        "ActorDObjFreeOwner",
+        "ActorRetireEntity",
+        "ActorSpatialUnlinkOwner",
+        "AmmoCandidateRetire",
+        "AmmoDObjFreeOwner",
+        "EntityLinksRetire",
+        "G_Cod1PlayerLifetimeAfterBirth",
+        "G_Cod1PlayerLifetimeBeforeBirth",
+        "G_Cod1TurretFactoryBeforeFree",
+        "G_Cod1VehicleBeforeFree",
+        "G_Error",
+        "NativeStaticDetachAndRetire"
+      ]
+    },
+    {
+      "name": "G_Cod1EntityMapEpoch",
+      "path": "src/game/gsc_host/g_cod1_entity_host.c",
+      "source_raw_sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4",
+      "source_encoding": "utf-8-sig",
+      "start_line": 342,
+      "end_line": 344,
+      "body_lf_utf8_sha256": "6aa75a9baab95e5dea8dbb2968aaf248ddb51c0b844944d5054875a680b640ee",
+      "body": "uint64_t G_Cod1EntityMapEpoch( void ) {\n    return cod1EntityActive ? cod1EntityEpoch : 0;\n}",
+      "direct_lexical_calls": []
+    },
+    {
+      "name": "G_Cod1EntityCapture",
+      "path": "src/game/gsc_host/g_cod1_entity_host.c",
+      "source_raw_sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4",
+      "source_encoding": "utf-8-sig",
+      "start_line": 359,
+      "end_line": 371,
+      "body_lf_utf8_sha256": "9862f1ce9eb302f65941e81a1bda57a193caaf47c80c5ca06dd0c6ad51a5cb0a",
+      "body": "int G_Cod1EntityCapture( const gentity_t *ent, GscEntityRef *out ) {\n    GscEntityRef ref;\n    if ( !out ) return 0;\n    memset( out, 0, sizeof( *out ) );\n    if ( !ent || ent->s.number < 0 || ent->s.number >= MAX_GENTITIES ||\n         ent != &g_entities[ent->s.number] ) return 0;\n    ref.epoch = cod1EntityEpoch;\n    ref.slot = (uint32_t)ent->s.number;\n    ref.generation = cod1EntityGeneration[ref.slot];\n    if ( !G_Cod1EntitySameAllocation( &ref ) ) return 0;\n    *out = ref;\n    return 1;\n}",
+      "direct_lexical_calls": [
+        "G_Cod1EntitySameAllocation",
+        "memset"
+      ]
+    },
+    {
+      "name": "G_Cod1EntitySameAllocation",
+      "path": "src/game/gsc_host/g_cod1_entity_host.c",
+      "source_raw_sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4",
+      "source_encoding": "utf-8-sig",
+      "start_line": 348,
+      "end_line": 357,
+      "body_lf_utf8_sha256": "f701195197df03e1ac2a4a1fed146396bd1bf79011d3b5d97de56733ff969ef3",
+      "body": "int G_Cod1EntitySameAllocation( const GscEntityRef *ref ) {\n    const gentity_t *ent;\n    if ( !cod1EntityActive || !ref || !ref->epoch || !ref->generation ||\n         ref->epoch != cod1EntityEpoch || ref->slot >= MAX_GENTITIES ||\n         cod1EntityRetired[ref->slot] ||\n         ref->generation != cod1EntityGeneration[ref->slot] ||\n         ref->slot >= (uint32_t)level.num_entities ) return 0;\n    ent = &g_entities[ref->slot];\n    return ent->inuse && ent->s.number == (int)ref->slot;\n}",
+      "direct_lexical_calls": []
+    },
+    {
+      "name": "G_Cod1EntityFree",
+      "path": "src/game/gsc_host/g_cod1_entity_host.c",
+      "source_raw_sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4",
+      "source_encoding": "utf-8-sig",
+      "start_line": 320,
+      "end_line": 340,
+      "body_lf_utf8_sha256": "f5fe557e69b378d26fc694f5ce13718a01e4e43cefdd4fe87f27c811023408a8",
+      "body": "int G_Cod1EntityFree( const GscEntityRef *input ) {\n    GscEntityRef entity;\n    if ( !input ) return 0;\n    entity = *input;\n    if(G_Cod1EntitySameAllocation(&entity))G_Cod1PlayerLifetimeRetire(g_entities+entity.slot);\n    if ( !G_Cod1EntitySameAllocation( &entity ) || !DeleteTransactionFreeGuard(&entity) ||\n         !G_Cod1TurretFactoryBeforeFree(&entity) || !G_Cod1VehicleBeforeFree(&entity) ||\n         !G_Cod1EntityLinksBeforeFree(&entity) ||\n         !ActorDObjFreeOwner( &entity ) ||\n         !G_Cod1EntitySameAllocation( &entity ) ||\n         g_entities[entity.slot].neverFree ||\n         !AmmoDObjFreeOwner( &entity, 1, NULL, 0 ) ||\n         !G_Cod1EntitySameAllocation( &entity ) ||\n         g_entities[entity.slot].neverFree || !DeleteTransactionFreeGuard(&entity) ) return 0;\n    ActorMotionStopOwner(&entity);\n    if(!G_Cod1EntitySameAllocation(&entity))return 0;\n    ActorRetireEntity( &entity );\n    AmmoCandidateRetire( &entity );\n    NativeStaticDetachAndRetire(&entity);\n    return 1;\n}",
+      "direct_lexical_calls": [
+        "ActorDObjFreeOwner",
+        "ActorMotionStopOwner",
+        "ActorRetireEntity",
+        "AmmoCandidateRetire",
+        "AmmoDObjFreeOwner",
+        "DeleteTransactionFreeGuard",
+        "G_Cod1EntityLinksBeforeFree",
+        "G_Cod1EntitySameAllocation",
+        "G_Cod1PlayerLifetimeRetire",
+        "G_Cod1TurretFactoryBeforeFree",
+        "G_Cod1VehicleBeforeFree",
+        "NativeStaticDetachAndRetire"
+      ]
+    },
+    {
+      "name": "ActorEngineSceneCleanup",
+      "path": "src/game/gsc_host/g_cod1_entity_host.c",
+      "source_raw_sha256": "e46a3506bc470672bf5fa39c14ad2d81c30eb3069b026bc3830b5dda3000bfa4",
+      "source_encoding": "utf-8-sig",
+      "start_line": 185,
+      "end_line": 213,
+      "body_lf_utf8_sha256": "8366b4c679e790088dea3c3977d3fc797d7d8acaca77ded322eb88bde292840a",
+      "body": "static int ActorEngineSceneCleanup( void ) {\n    uint64_t epoch = cod1EntityEpoch;\n    int active = cod1EntityActive;\n    int status, i;\n    if ( epoch && cod1ActorEngineSceneBusyEpoch == epoch ) {\n        /* A reset callback may have explicitly freed every old lease first.\n         * No old engine ownership then remains, so a nested map incarnation\n         * needs no second engine reset. Otherwise preserve the busy guard. */\n        for ( i = 0; i < COD1_ACTOR_CAPACITY; ++i )\n            if ( cod1Actors[i].activation >= 0 &&\n                 ( cod1Actors[i].dobj.present || cod1Actors[i].dobj.busy ||\n                   cod1Actors[i].spatial.linked || cod1Actors[i].spatial.busy ) ) return 0;\n        for ( i = 0; i < MAX_GENTITIES; ++i )\n            if ( cod1AmmoCandidates[i].entity.epoch == epoch &&\n                 ( cod1AmmoCandidates[i].dobjPresent || cod1AmmoCandidates[i].dobjBusy ||\n                   cod1AmmoCandidates[i].worldPresent || cod1AmmoCandidates[i].worldBusy ) ) return 0;\n        return 1;\n    }\n    cod1ActorEngineSceneBusyEpoch = epoch;\n    status = AmmoWorldSceneCleanup();\n    if ( cod1EntityEpoch == epoch && cod1EntityActive == active && status )\n        status = ActorDObjSceneCleanup();\n    else status = 0;\n    if ( cod1EntityEpoch == epoch && cod1EntityActive == active && status )\n        status = ActorSpatialSceneCleanup();\n    else status = 0;\n    if ( cod1ActorEngineSceneBusyEpoch == epoch ) cod1ActorEngineSceneBusyEpoch = 0;\n    return status;\n}",
+      "direct_lexical_calls": [
+        "ActorDObjSceneCleanup",
+        "ActorSpatialSceneCleanup",
+        "AmmoWorldSceneCleanup"
+      ]
+    },
+    {
+      "name": "ActorDObjSceneCleanup",
+      "path": "src/game/gsc_host/g_cod1_actor_dobj.inc",
+      "source_raw_sha256": "ce3a6c3c71a697891eb138cf478da62e3f6c5287ff1cd1ba6fa9be2da2116866",
+      "source_encoding": "utf-8-sig",
+      "start_line": 69,
+      "end_line": 90,
+      "body_lf_utf8_sha256": "6d0b0bbc80d101a96214673e636070a8ba0b9591b62cc41cedae3aecb255afec",
+      "body": "static int ActorDObjSceneCleanup( void ) {\n    cod1DObjSceneReset_t request;\n    uint64_t epoch = cod1EntityEpoch;\n    int i, present = 0, status;\n    for ( i = 0; i < COD1_ACTOR_CAPACITY; ++i )\n        if ( cod1Actors[i].activation >= 0 &&\n             ( cod1Actors[i].dobj.present || cod1Actors[i].dobj.busy ) ) present = 1;\n    /* Actors and ammo use the same native instance bank. Reset it once for\n     * this epoch; a second reset could cross a callback's new incarnation. */\n    for ( i = 0; i < MAX_GENTITIES; ++i )\n        if ( cod1AmmoCandidates[i].entity.epoch == epoch &&\n             ( cod1AmmoCandidates[i].dobjPresent || cod1AmmoCandidates[i].dobjBusy ) ) present = 1;\n    if ( !present ) return 1;\n    if ( !epoch || cod1ActorDObjSceneBusyEpoch == epoch ) return 0;\n    memset( &request, 0, sizeof( request ) );\n    request.version = COD1_DOBJ_VERSION; request.bytes = sizeof( request );\n    request.epoch = epoch;\n    cod1ActorDObjSceneBusyEpoch = epoch;\n    status = trap_Cod1DObjSceneReset( &request );\n    if ( cod1ActorDObjSceneBusyEpoch == epoch ) cod1ActorDObjSceneBusyEpoch = 0;\n    return status == COD1_DOBJ_OK;\n}",
+      "direct_lexical_calls": [
+        "memset",
+        "trap_Cod1DObjSceneReset"
+      ]
+    },
+    {
+      "name": "ActorSpatialSceneCleanup",
+      "path": "src/game/gsc_host/g_cod1_actor_spatial.inc",
+      "source_raw_sha256": "429f2d4bed113c9938b846db44d69c1384b3fd724700234568042eabac817289",
+      "source_encoding": "utf-8-sig",
+      "start_line": 66,
+      "end_line": 82,
+      "body_lf_utf8_sha256": "fabbbf5b8129d4bc65ab6c410e609a8c77bd0c04a07aa6b1dc545155255ed86f",
+      "body": "static int ActorSpatialSceneCleanup( void ) {\n    cod1SpatialSceneReset_t request;\n    uint64_t epoch = cod1EntityEpoch;\n    int i, present = 0, status;\n    for ( i = 0; i < COD1_ACTOR_CAPACITY; ++i )\n        if ( cod1Actors[i].activation >= 0 &&\n             ( cod1Actors[i].spatial.linked || cod1Actors[i].spatial.busy ) ) present = 1;\n    if ( !present ) return 1;\n    if ( !epoch || cod1ActorSceneBusyEpoch == epoch ) return 0;\n    memset( &request, 0, sizeof( request ) );\n    request.version = COD1_SPATIAL_VERSION; request.bytes = sizeof( request );\n    request.epoch = epoch;\n    cod1ActorSceneBusyEpoch = epoch;\n    status = trap_Cod1SpatialSceneReset( &request );\n    if ( cod1ActorSceneBusyEpoch == epoch ) cod1ActorSceneBusyEpoch = 0;\n    return status == COD1_SPATIAL_OK;\n}",
+      "direct_lexical_calls": [
+        "memset",
+        "trap_Cod1SpatialSceneReset"
+      ]
+    },
+    {
+      "name": "AmmoWorldSceneCleanup",
+      "path": "src/game/gsc_host/g_cod1_ammo_world.inc",
+      "source_raw_sha256": "2eb8dc1259ecbcc26064d0a8da1ca765ac5cf84f195d061950580179da488cd9",
+      "source_encoding": "utf-8-sig",
+      "start_line": 60,
+      "end_line": 72,
+      "body_lf_utf8_sha256": "8adda5b425cf692c8e990eaebdb77102a17d8c0317246f85d1cb3e3adb34ce7b",
+      "body": "static int AmmoWorldSceneCleanup( void ) {\n    uint64_t epoch = cod1EntityEpoch;\n    int active = cod1EntityActive, i, status;\n    GscEntityRef entity;\n    for ( i = 0; i < MAX_GENTITIES; ++i ) {\n        if ( cod1AmmoCandidates[i].entity.epoch != epoch ||\n             ( !cod1AmmoCandidates[i].worldPresent && !cod1AmmoCandidates[i].worldBusy ) ) continue;\n        entity = cod1AmmoCandidates[i].entity;\n        status = AmmoWorldUnpublishOwner( &entity, 1, NULL, 0 );\n        if ( cod1EntityEpoch != epoch || cod1EntityActive != active || !status ) return 0;\n    }\n    return 1;\n}",
+      "direct_lexical_calls": [
+        "AmmoWorldUnpublishOwner"
+      ]
+    },
+    {
+      "name": "ActorPoolReset",
+      "path": "src/game/gsc_host/g_cod1_actor_registry.inc",
+      "source_raw_sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d",
+      "source_encoding": "utf-8-sig",
+      "start_line": 246,
+      "end_line": 273,
+      "body_lf_utf8_sha256": "98f0ad9bcbb368503a0f9aad56f14c3a5f3ee36b803d1ad15cb37109ed47ba8e",
+      "body": "static void ActorPoolReset( void ) {\n    int i;\n    ActorFactoryReset();\n    ActorControllerReset();\n    FreshAuxReset();\n    memset( cod1Actors, 0, sizeof( cod1Actors ) );\n    memset( cod1Sentients, 0, sizeof( cod1Sentients ) );\n    memset( cod1ActorByEntity, 0, sizeof( cod1ActorByEntity ) );\n    memset( cod1SentientByEntity, 0, sizeof( cod1SentientByEntity ) );\n    for ( i = 0; i < COD1_ACTOR_CAPACITY; ++i ) {\n        cod1Actors[i].activation = -1;\n        cod1Actors[i].sentientIndex = COD1_ACTOR_NO_INDEX;\n    }\n    for ( i = 0; i < COD1_SENTIENT_CAPACITY; ++i ) {\n        cod1Sentients[i].activation = -1;\n        cod1Sentients[i].actorIndex = COD1_ACTOR_NO_INDEX;\n    }\n    cod1ActorCounter = cod1SentientCounter = -1;\n    cod1ActorSerial = 0;\n    cod1ActorCriticalDisabled = 0;\n    /* Keep the synchronous call guard across map resets during callbacks. */\n    ActorModelRegistryReset();\n    ActorWeaponFieldsReset();\n    WeaponModelsReset();\n    AnimDataReset();\n    AnimationRefsReset();\n    ActorPlacedFieldsReset();\n}",
+      "direct_lexical_calls": [
+        "ActorControllerReset",
+        "ActorFactoryReset",
+        "ActorModelRegistryReset",
+        "ActorPlacedFieldsReset",
+        "ActorWeaponFieldsReset",
+        "AnimDataReset",
+        "AnimationRefsReset",
+        "FreshAuxReset",
+        "WeaponModelsReset",
+        "memset"
+      ]
+    },
+    {
+      "name": "G_Cod1GscCampaignRetire47",
+      "path": "src/game/gsc_host/g_cod1_gsc_test.c",
+      "source_raw_sha256": "e63f50ae92ceff0c905e3cf726bb065b0d7d3b431e51602d7a4c2e3a41ad9fcf",
+      "source_encoding": "utf-8-sig",
+      "start_line": 147,
+      "end_line": 147,
+      "body_lf_utf8_sha256": "0c809d204de9d4ca2bc139287252f69c87fa362e77ebcfb3019fc29434c75425",
+      "body": "void G_Cod1GscCampaignRetire47(void){C1CP47_OwnerRetire(&gscCampaignOwner47);}",
+      "direct_lexical_calls": [
+        "C1CP47_OwnerRetire"
+      ]
+    },
+    {
+      "name": "C1CP47_OwnerRetire",
+      "path": "src/game/gsc_host/g_cod1_campaign_owner47.h",
+      "source_raw_sha256": "7f5cd42c16c829a778abf5cf32f561653b505d07accb511ef3b6679f9238b0b7",
+      "source_encoding": "utf-8-sig",
+      "start_line": 10,
+      "end_line": 12,
+      "body_lf_utf8_sha256": "0af7846dff6d132b4490a49e2b69593e6dfce40dca1b63bfe4b5864774a42152",
+      "body": "static inline void C1CP47_OwnerRetire(c1cp47Owner *o){\n if(o){o->phase=C1CP47_O_RETIRED;o->profile=(c1cp47Profile)0;}\n}",
+      "direct_lexical_calls": []
+    },
+    {
+      "name": "G_Cod1TurretFactoryMapCleanup",
+      "path": "src/game/gsc_host/g_cod1_turret_factory.inc",
+      "source_raw_sha256": "3a3b11c15bbc86a8531e1e0a16e049da6e77de1be2cf943d52d36cb644891bf8",
+      "source_encoding": "utf-8-sig",
+      "start_line": 39,
+      "end_line": 39,
+      "body_lf_utf8_sha256": "98759dc0b7a1790e853ab7efb50f8d6172757326195e0e06563d90525b2e23d5",
+      "body": "int G_Cod1TurretFactoryMapCleanup(void){unsigned i;int ok=1;if(gscFactoryTurretBusy){gscFactoryTurretCancelled=1;return 0;}for(i=0;i<C1TS14_CAPACITY;i++)if(!GscTurretFactoryDestroy(gscFactoryTurrets+i))ok=0;return ok;}",
+      "direct_lexical_calls": [
+        "GscTurretFactoryDestroy"
+      ]
+    },
+    {
+      "name": "G_Cod1VehicleMapCleanup",
+      "path": "src/game/gsc_host/g_cod1_vehicle_host.inc",
+      "source_raw_sha256": "159379447d220b8b94b3e55efca2775af4dc035d58c98495d3a45eac9c8fa035",
+      "source_encoding": "utf-8-sig",
+      "start_line": 104,
+      "end_line": 108,
+      "body_lf_utf8_sha256": "ce800028030e8533ecdbc67b46b9d42d7d6b527e5473d06d4ff9c150993635ba",
+      "body": "int G_Cod1VehicleMapCleanup(void){int i,ok=1;\n if(gscVehicleBusy){gscVehicleCancelled=1;return 0;}\n for(i=0;i<32;i++)if(gscVehicles[i].present&&!GscVehicleDestroy(gscVehicles+i,1))ok=0;\n if(ok){memset(&gscVehicleBank,0,sizeof(gscVehicleBank));memset(&gscVehicleScratch,0,sizeof(gscVehicleScratch));gscVehicleBankEpoch=0;}return ok;\n}",
+      "direct_lexical_calls": [
+        "GscVehicleDestroy",
+        "memset"
+      ]
+    },
+    {
+      "name": "G_Cod1LoopSoundMapCleanup",
+      "path": "src/game/gsc_host/g_cod1_loop_sound_host.inc",
+      "source_raw_sha256": "c58c3dcfe85a7b10dfe9a3cfcccbafa6c865dc5acdfd82a5be4810a34401a8ac",
+      "source_encoding": "utf-8-sig",
+      "start_line": 173,
+      "end_line": 182,
+      "body_lf_utf8_sha256": "20efbfd9ac7a343a315db85f68580d60543a83a9411980798123f9c28caf411a",
+      "body": "int G_Cod1LoopSoundMapCleanup(void){\n int i;GscLoopSoundStage*s=&gscLoopSoundStage;\n if(s->busy){s->cancelled=1;return 0;}\n if(!GscLoopDeliveryRetireAll())return 0;\n /* Unpublished prepared state has no external stores; committed state belongs\n  * to this map until here. Do not write old flags into a replacement entity. */\n GscLoopSoundForget();\n for(i=0;i<MAX_GENTITIES;i++){if(gscLoopSounds[i].plan)free(gscLoopSounds[i].plan);memset(gscLoopSounds+i,0,sizeof(gscLoopSounds[i]));}\n return 1;\n}",
+      "direct_lexical_calls": [
+        "GscLoopDeliveryRetireAll",
+        "GscLoopSoundForget",
+        "free",
+        "memset"
+      ]
+    },
+    {
+      "name": "G_Cod1LoopFxMapCleanup",
+      "path": "src/game/gsc_host/g_cod1_loop_fx_host.inc",
+      "source_raw_sha256": "9ef2f0cf433f5183be44b7bde507fcee79d963d54c26a9e3891f3da4f321408e",
+      "source_encoding": "utf-8-sig",
+      "start_line": 140,
+      "end_line": 140,
+      "body_lf_utf8_sha256": "869bdcee8a419a4d21cf349fc14d74a12a92d19cf46ae67b66cac5bcf1e65334",
+      "body": "int G_Cod1LoopFxMapCleanup(void){return GscTestLoopFxReset();}",
+      "direct_lexical_calls": [
+        "GscTestLoopFxReset"
+      ]
+    },
+    {
+      "name": "GscTestLoopFxReset",
+      "path": "src/game/gsc_host/g_cod1_loop_fx_host.inc",
+      "source_raw_sha256": "9ef2f0cf433f5183be44b7bde507fcee79d963d54c26a9e3891f3da4f321408e",
+      "source_encoding": "utf-8-sig",
+      "start_line": 133,
+      "end_line": 139,
+      "body_lf_utf8_sha256": "deeac3eb91e81576f86ed3766c7a09b05de7098ca388368f0e234fc9cb3c8224",
+      "body": "static int GscTestLoopFxReset(void){\n int i,ok=1;\n if(gscTestLoopBusy||gscTestLoopFreeBusy){gscTestLoopCancelled=1;return 0;}\n gscTestLoopBusy=1;gscTestLoopCancelled=0;\n for(i=0;i<MAX_GENTITIES;i++)if(gscTestLoops[i].present&&!GscTestLoopRemove(gscTestLoops+i))ok=0;\n gscTestLoopBusy=0;return ok&&!gscTestLoopCancelled;\n}",
+      "direct_lexical_calls": [
+        "GscTestLoopRemove"
+      ]
+    },
+    {
+      "name": "GscLoopDeliveryRetireAll",
+      "path": "src/game/gsc_host/g_cod1_loop_delivery_host.inc",
+      "source_raw_sha256": "f6e6404050a67c7c360a13d206217391402ea64ff7040bf91c1f5a17123dbc57",
+      "source_encoding": "utf-8-sig",
+      "start_line": 65,
+      "end_line": 69,
+      "body_lf_utf8_sha256": "78acbf2cc0537791bd093344b5ecdc2f6cd680c0ca835a90a38aa9640f61c726",
+      "body": "static int GscLoopDeliveryRetireAll(void){int i;\n if(gscLoopDeliveryBusy){gscLoopDeliveryCancelled=1;return 0;}\n for(i=0;i<MAX_GENTITIES;i++)if(gscLoopDeliveries[i].delivery.sent.sound.sequence)gscLoopDeliveries[i].retire=1;\n return 1;\n}",
+      "direct_lexical_calls": []
+    },
+    {
+      "name": "G_Cod1PlayerLifetimeMapReset",
+      "path": "src/game/g_cod1_player_lifetime.inc",
+      "source_raw_sha256": "a552bbf0100c11b8e122126acf03f8e6da8a26daff8826911a3c7df0286d6719",
+      "source_encoding": "utf-8-sig",
+      "start_line": 55,
+      "end_line": 59,
+      "body_lf_utf8_sha256": "6dea641c3d562c0db6de99b09f6f220bc8ad7e6294bf4018944e24dee67977c2",
+      "body": "void G_Cod1PlayerLifetimeMapReset(void){\n /* Counter history/exhaustion are GAME-module-local and NEVER reset here.\n  * All receipt consumers are private to that same module incarnation. */\n memset(cod1PlayerLife,0,sizeof(cod1PlayerLife));\n}",
+      "direct_lexical_calls": [
+        "memset"
+      ]
+    },
+    {
+      "name": "G_Cod1NodeRegistryClear",
+      "path": "src/game/g_cod1_node_registry.inc",
+      "source_raw_sha256": "ef5cddd5cded9e9171fc57295f336711c33e92eced579542a2feeaa396b8ea86",
+      "source_encoding": "utf-8-sig",
+      "start_line": 88,
+      "end_line": 95,
+      "body_lf_utf8_sha256": "959bc60c4f25c7d9a9ce7785418e424a6e7a410d8604a89fda8e3dfd8362d3b1",
+      "body": "void G_Cod1NodeRegistryClear(void){\n    G_Cod1VehicleNodesClear();\n    G_Cod1NodeGraphStageClear();\n    memset(&cod1NodeResource,0,sizeof(cod1NodeResource));\n    if(cod1NodeBusy)cod1NodeCancelled=1;\n    cod1NodeOwnerEpoch=0;cod1NodeReady=cod1NodeInvalid=cod1NodeConsume=cod1NodeCount=0;cod1NodeArenaUsed=0;\n    memset(cod1Nodes,0,sizeof(cod1Nodes));memset(cod1NodeArena,0,sizeof(cod1NodeArena));\n}",
+      "direct_lexical_calls": [
+        "G_Cod1NodeGraphStageClear",
+        "G_Cod1VehicleNodesClear",
+        "memset"
+      ]
+    },
+    {
+      "name": "G_InitGame",
+      "path": "src/game/g_main.c",
+      "source_raw_sha256": "90a143ac8a8eb67c8ae5bc90e7b9a4b43eba6484159e1f269430f7fa6089144b",
+      "source_encoding": "utf-8-sig",
+      "start_line": 1342,
+      "end_line": 1538,
+      "body_lf_utf8_sha256": "c5b1c70f7e816aa1b0ca11cfc4e7d33417807991b92f275ec828879391ffe73d",
+      "body": "void G_InitGame( int levelTime, int randomSeed, int restart, int coldBotRestart ) {\n\tint i;\n\tchar map[MAX_QPATH];\n\tcod1LoadProfile_t loadProfile;\n\n\tCod1LoadProfileBegin( &loadProfile );\n\tif ( loadProfile.enabled ) {\n\t\ttrap_Cvar_VariableStringBuffer( \"mapname\", map, sizeof( map ) );\n\t}\n\n\tg_frameSliceStage = G_FRAME_CLOSED;\n#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n\tcampaignSkipsBotLib = qfalse;\n#endif\n\tG_Cod1RngOwnerEnd();\n\tG_Cod1GscTestShutdown();\n\tG_Cod1EntityMapBegin();\n\n\tif ( trap_Cvar_VariableIntegerValue( \"g_gametype\" ) != GT_SINGLE_PLAYER ) {\n\t\tG_Printf( \"------- Game Initialization -------\\n\" );\n\t\tG_Printf( \"gamename: %s\\n\", GAMEVERSION );\n\t\tG_Printf( \"gamedate: %s\\n\", __DATE__ );\n\t}\n\n\tsrand( randomSeed );\n\n\tG_RegisterCvars();\n\n\tG_ProcessIPBans();\n\n\tG_InitMemory();\n\tCW_InitEngineWeapons();\n\n\t// set some level globals\n\tmemset( &level, 0, sizeof( level ) );\n\tlevel.time = levelTime;\n\tlevel.startTime = levelTime;\n\n\t/* New no-save GAME epoch seed (initial or fast restart) precedes spawn. */\n\tG_Cod1RngOwnerBegin( restart );\n\n\tlevel.numSecrets = 0;   //----(SA)\tadded\n\n\t// don't need it.\n//\tlevel.snd_fry = G_SoundIndex(\"sound/player/fry.wav\");\t// FIXME standing in lava / slime\n\n\tlevel.bulletRicochetSound = G_SoundIndex( \"bulletRicochet\" );\n\n\t//----(SA)\tadded sound caching\n\tlevel.knifeSound[0] = G_SoundIndex( \"sound/weapons/knife/knife_hitwall1.wav\" );\n\t//----(SA)\tend\n\n\t// RF, init the anim scripting\n\tlevel.animScriptData.soundIndex = G_SoundIndex;\n\tlevel.animScriptData.playSound = G_AnimScriptSound;\n\n\t/*\n\t * CoD1 compatibility bootstrap:\n\t * bg_animation.c keeps a module-local pointer to the active animation\n\t * script data.  Normally BG_AnimParseAnimScript() assigns it while\n\t * parsing RTCW wolfanim.script.  Retail CoD1 has no wolfanim.script and\n\t * our temporary XAnim bootstrap deliberately returns before that parser,\n\t * leaving the pointer NULL.  Later move-speed/model lookups then abort in\n\t * BG_ModelInfoForModelname().  Bind it up-front to this level's storage;\n\t * this is also the object the normal RTCW parser receives.\n\t */\n\t{\n\t\textern animScriptData_t *globalScriptData;\n\t\tglobalScriptData = &level.animScriptData;\n\t}\n\n\tif ( g_gametype.integer != GT_SINGLE_PLAYER && g_log.string[0] ) {\n\t\tif ( g_logSync.integer ) {\n\t\t\ttrap_FS_FOpenFile( g_log.string, &level.logFile, FS_APPEND_SYNC );\n\t\t} else {\n\t\t\ttrap_FS_FOpenFile( g_log.string, &level.logFile, FS_APPEND );\n\t\t}\n\t\tif ( !level.logFile ) {\n\t\t\tG_Printf( \"WARNING: Couldn't open logfile: %s\\n\", g_log.string );\n\t\t} else {\n\t\t\tchar serverinfo[MAX_INFO_STRING];\n\n\t\t\ttrap_GetServerinfo( serverinfo, sizeof( serverinfo ) );\n\n\t\t\tG_LogPrintf( \"------------------------------------------------------------\\n\" );\n\t\t\tG_LogPrintf( \"InitGame: %s\\n\", serverinfo );\n\t\t}\n\t} else {\n\t\tif ( trap_Cvar_VariableIntegerValue( \"g_gametype\" ) != GT_SINGLE_PLAYER ) {\n\t\t\tG_Printf( \"Not logging to disk.\\n\" );\n\t\t}\n\t}\n\n\tG_InitWorldSession();\n\n\t// initialize all entities for this game\n\tmemset( g_entities, 0, MAX_GENTITIES * sizeof( g_entities[0] ) );\n\tlevel.gentities = g_entities;\n\n\t// initialize all clients for this game\n\tlevel.maxclients = g_maxclients.integer;\n\tmemset( g_clients, 0, MAX_CLIENTS * sizeof( g_clients[0] ) );\n\tlevel.clients = g_clients;\n\n\t// set client fields on player ents\n\tfor ( i = 0 ; i < level.maxclients ; i++ ) {\n\t\tg_entities[i].client = level.clients + i;\n\t}\n\n\t// always leave room for the max number of clients,\n\t// even if they aren't all used, so numbers inside that\n\t// range are NEVER anything but clients\n\tlevel.num_entities = MAX_CLIENTS;\n\n\t// let the server system know where the entites are\n\ttrap_LocateGameData( level.gentities, level.num_entities, sizeof( gentity_t ),\n\t\t\t\t\t\t &level.clients[0].ps, sizeof( level.clients[0] ) );\n\n\t// Ridah\n\tif ( g_gametype.integer == GT_SINGLE_PLAYER ) {\n\t\tchar s[10];\n\n\t\tsaveGamePending = qtrue;\n\t\tG_PlayerRunStatsReset();\n\n\t\ttrap_Cvar_VariableStringBuffer( \"g_missionStats\", s, sizeof( s ) );\n\t\tif ( strlen( s ) < 1 ) {\n\t\t\t// g_missionStats is used to get the player to press a key to begin\n\t\t\ttrap_Cvar_Set( \"g_missionStats\", \"xx\" );\n\t\t}\n\n\t\tfor ( i = 0; i < 8; i++ )     {  // max objective cvars: 8 (FIXME: use #define somewhere)\n\t\t\ttrap_Cvar_Set( va( \"g_objective%i\", i + 1 ), \"0\" );   // clear the objective ROM cvars\n\t\t}\n\t\ttrap_Cvar_Set( \"cg_yougotMail\", \"0\" );\n\t}\n\t// Legacy script loading now belongs to the map-format route in g_spawn.c.\n\n\t// reserve some spots for dead player bodies\n\tInitBodyQue();\n\n\tClearRegisteredItems();\n\n\tCod1LoadProfileMark( &loadProfile, \"game_setup\" );\n\n\t// parse the key/value pairs and spawn gentities\n\tG_Cod1GscCampaignBegin47(restart);\n\tG_SpawnEntitiesFromString();\n\tCod1LoadProfileMark( &loadProfile, \"map_entities\" );\n\n\t// create the camera entity that will communicate with the scripts\n\tG_SpawnScriptCamera();\n\n\t// general initialization\n\tG_FindTeams();\n\n\t// make sure we have flags for CTF, etc\n\tif ( g_gametype.integer >= GT_TEAM ) {\n\t\tG_CheckTeamItems();\n\t}\n\n\tSaveRegisteredItems();\n\n\tif ( trap_Cvar_VariableIntegerValue( \"g_gametype\" ) != GT_SINGLE_PLAYER ) {\n\t\tG_Printf( \"-----------------------------------\\n\" );\n\t}\n\n\tif ( g_gametype.integer == GT_SINGLE_PLAYER || trap_Cvar_VariableIntegerValue( \"com_buildScript\" ) ) {\n\t\tG_ModelIndex( SP_PODIUM_MODEL );\n\t\tG_SoundIndex( \"sound/player/gurp1.wav\" );\n\t\tG_SoundIndex( \"sound/player/gurp2.wav\" );\n\t}\n\tCod1LoadProfileMark( &loadProfile, \"shared_entities_media\" );\n\n#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n\tcampaignSkipsBotLib = G_Cod1GscNativeCampaignActive() && !AICast_HasMapCharacters();\n#endif\n\tif ( !G_Cod1CampaignSkipsBotLib() && trap_Cvar_VariableIntegerValue( \"bot_enable\" ) ) {\n\t\tint reuseBotLib = restart && !coldBotRestart;\n\t\tBotAISetup( reuseBotLib );\n\t\tBotAILoadMap( reuseBotLib );\n//\t\tG_InitBots( restart );\n\t}\n\tCod1LoadProfileMark( &loadProfile, \"bot_setup\" );\n\n\tG_RemapTeamShaders();\n\n\tG_Cod1AuthorFogInitAfterMapBootstrap( level.time );\n\tG_Cod1EntityMapReady();\n\tCod1LoadProfileMark( &loadProfile, \"map_ready\" );\n\tG_Cod1GscTestInitAfterMapBootstrap( level.time );\n\tCod1LoadProfileMark( &loadProfile, \"gsc_after_map\" );\n\n\tif ( loadProfile.enabled ) {\n\t\tCod1LoadProfileReport( &loadProfile, \"game_init\", map );\n\t}\n}",
+      "direct_lexical_calls": [
+        "AICast_HasMapCharacters",
+        "BotAILoadMap",
+        "BotAISetup",
+        "CW_InitEngineWeapons",
+        "ClearRegisteredItems",
+        "Cod1LoadProfileBegin",
+        "Cod1LoadProfileMark",
+        "Cod1LoadProfileReport",
+        "G_CheckTeamItems",
+        "G_Cod1AuthorFogInitAfterMapBootstrap",
+        "G_Cod1CampaignSkipsBotLib",
+        "G_Cod1EntityMapBegin",
+        "G_Cod1EntityMapReady",
+        "G_Cod1GscCampaignBegin47",
+        "G_Cod1GscNativeCampaignActive",
+        "G_Cod1GscTestInitAfterMapBootstrap",
+        "G_Cod1GscTestShutdown",
+        "G_Cod1RngOwnerBegin",
+        "G_Cod1RngOwnerEnd",
+        "G_FindTeams",
+        "G_InitMemory",
+        "G_InitWorldSession",
+        "G_LogPrintf",
+        "G_ModelIndex",
+        "G_PlayerRunStatsReset",
+        "G_Printf",
+        "G_ProcessIPBans",
+        "G_RegisterCvars",
+        "G_RemapTeamShaders",
+        "G_SoundIndex",
+        "G_SpawnEntitiesFromString",
+        "G_SpawnScriptCamera",
+        "InitBodyQue",
+        "SaveRegisteredItems",
+        "memset",
+        "srand",
+        "strlen",
+        "trap_Cvar_Set",
+        "trap_Cvar_VariableIntegerValue",
+        "trap_Cvar_VariableStringBuffer",
+        "trap_FS_FOpenFile",
+        "trap_GetServerinfo",
+        "trap_LocateGameData",
+        "va"
+      ]
+    },
+    {
+      "name": "G_InitGentity",
+      "path": "src/game/g_utils.c",
+      "source_raw_sha256": "982c7fbaf1c98efce3da6238653aeb3a1565c0b5025482134d0a79d237c8fa59",
+      "source_encoding": "utf-8-sig",
+      "start_line": 380,
+      "end_line": 393,
+      "body_lf_utf8_sha256": "2986bb236c850c6a8f90afa1bb3e022ee5add912894f7e3110a4c9a08dfcd422",
+      "body": "void G_InitGentity( gentity_t *e ) {\n\te->inuse = qtrue;\n\te->classname = \"noclass\";\n\te->s.number = e - g_entities;\n\tG_Cod1EntityBorn( e );\n\te->r.ownerNum = ENTITYNUM_NONE;\n\te->headshotDamageScale = 1.0;   // RF, default value\n\te->eventTime = 0;\n\te->freeAfterEvent = qfalse;\n\te->neverFree = qfalse;\n\n\t// RF, init scripting\n\te->scriptStatus.scriptEventIndex = -1;\n}",
+      "direct_lexical_calls": [
+        "G_Cod1EntityBorn"
+      ]
+    },
+    {
+      "name": "G_Spawn",
+      "path": "src/game/g_utils.c",
+      "source_raw_sha256": "982c7fbaf1c98efce3da6238653aeb3a1565c0b5025482134d0a79d237c8fa59",
+      "source_encoding": "utf-8-sig",
+      "start_line": 435,
+      "end_line": 548,
+      "body_lf_utf8_sha256": "c04290d93bede80c25234a1d8fa2796bd241e80be8f9f756f3d84e88e3514b0d",
+      "body": "gentity_t *G_Spawn( void ) {\n\tint i, force;\n\tgentity_t   *e;\n/* R132 fresh-only begin */\n#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n    int cod1Fresh=G_Cod1RngOwnerPolicy()==COD1_RNG_POLICY_FRESH_SP;\n    uint64_t cod1Epoch=0;\n    gentity_t *cod1Entities=NULL;\n    gclient_t *cod1Clients=NULL;\n    int cod1Count=0,cod1HostTime=0;\n    GscEntityRef cod1Ref;\n#endif\n/* R132 fresh-only end */\n\n\te = NULL;   // shut up warning\n\ti = 0;      // shut up warning\n/* R132 fresh-only begin */\n#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n    if(cod1Fresh) {\n        cod1Epoch=G_Cod1EntityMapEpoch();cod1Entities=level.gentities;\n        cod1Clients=level.clients;cod1Count=level.num_entities;cod1HostTime=level.time;\n        if(!G_Cod1RngSpawnContext(cod1Epoch,cod1Entities,cod1Clients,cod1Count,cod1HostTime))\n            return G_Cod1RngSpawnRefused(NULL,NULL);\n    }\n#endif\n/* R132 fresh-only end */\n\tfor ( force = 0 ; force < 2 ; force++ ) {\n\t\t// if we go through all entities and can't find one to free,\n\t\t// override the normal minimum times before use\n\t\te = &g_entities[MAX_CLIENTS];\n\t\tfor ( i = MAX_CLIENTS ; i < level.num_entities ; i++, e++ ) {\n\t\t\tif ( e->inuse ) {\n\t\t\t\tcontinue;\n\t\t\t}\n\n\t\t\t// the first couple seconds of server time can involve a lot of\n\t\t\t// freeing and allocating, so relax the replacement policy\n\t\t\tif ( !force && e->freetime > level.startTime + 2000 && level.time - e->freetime < 1000 ) {\n\t\t\t\tcontinue;\n\t\t\t}\n\n\t\t\t// reuse this slot\n/* R132 fresh-only begin */\n#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n            if(cod1Fresh && !G_Cod1RngSpawnContext(cod1Epoch,\n               cod1Entities,cod1Clients,cod1Count,cod1HostTime))\n                return G_Cod1RngSpawnRefused(NULL,NULL);\n#endif\n/* R132 fresh-only end */\n\t\t\tG_InitGentity( e );\n/* R132 fresh-only begin */\n#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n            if(cod1Fresh && !G_Cod1RngSpawnIdentity(e,cod1Epoch,\n               cod1Entities,cod1Clients,cod1Count,cod1HostTime,&cod1Ref))\n                return G_Cod1RngSpawnRefused(NULL,NULL);\n#endif\n/* R132 fresh-only end */\n\t\t\treturn e;\n\t\t}\n\t\tif ( i != MAX_GENTITIES ) {\n\t\t\tbreak;\n\t\t}\n\t}\n\tif ( i == ENTITYNUM_MAX_NORMAL ) {\n\t\tfor ( i = 0; i < MAX_GENTITIES; i++ ) {\n\t\t\tG_Printf( \"%4i: %s\\n\", i, g_entities[i].classname );\n\t\t}\n\t\tG_Error( \"G_Spawn: no free entities\" );\n\t}\n\n/* R132 fresh-only begin */\n#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n    if(cod1Fresh && (!G_Cod1RngSpawnContext(cod1Epoch,\n       cod1Entities,cod1Clients,cod1Count,cod1HostTime) ||\n       i!=cod1Count || i<MAX_CLIENTS || i>=ENTITYNUM_MAX_NORMAL || e!=&g_entities[i]))\n        return G_Cod1RngSpawnRefused(NULL,NULL);\n#endif\n/* R132 fresh-only end */\n\t// open up a new slot\n\tlevel.num_entities++;\n/* R132 fresh-only begin */\n#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n    if(cod1Fresh) {\n        /* Coherent fresh slots have no actor lease: MapBegin reset or checked\n         * FreeEntity retirement makes Born's cleanup a pure no-trap path.\n         * Publish the new full identity before the actual Locate callback. */\n        G_InitGentity(e);\n        if(!G_Cod1RngSpawnIdentity(e,cod1Epoch,cod1Entities,cod1Clients,\n           cod1Count+1,cod1HostTime,&cod1Ref))\n            return G_Cod1RngSpawnRefused(NULL,NULL);\n    }\n#endif\n/* R132 fresh-only end */\n\n\t// let the server system know that there are more entities\n\ttrap_LocateGameData( level.gentities, level.num_entities, sizeof( gentity_t ),\n\t\t\t\t\t\t &level.clients[0].ps, sizeof( level.clients[0] ) );\n/* R132 fresh-only begin */\n#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n    if(cod1Fresh) {\n        /* No borrowed pointer use follows this callback until the complete\n         * original owner, allocation, arrays, count and time are rechecked. */\n        if(!G_Cod1RngSpawnContext(cod1Epoch,cod1Entities,cod1Clients,\n           cod1Count+1,cod1HostTime) || cod1Ref.epoch!=cod1Epoch ||\n           cod1Ref.slot!=(uint32_t)i || !G_Cod1EntitySameAllocation(&cod1Ref))\n            return G_Cod1RngSpawnRefused(e,&cod1Ref);\n        return e;\n    }\n#endif\n/* R132 fresh-only end */\n\n\tG_InitGentity( e );\n\treturn e;\n}",
+      "direct_lexical_calls": [
+        "G_Cod1EntityMapEpoch",
+        "G_Cod1EntitySameAllocation",
+        "G_Cod1RngOwnerPolicy",
+        "G_Cod1RngSpawnContext",
+        "G_Cod1RngSpawnIdentity",
+        "G_Cod1RngSpawnRefused",
+        "G_Error",
+        "G_InitGentity",
+        "G_Printf",
+        "trap_LocateGameData"
+      ]
+    },
+    {
+      "name": "G_FreeEntity",
+      "path": "src/game/g_utils.c",
+      "source_raw_sha256": "982c7fbaf1c98efce3da6238653aeb3a1565c0b5025482134d0a79d237c8fa59",
+      "source_encoding": "utf-8-sig",
+      "start_line": 578,
+      "end_line": 619,
+      "body_lf_utf8_sha256": "dee5f901b454a07532e0cb3b539ae49a9bb8bcf0fb2aa0bed90a5cb916c6ddd6",
+      "body": "void G_FreeEntity( gentity_t *ed ) {\n#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n\tGscEntityRef cod1FreeRef;\n\tint cod1HadRef = G_Cod1EntityCapture( ed, &cod1FreeRef );\n\tif(cod1HadRef&&!G_Cod1VehicleFreePhase(&cod1FreeRef,0))return;\n\tG_Cod1PlayerLifetimeRetire( ed );\n\t/* Native46200 detaches self and incoming children before spatial unlink. */\n\tif(cod1HadRef&&(!G_Cod1ItemLifecyclePreparedFreeGuard(&cod1FreeRef)||!G_Cod1EntityLinksBeforeFree(&cod1FreeRef)||!G_Cod1ItemLifecyclePreparedFreeGuard(&cod1FreeRef)))return;\n#endif\n\ttrap_UnlinkEntity( ed );     // unlink from world\n#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n\tif(cod1HadRef&&!G_Cod1VehicleFreePhase(&cod1FreeRef,1))return;\n#endif\n\n\tif ( ed->neverFree ) {\n\t\treturn;\n\t}\n#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n\t/* A trap may retire/reuse the slot or replace the map. Never clean up or\n\t * clear the replacement allocation through a borrowed entity pointer. */\n\tif ( cod1HadRef && (!G_Cod1EntitySameAllocation( &cod1FreeRef ) || !G_Cod1ItemLifecyclePreparedFreeGuard(&cod1FreeRef)) ) return;\n\tif ( cod1HadRef && !G_Cod1EntityFree( &cod1FreeRef ) ) return;\n\tif ( cod1HadRef && (!G_Cod1EntitySameAllocation( &cod1FreeRef ) || !G_Cod1ItemLifecyclePreparedFreeGuard(&cod1FreeRef)) ) return;\n\tif ( ed->neverFree ) return;\n#endif\n\n#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n    if(cod1HadRef && (!G_Cod1LoopSoundBeforeFree(&cod1FreeRef) || !G_Cod1LoopFxBeforeFree(&cod1FreeRef) ||\n       !G_Cod1EntitySameAllocation(&cod1FreeRef) || ed->neverFree || !G_Cod1ItemLifecyclePreparedFreeGuard(&cod1FreeRef))) return;\n#endif\n\t#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n\tif(cod1HadRef&&!G_Cod1VehicleFreePhase(&cod1FreeRef,2))return;\n\t#endif\n\tmemset( ed, 0, sizeof( *ed ) );\n\ted->classname = \"freed\";\n\ted->freetime = level.time;\n\ted->inuse = qfalse;\n#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n    if(cod1HadRef&&!G_Cod1VehicleFreePhase(&cod1FreeRef,3))return;\n    if(cod1HadRef)G_Cod1LoopFxAfterFree(&cod1FreeRef);\n#endif\n}",
+      "direct_lexical_calls": [
+        "G_Cod1EntityCapture",
+        "G_Cod1EntityFree",
+        "G_Cod1EntityLinksBeforeFree",
+        "G_Cod1EntitySameAllocation",
+        "G_Cod1ItemLifecyclePreparedFreeGuard",
+        "G_Cod1LoopFxAfterFree",
+        "G_Cod1LoopFxBeforeFree",
+        "G_Cod1LoopSoundBeforeFree",
+        "G_Cod1PlayerLifetimeRetire",
+        "G_Cod1VehicleFreePhase",
+        "memset",
+        "trap_UnlinkEntity"
+      ]
+    },
+    {
+      "name": "G_Cod1MapSpawnBegin",
+      "path": "src/game/g_cod1_mapspawn.h",
+      "source_raw_sha256": "e03e53b283864eb69863a92c88f600b7fd62b5bde57cce7e9bbe07653cafd3da",
+      "source_encoding": "utf-8-sig",
+      "start_line": 31,
+      "end_line": 84,
+      "body_lf_utf8_sha256": "8e71f0c3fa83681c4cb8c0bbf858da7a9aa68e15f1b4cc7fbba1718a0c1a692b",
+      "body": "static void G_Cod1MapSpawnBegin( char mapname[MAX_QPATH] ) {\n    char filename[MAX_QPATH + 16];\n    unsigned char header[8];\n    fileHandle_t file;\n    int length;\n#if defined(COD1_DIRECT_FOG_WIP) && COD1_DIRECT_FOG_WIP\n    char priorFog[COD1_DIRECT_FOG_WIRE_BYTES];\n#endif\n\n#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n    Cod1PathEntitiesReset();\n#endif\n\n    g_cod1StaticBrushCount = 0;\n    g_cod1MapWeaponAliases = 0;\n    g_cod1ScriptOriginCount = 0;\n    g_cod1ScriptModelCount = 0;\n    g_cod1ScriptModelUnassigned = 0;\n    g_cod1ScriptModelRejected = 0;\n    g_cod1ScriptScaleRejected = 0;\n    /* Never wrap a resolver invocation onto another map incarnation. The\n     * checked entity host has its own identity; this guards shared path\n     * storage if a configstring trap changes maps before the helper returns. */\n    if ( g_cod1ScriptModelCacheEpoch == UINT_MAX ) {\n        g_cod1ScriptModelCacheRetired = qtrue;\n    } else {\n        ++g_cod1ScriptModelCacheEpoch;\n    }\n    memset( g_cod1ScriptModelPaths, 0, sizeof( g_cod1ScriptModelPaths ) );\n    g_cod1MapEntities = qfalse;\n#if defined(COD1_DIRECT_FOG_WIP) && COD1_DIRECT_FOG_WIP\n    /* A quick map_restart keeps server configstrings across GAME_INIT. The\n     * prior script epoch's target must not become the new level's fog, or\n     * block the initial RTCW fogswitch. This also clears an orphaned tag if\n     * maps/<name>.bsp changed to v58. A subsequent save load restores its\n     * own target after the player connects and G_LoadGame reads the save. */\n    trap_GetConfigstring( CS_FOGVARS, priorFog, sizeof( priorFog ) );\n    if ( Cod1DirectFogTagged( priorFog ) ) {\n        trap_SetConfigstring( CS_FOGVARS, \"\" );\n    }\n#endif\n    trap_Cvar_VariableStringBuffer( \"mapname\", mapname, MAX_QPATH );\n    Com_sprintf( filename, sizeof(filename), \"maps/%s.bsp\", mapname );\n    length = trap_FS_FOpenFile( filename, &file, FS_READ );\n    if ( length < 0 ) {\n        return;\n    }\n    if ( length >= sizeof(header) ) {\n        trap_FS_Read( header, sizeof(header), file );\n        g_cod1MapEntities = !memcmp(header, \"IBSP\", 4) && header[4] == 59 &&\n            !header[5] && !header[6] && !header[7];\n    }\n    trap_FS_FCloseFile( file );\n}",
+      "direct_lexical_calls": [
+        "Cod1DirectFogTagged",
+        "Cod1PathEntitiesReset",
+        "Com_sprintf",
+        "memcmp",
+        "memset",
+        "trap_Cvar_VariableStringBuffer",
+        "trap_FS_FCloseFile",
+        "trap_FS_FOpenFile",
+        "trap_FS_Read",
+        "trap_GetConfigstring",
+        "trap_SetConfigstring"
+      ]
+    },
+    {
+      "name": "G_SpawnEntitiesFromString",
+      "path": "src/game/g_spawn.c",
+      "source_raw_sha256": "2c8bed02013c7b28143af98c03c45a4b92dd6d3b8c9ba641af081fb0f5249046",
+      "source_encoding": "utf-8-sig",
+      "start_line": 1165,
+      "end_line": 1262,
+      "body_lf_utf8_sha256": "b1542c22e59040fe0b02a066c05b394844f2024487268b20fcbde2711f4c585f",
+      "body": "void G_SpawnEntitiesFromString( void ) {\n    char probedMap47[MAX_QPATH];\n    cod1LoadProfile_t loadProfile;\n\tint modelMax = 0;\n\tint *bspModelMax;\n\n\tcod1SpawnMaxInlineModel = -1;\n    Cod1LoadProfileBegin( &loadProfile );\n    G_Cod1GscCampaignMapProfile();\n\tG_Cod1MapSpawnBegin(probedMap47);\n\tbspModelMax = g_cod1MapEntities ? &modelMax : NULL;\n    G_Cod1GscCampaignObserve47(probedMap47);\n    AICast_BeginLevel();\n    Cod1LoadProfileMark( &loadProfile, \"map_profile_and_probe\" );\n    /* RTCW script formats are not a second authority on native CoD SP maps.\n     * The format probe above is fresh for every GAME_INIT, including restart. */\n#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n    if ( g_cod1MapEntities && g_gametype.integer == GT_SINGLE_PLAYER ) {\n        level.scriptAI = NULL;\n        level.scriptEntity = NULL;\n        trap_Cvar_Register( &g_scriptDebug, \"g_scriptDebug\", \"0\", 0 );\n        trap_Cvar_Set( \"ai_scriptName\", \"\" );\n        trap_Cvar_Set( \"g_scriptName\", \"\" );\n        G_Printf( \"[OPT_R57A] native BSP59 SP: RTCW .ai and .script loaders bypassed\\n\" );\n    } else\n#endif\n    {\n        extern void AICast_ScriptLoad( void );\n        if ( g_gametype.integer == GT_SINGLE_PLAYER ) AICast_ScriptLoad();\n        G_Script_ScriptLoad();\n    }\n\tG_Cod1SpawnerMapBegin();\n#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n\tCod1NodeRegistryBegin();\n\tVehicleBegin();\n\tCod1AiDomainBegin();\n\tCod1ActorPrefixBegin();\n#endif\n\t// allow calls to G_Spawn*()\n\tlevel.spawning = qtrue;\n\tlevel.numSpawnVars = 0;\n\tCod1LoadProfileMark( &loadProfile, \"script_resources_and_spawn_owners\" );\n#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n\tCod1ActorPrefixPrepass();\n\tCod1LoadProfileMark( &loadProfile, \"actor_prepass\" );\n\tif(!G_Cod1GscTestPrepareBeforeBsp(level.time)){G_Error(\"CoD1 early program preparation refused\");return;}\n\tCod1LoadProfileMark( &loadProfile, \"gsc_prepare_before_bsp\" );\n#endif\n\n\t// the worldspawn is not an actual entity, but it still\n\t// has a \"spawn\" function to perform any global setup\n\t// needed by a level (setting configstrings or cvars, etc)\n\tif ( !G_ParseMapSpawnVars( bspModelMax ) ) {\n\t\tG_Error( \"SpawnEntities: no entities\" );\n\t}\n\tSP_worldspawn();\n\n\t// parse ents\n\twhile ( G_ParseMapSpawnVars( bspModelMax ) ) {\n#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n        if(!Cod1ActorPrepassRecordAdmit()){G_Error(\"CoD1 Actor record replay refused: %s\",cod1ActorPrefix.error);return;}\n#endif\n\t\tG_SpawnGEntityFromSpawnVars();\n\t}\n\tCod1LoadProfileMark( &loadProfile, \"bsp_entity_spawn\" );\n#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n    if(!Cod1ActorPrepassRecordFinish()){G_Error(\"CoD1 Actor record replay incomplete: %s\",cod1ActorPrefix.error);return;}\n    if(!G_Cod1GscTestPreparePlacedResources()){G_Error(\"CoD1 placed currentstate resource owner refused\");return;}\n    Cod1LoadProfileMark( &loadProfile, \"placed_resources\" );\n#endif\n\n\tlevel.spawning = qfalse;            // any future calls to G_Spawn*() will be errors\n#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP\n\tCod1NodeRegistryFinish();\n\tVehicleFinish();\n\tCod1AiDomainFinish();\n\tCod1ActorPrefixFinish();\n#endif\n\tif ( g_cod1ScriptOriginCount || g_cod1ScriptModelCount ) {\n\t\tG_Printf( \"CoD1 script entity bootstrap: %d script_origin, %d script_model retained; %d models unassigned, %d model assignments rejected, %d scales rejected; visual models use the existing bind-pose adapter\\n\",\n\t\t\tg_cod1ScriptOriginCount, g_cod1ScriptModelCount,\n\t\t\tg_cod1ScriptModelUnassigned, g_cod1ScriptModelRejected,\n\t\t\tg_cod1ScriptScaleRejected );\n\t}\n\tif ( g_cod1StaticBrushCount ) {\n\t\tG_Printf( \"CoD1 map bootstrap: %d static script_brushmodel entities; GSC motion, visibility and mission logic are not implemented\\n\",\n\t\t\tg_cod1StaticBrushCount );\n\t}\n\tif ( g_cod1MapWeaponAliases ) {\n\t\tG_Printf( \"CoD1 map entities: %d weapon pickup aliases resolved to existing inventory items\\n\",\n\t\t\tg_cod1MapWeaponAliases );\n\t}\n\tif ( bspModelMax ) {\n\t\tcod1SpawnMaxInlineModel = modelMax;\n\t}\n\tCod1LoadProfileMark( &loadProfile, \"spawn_finalize\" );\n\tCod1LoadProfileReport( &loadProfile, \"game_map_spawn\", probedMap47 );\n}",
+      "direct_lexical_calls": [
+        "AICast_BeginLevel",
+        "AICast_ScriptLoad",
+        "Cod1ActorPrefixBegin",
+        "Cod1ActorPrefixFinish",
+        "Cod1ActorPrefixPrepass",
+        "Cod1ActorPrepassRecordAdmit",
+        "Cod1ActorPrepassRecordFinish",
+        "Cod1AiDomainBegin",
+        "Cod1AiDomainFinish",
+        "Cod1LoadProfileBegin",
+        "Cod1LoadProfileMark",
+        "Cod1LoadProfileReport",
+        "Cod1NodeRegistryBegin",
+        "Cod1NodeRegistryFinish",
+        "G_Cod1GscCampaignMapProfile",
+        "G_Cod1GscCampaignObserve47",
+        "G_Cod1GscTestPrepareBeforeBsp",
+        "G_Cod1GscTestPreparePlacedResources",
+        "G_Cod1MapSpawnBegin",
+        "G_Cod1SpawnerMapBegin",
+        "G_Error",
+        "G_ParseMapSpawnVars",
+        "G_Printf",
+        "G_Script_ScriptLoad",
+        "G_SpawnGEntityFromSpawnVars",
+        "SP_worldspawn",
+        "VehicleBegin",
+        "VehicleFinish",
+        "trap_Cvar_Register",
+        "trap_Cvar_Set"
+      ]
+    },
+    {
+      "name": "G_Cod1MapEntities",
+      "path": "src/game/g_spawn.c",
+      "source_raw_sha256": "2c8bed02013c7b28143af98c03c45a4b92dd6d3b8c9ba641af081fb0f5249046",
+      "source_encoding": "utf-8-sig",
+      "start_line": 52,
+      "end_line": 54,
+      "body_lf_utf8_sha256": "2386217bc34353179aafac993cd461c0ba5075a8762a12559c424df1d542d38b",
+      "body": "qboolean G_Cod1MapEntities( void ) {\n\treturn g_cod1MapEntities;\n}",
+      "direct_lexical_calls": []
+    },
+    {
+      "name": "G_Cod1RngOwnerPolicy",
+      "path": "src/game/g_cod1_rng_owner.inc",
+      "source_raw_sha256": "cd652f826a740a4fb0468a0bd231cbe7b30616c2d0d0dfcd4b692391a158f4f4",
+      "source_encoding": "utf-8-sig",
+      "start_line": 26,
+      "end_line": 28,
+      "body_lf_utf8_sha256": "4786ee14024ce706bedd02b8d487972f0a53ae7eb2ad61eb2f42ddd1a59409cb",
+      "body": "int G_Cod1RngOwnerPolicy(void) {\n    return cod1RngOwner.policy;\n}",
+      "direct_lexical_calls": []
+    },
+    {
+      "name": "ActorMapAvailable",
+      "path": "src/game/gsc_host/g_cod1_actor_registry.inc",
+      "source_raw_sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d",
+      "source_encoding": "utf-8-sig",
+      "start_line": 338,
+      "end_line": 342,
+      "body_lf_utf8_sha256": "3b83030623977e325f30bb3cdeb55d0d02c15f0741a88355619f57e01b540e68",
+      "body": "static int ActorMapAvailable( void ) {\n    return cod1EntityActive && cod1EntityEpoch &&\n        G_Cod1MapEntities() && g_gametype.integer == GT_SINGLE_PLAYER &&\n        level.num_entities >= MAX_CLIENTS && level.num_entities <= MAX_GENTITIES;\n}",
+      "direct_lexical_calls": [
+        "G_Cod1MapEntities"
+      ]
+    },
+    {
+      "name": "ActorOwnerAllowed",
+      "path": "src/game/gsc_host/g_cod1_actor_registry.inc",
+      "source_raw_sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d",
+      "source_encoding": "utf-8-sig",
+      "start_line": 363,
+      "end_line": 379,
+      "body_lf_utf8_sha256": "4d4b767484a9eaf96e2ee9cc7d8542855422a2cddf6e11414774efdc8e397d79",
+      "body": "static int ActorOwnerAllowed( const GscEntityRef *ref, int player ) {\n    const gentity_t *e;\n    if ( !ActorMapAvailable() || !G_Cod1EntitySameAllocation( ref ) ||\n         level.time < 0 || cod1ActorSerial == UINT64_MAX ) return 0;\n    e = &g_entities[ref->slot];\n    if ( AmmoCandidateOwned( ref ) || cod1ActorByEntity[ref->slot] || cod1SentientByEntity[ref->slot] ||\n         ( e->r.svFlags & ( SVF_CASTAI | SVF_BOT ) ) || e->aiCharacter ||\n         e->aiAttributes || e->AIScript_AlertEntity || e->aiInactive ) return 0;\n    if ( !player ) return ref->slot >= MAX_CLIENTS &&\n        ref->slot < ENTITYNUM_MAX_NORMAL && !e->client && !e->aiName;\n    return ref->slot < MAX_CLIENTS && level.clients &&\n        level.maxclients > 0 && level.maxclients <= MAX_CLIENTS &&\n        ref->slot < (uint32_t)level.maxclients &&\n        e->client == &level.clients[ref->slot] &&\n        e->client->pers.connected == CON_CONNECTED && !e->client->ps.aiChar &&\n        ( !e->aiName || !strcmp( e->aiName, \"player\" ) );\n}",
+      "direct_lexical_calls": [
+        "ActorMapAvailable",
+        "AmmoCandidateOwned",
+        "G_Cod1EntitySameAllocation",
+        "strcmp"
+      ]
+    },
+    {
+      "name": "ActorReserve",
+      "path": "src/game/gsc_host/g_cod1_actor_registry.inc",
+      "source_raw_sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d",
+      "source_encoding": "utf-8-sig",
+      "start_line": 380,
+      "end_line": 437,
+      "body_lf_utf8_sha256": "daaa5d7f9b61ee6aa3b54c4a00ee97d557aff61fad6dd5c91bc4f6261cdd9432",
+      "body": "static int ActorReserve( const GscEntityRef *entity, cod1ActorLease_t *out,\n    int player, char *error, size_t size ) {\n    GscEntityRef ref;\n    cod1ActorLease_t lease;\n    int ai = -1, si;\n    if ( !ActorArguments( entity, sizeof( *entity ), out, sizeof( *out ), error, size ) ) return 0;\n    if ( !entity || !out ) { EntityError( error, size, \"actor reservation requires identity and output\" ); return 0; }\n    ref = *entity;\n    if ( !ActorOwnerAllowed( &ref, player ) ) {\n        EntityError( error, size, \"actor reservation requires an unowned current CoD SP allocation and nonnegative time\" ); return 0;\n    }\n    if ( !player ) {\n        ai = ActorPickActor();\n        if ( ai < 0 ) { EntityError( error, size, \"actor pool exhausted; native forced eviction is unsupported\" ); return 0; }\n        memset( &cod1Actors[ai], 0, sizeof( cod1Actors[ai] ) );\n        cod1Actors[ai].activation = level.time;\n        cod1Actors[ai].sentientIndex = COD1_ACTOR_NO_INDEX;\n        ActorAllocationDefaults( &cod1Actors[ai].defaults.allocation );\n        /* Native allocator zeroes queue/top and writes state4 at +a4. */\n        cod1Actors[ai].critical.stack[0] = cod1Actors[ai].defaults.allocation.cell00a4;\n    }\n    si = ActorPickSentient();\n    if ( si < 0 ) {\n        if ( ai >= 0 ) ActorRetireActor( (uint32_t)ai );\n        EntityError( error, size, \"sentient pool exhausted; provisional actor rolled back\" ); return 0;\n    }\n    memset( &lease, 0, sizeof( lease ) );\n    lease.entity = ref;\n    lease.serial = ++cod1ActorSerial;\n    lease.actorIndex = ai < 0 ? COD1_ACTOR_NO_INDEX : (uint32_t)ai;\n    lease.sentientIndex = (uint32_t)si;\n    lease.kind = player ? COD1_ACTOR_LEASE_PLAYER : COD1_ACTOR_LEASE_ACTOR;\n    memset( &cod1Sentients[si], 0, sizeof( cod1Sentients[si] ) );\n    cod1Sentients[si].enemyKnown=1;\n    cod1Sentients[si].activation = level.time;\n    cod1Sentients[si].serial = lease.serial;\n    cod1Sentients[si].owner = ref;\n    cod1Sentients[si].actorIndex = lease.actorIndex;\n    cod1Sentients[si].kind = lease.kind;\n    cod1SentientByEntity[ref.slot] = (unsigned char)(si + 1);\n    if ( ai >= 0 ) {\n        cod1Actors[ai].serial = lease.serial;\n        TurretMountFresh((uint32_t)ai,lease.serial);\n        cod1Actors[ai].owner = ref;\n        cod1Actors[ai].sentientIndex = (uint32_t)si;\n        cod1ActorByEntity[ref.slot] = (unsigned char)(ai + 1);\n        /* Exclusive canonical representation construction at genuine Actor\n         * birth. This is not a read of original raw entity29C/294. */\n        if(!FreshAuxConstruct(cod1Actors+ai,&lease)){\n            ActorRetireActor((uint32_t)ai);\n            EntityError(error,size,\"fresh scripted auxiliary owner construction refused\");return 0;\n        }\n        ActorControllerFresh((uint32_t)ai,lease.serial);\n    }\n    ActorNativeStaticInvalidateSource(&ref);\n    *out = lease;\n    return 1;\n}",
+      "direct_lexical_calls": [
+        "ActorAllocationDefaults",
+        "ActorArguments",
+        "ActorControllerFresh",
+        "ActorNativeStaticInvalidateSource",
+        "ActorOwnerAllowed",
+        "ActorPickActor",
+        "ActorPickSentient",
+        "ActorRetireActor",
+        "EntityError",
+        "FreshAuxConstruct",
+        "TurretMountFresh",
+        "memset"
+      ]
+    },
+    {
+      "name": "G_Cod1ActorReserve",
+      "path": "src/game/gsc_host/g_cod1_actor_registry.inc",
+      "source_raw_sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d",
+      "source_encoding": "utf-8-sig",
+      "start_line": 438,
+      "end_line": 439,
+      "body_lf_utf8_sha256": "45521a6284d5710f47007904156250bee52a179f9dea78ccfaa6cf72cecf1275",
+      "body": "int G_Cod1ActorReserve( const GscEntityRef *entity, cod1ActorLease_t *out,\n    char *error, size_t size ) { return ActorReserve( entity, out, 0, error, size ); }",
+      "direct_lexical_calls": [
+        "ActorReserve"
+      ]
+    },
+    {
+      "name": "G_Cod1ActorInitializeLocalDefaults",
+      "path": "src/game/gsc_host/g_cod1_actor_registry.inc",
+      "source_raw_sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d",
+      "source_encoding": "utf-8-sig",
+      "start_line": 579,
+      "end_line": 613,
+      "body_lf_utf8_sha256": "9851d1d3ddbcab9a1b1b11f9aa4047796c231d721f783d07992c31bca9f0b87e",
+      "body": "int G_Cod1ActorInitializeLocalDefaults( const cod1ActorLease_t *input,\n    char *error, size_t size ) {\n    cod1ActorLease_t lease;\n    cod1ActorRecord_t *a;\n    uint32_t *life, *path;\n    static const float bbox[6] = { -15.0f, -15.0f, 0.0f, 15.0f, 15.0f, 72.0f };\n    int i;\n    if ( !ActorArguments( input, sizeof( *input ), NULL, 0, error, size ) ) return 0;\n    if ( !input ) { EntityError( error, size, \"actor defaults require a lease\" ); return 0; }\n    lease = *input;\n    if ( !ActorLeaseValid( &lease ) || lease.kind != COD1_ACTOR_LEASE_ACTOR ||\n         cod1Actors[lease.actorIndex].dataInitialized ) {\n        EntityError( error, size, \"actor defaults require a current uninitialized provisional actor lease\" ); return 0;\n    }\n    a = &cod1Actors[lease.actorIndex];\n    life = a->defaults.lifeWords; path = a->defaults.pathWords;\n    memset( life, 0, sizeof( a->defaults.lifeWords ) );\n    /* 0x2004fd90: six bit-preserving bbox values, independently alive cell,\n     * checked canonical engine slot as zero-extended native entity index. */\n    life[(0x284-0x26c)/4] = UINT32_C(0x7fe);\n    life[(0x2a4-0x26c)/4] = 1;\n    life[(0x2a8-0x26c)/4] = lease.entity.slot;\n    life[(0x2b4-0x26c)/4] = 50;\n    for ( i = 0; i < 6; ++i ) life[(0x2b8-0x26c)/4+i] = ActorFloatBits( bbox[i] );\n    life[(0x2d0-0x26c)/4] = UINT32_C(0x02820011);\n    life[(0x35c-0x26c)/4] = UINT32_C(0x7ff);\n    /* 0x20052a00: numeric WORD at +0x6fe is the upper half of its DWORD. */\n    memset( path, 0, sizeof( a->defaults.pathWords ) );\n    path[(0x6fc-0x374)/4] = UINT32_C(0x07ff0000);\n    path[(0x724-0x374)/4] = UINT32_C(0x47000000);\n    a->defaults.cell0774 = 0;\n    a->alive = 1;\n    a->dataInitialized = 1;\n    return 1;\n}",
+      "direct_lexical_calls": [
+        "ActorArguments",
+        "ActorFloatBits",
+        "ActorLeaseValid",
+        "EntityError",
+        "UINT32_C",
+        "memset"
+      ]
+    },
+    {
+      "name": "G_Cod1ActorInitializeNativeData",
+      "path": "src/game/gsc_host/g_cod1_actor_registry.inc",
+      "source_raw_sha256": "77989c402bec367a5c0ddb7801ac2280c88d99141b6a89b7ea9b427fd9b3db2d",
+      "source_encoding": "utf-8-sig",
+      "start_line": 626,
+      "end_line": 690,
+      "body_lf_utf8_sha256": "cd88ddef7e1ff74e4ff319f799e54ac225ec8ef2235dafa233738dea67022e5b",
+      "body": "int G_Cod1ActorInitializeNativeData( const cod1ActorLease_t *input,\n    uint32_t nativeServerFlags, uint32_t nativeEntityFlags,\n    char *error, size_t size ) {\n    cod1ActorLease_t lease;\n    cod1ActorNativeData_t data;\n    cod1SentientDefaults_t sentient;\n    cod1ActorRecord_t *a;\n    const gentity_t *ent;\n    vec3_t lookAngles;\n    int i;\n    if ( !ActorArguments( input, sizeof(*input), NULL, 0, error, size ) ) return 0;\n    if ( !input ) { EntityError(error,size,\"native actor data requires a lease\"); return 0; }\n    lease = *input;\n    if ( !ActorLeaseValid(&lease) || lease.kind != COD1_ACTOR_LEASE_ACTOR ) {\n        EntityError(error,size,\"native actor data requires a current provisional actor lease\"); return 0;\n    }\n    a = &cod1Actors[lease.actorIndex];\n    if ( a->nativeDataInitialized || (a->dataInitialized && !a->alive) ) {\n        EntityError(error,size,\"native actor data cannot reinitialize a completed or dead data stage\"); return 0;\n    }\n    ent = &g_entities[lease.entity.slot];\n    memset(&data,0,sizeof(data));memset(&sentient,0,sizeof(sentient));\n    for ( i=0; i<3; ++i ) {\n        if ( !isfinite(ent->r.currentOrigin[i]) || !isfinite(ent->r.currentAngles[i]) ) {\n            EntityError(error,size,\"native actor data requires a finite current pose\"); return 0;\n        }\n        data.entity.origin[i] = data.entity.originTrajectory[i] = ent->r.currentOrigin[i];\n        data.entity.angles[i] = data.entity.angleTrajectory[i] = ent->r.currentAngles[i];\n    }\n    if ( !ActorQuantizeAngle(data.entity.angles[0],&data.orientation.pitch) ||\n         !ActorQuantizeAngle(data.entity.angles[1],&data.orientation.yaw) ) {\n        EntityError(error,size,\"native actor angle is outside the bounded int32 conversion range\"); return 0;\n    }\n    data.orientation.yawCopy = data.orientation.yaw;\n    data.orientation.lookPitch = data.orientation.pitch;\n    data.orientation.lookYaw = data.orientation.yaw;\n    lookAngles[0] = data.orientation.pitch;lookAngles[1] = data.orientation.yaw;lookAngles[2] = 0;\n    AngleVectors(lookAngles,data.orientation.lookforward,data.orientation.lookright,data.orientation.lookup);\n    data.entity.mins[0] = data.entity.mins[1] = -15.0f;\n    data.entity.maxs[0] = data.entity.maxs[1] = 15.0f;data.entity.maxs[2] = 72.0f;\n    data.entity.health = data.entity.maxhealth = 100;data.entity.takedamage = 1;\n    data.entity.nativeKind = 11;data.entity.nativeClipMask = UINT32_C(0x02820011);\n    data.entity.nativeContents = UINT32_C(0x4000);\n    data.entity.nativeServerFlags = nativeServerFlags | UINT32_C(8);\n    data.entity.nativeEntityFlags = nativeEntityFlags | UINT32_C(0x28000);\n    data.entity.cell0010 = 16;\n    data.entity.cell01b4 = data.entity.cell01bc = data.entity.cell01c0 = data.entity.cell01c4 = 1;\n    data.entity.cell01c8 = 3;\n    data.actor.accuracy = ActorFloatFromBits(UINT32_C(0x3e4ccccd));\n    data.actor.accuracystationarymod = 1.0f;data.actor.cell00e4 = -6969.0f;\n    data.actor.cell00dc = 4;data.actor.cell0234 = 7;\n    data.actor.dropweapon = data.actor.drawoncompass = 1;data.actor.cell11c4 = UINT32_MAX;\n    data.actor.useable = 0; /* Conditional original prelink Actor+11b8 BYTE. */\n    data.actor.cell074c = 3.0f;data.actor.cell0750 = 9.0f;\n    data.lookat.parameter = 120.0f;data.lookat.yawLimits[0] = data.lookat.yawLimits[1] = 90.0f;\n    sentient.team = 3;sentient.goalradius = 384.0f;sentient.goalradiusSquared = 147456.0f;\n    sentient.cell0020 = -1.0f;sentient.goalangletolerance = 20.0f;sentient.scariness = 1.0f;\n    /* All fallible input validation precedes this pure commit. No callback,\n     * shared state mutation, pointer adoption or actor VM admission occurs. */\n    if ( !a->dataInitialized && !G_Cod1ActorInitializeLocalDefaults(&lease,error,size) ) return 0;\n    a->nativeData = data;\n    cod1Sentients[lease.sentientIndex].defaults = sentient;\n    a->nativeDataInitialized = 1;\n    return 1;\n}",
+      "direct_lexical_calls": [
+        "ActorArguments",
+        "ActorFloatFromBits",
+        "ActorLeaseValid",
+        "ActorQuantizeAngle",
+        "AngleVectors",
+        "EntityError",
+        "G_Cod1ActorInitializeLocalDefaults",
+        "UINT32_C",
+        "isfinite",
+        "memset"
+      ]
+    },
+    {
+      "name": "ActorGoalLease",
+      "path": "src/game/gsc_host/g_cod1_actor_goal.inc",
+      "source_raw_sha256": "65b66205da26aef1c4c904f948c5de2af6c3a3092abdf6f146601c65727c9dd3",
+      "source_encoding": "utf-8-sig",
+      "start_line": 16,
+      "end_line": 24,
+      "body_lf_utf8_sha256": "880616e24c1fe71af9cd752f3f4ec9e262bb369c070ab6f7060b9703b177b302",
+      "body": "static int ActorGoalLease(const GscEntityRef *ref,cod1ActorLease_t *lease) {\n    unsigned i;cod1ActorRecord_t *a;\n    if(!ref||!G_Cod1EntitySameAllocation(ref)||ref->slot>=MAX_GENTITIES||!cod1ActorByEntity[ref->slot])return 0;\n    i=cod1ActorByEntity[ref->slot]-1;if(i>=COD1_ACTOR_CAPACITY)return 0;a=&cod1Actors[i];\n    memset(lease,0,sizeof(*lease));lease->entity=*ref;lease->actorIndex=i;lease->sentientIndex=a->sentientIndex;\n    lease->serial=a->serial;lease->kind=COD1_ACTOR_LEASE_ACTOR;\n    return ActorLeaseValid(lease)&&a->alive&&a->nativeDataInitialized&&!a->initialized&&\n        !a->spatial.busy&&!a->dobj.busy&&!a->modelBusy&&!a->modelMethodBusy;\n}",
+      "direct_lexical_calls": [
+        "ActorLeaseValid",
+        "G_Cod1EntitySameAllocation",
+        "memset"
+      ]
+    },
+    {
+      "name": "ActorLookBegin",
+      "path": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "source_raw_sha256": "730c0e76b1602d1b5d820f49c0ae8352c95ce7382da050924a060eb861b864e3",
+      "source_encoding": "utf-8-sig",
+      "start_line": 49,
+      "end_line": 54,
+      "body_lf_utf8_sha256": "b42794ee25f7833afdbbbf35c20ed8aaac9123f47d9e4b94b213429473714826",
+      "body": "static int ActorLookBegin(C1ALCall*c,const GscEntityRef*entity,int now,const void*source,size_t bytes,const void*copy,int(*current)(void*),void*ctx){\n if(cod1ActorLookOperation.busy){cod1ActorLookOperation.cancelled=1;return 0;}\n if(!entity||!source||!bytes||!copy||!current||now!=level.time||cod1ActorLookOperation.serial==UINT64_MAX||!ActorGoalBuffers(source,bytes,NULL,0,NULL,0)||ActorLookPrivate(source,bytes))return 0;\n memset(c,0,sizeof(*c));c->entity=*entity;c->source=source;c->bytes=bytes;c->copy=copy;c->now=now;c->epoch=cod1EntityEpoch;c->current=current;c->ctx=ctx;if(!ActorGoalLease(&c->entity,&c->lease))return 0;\n cod1ActorLookOperation.busy=1;cod1ActorLookOperation.cancelled=0;c->serial=++cod1ActorLookOperation.serial;if(!ActorLookFence(c)){cod1ActorLookOperation.busy=0;return 0;}return 1;\n}",
+      "direct_lexical_calls": [
+        "ActorGoalBuffers",
+        "ActorGoalLease",
+        "ActorLookFence",
+        "ActorLookPrivate",
+        "memset"
+      ]
+    },
+    {
+      "name": "ActorLookScope",
+      "path": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "source_raw_sha256": "730c0e76b1602d1b5d820f49c0ae8352c95ce7382da050924a060eb861b864e3",
+      "source_encoding": "utf-8-sig",
+      "start_line": 19,
+      "end_line": 22,
+      "body_lf_utf8_sha256": "150373ddedd0dd7abb155343d048b6eded3a382064e34e9452c97b5ec7426eef",
+      "body": "static int ActorLookScope(C1ALCall*c){cod1ActorLease_t lease;\n return c&&cod1ActorLookOperation.busy&&!cod1ActorLookOperation.cancelled&&c->serial==cod1ActorLookOperation.serial&&c->epoch==cod1EntityEpoch&&cod1EntityReady&&!level.spawning&&!level.restarted&&level.time==c->now&&ActorMapAvailable()&&TurretAnimationMapCurrent(cod1TurretAnimationReceipt)&&\n  ActorGoalBuffers(c->source,c->bytes,NULL,0,NULL,0)&&!ActorLookPrivate(c->source,c->bytes)&&!memcmp(c->source,c->copy,c->bytes)&&ActorGoalLease(&c->entity,&lease)&&!memcmp(&lease,&c->lease,sizeof(lease));\n}",
+      "direct_lexical_calls": [
+        "ActorGoalBuffers",
+        "ActorGoalLease",
+        "ActorLookPrivate",
+        "ActorMapAvailable",
+        "TurretAnimationMapCurrent",
+        "memcmp"
+      ]
+    },
+    {
+      "name": "ActorEyeInvoke",
+      "path": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "source_raw_sha256": "730c0e76b1602d1b5d820f49c0ae8352c95ce7382da050924a060eb861b864e3",
+      "source_encoding": "utf-8-sig",
+      "start_line": 177,
+      "end_line": 209,
+      "body_lf_utf8_sha256": "0edba78763c6c94e131b3bd7f865e17b9e8008f801b290ee3a44204420d3e29d",
+      "body": "static int ActorEyeInvoke(void*unused,const GscSpatialNativeRequest*input,GscSpatialNativeResult*out,char*error,size_t cap,int(*current)(void*),void*ctx){\n GscSpatialNativeRequest q;GscSpatialNativeResult reply;cod1ActorLease_t lease;C1ALCall c;C1ALEyeSnapshot*s=NULL;float matrix[16];int ok=0;(void)unused;\n if(cod1ActorLookOperation.busy){cod1ActorLookOperation.cancelled=1;return 0;}\n if(!input||!out||!current||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(input,sizeof(*input))||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap))return 0;\n q=*input;\n if(q.kind==GSC_SPATIAL_STANDING_NODE){\n  GscNodeRef node={0};\n  if(q.now_ms!=level.time||q.other.epoch||!ActorGoalLease(&q.receiver,&lease)||!current(ctx))return 0;\n  if(!ActorLeaseValid(&lease)||!G_Cod1StandingNode(g_entities[q.receiver.slot].r.currentOrigin,\n      &cod1Actors[lease.actorIndex].standingNode,&node)||!current(ctx)||!ActorLeaseValid(&lease)||memcmp(input,&q,sizeof(q)))return 0;\n  memset(&reply,0,sizeof(reply));reply.kind=GSC_SPATIAL_RESULT_NODE;reply.value=node.generation;\n  reply.node.epochLo=(uint32_t)node.epoch;reply.node.epochHi=(uint32_t)(node.epoch>>32);reply.node.index=node.index;\n  if(!cod1Actors[lease.actorIndex].standingNode.generation && node.generation)\n    G_Printf(\"[Training standing node] owner=%u node=%u xyz=%.2f %.2f %.2f\\n\",q.receiver.slot,node.index,\n     g_entities[q.receiver.slot].r.currentOrigin[0],g_entities[q.receiver.slot].r.currentOrigin[1],g_entities[q.receiver.slot].r.currentOrigin[2]);\n  cod1Actors[lease.actorIndex].standingNode=node;*out=reply;return 1;\n }\n if(q.kind!=GSC_SPATIAL_GET_EYE||!ActorGoalLease(&q.receiver,&lease)){\n  const GscSpatialNativeHost*host=G_Cod1SpatialNativeHost();\n  return host&&host->invoke&&host->invoke(host->user,input,out,error,cap,current,ctx)==1;\n }\n if(q.other.epoch||q.other.slot||q.other.generation||q.now_ms!=level.time)return 0;\n s=malloc(sizeof(*s));if(!s)return 0;memcpy(&s->actor,cod1Actors+lease.actorIndex,sizeof(s->actor));memcpy(&s->body,g_entities+q.receiver.slot,sizeof(s->body));\n cod1ActorLookOperation.stage=s;cod1ActorLookOperation.bytes=sizeof(*s);\n if(!ActorLookBegin(&c,&q.receiver,q.now_ms,input,sizeof(*input),&q,current,ctx))goto done;\n memset(&reply,0,sizeof(reply));\n if(!ActorEyeSnapshots(&c,s)||!ActorLookPreparePose(&c)||!ActorLookTagMatrix(&c,\"TAG_EYE\",matrix)||!ActorEyeMatrixOrigin(matrix,reply.vector)||!ActorLookFence(&c)||!ActorEyeSnapshots(&c,s))goto done;\n if(!isfinite(reply.vector[0])||!isfinite(reply.vector[1])||!isfinite(reply.vector[2]))goto done;\n reply.kind=GSC_SPATIAL_RESULT_VECTOR;\n if(!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap)||!ActorEyeSnapshots(&c,s))goto done;\n *out=reply;ok=1;\ndone:cod1ActorLookOperation.stage=NULL;cod1ActorLookOperation.bytes=0;cod1ActorLookOperation.busy=0;free(s);return ok;\n}",
+      "direct_lexical_calls": [
+        "ActorEyeMatrixOrigin",
+        "ActorEyeSnapshots",
+        "ActorGoalBuffers",
+        "ActorGoalLease",
+        "ActorLeaseValid",
+        "ActorLookBegin",
+        "ActorLookFence",
+        "ActorLookPreparePose",
+        "ActorLookPrivate",
+        "ActorLookTagMatrix",
+        "G_Cod1SpatialNativeHost",
+        "G_Cod1StandingNode",
+        "G_Printf",
+        "current",
+        "free",
+        "invoke",
+        "isfinite",
+        "malloc",
+        "memcmp",
+        "memcpy",
+        "memset"
+      ]
+    },
+    {
+      "name": "ActorGenericLookLoad",
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "source_raw_sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11",
+      "source_encoding": "utf-8-sig",
+      "start_line": 161,
+      "end_line": 180,
+      "body_lf_utf8_sha256": "550bd81ed162f8c7d40a8c4af3340bd8dce2f5c6526ff4f5e612a0b17f5d384a",
+      "body": "static int ActorGenericLookLoad(void) {\n c1aut14Bank_t stage;uint64_t epoch=cod1EntityEpoch,revision=cod1GenericLookRevision;unsigned i;char path[128];int ok=0;\n if(epoch&&cod1GenericLookEpoch==epoch)return C1AUT14_Ready(&cod1GenericUnmountedBank);\n if(!epoch||!level.spawning||!cod1EntityActive||cod1GenericLookBusy||revision==UINT64_MAX)return 0;\n memset(&stage,0,sizeof(stage));cod1GenericLookBusy=epoch;\n for(i=0;i<C1AL14_COUNT;i++){\n  snprintf(path,sizeof(path),\"xanim/%s\",c1al14Names[i]);\n  if(!TurretBankRead(path,&stage.look.root[i],&stage.look.body[i],epoch)||revision!=cod1GenericLookRevision||!C1AL14_Valid(i,stage.look.root[i],stage.look.body[i]))goto done;\n }\n for(i=0;i<2;i++){\n  snprintf(path,sizeof(path),\"xanim/%s\",c1aut14Names[i]);\n  if(!TurretBankRead(path,&stage.root[i],&stage.body[i],epoch)||revision!=cod1GenericLookRevision||!C1AUT14_ValidShuffle(stage.root[i],stage.body[i]))goto done;\n }\n if(epoch!=cod1EntityEpoch||revision!=cod1GenericLookRevision||!level.spawning||!cod1EntityActive||cod1GenericLookBusy!=epoch||cod1GenericLookEpoch||!C1AUT14_Ready(&stage))goto done;\n cod1GenericUnmountedBank=stage;\n cod1GenericClipExtent.lo=UINTPTR_MAX;cod1GenericClipExtent.hi=0;\n ActorGenericClipRanges(NULL,0,&cod1GenericClipExtent);\n memset(&stage,0,sizeof(stage));cod1GenericLookEpoch=epoch;ok=1;\ndone:C1AUT14_Free(&stage);if(cod1GenericLookBusy==epoch)cod1GenericLookBusy=0;return ok;\n}",
+      "direct_lexical_calls": [
+        "ActorGenericClipRanges",
+        "C1AL14_Valid",
+        "C1AUT14_Free",
+        "C1AUT14_Ready",
+        "C1AUT14_ValidShuffle",
+        "TurretBankRead",
+        "memset",
+        "snprintf"
+      ]
+    },
+    {
+      "name": "ActorGenericBuild",
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "source_raw_sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11",
+      "source_encoding": "utf-8-sig",
+      "start_line": 184,
+      "end_line": 235,
+      "body_lf_utf8_sha256": "dc33ed38a3257ec3383cdeed1f0761ccff5aacc0ab741cfdaf7ab7bd3131d5cb",
+      "body": "static int ActorGenericBuild(void) {\n GscAnimationCatalog *catalog=NULL;GscAnimationCatalogEntry e;\n c1agt14Definition_t *d=NULL;c1atl14Node_t *nodes=NULL;\n GscAnimationCatalogEntry *names=NULL;size_t i;unsigned p,depth,mode;int ok=0;\n char why[256];uint64_t epoch=cod1EntityEpoch,receipt=cod1TurretAnimationReceipt;\n if(cod1GenericEpoch==epoch&&epoch)return cod1GenericReceipt==receipt&&TurretAnimationBanks();\n if(!epoch||!receipt||cod1GenericOperation.busy||!TurretAnimationBanks())return 0;\n cod1GenericOperation.busy=1;cod1GenericOperation.cancelled=0;\n d=calloc(C1GA_COUNT,sizeof(*d));names=calloc(C1GA_COUNT,sizeof(*names));nodes=calloc(C1GA_COUNT,sizeof(*nodes));\n if(!d||!names||!nodes)goto done;\n cod1GenericOperation.stage=d;cod1GenericOperation.bytes=C1GA_COUNT*sizeof(*d);\n catalog=gsc_animation_catalog_parse(\"generic_human\",cod1TurretAnimationATR[0],cod1TurretAnimationATRBytes[0],why,sizeof(why));\n if(!catalog||gsc_animation_catalog_count(catalog)!=C1GA_COUNT-1)goto done;\n strcpy(names[0].name,\"<implicit-root>\");\n for(i=0;i<C1GA_COUNT-1;i++){\n  if(!gsc_animation_catalog_entry(catalog,i,&e)||!e.ordinal||e.ordinal>=C1GA_COUNT||e.parent>=C1GA_COUNT||names[e.ordinal].ordinal||e.flags>15)goto done;\n  names[e.ordinal]=e;d[e.ordinal].parent=e.parent;\n  d[e.ordinal].flags=((e.flags&2)?8:0)|((e.flags&4)?1:0)|((e.flags&8)?2:0);\n  if((d[e.ordinal].flags&3)==3||(!(e.flags&1)&&e.flags))goto done;\n  d[e.parent].children++;\n }\n for(i=1;i<C1GA_COUNT;i++){\n  if(!names[i].ordinal||((names[i].flags&1)!=0)!=(d[i].children!=0))goto done;\n  mode=0;\n  for(p=(unsigned)i,depth=0;p;p=d[p].parent){\n   unsigned explicitMode;\n   if(p>=C1GA_COUNT||++depth>64)goto done;\n   explicitMode=(names[p].flags&4)?1:((names[p].flags&8)?2:0);\n   if(explicitMode){if(mode)goto done;mode=explicitMode;}\n  }\n  if(d[i].flags&3)d[i].flags|=4;else if(d[i].children)d[i].flags|=mode;\n }\n for(i=0;i<C1GA_COUNT;i++)nodes[i].rate=1;\n if(!C1AGT14_Valid(d,nodes,C1GA_COUNT)||epoch!=cod1EntityEpoch||receipt!=cod1TurretAnimationReceipt||cod1GenericOperation.cancelled)goto done;\n /* No callback between this derived preparation and catalog publication.\n  * A refusal leaves the old root scratch builder as the exact fallback. */\n if(C1AGO14_Prepare(&cod1GenericSourceOrder,d,C1GA_COUNT,epoch,receipt)){\n  /* Build already visited these sibling lists in ascending native order.\n   * Source-order -1 and the unsigned topology sentinel represent no child. */\n  for(i=0;i<C1GA_COUNT;i++){\n   cod1GenericTopology.first[i]=(unsigned)cod1GenericSourceOrder.first[i];\n   cod1GenericTopology.next[i]=(unsigned)cod1GenericSourceOrder.next[i];\n   cod1GenericTopology.order[i]=cod1GenericSourceOrder.order[i];\n  }\n  cod1GenericTopology.count=C1GA_COUNT;\n }\n memcpy(cod1GenericDefinitions,d,C1GA_COUNT*sizeof(*d));memcpy(cod1GenericNames,names,C1GA_COUNT*sizeof(*names));\n cod1NativeAnimEnabled=trap_Cvar_VariableIntegerValue(\"g_cod1NativeAnimTree\")!=0;\n cod1NativeDObjEnabled=cod1NativeAnimEnabled&&trap_Cvar_VariableIntegerValue(\"g_cod1NativeDObj\")!=0;\n cod1GenericEpoch=epoch;cod1GenericReceipt=receipt;ok=1;\ndone:gsc_animation_catalog_free(catalog);free(d);free(names);free(nodes);cod1GenericOperation.stage=NULL;cod1GenericOperation.bytes=0;cod1GenericOperation.notifyStage=NULL;cod1GenericOperation.notifyBytes=0;cod1GenericOperation.nameStage=NULL;cod1GenericOperation.nameBytes=0;cod1GenericOperation.busy=0;return ok;\n}",
+      "direct_lexical_calls": [
+        "C1AGO14_Prepare",
+        "C1AGT14_Valid",
+        "TurretAnimationBanks",
+        "calloc",
+        "free",
+        "gsc_animation_catalog_count",
+        "gsc_animation_catalog_entry",
+        "gsc_animation_catalog_free",
+        "gsc_animation_catalog_parse",
+        "memcpy",
+        "strcpy",
+        "trap_Cvar_VariableIntegerValue"
+      ]
+    },
+    {
+      "name": "ActorGenericFresh",
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "source_raw_sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11",
+      "source_encoding": "utf-8-sig",
+      "start_line": 236,
+      "end_line": 249,
+      "body_lf_utf8_sha256": "b18387a49151c52205b3a847702286c651b2d79e9a8c9c65e1e1e67998ac4df1",
+      "body": "static int ActorGenericFresh(C1GARecord *r,const cod1ActorLease_t *lease,uint64_t runtime,uint64_t catalog,int now) {\n cod1ActorLookAtDefaults_t *s=&cod1Actors[lease->actorIndex].nativeData.lookat;\n c1al14State_t look;uint32_t known[10];unsigned i;\n memset(r,0,sizeof(*r));memset(known,0,sizeof(known));\n known[0]=s->active;memcpy(known+1,s->target,12);known[4]=s->cell01ec;known[5]=s->cell01f0;\n memcpy(known+6,&s->parameter,4);known[7]=s->animnodesReady;memcpy(known+8,s->yawLimits,8);\n if(!C1AL14_Fresh(known,&look)||cod1GenericNotifyIdentity==UINT64_MAX)return 0;\n if(!ActorGenericAllocateBlock45(r,1))return 0;\n for(i=0;i<C1GA_COUNT;i++)r->notify->flags[i].cursor=-1;\n r->notify->ownerIdentity=++cod1GenericNotifyIdentity;\n for(i=0;i<C1GA_COUNT;i++)r->nodes[i].rate=1;\n r->used=1;r->tick=now;r->lease=*lease;r->runtime=runtime;r->catalog=catalog;r->revision=1;\n memcpy(r->lookCells,&look,64);return 1;\n}",
+      "direct_lexical_calls": [
+        "ActorGenericAllocateBlock45",
+        "C1AL14_Fresh",
+        "memcpy",
+        "memset"
+      ]
+    },
+    {
+      "name": "TurretBankRead",
+      "path": "src/game/gsc_host/g_cod1_turret_animation_bank.inc",
+      "source_raw_sha256": "195b2616e724fb11bae9bfdcead10223595618ab37c9b33772445e79e0c5bc83",
+      "source_encoding": "utf-8-sig",
+      "start_line": 107,
+      "end_line": 116,
+      "body_lf_utf8_sha256": "f5a4e61e7c521a34093c87aa07e5540ea61108387368d0fd5026ae1dc0cf733d",
+      "body": "static int TurretBankRead(const char *name,c1ar14Root_t **out,c1ab14Clip_t **body,uint64_t epoch){\n fileHandle_t file=0;int bytes,ok=0;unsigned char *data;\n bytes=trap_FS_FOpenFile(name,&file,FS_READ);\n if(bytes<9||bytes>(int)C1AR14_CLIP_LIMIT||!file||epoch!=cod1EntityEpoch||!level.spawning){if(file)trap_FS_FCloseFile(file);return 0;}\n data=malloc(bytes);if(!data){trap_FS_FCloseFile(file);return 0;}\n trap_FS_Read(data,bytes,file);trap_FS_FCloseFile(file);\n if(epoch==cod1EntityEpoch&&level.spawning&&cod1EntityActive)ok=C1AB14_DecodePair(data,bytes,out,body);\n if(ok)TurretPackDecodedBody(body);\n free(data);return ok;\n}",
+      "direct_lexical_calls": [
+        "C1AB14_DecodePair",
+        "TurretPackDecodedBody",
+        "free",
+        "malloc",
+        "trap_FS_FCloseFile",
+        "trap_FS_FOpenFile",
+        "trap_FS_Read"
+      ]
+    },
+    {
+      "name": "TurretAnimationLoad",
+      "path": "src/game/gsc_host/g_cod1_turret_animation_host.inc",
+      "source_raw_sha256": "4de0eb6998832a38b020234e590fc91a92827a479c10aeaee32d45530338e290",
+      "source_encoding": "utf-8-sig",
+      "start_line": 90,
+      "end_line": 157,
+      "body_lf_utf8_sha256": "47f8a146262f9d870fab379dd0bfc3c68639de39b9bb5b3b91c43d1dee67ad02",
+      "body": "static int TurretAnimationLoad(void) {\n static const char *const trees[2]={\"generic_human\",\"mg42\"};\n static const char *const groups[2]={\"standMG42gunner_aim\",\"standMG42gunner_fire\"};\n static const char *const guns[2]={\"standMG42gun_aim_foward\",\"standMG42gun_fire_foward\"};\n static const char *const yaw[7]={\"45left\",\"30left\",\"15left\",\"forward\",\"15right\",\"30right\",\"45right\"};\n static const char *const height[3]={\"15down\",\"level\",\"15up\"};\n static const char *const roles[2]={\"aim\",\"fire\"};\n unsigned char *bytes[2]={NULL,NULL},*reference[2]={NULL,NULL};size_t sizes[2]={0,0};GscAnimationCatalog *catalog=NULL;\n uint16_t ordinals[2][25];\n GscAnimationCatalogEntry declarations[2][2],row,leaf;char path[128],why[256];fileHandle_t file=0;\n uint64_t epoch=cod1EntityEpoch;int t,i,j,k,length,ok=0;\n if(cod1TurretAnimationEpoch==epoch&&epoch)return TurretAnimationBanks();\n if(!epoch||!cod1EntityActive||!level.spawning||cod1TurretAnimationOperation.busy||cod1TurretAnimationSerial==UINT64_MAX)return 0;\n cod1TurretAnimationOperation.busy=1;cod1TurretAnimationOperation.cancelled=0;cod1TurretAnimationOperation.epoch=epoch;\n for(t=0;t<2;t++){\n  snprintf(path,sizeof(path),\"animtrees/%s.atr\",trees[t]);length=trap_FS_FOpenFile(path,&file,FS_READ);\n  if(length<=0||length>131072||!file)goto done;\n  bytes[t]=malloc(length);if(!bytes[t])goto done;sizes[t]=(size_t)length;\n  cod1TurretAnimationOperation.bytes=bytes[t];cod1TurretAnimationOperation.size=sizes[t];\n  trap_FS_Read(bytes[t],length,file);trap_FS_FCloseFile(file);file=0;\n  if(epoch!=cod1EntityEpoch||!level.spawning||!cod1EntityActive||cod1TurretAnimationOperation.cancelled)goto done;\n  catalog=gsc_animation_catalog_parse(trees[t],bytes[t],sizes[t],why,sizeof(why));if(!catalog)goto done;\n  for(i=0;i<2;i++){\n   if(!TurretAnimationDeclaration(catalog,t?guns[i]:groups[i],&declarations[t][i]))goto done;\n   if(t){if(declarations[t][i].flags)goto done;}\n   else {\n    if(declarations[t][i].flags!=(uint32_t)(GSC_ANIMATION_NODE_BRANCH|GSC_ANIMATION_NODE_COMPLETE|\n        (i?GSC_ANIMATION_NODE_LOOPSYNC:GSC_ANIMATION_NODE_NONLOOPSYNC)))goto done;\n    if(declarations[t][i].ordinal>=UINT16_MAX)goto done;\n    ordinals[i][0]=(uint16_t)declarations[t][i].ordinal;\n    for(j=0;j<3;j++){\n     snprintf(path,sizeof(path),\"standMG42gunner_%s_%s\",roles[i],height[j]);\n     if(!TurretAnimationDeclaration(catalog,path,&row)||row.parent!=declarations[t][i].ordinal||row.flags!=GSC_ANIMATION_NODE_BRANCH)goto done;\n     if(row.ordinal>=UINT16_MAX)goto done;\n     ordinals[i][3-j]=(uint16_t)row.ordinal;\n     for(k=0;k<7;k++){\n      snprintf(path,sizeof(path),\"standMG42gunner_%s_%s_%s\",roles[i],yaw[k],height[j]);\n      if(!TurretAnimationDeclaration(catalog,path,&leaf)||leaf.parent!=row.ordinal||leaf.flags||leaf.ordinal>=UINT16_MAX)goto done;\n      ordinals[i][4+(2-j)*7+6-k]=(uint16_t)leaf.ordinal;\n     }\n    }\n   }\n  }\n  gsc_animation_catalog_free(catalog);catalog=NULL;\n }\n if(epoch!=cod1EntityEpoch||!level.spawning||!cod1EntityActive||cod1TurretAnimationOperation.cancelled||cod1TurretAnimationEpoch)goto done;\n for(t=0;t<2;t++){reference[t]=malloc(sizes[t]);if(!reference[t])goto done;memcpy(reference[t],bytes[t],sizes[t]);}\n for(t=0;t<2;t++){cod1TurretAnimationReference[t]=reference[t];reference[t]=NULL;cod1TurretAnimationATR[t]=bytes[t];bytes[t]=NULL;cod1TurretAnimationATRBytes[t]=sizes[t];cod1TurretAnimationHash[t]=TurretAnimationHash(cod1TurretAnimationATR[t],sizes[t]);}\n /* No callback occurs between committing these allocations and publishing the receipt. */\n for(t=0;t<2;t++){\n  if(Cod1ATRSealCreate(&cod1TurretSeals[t],cod1TurretAnimationATR[t],sizes[t])){\n   free(cod1TurretAnimationATR[t]);free(cod1TurretAnimationReference[t]);\n   cod1TurretAnimationATR[t]=(unsigned char*)cod1TurretSeals[t].base;\n   cod1TurretAnimationReference[t]=(unsigned char*)cod1TurretSeals[t].base+sizes[t];\n  }else if(Cod1ATRWatchCreate(&cod1TurretWatches[t],cod1TurretAnimationATR[t],sizes[t])){\n   free(cod1TurretAnimationATR[t]);free(cod1TurretAnimationReference[t]);\n   cod1TurretAnimationATR[t]=cod1TurretWatches[t].base;\n   cod1TurretAnimationReference[t]=cod1TurretWatches[t].base+sizes[t];\n  }\n }\n memcpy(cod1TurretActorOrdinals,ordinals,sizeof(ordinals));\n memcpy(cod1TurretAnimationDeclarations,declarations,sizeof(declarations));cod1TurretAnimationEpoch=epoch;\n cod1TurretAnimationReceipt=++cod1TurretAnimationSerial;ok=TurretAnimationBanks();\ndone:\n if(file)trap_FS_FCloseFile(file);gsc_animation_catalog_free(catalog);for(t=0;t<2;t++){free(reference[t]);free(bytes[t]);}\n cod1TurretAnimationOperation.bytes=NULL;cod1TurretAnimationOperation.size=0;cod1TurretAnimationOperation.busy=0;\n return ok;\n}",
+      "direct_lexical_calls": [
+        "Cod1ATRSealCreate",
+        "Cod1ATRWatchCreate",
+        "TurretAnimationBanks",
+        "TurretAnimationDeclaration",
+        "TurretAnimationHash",
+        "free",
+        "gsc_animation_catalog_free",
+        "gsc_animation_catalog_parse",
+        "malloc",
+        "memcpy",
+        "snprintf",
+        "trap_FS_FCloseFile",
+        "trap_FS_FOpenFile",
+        "trap_FS_Read"
+      ]
+    },
+    {
+      "name": "TurretAnimationBanks",
+      "path": "src/game/gsc_host/g_cod1_turret_animation_host.inc",
+      "source_raw_sha256": "4de0eb6998832a38b020234e590fc91a92827a479c10aeaee32d45530338e290",
+      "source_encoding": "utf-8-sig",
+      "start_line": 64,
+      "end_line": 79,
+      "body_lf_utf8_sha256": "1698bc70bb38413168751eeb666d51c2c294fc207701994510b2d318af68ff30",
+      "body": "static int TurretAnimationBanks(void) {\n unsigned i,j;int sealed;\n if(!cod1TurretAnimationEpoch||cod1TurretAnimationEpoch!=cod1EntityEpoch||\n    cod1TurretBankEpoch!=cod1EntityEpoch||cod1TurretResourceEpoch!=cod1EntityEpoch)return 0;\n sealed=TurretClipSealedCurrent(cod1SealedTurretClips,&cod1TurretClips,cod1TurretBankEpoch);\n for(i=0;i<2;i++){\n  if(!cod1TurretAnimationATR[i]||!cod1TurretAnimationATRBytes[i]||\n     !cod1TurretAnimationReference[i]||(!Cod1ATRSealCurrent(&cod1TurretSeals[i],cod1TurretAnimationATR[i],cod1TurretAnimationReference[i],cod1TurretAnimationATRBytes[i]) && !Cod1ATRWatchClean(&cod1TurretWatches[i],cod1TurretAnimationATR[i],cod1TurretAnimationReference[i],cod1TurretAnimationATRBytes[i]) &&\n      !R242ExactATRBytesEqual(cod1TurretAnimationATR[i],cod1TurretAnimationReference[i],cod1TurretAnimationATRBytes[i])))return 0;\n  if(sealed)continue;\n  if(!cod1TurretGunRoots[i]||cod1TurretGunRoots[i]->magic!=C1AR14_MAGIC||cod1TurretGunRoots[i]->noteCount||\n     !cod1TurretGunBodies[i]||cod1TurretGunBodies[i]->magic!=C1AB14_MAGIC)return 0;\n  for(j=0;j<21;j++)if(!cod1TurretRoots[i][j]||cod1TurretRoots[i][j]->magic!=C1AR14_MAGIC||cod1TurretRoots[i][j]->noteCount||\n      !cod1TurretBodies[i][j]||cod1TurretBodies[i][j]->magic!=C1AB14_MAGIC)return 0;\n }return 1;\n}",
+      "direct_lexical_calls": [
+        "Cod1ATRSealCurrent",
+        "Cod1ATRWatchClean",
+        "R242ExactATRBytesEqual",
+        "TurretClipSealedCurrent"
+      ]
+    },
+    {
+      "name": "G_Cod1ActorFaceResourcesLoad",
+      "path": "src/game/gsc_host/g_cod1_actor_face_host.inc",
+      "source_raw_sha256": "28d29bba890eecdaafe5ab00a6f9ec04edcf73f69e6dc1061d8acb5ddc661393",
+      "source_encoding": "utf-8-sig",
+      "start_line": 45,
+      "end_line": 61,
+      "body_lf_utf8_sha256": "115cdebb3a6c1894537507c2a35954fb4c0966e239d5bfcc38ca1400f774b5e3",
+      "body": "int G_Cod1ActorFaceResourcesLoad(void){C1FaceResources stage,*r=&cod1FaceResources;uint64_t epoch=cod1EntityEpoch,revision=r->revision;unsigned i;int ok=0;char path[128];\n if(ActorFaceReady(epoch))return 1;\n if(!epoch||!level.spawning||!cod1EntityActive||r->busy||revision==UINT64_MAX||r->epoch||cod1GenericOperation.busy||cod1GenericLookEpoch!=epoch||!C1AUT14_Ready(&cod1GenericUnmountedBank))return 0;\n memset(&stage,0,sizeof(stage));r->busy=epoch;r->stage=&stage;r->stageBytes=sizeof(stage);\n for(i=0;i<5;i++){\n  snprintf(path,sizeof(path),\"xanim/%s\",C1AFU14_Name(i+42));\n  if(!TurretBankRead(path,stage.root+i,stage.body+i,epoch)||r->revision!=revision||cod1EntityEpoch!=epoch||!level.spawning||!cod1EntityActive||!C1AFU14_ValidFace(i,stage.root[i],stage.body[i])||!C1ANM14_Build(stage.root[i],stage.metadata+i))goto done;\n }\n if(r->revision!=revision||cod1EntityEpoch!=epoch||!level.spawning||!cod1EntityActive||r->busy!=epoch||r->epoch||cod1GenericLookEpoch!=epoch||!C1AUT14_Ready(&cod1GenericUnmountedBank))goto done;\n for(i=0;i<5;i++){r->root[i]=stage.root[i];r->body[i]=stage.body[i];r->metadata[i]=stage.metadata[i];stage.root[i]=NULL;stage.body[i]=NULL;}\n for(i=0;i<C1AFU14_NODES;i++){\n  const c1afu14Definition_t *d=c1afu14Definitions+i;\n  if(d->leaf>=42)r->byOrdinal[d->ordinal]=&r->metadata[d->leaf-42];\n }\n r->epoch=epoch;ok=1;\n done:for(i=0;i<5;i++){C1AR14_Free(stage.root[i]);C1AB14_Free(stage.body[i]);}r->stage=NULL;r->stageBytes=0;if(r->busy==epoch)r->busy=0;return ok;\n}",
+      "direct_lexical_calls": [
+        "ActorFaceReady",
+        "C1AB14_Free",
+        "C1AFU14_Name",
+        "C1AFU14_ValidFace",
+        "C1ANM14_Build",
+        "C1AR14_Free",
+        "C1AUT14_Ready",
+        "TurretBankRead",
+        "memset",
+        "snprintf"
+      ]
+    },
+    {
+      "name": "G_Cod1ActorPlacedCurrentResourcesLoad",
+      "path": "src/game/gsc_host/g_cod1_actor_placed_init.inc",
+      "source_raw_sha256": "b0e110e599c9d5c8ec87a9a19c8331c200b4c4330d48daf2d3388a3da60cc83c",
+      "source_encoding": "utf-8-sig",
+      "start_line": 4,
+      "end_line": 9,
+      "body_lf_utf8_sha256": "60dc57a9a49f83516e745bc6b145c5fe12b9009fe5fcf5c8d900622b7c473077",
+      "body": "int G_Cod1ActorPlacedCurrentResourcesLoad(void){uint64_t epoch=cod1EntityEpoch;\n if(!epoch||!level.spawning||level.restarted||!cod1EntityActive||cod1GenericLookEpoch!=epoch||!C1AUT14_Ready(&cod1GenericUnmountedBank))return 0;\n return G_Cod1ActorFaceResourcesLoad()&&G_Cod1ActorScriptedResourcesLoad()&&ActorLocomotionLoad()&&\n  (G_Cod1GscFeature47(C1CP47_F_RIGS)!=1||(G_Cod1ActorJumperScriptedResourcesLoad()&&TrainingRigPlaybackLoad()))&&\n  epoch==cod1EntityEpoch&&level.spawning&&!level.restarted&&ActorFaceReady(epoch)&&ActorScriptedReady(epoch);\n}",
+      "direct_lexical_calls": [
+        "ActorFaceReady",
+        "ActorLocomotionLoad",
+        "ActorScriptedReady",
+        "C1AUT14_Ready",
+        "G_Cod1ActorFaceResourcesLoad",
+        "G_Cod1ActorJumperScriptedResourcesLoad",
+        "G_Cod1ActorScriptedResourcesLoad",
+        "G_Cod1GscFeature47",
+        "TrainingRigPlaybackLoad"
+      ]
+    },
+    {
+      "name": "G_Cod1ActorFactoryPrepareSession",
+      "path": "src/game/gsc_host/g_cod1_actor_spawn_factory.inc",
+      "source_raw_sha256": "d2b99bcf4c48b77c284c4b569b50b4a095971de5788f090502da35714cdcfc7a",
+      "source_encoding": "utf-8-sig",
+      "start_line": 32,
+      "end_line": 96,
+      "body_lf_utf8_sha256": "dd7b4052e586885f84cceabeda2af5b5b80ff25df58b5c897ca757ac13c47687",
+      "body": "int G_Cod1ActorFactoryPrepareSession(GscSession*s,uint64_t id,const GscActorSpawnRequest*input,\n GscActorSpawnTicket*out,int*created,char*error,size_t cap){\n C1ActorFactory*f=&cod1ActorFactory;GscActorSpawnRequest q;cod1SpawnerSnapshot_t source;\n GscStringCastValue count;cod1ActorDynamicPrefixRequest_t request;cod1ActorSpawnPrefixResult_t born;\n GscEntityScriptRun run;cod1ActorLease_t lease;uint64_t program,intake;int ok=0,now;\n if(!s||!input||!out||!created||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||\n    ActorGoalPrivate(created,sizeof(*created))||ActorOverlap(created,sizeof(*created),input,sizeof(*input))||\n    ActorOverlap(created,sizeof(*created),out,sizeof(*out))||ActorOverlap(created,sizeof(*created),error,cap)||\n    !gsc_session_spawn_entry_storage_separate(s,input,sizeof(*input))||\n    !gsc_session_spawn_entry_storage_separate(s,out,sizeof(*out))||\n    !gsc_session_spawn_entry_storage_separate(s,created,sizeof(*created))||\n    !gsc_session_spawn_entry_storage_separate(s,error,cap))return 0;\n q=*input;memset(out,0,sizeof(*out));*created=0;memset(&born,0,sizeof(born));\n if(f->busy||f->phase||!ActorMapAvailable()||!cod1EntityReady||level.spawning||level.restarted||level.time<0||\n    q.wrapper<GSC_ACTOR_SPAWN_DOSPAWN||q.wrapper>GSC_ACTOR_SPAWN_STALINGRAD||q.arg_count<0||q.arg_count>16||\n    !(program=gsc_session_spawn_prepare_program(s,id,&q))||\n    gsc_session_spawn_entry_program(s,id,&q.spawner)!=program||\n    !(intake=G_Cod1SpawnerIntakeIdentity(&q.spawner))||!G_Cod1SpawnerRead(&q.spawner,&source,error,cap))goto refused;\n /* Actual wrapper time gate PRECEDES optional getter/type validation. */\n if(source.lastSpawnTime>=level.time)return 1;\n memset(&request,0,sizeof(request));request.spawner=q.spawner;\n if(q.arg_count==1){\n  if(q.single_kind!=GSC_ACTOR_SPAWN_STRING||!memchr(q.single_string,0,sizeof(q.single_string))){\n   EntityError(error,cap,\"spawn optional getter requires its one string argument\");return 0;}\n  request.targetname.present=1;memcpy(request.targetname.text,q.single_string,sizeof(q.single_string));\n }\n if(g_cod1AIDisableSpawn.integer){\n  /* Original6AD50, before live count and force. Native1E640 reads the\n   * genuine cached developer cvar; even a callback changing disableSpawn\n   * cannot resume this selected branch into construction. */\n  memset(f,0,sizeof(*f));f->busy=1;f->phase=1;f->session=s;f->id=id;\n  f->program=program;f->intake=intake;f->request=q;\n  now=level.time;G_DPrintf(\"Attempted spawn prevented by ai_disableSpawn.\\n\");\n  ok=level.time==now&&ActorFactoryPrepareCurrent(f);\n  /* No allocation or ticket exists on this lane. A reset during print marks\n   * cancellation; nested public prepare refuses while busy. Always unwind. */\n  memset(f,0,sizeof(*f));if(!ok)goto refused;\n  return 1; /* Genuine native NULL/undefined, no ticket/count/clock effects. */\n }\n if(!G_Cod1SpawnerCountRead(&q.spawner,&count,error,cap)||count.type!=5)return 0;\n if(!count.integer)return 1; /* Native count==0; negative count remains eligible. */\n if(q.wrapper!=GSC_ACTOR_SPAWN_STALINGRAD){EntityError(error,cap,\"dospawn force0 visibility gate remains unsupported\");return 0;}\n if(cod1ActorFactorySerial==UINT64_MAX)goto refused;\n memset(f,0,sizeof(*f));f->busy=1;f->phase=1;f->session=s;f->id=id;f->program=program;\n f->intake=intake;f->request=q;f->operation=++cod1ActorFactorySerial;\n /* Fresh native destination A0/134 are zero from real birth; native411F0\n  * static rows exclude them and current private-only VM inheritance cannot\n  * change them. Do not copy source flags or portable r.svFlags encoding. */\n if(!ActorFactoryPrepareCurrent(f)||!G_Cod1ActorAllocateAitypePrefixSession(s,id,&request,&born,error,cap))goto failed;\n f->allocation=born.allocation;f->lease=born.prefix.inherited.lease;lease=f->lease;\n if(!ActorFactoryPrepareCurrent(f)||born.prefix.inherited.entry.status!=GSC_ENTITY_ENTRY_RETURNED||\n    !ActorLeaseValid(&f->lease)||!G_Cod1ActorSpawnPostinitPositionSession(s,id,&q.spawner,&lease)||\n    !ActorFactoryPrepareCurrent(f)||!G_Cod1ActorSpawnPostinitSession(s,id,&q.spawner,&lease,&run,error,cap)||\n    run.status!=GSC_ENTITY_ENTRY_RETURNED||!ActorFactoryPrepareCurrent(f))goto failed;\n /* The real source97 native tail returned. This receipt is internal and\n  * tied to this operation; it never marks Actor initialized or emits notify. */\n f->phase=2;f->busy=0;ActorFactoryTicket(f,out);*created=1;return 1;\n failed:\n if(born.allocated&&G_Cod1EntitySameAllocation(&born.allocation))G_FreeEntity(g_entities+born.allocation.slot);\n if(born.allocated&&G_Cod1EntitySameAllocation(&born.allocation)){\n  f->allocation=born.allocation;f->lease=born.prefix.inherited.lease;f->phase=3;f->busy=0;ActorFactoryTicket(f,out);\n }else memset(f,0,sizeof(*f));\n return 0;\n refused:EntityError(error,cap,\"spawn requires a current unused own factory operation/source/Session\");return ok;\n}",
+      "direct_lexical_calls": [
+        "ActorFactoryPrepareCurrent",
+        "ActorFactoryTicket",
+        "ActorGoalBuffers",
+        "ActorGoalPrivate",
+        "ActorLeaseValid",
+        "ActorMapAvailable",
+        "ActorOverlap",
+        "EntityError",
+        "G_Cod1ActorAllocateAitypePrefixSession",
+        "G_Cod1ActorSpawnPostinitPositionSession",
+        "G_Cod1ActorSpawnPostinitSession",
+        "G_Cod1EntitySameAllocation",
+        "G_Cod1SpawnerCountRead",
+        "G_Cod1SpawnerIntakeIdentity",
+        "G_Cod1SpawnerRead",
+        "G_DPrintf",
+        "G_FreeEntity",
+        "gsc_session_spawn_entry_program",
+        "gsc_session_spawn_entry_storage_separate",
+        "gsc_session_spawn_prepare_program",
+        "memchr",
+        "memcpy",
+        "memset"
+      ]
+    },
+    {
+      "name": "G_Cod1ActorFactoryFinishSession",
+      "path": "src/game/gsc_host/g_cod1_actor_spawn_factory.inc",
+      "source_raw_sha256": "d2b99bcf4c48b77c284c4b569b50b4a095971de5788f090502da35714cdcfc7a",
+      "source_encoding": "utf-8-sig",
+      "start_line": 106,
+      "end_line": 138,
+      "body_lf_utf8_sha256": "77a58d5e7c2a8dd8d6a1e035e7d3f31e1c1ceac420870fe6aaf26c99f82dbb71",
+      "body": "int G_Cod1ActorFactoryFinishSession(GscSession*s,uint64_t id,const GscActorSpawnTicket*input,\n int published,char*error,size_t cap){\n C1ActorFactory*f=&cod1ActorFactory;GscActorSpawnTicket t,expected;int ok=0;\n if(!s||!input||!ActorGoalBuffers(input,sizeof(*input),NULL,0,error,cap)||\n    !gsc_session_spawn_entry_storage_separate(s,input,sizeof(*input))||\n    !gsc_session_spawn_entry_storage_separate(s,error,cap))return 0;t=*input;\n if(f->busy||(f->phase!=2&&f->phase!=3)||f->session!=s||f->id!=id||\n    (published!=0&&published!=1)||gsc_session_spawn_finish_program(s,id,&t,published)!=f->program)goto refused;\n ActorFactoryTicket(f,&expected);if(memcmp(&t,&expected,sizeof(t))||(published&&f->phase!=2))goto refused;\n f->busy=1;f->phase=4;\n if(published){\n  if(G_Cod1ActorFactoryCommitCurrent(&t,f->intake))ok=G_Cod1SpawnerCommitFactory(&t,f->intake);\n  if(ok){\n   cod1ActorRecord_t*a=cod1Actors+f->lease.actorIndex;\n   C1GARecord*r=cod1GenericActors+f->lease.actorIndex;\n   a->spawnCompletion.operation=f->operation;a->spawnCompletion.program=f->program;\n   a->spawnCompletion.runtime=r->runtime;a->spawnCompletion.catalog=r->catalog;\n   a->spawnCompletion.serial=f->lease.serial;\n   if(ActorJumperReady(cod1EntityEpoch)&&g_entities[f->request.spawner.slot].targetname&&\n      !strcmp(g_entities[f->request.spawner.slot].targetname,\"jumper\")){\n      trainingJumperOwner=f->lease;\n   }\n  }\n  /* The event is already a committed prefix. Even failure consumes this\n   * attempt: no retry can publish/decrement twice. Actor remains lease-owned. */\n  memset(f,0,sizeof(*f));if(!ok)EntityError(error,cap,\"spawn published prefix retained; one-shot count-clock commit refused\");return ok;\n }\n if(G_Cod1EntitySameAllocation(&f->allocation))G_FreeEntity(g_entities+f->allocation.slot);\n ok=!G_Cod1EntitySameAllocation(&f->allocation);\n if(ok)memset(f,0,sizeof(*f));else{f->phase=3;f->busy=0;}\n return ok;\n refused:EntityError(error,cap,\"spawn finish requires its exact private VM phase and one-shot completed GAME ticket\");return 0;\n}",
+      "direct_lexical_calls": [
+        "ActorFactoryTicket",
+        "ActorGoalBuffers",
+        "ActorJumperReady",
+        "EntityError",
+        "G_Cod1ActorFactoryCommitCurrent",
+        "G_Cod1EntitySameAllocation",
+        "G_Cod1SpawnerCommitFactory",
+        "G_FreeEntity",
+        "gsc_session_spawn_entry_storage_separate",
+        "gsc_session_spawn_finish_program",
+        "memcmp",
+        "memset",
+        "strcmp"
+      ]
+    },
+    {
+      "name": "ActorThreadResolve",
+      "path": "src/game/gsc_host/g_cod1_actor_thread_authority.inc",
+      "source_raw_sha256": "542c7b3e6dcd3c76e50903991a22b0ad4432b64672031143947f31ba743d8131",
+      "source_encoding": "utf-8-sig",
+      "start_line": 11,
+      "end_line": 33,
+      "body_lf_utf8_sha256": "cdfe496aa538cd25166e39e53c0348d959c2d0803ce1276654ceff628a3d69d9",
+      "body": "static int ActorThreadResolve(void*user,const GscEntityRef*input,\n GscEntityExecutionCertificate*out,char*error,size_t size){\n GscEntityRef ref;GscEntityExecutionCertificate certificate;unsigned index;uint64_t serial;\n (void)user;\n if(!input||!out||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,size)||\n    ActorOverlap(input,sizeof(*input),G_Cod1ActorThreadAuthorityHost(),sizeof(GscThreadEntityAuthorityHost))||\n    ActorOverlap(out,sizeof(*out),G_Cod1ActorThreadAuthorityHost(),sizeof(GscThreadEntityAuthorityHost))||\n    ActorOverlap(error,size,G_Cod1ActorThreadAuthorityHost(),sizeof(GscThreadEntityAuthorityHost)))return 0;\n ref=*input;\n if(!cod1EntityReady||level.spawning||level.restarted||!ActorMapAvailable()||\n    !G_Cod1EntitySameAllocation(&ref)||ref.slot>=MAX_GENTITIES)return 0;\n if(!cod1ActorByEntity[ref.slot]){\n  serial=G_Cod1SpawnerIntakeIdentity(&ref);if(!SpawnerThreadCurrent(&ref,serial))return 0;\n  memset(&certificate,0,sizeof(certificate));certificate.owner=ref;certificate.serial=serial;\n  certificate.current=SpawnerThreadCurrent;*out=certificate;return 1;\n }\n index=cod1ActorByEntity[ref.slot]-1;if(index>=COD1_ACTOR_CAPACITY)return 0;\n serial=cod1Actors[index].serial;if(!serial||!ActorInheritedCertificate(&ref,serial))return 0;\n memset(&certificate,0,sizeof(certificate));certificate.owner=ref;\n certificate.serial=serial;certificate.current=ActorInheritedCertificate;\n /* No host callback, mutation, aitype replay or search through VM tasks. */\n *out=certificate;return 1;\n}",
+      "direct_lexical_calls": [
+        "ActorGoalBuffers",
+        "ActorInheritedCertificate",
+        "ActorMapAvailable",
+        "ActorOverlap",
+        "G_Cod1ActorThreadAuthorityHost",
+        "G_Cod1EntitySameAllocation",
+        "G_Cod1SpawnerIntakeIdentity",
+        "SpawnerThreadCurrent",
+        "memset"
+      ]
+    },
+    {
+      "name": "SV_LocateGameData",
+      "path": "src/server/sv_game.c",
+      "source_raw_sha256": "ba7b2cfe280ab5a1e801b29435e431ff3472d55fbc77b7eb1fcb6199fdb36c33",
+      "source_encoding": "utf-8-sig",
+      "start_line": 283,
+      "end_line": 291,
+      "body_lf_utf8_sha256": "43eda7eade0c8c9c4cd36d6784520bd5c922c690ad67841ee60a5112763b8568",
+      "body": "void SV_LocateGameData( sharedEntity_t *gEnts, int numGEntities, int sizeofGEntity_t,\n\t\t\t\t\t\tplayerState_t *clients, int sizeofGameClient ) {\n\tsv.gentities = gEnts;\n\tsv.gentitySize = sizeofGEntity_t;\n\tsv.num_entities = numGEntities;\n\n\tsv.gameClients = clients;\n\tsv.gameClientSize = sizeofGameClient;\n}",
+      "direct_lexical_calls": []
+    },
+    {
+      "name": "SV_UnlinkEntity",
+      "path": "src/server/sv_world.c",
+      "source_raw_sha256": "8426e048de4df24d1422a83f1432a8063a9a06858d641d59c01d2c22b2f7dbda",
+      "source_encoding": "utf-8-sig",
+      "start_line": 185,
+      "end_line": 214,
+      "body_lf_utf8_sha256": "972430d8a4e6a80289a8dbd2ffd4ba4ae0097eb2cf7da5e21431b6322214e5d7",
+      "body": "void SV_UnlinkEntity( sharedEntity_t *gEnt ) {\n\tsvEntity_t      *ent;\n\tsvEntity_t      *scan;\n\tworldSector_t   *ws;\n\n\tent = SV_SvEntityForGentity( gEnt );\n\n\tgEnt->r.linked = qfalse;\n\tSV_Cod1SpatialDropSlot( (int)(ent - sv.svEntities) );\n\n\tws = ent->worldSector;\n\tif ( !ws ) {\n\t\treturn;     // not linked in anywhere\n\t}\n\tent->worldSector = NULL;\n\n\tif ( ws->entities == ent ) {\n\t\tws->entities = ent->nextEntityInWorldSector;\n\t\treturn;\n\t}\n\n\tfor ( scan = ws->entities ; scan ; scan = scan->nextEntityInWorldSector ) {\n\t\tif ( scan->nextEntityInWorldSector == ent ) {\n\t\t\tscan->nextEntityInWorldSector = ent->nextEntityInWorldSector;\n\t\t\treturn;\n\t\t}\n\t}\n\n\tCom_Printf( \"WARNING: SV_UnlinkEntity: not found in worldSector\\n\" );\n}",
+      "direct_lexical_calls": [
+        "Com_Printf",
+        "SV_Cod1SpatialDropSlot",
+        "SV_SvEntityForGentity"
+      ]
+    },
+    {
+      "name": "SV_Cod1SpatialDropSlot",
+      "path": "src/server/sv_cod1_spatial.inc",
+      "source_raw_sha256": "5460d32e5917134c2f24cc66d732f793ed880c6b6359bf8df762480020deb486",
+      "source_encoding": "utf-8-sig",
+      "start_line": 29,
+      "end_line": 36,
+      "body_lf_utf8_sha256": "19f0c17027abe5c8ec73db7afff96e07aca36260d75245a9e8ef3d0d7192efc7",
+      "body": "static void SV_Cod1SpatialDropSlot( int slot ) {\n    if (slot<0 || slot>=MAX_GENTITIES) return;\n    if (cod1SpatialActors[slot].active) {\n        memset(&cod1SpatialActors[slot],0,sizeof(cod1SpatialActors[slot]));\n        --cod1SpatialActive;\n        if (!cod1SpatialActive) cod1SpatialEpoch=0;\n    }\n}",
+      "direct_lexical_calls": [
+        "memset"
+      ]
+    },
+    {
+      "name": "trap_LocateGameData",
+      "path": "src/game/g_syscalls.c",
+      "source_raw_sha256": "b6f84a41d9d8eb9547b0ad3632e0f89a1196e894fc7e63c1d67c7cddca50e0dd",
+      "source_encoding": "utf-8-sig",
+      "start_line": 136,
+      "end_line": 139,
+      "body_lf_utf8_sha256": "170b30a81a58a4ae2b68fff39130bc53e4e555ae5cef96397118672896229432",
+      "body": "void trap_LocateGameData( gentity_t *gEnts, int numGEntities, int sizeofGEntity_t,\n\t\t\t\t\t\t  playerState_t *clients, int sizeofGClient ) {\n\tsyscall( G_LOCATE_GAME_DATA, gEnts, numGEntities, sizeofGEntity_t, clients, sizeofGClient );\n}",
+      "direct_lexical_calls": [
+        "syscall"
+      ]
+    },
+    {
+      "name": "trap_UnlinkEntity",
+      "path": "src/game/g_syscalls.c",
+      "source_raw_sha256": "b6f84a41d9d8eb9547b0ad3632e0f89a1196e894fc7e63c1d67c7cddca50e0dd",
+      "source_encoding": "utf-8-sig",
+      "start_line": 367,
+      "end_line": 369,
+      "body_lf_utf8_sha256": "642ec9b800dd1c82d4e08d89f87ac18b1c342d69778a6f529555067f32f3da86",
+      "body": "void trap_UnlinkEntity( gentity_t *ent ) {\n\tsyscall( G_UNLINKENTITY, ent );\n}",
+      "direct_lexical_calls": [
+        "syscall"
+      ]
+    },
+    {
+      "name": "dllEntry",
+      "path": "src/game/g_syscalls.c",
+      "source_raw_sha256": "b6f84a41d9d8eb9547b0ad3632e0f89a1196e894fc7e63c1d67c7cddca50e0dd",
+      "source_encoding": "utf-8-sig",
+      "start_line": 43,
+      "end_line": 48,
+      "body_lf_utf8_sha256": "711626538ef100c365f4daf53cb495a03b0d4bd21da027135290afe42a6ec1b9",
+      "body": "void dllEntry( int ( QDECL *syscallptr )( int arg,... ) ) {\n#if defined( __MACOS__ )\n#pragma export off\n#endif\n\tsyscall = syscallptr;\n}",
+      "direct_lexical_calls": []
+    }
+  ],
+  "function_count": 58,
+  "lexer_source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0031\\source_census.py",
+    "sha256": "3b074faecdeaba5f177a13f845e1d8fb195267b66d87ddcf7f489afc834b91b4",
+    "imported_functions": [
+      "close",
+      "definitions"
+    ],
+    "prior_module_executed": false
+  },
+  "script_sha256": "0ee270ab99c64b73f576b65664e246937ce3030e0c4500da8daaefc2052515fb",
+  "selected_component": {
+    "entrypoints": [
+      "G_Cod1EntityMapBegin",
+      "G_Cod1EntityMapReady",
+      "G_Cod1EntityMapEnd",
+      "G_Spawn",
+      "G_FreeEntity",
+      "G_Cod1EntityCapture",
+      "G_Cod1EntitySameAllocation"
+    ],
+    "phase": "pre-ready ordinary entity identity, no Actor/native animation ownership",
+    "declared_GAME_prefix_fixture": {
+      "actual_callsite": "src/game/g_main.c G_InitGame lines1436\u20131457",
+      "assignments": [
+        "level.gentities=g_entities",
+        "level.clients=g_clients",
+        "level.num_entities=MAX_CLIENTS"
+      ],
+      "ownership": "GAME-owned public bootstrap fields, NOT ENGINE-owned state",
+      "time_start": "cold process time/start remain0; ONLY declared3 level writes, no entity/private Actor/Generic/mapflag seeding",
+      "application": "Once in cold process with zero-initialized public entity/client arrays; MapBegin/End do not reset those arrays/count. No count reset over dirty live entities.",
+      "full_G_InitGame_executed": false
+    },
+    "allowed_engine_imports": [
+      {
+        "command": "G_LOCATE_GAME_DATA",
+        "wrapper": "trap_LocateGameData",
+        "actual_engine": "SV_LocateGameData",
+        "meaning": "Record canonical entity/client arrays, current count and exact strides; legacy cold RNG0 callback occurs before new-slot Born.",
+        "varargs": [
+          "gentity_t*",
+          "int",
+          "int",
+          "playerState_t*",
+          "int"
+        ]
+      },
+      {
+        "command": "G_UNLINKENTITY",
+        "wrapper": "trap_UnlinkEntity",
+        "actual_engine": "SV_UnlinkEntity",
+        "meaning": "Restricted already-unlinked/no-server-spatial-record/no-worldsector effect; unexpected linked/spatial cases fatal.",
+        "varargs": [
+          "gentity_t*"
+        ]
+      }
+    ],
+    "unexpected_imports": "fatal, not successful no-op responses",
+    "reentry": "Actual nested G_FreeEntity\u2192G_Spawn inside outer Unlink, one-shot dispatcher guard; no generation writes."
+  },
+  "warm_blockers": [
+    {
+      "id": "WORLD",
+      "cause": "Actual successful world bootstrap needs GAME G_InitGame plus ENGINE cvars/configstrings/LocateGameData/FS/entity tokens and other imports; three-field component prefix is not full initialization."
+    },
+    {
+      "id": "BSP_PROFILE",
+      "cause": "Private g_cod1MapEntities remains false until actual G_Cod1MapSpawnBegin validates original BSP v59 header through Cvar/FS; no setter/fabricated true flag allowed."
+    },
+    {
+      "id": "ACTOR",
+      "cause": "ActorReserve requires current SP map/profile/time/allocation; native defaults are public pure later stages, not replacements for map/lease admission."
+    },
+    {
+      "id": "POSE",
+      "cause": "GetEye requires ready map/current resources, actual actor native data+DObj/clock/Generic state and callback fences; cannot manually populate private state."
+    },
+    {
+      "id": "BANK_OWNER",
+      "cause": "PlacedCurrentResourcesLoad requires preexisting Generic unmounted bank at actual spawning; genericLookLoad currently has the authored misc_mg42 spawn owner, not a general standalone public loader."
+    },
+    {
+      "id": "AUTHORITY",
+      "cause": "Placed/factory source execution requires real Runtime/Session/program/task certificates and resource/current/storage boundaries; canned success certificates unsupported."
+    }
+  ],
+  "original_data_for_future_warm_stage": [
+    "Original BSP v59 and entity string stream for actual map profile",
+    "generic_human ATR plus corresponding original clip banks",
+    "Original modelparts/models/skins/topology for actual server DObj/model registration",
+    "Original GSC/aitype/source resources and genuine Session/runtime identity where entering scripts"
+  ],
+  "not_established": [
+    "full world/map initialization",
+    "ready CoD map",
+    "ActorReserve success",
+    "native actor or animation initialization",
+    "GetEye success",
+    "warm cost or CPU attribution",
+    "full campaign/player/tick equivalence"
+  ],
+  "syscall_abi_source_proof": {
+    "game_syscalls_header_set": "609A",
+    "headers": [
+      {
+        "path": "src/game/g_public.h",
+        "raw_sha256": "14d993aa549c626636e1ab7f3f25941db511b251365a87bda7828f6a49bfbe7f",
+        "G_LOCATE_GAME_DATA": 17,
+        "G_UNLINKENTITY": 33
+      },
+      {
+        "path": "tools/source-revisions/541A/game/g_public.h",
+        "raw_sha256": "0bba470540cca306c3046efb5089aee483c06b75dad92744d309555a3bc3578c",
+        "G_LOCATE_GAME_DATA": 17,
+        "G_UNLINKENTITY": 33
+      }
+    ],
+    "callback_signature": "int (QDECL *)(int command, ...); ordinary MSVC x86 int/pointer4 ABI",
+    "Locate_arguments": [
+      "gentity_t*",
+      "int",
+      "int",
+      "playerState_t*",
+      "int"
+    ],
+    "Unlink_arguments": [
+      "gentity_t*"
+    ],
+    "source_derived_before_runtime": true,
+    "cold_rng_policy": "Static policy0=LEGACY; actual MapBegin/End do not grant FRESH_SP1 or RNG ready."
+  }
+}

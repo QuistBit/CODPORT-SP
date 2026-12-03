@@ -1,6 +1,14 @@
 # Передача работы по серверному runtime
 
-Рабочая ветка `optimization/native-game-runtime`, base `be32540c857f6b099eade25f843065263eb19c6b`. Последний принятый коммит до итерации 0031 — `4b649ac19d6c2be2db0ee2076ba4fb2479d5b8da`. E0033 cold privacy-root proof ACCEPTED, NGR-0117A DONE, общий NGR-0117 IN_PROGRESS и B TODO. Production source 5aee неизменён, E0032 сохраняет REJECTED. Automation ACTIVE каждые 30 мин. [State](STATE.md) · [Регламент](AUTOMATION.md)
+Рабочая ветка `optimization/native-game-runtime`, base `be32540c857f6b099eade25f843065263eb19c6b`. Последний принятый коммит до итерации0032 — `4a474499019ac548309ae6dfe01a0556d9a74abe`. E0034 accepted pre-ready lifecycle, B1 DONE, overall B IN_PROGRESS/B2 TODO. Production source5aee unchanged, E0033 frozen и E0032 REJECTED сохранены. Automation ACTIVE каждые30мин. [State](STATE.md) · [Регламент](AUTOMATION.md)
+
+**Принятый E0034**
+
+Actual pre-ready MapBegin/Ready refusal/End, Spawn/Init/Free/Capture/SameAllocation и source reentry fences прошли четыре plain и один ASan процесс по 18 cases, всего 90 исполнений. На child — 3 epochs/5 Spawn/7 Free-Unlink/2 Locate, final epoch 0 и все test entities freed. Main prefix — 3 GAME-owned assignments один раз, не ENGINE/full init; нет raw Actor/Generic/map/entity fields или cvars/mapflag seeding. Adapter limited registration/already-unlinked no-op empty spatial/worldsector; injected reentry не является нормальным ENGINE поведением. Ready false / RNG LEGACY 0, warm Actor/Anim не исполнялся. [Validation](evidence/iteration-0032/validation-summary.json) · [Audit](evidence/iteration-0032/harness-source-audit.md)
+
+Reused 120 GAME objects/deps E0033, новые 2 main/deps/EXE и 24 symbol-owner bindings, 978 current source/header bridge/59 fresh unique inputs. Source58 bodies/32 files, 832 typed/14 tamper/2 CLI и 14 lossless process records retained. Old source head 4b64→new main 4a47 при общем source 5aee; parent old main objects не linked, old 47-case suite не rerun. Dev-v1 source/parser reconstruction pinned, native 18 assertions PASS; metadata 64-vs-source 128 исправлена. Collector-only NameError не Game failure. [Manifest](evidence/iteration-0032/input-manifest.json) · [Collection attempts](evidence/iteration-0032/collection-attempts.json)
+
+Production `5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a` unchanged, GAME не перекомпилировался, нового four-module build/archive/speed claim нет. NGR-0117B2 TODO: сначала source-audit design существующего actual ENGINE dedicated graph-bootstrap и test-only GAME vmMain observer wrapper. Требуются прежний ABI и чистое forwarding всех normal calls; отдельный private probe console command может читать только public allocation/lease/provider state после настоящих map+graphprepare по картам. Предпочтительны реальные ENGINE FS/BSP/model services, без fake warm state или original GSC edits. Это design option, ещё не реализован и не принят; bootstrap/authority dependency map остаётся TODO. Любое необходимое shared-interface изменение — отдельное предложение. [Reproduction](evidence/iteration-0032/README.md)
 
 **Принятый E0033**
 
