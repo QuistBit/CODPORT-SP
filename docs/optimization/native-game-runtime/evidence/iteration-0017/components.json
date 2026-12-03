@@ -1,0 +1,547 @@
+{
+  "status": "passed",
+  "source_parent": "09582351ab08d266b63a3adb99fbc704adb8229f",
+  "production_src_tree": "962e362c161c4392f6a2e8e661cfd87c64a3b680",
+  "production_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "scope": "whole production GAME stance query/data/path kernel on full records; controlled current/session/buffer/map/flag-provider authority",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_stance_query_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical\\actor-stance-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical\\actor-stance-query.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical",
+      "exit_code": 0,
+      "wall_seconds": 0.9433398999972269,
+      "user_cpu_seconds": 1.15625,
+      "kernel_cpu_seconds": 0.21875,
+      "cpu_seconds": 1.375,
+      "peak_working_set_bytes": 34807808,
+      "peak_pagefile_bytes": 29380608,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical\\compile.stderr.log",
+      "phase": "compile",
+      "build": "canonical"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical\\actor-stance-query.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical",
+      "exit_code": 0,
+      "wall_seconds": 0.1723305000923574,
+      "user_cpu_seconds": 0.125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.15625,
+      "peak_working_set_bytes": 9519104,
+      "peak_pagefile_bytes": 4993024,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical\\functional-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical\\functional-01.stderr.log",
+      "phase": "run",
+      "build": "canonical",
+      "round": 1
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical\\actor-stance-query.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical",
+      "exit_code": 0,
+      "wall_seconds": 0.12352109991479665,
+      "user_cpu_seconds": 0.078125,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.125,
+      "peak_working_set_bytes": 9097216,
+      "peak_pagefile_bytes": 4952064,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical\\functional-02.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical\\functional-02.stderr.log",
+      "phase": "run",
+      "build": "canonical",
+      "round": 2
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical\\actor-stance-query.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical",
+      "exit_code": 0,
+      "wall_seconds": 0.13026739994529635,
+      "user_cpu_seconds": 0.09375,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.125,
+      "peak_working_set_bytes": 9093120,
+      "peak_pagefile_bytes": 4947968,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical\\functional-03.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical\\functional-03.stderr.log",
+      "phase": "run",
+      "build": "canonical",
+      "round": 3
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical\\actor-stance-query.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical",
+      "exit_code": 0,
+      "wall_seconds": 0.14727529999800026,
+      "user_cpu_seconds": 0.078125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.109375,
+      "peak_working_set_bytes": 9089024,
+      "peak_pagefile_bytes": 4952064,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical\\functional-04.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical\\functional-04.stderr.log",
+      "phase": "run",
+      "build": "canonical",
+      "round": 4
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/DACTOR_FLOAT_QUERY_TIMING=1",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\quiet",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_stance_query_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\quiet\\actor-stance-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\quiet\\actor-stance-query.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\quiet",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\quiet",
+      "exit_code": 0,
+      "wall_seconds": 0.9303976000519469,
+      "user_cpu_seconds": 1.1875,
+      "kernel_cpu_seconds": 0.28125,
+      "cpu_seconds": 1.46875,
+      "peak_working_set_bytes": 34803712,
+      "peak_pagefile_bytes": 29515776,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\quiet\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\quiet\\compile.stderr.log",
+      "phase": "compile",
+      "build": "quiet"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\quiet\\actor-stance-query.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\quiet",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\quiet",
+      "exit_code": 0,
+      "wall_seconds": 0.14214140002150089,
+      "user_cpu_seconds": 0.09375,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.109375,
+      "peak_working_set_bytes": 9506816,
+      "peak_pagefile_bytes": 4993024,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\quiet\\functional-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\quiet\\functional-01.stderr.log",
+      "phase": "run",
+      "build": "quiet",
+      "round": 1
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/fsanitize=address",
+        "/Zi",
+        "/nologo",
+        "/std:c11",
+        "/Od",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\asan",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_stance_query_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\asan\\actor-stance-includes.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\asan\\actor-stance-query.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\asan",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\asan",
+      "exit_code": 0,
+      "wall_seconds": 1.573173000011593,
+      "user_cpu_seconds": 0.3125,
+      "kernel_cpu_seconds": 0.265625,
+      "cpu_seconds": 0.578125,
+      "peak_working_set_bytes": 27095040,
+      "peak_pagefile_bytes": 21274624,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\asan\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\asan\\compile.stderr.log",
+      "phase": "compile",
+      "build": "asan"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\asan\\actor-stance-query.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\asan",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\asan",
+      "exit_code": 0,
+      "wall_seconds": 0.3099338000174612,
+      "user_cpu_seconds": 0.234375,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.28125,
+      "peak_working_set_bytes": 34553856,
+      "peak_pagefile_bytes": 311537664,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\asan\\functional-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\asan\\functional-01.stderr.log",
+      "phase": "run",
+      "build": "asan",
+      "round": 1
+    }
+  ],
+  "binaries": [
+    {
+      "build": "canonical",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\canonical\\actor-stance-query.exe",
+      "sha256": "c451cba3a70c4d51c4fffaf411da16b1a722e2eb795ba5f6ce1a95a4765c52e3",
+      "timing": false,
+      "asan": false
+    },
+    {
+      "build": "quiet",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\quiet\\actor-stance-query.exe",
+      "sha256": "e8facb132543097625f820a36540523072b6b7079c2aa7ec4ace7bcefffedc20",
+      "timing": true,
+      "asan": false
+    },
+    {
+      "build": "asan",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\asan\\actor-stance-query.exe",
+      "sha256": "3affe331d9ddc07be8c2941385299c3148cbc989dbfd097545425c6ad3355d18",
+      "timing": false,
+      "asan": true
+    }
+  ],
+  "results": [
+    {
+      "build": "canonical",
+      "round": 1,
+      "result": {
+        "result": {
+          "schema": 1,
+          "configuration": "counted",
+          "build_id": "bddadd82dd21ebf6c1c6411400c17f5cbe1db3c79540c5d873bb987e5a7f9fec",
+          "cases": 336,
+          "read_cases": 192,
+          "read_accepted": 156,
+          "read_allowed": 60,
+          "read_refused": 36,
+          "setter_cases": 12
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "sentient": 152,
+          "lease": 40,
+          "request": 80,
+          "reply": 4,
+          "frame": 16896,
+          "actors": 32
+        },
+        "counters": {
+          "allocation_failures": 1,
+          "live": 0,
+          "zero_calls": 1724,
+          "zero_bytes": 5395456,
+          "frame_zero_bytes": 5339136,
+          "allocations": 317,
+          "frees": 316,
+          "allocated_bytes": 5339136,
+          "copy_calls": 36,
+          "copy_bytes": 144,
+          "lease_checks": 1408,
+          "current_calls": 1440,
+          "buffer_checks": 571,
+          "exact_calls": 2166,
+          "exact_bytes": 17914824,
+          "flag_calls": 7,
+          "queries": 336,
+          "accepted": 227
+        }
+      }
+    },
+    {
+      "build": "canonical",
+      "round": 2,
+      "result": {
+        "result": {
+          "schema": 1,
+          "configuration": "counted",
+          "build_id": "bddadd82dd21ebf6c1c6411400c17f5cbe1db3c79540c5d873bb987e5a7f9fec",
+          "cases": 336,
+          "read_cases": 192,
+          "read_accepted": 156,
+          "read_allowed": 60,
+          "read_refused": 36,
+          "setter_cases": 12
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "sentient": 152,
+          "lease": 40,
+          "request": 80,
+          "reply": 4,
+          "frame": 16896,
+          "actors": 32
+        },
+        "counters": {
+          "allocation_failures": 1,
+          "live": 0,
+          "zero_calls": 1724,
+          "zero_bytes": 5395456,
+          "frame_zero_bytes": 5339136,
+          "allocations": 317,
+          "frees": 316,
+          "allocated_bytes": 5339136,
+          "copy_calls": 36,
+          "copy_bytes": 144,
+          "lease_checks": 1408,
+          "current_calls": 1440,
+          "buffer_checks": 571,
+          "exact_calls": 2166,
+          "exact_bytes": 17914824,
+          "flag_calls": 7,
+          "queries": 336,
+          "accepted": 227
+        }
+      }
+    },
+    {
+      "build": "canonical",
+      "round": 3,
+      "result": {
+        "result": {
+          "schema": 1,
+          "configuration": "counted",
+          "build_id": "bddadd82dd21ebf6c1c6411400c17f5cbe1db3c79540c5d873bb987e5a7f9fec",
+          "cases": 336,
+          "read_cases": 192,
+          "read_accepted": 156,
+          "read_allowed": 60,
+          "read_refused": 36,
+          "setter_cases": 12
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "sentient": 152,
+          "lease": 40,
+          "request": 80,
+          "reply": 4,
+          "frame": 16896,
+          "actors": 32
+        },
+        "counters": {
+          "allocation_failures": 1,
+          "live": 0,
+          "zero_calls": 1724,
+          "zero_bytes": 5395456,
+          "frame_zero_bytes": 5339136,
+          "allocations": 317,
+          "frees": 316,
+          "allocated_bytes": 5339136,
+          "copy_calls": 36,
+          "copy_bytes": 144,
+          "lease_checks": 1408,
+          "current_calls": 1440,
+          "buffer_checks": 571,
+          "exact_calls": 2166,
+          "exact_bytes": 17914824,
+          "flag_calls": 7,
+          "queries": 336,
+          "accepted": 227
+        }
+      }
+    },
+    {
+      "build": "canonical",
+      "round": 4,
+      "result": {
+        "result": {
+          "schema": 1,
+          "configuration": "counted",
+          "build_id": "bddadd82dd21ebf6c1c6411400c17f5cbe1db3c79540c5d873bb987e5a7f9fec",
+          "cases": 336,
+          "read_cases": 192,
+          "read_accepted": 156,
+          "read_allowed": 60,
+          "read_refused": 36,
+          "setter_cases": 12
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "sentient": 152,
+          "lease": 40,
+          "request": 80,
+          "reply": 4,
+          "frame": 16896,
+          "actors": 32
+        },
+        "counters": {
+          "allocation_failures": 1,
+          "live": 0,
+          "zero_calls": 1724,
+          "zero_bytes": 5395456,
+          "frame_zero_bytes": 5339136,
+          "allocations": 317,
+          "frees": 316,
+          "allocated_bytes": 5339136,
+          "copy_calls": 36,
+          "copy_bytes": 144,
+          "lease_checks": 1408,
+          "current_calls": 1440,
+          "buffer_checks": 571,
+          "exact_calls": 2166,
+          "exact_bytes": 17914824,
+          "flag_calls": 7,
+          "queries": 336,
+          "accepted": 227
+        }
+      }
+    },
+    {
+      "build": "quiet",
+      "round": 1,
+      "result": {
+        "result": {
+          "schema": 1,
+          "configuration": "quiet",
+          "build_id": "f93a0384b597add7d6d4afb2b8e8a3c777732e1b299b007e969449be32c12964",
+          "cases": 336,
+          "read_cases": 192,
+          "read_accepted": 156,
+          "read_allowed": 60,
+          "read_refused": 36,
+          "setter_cases": 12
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "sentient": 152,
+          "lease": 40,
+          "request": 80,
+          "reply": 4,
+          "frame": 16896,
+          "actors": 32
+        },
+        "counters": {
+          "allocation_failures": 0,
+          "live": 0,
+          "zero_calls": 0,
+          "zero_bytes": 0,
+          "frame_zero_bytes": 0,
+          "allocations": 0,
+          "frees": 0,
+          "allocated_bytes": 0,
+          "copy_calls": 0,
+          "copy_bytes": 0,
+          "lease_checks": 0,
+          "current_calls": 0,
+          "buffer_checks": 0,
+          "exact_calls": 0,
+          "exact_bytes": 0,
+          "flag_calls": 0,
+          "queries": 0,
+          "accepted": 0
+        }
+      }
+    },
+    {
+      "build": "asan",
+      "round": 1,
+      "result": {
+        "result": {
+          "schema": 1,
+          "configuration": "counted",
+          "build_id": "0a75e7f2fb6990f5aa5f6f71e49d135289a5330afb26a9b3469d908a8fdd1048",
+          "cases": 336,
+          "read_cases": 192,
+          "read_accepted": 156,
+          "read_allowed": 60,
+          "read_refused": 36,
+          "setter_cases": 12
+        },
+        "layout": {
+          "actor": 13376,
+          "entity": 3128,
+          "sentient": 152,
+          "lease": 40,
+          "request": 80,
+          "reply": 4,
+          "frame": 16896,
+          "actors": 32
+        },
+        "counters": {
+          "allocation_failures": 1,
+          "live": 0,
+          "zero_calls": 1724,
+          "zero_bytes": 5395456,
+          "frame_zero_bytes": 5339136,
+          "allocations": 317,
+          "frees": 316,
+          "allocated_bytes": 5339136,
+          "copy_calls": 36,
+          "copy_bytes": 144,
+          "lease_checks": 1408,
+          "current_calls": 1440,
+          "buffer_checks": 571,
+          "exact_calls": 2166,
+          "exact_bytes": 17914824,
+          "flag_calls": 7,
+          "queries": 336,
+          "accepted": 227
+        }
+      }
+    }
+  ]
+}

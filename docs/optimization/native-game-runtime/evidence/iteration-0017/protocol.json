@@ -1,0 +1,64 @@
+{
+  "status": "passed",
+  "checks": [
+    {
+      "case": "functional_bool_case_count",
+      "status": "passed",
+      "error": "Wrong integer receipt"
+    },
+    {
+      "case": "functional_float_layout",
+      "status": "passed",
+      "error": "Wrong integer receipt"
+    },
+    {
+      "case": "functional_missing_pass",
+      "status": "passed",
+      "error": "Missing stance PASS"
+    },
+    {
+      "case": "benchmark_float_iteration",
+      "status": "passed",
+      "error": "Wrong integer receipt"
+    },
+    {
+      "case": "benchmark_bool_actor_count",
+      "status": "passed",
+      "error": "Wrong integer receipt"
+    },
+    {
+      "case": "benchmark_checksum",
+      "status": "passed",
+      "error": "Stance benchmark oracle mismatch"
+    },
+    {
+      "case": "benchmark_build_identity",
+      "status": "passed",
+      "error": "Wrong stance benchmark identity"
+    },
+    {
+      "case": "benchmark_count_formula",
+      "status": "passed",
+      "error": "Stance counted branch formula mismatch"
+    },
+    {
+      "case": "quiet_observation_counter",
+      "status": "passed",
+      "error": "Quiet observations must be zero"
+    },
+    {
+      "case": "actual_exit0_functional_child",
+      "status": "passed",
+      "report": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\actual_exit0_functional_child\\report.json",
+      "error": "ValueError: Missing or duplicate STANCE_BENCHMARK ",
+      "injection": "actual functional child substituted for benchmark command; genuine successful GAME component output"
+    },
+    {
+      "case": "injected_stderr_actual_benchmark",
+      "status": "passed",
+      "report": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0017\\injected_stderr_actual_benchmark\\report.json",
+      "error": "RuntimeError: Native stance child failed or wrote stderr; see retained logs",
+      "injection": "test explicitly overwrote retained stderr after successful actual64query child; not a production failure"
+    }
+  ]
+}

@@ -558,3 +558,55 @@ python tools/tests/compare_actor_setanim_transactions.py --control '<control-cop
 ```
 
 Пакет E0018 четырёх модулей получает фактический SOURCE_SHA после публикации, commercial assets не входят. Следующий NGR-0109 — actual stance read/setter baseline, не дальнейшее расширение memcmp replacements. Архивные598calls/0,360msinclusive/0,256native — только основание приоритета. Минимум192read+12validsetter, failure/lifecycle/counted и repeat1/32 CPU/wall/memory с explicit graph/VM boundaries. [Точный план](evidence/iteration-0016/next-stance-replay.md)
+
+
+## Итерация 0017 — Actual stance read/setter baseline
+
+E0019 ACCEPTED_COMPONENT_BASELINE, NGR-0109 DONE. Parent `09582351ab08d266b63a3adb99fbc704adb8229f`, production src-tree `962e362c161c4392f6a2e8e661cfd87c64a3b680` unchanged. Whole stance.inc/data/path kernel на actual full GAME records и registry/entity/lease helpers, controlled current/session/buffer/map/flag-provider authority. Ни VM/Session marshalling, ни настоящий Pathfinder/full GAME tick не измеряются. Архивные 598calls/0,360msinclusive/0,256native обосновали приоритет ив VPS series не пересчитываются. [Решение](evidence/iteration-0017/decision.json) · [Граница](evidence/iteration-0017/stance-query-boundaries.md)
+
+336cases canonical4/quiet1/MSVCx86ASan1 PASS, stderr пустой.192read включают 156accepted(60allowed1/96allowed0) и 36refused со sentinel,12validsetters проверяют solecell0234 replacement и unchanged sentient/entity. Additional malformed/lease/owner/retirement/reentry/nonce/allocation/private-buffer/NULL cases ичетыре narrow controlled path cases вошли вс suite. Full selector lengths/cursors/phase2/NaN/Inf/FP env инастоящий graph/factory owner не подтверждены. Fresh central15suites/16runs и resource dependency verifier PASS. [Компоненты](evidence/iteration-0017/components.json) · [Central](evidence/iteration-0017/existing-components.json) · [Resource gate](evidence/iteration-0017/existing-resource-dependencies.json)
+
+Predeclaredpilot4children по 1000000queries PASS, CPU4,328125…5,390625 с, only CALIBRATED. Formal24quietchildren,6repeats каждой 4cells, N1000000 fixed, всего 24000000operations. Cell order чередуется прямой/обратный, собственные тяжёлые jobs исключены. Windows GetProcessTimes user+kernel CPU, отдельные wall/peakWS/pagefile. Input formation/whole Game Query/fixture authority/startup/ownerpriming/finalcleanup входят в wholechild. Quiet COUNT/STCOUNT/poison и trace/callback ordinal writes выключены. Whole-child CPU включает per-iteration StRequest construction, CHECK/checksum и controlled callbacks. Это не изолированное CPU native handler. [Predeclared gates](evidence/iteration-0017/acceptance.md) · [Pilot](evidence/iteration-0017/pilot.json) · [Formal/raw data](evidence/iteration-0017/baseline.json)
+
+| Cell | CPU median, мкс/op | Wall median, мкс/op | CPU child range, с | Max peakWS, B | Max peak pagefile, B |
+|---|---:|---:|---:|---:|---:|
+| read,1actor |4,7421875|4,83190255|4,65625…5,359375|9015296|4857856|
+| setter,1actor |4,15625|4,30057425|4,078125…4,421875|9015296|4857856|
+| read,32actors |5,234375|5,40749650|5,0625…5,703125|9019392|4861952|
+| setter,32actors |4,390625|4,55552220|4,3125…4,578125|9019392|4861952|
+
+Каждая cell имеет 6samples, minimumchildCPU4,078125 с превышает 1s gate. Max memory columns — максимумы наблюдавшихся process peaks, не medians ине размер actor payload. Разные read/setter и 1/32workloads не являются control/candidate, ихотношения не speed/scaling proof. Это baseline одной revision, fulltick/FPS/original performance equivalence не заявляются. WindowsServer26100/CommonKVM,4logicalCPU, MSVC14.52.37025 x86/SDK10.0.26100.0, Python3.15.2; actual commands/binaries/dependencies/environment в[manifest](evidence/iteration-0017/input-manifest.json).
+
+Четыре counted canonical children N64 проверили steady branch formulas, не использованы для quiet CPU. Layout frame16896/actor13376/entity3128/sentient152/request80/lease40. Наоднуоперацию:
+
+| Counted observation | Read | Setter |
+|---|---:|---:|
+| Frame malloc/free |1/1|1/1|
+| Allocated/frame-zero bytes |16896|16896|
+| Lease checks / zeroed lease bytes |5 /200|4 /160|
+| Full Game scopes |4|3|
+| R242 calls / actor+entity comparison bytes |8 /66016|6 /49512|
+| Current / buffer checks |5 /2|4 /2|
+| Explicit memcpy / path-provider calls |0 /0|0 /0|
+
+Initiallease не является ещёодним fullScope. R242 bytes не включают sentient/request/seal CRT, explicit memcpy0 не учитывает aggregate snapshot assignments ине означает отсутствие копирования. Quiet helpercallbacks не отражают реальную стоимость VM/Sessioncertificates/scopes. Readcycle masks0,1,3,7 при stand даёт allowed0,1,1,1; setter masks1,3,7,5 заменяет actorMask. Independent uint64 checksum формула и typed layout/buildID/branchreceipts проверены. [Counts](evidence/iteration-0017/counts.json)
+
+Getter после последнего NativeBuffers не повторяет full Game Scope, поэтому raw actor fault при fixture authority=true намеренно accepted source-faithfully. Setter имеет post-buffer Scope. Это ограничение caller boundary, не production bug proof. Game Active до capture ещё не выставлен, реальный VMchecking защищает отдельнуюраннююграницу. Fault recovery делает новый StWorld, не same-owner continuation. Actual path runtime coverage ограничено length1/cursor0/phase1/mask7/prone; остальное source описание в review не является runtime acceptance.
+
+11protocol negative checks PASS. Malformedbool/float/count/checksum/build identity/counter и quietobservations отвергнуты; actualfunctionalexit0 без benchmarkreceipt дал failedreport. Отдельная stderr injection искусственно дописала retainedstderr успешного actual64querychild, это protocolfault, не productionnativefailure. Partialreports/rawlogs сохранены. Strict collector18binary records/12compiler dependencies/19generators/75rawlogs связывает stance и transitive float generated/fragments/source/deps/buildIDs,2private central resource directories удалены. Новому stance suite PK3 не нужны. [Protocol](evidence/iteration-0017/protocol.json) · [Итог](evidence/iteration-0017/validation-summary.json) · [Логи](evidence/iteration-0017/component-logs.json)
+
+Из MSVCx86 developer environment, новые или пустые build/outputdirectories. Canonical/counts используют countedmanifest, timing — quietmanifest. Ни --main, ни ресурсы для stance CLI не требуются, originalresourcecentral запускается отдельно сподтверждённым Main.
+
+```powershell
+python tools/tests/run_actor_stance_query_test.py --build-dir build/reproduce-E0019/canonical
+python tools/tests/run_actor_stance_query_test.py --build-dir build/reproduce-E0019/quiet --timing
+python tools/tests/run_actor_stance_query_test.py --build-dir build/reproduce-E0019/asan --asan
+python tools/tests/benchmark_actor_stance_query.py --binary build/reproduce-E0019/canonical/actor-stance-query.exe --output-dir build/reproduce-E0019/counts --queries 64 --rounds 1 --counted
+python tools/tests/benchmark_actor_stance_query.py --binary build/reproduce-E0019/quiet/actor-stance-query.exe --output-dir build/reproduce-E0019/pilot --queries 1000000 --pilot-only
+python tools/tests/benchmark_actor_stance_query.py --binary build/reproduce-E0019/quiet/actor-stance-query.exe --output-dir build/reproduce-E0019/baseline --queries 1000000 --rounds 6
+```
+
+Одиночный canonicalCLI здесь — сокращённая повторнаяпроверка, принятые 4freshrounds и actual compiler commands находятся в[components](evidence/iteration-0017/components.json) и[manifest](evidence/iteration-0017/input-manifest.json). Source962e362 unchanged, четыре E0018 module/config hashes проверены в[buildreference](evidence/iteration-0017/production-build-reference.json), новой module build/archive нет. Следующий NGR-0110 — actual Session→VM→Sessionquery→GAME normal public bootstrap, genuine Task/Frame IDs и semantic caller proof без stance Time/ExactCurrent/NativeBuffers mocks. [Конкретный следующий план](evidence/iteration-0017/stance-query-boundaries.md)
+
+
+Полный рецепт и ограничения повторного запуска находятся в [README E0019](evidence/iteration-0017/README.md).
