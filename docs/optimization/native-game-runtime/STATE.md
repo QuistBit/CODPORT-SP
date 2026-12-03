@@ -6,16 +6,26 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `669ea3ec11970a2f851611711f406d8da83741dc` |
-| Итерация | `0029`, завершена |
-| Этап | P1/P3/P6, true-quiet actual GETEYE/FACE measured baseline |
-| Текущая подзадача | E0031 ACCEPTED_BOUNDED_GETEYE_FACE_BASELINE, NGR-0115B DONE |
-| Сделано | Truequiet/source/functional/protocol, pilot/formal32children, collector/central PASS |
-| Незавершённое | NGR-0116 source/history/purity/admission/writer map private sampler; broader0104 open |
-| Производственное состояние | Принятый src-tree5aee unchanged, E0031 не содержит production optimization |
+| Последний принятый коммит до итерации | `ad0f2c0a984a20f002717a0b96f7a81bf7b4545f` |
+| Итерация | `0030`, завершена |
+| Этап | P1/P3/P6, private validated FACE sampler |
+| Текущая подзадача | E0032 REJECTED / NGR-0116 REJECTED; следующий NGR-0117 TODO |
+| Сделано | Семантика/source/ASan/64-process experiment проверены, candidate отклонён и exact control восстановлен |
+| Незавершённое | Actual admission/provider cost в NGR-0117; broader NGR-0104 и P0 campaign/pose blockers |
+| Производственное состояние | Src-tree 5aee восстановлен; production_changed=false, нового speed claim/build/archive нет |
 | Автоматизация | `codport-sp-game` ACTIVE после явного возобновления пользователем, API подтверждён, период 30 минут |
 
 Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Итог E0032 — REJECTED**
+
+NGR-0116 закрыт с отклонением кандидата. Функциональные проверки, source proof, public callbacks и ASan прошли, но заранее заданные критерии производительности не выполнены. Для native с одним владельцем медиана попарного CPU изменения −3,697776%, выигрыш только в 5/8 пар вместо требуемых 6. Для 32 владельцев −0,653623% и 5/8 пар ниже обоих порогов. Dense дал −4,005636/−4,963880%, все ограничения памяти пройдены. Доказательств требуемого устойчивого native эффекта недостаточно. Ошибок семантики или подтверждённой регрессии не установлено. ARCHITECTURAL_ONLY не применялся. [Решение](evidence/iteration-0030/decision.json) · [Raw paired](evidence/iteration-0030/paired.json) · [Восстановление](evidence/iteration-0030/restoration.json)
+
+Два собственных production файла и index восстановлены к принятому src-tree `5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a`, включая exact prepatch raw bytes и LF→Git proof. Проверенный кандидат `53ac76c77863e305218eb77927a229fbf0c9f8b3` сохранён отдельными patch/snapshots и не включён в DLL. Нового full-module build, graph smoke или архива нет; E0029 build/source reference остаётся актуальным. [Patch](evidence/iteration-0030/tested-candidate.patch) · [Tested source](evidence/iteration-0030/tested-candidate-sources.json)
+
+Final-v2 — 6 builds, 12 children ×42 = 504 cases, отдельно 24 tiny N128. На child приходятся 12 inherited и 30 public sampler cases; 29 same-world recoveries и один payload-teardown/fresh-world recovery. Последний не является полным GenericRetire/delete/slot recreation и не доказывает сохранение мира. Protocol 3214 typed+6 input tamper/restored+18 CLI negatives, central 15 suites/16 runs PASS. Collector проверил 15 actual dependencies, 55 generator manifests, 566 distinct compiler inputs, 180 body bindings+6 private helper bindings и отдельно 6 diagnostic allocator clones, 24 layouts, 195 lossless process records. Удалены 10 final private contexts; 7 superseded attempts/7 contexts сохранены отдельно. [Validation](evidence/iteration-0030/validation-summary.json) · [Manifest](evidence/iteration-0030/input-manifest.json) · [Audit](evidence/iteration-0030/actual-source-audit.md)
+
+Pilot 8 children зафиксировал общий N32768 при minCPU 1,515625 с. Formal 64 children/32 pairs/2097152 queries завершён полностью, minCPU 1,5 с. Whole-child CPU включает setup/prime/oracles/checksum/cleanup; counts 4→2 allocations и 50696→34192 requestedB не являются самостоятельным CPU proof. [Методика и память](BENCHMARKS.md) · [Неизменный prepatch protocol](evidence/iteration-0030/acceptance.md)
 
 **Принятый baseline E0031**
 
@@ -123,7 +133,7 @@ Control и candidate benchmark прошли по 6 процессов, резу�
 
 **Следующий точный шаг**
 
-NGR-0116: сначала reuse existing history и проверить purity/admission/writer map actual public FaceSample call внутри GFMatrix с известным pure Uninterrupted callback. Оценить возможность private worker с reuse16504B snapshot/двух allocations только внутри callback-free closed interval; это counts hypothesis, не CPU saving. Сохранить public Sample/externalcallback contract, все fences/leases/full56nodes/weighted-leaf checks; ClosureView брать с LIVE published record после header validation, не shallow-copy view. Перед любым bounded candidate нужны source/lifetime/differential proof и отдельные predeclared A/B gates, никаких механических guard deletions/automatic patch. Broad NGR-0104, campaign/player/r236/fulltick/VM-Session authority границы сохраняются. [Audit/boundary](evidence/iteration-0029/quiet-source-boundary.md) · [Задачи](TASKS.md)
+NGR-0117: сначала замкнуть actual authority/provider admission в той же GETEYE/FACE композиции. Переиспользовать существующие purity/writer/range audits, явно определить оставшиеся GoalBuffers/GoalLease/entity-storage/registry fixtures, включить выбранные actual GAME predicates с compiler/source/lifetime proof и измерить их стоимость. Сохранять outer clock/VM/Session границы явно; до этого никакого нового check-elision candidate. E0032 не повторять без существенных новых cost evidence. [Задачи](TASKS.md) · [Source boundary](evidence/iteration-0030/source-boundary.md)
 
 **Сборка и передача**
 
@@ -139,6 +149,6 @@ NGR-0116: сначала reuse existing history и проверить purity/adm
 
 E0022 остаётся accepted native-region evidence, E0021 — actual-caller baseline, E0020 — normal caller proof. Их raw QPC/VM-mode differences не являются новым CPU gain. E0014 ARCHITECTURAL_ONLY сохраняет прежний failed speed gate, E0003/E0007 REJECTED не повторяются без новых данных. История находится в [журнале опытов](EXPERIMENTS.md).
 
-Оригинальные 16PK3 доступны в `C:\Program Files (x86)\Steam\steamapps\common\Call of Duty\Main`. Private resources не публикуются, большие raw logs сохраняются lossless zlib+base64 с raw SHA/length. NGR-0003 campaign headless BLOCKED по startup/player lifecycle, NGR-0005 pose probe BLOCKED по отсутствующему r236 script. Full campaign, client integration и полный активный тик остаются отдельными проверками. Цель ~2мс с прежними50мс/20Гц не достигнута.
+Оригинальные 16PK3 доступны в `C:\Program Files (x86)\Steam\steamapps\common\Call of Duty\Main`. Private resources не публикуются, большие raw logs сохраняются lossless zlib+base64 с raw SHA/length. NGR-0003 campaign headless BLOCKED по startup/player lifecycle, NGR-0005 pose probe BLOCKED по отсутствующему r236 script. Full campaign, client integration и полный активный тик остаются отдельными проверками. Цель ~2 мс с прежними 50 мс/20 Гц не достигнута.
 
 SHA публикации определяется вершиной Git собственной ветки. Публикация через GitHub connector сохраняет `force:false`/`expected_sha`, tree identity, fetch и soft sync.

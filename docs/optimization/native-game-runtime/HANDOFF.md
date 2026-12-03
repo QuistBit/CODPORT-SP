@@ -1,6 +1,14 @@
 # Передача работы по серверному runtime
 
-Рабочая ветка `optimization/native-game-runtime` создана от `architecture/native-actor-runtime` на `be32540c857f6b099eade25f843065263eb19c6b`. Последний принятый коммит до итерации0029 — `669ea3ec11970a2f851611711f406d8da83741dc`. E0031 ACCEPTED_BOUNDED_GETEYE_FACE_BASELINE/NGR-0115B DONE, source `5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a` unchanged. NGR-0115A/B завершены, broader0104 open, следующий0116 source feasibility. Автоматизация ACTIVE30мин. [State](STATE.md) · [Регламент](AUTOMATION.md)
+Рабочая ветка `optimization/native-game-runtime`, base `be32540c857f6b099eade25f843065263eb19c6b`. Последний принятый коммит до итерации 0030 — `ad0f2c0a984a20f002717a0b96f7a81bf7b4545f`. E0032/NGR-0116 REJECTED по performance gates; exact source 5aee восстановлен, следующая задача NGR-0117 TODO. Автоматизация ACTIVE каждые 30 минут. [State](STATE.md) · [Регламент](AUTOMATION.md)
+
+**Завершённый E0032**
+
+Private sampler прошёл source/semantic/public-callback/ASan proof, но не native CPU/wins gates: owner 1 −3,697776%/5 wins и owner 32 −0,653623%/5 wins. Dense/memory PASS не дают права на structural-only fallback. Production restored exact к `5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a`; tested 53ac76c7 остаётся только в patch/raw snapshots. Новых DLL/архива/graph smoke нет, E0029 accepted build reference действует. [Decision](evidence/iteration-0030/decision.json) · [Restore](evidence/iteration-0030/restoration.json)
+
+Final-v2 6 builds/12×42 cases и 24 tiny, protocol 3214+6 tamper+18 CLI, central 15/16 PASS. Public30 cases включают 29 same-world recoveries и 1 raw payload teardown/fresh-world, не full GenericRetire/delete/recreation. Full owned-state flag относится к owner 0 и initialized name prefix; не whole-world oracle. Normal numeric comparisons не подтверждают новое hostile-FPU исполнение всей композиции. [Actual audit](evidence/iteration-0030/actual-source-audit.md)
+
+Raw logs lossless zlib+base64, actual compiler/transform/parent-manifest links сохранены.15 deps/55 generators/566inputs/195 process records; 10 final contexts и 7 superseded contexts удалены. Source readback различает raw CRLF SHA и exact LF Git blobs, final restoration проверен после pre-restore collector. NGR-0117: сначала замкнуть actual authority/provider admission в той же GETEYE/FACE композиции. Переиспользовать существующие purity/writer/range audits, явно определить оставшиеся GoalBuffers/GoalLease/entity-storage/registry fixtures, включить выбранные actual GAME predicates с compiler/source/lifetime proof и измерить их стоимость. Сохранять outer clock/VM/Session границы явно; до этого никакого нового check-elision candidate. E0032 не повторять без существенных новых cost evidence. [Reproduction](evidence/iteration-0030/README.md)
 
 **Подсистемы и ближайшая работа**
 

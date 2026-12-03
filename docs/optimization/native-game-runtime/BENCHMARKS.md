@@ -1035,3 +1035,31 @@ Ratios — medians парных отношений, не отношения не
 Peaks — весь process/setup/oracle, не isolated payload footprint. Memory improvement gate отсутствовал. Старый EFledger bypassed, !efLive0 не новый leak proof; cleanup scope ограничен actual ownership/retire checks, hot4/4balance, ASan/reused E0030 lifecycle proof. Explicit copy counts не включают struct assignments/calloc zeroing/checksum extraction и не являются physical traffic/CPU attribution.
 
 Production/source/fullmodule/archive новых нет. Следующий NGR-0116 сначала source/history/purity/admission/writer map private sampler с full56/weighted-leaf checks и live published ClosureView послеheaderValidation. Potential2alloc16504B не считать CPU saving без новой paired candidate measurement. [Readable scope/CLI](evidence/iteration-0029/README.md)
+
+## Итерация 0030 — private FACE sampler отклонён
+
+E0032 REJECTED, NGR-0116 REJECTED. Control `ad0f2c0a984a20f002717a0b96f7a81bf7b4545f`/src 5aee, tested candidate53ac76c7; после опыта exact control восстановлен. Source/public-callback/numeric/ASan/protocol PASS, новый production patch не принят. Predeclared v2 сохранён с raw SHA256 `8494114a2812e9718fbea6ec6ff8f386b53851c606d174860900bcf81d5091b9`. [Протокол](evidence/iteration-0030/acceptance.md) · [Решение](evidence/iteration-0030/decision.json)
+
+Original56 resources, warm headlook 2041, TAG_EYE 77/104-bone assembly с 9 native requested rows, shared composition, fixed public native/dense backend ×1/32owners. Whole-child CPU/wall включают setup/prime/independent dense-math oracle/checksum/cleanup; extraction вне child. Ntotalquery, round-robin, Nкратно 32. Pilot 8 children minCPU 1,515625 с зафиксировал общий N32768; formal 64 children/32 pairs/2097152 queries, 8AB/BA pairs каждой cell, minCPU 1,5 с. Собственных parallel heavy jobs во время timing не было. [Полная серия](evidence/iteration-0030/paired.json)
+
+| Backend / owners | CPU control→candidate, мкс/query | Wall control→candidate, мкс/query | Paired CPU median | Wins /8 | Gate |
+|---|---:|---:|---:|---:|---|
+| native / 1 | 51,498413→50,067902 | 52,266394→50,918828 | -3,697776% | 5 | FAIL |
+| dense / 1 | 97,274780→94,890594 | 101,317271→98,688541 | -4,005636% | 5 | PASS |
+| native / 32 | 72,002411→72,002411 | 73,806908→73,454585 | -0,653623% | 5 | FAIL |
+| dense / 32 | 128,030777→119,924545 | 130,902975→123,653351 | -4,963880% | 8 | PASS |
+
+Native / 1 не прошёл ≥6 wins, native / 32 не прошёл ≤−3%median и ≥6 wins. Dense обе прошли ≤+2%, все WS/pagefile caps PASS. Ни ARCH fallback, ни повторного поиска выгодного результата не было. Отношение абсолютных медиан отличается от median per-pair deltas; решение использует второе. VPS dispersion и все individual samples сохранены; отрицательный median сам по себе не доказывает требуемую устойчивость. [Independent recomputation](evidence/iteration-0030/paired-independent-summary.json)
+
+| Backend / owners | Max WS control→candidate, B | Max pagefile control→candidate, B |
+|---|---:|---:|
+| native / 1 | 20238336→20140032 | 18661376→18485248 |
+| dense / 1 | 20230144→20131840 | 18657280→18489344 |
+| native / 32 | 25645056→25538560 | 27111424→26935296 |
+| dense / 32 | 25444352→25329664 | 27115520→26931200 |
+
+Кандидат в counted companion давал 2 alloc/2 free/34192 requestedB против 4/4/50696; native explicit copies56/17612 B против 60/34676, dense253/34024 B против 257/51088. GoalBuffers 38 против 40; Current 7/Scope 17/lease 24/FaceFence 3/FaceCurrent 6 unchanged. Native warm Acquire/cache/Plan по 1, planned rows/import/sample/build0; dense full sample/build104. Это explicit intercepted memcpy requests без struct assignments/calloc zeroing/physical traffic и без CPU attribution. Quiet cleanup — actual retirement/private fields, hot counted balance, ASan и reused proof, не новый universal heap ledger. [Counters](evidence/iteration-0030/counter-comparison.json)
+
+Final-v2 6 builds/12×42 cases +24tinyN128 PASS; public30 cases —29 same-world и 1 payload-teardown/fresh-world recovery. Protocol 3214 typed+6 tamper/restored+18 CLI, central 15/16 PASS. Collector15 actual dependencies/55 generator manifests/566 distinct inputs, 180 production body bindings+6 private helpers и отдельно 6 diagnostic allocator clones, 24 layouts, 195 lossless process records.10 final private contexts удалены; 7 superseded attempts/7 contexts отдельно. Raw CRLF source hashes и LF Git blobs проверены раздельно. [Manifest](evidence/iteration-0030/input-manifest.json) · [Restore](evidence/iteration-0030/restoration.json)
+
+Production src 5aee восстановлен, нового full-module build/graph/archive и measured optimization gain нет. E0029 build/archive reference остаётся прежним. Команды и rejected-source replay приведены в [README](evidence/iteration-0030/README.md). Следующий NGR-0117 — actual admission/provider source closure и cost baseline, не новая механическая check deletion.

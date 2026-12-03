@@ -1,0 +1,28 @@
+{
+  "status": "calibrating",
+  "started_utc": "2026-12-03T14:42:40.558852+00:00",
+  "start_queries": 32768,
+  "pilot_minimum_cpu_seconds": 1.5,
+  "minimum_formal_cpu_seconds": 1,
+  "target_for_scaling_seconds": 1.65,
+  "maximum_queries": 10000000,
+  "multiple": 32,
+  "owners": [
+    1,
+    32
+  ],
+  "backends": [
+    "native",
+    "dense"
+  ],
+  "sides": [
+    "control",
+    "candidate"
+  ],
+  "formal_pairs_per_cell": 8,
+  "rule": "Common N all8 side/cells; if minCPU<1.5, N=32*ceil(N*1.65/minCPU/32), zeroCPU uses4N; no ratio selection.",
+  "acceptance_sha256": "8494114a2812e9718fbea6ec6ff8f386b53851c606d174860900bcf81d5091b9",
+  "driver_sha256": "11f95e6ebcbfbefd1c3ff78272fdae9d9f42d7c1465a5c8dc87a6d6184ed0abd",
+  "calibrator_sha256": "45a1ed3b6d48aa757866f202c4137aa175e038705114c63f91575f937a2e3446",
+  "pilots": []
+}
