@@ -610,3 +610,37 @@ python tools/tests/benchmark_actor_stance_query.py --binary build/reproduce-E001
 
 
 Полный рецепт и ограничения повторного запуска находятся в [README E0019](evidence/iteration-0017/README.md).
+
+
+## Итерация 0018 — Public Session stance caller component
+
+E0020 ACCEPTED_CALLER_COMPONENT, NGR-0110 DONE. Parent `b099c84311f5728d8351265ac52611dfe5fc63c5`, source-tree `962e362c161c4392f6a2e8e661cfd87c64a3b680` unchanged. Принята semantic feasibility normal public Session→VM→Session query→whole GAME stance, не performance experiment. Actual constructor/namespace/stance selectors/program/runtime/stack/start/advance выдают genuine identities; stance SessionHostTimeCurrent/ExactCurrent/NativeBuffers исполняются production bodies. Certificate/entity/resource/getent/marker leaves controlled, ENGINE map/campaign ownership не подтверждается. [Решение](evidence/iteration-0018/decision.json) · [Frozen scope](evidence/iteration-0018/stance-session-boundaries.md)
+
+| Configuration | Fresh child runs | Cases per child | Семантика |
+|---|---:|---:|---|
+| Canonical |4|22|11legacy/11stack,8positives/14refusals|
+| Quiet-semantic |1|22|Те же oracles и semantic observations, не CPU quiet|
+| MSVCx86ASan |1|22|Все casesPASS, stderr пустой|
+
+Positive true/false read, mask5setter и wait0.05resume исполняются каждым VM. Immediate logical0/host1000, resumed logical50/host1050. Доставленные typed identities сверяются с public prepared program и actual live scopes, Task serial0 и per-object SessionID reuse разрешены. Refusals различают Game entry/return/accepted/reply/mask и outer Session/VM/script outcome. Accepted GAME setter может остаться полностью committed после late caller rejection, тогда outward reply/marker не публикуются. Это stage oracle, не production rollback. Fourwait-time failures не доходят до GameQuery ине выдаются за отказ самого provider. [Компоненты/actuallogs/commands](evidence/iteration-0018/components.json)
+
+Quiet configuration сохраняет query/validation/certificate/ID/marker observations. CPU user+kernel, wall, peakWS/pagefile из functional child steps сохранены для diagnostics всей 22case suite вместе с bootstrap/catalogparse/programcompile/cleanup. Онине являются isolated handler CPU, steady baseline или speedclaim. Сравнение с E0019fixture caller workload не изолирует стоимость actualVM/Session boundary. Новой timing серии в E0020 нет.
+
+Freshcentral15suites/16runs и resourcecompilerdependencyverifier PASS, старые 336GAME cases прошли canonical1/quiet1/ASan1 с empty stderr.16protocol negative checks проверяют strict bool/int/layout/casecount/taskserial/buildID/config/publicprogram/clock/stage/fullbindmarker schemas; actual successful wrong component отклонён, unexpectedargument даёт exit2 до assetreads, explicit stderr injection отвергнута после successful actual22case child. Последнее — искусственный protocol fault, не production failure. Два asset negative checks подтверждают exceptioncleanup иотказ writeinsideoriginalinstallation. [GAMEregression](evidence/iteration-0018/stance-regression.json) · [Central](evidence/iteration-0018/existing-components.json) · [Resource gate](evidence/iteration-0018/existing-resource-dependencies.json) · [Protocol](evidence/iteration-0018/protocol.json) · [Asset negatives](evidence/iteration-0018/assets-protocol.json)
+
+Original generic_human/gear/wire ATR82787/26/26B приватноизвлекаются из pinnedSteamPK3, сохраняются имена/hashes/cleanupmetadata без коммерческих bytes.8private directories removed. Strictcollector21binary records/24compiler dependencies/25generators/50rawlogs PASS. Exactfourtranslationunits — новый C,gsc_fixture.c,gsc_session.c,gsc_native_imports.c; actual VM/Session/GAMEincludes присутствуют, old float/stance fixture authority mocks в linkage отсутствуют. Transitivegenerated/sourceinventory, actualcompiler commands/dependencies и embedded build IDs связаны с retained binaries. MSVC14.52.37025 x86/SDK10.0.26100.0, WindowsServer26100/CommonKVM/4logicalCPU, Python3.15.2. [Manifest](evidence/iteration-0018/input-manifest.json) · [Assets](evidence/iteration-0018/assets-check.json) · [Итог](evidence/iteration-0018/validation-summary.json)
+
+Wrong SessionID, полноценный entity-controller/campaign lifetime, waittill/notify/endon, path-dependent flags иполныйактивныйтик не покрыты. Source962e362 unchanged, четыре E0018module/config hashes перепроверены, нового module build/archive нет. [Build reference](evidence/iteration-0018/production-build-reference.json)
+
+Воспроизведение из MSVCx86 developer environment в новых/пустых builddirectories. Runner сам извлекаеттри ATR в private context и удаляет их, `--main` обязателен для functionalexecution. `--timing` здесьвыбирает quiet-semantic configuration, не устанавливает timingbaseline.
+
+```powershell
+$main = 'C:\Program Files (x86)\Steam\steamapps\common\Call of Duty\Main'
+python tools/tests/run_actor_stance_session_test.py --main "$main" --build-dir build/reproduce-E0020/canonical
+python tools/tests/run_actor_stance_session_test.py --main "$main" --build-dir build/reproduce-E0020/quiet-semantic --timing
+python tools/tests/run_actor_stance_session_test.py --main "$main" --build-dir build/reproduce-E0020/asan --asan
+```
+
+Один canonicalCLIrun — сокращённаяповторнаяпроверка; принятые 4freshprocesses иточные compiler/childcommands сохранены в components/manifest. Полныйрецепт regressions/resourcegate находится в[README E0020](evidence/iteration-0018/README.md).
+
+Следующий NGR-0111 —8cells legacy/stack×read/setter×1/32, actualscript-owned references,64native calls/batch,wait0.05 и normal50msadvances. No budget raise/Task fabrication/private interpreter/per-operation marker. Отдельный quietmode убирает hot-path observations при actualauthority bodies, counted companion/source proof и final oracle доказываютчисло queries/batches/coverage/result. PilotCPU≥1s/child предшествуетповторнымпроцессам с alternatingcellorder, CPU/wall/memory/dispersion отдельно.22caller+336GAMEregressions/ASan/provenance/private cleanup обязательны, baseline сам не разрешает candidate/speed/full tickclaim. [Конкретныйплан](evidence/iteration-0018/stance-session-boundaries.md)
