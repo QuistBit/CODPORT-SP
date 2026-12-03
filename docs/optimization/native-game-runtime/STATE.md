@@ -6,16 +6,24 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `01b285ac34c17784d1d95193b9196d63ff87a5ad` |
-| Итерация | `0022`, завершена |
-| Этап | P2/P6, state-only Look YAW_LIMITS baseline |
-| Текущая подзадача | E0024 ACCEPTED_COMPONENT_BASELINE, NGR-0201 DONE |
-| Сделано | Look transaction replay, semantic/ASan/source/count gates и 12 quiet процессов PASS, архив E0023 проверен |
-| Незавершённое | NGR-0202, отдельный private64 staging/lifetime/commit proof до production candidate |
+| Последний принятый коммит до итерации | `c5c82906eb58de6b4c63b457a62259c288f074c3` |
+| Итерация | `0023`, завершена |
+| Этап | P2/P3/P6, private64 Look proposal proof |
+| Текущая подзадача | E0025 ACCEPTED_BOUNDED_PROPOSAL_PROOF, NGR-0202 DONE |
+| Сделано | Конечный dense/proposal differential, ASan, privacy/cleanup/source/protocol и strict collector PASS |
+| Незавершённое | NGR-0203, отдельная приёмка точного production candidate, performance и integration |
 | Производственное состояние | Принят src-tree `eae7fc69f713d46159eed88441b5c9c26d36d975`, нового production candidate нет |
 | Автоматизация | `codport-sp-game`, активна каждые 30 минут в этом чате |
 
 Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Принятый ограниченный proof E0025**
+
+Компонентный overlay настоящего Core проверил private64 proposal для native-on same-tick unmounted/non-detached YAW_LIMITS с frame=0. Шесть builds, control/proposed × canonical/semantic CPU-quiet/ASan, дали 12 functional children, по canonical×4, quiet×1 и ASan×1 каждой стороны. Каждый исполнил 24 inherited и 32 новых cases. Во всех процессах 31 permitted-API case совпал по return/callback order/state digest. Один raw private-write case сохраняет намеренное различие dense/proposal. Universal raw-memory или byte-identical pointer-header equivalence не заявлена. [Приёмка до runtime](evidence/iteration-0023/acceptance.md) · [Proof](evidence/iteration-0023/proof.json) · [Решение](evidence/iteration-0023/decision.json)
+
+Сохранены dense validation/fences, Clone refusal preconditions, отдельные proposal/captured triple ranges, borrowed cleanup и stale importedRevision. Prepublication refusal oracle сравнивает полный header/revision, owned state и GAME records. Captured ranges и proposal проверены после reset внутри callback. Generation/serial fault не выдаётся за полное recreate/slot reuse, resource_guard отказывает в Build до callbacks и не подтверждает late active-assets refusal. В просмотренных разрешённых API не найден обходящий busy/revision/cancel writer, контракт ограничен этим source/writer map. [Границы](evidence/iteration-0023/private-look-proof-boundaries.md) · [Writer map](evidence/iteration-0023/public-writer-map.md)
+
+Strict collector подтвердил 21 запись бинарников, 6 proposal и 9 central dependency manifests, 62 raw log records и cleanup 8 final private contexts. Проверены 406 typed negatives, 12 actual CLI exit2 refusals и central 15 suites/16 runs. Пять dev builds и четыре их contexts сохранены отдельно как superseded. Production src-tree eae7fc69 не изменён, `production_ready=false`, performance experiment, speed claim, новый module build/архив отсутствуют. [Итог](evidence/iteration-0023/validation-summary.json) · [Manifest](evidence/iteration-0023/input-manifest.json) · [Dev evidence](evidence/iteration-0023/superseded-dev.json) · [README](evidence/iteration-0023/README.md)
 
 **Принятый результат E0024**
 
@@ -35,7 +43,7 @@ Control и candidate benchmark прошли по 6 процессов, резу�
 
 **Следующий точный шаг**
 
-NGR-0202 — отдельный private64 proof для frame=0, YAW_LIMITS, existing native-on same-tick unmounted record. Сначала составить карту reads/writes/external calls и дифференциально проверить private proposal против exact dense baseline, включая ready0/1, callbacks 1/2, reset/reuse, owner/revision overflow и отказы. До final fence live Look64, nodes/notify/names и revision неизменны, успех публикует только 64 bytes и один increment. Сохранить full-tree validation, MG/resource/frame guards, прежний stale importedRevision и отдельный follow-up Acquire. Простое расширение direct whitelist и автоматический ActorXAnimAcceptMetadata не обоснованы. Нового production candidate в E0024 нет. [Точный следующий proof](evidence/iteration-0022/look-limits-boundaries.md) · [Задачи](TASKS.md)
+NGR-0203 требует отдельного acceptance.md до production patch/timing, exact source/differential/ASan/privacy gates и численных per-cell CPU/wins/memory thresholds с reject/restore правилом. Generator нужно адаптировать к source-patched actual Core и связать actual compiler inputs, прежний overlay proof нельзя вслепую применить как production patch. Сопоставимые native-on 1/32-owner A/B выполняются с fixed N после pilot ≥1 CPU с, 8 AB/BA пар каждой cell. Full four-module build, bounded graph и archive относятся к принятому production изменению. Сохраняются dense validation, все fences, writer/pointer boundaries и stale sparse import. Простой whitelist и автоматический ActorXAnimAcceptMetadata не приняты. [Proof boundaries](evidence/iteration-0023/private-look-proof-boundaries.md) · [Задачи](TASKS.md)
 
 **Сборка и передача**
 
