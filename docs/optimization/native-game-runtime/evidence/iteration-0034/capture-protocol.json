@@ -1,0 +1,491 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "positive": {
+    "schema": 1,
+    "status": "passed",
+    "diagnostic_only": true,
+    "full_E0035_acceptance": false,
+    "graph_completion_claim": false,
+    "performance_claim": false,
+    "owner": {
+      "pid": 11840,
+      "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\runtime\\WolfSP.exe",
+      "creation_time": 134407967129709842,
+      "creation_time100ns": 134407967129709842,
+      "creation_time_unit": "Windows FILETIME 100ns",
+      "image_sha256": "aaefc5c664582f00ec45a274bbf694e73d73eb4d925a4e2fac20c1b9d14ea75e",
+      "machine": 332,
+      "python_bitness": 64,
+      "ownership": "Exact live subprocess.Popen handle creation identity at bind"
+    },
+    "bursts": 3,
+    "contexts": 15,
+    "successful_suspends": 15,
+    "successful_resumes": 15,
+    "max_pause_seconds": 0.0059148999862372875,
+    "resolved_GAME_sites": 347,
+    "bursts_with_GAME_sites": 3,
+    "actual_GAME_base": 456327168,
+    "thread_id": 15588,
+    "method": "Exact owner/control/EBP-chain records; independent PE+f CODE MAP predecessor resolution, not source-line or CPU percentage"
+  },
+  "negative_case_count": 62,
+  "negative_cases": [
+    {
+      "name": "report_boolean_schema",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Diagnostic scope/source status"
+    },
+    {
+      "name": "report_boolean_actual_context_samples",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Exact planned fifteen-context matrix"
+    },
+    {
+      "name": "report_boolean_planned_bursts",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Exact planned fifteen-context matrix"
+    },
+    {
+      "name": "report_boolean_samples_per_burst",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Exact planned fifteen-context matrix"
+    },
+    {
+      "name": "forbidden_claim_production_changed",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Diagnostic scope/source status"
+    },
+    {
+      "name": "forbidden_claim_performance_claim",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Diagnostic scope/source status"
+    },
+    {
+      "name": "forbidden_claim_full_E0035_acceptance",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Diagnostic scope/source status"
+    },
+    {
+      "name": "forbidden_claim_graph_completion_claim",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Diagnostic scope/source status"
+    },
+    {
+      "name": "owner_PID_mismatch",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Exact per-burst owner/birth"
+    },
+    {
+      "name": "owner_creation_mismatch",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Exact per-burst owner/birth"
+    },
+    {
+      "name": "owner_image_mismatch",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Exact per-burst owner/birth"
+    },
+    {
+      "name": "owner_architecture",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Typed owned image/birth/architecture"
+    },
+    {
+      "name": "natural_exit_is_not_capture",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Owned controlled diagnostic stop/accounting; not normal graph exit"
+    },
+    {
+      "name": "wrong_exit",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Owned controlled diagnostic stop/accounting; not normal graph exit"
+    },
+    {
+      "name": "CPU_accounting",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Owned controlled diagnostic stop/accounting; not normal graph exit"
+    },
+    {
+      "name": "missing_burst",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Exact planned fifteen-context matrix"
+    },
+    {
+      "name": "phase_after_capture",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Graph phase window"
+    },
+    {
+      "name": "burst_order",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Ordered graph sampling window"
+    },
+    {
+      "name": "counter_successful_suspends",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Bounded requested context/read/resume matrix"
+    },
+    {
+      "name": "counter_resume_attempts",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Bounded requested context/read/resume matrix"
+    },
+    {
+      "name": "counter_successful_resumes",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Bounded requested context/read/resume matrix"
+    },
+    {
+      "name": "counter_suspend_attempts",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Bounded requested context/read/resume matrix"
+    },
+    {
+      "name": "unbalanced",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Only successfully balanced diagnostic packets"
+    },
+    {
+      "name": "unresumed",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Only successfully balanced diagnostic packets"
+    },
+    {
+      "name": "target_memory_write",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Only successfully balanced diagnostic packets"
+    },
+    {
+      "name": "failed_packet",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Only successfully balanced diagnostic packets"
+    },
+    {
+      "name": "read_payload_extent",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Bounded requested context/read/resume matrix"
+    },
+    {
+      "name": "foreign_TID",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Ranked cumulative CPU selection, not asserted TID"
+    },
+    {
+      "name": "missing_context",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Five real contexts per burst"
+    },
+    {
+      "name": "context_boolean_eip",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Typed valid WOW64 control/pause/resume"
+    },
+    {
+      "name": "context_boolean_esp",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Typed valid WOW64 control/pause/resume"
+    },
+    {
+      "name": "context_boolean_ebp",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Typed valid WOW64 control/pause/resume"
+    },
+    {
+      "name": "context_boolean_index",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Typed valid WOW64 control/pause/resume"
+    },
+    {
+      "name": "context_boolean_context_flags",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Typed valid WOW64 control/pause/resume"
+    },
+    {
+      "name": "context_boolean_prior_suspend_count",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Typed valid WOW64 control/pause/resume"
+    },
+    {
+      "name": "context_boolean_resume_return_count",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Typed valid WOW64 control/pause/resume"
+    },
+    {
+      "name": "zero_pause",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Typed valid WOW64 control/pause/resume"
+    },
+    {
+      "name": "negative_pause",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Typed valid WOW64 control/pause/resume"
+    },
+    {
+      "name": "pause_overrun",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Typed valid WOW64 control/pause/resume"
+    },
+    {
+      "name": "context_not_resumed",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Typed valid WOW64 control/pause/resume"
+    },
+    {
+      "name": "return_lookup_for_EIP",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Current EIP versus explicit return callsite semantics"
+    },
+    {
+      "name": "raw_words_are_not_unwind",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Bounded requested context/read/resume matrix"
+    },
+    {
+      "name": "broken_frame_address_count",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Bounded frame-pointer chain/address correspondence"
+    },
+    {
+      "name": "false_RVA",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Live module base/RVA extent"
+    },
+    {
+      "name": "false_base",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Live module base/RVA extent"
+    },
+    {
+      "name": "false_symbol_offset",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Independent nearest executable function RVA/name"
+    },
+    {
+      "name": "DATA_symbol",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Independent nearest executable function RVA/name"
+    },
+    {
+      "name": "not_CODE",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Executable CODE qualified resolution"
+    },
+    {
+      "name": "exact_source_line_claim",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Executable CODE qualified resolution"
+    },
+    {
+      "name": "stale_module",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Live module base/RVA extent"
+    },
+    {
+      "name": "wrong_map",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Actual GAME module/file/MAP binding"
+    },
+    {
+      "name": "wrong_GAME_image",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Actual GAME module/file/MAP binding"
+    },
+    {
+      "name": "site_boolean_module_base",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Live module base/RVA extent"
+    },
+    {
+      "name": "site_boolean_rva",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Live module base/RVA extent"
+    },
+    {
+      "name": "site_boolean_symbol_rva",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Independent nearest executable function RVA/name"
+    },
+    {
+      "name": "site_boolean_symbol_offset",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Independent nearest executable function RVA/name"
+    },
+    {
+      "name": "alias_owner_forgery",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Exact executable aliases/object owners"
+    },
+    {
+      "name": "site_count",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Independent executable GAME-site recount"
+    },
+    {
+      "name": "total_site_count",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Live GAME base and multiple resolved bursts"
+    },
+    {
+      "name": "wire_{\"a\":1,\"a\":1}",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Duplicate JSON key: a"
+    },
+    {
+      "name": "wire_{\"nested\":{\"a\":1,\"a\":2}}",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Duplicate JSON key: a"
+    },
+    {
+      "name": "wire_{\"a\":NaN}",
+      "rejected": true,
+      "error_type": "ValueError",
+      "reason": "Nonfinite JSON constant: NaN"
+    }
+  ],
+  "actual_file_mutations": false,
+  "original_file_pins": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\report.json",
+      "sha256": "8c284b8469cb67b721fc19ce10213832470cfa9ba57ccdbd125c1b668c5e2af6"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\asan\\observer.map",
+      "sha256": "377979c28594376f7b511bb6662e666633089a623d3b76071a231e5e0e08b279"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\windows-x86\\bin\\WolfSP.exe",
+      "sha256": "aaefc5c664582f00ec45a274bbf694e73d73eb4d925a4e2fac20c1b9d14ea75e"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0033\\final\\asan\\qagamex86.dll",
+      "sha256": "472ac3a71bdc44fac5ad53ec452584d525a13a5462b0425c7d768088b0b16860"
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\clang_rt.asan_dynamic-i386.dll",
+      "sha256": "2454136c93f64bd9d46e2858d34f0fb88ddd9638b245d7e6d935a7160a3b3ca0"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\runtime\\WolfSP.exe",
+      "sha256": "aaefc5c664582f00ec45a274bbf694e73d73eb4d925a4e2fac20c1b9d14ea75e"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\runtime\\qagamex86.dll",
+      "sha256": "472ac3a71bdc44fac5ad53ec452584d525a13a5462b0425c7d768088b0b16860"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\runtime\\clang_rt.asan_dynamic-i386.dll",
+      "sha256": "2454136c93f64bd9d46e2858d34f0fb88ddd9638b245d7e6d935a7160a3b3ca0"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\burst-1.json",
+      "sha256": "42f091d1b9dd146d257b525016ce3f89300dcd95630fcc1d44ecbcc1e2184a9b"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\burst-2.json",
+      "sha256": "17890aad847e90b9494d6ee9e33724c38c7c8e77bcaa96907738d86ed5c6bdc1"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\burst-3.json",
+      "sha256": "faa00b1b4f190e1ddc1fe98695778589c930dc79b5c316a10897296d2facaaf0"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_actor_engine_graph_diagnostic.py",
+      "sha256": "090630ae3e4c56084573972651dd2c685b95315da8da46985e13260b6fca0b36"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\native_game_wow64_sampler.py",
+      "sha256": "9486eb6d11a323b923e54f92799bfea43acec8060f0dfd706ae1f1dd358a0c40"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_actor_engine_observer_test.py",
+      "sha256": "adb2a729d6c2c8cc2e7e43307f5ee5ece3ac2848dfd119c848f8873d93911f55"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_actor_engine_observer_probe.py",
+      "sha256": "7d99a02026da8f459905dc968185be664fd68d61b8139179713d566824d9b375"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_wow64_sampling_test.py",
+      "sha256": "b8e0ee7b18656dc9c0701e4e47ae7b7b12f245411d9de517da9c14c963aa9430"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\final-sampler-fixture-v3\\report.json",
+      "sha256": "20e6469cdaeb2da0819be70c330a1eb3696d0d71c5c4a2d0ec27f817575e5683"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\profile\\main\\rtcwconsole.log",
+      "sha256": "63aabd2aa06feb97ae296ab3f216ba5fb5b348b7c9c01461e8f4bf0bfaa63c39"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0034\\live-graph-probe-v2\\profile\\main\\ngr_graph_diagnostic.cfg",
+      "sha256": "cc57c767298163c7635023ad8e2efa76851949916ecfc9348e47f67b5236e52c"
+    }
+  ],
+  "input_restoration_required": false,
+  "original_files_unchanged": true,
+  "native_jobs_invoked": 0,
+  "validator_sha256": "79b285af85fe149e91ab1e8210466637c4376e5bc57238c55b2ebb6475c18b0c"
+}

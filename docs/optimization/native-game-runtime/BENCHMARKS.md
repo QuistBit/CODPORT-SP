@@ -1115,3 +1115,18 @@ Protocol: 832 typed+14 tamper/restored+2 native CLI PASS. Один dev parser-on
 Plain/ASan comparison [not_comparable](evidence/iteration-0033/scoped-engine-equivalence.json), без false semantic-difference label. Original full acceptance не выполнена, E0035 INCOMPLETE. [Diagnosis](evidence/iteration-0033/graph-diagnostic-boundary.md) · [Команды/decode](evidence/iteration-0033/README.md)
 
 NGR-0117B2B TESTING: подготовить собственный live PID/ready WOW64 sampler и воспроизводимый actual stack/progress capture, связанный с module/symbol/source identity. Установить причинность ASan graph delay до любого третьего длинного запуска или optimization. NGR-0117B3 TODO — all-campaign actor classname/module-case census, actual FS и compiled module identity proof, затем bounded general stock-name correction с прежними guards/interfaces и без asset/GSC edits. NGR-0117B4 TODO — source-localize Training randomfloat module/expression/capability, без blind flag retries. Общий NGR-0117/B остаётся IN_PROGRESS; независимые source tasks не объявляются все внешне BLOCKED.
+
+
+## Итерация 0034 — bounded diagnostic, без performance experiment
+
+E0036 ACCEPTED_LIVE_GRAPH_DIAGNOSTIC_EVIDENCE. Тот же uninstrumented E0029 ENGINE и E0035 ASan GAME/observer, source 5aee unchanged. New fixture selftest и actual capture — functional/tool-safety evidence, а не quiet/profiled или plain/ASan A/B. GAME recompilations 0, нового four-module build/archive нет. [Протокол до capture](evidence/iteration-0034/acceptance.md) · [Итог](evidence/iteration-0034/validation-summary.json)
+
+| Whole diagnostic child | CPU, с | Wall, с | Peak WS, B | Peak pagefile, B |
+|---|---:|---:|---:|---:|
+| ASan GAME/observer + unsanitized ENGINE, planned capture stop | 91.015625 | 95.8372376000043 | 649773056 | 1071329280 |
+
+Запуск включает startup/resources, actual graph work, sanitizer, sample pauses и supervisory waits. Нельзя делить его CPU на contexts/calls или сравнивать с иначе завершёнными E0035 watchdog runs как speed/ASan-overhead estimate. Exit 1 — explicit diagnostic_capture_complete stop/reap, не natural GAME shutdown или completed graph.
+
+15 contexts в трёх bursts, 15/15 Suspend/Resume, max actual pause 0.0059148999862372875 с, memory writes 0. Independently checked 347 GAME address sites; offline PDB разрешил 59 distinct RVA, 58 current production-source line witnesses и одну test ObserverVmMain line. EIP и return-minus-one candidates сохранены отдельно. Три actual EIP соответствуют R325_Avx2Equal; 12 compiler-runtime EIP / 11 RVA разрешены matching local ASan PDB. Это context coverage, не CPU share или доказанный cost/cause. [Actual resolution](evidence/iteration-0034/actual-pdb-resolution.json) · [Runtime resolution](evidence/iteration-0034/actual-asan-runtime-resolution.json) · [Limits](evidence/iteration-0034/runtime-boundary.md)
+
+Fixture-v3 проверил 10 normal contexts, шесть identity refusals и preallocation/post-Suspend exception paths. 62 protocol negatives не выполняли новые native jobs. Один accepted fixture compile, три superseded fixture attempts и initial context-zero pre-capture abort сохранены отдельно. Полный E0035 ASan graph/equivalence по-прежнему INCOMPLETE. Следующий B2B2 измеряет actual bank-comparison sizes/calls/cause с отдельным протоколом; отключение SAN/full-byte guards не является следствием этих samples.

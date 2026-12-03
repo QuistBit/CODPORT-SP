@@ -6,16 +6,24 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `6cf792c2a629955c5f2fb43f70b947c186f3d9b2` |
-| Итерация | `0033`, verified checkpoint сохранён; E0035 INCOMPLETE |
-| Этап | P0/P1/P6, actual ENGINE public observer и незавершённая ASan graph boundary |
-| Текущая подзадача | E0035 INCOMPLETE / B2 TESTING; B2A DONE, B2B TESTING |
-| Сделано | Plain actual ENGINE observer, 10 actual current/read leases, оба ABI units и checkpoint provenance/protocol verified |
-| Незавершённое | Actual ASan graph path и scoped completed equivalence; B2B live diagnosis, B3/B4 independent source tasks |
-| Производственное состояние | Src-tree 5aee неизменён; два test DLL/два ABI EXE, без production speed claim, four-module build или архива |
+| Последний принятый коммит до итерации | `73610916329bc2f6bd6a74c88006e552d4b25911` |
+| Итерация | `0034`, E0036 diagnostic evidence принят; E0035 full acceptance INCOMPLETE |
+| Этап | P0/P1/P6, actual ASan graph diagnostic и следующий causal cost proof |
+| Текущая подзадача | E0036 / NGR-0117B2B1 DONE; B2B2 и общий B2 TESTING |
+| Сделано | 15 live contexts, balanced resumes, actual module/MAP/PDB/source linkage и 62 protocol refusals |
+| Незавершённое | Causal bank-comparison cost proof, полный ASan graph/equivalence, B3/B4 и warm provider |
+| Производственное состояние | Src-tree 5aee неизменён; GAME compilations 0, без speed claim, нового four-module build или архива |
 | Автоматизация | `codport-sp-game` ACTIVE после явного возобновления пользователем, API подтверждён, период 30 минут |
 
 Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Итог E0036 — принят bounded live diagnostic**
+
+ACCEPTED_LIVE_GRAPH_DIAGNOSTIC_EVIDENCE, NGR-0117B2B1 DONE. В новом owned PID получены 15 WOW64 contexts в трёх bursts, все 15 Suspend/Resume сбалансированы, записей в target memory нет. После planned capture child остановлен и reap выполнен с причиной `diagnostic_capture_complete`; exit 1 здесь является явным diagnostic stop. Source/runtime/resource inputs проверены до и после. E0035 ASan graph acceptance остаётся INCOMPLETE, общий B2/B2B TESTING и NGR-0117 IN_PROGRESS. [Решение](evidence/iteration-0034/decision.json) · [Validation](evidence/iteration-0034/validation-summary.json)
+
+Exact owner, module base/RVA, executable PE section и function MAP rows связаны с 347 actual GAME address sites. Offline matching PDB разрешил 59 distinct RVA в function extents/source lines; 58 имеют current production-source byte witness, один относится к test ObserverVmMain. Три actual EIP находятся в R325_Avx2Equal, остальные двенадцать — в matching compiler ASan runtime. Runtime PDB разрешил эти 12 EIP / 11 RVA в sanitizer check functions. Return-minus-one caller candidates отделены от EIP, inline frames не восстановлены. Эти 15 contexts не измеряют CPU share, точное число вызовов, причину timeout или graph progress. [Actual GAME resolution](evidence/iteration-0034/actual-pdb-resolution.json) · [Runtime resolution](evidence/iteration-0034/actual-asan-runtime-resolution.json) · [Граница выводов](evidence/iteration-0034/runtime-boundary.md)
+
+Fixture-v3 прошёл 10 normal contexts, шесть identity refusals до Suspend и два exception-safety сценария: preallocation fault с нулём Suspend и post-Suspend fault с обязательным Resume. Protocol отверг 62 изменённых receipts без новых native jobs. Initial pre-capture abort и три superseded fixture attempts сохранены отдельно. Diagnostic process CPU 91.015625 с / wall 95.837238 с — bookkeeping всего запуска, не benchmark. GAME заново не компилировался, production src-tree 5aee неизменён; нового four-module build/archive нет, E0029 reference действует. [Manifest](evidence/iteration-0034/input-manifest.json) · [Команды](evidence/iteration-0034/README.md)
 
 **Checkpoint E0035 — INCOMPLETE, полная приёмка не завершена**
 
@@ -167,7 +175,7 @@ Control и candidate benchmark прошли по 6 процессов, резу�
 
 **Следующий точный шаг**
 
-NGR-0117B2B TESTING: подготовить собственный live PID/ready WOW64 sampler и воспроизводимый actual stack/progress capture, связанный с module/symbol/source identity. Установить причинность ASan graph delay до любого третьего длинного запуска или optimization. NGR-0117B3 TODO — all-campaign actor classname/module-case census, actual FS и compiled module identity proof, затем bounded general stock-name correction с прежними guards/interfaces и без asset/GSC edits. NGR-0117B4 TODO — source-localize Training randomfloat module/expression/capability, без blind flag retries. Общий NGR-0117/B остаётся IN_PROGRESS; независимые source tasks не объявляются все внешне BLOCKED. [Задачи](TASKS.md) · [Diagnosis boundary](evidence/iteration-0033/graph-diagnostic-boundary.md)
+NGR-0117B2B2 TESTING: измерить actual `G_Cod1PathEntityRead → Health/WeaponMask/CAR_Current` bank-byte comparisons. Сначала связать actual definition sizes, bank count, calls и callback/lifetime boundaries; затем объявить bounded plain/ASan cost experiment. Не выводить стоимость или candidate из доли 15 contexts, не отключать sanitizer/full-byte guards и не менять Pathfinder/client/shared interfaces. E0035 full ASan graph/equivalence gates остаются unmet. NGR-0117B3 и B4 сохраняются TODO для module-case identity и randomfloat localization. [Следующая граница](evidence/iteration-0034/runtime-boundary.md)
 
 
 **Сборка и передача**
