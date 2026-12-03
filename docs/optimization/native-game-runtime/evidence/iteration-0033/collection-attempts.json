@@ -1,0 +1,36 @@
+{
+  "scope": "Metadata-only collector attempts; not native GAME failures or evidence of full E0035 acceptance",
+  "attempts": [
+    {
+      "ordinal": 1,
+      "status": "failed",
+      "collector_sha256": "c34b528c37481e223bc2f7b14f18941b46962ed19b135c013adeb12f93330f20",
+      "preserved_source": "collect-attempt1.py",
+      "tool_exit_code": 1,
+      "tool_wall_seconds": 2.8433276,
+      "error_class": "ValueError",
+      "error_message": "too many values to unpack (expected 6, got 7)",
+      "location": "collect.py:245: six target names with seven empty-list values",
+      "reported_traceback_not_raw_native_log": true,
+      "native_jobs_invoked": 0,
+      "production_source_changed": false,
+      "native_builds_repeated": false,
+      "correction": "Remove the extra initializer, inspect AST assignment arity and rerun only metadata collection."
+    },
+    {
+      "ordinal": 2,
+      "status": "failed",
+      "collector_sha256": "3c9573c6a708f69e57f6f4eaf0cbaf624b970a5aca4d86725fef9fc536ebaee7",
+      "preserved_source": "collect-attempt2.py",
+      "tool_exit_code": 1,
+      "error_class": "ValueError",
+      "error_message": "E0029 ENGINE manifest differs from published bytes",
+      "location": "collect.py:386: raw historical manifest vs Git blob comparison",
+      "reported_traceback_not_raw_native_log": true,
+      "native_jobs_invoked": 0,
+      "production_source_changed": false,
+      "native_builds_repeated": false,
+      "correction": "Verify exact CRLF-to-LF-only legacy text bridge; retain raw executed and published hashes without modifying historical data or native inputs."
+    }
+  ]
+}

@@ -6,16 +6,30 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `4a474499019ac548309ae6dfe01a0556d9a74abe` |
-| Итерация | `0032`, завершена |
-| Этап | P0/P1/P6, actual public lifecycle/registry и warm-provider boundary map |
-| Текущая подзадача | E0034 ACCEPTED / NGR-0117B1 DONE, overall B IN_PROGRESS, B2 TODO |
-| Сделано | Actual public lifecycle/reentry/cleanup 90 executions, protocol/collector/source proof PASS |
-| Незавершённое | B2 actual FS/BSP59 bootstrap/authority dependency map, затем warm provider/cost; P0 blockers отдельно |
-| Производственное состояние | Src-tree 5aee неизменён; production_changed=false, нового speed claim/four-module build/archive нет |
+| Последний принятый коммит до итерации | `6cf792c2a629955c5f2fb43f70b947c186f3d9b2` |
+| Итерация | `0033`, verified checkpoint сохранён; E0035 INCOMPLETE |
+| Этап | P0/P1/P6, actual ENGINE public observer и незавершённая ASan graph boundary |
+| Текущая подзадача | E0035 INCOMPLETE / B2 TESTING; B2A DONE, B2B TESTING |
+| Сделано | Plain actual ENGINE observer, 10 actual current/read leases, оба ABI units и checkpoint provenance/protocol verified |
+| Незавершённое | Actual ASan graph path и scoped completed equivalence; B2B live diagnosis, B3/B4 independent source tasks |
+| Производственное состояние | Src-tree 5aee неизменён; два test DLL/два ABI EXE, без production speed claim, four-module build или архива |
 | Автоматизация | `codport-sp-game` ACTIVE после явного возобновления пользователем, API подтверждён, период 30 минут |
 
 Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Checkpoint E0035 — INCOMPLETE, полная приёмка не завершена**
+
+INCOMPLETE_ACTUAL_ENGINE_PUBLIC_OBSERVER_PROOF. Collection status=passed относится только к provenance/checkpoint gates. B2A DONE — plain actual ENGINE public observer и оба plain/ASan ABI units; общий B2 TESTING, B2B TESTING. Production и original acceptance не менялись. [Решение](evidence/iteration-0033/decision.json) · [Протокол](evidence/iteration-0033/acceptance.md)
+
+В завершённом plain Training run actual ENGINE подтверждены epoch 1, entity_count 233, captured/validated 105/105 и 10 reservations, все current/read. У всех наблюдённых actors alive=1, nativeDataInitialized=1, initialized=0; DObj present/busy/models/topology=0 и GenericPresent=0. Это реальные public allocation/lease authorities, не warmed provider, GetEye или VM/tick permission. Existing legacy-reference profile дал graph receipt 1 / 199 nodes / 2234 links / 20 BeginRefs. [Validation](evidence/iteration-0033/validation-summary.json) · [Read-only source boundary](evidence/iteration-0033/source-boundary.md)
+
+Обе actual ASan ENGINE попытки остановлены watchdog 180/600 s после одного partial valid state без graph publication. Пустой diagnostic stderr не является завершённым sanitizer pass. Bounded source loops не доказывают runtime progress или стоимость; Sampler сообщил OpenProcess error87 до получения context; actual stack samples=0, hardened follow-up helper не запускался. Plain/ASan completed-observable equivalence имеет status not_comparable/equal=null, а не PASS или semantic difference. Original acceptance gates сохранены, full_acceptance=false, experiment_completed=false. [Watchdog protocol](evidence/iteration-0033/asan-watchdog-attempt.md) · [Source/runtime distinction](evidence/iteration-0033/graph-diagnostic-boundary.md) · [Guard census](evidence/iteration-0033/graph-guard-census.md)
+
+General profile отказал на Training preflight randomfloat line 350 и на Burnville canonical actor module declaration до SS_GAME. Static localization нашла original actor_ally_airborne_BAR_82nd и mixed-case module; это не runtime classname trace. [Blockers](evidence/iteration-0033/bootstrap-blockers.md) · [Explicit reference profile](evidence/iteration-0033/reference-attempt.md)
+
+Проверены 120 reused GAME objects/IR, 6 новых objects/dependency records и 4 links: два observer DLL и два forwarding EXE. GAME заново не компилировался. Collector связал 978 current source/header bridge records, 65 unique fresh compiler inputs, 71 source bodies/23 files и 23 lossless process records. Protocol: 822 ENGINE-receipt negatives, 254 forwarding-receipt negatives, 16 input tamper/restored и 2 actual native CLI refusals. ASan protocol — wire-only с явно указанным plain ENGINE reference, не ASan bootstrap. [Manifest](evidence/iteration-0033/input-manifest.json) · [Collection-only attempts](evidence/iteration-0033/collection-attempts.json)
+
+Source `5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a` unchanged. Сохранены 6 superseded/failed attempts. Collector-only metadata ошибки (unpacking и historical E29 CRLF/LF transport bridge) исправлены без native rerun или GAME изменений; точные прежние collector sources сохранены отдельно. CPU/wall/memory — whole-process bookkeeping, без performance A/B, speed/full-tick/full-campaign/player acceptance. Нового four-module build/archive нет, E0029 production gameplay/build reference действует. Automation ACTIVE каждые 30 минут.
 
 **Итог E0034 — принят pre-ready lifecycle proof**
 
@@ -153,7 +167,8 @@ Control и candidate benchmark прошли по 6 процессов, резу�
 
 **Следующий точный шаг**
 
-NGR-0117B2 TODO: сначала source-audit design существующего actual ENGINE dedicated graph-bootstrap и test-only GAME vmMain observer wrapper. Требуются прежний ABI и чистое forwarding всех normal calls; отдельный private probe console command может читать только public allocation/lease/provider state после настоящих map+graphprepare по картам. Предпочтительны реальные ENGINE FS/BSP/model services, без fake warm state или original GSC edits. Это design option, ещё не реализован и не принят; bootstrap/authority dependency map остаётся TODO. Любое необходимое shared-interface изменение — отдельное предложение. [Задачи](TASKS.md) · [Dependencies](evidence/iteration-0032/source-census.json)
+NGR-0117B2B TESTING: подготовить собственный live PID/ready WOW64 sampler и воспроизводимый actual stack/progress capture, связанный с module/symbol/source identity. Установить причинность ASan graph delay до любого третьего длинного запуска или optimization. NGR-0117B3 TODO — all-campaign actor classname/module-case census, actual FS и compiled module identity proof, затем bounded general stock-name correction с прежними guards/interfaces и без asset/GSC edits. NGR-0117B4 TODO — source-localize Training randomfloat module/expression/capability, без blind flag retries. Общий NGR-0117/B остаётся IN_PROGRESS; независимые source tasks не объявляются все внешне BLOCKED. [Задачи](TASKS.md) · [Diagnosis boundary](evidence/iteration-0033/graph-diagnostic-boundary.md)
+
 
 **Сборка и передача**
 
