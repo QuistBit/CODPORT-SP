@@ -1,4 +1,5 @@
 /* Two executable semantic entries; native spawner slot is not synthesized. */
+#include "../g_cod1_actor_module_name.h"
 typedef struct {
     char name[121],module[128];uint64_t receipt;int consumed;
     GscResourceBootstrapRun run;
@@ -76,7 +77,7 @@ refused:
 }
 int G_Cod1ActorRunPlacedAitypeEntryStageViaServices(const GscActorBootstrapServices *services,const cod1ActorPlacedAitypeEntryRequest_t *input,
     cod1ActorPlacedEntryResult_t *out,char *error,size_t size) {
-    cod1ActorPlacedAitypeEntryRequest_t copy;cod1ActorPlacedEntryRequest_t request;cod1NativeStaticText_t classname;uint32_t i;
+    cod1ActorPlacedAitypeEntryRequest_t copy;cod1ActorPlacedEntryRequest_t request;cod1NativeStaticText_t classname;char module[128];uint32_t i;
     if(!ActorServicesValid(services)||!input||!out||!services->storage_separate(services->context,input,sizeof(*input))||
        !services->storage_separate(services->context,out,sizeof(*out))||!services->storage_separate(services->context,error,size)||
        !ActorArguments(input,sizeof(*input),out,sizeof(*out),error,size)||ActorOverlap(input,sizeof(*input),out,sizeof(*out)))return 0;
@@ -84,8 +85,8 @@ int G_Cod1ActorRunPlacedAitypeEntryStageViaServices(const GscActorBootstrapServi
     if(cod1AitypeBusy||!cod1AitypePhaseInvoked||!cod1AitypeEpoch||cod1AitypeEpoch!=cod1EntityEpoch||
        !ActorMapAvailable()||services->program_identity(services->context)!=cod1AitypeProgram||
        !G_Cod1EntitySameAllocation(&copy.entity)||!NativeStaticTextCapture(g_entities[copy.entity.slot].classname,&classname)||
-       !classname.present||strncmp(classname.text,"actor_",6))goto refused;
-    for(i=0;i<cod1AitypeCount;++i)if(!strcmp(classname.text+6,cod1AitypeResources[i].name))break;
+       !classname.present||!C1ActorModuleName(classname.text,module,sizeof(module)))goto refused;
+    for(i=0;i<cod1AitypeCount;++i)if(!strcmp(module+7,cod1AitypeResources[i].name))break;
     if(i==cod1AitypeCount||!cod1AitypeResources[i].consumed)goto refused;
     memset(&request,0,sizeof(request));request.entity=copy.entity;request.nativeServerFlags=copy.nativeServerFlags;request.nativeEntityFlags=copy.nativeEntityFlags;
     strcpy(request.module,cod1AitypeResources[i].module);strcpy(request.function,"main");
@@ -106,27 +107,27 @@ int G_Cod1ActorRunPlacedAitypeEntryStage(GscRuntime *runtime,const cod1ActorPlac
 
 #include "../g_cod1_actor_bootstrap.h"
 int G_Cod1ActorConstructPlacedAitype(const GscActorBootstrapServices*s,const cod1ActorPlacedAitypeEntryRequest_t*input,cod1ActorPlacedEntryResult_t*out,char*error,size_t cap){
- cod1ActorPlacedEntryRequest_t q;cod1ActorPlacedAitypeEntryRequest_t copy;cod1NativeStaticText_t name;uint32_t i;
+ cod1ActorPlacedEntryRequest_t q;cod1ActorPlacedAitypeEntryRequest_t copy;cod1NativeStaticText_t name;char module[128];uint32_t i;
  if(!ActorServicesValid(s)||!s->construct_entity||!input||!out||!s->storage_separate(s->context,input,sizeof(*input))||!s->storage_separate(s->context,out,sizeof(*out))||
     !s->storage_separate(s->context,error,cap)||!ActorArguments(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorOverlap(input,sizeof(*input),out,sizeof(*out)))return 0;
  copy=*input;memset(out,0,sizeof(*out));
  if(cod1AitypeBusy||cod1AitypePhaseInvoked||!cod1AitypeEpoch||cod1AitypeEpoch!=cod1EntityEpoch||!ActorMapAvailable()||s->program_identity(s->context)!=cod1AitypeProgram||
-    !G_Cod1EntitySameAllocation(&copy.entity)||!NativeStaticTextCapture(g_entities[copy.entity.slot].classname,&name)||!name.present||strncmp(name.text,"actor_",6))goto refused;
- for(i=0;i<cod1AitypeCount;i++)if(!strcmp(name.text+6,cod1AitypeResources[i].name))break;
+    !G_Cod1EntitySameAllocation(&copy.entity)||!NativeStaticTextCapture(g_entities[copy.entity.slot].classname,&name)||!name.present||!C1ActorModuleName(name.text,module,sizeof(module)))goto refused;
+ for(i=0;i<cod1AitypeCount;i++)if(!strcmp(module+7,cod1AitypeResources[i].name))break;
  if(i==cod1AitypeCount||cod1AitypeResources[i].consumed)goto refused;
  memset(&q,0,sizeof(q));q.entity=copy.entity;q.nativeServerFlags=copy.nativeServerFlags;q.nativeEntityFlags=copy.nativeEntityFlags;
  strcpy(q.module,cod1AitypeResources[i].module);strcpy(q.function,"main");return ActorPlacedEntryPhase(s,&q,out,error,cap,1);
 refused:EntityError(error,cap,"construction requires current selected uninvoked aitype resources");return 0;
 }
 int G_Cod1ActorEnterConstructedAitype(const GscActorBootstrapServices*s,const cod1ActorLease_t*input,GscEntityScriptRun*out,char*error,size_t cap){
- cod1ActorLease_t lease;GscEntityScriptEntry entry;GscEntityExecutionCertificate certificate;Cod1PlacedActorRecord*record;cod1NativeStaticText_t name;uint64_t declaration;uint32_t i;int ok;
+ cod1ActorLease_t lease;GscEntityScriptEntry entry;GscEntityExecutionCertificate certificate;Cod1PlacedActorRecord*record;cod1NativeStaticText_t name;char module[128];uint64_t declaration;uint32_t i;int ok;
  if(!ActorServicesValid(s)||!s->enter_constructed_entity||!input||!out||!s->storage_separate(s->context,input,sizeof(*input))||!s->storage_separate(s->context,out,sizeof(*out))||
     !s->storage_separate(s->context,error,cap)||!ActorArguments(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorOverlap(input,sizeof(*input),out,sizeof(*out)))return 0;
  lease=*input;memset(out,0,sizeof(*out));record=PlacedFind(&lease.entity);
  if(cod1PlacedBusy||cod1ActorInheritedEntryBusy||cod1AitypeBusy||!cod1AitypePhaseInvoked||!ActorLeaseValid(&lease)||!G_Cod1ActorBootstrapEntryCurrent(&lease)||!record||!record->snapshot.startupConsumed||
     !ActorMapAvailable()||s->program_identity(s->context)!=cod1AitypeProgram||!ActorConstructedOriginalCurrent(&lease.entity)||
-    !NativeStaticTextCapture(g_entities[lease.entity.slot].classname,&name)||!name.present||strncmp(name.text,"actor_",6))goto refused;
- for(i=0;i<cod1AitypeCount;i++)if(!strcmp(name.text+6,cod1AitypeResources[i].name))break;
+    !NativeStaticTextCapture(g_entities[lease.entity.slot].classname,&name)||!name.present||!C1ActorModuleName(name.text,module,sizeof(module)))goto refused;
+ for(i=0;i<cod1AitypeCount;i++)if(!strcmp(module+7,cod1AitypeResources[i].name))break;
  if(i==cod1AitypeCount||!cod1AitypeResources[i].consumed)goto refused;
  declaration=record->declarationReceipt;cod1PlacedBusy=1;ok=PlacedDeclarationsCurrent(declaration,lease.entity.epoch);cod1PlacedBusy=0;
  record=PlacedFind(&lease.entity);
@@ -140,7 +141,7 @@ refused:EntityError(error,cap,"constructed aitype requires current original allo
 
 int G_Cod1ActorResolveSpawnAitypeSession(GscSession *session,uint64_t id,
  const GscEntityRef *input,cod1ActorSpawnScript_t *out,char *error,size_t cap){
- GscEntityRef source;cod1NativeStaticText_t name;uint64_t program;uint32_t i;
+ GscEntityRef source;cod1NativeStaticText_t name;char module[128];uint64_t program;uint32_t i;
  if(!session||!input||!out||!gsc_session_spawn_entry_storage_separate(session,input,sizeof(*input))||
     !gsc_session_spawn_entry_storage_separate(session,out,sizeof(*out))||!gsc_session_spawn_entry_storage_separate(session,error,cap)||
     !ActorArguments(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorOverlap(input,sizeof(*input),out,sizeof(*out)))return 0;
@@ -149,8 +150,8 @@ int G_Cod1ActorResolveSpawnAitypeSession(GscSession *session,uint64_t id,
  if(!program||program!=cod1AitypeProgram||cod1AitypeBusy||cod1ActorInheritedEntryBusy||
     !cod1AitypeEpoch||cod1AitypeEpoch!=cod1EntityEpoch||!cod1AitypePhaseInvoked||
     !ActorMapAvailable()||!EntityValidate(NULL,&source)||!G_Cod1SpawnerIntakeIdentity(&source)||
-    !NativeStaticTextCapture(g_entities[source.slot].classname,&name)||!name.present||strncmp(name.text,"actor_",6))goto refused;
- for(i=0;i<cod1AitypeCount;i++)if(!strcmp(name.text+6,cod1AitypeResources[i].name))break;
+    !NativeStaticTextCapture(g_entities[source.slot].classname,&name)||!name.present||!C1ActorModuleName(name.text,module,sizeof(module)))goto refused;
+ for(i=0;i<cod1AitypeCount;i++)if(!strcmp(module+7,cod1AitypeResources[i].name))break;
  if(i==cod1AitypeCount||!cod1AitypeResources[i].consumed||!ActorAitypeResourceCurrent(cod1AitypeResources[i].receipt))goto refused;
  strcpy(out->module,cod1AitypeResources[i].module);strcpy(out->function,"main");
  out->resourceReceipt=cod1AitypeResources[i].receipt;return 1;

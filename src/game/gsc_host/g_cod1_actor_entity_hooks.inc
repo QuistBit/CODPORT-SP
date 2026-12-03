@@ -1,8 +1,9 @@
 #include "../g_cod1_spawner.h"
+#include "../g_cod1_actor_module_name.h"
 #include "../g_cod1_actor_bootstrap.h"
 static int ActorHookPlacedPhaseCurrent(const Cod1PlacedActorRecord*r){return r&&(r->snapshot.startupConsumed?(G_Cod1ActorBootstrapConstructedCurrent(&r->snapshot.entity)&&ActorConstructedOriginalCurrent(&r->snapshot.entity)):(PlacedOriginalRaw(&r->snapshot.entity)&&ActorInheritedRaw(&r->snapshot.entity)));}
 typedef struct {
-    GscEntityRef owner;uint64_t serial,intake,resource;int attempted;
+    GscEntityRef owner;uint64_t serial,intake,resource;int attempted;char classname[128];
 } ActorSpawnerHookHistory;
 static ActorSpawnerHookHistory cod1SpawnerHooks[MAX_GENTITIES];
 static uint64_t cod1SpawnerHookSerial;
@@ -19,11 +20,21 @@ const GscSpawnerTeamMethodHost *G_Cod1SpawnerTeamMethodHost(void) {
     static const GscSpawnerTeamMethodHost host={NULL,ActorSpawnerMethodValidate,ActorSpawnerMethodSet};return &host;
 }
 static int ActorHookResource(const GscEntityRef *ref) {
-    cod1NativeStaticText_t classname;uint32_t i;
+    cod1NativeStaticText_t classname;char module[128];uint32_t i;
     if(!ref||!G_Cod1EntitySameAllocation(ref)||!NativeStaticTextCapture(g_entities[ref->slot].classname,&classname)||
-       !classname.present||strncmp(classname.text,"actor_",6))return -1;
-    for(i=0;i<cod1AitypeCount;++i)if(!strcmp(classname.text+6,cod1AitypeResources[i].name))return (int)i;
+       !classname.present||!C1ActorModuleName(classname.text,module,sizeof(module)))return -1;
+    for(i=0;i<cod1AitypeCount;++i)if(!strcmp(module+7,cod1AitypeResources[i].name))return (int)i;
     return -1;
+}
+/* Canonical path equality never substitutes for the exact raw class bound
+ * before the first hook callback. No live string is read beyond its NUL. */
+static int ActorSpawnerHookClassMatches(const ActorSpawnerHookHistory *history,const char *classname){
+ size_t n;if(!history||!classname)return 0;
+ for(n=0;n<sizeof(history->classname);++n){
+  if(classname[n]!=history->classname[n])return 0;
+  if(!classname[n])return 1;
+ }
+ return 0;
 }
 static int ActorSpawnerHookCurrent(const GscEntityRef *ref,uint64_t serial) {
     ActorSpawnerHookHistory *history;int resource;
@@ -31,11 +42,12 @@ static int ActorSpawnerHookCurrent(const GscEntityRef *ref,uint64_t serial) {
     history=&cod1SpawnerHooks[ref->slot];resource=ActorHookResource(ref);
     return resource>=0&&ActorRefEqual(ref,&history->owner)&&history->serial==serial&&
         history->intake&&G_Cod1SpawnerIntakeIdentity(ref)==history->intake&&
-        history->resource==cod1AitypeResources[resource].receipt&&ActorAitypeResourceCurrent(history->resource);
+        history->resource==cod1AitypeResources[resource].receipt&&ActorAitypeResourceCurrent(history->resource)&&
+        ActorSpawnerHookClassMatches(history,g_entities[ref->slot].classname);
 }
 typedef struct {
     cod1ActorEntityHookPhaseRequest_t request;
-    uint64_t intake[COD1_ACTOR_ENTITY_HOOKS_MAX];
+    uint64_t intake[COD1_ACTOR_ENTITY_HOOKS_MAX],hookSerial[COD1_ACTOR_ENTITY_HOOKS_MAX];
     int resource[COD1_ACTOR_ENTITY_HOOKS_MAX];
 } ActorEntityPhaseContext;
 static int ActorEntityPhaseCurrent(void *user,size_t attempted) {
@@ -55,7 +67,8 @@ static int ActorEntityPhaseCurrent(void *user,size_t attempted) {
         GscEntityRef *ref=&context->request.entities[i];Cod1PlacedActorRecord *placed=PlacedFind(ref);
         if(ActorHookResource(ref)!=context->resource[i])return 0;
         if(context->intake[i]) {
-            if(placed||G_Cod1SpawnerIntakeIdentity(ref)!=context->intake[i])return 0;
+            if(placed||G_Cod1SpawnerIntakeIdentity(ref)!=context->intake[i]||
+               !ActorSpawnerHookCurrent(ref,context->hookSerial[i]))return 0;
         } else if(!ActorHookPlacedPhaseCurrent(placed))return 0;
     }
     return 1;
@@ -82,10 +95,13 @@ int G_Cod1ActorRunEntityHookPhaseViaServices(const GscActorBootstrapServices *se
         if(ref->epoch!=epoch||(i&&ref->slot<=context.request.entities[i-1].slot)||(resource=ActorHookResource(ref))<0)goto refused;
         context.resource[i]=resource;context.intake[i]=intake;
         if(intake) {
-            ActorSpawnerHookHistory *history=&cod1SpawnerHooks[ref->slot];
+            ActorSpawnerHookHistory *history=&cod1SpawnerHooks[ref->slot];cod1NativeStaticText_t classname;
+            if(!NativeStaticTextCapture(g_entities[ref->slot].classname,&classname)||!classname.present)goto refused;
             if(ActorRefEqual(ref,&history->owner)&&history->attempted)goto refused;
             if(cod1SpawnerHookSerial==UINT64_MAX)goto refused;
             history->owner=*ref;history->serial=++cod1SpawnerHookSerial;history->intake=intake;history->resource=cod1AitypeResources[resource].receipt;history->attempted=0;
+            memset(history->classname,0,sizeof(history->classname));strcpy(history->classname,classname.text);
+            context.hookSerial[i]=history->serial;
             plan[n].kind=GSC_HOOK_ROOT_ENTITY;plan[n].entity_certificate.owner=*ref;
             plan[n].entity_certificate.serial=history->serial;plan[n].entity_certificate.current=ActorSpawnerHookCurrent;
             result.hooks[n].kind=COD1_ACTOR_HOOK_SPAWNER;strcpy(plan[n].function,"spawner");

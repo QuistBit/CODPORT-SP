@@ -1,0 +1,276 @@
+{
+  "schema": 1,
+  "status": "ADVANCED_PAST_ACTOR_DECLARATION_PREPASS",
+  "proof_kind": "Source-qualified actual later diagnostic; not direct private-flag snapshot",
+  "source_parent": "6b1260f143ccb06b11f480124fbde7e5b94a4ed9",
+  "production_src_tree": "5bb7b8dfe6028421ce9cb716b87eb7c968baf131",
+  "production_changed": true,
+  "native_jobs_invoked": 0,
+  "raw_ENGINE_report": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0036\\engine-burnville\\report.json",
+    "bytes": 25974,
+    "sha256": "c362ae525e21ec8b42788ae06d1f692630bc55c10f94df32456066d029599004"
+  },
+  "raw_console": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0036\\engine-burnville\\profile\\main\\rtcwconsole.log",
+    "bytes": 7595,
+    "sha256": "4093a9827423d4fe97cce6cbbc7ef5003a76e63cc43ebf3923a5fd445625e7f9",
+    "lines": 119
+  },
+  "root_raw_log_review": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0036\\engine-burnville\\raw-log-review.json",
+    "bytes": 1508,
+    "sha256": "e825644170ad5e88d2c2f5f7cd9a9732a2851ee98b6a7173c531d04be2e6f4f7"
+  },
+  "observed_diagnostics": [
+    "[GSC R203] original actor constructor prefix selected; full AI controller remains unavailable",
+    "[GSC R77] load/preflight failed: line 563: unresolved/unsupported call magicbullet",
+    "ERROR: CoD1 early program preparation refused"
+  ],
+  "sources": [
+    {
+      "file": "src/game/g_spawn.c",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\g_spawn.c",
+      "bytes": 47877,
+      "sha256": "2c8bed02013c7b28143af98c03c45a4b92dd6d3b8c9ba641af081fb0f5249046",
+      "bodies": [
+        {
+          "function": "G_SpawnEntitiesFromString",
+          "raw_offset": 36510,
+          "raw_bytes": 4198,
+          "raw_sha256": "c55552ee87c7f5b2bcf46317275ab8292599c3c89e837db027fc1a73e340ff82",
+          "start_line": 1165,
+          "end_line": 1262
+        }
+      ]
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_actor_bootstrap_host.inc",
+      "bytes": 57872,
+      "sha256": "969543b4c8f243b1f6f08b390d7a8c050f890586ace86cb9ec0fe35d6d9ae65a",
+      "bodies": [
+        {
+          "function": "Cod1ActorPrefixBegin",
+          "raw_offset": 7120,
+          "raw_bytes": 2457,
+          "raw_sha256": "8a9287efb2ec6c9122f6ff3606fdaec696ccafa769364428d9a8d1bf2d2df153",
+          "start_line": 107,
+          "end_line": 140
+        },
+        {
+          "function": "Cod1ActorPrefixPrepass",
+          "raw_offset": 37519,
+          "raw_bytes": 1252,
+          "raw_sha256": "303b60e31213bbe8d0f0947056664cceeae6c1fa40e288882141e36b46de996e",
+          "start_line": 527,
+          "end_line": 544
+        },
+        {
+          "function": "Cod1ActorProgramCurrent",
+          "raw_offset": 38773,
+          "raw_bytes": 337,
+          "raw_sha256": "bf2839ea554dfbd1789a2cb3273b7c49e9e0f5fbc5f98ddb073e9eef493b8242",
+          "start_line": 545,
+          "end_line": 548
+        },
+        {
+          "function": "G_Cod1ActorProgramPlan",
+          "raw_offset": 40524,
+          "raw_bytes": 644,
+          "raw_sha256": "f0dd15175e2dec57e885c4b7dcaa36718575b020a248ebbf0481223eb2dd75c0",
+          "start_line": 568,
+          "end_line": 575
+        }
+      ]
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_early_program_handoff.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_early_program_handoff.inc",
+      "bytes": 5997,
+      "sha256": "067ae70a8e95115c8af0b60655ba7599ede5ff933847dbb1db2f4042aac473af",
+      "bodies": [
+        {
+          "function": "GscTestEarlySelected",
+          "raw_offset": 932,
+          "raw_bytes": 170,
+          "raw_sha256": "3502c66d93d395121213beeebc8062a3bd4dc95ce000e095cacb7f278bc3bd12",
+          "start_line": 33,
+          "end_line": 36
+        },
+        {
+          "function": "GscTestEarlyOwner",
+          "raw_offset": 1104,
+          "raw_bytes": 358,
+          "raw_sha256": "7aff273e3aa56bf4ff16ba2147ad46d8787cd87f4885f8e9637bd2c2596fd72a",
+          "start_line": 37,
+          "end_line": 41
+        },
+        {
+          "function": "GscTestEarlyCurrent",
+          "raw_offset": 1464,
+          "raw_bytes": 593,
+          "raw_sha256": "13366d1ad5faed41d5dc8d9817a4d8e9986d6d16b7ce12d2b37e00e3b716359f",
+          "start_line": 42,
+          "end_line": 53
+        }
+      ]
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_gsc_test.c",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_gsc_test.c",
+      "bytes": 188923,
+      "sha256": "e63f50ae92ceff0c905e3cf726bb065b0d7d3b431e51602d7a4c2e3a41ad9fcf",
+      "bodies": [
+        {
+          "function": "G_Cod1GscTestPrepareBeforeBsp",
+          "raw_offset": 158760,
+          "raw_bytes": 839,
+          "raw_sha256": "e1a8feae709eb51d750b70cd4a0c9bfde1d037a93e9ac0b91cddb89502540f05",
+          "start_line": 2047,
+          "end_line": 2060
+        },
+        {
+          "function": "GscTestInitPhase",
+          "raw_offset": 79656,
+          "raw_bytes": 65308,
+          "raw_sha256": "60537cb636b703d8dfdf687a0ad1c827219c31617cbe33230bb9c5730775822b",
+          "start_line": 1232,
+          "end_line": 1914
+        }
+      ]
+    }
+  ],
+  "source_order": [
+    {
+      "function": "G_SpawnEntitiesFromString",
+      "offset_kind": "raw body-relative bytes",
+      "ordered_offsets": [
+        {
+          "condition": "Cod1ActorPrefixBegin();",
+          "offset": 1446
+        },
+        {
+          "condition": "Cod1ActorPrefixPrepass();",
+          "offset": 1692
+        },
+        {
+          "condition": "G_Cod1GscTestPrepareBeforeBsp(level.time)",
+          "offset": 1780
+        },
+        {
+          "condition": "SP_worldspawn();",
+          "offset": 2229
+        }
+      ]
+    },
+    {
+      "function": "Cod1ActorPrefixPrepass",
+      "offset_kind": "raw body-relative bytes",
+      "ordered_offsets": [
+        {
+          "condition": "if(!Cod1ActorPrefixPrepassClassname(name))",
+          "offset": 532
+        },
+        {
+          "condition": "if(!trap_Cod1EntityParseRewind())",
+          "offset": 668
+        },
+        {
+          "condition": "cod1ActorPrefix.prepassReady=1",
+          "offset": 969
+        }
+      ]
+    },
+    {
+      "function": "G_Cod1GscTestPrepareBeforeBsp",
+      "offset_kind": "raw body-relative bytes",
+      "ordered_offsets": [
+        {
+          "condition": "if(!GscTestEarlySelected())return 1;",
+          "offset": 100
+        },
+        {
+          "condition": "plan=G_Cod1ActorProgramPlan();if(!plan||!plan->current)return 0;",
+          "offset": 380
+        },
+        {
+          "condition": "GscTestInitPhase(levelTime,1);",
+          "offset": 717
+        }
+      ]
+    },
+    {
+      "function": "GscTestInitPhase",
+      "offset_kind": "raw body-relative bytes",
+      "ordered_offsets": [
+        {
+          "condition": "const GscSessionActorProgramPlan *decl=G_Cod1ActorProgramPlan();",
+          "offset": 19573
+        },
+        {
+          "condition": "[GSC R203] original actor constructor prefix selected",
+          "offset": 22995
+        },
+        {
+          "condition": "if (!gsc_session_prepare_program(",
+          "offset": 58212
+        },
+        {
+          "condition": "[GSC R77] load/preflight failed: %s",
+          "offset": 58326
+        }
+      ]
+    }
+  ],
+  "selection": {
+    "exact_general_settings": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0033\\settings.json",
+      "bytes": 960,
+      "sha256": "d9cc353f215e0b3a109bc469631d802508816e2f9776fc21fa0a26752a00df8b"
+    },
+    "enable": 1,
+    "entity_mode": 43,
+    "actor_prefix": 1,
+    "early_selected_by_actual_predicate": true
+  },
+  "inferred_conditions": {
+    "prepass_complete_before_program_prepare": true,
+    "declarationsReady": true,
+    "prepassReady": true,
+    "nonempty_current_Actor_program_plan": true,
+    "private_flags_directly_observed": false,
+    "reason": "The actual later R203/R77 branch requires a current plan; Cod1ActorProgramCurrent requires enabled, declarationsReady, prepassReady and nonclosed/noninvalid map owner. The raw before/after command markers and absence of the old error alone are not this proof."
+  },
+  "next_barrier": {
+    "diagnostic": "line 563: unresolved/unsupported call magicbullet",
+    "selected_root_source_member": {
+      "archive": "pak4.pk3",
+      "zip_ordinal": 1339,
+      "member": "maps/burnville.gsc",
+      "fs_key": "maps/burnville.gsc",
+      "bytes": 54680,
+      "crc32": "f03398e1",
+      "sha256": "91bdabbbf0a5f539c8406ef37582596a447db00afa106200bb647f2d735e948c"
+    },
+    "member_line_concordance": true,
+    "runtime_diagnostic_reports_module_identity": false,
+    "module_attribution": "Inference from the selected root plus static original source concordance; the runtime error has a line and callable but no VM module ID",
+    "original_text_published": false
+  },
+  "claims": {
+    "startup_complete": false,
+    "BSP_actor_construction_complete": false,
+    "stock_GSC_execution": false,
+    "warm_Actor_or_DObj_or_Generic": false,
+    "full_campaign": false,
+    "graph_complete": false,
+    "full_tick": false,
+    "performance": false
+  },
+  "script_source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0036\\qualify_engine.py",
+    "bytes": 8188,
+    "sha256": "d59eee8fc6a762f0f6f22fd24405bc74041f473a1661677ddf8995a78b97491a"
+  }
+}

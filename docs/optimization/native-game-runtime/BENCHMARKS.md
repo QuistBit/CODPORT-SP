@@ -1151,3 +1151,26 @@ Scoped query intervals содержат actual existing predicate + минима
 Collector и независимая сверка PASS: 514 raw files, 11494185 restored bytes в 5 zlib/base64 containers, 10 opaque artifacts только по hash. Сохранены92 reports, 4 compile/3 link attempts, 88 native executions +4 CLI=92; 88 resource contexts очищены. Actual source 19 files/33 body spans, 24 tool/data/Python pins и обе compiler dependency captures проверены; PDB ABI и все 48 original resource metadata совпали. Коммерческие payloads не публикуются. [Raw index](evidence/iteration-0035/packed/raw-index.json) · [Collector](evidence/iteration-0035/packed/collection-verdict.json)
 
 [Решение](evidence/iteration-0035/decision.json) · [Validation](evidence/iteration-0035/validation-summary.json) · [Протокол](evidence/iteration-0035/acceptance.md) · [ABI](evidence/iteration-0035/abi-resource-boundary.md) · [Команды](evidence/iteration-0035/README.md)
+
+
+## Итерация 0036 — correctness correction, без performance experiment
+
+| Component | Whole-child CPU, s | Wall, s | Peak WS / pagefile, MiB |
+|---|---:|---:|---:|
+| control/plain | 0.046875 | 0.072252 | 5.801 / 1.152 |
+| control/asan | 0.156250 | 0.151722 | 21.875 / 284.410 |
+| candidate/plain | 0.046875 | 0.069841 | 5.805 / 1.152 |
+| candidate/asan | 0.125000 | 0.154760 | 21.824 / 283.402 |
+
+
+Component/central и actual ENGINE CPU/wall/memory — bookkeeping разных функциональных workloads, не A/B speed test. Four-module build CPU относится только к PowerShell supervisor и исключает compiler/linker/vcvars child CPU; wall охватывает сборку. ENGINE 11.140625 CPU s / 11.7367895 wall s включает startup/resources/preflight/refusal/shutdown, не активный тик.
+
+Fresh full Windows x86 WolfSP/GAME/CGAME/UI build-v2 PASS, 60 GAME dependency records и5 changed private Includes связаны с source-tree 5bb7. V1 служебный Windows PowerShell Utility preflight остановился до компиляции и сохранён. Bounded actual ENGINE использовал прежний E29 ENGINE и новый GAME: exit0, CPU 11.140625 s/wall11.7367895 s, peak WS297779200 B/pagefile462520320 B. Source-qualified ADVANCED_PAST_ACTOR_DECLARATION_PREPASS: выбранная программа требует готовый actor prepass; следующий observed refusal — magicbullet, line563, до полноценного startup. Unique original source hit maps/burnville.gsc — inference, runtime error module identity не сообщает. Это не startup/campaign/graph/tick PASS. Четыре test binaries упаковываются после publication SHA; commercial assets/OpenAL/system DLL исключены. [Build](evidence/iteration-0036/build-manifest-v2.json) · [ENGINE boundary](evidence/iteration-0036/engine-boundary.md)
+
+Private history ABI growth 131072 B и local Phase context growth 256 B — source/typed-layout extent, не измеренная peak-memory экономия или full-tick cost. Guards сохранены/усилены, raw callback class identity отделена от canonical module identity. Full lifecycle certificate paths имеют source proof; pure comparator tests не равны runtime deletion/recreation/Current/Phase execution.
+
+Четыре actual-source builds/runs PASS: control/candidate × plain/ASan, 16 compiler TUs и4 links. Все 90 unique stock classname keys и2117 metadata declarations из 49 BSP проверены actual registration body: control88/90 и2106/2117, candidate90/90 и2117/2117. Это metadata input sequence, не 2117 игровых allocations. Пройдены 20 edges, 256 suffix bytes, 36 capacity calls; candidate также256 helper-byte atomic cases, 9 direct helper и9 pure raw-name comparisons. Actual GSC compiler компилирует неизменённый BAR stock source в 2 profiles, dependency/link refusal диагностический; 4 authored wire link profiles проверяют canonical modules и существующие R95 strict/R107 names callable policies. Полный runtime Current/Phase/reset/reuse не исполнялся: сохранение guard/captured-serial доказано exact source reversal. Central GSC compare/value/storage/frame: 4 suites/5 runs PASS; protocol168 typed+16 exact local-input restore+4 CLI PASS. [Components](evidence/iteration-0036/component-summary.json) · [Ownership scope](evidence/iteration-0036/ownership-validation-scope.md)
+
+Collector-v2 и независимая metadata сверка PASS: 539 raw files/8974543 restored bytes в 3 compressed containers; 2208 opaque hash-only artifacts в 6 inventory parts. Все 4 private stock contexts очищены. Engine logs119 lines/empty stdout+stderr reviewed, 3 exact logs approved как port diagnostics/metadata без original payload. Collector-v1 отверг лишь Windows8.3/long-name spelling; исходник/failed receipt сохранены, native0/containers0. Native-filesystem ancestor identity/resolved-path proof прошёл для4contexts/12members. Candidate-v1 normalization-only отвергнут source review до native jobs; v2 добавляет exact raw classname/captured serial. [Raw index](evidence/iteration-0036/packed-v2/raw-index.json) · [Audit](evidence/iteration-0036/independent-final-readback.json)
+
+Нового speed/FPS/2ms/full-game claim нет. [Решение](evidence/iteration-0036/decision.json) · [Validation](evidence/iteration-0036/validation-summary.json) · [Протокол](evidence/iteration-0036/acceptance.md) · [Методика](evidence/iteration-0036/README.md)

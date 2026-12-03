@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "status": "CANDIDATE_V2_SOURCE_SNAPSHOT_AND_REVERSE_PASS",
+  "source_parent": "6b1260f143ccb06b11f480124fbde7e5b94a4ed9",
+  "parent_full_tree": "2f0489ff5d679b4c47435ad74e2589be56a9e634",
+  "parent_src_tree": "5aee7d6580afe01f02b3a7f65e7c7050ae8fd85a",
+  "candidate_full_tree_source_only": "5a06d31797e111b5298b8468561354ac55b9d37c",
+  "candidate_src_tree": "5bb7b8dfe6028421ce9cb716b87eb7c968baf131",
+  "source_paths": [
+    "src/game/g_cod1_actor_module_name.h",
+    "src/game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+    "src/game/gsc_host/g_cod1_actor_aitype_resources.inc",
+    "src/game/gsc_host/g_cod1_actor_entity_hooks.inc",
+    "src/game/gsc_host/g_cod1_actor_bsp_construction.inc"
+  ],
+  "production_changed": true,
+  "native_jobs_invoked": 0,
+  "actual_shared_index_modified": false,
+  "actual_shared_index_sha256": "9da8494571b4de713ff494a830cd1dd6336d02c8e21f2cad50fb1581b447db44",
+  "worktree_source_unchanged_during_proof": true,
+  "only_declared_tracked_and_untracked_src_paths": true,
+  "files": [
+    {
+      "file": "src/game/g_cod1_actor_module_name.h",
+      "new_file": true,
+      "raw_bytes": 785,
+      "raw_sha256": "9b6b50fa8b0453f48a1a5fca65f97e2d98e7f2b3cac667de2f81c63a620e4647",
+      "Git_blob": "a595bfd719742425d9e3acd8001d736d91c252f5",
+      "Git_LF_sha256": "9b6b50fa8b0453f48a1a5fca65f97e2d98e7f2b3cac667de2f81c63a620e4647",
+      "normalization": "CRLF->LF only, exact Git blob equality"
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+      "new_file": false,
+      "raw_bytes": 57872,
+      "raw_sha256": "969543b4c8f243b1f6f08b390d7a8c050f890586ace86cb9ec0fe35d6d9ae65a",
+      "Git_blob": "4d60c532f7f6f07c07a491322e7f813d80c4d2c4",
+      "Git_LF_sha256": "603a39f0d6fe763262a562c4f808504df71cf95a8e4725ca5c1cd6ca02a551ce",
+      "normalization": "CRLF->LF only, exact Git blob equality"
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_actor_aitype_resources.inc",
+      "new_file": false,
+      "raw_bytes": 15609,
+      "raw_sha256": "9d35a26295c7787702f27d543f4c8ee41c916c128be6114123bef04f4095a781",
+      "Git_blob": "8b801e8c8284f463cb17ef06d932218ba3b16054",
+      "Git_LF_sha256": "27d998130fa1c0775627e8c5f44c027e92c1f5b8e8b45b16c62f7f9880bd55bf",
+      "normalization": "CRLF->LF only, exact Git blob equality"
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_actor_entity_hooks.inc",
+      "new_file": false,
+      "raw_bytes": 10198,
+      "raw_sha256": "154fbbeb1f3dfb9e9b2efac47a8e39c9149f1b6e8c9c710970ca15fe1c370d78",
+      "Git_blob": "f8f240233812eee39f24fd0a323ed98cc93f1c00",
+      "Git_LF_sha256": "f6010738fb31956407e4690551cb5fb6d19f5f6e03c0dd4df947020dc2659f0a",
+      "normalization": "CRLF->LF only, exact Git blob equality"
+    },
+    {
+      "file": "src/game/gsc_host/g_cod1_actor_bsp_construction.inc",
+      "new_file": false,
+      "raw_bytes": 7411,
+      "raw_sha256": "a5d124425d4e99dce33ff4d1ad791a5da52cb1f153220436fe605554bb172f2f",
+      "Git_blob": "e9b37b65217317dd351e7c678aad17a27bb3bf9e",
+      "Git_LF_sha256": "06526d7f9aa1180affb1362bd3c9bee22f763f0ce3f7a2b8a874464bc430a832",
+      "normalization": "CRLF->LF only, exact Git blob equality"
+    }
+  ],
+  "patch": {
+    "file": "candidate.patch",
+    "bytes": 20569,
+    "sha256": "09b0166204dfb433eb3ea9fc9ddbb1ed88f0d64c2313eaace92ce5fe652ef480",
+    "includes_untracked_new_header": true
+  },
+  "reverse_index_tree": "2f0489ff5d679b4c47435ad74e2589be56a9e634",
+  "reverse_equals_parent_full_tree": true,
+  "superseded_v1": {
+    "file": "candidate-source-v1.json",
+    "sha256": "7ed155ef41d48300be9f2724692d79f53ac24d4acb6210a189a61227452373c8",
+    "patch_file": "candidate-v1.patch",
+    "patch_sha256": "1198d85d5e7fe8797d2060dd90c7b4dc8b4bf03f88f2c6560d68244d7ccba270",
+    "reason": "Source audit found no exact raw-class fence in spawner intake/current; normalization-only candidate rejected before any native job"
+  },
+  "guard_v2": {
+    "history_raw_class_bytes": 128,
+    "history_rows": 1024,
+    "source_derived_static_growth_bytes": 131072,
+    "phase_saved_serials": 32,
+    "source_derived_context_growth_bytes": 256,
+    "serial_binding": "Per-entity context.hookSerial captured before callbacks, never reread from replacement history",
+    "scope": "Exact raw class only after hook-history binding; fresh canonical aliases at admission intentional; no original-BSP-class certificate invented"
+  },
+  "limits": [
+    "Source-only temporary-index tree includes parent documentation, not eventual publication tree",
+    "Exact source scope/reversibility, not compilation/runtime acceptance",
+    "No shared/client/Pathfinder/GSC original resource/interface modifications"
+  ],
+  "prepatch_source_pins": {
+    "file": "source-pins.json",
+    "sha256": "995cd999c0a4a4c4032b15e244a42c46d5e979def8f71411a9998a79258f24df"
+  },
+  "script_sha256": "9a8bc2f4dbbc26a6e0c9ccf11ba434a4773e593f1b84dd8ea3bb023b5508fc0c"
+}

@@ -1,6 +1,7 @@
 /* Exact early-record scope. Ordinary EntityValidate/ActorInheritedRaw and
  * ActorArguments/ActorLeaseValid remain unchanged. No script entry here. */
 #include "../g_cod1_actor_bootstrap.h"
+#include "../g_cod1_actor_module_name.h"
 typedef struct {
  ActorPlacedEntryContext placed;cod1ActorBspConstructionOwner_t owner;
  GscSession *session;uint64_t id;GscPreparedEntityEntry entry;
@@ -47,7 +48,7 @@ static int ActorBspPrepare(void*u,const GscEntityScriptEntry*q,GscEntityExecutio
 }
 int G_Cod1ActorConstructBspPlaced(GscSession*s,uint64_t id,const cod1ActorBspConstructionOwner_t*input,
  cod1ActorPlacedEntryResult_t*out,char*e,size_t n){ActorBspConstructionContext c;GscSessionBspConstructionHost host;
- GscPreparedEntityEntryRun run;Cod1PlacedActorRecord*r;cod1NativeStaticText_t classname;uint32_t i;int ok;
+ GscPreparedEntityEntryRun run;Cod1PlacedActorRecord*r;cod1NativeStaticText_t classname;char module[128];uint32_t i;int ok;
  if(!s||!id||!input||!out||!ActorArguments(input,sizeof(*input),out,sizeof(*out),e,n)||
     ActorOverlap(input,sizeof(*input),out,sizeof(*out))||cod1ActorBspContext||cod1PlacedBusy||cod1ActorInheritedEntryBusy)return 0;
  memset(&c,0,sizeof(c));c.owner=*input;c.session=s;c.id=id;c.placed.bsp=&c;c.placed.request.entity=c.owner.entity;
@@ -56,9 +57,9 @@ int G_Cod1ActorConstructBspPlaced(GscSession*s,uint64_t id,const cod1ActorBspCon
     gsc_session_prepared_program_identity(s,id)!=c.owner.program||!ActorBspRaw(&c))goto refused;
  r=PlacedFind(&c.owner.entity);
  if(!r||r->snapshot.startupConsumed||!r->snapshot.privateFieldsAvailable||!r->snapshot.nativeStaticAvailable||
-    !NativeStaticTextCapture(g_entities[c.owner.entity.slot].classname,&classname)||!classname.present||strncmp(classname.text,"actor_",6))goto refused;
+    !NativeStaticTextCapture(g_entities[c.owner.entity.slot].classname,&classname)||!classname.present||!C1ActorModuleName(classname.text,module,sizeof(module)))goto refused;
  c.placed.declarationReceipt=r->declarationReceipt;c.entry.entry.entity=c.owner.entity;
- Com_sprintf(c.entry.entry.module,sizeof(c.entry.entry.module),"aitype/%s",classname.text+6);strcpy(c.entry.entry.function,"main");
+ strcpy(c.entry.entry.module,module);strcpy(c.entry.entry.function,"main");
  c.entry.field_count=r->snapshot.privateFieldCount;
  for(i=0;i<c.entry.field_count;i++){
   strcpy(c.entry.fields[i].name,cod1BspDeclarations.fields[r->privateDecl[i]].name);
@@ -87,7 +88,9 @@ int G_Cod1ActorAdoptBspPlaced(const GscActorBootstrapServices*input,const GscEnt
  receipt=r->declarationReceipt;
  if(!PlacedDeclarationsCurrent(receipt,ref->epoch)||api.current(api.context)!=1)return 0;
  r=PlacedFind(ref);if(!r||r->declarationReceipt!=receipt||!r->snapshot.startupConsumed)return 0;
- memset(&q,0,sizeof(q));q.entry.entity=*ref;Com_sprintf(q.entry.module,sizeof(q.entry.module),"aitype/%s",g_entities[ref->slot].classname+6);strcpy(q.entry.function,"main");q.field_count=r->snapshot.privateFieldCount;
+ memset(&q,0,sizeof(q));q.entry.entity=*ref;
+ if(!C1ActorModuleName(g_entities[ref->slot].classname,q.entry.module,sizeof(q.entry.module)))return 0;
+ strcpy(q.entry.function,"main");q.field_count=r->snapshot.privateFieldCount;
  for(j=0;j<q.field_count;j++){strcpy(q.fields[j].name,cod1BspDeclarations.fields[r->privateDecl[j]].name);strcpy(q.fields[j].string,r->raw+r->privateValue[j]);}
  return api.adopt_bsp_entity(api.context,&q,error,size)&&api.current(api.context)==1;
 }

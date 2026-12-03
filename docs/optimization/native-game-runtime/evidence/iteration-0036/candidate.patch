@@ -1,0 +1,265 @@
+diff --git a/src/game/g_cod1_actor_module_name.h b/src/game/g_cod1_actor_module_name.h
+new file mode 100644
+index 0000000..a595bfd
+--- /dev/null
++++ b/src/game/g_cod1_actor_module_name.h
+@@ -0,0 +1,22 @@
++/* Server-private actor classname -> canonical VFS module identity.
++ * Raw classname/declaration snapshots and all owner fences remain separate. */
++#ifndef G_COD1_ACTOR_MODULE_NAME_H
++#define G_COD1_ACTOR_MODULE_NAME_H
++#include <stddef.h>
++#include <string.h>
++static int C1ActorModuleName(const char *classname,char *out,size_t capacity){
++ char module[128];size_t n;unsigned char c;
++ if(!classname||!out||strncmp(classname,"actor_",6))return 0;
++ memcpy(module,"aitype/",7);
++ for(n=0;;++n){
++  c=(unsigned char)classname[6+n];
++  if(!c)break;
++  if(n>=120)return 0;
++  if(c>='A'&&c<='Z')c=(unsigned char)(c+'a'-'A');
++  if(!((c>='a'&&c<='z')||(c>='0'&&c<='9')||c=='_'))return 0;
++  module[7+n]=(char)c;
++ }
++ if(!n||capacity<8+n)return 0;
++ module[7+n]=0;memcpy(out,module,8+n);return 1;
++}
++#endif
+diff --git a/src/game/gsc_host/g_cod1_actor_aitype_resources.inc b/src/game/gsc_host/g_cod1_actor_aitype_resources.inc
+index dac2d09..8b801e8 100644
+--- a/src/game/gsc_host/g_cod1_actor_aitype_resources.inc
++++ b/src/game/gsc_host/g_cod1_actor_aitype_resources.inc
+@@ -1,4 +1,5 @@
+ /* Two executable semantic entries; native spawner slot is not synthesized. */
++#include "../g_cod1_actor_module_name.h"
+ typedef struct {
+     char name[121],module[128];uint64_t receipt;int consumed;
+     GscResourceBootstrapRun run;
+@@ -76,7 +77,7 @@ refused:
+ }
+ int G_Cod1ActorRunPlacedAitypeEntryStageViaServices(const GscActorBootstrapServices *services,const cod1ActorPlacedAitypeEntryRequest_t *input,
+     cod1ActorPlacedEntryResult_t *out,char *error,size_t size) {
+-    cod1ActorPlacedAitypeEntryRequest_t copy;cod1ActorPlacedEntryRequest_t request;cod1NativeStaticText_t classname;uint32_t i;
++    cod1ActorPlacedAitypeEntryRequest_t copy;cod1ActorPlacedEntryRequest_t request;cod1NativeStaticText_t classname;char module[128];uint32_t i;
+     if(!ActorServicesValid(services)||!input||!out||!services->storage_separate(services->context,input,sizeof(*input))||
+        !services->storage_separate(services->context,out,sizeof(*out))||!services->storage_separate(services->context,error,size)||
+        !ActorArguments(input,sizeof(*input),out,sizeof(*out),error,size)||ActorOverlap(input,sizeof(*input),out,sizeof(*out)))return 0;
+@@ -84,8 +85,8 @@ int G_Cod1ActorRunPlacedAitypeEntryStageViaServices(const GscActorBootstrapServi
+     if(cod1AitypeBusy||!cod1AitypePhaseInvoked||!cod1AitypeEpoch||cod1AitypeEpoch!=cod1EntityEpoch||
+        !ActorMapAvailable()||services->program_identity(services->context)!=cod1AitypeProgram||
+        !G_Cod1EntitySameAllocation(&copy.entity)||!NativeStaticTextCapture(g_entities[copy.entity.slot].classname,&classname)||
+-       !classname.present||strncmp(classname.text,"actor_",6))goto refused;
+-    for(i=0;i<cod1AitypeCount;++i)if(!strcmp(classname.text+6,cod1AitypeResources[i].name))break;
++       !classname.present||!C1ActorModuleName(classname.text,module,sizeof(module)))goto refused;
++    for(i=0;i<cod1AitypeCount;++i)if(!strcmp(module+7,cod1AitypeResources[i].name))break;
+     if(i==cod1AitypeCount||!cod1AitypeResources[i].consumed)goto refused;
+     memset(&request,0,sizeof(request));request.entity=copy.entity;request.nativeServerFlags=copy.nativeServerFlags;request.nativeEntityFlags=copy.nativeEntityFlags;
+     strcpy(request.module,cod1AitypeResources[i].module);strcpy(request.function,"main");
+@@ -106,27 +107,27 @@ int G_Cod1ActorRunPlacedAitypeEntryStage(GscRuntime *runtime,const cod1ActorPlac
+ 
+ #include "../g_cod1_actor_bootstrap.h"
+ int G_Cod1ActorConstructPlacedAitype(const GscActorBootstrapServices*s,const cod1ActorPlacedAitypeEntryRequest_t*input,cod1ActorPlacedEntryResult_t*out,char*error,size_t cap){
+- cod1ActorPlacedEntryRequest_t q;cod1ActorPlacedAitypeEntryRequest_t copy;cod1NativeStaticText_t name;uint32_t i;
++ cod1ActorPlacedEntryRequest_t q;cod1ActorPlacedAitypeEntryRequest_t copy;cod1NativeStaticText_t name;char module[128];uint32_t i;
+  if(!ActorServicesValid(s)||!s->construct_entity||!input||!out||!s->storage_separate(s->context,input,sizeof(*input))||!s->storage_separate(s->context,out,sizeof(*out))||
+     !s->storage_separate(s->context,error,cap)||!ActorArguments(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorOverlap(input,sizeof(*input),out,sizeof(*out)))return 0;
+  copy=*input;memset(out,0,sizeof(*out));
+  if(cod1AitypeBusy||cod1AitypePhaseInvoked||!cod1AitypeEpoch||cod1AitypeEpoch!=cod1EntityEpoch||!ActorMapAvailable()||s->program_identity(s->context)!=cod1AitypeProgram||
+-    !G_Cod1EntitySameAllocation(&copy.entity)||!NativeStaticTextCapture(g_entities[copy.entity.slot].classname,&name)||!name.present||strncmp(name.text,"actor_",6))goto refused;
+- for(i=0;i<cod1AitypeCount;i++)if(!strcmp(name.text+6,cod1AitypeResources[i].name))break;
++    !G_Cod1EntitySameAllocation(&copy.entity)||!NativeStaticTextCapture(g_entities[copy.entity.slot].classname,&name)||!name.present||!C1ActorModuleName(name.text,module,sizeof(module)))goto refused;
++ for(i=0;i<cod1AitypeCount;i++)if(!strcmp(module+7,cod1AitypeResources[i].name))break;
+  if(i==cod1AitypeCount||cod1AitypeResources[i].consumed)goto refused;
+  memset(&q,0,sizeof(q));q.entity=copy.entity;q.nativeServerFlags=copy.nativeServerFlags;q.nativeEntityFlags=copy.nativeEntityFlags;
+  strcpy(q.module,cod1AitypeResources[i].module);strcpy(q.function,"main");return ActorPlacedEntryPhase(s,&q,out,error,cap,1);
+ refused:EntityError(error,cap,"construction requires current selected uninvoked aitype resources");return 0;
+ }
+ int G_Cod1ActorEnterConstructedAitype(const GscActorBootstrapServices*s,const cod1ActorLease_t*input,GscEntityScriptRun*out,char*error,size_t cap){
+- cod1ActorLease_t lease;GscEntityScriptEntry entry;GscEntityExecutionCertificate certificate;Cod1PlacedActorRecord*record;cod1NativeStaticText_t name;uint64_t declaration;uint32_t i;int ok;
++ cod1ActorLease_t lease;GscEntityScriptEntry entry;GscEntityExecutionCertificate certificate;Cod1PlacedActorRecord*record;cod1NativeStaticText_t name;char module[128];uint64_t declaration;uint32_t i;int ok;
+  if(!ActorServicesValid(s)||!s->enter_constructed_entity||!input||!out||!s->storage_separate(s->context,input,sizeof(*input))||!s->storage_separate(s->context,out,sizeof(*out))||
+     !s->storage_separate(s->context,error,cap)||!ActorArguments(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorOverlap(input,sizeof(*input),out,sizeof(*out)))return 0;
+  lease=*input;memset(out,0,sizeof(*out));record=PlacedFind(&lease.entity);
+  if(cod1PlacedBusy||cod1ActorInheritedEntryBusy||cod1AitypeBusy||!cod1AitypePhaseInvoked||!ActorLeaseValid(&lease)||!G_Cod1ActorBootstrapEntryCurrent(&lease)||!record||!record->snapshot.startupConsumed||
+     !ActorMapAvailable()||s->program_identity(s->context)!=cod1AitypeProgram||!ActorConstructedOriginalCurrent(&lease.entity)||
+-    !NativeStaticTextCapture(g_entities[lease.entity.slot].classname,&name)||!name.present||strncmp(name.text,"actor_",6))goto refused;
+- for(i=0;i<cod1AitypeCount;i++)if(!strcmp(name.text+6,cod1AitypeResources[i].name))break;
++    !NativeStaticTextCapture(g_entities[lease.entity.slot].classname,&name)||!name.present||!C1ActorModuleName(name.text,module,sizeof(module)))goto refused;
++ for(i=0;i<cod1AitypeCount;i++)if(!strcmp(module+7,cod1AitypeResources[i].name))break;
+  if(i==cod1AitypeCount||!cod1AitypeResources[i].consumed)goto refused;
+  declaration=record->declarationReceipt;cod1PlacedBusy=1;ok=PlacedDeclarationsCurrent(declaration,lease.entity.epoch);cod1PlacedBusy=0;
+  record=PlacedFind(&lease.entity);
+@@ -140,7 +141,7 @@ refused:EntityError(error,cap,"constructed aitype requires current original allo
+ 
+ int G_Cod1ActorResolveSpawnAitypeSession(GscSession *session,uint64_t id,
+  const GscEntityRef *input,cod1ActorSpawnScript_t *out,char *error,size_t cap){
+- GscEntityRef source;cod1NativeStaticText_t name;uint64_t program;uint32_t i;
++ GscEntityRef source;cod1NativeStaticText_t name;char module[128];uint64_t program;uint32_t i;
+  if(!session||!input||!out||!gsc_session_spawn_entry_storage_separate(session,input,sizeof(*input))||
+     !gsc_session_spawn_entry_storage_separate(session,out,sizeof(*out))||!gsc_session_spawn_entry_storage_separate(session,error,cap)||
+     !ActorArguments(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorOverlap(input,sizeof(*input),out,sizeof(*out)))return 0;
+@@ -149,8 +150,8 @@ int G_Cod1ActorResolveSpawnAitypeSession(GscSession *session,uint64_t id,
+  if(!program||program!=cod1AitypeProgram||cod1AitypeBusy||cod1ActorInheritedEntryBusy||
+     !cod1AitypeEpoch||cod1AitypeEpoch!=cod1EntityEpoch||!cod1AitypePhaseInvoked||
+     !ActorMapAvailable()||!EntityValidate(NULL,&source)||!G_Cod1SpawnerIntakeIdentity(&source)||
+-    !NativeStaticTextCapture(g_entities[source.slot].classname,&name)||!name.present||strncmp(name.text,"actor_",6))goto refused;
+- for(i=0;i<cod1AitypeCount;i++)if(!strcmp(name.text+6,cod1AitypeResources[i].name))break;
++    !NativeStaticTextCapture(g_entities[source.slot].classname,&name)||!name.present||!C1ActorModuleName(name.text,module,sizeof(module)))goto refused;
++ for(i=0;i<cod1AitypeCount;i++)if(!strcmp(module+7,cod1AitypeResources[i].name))break;
+  if(i==cod1AitypeCount||!cod1AitypeResources[i].consumed||!ActorAitypeResourceCurrent(cod1AitypeResources[i].receipt))goto refused;
+  strcpy(out->module,cod1AitypeResources[i].module);strcpy(out->function,"main");
+  out->resourceReceipt=cod1AitypeResources[i].receipt;return 1;
+diff --git a/src/game/gsc_host/g_cod1_actor_bootstrap_host.inc b/src/game/gsc_host/g_cod1_actor_bootstrap_host.inc
+index 0c4621e..4d60c53 100644
+--- a/src/game/gsc_host/g_cod1_actor_bootstrap_host.inc
++++ b/src/game/gsc_host/g_cod1_actor_bootstrap_host.inc
+@@ -3,6 +3,7 @@
+  * spawned notification or network actor publication is supplied here. */
+ #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
+ #include "../g_cod1_actor_bootstrap.h"
++#include "../g_cod1_actor_module_name.h"
+ #include "../g_cod1_actor_weapon_fields_cw.h"
+ #include <stdlib.h>
+ #include "../g_cod1_node_host.h"
+@@ -372,12 +373,11 @@ done:
+     return ok;
+ }
+ static int Cod1ActorPrefixAddModuleName(GscSessionActorBootstrapHost *host,const char *name){
+-    size_t n;uint32_t i;
+-    if(!name||strncmp(name,"actor_",6))return 0;
+-    name+=6;for(n=0;name[n];++n)if(n>=120||!((name[n]>='a'&&name[n]<='z')||(name[n]>='0'&&name[n]<='9')||name[n]=='_'))return 0;
+-    if(!n)return 0;for(i=0;i<host->module_count;++i)if(!strcmp(host->module_roots[i]+7,name))return 1;
++    char module[128];uint32_t i;
++    if(!C1ActorModuleName(name,module,sizeof(module)))return 0;
++    for(i=0;i<host->module_count;++i)if(!strcmp(host->module_roots[i],module))return 1;
+     if(host->module_count>=GSC_ACTOR_BOOTSTRAP_MODULE_CAPACITY)return 0;
+-    strcpy(host->module_roots[host->module_count],"aitype/");strcat(host->module_roots[host->module_count++],name);return 1;
++    strcpy(host->module_roots[host->module_count++],module);return 1;
+ }
+ static int Cod1ActorPrefixAddModule(GscSessionActorBootstrapHost *host,const GscEntityRef *ref){
+     return G_Cod1EntitySameAllocation(ref)&&Cod1ActorPrefixAddModuleName(host,g_entities[ref->slot].classname);
+diff --git a/src/game/gsc_host/g_cod1_actor_bsp_construction.inc b/src/game/gsc_host/g_cod1_actor_bsp_construction.inc
+index a299ef8..e9b37b6 100644
+--- a/src/game/gsc_host/g_cod1_actor_bsp_construction.inc
++++ b/src/game/gsc_host/g_cod1_actor_bsp_construction.inc
+@@ -1,6 +1,7 @@
+ /* Exact early-record scope. Ordinary EntityValidate/ActorInheritedRaw and
+  * ActorArguments/ActorLeaseValid remain unchanged. No script entry here. */
+ #include "../g_cod1_actor_bootstrap.h"
++#include "../g_cod1_actor_module_name.h"
+ typedef struct {
+  ActorPlacedEntryContext placed;cod1ActorBspConstructionOwner_t owner;
+  GscSession *session;uint64_t id;GscPreparedEntityEntry entry;
+@@ -47,7 +48,7 @@ static int ActorBspPrepare(void*u,const GscEntityScriptEntry*q,GscEntityExecutio
+ }
+ int G_Cod1ActorConstructBspPlaced(GscSession*s,uint64_t id,const cod1ActorBspConstructionOwner_t*input,
+  cod1ActorPlacedEntryResult_t*out,char*e,size_t n){ActorBspConstructionContext c;GscSessionBspConstructionHost host;
+- GscPreparedEntityEntryRun run;Cod1PlacedActorRecord*r;cod1NativeStaticText_t classname;uint32_t i;int ok;
++ GscPreparedEntityEntryRun run;Cod1PlacedActorRecord*r;cod1NativeStaticText_t classname;char module[128];uint32_t i;int ok;
+  if(!s||!id||!input||!out||!ActorArguments(input,sizeof(*input),out,sizeof(*out),e,n)||
+     ActorOverlap(input,sizeof(*input),out,sizeof(*out))||cod1ActorBspContext||cod1PlacedBusy||cod1ActorInheritedEntryBusy)return 0;
+  memset(&c,0,sizeof(c));c.owner=*input;c.session=s;c.id=id;c.placed.bsp=&c;c.placed.request.entity=c.owner.entity;
+@@ -56,9 +57,9 @@ int G_Cod1ActorConstructBspPlaced(GscSession*s,uint64_t id,const cod1ActorBspCon
+     gsc_session_prepared_program_identity(s,id)!=c.owner.program||!ActorBspRaw(&c))goto refused;
+  r=PlacedFind(&c.owner.entity);
+  if(!r||r->snapshot.startupConsumed||!r->snapshot.privateFieldsAvailable||!r->snapshot.nativeStaticAvailable||
+-    !NativeStaticTextCapture(g_entities[c.owner.entity.slot].classname,&classname)||!classname.present||strncmp(classname.text,"actor_",6))goto refused;
++    !NativeStaticTextCapture(g_entities[c.owner.entity.slot].classname,&classname)||!classname.present||!C1ActorModuleName(classname.text,module,sizeof(module)))goto refused;
+  c.placed.declarationReceipt=r->declarationReceipt;c.entry.entry.entity=c.owner.entity;
+- Com_sprintf(c.entry.entry.module,sizeof(c.entry.entry.module),"aitype/%s",classname.text+6);strcpy(c.entry.entry.function,"main");
++ strcpy(c.entry.entry.module,module);strcpy(c.entry.entry.function,"main");
+  c.entry.field_count=r->snapshot.privateFieldCount;
+  for(i=0;i<c.entry.field_count;i++){
+   strcpy(c.entry.fields[i].name,cod1BspDeclarations.fields[r->privateDecl[i]].name);
+@@ -87,7 +88,9 @@ int G_Cod1ActorAdoptBspPlaced(const GscActorBootstrapServices*input,const GscEnt
+  receipt=r->declarationReceipt;
+  if(!PlacedDeclarationsCurrent(receipt,ref->epoch)||api.current(api.context)!=1)return 0;
+  r=PlacedFind(ref);if(!r||r->declarationReceipt!=receipt||!r->snapshot.startupConsumed)return 0;
+- memset(&q,0,sizeof(q));q.entry.entity=*ref;Com_sprintf(q.entry.module,sizeof(q.entry.module),"aitype/%s",g_entities[ref->slot].classname+6);strcpy(q.entry.function,"main");q.field_count=r->snapshot.privateFieldCount;
++ memset(&q,0,sizeof(q));q.entry.entity=*ref;
++ if(!C1ActorModuleName(g_entities[ref->slot].classname,q.entry.module,sizeof(q.entry.module)))return 0;
++ strcpy(q.entry.function,"main");q.field_count=r->snapshot.privateFieldCount;
+  for(j=0;j<q.field_count;j++){strcpy(q.fields[j].name,cod1BspDeclarations.fields[r->privateDecl[j]].name);strcpy(q.fields[j].string,r->raw+r->privateValue[j]);}
+  return api.adopt_bsp_entity(api.context,&q,error,size)&&api.current(api.context)==1;
+ }
+diff --git a/src/game/gsc_host/g_cod1_actor_entity_hooks.inc b/src/game/gsc_host/g_cod1_actor_entity_hooks.inc
+index 6f0601d..f8f2402 100644
+--- a/src/game/gsc_host/g_cod1_actor_entity_hooks.inc
++++ b/src/game/gsc_host/g_cod1_actor_entity_hooks.inc
+@@ -1,8 +1,9 @@
+ #include "../g_cod1_spawner.h"
++#include "../g_cod1_actor_module_name.h"
+ #include "../g_cod1_actor_bootstrap.h"
+ static int ActorHookPlacedPhaseCurrent(const Cod1PlacedActorRecord*r){return r&&(r->snapshot.startupConsumed?(G_Cod1ActorBootstrapConstructedCurrent(&r->snapshot.entity)&&ActorConstructedOriginalCurrent(&r->snapshot.entity)):(PlacedOriginalRaw(&r->snapshot.entity)&&ActorInheritedRaw(&r->snapshot.entity)));}
+ typedef struct {
+-    GscEntityRef owner;uint64_t serial,intake,resource;int attempted;
++    GscEntityRef owner;uint64_t serial,intake,resource;int attempted;char classname[128];
+ } ActorSpawnerHookHistory;
+ static ActorSpawnerHookHistory cod1SpawnerHooks[MAX_GENTITIES];
+ static uint64_t cod1SpawnerHookSerial;
+@@ -19,23 +20,34 @@ const GscSpawnerTeamMethodHost *G_Cod1SpawnerTeamMethodHost(void) {
+     static const GscSpawnerTeamMethodHost host={NULL,ActorSpawnerMethodValidate,ActorSpawnerMethodSet};return &host;
+ }
+ static int ActorHookResource(const GscEntityRef *ref) {
+-    cod1NativeStaticText_t classname;uint32_t i;
++    cod1NativeStaticText_t classname;char module[128];uint32_t i;
+     if(!ref||!G_Cod1EntitySameAllocation(ref)||!NativeStaticTextCapture(g_entities[ref->slot].classname,&classname)||
+-       !classname.present||strncmp(classname.text,"actor_",6))return -1;
+-    for(i=0;i<cod1AitypeCount;++i)if(!strcmp(classname.text+6,cod1AitypeResources[i].name))return (int)i;
++       !classname.present||!C1ActorModuleName(classname.text,module,sizeof(module)))return -1;
++    for(i=0;i<cod1AitypeCount;++i)if(!strcmp(module+7,cod1AitypeResources[i].name))return (int)i;
+     return -1;
+ }
++/* Canonical path equality never substitutes for the exact raw class bound
++ * before the first hook callback. No live string is read beyond its NUL. */
++static int ActorSpawnerHookClassMatches(const ActorSpawnerHookHistory *history,const char *classname){
++ size_t n;if(!history||!classname)return 0;
++ for(n=0;n<sizeof(history->classname);++n){
++  if(classname[n]!=history->classname[n])return 0;
++  if(!classname[n])return 1;
++ }
++ return 0;
++}
+ static int ActorSpawnerHookCurrent(const GscEntityRef *ref,uint64_t serial) {
+     ActorSpawnerHookHistory *history;int resource;
+     if(!ref||ref->slot>=MAX_GENTITIES||!serial)return 0;
+     history=&cod1SpawnerHooks[ref->slot];resource=ActorHookResource(ref);
+     return resource>=0&&ActorRefEqual(ref,&history->owner)&&history->serial==serial&&
+         history->intake&&G_Cod1SpawnerIntakeIdentity(ref)==history->intake&&
+-        history->resource==cod1AitypeResources[resource].receipt&&ActorAitypeResourceCurrent(history->resource);
++        history->resource==cod1AitypeResources[resource].receipt&&ActorAitypeResourceCurrent(history->resource)&&
++        ActorSpawnerHookClassMatches(history,g_entities[ref->slot].classname);
+ }
+ typedef struct {
+     cod1ActorEntityHookPhaseRequest_t request;
+-    uint64_t intake[COD1_ACTOR_ENTITY_HOOKS_MAX];
++    uint64_t intake[COD1_ACTOR_ENTITY_HOOKS_MAX],hookSerial[COD1_ACTOR_ENTITY_HOOKS_MAX];
+     int resource[COD1_ACTOR_ENTITY_HOOKS_MAX];
+ } ActorEntityPhaseContext;
+ static int ActorEntityPhaseCurrent(void *user,size_t attempted) {
+@@ -55,7 +67,8 @@ static int ActorEntityPhaseCurrent(void *user,size_t attempted) {
+         GscEntityRef *ref=&context->request.entities[i];Cod1PlacedActorRecord *placed=PlacedFind(ref);
+         if(ActorHookResource(ref)!=context->resource[i])return 0;
+         if(context->intake[i]) {
+-            if(placed||G_Cod1SpawnerIntakeIdentity(ref)!=context->intake[i])return 0;
++            if(placed||G_Cod1SpawnerIntakeIdentity(ref)!=context->intake[i]||
++               !ActorSpawnerHookCurrent(ref,context->hookSerial[i]))return 0;
+         } else if(!ActorHookPlacedPhaseCurrent(placed))return 0;
+     }
+     return 1;
+@@ -82,10 +95,13 @@ int G_Cod1ActorRunEntityHookPhaseViaServices(const GscActorBootstrapServices *se
+         if(ref->epoch!=epoch||(i&&ref->slot<=context.request.entities[i-1].slot)||(resource=ActorHookResource(ref))<0)goto refused;
+         context.resource[i]=resource;context.intake[i]=intake;
+         if(intake) {
+-            ActorSpawnerHookHistory *history=&cod1SpawnerHooks[ref->slot];
++            ActorSpawnerHookHistory *history=&cod1SpawnerHooks[ref->slot];cod1NativeStaticText_t classname;
++            if(!NativeStaticTextCapture(g_entities[ref->slot].classname,&classname)||!classname.present)goto refused;
+             if(ActorRefEqual(ref,&history->owner)&&history->attempted)goto refused;
+             if(cod1SpawnerHookSerial==UINT64_MAX)goto refused;
+             history->owner=*ref;history->serial=++cod1SpawnerHookSerial;history->intake=intake;history->resource=cod1AitypeResources[resource].receipt;history->attempted=0;
++            memset(history->classname,0,sizeof(history->classname));strcpy(history->classname,classname.text);
++            context.hookSerial[i]=history->serial;
+             plan[n].kind=GSC_HOOK_ROOT_ENTITY;plan[n].entity_certificate.owner=*ref;
+             plan[n].entity_certificate.serial=history->serial;plan[n].entity_certificate.current=ActorSpawnerHookCurrent;
+             result.hooks[n].kind=COD1_ACTOR_HOOK_SPAWNER;strcpy(plan[n].function,"spawner");

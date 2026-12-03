@@ -1,0 +1,380 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "cells": {
+    "control/plain": {
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0036\\functional\\control\\plain\\report.json",
+        "bytes": 235960,
+        "sha256": "ec4cc26f5971fc4c6ff8c4486c3bcb995cdbd7afd27786f20c9d1b9bd86afd9c"
+      },
+      "validation": {
+        "source": {
+          "schema": 1,
+          "build_id": "782b3dc66c43d608e473ab56264027f76e8ff9a66bb3ad9e76e5e5b93b8ce651",
+          "configuration": "plain",
+          "candidate": false,
+          "stock_bytes": 2101,
+          "stock_fnv64": 7697676614326071674,
+          "stock_execution": false,
+          "GAME_authority": false
+        },
+        "layout": {
+          "schema": 1,
+          "pointer_bytes": 4,
+          "host_bytes": 4736,
+          "capacity": 32,
+          "root_bytes": 128,
+          "module_count_offset": 4,
+          "module_roots_offset": 8,
+          "history_bytes": 48,
+          "parent_history_bytes": 48,
+          "history_delta": 0,
+          "history_capacity_source": 1024,
+          "history_static_delta": 0,
+          "phase_hook_serial_bytes_source": 0
+        },
+        "server": {
+          "schema": 1,
+          "edge_cases": 20,
+          "suffix_byte_cases": 256,
+          "suffix_helper_cases": 0,
+          "capacity_calls": 36,
+          "unique_stock_cases": 90,
+          "stock_admitted": 88,
+          "stock_refused": 2,
+          "metadata_sequence_maps": 49,
+          "metadata_sequence_calls": 2117,
+          "metadata_sequence_admitted": 2106,
+          "metadata_sequence_refused": 11,
+          "direct_helper_cases": 0,
+          "raw_class_comparison_cases": 0,
+          "raw_comparator_is_not_certificate": true,
+          "refusal_state_preserved": true,
+          "raw_classnames_preserved": true,
+          "full_capacity_alias_checked": true
+        },
+        "vm": {
+          "schema": 1,
+          "stock_compile_profiles": 2,
+          "stock_function_labels": 3,
+          "stock_dependency_modules": 12,
+          "stock_link_refused_missing_dependencies": true,
+          "wire_link_profiles": 4,
+          "duplicate_refusals": 4,
+          "strict_function_case_refusals": 6,
+          "names_function_case_matches": 6,
+          "factory_function_policy_unchanged": true,
+          "canonical_module_identity": true,
+          "server_digit_first_preserved": true,
+          "VM_digit_first_refused": true
+        },
+        "result": {
+          "schema": 1,
+          "status": "passed",
+          "GAME_bootstrap_execution": false,
+          "stock_GSC_execution": false,
+          "stock_GSC_modified": false
+        }
+      },
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0036\\components\\control\\plain\\actor-module-identity.exe"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\ngr-actor-module-blyy1y6f",
+        "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0036\\functional\\control\\plain",
+        "exit_code": 0,
+        "wall_seconds": 0.07225249998737127,
+        "user_cpu_seconds": 0.03125,
+        "kernel_cpu_seconds": 0.015625,
+        "cpu_seconds": 0.046875,
+        "peak_working_set_bytes": 6082560,
+        "peak_pagefile_bytes": 1208320,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0036\\functional\\control\\plain\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0036\\functional\\control\\plain\\native.stderr.log",
+        "phase": "native"
+      }
+    },
+    "control/asan": {
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0036\\functional\\control\\asan\\report.json",
+        "bytes": 236327,
+        "sha256": "4d6f3aee632f0fb8c14551bb977f67f6a572f7a0b8a4feb0cc956c736e2a17ba"
+      },
+      "validation": {
+        "source": {
+          "schema": 1,
+          "build_id": "dd199bcaac89a6e5c37bf772a0d919ba16496bbdb301f6ed0912c91793f3e14a",
+          "configuration": "asan",
+          "candidate": false,
+          "stock_bytes": 2101,
+          "stock_fnv64": 7697676614326071674,
+          "stock_execution": false,
+          "GAME_authority": false
+        },
+        "layout": {
+          "schema": 1,
+          "pointer_bytes": 4,
+          "host_bytes": 4736,
+          "capacity": 32,
+          "root_bytes": 128,
+          "module_count_offset": 4,
+          "module_roots_offset": 8,
+          "history_bytes": 48,
+          "parent_history_bytes": 48,
+          "history_delta": 0,
+          "history_capacity_source": 1024,
+          "history_static_delta": 0,
+          "phase_hook_serial_bytes_source": 0
+        },
+        "server": {
+          "schema": 1,
+          "edge_cases": 20,
+          "suffix_byte_cases": 256,
+          "suffix_helper_cases": 0,
+          "capacity_calls": 36,
+          "unique_stock_cases": 90,
+          "stock_admitted": 88,
+          "stock_refused": 2,
+          "metadata_sequence_maps": 49,
+          "metadata_sequence_calls": 2117,
+          "metadata_sequence_admitted": 2106,
+          "metadata_sequence_refused": 11,
+          "direct_helper_cases": 0,
+          "raw_class_comparison_cases": 0,
+          "raw_comparator_is_not_certificate": true,
+          "refusal_state_preserved": true,
+          "raw_classnames_preserved": true,
+          "full_capacity_alias_checked": true
+        },
+        "vm": {
+          "schema": 1,
+          "stock_compile_profiles": 2,
+          "stock_function_labels": 3,
+          "stock_dependency_modules": 12,
+          "stock_link_refused_missing_dependencies": true,
+          "wire_link_profiles": 4,
+          "duplicate_refusals": 4,
+          "strict_function_case_refusals": 6,
+          "names_function_case_matches": 6,
+          "factory_function_policy_unchanged": true,
+          "canonical_module_identity": true,
+          "server_digit_first_preserved": true,
+          "VM_digit_first_refused": true
+        },
+        "result": {
+          "schema": 1,
+          "status": "passed",
+          "GAME_bootstrap_execution": false,
+          "stock_GSC_execution": false,
+          "stock_GSC_modified": false
+        }
+      },
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0036\\components\\control\\asan\\actor-module-identity.exe"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\ngr-actor-module-3hxld3o1",
+        "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0036\\functional\\control\\asan",
+        "exit_code": 0,
+        "wall_seconds": 0.15172229998279363,
+        "user_cpu_seconds": 0.09375,
+        "kernel_cpu_seconds": 0.0625,
+        "cpu_seconds": 0.15625,
+        "peak_working_set_bytes": 22937600,
+        "peak_pagefile_bytes": 298225664,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0036\\functional\\control\\asan\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0036\\functional\\control\\asan\\native.stderr.log",
+        "phase": "native"
+      }
+    },
+    "candidate/plain": {
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0036\\functional\\candidate\\plain\\report.json",
+        "bytes": 239324,
+        "sha256": "d965d01aefd6f16d6acd289556630c9e4f6be9c537c58eaf8b91fb3de6382607"
+      },
+      "validation": {
+        "source": {
+          "schema": 1,
+          "build_id": "68d4efb42adff8cb267e4728cbdedeb1cf546d7bff489ba593ccaefda22b8f96",
+          "configuration": "plain",
+          "candidate": true,
+          "stock_bytes": 2101,
+          "stock_fnv64": 7697676614326071674,
+          "stock_execution": false,
+          "GAME_authority": false
+        },
+        "layout": {
+          "schema": 1,
+          "pointer_bytes": 4,
+          "host_bytes": 4736,
+          "capacity": 32,
+          "root_bytes": 128,
+          "module_count_offset": 4,
+          "module_roots_offset": 8,
+          "history_bytes": 176,
+          "parent_history_bytes": 48,
+          "history_delta": 128,
+          "history_capacity_source": 1024,
+          "history_static_delta": 131072,
+          "phase_hook_serial_bytes_source": 256
+        },
+        "server": {
+          "schema": 1,
+          "edge_cases": 20,
+          "suffix_byte_cases": 256,
+          "suffix_helper_cases": 256,
+          "capacity_calls": 36,
+          "unique_stock_cases": 90,
+          "stock_admitted": 90,
+          "stock_refused": 0,
+          "metadata_sequence_maps": 49,
+          "metadata_sequence_calls": 2117,
+          "metadata_sequence_admitted": 2117,
+          "metadata_sequence_refused": 0,
+          "direct_helper_cases": 9,
+          "raw_class_comparison_cases": 9,
+          "raw_comparator_is_not_certificate": true,
+          "refusal_state_preserved": true,
+          "raw_classnames_preserved": true,
+          "full_capacity_alias_checked": true
+        },
+        "vm": {
+          "schema": 1,
+          "stock_compile_profiles": 2,
+          "stock_function_labels": 3,
+          "stock_dependency_modules": 12,
+          "stock_link_refused_missing_dependencies": true,
+          "wire_link_profiles": 4,
+          "duplicate_refusals": 4,
+          "strict_function_case_refusals": 6,
+          "names_function_case_matches": 6,
+          "factory_function_policy_unchanged": true,
+          "canonical_module_identity": true,
+          "server_digit_first_preserved": true,
+          "VM_digit_first_refused": true
+        },
+        "result": {
+          "schema": 1,
+          "status": "passed",
+          "GAME_bootstrap_execution": false,
+          "stock_GSC_execution": false,
+          "stock_GSC_modified": false
+        }
+      },
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0036\\components\\candidate\\plain\\actor-module-identity.exe"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\ngr-actor-module-zvlfdjq7",
+        "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0036\\functional\\candidate\\plain",
+        "exit_code": 0,
+        "wall_seconds": 0.06984140002168715,
+        "user_cpu_seconds": 0.015625,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 0.046875,
+        "peak_working_set_bytes": 6086656,
+        "peak_pagefile_bytes": 1208320,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0036\\functional\\candidate\\plain\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0036\\functional\\candidate\\plain\\native.stderr.log",
+        "phase": "native"
+      }
+    },
+    "candidate/asan": {
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0036\\functional\\candidate\\asan\\report.json",
+        "bytes": 239687,
+        "sha256": "57f3fca916707109fbaad30e75ae410fc335b760227102ffd70121e0f0c76f0d"
+      },
+      "validation": {
+        "source": {
+          "schema": 1,
+          "build_id": "4e5f3d681bb550f88b17d97c10321bdd59bcaa35ce9ac93ff681e7f8457315a0",
+          "configuration": "asan",
+          "candidate": true,
+          "stock_bytes": 2101,
+          "stock_fnv64": 7697676614326071674,
+          "stock_execution": false,
+          "GAME_authority": false
+        },
+        "layout": {
+          "schema": 1,
+          "pointer_bytes": 4,
+          "host_bytes": 4736,
+          "capacity": 32,
+          "root_bytes": 128,
+          "module_count_offset": 4,
+          "module_roots_offset": 8,
+          "history_bytes": 176,
+          "parent_history_bytes": 48,
+          "history_delta": 128,
+          "history_capacity_source": 1024,
+          "history_static_delta": 131072,
+          "phase_hook_serial_bytes_source": 256
+        },
+        "server": {
+          "schema": 1,
+          "edge_cases": 20,
+          "suffix_byte_cases": 256,
+          "suffix_helper_cases": 256,
+          "capacity_calls": 36,
+          "unique_stock_cases": 90,
+          "stock_admitted": 90,
+          "stock_refused": 0,
+          "metadata_sequence_maps": 49,
+          "metadata_sequence_calls": 2117,
+          "metadata_sequence_admitted": 2117,
+          "metadata_sequence_refused": 0,
+          "direct_helper_cases": 9,
+          "raw_class_comparison_cases": 9,
+          "raw_comparator_is_not_certificate": true,
+          "refusal_state_preserved": true,
+          "raw_classnames_preserved": true,
+          "full_capacity_alias_checked": true
+        },
+        "vm": {
+          "schema": 1,
+          "stock_compile_profiles": 2,
+          "stock_function_labels": 3,
+          "stock_dependency_modules": 12,
+          "stock_link_refused_missing_dependencies": true,
+          "wire_link_profiles": 4,
+          "duplicate_refusals": 4,
+          "strict_function_case_refusals": 6,
+          "names_function_case_matches": 6,
+          "factory_function_policy_unchanged": true,
+          "canonical_module_identity": true,
+          "server_digit_first_preserved": true,
+          "VM_digit_first_refused": true
+        },
+        "result": {
+          "schema": 1,
+          "status": "passed",
+          "GAME_bootstrap_execution": false,
+          "stock_GSC_execution": false,
+          "stock_GSC_modified": false
+        }
+      },
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0036\\components\\candidate\\asan\\actor-module-identity.exe"
+        ],
+        "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\ngr-actor-module-qt1190v1",
+        "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0036\\functional\\candidate\\asan",
+        "exit_code": 0,
+        "wall_seconds": 0.1547595999436453,
+        "user_cpu_seconds": 0.0625,
+        "kernel_cpu_seconds": 0.0625,
+        "cpu_seconds": 0.125,
+        "peak_working_set_bytes": 22884352,
+        "peak_pagefile_bytes": 297168896,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0036\\functional\\candidate\\asan\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0036\\functional\\candidate\\asan\\native.stderr.log",
+        "phase": "native"
+      }
+    }
+  },
+  "speed_claim": false,
+  "scope": "Single completed correctness child per source/configuration. Different work domains and quantized short CPU intervals; no paired speed inference. Actual helper/compiler and raw comparator leaf, no GAME certificate execution."
+}
