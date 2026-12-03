@@ -903,3 +903,28 @@ Final counted companion подтвердил на операцию Clone0 про
 Полная четырёхмодульная MSVC x86 сборка PASS, обе actual copied .inc и emitted GAME dependencies соответствуют candidate source. Bounded graph exit0 сохранил receipt1/nodes199/links2234/BeginRefs20/target2 и maps/_load:51 refusal/noSession, full campaign не принят. Collector — 35 binary records, 26 dependency manifests, 71 generators, 119 raw log records, 21 final private contexts cleanup. Protocol — 574 typed checks, 4 actual CLI refusals и 2 real driver failures до assets. Два superseded reports и contexts отдельно. [Итог](evidence/iteration-0024/validation-summary.json) · [Counts](evidence/iteration-0024/counts.json) · [Manifest](evidence/iteration-0024/input-manifest.json) · [Graph](evidence/iteration-0024/graph-smoke.json)
 
 Archive E0026 создаётся после source publication с actual SOURCE_SHA, source/archive receipt/hash сохраняются в outputs. Неизвестный commit/archive hash не задаётся. Следующий NGR-0204 отдельно исследует actual consumer/cost/certificate boundary follow-up import, не внедряя automatic AcceptMetadata. [Build](evidence/iteration-0024/build-manifest.json) · [README и CLI](evidence/iteration-0024/README.md)
+
+
+## Итерация 0025 — metadata/import map и cost proof
+
+E0027 **ACCEPTED_BOUNDED_IMPORT_EXPERIMENT**, NGR-0204 DONE. Parent `2bd1c3f3ede2678336942ecbb159e3c69820be59`, production src-tree f0c1edaf неизменён. Обе стороны одной revision исполняют Look→Acquire, experimental capture/postvalidation wrapper находится вне Core и включает собственную стоимость. Это не production candidate, production_ready/production_speed_claim=false. [Критерии](evidence/iteration-0025/acceptance.md) · [Consumer map](evidence/iteration-0025/import-consumer-map.md) · [Решение](evidence/iteration-0025/decision.json)
+
+Финальные primary/supplementary semantic/ASan/source/count gates пройдены до formal. Pilot N50000 дал CPU4,40625/1,421875/4,984375/1,984375 с и закрепил N. Formal PASS/EXPERIMENT_MEASURED:32 children/1600000 операций,8 AB/BA пар каждой 1/32-owner cell, minimum child CPU1,34375 с. Численного production speed gate в этом proof нет.
+
+| Owners | CPU control→experiment, мкс/op | Median paired CPU delta | Lower experimental CPU | Wall control→experiment, мкс/op |
+|---|---:|---:|---:|---:|
+| 1 | 92,968750→30,781250 | −67,633229% | 8/8 | 94,086953→31,446634 |
+| 32 | 109,843750→38,593750 | −66,328089% | 8/8 | 110,768951→39,127563 |
+
+| Owners | Paired CPU delta range | Max peakWS control→experiment, B | Max pagefile control→experiment, B |
+|---|---:|---:|---:|
+| 1 | −70,945946…−65,084746% | 16371712→16375808 | 28618752→28622848 |
+| 32 | −68,975904…−61,414791% | 30699520→30699520 | 37072896→37072896 |
+
+Whole-child GetProcessTimes user+kernel CPU и отдельные wall/peak memory включают bank parsing/setup/prime/request formation/loop/checksum/full sparse+dense oracle/cleanup, PK3 extraction вне child. Control не оплачивает experimental capture/postvalidation, experiment включает эти checks. Paired delta median не равен отношению независимых medians, все samples сохранены. Измеренное различие относится к обёртке и defined workload, не production speedup, целому consumer или full SV tick. E0026 baseline из другого workload не вычитается для получения «чистой цены Acquire».
+
+Counted companion наблюдает реальные Acquire entries/import attempts/completed imports/iterations. В warmed workload обе стороны делают один Acquire на операцию, control проходит 2078 import-loop iterations и один completed import, experiment использует guarded retag и не проходит import loop. Control ledger —12491 explicit copy requests/67680 B, experiment —23/17808 B. Дополнительные12468 requests выводятся из шести четырёхбайтовых finite checks каждого из2078 nodes. Это source requests, не весь compiler/physical memory traffic и не CPU attribution. Full Look validation2078, snapshot allocations3/17088 B и callbacks2 сохраняются.
+
+Primary18 и edge4 cases прошли по12 functional children,12 actual-source builds, canonical/quiet/ASan, tiny12/CLI12 и central15/16 PASS. Collector —31 binaries/22deps/91generators/133rawlogs/17final contexts cleanup,15 contexts с48 original resources. Четыре superseded reports/contexts отдельно. [Итог](evidence/iteration-0025/validation-summary.json) · [Manifest](evidence/iteration-0025/input-manifest.json) · [Paired/raw data](evidence/iteration-0025/paired.json)
+
+Static call reachability/census не устанавливает firing frequency, новый production этап не принят. Автоматизация фактически PAUSED, 30-minute schedule сохранён. Fresh four-module E0027 compile PASS при unchanged source, experimental wrapper не входит в DLL. Root выполняет post-commit archive/download delivery, authoritative receipts сохраняются в outputs. Новая итерация не запускается, на явном resume первым действием проверить published/source/receipt, а не начинать новое исследование автоматически. [Fresh build](evidence/iteration-0025/build-manifest.json) · [Pause](evidence/iteration-0025/automation-pause.json) · [README и CLI](evidence/iteration-0025/README.md)

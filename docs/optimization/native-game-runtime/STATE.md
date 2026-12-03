@@ -6,16 +6,26 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `5b08f2e37e083799553437326b48bf6c88087058` |
-| Итерация | `0024`, завершена |
-| Этап | P2/P3/P6, production Look64 experiment |
-| Текущая подзадача | E0026 ACCEPTED, NGR-0203 DONE |
-| Сделано | Actual-source semantic/count/ASan, formal CPU/memory, full-build/graph и strict collector PASS |
-| Незавершённое | NGR-0204 consumer/cost/certificate proof, отдельные campaign/pose/gameplay проверки |
-| Производственное состояние | Принят src-tree `f0c1edaf5900c40a11e7094f2b9f03e78fa92554`, narrow private64 Look staging без dense Clone |
-| Автоматизация | `codport-sp-game`, активна каждые 30 минут в этом чате |
+| Последний принятый коммит до итерации | `2bd1c3f3ede2678336942ecbb159e3c69820be59` |
+| Итерация | `0025`, завершена |
+| Этап | P2/P3/P6, metadata/import map, cost и bounded proof |
+| Текущая подзадача | E0027 ACCEPTED_BOUNDED_IMPORT_EXPERIMENT, NGR-0204 DONE |
+| Сделано | Map/primary/edge/ASan/count/formal, fresh four-module build и collector PASS |
+| Незавершённое | Только post-commit source/archive/download delivery текущего run, новую разработку не начинать |
+| Производственное состояние | Src-tree `f0c1edaf5900c40a11e7094f2b9f03e78fa92554` не изменяется, нового production candidate нет |
+| Автоматизация | `codport-sp-game` PAUSED по запросу пользователя, API/TOML подтверждены, расписание 30 минут сохранено |
 
 Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Принятый ограниченный результат E0027**
+
+Приняты actual consumer map, defined Look→Acquire workload measurement и bounded certificate proof. Обе стороны используют одну production revision, experimental capture/postvalidation wrapper находится вне Core и в DLL не включён. Primary18 cases и supplementary4 cases прошли по12 functional children, 12 actual-source builds, canonical/quiet/ASan. Tiny12, actual CLI refusals12, central15/16 и counted4 PASS. Сравнены dense/sparse rows, clocks/flags/edges/physical generations/tree revisions и доступные NamedActive/NamedPending/NotifyDrain consumers. Production_ready/production_speed_claim=false. [Решение](evidence/iteration-0025/decision.json) · [Итог](evidence/iteration-0025/validation-summary.json) · [Consumers](evidence/iteration-0025/import-consumer-map.md) · [Certificate boundary](evidence/iteration-0025/metadata-certificate-boundaries.md)
+
+Формальная measurement серия PASS, N50000, 32 children/1600000 операций, 8 AB/BA пар каждой 1/32-owner cell. Median paired CPU deltas control→outside-Core experiment — −67,633229/−66,328089%, 8/8 каждой cell, minimum child CPU1,34375 с. Медианы CPU — 92,96875→30,78125 и 109,84375→38,59375 мкс/op, wall — 94,086953→31,446634 и 110,768951→39,127563 мкс/op. Это измерение определённого wrapper workload с дополнительными experiment checks, не production speedup или full-tick saving. Production_ready/production_speed_claim остаются false.
+
+Collector PASS —31 binary records,22 dependency manifests,91 generator manifests,133 raw log records,17 final private contexts cleanup,15 из них с48 original resources. Четыре superseded reports и contexts отдельно. Свежая четырёхмодульная компиляция неизменённого source выполнена по запросу пользователя, а не вследствие новой production оптимизации. [Manifest](evidence/iteration-0025/input-manifest.json) · [Fresh build](evidence/iteration-0025/build-manifest.json) · [Superseded](evidence/iteration-0025/superseded-dev.json)
+
+Source map различает прямой Acquire и pure ClosureView/ReadRevision fallback, conditional snapshot publication и existing metadata callsites. Обязателен native tree.revision==UINT64_MAX edge, где blind retag меняет прежний отказ stale Acquire. Static PK3 census нашёл один native-token site в SetLookAnims/look.gsc:521, вызываемый из lookAtTarget:210 внутри while с wait. Это не init-only proof и не dynamic calls/tick profile. Частота, общая стоимость и приоритет production изменения ещё не установлены, automatic metadata accept не внедряется.
 
 **Принятый результат E0026**
 
@@ -55,13 +65,15 @@ Control и candidate benchmark прошли по 6 процессов, резу�
 
 **Следующий точный шаг**
 
-Перед следующим этапом проверить E0026 source/archive receipt в outputs и восстановить упаковку при отсутствии. Затем NGR-0204 — actual consumer/cost map follow-up Acquire/import после metadata-only Look и отдельный identity/lease/revision/closure/generation/lifetime proof applicability существующего ActorXAnimAcceptMetadata. Частота и цена reconciliation требуют фактических данных, automatic certificate accept не внедрён. Campaign/player lifecycle и отсутствующий r236 pose script остаются отдельными blockers. [Принятые границы](evidence/iteration-0024/production-look-boundaries.md) · [Задачи](TASKS.md)
+Автоматизация PAUSED, нового исследовательского этапа не запускать. Root выполняет post-commit source publication, E0027 archive и remote download delivery, authoritative результат — local outputs ZIP/JSON и download receipt. После явного возобновления первым действием проверить актуальную published/source вершину, E0027 SOURCE_SHA/archive receipt и срок действия ссылки: доставка к тому моменту уже может быть завершена. Затем учитывать новое указание пользователя и cost/frequency uncertainty, не начинать автоматически NGR-0205. Campaign/player lifecycle и r236 pose blockers сохраняются. [Pause](evidence/iteration-0025/automation-pause.json) · [Задачи](TASKS.md)
 
 **Сборка и передача**
 
 Полная E0026 MSVC x86 сборка WolfSP/GAME/CGAME/UI PASS, src-tree `f0c1edaf5900c40a11e7094f2b9f03e78fa92554`. Обе actual copied Generic/Look .inc и emitted GAME dependencies соответствуют candidate. Qagamex86.dll — 3973120 B, SHA256 `85796330505060b88d7b7bf700f98a15ebe9b76fe0cdf5aec832cdc252a75bfb`. Все четыре module hashes/config/+set/manual checks закреплены в manifest. Полный активный тик не принят. [Build manifest](evidence/iteration-0024/build-manifest.json) · [Graph smoke](evidence/iteration-0024/graph-smoke.json)
 
-Пакет `CODPORT-SP-native-game-runtime-E0026-windows-x86.zip` создаётся после source publication с actual SOURCE_SHA, четырьмя module hashes и configuration. Source/archive receipt и действительный SHA будут в outputs JSON/report, неизвестный commit/archive hash здесь не задаётся. Original resources/OpenAL не включаются. Новый запуск сперва восстанавливает packaging при отсутствии receipt. [Воспроизведение и передача](evidence/iteration-0024/README.md)
+Свежая E0027 MSVC x86 сборка четырёх модулей PASS при том же f0c1 source, actual copied inputs и emitted GAME dependencies проверены. Qagamex86.dll —3973120 B, SHA256 `6f6faeed8dc07e5a1ff2e8ba48fc79ffdb7f5f1ebc16ba89ca49ad2558e02f22`. Experimental metadata wrapper в DLL отсутствует, прежняя E0026 runtime проверка того же source не выдаётся за новый gameplay run свежих binaries. `CODPORT-SP-native-game-runtime-E0027-windows-x86.zip` и JSON sidecar создаются root после publication с actual SOURCE_SHA, module hashes/config, без commercial resources/OpenAL. Действительные archive hash/remote URL сохраняются в outputs receipt, неизвестные здесь не задаются. [Fresh build](evidence/iteration-0025/build-manifest.json) · [Передача](evidence/iteration-0025/README.md)
+
+Пакет `CODPORT-SP-native-game-runtime-E0026-windows-x86.zip` проверен чтением receipt/ZIP. SourceSHA `2bd1c3f3ede2678336942ecbb159e3c69820be59`, SHA256 `410691d55f81f7b83d1603f946c546b805aef1dde59bb5ba1a82407b3676105b`, размер 3575914 B, 10 файлов. CRC/source manifest/четыре module hashes PASS, original resources/OpenAL отсутствуют, binary не запускался. Production source не меняется, но по новому запросу пользователя после measurement выполняется fresh E0027 compile и отдельный archive/remote download, этот прежний reference их не заменяет. [Archive verification](evidence/iteration-0025/prior-build-receipt.json) · [Build reference](evidence/iteration-0025/production-build-reference.json)
 
 Пакет `CODPORT-SP-native-game-runtime-E0023-windows-x86.zip` проверен после захвата mutex. SHA256 `25e8d7e4ad09c1bc62956fc3a334dddab9d3f12ea1892dee6051c4c62b58b1c5`, размер 3578404 байт, SourceSHA `01b285ac34c17784d1d95193b9196d63ff87a5ad`, 10 файлов. CRC, module hashes и source receipt PASS, packaging recovery не требуется. Original resources/OpenAL в пакет не входят. Для неизменённого E0024 source применима эта сборка, нового архива нет. [Проверка receipt](evidence/iteration-0022/prior-build-receipt.json) · [Build reference](evidence/iteration-0022/production-build-reference.json) · [Передача](HANDOFF.md)
 

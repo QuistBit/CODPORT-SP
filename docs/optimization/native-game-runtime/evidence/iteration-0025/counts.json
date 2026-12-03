@@ -1,0 +1,1462 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source_parent": "2bd1c3f3ede2678336942ecbb159e3c69820be59",
+  "production_src_tree": "f0c1edaf5900c40a11e7094f2b9f03e78fa92554",
+  "production_changed": false,
+  "production_speed_claim": false,
+  "driver_sha256": "ed3c18495d4dda84893bb232e28fde479f48c1a2be3538827713504f99c3cf65",
+  "validator_sha256": "68533ac68c9b96a0ad93daddbd6ccf617428caba0e969480fc5e7cda7f703451",
+  "queries": 128,
+  "pairs": 8,
+  "pilot_only": false,
+  "counted": true,
+  "environment": {
+    "os": "Windows-2025Server-10.0.26100-SP0",
+    "cpu": "Intel64 Family 15 Model 6 Stepping 1, GenuineIntel"
+  },
+  "binaries": {
+    "control": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\final-v2\\canonical\\control\\actor-look-metadata.exe",
+      "sha256": "9596da0170b1a6617ef22624f2a5ec4c0ff7e9f4e1ae32c3eee31623ae2510e2",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\final-v2\\canonical\\control\\actor-look-metadata-manifest.json",
+      "manifest_sha256": "e6c70c3ef6c480e864b0cb8e35bafb0908720567e6d47348949c8e94852e1f37",
+      "data": {
+        "schema": 1,
+        "experimental": false,
+        "reuse": false,
+        "timing": false,
+        "asan": false,
+        "configuration": "counted",
+        "role": "experimental-metadata-forwarding-wrapper",
+        "source_mode": "same-accepted-production",
+        "production_changed": false,
+        "command": [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+          "/nologo",
+          "/std:c11",
+          "/O2",
+          "/Ob2",
+          "/Oy-",
+          "/MT",
+          "/Gy",
+          "/fp:precise",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "/DCOD1_GSC_TEST_WIP=1",
+          "/Isrc/game",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\final-v2\\canonical\\control",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_look_metadata_test.c",
+          "/sourceDependencies",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\final-v2\\canonical\\control\\actor-look-metadata-includes.json",
+          "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\final-v2\\canonical\\control\\actor-look-metadata.exe",
+          "/DLP_PROPOSED=1",
+          "/DLM_EXPERIMENTAL=0",
+          "/link",
+          "/OPT:REF",
+          "/STACK:8388608"
+        ],
+        "compiler": {
+          "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+          "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+        },
+        "source_head": "2bd1c3f3ede2678336942ecbb159e3c69820be59",
+        "source_tree": "f0c1edaf5900c40a11e7094f2b9f03e78fa92554",
+        "production_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sources": [
+          {
+            "path": "tools\\tests\\actor_look_metadata_test.c",
+            "sha256": "c85b66ba907e4800cc91fdc52bb0c515af1d80215ab05280f9b418d3720fb41d"
+          },
+          {
+            "path": "tools\\tests\\run_actor_look_metadata_test.py",
+            "sha256": "68533ac68c9b96a0ad93daddbd6ccf617428caba0e969480fc5e7cda7f703451"
+          },
+          {
+            "path": "tools\\tests\\run_actor_look_candidate_test.py",
+            "sha256": "bbe1e493cd391905f390c0b1d35b9bc23571ab85c645c6ba92d9f7ac7fd6759e"
+          },
+          {
+            "path": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+            "sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11"
+          },
+          {
+            "path": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+            "sha256": "db480a7840bfd9a4b56dced282fee7669af297972adc488f809c078078e1be39"
+          },
+          {
+            "path": "src\\game\\gsc_host\\g_cod1_actor_xanim.inc",
+            "sha256": "911a57b797a91db8c642a14249d1bfc14b33e77eda8509bc3e49cfba21379f9a"
+          },
+          {
+            "path": "src\\game\\gsc_host\\g_cod1_actor_named_notify.inc",
+            "sha256": "be55794463a2da15a47e24bc17e0730f2c8ab0fbcc5114e42ee1dc651623b83b"
+          },
+          {
+            "path": "src\\qcommon\\cod1_xanim_instance.h",
+            "sha256": "49beebbef7f99e4e095781cf0ff4cce3e5f4458394758096f0df72e7702bc4d8"
+          },
+          {
+            "path": "src\\qcommon\\cod1_actor_unmounted_tree14_defs.h",
+            "sha256": "e45e248a39466744db492628132271af02716ae5fb3f6185d2556de728d7a2ba"
+          }
+        ],
+        "parent_manifest_sha256": "fa2701ce1ccbe6666770247ee48e37a966cbee5e708f1c4ae9f7895678003df2",
+        "parent_manifest_role": "intermediate actual-source E0026 before metadata observations and wrapper; final inputs below",
+        "fragments": [
+          {
+            "path": "actor_eye_functions.inc",
+            "sha256": "bc3e5f44573edeca767d42dadafae7d7db60c05003c1666e51738cfb48b6b84f"
+          },
+          {
+            "path": "actor_eye_goals.inc",
+            "sha256": "ecedd16117eb2b20dd73240f07e0309dd98623a6a2572082bc754a193789a63d"
+          },
+          {
+            "path": "actor_eye_layout.inc",
+            "sha256": "cfb52023f03d3c8c90eaae3d96be439692bf69ac027deb8bbf5b6064c5110c2c"
+          },
+          {
+            "path": "actor_eye_world.inc",
+            "sha256": "4899bc435e689990ca9e2ee842182d7c225a04f33e96e41153079c4081c7f1ea"
+          },
+          {
+            "path": "actor_float_core.inc",
+            "sha256": "7959c3aead9963dfabe61f7d20c42d3a746e95cbb29a190a2925d9a9447a783b"
+          },
+          {
+            "path": "actor_float_layout.inc",
+            "sha256": "83c4a67acabb280c5a25859827cea70273f275f092e09adcd188302c15946389"
+          },
+          {
+            "path": "actor_float_query.inc",
+            "sha256": "6954548ef532b69f9af84770b57cb1a15d06b3d427c0b9303e4bed0f98e73363"
+          },
+          {
+            "path": "look_build.inc",
+            "sha256": "88f819df4420ce48708f29644035c0b7ee75d581a1d31617d98aba3589ba471d"
+          },
+          {
+            "path": "look_candidate_body.inc",
+            "sha256": "a2060dca523d49e12061f59f162a79176ced012ac6b75fed17aa6d27da36274b"
+          },
+          {
+            "path": "look_candidate_build.inc",
+            "sha256": "3fd688de44315d8c7e4d4ce0ee100d9aabe81d2ae2bf3063365c16941c7ae289"
+          },
+          {
+            "path": "look_functions.inc",
+            "sha256": "9cd9e587fc25512828bc778cea943cd6a04428a7771a1b846f511a4024a6b378"
+          },
+          {
+            "path": "look_metadata_parent.inc",
+            "sha256": "ef5d0aae24bacb623709ab614555fdc8fd06cf492a38bd02cf5877a81d378b5d"
+          },
+          {
+            "path": "look_setanim_fixture.inc",
+            "sha256": "5a8369e9ddbc0fdc69f8446b5d776f75ae83d248bf58b88d266b66bb9c2a74c6"
+          },
+          {
+            "path": "metadata_notify.inc",
+            "sha256": "f1858066a75ca703e73cc3b83b80e6665a745e432167f2585daa3d10aa0b71f7"
+          },
+          {
+            "path": "metadata_retire.inc",
+            "sha256": "1b71290a173d969c3309458a02b8a5c0db16201fb18a6366fb362e1a3ca6fb01"
+          },
+          {
+            "path": "setanim_ActorDismountTrees.inc",
+            "sha256": "abf8bbf51df0f0daa763d26a5de2d6635f2c66df7bbd5e8dbda1c7b103292524"
+          },
+          {
+            "path": "setanim_ActorGenericActiveAssets.inc",
+            "sha256": "19f3169ba16333696281aec5c9c8d38025da8d0fd2ab6c200bb2005c726e0715"
+          },
+          {
+            "path": "setanim_ActorGenericBinding.inc",
+            "sha256": "cf2db7df6ba377f4044046e44ce4038124b2f49ee0d3240403490471db480fd1"
+          },
+          {
+            "path": "setanim_ActorGenericBuild.inc",
+            "sha256": "b7dff458666629532d7a8b4685fab91b1c4d69867541993cab21c6eab8ef88aa"
+          },
+          {
+            "path": "setanim_ActorGenericDt.inc",
+            "sha256": "c1c07e605b9b9f3558b8558fc80e398af939b30667845e7807ecc333c6973999"
+          },
+          {
+            "path": "setanim_ActorGenericFresh.inc",
+            "sha256": "5523c673fb66d77478a3cfef00a9d0037f69f9015abbb84a670f44ad959d9f0c"
+          },
+          {
+            "path": "setanim_ActorGenericInvoke.inc",
+            "sha256": "7bfd3aeee0d62f0d910a6264ea764a33d9f8cbca286f2d3a4e99a7598ab5fbc2"
+          },
+          {
+            "path": "setanim_ActorGenericMGMap.inc",
+            "sha256": "048e8e443726fedb163b94c9b95754b1da29b7487e5dab29d45087bed2115ac9"
+          },
+          {
+            "path": "setanim_ActorGenericMutate.inc",
+            "sha256": "51144affeb843e940919314dec26178242700906aff3f8b699a9d25dab442bed"
+          },
+          {
+            "path": "setanim_ActorGenericOrdinal.inc",
+            "sha256": "064a20638208d11203cd9ab18e2237c096017a295f51fd26ddcd3edc9316334e"
+          },
+          {
+            "path": "setanim_ActorGenericPrivate.inc",
+            "sha256": "f8041e39559983dc790bfc1cab44a1321975e58d5175f1a4023106320ace8f6c"
+          },
+          {
+            "path": "setanim_ActorGenericReset.inc",
+            "sha256": "bedf1da5f474ee90b97eab44391ba710b933ee39a9b0c63445a977ab44a2f0ae"
+          },
+          {
+            "path": "setanim_ActorGenericShuffleIndex.inc",
+            "sha256": "cc21ae5892906fd3da2cd314b4840ba7b65c618f95956ec001fdc4bbd69cd02c"
+          },
+          {
+            "path": "setanim_ActorGenericTransaction.inc",
+            "sha256": "f8947ea839aa86d6032fb2c9bb6b559e8fe305c97a645b35f85d5fd5db7ef18a"
+          },
+          {
+            "path": "setanim_ActorGenericTransactionCore.inc",
+            "sha256": "1d7ed3141d954a9457c16290b7238f158261a4d27ef59d6fb134bde3fdbce475"
+          },
+          {
+            "path": "setanim_ActorIndependentIdleLook.inc",
+            "sha256": "60a7b0eb3cbc34b764bb9bb15a64208023d7d53a8029a3d0990d71aeef71c5fe"
+          },
+          {
+            "path": "setanim_ActorIndependentNamedKnob.inc",
+            "sha256": "c5c0cc1fb5ad4ff19054c57bf14b7efae02bf61da73f994cf9d642dab1d2c4a0"
+          },
+          {
+            "path": "setanim_ActorIndependentNamedSet.inc",
+            "sha256": "8589e12704f300fb1241eba63e4d278275b18a7bdee05a079f256cdebe19b8ce"
+          },
+          {
+            "path": "setanim_ActorLocomotionClosure.inc",
+            "sha256": "f5677554efa7694072f289f7b9191a3ad95245a9d1551bc79098bc1906e5dff1"
+          },
+          {
+            "path": "setanim_ActorLocomotionClosureView.inc",
+            "sha256": "3528600ad46421f3c978e4175b3de5abb278ebe0a3f30abb37f7e951930b5e3c"
+          },
+          {
+            "path": "setanim_ActorLocomotionCommandClosure.inc",
+            "sha256": "67d19fe1b3bec867cfdb0053fe0d8e440c6b1736b014c6cbbcdb0b9e593f0d80"
+          },
+          {
+            "path": "setanim_ActorLocomotionFourInactive.inc",
+            "sha256": "460a44c43c0956608c595038ebe0f4e4ba2ae27683025f57b41b9428204d1924"
+          },
+          {
+            "path": "setanim_ActorLocomotionMutate.inc",
+            "sha256": "87052b162df4cc7e765051052ad135b8ab772fa7153c67a410f9ef0624506718"
+          },
+          {
+            "path": "setanim_ActorSpecializedSetCanStage.inc",
+            "sha256": "ce0a407b640f30055d84908e2093139d6dee076e5fdfd105bec09e9019b99eb1"
+          },
+          {
+            "path": "setanim_ActorSpecializedSetCurrent.inc",
+            "sha256": "56ae5c594e79cf94a458bf435502f1104ed95184f24386bb77abbfd74e7fd7ac"
+          },
+          {
+            "path": "setanim_ActorXAnimFinishSpecialized.inc",
+            "sha256": "a9718beeb6e7b339b5ace6cd793fe706de23b5694734b6d02c7a75b6aca74b0d"
+          },
+          {
+            "path": "setanim_ActorXAnimStageSpecializedSet.inc",
+            "sha256": "d56f0698c403eb82525d7ed02adb636d852406ed23606e54e8c1cfd47e520a53"
+          },
+          {
+            "path": "setanim_layout.inc",
+            "sha256": "e6ebac99b1d6b5cfe675f0961a49ebc6cfd53f8342fd7059537333b1ea63ffd4"
+          },
+          {
+            "path": "setanim_named.inc",
+            "sha256": "2057050865db225dd93c8388f1302d74df9ced3b6de3c865c4a92066041a49ea"
+          },
+          {
+            "path": "setanim_names.inc",
+            "sha256": "0f14f7e844ddd2b60571859c4bd336610d0313886dc2ff31d521c752c0620556"
+          },
+          {
+            "path": "setanim_profile_build.inc",
+            "sha256": "34f7d80ea506d654b27a928ad03ad184e9fd59dfc1b35f455f1ab31da2088ca3"
+          },
+          {
+            "path": "setanim_xanim.inc",
+            "sha256": "8f19b7fe2983550ba8c49e9647f7d14d151f638ea7fee3ac5f895b61ab962d5f"
+          }
+        ],
+        "parent_observer_edits": [
+          [
+            "int LCCaseMain(int argc,char**argv){",
+            "int LMParentMain(int argc,char**argv){"
+          ],
+          [
+            "if(lookCallback==lookInject){lookFired=1;",
+            "LMCallback(actor,lookCallback);if(lookCallback==lookInject){lookFired=1;"
+          ]
+        ],
+        "parent_reverse_sha256": "036bfa366f01baa5a69db934a449007de69bd28b4fb1e163b3df0dc6630a9679",
+        "parent_generated_source_sha256": "a2060dca523d49e12061f59f162a79176ced012ac6b75fed17aa6d27da36274b",
+        "parent_exact_reverse": true,
+        "acquire_observer": {
+          "before": "static C1ActorXAnim *SAOriginalAcquire(const C1GARecord *record) {\n    C1ActorXAnim *owner;\n    c1XAnimTxn_t tx;\n    unsigned i,name=0;\n    int closureBaseValid,commandBaseValid;\n    if (!cod1NativeAnimEnabled || !record || !record->used || !record->notify ||\n        !record->nodes || record->lease.actorIndex >= COD1_ACTOR_CAPACITY ||\n        cod1GenericTopology.count != C1GA_COUNT) return NULL;\n    /* Readers can hold a shallow header across a callback. A private edit\n     * may carry the same lease and revision, but owns different storage. */\n    {\n        const C1GARecord *published=cod1GenericActors+record->lease.actorIndex;\n        if (record!=published && memcmp(record,published,sizeof(*record))) return NULL;\n        record=published;\n    }\n    owner = cod1ActorXAnim + record->lease.actorIndex;\n    if (owner->identity != record->notify->ownerIdentity ||\n        memcmp(&owner->lease,&record->lease,sizeof(owner->lease))) {\n        ActorXAnimRetire(record->lease.actorIndex);\n        if (!C1XAnimInit(&owner->tree,cod1GenericDefinitions,&cod1GenericTopology)) return NULL;\n        owner->identity = record->notify->ownerIdentity;\n        owner->lease = record->lease;\n    }\n    if (owner->importChecked && owner->importedRevision == record->revision) return owner;\n    /* ActorGenericLoad validated the immutable topology before publishing\n     * this catalog. Reconcile the replaceable cells, including absent\n     * ordinals and their pending receipts, in the single import pass. */\n    closureBaseValid=1;\n    commandBaseValid=record->names && record->notify->nameCount<=C1GA_COUNT;\n    if (!C1XAnimStart(&tx,&owner->tree)) return NULL;\n    for (i=0;i<C1GA_COUNT;i++) {\n        const c1atl14Node_t *node = record->nodes+i;\n        const c1afl14State_t *flag = record->notify->flags+i;\n        const c1XAnimRow_t *old = C1XAnimRead(&tx,i);\n        c1XAnimRow_t *row;\n        if (closureBaseValid && (record->notify->pending[i] || !C1XAnimValidClock(node))) closureBaseValid=0;\n        if(commandBaseValid) {\n            int has=name<record->notify->nameCount && record->names[name].ordinal==i;\n            if(has && (!record->names[name].text[0] ||\n                       !memchr(record->names[name].text,0,sizeof(record->names[name].text)))) commandBaseValid=0;\n            if(has!=!!flag->token || has!=!!record->notify->generation[i] ||\n               (!has && record->notify->pendingTick[i])) commandBaseValid=0;\n            if(has) ++name;\n        }\n        if (!old && !node->currentWeight && !node->goalWeight && !flag->token) continue;\n        if (old && !memcmp(&old->server,node,sizeof(*node)) &&\n            !memcmp(&old->flag,flag,sizeof(*flag)) &&\n            old->registrationGeneration==record->notify->generation[i]) continue;\n        row = C1XAnimEnsure(&tx,i,C1XANIM_SERVER,C1XANIM_ZERO_ANCESTORS);\n        if (!row) goto failed;\n        row->server = *node;\n        row->flag = *flag;\n        row->registrationGeneration = record->notify->generation[i];\n    }\n    /* Installing a child materializes ancestors and rewires siblings. Take\n     * their exact input clocks too, including numerically dormant ancestors. */\n    for (i=0;i<tx.count;i++) {\n        c1XAnimChange_t *edit=tx.changes+i;\n        unsigned n=edit->ordinal;\n        edit->row.server=record->nodes[n];\n        edit->row.flag=record->notify->flags[n];\n        edit->row.registrationGeneration=record->notify->generation[n];\n    }\n    if (!C1XAnimCommit(&tx)) goto failed;\n    owner->importedRevision = record->revision;\n    owner->importChecked=1;\n    owner->closureBaseValid=closureBaseValid;\n    owner->commandBaseValid=commandBaseValid && name==record->notify->nameCount;\n    return owner;\nfailed:\n    C1XAnimDiscard(&tx);\n    return NULL;\n}\n",
+          "after": "static C1ActorXAnim *SAOriginalAcquire(const C1GARecord *record) {LMCOUNT(acquires,1);\n    C1ActorXAnim *owner;\n    c1XAnimTxn_t tx;\n    unsigned i,name=0;\n    int closureBaseValid,commandBaseValid;\n    if (!cod1NativeAnimEnabled || !record || !record->used || !record->notify ||\n        !record->nodes || record->lease.actorIndex >= COD1_ACTOR_CAPACITY ||\n        cod1GenericTopology.count != C1GA_COUNT) return NULL;\n    /* Readers can hold a shallow header across a callback. A private edit\n     * may carry the same lease and revision, but owns different storage. */\n    {\n        const C1GARecord *published=cod1GenericActors+record->lease.actorIndex;\n        if (record!=published && memcmp(record,published,sizeof(*record))) return NULL;\n        record=published;\n    }\n    owner = cod1ActorXAnim + record->lease.actorIndex;\n    if (owner->identity != record->notify->ownerIdentity ||\n        memcmp(&owner->lease,&record->lease,sizeof(owner->lease))) {\n        ActorXAnimRetire(record->lease.actorIndex);\n        if (!C1XAnimInit(&owner->tree,cod1GenericDefinitions,&cod1GenericTopology)) return NULL;\n        owner->identity = record->notify->ownerIdentity;\n        owner->lease = record->lease;\n    }\n    if (owner->importChecked && owner->importedRevision == record->revision) return owner;\n    /* ActorGenericLoad validated the immutable topology before publishing\n     * this catalog. Reconcile the replaceable cells, including absent\n     * ordinals and their pending receipts, in the single import pass. */\n    closureBaseValid=1;\n    commandBaseValid=record->names && record->notify->nameCount<=C1GA_COUNT;\n    if (!C1XAnimStart(&tx,&owner->tree)) return NULL;\n    LMCOUNT(attempts,1);for (i=0;i<C1GA_COUNT;i++) {LMCOUNT(rows,1);\n        const c1atl14Node_t *node = record->nodes+i;\n        const c1afl14State_t *flag = record->notify->flags+i;\n        const c1XAnimRow_t *old = C1XAnimRead(&tx,i);\n        c1XAnimRow_t *row;\n        if (closureBaseValid && (record->notify->pending[i] || !C1XAnimValidClock(node))) closureBaseValid=0;\n        if(commandBaseValid) {\n            int has=name<record->notify->nameCount && record->names[name].ordinal==i;\n            if(has && (!record->names[name].text[0] ||\n                       !memchr(record->names[name].text,0,sizeof(record->names[name].text)))) commandBaseValid=0;\n            if(has!=!!flag->token || has!=!!record->notify->generation[i] ||\n               (!has && record->notify->pendingTick[i])) commandBaseValid=0;\n            if(has) ++name;\n        }\n        if (!old && !node->currentWeight && !node->goalWeight && !flag->token) continue;\n        if (old && !memcmp(&old->server,node,sizeof(*node)) &&\n            !memcmp(&old->flag,flag,sizeof(*flag)) &&\n            old->registrationGeneration==record->notify->generation[i]) continue;\n        row = C1XAnimEnsure(&tx,i,C1XANIM_SERVER,C1XANIM_ZERO_ANCESTORS);\n        if (!row) goto failed;\n        row->server = *node;\n        row->flag = *flag;\n        row->registrationGeneration = record->notify->generation[i];\n    }\n    /* Installing a child materializes ancestors and rewires siblings. Take\n     * their exact input clocks too, including numerically dormant ancestors. */\n    for (i=0;i<tx.count;i++) {\n        c1XAnimChange_t *edit=tx.changes+i;\n        unsigned n=edit->ordinal;\n        edit->row.server=record->nodes[n];\n        edit->row.flag=record->notify->flags[n];\n        edit->row.registrationGeneration=record->notify->generation[n];\n    }\n    if (!C1XAnimCommit(&tx)) goto failed;\n    owner->importedRevision = record->revision;\n    owner->importChecked=1;\n    owner->closureBaseValid=closureBaseValid;\n    owner->commandBaseValid=commandBaseValid && name==record->notify->nameCount;\n    return owner;\nfailed:\n    C1XAnimDiscard(&tx);\n    return NULL;\n}\n",
+          "whole_before_normalized_sha256": "a0a02078cb1aa7fd1a812056a63ff19d409a0c79bd008a647f26ccf42e484c27",
+          "whole_after_raw_sha256": "8f19b7fe2983550ba8c49e9647f7d14d151f638ea7fee3ac5f895b61ab962d5f",
+          "exact_reverse": true
+        },
+        "actual_notify_sha256": "006ca2e1fd874f460d5110967e775808e309cfb0581255fc6cbd2f9bcc808684",
+        "actual_retire_sha256": "dd5597f5a686c925c4f39928d9198098206215f90136bedfcf45ad6136661d63",
+        "scope": "same E15 authority leaves; original42 bank decoding and actual NotifyDrain; wrapper feasibility only, no production callsite, no full outer LookInvoke/VM/Session/campaign/tick",
+        "counter_scope": "explicit interposed memcpy requests in inherited Core/kernel and actual Acquire; valid hot import visits2078 rows and C1XAnimValidClock inspects six scalars via four-byte C1ATL14_Finite memcpy per row; struct assignments/assembly stores/physical traffic and CPU attribution excluded",
+        "measurement": "wholechild setup/original48resources/Core/per-operationAcquire/checksum/full32dense+sparseoracle/cleanup; control no per-operation certificate capture; experimental pays all capture/postvalidation/helper costs",
+        "build_id": "2861be364ed96184e75143b693f330f7a1b28d9231d3ff6ae6dc9c5186d3c16d"
+      }
+    },
+    "experiment": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\final-v2\\canonical\\experiment\\actor-look-metadata.exe",
+      "sha256": "e375cd623fc57cd1df658cbbf4211251a7fd0a6ef1f97f84801b31fd5cd1a090",
+      "manifest": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\final-v2\\canonical\\experiment\\actor-look-metadata-manifest.json",
+      "manifest_sha256": "fe7f66dea21521fcbb827c620b17624760858503ba684596e338d67baa77f144",
+      "data": {
+        "schema": 1,
+        "experimental": true,
+        "reuse": true,
+        "timing": false,
+        "asan": false,
+        "configuration": "counted",
+        "role": "experimental-metadata-forwarding-wrapper",
+        "source_mode": "same-accepted-production",
+        "production_changed": false,
+        "command": [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+          "/nologo",
+          "/std:c11",
+          "/O2",
+          "/Ob2",
+          "/Oy-",
+          "/MT",
+          "/Gy",
+          "/fp:precise",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "/DCOD1_GSC_TEST_WIP=1",
+          "/Isrc/game",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\final-v2\\canonical\\experiment",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_look_metadata_test.c",
+          "/sourceDependencies",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\final-v2\\canonical\\experiment\\actor-look-metadata-includes.json",
+          "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\final-v2\\canonical\\experiment\\actor-look-metadata.exe",
+          "/DLP_PROPOSED=1",
+          "/DLM_EXPERIMENTAL=1",
+          "/link",
+          "/OPT:REF",
+          "/STACK:8388608"
+        ],
+        "compiler": {
+          "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+          "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+        },
+        "source_head": "2bd1c3f3ede2678336942ecbb159e3c69820be59",
+        "source_tree": "f0c1edaf5900c40a11e7094f2b9f03e78fa92554",
+        "production_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sources": [
+          {
+            "path": "tools\\tests\\actor_look_metadata_test.c",
+            "sha256": "c85b66ba907e4800cc91fdc52bb0c515af1d80215ab05280f9b418d3720fb41d"
+          },
+          {
+            "path": "tools\\tests\\run_actor_look_metadata_test.py",
+            "sha256": "68533ac68c9b96a0ad93daddbd6ccf617428caba0e969480fc5e7cda7f703451"
+          },
+          {
+            "path": "tools\\tests\\run_actor_look_candidate_test.py",
+            "sha256": "bbe1e493cd391905f390c0b1d35b9bc23571ab85c645c6ba92d9f7ac7fd6759e"
+          },
+          {
+            "path": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+            "sha256": "3a4c2f35c353cda3442d9eaae3033ec4bce593840d06a58faffa12e4e7bdae11"
+          },
+          {
+            "path": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+            "sha256": "db480a7840bfd9a4b56dced282fee7669af297972adc488f809c078078e1be39"
+          },
+          {
+            "path": "src\\game\\gsc_host\\g_cod1_actor_xanim.inc",
+            "sha256": "911a57b797a91db8c642a14249d1bfc14b33e77eda8509bc3e49cfba21379f9a"
+          },
+          {
+            "path": "src\\game\\gsc_host\\g_cod1_actor_named_notify.inc",
+            "sha256": "be55794463a2da15a47e24bc17e0730f2c8ab0fbcc5114e42ee1dc651623b83b"
+          },
+          {
+            "path": "src\\qcommon\\cod1_xanim_instance.h",
+            "sha256": "49beebbef7f99e4e095781cf0ff4cce3e5f4458394758096f0df72e7702bc4d8"
+          },
+          {
+            "path": "src\\qcommon\\cod1_actor_unmounted_tree14_defs.h",
+            "sha256": "e45e248a39466744db492628132271af02716ae5fb3f6185d2556de728d7a2ba"
+          }
+        ],
+        "parent_manifest_sha256": "86d3e3a7e022c053741a220a5bf694c5e9bb4806b27ebf1f4641851c118e64b6",
+        "parent_manifest_role": "intermediate actual-source E0026 before metadata observations and wrapper; final inputs below",
+        "fragments": [
+          {
+            "path": "actor_eye_functions.inc",
+            "sha256": "bc3e5f44573edeca767d42dadafae7d7db60c05003c1666e51738cfb48b6b84f"
+          },
+          {
+            "path": "actor_eye_goals.inc",
+            "sha256": "ecedd16117eb2b20dd73240f07e0309dd98623a6a2572082bc754a193789a63d"
+          },
+          {
+            "path": "actor_eye_layout.inc",
+            "sha256": "cfb52023f03d3c8c90eaae3d96be439692bf69ac027deb8bbf5b6064c5110c2c"
+          },
+          {
+            "path": "actor_eye_world.inc",
+            "sha256": "4899bc435e689990ca9e2ee842182d7c225a04f33e96e41153079c4081c7f1ea"
+          },
+          {
+            "path": "actor_float_core.inc",
+            "sha256": "7959c3aead9963dfabe61f7d20c42d3a746e95cbb29a190a2925d9a9447a783b"
+          },
+          {
+            "path": "actor_float_layout.inc",
+            "sha256": "83c4a67acabb280c5a25859827cea70273f275f092e09adcd188302c15946389"
+          },
+          {
+            "path": "actor_float_query.inc",
+            "sha256": "6954548ef532b69f9af84770b57cb1a15d06b3d427c0b9303e4bed0f98e73363"
+          },
+          {
+            "path": "look_build.inc",
+            "sha256": "1e507212d9db48490ed653efbc8035bd3b694ba2b0a1e411364f620dac051e1e"
+          },
+          {
+            "path": "look_candidate_body.inc",
+            "sha256": "a2060dca523d49e12061f59f162a79176ced012ac6b75fed17aa6d27da36274b"
+          },
+          {
+            "path": "look_candidate_build.inc",
+            "sha256": "67c267af307ce4ef63152850c9f9cf5d0630b69fbdd52f59fcc9d9eb8aee8698"
+          },
+          {
+            "path": "look_functions.inc",
+            "sha256": "9cd9e587fc25512828bc778cea943cd6a04428a7771a1b846f511a4024a6b378"
+          },
+          {
+            "path": "look_metadata_parent.inc",
+            "sha256": "ef5d0aae24bacb623709ab614555fdc8fd06cf492a38bd02cf5877a81d378b5d"
+          },
+          {
+            "path": "look_setanim_fixture.inc",
+            "sha256": "5a8369e9ddbc0fdc69f8446b5d776f75ae83d248bf58b88d266b66bb9c2a74c6"
+          },
+          {
+            "path": "metadata_notify.inc",
+            "sha256": "f1858066a75ca703e73cc3b83b80e6665a745e432167f2585daa3d10aa0b71f7"
+          },
+          {
+            "path": "metadata_retire.inc",
+            "sha256": "1b71290a173d969c3309458a02b8a5c0db16201fb18a6366fb362e1a3ca6fb01"
+          },
+          {
+            "path": "setanim_ActorDismountTrees.inc",
+            "sha256": "abf8bbf51df0f0daa763d26a5de2d6635f2c66df7bbd5e8dbda1c7b103292524"
+          },
+          {
+            "path": "setanim_ActorGenericActiveAssets.inc",
+            "sha256": "19f3169ba16333696281aec5c9c8d38025da8d0fd2ab6c200bb2005c726e0715"
+          },
+          {
+            "path": "setanim_ActorGenericBinding.inc",
+            "sha256": "cf2db7df6ba377f4044046e44ce4038124b2f49ee0d3240403490471db480fd1"
+          },
+          {
+            "path": "setanim_ActorGenericBuild.inc",
+            "sha256": "b7dff458666629532d7a8b4685fab91b1c4d69867541993cab21c6eab8ef88aa"
+          },
+          {
+            "path": "setanim_ActorGenericDt.inc",
+            "sha256": "c1c07e605b9b9f3558b8558fc80e398af939b30667845e7807ecc333c6973999"
+          },
+          {
+            "path": "setanim_ActorGenericFresh.inc",
+            "sha256": "5523c673fb66d77478a3cfef00a9d0037f69f9015abbb84a670f44ad959d9f0c"
+          },
+          {
+            "path": "setanim_ActorGenericInvoke.inc",
+            "sha256": "7bfd3aeee0d62f0d910a6264ea764a33d9f8cbca286f2d3a4e99a7598ab5fbc2"
+          },
+          {
+            "path": "setanim_ActorGenericMGMap.inc",
+            "sha256": "048e8e443726fedb163b94c9b95754b1da29b7487e5dab29d45087bed2115ac9"
+          },
+          {
+            "path": "setanim_ActorGenericMutate.inc",
+            "sha256": "51144affeb843e940919314dec26178242700906aff3f8b699a9d25dab442bed"
+          },
+          {
+            "path": "setanim_ActorGenericOrdinal.inc",
+            "sha256": "064a20638208d11203cd9ab18e2237c096017a295f51fd26ddcd3edc9316334e"
+          },
+          {
+            "path": "setanim_ActorGenericPrivate.inc",
+            "sha256": "f8041e39559983dc790bfc1cab44a1321975e58d5175f1a4023106320ace8f6c"
+          },
+          {
+            "path": "setanim_ActorGenericReset.inc",
+            "sha256": "bedf1da5f474ee90b97eab44391ba710b933ee39a9b0c63445a977ab44a2f0ae"
+          },
+          {
+            "path": "setanim_ActorGenericShuffleIndex.inc",
+            "sha256": "cc21ae5892906fd3da2cd314b4840ba7b65c618f95956ec001fdc4bbd69cd02c"
+          },
+          {
+            "path": "setanim_ActorGenericTransaction.inc",
+            "sha256": "f8947ea839aa86d6032fb2c9bb6b559e8fe305c97a645b35f85d5fd5db7ef18a"
+          },
+          {
+            "path": "setanim_ActorGenericTransactionCore.inc",
+            "sha256": "1d7ed3141d954a9457c16290b7238f158261a4d27ef59d6fb134bde3fdbce475"
+          },
+          {
+            "path": "setanim_ActorIndependentIdleLook.inc",
+            "sha256": "60a7b0eb3cbc34b764bb9bb15a64208023d7d53a8029a3d0990d71aeef71c5fe"
+          },
+          {
+            "path": "setanim_ActorIndependentNamedKnob.inc",
+            "sha256": "c5c0cc1fb5ad4ff19054c57bf14b7efae02bf61da73f994cf9d642dab1d2c4a0"
+          },
+          {
+            "path": "setanim_ActorIndependentNamedSet.inc",
+            "sha256": "8589e12704f300fb1241eba63e4d278275b18a7bdee05a079f256cdebe19b8ce"
+          },
+          {
+            "path": "setanim_ActorLocomotionClosure.inc",
+            "sha256": "f5677554efa7694072f289f7b9191a3ad95245a9d1551bc79098bc1906e5dff1"
+          },
+          {
+            "path": "setanim_ActorLocomotionClosureView.inc",
+            "sha256": "3528600ad46421f3c978e4175b3de5abb278ebe0a3f30abb37f7e951930b5e3c"
+          },
+          {
+            "path": "setanim_ActorLocomotionCommandClosure.inc",
+            "sha256": "67d19fe1b3bec867cfdb0053fe0d8e440c6b1736b014c6cbbcdb0b9e593f0d80"
+          },
+          {
+            "path": "setanim_ActorLocomotionFourInactive.inc",
+            "sha256": "460a44c43c0956608c595038ebe0f4e4ba2ae27683025f57b41b9428204d1924"
+          },
+          {
+            "path": "setanim_ActorLocomotionMutate.inc",
+            "sha256": "87052b162df4cc7e765051052ad135b8ab772fa7153c67a410f9ef0624506718"
+          },
+          {
+            "path": "setanim_ActorSpecializedSetCanStage.inc",
+            "sha256": "ce0a407b640f30055d84908e2093139d6dee076e5fdfd105bec09e9019b99eb1"
+          },
+          {
+            "path": "setanim_ActorSpecializedSetCurrent.inc",
+            "sha256": "56ae5c594e79cf94a458bf435502f1104ed95184f24386bb77abbfd74e7fd7ac"
+          },
+          {
+            "path": "setanim_ActorXAnimFinishSpecialized.inc",
+            "sha256": "a9718beeb6e7b339b5ace6cd793fe706de23b5694734b6d02c7a75b6aca74b0d"
+          },
+          {
+            "path": "setanim_ActorXAnimStageSpecializedSet.inc",
+            "sha256": "d56f0698c403eb82525d7ed02adb636d852406ed23606e54e8c1cfd47e520a53"
+          },
+          {
+            "path": "setanim_layout.inc",
+            "sha256": "e6ebac99b1d6b5cfe675f0961a49ebc6cfd53f8342fd7059537333b1ea63ffd4"
+          },
+          {
+            "path": "setanim_named.inc",
+            "sha256": "2057050865db225dd93c8388f1302d74df9ced3b6de3c865c4a92066041a49ea"
+          },
+          {
+            "path": "setanim_names.inc",
+            "sha256": "0f14f7e844ddd2b60571859c4bd336610d0313886dc2ff31d521c752c0620556"
+          },
+          {
+            "path": "setanim_profile_build.inc",
+            "sha256": "9ad10d869968ba8101e573ad700445a2ee4e95727c51b46ade39041dda685571"
+          },
+          {
+            "path": "setanim_xanim.inc",
+            "sha256": "8f19b7fe2983550ba8c49e9647f7d14d151f638ea7fee3ac5f895b61ab962d5f"
+          }
+        ],
+        "parent_observer_edits": [
+          [
+            "int LCCaseMain(int argc,char**argv){",
+            "int LMParentMain(int argc,char**argv){"
+          ],
+          [
+            "if(lookCallback==lookInject){lookFired=1;",
+            "LMCallback(actor,lookCallback);if(lookCallback==lookInject){lookFired=1;"
+          ]
+        ],
+        "parent_reverse_sha256": "036bfa366f01baa5a69db934a449007de69bd28b4fb1e163b3df0dc6630a9679",
+        "parent_generated_source_sha256": "a2060dca523d49e12061f59f162a79176ced012ac6b75fed17aa6d27da36274b",
+        "parent_exact_reverse": true,
+        "acquire_observer": {
+          "before": "static C1ActorXAnim *SAOriginalAcquire(const C1GARecord *record) {\n    C1ActorXAnim *owner;\n    c1XAnimTxn_t tx;\n    unsigned i,name=0;\n    int closureBaseValid,commandBaseValid;\n    if (!cod1NativeAnimEnabled || !record || !record->used || !record->notify ||\n        !record->nodes || record->lease.actorIndex >= COD1_ACTOR_CAPACITY ||\n        cod1GenericTopology.count != C1GA_COUNT) return NULL;\n    /* Readers can hold a shallow header across a callback. A private edit\n     * may carry the same lease and revision, but owns different storage. */\n    {\n        const C1GARecord *published=cod1GenericActors+record->lease.actorIndex;\n        if (record!=published && memcmp(record,published,sizeof(*record))) return NULL;\n        record=published;\n    }\n    owner = cod1ActorXAnim + record->lease.actorIndex;\n    if (owner->identity != record->notify->ownerIdentity ||\n        memcmp(&owner->lease,&record->lease,sizeof(owner->lease))) {\n        ActorXAnimRetire(record->lease.actorIndex);\n        if (!C1XAnimInit(&owner->tree,cod1GenericDefinitions,&cod1GenericTopology)) return NULL;\n        owner->identity = record->notify->ownerIdentity;\n        owner->lease = record->lease;\n    }\n    if (owner->importChecked && owner->importedRevision == record->revision) return owner;\n    /* ActorGenericLoad validated the immutable topology before publishing\n     * this catalog. Reconcile the replaceable cells, including absent\n     * ordinals and their pending receipts, in the single import pass. */\n    closureBaseValid=1;\n    commandBaseValid=record->names && record->notify->nameCount<=C1GA_COUNT;\n    if (!C1XAnimStart(&tx,&owner->tree)) return NULL;\n    for (i=0;i<C1GA_COUNT;i++) {\n        const c1atl14Node_t *node = record->nodes+i;\n        const c1afl14State_t *flag = record->notify->flags+i;\n        const c1XAnimRow_t *old = C1XAnimRead(&tx,i);\n        c1XAnimRow_t *row;\n        if (closureBaseValid && (record->notify->pending[i] || !C1XAnimValidClock(node))) closureBaseValid=0;\n        if(commandBaseValid) {\n            int has=name<record->notify->nameCount && record->names[name].ordinal==i;\n            if(has && (!record->names[name].text[0] ||\n                       !memchr(record->names[name].text,0,sizeof(record->names[name].text)))) commandBaseValid=0;\n            if(has!=!!flag->token || has!=!!record->notify->generation[i] ||\n               (!has && record->notify->pendingTick[i])) commandBaseValid=0;\n            if(has) ++name;\n        }\n        if (!old && !node->currentWeight && !node->goalWeight && !flag->token) continue;\n        if (old && !memcmp(&old->server,node,sizeof(*node)) &&\n            !memcmp(&old->flag,flag,sizeof(*flag)) &&\n            old->registrationGeneration==record->notify->generation[i]) continue;\n        row = C1XAnimEnsure(&tx,i,C1XANIM_SERVER,C1XANIM_ZERO_ANCESTORS);\n        if (!row) goto failed;\n        row->server = *node;\n        row->flag = *flag;\n        row->registrationGeneration = record->notify->generation[i];\n    }\n    /* Installing a child materializes ancestors and rewires siblings. Take\n     * their exact input clocks too, including numerically dormant ancestors. */\n    for (i=0;i<tx.count;i++) {\n        c1XAnimChange_t *edit=tx.changes+i;\n        unsigned n=edit->ordinal;\n        edit->row.server=record->nodes[n];\n        edit->row.flag=record->notify->flags[n];\n        edit->row.registrationGeneration=record->notify->generation[n];\n    }\n    if (!C1XAnimCommit(&tx)) goto failed;\n    owner->importedRevision = record->revision;\n    owner->importChecked=1;\n    owner->closureBaseValid=closureBaseValid;\n    owner->commandBaseValid=commandBaseValid && name==record->notify->nameCount;\n    return owner;\nfailed:\n    C1XAnimDiscard(&tx);\n    return NULL;\n}\n",
+          "after": "static C1ActorXAnim *SAOriginalAcquire(const C1GARecord *record) {LMCOUNT(acquires,1);\n    C1ActorXAnim *owner;\n    c1XAnimTxn_t tx;\n    unsigned i,name=0;\n    int closureBaseValid,commandBaseValid;\n    if (!cod1NativeAnimEnabled || !record || !record->used || !record->notify ||\n        !record->nodes || record->lease.actorIndex >= COD1_ACTOR_CAPACITY ||\n        cod1GenericTopology.count != C1GA_COUNT) return NULL;\n    /* Readers can hold a shallow header across a callback. A private edit\n     * may carry the same lease and revision, but owns different storage. */\n    {\n        const C1GARecord *published=cod1GenericActors+record->lease.actorIndex;\n        if (record!=published && memcmp(record,published,sizeof(*record))) return NULL;\n        record=published;\n    }\n    owner = cod1ActorXAnim + record->lease.actorIndex;\n    if (owner->identity != record->notify->ownerIdentity ||\n        memcmp(&owner->lease,&record->lease,sizeof(owner->lease))) {\n        ActorXAnimRetire(record->lease.actorIndex);\n        if (!C1XAnimInit(&owner->tree,cod1GenericDefinitions,&cod1GenericTopology)) return NULL;\n        owner->identity = record->notify->ownerIdentity;\n        owner->lease = record->lease;\n    }\n    if (owner->importChecked && owner->importedRevision == record->revision) return owner;\n    /* ActorGenericLoad validated the immutable topology before publishing\n     * this catalog. Reconcile the replaceable cells, including absent\n     * ordinals and their pending receipts, in the single import pass. */\n    closureBaseValid=1;\n    commandBaseValid=record->names && record->notify->nameCount<=C1GA_COUNT;\n    if (!C1XAnimStart(&tx,&owner->tree)) return NULL;\n    LMCOUNT(attempts,1);for (i=0;i<C1GA_COUNT;i++) {LMCOUNT(rows,1);\n        const c1atl14Node_t *node = record->nodes+i;\n        const c1afl14State_t *flag = record->notify->flags+i;\n        const c1XAnimRow_t *old = C1XAnimRead(&tx,i);\n        c1XAnimRow_t *row;\n        if (closureBaseValid && (record->notify->pending[i] || !C1XAnimValidClock(node))) closureBaseValid=0;\n        if(commandBaseValid) {\n            int has=name<record->notify->nameCount && record->names[name].ordinal==i;\n            if(has && (!record->names[name].text[0] ||\n                       !memchr(record->names[name].text,0,sizeof(record->names[name].text)))) commandBaseValid=0;\n            if(has!=!!flag->token || has!=!!record->notify->generation[i] ||\n               (!has && record->notify->pendingTick[i])) commandBaseValid=0;\n            if(has) ++name;\n        }\n        if (!old && !node->currentWeight && !node->goalWeight && !flag->token) continue;\n        if (old && !memcmp(&old->server,node,sizeof(*node)) &&\n            !memcmp(&old->flag,flag,sizeof(*flag)) &&\n            old->registrationGeneration==record->notify->generation[i]) continue;\n        row = C1XAnimEnsure(&tx,i,C1XANIM_SERVER,C1XANIM_ZERO_ANCESTORS);\n        if (!row) goto failed;\n        row->server = *node;\n        row->flag = *flag;\n        row->registrationGeneration = record->notify->generation[i];\n    }\n    /* Installing a child materializes ancestors and rewires siblings. Take\n     * their exact input clocks too, including numerically dormant ancestors. */\n    for (i=0;i<tx.count;i++) {\n        c1XAnimChange_t *edit=tx.changes+i;\n        unsigned n=edit->ordinal;\n        edit->row.server=record->nodes[n];\n        edit->row.flag=record->notify->flags[n];\n        edit->row.registrationGeneration=record->notify->generation[n];\n    }\n    if (!C1XAnimCommit(&tx)) goto failed;\n    owner->importedRevision = record->revision;\n    owner->importChecked=1;\n    owner->closureBaseValid=closureBaseValid;\n    owner->commandBaseValid=commandBaseValid && name==record->notify->nameCount;\n    return owner;\nfailed:\n    C1XAnimDiscard(&tx);\n    return NULL;\n}\n",
+          "whole_before_normalized_sha256": "a0a02078cb1aa7fd1a812056a63ff19d409a0c79bd008a647f26ccf42e484c27",
+          "whole_after_raw_sha256": "8f19b7fe2983550ba8c49e9647f7d14d151f638ea7fee3ac5f895b61ab962d5f",
+          "exact_reverse": true
+        },
+        "actual_notify_sha256": "006ca2e1fd874f460d5110967e775808e309cfb0581255fc6cbd2f9bcc808684",
+        "actual_retire_sha256": "dd5597f5a686c925c4f39928d9198098206215f90136bedfcf45ad6136661d63",
+        "scope": "same E15 authority leaves; original42 bank decoding and actual NotifyDrain; wrapper feasibility only, no production callsite, no full outer LookInvoke/VM/Session/campaign/tick",
+        "counter_scope": "explicit interposed memcpy requests in inherited Core/kernel and actual Acquire; valid hot import visits2078 rows and C1XAnimValidClock inspects six scalars via four-byte C1ATL14_Finite memcpy per row; struct assignments/assembly stores/physical traffic and CPU attribution excluded",
+        "measurement": "wholechild setup/original48resources/Core/per-operationAcquire/checksum/full32dense+sparseoracle/cleanup; control no per-operation certificate capture; experimental pays all capture/postvalidation/helper costs",
+        "build_id": "31827120d52370d01e60419692ea4f69187da4b9b1d1c51adf9bb85deb0fabe4"
+      }
+    }
+  },
+  "runs": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\final-v2\\canonical\\control\\actor-look-metadata.exe",
+        "benchmark",
+        "128",
+        "1"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-jw2ay76f",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\counts",
+      "exit_code": 0,
+      "wall_seconds": 0.12817079992964864,
+      "user_cpu_seconds": 0.0625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.09375,
+      "peak_working_set_bytes": 16289792,
+      "peak_pagefile_bytes": 28479488,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\counts\\pair-01-1-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\counts\\pair-01-1-control.stderr.log",
+      "pair": 1,
+      "actors": 1,
+      "side": "control",
+      "queries": 128,
+      "validation": {
+        "result": {
+          "schema": 1,
+          "experimental": false,
+          "configuration": "counted",
+          "build_id": "2861be364ed96184e75143b693f330f7a1b28d9231d3ff6ae6dc9c5186d3c16d",
+          "queries": 128,
+          "actors": 1,
+          "accepted": 128,
+          "checksum": 142136573952,
+          "per_operation_acquire": true,
+          "ordinals": 2078
+        },
+        "counters": {
+          "allocations": 384,
+          "allocated_bytes": 2187264,
+          "frees": 384,
+          "copy_calls": 1598848,
+          "copy_bytes": 8663040,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 128,
+          "import_rows": 265984,
+          "dense_validation_calls": 128,
+          "dense_validation_rows": 265984,
+          "callbacks": 256,
+          "transactions": 128,
+          "accepted": 128,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "metadata": {
+          "acquires": 128,
+          "import_attempts": 128,
+          "import_rows": 265984,
+          "forwarded": 0
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\final-v2\\canonical\\experiment\\actor-look-metadata.exe",
+        "benchmark",
+        "128",
+        "1"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-jw2ay76f",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\counts",
+      "exit_code": 0,
+      "wall_seconds": 0.10201710008550435,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.09375,
+      "peak_working_set_bytes": 16293888,
+      "peak_pagefile_bytes": 28483584,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\counts\\pair-01-1-experiment.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\counts\\pair-01-1-experiment.stderr.log",
+      "pair": 1,
+      "actors": 1,
+      "side": "experiment",
+      "queries": 128,
+      "validation": {
+        "result": {
+          "schema": 1,
+          "experimental": true,
+          "configuration": "counted",
+          "build_id": "31827120d52370d01e60419692ea4f69187da4b9b1d1c51adf9bb85deb0fabe4",
+          "queries": 128,
+          "actors": 1,
+          "accepted": 128,
+          "checksum": 142136573952,
+          "per_operation_acquire": true,
+          "ordinals": 2078
+        },
+        "counters": {
+          "allocations": 384,
+          "allocated_bytes": 2187264,
+          "frees": 384,
+          "copy_calls": 2944,
+          "copy_bytes": 2279424,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 128,
+          "dense_validation_rows": 265984,
+          "callbacks": 256,
+          "transactions": 128,
+          "accepted": 128,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "metadata": {
+          "acquires": 128,
+          "import_attempts": 0,
+          "import_rows": 0,
+          "forwarded": 128
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\final-v2\\canonical\\control\\actor-look-metadata.exe",
+        "benchmark",
+        "128",
+        "32"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-jw2ay76f",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\counts",
+      "exit_code": 0,
+      "wall_seconds": 0.16272829996887594,
+      "user_cpu_seconds": 0.0625,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 0.140625,
+      "peak_working_set_bytes": 30625792,
+      "peak_pagefile_bytes": 36933632,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\counts\\pair-01-32-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\counts\\pair-01-32-control.stderr.log",
+      "pair": 1,
+      "actors": 32,
+      "side": "control",
+      "queries": 128,
+      "validation": {
+        "result": {
+          "schema": 1,
+          "experimental": false,
+          "configuration": "counted",
+          "build_id": "2861be364ed96184e75143b693f330f7a1b28d9231d3ff6ae6dc9c5186d3c16d",
+          "queries": 128,
+          "actors": 32,
+          "accepted": 128,
+          "checksum": 2345253470208,
+          "per_operation_acquire": true,
+          "ordinals": 2078
+        },
+        "counters": {
+          "allocations": 384,
+          "allocated_bytes": 2187264,
+          "frees": 384,
+          "copy_calls": 1598848,
+          "copy_bytes": 8663040,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 128,
+          "import_rows": 265984,
+          "dense_validation_calls": 128,
+          "dense_validation_rows": 265984,
+          "callbacks": 256,
+          "transactions": 128,
+          "accepted": 128,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "metadata": {
+          "acquires": 128,
+          "import_attempts": 128,
+          "import_rows": 265984,
+          "forwarded": 0
+        }
+      }
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\final-v2\\canonical\\experiment\\actor-look-metadata.exe",
+        "benchmark",
+        "128",
+        "32"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-jw2ay76f",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\counts",
+      "exit_code": 0,
+      "wall_seconds": 0.14930380007717758,
+      "user_cpu_seconds": 0.078125,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 0.140625,
+      "peak_working_set_bytes": 30482432,
+      "peak_pagefile_bytes": 36933632,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\counts\\pair-01-32-experiment.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\counts\\pair-01-32-experiment.stderr.log",
+      "pair": 1,
+      "actors": 32,
+      "side": "experiment",
+      "queries": 128,
+      "validation": {
+        "result": {
+          "schema": 1,
+          "experimental": true,
+          "configuration": "counted",
+          "build_id": "31827120d52370d01e60419692ea4f69187da4b9b1d1c51adf9bb85deb0fabe4",
+          "queries": 128,
+          "actors": 32,
+          "accepted": 128,
+          "checksum": 2345253470208,
+          "per_operation_acquire": true,
+          "ordinals": 2078
+        },
+        "counters": {
+          "allocations": 384,
+          "allocated_bytes": 2187264,
+          "frees": 384,
+          "copy_calls": 2944,
+          "copy_bytes": 2279424,
+          "clones": 0,
+          "clone_bytes": 0,
+          "pool_hits": 0,
+          "pool_misses": 0,
+          "imports": 0,
+          "import_rows": 0,
+          "dense_validation_calls": 128,
+          "dense_validation_rows": 265984,
+          "callbacks": 256,
+          "transactions": 128,
+          "accepted": 128,
+          "journal_stages": 0,
+          "ordinary_commits": 0,
+          "specialized_commits": 0
+        },
+        "metadata": {
+          "acquires": 128,
+          "import_attempts": 0,
+          "import_rows": 0,
+          "forwarded": 128
+        }
+      }
+    }
+  ],
+  "resource_inputs": [
+    {
+      "suite": "actor-setanim-transaction",
+      "main": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main",
+      "working_directory": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-jw2ay76f",
+      "retained_log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0025\\counts",
+      "status": "completed",
+      "temporary_assets_removed": true,
+      "commercial_bytes_in_build_directory": false,
+      "helper_sha256": "0d02e06fea8e7234f3d7c110ad635371221c75c220c9d4a8cff85f3ffc26d6f8",
+      "archive_pin": {
+        "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0009\\input-manifest.json",
+        "sha256": "106eb15999f882ff61a40e220d735f76953d67b1adbae1823624cc71ef1a755a"
+      },
+      "resources": [
+        {
+          "path": "animtrees/generic_human.atr",
+          "file": "generic_human.atr",
+          "bytes": 82787,
+          "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c",
+          "archive": "pak5.pk3",
+          "archive_bytes": 80540215,
+          "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+          "archive_mtime_ns": 1795688411644611700
+        },
+        {
+          "path": "xanim/facial_alert01",
+          "file": "2.clip",
+          "bytes": 3918,
+          "sha256": "b2e19d77cf34a67b7a4965e81ff8b3b2991d1dfa24079d00a2a6bb357f2ca9e1",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/facial_alert02",
+          "file": "3.clip",
+          "bytes": 3674,
+          "sha256": "895ab94ee63a26fc64d4d88d2ddaf2b34fa8ededefcb7550d45c2911650773d7",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/facial_neutral",
+          "file": "4.clip",
+          "bytes": 2339,
+          "sha256": "edcf4021c6cd924ecf98d9219f88a4ec08006391b6d836fc2134c0b2ccce2a46",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/Training_facial_Elder_001_goodtoseeyou",
+          "file": "0.clip",
+          "bytes": 11616,
+          "sha256": "f2e5a64db4530f4bc66f1c0ae3b4c5c2c7917d81dd3e0ab948ce8e14625caa76",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/Training_facial_Elder_002_goodluck",
+          "file": "1.clip",
+          "bytes": 5557,
+          "sha256": "1facf232d9a4318eb4b6b7b10de9299a44e58557436ff1e34a4281d214dd3790",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornerA_left_lookleft",
+          "file": "metadata-15.clip",
+          "bytes": 134,
+          "sha256": "b9d92bed7dfe62e2336cebf6c9c511ef622890e6541063203f957617d174d6a6",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornerA_left_lookright",
+          "file": "metadata-33.clip",
+          "bytes": 134,
+          "sha256": "0bf55da5966c990b575f4eaf36c857dd828542fe5a216a6c7b51db8f91c584ae",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornerA_right_lookleft",
+          "file": "metadata-17.clip",
+          "bytes": 134,
+          "sha256": "d144fa33ba181bfa60d6b13dbe8570a4692377c133d1d44a07dab47467881d2a",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornerA_right_lookright",
+          "file": "metadata-35.clip",
+          "bytes": 134,
+          "sha256": "34b0d19f19d1002d5f94b624fbb1ba170cf3d9404442bdbdb87b1152a8259cd4",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornerB_left_lookleft",
+          "file": "metadata-16.clip",
+          "bytes": 134,
+          "sha256": "a99632e2cb09d0f317259a042e645bfe3810e3925b4d916d8ec2bd0265a9027a",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornerB_left_lookright",
+          "file": "metadata-34.clip",
+          "bytes": 134,
+          "sha256": "f3b4fe047af2491131eb39593e5f56216e89acbdb78e42ddb233516c725c6f4c",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornerB_right_lookleft",
+          "file": "metadata-18.clip",
+          "bytes": 134,
+          "sha256": "3d16f847aabecfe22db5704bb1be379728ba08ff4438573d881bddda3b7e5066",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornerB_right_lookright",
+          "file": "metadata-36.clip",
+          "bytes": 134,
+          "sha256": "2fd5dec094b45a412c9e26689dd489d28cf21ca568af4654de0582684c31801b",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornercrouchA_left_lookleft",
+          "file": "metadata-19.clip",
+          "bytes": 134,
+          "sha256": "b8638d479b30e2d6967c1617795251de15211bb9efbcf419362cf5f5f5cb91cb",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornercrouchA_left_lookright",
+          "file": "metadata-37.clip",
+          "bytes": 134,
+          "sha256": "1475f399197b98e02e068164ae389565c4317205c287d9ddc98d3512601acce4",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornercrouchA_right_lookleft",
+          "file": "metadata-21.clip",
+          "bytes": 134,
+          "sha256": "6dd372769033a5f92f2b21dde06d363418a2c49f9f8e882f4e169131006453a2",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornercrouchA_right_lookright",
+          "file": "metadata-39.clip",
+          "bytes": 134,
+          "sha256": "db59eaa654ee733885de21efc102849ee31ba08fc6cf4f4345acff9026ed2ad5",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornercrouchB_left_lookleft",
+          "file": "metadata-20.clip",
+          "bytes": 134,
+          "sha256": "b8638d479b30e2d6967c1617795251de15211bb9efbcf419362cf5f5f5cb91cb",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornercrouchB_left_lookright",
+          "file": "metadata-38.clip",
+          "bytes": 134,
+          "sha256": "1475f399197b98e02e068164ae389565c4317205c287d9ddc98d3512601acce4",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornercrouchB_right_lookleft",
+          "file": "metadata-22.clip",
+          "bytes": 134,
+          "sha256": "77a935e63b352bb2b668507c37b981a03cbcf93e68b585d976a2e8207641cb14",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/casualcornercrouchB_right_lookright",
+          "file": "metadata-40.clip",
+          "bytes": 134,
+          "sha256": "95fae65508a2cf7e98a2711c48b590a2759913cd69f7da18f822023581c43676",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/cornerA_stand_left_lookleft",
+          "file": "metadata-14.clip",
+          "bytes": 134,
+          "sha256": "3c4e400d2d4cde78826c9f43cf23ddefa59b8da544b2399108e2393097ed2130",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/cornerA_stand_left_lookright",
+          "file": "metadata-32.clip",
+          "bytes": 134,
+          "sha256": "1e695fa20ab803b76b580dcfff80e943a9657f8b6c548845cc7ce2c74b391bde",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/crouch_aim_aim_left_60",
+          "file": "metadata-11.clip",
+          "bytes": 92,
+          "sha256": "dbd710c72059fbbf23d2938e836fe03d0102482a4850afd4255983360f0454c7",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/crouch_aim_aim_right_60",
+          "file": "metadata-29.clip",
+          "bytes": 92,
+          "sha256": "1636c6a9f38b1f21c194d5b24474f61158490a5e9699a9804095b03e8a8b3d8f",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/crouch_aim_look_left_90",
+          "file": "metadata-10.clip",
+          "bytes": 54,
+          "sha256": "05b41b52100c79d49004043dcb8765253889e87e4748b2cddd52a8345693c417",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/crouch_aim_look_right_90",
+          "file": "metadata-28.clip",
+          "bytes": 54,
+          "sha256": "5b79b2e03d136cc09360f7bf75998424fbcc47d7e0e495f258d50089a853aecd",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/crouch_alerta_look_left_90",
+          "file": "metadata-12.clip",
+          "bytes": 134,
+          "sha256": "38ab4a2f9a024e53fe76374b7f8273ead1d6c9c7aadad75d53fe0eedc3efb3e0",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/crouch_alerta_look_right_90",
+          "file": "metadata-30.clip",
+          "bytes": 134,
+          "sha256": "de4db893c747dbcca91c2886d54357d79b9c546ddfdb11d1f159ed1e13727ca9",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/crouch_alertb_look_left_90",
+          "file": "metadata-13.clip",
+          "bytes": 134,
+          "sha256": "d79674610e224839fac204842467c13a89d99c79cba3e79336e1326c04c2cd44",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/crouch_alertb_look_right_90",
+          "file": "metadata-31.clip",
+          "bytes": 134,
+          "sha256": "b5ef7691edaae5742158799dbdd4d006973d6a81ecd0b4da4dfdc7e7a6a6581a",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/eyes_lookdown_30",
+          "file": "metadata-2.clip",
+          "bytes": 176,
+          "sha256": "4339fd26cabe6db5d104da41f95826b872265f23bb2a8eeba06825eab90cb2a3",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/eyes_lookleft_30",
+          "file": "metadata-4.clip",
+          "bytes": 176,
+          "sha256": "77a7187bb0e3406483276b7aea1831b1cae60fdd91333e7becda4eb1bd366e2f",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/eyes_lookright_30",
+          "file": "metadata-5.clip",
+          "bytes": 176,
+          "sha256": "3995f9d832c65310bd39a786ae5476828a255304fad18843b881f202a77d02a9",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/eyes_lookup_30",
+          "file": "metadata-3.clip",
+          "bytes": 176,
+          "sha256": "0cad6ab410c3dbf0fd32bc8b1b7a980a88a8f2b71b1bea03fae1485679c7a557",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/Sniper60_lookleft_fullbody",
+          "file": "metadata-23.clip",
+          "bytes": 1322,
+          "sha256": "2924e77c160978f0fdc052f841192d8c8a00b0d4b20c22b00b65fb71504790fc",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/Sniper60_lookright_fullbody",
+          "file": "metadata-41.clip",
+          "bytes": 1322,
+          "sha256": "0f6581e26efa361f6787767e5da51f88fde6115bddd6d18ba68e9674905e9172",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/stand_aim_aim_left_60",
+          "file": "metadata-7.clip",
+          "bytes": 92,
+          "sha256": "0531d1de9d371299bf130ed66828f4493ce761d02926bbdcd0b4fb624396b729",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/stand_aim_aim_right_60",
+          "file": "metadata-25.clip",
+          "bytes": 92,
+          "sha256": "7932ab4cfa72a50595522948284bf0d2e2168d563cf57bc54299e3625d5f3be7",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/stand_aim_look_left_90",
+          "file": "metadata-6.clip",
+          "bytes": 54,
+          "sha256": "b62f4e9c5541b648c05d02f5fad19dd6ae3b90aebebab80abb5f6bb74d2041ff",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/stand_aim_look_right_90",
+          "file": "metadata-24.clip",
+          "bytes": 54,
+          "sha256": "a11feb3e8d59e01f819c0e1809832ecfe695ce1bcff6bbb469f50a6f484a2481",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/stand_alerta_shuffle_forward",
+          "file": "metadata-0.clip",
+          "bytes": 3815,
+          "sha256": "72e5e050b8c6455725ef7bde9abf7e5f61d1610cd6f8f719e21e28783a4a450f",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/stand_alertB_look_left_90",
+          "file": "metadata-9.clip",
+          "bytes": 1375,
+          "sha256": "bc4f947102dc45be36f70330d97a734002bd5e4b0d90dc566bc0a81caaede2e9",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/stand_alertB_look_right_90",
+          "file": "metadata-27.clip",
+          "bytes": 1375,
+          "sha256": "419b2b25db0e633123f22815c28021e5dde0de9bf0f3f808cb9c7dd042b6dfe8",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/stand_alertb_shuffle_forward",
+          "file": "metadata-1.clip",
+          "bytes": 4058,
+          "sha256": "20cd3a4e0f81a077b503b6bb9de8403aa238d6a0dd30e4eafa9eaee30a826959",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/stand_alert_look_left_90",
+          "file": "metadata-8.clip",
+          "bytes": 134,
+          "sha256": "d14d8dfe4707b737bbc90485597815660efcd450b5763d64147f2af8be7c7ff5",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        },
+        {
+          "path": "xanim/stand_alert_look_right_90",
+          "file": "metadata-26.clip",
+          "bytes": 134,
+          "sha256": "5a953ba6d57f0d3ea803a981423e966f32728cfea6ef49b5ed7ef94731199ce8",
+          "archive": "pak0.pk3",
+          "archive_bytes": 164229067,
+          "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+          "archive_mtime_ns": 1795688411633396000
+        }
+      ],
+      "metadata_bank_extension": {
+        "helper_sha256": "68533ac68c9b96a0ad93daddbd6ccf617428caba0e969480fc5e7cda7f703451",
+        "names_header_sha256": "e45e248a39466744db492628132271af02716ae5fb3f6185d2556de728d7a2ba",
+        "clips": 42,
+        "authority_scope": "original decoding/readiness real; map resource epoch remains E15 fixture"
+      }
+    }
+  ],
+  "scope": "same accepted production Look/Core/Acquire/helper; explicit outside-Core experimental certificate wrapper; one Look+oneAcquire peroperation; native-on same-tick ready0 1/32owners; actual original resources; controlled authority leaves; no outerLookInvoke/fulltick frequency claim",
+  "measurement": "whole direct-child CPU/wall/peak memory includes bank parsing/setup/prime/request formation/loop/checksum/final sparse+dense oracle/cleanup; PK3 extraction outside child; control has no experimental capture/check overhead",
+  "summary": [
+    {
+      "actors": 1,
+      "pairs": [
+        {
+          "pair": 1,
+          "order": [
+            "control",
+            "experiment"
+          ],
+          "cpu_delta_percent": 0.0,
+          "wall_delta_percent": -20.405349626045655,
+          "cpu_win": false
+        }
+      ],
+      "cpu_wins": 0,
+      "median_cpu_delta_percent": 0.0,
+      "median_wall_delta_percent": -20.405349626045655,
+      "control": {
+        "median_cpu_us_per_operation": 732.421875,
+        "median_wall_us_per_operation": 1001.33437445038,
+        "minimum_cpu_seconds": 0.09375,
+        "maximum_working_set_bytes": 16289792,
+        "maximum_pagefile_bytes": 28479488
+      },
+      "experiment": {
+        "median_cpu_us_per_operation": 732.421875,
+        "median_wall_us_per_operation": 797.0085944180028,
+        "minimum_cpu_seconds": 0.09375,
+        "maximum_working_set_bytes": 16293888,
+        "maximum_pagefile_bytes": 28483584
+      }
+    },
+    {
+      "actors": 32,
+      "pairs": [
+        {
+          "pair": 1,
+          "order": [
+            "control",
+            "experiment"
+          ],
+          "cpu_delta_percent": 0.0,
+          "wall_delta_percent": -8.249640593717245,
+          "cpu_win": false
+        }
+      ],
+      "cpu_wins": 0,
+      "median_cpu_delta_percent": 0.0,
+      "median_wall_delta_percent": -8.249640593717245,
+      "control": {
+        "median_cpu_us_per_operation": 1098.6328125,
+        "median_wall_us_per_operation": 1271.3148435068433,
+        "minimum_cpu_seconds": 0.140625,
+        "maximum_working_set_bytes": 30625792,
+        "maximum_pagefile_bytes": 36933632
+      },
+      "experiment": {
+        "median_cpu_us_per_operation": 1098.6328125,
+        "median_wall_us_per_operation": 1166.4359381029499,
+        "minimum_cpu_seconds": 0.140625,
+        "maximum_working_set_bytes": 30482432,
+        "maximum_pagefile_bytes": 36933632
+      }
+    }
+  ],
+  "cpu_intervals_sufficient": false,
+  "decision": "COUNTED"
+}
