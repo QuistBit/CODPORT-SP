@@ -1,5 +1,15 @@
 # Передача работы по серверному runtime
 
+**E0063 / итерация 0061 — первая задача Training завершена настоящим вводом**
+
+Порт с прежними тремя DLL и изолированным test ENGINE `e406fbfc…8b7f7` прошёл обычные NewGame → Regular → diary. После intro реальные Sky mouse gestures последовательно навели камеру на пять табличек; оригинальный GSC отметил objective 1 DONE: `cs 1648`, command 766, state 3, затем objective 2 CURRENT: `cs 1649`, command 767, state 4. Native epoch 1 / session 1, GSC start 750 мс; после собственного stop/reap финальный числовой checkpoint сохранил оба состояния. Это приёмка первой задачи порта, а не всего Training или совпадения с оригиналом.
+
+Windows OSK проверена отдельным W fixture: один UIA-клик через Sky увёл фокус в OSK, W events 0 / dropped 0. Отклонён именно этот способ клика; OSK закрыта штатно, fixture завершилась по своему сроку. Движение и Tab пока требуют надёжного тестового ввода. Проверки числового oracle: 9/9, включая повторённый epoch и незавершённую строку. CoD source tree `0fe962e5eb7495f8727f177ddc42b0a228895658` и оригинальные ресурсы неизменны, новой компиляции CoD нет; клиентская test ветка `948386ad` остаётся отдельной без merge.
+
+Игра остановлена своим supervisor / reaped / все pins PASS. Local RDP самостоятельно exit 0 за 1500,7613407 с, no outer timeout / job closed / reaped; более поздний WTS query: session 2 disconnected (4), no logoff. Снимки и raw logs приватные, публикуются числовые receipts и hashes. Скорость GAME не измерялась. [Доказательства и команды](evidence/iteration-0061/README.md).
+
+Общие интерфейсы, VM, actor runtime, renderer, original GSC не менялись. Перенос временного capture patch всё ещё требует отдельной интеграции и проверок release/recenter/delta при focus loss; эту ветку автоматически не объединять. Полный Training, движение, экран целей, dialogue/audio, actor lifecycle, save/load, Training→us_intro и original/port numeric/visual parity остаются открытыми.
+
 **Текущий результат E0062 /0060 и следующий шаг**
 
 Parent3aa25ad4a7b0877c4d982e8baaeb6e5db0e0abc4. Оба реальных private original/port процесса прошли NewGame/Regular→diary→Training3D/Foley/signs/HUD; порт подтвердил native Training graph199/2234, actorprefix10/10 и GSCstart800ms. Закрытие diary штатно прошло g_playerstart1/cg_norender0/g_playerstart0 после fresh observer172samples и исправленного relative318,230/zero-delta click. Предыдущий menu-observer WinError299 после160samples означает UI DLL unload/scope invalidated. Original autosave129953→30032B — только original evidence. Spawn156 placement failure сохранён отдельно; не выдавать его за сорванный startup.

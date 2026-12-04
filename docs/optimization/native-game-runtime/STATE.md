@@ -1,8 +1,32 @@
 # Состояние Native Campaign Restoration
 
+**E0063 / итерация 0061 — первая задача Training завершена настоящим вводом**
+
+Порт с прежними тремя DLL и изолированным test ENGINE `e406fbfc…8b7f7` прошёл обычные NewGame → Regular → diary. После intro реальные Sky mouse gestures последовательно навели камеру на пять табличек; оригинальный GSC отметил objective 1 DONE: `cs 1648`, command 766, state 3, затем objective 2 CURRENT: `cs 1649`, command 767, state 4. Native epoch 1 / session 1, GSC start 750 мс; после собственного stop/reap финальный числовой checkpoint сохранил оба состояния. Это приёмка первой задачи порта, а не всего Training или совпадения с оригиналом.
+
+Windows OSK проверена отдельным W fixture: один UIA-клик через Sky увёл фокус в OSK, W events 0 / dropped 0. Отклонён именно этот способ клика; OSK закрыта штатно, fixture завершилась по своему сроку. Движение и Tab пока требуют надёжного тестового ввода. Проверки числового oracle: 9/9, включая повторённый epoch и незавершённую строку. CoD source tree `0fe962e5eb7495f8727f177ddc42b0a228895658` и оригинальные ресурсы неизменны, новой компиляции CoD нет; клиентская test ветка `948386ad` остаётся отдельной без merge.
+
+Игра остановлена своим supervisor / reaped / все pins PASS. Local RDP самостоятельно exit 0 за 1500,7613407 с, no outer timeout / job closed / reaped; более поздний WTS query: session 2 disconnected (4), no logoff. Снимки и raw logs приватные, публикуются числовые receipts и hashes. Скорость GAME не измерялась. [Доказательства и команды](evidence/iteration-0061/README.md).
+
+| Поле | Состояние после итерации 0061 |
+|---|---|
+| Серверная ветка | `optimization/native-game-runtime` |
+| Исходная ветка / Base SHA | `architecture/native-actor-runtime` / `be32540c857f6b099eade25f843065263eb19c6b` |
+| Последний принятый серверный коммит до публикации | `7c63bec8131d7ef1ff4972c1dd33cfb0924f4664`; итоговый SHA этой итерации определяется вершиной Git и не записывается рекурсивно в собственный commit |
+| Этап / подзадача | P0 / NCR-011 и NCR-012; принят bounded five-sign objective 1, далее движение и экран целей |
+| Клиентская test ветка | `test/native-window-mouse-capture`, base `ae049dd`, commit `948386ad057908868f8ffc695abd0283ed21c415`, без изменений и merge |
+| Незавершённое | Надёжный movement/Tab input, остальной Training, original control/parity, dialogue/audio, actor lifecycle, save/load, transition, headless GAME и очередь P1–P9 |
+| Компиляция | CoD не пересобиралась: production source и test binary unchanged; используется ранее проверенная сборка |
+| Тесты | Реальный five-sign objective PASS; 9 offline oracle checks PASS; own process cleanup и immutable pins PASS; OSK UIA W route REJECTED |
+| Блокеры | W scan0/key0 в прямом Sky press; OSK UIA click steals focus; Spawn156 placement refusal unresolved. Нет полного Training/parity/performance acceptance |
+| Следующий конкретный шаг | Проверить общий private controls-only test профиль через обычный bind/+exec в original и port: физические действия Sky mouse → штатный +forward/UserCmd, подтверждённые hold/release. Профиль необязателен, одинаков для всех карт; не изменяет original default.cfg/GSC и не служит обходом логики миссии. Затем экран целей/следующая цель Training. Не повторять тот же OSK UIA click без новых доказательств |
+| Автоматизация | `codport-sp-game`, ACTIVE, каждые 30 минут; одна mutex-guarded итерация |
+
+Git — источник фактической опубликованной вершины. Raw screenshots, игровые данные и логи остаются в ignored build. Исторические результаты ниже сохраняют собственную область приёмки.
+
 **Итог E0062 — настоящее меню и ограниченный Training startup**
 
-Итерация0060, parent3aa25ad4a7b0877c4d982e8baaeb6e5db0e0abc4. В одном конечном localRDP оригинал и порт прошли NewGame/Regular→diary→настоящую Training3D с Foley, signs и HUD. В порте native profile=training, graph199nodes/2234links, actor prefix10/10, GSCstarted800ms; diary закрыт штатным действием через g_playerstart1→cg_norender0→g_playerstart0. Меню-observer после160samples отказал WinError299 при unload UI DLL: это граница наблюдателя, не игровой отказ. Новый diary-observer172samples завершён; после reset внутреннего cursor поправлен relative gesture318,230 и выполнен zero-delta click.
+Итерация0060, parent3aa25ad4a7b0877c4d982e8baaeb6e5db0e0abc4. В одном конечном localRDP оригинал и порт прошли NewGame/Regular→diary→настоящую Training3D с Foley, signs и HUD. В порте native profile=training, graph199nodes/2234links, actor prefix10/10, GSCstarted800ms; diary закрыт штатным действием через g_playerstart1→cg_norender0→g_playerstart0. Меню-observer после160samples отказал WinError299 при unload UI DLL: это граница наблюдателя, не игровой отказ. Новый diary-observer172samples завершён: первый post-load sample после действия dy+235 показал UI(0,235); reset X подтверждён, Y=0 до действия лишь выведен, не наблюдался. Затем поправлен relative gesture318,230 и выполнен zero-delta click.
 
 Приняты только loading/init и этот input/startup путь. Original autosave129953→30032B не принимает paired save/load. Камера оригинала изменила pitch после UI gesture, pristine camera/pixel parity не установлены; objectives, dialogue, полный lifecycle, save/load и переход открыты. Spawn156 native placement unavailable сохранён отдельным unresolved receipt: startup всё же прошёл. Один W в каждой игре не дал очевидного перемещения — INCONCLUSIVE. Actual Sky W в собственном fixture дал VK87/scan0; MapKey порта переводит scan0 в key0. Это новая граница W в дополнение к прежнему F8, не все клавиши и не физическое время удержания. [Доказательства](evidence/iteration-0060/README.md).
 

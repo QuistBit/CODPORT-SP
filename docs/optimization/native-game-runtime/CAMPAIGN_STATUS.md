@@ -1,5 +1,9 @@
 # Состояние восстановления кампании
 
+E0063 / итерация0061: в новом port Training-прогоне реальные Sky mouse drags по пяти табличкам завершили первую look-at задачу. Numeric-only checkpoint `objectives-look-006.json`: native epoch1, GSCstarted750ms, command766/index1/state3(done), затем command767/index2/state4(current). Это фактическое продвижение исходного неизменённого GSC после игровых действий, не приёмка по одной загрузке. [Доказательства](evidence/iteration-0061/README.md).
+
+OSK UIA-click W увёл фокус из собственной fixture, W receipt0: отказ ограничен этим способом доставки, не всей OSK/клавиатурой. OSK закрыта штатно, W fixture300s/exit0. Mouse-capture test branch948386ad и ENGINE e406fbfc…8b7f7 остаются изолированными; production CoD и original GSC не менялись. Полный Training, остальные задачи/lifecycle/save-load/переход, услышанное аудио, original live parity и performance не приняты. Scan-preserving keyboard input для следующей movement target остаётся открытым.
+
 E0062 / итерация0060, parent `3aa25ad4a7b0877c4d982e8baaeb6e5db0e0abc4`: оригинал и порт прошли настоящий путь NewGame → Regular → дневник → Training3D; наблюдались Foley, указатели и HUD. В порте приняты native profile `training`, graph199nodes/2234links, actor prefix10placed/10returned и начало GSC на800ms. Нормальное закрытие дневника дало `g_playerstart1 → cg_norender0 → g_playerstart0`. Отдельный отказ placement spawn156 сохранился; он не остановил startup и остаётся нерешённым.
 
 Это bounded loading/init acceptance, не прохождение Training: задачи, полный actor lifecycle, диалоги, save/load и переход не закрыты. Автосохранение оригинала129953→30032B не является парной save-приёмкой. Оригинальная камера уже изменила pitch после UI-жеста, поэтому pristine-camera/pixel parity не заявляется. Порт использовал прежние3DLL и отдельный E0060 testEXE `e406fbfc…8b7f7`; production src0fe и client branch948386ad не менялись, merge не выполнялся. Все game pins/reap PASS, localRDP1500s завершился самостоятельно, без logoff. [Доказательства](evidence/iteration-0060/README.md).
@@ -38,7 +42,7 @@ E0053: новых campaign checklist grants нет. Original не прошёл G
 
 | № | Карта | Тип | Следующий основной этап | Текущая приёмка |
 |---:|---|---|---|---|
-| 1 | `training` | Игровая | `us_intro` | E0062: bounded menu→3D loading/native GSC startup; остальное UNVERIFIED |
+| 1 | `training` | Игровая | `us_intro` | E0062 loading/init; E0063 port five-sign objective1 done3→objective2 current4; остальное UNVERIFIED |
 | 2 | `us_intro` | Брифинг | `pathfinder` | UNVERIFIED |
 | 3 | `pathfinder` | Игровая | `burnville` | UNVERIFIED |
 | 4 | `burnville` | Игровая | `dawnville` | UNVERIFIED |
@@ -78,6 +82,7 @@ E0053: новых campaign checklist grants нет. Original не прошёл G
 
 - [x] Загрузка карты: E0062 original/port NewGame→Regular→дневник→Training3D/Foley/HUD; bounded scope.
 - [x] Инициализация оригинального Training GSC: E0062 native profile, graph199/2234 и startup на800ms; полное последующее исполнение не принято.
+- [x] Только первая five-sign look-at задача в порте: E0063 реальные mouse drags, index1/state3 и index2/state4; original live parity не проверена.
 - [ ] Создание, инициализация и удаление необходимых персонажей.
 - [ ] Выполнение всех задач и условий успеха.
 - [ ] Работа триггеров и пространственных условий.

@@ -1,10 +1,20 @@
 # Журнал опытов GAME
 
+**E0063 / итерация 0061 — первая задача Training завершена настоящим вводом**
+
+Порт с прежними тремя DLL и изолированным test ENGINE `e406fbfc…8b7f7` прошёл обычные NewGame → Regular → diary. После intro реальные Sky mouse gestures последовательно навели камеру на пять табличек; оригинальный GSC отметил objective 1 DONE: `cs 1648`, command 766, state 3, затем objective 2 CURRENT: `cs 1649`, command 767, state 4. Native epoch 1 / session 1, GSC start 750 мс; после собственного stop/reap финальный числовой checkpoint сохранил оба состояния. Это приёмка первой задачи порта, а не всего Training или совпадения с оригиналом.
+
+Windows OSK проверена отдельным W fixture: один UIA-клик через Sky увёл фокус в OSK, W events 0 / dropped 0. Отклонён именно этот способ клика; OSK закрыта штатно, fixture завершилась по своему сроку. Движение и Tab пока требуют надёжного тестового ввода. Проверки числового oracle: 9/9, включая повторённый epoch и незавершённую строку. CoD source tree `0fe962e5eb7495f8727f177ddc42b0a228895658` и оригинальные ресурсы неизменны, новой компиляции CoD нет; клиентская test ветка `948386ad` остаётся отдельной без merge.
+
+Игра остановлена своим supervisor / reaped / все pins PASS. Local RDP самостоятельно exit 0 за 1500,7613407 с, no outer timeout / job closed / reaped; более поздний WTS query: session 2 disconnected (4), no logoff. Снимки и raw logs приватные, публикуются числовые receipts и hashes. Скорость GAME не измерялась. [Доказательства и команды](evidence/iteration-0061/README.md).
+
+Гипотезы и решения: стандартный OSK UIA click отвергнут по потере фокуса; mouse-only look objective принят по реальным действиям, видимому HUD и producer/consumer-bound numeric state. Пересмотр E0062 wording: первый свежий diary sample был (0,235); X reset наблюдался, Y=0 перед действием лишь выведен. Не повторять отклонённый OSK click без новых оснований.
+
 **Итог E0062 — парные menu→Training startup и настоящий W receipt**
 
 Итерация0060 от3aa25ad4a7b0877c4d982e8baaeb6e5db0e0abc4. Original NewGame/Regular→diary→Training3D/Foley/signs/HUD и mouse look наблюдались; private autosave изменился129953→30032B. Камера уже изменена UI gesture, поэтому pristine view/pixel parity и paired save/load не принимаются. Port с прежними3DLL и E0060 EXEe406fbfc…8b7f7 также прошёл menu/Regular/diary→g_playerstart1/cg_norender0/g_playerstart0→Training3D/Foley/signs/HUD. Native profiletraining, graph199/2234, actorprefixplaced10/returned10, GSCstarted800ms. Spawn156 placement refusal остаётся отдельной нерешённой записью, не отменяет наблюдённый startup.
 
-Menu observer сохранил160samples и WinError299 на выгрузке UI DLL; scope invalidated, не game failure. Fresh diary observer172samples complete показал reset cursor0,0 и затем0,235; corrected relative318,230 +zero-delta click закрыл diary обычным путём. Original/port завершены собственными supervisor/reaped, все pins PASS. Один W в каждой игре не показал очевидного displacement — INCONCLUSIVE.
+Menu observer сохранил160samples и WinError299 на выгрузке UI DLL; scope invalidated, не game failure. Fresh diary observer172samples complete: первый post-load sample после действия dy+235 показал UI(0,235); reset X подтверждён, Y=0 до действия лишь выведен, не наблюдался. Corrected relative318,230 +zero-delta click закрыл diary обычным путём. Original/port завершены собственными supervisor/reaped, все pins PASS. Один W в каждой игре не показал очевидного displacement — INCONCLUSIVE.
 
 Собран отдельный neutral W witness CODPORT_FIXTURE_W_WITNESS, x64/W4/O2/zero warnings,8refusals PASS; старый fixture не заменён. Actual Sky W на ownedPID12388: VK87, downlParam1/up0xC0000001, scan0оба, queuedmask4→0/async0, receiptgap26340µs, dropped0, foreground/focus/active true. Source MapKey scan0→key0 поддерживает input-path incompatibility; это не retail internals, не physical hold и не все keys. Раньше измерялся F8, теперь фактически измерен также W.
 

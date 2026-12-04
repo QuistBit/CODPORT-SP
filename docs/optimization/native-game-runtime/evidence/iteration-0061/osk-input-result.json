@@ -1,0 +1,137 @@
+{
+  "experiment": "E0063",
+  "hypothesis": "Sky interaction with installed Microsoft OSK can deliver scan-preserving W to a separate foreground fixture",
+  "osk": {
+    "path": "C:/Windows/System32/osk.exe",
+    "version": "10.0.26100.9949",
+    "bytes": 589824,
+    "sha256": "62912e3b71aa85e04f3f7a9a2665b4b7894b6e05e9c87214572f362cdc879beb",
+    "authenticode_status": "Valid",
+    "signature_verified": true
+  },
+  "method": "One Sky UIA W-button click after fixture focus was observed; OSK then closed through its normal Close control",
+  "fixture": {
+    "pid": 17376,
+    "creation_filetime": "134408758134059039",
+    "session_id": 2,
+    "counter": 300,
+    "elapsed_ms": 301000,
+    "status": "closed",
+    "input_schema": 2,
+    "input_dropped": 0,
+    "input_counts": [
+      0,
+      0,
+      0,
+      0,
+      2,
+      2,
+      4,
+      2,
+      0,
+      0
+    ]
+  },
+  "w_key_events": [],
+  "focus_events": [
+    {
+      "t_us": 34828,
+      "kind": 7,
+      "value": 1,
+      "foreground": true,
+      "focused": false,
+      "active": true,
+      "state_sampled": true
+    },
+    {
+      "t_us": 165279,
+      "kind": 5,
+      "value": 0,
+      "foreground": true,
+      "focused": true,
+      "active": true,
+      "state_sampled": true
+    },
+    {
+      "t_us": 423284,
+      "kind": 8,
+      "value": 1,
+      "foreground": true,
+      "focused": true,
+      "active": true,
+      "state_sampled": true
+    },
+    {
+      "t_us": 61901433,
+      "kind": 7,
+      "value": 0,
+      "foreground": true,
+      "focused": true,
+      "active": true,
+      "state_sampled": true
+    },
+    {
+      "t_us": 61939887,
+      "kind": 6,
+      "value": 0,
+      "foreground": false,
+      "focused": false,
+      "active": false,
+      "state_sampled": false
+    },
+    {
+      "t_us": 271576794,
+      "kind": 7,
+      "value": 1,
+      "foreground": true,
+      "focused": false,
+      "active": true,
+      "state_sampled": true
+    },
+    {
+      "t_us": 271589150,
+      "kind": 5,
+      "value": 0,
+      "foreground": true,
+      "focused": true,
+      "active": true,
+      "state_sampled": true
+    },
+    {
+      "t_us": 271625114,
+      "kind": 8,
+      "value": 1,
+      "foreground": true,
+      "focused": true,
+      "active": true,
+      "state_sampled": true
+    },
+    {
+      "t_us": 300944362,
+      "kind": 7,
+      "value": 0,
+      "foreground": false,
+      "focused": true,
+      "active": true,
+      "state_sampled": false
+    },
+    {
+      "t_us": 300982827,
+      "kind": 6,
+      "value": 0,
+      "foreground": false,
+      "focused": false,
+      "active": false,
+      "state_sampled": false
+    }
+  ],
+  "fixture_receipt": {
+    "path": "build\\native-campaign-runtime\\e0063-W-OSK-witness.json",
+    "bytes": 3560,
+    "sha256": "1a8f75ee0af3b5022fa1dbbfa8632018741353caa79a3982db4c65d7f433ef19"
+  },
+  "decision": "REJECTED_FOR_THIS_UIA_CLICK_ROUTE: activating OSK steals fixture focus, no W receipt. Not a general OSK failure or proof of its scan codes.",
+  "osk_closed_normally": true,
+  "fresh_window_inventory_found_osk_or_fixture": false,
+  "production_input_patch": false
+}

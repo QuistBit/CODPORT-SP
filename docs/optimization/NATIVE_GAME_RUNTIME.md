@@ -1,5 +1,15 @@
 # Нативный серверный runtime GAME
 
+**E0063 / итерация 0061 — первая задача Training завершена настоящим вводом**
+
+Порт с прежними тремя DLL и изолированным test ENGINE `e406fbfc…8b7f7` прошёл обычные NewGame → Regular → diary. После intro реальные Sky mouse gestures последовательно навели камеру на пять табличек; оригинальный GSC отметил objective 1 DONE: `cs 1648`, command 766, state 3, затем objective 2 CURRENT: `cs 1649`, command 767, state 4. Native epoch 1 / session 1, GSC start 750 мс; после собственного stop/reap финальный числовой checkpoint сохранил оба состояния. Это приёмка первой задачи порта, а не всего Training или совпадения с оригиналом.
+
+Windows OSK проверена отдельным W fixture: один UIA-клик через Sky увёл фокус в OSK, W events 0 / dropped 0. Отклонён именно этот способ клика; OSK закрыта штатно, fixture завершилась по своему сроку. Движение и Tab пока требуют надёжного тестового ввода. Проверки числового oracle: 9/9, включая повторённый epoch и незавершённую строку. CoD source tree `0fe962e5eb7495f8727f177ddc42b0a228895658` и оригинальные ресурсы неизменны, новой компиляции CoD нет; клиентская test ветка `948386ad` остаётся отдельной без merge.
+
+Игра остановлена своим supervisor / reaped / все pins PASS. Local RDP самостоятельно exit 0 за 1500,7613407 с, no outer timeout / job closed / reaped; более поздний WTS query: session 2 disconnected (4), no logoff. Снимки и raw logs приватные, публикуются числовые receipts и hashes. Скорость GAME не измерялась. [Доказательства и команды](native-game-runtime/evidence/iteration-0061/README.md).
+
+Следующий проверяемый шаг: общий необязательный controls-only профиль испытаний через штатные bind/+exec и обычный UserCmd, одинаковый для всех карт и original/port. Сначала ограниченный proof реального удержания/отпускания движения; это не замена original default.cfg и не обязательный CFG миссии. Продолжить экран целей и Training только после подтверждения ввода. Полный headless GAME и прежняя серверная очередь остаются открытыми.
+
 **Итог E0062 — оригинал и порт действительно вошли в Training через меню**
 
 Итерация0060, parent3aa25ad4a7b0877c4d982e8baaeb6e5db0e0abc4. NewGame/Regular→diary→Training3D/Foley/signs/HUD наблюдались в original и port. Port: прежние3DLL + отдельный E0060 testEXEe406fbfc…8b7f7, nativeprofiletraining, graph199nodes/2234links, actorprefix10/10, GSCstarted800ms; diary завершён обычным g_playerstart1/cg_norender0/g_playerstart0. UI DLL unload после160menu samples дал ожидаемый scope-invalid WinError299, не gamefailure;172freshdiary samples помогли исправить relative318,230/zero-delta click. Spawn156 placement refusal остаётся отдельным unresolved receipt.

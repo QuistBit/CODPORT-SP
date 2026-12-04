@@ -1,5 +1,15 @@
 # Измерения нативной GAME
 
+**E0063 / 0061 — функциональная первая задача, без A/B**
+
+Windows Server 2025 / KVM 4 vCPU / около 8 GiB / no GPU; Mesa 26.3.1 llvmpipe LLVM 23.1.6, OpenGL 4.6 compatibility, extension year 2005. Прежние DLL + изолированный ENGINE `e406fbfc…8b7f7`, production source `0fe962e5…`. Один полный port workload: menu/loading/diary/intro/five signs; исходного парного original/control workload в этой итерации нет. Числа включают клиент, UI, renderer и GAME, не стоимость тика.
+
+| Полный собственный процесс | Повторов | Wall, s | CPU, s (user / kernel) | Peak working set, B | Peak pagefile, B |
+|---|---:|---:|---:|---:|---:|
+| Port test ENGINE, own supervisor stop | 1 | 801.6722701 | 1265.953125 (1087.703125 / 178.25) | 788299776 | 1037283328 |
+
+Objective 1 DONE / objective 2 CURRENT, own stop/reap/all pins PASS. CPU и wall записаны отдельно; прирост, FPS или 2 мс/tick не выводятся. RDP 1500 s self-exit wall 1500.7613407 s / exit 0 / no outer timeout / job closed / reaped. OSK fixture wall 301000 ms, dropped 0, W events 0; это scope failure ввода, не performance benchmark. [Хеши и параметры](evidence/iteration-0061/runtime-result.json).
+
 **E0062 /0060 — реальные Training startup workloads, не A/B benchmark**
 
 Same VPS/Mesa26.3.1/year2005, но разные последовательности loading/menu/diary/gestures/asset work; original view pitch изменён. Port сохраняет accepted3DLL и использует отдельный E0060 testEXEe406fbfc…8b7f7. Эти полные процессы включают startup, GAME, renderer и UI; из чисел нельзя вывести выигрыш GAME/тика или visual parity.
