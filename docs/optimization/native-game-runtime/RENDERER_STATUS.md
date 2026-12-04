@@ -1,5 +1,7 @@
 # Renderer — состояние восстановления
 
+E0057/iteration0055: ordinary local headlessRDP maintained existing session2, actual Sky frames and original menu/Miles worked without externalRDP; real CABLE PCM remained available after disconnect. Native job/privacy guards8cases PASS, all production/resource pins unchanged. One quickNewGame click had no transition; rawRDP exporter0BMP remains UNVERIFIED. No Training/campaign/input/performance grant. [Evidence](evidence/iteration-0055/README.md).
+
 E0056/iteration0054: signed VB-CABLE installed/Started, actual retail menu and Miles sound init observed under active RDP/Remote Audio. After parent disconnect, WinMM0/capture0x80070057 remain; persistent desktop/audio acceptance withheld. VDD signed package only inspected; loopback TCP and disabled child-session API preflight accepted, no new RDP session created. Next bounded documented child-session/framebuffer/server-audio trial; no production client/renderer changes or gameplay/speed grant. [Evidence](evidence/iteration-0054/README.md).
 
 **E0055 /0053 update.** Own debugdump captured AV/context, notthepriornondebugCPPtype; knownGL_EXTENSIONS spanreaches writableboundary. Evidence-based explicit childMesa year2005 profile leaves GL4.6/requiredchecks active and permits normaloriginal rendererInit/shadersfinish; nextMiles waveOutOpen failure with0outputdevices andWTSDisconnected. Noaudio/display/OSbypass, nooriginalmenu/gamegrant. Production0fe unchanged. [Evidence](evidence/iteration-0053/README.md).

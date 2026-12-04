@@ -1,0 +1,375 @@
+{
+  "experiment": "E0057",
+  "passed": true,
+  "no_rdp_or_real_credentials": true,
+  "sdk_layout": {
+    "pointer_bytes": 8,
+    "basic_size": 64,
+    "io_size": 48,
+    "extended_size": 144,
+    "basic_limit_flags_offset": 16,
+    "io_offset": 64,
+    "process_memory_offset": 112
+  },
+  "ctypes_layout": {
+    "pointer_bytes": 8,
+    "basic_size": 64,
+    "io_size": 48,
+    "extended_size": 144,
+    "basic_limit_flags_offset": 16,
+    "io_offset": 64,
+    "process_memory_offset": 112
+  },
+  "layout_compiler": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\cl.exe",
+  "sdk_version": "10.0.26100.0",
+  "layout_exe_sha256": "cd46d795a6c2d18c312e9c36aa25ab0887f83eed1cf714a5f4f42a380002e51b",
+  "cases": [
+    {
+      "case": "CLOSE",
+      "supervisor_exit": 0,
+      "direct_and_descendant_exit": [
+        0,
+        0
+      ],
+      "unrelated_control_survived": true,
+      "receipt": {
+        "supervisor": {
+          "pid": 15872,
+          "creation_filetime": 134408631426509348
+        },
+        "direct": {
+          "pid": 7264,
+          "creation_filetime": 134408631429894452,
+          "descendant": {
+            "pid": 14072,
+            "creation_filetime": 134408631433491793
+          }
+        },
+        "job": {
+          "anonymous": true,
+          "inheritable": false,
+          "limit_flags": 8192,
+          "kill_on_job_close": true,
+          "extended_info_bytes": 144
+        },
+        "membership": {
+          "in_any_job_before": true,
+          "in_owned_job": true,
+          "assignment_api": "AssignProcessToJobObject(Popen retained handle)",
+          "membership_api": "IsProcessInJob(actual process, exact owned job)"
+        },
+        "descendant_in_owned_job": true
+      }
+    },
+    {
+      "case": "ABRUPT",
+      "supervisor_exit": 73,
+      "direct_and_descendant_exit": [
+        0,
+        0
+      ],
+      "unrelated_control_survived": true,
+      "receipt": {
+        "supervisor": {
+          "pid": 7044,
+          "creation_filetime": 134408631438000328
+        },
+        "direct": {
+          "pid": 16392,
+          "creation_filetime": 134408631441288051,
+          "descendant": {
+            "pid": 14636,
+            "creation_filetime": 134408631444659118
+          }
+        },
+        "job": {
+          "anonymous": true,
+          "inheritable": false,
+          "limit_flags": 8192,
+          "kill_on_job_close": true,
+          "extended_info_bytes": 144
+        },
+        "membership": {
+          "in_any_job_before": true,
+          "in_owned_job": true,
+          "assignment_api": "AssignProcessToJobObject(Popen retained handle)",
+          "membership_api": "IsProcessInJob(actual process, exact owned job)"
+        },
+        "descendant_in_owned_job": true
+      }
+    },
+    {
+      "case": "normal-wrapper",
+      "caught": null,
+      "launched_children": 1,
+      "no_rdp_or_real_credential": true,
+      "report": {
+        "experiment": "E0057",
+        "status": "finished",
+        "command": [
+          "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+          "/v:127.0.0.1:3389",
+          "/u:Administrator",
+          "/d:AUTHOR_TEST",
+          "/from-stdin:force",
+          "/cert:deny,fingerprint:sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "/audio-mode:server",
+          "/size:1280x720",
+          "/gdi:sw",
+          "/log-level:WARN"
+        ],
+        "client_sha256": "d4e19e9a33268fb0ce575a24ab2d4b85972524f1933df008a6befc14dce19fbd",
+        "supervisor_session_before": {
+          "session_id": 2,
+          "connect_state": 4
+        },
+        "credential_input_read": true,
+        "target_session_verified": false,
+        "capture_gate_initially_absent": true,
+        "credential_transport": "stdin pipe only; never argv/env/file",
+        "user_session_logoff": false,
+        "system_policy_changed": false,
+        "pre_credential_job_barrier": true,
+        "credential_write_phase_started": true,
+        "supervisor_session_before_spawn": {
+          "session_id": 2,
+          "connect_state": 4
+        },
+        "owned_pid": 10664,
+        "owned_job": {
+          "anonymous": true,
+          "inheritable": false,
+          "limit_flags": 8192,
+          "kill_on_job_close": true,
+          "extended_info_bytes": 144,
+          "in_any_job_before": true,
+          "in_owned_job": true,
+          "assignment_api": "AssignProcessToJobObject(Popen retained handle)",
+          "membership_api": "IsProcessInJob(actual process, exact owned job)"
+        },
+        "supervisor_session_before_credentials": {
+          "session_id": 2,
+          "connect_state": 4
+        },
+        "owned_timeout": false,
+        "exit_code": 0,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.4178913999348879,
+        "supervisor_session_after": {
+          "session_id": 2,
+          "connect_state": 4
+        },
+        "credential_redactions": 2,
+        "owned_job_closed": true
+      }
+    },
+    {
+      "case": "wrapper-timeout",
+      "caught": null,
+      "launched_children": 1,
+      "no_rdp_or_real_credential": true,
+      "report": {
+        "experiment": "E0057",
+        "status": "finished",
+        "command": [
+          "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+          "/v:127.0.0.1:3389",
+          "/u:Administrator",
+          "/d:AUTHOR_TEST",
+          "/from-stdin:force",
+          "/cert:deny,fingerprint:sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "/audio-mode:server",
+          "/size:1280x720",
+          "/gdi:sw",
+          "/log-level:WARN"
+        ],
+        "client_sha256": "d4e19e9a33268fb0ce575a24ab2d4b85972524f1933df008a6befc14dce19fbd",
+        "supervisor_session_before": {
+          "session_id": 2,
+          "connect_state": 4
+        },
+        "credential_input_read": true,
+        "target_session_verified": false,
+        "capture_gate_initially_absent": true,
+        "credential_transport": "stdin pipe only; never argv/env/file",
+        "user_session_logoff": false,
+        "system_policy_changed": false,
+        "pre_credential_job_barrier": true,
+        "credential_write_phase_started": true,
+        "supervisor_session_before_spawn": {
+          "session_id": 2,
+          "connect_state": 4
+        },
+        "owned_pid": 16076,
+        "owned_job": {
+          "anonymous": true,
+          "inheritable": false,
+          "limit_flags": 8192,
+          "kill_on_job_close": true,
+          "extended_info_bytes": 144,
+          "in_any_job_before": true,
+          "in_owned_job": true,
+          "assignment_api": "AssignProcessToJobObject(Popen retained handle)",
+          "membership_api": "IsProcessInJob(actual process, exact owned job)"
+        },
+        "supervisor_session_before_credentials": {
+          "session_id": 2,
+          "connect_state": 4
+        },
+        "owned_timeout": true,
+        "exit_code": 0,
+        "owned_child_reaped": true,
+        "wall_seconds": 2.0335639000404626,
+        "supervisor_session_after": {
+          "session_id": 2,
+          "connect_state": 4
+        },
+        "credential_redactions": 2,
+        "owned_job_closed": true
+      }
+    },
+    {
+      "case": "assign-refusal",
+      "caught": "OSError",
+      "launched_children": 1,
+      "no_rdp_or_real_credential": true,
+      "report": {
+        "experiment": "E0057",
+        "status": "failed",
+        "command": [
+          "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+          "/v:127.0.0.1:3389",
+          "/u:Administrator",
+          "/d:AUTHOR_TEST",
+          "/from-stdin:force",
+          "/cert:deny,fingerprint:sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "/audio-mode:server",
+          "/size:1280x720",
+          "/gdi:sw",
+          "/log-level:WARN"
+        ],
+        "client_sha256": "d4e19e9a33268fb0ce575a24ab2d4b85972524f1933df008a6befc14dce19fbd",
+        "supervisor_session_before": {
+          "session_id": 2,
+          "connect_state": 4
+        },
+        "credential_input_read": true,
+        "target_session_verified": false,
+        "capture_gate_initially_absent": true,
+        "credential_transport": "stdin pipe only; never argv/env/file",
+        "user_session_logoff": false,
+        "system_policy_changed": false,
+        "pre_credential_job_barrier": false,
+        "credential_write_phase_started": false,
+        "supervisor_session_before_spawn": {
+          "session_id": 2,
+          "connect_state": 4
+        },
+        "failure_type": "OSError",
+        "failure_winerror": null,
+        "owned_job_closed": true,
+        "owned_child_reaped": true,
+        "exit_code": 1,
+        "wall_seconds": 0.014661399996839464
+      }
+    },
+    {
+      "case": "setup-refusal",
+      "caught": "OSError",
+      "launched_children": 0,
+      "no_rdp_or_real_credential": true,
+      "report": {
+        "experiment": "E0057",
+        "status": "failed",
+        "command": [
+          "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+          "/v:127.0.0.1:3389",
+          "/u:Administrator",
+          "/d:AUTHOR_TEST",
+          "/from-stdin:force",
+          "/cert:deny,fingerprint:sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "/audio-mode:server",
+          "/size:1280x720",
+          "/gdi:sw",
+          "/log-level:WARN"
+        ],
+        "client_sha256": "d4e19e9a33268fb0ce575a24ab2d4b85972524f1933df008a6befc14dce19fbd",
+        "supervisor_session_before": {
+          "session_id": 2,
+          "connect_state": 4
+        },
+        "credential_input_read": true,
+        "target_session_verified": false,
+        "capture_gate_initially_absent": true,
+        "credential_transport": "stdin pipe only; never argv/env/file",
+        "user_session_logoff": false,
+        "system_policy_changed": false,
+        "pre_credential_job_barrier": false,
+        "credential_write_phase_started": false,
+        "supervisor_session_before_spawn": {
+          "session_id": 2,
+          "connect_state": 4
+        },
+        "failure_type": "OSError",
+        "failure_winerror": null,
+        "wall_seconds": 0.0007701000431552529
+      }
+    },
+    {
+      "case": "active-session-refusal",
+      "caught": "RuntimeError",
+      "launched_children": 0,
+      "no_rdp_or_real_credential": true,
+      "report": {
+        "experiment": "E0057",
+        "status": "refused",
+        "reason": "supervisor_session_not_disconnected",
+        "supervisor_session_before": {
+          "session_id": 2,
+          "connect_state": 0
+        },
+        "credential_input_read": false,
+        "credential_write_phase_started": false,
+        "pre_credential_job_barrier": false,
+        "owned_child_created": false,
+        "system_policy_changed": false,
+        "user_session_logoff": false
+      }
+    },
+    {
+      "case": "native-invalid-handle",
+      "winerror": 6,
+      "no_process_created": true,
+      "no_credential_supplied": true
+    }
+  ],
+  "source_files": [
+    {
+      "path": "tools/automation/native_owned_job.py",
+      "bytes": 5803,
+      "sha256": "9af0f315165edf569682334848d9c8bcc63122198c192a8f3f1932d2150ebbd3"
+    },
+    {
+      "path": "tools/automation/native_rdp_probe.py",
+      "bytes": 8820,
+      "sha256": "64894e2ada8a1dee960493e86c8d2a9566390bb60f8b79a9e56611a333359cd5"
+    },
+    {
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0055/job-layout.cpp",
+      "bytes": 671,
+      "sha256": "ae0285e809f3ef7fa26964b2d26ffdcf60d86feb548893635e64c36035cbcf13"
+    },
+    {
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0055/job-validation.py",
+      "bytes": 15162,
+      "sha256": "3d7c5853373f0f8a3354d35845a5e96c012e114993175a23934a1cf5d16d691a"
+    }
+  ],
+  "limitations": [
+    "Windows x64 Python/SDK26100 layout validated; no x86 Python runtime claim",
+    "Authored fixtures only: no real RDP, real credentials, game resources, global policy changes or server session logoff",
+    "Popen child waits for stdin before assignment; does not establish a general CREATE_SUSPENDED barrier",
+    "KILL_ON_JOB_CLOSE concerns assigned client processes/descendants, not independent RDP server sessions",
+    "WTSDisconnected sampled before credential read, before spawn and before credential communicate; no atomic interlock with a concurrent external RDP connection"
+  ]
+}

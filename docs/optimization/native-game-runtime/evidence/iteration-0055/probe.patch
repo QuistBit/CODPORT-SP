@@ -1,0 +1,301 @@
+--- upstream/client/CMakeLists.txt
++++ probe/client/CMakeLists.txt
+@@ -62,6 +62,10 @@
+   if(ANDROID)
+     message(STATUS "Android client module is built with Android Studio project")
+   endif()
++endif()
++
++if(WIN32 AND WITH_SAMPLE AND WITH_CLIENT)
++  add_subdirectory(Sample)
+ endif()
+ 
+ # Pick up other clients
+--- upstream/client/Sample/tf_freerdp.c
++++ probe/client/Sample/tf_freerdp.c
+@@ -22,6 +22,8 @@
+ #include <freerdp/config.h>
+ 
+ #include <errno.h>
++#include <stdlib.h>
++#include <stdint.h>
+ #include <stdio.h>
+ #include <string.h>
+ 
+@@ -41,6 +43,7 @@
+ #include <winpr/crt.h>
+ #include <winpr/assert.h>
+ #include <winpr/synch.h>
++#include <winpr/winsock.h>
+ #include <freerdp/log.h>
+ #include <freerdp/utils/helpers.h>
+ #include <freerdp/build-config.h>
+@@ -50,6 +53,89 @@
+ #include "tf_freerdp.h"
+ 
+ #define TAG CLIENT_TAG("sample")
++
++/* CODPORT authored bounded probe. Export genuine decoded primary pixels only. */
++static UINT64 probeLastFrame = 0;
++static UINT32 probeFrames = 0;
++static void probe_put32(BYTE* p, UINT32 value)
++{
++    p[0] = (BYTE)value;
++    p[1] = (BYTE)(value >> 8);
++    p[2] = (BYTE)(value >> 16);
++    p[3] = (BYTE)(value >> 24);
++}
++static BOOL probe_marker(const rdpGdi* gdi, INT32 x, INT32 y, BYTE red, BYTE green, BYTE blue)
++{
++    const BYTE* p = gdi->primary_buffer + (size_t)y * gdi->stride + (size_t)x * 4;
++    /* FreeRDP XRGB32 names byte positions in memory: X, R, G, B. */
++    return p[1] == red && p[2] == green && p[3] == blue;
++}
++static void probe_capture(rdpGdi* gdi)
++{
++    const char* dir = getenv("CODPORT_RDP_CAPTURE_DIR");
++    const char* gate = getenv("CODPORT_RDP_CAPTURE_GATE");
++    if (!gate || !*gate)
++        return;
++    const DWORD gateAttributes = GetFileAttributesA(gate);
++    if (gateAttributes == INVALID_FILE_ATTRIBUTES || (gateAttributes & FILE_ATTRIBUTE_DIRECTORY))
++        return;
++    const UINT64 now = GetTickCount64();
++    if (!dir || !*dir || !gdi || !gdi->primary_buffer || probeFrames >= 180 ||
++        (probeLastFrame && now - probeLastFrame < 1000))
++        return;
++    const INT32 width = gdi->width;
++    const INT32 height = gdi->height;
++    if (width <= 32 || height <= 32 || width > 4096 || height > 4096 ||
++        gdi->stride < (UINT32)width * 4 || gdi->dstFormat != PIXEL_FORMAT_XRGB32)
++        return;
++    /* Neutral-fixture-only acceptance: never export arbitrary desktop or game frames. */
++    if (!probe_marker(gdi, 8, 8, 10, 20, 30) ||
++        !probe_marker(gdi, width - 8, 8, 40, 50, 60) ||
++        !probe_marker(gdi, 8, height - 8, 70, 80, 90) ||
++        !probe_marker(gdi, width - 8, height - 8, 100, 110, 120))
++        return;
++    char name[32768];
++    if (snprintf(name, sizeof(name), "%s\\frame-%04u.bmp", dir, probeFrames) < 0 ||
++        strlen(name) >= sizeof(name) - 1)
++        return;
++    FILE* f = NULL;
++    if (fopen_s(&f, name, "wb") != 0 || !f)
++        return;
++    BYTE header[54] = { 'B', 'M' };
++    const UINT32 row = (UINT32)width * 4;
++    const UINT32 bytes = row * (UINT32)height;
++    probe_put32(header + 2, bytes + 54);
++    probe_put32(header + 10, 54);
++    probe_put32(header + 14, 40);
++    probe_put32(header + 18, (UINT32)width);
++    probe_put32(header + 22, (UINT32)(-height));
++    header[26] = 1;
++    header[28] = 32;
++    probe_put32(header + 34, bytes);
++    BOOL ok = fwrite(header, 1, sizeof(header), f) == sizeof(header);
++    BYTE bmpRow[4096 * 4];
++    for (INT32 y = 0; ok && y < height; y++)
++    {
++        const BYTE* input = gdi->primary_buffer + (size_t)y * gdi->stride;
++        for (INT32 x = 0; x < width; x++)
++        {
++            /* BMP BI_RGB stores B, G, R, unused. Convert actual XRGB32 bytes. */
++            bmpRow[x * 4] = input[x * 4 + 3];
++            bmpRow[x * 4 + 1] = input[x * 4 + 2];
++            bmpRow[x * 4 + 2] = input[x * 4 + 1];
++            bmpRow[x * 4 + 3] = 0;
++        }
++        ok = fwrite(bmpRow, 1, row, f) == row;
++    }
++    if (fclose(f) != 0)
++        ok = FALSE;
++    if (ok)
++    {
++        fprintf(stderr, "CODPORT_NEUTRAL_RDP_FRAME %u %d %d\n", probeFrames, width, height);
++        probeFrames++;
++        probeLastFrame = now;
++    }
++}
+ 
+ /* This function is called whenever a new frame starts.
+  * It can be used to reset invalidated areas. */
+@@ -94,6 +180,7 @@
+ 	if (hwnd->invalid->null)
+ 		return TRUE;
+ 
++	probe_capture(gdi);
+ 	return TRUE;
+ }
+ 
+@@ -155,6 +242,22 @@
+ 
+ 	settings = instance->context->settings;
+ 	WINPR_ASSERT(settings);
++
++	/* No clipboard, local files/devices or microphone forwarding in this diagnostic. */
++	if (!freerdp_settings_set_bool(settings, FreeRDP_RedirectClipboard, FALSE) ||
++	    !freerdp_settings_set_bool(settings, FreeRDP_RedirectDrives, FALSE) ||
++	    !freerdp_settings_set_bool(settings, FreeRDP_RedirectPrinters, FALSE) ||
++	    !freerdp_settings_set_bool(settings, FreeRDP_RedirectSmartCards, FALSE) ||
++	    !freerdp_settings_set_bool(settings, FreeRDP_RedirectSerialPorts, FALSE) ||
++	    !freerdp_settings_set_bool(settings, FreeRDP_RedirectParallelPorts, FALSE) ||
++	    !freerdp_settings_set_bool(settings, FreeRDP_AudioCapture, FALSE))
++		return FALSE;
++	/* Request lossless 32-bit bitmap transport so exact authored marker colors are meaningful. */
++	if (!freerdp_settings_set_bool(settings, FreeRDP_SupportGraphicsPipeline, FALSE) ||
++	    !freerdp_settings_set_bool(settings, FreeRDP_RemoteFxCodec, FALSE) ||
++	    !freerdp_settings_set_bool(settings, FreeRDP_NSCodec, FALSE) ||
++	    !freerdp_settings_set_uint32(settings, FreeRDP_ColorDepth, 32))
++		return FALSE;
+ 
+ 	/* If the callbacks provide the PEM all certificate options can be extracted, otherwise
+ 	 * only the certificate fingerprint is available. */
+@@ -194,6 +297,9 @@
+ {
+ 	rdpContext* context = nullptr;
+ 
++	/* Enable decoding before gdi_init registers update callbacks. */
++	if (!freerdp_settings_set_bool(instance->context->settings, FreeRDP_DeactivateClientDecoding, FALSE))
++		return FALSE;
+ 	if (!gdi_init(instance, PIXEL_FORMAT_XRGB32))
+ 		return FALSE;
+ 
+@@ -201,12 +307,10 @@
+ 	WINPR_ASSERT(context);
+ 	WINPR_ASSERT(context->update);
+ 
+-	/* With this setting we disable all graphics processing in the library.
++	/* CODPORT probe: retain actual graphics processing in the library.
+ 	 *
+-	 * This allows low resource (client) protocol parsing.
++	 * The authored exporter reads genuine decoded primary framebuffer pixels.
+ 	 */
+-	if (!freerdp_settings_set_bool(context->settings, FreeRDP_DeactivateClientDecoding, TRUE))
+-		return FALSE;
+ 
+ 	context->update->BeginPaint = tf_begin_paint;
+ 	context->update->EndPaint = tf_end_paint;
+@@ -269,8 +373,14 @@
+ 		goto disconnect;
+ 	}
+ 
++	const UINT64 probeStart = GetTickCount64();
+ 	while (!freerdp_shall_disconnect_context(instance->context))
+ 	{
++		if (GetTickCount64() - probeStart >= 180000)
++		{
++			fprintf(stderr, "CODPORT_RDP_LIMIT 180 seconds\n");
++			break;
++		}
+ 		nCount = freerdp_get_event_handles(instance->context, handles, ARRAYSIZE(handles));
+ 
+ 		if (nCount == 0)
+@@ -279,8 +389,10 @@
+ 			break;
+ 		}
+ 
+-		status = WaitForMultipleObjects(nCount, handles, FALSE, INFINITE);
+-
++		status = WaitForMultipleObjects(nCount, handles, FALSE, 1000);
++
++		if (status == WAIT_TIMEOUT)
++			continue;
+ 		if (status == WAIT_FAILED)
+ 		{
+ 			WLog_ERR(TAG, "WaitForMultipleObjects failed with %" PRIu32 "", status);
+@@ -304,14 +416,53 @@
+ /* Optional global initializer.
+  * Here we just register a signal handler to print out stack traces
+  * if available. */
++#if defined(_WIN32)
++static BOOL probeWinsockStarted = FALSE;
++#endif
++static void probe_winsock_cleanup(void)
++{
++#if defined(_WIN32)
++    if (probeWinsockStarted)
++    {
++        const int status = WSACleanup();
++        probeWinsockStarted = FALSE;
++        fprintf(stderr, "CODPORT_WINSOCK_CLEANUP status=%d\n", status);
++    }
++#endif
++}
+ static BOOL tf_client_global_init(void)
+ {
+-	return freerdp_handle_signals() == 0;
++#if defined(_WIN32)
++    WSADATA data = { 0 };
++    if (probeWinsockStarted)
++        return FALSE;
++    const int status = WSAStartup(MAKEWORD(2, 2), &data);
++    if (status != 0)
++    {
++        fprintf(stderr, "CODPORT_WINSOCK_STARTUP_FAILED status=%d\n", status);
++        return FALSE;
++    }
++    probeWinsockStarted = TRUE;
++    if (data.wVersion != MAKEWORD(2, 2))
++    {
++        probe_winsock_cleanup();
++        return FALSE;
++    }
++    fprintf(stderr, "CODPORT_WINSOCK_STARTUP version=%u.%u\n",
++            (unsigned)LOBYTE(data.wVersion), (unsigned)HIBYTE(data.wVersion));
++#endif
++    if (freerdp_handle_signals() != 0)
++    {
++        probe_winsock_cleanup();
++        return FALSE;
++    }
++    return TRUE;
+ }
+ 
+ /* Optional global tear down */
+ static void tf_client_global_uninit(void)
+ {
++    probe_winsock_cleanup();
+ }
+ 
+ static int tf_logon_error_info(freerdp* instance, UINT32 data, UINT32 type)
+@@ -392,6 +543,12 @@
+ int main(int argc, char* argv[])
+ {
+ 	int rc = -1;
++	WLog_SetStringLogLevel(WLog_GetRoot(), "WARN");
++	DWORD callerSession = 0;
++	if (!ProcessIdToSessionId(GetCurrentProcessId(), &callerSession))
++		return -1;
++	fprintf(stderr, "CODPORT_RDP_CALLER pid=%lu session_id=%lu (client caller, not target)\n",
++	        (unsigned long)GetCurrentProcessId(), (unsigned long)callerSession);
+ 	RDP_CLIENT_ENTRY_POINTS clientEntryPoints = WINPR_C_ARRAY_INIT;
+ 
+ 	/*
+@@ -414,6 +571,18 @@
+ 	if (!context)
+ 		goto fail;
+ 
++	/* Root must supply a private existing config directory; never use another user's RDP store. */
++	{
++		const char* path = getenv("CODPORT_RDP_CONFIG_DIR");
++		if (!path || !*path)
++			goto fail;
++		const DWORD attr = GetFileAttributesA(path);
++		if (attr == INVALID_FILE_ATTRIBUTES || !(attr & FILE_ATTRIBUTE_DIRECTORY))
++			goto fail;
++		if (!freerdp_settings_set_string(context->settings, FreeRDP_ConfigPath, path))
++			goto fail;
++	}
++
+ 	{
+ 		const int status =
+ 		    freerdp_client_settings_parse_command_line(context->settings, argc, argv, FALSE);
+@@ -441,5 +610,7 @@
+ 
+ fail:
+ 	freerdp_client_context_free(context);
++	/* Also cover startup-success/context-allocation-failure before GlobalUninit exists. */
++	probe_winsock_cleanup();
+ 	return rc;
+ }

@@ -1,5 +1,19 @@
 # Нативный серверный runtime GAME
 
+**Итог E0057 — автономный локальный RDP, настоящий VB-CABLE и меню оригинала**
+
+Итерация0055: собран настоящий headless FreeRDP3.34.1 x64/Release/MD с приватными OpenSSL3.6.4 и zlib1.3.2. Первый клиент отказал до сети0x20005: у Windows Sample отсутствовал WSAStartup. Причина подтверждена upstream Windows init и отдельным native probe10093→startup2.2→resolve0→cleanup0→10093. Кандидат2 исправляет только этот bootstrap/cleanup; учётные данные не менялись. Подготовительные MAX_PATH/camera/CRT/mtime-rebuild ошибки сохранены в provenance, не скрыты как успешные прогоны.
+
+Обычный authenticated127.0.0.1 RDP реально активировал существующий сеанс2 без внешнего подключения. Два CABLE outputs/1input, настоящий PCM44100/16/stereo прошёл; после штатного отключения клиента WTS4 и CABLE/PCM сохранились, включая поздний повтор. Перезагрузка не выполнялась. Реальный Sky capture нейтрального full-coverage окна показал счётчики19/31; PID/creation/image/session и loopback socket сопоставлены, AltF4 закрыл fixture сexit0. Raw decoded BMP пока0/UNVERIFIED; успех Sky не выдаётся за успех экспортёра.
+
+Неизменённый originalCoDSP в этом локальном сеансе действительно показал главное меню1.3, llvmpipe4.6/Mesa26.3.1/year2005 и Miles init PASS. Один быстрый NewGame click передвинул cursor, но не дал перехода; надёжный игровой ввод/Training не приняты. Retail завершён собственным60сwatchdog/reaped, RDP клиент собственным180сlimit/exit0/reaped, пользовательский сеанс не logoff. Все original16PK3/files/runtime/Steam/Mesa pins unchanged, src0fe unchanged; GAME/client/renderer не перекомпилировались.
+
+Добавлены native_rdp_probe.py, native_owned_job.py и native_desktop_fixture.cpp. Windows anonymous noninheritable KILL_ON_JOB_CLOSE назначается фактическому Popen handle до передачи stdin. SDK layout и8 meaningful OS/fixture cases PASS: normal/abrupt supervisor death с descendants, unrelated control survives, timeout/drain, redaction и setup/assign/active-session refusal. Это защита client tree, не server-session logoff и не общая suspended GAME admission. NLA/TLS сохранены, сертификат проверяется, пароль не передаётся вargv/env/файлы/публикацию. Внешний active-user guard дискретный; одновременный ручной вход не является атомарно запрещённым.
+
+Принят bounded local-desktop/audio/original-menu путь. Долгоживущий keeper, configurable game-session deadline, raw decoder export и deterministic game input остаются открыты. Нового production speed claim/архива/release нет. Следующий NCR-011 — установить фактическую доставку mouse-button/key и время удержания на собственном fixture, затем original/port menu; не повторять быстрые clicks без новых данных.
+
+[Доказательства, исходники и воспроизведение](native-game-runtime/evidence/iteration-0055/README.md).
+
 **Итог E0056 — подписанный VB-CABLE, настоящее меню оригинала и граница RDP-сеанса**
 
 Итерация0054: по явному запросу пользователя установлен официальный VB-CABLE Pack46, драйвер3.5.2.0/oem4.inf. Подписи setup/SYS Valid, каталог Microsoft Hardware Compatibility Valid; installer exit0, PnP Started, локальные CABLE Input/In16ch active. Перезагрузка не выполнялась; разработчик рекомендует её после установки, но факт необходимости для текущей ошибки не установлен.

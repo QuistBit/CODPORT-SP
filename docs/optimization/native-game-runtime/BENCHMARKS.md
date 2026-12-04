@@ -1,5 +1,11 @@
 # Измерения нативной GAME
 
+**E0057 /0055 — functional local RDP, no speed comparison**
+
+WindowsServer2025/x64/KVM4vCPU/~8GiB/noGPU. FreeRDP3.34.1 x64/MD, candidate2 SHA65f7f6ee00fd7bd2586d62ebef76c58a068512e705b10859a939269a68a8d904, OpenSSL3.6.4, serveraudio/1280x720/32bpp/softwareGDI; genuine source decoding retained, RDP GFX/RFX/NSC off for lossless neutral markers (no CoD GL change). One failed pre-network candidate1 and one successful181.6395836s localRDP connection; not AB/BA or comparable workloads.
+
+Actual original menu run: CPU111.578125s (user90.671875/kernel20.90625), wall60.359062s, peakWS115486720B/pagefile227385344B; owneddeadline/reap. Same original/Steam/Mesa/year2005 profile, now genuine CABLE/localRDP; actual menu/Miles PASS, single quickclick no transition. Whole software-rendered client time is not GAME tick cost or hardware FPS. Src0fe unchanged; no speed claim. [Receipt](evidence/iteration-0055/runtime-result.json).
+
 **E0056 /0054 — audio/session functional trial, no performance comparison**
 
 Windows Server2025/x64/KVM4vCPU/~8GiB, production src0fe unchanged; one unchanged retail+Steam+Mesa26.3.1 llvmpipe/year2005 menu run. Real Remote Audio endpoint was present at startup; parent RDP disconnected later. Whole child CPU592.171875s (user547.4375/kernel44.734375), wall240.3582853s, peak working set116649984B, peakpagefile228175872B. Owned deadline/reap, all original/runtime/Steam/Mesa pins PASS. Main menu and Miles init accepted only during active RDP; no Training/input/performance claim. This is not comparable to E0055 audio-fatal or component GAME timing and not an A/B sample. [Receipt](evidence/iteration-0054/runtime-result.json).

@@ -6,20 +6,34 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `5a16b28119dd60401f6777ef13332199182f8a7c` |
-| Итерация | `0054`, E0056 Signed virtual audio and loopback desktop feasibility |
-| Этап | P0 real retail menu with active RDP; persistent desktop/audio still open |
-| Текущая подзадача | NCR-016A DONE install only; NCR-016/010B BLOCKED unattended; NCR-016B TODO documented child session |
-| Сделано | Signed VB-CABLE installed/Started/local endpoints active; real Remote Audio PCM and observed retail main menu/Miles PASS; disconnected WinMM/capture FAIL; VDD+loopback+child API preflight. |
-| Незавершённое | Persistent audio/display/session, reliable input/checkpoints/fullTraining→us_intro; nondebug process-tree lifecycle, headless/P1/P2/P9; B4B2/D3 not closed. |
+| Последний принятый коммит до итерации | `ff61968d7a2cdc2373afe2d913ca559603ba9dd0` |
+| Итерация | `0055`, E0057 Accepted bounded local RDP desktop/audio/original menu |
+| Этап | P0 local-session functional path accepted; deterministic game input next |
+| Текущая подзадача | NCR-016B DONE boundedtrial; NCR-011 IN_PROGRESS; session bounds/keeper and raw BMP export remain |
+| Сделано | Local RDP activates same session2, actual Sky counter19/31 and original menu/Miles PASS; CABLE realPCM passes while active and later disconnected. Job guard8cases/SDK PASS; correct Winsock bootstrap; all sensitive inputs private. |
+| Незавершённое | Longer bounded local session/keeper, reliable input/checkpoints/fullTraining→us_intro; rawBMP export diagnostics optional. Campaign-launcher process-tree admission, headless/P1/P2/P9 and B4B2/D3 remain. |
 | Производственное состояние | Src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` unchanged; серверные оптимизации сохранены. Production client/renderer правки только отдельными branch/worktree; merge/rebase/force push запрещены. |
-| Компиляция | Production unchanged, exactE0050fourmodules retained; no redundant production build. Authored WinMM probe syntax and evidence/signature/pin checks PASS: evidence/iteration-0054/validation.json. |
-| Тесты | Active RDP realPCM+retail menu PASS; disconnected session0outputs/open2 and capture0x80070057 FAIL; driver install/Started/signatures PASS; child feature disabled/API available; retail deadline/reap+allpins PASS. |
-| Блокеры | Session2 disconnected hides audio/capture despite installed local CABLE endpoints. Need independent active session/real decoded framebuffer and real audio; vendor reboot recommended but not performed. Other headless/B4B2/D3 blockers retained. |
-| Следующий шаг | NCR-016B: подготовить ограниченный тест штатного Child Session с реальным декодированием кадров и WinMM внутри дочернего сеанса; сначала нейтральное окно, затем проверка при WTSDisconnected родителя. Проверить наличие/владение существующим child, исходный feature-state и cleanup/restore. Не считать обычный mstsc в том же сеансе решением; не повторять старый audiofatal и не переустанавливать исправный VB-CABLE. Если клиент/сеанс недоступен — продолжить NCR-014 process-tree lifecycle, затем сохранённый P1/D3. |
+| Компиляция | Production src unchanged/exactE0050fourmodules retained. Native neutral fixture, FreeRDP3.34.1 x64Release/MD candidate2 build+loader and SDK fixture PASS; no redundant GAME build. |
+| Тесты | Same-session binding/TCP/Sky changing frames/AltF4/realCABLE/retail menu/deadline/reap/input pins PASS. Eight OS/job/privacy tests PASS. One quick menu click no transition; raw BMP0 UNVERIFIED, no Training/campaign/input readiness. |
+| Блокеры | Reliable game button/key delivery; raw exporter has silent refusal/no BMP diagnostic; longer bounded client deadline/keeper not deployed. Remaining headless/B4B2/D3 unchanged. Persistent audio no longer blocked in tested profile. |
+| Следующий шаг | NCR-011: establish actual mouse-button/key delivery and duration on a fresh own neutral fixture with this accepted loopback transport; compare one bounded original/port menu command. Do not repeat blind quick clicks. Make session deadline configurable/bounded for longer game trials; retain job, active-user refusal and stdin-only secret flow. |
 | Автоматизация | `codport-sp-game` ACTIVE каждые30мин; текущий регламент P0–P9 сохранён |
 
 Актуальная вершина определяется Git. Последний принятый SHA относится к состоянию до этой итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Итог E0057 — автономный локальный RDP, настоящий VB-CABLE и меню оригинала**
+
+Итерация0055: собран настоящий headless FreeRDP3.34.1 x64/Release/MD с приватными OpenSSL3.6.4 и zlib1.3.2. Первый клиент отказал до сети0x20005: у Windows Sample отсутствовал WSAStartup. Причина подтверждена upstream Windows init и отдельным native probe10093→startup2.2→resolve0→cleanup0→10093. Кандидат2 исправляет только этот bootstrap/cleanup; учётные данные не менялись. Подготовительные MAX_PATH/camera/CRT/mtime-rebuild ошибки сохранены в provenance, не скрыты как успешные прогоны.
+
+Обычный authenticated127.0.0.1 RDP реально активировал существующий сеанс2 без внешнего подключения. Два CABLE outputs/1input, настоящий PCM44100/16/stereo прошёл; после штатного отключения клиента WTS4 и CABLE/PCM сохранились, включая поздний повтор. Перезагрузка не выполнялась. Реальный Sky capture нейтрального full-coverage окна показал счётчики19/31; PID/creation/image/session и loopback socket сопоставлены, AltF4 закрыл fixture сexit0. Raw decoded BMP пока0/UNVERIFIED; успех Sky не выдаётся за успех экспортёра.
+
+Неизменённый originalCoDSP в этом локальном сеансе действительно показал главное меню1.3, llvmpipe4.6/Mesa26.3.1/year2005 и Miles init PASS. Один быстрый NewGame click передвинул cursor, но не дал перехода; надёжный игровой ввод/Training не приняты. Retail завершён собственным60сwatchdog/reaped, RDP клиент собственным180сlimit/exit0/reaped, пользовательский сеанс не logoff. Все original16PK3/files/runtime/Steam/Mesa pins unchanged, src0fe unchanged; GAME/client/renderer не перекомпилировались.
+
+Добавлены native_rdp_probe.py, native_owned_job.py и native_desktop_fixture.cpp. Windows anonymous noninheritable KILL_ON_JOB_CLOSE назначается фактическому Popen handle до передачи stdin. SDK layout и8 meaningful OS/fixture cases PASS: normal/abrupt supervisor death с descendants, unrelated control survives, timeout/drain, redaction и setup/assign/active-session refusal. Это защита client tree, не server-session logoff и не общая suspended GAME admission. NLA/TLS сохранены, сертификат проверяется, пароль не передаётся вargv/env/файлы/публикацию. Внешний active-user guard дискретный; одновременный ручной вход не является атомарно запрещённым.
+
+Принят bounded local-desktop/audio/original-menu путь. Долгоживущий keeper, configurable game-session deadline, raw decoder export и deterministic game input остаются открыты. Нового production speed claim/архива/release нет. Следующий NCR-011 — установить фактическую доставку mouse-button/key и время удержания на собственном fixture, затем original/port menu; не повторять быстрые clicks без новых данных.
+
+[Доказательства, исходники и воспроизведение](evidence/iteration-0055/README.md).
 
 **Итог E0056 — подписанный VB-CABLE, настоящее меню оригинала и граница RDP-сеанса**
 
