@@ -1,0 +1,53 @@
+{
+  "status": "finished",
+  "exit_code": 57457,
+  "owned_pid": 3600,
+  "owned_child_reaped": true,
+  "owned_job_closed": true,
+  "owned_timeout": false,
+  "wall_seconds": 1244.266027500038,
+  "credential_redactions": 0,
+  "session_lifetime": {
+    "requested_seconds": 4500,
+    "native_session_seconds": 4500,
+    "supervisor_timeout_seconds": 4545,
+    "guard_grace_seconds": 45,
+    "capability": "environment-v1",
+    "inherited_duration_ignored": true
+  },
+  "supervisor_session_before": {
+    "session_id": 2,
+    "connect_state": 4
+  },
+  "supervisor_session_after": {
+    "session_id": 2,
+    "connect_state": 0
+  },
+  "user_session_logoff": false,
+  "system_policy_changed": false,
+  "report": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0071\\rdp\\report.json",
+    "bytes": 2170,
+    "sha256": "5c2c1ff83253af512b87d42ad820bd0b44272b7f44238fee586f1719843c0b2f"
+  },
+  "late_wts": {
+    "session_id": 2,
+    "connect_state": 4
+  },
+  "stop": {
+    "expected_owner": {
+      "pid": 3600,
+      "creation_filetime": 134408962445448191,
+      "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\stage-session-lifetime-1\\codport-rdp-probe.exe"
+    },
+    "image_sha256": "1a8c62c30ca4403bcb2d5e224eb6555857d04badc6c6dfb77cf3a1e18ef6d185",
+    "reason": "Bounded game attempts complete; request owned native client exit without user logoff",
+    "query_utc_filetime": 134408974780584154,
+    "stopped": true,
+    "wait_result": 0,
+    "exit_code": 57457,
+    "user_session_logoff": false,
+    "system_policy_changed": false
+  },
+  "cause": "Explicit stop of pinned owned native client after test work; not natural lifetime expiry or a crash"
+}

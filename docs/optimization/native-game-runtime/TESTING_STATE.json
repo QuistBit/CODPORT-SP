@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 68,
+  "last_completed_development_iteration": 69,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 4,
+    "completed_iterations_since_anchor": 5,
     "next_full_training_window": [
       70,
       72
@@ -16,13 +16,26 @@
     "early_full_training_due": {
       "trigger_iteration": 68,
       "target_iteration": 69,
-      "status": "TODO",
+      "status": "BLOCKED",
       "reason": "Coordinated declaration core and private Program/Session layouts changed; ordinary GAME compatibility regression requested before further substantial integration",
       "production_src_tree": "9de55ebd944ecd6087e931dac8e3ba4a5518515b",
-      "does_not_accept_unconnected_API_branch": true
+      "does_not_accept_unconnected_API_branch": true,
+      "attempt_iteration": 69,
+      "blocker": "E0071: ordinary menu clicks/Return fail with both new and accepted UI; no GAME loaded/map entered",
+      "retry_when": "Specific input/session fix or new discriminating evidence before repeating blocked full Training",
+      "evidence": "evidence/iteration-0069/README.md",
+      "blocks_independent_P1_to_P9": false
     }
   },
-  "last_full_training_attempt": null,
+  "last_full_training_attempt": {
+    "iteration": 69,
+    "experiment": "E0071",
+    "status": "BLOCKED_INPUT_BEFORE_MAP",
+    "intended_scope": "Early full Training -> us_intro",
+    "actual_scope": "Two sequential menu-only cases; GAME unobserved, no map/goals",
+    "production_src_tree": "9de55ebd944ecd6087e931dac8e3ba4a5518515b",
+    "evidence": "evidence/iteration-0069/README.md"
+  },
   "last_full_training_pass": null,
   "full_training_baseline_status": "UNVERIFIED: no complete Training -> us_intro acceptance recorded",
   "major_architecture_changes_since_anchor": [
@@ -97,6 +110,15 @@
       "experiment": "E0070",
       "production_changed": true,
       "integration_change_added": true
+    },
+    "last_game_acceptance_attempt": {
+      "iteration": 69,
+      "experiment": "E0071",
+      "status": "BLOCKED_INPUT_BEFORE_MAP",
+      "intended_scope": "Early full Training -> us_intro",
+      "actual_scope": "Two sequential menu-only cases; GAME unobserved, no map/goals",
+      "production_src_tree": "9de55ebd944ecd6087e931dac8e3ba4a5518515b",
+      "evidence": "evidence/iteration-0069/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -127,8 +149,11 @@
         "Separate genuine GAME provider activation and namespace-positive/retirement acceptance"
       ],
       "blocks_independent_P1_to_P9": false,
-      "schedule_when": "Early full baseline69; new branch acceptance only after actual GAME provider integration",
-      "evidence": "evidence/iteration-0068/README.md"
+      "schedule_when": "Retry ordinary-path full Training after concrete input fix/new evidence; genuine provider branch after actual integration. Independent architecture continues.",
+      "evidence": "evidence/iteration-0068/README.md",
+      "ordinary_game_regression_status": "BLOCKED_INPUT_BEFORE_MAP",
+      "last_attempt_iteration": 69,
+      "game_attempt_evidence": "evidence/iteration-0069/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -141,16 +166,17 @@
     }
   ],
   "next_architecture_task": {
-    "id": "Early Training69 / NCR-100 NGR-0117B4D2B3B",
-    "mechanism": "Regression of new private core, then genuine GAME provider integration",
-    "next_step": "First honor early full Training69 due after the core architecture change: pin candidate GAME b0fc74... with existing approved test engine/input tooling, preserve all source/binary guards, ordinary original GSC/objectives->us_intro. No source0fe-as-current claim. New API is not activated by GAME yet, so baseline cannot accept its branch. Then implement a separate genuine GAME VFS/provider adapter using existing owner/epoch/cleanup seal in a legal supported whole-graph profile. Do not widen function-admission/turret permissions or fake readiness. If actual gameplay blocks, preserve precise partial result without resetting full-pass/cadence and continue independent architecture.",
+    "id": "NCR-100 / NGR-0117B4D2B3B",
+    "mechanism": "Genuine GAME VFS/provider adapter",
+    "next_step": "NGR-0117B4D2B3B genuine GAME VFS/provider adapter under existing epoch/currentness/cleanup seal; independent P1 work is not blocked by GUI. Use saved E0068 core/interface and genuine currentness seal; no new census/ordering audit, fake readiness, function/turret capability widening or Training-only bundle. If caller composition is unsupported, isolate the exact dependency and continue independent D3 batch (SetPoseMovement,ladder_down,stairs_down,stairs_up).",
     "resume_evidence": "evidence/iteration-0068/README.md",
+    "game_blocker_evidence": "evidence/iteration-0069/README.md",
+    "verification": "Affected GAME compile and existing targeted plain/ASan namespace/owner/retirement components; game only for a newly uncovered mechanism. Normal cadence70-72 remains recorded but blocked identical full runs are not mandatory retries.",
     "avoid_repeating": [
       "E0069 ordering audit",
-      "Completed core protocol/192 component groups without a changed dependency",
-      "Completed explicit intake/Corner/exposedcombat/ladder_up proof",
-      "New infrastructure without a concrete acceptance blocker"
-    ],
-    "verification": "Early complete Training ordinary-path regression, then targeted genuine provider integration with affected GAME compile and existing owner/currentness components; full campaign remains unverified."
+      "E0070 core protocol/192 component groups without changed dependency",
+      "Unchanged blocked menu/Training attempt",
+      "New P0 infrastructure without a concrete architecture acceptance need"
+    ]
   }
 }
