@@ -1,0 +1,456 @@
+"""Plan and supervise bounded original/port software-GL campaign processes.
+
+No input injection or screenshot implementation is provided here: use the
+computer-use skill for observed Windows input/capture. Retail uses real private
+copies, not links, and never uses the original installation as working directory.
+The private layout is not a security sandbox or a retail filesystem proof.
+All game payloads and raw logs stay in the local ignored build directory.
+"""
+import argparse
+import ctypes
+from ctypes import wintypes
+import datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import queue
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import threading
+import time
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'tools/tests'))
+from run_native_game_runtime import MemoryCounters, windows_api
+
+
+def need(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def pin(path):
+    path = Path(path).resolve()
+    with path.open('rb') as stream:
+        digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+    return {'path': str(path), 'bytes': path.stat().st_size, 'sha256': digest}
+
+
+def load(path):
+    return json.loads(Path(path).read_bytes())
+
+
+def save(path, value):
+    Path(path).write_text(json.dumps(value, indent=2, allow_nan=False)+'\n', encoding='utf-8')
+
+
+def git(*args):
+    return subprocess.check_output(['git', *args], cwd=ROOT, text=True).strip()
+
+
+def pe32(path):
+    data = Path(path).read_bytes()
+    need(len(data) >= 64 and data[:2] == b'MZ', 'PE DOS header')
+    offset = struct.unpack_from('<I', data, 60)[0]
+    need(offset+26 <= len(data) and data[offset:offset+4] == b'PE\0\0'
+         and struct.unpack_from('<H', data, offset+4)[0] == 332
+         and struct.unpack_from('<H', data, offset+24)[0] == 267, 'Windows x86 PE32 input')
+
+
+def steam_client_pe(path):
+    """The running Steam client can be x86 or x64; its game bridge must be x86."""
+    data = Path(path).read_bytes()
+    need(len(data) >= 64 and data[:2] == b'MZ', 'Steam client PE DOS header')
+    offset = struct.unpack_from('<I', data, 60)[0]
+    need(offset+26 <= len(data) and data[offset:offset+4] == b'PE\0\0', 'Steam client PE header')
+    machine = struct.unpack_from('<H', data, offset+4)[0]
+    magic = struct.unpack_from('<H', data, offset+24)[0]
+    need((machine, magic) in ((332, 267), (34404, 523)), 'Steam client x86/x64 PE input')
+    return {'machine': machine, 'optional_magic': magic}
+
+
+class Module(ctypes.Structure):
+    _fields_ = [('size', wintypes.DWORD), ('module_id', wintypes.DWORD),
+                ('pid', wintypes.DWORD), ('global_usage', wintypes.DWORD),
+                ('process_usage', wintypes.DWORD), ('base', ctypes.POINTER(ctypes.c_byte)),
+                ('base_size', wintypes.DWORD), ('handle', wintypes.HMODULE),
+                ('name', wintypes.WCHAR*256), ('path', wintypes.WCHAR*260)]
+
+
+def loaded_modules(kernel, pid):
+    kernel.CreateToolhelp32Snapshot.argtypes = [wintypes.DWORD, wintypes.DWORD]
+    kernel.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
+    kernel.Module32FirstW.argtypes = [wintypes.HANDLE, ctypes.POINTER(Module)]
+    kernel.Module32FirstW.restype = wintypes.BOOL
+    kernel.Module32NextW.argtypes = kernel.Module32FirstW.argtypes
+    kernel.Module32NextW.restype = wintypes.BOOL
+    snapshot = kernel.CreateToolhelp32Snapshot(8 | 16, pid)
+    if snapshot == ctypes.c_void_p(-1).value:
+        return {'error': ctypes.get_last_error(), 'modules': []}
+    found = []
+    try:
+        entry = Module()
+        entry.size = ctypes.sizeof(entry)
+        valid = kernel.Module32FirstW(snapshot, ctypes.byref(entry))
+        while valid:
+            name = entry.name.casefold()
+            if (any(part in name for part in ('opengl', 'glu32', 'gallium', 'glapi', 'llvm'))
+                    or name in ('qagamex86.dll', 'gamex86.dll', 'cgamex86.dll', 'uix86.dll',
+                                'steam.dll', 'steamclient.dll', 'steamclient64.dll', 'steam_api.dll')):
+                found.append({**pin(entry.path), 'module': entry.name})
+            valid = kernel.Module32NextW(snapshot, ctypes.byref(entry))
+    finally:
+        kernel.CloseHandle(snapshot)
+    return {'modules': found}
+
+
+def gl_facts(profile):
+    facts = []
+    for path in (profile/'main').glob('*.log'):
+        data = path.read_bytes()
+        for tag in ('GL_VENDOR', 'GL_RENDERER', 'GL_VERSION'):
+            facts.extend(match.decode('ascii', 'replace')[:512] for match in
+                         re.findall(rb'^'+tag.encode()+rb'[^\r\n]*', data, re.M))
+    return list(dict.fromkeys(facts))
+
+
+def process_identity(kernel, handle, pid):
+    created, exited, system, user = (wintypes.FILETIME() for _ in range(4))
+    need(kernel.GetProcessTimes(handle, ctypes.byref(created), ctypes.byref(exited),
+                                ctypes.byref(system), ctypes.byref(user)), 'Owned creation identity')
+    kernel.QueryFullProcessImageNameW.argtypes = [wintypes.HANDLE, wintypes.DWORD,
+                                               wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD)]
+    kernel.QueryFullProcessImageNameW.restype = wintypes.BOOL
+    image = ctypes.create_unicode_buffer(32768)
+    length = wintypes.DWORD(len(image))
+    need(kernel.QueryFullProcessImageNameW(handle, 0, image, ctypes.byref(length)),
+         'Owned image identity')
+    return {'pid': pid, 'creation_filetime': (created.dwHighDateTime << 32) | created.dwLowDateTime,
+            'image': str(Path(image.value).resolve())}
+
+
+def stop_owned(kernel, handle, child, owner):
+    """Use the Popen-owned process handle, after checking identity again."""
+    if child.poll() is None:
+        need(process_identity(kernel, handle, child.pid) == owner,
+             'Refuse termination after owned identity mismatch')
+        child.terminate()
+    return child.wait(timeout=10)
+
+
+def child_environment(plan):
+    """Optionally extend only this child's normal DLL-search PATH.
+
+    The unmodified inherited environment is never serialized. No app ID,
+    account state, Steam binaries or global environment are changed here.
+    """
+    selected = plan.get('steam_environment')
+    if selected is None:
+        return None
+    need(plan['case'] == 'original', 'Steam PATH is original-only')
+    environment = os.environ.copy()
+    environment['PATH'] = selected['path_prefix']+os.pathsep+environment.get('PATH', '')
+    return environment
+
+
+def finish_report(kernel, handle, child, owner, report, plan, copied, profile, out):
+    """Reap through the retained Popen handle even if a diagnostic query fails.
+
+    A query-handle error must not bypass termination, CloseHandle or the final
+    receipt. The fallback never resolves or opens another process by PID.
+    """
+    cleanup_errors = []
+    try:
+        if child is not None and child.poll() is None:
+            try:
+                need(handle is not None and owner is not None, 'Owned query identity unavailable')
+                stop_owned(kernel, handle, child, owner)
+            except BaseException as error:
+                cleanup_errors.append({'stage': 'identity_checked_stop',
+                                       'error': type(error).__name__+': '+str(error)})
+                try:
+                    # Popen retains the original native handle. A failed image
+                    # or FILETIME query cannot redirect this to a reused PID.
+                    if child.poll() is None:
+                        child.terminate()
+                    child.wait(timeout=10)
+                except BaseException as fallback_error:
+                    cleanup_errors.append({'stage': 'retained_handle_stop',
+                                           'error': type(fallback_error).__name__+': '+str(fallback_error)})
+        if child is not None:
+            try:
+                child.wait(timeout=10)
+            except BaseException as error:
+                cleanup_errors.append({'stage': 'final_wait',
+                                       'error': type(error).__name__+': '+str(error)})
+    finally:
+        try:
+            if handle and not kernel.CloseHandle(handle):
+                cleanup_errors.append({'stage': 'query_handle_close',
+                                       'error': 'CloseHandle returned false'})
+        except BaseException as error:
+            cleanup_errors.append({'stage': 'query_handle_close',
+                                   'error': type(error).__name__+': '+str(error)})
+        finally:
+            try:
+                report['owned_child_reaped'] = child is not None and child.poll() is not None
+            except BaseException as error:
+                report['owned_child_reaped'] = False
+                cleanup_errors.append({'stage': 'final_child_state',
+                                       'error': type(error).__name__+': '+str(error)})
+            if cleanup_errors:
+                report['cleanup_error'] = cleanup_errors
+                report['status'] = 'failed'
+            if child is not None and not report['owned_child_reaped']:
+                report['status'] = 'failed'
+            try:
+                report['original_archives_after'] = [pin(row['path']) for row in plan['original_archives']]
+                report['original_assets_unchanged'] = report['original_archives_after'] == plan['original_archives']
+                report['original_runtime_after'] = [pin(row['path']) for row in plan['original_runtime_inputs']]
+                report['original_runtime_unchanged'] = report['original_runtime_after'] == [
+                    {key: row[key] for key in ('path', 'bytes', 'sha256')}
+                    for row in plan['original_runtime_inputs']]
+                report['runtime_unchanged'] = [pin(row['path']) for row in copied] == copied
+                selected = plan.get('steam_environment')
+                report['steam_inputs_after'] = ([pin(row['path']) for row in selected['inputs']]
+                                                if selected else [])
+                report['steam_inputs_unchanged'] = (report['steam_inputs_after'] == selected['inputs']
+                                                    if selected else True)
+                report['private_raw_logs'] = [pin(path) for path in sorted(out.rglob('*.log'))]
+                report['private_configs_after'] = [pin(path) for path in sorted(profile.rglob('*.cfg'))]
+            except BaseException as error:
+                report['status'] = 'failed'
+                report['final_verification_error'] = type(error).__name__+': '+str(error)
+            finally:
+                save(out/'report.json', report)
+
+
+def make_plan(args):
+    need(os.name == 'nt', 'This launcher requires Windows')
+    need(re.fullmatch(r'E[0-9]{4}', args.experiment) is not None, 'Canonical experiment identifier')
+    need(60 <= args.seconds <= 7200, 'Deadline must be 60..7200 seconds')
+    need(re.fullmatch(r'[a-z0-9_]+', args.map) is not None, 'Canonical map identifier')
+    out = args.out.resolve()
+    need(out.is_relative_to(ROOT/'build/native-campaign-runtime') and not out.exists(),
+         'Fresh output must be under build/native-campaign-runtime; original install is never output')
+    need(git('branch', '--show-current') == 'optimization/native-game-runtime', 'Owned server branch')
+    need(not git('diff', '--name-only', 'HEAD', '--', 'src')
+         and not git('ls-files', '--others', '--exclude-standard', '--', 'src'),
+         'No uncommitted production source')
+    build = load(args.build_manifest)
+    need(build['status'] == 'passed' and len(build['binaries']) == 4
+         and build['production_src_tree'] == git('rev-parse', 'HEAD:src'),
+         'Build source must match current production source tree')
+    expected_names = {'WolfSP.exe', 'qagamex86.dll', 'cgamex86.dll', 'uix86.dll'}
+    need({row['name'] for row in build['binaries']} == expected_names, 'Current port four-module ABI')
+    for row in build['binaries']:
+        need(pin(row['path']) == {key: row[key] for key in ('path', 'bytes', 'sha256')},
+             'Exact pinned build module')
+        pe32(row['path'])
+    accepted = load(args.assets_manifest)
+    originals = accepted['original_archives_after']
+    need(accepted['original_assets_unchanged'] and len(originals) == 16, 'Accepted sixteen PK3 inputs')
+    install = Path(originals[0]['path']).resolve().parent.parent
+    need(all(Path(row['path']).resolve().parent == install/'Main' for row in originals),
+         'One exact original archive directory')
+    need(len({row['path'] for row in originals}) == 16, 'Unique original archive inputs')
+    steam_environment = None
+    if args.steam_dir is not None:
+        need(args.case == 'original', '--steam-dir is original-only')
+        steam_dir = args.steam_dir.resolve(strict=True)
+        need(steam_dir.is_dir() and os.pathsep not in str(steam_dir), 'One actual Steam directory')
+        steam_inputs = [pin(steam_dir/name) for name in ('Steam.exe', 'Steam.dll')]
+        client_pe = steam_client_pe(steam_inputs[0]['path'])
+        pe32(steam_inputs[1]['path'])
+        steam_environment = {'directory': str(steam_dir), 'path_prefix': str(steam_dir),
+                             'inputs': steam_inputs, 'client_PE': client_pe,
+                             'bridge_PE': {'machine': 332, 'optional_magic': 267},
+                             'scope': 'Only child PATH prefix; no global environment or Steam account/app state changes.'}
+    original_names = ('CoDSP.exe', 'gamex86.dll', 'cgamex86.dll', 'uix86.dll',
+                      'mss32.dll', 'EaxMan.dll', 'validatekey.dll', 'cod.bmp', 'localization.txt')
+    original_inputs = [{**pin(install/name), 'name': name} for name in original_names]
+    original_inputs.extend({**pin(path), 'name': path.relative_to(install).as_posix()}
+                           for path in sorted((install/'miles').rglob('*')) if path.is_file())
+    for name in original_names[:4]:
+        pe32(install/name)
+    runtime = out/'runtime'
+    profile = out/'profile' if args.case == 'port' else runtime
+    settings = {'dedicated': '0', 'fs_basepath': str(profile), 'fs_homepath': str(profile),
+                'fs_cdpath': str(install), 'fs_game': 'main', 'vm_game': '0', 'vm_cgame': '0',
+                'vm_ui': '0', 'logfile': '2', 'com_introplayed': '1', 'r_allowSoftwareGL': '1',
+                'r_glDriver': 'opengl32', 'r_fullscreen': '0', 'r_mode': '3',
+                'r_ignorehwgamma': '1', 'r_picmip': '2', 'sv_fps': '20', 'g_skill': '1'}
+    if args.case == 'original':
+        # A complete private resource layout removes the dependency on retail
+        # recognizing fs_cdpath/homepath. It still is not an OS write sandbox.
+        settings = {key: value for key, value in settings.items()
+                    if key not in ('vm_game', 'vm_cgame', 'vm_ui', 'fs_game')}
+        settings['fs_cdpath'] = ''
+    command = [str(runtime/('WolfSP.exe' if args.case == 'port' else 'CoDSP.exe'))]
+    for key, value in settings.items():
+        command.extend(['+set', key, value])
+    if not args.menu:
+        command.extend(['+spmap', args.map])
+    need(len(subprocess.list2cmdline(command[1:]).encode('mbcs')) < 1024,
+         'Port WinMain bounded command capacity')
+    staging = build['binaries'] if args.case == 'port' else original_inputs+[
+        {**row, 'name': 'Main/'+Path(row['path']).name} for row in originals]
+    if args.case == 'original':
+        need(shutil.disk_usage(ROOT).free > sum(row['bytes'] for row in staging)+256*1024*1024,
+             'Enough disk for full private original copies plus reserve')
+    return {'schema': 2, 'experiment': args.experiment, 'status': 'planned', 'case': args.case,
+            'source_head': git('rev-parse', 'HEAD'), 'production_src_tree': build['production_src_tree'],
+            'launcher': pin(__file__), 'build_manifest': pin(args.build_manifest),
+            'assets_manifest': pin(args.assets_manifest), 'runtime_inputs': build['binaries'],
+            'staging_inputs': staging,
+            'steam_environment': steam_environment,
+            'original_runtime_inputs': original_inputs, 'original_archives': originals,
+            'original_assets_verified_at_plan': False, 'output': str(out), 'runtime': str(runtime),
+            'profile': str(profile), 'settings': settings, 'command': command, 'cwd': str(runtime),
+            'deadline_seconds': args.seconds, 'map': None if args.menu else args.map,
+            'execution_allowed': True,
+            'original_command_status': 'PRIVATE_COPY_DIAGNOSTIC_NOT_YET_RUNTIME_VERIFIED',
+            'original_layout': 'Real copies of exact root EXE/DLLs/cod.bmp/localization.txt, miles files and sixteen Main PK3. No user configs/saves, links or original-directory CWD. Not a security sandbox; external retail write behavior remains unverified.',
+            'acceptance': {'launch': False, 'visual': False, 'campaign': False,
+                           'reproducible_input': False, 'screenshots': False, 'GAME_tick_performance': False},
+            'capture_and_input': 'Use computer-use skill on returned unique game window; checkpoint capture/input orchestration pending.',
+            'raw_logs_private': True, 'commercial_payload_publication': False,
+            'measurement_scope': 'Whole direct process including startup/loading, GAME and CPU renderer; not GAME tick/FPS benchmark.'}
+
+
+def run(plan):
+    need([pin(row['path']) for row in plan['original_archives']] == plan['original_archives'],
+         'Original archive hashes before launch')
+    need(all(pin(row['path']) == {key: row[key] for key in ('path', 'bytes', 'sha256')}
+             for row in plan['original_runtime_inputs']), 'Original executable/support inputs before launch')
+    selected = plan.get('steam_environment')
+    if selected:
+        need([pin(row['path']) for row in selected['inputs']] == selected['inputs'],
+             'Selected Steam inputs before launch')
+    out, runtime, profile = (Path(plan[key]) for key in ('output', 'runtime', 'profile'))
+    out.mkdir(parents=True, exist_ok=False)
+    runtime.mkdir()
+    (profile/'main').mkdir(parents=True, exist_ok=True)
+    copied = []
+    for row in plan['staging_inputs']:
+        target = runtime/row['name']
+        need(target.resolve().is_relative_to(runtime), 'Private copy destination')
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(row['path'], target)
+        need(pin(target)['sha256'] == row['sha256'], 'Copied exact module')
+        copied.append(pin(target))
+    # Port starts with the same empty personal-config seam as E0051. Retail
+    # starts only from its private unchanged PK3 default.cfg, no guessed config name.
+    config_before = None
+    if plan['case'] == 'port':
+        (profile/'main/wolfconfig.cfg').write_text('// Isolated CPU OpenGL campaign test.\n', encoding='ascii')
+        config_before = pin(profile/'main/wolfconfig.cfg')
+    report = dict(plan, status='prepared', original_assets_verified_at_plan=True,
+                  runtime_copies=copied, initial_private_config=config_before,
+                  started_utc=datetime.datetime.now(datetime.UTC).isoformat())
+    kernel, psapi = windows_api()
+    child = handle = owner = None
+    commands = queue.Queue()
+    def read_commands():
+        for line in sys.stdin:
+            commands.put(line.strip())
+    threading.Thread(target=read_commands, daemon=True).start()
+    started = time.perf_counter()
+    termination = None
+    next_inventory = 0
+    try:
+        with (out/'stdout.log').open('xb') as stdout, (out/'stderr.log').open('xb') as stderr:
+            child = subprocess.Popen(plan['command'], cwd=runtime, stdin=subprocess.DEVNULL,
+                                     stdout=stdout, stderr=stderr, env=child_environment(plan))
+            handle = kernel.OpenProcess(0x0400 | 0x0010, False, child.pid)
+            need(bool(handle), 'Owned query handle')
+            owner = process_identity(kernel, handle, child.pid)
+            need(Path(owner['image']) == Path(plan['command'][0]).resolve(), 'Actual owned image')
+            report.update(owner=owner, status='running')
+            save(out/'report.json', report)
+            print(json.dumps({'status': 'launched', 'owner': owner, 'report': str(out/'report.json')}), flush=True)
+            while child.poll() is None:
+                try:
+                    command = commands.get(timeout=.25)
+                except queue.Empty:
+                    command = ''
+                elapsed = time.perf_counter()-started
+                if elapsed >= next_inventory or command == 'status':
+                    inventory = loaded_modules(kernel, child.pid)
+                    # Preserve the last successful inventory if an exit races the snapshot.
+                    if inventory['modules']:
+                        report['loaded_modules'] = inventory
+                    report['GL_facts'] = gl_facts(profile)
+                    save(out/'report.json', report)
+                    next_inventory = elapsed+5
+                    if command == 'status':
+                        print(json.dumps({'status': 'running', 'owner': owner,
+                                          'elapsed_seconds': elapsed, 'GL_facts': report['GL_facts'],
+                                          'loaded_modules': report.get('loaded_modules')}), flush=True)
+                if command in ('stop', 'terminate') or elapsed >= plan['deadline_seconds']:
+                    termination = 'owned supervisor request' if command else 'owned deadline'
+                    stop_owned(kernel, handle, child, owner)
+                    break
+            exit_code = child.wait(timeout=10)
+            created, exited, system, user = (wintypes.FILETIME() for _ in range(4))
+            need(kernel.GetProcessTimes(handle, ctypes.byref(created), ctypes.byref(exited),
+                                        ctypes.byref(system), ctypes.byref(user)), 'Final owned CPU')
+            memory = MemoryCounters()
+            memory.cb = ctypes.sizeof(memory)
+            need(psapi.GetProcessMemoryInfo(handle, ctypes.byref(memory), memory.cb), 'Final owned memory')
+            seconds = lambda value: ((value.dwHighDateTime << 32) | value.dwLowDateTime)/10_000_000
+            report.update(status='executed', termination_reason=termination,
+                          process={'exit_code': exit_code, 'owned_child_reaped': True,
+                                   'terminated': termination is not None,
+                                   'wall_seconds': time.perf_counter()-started,
+                                   'user_cpu_seconds': seconds(user), 'kernel_cpu_seconds': seconds(system),
+                                   'cpu_seconds': seconds(user)+seconds(system),
+                                   'peak_working_set_bytes': memory.PeakWorkingSetSize,
+                                   'peak_pagefile_bytes': memory.PeakPagefileUsage},
+                          GL_facts=gl_facts(profile))
+    except BaseException as error:
+        report.update(status='failed', error=type(error).__name__+': '+str(error))
+        raise
+    finally:
+        finish_report(kernel, handle, child, owner, report, plan, copied, profile, out)
+    print(json.dumps({'status': report['status'], 'process': report.get('process'),
+                      'original_assets_unchanged': report['original_assets_unchanged'],
+                      'report': pin(out/'report.json')}), flush=True)
+    need(report['original_assets_unchanged'] and report['original_runtime_unchanged']
+         and report['runtime_unchanged'] and report['steam_inputs_unchanged'], 'Final immutable inputs')
+    need(report['status'] == 'executed' and report['owned_child_reaped'],
+         'Final execution/cleanup receipt must pass')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument('--plan', action='store_true', help='Read-only plan; no output creation or process launch')
+    action.add_argument('--go', action='store_true', help='Explicitly execute an allowed case')
+    parser.add_argument('--case', choices=('original', 'port'), required=True)
+    parser.add_argument('--experiment', default='E0053', help='Evidence experiment identifier E####')
+    parser.add_argument('--steam-dir', type=Path,
+                        help='Original-only installed Steam directory to prepend to this child PATH')
+    parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--map', default='training')
+    parser.add_argument('--menu', action='store_true', help='Launch menu only; omit direct map command')
+    parser.add_argument('--seconds', type=int, default=1200)
+    parser.add_argument('--build-manifest', type=Path,
+                        default=ROOT/'build/native-game-runtime/iteration-0048/build-manifest.json')
+    parser.add_argument('--assets-manifest', type=Path,
+                        default=ROOT/'docs/optimization/native-game-runtime/evidence/iteration-0049/map-process-report.json')
+    args = parser.parse_args()
+    plan = make_plan(args)
+    if args.plan:
+        print(json.dumps(plan, indent=2, allow_nan=False))
+        return 0
+    run(plan)
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

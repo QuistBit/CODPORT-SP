@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "experiment": "E0054",
+  "status": "passed",
+  "launcher": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\automation\\native_campaign_runtime.py",
+    "bytes": 29160,
+    "sha256": "186f704c0b11d2ce77517d61d679047050e24db3040cb3d79ac8de29cfc33cd3"
+  },
+  "previous_launcher": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0052\\mesa-runtime-launcher-before.py",
+    "bytes": 25320,
+    "sha256": "947e3333ee20e88271c8091e7c4bb006b8d6a22706665364580bd6cc335ab206"
+  },
+  "manifest": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\mesa-26.3.1-msvc\\mesa-wgl-x86-manifest.json",
+    "bytes": 1707,
+    "sha256": "79da3ad4ebd498b14d47aeeecaa81fd3867b558be5fd0b5e14959fc783d872ff"
+  },
+  "probe_source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0052\\mesa-runtime-probe.py",
+    "bytes": 5627,
+    "sha256": "e06db3c83a236ae75934c3943af15358507d5664bca8c38b6f59beab9e472fbc"
+  },
+  "checks": {
+    "syntax_compiled": true,
+    "both_readonly_plans_exit0": true,
+    "plans_created_no_output_dirs": true,
+    "actual_pinned_PE32_pair_admitted": true,
+    "absolute_private_r_glDriver": true,
+    "copy_targets_no_collisions": true,
+    "actual_WinMain_capacity_checked": true,
+    "child_only_llvmpipe_and_Steam_prefix": true,
+    "parent_environment_unchanged": true,
+    "no_Mesa_no_Steam_inherits_environment": true,
+    "tampered_file_pin_refused_without_file_mutation": true,
+    "inherited_extension_cap_and_no_error_refused": true
+  },
+  "command_lengths": [
+    {
+      "case": "original",
+      "WinMain_argument_bytes": 662
+    },
+    {
+      "case": "port",
+      "WinMain_argument_bytes": 770
+    }
+  ],
+  "benign_child": {
+    "gallium_driver": "llvmpipe",
+    "Steam_prefix": true
+  },
+  "games_launched": 0,
+  "Mesa_DLLs_executed": 0,
+  "scope": "Planning, metadata admission and benign Python child environment only. Actual game/Mesa loading and visual acceptance belong to root runtime trial."
+}

@@ -81,7 +81,7 @@ class Module(ctypes.Structure):
                 ('name', wintypes.WCHAR*256), ('path', wintypes.WCHAR*260)]
 
 
-def loaded_modules(kernel, pid):
+def loaded_modules(kernel, pid, extra_names=()):
     kernel.CreateToolhelp32Snapshot.argtypes = [wintypes.DWORD, wintypes.DWORD]
     kernel.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
     kernel.Module32FirstW.argtypes = [wintypes.HANDLE, ctypes.POINTER(Module)]
@@ -92,6 +92,7 @@ def loaded_modules(kernel, pid):
     if snapshot == ctypes.c_void_p(-1).value:
         return {'error': ctypes.get_last_error(), 'modules': []}
     found = []
+    extra_names = {name.casefold() for name in extra_names}
     try:
         entry = Module()
         entry.size = ctypes.sizeof(entry)
@@ -99,6 +100,7 @@ def loaded_modules(kernel, pid):
         while valid:
             name = entry.name.casefold()
             if (any(part in name for part in ('opengl', 'glu32', 'gallium', 'glapi', 'llvm'))
+                    or name in extra_names
                     or name in ('qagamex86.dll', 'gamex86.dll', 'cgamex86.dll', 'uix86.dll',
                                 'steam.dll', 'steamclient.dll', 'steamclient64.dll', 'steam_api.dll')):
                 found.append({**pin(entry.path), 'module': entry.name})
@@ -143,18 +145,56 @@ def stop_owned(kernel, handle, child, owner):
 
 
 def child_environment(plan):
-    """Optionally extend only this child's normal DLL-search PATH.
+    """Select child-only Steam discovery and actual software driver.
 
     The unmodified inherited environment is never serialized. No app ID,
     account state, Steam binaries or global environment are changed here.
     """
     selected = plan.get('steam_environment')
-    if selected is None:
+    mesa = plan.get('mesa_environment')
+    if selected is None and mesa is None:
         return None
-    need(plan['case'] == 'original', 'Steam PATH is original-only')
     environment = os.environ.copy()
-    environment['PATH'] = selected['path_prefix']+os.pathsep+environment.get('PATH', '')
+    if selected is not None:
+        need(plan['case'] == 'original', 'Steam PATH is original-only')
+        environment['PATH'] = selected['path_prefix']+os.pathsep+environment.get('PATH', '')
+    if mesa is not None:
+        need(mesa['gallium_driver'] == 'llvmpipe', 'Select actual CPU driver without feature overrides')
+        environment['GALLIUM_DRIVER'] = 'llvmpipe'
     return environment
+
+
+def mesa_selection(manifest_path):
+    """Admit pinned PE32 package DLLs for a fresh app-local runtime only."""
+    path = manifest_path.resolve(strict=True)
+    need(path.is_relative_to(ROOT/'build/native-campaign-runtime/dependencies'),
+         'Mesa manifest must be in private dependency cache')
+    manifest = load(path)
+    need(manifest.get('schema') == 1 and manifest.get('status') == 'verified'
+         and manifest.get('kind') == 'mesa-wgl-x86', 'Verified x86 Mesa WGL manifest')
+    files = manifest.get('files')
+    need(isinstance(files, list) and 2 <= len(files) <= 64, 'Bounded pinned Mesa DLL list')
+    names = set()
+    selected = []
+    for row in files:
+        name = row.get('name', '')
+        need(re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]*\.dll', name, re.I) is not None,
+             'Mesa package destination must be one DLL basename')
+        need(name.casefold() not in names, 'Unique Mesa DLL basenames')
+        names.add(name.casefold())
+        source = Path(row['path']).resolve(strict=True)
+        need(source.is_relative_to(path.parent), 'Mesa DLL source remains in selected private package')
+        need(pin(source) == {key: row[key] for key in ('path', 'bytes', 'sha256')},
+             'Exact selected Mesa DLL')
+        pe32(source)
+        selected.append({**pin(source), 'name': name})
+    need({'opengl32.dll', 'libgallium_wgl.dll'} <= names, 'Mesa WGL loader and megadriver required')
+    need(not any(os.environ.get(key) for key in ('MESA_GL_VERSION_OVERRIDE',
+             'MESA_GLSL_VERSION_OVERRIDE', 'MESA_EXTENSION_OVERRIDE',
+             'MESA_EXTENSION_MAX_YEAR', 'MESA_NO_ERROR')),
+         'No inherited GL/GLSL/extension caps or disabled error checks for Mesa trial')
+    return {'manifest': pin(path), 'files': selected, 'gallium_driver': 'llvmpipe',
+            'scope': 'Pinned app-local PE32 copies and child GALLIUM_DRIVER only; no system driver, registry or feature override.'}
 
 
 def finish_report(kernel, handle, child, owner, report, plan, copied, profile, out):
@@ -220,6 +260,12 @@ def finish_report(kernel, handle, child, owner, report, plan, copied, profile, o
                                                 if selected else [])
                 report['steam_inputs_unchanged'] = (report['steam_inputs_after'] == selected['inputs']
                                                     if selected else True)
+                mesa = plan.get('mesa_environment')
+                report['mesa_inputs_after'] = ([pin(row['path']) for row in mesa['files']]
+                                               if mesa else [])
+                report['mesa_inputs_unchanged'] = (report['mesa_inputs_after'] == [
+                    {key: row[key] for key in ('path', 'bytes', 'sha256')}
+                    for row in mesa['files']] if mesa else True)
                 report['private_raw_logs'] = [pin(path) for path in sorted(out.rglob('*.log'))]
                 report['private_configs_after'] = [pin(path) for path in sorted(profile.rglob('*.cfg'))]
             except BaseException as error:
@@ -279,6 +325,7 @@ def make_plan(args):
         pe32(install/name)
     runtime = out/'runtime'
     profile = out/'profile' if args.case == 'port' else runtime
+    mesa_environment = mesa_selection(args.mesa_manifest) if args.mesa_manifest is not None else None
     settings = {'dedicated': '0', 'fs_basepath': str(profile), 'fs_homepath': str(profile),
                 'fs_cdpath': str(install), 'fs_game': 'main', 'vm_game': '0', 'vm_cgame': '0',
                 'vm_ui': '0', 'logfile': '2', 'com_introplayed': '1', 'r_allowSoftwareGL': '1',
@@ -290,6 +337,8 @@ def make_plan(args):
         settings = {key: value for key, value in settings.items()
                     if key not in ('vm_game', 'vm_cgame', 'vm_ui', 'fs_game')}
         settings['fs_cdpath'] = ''
+    if mesa_environment:
+        settings['r_glDriver'] = str(runtime/'opengl32.dll')
     command = [str(runtime/('WolfSP.exe' if args.case == 'port' else 'CoDSP.exe'))]
     for key, value in settings.items():
         command.extend(['+set', key, value])
@@ -299,6 +348,10 @@ def make_plan(args):
          'Port WinMain bounded command capacity')
     staging = build['binaries'] if args.case == 'port' else original_inputs+[
         {**row, 'name': 'Main/'+Path(row['path']).name} for row in originals]
+    if mesa_environment:
+        staging = [*staging, *mesa_environment['files']]
+    need(len({row['name'].casefold() for row in staging}) == len(staging),
+         'No runtime copy target collisions')
     if args.case == 'original':
         need(shutil.disk_usage(ROOT).free > sum(row['bytes'] for row in staging)+256*1024*1024,
              'Enough disk for full private original copies plus reserve')
@@ -308,6 +361,7 @@ def make_plan(args):
             'assets_manifest': pin(args.assets_manifest), 'runtime_inputs': build['binaries'],
             'staging_inputs': staging,
             'steam_environment': steam_environment,
+            'mesa_environment': mesa_environment,
             'original_runtime_inputs': original_inputs, 'original_archives': originals,
             'original_assets_verified_at_plan': False, 'output': str(out), 'runtime': str(runtime),
             'profile': str(profile), 'settings': settings, 'command': command, 'cwd': str(runtime),
@@ -331,6 +385,11 @@ def run(plan):
     if selected:
         need([pin(row['path']) for row in selected['inputs']] == selected['inputs'],
              'Selected Steam inputs before launch')
+    mesa = plan.get('mesa_environment')
+    if mesa:
+        need(pin(mesa['manifest']['path']) == mesa['manifest'], 'Selected Mesa manifest unchanged')
+        need(all(pin(row['path']) == {key: row[key] for key in ('path', 'bytes', 'sha256')}
+                 for row in mesa['files']), 'Selected Mesa inputs before launch')
     out, runtime, profile = (Path(plan[key]) for key in ('output', 'runtime', 'profile'))
     out.mkdir(parents=True, exist_ok=False)
     runtime.mkdir()
@@ -380,7 +439,8 @@ def run(plan):
                     command = ''
                 elapsed = time.perf_counter()-started
                 if elapsed >= next_inventory or command == 'status':
-                    inventory = loaded_modules(kernel, child.pid)
+                    inventory = loaded_modules(kernel, child.pid,
+                                               [row['name'] for row in mesa['files']] if mesa else ())
                     # Preserve the last successful inventory if an exit races the snapshot.
                     if inventory['modules']:
                         report['loaded_modules'] = inventory
@@ -421,7 +481,8 @@ def run(plan):
                       'original_assets_unchanged': report['original_assets_unchanged'],
                       'report': pin(out/'report.json')}), flush=True)
     need(report['original_assets_unchanged'] and report['original_runtime_unchanged']
-         and report['runtime_unchanged'] and report['steam_inputs_unchanged'], 'Final immutable inputs')
+         and report['runtime_unchanged'] and report['steam_inputs_unchanged']
+         and report['mesa_inputs_unchanged'], 'Final immutable inputs')
     need(report['status'] == 'executed' and report['owned_child_reaped'],
          'Final execution/cleanup receipt must pass')
 
@@ -432,9 +493,11 @@ def main():
     action.add_argument('--plan', action='store_true', help='Read-only plan; no output creation or process launch')
     action.add_argument('--go', action='store_true', help='Explicitly execute an allowed case')
     parser.add_argument('--case', choices=('original', 'port'), required=True)
-    parser.add_argument('--experiment', default='E0053', help='Evidence experiment identifier E####')
+    parser.add_argument('--experiment', default='E0054', help='Evidence experiment identifier E####')
     parser.add_argument('--steam-dir', type=Path,
                         help='Original-only installed Steam directory to prepend to this child PATH')
+    parser.add_argument('--mesa-manifest', type=Path,
+                        help='Pinned x86 WGL package manifest for private app-local Mesa copies')
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--map', default='training')
     parser.add_argument('--menu', action='store_true', help='Launch menu only; omit direct map command')

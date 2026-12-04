@@ -1,5 +1,7 @@
 # Client Runtime — состояние восстановления
 
+**E0054 /0052 update.** Пара app-local PE32MesaDLL проверена поarchive/PE/imports и фактическимloadedhashes. Bothoriginal/port reached llvmpipeOpenGL4.6; original thenE06D7363 beforemenu, throwingcallerunknown. Portmainmenu capturedafterforegroundactivation; Down/clicks didnottransition, no reliableinput/gameplay grant. WTSActive/capture succeeded thistrial. Production0fe unchanged, no systemdriver/source/Steam/GSC changes. [Results](evidence/iteration-0052/README.md).
+
 **E0053 /0051 update.** Child-only Steam directory PATH снял Failed to find Steam; actual Steam.dll hash+unchanged inputs подтверждены. Retail system GDI Generic1.1 rejected required graphics features доmenu. Current display session WTSDisconnected, screenshots CreateForMonitor0x80070057; новых визуальных/input checkpoints нет. Source0fe unchanged. [Evidence](evidence/iteration-0051/README.md).
 
 E0052 /итерация0050, parent `ac040d6976a21f0e5a161455aca7eb6d6a22317c`. Базовая source identity этой рабочей копии `0fe962e5eb7495f8727f177ddc42b0a228895658`. Производственных клиентских изменений в этой итерации нет. Это индекс существующих результатов и открытых проверок, не новый аудит и не описание актуальной независимой ветки Steam Deck.

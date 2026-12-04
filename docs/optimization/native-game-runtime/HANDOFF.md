@@ -1,6 +1,18 @@
 # Передача работы по серверному runtime
 
-Управляющая/серверная ветка `optimization/native-game-runtime`, parent `1d3e382ff5d08432ed2faf9982209052fba702a9`, iteration0051/E0053; src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` unchanged. ACTIVE30мин; client/renderer production ветки не менялись.
+Управляющая/серверная ветка `optimization/native-game-runtime`, parent `1790fe6333e92673a0091f055d00e25c4430bc9e`, iteration0052/E0054; src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` unchanged. ACTIVE30мин; client/renderer production branches unchanged.
+
+**Итог E0054 — изолированный Mesa WGL: порт рисует меню, retail завершился исключением**
+
+Итерация0052: архив Mesa26.3.1 MSVC проверен по опубликованным size/SHA256; для runtime выбрана пара PE32 opengl32.dll/libgallium_wgl.dll. Actual imports замыкаются на эту пару и штатные Windows DLL. Launcher добавил optional --mesa-manifest, private copies/absolute r_glDriver, child-only GALLIUM_DRIVER=llvmpipe, source pins и отказ feature/version/error-check overrides. Планы/реальный benign-child environment/pin guards PASS; production src-tree0fe unchanged, новая production сборка не нужна.
+
+Оба реальных процесса загрузили exact private DLLs и сообщили llvmpipe LLVM23.1.6/OpenGL4.6compat. Retail прошёл прежний GLfeature refusal, но через13с завершился0xE06D7363 до подтверждённого меню. Owner-matched Event1000/1001 и WER сохранили RaiseException boundary, не throwingcaller; minidump/stack отсутствуют. Этот кандидат отклонён для retail-menu приёмки, причина не объявлена ошибкой Mesa или оригинала без стека. Port main menu реально наблюдалось после foreground activation. Down и два отдельных clicks не дали перехода; надёжный input не принят. WTS сноваActive, screenshots работают, prior display blocker снят только для текущего наблюдения.
+
+Оба child reaped, original16PK3/selectedfiles/runtimecopies/Steam/Mesa inputs unchanged. Изменены только tooling/docs; системный драйвер/registry/Steaminstall/оригинальные GSC и ветки клиента не менялись. Context/port-menu acceptance не переносится на gameplay/Training/transition/performance. Следующий NCR-014 — bounded second-chance exception/private dump/stack одного unchanged retail replay, затем решение по фактическому throwingcaller. NCR-010D остаётся IN_PROGRESS, NCR-010B BLOCKED на retail startup fault, NCR-011 IN_PROGRESS на реальном input. Автоматизация ACTIVE30мин.
+
+[Доказательства и команды](evidence/iteration-0052/README.md).
+
+Production ABI/interfaces не менялись. Optional --mesa-manifest affects isolatedloader/environment only; noflag preserves existingGDI path. PrivateMesa context requires actualmodulepins, не printedpath. Currentretail profile не принят как рабочий; retained fordebug only. PortableMesa thirdpartybinaries/license remain localcache, commercialgame/rawlogs/dumps neverpublish. Futureownexceptioncapture mayalterdebuggee behavior; report that scope separately, noanti-debug bypass.
 
 **Итог E0053 — штатный Steam discovery; новые границы software GL и ввода**
 

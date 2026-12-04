@@ -1,5 +1,16 @@
 # Измерения нативной GAME
 
+**E0054 /0052 — CPU WGL functional outcomes, no performance claim**
+
+Windows/KVM4vCPU/~8ГиБ. Actualx86Mesa26.3.1/LLVM23.1.6/llvmpipe256bits, OpenGL4.6compat; exact2DLLhashes/package/source/modulepins вreceipts. Sourceparent1790fe6/src0fe unchanged; port4E0050modules. По1последовательному запуску, разные работы/endpoints; не AB/BA и не component/game/hardwarebenchmark.
+
+| Case | CPU, с | Wall, с | Peakworking set, байт | Peakpagefile, байт | Итог |
+|---|---:|---:|---:|---:|---|
+| Original privateMesa+Steam | 3.40625 | 13.0689758 | 82616320 | 203509760 | GLfeature check passed, naturalE06D7363/reaped |
+| Port privateMesa menu | 384.90625 | 170.5571446 | 157618176 | 429486080 | Mainmenu observed, input notaccepted, ownstop/reap |
+
+CPU=GetProcessTimes user+kernel прямогоchild, может быть большеwall при несколькихCPUthreads. Wall supervisedlifecycle доwait, не resourcecopy/hashgate. Startup/CPUrenderer/UI/diagnostics входят вчисла. GDI/Mesa, original/port и component/fullGAME costs не сравниваются как ускорение. SoftwareFPS не измерялся; hardwareperformance/GAMEtick/~2мс не подтверждаются. [Actualreceipts](evidence/iteration-0052/runtime-result.json).
+
 **E0053 /0051 — functional Steam/display diagnostics, без speed candidate**
 
 То же Windows/KVM VPS4vCPU/~8ГиБ, src0fe unchanged, portE0050exactmodules. Original systemGDI1.1 feature refusal после childSteamPATH; port Training capture/input blocked by WTSDisconnected. По1последовательному запуску, разная работа/stop point, не AB/BA.

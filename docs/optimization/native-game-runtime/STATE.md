@@ -6,20 +6,30 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `1d3e382ff5d08432ed2faf9982209052fba702a9` |
-| Итерация | `0051`, E0053 Steam discovery and display/input diagnostics |
-| Этап | P0: legitimate retail startup, CPU OpenGL capability и observed input prerequisites |
-| Текущая подзадача | NCR-010C DONE bounded discovery; NCR-010D TODO, NCR-010B/011 BLOCKED на GL/display |
-| Сделано | Child-only Steam PATH/actualSteamDLL; x64client/x86bridge validation; original GLfeature refusal и private console.log; port3module/GL run; WTSDisconnected и input source/API audit. |
-| Незавершённое | Полный CPU WGL для original; active display/input/captures; fullTraining→us_intro, paired comparison, headless lifecycle и прежние P1/P2/P9 задачи. |
+| Последний принятый коммит до итерации | `1790fe6333e92673a0091f055d00e25c4430bc9e` |
+| Итерация | `0052`, E0054 App-local Mesa WGL and actual startup outcomes |
+| Этап | P0: CPU WGL context established; retail startup exception and input delivery remain |
+| Текущая подзадача | NCR-010D IN_PROGRESS; next NCR-014 own second-chance/dump; NCR-011 IN_PROGRESS |
+| Сделано | Verified Mesa archive/PE32 imports; optional private Mesa harness; actual llvmpipe4.6 bothcases; port menu screenshot; original owner-matched E06D7363 Event/WER diagnostics. |
+| Незавершённое | Retail throwingcaller/dump/stack и menu startup, reliable input/checkpoints, fullTraining→us_intro, paired comparison, headless lifecycle и P1/P2/P9. |
 | Производственное состояние | Src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` unchanged; серверные оптимизации сохранены. Production client/renderer правки только отдельными branch/worktree; merge/rebase/force push запрещены. |
-| Компиляция | Production unchanged: повторной сборки нет, точные4 E0050 modules reused/pinned. Python syntax, readonlyplans и real benign-child environment probe PASS. |
-| Тесты | Original actualSteamDLL→GL1.1→feature refusal; port3modules/GL initialized. Оба stop/reap и immutable hashes PASS. WTSConnectState=Disconnected; screenshot failure, input0, новой game/visual acceptance нет. |
-| Блокеры | Original systemGDI lacks required features; exactextension gate unknown. Текущий WTSDisconnected/display capture unavailable. Headless player lifecycle/B4B2 witnesses/D3 cached index остаются открытыми. |
-| Следующий шаг | NCR-010D: private x86 MSVC Mesa candidate, ISA/dependency/actual module-load checks без systemdriver replacement. NCR-011 observed input/captures продолжить при active usable display/RDP. Не повторять исправленный Steam PATH опыт без новых оснований. |
+| Компиляция | Production unchanged: repeatbuild не нужен, exactE0050fourmodules pinned/reused. Python syntax, readonlyplans, realbenignchild env/pin/featureguard checks PASS. |
+| Тесты | Archive hash/PE/import + actualprivateMesaDLL/llvmpipe contexts PASS; portmenu visual PASS only. Retail menu FAIL0xE06D7363; input notaccepted. Bothreaped/allimmutableinputs unchanged; no speed/campaign claim. |
+| Блокеры | Retail postGL startup exception: RaiseException known, throwingcaller/dump/stack unknown. PortDown/clicks no menu transition. Display active/capture succeeded thistrial; recheckfuture. Headless/B4B2/D3 previous blockers retained. |
+| Следующий шаг | NCR-014: bounded own-process second-chance exception/params + private minidump/thread stack for one unchanged retail Mesa replay; identify throwing caller without binary/feature patches. CDB/dump absent in checked locations; use existing Windows APIs or official debugger. Preserve port input delivery investigation independently. |
 | Автоматизация | `codport-sp-game` ACTIVE каждые30мин; текущий регламент P0–P9 сохранён |
 
 Актуальная вершина определяется Git. Последний принятый SHA относится к состоянию до этой итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Итог E0054 — изолированный Mesa WGL: порт рисует меню, retail завершился исключением**
+
+Итерация0052: архив Mesa26.3.1 MSVC проверен по опубликованным size/SHA256; для runtime выбрана пара PE32 opengl32.dll/libgallium_wgl.dll. Actual imports замыкаются на эту пару и штатные Windows DLL. Launcher добавил optional --mesa-manifest, private copies/absolute r_glDriver, child-only GALLIUM_DRIVER=llvmpipe, source pins и отказ feature/version/error-check overrides. Планы/реальный benign-child environment/pin guards PASS; production src-tree0fe unchanged, новая production сборка не нужна.
+
+Оба реальных процесса загрузили exact private DLLs и сообщили llvmpipe LLVM23.1.6/OpenGL4.6compat. Retail прошёл прежний GLfeature refusal, но через13с завершился0xE06D7363 до подтверждённого меню. Owner-matched Event1000/1001 и WER сохранили RaiseException boundary, не throwingcaller; minidump/stack отсутствуют. Этот кандидат отклонён для retail-menu приёмки, причина не объявлена ошибкой Mesa или оригинала без стека. Port main menu реально наблюдалось после foreground activation. Down и два отдельных clicks не дали перехода; надёжный input не принят. WTS сноваActive, screenshots работают, prior display blocker снят только для текущего наблюдения.
+
+Оба child reaped, original16PK3/selectedfiles/runtimecopies/Steam/Mesa inputs unchanged. Изменены только tooling/docs; системный драйвер/registry/Steaminstall/оригинальные GSC и ветки клиента не менялись. Context/port-menu acceptance не переносится на gameplay/Training/transition/performance. Следующий NCR-014 — bounded second-chance exception/private dump/stack одного unchanged retail replay, затем решение по фактическому throwingcaller. NCR-010D остаётся IN_PROGRESS, NCR-010B BLOCKED на retail startup fault, NCR-011 IN_PROGRESS на реальном input. Автоматизация ACTIVE30мин.
+
+[Доказательства и команды](evidence/iteration-0052/README.md).
 
 **Итог E0053 — штатный Steam discovery; новые границы software GL и ввода**
 

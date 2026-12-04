@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "experiment": "E0054",
+  "scope": "Independent read-only preparatory compatibility review. No package/DLL/game execution, source edits, system deployment or RDP changes performed by this review.",
+  "saved_utc": "2026-12-04T10:35:43.319226+00:00",
+  "primary_facts": [
+    {
+      "fact": "Windows per-application WGL deployment uses opengl32.dll together with libgallium_wgl.dll beside the application. This is separate from system ICD deployment.",
+      "source": "https://docs.mesa3d.org/drivers/llvmpipe.html"
+    },
+    {
+      "fact": "Package maintainer documents x86/x64 llvmpipe and GALLIUM_DRIVER=llvmpipe selection; current MinGW32 lacks LLVM-backed llvmpipe, so selected MSVC archive is appropriate.",
+      "source": "https://github.com/pal1000/mesa-dist-win/blob/master/readme.md?plain=1"
+    },
+    {
+      "fact": "Mesa documents MESA_EXTENSION_MAX_YEAR as an extension-string workaround for old fixed-buffer applications. No such fault has been established here; cap/version/profile overrides must remain absent for the initial candidate.",
+      "source": "https://docs.mesa3d.org/envvars.html"
+    },
+    {
+      "fact": "LLVMpipe docs encourage SSE2 and prefer higher SIMD features for generated code. This is not a proof of the particular prebuilt DLL instruction baseline or guest support.",
+      "source": "https://docs.mesa3d.org/drivers/llvmpipe.html"
+    }
+  ],
+  "source_boundary": {
+    "file": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\win32\\win_qgl.c",
+      "bytes": 194559,
+      "sha256": "df829610bde984d00ea44982ae473e516daa9afcbb510f143fdec1238b4a63f9"
+    },
+    "actual_load": "QGL_Init at2906; actual LoadLibrary(dllname) at2933, while libName is diagnostic only. Full-path driver argument is source-supported in port; retail behavior still needs actual observation.",
+    "port_extensions": "win_glimp.c:1390 uses bounded Q_strncpyz; no unbounded extension copy is established for port."
+  },
+  "system_runtime_presence": [
+    {
+      "name": "vcruntime140.dll",
+      "present": true
+    },
+    {
+      "name": "vcruntime140_1.dll",
+      "present": false
+    },
+    {
+      "name": "msvcp140.dll",
+      "present": true
+    },
+    {
+      "name": "concrt140.dll",
+      "present": true
+    },
+    {
+      "name": "ucrtbase.dll",
+      "present": true
+    }
+  ],
+  "runtime_presence_limit": "Presence alone does not close actual Mesa import dependencies; vcruntime140_1 absence is not a blanket x86 blocker. API-set imports are logical Windows contracts, not necessarily literal files.",
+  "review_findings": [
+    {
+      "status": "RESOLVED",
+      "finding": "Working helper refuses inherited MESA_EXTENSION_MAX_YEAR and MESA_NO_ERROR with GL/GLSL/extension overrides; author actual readonly policy probes passed."
+    }
+  ],
+  "minimum_acceptance": [
+    "Exact archive/local DLL hashes and PE32 loader+megadriver/dependency inventory.",
+    "Actual private opengl32/libgallium module paths and hashes; GL_RENDERER identifies llvmpipe. Load success alone is not feature/menu acceptance.",
+    "Unchanged retail feature gate proceeds or precise failure is retained, no spoof/cap/no-error workaround in initial candidate.",
+    "Original resources, Steam inputs, private copies unchanged; own process stopped/reaped.",
+    "Visual/input acceptance requires actual observed usable display; log/context alone does not close campaign."
+  ],
+  "package_review": {
+    "inspection_pin": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0052\\mesa-package-inspection.json",
+      "bytes": 16849,
+      "sha256": "d3c02086c8eaa4632020697ca89f532d03add38021ce46331e5f4197b6702e24"
+    },
+    "independent_selected_hash_and_PE_header_read": [
+      {
+        "name": "libgallium_wgl.dll",
+        "bytes": 52116480,
+        "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+        "machine": 332,
+        "optional_magic": 267
+      },
+      {
+        "name": "opengl32.dll",
+        "bytes": 105472,
+        "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+        "machine": 332,
+        "optional_magic": 267
+      }
+    ],
+    "scope": "Inspection reports selected2DLLstaticimports onlyWindowsOS andmutualmegadriver, no delayimports/no externalVC140CRT imports; DLL execution remains rootactualtrial responsibility.",
+    "no_static_dependency_blocker_found": true,
+    "unselected_package_components_not_admitted": true
+  },
+  "helper_review": {
+    "validation_pin": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0052\\mesa-runtime-validation.json",
+      "bytes": 2340,
+      "sha256": "1359f05ad9d187926564f6a6e16f50661d4980f615219b5f77bd81bdf11ca97d"
+    },
+    "actual_command_argument_bytes": [
+      {
+        "case": "original",
+        "WinMain_argument_bytes": 662
+      },
+      {
+        "case": "port",
+        "WinMain_argument_bytes": 770
+      }
+    ],
+    "scope": "Source review and reading author validation receipt; no game/Mesa DLL executed by reviewer. No remaining material source/admission issue found before root actual runtime trial."
+  }
+}

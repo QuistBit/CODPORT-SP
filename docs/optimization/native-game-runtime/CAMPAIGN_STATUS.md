@@ -1,5 +1,7 @@
 # Состояние восстановления кампании
 
+E0054: новых campaign checklist grants нет. PortMesa mainmenu наблюдалось, но levelне запускался; retail passedGLfeatures thencrashed beforemenu. Training сохраняет только E0051boundedvisual load, Training→us_intro UNVERIFIED.
+
 E0053: новых campaign checklist grants нет. Original не прошёл GLfeatures доmenu; port input/capture blocked by disconnected display. Training остаётся только bounded E0051 visual load, Training→us_intro UNVERIFIED.
 
 Итерация0050 / E0052, source parent `ac040d6976a21f0e5a161455aca7eb6d6a22317c`, производственный src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` без изменений. Эталон — локальная Steam Call of Duty Single Player; оригинальные ресурсы только читаются, их содержимое не публикуется.

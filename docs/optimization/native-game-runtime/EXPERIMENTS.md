@@ -2,6 +2,18 @@
 
 Для каждого нового опыта сохранять гипотезу, контроль, изменение, методику, результат и основание принятия либо отказа. Повтор отклонённого опыта требует новых данных. [Регламент](AUTOMATION.md) · [Измерения](BENCHMARKS.md)
 
+**Итог E0054 — изолированный Mesa WGL: порт рисует меню, retail завершился исключением**
+
+Итерация0052: архив Mesa26.3.1 MSVC проверен по опубликованным size/SHA256; для runtime выбрана пара PE32 opengl32.dll/libgallium_wgl.dll. Actual imports замыкаются на эту пару и штатные Windows DLL. Launcher добавил optional --mesa-manifest, private copies/absolute r_glDriver, child-only GALLIUM_DRIVER=llvmpipe, source pins и отказ feature/version/error-check overrides. Планы/реальный benign-child environment/pin guards PASS; production src-tree0fe unchanged, новая production сборка не нужна.
+
+Оба реальных процесса загрузили exact private DLLs и сообщили llvmpipe LLVM23.1.6/OpenGL4.6compat. Retail прошёл прежний GLfeature refusal, но через13с завершился0xE06D7363 до подтверждённого меню. Owner-matched Event1000/1001 и WER сохранили RaiseException boundary, не throwingcaller; minidump/stack отсутствуют. Этот кандидат отклонён для retail-menu приёмки, причина не объявлена ошибкой Mesa или оригинала без стека. Port main menu реально наблюдалось после foreground activation. Down и два отдельных clicks не дали перехода; надёжный input не принят. WTS сноваActive, screenshots работают, prior display blocker снят только для текущего наблюдения.
+
+Оба child reaped, original16PK3/selectedfiles/runtimecopies/Steam/Mesa inputs unchanged. Изменены только tooling/docs; системный драйвер/registry/Steaminstall/оригинальные GSC и ветки клиента не менялись. Context/port-menu acceptance не переносится на gameplay/Training/transition/performance. Следующий NCR-014 — bounded second-chance exception/private dump/stack одного unchanged retail replay, затем решение по фактическому throwingcaller. NCR-010D остаётся IN_PROGRESS, NCR-010B BLOCKED на retail startup fault, NCR-011 IN_PROGRESS на реальном input. Автоматизация ACTIVE30мин.
+
+[Доказательства и команды](evidence/iteration-0052/README.md).
+
+Гипотеза: fullCPUWGL даст нужные original features без source/gate edits. Контроль E0053 GDI1.1 refusal; candidate pinnedMSVCMesa+privatepath+childllvmpipe. Feature/context hypothesis accepted; retail-menu candidate REJECTED0xE06D7363, independentport-menu accepted. Repeating unchanged retail without newdump/exceptiondata не является новой задачей. Featurecaps/GLspoof/no-error не пробовались; all source optimizations retained. Cost comparison не выполнялось.
+
 **Итог E0053 — штатный Steam discovery; новые границы software GL и ввода**
 
 Итерация0051: общий launcher получил original-only `--steam-dir` и child PATH prefix без изменения постоянного окружения. Подлинный Steam.dll фактически загружен из установленного Steam, прежний Failed to find Steam снят. Original дошёл до GDI Generic/OpenGL1.1 и остановился на проверке требуемых графических возможностей до меню. Точный отсутствующий extension predicate не установлен; actual GL DLL hash не захвачен до unload. Runtime создал private main/console.log; его содержимое не публикуется. Steam.exe x64 и Steam.dll x86 проверяются раздельно; ранний ошибочный PE32-only preflight сохранён и исправлен до реального запуска.

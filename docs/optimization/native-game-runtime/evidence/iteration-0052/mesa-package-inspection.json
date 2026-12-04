@@ -1,0 +1,488 @@
+{
+  "schema": 1,
+  "experiment": "E0054",
+  "status": "verified_archive_and_PE_only",
+  "download": {
+    "release": "26.3.1",
+    "published_at": "2026-11-23T04:58:36Z",
+    "metadata_url": "https://api.github.com/repos/pal1000/mesa-dist-win/releases/tags/26.3.1",
+    "asset": {
+      "id": 781585671,
+      "name": "mesa3d-26.3.1-release-msvc.7z",
+      "size": 66270373,
+      "digest": "sha256:64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1",
+      "browser_download_url": "https://github.com/pal1000/mesa-dist-win/releases/download/26.3.1/mesa3d-26.3.1-release-msvc.7z"
+    },
+    "actual_archive": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\mesa-26.3.1-msvc\\mesa3d-26.3.1-release-msvc.7z",
+      "bytes": 66270373,
+      "sha256": "64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1"
+    }
+  },
+  "archive_members": [
+    "modules/abiselect.cmd",
+    "modules/break.cmd",
+    "modules/mklink.cmd",
+    "modules/prompt.cmd",
+    "modules/reggl.cmd",
+    "modules/unreggl.cmd",
+    "perappdeploy.cmd",
+    "readme.txt",
+    "systemwidedeploy.cmd",
+    "x64/dzn_icd.x86_64.json",
+    "x64/lvp_icd.x86_64.json",
+    "x86/dzn_icd.x86.json",
+    "x86/lvp_icd.x86.json",
+    "x64/clon12compiler.dll",
+    "x64/dxil.dll",
+    "x64/libEGL.dll",
+    "x64/libgallium_wgl.dll",
+    "x64/libGLESv1_CM.dll",
+    "x64/libGLESv2.dll",
+    "x64/msav1enchmft.dll",
+    "x64/msh264enchmft.dll",
+    "x64/msh265enchmft.dll",
+    "x64/openclon12.dll",
+    "x64/opengl32.dll",
+    "x64/spirv2dxil.exe",
+    "x64/spirv_to_dxil.dll",
+    "x64/va.dll",
+    "x64/vaon12_drv_video.dll",
+    "x64/va_win32.dll",
+    "x64/vulkan_dzn.dll",
+    "x64/vulkan_lvp.dll",
+    "x86/clon12compiler.dll",
+    "x86/dxil.dll",
+    "x86/libEGL.dll",
+    "x86/libgallium_wgl.dll",
+    "x86/libGLESv1_CM.dll",
+    "x86/libGLESv2.dll",
+    "x86/msav1enchmft.dll",
+    "x86/msh264enchmft.dll",
+    "x86/msh265enchmft.dll",
+    "x86/openclon12.dll",
+    "x86/opengl32.dll",
+    "x86/spirv2dxil.exe",
+    "x86/spirv_to_dxil.dll",
+    "x86/va.dll",
+    "x86/vaon12_drv_video.dll",
+    "x86/va_win32.dll",
+    "x86/vulkan_dzn.dll",
+    "x86/vulkan_lvp.dll"
+  ],
+  "archive_types_checked_regular_files_or_directories": true,
+  "extracted_members": [
+    "x86/clon12compiler.dll",
+    "x86/dxil.dll",
+    "x86/libEGL.dll",
+    "x86/libgallium_wgl.dll",
+    "x86/libGLESv1_CM.dll",
+    "x86/libGLESv2.dll",
+    "x86/msav1enchmft.dll",
+    "x86/msh264enchmft.dll",
+    "x86/msh265enchmft.dll",
+    "x86/openclon12.dll",
+    "x86/opengl32.dll",
+    "x86/spirv_to_dxil.dll",
+    "x86/va.dll",
+    "x86/vaon12_drv_video.dll",
+    "x86/va_win32.dll",
+    "x86/vulkan_dzn.dll",
+    "x86/vulkan_lvp.dll",
+    "readme.txt"
+  ],
+  "x86_dlls": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\mesa-26.3.1-msvc\\extracted-x86\\x86\\clon12compiler.dll",
+      "bytes": 108417024,
+      "sha256": "9429c721e3ed71dbdf1af06281cbf1f6c088c4fd20433ebea26c202c91025694",
+      "name": "clon12compiler.dll",
+      "archive_member": "x86/clon12compiler.dll",
+      "PE": {
+        "machine": 332,
+        "optional_magic": 267,
+        "imports": [
+          "zstd-1.dll",
+          "KERNEL32.dll",
+          "ntdll.dll",
+          "SHELL32.dll",
+          "ole32.dll",
+          "ADVAPI32.dll"
+        ],
+        "delay_imports": []
+      }
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\mesa-26.3.1-msvc\\extracted-x86\\x86\\dxil.dll",
+      "bytes": 1735472,
+      "sha256": "ebf7f9dabeb6d80a167a5b7cab9275573f061afd7b86a90bf5c579d58f9d08dd",
+      "name": "dxil.dll",
+      "archive_member": "x86/dxil.dll",
+      "PE": {
+        "machine": 332,
+        "optional_magic": 267,
+        "imports": [
+          "KERNEL32.dll",
+          "ADVAPI32.dll",
+          "ole32.dll"
+        ],
+        "delay_imports": []
+      }
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\mesa-26.3.1-msvc\\extracted-x86\\x86\\libEGL.dll",
+      "bytes": 238592,
+      "sha256": "b7cbec7d6aa4ebe6942a7929d6e2c25d7454a5e52b24ee297652dab655f409c3",
+      "name": "libEGL.dll",
+      "archive_member": "x86/libEGL.dll",
+      "PE": {
+        "machine": 332,
+        "optional_magic": 267,
+        "imports": [
+          "libgallium_wgl.dll",
+          "KERNEL32.dll",
+          "USER32.dll",
+          "GDI32.dll"
+        ],
+        "delay_imports": []
+      }
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\mesa-26.3.1-msvc\\extracted-x86\\x86\\libgallium_wgl.dll",
+      "bytes": 52116480,
+      "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+      "name": "libgallium_wgl.dll",
+      "archive_member": "x86/libgallium_wgl.dll",
+      "PE": {
+        "machine": 332,
+        "optional_magic": 267,
+        "imports": [
+          "SHELL32.dll",
+          "ole32.dll",
+          "ADVAPI32.dll",
+          "ntdll.dll",
+          "KERNEL32.dll",
+          "USER32.dll",
+          "GDI32.dll",
+          "VERSION.dll"
+        ],
+        "delay_imports": []
+      }
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\mesa-26.3.1-msvc\\extracted-x86\\x86\\libGLESv1_CM.dll",
+      "bytes": 93184,
+      "sha256": "b20891a8264bda31dc810b86cf9f4d4b2e57fb995ef2f0215e4900e74acd5ebc",
+      "name": "libGLESv1_CM.dll",
+      "archive_member": "x86/libGLESv1_CM.dll",
+      "PE": {
+        "machine": 332,
+        "optional_magic": 267,
+        "imports": [
+          "libgallium_wgl.dll",
+          "KERNEL32.dll"
+        ],
+        "delay_imports": []
+      }
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\mesa-26.3.1-msvc\\extracted-x86\\x86\\libGLESv2.dll",
+      "bytes": 103424,
+      "sha256": "8f4a1532c2f3f693cbeda40fb91f129161b53f6a1f67752ba8e4adbc6fbb1233",
+      "name": "libGLESv2.dll",
+      "archive_member": "x86/libGLESv2.dll",
+      "PE": {
+        "machine": 332,
+        "optional_magic": 267,
+        "imports": [
+          "libgallium_wgl.dll",
+          "KERNEL32.dll"
+        ],
+        "delay_imports": []
+      }
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\mesa-26.3.1-msvc\\extracted-x86\\x86\\msav1enchmft.dll",
+      "bytes": 10300928,
+      "sha256": "6a3fb3583a591f8ec5c8abaf1639cdd3224726632012609dc9ac6bce15c4e7f4",
+      "name": "msav1enchmft.dll",
+      "archive_member": "x86/msav1enchmft.dll",
+      "PE": {
+        "machine": 332,
+        "optional_magic": 267,
+        "imports": [
+          "api-ms-win-core-winrt-string-l1-1-0.dll",
+          "api-ms-win-core-winrt-error-l1-1-0.dll",
+          "MFPlat.DLL",
+          "d3d12.dll",
+          "dxgi.dll",
+          "ole32.dll",
+          "ADVAPI32.dll",
+          "VERSION.dll",
+          "KERNEL32.dll",
+          "USER32.dll",
+          "OLEAUT32.dll",
+          "ntdll.dll"
+        ],
+        "delay_imports": []
+      }
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\mesa-26.3.1-msvc\\extracted-x86\\x86\\msh264enchmft.dll",
+      "bytes": 10321920,
+      "sha256": "22e45b1247b367e7ab9e7ce5eea027d9daaadf87996077ece05ca165ba4e0bc5",
+      "name": "msh264enchmft.dll",
+      "archive_member": "x86/msh264enchmft.dll",
+      "PE": {
+        "machine": 332,
+        "optional_magic": 267,
+        "imports": [
+          "api-ms-win-core-winrt-string-l1-1-0.dll",
+          "api-ms-win-core-winrt-error-l1-1-0.dll",
+          "MFPlat.DLL",
+          "d3d12.dll",
+          "dxgi.dll",
+          "ole32.dll",
+          "ADVAPI32.dll",
+          "VERSION.dll",
+          "KERNEL32.dll",
+          "USER32.dll",
+          "OLEAUT32.dll",
+          "ntdll.dll"
+        ],
+        "delay_imports": []
+      }
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\mesa-26.3.1-msvc\\extracted-x86\\x86\\msh265enchmft.dll",
+      "bytes": 10316288,
+      "sha256": "f8defca5dd7ad5a1e5bc406f11de9976b6d1abfb54173d3107cd3d27e2947f90",
+      "name": "msh265enchmft.dll",
+      "archive_member": "x86/msh265enchmft.dll",
+      "PE": {
+        "machine": 332,
+        "optional_magic": 267,
+        "imports": [
+          "api-ms-win-core-winrt-string-l1-1-0.dll",
+          "api-ms-win-core-winrt-error-l1-1-0.dll",
+          "MFPlat.DLL",
+          "d3d12.dll",
+          "dxgi.dll",
+          "ole32.dll",
+          "ADVAPI32.dll",
+          "VERSION.dll",
+          "KERNEL32.dll",
+          "USER32.dll",
+          "OLEAUT32.dll",
+          "ntdll.dll"
+        ],
+        "delay_imports": []
+      }
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\mesa-26.3.1-msvc\\extracted-x86\\x86\\openclon12.dll",
+      "bytes": 3620864,
+      "sha256": "303385aa71f426bb6075bc85a67583d0779869c0af8fa5e47b596d9fd1c73e19",
+      "name": "openclon12.dll",
+      "archive_member": "x86/openclon12.dll",
+      "PE": {
+        "machine": 332,
+        "optional_magic": 267,
+        "imports": [
+          "USER32.dll",
+          "GDI32.dll",
+          "d3d12.dll",
+          "dxcore.dll",
+          "KERNEL32.dll",
+          "ADVAPI32.dll",
+          "MSVCP140D.dll",
+          "VCRUNTIME140D.dll",
+          "ucrtbased.dll"
+        ],
+        "delay_imports": []
+      }
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\mesa-26.3.1-msvc\\extracted-x86\\x86\\opengl32.dll",
+      "bytes": 105472,
+      "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+      "name": "opengl32.dll",
+      "archive_member": "x86/opengl32.dll",
+      "PE": {
+        "machine": 332,
+        "optional_magic": 267,
+        "imports": [
+          "libgallium_wgl.dll",
+          "GDI32.dll",
+          "KERNEL32.dll"
+        ],
+        "delay_imports": []
+      }
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\mesa-26.3.1-msvc\\extracted-x86\\x86\\spirv_to_dxil.dll",
+      "bytes": 9708032,
+      "sha256": "fd54fc751afd8d515c561ce76a53991a7f1c7838de4cc3e6605ba9272e7c9154",
+      "name": "spirv_to_dxil.dll",
+      "archive_member": "x86/spirv_to_dxil.dll",
+      "PE": {
+        "machine": 332,
+        "optional_magic": 267,
+        "imports": [
+          "KERNEL32.dll"
+        ],
+        "delay_imports": []
+      }
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\mesa-26.3.1-msvc\\extracted-x86\\x86\\va.dll",
+      "bytes": 320512,
+      "sha256": "d27d1cab81d8470895946f68848a98f8ca536b13e1d04000f0af59eac2142176",
+      "name": "va.dll",
+      "archive_member": "x86/va.dll",
+      "PE": {
+        "machine": 332,
+        "optional_magic": 267,
+        "imports": [
+          "KERNEL32.dll"
+        ],
+        "delay_imports": []
+      }
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\mesa-26.3.1-msvc\\extracted-x86\\x86\\vaon12_drv_video.dll",
+      "bytes": 10179584,
+      "sha256": "a0cb78da495ead7a464923fd25641e864b2fefeb97eeb2d28af51b1acd58a3c5",
+      "name": "vaon12_drv_video.dll",
+      "archive_member": "x86/vaon12_drv_video.dll",
+      "PE": {
+        "machine": 332,
+        "optional_magic": 267,
+        "imports": [
+          "VERSION.dll",
+          "KERNEL32.dll",
+          "USER32.dll",
+          "GDI32.dll",
+          "ntdll.dll"
+        ],
+        "delay_imports": []
+      }
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\mesa-26.3.1-msvc\\extracted-x86\\x86\\va_win32.dll",
+      "bytes": 88576,
+      "sha256": "da14b5a5ba589e8dd103eacea0b411ce5840807bbcc6d494dbdd2718c4a8008d",
+      "name": "va_win32.dll",
+      "archive_member": "x86/va_win32.dll",
+      "PE": {
+        "machine": 332,
+        "optional_magic": 267,
+        "imports": [
+          "va.dll",
+          "KERNEL32.dll"
+        ],
+        "delay_imports": []
+      }
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\mesa-26.3.1-msvc\\extracted-x86\\x86\\vulkan_dzn.dll",
+      "bytes": 10924032,
+      "sha256": "f395450a57789a7c5a846f6a83148603b5211537c20808ae5019580069502945",
+      "name": "vulkan_dzn.dll",
+      "archive_member": "x86/vulkan_dzn.dll",
+      "PE": {
+        "machine": 332,
+        "optional_magic": 267,
+        "imports": [
+          "VERSION.dll",
+          "KERNEL32.dll",
+          "USER32.dll",
+          "GDI32.dll",
+          "SHELL32.dll"
+        ],
+        "delay_imports": []
+      }
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\mesa-26.3.1-msvc\\extracted-x86\\x86\\vulkan_lvp.dll",
+      "bytes": 47437824,
+      "sha256": "5cfcda2ec633a1c6cea73347a764d0bd84d63193e457c9b6983a498385ed7094",
+      "name": "vulkan_lvp.dll",
+      "archive_member": "x86/vulkan_lvp.dll",
+      "PE": {
+        "machine": 332,
+        "optional_magic": 267,
+        "imports": [
+          "SHELL32.dll",
+          "ole32.dll",
+          "ADVAPI32.dll",
+          "ntdll.dll",
+          "KERNEL32.dll",
+          "USER32.dll",
+          "GDI32.dll"
+        ],
+        "delay_imports": []
+      }
+    }
+  ],
+  "selected_runtime_files": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\mesa-26.3.1-msvc\\extracted-x86\\x86\\libgallium_wgl.dll",
+      "bytes": 52116480,
+      "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+      "name": "libgallium_wgl.dll"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\mesa-26.3.1-msvc\\extracted-x86\\x86\\opengl32.dll",
+      "bytes": 105472,
+      "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+      "name": "opengl32.dll"
+    }
+  ],
+  "required_package_dependency_closure": [
+    "libgallium_wgl.dll",
+    "opengl32.dll"
+  ],
+  "unresolved_non_api_set_imports": [],
+  "guest_features_Windows_IsProcessorFeaturePresent": {
+    "MMX": true,
+    "SSE": true,
+    "SSE2": true,
+    "SSE3": true,
+    "SSSE3": true,
+    "SSE4_1": true,
+    "SSE4_2": true,
+    "AVX": true,
+    "AVX2": true
+  },
+  "exact_package_instruction_baseline_unverified": true,
+  "license_metadata": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\mesa-26.3.1-msvc\\extracted-x86\\readme.txt",
+      "bytes": 93,
+      "sha256": "6ff3918a3db4eb4b234b82c6ab708a8de06ecb804bd64249fbca2c85a9873cf2"
+    }
+  ],
+  "manifest": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\mesa-26.3.1-msvc\\mesa-wgl-x86-manifest.json",
+    "bytes": 1707,
+    "sha256": "79da3ad4ebd498b14d47aeeecaa81fd3867b558be5fd0b5e14959fc783d872ff"
+  },
+  "DLLs_executed": false,
+  "original_game_files_touched": false,
+  "system_driver_changes": false,
+  "inspection_script": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\mesa-26.3.1-msvc\\inspect_package.py",
+    "bytes": 5242,
+    "sha256": "6ccebeefd65533cb499b0d9140d3bc30bf29c1c1384b88ca677db1c300b44321"
+  },
+  "extractor": {
+    "path": "C:/Windows/System32/tar.exe",
+    "invocations": [
+      "tar.exe -tf archive",
+      "tar.exe -tvf archive",
+      "tar.exe -xf archive -C freshdest -- explicit-safe-x86-members-and-root-readme"
+    ]
+  },
+  "license_scope": "Root readme metadata extracted and pinned; no distribution-license completeness or redistribution acceptance claimed."
+}
