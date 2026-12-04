@@ -1,0 +1,61 @@
+{
+  "utc": "2026-12-04T12:14:07.0264496Z",
+  "driver": {
+    "DeviceName": "VB-Audio Virtual Cable",
+    "DriverVersion": "3.5.2.0",
+    "DriverDate": "2026-10-31T03:00:00+03:00",
+    "InfName": "oem4.inf",
+    "IsSigned": true,
+    "Signer": "Microsoft Windows Hardware Compatibility Publisher"
+  },
+  "render_endpoints": [
+    {
+      "id": "{aec1f8f5-12a8-4c40-b24a-f66e4f65e689}",
+      "state": 1,
+      "name": "CABLE Input",
+      "provider": "VB-Audio Virtual Cable"
+    },
+    {
+      "id": "{b2b1e71e-5451-4fb7-ba6f-f42eca07ef02}",
+      "state": 1,
+      "name": "CABLE In 16ch",
+      "provider": "VB-Audio Virtual Cable"
+    }
+  ],
+  "services": [
+    {
+      "Name": "AudioEndpointBuilder",
+      "status": "Running",
+      "start_type": "Automatic"
+    },
+    {
+      "Name": "Audiosrv",
+      "status": "Running",
+      "start_type": "Automatic"
+    }
+  ],
+  "pnp_summary": [
+    "Microsoft PnP Utility",
+    "",
+    "Instance ID:                ROOT\\MEDIA\\0000",
+    "Device Description:         VB-Audio Virtual Cable",
+    "Class Name:                 MEDIA",
+    "Class GUID:                 {4d36e96c-e325-11ce-bfc1-08002be10318}",
+    "Manufacturer Name:          VB-Audio Software",
+    "Status:                     Started",
+    "Driver Name:                oem4.inf",
+    "Service:                    VBAudioVACMME",
+    "Matching Drivers:",
+    "    Driver Name:            oem4.inf",
+    "    Original Name:          vbmmecable64_win10.inf",
+    "    Provider Name:          VB-Audio Software",
+    "    Class Name:             MEDIA",
+    "    Class GUID:             {4d36e96c-e325-11ce-bfc1-08002be10318}",
+    "    Driver Version:         10/31/2026 3.5.2.0",
+    "    Signer Name:            Microsoft Windows Hardware Compatibility Publisher",
+    "    Matching Device ID:     VBAudioVACWDM",
+    "    Driver Rank:            00FF0000",
+    "    Driver Status:          Best Ranked / Installed",
+    ""
+  ]
+}

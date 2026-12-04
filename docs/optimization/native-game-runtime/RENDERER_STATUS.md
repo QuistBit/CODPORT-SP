@@ -1,5 +1,7 @@
 # Renderer — состояние восстановления
 
+E0056/iteration0054: signed VB-CABLE installed/Started, actual retail menu and Miles sound init observed under active RDP/Remote Audio. After parent disconnect, WinMM0/capture0x80070057 remain; persistent desktop/audio acceptance withheld. VDD signed package only inspected; loopback TCP and disabled child-session API preflight accepted, no new RDP session created. Next bounded documented child-session/framebuffer/server-audio trial; no production client/renderer changes or gameplay/speed grant. [Evidence](evidence/iteration-0054/README.md).
+
 **E0055 /0053 update.** Own debugdump captured AV/context, notthepriornondebugCPPtype; knownGL_EXTENSIONS spanreaches writableboundary. Evidence-based explicit childMesa year2005 profile leaves GL4.6/requiredchecks active and permits normaloriginal rendererInit/shadersfinish; nextMiles waveOutOpen failure with0outputdevices andWTSDisconnected. Noaudio/display/OSbypass, nooriginalmenu/gamegrant. Production0fe unchanged. [Evidence](evidence/iteration-0053/README.md).
 
 **E0054 /0052 update.** Пара app-local PE32MesaDLL проверена поarchive/PE/imports и фактическимloadedhashes. Bothoriginal/port reached llvmpipeOpenGL4.6; original thenE06D7363 beforemenu, throwingcallerunknown. Portmainmenu capturedafterforegroundactivation; Down/clicks didnottransition, no reliableinput/gameplay grant. WTSActive/capture succeeded thistrial. Production0fe unchanged, no systemdriver/source/Steam/GSC changes. [Results](evidence/iteration-0052/README.md).

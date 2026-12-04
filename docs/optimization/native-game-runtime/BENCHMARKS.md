@@ -1,5 +1,9 @@
 # Измерения нативной GAME
 
+**E0056 /0054 — audio/session functional trial, no performance comparison**
+
+Windows Server2025/x64/KVM4vCPU/~8GiB, production src0fe unchanged; one unchanged retail+Steam+Mesa26.3.1 llvmpipe/year2005 menu run. Real Remote Audio endpoint was present at startup; parent RDP disconnected later. Whole child CPU592.171875s (user547.4375/kernel44.734375), wall240.3582853s, peak working set116649984B, peakpagefile228175872B. Owned deadline/reap, all original/runtime/Steam/Mesa pins PASS. Main menu and Miles init accepted only during active RDP; no Training/input/performance claim. This is not comparable to E0055 audio-fatal or component GAME timing and not an A/B sample. [Receipt](evidence/iteration-0054/runtime-result.json).
+
 **E0055 /0053 — exception/compatibility diagnostics, no speed comparison**
 
 Windows/KVM4vCPU/~8ГиБ; src0fe unchanged, exactE0050fourmodules reused. SameprivateSteam/Mesa26.3.1/llvmpipe4.6 inputs, two different diagnosticmodes/endpoints,1runeach. Native capture/OS dump writer pauses target; notAB/BA and notmatchingworkloads.

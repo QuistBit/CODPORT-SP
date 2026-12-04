@@ -1,5 +1,19 @@
 # Журнал опытов GAME
 
+**Итог E0056 — подписанный VB-CABLE, настоящее меню оригинала и граница RDP-сеанса**
+
+Итерация0054: по явному запросу пользователя установлен официальный VB-CABLE Pack46, драйвер3.5.2.0/oem4.inf. Подписи setup/SYS Valid, каталог Microsoft Hardware Compatibility Valid; installer exit0, PnP Started, локальные CABLE Input/In16ch active. Перезагрузка не выполнялась; разработчик рекомендует её после установки, но факт необходимости для текущей ошибки не установлен.
+
+Пользователь подключился к RDP: настоящий PCM44100Hz16bitstereo open/prepare/write/completion/unprepare/close прошёл через Remote Audio. Неизменённый retail с прежними Steam/Mesa26.3.1/year2005 завершил Miles initialization и действительно показал главное меню CoD1.3. После согласованного отключения пользователя WTS4: WinMM снова0 устройств/open2, захват CreateForMonitor0x80070057. Установка принята, решение автономного аудио/изображения в текущем RDP-профиле отклонено; Remote Audio нельзя выдавать за проверенный VB-CABLE.
+
+Один nondebug retail run завершён owned deadline240с/reaped, все source/resource/runtime/Steam/Mesa pins unchanged. Src0fe unchanged, новая production сборка не нужна; серверные оптимизации сохранены. CPU592.171875с/wall240.3582853с относятся ко всему клиенту/меню с CPU-renderer и сменой RDP, не GAME/performance A/B. Training/ввод/переход/кампания не проверены.
+
+По новым предложениям пользователя проверены альтернативы: VDD26.12.3 private ZIP/Valid SignPath CAT+DLL, но не установлен и Server2025/disconnected capture не подтверждены. Loopback127.0.0.1:3389 TCP PASS, TermService Running, single-session-per-user1; вход не выполнялся. Штатный child-session API доступен, enabled=false/no child1168. Microsoft Child Sessions и FreeRDP3.33.0 ConnectChildSession дают конкретный кандидат без передачи пароля; независимость от disconnect и настоящие кадры требуют отдельного теста. Headless sample отключает decoding и не годится как готовый screenshot oracle. Системные RDP/security/session policies не изменялись.
+
+[Доказательства, первичные источники и команды](evidence/iteration-0054/README.md).
+
+Следующий конкретный шаг: NCR-016B: подготовить ограниченный тест штатного Child Session с реальным декодированием кадров и WinMM внутри дочернего сеанса; сначала нейтральное окно, затем проверка при WTSDisconnected родителя. Проверить наличие/владение существующим child, исходный feature-state и cleanup/restore. Не считать обычный mstsc в том же сеансе решением; не повторять старый audiofatal и не переустанавливать исправный VB-CABLE. Если клиент/сеанс недоступен — продолжить NCR-014 process-tree lifecycle, затем сохранённый P1/D3.
+
 Для каждого нового опыта сохранять гипотезу, контроль, изменение, методику, результат и основание принятия либо отказа. Повтор отклонённого опыта требует новых данных. [Регламент](AUTOMATION.md) · [Измерения](BENCHMARKS.md)
 
 **Итог E0055 — собственный crash capture и проверенный GL-string compatibility profile**

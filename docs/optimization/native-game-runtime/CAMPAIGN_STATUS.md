@@ -1,5 +1,7 @@
 # Состояние восстановления кампании
 
+E0056/iteration0054: signed VB-CABLE installed/Started, actual retail menu and Miles sound init observed under active RDP/Remote Audio. After parent disconnect, WinMM0/capture0x80070057 remain; persistent desktop/audio acceptance withheld. VDD signed package only inspected; loopback TCP and disabled child-session API preflight accepted, no new RDP session created. Next bounded documented child-session/framebuffer/server-audio trial; no production client/renderer changes or gameplay/speed grant. [Evidence](evidence/iteration-0054/README.md).
+
 E0055: новыхmissiongrants нет. OriginalrendererInit finished withdocumentedexplicitMesa2005profile, thenaudiofatal(0outputdevices); noacceptedmenu/map/Trainingtransition. PriorE0051Training visualscopeunchanged.
 
 E0054: новых campaign checklist grants нет. PortMesa mainmenu наблюдалось, но levelне запускался; retail passedGLfeatures thencrashed beforemenu. Training сохраняет только E0051boundedvisual load, Training→us_intro UNVERIFIED.

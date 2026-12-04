@@ -6,20 +6,32 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `c1b84d3c7be1e401408f8370fa55616506006aa1` |
-| Итерация | `0053`, E0055 Own crash capture and legacy GL-string compatibility |
-| Этап | P0 crash witness obtained; original renderer init succeeds with explicit2005 profile; real audio endpoint missing |
-| Текущая подзадача | NCR-010D DONE bounded renderer-init; NCR-010B/016 BLOCKED audio/display; NCR-014 process-tree lifecycle remains |
-| Сделано | Opt-in native debugger/private dump/offline parser, actual SDKpack4+realfixtures, originalAVcontext and GLstringboundary; explicityear2005 nondebugR_Init finished, nextMiles audiofatal diagnosed. |
-| Незавершённое | Real audio/display for original menu/Training, reliable input/checkpoints/fullTraining→us_intro, nondebug process-tree lifecycle, headless/P1/P2/P9; B4B2/D3 not closed. |
+| Последний принятый коммит до итерации | `5a16b28119dd60401f6777ef13332199182f8a7c` |
+| Итерация | `0054`, E0056 Signed virtual audio and loopback desktop feasibility |
+| Этап | P0 real retail menu with active RDP; persistent desktop/audio still open |
+| Текущая подзадача | NCR-016A DONE install only; NCR-016/010B BLOCKED unattended; NCR-016B TODO documented child session |
+| Сделано | Signed VB-CABLE installed/Started/local endpoints active; real Remote Audio PCM and observed retail main menu/Miles PASS; disconnected WinMM/capture FAIL; VDD+loopback+child API preflight. |
+| Незавершённое | Persistent audio/display/session, reliable input/checkpoints/fullTraining→us_intro; nondebug process-tree lifecycle, headless/P1/P2/P9; B4B2/D3 not closed. |
 | Производственное состояние | Src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` unchanged; серверные оптимизации сохранены. Production client/renderer правки только отдельными branch/worktree; merge/rebase/force push запрещены. |
-| Компиляция | Production unchanged: repeatbuild notneeded, exactE0050fourmodules pinned/reused. Authorx86/x64 fixtures compiled; Python/current fixture/integration/compat checks PASS. |
-| Тесты | Native C++fixture ExceptionStream+WOW64ctx PASS; actualdebugC0000005/fullprivate dump accepted bounded; normalcompat rendererInitPASS thenAudioFAIL. Bothgamechildrenreaped/immutablepins PASS, no menu/input/campaign/speed grant. |
-| Блокеры | waveOutGetNumDevs0 despiteRunningAudiosrv/EndpointBuilder, WTSDisconnected; real outputendpoint/display required. ExactnondebugE06D chain notproved; otherheadless/B4B2/D3 dependencies retained. |
-| Следующий шаг | Before another retail run require a real audio output endpoint (RDP playback or an explicitly approved persistent endpoint) and usable display. While external audio/display absent, continue NCR-014 default nondebug own-process-tree/kill-on-close lifecycle; then ready P1/D3 or version-qualified ENGINE witness from private dump. Do not repeat the same fatal audio run. |
+| Компиляция | Production unchanged, exactE0050fourmodules retained; no redundant production build. Authored WinMM probe syntax and evidence/signature/pin checks PASS: evidence/iteration-0054/validation.json. |
+| Тесты | Active RDP realPCM+retail menu PASS; disconnected session0outputs/open2 and capture0x80070057 FAIL; driver install/Started/signatures PASS; child feature disabled/API available; retail deadline/reap+allpins PASS. |
+| Блокеры | Session2 disconnected hides audio/capture despite installed local CABLE endpoints. Need independent active session/real decoded framebuffer and real audio; vendor reboot recommended but not performed. Other headless/B4B2/D3 blockers retained. |
+| Следующий шаг | NCR-016B: подготовить ограниченный тест штатного Child Session с реальным декодированием кадров и WinMM внутри дочернего сеанса; сначала нейтральное окно, затем проверка при WTSDisconnected родителя. Проверить наличие/владение существующим child, исходный feature-state и cleanup/restore. Не считать обычный mstsc в том же сеансе решением; не повторять старый audiofatal и не переустанавливать исправный VB-CABLE. Если клиент/сеанс недоступен — продолжить NCR-014 process-tree lifecycle, затем сохранённый P1/D3. |
 | Автоматизация | `codport-sp-game` ACTIVE каждые30мин; текущий регламент P0–P9 сохранён |
 
 Актуальная вершина определяется Git. Последний принятый SHA относится к состоянию до этой итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Итог E0056 — подписанный VB-CABLE, настоящее меню оригинала и граница RDP-сеанса**
+
+Итерация0054: по явному запросу пользователя установлен официальный VB-CABLE Pack46, драйвер3.5.2.0/oem4.inf. Подписи setup/SYS Valid, каталог Microsoft Hardware Compatibility Valid; installer exit0, PnP Started, локальные CABLE Input/In16ch active. Перезагрузка не выполнялась; разработчик рекомендует её после установки, но факт необходимости для текущей ошибки не установлен.
+
+Пользователь подключился к RDP: настоящий PCM44100Hz16bitstereo open/prepare/write/completion/unprepare/close прошёл через Remote Audio. Неизменённый retail с прежними Steam/Mesa26.3.1/year2005 завершил Miles initialization и действительно показал главное меню CoD1.3. После согласованного отключения пользователя WTS4: WinMM снова0 устройств/open2, захват CreateForMonitor0x80070057. Установка принята, решение автономного аудио/изображения в текущем RDP-профиле отклонено; Remote Audio нельзя выдавать за проверенный VB-CABLE.
+
+Один nondebug retail run завершён owned deadline240с/reaped, все source/resource/runtime/Steam/Mesa pins unchanged. Src0fe unchanged, новая production сборка не нужна; серверные оптимизации сохранены. CPU592.171875с/wall240.3582853с относятся ко всему клиенту/меню с CPU-renderer и сменой RDP, не GAME/performance A/B. Training/ввод/переход/кампания не проверены.
+
+По новым предложениям пользователя проверены альтернативы: VDD26.12.3 private ZIP/Valid SignPath CAT+DLL, но не установлен и Server2025/disconnected capture не подтверждены. Loopback127.0.0.1:3389 TCP PASS, TermService Running, single-session-per-user1; вход не выполнялся. Штатный child-session API доступен, enabled=false/no child1168. Microsoft Child Sessions и FreeRDP3.33.0 ConnectChildSession дают конкретный кандидат без передачи пароля; независимость от disconnect и настоящие кадры требуют отдельного теста. Headless sample отключает decoding и не годится как готовый screenshot oracle. Системные RDP/security/session policies не изменялись.
+
+[Доказательства, первичные источники и команды](evidence/iteration-0054/README.md).
 
 **Итог E0055 — собственный crash capture и проверенный GL-string compatibility profile**
 

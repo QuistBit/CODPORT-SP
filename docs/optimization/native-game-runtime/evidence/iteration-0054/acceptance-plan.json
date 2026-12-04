@@ -1,0 +1,19 @@
+{
+  "experiment": "E0056",
+  "iteration": "0054",
+  "parent": "5a16b28119dd60401f6777ef13332199182f8a7c",
+  "src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "task": "NCR-016",
+  "authorization": "User explicitly requested installation of a virtual audio output. Virtual desktop question is investigated independently.",
+  "hypothesis": "A signed persistent VB-CABLE output can supply the real WinMM endpoint missing from disconnected RDP and let unchanged retail Miles sound initialization proceed.",
+  "control": "E0055 explicit Mesa year2005 renderer initialization passed; waveOutOpen fatal with zero output devices, running audio services and WTSDisconnected.",
+  "candidate": "Official VB-CABLE Pack46 x64 installed through signed vendor setup. No system OpenGL, source, resource or sound-check modifications; no reboot or session transfer without coordinating downtime.",
+  "acceptance": [
+    "Record official URL, archive hash, valid installer/SYS/catalog signatures and installed driver identity.",
+    "Measure before/after WinMM count and actual PCM stereo44100Hz16bit open/prepare/write/completion/unprepare/close; count alone is insufficient.",
+    "Only after a successful real endpoint probe, run one bounded unchanged private retail nondebug startup with previously accepted Steam/Mesa/year2005 profile.",
+    "Record sound initialization and process result; menu acceptance additionally requires actual visible screenshot, not log-only inference.",
+    "Preserve all original resource/source hashes, protected branches and owned process cleanup. Keep raw logs, commercial resources and binary dependencies private.",
+    "No campaign/input/performance claim. Production unchanged requires no duplicate production build. Document vendor reboot recommendation and any actual reboot blocker."
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "experiment": "E0056",
+  "iteration": "0054",
+  "parent": "5a16b28119dd60401f6777ef13332199182f8a7c",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "decision": "ACCEPTED_SIGNED_AUDIO_INSTALL_AND_ACTIVE_RDP_RETAIL_MENU; CURRENT_DISCONNECTED_SESSION_AUDIO_CANDIDATE_REJECTED",
+  "driver_install": "VB-CABLE3.5.2.0/oem4.inf/root-media0000, signed, Started; local CABLE Input and CABLE In16ch endpoints active",
+  "no_reboot": true,
+  "vendor_recommends_reboot": true,
+  "persistent_audio_acceptance": false,
+  "active_rdp_real_pcm_pass": true,
+  "disconnected_real_pcm_pass": false,
+  "retail": {
+    "status": "executed",
+    "owner": {
+      "pid": 16600,
+      "creation_filetime": 134408597744520849,
+      "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0056-original-audio-menu\\runtime\\CoDSP.exe"
+    },
+    "GL_facts": [
+      "GL_VENDOR: Mesa",
+      "GL_RENDERER: llvmpipe (LLVM 23.1.6, 256 bits)",
+      "GL_VERSION: 4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)"
+    ],
+    "termination_reason": "owned deadline",
+    "process_outcome": "owned_termination",
+    "process": {
+      "exit_code": 1,
+      "owned_child_reaped": true,
+      "terminated": true,
+      "wall_seconds": 240.35828529996797,
+      "user_cpu_seconds": 547.4375,
+      "kernel_cpu_seconds": 44.734375,
+      "cpu_seconds": 592.171875,
+      "peak_working_set_bytes": 116649984,
+      "peak_pagefile_bytes": 228175872
+    },
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "runtime_unchanged": true,
+    "steam_inputs_unchanged": true,
+    "mesa_inputs_unchanged": true
+  },
+  "sound_log_observation": "Miles successfully initialized; 44kHz16bitstereo, Miles Fast2D Positional Audio. Actual output in this RDP session was Remote Audio, not a proven CABLE route.",
+  "menu_observation": {
+    "observed": true,
+    "mechanism": "sky.get_window_state actual returned window3344350, title Call of Duty",
+    "description": "Actual original main menu/version1.3, New Game/Load Game/Multiplayer/Options/Credits/Quit visible at640x480.",
+    "commercial_screenshot_published": false
+  },
+  "disconnected_capture": {
+    "passed": false,
+    "error": "IGraphicsCaptureItemInterop.CreateForMonitor 0x80070057"
+  },
+  "raw_report": {
+    "private_path": "build\\native-campaign-runtime\\e0056-original-audio-menu\\report.json",
+    "bytes": 50054,
+    "sha256": "0a4de010483c37c94c148c50fc1b25aa6ea358e0e7a7b3ca49a5ffbc98f9c2b8"
+  },
+  "scope": {
+    "production_build_repeated": false,
+    "source_changed": false,
+    "gameplay": false,
+    "training": false,
+    "input_replay": false,
+    "performance_claim": false,
+    "virtual_display_installed": false,
+    "rdp_session_created": false
+  },
+  "next": "Bounded documented child-session feasibility with real decoded frames and server-side WinMM, neutral window first; inspect existing child ownership and preserve feature state. Do not retry the same fatal disconnected retail startup or reinstall the healthy driver."
+}

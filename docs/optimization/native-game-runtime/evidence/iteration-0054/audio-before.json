@@ -1,0 +1,31 @@
+{
+  "probe": "real_winmm_pcm",
+  "out_count": 1,
+  "input_count": 0,
+  "devices": [
+    {
+      "index": 0,
+      "code": 0,
+      "name": "\u0423\u0434\u0430\u043b\u0435\u043d\u043d\u043e\u0435 \u0430\u0443\u0434\u0438\u043e",
+      "channels": 2,
+      "formats": 1048575
+    }
+  ],
+  "calls": {
+    "open": 0,
+    "prepare": 0,
+    "write": 0,
+    "unprepare": 0,
+    "close": 0
+  },
+  "completed": true,
+  "format": {
+    "rate": 44100,
+    "bits": 16,
+    "channels": 2
+  },
+  "frames": 4410,
+  "header_size": 48,
+  "format_size": 18,
+  "passed": true
+}
