@@ -6,20 +6,34 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `b87c3f469655a537f4d0df3fc740443f53635340` |
-| Итерация | `0041`, E0043 independent declaration namespace core |
-| Этап | P0/P6, metadata-only namespace admission без root-map execution |
-| Текущая подзадача | B4D2A DONE bounded; весь B4D2 IN_PROGRESS, D2B/D3 TODO |
-| Сделано | Четыре GAME-private source paths; результаты core/control и fresh object owner checks ниже |
-| Незавершённое | Реальный GAME namespace producer/catalog selection, Actor construct/start, dynamic8 leaf coverage, live/warm/full GAME |
-| Производственное состояние | Src-tree `9a8cbd364c1596a9f3c52b3db6bc90b5027a4b25`; новый private metadata selector, default GAME integration отсутствует |
-| Компиляция | Fresh production/component результаты и source/object identities ниже |
-| Тесты | Bounded component/owner scope ниже; Actor world/full startup/campaign/tick не приняты |
-| Блокеры | Original getter/ambient FP требует matching decoded ENGINE witness; реальный world/player/full tick остаются внешними границами. D2B namespace producer/catalog proof доступен для разработки |
-| Следующий шаг | NGR-0117B4D2B: подготовить actual GAME producer/catalog-owner/currentness и узкое подключение private namespace API; обобщить существующую fixed-three-slot проверку R243MoveDeltaSessionCatalogCurrent по фактическому имени дерева без ослабления ownership, затем доказать настоящий Actor construct/start. D3: отдельно8 dynamic GetMoveDelta leaf domains. |
+| Последний принятый коммит до итерации | `55ebfe5ed75df0c6fe2cd614bfd23b8906633708` |
+| Итерация | `0042`, E0044 selected namespace catalog lookup |
+| Этап | P0/P6, устранение fixed-slot предположения в GetMoveDelta Session boundary |
+| Текущая подзадача | B4D2B1 DONE bounded; B4D2B и весь B4D2 IN_PROGRESS, D3 TODO |
+| Сделано | Один GAME-private include: поиск по sealed tree в copied names; старые fallback и fences сохранены |
+| Незавершённое | Реальный GAME producer/certificate/catalog ownership, Actor construct/start, восемь dynamic domains, live/full GAME |
+| Производственное состояние | Src-tree `e370a91fbdd0a1867ff5d4a0568aaa389c631a68`; одна вставленная lookup-ветка, default GAME integration отсутствует |
+| Компиляция | Свежие source/module/object результаты приведены ниже и в build-summary.json |
+| Тесты | Ограниченный query proof и регрессии приведены ниже; успешный delta/world/startup не заявлен |
+| Блокеры | GAME producer/Actor lifecycle и original getter/ambient FP остаются отдельными границами; полный тик требует настоящего startup/player context |
+| Следующий шаг | D2B2: подключить реальный GAME producer, владельца certificate и приём catalog, затем настоящий Actor construct/start без root-map и broad arithmetic. Отдельно D3: восемь dynamic GetMoveDelta leaf domains. |
 | Автоматизация | `codport-sp-game` ACTIVE после явного возобновления пользователем, API подтверждён, период 30 минут |
 
 Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Итог E0044 — selected namespace catalog lookup**
+
+`ACCEPTED_SELECTED_NAMESPACE_CATALOG_LOOKUP_BOUNDED`. В `move-delta-session.inc` copied namespace теперь ищет каталог по точному имени `f->seal.q.tree` в owned Session names. Прежний R211 fallback, оба currentness fence, непустое равенство count и полное сравнение каждой entry сохранены. [Проверка исходника](evidence/iteration-0042/source-review.md).
+
+Пройдены 192 query groups, 104 namespace groups и 5 запусков четырёх GSC-наборов. Protocol: 40 отказов вывода, 12 точных восстановлений, 4 CLI и 6 сравнений; final readback PASS. Все query callbacks намеренно отклонены, delta/output отсутствуют. Query и namespace ASan покрывают main и все 3 production GSC TU — всего 4 TU.
+
+Свежая Windows x86 сборка ENGINE/GAME/CGAME/UI прошла. GAME: 60 TU, контексты заголовков 54/5/1; изменённый include использует только Session. Хеши бинарных модулей и конфигурации сохранены. Пройдены 58 cases RNG-owner на 60 fresh GAME objects. Owner ASan инструментирует только новый main; повторно используемые GAME objects собраны без ASan.
+
+D2B1 DONE только для catalog lookup. Родитель D2B остаётся IN_PROGRESS: реальный GAME producer, certificate/catalog ownership и Actor construct/start ещё не интегрированы. Восемь dynamic GetMoveDelta domains относятся к D3. Diagnostic provider всегда отказывает после проверки каталога и не возвращает delta. [Результаты](evidence/iteration-0042/component-summary.json).
+
+CPU-время, настенное время и память функциональных children сохранены отдельно. Ускорение и полный активный тик около 2 мс не подтверждены. Логический шаг остаётся 50 мс / 20 Гц. Новый ZIP и сервер скачивания для этого малого этапа не создаются. Архив E0043 относится к предыдущим исходникам. Шаг 50 мс, частота 20 Гц и автоматизация 30 минут сохранены.
+
+Следующий конкретный шаг: D2B2: подключить реальный GAME producer, владельца certificate и приём catalog, затем настоящий Actor construct/start без root-map и broad arithmetic. Отдельно D3: восемь dynamic GetMoveDelta leaf domains.
 
 **Итог E0043 — independent declaration namespace core**
 

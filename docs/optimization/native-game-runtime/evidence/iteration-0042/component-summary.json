@@ -1,0 +1,368 @@
+{
+  "schema": 1,
+  "experiment": "E0044",
+  "status": "passed",
+  "source_parent": "55ebfe5ed75df0c6fe2cd614bfd23b8906633708",
+  "production_src_tree": "e370a91fbdd0a1867ff5d4a0568aaa389c631a68",
+  "production_changed": true,
+  "production_speed_claim": false,
+  "full_startup_campaign_tick_acceptance": false,
+  "decision": "ACCEPTED_SELECTED_NAMESPACE_CATALOG_LOOKUP_BOUNDED",
+  "final_readback": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0042\\final-readback.json",
+    "bytes": 20540,
+    "sha256": "0fbf03695c3086647e1ff1bafab2ac3bc8a12f66e19cf975aaac2e1797363500"
+  },
+  "query_builds": [
+    {
+      "label": "control-plain",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0042\\control-plain-v2\\report.json",
+        "bytes": 344252,
+        "sha256": "9be92b3281f499c24eabcfd3b67a356f361173d3c5b1a8a4687fb45fd7af57cc"
+      },
+      "groups": 48,
+      "baseline_matches": 24,
+      "metadata_matches": 10
+    },
+    {
+      "label": "candidate-plain",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0042\\candidate-plain-v2\\report.json",
+        "bytes": 298503,
+        "sha256": "0aa84335db5e229178b9159b4c6c939209f9482754083ffafd4d6188f9fc0d9d"
+      },
+      "groups": 48,
+      "baseline_matches": 48,
+      "metadata_matches": 32
+    },
+    {
+      "label": "candidate-asan",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0042\\candidate-asan-v2\\report.json",
+        "bytes": 298967,
+        "sha256": "cca0d07102329339af5b2a4f0325091735efd8acf8b9c76e4b8e341a580299d3"
+      },
+      "groups": 48,
+      "baseline_matches": 48,
+      "metadata_matches": 32
+    },
+    {
+      "label": "control-asan",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0042\\control-asan-v2\\report.json",
+        "bytes": 344717,
+        "sha256": "f512ee93174409d958530eb92a8dd2e7acce59b8488f367889cc78137f88ecec"
+      },
+      "groups": 48,
+      "baseline_matches": 24,
+      "metadata_matches": 10
+    }
+  ],
+  "query_groups": 192,
+  "query_callbacks": 192,
+  "accepted_delta_queries": 0,
+  "numeric_query_outputs": 0,
+  "baseline_matches": 144,
+  "metadata_matches": 84,
+  "decisive_cases": [
+    {
+      "label": "control-plain",
+      "backend": "legacy",
+      "name": "wrong_slot_witness",
+      "baseline": 0,
+      "metadata": 1,
+      "copy_after": -1,
+      "request_unchanged": true
+    },
+    {
+      "label": "control-plain",
+      "backend": "legacy",
+      "name": "request_copy_tree_changed_during_current",
+      "baseline": 1,
+      "metadata": 0,
+      "copy_after": 0,
+      "request_unchanged": true
+    },
+    {
+      "label": "control-plain",
+      "backend": "stack",
+      "name": "wrong_slot_witness",
+      "baseline": 0,
+      "metadata": 1,
+      "copy_after": -1,
+      "request_unchanged": true
+    },
+    {
+      "label": "control-plain",
+      "backend": "stack",
+      "name": "request_copy_tree_changed_during_current",
+      "baseline": 1,
+      "metadata": 0,
+      "copy_after": 0,
+      "request_unchanged": true
+    },
+    {
+      "label": "candidate-plain",
+      "backend": "legacy",
+      "name": "wrong_slot_witness",
+      "baseline": 1,
+      "metadata": 0,
+      "copy_after": -1,
+      "request_unchanged": true
+    },
+    {
+      "label": "candidate-plain",
+      "backend": "legacy",
+      "name": "request_copy_tree_changed_during_current",
+      "baseline": 1,
+      "metadata": 1,
+      "copy_after": 0,
+      "request_unchanged": true
+    },
+    {
+      "label": "candidate-plain",
+      "backend": "stack",
+      "name": "wrong_slot_witness",
+      "baseline": 1,
+      "metadata": 0,
+      "copy_after": -1,
+      "request_unchanged": true
+    },
+    {
+      "label": "candidate-plain",
+      "backend": "stack",
+      "name": "request_copy_tree_changed_during_current",
+      "baseline": 1,
+      "metadata": 1,
+      "copy_after": 0,
+      "request_unchanged": true
+    },
+    {
+      "label": "candidate-asan",
+      "backend": "legacy",
+      "name": "wrong_slot_witness",
+      "baseline": 1,
+      "metadata": 0,
+      "copy_after": -1,
+      "request_unchanged": true
+    },
+    {
+      "label": "candidate-asan",
+      "backend": "legacy",
+      "name": "request_copy_tree_changed_during_current",
+      "baseline": 1,
+      "metadata": 1,
+      "copy_after": 0,
+      "request_unchanged": true
+    },
+    {
+      "label": "candidate-asan",
+      "backend": "stack",
+      "name": "wrong_slot_witness",
+      "baseline": 1,
+      "metadata": 0,
+      "copy_after": -1,
+      "request_unchanged": true
+    },
+    {
+      "label": "candidate-asan",
+      "backend": "stack",
+      "name": "request_copy_tree_changed_during_current",
+      "baseline": 1,
+      "metadata": 1,
+      "copy_after": 0,
+      "request_unchanged": true
+    },
+    {
+      "label": "control-asan",
+      "backend": "legacy",
+      "name": "wrong_slot_witness",
+      "baseline": 0,
+      "metadata": 1,
+      "copy_after": -1,
+      "request_unchanged": true
+    },
+    {
+      "label": "control-asan",
+      "backend": "legacy",
+      "name": "request_copy_tree_changed_during_current",
+      "baseline": 1,
+      "metadata": 0,
+      "copy_after": 0,
+      "request_unchanged": true
+    },
+    {
+      "label": "control-asan",
+      "backend": "stack",
+      "name": "wrong_slot_witness",
+      "baseline": 0,
+      "metadata": 1,
+      "copy_after": -1,
+      "request_unchanged": true
+    },
+    {
+      "label": "control-asan",
+      "backend": "stack",
+      "name": "request_copy_tree_changed_during_current",
+      "baseline": 1,
+      "metadata": 0,
+      "copy_after": 0,
+      "request_unchanged": true
+    }
+  ],
+  "namespace_regression_groups": 104,
+  "GAME_owner_cases": 58,
+  "broader_compile_steps": 4,
+  "broader_run_steps": 5,
+  "protocol": {
+    "positive_groups": 192,
+    "output_mutation_rejections": 40,
+    "generated_input_rejections": 12,
+    "invalid_CLI_exit2": 4,
+    "semantic_comparisons": 6
+  },
+  "native_child_metrics": [
+    {
+      "kind": "query",
+      "label": "control-plain",
+      "cpu_seconds": 0.171875,
+      "user_cpu_seconds": 0.109375,
+      "kernel_cpu_seconds": 0.0625,
+      "wall_seconds": 0.2068177000619471,
+      "peak_working_set_bytes": 11227136,
+      "peak_pagefile_bytes": 9072640
+    },
+    {
+      "kind": "query",
+      "label": "candidate-plain",
+      "cpu_seconds": 0.171875,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.125,
+      "wall_seconds": 0.22081179998349398,
+      "peak_working_set_bytes": 11194368,
+      "peak_pagefile_bytes": 9015296
+    },
+    {
+      "kind": "query",
+      "label": "candidate-asan",
+      "cpu_seconds": 0.265625,
+      "user_cpu_seconds": 0.21875,
+      "kernel_cpu_seconds": 0.046875,
+      "wall_seconds": 0.2742526000365615,
+      "peak_working_set_bytes": 138510336,
+      "peak_pagefile_bytes": 570507264
+    },
+    {
+      "kind": "query",
+      "label": "control-asan",
+      "cpu_seconds": 0.21875,
+      "user_cpu_seconds": 0.109375,
+      "kernel_cpu_seconds": 0.109375,
+      "wall_seconds": 0.2894207000499591,
+      "peak_working_set_bytes": 138522624,
+      "peak_pagefile_bytes": 570589184
+    },
+    {
+      "kind": "namespace",
+      "label": "plain",
+      "cpu_seconds": 0.171875,
+      "user_cpu_seconds": 0.078125,
+      "kernel_cpu_seconds": 0.09375,
+      "wall_seconds": 0.21508039999753237,
+      "peak_working_set_bytes": 10809344,
+      "peak_pagefile_bytes": 8069120
+    },
+    {
+      "kind": "namespace",
+      "label": "asan",
+      "cpu_seconds": 0.34375,
+      "user_cpu_seconds": 0.25,
+      "kernel_cpu_seconds": 0.09375,
+      "wall_seconds": 0.42429919994901866,
+      "peak_working_set_bytes": 99012608,
+      "peak_pagefile_bytes": 467017728
+    },
+    {
+      "kind": "owner",
+      "label": "plain",
+      "cpu_seconds": 0.28125,
+      "user_cpu_seconds": 0.1875,
+      "kernel_cpu_seconds": 0.09375,
+      "wall_seconds": 0.34535909991245717,
+      "peak_working_set_bytes": 42524672,
+      "peak_pagefile_bytes": 92966912
+    },
+    {
+      "kind": "owner",
+      "label": "asan",
+      "cpu_seconds": 0.578125,
+      "user_cpu_seconds": 0.484375,
+      "kernel_cpu_seconds": 0.09375,
+      "wall_seconds": 0.6266965999966487,
+      "peak_working_set_bytes": 75894784,
+      "peak_pagefile_bytes": 447328256
+    },
+    {
+      "kind": "broader",
+      "label": "gsc-compare/control",
+      "cpu_seconds": 0.140625,
+      "user_cpu_seconds": 0.078125,
+      "kernel_cpu_seconds": 0.0625,
+      "wall_seconds": 0.20928090007510036,
+      "peak_working_set_bytes": 7561216,
+      "peak_pagefile_bytes": 7237632
+    },
+    {
+      "kind": "broader",
+      "label": "gsc-compare/stack",
+      "cpu_seconds": 0.046875,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.015625,
+      "wall_seconds": 0.09614270005840808,
+      "peak_working_set_bytes": 6234112,
+      "peak_pagefile_bytes": 6238208
+    },
+    {
+      "kind": "broader",
+      "label": "gsc-value/None",
+      "cpu_seconds": 0.03125,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.015625,
+      "wall_seconds": 0.0828828999074176,
+      "peak_working_set_bytes": 5951488,
+      "peak_pagefile_bytes": 7213056
+    },
+    {
+      "kind": "broader",
+      "label": "gsc-storage/None",
+      "cpu_seconds": 0.046875,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.046875,
+      "wall_seconds": 0.07769940001890063,
+      "peak_working_set_bytes": 5632000,
+      "peak_pagefile_bytes": 4001792
+    },
+    {
+      "kind": "broader",
+      "label": "gsc-frame/None",
+      "cpu_seconds": 0.046875,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.015625,
+      "wall_seconds": 0.08278290007729083,
+      "peak_working_set_bytes": 8994816,
+      "peak_pagefile_bytes": 4493312
+    }
+  ],
+  "ASan_scope": {
+    "query_ASan": "main and all3 production GSC TUs",
+    "namespace_ASan": "main and all3 production GSC TUs",
+    "owner_ASan": "fresh main only,60 fresh plain GAME objects reused /LTCG",
+    "accepted_delta_queries": 0,
+    "numeric_query_outputs": 0,
+    "full_GAME_tick_claim": false,
+    "production_speed_claim": false,
+    "genuine_Actor_world_claim": false
+  },
+  "performance_scope": "Functional child receipts only; no speed/full-tick hypothesis."
+}

@@ -1,6 +1,16 @@
 # Передача работы по серверному runtime
 
-Рабочая ветка `optimization/native-game-runtime`, parent `b87c3f469655a537f4d0df3fc740443f53635340`, iteration0041/E0043. Production src-tree `9a8cbd364c1596a9f3c52b3db6bc90b5027a4b25`; D2A DONE bounded, whole D2 IN_PROGRESS. Automation ACTIVE/30минут. [State](STATE.md)
+Рабочая ветка `optimization/native-game-runtime`, parent `55ebfe5ed75df0c6fe2cd614bfd23b8906633708`, iteration 0042 / E0044. Production src-tree `e370a91fbdd0a1867ff5d4a0568aaa389c631a68`. D2B1 DONE bounded, D2B IN_PROGRESS. Автоматизация активна, период 30 минут. [State](STATE.md).
+
+**Итог E0044 — catalog lookup prerequisite**
+
+Изменён только `src/game/cod1_gsc/move-delta-session.inc`. Общие интерфейсы, VM representation, Actor admission и клиентские подсистемы не менялись. Возможный конфликт интеграции ограничен lookup внутри `R243MoveDeltaSessionCatalogCurrent`; старый fallback и currentness порядок сохранены.
+
+D2B1 DONE только для catalog lookup. Родитель D2B остаётся IN_PROGRESS: реальный GAME producer, certificate/catalog ownership и Actor construct/start ещё не интегрированы. Восемь dynamic GetMoveDelta domains относятся к D3. Компонентный provider проверяет metadata и всегда отказывает; игровые проверки должны отдельно подтвердить real bank/certificate producer, loaded clip coverage и Actor lifecycle. [Компоненты](evidence/iteration-0042/component-summary.json) · [Source](evidence/iteration-0042/source-review.md).
+
+Новый ZIP и сервер скачивания для этого малого этапа не создаются. Архив E0043 относится к предыдущим исходникам. Новые test-build SHA/config доступны в [build-summary.json](evidence/iteration-0042/build-summary.json).
+
+Следующий шаг: D2B2: подключить реальный GAME producer, владельца certificate и приём catalog, затем настоящий Actor construct/start без root-map и broad arithmetic. Отдельно D3: восемь dynamic GetMoveDelta leaf domains.
 
 **Итог E0043 — private namespace core, producer pending**
 

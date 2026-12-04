@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "experiment": "E0044",
+  "status": "v2-source-clear-pending-fresh-native-validation",
+  "source_parent": "55ebfe5ed75df0c6fe2cd614bfd23b8906633708",
+  "production_src_tree_unchanged": "e370a91fbdd0a1867ff5d4a0568aaa389c631a68",
+  "v1_failure": {
+    "report": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0042\\control-plain\\report.json",
+      "bytes": 292289,
+      "sha256": "8237ff7d8d6bd8d2b11931326927a760eff7d863dfd191891793b2b69ee7b688"
+    },
+    "stdout": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0042\\control-plain\\native.stdout.log",
+      "bytes": 30670,
+      "sha256": "7512a37edba470906b0c432e7e3814210f0edcd708fea281a408112ab9a11821"
+    },
+    "native_exit": 0,
+    "native_groups": 48,
+    "native_completion_marker": true,
+    "strict_runner_status": "failed",
+    "origin_false_groups": 48,
+    "accepted": false,
+    "cause": "Fixture origin predicate treated task serial as nonzero. Ordinary fresh main task legitimately has serial0; VM/Session guards compare serial identity by equality."
+  },
+  "v2_C": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\gsc_move_delta_catalog_test.c",
+    "bytes": 13060,
+    "sha256": "7fab4b7d7c578a63a97a45026404f3a0d363376de826b5349c9646c0384e2202"
+  },
+  "runner": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_gsc_move_delta_catalog_test.py",
+    "bytes": 9932,
+    "sha256": "386cfdb7c8c5faa35659d89ce3bf19559ab1802a7534cd67b7f816e441dbc35d"
+  },
+  "source_proof": {
+    "single_C_substitution": "q->task -> q->task==UINT64_C(0)",
+    "inverse_substitution_restores_entire_v1_C": true,
+    "all_other_origin_predicates_byte_unchanged": true,
+    "ordinary_fresh_Runtime": "GSC_RUNTIME_CALLOC leaves next_serial=0; ordinary gsc_start calls runtime_start_configured_main then spawn assigns task.serial=r->next_serial++. No preceding task or resource/Actor bootstrap is selected.",
+    "request_origin": "move_delta_call copies the actual task serial into request.task; move_delta_scope compares that serial to the actual live task, without a nonzero requirement.",
+    "bootstrap_distinction": "Only the independently selected resource bootstrap explicitly raises next_serial0 to1; that path is absent from this diagnostic fixture.",
+    "remaining_origin_fields": "runtime/catalog/program/call nonzero; exact provider owner, logical0, argc1, normalized0..1, ordinal1/flags0, selected tree/leaf checks retained."
+  },
+  "scope": {
+    "provider_always_returns": 0,
+    "accepted_delta_queries": 0,
+    "numeric_outputs": 0,
+    "original_resource_access": false,
+    "Game_or_Actor_authority": false,
+    "native_jobs_by_reviewer": 0
+  },
+  "protocol": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0042\\protocol_e44.py",
+    "bytes": 9344,
+    "sha256": "029f9675fb1ecbcd6da7e7bf525e0e86cca2724df44b7dd1b8de4944259149fd"
+  },
+  "protocol_plan": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0042\\protocol-plan.json",
+    "bytes": 2283,
+    "sha256": "b9de42031e594807fa46dcfa2a59b5ac89f295bd89672294395fc553cbaf513c"
+  },
+  "final_components": "four newly compiled *-v2 directories, not reclassified v1 artifacts"
+}

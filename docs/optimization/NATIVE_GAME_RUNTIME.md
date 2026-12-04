@@ -2,6 +2,12 @@
 
 Цель работы — приблизить полную активную работу серверного тика к 2 мс с сохранением поведения оригинальной одиночной CoD. Шаг симуляции остаётся 50 мс, частота — 20 Гц. Работа ведётся в `optimization/native-game-runtime` от базы `be32540c857f6b099eade25f843065263eb19c6b` ветки `architecture/native-actor-runtime`. [Постоянные требования](native-game-runtime/AUTOMATION.md) · [Текущее состояние](native-game-runtime/STATE.md)
 
+**Итог E0044 — selected namespace catalog lookup**
+
+`ACCEPTED_SELECTED_NAMESPACE_CATALOG_LOOKUP_BOUNDED`. GetMoveDelta Session boundary разрешает copied catalog по точному sealed tree name. Одна GAME-private вставка; legacy fallback, полное сравнение entries и currentness fences сохранены. Src-tree `e370a91fbdd0a1867ff5d4a0568aaa389c631a68`. [Результаты](native-game-runtime/evidence/iteration-0042/component-summary.json).
+
+D2B1 DONE только для catalog lookup. Родитель D2B остаётся IN_PROGRESS: реальный GAME producer, certificate/catalog ownership и Actor construct/start ещё не интегрированы. Восемь dynamic GetMoveDelta domains относятся к D3. Успешная delta, live GAME и ускорение этим metadata proof не подтверждаются. Следующий шаг: D2B2: подключить реальный GAME producer, владельца certificate и приём catalog, затем настоящий Actor construct/start без root-map и broad arithmetic. Отдельно D3: восемь dynamic GetMoveDelta leaf domains.
+
 **Итог E0043 — independent declaration namespace core**
 
 `ACCEPTED_INDEPENDENT_DECLARATION_NAMESPACE_CORE`. Generic1..8 copied namespace теперь имеет отдельный private Session selector без root-map execution/broad arithmetic. Старые R211/map/Actor contracts сохранены; Program/Runtime routing использует существующие identities. Src-tree `9a8cbd364c1596a9f3c52b3db6bc90b5027a4b25`. Final namespace matrix PASS128 групп: candidate52 +control12 в plain и ASan, по2VM backends; protocol80 отказов,12 точных восстановлений generated inputs,4 CLI exit2 и4 semantic comparisons PASS. Существующие compare/value/storage/frame PASS4 компиляции/5 прогонов. V2 fixture-console failure и V3 certificate-count oracle failure сохранены; V4 исправляет только тестовые предпосылки, production frozen9a8 не менялся. [Компоненты](native-game-runtime/evidence/iteration-0041/component-summary.json)
