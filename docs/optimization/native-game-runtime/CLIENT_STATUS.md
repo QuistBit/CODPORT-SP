@@ -1,5 +1,7 @@
 # Client Runtime — состояние восстановления
 
+E0060/0058: user-authorized separate client-test [948386ad](https://github.com/QuistBit/CODPORT-SP/commit/948386ad057908868f8ffc695abd0283ed21c415) compiled one ENGINE TU/LINK0diagnostics. Actual capture/clientclip and relative drags drove UI0,0→200,150→429,222 and NewGame skill dialog. Focus-loss/reacquire413samples and nativeAPI4checks PASS. Combined temporary test path only; original input parity, Training/campaign and performance remain open. Server0fe unchanged/no merge. Next boundedRDP lifetime then paired original/port Training checkpoints. [Evidence](evidence/iteration-0058/README.md).
+
 E0059/0057: qualified read-only UI418samples, catcher2/DCmatches/menu37; post-NewGame cursor0,0, late305,0, no item focus/transition. Both journal queues REFUSED truncated, no absence proof. Existing Win32 capture/recenter gates need live diagnosis. Explicit user authorizes separate temporary test branch `test/native-window-mouse-capture` at ae049dd; no integration/campaign/speed grant. [Evidence](evidence/iteration-0057/README.md).
 
 E0058/iteration0056: measured actual owned-window mousemask1→0/48.831ms and F8VK119/scancode0/14.808ms. Port source uses scan bits, index0→key0; original semantics unknown. Native UI DLL path/hash confirmed; simple centerclick didnotactivate menu. Next live engine/UI dispatch/focus/cursor witness, no blindclick or production workaround. Src0fe unchanged, no campaign/inputreplay/performance grant. [Evidence](evidence/iteration-0056/README.md).

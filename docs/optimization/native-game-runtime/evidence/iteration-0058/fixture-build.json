@@ -1,0 +1,81 @@
+{
+  "fixture": "native-window-capture-api-witness",
+  "purpose": "Authored native owned-window API witness; not a production GAME or engine simulation",
+  "receipt_created_utc": "2026-12-04T15:21:20.7967444Z",
+  "original_build": {
+    "working_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\build\\native-campaign-runtime\\window-capture-fixture",
+    "shell": "powershell",
+    "exact_command": "cmd /d /s /c '\"C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Auxiliary\\Build\\vcvars32.bat\" >nul && cl /nologo /W4 /O2 /EHsc /std:c++17 /DUNICODE /D_UNICODE window_capture_fixture.cpp /Fe:window_capture_fixture.exe /link user32.lib gdi32.lib /SUBSYSTEM:CONSOLE'",
+    "exit_code": 0,
+    "warnings_observed": 0,
+    "architecture": "x86",
+    "rebuild_performed_for_receipt": false
+  },
+  "source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\build\\native-campaign-runtime\\window-capture-fixture\\window_capture_fixture.cpp",
+    "sha256": "61ad646f50f308897b23251c37f35f8cbd1bc31b15b1b98a7aca7bdead92ec59",
+    "bytes": 11485
+  },
+  "output": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\build\\native-campaign-runtime\\window-capture-fixture\\window_capture_fixture.exe",
+    "sha256": "28a90e05cca45cb947f34183b91ab8dcef2c4fd2c008ba376a056406e10e0d12",
+    "bytes": 245248,
+    "last_write_utc": "2026-12-04T15:09:42.4468755Z"
+  },
+  "toolchain": {
+    "identity_resolution": "Post-build read-only where.exe cl/link after the exact same vcvars32.bat; paths were not separately captured in the original build output",
+    "vcvars32": {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Auxiliary\\Build\\vcvars32.bat",
+      "sha256": "e0f12ba374968f55ce898ee0384eb9c9b989cc3b499e3c0d553368ad223e28c8"
+    },
+    "compiler": {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+      "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d",
+      "file_version": "19.52.37029.0"
+    },
+    "linker": {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\link.exe",
+      "sha256": "59a0445cad5fbc30ba8aff10c05be84774fd332147c8aa2d0ca7781b542bfcae",
+      "file_version": "14.52.37029.0"
+    }
+  },
+  "compile_arguments": [
+    "/nologo",
+    "/W4",
+    "/O2",
+    "/EHsc",
+    "/std:c++17",
+    "/DUNICODE",
+    "/D_UNICODE",
+    "window_capture_fixture.cpp",
+    "/Fe:window_capture_fixture.exe"
+  ],
+  "link_arguments": [
+    "user32.lib",
+    "gdi32.lib",
+    "/SUBSYSTEM:CONSOLE"
+  ],
+  "helper_validation": {
+    "command": ".\\window_capture_fixture.exe --help",
+    "exit_code": 0,
+    "gui_launched_by_author": false,
+    "tests_repeated_for_receipt": false
+  },
+  "limits": {
+    "natural_ms": 10000,
+    "hard_watchdog_ms": 20000,
+    "fresh_absolute_output_required": true,
+    "initial_full_virtual_clip_required": true,
+    "foreground_method": "normal ShowWindow/SetForegroundWindow then actual foreground verification",
+    "force_foreground_or_AttachThreadInput": false,
+    "pointer_source": "own_fixture_SetCursorPos",
+    "screenshots": false,
+    "text_or_key_logging": false
+  },
+  "checks": [
+    "bordered_client_zero_nonzero_mapping_and_readback",
+    "transient_release_recovery_and_positive_os_delta",
+    "foreground_loss_minimize_preserves_second_owned_clip",
+    "normal_cleanup_capture_released_clip_full_virtual"
+  ]
+}

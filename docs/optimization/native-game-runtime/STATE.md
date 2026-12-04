@@ -2,20 +2,31 @@
 
 | Поле | Состояние на 4 декабря 2026 года |
 |---|---|
-| Рабочая ветка | `optimization/native-game-runtime` |
+| Серверная ветка | `optimization/native-game-runtime` |
 | Исходная ветка / Base SHA | `architecture/native-actor-runtime` / `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `ae049ddaeda25079b37085de655cd2eaf5af64fd` |
-| Итерация / этап | `0057` / E0059, NCR-011 P0 qualified live UI state |
-| Сделано | Exact MAP-only proof; actual-header x86 layout; finite read-only sampler418snapshots; opt-in port journal and strict filtered decoder; live UI frontier recorded. |
-| Незавершённое | Capture/relative input; complete journal shutdown/queue receipt; scan-preserving keys; original/port replay, Training→us_intro; keeper/general job admission/headless/B4B2/D3/P1–P9. |
-| Производственное состояние | Src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` unchanged. Existing optimization preserved; no merge/rebase/protected branch/GSC edits. |
-| Компиляция | Metadata-only native x86 helpers0diagnostics; MAP-only relink proof PASS, existing E0050fourmodules retained. No production changes/redundant GAME rebuild. |
-| Тесты | Live PID/creation/module/layout checks PASS418; parser filtering/bounds/4malformed PASS; actual2journals REFUSED truncated. Owned game/RDP cleanup and immutable inputs PASS. |
-| Блокеры | No actual menu activation; cursor and external pointer differ, some motion reachesUI late. Queue unknown due truncation; capture/recenter gates not yet sampled. |
-| Следующий конкретный шаг | User explicitly authorized temporary active-window mouse confinement. Separate worktree/branch `test/native-window-mouse-capture` baseae049dd: compile guarded opt-in candidate, verify actual GetCapture/GetClipCursor/foreground/recenter, release on focus loss/exit, test one relative movement then menu. No automatic integration. |
-| Автоматизация | `codport-sp-game` ACTIVE30мин; mutex retained through current work. |
+| Последний принятый серверный коммит до итерации | `f21a485420af2761c14e54a229e30ce8197ebf18` |
+| Отдельная временная клиентская ветка | `test/native-window-mouse-capture`, baseae049dd, опубликован `948386ad057908868f8ffc695abd0283ed21c415`; не merged |
+| Итерация / этап | `0058` / E0060 NCR-011 P0 temporary mouse confinement and actual menu input |
+| Сделано | Test-only capture patch compiled; actual UI relative gestures opened NewGame skill modal. Focus-loss/reacquire738total samples, nativeAPI4checks and cleanup PASS. |
+| Незавершённое | Longer bounded authenticatedRDP lifetime, paired retail/port input; Training objectives/transition; scan-preserving keys; general job admission/headless/B4B2/D3/P1–P9. |
+| Производственное состояние | Server src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` unchanged. Client diagnostic explicitly isolated; no branch merges/rebase/force/protected/GSC changes. |
+| Компиляция | Client test one ENGINE TU/LINK0diagnostics,2460inputs unchanged; candidate e406fbfc…8b7f7 +accepted3DLL. NativeAPIfixture /W4 /O2 zero warnings. No redundant GAME build. |
+| Тесты | NewGame skill dialog after UI0,0→200,150→429,222. Focus413samples:278captured/135released, reacquire. Native4PASS1562ms, games2/RDP2 finite/reaped, resources unchanged, clipfree after exit. |
+| Ограничения/блокеры | Temporary combined path, cause not isolated. RDP180s inadequate for full mission; original parity/Training/scan keys unverified. First late focus attempt NOT_EVALUATED, retained. |
+| Следующий конкретный шаг | NCR-016: add configurable finite owned localRDP session lifetime with existing stdin/job/cert/active-user guards, no resident unbounded keeper. Then NCR-011 paired original/port state-derived relative gestures and Training objective checkpoints using isolated client test branch, no auto integration. |
+| Автоматизация | `codport-sp-game` ACTIVE30мин; each run reads this state and related client test README; mutex retained until final cleanup. |
 
-Актуальная вершина определяется Git; SHA в таблице — до итерации. Текущая временная клиентская ветка независима от серверной и Steam Deck.
+Git определяет актуальную вершину; серверный SHA таблицы — до итерации. Клиентский код находится в отдельном worktree `C:\Users\Administrator\Documents\Codex\CODPORT-SP-window-capture-test`; точные инструкции и binary hashes в отдельной ветке. Компонентный или menu успех не означает прохождение кампании.
+
+**Итог E0060 — временный захват мыши и настоящий NewGame input**
+
+Итерация0058: по явному запросу пользователя создана отдельная `test/native-window-mouse-capture` от ae049dd, опубликован commit [948386ad](https://github.com/QuistBit/CODPORT-SP/commit/948386ad057908868f8ffc695abd0283ed21c415). Только win_input.c production diff: compile macro `CODPORT_TEST_MOUSE_CAPTURE` плюс default0 `+set in_testWindowCapture 1`. Проверяемое удержание клиентской области/capture/foreground/recenter, repair без потери здорового delta, release при смене фокуса/disable/shutdown. Без macro обычная сборка не содержит test path. Серверный src0fe и принятые оптимизации сохранены, автоматической интеграции нет.
+
+Один ENGINE TU и LINK без diagnostics;2460принятых inputs unchanged, прежние3DLL retained, новый диагностический EXE SHAe406fbfc…8b7f7. Его происхождение отдельно записано рядом с production base, стандартный build manifest не подделывался. Два реальных localRDP/Mesa прогона: capture/clip[8,31,648,511]/Set/Get center подтверждены. Sky relative drags дали actual UI0,0→200,150→429,222 и NewGame открыл skill dialog (menu3focus/main item10),325samples/60.103s. Это принятие совокупного test path, не доказанная единственная причина старого сбоя.
+
+Вторая настоящая game focus проверка413samples:278foreground+capture+clip,135inactive без capture/clientclip, затем recapture; API failures0. Native API fixture4checks PASS1562ms, отдельный контракт Win32, не эмуляция GAME. Поздний первый focus observer не успел доwatchdog и отказал identity; NOT_EVALUATED сохранён. Оба game/RDP finite/reaped, originals16PK3/runtime/Mesa unchanged, после выхода clipfull/free. Курсор overlay инструмента нельзя считать координатами UI.
+
+Training/retail input parity/кампания/ускорение не приняты. Следующий NCR-016/011: configurable bounded localRDP lifetime для миссий (сейчас client180s), затем paired original/port gestures с наблюдением внутреннего курсора и первые Training objectives. Не повторять уже доказанные audio/menu/clip исследования; временный клиентский патч оставлять отдельным. [Результаты и команды](evidence/iteration-0058/README.md).
 
 **Итог E0059 — измерено настоящее UI-состояние; захват мыши остаётся открытым**
 

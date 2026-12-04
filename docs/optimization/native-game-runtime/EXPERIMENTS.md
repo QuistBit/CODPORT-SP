@@ -1,5 +1,15 @@
 # Журнал опытов GAME
 
+**Итог E0060 — временный захват мыши и настоящий NewGame input**
+
+Итерация0058: по явному запросу пользователя создана отдельная `test/native-window-mouse-capture` от ae049dd, опубликован commit [948386ad](https://github.com/QuistBit/CODPORT-SP/commit/948386ad057908868f8ffc695abd0283ed21c415). Только win_input.c production diff: compile macro `CODPORT_TEST_MOUSE_CAPTURE` плюс default0 `+set in_testWindowCapture 1`. Проверяемое удержание клиентской области/capture/foreground/recenter, repair без потери здорового delta, release при смене фокуса/disable/shutdown. Без macro обычная сборка не содержит test path. Серверный src0fe и принятые оптимизации сохранены, автоматической интеграции нет.
+
+Один ENGINE TU и LINK без diagnostics;2460принятых inputs unchanged, прежние3DLL retained, новый диагностический EXE SHAe406fbfc…8b7f7. Его происхождение отдельно записано рядом с production base, стандартный build manifest не подделывался. Два реальных localRDP/Mesa прогона: capture/clip[8,31,648,511]/Set/Get center подтверждены. Sky relative drags дали actual UI0,0→200,150→429,222 и NewGame открыл skill dialog (menu3focus/main item10),325samples/60.103s. Это принятие совокупного test path, не доказанная единственная причина старого сбоя.
+
+Вторая настоящая game focus проверка413samples:278foreground+capture+clip,135inactive без capture/clientclip, затем recapture; API failures0. Native API fixture4checks PASS1562ms, отдельный контракт Win32, не эмуляция GAME. Поздний первый focus observer не успел доwatchdog и отказал identity; NOT_EVALUATED сохранён. Оба game/RDP finite/reaped, originals16PK3/runtime/Mesa unchanged, после выхода clipfull/free. Курсор overlay инструмента нельзя считать координатами UI.
+
+Training/retail input parity/кампания/ускорение не приняты. Следующий NCR-016/011: configurable bounded localRDP lifetime для миссий (сейчас client180s), затем paired original/port gestures с наблюдением внутреннего курсора и первые Training objectives. Не повторять уже доказанные audio/menu/clip исследования; временный клиентский патч оставлять отдельным. [Результаты и команды](evidence/iteration-0058/README.md).
+
 **Итог E0059 — измерено настоящее UI-состояние; захват мыши остаётся открытым**
 
 Итерация0057, parent `ae049dd`: без правок production восстановлены адреса существующих ENGINE/UI через приватный MAP-only relink принятых объектов. Все executable/data/relocation bytes и layout совпали; разрешены только перечисленные PE timestamps. Отдельный native x86 helper с настоящими headers дал layouts без diagnostics. Принятые бинарники не заменялись.

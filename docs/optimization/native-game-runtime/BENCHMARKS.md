@@ -1,5 +1,9 @@
 # Измерения нативной GAME
 
+**E0060 /0058 — временный input test, без speed claim**
+
+Same KVM4vCPU/8GiB/noGPU/Mesa26.3.1/year2005. Derivative ENGINE e406fbfc… vs base385d5d34…, accepted3DLL unchanged; journal off. Capture/menu run: wall120.4407493s, CPU284.78125s (243.0625user/41.71875kernel), peakWS158158848B/pagefile429907968B. Focus run: wall151.5461179s, CPU330.8125s (281.203125user/49.609375kernel), peakWS159313920B/pagefile430149632B. Different deadlines/window focus/UI workloads, no AB/BA/tick/hardware-performance comparison.738non-atomic snapshots, nativeAPI witness1562ms,2RDP180.4809056/180.3884632s; functional durations only. [Receipts](evidence/iteration-0058/runtime-result.json).
+
 **E0059 /0057 — функциональная UI диагностика, без кандидата ускорения**
 
 Same KVM4vCPU/8GiB/noGPU/Mesa26.3.1/year2005/src0fe. Journal1 changes I/O and disables local smoothing. Port1 wall180.2384028s/CPU509.859375s, peakWS153800704B/pagefile428138496B; port2 wall120.1710712s/CPU288.703125s, peakWS157671424B/pagefile429604864B. Different deadlines/input/session states, no AB/BA/tick extrapolation. UI418 snapshots/60.0641695s, configured100ms interval, observed scheduling gaps included; not an input latency benchmark. LocalRDP181.218833s/exit0. [Receipts](evidence/iteration-0057/runtime-result.json).

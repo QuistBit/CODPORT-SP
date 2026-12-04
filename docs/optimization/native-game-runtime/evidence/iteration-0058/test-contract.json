@@ -1,0 +1,19 @@
+{
+  "experiment": "E0060",
+  "iteration": "0058",
+  "server_parent": "f21a485420af2761c14e54a229e30ce8197ebf18",
+  "server_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "client_test_branch": "test/native-window-mouse-capture",
+  "client_test_base": "ae049ddaeda25079b37085de655cd2eaf5af64fd",
+  "authorization": "User explicitly requested temporary active-window mouse confinement for testing after observing separate external and in-game cursors.",
+  "hypothesis": "Maintaining and verifying foreground client-area ClipCursor/SetCapture, with checked recentering and focus-loss release, may stabilize test input where activation-only capture was insufficient.",
+  "existing_evidence": "Production already invokes capture/clip once but does not check or maintain it. E0059 observed UI cursor0,0 after NewGame and late305,0, no focused item. Not an established missing-ClipCursor cause.",
+  "acceptance": [
+    "Isolated own worktree/branch, explicit compile macro and default-off Cvar; ordinary builds retain existing behavior. No automatic integration or unrelated clocks/prediction/renderer/VM/GSC edits.",
+    "Actual foreground and nonminimized window only; client area mapped into screen coordinates; verify GetCapture/GetClipCursor/SetCursorPos, repair lost confinement without erasing healthy relative motion before sampling.",
+    "Release owned confinement/capture and balance cursor visibility on focus loss, disable and shutdown. Test cleanup with real native windows; mocked API results alone are insufficient.",
+    "Build only changed engine translation unit and relink exact other accepted objects/libraries, recording complete derivation and hashes. Do not overwrite accepted binaries or pretend this is an unchanged production build.",
+    "Live own-process functional trial under bounded authenticated localRDP and app-local Mesa; use Sky for input/capture and separate query-only observer for scalar process/UI/window state. Credentials and raw resources stay private.",
+    "Confinement acceptance and successful menu input are separate. If cursor confinement succeeds but menu does not activate, record that limit; no Training/campaign/performance claim. Publish test branch and server handoff separately, no merge."
+  ]
+}
