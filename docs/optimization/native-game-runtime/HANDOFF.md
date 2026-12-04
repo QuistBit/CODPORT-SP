@@ -1,5 +1,13 @@
 # Передача работы по серверному runtime
 
+**Текущий результат E0062 /0060 и следующий шаг**
+
+Parent3aa25ad4a7b0877c4d982e8baaeb6e5db0e0abc4. Оба реальных private original/port процесса прошли NewGame/Regular→diary→Training3D/Foley/signs/HUD; порт подтвердил native Training graph199/2234, actorprefix10/10 и GSCstart800ms. Закрытие diary штатно прошло g_playerstart1/cg_norender0/g_playerstart0 после fresh observer172samples и исправленного relative318,230/zero-delta click. Предыдущий menu-observer WinError299 после160samples означает UI DLL unload/scope invalidated. Original autosave129953→30032B — только original evidence. Spawn156 placement failure сохранён отдельно; не выдавать его за сорванный startup.
+
+Все own stops/reaps/immutable pins PASS; RDP1500 selfexit0/wall1501.0530711/no outer timeout/jobclose/reap, fixtureexit0/no logoff. Whole-process CPU/memory не A/B GAME. Screenshots остаются private с опубликованными JPEG hashes; original camera pitch уже изменён, pixel parity не проверена. Production src0fe и original GSC не менялись, client948386ad/E0060 testEXEe406…8b7f7 не интегрированы. Loading/init checkbox ограничен наблюдённым startup; objectives/dialogue/lifecycle/save-load/Training→us_intro остаются открыты.
+
+Не повторять menu/audio/lifetime neutral tests. Следующий concrete input: существующая Windows OSK через Sky и собственный W fixture, чтобы получить scan-preserving receipt, без production VK fallback/самодельного SendInput. Новый W fixture x64/W4/O2/zero warnings и8refusals PASS; actual Sky W(VK87) дал scan0/lParam1→0xC0000001, queued4→0, async0,26340µs receiptgap/drop0 при foreground/focus/active. MapKey порта scan0→key0; один W в играх не дал очевидного displacement, это INCONCLUSIVE, не всеkeys/не physical hold/не retail internals. Параллельно продолжить mouse-only five-sign look objective original/port: дождаться intro и учитывать поздний random movement target. [Точные receipts и checkpoints](evidence/iteration-0060/README.md).
+
 **Итог E0061 — настраиваемый конечный срок локального RDP**
 
 Итерация0059, parent4938850: устранён фиксированный180s предел испытательного сеанса. Native Sample читает только canonical ASCII60..7200 из child-only `CODPORT_RDP_SESSION_SECONDS` до config/args/credentials/Winsock; отсутствие сохраняет180, пустые/невалидные значения отказывают без вывода rawvalue. Wrapper `--session-seconds` проверяет срок и точный typed profile contract до stdin; legacy profile допускает только180/outer225, inheritedenv удаляется. Новый outer=requested+45; прежние same-session/NLA/cert/serveraudio/job-before-credential/privacy/cleanup guards сохранены.

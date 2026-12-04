@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "passed": true,
+  "tests": [
+    {
+      "case": "no_arguments",
+      "returncode": 2,
+      "passed": true,
+      "elapsed_ms": 243.236
+    },
+    {
+      "case": "too_short",
+      "returncode": 2,
+      "passed": true,
+      "elapsed_ms": 223.844
+    },
+    {
+      "case": "too_long",
+      "returncode": 2,
+      "passed": true,
+      "elapsed_ms": 376.248
+    },
+    {
+      "case": "not_number",
+      "returncode": 2,
+      "passed": true,
+      "elapsed_ms": 374.716
+    },
+    {
+      "case": "relative_output",
+      "returncode": 2,
+      "passed": true,
+      "elapsed_ms": 684.053
+    },
+    {
+      "case": "missing_parent",
+      "returncode": 2,
+      "passed": true,
+      "elapsed_ms": 374.126
+    },
+    {
+      "case": "existing_output",
+      "returncode": 2,
+      "passed": true,
+      "elapsed_ms": 522.155
+    },
+    {
+      "case": "unknown_argument",
+      "returncode": 2,
+      "passed": true,
+      "elapsed_ms": 355.563
+    }
+  ],
+  "sentinel_unchanged": true,
+  "fresh_output_not_created": true,
+  "gui_launched": false,
+  "valid_lifecycle": "Not run here; root owns actual desktop/input trial",
+  "exe_sha256": "63b51a6b48b5028c9c800cad48bca1ddc8199f05429c3f9dc571872ed5ad1fd1"
+}

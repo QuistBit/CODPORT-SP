@@ -1,5 +1,11 @@
 # Состояние восстановления кампании
 
+E0062 / итерация0060, parent `3aa25ad4a7b0877c4d982e8baaeb6e5db0e0abc4`: оригинал и порт прошли настоящий путь NewGame → Regular → дневник → Training3D; наблюдались Foley, указатели и HUD. В порте приняты native profile `training`, graph199nodes/2234links, actor prefix10placed/10returned и начало GSC на800ms. Нормальное закрытие дневника дало `g_playerstart1 → cg_norender0 → g_playerstart0`. Отдельный отказ placement spawn156 сохранился; он не остановил startup и остаётся нерешённым.
+
+Это bounded loading/init acceptance, не прохождение Training: задачи, полный actor lifecycle, диалоги, save/load и переход не закрыты. Автосохранение оригинала129953→30032B не является парной save-приёмкой. Оригинальная камера уже изменила pitch после UI-жеста, поэтому pristine-camera/pixel parity не заявляется. Порт использовал прежние3DLL и отдельный E0060 testEXE `e406fbfc…8b7f7`; production src0fe и client branch948386ad не менялись, merge не выполнялся. Все game pins/reap PASS, localRDP1500s завершился самостоятельно, без logoff. [Доказательства](evidence/iteration-0060/README.md).
+
+Одно W-нажатие в каждой игре не дало явного перемещения: результат INCONCLUSIVE. Новый собственный W-only fixture подтвердил Sky VK87/scancode0; текущий MapKey порта переводит scan0 в key0. Следующий шаг — проверить scan-preserving ввод через штатную Windows OSK и тот же fixture, без production VK fallback, затем продолжить mouse-only objective с пятью указателями. Приёмка зависит от завершения вступления и последующей случайной цели движения; menu/audio/lifetime нейтральные тесты повторять не требуется.
+
 E0061/0059: bounded localRDP lifetime60..7200/default180 implemented and actual240s trial PASS (freshSky counter210 at225.688s; selfexit241.3196s/jobclose/reap, no userlogoff). Legacy180/225 and privacy/session guards retained. Helper-only change; server0fe and client948386ad unchanged, no new CoD/Training/speed grant. Next longer paired original/port input and Training checkpoints. [Evidence](evidence/iteration-0059/README.md).
 
 E0060/0058: user-authorized separate client-test [948386ad](https://github.com/QuistBit/CODPORT-SP/commit/948386ad057908868f8ffc695abd0283ed21c415) compiled one ENGINE TU/LINK0diagnostics. Actual capture/clientclip and relative drags drove UI0,0→200,150→429,222 and NewGame skill dialog. Focus-loss/reacquire413samples and nativeAPI4checks PASS. Combined temporary test path only; original input parity, Training/campaign and performance remain open. Server0fe unchanged/no merge. Next boundedRDP lifetime then paired original/port Training checkpoints. [Evidence](evidence/iteration-0058/README.md).
@@ -22,17 +28,17 @@ E0053: новых campaign checklist grants нет. Original не прошёл G
 
 Этот реестр покрывает33 оригинальные SP BSP-карты:26 игровых, включая Training,6 брифингов и credits. Для каждой карты ниже отдельный список приёмки. Порядок32 основных карт подтверждён31 статической ссылкой missionSuccess/changelevel между root GSC; это метаданные исходников, а не пройденная кампания. Дополнительная credits указана отдельно: переход Berlin→credits данным методом не установлен. Условные и developer-альтернативы сохранены в [машинном реестре](evidence/iteration-0050/campaign-order.json), не выдаются за основной выполненный маршрут. Прежняя перепись E0038 повторно не выполнялась: использованы её хеши и ZIP metadata; новые данные — только упорядоченные переходы.
 
-Текущая приёмка ограничена E0051: на текущей VPS-сборке через GDI Generic/OpenGL1.1 загружена настоящая3D Training, два кадра показали меняющееся изображение. Полное исполнение оригинальных GSC, жизненный цикл всех актёров, задачи, события и исходные численные результаты этим не доказаны. **Training→us_intro на текущей VPS-сборке NOT VERIFIED.** [Проверка среды](evidence/iteration-0049/README.md).
+Текущая приёмка E0062 охватывает настоящий путь меню/Regular/дневник до3D Training у оригинала и порта, а в порте — фактический старт исходного Training GSC на800ms. Исторический E0051 остаётся отдельным visual smoke. Полное исполнение оригинальных GSC, жизненный цикл всех актёров, задачи, события и исходные численные результаты ещё не доказаны. **Training→us_intro на текущей VPS-сборке NOT VERIFIED.** [Текущие доказательства](evidence/iteration-0060/README.md).
 
 Исторические прохождения на других ревизиях/устройствах сохраняются в [NATIVE_ACTOR_RUNTIME](../NATIVE_ACTOR_RUNTIME.md) и [NATIVE_CLIENT_RUNTIME](../NATIVE_CLIENT_RUNTIME.md); они не автоматически закрывают этот новый регрессионный реестр. Для приёмки указывать SHA, четыре module hashes, retail identity, профиль, маршрут ввода, контрольные снимки и логи. Карта не считается восстановленной по одной загрузке. Save и load проверяются раздельно; переход включает начало следующей карты и фактическую работу её GSC/клиента.
 
 Пункты без отметки означают UNVERIFIED, а не отсутствие функции. Для брифингов и credits применимость игровых задач, боевых актёров и пользовательских сохранений сначала устанавливается на оригинале; неприменимость подтверждать эталоном, не закрывать автоматически. Pathfinder здесь — имя карты кампании; чтение метаданных и наблюдение разрешены, защищённая реализация Pathfinder и оригинальные ресурсы не изменяются.
 
-Следующая практическая проверка — воспроизводимый retail/port запуск, игровой ввод и полное Training с естественным переходом в us_intro. Далее расширять маршрут в оригинальном порядке; диагностические запуски иных карт не считаются прохождением предшествующих миссий.
+Следующая практическая проверка — scan-preserving ввод через штатную Windows OSK и собственный W fixture, затем mouse-only objective с пятью указателями и дальнейшее Training с естественным переходом в us_intro. Далее расширять маршрут в оригинальном порядке; диагностические запуски иных карт не считаются прохождением предшествующих миссий.
 
 | № | Карта | Тип | Следующий основной этап | Текущая приёмка |
 |---:|---|---|---|---|
-| 1 | `training` | Игровая | `us_intro` | Только визуальная загрузка E0051 |
+| 1 | `training` | Игровая | `us_intro` | E0062: bounded menu→3D loading/native GSC startup; остальное UNVERIFIED |
 | 2 | `us_intro` | Брифинг | `pathfinder` | UNVERIFIED |
 | 3 | `pathfinder` | Игровая | `burnville` | UNVERIFIED |
 | 4 | `burnville` | Игровая | `dawnville` | UNVERIFIED |
@@ -70,8 +76,8 @@ E0053: новых campaign checklist grants нет. Original не прошёл G
 
 Ожидаемый следующий этап: `us_intro`; статический источник maps/training.gsc:763. Runtime переход UNVERIFIED.
 
-- [x] Загрузка карты: только ограниченный визуальный smoke E0051, GDI Generic640×480.
-- [ ] Инициализация и фактическое исполнение оригинальных GSC.
+- [x] Загрузка карты: E0062 original/port NewGame→Regular→дневник→Training3D/Foley/HUD; bounded scope.
+- [x] Инициализация оригинального Training GSC: E0062 native profile, graph199/2234 и startup на800ms; полное последующее исполнение не принято.
 - [ ] Создание, инициализация и удаление необходимых персонажей.
 - [ ] Выполнение всех задач и условий успеха.
 - [ ] Работа триггеров и пространственных условий.

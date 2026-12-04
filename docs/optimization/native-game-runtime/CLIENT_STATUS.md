@@ -1,5 +1,11 @@
 # Client Runtime — состояние восстановления
 
+E0062 / итерация0060: оригинал и порт прошли NewGame→Regular→дневник→Training3D/Foley/указатели/HUD. В порте сохранены3принятыеDLL и E0060 testEXE `e406fbfc…8b7f7` из отдельной branch948386ad, без merge и изменений production src0fe. Menu observer завершил160samples, затем WinError299 при выгрузке UI DLL: это конец квалифицированного scope, не игровой отказ. Свежий diary observer завершил172samples и показал reset cursor в0,0, затем0,235; corrected relative318,230 и zero-delta click закрыли дневник обычным путём `g_playerstart1/cg_norender0/g_playerstart0`. [Доказательства](evidence/iteration-0060/README.md).
+
+Настоящее одиночное Sky W в каждой игре не дало явного displacement, результат INCONCLUSIVE. Отдельный W-only fixture (`CODPORT_FIXTURE_W_WITNESS`, x64/W4/O2,0warnings,8refusals PASS) получил VK87, lParam1/0xC0000001, scan0 наdown/up, queuedmask4→0/async0, receiptgap26340µs, dropped0 при foreground/focus/active. Это подтверждает несовместимость данного input path с port MapKey scan0→key0, но не физическое время удержания, retail internals или все клавиши: раньше измерялся F8, теперь также W. Старый fixture неизменён.
+
+Следующий шаг — штатная Windows OSK через Sky с проверкой на том же W fixture; homemade SendInput и production VK fallback не вводить. Затем продолжить mouse-only objective с пятью указателями после вступления; последующий этап зависит от случайной movement target. Клавиатурный UserCmd и сопоставимое движение остаются открытыми. Повтор menu/audio/lifetime нейтральных тестов не нужен.
+
 E0061/0059: bounded localRDP lifetime60..7200/default180 implemented and actual240s trial PASS (freshSky counter210 at225.688s; selfexit241.3196s/jobclose/reap, no userlogoff). Legacy180/225 and privacy/session guards retained. Helper-only change; server0fe and client948386ad unchanged, no new CoD/Training/speed grant. Next longer paired original/port input and Training checkpoints. [Evidence](evidence/iteration-0059/README.md).
 
 E0060/0058: user-authorized separate client-test [948386ad](https://github.com/QuistBit/CODPORT-SP/commit/948386ad057908868f8ffc695abd0283ed21c415) compiled one ENGINE TU/LINK0diagnostics. Actual capture/clientclip and relative drags drove UI0,0→200,150→429,222 and NewGame skill dialog. Focus-loss/reacquire413samples and nativeAPI4checks PASS. Combined temporary test path only; original input parity, Training/campaign and performance remain open. Server0fe unchanged/no merge. Next boundedRDP lifetime then paired original/port Training checkpoints. [Evidence](evidence/iteration-0058/README.md).
@@ -29,7 +35,7 @@ E0052 /итерация0050, parent `ac040d6976a21f0e5a161455aca7eb6d6a22317c`. 
 | Кадровый цикл | `src/client/cl_main.c:1967`, CL_Frame | PARTIAL: есть предыдущее исследование; актуальная paired original/port sequence не снята |
 | Client/server clocks | существующий clock audit, `src/server/sv_main.c` | PARTIAL: epoch/first snapshot/reliable/pause/restart требуют совместной проверки |
 | UserCmd | `src/client/cl_input.c:623`, CL_CreateCmd; :913 CL_SendCmd | UNVERIFIED parity: зафиксировать input→command time/buttons/angles/origin |
-| Мышь/клавиатура | `src/client/cl_input.c:485`, `src/win32/win_input.c` | PARTIAL: E0051 desktop/game cursors различаются; reproducible UI input ещё не принят |
+| Мышь/клавиатура | `src/client/cl_input.c:485`, `src/win32/win_input.c` | PARTIAL: E0062 bounded menu/diary mouse path принят; W/F8 Sky scan0 несовместим с MapKey, keyboard/UserCmd parity открыта |
 | Prediction | `src/cgame/cg_predict.c:547` | PARTIAL: существующая реализация; численная paired проверка epoch/collision/stances открыта |
 | PlayerState interpolation | `src/cgame/cg_predict.c` | UNVERIFIED original parity; контролировать command/snapshot A/B и teleport/restart |
 | Entity snapshots | `src/client/cl_parse.c`, CG snapshot consumers | UNVERIFIED: времена/поколения/animation order, не только изображение |
@@ -40,11 +46,12 @@ E0052 /итерация0050, parent `ac040d6976a21f0e5a161455aca7eb6d6a22317c`. 
 | Регулярные микрорывки | существующие pacing/clock traces | OPEN: rejected варианты не принимать по average FPS |
 | FPS limits | существующие pacing experiments | UNVERIFIED для текущей сборки/оборудования; software FPS не hardware acceptance |
 
-- [ ] Парный оригинал/порт ввод и capture с доказанной реакцией окна.
+- [x] Ограниченный original/port mouse menu/diary→Training3D path и capture E0062; это не полный input replay.
+- [ ] Scan-preserving keyboard input и сопоставимое движение original/port.
 - [ ] Координаты/углы/timestamps/state sequences для одинаковых checkpoints.
 - [ ] Restart/load/pause/reliable/epoch и первый snapshot.
 - [ ] Стоя/пригнувшись/лёжа, движение/поворот, weapon bob/idle и transitions.
 - [ ] Разные frame limits на соответствующем устройстве; сохранять server50мс/20Гц.
 - [ ] Compile + затронутые regression suites + gameplay перед интеграцией.
 
-Ближайшая зависимость — P0 ввод и парный запуск. Этот документ не блокирует независимую серверную работу. Графический Training smoke E0051 подтверждает только возможность наблюдения, не correctness клиента.
+Ближайшая зависимость — scan-preserving P0 keyboard input и первые Training objectives. Этот документ не блокирует независимую серверную работу. E0062 расширяет наблюдение до настоящего menu/diary/startup path, но не закрывает correctness клиента или всей кампании.

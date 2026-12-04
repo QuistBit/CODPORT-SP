@@ -1,5 +1,16 @@
 # Измерения нативной GAME
 
+**E0062 /0060 — реальные Training startup workloads, не A/B benchmark**
+
+Same VPS/Mesa26.3.1/year2005, но разные последовательности loading/menu/diary/gestures/asset work; original view pitch изменён. Port сохраняет accepted3DLL и использует отдельный E0060 testEXEe406fbfc…8b7f7. Эти полные процессы включают startup, GAME, renderer и UI; из чисел нельзя вывести выигрыш GAME/тика или visual parity.
+
+| Полный own process | Wall, s | CPU, s (user / kernel) | Peak working set, B | Peak pagefile, B |
+|---|---:|---:|---:|---:|
+| Original, deadline600s, остановлен своим supervisor | 516.8783846 | 1032.625 (872.09375 /160.53125) | 247566336 | 286662656 |
+| Port test candidate, остановлен своим supervisor | 522.1488498 | 964.140625 (822.390625 /141.75) | 684015616 | 933584896 |
+
+Оба reaped/allpins PASS. Native RDP1500 selfexit0/wall1501.0530711s/no outer timeout/jobclose/reap, fixtureexit0/no logoff. W receiptgap26340µs — интервал доставки down/up в owned fixture, не physical hold/input latency benchmark. Menu observer160samples/WinError299 закончил допустимый scope при UI unload; fresh diary172samples complete. Загрузка/init приняты в bounded scope, objectives/save-load/transition и speed comparison открыты. [Receipts и checkpoint hashes](evidence/iteration-0060/README.md).
+
 **E0061 /0059 — функциональный срок сеанса, не benchmark**
 
 Same WindowsServer2025/KVM4vCPU/8GiB/noGPU. FreeRDP3.34.1 Sample/Release/x64, private OpenSSL3.6.4/Zlib1.3.2 and softwareGDI1280×720/serveraudio unchanged. New helper3637760B SHA1a8c62c3…6d185 vs retained3637248B65f7…d904. One actual240s trial: wall241.3195867s/exit0, outer285s notused. Query processage227.1865644s/WTSActive and actualSkycounter210 at225.688s; fixture owndeadline220s/exit0. CPU/memory notcollected, no candidate/control CPU comparison, no CoD/simulation/FPS claim. Historical180s sessions are functional control evidence only. [Receipt](evidence/iteration-0059/validation.json).

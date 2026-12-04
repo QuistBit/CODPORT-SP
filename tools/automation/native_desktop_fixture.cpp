@@ -22,7 +22,19 @@ struct InputSample {
     bool foreground, focused, active, sampled, cursorValid;
 };
 static InputSample input[128]{};
-static unsigned inputSize = 0, inputTotal = 0, inputCounts[9]{};
+#ifdef CODPORT_FIXTURE_W_WITNESS
+static constexpr unsigned inputKindLimit = 11;
+#else
+static constexpr unsigned inputKindLimit = 9;
+#endif
+static unsigned inputSize = 0, inputTotal = 0, inputCounts[inputKindLimit]{};
+static bool IsWitnessKeyKind(unsigned kind) {
+    return kind == 3 || kind == 4
+#ifdef CODPORT_FIXTURE_W_WITNESS
+        || kind == 9 || kind == 10
+#endif
+        ;
+}
 static bool pollKnown = false;
 static unsigned pollAsync = 0, pollQueued = 0;
 
@@ -32,14 +44,19 @@ static InputSample SampleInput(HWND window, unsigned kind, int x = -1, int y = -
     QueryPerformanceCounter(&now);
     bool foreground = GetForegroundWindow() == window;
     InputSample sample{ static_cast<ULONGLONG>((now.QuadPart - qpcStart.QuadPart) * 1000000 / qpcFrequency.QuadPart),
-        kind, value, 0, 0, x, y, -1, -1, kind <= 4 ? w : 0,
-        kind <= 4 ? static_cast<DWORD>(l) : 0, foreground, GetFocus() == window,
+        kind, value, 0, 0, x, y, -1, -1, kind <= 4 || IsWitnessKeyKind(kind) ? w : 0,
+        kind <= 4 || IsWitnessKeyKind(kind) ? static_cast<DWORD>(l) : 0, foreground, GetFocus() == window,
         GetActiveWindow() == window, foreground, false };
     if (foreground) {
         sample.asyncMask = ((GetAsyncKeyState(VK_LBUTTON) & 0x8000) ? 1u : 0u)
             | ((GetAsyncKeyState(VK_F8) & 0x8000) ? 2u : 0u);
         sample.queuedMask = ((GetKeyState(VK_LBUTTON) & 0x8000) ? 1u : 0u)
             | ((GetKeyState(VK_F8) & 0x8000) ? 2u : 0u);
+#ifdef CODPORT_FIXTURE_W_WITNESS
+        // Fixed VK_W (0x57) only, alongside existing LButton/F8. No text/hooks.
+        sample.asyncMask |= (GetAsyncKeyState(0x57) & 0x8000) ? 4u : 0u;
+        sample.queuedMask |= (GetKeyState(0x57) & 0x8000) ? 4u : 0u;
+#endif
         POINT cursor{};
         if (GetCursorPos(&cursor) && ScreenToClient(window, &cursor)) {
             sample.cursorX = cursor.x;
@@ -75,24 +92,29 @@ static void Record(const char* status, HWND window) {
          << ",\"maximized\":" << (IsZoomed(window) ? "true" : "false")
          << ",\"full_coverage\":" << (full ? "true" : "false")
          << ",\"width\":" << area.right << ",\"height\":" << area.bottom
-         << ",\"status\":\"" << status << "\",\"input_schema\":1"
+         << ",\"status\":\"" << status << "\",\"input_schema\":"
+#ifdef CODPORT_FIXTURE_W_WITNESS
+         << "2,\"input_scope\":\"LButton,F8,W\",\"witness_w_vk\":87"
+#else
+         << "1"
+#endif
          << ",\"focused\":" << (GetFocus() == window ? "true" : "false")
          << ",\"active\":" << (GetActiveWindow() == window ? "true" : "false")
          << ",\"qpc_frequency\":" << qpcFrequency.QuadPart
          << ",\"input_total\":" << inputTotal << ",\"input_dropped\":" << (inputTotal - inputSize)
          << ",\"input_counts\":[";
-    for (unsigned i = 1; i < 9; ++i) file << (i == 1 ? "" : ",") << inputCounts[i];
+    for (unsigned i = 1; i < inputKindLimit; ++i) file << (i == 1 ? "" : ",") << inputCounts[i];
     file << "],\"input_events\":[";
     for (unsigned i = 0; i < inputSize; ++i) {
         const auto& s = input[i];
         file << (i ? "," : "") << "{\"t_us\":" << s.us << ",\"kind\":" << s.kind
              << ",\"value\":" << s.value << ",\"x\":" << s.x << ",\"y\":" << s.y
              << ",\"wparam\":" << s.wparam << ",\"lparam_u32\":" << s.lparam
-             << ",\"scan\":" << (s.kind == 3 || s.kind == 4 ? (s.lparam >> 16) & 255u : 0)
-             << ",\"extended\":" << (s.kind == 3 || s.kind == 4 ? (s.lparam >> 24) & 1u : 0)
-             << ",\"repeat_count\":" << (s.kind == 3 || s.kind == 4 ? s.lparam & 65535u : 0)
-             << ",\"previous_down\":" << (s.kind == 3 || s.kind == 4 ? (s.lparam >> 30) & 1u : 0)
-             << ",\"released\":" << (s.kind == 3 || s.kind == 4 ? (s.lparam >> 31) & 1u : 0)
+             << ",\"scan\":" << (IsWitnessKeyKind(s.kind) ? (s.lparam >> 16) & 255u : 0)
+             << ",\"extended\":" << (IsWitnessKeyKind(s.kind) ? (s.lparam >> 24) & 1u : 0)
+             << ",\"repeat_count\":" << (IsWitnessKeyKind(s.kind) ? s.lparam & 65535u : 0)
+             << ",\"previous_down\":" << (IsWitnessKeyKind(s.kind) ? (s.lparam >> 30) & 1u : 0)
+             << ",\"released\":" << (IsWitnessKeyKind(s.kind) ? (s.lparam >> 31) & 1u : 0)
              << ",\"cursor_client_x\":" << s.cursorX << ",\"cursor_client_y\":" << s.cursorY
              << ",\"cursor_valid\":" << (s.cursorValid ? "true" : "false")
              << ",\"async_mask\":" << s.asyncMask << ",\"queued_mask\":" << s.queuedMask
@@ -110,12 +132,15 @@ static LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM w, LPARAM l) 
     // Numeric events from this window only. Other keys/text are never recorded.
     unsigned kind = message == WM_LBUTTONDOWN ? 1u : message == WM_LBUTTONUP ? 2u
         : message == WM_KEYDOWN && w == VK_F8 ? 3u : message == WM_KEYUP && w == VK_F8 ? 4u
+#ifdef CODPORT_FIXTURE_W_WITNESS
+        : message == WM_KEYDOWN && w == 0x57 ? 9u : message == WM_KEYUP && w == 0x57 ? 10u
+#endif
         : message == WM_SETFOCUS ? 5u : message == WM_KILLFOCUS ? 6u : message == WM_ACTIVATE ? 7u : 0u;
     if (kind) {
         StoreInput(SampleInput(hwnd, kind, kind <= 2 ? static_cast<short>(LOWORD(l)) : -1,
             kind <= 2 ? static_cast<short>(HIWORD(l)) : -1, kind == 7 ? LOWORD(w) : 0, w, l));
         Record("running", hwnd);
-        if (kind <= 4) return 0;
+        if (kind <= 4 || IsWitnessKeyKind(kind)) return 0;
     }
     if (message == WM_DISPLAYCHANGE) {
         SetWindowPos(hwnd, HWND_TOPMOST, GetSystemMetrics(SM_XVIRTUALSCREEN),
@@ -169,12 +194,20 @@ static LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM w, LPARAM l) 
         }
         SetBkMode(dc, TRANSPARENT);
         SetTextColor(dc, RGB(245, 245, 245));
+#ifdef CODPORT_FIXTURE_W_WITNESS
+        std::wstring title = L"CODPORT-SP E0062 / W KEY INPUT WITNESS";
+#else
         std::wstring title = L"CODPORT-SP E0057 / REAL DESKTOP WITNESS";
+#endif
         TextOutW(dc, 20, 20, title.c_str(), static_cast<int>(title.size()));
         std::wstring line = L"Session " + std::to_wstring(session) + L"  PID "
             + std::to_wstring(GetCurrentProcessId()) + L"  Counter " + std::to_wstring(counter);
         TextOutW(dc, 20, 55, line.c_str(), static_cast<int>(line.size()));
+#ifdef CODPORT_FIXTURE_W_WITNESS
+        std::wstring note = L"Only own LButton/F8/W state; no arbitrary keys, text or game resources.";
+#else
         std::wstring note = L"Only own LButton/F8 state; no arbitrary keys, text or game resources.";
+#endif
         TextOutW(dc, 20, 235, note.c_str(), static_cast<int>(note.size()));
         EndPaint(hwnd, &paint);
         return 0;
@@ -227,7 +260,11 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
     int width = GetSystemMetrics(SM_CXVIRTUALSCREEN), height = GetSystemMetrics(SM_CYVIRTUALSCREEN);
     if (width <= 0 || height <= 0) return 6;
     HWND window = CreateWindowExW(WS_EX_TOPMOST, cls.lpszClassName,
+#ifdef CODPORT_FIXTURE_W_WITNESS
+        L"CODPORT-SP desktop fixture E0062 W witness", WS_POPUP,
+#else
         L"CODPORT-SP desktop fixture E0057", WS_POPUP,
+#endif
         GetSystemMetrics(SM_XVIRTUALSCREEN), GetSystemMetrics(SM_YVIRTUALSCREEN),
         width, height, nullptr, nullptr, instance, nullptr);
     if (!window) return 6;

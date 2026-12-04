@@ -1,5 +1,15 @@
 # Журнал опытов GAME
 
+**Итог E0062 — парные menu→Training startup и настоящий W receipt**
+
+Итерация0060 от3aa25ad4a7b0877c4d982e8baaeb6e5db0e0abc4. Original NewGame/Regular→diary→Training3D/Foley/signs/HUD и mouse look наблюдались; private autosave изменился129953→30032B. Камера уже изменена UI gesture, поэтому pristine view/pixel parity и paired save/load не принимаются. Port с прежними3DLL и E0060 EXEe406fbfc…8b7f7 также прошёл menu/Regular/diary→g_playerstart1/cg_norender0/g_playerstart0→Training3D/Foley/signs/HUD. Native profiletraining, graph199/2234, actorprefixplaced10/returned10, GSCstarted800ms. Spawn156 placement refusal остаётся отдельной нерешённой записью, не отменяет наблюдённый startup.
+
+Menu observer сохранил160samples и WinError299 на выгрузке UI DLL; scope invalidated, не game failure. Fresh diary observer172samples complete показал reset cursor0,0 и затем0,235; corrected relative318,230 +zero-delta click закрыл diary обычным путём. Original/port завершены собственными supervisor/reaped, все pins PASS. Один W в каждой игре не показал очевидного displacement — INCONCLUSIVE.
+
+Собран отдельный neutral W witness CODPORT_FIXTURE_W_WITNESS, x64/W4/O2/zero warnings,8refusals PASS; старый fixture не заменён. Actual Sky W на ownedPID12388: VK87, downlParam1/up0xC0000001, scan0оба, queuedmask4→0/async0, receiptgap26340µs, dropped0, foreground/focus/active true. Source MapKey scan0→key0 поддерживает input-path incompatibility; это не retail internals, не physical hold и не все keys. Раньше измерялся F8, теперь фактически измерен также W.
+
+Native RDP1500 самостоятельно exit0 на1501.0530711s, no outer timeout/jobclose/reap; fixtureexit0, no logoff. Whole workloads различаются, speed A/B и GAME tick claim отсутствуют; CPU/memory в BENCHMARKS. CoD production src0fe/original GSC unchanged, client948386ad остаётся отдельным без merge. Принят только bounded loading/init; objectives/dialogue/lifecycle/save-load/transition открыты. Далее штатная Windows OSK через Sky+Wfixture для scan-preserving input и mouse-only five-sign look objective после intro/с учётом поздней random movement target. [Доказательства и команды](evidence/iteration-0060/README.md).
+
 **Итог E0061 — настраиваемый конечный срок локального RDP**
 
 Итерация0059, parent4938850: устранён фиксированный180s предел испытательного сеанса. Native Sample читает только canonical ASCII60..7200 из child-only `CODPORT_RDP_SESSION_SECONDS` до config/args/credentials/Winsock; отсутствие сохраняет180, пустые/невалидные значения отказывают без вывода rawvalue. Wrapper `--session-seconds` проверяет срок и точный typed profile contract до stdin; legacy profile допускает только180/outer225, inheritedenv удаляется. Новый outer=requested+45; прежние same-session/NLA/cert/serveraudio/job-before-credential/privacy/cleanup guards сохранены.

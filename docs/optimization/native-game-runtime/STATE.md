@@ -1,19 +1,25 @@
 # Состояние Native Campaign Restoration
 
+**Итог E0062 — настоящее меню и ограниченный Training startup**
+
+Итерация0060, parent3aa25ad4a7b0877c4d982e8baaeb6e5db0e0abc4. В одном конечном localRDP оригинал и порт прошли NewGame/Regular→diary→настоящую Training3D с Foley, signs и HUD. В порте native profile=training, graph199nodes/2234links, actor prefix10/10, GSCstarted800ms; diary закрыт штатным действием через g_playerstart1→cg_norender0→g_playerstart0. Меню-observer после160samples отказал WinError299 при unload UI DLL: это граница наблюдателя, не игровой отказ. Новый diary-observer172samples завершён; после reset внутреннего cursor поправлен relative gesture318,230 и выполнен zero-delta click.
+
+Приняты только loading/init и этот input/startup путь. Original autosave129953→30032B не принимает paired save/load. Камера оригинала изменила pitch после UI gesture, pristine camera/pixel parity не установлены; objectives, dialogue, полный lifecycle, save/load и переход открыты. Spawn156 native placement unavailable сохранён отдельным unresolved receipt: startup всё же прошёл. Один W в каждой игре не дал очевидного перемещения — INCONCLUSIVE. Actual Sky W в собственном fixture дал VK87/scan0; MapKey порта переводит scan0 в key0. Это новая граница W в дополнение к прежнему F8, не все клавиши и не физическое время удержания. [Доказательства](evidence/iteration-0060/README.md).
+
 | Поле | Состояние на 4 декабря 2026 года |
 |---|---|
 | Серверная ветка | `optimization/native-game-runtime` |
 | Исходная ветка / Base SHA | `architecture/native-actor-runtime` / `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый серверный коммит до итерации | `493885049beb213364b2ff7db916ae7b075e98f5` |
+| Последний принятый серверный коммит до итерации | `3aa25ad4a7b0877c4d982e8baaeb6e5db0e0abc4` |
 | Временная клиентская ветка | `test/native-window-mouse-capture`, baseae049dd, commit948386ad057908868f8ffc695abd0283ed21c415; без изменений/merge |
-| Итерация / этап | `0059` / E0061 NCR-016 finite session facility accepted |
-| Сделано | Native finite lifetime60..7200/default180 + wrapper exactcontract/env isolation/outer=requested+45. Actual240s session and after180Sky frame; default compatibility/privacy/cleanup tests PASS. |
-| Незавершённое | Paired retail/port input; Training objectives/transition; scan-preserving keys; general GAME job admission/headless/B4B2/D3/P1–P9. |
-| Производственное состояние | CoD src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` unchanged. Only tools/helper/reusable wrapper regression/documents; no client or protected branch changes. |
-| Компиляция | Native Sample2C/resource/LINK PASS; inherited SSPI/LTCG58warnings, authoredparser clean.1074oldinputs/32linklibs unchanged. No CoD rebuild. |
-| Тесты |38wrapper synthetic/26actualbinary offline and native shared parser checks PASS. Real RDP240s, freshSky frame at225.688s, selfexit241.3196s/exit0/no outer timeout, allownedprocessesreaped/WTS4/freeclip. |
-| Блокеры/ограничения | No new campaign grant. Keyboardscan0 remains; rawRDPBMP exporter UNVERIFIED. Fullheadless/B4B2/D3 external witnesses unchanged. |
-| Следующий конкретный шаг | NCR-011: paired original/port mouse input and Training checkpoints. Use private profile `build/native-campaign-runtime/e0061/profile.json` with `--session-seconds 1500`, game deadline1200; rootmutex, stdin-only auth and active-user guards mandatory. Use isolated client948386ad + actual state-derived relative gestures, never equate cursoroverlay withUI. Address scan-preserving keyboard before claiming fullTraining. |
+| Итерация / этап | `0060` / E0062 bounded original/port Training loading/init accepted |
+| Сделано | Original и port через NewGame/Regular/diary достигли Training3D/Foley/signs/HUD; native GSC started800ms. Реальный W87/scan0 измерен в собственном fixture. |
+| Незавершённое | Scan-preserving ввод; Training objectives/dialogue/lifecycle/save-load/transition; paired visual/numeric parity; general GAME job/headless/B4B2/D3/P1–P9. |
+| Производственное состояние | CoD src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` unchanged. Принятые3DLL + отдельный E0060 testEXE e406fbfc…8b7f7; client948386ad unchanged/no merge. |
+| Компиляция | Только нейтральный W witness, macro CODPORT_FIXTURE_W_WITNESS, native x64/W4/O2 без warnings; старый fixture unchanged. CoD production не пересобиралась. |
+| Тесты | Original/port bounded startup и own stop/reap/allpins PASS; W fixture8refusals PASS и настоящий Sky W receipt. RDP1500 selfexit0/no outer timeout/jobclose/reap; fixtureexit0/no logoff. |
+| Блокеры/ограничения | W scan0→key0 подтверждает input-path incompatibility; displacement INCONCLUSIVE. Spawn156 placement refusal unresolved. Нет полного Training/paired save/parity/GAME speed claim. |
+| Следующий конкретный шаг | Восстановить scan-preserving test input через существующую Windows OSK, управляемую Sky, и проверить W на собственном fixture. Без production VK fallback/самодельного SendInput. Параллельно mouse-only five-sign look objective original/port после завершения intro и с учётом поздней random movement target; не повторять menu/audio/lifetime neutral tests. |
 | Автоматизация | `codport-sp-game` ACTIVE30мин; no duplicate iterations. |
 
 Git определяет текущую вершину. Клиентский worktree C:\Users\Administrator\Documents\Codex\CODPORT-SP-window-capture-test остаётся отдельным; helper profile не содержит пароля. Native session limit включает postconnect loop, outer wall включает startup/cleanup; не выдавать processage за точное connected time.

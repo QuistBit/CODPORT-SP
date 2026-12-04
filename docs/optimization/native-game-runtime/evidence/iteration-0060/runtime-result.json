@@ -1,0 +1,166 @@
+[
+  {
+    "case": "e0062-original",
+    "private_report": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0062-original\\report.json",
+      "bytes": 50271,
+      "sha256": "7fb7c65cad0fd2fc841728af229d3d4e891ccd051f30caf878073e2145c6aded"
+    },
+    "owner": {
+      "pid": 14776,
+      "creation_filetime": 134408735221687394,
+      "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0062-original\\runtime\\CoDSP.exe"
+    },
+    "process": {
+      "exit_code": 1,
+      "owned_child_reaped": true,
+      "terminated": true,
+      "wall_seconds": 516.8783846000442,
+      "user_cpu_seconds": 872.09375,
+      "kernel_cpu_seconds": 160.53125,
+      "cpu_seconds": 1032.625,
+      "peak_working_set_bytes": 247566336,
+      "peak_pagefile_bytes": 286662656
+    },
+    "GL_facts": [
+      "GL_VENDOR: Mesa",
+      "GL_RENDERER: llvmpipe (LLVM 23.1.6, 256 bits)",
+      "GL_VERSION: 4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)"
+    ],
+    "actual_plan_experiment": "E0062",
+    "termination_reason": "owned supervisor request",
+    "immutable_checks": {
+      "original_assets_unchanged": true,
+      "original_runtime_unchanged": true,
+      "runtime_unchanged": true,
+      "steam_inputs_unchanged": true,
+      "mesa_inputs_unchanged": true
+    },
+    "original_archives": 16,
+    "comparison_limit": "Different loading/menu/paused/view/input intervals; no matched A-B or server-tick claim",
+    "selected_runtime_copies": [
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0062-original\\runtime\\CoDSP.exe",
+        "bytes": 610816,
+        "sha256": "af73842df4612ac8ea0163d0d65def6f1052733d1765ec1a4c093c4cf771d79b"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0062-original\\runtime\\gamex86.dll",
+        "bytes": 737280,
+        "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0062-original\\runtime\\cgamex86.dll",
+        "bytes": 462848,
+        "sha256": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0062-original\\runtime\\uix86.dll",
+        "bytes": 253952,
+        "sha256": "dd0738043c287a923357afe53bf2084fda8dd121ece20fcd57828bf5d8c68a4e"
+      }
+    ],
+    "selected_loaded_game_modules": [
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0062-original\\runtime\\uix86.dll",
+        "bytes": 253952,
+        "sha256": "dd0738043c287a923357afe53bf2084fda8dd121ece20fcd57828bf5d8c68a4e",
+        "module": "uix86.dll"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0062-original\\runtime\\gamex86.dll",
+        "bytes": 737280,
+        "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+        "module": "gamex86.dll"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0062-original\\runtime\\cgamex86.dll",
+        "bytes": 462848,
+        "sha256": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+        "module": "cgamex86.dll"
+      }
+    ]
+  },
+  {
+    "case": "e0062-port",
+    "private_report": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0062-port\\report.json",
+      "bytes": 1615421,
+      "sha256": "c32d94304755939b4104f1933b7b7870edf79dc743b423cab8cf12b2878c36a8"
+    },
+    "owner": {
+      "pid": 13920,
+      "creation_filetime": 134408740572473458,
+      "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0062-port\\runtime\\WolfSP.exe"
+    },
+    "process": {
+      "exit_code": 1,
+      "owned_child_reaped": true,
+      "terminated": true,
+      "wall_seconds": 522.1488498001127,
+      "user_cpu_seconds": 822.390625,
+      "kernel_cpu_seconds": 141.75,
+      "cpu_seconds": 964.140625,
+      "peak_working_set_bytes": 684015616,
+      "peak_pagefile_bytes": 933584896
+    },
+    "GL_facts": [
+      "GL_VENDOR: Mesa",
+      "GL_RENDERER: llvmpipe (LLVM 23.1.6, 256 bits)",
+      "GL_VERSION: 4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)"
+    ],
+    "actual_plan_experiment": "E0060",
+    "termination_reason": "owned supervisor request",
+    "immutable_checks": {
+      "original_assets_unchanged": true,
+      "original_runtime_unchanged": true,
+      "runtime_unchanged": true,
+      "steam_inputs_unchanged": true,
+      "mesa_inputs_unchanged": true
+    },
+    "original_archives": 16,
+    "comparison_limit": "Different loading/menu/paused/view/input intervals; no matched A-B or server-tick claim",
+    "selected_runtime_copies": [
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0062-port\\runtime\\WolfSP.exe",
+        "bytes": 1988096,
+        "sha256": "e406fbfce5e443ce97fb9f527bcc84119712158f600d3ed95c9b95a860c8b7f7"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0062-port\\runtime\\qagamex86.dll",
+        "bytes": 3994624,
+        "sha256": "6a3f24a1d45892c1acf75e1f6c77d7811cbbf740fc3735392e2b2a0a7d928c2c"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0062-port\\runtime\\cgamex86.dll",
+        "bytes": 1221632,
+        "sha256": "efd5312a7020eddb4ebf38da11c2758fcaae379c8f0d9a27c0609a9915857263"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0062-port\\runtime\\uix86.dll",
+        "bytes": 318976,
+        "sha256": "5f3086e16ea0f8ce9372a0245938ade1e57ad79f55bda010e12ea448c8365b22"
+      }
+    ],
+    "selected_loaded_game_modules": [
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0062-port\\runtime\\qagamex86.dll",
+        "bytes": 3994624,
+        "sha256": "6a3f24a1d45892c1acf75e1f6c77d7811cbbf740fc3735392e2b2a0a7d928c2c",
+        "module": "qagamex86.dll"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0062-port\\runtime\\uix86.dll",
+        "bytes": 318976,
+        "sha256": "5f3086e16ea0f8ce9372a0245938ade1e57ad79f55bda010e12ea448c8365b22",
+        "module": "uix86.dll"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0062-port\\runtime\\cgamex86.dll",
+        "bytes": 1221632,
+        "sha256": "efd5312a7020eddb4ebf38da11c2758fcaae379c8f0d9a27c0609a9915857263",
+        "module": "cgamex86.dll"
+      }
+    ]
+  }
+]

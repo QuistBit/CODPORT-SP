@@ -1,5 +1,9 @@
 # Renderer — состояние восстановления
 
+E0062 / итерация0060: в настоящих original/port menu→Regular→дневник прогонах наблюдались Training3D, Foley, указатели и HUD; в оригинале также mouse look. Порт использовал прежние3DLL и отдельный E0060 testEXE, production src0fe/renderer не менялись, client948386ad не интегрирован. Оригинальная камера изменила pitch после UI-жеста: кадры не являются pristine-camera или pixel-parity парой. Приватные checkpoint JPEG и их хеши перечислены в [доказательствах](evidence/iteration-0060/README.md); коммерческие ресурсы и исходные GSC не публикуются.
+
+Оба owned game процесса завершены/reaped со всеми pins PASS, native localRDP1500s selfexit0/jobclose/reap. Whole-process нагрузки и длительности различаются; A/B, GAME speedup и аппаратная renderer performance не заявляются. Scope принятия — фактическое отображение начального Training, не материалы/освещение/анимации всей кампании. Дальше — mouse-only objective с пятью указателями при зафиксированных camera/view и фазе вступления, параллельно scan-preserving input через штатную Windows OSK и собственный W fixture. Повтор menu/audio/lifetime нейтральных тестов не требуется.
+
 E0057/iteration0055: ordinary local headlessRDP maintained existing session2, actual Sky frames and original menu/Miles worked without externalRDP; real CABLE PCM remained available after disconnect. Native job/privacy guards8cases PASS, all production/resource pins unchanged. One quickNewGame click had no transition; rawRDP exporter0BMP remains UNVERIFIED. No Training/campaign/input/performance grant. [Evidence](evidence/iteration-0055/README.md).
 
 E0056/iteration0054: signed VB-CABLE installed/Started, actual retail menu and Miles sound init observed under active RDP/Remote Audio. After parent disconnect, WinMM0/capture0x80070057 remain; persistent desktop/audio acceptance withheld. VDD signed package only inspected; loopback TCP and disabled child-session API preflight accepted, no new RDP session created. Next bounded documented child-session/framebuffer/server-audio trial; no production client/renderer changes or gameplay/speed grant. [Evidence](evidence/iteration-0054/README.md).
@@ -36,4 +40,4 @@ Renderer production changes вести в отдельной собственн�
 - [ ]4:3,16:9,21:9; UI/world отдельно.
 - [ ] Сборка/регрессии при source change; аппаратная производительность отдельно на устройстве пользователя.
 
-Следующий P0 шаг — original/port capture и воспроизводимый input. Не требовать GPU для функциональных испытаний и не использовать software FPS как blocker всей серверной работы.
+Следующий P0 шаг — scan-preserving input и первые Training objectives с сопоставимыми camera/view checkpoints. Не требовать GPU для функциональных испытаний и не использовать software FPS как blocker всей серверной работы.

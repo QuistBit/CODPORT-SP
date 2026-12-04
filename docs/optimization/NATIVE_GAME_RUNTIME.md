@@ -1,5 +1,13 @@
 # Нативный серверный runtime GAME
 
+**Итог E0062 — оригинал и порт действительно вошли в Training через меню**
+
+Итерация0060, parent3aa25ad4a7b0877c4d982e8baaeb6e5db0e0abc4. NewGame/Regular→diary→Training3D/Foley/signs/HUD наблюдались в original и port. Port: прежние3DLL + отдельный E0060 testEXEe406fbfc…8b7f7, nativeprofiletraining, graph199nodes/2234links, actorprefix10/10, GSCstarted800ms; diary завершён обычным g_playerstart1/cg_norender0/g_playerstart0. UI DLL unload после160menu samples дал ожидаемый scope-invalid WinError299, не gamefailure;172freshdiary samples помогли исправить relative318,230/zero-delta click. Spawn156 placement refusal остаётся отдельным unresolved receipt.
+
+Приняты только bounded loading/init и наблюдённый mouse/menu путь. Original autosave129953→30032B не принимает paired save/load; изменённый original pitch исключает pristinecamera/pixelparity claim. Все ownprocess stops/reaps/pins PASS; RDP1500 selfexit0/wall1501.0530711/no outer timeout/jobclose/reap, fixtureexit0/no logoff. Whole workloads различаются; GAME speed A/B отсутствует. Production src0fe/original GSC unchanged; client948386ad отдельный/no merge. Screenshots private, публикуются hashes/metadata.
+
+Один W в каждой игре — displacement INCONCLUSIVE. Actual Sky W в новом neutral fixture (x64/W4/O2/zero warnings,8refusals PASS) дал VK87/scan0 на down/up, lParam1/0xC0000001, queued4→0/async0/drop0; MapKey scan0→key0 поддерживает input-path incompatibility. Это W плюс ранее измеренный F8, не все keys/physical hold/retail internals. Далее штатная Windows OSK через Sky+Wfixture для scan-preserving input и mouse-only five-sign look objective original/port после intro/с учётом поздней random movement target. Objectives/dialogue/lifecycle/save-load/transition открыты; menu/audio/lifetime tests не повторять. [Доказательства](native-game-runtime/evidence/iteration-0060/README.md).
+
 **Итог E0061 — настраиваемый конечный срок локального RDP**
 
 Итерация0059, parent4938850: устранён фиксированный180s предел испытательного сеанса. Native Sample читает только canonical ASCII60..7200 из child-only `CODPORT_RDP_SESSION_SECONDS` до config/args/credentials/Winsock; отсутствие сохраняет180, пустые/невалидные значения отказывают без вывода rawvalue. Wrapper `--session-seconds` проверяет срок и точный typed profile contract до stdin; legacy profile допускает только180/outer225, inheritedenv удаляется. Новый outer=requested+45; прежние same-session/NLA/cert/serveraudio/job-before-credential/privacy/cleanup guards сохранены.
