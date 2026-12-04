@@ -1,6 +1,14 @@
 # Передача работы по серверному runtime
 
-Рабочая ветка `optimization/native-game-runtime`, parent `190feaacb6a189995d6807be0eeffc5e067adc91`, iteration0039/E0041. Production src-tree `73dc8ae6befdfcec9b1cdab81f223295b60dd173`; B4B3 DONE bounded, общий B4 IN_PROGRESS. Automation ACTIVE/30 минут. [State](STATE.md)
+Рабочая ветка `optimization/native-game-runtime`, parent `ac7b9d0a6a82ebc449d5b745267b75c85d546305`, iteration0040/E0042. Production src-tree `73dc8ae6befdfcec9b1cdab81f223295b60dd173` неизменён. Automation ACTIVE/30минут. [State](STATE.md)
+
+**Итог E0042 — owner primitive и будущая metadata boundary**
+
+Проверен actual public GAME RNG owner с typed diagnostic Session adapter:2×29 случаев,86 наблюдаемых переходов,80 принятых Draw API calls (74Draw15/6DrawPair),32 commits адаптера и38 публичных отказов. Проверены shared sequence, DWORD seeds, alias no-consume, Begin latching/no Session reseed, wait/resume и consumed late failure через следующий public draw. Private owner state не читался/не записывался; Sessionlogical0/50 при actual GAME time0 — только primitive scope, не live GscTestRandomFloatSame. Plain и ASan fresh-main builds/runs PASS; semantic records равны после исключения только3 SOURCE build/flag fields. Protocol40typed refusals/6exact restores/2CLI exit2 PASS. ASan гарантирован для нового main;60 E0041 Game objects compiledwithoutASan reused, /LTCG может переиздать bodies, полной Game sanitizer/идентичной DLL instruction-image проверки нет. Production src-tree73dc8ae6 неизменён. Новых GAME source compiles0;2 новых test-main compile/link. E0041 ENGINE/GAME/CGAME/UI и ZIP остаются reference: SOURCE_SHAac7b9d0a6a82ebc449d5b745267b75c85d546305,3691032B,SHA2566646d0ad4de9658c4cd74ce2a93a48aa8a2b1e01d3545491e4061975bdece48a; новый gameplay ZIP не создавался. Production/client/shared interfaces в E0042 не менялись. Нужны отдельные live GscTestRandomFloatSame/warm world и игровые проверки; primitive+diagnostic adapter не являются этими границами.
+
+B4D1 выявил coupling root-map/Actor start/broad arithmetic. Предлагается отдельный GAME-private copied declaration namespace с реальным certificate, сохраняя старые guards и числовые режимы. Требуются component/API/lifetime проверки до внедрения, затем decoder и реальный original graph.8 dynamic arguments не покрыты доказанным value flow. [Передача](evidence/iteration-0040/delta-admission.md). Следующий шаг: NGR-0117B4D2: реализовать узкую GAME-private copied declaration namespace admission с настоящим epoch/current certificate, без root_map execution/broad arithmetic, сохранив Actor start/cohort guards; проверить co-order/currentness/reentry. Затем B4D3:8 dynamic GetMoveDelta arguments и required catalogs/decoder coverage, без whitelist/Training shortcut.
+
+Перед следующей production правкой: E0042 runner намеренно привязан к accepted E0041 object set. Новый namespace-кандидат требует fresh GAME build и повторной привязки owner regression к фактическим новым object/header/source identities; старый executable не подтверждает изменённый код.
 
 **Итог E0041 — GAME-private scalar capability**
 

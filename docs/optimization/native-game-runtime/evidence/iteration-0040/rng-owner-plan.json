@@ -1,0 +1,173 @@
+{
+  "schema": 1,
+  "experiment": "E0042",
+  "source_parent": "ac7b9d0a6a82ebc449d5b745267b75c85d546305",
+  "production_src_tree": "73dc8ae6befdfcec9b1cdab81f223295b60dd173",
+  "status": "FROZEN_BEFORE_NATIVE_INPUTS",
+  "cases": [
+    {
+      "case": 0,
+      "backend": "owner",
+      "name": "cold_refusal"
+    },
+    {
+      "case": 1,
+      "backend": "owner",
+      "name": "first_epoch_begin"
+    },
+    {
+      "case": 2,
+      "backend": "owner",
+      "name": "shared15_pair15"
+    },
+    {
+      "case": 3,
+      "backend": "owner",
+      "name": "aliased_pair_no_consume"
+    },
+    {
+      "case": 4,
+      "backend": "owner",
+      "name": "same_epoch_begin_no_import"
+    },
+    {
+      "case": 5,
+      "backend": "owner",
+      "name": "end_no_revive"
+    },
+    {
+      "case": 6,
+      "backend": "owner",
+      "name": "new_epoch_seed_highbit"
+    },
+    {
+      "case": 7,
+      "backend": "owner",
+      "name": "restart1_seed"
+    },
+    {
+      "case": 8,
+      "backend": "owner",
+      "name": "save_loading_legacy"
+    },
+    {
+      "case": 9,
+      "backend": "owner",
+      "name": "save_loading_retry_latched"
+    },
+    {
+      "case": 10,
+      "backend": "owner",
+      "name": "save_second_refused"
+    },
+    {
+      "case": 11,
+      "backend": "owner",
+      "name": "save_second_retry_latched"
+    },
+    {
+      "case": 12,
+      "backend": "owner",
+      "name": "invalid_restart_legacy"
+    },
+    {
+      "case": 13,
+      "backend": "owner",
+      "name": "clock_map_end_retirement"
+    },
+    {
+      "case": 14,
+      "backend": "owner",
+      "name": "new_epoch_after_reentry"
+    },
+    {
+      "case": 15,
+      "backend": "legacy",
+      "name": "success_float"
+    },
+    {
+      "case": 16,
+      "backend": "legacy",
+      "name": "mixed_interleave_wait"
+    },
+    {
+      "case": 17,
+      "backend": "legacy",
+      "name": "late_bad_bound"
+    },
+    {
+      "case": 18,
+      "backend": "legacy",
+      "name": "late_unload"
+    },
+    {
+      "case": 19,
+      "backend": "legacy",
+      "name": "pre_draw_refusal"
+    },
+    {
+      "case": 20,
+      "backend": "legacy",
+      "name": "session_replacement"
+    },
+    {
+      "case": 21,
+      "backend": "legacy",
+      "name": "int_bad_operation"
+    },
+    {
+      "case": 22,
+      "backend": "stack",
+      "name": "success_float"
+    },
+    {
+      "case": 23,
+      "backend": "stack",
+      "name": "mixed_interleave_wait"
+    },
+    {
+      "case": 24,
+      "backend": "stack",
+      "name": "late_bad_bound"
+    },
+    {
+      "case": 25,
+      "backend": "stack",
+      "name": "late_unload"
+    },
+    {
+      "case": 26,
+      "backend": "stack",
+      "name": "pre_draw_refusal"
+    },
+    {
+      "case": 27,
+      "backend": "stack",
+      "name": "session_replacement"
+    },
+    {
+      "case": 28,
+      "backend": "stack",
+      "name": "int_bad_operation"
+    }
+  ],
+  "case_count": 29,
+  "GAME_objects": 60,
+  "GAME_recompilation": false,
+  "ASan_scope": "Fresh test main only; all reused GAME objects uninstrumented /MT /GL; executable /LTCG",
+  "public_cut": [
+    "dllEntry strict diagnostic ENGINE syscall service",
+    "G_Cod1EntityMapBegin/End",
+    "exact trap_Cvar_Register g_gametype response SP2",
+    "G_Cod1RngOwnerBegin/End/Ready/Policy",
+    "G_Cod1RngDraw15/DrawPair",
+    "actual public typed Session API with diagnostic entity sink and draw adapter"
+  ],
+  "private_GAME_owner_state_access": false,
+  "private_Game_entity_or_MapReady_Actor_writes": false,
+  "original_asset_access": false,
+  "full_GameInit_or_live_GscTestRandomFloatSame": false,
+  "normal_simulation_step_ms": 50,
+  "separate_session_clock": "Host fixture passes0/50 logical ms; actual cold GAME level.time/restarted stay0; no live-host currentness inference",
+  "hypothesis": "Real public shared RNG owner maintains interleaving, latching, epoch and consumed-late-failure semantics under actual typed VM/Session adapter without fake world authority."
+}

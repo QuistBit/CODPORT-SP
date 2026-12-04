@@ -6,20 +6,32 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `190feaacb6a189995d6807be0eeffc5e067adc91` |
-| Итерация | `0039`, E0041 explicit typed-float32 VM/Session capability |
-| Этап | P0/P1/P6, отдельная server-only scalar capability и регрессии |
-| Текущая подзадача | E0041 / B4B3 DONE bounded; B4B/B4 IN_PROGRESS |
-| Сделано | 4 builds/4 children;208 main/12 MAX/24 DOMAIN/22 Program groups, actual legacy/stack Runtime и Session |
-| Незавершённое | Original ENGINE getter/ambient FP, live GAME native host, magicbullet, warm/full GAME |
-| Производственное состояние | Src-tree 73dc8ae6; отдельные selectors и default0 GAME opt-in; финальные build/ENGINE границы ниже |
-| Компиляция | PASS: fresh Windows x86 ENGINE/GAME/CGAME/UI; 4 core builds plain/ASan, 4 прежних GSC suites |
-| Тесты | PASS в компонентном scope; stock preflight opt-in1 дошёл до GetMoveDelta752; полная загрузка не принята |
-| Блокеры | Original getter/ambient FP требует matching ENGINE image; live world/player/full tick остаются внешней границей. GetMoveDelta admission и RNG-owner primitive доступны для дальнейшей независимой работы |
-| Следующий шаг | NGR-0117B4D: проверить узкий R129 namespace/provider path и campaign leaf coverage, без map-source-float bundle |
+| Последний принятый коммит до итерации | `ac7b9d0a6a82ebc449d5b745267b75c85d546305` |
+| Итерация | `0040`, E0042 actual GAME RNG-owner component и GetMoveDelta source/lexical boundary |
+| Этап | P0/P6, shared RNG owner primitive и следующая namespace admission boundary |
+| Текущая подзадача | B4B4 DONE bounded; B4D1 DONE, B4D2/B4D3 TODO |
+| Сделано | Результаты actual RNG-owner component ниже; B4D1 source dependency/whole-archive lexical census завершён |
+| Незавершённое | Независимый declaration namespace/Actor lifecycle, dynamic leaf value-flow, live GSC host, magicbullet, warm/full GAME |
+| Производственное состояние | Production src-tree73dc8ae6 неизменён, E0041 GAME capability/default0 policy сохранены |
+| Компиляция | E0041 ENGINE/GAME/CGAME/UI build reference; новые component builds и instrumentation scope ниже |
+| Тесты | Component scope и фактические итоги E0042 ниже; full startup/campaign/tick не приняты |
+| Блокеры | Original getter/ambient FP требует matching ENGINE image; live world/player/full tick остаются внешней границей. B4D2 независимый namespace path доступен для разработки |
+| Следующий шаг | NGR-0117B4D2: реализовать узкую GAME-private copied declaration namespace admission с настоящим epoch/current certificate, без root_map execution/broad arithmetic, сохранив Actor start/cohort guards; проверить co-order/currentness/reentry. Затем B4D3:8 dynamic GetMoveDelta arguments и required catalogs/decoder coverage, без whitelist/Training shortcut. |
 | Автоматизация | `codport-sp-game` ACTIVE после явного возобновления пользователем, API подтверждён, период 30 минут |
 
 Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Итог E0042 — genuine RNG owner и GetMoveDelta admission boundary**
+
+`ACCEPTED_GENUINE_GAME_RNG_OWNER_COMPONENT_AND_ADMISSION_LOCALIZATION`. B4B4 DONE только в явно указанном component scope. Проверен actual public GAME RNG owner с typed diagnostic Session adapter:2×29 случаев,86 наблюдаемых переходов,80 принятых Draw API calls (74Draw15/6DrawPair),32 commits адаптера и38 публичных отказов. Проверены shared sequence, DWORD seeds, alias no-consume, Begin latching/no Session reseed, wait/resume и consumed late failure через следующий public draw. Private owner state не читался/не записывался; Sessionlogical0/50 при actual GAME time0 — только primitive scope, не live GscTestRandomFloatSame. Plain и ASan fresh-main builds/runs PASS; semantic records равны после исключения только3 SOURCE build/flag fields. Protocol40typed refusals/6exact restores/2CLI exit2 PASS. ASan гарантирован для нового main;60 E0041 Game objects compiledwithoutASan reused, /LTCG может переиздать bodies, полной Game sanitizer/идентичной DLL instruction-image проверки нет. [Компоненты](evidence/iteration-0040/component-summary.json)
+
+B4D1 DONE в source/lexical scope:16PK3,901GSC members/809effective keys/83winningATR;11 GetMoveDelta lexical candidates в9 модулях,3literal/8dynamic. Все21 bank names имеют unique unflagged generic_human leaf и winning XAnim, но decoder/value-flow/runtime coverage этим census не доказаны. Узкий map namespace selector требует root_map, что влияет на Actor start; composed map Actor selector требует конфликтующий map_source_float. Поэтому flag-only/Training/broad-bundle wiring не выполнен. Следующая часть — самостоятельный declaration namespace с реальным certificate и сохранением Actor lifecycle. [Граница](evidence/iteration-0040/delta-admission.md) · [Census](evidence/iteration-0040/delta-census.json)
+
+Production src-tree73dc8ae6 неизменён. Новых GAME source compiles0;2 новых test-main compile/link. E0041 ENGINE/GAME/CGAME/UI и ZIP остаются reference: SOURCE_SHAac7b9d0a6a82ebc449d5b745267b75c85d546305,3691032B,SHA2566646d0ad4de9658c4cd74ce2a93a48aa8a2b1e01d3545491e4061975bdece48a; новый gameplay ZIP не создавался. Speed hypothesis/A-B performance experiment отсутствуют. CPU/wall/memory новых whole functional children сохранены отдельно; эти величины не являются native cost или full tick. Live GscTestRandomFloatSame, full GAME/world startup, кампания/полный активный тик и original ENGINE getter/ambient FP не приняты. 50мс/20Гц и automation ACTIVE/30минут сохранены.
+
+Следующий конкретный шаг: NGR-0117B4D2: реализовать узкую GAME-private copied declaration namespace admission с настоящим epoch/current certificate, без root_map execution/broad arithmetic, сохранив Actor start/cohort guards; проверить co-order/currentness/reentry. Затем B4D3:8 dynamic GetMoveDelta arguments и required catalogs/decoder coverage, без whitelist/Training shortcut.
+
+Независимый final readback PASS:73 raw metadata/log/reproducer files,1909455 восстановленных bytes,76chunks/1container;69 opaque build artifacts, включая60 reused Game objects, сохранены только по hash. [Сверка](evidence/iteration-0040/independent-final-readback.json) · [Решение](evidence/iteration-0040/decision.json) · [Команды](evidence/iteration-0040/README.md).
 
 **Итог E0041 — explicit typed-float32 randomfloat VM/Session capability**
 

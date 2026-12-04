@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "experiment": "E0042",
+  "status": "FIRST_NATIVE_SOURCE_GO",
+  "scope": "Independent source-only review before root first compile; not runtime acceptance",
+  "native_jobs_invoked": 0,
+  "production_mutations": false,
+  "source_parent": "ac7b9d0a6a82ebc449d5b745267b75c85d546305",
+  "production_src_tree": "73dc8ae6befdfcec9b1cdab81f223295b60dd173",
+  "sources": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\gsc_game_rng_owner_test.c",
+      "bytes": 14300,
+      "sha256": "8fc426394579d4f9234cea362ede0ad8f94c634bc09febc5642cf8b41e224bbe"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_gsc_game_rng_owner_test.py",
+      "bytes": 19476,
+      "sha256": "4356f89ce9488d17c19fb1b37f563e6c0044627f0981d2b6b8d1b74a2a3cd52b"
+    }
+  ],
+  "public_boundary": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0040\\rng-source-boundary.json",
+    "bytes": 41401,
+    "sha256": "da15f38fe90265acd1c33d5e8de31acd3e3c58b33a3392b61140dbacca06742a"
+  },
+  "frozen_case_plan": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0040\\rng-owner-plan.json",
+    "bytes": 3971,
+    "sha256": "8a2f8fe35a031c5c767db703b8abc78a3d30a0b755585227a1bf3fbe9fac74dc"
+  },
+  "checks": {
+    "Python_AST": "passed",
+    "actual_Session_factory_parameter_mapping": "passed33 actual parameters; randomint and randomfloat wired to their diagnostic adapters",
+    "Cvar_public_272byte_layout_guards": "present",
+    "current_historical_import_prefix_guards": "present",
+    "Game_header_macro_context": "fresh main derives all current Game group1 /D flags from accepted recipe",
+    "CRT_LTCG_context": "/MT all inputs; accepted60 /GL Game objects; /LTCG link; ASan fresh main omits /GL",
+    "reused_objects": "each read-only hash must equal committed E41 opaque-inventory descriptor",
+    "main_compiler_readset": "actual Source/Includes and public/generated header pins required",
+    "private_GAME_owner_or_level_entity_writes": "none; only complete ENGINE reply to authentic public cvar registration",
+    "cold_context": "actual Game level.time/restarted stay0; no MapReady/G_Cod1MapEntities/Actor grant",
+    "actual_rng_delegation": "one public Draw15 per accepted adapter callback, never private owner access",
+    "stream_oracle": "Python derives known full-DWORD seeds, epoch/import/policy facts and every LCG transition; C model_before/model_after are fixture expectations, not private observations",
+    "numeric_oracle": "Python exact rational binary32 projection; integer low32/SAR15 equivalent without overflow for bound17",
+    "neutral_float_intent": "typed float requests1.0; original numeric bound remains in VM",
+    "late_refusals": "bound mutation, unload reentry, int operation mutation consume genuine draw; following public draw witnesses state",
+    "logical_wait": "diagnostic Session0->50 clock; actual Game clock0; does not execute live GscTestRandomFloatSame",
+    "same_epoch_and_replacement": "same epoch Begin no imports/reseed/revive; fresh Session replacement invokes no GAME Begin",
+    "strict_native_schema": "29 exact finite rows, strict types/order/draws/outputs/requests; bool rejected for integer fields"
+  },
+  "expected_per_child": {
+    "owner_rows": 15,
+    "Session_rows": 14,
+    "total_rows": 29,
+    "accepted_state_transitions": 43,
+    "accepted_public_draw_API_calls": 40,
+    "adapter_commits": 16,
+    "public_API_refusals": 19,
+    "adapter_callbacks": 18,
+    "published_VM_values": 10
+  },
+  "qualification": {
+    "fresh_main_ASan_only": true,
+    "GAME_source_ASan_recompile": false,
+    "whole_GAME_ASan_coverage": false,
+    "no_original_resources": true,
+    "full_GameInit": false,
+    "live_GscTestRandomFloatSame": false,
+    "original_GetFloat_or_ambient_FP": false,
+    "full_campaign_or_tick_acceptance": false,
+    "performance_claim": false
+  }
+}

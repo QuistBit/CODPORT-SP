@@ -1211,3 +1211,16 @@ Unchanged source 5bb7, 2 direct-include builds/2 TUs/2 links и 6 inspect/smoke/
 | candidate/ASan | 0.203125 | 0.2723246000241488 | 78684160 | 566874112 |
 
 [Команды/бинарные identities и CPU](evidence/iteration-0039/component-summary.json). Original DLL не запускалась, commercial payload не требовался.
+
+## E0042 — functional owner proof, без speed hypothesis
+
+Speed hypothesis/A-B performance experiment отсутствуют. CPU/wall/memory новых whole functional children сохранены отдельно; эти величины не являются native cost или full tick. Production src-tree73dc8ae6 неизменён. Новых GAME source compiles0;2 новых test-main compile/link. E0041 ENGINE/GAME/CGAME/UI и ZIP остаются reference: SOURCE_SHAac7b9d0a6a82ebc449d5b745267b75c85d546305,3691032B,SHA2566646d0ad4de9658c4cd74ce2a93a48aa8a2b1e01d3545491e4061975bdece48a; новый gameplay ZIP не создавался. Это стоимость ограниченного компонента вместе с проверками/инициализацией, не native-handler/full-tick CPU и не FPS. Reused GAME object instrumentation и новый harness должны учитываться раздельно. [Component identities/CPU/wall/memory](evidence/iteration-0040/component-summary.json)
+
+GetMoveDelta census не измеряет runtime frequency/cost:11 lexical sites/9modules,8dynamic arguments; production decoder/provider не исполнялись в этом source/metadata исследовании. Полный активный тик и ориентир2мс не измерены.
+
+E0042 actual functional accounting: source parent `ac7b9d0`, production src-tree `73dc8ae6`; Windows Server/KVM4logicalCPU, [наблюдаемое окружение](evidence/iteration-0040/environment.json). Native argv без дополнительных arguments; две fresh-main конфигурации одного29-case компонента, не control/candidate speed comparison. Compiler/link flags, binaries и SHA hashes находятся в manifest references component-summary.
+
+| New main / reused GAME | Repeats | CPU s | Wall s | Peak WS B | Peak pagefile B |
+|---|---:|---:|---:|---:|---:|
+| plain / E0041 same60 | 1 | 0.3125 | 0.3733583999564871 | 42528768 | 92966912 |
+| asan / E0041 same60 | 1 | 0.484375 | 0.6000900999642909 | 75866112 | 447324160 |
