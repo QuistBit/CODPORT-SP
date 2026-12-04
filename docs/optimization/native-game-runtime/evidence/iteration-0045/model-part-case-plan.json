@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "experiment": "E0047",
+  "status": "FROZEN_SOURCE_PLAN_BEFORE_NATIVE",
+  "source_parent": "0238dee39591de0569b1cf0743cf3a360f5dc8ca",
+  "parent_src_tree": "9c755f36d6928ba65c0c220f528a4896499c838d",
+  "production_src_tree": "ab2a21d5c1b272427b1fe6b091c60092cf570130",
+  "candidate_source_receipt": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0045\\candidate-source.json",
+    "bytes": 677,
+    "sha256": "8481f05b4aedd00c98eefe83e65ad28f13a9e5d57ab7440d093dade0cdfb448b"
+  },
+  "groups": [
+    "default_unselected",
+    "invalid_selector_atomic_retry",
+    "copied_provider_duplicate_reload",
+    "late_selection_preserves_runtime",
+    "expression_and_statement",
+    "missing_model_runtime_error",
+    "nonstring_model_runtime_error",
+    "missing_index_forwarded",
+    "fractional_index_forwarded",
+    "string_index_forwarded",
+    "negative_index_forwarded",
+    "int32_max_forwarded",
+    "empty_model_forwarded",
+    "extra_arguments_order16",
+    "two_result_strings_are_owned",
+    "wait_preserves_result_and_clock",
+    "query_refusal",
+    "query_invalid_status",
+    "borrowed_request_mutation",
+    "empty_result_refused",
+    "unterminated_result_refused",
+    "max127_result",
+    "public_unload_reentry_and_current",
+    "local_script_shadow"
+  ],
+  "counts": {
+    "per_backend": 24,
+    "per_build": 48,
+    "two_builds": 96
+  },
+  "test_inputs": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\gsc_model_part_test.c",
+      "bytes": 13217,
+      "sha256": "24a11229b3ee4cdc2739407a431b0e6af75da451bbcadd1f6c2e0cde841ed466"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_gsc_model_part_test.py",
+      "bytes": 18658,
+      "sha256": "f0b074ae96ba88f18027ff514406dea563f6adbc6f742c8de191c18ebc07130d"
+    }
+  ],
+  "configuration": "Two current-only builds plain/ASan, each bothbackends. No candidate API or parentarchive. Newmain plus all3GSC TU ASan.",
+  "source_equivalence": "ONE git cat-file --batch reads parent blobs for every actual compiled repository-src C/header input. Exact raw match or explicitly recorded CRLF-only canonical transport; all actualcompiler raw Source/Include pins retained. ChangedGameTest TU forbidden from component closure.",
+  "primary_constructor": "gsc_session_create_with_names; actualpublic9argument signature+generatedfactory pinned. NoRNG/resources/root/turret/namespace.",
+  "source_oracles": {
+    "arity": "Retained argc0..16 admitted; missing/nonplain arg0 runtime GetString0 failsbeforehost. Nonint/missing arg1 forwardedindex_valid0 to typedquery, no prematureVM GetInt1 failure.",
+    "domain": "Typed leaf owns fixture index0/1 strings only; negatives/max/nonint/emptymodel deliberatelyrefuse, notgenuineGAME modelresolution/range proof. RealGAME Precache→resource→GetInt1 remains sourcequalified.",
+    "sideeffects": "Case13 formalmodel/index payload correct;16suppliedargs evaluate. Legacy[10,20,11,12,1], stack[12,11,20,10,1] underknownLTR/RTL nativepolicy; do not normalize backends.",
+    "lifetimes": "Sessioncopieshost/request/result. VMstring values survive nextquery andwait50. Borrowedcurrent/context notretained; publicunload duringquery causescurrent1→0 andouterrefusal.",
+    "numerics": "Exactint32 -1 and2147483647 index_valid1 reachleaf; fractional1.5/string/missing index_valid0."
+  },
+  "fresh_scope": {
+    "getter_groups": 96,
+    "owner_cases_on_fresh60_GAME_objects": 58,
+    "broader_compile_steps": 4,
+    "broader_run_steps": 5,
+    "ENGINE_observations": 4,
+    "E46_namespace_query_presence_reference_only": true
+  },
+  "scope": {
+    "existing_contract": true,
+    "current_only": true,
+    "GAME_model_resource_authority": false,
+    "GAME_resolution_order_execution_claim": false,
+    "original_asset_access": false,
+    "INIT_Actor_world_or_fulltick_acceptance": false,
+    "performance_claim": false
+  },
+  "references": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_vm_model_part.inc",
+      "bytes": 2693,
+      "sha256": "bbd59f543956c4a228bb4c6a297646a3ee579c3817b10c73abb72b8e8705dc21"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_model_part.inc",
+      "bytes": 2208,
+      "sha256": "f5132edbbedbec29e7d98b74a1638b7b6d00f0acd9802fd7086880a2814bf691"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_model_part.inc",
+      "bytes": 3779,
+      "sha256": "7808ea2f60fb7e4e7f7b9a7dc9141d9bf2ceb4f4247020a2b9dfb8d2152c62a8"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_map_model_part.inc",
+      "bytes": 2126,
+      "sha256": "21f91296cfdd1944771fe7bc96f09658821c0d90040058dedc841833666ad50c"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\gsc_stack_compare.c",
+      "bytes": 17160,
+      "sha256": "26b1bdb31fde9d2ab832de5f0e08525e7edc692afc678b3c13706b445a567c38"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0044\\next-getpartname-boundary.json",
+      "bytes": 10281,
+      "sha256": "37a163092870d49566439c2177face255935955dd7e813cdb518d95416cf7f49"
+    }
+  ]
+}

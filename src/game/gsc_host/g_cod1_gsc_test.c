@@ -1547,6 +1547,15 @@ static void GscTestInitPhase( int levelTime,int early ) {
                 if(!GscDeclarationSelectionCurrent(&presence)){
                     G_Printf("[NGR46] ActorPresence owner retired after selection\n");GscTestDrop();GscTestLeave();return;
                 }
+                if(!GscDeclarationSelectionCurrent(&presence)||
+                   !gsc_session_select_model_part(presence.session,&gscMapModelPartHost,error,sizeof(error))||
+                   !GscDeclarationSelectionCurrent(&presence)){
+                    G_Printf("[NGR47] ModelPart provider selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;
+                }
+                G_Printf("[NGR47] ModelPart provider selected early=1\n");
+                if(!GscDeclarationSelectionCurrent(&presence)){
+                    G_Printf("[NGR47] ModelPart owner retired after selection\n");GscTestDrop();GscTestLeave();return;
+                }
             }
             if(G_Cod1GscFeature47(C1CP47_F_GRAPH_STARTUP)==1&&
                !gsc_session_select_owned_wait_delivery(gscTestSession,error,sizeof(error))){

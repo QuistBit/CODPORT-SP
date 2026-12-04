@@ -1,0 +1,249 @@
+{
+  "schema": 1,
+  "experiment": "E0047",
+  "status": "passed",
+  "source_parent": "0238dee39591de0569b1cf0743cf3a360f5dc8ca",
+  "control_src_tree": "9c755f36d6928ba65c0c220f528a4896499c838d",
+  "production_src_tree": "ab2a21d5c1b272427b1fe6b091c60092cf570130",
+  "production_changed": true,
+  "production_speed_claim": false,
+  "full_startup_campaign_tick_acceptance": false,
+  "genuine_GetPartName_invocation_acceptance": false,
+  "genuine_isAI_invocation_acceptance": false,
+  "paired_ABI74_execution_acceptance": false,
+  "raw_ENGINE_logs_embed_allowed": false,
+  "decision": "ACCEPTED_EXISTING_MODEL_PART_GAME_BINDING_BOUNDED",
+  "final_readback": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0045\\final-readback.json",
+    "bytes": 39412,
+    "sha256": "534f1e15edac8336c976bc9d895285edfdd105ecce134c6f138151a5e1e3ead4"
+  },
+  "totals": {
+    "getter_groups": 96,
+    "getter_comparisons": 1,
+    "owner_cases": 58,
+    "ENGINE_observations": 4,
+    "broader_compile_steps": 4,
+    "broader_run_steps": 5
+  },
+  "getter_units": [
+    {
+      "configuration": "plain",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0045\\model-part-plain\\report.json",
+        "bytes": 510885,
+        "sha256": "cfeee5c88a34aef67a1500d551505557a0552d44c3928e5011eb2a7e38e8bfaa"
+      },
+      "groups": 48,
+      "parent_equivalence": {
+        "proof": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0045\\model-part-plain\\parent-gsc-equivalence.json",
+          "bytes": 198411,
+          "sha256": "b0a6a3d8984384b6a1abe2a85b8539d6b9bcda05ace604538c6788024eed9e4b"
+        },
+        "input_count": 317,
+        "match_counts": {
+          "exact_raw": 5,
+          "CRLF_transport_only": 312
+        },
+        "whole_actual_repo_src_readset": true,
+        "GAME_binding_TU_compiled": false
+      }
+    },
+    {
+      "configuration": "asan",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0045\\model-part-asan\\report.json",
+        "bytes": 511355,
+        "sha256": "527033e33213153201758911d6989a77cb6c7896b1df19523a395ca5609135ee"
+      },
+      "groups": 48,
+      "parent_equivalence": {
+        "proof": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0045\\model-part-asan\\parent-gsc-equivalence.json",
+          "bytes": 198411,
+          "sha256": "b0a6a3d8984384b6a1abe2a85b8539d6b9bcda05ace604538c6788024eed9e4b"
+        },
+        "input_count": 317,
+        "match_counts": {
+          "exact_raw": 5,
+          "CRLF_transport_only": 312
+        },
+        "whole_actual_repo_src_readset": true,
+        "GAME_binding_TU_compiled": false
+      }
+    }
+  ],
+  "getter_comparisons": [
+    {
+      "kind": "current-only plain/ASan all semantic fields per backend",
+      "excluded": [
+        "source.build_id",
+        "source.configuration"
+      ],
+      "passed": true
+    }
+  ],
+  "ENGINE_totals": {
+    "observations": 4,
+    "early_namespace_selections": 3,
+    "separate_R129_provider_selections": 2,
+    "ActorPresence_provider_selections": 4,
+    "candidate_ModelPart_provider_selections": 3,
+    "successful_delta_queries_observed": 0,
+    "successful_delta_queries_accepted": 0
+  },
+  "native_child_metrics": [
+    {
+      "kind": "getter",
+      "label": "plain",
+      "cpu_seconds": 0.0625,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.03125,
+      "wall_seconds": 0.10612999997101724,
+      "peak_working_set_bytes": 6885376,
+      "peak_pagefile_bytes": 4980736
+    },
+    {
+      "kind": "getter",
+      "label": "asan",
+      "cpu_seconds": 0.15625,
+      "user_cpu_seconds": 0.109375,
+      "kernel_cpu_seconds": 0.046875,
+      "wall_seconds": 0.24011709995102137,
+      "peak_working_set_bytes": 60157952,
+      "peak_pagefile_bytes": 472055808
+    },
+    {
+      "kind": "owner",
+      "label": "plain",
+      "cpu_seconds": 0.359375,
+      "user_cpu_seconds": 0.28125,
+      "kernel_cpu_seconds": 0.078125,
+      "wall_seconds": 0.41738330002408475,
+      "peak_working_set_bytes": 42549248,
+      "peak_pagefile_bytes": 92962816
+    },
+    {
+      "kind": "owner",
+      "label": "asan",
+      "cpu_seconds": 0.625,
+      "user_cpu_seconds": 0.515625,
+      "kernel_cpu_seconds": 0.109375,
+      "wall_seconds": 0.640519000007771,
+      "peak_working_set_bytes": 75816960,
+      "peak_pagefile_bytes": 447246336
+    },
+    {
+      "kind": "broader",
+      "label": "gsc-compare/control",
+      "cpu_seconds": 0.1875,
+      "user_cpu_seconds": 0.125,
+      "kernel_cpu_seconds": 0.0625,
+      "wall_seconds": 0.25501779990736395,
+      "peak_working_set_bytes": 7557120,
+      "peak_pagefile_bytes": 7221248
+    },
+    {
+      "kind": "broader",
+      "label": "gsc-compare/stack",
+      "cpu_seconds": 0.078125,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.046875,
+      "wall_seconds": 0.11298999993596226,
+      "peak_working_set_bytes": 6234112,
+      "peak_pagefile_bytes": 6262784
+    },
+    {
+      "kind": "broader",
+      "label": "gsc-value/None",
+      "cpu_seconds": 0.046875,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.03125,
+      "wall_seconds": 0.09224489994812757,
+      "peak_working_set_bytes": 5951488,
+      "peak_pagefile_bytes": 7213056
+    },
+    {
+      "kind": "broader",
+      "label": "gsc-storage/None",
+      "cpu_seconds": 0.03125,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.03125,
+      "wall_seconds": 0.10227320005651563,
+      "peak_working_set_bytes": 5632000,
+      "peak_pagefile_bytes": 4030464
+    },
+    {
+      "kind": "broader",
+      "label": "gsc-frame/None",
+      "cpu_seconds": 0.0625,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.015625,
+      "wall_seconds": 0.12070490000769496,
+      "peak_working_set_bytes": 8998912,
+      "peak_pagefile_bytes": 4501504
+    },
+    {
+      "kind": "ENGINE",
+      "label": "control/provider",
+      "cpu_seconds": 6.515625,
+      "user_cpu_seconds": 4.796875,
+      "kernel_cpu_seconds": 1.71875,
+      "wall_seconds": 6.981675799936056,
+      "peak_working_set_bytes": 297304064,
+      "peak_pagefile_bytes": 459546624
+    },
+    {
+      "kind": "ENGINE",
+      "label": "candidate/baseline",
+      "cpu_seconds": 6.078125,
+      "user_cpu_seconds": 4.78125,
+      "kernel_cpu_seconds": 1.296875,
+      "wall_seconds": 6.324681600090116,
+      "peak_working_set_bytes": 293756928,
+      "peak_pagefile_bytes": 456130560
+    },
+    {
+      "kind": "ENGINE",
+      "label": "candidate/namespace",
+      "cpu_seconds": 6.25,
+      "user_cpu_seconds": 4.890625,
+      "kernel_cpu_seconds": 1.359375,
+      "wall_seconds": 6.586145499954,
+      "peak_working_set_bytes": 294424576,
+      "peak_pagefile_bytes": 456773632
+    },
+    {
+      "kind": "ENGINE",
+      "label": "candidate/provider",
+      "cpu_seconds": 6.1875,
+      "user_cpu_seconds": 4.875,
+      "kernel_cpu_seconds": 1.3125,
+      "wall_seconds": 6.461007400066592,
+      "peak_working_set_bytes": 297607168,
+      "peak_pagefile_bytes": 459870208
+    }
+  ],
+  "ASan_scope": {
+    "getter_ASan": "fresh main plus all3 production GSC TUs",
+    "owner_ASan": "fresh main only,60 fresh plain GAME objects reused",
+    "E0046_namespace_query_presence_reference_only": true,
+    "successful_ENGINE_delta_queries_observed": 0,
+    "successful_ENGINE_delta_queries_accepted": 0,
+    "genuine_GetPartName_invocation_acceptance": false,
+    "paired_ABI74_execution_acceptance": false,
+    "Actor_world_or_full_startup_acceptance": false,
+    "full_campaign_or_tick_acceptance": false,
+    "production_speed_claim": false,
+    "raw_ENGINE_logs_embed_allowed": false
+  },
+  "source_paths": [
+    "src/game/gsc_host/g_cod1_gsc_test.c"
+  ],
+  "current_getter_baseline_not_source_AB": true,
+  "E0046_namespace_query_presence_reference_only": true,
+  "R107_primary_without_RNG_resources": true,
+  "new_state_certificates_cvars_full_early_snapshots": false,
+  "argument_effect_order_policy": "Known legacy LTR versus stack RTL preserved per backend; no normalization or new original-order research"
+}

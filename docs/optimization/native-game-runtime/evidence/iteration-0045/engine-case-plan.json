@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "experiment": "E0047",
+  "source_parent": "0238dee39591de0569b1cf0743cf3a360f5dc8ca",
+  "control_src_tree": "9c755f36d6928ba65c0c220f528a4896499c838d",
+  "candidate_src_tree": "ab2a21d5c1b272427b1fe6b091c60092cf570130",
+  "frozen_before_first_E0047_ENGINE_job": true,
+  "pairs": [
+    {
+      "side": "control",
+      "case": "provider",
+      "trees": "generic_human",
+      "R129": 1
+    },
+    {
+      "side": "candidate",
+      "case": "baseline",
+      "trees": "",
+      "R129": 0
+    },
+    {
+      "side": "candidate",
+      "case": "namespace",
+      "trees": "generic_human",
+      "R129": 0
+    },
+    {
+      "side": "candidate",
+      "case": "provider",
+      "trees": "generic_human",
+      "R129": 1
+    }
+  ],
+  "control": "Parent-published E0046 GAME SHA114dac06d88c55006b0f4bb22d1c5c938f24ded02feb9259e0e2942c11ab956d, full E46 build manifest and published final-readback; exact four compiled source copies equal parent canonical blobs. Current candidate worktree is a separate guard, never a control-source claim.",
+  "candidate": "Fresh single-GameTest.c E0047 build/receipt bound to current candidate tree. Same E0033 ActorPrefix1/turret0/general profile, float32 randomfloat1, original Training root and sv_fps20; only fixed trees/R129 settings differ among candidate cases. No new cvar, API, namespace-dependent implicit grant or changed handler.",
+  "expected": "Control retains GetPartName:479. Candidate baseline/namespace retain GetMoveDelta:752. Existing ActorPresence marker remains on all four; new ModelPart provider marker appears exactly once in each candidate and never in control. Candidate provider next barrier is unknown until observed and source-qualified; module is never inferred.",
+  "transport": "Same proven older E0029 ENGINE SHAaaefc5c664582f00ec45a274bbf694e73d73eb4d925a4e2fac20c1b9d14ea75e for all four. No fresh ENGINE variable or runtime ABI74 execution acceptance.",
+  "ownership": "Exact owned Popen birth/image/cwd/handle, 1..60-second timeout/reap. Actual sixteen PK3 hashes before/after, no loose GSC/ATR/BSP/PK3 overlays or private Game-state writes. No extra original census or original GSC parsing.",
+  "publication": "All raw ENGINE files are opaque hash-only except exact report.json and authored profile/main/ngr_declaration_probe.cfg. Safe reader records anchored admission markers and native call/line with module=null; unknown diagnostics are counted without copying text.",
+  "limits": "EMPTY binding does not invoke RUNNING facade or GetPartName getter. EXECUTED/readback PASS is bounded execution/admission accounting, never actual GetPartName/isAI/ABI74 query, Actor/world/construct/start, startup/campaign/tick, speed or whole-GAME ASan acceptance. Observed delta stays unknown unless all four visibly stop at preflight. Root owns all native jobs."
+}
