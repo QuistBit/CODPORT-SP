@@ -30,9 +30,17 @@ CORNER_PROFILE=(PARENT,PLAN,IDENTITIES,LEAVES,OUTPUT_ROOT)
 def select_profile(name):
  # Fixed source-qualified domains only; no arbitrary asset-list input. Default
  # globals remain Corner-compatible for importers such as the syntax probe.
- global PARENT,PLAN,IDENTITIES,LEAVES,OUTPUT_ROOT
+ global PARENT,TREE,PLAN,IDENTITIES,LEAVES,OUTPUT_ROOT
+ TREE='0fe962e5eb7495f8727f177ddc42b0a228895658'
  if name=='corner':
   PARENT,PLAN,IDENTITIES,LEAVES,OUTPUT_ROOT=CORNER_PROFILE;return
+ if name=='remaining':
+  PARENT='6714b602ade341e1019ba37585be563a8ce63f4f'
+  TREE='1f24b412b4365fd91b48bc26db9966e15ab1f69e'
+  PLAN=ROOT/'docs/optimization/native-game-runtime/evidence/iteration-0071/resource-case-plan.json'
+  IDENTITIES=PLAN.parent/'remaining-resource-identities.json'
+  LEAVES=('crouchrun2prone_straight','crouchrun2prone_left','crouchrun2prone_right','crouch2prone_gunsupport','ladder_climbdown','climbstairs_down','climbstairs_down_armed','climbstairs_up','climbstairs_up_armed')
+  OUTPUT_ROOT=ROOT/'build/native-game-runtime/iteration-0071';return
  if name=='ladder-up':
   PARENT='952d16e7def019551422bad62e86ae0882c01d46'
   PLAN=ROOT/'docs/optimization/native-game-runtime/evidence/iteration-0067/resource-case-plan.json'
@@ -188,7 +196,7 @@ def validate_output(text,m,resource):
 
 
 def main():
- parser=argparse.ArgumentParser(description=__doc__);group=parser.add_mutually_exclusive_group(required=True);group.add_argument('--build-dir',type=Path);group.add_argument('--reuse-build',type=Path);parser.add_argument('--output',type=Path);parser.add_argument('--game-main',type=Path,default=support.DEFAULT_MAIN);parser.add_argument('--asan',action='store_true');parser.add_argument('--build-only',action='store_true');parser.add_argument('--profile',choices=('corner','exposedcombat','ladder-up'),default='corner');args=parser.parse_args();select_profile(args.profile)
+ parser=argparse.ArgumentParser(description=__doc__);group=parser.add_mutually_exclusive_group(required=True);group.add_argument('--build-dir',type=Path);group.add_argument('--reuse-build',type=Path);parser.add_argument('--output',type=Path);parser.add_argument('--game-main',type=Path,default=support.DEFAULT_MAIN);parser.add_argument('--asan',action='store_true');parser.add_argument('--build-only',action='store_true');parser.add_argument('--profile',choices=('corner','exposedcombat','ladder-up','remaining'),default='corner');args=parser.parse_args();select_profile(args.profile)
  if os.name!='nt':parser.error('Windows only')
  if args.reuse_build and(args.asan or args.build_only or not args.output):parser.error('Reuse requires output and no build options')
  if args.build_dir and(os.environ.get('VSCMD_ARG_TGT_ARCH','').lower()!='x86'or not shutil.which('cl')or not shutil.which('link')):parser.error('Use initialized MSVC x86 environment')

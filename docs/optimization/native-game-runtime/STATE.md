@@ -1,5 +1,9 @@
 # Состояние Native Campaign Restoration
 
+**Итерация0071 / E0073 — четыре remaining GetMoveDelta source/DATA paths квалифицированы.** SetPoseMovement/CrouchRunToProne4alternatives, ladder_down1, stairs_down2, stairs_up2; все local arg0/context generic_human и literal0→1. Сохранённые winners/targeted4source readback, actual catalog/owned decoder/DATA plain108+ASan108 PASS, metadata equal. Только fixed profile в existing runner, C main/production1f24/ABI unchanged. E0072 binaries сверены; GAME/ENGINE не пересобирались, игра не запускалась — компонентный уровень достаточен. Нет VM/provider/Actor/traversal/performance grant. [Команды/данные/пределы](evidence/iteration-0071/README.md).
+
+**Актуальный следующий шаг: NCR-100 / NGR-0117B4C**, original magicbullet body/weapon/vector/trace/damage/event/owner contract, используя saved E0039 stock/table witnesses; не новый campaign census/не no-op. Broad D3 IN_PROGRESS, remaining4source/DATA subtask DONE bounded. Cadence71/count7/window70–72 due but blocked E0071, lastfullattempt69/fullpassnull; B3B2 existing E0048 integer frontier сохранён. Коммит до0071 `6714b602ade341e1019ba37585be563a8ce63f4f`, actual published HEAD определяется Git. Таблицы/next-step блоки ниже исторические.
+
 **Итерация0070 / E0072 — GAME adapter реализован, bounded acceptance.** Source `1f24b412b4365fd91b48bc26db9966e15ab1f69e`. Exact `g_cod1GscDeclarationTrees "*"` выбирает compiled-graph provider, реальные VFS leases/cleanup под прежним early seal; CSV/empty/literal-auto сохранены.88 actual-adapter/GSC groups plain+ASan PASS; ENGINE/GAME/CGAME/UI compile PASS, GAME60TUs. Адресный настоящий ENGINE подтвердил genuine early provider selection/R129/exit0/reap/immutable16PK3. До новых ATR reads не дошёл: прежний E0048 integer-literal randomfloat516, receipt unchanged. Это не Game world/full Training/скорость. [Patch/results/hashes](evidence/iteration-0070/README.md).
 
 **Актуальный следующий шаг: NCR-100 / NGR-0117B4D3**, batch оставшихся SetPoseMovement,ladder_down,stairs_down,stairs_up через сохранённый census и existing DATA runner. B3B1 implementation/selection DONE bounded, B3B2 original postlink publication BLOCKED известным B4B2/E0048 контрактом, не вся реконструкция. Не повторять этот отказ/готовый core audit. Full Training70–72 due, unchanged E0071 GUI blocker; lastfullattempt69/fullpass=null, cadence70/count6. Коммит до0070 `73d0489075d7622ea54ffac69713749b059cec13`, фактическая публикация определяется Git. Все прежние таблицы ниже исторические.
@@ -10,7 +14,7 @@
 
 **Текущий режим: архитектура P1–P9 и компонентная промежуточная приёмка**
 
-Пользователь изменил регламент после итерации0064. Авторитетная политика — [TESTING_POLICY](TESTING_POLICY.md), счётчик/пакет приёмки — [TESTING_STATE](TESTING_STATE.json). Административная правка политики не считается разработкой; последняя завершённая техническая итерация —0070/E0072. Игровые испытания не обязательны для каждого запуска. Старые game-first/PORT FIRST планы ниже сохраняют историю, но не управляют текущей очередью.
+Пользователь изменил регламент после итерации0064. Авторитетная политика — [TESTING_POLICY](TESTING_POLICY.md), счётчик/пакет приёмки — [TESTING_STATE](TESTING_STATE.json). Административная правка политики не считается разработкой; последняя завершённая техническая итерация —0071/E0073. Игровые испытания не обязательны для каждого запуска. Старые game-first/PORT FIRST планы ниже сохраняют историю, но не управляют текущей очередью.
 
 | Поле | Актуальное состояние |
 |---|---|

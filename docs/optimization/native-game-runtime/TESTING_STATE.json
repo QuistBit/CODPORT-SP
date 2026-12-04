@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 70,
+  "last_completed_development_iteration": 71,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 6,
+    "completed_iterations_since_anchor": 7,
     "next_full_training_window": [
       70,
       72
@@ -34,7 +34,8 @@
       "status": "BLOCKED",
       "reason": "E0071 unchanged GUI input before map; do not retry without fix/new evidence",
       "last_attempt": 69,
-      "blocks_independent_P1_to_P9": false
+      "blocks_independent_P1_to_P9": false,
+      "last_checked_iteration": 71
     }
   },
   "last_full_training_attempt": {
@@ -110,29 +111,38 @@
       }
     ],
     "last_research_result": {
-      "iteration": 65,
-      "experiment": "E0067",
-      "source_parent": "7e0712b11e14fa5d986287a627d8708891582074",
-      "evidence": "evidence/iteration-0065/README.md",
+      "id": "E0073-remaining-GetMoveDelta-DATA",
+      "iteration": 71,
+      "experiment": "E0073",
+      "source_parent": "6714b602ade341e1019ba37585be563a8ce63f4f",
+      "production_src_tree": "1f24b412b4365fd91b48bc26db9966e15ab1f69e",
+      "status": "BOUNDED_SOURCE_AND_DATA_ACCEPTED",
       "production_changed": false,
-      "integration_change_added": false
+      "integration_change_added": false,
+      "component_groups": 216,
+      "source_sites": 4,
+      "leaves": 9,
+      "evidence": "evidence/iteration-0071/README.md",
+      "VM_or_Session_execution": false,
+      "GAME_or_Actor_authority": false,
+      "performance_claim": false
     },
     "last_component_result": {
-      "id": "E0072-GAME-required-provider",
-      "iteration": 70,
-      "source_parent": "73d0489075d7622ea54ffac69713749b059cec13",
+      "id": "E0073-remaining-GetMoveDelta-DATA",
+      "iteration": 71,
+      "experiment": "E0073",
+      "source_parent": "6714b602ade341e1019ba37585be563a8ce63f4f",
       "production_src_tree": "1f24b412b4365fd91b48bc26db9966e15ab1f69e",
-      "status": "COMPONENT_AND_GENUINE_SELECTION_ACCEPTED_PENDING_POSTLINK",
-      "mechanism": "Exact-star captured GAME provider -> canonical VFS lease -> existing Session owned catalog publication",
-      "component_groups": 88,
-      "GAME_provider_selected_in_genuine_early_init": true,
-      "original_automatic_ATR_reads_observed": 0,
-      "genuine_postlink_blocker": "Existing E0048 animscripts/death:516 integer-tag randomfloat literal frontier; B4B2 original getter semantics remain unresolved",
-      "GAME_sha256": "1aa27983bdd9a170b733a2edf8753108055fc743f45ea053e08a06811b884d0d",
-      "evidence": "evidence/iteration-0070/README.md",
-      "production_changed": true,
-      "integration_change_added": true,
-      "shared_client_ABI_changed": false
+      "status": "BOUNDED_SOURCE_AND_DATA_ACCEPTED",
+      "production_changed": false,
+      "integration_change_added": false,
+      "component_groups": 216,
+      "source_sites": 4,
+      "leaves": 9,
+      "evidence": "evidence/iteration-0071/README.md",
+      "VM_or_Session_execution": false,
+      "GAME_or_Actor_authority": false,
+      "performance_claim": false
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -209,11 +219,17 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NCR-100 / NGR-0117B4D3 remaining batch",
-    "mechanism": "Remaining four dynamic GetMoveDelta producer/phase paths",
-    "next_step": "Use saved E0042/E0069 census and existing runner. Trace SetPoseMovement,ladder_down,stairs_down,stairs_up values/phases, then qualify actual original catalog/decoder/DATA in a single compatible batch. No global census or new P0. Keep unknown/out-of-range/undefined and alias/init limits; no Actor/traversal grant from DATA.",
-    "resume_evidence": "evidence/iteration-0067/README.md",
-    "blocked_followup": "B3B2 original postlink auto-ATR consumption blocked at existing E0048 integer-literal randomfloat516; reuse receipt. Do not weaken gate without original getter/coercion evidence.",
-    "verification": "Existing targeted plain/ASan DATA components; compile production only if changed. No unchanged GUI/full Training retry."
+    "id": "NCR-100 / NGR-0117B4C",
+    "mechanism": "Original magicbullet native handler contract",
+    "next_step": "Reuse E0039 seven-call stock metadata/retail table/hash and function0x20032090; inspect the matching original GAME body beyond known argc/weapon/vector entry checks. Recover full weapon/vector validation/order, trace/damage/event and owner/reentry behavior before a real implementation. Use installed dumpbin/available local disassembly witnesses; no new global call census or empty handler.",
+    "resume_evidence": "evidence/iteration-0037/original-native-boundary.md",
+    "do_not_repeat": [
+      "Completed GetMoveDelta source census and four remaining DATA qualification",
+      "E0048 integer literal audit/unchanged preflight",
+      "E0071 unchanged GUI blocker",
+      "Completed E0070/E0072 core/adapter tests without changed dependency"
+    ],
+    "verification": "Source/binary-bound original contract result, then adequate production component/compile checks if implementation is justified. Game only for a newly uncovered interaction.",
+    "preserved_blockers": "B3B2 remains at existing E0048/B4B2 integer/GetFloat frontier; full Training at unchanged E0071 input. Independent P1 continues."
   }
 }
