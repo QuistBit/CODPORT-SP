@@ -9,7 +9,7 @@ static int float_arithmetic_active(const GscRuntime *r) {
     return !strcmp(r->program->modules[module],r->program->float_arithmetic_module);
 }
 int gsc_runtime_select_module_float_arithmetic(GscRuntime *r) {
-    if(!r||r->started||r->advancing||r->executing_task||r->task_count||r->error[0]||r->float_arithmetic_enabled||
+    if(!r||r->started||r->advancing||r->executing_task||r->task_count||r->error[0]||r->float32_randomfloat_enabled||r->float_arithmetic_enabled||
        !r->program->float_arithmetic_selected||!float_arithmetic_profile_valid(&r->program->float_arithmetic_profile)||
        !r->dynamic_randomfloat_enabled||!r->randomfloat_enabled||!r->randomfloat.draw||
        r->entity_prepare_busy||r->entity_certificate_busy||r->entity_sequence_busy||r->entity_inheritance_busy||r->entity_field_busy||r->entity_method_busy)return 0;

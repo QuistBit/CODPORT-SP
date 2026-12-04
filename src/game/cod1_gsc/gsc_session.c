@@ -1,4 +1,5 @@
 #include "gsc_session.h"
+#include "gsc_float32_randomfloat.h"
 #include "gsc_session_clock_r50.h"
 #include "gsc_script_roots.h"
 #include "stance-profile.h"
@@ -142,6 +143,7 @@ struct GscSession { int actor_graph_query,actor_graph_check_busy;GscEntityRef ac
     GscSessionSpawnerArrayHost spawner_arrays;int spawner_arrays_enabled;
     GscSessionRandomIntHost randomint;int randomint_enabled;
     GscSessionRandomFloatHost randomfloat;int randomfloat_enabled;
+    int float32_randomfloat_enabled;GscModuleFloatArithmeticProfile float32_randomfloat_profile;
     GscSessionKeyBindingHost keybinding;int keybinding_enabled;
     int computed_randomint_enabled;
     int dynamic_randomint_enabled;
@@ -921,16 +923,19 @@ static int session_randomint_draw(void *user,int now,GscRandomIntRequest *query,
 }
 static int session_randomfloat_draw(void *user,int now,GscRandomFloatRequest *query,
     char *error,size_t size) {
-    GscSession *s=user;GscRandomFloatRequest before,copy;uint64_t id;int accepted,dynamic;
+    GscSession *s=user;GscRandomFloatRequest before,copy;uint64_t id;int accepted,dynamic,typed;GscModuleFloatArithmeticProfile profile;
     if(!s || !query || !s->busy || s->abort_requested || s->view.error[0] ||
        !s->randomfloat_enabled || s->view.state!=GSC_SESSION_RUNNING ||
        !s->view.session_id || s->view.logical_ms!=now || now<0 || !s->randomfloat.draw)
         return session_reject(error,size,"randomfloat outside current running session");
     before=*query;copy=before;id=s->view.session_id;dynamic=s->dynamic_randomfloat_enabled;
+    typed=s->float32_randomfloat_enabled;profile=s->float32_randomfloat_profile;
+    if(typed&&!gsc_float32_randomfloat_profile_valid(&profile))return session_reject(error,size,"invalid typed float32 randomfloat Session profile");
     if(!randomfloat_request_valid(&before))return session_reject(error,size,"invalid randomfloat draw request");
     accepted=s->randomfloat.draw(s->randomfloat.user,id,now,&copy,error,size);
     if(s->abort_requested || s->view.error[0] || s->view.state!=GSC_SESSION_RUNNING ||
-       s->view.session_id!=id || s->view.logical_ms!=now || !s->randomfloat_enabled||s->dynamic_randomfloat_enabled!=dynamic)
+       s->view.session_id!=id || s->view.logical_ms!=now || !s->randomfloat_enabled||s->dynamic_randomfloat_enabled!=dynamic||
+       s->float32_randomfloat_enabled!=typed||(typed&&(s->float32_randomfloat_profile.precision_bits!=profile.precision_bits||s->float32_randomfloat_profile.rounding!=profile.rounding)))
         return session_reject(error,size,"randomfloat callback cancelled or changed session");
     if(accepted!=1)return 0;
     if(!randomfloat_reply_valid(&before,&copy))return session_reject(error,size,"randomfloat callback changed intent or returned invalid draw");
@@ -1581,6 +1586,7 @@ static int session_after_vm(GscSession*,int,char*,size_t);
 #include "gsc_session_turret_spawn.inc"
 #include "gsc_session_bullet_trace.inc"
 #include "gsc_session_model_part.inc"
+#include "gsc_session_float32_randomfloat.inc"
 #include "gsc_session_r232_random_range.inc"
 #include "gsc_session_r232_source_float.inc"
 #include "gsc_session_r232_quoted_strings.inc"
@@ -2205,6 +2211,7 @@ int gsc_session_prepare_runtime(GscSession *s,uint64_t id,char *err,size_t cap){
            !session_animation_resources_current(s))
             return session_failed(s,"R211 animation namespace runtime selection failed",err,cap);
     }
+    if(s->float32_randomfloat_enabled&&!gsc_runtime_select_float32_randomfloat(s->runtime,&s->float32_randomfloat_profile))return session_failed(s,"typed float32 randomfloat Runtime profile refused",err,cap);
     if(s->random_range_enabled&&(!session_animation_resources_current(s)||!gsc_runtime_select_r232_randomfloat_range(s->runtime)||!session_animation_resources_current(s)))return session_failed(s,"randomFloatRange runtime selection failed",err,cap);
     if(s->map_source_float_enabled&&!gsc_runtime_select_map_source_float(s->runtime))return session_failed(s,"map arithmetic runtime selection failed",err,cap);
     if(s->r232_source_float_enabled&&(!session_animation_resources_current(s)||!gsc_runtime_select_r232_source_float_arithmetic(s->runtime)||!session_animation_resources_current(s)))return session_failed(s,"init/look arithmetic runtime selection failed",err,cap);

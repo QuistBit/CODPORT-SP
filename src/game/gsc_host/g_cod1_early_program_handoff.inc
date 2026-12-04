@@ -23,7 +23,8 @@ static const unsigned gscEarlyKeys[]={
  C1CP47_F_NATIVE_THREADS,
  C1CP47_F_PLACED_INIT,
  C1CP47_F_PLACED_STATE,
- C1CP47_F_PLACED_COHORT
+ C1CP47_F_PLACED_COHORT,
+ C1CP47_K_FLOAT32_RANDOMFLOAT
 };
 static struct {
  uint64_t epoch,receipt,id;void*user;int(*current)(void*,uint64_t,uint64_t);
@@ -45,8 +46,10 @@ static int GscTestEarlyCurrent(void){
  if(!GscTestEarlyOwner())return 0;
  gscTestEarlyProgram.busy=1;
  for(i=0;i<sizeof(gscEarlyKeys)/sizeof(gscEarlyKeys[0]);i++){
+  if(gscEarlyKeys[i]==C1CP47_K_FLOAT32_RANDOMFLOAT&&!GscTestEarlyOwner()){ok=0;break;}
   memset(value,0,sizeof(value));GscConfigString47(gscEarlyKeys[i],value,sizeof(value));
-  if(!memchr(value,0,sizeof(value))||strcmp(value,gscTestEarlyProgram.values[i])||!GscTestEarlyOwner()){ok=0;break;}
+  if(!memchr(value,0,sizeof(value))||strcmp(value,gscTestEarlyProgram.values[i])||
+     (gscEarlyKeys[i]==C1CP47_K_FLOAT32_RANDOMFLOAT&&C1CP47_Float32RandomFloatValue(value)<0)||!GscTestEarlyOwner()){ok=0;break;}
  }
  if(!ok)gscTestEarlyProgram.cancelled=1;
  gscTestEarlyProgram.busy=0;return ok;
@@ -56,8 +59,12 @@ static int GscTestEarlyCapture(void){
  if(!GscTestEarlyOwner()||gscTestEarlyProgram.busy)return 0;
  gscTestEarlyProgram.busy=1;
  for(i=0;i<sizeof(gscEarlyKeys)/sizeof(gscEarlyKeys[0]);i++){
+  if(gscEarlyKeys[i]==C1CP47_K_FLOAT32_RANDOMFLOAT&&!GscTestEarlyOwner()){
+   gscTestEarlyProgram.cancelled=1;gscTestEarlyProgram.busy=0;return 0;
+  }
   GscConfigString47(gscEarlyKeys[i],gscTestEarlyProgram.values[i],sizeof(gscTestEarlyProgram.values[i]));
-  if(!memchr(gscTestEarlyProgram.values[i],0,sizeof(gscTestEarlyProgram.values[i]))||!GscTestEarlyOwner()){
+  if(!memchr(gscTestEarlyProgram.values[i],0,sizeof(gscTestEarlyProgram.values[i]))||
+     (gscEarlyKeys[i]==C1CP47_K_FLOAT32_RANDOMFLOAT&&C1CP47_Float32RandomFloatValue(gscTestEarlyProgram.values[i])<0)||!GscTestEarlyOwner()){
    gscTestEarlyProgram.cancelled=1;gscTestEarlyProgram.busy=0;return 0;
   }
  }

@@ -1,10 +1,10 @@
 int gsc_program_select_r232_randomfloat_range(GscProgram *g) {
-    if(!g||g->invalid||g->linked||g->module_count||!g->turret_animations_selected||g->random_range_selected)return 0;
+    if(!g||g->invalid||g->linked||g->module_count||g->float32_randomfloat_selected||!g->turret_animations_selected||g->random_range_selected)return 0;
     g->random_range_selected=1;return 1;
 }
 int gsc_runtime_select_r232_randomfloat_range(GscRuntime *r) {
     if(!animation_namespace_quiescent(r)||!r->program->random_range_selected||!r->turret_animations_enabled||
-       !r->randomfloat_enabled||!r->dynamic_randomfloat_enabled||!r->randomfloat.draw||r->random_range_enabled||
+       !r->randomfloat_enabled||!r->dynamic_randomfloat_enabled||!r->randomfloat.draw||r->float32_randomfloat_enabled||r->random_range_enabled||
        !animation_namespace_scope(r)||!anim_data_current(r,NULL))return 0;
     r->random_range_enabled=1;return 1;
 }

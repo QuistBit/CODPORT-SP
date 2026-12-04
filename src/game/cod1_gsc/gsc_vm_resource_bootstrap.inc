@@ -4,7 +4,7 @@ uint64_t gsc_runtime_program_identity(const GscRuntime *r) {
     return r&&r->program&&r->program->linked?r->program->function_program_token:0;
 }
 int gsc_runtime_resource_bootstrap_available(const GscRuntime *r) {
-    return r&&!r->bsp_construction_only&&!r->r243_time_root_teardown&&!r->started&&!r->advancing&&!r->executing_task&&!r->task_count&&!r->entity_sequence_busy&&
+    return r&&float32_randomfloat_matches(r)&&!r->bsp_construction_only&&!r->r243_time_root_teardown&&!r->started&&!r->advancing&&!r->executing_task&&!r->task_count&&!r->entity_sequence_busy&&
         !r->entity_entry_depth&&!r->entity_prepare_busy&&!r->entity_certificate_busy&&!r->entity_inheritance_busy&&
         !r->entity_field_busy&&!r->entity_method_busy&&!r->error[0]&&r->fog&&
         r->state_enabled&&r->arrays_enabled&&r->results_enabled&&r->lifetime_enabled&&

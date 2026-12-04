@@ -64,6 +64,7 @@
 #include "../g_cod1_player_lifetime.h"
 #include "../bg_cod1_direct_fog.h"
 #include "../cod1_gsc/gsc_session.h"
+#include "../cod1_gsc/gsc_float32_randomfloat.h"
 #include "g_cod1_vm_profile53.h"
 #include "../g_cod1_node_host.h"
 #include "../g_cod1_vehicle_nodes.h"
@@ -139,6 +140,11 @@ static int GscCampaignNativeLive47(void){
 }
 static int GscConfigInteger47(unsigned key){
  if(key<C1CP47_F_COUNT)return G_Cod1GscFeature47((c1cp47Feature)key);
+ if(key==C1CP47_K_FLOAT32_RANDOMFLOAT){
+  char value[MAX_CVAR_VALUE_STRING];memset(value,0,sizeof(value));
+  GscConfigString47(key,value,sizeof(value));
+  return memchr(value,0,sizeof(value))?C1CP47_Float32RandomFloatValue(value):-1;
+ }
  return key==C1CP47_K_SAVE?trap_Cvar_VariableIntegerValue("savegame_loading"):0;
 }
 
@@ -1079,6 +1085,55 @@ static void GscTestCheckCompleted( void ) {
     }
 }
 #include "g_cod1_early_program_handoff.inc"
+/* This explicit WIP policy is selected once on an idle Session. It does not
+ * assert the original ENGINE's ambient FP policy or upgrade a running VM. */
+typedef struct {
+ unsigned char early[sizeof(gscTestEarlyProgram)];GscSession*session;uint64_t epoch,id;
+ int mode,preparing,spawning,restarted,now,count,gametype;
+} GscFloat32SelectionSeal;
+static int GscTestFloat32RandomFloatScope(const GscFloat32SelectionSeal *seal){
+ return gscTestBusy&&seal->session&&seal->epoch==G_Cod1EntityMapEpoch()&&
+  seal->id==gscTestId&&seal->session==gscTestSession&&seal->mode==gscTestEntityMode&&
+  seal->preparing==gscTestPreparingEarly&&seal->spawning==level.spawning&&seal->restarted==level.restarted&&
+  seal->now==level.time&&seal->count==level.num_entities&&seal->gametype==g_gametype.integer&&!gscTestStopRequested&&
+  !memcmp(seal->early,&gscTestEarlyProgram,sizeof(seal->early));
+}
+static int GscTestFloat32RandomFloatRead(const GscFloat32SelectionSeal *seal,char value[MAX_CVAR_VALUE_STRING]){
+ unsigned i;
+ if(!GscTestFloat32RandomFloatScope(seal)||
+    (seal->preparing&&(!GscTestEarlyCurrent()||!GscTestFloat32RandomFloatScope(seal))))return 0;
+ memset(value,0,MAX_CVAR_VALUE_STRING);
+ GscConfigString47(C1CP47_K_FLOAT32_RANDOMFLOAT,value,MAX_CVAR_VALUE_STRING);
+ if(!GscTestFloat32RandomFloatScope(seal)||!memchr(value,0,MAX_CVAR_VALUE_STRING)||
+    C1CP47_Float32RandomFloatValue(value)<0)return 0;
+ if(seal->preparing){
+  for(i=0;i<sizeof(gscEarlyKeys)/sizeof(gscEarlyKeys[0]);i++)
+   if(gscEarlyKeys[i]==C1CP47_K_FLOAT32_RANDOMFLOAT)return !strcmp(value,gscTestEarlyProgram.values[i]);
+  return 0;
+ }
+ return 1;
+}
+static int GscTestSelectFloat32RandomFloat(char *error,size_t capacity){
+ GscFloat32SelectionSeal seal;char before[MAX_CVAR_VALUE_STRING],after[MAX_CVAR_VALUE_STRING];
+ const GscModuleFloatArithmeticProfile profile={53,GSC_FLOAT_ROUND_NEAREST};int selected,accepted;
+ memcpy(seal.early,&gscTestEarlyProgram,sizeof(seal.early));seal.session=gscTestSession;seal.id=gscTestId;
+ seal.epoch=G_Cod1EntityMapEpoch();seal.mode=gscTestEntityMode;seal.preparing=gscTestPreparingEarly;
+ seal.spawning=level.spawning;seal.restarted=level.restarted;seal.gametype=g_gametype.integer;
+ seal.now=level.time;seal.count=level.num_entities;
+ if(!GscTestFloat32RandomFloatRead(&seal,before)||!GscTestFloat32RandomFloatRead(&seal,after)||strcmp(before,after))goto retired;
+ selected=C1CP47_Float32RandomFloatValue(before);
+ if(!selected)return 1;
+ if(!GscTestFloat32RandomFloatScope(&seal)||
+    (seal.preparing&&(!GscTestEarlyCurrent()||!GscTestFloat32RandomFloatScope(&seal))))goto retired;
+ /* Existing map/R232 selections make this call refuse; never fall back. */
+ accepted=gsc_session_select_float32_randomfloat(seal.session,&profile,error,capacity);
+ if(!GscTestFloat32RandomFloatScope(&seal)||
+    (seal.preparing&&(!GscTestEarlyCurrent()||!GscTestFloat32RandomFloatScope(&seal)))||
+    !GscTestFloat32RandomFloatRead(&seal,after)||strcmp(before,after))goto retired;
+ return accepted==1;
+retired:
+ GscTestError(error,capacity,"float32 randomfloat configuration is invalid or retired");return 0;
+}
 int G_Cod1GscTestConstructBspActor(const void *owner,void *result,char*error,size_t size){int ok;
  if(!owner||!result||!gscTestSession||!level.spawning||!gscTestEarlyProgram.prepared||
     gscTestEarlyProgram.consumed||!GscTestEarlyCurrent()||!GscTestEnter())return 0;
@@ -1273,6 +1328,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
     trap_Cvar_Register(NULL,"g_cod1NativeAnimTree","0",0);
     trap_Cvar_Register(NULL,"g_cod1NativeDObj","0",0);
     trap_Cvar_Register(NULL,"g_cod1GscClientStartup","0",0);
+    trap_Cvar_Register(NULL,"g_cod1GscFloat32RandomFloat","0",0);
     /* Compiled only into the opt-in DLL. Also identifies disabled baseline
      * runs, without reading GSC or changing fog in that mode. */
     G_Printf("[GSC R216] build=R216 grenade pickup checkpoint enabled=%d (selected test, not full mission GSC)\n",
@@ -1827,6 +1883,10 @@ static void GscTestInitPhase( int levelTime,int early ) {
         if(strlen(gscTestEarlyProgram.values[15])>=sizeof(roots.mapname)){GscTestDrop();GscTestLeave();return;}
         strcpy(roots.mapname,gscTestEarlyProgram.values[15]);
         if(!gsc_session_select_script_roots(gscTestSession,&roots,error,sizeof(error))){G_Printf("[GSC R78] global/map program selection failed: %s\n",error);GscTestDrop();GscTestLeave();return;}
+    }
+    if(!GscTestSelectFloat32RandomFloat(error,sizeof(error))){
+        G_Printf("[GSC float32] explicit randomfloat selection refused: %s\n",error);
+        GscTestDrop();GscTestLeave();return;
     }
     if (!gsc_session_prepare_program(gscTestSession, path, 1, &gscTestId, error, sizeof(error))) {
         G_Printf("[GSC R77] load/preflight failed: %s\n", error);

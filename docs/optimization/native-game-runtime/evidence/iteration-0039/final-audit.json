@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "experiment": "E0041",
+  "iteration": "0039",
+  "status": "passed",
+  "audit_kind": "Independent source review plus root-executed frozen metadata readback; no rerun",
+  "reader": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0039\\independent_audit.py",
+    "bytes": 16410,
+    "sha256": "0831a32a7b4ce76cdce4ed1ea2b8ebeb119f037eba75f5d7a3bff0ef122daf4d"
+  },
+  "readback": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0039\\independent-final-readback.json",
+    "bytes": 10090,
+    "sha256": "5352c12e616bb241116c0d3b9eb47fcb7e5786b61b5837bf956eb3d0b66c8de2"
+  },
+  "decision": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0039\\decision.json",
+    "bytes": 3449,
+    "sha256": "37fa02864675f2b1ffeaffcf432f4aed7dcbb097b682a55ff4974f4137e135ac"
+  },
+  "validation": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0039\\validation-summary.json",
+    "bytes": 1411,
+    "sha256": "669b7cdc93423d30c3b67ef0bcfb013182ff295722ed029a89c516292c21ef2b"
+  },
+  "metadata_finalizer": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0039\\finalize_independent_audit.py",
+    "bytes": 7525,
+    "sha256": "b597aaac9b95f7a1b9f264157f43e4cdbca55770c2fdeb017abdb126b0f3c1f9"
+  },
+  "source": {
+    "parent": "190feaacb6a189995d6807be0eeffc5e067adc91",
+    "control_src_tree": "5bb7b8dfe6028421ce9cb716b87eb7c968baf131",
+    "production_src_tree": "73dc8ae6befdfcec9b1cdab81f223295b60dd173",
+    "changed_GAME_paths": 18,
+    "all_candidate_sources_unchanged_since_independent_prebuild_review": true,
+    "client_renderer_Pathfinder_shared_Value_and_existing_GSC_headers_unchanged": true,
+    "actual_kernel_and_GAME_shared_RNG_host_bodies_unchanged": true
+  },
+  "verified_counts": {
+    "component_builds": 4,
+    "component_compiler_TUs": 16,
+    "component_links": 4,
+    "main_executions": 208,
+    "MAX_rows": 12,
+    "domain_rows": 24,
+    "Program_contract_checks": 22,
+    "default_comparisons": 32,
+    "diagnostic_commits": 160,
+    "typed_refusals": 226,
+    "exact_generated_input_restores": 16,
+    "native_CLI_exit2": 4,
+    "existing_regression_suites": 4,
+    "existing_regression_rounds": 2,
+    "existing_regression_runs": 10,
+    "full_GAME_TUs": 60,
+    "full_GAME_compile_contexts": [
+      54,
+      5,
+      1
+    ],
+    "four_production_modules": 4,
+    "bounded_ENGINE_children": 2,
+    "index": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0039\\packed\\raw-index.json",
+      "bytes": 332572,
+      "sha256": "c88b43879198e62fc05ab40cca9de60674540d60334d4e5b2dd38b3ba7631c5d"
+    },
+    "raw_files": 520,
+    "raw_bytes": 8277187,
+    "chunks": 532,
+    "containers": 3,
+    "opaque_files": 423,
+    "all_container_records_used_once": true,
+    "physical_raw_bytes_equal": true,
+    "commercial_or_copied_source_payloads_retained": false
+  },
+  "observed_ENGINE_boundary": {
+    "map": "training",
+    "optin0": {
+      "native": "randomfloat",
+      "line": 350
+    },
+    "optin1": {
+      "native": "GetMoveDelta",
+      "line": 752
+    },
+    "same_Game_and_ENGINE": true,
+    "source_qualified_next": "Existing move_delta_selected descriptor + current animation namespace/resource-provider admission; handler is implemented. Owning stock module/function is not reported by this log.",
+    "native_execution_or_GAME_draw_inference": false
+  },
+  "six_current_documents": [
+    {
+      "file": "docs/optimization/native-game-runtime/STATE.md",
+      "link": "docs/optimization/native-game-runtime/STATE.md",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\STATE.md",
+      "bytes": 79700,
+      "sha256": "77dd5c0d0598590e4d3bfad370f9bf6ae7efc38d6143fe41cf7212e5d0822864"
+    },
+    {
+      "file": "docs/optimization/native-game-runtime/TASKS.md",
+      "link": "docs/optimization/native-game-runtime/TASKS.md",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\TASKS.md",
+      "bytes": 32334,
+      "sha256": "af9539da629a87a2d32426319273281859c905be674a2080beffe1bdda4bd78b"
+    },
+    {
+      "file": "docs/optimization/native-game-runtime/EXPERIMENTS.md",
+      "link": "docs/optimization/native-game-runtime/EXPERIMENTS.md",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+      "bytes": 190669,
+      "sha256": "dc5ea4eba783f5404e64ebc2491f1bb12add0ec356729ed489143af239fb817d"
+    },
+    {
+      "file": "docs/optimization/native-game-runtime/BENCHMARKS.md",
+      "link": "docs/optimization/native-game-runtime/BENCHMARKS.md",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+      "bytes": 222291,
+      "sha256": "e2955dc0f283e04a86813ae4f5cf800fa9baa34f7befa838ff18e3549516555a"
+    },
+    {
+      "file": "docs/optimization/native-game-runtime/HANDOFF.md",
+      "link": "docs/optimization/native-game-runtime/HANDOFF.md",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\HANDOFF.md",
+      "bytes": 134457,
+      "sha256": "7f2d17992a4bd267ae579988dd3a62746f06f6537f412c9a4deb942133a57ee5"
+    },
+    {
+      "file": "docs/optimization/NATIVE_GAME_RUNTIME.md",
+      "link": "docs/optimization/NATIVE_GAME_RUNTIME.md",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+      "bytes": 80088,
+      "sha256": "1a55086ccede7949399024eaed026329a19559a8414d66ad1bb2f63b004d147a"
+    }
+  ],
+  "postcollection_invocation_note": {
+    "reported_by_root": true,
+    "stage": "first metadata reader CLI",
+    "unsupported_option": "--output",
+    "exit_code": 2,
+    "before_metadata_or_native_work": true,
+    "accepted_readback": "Subsequent exact --go invocation passed; frozen source unchanged."
+  },
+  "limitations": [
+    "Conditional supplied float32 payload projection only; not original ENGINE GetFloat/AddFloat conversion or ambient FP policy.",
+    "No claim of all float32 values/all RNG seeds or full FP-state equivalence.",
+    "Runtime component callbacks/160 commits are diagnostic; actual GAME owner primitive and live GscTestRandomFloatSame not executed here.",
+    "NaN/Inf domain rows refuse upstream at finite native-query transport.",
+    "Reverse positive Session resource co-order authority remains source-only.",
+    "No startup/graph/campaign/full server tick/speed acceptance; cadence remains50ms/20Hz.",
+    "SDK/header generation identities are verified from actual compile receipts; implicit CRT libraries are not individually byte-pinned.",
+    "Existing static RAW ENGINE logs stay private/hash-only; no original asset payload restored/published."
+  ],
+  "next_tasks": [
+    "NGR-0117B4D: narrow existing R129 GetMoveDelta general namespace/current-resource admission and actual campaign leaf consumers.",
+    "NGR-0117B4B4: public actual GAME RNG-owner interleaving/no-reseed/late-failure primitive proof; keep distinct from live host authority."
+  ]
+}

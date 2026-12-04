@@ -7,7 +7,8 @@
 #include <string.h>
 typedef enum {
  C1CP47_K_ROOT=C1CP47_F_COUNT,
- C1CP47_K_MAP,C1CP47_K_SAVE,C1CP47_K_DEVELOPER,C1CP47_K_COUNT
+ C1CP47_K_MAP,C1CP47_K_SAVE,C1CP47_K_DEVELOPER,
+ C1CP47_K_FLOAT32_RANDOMFLOAT,C1CP47_K_COUNT
 } c1cp47Key;
 static inline const char *C1CP47_KeyName(unsigned key){
  if(key<C1CP47_F_COUNT)return C1CP47_FeatureName((c1cp47Feature)key);
@@ -16,8 +17,14 @@ static inline const char *C1CP47_KeyName(unsigned key){
  case C1CP47_K_MAP:return "mapname";
  case C1CP47_K_SAVE:return "savegame_loading";
  case C1CP47_K_DEVELOPER:return "developer_script";
+ case C1CP47_K_FLOAT32_RANDOMFLOAT:return "g_cod1GscFloat32RandomFloat";
  default:return NULL;
  }
+}
+/* The opt-in is a canonical raw 0/1 setting, never an integer-coercion grant. */
+static inline int C1CP47_Float32RandomFloatValue(const char *text){
+ if(!text||(text[0]!='0'&&text[0]!='1')||text[1])return -1;
+ return text[0]-'0';
 }
 static inline void C1CP47_ReadLegacyString(unsigned key,char *out,int cap,void(*read)(const char*,char*,int)){
  const char *name=C1CP47_KeyName(key);

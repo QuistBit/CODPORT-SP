@@ -16,7 +16,7 @@ static int session_root_map_start_current(void*u){SessionRootMapLease*l=u;GscSes
 int gsc_session_select_map_source_float(GscSession*s,char*error,size_t cap){
  if((cap&&!error)||session_animation_namespace_private(s,error,cap))return 0;
  if(!session_enter(s,error,cap))return 0;
- if(s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||!s->root_map_enabled||!s->root_map.receipt||!s->root_map.current||s->actor_bootstrap_enabled||s->map_source_float_enabled||s->r232_source_float_enabled||s->random_range_enabled||!s->execution_extensions||!s->dynamic_randomfloat_enabled||!s->randomfloat_enabled||!s->randomfloat.draw)
+ if(s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||!s->root_map_enabled||!s->root_map.receipt||!s->root_map.current||s->actor_bootstrap_enabled||s->float32_randomfloat_enabled||s->map_source_float_enabled||s->r232_source_float_enabled||s->random_range_enabled||!s->execution_extensions||!s->dynamic_randomfloat_enabled||!s->randomfloat_enabled||!s->randomfloat.draw)
   return session_leave_rejected(s,"map arithmetic requires idle map-certified Session and shared RNG",error,cap);
  s->map_source_float_enabled=1;s->busy=0;return 1;
 }

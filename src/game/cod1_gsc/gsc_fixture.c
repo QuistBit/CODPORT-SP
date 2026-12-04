@@ -1,4 +1,5 @@
 #include "gsc_fixture.h"
+#include "gsc_float32_randomfloat.h"
 #include "gsc_native_imports.h"
 #include "stance-profile.h"
 #include "actor-float-profile.h"
@@ -207,6 +208,7 @@ struct GscProgram { int r243s_requested;R243SProgramDescriptor r243s_descriptor;
                     int dynamic_randomint_syntax, dynamic_randomint_mode;
                     int numeric_randomint_syntax, numeric_randomint_mode;
                     int dynamic_randomfloat_syntax, dynamic_randomfloat_mode;
+                    int float32_randomfloat_selected;GscModuleFloatArithmeticProfile float32_randomfloat_profile;
                     int float_arithmetic_selected,timed_arithmetic_selected,frame_cadence_selected,r237_frame_buckets_selected; char float_arithmetic_module[MAX_MODULE_PATH];
                     GscModuleFloatArithmeticProfile float_arithmetic_profile; };
 
@@ -409,6 +411,7 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; uint
                     GscSpawnerArrayHost spawner_arrays; int spawner_arrays_enabled;
                     GscRandomIntHost randomint; int randomint_enabled, computed_randomint_enabled, dynamic_randomint_enabled, numeric_randomint_enabled; uint64_t next_randomint_operation;
                     GscRandomFloatHost randomfloat; int randomfloat_enabled, dynamic_randomfloat_enabled; uint64_t next_randomfloat_operation;
+                    int float32_randomfloat_enabled;GscModuleFloatArithmeticProfile float32_randomfloat_profile;
                     GscKeyBindingHost keybinding; int keybinding_enabled, keybinding_busy; uint64_t next_keybinding_operation;
                     uint64_t array_token;
                     int structs_enabled,training_tower_bootstrap_waited; uint32_t struct_count;
@@ -760,6 +763,18 @@ static int weapon_model_descriptor(const GscProgram *g,const char *name) { retur
 static int animation_length_descriptor(const GscProgram *g,const char *name) { return g->animation_length_selected&&callable_name_equal(g,name,"getanimlength"); }
 static int native_query_descriptor(const GscProgram *,const char *);
 static int float_arithmetic_literal_bits(const GscProgram *,int,uint32_t *);
+/* Only an already parsed float payload gains this separately selected lane.
+ * Integer-tag literals retain the exact GetFloat conversion contract. */
+static int float32_randomfloat_literal_bits(const GscProgram *g,int index,uint32_t *bits) {
+ const Expr *e;int negative=0;
+ if(!g||!g->float32_randomfloat_selected||index<0||index>=g->expr_count||!bits)return 0;
+ e=g->expr+index;if(e->kind==E_UNARY&&e->op=='-'){
+  if(e->a<0||e->a>=g->expr_count)return 0;negative=1;e=g->expr+e->a;
+ }
+ if(e->kind!=E_NUMBER||e->integer!=0)return 0;
+ memcpy(bits,&e->number,sizeof(*bits));if(negative)*bits^=UINT32_C(0x80000000);
+ return float_arithmetic_bound_valid(*bits);
+}
 #include "gsc_dynamic_randomfloat_descriptor.inc"
 #include "gsc_r232_random_range_payload.inc"
 #include "gsc_r232_source_float_payload.inc"
@@ -2735,9 +2750,17 @@ static int valid_module_path(const char *path) {
     return component;
 }
 
+int gsc_program_select_float32_randomfloat(GscProgram *g,const GscModuleFloatArithmeticProfile *input) {
+ GscModuleFloatArithmeticProfile copy;
+ if(!g||!input||g->invalid||g->linked||g->module_count||!g->dynamic_randomfloat_syntax||
+    g->float32_randomfloat_selected||g->float_arithmetic_selected||g->random_range_selected||
+    Cod1ModelStringOverlap(input,sizeof(*input),g,sizeof(*g)))return 0;
+ copy=*input;if(!gsc_float32_randomfloat_profile_valid(&copy))return 0;
+ g->float32_randomfloat_profile=copy;g->float32_randomfloat_selected=1;return 1;
+}
 int gsc_program_select_module_float_arithmetic(GscProgram *g,const char *module,const GscModuleFloatArithmeticProfile *input) {
     GscModuleFloatArithmeticProfile profile;char canonical[MAX_MODULE_PATH];
-    if(!g||!module||!input||g->invalid||g->linked||g->float_arithmetic_selected||!g->dynamic_randomfloat_syntax||
+    if(!g||!module||!input||g->invalid||g->linked||g->float32_randomfloat_selected||g->float_arithmetic_selected||!g->dynamic_randomfloat_syntax||
        !gsc_module_identity_canonical(module,canonical,sizeof(canonical))||!valid_module_path(canonical)||find_module(g,canonical)>=0||
        Cod1ModelStringOverlap(input,sizeof(*input),g,sizeof(*g))||Cod1ModelStringOverlap(module,strlen(module)+1,g,sizeof(*g)))return 0;
     profile=*input;if(!float_arithmetic_profile_valid(&profile))return 0;
@@ -4846,6 +4869,7 @@ static int loop_fx_call(GscRuntime *,const Value *,int,int,Value *);
 #include "gsc_vm_spawner_arrays.inc"
 #include "gsc_randomint_payload.inc"
 #include "gsc_vm_randomint.inc"
+#include "gsc_vm_float32_randomfloat.inc"
 #include "gsc_vm_randomfloat.inc"
 #include "gsc_vm_keybinding.inc"
 #include "gsc_vm_entity_number.inc"
@@ -7192,6 +7216,7 @@ void gsc_runtime_free(GscRuntime *runtime) {
     GSC_RUNTIME_FREE(runtime);
 }
 static int runtime_start_capabilities(GscRuntime *r) {
+ if(!float32_randomfloat_matches(r))return rfail(r,0,"typed float32 randomfloat requires matching explicit Runtime profile");
  if(r->program->move_delta_selected&&!r->move_delta_enabled)return rfail(r,0,"selected GetMoveDelta requires typed current resource host");
     if(r->program->namespace_start_origin_selected&&!r->namespace_start_origin_enabled)return rfail(r,0,"selected namespace start-origin query requires typed host capability");
     if(r->program->actor_float_selected&&(!r->actor_float_enabled||r->actor_float_mask!=r->program->actor_float_selected||!r->results_enabled))return rfail(r,0,"selected actor float query requires matching typed Results host");

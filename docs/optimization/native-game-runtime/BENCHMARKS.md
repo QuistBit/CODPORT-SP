@@ -1198,3 +1198,16 @@ Unchanged source 5bb7, 2 direct-include builds/2 TUs/2 links и 6 inspect/smoke/
 Это single functional runs, охватывающие private map/binding, exhaustive pointwise checks/callbacks/FP environment и cleanup. Пер-call CPU, native-handler cost, speed ratio или полный SV тик из них не вычисляются. Каждый full покрывает 16 payloads × 32768 draws × 12 explicit PC/RC; Это 16 declared bounds и все 15-bit draws, не все float32 значения/32-bit RNG seeds. FP sticky flags 0/32 сохранены, полной FP-state/ambient-game-policy equivalence нет. Protocol 202 typed / 4 restores / 2 CLI / 2 missing-DLL и cleanup 6 distinct copies — отдельные проверки. Нового four-module build/archive нет; применима verified E0038 source/build reference. [Протокол](evidence/iteration-0038/acceptance.md) · [Validation](evidence/iteration-0038/validation-summary.json)
 
 `ACCEPTED_CONDITIONAL_RETAIL_RANDOMFLOAT_PROJECTION`; collector/independent readback PASS, 76 raw files / 2108280 restored bytes в одном container и 9 opaque hash-only artifacts. Это retention/provenance, не новая performance серия. [Решение](evidence/iteration-0038/decision.json) · [Сверка](evidence/iteration-0038/independent-final-readback.json)
+
+## E0041 — functional bookkeeping, без performance hypothesis
+
+Четыре compiler-linked components, 208 main/12 MAX/24 DOMAIN и88 distinct candidate main cases; четыре native functional children. Цикл измерений A/B не проводился. Plain /GL-LTCG и ASan/no-LTO отличаются несколькими flags; разность времени не является изолированным SAN overhead или production speed gain. Whole-child initialization/compile-script/check/cleanup costs не равны native randomfloat или full GAME tick.
+
+| Source/config | CPU s | Wall s | Peak WS B | Peak pagefile B |
+|---|---:|---:|---:|---:|
+| control/plain | 0.046875 | 0.08868489996530116 | 6709248 | 4947968 |
+| control/ASan | 0.109375 | 0.14567060000263155 | 36864000 | 362582016 |
+| candidate/plain | 0.09375 | 0.12501680001150817 | 6918144 | 4943872 |
+| candidate/ASan | 0.203125 | 0.2723246000241488 | 78684160 | 566874112 |
+
+[Команды/бинарные identities и CPU](evidence/iteration-0039/component-summary.json). Original DLL не запускалась, commercial payload не требовался.

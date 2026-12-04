@@ -6,16 +6,34 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `38d8fe1ddc901a968627181718227486d842cf8d` |
-| Итерация | `0038`, E0040 conditional original scalar projection proof завершён |
-| Этап | P0/P1/P6, original native arithmetic при declared typed callbacks и FP profiles |
-| Текущая подзадача | E0040 / B4B1 DONE conditional; B4B IN_PROGRESS, B4B2 scoped BLOCKED, B4B3 TODO |
-| Сделано | 2 builds/6 successful children; 12585984 original scalar invocations, 4 actual API handoffs, pointwise numeric/LCG/FP-control proof |
-| Незавершённое | Original ENGINE getter/AddFloat/ambient FP, minimal typed VM/Session capability, magicbullet и warm/full GAME остаются открыты |
-| Производственное состояние | Src-tree 5bb7b8df неизменён; verified E0038 four-module build/archive reference, нового build/archive нет |
+| Последний принятый коммит до итерации | `190feaacb6a189995d6807be0eeffc5e067adc91` |
+| Итерация | `0039`, E0041 explicit typed-float32 VM/Session capability |
+| Этап | P0/P1/P6, отдельная server-only scalar capability и регрессии |
+| Текущая подзадача | E0041 / B4B3 DONE bounded; B4B/B4 IN_PROGRESS |
+| Сделано | 4 builds/4 children;208 main/12 MAX/24 DOMAIN/22 Program groups, actual legacy/stack Runtime и Session |
+| Незавершённое | Original ENGINE getter/ambient FP, live GAME native host, magicbullet, warm/full GAME |
+| Производственное состояние | Src-tree 73dc8ae6; отдельные selectors и default0 GAME opt-in; финальные build/ENGINE границы ниже |
+| Компиляция | PASS: fresh Windows x86 ENGINE/GAME/CGAME/UI; 4 core builds plain/ASan, 4 прежних GSC suites |
+| Тесты | PASS в компонентном scope; stock preflight opt-in1 дошёл до GetMoveDelta752; полная загрузка не принята |
+| Блокеры | Original getter/ambient FP требует matching ENGINE image; live world/player/full tick остаются внешней границей. GetMoveDelta admission и RNG-owner primitive доступны для дальнейшей независимой работы |
+| Следующий шаг | NGR-0117B4D: проверить узкий R129 namespace/provider path и campaign leaf coverage, без map-source-float bundle |
 | Автоматизация | `codport-sp-game` ACTIVE после явного возобновления пользователем, API подтверждён, период 30 минут |
 
 Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Итог E0041 — explicit typed-float32 randomfloat VM/Session capability**
+
+`ACCEPTED_EXPLICIT_TYPED_FLOAT32_RANDOMFLOAT_CAPABILITY`. B4B3 DONE в bounded VM/Session scope, B4/B4B остаются IN_PROGRESS. Отдельные Program/Runtime/Session selectors независимо копируют явный PC24/53/64 и RC0..3 profile. Уже декодированный float32 payload получает qualified E0040 projection только для signed zero либо finite biased exponent>=16. Integer-tag conversion, default exact lane, lexer, Value/host ABI и прочая арифметика сохранены. Старые module/map/R232 range/source selections взаимно исключены. [Компоненты](evidence/iteration-0039/component-summary.json) · [Source scope](evidence/iteration-0039/candidate-source-audit.md)
+
+Четыре actual-source plain/ASan builds/runs PASS: 16 compiler TUs/4 links, 208 main executions, 12 MAX-exhaustion rows, 24 DOMAIN rows и 22 Program contract groups. Both legacy/stack VM реально исполнялись; public Session prepare/start/wait/resume/unload/reentry и source release проверены диагностическими host services. 32 default comparisons совпали после исключения только declaration ordinal `case`; cross-config semantics совпали после исключения SOURCE record. 160 диагностических commits сохранены, включая late refusal без rollback. MAX использует явно объявленный test-only setter единственного quiescent owned Runtime counter после whole unchanged TU include; GAME owner не подменяется. NaN/Inf отказаны upstream finite native-query transport, три finite excluded bounds — в randomfloat. Это не original ENGINE getter/coercion, полный live GAME host или все float32 values.
+
+GAME integration — default0 opt-in cvar `g_cod1GscFloat32RandomFloat`; explicit1 задаёт declared port53/RN policy, а не утверждение об original ambient FPU. Key добавлен без сдвига map/root/23 feature IDs, значение зарегистрировано до early capture и сохраняется под currentness fences. Callback-профиль не обновляется посреди активной Session. Protocol PASS226 typed refusals/16 exact local restores/4 CLI exit2; прежние gsc-compare/value/storage/frame PASS,2 rounds/10 run steps.
+
+Production src-tree `73dc8ae6befdfcec9b1cdab81f223295b60dd173`. Fresh Windows x86 ENGINE/GAME/CGAME/UI build PASS; actual GAME header contexts 54 historical609A /5 current /1 historical713A, 60 TUs; binary/config hashes сохранены в build-summary.json. Сборочный ZIP готовится после публикации точного SOURCE_SHA. В четырёх core children genuine GAME RNG owner и live GscTestRandomFloatSame не исполнялись; diagnostic160 commits не являются игровыми draws. Два bounded dedicated ENGINE запуска с неизменёнными16PK3 и одной новой GAME DLL завершились exit0 без timeout: opt-in0 сохранил randomfloat350 refusal, opt-in1 дошёл до GetMoveDelta752. Это compiler/preflight advancement, не execution native/draw/полная загрузка. Existing GetMoveDelta требует отдельного R129/current-resource admission, отсутствие handler не установлено. Full startup/campaign, E0035 full ASan graph/equivalence и полный активный тик не приняты. Измерение ускорения не выполнялось; CPU/wall/memory относятся к функциональным процессам. 50 мс / 20 Гц и automation ACTIVE/30 минут сохранены.
+
+Следующий конкретный шаг: Локализовать общий R129 GetMoveDelta admission: текущие animation namespace/ATR/resource-owner prerequisites и реальные потребители campaign closure; не включать Training-only bundle. Независимо подготовить public GAME RNG-owner interleaving/no-reseed/late-failure proof по сохранённому плану; magicbullet остаётся отдельной задачей.
+
+Независимый final readback PASS: 520 raw metadata/log/reproducer files, 8277187 restored bytes, 532 chunks в3 containers; 423 build/source-archive/ENGINE-log artifacts — hash-only. Полные source copies и оригинальные payloads не публикуются. [Проверка](evidence/iteration-0039/independent-final-readback.json) · [Решение](evidence/iteration-0039/decision.json) · [Команды](evidence/iteration-0039/README.md).
 
 **Итог E0040 — conditional original randomfloat projection proof**
 

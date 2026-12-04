@@ -1,0 +1,837 @@
+{
+  "schema": 1,
+  "experiment": "E0041",
+  "status": "read_only_source_integration_boundary",
+  "source_parent": "190feaacb6a189995d6807be0eeffc5e067adc91",
+  "production_src_tree": "5bb7b8dfe6028421ce9cb716b87eb7c968baf131",
+  "production_changed_by_this_audit": false,
+  "native_or_compiler_jobs_by_this_audit": 0,
+  "generator": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0039\\integration_audit.py",
+    "bytes": 9547,
+    "sha256": "95866dd1c8a13e7ae43f2c4ee19a98dc84b3d285b822d38aecc7615c414d4bc4"
+  },
+  "source_witnesses": [
+    {
+      "path": "src\\win32\\win_main.c",
+      "bytes": 30274,
+      "sha256": "c53e46225442ada398712a08586bb03d3966fab2ea15eb702cd46b5fad241a64",
+      "parent_git_blob": "c178cd7d98c1a5c9ff2aa601eef70f57471f3e16",
+      "parent_LF_sha256": "68e3144cdd25d4f12c78c38e1a5304015b4db34ffb5483987ec86b98bf4e8a96",
+      "working_LF_exact_parent": true,
+      "spans": [
+        {
+          "name": "commented outer-loop controlfp",
+          "first_line": 1270,
+          "last_line": 1278,
+          "parent_lines_LF_utf8_sha256": "2a11fe91ccd04548f10fdebdfde4bc47285e8d2d913e6294ab1e175193ca0b1f"
+        }
+      ]
+    },
+    {
+      "path": "src\\qcommon\\vm.c",
+      "bytes": 21159,
+      "sha256": "74309f90f35e329d7b0e64a8c39da4f56bf7bc3642c15c9b962af319d5c43c90",
+      "parent_git_blob": "41bc66597a3ba366a3b5ab30582e65b865aaab03",
+      "parent_LF_sha256": "4b4d1f8f95a97b84cec898e78d80c4d56d799502b43051607712b0145d4f707b",
+      "working_LF_exact_parent": true,
+      "spans": [
+        {
+          "name": "native VM_Call dispatch",
+          "first_line": 692,
+          "last_line": 744,
+          "parent_lines_LF_utf8_sha256": "1b4ecbd26956dbf32d5e2c37e8da9d6ef82f57ab4ebbf556dd0d6b3d9711cbd8"
+        }
+      ]
+    },
+    {
+      "path": "src\\server\\sv_game.c",
+      "bytes": 39535,
+      "sha256": "ba7b2cfe280ab5a1e801b29435e431ff3472d55fbc77b7eb1fcb6199fdb36c33",
+      "parent_git_blob": "f277d54364e0a9b64dfd60d47f9deff51a04e039",
+      "parent_LF_sha256": "d40f5b2c57daa3282ee78d4fc16b21c5f34a29a8ecc60f6fc5c8c220ea6037cf",
+      "working_LF_exact_parent": true,
+      "spans": [
+        {
+          "name": "SV_InitGameVM direct GAME_INIT",
+          "first_line": 1058,
+          "last_line": 1105,
+          "parent_lines_LF_utf8_sha256": "c1adeffa4de8d16434b9951e07b6789f6b41d0143c248cfd1e5a16d6703f022d"
+        }
+      ]
+    },
+    {
+      "path": "src\\server\\sv_cod1_frame_work.inc",
+      "bytes": 5180,
+      "sha256": "cec48d8bc5997a10264bfe7ecabb3b1e2da2683772a0d5ca9f41df05aa832cde",
+      "parent_git_blob": "7d7603c1f120fb6bd1f1043b09dce7a498713820",
+      "parent_LF_sha256": "a22f2970bc2b6226f43ccaef562ab4fb5a618ba7782734ecf0b8ccdb7e8a635b",
+      "working_LF_exact_parent": true,
+      "spans": [
+        {
+          "name": "ordinary and sliced direct frame calls",
+          "first_line": 73,
+          "last_line": 120,
+          "parent_lines_LF_utf8_sha256": "949a6402c120bacddf0ca1b10c69052f0655f1d8ebe9aa124794aa0a4fa4cbf4"
+        }
+      ]
+    },
+    {
+      "path": "src\\game\\g_main.c",
+      "bytes": 82497,
+      "sha256": "90a143ac8a8eb67c8ae5bc90e7b9a4b43eba6484159e1f269430f7fa6089144b",
+      "parent_git_blob": "41f752eb6cd4ee56986fd1d8c96c557dcdcb74e8",
+      "parent_LF_sha256": "d450d88e5860f122770e6489c5f84d8884b7149bfdbc3e21fac6de70e084971e",
+      "working_LF_exact_parent": true,
+      "spans": [
+        {
+          "name": "vmMain INIT/frame cases",
+          "first_line": 309,
+          "last_line": 369,
+          "parent_lines_LF_utf8_sha256": "ae61bae2fd6442c7f70fa548bb7166336e4b1b92f62ed32cd1b0cdac585480d1"
+        },
+        {
+          "name": "G_InitGame prefix",
+          "first_line": 1342,
+          "last_line": 1369,
+          "parent_lines_LF_utf8_sha256": "5ee66a56eff69c67629c88496acc7155df45d3e6a055e51921ee1ece6bef2ab2"
+        },
+        {
+          "name": "G_RunFrame wrappers",
+          "first_line": 2853,
+          "last_line": 2865,
+          "parent_lines_LF_utf8_sha256": "c1b0a888da752e19b0e2a8243727e3827f9b298f6f462e109956417457068839"
+        }
+      ]
+    },
+    {
+      "path": "src\\game\\cod1_gsc\\gsc_fixture.c",
+      "bytes": 513557,
+      "sha256": "313e0da8cb1e79698b5fc410d0de48d1fea5b208137f6ab7b1acbc8e95bc3ca1",
+      "parent_git_blob": "aab872bb5fb5b82a38d478042ff3a174c6d2d8aa",
+      "parent_LF_sha256": "33cbf755be3f3a8d8cb88e37f5e9601e9a6a030bdde7ceadc0b1faf2c4f303f3",
+      "working_LF_exact_parent": true,
+      "spans": [
+        {
+          "name": "lexer strtof",
+          "first_line": 1272,
+          "last_line": 1283,
+          "parent_lines_LF_utf8_sha256": "6c3ce42f17c06dd7c0fd7976d9d9d47455e3cd87b3e506d98dc81385aff1b49f"
+        },
+        {
+          "name": "per-expression numeric profile marking",
+          "first_line": 1436,
+          "last_line": 1446,
+          "parent_lines_LF_utf8_sha256": "bc3fc4885bf7fa5ea6d426291981d29eea918d0796802a3f347a78d82fe6ec4b"
+        },
+        {
+          "name": "existing module arithmetic selection",
+          "first_line": 2738,
+          "last_line": 2746,
+          "parent_lines_LF_utf8_sha256": "c9245434f55dc83922885a958663a81f49fec928cec44cc1b311dae4e3e955df"
+        }
+      ]
+    },
+    {
+      "path": "src\\game\\cod1_gsc\\gsc_vm_float_arithmetic.inc",
+      "bytes": 5437,
+      "sha256": "62e90efbae3aa650dd4466559e292c422855a8b600f10e8f74835b541f7596f2",
+      "parent_git_blob": "10db6b6aee156d20cbc640219b00ffab164232bc",
+      "parent_LF_sha256": "1506e5bc9614177e29d357892e3dcb3b6badc2f8af5d031ffa22fa58ee9f50f8",
+      "working_LF_exact_parent": true,
+      "spans": [
+        {
+          "name": "runtime opt-in guards/typed numeric bits",
+          "first_line": 1,
+          "last_line": 27,
+          "parent_lines_LF_utf8_sha256": "be2f5ff6f87c34999b0015973ec6cfecafef1e2172ffc39fa17074b9e2bda439"
+        }
+      ]
+    },
+    {
+      "path": "src\\game\\cod1_gsc\\gsc_vm_randomfloat.inc",
+      "bytes": 6049,
+      "sha256": "5738e34cf0bd3b9197efbd4cf09c2f7d54f802c5987816d6dfd744c832e7a70c",
+      "parent_git_blob": "2dae60db8ec9cd7f6993a89f752b90965043e990",
+      "parent_LF_sha256": "da42b00f990c1f3ca13d08fdf9c0f8f9afc4f397ce9a8a370f33b091008b5cf1",
+      "working_LF_exact_parent": true,
+      "spans": [
+        {
+          "name": "selected transport/projection",
+          "first_line": 37,
+          "last_line": 88,
+          "parent_lines_LF_utf8_sha256": "fe3615a50756ad09cd0584d20d4763e49071e2139ee30ab796f34a176fafd15d"
+        }
+      ]
+    },
+    {
+      "path": "src\\game\\cod1_gsc\\gsc_vm_r232_source_float.inc",
+      "bytes": 4635,
+      "sha256": "31c136e663268da1313585b6d2ecd8f99c308b6ee6c2f890957edbcba76365cd",
+      "parent_git_blob": "67986ab134376e66ff62ebd420341d8a7d5d7af6",
+      "parent_LF_sha256": "29c85bd66b5502d982960d2d9eaa91e22e3a8628ffa7d99977ea3fde2da93d7f",
+      "working_LF_exact_parent": true,
+      "spans": [
+        {
+          "name": "explicit53RN map/turret profiles",
+          "first_line": 1,
+          "last_line": 28,
+          "parent_lines_LF_utf8_sha256": "88a99ff01c8cf341dc9d7889f5216ec9c2b0e7b75a58dad6737c193f72474f6d"
+        }
+      ]
+    },
+    {
+      "path": "src\\game\\cod1_gsc\\gsc_session_r232_source_float.inc",
+      "bytes": 789,
+      "sha256": "9bb6aef66d7fe7b5c851082d42fcb64fe997465e022b88cbd7c904640a7c10a1",
+      "parent_git_blob": "fb9e1da68dac1e679e5d95432f6a3ea740ff9c58",
+      "parent_LF_sha256": "92d06aa1b39312627fb8caaa20e953c1f4437da656d3b54a6b8c2cd1308237c4",
+      "working_LF_exact_parent": true,
+      "spans": [
+        {
+          "name": "Session animation-resource selector",
+          "first_line": 1,
+          "last_line": 10,
+          "parent_lines_LF_utf8_sha256": "92d06aa1b39312627fb8caaa20e953c1f4437da656d3b54a6b8c2cd1308237c4"
+        }
+      ]
+    },
+    {
+      "path": "src\\game\\cod1_gsc\\gsc_session_root_map.inc",
+      "bytes": 2049,
+      "sha256": "db39c1ecaa90299868a9c84bffd0703d00e47251ca48aaeb9f9d4018ad32460a",
+      "parent_git_blob": "4a224888d65da64fc1c02097182e0f1a5c207f34",
+      "parent_LF_sha256": "cd04f121b7102cfb6ae6987ee6ef69c1f0f4cbc2a9ffb3acd027dd357db7bc53",
+      "working_LF_exact_parent": true,
+      "spans": [
+        {
+          "name": "genuine root-map/source-float selection",
+          "first_line": 1,
+          "last_line": 24,
+          "parent_lines_LF_utf8_sha256": "cd04f121b7102cfb6ae6987ee6ef69c1f0f4cbc2a9ffb3acd027dd357db7bc53"
+        }
+      ]
+    },
+    {
+      "path": "src\\game\\cod1_gsc\\gsc_session_modules.inc",
+      "bytes": 23474,
+      "sha256": "85c63b3516e072f199aadcb45fa560640b7278c1fb39373086d3d270d50085ac",
+      "parent_git_blob": "619f62d6c1d8d460c6c2c6e14a4f759055394b26",
+      "parent_LF_sha256": "f7a9de3b642d7b5a0829d3dead537c9b8198fc538577f728c04cd3b30d582110",
+      "working_LF_exact_parent": true,
+      "spans": [
+        {
+          "name": "program float capability propagation",
+          "first_line": 150,
+          "last_line": 155,
+          "parent_lines_LF_utf8_sha256": "f62075e3355b265315eb8b96f6bd8f6add0a8a9c882b669ce7395cc09a736c6a"
+        }
+      ]
+    },
+    {
+      "path": "src\\game\\cod1_gsc\\gsc_session.c",
+      "bytes": 214831,
+      "sha256": "6271a1bc7794bd203a6b73047e7d9b7d5de0e8a753c64004668fca703d0fba0a",
+      "parent_git_blob": "1be06ef8df43b89b0a2fc0c434d1316f942f758b",
+      "parent_LF_sha256": "6c3d7cd8c1859949fa20fb4e25b0107572891553381e79118048edc178c20970",
+      "working_LF_exact_parent": true,
+      "spans": [
+        {
+          "name": "runtime capability propagation",
+          "first_line": 2206,
+          "last_line": 2212,
+          "parent_lines_LF_utf8_sha256": "21dcd0577b55a7db29ba2f7f0f6fa057cf644b284ba7e1c8d861d41e88760fb4"
+        }
+      ]
+    },
+    {
+      "path": "src\\game\\cod1_gsc\\gsc_stack_host.inc",
+      "bytes": 11198,
+      "sha256": "cea70fb1c8d9455b62bc0e645c41c8ad9e84beca0c2829078a7ab31b57091dfa",
+      "parent_git_blob": "5c7c0d813d5261667f7c23f8ae40651651863fa9",
+      "parent_LF_sha256": "5cce75334bbbbc1737b404674142b1e6f52bf72e34f6bf2c48ed2a1b9f4c4829",
+      "working_LF_exact_parent": true,
+      "spans": [
+        {
+          "name": "stack native randomfloat bridge",
+          "first_line": 122,
+          "last_line": 127,
+          "parent_lines_LF_utf8_sha256": "fd706f8b7e08d8690b4f80d894a78bdd87c33bd3f59bfd118d4f2465e091f18d"
+        }
+      ]
+    },
+    {
+      "path": "src\\game\\cod1_gsc\\gsc_vm_results.inc",
+      "bytes": 83924,
+      "sha256": "6f26bd4e7de012b4366c1bd7771727d4c71e1cc0b8b397f4aa4c0adc897dae5c",
+      "parent_git_blob": "7a612ff93ebd5638fe6bcd2f721fe3b6dec01d8d",
+      "parent_LF_sha256": "4269ffcf868ac930018b9a0b498e006e8e80de20cc8ccaa299fb5a3f5b2a1bf5",
+      "working_LF_exact_parent": true,
+      "spans": [
+        {
+          "name": "Results native randomfloat bridge",
+          "first_line": 570,
+          "last_line": 578,
+          "parent_lines_LF_utf8_sha256": "65c7ca356e25748ce9d8f68b74e1231a09f5cd1b76b83390157d3af2c5a375f5"
+        }
+      ]
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_gsc_test.c",
+      "bytes": 188923,
+      "sha256": "e63f50ae92ceff0c905e3cf726bb065b0d7d3b431e51602d7a4c2e3a41ad9fcf",
+      "parent_git_blob": "84b1fd4f2d9f1afe2e6908b883a4ad6e9e5b9e5a",
+      "parent_LF_sha256": "26c8fd821da16a0f1d54a7abeeb7396068114e4921c18f8fe1491b71f43c041c",
+      "working_LF_exact_parent": true,
+      "spans": [
+        {
+          "name": "mode40 factory actual draw host",
+          "first_line": 806,
+          "last_line": 816,
+          "parent_lines_LF_utf8_sha256": "2154498ac141cdfcaf8a2a32f6ce569da85e5b46ab65c9bcf8cd975e6d5f7316"
+        },
+        {
+          "name": "general mode43 selections and path-specific map bundle",
+          "first_line": 1397,
+          "last_line": 1426,
+          "parent_lines_LF_utf8_sha256": "78b33e8efb80d588e28deff12e808b9981ba271cc5cda95f16d3894af3c5a317"
+        }
+      ]
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_randomfloat_host.inc",
+      "bytes": 3098,
+      "sha256": "c9152e12e3266aa034a64a62136db38d7c580b790d0f30c352ce120f527116db",
+      "parent_git_blob": "f624a04875f7146fe09285758a8b0b938bfc07fd",
+      "parent_LF_sha256": "6bd04bc3da18fe710dc0453bb46f99dcd491306645fd576e8d563ffa3612bbc7",
+      "working_LF_exact_parent": true,
+      "spans": [
+        {
+          "name": "actual GAME owner/context/final committed draw",
+          "first_line": 1,
+          "last_line": 51,
+          "parent_lines_LF_utf8_sha256": "299e8a281ab4a393003a2ffe9c08f6d22779ea2c41597758282d8ebf77ccd4cf"
+        }
+      ]
+    },
+    {
+      "path": "src\\game\\cod1_gsc\\gsc_fixture.h",
+      "bytes": 193350,
+      "sha256": "284e3f1875665328e16ff0b824114a30db15ce9e2f5a54f7e696a5702ff80efd",
+      "parent_git_blob": "9ca3a56420150f290e50b3290f4c9769f244f552",
+      "parent_LF_sha256": "3c3993b5774b403f60572d314e8c9959ff8c3281aff330df0e3608895e38d2f6",
+      "working_LF_exact_parent": true,
+      "spans": [
+        {
+          "name": "opaque objects",
+          "first_line": 1,
+          "last_line": 13,
+          "parent_lines_LF_utf8_sha256": "24a1588f7c8c9bb4dfc8c73317e0b1598b0c43537893ddea4dbbcaa2702d740e"
+        },
+        {
+          "name": "explicit profile public API",
+          "first_line": 2118,
+          "last_line": 2126,
+          "parent_lines_LF_utf8_sha256": "ad9aa7e5cab76ee0eea4a281fa5c8e3f4e1df511662501ffd0874d848e832363"
+        }
+      ]
+    },
+    {
+      "path": "src\\game\\cod1_gsc\\gsc_session.h",
+      "bytes": 72887,
+      "sha256": "f3c3cb2cee95d47cb42a97bc385d907a5fab9161940409a03fd8aae34669e8bc",
+      "parent_git_blob": "fb6b80fa0db10a63de7d36ad4e1da7d8f8fe9554",
+      "parent_LF_sha256": "a2e96a7563afb9b13dc933f9977e40f53e6917a3dbbec6e87242688dcf03e90a",
+      "working_LF_exact_parent": true,
+      "spans": [
+        {
+          "name": "opaque Session",
+          "first_line": 27,
+          "last_line": 31,
+          "parent_lines_LF_utf8_sha256": "f552cfa29b692783d85aac5e22dd3840ee3d2c3dfbc1250e6aed0685196e328d"
+        },
+        {
+          "name": "Session profile APIs",
+          "first_line": 790,
+          "last_line": 805,
+          "parent_lines_LF_utf8_sha256": "0f5ec5141daf399edc9482d934ad519c9ffc867ac20fc7140e4a733d9130ed68"
+        }
+      ]
+    },
+    {
+      "path": "src\\game\\game.def",
+      "bytes": 29,
+      "sha256": "ac1e6d04733a3ae77d8591c7b947da2205f2d31c15194f0318954467458fae5b",
+      "parent_git_blob": "290f8916d4d28abfdbfecd32bb6d9eecfecb2ade",
+      "parent_LF_sha256": "ff4af7ec062236638dbd78bbb707afc9dfefa6cc60d610db65322f5e0611791a",
+      "working_LF_exact_parent": true,
+      "spans": [
+        {
+          "name": "DLL export ABI",
+          "first_line": 1,
+          "last_line": 3,
+          "parent_lines_LF_utf8_sha256": "ff4af7ec062236638dbd78bbb707afc9dfefa6cc60d610db65322f5e0611791a"
+        }
+      ]
+    },
+    {
+      "path": "src\\server\\sv_cod1_path_world_sight.inc",
+      "bytes": 3800,
+      "sha256": "66389af8674d5111e6d90ee123dc99c60f91b21cad9a149a5e559e27f79e894b",
+      "parent_git_blob": "b6a205eb03e458f67d25855f74bb0a93ff1f137b",
+      "parent_LF_sha256": "4aae1edc0dbfed7d11a6b920c559a1f7d1b59a0b817753cc1453762604d6faae",
+      "working_LF_exact_parent": true,
+      "spans": [
+        {
+          "name": "closed FP save/select/restore wrapper",
+          "first_line": 51,
+          "last_line": 67,
+          "parent_lines_LF_utf8_sha256": "58819ed1c975e5bd4054312b1747f9a06545d9daddc07889eb88120170f5bbc0"
+        }
+      ]
+    },
+    {
+      "path": "src\\qcommon\\cod1_jobs_win.inc",
+      "bytes": 11406,
+      "sha256": "698ae76b2ea0b3c9d28f70486736ded2bbfcc8bf1be5f3975a9c87173de832f8",
+      "parent_git_blob": "97b8258db6790e5944bd5ff0fee4e22eb9d69c3a",
+      "parent_LF_sha256": "a118a89ebee72d5b6519498afc48722e217c4a3a0a297821d9135dab3f970609",
+      "working_LF_exact_parent": true,
+      "spans": [
+        {
+          "name": "caller FP transfer/restore, not global policy",
+          "first_line": 48,
+          "last_line": 83,
+          "parent_lines_LF_utf8_sha256": "779012618276697502c522568a9593a6acb1c7aeb6844dde63813f29847febfb"
+        }
+      ]
+    }
+  ],
+  "FP_outer_boundary": {
+    "checked": "win_main main loop, native VM_Call, SV_InitGameVM, ordinary/sliced frame dispatch and GAME vmMain/Init/RunFrame wrappers",
+    "active_global_FP_policy_found": false,
+    "commented_controlfp_lines": [
+      1274,
+      1275
+    ],
+    "ambient_PC53_RN_guarantee": "not established by the inspected source; no runtime snapshot performed",
+    "outer_CW_MXCSR_save_restore_guard": "not present in the inspected dispatch bodies",
+    "local_wrappers": "Explicit bounded helpers save/select53RN/restore caller state; worker job layer captures/transfers caller policy. These do not imply a process-wide or callback-wide FP guarantee."
+  },
+  "existing_numeric_policy": {
+    "module_arithmetic": "explicit caller-supplied profile; tags all selected module numeric expressions and can affect arithmetic/casts, not just randomfloat",
+    "R232_map_source": "explicit53/nearest policy under separate map/animation resource and start/currentness contracts",
+    "lexer": "strtof remains separate; fixed projector policy does not prove original/general literal conversion",
+    "legacy_and_stack": "both eventually call randomfloat_call_selected with Expr.float_arithmetic selection; statement/Results paths retain their existing shared helper contracts",
+    "neutral_draw_constraint": "Current selected==2 keeps the broad bound private and sends1.0; selected==1 sends actual bound into the unchanged exact-domain request/host. Do not equate enabling a broad module arithmetic profile with a usable minimal general scalar capability."
+  },
+  "header_consumer_map": {
+    "method": "current literal quoted include graph; local path resolution plus unique-basename fallback; conditional preprocessing/macros and emitted compiler dependencies are not evaluated",
+    "direct_consumers": [
+      "src/game/cod1_gsc/gsc_fixture.c",
+      "src/game/cod1_gsc/gsc_locomotion_owned.h",
+      "src/game/cod1_gsc/gsc_native_imports.h",
+      "src/game/cod1_gsc/gsc_placed_cohort_private.h",
+      "src/game/cod1_gsc/gsc_session.c",
+      "src/game/cod1_gsc/gsc_session.h",
+      "src/game/g_cod1_actor.h",
+      "src/game/g_cod1_actor_bootstrap.h",
+      "src/game/g_cod1_actor_face.h",
+      "src/game/g_cod1_actor_face_frame.h",
+      "src/game/g_cod1_actor_face_tags.h",
+      "src/game/g_cod1_actor_immediate.h",
+      "src/game/g_cod1_actor_look.h",
+      "src/game/g_cod1_actor_script_state.h",
+      "src/game/g_cod1_actor_scripted_controller.h",
+      "src/game/g_cod1_actor_scripted_prefix.h",
+      "src/game/g_cod1_actor_thread_authority.h",
+      "src/game/g_cod1_ammo_inventory.h",
+      "src/game/g_cod1_anim_data.h",
+      "src/game/g_cod1_animation_length.h",
+      "src/game/g_cod1_animation_refs.h",
+      "src/game/g_cod1_animation_start_origin_session.h",
+      "src/game/g_cod1_dropped_item.h",
+      "src/game/g_cod1_entity_host.h",
+      "src/game/g_cod1_grenade_player.h",
+      "src/game/g_cod1_gsc_combat.h",
+      "src/game/g_cod1_gsc_event_payload.h",
+      "src/game/g_cod1_node_host.h",
+      "src/game/g_cod1_node_prepare.inc",
+      "src/game/g_cod1_path_entity_host.h",
+      "src/game/g_cod1_player_lifetime.h",
+      "src/game/g_cod1_r200_collision.h",
+      "src/game/g_cod1_spawner.h",
+      "src/game/g_cod1_spawner_pose.h",
+      "src/game/g_cod1_turret_factory.h",
+      "src/game/g_cod1_vehicle.h",
+      "src/game/g_cod1_vehicle_nodes.h",
+      "src/game/g_cod1_weapon_model.h",
+      "src/game/g_cod1_yaw_motion.h",
+      "src/game/gsc_host/g_cod1_author_fog.c",
+      "src/game/gsc_host/g_cod1_gsc_test.c"
+    ],
+    "direct_count": 41,
+    "potential_transitive_consumers": [
+      "src/game/cod1_gsc/gsc_fixture.c",
+      "src/game/cod1_gsc/gsc_fixture.h",
+      "src/game/cod1_gsc/gsc_locomotion_owned.h",
+      "src/game/cod1_gsc/gsc_native_imports.c",
+      "src/game/cod1_gsc/gsc_native_imports.h",
+      "src/game/cod1_gsc/gsc_placed_cohort_private.h",
+      "src/game/cod1_gsc/gsc_postcohort_private.h",
+      "src/game/cod1_gsc/gsc_session.c",
+      "src/game/cod1_gsc/gsc_session.h",
+      "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+      "src/game/cod1_gsc/gsc_session_r243_controller.inc",
+      "src/game/cod1_gsc/gsc_vm_entity_entry.inc",
+      "src/game/cod1_gsc/gsc_vm_locomotion_main.inc",
+      "src/game/cod1_gsc/gsc_vm_placed_cohort.inc",
+      "src/game/g_active.c",
+      "src/game/g_client.c",
+      "src/game/g_cmds.c",
+      "src/game/g_cod1_acquire_clip_ammo.h",
+      "src/game/g_cod1_actor.h",
+      "src/game/g_cod1_actor_animation.h",
+      "src/game/g_cod1_actor_animation_motion.h",
+      "src/game/g_cod1_actor_bootstrap.h",
+      "src/game/g_cod1_actor_current_root.h",
+      "src/game/g_cod1_actor_direct_path.h",
+      "src/game/g_cod1_actor_face.h",
+      "src/game/g_cod1_actor_face_frame.h",
+      "src/game/g_cod1_actor_face_tags.h",
+      "src/game/g_cod1_actor_immediate.h",
+      "src/game/g_cod1_actor_look.h",
+      "src/game/g_cod1_actor_script_state.h",
+      "src/game/g_cod1_actor_scripted_controller.h",
+      "src/game/g_cod1_actor_scripted_frame.h",
+      "src/game/g_cod1_actor_scripted_prefix.h",
+      "src/game/g_cod1_actor_scripted_queue.h",
+      "src/game/g_cod1_actor_scripted_record.h",
+      "src/game/g_cod1_actor_thread_authority.h",
+      "src/game/g_cod1_actor_weapon_fields_cw.h",
+      "src/game/g_cod1_ammo_inventory.h",
+      "src/game/g_cod1_anim_data.h",
+      "src/game/g_cod1_animation_length.h",
+      "src/game/g_cod1_animation_refs.h",
+      "src/game/g_cod1_animation_start_origin_session.h",
+      "src/game/g_cod1_body_reserve.inc",
+      "src/game/g_cod1_dropped_item.h",
+      "src/game/g_cod1_entity_host.h",
+      "src/game/g_cod1_grenade_player.h",
+      "src/game/g_cod1_gsc_combat.h",
+      "src/game/g_cod1_gsc_event_payload.h",
+      "src/game/g_cod1_health_fence.inc",
+      "src/game/g_cod1_late_disconnect_world.inc",
+      "src/game/g_cod1_mapspawn.h",
+      "src/game/g_cod1_navigation_world.inc",
+      "src/game/g_cod1_node_graph_stage.inc",
+      "src/game/g_cod1_node_host.h",
+      "src/game/g_cod1_node_prepare.inc",
+      "src/game/g_cod1_node_registry.inc",
+      "src/game/g_cod1_owned_clip_ammo.h",
+      "src/game/g_cod1_path_entity_host.h",
+      "src/game/g_cod1_path_entity_registry.inc",
+      "src/game/g_cod1_player_lifetime.h",
+      "src/game/g_cod1_r200_collision.h",
+      "src/game/g_cod1_r200_collision.inc",
+      "src/game/g_cod1_script_blast.inc",
+      "src/game/g_cod1_script_helper.inc",
+      "src/game/g_cod1_spawn_point.inc",
+      "src/game/g_cod1_spawner.h",
+      "src/game/g_cod1_spawner_count.inc",
+      "src/game/g_cod1_spawner_pose.h",
+      "src/game/g_cod1_spawner_registry.inc",
+      "src/game/g_cod1_turret_factory.h",
+      "src/game/g_cod1_turret_mount.h",
+      "src/game/g_cod1_turret_shot.h",
+      "src/game/g_cod1_vehicle.h",
+      "src/game/g_cod1_vehicle_nodes.h",
+      "src/game/g_cod1_vehicle_nodes.inc",
+      "src/game/g_cod1_weapon_model.h",
+      "src/game/g_cod1_weapon_model_cw.h",
+      "src/game/g_cod1_yaw_motion.h",
+      "src/game/g_combat.c",
+      "src/game/g_items.c",
+      "src/game/g_main.c",
+      "src/game/g_misc.c",
+      "src/game/g_missile.c",
+      "src/game/g_mover.c",
+      "src/game/g_save.c",
+      "src/game/g_spawn.c",
+      "src/game/g_trigger.c",
+      "src/game/g_utils.c",
+      "src/game/g_weapon.c",
+      "src/game/gsc_host/g_cod1_acquire_clip_ammo.inc",
+      "src/game/gsc_host/g_cod1_actor_aitype_resources.inc",
+      "src/game/gsc_host/g_cod1_actor_animation_motion.inc",
+      "src/game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+      "src/game/gsc_host/g_cod1_actor_bsp_construction.inc",
+      "src/game/gsc_host/g_cod1_actor_current_root.inc",
+      "src/game/gsc_host/g_cod1_actor_direct_path.inc",
+      "src/game/gsc_host/g_cod1_actor_entity_hooks.inc",
+      "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+      "src/game/gsc_host/g_cod1_actor_face_host.inc",
+      "src/game/gsc_host/g_cod1_actor_face_tags.inc",
+      "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "src/game/gsc_host/g_cod1_actor_goal.inc",
+      "src/game/gsc_host/g_cod1_actor_immediate_host.inc",
+      "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "src/game/gsc_host/g_cod1_actor_postinit_position.inc",
+      "src/game/gsc_host/g_cod1_actor_projected_entry.inc",
+      "src/game/gsc_host/g_cod1_actor_registry.inc",
+      "src/game/gsc_host/g_cod1_actor_scripted_controller.inc",
+      "src/game/gsc_host/g_cod1_actor_scripted_frame.inc",
+      "src/game/gsc_host/g_cod1_actor_scripted_prefix.inc",
+      "src/game/gsc_host/g_cod1_actor_scripted_queue.inc",
+      "src/game/gsc_host/g_cod1_actor_scripted_record.inc",
+      "src/game/gsc_host/g_cod1_actor_spawn_allocation.inc",
+      "src/game/gsc_host/g_cod1_actor_spawn_factory.inc",
+      "src/game/gsc_host/g_cod1_actor_thread_authority.inc",
+      "src/game/gsc_host/g_cod1_actor_unmounted_publisher.inc",
+      "src/game/gsc_host/g_cod1_ai_array_host.inc",
+      "src/game/gsc_host/g_cod1_anim_data.inc",
+      "src/game/gsc_host/g_cod1_animation_refs.inc",
+      "src/game/gsc_host/g_cod1_animation_start_origin.inc",
+      "src/game/gsc_host/g_cod1_author_fog.c",
+      "src/game/gsc_host/g_cod1_dropped_item.inc",
+      "src/game/gsc_host/g_cod1_entity_delete_runtime_actor.inc",
+      "src/game/gsc_host/g_cod1_entity_host.c",
+      "src/game/gsc_host/g_cod1_grenade_player_natives.inc",
+      "src/game/gsc_host/g_cod1_gsc_test.c",
+      "src/game/gsc_host/g_cod1_item_lifecycle.inc",
+      "src/game/gsc_host/g_cod1_owned_clip_ammo.inc",
+      "src/game/gsc_host/g_cod1_r200_collision_host.inc",
+      "src/game/gsc_host/g_cod1_r200_collision_owner.inc",
+      "src/game/gsc_host/g_cod1_registered_clip_ammo.inc",
+      "src/game/gsc_host/g_cod1_script_thread_authority.inc",
+      "src/game/gsc_host/g_cod1_spawner_array_host.inc",
+      "src/game/gsc_host/g_cod1_spawner_pose.inc",
+      "src/game/gsc_host/g_cod1_spawner_pose_test_host.inc",
+      "src/game/gsc_host/g_cod1_start_origin_test_host.inc",
+      "src/game/gsc_host/g_cod1_tag_fx_host.inc",
+      "src/game/gsc_host/g_cod1_training_carbine_host.inc",
+      "src/game/gsc_host/g_cod1_training_grenade_host.inc",
+      "src/game/gsc_host/g_cod1_training_turret_host.inc",
+      "src/game/gsc_host/g_cod1_turret_factory.inc",
+      "src/game/gsc_host/g_cod1_turret_host.inc",
+      "src/game/gsc_host/g_cod1_turret_mount_host.inc",
+      "src/game/gsc_host/g_cod1_vehicle_host.inc",
+      "src/game/gsc_host/g_cod1_weapon_model.inc",
+      "src/game/gsc_host/g_cod1_yaw_motion.inc"
+    ],
+    "potential_transitive_count": 146,
+    "outside_src_game": [],
+    "protected_client_or_shared_interface_claim": "No current literal source consumer outside src/game. A GAME-only selector declaration/opaque private flag need not change g_public/cgame/sharedDObj/network ABI, but implementation and fresh compiler dependencies must confirm this."
+  },
+  "build_recipe": {
+    "recipe": {
+      "path": "tools\\windows-x86.json",
+      "bytes": 52741,
+      "sha256": "cce70aeea6461902d9b1cfc9212a0f95a68071ea6f298015497bcb89142269f4"
+    },
+    "header_map": {
+      "path": "tools\\windows-headers.json",
+      "bytes": 6294,
+      "sha256": "3ed705f951179fd23eb590a11e7795a909a83accce653accd7ef11fb3eb22b95"
+    },
+    "game_groups": [
+      {
+        "index": 0,
+        "sources": [
+          "src/game/ai_cast.c",
+          "src/game/ai_cast_characters.c",
+          "src/game/ai_cast_debug.c",
+          "src/game/ai_cast_events.c",
+          "src/game/ai_cast_fight.c",
+          "src/game/ai_cast_funcs.c",
+          "src/game/ai_cast_func_attack.c",
+          "src/game/ai_cast_func_boss1.c",
+          "src/game/ai_cast_script.c",
+          "src/game/ai_cast_script_actions.c",
+          "src/game/ai_cast_script_ents.c",
+          "src/game/ai_cast_sight.c",
+          "src/game/ai_cast_think.c",
+          "src/botai/ai_chat.c",
+          "src/botai/ai_cmd.c",
+          "src/botai/ai_dmnet.c",
+          "src/botai/ai_dmq3.c",
+          "src/botai/ai_main.c",
+          "src/botai/ai_team.c",
+          "src/game/bg_animation.c",
+          "src/game/bg_misc.c",
+          "src/game/bg_pmove.c",
+          "src/game/bg_slidemove.c",
+          "src/game/gsc_host/cod1_author_fog.c",
+          "src/game/cod_jump_land.c",
+          "src/game/cod_step.c",
+          "src/game/cod1_gsc/gsc_native_imports.c",
+          "src/game/g_active.c",
+          "src/game/g_alarm.c",
+          "src/game/g_bot.c",
+          "src/game/g_client.c",
+          "src/game/g_cmds.c",
+          "src/game/gsc_host/g_cod1_author_fog.c",
+          "src/game/g_combat.c",
+          "src/game/g_items.c",
+          "src/game/g_mem.c",
+          "src/game/g_misc.c",
+          "src/game/g_missile.c",
+          "src/game/g_mover.c",
+          "src/game/g_props.c",
+          "src/game/g_save.c",
+          "src/game/g_script.c",
+          "src/game/g_script_actions.c",
+          "src/game/g_session.c",
+          "src/game/g_svcmds.c",
+          "src/game/g_syscalls.c",
+          "src/game/g_target.c",
+          "src/game/g_team.c",
+          "src/game/g_tramcar.c",
+          "src/game/g_trigger.c",
+          "src/game/g_utils.c",
+          "src/game/g_weapon.c",
+          "src/game/q_math.c",
+          "src/game/q_shared.c"
+        ],
+        "header_profile": "609A",
+        "flags": [
+          "/nologo",
+          "/c",
+          "/O2",
+          "/Ob2",
+          "/Oy-",
+          "/MT",
+          "/GS",
+          "/Gy",
+          "/fp:precise",
+          "/W3",
+          "/TC",
+          "/std:c11",
+          "/DWIN32",
+          "/DNDEBUG",
+          "/D_WINDOWS",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "/DGAMEDLL",
+          "/DCOD1_WATER_RUNTIME_R50=1",
+          "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+          "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+          "/DCOD1_DIRECT_FOG_WIP=1",
+          "/DCOD1_STAGE_BACKEND_INFRA=1",
+          "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+          "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+          "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+          "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+          "/DCOD1_GSC_TEST_WIP=1",
+          "/DCOD1_GSC_R216_GAMEPLAY_WIP=1",
+          "/GL",
+          "/Isrc/game"
+        ]
+      },
+      {
+        "index": 1,
+        "sources": [
+          "src/game/cod1_gsc/gsc_fixture.c",
+          "src/game/cod1_gsc/gsc_session.c",
+          "src/game/gsc_host/g_cod1_entity_host.c",
+          "src/game/gsc_host/g_cod1_gsc_test.c",
+          "src/game/g_main.c"
+        ],
+        "header_profile": null,
+        "flags": [
+          "/nologo",
+          "/c",
+          "/O2",
+          "/Ob2",
+          "/Oy-",
+          "/MT",
+          "/GS",
+          "/Gy",
+          "/fp:precise",
+          "/W3",
+          "/TC",
+          "/std:c11",
+          "/DWIN32",
+          "/DNDEBUG",
+          "/D_WINDOWS",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "/DGAMEDLL",
+          "/DCOD1_WATER_RUNTIME_R50=1",
+          "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+          "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+          "/DCOD1_DIRECT_FOG_WIP=1",
+          "/DCOD1_STAGE_BACKEND_INFRA=1",
+          "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+          "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+          "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+          "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+          "/DCOD1_GSC_TEST_WIP=1",
+          "/DCOD1_GSC_R216_GAMEPLAY_WIP=1",
+          "/GL",
+          "/Isrc/game"
+        ]
+      },
+      {
+        "index": 2,
+        "sources": [
+          "src/game/g_spawn.c"
+        ],
+        "header_profile": "713A",
+        "flags": [
+          "/nologo",
+          "/c",
+          "/O2",
+          "/Ob2",
+          "/Oy-",
+          "/MT",
+          "/GS",
+          "/Gy",
+          "/fp:precise",
+          "/W3",
+          "/TC",
+          "/std:c11",
+          "/DWIN32",
+          "/DNDEBUG",
+          "/D_WINDOWS",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "/DGAMEDLL",
+          "/DCOD1_WATER_RUNTIME_R50=1",
+          "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+          "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+          "/DCOD1_DIRECT_FOG_WIP=1",
+          "/DCOD1_STAGE_BACKEND_INFRA=1",
+          "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+          "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+          "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+          "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+          "/DCOD1_GSC_TEST_WIP=1",
+          "/DCOD1_GSC_R216_GAMEPLAY_WIP=1",
+          "/GL",
+          "/Isrc/game"
+        ]
+      }
+    ],
+    "609A_gsc_header_overrides": {
+      "src/game/cod1_gsc/gsc_fixture.h": "tools/source-revisions/609A/game/cod1_gsc/gsc_fixture.h",
+      "src/game/cod1_gsc/gsc_session.h": "tools/source-revisions/609A/game/cod1_gsc/gsc_session.h"
+    },
+    "protected_targets_using609A": [],
+    "GAME_DLL_exports": [
+      "dllEntry",
+      "vmMain"
+    ],
+    "runtime_FP_inference": "/fp:precise is recorded compiler configuration, not an observed CW/MXCSR value at GAME boundaries."
+  },
+  "recommendation": {
+    "safe_scope_now": "Explicit opt-in typed-float32 Program/Runtime/Session capability with declared fixed53RN policy and unchanged default general GAME selection, pending finite semantic/source/integration proofs. It can use integer projection without changing ambient FP state.",
+    "automatic_general_mode43_wiring": "Not justified solely by the present source or CRT-default assumptions. Any later GAME activation must be a separately reviewed explicit port policy, not asserted original ambient/default equivalence.",
+    "minimum_constraints": [
+      "No old exact-lane, lexer, other scalar/vector arithmetic or Value/public-record ABI changes",
+      "Preload/EMPTY/quiescent selector lifecycle; no late/mismatched/duplicate selection",
+      "Keep broad typed bound private and send genuine unchanged neutral1.0 draw request",
+      "Retain immutable intent, operation exhaustion, actual Session/task/map/time/currentness/reentry and post-draw refusal rules",
+      "No new RNG state/seed, stale certificate reuse, animation/map bundle copying, client/renderer/frame/PF edits",
+      "Test legacy/stack native paths and real public Session boundary; link success alone grants no runtime permission"
+    ],
+    "original_ENGINE_getter_blocker": "E0040 specific decoded ENGINE GetFloat/AddFloat/ambient-policy proof remains blocked; this audit neither repeats unpacking nor treats all independent typed capability work as blocked."
+  }
+}
