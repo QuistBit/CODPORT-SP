@@ -33,6 +33,12 @@ def select_profile(name):
  global PARENT,PLAN,IDENTITIES,LEAVES,OUTPUT_ROOT
  if name=='corner':
   PARENT,PLAN,IDENTITIES,LEAVES,OUTPUT_ROOT=CORNER_PROFILE;return
+ if name=='ladder-up':
+  PARENT='952d16e7def019551422bad62e86ae0882c01d46'
+  PLAN=ROOT/'docs/optimization/native-game-runtime/evidence/iteration-0067/resource-case-plan.json'
+  IDENTITIES=PLAN.parent/'ladder-up-resource-identities.json'
+  LEAVES=('ladder_climboff','ladder_climbup')
+  OUTPUT_ROOT=ROOT/'build/native-game-runtime/iteration-0067';return
  need(name=='exposedcombat','Known bounded resource profile')
  PARENT='af7ab6ed93c556b453069de592baf6191fa05d18'
  PLAN=ROOT/'docs/optimization/native-game-runtime/evidence/iteration-0066/resource-case-plan.json'
@@ -182,7 +188,7 @@ def validate_output(text,m,resource):
 
 
 def main():
- parser=argparse.ArgumentParser(description=__doc__);group=parser.add_mutually_exclusive_group(required=True);group.add_argument('--build-dir',type=Path);group.add_argument('--reuse-build',type=Path);parser.add_argument('--output',type=Path);parser.add_argument('--game-main',type=Path,default=support.DEFAULT_MAIN);parser.add_argument('--asan',action='store_true');parser.add_argument('--build-only',action='store_true');parser.add_argument('--profile',choices=('corner','exposedcombat'),default='corner');args=parser.parse_args();select_profile(args.profile)
+ parser=argparse.ArgumentParser(description=__doc__);group=parser.add_mutually_exclusive_group(required=True);group.add_argument('--build-dir',type=Path);group.add_argument('--reuse-build',type=Path);parser.add_argument('--output',type=Path);parser.add_argument('--game-main',type=Path,default=support.DEFAULT_MAIN);parser.add_argument('--asan',action='store_true');parser.add_argument('--build-only',action='store_true');parser.add_argument('--profile',choices=('corner','exposedcombat','ladder-up'),default='corner');args=parser.parse_args();select_profile(args.profile)
  if os.name!='nt':parser.error('Windows only')
  if args.reuse_build and(args.asan or args.build_only or not args.output):parser.error('Reuse requires output and no build options')
  if args.build_dir and(os.environ.get('VSCMD_ARG_TGT_ARCH','').lower()!='x86'or not shutil.which('cl')or not shutil.which('link')):parser.error('Use initialized MSVC x86 environment')

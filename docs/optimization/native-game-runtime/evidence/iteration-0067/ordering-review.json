@@ -1,0 +1,363 @@
+{
+  "schema": 1,
+  "experiment": "E0069",
+  "iteration": 67,
+  "status": "completed_read_only_ordering_review",
+  "source_parent": "952d16e7def019551422bad62e86ae0882c01d46",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "production_changes": false,
+  "native_builds": 0,
+  "native_test_runs": 0,
+  "GAME_runs": 0,
+  "original_resources_read_for_this_ordering_review": false,
+  "scope": "Existing Session/Program namespace selection, whole-module compile/link ordering, and existing namespace component seams only. No new API or mode is implemented or required by this receipt.",
+  "source_inputs": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session.c",
+      "bytes": 215796,
+      "sha256": "553bf40282ee75e8ce353af02ca8479e794b244c394f31f4887556d1d0790ec8"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_modules.inc",
+      "bytes": 23689,
+      "sha256": "f54af9922dfe37a9717b7d7c8bd8aac871a2dfc07607f74ed2c8a5ebd2b9e1f4"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_animation_namespace.inc",
+      "bytes": 14203,
+      "sha256": "ec6e3b87e42156b6071cc80a802b9c245612402fbfaa554b7d32bb88536406a1"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_declaration_namespace.h",
+      "bytes": 815,
+      "sha256": "767720812cf8695a470ed6b6d593aa3c7b783c44b28c86f2a14994d6c6df5cbb"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_vm_animation_namespace.inc",
+      "bytes": 16225,
+      "sha256": "87aeaa56e99d953926aa2afcd194178cb9ae84ae4cc9171db7516f9d002e7a05"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_vm_anim_owner.inc",
+      "bytes": 7447,
+      "sha256": "b61eb9f15bd643d150bc6255ed4bc1083b7dc5e0130a837bbbb418d9030da55b"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_r232_function_admission.inc",
+      "bytes": 19644,
+      "sha256": "44072bdacc33ffe61d9ce8098206cc83634b3d45fbe17c3ab64f9bea725cf5c1"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\gsc_declaration_namespace_test.c",
+      "bytes": 20784,
+      "sha256": "0d4a3bb7da50b2c9577fbd8e38d28d03d5233da8df3a36e5fe35d3af976b269b"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_gsc_declaration_namespace_test.py",
+      "bytes": 27486,
+      "sha256": "6a244bbb99f6c718dc22403af22fa4c3686d550be453859645a0a4d9aa13dec7"
+    }
+  ],
+  "ordering": [
+    {
+      "path": "src/game/cod1_gsc/gsc_declaration_namespace.h",
+      "lines": [
+        4,
+        5,
+        6,
+        9,
+        10,
+        11
+      ],
+      "finding": "Existing GAME-private declaration selection owns copied 1..8 catalogs while EMPTY; it grants no root-map execution, arithmetic, Actor, playback or query authority. Copied catalogs survive unload."
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+      "lines": [
+        164,
+        168,
+        173,
+        175,
+        176,
+        177,
+        180,
+        181,
+        182,
+        183,
+        184,
+        186,
+        188,
+        189,
+        197,
+        198
+      ],
+      "finding": "Public selector validates descriptor/name/count/size and copies/parses ATRs; EMPTY/no Program/no Runtime and fresh current certificate are required before one atomic publication."
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session.c",
+      "lines": [
+        1683,
+        1686,
+        1687,
+        1688,
+        1700,
+        1701,
+        1702,
+        1703,
+        1705,
+        1707
+      ],
+      "finding": "Prepare enters the busy owner, retires prior program/runtime before replacement validation, creates a new Session id, rechecks resource owners, and acquires the module graph."
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_modules.inc",
+      "lines": [
+        78,
+        79,
+        80,
+        89,
+        90,
+        91,
+        92,
+        168,
+        195,
+        204,
+        217,
+        220,
+        227,
+        233,
+        234,
+        239,
+        240,
+        241,
+        242,
+        247
+      ],
+      "finding": "One Program is allocated and selected before any module compile. Every source lease is copied/released before compile. Each whole module is compiled once and the retained sites are audited to extend the source graph."
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session.c",
+      "lines": [
+        1746,
+        1747,
+        1748,
+        1835,
+        1836,
+        1837,
+        1838,
+        1840,
+        1841,
+        1842,
+        1843,
+        1844,
+        1845,
+        1846
+      ],
+      "finding": "After graph acquisition, one whole link and cache builds run. COMPILED publication follows owner checks. No Runtime/tasks/hooks/Actor constructor exists at this boundary."
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session.c",
+      "lines": [
+        1871,
+        2202,
+        2204,
+        2208,
+        2209,
+        2210,
+        2211,
+        2212,
+        2213,
+        2214,
+        2245
+      ],
+      "finding": "Runtime preparation subsequently installs the current animation data certificate and copied namespace catalogs, then the selected MoveDelta binding."
+    }
+  ],
+  "current_shortcut_refusal": {
+    "existing_same_program_late_public_selection": false,
+    "reason": "Required function metadata is available after link, but existing Session and Program namespace selectors require the precompile state. A read-only postlink list does not itself produce a consumed catalog owner or satisfy namespace binding.",
+    "anchors": [
+      {
+        "path": "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+        "lines": [
+          176,
+          186
+        ],
+        "finding": "Session selector refuses when Program or Runtime exists."
+      },
+      {
+        "path": "src/game/cod1_gsc/gsc_vm_animation_namespace.inc",
+        "lines": [
+          12,
+          13,
+          14,
+          15,
+          16,
+          20,
+          29,
+          30
+        ],
+        "finding": "Program map-name selector delegates to the empty/unlinked Program namespace selector."
+      },
+      {
+        "path": "src/game/cod1_gsc/gsc_vm_anim_owner.inc",
+        "lines": [
+          11,
+          12,
+          14,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          27,
+          33,
+          35,
+          36,
+          39
+        ],
+        "finding": "Needed-literal predicate uses selected function admission and latest preceding same-module declaration; it is not an authoritative prelink required-name producer."
+      },
+      {
+        "path": "src/game/cod1_gsc/gsc_r232_function_admission.inc",
+        "lines": [
+          230,
+          246
+        ],
+        "finding": "Function admission is finalized during successful link; prelink zero admission cannot be read as an empty required graph."
+      }
+    ],
+    "not_an_external_blocker": true,
+    "unused_API_required": false,
+    "recompile_required_by_this_review": false,
+    "new_selection_mode_required_by_this_review": false
+  },
+  "protocol_limits": [
+    {
+      "finding": "Current runtime namespace atom binding narrows functions only in the existing function-admission plus turret profile; a map-name profile otherwise binds all retained expressions. A direct/spawn-only required list cannot silently substitute for this contract.",
+      "anchor": {
+        "path": "src/game/cod1_gsc/gsc_vm_animation_namespace.inc",
+        "lines": [
+          124,
+          125,
+          126,
+          127,
+          128,
+          130,
+          132,
+          135,
+          136,
+          140,
+          145
+        ],
+        "finding": "Current binder predicate and whole-IR fallback."
+      }
+    },
+    {
+      "finding": "Linked admission, runtime preflight admission and namespace-atom admission are distinct views; no runtime currentness/capability or native execution follows from a static tree-name list."
+    }
+  ],
+  "next_server_private_slice": {
+    "status": "internal_TODO_not_implemented",
+    "scope": "Joint two-phase production protocol with an actual catalog producer/consumer handoff in existing Session/GAME ownership. Keep current public selectors and unselected defaults unchanged. Do not add a standalone unused postlink accessor, perform a speculative recompile, or call this rejected shortcut an external D2B blocker.",
+    "review_boundaries": [
+      "Specify which retained/admitted functions define the required set and when that set becomes final.",
+      "Specify who owns/copies catalog declarations and certificates across compile, prepare, unload and reload.",
+      "Preserve whole-source acquisition, single whole preflight, exact lease release, reentry refusal and runtime resource currentness.",
+      "Prove the handoff in targeted existing components before any GAME need is inferred."
+    ]
+  },
+  "existing_targeted_component": {
+    "runner": "tools/tests/run_gsc_declaration_namespace_test.py",
+    "main": "tools/tests/gsc_declaration_namespace_test.c",
+    "fresh_TUs": [
+      "tools/tests/gsc_declaration_namespace_test.c",
+      "src/game/cod1_gsc/gsc_fixture.c",
+      "src/game/cod1_gsc/gsc_session.c",
+      "src/game/cod1_gsc/gsc_native_imports.c"
+    ],
+    "current_candidate_groups": 52,
+    "legacy_control_groups": 12,
+    "review_only_no_test_execution": true,
+    "meaningful_cases": [
+      {
+        "names": [
+          "zero_count_retry",
+          "over_count_retry",
+          "duplicate_names_retry",
+          "invalid_name_retry",
+          "malformed_ATR_retry",
+          "missing_certificate_retry",
+          "retired_certificate_retry"
+        ],
+        "purpose": "Atomic recoverable selection refusal with no Program/Runtime publication.",
+        "runner_lines": [
+          159,
+          160
+        ]
+      },
+      {
+        "names": [
+          "callback_payload_owned_copy",
+          "callback_selector_reentry",
+          "callback_actor_plan_nonfatal",
+          "late_selection_preserves"
+        ],
+        "purpose": "Owned copy, callback/reentry behavior and preservation of an already prepared Runtime.",
+        "runner_lines": [
+          161,
+          162,
+          164,
+          166
+        ]
+      },
+      {
+        "names": [
+          "one_copy_reload",
+          "two_context_wait",
+          "eight_catalogs",
+          "retired_runtime_preparation",
+          "retired_wait"
+        ],
+        "purpose": "Retained catalog ownership, fresh Program identity, multiple namespaces and certificate retirement at Runtime/continuation phases.",
+        "runner_lines": [
+          171,
+          172,
+          173,
+          174
+        ]
+      },
+      {
+        "names": [
+          "move_delta_preflight",
+          "no_root_or_module_float_grant",
+          "actor_plan_before_namespace",
+          "namespace_before_actor_plan"
+        ],
+        "purpose": "Binding-only preflight and refusal to convert declaration metadata into independent execution/Actor/root-map authority.",
+        "runner_lines": [
+          165,
+          175,
+          176
+        ]
+      }
+    ],
+    "new_handoff_cases_if_protocol_implemented": [
+      "Same module with two using declarations resolves the latest preceding declaration for each retained animation atom.",
+      "Required/admitted/deferred functions and dead branches follow the explicitly selected predicate; a prelink empty admission mask cannot pass as a complete set.",
+      "Producer retirement or failure leaves no usable partial catalogs or Runtime; all acquired source leases release exactly once.",
+      "Unload/reload repeats the actual producer handoff under the intended retained-catalog policy, while legacy/default namespace behavior remains equal."
+    ]
+  },
+  "claims": {
+    "compiler_or_VM_execution": false,
+    "Session_execution": false,
+    "GAME_execution": false,
+    "automatic_catalog_producer_implemented": false,
+    "global_alias_or_initialization_proof": false,
+    "external_blocker": false
+  }
+}

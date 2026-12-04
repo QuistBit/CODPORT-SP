@@ -1,0 +1,338 @@
+{
+  "schema": 1,
+  "experiment": "E0069",
+  "iteration": 67,
+  "status": "completed_bounded_original_source_value_flow",
+  "source_parent": "952d16e7def019551422bad62e86ae0882c01d46",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "scope": "Only saved E40 winner animscripts/traverse/ladder_up.gsc main and its two GetMoveDelta call sites. No campaign/GetMoveDelta census, alias census, Corner or cached-field investigation.",
+  "saved_metadata": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0040\\delta-census.json",
+    "bytes": 40557,
+    "sha256": "7145aa77530bd463ff567ff004d3bb24d985bab713f396f1bcb2cb4abfb4f66a"
+  },
+  "original_winner": {
+    "archive": "pak5.pk3",
+    "archive_order": 10,
+    "member": "animscripts/traverse/ladder_up.gsc",
+    "member_bytes": 1405,
+    "CRC32": "895aa605",
+    "key": "animscripts/traverse/ladder_up.gsc",
+    "member_sha256": "b09c08af8e1af2795ed91830ca2a5f92dec484f2f02431ce4786b5014d9b116f",
+    "using_animtrees": [
+      {
+        "line": 4,
+        "tree": "generic_human"
+      }
+    ],
+    "lexical_animation_refs": [
+      "body",
+      "ladder_climboff",
+      "ladder_climbup"
+    ],
+    "calls": [
+      {
+        "line": 21,
+        "byte_offset": 537,
+        "function_lexical_owner": "main",
+        "name_spelling": "GetMoveDelta",
+        "qualified_syntax": false,
+        "argc_lexical": 3,
+        "first_arg_kind": "identifier_dynamic",
+        "first_arg_token_count": 1,
+        "direct_first_arg_animation_refs": [],
+        "function_animation_refs": [
+          "body",
+          "ladder_climboff",
+          "ladder_climbup"
+        ],
+        "nearest_preceding_using_animtree": {
+          "line": 4,
+          "tree": "generic_human"
+        }
+      },
+      {
+        "line": 23,
+        "byte_offset": 665,
+        "function_lexical_owner": "main",
+        "name_spelling": "GetMoveDelta",
+        "qualified_syntax": false,
+        "argc_lexical": 3,
+        "first_arg_kind": "identifier_dynamic",
+        "first_arg_token_count": 1,
+        "direct_first_arg_animation_refs": [],
+        "function_animation_refs": [
+          "body",
+          "ladder_climboff",
+          "ladder_climbup"
+        ],
+        "nearest_preceding_using_animtree": {
+          "line": 4,
+          "tree": "generic_human"
+        }
+      }
+    ]
+  },
+  "saved_archive_identity": {
+    "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak5.pk3",
+    "bytes": 80540215,
+    "sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1"
+  },
+  "targeted_readback": {
+    "archive_size_equal_saved": true,
+    "selected_member_bytes_equal_saved": true,
+    "selected_member_CRC32_equal_saved": true,
+    "selected_member_SHA256_equal_saved": true,
+    "whole_archive_SHA256_recomputed": false,
+    "member_text_or_bytes_written": false,
+    "original_source_modified": false,
+    "line_count": 39
+  },
+  "function": {
+    "name": "main",
+    "declaration_line": 6,
+    "using_animtree": {
+      "line": 4,
+      "tree": "generic_human"
+    },
+    "conditional_selector_in_this_function": false,
+    "loop_in_this_function": false,
+    "input_parameter_selects_arg0": false,
+    "external_cached_field_selects_arg0": false,
+    "dynamic_array_lookup_selects_arg0": false
+  },
+  "call_sites": [
+    {
+      "line": 21,
+      "lexical_binding": "unqualified GetMoveDelta",
+      "argument_count": 3,
+      "result_local": "endAnimDelta",
+      "arg0": {
+        "kind": "local_animation_value",
+        "local": "endAnim",
+        "reaching_definition_line": 17,
+        "producer_kind": "literal_animation_reference",
+        "tree": "generic_human",
+        "leaf": "ladder_climboff",
+        "intervening_local_write": false,
+        "conditional_local_write": false,
+        "source_level_domain": [
+          "ladder_climboff"
+        ]
+      },
+      "phase_arguments": [
+        {
+          "index": 1,
+          "kind": "integer_literal",
+          "value": 0,
+          "domain": [
+            0
+          ]
+        },
+        {
+          "index": 2,
+          "kind": "integer_literal",
+          "value": 1,
+          "domain": [
+            1
+          ]
+        }
+      ],
+      "source_level_phase_pair": [
+        0,
+        1
+      ]
+    },
+    {
+      "line": 23,
+      "lexical_binding": "unqualified GetMoveDelta",
+      "argument_count": 3,
+      "result_local": "cycleDelta",
+      "arg0": {
+        "kind": "local_animation_value",
+        "local": "climbAnim",
+        "reaching_definition_line": 16,
+        "producer_kind": "literal_animation_reference",
+        "tree": "generic_human",
+        "leaf": "ladder_climbup",
+        "intervening_local_write": false,
+        "conditional_local_write": false,
+        "source_level_domain": [
+          "ladder_climbup"
+        ]
+      },
+      "phase_arguments": [
+        {
+          "index": 1,
+          "kind": "integer_literal",
+          "value": 0,
+          "domain": [
+            0
+          ]
+        },
+        {
+          "index": 2,
+          "kind": "integer_literal",
+          "value": 1,
+          "domain": [
+            1
+          ]
+        }
+      ],
+      "source_level_phase_pair": [
+        0,
+        1
+      ]
+    }
+  ],
+  "pre_call_selection_and_flow": {
+    "source_selection_predicates": [],
+    "description": "On the ordinary main path that reaches these statements, both local definitions precede both queries. There is no branch, loop, reassignment, array selection or external field read selecting these two arg0 values. This is a local reaching-definition result, not a proof of invocation or successful runtime progression.",
+    "line_anchors": {
+      "pose_setup": [
+        9,
+        10
+      ],
+      "termination_registration": [
+        12
+      ],
+      "traverse_mode_calls": [
+        13,
+        14
+      ],
+      "local_animation_definitions": [
+        16,
+        17
+      ],
+      "first_native_animation_command": [
+        19
+      ],
+      "move_delta_queries": [
+        21,
+        23
+      ]
+    },
+    "invocation_or_event_cancellation_globally_proven": false,
+    "native_pre_call_success_proven": false,
+    "call_binding_in_original_executable_proven": false
+  },
+  "saved_declaration_and_clip_metadata": [
+    {
+      "name": "ladder_climboff",
+      "generic_human_declaration": {
+        "name": "ladder_climboff",
+        "ordinal": 320,
+        "parent": 5,
+        "branch": false,
+        "flags": []
+      },
+      "winning_xanim": {
+        "archive": "pak0.pk3",
+        "archive_order": 5,
+        "member": "xanim/ladder_climboff",
+        "member_bytes": 7772,
+        "CRC32": "3fde29bc",
+        "key": "xanim/ladder_climboff",
+        "member_sha256": "2a562819d9f94d5b73b0a05f88faefb9eeaf87dcb3fb844f64420b99058333f1"
+      },
+      "production_decoder_invoked": false
+    },
+    {
+      "name": "ladder_climbup",
+      "generic_human_declaration": {
+        "name": "ladder_climbup",
+        "ordinal": 321,
+        "parent": 5,
+        "branch": false,
+        "flags": []
+      },
+      "winning_xanim": {
+        "archive": "pak0.pk3",
+        "archive_order": 5,
+        "member": "xanim/ladder_climbup",
+        "member_bytes": 6280,
+        "CRC32": "db2c3dcf",
+        "key": "xanim/ladder_climbup",
+        "member_sha256": "e85a87956d57e897109b92840ec6bbb71065837b6ab9250debfa79362e6a8d07"
+      },
+      "production_decoder_invoked": false
+    }
+  ],
+  "current_port_VM_semantics_not_original_execution_evidence": {
+    "source": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\move-delta-vm.inc",
+      "bytes": 8145,
+      "sha256": "d7bd9557c32ce11e1a6189d65f5e70152961836409b53ffa81e1a6ec3dacaf22"
+    },
+    "anchors": [
+      {
+        "path": "src/game/cod1_gsc/move-delta-vm.inc",
+        "lines": [
+          63,
+          65,
+          66,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78
+        ],
+        "finding": "Selected VM lane requires 1..3 args, a current declared animation leaf and finite normalized phases. Both saved source literal pairs satisfy the scalar phase domain, if all separate runtime admissions succeed."
+      }
+    ],
+    "source_literal_phase_values_fit_current_port_phase_domain": true,
+    "current_declared_value_or_resource_owner_proven_by_this_audit": false,
+    "decoded_delta_or_return_vector_proven_by_this_audit": false
+  },
+  "limits": {
+    "original_GSC_text_published": false,
+    "original_resource_bytes_published": false,
+    "original_or_port_VM_execution": false,
+    "GAME_execution": false,
+    "catalog_or_decoder_executed": false,
+    "actual_ladder_actor_invocation_proven": false,
+    "native_host_result_proven": false,
+    "global_initialization_dominance_proven": false,
+    "global_alias_closure_proven": false,
+    "original_port_runtime_parity_proven": false
+  },
+  "bounded_conclusion": "The two saved dynamic identifier arguments have exact singleton source domains: endAnim -> ladder_climboff; climbAnim -> ladder_climbup. Both calls explicitly request the full normalized interval [0,1]. No runtime result or Actor/ladders execution claim follows.",
+  "local_binding_ownership": {
+    "scope": "Lexical local bindings in the saved main body only; not a claim about original engine internals or global alias closure.",
+    "occurrence_lines": {
+      "endAnim": [
+        17,
+        21,
+        30
+      ],
+      "climbAnim": [
+        16,
+        19,
+        23,
+        24
+      ]
+    },
+    "assignment_lines": {
+      "endAnim": [
+        17
+      ],
+      "climbAnim": [
+        16
+      ]
+    },
+    "local_reassignments_after_definition": false,
+    "arg0_binding_assigned_to_self_anim_level_or_array": false,
+    "arg0_binding_returned": false,
+    "local_binding_passed_by_reference_or_address": false,
+    "climbAnim_value_native_use_before_query": {
+      "line": 19,
+      "changes_local_binding_in_source": false
+    },
+    "argument_values_passed_to_calls": true,
+    "current_port_value_semantics_and_original_runtime_execution_distinguished": true
+  }
+}

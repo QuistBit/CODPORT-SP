@@ -1,0 +1,502 @@
+{
+  "schema": 1,
+  "experiment": "E0069",
+  "iteration": "0067",
+  "profile": "ladder-up",
+  "source_parent": "952d16e7def019551422bad62e86ae0882c01d46",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "production_changed": false,
+  "status": "passed_bounded_real_asset_catalog_decoder_DATA_component",
+  "totals": {
+    "configurations": 2,
+    "leaves_per_configuration": 2,
+    "groups_per_configuration": 24,
+    "total_groups": 48,
+    "owned_root_decodes": 8,
+    "decoder_refusals": 8,
+    "DATA_accepted": 64,
+    "DATA_refused": 60,
+    "catalog_parser_calls": 2
+  },
+  "units": {
+    "plain": {
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0067\\plain\\report.json",
+        "bytes": 493073,
+        "sha256": "59eab6b123d3a6df97b095718e27d11fe843fd37f868d6fdb6dfd27afed6ec9c"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0067\\plain\\gsc-move-delta-resource-manifest.json",
+        "bytes": 426493,
+        "sha256": "4d675222c8490b1223d42b7167c2d731d9d1da987772b809ad6fbbe8ee0c7928"
+      },
+      "private_resource_receipt": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0067\\plain\\private-resource-inputs.json",
+        "bytes": 10101,
+        "sha256": "681980f6e5c1c25b4d043f0a941ae0a26d6d9f165e4503ac615f86b37edc6f93"
+      },
+      "native_result": {
+        "schema": 1,
+        "status": "passed",
+        "leaves": 2,
+        "groups": 24,
+        "decoded_owned_roots": 4,
+        "decoder_refusals": 4,
+        "DATA_accepted": 32,
+        "DATA_refused": 30,
+        "catalog_parser_calls": 1,
+        "successful_GAME_queries": 0,
+        "original_numeric_equivalence_claim": false,
+        "full_GAME_tick_claim": false,
+        "production_speed_claim": false
+      },
+      "native_child_metrics": {
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.1239136999938637,
+        "user_cpu_seconds": 0.03125,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 0.0625,
+        "peak_working_set_bytes": 7069696,
+        "peak_pagefile_bytes": 2002944
+      },
+      "private_inputs": [
+        {
+          "key": "animtrees/generic_human.atr",
+          "winning_member": {
+            "archive": "pak5.pk3",
+            "archive_order": 10,
+            "member": "animtrees/generic_human.atr",
+            "member_bytes": 82787,
+            "CRC32": "ca4e05d0",
+            "key": "animtrees/generic_human.atr",
+            "member_sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c"
+          },
+          "private_file": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0067\\plain\\private-originals\\generic_human.atr",
+            "bytes": 82787,
+            "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c"
+          },
+          "private_readonly": true
+        },
+        {
+          "key": "xanim/ladder_climboff",
+          "winning_member": {
+            "archive": "pak0.pk3",
+            "archive_order": 5,
+            "member": "xanim/ladder_climboff",
+            "member_bytes": 7772,
+            "CRC32": "3fde29bc",
+            "key": "xanim/ladder_climboff",
+            "member_sha256": "2a562819d9f94d5b73b0a05f88faefb9eeaf87dcb3fb844f64420b99058333f1"
+          },
+          "private_file": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0067\\plain\\private-originals\\ladder_climboff",
+            "bytes": 7772,
+            "sha256": "2a562819d9f94d5b73b0a05f88faefb9eeaf87dcb3fb844f64420b99058333f1"
+          },
+          "private_readonly": true
+        },
+        {
+          "key": "xanim/ladder_climbup",
+          "winning_member": {
+            "archive": "pak0.pk3",
+            "archive_order": 5,
+            "member": "xanim/ladder_climbup",
+            "member_bytes": 6280,
+            "CRC32": "db2c3dcf",
+            "key": "xanim/ladder_climbup",
+            "member_sha256": "e85a87956d57e897109b92840ec6bbb71065837b6ab9250debfa79362e6a8d07"
+          },
+          "private_file": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0067\\plain\\private-originals\\ladder_climbup",
+            "bytes": 6280,
+            "sha256": "e85a87956d57e897109b92840ec6bbb71065837b6ab9250debfa79362e6a8d07"
+          },
+          "private_readonly": true
+        }
+      ],
+      "native_stdout_pin": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0067\\plain\\native.stdout.log",
+        "bytes": 9023,
+        "sha256": "b6b99db36e7e8bd2f3818fb642031b07a1ec52e9696e20521aeb77de9a5cf5e3"
+      },
+      "native_stderr_pin": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0067\\plain\\native.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "asan": {
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0067\\asan\\report.json",
+        "bytes": 493553,
+        "sha256": "d58dea1adce5448e6130b292571df325cc9a1b6f0c648ce9a7b1e727463f85e3"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0067\\asan\\gsc-move-delta-resource-manifest.json",
+        "bytes": 426840,
+        "sha256": "ccaacd7408fac6ed16ae3f47ba325e3c4cc6bbf73aa5256b44c553281db1f5cb"
+      },
+      "private_resource_receipt": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0067\\asan\\private-resource-inputs.json",
+        "bytes": 10097,
+        "sha256": "0b94f29c826cf97eb14f826a93911f706ff88508304833e3566a20b0ad48c536"
+      },
+      "native_result": {
+        "schema": 1,
+        "status": "passed",
+        "leaves": 2,
+        "groups": 24,
+        "decoded_owned_roots": 4,
+        "decoder_refusals": 4,
+        "DATA_accepted": 32,
+        "DATA_refused": 30,
+        "catalog_parser_calls": 1,
+        "successful_GAME_queries": 0,
+        "original_numeric_equivalence_claim": false,
+        "full_GAME_tick_claim": false,
+        "production_speed_claim": false
+      },
+      "native_child_metrics": {
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.24046750005800277,
+        "user_cpu_seconds": 0.078125,
+        "kernel_cpu_seconds": 0.09375,
+        "cpu_seconds": 0.171875,
+        "peak_working_set_bytes": 25157632,
+        "peak_pagefile_bytes": 300716032
+      },
+      "private_inputs": [
+        {
+          "key": "animtrees/generic_human.atr",
+          "winning_member": {
+            "archive": "pak5.pk3",
+            "archive_order": 10,
+            "member": "animtrees/generic_human.atr",
+            "member_bytes": 82787,
+            "CRC32": "ca4e05d0",
+            "key": "animtrees/generic_human.atr",
+            "member_sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c"
+          },
+          "private_file": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0067\\asan\\private-originals\\generic_human.atr",
+            "bytes": 82787,
+            "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c"
+          },
+          "private_readonly": true
+        },
+        {
+          "key": "xanim/ladder_climboff",
+          "winning_member": {
+            "archive": "pak0.pk3",
+            "archive_order": 5,
+            "member": "xanim/ladder_climboff",
+            "member_bytes": 7772,
+            "CRC32": "3fde29bc",
+            "key": "xanim/ladder_climboff",
+            "member_sha256": "2a562819d9f94d5b73b0a05f88faefb9eeaf87dcb3fb844f64420b99058333f1"
+          },
+          "private_file": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0067\\asan\\private-originals\\ladder_climboff",
+            "bytes": 7772,
+            "sha256": "2a562819d9f94d5b73b0a05f88faefb9eeaf87dcb3fb844f64420b99058333f1"
+          },
+          "private_readonly": true
+        },
+        {
+          "key": "xanim/ladder_climbup",
+          "winning_member": {
+            "archive": "pak0.pk3",
+            "archive_order": 5,
+            "member": "xanim/ladder_climbup",
+            "member_bytes": 6280,
+            "CRC32": "db2c3dcf",
+            "key": "xanim/ladder_climbup",
+            "member_sha256": "e85a87956d57e897109b92840ec6bbb71065837b6ab9250debfa79362e6a8d07"
+          },
+          "private_file": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0067\\asan\\private-originals\\ladder_climbup",
+            "bytes": 6280,
+            "sha256": "e85a87956d57e897109b92840ec6bbb71065837b6ab9250debfa79362e6a8d07"
+          },
+          "private_readonly": true
+        }
+      ],
+      "native_stdout_pin": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0067\\asan\\native.stdout.log",
+        "bytes": 9022,
+        "sha256": "7ae4ae44ef221ebf05f6730353e3382d33296bef2578cfa32635330ae7b5a075"
+      },
+      "native_stderr_pin": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0067\\asan\\native.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "comparisons": {
+    "plain_asan_case_metadata_and_vector_digests_identical": true,
+    "compared_case_rows": 24,
+    "normalized_source_equal": true,
+    "removed_source_fields_only": [
+      "build_id",
+      "configuration"
+    ],
+    "result_equal": true,
+    "canonical_case_metadata_sha256": "56816323d531cceb10a8e8a58565da942341e8945c7421ad5dac15912f85479d",
+    "performance_comparison": false
+  },
+  "leaf_metadata_and_groups": [
+    {
+      "leaf": "ladder_climboff",
+      "metadata": {
+        "ordinal": 320,
+        "parent": 5,
+        "declaration_flags": 0,
+        "source_offset": 10831,
+        "root_flags": 2,
+        "frames": 30,
+        "serialized_frames": 30,
+        "fps": 30,
+        "rotation_keys": 0,
+        "translation_keys": 19,
+        "notes": 0
+      },
+      "groups": [
+        {
+          "group": 0,
+          "name": "catalog_unique_leaf",
+          "DATA_accepted": 0,
+          "DATA_refused": 0,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 1,
+          "name": "owned_double_decode",
+          "DATA_accepted": 0,
+          "DATA_refused": 0,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 2,
+          "name": "argc1_defaults",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "d8e0004d"
+        },
+        {
+          "group": 3,
+          "name": "argc1_ignored_nonfinite",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "d8e0004d"
+        },
+        {
+          "group": 4,
+          "name": "argc2_defaults",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "c2d54a5b"
+        },
+        {
+          "group": 5,
+          "name": "argc2_ignored_end",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "c2d54a5b"
+        },
+        {
+          "group": 6,
+          "name": "equal_phase_zero",
+          "DATA_accepted": 3,
+          "DATA_refused": 0,
+          "vector_digest": "17e22395"
+        },
+        {
+          "group": 7,
+          "name": "forward_finite_repeat",
+          "DATA_accepted": 3,
+          "DATA_refused": 0,
+          "vector_digest": "42c084d5"
+        },
+        {
+          "group": 8,
+          "name": "reverse_finite_repeat",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "06c83e55"
+        },
+        {
+          "group": 9,
+          "name": "invalid_consumed_phase_atomic",
+          "DATA_accepted": 0,
+          "DATA_refused": 10,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 10,
+          "name": "invalid_call_atomic",
+          "DATA_accepted": 0,
+          "DATA_refused": 5,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 11,
+          "name": "decoder_exact_end",
+          "DATA_accepted": 0,
+          "DATA_refused": 0,
+          "vector_digest": "811c9dc5"
+        }
+      ]
+    },
+    {
+      "leaf": "ladder_climbup",
+      "metadata": {
+        "ordinal": 321,
+        "parent": 5,
+        "declaration_flags": 0,
+        "source_offset": 10850,
+        "root_flags": 3,
+        "frames": 20,
+        "serialized_frames": 21,
+        "fps": 30,
+        "rotation_keys": 0,
+        "translation_keys": 4,
+        "notes": 0
+      },
+      "groups": [
+        {
+          "group": 0,
+          "name": "catalog_unique_leaf",
+          "DATA_accepted": 0,
+          "DATA_refused": 0,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 1,
+          "name": "owned_double_decode",
+          "DATA_accepted": 0,
+          "DATA_refused": 0,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 2,
+          "name": "argc1_defaults",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "02ac960f"
+        },
+        {
+          "group": 3,
+          "name": "argc1_ignored_nonfinite",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "02ac960f"
+        },
+        {
+          "group": 4,
+          "name": "argc2_defaults",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "781ea52f"
+        },
+        {
+          "group": 5,
+          "name": "argc2_ignored_end",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "781ea52f"
+        },
+        {
+          "group": 6,
+          "name": "equal_phase_zero",
+          "DATA_accepted": 3,
+          "DATA_refused": 0,
+          "vector_digest": "17e22395"
+        },
+        {
+          "group": 7,
+          "name": "forward_finite_repeat",
+          "DATA_accepted": 3,
+          "DATA_refused": 0,
+          "vector_digest": "b8fb3125"
+        },
+        {
+          "group": 8,
+          "name": "reverse_finite_repeat",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "b68aa161"
+        },
+        {
+          "group": 9,
+          "name": "invalid_consumed_phase_atomic",
+          "DATA_accepted": 0,
+          "DATA_refused": 10,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 10,
+          "name": "invalid_call_atomic",
+          "DATA_accepted": 0,
+          "DATA_refused": 5,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 11,
+          "name": "decoder_exact_end",
+          "DATA_accepted": 0,
+          "DATA_refused": 0,
+          "vector_digest": "811c9dc5"
+        }
+      ]
+    }
+  ],
+  "original_integrity": {
+    "archive_count": 16,
+    "both_configurations_before_after_equal": true,
+    "post_run_current_archive_hashes_evaluated_by_this_summary": false,
+    "final_archive_and_source_readback_owner": "root final verify_inputs/resources",
+    "all_six_private_inputs_current_hashes_and_readonly_verified": true,
+    "original_GSC_read_by_component": false,
+    "original_payloads_published": false
+  },
+  "resource_identities": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0067\\ladder-up-resource-identities.json",
+    "bytes": 7731,
+    "sha256": "07133663a74446f2addb74b5f394924f70381b89b7a524c5e44ba11f4d08b80b"
+  },
+  "case_plan": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0067\\resource-case-plan.json",
+    "bytes": 6526,
+    "sha256": "11348857513b0d6faffc551713b04932c44e9939cf75eec0c9c821f000e1eaaa"
+  },
+  "source_flow_reference": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0067\\ladder-up-value-flow.json",
+    "bytes": 10618,
+    "sha256": "29b205c5b09082a77ca9faeb39ad578b176bf4272c7c1723c159b9d16258b338"
+  },
+  "scope": [
+    "Selected generic_human declaration catalog and two saved ladder-up winning clips only.",
+    "Actual whole production catalog parser, exact-end root decoder and MoveDelta DATA component code.",
+    "Four actual translation units compiled; VM/Session/GAME/native host execution is not exercised.",
+    "Metadata and vector-digest equality between plain and ASan only; not an original-executable numeric oracle.",
+    "Singleton source arg0 and full phases [0,1] are a separate source proof; no actual ladder Actor invocation is proved.",
+    "Commercial resource bytes, raw reports/includes/stdout/error payload remain private."
+  ],
+  "production_binary_execution_claim": false,
+  "VM_execution_claim": false,
+  "Session_execution_claim": false,
+  "GAME_execution_claim": false,
+  "successful_GAME_queries": 0,
+  "performance_comparison": false,
+  "production_speed_claim": false,
+  "metrics_scope": "One native component child per configuration; diagnostic single runs, not A/B, speedup or GAME cost",
+  "failed_attempts_in_inspected_reports": 0
+}

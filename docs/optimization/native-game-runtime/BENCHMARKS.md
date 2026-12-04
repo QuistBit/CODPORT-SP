@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0069 /0067 — single-run component diagnostics, не ускорение.** Windows VPS/KVM4vCPU; parent `952d16e7def019551422bad62e86ae0882c01d46`, src0fe unchanged. Plain24+ASan24 groups PASS; per-child CPU/wall/memory и binary/config/input hashes в [build-summary](evidence/iteration-0067/build-summary.json). По одному native process/config, builds concurrent; control/repeats/A-B нет, GAME/whole-tick/FPS claims нет. Namespace ordering — source finding, не benchmark.
+
 **E0068 /0066 — component execution diagnostics, не A/B.** Windows VPS x64/KVM4vCPU, MSVC x86; parent `af7ab6ed93c556b453069de592baf6191fa05d18`, production0fe unchanged. По одному native process plain и ASan; builds выполнялись параллельно, softwareGL не использовался. CPU/user/kernel, wall, peak working set/pagefile и binary/config hashes сохранены в [build-summary](evidence/iteration-0066/build-summary.json).144 functional groups PASS; control/candidate repeats и speed/full SV tick выводов нет. ASan/обычный процесс нельзя сравнивать как performance-кандидаты.
 
 **E0067 /0065 — source-only, без performance-измерения.** Parent `7e0712b11e14fa5d986287a627d8708891582074`, production src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` неизменен.42 conditional integer combinations — математический bound, не CPU benchmark/VM replay; A/B, CPU/wall/memory новых сборок не измерялись. Скорость/стоимость GAME не заявляются. [Доказательства](evidence/iteration-0065/README.md).

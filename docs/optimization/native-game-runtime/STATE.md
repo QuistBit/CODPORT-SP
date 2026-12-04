@@ -2,18 +2,18 @@
 
 **Текущий режим: архитектура P1–P9 и компонентная промежуточная приёмка**
 
-Пользователь изменил регламент после итерации0064. Авторитетная политика — [TESTING_POLICY](TESTING_POLICY.md), счётчик/пакет приёмки — [TESTING_STATE](TESTING_STATE.json). Административная правка политики не считается разработкой; последняя завершённая техническая итерация —0066/E0068. Игровые испытания не обязательны для каждого запуска. Старые game-first/PORT FIRST планы ниже сохраняют историю, но не управляют текущей очередью.
+Пользователь изменил регламент после итерации0064. Авторитетная политика — [TESTING_POLICY](TESTING_POLICY.md), счётчик/пакет приёмки — [TESTING_STATE](TESTING_STATE.json). Административная правка политики не считается разработкой; последняя завершённая техническая итерация —0067/E0069. Игровые испытания не обязательны для каждого запуска. Старые game-first/PORT FIRST планы ниже сохраняют историю, но не управляют текущей очередью.
 
 | Поле | Актуальное состояние |
 |---|---|
 | Ветка / Base | optimization/native-game-runtime / be32540c857f6b099eade25f843065263eb19c6b |
-| Последний принятый коммит до0066 | af7ab6ed93c556b453069de592baf6191fa05d18; итоговый опубликованный SHA0066 определяется Git |
-| Следующая задача | NCR-100 / NGR-0117B4D2B: required compiled-graph declaration/catalog producer → существующий genuine GAME intake/Actor admission. Установить compile/prepare ordering и selected/deferred predicate; затем малый общий production slice, не повторный аудит готового explicit1..8 intake |
-| Что переиспользовать | [E0068 результаты/next](evidence/iteration-0066/README.md), E0043–E0047 namespace/intake/identity/currentness, E0067 conditional bound. D3 remaining6sites открыты; независимый next — ladder_up21/23 producer/phase, не lexical-ready admission |
+| Последний принятый коммит до0067 | 952d16e7def019551422bad62e86ae0882c01d46; итоговый опубликованный SHA0067 определяется Git |
+| Следующая задача | NCR-100 / NGR-0117B4D2B3: согласованный capture→acquisition→publication protocol. E0069 ordering audit завершён; нужен real same-Program consumer, сохранение parse/link/runtime scope и epoch/lifetime. Без unused API/late setter |
+| Что переиспользовать | [E0069 ordering и ladder_up](evidence/iteration-0067/README.md), E0043–E0047 explicit1..8 intake/namespace/currentness. Remaining D3 теперь4sites: SetPoseMovement, ladder_down, stairs_down, stairs_up; рассматривать batch, не новый census |
 | Приёмка следующего шага | Source-bound результаты и достаточные целевые plain/ASan component cases для реально изменённой границы; UNKNOWN/out-of-range/undefined/error не ослаблять. Игра только для конкретного вопроса, который компоненты не закрывают |
 | Pending game | E0066 corrected stance/jump/R241 остаются TESTING в очереди; не блокируют независимые P1–P9 и не являются обязательным следующим запуском |
 | Полная регрессия | Anchor64; окно70–72, целевая70, либо раньше после существенного architecture change. Last full Training attempt/pass не подтверждены (null), E0065 first3 — только bounded acceptance |
-| Итерация0066 / проверки | E0068 actual catalog/decoder/DATA: plain72 + ASan72 PASS; per config12owned roots/12EOFrefusals/96DATAaccept/90DATArefuse, case metadata/digests equal. Whole3GSC TUs+main compiled, не GAME binding/VM execution. Production0fe/ABI/игровые binaries unchanged; game/A-B NR. Profile/default/cross-reuse checks PASS |
+| Итерация0067 / проверки | Точный namespace phase contract; ladder_up locals→2calls/0→1 qualified. Existing DATA plain24+ASan24 PASS;4owned roots/4EOFrefusal/32accept/30refuse per config, metadata/digests equal. Whole3GSC TUs+main compiled, zeroerrors/same6warnings. Production0fe/ABI/game binaries unchanged; no game/performance grant |
 | Автоматизация | codport-sp-game ACTIVE, каждые30мин; прежние mutex, branch/no-merge/ownership/secret guards сохранены |
 
 При каждом техническом результате обновлять TESTING_STATE: completed iteration, integration batch, actual full attempts/pass. Не превращать компонентный PASS в full campaign acceptance; не повторять успешные сценарии без технического основания. Блокер отдельной проверки документировать, затем продолжать независимую архитектурную работу.

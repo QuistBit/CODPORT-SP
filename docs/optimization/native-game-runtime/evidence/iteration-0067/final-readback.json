@@ -1,0 +1,174 @@
+{
+  "schema": 1,
+  "experiment": "E0069",
+  "status": "passed",
+  "utc": "2026-12-04T20:44:36.574264+00:00",
+  "source_parent": "952d16e7def019551422bad62e86ae0882c01d46",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "production_changed": false,
+  "runner": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_gsc_move_delta_resource_test.py",
+    "bytes": 22533,
+    "sha256": "6a445ea7b539af28f0857cbdb9456b211609d97d5705bde07122ab3581e93ea1"
+  },
+  "actual_configs": [
+    {
+      "configuration": "plain",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0067\\plain\\report.json",
+        "bytes": 493073,
+        "sha256": "59eab6b123d3a6df97b095718e27d11fe843fd37f868d6fdb6dfd27afed6ec9c"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0067\\plain\\gsc-move-delta-resource-manifest.json",
+        "bytes": 426493,
+        "sha256": "4d675222c8490b1223d42b7167c2d731d9d1da987772b809ad6fbbe8ee0c7928"
+      },
+      "compile_and_link_errors": 0,
+      "warnings_in_unchanged_parent_sources": [
+        {
+          "path": "src/game/cod1_gsc/gsc_vm_turret_spawn.inc",
+          "line": 29,
+          "code": "C4101"
+        },
+        {
+          "path": "src/game/cod1_gsc/actor-float-session.inc",
+          "line": 49,
+          "code": "C4244"
+        },
+        {
+          "path": "src/game/cod1_gsc/actor-float-session.inc",
+          "line": 94,
+          "code": "C4244"
+        },
+        {
+          "path": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+          "line": 77,
+          "code": "C4101"
+        },
+        {
+          "path": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+          "line": 77,
+          "code": "C4101"
+        },
+        {
+          "path": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+          "line": 77,
+          "code": "C4101"
+        }
+      ],
+      "resources_before_after": "unchanged; readonly private bytes pinned",
+      "native_reaped": true
+    },
+    {
+      "configuration": "asan",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0067\\asan\\report.json",
+        "bytes": 493553,
+        "sha256": "d58dea1adce5448e6130b292571df325cc9a1b6f0c648ce9a7b1e727463f85e3"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0067\\asan\\gsc-move-delta-resource-manifest.json",
+        "bytes": 426840,
+        "sha256": "ccaacd7408fac6ed16ae3f47ba325e3c4cc6bbf73aa5256b44c553281db1f5cb"
+      },
+      "compile_and_link_errors": 0,
+      "warnings_in_unchanged_parent_sources": [
+        {
+          "path": "src/game/cod1_gsc/gsc_vm_turret_spawn.inc",
+          "line": 29,
+          "code": "C4101"
+        },
+        {
+          "path": "src/game/cod1_gsc/actor-float-session.inc",
+          "line": 49,
+          "code": "C4244"
+        },
+        {
+          "path": "src/game/cod1_gsc/actor-float-session.inc",
+          "line": 94,
+          "code": "C4244"
+        },
+        {
+          "path": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+          "line": 77,
+          "code": "C4101"
+        },
+        {
+          "path": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+          "line": 77,
+          "code": "C4101"
+        },
+        {
+          "path": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+          "line": 77,
+          "code": "C4101"
+        }
+      ],
+      "resources_before_after": "unchanged; readonly private bytes pinned",
+      "native_reaped": true
+    }
+  ],
+  "plain_ASan_case_metadata_and_digests_equal": true,
+  "native_processes": 2,
+  "native_groups_total": 48,
+  "original16_PK3_final_readback": "unchanged",
+  "evidence_files": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0067\\build-summary.json",
+      "bytes": 39044,
+      "sha256": "52b57ba0156b6a7a2d85849a3d1d61083f96a27ccd405b167846160847c72137"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0067\\component-summary.json",
+      "bytes": 18917,
+      "sha256": "99e232f3163124498d11f9c6f0babce52e3785bd0df478f75a680c24153628fd"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0067\\ladder-up-resource-identities.json",
+      "bytes": 7731,
+      "sha256": "07133663a74446f2addb74b5f394924f70381b89b7a524c5e44ba11f4d08b80b"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0067\\ladder-up-value-flow.json",
+      "bytes": 10618,
+      "sha256": "29b205c5b09082a77ca9faeb39ad578b176bf4272c7c1723c159b9d16258b338"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0067\\ordering-review.json",
+      "bytes": 12996,
+      "sha256": "8823a11bff3408ee6850e53553473fc074d3fd186740cfa302c839268a139625"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0067\\README.md",
+      "bytes": 5947,
+      "sha256": "a7e4579da7bf018562a31f6bfc3435a276eeeba67dfb2df9424053f64dc94ba6"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0067\\resource-case-plan.json",
+      "bytes": 6526,
+      "sha256": "11348857513b0d6faffc551713b04932c44e9939cf75eec0c9c821f000e1eaaa"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0067\\tool-validation.json",
+      "bytes": 747,
+      "sha256": "abfe2e49b91d4cede26d60e90e398ba4d0a897a8c9652b53d658826c5e478f9a"
+    }
+  ],
+  "cadence": "completed67, count3, Training70-72, full attempt/pass null",
+  "GAME_VM_or_Actor_acceptance": false,
+  "performance_claim": false,
+  "next_architecture_task": {
+    "id": "NCR-100 / NGR-0117B4D2B3",
+    "mechanism": "Coordinated required-tree capture/acquisition/publication protocol",
+    "next_step": "NGR-0117B4D2B3: use E0069 phase evidence without repeating the audit. Define a coordinated metadata-capture -> catalog-acquisition -> publication transition with a real same-Session/Program consumer, respecting namespace-sensitive parse, postlink admissions and the actual profile-specific retained/scoped Runtime binding policy; implement a small server-private reviewable slice only when its authority/lifetime contract is sound. Preserve explicit/legacy namespace selection and all genuine owner/epoch/retirement/reentry guards. Do not add an unused snapshot API or late setter, collect prelink zero admissions, equate direct closure with Runtime requirements, or introduce recompilation as an assumed fix. Independent fallback: batch four remaining saved D3 sites (SetPoseMovement, ladder_down, stairs_down, stairs_up) producer/phase proof; no new census or stand.",
+    "resume_evidence": "evidence/iteration-0067/README.md",
+    "avoid_repeating": [
+      "E0069 precompile namespace / postlink admission / runtime-binding phase audit",
+      "Completed explicit1..8 intake and catalog identity reconstruction",
+      "Corner/exposedcombat/ladder_up producer and DATA coverage without a changed dependency",
+      "Campaign census, P0 menu/RDP/neutral fixture work"
+    ],
+    "verification": "A real production consumer, affected production compile and focused existing namespace/Session/owner refusal tests. No game unless a changed mechanism has an uncovered integration question."
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "experiment": "E0069",
+  "iteration": "0067",
+  "profile": "ladder-up",
+  "status": "bounded_archive_layer_resource_metadata",
+  "source_parent": "952d16e7def019551422bad62e86ae0882c01d46",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "previous_census": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0040\\delta-census.json",
+    "bytes": 40557,
+    "sha256": "7145aa77530bd463ff567ff004d3bb24d985bab713f396f1bcb2cb4abfb4f66a"
+  },
+  "previous_resource_schema": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0047\\corner-resource-identities.json",
+    "bytes": 5585,
+    "sha256": "77d11c0d9d16aced612deb50ad3099f82960460f867b924c9d469be6c83f7ada"
+  },
+  "finite_leaf_reference": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0067\\ladder-up-value-flow.json",
+    "bytes": 10618,
+    "sha256": "29b205c5b09082a77ca9faeb39ad578b176bf4272c7c1723c159b9d16258b338"
+  },
+  "VFS_source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\qcommon\\files.c",
+    "bytes": 95260,
+    "sha256": "454fb92f8db5e037028e578b2f77b77714dd4aff5495c41b8f7ad4e291ddcaea"
+  },
+  "decoder_header_source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\qcommon\\cod1_actor_root14.h",
+    "bytes": 9405,
+    "sha256": "010af2392af99040741b91ab317bc30bbe3d30e942be4093bcaf9091c837d8b9"
+  },
+  "scope": "Only three exact resource keys searched across current known16 archive central directories; ATR and two XAnim payloads read once each in memory for identities and nine-byte v14 header metadata only. Reuses saved declaration/winner records; no GSC, campaign, dynamic-site or global resource census.",
+  "archive_count": 16,
+  "current_archive_filename_set_matches_E42": true,
+  "winning_containers_before_after": [
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak5.pk3",
+      "bytes": 80540215,
+      "sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+      "bytes": 164229067,
+      "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20"
+    }
+  ],
+  "winning_container_pins_match_saved_E42": true,
+  "resources": [
+    {
+      "key": "animtrees/generic_human.atr",
+      "archive_layer_matches": [
+        {
+          "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak5.pk3",
+          "archive_order": 10,
+          "member": "animtrees/generic_human.atr",
+          "bytes": 82787,
+          "CRC32": "ca4e05d0"
+        }
+      ],
+      "winner": {
+        "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak5.pk3",
+        "archive_order": 10,
+        "member": "animtrees/generic_human.atr",
+        "bytes": 82787,
+        "CRC32": "ca4e05d0",
+        "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c"
+      },
+      "container_stable_before_after": true,
+      "current_ATR_identity_matches_saved_E47": true
+    },
+    {
+      "key": "xanim/ladder_climboff",
+      "archive_layer_matches": [
+        {
+          "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+          "archive_order": 5,
+          "member": "xanim/ladder_climboff",
+          "bytes": 7772,
+          "CRC32": "3fde29bc"
+        }
+      ],
+      "winner": {
+        "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+        "archive_order": 5,
+        "member": "xanim/ladder_climboff",
+        "bytes": 7772,
+        "CRC32": "3fde29bc",
+        "sha256": "2a562819d9f94d5b73b0a05f88faefb9eeaf87dcb3fb844f64420b99058333f1"
+      },
+      "container_stable_before_after": true,
+      "name": "ladder_climboff",
+      "header_metadata": {
+        "version": 14,
+        "frames": 30,
+        "bones": 55,
+        "flags": 2,
+        "fps": 30,
+        "root_flag2": true,
+        "loop_flag1": false
+      },
+      "saved_E42_declaration_metadata": {
+        "name": "ladder_climboff",
+        "ordinal": 320,
+        "parent": 5,
+        "branch": false,
+        "flags": []
+      },
+      "catalog_leaf_exists_in_saved_matching_ATR": true,
+      "current_winner_matches_saved_E42": true,
+      "header_within_current_decoder_admission": true,
+      "root_track_flag_present": true,
+      "production_catalog_or_decoder_executed": false
+    },
+    {
+      "key": "xanim/ladder_climbup",
+      "archive_layer_matches": [
+        {
+          "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+          "archive_order": 5,
+          "member": "xanim/ladder_climbup",
+          "bytes": 6280,
+          "CRC32": "db2c3dcf"
+        }
+      ],
+      "winner": {
+        "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+        "archive_order": 5,
+        "member": "xanim/ladder_climbup",
+        "bytes": 6280,
+        "CRC32": "db2c3dcf",
+        "sha256": "e85a87956d57e897109b92840ec6bbb71065837b6ab9250debfa79362e6a8d07"
+      },
+      "container_stable_before_after": true,
+      "name": "ladder_climbup",
+      "header_metadata": {
+        "version": 14,
+        "frames": 20,
+        "bones": 55,
+        "flags": 3,
+        "fps": 30,
+        "root_flag2": true,
+        "loop_flag1": true
+      },
+      "saved_E42_declaration_metadata": {
+        "name": "ladder_climbup",
+        "ordinal": 321,
+        "parent": 5,
+        "branch": false,
+        "flags": []
+      },
+      "catalog_leaf_exists_in_saved_matching_ATR": true,
+      "current_winner_matches_saved_E42": true,
+      "header_within_current_decoder_admission": true,
+      "root_track_flag_present": true,
+      "production_catalog_or_decoder_executed": false
+    }
+  ],
+  "catalog_leaf_existence_flags": [
+    {
+      "name": "ladder_climboff",
+      "exists_in_saved_matching_ATR": true,
+      "branch": false,
+      "flags": []
+    },
+    {
+      "name": "ladder_climbup",
+      "exists_in_saved_matching_ATR": true,
+      "branch": false,
+      "flags": []
+    }
+  ],
+  "missing_selected_keys": [],
+  "header_or_root_flag_blockers": [],
+  "finite_flow_authority": "Saved ladder-up-value-flow.json qualifies direct sole local definitions16/17 to calls21/23 and literal phases0,1. This resource intake does not reread GSC or grant original runtime, global alias or Actor authority.",
+  "native_jobs": 0,
+  "production_edits": 0,
+  "original_GSC_reads": 0,
+  "original_resource_unique_keys_read_in_memory": 3,
+  "original_resource_payload_read_operations": 3,
+  "payload_read_operation_scope": "Exactly one before/after-winning-container-pinned payload read per selected ATR/XAnim key; no payload file was written.",
+  "original_payloads_written": false,
+  "original_payloads_embedded": false,
+  "actual_production_decode_acceptance": false,
+  "actual_production_catalog_acceptance": false,
+  "original_numeric_equivalence_acceptance": false,
+  "live_GAME_or_Actor_acceptance": false,
+  "limit": "Archive-layer winners only; current loose/profile/mounted overrides are outside this isolated component. Full16 container rechecks and actual production decoder/DATA execution belong to the runner. Header admission/root flag does not validate the full root track."
+}
