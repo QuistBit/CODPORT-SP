@@ -18,11 +18,13 @@ def main():
     p.add_argument('--seconds',type=int,default=120)
     p.add_argument('--go',action='store_true')
     p.add_argument('--test-mouse-controls',action='store_true',help='Opt-in generic controls-only test profile; no original cfg/GSC edits')
+    p.add_argument('--test-mouse-preset',choices=('basic','stance','stance-trace'),default='basic',help='Fixed test controls preset; stance presets require --test-mouse-controls')
     a=p.parse_args()
     server=a.server_repo.resolve()
     sys.path.insert(0,str(server/'tools/automation'))
     import native_campaign_runtime as runtime
     need=runtime.need
+    need(a.test_mouse_controls or a.test_mouse_preset=='basic','Non-basic mouse preset requires --test-mouse-controls')
     m=runtime.load(a.manifest)
     worktree=Path(m['worktree']).resolve()
     git=lambda *args:subprocess.check_output(['git',*args],cwd=worktree,text=True).strip()
@@ -42,6 +44,7 @@ def main():
     runtime.pe32(candidate)
     args=argparse.Namespace(experiment='E0060',case='port',capture_crash=False,record_events=False,
           test_mouse_controls=a.test_mouse_controls,
+          test_mouse_preset=a.test_mouse_preset,
           steam_dir=None,mesa_manifest=server/'build/native-campaign-runtime/dependencies/mesa-26.3.1-msvc/mesa-wgl-x86-manifest.json',
           mesa_extension_max_year=2005,menu=True,map='training',seconds=a.seconds,out=a.out,
           build_manifest=server/'build/native-game-runtime/iteration-0048/build-manifest.json',
@@ -49,6 +52,8 @@ def main():
     plan=runtime.make_plan(args)
     need(not a.test_mouse_controls or plan.get('test_controls_profile') is not None,
          'Selected server runtime must support the explicit test controls profile')
+    need(a.test_mouse_preset=='basic' or plan['test_controls_profile'].get('preset','basic')==a.test_mouse_preset,
+         'Selected server runtime must support the explicit test mouse preset')
     # Keep every base/source/asset/cleanup check. Name the deliberate derivative;
     # never manufacture a passed production build manifest for it.
     row={**m['candidate'],'name':'WolfSP.exe'}
