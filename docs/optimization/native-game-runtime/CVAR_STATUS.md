@@ -1,0 +1,28 @@
+# Cvar status
+
+Дата:4 декабря2026; E0052 / iteration0050. Parent `ac040d6976a21f0e5a161455aca7eb6d6a22317c`, производственный src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` без изменений. Это baseline/карта оставшейся работы, не приёмка P9.
+
+Статусы: MATCHED, PARTIAL, MISMATCH, MISSING, LEGACY, EXTENSION, UNVERIFIED. MATCHED требует реального consumer/поведенческого сравнения, регистрации недостаточно.
+
+Локальный original default.cfg найден ровно в одном из16 Main PK3: `localized_english_pak0.pk3/default.cfg`,1366байт, SHA256 `435b1c22ecea89766a8b6d193ac3d2e7604d80d4e0cd2e145f5f82b2ad0f8132`. Полный executable census:36 statements =29 bind +6 set +1 unbindall. Комментарии не исполняются. [Машинная таблица](evidence/iteration-0050/compatibility-default-cfg.json).
+
+Ниже полная таблица **шести Cvars, назначаемых этим exact default.cfg**. Это не полный список retail Cvars: engine defaults, included configs, меню и динамические регистрации исследуются отдельно. Отдельные name/value metadata не содержат исходный CFG/комментарии или full29bind payload. Original CFG assignments не доказывают engine reset defaults, реальный тип, flags или диапазон.
+
+| Original name | Значение в original default.cfg | Original type/flags/range | Port default / flags source | Реальный source consumer / назначение | Применение / restart | Статус |
+|---|---|---|---|---|---|---|
+| `sensitivity` | `5` | UNVERIFIED | `5` / `CVAR_ARCHIVE` (src/client/cl_main.c:2537) | src/client/cl_input.c:503; Mouse delta scale | CL_MouseMove input processing; No source latch flag; live read each input update; runtime/menu effect unverified | PARTIAL: source consumer есть, runtime/original parity не проверена |
+| `cl_freelook` | `1` | UNVERIFIED | `1` / `CVAR_ARCHIVE` (src/client/cl_main.c:2539) | src/client/cl_input.c:65, src/client/cl_input.c:545; Mouse look gate | Mlook key release and mouse input update; No source latch flag; live read; runtime/menu effect unverified | PARTIAL: source consumer есть, runtime/original parity не проверена |
+| `ui_mousePitch` | `0` | UNVERIFIED | Literal Cvar_Get не найден; UI set/read code существует | src/ui/ui_main.c:4474, src/ui/ui_main.c:6753; UI invert-mouse state mirrored to m_pitch | Menu script branch and UI initialization mirror; Runtime UI event ordering unverified; no literal Cvar_Get registration found | PARTIAL: source consumer есть, runtime/original parity не проверена |
+| `m_pitch` | `0.022` | UNVERIFIED | `0.022` / `CVAR_ARCHIVE` (src/client/cl_main.c:2561) | src/client/cl_input.c:546; Vertical mouse coefficient | Mouse look calculation; CVAR_ARCHIVE without CVAR_LATCH at source; live read; runtime/menu effect unverified | PARTIAL: source consumer есть, runtime/original parity не проверена |
+| `m_filter` | `0` | UNVERIFIED | `0` / `CVAR_ARCHIVE` (src/client/cl_main.c:2565) | src/client/cl_input.c:491; Mouse sample filtering gate | CL_MouseMove sampling; CVAR_ARCHIVE without CVAR_LATCH at source; live read; runtime/menu effect unverified | PARTIAL: source consumer есть, runtime/original parity не проверена |
+| `cl_mouseAccel` | `0` | UNVERIFIED | `0` / `CVAR_ARCHIVE` (src/client/cl_main.c:2538) | src/client/cl_input.c:503; Rate-dependent mouse sensitivity term | CL_MouseMove input processing; CVAR_ARCHIVE without CVAR_LATCH at source; live read; runtime/menu effect unverified | PARTIAL: source consumer есть, runtime/original parity не проверена |
+
+Сравнение текстовых cfg assignments с literal source defaults хранится отдельным полем JSON; runtime startup выполняет cfg, затем другие файлы/+set, поэтому различие resetString не равно доказанному различию итоговой настройки. `ui_mousePitch` отражает UI state; прямой Cvar_Get не найден, это не MISSING при наличии actual UI consumers.
+
+Дополнительный [port Cvar_Get literal census](evidence/iteration-0050/compatibility-port-cvar-literals.json) содержит 435 calls / 381 unique names. Это исходные регистрационные metadata, не полный registry: cvarTable/vmCvar, macros, dynamic names и compile branches не покрыты. Ни одна запись не превращена в MATCHED по наличию строки.
+
+- [ ] Расширить original registry beyond default.cfg по настоящим original registration/consumer witnesses и меню.
+- [ ] Для каждой строки установить engine default/type/flags/range, назначение, точный consumer, момент применения, restart/archive и runtime effect.
+- [ ] Добавить полный портовый registry с cvarTable/vmCvar и динамическими регистрациями; отделить LEGACY/EXTENSION по потребителям.
+- [ ] Проверить меню, archive/restart/reset и clean config на paired retail/port input trace.
+- [ ] Удалять RTCW Cvars только после consumer/dependency аудита, сохранив общий необходимый id Tech3 код.

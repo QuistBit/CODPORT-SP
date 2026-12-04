@@ -1,0 +1,28 @@
+# Module ABI status
+
+Дата:4 декабря2026; E0052 / iteration0050. Parent `ac040d6976a21f0e5a161455aca7eb6d6a22317c`, производственный src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` без изменений. Это baseline/карта оставшейся работы, не приёмка P9.
+
+[Disk PE/export metadata](evidence/iteration-0050/compatibility-pe-metadata.json) получены непосредственно из четырёх retail и четырёх E0050 файлов без исполнения. Имена экспорта не устанавливают calling convention, arity, enum/table contents или структура/владение данных.
+
+Retail: CoDSP.exe: (no named exports), gamex86.dll: dllEntry, vmMain, cgamex86.dll: dllEntry, vmMain, uix86.dll: dllEntry, vmMain .
+
+Port: WolfSP.exe: (no named exports), qagamex86.dll: dllEntry, vmMain, cgamex86.dll: dllEntry, vmMain, uix86.dll: dllEntry, vmMain .
+
+| Граница | Статус | Факт / необходимое доказательство |
+|---|---|---|
+| DLL load | PARTIAL | `src/win32/win_main.c:539–618`: name→`%sx86.dll`, LoadLibrary current directory затем base/game и cd/game; GetProcAddress dllEntry/vmMain; dllEntry получает syscall pointer. Retail вызовы/порядок ещё не декодированы |
+| GAME name | MISMATCH | `src/server/sv_game.c:1160` вызывает VM_Create qagame, поэтому одно переименование gamex86.dll сломает текущую цепочку |
+| GAME entry | UNVERIFIED | `src/game/g_main.c:310` vmMain command +7 int arguments; retail signature и systemcall contract не выведены из export names |
+| CGAME entry | UNVERIFIED | `src/cgame/cg_main.c:66` command +12 int arguments; оригинальная calling/argument/return policy требует отдельного witness |
+| UI entry | UNVERIFIED | `src/ui/ui_main.c:191` vmMain; shared UI trap/API parity не проверена |
+| Syscall tables | PARTIAL | `g_public.h`, `cg_public.h`, UI public headers и engine dispatch существуют; нет полной retail ordinal/enum/type comparison |
+| Paired port protocol | PARTIAL | `src/game/q_shared.h`: COD1_STATE_ABI77, COD1_STATE_PROTOCOL58 — внутренние портовые guards, не retail compatibility certificate |
+| Initialization order | UNVERIFIED | Текущие VM_Create/VM_Call и module init необходимо сопоставить с оригиналом и genuine GAME owner lifecycle |
+| Unload | PARTIAL | `src/win32/win_main.c:520` Sys_UnloadDll вызывает FreeLibrary; callback ownership, shutdown order и повторная загрузка не проверены |
+
+- [ ] Получить original ENGINE entry/getter/publication witness; прежний B4B2 блокер сохраняется.
+- [ ] Таблица import/export/syscall: индекс, имя, типы, arity, return, ошибки, owner/lifetime, call order для каждой границы.
+- [ ] Проверить init→frame→save/load→shutdown→unload и failure cleanup на реальном клиенте.
+- [ ] Проверить naming и target layout связанно с loader/ABI, без механического обхода guards.
+
+No production/API edits в E0052; source references и hash pins сохранены в [source-pins](evidence/iteration-0050/compatibility-source-pins.json). Общие интерфейсы требуют отдельного интеграционного этапа, серверная ветка их автоматически не меняет.

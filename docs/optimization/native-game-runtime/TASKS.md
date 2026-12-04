@@ -1,8 +1,32 @@
-# Задачи нативного серверного runtime
+# Задачи Native Campaign Restoration
 
-Статусы каждой задачи — `TODO`, `IN_PROGRESS`, `TESTING`, `DONE`, `BLOCKED`, `REJECTED`. Порядок выбирается по P0–P6, зависимостям и подтверждённой стоимости. P6 сопровождает применимую производственную работу. [Постоянные требования](AUTOMATION.md) · [Текущее состояние](STATE.md)
+Статусы каждой задачи — `TODO`, `IN_PROGRESS`, `TESTING`, `DONE`, `BLOCKED`, `REJECTED`. Действующие приоритеты P0–P9 заданы очередью NCR ниже; историческая NGR классификация сохранена. Регрессионная проверка сопровождает каждый затронутый этап. [Постоянные требования](AUTOMATION.md) · [Текущее состояние](STATE.md)
 
-**E0051 /0049: автоматизация PAUSED по просьбе пользователя после визуальной проверки. Следующий шаг — дождаться корректив; остальные задачи сохранены.**
+**Действующая очередь NCR по [новому регламенту P0–P9](CAMPAIGN_RESTORATION.md).** Историческая таблица NGR ниже сохраняет прежние P0–P6 и приёмку; их номера не переопределяют текущие приоритеты. Базовые задачи открывают последующее восстановление кампании, завершённые исследования не повторять.
+
+| Задача | Приоритет | Статус | Зависимости | Приёмка / результат |
+|---|---|---|---|---|
+| NCR-000. Устойчивый этап и новый регламент | P0 | DONE | E0051 accepted parent/source | E0052: новый scope,9status docs, явное resume30мин; source0fe unchanged. [Итог](evidence/iteration-0050/README.md) |
+| NCR-010A. Общий bounded original/port entry point | P0 | DONE | Exact E0050 modules + original16PK3 | Только launcher scope: планы/identity/faultcleanup и actual original-error/portGL runs, immutable pins/reap; gameplay не принят. [Результат](evidence/iteration-0050/runtime-result.json) |
+| NCR-010B. Retail startup и paired original/port checkpoints | P0 | BLOCKED | NCR-010C, observed display/input | Private retail: Failed to find Steam доGL. Требуются штатный Steam discovery/client и original softwareGL/menu/map observation; одинаковые checkpoint settings, не механический сравнимый FPS. |
+| NCR-010C. Штатный Steam discovery в приватном retail runtime | P0 | TODO | V1 original-error receipt, локальный Steam | Установить legitimate Steam discovery/client environment, сохранить unchanged exe и Steaminstall. Повторить один bounded run с новым evidence; если нужна авторизация, записать внешний blocker и перейти к NCR-011. Без binary patches/DRM bypass. |
+| NCR-011. Воспроизводимый ввод и checkpoint capture | P0 | TODO | NCR-010A, computer-use; original parity по010B | Реальная reaction to keyboard/mouse/UserCmd, fresh observed focus/window, route/checkpoints и reproducible logs/screenshots. Cursor mismatch не скрывать; не teleport/skip/editGSC. |
+| NCR-012. Полное Training | P0/P3 | TODO | NCR-011, реальные VM/Actor prerequisites | Все пункты Training в CAMPAIGN_STATUS, natural objective/event/actor behavior +save/load; original control, source/module/input/checkpoint pins. Загрузки недостаточно. |
+| NCR-013. Training→us_intro | P0/P3/P9 | TODO | NCR-012 | Natural transition и реально работающие GSC/client следующей карты, без mission-specificcfg. |
+| NCR-014. Logs/dumps/crash watchdog | P0 | IN_PROGRESS | NCR-010A | Direct-child deadline/query-failure cleanup есть; полный dump/checkpoint pipeline, abrupt-supervisor/descendant cleanup ещё не реализованы. Private payloads; safe published metadata. |
+| NCR-015. Headless production GAME | P0/P7 | BLOCKED | Сохранённый NGR-0003 startup/player lifecycle | Full production SV init/GSC/actors/ticks без клиента; softwareGL не снимает server-only dependency. Продолжать независимые components без simplified GAME. |
+| NCR-100. Универсальная GSC VM | P1 | IN_PROGRESS | NGR-B4/B4D и original witnesses | Сохранить B4B2 BLOCKED, D3 exposedcombat frontier; randomfloat/magicbullet/dynamic GetMoveDelta/ATR, wait/notify/endon/frames/value/allcampaign compatibility по отдельным accepted results. |
+| NCR-200. Полный Actor lifecycle | P2 | TODO | Existing actor contracts и P0/P1 | Original create/states/navigation/motion/stance/cover/combat/weapons/AnimTree/XAnim/DObj с ownership/deletion/reuse/events; Pathfinder не менять. |
+| NCR-300. Последовательная кампания | P3 | IN_PROGRESS | NCR-012/013 и далее | E0052 только metadata registry33maps; каждая миссия/брифинг по отдельным checks. [CAMPAIGN_STATUS](CAMPAIGN_STATUS.md) |
+| NCR-400. Клиентская реконструкция | P4 | TODO | Own branch/base + existing client audits + P0 input | Sequence-based original comparison, отдельный integration stage. [CLIENT_STATUS](CLIENT_STATUS.md) |
+| NCR-500. Renderer reconstruction | P5 | TODO | Own branch/base + original checkpoints | Geometry/DObj/LOD/culling/material/light/shadow/effects/viewweapon/aspects, preserved accepted optimizations, hardware results separately. [RENDERER_STATUS](RENDERER_STATUS.md) |
+| NCR-600. RTCW consumer map и replacement | P6 | IN_PROGRESS | Existing audits + campaign consumers | E0052 source anchors only, не fullcallgraph/permission to remove. Нужны consumers/replacement/ABI/save/campaign checks. [LEGACY_STATUS](LEGACY_STATUS.md) |
+| NCR-700. Full cost и сохранение оптимизаций | P7 | IN_PROGRESS | Existing NGR measurements + independent GAME boundaries | Принятые source optimizations сохранены; full activeSV/~2мс и fresh A/B отсутствуют. Не переносить component/softwareFPS в wholegame. |
+| NCR-800. Игровая завершённость | P8 | TODO | Original/port checkpoints и campaign coverage | Weapon slots/melee/idle/reload/sounds, dialogue/music/HUD/TAB/fonts/menu/settings/save/transitions/visual features; см.регламент. |
+| NCR-900A. EXE/ABI/defaultcfg/source baseline | P9 | DONE | Actual local originals + source0fe | E0052 metadata only:6assigned Cvars/36statements,435literal registrations/381names,PE names/exports/source consumers. Полный registry/runtime parity и P9 ещё открыты. [CVAR_STATUS](CVAR_STATUS.md) |
+| NCR-900B. Native executable/configuration compatibility | P9 | TODO | 900A + actual original loader/config witnesses +012/013 | Все критерии P9 совместно, targetCoDSP/gamex86,ABI/syscalls/init/unload,console.log/defaultcfg/menu/persistence/VFS/cleanconfig/tests. Переименования недостаточно. [EXECUTABLE_STATUS](EXECUTABLE_STATUS.md) |
+
+**Сохранённая историческая серверная очередь NGR:**
 
 | Задача | Приоритет | Статус | Зависимости | Приёмка и результат |
 |---|---|---|---|---|

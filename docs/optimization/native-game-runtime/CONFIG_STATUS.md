@@ -1,0 +1,60 @@
+# Configuration status
+
+Дата:4 декабря2026; E0052 / iteration0050. Parent `ac040d6976a21f0e5a161455aca7eb6d6a22317c`, производственный src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` без изменений. Это baseline/карта оставшейся работы, не приёмка P9.
+
+Original default.cfg извлечён только в память для metadata census; Steam ресурсы не изменялись. Полные исходные bytes/комментарии/привязки не публикуются. [Все36 statements как metadata](evidence/iteration-0050/compatibility-default-cfg.json), [6 assigned Cvars](CVAR_STATUS.md).
+
+| Механизм | Статус | Факт |
+|---|---|---|
+| Порядок startup config | PARTIAL | `src/qcommon/common.c:2105–2142`: ранние startup variables → filesystem → принудительный logfile2 → default.cfg → language.cfg → wolfconfig.cfg (кроме safe) → autoexec.cfg → execute → повторные command-line variables. Это port source order, original engine order не доказан |
+| Original default.cfg commands | PARTIAL | set/bind/unbindall реализованы `cvar.c:950`, `cl_keys.c:1626,1628`; token/arity census36 PASS. Поведенческая совместимость всего CFG не проверена |
+| Original default bindings | UNVERIFIED | 29 executable bind rows перечислены ниже только как key+command identifiers, без полного command payload/args. Actual input→UserCmd→GAME effect не проверен |
+| Original Cvar defaults | PARTIAL | Все6 cfg assignment metadata сопоставлены с port source consumers; engine defaults/types/flags/range и menu effect ещё не установлены |
+| User archive | PARTIAL | `src/qcommon/common.c:2315`: Com_WriteConfigToFile wolfconfig.cfg; `cvar.c` архивирует CVAR_ARCHIVE. Original path/format и перезапуск не проверены |
+| Reset/menu settings | UNVERIFIED | `src/ui/ui_main.c:4573` exec default.cfg существует; изменения menu graphics/audio/game/control settings и их runtime consumer semantics требуют paired checks |
+| Logging | MISMATCH | `src/qcommon/common.c:242,247`: rtcwconsole.log; startup:2118–2121 принудительный logfile2, что не соответствует новому требованию тихого default/console.log |
+| Developer diagnostics | PARTIAL | Раздельные диагностические cvars есть, но default verbosity и all consumer mapping не прошли аудит |
+| Clean profile without mission cfg | UNVERIFIED | E0051 использовал изолированное software-GL окружение и explicit +set; это не P9 clean-config acceptance |
+
+Полный census ключей original default.cfg (аргументы команд остаются приватно, совпадение имён команд не доказательство поведения):
+
+| Key identifier | Command identifier | Port source literal refs | Статус |
+|---|---|---|---|
+| w | `+forward` | src/cgame/cg_cod1_keybinding.inc:7, src/client/cl_input.c:959, src/ui/ui_shared.c:3568 | PARTIAL; runtime UNVERIFIED |
+| s | `+back` | src/cgame/cg_cod1_keybinding.inc:8, src/client/cl_input.c:961, src/ui/ui_shared.c:3569 | PARTIAL; runtime UNVERIFIED |
+| a | `+moveleft` | src/cgame/cg_cod1_keybinding.inc:9, src/client/cl_input.c:969, src/ui/ui_shared.c:3570 | PARTIAL; runtime UNVERIFIED |
+| d | `+moveright` | src/cgame/cg_cod1_keybinding.inc:10, src/client/cl_input.c:971, src/ui/ui_shared.c:3571 | PARTIAL; runtime UNVERIFIED |
+| q | `+leanleft` | src/cgame/cg_cod1_keybinding.inc:43, src/client/cl_input.c:1027, src/ui/ui_shared.c:3690 | PARTIAL; runtime UNVERIFIED |
+| e | `+leanright` | src/cgame/cg_cod1_keybinding.inc:44, src/client/cl_input.c:1029, src/ui/ui_shared.c:3691 | PARTIAL; runtime UNVERIFIED |
+| SHIFT | `+melee` | src/cgame/cg_cod1_keybinding.inc:21, src/client/cl_input.c:1014, src/ui/ui_shared.c:3637 | PARTIAL; runtime UNVERIFIED |
+| MOUSE1 | `+attack` | src/cgame/cg_cod1_keybinding.inc:35, src/client/cl_input.c:976, src/ui/ui_shared.c:3632 | PARTIAL; runtime UNVERIFIED |
+| MOUSE2 | `toggle` | src/game/ai_cast_debug.c:131, src/qcommon/cvar.c:949 | PARTIAL; runtime UNVERIFIED |
+| m | `weapalt` | src/cgame/cg_cod1_keybinding.inc:38, src/cgame/cg_consolecmds.c:475, src/client/cl_cod1_combat.h:86 | PARTIAL; runtime UNVERIFIED |
+| f | `+activate` | src/cgame/cg_cod1_keybinding.inc:41, src/cgame/cg_cod1_prompts.h:305, src/client/cl_input.c:1001 | PARTIAL; runtime UNVERIFIED |
+| r | `+reload` | src/cgame/cg_cod1_keybinding.inc:42, src/client/cl_input.c:1025, src/ui/ui_shared.c:3686 | PARTIAL; runtime UNVERIFIED |
+| TAB | `+scores` | src/cgame/cg_cod1_keybinding.inc:5, src/cgame/cg_consolecmds.c:460, src/client/cl_cod1_combat.h:75 | PARTIAL; runtime UNVERIFIED |
+| SPACE | `+gostand` | src/cgame/cg_cod1_hud.h:795, src/cgame/cg_cod1_hud.h:800, src/cgame/cg_cod1_hud.h:804 | PARTIAL; runtime UNVERIFIED |
+| CTRL | `goprone` | src/cgame/cg_cod1_hud.h:797, src/cgame/cg_cod1_hud.h:801, src/cgame/cg_cod1_keybinding.inc:27 | PARTIAL; runtime UNVERIFIED |
+| c | `gocrouch` | src/cgame/cg_cod1_hud.h:796, src/cgame/cg_cod1_hud.h:805, src/cgame/cg_cod1_keybinding.inc:28 | PARTIAL; runtime UNVERIFIED |
+| MWHEELDOWN | `weapnext` | src/cgame/cg_cod1_keybinding.inc:37, src/cgame/cg_consolecmds.c:473, src/ui/ui_shared.c:3643 | PARTIAL; runtime UNVERIFIED |
+| MWHEELUP | `weapprev` | src/cgame/cg_cod1_keybinding.inc:36, src/cgame/cg_consolecmds.c:474, src/ui/ui_shared.c:3642 | PARTIAL; runtime UNVERIFIED |
+| 1 | `weaponslot` | src/cgame/cg_consolecmds.c:478 | PARTIAL; runtime UNVERIFIED |
+| 2 | `weaponslot` | src/cgame/cg_consolecmds.c:478 | PARTIAL; runtime UNVERIFIED |
+| 3 | `weaponslot` | src/cgame/cg_consolecmds.c:478 | PARTIAL; runtime UNVERIFIED |
+| 4 | `weaponslot` | src/cgame/cg_consolecmds.c:478 | PARTIAL; runtime UNVERIFIED |
+| F5 | `savegame` | src/game/ai_cast_script.c:167, src/game/g_svcmds.c:449 | PARTIAL; runtime UNVERIFIED |
+| F9 | `loadgame` | src/server/sv_ccmds.c:989 | PARTIAL; runtime UNVERIFIED |
+| F12 | `screenshotJPEG` | src/cgame/cg_cod1_keybinding.inc:46, src/renderer/tr_init.c:1296, src/renderer/tr_init.c:1455 | PARTIAL; runtime UNVERIFIED |
+| PAUSE | `toggle` | src/game/ai_cast_debug.c:131, src/qcommon/cvar.c:949 | PARTIAL; runtime UNVERIFIED |
+| ESCAPE | `togglemenu` | Не найдено точным literal search; полный dispatcher audit не выполнен | UNVERIFIED; runtime UNVERIFIED |
+| ~ | `toggleconsole` | src/client/cl_console.c:391 | PARTIAL; runtime UNVERIFIED |
+| &#96; | `toggleconsole` | src/client/cl_console.c:391 | PARTIAL; runtime UNVERIFIED |
+
+Метод поиска refs удаляет source comments и ищет literal identifier в .c/.h/.inc, не разрешает macros/dynamic dispatch и не доказывает регистрацию/выполнение. UNVERIFIED не приравнивается к MISSING. Вся29-bind таблица не является test input: нет durations, focus, timestamp, release/reset semantics или paired trace.
+
+- [ ] Установить original startup/config order по CoDSP и проверить command-line precedence.
+- [ ] Перейти на console.log связанным изменением production + all log tools; diagnostics отдельно выключить по умолчанию после source-consumer аудита.
+- [ ] Проверить clean original default.cfg, полный input pipeline, original menu settings, reset/archive/restart.
+- [ ] Исключить mission-specific required cfg; software-GL профиль отделить от canonical user defaults.
+
+Следующий P0-зависимый шаг: воспроизводимый focus/input trace и фактический pressed/released command/state witness оригинала и порта; desktop/game cursor mismatch E0051 сохраняется. Не менять bindings только ради автоматизации Training.

@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "experiment": "E0052",
+  "status": "passed",
+  "launcher": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\automation\\native_campaign_runtime.py",
+    "bytes": 19389,
+    "sha256": "9bf1660211ece5df1a04c3c97990c5619c376596e91063a8034f8d1f89c933e9"
+  },
+  "checks": {
+    "syntax_compiled": true,
+    "both_read_only_plans_exit0": true,
+    "plans_created_no_output_directory": true,
+    "wrong_creation_identity_refused_before_termination": true,
+    "correct_owned_child_terminated_and_reaped": true
+  },
+  "non_game_probe": {
+    "image": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+    "exit_code": 1,
+    "purpose": "Test actual Windows owned-handle shutdown without launching either game"
+  },
+  "game_processes_launched": 0,
+  "visual_acceptance": false,
+  "original_runtime_acceptance": false,
+  "port_runtime_acceptance": "prior E0051 only; this generalized launcher not run on a game yet"
+}

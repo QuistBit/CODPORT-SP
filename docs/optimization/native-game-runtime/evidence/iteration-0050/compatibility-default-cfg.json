@@ -1,0 +1,594 @@
+{
+  "schema": 1,
+  "experiment": "E0052",
+  "source_parent": "ac040d6976a21f0e5a161455aca7eb6d6a22317c",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "original_default_cfg": {
+    "archive": "localized_english_pak0.pk3",
+    "entry": "default.cfg",
+    "bytes": 1366,
+    "sha256": "435b1c22ecea89766a8b6d193ac3d2e7604d80d4e0cd2e145f5f82b2ad0f8132"
+  },
+  "archive_search_scope": "All16 direct *.pk3 in locally installed Main; exactly1 default.cfg entry found; no live retail VFS witness.",
+  "counts": {
+    "executable_statements": 36,
+    "set": 6,
+    "bind": 29,
+    "unbindall": 1,
+    "referenced_cvars": 6
+  },
+  "variables": [
+    {
+      "original_name": "sensitivity",
+      "default_cfg_value": "5",
+      "line": 66,
+      "original_engine_default_type_flags_range": "UNVERIFIED; config assignment does not establish engine registration contract",
+      "port_registrations": [
+        {
+          "name": "sensitivity",
+          "default_from_port_source": "5",
+          "flags_expression": "CVAR_ARCHIVE",
+          "source": "src/client/cl_main.c:2537"
+        }
+      ],
+      "port_registration_default_equal_to_cfg": true,
+      "status": "PARTIAL",
+      "behavior_checked": false,
+      "purpose": "Mouse delta scale",
+      "consumer": [
+        "src/client/cl_input.c:503"
+      ],
+      "point": "CL_MouseMove input processing",
+      "restart": "No source latch flag; live read each input update; runtime/menu effect unverified"
+    },
+    {
+      "original_name": "cl_freelook",
+      "default_cfg_value": "1",
+      "line": 67,
+      "original_engine_default_type_flags_range": "UNVERIFIED; config assignment does not establish engine registration contract",
+      "port_registrations": [
+        {
+          "name": "cl_freelook",
+          "default_from_port_source": "1",
+          "flags_expression": "CVAR_ARCHIVE",
+          "source": "src/client/cl_main.c:2539"
+        }
+      ],
+      "port_registration_default_equal_to_cfg": true,
+      "status": "PARTIAL",
+      "behavior_checked": false,
+      "purpose": "Mouse look gate",
+      "consumer": [
+        "src/client/cl_input.c:65",
+        "src/client/cl_input.c:545"
+      ],
+      "point": "Mlook key release and mouse input update",
+      "restart": "No source latch flag; live read; runtime/menu effect unverified"
+    },
+    {
+      "original_name": "ui_mousePitch",
+      "default_cfg_value": "0",
+      "line": 68,
+      "original_engine_default_type_flags_range": "UNVERIFIED; config assignment does not establish engine registration contract",
+      "port_registrations": [],
+      "port_registration_default_equal_to_cfg": null,
+      "status": "PARTIAL",
+      "behavior_checked": false,
+      "purpose": "UI invert-mouse state mirrored to m_pitch",
+      "consumer": [
+        "src/ui/ui_main.c:4474",
+        "src/ui/ui_main.c:6753"
+      ],
+      "point": "Menu script branch and UI initialization mirror",
+      "restart": "Runtime UI event ordering unverified; no literal Cvar_Get registration found"
+    },
+    {
+      "original_name": "m_pitch",
+      "default_cfg_value": "0.022",
+      "line": 69,
+      "original_engine_default_type_flags_range": "UNVERIFIED; config assignment does not establish engine registration contract",
+      "port_registrations": [
+        {
+          "name": "m_pitch",
+          "default_from_port_source": "0.022",
+          "flags_expression": "CVAR_ARCHIVE",
+          "source": "src/client/cl_main.c:2561"
+        }
+      ],
+      "port_registration_default_equal_to_cfg": true,
+      "status": "PARTIAL",
+      "behavior_checked": false,
+      "purpose": "Vertical mouse coefficient",
+      "consumer": [
+        "src/client/cl_input.c:546"
+      ],
+      "point": "Mouse look calculation",
+      "restart": "CVAR_ARCHIVE without CVAR_LATCH at source; live read; runtime/menu effect unverified"
+    },
+    {
+      "original_name": "m_filter",
+      "default_cfg_value": "0",
+      "line": 70,
+      "original_engine_default_type_flags_range": "UNVERIFIED; config assignment does not establish engine registration contract",
+      "port_registrations": [
+        {
+          "name": "m_filter",
+          "default_from_port_source": "0",
+          "flags_expression": "CVAR_ARCHIVE",
+          "source": "src/client/cl_main.c:2565"
+        }
+      ],
+      "port_registration_default_equal_to_cfg": true,
+      "status": "PARTIAL",
+      "behavior_checked": false,
+      "purpose": "Mouse sample filtering gate",
+      "consumer": [
+        "src/client/cl_input.c:491"
+      ],
+      "point": "CL_MouseMove sampling",
+      "restart": "CVAR_ARCHIVE without CVAR_LATCH at source; live read; runtime/menu effect unverified"
+    },
+    {
+      "original_name": "cl_mouseAccel",
+      "default_cfg_value": "0",
+      "line": 71,
+      "original_engine_default_type_flags_range": "UNVERIFIED; config assignment does not establish engine registration contract",
+      "port_registrations": [
+        {
+          "name": "cl_mouseAccel",
+          "default_from_port_source": "0",
+          "flags_expression": "CVAR_ARCHIVE",
+          "source": "src/client/cl_main.c:2538"
+        }
+      ],
+      "port_registration_default_equal_to_cfg": true,
+      "status": "PARTIAL",
+      "behavior_checked": false,
+      "purpose": "Rate-dependent mouse sensitivity term",
+      "consumer": [
+        "src/client/cl_input.c:503"
+      ],
+      "point": "CL_MouseMove input processing",
+      "restart": "CVAR_ARCHIVE without CVAR_LATCH at source; live read; runtime/menu effect unverified"
+    }
+  ],
+  "bindings_metadata": [
+    {
+      "key": "w",
+      "line": 5,
+      "command_identifier": "+forward",
+      "argument_count": 0,
+      "payload_sha256": "a852f93a24f5239fff4b217da6236a2232aa5e4098aeafb9bbf1bfd90ced32a5",
+      "source_literal_refs": [
+        "src/cgame/cg_cod1_keybinding.inc:7",
+        "src/client/cl_input.c:959",
+        "src/ui/ui_shared.c:3568"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "s",
+      "line": 6,
+      "command_identifier": "+back",
+      "argument_count": 0,
+      "payload_sha256": "179da4fa2c7210f532a47dd7b9e109ef81548950a7e17d284d55e17bc663ca35",
+      "source_literal_refs": [
+        "src/cgame/cg_cod1_keybinding.inc:8",
+        "src/client/cl_input.c:961",
+        "src/ui/ui_shared.c:3569"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "a",
+      "line": 7,
+      "command_identifier": "+moveleft",
+      "argument_count": 0,
+      "payload_sha256": "016239fff73f9067aac67cb40774507ac4d506ae5dc72dd295ee9fc3c44912b1",
+      "source_literal_refs": [
+        "src/cgame/cg_cod1_keybinding.inc:9",
+        "src/client/cl_input.c:969",
+        "src/ui/ui_shared.c:3570"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "d",
+      "line": 8,
+      "command_identifier": "+moveright",
+      "argument_count": 0,
+      "payload_sha256": "6fc67e89dc172413f9628ce09e828e95a4ea174b9cf2106e6f7367c186e34ea6",
+      "source_literal_refs": [
+        "src/cgame/cg_cod1_keybinding.inc:10",
+        "src/client/cl_input.c:971",
+        "src/ui/ui_shared.c:3571"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "q",
+      "line": 11,
+      "command_identifier": "+leanleft",
+      "argument_count": 0,
+      "payload_sha256": "cdc0a927e2e284b492492689c9a8a5a572fa8e00cfe6df971585d5307425eb77",
+      "source_literal_refs": [
+        "src/cgame/cg_cod1_keybinding.inc:43",
+        "src/client/cl_input.c:1027",
+        "src/ui/ui_shared.c:3690"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "e",
+      "line": 12,
+      "command_identifier": "+leanright",
+      "argument_count": 0,
+      "payload_sha256": "08a53d4cdc3e6dbe4d19ef9f76c330254f37ca28a176584ae107deb8d7e405b3",
+      "source_literal_refs": [
+        "src/cgame/cg_cod1_keybinding.inc:44",
+        "src/client/cl_input.c:1029",
+        "src/ui/ui_shared.c:3691"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "SHIFT",
+      "line": 15,
+      "command_identifier": "+melee",
+      "argument_count": 0,
+      "payload_sha256": "6b61f72383bc8f80b3d2e2914c8970ce34fc3fd7161e12715483e053cf5bb768",
+      "source_literal_refs": [
+        "src/cgame/cg_cod1_keybinding.inc:21",
+        "src/client/cl_input.c:1014",
+        "src/ui/ui_shared.c:3637"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "MOUSE1",
+      "line": 16,
+      "command_identifier": "+attack",
+      "argument_count": 0,
+      "payload_sha256": "9bfc8b90864f666551cb3d2a3bdbe64c4424978e676bb27b05acb4de8a1f0554",
+      "source_literal_refs": [
+        "src/cgame/cg_cod1_keybinding.inc:35",
+        "src/client/cl_input.c:976",
+        "src/ui/ui_shared.c:3632"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "MOUSE2",
+      "line": 17,
+      "command_identifier": "toggle",
+      "argument_count": 1,
+      "payload_sha256": "4c66266a51597b5eb66500289525d17baf1aa93b3fe9325ebd5cb6aa34173fb5",
+      "source_literal_refs": [
+        "src/game/ai_cast_debug.c:131",
+        "src/qcommon/cvar.c:949"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "m",
+      "line": 18,
+      "command_identifier": "weapalt",
+      "argument_count": 0,
+      "payload_sha256": "a47b6c87fe716f783170f3dae9d681614df0aca2ccb607a3d51244fe8c698fc1",
+      "source_literal_refs": [
+        "src/cgame/cg_cod1_keybinding.inc:38",
+        "src/cgame/cg_consolecmds.c:475",
+        "src/client/cl_cod1_combat.h:86",
+        "src/ui/ui_shared.c:3644",
+        "src/ui/ui_shared.c:5489"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "f",
+      "line": 21,
+      "command_identifier": "+activate",
+      "argument_count": 0,
+      "payload_sha256": "e2a91a0d0b57a9e9ab8a1f1945aa07a212ed22148f3e3ea984983d63d220b1cb",
+      "source_literal_refs": [
+        "src/cgame/cg_cod1_keybinding.inc:41",
+        "src/cgame/cg_cod1_prompts.h:305",
+        "src/client/cl_input.c:1001",
+        "src/ui/ui_shared.c:3682"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "r",
+      "line": 22,
+      "command_identifier": "+reload",
+      "argument_count": 0,
+      "payload_sha256": "feb28548ac47d55321563a9a20bcbb9f31b077fa5dc72ed1df160e7e147cf8d6",
+      "source_literal_refs": [
+        "src/cgame/cg_cod1_keybinding.inc:42",
+        "src/client/cl_input.c:1025",
+        "src/ui/ui_shared.c:3686"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "TAB",
+      "line": 23,
+      "command_identifier": "+scores",
+      "argument_count": 0,
+      "payload_sha256": "250f52c9ca49b64621a76274eb4fae7a9e7fd1418e1b1039a6055f9420dcba62",
+      "source_literal_refs": [
+        "src/cgame/cg_cod1_keybinding.inc:5",
+        "src/cgame/cg_consolecmds.c:460",
+        "src/client/cl_cod1_combat.h:75",
+        "src/ui/ui_shared.c:3566"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "SPACE",
+      "line": 38,
+      "command_identifier": "+gostand",
+      "argument_count": 0,
+      "payload_sha256": "c5609104277fc75406afa313698ed775c01a420609620679e12dd0ccf2ed6f8a",
+      "source_literal_refs": [
+        "src/cgame/cg_cod1_hud.h:795",
+        "src/cgame/cg_cod1_hud.h:800",
+        "src/cgame/cg_cod1_hud.h:804",
+        "src/cgame/cg_cod1_keybinding.inc:29",
+        "src/client/cl_cod1_stance.h:61",
+        "src/ui/ui_shared.c:3576"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "CTRL",
+      "line": 39,
+      "command_identifier": "goprone",
+      "argument_count": 0,
+      "payload_sha256": "459db89166a83cd82e5177907cf3d5de3b18f261df4e55001049b372c0fce4d0",
+      "source_literal_refs": [
+        "src/cgame/cg_cod1_hud.h:797",
+        "src/cgame/cg_cod1_hud.h:801",
+        "src/cgame/cg_cod1_keybinding.inc:27",
+        "src/client/cl_cod1_stance.h:57",
+        "src/ui/ui_shared.c:3578"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "c",
+      "line": 40,
+      "command_identifier": "gocrouch",
+      "argument_count": 0,
+      "payload_sha256": "d5be6a15a82e59680b19931648d8375b18db38cbf3b8340de59c9e91cf48067e",
+      "source_literal_refs": [
+        "src/cgame/cg_cod1_hud.h:796",
+        "src/cgame/cg_cod1_hud.h:805",
+        "src/cgame/cg_cod1_keybinding.inc:28",
+        "src/client/cl_cod1_stance.h:57",
+        "src/ui/ui_shared.c:3577"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "MWHEELDOWN",
+      "line": 43,
+      "command_identifier": "weapnext",
+      "argument_count": 0,
+      "payload_sha256": "26f0fb4495db884775bed2e1b2e9e29b667a4125e90d0128023bf76a5f11ab46",
+      "source_literal_refs": [
+        "src/cgame/cg_cod1_keybinding.inc:37",
+        "src/cgame/cg_consolecmds.c:473",
+        "src/ui/ui_shared.c:3643"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "MWHEELUP",
+      "line": 44,
+      "command_identifier": "weapprev",
+      "argument_count": 0,
+      "payload_sha256": "ba81474d32549660daaacdfe3b377c6813f60cdf567b953638f0b317bc321490",
+      "source_literal_refs": [
+        "src/cgame/cg_cod1_keybinding.inc:36",
+        "src/cgame/cg_consolecmds.c:474",
+        "src/ui/ui_shared.c:3642"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "1",
+      "line": 48,
+      "command_identifier": "weaponslot",
+      "argument_count": 1,
+      "payload_sha256": "a0ae013ad88b1452137087fa2b6522436aa19f1be7ad1044e43b03aaf68072d8",
+      "source_literal_refs": [
+        "src/cgame/cg_consolecmds.c:478"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "2",
+      "line": 49,
+      "command_identifier": "weaponslot",
+      "argument_count": 1,
+      "payload_sha256": "371bb5fe8c1fe1c82fe04b263122b4ad24b39842e653268948b85c440c6225c9",
+      "source_literal_refs": [
+        "src/cgame/cg_consolecmds.c:478"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "3",
+      "line": 50,
+      "command_identifier": "weaponslot",
+      "argument_count": 1,
+      "payload_sha256": "2cdcff8d7649d24af3733e083f845f0d5ee3d41ed8858d047ae2297b75c26883",
+      "source_literal_refs": [
+        "src/cgame/cg_consolecmds.c:478"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "4",
+      "line": 51,
+      "command_identifier": "weaponslot",
+      "argument_count": 1,
+      "payload_sha256": "7b48cd987add3e489c0623738af39d90b5768d4c0d74ed2f303bf702c13418e0",
+      "source_literal_refs": [
+        "src/cgame/cg_consolecmds.c:478"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "F5",
+      "line": 55,
+      "command_identifier": "savegame",
+      "argument_count": 1,
+      "payload_sha256": "aca7affb141e6487c5bdc2764aef0135d531d3ac8f3ea169fa1b45745e9159c0",
+      "source_literal_refs": [
+        "src/game/ai_cast_script.c:167",
+        "src/game/g_svcmds.c:449"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "F9",
+      "line": 56,
+      "command_identifier": "loadgame",
+      "argument_count": 1,
+      "payload_sha256": "adbd405f3d926c4a285b2b0ee1bc744632a8dfd0bd7a335ee7066c534e6dfe62",
+      "source_literal_refs": [
+        "src/server/sv_ccmds.c:989"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "F12",
+      "line": 57,
+      "command_identifier": "screenshotJPEG",
+      "argument_count": 0,
+      "payload_sha256": "c7da72578d6c90af93cf1797d3ce26d45a9df12a157154adef38ff1db356c3fb",
+      "source_literal_refs": [
+        "src/cgame/cg_cod1_keybinding.inc:46",
+        "src/renderer/tr_init.c:1296",
+        "src/renderer/tr_init.c:1455"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "PAUSE",
+      "line": 60,
+      "command_identifier": "toggle",
+      "argument_count": 1,
+      "payload_sha256": "83d3c1afce466e59132484280f9d9599866fad4f3264a6f54854edec93b6b822",
+      "source_literal_refs": [
+        "src/game/ai_cast_debug.c:131",
+        "src/qcommon/cvar.c:949"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "ESCAPE",
+      "line": 61,
+      "command_identifier": "togglemenu",
+      "argument_count": 0,
+      "payload_sha256": "5e20592b5b4f515a6396d987a4c2c6e5287d5e1abf463ab3acfe8f6adc37359a",
+      "source_literal_refs": [],
+      "status": "UNVERIFIED",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "~",
+      "line": 62,
+      "command_identifier": "toggleconsole",
+      "argument_count": 0,
+      "payload_sha256": "92e7ab5180fb7783d5366875aeff52d673e09c734a3300d9010ef3613128fb9e",
+      "source_literal_refs": [
+        "src/client/cl_console.c:391"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    },
+    {
+      "key": "`",
+      "line": 63,
+      "command_identifier": "toggleconsole",
+      "argument_count": 0,
+      "payload_sha256": "92e7ab5180fb7783d5366875aeff52d673e09c734a3300d9010ef3613128fb9e",
+      "source_literal_refs": [
+        "src/client/cl_console.c:391"
+      ],
+      "status": "PARTIAL",
+      "runtime_effect_verified": false,
+      "lookup_scope": "Literal identifier search in comment-stripped .c/.h/.inc; not exhaustive command dispatch or behavior proof."
+    }
+  ],
+  "other_commands": [
+    {
+      "identifier": "unbindall",
+      "line": 2,
+      "source": "src/client/cl_keys.c:1628",
+      "status": "PARTIAL",
+      "runtime_effect_verified": false
+    }
+  ],
+  "coverage": "Complete executable-statement census for this exact default.cfg only; not all retail Cvars, included files or menu settings.",
+  "privacy": "No original config/source/comments or full binding payload copied; six assignment name/value metadata accepted by root for requested table.",
+  "parser": "Line/token parse, C/C++ comments removed outside quoted strings; all executable rows restricted to arities set3,bind3,unbindall1. No source was executed."
+}

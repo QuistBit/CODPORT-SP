@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "experiment": "E0052",
+  "iteration": "0050",
+  "source_parent": "ac040d6976a21f0e5a161455aca7eb6d6a22317c",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "saved_utc": "2026-12-04T09:37:28.400400+00:00",
+  "decision": "ACCEPTED_RESTORATION_BASELINE_AND_BOUNDED_RUNTIME_LAUNCHER",
+  "automation": {
+    "id": "codport-sp-game",
+    "status": "ACTIVE",
+    "period_minutes": 30,
+    "user_resume_explicit": true,
+    "prompt_sha256": "b06f6cffea9a68572ad6698211c1e57e8f5bdcbb05675fde197ae77eac99632b"
+  },
+  "original": {
+    "launcher_version": "V1 retained exact source",
+    "observation": "Application error: Failed to find Steam.",
+    "GL_initialized": false,
+    "visual_acceptance": false,
+    "actual_window": {
+      "pid": 13788,
+      "window_id": 3147748,
+      "title": "Application error"
+    },
+    "process": {
+      "exit_code": 4294967295,
+      "owned_child_reaped": true,
+      "terminated": false,
+      "wall_seconds": 103.80548530002125,
+      "user_cpu_seconds": 0.5,
+      "kernel_cpu_seconds": 1.09375,
+      "cpu_seconds": 1.59375,
+      "peak_working_set_bytes": 31698944,
+      "peak_pagefile_bytes": 27607040
+    },
+    "termination_reason": null,
+    "limit": "Private-copy layout reached Steam discovery failure; no renderer or game behavior comparison accepted. Return action attempted; eventual exit observed, supervisor stop queued but termination branch not taken."
+  },
+  "port": {
+    "launcher_version": "V2 current source",
+    "GL_initialized": true,
+    "visual_acceptance_this_run": false,
+    "process": {
+      "exit_code": 1,
+      "owned_child_reaped": true,
+      "terminated": true,
+      "wall_seconds": 90.10236649995204,
+      "user_cpu_seconds": 0.96875,
+      "kernel_cpu_seconds": 1.421875,
+      "cpu_seconds": 2.390625,
+      "peak_working_set_bytes": 56524800,
+      "peak_pagefile_bytes": 302444544
+    },
+    "termination_reason": "owned deadline",
+    "actual_window": {
+      "pid": 10484,
+      "window_id": 13436346,
+      "title": "Call of Duty"
+    },
+    "observations": [
+      "Actual GDI Generic/OpenGL1.1 driver inventory and GL strings recorded.",
+      "Selected-window screenshot first timed out; near deadline no screenshot target remained. No new menu/3D screenshot acceptance.",
+      "Owned90second deadline terminated and reaped this child; exit1 is supervisor termination, not an observed driver crash."
+    ],
+    "prior_visual_reference": "E0051 unchanged source/menu and Training3D; not repeated here"
+  },
+  "validation": {
+    "component_receipt": "runtime-validation.json",
+    "real_fault_probe": "runtime-cleanup-probe-v2.py",
+    "both_game_children_reaped": true,
+    "original_files_unchanged": true,
+    "private_runtime_copies_unchanged": true,
+    "production_compile": "Not repeated: production src unchanged; exact E0050 four-module build reused.",
+    "new_campaign_acceptance": false,
+    "new_input_acceptance": false,
+    "performance_improvement": null
+  },
+  "next_step": "NCR-010C: investigate legitimate Steam discovery for unchanged private retail executable; preserve original install. If client/login is external, record blocker and advance NCR-011 observed keyboard/input checkpoints on port. No binary patch or DRM bypass."
+}

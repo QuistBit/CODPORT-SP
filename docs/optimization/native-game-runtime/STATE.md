@@ -1,4 +1,4 @@
-# Состояние автономной работы GAME
+# Состояние Native Campaign Restoration
 
 | Поле | Состояние на 4 декабря 2026 года |
 |---|---|
@@ -6,20 +6,30 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `08343d4acf5a83c37edcd74615cfeed7cc98ca49` |
-| Итерация | `0049`, E0051 Software OpenGL visual smoke |
-| Этап | P0/P6, проверка software OpenGL; затем пауза по запросу пользователя |
-| Текущая подзадача | NGR-0003A DONE в пределах визуального smoke test; автоматизация PAUSED |
-| Сделано | GDI Generic/OpenGL1.1: меню и реальная 3D Training, два меняющихся кадра; сохранены параметры, driver/module hashes и финальные process reports. |
-| Незавершённое | Надёжное автоматическое управление мышью; полная игровая приёмка, headless GAME, исходные архитектурные задачи. D3 exposedcombat resource/index boundary отложен. |
-| Производственное состояние | Src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658`; Production src unchanged; новых API/layout/selectors/provider/world grants и изменений клиентских подсистем нет. |
-| Компиляция | Использованы точные4 модуля свежей PASS сборки E0050, src-tree тот же. Копии runtime проверены до/после; повторной сборки для изменения только runtime config нет. |
-| Тесты | Меню и actual3D PASS визуально; output progression наблюдалась в двух кадрах. Два owned процесса reaped; originals16/runtime4 unchanged. Campaign/numerical/tick acceptance не проводилась. |
-| Блокеры | Desktop/game cursors расходятся; автоматическая мышь не принята. B4B2 getter/publication/ambient witness и D3 unknown cached-index/domain остаются прежними. До корректив дальнейшая работа остановлена пользователем. |
-| Следующий шаг | Дождаться корректив пользователя. Не возобновлять расписание и не начинать новые задачи самостоятельно. После явного возобновления учесть коррективы и продолжить сохранённое состояние. |
-| Автоматизация | `codport-sp-game` PAUSED по прямому запросу пользователя; интервал30мин сохранён |
+| Последний принятый коммит до итерации | `ac040d6976a21f0e5a161455aca7eb6d6a22317c` |
+| Итерация | `0050`, E0052 Restoration baseline and bounded runtime entry point |
+| Этап | Новый P0/P9: original/port harness, campaign/config/ABI baselines; серверный этап устойчиво сохранён |
+| Текущая подзадача | NCR-000 и NCR-010A DONE bounded; NCR-010B retail gameplay BLOCKED до штатного Steam discovery |
+| Сделано | Регламент P0–P9,9status docs,33SPкарты,6CFG Cvars/381port literal names/PE metadata; общий launcher и cleanup fault verification; real original error/port GL runs. |
+| Незавершённое | Steam discovery original; воспроизводимый ввод/captures, full Training→us_intro, paired comparison, headless lifecycle, P1/P2 и P9 completion; D3/B4B2 сохранены. |
+| Производственное состояние | Src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` unchanged; серверные оптимизации сохранены. Production client/renderer правки только отдельными branch/worktree; merge/rebase/force push запрещены. |
+| Компиляция | Production не менялся: повторной сборки нет; точные4 E0050 PASS binary modules повторно pinned. Python syntax и реальные owned-process checks выполнены. |
+| Тесты | V2readonly plans PASS; реальный fault probe query-error→fallback terminate/reap/handle close/receipt PASS. Real original Failed to find Steam; real port GDI Generic context+owned90s deadline. Оба reaped; originals/runtime copies unchanged. Нового screenshot/gameplay acceptance нет. |
+| Блокеры | Retail privatecopy: Failed to find Steam до GL. Screenshot timeout/раздельные cursors, headless startup/player lifecycle, original ENGINE getter/publication/ambient witness и D3 cached-index/domain остаются открытыми. |
+| Следующий шаг | NCR-010C: investigate legitimate Steam discovery for unchanged private retail executable; preserve original install. If client/login is external, record blocker and advance NCR-011 observed keyboard/input checkpoints on port. No binary patch or DRM bypass. |
+| Автоматизация | `codport-sp-game` ACTIVE, каждые30мин; новый prompt/reglament, явное возобновление пользователя4декабря |
 
 Актуальная вершина определяется Git. Последний принятый SHA относится к состоянию до этой итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Итог E0052 — Native Campaign Restoration и парный runtime entry point**
+
+Итерация0050: принят новый регламент P0–P9, зафиксирован устойчивый серверный parent `ac040d6976a21f0e5a161455aca7eb6d6a22317c`, сохранены все исходники/принятые оптимизации. Созданы9 статусных документов, исходный реестр33 SP-карт и31 статической ссылки порядка, P9 default.cfg/PE/consumer baseline.6 original CFG Cvars имеют source consumers, но runtime parity не принята;435 literal registrations/381names не являются всем Cvar registry. Client/renderer production work разрешена только в собственных отдельных ветках и интеграционных этапах.
+
+Добавлен общий original/port launcher с приватными копиями/profile, явным GO, hashes, GL/DLL inventory, CPU/wall/memory и bounded owned-process stop/reap. V1 normal path проверен первым оригинальным запуском; V2 исправляет cleanup после query failure и проверен real benign-child fault probe и настоящим запуском порта. Оригинал остановился на `Failed to find Steam` до GL; порт инициализировал GDI Generic/OpenGL1.1 и завершён собственным90с deadline. Новое изображение порта получить не удалось: capture timeout/окно завершилось к следующей попытке; E0051 visual reference остаётся прежней. Оба процесса reaped, original files и runtime copies unchanged. Это диагностический результат, не парная игровая/visual/numerical приёмка и не speed A/B. Production src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` не изменён, повторной production сборки нет.
+
+Автоматизация `codport-sp-game` ACTIVE каждые30мин по явному подтверждению пользователя. Следующий шаг NCR-010C — штатный Steam discovery для неизменённого private retail executable; при внешней login/client зависимости сохранить BLOCKED и перейти к NCR-011, observed keyboard/input checkpoints порта. Полное Training→us_intro, screenshot automation, dumps, crash-safe descendant watchdog и headless GAME остаются открытыми. D3/B4B2 сохранены, прежние исследования не повторяются.
+
+[Результаты и команды](evidence/iteration-0050/README.md) · [Новый регламент](CAMPAIGN_RESTORATION.md).
 
 **Итог E0051 — software OpenGL на VPS; работа приостановлена**
 

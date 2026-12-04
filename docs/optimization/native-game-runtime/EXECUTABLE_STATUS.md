@@ -1,0 +1,27 @@
+# Native executable status
+
+Дата:4 декабря2026; E0052 / iteration0050. Parent `ac040d6976a21f0e5a161455aca7eb6d6a22317c`, производственный src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` без изменений. Это baseline/карта оставшейся работы, не приёмка P9.
+
+Цель — собственный `CoDSP.exe` с оригинально согласованной загрузкой модулей, метаданными, конфигурацией и поведением. Переименование не является реализацией. Retail-подписи не копировать; порт явно идентифицировать как reconstructed build.
+
+| Область | Статус | Подтверждённое состояние / проверка |
+|---|---|---|
+| EXE/target | MISMATCH | `tools/windows-x86.json:724` выдаёт `WolfSP.exe`; целевой `CoDSP.exe` ещё не реализован |
+| GAME target | MISMATCH | `tools/windows-x86.json:1336`: `qagamex86.dll`; server `VM_Create("qagame",...)` в `src/server/sv_game.c:1160`; целевой `gamex86.dll` требует loader/ABI этапа |
+| CGAME/UI names | PARTIAL | `cgamex86.dll`/`uix86.dll` совпадают именами; это не подтверждает ABI |
+| Game window title | PARTIAL | `src/win32/resource.h:33` / `win_glimp.c:618`: Call of Duty; окно наблюдалось E0051; retail window/metadata parity не проверена |
+| Icon | MISMATCH | `src/win32/winquake.rc:56` использует `qe3.ico`; оригинальная иконка/права распространения не исследованы |
+| PE metadata/version | UNVERIFIED | Сохранены disk PE metadata/hashes обеих сборок; полный version resources/подписи/manifest не сопоставлены |
+| Version strings / user text | PARTIAL | В consumer diagnostics ещё встречается WolfSP.exe; единый аудит пользовательских строк открыт |
+| Packaging / clean installation | UNVERIFIED | E0051 использовал отдельные runtime/profile paths; запуск порта из original directory не принимался |
+
+[PE metadata](evidence/iteration-0050/compatibility-pe-metadata.json) фиксирует x86 PE32 и экспорты без коммерческих бинарников. [ABI](MODULE_ABI_STATUS.md), [конфигурация](CONFIG_STATUS.md), [VFS](FILESYSTEM_STATUS.md) имеют самостоятельные критерии.
+
+- [ ] CoDSP target + loader module naming согласованы с оригинальными точками входа.
+- [ ] Экспорты, syscall ABI, arguments/results, init/shutdown/unload сопоставлены.
+- [ ] Иконка, version/PE metadata и пользовательские строки проверены; retail подписи не имитируются.
+- [ ] Сборка и все инструменты используют новые пути без потери ранее принятых оптимизаций.
+- [ ] console.log, чистый original default.cfg, сохранение настроек и оригинальные menu consumers работают.
+- [ ] Training полностью завершён с переходом в us_intro; остальные отличия документированы.
+
+Изменения ENGINE/loader/renderer/client выполняются отдельной клиентской/интеграционной веткой после устойчивого server checkpoint. Автоматического merge/rebase нет. Следующий шаг P9: сравнить реальный retail module entry/syscall contract с текущим `VM_Create`/`Sys_LoadDll`, составить связный патч целевого naming и инструментов; cosmetic rename не принимать.

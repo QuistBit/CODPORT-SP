@@ -1,0 +1,32 @@
+# Client Runtime — состояние восстановления
+
+E0052 /итерация0050, parent `ac040d6976a21f0e5a161455aca7eb6d6a22317c`. Базовая source identity этой рабочей копии `0fe962e5eb7495f8727f177ddc42b0a228895658`. Производственных клиентских изменений в этой итерации нет. Это индекс существующих результатов и открытых проверок, не новый аудит и не описание актуальной независимой ветки Steam Deck.
+
+Перед первой production правкой создать отдельную собственную клиентскую branch/worktree, записать согласованный base SHA, актуальный источник клиентской реконструкции и пересечения интерфейсов. Текущую `optimization/native-game-runtime` использовать для сервера, документации и независимого стенда. Чужую клиентскую ветку не менять/не объединять. Совместные ENGINE/CGAME/DObj изменения — отдельный интеграционный патч. [Регламент](CAMPAIGN_RESTORATION.md).
+
+Существующие исследования: [NATIVE_CLIENT_RUNTIME](../NATIVE_CLIENT_RUNTIME.md), [CLIENT_ARCHITECTURE_AUDIT](../CLIENT_ARCHITECTURE_AUDIT.md), [pacing experiment](../evidence/native-client-runtime/pacing/README.md), [clock evidence](../evidence/native-client-runtime/clock/README.md). Они уже содержат original x86 clock/partial-frame witnesses, rejected/experimental pacing и условия epoch/snapshot integration. Не считать их заново выполненными и не повторять rejected scheduler без новых доказательств. Полное исходное прохождение в архиве не является свежим подтверждением нынешней сборки.
+
+| Направление | Текущая опора в порте | Статус нового этапа / условие приёмки |
+|---|---|---|
+| Кадровый цикл | `src/client/cl_main.c:1967`, CL_Frame | PARTIAL: есть предыдущее исследование; актуальная paired original/port sequence не снята |
+| Client/server clocks | существующий clock audit, `src/server/sv_main.c` | PARTIAL: epoch/first snapshot/reliable/pause/restart требуют совместной проверки |
+| UserCmd | `src/client/cl_input.c:623`, CL_CreateCmd; :913 CL_SendCmd | UNVERIFIED parity: зафиксировать input→command time/buttons/angles/origin |
+| Мышь/клавиатура | `src/client/cl_input.c:485`, `src/win32/win_input.c` | PARTIAL: E0051 desktop/game cursors различаются; reproducible UI input ещё не принят |
+| Prediction | `src/cgame/cg_predict.c:547` | PARTIAL: существующая реализация; численная paired проверка epoch/collision/stances открыта |
+| PlayerState interpolation | `src/cgame/cg_predict.c` | UNVERIFIED original parity; контролировать command/snapshot A/B и teleport/restart |
+| Entity snapshots | `src/client/cl_parse.c`, CG snapshot consumers | UNVERIFIED: времена/поколения/animation order, не только изображение |
+| Камера/углы | `src/cgame/cg_view.c:1182`, CG_CalcViewValues | PARTIAL source: сравнить coordinate/angle sequences, interpolation и stances |
+| Sway/bob оружия/камеры | `src/cgame/cg_cod1_sway.h`, cg_view | UNVERIFIED полного original behavior, существующие механизмы сохранять |
+| Смена стоек | player movement + cg_view | UNVERIFIED timeline/collision/viewheight parity |
+| Client/server animation sync | CG frame, snapshots, DObj contracts | UNVERIFIED: native pose/time/events/reentry и owner boundaries |
+| Регулярные микрорывки | существующие pacing/clock traces | OPEN: rejected варианты не принимать по average FPS |
+| FPS limits | существующие pacing experiments | UNVERIFIED для текущей сборки/оборудования; software FPS не hardware acceptance |
+
+- [ ] Парный оригинал/порт ввод и capture с доказанной реакцией окна.
+- [ ] Координаты/углы/timestamps/state sequences для одинаковых checkpoints.
+- [ ] Restart/load/pause/reliable/epoch и первый snapshot.
+- [ ] Стоя/пригнувшись/лёжа, движение/поворот, weapon bob/idle и transitions.
+- [ ] Разные frame limits на соответствующем устройстве; сохранять server50мс/20Гц.
+- [ ] Compile + затронутые regression suites + gameplay перед интеграцией.
+
+Ближайшая зависимость — P0 ввод и парный запуск. Этот документ не блокирует независимую серверную работу. Графический Training smoke E0051 подтверждает только возможность наблюдения, не correctness клиента.

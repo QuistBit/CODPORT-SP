@@ -1,0 +1,94 @@
+{
+  "schema": 2,
+  "experiment": "E0052",
+  "status": "passed",
+  "launcher_V2": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\automation\\native_campaign_runtime.py",
+    "bytes": 22096,
+    "sha256": "a3ae29e09aa63ab32e661b3d468dd3dc2c6737cca89a61b2e27501fb1537f380"
+  },
+  "launcher_V1_preserved": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0050\\runtime-launcher-v1.py",
+    "bytes": 19389,
+    "sha256": "9bf1660211ece5df1a04c3c97990c5619c376596e91063a8034f8d1f89c933e9"
+  },
+  "prior_V1_validation": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0050\\runtime-validation-v1.json",
+    "bytes": 1037,
+    "sha256": "c7ced43434ca0a7f7c30290c9b7af925b8ba54f97e1a71aebfdbb12ee394c478"
+  },
+  "probe_source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0050\\runtime_cleanup_probe.py",
+    "bytes": 4585,
+    "sha256": "b6c66b618b08174e34aba26219d4f7f7e9134cf76cf54e5e2453e64fb65ca708"
+  },
+  "checks": {
+    "syntax_compiled": true,
+    "both_V2_read_only_plans_exit0": true,
+    "plans_created_no_output_directory": true,
+    "wrong_creation_identity_refused_before_termination": true,
+    "forced_cleanup_identity_query_failure_recorded": true,
+    "fallback_used_retained_Popen_handle": true,
+    "real_owned_child_terminated_and_reaped": true,
+    "query_handle_closed_invalid_handle_error6": true,
+    "final_report_written_despite_query_failure": true,
+    "expected_fault_report_honestly_marked_failed": true
+  },
+  "plans": [
+    {
+      "case": "original",
+      "plan": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0050\\runtime-original-plan.json",
+        "bytes": 23049,
+        "sha256": "cdc1c6bd0aa4fad4a9f74ef01aa22754425ce733ff2bc37e40622915ea57f97f"
+      },
+      "output_created": false,
+      "launcher_matches_V2": true
+    },
+    {
+      "case": "port",
+      "plan": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0050\\runtime-port-plan.json",
+        "bytes": 16091,
+        "sha256": "423eb04c519f03cafb2d9d86ac7dd007389c96af73c9c72a4fa0dba2645d6e73"
+      },
+      "output_created": false,
+      "launcher_matches_V2": true
+    }
+  ],
+  "fault_report": {
+    "pin": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0052-cleanup-fault-v2\\report.json",
+      "bytes": 532,
+      "sha256": "d543ed9029f00a9a9b78411187898313cf33095d7d49444259a3e6a1ec420d12"
+    },
+    "data": {
+      "status": "failed",
+      "experiment": "E0052",
+      "probe": "benign_child_cleanup_query_failure",
+      "owned_child_reaped": true,
+      "cleanup_error": [
+        {
+          "stage": "identity_checked_stop",
+          "error": "OSError: authored forced identity-query failure during cleanup"
+        }
+      ],
+      "original_archives_after": [],
+      "original_assets_unchanged": true,
+      "original_runtime_after": [],
+      "original_runtime_unchanged": true,
+      "runtime_unchanged": true,
+      "private_raw_logs": [],
+      "private_configs_after": []
+    }
+  },
+  "non_game_probe": {
+    "image": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+    "exit_code": 1,
+    "purpose": "Real Windows identity-failure cleanup and final receipt path"
+  },
+  "game_processes_launched_by_validation": 0,
+  "game_runtime_scope": "Root original menu trial uses preserved V1, not V2. No V2 original/port game run accepted by this validation.",
+  "visual_acceptance": false,
+  "original_runtime_acceptance": false
+}

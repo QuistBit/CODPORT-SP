@@ -1,6 +1,18 @@
 # Передача работы по серверному runtime
 
-Рабочая ветка `optimization/native-game-runtime`, parent `08343d4acf5a83c37edcd74615cfeed7cc98ca49`, iteration0049 / E0051. Production src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658`. Автоматизация PAUSED по просьбе пользователя; интервал30мин сохранён.
+Управляющая/серверная ветка `optimization/native-game-runtime`, parent `ac040d6976a21f0e5a161455aca7eb6d6a22317c`, iteration0050 /E0052; src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` unchanged. Расписание ACTIVE/30мин. Client/renderer production work — отдельные собственные branch/worktree и integration patches.
+
+**Итог E0052 — Native Campaign Restoration и парный runtime entry point**
+
+Итерация0050: принят новый регламент P0–P9, зафиксирован устойчивый серверный parent `ac040d6976a21f0e5a161455aca7eb6d6a22317c`, сохранены все исходники/принятые оптимизации. Созданы9 статусных документов, исходный реестр33 SP-карт и31 статической ссылки порядка, P9 default.cfg/PE/consumer baseline.6 original CFG Cvars имеют source consumers, но runtime parity не принята;435 literal registrations/381names не являются всем Cvar registry. Client/renderer production work разрешена только в собственных отдельных ветках и интеграционных этапах.
+
+Добавлен общий original/port launcher с приватными копиями/profile, явным GO, hashes, GL/DLL inventory, CPU/wall/memory и bounded owned-process stop/reap. V1 normal path проверен первым оригинальным запуском; V2 исправляет cleanup после query failure и проверен real benign-child fault probe и настоящим запуском порта. Оригинал остановился на `Failed to find Steam` до GL; порт инициализировал GDI Generic/OpenGL1.1 и завершён собственным90с deadline. Новое изображение порта получить не удалось: capture timeout/окно завершилось к следующей попытке; E0051 visual reference остаётся прежней. Оба процесса reaped, original files и runtime copies unchanged. Это диагностический результат, не парная игровая/visual/numerical приёмка и не speed A/B. Production src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` не изменён, повторной production сборки нет.
+
+Автоматизация `codport-sp-game` ACTIVE каждые30мин по явному подтверждению пользователя. Следующий шаг NCR-010C — штатный Steam discovery для неизменённого private retail executable; при внешней login/client зависимости сохранить BLOCKED и перейти к NCR-011, observed keyboard/input checkpoints порта. Полное Training→us_intro, screenshot automation, dumps, crash-safe descendant watchdog и headless GAME остаются открытыми. D3/B4B2 сохранены, прежние исследования не повторяются.
+
+[Результаты и команды](evidence/iteration-0050/README.md) · [Новый регламент](CAMPAIGN_RESTORATION.md).
+
+Изменённые интерфейсы/ABI: нет. Добавлен отдельный Python launcher и9status docs, production modules unchanged. Merge с клиентской веткой не выполнен. Будущие EXE/GAME naming/logging/CFG изменения затронут buildtools/loader/logparsers/shared interfaces, требуют связного отдельного этапа и regression/gameplay проверок, не rename-only. Raw retail assets/logs/private copies остаются внеGit; published metadata не содержат коммерческих payloads.
 
 **Итог E0051 — software OpenGL на VPS; работа приостановлена**
 

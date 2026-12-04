@@ -1,0 +1,26 @@
+# Filesystem status
+
+Дата:4 декабря2026; E0052 / iteration0050. Parent `ac040d6976a21f0e5a161455aca7eb6d6a22317c`, производственный src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` без изменений. Это baseline/карта оставшейся работы, не приёмка P9.
+
+Цель — original directory layout/search/PK3/config/save/log semantics, запуск CoDSP из установленного Call of Duty и clean profile без специальных mission CFG. [Source pins](evidence/iteration-0050/compatibility-source-pins.json); оригинальные archive payloads не публикуются и не модифицируются.
+
+| Область | Статус | Подтверждённое / открытое |
+|---|---|---|
+| fs_basepath/fs_homepath/fs_cdpath/fs_game | PARTIAL | `src/qcommon/files.c:2925–2975`: INIT paths, optional home fallback и basegame/mod dirs; source currentness доказана pins, original policy и clean directory launch ещё не проверены |
+| Path priority | PARTIAL | FS_Startup добавляет cd→base→home, затем basegame/mod; list prepend даёт reverse priority. Это source observation, не runtime/retail equivalence witness |
+| PK3 priority | PARTIAL | `files.c:2688–2743`: alphabetic sort и prepend, special sp_ sorting и mp_ exclusion остаются; retail localized/patch/language policy требует direct comparison |
+| Original default.cfg identity | PARTIAL | Все16 Main PK3 просмотрены; ровно один entry localized_english_pak0.pk3/default.cfg,1366bytes SHA435b1c22…; retail live VFS winning path не наблюдался |
+| Save locations / serialization | UNVERIFIED | Original user/save path, naming, quicksave/manual save, restore и restart coverage открыты |
+| User config | MISMATCH | Port использует wolfconfig.cfg; original config path/format и persistence не сопоставлены |
+| Console log | MISMATCH | Port создаёт rtcwconsole.log вместо целевого console.log; parser/tools migration требуется связно |
+| Screenshot path | UNVERIFIED | Existing screenshot command source presence не устанавливает original output directory/format/control points |
+| Running from original install | UNVERIFIED | E0051 intentionally isolated runtime/profile with read-only Steam resources; это не clean install compatibility test |
+| Resource cache/duplicate ownership | UNVERIFIED | Дополнительные dependency/consumer maps и lifetime proof нужны перед удалением adapters |
+
+- [ ] Сопоставить searchpath trace оригинала и порта на identical clean configuration.
+- [ ] Проверить patch/localized PK3 precedence и case collisions на всей доступной кампании.
+- [ ] Проверить saves/config/log/screenshots home/write paths и restart behavior без записи в коммерческие архивы.
+- [ ] Подготовить isolated clean-install tree, затем целевой launch layout; commercial bytes в архив сборки не включать.
+- [ ] Удалять RTCW-specific directories/Cvars/adapters после подтверждения реальных потребителей; generic id Tech3 VFS код не удалять по происхождению.
+
+Следующий конкретный P9 filesystem шаг: source-qualified retail filesystem/PK3/working-directory witness и сопоставимая diagnostic search trace; до этого PARTIAL не повышать до MATCHED. Клиент/ENGINE интеграция отдельной веткой; автоматических merge/rebase нет.

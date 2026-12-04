@@ -1,0 +1,1701 @@
+{
+  "schema": 1,
+  "experiment": "E0052",
+  "iteration": "0050",
+  "task": "NCR-CAMPAIGN-INVENTORY",
+  "status": "ACCEPTED_STATIC_CAMPAIGN_ORDER_INVENTORY_ONLY",
+  "source_parent": "ac040d6976a21f0e5a161455aca7eb6d6a22317c",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "generator_sha256": "d0cf5d65326e6e7546bdce438a7b1f337f1e1a6df29fa38f3ef0d19129d30ab9",
+  "previous_census": {
+    "path": "docs/optimization/native-game-runtime/evidence/iteration-0036/campaign-module-metadata.json",
+    "bytes": 760130,
+    "sha256": "534fc49133a4c77c9478410c649983ff494f9015dec12a0df6b2595276e78a04"
+  },
+  "method": "Reuse E0038 all-archive BSP/GSC census identities. Read only the33 root GSC members and ZIP central directories to extract missionSuccess/changelevel first literal map arguments, with // and /* */ comments blanked and developer-block depth flagged. No VM execution, CFG, reachability, original payload extraction or new BSP scan.",
+  "archive_search_scope": "Installed Main PK3 archive-only, later alphabetical members win for these files. Runtime loose/home/mod precedence not measured.",
+  "original_payloads_published": false,
+  "original_payloads_written": false,
+  "counts": {
+    "non_mp_BSP_roots": 33,
+    "main_chain_entries": 32,
+    "static_main_chain_edges": 31,
+    "briefing_entries": 6,
+    "playable_entries_including_training": 26,
+    "credits_entries": 1,
+    "runtime_complete_missions_accepted": 0
+  },
+  "original_order_main_chain": [
+    "training",
+    "us_intro",
+    "pathfinder",
+    "burnville",
+    "dawnville",
+    "carride",
+    "brecourt",
+    "us_mid",
+    "chateau",
+    "powcamp",
+    "uk_6ab",
+    "pegasusnight",
+    "pegasusday",
+    "uk_sas",
+    "dam",
+    "truckride",
+    "airfield",
+    "ship",
+    "ru_stalingrad",
+    "stalingrad",
+    "redsquare",
+    "trainstation",
+    "sewer",
+    "pavlov",
+    "factory",
+    "railyard",
+    "tankdrivecountry",
+    "tankdrivetown",
+    "allied_start",
+    "hurtgen",
+    "rocket",
+    "berlin"
+  ],
+  "extra_map": "credits",
+  "limits": [
+    "Static literal transition witnesses are not a proof of runtime route, successful execution, guard dominance or closure.",
+    "Berlin-to-credits transition was not established by this literal-call method; credits is catalogued separately, not asserted as a proven next-map edge.",
+    "Conditional/developer alternatives are retained, not used to bypass original gameplay.",
+    "Pathfinder map metadata/observation is allowed; protected Pathfinder implementation/resources remain untouched.",
+    "Only Training E0051 load and changing visual output are accepted. Training-to-us_intro is NOT VERIFIED on the current VPS build."
+  ],
+  "main_chain_edges": [
+    {
+      "from": "training",
+      "to": "us_intro",
+      "witnesses": [
+        {
+          "line": 763,
+          "call_identifier": "missionsuccess",
+          "target": "us_intro",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "us_intro",
+      "to": "pathfinder",
+      "witnesses": [
+        {
+          "line": 165,
+          "call_identifier": "changelevel",
+          "target": "pathfinder",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "pathfinder",
+      "to": "burnville",
+      "witnesses": [
+        {
+          "line": 353,
+          "call_identifier": "missionSuccess",
+          "target": "burnville",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "burnville",
+      "to": "dawnville",
+      "witnesses": [
+        {
+          "line": 198,
+          "call_identifier": "missionSuccess",
+          "target": "dawnville",
+          "developer_block_open_depth": 0
+        },
+        {
+          "line": 1035,
+          "call_identifier": "missionSuccess",
+          "target": "dawnville",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "dawnville",
+      "to": "carride",
+      "witnesses": [
+        {
+          "line": 3834,
+          "call_identifier": "missionSuccess",
+          "target": "carride",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "carride",
+      "to": "brecourt",
+      "witnesses": [
+        {
+          "line": 1639,
+          "call_identifier": "missionSuccess",
+          "target": "brecourt",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "brecourt",
+      "to": "us_mid",
+      "witnesses": [
+        {
+          "line": 358,
+          "call_identifier": "missionsuccess",
+          "target": "us_mid",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "us_mid",
+      "to": "chateau",
+      "witnesses": [
+        {
+          "line": 92,
+          "call_identifier": "changelevel",
+          "target": "chateau",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "chateau",
+      "to": "powcamp",
+      "witnesses": [
+        {
+          "line": 1467,
+          "call_identifier": "missionSuccess",
+          "target": "powcamp",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "powcamp",
+      "to": "uk_6ab",
+      "witnesses": [
+        {
+          "line": 215,
+          "call_identifier": "missionSuccess",
+          "target": "uk_6ab",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "uk_6ab",
+      "to": "pegasusnight",
+      "witnesses": [
+        {
+          "line": 121,
+          "call_identifier": "changelevel",
+          "target": "pegasusnight",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "pegasusnight",
+      "to": "pegasusday",
+      "witnesses": [
+        {
+          "line": 1381,
+          "call_identifier": "missionSuccess",
+          "target": "pegasusday",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "pegasusday",
+      "to": "uk_sas",
+      "witnesses": [
+        {
+          "line": 3185,
+          "call_identifier": "missionSuccess",
+          "target": "uk_sas",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "uk_sas",
+      "to": "dam",
+      "witnesses": [
+        {
+          "line": 133,
+          "call_identifier": "changelevel",
+          "target": "dam",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "dam",
+      "to": "truckride",
+      "witnesses": [
+        {
+          "line": 180,
+          "call_identifier": "missionSuccess",
+          "target": "truckride",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "truckride",
+      "to": "airfield",
+      "witnesses": [
+        {
+          "line": 775,
+          "call_identifier": "missionsuccess",
+          "target": "airfield",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "airfield",
+      "to": "ship",
+      "witnesses": [
+        {
+          "line": 398,
+          "call_identifier": "missionsuccess",
+          "target": "ship",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "ship",
+      "to": "ru_stalingrad",
+      "witnesses": [
+        {
+          "line": 706,
+          "call_identifier": "missionSuccess",
+          "target": "ru_stalingrad",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "ru_stalingrad",
+      "to": "stalingrad",
+      "witnesses": [
+        {
+          "line": 153,
+          "call_identifier": "changelevel",
+          "target": "stalingrad",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "stalingrad",
+      "to": "redsquare",
+      "witnesses": [
+        {
+          "line": 1206,
+          "call_identifier": "missionSuccess",
+          "target": "redsquare",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "redsquare",
+      "to": "trainstation",
+      "witnesses": [
+        {
+          "line": 1919,
+          "call_identifier": "missionSuccess",
+          "target": "trainstation",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "trainstation",
+      "to": "sewer",
+      "witnesses": [
+        {
+          "line": 47,
+          "call_identifier": "missionSuccess",
+          "target": "sewer",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "sewer",
+      "to": "pavlov",
+      "witnesses": [
+        {
+          "line": 80,
+          "call_identifier": "missionSuccess",
+          "target": "pavlov",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "pavlov",
+      "to": "factory",
+      "witnesses": [
+        {
+          "line": 2266,
+          "call_identifier": "missionSuccess",
+          "target": "factory",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "factory",
+      "to": "railyard",
+      "witnesses": [
+        {
+          "line": 105,
+          "call_identifier": "missionSuccess",
+          "target": "railyard",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "railyard",
+      "to": "tankdrivecountry",
+      "witnesses": [
+        {
+          "line": 205,
+          "call_identifier": "missionSuccess",
+          "target": "tankdrivecountry",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "tankdrivecountry",
+      "to": "tankdrivetown",
+      "witnesses": [
+        {
+          "line": 119,
+          "call_identifier": "missionsuccess",
+          "target": "tankdrivetown",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "tankdrivetown",
+      "to": "allied_start",
+      "witnesses": [
+        {
+          "line": 326,
+          "call_identifier": "missionsuccess",
+          "target": "allied_start",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "allied_start",
+      "to": "hurtgen",
+      "witnesses": [
+        {
+          "line": 149,
+          "call_identifier": "changelevel",
+          "target": "hurtgen",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "hurtgen",
+      "to": "rocket",
+      "witnesses": [
+        {
+          "line": 231,
+          "call_identifier": "missionSuccess",
+          "target": "rocket",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    },
+    {
+      "from": "rocket",
+      "to": "berlin",
+      "witnesses": [
+        {
+          "line": 279,
+          "call_identifier": "missionSuccess",
+          "target": "berlin",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_verified": false
+    }
+  ],
+  "maps": [
+    {
+      "map": "training",
+      "campaign_order": 1,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/training.gsc",
+        "bytes": 61690,
+        "crc32": "aa78b99a",
+        "sha256": "bb86a2a21f3fa39c8e53ecc59d47c099095a719aa11e59c56d7f87eb24170315"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/training.bsp",
+        "bytes": 18429320,
+        "crc32": "3955456c",
+        "sha256": "578de844172916ab49949bb3ccadd67eeaf2589e7ce800d320116d22d0aca665"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 763,
+          "call_identifier": "missionsuccess",
+          "target": "us_intro",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "us_intro",
+      "selected_next_witnesses": [
+        {
+          "line": 763,
+          "call_identifier": "missionsuccess",
+          "target": "us_intro",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "BOUNDED_VISUAL_LOAD_ONLY"
+    },
+    {
+      "map": "us_intro",
+      "campaign_order": 2,
+      "kind": "briefing",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/us_intro.gsc",
+        "bytes": 7601,
+        "crc32": "ceddd0c9",
+        "sha256": "1222726988daba6ecf3847db961a51f5241211ed62daac593ec2f7a40834c894"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/us_intro.bsp",
+        "bytes": 4248,
+        "crc32": "796e0dcf",
+        "sha256": "3c2c7d2b362f4571cb63341c19ef3753073d3b13e556b03376b5ea25deb08706"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 165,
+          "call_identifier": "changelevel",
+          "target": "pathfinder",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "pathfinder",
+      "selected_next_witnesses": [
+        {
+          "line": 165,
+          "call_identifier": "changelevel",
+          "target": "pathfinder",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "pathfinder",
+      "campaign_order": 3,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/pathfinder.gsc",
+        "bytes": 62752,
+        "crc32": "8e8e44c7",
+        "sha256": "7d42c29df4d94e5801984a5c0bf31f039bf31c03145d6e120b21a4164a36a984"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/pathfinder.bsp",
+        "bytes": 12537132,
+        "crc32": "9a8dfa6f",
+        "sha256": "64afbf1369e174745630af4688548558838302af2c68151b6bedebade6e125c0"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 353,
+          "call_identifier": "missionSuccess",
+          "target": "burnville",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "burnville",
+      "selected_next_witnesses": [
+        {
+          "line": 353,
+          "call_identifier": "missionSuccess",
+          "target": "burnville",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "burnville",
+      "campaign_order": 4,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/burnville.gsc",
+        "bytes": 54680,
+        "crc32": "f03398e1",
+        "sha256": "91bdabbbf0a5f539c8406ef37582596a447db00afa106200bb647f2d735e948c"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/burnville.bsp",
+        "bytes": 13583532,
+        "crc32": "c95eec55",
+        "sha256": "a137d5e9c0ba09b592aa45dc4ed87e278aba3388e28b56b2ef1f1e0a82c51c84"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 198,
+          "call_identifier": "missionSuccess",
+          "target": "dawnville",
+          "developer_block_open_depth": 0
+        },
+        {
+          "line": 1035,
+          "call_identifier": "missionSuccess",
+          "target": "dawnville",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "dawnville",
+      "selected_next_witnesses": [
+        {
+          "line": 198,
+          "call_identifier": "missionSuccess",
+          "target": "dawnville",
+          "developer_block_open_depth": 0
+        },
+        {
+          "line": 1035,
+          "call_identifier": "missionSuccess",
+          "target": "dawnville",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "dawnville",
+      "campaign_order": 5,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/dawnville.gsc",
+        "bytes": 104117,
+        "crc32": "ce952894",
+        "sha256": "4415b5224aefea999e1747ae57f4a8685e78960cde40ee71192938df6cd71026"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/dawnville.bsp",
+        "bytes": 15864296,
+        "crc32": "f4cd2dd7",
+        "sha256": "85b01b665e6b2211059d4571bb60c72c4ae241edf02c671296b84f5e17418154"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 3834,
+          "call_identifier": "missionSuccess",
+          "target": "carride",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "carride",
+      "selected_next_witnesses": [
+        {
+          "line": 3834,
+          "call_identifier": "missionSuccess",
+          "target": "carride",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "carride",
+      "campaign_order": 6,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/carride.gsc",
+        "bytes": 54830,
+        "crc32": "d7985857",
+        "sha256": "a54cee13c4913172158efe27f7ebc912bd516418db1d790693b79d00c9112314"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/carride.bsp",
+        "bytes": 21988124,
+        "crc32": "063fa2f9",
+        "sha256": "ccd138965595961d8ce1cdcab32e4246e3de753ad2f8e4a71fde8654382e106d"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 1639,
+          "call_identifier": "missionSuccess",
+          "target": "brecourt",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "brecourt",
+      "selected_next_witnesses": [
+        {
+          "line": 1639,
+          "call_identifier": "missionSuccess",
+          "target": "brecourt",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "brecourt",
+      "campaign_order": 7,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/brecourt.gsc",
+        "bytes": 56159,
+        "crc32": "e0a9ca45",
+        "sha256": "1dfd9f38766e6d0696a7f5dde81bb2ea9b86a029765d7fd71657fd3b5aa375da"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/brecourt.bsp",
+        "bytes": 15526580,
+        "crc32": "af2b8922",
+        "sha256": "99b68217630d2835fccca798bb7333813d4383cb80b4dba665f60fccf038e2f1"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 358,
+          "call_identifier": "missionsuccess",
+          "target": "us_mid",
+          "developer_block_open_depth": 0
+        },
+        {
+          "line": 401,
+          "call_identifier": "missionSuccess",
+          "target": "chateau",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "us_mid",
+      "selected_next_witnesses": [
+        {
+          "line": 358,
+          "call_identifier": "missionsuccess",
+          "target": "us_mid",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "us_mid",
+      "campaign_order": 8,
+      "kind": "briefing",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/us_mid.gsc",
+        "bytes": 3907,
+        "crc32": "8deb1abb",
+        "sha256": "d5dca3e18800947d252d9ad6e8ee74de787d5769edeb53a6a55f66387ab6a1b1"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/us_mid.bsp",
+        "bytes": 4248,
+        "crc32": "796e0dcf",
+        "sha256": "3c2c7d2b362f4571cb63341c19ef3753073d3b13e556b03376b5ea25deb08706"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 92,
+          "call_identifier": "changelevel",
+          "target": "chateau",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "chateau",
+      "selected_next_witnesses": [
+        {
+          "line": 92,
+          "call_identifier": "changelevel",
+          "target": "chateau",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "chateau",
+      "campaign_order": 9,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/chateau.gsc",
+        "bytes": 42680,
+        "crc32": "c73b41d9",
+        "sha256": "5bf584b3124286e328e20f17da237ea98f2f05374447eab41d9e29bec062eaeb"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/chateau.bsp",
+        "bytes": 18113560,
+        "crc32": "c534fa17",
+        "sha256": "a80f265765a00637c2b1b09bea0f9ed2c8d9b4ae6e895aef696527dfa2ce305a"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 1467,
+          "call_identifier": "missionSuccess",
+          "target": "powcamp",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "powcamp",
+      "selected_next_witnesses": [
+        {
+          "line": 1467,
+          "call_identifier": "missionSuccess",
+          "target": "powcamp",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "powcamp",
+      "campaign_order": 10,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/powcamp.gsc",
+        "bytes": 18649,
+        "crc32": "b2301eb4",
+        "sha256": "9a23876d06f1fcd4ea6804dd82b8303df9b516c25a8af3468b49316d3cae6931"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/powcamp.bsp",
+        "bytes": 20831176,
+        "crc32": "8b4932ba",
+        "sha256": "cc469fee28c5bba4d829e7565ca957709636460a8acd139b0f4c359c33a31b54"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 215,
+          "call_identifier": "missionSuccess",
+          "target": "uk_6ab",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "uk_6ab",
+      "selected_next_witnesses": [
+        {
+          "line": 215,
+          "call_identifier": "missionSuccess",
+          "target": "uk_6ab",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "uk_6ab",
+      "campaign_order": 11,
+      "kind": "briefing",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/uk_6ab.gsc",
+        "bytes": 5660,
+        "crc32": "b8437efa",
+        "sha256": "0a905c4b5e455844c781b2c2a880d4d30c3a282b37a45de46b5700f0448344b9"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/uk_6ab.bsp",
+        "bytes": 4248,
+        "crc32": "796e0dcf",
+        "sha256": "3c2c7d2b362f4571cb63341c19ef3753073d3b13e556b03376b5ea25deb08706"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 121,
+          "call_identifier": "changelevel",
+          "target": "pegasusnight",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "pegasusnight",
+      "selected_next_witnesses": [
+        {
+          "line": 121,
+          "call_identifier": "changelevel",
+          "target": "pegasusnight",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "pegasusnight",
+      "campaign_order": 12,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/pegasusnight.gsc",
+        "bytes": 72162,
+        "crc32": "b4f60fea",
+        "sha256": "e5e92b0bca5251a92451366dbbdead9997e249181fe1c2369b556b5550dbc427"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/pegasusnight.bsp",
+        "bytes": 14628876,
+        "crc32": "0d6a33a5",
+        "sha256": "edb3cb9174c788abae8449d9f381d1d181691e928d661b8a1057d94893c4598f"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 1381,
+          "call_identifier": "missionSuccess",
+          "target": "pegasusday",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "pegasusday",
+      "selected_next_witnesses": [
+        {
+          "line": 1381,
+          "call_identifier": "missionSuccess",
+          "target": "pegasusday",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "pegasusday",
+      "campaign_order": 13,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/pegasusday.gsc",
+        "bytes": 92014,
+        "crc32": "aea740c9",
+        "sha256": "c95af6e1dcd0f79bd73f195585511c20f5451d050ee3dec74adfb6b0c0956396"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/pegasusday.bsp",
+        "bytes": 13509832,
+        "crc32": "f15c2c8f",
+        "sha256": "e8f1a672f9123c207bd17d22dbc561a2eb3bbb2551388d0be60fa56df5f1782c"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 3185,
+          "call_identifier": "missionSuccess",
+          "target": "uk_sas",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "uk_sas",
+      "selected_next_witnesses": [
+        {
+          "line": 3185,
+          "call_identifier": "missionSuccess",
+          "target": "uk_sas",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "uk_sas",
+      "campaign_order": 14,
+      "kind": "briefing",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/uk_SAS.gsc",
+        "bytes": 5865,
+        "crc32": "b59a0b48",
+        "sha256": "2b127be13352bcf99f7d0020e06626d8bf1d12761a66acf4b0e0ecc125042f44"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/uk_sas.bsp",
+        "bytes": 4248,
+        "crc32": "796e0dcf",
+        "sha256": "3c2c7d2b362f4571cb63341c19ef3753073d3b13e556b03376b5ea25deb08706"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 133,
+          "call_identifier": "changelevel",
+          "target": "dam",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "dam",
+      "selected_next_witnesses": [
+        {
+          "line": 133,
+          "call_identifier": "changelevel",
+          "target": "dam",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "dam",
+      "campaign_order": 15,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/dam.gsc",
+        "bytes": 23101,
+        "crc32": "81c75f50",
+        "sha256": "97a713b9fb92168c6af9e1738500332a4a5784327cd146de7e26be58125babf4"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/dam.bsp",
+        "bytes": 26777188,
+        "crc32": "c0d5ee6b",
+        "sha256": "80c0f19f1c108fc371e4a0db6b3b541f95b27f2d5fd6e5f39734daac218d43f4"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 180,
+          "call_identifier": "missionSuccess",
+          "target": "truckride",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "truckride",
+      "selected_next_witnesses": [
+        {
+          "line": 180,
+          "call_identifier": "missionSuccess",
+          "target": "truckride",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "truckride",
+      "campaign_order": 16,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/truckride.gsc",
+        "bytes": 31961,
+        "crc32": "882614a6",
+        "sha256": "08fc998f8bfa621d0ea2aea582b57f2d788a381e6b1caee88ac0b407c0f4ef83"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/truckride.bsp",
+        "bytes": 21230148,
+        "crc32": "c57c8a9b",
+        "sha256": "40465c106fbc15ba10052e9d792ae93d399cbcd97003b51d545e1ee257e4ba87"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 775,
+          "call_identifier": "missionsuccess",
+          "target": "airfield",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "airfield",
+      "selected_next_witnesses": [
+        {
+          "line": 775,
+          "call_identifier": "missionsuccess",
+          "target": "airfield",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "airfield",
+      "campaign_order": 17,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/airfield.gsc",
+        "bytes": 23421,
+        "crc32": "a7ee3634",
+        "sha256": "ad1f99d1113de5475de3afa62b0d3ead96c49eb503f9c45a397ff9107b7d8d8b"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/airfield.bsp",
+        "bytes": 19414748,
+        "crc32": "5473734b",
+        "sha256": "c6f378301ccbf84474c0b59d36454a086c732fedb0a9cc26aee8751f0196f028"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 398,
+          "call_identifier": "missionsuccess",
+          "target": "ship",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "ship",
+      "selected_next_witnesses": [
+        {
+          "line": 398,
+          "call_identifier": "missionsuccess",
+          "target": "ship",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "ship",
+      "campaign_order": 18,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/ship.gsc",
+        "bytes": 30247,
+        "crc32": "164a19ad",
+        "sha256": "3750da108dace46c7a4e9353ffa46a42bf7dd4bb946e138ebb43d2e1e24993e5"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/ship.bsp",
+        "bytes": 17713704,
+        "crc32": "0eefc9ce",
+        "sha256": "57c14f363c915d3f09c78ed268b60877d1eaffa9095c0f54616d60af2053ae9c"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 706,
+          "call_identifier": "missionSuccess",
+          "target": "ru_stalingrad",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "ru_stalingrad",
+      "selected_next_witnesses": [
+        {
+          "line": 706,
+          "call_identifier": "missionSuccess",
+          "target": "ru_stalingrad",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "ru_stalingrad",
+      "campaign_order": 19,
+      "kind": "briefing",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/ru_stalingrad.gsc",
+        "bytes": 5109,
+        "crc32": "c9945297",
+        "sha256": "5c88da75290a5c92386d7b8fd4aa6eba57b8284545dee561d911260140427368"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/ru_stalingrad.bsp",
+        "bytes": 4248,
+        "crc32": "640dda12",
+        "sha256": "ec334caa4944241a5f76cd09e639ac924a04c5568c6debecf42f5b2da9f83714"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 153,
+          "call_identifier": "changelevel",
+          "target": "stalingrad",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "stalingrad",
+      "selected_next_witnesses": [
+        {
+          "line": 153,
+          "call_identifier": "changelevel",
+          "target": "stalingrad",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "stalingrad",
+      "campaign_order": 20,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/stalingrad.gsc",
+        "bytes": 236980,
+        "crc32": "ff7469d2",
+        "sha256": "0110adc6bb8a95d2f5ba23197e72e100bb0c67d12c5b1e29d83413ab5c32bd7d"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/stalingrad.bsp",
+        "bytes": 22072688,
+        "crc32": "b6800c6e",
+        "sha256": "8f754c0a97e9bd9a358003aced797dfe44f1051f9c52ba587df4a2d770a881dd"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 1206,
+          "call_identifier": "missionSuccess",
+          "target": "redsquare",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "redsquare",
+      "selected_next_witnesses": [
+        {
+          "line": 1206,
+          "call_identifier": "missionSuccess",
+          "target": "redsquare",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "redsquare",
+      "campaign_order": 21,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/redsquare.gsc",
+        "bytes": 75558,
+        "crc32": "fd4fb8ee",
+        "sha256": "9bfef76e33383fd848488b073afae07f3129a2815e5f8e303e22dace742f9922"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/redsquare.bsp",
+        "bytes": 21956368,
+        "crc32": "128a3476",
+        "sha256": "27816caeb35c4a0276e7484d60e851a14f1e9f5bafc1c58ab525bb5680552bb2"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 1919,
+          "call_identifier": "missionSuccess",
+          "target": "trainstation",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "trainstation",
+      "selected_next_witnesses": [
+        {
+          "line": 1919,
+          "call_identifier": "missionSuccess",
+          "target": "trainstation",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "trainstation",
+      "campaign_order": 22,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/trainstation.gsc",
+        "bytes": 1857,
+        "crc32": "c0c9b1f5",
+        "sha256": "02df10ccabc9d238614bd34f058aa1dcae344825351508690d7caf738384a8a9"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/trainstation.bsp",
+        "bytes": 19789356,
+        "crc32": "49bc3530",
+        "sha256": "9377a811fea724ef814e5241bff0ddfb3011b18411bc741566e09a901dc919a6"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 47,
+          "call_identifier": "missionSuccess",
+          "target": "sewer",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "sewer",
+      "selected_next_witnesses": [
+        {
+          "line": 47,
+          "call_identifier": "missionSuccess",
+          "target": "sewer",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "sewer",
+      "campaign_order": 23,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/sewer.gsc",
+        "bytes": 6502,
+        "crc32": "70665350",
+        "sha256": "28ef3a76bc0f8f71b9a118648900596ede4e1e0208f54f8be10d4c22b68599dc"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/sewer.bsp",
+        "bytes": 14254672,
+        "crc32": "f4c29cda",
+        "sha256": "f76c9f60288bc2e11926ec8be35faa7fa650138c15beeebf8e8a274c75882d07"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 80,
+          "call_identifier": "missionSuccess",
+          "target": "pavlov",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "pavlov",
+      "selected_next_witnesses": [
+        {
+          "line": 80,
+          "call_identifier": "missionSuccess",
+          "target": "pavlov",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "pavlov",
+      "campaign_order": 24,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/pavlov.gsc",
+        "bytes": 102706,
+        "crc32": "b71ac113",
+        "sha256": "d59bd20426cc54b4c04aabb2dca6ab81e2be7e28f8641b6a6274e1c6dcb987b5"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/pavlov.bsp",
+        "bytes": 16982972,
+        "crc32": "55a8d105",
+        "sha256": "262368043e397a0ce19f0c900dca820196ad6facfea92c5e57047925b5b910cb"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 2266,
+          "call_identifier": "missionSuccess",
+          "target": "factory",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "factory",
+      "selected_next_witnesses": [
+        {
+          "line": 2266,
+          "call_identifier": "missionSuccess",
+          "target": "factory",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "factory",
+      "campaign_order": 25,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/factory.gsc",
+        "bytes": 23858,
+        "crc32": "c6750f72",
+        "sha256": "f21a89a95f2682fd64f3e4bff4812d2c1e501b6a5482f3b23e27ee0645b31ff0"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/factory.bsp",
+        "bytes": 14669968,
+        "crc32": "fd32be67",
+        "sha256": "a0ecd9e312624f567241010bde9473aefdd2567f797866a6b549a255fe9cfcc1"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 105,
+          "call_identifier": "missionSuccess",
+          "target": "railyard",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "railyard",
+      "selected_next_witnesses": [
+        {
+          "line": 105,
+          "call_identifier": "missionSuccess",
+          "target": "railyard",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "railyard",
+      "campaign_order": 26,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/railyard.gsc",
+        "bytes": 10664,
+        "crc32": "047fe478",
+        "sha256": "30c53a31d6c01a582287f1abd2dae107bc61c67ac04d6f44e2920c382b81cc09"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/railyard.bsp",
+        "bytes": 14287348,
+        "crc32": "31b2d93d",
+        "sha256": "805e3672200ed87e44d0c78788aee70868a42259274fe3a05cecff0ee68a4875"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 205,
+          "call_identifier": "missionSuccess",
+          "target": "tankdrivecountry",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "tankdrivecountry",
+      "selected_next_witnesses": [
+        {
+          "line": 205,
+          "call_identifier": "missionSuccess",
+          "target": "tankdrivecountry",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "tankdrivecountry",
+      "campaign_order": 27,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/tankdrivecountry.gsc",
+        "bytes": 7278,
+        "crc32": "103a362c",
+        "sha256": "38620c17f44cc5e51e4044a438bab249a0f19a0e302dfadb7c63194d813b4767"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/tankdrivecountry.bsp",
+        "bytes": 22749200,
+        "crc32": "56e6f3fa",
+        "sha256": "42b726d8531fc0db318ea7cd9f9e9766d4a4a1c2e9a76935883f3e7fc2192295"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 119,
+          "call_identifier": "missionsuccess",
+          "target": "tankdrivetown",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "tankdrivetown",
+      "selected_next_witnesses": [
+        {
+          "line": 119,
+          "call_identifier": "missionsuccess",
+          "target": "tankdrivetown",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "tankdrivetown",
+      "campaign_order": 28,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/tankdrivetown.gsc",
+        "bytes": 7140,
+        "crc32": "d7ba9058",
+        "sha256": "572168ec787b5a98e368a36eceaef1033e2df1e47c8bb3f06ba857a5e27b2215"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/tankdrivetown.bsp",
+        "bytes": 25374288,
+        "crc32": "c8194fca",
+        "sha256": "00f03655b8d89d1a277c1a3b903defec0507cd9df3f2416663065f0338c4efca"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 326,
+          "call_identifier": "missionsuccess",
+          "target": "allied_start",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "allied_start",
+      "selected_next_witnesses": [
+        {
+          "line": 326,
+          "call_identifier": "missionsuccess",
+          "target": "allied_start",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "allied_start",
+      "campaign_order": 29,
+      "kind": "briefing",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/allied_start.gsc",
+        "bytes": 5838,
+        "crc32": "989fc6c9",
+        "sha256": "7701b88d5c72b1d4d159892751690069a073436252e534b17ce6846d78f17c94"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/allied_start.bsp",
+        "bytes": 4248,
+        "crc32": "796e0dcf",
+        "sha256": "3c2c7d2b362f4571cb63341c19ef3753073d3b13e556b03376b5ea25deb08706"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 149,
+          "call_identifier": "changelevel",
+          "target": "hurtgen",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "hurtgen",
+      "selected_next_witnesses": [
+        {
+          "line": 149,
+          "call_identifier": "changelevel",
+          "target": "hurtgen",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "hurtgen",
+      "campaign_order": 30,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/hurtgen.gsc",
+        "bytes": 22634,
+        "crc32": "9392a858",
+        "sha256": "5a7796c715d1902bcfb49f56fb5ed8c1afba623560b761ffb236b6286b954d4a"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/hurtgen.bsp",
+        "bytes": 13805416,
+        "crc32": "446bc57f",
+        "sha256": "c8b57bc8eaabc797783d034e627e43fcda2952867cf49b6edb4a32d02dc6085b"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 231,
+          "call_identifier": "missionSuccess",
+          "target": "rocket",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "rocket",
+      "selected_next_witnesses": [
+        {
+          "line": 231,
+          "call_identifier": "missionSuccess",
+          "target": "rocket",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "rocket",
+      "campaign_order": 31,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/rocket.gsc",
+        "bytes": 15659,
+        "crc32": "ed2e0c8e",
+        "sha256": "45159f9fbcdc4278694698e0a920432baf9af84bd4d7024da7cf7554dcf51f89"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/rocket.bsp",
+        "bytes": 17270972,
+        "crc32": "057be725",
+        "sha256": "669655a1837aeb8641dacdca1928ce5b9fcc0f00947886c5cafa91f406672b25"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 279,
+          "call_identifier": "missionSuccess",
+          "target": "berlin",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": "berlin",
+      "selected_next_witnesses": [
+        {
+          "line": 279,
+          "call_identifier": "missionSuccess",
+          "target": "berlin",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "berlin",
+      "campaign_order": 32,
+      "kind": "playable",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/berlin.gsc",
+        "bytes": 27531,
+        "crc32": "eeaf4cda",
+        "sha256": "f9661488c2b96c551de623f8a9f7d1d55ae59f44ec210a27e28c41619c6ae324"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/berlin.bsp",
+        "bytes": 24324604,
+        "crc32": "e0dc7ec1",
+        "sha256": "7cd19eb8e294bef742f08434de0eb70c926ff214e8fc9ba63d9bf7ddabbe552b"
+      },
+      "lexical_transition_calls": [],
+      "expected_next_main_chain": null,
+      "selected_next_witnesses": [],
+      "runtime_status": "UNVERIFIED"
+    },
+    {
+      "map": "credits",
+      "campaign_order": null,
+      "kind": "credits",
+      "source": {
+        "archive": "pak4.pk3",
+        "member": "maps/credits.gsc",
+        "bytes": 54631,
+        "crc32": "f7b41cc4",
+        "sha256": "1dd840242c8ebee02910c6b1c7e198b6415a16f3a081da685467adc73f611e06"
+      },
+      "bsp_metadata_reused": {
+        "archive": "pak4.pk3",
+        "member": "maps/credits.bsp",
+        "bytes": 10190792,
+        "crc32": "80d2e8a1",
+        "sha256": "fdda2f3834f1563f724b35409b792aca94328fbe8861fc979ea65399f666cd02"
+      },
+      "lexical_transition_calls": [
+        {
+          "line": 275,
+          "call_identifier": "missionSuccess",
+          "target": "training",
+          "developer_block_open_depth": 0
+        }
+      ],
+      "expected_next_main_chain": null,
+      "selected_next_witnesses": [],
+      "runtime_status": "UNVERIFIED"
+    }
+  ]
+}

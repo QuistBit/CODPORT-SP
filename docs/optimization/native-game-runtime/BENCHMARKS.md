@@ -1,5 +1,16 @@
 # Измерения нативной GAME
 
+**E0052 /0050 — baseline и functional process accounting**
+
+VPS прежний Windows/KVM,4vCPU/~8ГиБ, без GPU. Source parent `ac040d6976a21f0e5a161455aca7eb6d6a22317c`, src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` unchanged; порт использует точные4 E0050 module hashes. Новых production compile/performance кандидатов нет. Последовательные original V1/port V2 выполняют разные диагностические сценарии, по1запуску; это не A/B.
+
+| Case | CPU, с | Wall, с | Peak working set, байт | Peak pagefile, байт | Результат |
+|---|---:|---:|---:|---:|---|
+| Private retail menu V1 | 1.59375 | 103.8054853 | 31698944 | 27607040 | Failed to find Steam доGL; exit0xFFFFFFFF, natural observed exit/reap |
+| Private port menu V2 | 2.390625 | 90.1023665 | 56524800 | 302444544 | GDI Generic1.1 initialized; screenshot not accepted; own90s deadline/reap |
+
+CPU=GetProcessTimes user+kernel прямогоchild; wall от начала supervised process lifecycle до wait, не время подготовки/копирования1.24ГБ private resources и не весь финальный hashgate. Мemory — peak process counters. Retail dialog wait/port startup idle и различная длительность исключают сравнение строк. Это не loading benchmark, GAME tick cost, softwareFPS/hardware performance или новое ускорение. Вытеснение гипервизора отдельно не измерено. [Exact settings/modules/receipts](evidence/iteration-0050/runtime-result.json).
+
 **E0051 /0049 — учёт ресурсов software GL smoke, без A/B**
 
 То же Windows/KVM VPS без GPU,4 vCPU/8ГиБ; actual CPU renderer Microsoft GDI Generic/OpenGL1.1,640×480. Сборка E0050, source parent `08343d4acf5a83c37edcd74615cfeed7cc98ca49`, src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658`; точные4 binary hashes/config в [build-summary](evidence/iteration-0049/build-summary.json). Контроль/кандидат отсутствуют: два разных диагностических сценария, по одному запуску, не AB/BA.

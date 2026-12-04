@@ -1,6 +1,18 @@
 # Нативный серверный runtime GAME
 
+Текущая глобальная цель — Native Campaign Restoration: самостоятельная CoD SP с исходной архитектурой, поведением и визуальным соответствием. [Новый регламент P0–P9](native-game-runtime/CAMPAIGN_RESTORATION.md) и статусные документы определяют расширенный этап; серверные результаты ниже сохранены.
+
 Цель работы — приблизить полную активную работу серверного тика к 2 мс с сохранением поведения оригинальной одиночной CoD. Шаг симуляции остаётся 50 мс, частота — 20 Гц. Работа ведётся в `optimization/native-game-runtime` от базы `be32540c857f6b099eade25f843065263eb19c6b` ветки `architecture/native-actor-runtime`. [Постоянные требования](native-game-runtime/AUTOMATION.md) · [Текущее состояние](native-game-runtime/STATE.md)
+
+**Итог E0052 — Native Campaign Restoration и парный runtime entry point**
+
+Итерация0050: принят новый регламент P0–P9, зафиксирован устойчивый серверный parent `ac040d6976a21f0e5a161455aca7eb6d6a22317c`, сохранены все исходники/принятые оптимизации. Созданы9 статусных документов, исходный реестр33 SP-карт и31 статической ссылки порядка, P9 default.cfg/PE/consumer baseline.6 original CFG Cvars имеют source consumers, но runtime parity не принята;435 literal registrations/381names не являются всем Cvar registry. Client/renderer production work разрешена только в собственных отдельных ветках и интеграционных этапах.
+
+Добавлен общий original/port launcher с приватными копиями/profile, явным GO, hashes, GL/DLL inventory, CPU/wall/memory и bounded owned-process stop/reap. V1 normal path проверен первым оригинальным запуском; V2 исправляет cleanup после query failure и проверен real benign-child fault probe и настоящим запуском порта. Оригинал остановился на `Failed to find Steam` до GL; порт инициализировал GDI Generic/OpenGL1.1 и завершён собственным90с deadline. Новое изображение порта получить не удалось: capture timeout/окно завершилось к следующей попытке; E0051 visual reference остаётся прежней. Оба процесса reaped, original files и runtime copies unchanged. Это диагностический результат, не парная игровая/visual/numerical приёмка и не speed A/B. Production src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` не изменён, повторной production сборки нет.
+
+Автоматизация `codport-sp-game` ACTIVE каждые30мин по явному подтверждению пользователя. Следующий шаг NCR-010C — штатный Steam discovery для неизменённого private retail executable; при внешней login/client зависимости сохранить BLOCKED и перейти к NCR-011, observed keyboard/input checkpoints порта. Полное Training→us_intro, screenshot automation, dumps, crash-safe descendant watchdog и headless GAME остаются открытыми. D3/B4B2 сохранены, прежние исследования не повторяются.
+
+[Результаты и команды](native-game-runtime/evidence/iteration-0050/README.md) · [Новый регламент](native-game-runtime/CAMPAIGN_RESTORATION.md).
 
 **Итог E0051 — software OpenGL на VPS; работа приостановлена**
 
