@@ -17,6 +17,7 @@ def main():
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--seconds',type=int,default=120)
     p.add_argument('--go',action='store_true')
+    p.add_argument('--test-mouse-controls',action='store_true',help='Opt-in generic controls-only test profile; no original cfg/GSC edits')
     a=p.parse_args()
     server=a.server_repo.resolve()
     sys.path.insert(0,str(server/'tools/automation'))
@@ -40,11 +41,14 @@ def main():
     need(candidate.is_relative_to(worktree/'build/native-campaign-runtime'),'Private diagnostic engine only')
     runtime.pe32(candidate)
     args=argparse.Namespace(experiment='E0060',case='port',capture_crash=False,record_events=False,
+          test_mouse_controls=a.test_mouse_controls,
           steam_dir=None,mesa_manifest=server/'build/native-campaign-runtime/dependencies/mesa-26.3.1-msvc/mesa-wgl-x86-manifest.json',
           mesa_extension_max_year=2005,menu=True,map='training',seconds=a.seconds,out=a.out,
           build_manifest=server/'build/native-game-runtime/iteration-0048/build-manifest.json',
           assets_manifest=server/'docs/optimization/native-game-runtime/evidence/iteration-0049/map-process-report.json')
     plan=runtime.make_plan(args)
+    need(not a.test_mouse_controls or plan.get('test_controls_profile') is not None,
+         'Selected server runtime must support the explicit test controls profile')
     # Keep every base/source/asset/cleanup check. Name the deliberate derivative;
     # never manufacture a passed production build manifest for it.
     row={**m['candidate'],'name':'WolfSP.exe'}
