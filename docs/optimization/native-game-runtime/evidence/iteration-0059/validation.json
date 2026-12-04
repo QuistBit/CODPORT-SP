@@ -1,0 +1,56 @@
+{
+  "experiment": "E0061",
+  "iteration": "0059",
+  "parent": "493885049beb213364b2ff7db916ae7b075e98f5",
+  "source_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "production_source_changed": false,
+  "wrapper": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\automation\\native_rdp_probe.py",
+    "bytes": 11088,
+    "sha256": "70c91cb6931e2ec7d76f686ad2ad0a7f2753121fa25b4ecabf6cce84433ce7d7"
+  },
+  "wrapper_regression": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\test_native_rdp_probe.py",
+    "bytes": 13770,
+    "sha256": "2ab52e6290384a42e8e90885a0e63a67db2b5d61da14914f47762efbc13555e0"
+  },
+  "prior_owned_job_helper_unchanged": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\automation\\native_owned_job.py",
+    "bytes": 5803,
+    "sha256": "9af0f315165edf569682334848d9c8bcc63122198c192a8f3f1932d2150ebbd3"
+  },
+  "client": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\dependencies\\freerdp-3.34.1\\stage-session-lifetime-1\\codport-rdp-probe.exe",
+    "bytes": 3637760,
+    "sha256": "1a8c62c30ca4403bcb2d5e224eb6555857d04badc6c6dfb77cf3a1e18ef6d185"
+  },
+  "old_inputs_unchanged": 1074,
+  "legacy_default": "180native/225outer, duration environment removed",
+  "new_contract": {
+    "kind": "environment",
+    "name": "CODPORT_RDP_SESSION_SECONDS",
+    "minimum": 60,
+    "maximum": 7200,
+    "default": 180
+  },
+  "native_deadline_receipts": [
+    "CODPORT_RDP_SESSION_LIMIT seconds=240 default=0",
+    "CODPORT_RDP_LIMIT 240 seconds"
+  ],
+  "live_wall_seconds": 241.31958669994492,
+  "live_exit_code": 0,
+  "supervisor_timeout_used": false,
+  "after180": 227.1865644,
+  "real_desktop_after180": true,
+  "CPU_and_memory": "NOT_COLLECTED; functional duration test, no speed claim",
+  "wrapper_cases": 38,
+  "native_binary_cases": 26,
+  "native_parser_explicit_cases": 82,
+  "native_parser_canonical_range": {
+    "cases": 10000,
+    "failures": 0
+  },
+  "CoD_or_Training_runs": false,
+  "raw_decoder_export": "UNVERIFIED; gate remained absent",
+  "credential_publication_scan": "PASS: 38 final staged blobs, UTF8/UTF16,0matches; secret not persisted"
+}

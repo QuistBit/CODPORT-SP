@@ -94,3 +94,7 @@
 /tools/automation/analyze_native_event_journal.py -text
 /tools/automation/sample_native_ui_state.py -text
 /docs/optimization/native-game-runtime/evidence/iteration-0058/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+/docs/optimization/native-game-runtime/evidence/iteration-0059/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+# Preserve archival unified-diff blank context prefixes.
+/docs/optimization/native-game-runtime/evidence/iteration-0059/sample.patch -whitespace
+/tools/tests/test_native_rdp_probe.py -text

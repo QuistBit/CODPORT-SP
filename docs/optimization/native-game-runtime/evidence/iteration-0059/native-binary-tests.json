@@ -1,0 +1,281 @@
+{
+  "schema": 1,
+  "passed": true,
+  "case_count": 26,
+  "client_sha256": "1a8c62c30ca4403bcb2d5e224eb6555857d04badc6c6dfb77cf3a1e18ef6d185",
+  "tests": [
+    {
+      "case": "refuse_empty",
+      "passed": true,
+      "returncode": 64,
+      "timed_out": false,
+      "elapsed_ms": 110.007,
+      "stdin_held_open_without_bytes": true,
+      "winsock_marker": false,
+      "caller_marker": false,
+      "raw_invalid_value_recorded": false
+    },
+    {
+      "case": "refuse_zero",
+      "passed": true,
+      "returncode": 64,
+      "timed_out": false,
+      "elapsed_ms": 69.995,
+      "stdin_held_open_without_bytes": true,
+      "winsock_marker": false,
+      "caller_marker": false,
+      "raw_invalid_value_recorded": false
+    },
+    {
+      "case": "refuse_negative",
+      "passed": true,
+      "returncode": 64,
+      "timed_out": false,
+      "elapsed_ms": 104.906,
+      "stdin_held_open_without_bytes": true,
+      "winsock_marker": false,
+      "caller_marker": false,
+      "raw_invalid_value_recorded": false
+    },
+    {
+      "case": "refuse_positive_sign",
+      "passed": true,
+      "returncode": 64,
+      "timed_out": false,
+      "elapsed_ms": 85.234,
+      "stdin_held_open_without_bytes": true,
+      "winsock_marker": false,
+      "caller_marker": false,
+      "raw_invalid_value_recorded": false
+    },
+    {
+      "case": "refuse_below_minimum",
+      "passed": true,
+      "returncode": 64,
+      "timed_out": false,
+      "elapsed_ms": 91.389,
+      "stdin_held_open_without_bytes": true,
+      "winsock_marker": false,
+      "caller_marker": false,
+      "raw_invalid_value_recorded": false
+    },
+    {
+      "case": "refuse_above_maximum",
+      "passed": true,
+      "returncode": 64,
+      "timed_out": false,
+      "elapsed_ms": 102.725,
+      "stdin_held_open_without_bytes": true,
+      "winsock_marker": false,
+      "caller_marker": false,
+      "raw_invalid_value_recorded": false
+    },
+    {
+      "case": "refuse_leading_zero",
+      "passed": true,
+      "returncode": 64,
+      "timed_out": false,
+      "elapsed_ms": 84.037,
+      "stdin_held_open_without_bytes": true,
+      "winsock_marker": false,
+      "caller_marker": false,
+      "raw_invalid_value_recorded": false
+    },
+    {
+      "case": "refuse_leading_zero_default",
+      "passed": true,
+      "returncode": 64,
+      "timed_out": false,
+      "elapsed_ms": 93.086,
+      "stdin_held_open_without_bytes": true,
+      "winsock_marker": false,
+      "caller_marker": false,
+      "raw_invalid_value_recorded": false
+    },
+    {
+      "case": "refuse_prefix_space",
+      "passed": true,
+      "returncode": 64,
+      "timed_out": false,
+      "elapsed_ms": 82.739,
+      "stdin_held_open_without_bytes": true,
+      "winsock_marker": false,
+      "caller_marker": false,
+      "raw_invalid_value_recorded": false
+    },
+    {
+      "case": "refuse_suffix_space",
+      "passed": true,
+      "returncode": 64,
+      "timed_out": false,
+      "elapsed_ms": 78.57,
+      "stdin_held_open_without_bytes": true,
+      "winsock_marker": false,
+      "caller_marker": false,
+      "raw_invalid_value_recorded": false
+    },
+    {
+      "case": "refuse_tab",
+      "passed": true,
+      "returncode": 64,
+      "timed_out": false,
+      "elapsed_ms": 70.779,
+      "stdin_held_open_without_bytes": true,
+      "winsock_marker": false,
+      "caller_marker": false,
+      "raw_invalid_value_recorded": false
+    },
+    {
+      "case": "refuse_newline",
+      "passed": true,
+      "returncode": 64,
+      "timed_out": false,
+      "elapsed_ms": 82.412,
+      "stdin_held_open_without_bytes": true,
+      "winsock_marker": false,
+      "caller_marker": false,
+      "raw_invalid_value_recorded": false
+    },
+    {
+      "case": "refuse_junk",
+      "passed": true,
+      "returncode": 64,
+      "timed_out": false,
+      "elapsed_ms": 79.655,
+      "stdin_held_open_without_bytes": true,
+      "winsock_marker": false,
+      "caller_marker": false,
+      "raw_invalid_value_recorded": false
+    },
+    {
+      "case": "refuse_fraction",
+      "passed": true,
+      "returncode": 64,
+      "timed_out": false,
+      "elapsed_ms": 82.323,
+      "stdin_held_open_without_bytes": true,
+      "winsock_marker": false,
+      "caller_marker": false,
+      "raw_invalid_value_recorded": false
+    },
+    {
+      "case": "refuse_exponent",
+      "passed": true,
+      "returncode": 64,
+      "timed_out": false,
+      "elapsed_ms": 89.522,
+      "stdin_held_open_without_bytes": true,
+      "winsock_marker": false,
+      "caller_marker": false,
+      "raw_invalid_value_recorded": false
+    },
+    {
+      "case": "refuse_hexadecimal",
+      "passed": true,
+      "returncode": 64,
+      "timed_out": false,
+      "elapsed_ms": 86.215,
+      "stdin_held_open_without_bytes": true,
+      "winsock_marker": false,
+      "caller_marker": false,
+      "raw_invalid_value_recorded": false
+    },
+    {
+      "case": "refuse_very_long",
+      "passed": true,
+      "returncode": 64,
+      "timed_out": false,
+      "elapsed_ms": 82.25,
+      "stdin_held_open_without_bytes": true,
+      "winsock_marker": false,
+      "caller_marker": false,
+      "raw_invalid_value_recorded": false
+    },
+    {
+      "case": "refuse_fullwidth",
+      "passed": true,
+      "returncode": 64,
+      "timed_out": false,
+      "elapsed_ms": 80.192,
+      "stdin_held_open_without_bytes": true,
+      "winsock_marker": false,
+      "caller_marker": false,
+      "raw_invalid_value_recorded": false
+    },
+    {
+      "case": "refuse_arabic_indic",
+      "passed": true,
+      "returncode": 64,
+      "timed_out": false,
+      "elapsed_ms": 74.195,
+      "stdin_held_open_without_bytes": true,
+      "winsock_marker": false,
+      "caller_marker": false,
+      "raw_invalid_value_recorded": false
+    },
+    {
+      "case": "refuse_non_ascii_suffix",
+      "passed": true,
+      "returncode": 64,
+      "timed_out": false,
+      "elapsed_ms": 85.762,
+      "stdin_held_open_without_bytes": true,
+      "winsock_marker": false,
+      "caller_marker": false,
+      "raw_invalid_value_recorded": false
+    },
+    {
+      "case": "help_absent",
+      "passed": true,
+      "returncode": 0,
+      "configured_seconds": 180,
+      "used_default": true,
+      "elapsed_ms": 155.925,
+      "help_only": true
+    },
+    {
+      "case": "help_minimum",
+      "passed": true,
+      "returncode": 0,
+      "configured_seconds": 60,
+      "used_default": false,
+      "elapsed_ms": 170.246,
+      "help_only": true
+    },
+    {
+      "case": "help_default_explicit",
+      "passed": true,
+      "returncode": 0,
+      "configured_seconds": 180,
+      "used_default": false,
+      "elapsed_ms": 124.55,
+      "help_only": true
+    },
+    {
+      "case": "help_configured_240",
+      "passed": true,
+      "returncode": 0,
+      "configured_seconds": 240,
+      "used_default": false,
+      "elapsed_ms": 157.681,
+      "help_only": true
+    },
+    {
+      "case": "help_maximum",
+      "passed": true,
+      "returncode": 0,
+      "configured_seconds": 7200,
+      "used_default": false,
+      "elapsed_ms": 167.719,
+      "help_only": true
+    },
+    {
+      "case": "refusal_precedes_config_and_argument_validation",
+      "passed": true,
+      "returncode": 64
+    }
+  ],
+  "credentials_supplied": false,
+  "connection_endpoint_supplied": false,
+  "authenticated_sessions": false
+}

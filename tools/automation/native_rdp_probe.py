@@ -10,11 +10,45 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import time
 
 from native_owned_job import KillOnCloseJob
+
+
+SESSION_ENV = 'CODPORT_RDP_SESSION_SECONDS'
+DEFAULT_SESSION_SECONDS = 180
+SESSION_CONTRACT = {'kind': 'environment', 'name': SESSION_ENV,
+                    'minimum': 60, 'maximum': 7200, 'default': DEFAULT_SESSION_SECONDS}
+
+
+def session_seconds(value):
+    """One canonical finite duration, never an inherited environment override."""
+    if not isinstance(value, str) or re.fullmatch(r'[1-9][0-9]{1,3}', value) is None:
+        raise argparse.ArgumentTypeError('Session seconds must be canonical ASCII decimal60..7200')
+    seconds = int(value)
+    if not 60 <= seconds <= 7200:
+        raise argparse.ArgumentTypeError('Session seconds must be60..7200')
+    return seconds
+
+
+def session_policy(profile, seconds):
+    if type(seconds) is not int or not 60 <= seconds <= 7200:
+        raise ValueError('Finite session duration required')
+    capable = 'session_lifetime' in profile
+    if capable:
+        contract = profile['session_lifetime']
+        if (not isinstance(contract, dict) or contract != SESSION_CONTRACT or
+                any(type(contract[key]) is not int for key in ('minimum', 'maximum', 'default'))):
+            raise ValueError('Unsupported native session lifetime contract')
+    elif seconds != DEFAULT_SESSION_SECONDS:
+        raise ValueError('Legacy native client supports only180seconds')
+    return {'requested_seconds': seconds, 'native_session_seconds': seconds,
+            'supervisor_timeout_seconds': seconds + 45, 'guard_grace_seconds': 45,
+            'capability': 'environment-v1' if capable else 'legacy-fixed180',
+            'inherited_duration_ignored': True}
 
 
 def session_state():
@@ -40,11 +74,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--profile', type=Path, required=True)
     parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--session-seconds', type=session_seconds, default='180',
+                        help='Finite connected-session lifetime60..7200; nondefault requires qualified native profile')
     args = parser.parse_args()
     profile = json.loads(args.profile.read_text(encoding='utf-8-sig'))
     client = Path(profile['client']).resolve(strict=True)
     if hashlib.sha256(client.read_bytes()).hexdigest() != profile['client_sha256']:
         raise ValueError('Client hash mismatch')
+    lifetime = session_policy(profile, args.session_seconds)
     pin = profile['certificate_sha256'].lower()
     if len(pin) != 64 or any(c not in '0123456789abcdef' for c in pin):
         raise ValueError('Invalid certificate fingerprint')
@@ -61,6 +98,7 @@ def main():
         # loopback must not deliberately displace an active external user.
         out.mkdir(parents=True)
         refusal = {'experiment':'E0057', 'status':'refused',
+                   'session_lifetime':lifetime,
                    'reason':'supervisor_session_not_disconnected',
                    'supervisor_session_before':before_session,
                    'credential_input_read':False, 'credential_write_phase_started':False,
@@ -77,6 +115,10 @@ def main():
     for subdir in ('config', 'frames'):
         (out / subdir).mkdir()
     env = os.environ.copy()
+    # An ambient value must never extend a legacy or explicitly bounded trial.
+    env.pop(SESSION_ENV, None)
+    if lifetime['capability'] == 'environment-v1':
+        env[SESSION_ENV] = str(args.session_seconds)
     env['CODPORT_RDP_CONFIG_DIR'] = str(out / 'config')
     env['CODPORT_RDP_CAPTURE_DIR'] = str(out / 'frames')
     env['CODPORT_RDP_CAPTURE_GATE'] = str(out / 'capture-approved')
@@ -86,6 +128,7 @@ def main():
                '/from-stdin:force', '/cert:deny,fingerprint:sha256:' + pin,
                '/audio-mode:server', '/size:1280x720', '/gdi:sw', '/log-level:WARN']
     report = {'experiment':'E0057', 'status':'prepared', 'command':command,
+              'session_lifetime':lifetime,
               'client_sha256':profile['client_sha256'], 'supervisor_session_before':before_session,
               'credential_input_read':True,
               'target_session_verified':False,
@@ -126,7 +169,8 @@ def main():
             require_disconnected('supervisor_session_before_credentials')
             report['credential_write_phase_started'] = True
             save()
-            stdout, stderr = proc.communicate(input=secret+b'\n', timeout=225)
+            stdout, stderr = proc.communicate(input=secret+b'\n',
+                                               timeout=lifetime['supervisor_timeout_seconds'])
             report['owned_timeout'] = False
         except subprocess.TimeoutExpired:
             # Closing the job terminates its owned process tree, including

@@ -1,5 +1,15 @@
 # Передача работы по серверному runtime
 
+**Итог E0061 — настраиваемый конечный срок локального RDP**
+
+Итерация0059, parent4938850: устранён фиксированный180s предел испытательного сеанса. Native Sample читает только canonical ASCII60..7200 из child-only `CODPORT_RDP_SESSION_SECONDS` до config/args/credentials/Winsock; отсутствие сохраняет180, пустые/невалидные значения отказывают без вывода rawvalue. Wrapper `--session-seconds` проверяет срок и точный typed profile contract до stdin; legacy profile допускает только180/outer225, inheritedenv удаляется. Новый outer=requested+45; прежние same-session/NLA/cert/serveraudio/job-before-credential/privacy/cleanup guards сохранены.
+
+Собраны только2 Sample C units/ресурс/LINK с прежними32lib inputs,1074старых inputs unchanged. Новый helper SHA1a8c62c3…6d185, прежний65f7…d904/source/project не заменялись. 38synthetic wrapper cases,26actualbinary help/refusal cases и shared native parser/environment checks PASS; присутствующий пустойenv проверен на Windows. Build PASS с58диагностиками стороннего SSPI/cachedLTCG (C4324/C4701/C4702), authoredparser clean; это не нулевая-warning сборка.
+
+Настоящий authenticated240s localRDP: тот же ownedPID/creation/image и WTS2Active на227.1866s, Sky реальный neutralcounter14→210 (второй кадр225.688s). Native явно записал configured240/default0 и deadline240, завершился самостоятельно; wrapper wall241.3195867s/exit0/no outer timeout/jobclose/reap. Fixture220s exit0, послеdisconnect WTS4 иclipfull/free, no userlogoff. Raw decoder gate отсутствовал, произвольные desktop/secret captures не выполнялись.
+
+Принят bounded-session facility; legacy совместимость сохранена. CoD src0fe и временная client948386ad не менялись; GAME не пересобиралась, новых CoD/Training/performance результатов нет. Следующий NCR-011: session1500/game1200 с запасом времени, paired original/port mouse gestures/checkpoints и Training objectives; scan-preserving keyboard input остаётся открытым. Не повторять neutral lifetime тест вместо кампании. [Доказательства и команды](evidence/iteration-0059/README.md).
+
 **Итог E0060 — временный захват мыши и настоящий NewGame input**
 
 Итерация0058: по явному запросу пользователя создана отдельная `test/native-window-mouse-capture` от ae049dd, опубликован commit [948386ad](https://github.com/QuistBit/CODPORT-SP/commit/948386ad057908868f8ffc695abd0283ed21c415). Только win_input.c production diff: compile macro `CODPORT_TEST_MOUSE_CAPTURE` плюс default0 `+set in_testWindowCapture 1`. Проверяемое удержание клиентской области/capture/foreground/recenter, repair без потери здорового delta, release при смене фокуса/disable/shutdown. Без macro обычная сборка не содержит test path. Серверный src0fe и принятые оптимизации сохранены, автоматической интеграции нет.

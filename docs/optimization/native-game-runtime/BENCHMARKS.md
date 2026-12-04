@@ -1,5 +1,9 @@
 # Измерения нативной GAME
 
+**E0061 /0059 — функциональный срок сеанса, не benchmark**
+
+Same WindowsServer2025/KVM4vCPU/8GiB/noGPU. FreeRDP3.34.1 Sample/Release/x64, private OpenSSL3.6.4/Zlib1.3.2 and softwareGDI1280×720/serveraudio unchanged. New helper3637760B SHA1a8c62c3…6d185 vs retained3637248B65f7…d904. One actual240s trial: wall241.3195867s/exit0, outer285s notused. Query processage227.1865644s/WTSActive and actualSkycounter210 at225.688s; fixture owndeadline220s/exit0. CPU/memory notcollected, no candidate/control CPU comparison, no CoD/simulation/FPS claim. Historical180s sessions are functional control evidence only. [Receipt](evidence/iteration-0059/validation.json).
+
 **E0060 /0058 — временный input test, без speed claim**
 
 Same KVM4vCPU/8GiB/noGPU/Mesa26.3.1/year2005. Derivative ENGINE e406fbfc… vs base385d5d34…, accepted3DLL unchanged; journal off. Capture/menu run: wall120.4407493s, CPU284.78125s (243.0625user/41.71875kernel), peakWS158158848B/pagefile429907968B. Focus run: wall151.5461179s, CPU330.8125s (281.203125user/49.609375kernel), peakWS159313920B/pagefile430149632B. Different deadlines/window focus/UI workloads, no AB/BA/tick/hardware-performance comparison.738non-atomic snapshots, nativeAPI witness1562ms,2RDP180.4809056/180.3884632s; functional durations only. [Receipts](evidence/iteration-0058/runtime-result.json).

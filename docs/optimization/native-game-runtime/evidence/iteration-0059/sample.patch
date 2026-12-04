@@ -1,0 +1,40 @@
+--- accepted/client/Sample/tf_freerdp.c
++++ session-lifetime-1/sample/tf_freerdp.c
+@@ -51,6 +51,9 @@
+ 
+ #include "tf_channels.h"
+ #include "tf_freerdp.h"
++#include "codport_session_limit_env.h"
++
++static unsigned probeSessionSeconds = CODPORT_SESSION_DEFAULT;
+ 
+ #define TAG CLIENT_TAG("sample")
+ 
+@@ -376,9 +379,9 @@
+ 	const UINT64 probeStart = GetTickCount64();
+ 	while (!freerdp_shall_disconnect_context(instance->context))
+ 	{
+-		if (GetTickCount64() - probeStart >= 180000)
++		if (GetTickCount64() - probeStart >= (UINT64)probeSessionSeconds * 1000U)
+ 		{
+-			fprintf(stderr, "CODPORT_RDP_LIMIT 180 seconds\n");
++			fprintf(stderr, "CODPORT_RDP_LIMIT %u seconds\n", probeSessionSeconds);
+ 			break;
+ 		}
+ 		nCount = freerdp_get_event_handles(instance->context, handles, ARRAYSIZE(handles));
+@@ -543,6 +546,15 @@
+ int main(int argc, char* argv[])
+ {
+ 	int rc = -1;
++	int probeSessionDefault = 0;
++	/* Refuse before context/config/argument parsing, secret input or Winsock. */
++	if (!codport_read_session_limit(&probeSessionSeconds, &probeSessionDefault))
++	{
++		fprintf(stderr, "CODPORT_RDP_SESSION_LIMIT_INVALID\n");
++		return 64;
++	}
++	fprintf(stderr, "CODPORT_RDP_SESSION_LIMIT seconds=%u default=%d\n",
++	        probeSessionSeconds, probeSessionDefault);
+ 	WLog_SetStringLogLevel(WLog_GetRoot(), "WARN");
+ 	DWORD callerSession = 0;
+ 	if (!ProcessIdToSessionId(GetCurrentProcessId(), &callerSession))

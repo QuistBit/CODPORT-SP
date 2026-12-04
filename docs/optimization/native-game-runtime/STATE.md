@@ -4,19 +4,29 @@
 |---|---|
 | Серверная ветка | `optimization/native-game-runtime` |
 | Исходная ветка / Base SHA | `architecture/native-actor-runtime` / `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый серверный коммит до итерации | `f21a485420af2761c14e54a229e30ce8197ebf18` |
-| Отдельная временная клиентская ветка | `test/native-window-mouse-capture`, baseae049dd, опубликован `948386ad057908868f8ffc695abd0283ed21c415`; не merged |
-| Итерация / этап | `0058` / E0060 NCR-011 P0 temporary mouse confinement and actual menu input |
-| Сделано | Test-only capture patch compiled; actual UI relative gestures opened NewGame skill modal. Focus-loss/reacquire738total samples, nativeAPI4checks and cleanup PASS. |
-| Незавершённое | Longer bounded authenticatedRDP lifetime, paired retail/port input; Training objectives/transition; scan-preserving keys; general job admission/headless/B4B2/D3/P1–P9. |
-| Производственное состояние | Server src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` unchanged. Client diagnostic explicitly isolated; no branch merges/rebase/force/protected/GSC changes. |
-| Компиляция | Client test one ENGINE TU/LINK0diagnostics,2460inputs unchanged; candidate e406fbfc…8b7f7 +accepted3DLL. NativeAPIfixture /W4 /O2 zero warnings. No redundant GAME build. |
-| Тесты | NewGame skill dialog after UI0,0→200,150→429,222. Focus413samples:278captured/135released, reacquire. Native4PASS1562ms, games2/RDP2 finite/reaped, resources unchanged, clipfree after exit. |
-| Ограничения/блокеры | Temporary combined path, cause not isolated. RDP180s inadequate for full mission; original parity/Training/scan keys unverified. First late focus attempt NOT_EVALUATED, retained. |
-| Следующий конкретный шаг | NCR-016: add configurable finite owned localRDP session lifetime with existing stdin/job/cert/active-user guards, no resident unbounded keeper. Then NCR-011 paired original/port state-derived relative gestures and Training objective checkpoints using isolated client test branch, no auto integration. |
-| Автоматизация | `codport-sp-game` ACTIVE30мин; each run reads this state and related client test README; mutex retained until final cleanup. |
+| Последний принятый серверный коммит до итерации | `493885049beb213364b2ff7db916ae7b075e98f5` |
+| Временная клиентская ветка | `test/native-window-mouse-capture`, baseae049dd, commit948386ad057908868f8ffc695abd0283ed21c415; без изменений/merge |
+| Итерация / этап | `0059` / E0061 NCR-016 finite session facility accepted |
+| Сделано | Native finite lifetime60..7200/default180 + wrapper exactcontract/env isolation/outer=requested+45. Actual240s session and after180Sky frame; default compatibility/privacy/cleanup tests PASS. |
+| Незавершённое | Paired retail/port input; Training objectives/transition; scan-preserving keys; general GAME job admission/headless/B4B2/D3/P1–P9. |
+| Производственное состояние | CoD src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` unchanged. Only tools/helper/reusable wrapper regression/documents; no client or protected branch changes. |
+| Компиляция | Native Sample2C/resource/LINK PASS; inherited SSPI/LTCG58warnings, authoredparser clean.1074oldinputs/32linklibs unchanged. No CoD rebuild. |
+| Тесты |38wrapper synthetic/26actualbinary offline and native shared parser checks PASS. Real RDP240s, freshSky frame at225.688s, selfexit241.3196s/exit0/no outer timeout, allownedprocessesreaped/WTS4/freeclip. |
+| Блокеры/ограничения | No new campaign grant. Keyboardscan0 remains; rawRDPBMP exporter UNVERIFIED. Fullheadless/B4B2/D3 external witnesses unchanged. |
+| Следующий конкретный шаг | NCR-011: paired original/port mouse input and Training checkpoints. Use private profile `build/native-campaign-runtime/e0061/profile.json` with `--session-seconds 1500`, game deadline1200; rootmutex, stdin-only auth and active-user guards mandatory. Use isolated client948386ad + actual state-derived relative gestures, never equate cursoroverlay withUI. Address scan-preserving keyboard before claiming fullTraining. |
+| Автоматизация | `codport-sp-game` ACTIVE30мин; no duplicate iterations. |
 
-Git определяет актуальную вершину; серверный SHA таблицы — до итерации. Клиентский код находится в отдельном worktree `C:\Users\Administrator\Documents\Codex\CODPORT-SP-window-capture-test`; точные инструкции и binary hashes в отдельной ветке. Компонентный или menu успех не означает прохождение кампании.
+Git определяет текущую вершину. Клиентский worktree C:\Users\Administrator\Documents\Codex\CODPORT-SP-window-capture-test остаётся отдельным; helper profile не содержит пароля. Native session limit включает postconnect loop, outer wall включает startup/cleanup; не выдавать processage за точное connected time.
+
+**Итог E0061 — настраиваемый конечный срок локального RDP**
+
+Итерация0059, parent4938850: устранён фиксированный180s предел испытательного сеанса. Native Sample читает только canonical ASCII60..7200 из child-only `CODPORT_RDP_SESSION_SECONDS` до config/args/credentials/Winsock; отсутствие сохраняет180, пустые/невалидные значения отказывают без вывода rawvalue. Wrapper `--session-seconds` проверяет срок и точный typed profile contract до stdin; legacy profile допускает только180/outer225, inheritedenv удаляется. Новый outer=requested+45; прежние same-session/NLA/cert/serveraudio/job-before-credential/privacy/cleanup guards сохранены.
+
+Собраны только2 Sample C units/ресурс/LINK с прежними32lib inputs,1074старых inputs unchanged. Новый helper SHA1a8c62c3…6d185, прежний65f7…d904/source/project не заменялись. 38synthetic wrapper cases,26actualbinary help/refusal cases и shared native parser/environment checks PASS; присутствующий пустойenv проверен на Windows. Build PASS с58диагностиками стороннего SSPI/cachedLTCG (C4324/C4701/C4702), authoredparser clean; это не нулевая-warning сборка.
+
+Настоящий authenticated240s localRDP: тот же ownedPID/creation/image и WTS2Active на227.1866s, Sky реальный neutralcounter14→210 (второй кадр225.688s). Native явно записал configured240/default0 и deadline240, завершился самостоятельно; wrapper wall241.3195867s/exit0/no outer timeout/jobclose/reap. Fixture220s exit0, послеdisconnect WTS4 иclipfull/free, no userlogoff. Raw decoder gate отсутствовал, произвольные desktop/secret captures не выполнялись.
+
+Принят bounded-session facility; legacy совместимость сохранена. CoD src0fe и временная client948386ad не менялись; GAME не пересобиралась, новых CoD/Training/performance результатов нет. Следующий NCR-011: session1500/game1200 с запасом времени, paired original/port mouse gestures/checkpoints и Training objectives; scan-preserving keyboard input остаётся открытым. Не повторять neutral lifetime тест вместо кампании. [Доказательства и команды](evidence/iteration-0059/README.md).
 
 **Итог E0060 — временный захват мыши и настоящий NewGame input**
 
