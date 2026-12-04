@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "experiment": "E0048",
+  "status": "FROZEN_V3_PUBLIC_FLAT_DEPTH_FIXTURE_BEFORE_NATIVE",
+  "source_parent": "df334ce2485c5ad10b07ad34272cba5164a6bd3e",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "private_wire_schema": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0046\\randomfloat-refusal-schema.json",
+    "bytes": 8252,
+    "sha256": "227125d8df80dbd94ed478f818ca82ed4da460e16c971000ac8e923c8d6509c3"
+  },
+  "Program_groups": [
+    "typed_integer513",
+    "typed_string_casefold",
+    "typed_vector",
+    "typed_localized_string",
+    "typed_empty_array",
+    "binary_first_left_failure",
+    "binary_first_right_failure",
+    "depth49",
+    "typed_tiny_float",
+    "native_string_query_shape",
+    "dependency_owner",
+    "long_module_capacity",
+    "retry_and_postreset",
+    "atomic_small_buffers",
+    "unrelated_unknown",
+    "default_mode_off",
+    "alternate_profile_copy"
+  ],
+  "diagnostic_groups_per_configuration": 25,
+  "diagnostic_groups_two_configurations": 50,
+  "group_types_per_configuration": {
+    "Program_refusals_backend_independent": 17,
+    "Session_refusals_backend_independent": 2,
+    "Runtime_both_backends": 4,
+    "Session_wait_both_backends": 2
+  },
+  "existing_reference_per_configuration": {
+    "cases": 88,
+    "domains": 12,
+    "exhaustion": 4,
+    "selector_checks": 11,
+    "checks_total": 115
+  },
+  "existing_reference_two_configurations": {
+    "cases": 176,
+    "domains": 24,
+    "exhaustion": 8,
+    "selector_checks": 22,
+    "checks_total": 230
+  },
+  "test_inputs": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\gsc_randomfloat_refusal_test.c",
+      "bytes": 18653,
+      "sha256": "027c6e04a20543dcea5acadfd5a38f60d7e6924fc5d5376a27be3696b45fe92a"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_gsc_randomfloat_refusal_test.py",
+      "bytes": 19591,
+      "sha256": "34475a87e9bdae6c8f0687a2d8371e9041fcdd67fc6214841c92be111b434bc6"
+    }
+  ],
+  "unchanged_reference_main": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\gsc_float32_randomfloat_test.c",
+    "bytes": 17535,
+    "sha256": "7abc6a89c4bf1aa4f52149650655fa26f9e6b4a79df4465e49e06924235fc875"
+  },
+  "reference_runner_generator_and_validator": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_gsc_float32_randomfloat_test.py",
+    "bytes": 27863,
+    "sha256": "2a8b946190871be7413dfae6f69badee1683c377c740ddac6444a44386f4741f"
+  },
+  "build_directories": [
+    "refusal-plain-v3",
+    "refusal-asan-v3"
+  ],
+  "native_argv": {
+    "diagnostic": [
+      "gsc-randomfloat-refusal.exe",
+      "run"
+    ],
+    "reference": [
+      "gsc-float32-randomfloat.exe"
+    ]
+  },
+  "instrumentation": "Both mains share exactsame3GSC objects perconfiguration. VM built using unchanged old vm_wrapper(False): wholecurrentVM include plus exactappend-only RF32_TestSetNextOp ownedRuntime faultseam. Session/imports direct. No productionbodyoverlay or realGAME ownercounterwrite. Diagnosticmain nevercallsthatseam. Both mains+3GSC objects ASan.",
+  "legacy_reference_metadata": "RF32_AVAILABLE1 and raw SOURCE.candidate:true retain prior E0041 API-availability meaning; newmanifest current_only/existing_contract is not an E48 source/API candidate. Do not retag stdout.",
+  "validation": "Reparse25strictdiagnostic rows plus unchangedoldRF32checker for88+12+4+11; keep counts separate. CompareplainASAN onlyexcluding source.build_id/configuration inbothunits, preservingactualbackend differences.",
+  "metadata_oracles": "ActualpublicModule/call/arg0syntax copiedbeforelink; failedlinkpublicaudit unknown/uncommitted recorded afterreset distinctfromliveRF1. Refusedtypedinteger513 is an authored representative of actualinteger-tag/no-lane class, not an observed original operand value. Stringcasefold uses2args to verifyactualargc ratherthanconstant1. Rootnegativeop and storedpositivefailedchild class keptseparate.",
+  "small_capacity": "Five real failedlink calls cap0,NULL;1;genericlen+1;genericlen+8;256. Oldgeneric snprintf prefix/canaries preserved; onlywholeline at256. Longmodule cap1024 thenexactoldtotalstrlen forcesatomic16prefixfallback, no partialline.",
+  "admitted_oracles": "Exacttyped0.25→halfdraw0.125, localshadow→9/no draw, Sessionwait0/50 withoperation1/2 andexacttwo draws; no receipt/observer onadmitted/localshadow/nonrandomcall. No semanticgate/API changes.",
+  "report_contract": "One report/config, validation.diagnostic and validation.reference. Native steps unitdiagnostic/reference. One manifest/config withcapture5Sources, shared_objects3 and binaries/maps keyedunit. verify_inputs returnsmanifest+manifest_pin; validate_output(diag_text,reference_text,m).",
+  "original_assets_read": false,
+  "GAME_authority": false,
+  "new_semantic_admission": false,
+  "performance_claim": false,
+  "V1_test_parser_failure": {
+    "retained": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0046\\refusal-v1-preservation\\preservation.json",
+      "bytes": 4904,
+      "sha256": "e6d54d7cf57e28c3764c388e20a8165aae1560cae50da115e8bbb902fe4bf1c7"
+    },
+    "failed_directory": "refusal-plain",
+    "reason": "Duplicate scan p+1 matched the current marker; native test assertion exited1 before first row. No production failure or oracle change.",
+    "V2_exact_change": "Only duplicate scan start moves past complete current RF1 prefix; count21/exactending checks unchanged.",
+    "fresh_final_directories": [
+      "refusal-plain-v2",
+      "refusal-asan-v2"
+    ],
+    "V1_not_current_input_acceptance": true
+  },
+  "V2_test_construction_failure": {
+    "retained": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0046\\refusal-v2-preservation\\preservation.json",
+      "bytes": 7709,
+      "sha256": "fbbf71131e7e1085543f7a63ec13f097bbd5fc31adffb8e101f7c1e175a47200"
+    },
+    "failed_directory": "refusal-plain-v2",
+    "reason": "49nested unary/parentheses hit parser expression_nesting_limit64 beforelink. Testconstruction error, notproductionregression.",
+    "V3_exact_case7": "50public0.25 literals joined by49flat + operators. Existingwhile(prec>=min) withrhs prec+1 buildsleft-associative49binarynodes withshallowparserdepth. Rootkind5/op43,firstfailuredepth49unknown/path0 remains unchanged. TotalIRnodes below128.",
+    "production_parser_and_descriptor_limits_unchanged": true,
+    "private_IR_injection": false,
+    "fresh_final_directories": [
+      "refusal-plain-v3",
+      "refusal-asan-v3"
+    ],
+    "V2_not_current_input_acceptance": true
+  }
+}

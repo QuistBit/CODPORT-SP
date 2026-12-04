@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "experiment": "E0048",
+  "status": "FROZEN_PRIVATE_DIAGNOSTIC_WIRE_SOURCE_ONLY",
+  "source_parent": "df334ce2485c5ad10b07ad34272cba5164a6bd3e",
+  "control_src_tree": "ab2a21d5c1b272427b1fe6b091c60092cf570130",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "candidate_source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\candidate-source.json",
+    "bytes": 1102,
+    "sha256": "f38facc7937005c936fcbb8a4a9c6e60b8f43b193468e51b7cd318a13c846795"
+  },
+  "production_inputs": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_fixture.c",
+      "bytes": 515372,
+      "sha256": "9804e97f116ba1a97ced1ca97b75976b010b123516920ecb2a140f3201c004e7",
+      "file": "src/game/cod1_gsc/gsc_fixture.c",
+      "git_blob": "040854bed94a6f4640fadd8d2371a38f50306a9d"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_randomfloat_refusal.inc",
+      "bytes": 5640,
+      "sha256": "e2268e7374acc866ae0ff5a99ce150a4419e930ba694f76a14a54acb18dea2c7",
+      "file": "src/game/cod1_gsc/gsc_randomfloat_refusal.inc",
+      "git_blob": "d8800ce2bbd680de575cdcbb2eb575019731488b"
+    }
+  ],
+  "public_API_or_layout_change": false,
+  "marker": "[NGR48] RF1",
+  "emission": "Only an E_NATIVE_CALL whose callable name equals randomfloat at the existing unresolved native expression failure branch. Same generic error first line stays byte-identical. Admitted/local-script calls and unrelated failures do not gain a receipt.",
+  "lifetime": "All copied facts are computed synchronously on the actual live Program before the failure returns through link wrappers and resets mode flags. No callback, allocation, original-source reparse, Program mutation or borrowed-pointer escape. Session copies existing owned error bytes as before.",
+  "wire": "\\n[NGR48] RF1 m=<index>:<prefix> ml=<len> mh=<8lowerhex> mt=<flags> a=<argc> k=<arg0kind> o=<rootop> f=<failedkind> fo=<failedop> t=<failedtag> c=<stored-number-class> d=<faileddepth> p=<13lowerhex-path> r=<reason> l=<laneprobes> dr=<live-descriptor> mm=<modes> fp=<precision>:<rounding>:<profilevalid>",
+  "capacity": {
+    "actual_GAME_consumer_bytes": 256,
+    "staging_bytes": 384,
+    "module_prefix_attempts": [
+      48,
+      16
+    ],
+    "append_rule": "Only copy a complete staged line plus NUL when its length is strictly smaller than cap minus existing bounded error length. Retry a 16-byte module prefix if first whole line does not fit; otherwise leave the entire old generic error unchanged. Never publish a partial RF1 marker. Null/zero-capacity and nonterminated destination receive no diagnostic writes.",
+    "source_error_prefix_unchanged": true,
+    "native_canary_and_boundary_acceptance": "Pending root tests; these are source contracts, not claimed executed measurements."
+  },
+  "fields": {
+    "m": "Actual Expr.owner_module index and safe Program.modules prefix. This is actual Program attribution, not an inference from line516.",
+    "ml": "Full module byte length when NUL occurs within MAX_MODULE_PATH=128; otherwise bounded extent128 and mt bit4 marks unknown complete identity.",
+    "mh": "FNV-1a32 over exactly ml existing module bytes (offset2166136261, multiplier16777619); zero when owner index/table unavailable. Not a source/literal hash.",
+    "mt": "Bits:1 prefix truncated,2 printed prefix sanitized,4 invalid/unavailable/empty/unterminated module identity. Prefix allows ASCII letters/digits/_./-; other printed bytes become underscore. Never treat a truncated/sanitized prefix as full identity.",
+    "a": "Actual call argc; no supplied argument is evaluated by this receipt.",
+    "k": "Actual arg0 root Expr.kind, or-1 if absent/outside graph.",
+    "o": "Actual root Expr.op, or0 if absent; existing private operator codes, ASCII for arithmetic operators.",
+    "f": "First failed Expr.kind, or-1 for invalid index/depth refusal or a mode/arity failure before child inspection.",
+    "fo": "Actual failed node Expr.op, or0 when no node is inspected.",
+    "t": "Stored failed E_NUMBER integer tag; -1 for other/uninspected nodes. Does not publish integer value.",
+    "c": "Class of stored parsed binary32 Expr.number, even on integer-tag nodes. Not original GetFloat coercion or effective negated operand class. An authored unary minus visits its child, so child class/sign must not be reinterpreted as original negative operand.",
+    "d": "Failure depth, root0; original dynamic gate rejects depth>48. Depth49 intentionally has unknown f/t because no node dereference occurs there.",
+    "p": "Root-to-failure right-child bits, least-significant bit first. Left/unary edges add0; right edge at depthD adds1<<D. At most49 edges are observed; no source tree or operand payload published.",
+    "r": "Computed failure classification below, based on the actual descriptor and pure existing gate retrace. Inconsistent is explicitly not evidence for a failed operand predicate.",
+    "l": "Bit8 means existing literal helpers were probed; result bits1=float32_randomfloat_literal_bits,2=float_arithmetic_literal_bits,4=randomfloat_literal_bits. A reached E_NUMBER with no admitted lane reports8, not an unmeasured zero.",
+    "dr": "Actual randomfloat_descriptor return observed again while live; expected-1 at a consistent unresolved randomfloat site.",
+    "mm": "Normalized actual live mode/selection flags below; not grants or post-reset inspection.",
+    "fp": "Copied unsigned selected-profile precision_bits, rounding, and existing gsc_float32_randomfloat_profile_valid boolean. No ambient-FP or original ABI claim."
+  },
+  "reason_codes": {
+    "1": "randomfloat_mode disabled",
+    "2": "argc outside dynamic0..16, or legacy argc not1 (zero is already accepted by descriptor and would classify inconsistent)",
+    "3": "argument expression index outside actual graph",
+    "4": "depth greater than48",
+    "5": "reached numeric literal has no admitted existing literal lane",
+    "6": "known nonnumeric structural shape",
+    "7": "cast operator is neither existing INT nor FLOAT",
+    "8": "existing native query returns CVAR_STRING or DIFFICULTY",
+    "9": "existing struct_descriptor returns a struct",
+    "10": "unsupported/default Expr.kind",
+    "11": "legacy exact literal predicate refused while dynamic mode is off",
+    "12": "descriptor or retraced node would admit; do not infer a failed operand predicate"
+  },
+  "stored_number_classes": {
+    "0": "not inspected/non-number",
+    "1": "zero magnitude (either stored sign)",
+    "2": "subnormal",
+    "3": "tiny normal with biased exponent1..15",
+    "4": "finite normal with biased exponent16..254",
+    "5": "infinity",
+    "6": "NaN"
+  },
+  "mode_bits": {
+    "1": "randomfloat_mode",
+    "2": "dynamic_randomfloat_mode",
+    "4": "float32_randomfloat_selected",
+    "8": "float_arithmetic_selected",
+    "16": "random_range_selected",
+    "32": "r232_source_float_selected",
+    "64": "map_source_float_selected"
+  },
+  "expr_kind_codes": {
+    "0": "NUMBER",
+    "1": "STRING",
+    "2": "LOCALIZED_STRING",
+    "3": "VAR",
+    "4": "UNARY",
+    "5": "BINARY",
+    "6": "ISDEFINED",
+    "7": "FIELD",
+    "8": "INDEX",
+    "9": "NATIVE_CALL",
+    "10": "METHOD_CALL",
+    "11": "VECTOR",
+    "12": "ANIM_REF",
+    "13": "DYNAMIC_CALL",
+    "14": "EMPTY_ARRAY",
+    "15": "SCOPED_CALL",
+    "16": "CAST",
+    "17": "FUNC_REF",
+    "18": "ANIMTREE_VALUE",
+    "19": "RAW_STRING",
+    "20": "RAW_LOCALIZED_STRING",
+    "21": "THREAD_CALL"
+  },
+  "pure_trace_parity": "Existing number-lane functions are called unchanged. Unary !, comparison/logical binary, dynamic values, valid casts and admissible native shapes remain admitted; reaching those on a refusal is inconsistent12. Arithmetic visits first actually refused left child, otherwise refused right; no argument execution occurs.",
+  "forbidden_output": [
+    "source snippets",
+    "literal spelling",
+    "integer value",
+    "binary32 literal payload bits",
+    "variable names",
+    "raw original source text"
+  ],
+  "semantic_changes": false,
+  "native_jobs": 0
+}

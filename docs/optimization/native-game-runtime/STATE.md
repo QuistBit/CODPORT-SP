@@ -6,20 +6,32 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `0238dee39591de0569b1cf0743cf3a360f5dc8ca` |
-| Итерация | `0045`, E0047 existing GetPartName GAME binding |
-| Этап | P0/P6, existing general model-part provider без turret/root-map bundle |
-| Текущая подзадача | B4D2B2C DONE bounded; B4D2B и B4D2 IN_PROGRESS, D3 TODO |
-| Сделано | Одна 9-line GAME host вставка: existing model-part selector под тем же genuine early owner seal |
-| Незавершённое | Следующая actual native/provider граница, real getter invocation/INIT/ABI74, Actor construct/start, required-tree discovery и dynamic domains |
-| Производственное состояние | Src-tree `ab2a21d5c1b272427b1fe6b091c60092cf570130`; одна изменённая production path, без новых API/state/certificate/cvar/clock guards |
-| Компиляция | Свежая Windows x86 компиляция ENGINE/GAME/CGAME/UI прошла с нулевым stderr. Подтверждены 60 GAME objects после cl и до/после LTCG, контексты заголовков 54/5/1 и фактический readset единственного изменённого GameTest.c. Хеши четырёх модулей и параметры сохранены в build-summary.json. |
-| Тесты | Новый baseline существующего GetPartName контракта прошёл 96 групп: по 24 случая на legacy/stack в plain и ASan. Одна точная сверка plain/ASan сохраняет отдельную политику каждого backend. Все реальные Source/Include трёх GSC TU сверены с parent Git blobs; это неизменённый код, а не новый вариант VM. R107 не требует RNG, namespace, turret или root-map. Четыре настоящих ENGINE-наблюдения прошли: контроль остановился на GetPartName:479, кандидат с отдельным R129 дошёл до randomfloat:516, модуль неизвестен. Кандидат без ATR тоже выбирает ModelPart; без R129 остаётся GetMoveDelta:752. |
-| Блокеры | Actual lifecycle/resource/ABI74 invocation отдельно от syntax admission; следующая граница сохранена в safe receipts, module не выводится по одному номеру строки |
-| Следующий шаг | NGR-0117B4D2B2D: получить ограниченный typed receipt реального отказа randomfloat:516 на живом Program до drop/reset: модуль, argc, класс/shape аргумента и действовавший профиль. API/profile/RNG binding уже присутствует; operand и модуль пока неизвестны. Не расширять numeric domain или broad math без этого доказательства и не повторять старые E40–42 oracle/census исследования. После неудачного dynamic link mode сбрасывается в 0, поэтому позднее повторное разрешение не заменяет live receipt. Затем изолировать установленный класс на авторском fixture. Реальные GetPartName/INIT/Actor/ABI74, required-tree closure и dynamic8 остаются отдельными проверками. |
-| Автоматизация | `codport-sp-game` ACTIVE после явного возобновления пользователем, API подтверждён, период 30 минут |
+| Последний принятый коммит до итерации | `df334ce2485c5ad10b07ad34272cba5164a6bd3e` |
+| Итерация | `0046`, E0048 typed randomfloat diagnostic |
+| Этап | P0/P6, capture on live Program before failed-link reset |
+| Текущая подзадача | B4D2B2D DONE bounded; parent D2B/D2 IN_PROGRESS |
+| Сделано | Failure-only typed receipt на живом Program до drop/reset; новые API/layout/state/cvar не вводятся. |
+| Незавершённое | Integer-literal semantic frontier, original ENGINE getter/publication/ambient witness, genuine Actor construction/start, required-resource closure и full active GAME tick. |
+| Производственное состояние | Src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658`; Два GAME-private файла; прежние gate/domain/VM/Session/RNG bodies и14 whole-file контрактов сохранены. |
+| Компиляция | Fresh ENGINE/GAME/CGAME/UI PASS; 60 GAME objects,54/5/1 header contexts, exact2changed-source readsets; normal wrapper exit0/zero stderr. Хеши/config в build-summary.json. |
+| Тесты | V3 plain/ASan:50 new diagnostic groups;176 existing cases/24 domain/8 exhaustion/22 selectors;1 exact comparison; broader4compile/5run;3 actual ENGINE observations,2 identical live receipts. V1/V2 test-only failures retained/excluded. |
+| Блокеры | B4B2 matching decoded original ENGINE getter/type-int conversion/AddFloat/ambient witness отсутствует; packed disk ENGINE не даёт этого доказательства. Integer-tag literal refusal теперь установлен точно, расширение домена не разрешено наблюдением. Actor/world/startup/tick и actual native invocation ещё не приняты. |
+| Следующий шаг | NGR-0117B4D3: начать с сохранённого E0042 dynamic GetMoveDelta site animscripts/corner.gsc:270, lexical owner CornerRambo. Проследить действительные parameter/local producers и вызывающие пути, выделить доказанный набор animation values/required generic_human leaves, затем проверить соответствующий decoder/provider на ограниченном авторском fixture. Не считать соседние lexical references value set и не повторять завершённый all-archive census. Отдельный integer-literal frontier animscripts/death:516 не обходить; B4B2 getter/publication/ambient witness остаётся BLOCKED. |
+| Автоматизация | `codport-sp-game` ACTIVE, каждые 30 минут |
 
-Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+Актуальная вершина определяется Git. Последний принятый SHA относится к состоянию до этой итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Итог E0048 — typed live randomfloat refusal receipt**
+
+`ACCEPTED_LIVE_RANDOMFLOAT_REFUSAL_DIAGNOSTICS_BOUNDED`. Добавлен ограниченный RF1 receipt в GAME-private preflight до сброса режимов неудачной линковки. В gsc_fixture.c изменены только include и вызов в прежней ветке отказа; новый private include копирует безопасные metadata без callback/heap/Program mutation. Три реальных ENGINE запуска сохранили randomfloat:516 и дали два одинаковых candidate receipt: полный module identifier animscripts/death, argc1, integer-tag NUMBER, depth0, отказ существующих literal-lane predicates. Dynamic/randomfloat/typed profile действительно выбраны (mask7), copied PC53/round-nearest valid; API/profile propagation не потеряны. Численное значение литерала не публикуется и не установлено этим receipt. Авторский513 доказывает тот же класс отказа, не значение оригинального operand.
+
+Свежая Windows x86 сборка ENGINE/GAME/CGAME/UI прошла: 60 GAME objects, normal wrapper exit0/zero stderr. Свежие V3 plain/ASan прошли 50 диагностических групп и прежние 176 reference cases /24 domain rows /8 exhaustion rows /22 selector checks; одна точная plain/ASan сверка сохраняет backend policy. Broader GSC — 4 компиляции /5 прогонов. V1 тестовый parser self-match и V2 некорректная depth fixture сохранены как два непринятых тестовых запуска; V3 исправляет только тестовый поиск и конструкцию одного fixture/root-kind oracle. Production source, четыре модуля и реальные ENGINE наблюдения при этих исправлениях не менялись.
+
+Принята диагностика прежнего отказа и перечисленные автономные проверки. Original GetFloat/coercion, effective numeric value/битовый payload исходного литерала, RNG draw, GetPartName/isAI invocation, paired ABI74, genuine Actor/world/full startup/campaign/tick не подтверждаются. Actual ENGINE использует старый E0029 transport с раздельными parent/fresh GAME; свежий ENGINE compile-only. Source/Value/host ABI, клиент, renderer/DObj, Pathfinder и оригинальные GSC не менялись. ASan охватывает оба main и3 GSC objects (целый VM TU с прежним append-only counter seam, Session/imports), не весь GAME DLL. Новый ZIP/download server для diagnostic этапа не создавался.
+
+Следующий конкретный шаг: NGR-0117B4D3: начать с сохранённого E0042 dynamic GetMoveDelta site animscripts/corner.gsc:270, lexical owner CornerRambo. Проследить действительные parameter/local producers и вызывающие пути, выделить доказанный набор animation values/required generic_human leaves, затем проверить соответствующий decoder/provider на ограниченном авторском fixture. Не считать соседние lexical references value set и не повторять завершённый all-archive census. Отдельный integer-literal frontier animscripts/death:516 не обходить; B4B2 getter/publication/ambient witness остаётся BLOCKED.
+
+[Доказательства и команды](evidence/iteration-0046/README.md).
 
 **Итог E0047 — existing GetPartName GAME binding**
 

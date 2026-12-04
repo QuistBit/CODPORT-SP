@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "experiment": "E0048",
+  "status": "passed",
+  "source_parent": "df334ce2485c5ad10b07ad34272cba5164a6bd3e",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "decision": "ACCEPTED_LIVE_RANDOMFLOAT_REFUSAL_DIAGNOSTICS_BOUNDED",
+  "final_readback": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0046\\final-readback.json",
+    "bytes": 52945,
+    "sha256": "84677df8df77ceb1228e4e82ae6e55ef867b48a5fd5e5b43368941bff7d7c046"
+  },
+  "root_notes": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0046\\final-doc-results.json",
+    "bytes": 8135,
+    "sha256": "a1013b264a01ef7998f95d55428d62d2275168d9c903d554b6c3cd3dc96f8312"
+  },
+  "reason": "Наблюдаемость добавлена в реальную failure-only границу владения, без изменения решения допуска или исполнения. Предложение расширить integer coercion/domain отклоняется до нужного original getter evidence; это не принятый performance-кандидат.",
+  "actual_boundary": {
+    "module_index": 11,
+    "module_prefix": "animscripts/death",
+    "module_bytes": 17,
+    "module_fnv32": "f7043145",
+    "module_flags": 0,
+    "complete_module_identity": true,
+    "argc": 1,
+    "arg0_kind": 0,
+    "arg0_op": 0,
+    "failed_kind": 0,
+    "failed_op": 0,
+    "failed_tag": 1,
+    "stored_number_class": 4,
+    "depth": 0,
+    "path": "0000000000000",
+    "reason": 5,
+    "literal_lane_probes": 8,
+    "live_descriptor": -1,
+    "live_modes": 7,
+    "fp": {
+      "precision_bits": 53,
+      "rounding": 0,
+      "valid": true
+    }
+  },
+  "totals": {
+    "diagnostic_groups": 50,
+    "reference_cases": 176,
+    "reference_domains": 24,
+    "reference_exhaustion": 8,
+    "reference_selector_checks": 22,
+    "reference_checks": 230,
+    "component_comparisons": 1,
+    "ENGINE_observations": 3,
+    "broader_compile_steps": 4,
+    "broader_run_steps": 5,
+    "failed_attempts": 2
+  },
+  "scope": {
+    "diagnostic_and_reference_ASan": "two fresh mains plus shared whole current VM wrapper,Session and imports objects; exact old append-only operation-counter seam only",
+    "reference_API_availability_not_new_candidate": true,
+    "reference_not_source_AB": true,
+    "new_original_oracle_or_source_census": false,
+    "runtime_RNG_draw_or_GetFloat_acceptance": false,
+    "Actor_world_or_full_startup_acceptance": false,
+    "full_campaign_or_tick_acceptance": false,
+    "production_speed_claim": false,
+    "raw_ENGINE_console_embed_allowed": false,
+    "original_source_or_literal_payload_published": false
+  },
+  "accepted_source_change": "failure-only copied typed error text; same refusal/gates/runtime",
+  "rejected_or_deferred": "Numeric coercion/domain widening without matching original getter evidence; V1/V2 test attempts unaccepted",
+  "performance_claim": false,
+  "next_task_id": "NGR-0117B4D3",
+  "next_step": "NGR-0117B4D3: начать с сохранённого E0042 dynamic GetMoveDelta site animscripts/corner.gsc:270, lexical owner CornerRambo. Проследить действительные parameter/local producers и вызывающие пути, выделить доказанный набор animation values/required generic_human leaves, затем проверить соответствующий decoder/provider на ограниченном авторском fixture. Не считать соседние lexical references value set и не повторять завершённый all-archive census. Отдельный integer-literal frontier animscripts/death:516 не обходить; B4B2 getter/publication/ambient witness остаётся BLOCKED.",
+  "new_archive_or_server": false
+}

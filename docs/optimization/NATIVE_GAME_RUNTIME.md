@@ -2,6 +2,18 @@
 
 Цель работы — приблизить полную активную работу серверного тика к 2 мс с сохранением поведения оригинальной одиночной CoD. Шаг симуляции остаётся 50 мс, частота — 20 Гц. Работа ведётся в `optimization/native-game-runtime` от базы `be32540c857f6b099eade25f843065263eb19c6b` ветки `architecture/native-actor-runtime`. [Постоянные требования](native-game-runtime/AUTOMATION.md) · [Текущее состояние](native-game-runtime/STATE.md)
 
+**Итог E0048 — typed live randomfloat refusal receipt**
+
+`ACCEPTED_LIVE_RANDOMFLOAT_REFUSAL_DIAGNOSTICS_BOUNDED`. Добавлен ограниченный RF1 receipt в GAME-private preflight до сброса режимов неудачной линковки. В gsc_fixture.c изменены только include и вызов в прежней ветке отказа; новый private include копирует безопасные metadata без callback/heap/Program mutation. Три реальных ENGINE запуска сохранили randomfloat:516 и дали два одинаковых candidate receipt: полный module identifier animscripts/death, argc1, integer-tag NUMBER, depth0, отказ существующих literal-lane predicates. Dynamic/randomfloat/typed profile действительно выбраны (mask7), copied PC53/round-nearest valid; API/profile propagation не потеряны. Численное значение литерала не публикуется и не установлено этим receipt. Авторский513 доказывает тот же класс отказа, не значение оригинального operand.
+
+Свежая Windows x86 сборка ENGINE/GAME/CGAME/UI прошла: 60 GAME objects, normal wrapper exit0/zero stderr. Свежие V3 plain/ASan прошли 50 диагностических групп и прежние 176 reference cases /24 domain rows /8 exhaustion rows /22 selector checks; одна точная plain/ASan сверка сохраняет backend policy. Broader GSC — 4 компиляции /5 прогонов. V1 тестовый parser self-match и V2 некорректная depth fixture сохранены как два непринятых тестовых запуска; V3 исправляет только тестовый поиск и конструкцию одного fixture/root-kind oracle. Production source, четыре модуля и реальные ENGINE наблюдения при этих исправлениях не менялись.
+
+Принята диагностика прежнего отказа и перечисленные автономные проверки. Original GetFloat/coercion, effective numeric value/битовый payload исходного литерала, RNG draw, GetPartName/isAI invocation, paired ABI74, genuine Actor/world/full startup/campaign/tick не подтверждаются. Actual ENGINE использует старый E0029 transport с раздельными parent/fresh GAME; свежий ENGINE compile-only. Source/Value/host ABI, клиент, renderer/DObj, Pathfinder и оригинальные GSC не менялись. ASan охватывает оба main и3 GSC objects (целый VM TU с прежним append-only counter seam, Session/imports), не весь GAME DLL. Новый ZIP/download server для diagnostic этапа не создавался.
+
+Следующий конкретный шаг: NGR-0117B4D3: начать с сохранённого E0042 dynamic GetMoveDelta site animscripts/corner.gsc:270, lexical owner CornerRambo. Проследить действительные parameter/local producers и вызывающие пути, выделить доказанный набор animation values/required generic_human leaves, затем проверить соответствующий decoder/provider на ограниченном авторском fixture. Не считать соседние lexical references value set и не повторять завершённый all-archive census. Отдельный integer-literal frontier animscripts/death:516 не обходить; B4B2 getter/publication/ambient witness остаётся BLOCKED.
+
+[Доказательства и команды](native-game-runtime/evidence/iteration-0046/README.md).
+
 **Итог E0047 — existing GetPartName GAME binding**
 
 `ACCEPTED_EXISTING_MODEL_PART_GAME_BINDING_BOUNDED`. Existing general model-part provider подключён в genuine early Actor-prefix flow без нового API/state/cvar и без turret/root-map bundle. One-file candidate `ab2a21d5c1b272427b1fe6b091c60092cf570130`; getter/Session/VM/map-clock/resource bodies не менялись. [Результаты](native-game-runtime/evidence/iteration-0045/component-summary.json).

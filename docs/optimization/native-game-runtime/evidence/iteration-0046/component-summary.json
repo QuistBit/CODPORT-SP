@@ -1,0 +1,527 @@
+{
+  "schema": 1,
+  "experiment": "E0048",
+  "status": "passed",
+  "source_parent": "df334ce2485c5ad10b07ad34272cba5164a6bd3e",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "totals": {
+    "diagnostic_groups": 50,
+    "reference_cases": 176,
+    "reference_domains": 24,
+    "reference_exhaustion": 8,
+    "reference_selector_checks": 22,
+    "reference_checks": 230,
+    "component_comparisons": 1,
+    "ENGINE_observations": 3,
+    "broader_compile_steps": 4,
+    "broader_run_steps": 5,
+    "failed_attempts": 2
+  },
+  "component_units": [
+    {
+      "configuration": "plain",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain-v3\\report.json",
+        "bytes": 372749,
+        "sha256": "c33ebcf8a8be4598be88e60d63bf576bb8047baa96eba8ff048db57eaad8329d"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain-v3\\gsc-randomfloat-refusal-manifest.json",
+        "bytes": 248321,
+        "sha256": "bdd4b6c443cd807b85087f34eb0412d62040f9ab6690804b8165e977792abb88"
+      },
+      "totals": {
+        "diagnostic_groups": 25,
+        "reference_cases": 88,
+        "reference_domains": 12,
+        "reference_exhaustion": 4,
+        "reference_selector_checks": 11,
+        "reference_checks": 115,
+        "native_mains": 2
+      },
+      "identity": {
+        "current_only": true,
+        "existing_contract": true,
+        "source_mode": "whole-current-production-include-plus-exact-existing-owned-counter-test-seam",
+        "reference_main": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\gsc_float32_randomfloat_test.c",
+          "bytes": 17535,
+          "sha256": "7abc6a89c4bf1aa4f52149650655fa26f9e6b4a79df4465e49e06924235fc875"
+        },
+        "reference_stdout_candidate_boolean": "Historical E0041 feature availability only; preserved raw stdout, not an E0048 new API/source A/B label.",
+        "test_counter_seam": "EXACT existing whole-production-VM include plus append-only RF32_TestSetNextOp; owned Runtime only, no GAME owner writes; diagnostic main never calls it.",
+        "ASan_scope": "Both fresh mains and all three shared whole GSC TUs; no GAME host/ENGINE instrumentation claim"
+      },
+      "diagnostic_group_names": [
+        "typed_integer513",
+        "typed_string_casefold",
+        "typed_vector",
+        "typed_localized_string",
+        "typed_empty_array",
+        "binary_first_left_failure",
+        "binary_first_right_failure",
+        "depth49",
+        "typed_tiny_float",
+        "native_string_query_shape",
+        "dependency_owner",
+        "long_module_capacity",
+        "retry_and_postreset",
+        "atomic_small_buffers",
+        "unrelated_unknown",
+        "default_mode_off",
+        "alternate_profile_copy",
+        "session_refusal_256",
+        "session_unrelated_unknown",
+        "admitted_exact",
+        "local_shadow",
+        "session_wait",
+        "admitted_exact",
+        "local_shadow",
+        "session_wait"
+      ]
+    },
+    {
+      "configuration": "asan",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-asan-v3\\report.json",
+        "bytes": 373228,
+        "sha256": "86b7baa39541dc9c1e421138d2b6d06b5e642adba8b49d7aea194a7206ff9a5a"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-asan-v3\\gsc-randomfloat-refusal-manifest.json",
+        "bytes": 248672,
+        "sha256": "6a96aecb168b3792042f901478a7e68f2a3d2fbbed22ce47c002e824fa70cfad"
+      },
+      "totals": {
+        "diagnostic_groups": 25,
+        "reference_cases": 88,
+        "reference_domains": 12,
+        "reference_exhaustion": 4,
+        "reference_selector_checks": 11,
+        "reference_checks": 115,
+        "native_mains": 2
+      },
+      "identity": {
+        "current_only": true,
+        "existing_contract": true,
+        "source_mode": "whole-current-production-include-plus-exact-existing-owned-counter-test-seam",
+        "reference_main": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\gsc_float32_randomfloat_test.c",
+          "bytes": 17535,
+          "sha256": "7abc6a89c4bf1aa4f52149650655fa26f9e6b4a79df4465e49e06924235fc875"
+        },
+        "reference_stdout_candidate_boolean": "Historical E0041 feature availability only; preserved raw stdout, not an E0048 new API/source A/B label.",
+        "test_counter_seam": "EXACT existing whole-production-VM include plus append-only RF32_TestSetNextOp; owned Runtime only, no GAME owner writes; diagnostic main never calls it.",
+        "ASan_scope": "Both fresh mains and all three shared whole GSC TUs; no GAME host/ENGINE instrumentation claim"
+      },
+      "diagnostic_group_names": [
+        "typed_integer513",
+        "typed_string_casefold",
+        "typed_vector",
+        "typed_localized_string",
+        "typed_empty_array",
+        "binary_first_left_failure",
+        "binary_first_right_failure",
+        "depth49",
+        "typed_tiny_float",
+        "native_string_query_shape",
+        "dependency_owner",
+        "long_module_capacity",
+        "retry_and_postreset",
+        "atomic_small_buffers",
+        "unrelated_unknown",
+        "default_mode_off",
+        "alternate_profile_copy",
+        "session_refusal_256",
+        "session_unrelated_unknown",
+        "admitted_exact",
+        "local_shadow",
+        "session_wait",
+        "admitted_exact",
+        "local_shadow",
+        "session_wait"
+      ]
+    }
+  ],
+  "comparison": [
+    {
+      "kind": "current-only plain/ASan exact diagnostic+reference semantics",
+      "excluded": [
+        "diagnostic.source.build_id",
+        "diagnostic.source.configuration",
+        "reference.source.build_id",
+        "reference.source.configuration"
+      ],
+      "backend_policy_normalization": false,
+      "passed": true
+    }
+  ],
+  "ENGINE": {
+    "readback": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0046\\engine-readback.json",
+      "bytes": 30429,
+      "sha256": "53c3e1564788db135249e7765ee908428fe01bc073b93b1b9736af0603ac2fe1"
+    },
+    "totals": {
+      "observations": 3,
+      "early_namespace_selections": 3,
+      "separate_R129_provider_selections": 3,
+      "ActorPresence_provider_selections": 3,
+      "ModelPart_provider_selections": 3,
+      "RF1_receipts": 2,
+      "repeat_semantic_comparisons": 1,
+      "successful_delta_queries_observed": 0,
+      "successful_delta_queries_accepted": 0
+    },
+    "copied_RF1_facts": {
+      "module_index": 11,
+      "module_prefix": "animscripts/death",
+      "module_bytes": 17,
+      "module_fnv32": "f7043145",
+      "module_flags": 0,
+      "complete_module_identity": true,
+      "argc": 1,
+      "arg0_kind": 0,
+      "arg0_op": 0,
+      "failed_kind": 0,
+      "failed_op": 0,
+      "failed_tag": 1,
+      "stored_number_class": 4,
+      "depth": 0,
+      "path": "0000000000000",
+      "reason": 5,
+      "literal_lane_probes": 8,
+      "live_descriptor": -1,
+      "live_modes": 7,
+      "fp": {
+        "precision_bits": 53,
+        "rounding": 0,
+        "valid": true
+      }
+    },
+    "repeat_equal": true
+  },
+  "broader": {
+    "wrapper_report": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression-wrapper\\report.json",
+      "bytes": 20932,
+      "sha256": "6173230b30a55d4383d1a559a3f8a3691cbcab40916b874291d465f5534c0ace"
+    },
+    "driver_report": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\report.json",
+      "bytes": 20794,
+      "sha256": "26f0cea59add3c56e83006fc36b5dd9b2a1c80e9dad5b9632f34aec9b3cf1404"
+    },
+    "compile_steps": 4,
+    "run_steps": 5
+  },
+  "accepted_functional_children": 12,
+  "functional_metrics": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain-v3\\gsc-randomfloat-refusal.exe",
+        "run"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain-v3",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.113302499987185,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.046875,
+      "peak_working_set_bytes": 7081984,
+      "peak_pagefile_bytes": 5115904,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain-v3\\diagnostic.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain-v3\\diagnostic.stderr.log",
+      "phase": "native",
+      "unit": "diagnostic",
+      "group": "component-plain"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain-v3\\gsc-float32-randomfloat.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain-v3",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.15402240003459156,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.078125,
+      "peak_working_set_bytes": 6938624,
+      "peak_pagefile_bytes": 4939776,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain-v3\\reference.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain-v3\\reference.stderr.log",
+      "phase": "native",
+      "unit": "reference",
+      "group": "component-plain"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-asan-v3\\gsc-randomfloat-refusal.exe",
+        "run"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-asan-v3",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.2219841000624001,
+      "user_cpu_seconds": 0.0625,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 0.125,
+      "peak_working_set_bytes": 29851648,
+      "peak_pagefile_bytes": 322740224,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-asan-v3\\diagnostic.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-asan-v3\\diagnostic.stderr.log",
+      "phase": "native",
+      "unit": "diagnostic",
+      "group": "component-asan"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-asan-v3\\gsc-float32-randomfloat.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-asan-v3",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.25408230000175536,
+      "user_cpu_seconds": 0.078125,
+      "kernel_cpu_seconds": 0.109375,
+      "cpu_seconds": 0.1875,
+      "peak_working_set_bytes": 78647296,
+      "peak_pagefile_bytes": 565829632,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-asan-v3\\reference.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-asan-v3\\reference.stderr.log",
+      "phase": "native",
+      "unit": "reference",
+      "group": "component-asan"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\gsc-compare\\gsc-compare.exe",
+        "control"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\gsc-compare",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.22897970001213253,
+      "user_cpu_seconds": 0.125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.15625,
+      "peak_working_set_bytes": 7536640,
+      "peak_pagefile_bytes": 7208960,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\gsc-compare\\run-01-control.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\gsc-compare\\run-01-control.stderr.log",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\gsc-compare",
+      "label": "run-01-control",
+      "group": "existing-gsc-broad"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\gsc-compare\\gsc-compare.exe",
+        "stack"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\gsc-compare",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.11330710002221167,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.0625,
+      "peak_working_set_bytes": 6201344,
+      "peak_pagefile_bytes": 6254592,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\gsc-compare\\run-01-stack.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\gsc-compare\\run-01-stack.stderr.log",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\gsc-compare",
+      "label": "run-01-stack",
+      "group": "existing-gsc-broad"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\gsc-value\\gsc-value.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\gsc-value",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.09110149997286499,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.046875,
+      "peak_working_set_bytes": 5931008,
+      "peak_pagefile_bytes": 7208960,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\gsc-value\\run-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\gsc-value\\run-01.stderr.log",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\gsc-value",
+      "label": "run-01",
+      "group": "existing-gsc-broad"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\gsc-storage\\gsc-storage.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\gsc-storage",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.08655739994719625,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.03125,
+      "peak_working_set_bytes": 5615616,
+      "peak_pagefile_bytes": 4018176,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\gsc-storage\\run-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\gsc-storage\\run-01.stderr.log",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\gsc-storage",
+      "label": "run-01",
+      "group": "existing-gsc-broad"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\gsc-frame\\gsc-frame.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\gsc-frame",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 60,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.08825929998420179,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.03125,
+      "peak_working_set_bytes": 8990720,
+      "peak_pagefile_bytes": 4493312,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\gsc-frame\\run-01.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\gsc-frame\\run-01.stderr.log",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\regression\\gsc-frame",
+      "label": "run-01",
+      "group": "existing-gsc-broad"
+    },
+    {
+      "group": "real-ENGINE",
+      "side": "control",
+      "case": "provider",
+      "wall_seconds": 7.03507520002313,
+      "user_cpu_seconds": 5.171875,
+      "kernel_cpu_seconds": 1.484375,
+      "cpu_seconds": 6.65625,
+      "peak_working_set_bytes": 297332736,
+      "peak_pagefile_bytes": 459517952
+    },
+    {
+      "group": "real-ENGINE",
+      "side": "candidate",
+      "case": "provider",
+      "wall_seconds": 6.409991700085811,
+      "user_cpu_seconds": 4.875,
+      "kernel_cpu_seconds": 1.296875,
+      "cpu_seconds": 6.171875,
+      "peak_working_set_bytes": 297562112,
+      "peak_pagefile_bytes": 459853824
+    },
+    {
+      "group": "real-ENGINE",
+      "side": "candidate",
+      "case": "repeat",
+      "wall_seconds": 6.607645899988711,
+      "user_cpu_seconds": 4.984375,
+      "kernel_cpu_seconds": 1.421875,
+      "cpu_seconds": 6.40625,
+      "peak_working_set_bytes": 297238528,
+      "peak_pagefile_bytes": 459456512
+    }
+  ],
+  "unaccepted_attempts": [
+    {
+      "label": "V1",
+      "accepted": false,
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain\\report.json",
+        "bytes": 280734,
+        "sha256": "79a5cd0a9ffbf6b4353963cb7efce373579a0485a58e9e21430c2380deef9c3b"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain\\gsc-randomfloat-refusal-manifest.json",
+        "bytes": 248144,
+        "sha256": "f6e90d80e03b9916fc1ec519b7861d1fedd60d0702f25f7b5b42c477e435a6a9"
+      },
+      "preservation": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0046\\refusal-v1-preservation\\preservation.json",
+        "bytes": 4904,
+        "sha256": "e6d54d7cf57e28c3764c388e20a8165aae1560cae50da115e8bbb902fe4bf1c7"
+      },
+      "native_stdout": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain\\diagnostic.stdout.log",
+        "bytes": 327,
+        "sha256": "6ca6fd10d87146b70a40e1d4a2fa64dc567c2bb386ff4aa6db341bec608d66e3"
+      },
+      "native_stderr": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain\\diagnostic.stderr.log",
+        "bytes": 137,
+        "sha256": "49b896674e349a2a9514a11585c9694b03dad3a02b57e1b137fde3349ddaf373"
+      },
+      "revalidated_against_current_sources": false,
+      "partial_groups_counted_as_accepted": 0,
+      "reason": "Duplicate scan matched current RF1 marker; test-only predicate correction."
+    },
+    {
+      "label": "V2",
+      "accepted": false,
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain-v2\\report.json",
+        "bytes": 281072,
+        "sha256": "a082b4745ded91ff11257be7b40b609f3da5d6eb7bfaedd2b1599f79e2acec13"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain-v2\\gsc-randomfloat-refusal-manifest.json",
+        "bytes": 248321,
+        "sha256": "c56339d985aeb0392924f4c1b55d16ae5fc29dd8284dda07efb23bb2884a6426"
+      },
+      "preservation": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0046\\refusal-v2-preservation\\preservation.json",
+        "bytes": 7709,
+        "sha256": "fbbf71131e7e1085543f7a63ec13f097bbd5fc31adffb8e101f7c1e175a47200"
+      },
+      "native_stdout": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain-v2\\diagnostic.stdout.log",
+        "bytes": 5287,
+        "sha256": "d8c358f90f1ffaec5ff06c39efba86c3f17d83f3f1aa55fed7bb74131df63be7"
+      },
+      "native_stderr": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0046\\refusal-plain-v2\\diagnostic.stderr.log",
+        "bytes": 132,
+        "sha256": "694b000f96c52865e6e0219da19da6a29aefa9cb9e5e4fb3aba4cbb15eb81d8f"
+      },
+      "revalidated_against_current_sources": false,
+      "partial_groups_counted_as_accepted": 0,
+      "reason": "Nested authored unary/parentheses hit existing parser limit before link; replaced only case7 with flat public source."
+    }
+  ],
+  "scope": {
+    "diagnostic_and_reference_ASan": "two fresh mains plus shared whole current VM wrapper,Session and imports objects; exact old append-only operation-counter seam only",
+    "reference_API_availability_not_new_candidate": true,
+    "reference_not_source_AB": true,
+    "new_original_oracle_or_source_census": false,
+    "runtime_RNG_draw_or_GetFloat_acceptance": false,
+    "Actor_world_or_full_startup_acceptance": false,
+    "full_campaign_or_tick_acceptance": false,
+    "production_speed_claim": false,
+    "raw_ENGINE_console_embed_allowed": false,
+    "original_source_or_literal_payload_published": false
+  },
+  "performance_comparison": false,
+  "original_resource_payload_embedded": false
+}

@@ -794,6 +794,7 @@ static int randomfloat_descriptor(const GscProgram *g,const char *name,
     if(argc==0)return GSC_RANDOMFLOAT_DRAW;
     return argc==1&&args&&randomfloat_literal_bits(g,args[0],&bits)?GSC_RANDOMFLOAT_DRAW:-1;
 }
+#include "gsc_randomfloat_refusal.inc"
 static int float_arithmetic_literal_bits(const GscProgram *g,int index,uint32_t *bits) {
     const Expr *e;
     if(!g||index<0||index>=g->expr_count)return 0;
@@ -3733,6 +3734,7 @@ static int program_link_strict(GscProgram *g,const Func *selected,const char *en
                     if(error&&error_size)snprintf(error,error_size,
                         "line %d: unresolved/unsupported native expression call %s",
                         e->line,e->kind==E_ISDEFINED?"isdefined":e->name);
+                    randomfloat_refusal_append(g,e,error,error_size);
                     return 0;
                 }
                 if(e->kind==E_ISDEFINED) {

@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "experiment": "E0048",
+  "status": "passed",
+  "source_parent": "df334ce2485c5ad10b07ad34272cba5164a6bd3e",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "platform": "Windows-2025Server-10.0.26100-SP0",
+  "release": "2025Server",
+  "version": "10.0.26100",
+  "machine": "AMD64",
+  "logical_CPUs": 4,
+  "total_physical_memory_bytes": 8589381632,
+  "orchestrator_pointer_bytes": 8,
+  "compiled_target": "PE32/x86",
+  "compiled_pointer_bytes": 4,
+  "GPU_required": false,
+  "Python": {
+    "path": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+    "bytes": 105696,
+    "sha256": "d4e19e9a33268fb0ce575a24ab2d4b85972524f1933df008a6befc14dce19fbd"
+  },
+  "compiler_tools": [
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+      "bytes": 712592,
+      "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d",
+      "name": "cl.exe"
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\link.exe",
+      "bytes": 3109216,
+      "sha256": "59a0445cad5fbc30ba8aff10c05be84774fd332147c8aa2d0ca7781b542bfcae",
+      "name": "link.exe"
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\lib.exe",
+      "bytes": 21328,
+      "sha256": "784b6f43791e394385f04cd00aee183b68527b17262e8ce58a594cc96c395c5c",
+      "name": "lib.exe"
+    }
+  ],
+  "measurement_scope": "Individual functional process CPU/wall/peak working set/pagefile. Compiler descendants are outside supervisor CPU. No active GAME tick, speed A/B or original numeric equivalence inferred.",
+  "prior_same_VPS_environment_reference": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0045\\environment.json",
+    "bytes": 2640,
+    "sha256": "8252c3492649eb199fc43d18b24fd3bbf3f09d9fb5162e7c069569080061f491"
+  },
+  "utc": "2026-12-04T07:29:41.002729+00:00"
+}
