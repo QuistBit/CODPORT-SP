@@ -1,5 +1,32 @@
 # Состояние Native Campaign Restoration
 
+E0065 cleanup: local RDP self-exit 0 / wall 1500.4656656 s / no outer timeout / job closed / reaped; later WTS session2 state4; no logoff. [Receipt](evidence/iteration-0063/rdp-cleanup.json).
+
+**E0065 / итерация 0063 — первые три цели Training завершены в одном прогоне**
+
+Порт прошёл обычные NewGame → Regular → diary. Пять табличек осмотрены через supported Sky `scroll` с нулевыми scrollX/scrollY и смещённой точкой окна: это движение указателя без запроса drag/button. Начальная проверка дала camera XYZ `(4283 -4612 -30)` без изменения и yaw `-82→-65`, без forward ON/OFF markers. Состояние физической кнопки и оружия отдельно не измерялось; после получения оружия нужна проверка отсутствия выстрелов при таком движении.
+
+Оригинальный GSC последовательно опубликовал: objective1 DONE command576 → objective2 CURRENT577; свежая случайная цель2 `org=[4051,-4636,-70]`; обычный подход через wheel ON/OFF дал objective2 DONE832 → objective3 CURRENT834 `org=[4479,-3434,-50]`; обычный подход к воротам дал objective3 DONE1570 → objective4 CURRENT1572. Финальный checkpoint после собственного stop/reap сохраняет `[3,3,3,4]` для целей1–4. Это первая непрерывная проверка первых трёх задач порта, а не полный Training/переход или paired original parity. Анимация открытия ворот отдельно не принята.
+
+Read-only numeric collector расширен координатами `org` (3 int32), полными records без наследования отсутствующих полей, различением None/наблюдаемого нуля и строгим отказом objective bcs0/1/2. Target entity не сериализуется и остаётся not_observed. Source/module/log/owner receipts сохранены, память процесса и коммерческие строки не извлекались. Метаданные actual цели служат ориентиром для обычного движения; приёмка основана на штатном DONE, не совпадении координат. First goal/target brush source review подтвердил auto-touch: отсутствие +activate здесь не являлось блокером.
+
+CoD production source `0fe962e5eb7495f8727f177ddc42b0a228895658`, test ENGINE `e406fbfc…8b7f7`, три DLL и client tool `fc7206c69a0694e855167e518284b4e2a462c634` неизменны, без rebuild/merge. Game own supervisor stop/reaped/all immutable pins PASS. Нет нового original live run, full Training, jump/posture/weapon, save/load, transition, audio/numeric/visual parity или performance acceptance. Далее общий тестовый ввод прыжка и стоек, затем нормальная полоса препятствий. [Доказательства и команды](evidence/iteration-0063/README.md).
+
+| Поле | Состояние после итерации 0063 |
+|---|---|
+| Серверная ветка / Base | `optimization/native-game-runtime` / `be32540c857f6b099eade25f843065263eb19c6b` от `architecture/native-actor-runtime` |
+| Последний принятый серверный коммит до публикации | `8c76f5a8ee9b6b090995c7bb51dce6d7abd1456a`; фактический итог определяется опубликованной вершиной Git |
+| Текущий этап | P0 / NCR-012, первые три цели Training DONE; четвёртая, obstacle course, CURRENT |
+| Client test tool / CoD | `fc7206c69a0694e855167e518284b4e2a462c634` unchanged; capture source948386ad / ENGINEe406 / accepted3DLL; src0fe unchanged/no merge |
+| Выполнено | Motion-only zero-scroll API request; five-sign → actual random-target touch → gate3 touch; final numeric `[3,3,3,4]`; строгий numeric org oracle |
+| Компиляция / тесты | CoD не пересобиралась, source/binaries unchanged; real gameplay milestones и immutable/reap PASS; offline oracle checks/source review, не полная VM/campaign suite |
+| Незавершённое | Прыжок, crouch/prone и остальные controls; obstacle course и оружейные этапы, full Training→us_intro; save/load/audio/parity; headless GAME/P1–P9 |
+| Блокеры / ограничения | Текущий fixed controls profile не даёт всех действий препятствий/оружия. Keyboard scan0 и OSK focus-click открыты; manual forward требует OFF, время tool calls не точный input timing. Weapon no-fire check для zero-scroll пока не выполнен. Spawn156 unresolved. Gate animation/collision/full actor lifecycle отдельно не приняты |
+| Следующий конкретный шаг | По source/default bindings определить реальные jump/stance commands и нужные obstacle-course события. Подготовить общий необязательный test input preset с этими обычными командами; сохранить default.cfg/GSC/20Гц. Проверить реальные jump/stance в original/port, затем продолжить objective4. Не считать текущий профиль достаточным для всей игры и не обходить препятствия. Fresh launch потребует обычного replay первых трёх целей; targets читать заново, не переносить E65 coordinates |
+| Автоматизация | `codport-sp-game` ACTIVE, каждые30мин, mutex guarded |
+
+Последний checkpoint принадлежит завершённому собственному процессу, а не сохранению игры. Нельзя объявлять resume/save/load на его основании. Raw screenshots/logs/resources приватные; публикация содержит numeric receipts/hashes и авторский collector.
+
 E0064 cleanup: native RDP self-exit 0 / wall 1500.6588815 s / no outer timeout / job closed / reaped; later WTS session2 state4; no logoff. [Receipt](evidence/iteration-0062/rdp-cleanup.json).
 
 **E0064 / итерация 0062 — общий тестовый ввод движения и экрана целей работает**

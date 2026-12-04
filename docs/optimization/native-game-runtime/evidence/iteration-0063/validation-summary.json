@@ -1,0 +1,126 @@
+{
+  "iteration": 63,
+  "experiment": "E0065",
+  "decision": "ACCEPTED_BOUNDED_PORT_TRAINING_FIRST_THREE_OBJECTIVES",
+  "server_parent": "8c76f5a8ee9b6b090995c7bb51dce6d7abd1456a",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "CoD_production_changed": false,
+  "CoD_compilation": "NOT_RUN: source and binaries unchanged",
+  "client_tool_unchanged": "fc7206c69a0694e855167e518284b4e2a462c634",
+  "first_three_objectives_done": true,
+  "fourth_objective_current": true,
+  "final_state_objectives_1_to_4": [
+    3,
+    3,
+    3,
+    4
+  ],
+  "oracle_cases": {
+    "passed": 35,
+    "result": "objective-checkpoint-validation.json",
+    "scope": "Offline numeric acceptance oracle, not GAME/VM suite"
+  },
+  "zero_scroll_camera_request": "PASS: yaw changed, integer camera XYZ stable, no forward markers; no physical button/weapon witness",
+  "original_live_control_this_iteration": false,
+  "full_training_accepted": false,
+  "gate_animation_accepted": false,
+  "performance_claim": false,
+  "game_child_reaped": true,
+  "all_immutable_pins": true,
+  "branches_merged": false,
+  "commercial_payloads_published": false,
+  "credential_scan": {
+    "status": "PASS",
+    "staged_blob_count": 24,
+    "encodings": [
+      "UTF-8",
+      "UTF-16LE",
+      "UTF-16BE"
+    ],
+    "secret_printed": false,
+    "scope": "Every final staged blob; repeated after this status edit before publication"
+  },
+  "rdp_cleanup": {
+    "status": "PASS",
+    "exit_code": 0,
+    "owned_child_reaped": true,
+    "owned_job_closed": true,
+    "owned_timeout": false,
+    "later_session_query": {
+      "session_id": 2,
+      "connect_state": 4
+    }
+  },
+  "evidence_files": [
+    {
+      "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0063\\check-objective-checkpoint.py",
+      "bytes": 5287,
+      "sha256": "26d8c162e9e7ddae082a144a3abf6ab71a073cd3bf688a7a9a7d6935d7f694c8"
+    },
+    {
+      "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0063\\final-objectives.json",
+      "bytes": 18296,
+      "sha256": "07daf7016d3b447cfe899081ccf7b257d7d581a7d18c521fa195f649550522f2"
+    },
+    {
+      "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0063\\objective-checkpoint-validation.json",
+      "bytes": 4704,
+      "sha256": "e05a1b9c18f2e374fe0d4e4f0896bb08bc484fac139ee793da3ed0843c731d0c"
+    },
+    {
+      "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0063\\objective_checkpoint.py",
+      "bytes": 11356,
+      "sha256": "4e0a55fb84098cc08ae6186deca54e751940e053267d73b71f58d1e17a10d682"
+    },
+    {
+      "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0063\\objectives-after-touch-001.json",
+      "bytes": 17404,
+      "sha256": "212e78c44650471e815cc8f700cd0086fb414fd951381d221d20c43ee361d9f8"
+    },
+    {
+      "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0063\\objectives-at-gate-001.json",
+      "bytes": 18295,
+      "sha256": "481e64aad9e1d1429e27cd55cd733fb092f3458e631262268663383c0dda13f6"
+    },
+    {
+      "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0063\\objectives-initial-001.json",
+      "bytes": 13469,
+      "sha256": "fc8604bbbfe1ebc3cfb39e69e549f6f82cd4d437a6264d9ab4b3b1579c84ab92"
+    },
+    {
+      "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0063\\objectives-look-001.json",
+      "bytes": 14338,
+      "sha256": "3dba32f504ee46581660a8aa75dbf5f274a4ab2ce44f344f086e4d1cd359400f"
+    },
+    {
+      "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0063\\objectives-look-002.json",
+      "bytes": 14774,
+      "sha256": "1971e829558f9e8ab98e4afe82227fa1fb24129a11347bed75f7e20ae443405a"
+    },
+    {
+      "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0063\\objectives-look-003.json",
+      "bytes": 16515,
+      "sha256": "1b86456d34fd33ccba6f0bb1c0c4d94517c2a78549f421450bd18b2b0ad4937c"
+    },
+    {
+      "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0063\\private-checkpoints.json",
+      "bytes": 1137,
+      "sha256": "64693cc4a9e8f880f16a25bc42255e55f2c86674b6702326bd060d8540bd137e"
+    },
+    {
+      "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0063\\rdp-cleanup.json",
+      "bytes": 1421,
+      "sha256": "603ff368b5a577f32d5e4b4ebe7ab66470f8577390795c3a342d91453121efa6"
+    },
+    {
+      "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0063\\README.md",
+      "bytes": 13232,
+      "sha256": "72e6922fa00fee5da0664889d8ee384de9eb4ee7c911b533e9e5773f80c292c5"
+    },
+    {
+      "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0063\\runtime-result.json",
+      "bytes": 4887,
+      "sha256": "92008b0dc1ec0bfefa756f1f81724ec53192b54cce3ecb16c01037720acedc21"
+    }
+  ]
+}

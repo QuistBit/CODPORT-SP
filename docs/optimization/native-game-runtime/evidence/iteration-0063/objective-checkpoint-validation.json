@@ -1,0 +1,192 @@
+{
+  "schema": 1,
+  "experiment": "E0065",
+  "passed": true,
+  "scope": "Reproduction of previously run numeric parser/oracle cases only",
+  "collector": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0065\\objective_checkpoint.py",
+    "bytes": 11356,
+    "sha256": "4e0a55fb84098cc08ae6186deca54e751940e053267d73b71f58d1e17a10d682"
+  },
+  "check_source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0065\\check-objective-checkpoint.py",
+    "bytes": 5287,
+    "sha256": "26d8c162e9e7ddae082a144a3abf6ab71a073cd3bf688a7a9a7d6935d7f694c8"
+  },
+  "prior_private_log_inputs": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0063-port-look\\profile\\main\\rtcwconsole.log",
+      "bytes": 921331,
+      "sha256": "0c8f3d1c4cf71c939355c67719c5681522413793dac71697910a8daa3d0465b0"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0064-port\\profile\\main\\rtcwconsole.log",
+      "bytes": 684930,
+      "sha256": "0ec7174b23030b3eeda82a9722c20734154f03c6066089b221b26c288ba8d419"
+    }
+  ],
+  "cases": [
+    {
+      "case": "repo-parent-resolution",
+      "passed": true
+    },
+    {
+      "case": "no-epoch-unobserved",
+      "passed": true
+    },
+    {
+      "case": "full-record-no-retention",
+      "passed": true
+    },
+    {
+      "case": "payload-not-exported",
+      "passed": true
+    },
+    {
+      "case": "repeated-epoch-segmentation",
+      "passed": true
+    },
+    {
+      "case": "explicit-zero-observed",
+      "passed": true
+    },
+    {
+      "case": "state-zero-effective-origin-cleared",
+      "passed": true
+    },
+    {
+      "case": "first-case-insensitive-keys",
+      "passed": true
+    },
+    {
+      "case": "empty-record",
+      "passed": true
+    },
+    {
+      "case": "observed-no-origin",
+      "passed": true
+    },
+    {
+      "case": "int32-boundaries",
+      "passed": true
+    },
+    {
+      "case": "invalid-origin-1",
+      "passed": true,
+      "refused": true
+    },
+    {
+      "case": "invalid-origin-2",
+      "passed": true,
+      "refused": true
+    },
+    {
+      "case": "invalid-origin-3",
+      "passed": true,
+      "refused": true
+    },
+    {
+      "case": "invalid-origin-4",
+      "passed": true,
+      "refused": true
+    },
+    {
+      "case": "invalid-origin-5",
+      "passed": true,
+      "refused": true
+    },
+    {
+      "case": "invalid-origin-6",
+      "passed": true,
+      "refused": true
+    },
+    {
+      "case": "invalid-origin-7",
+      "passed": true,
+      "refused": true
+    },
+    {
+      "case": "invalid-origin-8",
+      "passed": true,
+      "refused": true
+    },
+    {
+      "case": "invalid-origin-9",
+      "passed": true,
+      "refused": true
+    },
+    {
+      "case": "invalid-origin-10",
+      "passed": true,
+      "refused": true
+    },
+    {
+      "case": "invalid-origin-11",
+      "passed": true,
+      "refused": true
+    },
+    {
+      "case": "invalid-origin-12",
+      "passed": true,
+      "refused": true
+    },
+    {
+      "case": "incomplete-info-pair",
+      "passed": true,
+      "refused": true
+    },
+    {
+      "case": "objective-fragment-bcs0-complete",
+      "passed": true,
+      "refused": true
+    },
+    {
+      "case": "objective-fragment-bcs0-tail",
+      "passed": true,
+      "refused": true
+    },
+    {
+      "case": "objective-fragment-bcs1-complete",
+      "passed": true,
+      "refused": true
+    },
+    {
+      "case": "objective-fragment-bcs1-tail",
+      "passed": true,
+      "refused": true
+    },
+    {
+      "case": "objective-fragment-bcs2-complete",
+      "passed": true,
+      "refused": true
+    },
+    {
+      "case": "objective-fragment-bcs2-tail",
+      "passed": true,
+      "refused": true
+    },
+    {
+      "case": "nonobjective-fragment-ignored",
+      "passed": true
+    },
+    {
+      "case": "old-epoch-fragment-excluded",
+      "passed": true
+    },
+    {
+      "case": "malformed-complete-objective",
+      "passed": true,
+      "refused": true
+    },
+    {
+      "case": "prior-actual-e0063-port-look",
+      "passed": true
+    },
+    {
+      "case": "prior-actual-e0064-port",
+      "passed": true
+    }
+  ],
+  "no_authentication_gui_game_process_access_source_or_cvar_changes": true,
+  "strings_resources_or_payloads_exported": false
+}

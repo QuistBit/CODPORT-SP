@@ -1,0 +1,51 @@
+{
+  "experiment": "E0057",
+  "status": "finished",
+  "session_lifetime": {
+    "requested_seconds": 1500,
+    "native_session_seconds": 1500,
+    "supervisor_timeout_seconds": 1545,
+    "guard_grace_seconds": 45,
+    "capability": "environment-v1",
+    "inherited_duration_ignored": true
+  },
+  "client_sha256": "1a8c62c30ca4403bcb2d5e224eb6555857d04badc6c6dfb77cf3a1e18ef6d185",
+  "supervisor_session_before": {
+    "session_id": 2,
+    "connect_state": 4
+  },
+  "supervisor_session_before_spawn": {
+    "session_id": 2,
+    "connect_state": 4
+  },
+  "supervisor_session_before_credentials": {
+    "session_id": 2,
+    "connect_state": 4
+  },
+  "supervisor_session_after": {
+    "session_id": 2,
+    "connect_state": 0
+  },
+  "pre_credential_job_barrier": true,
+  "owned_pid": 14500,
+  "owned_timeout": false,
+  "exit_code": 0,
+  "owned_child_reaped": true,
+  "owned_job_closed": true,
+  "wall_seconds": 1500.4656656000298,
+  "user_session_logoff": false,
+  "system_policy_changed": false,
+  "capture_gate_initially_absent": true,
+  "target_session_verified": false,
+  "enclosing_experiment": "E0065",
+  "private_report": {
+    "path": "build\\native-campaign-runtime\\e0065-loopback\\report.json",
+    "bytes": 2168,
+    "sha256": "8c3c9c5b95766b2ec332972130600ce5788398d64dd4f3724b257eb849385c39"
+  },
+  "later_session_query": {
+    "session_id": 2,
+    "connect_state": 4
+  },
+  "raw_capture_export_enabled": false
+}

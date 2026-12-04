@@ -1,5 +1,9 @@
 # Состояние восстановления кампании
 
+E0065 / итерация0063: в одном новом port-прогоне естественно выполнены первые три задачи Training с неизменёнными GSC/VM. Numeric-only checkpoint chain: command576/index1/state3 → command577/index2/state4, цель `[4051,-4636,-70]`; обычные ON/OFF movement действия дали command832/index2/state3 → command834/index3/state4, цель `[4479,-3434,-50]`; нормальный подход к воротам дал command1570/index3/state3 → command1572/index4/state4, цель `[4772,-5868,-60]`. Это три конкретных игровых продвижения, не приёмка всей миссии. Оригинал в E0065 не запускался. [Доказательства](evidence/iteration-0063/README.md).
+
+Пять табличек пройдены zero-scroll mouse-look запросами `sky.scroll(x,y,scrollX=0,scrollY=0)` без MOUSE1 в API request. Контрольный запрос изменил yaw−82→−65 при неизменных camera XYZ4283,−4612,−30; forward markers во время этого жеста отсутствовали. Внутренние physical-button/attack состояния не измерялись. Полный Training, prone/jump/weapon, save-load, услышанное аудио, original parity и performance не приняты. Production CoD/original GSC не менялись; opt-in actuator не исправляет keyboard scan path. Далее — общие jump/posture controls и естественная полоса препятствий; в fresh процессе повторять первые gates только для доступа, не повторять smoke-приёмку.
+
 E0064 / итерация0062: в двух новых нормальных Training-прогонах original/port проверен только опциональный общий controls-actuator `--test-mouse-controls`. Fixed private CFG исполняется штатным `+exec`: wheelup печатает ON и вручную защёлкивает `+forward`, wheeldown явно делает `-forward`, MOUSE3 запрашивает `viewpos`, MOUSE2 через `vstr` переключает `+scores/-scores`. В обоих процессах реальные MOUSE2 действия открыли и закрыли Mission Objectives. [Доказательства](evidence/iteration-0062/README.md).
 
 Integer camera `viewpos`: original `(4281 -4616 -30):-82` → ON `(4346 -4852 -27):-82`; port `(4283 -4612 -30):-82` → ON `(4346 -4852 -27):-82`. После явного OFF и трёх look drags dx300 оба дали два одинаковых отсчёта `(4346 -4852 -27):179`. Это доказательство тестового actuator и остановки камеры, не body/server coordinates, physical hold, автоматический release при focus loss или исправленный keyboard input; OFF обязателен. Первую задачу в E0064 намеренно не завершали; отдельная приёмка five-sign задачи E0063 ниже сохраняется. Полный Training, исходный live parity, услышанное аудио и performance не принимаются. Production CoD/original GSC и mouse-capture source checkpoint948386ad/ENGINE e406fbfc…8b7f7 не менялись; T launcher публикуется отдельным tool-only commit без src merge.
@@ -46,7 +50,7 @@ E0053: новых campaign checklist grants нет. Original не прошёл G
 
 | № | Карта | Тип | Следующий основной этап | Текущая приёмка |
 |---:|---|---|---|---|
-| 1 | `training` | Игровая | `us_intro` | E0062 loading/init; E0063 port five-sign objective1 done3→objective2 current4; остальное UNVERIFIED |
+| 1 | `training` | Игровая | `us_intro` | E0062 loading/init; E0065 port objectives1–3 done3→objective4 current4; остальное UNVERIFIED |
 | 2 | `us_intro` | Брифинг | `pathfinder` | UNVERIFIED |
 | 3 | `pathfinder` | Игровая | `burnville` | UNVERIFIED |
 | 4 | `burnville` | Игровая | `dawnville` | UNVERIFIED |
@@ -87,6 +91,7 @@ E0053: новых campaign checklist grants нет. Original не прошёл G
 - [x] Загрузка карты: E0062 original/port NewGame→Regular→дневник→Training3D/Foley/HUD; bounded scope.
 - [x] Инициализация оригинального Training GSC: E0062 native profile, graph199/2234 и startup на800ms; полное последующее исполнение не принято.
 - [x] Только первая five-sign look-at задача в порте: E0063 реальные mouse drags, index1/state3 и index2/state4; original live parity не проверена.
+- [x] Только задачи2 и3 в порте: E0065 normal movement/gate progression, index2/state3 и index3/state3; задача4 лишь current4.
 - [ ] Создание, инициализация и удаление необходимых персонажей.
 - [ ] Выполнение всех задач и условий успеха.
 - [ ] Работа триггеров и пространственных условий.

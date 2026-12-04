@@ -1,5 +1,15 @@
 # Измерения нативной GAME
 
+**E0065 / 0063 — gameplay progression, не benchmark**
+
+Same VPS Windows Server 2025 / KVM4vCPU / около8GiB / no GPU, Mesa26.3.1 llvmpipe LLVM23.1.6 / GL4.6 compatibility / extensionyear2005. Прежние source0fe/test ENGINEe406/3DLL, fixed controls CFG72026b3f…d6ab. Один functional port workload: menu/loading/diary, пять табличек, случайная цель, подход к воротам, camera/viewpos/objectives. Original control/A–B/B–A/repeats отсутствуют.
+
+| Полный собственный процесс | Повторов | Wall, s | CPU, s (user / kernel) | Peak working set, B | Peak pagefile, B |
+|---|---:|---:|---:|---:|---:|
+| Port test ENGINE, own supervisor stop | 1 | 1044.1865337 | 1408.34375 (1212.40625 / 195.9375) | 891928576 | 1139924992 |
+
+Три цели DONE / четвёртая CURRENT, own stop/reap/all pins PASS. Числа включают startup, renderer, GAME, UI и operator waits; это не GAME CPU/tick, ускорение или hardware FPS. Manual wheel latch и интервалы между tool calls не являются physical hold/точным timed replay. [Receipts](evidence/iteration-0063/runtime-result.json).
+
 **E0064 / 0062 — functional actuator trials, не A/B**
 
 Same VPS: Windows Server 2025 / KVM 4 vCPU / около 8 GiB / no GPU, Mesa 26.3.1 llvmpipe LLVM 23.1.6 / GL4.6 compatibility / extension year2005. CoD source0fe и прежние четыре modules unchanged; port использует отдельный test ENGINE e406fbfc. По одному разному полному workload: private staging, menu/Regular/diary, движение, viewpos, camera turn, objectives overlay. Нет одинаковых временных границ, A/B–B/A, повторов или GAME-only scope.

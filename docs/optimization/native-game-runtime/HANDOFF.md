@@ -1,5 +1,19 @@
 # Передача работы по серверному runtime
 
+E0065 cleanup: local RDP self-exit 0 / wall 1500.4656656 s / no outer timeout / job closed / reaped; later WTS session2 state4; no logoff. [Receipt](evidence/iteration-0063/rdp-cleanup.json).
+
+**E0065 / итерация 0063 — первые три цели Training завершены в одном прогоне**
+
+Порт прошёл обычные NewGame → Regular → diary. Пять табличек осмотрены через supported Sky `scroll` с нулевыми scrollX/scrollY и смещённой точкой окна: это движение указателя без запроса drag/button. Начальная проверка дала camera XYZ `(4283 -4612 -30)` без изменения и yaw `-82→-65`, без forward ON/OFF markers. Состояние физической кнопки и оружия отдельно не измерялось; после получения оружия нужна проверка отсутствия выстрелов при таком движении.
+
+Оригинальный GSC последовательно опубликовал: objective1 DONE command576 → objective2 CURRENT577; свежая случайная цель2 `org=[4051,-4636,-70]`; обычный подход через wheel ON/OFF дал objective2 DONE832 → objective3 CURRENT834 `org=[4479,-3434,-50]`; обычный подход к воротам дал objective3 DONE1570 → objective4 CURRENT1572. Финальный checkpoint после собственного stop/reap сохраняет `[3,3,3,4]` для целей1–4. Это первая непрерывная проверка первых трёх задач порта, а не полный Training/переход или paired original parity. Анимация открытия ворот отдельно не принята.
+
+Read-only numeric collector расширен координатами `org` (3 int32), полными records без наследования отсутствующих полей, различением None/наблюдаемого нуля и строгим отказом objective bcs0/1/2. Target entity не сериализуется и остаётся not_observed. Source/module/log/owner receipts сохранены, память процесса и коммерческие строки не извлекались. Метаданные actual цели служат ориентиром для обычного движения; приёмка основана на штатном DONE, не совпадении координат. First goal/target brush source review подтвердил auto-touch: отсутствие +activate здесь не являлось блокером.
+
+CoD production source `0fe962e5eb7495f8727f177ddc42b0a228895658`, test ENGINE `e406fbfc…8b7f7`, три DLL и client tool `fc7206c69a0694e855167e518284b4e2a462c634` неизменны, без rebuild/merge. Game own supervisor stop/reaped/all immutable pins PASS. Нет нового original live run, full Training, jump/posture/weapon, save/load, transition, audio/numeric/visual parity или performance acceptance. Далее общий тестовый ввод прыжка и стоек, затем нормальная полоса препятствий. [Доказательства и команды](evidence/iteration-0063/README.md).
+
+Производственных интерфейсов не изменено; новый код только архивируемый read-only oracle. Helper должен копироваться в documented private path для правильного REPO resolution. Parser намеренно отказывает fragmented objective CS вместо stale origin. Gate3 touch/relink требует сохранить существующие ownership и callback границы; наблюдённое продолжение не является покрытием всей кампании или полного lifecycle. Камера всё ещё отдельный временный test ENGINE, без интеграции с параллельной клиентской веткой.
+
 E0064 cleanup: native RDP self-exit 0 / wall 1500.6588815 s / no outer timeout / job closed / reaped; later WTS session2 state4; no logoff. [Receipt](evidence/iteration-0062/rdp-cleanup.json).
 
 **E0064 / итерация 0062 — общий тестовый ввод движения и экрана целей работает**
