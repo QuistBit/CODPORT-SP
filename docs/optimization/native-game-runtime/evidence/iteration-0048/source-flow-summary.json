@@ -1,0 +1,289 @@
+{
+  "schema": 1,
+  "experiment": "E0050",
+  "status": "passed",
+  "source_parent": "2a11dac747bd4c3f4e3f97b51b4f7ecbf9e76eed",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "production_changed": false,
+  "flow": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0048\\corner-loop-value-flow.json",
+    "bytes": 28655,
+    "sha256": "a69de2fa7d6d9fa37198a98accd4016591d2ef909eea92f67a730d89a28148be"
+  },
+  "independent_review": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0048\\source-semantics-review.json",
+    "bytes": 7534,
+    "sha256": "91c6ba49a39735f4f545fe0ccad173fb350eda1971da6f7394699663482fa221"
+  },
+  "target": {
+    "module": "animscripts/corner.gsc",
+    "function": "CornerRambo",
+    "line": 270,
+    "argc": 3,
+    "argument0": "unchanged parameter0, supplied by CornerBehavior39 exact target slot",
+    "interval": "whole normalized clip: literal_zero to literal_one"
+  },
+  "new_control_fact": {
+    "CornerBehavior_function_lines": [
+      4,
+      46
+    ],
+    "while17_body_lines": [
+      18,
+      29
+    ],
+    "Rambo39_inside_while17": false,
+    "Attack43_inside_while17": false,
+    "Rambo39_true_guard_body_lines": [
+      38,
+      40
+    ],
+    "Attack43_after_Rambo_guard": true,
+    "backedge_from_Attack43_to_Rambo39_in_same_function": false,
+    "previous_later_loop_hypothesis": "REJECTED by exact balanced source statement regions; while17 precedes both sites"
+  },
+  "exact_key_guard": {
+    "line": 37,
+    "top_level_operator": "&&",
+    "conjuncts": 3,
+    "positive_exact_key_predicate": {
+      "conjunct_ordinal": 1,
+      "predicate": "positive whole isDefined(table[static_key])",
+      "negated": false,
+      "root_parameter": 2,
+      "key_id": "4bcb27b56a83"
+    },
+    "true_body_lines": [
+      38,
+      40
+    ],
+    "Rambo_line": 39,
+    "guard_and_Rambo_argument_share_base_and_key": true,
+    "intervening_statements_or_calls_before_Rambo": 0,
+    "unary_not_in_exact_key_predicate": false,
+    "earlier_exclamation_token_was": "inequality != in a distinct conjunct"
+  },
+  "pre_target_table_boundary": {
+    "Behavior_root_uses": 13,
+    "static_indexed_reads": 12,
+    "whole_root_transfers_before_guard_or_Rambo": 0,
+    "root_assignments_or_index_writes": 0,
+    "other_alias_or_field_store_uses": 0,
+    "whole_table_transfer_after_target": {
+      "line": 43,
+      "callee": "CornerAttack",
+      "argument": 1
+    },
+    "reentrant_or_waiting_callees_before_target": "Receive static-indexed values or no table-derived arguments; containing root is not supplied. No claim that all callees are nonreentrant or wait-free."
+  },
+  "constructor_boundary": {
+    "constructors": [
+      {
+        "module": "animscripts/cover_left.gsc",
+        "function": "Anims_CrouchingPanzerfaust",
+        "line": 203,
+        "return_line": 229,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_left.gsc",
+        "function": "Anims_CrouchingPistol",
+        "line": 231,
+        "return_line": 257,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_left.gsc",
+        "function": "Anims_CrouchingRifleA",
+        "line": 259,
+        "return_line": 292,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_left.gsc",
+        "function": "Anims_CrouchingRifleB",
+        "line": 294,
+        "return_line": 327,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_left.gsc",
+        "function": "Anims_StandingPistol",
+        "line": 69,
+        "return_line": 95,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_left.gsc",
+        "function": "Anims_StandingRifleA",
+        "line": 97,
+        "return_line": 132,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_left.gsc",
+        "function": "Anims_StandingRifleB",
+        "line": 134,
+        "return_line": 169,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_right.gsc",
+        "function": "Anims_CrouchingPanzerfaust",
+        "line": 211,
+        "return_line": 237,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_right.gsc",
+        "function": "Anims_CrouchingPistol",
+        "line": 239,
+        "return_line": 265,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_right.gsc",
+        "function": "Anims_CrouchingRifleA",
+        "line": 267,
+        "return_line": 300,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_right.gsc",
+        "function": "Anims_CrouchingRifleB",
+        "line": 302,
+        "return_line": 335,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_right.gsc",
+        "function": "Anims_StandingPistol",
+        "line": 75,
+        "return_line": 101,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_right.gsc",
+        "function": "Anims_StandingRifleA",
+        "line": 103,
+        "return_line": 139,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      },
+      {
+        "module": "animscripts/cover_right.gsc",
+        "function": "Anims_StandingRifleB",
+        "line": 141,
+        "return_line": 176,
+        "construction": "implicit local indexed writes, not literal[]",
+        "dynamic_index_writes": 0,
+        "other_bare_container_escapes": 0
+      }
+    ],
+    "exact_target_slot_writes": [
+      {
+        "module": "animscripts/cover_left.gsc",
+        "line": 126,
+        "owner": "Anims_StandingRifleA",
+        "target": {
+          "kind": "value_expression",
+          "identifier_ids": [
+            "cd222340189d"
+          ],
+          "static_key_ids": [],
+          "animation_references": [],
+          "callees": [],
+          "has_field": false,
+          "has_index": false,
+          "tokens": 1
+        },
+        "key_id": "4bcb27b56a83",
+        "value": {
+          "kind": "animation_reference",
+          "leaf": "corner2rambo_right"
+        }
+      },
+      {
+        "module": "animscripts/cover_right.gsc",
+        "line": 132,
+        "owner": "Anims_StandingRifleA",
+        "target": {
+          "kind": "value_expression",
+          "identifier_ids": [
+            "cd222340189d"
+          ],
+          "static_key_ids": [],
+          "animation_references": [],
+          "callees": [],
+          "has_field": false,
+          "has_index": false,
+          "tokens": 1
+        },
+        "key_id": "4bcb27b56a83",
+        "value": {
+          "kind": "animation_reference",
+          "leaf": "corner2rambo_left"
+        }
+      }
+    ],
+    "target_key_id": "4bcb27b56a83",
+    "no_literal_fresh_array_claim": true
+  },
+  "reaching_value_conclusion": {
+    "scope": "Only the four identified synchronous stock-local SubState -> chooser -> constructor -> CornerBehavior -> CornerRambo chains.",
+    "if_control_reaches_target_from_these_edges_argument0_in": [
+      "corner2rambo_left",
+      "corner2rambo_right"
+    ],
+    "missing_target_slot_paths": "Positive exact-key definedness guard does not enter Rambo true body.",
+    "conditional_slot_stability_assumption_from_E0049_replaced_by": "Direct no-root-write/no-root-exposure proof before target plus corrected loop ordering; post-target Attack boundary qualified separately.",
+    "stock_local_source_reaching_set_closed": true,
+    "exported_or_arbitrary_direct_CornerRambo_domain_closed": false,
+    "dynamic_or_reflected_call_domain_closed": false,
+    "runtime_reachability_or_branch_frequency_claim": false,
+    "whole_campaign_or_GAME_provider_authority": false
+  },
+  "semantic_qualification": {
+    "source_structure": "In-memory balanced original source statements plus exact predicate token shapes, independently reviewable; not a new public Program CFG API.",
+    "port_VM_semantics": "Indexed reads pass values; constructor local storage and normal call arguments require existing production semantics/compile-only AST witness qualification separately. No original x86 execution oracle is asserted.",
+    "R238_COW_or_implicit_COW_assumed": false,
+    "metadata_probe_limits": [
+      "method_receiver_self and threaded fields in the initial broad probe are statement-prefix hints, not parsed receiver bindings. Final direct-call thread absence is used only for the four complete standalone qualified incoming statements.",
+      "root_use labels in initial probe describe a tracked identifier syntactically; they do not establish runtime Value kind for arbitrary formal parameters.",
+      "No traversal of every transitive callee body is claimed: absence of the containing-root argument/alias is the relevant table capability boundary."
+    ]
+  },
+  "remaining": [
+    "Actual production Program compile/syntax witness and independent source semantics review are separate acceptance inputs.",
+    "Arbitrary exported/dynamic/reflection callers may supply different formal0 values; no global CornerRambo domain or GAME bank restriction follows.",
+    "Other seven saved dynamic GetMoveDelta sites remain separate tasks; no recensus was performed.",
+    "No new ENGINE/runtime/VM/Session/GAME query or full startup/tick/speed/original numeric equivalence claim."
+  ],
+  "D3_complete": false,
+  "original_GSC_payload_published": false
+}

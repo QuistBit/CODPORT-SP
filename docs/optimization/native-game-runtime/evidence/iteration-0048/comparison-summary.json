@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "experiment": "E0050",
+  "status": "passed",
+  "source_parent": "2a11dac747bd4c3f4e3f97b51b4f7ecbf9e76eed",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "production_changed": false,
+  "comparisons": [
+    {
+      "kind": "current-only plain/ASan all compile/public-syntax semantic fields",
+      "excluded": [
+        "source.build_id",
+        "source.configuration"
+      ],
+      "VM_backend_comparison": false,
+      "passed": true
+    }
+  ],
+  "source_AB": false,
+  "current_only_plain_ASan": true,
+  "production_speed_claim": false,
+  "original_x86_CFG_or_VM_equivalence_claim": false
+}

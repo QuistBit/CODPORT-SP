@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "experiment": "E0050",
+  "status": "passed",
+  "source_parent": "2a11dac747bd4c3f4e3f97b51b4f7ecbf9e76eed",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "production_changed": false,
+  "decision": "ACCEPTED_STOCK_LOCAL_CORNER_FLOW_AND_ORIGINAL_SYNTAX",
+  "final_readback": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0048\\final-readback.json",
+    "bytes": 35045,
+    "sha256": "1219b038772e9ae02379757d66afea8b210d7ec32170ccb7b6a773da5eb1b269"
+  },
+  "root_notes": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0048\\final-doc-results.json",
+    "bytes": 11490,
+    "sha256": "915c1cdcbe430078c9e7088a017b7262a2d5ca3ff763059d6fe58fbe771afb6f"
+  },
+  "reason": "Новая независимая balanced-source проверка устраняет ошибочный loop premise E0049, сужает условность до bounded stock-local reaching set; настоящий production parser подтверждает форму исходного guard/call AST после source-buffer release. Исправление V1 касается только ошибочного test API identifier. Production behavior/guards/ownership/provider bank не менялись.",
+  "totals": {
+    "syntax_groups": 12,
+    "original_Program_compiles": 2,
+    "Program_objects": 2,
+    "source_buffer_releases": 2,
+    "component_comparisons": 1,
+    "link_calls": 0,
+    "Runtime_or_Session_objects": 0,
+    "new_ENGINE_runs": 0,
+    "successful_GAME_queries": 0,
+    "failed_attempts": 1
+  },
+  "scope": {
+    "stock_local_four_incoming_edge_source_reaching_set_closed": true,
+    "global_exported_dynamic_reflected_domains_closed": false,
+    "D3_complete": false,
+    "production_source_changes": 0,
+    "fresh_GAME_objects": 60,
+    "ASan": "fresh main plus all3 whole GSC TUs; executes only one whole-original compile and public prelink syntax views",
+    "original_private_inputs": "retained readonly, byte-pinned, commercial source hash-only, never publish or archive",
+    "new_ENGINE_runs": 0,
+    "successful_GAME_queries": 0,
+    "link_calls": 0,
+    "Runtime_or_Session_objects": 0,
+    "CFG_or_dominance_proof_from_Program_API": false,
+    "source_control_guard_proof": "Independent balanced original source scope, separate from copied Program AST relation.",
+    "R238_COW_assumed": false,
+    "live_provider_clock_owner_catalog_fence_acceptance": false,
+    "Actor_world_startup_or_full_campaign_acceptance": false,
+    "full_tick_or_speed_claim": false,
+    "original_numeric_or_runtime_equivalence_claim": false,
+    "original_GSC_payload_published": false
+  },
+  "source_original_GSC_payload_published": false,
+  "unrestricted_domain_or_live_provider_grant": false,
+  "performance_claim": false,
+  "next_task_id": "NGR-0003A",
+  "next_step": "Новый приоритет по явному запросу пользователя от4 декабря: NGR-0003A — проверить CPU software OpenGL через существующий renderer/runtime configuration на VPS для визуальной проверки изображения и игровых событий. Сначала исследовать доступные driver/контекст/config варианты, затем выполнить изолированный проверяемый запуск. CPU-время GAME и software-render FPS измерять отдельно; client timing/prediction/camera/renderer source не входят в этот первоначальный runtime experiment. После него вернуться к сохранённому D3 exposedcombat six-leaf resource/index boundary.",
+  "new_archive_or_server": false,
+  "user_requested_followup": {
+    "date": "2026-12-04",
+    "task": "NGR-0003A",
+    "request": "Try CPU software rendering to observe actual game visuals/events",
+    "initial_scope": "existing OpenGL path, isolated runtime/config, no source changes to protected client/renderer",
+    "GAME_CPU_separate_from_renderer_FPS": true
+  }
+}

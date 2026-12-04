@@ -1,6 +1,24 @@
 # Передача работы по серверному runtime
 
-Рабочая ветка `optimization/native-game-runtime`, parent `460d19f9d804fd879207614ae7cd4e5b707399a5`, iteration 0047 / E0049. Production src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658`. Автоматизация ACTIVE / 30 минут.
+Рабочая ветка `optimization/native-game-runtime`, parent `2a11dac747bd4c3f4e3f97b51b4f7ecbf9e76eed`, iteration 0048 / E0050. Production src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658`. Автоматизация ACTIVE / 30 минут.
+
+**Итог E0050 — corrected Corner table flow and original syntax**
+
+`ACCEPTED_STOCK_LOCAL_CORNER_FLOW_AND_ORIGINAL_SYNTAX`. Уточнён stock-local Corner reaching-value proof: while:17 заканчивается на29; CornerRambo:39 и CornerAttack:43 стоят после цикла. Прежнее предположение о возврате из Attack к Rambo в этом while снято. if:37 содержит положительный isdefined ровно того же table slot, который передаётся Rambo; четыре синхронных входных цепочки создают private local tables через14 implicit-index constructors. До target нет containing-root alias/store/escape; поздний Attack не влияет на прошлый вызов. Defined reaching set на этих stock-local путях — corner2rambo_left/right, без R238/COW или произвольного exported/reflected domain допущения.
+
+Новый автономный compile-only probe разбирает целый неизменённый original Corner module через actual gsc_program_create_with_modules. V2 plain/ASan прошли12 групп:2 Program compiles,2 Program objects и2 освобождённых transient source buffers перед чтением owned IR; одна точная same-source сверка. Публичные copied function/call/Expr/string views подтвердили фактические arities Rambo2/Attack3, два indexed Rambo args, целый table arg1 в Attack, три положительных guard conjuncts и GetMoveDelta270(VAR,integer0,integer1). Линковки/Runtime/Session/публичного CFG или GAME query не было. V1 сохранён как непринятый тест: API был передан .gsc suffix вместо canonical module ID; исправлен только один литерал идентификатора, исходный GSC/constructor/profile неизменны.
+
+Независимо сохранён следующий source-only участок exposedcombat:193: шесть локальных numeric keys0..5 с шестью stand_shoot leaves, no table-root escape; индекс вычисляется как loop counter + сохранённое значение external field и один раз условно уменьшается на size. Это defined-value superset с возможным undefined/error, не доказанный index domain или числовая/native query совместимость. Свежая Windows x86 сборка ENGINE/GAME/CGAME/UI прошла:60 GAME objects,54/5/1 header contexts, normal exit0/zero stderr. Production src-tree0fe962e5eb7495f8727f177ddc42b0a228895658 не изменён.
+
+Новый приоритет по явному запросу пользователя от4 декабря: NGR-0003A — проверить CPU software OpenGL через существующий renderer/runtime configuration на VPS для визуальной проверки изображения и игровых событий. Сначала исследовать доступные driver/контекст/config варианты, затем выполнить изолированный проверяемый запуск. CPU-время GAME и software-render FPS измерять отдельно; client timing/prediction/camera/renderer source не входят в этот первоначальный runtime experiment. После него вернуться к сохранённому D3 exposedcombat six-leaf resource/index boundary.
+
+Приняты bounded stock-local source semantics и отдельные copied public Program syntax facts. Source-balanced if/while proof не выдаётся за public CFG/dominance API, а Program constructor/AST не доказывают link/runtime/native binding или original x86 VM. R238/COW не предполагается; исходный private table не раскрывается до целевого чтения. All16 originals unchanged; commercial GSC bytes остаются локально readonly/hash-only, без публикации даже в packed containers. ASan охватывает новый main и3 whole production GSC TU, не весь GAME DLL. Новых ENGINE запусков, GAME/Actor readiness, campaign/tick/speed acceptance и нового ZIP/server нет.
+
+Следующий конкретный шаг: Новый приоритет по явному запросу пользователя от4 декабря: NGR-0003A — проверить CPU software OpenGL через существующий renderer/runtime configuration на VPS для визуальной проверки изображения и игровых событий. Сначала исследовать доступные driver/контекст/config варианты, затем выполнить изолированный проверяемый запуск. CPU-время GAME и software-render FPS измерять отдельно; client timing/prediction/camera/renderer source не входят в этот первоначальный runtime experiment. После него вернуться к сохранённому D3 exposedcombat six-leaf resource/index boundary.
+
+[Доказательства и команды](evidence/iteration-0048/README.md).
+
+Production/Game/client interfaces untouched; новые изменения только в test tools/metadata/docs. Public flow APIs требуют linked Program и не дают general assignments/if jumps; исследовательский новый API не вводился. Native Program probe compile-only с canonical logical module ID при неизменном private original filename.gsc; original source не правится. Corner stock-local proof не является fullcampaign/runtime/Actor validation. Exposedcombat index uncertainty и actual integer-RNG startup frontier должны сохранять прежние ошибки/guards; дальнейший шестиклиповый DATA тест не выдаёт GAME authority.
 
 **Итог E0049 — bounded dynamic GetMoveDelta DATA coverage**
 

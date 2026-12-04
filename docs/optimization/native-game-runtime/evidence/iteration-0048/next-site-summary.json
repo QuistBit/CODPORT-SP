@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "experiment": "E0050",
+  "status": "passed",
+  "source_parent": "2a11dac747bd4c3f4e3f97b51b4f7ecbf9e76eed",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "production_changed": false,
+  "metadata": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0048\\exposedcombat-value-flow.json",
+    "bytes": 5320,
+    "sha256": "d5436200111eb0bc57f4793b8b35cf94d6d1638c2251f9d165b8445e65fe7f71"
+  },
+  "target": {
+    "module": "animscripts/exposedcombat.gsc",
+    "function": "trySideStep",
+    "line": 193,
+    "argc": 3,
+    "function_parameters": 0,
+    "first_argument": "private local table indexed by local index",
+    "phase_argument_classes": [
+      "literal_zero",
+      "literal_one"
+    ]
+  },
+  "local_table": {
+    "implicit_indexed_construction": true,
+    "exact_numeric_keys": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "assignments": [
+      {
+        "line": 178,
+        "key": 0,
+        "leaf": "stand_shoot_jump_left"
+      },
+      {
+        "line": 179,
+        "key": 1,
+        "leaf": "stand_shoot_jump_right"
+      },
+      {
+        "line": 180,
+        "key": 2,
+        "leaf": "stand_shoot_walk_left"
+      },
+      {
+        "line": 181,
+        "key": 3,
+        "leaf": "stand_shoot_walk_right"
+      },
+      {
+        "line": 182,
+        "key": 4,
+        "leaf": "stand_shoot_run_left"
+      },
+      {
+        "line": 183,
+        "key": 5,
+        "leaf": "stand_shoot_run_right"
+      }
+    ],
+    "other_root_aliases_stores_transfers": 0,
+    "other_table_writes": 0,
+    "source_defined_animation_values": [
+      "stand_shoot_jump_left",
+      "stand_shoot_jump_right",
+      "stand_shoot_walk_left",
+      "stand_shoot_walk_right",
+      "stand_shoot_run_left",
+      "stand_shoot_run_right"
+    ]
+  },
+  "index_boundary": {
+    "cached_field_snapshot_line": 185,
+    "source": "external object field copied into local cache; domain unknown",
+    "index_assignment_line": 189,
+    "source_operand_order": "loop counter plus cached local; no numeric commutativity/coercion inferred",
+    "conditional_wrap": {
+      "guard_line": 190,
+      "relation": "index >= local table size",
+      "body_line": 191,
+      "operation": "subtract table size once",
+      "is_repeated_modulo_or_full_normalization": false
+    },
+    "external_cache_reaching_definitions_proven": false,
+    "original_integer_or_float_coercion_proven": false,
+    "runtime_index_bounds_proven": false
+  },
+  "conclusion": {
+    "if_initialized_animation_value_selected_leaf_in": [
+      "stand_shoot_jump_left",
+      "stand_shoot_jump_right",
+      "stand_shoot_walk_left",
+      "stand_shoot_walk_right",
+      "stand_shoot_run_left",
+      "stand_shoot_run_right"
+    ],
+    "six_defined_values_plus_possible_undefined_or_error": "Safe source superset only; undefined/error paths are not asserted reachable or accepted.",
+    "successful_runtime_or_query_acceptance": false,
+    "complete_dynamic_argument_domain": false,
+    "global_exported_or_reflection_closure": false,
+    "resource_catalog_or_DATA_coverage_newly_accepted": false
+  },
+  "independent_review": {
+    "one_exact_original_member_scope_in_memory": true,
+    "six_assignments_no_root_transfers_confirmed": true,
+    "counter_plus_cache_and_single_wrap_confirmed": true,
+    "no_new_global_xref_or_census": true
+  },
+  "next_concrete_step": "Trace targeted reaching writers/initialization and type of the cached external field before proving normalized index coverage; retain six-value superset if cache remains unclosed.",
+  "native_component_execution": false,
+  "runtime_or_numeric_query_acceptance": false
+}

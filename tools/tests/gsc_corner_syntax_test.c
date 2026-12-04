@@ -1,0 +1,50 @@
+/* One original whole module, public compile-only syntax inspection. */
+#include "gsc_fixture.h"
+#include "gsc_corner_syntax_build.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+#include <stdarg.h>
+#include <string.h>
+
+static const char *stage="setup";
+static unsigned rows;
+static uint64_t hash_bytes(const void *p,size_t n){const unsigned char *b=p;uint64_t h=UINT64_C(14695981039346656037);size_t i;for(i=0;i<n;i++){h^=b[i];h*=UINT64_C(1099511628211);}return h;}
+static void check(int ok,const char *why){if(!ok){fprintf(stderr,"CS_CHECK stage=%s check=%s\n",stage,why);exit(1);}}
+void G_Printf(const char *format,...){(void)format;check(0,"unexpected standalone GAME console");}
+static int same_name(const char *a,const char *b){unsigned x,y;do{x=(unsigned char)*a++;y=(unsigned char)*b++;if(x>='A'&&x<='Z')x+=32;if(y>='A'&&y<='Z')y+=32;if(x!=y)return 0;}while(x);return 1;}
+static GscSyntaxExprInfo node(GscProgram *g,int expr){GscSyntaxExprInfo e;check(gsc_program_syntax_expr_get(g,expr,&e)&&e.expr==expr,"public copied expression");return e;}
+static GscLinkFunctionInfo function(GscProgram *g,const char *name){GscLinkFunctionInfo f,found;int n,hits=0;memset(&found,0,sizeof(found));for(n=0;n<gsc_program_link_function_count(g);n++){check(gsc_program_link_function_get(g,n,&f),"public copied function");if(!strcmp(f.module,"animscripts/corner")&&!strcmp(f.name,name)){found=f;hits++;}}check(hits==1,"unique expected public function");return found;}
+static GscStringLiteralInfo literal(GscProgram *g,const GscSyntaxExprInfo *e){GscStringLiteralInfo s;check(e->kind==GSC_SYNTAX_STRING&&e->string_literal>=0&&gsc_program_string_literal_get(g,e->string_literal,&s)&&s.owner_kind==GSC_STRING_OWNER_EXPR&&s.owner_index==e->expr&&!s.localized&&s.decode_status==GSC_STRING_FIXTURE_DECODED,"copied ordinary decoded key syntax");return s;}
+static int index_same(GscProgram *g,int left,int right){GscSyntaxExprInfo a=node(g,left),b=node(g,right),ab,bb,ak,bk;GscStringLiteralInfo x,y;if(a.kind!=GSC_SYNTAX_INDEX||b.kind!=GSC_SYNTAX_INDEX)return 0;ab=node(g,a.left_expr);bb=node(g,b.left_expr);ak=node(g,a.right_expr);bk=node(g,b.right_expr);if(ab.kind!=GSC_SYNTAX_VAR||bb.kind!=GSC_SYNTAX_VAR||strcmp(ab.name,bb.name)||ak.kind!=GSC_SYNTAX_STRING||bk.kind!=GSC_SYNTAX_STRING)return 0;x=literal(g,&ak);y=literal(g,&bk);return !strcmp(x.decoded,y.decoded);}
+typedef struct {GscLinkAuditSite rambo,attack,delta;int rambo_hits,attack_hits,delta_hits;} Sites;
+static int site(void *u,const GscLinkAuditSite *s){Sites *x=u;if(strcmp(s->source_module,"animscripts/corner"))return 1;
+ if(!strcmp(s->source_function,"CornerBehavior")&&s->line==39&&!strcmp(s->name,"CornerRambo")){x->rambo=*s;x->rambo_hits++;}
+ if(!strcmp(s->source_function,"CornerBehavior")&&s->line==43&&!strcmp(s->name,"CornerAttack")){x->attack=*s;x->attack_hits++;}
+ if(!strcmp(s->source_function,"CornerRambo")&&s->line==270&&same_name(s->name,"GetMoveDelta")){x->delta=*s;x->delta_hits++;}return 1;
+}
+static int conjuncts(GscProgram *g,int expr,int *out,int *count,int depth){GscSyntaxExprInfo e;if(depth>16||*count>=4)return 0;e=node(g,expr);if(e.kind==GSC_SYNTAX_BINARY&&e.operator_token==CS_AND_TOKEN)return conjuncts(g,e.left_expr,out,count,depth+1)&&conjuncts(g,e.right_expr,out,count,depth+1);out[(*count)++]=expr;return 1;}
+static int defined_arg(const GscSyntaxExprInfo *e){return e->argc==1&&(e->kind==GSC_SYNTAX_ISDEFINED||(e->kind==GSC_SYNTAX_NATIVE_CALL&&!e->module[0]&&same_name(e->name,"isdefined")))?e->args[0]:-1;}
+static void emit(unsigned n,int argc,int kind0,int kind1,int kind2,int binding,int issues,int key_line,int match,int conjunctions,int positive,int less,int unequal,int uncommitted){
+ static const char *const names[]={"whole_original_compile_owned_IR","public_function_and_audit_copies","Rambo39_indexed_arguments","Attack43_whole_table_relation","positive_guard37_AST_key_relation","GetMoveDelta270_argument_shape"};
+ printf("CS_CASE {\"schema\":1,\"case\":%u,\"name\":\"%s\",\"argc\":%d,\"kind0\":%d,\"kind1\":%d,\"kind2\":%d,\"binding\":%d,\"issues\":%d,\"key_line\":%d,\"same_table_or_key\":%s,\"conjuncts\":%d,\"positive_defined\":%d,\"less_than\":%d,\"not_equal\":%d,\"uncommitted\":%s}\n",rows++,names[n],argc,kind0,kind1,kind2,binding,issues,key_line,match?"true":"false",conjunctions,positive,less,unequal,uncommitted?"true":"false");
+}
+int main(int argc,char **argv){
+ FILE *f;long bytes;char *raw,error[512];GscProgram *g;GscLinkAuditSummary summary;Sites sites;GscLinkFunctionInfo behavior,rambo,attack;GscSyntaxExprInfo a,b,c,base,other,key,darg,guard;GscStringLiteralInfo ka,kb;GscExpressionCallInfo binding;int i,hits=0,guard_expr=-1,terms[4],count,j,pos,lt,ne,guard_arg=-1;
+ if(argc!=3||strcmp(argv[1],"run"))return 2;
+ printf("CS_SOURCE {\"schema\":1,\"build_id\":\"%s\",\"configuration\":\"%s\",\"pointer_bytes\":%u,\"current_only\":true,\"constructor\":\"gsc_program_create_with_modules\",\"original_whole_modules\":1,\"link_calls\":0,\"Runtime_or_Session_objects\":0,\"CFG_inspection\":false,\"original_payload_output\":false}\n",CS_BUILD_ID,CS_CONFIGURATION,(unsigned)sizeof(void*));
+ stage="input";f=fopen(argv[2],"rb");check(f!=NULL&&!fseek(f,0,SEEK_END),"open private original");bytes=ftell(f);check(bytes==16969&&!fseek(f,0,SEEK_SET),"exact private original size");raw=malloc((size_t)bytes+1);check(raw!=NULL&&fread(raw,1,(size_t)bytes,f)==(size_t)bytes&&!fclose(f),"exact private original read");check(memchr(raw,0,(size_t)bytes)==NULL,"original text has no embedded NUL");raw[bytes]=0;
+ stage="compile";g=gsc_program_create_with_modules();check(g!=NULL,"public Program constructor");if(!gsc_module_compile(g,"animscripts/corner",raw,error,sizeof(error))){fprintf(stderr,"CS_FAILURE stage=compile error_bytes=%u error_fnv64=%016llx\n",(unsigned)strlen(error),(unsigned long long)hash_bytes(error,strlen(error)));free(raw);gsc_program_free(g);return 1;}free(raw);raw=NULL;
+ check(gsc_program_syntax_expr_count(g)>0,"owned public IR after source release");emit(0,-1,-1,-1,-1,-1,0,-1,0,0,0,0,0,1);
+ stage="public_copies";memset(&sites,0,sizeof(sites));check(gsc_program_audit_links(g,"animscripts/corner",site,&sites,&summary,error,sizeof(error)),"read-only pre-link audit");check(summary.modules==1&&summary.functions==gsc_program_link_function_count(g)&&summary.expressions==gsc_program_syntax_expr_count(g)&&sites.rambo_hits==1&&sites.attack_hits==1&&sites.delta_hits==1,"whole module and three unique named public sites");behavior=function(g,"CornerBehavior");rambo=function(g,"CornerRambo");attack=function(g,"CornerAttack");check(behavior.argc==3&&rambo.argc==2&&attack.argc==3,"public function formal arities");emit(1,-1,-1,-1,-1,-1,0,-1,0,0,0,0,0,1);
+ stage="Rambo39";check(sites.rambo.site_kind==GSC_LINK_STATEMENT_CALL&&sites.rambo.binding==GSC_LINK_SCRIPT_LOCAL&&sites.rambo.issues==0&&sites.rambo.argc==2&&sites.rambo.expected_arity==2,"ordinary exact local Rambo syntax binding");a=node(g,sites.rambo.args[0]);b=node(g,sites.rambo.args[1]);check(a.kind==GSC_SYNTAX_INDEX&&b.kind==GSC_SYNTAX_INDEX,"two retained indexed args");base=node(g,a.left_expr);other=node(g,b.left_expr);check(base.kind==GSC_SYNTAX_VAR&&other.kind==GSC_SYNTAX_VAR&&!strcmp(base.name,other.name),"same containing table syntax");key=node(g,a.right_expr);ka=literal(g,&key);key=node(g,b.right_expr);kb=literal(g,&key);check(strcmp(ka.decoded,kb.decoded)!=0&&ka.line==39&&kb.line==39,"two distinct copied static keys at call");emit(2,2,a.kind,b.kind,-1,sites.rambo.binding,(int)sites.rambo.issues,ka.line,1,0,0,0,0,1);
+ stage="Attack43";check(sites.attack.site_kind==GSC_LINK_STATEMENT_CALL&&sites.attack.binding==GSC_LINK_SCRIPT_LOCAL&&sites.attack.issues==0&&sites.attack.argc==3&&sites.attack.expected_arity==3,"ordinary exact local Attack syntax binding");a=node(g,sites.attack.args[0]);b=node(g,sites.attack.args[1]);c=node(g,sites.attack.args[2]);check(a.kind==GSC_SYNTAX_VAR&&b.kind==GSC_SYNTAX_VAR&&c.kind==GSC_SYNTAX_STRING&&!strcmp(base.name,b.name),"whole table arg1 matches prior index base");emit(3,3,a.kind,b.kind,c.kind,sites.attack.binding,(int)sites.attack.issues,-1,1,0,0,0,0,1);
+ stage="guard_AST";
+ for(i=behavior.expr_start;i<behavior.expr_end;i++){guard=node(g,i);if(guard.kind!=GSC_SYNTAX_BINARY||guard.operator_token!=CS_AND_TOKEN)continue;count=0;if(!conjuncts(g,i,terms,&count,0)||count!=3)continue;pos=lt=ne=0;guard_arg=-1;
+  for(j=0;j<count;j++){darg=node(g,terms[j]);if(defined_arg(&darg)>=0&&index_same(g,defined_arg(&darg),sites.rambo.args[0])){GscSyntaxExprInfo ix=node(g,defined_arg(&darg));GscSyntaxExprInfo k=node(g,ix.right_expr);GscStringLiteralInfo l=literal(g,&k);if(l.line==37){pos++;guard_arg=defined_arg(&darg);}}if(darg.kind==GSC_SYNTAX_BINARY&&darg.operator_token=='<')lt++;if(darg.kind==GSC_SYNTAX_BINARY&&darg.operator_token==CS_NE_TOKEN)ne++;}
+  if(pos==1&&lt==1&&ne==1){hits++;guard_expr=i;}
+ }
+ check(hits==1&&guard_expr>=0,"one positive three-conjunct exact-key AST, without CFG claim");emit(4,1,GSC_SYNTAX_INDEX,-1,-1,-1,0,37,1,3,1,1,1,1);
+ stage="GetMoveDelta270";check(sites.delta.site_kind==GSC_LINK_EXPRESSION_CALL&&sites.delta.argc==3,"one original expression call argc3");a=node(g,sites.delta.args[0]);b=node(g,sites.delta.args[1]);c=node(g,sites.delta.args[2]);check(a.kind==GSC_SYNTAX_VAR&&b.kind==GSC_SYNTAX_NUMBER&&c.kind==GSC_SYNTAX_NUMBER&&b.integer&&c.integer&&b.number==0&&c.number==1,"retained variable and whole interval literal shapes");check(gsc_program_expression_call_get(g,sites.delta.expr,&binding)&&binding.target_kind==GSC_EXPR_TARGET_NONE&&!binding.committed,"unselected pre-link GetMoveDelta remains uncommitted");emit(5,3,a.kind,b.kind,c.kind,binding.target_kind,(int)binding.issues,-1,0,0,0,0,0,!binding.committed);
+ check(rows==6,"finite six groups");gsc_program_free(g);printf("CS_RESULT {\"schema\":1,\"status\":\"passed\",\"groups\":6,\"original_Program_compiles\":1,\"Program_objects\":1,\"link_calls\":0,\"Runtime_or_Session_objects\":0,\"public_AST_key_relation\":true,\"CFG_or_dominance_proof\":false,\"original_native_binding_acceptance\":false,\"GAME_or_Actor_authority\":false,\"production_speed_claim\":false}\n");return 0;
+}
