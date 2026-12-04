@@ -1,0 +1,96 @@
+{
+  "experiment": "E0051",
+  "status": "ACCEPTED_BOUNDED_SOFTWARE_GL_VISUAL_SMOKE",
+  "saved_utc": "2026-12-04T09:17:54.903362+00:00",
+  "source_parent": "08343d4acf5a83c37edcd74615cfeed7cc98ca49",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "computer_use_skill": "computer-use:computer-use",
+  "target": {
+    "process_id": 6816,
+    "creation_filetime": 134408488941953332,
+    "window_id": 6685566,
+    "title": "Call of Duty"
+  },
+  "observations_in_order": [
+    "First trial: original main menu and New Game difficulty dialog visibly rendered.",
+    "User assisted menu clicks; desktop and game cursors differed; automated mouse navigation not accepted.",
+    "First trial ended on owned 240 second deadline during map loading, not an observed driver crash.",
+    "Second trial: direct +spmap training loaded a real first-person 3D scene, posters, world geometry, actors, compass and health HUD.",
+    "Two selected-window captures show differing actor poses/positions and overlay tick values 13000 then 25800; world output progressed. Camera framing also changed; origin of input is not attributed.",
+    "Observed Alt+F4 did not yield a verified exit; supervisor then terminated only the owned child at the explicit user-requested stopping point.",
+    "Both owned children were reaped; all sixteen original archives and four runtime modules unchanged."
+  ],
+  "driver": {
+    "vendor": "Microsoft Corporation",
+    "renderer": "GDI Generic",
+    "version": "1.1.0",
+    "loaded_modules": {
+      "drivers": [
+        {
+          "path": "C:\\Windows\\SysWOW64\\opengl32.dll",
+          "bytes": 825344,
+          "sha256": "f20e91acf2fa883716d68797139ce62ecb1c37be55d7df2f1ed625d844b053b0",
+          "module": "opengl32.DLL"
+        },
+        {
+          "path": "C:\\Windows\\SysWOW64\\glu32.dll",
+          "bytes": 254976,
+          "sha256": "24ad133f9e67400775fa622377c4847bb0c0e9b91b60d7293fe03350ecf2800d",
+          "module": "GLU32.dll"
+        }
+      ]
+    }
+  },
+  "acceptance": {
+    "main_menu": true,
+    "real_3D_scene": true,
+    "progressing_world_output": true,
+    "automated_mouse_reliable": false,
+    "full_campaign": false,
+    "GAME_tick_performance": false,
+    "original_equivalence": false,
+    "headless_GAME": false,
+    "native_actor_readiness": false
+  },
+  "scope": "Environment/runtime configuration only. No source, renderer, client timing, prediction, camera, DObj, GSC or Pathfinder changes. sv_fps20 retained; no numerical timing equivalence claim.",
+  "cases": [
+    {
+      "case": "system-gdi",
+      "report": "menu-process-report.json",
+      "process": {
+        "exit_code": 1,
+        "owned_child_reaped": true,
+        "terminated": true,
+        "wall_seconds": 240.51247249997687,
+        "user_cpu_seconds": 172.71875,
+        "kernel_cpu_seconds": 8.90625,
+        "cpu_seconds": 181.625,
+        "peak_working_set_bytes": 424030208,
+        "peak_pagefile_bytes": 669044736
+      },
+      "termination_reason": "owned deadline"
+    },
+    {
+      "case": "system-gdi-map",
+      "report": "map-process-report.json",
+      "process": {
+        "exit_code": 1,
+        "owned_child_reaped": true,
+        "terminated": true,
+        "wall_seconds": 398.1606315000681,
+        "user_cpu_seconds": 363.09375,
+        "kernel_cpu_seconds": 11.859375,
+        "cpu_seconds": 374.953125,
+        "peak_working_set_bytes": 640393216,
+        "peak_pagefile_bytes": 876916736
+      },
+      "termination_reason": "owned supervisor request"
+    }
+  ],
+  "automation": {
+    "status": "PAUSED",
+    "interval_minutes_preserved": 30,
+    "reason": "Explicit user request: after functionality check pause for corrections."
+  },
+  "next_action": "Wait for user corrections. Do not start new experiments or resume schedule. D3 exposedcombat resource/index boundary retained as deferred work."
+}

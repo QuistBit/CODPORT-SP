@@ -2,6 +2,16 @@
 
 Цель работы — приблизить полную активную работу серверного тика к 2 мс с сохранением поведения оригинальной одиночной CoD. Шаг симуляции остаётся 50 мс, частота — 20 Гц. Работа ведётся в `optimization/native-game-runtime` от базы `be32540c857f6b099eade25f843065263eb19c6b` ветки `architecture/native-actor-runtime`. [Постоянные требования](native-game-runtime/AUTOMATION.md) · [Текущее состояние](native-game-runtime/STATE.md)
 
+**Итог E0051 — software OpenGL на VPS; работа приостановлена**
+
+`ACCEPTED_BOUNDED_SOFTWARE_GL_VISUAL_SMOKE`, итерация0049. Неизменённая свежая сборка E0050 загрузила через системный x86 `opengl32.dll` настоящий OpenGL1.1 / Microsoft GDI Generic: меню и 3D-сцену Training в окне640×480. Два наблюдения окна показали изменение поз/положений актёров и tick overlay13000→25800. Это визуальная проверка среды; она не подтверждает полноту кампании, нативную Actor readiness, численную эквивалентность или стоимость GAME тика. Управлению меню помог пользователь; desktop/game cursors различаются, автоматическое управление мышью пока ненадёжно.
+
+Первый процесс завершён собственным watchdog240с во время загрузки. Второй, с прямым `+spmap training`, завершён собственным supervisor после наблюдения сцены по просьбе пользователя остановиться. Оба процесса reaped; exit1 вызван нашим завершением, не установленным crash. Все16 оригинальных PK3 и4 runtime-модуля неизменны. CPU/wall включают startup, GAME и software renderer; A/B ускорения не измерялось. Производственный src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` не изменён; сборка повторно не требовалась. Сохранены точные module/driver hashes и параметры `+set`.
+
+**Автоматизация `codport-sp-game` PAUSED по прямому запросу пользователя.** Интервал30мин сохранён. Следующий шаг — дождаться корректив; новые прогоны и разработку не запускать. D3 exposedcombat six-leaf resource/index boundary сохранён отложенным. NGR-0003 headless и NGR-0603 полная игровая приёмка остаются открытыми.
+
+[Результаты и воспроизведение](native-game-runtime/evidence/iteration-0049/README.md).
+
 **Итог E0050 — corrected Corner table flow and original syntax**
 
 `ACCEPTED_STOCK_LOCAL_CORNER_FLOW_AND_ORIGINAL_SYNTAX`. Уточнён stock-local Corner reaching-value proof: while:17 заканчивается на29; CornerRambo:39 и CornerAttack:43 стоят после цикла. Прежнее предположение о возврате из Attack к Rambo в этом while снято. if:37 содержит положительный isdefined ровно того же table slot, который передаётся Rambo; четыре синхронных входных цепочки создают private local tables через14 implicit-index constructors. До target нет containing-root alias/store/escape; поздний Attack не влияет на прошлый вызов. Defined reaching set на этих stock-local путях — corner2rambo_left/right, без R238/COW или произвольного exported/reflected domain допущения.

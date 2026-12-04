@@ -6,20 +6,30 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `2a11dac747bd4c3f4e3f97b51b4f7ecbf9e76eed` |
-| Итерация | `0048`, E0050 Corner table flow and original syntax |
-| Этап | P0/P6, bounded stock-local guard/lifetime proof and actual whole-module syntax component |
-| Текущая подзадача | B4D3 IN_PROGRESS; Corner stock-local reaching set refined |
-| Сделано | Исправлен анализ control ranges, stock-local guard/lifetime набор уточнён; добавлен whole-original compile/public-AST probe и next-site source metadata. |
-| Незавершённое | Exposedcombat six-leaf resource/decoder/DATA qualification с unknown cached index; другие dynamic sites, arbitrary exported/reflected domain, original getter witness и live GAME/world/tick. |
+| Последний принятый коммит до итерации | `08343d4acf5a83c37edcd74615cfeed7cc98ca49` |
+| Итерация | `0049`, E0051 Software OpenGL visual smoke |
+| Этап | P0/P6, проверка software OpenGL; затем пауза по запросу пользователя |
+| Текущая подзадача | NGR-0003A DONE в пределах визуального smoke test; автоматизация PAUSED |
+| Сделано | GDI Generic/OpenGL1.1: меню и реальная 3D Training, два меняющихся кадра; сохранены параметры, driver/module hashes и финальные process reports. |
+| Незавершённое | Надёжное автоматическое управление мышью; полная игровая приёмка, headless GAME, исходные архитектурные задачи. D3 exposedcombat resource/index boundary отложен. |
 | Производственное состояние | Src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658`; Production src unchanged; новых API/layout/selectors/provider/world grants и изменений клиентских подсистем нет. |
-| Компиляция | Fresh Windows x86 ENGINE/GAME/CGAME/UI PASS;60 GAME objects54/5/1 contexts, normal wrapper exit0/zero stderr; empty production change set. Hash/config pins в build-summary.json. |
-| Тесты | V2 plain/ASan12 syntax groups,2 actual whole-original Program compiles/2 source-buffer releases,1 exactcomparison; source4TUs/Includes parent-equivalent. No link/Runtime/Session/CFG/GAME invocation. V1canonical-module-argument failure retained/excluded. |
-| Блокеры | Original ENGINE getter/publication/ambient witness для B4B2 остаётся внешним блокером actual startup; dynamic cached-index/domain и arbitrary callers явно UNKNOWN. Предполагаемый Corner Attack→while backedge не существует и больше не является блокером. |
-| Следующий шаг | Новый приоритет по явному запросу пользователя от4 декабря: NGR-0003A — проверить CPU software OpenGL через существующий renderer/runtime configuration на VPS для визуальной проверки изображения и игровых событий. Сначала исследовать доступные driver/контекст/config варианты, затем выполнить изолированный проверяемый запуск. CPU-время GAME и software-render FPS измерять отдельно; client timing/prediction/camera/renderer source не входят в этот первоначальный runtime experiment. После него вернуться к сохранённому D3 exposedcombat six-leaf resource/index boundary. |
-| Автоматизация | `codport-sp-game` ACTIVE, каждые 30 минут |
+| Компиляция | Использованы точные4 модуля свежей PASS сборки E0050, src-tree тот же. Копии runtime проверены до/после; повторной сборки для изменения только runtime config нет. |
+| Тесты | Меню и actual3D PASS визуально; output progression наблюдалась в двух кадрах. Два owned процесса reaped; originals16/runtime4 unchanged. Campaign/numerical/tick acceptance не проводилась. |
+| Блокеры | Desktop/game cursors расходятся; автоматическая мышь не принята. B4B2 getter/publication/ambient witness и D3 unknown cached-index/domain остаются прежними. До корректив дальнейшая работа остановлена пользователем. |
+| Следующий шаг | Дождаться корректив пользователя. Не возобновлять расписание и не начинать новые задачи самостоятельно. После явного возобновления учесть коррективы и продолжить сохранённое состояние. |
+| Автоматизация | `codport-sp-game` PAUSED по прямому запросу пользователя; интервал30мин сохранён |
 
 Актуальная вершина определяется Git. Последний принятый SHA относится к состоянию до этой итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Итог E0051 — software OpenGL на VPS; работа приостановлена**
+
+`ACCEPTED_BOUNDED_SOFTWARE_GL_VISUAL_SMOKE`, итерация0049. Неизменённая свежая сборка E0050 загрузила через системный x86 `opengl32.dll` настоящий OpenGL1.1 / Microsoft GDI Generic: меню и 3D-сцену Training в окне640×480. Два наблюдения окна показали изменение поз/положений актёров и tick overlay13000→25800. Это визуальная проверка среды; она не подтверждает полноту кампании, нативную Actor readiness, численную эквивалентность или стоимость GAME тика. Управлению меню помог пользователь; desktop/game cursors различаются, автоматическое управление мышью пока ненадёжно.
+
+Первый процесс завершён собственным watchdog240с во время загрузки. Второй, с прямым `+spmap training`, завершён собственным supervisor после наблюдения сцены по просьбе пользователя остановиться. Оба процесса reaped; exit1 вызван нашим завершением, не установленным crash. Все16 оригинальных PK3 и4 runtime-модуля неизменны. CPU/wall включают startup, GAME и software renderer; A/B ускорения не измерялось. Производственный src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` не изменён; сборка повторно не требовалась. Сохранены точные module/driver hashes и параметры `+set`.
+
+**Автоматизация `codport-sp-game` PAUSED по прямому запросу пользователя.** Интервал30мин сохранён. Следующий шаг — дождаться корректив; новые прогоны и разработку не запускать. D3 exposedcombat six-leaf resource/index boundary сохранён отложенным. NGR-0003 headless и NGR-0603 полная игровая приёмка остаются открытыми.
+
+[Результаты и воспроизведение](evidence/iteration-0049/README.md).
 
 **Итог E0050 — corrected Corner table flow and original syntax**
 

@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "experiment": "E0051",
+  "task": "NGR-0003A",
+  "source_parent": "08343d4acf5a83c37edcd74615cfeed7cc98ca49",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "hypothesis": "Existing Windows OpenGL path can initialize a CPU-rendered context on this RDP VPS and present an actual game window without renderer/client source changes.",
+  "first_control": "Existing system x86 opengl32, r_allowSoftwareGL1, window640x480, no map initially",
+  "acceptance": [
+    "Use isolated runtime/profile and exact current four-module build; original assets read-only/unchanged.",
+    "Record actual loaded driver DLL path/hash plus GL_VENDOR/RENDERER/VERSION; diagnostic requested driver text alone not accepted.",
+    "Observe actual selected game window through computer-use skill; verify visible rendered output/events where possible.",
+    "No renderer/client/prediction/camera/clock/source changes; retain50ms20Hz.",
+    "CPU-render FPS does not measure GAME CPU; no performance/equivalence claim from this smoke test.",
+    "If system GL insufficient, investigate primary-source Mesa/x86 software fallback and isolate dependency changes."
+  ],
+  "manual_UI_skill": "computer-use read with guidance/api/confirmations; no terminal/UI automation or security/auth changes",
+  "privacy": "Game/raw console/runtime files private/hash-only; no original commercial payloads published",
+  "native_jobs_at_plan": 0,
+  "utc": "2026-12-04T08:59:14.289683+00:00"
+}

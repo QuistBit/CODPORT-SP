@@ -1,5 +1,16 @@
 # Измерения нативной GAME
 
+**E0051 /0049 — учёт ресурсов software GL smoke, без A/B**
+
+То же Windows/KVM VPS без GPU,4 vCPU/8ГиБ; actual CPU renderer Microsoft GDI Generic/OpenGL1.1,640×480. Сборка E0050, source parent `08343d4acf5a83c37edcd74615cfeed7cc98ca49`, src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658`; точные4 binary hashes/config в [build-summary](evidence/iteration-0049/build-summary.json). Контроль/кандидат отсутствуют: два разных диагностических сценария, по одному запуску, не AB/BA.
+
+| Сценарий | Повторы | CPU, с | Wall, с | Peak working set, байт | Peak pagefile, байт | Функциональный результат |
+|---|---:|---:|---:|---:|---:|---|
+| Меню → загрузка через UI, deadline240с | 1 | 181.625 | 240.5124725 | 424030208 | 669044736 | Меню/диалог видимы; map loading прерван нашим deadline |
+| Прямой `+spmap training`, bound600с | 1 | 374.953125 | 398.1606315 | 640393216 | 876916736 | Реальная3D и изменяющийся output; остановлен нами после проверки |
+
+CPU — GetProcessTimes user+kernel прямого game process. Wall — весь owned процесс до wait; память — его peak counters. Все числа включают startup/loading, GAME и CPU renderer, поэтому не являются CPU-временем GAME, стоимостью актёра, FPS benchmark или приростом производительности. Ручная помощь и различная длительность дополнительно исключают сравнение строк. Вытеснение гипервизором не измерено. Изменение производительности не установлено. [Отчёты и команды](evidence/iteration-0049/README.md).
+
 ## Итерация 0001 — исходная компонентная серия
 
 Дата 2 декабря 2026 года. VPS Windows Server 2025, KVM, 4 логических CPU, 8 ГиБ RAM. Гостевая модель процессора сообщает Common KVM processor. Host CPU, частота и вытеснение гипервизором не определены. Python 3.15.2 x64 управляет MSVC 14.52.37025 x86, Windows SDK 10.0.26100.0.
