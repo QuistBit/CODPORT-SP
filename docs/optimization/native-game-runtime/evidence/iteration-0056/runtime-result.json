@@ -1,0 +1,294 @@
+{
+  "iteration": "0056",
+  "experiment": "E0058",
+  "parent": "2052fcdc24d9f3d55105cf6489ef866c43c01446",
+  "src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "decision": "ACCEPTED_OWN_WINDOW_INPUT_WITNESS_AND_SCAN_ZERO_DIAGNOSIS; SIMPLE_CENTER_CLICK_NOT_ACCEPTED",
+  "native_fixture": {
+    "source": {
+      "path": "tools\\automation\\native_desktop_fixture.cpp",
+      "bytes": 11772,
+      "sha256": "ac80e14a6684a6c2ef036b8ce08f936e286cfa3c7ec834a933881d5f33a10c9f"
+    },
+    "binary": {
+      "path": "build\\native-campaign-runtime\\e0058-fixture\\native_desktop_fixture.exe",
+      "bytes": 292352,
+      "sha256": "b9afaf2a5c1cd406d4768a03dd8306871dbb19f57731d8bf6da0912c23426e34"
+    },
+    "validation": "fixture-validation.json",
+    "input_limit": 128,
+    "scope": "own LButton/F8 only; no hooks/text/unknown-app capture"
+  },
+  "actual_input": {
+    "mouse_down": {
+      "t_us": 29370944,
+      "kind": 1,
+      "value": 0,
+      "x": 100,
+      "y": 150,
+      "wparam": 1,
+      "lparam_u32": 9830500,
+      "scan": 0,
+      "extended": 0,
+      "repeat_count": 0,
+      "previous_down": 0,
+      "released": 0,
+      "cursor_client_x": 100,
+      "cursor_client_y": 150,
+      "cursor_valid": true,
+      "async_mask": 1,
+      "queued_mask": 1,
+      "foreground": true,
+      "focused": true,
+      "active": true,
+      "state_sampled": true
+    },
+    "mouse_up": {
+      "t_us": 29419775,
+      "kind": 2,
+      "value": 0,
+      "x": 100,
+      "y": 150,
+      "wparam": 0,
+      "lparam_u32": 9830500,
+      "scan": 0,
+      "extended": 0,
+      "repeat_count": 0,
+      "previous_down": 0,
+      "released": 0,
+      "cursor_client_x": 100,
+      "cursor_client_y": 150,
+      "cursor_valid": true,
+      "async_mask": 0,
+      "queued_mask": 0,
+      "foreground": true,
+      "focused": true,
+      "active": true,
+      "state_sampled": true
+    },
+    "message_separation_us": 48831,
+    "F8_down": {
+      "t_us": 43469633,
+      "kind": 3,
+      "value": 0,
+      "x": -1,
+      "y": -1,
+      "wparam": 119,
+      "lparam_u32": 1,
+      "scan": 0,
+      "extended": 0,
+      "repeat_count": 1,
+      "previous_down": 0,
+      "released": 0,
+      "cursor_client_x": 100,
+      "cursor_client_y": 150,
+      "cursor_valid": true,
+      "async_mask": 2,
+      "queued_mask": 2,
+      "foreground": true,
+      "focused": true,
+      "active": true,
+      "state_sampled": true
+    },
+    "F8_up": {
+      "t_us": 43484441,
+      "kind": 4,
+      "value": 0,
+      "x": -1,
+      "y": -1,
+      "wparam": 119,
+      "lparam_u32": 3221225473,
+      "scan": 0,
+      "extended": 0,
+      "repeat_count": 1,
+      "previous_down": 1,
+      "released": 1,
+      "cursor_client_x": 100,
+      "cursor_client_y": 150,
+      "cursor_valid": true,
+      "async_mask": 0,
+      "queued_mask": 0,
+      "foreground": true,
+      "focused": true,
+      "active": true,
+      "state_sampled": true
+    },
+    "F8_message_separation_us": 14808,
+    "poll_transitions_observed": 0,
+    "poll_absence_does_not_prove_no_hold": true,
+    "AltF4_exit": 0,
+    "closed_elapsed_ms": 119875
+  },
+  "source_findings": {
+    "port_MapKey": "uses lParam bits16..23; all inspected layout table index0 values0; these F8 messages map to key0",
+    "no_menu_minimum_hold": "source finding, not measured retail fact",
+    "retail_internal_path": "UNKNOWN",
+    "alternate_CoD_frontend": "none found in current src; hypothesis not accepted",
+    "loaded_UI": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0058-port-menu-center-v2\\runtime\\uix86.dll",
+      "bytes": 318976,
+      "sha256": "5f3086e16ea0f8ce9372a0245938ade1e57ad79f55bda010e12ea448c8365b22",
+      "module": "uix86.dll"
+    }
+  },
+  "menu_trials": [
+    {
+      "case": "e0058-port-menu-center",
+      "raw_report": {
+        "path": "build\\native-campaign-runtime\\e0058-port-menu-center\\report.json",
+        "bytes": 32853,
+        "sha256": "f4289b6404077b6e22ad62e63c7b6487560f78eeb8ced14b28e15d0e849b36a8"
+      },
+      "owner": {
+        "pid": 1472,
+        "creation_filetime": 134408668648792812,
+        "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0058-port-menu-center\\runtime\\WolfSP.exe"
+      },
+      "process": {
+        "exit_code": 1,
+        "owned_child_reaped": true,
+        "terminated": true,
+        "wall_seconds": 90.42058139992878,
+        "user_cpu_seconds": 177.21875,
+        "kernel_cpu_seconds": 33.515625,
+        "cpu_seconds": 210.734375,
+        "peak_working_set_bytes": 161173504,
+        "peak_pagefile_bytes": 430530560
+      },
+      "GL_facts": [
+        "GL_VENDOR: Mesa",
+        "GL_RENDERER: llvmpipe (LLVM 23.1.6, 256 bits)",
+        "GL_VERSION: 4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)"
+      ],
+      "loaded_modules": {
+        "modules": [
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0058-port-menu-center\\runtime\\libgallium_wgl.dll",
+            "bytes": 52116480,
+            "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+            "module": "libgallium_wgl.dll"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0058-port-menu-center\\runtime\\opengl32.dll",
+            "bytes": 105472,
+            "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+            "module": "opengl32.dll"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0058-port-menu-center\\runtime\\uix86.dll",
+            "bytes": 318976,
+            "sha256": "5f3086e16ea0f8ce9372a0245938ade1e57ad79f55bda010e12ea448c8365b22",
+            "module": "uix86.dll"
+          }
+        ]
+      },
+      "source": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+      "all_pins_unchanged": true
+    },
+    {
+      "case": "e0058-port-menu-center-v2",
+      "raw_report": {
+        "path": "build\\native-campaign-runtime\\e0058-port-menu-center-v2\\report.json",
+        "bytes": 32934,
+        "sha256": "12faeaedb3c714997341d35ebae009544b3cf096e62e7cceac75e2fca3866439"
+      },
+      "owner": {
+        "pid": 16980,
+        "creation_filetime": 134408671242769989,
+        "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0058-port-menu-center-v2\\runtime\\WolfSP.exe"
+      },
+      "process": {
+        "exit_code": 1,
+        "owned_child_reaped": true,
+        "terminated": true,
+        "wall_seconds": 180.20340140000917,
+        "user_cpu_seconds": 356.140625,
+        "kernel_cpu_seconds": 62.140625,
+        "cpu_seconds": 418.28125,
+        "peak_working_set_bytes": 160948224,
+        "peak_pagefile_bytes": 430198784
+      },
+      "GL_facts": [
+        "GL_VENDOR: Mesa",
+        "GL_RENDERER: llvmpipe (LLVM 23.1.6, 256 bits)",
+        "GL_VERSION: 4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)"
+      ],
+      "loaded_modules": {
+        "modules": [
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0058-port-menu-center-v2\\runtime\\libgallium_wgl.dll",
+            "bytes": 52116480,
+            "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+            "module": "libgallium_wgl.dll"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0058-port-menu-center-v2\\runtime\\opengl32.dll",
+            "bytes": 105472,
+            "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+            "module": "opengl32.dll"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0058-port-menu-center-v2\\runtime\\uix86.dll",
+            "bytes": 318976,
+            "sha256": "5f3086e16ea0f8ce9372a0245938ade1e57ad79f55bda010e12ea448c8365b22",
+            "module": "uix86.dll"
+          }
+        ]
+      },
+      "source": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+      "all_pins_unchanged": true
+    }
+  ],
+  "mouse_center_trial": {
+    "first": "NOT_EVALUATED:90s watchdog expired before centeraction; stale window/foreground error, not game-input refusal",
+    "second": "Single coordinate321,259 action after actual menu/cursor capture; rendered pointer moved, no transition. SIMPLE_ADAPTER_NOT_ACCEPTED.",
+    "geometry": "port-geometry-before.json/after.json bind native HWND/PID/creation/image; outer656x519 versus WGC642x512; clientorigin8,31; cachedscreen center328,259 verified before/after",
+    "limits": "The actual screen/client point at button-down was not captured in engine. Snapshot pointer movement and post-action recenter do not establish focused menu/item or action dispatch."
+  },
+  "rdp_trials": [
+    {
+      "component_legacy_label": "E0057",
+      "source": {
+        "path": "build\\native-campaign-runtime\\e0058-loopback-001\\report.json",
+        "bytes": 1909,
+        "sha256": "7ea5327a1ca861945fb3cd2b7d22cae7a00a2f1b738842c0a65214d1aecbe7c1"
+      },
+      "process_exit": 0,
+      "wall_seconds": 180.7569724000059,
+      "client_sha256": "65f7f6ee00fd7bd2586d62ebef76c58a068512e705b10859a939269a68a8d904"
+    },
+    {
+      "component_legacy_label": "E0057",
+      "source": {
+        "path": "build\\native-campaign-runtime\\e0058-loopback-002\\report.json",
+        "bytes": 1908,
+        "sha256": "c5cb1d36b3dda8bcca35d0d9091345c7b46d7558d2e5c135f63b1482b4dda1fa"
+      },
+      "process_exit": 0,
+      "wall_seconds": 180.9568221999798,
+      "client_sha256": "65f7f6ee00fd7bd2586d62ebef76c58a068512e705b10859a939269a68a8d904"
+    },
+    {
+      "component_legacy_label": "E0057",
+      "source": {
+        "path": "build\\native-campaign-runtime\\e0058-loopback-003\\report.json",
+        "bytes": 1910,
+        "sha256": "4805e059e7551865ea9e15ab9cee959ce4bb1f91654fbac48236d2cf289308c2"
+      },
+      "process_exit": 0,
+      "wall_seconds": 180.49250749999192,
+      "client_sha256": "65f7f6ee00fd7bd2586d62ebef76c58a068512e705b10859a939269a68a8d904"
+    }
+  ],
+  "scope": {
+    "production_source_changed": false,
+    "production_build_repeated": false,
+    "original_GSC_changed": false,
+    "campaign_or_Training_accepted": false,
+    "game_input_replay_accepted": false,
+    "performance_claim": false,
+    "commercial_screenshots_published": false,
+    "secret_files_created": false
+  },
+  "next": "NCR-011: bind actual engine/UI input state before any new click: inspect available E0050 PDB/map symbols and existing developer diagnostics, then observe own live cls.keyCatchers, SE_KEY/K_MOUSE1, uiInfo.uiDC cursor/focused menu/item/action. Keep source unchanged if read-only symbols suffice; otherwise prepare a separately based client diagnostic worktree/patch, no automatic integration. Separately require scan-code-preserving test input, not a production VK workaround. Do not retry the rejected simple center-click or infer retail internals."
+}

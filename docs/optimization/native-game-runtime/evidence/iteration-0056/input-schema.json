@@ -1,0 +1,27 @@
+{
+  "input_schema": 1,
+  "event_limit": 128,
+  "time": "t_us is QPC-relative microseconds since startup; qpc_frequency is recorded",
+  "kinds": {
+    "1": "WM_LBUTTONDOWN",
+    "2": "WM_LBUTTONUP",
+    "3": "WM_KEYDOWN for F8 only",
+    "4": "WM_KEYUP for F8 only",
+    "5": "WM_SETFOCUS",
+    "6": "WM_KILLFOCUS",
+    "7": "WM_ACTIVATE",
+    "8": "Foreground-only poll baseline/transition"
+  },
+  "value": "kind7=WA_*; kind8=1 baseline,0 transition; other kinds0",
+  "masks": "async_mask and queued_mask: bit0 LButton,bit1 F8; other bits0",
+  "raw": "wparam and lparam_u32 only for kinds1..4; F8 scan,extended,repeat_count,previous_down,released extracted from actual lparam; other kinds0",
+  "coordinates": "x/y are signed client coordinates only for WM_LBUTTONDOWN/UP, otherwise-1; cursor_client_x/y are sampled own client coords only while foreground with cursor_valid flag",
+  "foreground_scope": "GetAsyncKeyState/GetKeyState only LButton/F8 and only while own foreground; state_sampled=false means mask fields not sampled, not proof both released",
+  "bounded": "input_events stores first128; input_total/input_counts count all scoped events; input_dropped records omitted count",
+  "timers": "Own transition polling16ms (only writes changed/baseline samples), redraw/deadline timer1000ms; finite20..600s",
+  "not_verified_here": [
+    "Actual Sky/RDP input delivery",
+    "GetAsyncKeyState equivalence to original or port input",
+    "Actual AltF4 delivery"
+  ]
+}

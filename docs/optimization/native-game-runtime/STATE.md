@@ -6,20 +6,34 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `ff61968d7a2cdc2373afe2d913ca559603ba9dd0` |
-| Итерация | `0055`, E0057 Accepted bounded local RDP desktop/audio/original menu |
-| Этап | P0 local-session functional path accepted; deterministic game input next |
-| Текущая подзадача | NCR-016B DONE boundedtrial; NCR-011 IN_PROGRESS; session bounds/keeper and raw BMP export remain |
-| Сделано | Local RDP activates same session2, actual Sky counter19/31 and original menu/Miles PASS; CABLE realPCM passes while active and later disconnected. Job guard8cases/SDK PASS; correct Winsock bootstrap; all sensitive inputs private. |
+| Последний принятый коммит до итерации | `2052fcdc24d9f3d55105cf6489ef866c43c01446` |
+| Итерация | `0056`, E0058 Input witness / scan-zero and live UI frontier |
+| Этап | P0 actual input boundary measured; live engine/UI dispatch remains |
+| Текущая подзадача | NCR-011 IN_PROGRESS; own-window WM facts accepted, simple center adapter not accepted |
+| Сделано | Ownfixture logs actual click/F8 masks/scans/QPC; scan0 incompatibility with port MapKey identified. Source path audit and actual UI DLL pin; center geometry measured, no menu transition. Finite ownprocess cleanup PASS. |
 | Незавершённое | Longer bounded local session/keeper, reliable input/checkpoints/fullTraining→us_intro; rawBMP export diagnostics optional. Campaign-launcher process-tree admission, headless/P1/P2/P9 and B4B2/D3 remain. |
 | Производственное состояние | Src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` unchanged; серверные оптимизации сохранены. Production client/renderer правки только отдельными branch/worktree; merge/rebase/force push запрещены. |
-| Компиляция | Production src unchanged/exactE0050fourmodules retained. Native neutral fixture, FreeRDP3.34.1 x64Release/MD candidate2 build+loader and SDK fixture PASS; no redundant GAME build. |
-| Тесты | Same-session binding/TCP/Sky changing frames/AltF4/realCABLE/retail menu/deadline/reap/input pins PASS. Eight OS/job/privacy tests PASS. One quick menu click no transition; raw BMP0 UNVERIFIED, no Training/campaign/input readiness. |
-| Блокеры | Reliable game button/key delivery; raw exporter has silent refusal/no BMP diagnostic; longer bounded client deadline/keeper not deployed. Remaining headless/B4B2/D3 unchanged. Persistent audio no longer blocked in tested profile. |
-| Следующий шаг | NCR-011: establish actual mouse-button/key delivery and duration on a fresh own neutral fixture with this accepted loopback transport; compare one bounded original/port menu command. Do not repeat blind quick clicks. Make session deadline configurable/bounded for longer game trials; retain job, active-user refusal and stdin-only secret flow. |
+| Компиляция | Production src unchanged/exactE0050fourmodules retained. Authored x64 fixture /W4 /O2 build0 warnings;7 lifecycle/refusal PASS. No redundant GAME build. |
+| Тесты | Actual own-window LButton1→0/48831us and F8scan0/14808us, identity/focus/cleanup PASS. First center trial expired beforeaction; second had no transition. Three localRDP clients/2portwatchdogs reaped; allresourcepins unchanged. |
+| Блокеры | Live engine/UI event/cursor/focus/action state unobserved; scan-preserving test input needed. RawBMP exporter and longer session bounds remain; headless/B4B2/D3 unchanged. |
+| Следующий шаг | NCR-011: bind actual engine/UI input state before any new click: inspect available E0050 PDB/map symbols and existing developer diagnostics, then observe own live cls.keyCatchers, SE_KEY/K_MOUSE1, uiInfo.uiDC cursor/focused menu/item/action. Keep source unchanged if read-only symbols suffice; otherwise prepare a separately based client diagnostic worktree/patch, no automatic integration. Separately require scan-code-preserving test input, not a production VK workaround. Do not retry the rejected simple center-click or infer retail internals. |
 | Автоматизация | `codport-sp-game` ACTIVE каждые30мин; текущий регламент P0–P9 сохранён |
 
 Актуальная вершина определяется Git. Последний принятый SHA относится к состоянию до этой итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Итог E0058 — фактические input receipts и граница scan code/UI**
+
+Итерация0056: расширен только авторский native_desktop_fixture.cpp — bounded128 numeric own-window LButton/F8 events, QPC, rawwParam/lParam/scan bits, focus/active и foreground-only16мсpoll. Native x64/W4/O2 без warnings,7 lifecycle/refusal checks PASS. Реальное окноPID17296/creation/session2/foreground/fullcoverage сопоставлено с Sky; произвольные клавиши/текст/глобальные hooks не собираются.
+
+Один Sky click дал настоящие WM_LBUTTONDOWN/UP, wParam1→0, client/cursor100,150, queued/async1→0, разница timestamps48831мкс. F8 далVK119 и реальные state2→0, ноscan0 на обоих сообщениях: lParam1/0xC0000001, разница14808мкс. Это интервалы доставки в fixture, не измерение физической задержки или всей игры. Poll не увидел промежуточный transition; это не доказывает отсутствие удержания. AltF4 закрыл fixture сexit0 при119875мс, до120сdeadline.
+
+Read-only port audit: MapKey используетscan изlParam иindex0 таблиц даётkey0; меню действует наkeydown, минимальный hold не установлен. Это конкретная несовместимость наблюдённого F8 с текущим переводчиком порта, не доказанная причина retail input и не основание менять production VK/Scan semantics. Мышь идёт отдельным message/position путём; была выдвинута условная zero-delta center гипотеза.
+
+Первый port center trial не оценён:90сwatchdog закрыл процесс до второго действия, stale-window error не считается игровым отказом. На свежем180спрогоне bound native geometry подтвердила cachedscreen center328,259, outer656x519/client640x480/origin8,31 противWGC642x512. Один Sky321,259 click переместил нарисованный pointer, перехода не было; простой center adapter не принят. Точка нажатия в engine, настоящий UIcursor/focus/action не наблюдались. Отдельный CoD input frontend вsrc не найден; actual loadeduix86.dll path/hash совпал с pin5f3086…, версия чужого UI не объясняет результат.
+
+Все3 bounded loopback clients exit0/jobclose/reap;2 port processes — собственныйwatchdog/reap, все original/runtime/Mesa pins unchanged. Src0fe unchanged, production DLL не пересобирались; compiled только fixture. Нет новых original запуска, Training/campaign/input readiness или speed claim. Source/UI consumer цепочка и actual WM facts приняты в ограниченном scope; minimum-hold/alternate-frontend объяснения не доказаны, простой centerclick отклонён. Далее — связать live SE_KEY/KEYCATCH_UI/uiInfo cursor/focus/action через symbols/существующую диагностику; при необходимости отдельный client diagnostic patch/worktree, без merge. Не повторять clicks без этой границы.
+
+[Доказательства и команды](evidence/iteration-0056/README.md).
 
 **Итог E0057 — автономный локальный RDP, настоящий VB-CABLE и меню оригинала**
 

@@ -1,5 +1,11 @@
 # Измерения нативной GAME
 
+**E0058 /0056 — input/event diagnostics, no speed experiment**
+
+Same WindowsServer2025/KVM4vCPU/~8GiB/noGPU/src0fe. One own-window click: WM receipt separation48.831ms; one F8:14.808ms withscan0. QPC-relative WindowProc times include dispatch/scheduling, not physical input latency or minimum game hold. No repeated distribution/AB/BA claim.
+
+Two same-source port menu runs, different deadlines:90.4205814s wall/210.734375s CPU (177.21875user/33.515625kernel), peakWS161173504B/pagefile430530560B;180.2034014s wall/418.28125s CPU (356.140625user/62.140625kernel), peakWS160948224B/pagefile430198784B. All own deadline/reap/pins PASS. The first center action was missed by deadline; second no transition. These are whole software-rendered menu workloads, not comparable performance candidates/GAME tick metrics. [Receipt](evidence/iteration-0056/runtime-result.json).
+
 **E0057 /0055 — functional local RDP, no speed comparison**
 
 WindowsServer2025/x64/KVM4vCPU/~8GiB/noGPU. FreeRDP3.34.1 x64/MD, candidate2 SHA65f7f6ee00fd7bd2586d62ebef76c58a068512e705b10859a939269a68a8d904, OpenSSL3.6.4, serveraudio/1280x720/32bpp/softwareGDI; genuine source decoding retained, RDP GFX/RFX/NSC off for lossless neutral markers (no CoD GL change). One failed pre-network candidate1 and one successful181.6395836s localRDP connection; not AB/BA or comparable workloads.

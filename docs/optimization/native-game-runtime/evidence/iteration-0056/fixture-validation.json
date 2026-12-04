@@ -1,0 +1,237 @@
+{
+  "experiment": "E0058",
+  "passed": true,
+  "no_rdp_or_input_synthesis": true,
+  "supervisor_session_before": {
+    "session_id": 2,
+    "connect_state": 4
+  },
+  "cases": [
+    {
+      "case": "too-short",
+      "exit_code": 2,
+      "passed": true
+    },
+    {
+      "case": "too-long",
+      "exit_code": 2,
+      "passed": true
+    },
+    {
+      "case": "not-a-number",
+      "exit_code": 2,
+      "passed": true
+    },
+    {
+      "case": "relative-output",
+      "exit_code": 2,
+      "passed": true
+    },
+    {
+      "case": "missing-parent",
+      "exit_code": 2,
+      "passed": true
+    },
+    {
+      "case": "existing-output",
+      "exit_code": 2,
+      "passed": true
+    },
+    {
+      "case": "natural-20s-lifecycle",
+      "passed": true,
+      "exit_code": 0,
+      "wall_seconds": 20.164797500008717,
+      "job": {
+        "in_any_job_before": true,
+        "in_owned_job": true,
+        "assignment_api": "AssignProcessToJobObject(Popen retained handle)",
+        "membership_api": "IsProcessInJob(actual process, exact owned job)"
+      },
+      "initial": {
+        "fixture": "E0057-neutral-desktop",
+        "pid": 14580,
+        "creation_filetime": "134408663167669365",
+        "session_id": 2,
+        "counter": 0,
+        "elapsed_ms": 47,
+        "foreground": false,
+        "maximized": false,
+        "full_coverage": true,
+        "width": 1024,
+        "height": 600,
+        "status": "running",
+        "input_schema": 1,
+        "focused": true,
+        "active": true,
+        "qpc_frequency": 10000000,
+        "input_total": 2,
+        "input_dropped": 0,
+        "input_counts": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0
+        ],
+        "input_events": [
+          {
+            "t_us": 14041,
+            "kind": 7,
+            "value": 1,
+            "x": -1,
+            "y": -1,
+            "wparam": 0,
+            "lparam_u32": 0,
+            "scan": 0,
+            "extended": 0,
+            "repeat_count": 0,
+            "previous_down": 0,
+            "released": 0,
+            "cursor_client_x": -1,
+            "cursor_client_y": -1,
+            "cursor_valid": false,
+            "async_mask": 0,
+            "queued_mask": 0,
+            "foreground": false,
+            "focused": false,
+            "active": true,
+            "state_sampled": false
+          },
+          {
+            "t_us": 38341,
+            "kind": 5,
+            "value": 0,
+            "x": -1,
+            "y": -1,
+            "wparam": 0,
+            "lparam_u32": 0,
+            "scan": 0,
+            "extended": 0,
+            "repeat_count": 0,
+            "previous_down": 0,
+            "released": 0,
+            "cursor_client_x": -1,
+            "cursor_client_y": -1,
+            "cursor_valid": false,
+            "async_mask": 0,
+            "queued_mask": 0,
+            "foreground": false,
+            "focused": true,
+            "active": true,
+            "state_sampled": false
+          }
+        ]
+      },
+      "final": {
+        "fixture": "E0057-neutral-desktop",
+        "pid": 14580,
+        "creation_filetime": "134408663167669365",
+        "session_id": 2,
+        "counter": 20,
+        "elapsed_ms": 20078,
+        "foreground": false,
+        "maximized": false,
+        "full_coverage": true,
+        "width": 1024,
+        "height": 600,
+        "status": "closed",
+        "input_schema": 1,
+        "focused": false,
+        "active": false,
+        "qpc_frequency": 10000000,
+        "input_total": 2,
+        "input_dropped": 0,
+        "input_counts": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0
+        ],
+        "input_events": [
+          {
+            "t_us": 14041,
+            "kind": 7,
+            "value": 1,
+            "x": -1,
+            "y": -1,
+            "wparam": 0,
+            "lparam_u32": 0,
+            "scan": 0,
+            "extended": 0,
+            "repeat_count": 0,
+            "previous_down": 0,
+            "released": 0,
+            "cursor_client_x": -1,
+            "cursor_client_y": -1,
+            "cursor_valid": false,
+            "async_mask": 0,
+            "queued_mask": 0,
+            "foreground": false,
+            "focused": false,
+            "active": true,
+            "state_sampled": false
+          },
+          {
+            "t_us": 38341,
+            "kind": 5,
+            "value": 0,
+            "x": -1,
+            "y": -1,
+            "wparam": 0,
+            "lparam_u32": 0,
+            "scan": 0,
+            "extended": 0,
+            "repeat_count": 0,
+            "previous_down": 0,
+            "released": 0,
+            "cursor_client_x": -1,
+            "cursor_client_y": -1,
+            "cursor_valid": false,
+            "async_mask": 0,
+            "queued_mask": 0,
+            "foreground": false,
+            "focused": true,
+            "active": true,
+            "state_sampled": false
+          }
+        ]
+      },
+      "creation_matches_retained_handle": true
+    }
+  ],
+  "source_sha256": "ac80e14a6684a6c2ef036b8ce08f936e286cfa3c7ec834a933881d5f33a10c9f",
+  "exe_path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0058-fixture\\native_desktop_fixture.exe",
+  "exe_sha256": "b9afaf2a5c1cd406d4768a03dd8306871dbb19f57731d8bf6da0912c23426e34",
+  "limitations": [
+    "Only natural lifecycle/refusals/schema checked here; actual mouse/F8 delivery and AltF4 require separate real input trial.",
+    "Foreground-only GetAsyncKeyState/GetKeyState diagnostics are restricted to own LButton/F8; no arbitrary key/text capture."
+  ],
+  "build": {
+    "architecture": "x64",
+    "pe_machine": 34404,
+    "options": [
+      "/std:c++17",
+      "/EHsc",
+      "/W4",
+      "/O2",
+      "/DUNICODE",
+      "/D_UNICODE"
+    ],
+    "build_script_sha256": "d3b8e2810ae19e228688627a0991d19886b7935198ee7b312b5d693db76f2d56",
+    "final_build_log_sha256": "8c915bbf7663dad6dea035a66a769480634753cc5712ff1f0605873f177123c9",
+    "warnings": 0
+  },
+  "superseded_private_probe": {
+    "directory": "validation-run-01",
+    "reason": "Private metadata reader did not retry transient PermissionError during atomic replacement; finally closed owned job/reaped process. Source/exe unchanged; retry reader fixed only.",
+    "accepted_lifecycle": false
+  }
+}

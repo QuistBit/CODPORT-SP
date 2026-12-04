@@ -1,5 +1,19 @@
 # Нативный серверный runtime GAME
 
+**Итог E0058 — фактические input receipts и граница scan code/UI**
+
+Итерация0056: расширен только авторский native_desktop_fixture.cpp — bounded128 numeric own-window LButton/F8 events, QPC, rawwParam/lParam/scan bits, focus/active и foreground-only16мсpoll. Native x64/W4/O2 без warnings,7 lifecycle/refusal checks PASS. Реальное окноPID17296/creation/session2/foreground/fullcoverage сопоставлено с Sky; произвольные клавиши/текст/глобальные hooks не собираются.
+
+Один Sky click дал настоящие WM_LBUTTONDOWN/UP, wParam1→0, client/cursor100,150, queued/async1→0, разница timestamps48831мкс. F8 далVK119 и реальные state2→0, ноscan0 на обоих сообщениях: lParam1/0xC0000001, разница14808мкс. Это интервалы доставки в fixture, не измерение физической задержки или всей игры. Poll не увидел промежуточный transition; это не доказывает отсутствие удержания. AltF4 закрыл fixture сexit0 при119875мс, до120сdeadline.
+
+Read-only port audit: MapKey используетscan изlParam иindex0 таблиц даётkey0; меню действует наkeydown, минимальный hold не установлен. Это конкретная несовместимость наблюдённого F8 с текущим переводчиком порта, не доказанная причина retail input и не основание менять production VK/Scan semantics. Мышь идёт отдельным message/position путём; была выдвинута условная zero-delta center гипотеза.
+
+Первый port center trial не оценён:90сwatchdog закрыл процесс до второго действия, stale-window error не считается игровым отказом. На свежем180спрогоне bound native geometry подтвердила cachedscreen center328,259, outer656x519/client640x480/origin8,31 противWGC642x512. Один Sky321,259 click переместил нарисованный pointer, перехода не было; простой center adapter не принят. Точка нажатия в engine, настоящий UIcursor/focus/action не наблюдались. Отдельный CoD input frontend вsrc не найден; actual loadeduix86.dll path/hash совпал с pin5f3086…, версия чужого UI не объясняет результат.
+
+Все3 bounded loopback clients exit0/jobclose/reap;2 port processes — собственныйwatchdog/reap, все original/runtime/Mesa pins unchanged. Src0fe unchanged, production DLL не пересобирались; compiled только fixture. Нет новых original запуска, Training/campaign/input readiness или speed claim. Source/UI consumer цепочка и actual WM facts приняты в ограниченном scope; minimum-hold/alternate-frontend объяснения не доказаны, простой centerclick отклонён. Далее — связать live SE_KEY/KEYCATCH_UI/uiInfo cursor/focus/action через symbols/существующую диагностику; при необходимости отдельный client diagnostic patch/worktree, без merge. Не повторять clicks без этой границы.
+
+[Доказательства и команды](native-game-runtime/evidence/iteration-0056/README.md).
+
 **Итог E0057 — автономный локальный RDP, настоящий VB-CABLE и меню оригинала**
 
 Итерация0055: собран настоящий headless FreeRDP3.34.1 x64/Release/MD с приватными OpenSSL3.6.4 и zlib1.3.2. Первый клиент отказал до сети0x20005: у Windows Sample отсутствовал WSAStartup. Причина подтверждена upstream Windows init и отдельным native probe10093→startup2.2→resolve0→cleanup0→10093. Кандидат2 исправляет только этот bootstrap/cleanup; учётные данные не менялись. Подготовительные MAX_PATH/camera/CRT/mtime-rebuild ошибки сохранены в provenance, не скрыты как успешные прогоны.

@@ -12,6 +12,49 @@ static unsigned duration = 180, counter = 0;
 static DWORD session = 0;
 static ULONGLONG creation = 0;
 static std::filesystem::path output;
+static LARGE_INTEGER qpcStart{}, qpcFrequency{};
+struct InputSample {
+    ULONGLONG us;
+    unsigned kind, value, asyncMask, queuedMask;
+    int x, y, cursorX, cursorY;
+    ULONG_PTR wparam;
+    DWORD lparam;
+    bool foreground, focused, active, sampled, cursorValid;
+};
+static InputSample input[128]{};
+static unsigned inputSize = 0, inputTotal = 0, inputCounts[9]{};
+static bool pollKnown = false;
+static unsigned pollAsync = 0, pollQueued = 0;
+
+static InputSample SampleInput(HWND window, unsigned kind, int x = -1, int y = -1,
+    unsigned value = 0, WPARAM w = 0, LPARAM l = 0) {
+    LARGE_INTEGER now{};
+    QueryPerformanceCounter(&now);
+    bool foreground = GetForegroundWindow() == window;
+    InputSample sample{ static_cast<ULONGLONG>((now.QuadPart - qpcStart.QuadPart) * 1000000 / qpcFrequency.QuadPart),
+        kind, value, 0, 0, x, y, -1, -1, kind <= 4 ? w : 0,
+        kind <= 4 ? static_cast<DWORD>(l) : 0, foreground, GetFocus() == window,
+        GetActiveWindow() == window, foreground, false };
+    if (foreground) {
+        sample.asyncMask = ((GetAsyncKeyState(VK_LBUTTON) & 0x8000) ? 1u : 0u)
+            | ((GetAsyncKeyState(VK_F8) & 0x8000) ? 2u : 0u);
+        sample.queuedMask = ((GetKeyState(VK_LBUTTON) & 0x8000) ? 1u : 0u)
+            | ((GetKeyState(VK_F8) & 0x8000) ? 2u : 0u);
+        POINT cursor{};
+        if (GetCursorPos(&cursor) && ScreenToClient(window, &cursor)) {
+            sample.cursorX = cursor.x;
+            sample.cursorY = cursor.y;
+            sample.cursorValid = true;
+        }
+    }
+    return sample;
+}
+
+static void StoreInput(const InputSample& sample) {
+    ++inputTotal;
+    ++inputCounts[sample.kind];
+    if (inputSize < 128) input[inputSize++] = sample;
+}
 
 static void Record(const char* status, HWND window) {
     RECT area{};
@@ -32,12 +75,48 @@ static void Record(const char* status, HWND window) {
          << ",\"maximized\":" << (IsZoomed(window) ? "true" : "false")
          << ",\"full_coverage\":" << (full ? "true" : "false")
          << ",\"width\":" << area.right << ",\"height\":" << area.bottom
-         << ",\"status\":\"" << status << "\"}\n";
+         << ",\"status\":\"" << status << "\",\"input_schema\":1"
+         << ",\"focused\":" << (GetFocus() == window ? "true" : "false")
+         << ",\"active\":" << (GetActiveWindow() == window ? "true" : "false")
+         << ",\"qpc_frequency\":" << qpcFrequency.QuadPart
+         << ",\"input_total\":" << inputTotal << ",\"input_dropped\":" << (inputTotal - inputSize)
+         << ",\"input_counts\":[";
+    for (unsigned i = 1; i < 9; ++i) file << (i == 1 ? "" : ",") << inputCounts[i];
+    file << "],\"input_events\":[";
+    for (unsigned i = 0; i < inputSize; ++i) {
+        const auto& s = input[i];
+        file << (i ? "," : "") << "{\"t_us\":" << s.us << ",\"kind\":" << s.kind
+             << ",\"value\":" << s.value << ",\"x\":" << s.x << ",\"y\":" << s.y
+             << ",\"wparam\":" << s.wparam << ",\"lparam_u32\":" << s.lparam
+             << ",\"scan\":" << (s.kind == 3 || s.kind == 4 ? (s.lparam >> 16) & 255u : 0)
+             << ",\"extended\":" << (s.kind == 3 || s.kind == 4 ? (s.lparam >> 24) & 1u : 0)
+             << ",\"repeat_count\":" << (s.kind == 3 || s.kind == 4 ? s.lparam & 65535u : 0)
+             << ",\"previous_down\":" << (s.kind == 3 || s.kind == 4 ? (s.lparam >> 30) & 1u : 0)
+             << ",\"released\":" << (s.kind == 3 || s.kind == 4 ? (s.lparam >> 31) & 1u : 0)
+             << ",\"cursor_client_x\":" << s.cursorX << ",\"cursor_client_y\":" << s.cursorY
+             << ",\"cursor_valid\":" << (s.cursorValid ? "true" : "false")
+             << ",\"async_mask\":" << s.asyncMask << ",\"queued_mask\":" << s.queuedMask
+             << ",\"foreground\":" << (s.foreground ? "true" : "false")
+             << ",\"focused\":" << (s.focused ? "true" : "false")
+             << ",\"active\":" << (s.active ? "true" : "false")
+             << ",\"state_sampled\":" << (s.sampled ? "true" : "false") << "}";
+    }
+    file << "]}\n";
     file.close();
     if (file) MoveFileExW(temporary.c_str(), output.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
 }
 
 static LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM w, LPARAM l) {
+    // Numeric events from this window only. Other keys/text are never recorded.
+    unsigned kind = message == WM_LBUTTONDOWN ? 1u : message == WM_LBUTTONUP ? 2u
+        : message == WM_KEYDOWN && w == VK_F8 ? 3u : message == WM_KEYUP && w == VK_F8 ? 4u
+        : message == WM_SETFOCUS ? 5u : message == WM_KILLFOCUS ? 6u : message == WM_ACTIVATE ? 7u : 0u;
+    if (kind) {
+        StoreInput(SampleInput(hwnd, kind, kind <= 2 ? static_cast<short>(LOWORD(l)) : -1,
+            kind <= 2 ? static_cast<short>(HIWORD(l)) : -1, kind == 7 ? LOWORD(w) : 0, w, l));
+        Record("running", hwnd);
+        if (kind <= 4) return 0;
+    }
     if (message == WM_DISPLAYCHANGE) {
         SetWindowPos(hwnd, HWND_TOPMOST, GetSystemMetrics(SM_XVIRTUALSCREEN),
             GetSystemMetrics(SM_YVIRTUALSCREEN), GetSystemMetrics(SM_CXVIRTUALSCREEN),
@@ -45,6 +124,19 @@ static LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM w, LPARAM l) 
         return 0;
     }
     if (message == WM_TIMER) {
+        if (w == 2) {
+            if (GetForegroundWindow() != hwnd) { pollKnown = false; return 0; }
+            auto sample = SampleInput(hwnd, 8, -1, -1, pollKnown ? 0u : 1u);
+            if (!pollKnown || sample.asyncMask != pollAsync || sample.queuedMask != pollQueued) {
+                StoreInput(sample);
+                Record("running", hwnd);
+            }
+            pollAsync = sample.asyncMask;
+            pollQueued = sample.queuedMask;
+            pollKnown = true;
+            return 0;
+        }
+        if (w != 1) return 0;
         ++counter;
         Record("running", hwnd);
         InvalidateRect(hwnd, nullptr, FALSE);
@@ -82,7 +174,7 @@ static LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM w, LPARAM l) 
         std::wstring line = L"Session " + std::to_wstring(session) + L"  PID "
             + std::to_wstring(GetCurrentProcessId()) + L"  Counter " + std::to_wstring(counter);
         TextOutW(dc, 20, 55, line.c_str(), static_cast<int>(line.size()));
-        std::wstring note = L"Authored neutral window; no game resources or input recording.";
+        std::wstring note = L"Only own LButton/F8 state; no arbitrary keys, text or game resources.";
         TextOutW(dc, 20, 235, note.c_str(), static_cast<int>(note.size()));
         EndPaint(hwnd, &paint);
         return 0;
@@ -90,6 +182,7 @@ static LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM w, LPARAM l) 
     if (message == WM_CLOSE) { DestroyWindow(hwnd); return 0; }
     if (message == WM_DESTROY) {
         KillTimer(hwnd, 1);
+        KillTimer(hwnd, 2);
         Record("closed", hwnd);
         PostQuitMessage(0);
         return 0;
@@ -123,6 +216,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
     FILETIME born{}, ended{}, kernel{}, user{};
     if (!GetProcessTimes(GetCurrentProcess(), &born, &ended, &kernel, &user)) return 4;
     creation = (static_cast<ULONGLONG>(born.dwHighDateTime) << 32) | born.dwLowDateTime;
+    if (!QueryPerformanceFrequency(&qpcFrequency) || !QueryPerformanceCounter(&qpcStart)) return 4;
     started = GetTickCount64();
     WNDCLASSW cls{};
     cls.lpfnWndProc = WindowProc;
@@ -140,6 +234,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
     ShowWindow(window, SW_SHOWNORMAL);
     SetForegroundWindow(window);
     if (!SetTimer(window, 1, 1000, nullptr)) { DestroyWindow(window); return 7; }
+    if (!SetTimer(window, 2, 16, nullptr)) { DestroyWindow(window); return 7; }
     Record("running", window);
     MSG message{};
     int code;
