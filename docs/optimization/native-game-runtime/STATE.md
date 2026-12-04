@@ -6,20 +6,38 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `36b87b1aae11124c17909a903f05f91da68b670b` |
-| Итерация | `0043`, E0045 real GAME declaration intake |
-| Этап | P0/P6, transient GAME VFS → owned Session metadata |
-| Текущая подзадача | B4D2B2A DONE bounded; B4D2B и весь B4D2 IN_PROGRESS, D3 TODO |
-| Сделано | Пять GAME-private paths: canonical name parser, captured setting, bounded VFS intake и early metadata selection |
-| Незавершённое | Automatic required-tree closure, Actor construct/start, восемь dynamic domains, decoder и полный GAME lifecycle |
-| Производственное состояние | Src-tree `abbb8e29e5068750709237c68cd8a3c802407233`; explicit declaration intake, default-empty setting |
-| Компиляция | Свежие module/source/object результаты ниже; fresh ENGINE compile-only, actual transport E0029 |
-| Тесты | Actual namespace proof и регрессии ниже; metadata admission не равно успешной delta/Actor startup |
-| Блокеры | Следующие actual preflight/provider refusals зафиксированы в результатах; оригинальный getter/ambient FP и полный startup требуют отдельных доказательств |
-| Следующий шаг | D2B2: отдельно допустить уже существующий isAI/ActorPresence provider в genuine early profile, сохранив allocation/serial/foreign-owner/currentness и не включая turret/root-map bundles. Реальный следующий preflight barrier: isAI, строка96, модуль неизвестен. Затем automatic required-tree closure и настоящий Actor construct/start; D3: восемь dynamic GetMoveDelta domains и decoder coverage. |
+| Последний принятый коммит до итерации | `3ddb2df3dcd7a2c5fac1ce29fc03b22b4e5276a8` |
+| Итерация | `0044`, E0046 independent R191 actor-presence admission |
+| Этап | P0/P6, existing isAI provider без unrelated turret/root-map admission |
+| Текущая подзадача | B4D2B2B DONE bounded; B4D2B и весь B4D2 IN_PROGRESS, D3 TODO |
+| Сделано | Четыре private GAME paths: host-only Session selector и genuine early actor-prefix binding |
+| Незавершённое | Дальнейший actual native/provider closure, Actor construct/start, required-tree discovery, восемь dynamic domains и полный GAME lifecycle |
+| Производственное состояние | Src-tree `9c755f36d6928ba65c0c220f528a4896499c838d`; существующий provider storage, без новых state/certificate/cvar |
+| Компиляция | Fresh four-module manifest PASS; wrapper Git-warning false failure квалифицирован accounting readback |
+| Тесты | Finite component/actual ENGINE/regression результаты ниже; native GAME presence execution отдельно от syntax admission |
+| Блокеры | Следующие реальные preflight/provider границы сохраняются в receipts; original getter/ambient FP и full startup остаются отдельными задачами |
+| Следующий шаг | NGR-0117B4D2B2C: подключить существующий general model-part Session selector и GAME clock/resource facade к настоящему early Actor-prefix пути, сохранив прежние ветки и проверки ready-map/time/resource/scene. Следующая фактическая preflight-граница — GetPartName, строка 479, модуль неизвестен. Новый VM API или изменение renderer/DObj для синтаксического допуска не требуется. Отдельно проверить вызов в RUNNING и INIT/Actor construction, а также реальную поддержку ABI74 ресурсного getter в ENGINE. Далее продолжать Actor lifecycle, required-tree closure и dynamic8 с отдельными доказательствами. |
 | Автоматизация | `codport-sp-game` ACTIVE после явного возобновления пользователем, API подтверждён, период 30 минут |
 
 Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Итог E0046 — narrow R191 actor-presence admission**
+
+`ACCEPTED_INDEPENDENT_R191_ACTOR_PRESENCE_ADMISSION_BOUNDED`. Новый private `gsc_session_select_actor_presence` копирует existing R191 read/current host на EMPTY Session при уже выбранных entities/state/names/scalar-switch/results. Он не включает эти prerequisites, namespace, turret или root-map. GAME отдельно выбирает provider после genuine early mode 43 Actor-prefix plan; это не зависит от declaration tree names. Legacy R233/map selectors, transport wrappers, VM и actual GAME read/current остались byte-unchanged. [Source review](evidence/iteration-0044/source-review.json).
+
+Свежая V2-матрица isAI прошла 136 групп:24 контрольных и 112 кандидата, legacy/stack и plain/ASan. Четыре точных сравнения сохранили прежнюю политику каждого backend. Основной R107 Session обходится без RNG и AnimTree namespace. Регрессии namespace 104, query 96 и четыре GSC-набора с 4 компиляциями / 5 прогонами прошли. В четырёх настоящих ENGINE-наблюдениях контроль остановился на isAI:96, кандидат с отдельным R129 дошёл до GetPartName:479; модуль не указан. Без ATR кандидат выбирает presence независимо; GetMoveDelta:752 остаётся прежней границей без отдельного провайдера.
+
+V1 oracle correction учитывает известную legacy LTR / stack RTL policy; новый original-order proof не заявляется. [Existing policy](../GSC_STACK_VM_EXPERIMENT.md) · [Emitter](../../research/gsc-vm-bytecode.md).
+
+Свежая Windows x86 сборка ENGINE/GAME/CGAME/UI и её provenance прошли. Все 60 GAME objects закреплены после cl и до/после LTCG; подтверждены 54/5/1 контексты заголовков и фактические Source/Include для четырёх изменённых файлов. Хеши модулей и параметры сохранены в build-summary.json. Проверки RNG-владения прошли 58 случаев на 60 свежих GAME objects. ASan охватывает новый main и все 3 production GSC TU для presence/namespace/query; у owner инструментирован только новый main с обычными GAME objects. Прежние VM, selectors/wrappers и настоящие GAME read/current сохранены побайтно.
+
+Production build завершился успешно. Первоначальный wrapper дал ложный отказ только из-за двух Git LF→CRLF warnings при exit 0, без timeout и compiler error. Исходный failed wrapper receipt сохранён; отдельный build-accounting-readback проверяет успешный manifest и точную причину orchestration failure. [Build accounting](evidence/iteration-0044/build-accounting-readback.json).
+
+Свежий ENGINE подтверждается компиляцией. Actual integration использует прежний E0029 ENGINE transport с новым GAME DLL; исполнение свежего ENGINE этим не подтверждается. Новая приёмка ограничена capability admission и явно выполненными проверками. Diagnostic entity/serial fixtures не являются GAME Actor authority. Реальное исполнение по-прежнему требует прежних ready-map/allocation/serial/foreign-owner/current checks. D2B2B DONE bounded; родитель D2B и весь D2 остаются IN_PROGRESS. Actor world/construct/start, automatic required-tree closure, D3 dynamic domains и полный startup/tick остаются открыты. [Результаты](evidence/iteration-0044/component-summary.json).
+
+Принят архитектурный допуск. CPU-время, настенное время и пиковая память функциональных children сохранены отдельно. Разные нагрузки control 12 / candidate 56 и четыре ENGINE-профиля не образуют сопоставимый speed A/B. Стоимость актора, полный активный тик и ориентир 2 мс ещё требуют измерения. Шаг 50 мс / 20 Гц сохранён. V1 oracle был исправлен одной строкой expected output согласно уже документированной native policy legacy LTR/stack RTL; C, VM и production не менялись. Для этой небольшой правки новый ZIP и сервер скачивания не создаются. Доступный E0045 архив относится к исходникам 3ddb2df. Свежие E0046 модули, SHA256 и параметры опубликованы в build-summary.json. Наблюдения используют известный E0029 ENGINE с отдельными контрольным E0045 и новым E0046 GAME DLL; свежий собранный ENGINE этим прогоном не проверен. Новых state fields, certificates, cvars или full early snapshots нет; шаг 50 мс / 20 Гц сохранён.
+
+Следующий конкретный шаг: NGR-0117B4D2B2C: подключить существующий general model-part Session selector и GAME clock/resource facade к настоящему early Actor-prefix пути, сохранив прежние ветки и проверки ready-map/time/resource/scene. Следующая фактическая preflight-граница — GetPartName, строка 479, модуль неизвестен. Новый VM API или изменение renderer/DObj для синтаксического допуска не требуется. Отдельно проверить вызов в RUNNING и INIT/Actor construction, а также реальную поддержку ABI74 ресурсного getter в ENGINE. Далее продолжать Actor lifecycle, required-tree closure и dynamic8 с отдельными доказательствами.
 
 **Итог E0045 — real GAME declaration intake**
 

@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "experiment": "E0046",
+  "status": "passed",
+  "source_parent": "3ddb2df3dcd7a2c5fac1ce29fc03b22b4e5276a8",
+  "production_src_tree": "9c755f36d6928ba65c0c220f528a4896499c838d",
+  "actual_four_module_compilation": "passed",
+  "initial_wrapper": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0044\\fullbuild\\report.json",
+    "bytes": 2683,
+    "sha256": "fa65f300049644379b751a53eda09d54726e7304c6e47eec10cd49b3878947aa"
+  },
+  "initial_stderr": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0044\\fullbuild\\four-module-build.stderr.log",
+    "bytes": 262,
+    "sha256": "d3092c464edb5695d9fd0e01af2dcac6f4b873d5c48c27f1413c34918189dd11"
+  },
+  "initial_child_exit_code": 0,
+  "cause": "Exactly two Git LF-to-CRLF notices for the new private header; strict wrapper correctly refused nonempty stderr despite successful actual compilation. Added explicit LF attributes for owned new sources.",
+  "initial_failed_wrapper_preserved": true,
+  "compiled_inputs_changed": false,
+  "recompilation_performed": false,
+  "fresh_verifier_command": [
+    "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+    "-B",
+    "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0044\\fullbuild_e46.py",
+    "verify",
+    "--manifest",
+    "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0044\\build-manifest.json"
+  ],
+  "fresh_verifier_exit_code": 0,
+  "fresh_verifier_stderr_bytes": 0,
+  "fresh_verifier_result": {
+    "status": "passed",
+    "manifest": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0044\\build-manifest.json",
+      "bytes": 639976,
+      "sha256": "e8cc15af875ea95cd65fdabb3ae799a46552a024c803be1311f67970ecbd27ef"
+    },
+    "production_src_tree": "9c755f36d6928ba65c0c220f528a4896499c838d",
+    "GAME_objects": 60
+  },
+  "manifest": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0044\\build-manifest.json",
+    "bytes": 639976,
+    "sha256": "e8cc15af875ea95cd65fdabb3ae799a46552a024c803be1311f67970ecbd27ef"
+  },
+  "source_guard_after_attributes": "9c755f36d6928ba65c0c220f528a4896499c838d",
+  "attributes": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\.gitattributes",
+    "bytes": 4699,
+    "sha256": "ebd7082a9fd35faa95ba0a1ab43ff7f0d6e1e746e73c3e2df1ed810fdd413b07"
+  },
+  "native_jobs": 0
+}

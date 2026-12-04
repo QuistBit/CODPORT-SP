@@ -2,6 +2,12 @@
 
 Цель работы — приблизить полную активную работу серверного тика к 2 мс с сохранением поведения оригинальной одиночной CoD. Шаг симуляции остаётся 50 мс, частота — 20 Гц. Работа ведётся в `optimization/native-game-runtime` от базы `be32540c857f6b099eade25f843065263eb19c6b` ветки `architecture/native-actor-runtime`. [Постоянные требования](native-game-runtime/AUTOMATION.md) · [Текущее состояние](native-game-runtime/STATE.md)
 
+**Итог E0046 — narrow R191 actor-presence admission**
+
+`ACCEPTED_INDEPENDENT_R191_ACTOR_PRESENCE_ADMISSION_BOUNDED`. Existing isAI provider теперь имеет private host-only Session admission без unrelated turret/root-map gate. Прежние prerequisites не выдаются автоматически; legacy/VM/GAME bodies и genuine world/allocation/serial checks сохранены. Src-tree `9c755f36d6928ba65c0c220f528a4896499c838d`. [Результаты](native-game-runtime/evidence/iteration-0044/component-summary.json).
+
+D2B2B DONE bounded; родитель D2B и весь D2 остаются IN_PROGRESS. Actor world/construct/start, automatic required-tree closure, D3 dynamic domains и полный startup/tick остаются открыты. Свежий ENGINE подтверждается компиляцией. Actual integration использует прежний E0029 ENGINE transport с новым GAME DLL; исполнение свежего ENGINE этим не подтверждается. Ускорение и полный tick не заявлены. Следующий шаг: NGR-0117B4D2B2C: подключить существующий general model-part Session selector и GAME clock/resource facade к настоящему early Actor-prefix пути, сохранив прежние ветки и проверки ready-map/time/resource/scene. Следующая фактическая preflight-граница — GetPartName, строка 479, модуль неизвестен. Новый VM API или изменение renderer/DObj для синтаксического допуска не требуется. Отдельно проверить вызов в RUNNING и INIT/Actor construction, а также реальную поддержку ABI74 ресурсного getter в ENGINE. Далее продолжать Actor lifecycle, required-tree closure и dynamic8 с отдельными доказательствами.
+
 **Итог E0045 — real GAME declaration intake**
 
 `ACCEPTED_EXPLICIT_GAME_DECLARATION_INTAKE_BOUNDED`. GAME получил explicit 1–8 ATR intake под genuine early certificate; `g_cod1GscDeclarationTrees` по умолчанию пуст. Transient VFS bytes копируются/парсятся Session, затем освобождаются. Broad root-map и GetMoveDelta provider остаются отдельными capabilities. Src-tree `abbb8e29e5068750709237c68cd8a3c802407233`. [Результаты](native-game-runtime/evidence/iteration-0043/component-summary.json).

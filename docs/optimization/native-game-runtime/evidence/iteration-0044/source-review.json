@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "experiment": "E0046",
+  "status": "source-clear-pending-native-validation",
+  "source_parent": "3ddb2df3dcd7a2c5fac1ce29fc03b22b4e5276a8",
+  "control_src_tree": "abbb8e29e5068750709237c68cd8a3c802407233",
+  "candidate_src_tree": "9c755f36d6928ba65c0c220f528a4896499c838d",
+  "production_src_tree": "9c755f36d6928ba65c0c220f528a4896499c838d",
+  "candidate_source_receipt": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0044\\candidate-source.json",
+    "bytes": 1950,
+    "sha256": "e4efeff1921cb6acf0ed317dfbbb0ae6f4edd057477cc5190ac5a340bbf557c4"
+  },
+  "production_inputs": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_actor_presence.h",
+      "bytes": 701,
+      "sha256": "8740fb3f3d21f3834d3e350c2edbf74016190ee251726d38763efdfe8ce97df7",
+      "file": "src/game/cod1_gsc/gsc_actor_presence.h",
+      "git_blob": "f55e0fdc9fd774d2ea023278ada7d99eed93c3e4"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session.c",
+      "bytes": 215796,
+      "sha256": "553bf40282ee75e8ce353af02ca8479e794b244c394f31f4887556d1d0790ec8",
+      "file": "src/game/cod1_gsc/gsc_session.c",
+      "git_blob": "77ca54777d676540a49ff0f820289443edbbca6c"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_r233_actor_presence.inc",
+      "bytes": 6436,
+      "sha256": "71d75eae8e8b02796a94ae4de90656e977e3f992d44c7fad88b05b9a5a8e7dee",
+      "file": "src/game/cod1_gsc/gsc_session_r233_actor_presence.inc",
+      "git_blob": "91b5a89b30b43344829507ba39d30ab87d2c580a"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_gsc_test.c",
+      "bytes": 194452,
+      "sha256": "1336094b8d125ba26fad86a6d4044746ea580caaa5e1e522d3127617ee470e45",
+      "file": "src/game/gsc_host/g_cod1_gsc_test.c",
+      "git_blob": "d6b2ccf132121b5d7430a3eb430a6732445aa3ef"
+    }
+  ],
+  "independent_inverse_three_tracked_files": true,
+  "entire_legacy_selectors_and_wrappers_unchanged": true,
+  "unchanged_whole_files": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_vm_actor_presence.inc",
+      "bytes": 3296,
+      "sha256": "382c6a6c134a795c5f0c4b66bf7cef62eaded6e1700a2437f8f4f7f9029eac25",
+      "file": "src/game/cod1_gsc/gsc_vm_actor_presence.inc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_actor_presence.inc",
+      "bytes": 2915,
+      "sha256": "6402a9670d2d24edd675eec4f2e850863d722cba0265cf8c7af7cb9f1ee98a6c",
+      "file": "src/game/gsc_host/g_cod1_actor_presence.inc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_modules.inc",
+      "bytes": 23689,
+      "sha256": "f54af9922dfe37a9717b7d7c8bd8aac871a2dfc07607f74ed2c8a5ebd2b9e1f4",
+      "file": "src/game/cod1_gsc/gsc_session_modules.inc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_actor_bootstrap.inc",
+      "bytes": 38706,
+      "sha256": "8f37ea8f94fd346986adf94db26f64b011998830908f99d5aea877a6750ae1c3",
+      "file": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_declaration_namespace.inc",
+      "bytes": 5399,
+      "sha256": "bfe349d54d756b080f326bf9369085413434506e35ae18fab5fa155092bf6498",
+      "file": "src/game/gsc_host/g_cod1_declaration_namespace.inc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_early_program_handoff.inc",
+      "bytes": 7519,
+      "sha256": "23a329bf62cce44ae9572c575461e8318da3a0a98e88af954f101deb9ae174eb",
+      "file": "src/game/gsc_host/g_cod1_early_program_handoff.inc"
+    }
+  ],
+  "core_edit_proof": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0044\\actor-presence-edit-proof.json",
+    "bytes": 8270,
+    "sha256": "cab865748dcb4329a2e6c720163225d900f60f9dfbdf0d017c4beed95a3df279"
+  },
+  "checks": {
+    "minimal_boundary": "One appended host-only Session selector and a GAME-private declaration; no new state, ABI, certificate, cvar, prerequisite grants or per-tick work. Existing actor_presence storage/Program selection/runtime binding/wrappers are reused.",
+    "prerequisites": "EMPTY enabled Session with no Program/Runtime, existing entities/state/names/scalar-switch/results flags and real read/current callbacks. No RNG, namespace, turret, root-map, Actor plan or execution extension prerequisite is introduced.",
+    "invalid_atomicity": "Input/error private storage and descriptor/error overlap rejected before session_enter can clear diagnostics. Descriptor copied before external resource-current callback; memcmp refuses descriptor mutation. Publication is last, after all guards.",
+    "co_selection": "Shared actor_presence_enabled makes duplicate/new-vs-legacy presence selection exclusive. Namespace is independently selectable in either order; its existing currentness applies if present. No namespace means no animation resource owner, not readiness or Actor authority. Existing root-map task certificates remain VM-fenced independently.",
+    "legacy_preservation": "Whole old R233 selector, map selector and all Session presence wrapper bytes remain an exact prefix. Three tracked files independently invert to parent; six VM/GAME/owner/intake files equal parent canonical bytes. Program/Runtime R191 and native Game presence are unchanged.",
+    "provider_lifetime": "Descriptor copied by Session; static actual GAME provider user=NULL and callbacks outlive Session including unload/reload. Header now explicitly forbids retaining borrowed pointers and requires provider/user lifetime. Existing public unload preserves selection; Runtime recreation/Session id remain original protocol.",
+    "runtime_fences": "Existing Session wrappers pin copied host/ref, runtime instance, Session id, logical time, RUNNING/busy/abort state and separately selected resources around read/current. Existing VM checks task certificate and allocation liveness before/after callbacks; serial0/current0 yield false, invalid/refused host observations fail.",
+    "genuine_GAME_guards": "G_Cod1ActorPresenceRead/Current remain byte-unchanged: ready active CoD SP map, not spawning/restarted, SameAllocation epoch/generation, real Actor lease/serial, foreign RTCW-owner refusal and confirmed player binding. No read/current executes during EMPTY admission, so early declaration selection does not fabricate MapReady.",
+    "GAME_binding": "Existing mode43 + ACTOR_PREFIX1 encloses new binding after successful existing ActorProgram selection. Additional preparingEarly, !turret.selected and !vehicleFramesSelected guards preserve legacy admission paths. Both skip flags are set earlier in actual control flow; no new Pathfinder literals or client changes.",
+    "GAME_scope": "Existing genuine declaration-selection scope seals Session/id, epoch/early receipt/current/user, time/entity count, spawning/SP/early-preparing ownership. Current is checked before/after selector and after success G_Printf; failures drop selected Session. No extra full early snapshots, raw settings, original source edits or provider bank.",
+    "performance": "No speed or full tick cost claim. Source adds opt-in early admission/current checks and one success marker; no global or per-tick certificate added."
+  },
+  "required_native_acceptance": [
+    "Fresh four-module build on exact current four-path compiler readsets; preserve sixty GAME object pins.",
+    "Actual VM/Session typed diagnostic tests on legacy and stack, plain and ASan; diagnostics never establish real GAME/Actor authority.",
+    "Fresh-object owner and prior namespace/catalog/VM regression checks.",
+    "Four actual ENGINE observations using same older E0029 transport/original data and separately bound published E45 control versus E46 GAME; record safe next preflight metadata with unspecified module."
+  ],
+  "acceptance_limits": {
+    "native_jobs_performed_by_auditor": 0,
+    "production_edits_by_auditor": 0,
+    "original_GSC_reads_or_payloads": 0,
+    "isAI_invocation_acceptance": false,
+    "genuine_Actor_world_construct_start_acceptance": false,
+    "successful_delta_acceptance": false,
+    "full_startup_campaign_tick_acceptance": false,
+    "production_speed_claim": false,
+    "whole_GAME_ASan_claim": false
+  }
+}

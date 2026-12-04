@@ -65,6 +65,7 @@
 #include "../g_cod1_player_lifetime.h"
 #include "../bg_cod1_direct_fog.h"
 #include "../cod1_gsc/gsc_session.h"
+#include "../cod1_gsc/gsc_actor_presence.h"
 #include "../cod1_gsc/gsc_float32_randomfloat.h"
 #include "g_cod1_vm_profile53.h"
 #include "../g_cod1_node_host.h"
@@ -1531,6 +1532,21 @@ static void GscTestInitPhase( int levelTime,int early ) {
             }
             if(!((!strcmp(path,"maps/pathfinder.gsc"))?gsc_session_select_map_actor_program(gscTestSession,&plan,error,sizeof(error)):gsc_session_select_actor_program(gscTestSession,&plan,error,sizeof(error)))){
                 G_Printf("[GSC R71] Actor program selection failed: %s\n",error);GscTestDrop();GscTestLeave();return;
+            }
+            if(gscTestPreparingEarly&&!gscTestTurret.selected&&!gscVehicleFramesSelected){
+                GscDeclarationSelectionSeal presence;
+                presence.session=gscTestSession;presence.epoch=G_Cod1EntityMapEpoch();presence.receipt=gscTestEarlyProgram.receipt;
+                presence.id=gscTestId;presence.user=gscTestEarlyProgram.user;presence.current=gscTestEarlyProgram.current;
+                presence.now=level.time;presence.count=level.num_entities;
+                if(!GscDeclarationSelectionCurrent(&presence)||
+                   !gsc_session_select_actor_presence(presence.session,G_Cod1ActorPresenceHost(),error,sizeof(error))||
+                   !GscDeclarationSelectionCurrent(&presence)){
+                    G_Printf("[NGR46] ActorPresence provider selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;
+                }
+                G_Printf("[NGR46] ActorPresence provider selected early=1\n");
+                if(!GscDeclarationSelectionCurrent(&presence)){
+                    G_Printf("[NGR46] ActorPresence owner retired after selection\n");GscTestDrop();GscTestLeave();return;
+                }
             }
             if(G_Cod1GscFeature47(C1CP47_F_GRAPH_STARTUP)==1&&
                !gsc_session_select_owned_wait_delivery(gscTestSession,error,sizeof(error))){

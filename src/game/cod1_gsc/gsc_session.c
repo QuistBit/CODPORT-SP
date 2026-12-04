@@ -1,4 +1,5 @@
 #include "gsc_session.h"
+#include "gsc_actor_presence.h"
 #include "gsc_declaration_namespace.h"
 #include "gsc_float32_randomfloat.h"
 #include "gsc_session_clock_r50.h"

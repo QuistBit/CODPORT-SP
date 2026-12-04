@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "experiment": "E0046",
+  "status": "FROZEN_V2_SOURCE_PLAN_BEFORE_NATIVE",
+  "source_parent": "3ddb2df3dcd7a2c5fac1ce29fc03b22b4e5276a8",
+  "control_src_tree": "abbb8e29e5068750709237c68cd8a3c802407233",
+  "candidate_src_tree": "9c755f36d6928ba65c0c220f528a4896499c838d",
+  "common": [
+    "default_isai_unresolved",
+    "old_r233_requires_turret",
+    "old_map_requires_root",
+    "namespace_is_not_presence",
+    "local_isai_script_shadow",
+    "ordinary_scalar_preserved"
+  ],
+  "selected": [
+    "invalid_selector_atomic_retry",
+    "copied_provider_duplicate_reload",
+    "late_selector_preserves_runtime",
+    "missing_argument_held",
+    "arity_and_argument_order",
+    "nonentities_are_false",
+    "diagnostic_serial_true",
+    "diagnostic_serial_zero_false",
+    "diagnostic_current_false",
+    "read_refusal",
+    "read_invalid_status",
+    "current_invalid_status",
+    "read_borrowed_identity_mutation",
+    "current_borrowed_identity_mutation",
+    "stale_after_wait",
+    "reuse_during_read",
+    "reuse_during_current",
+    "namespace_before_presence",
+    "presence_before_namespace_retirement",
+    "unload_reentry_during_read",
+    "unload_reentry_during_current",
+    "wait_resume_stable"
+  ],
+  "groups": {
+    "control": 12,
+    "candidate": 56,
+    "four_build_total": 136
+  },
+  "primary_constructor": "gsc_session_create_with_names: R107 no RNG/resources",
+  "metadata_constructor": "gsc_session_create_with_dynamic_randomfloat: common namespace_is_not_presence and two selected namespace groups only",
+  "compilation": "Whole own-side VM/Session/imports+all actual headers; actual compiler Source/Include readsets; new test main plus all3GSC TU ASan in ASan builds",
+  "scope": {
+    "diagnostic_typed_hosts_only": true,
+    "GAME_Actor_authority": false,
+    "original_resource_access": false,
+    "fresh_Runtime_identity_source_only": true,
+    "performance_claim": false,
+    "full_startup_or_tick_acceptance": false
+  },
+  "source_oracles": {
+    "arity": "R191 native1..16 preserved; all arguments execute. Legacy native expressions evaluate LTR; stack emits RTL. Expect legacy[1,11,12,1], stack[1,12,11,1] only in the native arity side-effect group; do not normalize or compare different backends.",
+    "presence": "gsc_vm_actor_presence.inc: nonentity false, stale false, read/live/current/live; nonzero serial and current=1",
+    "transport": "Existing session_actor_presence_read/current wrappers copied descriptor/current resources/identity/Session runtime id and time; bodies unchanged",
+    "reload": "Public Session id and prepared Program identity differ; runtime allocation freshness source-only",
+    "retirement": "Only owned authored declaration certificate; no RootMap execution or Game bank claim",
+    "native_measurement": "Functional child startup/check workload metrics; no speed inference"
+  },
+  "next": "Root independent source review, then four fresh control/candidate plain/ASan builds. No native jobs by source-preparation agent.",
+  "candidate_source_receipt": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0044\\candidate-source.json",
+    "bytes": 1950,
+    "sha256": "e4efeff1921cb6acf0ed317dfbbb0ae6f4edd057477cc5190ac5a340bbf557c4"
+  },
+  "test_inputs": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\gsc_actor_presence_test.c",
+      "bytes": 15834,
+      "sha256": "52b9353019e8a1951685dc9112f4ac61f6f8c7921442e0e339e5a359e4e5fc52"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_gsc_actor_presence_test.py",
+      "bytes": 14374,
+      "sha256": "fc51feca42413e8da722f604e5770fada16c7ad8c2b19cc0dbcaa8ccb3c02e2d"
+    }
+  ],
+  "V2_oracle_qualification": {
+    "reason": "V1 assumed same side-effect order in both existing backends. Candidate native completed56cases, but strict Python output checker correctly rejected stack arity side-effects. No production/C defect or change.",
+    "native_getent_parent_witness": "Existing gsc_stack_compare.c164..169 expects stack21/legacy12 for the free-native getent argument list; the planned broader4/5 sweep executes it.",
+    "historical_evidence": "research/gsc-vm-bytecode.md67..71 records shared456930 RTL emitter used by original free-native45717C; existing port legacy native LTR is documented. This is existing backend policy, not new reconstruction.",
+    "limit": "No fresh original isAI probe with two world-mutating arguments is claimed. Existing semantic/backend difference is retained; no new P4 investigation is invented.",
+    "source_refs": [
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\research\\gsc-vm-bytecode.md",
+        "bytes": 26811,
+        "sha256": "fdcb801823871cbc965b59cb96c5cd584f2b25a87a6ce9542d24299e3efa0613"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\GSC_STACK_VM_EXPERIMENT.md",
+        "bytes": 21080,
+        "sha256": "bef5a817fc07f4f638d9827d6b7e950f84475c9836060beb0250510fb04616b1"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\gsc_stack_compare.c",
+        "bytes": 17160,
+        "sha256": "26b1bdb31fde9d2ab832de5f0e08525e7edc692afc678b3c13706b445a567c38"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_stack_compile.inc",
+        "bytes": 19601,
+        "sha256": "b550ff35784f2ac50c28094e7b3a51589b1dbe543e9e02213f5e7d69aa6b7738"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_stack_exec.inc",
+        "bytes": 29480,
+        "sha256": "98b6e0d38b20fb3ad5b455a61000e228342f4343ef21263c4823b85c40ac79fb"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_fixture.c",
+        "bytes": 515261,
+        "sha256": "25a129167265274bac68954ba88bb50458e386adbb21697c93b21777710b54ae"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_vm_results.inc",
+        "bytes": 83924,
+        "sha256": "6f26bd4e7de012b4366c1bd7771727d4c71e1cc0b8b397f4aa4c0adc897dae5c"
+      }
+    ],
+    "C_unchanged": true,
+    "runner_only_change": "one per-backend expected output condition",
+    "V1_sources_preserved": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0044\\isai-v1-preservation.json",
+      "bytes": 1581,
+      "sha256": "844b03e4eba3324207c7fde47ff8863e5f71bd81fae09c768a7cbca7bec38301"
+    },
+    "fresh_final_build_directories": [
+      "control-plain-v2",
+      "candidate-plain-v2",
+      "candidate-asan-v2",
+      "control-asan-v2"
+    ]
+  }
+}

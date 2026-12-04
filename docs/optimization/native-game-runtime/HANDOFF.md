@@ -1,6 +1,20 @@
 # Передача работы по серверному runtime
 
-Рабочая ветка `optimization/native-game-runtime`, parent `36b87b1aae11124c17909a903f05f91da68b670b`, iteration 0043 / E0045. Production src-tree `abbb8e29e5068750709237c68cd8a3c802407233`. D2B2A DONE bounded; D2B IN_PROGRESS. Автоматизация активна, период 30 минут. [State](STATE.md).
+Рабочая ветка `optimization/native-game-runtime`, parent `3ddb2df3dcd7a2c5fac1ce29fc03b22b4e5276a8`, iteration 0044 / E0046. Production src-tree `9c755f36d6928ba65c0c220f528a4896499c838d`. D2B2B DONE bounded; D2B IN_PROGRESS. Автоматизация активна, период 30 минут. [State](STATE.md).
+
+**Итог E0046 — independent existing isAI selection**
+
+Изменены `gsc_session.c`, existing actor-presence include, новый private `gsc_actor_presence.h` и GAME test host. Public historical headers, host layout, old R233/map selectors/wrappers, VM и GAME read/current не менялись. Новая API копирует descriptor; user context и callbacks должны жить до уничтожения Session, включая unload/reload, и не удерживать borrowed callback buffers.
+
+Новой настройки нет. GAME hook использует existing genuine early mode 43 Actor-prefix opt-in после R203 plan; turret и уже выбранный vehicle/root profile исключены без новых path literals. Declaration names не включают presence implicit grant; primary Session API не требует namespace/RNG/resources. Дополнительных state fields, certificates и full early snapshots нет.
+
+Новая приёмка ограничена capability admission и явно выполненными проверками. Diagnostic entity/serial fixtures не являются GAME Actor authority. Реальное исполнение по-прежнему требует прежних ready-map/allocation/serial/foreign-owner/current checks. D2B2B DONE bounded; родитель D2B и весь D2 остаются IN_PROGRESS. Actor world/construct/start, automatic required-tree closure, D3 dynamic domains и полный startup/tick остаются открыты. Свежий ENGINE подтверждается компиляцией. Actual integration использует прежний E0029 ENGINE transport с новым GAME DLL; исполнение свежего ENGINE этим не подтверждается. [Результаты](evidence/iteration-0044/component-summary.json).
+
+Порядок побочных эффектов аргументов сохраняет существующую policy legacy LTR / stack RTL. Исправлен только V1 test oracle; backend order не нормализуется и не объявляется одинаковым. [Existing policy](../GSC_STACK_VM_EXPERIMENT.md).
+
+Для этой небольшой правки новый ZIP и сервер скачивания не создаются. Доступный E0045 архив относится к исходникам 3ddb2df. Свежие E0046 модули, SHA256 и параметры опубликованы в build-summary.json. Наблюдения используют известный E0029 ENGINE с отдельными контрольным E0045 и новым E0046 GAME DLL; свежий собранный ENGINE этим прогоном не проверен. Необходимы отдельные игровые проверки настоящего isAI execution при корректном world/allocation owner, Actor construct/start и следующей native/provider closure.
+
+Следующий шаг: NGR-0117B4D2B2C: подключить существующий general model-part Session selector и GAME clock/resource facade к настоящему early Actor-prefix пути, сохранив прежние ветки и проверки ready-map/time/resource/scene. Следующая фактическая preflight-граница — GetPartName, строка 479, модуль неизвестен. Новый VM API или изменение renderer/DObj для синтаксического допуска не требуется. Отдельно проверить вызов в RUNNING и INIT/Actor construction, а также реальную поддержку ABI74 ресурсного getter в ENGINE. Далее продолжать Actor lifecycle, required-tree closure и dynamic8 с отдельными доказательствами.
 
 **Итог E0045 — explicit GAME declaration intake**
 
