@@ -1,5 +1,23 @@
 # Состояние Native Campaign Restoration
 
+**Текущий режим: архитектура P1–P9 и компонентная промежуточная приёмка**
+
+Пользователь изменил регламент после итерации0064. Авторитетная политика — [TESTING_POLICY](TESTING_POLICY.md), счётчик/пакет приёмки — [TESTING_STATE](TESTING_STATE.json). Эта административная правка не считается новой итерацией разработки; последний technical run —0064. Игровые испытания не обязательны для каждого запуска. Старые game-first/PORT FIRST планы ниже сохраняют историю, но не управляют текущей очередью.
+
+| Поле | Актуальное состояние |
+|---|---|
+| Ветка / Base | optimization/native-game-runtime / be32540c857f6b099eade25f843065263eb19c6b |
+| Последний принятый коммит до правки политики | a8e2d1c21939e59c5fa1afaaf11f677f114bee0d; текущая опубликованная вершина определяется Git |
+| Следующая задача | NCR-100 / NGR-0117B4D3: exposedcombat trySideStep:193 — reaching writers/initialization/type cached external field изline185, затем обоснованное normalized-index покрытие GetMoveDelta |
+| Что переиспользовать | evidence/iteration-0048/next-site-summary.json и существующие catalog/decoder/VM/Session компоненты. Corner proof и six-leaf census уже исследованы, не повторять |
+| Приёмка следующего шага | Source-bound результаты и достаточные целевые plain/ASan component cases для реально изменённой границы; UNKNOWN/out-of-range/undefined/error не ослаблять. Игра только для конкретного вопроса, который компоненты не закрывают |
+| Pending game | E0066 corrected stance/jump/R241 остаются TESTING в очереди; не блокируют независимые P1–P9 и не являются обязательным следующим запуском |
+| Полная регрессия | Anchor64; окно70–72, целевая70, либо раньше после существенного architecture change. Last full Training attempt/pass не подтверждены (null), E0065 first3 — только bounded acceptance |
+| Текущая правка / проверки | Только регламент/состояние/automation prompt. CoD source0fe и бинарники не меняются; игра и компиляция для этой административной правки не нужны |
+| Автоматизация | codport-sp-game ACTIVE, каждые30мин; прежние mutex, branch/no-merge/ownership/secret guards сохранены |
+
+При каждом техническом результате обновлять TESTING_STATE: completed iteration, integration batch, actual full attempts/pass. Не превращать компонентный PASS в full campaign acceptance; не повторять успешные сценарии без технического основания. Блокер отдельной проверки документировать, затем продолжать независимую архитектурную работу.
+
 **E0066 / итерация 0064 — стойки оригинала и исправленный тестовый профиль; jump/trace ещё TESTING**
 
 Добавлены фиксированные opt-in presets `--test-mouse-preset stance|stance-trace` при `--test-mouse-controls`. Default/basic сохраняет точные655B/SHA72026b3f…d6ab и прежнюю metadata. В исправленном stance M1 — строго одиночный `+gostand` для штатного подъёма/прыжка, M2 переключает `gocrouch↔goprone`, M3 — `viewpos`; прежние wheel ON/OFF сохранены. Port-only stance-trace меняет M3 на штатный bounded R241 start/stop с viewpos. Произвольный CFG не принимается, legacy capability/typed guards и финальный copy-hash gate сохранены. T tool-only commit `b891876f84c162ce3f07e29adc042613383473db` опубликован отдельно, без merge.

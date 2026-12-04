@@ -1,5 +1,7 @@
 # Нативный серверный runtime GAME
 
+**Текущий режим разработки:** основное время — восстановлению оригинальной архитектуры P1–P9. Промежуточные изменения проверяются достаточными быстрыми компонентами; игра запускается для непокрытой семантики конкретного механизма, интеграционных пакетов и полной регрессии Training каждые6–8 итераций/после существенных architecture changes. После0064 окно70–72; полного Training pass пока нет. Pending E0066 input acceptance не блокирует возвращение к NCR-100/NGR-0117B4D3. Исторические game-first планы ниже не являются текущим регламентом. [Политика](native-game-runtime/TESTING_POLICY.md) · [Счётчик и очередь](native-game-runtime/TESTING_STATE.json).
+
 **E0066 / итерация 0064 — стойки оригинала и исправленный тестовый профиль; jump/trace ещё TESTING**
 
 Добавлены фиксированные opt-in presets `--test-mouse-preset stance|stance-trace` при `--test-mouse-controls`. Default/basic сохраняет точные655B/SHA72026b3f…d6ab и прежнюю metadata. В исправленном stance M1 — строго одиночный `+gostand` для штатного подъёма/прыжка, M2 переключает `gocrouch↔goprone`, M3 — `viewpos`; прежние wheel ON/OFF сохранены. Port-only stance-trace меняет M3 на штатный bounded R241 start/stop с viewpos. Произвольный CFG не принимается, legacy capability/typed guards и финальный copy-hash gate сохранены. T tool-only commit `b891876f84c162ce3f07e29adc042613383473db` опубликован отдельно, без merge.

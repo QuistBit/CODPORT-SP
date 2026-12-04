@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "policy_effective_after_development_iteration": 64,
+  "last_completed_development_iteration": 64,
+  "cadence": {
+    "minimum_iterations": 6,
+    "maximum_iterations": 8,
+    "anchor_iteration": 64,
+    "completed_iterations_since_anchor": 0,
+    "next_full_training_window": [
+      70,
+      72
+    ],
+    "preferred_iteration": 70,
+    "count_basis": "Completed technical development/research iterations; not administrative policy edits, lock-busy skips or routine polling"
+  },
+  "last_full_training_attempt": null,
+  "last_full_training_pass": null,
+  "full_training_baseline_status": "UNVERIFIED: no complete Training -> us_intro acceptance recorded",
+  "major_architecture_changes_since_anchor": [],
+  "architecture_work_state": {
+    "head_before_policy_update": "a8e2d1c21939e59c5fa1afaaf11f677f114bee0d",
+    "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+    "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
+    "integration_batch_changes": []
+  },
+  "pending_game_acceptance": [
+    {
+      "id": "E0066-stance-presets",
+      "status": "TESTING",
+      "subsystem": "Optional test input / existing R241 diagnostic",
+      "server_commit": "a8e2d1c21939e59c5fa1afaaf11f677f114bee0d",
+      "client_tool_commit": "b891876f84c162ce3f07e29adc042613383473db",
+      "scope": [
+        "Corrected stance/rise cycle in original and port",
+        "Transient jump and acknowledged/exported paired R241 trace when required"
+      ],
+      "blocks_independent_P1_to_P9": false,
+      "automatic_next_iteration_requirement": false,
+      "schedule_when": "Needed for a changed player/stance mechanism, corresponding stage acceptance, or scheduled full regression",
+      "evidence": "evidence/iteration-0064/README.md"
+    }
+  ],
+  "preserved_gameplay_evidence": [
+    {
+      "id": "E0065-first-three-training-goals",
+      "status": "ACCEPTED_BOUNDED",
+      "evidence": "evidence/iteration-0063/README.md",
+      "full_training": false,
+      "repeat_only_for": "Affected dependency, new regression risk, necessary access replay, or scheduled full integration regression"
+    }
+  ],
+  "next_architecture_task": {
+    "id": "NCR-100 / NGR-0117B4D3",
+    "mechanism": "Dynamic GetMoveDelta exposedcombat.gsc trySideStep:193",
+    "next_step": "Trace reaching writers, initialization and type of cached external field copied at line185 before proving normalized index coverage. Retain six-value superset plus UNKNOWN/undefined/error until justified.",
+    "resume_evidence": "evidence/iteration-0048/next-site-summary.json",
+    "avoid_repeating": [
+      "Completed Corner flow/compile proof",
+      "Existing six-leaf census",
+      "P0 menu/RDP/neutral fixture smoke"
+    ],
+    "verification": "Targeted existing production catalog/decoder/VM/Session component cases as needed; plain/ASan for changed paths. Game only for a documented uncovered behavior."
+  }
+}

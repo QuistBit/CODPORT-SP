@@ -1,5 +1,7 @@
 # Передача работы по серверному runtime
 
+**Действующая приёмка после0064:** TESTING_POLICY заменяет game-first порядок. Независимые P1–P9 изменения могут приниматься компонентно с явной pending integration очередью; совместимые commits объединяются для адресной/полной игровой регрессии. Full Training window70–72 либо раньше после существенного architecture change. Успешные сценарии переиспользовать по неизменным зависимостям. E0066 stance/jump остаётся TESTING, а не блокером всей реконструкции. Никаких игровых ABI/исходников/бинарников в этой административной правке не менялось. [Policy](TESTING_POLICY.md) · [Cadence](TESTING_STATE.json).
+
 **E0066 / итерация 0064 — стойки оригинала и исправленный тестовый профиль; jump/trace ещё TESTING**
 
 Добавлены фиксированные opt-in presets `--test-mouse-preset stance|stance-trace` при `--test-mouse-controls`. Default/basic сохраняет точные655B/SHA72026b3f…d6ab и прежнюю metadata. В исправленном stance M1 — строго одиночный `+gostand` для штатного подъёма/прыжка, M2 переключает `gocrouch↔goprone`, M3 — `viewpos`; прежние wheel ON/OFF сохранены. Port-only stance-trace меняет M3 на штатный bounded R241 start/stop с viewpos. Произвольный CFG не принимается, legacy capability/typed guards и финальный copy-hash gate сохранены. T tool-only commit `b891876f84c162ce3f07e29adc042613383473db` опубликован отдельно, без merge.

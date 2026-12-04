@@ -1,5 +1,7 @@
 # Журнал опытов GAME
 
+**Уточнение пользовательского регламента после0064 (административное, не E0067/не итерация0065).** Принята TESTING_POLICY: components first, адресные/пакетные GUI проверки по необходимости, полный Training каждые6–8 итераций либо major architecture change. Anchor64/window70–72, full pass пока null. E0066 pending сохранён без обязательного PORT FIRST; следующий технический шаг — NCR-100/NGR-0117B4D3 external-cache writer/type frontier. Игры, компиляция и benchmark для этой правки не выполнялись; это изменение порядка работы, не новое доказательство GAME. [Политика](TESTING_POLICY.md) · [Состояние](TESTING_STATE.json).
+
 **E0066 / итерация 0064 — стойки оригинала и исправленный тестовый профиль; jump/trace ещё TESTING**
 
 Добавлены фиксированные opt-in presets `--test-mouse-preset stance|stance-trace` при `--test-mouse-controls`. Default/basic сохраняет точные655B/SHA72026b3f…d6ab и прежнюю metadata. В исправленном stance M1 — строго одиночный `+gostand` для штатного подъёма/прыжка, M2 переключает `gocrouch↔goprone`, M3 — `viewpos`; прежние wheel ON/OFF сохранены. Port-only stance-trace меняет M3 на штатный bounded R241 start/stop с viewpos. Произвольный CFG не принимается, legacy capability/typed guards и финальный copy-hash gate сохранены. T tool-only commit `b891876f84c162ce3f07e29adc042613383473db` опубликован отдельно, без merge.
