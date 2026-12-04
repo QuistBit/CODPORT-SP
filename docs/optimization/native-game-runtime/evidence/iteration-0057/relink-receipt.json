@@ -1,0 +1,289 @@
+{
+  "schema": 1,
+  "created_utc": "2026-12-04T14:30:26.977103+00:00",
+  "purpose": "Private MAP-only relink; accepted objects/binaries/source untouched",
+  "source_edits": false,
+  "compilation": false,
+  "game_launches": false,
+  "tool": {
+    "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\link.exe",
+    "bytes": 3109216,
+    "sha256": "59a0445cad5fbc30ba8aff10c05be84774fd332147c8aa2d0ca7781b542bfcae"
+  },
+  "script": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\relink_symbols.py",
+    "bytes": 8330,
+    "sha256": "617b0ae4a0038b8f4dddaa706482e30a6330dd97d8c20a8c5c5c392d1950d382"
+  },
+  "environment_overrides": {
+    "LIB": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\lib\\x86;C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\ucrt\\x86;C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\um\\x86",
+    "LINK": "",
+    "_LINK_": "",
+    "TMP": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\temp",
+    "TEMP": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\temp"
+  },
+  "passed": true,
+  "full_private_proof": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\relink-proof.json",
+    "bytes": 602677,
+    "sha256": "2643a7d16453a745572cddb3144dfd9146e959eefb675a6fb2711d52d61f410f"
+  },
+  "modules": {
+    "wolf": {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\link.exe",
+        "@C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\wolf\\link.private.rsp"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\wolf",
+      "returncode": 0,
+      "inputs_unchanged": true,
+      "comparison": {
+        "passed": true,
+        "unexplained_difference_count": 0,
+        "unexplained_first_offsets": [],
+        "sections": [
+          {
+            "name": ".text",
+            "rva": 4096,
+            "virtual_size": 1615002,
+            "raw_size": 1615360,
+            "raw_offset": 1024,
+            "characteristics": 1610612768,
+            "accepted_sha256": "9288f0d18f9c6eda5eb0431e723c5bafbe77444794ac34088146f773f4144cd6",
+            "private_sha256": "9288f0d18f9c6eda5eb0431e723c5bafbe77444794ac34088146f773f4144cd6",
+            "raw_equal": true,
+            "equal_after_enumerated_timestamp_normalization": true
+          },
+          {
+            "name": ".rdata",
+            "rva": 1622016,
+            "virtual_size": 266220,
+            "raw_size": 266240,
+            "raw_offset": 1616384,
+            "characteristics": 1073741888,
+            "accepted_sha256": "a76e054b5e0e81281a03d4f3be3e364a05a8f856ac42605a363d333e259a4eb8",
+            "private_sha256": "67fe671071339e40d5d38c38e75a193ea32bcfa50af9fcdfab90906041a613c0",
+            "raw_equal": false,
+            "equal_after_enumerated_timestamp_normalization": true
+          },
+          {
+            "name": ".data",
+            "rva": 1888256,
+            "virtual_size": 23837240,
+            "raw_size": 102400,
+            "raw_offset": 1882624,
+            "characteristics": 3221225536,
+            "accepted_sha256": "51ab9d364f26e0bc78192edfd5b481e574a7a6ee03d7efb76f10e7538d85a3f9",
+            "private_sha256": "51ab9d364f26e0bc78192edfd5b481e574a7a6ee03d7efb76f10e7538d85a3f9",
+            "raw_equal": true,
+            "equal_after_enumerated_timestamp_normalization": true
+          },
+          {
+            "name": ".fptable",
+            "rva": 25726976,
+            "virtual_size": 128,
+            "raw_size": 512,
+            "raw_offset": 1985024,
+            "characteristics": 3221225536,
+            "accepted_sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+            "private_sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+            "raw_equal": true,
+            "equal_after_enumerated_timestamp_normalization": true
+          }
+        ],
+        "enumerated_metadata_dwords": [
+          {
+            "cause": "IMAGE_FILE_HEADER.TimeDateStamp",
+            "offset": 264,
+            "rva": null,
+            "old": 1796372441,
+            "new": 1796394634,
+            "changed": true
+          },
+          {
+            "cause": "IMAGE_DEBUG_DIRECTORY[type=13 COFFGROUP].TimeDateStamp",
+            "offset": 1865980,
+            "rva": 1871612,
+            "old": 1796372441,
+            "new": 1796394634,
+            "changed": true
+          }
+        ],
+        "image_base": 4194304,
+        "image_size": 25731072,
+        "entry_rva": 1427856
+      },
+      "artifacts": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\wolf\\command.json",
+          "bytes": 1358,
+          "sha256": "8efe792ebdc2d8b1c8dce437709d15ef873d0e74e04aba293416747687e7aa7c"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\wolf\\link.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\wolf\\link.private.rsp",
+          "bytes": 20960,
+          "sha256": "08f0f92a813ef8828f6c6391988d52d57fd6185f9e3d676ae2acf4cee140b56d"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\wolf\\WolfSP.exe",
+          "bytes": 1985536,
+          "sha256": "73ddd917d3baf1fd72e891dfccf13a55543c122f306c66445298176a86f86217"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\wolf\\WolfSP.map",
+          "bytes": 1600604,
+          "sha256": "45d374ce67bd47eda1b4c7a8884d97f941f8e8c9f475457da998ff2d4bb4f58c"
+        }
+      ],
+      "input_count": 608
+    },
+    "ui": {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\link.exe",
+        "@C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\ui\\link.private.rsp"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\ui",
+      "returncode": 0,
+      "inputs_unchanged": true,
+      "comparison": {
+        "passed": true,
+        "unexplained_difference_count": 0,
+        "unexplained_first_offsets": [],
+        "sections": [
+          {
+            "name": ".text",
+            "rva": 4096,
+            "virtual_size": 211532,
+            "raw_size": 211968,
+            "raw_offset": 1024,
+            "characteristics": 1610612768,
+            "accepted_sha256": "3a391bf27fd9e63ff8df1ca4907507b2a94268fe5e3cdf75d406b3af37995784",
+            "private_sha256": "3a391bf27fd9e63ff8df1ca4907507b2a94268fe5e3cdf75d406b3af37995784",
+            "raw_equal": true,
+            "equal_after_enumerated_timestamp_normalization": true
+          },
+          {
+            "name": ".rdata",
+            "rva": 217088,
+            "virtual_size": 66680,
+            "raw_size": 67072,
+            "raw_offset": 212992,
+            "characteristics": 1073741888,
+            "accepted_sha256": "db49664c1f1ece2b0ff054cf94d145d992eaecf9185127c6973619839c7ca160",
+            "private_sha256": "da7649628f87cb5cd3785e77908dc0901d76365b03df652dd50400aa26f51459",
+            "raw_equal": false,
+            "equal_after_enumerated_timestamp_normalization": true
+          },
+          {
+            "name": ".data",
+            "rva": 286720,
+            "virtual_size": 3815304,
+            "raw_size": 22528,
+            "raw_offset": 280064,
+            "characteristics": 3221225536,
+            "accepted_sha256": "c0eaf2a5b59cb6b1a9272618837f9fe7f9c86949c4666a6780d23e421e08a8bb",
+            "private_sha256": "c0eaf2a5b59cb6b1a9272618837f9fe7f9c86949c4666a6780d23e421e08a8bb",
+            "raw_equal": true,
+            "equal_after_enumerated_timestamp_normalization": true
+          },
+          {
+            "name": ".fptable",
+            "rva": 4104192,
+            "virtual_size": 128,
+            "raw_size": 512,
+            "raw_offset": 302592,
+            "characteristics": 3221225536,
+            "accepted_sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+            "private_sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+            "raw_equal": true,
+            "equal_after_enumerated_timestamp_normalization": true
+          },
+          {
+            "name": ".reloc",
+            "rva": 4108288,
+            "virtual_size": 15872,
+            "raw_size": 15872,
+            "raw_offset": 303104,
+            "characteristics": 1107296320,
+            "accepted_sha256": "c9d73930201e9330af11a751216aa17f859b25b0f7df9e4a1648fa861e70d72a",
+            "private_sha256": "c9d73930201e9330af11a751216aa17f859b25b0f7df9e4a1648fa861e70d72a",
+            "raw_equal": true,
+            "equal_after_enumerated_timestamp_normalization": true
+          }
+        ],
+        "enumerated_metadata_dwords": [
+          {
+            "cause": "IMAGE_FILE_HEADER.TimeDateStamp",
+            "offset": 272,
+            "rva": null,
+            "old": 1796372534,
+            "new": 1796394645,
+            "changed": true
+          },
+          {
+            "cause": "IMAGE_EXPORT_DIRECTORY.TimeDateStamp",
+            "offset": 278052,
+            "rva": 282148,
+            "old": 4294967295,
+            "new": 4294967295,
+            "changed": false
+          },
+          {
+            "cause": "IMAGE_DEBUG_DIRECTORY[type=13 COFFGROUP].TimeDateStamp",
+            "offset": 275468,
+            "rva": 279564,
+            "old": 1796372534,
+            "new": 1796394645,
+            "changed": true
+          }
+        ],
+        "image_base": 1073741824,
+        "image_size": 4124672,
+        "entry_rva": 121392
+      },
+      "artifacts": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\ui\\command.json",
+          "bytes": 1352,
+          "sha256": "b9ea345309376baf31fcba628dacdf930b2f04f3d84e2cff516cf158b5e5f53f"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\ui\\link.log",
+          "bytes": 314,
+          "sha256": "50dd07ec97cb066b9089838cdacb3d37f9c5edd6631de342af8a4c3f56268ba3"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\ui\\link.private.rsp",
+          "bytes": 4886,
+          "sha256": "b6fb94f0de52f96500c15df2bfbf116ffff605469f91b932899554b9c0d342c9"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\ui\\uix86.dll",
+          "bytes": 318976,
+          "sha256": "fe1ceab53369faf03bb083166f97bde1ccc21ee763db26bcb1bf5a974c69e112"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\ui\\uix86.exp",
+          "bytes": 1101,
+          "sha256": "8fc8cde020de26c9a8a07e51b6eadeea9de0f10eb3e84707b2b6c7236c90cd47"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\ui\\uix86.lib",
+          "bytes": 1832,
+          "sha256": "a975a1604beb658a1a46c71a4d1f40422889854335009d4356afdc6f6ee8f282"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0059-symbols\\ui\\uix86.map",
+          "bytes": 442484,
+          "sha256": "5579ae7d85e2ef85a9f1e2d1445f62867ce9627da9cb48110dfe1671adbb8b5e"
+        }
+      ],
+      "input_count": 554
+    }
+  }
+}

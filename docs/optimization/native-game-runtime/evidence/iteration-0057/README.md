@@ -1,0 +1,21 @@
+# E0059 / iteration0057 — live UI state boundary
+
+Parent ae049ddaeda25079b37085de655cd2eaf5af64fd; production src0fe962e5eb7495f8727f177ddc42b0a228895658 unchanged. Read acceptance-plan.json first. This stage accepts bounded metadata observation, not reliable menu input or campaign completion.
+
+`relink-receipt.json` condenses the hashed602677-byte private proof: accepted object/library pins unchanged, exact PE layout/bytes except structurally enumerated timestamps; .text/.data/.reloc raw equal. `relink_symbols.py` records reproducible private commands and proof algorithm. `proven-rvas.json` names private maps and fullproof, not an instruction to replace accepted binaries. `layout.json`, helpers, build.cmd and layout-manifest.json establish actual x86 header ABI; first combined-TU attempt failed on unguarded duplicate bg_public.h, separate header contexts fixed it. No simplified ABI copies.
+
+`ui-state-receipt.json` binds owner/module pins and full private scalar sample hash. `ui-samples.csv` projects all418 records. NewGame430,252 visibly moved OS pointer but post-action UI was0,0. Late titlebar-close attempt moved actual UI305,0; mainmenu remained visible, itemfocus absent. Sampling is non-atomic and cannot prove every event or action execution. See runtime-result.json for first NOT_EVALUATED trial, owned deadlines/reaps and unchanged resources. loopback.json retains wrapper's legacy E0057 label; outer test is E0059. Its target_session_verified=false is retained, no extra session-identity claim added.
+
+`--record-events` is explicit port-only journal1, not a production change; synchronous I/O and disabled local smoothing exclude speed comparison. Decoder exports only numeric mouse/selected-key headers and type counts; no strings/pointers/payloads. mmap512MiB/event bounds handle the observed large journal without unbounded heap copies. Both actual journals strictly refused incomplete trailing headers after watchdog; do not strip/normalize tails, infer missing events or publish raw journal/journaldata. Authored validation covers valid payload skipping, unrelated key/char filtering, record limit and4 malformed cases.
+
+Reproduce on this VPS (fresh private output paths, mutex, verified localRDP; no password in command/argv/env/file):
+
+```powershell
+python tools/automation/native_campaign_runtime.py --go --experiment E0059 --case port --record-events --mesa-manifest build/native-campaign-runtime/dependencies/mesa-26.3.1-msvc/mesa-wgl-x86-manifest.json --mesa-extension-max-year 2005 --menu --seconds 120 --out build/native-campaign-runtime/NEW-private-state
+python tools/automation/sample_native_ui_state.py --report build/native-campaign-runtime/NEW-private-state/report.json --symbols build/native-campaign-runtime/e0059-symbols/proven-rvas.json --layout build/native-campaign-runtime/e0059-layout/layout.json --out build/native-campaign-runtime/NEW-private-samples.json --seconds 60 --interval-ms 100
+python tools/automation/analyze_native_event_journal.py --journal build/native-campaign-runtime/NEW-private-state/profile/main/journal.dat --layout build/native-campaign-runtime/e0059-layout/layout.json --out build/native-campaign-runtime/NEW-private-events.json
+```
+
+Observe actual fresh Sky window before exactly one supported action; never use retail with these port RVAs. First launch here missed observation because Node had reset and the late owned-process sampler refused identity; retained as NOT_EVALUATED, not game failure. For future complete queue capture arrange normal engine quit before supervisor deadline; truncation remains a refusal.
+
+Next: source already calls SetCapture/ClipCursor on activation, but ignores result and doesn't maintain it. Win32 motion uses GetCursorPos plus two successful recenters; WM_MOUSEMOVE uses button masks, not XY. DirectInput declarations unused. User now explicitly requests temporary active-window confinement. A separate `test/native-window-mouse-capture` worktree starts at ae049dd, with opt-in test guard, verified foreground/clientrect/capture/recenter and release on loss/exit. Candidate build/live test and integration remain pending; do not alter default production capture or silently merge into the server/SteamDeck branches. No new retail/campaign/Training or speed grant.

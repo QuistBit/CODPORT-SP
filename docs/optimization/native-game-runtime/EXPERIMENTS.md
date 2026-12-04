@@ -1,5 +1,17 @@
 # Журнал опытов GAME
 
+**Итог E0059 — измерено настоящее UI-состояние; захват мыши остаётся открытым**
+
+Итерация0057, parent `ae049dd`: без правок production восстановлены адреса существующих ENGINE/UI через приватный MAP-only relink принятых объектов. Все executable/data/relocation bytes и layout совпали; разрешены только перечисленные PE timestamps. Отдельный native x86 helper с настоящими headers дал layouts без diagnostics. Принятые бинарники не заменялись.
+
+Read-only sampler связал PID/creation/image и loaded module hashes/bases. За60.064с получены418 snapshots: KEYCATCH_UI=2, DC==uiInfo,37menus, mainvisible/focused, cursorItem=-1, ни одного focused/hovered item. После Sky NewGame внешний pointer переместился, UI оставался0,0. На51.286729с после поздней попытки закрыть окно UI сдвинулся305,0:364samples0,0 и54samples305,0. Это частичная доставка движения, не полностью мёртвый input. Между samples возможны необнаруженные transitions; bracket equality не атомарность, action pointer не выполнение.
+
+Порт получил opt-in `--record-events` через существующий journal1; retail flag отклоняется. Оба реальных журнала оборваны owned watchdog и строго REFUSED: частичная очередь не публикуется и отсутствие SE_MOUSE/KEY не утверждается. Авторские parser filtering/bounds/4malformed cases PASS; mmap limit512MiB обусловлен первым326.6MB journal, truncation checks сохранены. Первый live trial NOT_EVALUATED: reset Node не запустил RDP, поздний sampler отказал после exit. Второй прошёл настоящий localRDP+Sky UI sampling. Оба game watchdog/reap и localRDP exit0/jobclose/reap PASS, originals16/runtime/Mesa pins unchanged.
+
+Source audit уточнил Win32 backend: кнопки WM masks, движение GetCursorPos с двумя успешными recenters; DirectInput declarations не потребляются. SetCapture/ClipCursor уже вызываются при activation, но результат не проверяется и удержание не обновляется. Следующий шаг — диагностировать реальные foreground/capture/clip/recenter gates. По новому явному запросу пользователя подготовлена отдельная branch/worktree `test/native-window-mouse-capture` от `ae049dd` для временного opt-in confinement test; это ещё не принятый фикс и не интеграция. Production src0fe/серверные оптимизации сохранены. Training/campaign, оригинальная input семантика и ускорение не подтверждены.
+
+[Доказательства и команды](evidence/iteration-0057/README.md).
+
 **Итог E0058 — фактические input receipts и граница scan code/UI**
 
 Итерация0056: расширен только авторский native_desktop_fixture.cpp — bounded128 numeric own-window LButton/F8 events, QPC, rawwParam/lParam/scan bits, focus/active и foreground-only16мсpoll. Native x64/W4/O2 без warnings,7 lifecycle/refusal checks PASS. Реальное окноPID17296/creation/session2/foreground/fullcoverage сопоставлено с Sky; произвольные клавиши/текст/глобальные hooks не собираются.

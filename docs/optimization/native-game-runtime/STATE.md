@@ -2,24 +2,32 @@
 
 | Поле | Состояние на 4 декабря 2026 года |
 |---|---|
-| Рабочая копия | `C:\Users\Administrator\Documents\Codex\CODPORT-SP-native-game-runtime` |
 | Рабочая ветка | `optimization/native-game-runtime` |
-| Исходная ветка | `architecture/native-actor-runtime` |
-| Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `2052fcdc24d9f3d55105cf6489ef866c43c01446` |
-| Итерация | `0056`, E0058 Input witness / scan-zero and live UI frontier |
-| Этап | P0 actual input boundary measured; live engine/UI dispatch remains |
-| Текущая подзадача | NCR-011 IN_PROGRESS; own-window WM facts accepted, simple center adapter not accepted |
-| Сделано | Ownfixture logs actual click/F8 masks/scans/QPC; scan0 incompatibility with port MapKey identified. Source path audit and actual UI DLL pin; center geometry measured, no menu transition. Finite ownprocess cleanup PASS. |
-| Незавершённое | Longer bounded local session/keeper, reliable input/checkpoints/fullTraining→us_intro; rawBMP export diagnostics optional. Campaign-launcher process-tree admission, headless/P1/P2/P9 and B4B2/D3 remain. |
-| Производственное состояние | Src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` unchanged; серверные оптимизации сохранены. Production client/renderer правки только отдельными branch/worktree; merge/rebase/force push запрещены. |
-| Компиляция | Production src unchanged/exactE0050fourmodules retained. Authored x64 fixture /W4 /O2 build0 warnings;7 lifecycle/refusal PASS. No redundant GAME build. |
-| Тесты | Actual own-window LButton1→0/48831us and F8scan0/14808us, identity/focus/cleanup PASS. First center trial expired beforeaction; second had no transition. Three localRDP clients/2portwatchdogs reaped; allresourcepins unchanged. |
-| Блокеры | Live engine/UI event/cursor/focus/action state unobserved; scan-preserving test input needed. RawBMP exporter and longer session bounds remain; headless/B4B2/D3 unchanged. |
-| Следующий шаг | NCR-011: bind actual engine/UI input state before any new click: inspect available E0050 PDB/map symbols and existing developer diagnostics, then observe own live cls.keyCatchers, SE_KEY/K_MOUSE1, uiInfo.uiDC cursor/focused menu/item/action. Keep source unchanged if read-only symbols suffice; otherwise prepare a separately based client diagnostic worktree/patch, no automatic integration. Separately require scan-code-preserving test input, not a production VK workaround. Do not retry the rejected simple center-click or infer retail internals. |
-| Автоматизация | `codport-sp-game` ACTIVE каждые30мин; текущий регламент P0–P9 сохранён |
+| Исходная ветка / Base SHA | `architecture/native-actor-runtime` / `be32540c857f6b099eade25f843065263eb19c6b` |
+| Последний принятый коммит до итерации | `ae049ddaeda25079b37085de655cd2eaf5af64fd` |
+| Итерация / этап | `0057` / E0059, NCR-011 P0 qualified live UI state |
+| Сделано | Exact MAP-only proof; actual-header x86 layout; finite read-only sampler418snapshots; opt-in port journal and strict filtered decoder; live UI frontier recorded. |
+| Незавершённое | Capture/relative input; complete journal shutdown/queue receipt; scan-preserving keys; original/port replay, Training→us_intro; keeper/general job admission/headless/B4B2/D3/P1–P9. |
+| Производственное состояние | Src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` unchanged. Existing optimization preserved; no merge/rebase/protected branch/GSC edits. |
+| Компиляция | Metadata-only native x86 helpers0diagnostics; MAP-only relink proof PASS, existing E0050fourmodules retained. No production changes/redundant GAME rebuild. |
+| Тесты | Live PID/creation/module/layout checks PASS418; parser filtering/bounds/4malformed PASS; actual2journals REFUSED truncated. Owned game/RDP cleanup and immutable inputs PASS. |
+| Блокеры | No actual menu activation; cursor and external pointer differ, some motion reachesUI late. Queue unknown due truncation; capture/recenter gates not yet sampled. |
+| Следующий конкретный шаг | User explicitly authorized temporary active-window mouse confinement. Separate worktree/branch `test/native-window-mouse-capture` baseae049dd: compile guarded opt-in candidate, verify actual GetCapture/GetClipCursor/foreground/recenter, release on focus loss/exit, test one relative movement then menu. No automatic integration. |
+| Автоматизация | `codport-sp-game` ACTIVE30мин; mutex retained through current work. |
 
-Актуальная вершина определяется Git. Последний принятый SHA относится к состоянию до этой итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+Актуальная вершина определяется Git; SHA в таблице — до итерации. Текущая временная клиентская ветка независима от серверной и Steam Deck.
+
+**Итог E0059 — измерено настоящее UI-состояние; захват мыши остаётся открытым**
+
+Итерация0057, parent `ae049dd`: без правок production восстановлены адреса существующих ENGINE/UI через приватный MAP-only relink принятых объектов. Все executable/data/relocation bytes и layout совпали; разрешены только перечисленные PE timestamps. Отдельный native x86 helper с настоящими headers дал layouts без diagnostics. Принятые бинарники не заменялись.
+
+Read-only sampler связал PID/creation/image и loaded module hashes/bases. За60.064с получены418 snapshots: KEYCATCH_UI=2, DC==uiInfo,37menus, mainvisible/focused, cursorItem=-1, ни одного focused/hovered item. После Sky NewGame внешний pointer переместился, UI оставался0,0. На51.286729с после поздней попытки закрыть окно UI сдвинулся305,0:364samples0,0 и54samples305,0. Это частичная доставка движения, не полностью мёртвый input. Между samples возможны необнаруженные transitions; bracket equality не атомарность, action pointer не выполнение.
+
+Порт получил opt-in `--record-events` через существующий journal1; retail flag отклоняется. Оба реальных журнала оборваны owned watchdog и строго REFUSED: частичная очередь не публикуется и отсутствие SE_MOUSE/KEY не утверждается. Авторские parser filtering/bounds/4malformed cases PASS; mmap limit512MiB обусловлен первым326.6MB journal, truncation checks сохранены. Первый live trial NOT_EVALUATED: reset Node не запустил RDP, поздний sampler отказал после exit. Второй прошёл настоящий localRDP+Sky UI sampling. Оба game watchdog/reap и localRDP exit0/jobclose/reap PASS, originals16/runtime/Mesa pins unchanged.
+
+Source audit уточнил Win32 backend: кнопки WM masks, движение GetCursorPos с двумя успешными recenters; DirectInput declarations не потребляются. SetCapture/ClipCursor уже вызываются при activation, но результат не проверяется и удержание не обновляется. Следующий шаг — диагностировать реальные foreground/capture/clip/recenter gates. По новому явному запросу пользователя подготовлена отдельная branch/worktree `test/native-window-mouse-capture` от `ae049dd` для временного opt-in confinement test; это ещё не принятый фикс и не интеграция. Production src0fe/серверные оптимизации сохранены. Training/campaign, оригинальная input семантика и ускорение не подтверждены.
+
+[Доказательства и команды](evidence/iteration-0057/README.md).
 
 **Итог E0058 — фактические input receipts и граница scan code/UI**
 

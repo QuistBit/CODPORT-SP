@@ -1,5 +1,9 @@
 # Измерения нативной GAME
 
+**E0059 /0057 — функциональная UI диагностика, без кандидата ускорения**
+
+Same KVM4vCPU/8GiB/noGPU/Mesa26.3.1/year2005/src0fe. Journal1 changes I/O and disables local smoothing. Port1 wall180.2384028s/CPU509.859375s, peakWS153800704B/pagefile428138496B; port2 wall120.1710712s/CPU288.703125s, peakWS157671424B/pagefile429604864B. Different deadlines/input/session states, no AB/BA/tick extrapolation. UI418 snapshots/60.0641695s, configured100ms interval, observed scheduling gaps included; not an input latency benchmark. LocalRDP181.218833s/exit0. [Receipts](evidence/iteration-0057/runtime-result.json).
+
 **E0058 /0056 — input/event diagnostics, no speed experiment**
 
 Same WindowsServer2025/KVM4vCPU/~8GiB/noGPU/src0fe. One own-window click: WM receipt separation48.831ms; one F8:14.808ms withscan0. QPC-relative WindowProc times include dispatch/scheduling, not physical input latency or minimum game hold. No repeated distribution/AB/BA claim.

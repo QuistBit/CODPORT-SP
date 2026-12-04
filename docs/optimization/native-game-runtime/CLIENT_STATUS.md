@@ -1,5 +1,7 @@
 # Client Runtime — состояние восстановления
 
+E0059/0057: qualified read-only UI418samples, catcher2/DCmatches/menu37; post-NewGame cursor0,0, late305,0, no item focus/transition. Both journal queues REFUSED truncated, no absence proof. Existing Win32 capture/recenter gates need live diagnosis. Explicit user authorizes separate temporary test branch `test/native-window-mouse-capture` at ae049dd; no integration/campaign/speed grant. [Evidence](evidence/iteration-0057/README.md).
+
 E0058/iteration0056: measured actual owned-window mousemask1→0/48.831ms and F8VK119/scancode0/14.808ms. Port source uses scan bits, index0→key0; original semantics unknown. Native UI DLL path/hash confirmed; simple centerclick didnotactivate menu. Next live engine/UI dispatch/focus/cursor witness, no blindclick or production workaround. Src0fe unchanged, no campaign/inputreplay/performance grant. [Evidence](evidence/iteration-0056/README.md).
 
 E0057/iteration0055: ordinary local headlessRDP maintained existing session2, actual Sky frames and original menu/Miles worked without externalRDP; real CABLE PCM remained available after disconnect. Native job/privacy guards8cases PASS, all production/resource pins unchanged. One quickNewGame click had no transition; rawRDP exporter0BMP remains UNVERIFIED. No Training/campaign/input/performance grant. [Evidence](evidence/iteration-0055/README.md).

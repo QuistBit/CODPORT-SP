@@ -407,6 +407,11 @@ def make_plan(args):
         settings['fs_cdpath'] = ''
     if mesa_environment:
         settings['r_glDriver'] = str(runtime/'opengl32.dll')
+    record_events = bool(getattr(args, 'record_events', False))
+    need(not record_events or args.case == 'port',
+         'Event journal format is qualified for the port only; retail recording refused')
+    if record_events:
+        settings['journal'] = '1'
     command = [str(runtime/('WolfSP.exe' if args.case == 'port' else 'CoDSP.exe'))]
     for key, value in settings.items():
         command.extend(['+set', key, value])
@@ -441,6 +446,9 @@ def make_plan(args):
             'acceptance': {'launch': False, 'visual': False, 'campaign': False,
                            'reproducible_input': False, 'screenshots': False, 'GAME_tick_performance': False},
             'capture_and_input': 'Use computer-use skill on returned unique game window; checkpoint capture/input orchestration pending.',
+            'event_journal': {'enabled': record_events, 'raw_private_only': True,
+                              'port_PE32_header_bytes': 24,
+                              'timing': 'Instrumented functional run: synchronous journal I/O and disabled local smoothing; no performance comparison' if record_events else 'default unchanged'},
             'raw_logs_private': True, 'commercial_payload_publication': False,
             'measurement_scope': 'Whole direct process including startup/loading, GAME and CPU renderer; not GAME tick/FPS benchmark.'}
 
@@ -582,6 +590,8 @@ def main():
     parser.add_argument('--experiment', default='E0055', help='Evidence experiment identifier E####')
     parser.add_argument('--capture-crash', action='store_true',
                         help='Opt-in own-process debug events and private second-chance dump; changes debugger state/timing')
+    parser.add_argument('--record-events', action='store_true',
+                        help='Port-only existing +set journal 1; private functional event record, changes I/O and frame smoothing')
     parser.add_argument('--steam-dir', type=Path,
                         help='Original-only installed Steam directory to prepend to this child PATH')
     parser.add_argument('--mesa-manifest', type=Path,
