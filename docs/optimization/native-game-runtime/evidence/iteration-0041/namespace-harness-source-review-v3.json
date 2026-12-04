@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "experiment": "E0043",
+  "iteration": "0041",
+  "review_kind": "v3-test-only-host-repair-source-review",
+  "review_status": "source-clear-for-root-native-validation",
+  "native_jobs_by_reviewer": 0,
+  "production_src_tree_unchanged": "9a8cbd364c1596a9f3c52b3db6bc90b5027a4b25",
+  "inputs": [
+    {
+      "path": "tools/tests/gsc_declaration_namespace_test.c",
+      "bytes": 20784,
+      "sha256": "0d4a3bb7da50b2c9577fbd8e38d28d03d5233da8df3a36e5fe35d3af976b269b"
+    },
+    {
+      "path": "tools/tests/run_gsc_declaration_namespace_test.py",
+      "bytes": 27405,
+      "sha256": "3c514039bd7b4504228b0813888d8174d1cb81fd53831e39627bb0eb6af90af9"
+    },
+    {
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0041/namespace-case-plan.json",
+      "bytes": 4931,
+      "sha256": "c3cc42950d4f0d3e53ade8119b1f162898baa26c31cea4735f2bddb5827696d2"
+    }
+  ],
+  "supersedes_source_GO": {
+    "path": "docs/optimization/native-game-runtime/evidence/iteration-0041/namespace-harness-source-review.json",
+    "bytes": 2703,
+    "sha256": "26b12a7f3560784442fef317da606925ead49401a8ff98c19b5378533b7c1492"
+  },
+  "correction": "Earlier v2 source review missed unconditional R198 console-host requirement and terminal Program clearing. Root native candidate v2 failed before group32 emission; this source review does not itself rerun native validation.",
+  "source_cause": "gsc_session_prepare_runtime always selects console_int32_display when R198 execution_extensions is set. That selector requires query_gate and print/println; v2 factory passed NULL console. Other R198 runtime-positive diagnostic groups shared the missing dependency.",
+  "v3_findings": [
+    "Typed public console callbacks match GscSessionConsoleHost signatures and hard-fail any unexpected invocation. Generated factory passes the copied host for both actual source sides. No console invocation is expected by authored scripts.",
+    "Actor declaration-only terminal refusal correctly preserves saved compiled identity observation while has_program and has_runtime snapshots are false: session_failed calls session_drop.",
+    "Failure-only diagnostics read public Session snapshot and active operation/error observations. No private Game state, fake World/Actor authority, production code change, source overlay or oracle weakening.",
+    "Fixed finite group cardinalities remain 52 candidate and 12 control; root must rebuild all four test configurations after source freeze."
+  ],
+  "limits": [
+    "Source evidence only, not a native pass.",
+    "Whole Game build and owner-component proof are root-owned and unaffected by this test-only repair."
+  ]
+}

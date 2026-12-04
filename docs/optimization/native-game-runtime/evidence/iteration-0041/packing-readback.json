@@ -1,0 +1,182 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "experiment": "E0043",
+  "source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0041\\packing_readback_e43.py",
+    "bytes": 19307,
+    "sha256": "1f561838ac68c7934a106a95e1ac2dde54d44bb87403b6237f47b9e4627dcc1f"
+  },
+  "native_jobs": 0,
+  "compiled_input_mutations": 0,
+  "original_resource_reads": 0,
+  "accepted_source_proof": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0041\\independent-final-readback.json",
+    "bytes": 25450,
+    "sha256": "717a17f23d325e196c0c45a098a0d6a58070717c445dfa09c33e66f46f81b72d"
+  },
+  "retention": {
+    "verdict": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0041\\retention-verdict.json",
+      "bytes": 10388,
+      "sha256": "66244fbd1a72d9954d7ce1f98699e6bc66c64b7bb668631cc4b4ffe6285b3d7f"
+    },
+    "namespace_groups": 128,
+    "owner_cases": 58,
+    "protocol_totals": {
+      "positive_groups": 128,
+      "output_mutation_rejections": 80,
+      "generated_input_rejections": 12,
+      "invalid_CLI_exit2": 4,
+      "semantic_comparisons": 4
+    },
+    "full_build_modules": 4,
+    "fresh_GAME_objects": 60,
+    "broader_compile_steps": 4,
+    "broader_run_steps": 5
+  },
+  "packing": {
+    "raw_files": 644,
+    "raw_bytes": 11565553,
+    "raw_chunks": 660,
+    "containers": 4,
+    "raw_inventory_parts": [],
+    "opaque_files": 4133,
+    "opaque_inventory_parts": [
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0041\\packed\\opaque-inventory-0001.json",
+        "bytes": 698968,
+        "sha256": "41c51117c60241df7a02e6a873ca8e5dea01056e8f12f22f693a0c879dac71e8"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0041\\packed\\opaque-inventory-0002.json",
+        "bytes": 698744,
+        "sha256": "c4a78b7c3117f748f8ab1e996c1a0c8f005e0bffbeb01ee9cded76db0ee15d55"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0041\\packed\\opaque-inventory-0003.json",
+        "bytes": 309636,
+        "sha256": "333b00161b42eed6def64b7fe00e03f0b05809e66b97336d5fe6ba7cdb86f1aa"
+      }
+    ],
+    "raw_current_bytes_equal": true,
+    "opaque_payloads_reopened": false,
+    "opaque_scope": "Opaque entries retain only strict path/byte-count/SHA256/role metadata; current physical existence/size checked, content not reopened."
+  },
+  "six_documents": [
+    {
+      "document": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\STATE.md",
+        "bytes": 87847,
+        "sha256": "927fc8653070db0a225d549c9421602dee3e22d6f8153b0043e44acb44349582"
+      },
+      "UTF8": "passed",
+      "new_local_targets": [
+        {
+          "target": "evidence/iteration-0041/component-summary.json",
+          "resolved": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0041\\component-summary.json"
+        },
+        {
+          "target": "evidence/iteration-0041/namespace-candidate-source-review.json",
+          "resolved": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0041\\namespace-candidate-source-review.json"
+        },
+        {
+          "target": "evidence/iteration-0041/namespace-source-boundary.md",
+          "resolved": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0041\\namespace-source-boundary.md"
+        }
+      ],
+      "missing_new_local_targets": [],
+      "missing_historical_local_targets_report_only": []
+    },
+    {
+      "document": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\TASKS.md",
+        "bytes": 34409,
+        "sha256": "50b3f71248e4db7cbd1f70c9f3606e7624925fc91878c2033bd82cf2085e9d58"
+      },
+      "UTF8": "passed",
+      "new_local_targets": [
+        {
+          "target": "evidence/iteration-0041/component-summary.json",
+          "resolved": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0041\\component-summary.json"
+        },
+        {
+          "target": "evidence/iteration-0041/namespace-source-boundary.md",
+          "resolved": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0041\\namespace-source-boundary.md"
+        }
+      ],
+      "missing_new_local_targets": [],
+      "missing_historical_local_targets_report_only": []
+    },
+    {
+      "document": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\EXPERIMENTS.md",
+        "bytes": 197118,
+        "sha256": "fcacce58569421707fdedd6b0c4d321b901bd50934b12035bf60cfd4e63bcd16"
+      },
+      "UTF8": "passed",
+      "new_local_targets": [
+        {
+          "target": "evidence/iteration-0041/component-summary.json",
+          "resolved": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0041\\component-summary.json"
+        }
+      ],
+      "missing_new_local_targets": [],
+      "missing_historical_local_targets_report_only": []
+    },
+    {
+      "document": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\BENCHMARKS.md",
+        "bytes": 226767,
+        "sha256": "844420a7ce1c6d4ea73cf37ebf474e75f6bfaf41129dd6126f8602b2b8b44022"
+      },
+      "UTF8": "passed",
+      "new_local_targets": [
+        {
+          "target": "evidence/iteration-0041/component-summary.json",
+          "resolved": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0041\\component-summary.json"
+        }
+      ],
+      "missing_new_local_targets": [],
+      "missing_historical_local_targets_report_only": []
+    },
+    {
+      "document": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\HANDOFF.md",
+        "bytes": 141155,
+        "sha256": "021b76fd6148c8460ec10d2470e1b8fa42f87fcb67f40ee98fe4811b383a1419"
+      },
+      "UTF8": "passed",
+      "new_local_targets": [],
+      "missing_new_local_targets": [],
+      "missing_historical_local_targets_report_only": []
+    },
+    {
+      "document": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\NATIVE_GAME_RUNTIME.md",
+        "bytes": 86457,
+        "sha256": "7e11a19614c959c62ca2ec6aad12ba0ea67d53cb8f1b7ab2dd3835c6cf02ca8f"
+      },
+      "UTF8": "passed",
+      "new_local_targets": [
+        {
+          "target": "native-game-runtime/evidence/iteration-0041/component-summary.json",
+          "resolved": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0041\\component-summary.json"
+        }
+      ],
+      "missing_new_local_targets": [],
+      "missing_historical_local_targets_report_only": []
+    }
+  ],
+  "raw_index": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0041\\packed\\raw-index.json",
+    "bytes": 414393,
+    "sha256": "9bc928e0c3545afa2d52a4ee563d4f6ff9c2556d4dd9fbb7a126accfc665cf62"
+  },
+  "limits": [
+    "No native jobs or regenerated-input mutation in this readback.",
+    "Opaque artifact content remains hash-only and is not reopened.",
+    "Historical pre-existing broken document targets are reported, not accepted as new links.",
+    "No performance/full-tick/full-campaign/genuine-Actor-world acceptance is inferred from packing."
+  ]
+}

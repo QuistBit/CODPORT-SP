@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "experiment": "E0043",
+  "status": "PRODUCTION_SOURCE_CLEAR_PENDING_NATIVE_HARNESS",
+  "source_parent": "b87c3f469655a537f4d0df3fc740443f53635340",
+  "control_src_tree": "73dc8ae6befdfcec9b1cdab81f223295b60dd173",
+  "changed_production_files": [
+    "src/game/cod1_gsc/gsc_declaration_namespace.h",
+    "src/game/cod1_gsc/gsc_session.c",
+    "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+    "src/game/cod1_gsc/gsc_session_root_map.inc"
+  ],
+  "production_pins": [
+    {
+      "file": "src/game/cod1_gsc/gsc_declaration_namespace.h",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_declaration_namespace.h",
+      "bytes": 815,
+      "sha256": "767720812cf8695a470ed6b6d593aa3c7b783c44b28c86f2a14994d6c6df5cbb"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session.c",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session.c",
+      "bytes": 215763,
+      "sha256": "7ddfd8993d8ee14cd23bcb0bdddf5fc939a0df97c8f34298d0743b90d5580060"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_animation_namespace.inc",
+      "bytes": 14203,
+      "sha256": "ec6e3b87e42156b6071cc80a802b9c245612402fbfaa554b7d32bb88536406a1"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_root_map.inc",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_root_map.inc",
+      "bytes": 2115,
+      "sha256": "be3a10954a0a42f8915777f81d261aedcd1ea02f31c2e5513538534d14e10bf7"
+    }
+  ],
+  "baseline": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0041\\namespace-source-boundary.json",
+    "bytes": 45996,
+    "sha256": "651a41e6b214297064aa40ea53f4b9c8279c3ba098d53c697ca95f43cc0f2536"
+  },
+  "legacy_mode0_equivalence": {
+    "passed": true,
+    "specialized_conditional_expressions": 3,
+    "method": "Specialize declaration=0, remove only the new private zero-mode publication write, compare C tokens while ignoring comments/whitespace/parentheses. Actual control native regressions remain required.",
+    "old_body": {
+      "name": "gsc_session_select_map_animation_namespace",
+      "start_line": 162,
+      "end_line": 188,
+      "canonical_body_bytes": 3146,
+      "canonical_body_sha256": "abf1aa0729c17bc703f692170f04d1a6ca133e286a60e1fe317843afb0a4b8bd"
+    },
+    "new_helper_body": {
+      "name": "session_select_copied_animation_namespace",
+      "start_line": 164,
+      "end_line": 193,
+      "canonical_body_bytes": 3442,
+      "canonical_body_sha256": "f47548b0dfa8afe667d19af6e3d5662662fbd3e47bc5c0cc4b02c38fa0ad7dcf"
+    },
+    "callback_and_owned_parse_order_preserved": true
+  },
+  "preserved_Actor_and_start_bodies": [
+    {
+      "file": "src/game/cod1_gsc/gsc_session.c",
+      "name": "gsc_session_start",
+      "canonical_body_sha256": "8e45b6f9a809de36362f84f801aa5d835e5741181e9fd55726b266957d8675f1"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+      "name": "gsc_session_select_r203_actor_bootstrap",
+      "canonical_body_sha256": "51724427d991091c8ecb7fa85f8bf9a88c27ac3845f9e7fcb58cc2732be135b6"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+      "name": "gsc_session_select_actor_program",
+      "canonical_body_sha256": "2ebf5e17857989f6e9aafbfcffa9e8e8846f49fd4263a7aadfa8037710213a6b"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+      "name": "gsc_session_select_map_actor_program",
+      "canonical_body_sha256": "63517e5330482c612ee5d982966bcb50310af4952d93b8bd6d21a26d8bad7dd0"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+      "name": "gsc_session_admit_actor_bootstrap",
+      "canonical_body_sha256": "63f9370dcd09d8d3c3cb2705037af1b859f1f7a044bb0dc84bc908c71d4f19d6"
+    }
+  ],
+  "unchanged_Program_Runtime_public_headers": true,
+  "new_flag_occurrences": [
+    {
+      "file": "src/game/cod1_gsc/gsc_session.c",
+      "line": 162,
+      "text": "int animation_namespace_enabled,animation_namespace_map_busy,declaration_namespace_enabled;"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_root_map.inc",
+      "line": 7,
+      "text": "if(s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||s->root_map_enabled||s->actor_bootstrap_enabled||s->declaration_namespace_enabled||!copy.receipt||!copy.current)"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+      "line": 58,
+      "text": "s->animation_namespace_enabled=s->declaration_namespace_enabled=0;memset(&s->map_animation_names,0,sizeof(s->map_animation_names));"
+    },
+    {
+      "file": "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+      "line": 189,
+      "text": "s->map_animation_names=copy.names;s->animation_namespace_map=copy.map_certificate;s->animation_namespace_enabled=1;s->declaration_namespace_enabled=declaration;ok=1;"
+    }
+  ],
+  "lifetime": "Newflag published only after copied catalog parse/certificate/currentness/input equality; destroy resets it, unload/drop/clear preserve it withownedcatalogs. Rootmap newmode bothorders mutuallyexclusive.",
+  "all_mapnames_consumers_reviewed": 36,
+  "scope_limits": [
+    "Typed diagnostic namespace/current providers qualify low-level API only",
+    "Ordinary ActorProgram declaration compatibility does not grant actual Actor bootstrap/start",
+    "Newmetadata sets no root-map/arithmetic/Actor/query/playback flags",
+    "Newmode may enable existing generic namespace prerequisites only; all additionaltypedprovider selections remainexplicit",
+    "No GAME integration or full world/stock closure/decoder/runtime coverage accepted",
+    "No native or compiler jobs invoked by this review"
+  ],
+  "source_review_generator": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0041\\namespace_candidate_source_review.py",
+    "bytes": 6010,
+    "sha256": "94fcc57f4e239a229bd9a33d1038e25a4efe4720ac3cecb0c31e3ecf0678f8c3"
+  },
+  "native_jobs_invoked": 0
+}

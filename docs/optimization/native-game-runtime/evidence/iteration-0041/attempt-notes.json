@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "status": "retained",
+  "attempts": [
+    {
+      "directory": "control-plain",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\control-plain\\report.json",
+        "bytes": 303303,
+        "sha256": "9760d2cb243a4225962d15bfda040f5386a970225dd77b908c5a7892265674aa"
+      },
+      "status": "passed",
+      "error": null,
+      "native_exit": 0,
+      "native_emitted_groups": 12,
+      "completion_marker": true,
+      "raw_native_stdout": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\control-plain\\native.stdout.log",
+        "bytes": 6630,
+        "sha256": "3f06dd7c94cd931c9493f0aa88b95d34b5342262dbb5a3a841a15e77eff445ed"
+      },
+      "raw_native_stderr": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\control-plain\\native.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "accepted_final_matrix": false,
+      "original_cleanup": true
+    },
+    {
+      "directory": "candidate-plain",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\candidate-plain\\report.json",
+        "bytes": 257262,
+        "sha256": "912faf969a9e63fd954f1d50fbfeb5b526828c6b0653906dc187c4d46682d134"
+      },
+      "status": "failed",
+      "error": "ValueError: Candidate actual namespace child exit/stderr",
+      "native_exit": 1,
+      "native_emitted_groups": 32,
+      "completion_marker": false,
+      "raw_native_stdout": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\candidate-plain\\native.stdout.log",
+        "bytes": 16762,
+        "sha256": "d71d70c2c701ca743f2d54ae3ca343ca451a798f1400dcb746f710e5afa61401"
+      },
+      "raw_native_stderr": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\candidate-plain\\native.stderr.log",
+        "bytes": 105,
+        "sha256": "d0378350d4472413abad0cf503f1ba2314db84931ccaf06010239111ca4a3a6c"
+      },
+      "accepted_final_matrix": false,
+      "original_cleanup": true
+    },
+    {
+      "directory": "control-plain-v3",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\control-plain-v3\\report.json",
+        "bytes": 303513,
+        "sha256": "a3e13cf8dc6b1d464b4fbb87e03199c6ad3f30d69f6096b07f84eb3cfa2a1226"
+      },
+      "status": "passed",
+      "error": null,
+      "native_exit": 0,
+      "native_emitted_groups": 12,
+      "completion_marker": true,
+      "raw_native_stdout": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\control-plain-v3\\native.stdout.log",
+        "bytes": 6630,
+        "sha256": "f23c9cf567858b929579d83ef318a2183146c4242fb57093af47412bbe2da5bb"
+      },
+      "raw_native_stderr": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\control-plain-v3\\native.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "accepted_final_matrix": false,
+      "original_cleanup": true
+    },
+    {
+      "directory": "candidate-plain-v3",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\candidate-plain-v3\\report.json",
+        "bytes": 257468,
+        "sha256": "e15854cf6b6a47f468a40e018c795ef4da9489da4a409495154396e961b548df"
+      },
+      "status": "failed",
+      "error": "ValueError: One copied metadata selector callback",
+      "native_exit": 0,
+      "native_emitted_groups": 52,
+      "completion_marker": true,
+      "raw_native_stdout": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\candidate-plain-v3\\native.stdout.log",
+        "bytes": 27388,
+        "sha256": "58768e4b46a15fab1cbfca77e7e807a61e25eaf48a22914b319836f6f056191d"
+      },
+      "raw_native_stderr": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\candidate-plain-v3\\native.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "accepted_final_matrix": false,
+      "original_cleanup": true
+    }
+  ],
+  "pre_native_oracle_correction": "V1 ordinary scalar float addition expectation corrected before new native builds; authored exact0.25+0.25 remains supported.",
+  "v2_native_failure": "Fixture factory omitted R198-required console host. V3 provides typed callbacks which abort if invoked; no console operation is authored. Validator also corrected has_program=false after terminal Actor cohort refusal; saved pre-refusal program identity remains observed.",
+  "v3_validator_failure": "All52 native cases passed; Python expected one PRESTART certificate in MoveDelta row. Existing move-delta-session.inc selector also calls currentness before load, so exact total is2. V4 fixes this single oracle and rebuilds all4 configurations at exact current runner/plan pins.",
+  "production_repair_or_rollback": false,
+  "production_src_tree_unchanged_across_repairs": "9a8cbd364c1596a9f3c52b3db6bc90b5027a4b25",
+  "old_attempt_sources_and_logs_retained": true,
+  "fresh_final_matrix": "four *-v4 directories only"
+}

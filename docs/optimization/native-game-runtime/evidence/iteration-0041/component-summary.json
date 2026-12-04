@@ -1,0 +1,227 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "experiment": "E0043",
+  "iteration": "0041",
+  "source_parent": "b87c3f469655a537f4d0df3fc740443f53635340",
+  "control_src_tree": "73dc8ae6befdfcec9b1cdab81f223295b60dd173",
+  "production_src_tree": "9a8cbd364c1596a9f3c52b3db6bc90b5027a4b25",
+  "production_changed": true,
+  "source_paths": [
+    "src/game/cod1_gsc/gsc_declaration_namespace.h",
+    "src/game/cod1_gsc/gsc_session.c",
+    "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+    "src/game/cod1_gsc/gsc_session_root_map.inc"
+  ],
+  "namespace_builds": [
+    {
+      "label": "control-plain",
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\control-plain-v4\\gsc-declaration-namespace-manifest.json",
+        "bytes": 265481,
+        "sha256": "445fcf713abb2ba35beb0f064f3ba572bc2f1b6ce83af4553a2fe0be5f4919ba"
+      },
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\control-plain-v4\\report.json",
+        "bytes": 303517,
+        "sha256": "b8dcddc2ac74e76317af186f86b1f9320f92535ba72045e0dd6792f43bfb316f"
+      },
+      "groups": 12,
+      "compiled_src_tree": "73dc8ae6befdfcec9b1cdab81f223295b60dd173",
+      "original_context_cleanup": null
+    },
+    {
+      "label": "candidate-plain",
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\candidate-plain-v4\\gsc-declaration-namespace-manifest.json",
+        "bytes": 221806,
+        "sha256": "b7ec7f1fa2dfa35aee60730a4f83b3a703919289c4ae180beb82ef8d13163e0b"
+      },
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\candidate-plain-v4\\report.json",
+        "bytes": 305988,
+        "sha256": "6e65ab6c0317106e1a0b24936b57beb695bd1daecf2230f62db1b6164c4627a2"
+      },
+      "groups": 52,
+      "compiled_src_tree": "9a8cbd364c1596a9f3c52b3db6bc90b5027a4b25",
+      "original_context_cleanup": true
+    },
+    {
+      "label": "candidate-asan",
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\candidate-asan-v4\\gsc-declaration-namespace-manifest.json",
+        "bytes": 222152,
+        "sha256": "4173431eb3ee56f61d944606a614fe178e7af85f183dc9976032acea1e5da408"
+      },
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\candidate-asan-v4\\report.json",
+        "bytes": 306456,
+        "sha256": "02eba16bb612066a597431ac2d6af89903e908bc12be08f6de0e1662b7d2495c"
+      },
+      "groups": 52,
+      "compiled_src_tree": "9a8cbd364c1596a9f3c52b3db6bc90b5027a4b25",
+      "original_context_cleanup": true
+    },
+    {
+      "label": "control-asan",
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\control-asan-v4\\gsc-declaration-namespace-manifest.json",
+        "bytes": 265827,
+        "sha256": "6fdb714b3d74a854afd179b7a3fb3c60142656067f1209461a111872f96dde33"
+      },
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\control-asan-v4\\report.json",
+        "bytes": 303975,
+        "sha256": "6e2a0c14943954221a28c2a491e5bd0c09592717872c61282ba967f8ad84d83f"
+      },
+      "groups": 12,
+      "compiled_src_tree": "73dc8ae6befdfcec9b1cdab81f223295b60dd173",
+      "original_context_cleanup": null
+    }
+  ],
+  "namespace_groups": 128,
+  "namespace_ASan_scope": "all4 component TUs (test main, whole fixture VM, whole Session, native imports), not whole GAME",
+  "owner_builds": [
+    {
+      "configuration": "plain",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\owner-plain\\report.json",
+        "bytes": 113799,
+        "sha256": "03eefcfd67199e38701d5331c5766e77c77451bada0613de0425c99284ce4f83"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\owner-plain\\gsc-game-rng-owner-manifest.json",
+        "bytes": 69233,
+        "sha256": "d5500165dbc8a8d73f920866c0a6c20b0f5058e22ecefa6eae375dfb537bb900"
+      },
+      "cases": 29,
+      "totals": {
+        "owner_transitions": 43,
+        "adapter_commits": 16,
+        "public_API_refusals": 19,
+        "adapter_callbacks": 18
+      },
+      "ASan_scope": "plain fresh test main + actual60 newly built GAME objects",
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\owner-plain\\gsc-game-rng-owner.exe"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\owner-plain",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.35894049995113164,
+        "user_cpu_seconds": 0.234375,
+        "kernel_cpu_seconds": 0.0625,
+        "cpu_seconds": 0.296875,
+        "peak_working_set_bytes": 42528768,
+        "peak_pagefile_bytes": 92966912,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\owner-plain\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\owner-plain\\native.stderr.log",
+        "phase": "native"
+      }
+    },
+    {
+      "configuration": "asan",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\owner-asan\\report.json",
+        "bytes": 114135,
+        "sha256": "3154f3d1c732bd9593f1df2ac3bab7419554cb6ac28ca4c4ec0874ade12db8c6"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\owner-asan\\gsc-game-rng-owner-manifest.json",
+        "bytes": 69519,
+        "sha256": "f32537da3860d3f625cc8a2356c868d674f53865e8a151824217067397b27ea2"
+      },
+      "cases": 29,
+      "totals": {
+        "owner_transitions": 43,
+        "adapter_commits": 16,
+        "public_API_refusals": 19,
+        "adapter_callbacks": 18
+      },
+      "ASan_scope": "fresh test main only; all60 actual GAME objects built plain /GL and relinked /LTCG",
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\owner-asan\\gsc-game-rng-owner.exe"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\owner-asan",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.6084972000680864,
+        "user_cpu_seconds": 0.5,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 0.53125,
+        "peak_working_set_bytes": 75878400,
+        "peak_pagefile_bytes": 446201856,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\owner-asan\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0041\\owner-asan\\native.stderr.log",
+        "phase": "native"
+      }
+    }
+  ],
+  "owner_cases": 58,
+  "protocol_totals": {
+    "positive_groups": 128,
+    "output_mutation_rejections": 80,
+    "generated_input_rejections": 12,
+    "invalid_CLI_exit2": 4,
+    "semantic_comparisons": 4
+  },
+  "metrics": [
+    {
+      "label": "control-plain",
+      "scope": "whole functional namespace child, not scoped tick/native cost",
+      "cpu_seconds": 0.03125,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.015625,
+      "wall_seconds": 0.0868170999456197,
+      "peak_working_set_bytes": 8900608,
+      "peak_pagefile_bytes": 6197248
+    },
+    {
+      "label": "candidate-plain",
+      "scope": "whole functional namespace child, not scoped tick/native cost",
+      "cpu_seconds": 0.15625,
+      "user_cpu_seconds": 0.09375,
+      "kernel_cpu_seconds": 0.0625,
+      "wall_seconds": 0.17726670007687062,
+      "peak_working_set_bytes": 10825728,
+      "peak_pagefile_bytes": 8294400
+    },
+    {
+      "label": "candidate-asan",
+      "scope": "whole functional namespace child, not scoped tick/native cost",
+      "cpu_seconds": 0.234375,
+      "user_cpu_seconds": 0.1875,
+      "kernel_cpu_seconds": 0.046875,
+      "wall_seconds": 0.28409660002216697,
+      "peak_working_set_bytes": 99102720,
+      "peak_pagefile_bytes": 468140032
+    },
+    {
+      "label": "control-asan",
+      "scope": "whole functional namespace child, not scoped tick/native cost",
+      "cpu_seconds": 0.125,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.078125,
+      "wall_seconds": 0.158502500038594,
+      "peak_working_set_bytes": 35360768,
+      "peak_pagefile_bytes": 338128896
+    }
+  ],
+  "performance_text": "\u042d\u0442\u043e \u0430\u0440\u0445\u0438\u0442\u0435\u043a\u0442\u0443\u0440\u043d\u043e\u0435 \u043e\u0442\u0434\u0435\u043b\u0435\u043d\u0438\u0435 metadata admission; \u0443\u0441\u043a\u043e\u0440\u0435\u043d\u0438\u0435 \u043d\u0435 \u0437\u0430\u044f\u0432\u043b\u0435\u043d\u043e. CPU/wall/peak memory \u0444\u0443\u043d\u043a\u0446\u0438\u043e\u043d\u0430\u043b\u044c\u043d\u044b\u0445 children \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u044b \u0440\u0430\u0437\u0434\u0435\u043b\u044c\u043d\u043e, \u043f\u043e\u0432\u0442\u043e\u0440\u043d\u044b\u0435 A/B speed trials \u043d\u0435 \u043f\u0440\u043e\u0432\u043e\u0434\u0438\u043b\u0438\u0441\u044c; \u043f\u043e\u043b\u043d\u043e\u0433\u043e \u0430\u043a\u0442\u0438\u0432\u043d\u043e\u0433\u043e \u0442\u0438\u043a\u0430/2\u043c\u0441 \u043d\u0435 \u0438\u0437\u043c\u0435\u0440\u044f\u043b\u0438.",
+  "functional_only": true,
+  "production_speed_claim": false,
+  "full_GAME_tick_claim": false,
+  "genuine_Actor_start_claim": false,
+  "new_live_GAME_namespace_integration": false,
+  "independent_readback": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0041\\independent-final-readback.json",
+    "bytes": 25450,
+    "sha256": "717a17f23d325e196c0c45a098a0d6a58070717c445dfa09c33e66f46f81b72d"
+  }
+}

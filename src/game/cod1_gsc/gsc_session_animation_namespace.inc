@@ -55,7 +55,7 @@ static void session_animation_namespace_destroy(GscSession *s) {
         s->animation_namespace_catalogs[n]=NULL;
     }
     memset(&s->animation_namespace_map,0,sizeof(s->animation_namespace_map));
-    s->animation_namespace_enabled=0;memset(&s->map_animation_names,0,sizeof(s->map_animation_names));
+    s->animation_namespace_enabled=s->declaration_namespace_enabled=0;memset(&s->map_animation_names,0,sizeof(s->map_animation_names));
     for(n=0;n<4;n++){GSC_SESSION_FREE(s->turret_program_bytes[n]);s->turret_program_bytes[n]=NULL;s->turret_program_sizes[n]=0;}
     s->training_rigs=0;memset(&s->training_rig_map,0,sizeof(s->training_rig_map));
     s->turret_program_enabled=0;
@@ -159,7 +159,9 @@ done:
  s->busy=0;return ok?1:session_reject(error,cap,"Training rig declaration or mounted bytes unavailable");
 }
 
-int gsc_session_select_map_animation_namespace(GscSession*s,const GscSessionMapAnimationSelection*input,char*error,size_t cap){
+/* Both profiles own the same declaration metadata. Only the legacy map
+ * profile requires root execution authority; neither installs Actor authority. */
+static int session_select_copied_animation_namespace(GscSession*s,const GscSessionMapAnimationSelection*input,char*error,size_t cap,int declaration){
  GscSessionMapAnimationSelection copy;GscAnimationCatalog*catalogs[GSC_MAP_ANIMATION_CATALOGS]={0};
  void*bytes=NULL;char why[GSC_SESSION_ERROR_CAP]={0};unsigned i,j,k;int ok=0;
  if((cap&&!error)||!s||!input||session_animation_namespace_private(s,input,sizeof(*input))||session_animation_namespace_private(s,error,cap)||session_animation_namespace_overlap(input,sizeof(*input),error,cap))return 0;
@@ -171,18 +173,27 @@ int gsc_session_select_map_animation_namespace(GscSession*s,const GscSessionMapA
   if(!copy.catalogs[i].atr_bytes||!copy.catalogs[i].atr_size||copy.catalogs[i].atr_size>131072||session_animation_namespace_private(s,copy.catalogs[i].atr_bytes,copy.catalogs[i].atr_size)||session_animation_namespace_overlap(error,cap,copy.catalogs[i].atr_bytes,copy.catalogs[i].atr_size)||session_animation_namespace_overlap(input,sizeof(*input),copy.catalogs[i].atr_bytes,copy.catalogs[i].atr_size))return 0;
  }
  if(!session_enter(s,error,cap))return 0;
- if(!s->host.enabled||!s->dynamic_randomfloat_enabled||s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||s->animation_namespace_enabled||s->start_origin_enabled||s->actor_bootstrap_enabled||!s->root_map_enabled||(copy.map_certificate.receipt!=s->root_map.receipt||copy.map_certificate.current!=s->root_map.current))
-  return session_leave_rejected(s,"map namespace requires idle exclusive map-certified Session",error,cap);
+ if(!s->host.enabled||!s->dynamic_randomfloat_enabled||s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||s->animation_namespace_enabled||s->start_origin_enabled||
+    (declaration?(s->root_map_enabled||!copy.map_certificate.receipt||!copy.map_certificate.current):
+     (s->actor_bootstrap_enabled||!s->root_map_enabled||copy.map_certificate.receipt!=s->root_map.receipt||copy.map_certificate.current!=s->root_map.current)))
+  return session_leave_rejected(s,declaration?"declaration namespace requires idle independent metadata authority":"map namespace requires idle exclusive map-certified Session",error,cap);
  for(i=0;i<copy.names.count;i++){
   bytes=GSC_SESSION_MALLOC(copy.catalogs[i].atr_size);if(!bytes)goto done;
   memcpy(bytes,copy.catalogs[i].atr_bytes,copy.catalogs[i].atr_size);
   catalogs[i]=gsc_animation_catalog_parse(copy.names.names[i],bytes,copy.catalogs[i].atr_size,why,sizeof(why));GSC_SESSION_FREE(bytes);bytes=NULL;
   if(!catalogs[i]||!gsc_animation_catalog_count(catalogs[i]))goto done;
  }
- if(!session_animation_namespace_certificate(s,&copy.map_certificate)||s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||s->animation_namespace_enabled||s->start_origin_enabled||memcmp(input,&copy,sizeof(copy))||(copy.map_certificate.receipt!=s->root_map.receipt||copy.map_certificate.current!=s->root_map.current))goto done;
+ if(!session_animation_namespace_certificate(s,&copy.map_certificate)||s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||s->animation_namespace_enabled||s->start_origin_enabled||memcmp(input,&copy,sizeof(copy))||
+    (declaration?s->root_map_enabled:(copy.map_certificate.receipt!=s->root_map.receipt||copy.map_certificate.current!=s->root_map.current)))goto done;
  for(i=0;i<copy.names.count;i++){s->animation_namespace_catalogs[i]=catalogs[i];catalogs[i]=NULL;}
- s->map_animation_names=copy.names;s->animation_namespace_map=copy.map_certificate;s->animation_namespace_enabled=1;ok=1;
+ s->map_animation_names=copy.names;s->animation_namespace_map=copy.map_certificate;s->animation_namespace_enabled=1;s->declaration_namespace_enabled=declaration;ok=1;
 done:
  GSC_SESSION_FREE(bytes);for(i=0;i<GSC_MAP_ANIMATION_CATALOGS;i++)gsc_animation_catalog_free(catalogs[i]);s->busy=0;
  return ok?1:session_reject(error,cap,why[0]?why:"map animation metadata selection refused");
+}
+int gsc_session_select_map_animation_namespace(GscSession*s,const GscSessionMapAnimationSelection*input,char*error,size_t cap){
+ return session_select_copied_animation_namespace(s,input,error,cap,0);
+}
+int gsc_session_select_declaration_namespace(GscSession*s,const GscSessionMapAnimationSelection*input,char*error,size_t cap){
+ return session_select_copied_animation_namespace(s,input,error,cap,1);
 }

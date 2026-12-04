@@ -1,4 +1,5 @@
 #include "gsc_session.h"
+#include "gsc_declaration_namespace.h"
 #include "gsc_float32_randomfloat.h"
 #include "gsc_session_clock_r50.h"
 #include "gsc_script_roots.h"
@@ -158,7 +159,7 @@ struct GscSession { int actor_graph_query,actor_graph_check_busy;GscEntityRef ac
     int start_origin_enabled,start_origin_map_busy;
     GscAnimationCatalog *animation_namespace_catalogs[GSC_MAP_ANIMATION_CATALOGS];GscMapAnimationNames map_animation_names;
     GscMapExecutionCertificate animation_namespace_map;
-    int animation_namespace_enabled,animation_namespace_map_busy;
+    int animation_namespace_enabled,animation_namespace_map_busy,declaration_namespace_enabled;
     GscStartOriginHost namespace_start_origin_host;
     uint32_t namespace_start_origin_ordinals[2];
     int namespace_start_origin_enabled,map_start_pose_enabled;

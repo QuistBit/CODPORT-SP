@@ -4,7 +4,7 @@ int gsc_session_select_root_map(GscSession*s,const GscMapExecutionCertificate*in
  if((cap&&!error)||session_animation_namespace_private(s,input,sizeof(*input))||session_animation_namespace_private(s,error,cap)||session_animation_namespace_overlap(input,sizeof(*input),error,cap))return 0;
  if(!s||!input)return session_reject(error,cap,"map root requires Session/certificate");copy=*input;
  if(!session_enter(s,error,cap))return 0;
- if(s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||s->root_map_enabled||s->actor_bootstrap_enabled||!copy.receipt||!copy.current)
+ if(s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||s->root_map_enabled||s->actor_bootstrap_enabled||s->declaration_namespace_enabled||!copy.receipt||!copy.current)
   return session_leave_rejected(s,"map root requires idle Session and genuine authority",error,cap);
  s->root_map=copy;s->root_map_enabled=1;s->busy=0;return 1;
 }

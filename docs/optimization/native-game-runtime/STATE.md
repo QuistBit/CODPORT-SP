@@ -6,20 +6,30 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `ac7b9d0a6a82ebc449d5b745267b75c85d546305` |
-| Итерация | `0040`, E0042 actual GAME RNG-owner component и GetMoveDelta source/lexical boundary |
-| Этап | P0/P6, shared RNG owner primitive и следующая namespace admission boundary |
-| Текущая подзадача | B4B4 DONE bounded; B4D1 DONE, B4D2/B4D3 TODO |
-| Сделано | Результаты actual RNG-owner component ниже; B4D1 source dependency/whole-archive lexical census завершён |
-| Незавершённое | Независимый declaration namespace/Actor lifecycle, dynamic leaf value-flow, live GSC host, magicbullet, warm/full GAME |
-| Производственное состояние | Production src-tree73dc8ae6 неизменён, E0041 GAME capability/default0 policy сохранены |
-| Компиляция | E0041 ENGINE/GAME/CGAME/UI build reference; новые component builds и instrumentation scope ниже |
-| Тесты | Component scope и фактические итоги E0042 ниже; full startup/campaign/tick не приняты |
-| Блокеры | Original getter/ambient FP требует matching ENGINE image; live world/player/full tick остаются внешней границей. B4D2 независимый namespace path доступен для разработки |
-| Следующий шаг | NGR-0117B4D2: реализовать узкую GAME-private copied declaration namespace admission с настоящим epoch/current certificate, без root_map execution/broad arithmetic, сохранив Actor start/cohort guards; проверить co-order/currentness/reentry. Затем B4D3:8 dynamic GetMoveDelta arguments и required catalogs/decoder coverage, без whitelist/Training shortcut. |
+| Последний принятый коммит до итерации | `b87c3f469655a537f4d0df3fc740443f53635340` |
+| Итерация | `0041`, E0043 independent declaration namespace core |
+| Этап | P0/P6, metadata-only namespace admission без root-map execution |
+| Текущая подзадача | B4D2A DONE bounded; весь B4D2 IN_PROGRESS, D2B/D3 TODO |
+| Сделано | Четыре GAME-private source paths; результаты core/control и fresh object owner checks ниже |
+| Незавершённое | Реальный GAME namespace producer/catalog selection, Actor construct/start, dynamic8 leaf coverage, live/warm/full GAME |
+| Производственное состояние | Src-tree `9a8cbd364c1596a9f3c52b3db6bc90b5027a4b25`; новый private metadata selector, default GAME integration отсутствует |
+| Компиляция | Fresh production/component результаты и source/object identities ниже |
+| Тесты | Bounded component/owner scope ниже; Actor world/full startup/campaign/tick не приняты |
+| Блокеры | Original getter/ambient FP требует matching decoded ENGINE witness; реальный world/player/full tick остаются внешними границами. D2B namespace producer/catalog proof доступен для разработки |
+| Следующий шаг | NGR-0117B4D2B: подготовить actual GAME producer/catalog-owner/currentness и узкое подключение private namespace API; обобщить существующую fixed-three-slot проверку R243MoveDeltaSessionCatalogCurrent по фактическому имени дерева без ослабления ownership, затем доказать настоящий Actor construct/start. D3: отдельно8 dynamic GetMoveDelta leaf domains. |
 | Автоматизация | `codport-sp-game` ACTIVE после явного возобновления пользователем, API подтверждён, период 30 минут |
 
 Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Итог E0043 — independent declaration namespace core**
+
+`ACCEPTED_INDEPENDENT_DECLARATION_NAMESPACE_CORE`. Новый GAME-private gsc_session_select_declaration_namespace копирует1..8 именованных ATR catalogs и current certificate в существующее owned storage. Он не устанавливает root_map, broad arithmetic, Actor/cohort, playback или query-provider grants. Новый private Session flag исключает root-map co-selection в обоих порядках. Legacy map selector использует тот же helper в old mode; R211, Program/Runtime namespace routing и Actor select/admit/start bodies не менялись. [Source boundary](evidence/iteration-0041/namespace-source-boundary.md) · [Candidate review](evidence/iteration-0041/namespace-candidate-source-review.json)
+
+Final namespace matrix PASS128 групп: candidate52 +control12 в plain и ASan, по2VM backends; protocol80 отказов,12 точных восстановлений generated inputs,4 CLI exit2 и4 semantic comparisons PASS. Существующие compare/value/storage/frame PASS4 компиляции/5 прогонов. V2 fixture-console failure и V3 certificate-count oracle failure сохранены; V4 исправляет только тестовые предпосылки, production frozen9a8 не менялся. Fresh Windows x86 ENGINE/GAME/CGAME/UI build PASS; GAME60 TUs:54 historical609A/5 current/1 historical713A. Все60 objects зафиксированы после cl и до/после LTCG link; новый header реально прочитан Session TU. Бинарные SHA/config в build-summary.json. Real GAME RNG-owner regression на60 свежих GAME objects PASS plain/ASan:58 cases,86 owner transitions,32 adapter commits,38 public refusals и36 callbacks. ASan у owner покрывает только новый main; namespace ASan покрывает все4 заново скомпилированных component TUs. Это не полный ASan GAME/world/startup. [Компоненты](evidence/iteration-0041/component-summary.json)
+
+D2A DONE только в bounded core/API scope; весь B4D2 IN_PROGRESS. Game producer/config/live bank и настоящий Actor construct/start здесь не интегрированы. Diagnostic catalog/declaration providers не являются GAME/Actor readiness. B4D3 восемь dynamic GetMoveDelta arguments, required-tree/decoder coverage, live GSC host, original getter/ambient FP и full startup/campaign/tick остаются открыты. Это архитектурное отделение metadata admission; ускорение не заявлено. CPU/wall/peak memory функциональных children сохранены раздельно, повторные A/B speed trials не проводились; полного активного тика/2мс не измеряли. Архив E0043 с exact published SOURCE_SHA создаётся после публикации, вне Git, без оригинальных ресурсов; новая private API пока не подключена к live GAME/config и не меняет прежний preflight blocker. 50мс/20Гц и automation ACTIVE/30минут сохранены.
+
+Следующий конкретный шаг: NGR-0117B4D2B: подготовить actual GAME producer/catalog-owner/currentness и узкое подключение private namespace API; обобщить существующую fixed-three-slot проверку R243MoveDeltaSessionCatalogCurrent по фактическому имени дерева без ослабления ownership, затем доказать настоящий Actor construct/start. D3: отдельно8 dynamic GetMoveDelta leaf domains.
 
 **Итог E0042 — genuine RNG owner и GetMoveDelta admission boundary**
 
