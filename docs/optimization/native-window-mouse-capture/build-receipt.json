@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "created_utc": "2026-12-04T15:04:27.668473+00:00",
+  "status": "passed",
+  "diagnostic_derivative": true,
+  "production_acceptance": false,
+  "worktree": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test",
+  "branch": "test/native-window-mouse-capture",
+  "base_head": "ae049ddaeda25079b37085de655cd2eaf5af64fd",
+  "base_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "compile_macro": "CODPORT_TEST_MOUSE_CAPTURE",
+  "explicit_opt_in": "+set in_testWindowCapture 1",
+  "default_cvar": 0,
+  "changed_source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\src\\win32\\win_input.c",
+    "bytes": 30720,
+    "sha256": "36b3c2597ed824fe53329de03a124b95004f0c46053576eaee15f61c5170387a"
+  },
+  "source_patch": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\build\\native-campaign-runtime\\window-capture-candidate\\source.patch",
+    "bytes": 10018,
+    "sha256": "dc59c87a52d022e16f70b9102ce6fb7d77a6670da1cf13148dfbbfffbc3c81f3"
+  },
+  "base_source_sha256": "c5be583c681a61f77cec9d69e8e437ff0499f7ee1f8249f19128fca8b2d690bf",
+  "compile_response": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\build\\native-campaign-runtime\\window-capture-candidate\\compile.private.rsp",
+    "bytes": 1884,
+    "sha256": "4d8678522c9cd8c0a69831f8f7dd8032296c53de38afa99b5eccf68b5bf8bf46"
+  },
+  "compile_command": [
+    "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+    "@C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\build\\native-campaign-runtime\\window-capture-candidate\\compile.private.rsp"
+  ],
+  "compile_flags": [
+    "/nologo",
+    "/c",
+    "/O2",
+    "/Ob1",
+    "/Oy-",
+    "/MT",
+    "/GS",
+    "/Gy",
+    "/W3",
+    "/fp:precise",
+    "/TC",
+    "/std:c11",
+    "/DNDEBUG",
+    "/D_WINDOWS",
+    "/D__USEA3D",
+    "/D__A3D_GEOM",
+    "/DWIN32",
+    "/D_CRT_SECURE_NO_WARNINGS",
+    "/DCOD1_WATER_RUNTIME_R50=1",
+    "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+    "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+    "/DCOD1_DIRECT_FOG_WIP=1",
+    "/DCOD1_STAGE_BACKEND_INFRA=1",
+    "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+    "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+    "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+    "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+    "/D_MBCS",
+    "/MP2",
+    "/sourceDependencies",
+    "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\build\\native-campaign-runtime\\window-capture-candidate\\dependencies",
+    "/DCODPORT_TEST_MOUSE_CAPTURE=1",
+    "/FoC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\build\\native-campaign-runtime\\window-capture-candidate\\obj\\win_input.obj",
+    "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\build\\native-campaign-runtime\\window-capture-candidate\\inputs\\src\\win32\\win_input.c"
+  ],
+  "link_response": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\build\\native-campaign-runtime\\window-capture-candidate\\link.private.rsp",
+    "bytes": 21026,
+    "sha256": "cf86f3d9c63b9c7c824fe425c61de0a525029d180a142b80ab9c541ff8ff7a04"
+  },
+  "link_command": [
+    "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\link.exe",
+    "@C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\build\\native-campaign-runtime\\window-capture-candidate\\link.private.rsp"
+  ],
+  "link_returncode": 0,
+  "build_returncode": 0,
+  "existing_inputs_unchanged": true,
+  "script": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\build\\native-campaign-runtime\\window-capture-candidate\\build_candidate.py",
+    "bytes": 6521,
+    "sha256": "18e3865f7dafc029263a636a21f359dba22cf52fe466b70c0bab8d82569dff42"
+  },
+  "driver": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\build\\native-campaign-runtime\\window-capture-candidate\\build.cmd",
+    "bytes": 1009,
+    "sha256": "baf0ad8f5e77ff0c387dc22c2daffa6d451c24468324044f2da4a2c962e8d7e7"
+  },
+  "source_diff_paths": [
+    "src/win32/win_input.c"
+  ],
+  "game_launches": false,
+  "gui_launches": false,
+  "native_focus_tests": "Not run here per no-GUI instruction; root owns actual fixture/game trials.",
+  "reasons": {
+    "1": "healthy",
+    "2": "repair",
+    "3": "foreground/inactive/gate",
+    "4": "geometry",
+    "5": "capture",
+    "6": "clip",
+    "7": "recenter",
+    "8": "poll",
+    "9": "disabled",
+    "10": "release"
+  },
+  "candidate": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\build\\native-campaign-runtime\\window-capture-candidate\\WolfSP.exe",
+    "bytes": 1988096,
+    "sha256": "e406fbfce5e443ce97fb9f527bcc84119712158f600d3ed95c9b95a860c8b7f7"
+  },
+  "map": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\build\\native-campaign-runtime\\window-capture-candidate\\WolfSP.map",
+    "bytes": 1602732,
+    "sha256": "ba5570158c2a866e4f571445ef94506a94d2fa937b9c7450fd363519f2181493"
+  },
+  "pe_machine": 332,
+  "full_private_manifest": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\build\\native-campaign-runtime\\window-capture-candidate\\manifest.json",
+    "bytes": 1482450,
+    "sha256": "2488c01f4de36d1bc344ea86514745eebf41b0a12a5de949e50a000b7a6cb7d6"
+  },
+  "accepted_input_count": 2460,
+  "published_receipt_scope": "Condensed build derivation; full unchanged-input lists private",
+  "live_tests": "Results in trial-result.json; build-time no-launch fields describe compilation only"
+}

@@ -96,6 +96,22 @@ cvar_t  *joy_threshold;
 
 qboolean in_appactive;
 
+#ifdef CODPORT_TEST_MOUSE_CAPTURE
+/* Isolated experiment only. No registration or behavior in ordinary builds. */
+static cvar_t *in_testWindowCapture;
+static HWND testCaptureWindow;
+static RECT testCaptureRect;
+static int testCaptureHidden;
+static qboolean testClipApplied;
+static unsigned testCaptureRepairs, testCaptureFailures;
+static DWORD testCaptureLogTime;
+static qboolean testCaptureLogged;
+static int testCaptureSetOk, testCaptureGetOk;
+static DWORD testCaptureError;
+static qboolean IN_TestCaptureRequested(void);
+static void IN_TestCaptureRelease(int reason);
+#endif
+
 // forward-referenced functions
 void IN_StartupJoystick( void );
 void IN_JoyMove( void );
@@ -172,6 +188,12 @@ IN_DeactivateWin32Mouse
 ================
 */
 void IN_DeactivateWin32Mouse( void ) {
+#ifdef CODPORT_TEST_MOUSE_CAPTURE
+    if (testCaptureWindow || testCaptureHidden) {
+        IN_TestCaptureRelease(10);
+        return;
+    }
+#endif
 	win32MouseCentered = qfalse;
 	ClipCursor( NULL );
 	ReleaseCapture();
@@ -184,18 +206,169 @@ void IN_DeactivateWin32Mouse( void ) {
 IN_Win32Mouse
 ================
 */
+#ifdef CODPORT_TEST_MOUSE_CAPTURE
+static qboolean IN_TestCaptureRequested(void) {
+    return in_testWindowCapture && in_testWindowCapture->integer != 0;
+}
+
+/* Reasons: 1=healthy, 2=repair, 3=foreground/inactive, 4=geometry,
+ * 5=capture, 6=clip, 7=recenter, 8=poll, 9=disabled, 10=release. */
+static void IN_TestCaptureReport(int reason) {
+    DWORD now = GetTickCount();
+    RECT clip = {0, 0, 0, 0};
+    int clipRead = GetClipCursor(&clip);
+    int clipOk = clipRead && testClipApplied &&
+        EqualRect(&clip, &testCaptureRect);
+    if (testCaptureLogged && (DWORD)(now - testCaptureLogTime) < 1000) return;
+    testCaptureLogged = qtrue;
+    testCaptureLogTime = now;
+    Com_Printf("TEST_MOUSE_CAPTURE reason=%d init=%d in_mouse=%d app=%d engine_fg=%d fg=%d min=%d capture=%d clip=%d centered=%d set=%d get=%d err=%lu repairs=%u failures=%u clip_read=%d want=%ld,%ld,%ld,%ld actual=%ld,%ld,%ld,%ld\n",
+        reason, s_wmv.mouseInitialized, in_mouse ? in_mouse->integer : 0,
+        in_appactive, g_wv.activeApp, GetForegroundWindow() == g_wv.hWnd,
+        g_wv.hWnd ? IsIconic(g_wv.hWnd) : 1,
+        testCaptureWindow && GetCapture() == testCaptureWindow, clipOk,
+        win32MouseCentered, testCaptureSetOk, testCaptureGetOk,
+        (unsigned long)testCaptureError, testCaptureRepairs, testCaptureFailures, clipRead,
+        testCaptureRect.left, testCaptureRect.top, testCaptureRect.right, testCaptureRect.bottom,
+        clip.left, clip.top, clip.right, clip.bottom);
+}
+
+static qboolean IN_TestCaptureEligible(void) {
+    return g_wv.hWnd && IsWindow(g_wv.hWnd) && !IsIconic(g_wv.hWnd) &&
+        !g_wv.isMinimized && in_appactive && g_wv.activeApp &&
+        GetForegroundWindow() == g_wv.hWnd;
+}
+
+static void IN_TestCaptureRelease(int reason) {
+    RECT clip;
+    HWND ownWindow = testCaptureWindow;
+    if (!ownWindow && !testCaptureHidden) return;
+    win32MouseCentered = qfalse;
+    s_wmv.mouseActive = qfalse;
+    /* GetClipCursor exposes no owner; equality is only best-effort cleanup.
+     * Never clear a different replacement clip or restore stale geometry. */
+    if (testClipApplied && GetClipCursor(&clip) && EqualRect(&clip, &testCaptureRect))
+        ClipCursor(NULL);
+    if (ownWindow && GetCapture() == ownWindow) ReleaseCapture();
+    while (testCaptureHidden > 0) {
+        ShowCursor(TRUE);
+        --testCaptureHidden;
+    }
+    testClipApplied = qfalse;
+    testCaptureWindow = NULL;
+    IN_TestCaptureReport(reason);
+}
+
+static qboolean IN_TestCaptureCenter(void) {
+    POINT check;
+    if (!IN_TestCaptureEligible()) return qfalse;
+    SetLastError(ERROR_SUCCESS);
+    testCaptureSetOk = SetCursorPos(window_center_x, window_center_y) != 0;
+    testCaptureError = testCaptureSetOk ? ERROR_SUCCESS : GetLastError();
+    testCaptureGetOk = testCaptureSetOk && GetCursorPos(&check);
+    if (testCaptureSetOk && !testCaptureGetOk) testCaptureError = GetLastError();
+    return testCaptureGetOk && check.x == window_center_x &&
+        check.y == window_center_y && IN_TestCaptureEligible();
+}
+
+static qboolean IN_TestCaptureMaintain(void) {
+    RECT rect, clip;
+    DWORD mapError;
+    int mapped, sameRect, captureOk, clipOk;
+    if (!IN_TestCaptureEligible()) {
+        IN_TestCaptureRelease(3);
+        IN_TestCaptureReport(3);
+        return qfalse;
+    }
+    if (!GetClientRect(g_wv.hWnd, &rect)) goto geometry_failed;
+    SetLastError(ERROR_SUCCESS);
+    mapped = MapWindowPoints(g_wv.hWnd, NULL, (POINT *)&rect, 2);
+    mapError = GetLastError();
+    if ((!mapped && mapError != ERROR_SUCCESS) ||
+        rect.right <= rect.left || rect.bottom <= rect.top) goto geometry_failed;
+    sameRect = testCaptureWindow == g_wv.hWnd && EqualRect(&rect, &testCaptureRect);
+    captureOk = GetCapture() == g_wv.hWnd;
+    clipOk = GetClipCursor(&clip) && EqualRect(&clip, &rect);
+    if (sameRect && captureOk && clipOk && win32MouseCentered) {
+        IN_TestCaptureReport(1);
+        return qtrue;
+    }
+    /* Repair only after a loss/change. Never erase healthy motion before the
+     * normal GetCursorPos -> delta -> recenter sequence below. */
+    if (!testCaptureWindow && s_wmv.mouseActive) {
+        IN_DeactivateWin32Mouse();
+        s_wmv.mouseActive = qfalse;
+    }
+    if (testCaptureWindow && !sameRect) IN_TestCaptureRelease(2);
+    win32MouseCentered = qfalse;
+    testCaptureWindow = g_wv.hWnd;
+    testCaptureRect = rect;
+    if (!IN_TestCaptureEligible()) goto foreground_failed;
+    SetCapture(testCaptureWindow); /* Return is previous owner, not success. */
+    if (GetCapture() != testCaptureWindow) {
+        ++testCaptureFailures; IN_TestCaptureReport(5); IN_TestCaptureRelease(5); return qfalse;
+    }
+    SetLastError(ERROR_SUCCESS);
+    clipOk = ClipCursor(&testCaptureRect) != 0;
+    testCaptureError = clipOk ? ERROR_SUCCESS : GetLastError();
+    if (clipOk) testClipApplied = qtrue;
+    if (!clipOk || !GetClipCursor(&clip) || !EqualRect(&clip, &testCaptureRect)) {
+        ++testCaptureFailures; IN_TestCaptureReport(6); IN_TestCaptureRelease(6); return qfalse;
+    }
+    window_center_x = rect.left + (rect.right - rect.left) / 2;
+    window_center_y = rect.top + (rect.bottom - rect.top) / 2;
+    if (!IN_TestCaptureCenter()) {
+        ++testCaptureFailures; IN_TestCaptureReport(7); IN_TestCaptureRelease(7); return qfalse;
+    }
+    if (!testCaptureHidden) {
+        int shown;
+        do { shown = ShowCursor(FALSE); ++testCaptureHidden; }
+        while (shown >= 0 && testCaptureHidden < 16);
+        if (shown >= 0) { ++testCaptureFailures; IN_TestCaptureRelease(7); return qfalse; }
+    }
+    win32MouseCentered = qtrue;
+    ++testCaptureRepairs;
+    IN_TestCaptureReport(2);
+    return qtrue;
+geometry_failed:
+    ++testCaptureFailures; IN_TestCaptureReport(4); IN_TestCaptureRelease(4); return qfalse;
+foreground_failed:
+    IN_TestCaptureRelease(3); return qfalse;
+}
+#endif
+
 void IN_Win32Mouse( int *mx, int *my ) {
 	POINT current_pos;
 
 	qboolean hadCenter = win32MouseCentered;
 
 	*mx = *my = 0;
+#ifdef CODPORT_TEST_MOUSE_CAPTURE
+    if (IN_TestCaptureRequested() && (!testCaptureWindow || !IN_TestCaptureEligible())) {
+        IN_TestCaptureRelease(3);
+        return;
+    }
+#endif
 	if ( !GetCursorPos( &current_pos ) ) {
 		win32MouseCentered = qfalse;
+#ifdef CODPORT_TEST_MOUSE_CAPTURE
+        if (IN_TestCaptureRequested()) {
+            testCaptureGetOk = 0; testCaptureError = GetLastError();
+            ++testCaptureFailures; IN_TestCaptureReport(8); IN_TestCaptureRelease(8);
+        }
+#endif
 		return;
 	}
 	/* A delta belongs to the interval between two successful recenters.
 	 * After losing the desktop, establish a new origin before reporting motion. */
+#ifdef CODPORT_TEST_MOUSE_CAPTURE
+    if (IN_TestCaptureRequested()) {
+        win32MouseCentered = IN_TestCaptureCenter();
+        if (!win32MouseCentered) {
+            ++testCaptureFailures; IN_TestCaptureReport(7); IN_TestCaptureRelease(7); return;
+        }
+    } else
+#endif
 	win32MouseCentered = SetCursorPos( window_center_x, window_center_y ) != 0;
 	if ( hadCenter && win32MouseCentered ) {
 		*mx = current_pos.x - window_center_x;
@@ -416,6 +589,9 @@ IN_Shutdown
 ===========
 */
 void IN_Shutdown( void ) {
+#ifdef CODPORT_TEST_MOUSE_CAPTURE
+    IN_TestCaptureRelease(10);
+#endif
 	IN_DeactivateMouse();
 	IN_ShutdownMIDI();
 	Cmd_RemoveCommand( "midiinfo" );
@@ -436,6 +612,9 @@ void IN_Init( void ) {
 
 	Cmd_AddCommand( "midiinfo", MidiInfo_f );
 
+#ifdef CODPORT_TEST_MOUSE_CAPTURE
+    in_testWindowCapture = Cvar_Get("in_testWindowCapture", "0", CVAR_TEMP);
+#endif
 	// mouse variables
 	in_mouse                = Cvar_Get( "in_mouse",                  "1",     CVAR_ARCHIVE | CVAR_LATCH );
 
@@ -482,6 +661,24 @@ void IN_Frame( void ) {
 	// post joystick events
 	IN_JoyMove();
 
+#ifdef CODPORT_TEST_MOUSE_CAPTURE
+    if (IN_TestCaptureRequested()) {
+        if (!testCaptureWindow && s_wmv.mouseActive) {
+            IN_DeactivateWin32Mouse();
+            s_wmv.mouseActive = qfalse;
+        }
+        if (!s_wmv.mouseInitialized || !in_mouse->integer ||
+            ((cls.keyCatchers & KEYCATCH_CONSOLE) &&
+             Cvar_VariableValue("r_fullscreen") == 0 &&
+             strcmp(Cvar_VariableString("r_glDriver"), _3DFX_DRIVER_NAME))) {
+            IN_TestCaptureRelease(3); IN_TestCaptureReport(3); return;
+        }
+        s_wmv.mouseActive = IN_TestCaptureMaintain();
+        if (s_wmv.mouseActive) IN_MouseMove();
+        return;
+    }
+    IN_TestCaptureRelease(9);
+#endif
 	if ( !s_wmv.mouseInitialized ) {
 		return;
 	}

@@ -1,0 +1,838 @@
+{
+  "experiment": "E0060",
+  "iteration": "0058",
+  "build_receipt": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\docs\\optimization\\native-window-mouse-capture\\build-receipt.json",
+    "bytes": 5951,
+    "sha256": "e019cbd8d1abd8ad363702d57b658220b604a66c1c060c6e9839a7b7d04c5dfe"
+  },
+  "candidate": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\build\\native-campaign-runtime\\window-capture-candidate\\WolfSP.exe",
+    "bytes": 1988096,
+    "sha256": "e406fbfce5e443ce97fb9f527bcc84119712158f600d3ed95c9b95a860c8b7f7"
+  },
+  "actual_UI_transition": "NewGame skill modal observed through real Sky window, with qualified internal menu3 focused/main cursor item10",
+  "controlled_input": "Sky activation; relative drags321,271→521,421 then321,271→550,343; not absolute desktop aiming",
+  "scope": "Temporary input-test acceptance only; confinement, client geometry, recenter validation and relative gestures changed together; single cause not isolated",
+  "observations": [
+    {
+      "raw_scalar_metadata": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0060-capture-observation.json",
+        "bytes": 641475,
+        "sha256": "ab727015a044841158f9e07c645229d045de715a161ccf89fff7c3637c0c2426"
+      },
+      "sample_count": 325,
+      "wall_seconds": 60.10307559999637,
+      "states": {
+        "(False, False, False)": 55,
+        "(True, False, False)": 3,
+        "(True, True, True)": 267
+      },
+      "owner": {
+        "pid": 15388,
+        "creation_filetime": 134408703690689260,
+        "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0060-capture\\runtime\\WolfSP.exe"
+      },
+      "candidate_cls": {
+        "rva": 19554496,
+        "rva_hex": "0x12a60c0"
+      },
+      "candidate": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\build\\native-campaign-runtime\\window-capture-candidate\\WolfSP.exe",
+        "bytes": 1988096,
+        "sha256": "e406fbfce5e443ce97fb9f527bcc84119712158f600d3ed95c9b95a860c8b7f7"
+      },
+      "candidate_map": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\build\\native-campaign-runtime\\window-capture-candidate\\WolfSP.map",
+        "bytes": 1602732,
+        "sha256": "ba5570158c2a866e4f571445ef94506a94d2fa937b9c7450fd363519f2181493"
+      },
+      "target_hwnd": 181078616,
+      "non_atomic": true,
+      "transitions": [
+        {
+          "t_seconds": 0.16213069995865226,
+          "ui": {
+            "catchers": 2,
+            "client_state": 1,
+            "menu_count": 37,
+            "cursor": [
+              0,
+              0
+            ],
+            "dc_matches_uiInfo": true,
+            "ui_time": 34035,
+            "open_menu_count": 0,
+            "waiting_for_key": 0,
+            "editing_field": 0,
+            "visible_menus": [
+              {
+                "index": 0,
+                "flags": 6,
+                "focused": true,
+                "rect": [
+                  0,
+                  0,
+                  640,
+                  480
+                ],
+                "item_count": 19,
+                "cursor_item": -1,
+                "items": []
+              }
+            ],
+            "bracket_equal": true,
+            "atomic_snapshot_claim": false,
+            "configured_action_is_execution": false
+          },
+          "window": {
+            "hwnd": 181078616,
+            "pid": 15388,
+            "thread_id": 12344,
+            "gui_flags": 0,
+            "thread_active_hwnd": 181078616,
+            "thread_focus_hwnd": 181078616,
+            "capture_hwnd": 0,
+            "capture_matches_target": false,
+            "clip_rect_screen": [
+              0,
+              0,
+              1280,
+              720
+            ],
+            "client_rect_local": [
+              0,
+              0,
+              640,
+              480
+            ],
+            "client_rect_screen": [
+              8,
+              31,
+              648,
+              511
+            ],
+            "clip_matches_client": false,
+            "foreground_hwnd": 3212306,
+            "foreground_matches_target": false,
+            "cursor_screen": [
+              640,
+              360
+            ],
+            "target_minimized": false,
+            "atomic_snapshot_claim": false
+          }
+        },
+        {
+          "t_seconds": 7.296392499934882,
+          "ui": {
+            "catchers": 2,
+            "client_state": 1,
+            "menu_count": 37,
+            "cursor": [
+              0,
+              0
+            ],
+            "dc_matches_uiInfo": true,
+            "ui_time": 41107,
+            "open_menu_count": 0,
+            "waiting_for_key": 0,
+            "editing_field": 0,
+            "visible_menus": [
+              {
+                "index": 0,
+                "flags": 6,
+                "focused": true,
+                "rect": [
+                  0,
+                  0,
+                  640,
+                  480
+                ],
+                "item_count": 19,
+                "cursor_item": -1,
+                "items": []
+              }
+            ],
+            "bracket_equal": true,
+            "atomic_snapshot_claim": false,
+            "configured_action_is_execution": false
+          },
+          "window": {
+            "hwnd": 181078616,
+            "pid": 15388,
+            "thread_id": 12344,
+            "gui_flags": 0,
+            "thread_active_hwnd": 181078616,
+            "thread_focus_hwnd": 181078616,
+            "capture_hwnd": 0,
+            "capture_matches_target": false,
+            "clip_rect_screen": [
+              0,
+              0,
+              1280,
+              720
+            ],
+            "client_rect_local": [
+              0,
+              0,
+              640,
+              480
+            ],
+            "client_rect_screen": [
+              8,
+              31,
+              648,
+              511
+            ],
+            "clip_matches_client": false,
+            "foreground_hwnd": 181078616,
+            "foreground_matches_target": true,
+            "cursor_screen": [
+              321,
+              260
+            ],
+            "target_minimized": false,
+            "atomic_snapshot_claim": false
+          }
+        },
+        {
+          "t_seconds": 7.68207859992981,
+          "ui": {
+            "catchers": 2,
+            "client_state": 1,
+            "menu_count": 37,
+            "cursor": [
+              0,
+              0
+            ],
+            "dc_matches_uiInfo": true,
+            "ui_time": 41571,
+            "open_menu_count": 0,
+            "waiting_for_key": 0,
+            "editing_field": 0,
+            "visible_menus": [
+              {
+                "index": 0,
+                "flags": 6,
+                "focused": true,
+                "rect": [
+                  0,
+                  0,
+                  640,
+                  480
+                ],
+                "item_count": 19,
+                "cursor_item": -1,
+                "items": []
+              }
+            ],
+            "bracket_equal": true,
+            "atomic_snapshot_claim": false,
+            "configured_action_is_execution": false
+          },
+          "window": {
+            "hwnd": 181078616,
+            "pid": 15388,
+            "thread_id": 12344,
+            "gui_flags": 0,
+            "thread_active_hwnd": 181078616,
+            "thread_focus_hwnd": 181078616,
+            "capture_hwnd": 181078616,
+            "capture_matches_target": true,
+            "clip_rect_screen": [
+              8,
+              31,
+              648,
+              511
+            ],
+            "client_rect_local": [
+              0,
+              0,
+              640,
+              480
+            ],
+            "client_rect_screen": [
+              8,
+              31,
+              648,
+              511
+            ],
+            "clip_matches_client": true,
+            "foreground_hwnd": 181078616,
+            "foreground_matches_target": true,
+            "cursor_screen": [
+              328,
+              271
+            ],
+            "target_minimized": false,
+            "atomic_snapshot_claim": false
+          }
+        },
+        {
+          "t_seconds": 32.93331220000982,
+          "ui": {
+            "catchers": 2,
+            "client_state": 1,
+            "menu_count": 37,
+            "cursor": [
+              200,
+              150
+            ],
+            "dc_matches_uiInfo": true,
+            "ui_time": 66788,
+            "open_menu_count": 0,
+            "waiting_for_key": 0,
+            "editing_field": 0,
+            "visible_menus": [
+              {
+                "index": 0,
+                "flags": 6,
+                "focused": true,
+                "rect": [
+                  0,
+                  0,
+                  640,
+                  480
+                ],
+                "item_count": 19,
+                "cursor_item": -1,
+                "items": [
+                  {
+                    "index": 0,
+                    "flags": 21,
+                    "type": 0,
+                    "rect": [
+                      0,
+                      0,
+                      640,
+                      320
+                    ],
+                    "text_rect": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "action_pointer_nonzero": false
+                  }
+                ]
+              }
+            ],
+            "bracket_equal": true,
+            "atomic_snapshot_claim": false,
+            "configured_action_is_execution": false
+          },
+          "window": {
+            "hwnd": 181078616,
+            "pid": 15388,
+            "thread_id": 12344,
+            "gui_flags": 0,
+            "thread_active_hwnd": 181078616,
+            "thread_focus_hwnd": 181078616,
+            "capture_hwnd": 181078616,
+            "capture_matches_target": true,
+            "clip_rect_screen": [
+              8,
+              31,
+              648,
+              511
+            ],
+            "client_rect_local": [
+              0,
+              0,
+              640,
+              480
+            ],
+            "client_rect_screen": [
+              8,
+              31,
+              648,
+              511
+            ],
+            "clip_matches_client": true,
+            "foreground_hwnd": 181078616,
+            "foreground_matches_target": true,
+            "cursor_screen": [
+              328,
+              271
+            ],
+            "target_minimized": false,
+            "atomic_snapshot_claim": false
+          }
+        },
+        {
+          "t_seconds": 54.61400679999497,
+          "ui": {
+            "catchers": 2,
+            "client_state": 1,
+            "menu_count": 37,
+            "cursor": [
+              429,
+              222
+            ],
+            "dc_matches_uiInfo": true,
+            "ui_time": 88357,
+            "open_menu_count": 1,
+            "waiting_for_key": 0,
+            "editing_field": 0,
+            "visible_menus": [
+              {
+                "index": 0,
+                "flags": 4,
+                "focused": false,
+                "rect": [
+                  0,
+                  0,
+                  640,
+                  480
+                ],
+                "item_count": 19,
+                "cursor_item": 10,
+                "items": [
+                  {
+                    "index": 0,
+                    "flags": 21,
+                    "type": 0,
+                    "rect": [
+                      0,
+                      0,
+                      640,
+                      320
+                    ],
+                    "text_rect": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "action_pointer_nonzero": false
+                  },
+                  {
+                    "index": 10,
+                    "flags": 647,
+                    "type": 1,
+                    "rect": [
+                      385,
+                      215,
+                      110,
+                      15
+                    ],
+                    "text_rect": [
+                      385,
+                      229,
+                      87,
+                      13
+                    ],
+                    "action_pointer_nonzero": true
+                  }
+                ]
+              },
+              {
+                "index": 3,
+                "flags": 2097158,
+                "focused": true,
+                "rect": [
+                  204,
+                  160,
+                  235,
+                  160
+                ],
+                "item_count": 9,
+                "cursor_item": -1,
+                "items": []
+              }
+            ],
+            "bracket_equal": true,
+            "atomic_snapshot_claim": false,
+            "configured_action_is_execution": false
+          },
+          "window": {
+            "hwnd": 181078616,
+            "pid": 15388,
+            "thread_id": 12344,
+            "gui_flags": 0,
+            "thread_active_hwnd": 181078616,
+            "thread_focus_hwnd": 181078616,
+            "capture_hwnd": 181078616,
+            "capture_matches_target": true,
+            "clip_rect_screen": [
+              8,
+              31,
+              648,
+              511
+            ],
+            "client_rect_local": [
+              0,
+              0,
+              640,
+              480
+            ],
+            "client_rect_screen": [
+              8,
+              31,
+              648,
+              511
+            ],
+            "clip_matches_client": true,
+            "foreground_hwnd": 181078616,
+            "foreground_matches_target": true,
+            "cursor_screen": [
+              328,
+              271
+            ],
+            "target_minimized": false,
+            "atomic_snapshot_claim": false
+          }
+        }
+      ]
+    },
+    {
+      "raw_scalar_metadata": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0060-focus-observation.json",
+        "bytes": 710185,
+        "sha256": "fffda36d1c3b8a532bb68a4c3aef30589049c8b239a340f73c87ac8a96b6ab0c"
+      },
+      "sample_count": 413,
+      "wall_seconds": 90.13275439990684,
+      "states": {
+        "(True, True, True)": 278,
+        "(False, False, False)": 135
+      },
+      "owner": {
+        "pid": 16752,
+        "creation_filetime": 134408706114915310,
+        "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0060-focus\\runtime\\WolfSP.exe"
+      },
+      "candidate_cls": {
+        "rva": 19554496,
+        "rva_hex": "0x12a60c0"
+      },
+      "candidate": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\build\\native-campaign-runtime\\window-capture-candidate\\WolfSP.exe",
+        "bytes": 1988096,
+        "sha256": "e406fbfce5e443ce97fb9f527bcc84119712158f600d3ed95c9b95a860c8b7f7"
+      },
+      "candidate_map": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\build\\native-campaign-runtime\\window-capture-candidate\\WolfSP.map",
+        "bytes": 1602732,
+        "sha256": "ba5570158c2a866e4f571445ef94506a94d2fa937b9c7450fd363519f2181493"
+      },
+      "target_hwnd": 74517548,
+      "non_atomic": true,
+      "transitions": [
+        {
+          "t_seconds": 0.2601795999798924,
+          "ui": {
+            "catchers": 2,
+            "client_state": 1,
+            "menu_count": 37,
+            "cursor": [
+              0,
+              0
+            ],
+            "dc_matches_uiInfo": true,
+            "ui_time": 54928,
+            "open_menu_count": 0,
+            "waiting_for_key": 0,
+            "editing_field": 0,
+            "visible_menus": [
+              {
+                "index": 0,
+                "flags": 6,
+                "focused": true,
+                "rect": [
+                  0,
+                  0,
+                  640,
+                  480
+                ],
+                "item_count": 19,
+                "cursor_item": -1,
+                "items": []
+              }
+            ],
+            "bracket_equal": true,
+            "atomic_snapshot_claim": false,
+            "configured_action_is_execution": false
+          },
+          "window": {
+            "hwnd": 74517548,
+            "pid": 16752,
+            "thread_id": 10492,
+            "gui_flags": 0,
+            "thread_active_hwnd": 74517548,
+            "thread_focus_hwnd": 74517548,
+            "capture_hwnd": 74517548,
+            "capture_matches_target": true,
+            "clip_rect_screen": [
+              8,
+              31,
+              648,
+              511
+            ],
+            "client_rect_local": [
+              0,
+              0,
+              640,
+              480
+            ],
+            "client_rect_screen": [
+              8,
+              31,
+              648,
+              511
+            ],
+            "clip_matches_client": true,
+            "foreground_hwnd": 74517548,
+            "foreground_matches_target": true,
+            "cursor_screen": [
+              328,
+              271
+            ],
+            "target_minimized": false,
+            "atomic_snapshot_claim": false
+          }
+        },
+        {
+          "t_seconds": 11.755006199935451,
+          "ui": {
+            "catchers": 2,
+            "client_state": 1,
+            "menu_count": 37,
+            "cursor": [
+              0,
+              0
+            ],
+            "dc_matches_uiInfo": true,
+            "ui_time": 66362,
+            "open_menu_count": 0,
+            "waiting_for_key": 0,
+            "editing_field": 0,
+            "visible_menus": [
+              {
+                "index": 0,
+                "flags": 6,
+                "focused": true,
+                "rect": [
+                  0,
+                  0,
+                  640,
+                  480
+                ],
+                "item_count": 19,
+                "cursor_item": -1,
+                "items": []
+              }
+            ],
+            "bracket_equal": true,
+            "atomic_snapshot_claim": false,
+            "configured_action_is_execution": false
+          },
+          "window": {
+            "hwnd": 74517548,
+            "pid": 16752,
+            "thread_id": 10492,
+            "gui_flags": 0,
+            "thread_active_hwnd": 0,
+            "thread_focus_hwnd": 0,
+            "capture_hwnd": 0,
+            "capture_matches_target": false,
+            "clip_rect_screen": [
+              0,
+              0,
+              1280,
+              720
+            ],
+            "client_rect_local": [
+              0,
+              0,
+              640,
+              480
+            ],
+            "client_rect_screen": [
+              8,
+              31,
+              648,
+              511
+            ],
+            "clip_matches_client": false,
+            "foreground_hwnd": 124061182,
+            "foreground_matches_target": false,
+            "cursor_screen": [
+              328,
+              271
+            ],
+            "target_minimized": false,
+            "atomic_snapshot_claim": false
+          }
+        },
+        {
+          "t_seconds": 35.27412449999247,
+          "ui": {
+            "catchers": 2,
+            "client_state": 1,
+            "menu_count": 37,
+            "cursor": [
+              0,
+              0
+            ],
+            "dc_matches_uiInfo": true,
+            "ui_time": 89927,
+            "open_menu_count": 0,
+            "waiting_for_key": 0,
+            "editing_field": 0,
+            "visible_menus": [
+              {
+                "index": 0,
+                "flags": 6,
+                "focused": true,
+                "rect": [
+                  0,
+                  0,
+                  640,
+                  480
+                ],
+                "item_count": 19,
+                "cursor_item": -1,
+                "items": []
+              }
+            ],
+            "bracket_equal": true,
+            "atomic_snapshot_claim": false,
+            "configured_action_is_execution": false
+          },
+          "window": {
+            "hwnd": 74517548,
+            "pid": 16752,
+            "thread_id": 10492,
+            "gui_flags": 0,
+            "thread_active_hwnd": 74517548,
+            "thread_focus_hwnd": 74517548,
+            "capture_hwnd": 74517548,
+            "capture_matches_target": true,
+            "clip_rect_screen": [
+              8,
+              31,
+              648,
+              511
+            ],
+            "client_rect_local": [
+              0,
+              0,
+              640,
+              480
+            ],
+            "client_rect_screen": [
+              8,
+              31,
+              648,
+              511
+            ],
+            "clip_matches_client": true,
+            "foreground_hwnd": 74517548,
+            "foreground_matches_target": true,
+            "cursor_screen": [
+              328,
+              271
+            ],
+            "target_minimized": false,
+            "atomic_snapshot_claim": false
+          }
+        }
+      ]
+    }
+  ],
+  "fixture": {
+    "fixture": "native-window-capture-api-witness",
+    "status": "PASS",
+    "reason": "four_native_api_checks",
+    "pid": 8872,
+    "elapsed_ms": 1562,
+    "natural_limit_ms": 10000,
+    "hard_limit_ms": 20000,
+    "pointer_source": "own_fixture_SetCursorPos",
+    "checks": [
+      {
+        "name": "bordered_client_zero_nonzero_mapping_and_readback",
+        "pass": true,
+        "facts": {
+          "zero_map_return": 0,
+          "zero_error": 0,
+          "zero_rect": [
+            0,
+            0,
+            300,
+            180
+          ],
+          "nonzero_rect": [
+            80,
+            80,
+            380,
+            260
+          ]
+        }
+      },
+      {
+        "name": "transient_release_recovery_and_positive_os_delta",
+        "pass": true,
+        "facts": {
+          "first_delta": [
+            0,
+            0
+          ],
+          "next_delta": [
+            20,
+            15
+          ]
+        }
+      },
+      {
+        "name": "foreground_loss_minimize_preserves_second_owned_clip",
+        "pass": true,
+        "facts": {
+          "first_rejections": 20,
+          "second_clip": [
+            430,
+            160,
+            730,
+            340
+          ]
+        }
+      },
+      {
+        "name": "normal_cleanup_capture_released_clip_full_virtual",
+        "pass": true,
+        "facts": {
+          "final_clip": [
+            0,
+            0,
+            1280,
+            720
+          ],
+          "full_virtual": [
+            0,
+            0,
+            1280,
+            720
+          ]
+        }
+      }
+    ]
+  },
+  "validation": {
+    "build": "PASS one engine TU and LINK, no diagnostics",
+    "accepted_inputs_unchanged": 2460,
+    "live_UI": "PASS actual0,0 to200,150 to429,222; NewGame skill modal",
+    "live_capture": "PASS actual client clip and target capture",
+    "focus_loss_and_reacquire": "PASS278active/135inactive snapshots, reactivation observed",
+    "native_API_fixture": "PASS4checks,1562ms; separate API witness, not GAME emulation",
+    "read_only_observations": 738,
+    "late_first_focus_attempt": "NOT_EVALUATED: deadline; identity refusal retained",
+    "source_scope": "Only client-test win_input.c; server src0fe unchanged",
+    "automatic_integration": false,
+    "Training_or_campaign_acceptance": false,
+    "performance_claim": false,
+    "credential_publication_scan": "PASS: 11 final client staged blobs, UTF8/UTF16,0matches; secret not persisted"
+  }
+}
