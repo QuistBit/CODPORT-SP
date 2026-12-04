@@ -6,20 +6,30 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `ac040d6976a21f0e5a161455aca7eb6d6a22317c` |
-| Итерация | `0050`, E0052 Restoration baseline and bounded runtime entry point |
-| Этап | Новый P0/P9: original/port harness, campaign/config/ABI baselines; серверный этап устойчиво сохранён |
-| Текущая подзадача | NCR-000 и NCR-010A DONE bounded; NCR-010B retail gameplay BLOCKED до штатного Steam discovery |
-| Сделано | Регламент P0–P9,9status docs,33SPкарты,6CFG Cvars/381port literal names/PE metadata; общий launcher и cleanup fault verification; real original error/port GL runs. |
-| Незавершённое | Steam discovery original; воспроизводимый ввод/captures, full Training→us_intro, paired comparison, headless lifecycle, P1/P2 и P9 completion; D3/B4B2 сохранены. |
+| Последний принятый коммит до итерации | `1d3e382ff5d08432ed2faf9982209052fba702a9` |
+| Итерация | `0051`, E0053 Steam discovery and display/input diagnostics |
+| Этап | P0: legitimate retail startup, CPU OpenGL capability и observed input prerequisites |
+| Текущая подзадача | NCR-010C DONE bounded discovery; NCR-010D TODO, NCR-010B/011 BLOCKED на GL/display |
+| Сделано | Child-only Steam PATH/actualSteamDLL; x64client/x86bridge validation; original GLfeature refusal и private console.log; port3module/GL run; WTSDisconnected и input source/API audit. |
+| Незавершённое | Полный CPU WGL для original; active display/input/captures; fullTraining→us_intro, paired comparison, headless lifecycle и прежние P1/P2/P9 задачи. |
 | Производственное состояние | Src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` unchanged; серверные оптимизации сохранены. Production client/renderer правки только отдельными branch/worktree; merge/rebase/force push запрещены. |
-| Компиляция | Production не менялся: повторной сборки нет; точные4 E0050 PASS binary modules повторно pinned. Python syntax и реальные owned-process checks выполнены. |
-| Тесты | V2readonly plans PASS; реальный fault probe query-error→fallback terminate/reap/handle close/receipt PASS. Real original Failed to find Steam; real port GDI Generic context+owned90s deadline. Оба reaped; originals/runtime copies unchanged. Нового screenshot/gameplay acceptance нет. |
-| Блокеры | Retail privatecopy: Failed to find Steam до GL. Screenshot timeout/раздельные cursors, headless startup/player lifecycle, original ENGINE getter/publication/ambient witness и D3 cached-index/domain остаются открытыми. |
-| Следующий шаг | NCR-010C: investigate legitimate Steam discovery for unchanged private retail executable; preserve original install. If client/login is external, record blocker and advance NCR-011 observed keyboard/input checkpoints on port. No binary patch or DRM bypass. |
-| Автоматизация | `codport-sp-game` ACTIVE, каждые30мин; новый prompt/reglament, явное возобновление пользователя4декабря |
+| Компиляция | Production unchanged: повторной сборки нет, точные4 E0050 modules reused/pinned. Python syntax, readonlyplans и real benign-child environment probe PASS. |
+| Тесты | Original actualSteamDLL→GL1.1→feature refusal; port3modules/GL initialized. Оба stop/reap и immutable hashes PASS. WTSConnectState=Disconnected; screenshot failure, input0, новой game/visual acceptance нет. |
+| Блокеры | Original systemGDI lacks required features; exactextension gate unknown. Текущий WTSDisconnected/display capture unavailable. Headless player lifecycle/B4B2 witnesses/D3 cached index остаются открытыми. |
+| Следующий шаг | NCR-010D: private x86 MSVC Mesa candidate, ISA/dependency/actual module-load checks без systemdriver replacement. NCR-011 observed input/captures продолжить при active usable display/RDP. Не повторять исправленный Steam PATH опыт без новых оснований. |
+| Автоматизация | `codport-sp-game` ACTIVE каждые30мин; текущий регламент P0–P9 сохранён |
 
 Актуальная вершина определяется Git. Последний принятый SHA относится к состоянию до этой итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Итог E0053 — штатный Steam discovery; новые границы software GL и ввода**
+
+Итерация0051: общий launcher получил original-only `--steam-dir` и child PATH prefix без изменения постоянного окружения. Подлинный Steam.dll фактически загружен из установленного Steam, прежний Failed to find Steam снят. Original дошёл до GDI Generic/OpenGL1.1 и остановился на проверке требуемых графических возможностей до меню. Точный отсутствующий extension predicate не установлен; actual GL DLL hash не захвачен до unload. Runtime создал private main/console.log; его содержимое не публикуется. Steam.exe x64 и Steam.dll x86 проверяются раздельно; ранний ошибочный PE32-only preflight сохранён и исправлен до реального запуска.
+
+Read-only планы и настоящий benign-child environment probe подтвердили child-only PATH/unchanged parent, отказ Steam-параметра для порта и source pins. Отдельный port Training процесс загрузил3модуля и системный GL, но screenshot checkpoint не выполнен: CreateForMonitor0x80070057, текущий сеанс2 подтверждён как WTSDisconnected. Input не отправлялся; отсутствие отдельного activate не установлено причиной прежних сбоев, Sky автоматически активирует input target. Source/API audit сохранил реальный key→UserCmd путь и ограничение hold API. Оба игровых child завершены нашим stop/reaped; original resources/runtime copies/Steam inputs unchanged. Это не новое визуальное/игровое подтверждение или speed A/B.
+
+Production src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` unchanged, source оптимизации сохранены; повторной production сборки нет. NCR-010C DONE в пределах нормального Steam discovery, NCR-010B BLOCKED на недостаточных возможностях GDI, NCR-011 BLOCKED на недоступном active display. Подготовлен конкретный portable x86 MSVC Mesa candidate по первичным источникам; ничего не скачано/установлено. Следующий NCR-010D — private Mesa/ISA/dependency/actual DLL-load проверка; для observed input/captures нужен пригодный активный RDP/display. Автоматизация ACTIVE30мин, D3/B4B2 и Training→us_intro остаются открытыми.
+
+[Доказательства и команды](evidence/iteration-0051/README.md).
 
 **Итог E0052 — Native Campaign Restoration и парный runtime entry point**
 

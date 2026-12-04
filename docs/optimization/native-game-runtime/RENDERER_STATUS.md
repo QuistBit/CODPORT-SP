@@ -1,5 +1,7 @@
 # Renderer — состояние восстановления
 
+**E0053 /0051 update.** Child-only Steam directory PATH снял Failed to find Steam; actual Steam.dll hash+unchanged inputs подтверждены. Retail system GDI Generic1.1 rejected required graphics features доmenu. Current display session WTSDisconnected, screenshots CreateForMonitor0x80070057; новых визуальных/input checkpoints нет. Source0fe unchanged. [Evidence](evidence/iteration-0051/README.md).
+
 E0052 /итерация0050, production src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` неизменён. E0051 подтвердил существующий программный путь: Microsoft GDI Generic/OpenGL1.1, системный x86 opengl32.dll,640×480, главное меню и меняющаяся Training3D. [Driver/module hashes и +set](evidence/iteration-0049/README.md). Software renderer не потребовал production изменений или Mesa. Это функциональный smoke, не visual parity всей игры и не аппаратный benchmark.
 
 Renderer production changes вести в отдельной собственной branch/worktree с base SHA и интеграционным контрактом; не менять параллельную клиентскую ветку. DObj/CGAME/ENGINE общие интерфейсы требуют отдельного интеграционного этапа. Существующие LOD/culling/skinning исследования и кандидаты в [NATIVE_CLIENT_RUNTIME](../NATIVE_CLIENT_RUNTIME.md) / [renderer evidence](../evidence/native-client-runtime/renderer/README.md) сохраняются. В частности статические bounds уже имели pose counterexamples; не возвращаться к этой замене без новых оснований.

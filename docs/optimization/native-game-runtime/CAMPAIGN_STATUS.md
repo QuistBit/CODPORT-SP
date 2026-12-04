@@ -1,5 +1,7 @@
 # Состояние восстановления кампании
 
+E0053: новых campaign checklist grants нет. Original не прошёл GLfeatures доmenu; port input/capture blocked by disconnected display. Training остаётся только bounded E0051 visual load, Training→us_intro UNVERIFIED.
+
 Итерация0050 / E0052, source parent `ac040d6976a21f0e5a161455aca7eb6d6a22317c`, производственный src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` без изменений. Эталон — локальная Steam Call of Duty Single Player; оригинальные ресурсы только читаются, их содержимое не публикуется.
 
 Этот реестр покрывает33 оригинальные SP BSP-карты:26 игровых, включая Training,6 брифингов и credits. Для каждой карты ниже отдельный список приёмки. Порядок32 основных карт подтверждён31 статической ссылкой missionSuccess/changelevel между root GSC; это метаданные исходников, а не пройденная кампания. Дополнительная credits указана отдельно: переход Berlin→credits данным методом не установлен. Условные и developer-альтернативы сохранены в [машинном реестре](evidence/iteration-0050/campaign-order.json), не выдаются за основной выполненный маршрут. Прежняя перепись E0038 повторно не выполнялась: использованы её хеши и ZIP metadata; новые данные — только упорядоченные переходы.

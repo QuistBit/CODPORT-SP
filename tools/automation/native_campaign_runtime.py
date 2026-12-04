@@ -61,6 +61,18 @@ def pe32(path):
          and struct.unpack_from('<H', data, offset+24)[0] == 267, 'Windows x86 PE32 input')
 
 
+def steam_client_pe(path):
+    """The running Steam client can be x86 or x64; its game bridge must be x86."""
+    data = Path(path).read_bytes()
+    need(len(data) >= 64 and data[:2] == b'MZ', 'Steam client PE DOS header')
+    offset = struct.unpack_from('<I', data, 60)[0]
+    need(offset+26 <= len(data) and data[offset:offset+4] == b'PE\0\0', 'Steam client PE header')
+    machine = struct.unpack_from('<H', data, offset+4)[0]
+    magic = struct.unpack_from('<H', data, offset+24)[0]
+    need((machine, magic) in ((332, 267), (34404, 523)), 'Steam client x86/x64 PE input')
+    return {'machine': machine, 'optional_magic': magic}
+
+
 class Module(ctypes.Structure):
     _fields_ = [('size', wintypes.DWORD), ('module_id', wintypes.DWORD),
                 ('pid', wintypes.DWORD), ('global_usage', wintypes.DWORD),
@@ -87,7 +99,8 @@ def loaded_modules(kernel, pid):
         while valid:
             name = entry.name.casefold()
             if (any(part in name for part in ('opengl', 'glu32', 'gallium', 'glapi', 'llvm'))
-                    or name in ('qagamex86.dll', 'gamex86.dll', 'cgamex86.dll', 'uix86.dll')):
+                    or name in ('qagamex86.dll', 'gamex86.dll', 'cgamex86.dll', 'uix86.dll',
+                                'steam.dll', 'steamclient.dll', 'steamclient64.dll', 'steam_api.dll')):
                 found.append({**pin(entry.path), 'module': entry.name})
             valid = kernel.Module32NextW(snapshot, ctypes.byref(entry))
     finally:
@@ -127,6 +140,21 @@ def stop_owned(kernel, handle, child, owner):
              'Refuse termination after owned identity mismatch')
         child.terminate()
     return child.wait(timeout=10)
+
+
+def child_environment(plan):
+    """Optionally extend only this child's normal DLL-search PATH.
+
+    The unmodified inherited environment is never serialized. No app ID,
+    account state, Steam binaries or global environment are changed here.
+    """
+    selected = plan.get('steam_environment')
+    if selected is None:
+        return None
+    need(plan['case'] == 'original', 'Steam PATH is original-only')
+    environment = os.environ.copy()
+    environment['PATH'] = selected['path_prefix']+os.pathsep+environment.get('PATH', '')
+    return environment
 
 
 def finish_report(kernel, handle, child, owner, report, plan, copied, profile, out):
@@ -187,6 +215,11 @@ def finish_report(kernel, handle, child, owner, report, plan, copied, profile, o
                     {key: row[key] for key in ('path', 'bytes', 'sha256')}
                     for row in plan['original_runtime_inputs']]
                 report['runtime_unchanged'] = [pin(row['path']) for row in copied] == copied
+                selected = plan.get('steam_environment')
+                report['steam_inputs_after'] = ([pin(row['path']) for row in selected['inputs']]
+                                                if selected else [])
+                report['steam_inputs_unchanged'] = (report['steam_inputs_after'] == selected['inputs']
+                                                    if selected else True)
                 report['private_raw_logs'] = [pin(path) for path in sorted(out.rglob('*.log'))]
                 report['private_configs_after'] = [pin(path) for path in sorted(profile.rglob('*.cfg'))]
             except BaseException as error:
@@ -198,6 +231,7 @@ def finish_report(kernel, handle, child, owner, report, plan, copied, profile, o
 
 def make_plan(args):
     need(os.name == 'nt', 'This launcher requires Windows')
+    need(re.fullmatch(r'E[0-9]{4}', args.experiment) is not None, 'Canonical experiment identifier')
     need(60 <= args.seconds <= 7200, 'Deadline must be 60..7200 seconds')
     need(re.fullmatch(r'[a-z0-9_]+', args.map) is not None, 'Canonical map identifier')
     out = args.out.resolve()
@@ -224,6 +258,18 @@ def make_plan(args):
     need(all(Path(row['path']).resolve().parent == install/'Main' for row in originals),
          'One exact original archive directory')
     need(len({row['path'] for row in originals}) == 16, 'Unique original archive inputs')
+    steam_environment = None
+    if args.steam_dir is not None:
+        need(args.case == 'original', '--steam-dir is original-only')
+        steam_dir = args.steam_dir.resolve(strict=True)
+        need(steam_dir.is_dir() and os.pathsep not in str(steam_dir), 'One actual Steam directory')
+        steam_inputs = [pin(steam_dir/name) for name in ('Steam.exe', 'Steam.dll')]
+        client_pe = steam_client_pe(steam_inputs[0]['path'])
+        pe32(steam_inputs[1]['path'])
+        steam_environment = {'directory': str(steam_dir), 'path_prefix': str(steam_dir),
+                             'inputs': steam_inputs, 'client_PE': client_pe,
+                             'bridge_PE': {'machine': 332, 'optional_magic': 267},
+                             'scope': 'Only child PATH prefix; no global environment or Steam account/app state changes.'}
     original_names = ('CoDSP.exe', 'gamex86.dll', 'cgamex86.dll', 'uix86.dll',
                       'mss32.dll', 'EaxMan.dll', 'validatekey.dll', 'cod.bmp', 'localization.txt')
     original_inputs = [{**pin(install/name), 'name': name} for name in original_names]
@@ -256,11 +302,12 @@ def make_plan(args):
     if args.case == 'original':
         need(shutil.disk_usage(ROOT).free > sum(row['bytes'] for row in staging)+256*1024*1024,
              'Enough disk for full private original copies plus reserve')
-    return {'schema': 1, 'experiment': 'E0052', 'status': 'planned', 'case': args.case,
+    return {'schema': 2, 'experiment': args.experiment, 'status': 'planned', 'case': args.case,
             'source_head': git('rev-parse', 'HEAD'), 'production_src_tree': build['production_src_tree'],
             'launcher': pin(__file__), 'build_manifest': pin(args.build_manifest),
             'assets_manifest': pin(args.assets_manifest), 'runtime_inputs': build['binaries'],
             'staging_inputs': staging,
+            'steam_environment': steam_environment,
             'original_runtime_inputs': original_inputs, 'original_archives': originals,
             'original_assets_verified_at_plan': False, 'output': str(out), 'runtime': str(runtime),
             'profile': str(profile), 'settings': settings, 'command': command, 'cwd': str(runtime),
@@ -280,6 +327,10 @@ def run(plan):
          'Original archive hashes before launch')
     need(all(pin(row['path']) == {key: row[key] for key in ('path', 'bytes', 'sha256')}
              for row in plan['original_runtime_inputs']), 'Original executable/support inputs before launch')
+    selected = plan.get('steam_environment')
+    if selected:
+        need([pin(row['path']) for row in selected['inputs']] == selected['inputs'],
+             'Selected Steam inputs before launch')
     out, runtime, profile = (Path(plan[key]) for key in ('output', 'runtime', 'profile'))
     out.mkdir(parents=True, exist_ok=False)
     runtime.mkdir()
@@ -314,7 +365,7 @@ def run(plan):
     try:
         with (out/'stdout.log').open('xb') as stdout, (out/'stderr.log').open('xb') as stderr:
             child = subprocess.Popen(plan['command'], cwd=runtime, stdin=subprocess.DEVNULL,
-                                     stdout=stdout, stderr=stderr)
+                                     stdout=stdout, stderr=stderr, env=child_environment(plan))
             handle = kernel.OpenProcess(0x0400 | 0x0010, False, child.pid)
             need(bool(handle), 'Owned query handle')
             owner = process_identity(kernel, handle, child.pid)
@@ -370,7 +421,7 @@ def run(plan):
                       'original_assets_unchanged': report['original_assets_unchanged'],
                       'report': pin(out/'report.json')}), flush=True)
     need(report['original_assets_unchanged'] and report['original_runtime_unchanged']
-         and report['runtime_unchanged'], 'Final immutable inputs')
+         and report['runtime_unchanged'] and report['steam_inputs_unchanged'], 'Final immutable inputs')
     need(report['status'] == 'executed' and report['owned_child_reaped'],
          'Final execution/cleanup receipt must pass')
 
@@ -381,6 +432,9 @@ def main():
     action.add_argument('--plan', action='store_true', help='Read-only plan; no output creation or process launch')
     action.add_argument('--go', action='store_true', help='Explicitly execute an allowed case')
     parser.add_argument('--case', choices=('original', 'port'), required=True)
+    parser.add_argument('--experiment', default='E0053', help='Evidence experiment identifier E####')
+    parser.add_argument('--steam-dir', type=Path,
+                        help='Original-only installed Steam directory to prepend to this child PATH')
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--map', default='training')
     parser.add_argument('--menu', action='store_true', help='Launch menu only; omit direct map command')

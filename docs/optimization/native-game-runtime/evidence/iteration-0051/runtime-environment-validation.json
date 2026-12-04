@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "experiment": "E0053",
+  "status": "passed",
+  "launcher_V3": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\automation\\native_campaign_runtime.py",
+    "bytes": 25320,
+    "sha256": "947e3333ee20e88271c8091e7c4bb006b8d6a22706665364580bd6cc335ab206"
+  },
+  "launcher_V2_preserved": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0051\\runtime-launcher-v2.py",
+    "bytes": 22096,
+    "sha256": "a3ae29e09aa63ab32e661b3d468dd3dc2c6737cca89a61b2e27501fb1537f380"
+  },
+  "prior_preflight_refusal": {
+    "source": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0051\\runtime-launcher-v3-preflight-refused.py",
+      "bytes": 24541,
+      "sha256": "49434951cda6124d8bb6aa9e359ef07c477e622fee1c13edb15623feb6957781"
+    },
+    "error": "Windows x86 PE32 input",
+    "cause": "Incorrectly required Steam.exe client to share x86 game bridge architecture; actual installed Steam.exe is x64, Steam.dll x86.",
+    "game_process_launched": false,
+    "correction": "Allow PE32 or PE32+ for Steam.exe only; retain strict PE32 for Steam.dll and all game modules."
+  },
+  "probe_source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0051\\runtime-environment-probe.py",
+    "bytes": 5206,
+    "sha256": "74af3e573a5bc0d82c2ee6438a36ae8ec3fc505d9ae8ab2d9b4bb6365e32de02"
+  },
+  "checks": {
+    "syntax": true,
+    "both_readonly_plans": true,
+    "no_plan_output_directories_created": true,
+    "steam_client_x64_and_bridge_x86_headers_pinned": true,
+    "original_child_PATH_only_changed": true,
+    "real_benign_child_received_PATH_prefix": true,
+    "parent_environment_unchanged": true,
+    "port_inherits_environment_without_prefix": true,
+    "port_with_steam_dir_rejected": true,
+    "no_steam_binary_copy_or_app_id_change": true
+  },
+  "plan_pins": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0051\\runtime-original-environment-plan.json",
+      "bytes": 23939,
+      "sha256": "799c9d544ed5ac7fb98063378057d8bb08374d7977eb02d68a4635dc1d872e87"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0051\\runtime-port-environment-plan.json",
+      "bytes": 16202,
+      "sha256": "4ea481431908d485f15a5d69292b5258ef1734e01e524750e957c5920e19c5cf"
+    }
+  ],
+  "game_processes_launched": 0,
+  "scope": "Plan and child environment transport only; no original startup or Steam authentication acceptance."
+}

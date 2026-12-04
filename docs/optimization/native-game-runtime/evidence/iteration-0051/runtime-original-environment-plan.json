@@ -1,0 +1,563 @@
+{
+  "schema": 2,
+  "experiment": "E0053",
+  "status": "planned",
+  "case": "original",
+  "source_head": "1d3e382ff5d08432ed2faf9982209052fba702a9",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "launcher": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\automation\\native_campaign_runtime.py",
+    "bytes": 25320,
+    "sha256": "947e3333ee20e88271c8091e7c4bb006b8d6a22706665364580bd6cc335ab206"
+  },
+  "build_manifest": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\build-manifest.json",
+    "bytes": 630974,
+    "sha256": "1abe96312299d217da1dbb2c94f984145868fc8c07324ca389a0a6dee3d9ac6c"
+  },
+  "assets_manifest": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0049\\map-process-report.json",
+    "bytes": 14410,
+    "sha256": "aaedfc12d82422af7e3cba55ddd9ab9500b8929c92367524557f048624369625"
+  },
+  "runtime_inputs": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\windows-x86\\bin\\WolfSP.exe",
+      "bytes": 1985536,
+      "sha256": "385d5d348a9c6f8f0016e124f9959a35cd4450bea67568ed52a02777c8964abd",
+      "name": "WolfSP.exe",
+      "PE_machine": 332,
+      "PE_optional_magic": 267
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 3994624,
+      "sha256": "6a3f24a1d45892c1acf75e1f6c77d7811cbbf740fc3735392e2b2a0a7d928c2c",
+      "name": "qagamex86.dll",
+      "PE_machine": 332,
+      "PE_optional_magic": 267
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\windows-x86\\bin\\cgamex86.dll",
+      "bytes": 1221632,
+      "sha256": "efd5312a7020eddb4ebf38da11c2758fcaae379c8f0d9a27c0609a9915857263",
+      "name": "cgamex86.dll",
+      "PE_machine": 332,
+      "PE_optional_magic": 267
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0048\\windows-x86\\bin\\uix86.dll",
+      "bytes": 318976,
+      "sha256": "5f3086e16ea0f8ce9372a0245938ade1e57ad79f55bda010e12ea448c8365b22",
+      "name": "uix86.dll",
+      "PE_machine": 332,
+      "PE_optional_magic": 267
+    }
+  ],
+  "staging_inputs": [
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\CoDSP.exe",
+      "bytes": 610816,
+      "sha256": "af73842df4612ac8ea0163d0d65def6f1052733d1765ec1a4c093c4cf771d79b",
+      "name": "CoDSP.exe"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\gamex86.dll",
+      "bytes": 737280,
+      "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "name": "gamex86.dll"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\cgamex86.dll",
+      "bytes": 462848,
+      "sha256": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+      "name": "cgamex86.dll"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\uix86.dll",
+      "bytes": 253952,
+      "sha256": "dd0738043c287a923357afe53bf2084fda8dd121ece20fcd57828bf5d8c68a4e",
+      "name": "uix86.dll"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\mss32.dll",
+      "bytes": 370688,
+      "sha256": "7855b8fbae917cb8449f2d4361ab61b5ecec4df0a11130d797cb0aa99b4260ea",
+      "name": "mss32.dll"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\EaxMan.dll",
+      "bytes": 94208,
+      "sha256": "9468788f5654536d469dc4e48d5eb36a0b795bb7a7193b370d1cb58ee6473050",
+      "name": "EaxMan.dll"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\validatekey.dll",
+      "bytes": 49152,
+      "sha256": "4c313d855da5c7b966b604f1abc1b5293d5e16d3480abd730c7bd30cbf3a239d",
+      "name": "validatekey.dll"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\cod.bmp",
+      "bytes": 259756,
+      "sha256": "7d1f19ed348f216387d7b2b4ca841796b9eb56c7d958eb2a0b4ab3df89828fc2",
+      "name": "cod.bmp"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\localization.txt",
+      "bytes": 2069,
+      "sha256": "0522d899662f6e300e62c0dbe278c42447e49f4d98cd493019c986a016504330",
+      "name": "localization.txt"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\miles\\mssa3d.m3d",
+      "bytes": 98816,
+      "sha256": "6b5d0e461f119a9e95e10de24aada3306407acf1c2e1841b26c4c1a5f950224c",
+      "name": "miles/mssa3d.m3d"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\miles\\mssds3d.m3d",
+      "bytes": 81408,
+      "sha256": "3443fc45bafc64331dff5c212bfe8e67c1b1d6ed5b7d547e2dbff7aeab8987d4",
+      "name": "miles/mssds3d.m3d"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\miles\\mssdsp.flt",
+      "bytes": 115200,
+      "sha256": "9e526ca5a85503774c5cb272984207884614bd718e66d894c2bfa43817a65b4f",
+      "name": "miles/mssdsp.flt"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\miles\\mssdx7.m3d",
+      "bytes": 90112,
+      "sha256": "15c64ec72a82dee96cefba33d5b7f0d658c6e008d0bf43cdeeac928990c32d51",
+      "name": "miles/mssdx7.m3d"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\miles\\msseax.m3d",
+      "bytes": 115712,
+      "sha256": "37faa064ea1e5ae4909ab97f96a43f1d8fc5e40380c0d30ee78e61560daed264",
+      "name": "miles/msseax.m3d"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\miles\\mssmp3.asi",
+      "bytes": 137216,
+      "sha256": "93b4322c8266ed4c05e5abbfcdba81537e557072ad6c752d899178952bcf5c29",
+      "name": "miles/mssmp3.asi"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\miles\\mssrsx.m3d",
+      "bytes": 369664,
+      "sha256": "43da4d7c40db81a7bc19214d4bddf38910fe5ded8722a6b0bcf53280b1f43d8c",
+      "name": "miles/mssrsx.m3d"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\miles\\msssoft.m3d",
+      "bytes": 77824,
+      "sha256": "62233bebccb6aeb97370a8499c577e2982f46924e3a1bc55c53fa1f8a2404252",
+      "name": "miles/msssoft.m3d"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\miles\\mssvoice.asi",
+      "bytes": 212992,
+      "sha256": "bcafbc0806f63c9cc7f07ca9690e993f2347e67ead1da0852df7268ef8cab198",
+      "name": "miles/mssvoice.asi"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak0.pk3",
+      "bytes": 167895169,
+      "sha256": "337e86f0b1341fa6316789c8dcf0014df9c631a458b3e981e53d99815ec50779",
+      "name": "Main/localized_english_pak0.pk3"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak1.pk3",
+      "bytes": 126070475,
+      "sha256": "35aae87aa440bbb1b9b7a9620bf811fdb3614f589a3af99b04f1479f3c800415",
+      "name": "Main/localized_english_pak1.pk3"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak2.pk3",
+      "bytes": 17592,
+      "sha256": "58247476bd0d53ba3653609136ed91e69be0f657dc27a253d80281ebcdd220da",
+      "name": "Main/localized_english_pak2.pk3"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak3.pk3",
+      "bytes": 8501,
+      "sha256": "4b388466e6aa6a6bd14e354b0a8195cda897914f3d67cda0bec4adc3bf40d9a0",
+      "name": "Main/localized_english_pak3.pk3"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak5.pk3",
+      "bytes": 9544,
+      "sha256": "d55073400da20f8a10cfdcc0e18997e56ce5a498f2e14d0756cf0bbd794d56c2",
+      "name": "Main/localized_english_pak5.pk3"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+      "bytes": 164229067,
+      "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+      "name": "Main/pak0.pk3"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak1.pk3",
+      "bytes": 165964103,
+      "sha256": "9f38d57cf3aa8fbcfca7b1d1ceeb4dc607d69214eee04001f73685a5dcaf3ce7",
+      "name": "Main/pak1.pk3"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak2.pk3",
+      "bytes": 165555454,
+      "sha256": "8caa5d3f01f0667e27b24f5a102b17f22dc0476f6b26226f95eb020a91c6a6ef",
+      "name": "Main/pak2.pk3"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak3.pk3",
+      "bytes": 167888227,
+      "sha256": "4a94a890c84604099014bc313a9ef9c1a3aa863e068894625bbc0895e47074b7",
+      "name": "Main/pak3.pk3"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak4.pk3",
+      "bytes": 167607183,
+      "sha256": "0c8b9cae5f76fe2fedb48f53f7b1b38b7af315d84bf2f092ab7883129c7ce73b",
+      "name": "Main/pak4.pk3"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak5.pk3",
+      "bytes": 80540215,
+      "sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+      "name": "Main/pak5.pk3"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak6.pk3",
+      "bytes": 613326,
+      "sha256": "062c7fbef95f32469d9083557724d7e06cd8a639f9a4d40635057b646dee5268",
+      "name": "Main/pak6.pk3"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak8.pk3",
+      "bytes": 1091088,
+      "sha256": "4b81d18b3950d20176965d2cf7710f4ac2b7d4963b199c4a7dd6c943d4a4392c",
+      "name": "Main/pak8.pk3"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak9.pk3",
+      "bytes": 18971056,
+      "sha256": "dd8d0258e208054983f89e77e0a2298944b04ad3e7240a51ab07869ac8986561",
+      "name": "Main/pak9.pk3"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\paka.pk3",
+      "bytes": 3101786,
+      "sha256": "e6bf22889e51760b036ab404e2677da5d6acac4974406d47181c154a7f3f68f3",
+      "name": "Main/paka.pk3"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pakb.pk3",
+      "bytes": 5087181,
+      "sha256": "5fc12f1cd13732ac70babba2be791ba261536a11f47354994780d733eee1bfb8",
+      "name": "Main/pakb.pk3"
+    }
+  ],
+  "steam_environment": {
+    "directory": "C:\\Program Files (x86)\\Steam",
+    "path_prefix": "C:\\Program Files (x86)\\Steam",
+    "inputs": [
+      {
+        "path": "C:\\Program Files (x86)\\Steam\\steam.exe",
+        "bytes": 5830808,
+        "sha256": "c97eb13c5a2a0c74aaac61e461a588da3bf8a703be93735a3efa83e71cf8aabf"
+      },
+      {
+        "path": "C:\\Program Files (x86)\\Steam\\Steam.dll",
+        "bytes": 545944,
+        "sha256": "f2ad0ac8ad626619b7a88dddea66caa312d29d656b2a7ff19116013d72261d3a"
+      }
+    ],
+    "client_PE": {
+      "machine": 34404,
+      "optional_magic": 523
+    },
+    "bridge_PE": {
+      "machine": 332,
+      "optional_magic": 267
+    },
+    "scope": "Only child PATH prefix; no global environment or Steam account/app state changes."
+  },
+  "original_runtime_inputs": [
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\CoDSP.exe",
+      "bytes": 610816,
+      "sha256": "af73842df4612ac8ea0163d0d65def6f1052733d1765ec1a4c093c4cf771d79b",
+      "name": "CoDSP.exe"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\gamex86.dll",
+      "bytes": 737280,
+      "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "name": "gamex86.dll"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\cgamex86.dll",
+      "bytes": 462848,
+      "sha256": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+      "name": "cgamex86.dll"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\uix86.dll",
+      "bytes": 253952,
+      "sha256": "dd0738043c287a923357afe53bf2084fda8dd121ece20fcd57828bf5d8c68a4e",
+      "name": "uix86.dll"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\mss32.dll",
+      "bytes": 370688,
+      "sha256": "7855b8fbae917cb8449f2d4361ab61b5ecec4df0a11130d797cb0aa99b4260ea",
+      "name": "mss32.dll"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\EaxMan.dll",
+      "bytes": 94208,
+      "sha256": "9468788f5654536d469dc4e48d5eb36a0b795bb7a7193b370d1cb58ee6473050",
+      "name": "EaxMan.dll"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\validatekey.dll",
+      "bytes": 49152,
+      "sha256": "4c313d855da5c7b966b604f1abc1b5293d5e16d3480abd730c7bd30cbf3a239d",
+      "name": "validatekey.dll"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\cod.bmp",
+      "bytes": 259756,
+      "sha256": "7d1f19ed348f216387d7b2b4ca841796b9eb56c7d958eb2a0b4ab3df89828fc2",
+      "name": "cod.bmp"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\localization.txt",
+      "bytes": 2069,
+      "sha256": "0522d899662f6e300e62c0dbe278c42447e49f4d98cd493019c986a016504330",
+      "name": "localization.txt"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\miles\\mssa3d.m3d",
+      "bytes": 98816,
+      "sha256": "6b5d0e461f119a9e95e10de24aada3306407acf1c2e1841b26c4c1a5f950224c",
+      "name": "miles/mssa3d.m3d"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\miles\\mssds3d.m3d",
+      "bytes": 81408,
+      "sha256": "3443fc45bafc64331dff5c212bfe8e67c1b1d6ed5b7d547e2dbff7aeab8987d4",
+      "name": "miles/mssds3d.m3d"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\miles\\mssdsp.flt",
+      "bytes": 115200,
+      "sha256": "9e526ca5a85503774c5cb272984207884614bd718e66d894c2bfa43817a65b4f",
+      "name": "miles/mssdsp.flt"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\miles\\mssdx7.m3d",
+      "bytes": 90112,
+      "sha256": "15c64ec72a82dee96cefba33d5b7f0d658c6e008d0bf43cdeeac928990c32d51",
+      "name": "miles/mssdx7.m3d"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\miles\\msseax.m3d",
+      "bytes": 115712,
+      "sha256": "37faa064ea1e5ae4909ab97f96a43f1d8fc5e40380c0d30ee78e61560daed264",
+      "name": "miles/msseax.m3d"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\miles\\mssmp3.asi",
+      "bytes": 137216,
+      "sha256": "93b4322c8266ed4c05e5abbfcdba81537e557072ad6c752d899178952bcf5c29",
+      "name": "miles/mssmp3.asi"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\miles\\mssrsx.m3d",
+      "bytes": 369664,
+      "sha256": "43da4d7c40db81a7bc19214d4bddf38910fe5ded8722a6b0bcf53280b1f43d8c",
+      "name": "miles/mssrsx.m3d"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\miles\\msssoft.m3d",
+      "bytes": 77824,
+      "sha256": "62233bebccb6aeb97370a8499c577e2982f46924e3a1bc55c53fa1f8a2404252",
+      "name": "miles/msssoft.m3d"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\miles\\mssvoice.asi",
+      "bytes": 212992,
+      "sha256": "bcafbc0806f63c9cc7f07ca9690e993f2347e67ead1da0852df7268ef8cab198",
+      "name": "miles/mssvoice.asi"
+    }
+  ],
+  "original_archives": [
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak0.pk3",
+      "bytes": 167895169,
+      "sha256": "337e86f0b1341fa6316789c8dcf0014df9c631a458b3e981e53d99815ec50779"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak1.pk3",
+      "bytes": 126070475,
+      "sha256": "35aae87aa440bbb1b9b7a9620bf811fdb3614f589a3af99b04f1479f3c800415"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak2.pk3",
+      "bytes": 17592,
+      "sha256": "58247476bd0d53ba3653609136ed91e69be0f657dc27a253d80281ebcdd220da"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak3.pk3",
+      "bytes": 8501,
+      "sha256": "4b388466e6aa6a6bd14e354b0a8195cda897914f3d67cda0bec4adc3bf40d9a0"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak5.pk3",
+      "bytes": 9544,
+      "sha256": "d55073400da20f8a10cfdcc0e18997e56ce5a498f2e14d0756cf0bbd794d56c2"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+      "bytes": 164229067,
+      "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak1.pk3",
+      "bytes": 165964103,
+      "sha256": "9f38d57cf3aa8fbcfca7b1d1ceeb4dc607d69214eee04001f73685a5dcaf3ce7"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak2.pk3",
+      "bytes": 165555454,
+      "sha256": "8caa5d3f01f0667e27b24f5a102b17f22dc0476f6b26226f95eb020a91c6a6ef"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak3.pk3",
+      "bytes": 167888227,
+      "sha256": "4a94a890c84604099014bc313a9ef9c1a3aa863e068894625bbc0895e47074b7"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak4.pk3",
+      "bytes": 167607183,
+      "sha256": "0c8b9cae5f76fe2fedb48f53f7b1b38b7af315d84bf2f092ab7883129c7ce73b"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak5.pk3",
+      "bytes": 80540215,
+      "sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak6.pk3",
+      "bytes": 613326,
+      "sha256": "062c7fbef95f32469d9083557724d7e06cd8a639f9a4d40635057b646dee5268"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak8.pk3",
+      "bytes": 1091088,
+      "sha256": "4b81d18b3950d20176965d2cf7710f4ac2b7d4963b199c4a7dd6c943d4a4392c"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak9.pk3",
+      "bytes": 18971056,
+      "sha256": "dd8d0258e208054983f89e77e0a2298944b04ad3e7240a51ab07869ac8986561"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\paka.pk3",
+      "bytes": 3101786,
+      "sha256": "e6bf22889e51760b036ab404e2677da5d6acac4974406d47181c154a7f3f68f3"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pakb.pk3",
+      "bytes": 5087181,
+      "sha256": "5fc12f1cd13732ac70babba2be791ba261536a11f47354994780d733eee1bfb8"
+    }
+  ],
+  "original_assets_verified_at_plan": false,
+  "output": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0053-plan-original-environment",
+  "runtime": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0053-plan-original-environment\\runtime",
+  "profile": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0053-plan-original-environment\\runtime",
+  "settings": {
+    "dedicated": "0",
+    "fs_basepath": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0053-plan-original-environment\\runtime",
+    "fs_homepath": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0053-plan-original-environment\\runtime",
+    "fs_cdpath": "",
+    "logfile": "2",
+    "com_introplayed": "1",
+    "r_allowSoftwareGL": "1",
+    "r_glDriver": "opengl32",
+    "r_fullscreen": "0",
+    "r_mode": "3",
+    "r_ignorehwgamma": "1",
+    "r_picmip": "2",
+    "sv_fps": "20",
+    "g_skill": "1"
+  },
+  "command": [
+    "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0053-plan-original-environment\\runtime\\CoDSP.exe",
+    "+set",
+    "dedicated",
+    "0",
+    "+set",
+    "fs_basepath",
+    "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0053-plan-original-environment\\runtime",
+    "+set",
+    "fs_homepath",
+    "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0053-plan-original-environment\\runtime",
+    "+set",
+    "fs_cdpath",
+    "",
+    "+set",
+    "logfile",
+    "2",
+    "+set",
+    "com_introplayed",
+    "1",
+    "+set",
+    "r_allowSoftwareGL",
+    "1",
+    "+set",
+    "r_glDriver",
+    "opengl32",
+    "+set",
+    "r_fullscreen",
+    "0",
+    "+set",
+    "r_mode",
+    "3",
+    "+set",
+    "r_ignorehwgamma",
+    "1",
+    "+set",
+    "r_picmip",
+    "2",
+    "+set",
+    "sv_fps",
+    "20",
+    "+set",
+    "g_skill",
+    "1"
+  ],
+  "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0053-plan-original-environment\\runtime",
+  "deadline_seconds": 180,
+  "map": null,
+  "execution_allowed": true,
+  "original_command_status": "PRIVATE_COPY_DIAGNOSTIC_NOT_YET_RUNTIME_VERIFIED",
+  "original_layout": "Real copies of exact root EXE/DLLs/cod.bmp/localization.txt, miles files and sixteen Main PK3. No user configs/saves, links or original-directory CWD. Not a security sandbox; external retail write behavior remains unverified.",
+  "acceptance": {
+    "launch": false,
+    "visual": false,
+    "campaign": false,
+    "reproducible_input": false,
+    "screenshots": false,
+    "GAME_tick_performance": false
+  },
+  "capture_and_input": "Use computer-use skill on returned unique game window; checkpoint capture/input orchestration pending.",
+  "raw_logs_private": true,
+  "commercial_payload_publication": false,
+  "measurement_scope": "Whole direct process including startup/loading, GAME and CPU renderer; not GAME tick/FPS benchmark."
+}

@@ -1,5 +1,7 @@
 # Filesystem status
 
+**E0053 /0051 update.** Child-only Steam directory PATH снял Failed to find Steam; actual Steam.dll hash+unchanged inputs подтверждены. Retail system GDI Generic1.1 rejected required graphics features доmenu. Current display session WTSDisconnected, screenshots CreateForMonitor0x80070057; новых визуальных/input checkpoints нет. Source0fe unchanged. [Evidence](evidence/iteration-0051/README.md).
+
 Дата:4 декабря2026; E0052 / iteration0050. Parent `ac040d6976a21f0e5a161455aca7eb6d6a22317c`, производственный src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` без изменений. Это baseline/карта оставшейся работы, не приёмка P9.
 
 Цель — original directory layout/search/PK3/config/save/log semantics, запуск CoDSP из установленного Call of Duty и clean profile без специальных mission CFG. [Source pins](evidence/iteration-0050/compatibility-source-pins.json); оригинальные archive payloads не публикуются и не модифицируются.
@@ -24,3 +26,5 @@
 - [ ] Удалять RTCW-specific directories/Cvars/adapters после подтверждения реальных потребителей; generic id Tech3 VFS код не удалять по происхождению.
 
 Следующий конкретный P9 filesystem шаг: source-qualified retail filesystem/PK3/working-directory witness и сопоставимая diagnostic search trace; до этого PARTIAL не повышать до MATCHED. Клиент/ENGINE интеграция отдельной веткой; автоматических merge/rebase нет.
+
+E0053 actual original wrote only private runtime/main/console.log before fatalGL; config list empty. This confirms that one log path, not cleanconfig/search/save parity. Rawlog stays private/hash-only.

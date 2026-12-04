@@ -1,5 +1,16 @@
 # Измерения нативной GAME
 
+**E0053 /0051 — functional Steam/display diagnostics, без speed candidate**
+
+То же Windows/KVM VPS4vCPU/~8ГиБ, src0fe unchanged, portE0050exactmodules. Original systemGDI1.1 feature refusal после childSteamPATH; port Training capture/input blocked by WTSDisconnected. По1последовательному запуску, разная работа/stop point, не AB/BA.
+
+| Case | CPU, с | Wall, с | Peak working set, байт | Peak pagefile, байт | Итог |
+|---|---:|---:|---:|---:|---|
+| Original private+SteamPATH | 2.75 | 97.1591418 | 33681408 | 166326272 | Actual Steam.dll, GLfeature refusal, owned stop/reap |
+| Port Training | 140.671875 | 144.5872053 | 427823104 | 678256640 | Actual3modules/GL; no screenshot/input acceptance; owned stop/reap |
+
+CPU=GetProcessTimes user+kernel прямогоchild; wall — supervised process доwait, не подготовка/копирование/hashgate. Dialog wait/loading/CPUrenderer входят в числа; нельзя сравнивать строки как ускорение, GAMEtick/FPS или эквивалентность. Exact+set/source/driver/process pins в [receipts](evidence/iteration-0051/runtime-result.json). Новых component/production compile/performance прогонов не было.
+
 **E0052 /0050 — baseline и functional process accounting**
 
 VPS прежний Windows/KVM,4vCPU/~8ГиБ, без GPU. Source parent `ac040d6976a21f0e5a161455aca7eb6d6a22317c`, src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` unchanged; порт использует точные4 E0050 module hashes. Новых production compile/performance кандидатов нет. Последовательные original V1/port V2 выполняют разные диагностические сценарии, по1запуску; это не A/B.

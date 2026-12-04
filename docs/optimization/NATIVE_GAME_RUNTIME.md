@@ -4,6 +4,16 @@
 
 Цель работы — приблизить полную активную работу серверного тика к 2 мс с сохранением поведения оригинальной одиночной CoD. Шаг симуляции остаётся 50 мс, частота — 20 Гц. Работа ведётся в `optimization/native-game-runtime` от базы `be32540c857f6b099eade25f843065263eb19c6b` ветки `architecture/native-actor-runtime`. [Постоянные требования](native-game-runtime/AUTOMATION.md) · [Текущее состояние](native-game-runtime/STATE.md)
 
+**Итог E0053 — штатный Steam discovery; новые границы software GL и ввода**
+
+Итерация0051: общий launcher получил original-only `--steam-dir` и child PATH prefix без изменения постоянного окружения. Подлинный Steam.dll фактически загружен из установленного Steam, прежний Failed to find Steam снят. Original дошёл до GDI Generic/OpenGL1.1 и остановился на проверке требуемых графических возможностей до меню. Точный отсутствующий extension predicate не установлен; actual GL DLL hash не захвачен до unload. Runtime создал private main/console.log; его содержимое не публикуется. Steam.exe x64 и Steam.dll x86 проверяются раздельно; ранний ошибочный PE32-only preflight сохранён и исправлен до реального запуска.
+
+Read-only планы и настоящий benign-child environment probe подтвердили child-only PATH/unchanged parent, отказ Steam-параметра для порта и source pins. Отдельный port Training процесс загрузил3модуля и системный GL, но screenshot checkpoint не выполнен: CreateForMonitor0x80070057, текущий сеанс2 подтверждён как WTSDisconnected. Input не отправлялся; отсутствие отдельного activate не установлено причиной прежних сбоев, Sky автоматически активирует input target. Source/API audit сохранил реальный key→UserCmd путь и ограничение hold API. Оба игровых child завершены нашим stop/reaped; original resources/runtime copies/Steam inputs unchanged. Это не новое визуальное/игровое подтверждение или speed A/B.
+
+Production src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` unchanged, source оптимизации сохранены; повторной production сборки нет. NCR-010C DONE в пределах нормального Steam discovery, NCR-010B BLOCKED на недостаточных возможностях GDI, NCR-011 BLOCKED на недоступном active display. Подготовлен конкретный portable x86 MSVC Mesa candidate по первичным источникам; ничего не скачано/установлено. Следующий NCR-010D — private Mesa/ISA/dependency/actual DLL-load проверка; для observed input/captures нужен пригодный активный RDP/display. Автоматизация ACTIVE30мин, D3/B4B2 и Training→us_intro остаются открытыми.
+
+[Доказательства и команды](native-game-runtime/evidence/iteration-0051/README.md).
+
 **Итог E0052 — Native Campaign Restoration и парный runtime entry point**
 
 Итерация0050: принят новый регламент P0–P9, зафиксирован устойчивый серверный parent `ac040d6976a21f0e5a161455aca7eb6d6a22317c`, сохранены все исходники/принятые оптимизации. Созданы9 статусных документов, исходный реестр33 SP-карт и31 статической ссылки порядка, P9 default.cfg/PE/consumer baseline.6 original CFG Cvars имеют source consumers, но runtime parity не принята;435 literal registrations/381names не являются всем Cvar registry. Client/renderer production work разрешена только в собственных отдельных ветках и интеграционных этапах.

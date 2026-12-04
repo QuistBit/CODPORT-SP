@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "experiment": "E0053",
+  "iteration": "0051",
+  "source_parent": "1d3e382ff5d08432ed2faf9982209052fba702a9",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "decision": "ACCEPTED_CHILD_STEAM_DISCOVERY_AND_INPUT_ENVIRONMENT_DIAGNOSTICS",
+  "saved_utc": "2026-12-04T10:15:06.802862+00:00",
+  "launcher": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\automation\\native_campaign_runtime.py",
+    "bytes": 25320,
+    "sha256": "947e3333ee20e88271c8091e7c4bb006b8d6a22706665364580bd6cc335ab206"
+  },
+  "original": {
+    "owner": {
+      "pid": 5696,
+      "creation_filetime": 134408524219075534,
+      "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0053-original-steam-path-menu\\runtime\\CoDSP.exe"
+    },
+    "Steam_discovery": true,
+    "actual_Steam_DLL": [
+      {
+        "path": "C:\\Program Files (x86)\\Steam\\Steam.dll",
+        "bytes": 545944,
+        "sha256": "f2ad0ac8ad626619b7a88dddea66caa312d29d656b2a7ff19116013d72261d3a",
+        "module": "steam.dll"
+      }
+    ],
+    "GL_facts": [
+      "GL_VENDOR: Microsoft Corporation",
+      "GL_RENDERER: GDI Generic",
+      "GL_VERSION: 1.1.0"
+    ],
+    "fatal_reason": "Your video card appears to be missing one or more features required to run Call of Duty.",
+    "fatal_reason_source": "Private runtime/main/console.log, hashed in original-executed.json; raw bytes not published.",
+    "driver_load_boundary": "GL strings and unload logged; actual GL DLL module hash not captured before retail unloaded it. Missing exact extension predicate not established.",
+    "observed_windows": [
+      {
+        "id": 5440070,
+        "title": "Fatal Error"
+      },
+      {
+        "id": 3671200,
+        "title": "Call of Duty"
+      }
+    ],
+    "screenshot": "Failed: IGraphicsCaptureItemInterop.CreateForMonitor E_INVALIDARG0x80070057; accessibility null without screenshot.",
+    "menu_or_gameplay_acceptance": false,
+    "process": {
+      "exit_code": 1,
+      "owned_child_reaped": true,
+      "terminated": true,
+      "wall_seconds": 97.1591418000171,
+      "user_cpu_seconds": 1.09375,
+      "kernel_cpu_seconds": 1.65625,
+      "cpu_seconds": 2.75,
+      "peak_working_set_bytes": 33681408,
+      "peak_pagefile_bytes": 166326272
+    },
+    "termination_reason": "owned supervisor request"
+  },
+  "port": {
+    "owner": {
+      "pid": 16292,
+      "creation_filetime": 134408525629311552,
+      "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0053-port-training-input\\runtime\\WolfSP.exe"
+    },
+    "observed_window": {
+      "id": 1640202,
+      "title": "Call of Duty"
+    },
+    "GL_facts": [
+      "GL_VENDOR: Microsoft Corporation",
+      "GL_RENDERER: GDI Generic",
+      "GL_VERSION: 1.1.0"
+    ],
+    "loaded_modules": {
+      "modules": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0053-port-training-input\\runtime\\qagamex86.dll",
+          "bytes": 3994624,
+          "sha256": "6a3f24a1d45892c1acf75e1f6c77d7811cbbf740fc3735392e2b2a0a7d928c2c",
+          "module": "qagamex86.dll"
+        },
+        {
+          "path": "C:\\Windows\\SysWOW64\\opengl32.dll",
+          "bytes": 825344,
+          "sha256": "f20e91acf2fa883716d68797139ce62ecb1c37be55d7df2f1ed625d844b053b0",
+          "module": "opengl32.DLL"
+        },
+        {
+          "path": "C:\\Windows\\SysWOW64\\glu32.dll",
+          "bytes": 254976,
+          "sha256": "24ad133f9e67400775fa622377c4847bb0c0e9b91b60d7293fe03350ecf2800d",
+          "module": "GLU32.dll"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0053-port-training-input\\runtime\\uix86.dll",
+          "bytes": 318976,
+          "sha256": "5f3086e16ea0f8ce9372a0245938ade1e57ad79f55bda010e12ea448c8365b22",
+          "module": "uix86.dll"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0053-port-training-input\\runtime\\cgamex86.dll",
+          "bytes": 1221632,
+          "sha256": "efd5312a7020eddb4ebf38da11c2758fcaae379c8f0d9a27c0609a9915857263",
+          "module": "cgamex86.dll"
+        }
+      ]
+    },
+    "screenshot": "Same CreateForMonitor0x80070057; no new scene/checkpoint accepted.",
+    "input_actions_sent": 0,
+    "input_acceptance": false,
+    "process": {
+      "exit_code": 1,
+      "owned_child_reaped": true,
+      "terminated": true,
+      "wall_seconds": 144.58720529999118,
+      "user_cpu_seconds": 137.046875,
+      "kernel_cpu_seconds": 3.625,
+      "cpu_seconds": 140.671875,
+      "peak_working_set_bytes": 427823104,
+      "peak_pagefile_bytes": 678256640
+    },
+    "termination_reason": "owned supervisor request"
+  },
+  "display": {
+    "session_id": 2,
+    "WTSConnectState_query_succeeded": true,
+    "connection_state": 4,
+    "connection_state_name": "WTSDisconnected",
+    "scope": "Read-only WTS query, no usernames/account data. Concurrent disconnected state is consistent with the unavailable visual environment; exact capture API causality not proved. No RDP/system settings changed."
+  },
+  "checks": {
+    "both_owned_children_reaped": true,
+    "original_selected_files_and_archives_unchanged": true,
+    "runtime_copies_unchanged": true,
+    "selected_Steam_inputs_unchanged": true,
+    "child_environment_plans_and_benign_process_validation": "runtime-environment-validation.json",
+    "production_source_unchanged": true,
+    "production_compile": "Not repeated: unchanged src, exact E0050 four modules reused.",
+    "speed_claim": false,
+    "campaign_claim": false
+  },
+  "next_step": "NCR-010D: verify/download pinned x86 MSVC Mesa software WGL to private build cache, inspect ISA/dependencies and actual per-runtime DLL load; no system driver replacement. For observed NCR-011 input/screenshots require active usable display/RDP session; continue independent environment work meanwhile."
+}

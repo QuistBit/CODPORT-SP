@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "experiment": "E0053",
+  "scope": "Preparatory primary-source research only; no binary archive downloaded, extracted, installed or executed",
+  "reason": "After legitimate Steam discovery succeeds, original retail rejects system GDI Generic/OpenGL1.1 before menu. A more complete CPU WGL implementation is the next independent environment candidate.",
+  "first_candidate": {
+    "maintainer": "pal1000/mesa-dist-win",
+    "release": "26.3.1",
+    "release_url": "https://github.com/pal1000/mesa-dist-win/releases/tag/26.3.1",
+    "published_at": "2026-11-23T04:58:36Z",
+    "asset_name": "mesa3d-26.3.1-release-msvc.7z",
+    "asset_id": 781585671,
+    "asset_bytes": 66270373,
+    "asset_published_digest": "sha256:64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1",
+    "asset_url": "https://github.com/pal1000/mesa-dist-win/releases/download/26.3.1/mesa3d-26.3.1-release-msvc.7z",
+    "metadata_source": "https://api.github.com/repos/pal1000/mesa-dist-win/releases/tags/26.3.1",
+    "selection": "MSVC release package; select only its 32-bit x86 desktop OpenGL components for PE32 CoDSP/WolfSP.",
+    "published_digest_not_local_verification": true
+  },
+  "verified_caveats": [
+    {
+      "fact": "Current MinGW32 release lacks LLVM/llvmpipe/lavapipe; it is unsuitable for the intended llvmpipe test. MinGW also declares SSSE3 requirement.",
+      "source": "https://github.com/pal1000/mesa-dist-win/blob/master/readme.md?plain=1"
+    },
+    {
+      "fact": "LLVMpipe documentation encourages SSE2 and notes SSE3/SSE4.1 improve generated code. This does not establish exact prebuilt archive ISA requirements or the VPS exposed CPU features.",
+      "source": "https://docs.mesa3d.org/drivers/llvmpipe.html"
+    },
+    {
+      "fact": "The documented historical AVX leakage concerned old x64 SWR builds and was fixed from Mesa22; do not infer a current x86 AVX requirement from it.",
+      "source": "https://github.com/pal1000/mesa-dist-win/blob/master/readme.md?plain=1"
+    },
+    {
+      "fact": "Windows per-application WGL uses opengl32.dll and libgallium_wgl.dll together. Current versions no longer need legacy libglapi.dll; actual archive dependency inventory remains required.",
+      "sources": ["https://docs.mesa3d.org/drivers/llvmpipe.html", "https://github.com/pal1000/mesa-dist-win/blob/master/readme.md?plain=1"]
+    }
+  ],
+  "isolated_trial_plan": [
+    "At a later authorized iteration acquire archive from exact maintainer asset, check actual size/SHA256 against published metadata, enumerate archive before extraction, and inspect PE32 DLL headers/import dependencies.",
+    "Use a fresh private game runtime only; retain immutable original game hashes and the working child-only Steam PATH context. Never overwrite Steam installation, Windows system OpenGL, registry ICD configuration or previous accepted runtime.",
+    "Copy the matching x86 WGL loader/megadriver and only required package dependencies into that private runtime. Use normal app-local loading and record actual loaded paths/hashes; do not run system-wide deployment or DLL injector.",
+    "Set GALLIUM_DRIVER=llvmpipe only in this child environment. Start with existing window640x480 settings, no GL_VERSION/GLSL spoof overrides. Preserve sv_fps20 and unchanged original GSC.",
+    "Observe selected retail window, GL vendor/renderer/version/extensions, required-feature acceptance, then menu. Later test map independently under generous bounded owned-process supervisor and safe private logs.",
+    "If retail ignores app-local DLL or a dependency/ISA fault occurs, retain evidence and investigate that boundary; do not replace system drivers or force unsupported feature claims."
+  ],
+  "open_checks": [
+    "Actual archive layout, DLL hashes, PE32 bitness, dependencies and import loading have not been inspected.",
+    "VPS guest CPUID feature availability and exact prebuilt x86 instruction baseline remain unverified.",
+    "Unchanged original executable may choose a system-only OpenGL path; app-local loading must be observed rather than assumed.",
+    "Legacy extension-list length can affect old applications. Do not pre-emptively cap features; if an actual buffer fault occurs, predeclare a compatibility experiment and preserve the original required-feature set.",
+    "Retail menu/map/Training, port compatibility, numerical/visual parity and performance remain unverified. Software FPS must not become hardware or GAME CPU acceptance."
+  ],
+  "additional_primary_source": "https://github.com/pal1000/mesa-dist-win/blob/master/readme.md?plain=1",
+  "production_source_changes": 0,
+  "commercial_payloads_published": false
+}

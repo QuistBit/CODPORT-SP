@@ -1,0 +1,21 @@
+{
+  "experiment": "E0053",
+  "iteration": "0051",
+  "task": "NCR-010C",
+  "source_parent": "1d3e382ff5d08432ed2faf9982209052fba702a9",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "hypothesis": "The private unchanged Steam CoDSP executable failed before OpenGL because the genuine installed Steam DLL directory was absent from inherited DLL search PATH. Child-only PATH prefix may permit normal discovery of the already running Steam client.",
+  "control": "E0052 private original menu, no Steam PATH, Failed to find Steam, no GL context; exact original pins retained.",
+  "candidate": "Same unchanged original inputs and fresh real private copy layout, explicit installed Steam directory prepended only to child's inherited PATH. No global setting, original file, binary, signature, DRM or GSC modifications.",
+  "acceptance": [
+    "Record installed Steam.exe/Steam.dll path and hashes, PATH membership boolean; never publish complete environment or account/session data.",
+    "Read-only plan must expose restricted child environment delta and original-only guard; actual loaded Steam/GL modules must be inventoried.",
+    "Observe actual selected original process window; a launched process alone does not establish menu/renderer/gameplay readiness.",
+    "Bound owned process by PID/creation/image and reap; verify all original selected files and sixteen PK3 plus private runtime copies unchanged after run.",
+    "If legitimate Steam client/login/lifecycle is external, record exact blocker and proceed with independently checkable port input; no retail patches or bypass.",
+    "Preserve previous launcher V2 and source-qualified new launcher checks. Production source remains unchanged.",
+    "Record CPU/wall/memory as diagnostic whole-process accounting, not GAME tick/FPS benchmark or performance improvement."
+  ],
+  "secondary": "NCR-011 read-only input route audit and one observed keyboard checkpoint if legitimate runtime permits; no claim of deterministic Training or campaign transition from this iteration.",
+  "commercial_payloads": "Private copies/logs only in ignored build tree. Publish metadata and author-created tools, not original resources."
+}
