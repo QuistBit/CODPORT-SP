@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "experiment": "E0067",
+  "status": "passed",
+  "utc": "2026-12-04T19:39:36.308720+00:00",
+  "source_parent": "7e0712b11e14fa5d986287a627d8708891582074",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "production_and_tool_changes": false,
+  "probe_syntax": "passed",
+  "source_bound_probe": "passed: five pinned members / suspension anchors / 42 conditional mathematical cases, not VM",
+  "documentation_links": [
+    "../../TESTING_POLICY.md",
+    "acceptance-plan.json",
+    "../iteration-0048/next-site-summary.json",
+    "conditional-source-check.json",
+    "source-review.json",
+    "numeric-boundary.json"
+  ],
+  "testing_state": "development65, anchor64, count1, window70-72, full attempt/pass null, pending E0066 preserved",
+  "evidence_files": [
+    {
+      "path": "acceptance-plan.json",
+      "bytes": 1424,
+      "sha256": "c7446f664dd5ca37e45e1ef7a9b4e7945ae00d0ecf838709740c794e79a65c8b"
+    },
+    {
+      "path": "conditional-source-check.json",
+      "bytes": 3487,
+      "sha256": "e40f3876fe06dc9bdf0ebacfdc14c19dc701c4d1588956a4ea467a1725be0f91"
+    },
+    {
+      "path": "numeric-boundary.json",
+      "bytes": 2776,
+      "sha256": "8f4e51653bf5abd3cd1efd7ae173a18e1891d1dca1603bba745fc03e8501e062"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5455,
+      "sha256": "b61feaa9375a7644c9c44055266089b2c45b5d868a12be0d251816ce99567a8f"
+    },
+    {
+      "path": "source-review.json",
+      "bytes": 5298,
+      "sha256": "35363bce08d847a22295184b170666f71e9589bafb8cd6418fc0c89594e892bf"
+    },
+    {
+      "path": "source_bound_check.py",
+      "bytes": 4229,
+      "sha256": "1dc0f6df647b1214af1824312ade7ca1a362370c1d5110d876a44f9f4cf41540"
+    }
+  ],
+  "compilation": "not run: unchanged executable code",
+  "VM_component_game_ASan_runs": "not run: source-only question",
+  "performance_measurements": "not applicable",
+  "next": "Six-leaf actual production catalog/decoder/DATA via existing component; no new stand or repeated writer census"
+}

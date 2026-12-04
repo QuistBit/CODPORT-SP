@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0067 /0065 — source-only, без performance-измерения.** Parent `7e0712b11e14fa5d986287a627d8708891582074`, production src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` неизменен.42 conditional integer combinations — математический bound, не CPU benchmark/VM replay; A/B, CPU/wall/memory новых сборок не измерялись. Скорость/стоимость GAME не заявляются. [Доказательства](evidence/iteration-0065/README.md).
+
 **E0066 /0064 — partial actuator trials; не A/B**
 
 Same VPS Windows Server2025 / KVM4vCPU / около8GiB / no GPU, Mesa26.3.1 llvmpipe/GL4.6/year2005. Старые CoD binaries/source0fe, новые только test CFG/launchers. По одному разному workload; original-v2 и port первый пересекались, были capture timeouts. Ни пары контроля/кандидата, ни comparable repeat, ни GAME-only scope нет.

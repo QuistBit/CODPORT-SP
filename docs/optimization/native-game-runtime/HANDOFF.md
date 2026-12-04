@@ -1,5 +1,7 @@
 # Передача работы по серверному runtime
 
+**E0067 /0065 — P1 GetMoveDelta source frontier.** Условный cache0..6 по init51/publication224 и single-wrap index0..5 сохранён с явными init/alias/type preconditions; exhaustion6 включён. Production, ABI, resource registration и client/renderer не менялись; конфликтов интеграции от этого шага нет, новый game acceptance item не добавлен. Следующая работа — six-leaf existing catalog/decoder/DATA, не новый P0 прогон. Не переносить source bound на global readiness или original numeric equivalence. [Пределы](evidence/iteration-0065/README.md).
+
 **Действующая приёмка после0064:** TESTING_POLICY заменяет game-first порядок. Независимые P1–P9 изменения могут приниматься компонентно с явной pending integration очередью; совместимые commits объединяются для адресной/полной игровой регрессии. Full Training window70–72 либо раньше после существенного architecture change. Успешные сценарии переиспользовать по неизменным зависимостям. E0066 stance/jump остаётся TESTING, а не блокером всей реконструкции. Никаких игровых ABI/исходников/бинарников в этой административной правке не менялось. [Policy](TESTING_POLICY.md) · [Cadence](TESTING_STATE.json).
 
 **E0066 / итерация 0064 — стойки оригинала и исправленный тестовый профиль; jump/trace ещё TESTING**

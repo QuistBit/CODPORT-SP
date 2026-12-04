@@ -1,5 +1,7 @@
 # Нативный серверный runtime GAME
 
+**E0067 /0065 — возвращение к P1.** Для exposedcombat GetMoveDelta193 установлено: init51→0, writer224→local loop counter0..6, включая exhaustion6; условный single-wrap domain0..5 проверен42 математическими сочетаниями. Production numeric/index/profile contracts изучены без изменения admission. Global initialization/alias/original coercion остаются открыты; шесть leaves далее проверяются существующим catalog/decoder/DATA компонентом. Игра и пересборка неизменённого source0fe не запускались. Cadence1/6–8, полное Training по-прежнему70–72 либо major change; full pass не заявлен. [Результат](native-game-runtime/evidence/iteration-0065/README.md).
+
 **Текущий режим разработки:** основное время — восстановлению оригинальной архитектуры P1–P9. Промежуточные изменения проверяются достаточными быстрыми компонентами; игра запускается для непокрытой семантики конкретного механизма, интеграционных пакетов и полной регрессии Training каждые6–8 итераций/после существенных architecture changes. После0064 окно70–72; полного Training pass пока нет. Pending E0066 input acceptance не блокирует возвращение к NCR-100/NGR-0117B4D3. Исторические game-first планы ниже не являются текущим регламентом. [Политика](native-game-runtime/TESTING_POLICY.md) · [Счётчик и очередь](native-game-runtime/TESTING_STATE.json).
 
 **E0066 / итерация 0064 — стойки оригинала и исправленный тестовый профиль; jump/trace ещё TESTING**

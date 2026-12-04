@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "experiment": "E0067",
+  "source_parent": "7e0712b11e14fa5d986287a627d8708891582074",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "method": "Targeted source review, independently cross-checked; not original runtime execution",
+  "field": "anim.lastSideStepAnim",
+  "resources": [
+    {
+      "archive": "pak5.pk3",
+      "member": "animscripts/exposedcombat.gsc",
+      "bytes": 7749,
+      "sha256": "43a7e86b5c50b6c8cf0a85093c29f838925a96e3d6c1524bbca3a177595fdf43"
+    },
+    {
+      "archive": "pak5.pk3",
+      "member": "animscripts/init.gsc",
+      "bytes": 13258,
+      "sha256": "29b7a46d29f5b052b3f21c194fb3a1beec1569ba376baf757631dd685d1479af"
+    },
+    {
+      "archive": "pak5.pk3",
+      "member": "animscripts/combat.gsc",
+      "bytes": 28037,
+      "sha256": "0af12f2ccebba5eaa2b0e970c869b691cf54b06228ad8231e65e3dc2bd6fc60e"
+    },
+    {
+      "archive": "pak5.pk3",
+      "member": "animscripts/prone.gsc",
+      "bytes": 12054,
+      "sha256": "e9b3c71fa5b09536c0ef7feddf1d4a2584cadef26f9ac17fb7337ca1a3c005d3"
+    },
+    {
+      "archive": "pak5.pk3",
+      "member": "animscripts/shared.gsc",
+      "bytes": 14796,
+      "sha256": "f44705b1df96f7697cf589bcd2b766819d694fe733453cde8fb95784115ac1ef"
+    }
+  ],
+  "initialization": {
+    "module": "animscripts/init.gsc",
+    "function": "main",
+    "first_time_guard_line": 31,
+    "guard_flag_write_line": 33,
+    "cache_zero_write_line": 51,
+    "dominance_limit": "First-time flag is written before cache zero. Successful init must reach51; native entry ordering/interrupted initialization are not globally proved."
+  },
+  "callers": [
+    "animscripts/combat.gsc:59 -> exposedcombat::GeneralExposedCombat",
+    "animscripts/prone.gsc:22 -> exposedcombat::GeneralExposedCombat",
+    "exposedcombat::GeneralExposedCombat:90,110 -> trySideStep:166"
+  ],
+  "loop": {
+    "standing_allowed_branch": [
+      176,
+      225
+    ],
+    "private_table_keys": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "table_proof_reused": "../iteration-0048/next-site-summary.json",
+    "cache_snapshot_line": 185,
+    "counter_zero_guard_increment_line": 187,
+    "index_order": "loop counter + cached snapshot",
+    "index_assignment_line": 189,
+    "single_subtraction_lines": [
+      190,
+      191
+    ],
+    "query_line": 193,
+    "success_break_line": 217,
+    "loop_end_line": 223,
+    "cache_publication_line": 224,
+    "published_local": "i",
+    "not_published_local": "thisAnim",
+    "break_counter_domain": [
+      0,
+      5
+    ],
+    "normal_exhaustion_counter": 6,
+    "skipped_branch": "Prior cache remains unchanged; no publication outside the branch."
+  },
+  "suspension": {
+    "call_line": 214,
+    "callee": "animscripts/shared.gsc::DoNoteTracks:188",
+    "waittill_line": 196,
+    "limit": "Suspension occurs before publication224; cached start and counter are local snapshots. Termination before224 does not publish a new counter. This is not a global alias/reentry proof."
+  },
+  "conditional_invariant": {
+    "preconditions": [
+      "Successful init51 established numeric zero for the relevant anim owner",
+      "Only the qualified init51 and publication224 writers affect the field",
+      "Literal-zero/increment numeric semantics hold"
+    ],
+    "cache_inclusive": [
+      0,
+      6
+    ],
+    "counter_at_query_inclusive": [
+      0,
+      5
+    ],
+    "sum_inclusive": [
+      0,
+      11
+    ],
+    "one_subtraction_index_inclusive": [
+      0,
+      5
+    ],
+    "proof": "Induction: init is0; branch skip preserves; successful break stores0..5; normal exhaustion stores6. Each following query maps counter+snapshot by at most one subtraction of6."
+  },
+  "targeted_search_limits": {
+    "direct_animation_namespace_symbol_refs": [
+      "init:51",
+      "exposedcombat:185",
+      "exposedcombat:224"
+    ],
+    "bare_anim_root_escape_candidates_in_seven_targeted_modules": 0,
+    "lexical_absence_is_global_alias_proof": false,
+    "native_init_dominance_proved": false,
+    "global_alias_campaign_or_dynamic_field_closure_proved": false,
+    "original_integer_float_coercion_proved": false,
+    "lexical_bare_root_review_modules": [
+      "animscripts/exposedcombat.gsc",
+      "animscripts/init.gsc",
+      "animscripts/combat.gsc",
+      "animscripts/prone.gsc",
+      "animscripts/shared.gsc",
+      "animscripts/utility.gsc",
+      "animscripts/aim.gsc"
+    ],
+    "root_review_method": "Independent targeted comment/string-excluded lexical review; no separate scan artifact. Not reproduced by the finite two-member probe and not global alias proof."
+  },
+  "accepted": "Conditional source domain includes6; selected defined values remain the six saved leaves.",
+  "rejected": "Assuming cached field is always0..5, publishing normalized thisAnim, treating one subtraction as unconditional modulo, or removing UNKNOWN/refusals.",
+  "runtime_or_resource_acceptance": false,
+  "next_step": "Qualify six saved leaves with the existing production catalog/decoder/MoveDelta DATA component; reuse its finite cases and source provenance. Do not repeat this writer review or build a new stand."
+}

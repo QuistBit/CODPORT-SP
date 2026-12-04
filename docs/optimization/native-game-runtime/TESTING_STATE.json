@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 64,
+  "last_completed_development_iteration": 65,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 0,
+    "completed_iterations_since_anchor": 1,
     "next_full_training_window": [
       70,
       72
@@ -22,7 +22,15 @@
     "head_before_policy_update": "a8e2d1c21939e59c5fa1afaaf11f677f114bee0d",
     "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
-    "integration_batch_changes": []
+    "integration_batch_changes": [],
+    "last_research_result": {
+      "iteration": 65,
+      "experiment": "E0067",
+      "source_parent": "7e0712b11e14fa5d986287a627d8708891582074",
+      "evidence": "evidence/iteration-0065/README.md",
+      "production_changed": false,
+      "integration_change_added": false
+    }
   },
   "pending_game_acceptance": [
     {
@@ -53,13 +61,14 @@
   "next_architecture_task": {
     "id": "NCR-100 / NGR-0117B4D3",
     "mechanism": "Dynamic GetMoveDelta exposedcombat.gsc trySideStep:193",
-    "next_step": "Trace reaching writers, initialization and type of cached external field copied at line185 before proving normalized index coverage. Retain six-value superset plus UNKNOWN/undefined/error until justified.",
-    "resume_evidence": "evidence/iteration-0048/next-site-summary.json",
+    "next_step": "Qualify the six saved exposedcombat leaves through the existing production catalog/decoder/GetMoveDelta DATA component, using current bounded cases and plain/ASan as appropriate. Reuse E0067 conditional cache0..6 proof; do not repeat Corner, census, writer review or build new P0 infrastructure.",
+    "resume_evidence": "evidence/iteration-0065/README.md",
     "avoid_repeating": [
       "Completed Corner flow/compile proof",
       "Existing six-leaf census",
-      "P0 menu/RDP/neutral fixture smoke"
+      "P0 menu/RDP/neutral fixture smoke",
+      "E0067 conditional cache initialization/writer domain proof"
     ],
-    "verification": "Targeted existing production catalog/decoder/VM/Session component cases as needed; plain/ASan for changed paths. Game only for a documented uncovered behavior."
+    "verification": "Existing production catalog/decoder/DATA component on six source-bound leaves; no game unless a concrete uncovered mechanism needs it."
   }
 }

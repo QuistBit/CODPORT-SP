@@ -2,18 +2,18 @@
 
 **Текущий режим: архитектура P1–P9 и компонентная промежуточная приёмка**
 
-Пользователь изменил регламент после итерации0064. Авторитетная политика — [TESTING_POLICY](TESTING_POLICY.md), счётчик/пакет приёмки — [TESTING_STATE](TESTING_STATE.json). Эта административная правка не считается новой итерацией разработки; последний technical run —0064. Игровые испытания не обязательны для каждого запуска. Старые game-first/PORT FIRST планы ниже сохраняют историю, но не управляют текущей очередью.
+Пользователь изменил регламент после итерации0064. Авторитетная политика — [TESTING_POLICY](TESTING_POLICY.md), счётчик/пакет приёмки — [TESTING_STATE](TESTING_STATE.json). Административная правка политики не считается разработкой; последняя завершённая техническая итерация —0065/E0067. Игровые испытания не обязательны для каждого запуска. Старые game-first/PORT FIRST планы ниже сохраняют историю, но не управляют текущей очередью.
 
 | Поле | Актуальное состояние |
 |---|---|
 | Ветка / Base | optimization/native-game-runtime / be32540c857f6b099eade25f843065263eb19c6b |
-| Последний принятый коммит до правки политики | a8e2d1c21939e59c5fa1afaaf11f677f114bee0d; текущая опубликованная вершина определяется Git |
-| Следующая задача | NCR-100 / NGR-0117B4D3: exposedcombat trySideStep:193 — reaching writers/initialization/type cached external field изline185, затем обоснованное normalized-index покрытие GetMoveDelta |
-| Что переиспользовать | evidence/iteration-0048/next-site-summary.json и существующие catalog/decoder/VM/Session компоненты. Corner proof и six-leaf census уже исследованы, не повторять |
+| Последний принятый коммит до0065 | 7e0712b11e14fa5d986287a627d8708891582074; итоговый опубликованный SHA0065 определяется Git |
+| Следующая задача | NCR-100 / NGR-0117B4D3: шесть exposedcombat leaves через существующий production catalog/decoder/GetMoveDelta DATA; использовать условный cache0..6 proof E0067 |
+| Что переиспользовать | [E0067 source bound](evidence/iteration-0065/README.md), E0048 six-leaf identities и существующий resource component. Corner/census/writer slice не повторять |
 | Приёмка следующего шага | Source-bound результаты и достаточные целевые plain/ASan component cases для реально изменённой границы; UNKNOWN/out-of-range/undefined/error не ослаблять. Игра только для конкретного вопроса, который компоненты не закрывают |
 | Pending game | E0066 corrected stance/jump/R241 остаются TESTING в очереди; не блокируют независимые P1–P9 и не являются обязательным следующим запуском |
 | Полная регрессия | Anchor64; окно70–72, целевая70, либо раньше после существенного architecture change. Last full Training attempt/pass не подтверждены (null), E0065 first3 — только bounded acceptance |
-| Текущая правка / проверки | Только регламент/состояние/automation prompt. CoD source0fe и бинарники не меняются; игра и компиляция для этой административной правки не нужны |
+| Итерация0065 / проверки | Source-only E0067: init51=0, publication224=i0..6;42 условных математических случая PASS, source/mode/index readback. Это не VM/component execution. Production source0fe/ABI/binaries неизменны; rebuild/game/benchmark не требуются |
 | Автоматизация | codport-sp-game ACTIVE, каждые30мин; прежние mutex, branch/no-merge/ownership/secret guards сохранены |
 
 При каждом техническом результате обновлять TESTING_STATE: completed iteration, integration batch, actual full attempts/pass. Не превращать компонентный PASS в full campaign acceptance; не повторять успешные сценарии без технического основания. Блокер отдельной проверки документировать, затем продолжать независимую архитектурную работу.
