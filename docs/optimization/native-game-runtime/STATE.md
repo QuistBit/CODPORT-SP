@@ -6,20 +6,32 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `1790fe6333e92673a0091f055d00e25c4430bc9e` |
-| Итерация | `0052`, E0054 App-local Mesa WGL and actual startup outcomes |
-| Этап | P0: CPU WGL context established; retail startup exception and input delivery remain |
-| Текущая подзадача | NCR-010D IN_PROGRESS; next NCR-014 own second-chance/dump; NCR-011 IN_PROGRESS |
-| Сделано | Verified Mesa archive/PE32 imports; optional private Mesa harness; actual llvmpipe4.6 bothcases; port menu screenshot; original owner-matched E06D7363 Event/WER diagnostics. |
-| Незавершённое | Retail throwingcaller/dump/stack и menu startup, reliable input/checkpoints, fullTraining→us_intro, paired comparison, headless lifecycle и P1/P2/P9. |
+| Последний принятый коммит до итерации | `c1b84d3c7be1e401408f8370fa55616506006aa1` |
+| Итерация | `0053`, E0055 Own crash capture and legacy GL-string compatibility |
+| Этап | P0 crash witness obtained; original renderer init succeeds with explicit2005 profile; real audio endpoint missing |
+| Текущая подзадача | NCR-010D DONE bounded renderer-init; NCR-010B/016 BLOCKED audio/display; NCR-014 process-tree lifecycle remains |
+| Сделано | Opt-in native debugger/private dump/offline parser, actual SDKpack4+realfixtures, originalAVcontext and GLstringboundary; explicityear2005 nondebugR_Init finished, nextMiles audiofatal diagnosed. |
+| Незавершённое | Real audio/display for original menu/Training, reliable input/checkpoints/fullTraining→us_intro, nondebug process-tree lifecycle, headless/P1/P2/P9; B4B2/D3 not closed. |
 | Производственное состояние | Src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` unchanged; серверные оптимизации сохранены. Production client/renderer правки только отдельными branch/worktree; merge/rebase/force push запрещены. |
-| Компиляция | Production unchanged: repeatbuild не нужен, exactE0050fourmodules pinned/reused. Python syntax, readonlyplans, realbenignchild env/pin/featureguard checks PASS. |
-| Тесты | Archive hash/PE/import + actualprivateMesaDLL/llvmpipe contexts PASS; portmenu visual PASS only. Retail menu FAIL0xE06D7363; input notaccepted. Bothreaped/allimmutableinputs unchanged; no speed/campaign claim. |
-| Блокеры | Retail postGL startup exception: RaiseException known, throwingcaller/dump/stack unknown. PortDown/clicks no menu transition. Display active/capture succeeded thistrial; recheckfuture. Headless/B4B2/D3 previous blockers retained. |
-| Следующий шаг | NCR-014: bounded own-process second-chance exception/params + private minidump/thread stack for one unchanged retail Mesa replay; identify throwing caller without binary/feature patches. CDB/dump absent in checked locations; use existing Windows APIs or official debugger. Preserve port input delivery investigation independently. |
+| Компиляция | Production unchanged: repeatbuild notneeded, exactE0050fourmodules pinned/reused. Authorx86/x64 fixtures compiled; Python/current fixture/integration/compat checks PASS. |
+| Тесты | Native C++fixture ExceptionStream+WOW64ctx PASS; actualdebugC0000005/fullprivate dump accepted bounded; normalcompat rendererInitPASS thenAudioFAIL. Bothgamechildrenreaped/immutablepins PASS, no menu/input/campaign/speed grant. |
+| Блокеры | waveOutGetNumDevs0 despiteRunningAudiosrv/EndpointBuilder, WTSDisconnected; real outputendpoint/display required. ExactnondebugE06D chain notproved; otherheadless/B4B2/D3 dependencies retained. |
+| Следующий шаг | Before another retail run require a real audio output endpoint (RDP playback or an explicitly approved persistent endpoint) and usable display. While external audio/display absent, continue NCR-014 default nondebug own-process-tree/kill-on-close lifecycle; then ready P1/D3 or version-qualified ENGINE witness from private dump. Do not repeat the same fatal audio run. |
 | Автоматизация | `codport-sp-game` ACTIVE каждые30мин; текущий регламент P0–P9 сохранён |
 
 Актуальная вершина определяется Git. Последний принятый SHA относится к состоянию до этой итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Итог E0055 — собственный crash capture и проверенный GL-string compatibility profile**
+
+Итерация0053: добавлены opt-in --capture-crash, same-thread DEBUG_ONLY_THIS_PROCESS, native second-chance/private full dump/WOW64context и offline metadata parser. Реальные x86 fixtures подтвердили C++ ExceptionStream/параметры/EIP, normal handled-SEH, timeout/reap и emergency constructor cleanup; native x64 SDK layout выявил и исправил pack4 ABI ошибки инструмента до игры. Исходные failed/pre-fix receipts сохранены. Production src0fe unchanged; GAME/client/renderer не перекомпилировались, author fixtures скомпилированы отдельно.
+
+Owned retail debug replay дал private326291294B dump: конечный C0000005 write0x02070000 в CoDSP.exe RVA0x11e04a, корректный ExceptionStream/WOW64контекст и ограниченные EBP witnesses. Это другой конечный код, чем nondebugE0054 E06D7363; тип исходного retailC++ исключения не установлен. Safe descriptor/marker analysis нашёл GL_EXTENSIONS: span6036B безNUL до границы writableprivate region сESP, далее readonlyregion. Инструкции/коммерческие memory bytes не публикуются, полного unwind/root-cause proof нет.
+
+На новых данных проверен документированный explicit child-only MESA_EXTENSION_MAX_YEAR2005 в отдельном NONDEBUGoriginal run; это меняет объявляемый extension set и должно входить в paired profile. GL4.6/llvmpipe/unchanged original required gates сохранены, extension line2809B, R_Init завершился и запуск дошёл до Miles audio. Новая остановка — waveOutOpen failed: обе Windows audio службы Running/Automatic, но waveOutGetNumDevs0 и WTSDisconnected. Sound checks не обходились, исходники/ресурсы/глобальные настройки не менялись. Original menu/Training/transition не приняты. Оба child reaped/allinputs unchanged, dumps/rawmemory private/hash-only; perf claim нет.
+
+NCR-010D DONE только renderer-init/legacydriverprofile boundary, NCR-010B BLOCKED на реальном audioendpoint/display, NCR-014 IN_PROGRESS с accepted capture и remaining process-tree lifecycle. Следующий replay требует endpoint/usable display; пока внешняя зависимость отсутствует — продолжить независимый own-process-tree watchdog, затем готовую P1/D3 или квалификацию ENGINE dump witness без автоматического закрытия B4B2. Automation ACTIVE30мин.
+
+[Доказательства и команды](evidence/iteration-0053/README.md).
 
 **Итог E0054 — изолированный Mesa WGL: порт рисует меню, retail завершился исключением**
 

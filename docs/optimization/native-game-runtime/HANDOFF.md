@@ -1,6 +1,20 @@
 # Передача работы по серверному runtime
 
-Управляющая/серверная ветка `optimization/native-game-runtime`, parent `1790fe6333e92673a0091f055d00e25c4430bc9e`, iteration0052/E0054; src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` unchanged. ACTIVE30мин; client/renderer production branches unchanged.
+Управляющая/серверная ветка `optimization/native-game-runtime`, parent `c1b84d3c7be1e401408f8370fa55616506006aa1`, iteration0053/E0055; src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` unchanged. ACTIVE30мин, production/client branches unchanged.
+
+**Итог E0055 — собственный crash capture и проверенный GL-string compatibility profile**
+
+Итерация0053: добавлены opt-in --capture-crash, same-thread DEBUG_ONLY_THIS_PROCESS, native second-chance/private full dump/WOW64context и offline metadata parser. Реальные x86 fixtures подтвердили C++ ExceptionStream/параметры/EIP, normal handled-SEH, timeout/reap и emergency constructor cleanup; native x64 SDK layout выявил и исправил pack4 ABI ошибки инструмента до игры. Исходные failed/pre-fix receipts сохранены. Production src0fe unchanged; GAME/client/renderer не перекомпилировались, author fixtures скомпилированы отдельно.
+
+Owned retail debug replay дал private326291294B dump: конечный C0000005 write0x02070000 в CoDSP.exe RVA0x11e04a, корректный ExceptionStream/WOW64контекст и ограниченные EBP witnesses. Это другой конечный код, чем nondebugE0054 E06D7363; тип исходного retailC++ исключения не установлен. Safe descriptor/marker analysis нашёл GL_EXTENSIONS: span6036B безNUL до границы writableprivate region сESP, далее readonlyregion. Инструкции/коммерческие memory bytes не публикуются, полного unwind/root-cause proof нет.
+
+На новых данных проверен документированный explicit child-only MESA_EXTENSION_MAX_YEAR2005 в отдельном NONDEBUGoriginal run; это меняет объявляемый extension set и должно входить в paired profile. GL4.6/llvmpipe/unchanged original required gates сохранены, extension line2809B, R_Init завершился и запуск дошёл до Miles audio. Новая остановка — waveOutOpen failed: обе Windows audio службы Running/Automatic, но waveOutGetNumDevs0 и WTSDisconnected. Sound checks не обходились, исходники/ресурсы/глобальные настройки не менялись. Original menu/Training/transition не приняты. Оба child reaped/allinputs unchanged, dumps/rawmemory private/hash-only; perf claim нет.
+
+NCR-010D DONE только renderer-init/legacydriverprofile boundary, NCR-010B BLOCKED на реальном audioendpoint/display, NCR-014 IN_PROGRESS с accepted capture и remaining process-tree lifecycle. Следующий replay требует endpoint/usable display; пока внешняя зависимость отсутствует — продолжить независимый own-process-tree watchdog, затем готовую P1/D3 или квалификацию ENGINE dump witness без автоматического закрытия B4B2. Automation ACTIVE30мин.
+
+[Доказательства и команды](evidence/iteration-0053/README.md).
+
+Debug capture changes debuggerpresence/timing, opt-in only/defaultoff. Newyear option requiresMesa explicit, preservesinherited guard andnormalcodepath; exactyear/profilemustmatch pairedcaptures. Source interfaces/ABI/layout unchanged. Full326MBdump may later be version-qualified ENGINE evidence, notacceptedGetFloat/FP/currentGAMEwitness. No rawdump/stack/resourcepayload uploaded. Audio servicesalreadyRunning; persistentdevice/OSdriverinstallation notperformed.
 
 **Итог E0054 — изолированный Mesa WGL: порт рисует меню, retail завершился исключением**
 

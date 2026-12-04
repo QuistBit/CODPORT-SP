@@ -1,0 +1,21 @@
+{
+  "experiment": "E0055",
+  "iteration": "0053",
+  "task": "NCR-014",
+  "source_parent": "c1b84d3c7be1e401408f8370fa55616506006aa1",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "hypothesis": "An opt-in same-thread native debugger for one explicitly owned process can preserve the original retail post-GL exception parameters, module/context/stack witnesses and private dump that were missing from EventLog/WER.",
+  "control": "E0054 unchanged private retail+Steam PATH+exact x86Mesa pair: llvmpipe4.6, natural0xE06D7363; owner-matched Event1000 RaiseException boundary, no surviving dump/throwing-caller witness.",
+  "candidate": "Same runtime inputs and settings under DEBUG_ONLY_THIS_PROCESS from process creation. No unknown-process attach, code injection, instruction/feature/DRM patch, registry-wide WER policy or system changes. Debugger presence can affect behavior and is explicitly not original gameplay acceptance.",
+  "acceptance": [
+    "Validate with real author-created x86 benign C++ exception fixture before any game replay: legitimate startup breakpoints, first chance passed to application, second chance capture and unchanged fatal exit.",
+    "Validate dump header/streams and actual captured exception/thread/x86 context; mere file existence or MDMP signature is insufficient. Report cross-bitness limitations rather than inventing a stack.",
+    "Bound one direct owned process by PID/creation/image and same-thread debug-event lifecycle; continue events correctly, reap and release all owned handles on timeout/normal exit/error.",
+    "Read-only original debug/nondebug plans preserve all prior resource/source/Steam/Mesa hashes and exact+set; capture path confined to private ignored output.",
+    "Replay unchanged retail once; if the same exception reproduces, analyze actual parameters/type/module+RVA and defensible stack witnesses. A debug-only different failure is not proof of the earlier root cause.",
+    "Original resources,16PK3,private copies,Steam/Mesa inputs unchanged; production source and protected branches unchanged.",
+    "Dump/raw memory/stack/commercial code remain private; publish safe identities, hashes, exception metadata, authored tools and bounded interpretation only.",
+    "No speed/campaign/Training/input equivalence claim from this diagnostic. Production build not needed for tooling-only changes."
+  ],
+  "followup": "Choose next original startup compatibility change only from captured throwing-caller/type evidence; no blind extension cap, feature spoof or required-check bypass. Continue independent input/server tasks if debug context blocks reproduction."
+}

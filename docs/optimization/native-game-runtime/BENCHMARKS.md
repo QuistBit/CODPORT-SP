@@ -1,5 +1,16 @@
 # Измерения нативной GAME
 
+**E0055 /0053 — exception/compatibility diagnostics, no speed comparison**
+
+Windows/KVM4vCPU/~8ГиБ; src0fe unchanged, exactE0050fourmodules reused. SameprivateSteam/Mesa26.3.1/llvmpipe4.6 inputs, two different diagnosticmodes/endpoints,1runeach. Native capture/OS dump writer pauses target; notAB/BA and notmatchingworkloads.
+
+| Case | CPU, с | Wall, с | Peakworking set, байт | Peakpagefile, байт | Outcome |
+|---|---:|---:|---:|---:|---|
+| Uncapped original/debug | 4.296875 | 22.1051250 | 326230016 | 201158656 | NaturalC0000005, fullprivate326291294Bdump, reap |
+| Explicit2005 original/nondebug | 3.484375 | 237.0796881 | 71573504 | 207351808 | R_Initfinished, audiofatal dialog, ownedstop/reap |
+
+CPU=directchild GetProcessTimes user+kernel, excludes Python/debugger/dumpwriterCPU. Wall supervisedlifecycle includes debuggerpauses/dump interval/dialogwait untilwait; excludes privatecopy preparation/finalhashgate. PeakWS may include dumprelatedpaging. Differentendpoints, debugpresence anddriveradvertisement forbidperformanceinference. SoftwareFPS/GAMEtick/hardwareperformance не измерялись. [Exactreceipts](evidence/iteration-0053/runtime-result.json).
+
 **E0054 /0052 — CPU WGL functional outcomes, no performance claim**
 
 Windows/KVM4vCPU/~8ГиБ. Actualx86Mesa26.3.1/LLVM23.1.6/llvmpipe256bits, OpenGL4.6compat; exact2DLLhashes/package/source/modulepins вreceipts. Sourceparent1790fe6/src0fe unchanged; port4E0050modules. По1последовательному запуску, разные работы/endpoints; не AB/BA и не component/game/hardwarebenchmark.

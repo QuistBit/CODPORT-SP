@@ -135,13 +135,27 @@ def process_identity(kernel, handle, pid):
             'image': str(Path(image.value).resolve())}
 
 
-def stop_owned(kernel, handle, child, owner):
+def wait_owned(child, debug=None, timeout=10):
+    """Keep the creating debugger thread pumping until its child is reaped."""
+    if debug is None:
+        return child.wait(timeout=timeout)
+    deadline = time.monotonic()+timeout
+    while child.poll() is None:
+        if time.monotonic() >= deadline:
+            raise subprocess.TimeoutExpired(child.args, timeout)
+        debug.pump(timeout_ms=25)
+    # EXIT_PROCESS can still be queued when the retained process handle signals.
+    debug.pump(timeout_ms=0)
+    return child.wait(timeout=0)
+
+
+def stop_owned(kernel, handle, child, owner, debug=None):
     """Use the Popen-owned process handle, after checking identity again."""
     if child.poll() is None:
         need(process_identity(kernel, handle, child.pid) == owner,
              'Refuse termination after owned identity mismatch')
         child.terminate()
-    return child.wait(timeout=10)
+    return wait_owned(child, debug, timeout=10)
 
 
 def child_environment(plan):
@@ -159,8 +173,13 @@ def child_environment(plan):
         need(plan['case'] == 'original', 'Steam PATH is original-only')
         environment['PATH'] = selected['path_prefix']+os.pathsep+environment.get('PATH', '')
     if mesa is not None:
-        need(mesa['gallium_driver'] == 'llvmpipe', 'Select actual CPU driver without feature overrides')
+        need(mesa['gallium_driver'] == 'llvmpipe', 'Select actual CPU driver')
         environment['GALLIUM_DRIVER'] = 'llvmpipe'
+        year = mesa.get('extension_max_year')
+        if year is not None:
+            need(type(year) is int and 2000 <= year <= 2026,
+                 'Explicit Mesa extension report year must be 2000..2026')
+            environment['MESA_EXTENSION_MAX_YEAR'] = str(year)
     return environment
 
 
@@ -197,7 +216,7 @@ def mesa_selection(manifest_path):
             'scope': 'Pinned app-local PE32 copies and child GALLIUM_DRIVER only; no system driver, registry or feature override.'}
 
 
-def finish_report(kernel, handle, child, owner, report, plan, copied, profile, out):
+def finish_report(kernel, handle, child, owner, report, plan, copied, profile, out, debug=None):
     """Reap through the retained Popen handle even if a diagnostic query fails.
 
     A query-handle error must not bypass termination, CloseHandle or the final
@@ -205,10 +224,18 @@ def finish_report(kernel, handle, child, owner, report, plan, copied, profile, o
     """
     cleanup_errors = []
     try:
+        if (debug is None and plan.get('debug_capture_plan')
+                and child is not None and child.poll() is None):
+            try:
+                from native_campaign_debug import emergency_reap_owned
+                report['debug_constructor_cleanup'] = emergency_reap_owned(child, timeout_seconds=10)
+            except BaseException as error:
+                cleanup_errors.append({'stage': 'debug_constructor_emergency_cleanup',
+                                       'error': type(error).__name__+': '+str(error)})
         if child is not None and child.poll() is None:
             try:
                 need(handle is not None and owner is not None, 'Owned query identity unavailable')
-                stop_owned(kernel, handle, child, owner)
+                stop_owned(kernel, handle, child, owner, debug)
             except BaseException as error:
                 cleanup_errors.append({'stage': 'identity_checked_stop',
                                        'error': type(error).__name__+': '+str(error)})
@@ -217,18 +244,36 @@ def finish_report(kernel, handle, child, owner, report, plan, copied, profile, o
                     # or FILETIME query cannot redirect this to a reused PID.
                     if child.poll() is None:
                         child.terminate()
-                    child.wait(timeout=10)
+                    wait_owned(child, debug, timeout=10)
                 except BaseException as fallback_error:
                     cleanup_errors.append({'stage': 'retained_handle_stop',
                                            'error': type(fallback_error).__name__+': '+str(fallback_error)})
         if child is not None:
             try:
-                child.wait(timeout=10)
+                wait_owned(child, debug, timeout=10)
             except BaseException as error:
                 cleanup_errors.append({'stage': 'final_wait',
                                        'error': type(error).__name__+': '+str(error)})
     finally:
         try:
+            if debug is not None:
+                try:
+                    report['debug_capture'] = debug.snapshot()
+                    debug.close()
+                    report['debug_capture'] = debug.snapshot()
+                    captured = report['debug_capture'].get('second_chance', [])
+                    report['debug_capture_outcome'] = (
+                        'no_second_chance_observed' if not captured else
+                        'second_chance_dump_and_context_captured' if all(
+                            row.get('private_dump', {}).get('writer_succeeded')
+                            and row.get('dump_exception_context_validated') for row in captured) else
+                        'second_chance_capture_incomplete')
+                    if report['debug_capture_outcome'] == 'second_chance_capture_incomplete':
+                        cleanup_errors.append({'stage': 'second_chance_capture',
+                                               'error': 'Private dump or its exception/context validation incomplete'})
+                except BaseException as error:
+                    cleanup_errors.append({'stage': 'debug_session_close',
+                                           'error': type(error).__name__+': '+str(error)})
             if handle and not kernel.CloseHandle(handle):
                 cleanup_errors.append({'stage': 'query_handle_close',
                                        'error': 'CloseHandle returned false'})
@@ -280,6 +325,11 @@ def make_plan(args):
     need(re.fullmatch(r'E[0-9]{4}', args.experiment) is not None, 'Canonical experiment identifier')
     need(60 <= args.seconds <= 7200, 'Deadline must be 60..7200 seconds')
     need(re.fullmatch(r'[a-z0-9_]+', args.map) is not None, 'Canonical map identifier')
+    extension_year = getattr(args, 'mesa_extension_max_year', None)
+    if extension_year is not None:
+        need(type(extension_year) is int and 2000 <= extension_year <= 2026,
+             'Explicit Mesa extension report year must be 2000..2026')
+        need(args.mesa_manifest is not None, '--mesa-extension-max-year requires --mesa-manifest')
     out = args.out.resolve()
     need(out.is_relative_to(ROOT/'build/native-campaign-runtime') and not out.exists(),
          'Fresh output must be under build/native-campaign-runtime; original install is never output')
@@ -287,6 +337,15 @@ def make_plan(args):
     need(not git('diff', '--name-only', 'HEAD', '--', 'src')
          and not git('ls-files', '--others', '--exclude-standard', '--', 'src'),
          'No uncommitted production source')
+    debug_capture = None
+    if getattr(args, 'capture_crash', False):
+        need(ctypes.sizeof(ctypes.c_void_p) == 8, 'Crash capture requires 64-bit Windows supervisor')
+        debug_module = Path(__file__).with_name('native_campaign_debug.py')
+        need(debug_module.is_file(), 'Owned crash capture module available')
+        debug_capture = {'enabled': True, 'module': pin(debug_module),
+                         'creation_flags': 2, 'mode': 'DEBUG_ONLY_THIS_PROCESS',
+                         'scope': 'Only the process created by this supervisor. Second-chance exception metadata and private dump; no attach, binary or registry changes.',
+                         'limitation': 'Debug creation changes process debugger state and event timing; compare with the non-debug baseline separately. Raw dump and memory payloads stay private.'}
     build = load(args.build_manifest)
     need(build['status'] == 'passed' and len(build['binaries']) == 4
          and build['production_src_tree'] == git('rev-parse', 'HEAD:src'),
@@ -326,6 +385,15 @@ def make_plan(args):
     runtime = out/'runtime'
     profile = out/'profile' if args.case == 'port' else runtime
     mesa_environment = mesa_selection(args.mesa_manifest) if args.mesa_manifest is not None else None
+    if mesa_environment is not None and extension_year is not None:
+        mesa_environment['extension_max_year'] = extension_year
+        mesa_environment['scope'] = ('Pinned app-local PE32 copies, child llvmpipe and explicit legacy '
+                                     'extension reporting limit; no system driver, registry, GL/GLSL '
+                                     'version spoofing or disabled error checks.')
+        mesa_environment['extension_reporting_compatibility'] = {
+            'requested_explicitly': True,
+            'source': 'https://docs.mesa3d.org/envvars.html#mesa-extension-max-year',
+            'scope': 'Documented driver extension-string reporting limit for legacy fixed-buffer compatibility; child-only. GL/GLSL versions and error checks unchanged. Required-feature checks and actual startup must still pass.'}
     settings = {'dedicated': '0', 'fs_basepath': str(profile), 'fs_homepath': str(profile),
                 'fs_cdpath': str(install), 'fs_game': 'main', 'vm_game': '0', 'vm_cgame': '0',
                 'vm_ui': '0', 'logfile': '2', 'com_introplayed': '1', 'r_allowSoftwareGL': '1',
@@ -362,6 +430,7 @@ def make_plan(args):
             'staging_inputs': staging,
             'steam_environment': steam_environment,
             'mesa_environment': mesa_environment,
+            'debug_capture_plan': debug_capture,
             'original_runtime_inputs': original_inputs, 'original_archives': originals,
             'original_assets_verified_at_plan': False, 'output': str(out), 'runtime': str(runtime),
             'profile': str(profile), 'settings': settings, 'command': command, 'cwd': str(runtime),
@@ -390,6 +459,10 @@ def run(plan):
         need(pin(mesa['manifest']['path']) == mesa['manifest'], 'Selected Mesa manifest unchanged')
         need(all(pin(row['path']) == {key: row[key] for key in ('path', 'bytes', 'sha256')}
                  for row in mesa['files']), 'Selected Mesa inputs before launch')
+    debug_plan = plan.get('debug_capture_plan')
+    if debug_plan:
+        need(pin(debug_plan['module']['path']) == debug_plan['module'],
+             'Selected debugger module unchanged')
     out, runtime, profile = (Path(plan[key]) for key in ('output', 'runtime', 'profile'))
     out.mkdir(parents=True, exist_ok=False)
     runtime.mkdir()
@@ -412,7 +485,7 @@ def run(plan):
                   runtime_copies=copied, initial_private_config=config_before,
                   started_utc=datetime.datetime.now(datetime.UTC).isoformat())
     kernel, psapi = windows_api()
-    child = handle = owner = None
+    child = handle = owner = debug = None
     commands = queue.Queue()
     def read_commands():
         for line in sys.stdin:
@@ -422,9 +495,14 @@ def run(plan):
     termination = None
     next_inventory = 0
     try:
+        if debug_plan:
+            from native_campaign_debug import OwnDebugSession
         with (out/'stdout.log').open('xb') as stdout, (out/'stderr.log').open('xb') as stderr:
             child = subprocess.Popen(plan['command'], cwd=runtime, stdin=subprocess.DEVNULL,
-                                     stdout=stdout, stderr=stderr, env=child_environment(plan))
+                                     stdout=stdout, stderr=stderr, env=child_environment(plan),
+                                     creationflags=2 if debug_plan else 0)
+            if debug_plan:
+                debug = OwnDebugSession(child, out)
             handle = kernel.OpenProcess(0x0400 | 0x0010, False, child.pid)
             need(bool(handle), 'Owned query handle')
             owner = process_identity(kernel, handle, child.pid)
@@ -433,8 +511,10 @@ def run(plan):
             save(out/'report.json', report)
             print(json.dumps({'status': 'launched', 'owner': owner, 'report': str(out/'report.json')}), flush=True)
             while child.poll() is None:
+                if debug is not None:
+                    debug.pump(timeout_ms=0)
                 try:
-                    command = commands.get(timeout=.25)
+                    command = commands.get(timeout=.025 if debug is not None else .25)
                 except queue.Empty:
                     command = ''
                 elapsed = time.perf_counter()-started
@@ -445,6 +525,8 @@ def run(plan):
                     if inventory['modules']:
                         report['loaded_modules'] = inventory
                     report['GL_facts'] = gl_facts(profile)
+                    if debug is not None:
+                        report['debug_capture'] = debug.snapshot()
                     save(out/'report.json', report)
                     next_inventory = elapsed+5
                     if command == 'status':
@@ -452,10 +534,11 @@ def run(plan):
                                           'elapsed_seconds': elapsed, 'GL_facts': report['GL_facts'],
                                           'loaded_modules': report.get('loaded_modules')}), flush=True)
                 if command in ('stop', 'terminate') or elapsed >= plan['deadline_seconds']:
-                    termination = 'owned supervisor request' if command else 'owned deadline'
-                    stop_owned(kernel, handle, child, owner)
+                    termination = ('owned supervisor request' if command in ('stop', 'terminate')
+                                   else 'owned deadline')
+                    stop_owned(kernel, handle, child, owner, debug)
                     break
-            exit_code = child.wait(timeout=10)
+            exit_code = wait_owned(child, debug, timeout=10)
             created, exited, system, user = (wintypes.FILETIME() for _ in range(4))
             need(kernel.GetProcessTimes(handle, ctypes.byref(created), ctypes.byref(exited),
                                         ctypes.byref(system), ctypes.byref(user)), 'Final owned CPU')
@@ -464,6 +547,9 @@ def run(plan):
             need(psapi.GetProcessMemoryInfo(handle, ctypes.byref(memory), memory.cb), 'Final owned memory')
             seconds = lambda value: ((value.dwHighDateTime << 32) | value.dwLowDateTime)/10_000_000
             report.update(status='executed', termination_reason=termination,
+                          process_outcome=('owned_termination' if termination is not None else
+                                           'natural_clean_exit' if exit_code == 0 else
+                                           'natural_nonzero_exit'),
                           process={'exit_code': exit_code, 'owned_child_reaped': True,
                                    'terminated': termination is not None,
                                    'wall_seconds': time.perf_counter()-started,
@@ -476,7 +562,7 @@ def run(plan):
         report.update(status='failed', error=type(error).__name__+': '+str(error))
         raise
     finally:
-        finish_report(kernel, handle, child, owner, report, plan, copied, profile, out)
+        finish_report(kernel, handle, child, owner, report, plan, copied, profile, out, debug)
     print(json.dumps({'status': report['status'], 'process': report.get('process'),
                       'original_assets_unchanged': report['original_assets_unchanged'],
                       'report': pin(out/'report.json')}), flush=True)
@@ -493,11 +579,15 @@ def main():
     action.add_argument('--plan', action='store_true', help='Read-only plan; no output creation or process launch')
     action.add_argument('--go', action='store_true', help='Explicitly execute an allowed case')
     parser.add_argument('--case', choices=('original', 'port'), required=True)
-    parser.add_argument('--experiment', default='E0054', help='Evidence experiment identifier E####')
+    parser.add_argument('--experiment', default='E0055', help='Evidence experiment identifier E####')
+    parser.add_argument('--capture-crash', action='store_true',
+                        help='Opt-in own-process debug events and private second-chance dump; changes debugger state/timing')
     parser.add_argument('--steam-dir', type=Path,
                         help='Original-only installed Steam directory to prepend to this child PATH')
     parser.add_argument('--mesa-manifest', type=Path,
                         help='Pinned x86 WGL package manifest for private app-local Mesa copies')
+    parser.add_argument('--mesa-extension-max-year', type=int,
+                        help='Explicit Mesa legacy extension-string reporting year2000..2026; requires --mesa-manifest, default unset')
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--map', default='training')
     parser.add_argument('--menu', action='store_true', help='Launch menu only; omit direct map command')

@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "experiment": "E0055",
+  "status": "passed",
+  "launcher": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\automation\\native_campaign_runtime.py",
+    "bytes": 33648,
+    "sha256": "abcc20eb12d27f5ae59a94537ab00d90d50e8856a0e767d1fdd2ab61a385e57d"
+  },
+  "debug_module": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\automation\\native_campaign_debug.py",
+    "bytes": 22737,
+    "sha256": "3fa3e2143683810cd5f715463d89b1bd48cb9da30ef43d89cffa4027a189044e"
+  },
+  "probe_source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0053\\runtime-debug-plan-probe.py",
+    "bytes": 4132,
+    "sha256": "7dc20f16aa13663dcc638f7f65716fe04110dda7448b9b5a72394a5ada067d2e"
+  },
+  "checks": [
+    "python_syntax",
+    "original_capture_and_noncapture_plans",
+    "port_capture_plan",
+    "no_readonly_output_directory_created",
+    "capture_flag_changes_no_target_command_or_cvar",
+    "real_fixture_default_crash_timeout_and_constructor_failure"
+  ],
+  "plans": [
+    {
+      "label": "original-normal",
+      "pin": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0053\\runtime-debug-original-normal-plan.json",
+        "bytes": 26186,
+        "sha256": "07f940b685ecb0c224f4c665b616005ef5f5271e400d397fd10ea75aedf04523"
+      },
+      "output_created": false
+    },
+    {
+      "label": "original-capture",
+      "pin": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0053\\runtime-debug-original-capture-plan.json",
+        "bytes": 26885,
+        "sha256": "d67c2cc87294f427a59dcf1c041e3ebb13ac34e8765cb96d760d08e6ed1738d7"
+      },
+      "output_created": false
+    },
+    {
+      "label": "port-capture",
+      "pin": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0053\\runtime-debug-port-capture-plan.json",
+        "bytes": 19140,
+        "sha256": "2c762185b8860e79b4aca7ad90ad4bf694f9c32f05bcae0b801615d8892a04bd"
+      },
+      "output_created": false
+    }
+  ],
+  "integrated_validation": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0053\\runtime-debug-integration.json",
+    "bytes": 13547,
+    "sha256": "a1e3fb3fb5a3ff8bf734efc2fe68e60c2e66010556a2af7e09a7d61c2e468590"
+  },
+  "game_processes_launched": 0,
+  "scope": "Plans and authored fixture lifecycle only; debug mode changes target debugger state/timing and requires separate actual-game acceptance."
+}

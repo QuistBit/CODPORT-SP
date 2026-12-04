@@ -1,0 +1,38 @@
+{
+  "experiment": "E0055",
+  "status": "passed_bounded_offline_analysis",
+  "tool": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\automation\\analyze_native_campaign_dump.py",
+    "bytes": 12877,
+    "sha256": "9abaf9ca573e90d28697c07df7bba0d3f08f8f6a909a21725ef8358927b68820"
+  },
+  "checks": {
+    "genuine_authored_x86_cpp_type_decoded": true,
+    "dump_pinned_to_successful_writer_receipt": true,
+    "exception_stream_matches_debug_event": true,
+    "dump_i386_controls_match_separate_wow64": true,
+    "context_1232_not_rejected_as_non716": true,
+    "fallback_no_exception_stream_scoped_honestly": true,
+    "no_commercial_memory_payload_output": true
+  },
+  "actual_fixture_v4": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0055-debug-probe-v4\\analysis-throw.json",
+    "bytes": 3693,
+    "sha256": "3333dee0ea5befece5c47159ca7c613b8a9fa47bf2f6acf14322c7f97faa10b0"
+  },
+  "fallback_fixture_v3": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0055-debug-probe-v3\\analysis-throw-final-tool.json",
+    "bytes": 3572,
+    "sha256": "e080463ca637a512bf8f9411390417c63e6f9eb3bb79bf0b8010c85cf466860f"
+  },
+  "source_fixture": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0053\\debug-crash-fixture.cpp",
+    "bytes": 632,
+    "sha256": "a34c6113d2aef5f8800a02b3a6b5478e56d24a80e37034a673812fff9b990509"
+  },
+  "limits": [
+    "No original game execution by analyzer agent.",
+    "No complete/symbolized unwind claim.",
+    "Original throwing caller remains pending actual root-owned capture."
+  ]
+}

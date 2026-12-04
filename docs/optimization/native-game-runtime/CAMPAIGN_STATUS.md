@@ -1,5 +1,7 @@
 # Состояние восстановления кампании
 
+E0055: новыхmissiongrants нет. OriginalrendererInit finished withdocumentedexplicitMesa2005profile, thenaudiofatal(0outputdevices); noacceptedmenu/map/Trainingtransition. PriorE0051Training visualscopeunchanged.
+
 E0054: новых campaign checklist grants нет. PortMesa mainmenu наблюдалось, но levelне запускался; retail passedGLfeatures thencrashed beforemenu. Training сохраняет только E0051boundedvisual load, Training→us_intro UNVERIFIED.
 
 E0053: новых campaign checklist grants нет. Original не прошёл GLfeatures доmenu; port input/capture blocked by disconnected display. Training остаётся только bounded E0051 visual load, Training→us_intro UNVERIFIED.

@@ -4,6 +4,18 @@
 
 Цель работы — приблизить полную активную работу серверного тика к 2 мс с сохранением поведения оригинальной одиночной CoD. Шаг симуляции остаётся 50 мс, частота — 20 Гц. Работа ведётся в `optimization/native-game-runtime` от базы `be32540c857f6b099eade25f843065263eb19c6b` ветки `architecture/native-actor-runtime`. [Постоянные требования](native-game-runtime/AUTOMATION.md) · [Текущее состояние](native-game-runtime/STATE.md)
 
+**Итог E0055 — собственный crash capture и проверенный GL-string compatibility profile**
+
+Итерация0053: добавлены opt-in --capture-crash, same-thread DEBUG_ONLY_THIS_PROCESS, native second-chance/private full dump/WOW64context и offline metadata parser. Реальные x86 fixtures подтвердили C++ ExceptionStream/параметры/EIP, normal handled-SEH, timeout/reap и emergency constructor cleanup; native x64 SDK layout выявил и исправил pack4 ABI ошибки инструмента до игры. Исходные failed/pre-fix receipts сохранены. Production src0fe unchanged; GAME/client/renderer не перекомпилировались, author fixtures скомпилированы отдельно.
+
+Owned retail debug replay дал private326291294B dump: конечный C0000005 write0x02070000 в CoDSP.exe RVA0x11e04a, корректный ExceptionStream/WOW64контекст и ограниченные EBP witnesses. Это другой конечный код, чем nondebugE0054 E06D7363; тип исходного retailC++ исключения не установлен. Safe descriptor/marker analysis нашёл GL_EXTENSIONS: span6036B безNUL до границы writableprivate region сESP, далее readonlyregion. Инструкции/коммерческие memory bytes не публикуются, полного unwind/root-cause proof нет.
+
+На новых данных проверен документированный explicit child-only MESA_EXTENSION_MAX_YEAR2005 в отдельном NONDEBUGoriginal run; это меняет объявляемый extension set и должно входить в paired profile. GL4.6/llvmpipe/unchanged original required gates сохранены, extension line2809B, R_Init завершился и запуск дошёл до Miles audio. Новая остановка — waveOutOpen failed: обе Windows audio службы Running/Automatic, но waveOutGetNumDevs0 и WTSDisconnected. Sound checks не обходились, исходники/ресурсы/глобальные настройки не менялись. Original menu/Training/transition не приняты. Оба child reaped/allinputs unchanged, dumps/rawmemory private/hash-only; perf claim нет.
+
+NCR-010D DONE только renderer-init/legacydriverprofile boundary, NCR-010B BLOCKED на реальном audioendpoint/display, NCR-014 IN_PROGRESS с accepted capture и remaining process-tree lifecycle. Следующий replay требует endpoint/usable display; пока внешняя зависимость отсутствует — продолжить независимый own-process-tree watchdog, затем готовую P1/D3 или квалификацию ENGINE dump witness без автоматического закрытия B4B2. Automation ACTIVE30мин.
+
+[Доказательства и команды](native-game-runtime/evidence/iteration-0053/README.md).
+
 **Итог E0054 — изолированный Mesa WGL: порт рисует меню, retail завершился исключением**
 
 Итерация0052: архив Mesa26.3.1 MSVC проверен по опубликованным size/SHA256; для runtime выбрана пара PE32 opengl32.dll/libgallium_wgl.dll. Actual imports замыкаются на эту пару и штатные Windows DLL. Launcher добавил optional --mesa-manifest, private copies/absolute r_glDriver, child-only GALLIUM_DRIVER=llvmpipe, source pins и отказ feature/version/error-check overrides. Планы/реальный benign-child environment/pin guards PASS; production src-tree0fe unchanged, новая production сборка не нужна.

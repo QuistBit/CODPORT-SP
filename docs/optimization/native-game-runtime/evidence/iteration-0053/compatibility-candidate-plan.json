@@ -1,0 +1,20 @@
+{
+  "experiment": "E0055",
+  "phase": "B_evidence_based_extension_string_compatibility",
+  "source_parent": "c1b84d3c7be1e401408f8370fa55616506006aa1",
+  "hypothesis": "The original startup failure is related to an oversized advertised GL_EXTENSIONS diagnostic string. A documented Mesa legacy extension-string compatibility setting may permit startup while retaining unchanged original required-feature checks.",
+  "new_evidence": "Owned debug dump: write access failure at0x02070000, upper boundary of writable private region containing WOW64ESP. GL_EXTENSIONS: marker at0x0206e86c continues6036bytes without NUL to that boundary; next region read-only. This is descriptor/marker evidence, not instruction decoding, exact buffer-size proof or a complete explanation of earlier nondebug E06D7363.",
+  "control": "E0054 NONDEBUG private original, exact Steam/Mesa inputs, unlimited extension string, postGL natural E06D7363 and no accepted menu.",
+  "candidate": "One fresh NONDEBUG private original with same files/+set/CPUdriver, explicit child-only MESA_EXTENSION_MAX_YEAR=2005. No GL_VERSION/GLSL or MESA_NO_ERROR override; no original binary/resource/GSC changes. Year2005 is later than the2003game/2004retail update; actual original required-feature gate remains authoritative.",
+  "primary_source": "https://docs.mesa3d.org/envvars.html#mesa-extension-max-year",
+  "source_fact": "Mesa documents reporting extensions through a specified year as compatibility for old games with fixed extension-string buffers. This deliberately changes advertised extension set, not just formatting, and must be recorded in original/port comparison profiles.",
+  "acceptance": [
+    "Explicit opt-in only with pinned Mesa; no inherited cap silently accepted; parent/global environment unchanged.",
+    "Use default nondebug path so debugger presence is not confounded with the intended change relative to E0054 control.",
+    "Actual exact private Mesa DLL hashes and llvmpipe/GL4.6 identities remain; original required-feature checks pass unchanged.",
+    "Capture actual selected original menu/window if display available; process survival/GL strings alone do not accept menu or game behavior.",
+    "Record emitted extension-string length/hash where available, safe log progress, owned stop/reap and all immutable input hashes.",
+    "Success supports a bounded extension-string compatibility profile; it does not prove complete root cause, full gameplay, unchanged rendering choices in all maps or performance improvement. No failure hidden by patching a game check."
+  ],
+  "rejected_if": "Required original feature checks fail, new crash occurs, or correct visible/menu behavior cannot be confirmed. Preserve evidence and keep game/campaign checks open."
+}

@@ -75,4 +75,10 @@
 /docs/optimization/native-game-runtime/evidence/iteration-0050/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 /docs/optimization/native-game-runtime/evidence/iteration-0051/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 /docs/optimization/native-game-runtime/evidence/iteration-0052/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+/docs/optimization/native-game-runtime/evidence/iteration-0053/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+/tools/automation/native_campaign_debug.py -text
+/tools/automation/analyze_native_campaign_dump.py -text
+# Retain exact recorded probe bytes, including their terminal blank line.
+/docs/optimization/native-game-runtime/evidence/iteration-0053/debug-capture-probe.py whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol
+/docs/optimization/native-game-runtime/evidence/iteration-0053/debug-probe-before-pack.py whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol
 /tools/automation/native_campaign_runtime.py -text

@@ -1,0 +1,34 @@
+{
+  "experiment": "E0055",
+  "scope": "Read-only private minidump analysis; no target execution, patching or arbitrary memory-byte publication.",
+  "source_parent": "c1b84d3c7be1e401408f8370fa55616506006aa1",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "sources": [
+    {
+      "url": "https://devblogs.microsoft.com/oldnewthing/20100730-00/?p=13273",
+      "fact": "Classic x86 C++ EH diagnostic recipe: three parameters, ThrowInfo +12 to type-array pointer, array entries to CatchableType, TypeDescriptor pointer at +4, decorated name after two x86 pointers. Implementation detail, not a future ABI guarantee."
+    },
+    {
+      "url": "https://devblogs.microsoft.com/oldnewthing/20160915-00/?p=94316",
+      "fact": "Parameter1 points to the object being thrown; a pointer-valued thrown object requires another indirection. Analyzer intentionally does not emit arbitrary object/message strings."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/minidumpapiset/ns-minidumpapiset-minidump_exception_stream",
+      "fact": "Exception stream is distinct from full-memory/thread streams. Own debugger may preserve exception metadata separately to avoid cross-bitness exception-pointer ambiguity."
+    }
+  ],
+  "local_header_metadata": {
+    "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\include\\ehdata_forceinclude.h",
+    "bytes": 9605,
+    "sha256": "2bfa6b2b47050d6a70bca12a6080507a57cdb4e4120958d75f94b8393c23ff4d",
+    "scope": "Installed primary compiler ABI declaration, read-only; source text not copied."
+  },
+  "admission": [
+    "Requires E06D7363, exactly3 x86 parameters and classic EH magic.",
+    "Every pointer walk is bounded to captured dump memory; malformed/absent metadata refused.",
+    "Decorated type identifiers and module/RVA facts only; no arbitrary object text.",
+    "Type-defining module is not by itself proof of throwing caller.",
+    "Monotonic EBP chain witnesses are limited, not a complete or symbolized stackwalk."
+  ],
+  "runtime_validation": "Actual authored x86 C++ throw dump V4 PASS, including native ExceptionStream/control consistency. Earlier V3 unmodified full-memory fallback decoded with its absent ExceptionStream limit retained."
+}

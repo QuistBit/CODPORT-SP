@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "experiment": "E0055",
+  "method": "Minidump MemoryInfoList/Memory64/ThreadList descriptors and fixed known ASCII diagnostic markers only",
+  "exception_code": "0xc0000005",
+  "access_kind": 1,
+  "fault_address": "0x2070000",
+  "esp": "0x206e5a8",
+  "esp_region": {
+    "base": 33841152,
+    "allocation_base": 25624576,
+    "allocation_protect": 4,
+    "alignment1": 0,
+    "region_size": 172032,
+    "state": 4096,
+    "protect": 4,
+    "type": 131072,
+    "alignment2": 0
+  },
+  "fault_region": {
+    "base": 34013184,
+    "allocation_base": 34013184,
+    "allocation_protect": 2,
+    "alignment1": 0,
+    "region_size": 864256,
+    "state": 4096,
+    "protect": 2,
+    "type": 262144,
+    "alignment2": 0
+  },
+  "fault_equals_esp_region_upper_bound": true,
+  "thread_stack_descriptor": {
+    "tid": 16088,
+    "teb": "0x286000",
+    "start": "0x9deb0",
+    "bytes": 7376,
+    "contains_wow64_esp": false
+  },
+  "validated_tib_stack_bounds": null,
+  "known_marker_metadata": [
+    {
+      "marker": "GL_EXTENSIONS:",
+      "matches": [
+        {
+          "address": "0x206e86c",
+          "bytes_until_NUL_or_region_end": 6036,
+          "NUL_in_region": false,
+          "span_sha256": "a59b1f3442bba8406bd2d84d8c2fb6d1dd7646f0bc88c2cb419abab30d58f282"
+        }
+      ]
+    },
+    {
+      "marker": "GL_ARB_multisample",
+      "matches": [
+        {
+          "address": "0x206e87b",
+          "bytes_until_NUL_or_region_end": 6021,
+          "NUL_in_region": false,
+          "span_sha256": "534eb3022c6bdfdecdc55c3a27ea0c66364289447226150eb069219bfd89647a"
+        }
+      ]
+    },
+    {
+      "marker": "GL_EXT_texture",
+      "matches": [
+        {
+          "address": "0x206e909",
+          "bytes_until_NUL_or_region_end": 5879,
+          "NUL_in_region": false,
+          "span_sha256": "74c5c58f28534badd25e901b4bcf4ff9b3900dad9f4bf123e25e00f14987801f"
+        },
+        {
+          "address": "0x206e950",
+          "bytes_until_NUL_or_region_end": 5808,
+          "NUL_in_region": false,
+          "span_sha256": "e7040be0cd68ba41b651e0cf630fbdd7a214dedfd2a53d89cba2765baca61e74"
+        },
+        {
+          "address": "0x206e95f",
+          "bytes_until_NUL_or_region_end": 5793,
+          "NUL_in_region": false,
+          "span_sha256": "681d33c855310cea817f8890d4a2a801bf54a56f2dcf09eb4d04f0e02618f051"
+        },
+        {
+          "address": "0x206ea1b",
+          "bytes_until_NUL_or_region_end": 5605,
+          "NUL_in_region": false,
+          "span_sha256": "ded99a8d981c4b784c147aefdb655ca3954e16e430b4daaee44d1d5fdb0b0191"
+        },
+        {
+          "address": "0x206ebdd",
+          "bytes_until_NUL_or_region_end": 5155,
+          "NUL_in_region": false,
+          "span_sha256": "3d9f66a5e0919b54a08f434fe68181b92b8a494e5fe6e36e9387f93dd132cd24"
+        },
+        {
+          "address": "0x206ebf4",
+          "bytes_until_NUL_or_region_end": 5132,
+          "NUL_in_region": false,
+          "span_sha256": "b0973e5b039aa248ac4d902891db5d5a0728516c056bf2217e976a9af5b725b5"
+        },
+        {
+          "address": "0x206ec16",
+          "bytes_until_NUL_or_region_end": 5098,
+          "NUL_in_region": false,
+          "span_sha256": "e01ec4551810651821eb9c95f3bec36293484c25bdd342045d98069f7e05e01b"
+        },
+        {
+          "address": "0x206ed1e",
+          "bytes_until_NUL_or_region_end": 4834,
+          "NUL_in_region": false,
+          "span_sha256": "b7524a6cca1dff9d1f0f371a82aa463325a8a10d373b80eb3af819ebbf50d69e"
+        },
+        {
+          "address": "0x206ed3e",
+          "bytes_until_NUL_or_region_end": 4802,
+          "NUL_in_region": false,
+          "span_sha256": "6162d5ed0f5f5aeaee7cb1b180943844e2e4321a299c2c186e3a092cd0d91925"
+        },
+        {
+          "address": "0x206ed59",
+          "bytes_until_NUL_or_region_end": 4775,
+          "NUL_in_region": false,
+          "span_sha256": "8baa88740fd21c349bbf9c69ff609fd8a52815f29c0860e10af3cf42383eb54f"
+        },
+        {
+          "address": "0x206eea0",
+          "bytes_until_NUL_or_region_end": 4448,
+          "NUL_in_region": false,
+          "span_sha256": "f043593f0e414c242acec6bd9265da3fc30ddb0ea7500372d6b03348c0bf9dcf"
+        },
+        {
+          "address": "0x206f251",
+          "bytes_until_NUL_or_region_end": 3503,
+          "NUL_in_region": false,
+          "span_sha256": "92907158f7adfbeb1d70d5947790f513d4989340f7a61b3bc55c9e32615556aa"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Descriptor/marker evidence only, not instruction decoding or root-cause proof.",
+    "No arbitrary strings, commercial code or memory bytes emitted."
+  ]
+}
