@@ -1,12 +1,16 @@
 # Состояние Native Campaign Restoration
 
+**Итерация0070 / E0072 — GAME adapter реализован, bounded acceptance.** Source `1f24b412b4365fd91b48bc26db9966e15ab1f69e`. Exact `g_cod1GscDeclarationTrees "*"` выбирает compiled-graph provider, реальные VFS leases/cleanup под прежним early seal; CSV/empty/literal-auto сохранены.88 actual-adapter/GSC groups plain+ASan PASS; ENGINE/GAME/CGAME/UI compile PASS, GAME60TUs. Адресный настоящий ENGINE подтвердил genuine early provider selection/R129/exit0/reap/immutable16PK3. До новых ATR reads не дошёл: прежний E0048 integer-literal randomfloat516, receipt unchanged. Это не Game world/full Training/скорость. [Patch/results/hashes](evidence/iteration-0070/README.md).
+
+**Актуальный следующий шаг: NCR-100 / NGR-0117B4D3**, batch оставшихся SetPoseMovement,ladder_down,stairs_down,stairs_up через сохранённый census и existing DATA runner. B3B1 implementation/selection DONE bounded, B3B2 original postlink publication BLOCKED известным B4B2/E0048 контрактом, не вся реконструкция. Не повторять этот отказ/готовый core audit. Full Training70–72 due, unchanged E0071 GUI blocker; lastfullattempt69/fullpass=null, cadence70/count6. Коммит до0070 `73d0489075d7622ea54ffac69713749b059cec13`, фактическая публикация определяется Git. Все прежние таблицы ниже исторические.
+
 **Итерация0069 / E0071 — ранняя полная приёмка BLOCKED_INPUT_BEFORE_MAP.** Два последовательных меню (новые и прежние принятые CGAME/UI) не приняли New Game/Return; GAME не наблюдался загруженным, карта/цели не запущены. Это не GAME regression verdict. Production9de и E0070 build/component acceptance сохранены; новых src/tests/build нет. Все собственные game/RDP processes reaped, late WTS2 disconnected4, без logoff. [Результат/pins/cleanup](evidence/iteration-0069/README.md).
 
 **Актуальный следующий шаг: NCR-100 / NGR-0117B4D2B3B**, genuine GAME VFS/provider adapter с настоящим epoch/currentness/cleanup seal и legal profile. Не ставить полный игровой прогон обязательной зависимостью независимой реализации. Повтор blocked Training — только после конкретного исправления ввода/новых данных. Cadence69/count5, normal window70–72 и fullpass=null сохранены, early due BLOCKED. Последний принятый commit до0069 `0dcb6539e1fd6711ab2685277b455124b335f3a9`; фактическая публикация определяется Git. Детальная таблица0068 ниже — история до этой сводки.
 
 **Текущий режим: архитектура P1–P9 и компонентная промежуточная приёмка**
 
-Пользователь изменил регламент после итерации0064. Авторитетная политика — [TESTING_POLICY](TESTING_POLICY.md), счётчик/пакет приёмки — [TESTING_STATE](TESTING_STATE.json). Административная правка политики не считается разработкой; последняя завершённая техническая итерация —0069/E0071. Игровые испытания не обязательны для каждого запуска. Старые game-first/PORT FIRST планы ниже сохраняют историю, но не управляют текущей очередью.
+Пользователь изменил регламент после итерации0064. Авторитетная политика — [TESTING_POLICY](TESTING_POLICY.md), счётчик/пакет приёмки — [TESTING_STATE](TESTING_STATE.json). Административная правка политики не считается разработкой; последняя завершённая техническая итерация —0070/E0072. Игровые испытания не обязательны для каждого запуска. Старые game-first/PORT FIRST планы ниже сохраняют историю, но не управляют текущей очередью.
 
 | Поле | Актуальное состояние |
 |---|---|

@@ -79,7 +79,8 @@ static int GscTestEarlyCapture(void){
  if(!GscTestEarlyOwner()){gscTestEarlyProgram.cancelled=1;gscTestEarlyProgram.busy=0;return 0;}
  memset(gscTestEarlyProgram.declarationTrees,0xff,sizeof(gscTestEarlyProgram.declarationTrees));
  GscConfigString47(C1CP47_K_DECLARATION_TREES,gscTestEarlyProgram.declarationTrees,sizeof(gscTestEarlyProgram.declarationTrees));
- if(!C1DT45_Parse(gscTestEarlyProgram.declarationTrees,sizeof(gscTestEarlyProgram.declarationTrees),&declarationNames)||!GscTestEarlyOwner()){
+ if((!C1DT45_Automatic(gscTestEarlyProgram.declarationTrees,sizeof(gscTestEarlyProgram.declarationTrees))&&
+     !C1DT45_Parse(gscTestEarlyProgram.declarationTrees,sizeof(gscTestEarlyProgram.declarationTrees),&declarationNames))||!GscTestEarlyOwner()){
   gscTestEarlyProgram.cancelled=1;gscTestEarlyProgram.busy=0;return 0;
  }
  gscTestEarlyProgram.busy=0;return GscTestEarlyCurrent();

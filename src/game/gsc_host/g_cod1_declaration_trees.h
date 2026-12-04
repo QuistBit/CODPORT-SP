@@ -6,6 +6,11 @@
 #include <stdint.h>
 #include <string.h>
 enum {C1DT45_MAX_RAW=GSC_MAP_ANIMATION_CATALOGS*64-1,C1DT45_READ_CAPACITY=C1DT45_MAX_RAW+3};
+/* Reserved opt-in for the retained compiled graph. Explicit CSV syntax and
+ * ordinary names (including "auto") keep their previous meaning. */
+static inline int C1DT45_Automatic(const char*raw,size_t capacity){
+ return raw&&capacity>=2&&capacity<=C1DT45_READ_CAPACITY&&raw[0]=='*'&&!raw[1];
+}
 /* A valid empty setting produces count0. Invalid input leaves output intact.
  * raw and output must be separate; capacity includes the required NUL. */
 static inline int C1DT45_Parse(const char*raw,size_t capacity,GscMapAnimationNames*out){

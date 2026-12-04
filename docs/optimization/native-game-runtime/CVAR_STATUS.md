@@ -1,5 +1,7 @@
 # Cvar status
 
+**E0072 /0070:** дополнительный портовый `g_cod1GscDeclarationTrees` (EXTENSION, не original default.cfg) получил точный `*` для автоматического required-tree metadata provider. Default empty/explicit1..8 CSV и имя `auto` прежние. Реальный consumer: genuine early mode43/captured config → Session API → postlink canonical VFS callback; selection подтверждена ENGINE. Original graph пока отказал до postlink на existing integer randomfloat gate, поэтому auto resource/game behavior PARTIAL, не полноценное соответствие оригинальной конфигурации. [Реализация/проверки](evidence/iteration-0070/README.md).
+
 Дата:4 декабря2026; E0052 / iteration0050. Parent `ac040d6976a21f0e5a161455aca7eb6d6a22317c`, производственный src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` без изменений. Это baseline/карта оставшейся работы, не приёмка P9.
 
 Статусы: MATCHED, PARTIAL, MISMATCH, MISSING, LEGACY, EXTENSION, UNVERIFIED. MATCHED требует реального consumer/поведенческого сравнения, регистрации недостаточно.

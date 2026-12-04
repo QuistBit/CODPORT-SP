@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 69,
+  "last_completed_development_iteration": 70,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 5,
+    "completed_iterations_since_anchor": 6,
     "next_full_training_window": [
       70,
       72
@@ -24,6 +24,16 @@
       "blocker": "E0071: ordinary menu clicks/Return fail with both new and accepted UI; no GAME loaded/map entered",
       "retry_when": "Specific input/session fix or new discriminating evidence before repeating blocked full Training",
       "evidence": "evidence/iteration-0069/README.md",
+      "blocks_independent_P1_to_P9": false
+    },
+    "scheduled_full_training_due": {
+      "window": [
+        70,
+        72
+      ],
+      "status": "BLOCKED",
+      "reason": "E0071 unchanged GUI input before map; do not retry without fix/new evidence",
+      "last_attempt": 69,
       "blocks_independent_P1_to_P9": false
     }
   },
@@ -60,7 +70,7 @@
   ],
   "architecture_work_state": {
     "head_before_policy_update": "a8e2d1c21939e59c5fa1afaaf11f677f114bee0d",
-    "production_src_tree": "9de55ebd944ecd6087e931dac8e3ba4a5518515b",
+    "production_src_tree": "1f24b412b4365fd91b48bc26db9966e15ab1f69e",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
     "integration_batch_changes": [
       {
@@ -80,6 +90,23 @@
         ],
         "GAME_provider_activated": false,
         "shared_client_ABI_changed": false
+      },
+      {
+        "id": "E0072-GAME-required-provider",
+        "iteration": 70,
+        "source_parent": "73d0489075d7622ea54ffac69713749b059cec13",
+        "production_src_tree": "1f24b412b4365fd91b48bc26db9966e15ab1f69e",
+        "status": "COMPONENT_AND_GENUINE_SELECTION_ACCEPTED_PENDING_POSTLINK",
+        "mechanism": "Exact-star captured GAME provider -> canonical VFS lease -> existing Session owned catalog publication",
+        "component_groups": 88,
+        "GAME_provider_selected_in_genuine_early_init": true,
+        "original_automatic_ATR_reads_observed": 0,
+        "genuine_postlink_blocker": "Existing E0048 animscripts/death:516 integer-tag randomfloat literal frontier; B4B2 original getter semantics remain unresolved",
+        "GAME_sha256": "1aa27983bdd9a170b733a2edf8753108055fc743f45ea053e08a06811b884d0d",
+        "evidence": "evidence/iteration-0070/README.md",
+        "production_changed": true,
+        "integration_change_added": true,
+        "shared_client_ABI_changed": false
       }
     ],
     "last_research_result": {
@@ -91,25 +118,21 @@
       "integration_change_added": false
     },
     "last_component_result": {
-      "id": "E0070-required-declarations-core",
-      "iteration": 68,
-      "source_parent": "a470bcc8f6d363a28b1ed7c6b01de5f57449eb53",
-      "production_src_tree": "9de55ebd944ecd6087e931dac8e3ba4a5518515b",
-      "status": "COMPONENT_ACCEPTED_PENDING_GAME",
-      "evidence": "evidence/iteration-0068/README.md",
-      "mechanism": "Same-Program preparse capture -> postlink declaration/provider/catalog publication before Runtime",
-      "component_groups": 192,
-      "additional_regression_suites": [
-        "gsc-compare",
-        "gsc-value",
-        "gsc-storage",
-        "gsc-frame"
-      ],
-      "GAME_provider_activated": false,
-      "shared_client_ABI_changed": false,
-      "experiment": "E0070",
+      "id": "E0072-GAME-required-provider",
+      "iteration": 70,
+      "source_parent": "73d0489075d7622ea54ffac69713749b059cec13",
+      "production_src_tree": "1f24b412b4365fd91b48bc26db9966e15ab1f69e",
+      "status": "COMPONENT_AND_GENUINE_SELECTION_ACCEPTED_PENDING_POSTLINK",
+      "mechanism": "Exact-star captured GAME provider -> canonical VFS lease -> existing Session owned catalog publication",
+      "component_groups": 88,
+      "GAME_provider_selected_in_genuine_early_init": true,
+      "original_automatic_ATR_reads_observed": 0,
+      "genuine_postlink_blocker": "Existing E0048 animscripts/death:516 integer-tag randomfloat literal frontier; B4B2 original getter semantics remain unresolved",
+      "GAME_sha256": "1aa27983bdd9a170b733a2edf8753108055fc743f45ea053e08a06811b884d0d",
+      "evidence": "evidence/iteration-0070/README.md",
       "production_changed": true,
-      "integration_change_added": true
+      "integration_change_added": true,
+      "shared_client_ABI_changed": false
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -119,6 +142,13 @@
       "actual_scope": "Two sequential menu-only cases; GAME unobserved, no map/goals",
       "production_src_tree": "9de55ebd944ecd6087e931dac8e3ba4a5518515b",
       "evidence": "evidence/iteration-0069/README.md"
+    },
+    "last_addressed_GAME_mechanism_attempt": {
+      "iteration": 70,
+      "type": "dedicated early prepass; not full Training",
+      "evidence": "evidence/iteration-0070/engine-summary.json",
+      "provider_selected": true,
+      "postlink_reached": false
     }
   },
   "pending_game_acceptance": [
@@ -154,6 +184,19 @@
       "ordinary_game_regression_status": "BLOCKED_INPUT_BEFORE_MAP",
       "last_attempt_iteration": 69,
       "game_attempt_evidence": "evidence/iteration-0069/README.md"
+    },
+    {
+      "id": "E0072-GAME-required-provider",
+      "status": "TESTING",
+      "scope": [
+        "Original auto-required catalog publication after real full graph link",
+        "Genuine postlink cancellation/retirement",
+        "Full ordinary campaign regression after E0071 input fix"
+      ],
+      "production_src_tree": "1f24b412b4365fd91b48bc26db9966e15ab1f69e",
+      "candidate_GAME_sha256": "1aa27983bdd9a170b733a2edf8753108055fc743f45ea053e08a06811b884d0d",
+      "blocks_independent_P1_to_P9": false,
+      "evidence": "evidence/iteration-0070/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -166,17 +209,11 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NCR-100 / NGR-0117B4D2B3B",
-    "mechanism": "Genuine GAME VFS/provider adapter",
-    "next_step": "NGR-0117B4D2B3B genuine GAME VFS/provider adapter under existing epoch/currentness/cleanup seal; independent P1 work is not blocked by GUI. Use saved E0068 core/interface and genuine currentness seal; no new census/ordering audit, fake readiness, function/turret capability widening or Training-only bundle. If caller composition is unsupported, isolate the exact dependency and continue independent D3 batch (SetPoseMovement,ladder_down,stairs_down,stairs_up).",
-    "resume_evidence": "evidence/iteration-0068/README.md",
-    "game_blocker_evidence": "evidence/iteration-0069/README.md",
-    "verification": "Affected GAME compile and existing targeted plain/ASan namespace/owner/retirement components; game only for a newly uncovered mechanism. Normal cadence70-72 remains recorded but blocked identical full runs are not mandatory retries.",
-    "avoid_repeating": [
-      "E0069 ordering audit",
-      "E0070 core protocol/192 component groups without changed dependency",
-      "Unchanged blocked menu/Training attempt",
-      "New P0 infrastructure without a concrete architecture acceptance need"
-    ]
+    "id": "NCR-100 / NGR-0117B4D3 remaining batch",
+    "mechanism": "Remaining four dynamic GetMoveDelta producer/phase paths",
+    "next_step": "Use saved E0042/E0069 census and existing runner. Trace SetPoseMovement,ladder_down,stairs_down,stairs_up values/phases, then qualify actual original catalog/decoder/DATA in a single compatible batch. No global census or new P0. Keep unknown/out-of-range/undefined and alias/init limits; no Actor/traversal grant from DATA.",
+    "resume_evidence": "evidence/iteration-0067/README.md",
+    "blocked_followup": "B3B2 original postlink auto-ATR consumption blocked at existing E0048 integer-literal randomfloat516; reuse receipt. Do not weaken gate without original getter/coercion evidence.",
+    "verification": "Existing targeted plain/ASan DATA components; compile production only if changed. No unchanged GUI/full Training retry."
   }
 }
