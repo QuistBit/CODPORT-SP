@@ -1,5 +1,32 @@
 # Состояние Native Campaign Restoration
 
+E0064 cleanup: native RDP self-exit 0 / wall 1500.6588815 s / no outer timeout / job closed / reaped; later WTS session2 state4; no logoff. [Receipt](evidence/iteration-0062/rdp-cleanup.json).
+
+**E0064 / итерация 0062 — общий тестовый ввод движения и экрана целей работает**
+
+Добавлен opt-in `--test-mouse-controls` в server launcher и отдельный client-test launcher. Фиксированный авторский CFG копируется в свежий private profile и исполняется обычным `+exec` после стандартной конфигурации. Wheel UP → обычный manual `+forward`, DOWN → явный `-forward`; MOUSE3 → `viewpos`; MOUSE2 → `vstr` toggle `+scores`/`-scores`. Это одинаковый для всех карт испытательный профиль, не исправление клавиатуры или original default.cfg. По умолчанию путь выключен. Оригинальные GSC и ресурсы не меняются.
+
+В двух настоящих NewGame/Regular/diary Training-прогонах получены READY/ON/OFF markers, перемещение и стабильная камера после OFF и поворота. Original camera XYZ/yaw: `(4281 -4616 -30):-82` → `(4346 -4852 -27):-82` → два `(4346 -4852 -27):179`; port: `(4283 -4612 -30):-82` → те же последующие integer samples. MOUSE2 реально открыл и закрыл Mission Objectives в обеих играх. `viewpos` — целочисленная камера/eye, не body/server origin; одинаковые конечные значения не принимают общую numerical parity.
+
+Manual latch не является физически удерживаемой клавишей и не гарантирует отпускание при потере фокуса. Обязательны явный OFF, проверка стабильности и собственный watchdog. Оба игровых процесса завершены своим supervisor, reaped / все immutable pins PASS. Fresh E0064 first objectives намеренно не завершались; E0063 five-sign DONE остаётся отдельной принятой проверкой. Полный Training, переход, save/load, lifecycle, audio/parity и GAME speed открыты.
+
+CoD production source `0fe962e5eb7495f8727f177ddc42b0a228895658`, ENGINE `e406fbfc…8b7f7` и DLL неизменны, новой компиляции CoD нет. Client tool-only commit `fc7206c69a0694e855167e518284b4e2a462c634` опубликован отдельно поверх `948386ad`, без merge. Final tool добавляет fail-closed guard против старого server launcher, игнорирующего opt-in; actual run snapshot сохранён. Default/opt-in plans, non-bool refusal, legacy capability refusal и syntax checks PASS. [Доказательства и команды](evidence/iteration-0062/README.md).
+
+| Поле | Состояние после итерации 0062 |
+|---|---|
+| Серверная ветка / Base | `optimization/native-game-runtime` / `be32540c857f6b099eade25f843065263eb19c6b` от `architecture/native-actor-runtime` |
+| Последний принятый серверный коммит до публикации | `c592ab42ed480fa1ebee23c38a7b50d187c1ec61`; итог этой итерации определяется опубликованной вершиной Git |
+| Текущий этап | P0 / NCR-011 bounded input facility принят; NCR-012 продолжение Training |
+| Client test tool / source | `fc7206c69a0694e855167e518284b4e2a462c634`, tool-only поверх `948386ad057908868f8ffc695abd0283ed21c415`, production capture source/binary прежние, без merge |
+| Выполнено | Opt-in fixed all-map profile; реальное движение, explicit OFF/stable camera и objectives on/off в original и port; точные numeric/log/image hashes |
+| Компиляция / тесты | CoD не пересобиралась, source/binaries unchanged; launcher plan/default/opt-in/nonbool/capability/syntax checks и два real-game paths PASS |
+| Незавершённое | Обычная клавиатура и timed physical hold; остальные controls; full Training/transition/save-load/lifecycle; original parity/audio; P1–P9 и headless GAME |
+| Блокеры / ограничения | Manual forward latch требует явного OFF до focus loss; camera samples не server positions. Sky direct keyboard scan0 и OSK focus-click всё ещё открыты. Spawn156 unresolved. MOUSE1 drag сохраняет штатный attack binding: после получения оружия нужен поддерживаемый motion-only camera gesture или явно описанный общий input profile |
+| Следующий конкретный шаг | Не повторять neutral input proof. Запустить ordinary original/port Training с `--test-mouse-controls`; сначала five-sign без wheel movement, затем MOUSE2 открыть/закрыть цели, наблюдать фактический compass/random target и подойти штатными ON/OFF. Проверить естественный objective progress. Перед оружейными этапами проверить supported motion-only camera input; не создавать GSC/mission bypass |
+| Автоматизация | `codport-sp-game` ACTIVE, каждые30мин; один process mutex |
+
+В E0064 в новых сессиях first objective intentionally not completed: это не откат принятого E0063 результата. Runtime-only проверка не заменяет campaign reconstruction. Конечный local RDP cleanup фиксируется в evidence отдельно; никогда не logoff пользовательского сеанса.
+
 **E0063 / итерация 0061 — первая задача Training завершена настоящим вводом**
 
 Порт с прежними тремя DLL и изолированным test ENGINE `e406fbfc…8b7f7` прошёл обычные NewGame → Regular → diary. После intro реальные Sky mouse gestures последовательно навели камеру на пять табличек; оригинальный GSC отметил objective 1 DONE: `cs 1648`, command 766, state 3, затем objective 2 CURRENT: `cs 1649`, command 767, state 4. Native epoch 1 / session 1, GSC start 750 мс; после собственного stop/reap финальный числовой checkpoint сохранил оба состояния. Это приёмка первой задачи порта, а не всего Training или совпадения с оригиналом.

@@ -40,6 +40,29 @@ def pin(path):
     return {'path': str(path), 'bytes': path.stat().st_size, 'sha256': digest}
 
 
+TEST_MOUSE_CONTROLS = (    '// Optional all-map actuator profile; original default.cfg remains unchanged.\n'
+    '// Wheel ON/OFF is latched command state, not a physical held key.\n'
+    '// Always send OFF and verify a stationary view before focus loss.\n'
+    'set codport_test_scores_on "+scores; set codport_test_scores vstr codport_test_scores_off"\n'
+    'set codport_test_scores_off "-scores; set codport_test_scores vstr codport_test_scores_on"\n'
+    'set codport_test_scores "vstr codport_test_scores_on"\n'
+    'bind MOUSE2 "vstr codport_test_scores"\n'
+    'bind MOUSE3 "viewpos"\n'
+    'bind MWHEELUP "echo CODPORT_TEST_FORWARD_ON; +forward"\n'
+    'bind MWHEELDOWN "echo CODPORT_TEST_FORWARD_OFF; -forward"\n'
+    'echo CODPORT_TEST_CONTROLS_READY\n'
+)
+
+
+def mouse_controls_profile():
+    data = TEST_MOUSE_CONTROLS.encode('ascii')
+    return {'name': 'codport_test_controls.cfg', 'content': TEST_MOUSE_CONTROLS,
+            'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest(),
+            'scope': 'Explicit optional all-map controls-only test; normal bind/vstr/forward/scores/viewpos. No mission, original CFG or GSC changes.',
+            'latched_forward_requires_explicit_off': True,
+            'physical_hold_or_focus_loss_release_claim': False}
+
+
 def load(path):
     return json.loads(Path(path).read_bytes())
 
@@ -415,6 +438,11 @@ def make_plan(args):
     command = [str(runtime/('WolfSP.exe' if args.case == 'port' else 'CoDSP.exe'))]
     for key, value in settings.items():
         command.extend(['+set', key, value])
+    test_controls = getattr(args, 'test_mouse_controls', False)
+    need(type(test_controls) is bool, 'Explicit boolean test controls opt-in required')
+    controls = mouse_controls_profile() if test_controls else None
+    if controls:
+        command.extend(['+exec', controls['name']])
     if not args.menu:
         command.extend(['+spmap', args.map])
     need(len(subprocess.list2cmdline(command[1:]).encode('mbcs')) < 1024,
@@ -436,6 +464,7 @@ def make_plan(args):
             'steam_environment': steam_environment,
             'mesa_environment': mesa_environment,
             'debug_capture_plan': debug_capture,
+            'test_controls_profile': controls,
             'original_runtime_inputs': original_inputs, 'original_archives': originals,
             'original_assets_verified_at_plan': False, 'output': str(out), 'runtime': str(runtime),
             'profile': str(profile), 'settings': settings, 'command': command, 'cwd': str(runtime),
@@ -489,8 +518,19 @@ def run(plan):
     if plan['case'] == 'port':
         (profile/'main/wolfconfig.cfg').write_text('// Isolated CPU OpenGL campaign test.\n', encoding='ascii')
         config_before = pin(profile/'main/wolfconfig.cfg')
+    controls = plan.get('test_controls_profile')
+    controls_copy = None
+    if controls is not None:
+        need(controls == mouse_controls_profile(), 'Exact authored controls-only profile')
+        target = profile/'main'/controls['name']
+        need(not target.exists(), 'Fresh controls profile cannot replace an existing config')
+        target.write_bytes(controls['content'].encode('ascii'))
+        controls_copy = pin(target)
+        need(controls_copy['sha256'] == controls['sha256'], 'Exact private controls profile copy')
+        copied.append(controls_copy)
     report = dict(plan, status='prepared', original_assets_verified_at_plan=True,
                   runtime_copies=copied, initial_private_config=config_before,
+                  initial_test_controls=controls_copy,
                   started_utc=datetime.datetime.now(datetime.UTC).isoformat())
     kernel, psapi = windows_api()
     child = handle = owner = debug = None
@@ -598,6 +638,8 @@ def main():
                         help='Pinned x86 WGL package manifest for private app-local Mesa copies')
     parser.add_argument('--mesa-extension-max-year', type=int,
                         help='Explicit Mesa legacy extension-string reporting year2000..2026; requires --mesa-manifest, default unset')
+    parser.add_argument('--test-mouse-controls', action='store_true',
+                        help='Opt-in all-map controls-only mouse test profile; explicit wheel OFF required before focus loss')
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--map', default='training')
     parser.add_argument('--menu', action='store_true', help='Launch menu only; omit direct map command')

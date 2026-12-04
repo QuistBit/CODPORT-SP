@@ -1,5 +1,19 @@
 # Передача работы по серверному runtime
 
+E0064 cleanup: native RDP self-exit 0 / wall 1500.6588815 s / no outer timeout / job closed / reaped; later WTS session2 state4; no logoff. [Receipt](evidence/iteration-0062/rdp-cleanup.json).
+
+**E0064 / итерация 0062 — общий тестовый ввод движения и экрана целей работает**
+
+Добавлен opt-in `--test-mouse-controls` в server launcher и отдельный client-test launcher. Фиксированный авторский CFG копируется в свежий private profile и исполняется обычным `+exec` после стандартной конфигурации. Wheel UP → обычный manual `+forward`, DOWN → явный `-forward`; MOUSE3 → `viewpos`; MOUSE2 → `vstr` toggle `+scores`/`-scores`. Это одинаковый для всех карт испытательный профиль, не исправление клавиатуры или original default.cfg. По умолчанию путь выключен. Оригинальные GSC и ресурсы не меняются.
+
+В двух настоящих NewGame/Regular/diary Training-прогонах получены READY/ON/OFF markers, перемещение и стабильная камера после OFF и поворота. Original camera XYZ/yaw: `(4281 -4616 -30):-82` → `(4346 -4852 -27):-82` → два `(4346 -4852 -27):179`; port: `(4283 -4612 -30):-82` → те же последующие integer samples. MOUSE2 реально открыл и закрыл Mission Objectives в обеих играх. `viewpos` — целочисленная камера/eye, не body/server origin; одинаковые конечные значения не принимают общую numerical parity.
+
+Manual latch не является физически удерживаемой клавишей и не гарантирует отпускание при потере фокуса. Обязательны явный OFF, проверка стабильности и собственный watchdog. Оба игровых процесса завершены своим supervisor, reaped / все immutable pins PASS. Fresh E0064 first objectives намеренно не завершались; E0063 five-sign DONE остаётся отдельной принятой проверкой. Полный Training, переход, save/load, lifecycle, audio/parity и GAME speed открыты.
+
+CoD production source `0fe962e5eb7495f8727f177ddc42b0a228895658`, ENGINE `e406fbfc…8b7f7` и DLL неизменны, новой компиляции CoD нет. Client tool-only commit `fc7206c69a0694e855167e518284b4e2a462c634` опубликован отдельно поверх `948386ad`, без merge. Final tool добавляет fail-closed guard против старого server launcher, игнорирующего opt-in; actual run snapshot сохранён. Default/opt-in plans, non-bool refusal, legacy capability refusal и syntax checks PASS. [Доказательства и команды](evidence/iteration-0062/README.md).
+
+Изменён только испытательный launcher/config path, общие игровые ABI/VM/Actor/renderer интерфейсы не тронуты. При переносе client launcher нужен server runtime с поддержкой fixed test profile; explicit flag со старым runtime теперь отказывает. Временный capture source остаётся в отдельной ветке. Игровая интеграция требует обычного keyboard path и полного Training; этот профиль не нужен пользователю для запуска миссий и не закрывает P9 original configuration compatibility.
+
 **E0063 / итерация 0061 — первая задача Training завершена настоящим вводом**
 
 Порт с прежними тремя DLL и изолированным test ENGINE `e406fbfc…8b7f7` прошёл обычные NewGame → Regular → diary. После intro реальные Sky mouse gestures последовательно навели камеру на пять табличек; оригинальный GSC отметил objective 1 DONE: `cs 1648`, command 766, state 3, затем objective 2 CURRENT: `cs 1649`, command 767, state 4. Native epoch 1 / session 1, GSC start 750 мс; после собственного stop/reap финальный числовой checkpoint сохранил оба состояния. Это приёмка первой задачи порта, а не всего Training или совпадения с оригиналом.

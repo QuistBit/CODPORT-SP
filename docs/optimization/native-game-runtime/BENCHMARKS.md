@@ -1,5 +1,16 @@
 # Измерения нативной GAME
 
+**E0064 / 0062 — functional actuator trials, не A/B**
+
+Same VPS: Windows Server 2025 / KVM 4 vCPU / около 8 GiB / no GPU, Mesa 26.3.1 llvmpipe LLVM 23.1.6 / GL4.6 compatibility / extension year2005. CoD source0fe и прежние четыре modules unchanged; port использует отдельный test ENGINE e406fbfc. По одному разному полному workload: private staging, menu/Regular/diary, движение, viewpos, camera turn, objectives overlay. Нет одинаковых временных границ, A/B–B/A, повторов или GAME-only scope.
+
+| Полный собственный процесс | Повторов | Wall, s | CPU, s (user / kernel) | Peak working set, B | Peak pagefile, B |
+|---|---:|---:|---:|---:|---:|
+| Original, own supervisor stop | 1 | 289.6576478 | 589.984375 (497.578125 / 92.40625) | 247083008 | 286793728 |
+| Port test ENGINE, own supervisor stop | 1 | 450.2458096 | 657.234375 (561.671875 / 95.5625) | 714133504 | 961794048 |
+
+Оба movement/OFF/stable-camera и objectives-toggle функциональных результата приняты; reaped/all immutable pins PASS, включая655B test CFG SHA72026b3f…d6ab. Нельзя вывести выигрыш GAME, стоимость тика, hardware FPS или numerical parity. [Ordered numeric receipts и hashes](evidence/iteration-0062/controls-receipts.json).
+
 **E0063 / 0061 — функциональная первая задача, без A/B**
 
 Windows Server 2025 / KVM 4 vCPU / около 8 GiB / no GPU; Mesa 26.3.1 llvmpipe LLVM 23.1.6, OpenGL 4.6 compatibility, extension year 2005. Прежние DLL + изолированный ENGINE `e406fbfc…8b7f7`, production source `0fe962e5…`. Один полный port workload: menu/loading/diary/intro/five signs; исходного парного original/control workload в этой итерации нет. Числа включают клиент, UI, renderer и GAME, не стоимость тика.
