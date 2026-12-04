@@ -23,10 +23,26 @@ MAP='gsc-move-delta-resource.map'
 RESOURCE='private-resource-inputs.json'
 LEAVES=('corner2rambo_right','corner2rambo_left')
 GROUPS=('catalog_unique_leaf','owned_double_decode','argc1_defaults','argc1_ignored_nonfinite','argc2_defaults','argc2_ignored_end','equal_phase_zero','forward_finite_repeat','reverse_finite_repeat','invalid_consumed_phase_atomic','invalid_call_atomic','decoder_exact_end')
+OUTPUT_ROOT=ROOT/'build/native-game-runtime/iteration-0047'
+CORNER_PROFILE=(PARENT,PLAN,IDENTITIES,LEAVES,OUTPUT_ROOT)
+
+
+def select_profile(name):
+ # Fixed source-qualified domains only; no arbitrary asset-list input. Default
+ # globals remain Corner-compatible for importers such as the syntax probe.
+ global PARENT,PLAN,IDENTITIES,LEAVES,OUTPUT_ROOT
+ if name=='corner':
+  PARENT,PLAN,IDENTITIES,LEAVES,OUTPUT_ROOT=CORNER_PROFILE;return
+ need(name=='exposedcombat','Known bounded resource profile')
+ PARENT='af7ab6ed93c556b453069de592baf6191fa05d18'
+ PLAN=ROOT/'docs/optimization/native-game-runtime/evidence/iteration-0066/resource-case-plan.json'
+ IDENTITIES=PLAN.parent/'exposedcombat-resource-identities.json'
+ LEAVES=('stand_shoot_jump_left','stand_shoot_jump_right','stand_shoot_walk_left','stand_shoot_walk_right','stand_shoot_run_left','stand_shoot_run_right')
+ OUTPUT_ROOT=ROOT/'build/native-game-runtime/iteration-0066'
 
 
 def boundary():
- p=load(PLAN);need(p['source_parent']==PARENT and p['production_src_tree']==TREE and p['leaves']==list(LEAVES)and p['groups']==list(GROUPS)and p['groups_per_configuration']==24,'Frozen two-leaf DATA case plan')
+ p=load(PLAN);need(p['source_parent']==PARENT and p['production_src_tree']==TREE and p['leaves']==list(LEAVES)and p['groups']==list(GROUPS)and p['groups_per_configuration']==len(LEAVES)*len(GROUPS),'Frozen source-qualified DATA case plan')
  need(w.git_output('branch','--show-current')=='optimization/native-game-runtime'and subprocess.run(['git','merge-base','--is-ancestor',PARENT,'HEAD'],cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.PIPE).returncode==0,'Owned branch and accepted parent');need(w.actual_src_tree()==TREE,'Exact unchanged production tree')
  return {'source_parent':PARENT,'source_HEAD':w.git_output('rev-parse','HEAD'),'production_src_tree':TREE,'compiled_src_tree':TREE,'current_only':True,'existing_contract':True}
 
@@ -56,7 +72,7 @@ def declarations():
 
 
 def resource_identities():
- r=load(IDENTITIES);need(r['source_parent']==PARENT and r['production_src_tree']==TREE and r['archive_count']==16 and len(r['resources'])==3,'Independent bounded resource identity receipt');return {x['key']:x for x in r['resources']}
+ r=load(IDENTITIES);need(r['source_parent']==PARENT and r['production_src_tree']==TREE and r['archive_count']==16 and len(r['resources'])==len(LEAVES)+1,'Independent bounded resource identity receipt');return {x['key']:x for x in r['resources']}
 
 
 def exact_winner(identity):
@@ -66,7 +82,7 @@ def exact_winner(identity):
 
 
 def header(build_id,configuration):
- text='#define DR_BUILD_ID "'+build_id+'"\n#define DR_CONFIGURATION "'+configuration+'"\n#define DR_LEAF_COUNT 2u\n'
+ text='#define DR_BUILD_ID "'+build_id+'"\n#define DR_CONFIGURATION "'+configuration+'"\n#define DR_LEAF_COUNT '+str(len(LEAVES))+'u\n'
  text+='static const struct {const char *name;unsigned ordinal,parent;} DR_LEAVES[DR_LEAF_COUNT]={\n'
  for x in declarations():
   e=x['generic_human_declaration'];text+=' {"'+x['name']+'",'+str(e['ordinal'])+'u,'+str(e['parent'])+'u},\n'
@@ -132,12 +148,12 @@ def prepare_resources(d,main):
   if expected is not None:need(identity==expected,'Exact previously sealed winning XAnim identity, no new census')
   target=private/filename;target.write_bytes(data);target.chmod(stat.S_IREAD);records.append({'key':key,'winning_member':identity,'private_file':pin(target),'private_readonly':not bool(target.stat().st_mode&stat.S_IWRITE)})
  _,after=support.originals(main);need(before==after,'Original sixteen PK3 unchanged across bounded resource intake')
- r={'schema':1,'source_parent':PARENT,'production_src_tree':TREE,'scope':'One real ATR and exactly two source-proven edge-specific clips; private commercial bytes retained for readback only, never publish/bundle. No original GSC extracted or read.','private_directory':str(private.resolve()),'records':records,'archives_before':before,'archives_after':after,'original_assets_unchanged':True,'private_inputs_retained':True,'commercial_payloads_published':False,'original_GSC_read':False,'GAME_or_Actor_authority':False};save(d/RESOURCE,r);verify_resources(d);return r
+ r={'schema':1,'source_parent':PARENT,'production_src_tree':TREE,'scope':'One real ATR and the fixed source-qualified clips; private commercial bytes retained for readback only, never publish/bundle. No original GSC extracted or read.','private_directory':str(private.resolve()),'records':records,'archives_before':before,'archives_after':after,'original_assets_unchanged':True,'private_inputs_retained':True,'commercial_payloads_published':False,'original_GSC_read':False,'GAME_or_Actor_authority':False};save(d/RESOURCE,r);verify_resources(d);return r
 
 
 def verify_resources(directory):
  d=Path(directory).resolve();r=load(d/RESOURCE);private=d/'private-originals';need(r['source_parent']==PARENT and r['production_src_tree']==TREE and Path(r['private_directory']).resolve()==private and r['archives_before']==r['archives_after']and r['original_assets_unchanged']is True and r['private_inputs_retained']is True and r['commercial_payloads_published']is False and r['original_GSC_read']is False and r['GAME_or_Actor_authority']is False,'Exact bounded retained/no-authority resource receipt')
- need(len(r['records'])==3 and {p.name for p in private.iterdir()}=={'generic_human.atr',*LEAVES},'Only bounded ATR/two clips privately retained');need([x['key']for x in r['records']]==['animtrees/generic_human.atr',*['xanim/'+n for n in LEAVES]],'Exact selected resource order')
+ need(len(r['records'])==len(LEAVES)+1 and {p.name for p in private.iterdir()}=={'generic_human.atr',*LEAVES},'Only bounded ATR/selected clips privately retained');need([x['key']for x in r['records']]==['animtrees/generic_human.atr',*['xanim/'+n for n in LEAVES]],'Exact selected resource order')
  for x in r['records']:
   p=Path(x['private_file']['path']).resolve();need(p.parent==private and pin(p)==x['private_file']and x['private_readonly']is True and not bool(p.stat().st_mode&stat.S_IWRITE),'Exact readonly original private bytes');need(x['winning_member']['member_bytes']==x['private_file']['bytes']and x['winning_member']['member_sha256']==x['private_file']['sha256'],'Private bytes match selected original member');exact_winner(x['winning_member'])
  for row,x in zip(declarations(),r['records'][1:]):need(row['winning_xanim']==x['winning_member'],'Saved winning clip identity preserved')
@@ -149,7 +165,7 @@ def validate_output(text,m,resource):
   out={}
   for key,value in pairs:need(key not in out,'Duplicate native JSON key');out[key]=value
   return out
- lines=text.splitlines();need([x.split(' ',1)[0]for x in lines]==['DR_SOURCE']+['DR_CASE']*24+['DR_RESULT'],'Exact24 native DATA group marker sequence');rows=[json.loads(x.split(' ',1)[1],object_pairs_hook=unique,parse_constant=lambda x:(_ for _ in()).throw(ValueError('NonfiniteJSON')))for x in lines]
+ lines=text.splitlines();need([x.split(' ',1)[0]for x in lines]==['DR_SOURCE']+['DR_CASE']*(len(LEAVES)*len(GROUPS))+['DR_RESULT'],'Exact native DATA group marker sequence');rows=[json.loads(x.split(' ',1)[1],object_pairs_hook=unique,parse_constant=lambda x:(_ for _ in()).throw(ValueError('NonfiniteJSON')))for x in lines]
  expected={'schema':1,'build_id':m['build_id'],'configuration':m['identity']['configuration'],'pointer_bytes':4,'current_only':True,'whole_production_GSC_TUs':3,'VM_or_Session_execution':False,'GAME_or_Actor_authority':False,'original_private_inputs':True,'commercial_payload_output':False};support.typed(rows[0],{k:type(v)for k,v in expected.items()});need(rows[0]==expected,'Exact compiled/executed scope and no-authority source classification')
  fields={k:int for k in('schema','case','leaf_index','group','ordinal','parent','declaration_flags','source_offset','root_flags','frames','serialized_frames','fps','rotation_keys','translation_keys','notes','DATA_accepted','DATA_refused')};fields.update(leaf=str,name=str,vector_digest=str);accept=(0,0,2,2,2,2,3,3,2,0,0,0);refuse=(0,0,0,0,0,0,0,0,0,10,5,0)
  decl=declarations();atrbytes=resource['records'][0]['private_file']['bytes'];identities=resource_identities()
@@ -162,16 +178,16 @@ def validate_output(text,m,resource):
   if group:need(all(row[k]==rows[1+leaf*12][k]for k in('ordinal','parent','declaration_flags','source_offset','root_flags','frames','serialized_frames','fps','rotation_keys','translation_keys','notes')),'Same immutable catalog/root metadata throughout leaf groups')
   if group==3:need(row['vector_digest']==rows[index]['vector_digest'],'argc1 ignored nonfinite exact default digest')
   if group==5:need(row['vector_digest']==rows[index]['vector_digest'],'argc2 ignored nonfinite end exact default digest')
- expected={'schema':1,'status':'passed','leaves':2,'groups':24,'decoded_owned_roots':4,'decoder_refusals':4,'DATA_accepted':32,'DATA_refused':30,'catalog_parser_calls':1,'successful_GAME_queries':0,'original_numeric_equivalence_claim':False,'full_GAME_tick_claim':False,'production_speed_claim':False};support.typed(rows[-1],{k:type(v)for k,v in expected.items()});need(rows[-1]==expected,'Exact bounded real-asset DATA completion');return {'source':rows[0],'cases':rows[1:-1],'result':rows[-1]}
+ count=len(LEAVES);expected={'schema':1,'status':'passed','leaves':count,'groups':count*len(GROUPS),'decoded_owned_roots':count*2,'decoder_refusals':count*2,'DATA_accepted':count*16,'DATA_refused':count*15,'catalog_parser_calls':1,'successful_GAME_queries':0,'original_numeric_equivalence_claim':False,'full_GAME_tick_claim':False,'production_speed_claim':False};support.typed(rows[-1],{k:type(v)for k,v in expected.items()});need(rows[-1]==expected,'Exact bounded real-asset DATA completion');return {'source':rows[0],'cases':rows[1:-1],'result':rows[-1]}
 
 
 def main():
- parser=argparse.ArgumentParser(description=__doc__);group=parser.add_mutually_exclusive_group(required=True);group.add_argument('--build-dir',type=Path);group.add_argument('--reuse-build',type=Path);parser.add_argument('--output',type=Path);parser.add_argument('--game-main',type=Path,default=support.DEFAULT_MAIN);parser.add_argument('--asan',action='store_true');parser.add_argument('--build-only',action='store_true');args=parser.parse_args()
+ parser=argparse.ArgumentParser(description=__doc__);group=parser.add_mutually_exclusive_group(required=True);group.add_argument('--build-dir',type=Path);group.add_argument('--reuse-build',type=Path);parser.add_argument('--output',type=Path);parser.add_argument('--game-main',type=Path,default=support.DEFAULT_MAIN);parser.add_argument('--asan',action='store_true');parser.add_argument('--build-only',action='store_true');parser.add_argument('--profile',choices=('corner','exposedcombat'),default='corner');args=parser.parse_args();select_profile(args.profile)
  if os.name!='nt':parser.error('Windows only')
  if args.reuse_build and(args.asan or args.build_only or not args.output):parser.error('Reuse requires output and no build options')
  if args.build_dir and(os.environ.get('VSCMD_ARG_TGT_ARCH','').lower()!='x86'or not shutil.which('cl')or not shutil.which('link')):parser.error('Use initialized MSVC x86 environment')
  directory=(args.output if args.reuse_build else args.build_dir).resolve()
- if directory==ROOT or directory in ROOT.parents or directory.is_relative_to(ROOT/'src')or directory.is_relative_to(ROOT/'.git')or not directory.is_relative_to(ROOT/'build/native-game-runtime/iteration-0047')or(args.reuse_build and(directory==args.reuse_build.resolve()or directory.is_relative_to(args.reuse_build.resolve())))or(directory.exists()and(not directory.is_dir()or any(directory.iterdir()))):parser.error('Fresh disjoint E49 build output required')
+ if directory==ROOT or directory in ROOT.parents or directory.is_relative_to(ROOT/'src')or directory.is_relative_to(ROOT/'.git')or not directory.is_relative_to(OUTPUT_ROOT)or(args.reuse_build and(directory==args.reuse_build.resolve()or directory.is_relative_to(args.reuse_build.resolve())))or(directory.exists()and(not directory.is_dir()or any(directory.iterdir()))):parser.error('Fresh disjoint profile-specific build output required')
  directory.mkdir(parents=True,exist_ok=True);report={'schema':1,'status':'running','steps':[],'current_only':True,'production_speed_claim':False,'original_resource_access':False,'original_payloads_published':False}
  try:
   d=args.reuse_build.resolve()if args.reuse_build else directory

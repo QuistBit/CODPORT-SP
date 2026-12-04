@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 65,
+  "last_completed_development_iteration": 66,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 1,
+    "completed_iterations_since_anchor": 2,
     "next_full_training_window": [
       70,
       72
@@ -30,6 +30,15 @@
       "evidence": "evidence/iteration-0065/README.md",
       "production_changed": false,
       "integration_change_added": false
+    },
+    "last_component_result": {
+      "iteration": 66,
+      "experiment": "E0068",
+      "source_parent": "af7ab6ed93c556b453069de592baf6191fa05d18",
+      "evidence": "evidence/iteration-0066/README.md",
+      "production_changed": false,
+      "integration_change_added": false,
+      "scope": "Six source-bound clips: actual catalog/owned decoder/DATA, plain and ASan; no VM/Session/GAME acceptance"
     }
   },
   "pending_game_acceptance": [
@@ -59,16 +68,16 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NCR-100 / NGR-0117B4D3",
-    "mechanism": "Dynamic GetMoveDelta exposedcombat.gsc trySideStep:193",
-    "next_step": "Qualify the six saved exposedcombat leaves through the existing production catalog/decoder/GetMoveDelta DATA component, using current bounded cases and plain/ASan as appropriate. Reuse E0067 conditional cache0..6 proof; do not repeat Corner, census, writer review or build new P0 infrastructure.",
-    "resume_evidence": "evidence/iteration-0065/README.md",
+    "id": "NCR-100 / NGR-0117B4D2B",
+    "mechanism": "Required compiled-graph declaration/catalog producer -> genuine GAME intake/Actor admission",
+    "next_step": "Resume NGR-0117B4D2B required compiled-graph declaration/catalog producer: use existing E0043-E0047 namespace/intake/currentness contracts, determine exact compile/prepare ordering and selected/deferred-function declaration predicate, then implement a small general production slice feeding required canonical1..8 trees into existing GAME VFS intake under genuine epoch. Do not redo explicit intake/catalog identity or the six-leaf resource audit. Preserve unsupported dynamic paths and all ownership/reentry fences; separate any shared interface patch. If externally blocked, save the exact missing contract and use saved ladder_up::main21/23 producer/phase boundary as independent D3 work.",
+    "resume_evidence": "evidence/iteration-0066/README.md",
     "avoid_repeating": [
-      "Completed Corner flow/compile proof",
-      "Existing six-leaf census",
-      "P0 menu/RDP/neutral fixture smoke",
-      "E0067 conditional cache initialization/writer domain proof"
+      "E0043-E0047 explicit1..8 intake, namespace and catalog identity reconstruction",
+      "Corner / exposedcombat census and cache writer review",
+      "E0068 six-leaf DATA qualification unless dependencies change",
+      "P0 menu/RDP/neutral fixture smoke"
     ],
-    "verification": "Existing production catalog/decoder/DATA component on six source-bound leaves; no game unless a concrete uncovered mechanism needs it."
+    "verification": "Affected production compile and focused existing namespace/owner/Session components; live game only for a specific remaining integration question. Keep legacy/currentness/retirement refusal regressions."
   }
 }

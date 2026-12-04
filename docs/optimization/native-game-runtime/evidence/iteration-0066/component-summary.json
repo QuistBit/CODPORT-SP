@@ -1,0 +1,927 @@
+{
+  "schema": 1,
+  "experiment": "E0068",
+  "iteration": "0066",
+  "profile": "exposedcombat",
+  "status": "passed_bounded_real_asset_catalog_decoder_DATA_component",
+  "source_parent": "af7ab6ed93c556b453069de592baf6191fa05d18",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "production_changed": false,
+  "totals": {
+    "configurations": 2,
+    "leaves_per_configuration": 6,
+    "groups_per_configuration": 72,
+    "total_groups": 144,
+    "owned_root_decodes": 24,
+    "decoder_refusals": 24,
+    "DATA_accepted": 192,
+    "DATA_refused": 180,
+    "catalog_parser_calls": 2
+  },
+  "units": {
+    "plain": {
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\report.json",
+        "bytes": 523631,
+        "sha256": "a7b0c505e525372d4842cd2732d7a9191359cc90f06700c05d8e7f5ece5de755"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\gsc-move-delta-resource-manifest.json",
+        "bytes": 426498,
+        "sha256": "7d79dee980a8045aece4c2a0eedf31610ba383a6b171c75f8a8de72d033775d7"
+      },
+      "private_resource_receipt": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\private-resource-inputs.json",
+        "bytes": 13181,
+        "sha256": "26ffce0c9dd96d3359b10ee000473136d760ad9ac7148d9b0be84c0452d00590"
+      },
+      "native_result": {
+        "schema": 1,
+        "status": "passed",
+        "leaves": 6,
+        "groups": 72,
+        "decoded_owned_roots": 12,
+        "decoder_refusals": 12,
+        "DATA_accepted": 96,
+        "DATA_refused": 90,
+        "catalog_parser_calls": 1,
+        "successful_GAME_queries": 0,
+        "original_numeric_equivalence_claim": false,
+        "full_GAME_tick_claim": false,
+        "production_speed_claim": false
+      },
+      "native_child_metrics": {
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.14899390004575253,
+        "user_cpu_seconds": 0.015625,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 0.046875,
+        "peak_working_set_bytes": 7045120,
+        "peak_pagefile_bytes": 1921024
+      },
+      "private_inputs": [
+        {
+          "key": "animtrees/generic_human.atr",
+          "private_file": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\private-originals\\generic_human.atr",
+            "bytes": 82787,
+            "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c"
+          },
+          "readonly_observed": true
+        },
+        {
+          "key": "xanim/stand_shoot_jump_left",
+          "private_file": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\private-originals\\stand_shoot_jump_left",
+            "bytes": 3873,
+            "sha256": "1400d9c242fb44d98f415c3de00ff5071948328dc6dc18b4b6ceda389362d257"
+          },
+          "readonly_observed": true
+        },
+        {
+          "key": "xanim/stand_shoot_jump_right",
+          "private_file": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\private-originals\\stand_shoot_jump_right",
+            "bytes": 3860,
+            "sha256": "ed206b58273f254c399af79211d0288f43ea2a42d01fb9fe4cc56be06b150eb6"
+          },
+          "readonly_observed": true
+        },
+        {
+          "key": "xanim/stand_shoot_walk_left",
+          "private_file": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\private-originals\\stand_shoot_walk_left",
+            "bytes": 2652,
+            "sha256": "d6368976d947cbdaa0ba99e4a3d3870b89eb073c6e663738ecb40ad528bad3af"
+          },
+          "readonly_observed": true
+        },
+        {
+          "key": "xanim/stand_shoot_walk_right",
+          "private_file": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\private-originals\\stand_shoot_walk_right",
+            "bytes": 2787,
+            "sha256": "a35d2ba771598823094ae6e6e921da4f5c088de81a6c0bf903980fadf31f2339"
+          },
+          "readonly_observed": true
+        },
+        {
+          "key": "xanim/stand_shoot_run_left",
+          "private_file": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\private-originals\\stand_shoot_run_left",
+            "bytes": 2804,
+            "sha256": "d21ddbc342dbf40d6dc9d76ed2b01bc120ef3df88026513ae45c58c6e0f8eb33"
+          },
+          "readonly_observed": true
+        },
+        {
+          "key": "xanim/stand_shoot_run_right",
+          "private_file": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\private-originals\\stand_shoot_run_right",
+            "bytes": 3638,
+            "sha256": "56d328e053269e6d9fbf3cccadaf472bfb616ebf23729a2331c80dd5366034c5"
+          },
+          "readonly_observed": true
+        }
+      ],
+      "native_stdout_pin": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\native.stdout.log",
+        "bytes": 26357,
+        "sha256": "9fa0bd61d83d3b2ffd0dd39564fd885b0361643b87e39987f8b48ff11fc9c4fe"
+      },
+      "native_stderr_pin": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\plain\\native.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "asan": {
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\report.json",
+        "bytes": 524091,
+        "sha256": "470b77cf1f401001c9034beacfb91503aa845b977861307907ab98d0cf344d13"
+      },
+      "manifest": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\gsc-move-delta-resource-manifest.json",
+        "bytes": 426845,
+        "sha256": "5df1e73e23ef80f39797425c7bbc5a1929c89c225c69455b761b9d4a4bebe241"
+      },
+      "private_resource_receipt": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\private-resource-inputs.json",
+        "bytes": 13173,
+        "sha256": "f9ec31d5eeed88318cf1bdb73bbea3745b4f0b0ee8f610141cbfa18b219e17fe"
+      },
+      "native_result": {
+        "schema": 1,
+        "status": "passed",
+        "leaves": 6,
+        "groups": 72,
+        "decoded_owned_roots": 12,
+        "decoder_refusals": 12,
+        "DATA_accepted": 96,
+        "DATA_refused": 90,
+        "catalog_parser_calls": 1,
+        "successful_GAME_queries": 0,
+        "original_numeric_equivalence_claim": false,
+        "full_GAME_tick_claim": false,
+        "production_speed_claim": false
+      },
+      "native_child_metrics": {
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.27286299993284047,
+        "user_cpu_seconds": 0.0625,
+        "kernel_cpu_seconds": 0.09375,
+        "cpu_seconds": 0.15625,
+        "peak_working_set_bytes": 27598848,
+        "peak_pagefile_bytes": 302809088
+      },
+      "private_inputs": [
+        {
+          "key": "animtrees/generic_human.atr",
+          "private_file": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\private-originals\\generic_human.atr",
+            "bytes": 82787,
+            "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c"
+          },
+          "readonly_observed": true
+        },
+        {
+          "key": "xanim/stand_shoot_jump_left",
+          "private_file": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\private-originals\\stand_shoot_jump_left",
+            "bytes": 3873,
+            "sha256": "1400d9c242fb44d98f415c3de00ff5071948328dc6dc18b4b6ceda389362d257"
+          },
+          "readonly_observed": true
+        },
+        {
+          "key": "xanim/stand_shoot_jump_right",
+          "private_file": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\private-originals\\stand_shoot_jump_right",
+            "bytes": 3860,
+            "sha256": "ed206b58273f254c399af79211d0288f43ea2a42d01fb9fe4cc56be06b150eb6"
+          },
+          "readonly_observed": true
+        },
+        {
+          "key": "xanim/stand_shoot_walk_left",
+          "private_file": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\private-originals\\stand_shoot_walk_left",
+            "bytes": 2652,
+            "sha256": "d6368976d947cbdaa0ba99e4a3d3870b89eb073c6e663738ecb40ad528bad3af"
+          },
+          "readonly_observed": true
+        },
+        {
+          "key": "xanim/stand_shoot_walk_right",
+          "private_file": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\private-originals\\stand_shoot_walk_right",
+            "bytes": 2787,
+            "sha256": "a35d2ba771598823094ae6e6e921da4f5c088de81a6c0bf903980fadf31f2339"
+          },
+          "readonly_observed": true
+        },
+        {
+          "key": "xanim/stand_shoot_run_left",
+          "private_file": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\private-originals\\stand_shoot_run_left",
+            "bytes": 2804,
+            "sha256": "d21ddbc342dbf40d6dc9d76ed2b01bc120ef3df88026513ae45c58c6e0f8eb33"
+          },
+          "readonly_observed": true
+        },
+        {
+          "key": "xanim/stand_shoot_run_right",
+          "private_file": {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\private-originals\\stand_shoot_run_right",
+            "bytes": 3638,
+            "sha256": "56d328e053269e6d9fbf3cccadaf472bfb616ebf23729a2331c80dd5366034c5"
+          },
+          "readonly_observed": true
+        }
+      ],
+      "native_stdout_pin": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\native.stdout.log",
+        "bytes": 26356,
+        "sha256": "676f03de5030ec756d36811e2ad8d0269e43713bf5efb23b83951de3837b2ad0"
+      },
+      "native_stderr_pin": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0066\\asan\\native.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "comparisons": {
+    "plain_asan_case_metadata_and_vector_digests_identical": true,
+    "compared_case_rows": 72,
+    "normalized_source_equal": true,
+    "removed_source_fields_only": [
+      "build_id",
+      "configuration"
+    ],
+    "result_equal": true,
+    "canonical_case_metadata_sha256": "79f8bb3f85579407ed6ec1a30bffc7cd35e6b555c419b4cfc66843853d7f92b7",
+    "performance_comparison": false
+  },
+  "leaf_metadata_and_groups": [
+    {
+      "leaf": "stand_shoot_jump_left",
+      "metadata": {
+        "ordinal": 223,
+        "parent": 75,
+        "declaration_flags": 0,
+        "source_offset": 7906,
+        "root_flags": 2,
+        "frames": 36,
+        "serialized_frames": 36,
+        "fps": 30,
+        "rotation_keys": 0,
+        "translation_keys": 32,
+        "notes": 0
+      },
+      "groups": [
+        {
+          "group": 0,
+          "name": "catalog_unique_leaf",
+          "DATA_accepted": 0,
+          "DATA_refused": 0,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 1,
+          "name": "owned_double_decode",
+          "DATA_accepted": 0,
+          "DATA_refused": 0,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 2,
+          "name": "argc1_defaults",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "c486daf2"
+        },
+        {
+          "group": 3,
+          "name": "argc1_ignored_nonfinite",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "c486daf2"
+        },
+        {
+          "group": 4,
+          "name": "argc2_defaults",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "20770da7"
+        },
+        {
+          "group": 5,
+          "name": "argc2_ignored_end",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "20770da7"
+        },
+        {
+          "group": 6,
+          "name": "equal_phase_zero",
+          "DATA_accepted": 3,
+          "DATA_refused": 0,
+          "vector_digest": "17e22395"
+        },
+        {
+          "group": 7,
+          "name": "forward_finite_repeat",
+          "DATA_accepted": 3,
+          "DATA_refused": 0,
+          "vector_digest": "1ba1a1b5"
+        },
+        {
+          "group": 8,
+          "name": "reverse_finite_repeat",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "4ae44035"
+        },
+        {
+          "group": 9,
+          "name": "invalid_consumed_phase_atomic",
+          "DATA_accepted": 0,
+          "DATA_refused": 10,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 10,
+          "name": "invalid_call_atomic",
+          "DATA_accepted": 0,
+          "DATA_refused": 5,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 11,
+          "name": "decoder_exact_end",
+          "DATA_accepted": 0,
+          "DATA_refused": 0,
+          "vector_digest": "811c9dc5"
+        }
+      ]
+    },
+    {
+      "leaf": "stand_shoot_jump_right",
+      "metadata": {
+        "ordinal": 224,
+        "parent": 75,
+        "declaration_flags": 0,
+        "source_offset": 7932,
+        "root_flags": 2,
+        "frames": 30,
+        "serialized_frames": 30,
+        "fps": 30,
+        "rotation_keys": 0,
+        "translation_keys": 28,
+        "notes": 0
+      },
+      "groups": [
+        {
+          "group": 0,
+          "name": "catalog_unique_leaf",
+          "DATA_accepted": 0,
+          "DATA_refused": 0,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 1,
+          "name": "owned_double_decode",
+          "DATA_accepted": 0,
+          "DATA_refused": 0,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 2,
+          "name": "argc1_defaults",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "f4647772"
+        },
+        {
+          "group": 3,
+          "name": "argc1_ignored_nonfinite",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "f4647772"
+        },
+        {
+          "group": 4,
+          "name": "argc2_defaults",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "ec3fb46d"
+        },
+        {
+          "group": 5,
+          "name": "argc2_ignored_end",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "ec3fb46d"
+        },
+        {
+          "group": 6,
+          "name": "equal_phase_zero",
+          "DATA_accepted": 3,
+          "DATA_refused": 0,
+          "vector_digest": "17e22395"
+        },
+        {
+          "group": 7,
+          "name": "forward_finite_repeat",
+          "DATA_accepted": 3,
+          "DATA_refused": 0,
+          "vector_digest": "9b378426"
+        },
+        {
+          "group": 8,
+          "name": "reverse_finite_repeat",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "6bf4e5a6"
+        },
+        {
+          "group": 9,
+          "name": "invalid_consumed_phase_atomic",
+          "DATA_accepted": 0,
+          "DATA_refused": 10,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 10,
+          "name": "invalid_call_atomic",
+          "DATA_accepted": 0,
+          "DATA_refused": 5,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 11,
+          "name": "decoder_exact_end",
+          "DATA_accepted": 0,
+          "DATA_refused": 0,
+          "vector_digest": "811c9dc5"
+        }
+      ]
+    },
+    {
+      "leaf": "stand_shoot_walk_left",
+      "metadata": {
+        "ordinal": 198,
+        "parent": 196,
+        "declaration_flags": 0,
+        "source_offset": 7051,
+        "root_flags": 3,
+        "frames": 20,
+        "serialized_frames": 21,
+        "fps": 30,
+        "rotation_keys": 0,
+        "translation_keys": 2,
+        "notes": 0
+      },
+      "groups": [
+        {
+          "group": 0,
+          "name": "catalog_unique_leaf",
+          "DATA_accepted": 0,
+          "DATA_refused": 0,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 1,
+          "name": "owned_double_decode",
+          "DATA_accepted": 0,
+          "DATA_refused": 0,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 2,
+          "name": "argc1_defaults",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "2510b74b"
+        },
+        {
+          "group": 3,
+          "name": "argc1_ignored_nonfinite",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "2510b74b"
+        },
+        {
+          "group": 4,
+          "name": "argc2_defaults",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "bddd8363"
+        },
+        {
+          "group": 5,
+          "name": "argc2_ignored_end",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "bddd8363"
+        },
+        {
+          "group": 6,
+          "name": "equal_phase_zero",
+          "DATA_accepted": 3,
+          "DATA_refused": 0,
+          "vector_digest": "17e22395"
+        },
+        {
+          "group": 7,
+          "name": "forward_finite_repeat",
+          "DATA_accepted": 3,
+          "DATA_refused": 0,
+          "vector_digest": "500cb3cb"
+        },
+        {
+          "group": 8,
+          "name": "reverse_finite_repeat",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "1ce1ba5c"
+        },
+        {
+          "group": 9,
+          "name": "invalid_consumed_phase_atomic",
+          "DATA_accepted": 0,
+          "DATA_refused": 10,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 10,
+          "name": "invalid_call_atomic",
+          "DATA_accepted": 0,
+          "DATA_refused": 5,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 11,
+          "name": "decoder_exact_end",
+          "DATA_accepted": 0,
+          "DATA_refused": 0,
+          "vector_digest": "811c9dc5"
+        }
+      ]
+    },
+    {
+      "leaf": "stand_shoot_walk_right",
+      "metadata": {
+        "ordinal": 199,
+        "parent": 196,
+        "declaration_flags": 0,
+        "source_offset": 7079,
+        "root_flags": 3,
+        "frames": 22,
+        "serialized_frames": 23,
+        "fps": 30,
+        "rotation_keys": 0,
+        "translation_keys": 2,
+        "notes": 0
+      },
+      "groups": [
+        {
+          "group": 0,
+          "name": "catalog_unique_leaf",
+          "DATA_accepted": 0,
+          "DATA_refused": 0,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 1,
+          "name": "owned_double_decode",
+          "DATA_accepted": 0,
+          "DATA_refused": 0,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 2,
+          "name": "argc1_defaults",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "e4eb8b3f"
+        },
+        {
+          "group": 3,
+          "name": "argc1_ignored_nonfinite",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "e4eb8b3f"
+        },
+        {
+          "group": 4,
+          "name": "argc2_defaults",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "4f276021"
+        },
+        {
+          "group": 5,
+          "name": "argc2_ignored_end",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "4f276021"
+        },
+        {
+          "group": 6,
+          "name": "equal_phase_zero",
+          "DATA_accepted": 3,
+          "DATA_refused": 0,
+          "vector_digest": "17e22395"
+        },
+        {
+          "group": 7,
+          "name": "forward_finite_repeat",
+          "DATA_accepted": 3,
+          "DATA_refused": 0,
+          "vector_digest": "ec076602"
+        },
+        {
+          "group": 8,
+          "name": "reverse_finite_repeat",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "649a7db3"
+        },
+        {
+          "group": 9,
+          "name": "invalid_consumed_phase_atomic",
+          "DATA_accepted": 0,
+          "DATA_refused": 10,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 10,
+          "name": "invalid_call_atomic",
+          "DATA_accepted": 0,
+          "DATA_refused": 5,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 11,
+          "name": "decoder_exact_end",
+          "DATA_accepted": 0,
+          "DATA_refused": 0,
+          "vector_digest": "811c9dc5"
+        }
+      ]
+    },
+    {
+      "leaf": "stand_shoot_run_left",
+      "metadata": {
+        "ordinal": 189,
+        "parent": 186,
+        "declaration_flags": 0,
+        "source_offset": 6780,
+        "root_flags": 3,
+        "frames": 18,
+        "serialized_frames": 19,
+        "fps": 30,
+        "rotation_keys": 0,
+        "translation_keys": 2,
+        "notes": 0
+      },
+      "groups": [
+        {
+          "group": 0,
+          "name": "catalog_unique_leaf",
+          "DATA_accepted": 0,
+          "DATA_refused": 0,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 1,
+          "name": "owned_double_decode",
+          "DATA_accepted": 0,
+          "DATA_refused": 0,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 2,
+          "name": "argc1_defaults",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "5800962a"
+        },
+        {
+          "group": 3,
+          "name": "argc1_ignored_nonfinite",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "5800962a"
+        },
+        {
+          "group": 4,
+          "name": "argc2_defaults",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "657c0496"
+        },
+        {
+          "group": 5,
+          "name": "argc2_ignored_end",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "657c0496"
+        },
+        {
+          "group": 6,
+          "name": "equal_phase_zero",
+          "DATA_accepted": 3,
+          "DATA_refused": 0,
+          "vector_digest": "17e22395"
+        },
+        {
+          "group": 7,
+          "name": "forward_finite_repeat",
+          "DATA_accepted": 3,
+          "DATA_refused": 0,
+          "vector_digest": "2d0499aa"
+        },
+        {
+          "group": 8,
+          "name": "reverse_finite_repeat",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "f6241ee0"
+        },
+        {
+          "group": 9,
+          "name": "invalid_consumed_phase_atomic",
+          "DATA_accepted": 0,
+          "DATA_refused": 10,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 10,
+          "name": "invalid_call_atomic",
+          "DATA_accepted": 0,
+          "DATA_refused": 5,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 11,
+          "name": "decoder_exact_end",
+          "DATA_accepted": 0,
+          "DATA_refused": 0,
+          "vector_digest": "811c9dc5"
+        }
+      ]
+    },
+    {
+      "leaf": "stand_shoot_run_right",
+      "metadata": {
+        "ordinal": 190,
+        "parent": 186,
+        "declaration_flags": 0,
+        "source_offset": 6807,
+        "root_flags": 3,
+        "frames": 19,
+        "serialized_frames": 20,
+        "fps": 30,
+        "rotation_keys": 0,
+        "translation_keys": 3,
+        "notes": 0
+      },
+      "groups": [
+        {
+          "group": 0,
+          "name": "catalog_unique_leaf",
+          "DATA_accepted": 0,
+          "DATA_refused": 0,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 1,
+          "name": "owned_double_decode",
+          "DATA_accepted": 0,
+          "DATA_refused": 0,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 2,
+          "name": "argc1_defaults",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "045cb4aa"
+        },
+        {
+          "group": 3,
+          "name": "argc1_ignored_nonfinite",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "045cb4aa"
+        },
+        {
+          "group": 4,
+          "name": "argc2_defaults",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "5b6cd6c4"
+        },
+        {
+          "group": 5,
+          "name": "argc2_ignored_end",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "5b6cd6c4"
+        },
+        {
+          "group": 6,
+          "name": "equal_phase_zero",
+          "DATA_accepted": 3,
+          "DATA_refused": 0,
+          "vector_digest": "17e22395"
+        },
+        {
+          "group": 7,
+          "name": "forward_finite_repeat",
+          "DATA_accepted": 3,
+          "DATA_refused": 0,
+          "vector_digest": "34e714f5"
+        },
+        {
+          "group": 8,
+          "name": "reverse_finite_repeat",
+          "DATA_accepted": 2,
+          "DATA_refused": 0,
+          "vector_digest": "5e52cba4"
+        },
+        {
+          "group": 9,
+          "name": "invalid_consumed_phase_atomic",
+          "DATA_accepted": 0,
+          "DATA_refused": 10,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 10,
+          "name": "invalid_call_atomic",
+          "DATA_accepted": 0,
+          "DATA_refused": 5,
+          "vector_digest": "811c9dc5"
+        },
+        {
+          "group": 11,
+          "name": "decoder_exact_end",
+          "DATA_accepted": 0,
+          "DATA_refused": 0,
+          "vector_digest": "811c9dc5"
+        }
+      ]
+    }
+  ],
+  "original_integrity": {
+    "archive_count": 16,
+    "both_configurations_before_after_equal": true,
+    "post_run_current_archive_hashes_match": true,
+    "all_fourteen_private_inputs_current_hashes_and_readonly_verified": true,
+    "original_GSC_read": false,
+    "original_payloads_published": false
+  },
+  "resource_identities": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0066\\exposedcombat-resource-identities.json",
+    "bytes": 14711,
+    "sha256": "b44f2ac753c8b5f48bb0beaddeaa74189670d073e4ae14965f0f3d9c454f475d"
+  },
+  "case_plan": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0066\\resource-case-plan.json",
+    "bytes": 6204,
+    "sha256": "01fe40a2095675b1bbb69f47a7cb05b284ea6b9994ec8304537de92c2292f281"
+  },
+  "source_flow_reference": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0065\\conditional-source-check.json",
+    "bytes": 3487,
+    "sha256": "e40f3876fe06dc9bdf0ebacfdc14c19dc701c4d1588956a4ea467a1725be0f91"
+  },
+  "scope": [
+    "No production source edit or production ENGINE/GAME binary execution",
+    "Only unchanged public production catalog/root decoder/MoveDelta DATA functions execute inside the standalone component",
+    "Whole GSC TUs are compiled/linked; VM and Session do not execute",
+    "No successful GAME provider query, world/Actor authority, native owner/clock fence or native init dominance acceptance",
+    "No new dynamic/global/cache closure; conditional initialized source-domain proof remains separate",
+    "No independent original numeric equivalence, full GAME tick, campaign, client/renderer or performance acceptance"
+  ],
+  "production_binary_execution_claim": false,
+  "VM_execution_claim": false,
+  "Session_execution_claim": false,
+  "GAME_execution_claim": false,
+  "successful_GAME_queries": 0,
+  "performance_comparison": false,
+  "production_speed_claim": false,
+  "metrics_scope": "One native component child per configuration; diagnostic single runs, not A/B, speedup or GAME cost",
+  "failed_attempts_in_inspected_reports": 0
+}
