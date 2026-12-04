@@ -1,0 +1,258 @@
+diff --git a/src/game/cod1_gsc/gsc_declaration_namespace.h b/src/game/cod1_gsc/gsc_declaration_namespace.h
+index 3e06df3..ca5f62e 100644
+--- a/src/game/cod1_gsc/gsc_declaration_namespace.h
++++ b/src/game/cod1_gsc/gsc_declaration_namespace.h
+@@ -11,4 +11,27 @@
+  * catalogs; reload creates a fresh Runtime namespace identity. */
+ int gsc_session_select_declaration_namespace(GscSession *,
+     const GscSessionMapAnimationSelection *,char *,size_t);
++/* Additive automatic intake for the existing whole-retained-graph profile.
++ * Canonical declarations are collected after link, without reparsing sources.
++ * One to eight distinct declarations are required; function-admission/turret
++ * profiles remain separate. This does not grant Actor or query authority.
++ * read receives a canonical tree name, not a path. Every nonzero read result
++ * owns exactly one release, even malformed/retired output; only result1 is
++ * accepted. Buffers are copied before release. The provider/certificate owner
++ * must outlive the Session. Reload reacquires catalogs for the new graph. */
++typedef struct {
++    void *user;
++    GscSessionRead read;
++    GscSessionRelease release;
++    GscMapExecutionCertificate certificate;
++} GscDeclarationNamespaceProvider;
++int gsc_session_select_required_declarations(GscSession *,
++    const GscDeclarationNamespaceProvider *,char *,size_t);
++/* Private Program half, consumed by Session's synchronous prepare protocol.
++ * Capture precedes parsing; collection/publication require successful link.
++ * Pending capture cannot construct a Runtime. No catalogs or native IDs are
++ * created by these metadata operations. */
++int gsc_program_capture_required_declarations(GscProgram *);
++int gsc_program_required_declarations(const GscProgram *,GscMapAnimationNames *);
++int gsc_program_publish_required_declarations(GscProgram *,const GscMapAnimationNames *);
+ #endif
+diff --git a/src/game/cod1_gsc/gsc_fixture.c b/src/game/cod1_gsc/gsc_fixture.c
+index 040854b..8e974ae 100644
+--- a/src/game/cod1_gsc/gsc_fixture.c
++++ b/src/game/cod1_gsc/gsc_fixture.c
+@@ -1,4 +1,5 @@
+ #include "gsc_fixture.h"
++#include "gsc_declaration_namespace.h"
+ #include "gsc_float32_randomfloat.h"
+ #include "gsc_native_imports.h"
+ #include "stance-profile.h"
+@@ -147,7 +148,7 @@ typedef struct { int scope, module, line, col, code_start, code_end,
+  * tables. These IR tables grow only as source is successfully compiled; the
+  * caps above are explicit refusal boundaries, not preallocated storage. */
+ #include "gsc_vm_r243_staged_types.h"
+-struct GscProgram { int r243s_requested;R243SProgramDescriptor r243s_descriptor; Expr *expr; int expr_count, expr_capacity;
++struct GscProgram { int automatic_declarations_pending; int r243s_requested;R243SProgramDescriptor r243s_descriptor; Expr *expr; int expr_count, expr_capacity;
+                     Instr *code; int code_count, code_capacity;
+                     ForNode *loops; int loop_count, loop_capacity;
+                     WhileNode *whiles; int while_count, while_capacity;
+diff --git a/src/game/cod1_gsc/gsc_session.c b/src/game/cod1_gsc/gsc_session.c
+index 77ca547..c737a27 100644
+--- a/src/game/cod1_gsc/gsc_session.c
++++ b/src/game/cod1_gsc/gsc_session.c
+@@ -161,6 +161,7 @@ struct GscSession { int actor_graph_query,actor_graph_check_busy;GscEntityRef ac
+     GscAnimationCatalog *animation_namespace_catalogs[GSC_MAP_ANIMATION_CATALOGS];GscMapAnimationNames map_animation_names;
+     GscMapExecutionCertificate animation_namespace_map;
+     int animation_namespace_enabled,animation_namespace_map_busy,declaration_namespace_enabled;
++    GscDeclarationNamespaceProvider required_declaration_provider;int required_declarations_enabled;
+     GscStartOriginHost namespace_start_origin_host;
+     uint32_t namespace_start_origin_ordinals[2];
+     int namespace_start_origin_enabled,map_start_pose_enabled;
+@@ -1837,6 +1838,8 @@ int gsc_session_prepare_program(GscSession *s, const char *path, int ready,
+     if(s->script_roots_enabled&&!session_script_roots_build(s,why,sizeof(why)))return session_failed(s,why,err,cap);
+     if(s->actor_program_enabled&&!session_actor_cache_build(s,why,sizeof(why)))
+         return session_failed(s,why,err,cap);
++    if(s->required_declarations_enabled&&!session_resolve_required_declarations(s,why,sizeof(why)))
++        return session_failed(s,why[0]?why:"required declaration intake failed",err,cap);
+     /* Own only the fully linked program. No runtime, tasks, hooks or Actor
+      * constructor exists here. The selected owners are rechecked on both sides
+      * of the public boundary; no synchronous execution certificate is kept. */
+diff --git a/src/game/cod1_gsc/gsc_session_animation_namespace.inc b/src/game/cod1_gsc/gsc_session_animation_namespace.inc
+index 7be9535..44d3c8a 100644
+--- a/src/game/cod1_gsc/gsc_session_animation_namespace.inc
++++ b/src/game/cod1_gsc/gsc_session_animation_namespace.inc
+@@ -34,6 +34,9 @@ static int session_animation_namespace_map_current(GscSession *s) {
+     int n;
+     if(!s)return 0;
+     if(!s->animation_namespace_enabled)return 1;
++    if(s->required_declarations_enabled&&!s->map_animation_names.count)
++        return !s->runtime&&s->view.state==GSC_SESSION_EMPTY&&
++            session_animation_namespace_certificate(s,&s->animation_namespace_map);
+     for(n=0;n<(s->map_animation_names.count?(int)s->map_animation_names.count:s->training_rigs?4:s->turret_animations_enabled?2:3);n++)if(!s->animation_namespace_catalogs[n])return 0;
+     if(s->turret_program_enabled){
+         if(!session_turret_program_current(s))return 0;
+@@ -56,6 +59,7 @@ static void session_animation_namespace_destroy(GscSession *s) {
+     }
+     memset(&s->animation_namespace_map,0,sizeof(s->animation_namespace_map));
+     s->animation_namespace_enabled=s->declaration_namespace_enabled=0;memset(&s->map_animation_names,0,sizeof(s->map_animation_names));
++    s->required_declarations_enabled=0;memset(&s->required_declaration_provider,0,sizeof(s->required_declaration_provider));
+     for(n=0;n<4;n++){GSC_SESSION_FREE(s->turret_program_bytes[n]);s->turret_program_bytes[n]=NULL;s->turret_program_sizes[n]=0;}
+     s->training_rigs=0;memset(&s->training_rig_map,0,sizeof(s->training_rig_map));
+     s->turret_program_enabled=0;
+@@ -197,3 +201,83 @@ int gsc_session_select_map_animation_namespace(GscSession*s,const GscSessionMapA
+ int gsc_session_select_declaration_namespace(GscSession*s,const GscSessionMapAnimationSelection*input,char*error,size_t cap){
+  return session_select_copied_animation_namespace(s,input,error,cap,1);
+ }
++int gsc_session_select_required_declarations(GscSession*s,const GscDeclarationNamespaceProvider*input,char*error,size_t cap){
++ GscDeclarationNamespaceProvider copy;
++ if(!s||!input||(cap&&!error)||session_animation_namespace_private(s,input,sizeof(*input))||
++    session_animation_namespace_private(s,error,cap)||session_animation_namespace_overlap(input,sizeof(*input),error,cap))return 0;
++ copy=*input;
++ if(!copy.read||!copy.release||!copy.certificate.receipt||!copy.certificate.current)return 0;
++ if(!session_enter(s,error,cap))return 0;
++ if(!s->host.enabled||!s->dynamic_randomfloat_enabled||s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||
++    s->animation_namespace_enabled||s->root_map_enabled||s->start_origin_enabled||s->turret_animations_enabled||
++    s->training_rigs||s->function_admission_selected)
++  return session_leave_rejected(s,"required declarations need idle independent whole-graph namespace",error,cap);
++ if(!session_animation_namespace_certificate(s,&copy.certificate)||memcmp(input,&copy,sizeof(copy)))
++  return session_leave_rejected(s,"required declaration provider retired or changed",error,cap);
++ s->required_declaration_provider=copy;s->required_declarations_enabled=1;
++ s->animation_namespace_map=copy.certificate;s->animation_namespace_enabled=s->declaration_namespace_enabled=1;
++ s->busy=0;return 1;
++}
++static int required_declaration_scope(const GscSession*s,const GscDeclarationNamespaceProvider*p,
++                                    const GscProgram*g,uint64_t id,int state,int now){
++ return s&&s->busy&&!s->abort_requested&&!s->view.error[0]&&s->required_declarations_enabled&&
++  s->animation_namespace_enabled&&s->declaration_namespace_enabled&&!s->root_map_enabled&&
++  !s->runtime&&s->program==g&&s->view.session_id==id&&s->view.state==state&&s->view.logical_ms==now&&
++  !s->turret_animations_enabled&&!s->training_rigs&&!s->function_admission_selected&&
++  !memcmp(&s->required_declaration_provider,p,sizeof(*p))&&
++  s->animation_namespace_map.receipt==p->certificate.receipt&&s->animation_namespace_map.current==p->certificate.current;
++}
++static int required_declaration_current(GscSession*s,const GscDeclarationNamespaceProvider*p,
++                                      const GscProgram*g,uint64_t id,int state,int now){
++ return required_declaration_scope(s,p,g,id,state,now)&&
++  session_animation_namespace_certificate(s,&s->animation_namespace_map)&&
++  required_declaration_scope(s,p,g,id,state,now);
++}
++static int session_resolve_required_declarations(GscSession*s,char*error,size_t cap){
++ GscMapAnimationNames names,sealed;
++ GscAnimationCatalog*catalogs[GSC_MAP_ANIMATION_CATALOGS]={0};
++ GscDeclarationNamespaceProvider provider=s->required_declaration_provider;
++ GscProgram*program=s->program;uint64_t id=s->view.session_id;
++ int state=s->view.state,now=s->view.logical_ms,ok=0;unsigned i;
++ char why[GSC_SESSION_ERROR_CAP]={0};void*copy=NULL;
++ if(!gsc_program_required_declarations(program,&names)){
++  session_message(error,cap,"required graph needs 1..8 canonical whole-graph declarations");return 0;
++ }
++ sealed=names;
++ for(i=0;i<names.count;i++){
++  GscSessionSource source;int read_ok;size_t bytes=0;
++  if(!required_declaration_current(s,&provider,program,id,state,now))goto retired;
++  memset(&source,0,sizeof(source));why[0]=0;
++  read_ok=provider.read(provider.user,names.names[i],&source,why,sizeof(why));why[sizeof(why)-1]=0;
++  if(read_ok){
++   /* A successful read owns a lease even if retirement, invalid output or
++    * allocation failure prevents use. End it through the captured provider. */
++   if(read_ok==1&&required_declaration_scope(s,&provider,program,id,state,now)&&
++      !memcmp(&names,&sealed,sizeof(names))&&source.data&&source.size&&source.size<=131072&&
++      !session_animation_namespace_private(s,source.data,source.size)&&
++      !session_animation_namespace_overlap(source.data,source.size,&names,sizeof(names))){
++    bytes=source.size;copy=GSC_SESSION_MALLOC(bytes);
++    if(copy)memcpy(copy,source.data,bytes);
++   }
++   provider.release(provider.user,&source);
++  }
++  if(!required_declaration_current(s,&provider,program,id,state,now)||memcmp(&names,&sealed,sizeof(names)))goto retired;
++  if(read_ok!=1||!copy){session_message(error,cap,why[0]?why:"required catalog read/copy refused");goto done;}
++  catalogs[i]=gsc_animation_catalog_parse(names.names[i],copy,bytes,why,sizeof(why));
++  GSC_SESSION_FREE(copy);copy=NULL;
++  if(!catalogs[i]||!gsc_animation_catalog_count(catalogs[i])){
++   session_message(error,cap,why[0]?why:"required catalog parse refused");goto done;
++  }
++ }
++ if(!required_declaration_current(s,&provider,program,id,state,now)||
++    !gsc_program_publish_required_declarations(program,&sealed))goto retired;
++ /* The previous Runtime/Program were retired before graph acquisition. No
++  * callbacks occur between metadata finalization and the owned catalog swap. */
++ for(i=0;i<GSC_MAP_ANIMATION_CATALOGS;i++){
++  gsc_animation_catalog_free(s->animation_namespace_catalogs[i]);
++  s->animation_namespace_catalogs[i]=catalogs[i];catalogs[i]=NULL;
++ }
++ s->map_animation_names=sealed;ok=1;goto done;
++retired:session_message(error,cap,"required declaration owner or operation retired");
++done:GSC_SESSION_FREE(copy);for(i=0;i<GSC_MAP_ANIMATION_CATALOGS;i++)gsc_animation_catalog_free(catalogs[i]);return ok;
++}
+diff --git a/src/game/cod1_gsc/gsc_session_modules.inc b/src/game/cod1_gsc/gsc_session_modules.inc
+index d59497d..2d91c05 100644
+--- a/src/game/cod1_gsc/gsc_session_modules.inc
++++ b/src/game/cod1_gsc/gsc_session_modules.inc
+@@ -88,7 +88,7 @@ static int session_load_modules_with_storage(GscSession *s,char (*storage)[GSC_S
+     }
+     if(s->animation_namespace_enabled&&
+        (!gsc_program_select_anim_data(s->program)||
+-        !(s->map_animation_names.count?gsc_program_select_map_animation_namespace(s->program,&s->map_animation_names):s->turret_animations_enabled?gsc_program_select_r232_turret_animations(s->program):gsc_program_select_animation_namespace(s->program)))) {
++        !(s->required_declarations_enabled?gsc_program_capture_required_declarations(s->program):s->map_animation_names.count?gsc_program_select_map_animation_namespace(s->program,&s->map_animation_names):s->turret_animations_enabled?gsc_program_select_r232_turret_animations(s->program):gsc_program_select_animation_namespace(s->program)))) {
+         session_message(error,cap,"R211 animation namespace program selection failed");return 0;
+     }
+     if(s->training_rigs&&!gsc_program_select_training_rigs(s->program))return 0;
+diff --git a/src/game/cod1_gsc/gsc_vm_anim_owner.inc b/src/game/cod1_gsc/gsc_vm_anim_owner.inc
+index e8da8d8..91fd790 100644
+--- a/src/game/cod1_gsc/gsc_vm_anim_owner.inc
++++ b/src/game/cod1_gsc/gsc_vm_anim_owner.inc
+@@ -26,6 +26,7 @@ static int anim_data_tree_literal_needed(const GscProgram*g,int index,const unsi
+ }
+ static int anim_data_program_ready_checked(const GscProgram *g,const unsigned char*mask,char*error,size_t cap){
+  int n,k;
++ if(g&&g->automatic_declarations_pending){if(error&&cap)snprintf(error,cap,"required declaration catalogs pending");return 0;}
+  if(!g||!g->anim_data_selected||(g->requires_anim_ref_semantics&&!g->animation_refs_selected&&!g->animation_namespace_selected)||(g->requires_animtree_value_semantics&&!g->animation_namespace_selected))return 0;
+  for(n=0;n<g->string_count;++n){
+   const StringLiteral *literal=&g->strings[n];
+diff --git a/src/game/cod1_gsc/gsc_vm_animation_namespace.inc b/src/game/cod1_gsc/gsc_vm_animation_namespace.inc
+index 795f75f..ce48623 100644
+--- a/src/game/cod1_gsc/gsc_vm_animation_namespace.inc
++++ b/src/game/cod1_gsc/gsc_vm_animation_namespace.inc
+@@ -29,6 +29,50 @@ int gsc_program_select_map_animation_namespace(GscProgram*g,const GscMapAnimatio
+  if(!gsc_program_select_animation_namespace(g))return 0;
+  g->map_animation_names=copy;g->native_animation_roots_selected=1;return 1;
+ }
++int gsc_program_capture_required_declarations(GscProgram*g){
++ if(!g||g->automatic_declarations_pending||g->map_animation_names.count||
++    g->function_admission_selected||g->turret_animations_selected||g->training_rigs_selected||
++    g->native_animation_roots_selected||!gsc_program_select_animation_namespace(g))return 0;
++ g->native_animation_roots_selected=1;g->automatic_declarations_pending=1;return 1;
++}
++static int required_declaration_output_private(const GscProgram*g,const void*p){
++ uintptr_t a=(uintptr_t)p,b;size_t bytes=sizeof(GscMapAnimationNames),n;
++ if(!g||!p)return 1;
++#define REQUIRED_OVERLAP(ptr,count) do {b=(uintptr_t)(ptr);n=(count);if((ptr)&&n&&(a<=b?b-a<bytes:a-b<n))return 1;}while(0)
++ REQUIRED_OVERLAP(g,sizeof(*g));
++ REQUIRED_OVERLAP(g->strings,(size_t)g->string_capacity*sizeof(*g->strings));
++ REQUIRED_OVERLAP(g->expr,(size_t)g->expr_capacity*sizeof(*g->expr));
++ REQUIRED_OVERLAP(g->code,(size_t)g->code_capacity*sizeof(*g->code));
++#undef REQUIRED_OVERLAP
++ return 0;
++}
++int gsc_program_required_declarations(const GscProgram*g,GscMapAnimationNames*out){
++ GscMapAnimationNames staged;int n;unsigned i,k;
++ if(!g||!out||g->invalid||!g->linked||!g->automatic_declarations_pending||
++    !g->animation_namespace_selected||g->function_admission_selected||
++    g->turret_animations_selected||g->training_rigs_selected||required_declaration_output_private(g,out))return 0;
++ memset(&staged,0,sizeof(staged));
++ /* The supported profile binds the whole retained graph. Its readiness gate
++  * requires EVERY declaration, including unused directives/dead branches.
++  * No prelink Func.admission or later Runtime mask is substituted here. */
++ for(n=0;n<g->string_count;n++){
++  const StringLiteral*s=g->strings+n;
++  if(s->owner_kind!=GSC_STRING_OWNER_ANIMTREE)continue;
++  if(!string_literal_decoded(g,s)||!s->decoded[0]||!memchr(s->decoded,0,64))return 0;
++  for(k=0;s->decoded[k];k++)if(!((s->decoded[k]>='a'&&s->decoded[k]<='z')||
++       (s->decoded[k]>='0'&&s->decoded[k]<='9')||s->decoded[k]=='_'))return 0;
++  for(i=0;i<staged.count;i++)if(!strcmp(staged.names[i],s->decoded))break;
++  if(i<staged.count)continue;
++  if(staged.count==GSC_MAP_ANIMATION_CATALOGS)return 0;
++  memcpy(staged.names[staged.count++],s->decoded,(size_t)k+1);
++ }
++ if(!staged.count)return 0;*out=staged;return 1;
++}
++int gsc_program_publish_required_declarations(GscProgram*g,const GscMapAnimationNames*input){
++ GscMapAnimationNames expected;
++ if(!input||!gsc_program_required_declarations(g,&expected)||memcmp(input,&expected,sizeof(expected)))return 0;
++ g->map_animation_names=expected;g->automatic_declarations_pending=0;return 1;
++}
+ static int animation_namespace_scope(const GscRuntime *r){
+     const AnimationNamespace *space;
+     if(!r||!r->animation_namespace_enabled||!r->program||r->program!=r->animation_namespace.program||!r->program->animation_namespace_selected||

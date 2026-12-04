@@ -161,6 +161,7 @@ struct GscSession { int actor_graph_query,actor_graph_check_busy;GscEntityRef ac
     GscAnimationCatalog *animation_namespace_catalogs[GSC_MAP_ANIMATION_CATALOGS];GscMapAnimationNames map_animation_names;
     GscMapExecutionCertificate animation_namespace_map;
     int animation_namespace_enabled,animation_namespace_map_busy,declaration_namespace_enabled;
+    GscDeclarationNamespaceProvider required_declaration_provider;int required_declarations_enabled;
     GscStartOriginHost namespace_start_origin_host;
     uint32_t namespace_start_origin_ordinals[2];
     int namespace_start_origin_enabled,map_start_pose_enabled;
@@ -1837,6 +1838,8 @@ int gsc_session_prepare_program(GscSession *s, const char *path, int ready,
     if(s->script_roots_enabled&&!session_script_roots_build(s,why,sizeof(why)))return session_failed(s,why,err,cap);
     if(s->actor_program_enabled&&!session_actor_cache_build(s,why,sizeof(why)))
         return session_failed(s,why,err,cap);
+    if(s->required_declarations_enabled&&!session_resolve_required_declarations(s,why,sizeof(why)))
+        return session_failed(s,why[0]?why:"required declaration intake failed",err,cap);
     /* Own only the fully linked program. No runtime, tasks, hooks or Actor
      * constructor exists here. The selected owners are rechecked on both sides
      * of the public boundary; no synchronous execution certificate is kept. */

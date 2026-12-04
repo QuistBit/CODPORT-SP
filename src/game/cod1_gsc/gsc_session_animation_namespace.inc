@@ -34,6 +34,9 @@ static int session_animation_namespace_map_current(GscSession *s) {
     int n;
     if(!s)return 0;
     if(!s->animation_namespace_enabled)return 1;
+    if(s->required_declarations_enabled&&!s->map_animation_names.count)
+        return !s->runtime&&s->view.state==GSC_SESSION_EMPTY&&
+            session_animation_namespace_certificate(s,&s->animation_namespace_map);
     for(n=0;n<(s->map_animation_names.count?(int)s->map_animation_names.count:s->training_rigs?4:s->turret_animations_enabled?2:3);n++)if(!s->animation_namespace_catalogs[n])return 0;
     if(s->turret_program_enabled){
         if(!session_turret_program_current(s))return 0;
@@ -56,6 +59,7 @@ static void session_animation_namespace_destroy(GscSession *s) {
     }
     memset(&s->animation_namespace_map,0,sizeof(s->animation_namespace_map));
     s->animation_namespace_enabled=s->declaration_namespace_enabled=0;memset(&s->map_animation_names,0,sizeof(s->map_animation_names));
+    s->required_declarations_enabled=0;memset(&s->required_declaration_provider,0,sizeof(s->required_declaration_provider));
     for(n=0;n<4;n++){GSC_SESSION_FREE(s->turret_program_bytes[n]);s->turret_program_bytes[n]=NULL;s->turret_program_sizes[n]=0;}
     s->training_rigs=0;memset(&s->training_rig_map,0,sizeof(s->training_rig_map));
     s->turret_program_enabled=0;
@@ -196,4 +200,84 @@ int gsc_session_select_map_animation_namespace(GscSession*s,const GscSessionMapA
 }
 int gsc_session_select_declaration_namespace(GscSession*s,const GscSessionMapAnimationSelection*input,char*error,size_t cap){
  return session_select_copied_animation_namespace(s,input,error,cap,1);
+}
+int gsc_session_select_required_declarations(GscSession*s,const GscDeclarationNamespaceProvider*input,char*error,size_t cap){
+ GscDeclarationNamespaceProvider copy;
+ if(!s||!input||(cap&&!error)||session_animation_namespace_private(s,input,sizeof(*input))||
+    session_animation_namespace_private(s,error,cap)||session_animation_namespace_overlap(input,sizeof(*input),error,cap))return 0;
+ copy=*input;
+ if(!copy.read||!copy.release||!copy.certificate.receipt||!copy.certificate.current)return 0;
+ if(!session_enter(s,error,cap))return 0;
+ if(!s->host.enabled||!s->dynamic_randomfloat_enabled||s->view.state!=GSC_SESSION_EMPTY||s->program||s->runtime||
+    s->animation_namespace_enabled||s->root_map_enabled||s->start_origin_enabled||s->turret_animations_enabled||
+    s->training_rigs||s->function_admission_selected)
+  return session_leave_rejected(s,"required declarations need idle independent whole-graph namespace",error,cap);
+ if(!session_animation_namespace_certificate(s,&copy.certificate)||memcmp(input,&copy,sizeof(copy)))
+  return session_leave_rejected(s,"required declaration provider retired or changed",error,cap);
+ s->required_declaration_provider=copy;s->required_declarations_enabled=1;
+ s->animation_namespace_map=copy.certificate;s->animation_namespace_enabled=s->declaration_namespace_enabled=1;
+ s->busy=0;return 1;
+}
+static int required_declaration_scope(const GscSession*s,const GscDeclarationNamespaceProvider*p,
+                                    const GscProgram*g,uint64_t id,int state,int now){
+ return s&&s->busy&&!s->abort_requested&&!s->view.error[0]&&s->required_declarations_enabled&&
+  s->animation_namespace_enabled&&s->declaration_namespace_enabled&&!s->root_map_enabled&&
+  !s->runtime&&s->program==g&&s->view.session_id==id&&s->view.state==state&&s->view.logical_ms==now&&
+  !s->turret_animations_enabled&&!s->training_rigs&&!s->function_admission_selected&&
+  !memcmp(&s->required_declaration_provider,p,sizeof(*p))&&
+  s->animation_namespace_map.receipt==p->certificate.receipt&&s->animation_namespace_map.current==p->certificate.current;
+}
+static int required_declaration_current(GscSession*s,const GscDeclarationNamespaceProvider*p,
+                                      const GscProgram*g,uint64_t id,int state,int now){
+ return required_declaration_scope(s,p,g,id,state,now)&&
+  session_animation_namespace_certificate(s,&s->animation_namespace_map)&&
+  required_declaration_scope(s,p,g,id,state,now);
+}
+static int session_resolve_required_declarations(GscSession*s,char*error,size_t cap){
+ GscMapAnimationNames names,sealed;
+ GscAnimationCatalog*catalogs[GSC_MAP_ANIMATION_CATALOGS]={0};
+ GscDeclarationNamespaceProvider provider=s->required_declaration_provider;
+ GscProgram*program=s->program;uint64_t id=s->view.session_id;
+ int state=s->view.state,now=s->view.logical_ms,ok=0;unsigned i;
+ char why[GSC_SESSION_ERROR_CAP]={0};void*copy=NULL;
+ if(!gsc_program_required_declarations(program,&names)){
+  session_message(error,cap,"required graph needs 1..8 canonical whole-graph declarations");return 0;
+ }
+ sealed=names;
+ for(i=0;i<names.count;i++){
+  GscSessionSource source;int read_ok;size_t bytes=0;
+  if(!required_declaration_current(s,&provider,program,id,state,now))goto retired;
+  memset(&source,0,sizeof(source));why[0]=0;
+  read_ok=provider.read(provider.user,names.names[i],&source,why,sizeof(why));why[sizeof(why)-1]=0;
+  if(read_ok){
+   /* A successful read owns a lease even if retirement, invalid output or
+    * allocation failure prevents use. End it through the captured provider. */
+   if(read_ok==1&&required_declaration_scope(s,&provider,program,id,state,now)&&
+      !memcmp(&names,&sealed,sizeof(names))&&source.data&&source.size&&source.size<=131072&&
+      !session_animation_namespace_private(s,source.data,source.size)&&
+      !session_animation_namespace_overlap(source.data,source.size,&names,sizeof(names))){
+    bytes=source.size;copy=GSC_SESSION_MALLOC(bytes);
+    if(copy)memcpy(copy,source.data,bytes);
+   }
+   provider.release(provider.user,&source);
+  }
+  if(!required_declaration_current(s,&provider,program,id,state,now)||memcmp(&names,&sealed,sizeof(names)))goto retired;
+  if(read_ok!=1||!copy){session_message(error,cap,why[0]?why:"required catalog read/copy refused");goto done;}
+  catalogs[i]=gsc_animation_catalog_parse(names.names[i],copy,bytes,why,sizeof(why));
+  GSC_SESSION_FREE(copy);copy=NULL;
+  if(!catalogs[i]||!gsc_animation_catalog_count(catalogs[i])){
+   session_message(error,cap,why[0]?why:"required catalog parse refused");goto done;
+  }
+ }
+ if(!required_declaration_current(s,&provider,program,id,state,now)||
+    !gsc_program_publish_required_declarations(program,&sealed))goto retired;
+ /* The previous Runtime/Program were retired before graph acquisition. No
+  * callbacks occur between metadata finalization and the owned catalog swap. */
+ for(i=0;i<GSC_MAP_ANIMATION_CATALOGS;i++){
+  gsc_animation_catalog_free(s->animation_namespace_catalogs[i]);
+  s->animation_namespace_catalogs[i]=catalogs[i];catalogs[i]=NULL;
+ }
+ s->map_animation_names=sealed;ok=1;goto done;
+retired:session_message(error,cap,"required declaration owner or operation retired");
+done:GSC_SESSION_FREE(copy);for(i=0;i<GSC_MAP_ANIMATION_CATALOGS;i++)gsc_animation_catalog_free(catalogs[i]);return ok;
 }

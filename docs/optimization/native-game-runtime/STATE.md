@@ -2,18 +2,18 @@
 
 **Текущий режим: архитектура P1–P9 и компонентная промежуточная приёмка**
 
-Пользователь изменил регламент после итерации0064. Авторитетная политика — [TESTING_POLICY](TESTING_POLICY.md), счётчик/пакет приёмки — [TESTING_STATE](TESTING_STATE.json). Административная правка политики не считается разработкой; последняя завершённая техническая итерация —0067/E0069. Игровые испытания не обязательны для каждого запуска. Старые game-first/PORT FIRST планы ниже сохраняют историю, но не управляют текущей очередью.
+Пользователь изменил регламент после итерации0064. Авторитетная политика — [TESTING_POLICY](TESTING_POLICY.md), счётчик/пакет приёмки — [TESTING_STATE](TESTING_STATE.json). Административная правка политики не считается разработкой; последняя завершённая техническая итерация —0068/E0070. Игровые испытания не обязательны для каждого запуска. Старые game-first/PORT FIRST планы ниже сохраняют историю, но не управляют текущей очередью.
 
 | Поле | Актуальное состояние |
 |---|---|
 | Ветка / Base | optimization/native-game-runtime / be32540c857f6b099eade25f843065263eb19c6b |
-| Последний принятый коммит до0067 | 952d16e7def019551422bad62e86ae0882c01d46; итоговый опубликованный SHA0067 определяется Git |
-| Следующая задача | NCR-100 / NGR-0117B4D2B3: согласованный capture→acquisition→publication protocol. E0069 ordering audit завершён; нужен real same-Program consumer, сохранение parse/link/runtime scope и epoch/lifetime. Без unused API/late setter |
-| Что переиспользовать | [E0069 ordering и ladder_up](evidence/iteration-0067/README.md), E0043–E0047 explicit1..8 intake/namespace/currentness. Remaining D3 теперь4sites: SetPoseMovement, ladder_down, stairs_down, stairs_up; рассматривать batch, не новый census |
+| Последний принятый коммит до0068 | a470bcc8f6d363a28b1ed7c6b01de5f57449eb53; итоговый SHA0068 определяется Git; production src-tree теперь `9de55ebd944ecd6087e931dac8e3ba4a5518515b` |
+| Следующая задача | Early full Training69 после private core change с pinned candidate GAME; затем NGR-0117B4D2B3B genuine GAME VFS/provider adapter в supported whole-graph profile. API core уже реализован; не повторять ordering audit |
+| Что переиспользовать | [E0070 interface/core/results](evidence/iteration-0068/README.md), existing genuine epoch/currentness/cleanup seal и approved test ENGINE/input. Source0fe — предыдущая база, не текущий GAME source; test client branch не менялась |
 | Приёмка следующего шага | Source-bound результаты и достаточные целевые plain/ASan component cases для реально изменённой границы; UNKNOWN/out-of-range/undefined/error не ослаблять. Игра только для конкретного вопроса, который компоненты не закрывают |
 | Pending game | E0066 corrected stance/jump/R241 остаются TESTING в очереди; не блокируют независимые P1–P9 и не являются обязательным следующим запуском |
-| Полная регрессия | Anchor64; окно70–72, целевая70, либо раньше после существенного architecture change. Last full Training attempt/pass не подтверждены (null), E0065 first3 — только bounded acceptance |
-| Итерация0067 / проверки | Точный namespace phase contract; ladder_up locals→2calls/0→1 qualified. Existing DATA plain24+ASan24 PASS;4owned roots/4EOFrefusal/32accept/30refuse per config, metadata/digests equal. Whole3GSC TUs+main compiled, zeroerrors/same6warnings. Production0fe/ABI/game binaries unchanged; no game/performance grant |
+| Полная регрессия | Major core change68: early target69; нормальное окно70–72 сохранено до actual pass. Full attempt/pass пока null. Базовый game run не принимает ещё не подключённую API ветку |
+| Итерация0068 / проверки | New core in7srcfiles;192 namespace groups (88new+104legacy), plain/ASan PASS;4 GSC suites PASS. ENGINE/GAME/CGAME/UI build PASS, GAME60TUs. Whole GAME not ASan-instrumented;6existing production+1existing test warnings/config. No live game or speed grant |
 | Автоматизация | codport-sp-game ACTIVE, каждые30мин; прежние mutex, branch/no-merge/ownership/secret guards сохранены |
 
 При каждом техническом результате обновлять TESTING_STATE: completed iteration, integration batch, actual full attempts/pass. Не превращать компонентный PASS в full campaign acceptance; не повторять успешные сценарии без технического основания. Блокер отдельной проверки документировать, затем продолжать независимую архитектурную работу.

@@ -88,7 +88,7 @@ static int session_load_modules_with_storage(GscSession *s,char (*storage)[GSC_S
     }
     if(s->animation_namespace_enabled&&
        (!gsc_program_select_anim_data(s->program)||
-        !(s->map_animation_names.count?gsc_program_select_map_animation_namespace(s->program,&s->map_animation_names):s->turret_animations_enabled?gsc_program_select_r232_turret_animations(s->program):gsc_program_select_animation_namespace(s->program)))) {
+        !(s->required_declarations_enabled?gsc_program_capture_required_declarations(s->program):s->map_animation_names.count?gsc_program_select_map_animation_namespace(s->program,&s->map_animation_names):s->turret_animations_enabled?gsc_program_select_r232_turret_animations(s->program):gsc_program_select_animation_namespace(s->program)))) {
         session_message(error,cap,"R211 animation namespace program selection failed");return 0;
     }
     if(s->training_rigs&&!gsc_program_select_training_rigs(s->program))return 0;

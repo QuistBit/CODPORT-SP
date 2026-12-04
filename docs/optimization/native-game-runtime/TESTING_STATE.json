@@ -1,28 +1,74 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 67,
+  "last_completed_development_iteration": 68,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 3,
+    "completed_iterations_since_anchor": 4,
     "next_full_training_window": [
       70,
       72
     ],
     "preferred_iteration": 70,
-    "count_basis": "Completed technical development/research iterations; not administrative policy edits, lock-busy skips or routine polling"
+    "count_basis": "Completed technical development/research iterations; not administrative policy edits, lock-busy skips or routine polling",
+    "early_full_training_due": {
+      "trigger_iteration": 68,
+      "target_iteration": 69,
+      "status": "TODO",
+      "reason": "Coordinated declaration core and private Program/Session layouts changed; ordinary GAME compatibility regression requested before further substantial integration",
+      "production_src_tree": "9de55ebd944ecd6087e931dac8e3ba4a5518515b",
+      "does_not_accept_unconnected_API_branch": true
+    }
   },
   "last_full_training_attempt": null,
   "last_full_training_pass": null,
   "full_training_baseline_status": "UNVERIFIED: no complete Training -> us_intro acceptance recorded",
-  "major_architecture_changes_since_anchor": [],
+  "major_architecture_changes_since_anchor": [
+    {
+      "id": "E0070-required-declarations-core",
+      "iteration": 68,
+      "source_parent": "a470bcc8f6d363a28b1ed7c6b01de5f57449eb53",
+      "production_src_tree": "9de55ebd944ecd6087e931dac8e3ba4a5518515b",
+      "status": "COMPONENT_ACCEPTED_PENDING_GAME",
+      "evidence": "evidence/iteration-0068/README.md",
+      "mechanism": "Same-Program preparse capture -> postlink declaration/provider/catalog publication before Runtime",
+      "component_groups": 192,
+      "additional_regression_suites": [
+        "gsc-compare",
+        "gsc-value",
+        "gsc-storage",
+        "gsc-frame"
+      ],
+      "GAME_provider_activated": false,
+      "shared_client_ABI_changed": false
+    }
+  ],
   "architecture_work_state": {
     "head_before_policy_update": "a8e2d1c21939e59c5fa1afaaf11f677f114bee0d",
-    "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+    "production_src_tree": "9de55ebd944ecd6087e931dac8e3ba4a5518515b",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
-    "integration_batch_changes": [],
+    "integration_batch_changes": [
+      {
+        "id": "E0070-required-declarations-core",
+        "iteration": 68,
+        "source_parent": "a470bcc8f6d363a28b1ed7c6b01de5f57449eb53",
+        "production_src_tree": "9de55ebd944ecd6087e931dac8e3ba4a5518515b",
+        "status": "COMPONENT_ACCEPTED_PENDING_GAME",
+        "evidence": "evidence/iteration-0068/README.md",
+        "mechanism": "Same-Program preparse capture -> postlink declaration/provider/catalog publication before Runtime",
+        "component_groups": 192,
+        "additional_regression_suites": [
+          "gsc-compare",
+          "gsc-value",
+          "gsc-storage",
+          "gsc-frame"
+        ],
+        "GAME_provider_activated": false,
+        "shared_client_ABI_changed": false
+      }
+    ],
     "last_research_result": {
       "iteration": 65,
       "experiment": "E0067",
@@ -32,13 +78,25 @@
       "integration_change_added": false
     },
     "last_component_result": {
-      "iteration": 67,
-      "experiment": "E0069",
-      "source_parent": "952d16e7def019551422bad62e86ae0882c01d46",
-      "evidence": "evidence/iteration-0067/README.md",
-      "production_changed": false,
-      "integration_change_added": false,
-      "scope": "Declaration phase dependency established; two source-local ladder_up sites and two actual catalog/owned decoder/DATA clips plain/ASan qualified, no VM/Session/GAME grant"
+      "id": "E0070-required-declarations-core",
+      "iteration": 68,
+      "source_parent": "a470bcc8f6d363a28b1ed7c6b01de5f57449eb53",
+      "production_src_tree": "9de55ebd944ecd6087e931dac8e3ba4a5518515b",
+      "status": "COMPONENT_ACCEPTED_PENDING_GAME",
+      "evidence": "evidence/iteration-0068/README.md",
+      "mechanism": "Same-Program preparse capture -> postlink declaration/provider/catalog publication before Runtime",
+      "component_groups": 192,
+      "additional_regression_suites": [
+        "gsc-compare",
+        "gsc-value",
+        "gsc-storage",
+        "gsc-frame"
+      ],
+      "GAME_provider_activated": false,
+      "shared_client_ABI_changed": false,
+      "experiment": "E0070",
+      "production_changed": true,
+      "integration_change_added": true
     }
   },
   "pending_game_acceptance": [
@@ -56,6 +114,21 @@
       "automatic_next_iteration_requirement": false,
       "schedule_when": "Needed for a changed player/stance mechanism, corresponding stage acceptance, or scheduled full regression",
       "evidence": "evidence/iteration-0064/README.md"
+    },
+    {
+      "id": "E0070-required-declarations-core",
+      "status": "TESTING",
+      "subsystem": "Server-private declaration core / future genuine GAME VFS provider",
+      "source_parent": "a470bcc8f6d363a28b1ed7c6b01de5f57449eb53",
+      "production_src_tree": "9de55ebd944ecd6087e931dac8e3ba4a5518515b",
+      "candidate_GAME_sha256": "b0fc74e02ff33a5c3a689328957664a35f5934c2e3df7ea51757fd05627a9f3a",
+      "scope": [
+        "Early full Training ordinary-path/private-layout compatibility at69",
+        "Separate genuine GAME provider activation and namespace-positive/retirement acceptance"
+      ],
+      "blocks_independent_P1_to_P9": false,
+      "schedule_when": "Early full baseline69; new branch acceptance only after actual GAME provider integration",
+      "evidence": "evidence/iteration-0068/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -68,16 +141,16 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NCR-100 / NGR-0117B4D2B3",
-    "mechanism": "Coordinated required-tree capture/acquisition/publication protocol",
-    "next_step": "NGR-0117B4D2B3: use E0069 phase evidence without repeating the audit. Define a coordinated metadata-capture -> catalog-acquisition -> publication transition with a real same-Session/Program consumer, respecting namespace-sensitive parse, postlink admissions and the actual profile-specific retained/scoped Runtime binding policy; implement a small server-private reviewable slice only when its authority/lifetime contract is sound. Preserve explicit/legacy namespace selection and all genuine owner/epoch/retirement/reentry guards. Do not add an unused snapshot API or late setter, collect prelink zero admissions, equate direct closure with Runtime requirements, or introduce recompilation as an assumed fix. Independent fallback: batch four remaining saved D3 sites (SetPoseMovement, ladder_down, stairs_down, stairs_up) producer/phase proof; no new census or stand.",
-    "resume_evidence": "evidence/iteration-0067/README.md",
+    "id": "Early Training69 / NCR-100 NGR-0117B4D2B3B",
+    "mechanism": "Regression of new private core, then genuine GAME provider integration",
+    "next_step": "First honor early full Training69 due after the core architecture change: pin candidate GAME b0fc74... with existing approved test engine/input tooling, preserve all source/binary guards, ordinary original GSC/objectives->us_intro. No source0fe-as-current claim. New API is not activated by GAME yet, so baseline cannot accept its branch. Then implement a separate genuine GAME VFS/provider adapter using existing owner/epoch/cleanup seal in a legal supported whole-graph profile. Do not widen function-admission/turret permissions or fake readiness. If actual gameplay blocks, preserve precise partial result without resetting full-pass/cadence and continue independent architecture.",
+    "resume_evidence": "evidence/iteration-0068/README.md",
     "avoid_repeating": [
-      "E0069 precompile namespace / postlink admission / runtime-binding phase audit",
-      "Completed explicit1..8 intake and catalog identity reconstruction",
-      "Corner/exposedcombat/ladder_up producer and DATA coverage without a changed dependency",
-      "Campaign census, P0 menu/RDP/neutral fixture work"
+      "E0069 ordering audit",
+      "Completed core protocol/192 component groups without a changed dependency",
+      "Completed explicit intake/Corner/exposedcombat/ladder_up proof",
+      "New infrastructure without a concrete acceptance blocker"
     ],
-    "verification": "A real production consumer, affected production compile and focused existing namespace/Session/owner refusal tests. No game unless a changed mechanism has an uncovered integration question."
+    "verification": "Early complete Training ordinary-path regression, then targeted genuine provider integration with affected GAME compile and existing owner/currentness components; full campaign remains unverified."
   }
 }

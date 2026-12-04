@@ -29,6 +29,50 @@ int gsc_program_select_map_animation_namespace(GscProgram*g,const GscMapAnimatio
  if(!gsc_program_select_animation_namespace(g))return 0;
  g->map_animation_names=copy;g->native_animation_roots_selected=1;return 1;
 }
+int gsc_program_capture_required_declarations(GscProgram*g){
+ if(!g||g->automatic_declarations_pending||g->map_animation_names.count||
+    g->function_admission_selected||g->turret_animations_selected||g->training_rigs_selected||
+    g->native_animation_roots_selected||!gsc_program_select_animation_namespace(g))return 0;
+ g->native_animation_roots_selected=1;g->automatic_declarations_pending=1;return 1;
+}
+static int required_declaration_output_private(const GscProgram*g,const void*p){
+ uintptr_t a=(uintptr_t)p,b;size_t bytes=sizeof(GscMapAnimationNames),n;
+ if(!g||!p)return 1;
+#define REQUIRED_OVERLAP(ptr,count) do {b=(uintptr_t)(ptr);n=(count);if((ptr)&&n&&(a<=b?b-a<bytes:a-b<n))return 1;}while(0)
+ REQUIRED_OVERLAP(g,sizeof(*g));
+ REQUIRED_OVERLAP(g->strings,(size_t)g->string_capacity*sizeof(*g->strings));
+ REQUIRED_OVERLAP(g->expr,(size_t)g->expr_capacity*sizeof(*g->expr));
+ REQUIRED_OVERLAP(g->code,(size_t)g->code_capacity*sizeof(*g->code));
+#undef REQUIRED_OVERLAP
+ return 0;
+}
+int gsc_program_required_declarations(const GscProgram*g,GscMapAnimationNames*out){
+ GscMapAnimationNames staged;int n;unsigned i,k;
+ if(!g||!out||g->invalid||!g->linked||!g->automatic_declarations_pending||
+    !g->animation_namespace_selected||g->function_admission_selected||
+    g->turret_animations_selected||g->training_rigs_selected||required_declaration_output_private(g,out))return 0;
+ memset(&staged,0,sizeof(staged));
+ /* The supported profile binds the whole retained graph. Its readiness gate
+  * requires EVERY declaration, including unused directives/dead branches.
+  * No prelink Func.admission or later Runtime mask is substituted here. */
+ for(n=0;n<g->string_count;n++){
+  const StringLiteral*s=g->strings+n;
+  if(s->owner_kind!=GSC_STRING_OWNER_ANIMTREE)continue;
+  if(!string_literal_decoded(g,s)||!s->decoded[0]||!memchr(s->decoded,0,64))return 0;
+  for(k=0;s->decoded[k];k++)if(!((s->decoded[k]>='a'&&s->decoded[k]<='z')||
+       (s->decoded[k]>='0'&&s->decoded[k]<='9')||s->decoded[k]=='_'))return 0;
+  for(i=0;i<staged.count;i++)if(!strcmp(staged.names[i],s->decoded))break;
+  if(i<staged.count)continue;
+  if(staged.count==GSC_MAP_ANIMATION_CATALOGS)return 0;
+  memcpy(staged.names[staged.count++],s->decoded,(size_t)k+1);
+ }
+ if(!staged.count)return 0;*out=staged;return 1;
+}
+int gsc_program_publish_required_declarations(GscProgram*g,const GscMapAnimationNames*input){
+ GscMapAnimationNames expected;
+ if(!input||!gsc_program_required_declarations(g,&expected)||memcmp(input,&expected,sizeof(expected)))return 0;
+ g->map_animation_names=expected;g->automatic_declarations_pending=0;return 1;
+}
 static int animation_namespace_scope(const GscRuntime *r){
     const AnimationNamespace *space;
     if(!r||!r->animation_namespace_enabled||!r->program||r->program!=r->animation_namespace.program||!r->program->animation_namespace_selected||

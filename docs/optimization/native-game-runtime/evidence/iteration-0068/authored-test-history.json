@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "experiment": "E0070",
+  "v1": {
+    "v1_main_sha256": "6c64dd345aefb2c8ad465eddde3449baddcc801a007466336b32d8114d039f02",
+    "failure": "Direct pending guard test used lower names constructor against a dynamic-randomfloat-linked Program; it refused before the intended guard. First18 legacy groups passed.",
+    "correction": "Use the matching actual public dynamic-randomfloat constructor; exact pending error assertion retained. Production source unchanged.",
+    "source_archived": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0068\\failed-fixture-v1\\gsc_required_declarations_test.c",
+    "failed_builds": [
+      "automatic-plain",
+      "automatic-asan"
+    ]
+  },
+  "v2_to_v3": {
+    "v2_main_sha256": "43276d25ac64991c0bb015698c8997e81e9d26766c4c1df9f090822e7b0f9707",
+    "reason": "Verify partial multi-catalog failure cleanup and different required catalogs on graph reload, beyond first-catalog failure/same-source reload",
+    "production_changed": false,
+    "v2_passed_groups": 88,
+    "final_version": "v3"
+  },
+  "v3_to_v4": {
+    "v3_main_sha256": "5d1279a142a730010dd7f2b9c79df25d6235807bbc641c0c422e47d188ffe007",
+    "reason": "Authored Python byte-decode/text-write produced CRCRLF; normalize test source to canonical CRLF to remove C4335. Test semantics and production source unchanged.",
+    "final_version": "v4"
+  },
+  "accepted_final_versions": [
+    "legacy-plain",
+    "legacy-asan",
+    "automatic-plain-v5",
+    "automatic-asan-v5"
+  ],
+  "production_source_unchanged_between_test_versions": true
+}

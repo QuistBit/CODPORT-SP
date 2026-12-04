@@ -1,4 +1,5 @@
 #include "gsc_fixture.h"
+#include "gsc_declaration_namespace.h"
 #include "gsc_float32_randomfloat.h"
 #include "gsc_native_imports.h"
 #include "stance-profile.h"
@@ -147,7 +148,7 @@ typedef struct { int scope, module, line, col, code_start, code_end,
  * tables. These IR tables grow only as source is successfully compiled; the
  * caps above are explicit refusal boundaries, not preallocated storage. */
 #include "gsc_vm_r243_staged_types.h"
-struct GscProgram { int r243s_requested;R243SProgramDescriptor r243s_descriptor; Expr *expr; int expr_count, expr_capacity;
+struct GscProgram { int automatic_declarations_pending; int r243s_requested;R243SProgramDescriptor r243s_descriptor; Expr *expr; int expr_count, expr_capacity;
                     Instr *code; int code_count, code_capacity;
                     ForNode *loops; int loop_count, loop_capacity;
                     WhileNode *whiles; int while_count, while_capacity;

@@ -26,6 +26,7 @@ static int anim_data_tree_literal_needed(const GscProgram*g,int index,const unsi
 }
 static int anim_data_program_ready_checked(const GscProgram *g,const unsigned char*mask,char*error,size_t cap){
  int n,k;
+ if(g&&g->automatic_declarations_pending){if(error&&cap)snprintf(error,cap,"required declaration catalogs pending");return 0;}
  if(!g||!g->anim_data_selected||(g->requires_anim_ref_semantics&&!g->animation_refs_selected&&!g->animation_namespace_selected)||(g->requires_animtree_value_semantics&&!g->animation_namespace_selected))return 0;
  for(n=0;n<g->string_count;++n){
   const StringLiteral *literal=&g->strings[n];
