@@ -1,6 +1,18 @@
 # Передача работы по серверному runtime
 
-Рабочая ветка `optimization/native-game-runtime`, parent `55ebfe5ed75df0c6fe2cd614bfd23b8906633708`, iteration 0042 / E0044. Production src-tree `e370a91fbdd0a1867ff5d4a0568aaa389c631a68`. D2B1 DONE bounded, D2B IN_PROGRESS. Автоматизация активна, период 30 минут. [State](STATE.md).
+Рабочая ветка `optimization/native-game-runtime`, parent `36b87b1aae11124c17909a903f05f91da68b670b`, iteration 0043 / E0045. Production src-tree `abbb8e29e5068750709237c68cd8a3c802407233`. D2B2A DONE bounded; D2B IN_PROGRESS. Автоматизация активна, период 30 минут. [State](STATE.md).
+
+**Итог E0045 — explicit GAME declaration intake**
+
+Изменены только пять файлов в `game/gsc_host`: два новых parser/intake файла и existing config/early-handoff/test host. Старые key IDs, 25 captured keys и их ширина 256 байт сохранены; новый raw key добавлен отдельно. Client/shared ABI, renderer, Pathfinder и Actor admission не менялись. Возможные конфликты — GAME-private configuration и early setup.
+
+Новая настройка: `+set g_cod1GscDeclarationTrees "generic_human"`; пустое значение отключает intake. Допускаются 1–8 уникальных canonical lowercase names через запятую, до 511 raw bytes. Nonempty вне genuine early mode 43 отказывает. `+set g_cod1GscMoveDelta 1` остаётся отдельной возможностью, без implicit grant от namespace.
+
+D2B2A DONE только в explicit metadata intake scope; родитель D2B и весь D2 остаются IN_PROGRESS. Automatic required-tree discovery, настоящий Actor construct/start, D3 dynamic domains и полный startup/tick остаются открыты. Необходимы отдельные игровые проверки automatic closure, loaded decoder coverage и настоящего Actor construct/start. Свежий ENGINE подтверждается компиляцией. Actual integration использует прежний transport ENGINE E0029 с новым GAME DLL; результат не подтверждает исполнение свежего ENGINE. [Результаты](evidence/iteration-0043/component-summary.json).
+
+Source-qualified cost: отдельное raw-поле на 514 байт, автоматическое расширение двух existing sizeof-based seals и дополнительное чтение setting при currentness, включая default-empty. Полный tick cost этих операций не измерен. Persistent ATR bank и дополнительные raw copies через ATRSeal не вводились. После публикации будет подготовлен E0045 Windows x86 ZIP с exact SOURCE_SHA, четырьмя свежими PE32, BUILD_INFO и собственным примером CFG; коммерческие ресурсы и raw ENGINE console payload в него и Git не включаются. Внешняя квитанция и временная ссылка находятся вне Git, рядом с архивом.
+
+Следующий шаг: D2B2: отдельно допустить уже существующий isAI/ActorPresence provider в genuine early profile, сохранив allocation/serial/foreign-owner/currentness и не включая turret/root-map bundles. Реальный следующий preflight barrier: isAI, строка96, модуль неизвестен. Затем automatic required-tree closure и настоящий Actor construct/start; D3: восемь dynamic GetMoveDelta domains и decoder coverage.
 
 **Итог E0044 — catalog lookup prerequisite**
 

@@ -6,20 +6,34 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `55ebfe5ed75df0c6fe2cd614bfd23b8906633708` |
-| Итерация | `0042`, E0044 selected namespace catalog lookup |
-| Этап | P0/P6, устранение fixed-slot предположения в GetMoveDelta Session boundary |
-| Текущая подзадача | B4D2B1 DONE bounded; B4D2B и весь B4D2 IN_PROGRESS, D3 TODO |
-| Сделано | Один GAME-private include: поиск по sealed tree в copied names; старые fallback и fences сохранены |
-| Незавершённое | Реальный GAME producer/certificate/catalog ownership, Actor construct/start, восемь dynamic domains, live/full GAME |
-| Производственное состояние | Src-tree `e370a91fbdd0a1867ff5d4a0568aaa389c631a68`; одна вставленная lookup-ветка, default GAME integration отсутствует |
-| Компиляция | Свежие source/module/object результаты приведены ниже и в build-summary.json |
-| Тесты | Ограниченный query proof и регрессии приведены ниже; успешный delta/world/startup не заявлен |
-| Блокеры | GAME producer/Actor lifecycle и original getter/ambient FP остаются отдельными границами; полный тик требует настоящего startup/player context |
-| Следующий шаг | D2B2: подключить реальный GAME producer, владельца certificate и приём catalog, затем настоящий Actor construct/start без root-map и broad arithmetic. Отдельно D3: восемь dynamic GetMoveDelta leaf domains. |
+| Последний принятый коммит до итерации | `36b87b1aae11124c17909a903f05f91da68b670b` |
+| Итерация | `0043`, E0045 real GAME declaration intake |
+| Этап | P0/P6, transient GAME VFS → owned Session metadata |
+| Текущая подзадача | B4D2B2A DONE bounded; B4D2B и весь B4D2 IN_PROGRESS, D3 TODO |
+| Сделано | Пять GAME-private paths: canonical name parser, captured setting, bounded VFS intake и early metadata selection |
+| Незавершённое | Automatic required-tree closure, Actor construct/start, восемь dynamic domains, decoder и полный GAME lifecycle |
+| Производственное состояние | Src-tree `abbb8e29e5068750709237c68cd8a3c802407233`; explicit declaration intake, default-empty setting |
+| Компиляция | Свежие module/source/object результаты ниже; fresh ENGINE compile-only, actual transport E0029 |
+| Тесты | Actual namespace proof и регрессии ниже; metadata admission не равно успешной delta/Actor startup |
+| Блокеры | Следующие actual preflight/provider refusals зафиксированы в результатах; оригинальный getter/ambient FP и полный startup требуют отдельных доказательств |
+| Следующий шаг | D2B2: отдельно допустить уже существующий isAI/ActorPresence provider в genuine early profile, сохранив allocation/serial/foreign-owner/currentness и не включая turret/root-map bundles. Реальный следующий preflight barrier: isAI, строка96, модуль неизвестен. Затем automatic required-tree closure и настоящий Actor construct/start; D3: восемь dynamic GetMoveDelta domains и decoder coverage. |
 | Автоматизация | `codport-sp-game` ACTIVE после явного возобновления пользователем, API подтверждён, период 30 минут |
 
 Актуальная вершина определяется Git. Поле последнего принятого коммита относится к состоянию до текущей итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Итог E0045 — real GAME declaration intake**
+
+`ACCEPTED_EXPLICIT_GAME_DECLARATION_INTAKE_BOUNDED`. Новый GAME-private producer принимает явно заданные 1–8 ATR tree names из `g_cod1GscDeclarationTrees`. По умолчанию setting пуст и namespace не устанавливается. Только genuine early mode 43 читает actual VFS, передаёт transient bytes в independent Session selector под существующим campaign certificate и освобождает staging после owned parse. GetMoveDelta bank/provider выбирается отдельно; metadata не включает broad root-map capabilities. [Source review](evidence/iteration-0043/source-review.json).
+
+Actual ENGINE: пять owned процессов завершены exit0 без timeout; post-input и 16 PK3 checks PASS. В namespace и provider реально принят generic_human: 82787 байт, FNV89d4545e, epoch1/receipt1/early1. Default и namespace-only сохраняют GetMoveDelta refusal на строке752. При отдельном R129 provider selection следующий actual refusal — isAI на строке96; модуль runtime не указан. Invalid CSV и missing ATR namespace не устанавливают. Parser64 cases, четыре existing header mains plain/ASan, namespace104 и catalog96 groups PASS. Parser protocol:20 output rejects,6 exact restores,2 CLIexit2,2 comparisons PASS. Existing GSC:4 компиляции/5 запусков PASS.
+
+Fresh Windows x86 ENGINE/GAME/CGAME/UI PASS. Все пять production paths покрыты фактическими Source/Include readsets;60 GAME objects зафиксированы после cl и до/после LTCG. SHA/config модулей опубликованы в build-summary.json. RNG-owner regression на60 свежих GAME objects:58 cases plain/ASan PASS. Owner ASan покрывает только новый main; namespace/query ASan покрывают main и3 заново собранных GSC TU, parser ASan — parser и4 header mains. GAME host целиком ASan не инструментирован.
+
+Свежий ENGINE подтверждается компиляцией. Actual integration использует прежний transport ENGINE E0029 с новым GAME DLL; результат не подтверждает исполнение свежего ENGINE. D2B2A DONE только в explicit metadata intake scope; родитель D2B и весь D2 остаются IN_PROGRESS. Automatic required-tree discovery, настоящий Actor construct/start, D3 dynamic domains и полный startup/tick остаются открыты. [Результаты](evidence/iteration-0043/component-summary.json).
+
+Source-qualified cost: отдельное raw-поле на 514 байт, автоматическое расширение двух existing sizeof-based seals и дополнительное чтение setting при currentness, включая default-empty. Полный tick cost этих операций не измерен. Persistent ATR bank и дополнительные raw copies через ATRSeal не вводились. Архитектурная приёмка, без утверждения об ускорении. CPU/wall/peak memory функциональных children сохранены отдельно. Пять ENGINE запусков проверяют разные возможности, а не сопоставимый A/B speed trial. Полный активный tick и цена нового currentness чтения/514-byte поля/двух расширенных seals не измерены. После публикации будет подготовлен E0045 Windows x86 ZIP с exact SOURCE_SHA, четырьмя свежими PE32, BUILD_INFO и собственным примером CFG; коммерческие ресурсы и raw ENGINE console payload в него и Git не включаются. Внешняя квитанция и временная ссылка находятся вне Git, рядом с архивом.
+
+Следующий конкретный шаг: D2B2: отдельно допустить уже существующий isAI/ActorPresence provider в genuine early profile, сохранив allocation/serial/foreign-owner/currentness и не включая turret/root-map bundles. Реальный следующий preflight barrier: isAI, строка96, модуль неизвестен. Затем automatic required-tree closure и настоящий Actor construct/start; D3: восемь dynamic GetMoveDelta domains и decoder coverage.
 
 **Итог E0044 — selected namespace catalog lookup**
 

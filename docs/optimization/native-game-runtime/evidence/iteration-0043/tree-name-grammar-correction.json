@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "native_jobs": 0,
+  "production_edits": false,
+  "original_acceptance_sha256": "2247d3c5d0ffd4b7f8dee5ad9bc64b0eedac66172434c1ab95557fcbdf6b72a8",
+  "reason": "Root initial design assumed a GSC leaf-identifier first-character rule. Existing Session map selection, Program map selection and catalog tree parser all allow digits in the first position; a string tree basename differs from a leaf identifier token. New parser already correctly matches these existing rules. No production restriction added.",
+  "source_anchors": [
+    "gsc_session_animation_namespace.inc named-profile validation",
+    "gsc_vm_animation_namespace.inc gsc_program_select_map_animation_namespace",
+    "gsc_animation_catalog.inc gsc_animation_catalog_parse tree validation"
+  ],
+  "test": "single_digit valid case remains in frozen32-case plan"
+}

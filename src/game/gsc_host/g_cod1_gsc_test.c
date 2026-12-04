@@ -60,6 +60,7 @@
 #include "../g_cod1_entity_host.h"
 #include "g_cod1_frame_profile35.h"
 #include "g_cod1_campaign_config47.h"
+#include "g_cod1_declaration_trees.h"
 #include "g_cod1_campaign_lane47.h"
 #include "../g_cod1_player_lifetime.h"
 #include "../bg_cod1_direct_fog.h"
@@ -1085,6 +1086,7 @@ static void GscTestCheckCompleted( void ) {
     }
 }
 #include "g_cod1_early_program_handoff.inc"
+#include "g_cod1_declaration_namespace.inc"
 /* This explicit WIP policy is selected once on an idle Session. It does not
  * assert the original ENGINE's ambient FP policy or upgrade a running VM. */
 typedef struct {
@@ -1329,6 +1331,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
     trap_Cvar_Register(NULL,"g_cod1NativeDObj","0",0);
     trap_Cvar_Register(NULL,"g_cod1GscClientStartup","0",0);
     trap_Cvar_Register(NULL,"g_cod1GscFloat32RandomFloat","0",0);
+    trap_Cvar_Register(NULL,"g_cod1GscDeclarationTrees","",0);
     /* Compiled only into the opt-in DLL. Also identifies disabled baseline
      * runs, without reading GSC or changing fog in that mode. */
     G_Printf("[GSC R216] build=R216 grenade pickup checkpoint enabled=%d (selected test, not full mission GSC)\n",
@@ -1358,6 +1361,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
     memset(&host, 0, sizeof(host)); host.enabled = 1;
     host.read = GscTestRead; host.release = GscTestRelease; host.fog = GscTestFog;
     gscTestEntityMode = GscTestEntityModeValue();
+    if(!GscTestDeclarationOptionAllowed(error,sizeof(error))){G_Printf("[NGR45] declaration configuration refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
     if(G_Cod1GscFeature47(C1CP47_F_CLIENT_STARTUP)!=0&&
        !(early&&G_Cod1GscFeature47(C1CP47_F_GRAPH_STARTUP)==1?
          (gscTestPreparingEarly&&level.spawning&&!level.restarted&&!gscTestStopRequested&&
@@ -1452,6 +1456,7 @@ static void GscTestInitPhase( int levelTime,int early ) {
     } else
     if((gscTestEntityMode==40||(gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43)))) {
         gscTestSession=GscTestCreateMode40(&host,error,sizeof(error));
+        if(gscTestSession&&!GscTestSelectDeclarationNamespace(error,sizeof(error))){G_Printf("[NGR45] declaration namespace refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
         if((gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43))&&gscTestSession&&
            (!gsc_session_select_r198_execution(gscTestSession,GSC_TEST_R216_PLAYER_HOST,error,sizeof(error)) || !gsc_session_select_player_stance_permissions(gscTestSession,error,sizeof(error))||
             !gsc_session_select_r198_entity_operations(gscTestSession,G_Cod1EntityDeleteHost(),error,sizeof(error))||
@@ -1858,7 +1863,8 @@ static void GscTestInitPhase( int levelTime,int early ) {
     {int selected=trap_Cvar_VariableIntegerValue("g_cod1GscMoveDelta");
      if(selected!=0&&selected!=1){G_Printf("[R129] invalid GetMoveDelta selector\n");GscTestDrop();GscTestLeave();return;}
      if(early&&gscTestTurret.nativeThreads&&gscTestCarbine.opening&&GscTestOriginalTrainingPath(path))selected=1;
-     if(selected&&(!early||!R243GameMoveDeltaPrepare()||!gsc_session_select_r243_move_delta(gscTestSession,R243GameMoveDeltaHost(),error,sizeof(error)))){G_Printf("[R129] GetMoveDelta bank/Session selection refused\n");GscTestDrop();GscTestLeave();return;}}
+     if(selected&&(!early||!R243GameMoveDeltaPrepare()||!gsc_session_select_r243_move_delta(gscTestSession,R243GameMoveDeltaHost(),error,sizeof(error)))){G_Printf("[R129] GetMoveDelta bank/Session selection refused\n");GscTestDrop();GscTestLeave();return;}
+     if(selected)G_Printf("[R129] GetMoveDelta bank/provider selected early=1\n");}
     {int enemy=trap_Cvar_VariableIntegerValue("g_cod1GscActorFloatQuery"),path=trap_Cvar_VariableIntegerValue("g_cod1GscApproxPathDist");unsigned methods=((enemy||gscTestTurret.nativeThreads)?2u:0u)|(path?1u:0u)|(gscTestTurret.nativeThreads?4u:0u);
      if((enemy!=0&&enemy!=1)||(path!=0&&path!=1)||(methods&&(!gscTestTurret.selected||!gscTestTurret.programSelected||!gsc_session_select_r243_actor_float_methods(gscTestSession,R243GameActorFloatHost(),methods,error,sizeof(error))))){G_Printf("[R130] Actor float Session selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}}
     /* T04: explicit Training opening admits normal health and loadout hands.

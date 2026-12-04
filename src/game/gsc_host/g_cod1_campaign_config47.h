@@ -8,7 +8,7 @@
 typedef enum {
  C1CP47_K_ROOT=C1CP47_F_COUNT,
  C1CP47_K_MAP,C1CP47_K_SAVE,C1CP47_K_DEVELOPER,
- C1CP47_K_FLOAT32_RANDOMFLOAT,C1CP47_K_COUNT
+ C1CP47_K_FLOAT32_RANDOMFLOAT,C1CP47_K_DECLARATION_TREES,C1CP47_K_COUNT
 } c1cp47Key;
 static inline const char *C1CP47_KeyName(unsigned key){
  if(key<C1CP47_F_COUNT)return C1CP47_FeatureName((c1cp47Feature)key);
@@ -18,6 +18,7 @@ static inline const char *C1CP47_KeyName(unsigned key){
  case C1CP47_K_SAVE:return "savegame_loading";
  case C1CP47_K_DEVELOPER:return "developer_script";
  case C1CP47_K_FLOAT32_RANDOMFLOAT:return "g_cod1GscFloat32RandomFloat";
+ case C1CP47_K_DECLARATION_TREES:return "g_cod1GscDeclarationTrees";
  default:return NULL;
  }
 }

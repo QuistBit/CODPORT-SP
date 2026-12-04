@@ -1,0 +1,74 @@
+/* Transient original VFS DATA intake. Session owns all parsed declarations
+ * before its first certificate callback; no raw bank or clip grant survives. */
+#include "../cod1_gsc/gsc_declaration_namespace.h"
+static int GscTestDeclarationOptionAllowed(char*error,size_t size){
+ char raw[C1DT45_READ_CAPACITY];GscSession*session=gscTestSession;
+ uint64_t epoch=G_Cod1EntityMapEpoch(),id=gscTestId;int mode=gscTestEntityMode,preparing=gscTestPreparingEarly;
+ if(preparing&&mode==43&&GscTestEarlyCurrent())return 1;
+ if(preparing)goto refused;
+ memset(raw,0xff,sizeof(raw));GscConfigString47(C1CP47_K_DECLARATION_TREES,raw,sizeof(raw));
+ if(!gscTestBusy||gscTestStopRequested||session!=gscTestSession||epoch!=G_Cod1EntityMapEpoch()||id!=gscTestId||
+    mode!=gscTestEntityMode||preparing!=gscTestPreparingEarly||!memchr(raw,0,sizeof(raw))||raw[0])goto refused;
+ return 1;
+refused:GscTestError(error,size,"declaration trees require unchanged genuine early mode43 configuration");return 0;
+}
+typedef struct {
+ GscSession*session;uint64_t epoch,receipt,id;void*user;int(*current)(void*,uint64_t,uint64_t);
+ int now,count;
+} GscDeclarationSelectionSeal;
+static int GscDeclarationSelectionScope(const GscDeclarationSelectionSeal*c){
+ return gscTestBusy&&!gscTestStopRequested&&c->session&&c->session==gscTestSession&&c->id==gscTestId&&
+  gscTestPreparingEarly&&gscTestEntityMode==43&&level.spawning&&!level.restarted&&g_gametype.integer==GT_SINGLE_PLAYER&&
+  c->epoch&&c->epoch==G_Cod1EntityMapEpoch()&&c->epoch==gscTestMapEpoch&&c->epoch==gscTestEarlyProgram.epoch&&
+  c->receipt&&c->receipt==gscTestEarlyProgram.receipt&&c->user==gscTestEarlyProgram.user&&c->current==gscTestEarlyProgram.current&&
+  gscTestEarlyProgram.attempted&&!gscTestEarlyProgram.prepared&&!gscTestEarlyProgram.consumed&&!gscTestEarlyProgram.cancelled&&
+  c->now==level.time&&c->count==level.num_entities;
+}
+static int GscDeclarationSelectionCurrent(const GscDeclarationSelectionSeal*c){
+ return GscDeclarationSelectionScope(c)&&GscCampaignProgramCurrent(c->epoch)&&GscDeclarationSelectionScope(c);
+}
+static int GscTestSelectDeclarationNamespace(char*error,size_t size){
+ GscDeclarationSelectionSeal seal;GscSessionMapAnimationSelection selection;
+ void*bytes[GSC_MAP_ANIMATION_CATALOGS]={0};uint32_t hashes[GSC_MAP_ANIMATION_CATALOGS]={0};
+ fileHandle_t file=0;char path[96];int length,got,accepted,ok=0;unsigned i;
+ if(!gscTestPreparingEarly||gscTestEntityMode!=43)return GscTestDeclarationOptionAllowed(error,size);
+ memset(&selection,0,sizeof(selection));seal.session=gscTestSession;seal.epoch=G_Cod1EntityMapEpoch();seal.receipt=gscTestEarlyProgram.receipt;
+ seal.id=gscTestId;seal.user=gscTestEarlyProgram.user;seal.current=gscTestEarlyProgram.current;seal.now=level.time;seal.count=level.num_entities;
+ if(!GscDeclarationSelectionCurrent(&seal)||!C1DT45_Parse(gscTestEarlyProgram.declarationTrees,sizeof(gscTestEarlyProgram.declarationTrees),&selection.names))goto retired;
+ if(!selection.names.count)return 1;
+ selection.map_certificate.receipt=seal.epoch;selection.map_certificate.current=GscCampaignProgramCurrent;
+ for(i=0;i<selection.names.count;i++){
+  Com_sprintf(path,sizeof(path),"animtrees/%s.atr",selection.names.names[i]);
+  if(!GscDeclarationSelectionCurrent(&seal))goto retired;
+  length=trap_FS_FOpenFile(path,&file,FS_READ);
+  if(!GscDeclarationSelectionCurrent(&seal))goto retired;
+  if(length<=0||length>131072||!file){GscTestError(error,size,"declaration ATR is missing, empty or above131072 bytes");goto done;}
+  bytes[i]=COD1_GSC_VFS_CALLOC((size_t)length,1);if(!bytes[i]){GscTestError(error,size,"declaration ATR allocation failed");goto done;}
+  if(!GscDeclarationSelectionCurrent(&seal))goto retired;
+  got=trap_FS_ReadCount(bytes[i],length,file);
+  if(!GscDeclarationSelectionCurrent(&seal))goto retired;
+  trap_FS_FCloseFile(file);file=0;
+  if(!GscDeclarationSelectionCurrent(&seal))goto retired;
+  if(got!=length){GscTestError(error,size,"declaration ATR full VFS read refused");goto done;}
+  selection.catalogs[i].atr_bytes=bytes[i];selection.catalogs[i].atr_size=(size_t)length;
+  hashes[i]=GscTestAnimationNamespaceHash(bytes[i],(size_t)length);
+ }
+ if(!GscDeclarationSelectionCurrent(&seal))goto retired;
+ accepted=gsc_session_select_declaration_namespace(seal.session,&selection,error,size);
+ if(!GscDeclarationSelectionCurrent(&seal))goto retired;
+ if(accepted!=1)goto done;ok=1;goto done;
+retired:GscTestError(error,size,"declaration namespace owner or captured configuration retired");
+done:
+ /* Closing our acquired handle is mandatory even after its map scope retires. */
+ if(file){trap_FS_FCloseFile(file);file=0;}
+ for(i=0;i<GSC_MAP_ANIMATION_CATALOGS;i++)COD1_GSC_VFS_FREE(bytes[i]);
+ if(!ok)return 0;
+ for(i=0;i<selection.names.count;i++){
+  if(!GscDeclarationSelectionCurrent(&seal))goto retired_after_cleanup;
+  G_Printf("[NGR45] DECLARATION_RESOURCE tree=%s bytes=%u fnv=%08x\n",selection.names.names[i],(unsigned)selection.catalogs[i].atr_size,hashes[i]);
+ }
+ if(!GscDeclarationSelectionCurrent(&seal))goto retired_after_cleanup;
+ G_Printf("[NGR45] DECLARATION_NAMESPACE selected=1 catalogs=%u epoch=%llu receipt=%llu early=1\n",selection.names.count,(unsigned long long)seal.epoch,(unsigned long long)seal.receipt);
+ if(GscDeclarationSelectionCurrent(&seal))return 1;
+retired_after_cleanup:GscTestError(error,size,"declaration namespace owner retired after selection");return 0;
+}

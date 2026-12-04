@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "experiment": "E0045",
+  "status": "passed",
+  "source_parent": "36b87b1aae11124c17909a903f05f91da68b670b",
+  "production_src_tree": "abbb8e29e5068750709237c68cd8a3c802407233",
+  "production_changed": true,
+  "production_speed_claim": false,
+  "full_startup_campaign_tick_acceptance": false,
+  "full_manifest": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\build-manifest.json",
+    "bytes": 642175,
+    "sha256": "08d4b16165f948fb42047321ae6f260c3317dcdd2220384d1e27da592b843f80"
+  },
+  "binaries": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\windows-x86\\bin\\WolfSP.exe",
+      "bytes": 1985536,
+      "sha256": "866e732fa78922e5e1409845e04c97b7095d17da736ffa7fb9ec8cf019508579",
+      "name": "WolfSP.exe",
+      "PE_machine": 332,
+      "PE_optional_magic": 267
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 3990016,
+      "sha256": "1d553383e8864ed5cc30d3999224916504df71897076a68fa4971fb9a6dbb369",
+      "name": "qagamex86.dll",
+      "PE_machine": 332,
+      "PE_optional_magic": 267
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\windows-x86\\bin\\cgamex86.dll",
+      "bytes": 1221632,
+      "sha256": "65876b7845d5dd0faf6cbdeba2e78979e24c65e888480fa1dfee3d0fe8415e97",
+      "name": "cgamex86.dll",
+      "PE_machine": 332,
+      "PE_optional_magic": 267
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\windows-x86\\bin\\uix86.dll",
+      "bytes": 318976,
+      "sha256": "abb62e8213c4ac6e8a0aca604883262ae5fd10c4e5f15897e97e6df8c71e57b0",
+      "name": "uix86.dll",
+      "PE_machine": 332,
+      "PE_optional_magic": 267
+    }
+  ],
+  "configuration": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\build_windows.py",
+      "bytes": 5695,
+      "sha256": "bfe8bc02318ea3ddeffa8dfedd46e362c14776ff8928c4a803ea75222c45248e",
+      "file": "tools/build_windows.py"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\windows-x86.json",
+      "bytes": 52741,
+      "sha256": "cce70aeea6461902d9b1cfc9212a0f95a68071ea6f298015497bcb89142269f4",
+      "file": "tools/windows-x86.json"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\windows-headers.json",
+      "bytes": 6294,
+      "sha256": "3ed705f951179fd23eb590a11e7795a909a83accce653accd7ef11fb3eb22b95",
+      "file": "tools/windows-headers.json"
+    }
+  ],
+  "compiler_tools": [
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+      "bytes": 712592,
+      "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d",
+      "name": "cl.exe"
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\link.exe",
+      "bytes": 3109216,
+      "sha256": "59a0445cad5fbc30ba8aff10c05be84774fd332147c8aa2d0ca7781b542bfcae",
+      "name": "link.exe"
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\lib.exe",
+      "bytes": 21328,
+      "sha256": "784b6f43791e394385f04cd00aee183b68527b17262e8ce58a594cc96c395c5c",
+      "name": "lib.exe"
+    }
+  ],
+  "actual_compiler_dependencies": {
+    "GAME_TUs": 60,
+    "historical609A_TUs": 54,
+    "current_header_TUs": 5,
+    "historical713A_TUs": 1,
+    "changed_input_actual_Include_sources": {
+      "src/game/gsc_host/g_cod1_campaign_config47.h": [
+        "src/game/gsc_host/g_cod1_gsc_test.c"
+      ],
+      "src/game/gsc_host/g_cod1_declaration_namespace.inc": [
+        "src/game/gsc_host/g_cod1_gsc_test.c"
+      ],
+      "src/game/gsc_host/g_cod1_declaration_trees.h": [
+        "src/game/gsc_host/g_cod1_gsc_test.c"
+      ],
+      "src/game/gsc_host/g_cod1_early_program_handoff.inc": [
+        "src/game/gsc_host/g_cod1_gsc_test.c"
+      ],
+      "src/game/gsc_host/g_cod1_gsc_test.c": [
+        "src/game/gsc_host/g_cod1_gsc_test.c"
+      ]
+    }
+  },
+  "production_inputs": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_campaign_config47.h",
+      "bytes": 1699,
+      "sha256": "fae2faf97a7b4b8fec2a67355a54fc4c295c43dc19bb89e7cd1fa4c59adaf8bb",
+      "file": "src/game/gsc_host/g_cod1_campaign_config47.h",
+      "git_blob": "25e0ea3aebf41b3ce2886d2ebc65a72e8090191f"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_declaration_namespace.inc",
+      "bytes": 5399,
+      "sha256": "bfe349d54d756b080f326bf9369085413434506e35ae18fab5fa155092bf6498",
+      "file": "src/game/gsc_host/g_cod1_declaration_namespace.inc",
+      "git_blob": "4a1927b392f717035b06c953a214fc29450ad393"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_declaration_trees.h",
+      "bytes": 1466,
+      "sha256": "1c96d5c7b54118a1699b850c7da140d38c4a1477fc5104d823d45f1d132c9f35",
+      "file": "src/game/gsc_host/g_cod1_declaration_trees.h",
+      "git_blob": "ec6b38b4cc62fa017e599121b8e3415d791e473b"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_early_program_handoff.inc",
+      "bytes": 7519,
+      "sha256": "23a329bf62cce44ae9572c575461e8318da3a0a98e88af954f101deb9ae174eb",
+      "file": "src/game/gsc_host/g_cod1_early_program_handoff.inc",
+      "git_blob": "2a9aba1070e29063df64fcda3199e34f40e7ef63"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_gsc_test.c",
+      "bytes": 193223,
+      "sha256": "d2793daa2b1da257ed1ac2a6bf86cb540275eea71e74127891067e6fbe7dc30c",
+      "file": "src/game/gsc_host/g_cod1_gsc_test.c",
+      "git_blob": "8f501b89a64ea3dc685330f78a74163b514f4a89"
+    }
+  ],
+  "GAME_objects": 60,
+  "header_contexts": [
+    54,
+    5,
+    1
+  ]
+}

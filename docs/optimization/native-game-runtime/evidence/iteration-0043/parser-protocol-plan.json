@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "experiment": "E0045",
+  "frozen_before_protocol_execution": true,
+  "build_directories": ["declaration-trees-plain", "declaration-trees-asan"],
+  "parser_groups": 64,
+  "output_mutations_per_configuration": ["source_bool_for_int", "wrong_build_id", "duplicate_JSON_key", "case_unknown_field", "accepted_bool_for_int", "empty_default_count_changed", "max511_name_shortened", "failed_output_atomicity_changed", "fake_Game_authority", "nonfinite_JSON"],
+  "output_rejections": 20,
+  "generated_targets_per_configuration": ["gsc_declaration_trees_build.h", "declaration-trees-manifest.json", "deps-parser.json"],
+  "generated_rejections_with_exact_finally_restore": 6,
+  "target_scope": "This header-only unit has no generated factory. The third target is the actual generated compiler dependency JSON; its Data.Source is altered to a different existing unit, then exact original bytes are restored. No production/source/header/SDK/original asset mutation.",
+  "invalid_CLI_exit2": 2,
+  "CLI_scope": "Only parser.exe --invalid in the two configurations, before any parser groups. No ENGINE invocation or original-resource CLI experiment.",
+  "comparisons": ["All actual parser semantic fields plain/ASan, excluding only source.build_id and source.configuration", "All four existing header regression completion rows plain/ASan exactly"],
+  "preconditions": "Both root-run five-unit component reports must PASS; positive raw stdout must pass strict validator first; all compiled inputs verified before/after each exact restore. Protocol retains raw originals and records refusal reasons.",
+  "native_jobs_by_source_agent": 0,
+  "Game_world_or_speed_claim": false
+}

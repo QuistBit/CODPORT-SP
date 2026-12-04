@@ -1,0 +1,407 @@
+{
+  "schema": 1,
+  "experiment": "E0045",
+  "status": "passed",
+  "source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0043\\engine_readback_e45.py",
+    "bytes": 10233,
+    "sha256": "a5585197899bed7d06a97ccfec2e4ce927ccb914e40f60edde0560789d910c55"
+  },
+  "native_jobs": 0,
+  "generated_input_mutations": 0,
+  "original_resource_reads": 0,
+  "cases": [
+    {
+      "case": "baseline",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-baseline\\report.json",
+        "bytes": 21028,
+        "sha256": "a7bc2c379ae3ae0278e3972fff404cb7d5aa51b370127e6a196069a7e6c8394a"
+      },
+      "process_identity": {
+        "pid": 14604,
+        "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-baseline\\runtime\\WolfSP.exe",
+        "creation_time_100ns": 134408321367421088
+      },
+      "process_metrics": {
+        "wall_seconds": 6.645866999984719,
+        "user_cpu_seconds": 4.828125,
+        "kernel_cpu_seconds": 1.46875,
+        "cpu_seconds": 6.296875,
+        "peak_working_set_bytes": 294227968,
+        "peak_pagefile_bytes": 456572928
+      },
+      "observed": {
+        "namespace": [],
+        "resources": [],
+        "R129_provider_selected": false,
+        "command_markers": {
+          "NGR45_BEFORE_MAP": true,
+          "NGR45_AFTER_MAP": true,
+          "NGR45_COMPLETED": true
+        }
+      },
+      "refusals": [
+        {
+          "line": 752,
+          "call": "GetMoveDelta",
+          "module": null
+        }
+      ],
+      "runtime": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-baseline\\runtime\\WolfSP.exe",
+          "bytes": 1985536,
+          "sha256": "aaefc5c664582f00ec45a274bbf694e73d73eb4d925a4e2fac20c1b9d14ea75e"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-baseline\\runtime\\qagamex86.dll",
+          "bytes": 3990016,
+          "sha256": "1d553383e8864ed5cc30d3999224916504df71897076a68fa4971fb9a6dbb369"
+        }
+      ],
+      "raw_local_logs": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-baseline\\stdout.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-baseline\\stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-baseline\\profile\\main\\rtcwconsole.log",
+          "bytes": 7598,
+          "sha256": "05d6bf813483b656397d9be1c970ede30489f0da7868d91b591e49a18f115a06"
+        }
+      ],
+      "raw_console_payload_published": false,
+      "original_postchecks_passed": true
+    },
+    {
+      "case": "namespace",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-namespace\\report.json",
+        "bytes": 21292,
+        "sha256": "8c271efe8c160f6025100dd2ef08013aa1c677b67c8ae31cbc488fac933d0740"
+      },
+      "process_identity": {
+        "pid": 14596,
+        "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-namespace\\runtime\\WolfSP.exe",
+        "creation_time_100ns": 134408323326318462
+      },
+      "process_metrics": {
+        "wall_seconds": 6.780013800016604,
+        "user_cpu_seconds": 4.984375,
+        "kernel_cpu_seconds": 1.578125,
+        "cpu_seconds": 6.5625,
+        "peak_working_set_bytes": 294256640,
+        "peak_pagefile_bytes": 456916992
+      },
+      "observed": {
+        "namespace": [
+          {
+            "catalogs": 1,
+            "epoch": 1,
+            "receipt": 1,
+            "early": 1
+          }
+        ],
+        "resources": [
+          {
+            "tree": "generic_human",
+            "bytes": 82787,
+            "fnv": "89d4545e"
+          }
+        ],
+        "R129_provider_selected": false,
+        "command_markers": {
+          "NGR45_BEFORE_MAP": true,
+          "NGR45_AFTER_MAP": true,
+          "NGR45_COMPLETED": true
+        }
+      },
+      "refusals": [
+        {
+          "line": 752,
+          "call": "GetMoveDelta",
+          "module": null
+        }
+      ],
+      "runtime": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-namespace\\runtime\\WolfSP.exe",
+          "bytes": 1985536,
+          "sha256": "aaefc5c664582f00ec45a274bbf694e73d73eb4d925a4e2fac20c1b9d14ea75e"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-namespace\\runtime\\qagamex86.dll",
+          "bytes": 3990016,
+          "sha256": "1d553383e8864ed5cc30d3999224916504df71897076a68fa4971fb9a6dbb369"
+        }
+      ],
+      "raw_local_logs": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-namespace\\stdout.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-namespace\\stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-namespace\\profile\\main\\rtcwconsole.log",
+          "bytes": 7752,
+          "sha256": "19ff162779b00ccee21bc111ae0c2c87a2ce887924e5a07ab563cb12e10bbb67"
+        }
+      ],
+      "raw_console_payload_published": false,
+      "original_postchecks_passed": true
+    },
+    {
+      "case": "provider",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-provider\\report.json",
+        "bytes": 21270,
+        "sha256": "b88b25c29790b6cab20bdb2b22dacce73b049e5d59cc42c3c88c981ee41680b1"
+      },
+      "process_identity": {
+        "pid": 752,
+        "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-provider\\runtime\\WolfSP.exe",
+        "creation_time_100ns": 134408324565134135
+      },
+      "process_metrics": {
+        "wall_seconds": 5.869939099997282,
+        "user_cpu_seconds": 4.484375,
+        "kernel_cpu_seconds": 1.203125,
+        "cpu_seconds": 5.6875,
+        "peak_working_set_bytes": 297328640,
+        "peak_pagefile_bytes": 459640832
+      },
+      "observed": {
+        "namespace": [
+          {
+            "catalogs": 1,
+            "epoch": 1,
+            "receipt": 1,
+            "early": 1
+          }
+        ],
+        "resources": [
+          {
+            "tree": "generic_human",
+            "bytes": 82787,
+            "fnv": "89d4545e"
+          }
+        ],
+        "R129_provider_selected": true,
+        "command_markers": {
+          "NGR45_BEFORE_MAP": true,
+          "NGR45_AFTER_MAP": true,
+          "NGR45_COMPLETED": true
+        }
+      },
+      "refusals": [
+        {
+          "line": 96,
+          "call": "isAI",
+          "module": null
+        }
+      ],
+      "runtime": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-provider\\runtime\\WolfSP.exe",
+          "bytes": 1985536,
+          "sha256": "aaefc5c664582f00ec45a274bbf694e73d73eb4d925a4e2fac20c1b9d14ea75e"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-provider\\runtime\\qagamex86.dll",
+          "bytes": 3990016,
+          "sha256": "1d553383e8864ed5cc30d3999224916504df71897076a68fa4971fb9a6dbb369"
+        }
+      ],
+      "raw_local_logs": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-provider\\stdout.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-provider\\stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-provider\\profile\\main\\rtcwconsole.log",
+          "bytes": 7791,
+          "sha256": "ad80ebd77e861fb3c95678cd4947f32b38ab4f3b3c161c66b0ebd1480c34ae06"
+        }
+      ],
+      "raw_console_payload_published": false,
+      "original_postchecks_passed": true
+    },
+    {
+      "case": "invalid",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-invalid\\report.json",
+        "bytes": 21039,
+        "sha256": "4808e6b22d39911d9fa81018da71e123e926ce0b607f6eed378f623427de461e"
+      },
+      "process_identity": {
+        "pid": 11468,
+        "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-invalid\\runtime\\WolfSP.exe",
+        "creation_time_100ns": 134408325555715956
+      },
+      "process_metrics": {
+        "wall_seconds": 2.780328099965118,
+        "user_cpu_seconds": 1.578125,
+        "kernel_cpu_seconds": 1.09375,
+        "cpu_seconds": 2.671875,
+        "peak_working_set_bytes": 260087808,
+        "peak_pagefile_bytes": 406237184
+      },
+      "observed": {
+        "namespace": [],
+        "resources": [],
+        "R129_provider_selected": false,
+        "command_markers": {
+          "NGR45_BEFORE_MAP": true,
+          "NGR45_AFTER_MAP": true,
+          "NGR45_COMPLETED": true
+        }
+      },
+      "refusals": [],
+      "runtime": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-invalid\\runtime\\WolfSP.exe",
+          "bytes": 1985536,
+          "sha256": "aaefc5c664582f00ec45a274bbf694e73d73eb4d925a4e2fac20c1b9d14ea75e"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-invalid\\runtime\\qagamex86.dll",
+          "bytes": 3990016,
+          "sha256": "1d553383e8864ed5cc30d3999224916504df71897076a68fa4971fb9a6dbb369"
+        }
+      ],
+      "raw_local_logs": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-invalid\\stdout.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-invalid\\stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-invalid\\profile\\main\\rtcwconsole.log",
+          "bytes": 7080,
+          "sha256": "e08039d905af8c346743ed8daac748ea21d67572586d2a7171aea54b5b3b5bf3"
+        }
+      ],
+      "raw_console_payload_published": false,
+      "original_postchecks_passed": true
+    },
+    {
+      "case": "missing",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-missing\\report.json",
+        "bytes": 21064,
+        "sha256": "feda6f7d7283f786f7a91060300e26df9befd14cf1629906d8e6322c79600c4e"
+      },
+      "process_identity": {
+        "pid": 148,
+        "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-missing\\runtime\\WolfSP.exe",
+        "creation_time_100ns": 134408327068928798
+      },
+      "process_metrics": {
+        "wall_seconds": 2.9573716999730095,
+        "user_cpu_seconds": 1.625,
+        "kernel_cpu_seconds": 1.03125,
+        "cpu_seconds": 2.65625,
+        "peak_working_set_bytes": 260071424,
+        "peak_pagefile_bytes": 406032384
+      },
+      "observed": {
+        "namespace": [],
+        "resources": [],
+        "R129_provider_selected": false,
+        "command_markers": {
+          "NGR45_BEFORE_MAP": true,
+          "NGR45_AFTER_MAP": true,
+          "NGR45_COMPLETED": true
+        }
+      },
+      "refusals": [],
+      "runtime": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-missing\\runtime\\WolfSP.exe",
+          "bytes": 1985536,
+          "sha256": "aaefc5c664582f00ec45a274bbf694e73d73eb4d925a4e2fac20c1b9d14ea75e"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-missing\\runtime\\qagamex86.dll",
+          "bytes": 3990016,
+          "sha256": "1d553383e8864ed5cc30d3999224916504df71897076a68fa4971fb9a6dbb369"
+        }
+      ],
+      "raw_local_logs": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-missing\\stdout.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-missing\\stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\engine-missing\\profile\\main\\rtcwconsole.log",
+          "bytes": 7174,
+          "sha256": "bd9782db2246abc159a49744f9c642dcbc80219f54f0069ff2a6378d312c2efb"
+        }
+      ],
+      "raw_console_payload_published": false,
+      "original_postchecks_passed": true
+    }
+  ],
+  "source_parent": "36b87b1aae11124c17909a903f05f91da68b670b",
+  "production_src_tree": "abbb8e29e5068750709237c68cd8a3c802407233",
+  "build_manifest": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0043\\build-manifest.json",
+    "bytes": 642175,
+    "sha256": "08d4b16165f948fb42047321ae6f260c3317dcdd2220384d1e27da592b843f80"
+  },
+  "source_review": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0043\\source-review.json",
+    "bytes": 6702,
+    "sha256": "a0a1de6f8ad3ec0ad1322a80b3f0a1b82cc07a810d5267c42aa93db60dec10b9"
+  },
+  "next_isai_boundary": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0043\\next-isai-boundary.json",
+    "bytes": 5686,
+    "sha256": "c536c957e6a9473ec85ed5acc68d0124099dc6c54957aa14af44a9d327531409"
+  },
+  "qualification": "Actual early GAME declaration/VFS and separate real-bank/provider selection plus compile-boundary advancement. Runtime supplies no failing module receipt; no GSC module inferred.",
+  "totals": {
+    "observations": 5,
+    "early_namespace_selections": 2,
+    "separate_R129_provider_selections": 1,
+    "successful_delta_queries_observed": 0
+  },
+  "limits": {
+    "older_ENGINE_transport": true,
+    "fresh_packaged_ENGINE_exercised": false,
+    "Actor_world_or_full_startup_acceptance": false,
+    "full_campaign_or_tick_acceptance": false,
+    "production_speed_claim": false,
+    "original_GSC_bytes_published": false,
+    "raw_console_publication_authorized": false
+  }
+}

@@ -2,6 +2,12 @@
 
 Цель работы — приблизить полную активную работу серверного тика к 2 мс с сохранением поведения оригинальной одиночной CoD. Шаг симуляции остаётся 50 мс, частота — 20 Гц. Работа ведётся в `optimization/native-game-runtime` от базы `be32540c857f6b099eade25f843065263eb19c6b` ветки `architecture/native-actor-runtime`. [Постоянные требования](native-game-runtime/AUTOMATION.md) · [Текущее состояние](native-game-runtime/STATE.md)
 
+**Итог E0045 — real GAME declaration intake**
+
+`ACCEPTED_EXPLICIT_GAME_DECLARATION_INTAKE_BOUNDED`. GAME получил explicit 1–8 ATR intake под genuine early certificate; `g_cod1GscDeclarationTrees` по умолчанию пуст. Transient VFS bytes копируются/парсятся Session, затем освобождаются. Broad root-map и GetMoveDelta provider остаются отдельными capabilities. Src-tree `abbb8e29e5068750709237c68cd8a3c802407233`. [Результаты](native-game-runtime/evidence/iteration-0043/component-summary.json).
+
+D2B2A DONE только в explicit metadata intake scope; родитель D2B и весь D2 остаются IN_PROGRESS. Automatic required-tree discovery, настоящий Actor construct/start, D3 dynamic domains и полный startup/tick остаются открыты. Свежий ENGINE подтверждается компиляцией. Actual integration использует прежний transport ENGINE E0029 с новым GAME DLL; результат не подтверждает исполнение свежего ENGINE. Ускорение и полный tick не заявлены. Следующий шаг: D2B2: отдельно допустить уже существующий isAI/ActorPresence provider в genuine early profile, сохранив allocation/serial/foreign-owner/currentness и не включая turret/root-map bundles. Реальный следующий preflight barrier: isAI, строка96, модуль неизвестен. Затем automatic required-tree closure и настоящий Actor construct/start; D3: восемь dynamic GetMoveDelta domains и decoder coverage.
+
 **Итог E0044 — selected namespace catalog lookup**
 
 `ACCEPTED_SELECTED_NAMESPACE_CATALOG_LOOKUP_BOUNDED`. GetMoveDelta Session boundary разрешает copied catalog по точному sealed tree name. Одна GAME-private вставка; legacy fallback, полное сравнение entries и currentness fences сохранены. Src-tree `e370a91fbdd0a1867ff5d4a0568aaa389c631a68`. [Результаты](native-game-runtime/evidence/iteration-0042/component-summary.json).

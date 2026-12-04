@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "experiment": "E0045",
+  "status": "passed",
+  "source_parent": "36b87b1aae11124c17909a903f05f91da68b670b",
+  "production_src_tree": "abbb8e29e5068750709237c68cd8a3c802407233",
+  "production_changed": true,
+  "production_speed_claim": false,
+  "full_startup_campaign_tick_acceptance": false,
+  "report": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0043\\parser-protocol\\protocol.json",
+    "bytes": 16994,
+    "sha256": "13e1d6be305bf0110c44234ed3cc6a435dafcf8f2e3c1a8b40329dfaf94a39bd"
+  },
+  "totals": {
+    "parser_groups": 64,
+    "output_rejections": 20,
+    "generated_exact_restores": 6,
+    "CLI_exit2": 2,
+    "semantic_comparisons": 2
+  },
+  "comparisons": [
+    {
+      "kind": "all parser semantic fields",
+      "excluded": [
+        "source.build_id",
+        "source.configuration"
+      ],
+      "passed": true
+    },
+    {
+      "kind": "all four existing header completion rows",
+      "excluded": [],
+      "passed": true
+    }
+  ]
+}
