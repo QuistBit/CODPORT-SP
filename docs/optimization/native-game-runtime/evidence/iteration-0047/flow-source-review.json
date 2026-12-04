@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "experiment": "E0049",
+  "status": "source-clear-bounded-conditional-flow-and-privacy",
+  "source_parent": "460d19f9d804fd879207614ae7cd4e5b707399a5",
+  "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+  "flow": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0047\\corner-value-flow.json",
+    "bytes": 17294,
+    "sha256": "4eb3e5e2280870bbe8c6da5e98d5eb87931d4a3053b0e78c8fa34ee296ef2245"
+  },
+  "reviewed_scripts": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0047\\corner_flow_probe_e49.py",
+      "bytes": 7537,
+      "sha256": "13f3cc5fa8e9c8a9f653a4f48b6c178987a0d017ff856e5c0f3b72074329bc3f"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0047\\corner_flow_trace_e49.py",
+      "bytes": 5756,
+      "sha256": "87ee7d5a0557d7866c50e2c6e4710b76e68dde090237945a1d07c6ac057fdf85"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0047\\corner_callee_xref_e49.py",
+      "bytes": 6530,
+      "sha256": "694460925e6fd1494d92d38ad3eab31737cdd1b373da0a35fd342f3b192621f2"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0047\\corner_animset_producers_e49.py",
+      "bytes": 4441,
+      "sha256": "6453270351d6ae06d95bebb1fae96ffd63e0c41d59876baf67866c4c0fe83c00"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0047\\corner_local_closure_e49.py",
+      "bytes": 5852,
+      "sha256": "2f2af1693df2e19b332eaac62c74317a6ee05f7ae565cb7b6a2eb92d49c4158c"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0047\\corner_selector_trace_e49.py",
+      "bytes": 3960,
+      "sha256": "db05a2a7c6017fc745bde166528ae66600efc68dfb0c13ba9a50790071501c30"
+    }
+  ],
+  "source_review": {
+    "six_targeted_scripts_emit_metadata_not_original_source_or_token_slices": true,
+    "writer_paths_are_authored_metadata_only": true,
+    "conditional_constructor_leaf_set_matches_two_exact_key_writers": true,
+    "no_literal_empty_array_initialization_claim": true,
+    "no_exact_guard_dominance_claim": true,
+    "no_global_or_loop_reaching_domain_claim": true,
+    "original_target_name_string_interpretation_unresolved": true,
+    "source_hashes_and_metadata_evidence_pins_verified": true
+  },
+  "conditional_two_leaves": [
+    "corner2rambo_left",
+    "corner2rambo_right"
+  ],
+  "reviewed_boundary": "Known stock constructor/local caller edges, if the selected key retains its producer value. This does not close repeated loops, exported/dynamic/reflected entry domains or all campaign GetMoveDelta values.",
+  "independent_targeted_in_memory_check": {
+    "module": "animscripts/corner.gsc",
+    "module_sha256": "658aba916a591f7772a3da12dbc6767862a3a5c310ab76e97fd65a7af5e7e521",
+    "function": "CornerAttack",
+    "line_range": [
+      62,
+      223
+    ],
+    "container_parameter_index": 1,
+    "container_occurrences": 17,
+    "all_occurrences_static_string_index_reads": true,
+    "root_or_index_writes_observed": 0,
+    "bare_whole_container_uses_observed": 0,
+    "scope": "One scoped original member read in RAM; no bytes/snippets written. This observation is deferred rather than expanding the frozen conditional flow proof or claiming all transitive alias/iteration behavior."
+  },
+  "original_GSC_members_read_in_memory": 1,
+  "original_payloads_written": false,
+  "original_payloads_embedded": false,
+  "native_jobs": 0,
+  "production_edits": 0,
+  "index_mutations": 0,
+  "remaining_limits": [
+    "Implicit local-index construction relies on existing ordinary function-local array semantics; no new original VM semantics oracle is claimed.",
+    "Only the two conditional resources are qualified; successful DATA is separate from successful live GAME provider query.",
+    "Later iteration/external/reflected entry domains and seven other dynamic sites stay open."
+  ]
+}

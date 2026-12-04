@@ -6,20 +6,34 @@
 | Рабочая ветка | `optimization/native-game-runtime` |
 | Исходная ветка | `architecture/native-actor-runtime` |
 | Base SHA | `be32540c857f6b099eade25f843065263eb19c6b` |
-| Последний принятый коммит до итерации | `df334ce2485c5ad10b07ad34272cba5164a6bd3e` |
-| Итерация | `0046`, E0048 typed randomfloat diagnostic |
-| Этап | P0/P6, capture on live Program before failed-link reset |
-| Текущая подзадача | B4D2B2D DONE bounded; parent D2B/D2 IN_PROGRESS |
-| Сделано | Failure-only typed receipt на живом Program до drop/reset; новые API/layout/state/cvar не вводятся. |
-| Незавершённое | Integer-literal semantic frontier, original ENGINE getter/publication/ambient witness, genuine Actor construction/start, required-resource closure и full active GAME tick. |
-| Производственное состояние | Src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658`; Два GAME-private файла; прежние gate/domain/VM/Session/RNG bodies и14 whole-file контрактов сохранены. |
-| Компиляция | Fresh ENGINE/GAME/CGAME/UI PASS; 60 GAME objects,54/5/1 header contexts, exact2changed-source readsets; normal wrapper exit0/zero stderr. Хеши/config в build-summary.json. |
-| Тесты | V3 plain/ASan:50 new diagnostic groups;176 existing cases/24 domain/8 exhaustion/22 selectors;1 exact comparison; broader4compile/5run;3 actual ENGINE observations,2 identical live receipts. V1/V2 test-only failures retained/excluded. |
-| Блокеры | B4B2 matching decoded original ENGINE getter/type-int conversion/AddFloat/ambient witness отсутствует; packed disk ENGINE не даёт этого доказательства. Integer-tag literal refusal теперь установлен точно, расширение домена не разрешено наблюдением. Actor/world/startup/tick и actual native invocation ещё не приняты. |
-| Следующий шаг | NGR-0117B4D3: начать с сохранённого E0042 dynamic GetMoveDelta site animscripts/corner.gsc:270, lexical owner CornerRambo. Проследить действительные parameter/local producers и вызывающие пути, выделить доказанный набор animation values/required generic_human leaves, затем проверить соответствующий decoder/provider на ограниченном авторском fixture. Не считать соседние lexical references value set и не повторять завершённый all-archive census. Отдельный integer-literal frontier animscripts/death:516 не обходить; B4B2 getter/publication/ambient witness остаётся BLOCKED. |
+| Последний принятый коммит до итерации | `460d19f9d804fd879207614ae7cd4e5b707399a5` |
+| Итерация | `0047`, E0049 dynamic GetMoveDelta DATA coverage |
+| Этап | P0/P6, bounded original value-flow and actual resource decoder/DATA component |
+| Текущая подзадача | B4D3 IN_PROGRESS; first scoped producer/resource part completed |
+| Сделано | Добавлены targeted stock value-flow metadata и DATA-only тест на двух настоящих клипах; production code не менялся. |
+| Незавершённое | CornerAttack/table mutation/escape и последующие loop iterations; полный reaching-value/guard proof, exported/dynamic callers, остальные7 dynamic sites и live GAME/Actor/startup/tick. |
+| Производственное состояние | Src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658`; Production src unchanged относительно parent; новых API/layout/provider/cvar/world grants нет. |
+| Компиляция | Fresh Windows x86 ENGINE/GAME/CGAME/UI PASS;60 GAME objects54/5/1 contexts, normal wrapper exit0/zero stderr. Production inputs change set пуст; все модульные hashes/config в build-summary.json. |
+| Тесты | 48 DATA groups на2 config×2 leaf×12 групп:64 accepted/60 refused calls,8 owned decodes/8 decoder refusals,2 actual catalog parses,1 exactplain/ASancomparison. Actual4 Source/Include readsets проверены на parent Git equivalence. VM/Session/GAME query не исполнялись. |
+| Блокеры | Original ENGINE getter/publication/ambient witness для B4B2 по-прежнему отсутствует; реальный preflight frontier animscripts/death:516 не обходился. Незавершённый Corner table flow доступен для дальнейшего анализа, не объявляется внешним BLOCKED. |
+| Следующий шаг | Продолжить NGR-0117B4D3 с границы CornerBehavior→CornerAttack:43 и последующих итераций while:17. По уже сохранённым stock source identities установить alias/mutation/escape пути переданного целиком table и сохранность нужного slot, включая wait/реентерабельные вызовы и exported/dynamic callers. Наблюдение аудитора о17 статических reads без root writes/escapes использовать как исходную подсказку, не как полный semantic proof. После закрытия этой границы обновить reaching-value набор CornerRambo:270 и перейти к следующему из оставшихся7 dynamic sites. Не повторять завершённый GetMoveDelta census, не обходить integer-RNG frontier и не давать GAME readiness по DATA. |
 | Автоматизация | `codport-sp-game` ACTIVE, каждые 30 минут |
 
 Актуальная вершина определяется Git. Последний принятый SHA относится к состоянию до этой итерации. Запуск продолжает работу под процессным mutex по [регламенту](AUTOMATION.md).
+
+**Итог E0049 — bounded dynamic GetMoveDelta DATA coverage**
+
+`ACCEPTED_CONDITIONAL_CORNER_MOVE_DELTA_DATA_COVERAGE`. Исследован actual stock producer/caller путь к GetMoveDelta в animscripts/corner.gsc:270 (CornerRambo): param0 получает один table slot через локальный CornerBehavior:39, а четыре известных stock SubState вызова получают table через chooser. Две exact constructor записи задают corner2rambo_right и corner2rambo_left. Это условный constructor/local-caller набор при сохранности slot, без доказательства guard dominance, последующих loop iterations, CornerAttack escape и произвольных exported/dynamic/reflection callers. Таблицы создаются implicit local indexed writes, а не явным literal[]. D3 остаётся IN_PROGRESS.
+
+Новый автономный компонент проверил настоящий public catalog parser на winning generic_human ATR и неизменённые C1AR14_Decode/R243MoveDeltaData на двух настоящих winning XAnim. Plain/ASan прошли 48 групп:64 принятых и60 отклонённых DATA calls,8 owned decodes/8 decoder refusals,2 catalog parses; одна точная same-source plain/ASan сверка. Проверены argc defaults/ignored nonfinite inputs, consumed invalid phase refusal/unchanged output, нулевой equal phase, finite forward/reverse и repeatability, ownership после освобождения borrowed bytes, exact EOF и output alias/canaries. Это не VM backend матрица. Новых ошибок/отклонённых native попыток не было.
+
+Свежая Windows x86 сборка ENGINE/GAME/CGAME/UI прошла:60 GAME objects,54/5/1 header contexts, normal wrapper exit0/zero stderr. Производственный src-tree0fe962e5eb7495f8727f177ddc42b0a228895658 не изменён; добавлены только тестовые инструменты и доказательства.
+
+Приняты только условный source-proven constructor/local-caller набор и реальные catalog/decoder/DATA проверки этих2 ресурсов. Guard dominance, loop/global domain closure, original numeric oracle/equivalence, VM/Session execution, live bank/provider query, GAME/Actor/world/full startup/campaign/tick не подтверждаются. Actual site передаёт argc3 с normalized0→1; остальные interval/default cases — авторские проверки существующего DATA adapter. Source unchanged; клиент/renderer/DObj/Pathfinder/original GSC не менялись. ASan охватывает новый main со всеми фактически включёнными root/DATA headers и3 production GSC TU, не весь GAME DLL. Original ATR/XAnim private bytes остаются локально readonly/hash-only и не попадают даже в compressed metadata. Нового ZIP/server нет.
+
+Следующий конкретный шаг: Продолжить NGR-0117B4D3 с границы CornerBehavior→CornerAttack:43 и последующих итераций while:17. По уже сохранённым stock source identities установить alias/mutation/escape пути переданного целиком table и сохранность нужного slot, включая wait/реентерабельные вызовы и exported/dynamic callers. Наблюдение аудитора о17 статических reads без root writes/escapes использовать как исходную подсказку, не как полный semantic proof. После закрытия этой границы обновить reaching-value набор CornerRambo:270 и перейти к следующему из оставшихся7 dynamic sites. Не повторять завершённый GetMoveDelta census, не обходить integer-RNG frontier и не давать GAME readiness по DATA.
+
+[Доказательства и команды](evidence/iteration-0047/README.md).
 
 **Итог E0048 — typed live randomfloat refusal receipt**
 

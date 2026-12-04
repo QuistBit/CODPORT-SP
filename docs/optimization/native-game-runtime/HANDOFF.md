@@ -1,6 +1,22 @@
 # Передача работы по серверному runtime
 
-Рабочая ветка `optimization/native-game-runtime`, parent `df334ce2485c5ad10b07ad34272cba5164a6bd3e`, iteration 0046 / E0048. Production src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658`. Автоматизация ACTIVE / 30 минут.
+Рабочая ветка `optimization/native-game-runtime`, parent `460d19f9d804fd879207614ae7cd4e5b707399a5`, iteration 0047 / E0049. Production src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658`. Автоматизация ACTIVE / 30 минут.
+
+**Итог E0049 — bounded dynamic GetMoveDelta DATA coverage**
+
+`ACCEPTED_CONDITIONAL_CORNER_MOVE_DELTA_DATA_COVERAGE`. Исследован actual stock producer/caller путь к GetMoveDelta в animscripts/corner.gsc:270 (CornerRambo): param0 получает один table slot через локальный CornerBehavior:39, а четыре известных stock SubState вызова получают table через chooser. Две exact constructor записи задают corner2rambo_right и corner2rambo_left. Это условный constructor/local-caller набор при сохранности slot, без доказательства guard dominance, последующих loop iterations, CornerAttack escape и произвольных exported/dynamic/reflection callers. Таблицы создаются implicit local indexed writes, а не явным literal[]. D3 остаётся IN_PROGRESS.
+
+Новый автономный компонент проверил настоящий public catalog parser на winning generic_human ATR и неизменённые C1AR14_Decode/R243MoveDeltaData на двух настоящих winning XAnim. Plain/ASan прошли 48 групп:64 принятых и60 отклонённых DATA calls,8 owned decodes/8 decoder refusals,2 catalog parses; одна точная same-source plain/ASan сверка. Проверены argc defaults/ignored nonfinite inputs, consumed invalid phase refusal/unchanged output, нулевой equal phase, finite forward/reverse и repeatability, ownership после освобождения borrowed bytes, exact EOF и output alias/canaries. Это не VM backend матрица. Новых ошибок/отклонённых native попыток не было.
+
+Свежая Windows x86 сборка ENGINE/GAME/CGAME/UI прошла:60 GAME objects,54/5/1 header contexts, normal wrapper exit0/zero stderr. Производственный src-tree0fe962e5eb7495f8727f177ddc42b0a228895658 не изменён; добавлены только тестовые инструменты и доказательства.
+
+Приняты только условный source-proven constructor/local-caller набор и реальные catalog/decoder/DATA проверки этих2 ресурсов. Guard dominance, loop/global domain closure, original numeric oracle/equivalence, VM/Session execution, live bank/provider query, GAME/Actor/world/full startup/campaign/tick не подтверждаются. Actual site передаёт argc3 с normalized0→1; остальные interval/default cases — авторские проверки существующего DATA adapter. Source unchanged; клиент/renderer/DObj/Pathfinder/original GSC не менялись. ASan охватывает новый main со всеми фактически включёнными root/DATA headers и3 production GSC TU, не весь GAME DLL. Original ATR/XAnim private bytes остаются локально readonly/hash-only и не попадают даже в compressed metadata. Нового ZIP/server нет.
+
+Следующий конкретный шаг: Продолжить NGR-0117B4D3 с границы CornerBehavior→CornerAttack:43 и последующих итераций while:17. По уже сохранённым stock source identities установить alias/mutation/escape пути переданного целиком table и сохранность нужного slot, включая wait/реентерабельные вызовы и exported/dynamic callers. Наблюдение аудитора о17 статических reads без root writes/escapes использовать как исходную подсказку, не как полный semantic proof. После закрытия этой границы обновить reaching-value набор CornerRambo:270 и перейти к следующему из оставшихся7 dynamic sites. Не повторять завершённый GetMoveDelta census, не обходить integer-RNG frontier и не давать GAME readiness по DATA.
+
+[Доказательства и команды](evidence/iteration-0047/README.md).
+
+Production code/shared interfaces untouched; возможные интеграционные конфликты ограничены новыми test tools и документацией. Fixed21 GAME bank и clock/currentness/callback fences сохранены. Для будущего расширения resource coverage нужен законченный reaching-value/required-tree proof и отдельная live owner/Session квалификация; DATA result не предоставляет VM animation или GAME readiness. Source-only cost finding про heap/full-root copy/memcmp не устанавливает избыточность проверок. Необходимы полноценные игровые проверки Actors/save-load/notetracks/tick в реальном world; текущие проверки не равны campaign acceptance.
 
 **Итог E0048 — typed live randomfloat refusal receipt**
 
