@@ -1,0 +1,27 @@
+{
+  "experiment": "E0066",
+  "concurrent_cases": [
+    "e0066-original-v2",
+    "e0066-port"
+  ],
+  "observed_errors": [
+    {
+      "case": "e0066-port",
+      "text": "window capture timed out: timed out waiting on channel",
+      "occurrences": 2
+    },
+    {
+      "case": "e0066-original-v2",
+      "text": "computer-use request timed out: get_window_state",
+      "occurrences": 1
+    }
+  ],
+  "after_owned_port_stop_original_capture_recovered": true,
+  "concurrency_is_proven_root_cause": false,
+  "sequential_port_v2_menu_capture_succeeded": true,
+  "sequential_port_v2_later_failed_activation": "failed to activate captured window",
+  "after_failed_activation_window_inventory_empty": true,
+  "sequential_port_v2_owned_deadline_expired": true,
+  "RDP_session_was_active_during_earlier_capture_failures": true,
+  "next_rule": "One software-GL game at a time; port first for the pending jump/R241 test; reserve full load and cleanup time."
+}

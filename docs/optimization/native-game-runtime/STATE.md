@@ -1,5 +1,30 @@
 # Состояние Native Campaign Restoration
 
+**E0066 / итерация 0064 — стойки оригинала и исправленный тестовый профиль; jump/trace ещё TESTING**
+
+Добавлены фиксированные opt-in presets `--test-mouse-preset stance|stance-trace` при `--test-mouse-controls`. Default/basic сохраняет точные655B/SHA72026b3f…d6ab и прежнюю metadata. В исправленном stance M1 — строго одиночный `+gostand` для штатного подъёма/прыжка, M2 переключает `gocrouch↔goprone`, M3 — `viewpos`; прежние wheel ON/OFF сохранены. Port-only stance-trace меняет M3 на штатный bounded R241 start/stop с viewpos. Произвольный CFG не принимается, legacy capability/typed guards и финальный copy-hash gate сохранены. T tool-only commit `b891876f84c162ce3f07e29adc042613383473db` опубликован отдельно, без merge.
+
+Первый retail prototype дал camera XY `(4280 -4615)`, yaw−82, Z `−30→−50→−79`: standing/crouch/prone и HUD реально наблюдались. Его третий selector, голый `gostand`, оставил Z−79; общий selector отклонён. Следующий M1 `+gostand` визуально поднял игрока, без последующего numeric sample. Это не доказательство отсутствия регистрации original command или всей семантики стойки. В final profile удалён этот selector: подъём идёт через исходный `+gostand`, jump пока не принят.
+
+Повторный original и первый port запускались одновременно; оба получили WGC timeouts. После остановки port захват original восстановился — корреляция, не доказанная причина в renderer. Такой параллельный запуск был неудачным решением для стенда; дальше только последовательные игры. Fresh standalone port нормально показал меню и достиг Training GSC750ms/diary, но его owned360s deadline истёк при последнем diary input. Полная corrected live verification, прыжок и R241 capture не выполнены, CSV нет. Нельзя считать loading/preset marker подтверждением этих действий.
+
+CoD source0fe / ENGINEe406 / прежние3DLL неизменны, CoD не пересобиралась. Initial31 tool compatibility checks, final payload/default/syntax и independent7factory refusals PASS; это не GAME/VM suite. Все4game children reaped / immutable pins PASS. RDP self-exit0, wall1501.3920099s / no outer timeout / jobclosed/reaped, late WTS2 state4, no logoff. Нет full Training/physics/parity/audio/performance grant; E0065 первые3цели сохранены как отдельный предыдущий результат. [Доказательства и команды](evidence/iteration-0064/README.md).
+
+| Поле | Состояние после итерации0064 |
+|---|---|
+| Серверная ветка / Base | `optimization/native-game-runtime` / `be32540c857f6b099eade25f843065263eb19c6b` от `architecture/native-actor-runtime` |
+| Последний принятый серверный коммит до публикации | `9f366f16ea060be2acd378a430bdd05323bc84f9`; итоговый SHA этой итерации определяется Git |
+| Текущий этап | P0 / NCR-011 stance/trace preset IMPLEMENTED, functional acceptance TESTING; NCR-012 E0065 first3DONE retained, course4 open |
+| Client test tool / CoD | Tool-only `b891876f84c162ce3f07e29adc042613383473db` поверхfc7206; capture source948386ad / ENGINEe406 /3DLL unchanged, no merge |
+| Сделано | Retail crouch/prone numeric camera witness; rejected plain-stand selector; fixed two-state preset и port-only bounded trace toggle; guarded/default-compatible tooling |
+| Незавершённое | Corrected full original/port cycle/rise/jump, actual R241 acknowledgement+pairedCSV; obstaclecourse/weapons/fullTraining/save-load/transition/parity/audio/wholeSVcost |
+| Компиляция / тесты | CoD NR: source/binaries unchanged; syntax/default/payload/capability/factory checks PASS. Actual retail subset accepted, port jump/posture/trace НЕ принят |
+| Ограничения | Concurrent software-GL capture timeouts; do not run two games together. Late360s case was insufficient for loading+tests. M3 changes toggle even if R241 start refuses: require real ACK+validpair. Snapshot/prediction trace is not independent authoritative SV jump |
+| Следующий конкретный шаг | Новый finite RDP, sequential PORT FIRST with `--test-mouse-controls --test-mouse-preset stance-trace --seconds 1200`. До запуска оставить минимум full measured load(~5мин)+test+cleanup (~10мин remaining lease). Confirm normal intro finish/standing/OFF; M3 start ACK, ordinary M1 jump, M3 stop/export, validatepair. Separately stable crouch/prone/M1rise; then original corrected stance only if enough remaining time. No short late trial, no cheat/SMP changes. After this continue natural course4; first3 replay only for access, fresh targets reread |
+| Автоматизация | `codport-sp-game` ACTIVE30мин, mutex guarded; all current game/RDP processes closed |
+
+Текущий исходный код компилируем; новые presets выключены по умолчанию и не означают завершения функциональной приёмки. Не выдавать JSON/trace за save/resume. Spawn156 и headless GAME/B4B2/D3 остаются открытыми.
+
 E0065 cleanup: local RDP self-exit 0 / wall 1500.4656656 s / no outer timeout / job closed / reaped; later WTS session2 state4; no logoff. [Receipt](evidence/iteration-0063/rdp-cleanup.json).
 
 **E0065 / итерация 0063 — первые три цели Training завершены в одном прогоне**

@@ -1,5 +1,18 @@
 # Измерения нативной GAME
 
+**E0066 /0064 — partial actuator trials; не A/B**
+
+Same VPS Windows Server2025 / KVM4vCPU / около8GiB / no GPU, Mesa26.3.1 llvmpipe/GL4.6/year2005. Старые CoD binaries/source0fe, новые только test CFG/launchers. По одному разному workload; original-v2 и port первый пересекались, были capture timeouts. Ни пары контроля/кандидата, ни comparable repeat, ни GAME-only scope нет.
+
+| Полный собственный процесс | Wall, s | CPU, s (user / kernel) | Peak working set, B | Peak pagefile, B |
+|---|---:|---:|---:|---:|
+| Original prototype, own supervisor stop | 440.8887385 | 889.0 (746.8125 / 142.1875) | 247762944 | 287014912 |
+| Original v2, owned480s deadline | 480.6088545 | 916.890625 (768.515625 / 148.375) | 230567936 | 264052736 |
+| Port concurrent, own supervisor stop | 249.5476931 | 329.96875 (277.328125 / 52.640625) | 159154176 | 430182400 |
+| Port standalone v2, owned360s deadline | 360.3950158 | 654.171875 (557.09375 / 97.078125) | 671465472 | 917270528 |
+
+Все reaped/allpins PASS. Это loading/menu/diary/stance/operator-wait/renderer полные процессы; числа не дают ускорения, hardware FPS или стоимости тика. Retail crouch/prone camera deltas приняты в bounded scope; corrected cycle/jump/trace TESTING. [Case receipts](evidence/iteration-0064/runtime-cases.json).
+
 **E0065 / 0063 — gameplay progression, не benchmark**
 
 Same VPS Windows Server 2025 / KVM4vCPU / около8GiB / no GPU, Mesa26.3.1 llvmpipe LLVM23.1.6 / GL4.6 compatibility / extensionyear2005. Прежние source0fe/test ENGINEe406/3DLL, fixed controls CFG72026b3f…d6ab. Один functional port workload: menu/loading/diary, пять табличек, случайная цель, подход к воротам, camera/viewpos/objectives. Original control/A–B/B–A/repeats отсутствуют.

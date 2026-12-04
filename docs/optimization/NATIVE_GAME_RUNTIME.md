@@ -1,5 +1,17 @@
 # Нативный серверный runtime GAME
 
+**E0066 / итерация 0064 — стойки оригинала и исправленный тестовый профиль; jump/trace ещё TESTING**
+
+Добавлены фиксированные opt-in presets `--test-mouse-preset stance|stance-trace` при `--test-mouse-controls`. Default/basic сохраняет точные655B/SHA72026b3f…d6ab и прежнюю metadata. В исправленном stance M1 — строго одиночный `+gostand` для штатного подъёма/прыжка, M2 переключает `gocrouch↔goprone`, M3 — `viewpos`; прежние wheel ON/OFF сохранены. Port-only stance-trace меняет M3 на штатный bounded R241 start/stop с viewpos. Произвольный CFG не принимается, legacy capability/typed guards и финальный copy-hash gate сохранены. T tool-only commit `b891876f84c162ce3f07e29adc042613383473db` опубликован отдельно, без merge.
+
+Первый retail prototype дал camera XY `(4280 -4615)`, yaw−82, Z `−30→−50→−79`: standing/crouch/prone и HUD реально наблюдались. Его третий selector, голый `gostand`, оставил Z−79; общий selector отклонён. Следующий M1 `+gostand` визуально поднял игрока, без последующего numeric sample. Это не доказательство отсутствия регистрации original command или всей семантики стойки. В final profile удалён этот selector: подъём идёт через исходный `+gostand`, jump пока не принят.
+
+Повторный original и первый port запускались одновременно; оба получили WGC timeouts. После остановки port захват original восстановился — корреляция, не доказанная причина в renderer. Такой параллельный запуск был неудачным решением для стенда; дальше только последовательные игры. Fresh standalone port нормально показал меню и достиг Training GSC750ms/diary, но его owned360s deadline истёк при последнем diary input. Полная corrected live verification, прыжок и R241 capture не выполнены, CSV нет. Нельзя считать loading/preset marker подтверждением этих действий.
+
+CoD source0fe / ENGINEe406 / прежние3DLL неизменны, CoD не пересобиралась. Initial31 tool compatibility checks, final payload/default/syntax и independent7factory refusals PASS; это не GAME/VM suite. Все4game children reaped / immutable pins PASS. RDP self-exit0, wall1501.3920099s / no outer timeout / jobclosed/reaped, late WTS2 state4, no logoff. Нет full Training/physics/parity/audio/performance grant; E0065 первые3цели сохранены как отдельный предыдущий результат. [Доказательства и команды](native-game-runtime/evidence/iteration-0064/README.md).
+
+P0 теперь имеет fixed stance/trace test facilities, но их real corrected live acceptance остаётся впереди. Параллельное исполнение двух software-GL игр больше не использовать в этом стенде. Сохранены E0065 first3 natural goals и вся прежняя серверная очередь; новые observer/pose числа не принимают полное игровое поведение.
+
 **E0065 / итерация 0063 — первые три цели Training завершены в одном прогоне**
 
 Порт прошёл обычные NewGame → Regular → diary. Пять табличек осмотрены через supported Sky `scroll` с нулевыми scrollX/scrollY и смещённой точкой окна: это движение указателя без запроса drag/button. Начальная проверка дала camera XYZ `(4283 -4612 -30)` без изменения и yaw `-82→-65`, без forward ON/OFF markers. Состояние физической кнопки и оружия отдельно не измерялось; после получения оружия нужна проверка отсутствия выстрелов при таком движении.

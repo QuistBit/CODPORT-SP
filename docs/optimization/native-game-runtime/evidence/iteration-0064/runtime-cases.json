@@ -1,0 +1,301 @@
+{
+  "experiment": "E0066",
+  "iteration": 64,
+  "whole_process_metrics_not_A_B": true,
+  "raw_logs_exported": false,
+  "rows": [
+    {
+      "private_case": "e0066-original",
+      "case": "original",
+      "legacy_launcher_experiment": "E0066",
+      "source_head": "9f366f16ea060be2acd378a430bdd05323bc84f9",
+      "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+      "owner": {
+        "pid": 8964,
+        "creation_filetime": 134408824590289477,
+        "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0066-original\\runtime\\CoDSP.exe"
+      },
+      "launcher": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\automation\\native_campaign_runtime.py",
+        "bytes": 40811,
+        "sha256": "ae18e65d8c19db89725aa3780e3cf5e03da98fd31824cfe4bfdda713aa28b4bd"
+      },
+      "diagnostic_launcher": null,
+      "initial_test_controls": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0066-original\\runtime\\main\\codport_test_controls.cfg",
+        "bytes": 1163,
+        "sha256": "85da6bc47debe67689d54fddb2f03210869117848e86aa64fc10e1be842e7201"
+      },
+      "events": [
+        {
+          "line": 501,
+          "kind": "viewpos",
+          "camera_xyz_int": [
+            4280,
+            -4615,
+            -30
+          ],
+          "yaw_int": -82
+        },
+        {
+          "line": 502,
+          "kind": "CROUCH"
+        },
+        {
+          "line": 505,
+          "kind": "viewpos",
+          "camera_xyz_int": [
+            4280,
+            -4615,
+            -50
+          ],
+          "yaw_int": -82
+        },
+        {
+          "line": 506,
+          "kind": "PRONE"
+        },
+        {
+          "line": 509,
+          "kind": "viewpos",
+          "camera_xyz_int": [
+            4280,
+            -4615,
+            -79
+          ],
+          "yaw_int": -82
+        },
+        {
+          "line": 510,
+          "kind": "STAND"
+        },
+        {
+          "line": 513,
+          "kind": "viewpos",
+          "camera_xyz_int": [
+            4280,
+            -4615,
+            -79
+          ],
+          "yaw_int": -82
+        }
+      ],
+      "numeric_scope": "integer camera/eye origin, not body/server origin",
+      "r241_csv_files": [],
+      "actual_R241_start_ack_count": 0,
+      "process": {
+        "exit_code": 1,
+        "owned_child_reaped": true,
+        "terminated": true,
+        "wall_seconds": 440.88873850007076,
+        "user_cpu_seconds": 746.8125,
+        "kernel_cpu_seconds": 142.1875,
+        "cpu_seconds": 889.0,
+        "peak_working_set_bytes": 247762944,
+        "peak_pagefile_bytes": 287014912
+      },
+      "termination_reason": "owned supervisor request",
+      "process_outcome": "owned_termination",
+      "immutable_gates": {
+        "owned_child_reaped": true,
+        "runtime_unchanged": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "private_report": {
+        "path": "build\\native-campaign-runtime\\e0066-original\\report.json",
+        "bytes": 52961,
+        "sha256": "fd442e14e6d5f87b5a9e8c9a6879ac04966e0f07cca27c9181644c8652d94530"
+      },
+      "private_log": {
+        "path": "build\\native-campaign-runtime\\e0066-original\\runtime\\main\\console.log",
+        "bytes": 28254,
+        "sha256": "d0186bf5b86eeb341008173cae41aaf92718b0a109c07c27436c45bfe3a99f44"
+      }
+    },
+    {
+      "private_case": "e0066-original-v2",
+      "case": "original",
+      "legacy_launcher_experiment": "E0066",
+      "source_head": "9f366f16ea060be2acd378a430bdd05323bc84f9",
+      "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+      "owner": {
+        "pid": 12676,
+        "creation_filetime": 134408830354527857,
+        "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0066-original-v2\\runtime\\CoDSP.exe"
+      },
+      "launcher": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\automation\\native_campaign_runtime.py",
+        "bytes": 40675,
+        "sha256": "2d62ddbd3333d8acc51137bd5e6e1ca6616de95a9d00f60ab3cfb1bbb9062e3d"
+      },
+      "diagnostic_launcher": null,
+      "initial_test_controls": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0066-original-v2\\runtime\\main\\codport_test_controls.cfg",
+        "bytes": 1035,
+        "sha256": "b7c325c49f3d67fef619ff00d7732737d658daa2e5d300269b3085d13e6a0f48"
+      },
+      "events": [],
+      "numeric_scope": "integer camera/eye origin, not body/server origin",
+      "r241_csv_files": [],
+      "actual_R241_start_ack_count": 0,
+      "process": {
+        "exit_code": 1,
+        "owned_child_reaped": true,
+        "terminated": true,
+        "wall_seconds": 480.6088544999948,
+        "user_cpu_seconds": 768.515625,
+        "kernel_cpu_seconds": 148.375,
+        "cpu_seconds": 916.890625,
+        "peak_working_set_bytes": 230567936,
+        "peak_pagefile_bytes": 264052736
+      },
+      "termination_reason": "owned deadline",
+      "process_outcome": "owned_termination",
+      "immutable_gates": {
+        "owned_child_reaped": true,
+        "runtime_unchanged": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "private_report": {
+        "path": "build\\native-campaign-runtime\\e0066-original-v2\\report.json",
+        "bytes": 53006,
+        "sha256": "aa2d00ac30b6dcfa654a82c8f410f8445e3c29a290441eaa02542ed7b6555898"
+      },
+      "private_log": {
+        "path": "build\\native-campaign-runtime\\e0066-original-v2\\runtime\\main\\console.log",
+        "bytes": 27457,
+        "sha256": "87828135f2ea707fd753fa31d830f80237851c7d2aaf475203d3e069b4628b4f"
+      }
+    },
+    {
+      "private_case": "e0066-port",
+      "case": "port",
+      "legacy_launcher_experiment": "E0060",
+      "source_head": "9f366f16ea060be2acd378a430bdd05323bc84f9",
+      "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+      "owner": {
+        "pid": 13524,
+        "creation_filetime": 134408831886118625,
+        "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0066-port\\runtime\\WolfSP.exe"
+      },
+      "launcher": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\automation\\native_campaign_runtime.py",
+        "bytes": 40675,
+        "sha256": "2d62ddbd3333d8acc51137bd5e6e1ca6616de95a9d00f60ab3cfb1bbb9062e3d"
+      },
+      "diagnostic_launcher": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\tools\\automation\\window_capture_trial.py",
+        "bytes": 4848,
+        "sha256": "8b6b72e9097eeb85050152b9b9d74276b4a6ea3ad69c17328f34e5cadde3d2e2"
+      },
+      "initial_test_controls": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0066-port\\profile\\main\\codport_test_controls.cfg",
+        "bytes": 1262,
+        "sha256": "3c5bda28ce4f78ebd8326080623c6e59827e1235ffe65ac5726a600ad6971a50"
+      },
+      "events": [],
+      "numeric_scope": "integer camera/eye origin, not body/server origin",
+      "r241_csv_files": [],
+      "actual_R241_start_ack_count": 0,
+      "process": {
+        "exit_code": 1,
+        "owned_child_reaped": true,
+        "terminated": true,
+        "wall_seconds": 249.5476931000594,
+        "user_cpu_seconds": 277.328125,
+        "kernel_cpu_seconds": 52.640625,
+        "cpu_seconds": 329.96875,
+        "peak_working_set_bytes": 159154176,
+        "peak_pagefile_bytes": 430182400
+      },
+      "termination_reason": "owned supervisor request",
+      "process_outcome": "owned_termination",
+      "immutable_gates": {
+        "owned_child_reaped": true,
+        "runtime_unchanged": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "private_report": {
+        "path": "build\\native-campaign-runtime\\e0066-port\\report.json",
+        "bytes": 1617671,
+        "sha256": "a9bfad5e4e3e38e8aabae168277d253ca451274a6e3a997e5aa5e3b15c2c60a4"
+      },
+      "private_log": {
+        "path": "build\\native-campaign-runtime\\e0066-port\\profile\\main\\rtcwconsole.log",
+        "bytes": 90116,
+        "sha256": "4956b52b442a308380395b90830f2e7a858479611270e3508e55e9d8936167a9"
+      }
+    },
+    {
+      "private_case": "e0066-port-v2",
+      "case": "port",
+      "legacy_launcher_experiment": "E0060",
+      "source_head": "9f366f16ea060be2acd378a430bdd05323bc84f9",
+      "production_src_tree": "0fe962e5eb7495f8727f177ddc42b0a228895658",
+      "owner": {
+        "pid": 10668,
+        "creation_filetime": 134408835688124111,
+        "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0066-port-v2\\runtime\\WolfSP.exe"
+      },
+      "launcher": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\automation\\native_campaign_runtime.py",
+        "bytes": 40675,
+        "sha256": "2d62ddbd3333d8acc51137bd5e6e1ca6616de95a9d00f60ab3cfb1bbb9062e3d"
+      },
+      "diagnostic_launcher": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-window-capture-test\\tools\\automation\\window_capture_trial.py",
+        "bytes": 4848,
+        "sha256": "8b6b72e9097eeb85050152b9b9d74276b4a6ea3ad69c17328f34e5cadde3d2e2"
+      },
+      "initial_test_controls": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0066-port-v2\\profile\\main\\codport_test_controls.cfg",
+        "bytes": 1262,
+        "sha256": "3c5bda28ce4f78ebd8326080623c6e59827e1235ffe65ac5726a600ad6971a50"
+      },
+      "events": [],
+      "numeric_scope": "integer camera/eye origin, not body/server origin",
+      "r241_csv_files": [],
+      "actual_R241_start_ack_count": 0,
+      "process": {
+        "exit_code": 1,
+        "owned_child_reaped": true,
+        "terminated": true,
+        "wall_seconds": 360.3950158000225,
+        "user_cpu_seconds": 557.09375,
+        "kernel_cpu_seconds": 97.078125,
+        "cpu_seconds": 654.171875,
+        "peak_working_set_bytes": 671465472,
+        "peak_pagefile_bytes": 917270528
+      },
+      "termination_reason": "owned deadline",
+      "process_outcome": "owned_termination",
+      "immutable_gates": {
+        "owned_child_reaped": true,
+        "runtime_unchanged": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "private_report": {
+        "path": "build\\native-campaign-runtime\\e0066-port-v2\\report.json",
+        "bytes": 1618415,
+        "sha256": "c6849f25d9023e0638b5fd0ba889ecf8ab9757bb406af4693f18d4707ba419dd"
+      },
+      "private_log": {
+        "path": "build\\native-campaign-runtime\\e0066-port-v2\\profile\\main\\rtcwconsole.log",
+        "bytes": 542173,
+        "sha256": "19bce696aad43ce1afaf5f7a78213e4671e07e3600d36eb32a2fbee18d9374c4"
+      }
+    }
+  ]
+}

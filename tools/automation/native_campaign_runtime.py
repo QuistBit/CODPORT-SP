@@ -54,13 +54,38 @@ TEST_MOUSE_CONTROLS = (    '// Optional all-map actuator profile; original defau
 )
 
 
-def mouse_controls_profile():
-    data = TEST_MOUSE_CONTROLS.encode('ascii')
-    return {'name': 'codport_test_controls.cfg', 'content': TEST_MOUSE_CONTROLS,
+TEST_MOUSE_STANCE_CONTROLS = TEST_MOUSE_CONTROLS + (
+    'set codport_test_stance_crouch "echo CODPORT_TEST_STANCE_CROUCH; gocrouch; set codport_test_stance vstr codport_test_stance_prone"\n'
+    'set codport_test_stance_prone "echo CODPORT_TEST_STANCE_PRONE; goprone; set codport_test_stance vstr codport_test_stance_crouch"\n'
+    'set codport_test_stance "vstr codport_test_stance_crouch"\n'
+    'bind MOUSE2 "vstr codport_test_stance"\n'
+    'bind MOUSE1 "+gostand"\n'
+)
+
+
+TEST_MOUSE_STANCE_TRACE_CONTROLS = TEST_MOUSE_STANCE_CONTROLS + (
+    'set cp_trace_on "viewpos; r241_trace start; set cp_trace_cmd vstr cp_trace_off"\n'
+    'set cp_trace_off "viewpos; r241_trace stop; set cp_trace_cmd vstr cp_trace_on"\n'
+    'set cp_trace_cmd "vstr cp_trace_on"\n'
+    'bind MOUSE3 "vstr cp_trace_cmd"\n'
+)
+
+
+def mouse_controls_profile(preset='basic'):
+    need(type(preset) is str and preset in ('basic', 'stance', 'stance-trace'), 'Fixed test mouse preset required')
+    content = {'basic': TEST_MOUSE_CONTROLS, 'stance': TEST_MOUSE_STANCE_CONTROLS,
+               'stance-trace': TEST_MOUSE_STANCE_TRACE_CONTROLS}[preset]
+    data = content.encode('ascii')
+    profile = {'name': 'codport_test_controls.cfg', 'content': content,
             'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest(),
             'scope': 'Explicit optional all-map controls-only test; normal bind/vstr/forward/scores/viewpos. No mission, original CFG or GSC changes.',
             'latched_forward_requires_explicit_off': True,
             'physical_hold_or_focus_loss_release_claim': False}
+    if preset != 'basic':
+        profile.update(preset=preset, scope='Explicit optional all-map controls-only test; normal bind/vstr/forward/viewpos, stance cycle and single +gostand binding. No mission, original CFG or GSC changes.')
+    if preset == 'stance-trace':
+        profile['scope'] += ' Port-only existing r241_trace start/stop; predicted and snapshot flags witness, not authoritative server state.'
+    return profile
 
 
 def load(path):
@@ -440,7 +465,11 @@ def make_plan(args):
         command.extend(['+set', key, value])
     test_controls = getattr(args, 'test_mouse_controls', False)
     need(type(test_controls) is bool, 'Explicit boolean test controls opt-in required')
-    controls = mouse_controls_profile() if test_controls else None
+    test_preset = getattr(args, 'test_mouse_preset', 'basic')
+    selected_controls = mouse_controls_profile(test_preset)
+    need(test_controls or test_preset == 'basic', 'Non-basic mouse preset requires --test-mouse-controls')
+    need(test_preset != 'stance-trace' or args.case == 'port', 'Stance trace preset is port-only')
+    controls = selected_controls if test_controls else None
     if controls:
         command.extend(['+exec', controls['name']])
     if not args.menu:
@@ -521,7 +550,8 @@ def run(plan):
     controls = plan.get('test_controls_profile')
     controls_copy = None
     if controls is not None:
-        need(controls == mouse_controls_profile(), 'Exact authored controls-only profile')
+        need(type(controls) is dict, 'Exact authored controls-only profile metadata')
+        need(controls == mouse_controls_profile(controls.get('preset', 'basic')), 'Exact authored controls-only profile')
         target = profile/'main'/controls['name']
         need(not target.exists(), 'Fresh controls profile cannot replace an existing config')
         target.write_bytes(controls['content'].encode('ascii'))
@@ -640,6 +670,8 @@ def main():
                         help='Explicit Mesa legacy extension-string reporting year2000..2026; requires --mesa-manifest, default unset')
     parser.add_argument('--test-mouse-controls', action='store_true',
                         help='Opt-in all-map controls-only mouse test profile; explicit wheel OFF required before focus loss')
+    parser.add_argument('--test-mouse-preset', choices=('basic', 'stance', 'stance-trace'), default='basic',
+                        help='Fixed test controls preset; stance requires --test-mouse-controls')
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--map', default='training')
     parser.add_argument('--menu', action='store_true', help='Launch menu only; omit direct map command')
