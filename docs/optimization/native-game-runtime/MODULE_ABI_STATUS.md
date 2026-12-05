@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0114 /0112:** separate16fileproposal changes internal c1mrSkeleton_t by retaining sourceQ1024B and private DObj/cache ownership; no active source or wire/syscall/export changes. Proposed ENGINE/GAME/CGAME/UI compile/link and16source snapshots PASS, exports retained; two CGAME C4013 identical to89baseline. [Scope](evidence/iteration-0112/README.md). Cache currently mathematical foundation; actual owner/evaluation/pose transport is next and must remain a separate paired patch.
+
 **E0106 /0104:** map adapter/startup phase/token remain GAME-private in separate12fileproposal; public resource/registration/export/syscall layouts unchanged.122components/final GAME PASS; no runtime factory-version2/pose acceptance or fresh paired ENGINE/CGAME/UI build. [Source/limits](evidence/iteration-0104/README.md).
 
 **E0105 /0103:** private GAME Scene adds owner kind/serial only in separate11fileproposal. Public registration receipt/resource/syscall/export layouts unchanged; no valid public Read can precede PREPARED empty-journal binding. [Transition/source proof](evidence/iteration-0103/source-readback.json).76components/final GAME PASS, not paired runtime ABI/current pose acceptance. Existing common DObj version2 still NOT_APPLIED; no active client/renderer interface change.

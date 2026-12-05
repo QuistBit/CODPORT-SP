@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 111,
+  "last_completed_development_iteration": 112,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 47,
+    "completed_iterations_since_anchor": 48,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0071 full Training/input blocker unchanged. E0113 original layout/masks/null-tree component contract qualified; actual provider/tree/controller owner/firstthink/independent frame pending. No new full attempt/pass/reset.",
+      "reason": "E0071 full Training/input blocker unchanged. E0114 isolated cache foundation accepted; actual owner/evaluation/transport/firstthink/independent frame pending. No new full attempt/pass/reset.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 111
+      "last_checked_iteration": 112
     }
   },
   "last_full_training_attempt": {
@@ -435,23 +435,25 @@
       }
     ],
     "last_research_result": {
-      "id": "E0113-original-pose-layout-mask-nulltree",
-      "iteration": 111,
-      "source_parent": "b3abbe46ca727e8718666f4548a4937f3bfb2ef0",
+      "id": "E0114-lazy-pose-cache-foundation",
+      "iteration": 112,
+      "source_parent": "4c37a19ff6920559d80199aebc2aff1515dda17c",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "proposal_src_tree": "e11d1a9fee8bd8a6e25e2c4ac348afe1584f133f",
-      "status": "BOUNDED_ORIGINAL_ENGINE_NATIVE_PASS",
+      "proposal_src_tree": "1fa059f4f1e738b0533ebf6d74c37ac1fa10702b",
+      "status": "ACCEPTED_BOUNDED_CACHE_FOUNDATION_NOT_APPLIED",
       "production_changed": false,
-      "proposal_changed": false,
+      "proposal_changed": true,
       "integration_change_added": false,
-      "new_original_cases": 10,
-      "new_original_calls": 20,
-      "probe_compile": "PASS",
-      "GAME_compile": "REUSED_UNCHANGED",
+      "candidate_groups_per_configuration": 9,
+      "original_differential_groups": 6,
+      "original_rows_bitwise": 24,
+      "original_calls": 33,
+      "paired_compile": "PASS",
+      "retained_history_ASan": "PASS",
       "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0111/README.md"
+      "evidence": "evidence/iteration-0112/README.md"
     },
     "last_component_result": {
       "id": "E0094-look-parameter-phase",
@@ -514,23 +516,25 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0113-original-pose-layout-mask-nulltree",
-      "iteration": 111,
-      "source_parent": "b3abbe46ca727e8718666f4548a4937f3bfb2ef0",
+      "id": "E0114-lazy-pose-cache-foundation",
+      "iteration": 112,
+      "source_parent": "4c37a19ff6920559d80199aebc2aff1515dda17c",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "proposal_src_tree": "e11d1a9fee8bd8a6e25e2c4ac348afe1584f133f",
-      "status": "BOUNDED_ORIGINAL_ENGINE_NATIVE_PASS",
+      "proposal_src_tree": "1fa059f4f1e738b0533ebf6d74c37ac1fa10702b",
+      "status": "ACCEPTED_BOUNDED_CACHE_FOUNDATION_NOT_APPLIED",
       "production_changed": false,
-      "proposal_changed": false,
+      "proposal_changed": true,
       "integration_change_added": false,
-      "new_original_cases": 10,
-      "new_original_calls": 20,
-      "probe_compile": "PASS",
-      "GAME_compile": "REUSED_UNCHANGED",
+      "candidate_groups_per_configuration": 9,
+      "original_differential_groups": 6,
+      "original_rows_bitwise": 24,
+      "original_calls": 33,
+      "paired_compile": "PASS",
+      "retained_history_ASan": "PASS",
       "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0111/README.md"
+      "evidence": "evidence/iteration-0112/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -829,28 +833,27 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B4T2B2B2B3P3",
+    "id": "NGR-0117B4T2B2B2B3P3B",
     "status": "IN_PROGRESS",
-    "mechanism": "Implement a real server-owned lazy turret pose protocol from the qualified original masks/no-tree/controller sequence, in a separate shared-interface proposal",
+    "mechanism": "Connect the implemented lazy cache to actual server DObj/evaluation-epoch ownership and a minimal paired pose-query transport, then GAME firstthink",
     "dependencies": [
-      "E0113 original constructor/layout/masks/no-tree/model/duplicate/cache contract and10cases20actual ENGINE calls",
-      "E0112 direct non-Actor firstthink/controller gate/writer path",
-      "Current E0111 thirteen-file NOT_APPLIED proposal/source e11d1a9fee8bd8a6e25e2c4ac348afe1584f133f and actual SV DObj association/resource owners"
+      "E0114 sixteen-file NOT_APPLIED cache/source 1fa059f4f1e738b0533ebf6d74c37ac1fa10702b",
+      "Actual Build creationTree input and existing DObj key/serial/resource reference lifetimes; cache sidecar retained until last object reference",
+      "E0112/E0113 original firstthink/controller/mask/null-tree and evaluation serial contracts"
     ],
     "acceptance": [
-      "Use the existing ordered topology/resources and real map/allocation/topology/resource identity; no duplicated FS/model owner or topology-as-pose permission",
-      "An explicit validated evaluation epoch and actual tree/controller state must own the cache; ENGINE14e43f4 is an invalidation serial, not physical/logical milliseconds. Do not invent a current/no-tree/ready flag",
-      "Implement sampled-local/controller-composition/computed-model masks, incremental requested dependencies and same-epoch final-row reuse; real null-tree path may use identity roots/bind nonroots only after null tree is established",
-      "Preserve named duplicate/current canonical copies, attachment parents, controller-before-model order and separate world placement;476070/476100 operand/evaluation order differs, existing numeric kernels must be composed/extended accordingly",
-      "Qualify real factory DObj creation/tree inputs and publish a minimal separate shared-interface patch rather than inferring missing state from version2 topology receipt; nonempty tree may not silently take null branch",
-      "Component checks on actual new implementation, current proposal GAME/changed ABI consumers compile, genuine firstthink/independent frame before enabling selector/B1C; no unchanged fullgame preflight",
-      "Keep registered-model refusal until the provider is real; profile23568B logical snapshot/admission before production integration"
+      "Actual server VM invocation/frame scope supplies nonzero evaluation serial; validate map/allocation/key/topology/resource and module lifetime before/after trap, never infer epoch from milliseconds",
+      "Allocate/bind cache under real DObj owner and actual captured creationTree; zero argument in math component is not a null-tree authority. Unknown/nonempty tree must not silently use null defaults",
+      "Minimal separate shared pose transport/controller request with copied request and final owner checks; MODEL/BONE topology query alone remains insufficient",
+      "Use C1DPC implementation with sourceQ, original controller order and475d80 float materialization; no repeat broad math/resource/Actor audits or new native loader work",
+      "Wire real factory tag_aim/tag_butt and firstthink scheduling/native prefixes; preserve tag absence, partial errors/reentry/deletion/slot-reuse/cleanup; selector off before actual firstthink/independent frame",
+      "Paired compilation/components for changed inputs and genuine independent frame/bootstrap before B1C. Profile23568B snapshot/admission before production integration"
     ],
-    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0109/proposed-registration-owner.patch",
-    "proposal_src_tree": "e11d1a9fee8bd8a6e25e2c4ac348afe1584f133f",
-    "evidence": "evidence/iteration-0111/README.md",
+    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0112/proposed-pose-cache.patch",
+    "proposal_src_tree": "1fa059f4f1e738b0533ebf6d74c37ac1fa10702b",
+    "evidence": "evidence/iteration-0112/README.md",
     "not_external_blocker": true,
-    "then": "Real current tags/firstthink/independent frame and eligible independent bootstrap; performance/integration acceptance"
+    "then": "Real current tags/firstthink/independent frame, eligible bootstrap and bounded integration/performance acceptance"
   },
   "current_test_build": {
     "source_commit": "d166e0942c90b7d4c272b2bedde61b275604d037",
