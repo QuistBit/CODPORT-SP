@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "experiment": "E0112",
+  "source_parent": "d8c35276afb1c760188aeafecbfeb3777ab0ea37",
+  "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
+  "proposal_src_tree": "e11d1a9fee8bd8a6e25e2c4ac348afe1584f133f",
+  "status": "CALLER_AND_CONTROLLER_STATIC_CONTRACT_QUALIFIED",
+  "production_changed": false,
+  "proposal_changed": false,
+  "port_inputs": {
+    "src/server/sv_cod1_dobj_pool.h": {
+      "sha256": "c3ef4b2db6bd98d8fe5cd8ac46d0a98bb28efc164586456a91665a6b7ab4425f",
+      "bytes": 2579
+    },
+    "src/server/sv_cod1_dobj_query.inc": {
+      "sha256": "1de0d243a426eef77d8e29435dd833f7e7f8e214617c8db4a00d2e95b8702423",
+      "bytes": 12494
+    },
+    "src/qcommon/cod1_dobj_bone_query.h": {
+      "sha256": "ce0fb950bf537870a74839777ed2573b9e1241c07efbe046913381387677d418",
+      "bytes": 8142
+    }
+  },
+  "new_findings": [
+    "Actual non-Actor GAME22630 firstthink directly calls common prepare45a90 at22688 and226d3 after separate tag_aim/tag_butt index lookups; this is direct turret evidence, not inference from Actor GetEye.",
+    "Common prepare cache78 -> mask7c -> local7d -> optional entity1c8 controller -> model7e. Constructor index1 maps through actual table200a5a90 to20022dc0.",
+    "Controller1 uses entity floats70/74 for tag_aim and tag_aim_animated Euler(control70,control74,0), and78 for tag_flash Euler(control78,0,0). Each found bone must pass ENGINE8d before writer457e0.",
+    "ENGINE8d449ff0 returns1 only when requested input-mask bit is set and final skeleton-mask bit atblock20 is clear. It then ORs the bit into block00 andblock10 masks.",
+    "Writer457e0 uses ENGINE8b449f50 to get local32B-record base, writes quaternion via GAME0fff0 composition, clears record10 and writes supplied XYZ at14/18/1c. Controller passes genuine zero translation vector.",
+    "ENGINE84 matrix-base449ec0 uses block+30+byte(object50)*64, whereas8b local-base449f50 uses block+30+byte(object17)*64. These fields are distinct and not yet semantically named.",
+    "Current port SV query only MODEL/BONE topology/name/index; topology key/resource/association checks do not create a current-pose owner."
+  ],
+  "reused": [
+    "Original tag/world/model numerical proofs and registered original13 calls",
+    "Original existing-tree7d/local path from94",
+    "E0111 factory/registration-owner components and isolated GAME compile",
+    "E0101 active GAME compile/components and E0102 original Training initial-frame witness"
+  ],
+  "unresolved": [
+    "Exact object17/object50 roles, transform layout/mask semantics including multi-model duplicate bones",
+    "Tree/controller/pose-cache time ownership, invalidation and reentry lifetimes sufficient for an implementation",
+    "Actual independent current-pose provider, firstthink/frame and independent map bootstrap"
+  ],
+  "not_claimed": [
+    "Original native execution this iteration",
+    "Numerical equivalence of a new provider",
+    "Whole ownership contract completed",
+    "Genuine independent map or full Training/us_intro/Proton acceptance",
+    "Performance improvement"
+  ],
+  "game_runs": 0,
+  "new_compile_required": false,
+  "new_benchmarks": false
+}

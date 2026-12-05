@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0112 /0110 — static architecture research, no measurement.** Active sourcec4a6/proposale11d/userGAMEa605 unchanged. No new CPU/wall/memory performance samples or A/B; previous compile/component results reused.23568B logical snapshot and admission cost remain unprofiled. [Contract/limits](evidence/iteration-0110/README.md).
+
 **E0111 /0109 — correctness, no speed A/B.** Source`e11d1a9fee8bd8a6e25e2c4ac348afe1584f133f`, GAME`f59ab8c2b02d899c67129a3ec6b67e15fc699454cf1a3234265267dce50d55df`, build wall57.124s. [Functional CPU/wall/memory/commands](evidence/iteration-0109/validation-summary.json):126candidate cases +control1; supervisor CPU excludes compiler descendants. New actual admission cost/frequency and unchanged logical23568B thread snapshot still unprofiled. No fullSV/server2ms/hardwareFPS claim.
 
 **E0110 /0108 — correctness; copying cost not measured.** Source`11fc34d909665a4d7c13705a00e2d079adf1f765`, GAME`dad4dfeb8b06904568de56e03d9b27d2a87948e07ac5d8a3d01a23f936295977`, build wall63.735s. Logical Current snapshots row20064/entity3128/journal360/reference16 =23568B, not measured bus traffic. [Functional CPU/wall/memory/commands](evidence/iteration-0108/validation-summary.json):520candidate cases +control1; supervisor CPU excludes compiler descendants. No A/B/fullSV/2ms/hardwareFPS claim. Profile snapshot cost/frequency before production integration.

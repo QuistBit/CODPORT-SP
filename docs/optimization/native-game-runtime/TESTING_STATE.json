@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 109,
+  "last_completed_development_iteration": 110,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 45,
+    "completed_iterations_since_anchor": 46,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0071 full Training/input blocker unchanged. E0111 constructor/registration-owner stage component accepted; current pose/firstthink/independent frame/B1C still pending. No new full attempt/pass/reset.",
+      "reason": "E0071 full Training/input blocker unchanged. E0112 static non-Actor caller/controller qualified; storage/mask/cache lifetime and real provider/firstthink/independent frame pending. No new full attempt/pass/reset.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 109
+      "last_checked_iteration": 110
     }
   },
   "last_full_training_attempt": {
@@ -435,28 +435,22 @@
       }
     ],
     "last_research_result": {
-      "id": "E0111-factory-prepare-frame-owner",
-      "iteration": 109,
-      "source_parent": "38b75f510c358e47c525e6ccf309e33882a9be89",
+      "id": "E0112-nonactor-turret-pose-contract",
+      "iteration": 110,
+      "source_parent": "d8c35276afb1c760188aeafecbfeb3777ab0ea37",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
       "proposal_src_tree": "e11d1a9fee8bd8a6e25e2c4ac348afe1584f133f",
-      "status": "ACCEPTED_BOUNDED_FACTORY_PREPARE_FRAME_OWNER_NOT_APPLIED",
+      "status": "CALLER_AND_CONTROLLER_STATIC_CONTRACT_QUALIFIED",
       "production_changed": false,
-      "proposal_changed": true,
+      "proposal_changed": false,
       "integration_change_added": false,
-      "control_reproduction_cases": 1,
-      "new_cases_per_configuration": 63,
-      "configurations": [
-        "plain",
-        "MSVC-x86-ASan"
-      ],
-      "total_candidate_cases": 126,
-      "GAME_compile": "ISOLATED_PROPOSAL_PASS",
-      "proposal_GAME_sha256": "f59ab8c2b02d899c67129a3ec6b67e15fc699454cf1a3234265267dce50d55df",
+      "static_pin_checks": "PASS",
+      "new_native_tests": 0,
+      "GAME_compile": "REUSED_UNCHANGED",
       "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0109/README.md"
+      "evidence": "evidence/iteration-0110/README.md"
     },
     "last_component_result": {
       "id": "E0094-look-parameter-phase",
@@ -519,28 +513,22 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0111-factory-prepare-frame-owner",
-      "iteration": 109,
-      "source_parent": "38b75f510c358e47c525e6ccf309e33882a9be89",
+      "id": "E0112-nonactor-turret-pose-contract",
+      "iteration": 110,
+      "source_parent": "d8c35276afb1c760188aeafecbfeb3777ab0ea37",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
       "proposal_src_tree": "e11d1a9fee8bd8a6e25e2c4ac348afe1584f133f",
-      "status": "ACCEPTED_BOUNDED_FACTORY_PREPARE_FRAME_OWNER_NOT_APPLIED",
+      "status": "CALLER_AND_CONTROLLER_STATIC_CONTRACT_QUALIFIED",
       "production_changed": false,
-      "proposal_changed": true,
+      "proposal_changed": false,
       "integration_change_added": false,
-      "control_reproduction_cases": 1,
-      "new_cases_per_configuration": 63,
-      "configurations": [
-        "plain",
-        "MSVC-x86-ASan"
-      ],
-      "total_candidate_cases": 126,
-      "GAME_compile": "ISOLATED_PROPOSAL_PASS",
-      "proposal_GAME_sha256": "f59ab8c2b02d899c67129a3ec6b67e15fc699454cf1a3234265267dce50d55df",
+      "static_pin_checks": "PASS",
+      "new_native_tests": 0,
+      "GAME_compile": "REUSED_UNCHANGED",
       "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0109/README.md"
+      "evidence": "evidence/iteration-0110/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -839,29 +827,27 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B4T2B2B2B3P",
+    "id": "NGR-0117B4T2B2B2B3P2",
     "status": "IN_PROGRESS",
-    "mechanism": "Qualify original non-Actor turret current pose/tag_aim/tag_butt owner and the existing server DObj consumer",
+    "mechanism": "Qualify exact original DObj17/50 transform layout, requested/controller/final masks and cache/tree/model lifetime before server pose-provider implementation",
     "dependencies": [
-      "Current E0111 thirteen-file NOT_APPLIED proposal/source e11d1a9fee8bd8a6e25e2c4ac348afe1584f133f",
-      "Registration map binding, initial model/item windows, row/thread/precache/Prepare/frame owner parts are component accepted; genuine independent bootstrap is not accepted",
-      "Saved GAME22630/tag geometry and original GAME DLL737280B/27930aa3 plus ENGINE fixed image21393408B/4ac885ef; reuse closed Actor/geteye/math/resource proofs"
+      "E0112 direct non-Actor firstthink22630->prepare45a90/controller22dc0/8d->449ff0/8b->449f50 contract",
+      "Existing7d->47cd80 and7e->4766e0; saved math/resource/native-call evidence reused",
+      "Current E0111 thirteen-file NOT_APPLIED proposal/source e11d1a9fee8bd8a6e25e2c4ac348afe1584f133f and SV DObj topology/resource associations"
     ],
-    "question": "For an original misc_turret with a registered model, which exact call owns/evaluates current pose before tag_aim/tag_butt lookup at firstthink, and which map/allocation/DObj/tree/controller/time dependencies make it current?",
     "acceptance": [
-      "Start from current factory/model and server DObj Query/association/pose consumers, not a broad repeated math/resource audit",
-      "DObj Query currently returns MODEL/BONE topology/name/index only. A successful bone index or resource bind transform is not a current matrix; do not grant pose or take missing-model branch for an existing model",
-      "Use saved targeted GAME22630/22960/1E8F0 proof and exact non-Actor original call/service; do not infer turret semantics from Actor GetEye45a90/Face clock or rerun closed original13/model math",
-      "If the original legitimately uses an unanimated current pose, establish explicit model/tree/controller/time/ownership and absent-animation conditions; topology alone cannot authorize it",
-      "Implement a qualified owner/provider and component check only after the actual contract is bounded; any shared interface remains a separate reviewable patch, selector/version2 integration off",
-      "Preserve registered fields/native prefix, exact key/topology/resource replacement/reset/deletion/reusedslot guards, real tag absence semantics and50ms ticks; no fake pose/ready/completed flag or simplified actor behavior",
-      "Then genuine firstthink/current tags/independent frame and eligible B1C route; profile new thread23568B snapshot and admission cost/frequency before production integration"
+      "Resolve separate object17/object50 fields and block30+offset*64 bases; do not assume both boneCount",
+      "Qualify required/controller/final masks and cold/hot cache/time/tree/duplicate/multi-model behavior including original controller writes",
+      "Establish map/allocation/topology/resource/tree/controller/time invalidation and reentry boundaries sufficient for real current tags; explicit no-tree/unanimated conditions",
+      "Reuse closed numeric kernels/Actor/math/resource proofs; do not infer owner from topology/name/bind transform or Actor Face clocks",
+      "Then implement genuine server pose provider as a separate reviewable shared-interface patch if needed; preserve tag absence and registered-model boundary, selector off until real firstthink/frame",
+      "Profile23568B logical snapshot/admission before integration; no fullgame/Proton/performance claim from static/component proof"
     ],
     "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0109/proposed-registration-owner.patch",
     "proposal_src_tree": "e11d1a9fee8bd8a6e25e2c4ac348afe1584f133f",
-    "evidence": "evidence/iteration-0109/README.md",
+    "evidence": "evidence/iteration-0110/README.md",
     "not_external_blocker": true,
-    "then": "Qualified current pose/tag owner implementation, real firstthink/independent frame, eligible bootstrap and integration/performance acceptance"
+    "then": "Qualified current pose owner/provider, actual firstthink/independent frame and eligible bootstrap before B1C retry"
   },
   "current_test_build": {
     "source_commit": "d166e0942c90b7d4c272b2bedde61b275604d037",
