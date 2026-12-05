@@ -1,0 +1,56 @@
+{
+  "original_GAME": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0080-original-api\\runtime\\gamex86.dll",
+    "bytes": 737280,
+    "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+  },
+  "registered_method": {
+    "name_va": "0x20090904",
+    "row": "0x2008a958",
+    "handler": "0x20032c70",
+    "row_stride": 8,
+    "next_name": "0x200908f4"
+  },
+  "qualified_spans": [
+    {
+      "name": "registered method",
+      "start": "0x20032c70",
+      "end_exclusive": "0x20032cd9",
+      "sha256": "30355f330146a1bb2cb485fe825f82907de0086a448e1b5d948fcac908174e2f"
+    },
+    {
+      "name": "model index resolver",
+      "start": "0x20044600",
+      "end_exclusive": "0x2004469d",
+      "sha256": "73f019c6f522499b97e3de57d76b7ac824ec6faa9b69f376b5c02b85473c10c5"
+    },
+    {
+      "name": "DObj descriptor/reset helper",
+      "start": "0x200448f0",
+      "end_exclusive": "0x20044a17",
+      "sha256": "d3a0ba9c3d9cb028f40a553baf36b070a35e0cb769606b12142ce886968c4f33"
+    },
+    {
+      "name": "linked child refresh",
+      "start": "0x200450c0",
+      "end_exclusive": "0x20045127",
+      "sha256": "4f4881a1d71450616591f7dbad38255325c1dc73db5144335dd6c8fb3155fa9d"
+    }
+  ],
+  "observed_native_cases": 6,
+  "observed_order": [
+    "GetString0; empty directly sets model byte0, otherwise model-index resolution",
+    "Committed model byte at entity+0x12d precedes helper448F0",
+    "Helper invokes literal opcode0x5e before its zero/nonzero branch",
+    "Nonempty path emits one base descriptor plus up to7attachments to literal opcode0x5c, even for an identical model",
+    "Method finally invokes literal opcode0x42; empty skips creation; late unregistered name errors before model-byte/DObj/link changes"
+  ],
+  "original_execution_scope": "Actual unmodified loaded GAME method/common helpers, authored API5/GetString, API51 opaque response0 (role not independently qualified); actual tree input comes from44860/entity+0x2c0 and is0 in this fixture, API45/error escape and syscall model/resource/DObj/link leaves. Native entity128/type10/no AI/sentient/attachments/linked children; no original ENGINE implementation, full topology/current pose/VM error recovery or GAME startup.",
+  "port_policy": "Match committed field prefix and explicit old-receipt free/rebuild/link for repeated/changed/empty model in the isolated proposal. Skip an absent owned DObj receipt so a foreign identical key cannot be erased. Pre-prefix failures preserve old fields/topology; post-prefix failures poison owner and retain only genuine cleanup receipts. Transitional body is private to the pinned model operation, stable thread/frame certificate refuses it.",
+  "unclosed_domains": [
+    "Original model-name normalization/case and initialization registration gate vs current port xmodel-only domain",
+    "Original ENGINE opcode bodies not independently executed; retained image lacks direct literal xrefs for targeted dispatcher lookup",
+    "Native attachment/linked child/nonzero tree/AI paths, real DObj current tags/pose and independent firstthink/frame phase",
+    "Broader GetString coercions, invalid entity error path, native resource/allocator failures and full campaign"
+  ]
+}

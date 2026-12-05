@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 89,
+  "last_completed_development_iteration": 90,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 25,
+    "completed_iterations_since_anchor": 26,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "E0071 unchanged GUI input before map; do not retry without fix/new evidence",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 89
+      "last_checked_iteration": 90
     }
   },
   "last_full_training_attempt": {
@@ -344,24 +344,20 @@
       "GAME_or_gameplay_or_performance_claim": false
     },
     "last_component_result": {
-      "id": "E0091-separate-factory-DObj-proposal",
-      "iteration": 89,
-      "source_parent": "6f58810154a411a80f32322135ef05d2ffc47291",
+      "id": "E0092-model-lifecycle-proposal",
+      "iteration": 90,
+      "source_parent": "a8b361048f50eb394ab62069c5cf2d2ae0a52b8a",
       "production_src_tree": "12b5419d4e10b6f8eb05fbe5ddccda78e2bb8222",
-      "proposal_src_tree": "a046465d9a45a4bd14c81e697688238fbb7c889d",
-      "status": "COMPILED_COMPONENT_CHECKED_SEPARATE_PROPOSAL_NOT_APPLIED",
+      "proposal_src_tree": "2d5c6a45d5195ee8c6b2b0b3dacdac57afdb54a1",
+      "status": "ORIGINAL_QUALIFIED_COMPILED_PROPOSAL_NOT_APPLIED",
       "production_changed": false,
-      "mechanism": "Explicit first-factory DObj request version2 with unchanged live hull, ENGINE snapshot and private GAME resource/lifetime/keyed cleanup",
-      "component_cases": 312,
+      "mechanism": "Repeated/same/changed/empty model prefix/reset/rebuild/link under explicit operation phase and exact old/new cleanup",
+      "original_native_cases": 6,
+      "proposal_cases": 240,
       "proposal_modules": "ENGINE/GAME/CGAME/UI PASS",
-      "evidence": "evidence/iteration-0089/README.md",
+      "evidence": "evidence/iteration-0090/README.md",
       "integration_change_added": false,
-      "performance_claim": false,
-      "incomplete": [
-        "replacement/repeated setmodel",
-        "actual current tags/pose/firstthink",
-        "independent frame owner/selector"
-      ]
+      "performance_claim": false
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -395,24 +391,20 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0091-separate-factory-DObj-proposal",
-      "iteration": 89,
-      "source_parent": "6f58810154a411a80f32322135ef05d2ffc47291",
+      "id": "E0092-model-lifecycle-proposal",
+      "iteration": 90,
+      "source_parent": "a8b361048f50eb394ab62069c5cf2d2ae0a52b8a",
       "production_src_tree": "12b5419d4e10b6f8eb05fbe5ddccda78e2bb8222",
-      "proposal_src_tree": "a046465d9a45a4bd14c81e697688238fbb7c889d",
-      "status": "COMPILED_COMPONENT_CHECKED_SEPARATE_PROPOSAL_NOT_APPLIED",
+      "proposal_src_tree": "2d5c6a45d5195ee8c6b2b0b3dacdac57afdb54a1",
+      "status": "ORIGINAL_QUALIFIED_COMPILED_PROPOSAL_NOT_APPLIED",
       "production_changed": false,
-      "mechanism": "Explicit first-factory DObj request version2 with unchanged live hull, ENGINE snapshot and private GAME resource/lifetime/keyed cleanup",
-      "component_cases": 312,
+      "mechanism": "Repeated/same/changed/empty model prefix/reset/rebuild/link under explicit operation phase and exact old/new cleanup",
+      "original_native_cases": 6,
+      "proposal_cases": 240,
       "proposal_modules": "ENGINE/GAME/CGAME/UI PASS",
-      "evidence": "evidence/iteration-0089/README.md",
+      "evidence": "evidence/iteration-0090/README.md",
       "integration_change_added": false,
-      "performance_claim": false,
-      "incomplete": [
-        "replacement/repeated setmodel",
-        "actual current tags/pose/firstthink",
-        "independent frame owner/selector"
-      ]
+      "performance_claim": false
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -629,20 +621,20 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B4T2B2",
-    "mechanism": "Separate compiled first-factory topology proposal lacks retained replacement/repeated setter and actual current tag/pose phase",
-    "next_step": "Complete replacement/repeated-setmodel lifetime and actual current tag/pose/initial-think using existing DObj/resource/pose services and saved GAME22630/22960. Continue from isolated proposal source, do not integrate first-DObj-only restriction as final semantics. Keep common patch separate, no client changes; then qualify independent original frame owner and selector.",
-    "resume_evidence": "evidence/iteration-0089/README.md",
-    "proposal_patch": "evidence/iteration-0089/proposed-factory-dobj.patch",
-    "proposal_src_tree": "a046465d9a45a4bd14c81e697688238fbb7c889d",
-    "priority_reason": "Concrete paired server protocol and GAME consumer now available, no hidden-hull workaround needed; current pose and replacement are internal available implementation work",
-    "verification": "Retained old publication/replacement and current-pose ownership under mutation/deletion/reuse, resource/source receipts, actual current tag checks and changed-module build; one changed-frontier run only after activation",
+    "id": "NGR-0117B4T2B2B",
+    "mechanism": "Model registration initialization/name gate and actual current-tag/pose prerequisites remain",
+    "next_step": "Use qualified original resolver44600/flag202DB248 and existing map/Session model services to restore actual registration/name admission, then obtain real current tag/initial pose. Repeated/clear field-prefix lifetime now available in isolated proposal; preserve same-key negative cancellation rule and transient owner fences. Do not apply common patch/activate constructor before model-ready and independent original frame consumer.",
+    "resume_evidence": "evidence/iteration-0090/README.md",
+    "proposal_patch": "evidence/iteration-0090/proposed-factory-model-lifecycle.patch",
+    "proposal_src_tree": "2d5c6a45d5195ee8c6b2b0b3dacdac57afdb54a1",
+    "priority_reason": "Native repeated/empty/error-prefix uncertainty resolved and concrete proposal compiled; original name/registration and current pose are available internal tasks",
+    "verification": "Original phase/name behavior and exact resources/owner receipts, genuine tag/pose domain, deletion/reuse/reentry and changed modules; justified frontier run only after activation",
     "do_not_repeat": [
-      "E0091 first-factory/hidden-hull predicate audit or full proposal suite unless changed",
-      "E0090 registration without affected dependency",
-      "Unchanged spawnTurret4/E0071 menu runs",
-      "Closed numeric/root-pose/model/classname/spawn evidence",
-      "New broad census/harness without a concrete missing mechanism"
+      "E0092 method32C70/448F0 order or same-name/empty oracle without changed proof",
+      "Old first-DObj restriction/hidden-hull audit",
+      "E0091 negative receipt proof unless changed",
+      "Unchanged spawnTurret4/E0071 GUI",
+      "Targeted retained ENGINE dispatcher literal scan without new image/proof"
     ],
     "preserved_blockers": "Wider turret model/tag/occupied/weapon-script behavior unaccepted; previous item/classname/pose/Actor campaign execution TESTING after postlink; wider VM/coercion/range/ambient/CRT domains, full Training overdue E0071 attempt69/passnull; pose/duration/CW copy cost unmeasured; world retirement/notify/full magicbullet open"
   }
