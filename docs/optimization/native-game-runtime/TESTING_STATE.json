@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 101,
+  "last_completed_development_iteration": 102,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 37,
+    "completed_iterations_since_anchor": 38,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0071 actual input/full Training remains open. E0103 is isolated component/build scope work; no full attempt/pass or cadence reset.",
+      "reason": "E0071 actual input/full Training remains open. E0104 is bounded transitive registration admission diagnosis, no new observed game regression/full attempt/pass or cadence reset.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 101
+      "last_checked_iteration": 102
     }
   },
   "last_full_training_attempt": {
@@ -435,25 +435,24 @@
       }
     ],
     "last_research_result": {
-      "id": "E0103-independent-model-registration-startup",
-      "iteration": 101,
-      "source_parent": "c4c8430b4e0ef17c5d7fde41540b497e116b296d",
+      "id": "E0104-transitive-registration-owner-diagnosis",
+      "iteration": 102,
+      "source_parent": "5de6ba24bd53dcca1f4a48ba59bb5599c877d84c",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "status": "ACCEPTED_BOUNDED_NOT_APPLIED",
+      "status": "ACCEPTED_BOUNDED_DIAGNOSIS",
       "production_changed": false,
       "integration_change_added": false,
-      "component_cases_per_configuration": 195,
+      "component_cases_per_configuration": 9,
       "configurations": [
         "plain",
         "MSVC-x86-ASan"
       ],
-      "GAME_compile": "ISOLATED_PROPOSAL_PASS",
-      "proposal_GAME_sha256": "660a1547b7d7f7076ad9a91c0057d4fb9eebafbd694880bafe8649e48bef597f",
+      "GAME_compile": "REUSED_UNCHANGED",
       "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0101/README.md",
-      "mechanism": "Explicit current map/Session synchronous initial registration scope and real setmodel cancellation/privacy fences; independent constructor owner remains open"
+      "evidence": "evidence/iteration-0102/README.md",
+      "mechanism": "Existing map read service still requires R121 completed journal owner; reject metadata-only row replacement, qualify shared owner first"
     },
     "last_component_result": {
       "id": "E0094-look-parameter-phase",
@@ -506,25 +505,24 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0103-independent-model-registration-startup",
-      "iteration": 101,
-      "source_parent": "c4c8430b4e0ef17c5d7fde41540b497e116b296d",
+      "id": "E0104-transitive-registration-owner-diagnosis",
+      "iteration": 102,
+      "source_parent": "5de6ba24bd53dcca1f4a48ba59bb5599c877d84c",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "status": "ACCEPTED_BOUNDED_NOT_APPLIED",
+      "status": "ACCEPTED_BOUNDED_DIAGNOSIS",
       "production_changed": false,
       "integration_change_added": false,
-      "component_cases_per_configuration": 195,
+      "component_cases_per_configuration": 9,
       "configurations": [
         "plain",
         "MSVC-x86-ASan"
       ],
-      "GAME_compile": "ISOLATED_PROPOSAL_PASS",
-      "proposal_GAME_sha256": "660a1547b7d7f7076ad9a91c0057d4fb9eebafbd694880bafe8649e48bef597f",
+      "GAME_compile": "REUSED_UNCHANGED",
       "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0101/README.md",
-      "mechanism": "Explicit current map/Session synchronous initial registration scope and real setmodel cancellation/privacy fences; independent constructor owner remains open"
+      "evidence": "evidence/iteration-0102/README.md",
+      "mechanism": "Existing map read service still requires R121 completed journal owner; reject metadata-only row replacement, qualify shared owner first"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -823,43 +821,28 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B4T2B2B2B",
-    "parent_task": "NGR-0117B4T2B2B2",
+    "id": "NGR-0117B4T2B2B2B1",
+    "parent_task": "NGR-0117B4T2B2B2B",
     "status": "IN_PROGRESS",
-    "mechanism": "Replace remaining legacy item-profile authority of the separate factory row/constructor with the existing independent map-owned registry and actual Session allocation lifetime",
+    "mechanism": "Separate the completed item-registration journal owner from the R121 profile, before replacing factory row ownership",
     "dependencies": [
-      "E0103 current-source nine-file NOT_APPLIED proposal and bounded independent startup scope",
-      "Actual gscMapItems.registry/CAR/read-registration services and private lifetime",
-      "Existing original resolver13 and repeated/same/changed/empty setmodel/DObj cleanup contracts, no repeat without changed dependency"
+      "E0104 actual provider graph and admission counterexample",
+      "Existing real R121 producer/linked-item/registered-before-model/partial-failure/complete-after-resource/CS marker semantics",
+      "Existing map registry, Session/map certificates, E0103 initial registration lifetime; current declaration carrier remains mode43"
     ],
     "acceptance": [
-      "Continue the exact current-source proposal; active srcC4 and all accepted phase/cache fixes preserved",
-      "Qualify and implement Body/Current/construct ownership independently of gscTestItem CI epoch/incarnation/legacy mode and registered/complete test bits; use actual registry/CAP resource/allocation certificates, not fabricated successful leaves",
-      "Preserve keyed retirement/reused-slot/callback cancellation and negative Build no-ticket semantics",
-      "Use targeted components/build for the changed owner; no unchanged game/original resolver/bone-math rerun",
-      "Then genuine current tags/pose/firstthink/independent original frame consumers; constructor selector stays off until proven; no hidden hull/static bind fake pose"
+      "Implement an explicit private owner binding for the common completed registration state, preserving an unchanged legacy adapter and a real map-owned adapter; no boolean OR granting legacy-scene status from metadata alone",
+      "Bind/adopt only an actual initialized matching journal under current GscMapItemBegin/Session/registry/map receipts; preserve CI epoch/incarnation/operation/resources and distinguish map metadata from completion",
+      "Use E0103 startup scope for initial publication and real per-operation owner checks for later Read/Current; retain CS/resource/linked descriptor completion/first-gap/callback/deletion/reuse/poison semantics",
+      "Actual producer and reader must share the same owner generation; no separate guessed complete bitset, fake resource provider or empty Project success",
+      "Targeted actual-source components and GAME build for changed production/proposal code; then update Body/Current/construct to consume the qualified owner before real tags/pose/frame/selector",
+      "Do not change the mode43 startup carrier as a shortcut; complete removal of that frontend compatibility dependency needs its own qualified initialization path"
     ],
-    "evidence": "evidence/iteration-0101/README.md",
+    "evidence": "evidence/iteration-0102/README.md",
     "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0101/proposed-factory-model-registration.patch",
-    "proposal_pin": {
-      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0101\\proposed-factory-model-registration.patch",
-      "bytes": 36760,
-      "sha256": "2a2d2e704ed7805bf9fa1117b57667c66112275d89bcccad74a4767bc8513a37"
-    },
-    "proposal_files": [
-      "src/game/cod1_dobj.h",
-      "src/server/sv_cod1_dobj.inc",
-      "src/server/sv_cod1_dobj_query.inc",
-      "src/game/gsc_host/g_cod1_turret_factory.inc",
-      "src/game/gsc_host/g_cod1_turret_factory_model.inc",
-      "src/game/g_cod1_mapspawn.h",
-      "src/game/g_cod1_entity_host.h",
-      "src/game/gsc_host/g_cod1_map_items.inc",
-      "src/game/gsc_host/g_cod1_gsc_test.c"
-    ],
     "not_external_blocker": true,
-    "do_not_repeat": "Closed native-frame/getter/phase/original resolver suites or software/RDP/menu setup without changed dependency; no old whole-proposal source copy, automatic merge/rebase or shared ABI integration",
-    "then": "Genuine current tag/pose/frame acceptance before independent factory selector"
+    "do_not_repeat": "Nine admission cases/source graph, original13resolver, E0103scope/195cases/game/software/RDP setup unless their dependencies change; no current-game failure claim from hypothetical mode0",
+    "then": "Resume independent factory row/constructor and genuine current pose/tags/firstthink/frame before selector; common ABI still NOT_APPLIED"
   },
   "current_test_build": {
     "source_commit": "d166e0942c90b7d4c272b2bedde61b275604d037",
