@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 82,
+  "last_completed_development_iteration": 83,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 18,
+    "completed_iterations_since_anchor": 19,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "E0071 unchanged GUI input before map; do not retry without fix/new evidence",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 82
+      "last_checked_iteration": 83
     }
   },
   "last_full_training_attempt": {
@@ -284,19 +284,16 @@
       "GAME_or_gameplay_or_performance_claim": false
     },
     "last_component_result": {
-      "id": "E0084-typed-range53",
-      "iteration": 82,
-      "source_parent": "c5c9292bf6f778151cf0b27542fe19a62b437a5b",
+      "id": "E0085-spawn-profile-boundary",
+      "iteration": 83,
+      "source_parent": "be2771f140df6b19d068f9386a61a9d62e0b28c7",
       "production_src_tree": "83281dcb6b1d46048904c764264c9c29d256c3ff",
-      "status": "BOUNDED_COMPONENT_AND_CHANGED_GRAPH_FRONTIER_ACCEPTED_PENDING_GAME",
-      "production_changed": true,
-      "mechanism": "Separate typed range PC53-nearest -> numeric GetFloat/existing projection/shared draw, no old scalar/turret grant",
-      "component_cases": 372,
-      "original_native_oracle_calls": 4160,
-      "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
-      "GAME_sha256": "caa3854a1df23dd562a05d841121aae9bba6f738668af21d771fe750791f97ab",
-      "evidence": "evidence/iteration-0082/README.md",
-      "shared_client_ABI_changed": false,
+      "status": "DIAGNOSTIC_ACCEPTED_IMPLEMENTATION_NEXT",
+      "production_changed": false,
+      "mechanism": "Original registered optional flags -> existing exact transport -> legacy item class admission/later real map owner",
+      "component_cases": 11,
+      "component_scope": "authored actual VM compile/link only, no host/entity execution",
+      "evidence": "evidence/iteration-0083/README.md",
       "performance_claim": false
     },
     "last_game_acceptance_attempt": {
@@ -330,19 +327,16 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0084-typed-range53",
-      "iteration": 82,
-      "source_parent": "c5c9292bf6f778151cf0b27542fe19a62b437a5b",
+      "id": "E0085-spawn-profile-boundary",
+      "iteration": 83,
+      "source_parent": "be2771f140df6b19d068f9386a61a9d62e0b28c7",
       "production_src_tree": "83281dcb6b1d46048904c764264c9c29d256c3ff",
-      "status": "BOUNDED_COMPONENT_AND_CHANGED_GRAPH_FRONTIER_ACCEPTED_PENDING_GAME",
-      "production_changed": true,
-      "mechanism": "Separate typed range PC53-nearest -> numeric GetFloat/existing projection/shared draw, no old scalar/turret grant",
-      "component_cases": 372,
-      "original_native_oracle_calls": 4160,
-      "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
-      "GAME_sha256": "caa3854a1df23dd562a05d841121aae9bba6f738668af21d771fe750791f97ab",
-      "evidence": "evidence/iteration-0082/README.md",
-      "shared_client_ABI_changed": false,
+      "status": "DIAGNOSTIC_ACCEPTED_IMPLEMENTATION_NEXT",
+      "production_changed": false,
+      "mechanism": "Original registered optional flags -> existing exact transport -> legacy item class admission/later real map owner",
+      "component_cases": 11,
+      "component_scope": "authored actual VM compile/link only, no host/entity execution",
+      "evidence": "evidence/iteration-0083/README.md",
       "performance_claim": false
     },
     "current_graph_frontier": {
@@ -351,7 +345,10 @@
       "line": 1382,
       "error": "invalid argument count or literal types",
       "module": "maps/_load.gsc source-correlated; console unqualified",
-      "evidence": "evidence/iteration-0082/README.md"
+      "evidence": "evidence/iteration-0082/README.md",
+      "diagnosed_iteration": 83,
+      "cause": "Existing argc3 lane fails item-class profile gate; early declaration identity cannot construct ready-map items; legacy item/Actor composition conflict",
+      "diagnosis_evidence": "evidence/iteration-0083/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -503,19 +500,19 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B4S",
-    "mechanism": "spawn invalid argument count/literal types, line1382 source-correlated maps/_load.gsc",
-    "next_step": "Qualify actual retained spawn call/typed arguments and existing validator/producer; recover registered original native arity/optional parameters/classes and return/lifetime semantics before implementation. Preserve entity deletion/reuse/generation and R43–R57; no guessed literal/arity widening or filtering original functions. Real components/build then one changed-frontier probe.",
-    "resume_evidence": "evidence/iteration-0082/README.md",
-    "priority_reason": "Next actual whole original graph blocker after range53 bridge",
+    "id": "NGR-0117B4S2",
+    "mechanism": "Separate declared item-call capability from live item/inventory and Actor execution",
+    "next_step": "Implement explicit current Program/declaration item-call admission and its real same-map services/lifecycle binding after consumed early handoff/world readiness before script start. Reuse exact spawn transport and genuine existing initializer; preserve legacy/composed profiles/count ownership. Selector plus real consumer together, no unused API or gate-only bypass.",
+    "resume_evidence": "evidence/iteration-0083/README.md",
+    "priority_reason": "Known next whole-graph blocker with existing production constructor and proved original flags order; no external blocker",
     "do_not_repeat": [
-      "Closed E0081 GetFloat",
-      "Closed E0082 duration/E0083 model/E0084 range53 proofs",
-      "Unchanged spawn1382 probe",
+      "E0085 original187B handler/caller/class gate diagnosis",
+      "Unchanged spawn1382 genuine probe",
+      "Closed E0081-E0084 numeric/duration/model proofs",
       "Unchanged E0071 menu blocker",
-      "New infrastructure/census/capture without concrete need"
+      "Further generic infrastructure/census/capture without new dependency"
     ],
-    "verification": "Original spawn call/handler contract, typed real producer ownership, R43–R57 where affected, meaningful component checks/changed modules and one justified genuine graph probe",
-    "preserved_blockers": "Broader range PC/RC/domain/string/arity TODO; E0071 full overdue/attempt69/passnull; automatic ATR/postlink not reached; duration cache/performance and world retirement/notify/full magicbullet open"
+    "verification": "Selection/Actor composition order and retirement/reentry/map change, exact flags and real inventory/constructor owner, stale allocation/deletion/reuse/R43-R57 where affected, changed modules then one justified changed-frontier graph probe",
+    "preserved_blockers": "Wider original GetInt/coercions/arity and full class dispatch unresolved; full Training overdue E0071 attempt69/passnull; automatic ATR/postlink not reached; world retirement/notify/full magicbullet still open; broader numeric range PC/RC/domain/string/arity and duration resource/cache overhead remain open"
   }
 }
