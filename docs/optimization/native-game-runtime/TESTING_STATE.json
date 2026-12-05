@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 112,
+  "last_completed_development_iteration": 113,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 48,
+    "completed_iterations_since_anchor": 49,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0071 full Training/input blocker unchanged. E0114 isolated cache foundation accepted; actual owner/evaluation/transport/firstthink/independent frame pending. No new full attempt/pass/reset.",
+      "reason": "E0071 full Training/input blocker unchanged. E0115 isolated actual VM context source accepted; DObj admission/query/firstthink/frame pending. No new full attempt/pass/reset.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 112
+      "last_checked_iteration": 113
     }
   },
   "last_full_training_attempt": {
@@ -435,25 +435,23 @@
       }
     ],
     "last_research_result": {
-      "id": "E0114-lazy-pose-cache-foundation",
-      "iteration": 112,
-      "source_parent": "4c37a19ff6920559d80199aebc2aff1515dda17c",
+      "id": "E0115-actual-VM-evaluation-source",
+      "iteration": 113,
+      "source_parent": "6a6c564f82144267f22e8d8e495483b3811dd91c",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "proposal_src_tree": "1fa059f4f1e738b0533ebf6d74c37ac1fa10702b",
-      "status": "ACCEPTED_BOUNDED_CACHE_FOUNDATION_NOT_APPLIED",
+      "proposal_src_tree": "ff32ad4d9607b7c542d3350e72629177d77a170d",
+      "status": "ACCEPTED_BOUNDED_ACTUAL_VM_EVALUATION_OWNER_NOT_APPLIED",
       "production_changed": false,
       "proposal_changed": true,
       "integration_change_added": false,
-      "candidate_groups_per_configuration": 9,
-      "original_differential_groups": 6,
-      "original_rows_bitwise": 24,
-      "original_calls": 33,
+      "groups_per_configuration": 17,
+      "VM_calls_per_configuration": 20,
+      "beforeFree_per_configuration": 3,
       "paired_compile": "PASS",
-      "retained_history_ASan": "PASS",
       "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0112/README.md"
+      "evidence": "evidence/iteration-0113/README.md"
     },
     "last_component_result": {
       "id": "E0094-look-parameter-phase",
@@ -516,25 +514,23 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0114-lazy-pose-cache-foundation",
-      "iteration": 112,
-      "source_parent": "4c37a19ff6920559d80199aebc2aff1515dda17c",
+      "id": "E0115-actual-VM-evaluation-source",
+      "iteration": 113,
+      "source_parent": "6a6c564f82144267f22e8d8e495483b3811dd91c",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "proposal_src_tree": "1fa059f4f1e738b0533ebf6d74c37ac1fa10702b",
-      "status": "ACCEPTED_BOUNDED_CACHE_FOUNDATION_NOT_APPLIED",
+      "proposal_src_tree": "ff32ad4d9607b7c542d3350e72629177d77a170d",
+      "status": "ACCEPTED_BOUNDED_ACTUAL_VM_EVALUATION_OWNER_NOT_APPLIED",
       "production_changed": false,
       "proposal_changed": true,
       "integration_change_added": false,
-      "candidate_groups_per_configuration": 9,
-      "original_differential_groups": 6,
-      "original_rows_bitwise": 24,
-      "original_calls": 33,
+      "groups_per_configuration": 17,
+      "VM_calls_per_configuration": 20,
+      "beforeFree_per_configuration": 3,
       "paired_compile": "PASS",
-      "retained_history_ASan": "PASS",
       "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0112/README.md"
+      "evidence": "evidence/iteration-0113/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -833,25 +829,26 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B4T2B2B2B3P3B",
+    "id": "NGR-0117B4T2B2B2B3P3B2",
     "status": "IN_PROGRESS",
-    "mechanism": "Connect the implemented lazy cache to actual server DObj/evaluation-epoch ownership and a minimal paired pose-query transport, then GAME firstthink",
+    "mechanism": "Implement real DObj cache/resource admission and minimal paired pose-query transport using the actual VM evaluation receipt, then GAME firstthink",
     "dependencies": [
-      "E0114 sixteen-file NOT_APPLIED cache/source 1fa059f4f1e738b0533ebf6d74c37ac1fa10702b",
-      "Actual Build creationTree input and existing DObj key/serial/resource reference lifetimes; cache sidecar retained until last object reference",
-      "E0112/E0113 original firstthink/controller/mask/null-tree and evaluation serial contracts"
+      "E0115 current24file NOT_APPLIED proposal/source ff32ad4d9607b7c542d3350e72629177d77a170d",
+      "Actual native VM_Call instance/serial/invocation reader, error abort and beforeFree invalidation",
+      "Unchanged E0114 lazy cache/sourceQ/creationTree/disposal and E0112/E0113 original turret contract"
     ],
     "acceptance": [
-      "Actual server VM invocation/frame scope supplies nonzero evaluation serial; validate map/allocation/key/topology/resource and module lifetime before/after trap, never infer epoch from milliseconds",
-      "Allocate/bind cache under real DObj owner and actual captured creationTree; zero argument in math component is not a null-tree authority. Unknown/nonempty tree must not silently use null defaults",
-      "Minimal separate shared pose transport/controller request with copied request and final owner checks; MODEL/BONE topology query alone remains insufficient",
-      "Use C1DPC implementation with sourceQ, original controller order and475d80 float materialization; no repeat broad math/resource/Actor audits or new native loader work",
-      "Wire real factory tag_aim/tag_butt and firstthink scheduling/native prefixes; preserve tag absence, partial errors/reentry/deletion/slot-reuse/cleanup; selector off before actual firstthink/independent frame",
-      "Paired compilation/components for changed inputs and genuine independent frame/bootstrap before B1C. Profile23568B snapshot/admission before production integration"
+      "Borrow live DObj under exact map/allocation/key/topology/resource and creationTree; before/after external work compare fresh actual SV_Cod1DObjEvaluationRead record, not svs.time or a current flag",
+      "Lazy allocation must survive deletion/rebuild/reentry via a held object and must release pending allocations/retains on error unwind; VM metadata abort alone does not clean future pending pose resources",
+      "Use a minimal separately versioned pose query, retaining legacy MODEL/BONE refusal/read semantics and old ENGINE compatibility; no original wire/export claims",
+      "Genuine NULL creation tree only; unknown/nonempty tree cannot become bind fallback. Match original gate-before-controller work before activation, including unused-control validation boundaries",
+      "Wire actual factory tag_aim/tag_butt and firstthink scheduling/native prefixes, real tag absence/partial failures/cleanup; selector off before actual firstthink/independent-frame/bootstrap",
+      "Compile changed consumers/components; reuse unchanged E0114 math/resource/original witnesses. No broad original Actor/math/resource/loader/P0 repeat",
+      "Profile new generic VM metadata frequency/cost and23568B snapshot/admission before active integration; manual common-VM/client-branch integration remains separate"
     ],
-    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0112/proposed-pose-cache.patch",
-    "proposal_src_tree": "1fa059f4f1e738b0533ebf6d74c37ac1fa10702b",
-    "evidence": "evidence/iteration-0112/README.md",
+    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0113/proposed-vm-evaluation.patch",
+    "proposal_src_tree": "ff32ad4d9607b7c542d3350e72629177d77a170d",
+    "evidence": "evidence/iteration-0113/README.md",
     "not_external_blocker": true,
     "then": "Real current tags/firstthink/independent frame, eligible bootstrap and bounded integration/performance acceptance"
   },

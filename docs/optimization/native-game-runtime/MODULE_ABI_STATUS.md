@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0115 /0113:** separate common-VM patch appends ENGINE-private identity after all old vm_t fields, preserving original assembly offsets. Actual VM transport arguments/returns/exports/syscall/wire records unchanged; new internal reader returns copied context, not a GAME pose API. [Scope/proof](evidence/iteration-0113/README.md). Proposed4modules compile/link/24snapshots PASS, original16E0114files unchanged; no active source/client branch integration or retail ABI/P9 acceptance.
+
 **E0114 /0112:** separate16fileproposal changes internal c1mrSkeleton_t by retaining sourceQ1024B and private DObj/cache ownership; no active source or wire/syscall/export changes. Proposed ENGINE/GAME/CGAME/UI compile/link and16source snapshots PASS, exports retained; two CGAME C4013 identical to89baseline. [Scope](evidence/iteration-0112/README.md). Cache currently mathematical foundation; actual owner/evaluation/pose transport is next and must remain a separate paired patch.
 
 **E0106 /0104:** map adapter/startup phase/token remain GAME-private in separate12fileproposal; public resource/registration/export/syscall layouts unchanged.122components/final GAME PASS; no runtime factory-version2/pose acceptance or fresh paired ENGINE/CGAME/UI build. [Source/limits](evidence/iteration-0104/README.md).

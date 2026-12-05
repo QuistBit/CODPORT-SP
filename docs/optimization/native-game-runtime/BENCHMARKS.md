@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0115 /0113 — correctness, no speed A/B.** [Receipts](evidence/iteration-0113/validation-summary.json) for source`ff32ad4d9607b7c542d3350e72629177d77a170d`:17groups/config,20VMcalls/3retire callbacks, pairedcompilePASS. Generic VM metadata copies and invalidation now need frequency/CPU/wall profiling before integration, alongside23568B snapshots/admission. Compile/component CPU/wall/peak-memory are bookkeeping, some overlapped; no throughput/fullSV/2ms/FPS claim.
+
 **E0114 /0112 — correctness, no speed A/B.** [Receipts](evidence/iteration-0112/validation-summary.json) for source`1fa059f4f1e738b0533ebf6d74c37ac1fa10702b`: sourceQ adds1024bytes/skeleton; cache visits dependency rows without dense intermediate copies but retains128bone capacity. Actual CPU/wall/peak-memory are compile/probe bookkeeping with some overlapping builds. No cache throughput/fullSV/server2ms/hardwareFPS claim.23568B snapshot/admission still unprofiled.
 
 **E0113 /0111 — functional original probe, no A/B.** [Receipt](evidence/iteration-0111/validation-summary.json):10cases/20ENGINE calls; compile wall0.847859s, native wall0.097394s/CPU0.046875s/peakWS6000640B. Probe`05c6a8d6cc2260327064f9992f2a90952955054b35dce6a09643ba0d9952d735`; original/probe notASan. These timings include process/mapping/checks, not pose cost/server tick/hardwareFPS. Active/proposal/user binaries unchanged;23568B logical snapshot/admission remains unprofiled.
