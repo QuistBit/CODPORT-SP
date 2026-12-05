@@ -1,0 +1,66 @@
+"""Actual GAME native head/eye-cache regression, ABI and original-resource suites."""
+import argparse,json,os,re,shutil
+from pathlib import Path
+import run_actor_eye_query_test as abi
+import run_actor_eye_face_test as face
+from run_native_game_runtime import measure,windows_api
+from native_game_eye_face_assets import prepare_assets
+from run_actor_look_phase_test import pin
+ROOT,HOST=abi.ROOT,abi.HOST
+
+def build(d,resources,asan):
+    adaptation=None
+    if resources:
+        # E30's old E25 classifier pin predates the accepted E94 parameter
+        # phase fix. Use the actual current classifier, with its source/body
+        # provenance, rather than overlaying E25 onto the current GAME.
+        actual=abi.function((HOST/'g_cod1_actor_look_host.inc').read_text(),'static int ActorLookStateOnlyProposal(')
+        old=face.parent.proof.HELPER
+        face.parent.proof.HELPER=actual
+        try: command=face.build_command(d,asan=asan)
+        finally: face.parent.proof.HELPER=old
+        adaptation={'legacy_classifier_pin':old,'actual_classifier':actual,'production_overlay':False}
+        fixture=ROOT/'tools/tests/actor_eye_face_test.c';name='eye_head_face_fixture.inc'
+        source=ROOT/'tools/tests/actor_eye_head_resource_test.c';exe=d/'actor-eye-face.exe'
+        old_main='int main(int argc,char**argv){';new_main='int EyeHeadUnusedMain(int argc,char**argv){'
+    else:
+        command=abi.build_command(d);fixture=ROOT/'tools/tests/actor_eye_query_test.c';name='eye_cache_fixture.inc'
+        source=ROOT/'tools/tests/actor_eye_cache_test.c';exe=d/'actor-eye-query.exe'
+        old_main='int main(int argc, char **argv) {';new_main='int EyeCacheInheritedMain(int argc, char **argv) {'
+        if asan:
+            command=['/Od'if s=='/O2'else s for s in command];command[1:1]=['/fsanitize=address','/Zi']
+    original=fixture.read_text();assert original.count(old_main)==1
+    text=original.replace(old_main,new_main);assert text.replace(new_main,old_main)==original
+    relocations=[]
+    for relative in re.findall(r'^#include "([^"]+)"',text,re.M):
+        p=fixture.parent/relative
+        if p.is_file():
+            before='#include "'+relative+'"';after='#include "'+str(p.resolve()).replace('\\','/')+'"'
+            text=text.replace(before,after);relocations.append([before,after])
+    (d/name).write_text(text,encoding='utf-8')
+    command[command.index(str(fixture))]=str(source)
+    command[command.index('/sourceDependencies')+1]=str(d/'final-dependencies.json')
+    return command,exe,{'fixture':pin(fixture),'main_rename':[old_main,new_main],'rename_reverse_exact':True,'include_relocations':relocations,'classifier_adapter':adaptation,'primary':pin(source),'production':pin(HOST/'g_cod1_actor_look_host.inc')}
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--build-dir',type=Path,required=True);p.add_argument('--main',type=Path);p.add_argument('--resources',action='store_true');p.add_argument('--asan',action='store_true');a=p.parse_args();d=a.build_dir.resolve()
+    if os.environ.get('VSCMD_ARG_TGT_ARCH','').lower()!='x86' or not d.is_relative_to(ROOT/'build/native-game-runtime') or (d.exists()and any(d.iterdir())) or a.resources and not a.main:p.error('MSVC x86, fresh private output, --main for resources required')
+    d.mkdir(parents=True,exist_ok=True);report={'status':'running','steps':[],'resource_inputs':[],'resources':a.resources,'asan':a.asan,'whole_GAME':False,'runner':pin(__file__)}
+    try:
+        command,exe,report['proof']=build(d,a.resources,a.asan);report['command']=command
+        step=measure(command,d,'compile',windows_api());report['steps'].append(step);assert step['exit_code']==0
+        if a.asan:shutil.copy2(Path(shutil.which('cl')).parent/'clang_rt.asan_dynamic-i386.dll',d/'clang_rt.asan_dynamic-i386.dll')
+        if a.resources:
+            with prepare_assets(a.main,d,report)as inputs:
+                step=measure([str(exe)],d,'run',windows_api(),cwd=inputs);report['steps'].append(step)
+        else:
+            step=measure([str(exe)],d,'run',windows_api());report['steps'].append(step)
+        assert step['exit_code']==0 and not Path(step['stderr']).read_bytes()
+        output=Path(step['stdout']).read_text()
+        if a.resources:assert re.search(r'EYE_HEAD_RESOURCE_RESULT cases=17 original_models=4 original_clips=47 bones=104 tracked_live=0\s*$',output)
+        else:assert 'functional_cases=834 'in output and re.search(r'EYE_CACHE_RESULT cases=41 inherited_cases=834 retained_allocations=0\s*$',output)
+        report.update(status='passed',output=output,binary=pin(exe),dependencies=json.loads((d/'final-dependencies.json').read_text(encoding='utf-8-sig')),generated=[pin(q)for q in sorted(d.glob('*.inc'))])
+        print(output.splitlines()[-1])
+    finally:(d/'report.json').write_text(json.dumps(report,indent=2)+'\n')
+
+if __name__=='__main__':main()

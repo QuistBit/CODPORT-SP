@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 94,
+  "last_completed_development_iteration": 95,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 30,
+    "completed_iterations_since_anchor": 31,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "E0071 interactive/menu input remains unverified; addressed direct-map E0095 reaches GAME but GetEye185 pre-animation pose preparation refuses. Full Training not attempted; no cadence/pass reset.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 94
+      "last_checked_iteration": 95
     }
   },
   "last_full_training_attempt": {
@@ -107,7 +107,7 @@
   ],
   "architecture_work_state": {
     "head_before_policy_update": "d579cdcdf45d177aa699797a96eb431ef8ccade6",
-    "production_src_tree": "1783170e2969885e211c66f39498d31b60d8fc98",
+    "production_src_tree": "a42968fc7275a622209bda81e95341123f2a3e4b",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
     "integration_batch_changes": [
       {
@@ -343,26 +343,47 @@
         "addressed_iteration": 93,
         "addressed_evidence": "evidence/iteration-0093/README.md",
         "next_refusal": "GetEye185 pre-animation preparation"
+      },
+      {
+        "id": "E0097-actor-head-eye-cache",
+        "iteration": 95,
+        "source_parent": "649dde20f327383a8d3d37e60a3dfc704d664b3a",
+        "production_src_tree": "a42968fc7275a622209bda81e95341123f2a3e4b",
+        "status": "COMPONENT_ACCEPTED_PENDING_GAME",
+        "production_changed": true,
+        "integration_change_added": true,
+        "GAME_sha256": "6f76db6cab2fa50204b480d989adc68fc1b8f0fa6f3b989cab9e09e119f1b8ba",
+        "mechanism": "Actual actor-head positive GetEye and private allocation-owned GAME-tick eye XYZ cache",
+        "cold_cases_per_mode": 834,
+        "cache_cases_per_mode": 41,
+        "resource_cases_per_mode": 17,
+        "component_executables": 4,
+        "GAME_compile": "PASS",
+        "game_runs": 0,
+        "full_training": false,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0095/README.md"
       }
     ],
     "last_research_result": {
-      "id": "E0096-eye-phase-head-cache-contract",
-      "iteration": 94,
-      "source_parent": "f9c740d5df3a5e2ba472000ee16c829a218f9b18",
-      "production_src_tree": "1783170e2969885e211c66f39498d31b60d8fc98",
-      "status": "BOUNDED_DIAGNOSIS_ACCEPTED_IMPLEMENTATION_PENDING",
-      "production_changed": false,
-      "integration_change_added": false,
-      "component_cases_per_mode": 18,
-      "unique_original_cache_cases": 4,
-      "component_executables": 2,
-      "whole_GAME_compile": "REUSED_UNCHANGED_SOURCE",
-      "actual_GAME_pose_query_succeeded": false,
+      "id": "E0097-actor-head-eye-cache",
+      "iteration": 95,
+      "source_parent": "649dde20f327383a8d3d37e60a3dfc704d664b3a",
+      "production_src_tree": "a42968fc7275a622209bda81e95341123f2a3e4b",
+      "status": "COMPONENT_ACCEPTED_PENDING_GAME",
+      "production_changed": true,
+      "integration_change_added": true,
+      "GAME_sha256": "6f76db6cab2fa50204b480d989adc68fc1b8f0fa6f3b989cab9e09e119f1b8ba",
+      "mechanism": "Actual actor-head positive GetEye and private allocation-owned GAME-tick eye XYZ cache",
+      "cold_cases_per_mode": 834,
+      "cache_cases_per_mode": 41,
+      "resource_cases_per_mode": 17,
+      "component_executables": 4,
+      "GAME_compile": "PASS",
       "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0094/README.md",
-      "mechanism": "Valid current selected-clock preparation refusal; registered native GetEye head-bone/per-tick cache contract"
+      "evidence": "evidence/iteration-0095/README.md"
     },
     "last_component_result": {
       "id": "E0094-look-parameter-phase",
@@ -418,23 +439,24 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0096-eye-phase-head-cache-contract",
-      "iteration": 94,
-      "source_parent": "f9c740d5df3a5e2ba472000ee16c829a218f9b18",
-      "production_src_tree": "1783170e2969885e211c66f39498d31b60d8fc98",
-      "status": "BOUNDED_DIAGNOSIS_ACCEPTED_IMPLEMENTATION_PENDING",
-      "production_changed": false,
-      "integration_change_added": false,
-      "component_cases_per_mode": 18,
-      "unique_original_cache_cases": 4,
-      "component_executables": 2,
-      "whole_GAME_compile": "REUSED_UNCHANGED_SOURCE",
-      "actual_GAME_pose_query_succeeded": false,
+      "id": "E0097-actor-head-eye-cache",
+      "iteration": 95,
+      "source_parent": "649dde20f327383a8d3d37e60a3dfc704d664b3a",
+      "production_src_tree": "a42968fc7275a622209bda81e95341123f2a3e4b",
+      "status": "COMPONENT_ACCEPTED_PENDING_GAME",
+      "production_changed": true,
+      "integration_change_added": true,
+      "GAME_sha256": "6f76db6cab2fa50204b480d989adc68fc1b8f0fa6f3b989cab9e09e119f1b8ba",
+      "mechanism": "Actual actor-head positive GetEye and private allocation-owned GAME-tick eye XYZ cache",
+      "cold_cases_per_mode": 834,
+      "cache_cases_per_mode": 41,
+      "resource_cases_per_mode": 17,
+      "component_executables": 4,
+      "GAME_compile": "PASS",
       "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0094/README.md",
-      "mechanism": "Valid current selected-clock preparation refusal; registered native GetEye head-bone/per-tick cache contract"
+      "evidence": "evidence/iteration-0095/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -664,6 +686,19 @@
       "candidate_GAME_sha256": "b0d905826462deeb0629789257f1ffee58293e1c58ece6f13ee02b8a68df8af4",
       "blocks_independent_P1_to_P9": false,
       "addressed_evidence": "evidence/iteration-0093/README.md"
+    },
+    {
+      "id": "E0097-actor-head-eye-cache",
+      "status": "TESTING",
+      "scope": [
+        "Real GetEye head/eye-cache behavior after explicit early-phase read owner is implemented",
+        "Full natural Training and us_intro; native cache initialization/heading/fallback/save gaps remain distinct"
+      ],
+      "production_src_tree": "a42968fc7275a622209bda81e95341123f2a3e4b",
+      "candidate_GAME_sha256": "6f76db6cab2fa50204b480d989adc68fc1b8f0fa6f3b989cab9e09e119f1b8ba",
+      "evidence": "evidence/iteration-0095/README.md",
+      "blocks_independent_P1_to_P9": false,
+      "schedule_when": "After NCR-200B2B changes the known cold pose dependency; no repeat of the unchanged blocked first query"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -676,22 +711,23 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NCR-200B2",
+    "id": "NCR-200B2B",
     "status": "IN_PROGRESS",
-    "mechanism": "Qualified actor-head/per-tick eye cache and explicit phase-owned real tree sampling",
+    "mechanism": "Explicit current Session/map/Actor phase-owned real committed-tree read before animation update",
     "dependencies": [
-      "E0096 actual registered native GetEye refresh/head/cache evidence; qualify other eye-stamp invalidators and saved sample/step boundary",
-      "E0095 actual early frame tuple and E0096 callback-valid production refusal",
-      "Existing actual ScriptedSampleFull/Face tag/resource services and current map/Session owner"
+      "E0095 actual early frame tuple and E0096 valid-callback refusal",
+      "Saved original GAME45a90 -> ENGINE7d sample separate from7a/7b step/reconcile; controller boundaries",
+      "Current native head/cache implementation E0097 and actual scripted/Face/source samplers"
     ],
     "acceptance": [
-      "Implement qualified actor-head/cache and explicit phase-aware real tree read together; distinguish host time from committed tree tick",
-      "Preserve notes/reentry/retirement/slot reuse/resource generations/range/FP in both representations",
-      "Sufficient real resource query regression, changed GAME compile and one changed-mechanism replay"
+      "Host time remains physical current; tree tick is separately certified by actual phase owner",
+      "Real head matrix from committed animation state in both representations, full reentry/generation/map/resource/notify guards retained",
+      "Mutating frame/clock guards unchanged; no ambient global old-time exemption",
+      "Sufficient real-resource component tests, changed GAME build and one changed-mechanism replay"
     ],
-    "evidence": "evidence/iteration-0094/README.md",
+    "evidence": "evidence/iteration-0095/README.md",
     "not_external_blocker": true,
     "then": "Resume independent model registration-startup B2B2/current tags/pose/frame owner after functional pose-read closure",
-    "do_not_repeat": "No more general harness/unchanged characterization or game observer; no TAG_EYE-only assumption, lazy clock advance, old-now, bind/static eye or phase reordering"
+    "do_not_repeat": "Head/cache characterization, obsolete0/1 configuration, unchanged startup observer/menu/RDP/full Training; no lazy clocks, old-now, bind/static eye, phase reorder or mechanical guard removal"
   }
 }

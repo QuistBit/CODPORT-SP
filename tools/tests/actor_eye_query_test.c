@@ -194,7 +194,7 @@ static void EyePose(void) {
     strcpy(eyeAssembly.part[0].partsName, "eye_fixture_parts");
     eyeAssembly.part[0].skeleton.rootCount = 1;
     strcpy(eyeAssembly.part[0].skeleton.boneName[0], "root");
-    strcpy(eyeAssembly.part[0].skeleton.boneName[1], "tag_eye");
+    strcpy(eyeAssembly.part[0].skeleton.boneName[1], "bip01 head");
     eyeAssembly.part[0].skeleton.parent[0] = -1; eyeAssembly.part[0].skeleton.parent[1] = 0;
     eyeAssembly.part[0].skeleton.local[1].p[0] = 4;
     eyeAssembly.part[0].skeleton.local[1].p[1] = -2;
@@ -214,6 +214,7 @@ static void EyePose(void) {
 static void EyeSetup(int route) {
     Setup(1, 0, R243_ACTOR_FLOAT_PATH);
     memset(&cod1ActorLookOperation, 0, sizeof(cod1ActorLookOperation));
+    memset(cod1ActorEyes, 0, sizeof(cod1ActorEyes));
     memset(cod1GenericActors, 0, sizeof(cod1GenericActors));
     cod1GenericActors[0].used = 1; cod1GenericActors[0].tick = level.time;
     eyeRoute = route; cod1Actors[0].turretMount.mounted = route == 1;

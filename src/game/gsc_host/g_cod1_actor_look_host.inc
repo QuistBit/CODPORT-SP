@@ -7,14 +7,19 @@ static int ActorOrientationFrame(const GscEntityRef*,int,int(*)(void*),void*);
 #include "../g_cod1_actor_unmounted_tags.h"
 static struct {int busy,cancelled;uint64_t serial;void*stage;size_t bytes;} cod1ActorLookOperation;
 static struct {uint64_t epoch,lease;int tick;} cod1ActorLookClocks[COD1_ACTOR_CAPACITY];
+/* Native registered geteye: sentient732F0 -> Actor4FAA0 queries BIP01 HEAD
+ * once per GAME time and retains world XYZ in Actor+1A8. This allocation-
+ * owned cache is distinct from the revision-keyed model-space DObj cache. */
+typedef struct {cod1ActorLease_t lease;int valid,tick;float origin[3];} C1ActorEyeCache;
+static C1ActorEyeCache cod1ActorEyes[COD1_ACTOR_CAPACITY];
 typedef struct {uint64_t epoch,lease;int tick,valid;float origin[3],forward[3];} C1AMuzzle;
 static C1AMuzzle cod1ActorMuzzles[COD1_ACTOR_CAPACITY];
 typedef struct {uint64_t epoch,lease;int tick,valid;} C1AShotClock;
 static C1AShotClock cod1ActorShotClocks[COD1_ACTOR_CAPACITY];
 static GscActorLookHost cod1ActorLookFacade;
 static GscSpatialNativeHost cod1ActorEyeFacade;
-static int ActorLookPrivate(const void*p,size_t n){return ActorOverlap(p,n,cod1ActorShotClocks,sizeof(cod1ActorShotClocks))||ActorOverlap(p,n,cod1ActorMuzzles,sizeof(cod1ActorMuzzles))||ActorOverlap(p,n,&cod1ActorLookOperation,sizeof(cod1ActorLookOperation))||ActorOverlap(p,n,cod1ActorLookClocks,sizeof(cod1ActorLookClocks))||ActorOverlap(p,n,&cod1ActorLookFacade,sizeof(cod1ActorLookFacade))||ActorOverlap(p,n,&cod1ActorEyeFacade,sizeof(cod1ActorEyeFacade))||ActorOverlap(p,n,cod1ActorLookOperation.stage,cod1ActorLookOperation.bytes);}
-static void ActorLookReset(void){if(cod1ActorLookOperation.busy)cod1ActorLookOperation.cancelled=1;if(cod1ActorLookOperation.serial!=UINT64_MAX)cod1ActorLookOperation.serial++;memset(cod1ActorLookClocks,0,sizeof(cod1ActorLookClocks));memset(cod1ActorMuzzles,0,sizeof(cod1ActorMuzzles));memset(cod1ActorShotClocks,0,sizeof(cod1ActorShotClocks));}
+static int ActorLookPrivate(const void*p,size_t n){return ActorOverlap(p,n,cod1ActorEyes,sizeof(cod1ActorEyes))||ActorOverlap(p,n,cod1ActorShotClocks,sizeof(cod1ActorShotClocks))||ActorOverlap(p,n,cod1ActorMuzzles,sizeof(cod1ActorMuzzles))||ActorOverlap(p,n,&cod1ActorLookOperation,sizeof(cod1ActorLookOperation))||ActorOverlap(p,n,cod1ActorLookClocks,sizeof(cod1ActorLookClocks))||ActorOverlap(p,n,&cod1ActorLookFacade,sizeof(cod1ActorLookFacade))||ActorOverlap(p,n,&cod1ActorEyeFacade,sizeof(cod1ActorEyeFacade))||ActorOverlap(p,n,cod1ActorLookOperation.stage,cod1ActorLookOperation.bytes);}
+static void ActorLookReset(void){if(cod1ActorLookOperation.busy)cod1ActorLookOperation.cancelled=1;if(cod1ActorLookOperation.serial!=UINT64_MAX)cod1ActorLookOperation.serial++;memset(cod1ActorEyes,0,sizeof(cod1ActorEyes));memset(cod1ActorLookClocks,0,sizeof(cod1ActorLookClocks));memset(cod1ActorMuzzles,0,sizeof(cod1ActorMuzzles));memset(cod1ActorShotClocks,0,sizeof(cod1ActorShotClocks));}
 typedef struct {GscEntityRef entity;cod1ActorLease_t lease;uint64_t epoch,serial;int now,sourceOwned;const void*source;size_t bytes;const void*copy;int(*current)(void*);void*ctx;} C1ALCall;
 static int ActorLookScope(C1ALCall*c){cod1ActorLease_t lease;
  return c&&cod1ActorLookOperation.busy&&!cod1ActorLookOperation.cancelled&&c->serial==cod1ActorLookOperation.serial&&c->epoch==cod1EntityEpoch&&cod1EntityReady&&!level.spawning&&!level.restarted&&level.time==c->now&&ActorMapAvailable()&&TurretAnimationMapCurrent(cod1TurretAnimationReceipt)&&
@@ -162,8 +167,9 @@ static int ActorSourceLookInvoke(void*u,const GscActorLookRequest*q,GscActorLook
 }
 const GscActorLookHost*G_Cod1ActorSourceLookHost(void){static const GscActorLookHost h={NULL,ActorLookValidate,ActorSourceLookInvoke};return &h;}
 const GscActorLookHost*G_Cod1ActorLookHost(void){cod1ActorLookFacade.user=NULL;cod1ActorLookFacade.validate=ActorLookValidate;cod1ActorLookFacade.invoke=ActorLookInvoke;return &cod1ActorLookFacade;}
-/* Actor and player share the existing typed GetEye descriptor. This adapter
- * changes no old spatial policy and never returns a bind-eye fallback. */
+/* Actor and player share the existing typed GetEye descriptor. The actor
+ * branch uses the native head/eye-cache contract; player dispatch is separate.
+ * Missing-head/native fallback semantics are not supplied by a bind pose. */
 typedef struct {cod1ActorRecord_t actor;gentity_t body;} C1ALEyeSnapshot;
 static int ActorEyeSnapshots(const C1ALCall*c,const C1ALEyeSnapshot*s){return ActorLookScope((C1ALCall*)c)&&R242ExactATRBytesEqual(&s->actor,cod1Actors+c->lease.actorIndex,sizeof(s->actor))&&R242ExactATRBytesEqual(&s->body,g_entities+c->entity.slot,sizeof(s->body));}
 /* Preserve the World adapter's range and caller FP state while reading
@@ -178,7 +184,7 @@ static int ActorEyeMatrixOrigin(const float matrix[16],float origin[3]){
  memcpy(origin,matrix+12,12);return 1;
 }
 static int ActorEyeInvoke(void*unused,const GscSpatialNativeRequest*input,GscSpatialNativeResult*out,char*error,size_t cap,int(*current)(void*),void*ctx){
- GscSpatialNativeRequest q;GscSpatialNativeResult reply;cod1ActorLease_t lease;C1ALCall c;C1ALEyeSnapshot*s=NULL;float matrix[16];int ok=0;(void)unused;
+ GscSpatialNativeRequest q;GscSpatialNativeResult reply;cod1ActorLease_t lease;C1ALCall c;C1ALEyeSnapshot*s=NULL;C1ActorEyeCache next,*cache;float matrix[16];int hit=0,ok=0;(void)unused;
  if(cod1ActorLookOperation.busy){cod1ActorLookOperation.cancelled=1;return 0;}
  if(!input||!out||!current||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(input,sizeof(*input))||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap))return 0;
  q=*input;
@@ -203,10 +209,18 @@ static int ActorEyeInvoke(void*unused,const GscSpatialNativeRequest*input,GscSpa
  cod1ActorLookOperation.stage=s;cod1ActorLookOperation.bytes=sizeof(*s);
  if(!ActorLookBegin(&c,&q.receiver,q.now_ms,input,sizeof(*input),&q,current,ctx))goto done;
  memset(&reply,0,sizeof(reply));
- if(!ActorEyeSnapshots(&c,s)||!ActorLookPreparePose(&c)||!ActorLookTagMatrix(&c,"TAG_EYE",matrix)||!ActorEyeMatrixOrigin(matrix,reply.vector)||!ActorLookFence(&c)||!ActorEyeSnapshots(&c,s))goto done;
+ if(!ActorEyeSnapshots(&c,s))goto done;
+ cache=cod1ActorEyes+c.lease.actorIndex;
+ hit=cache->valid&&cache->tick==c.now&&!memcmp(&cache->lease,&c.lease,sizeof(c.lease));
+ if(hit)memcpy(reply.vector,cache->origin,12);
+ else if(!ActorLookPreparePose(&c)||!ActorLookTagMatrix(&c,"BIP01 HEAD",matrix)||!ActorEyeMatrixOrigin(matrix,reply.vector))goto done;
+ if(!ActorLookFence(&c)||!ActorEyeSnapshots(&c,s))goto done;
  if(!isfinite(reply.vector[0])||!isfinite(reply.vector[1])||!isfinite(reply.vector[2]))goto done;
  reply.kind=GSC_SPATIAL_RESULT_VECTOR;
  if(!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap)||!ActorEyeSnapshots(&c,s))goto done;
+ /* Publish only after every fallible callback/buffer/owner check. A failed
+  * refresh cannot bless an old value with the new time or a recycled lease. */
+ if(!hit){memset(&next,0,sizeof(next));next.lease=c.lease;next.valid=1;next.tick=c.now;memcpy(next.origin,reply.vector,12);*cache=next;}
  *out=reply;ok=1;
 done:cod1ActorLookOperation.stage=NULL;cod1ActorLookOperation.bytes=0;cod1ActorLookOperation.busy=0;free(s);return ok;
 }

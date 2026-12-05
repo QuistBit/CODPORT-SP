@@ -1,0 +1,24 @@
+{
+  "mechanism": "Native actor head-world-origin / GAME-time eye cache",
+  "scope": "Qualified positive actor GetEye XYZ behavior; explicit first-pose preparation remains strict",
+  "source_parent": "649dde20f327383a8d3d37e60a3dfc704d664b3a",
+  "production_src_tree": "a42968fc7275a622209bda81e95341123f2a3e4b",
+  "native_witness": "../iteration-0094/original-eye-contract.json",
+  "head": "BIP01 HEAD",
+  "key": [
+    "Complete current Actor lease (map epoch/entity allocation generation/Actor serial/index)",
+    "Physical GAME time, never VM logical time or a substituted tree tick"
+  ],
+  "cache_payload": "Only finite, range-qualified world XYZ from a successful real head matrix. No borrowed pointers/resources or bind fallback. Separate from DObj model-space revision cache.",
+  "cold_path": "Retain actual ActorLookPreparePose and real tag matrix/resource/clock/range/FP checks",
+  "warm_path": "Retain Begin/Scope/Fence, full Actor/Entity snapshots, exact request/buffer checks, map readiness, current callback and generation/retirement/reentry guards; no new pose query for same allocation/time",
+  "publication": "After all fallible callbacks and external output validation, publish cache+reply without a callback between; failed refresh does not relabel old cache with the new time",
+  "retirement": "Full lease prevents recycled owner reuse; actual ActorLookReset revokes active operation and clears cache",
+  "native_semantic_limits": [
+    "Original registered getter cached origin is qualified; original forward-cache side effect is not added as an unused consumer",
+    "Other native cache invalidators, exact fresh-allocation time0 sentinel and save/load history are not fully qualified",
+    "Missing-head native fallback/player branch are unimplemented; no guessed fallback is introduced"
+  ],
+  "phase_limit": "Cold old selected actor still refuses PreparePose. This accepted standalone head/cache part does not claim to resolve E0095 early-phase failure.",
+  "next": "NCR-200B2B explicit phase-owned real tree read under current Session/map/Actor owner, preserving all mutation/clock/notify/reentry guards; then changed GAME and targeted replay"
+}
