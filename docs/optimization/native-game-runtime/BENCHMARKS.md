@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0077 /0075 — functional boundary diagnostic, не A/B.** Два native processes plain/ASan,16 authored VM cases; CPU/wall/memory — whole-child diagnostics в summary. Native host counter не измерение damage/стоимости и не реальная игровая операция. Production/GAME unchanged, ускорение/full SV не заявляются. [Данные](evidence/iteration-0075/validation-summary.json).
+
 **E0076 /0074 — архитектурное изменение; A/B не проводилось.** Queue/adapter components plain/ASan и real VM обоих исполнителей прошли; CPU/wall/memory whole-child diagnostics сохранены в validation-summary. Native compare runner также печатает прежние fixture timings: они не используются для оценки ускорения. GAME/полный SV/software FPS не измерялись, hardware performance не заявляется. [Данные/команды](evidence/iteration-0074/validation-summary.json).
 
 **E0075 /0073 — original static lifecycle, без performance-измерения.** Source1f24/бинарники unchanged; compile/components/game/A-B/CPU/wall/memory NR. Queue capacity256 и record12B — layout, не замер стоимости; ускорение/full SV не заявляются. [Результат](evidence/iteration-0073/README.md).

@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 74,
+  "last_completed_development_iteration": 75,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 10,
+    "completed_iterations_since_anchor": 11,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "E0071 unchanged GUI input before map; do not retry without fix/new evidence",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 74
+      "last_checked_iteration": 75
     }
   },
   "last_full_training_attempt": {
@@ -145,34 +145,34 @@
       }
     ],
     "last_research_result": {
-      "id": "E0075-native-trigger-lifecycle",
-      "iteration": 73,
-      "experiment": "E0075",
-      "source_parent": "f179b8ca032bcad18dc4768ca7815e34675d7a7f",
-      "production_src_tree": "1f24b412b4365fd91b48bc26db9966e15ab1f69e",
-      "status": "BOUNDED_STATIC_CONTRACT_ACCEPTED",
+      "id": "E0077-native-event-boundary",
+      "iteration": 75,
+      "experiment": "E0077",
+      "source_parent": "1047a02da557ab20157a94fc2ff7063653e42a5c",
+      "production_src_tree": "54d5d0b447746e27f10a052ef4de7c02476625c8",
+      "status": "BOUNDED_DIAGNOSTIC_AND_INTERFACE_CONTRACT_ACCEPTED",
       "production_changed": false,
       "integration_change_added": false,
-      "evidence": "evidence/iteration-0073/README.md",
-      "native_host_restored": false,
-      "gameplay_or_performance_claim": false
+      "evidence": "evidence/iteration-0075/README.md",
+      "native_processes": 2,
+      "cases": 16,
+      "native_combat_services_implemented": false,
+      "GAME_or_gameplay_or_performance_claim": false
     },
     "last_component_result": {
-      "id": "E0076-trigger-activation-queue",
-      "iteration": 74,
-      "source_parent": "722b98942bc77b7dc0679fa5b16a18a960026092",
+      "id": "E0077-native-event-boundary",
+      "iteration": 75,
+      "experiment": "E0077",
+      "source_parent": "1047a02da557ab20157a94fc2ff7063653e42a5c",
       "production_src_tree": "54d5d0b447746e27f10a052ef4de7c02476625c8",
-      "status": "COMPONENT_ACCEPTED_PENDING_GAME",
-      "evidence": "evidence/iteration-0074/README.md",
-      "mechanism": "Existing native-thread43 idle TOUCH/USE -> stamped activation queue -> early current-VM waves/EXCLUSIVE completion",
-      "production_changed": true,
-      "integration_change_added": true,
-      "shared_client_ABI_changed": false,
-      "accepted_native_runs": 8,
-      "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
-      "GAME_sha256": "ecfc570fdd911bf015b5e1cc3aa6edc7e637a42b9bbc06edf157073b7652d162",
-      "native_VM_host_authority": false,
-      "performance_claim": false
+      "status": "BOUNDED_DIAGNOSTIC_AND_INTERFACE_CONTRACT_ACCEPTED",
+      "production_changed": false,
+      "integration_change_added": false,
+      "evidence": "evidence/iteration-0075/README.md",
+      "native_processes": 2,
+      "cases": 16,
+      "native_combat_services_implemented": false,
+      "GAME_or_gameplay_or_performance_claim": false
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -263,16 +263,17 @@
   ],
   "next_architecture_task": {
     "id": "NCR-100 / NGR-0117B4C2",
-    "mechanism": "Typed native event authority during VM host execution",
-    "next_step": "Use existing typed native scopes and committed event continuations to connect an actual producer to queue/native notification without repeated Session entry. Preserve endon/current task, direct overflow, deletion/reuse, ownership and late refusal. Existing busy guard remains until a specific proven authority replaces that call path. Do not add an unused API. World/timer/filter/two-arg damage/full bullet and queue save remain separate incomplete boundaries.",
-    "resume_evidence": "evidence/iteration-0074/README.md",
+    "mechanism": "Production private native-shot services with R204-style operation lifetime",
+    "next_step": "Implement the concrete E0077 contract across VM/Session/GAME together with existing R234 single-victim G_Damage hooks and exact ticket binding. Copy map/operation identity, preserve current Task container/serial after own endon cancellation, independently validate victim/attacker allocations, use real payload scheduler without Session/scheduler reentry. Keep logical/physical clock transport, late refusal and unrelated busy guards. No unused API or unproved after-advance replacement.",
+    "resume_evidence": "evidence/iteration-0075/NATIVE_EVENT_SCOPE.md",
     "do_not_repeat": [
-      "E0074-75 closed original decodes/tables/scheduler",
-      "Passed kernel/adapter/realVM/allmodule checks without changed dependency",
+      "E0077 source scope/producer discovery and passed diagnostics without changed dependency",
+      "E0074-75 closed original ranges/census/scheduler",
+      "E0076 passed queue/module checks without changed dependency",
       "Unchanged E0048/GetFloat refusal audit",
       "Unchanged E0071 GUI blocker"
     ],
-    "verification": "Affected production compile and meaningful actual-component endon/current-task/reentry/overflow/lifetime tests. Game only for uncovered interaction; full event-order regression remains due blocked.",
-    "preserved_blockers": "E0048/GetFloat/postlink and E0071 GUI unchanged; internal P1 reconstruction continues."
+    "verification": "Real VM control/stack and certified caller: damage/death, own endon plus surviving waiter, victim/attacker reuse, map retirement, nested/unrelated producer, mutated services, committed effect with late refusal. Build affected consumers; game only for uncovered real hit/event behavior.",
+    "preserved_blockers": "E0048/GetFloat/postlink and E0071 GUI unchanged; this production protocol is an available internal reconstruction, not blocked by absent producer."
   }
 }
