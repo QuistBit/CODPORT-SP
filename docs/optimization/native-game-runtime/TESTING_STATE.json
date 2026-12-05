@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 91,
+  "last_completed_development_iteration": 92,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 27,
+    "completed_iterations_since_anchor": 28,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "E0071 unchanged GUI input before map; do not retry without fix/new evidence",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 91
+      "last_checked_iteration": 92
     }
   },
   "last_full_training_attempt": {
@@ -107,7 +107,7 @@
   ],
   "architecture_work_state": {
     "head_before_policy_update": "d579cdcdf45d177aa699797a96eb431ef8ccade6",
-    "production_src_tree": "12b5419d4e10b6f8eb05fbe5ddccda78e2bb8222",
+    "production_src_tree": "1783170e2969885e211c66f39498d31b60d8fc98",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
     "integration_batch_changes": [
       {
@@ -323,39 +323,58 @@
         "evidence": "evidence/iteration-0088/README.md",
         "shared_client_ABI_changed": false,
         "performance_claim": false
+      },
+      {
+        "id": "E0094-look-parameter-phase",
+        "iteration": 92,
+        "source_parent": "72b13af9163c6af0d185fc701dbb8521fbe27cb4",
+        "production_src_tree": "1783170e2969885e211c66f39498d31b60d8fc98",
+        "status": "COMPONENT_ACCEPTED_PENDING_TARGETED_GAME",
+        "production_changed": true,
+        "mechanism": "Target/limits parameter-only updates before selected actor animation preparation, both representations; clocks/phase order unchanged",
+        "control_cases": 28,
+        "candidate_cases": 56,
+        "unique_original_helper_cases": 8,
+        "GAME_sha256": "b0d905826462deeb0629789257f1ffee58293e1c58ece6f13ee02b8a68df8af4",
+        "evidence": "evidence/iteration-0092/README.md",
+        "integration_change_added": true,
+        "performance_claim": false,
+        "shared_client_ABI_changed": false
       }
     ],
     "last_research_result": {
-      "id": "E0093-model-registration-proposal",
-      "iteration": 91,
-      "source_parent": "e7e5573ede174bc1d47149008e1928a56f102532",
-      "production_src_tree": "12b5419d4e10b6f8eb05fbe5ddccda78e2bb8222",
-      "proposal_src_tree": "b65648909c9dde8d31479da89ca8a2be2f1054d7",
-      "status": "ORIGINAL_QUALIFIED_COMPILED_PROPOSAL_NOT_APPLIED",
-      "production_changed": false,
-      "mechanism": "Read-only canonical native model lookup and captured initialization-only registration; independent startup scope remains pending",
-      "original_native_cases": 13,
-      "proposal_cases": 280,
-      "proposal_modules": "Changed GAME PASS; unchanged paired ENGINE/CGAME/UI reused after dependency exclusion",
-      "evidence": "evidence/iteration-0091/README.md",
-      "integration_change_added": false,
-      "performance_claim": false
+      "id": "E0094-look-parameter-phase",
+      "iteration": 92,
+      "source_parent": "72b13af9163c6af0d185fc701dbb8521fbe27cb4",
+      "production_src_tree": "1783170e2969885e211c66f39498d31b60d8fc98",
+      "status": "COMPONENT_ACCEPTED_PENDING_TARGETED_GAME",
+      "production_changed": true,
+      "mechanism": "Target/limits parameter-only updates before selected actor animation preparation, both representations; clocks/phase order unchanged",
+      "control_cases": 28,
+      "candidate_cases": 56,
+      "unique_original_helper_cases": 8,
+      "GAME_sha256": "b0d905826462deeb0629789257f1ffee58293e1c58ece6f13ee02b8a68df8af4",
+      "evidence": "evidence/iteration-0092/README.md",
+      "integration_change_added": true,
+      "performance_claim": false,
+      "shared_client_ABI_changed": false
     },
     "last_component_result": {
-      "id": "E0093-model-registration-proposal",
-      "iteration": 91,
-      "source_parent": "e7e5573ede174bc1d47149008e1928a56f102532",
-      "production_src_tree": "12b5419d4e10b6f8eb05fbe5ddccda78e2bb8222",
-      "proposal_src_tree": "b65648909c9dde8d31479da89ca8a2be2f1054d7",
-      "status": "ORIGINAL_QUALIFIED_COMPILED_PROPOSAL_NOT_APPLIED",
-      "production_changed": false,
-      "mechanism": "Read-only canonical native model lookup and captured initialization-only registration; independent startup scope remains pending",
-      "original_native_cases": 13,
-      "proposal_cases": 280,
-      "proposal_modules": "Changed GAME PASS; unchanged paired ENGINE/CGAME/UI reused after dependency exclusion",
-      "evidence": "evidence/iteration-0091/README.md",
-      "integration_change_added": false,
-      "performance_claim": false
+      "id": "E0094-look-parameter-phase",
+      "iteration": 92,
+      "source_parent": "72b13af9163c6af0d185fc701dbb8521fbe27cb4",
+      "production_src_tree": "1783170e2969885e211c66f39498d31b60d8fc98",
+      "status": "COMPONENT_ACCEPTED_PENDING_TARGETED_GAME",
+      "production_changed": true,
+      "mechanism": "Target/limits parameter-only updates before selected actor animation preparation, both representations; clocks/phase order unchanged",
+      "control_cases": 28,
+      "candidate_cases": 56,
+      "unique_original_helper_cases": 8,
+      "GAME_sha256": "b0d905826462deeb0629789257f1ffee58293e1c58ece6f13ee02b8a68df8af4",
+      "evidence": "evidence/iteration-0092/README.md",
+      "integration_change_added": true,
+      "performance_claim": false,
+      "shared_client_ABI_changed": false
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -389,20 +408,21 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0093-model-registration-proposal",
-      "iteration": 91,
-      "source_parent": "e7e5573ede174bc1d47149008e1928a56f102532",
-      "production_src_tree": "12b5419d4e10b6f8eb05fbe5ddccda78e2bb8222",
-      "proposal_src_tree": "b65648909c9dde8d31479da89ca8a2be2f1054d7",
-      "status": "ORIGINAL_QUALIFIED_COMPILED_PROPOSAL_NOT_APPLIED",
-      "production_changed": false,
-      "mechanism": "Read-only canonical native model lookup and captured initialization-only registration; independent startup scope remains pending",
-      "original_native_cases": 13,
-      "proposal_cases": 280,
-      "proposal_modules": "Changed GAME PASS; unchanged paired ENGINE/CGAME/UI reused after dependency exclusion",
-      "evidence": "evidence/iteration-0091/README.md",
-      "integration_change_added": false,
-      "performance_claim": false
+      "id": "E0094-look-parameter-phase",
+      "iteration": 92,
+      "source_parent": "72b13af9163c6af0d185fc701dbb8521fbe27cb4",
+      "production_src_tree": "1783170e2969885e211c66f39498d31b60d8fc98",
+      "status": "COMPONENT_ACCEPTED_PENDING_TARGETED_GAME",
+      "production_changed": true,
+      "mechanism": "Target/limits parameter-only updates before selected actor animation preparation, both representations; clocks/phase order unchanged",
+      "control_cases": 28,
+      "candidate_cases": 56,
+      "unique_original_helper_cases": 8,
+      "GAME_sha256": "b0d905826462deeb0629789257f1ffee58293e1c58ece6f13ee02b8a68df8af4",
+      "evidence": "evidence/iteration-0092/README.md",
+      "integration_change_added": true,
+      "performance_claim": false,
+      "shared_client_ABI_changed": false
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -618,6 +638,19 @@
       "candidate_GAME_sha256": "227dedf49018600fa6b15e67e932e26c15fe44cdf5978b142c7752b04f14b455",
       "blocks_independent_P1_to_P9": false,
       "evidence": "evidence/iteration-0088/README.md"
+    },
+    {
+      "id": "E0094-look-parameter-phase",
+      "status": "TESTING",
+      "scope": [
+        "Targeted Training early trigger/current VM lookAtTarget beyond prior refusal",
+        "Broader prephase tree commands/source ownership if next frontier appears",
+        "Full Training and transition remain separate pending acceptance"
+      ],
+      "evidence": "evidence/iteration-0092/README.md",
+      "production_src_tree": "1783170e2969885e211c66f39498d31b60d8fc98",
+      "candidate_GAME_sha256": "b0d905826462deeb0629789257f1ffee58293e1c58ece6f13ee02b8a68df8af4",
+      "blocks_independent_P1_to_P9": false
     }
   ],
   "preserved_gameplay_evidence": [
@@ -630,22 +663,21 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NCR-200A",
-    "status": "IN_PROGRESS",
-    "mechanism": "Training lookAtTarget generic/face-clock synchronization, source-correlated guard463",
+    "id": "NCR-200A2",
+    "status": "TESTING",
+    "mechanism": "Targeted actual GAME startup replay of corrected early Look parameter phase",
     "dependencies": [
-      "User external log metadata",
-      "Actual ActorGeneric/FaceClock source consumers and saved original scheduler evidence"
+      "E0094 updated GAME + unchanged paired E0090 modules",
+      "Direct Proton/manual +set launch or bounded owned full-client map launch without menu dependence"
     ],
     "acceptance": [
-      "Reproduce first differing stage.tick/now with actual source",
-      "Restore original phase/order, preserve clock/owner/reentry guards",
-      "Relevant component regression and changed GAME compile",
-      "Targeted replay once mechanism is fixed"
+      "Pass former phase1 lookAtTarget refusal, record next source/clock/call boundary if any",
+      "No full Training/pass/Proton causality inference from components",
+      "Other prephase tree command admission requires original evidence before broadening"
     ],
-    "evidence": "evidence/iteration-0091/user-proton-log-diagnostic.json",
+    "evidence": "evidence/iteration-0092/README.md",
     "not_external_blocker": true,
-    "then": "Resume NGR-0117B4T2B2B2 explicit independent startup registration, then current tags/pose and independent frame consumer",
-    "do_not_repeat": "Unchanged VPS input/menu/full Training, broad native model lookup audit; no guard bypass"
+    "then": "Resume independent map/Session startup registration B2B2, then current tags/pose and independent frame owner",
+    "do_not_repeat": "Unchanged VPS input/menu/full Training or native model registration audit; do not move trigger/current phase or bypass tree clock guard"
   }
 }

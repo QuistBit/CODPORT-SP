@@ -454,10 +454,18 @@ static int ActorGenericTransactionCore(const GscEntityRef *ref,uint64_t runtime,
  if(cod1NativeAnimEnabled && g_debugMove.integer>1 && (mutate==ActorGenericMutate||mutate==ActorScriptedMutate))
   compatReason=!old->used?"initial":gun?"mounted":old->detachedMG?"detached":old->tick!=now?"advance":
    !ActorOrdinaryClockOwner(old)?"specialized":"unindexed receipts";
- if(cod1NativeAnimEnabled&&old->used&&old->tick==now&&!gun&&!old->detachedMG&&ActorLookStateOnlyProposal(mutate,user)){if(!old->nodes||!old->notify||!old->names||old->notify->nameCount>C1GA_COUNT){if(error&&cap)snprintf(error,cap,"generic core line=%d",__LINE__);goto done;}stage=*old;lookState=1;}else if(old->used){if(!ActorGenericClone(&stage,old)){if(error&&cap)snprintf(error,cap,"generic core line=%d",__LINE__);goto done;}}
+ if(old->used&&(old->tick==now||(old->tick<now&&ActorFaceClockSelected(lease.actorIndex)))&&!gun&&!old->detachedMG&&ActorLookStateOnlyProposal(mutate,user)){if(!old->nodes||!old->notify||!old->names||old->notify->nameCount>C1GA_COUNT){if(error&&cap)snprintf(error,cap,"generic core line=%d",__LINE__);goto done;}stage=*old;lookState=1;}else if(old->used){if(!ActorGenericClone(&stage,old)){if(error&&cap)snprintf(error,cap,"generic core line=%d",__LINE__);goto done;}}
  else if(!ActorGenericFresh(&stage,&lease,runtime,catalog,now)){if(error&&cap)snprintf(error,cap,"generic core line=%d",__LINE__);goto done;}
  cod1GenericOperation.stage=stage.nodes;cod1GenericOperation.bytes=C1GA_COUNT*sizeof(*stage.nodes);cod1GenericOperation.notifyStage=stage.notify;cod1GenericOperation.notifyBytes=sizeof(*stage.notify);cod1GenericOperation.nameStage=stage.names;cod1GenericOperation.nameBytes=C1GA_COUNT*sizeof(*stage.names);if(lookState){cod1GenericOperation.proposalStage=&stage;cod1GenericOperation.proposalBytes=sizeof(stage);}
  if(stage.tick>now||stage.revision==UINT64_MAX||(now!=stage.tick&&ActorGenericNamedPending(&stage))){if(error&&cap)snprintf(error,cap,"generic core line=%d",__LINE__);goto done;}
+ /* The native trigger/current VM phase precedes actor animation preparation.
+  * Target/limits may update Look parameters there, leaving both clocks,
+  * weights, phases and pending notifications with their selected phase owner.
+  * All normal owner/current fences and the final face-owner check still run. */
+ if(lookState&&stage.tick<now&&ActorFaceClockSelected(lease.actorIndex)){
+  if(!ActorFaceFrameCanMutate(&stage,0,0)||!mutate(&stage,user))goto done;
+  goto currentFence;
+ }
  /* The selected phase owner prepares this row exactly once before callbacks.
   * A lazy legacy command must not advance it or replace that original order. */
  if(ActorFaceClockSelected(lease.actorIndex)&&stage.tick!=now){if(error&&cap)snprintf(error,cap,"generic core line=%d",__LINE__);goto done;}

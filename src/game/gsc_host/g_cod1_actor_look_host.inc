@@ -85,7 +85,10 @@ static int ActorLookApply(C1GARecord*r,void*user){C1ALMutation*m=user;c1al14Stat
 }
 
 static int ActorLookStateOnlyProposal(int(*mutate)(C1GARecord*,void*),void*user){
- const C1ALMutation*m=user;return mutate==ActorLookApply&&m&&!m->frame&&m->q.method==GSC_ACTOR_LOOK_YAW_LIMITS;
+ /* Native target/limits edit only the actor's 64-byte Look state. They do
+  * not emit animation commands or take ownership of the frame clock. */
+ const C1ALMutation*m=user;return mutate==ActorLookApply&&m&&!m->frame&&
+  (m->q.method==GSC_ACTOR_LOOK_TARGET||m->q.method==GSC_ACTOR_LOOK_YAW_LIMITS);
 }
 #include "g_cod1_actor_may_move.inc"
 #include "g_cod1_actor_check_prone.inc"
