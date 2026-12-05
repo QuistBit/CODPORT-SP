@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 87,
+  "last_completed_development_iteration": 88,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 23,
+    "completed_iterations_since_anchor": 24,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "E0071 unchanged GUI input before map; do not retry without fix/new evidence",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 87
+      "last_checked_iteration": 88
     }
   },
   "last_full_training_attempt": {
@@ -106,8 +106,8 @@
     }
   ],
   "architecture_work_state": {
-    "head_before_policy_update": "a8e2d1c21939e59c5fa1afaaf11f677f114bee0d",
-    "production_src_tree": "0192428a4f65313ca782f6cb0e3e920429d09fcb",
+    "head_before_policy_update": "d579cdcdf45d177aa699797a96eb431ef8ccade6",
+    "production_src_tree": "12b5419d4e10b6f8eb05fbe5ddccda78e2bb8222",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
     "integration_batch_changes": [
       {
@@ -308,6 +308,21 @@
         "evidence": "evidence/iteration-0086/README.md",
         "shared_client_ABI_changed": false,
         "performance_claim": false
+      },
+      {
+        "id": "E0090-owned-turret-model-registration",
+        "iteration": 88,
+        "source_parent": "d579cdcdf45d177aa699797a96eb431ef8ccade6",
+        "production_src_tree": "12b5419d4e10b6f8eb05fbe5ddccda78e2bb8222",
+        "status": "BOUNDED_COMPONENT_ACCEPTED_PENDING_DOBJ_AND_GAME",
+        "production_changed": true,
+        "mechanism": "Real EntitySetModel -> owned factory registration/resource receipt/copied row and entity fields; explicit registered-not-posed phase",
+        "component_cases": 182,
+        "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
+        "GAME_sha256": "227dedf49018600fa6b15e67e932e26c15fe44cdf5978b142c7752b04f14b455",
+        "evidence": "evidence/iteration-0088/README.md",
+        "shared_client_ABI_changed": false,
+        "performance_claim": false
       }
     ],
     "last_research_result": {
@@ -329,15 +344,18 @@
       "GAME_or_gameplay_or_performance_claim": false
     },
     "last_component_result": {
-      "id": "E0089-turret-model-frame-contract",
-      "iteration": 87,
-      "source_parent": "216066f85bc1593c4bffe7b6a2ef10a981d17457",
-      "production_src_tree": "0192428a4f65313ca782f6cb0e3e920429d09fcb",
-      "status": "DIAGNOSTIC_ACCEPTED_IMPLEMENTATION_NEXT",
-      "production_changed": false,
-      "mechanism": "Actual model-less factory vs returned-turret setmodel and independent frame gap; partial-ticket cancellation/gate diagnosis",
-      "component_checks": 64,
-      "evidence": "evidence/iteration-0087/README.md",
+      "id": "E0090-owned-turret-model-registration",
+      "iteration": 88,
+      "source_parent": "d579cdcdf45d177aa699797a96eb431ef8ccade6",
+      "production_src_tree": "12b5419d4e10b6f8eb05fbe5ddccda78e2bb8222",
+      "status": "BOUNDED_COMPONENT_ACCEPTED_PENDING_DOBJ_AND_GAME",
+      "production_changed": true,
+      "mechanism": "Real EntitySetModel -> owned factory registration/resource receipt/copied row and entity fields; explicit registered-not-posed phase",
+      "component_cases": 182,
+      "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
+      "GAME_sha256": "227dedf49018600fa6b15e67e932e26c15fe44cdf5978b142c7752b04f14b455",
+      "evidence": "evidence/iteration-0088/README.md",
+      "shared_client_ABI_changed": false,
       "performance_claim": false
     },
     "last_game_acceptance_attempt": {
@@ -372,15 +390,18 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0089-turret-model-frame-contract",
-      "iteration": 87,
-      "source_parent": "216066f85bc1593c4bffe7b6a2ef10a981d17457",
-      "production_src_tree": "0192428a4f65313ca782f6cb0e3e920429d09fcb",
-      "status": "DIAGNOSTIC_ACCEPTED_IMPLEMENTATION_NEXT",
-      "production_changed": false,
-      "mechanism": "Actual model-less factory vs returned-turret setmodel and independent frame gap; partial-ticket cancellation/gate diagnosis",
-      "component_checks": 64,
-      "evidence": "evidence/iteration-0087/README.md",
+      "id": "E0090-owned-turret-model-registration",
+      "iteration": 88,
+      "source_parent": "d579cdcdf45d177aa699797a96eb431ef8ccade6",
+      "production_src_tree": "12b5419d4e10b6f8eb05fbe5ddccda78e2bb8222",
+      "status": "BOUNDED_COMPONENT_ACCEPTED_PENDING_DOBJ_AND_GAME",
+      "production_changed": true,
+      "mechanism": "Real EntitySetModel -> owned factory registration/resource receipt/copied row and entity fields; explicit registered-not-posed phase",
+      "component_cases": 182,
+      "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
+      "GAME_sha256": "227dedf49018600fa6b15e67e932e26c15fe44cdf5978b142c7752b04f14b455",
+      "evidence": "evidence/iteration-0088/README.md",
+      "shared_client_ABI_changed": false,
       "performance_claim": false
     },
     "current_graph_frontier": {
@@ -574,6 +595,18 @@
       "candidate_GAME_sha256": "b554e0cb61461761a4b549e85bb137184b5f6a31e57569fcd24ee5b08091abe9",
       "blocks_independent_P1_to_P9": false,
       "evidence": "evidence/iteration-0086/README.md"
+    },
+    {
+      "id": "E0090-owned-turret-model-registration",
+      "status": "TESTING",
+      "scope": [
+        "Actual turret model registration/DObj/current tags/firstthink/unoccupied phases after explicit constructor selection",
+        "Accumulated full Training -> us_intro after E0071 input fix"
+      ],
+      "production_src_tree": "12b5419d4e10b6f8eb05fbe5ddccda78e2bb8222",
+      "candidate_GAME_sha256": "227dedf49018600fa6b15e67e932e26c15fe44cdf5978b142c7752b04f14b455",
+      "blocks_independent_P1_to_P9": false,
+      "evidence": "evidence/iteration-0088/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -586,19 +619,18 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B4T2",
-    "mechanism": "Owned turret model-ready transition and firstthink/frame consumer before independent admission",
-    "next_step": "Implement actual authenticated factory-owned misc_turret setmodel transition with real model/resource/topology/tag receipts and explicit constructed/model-ready body phases; preserve ordinary script_model. Reuse original initial-pose/unoccupied/scheduler material to wire the real independent frame phase, then select prepare-finish factory. No class/marker impersonation, removed body checks, fake tags or vehicle/Actor/Pathfinder co-selection.",
-    "resume_evidence": "evidence/iteration-0087/README.md",
+    "id": "NGR-0117B4T2B",
+    "mechanism": "Registered turret model is not a DObj/current tag/initial-pose receipt",
+    "next_step": "Implement actual DObj/current tag/initial-pose transition using saved GAME22630/22960 and native scheduler material. Preserve authenticated registration and exact row/entity allocation/Session/item/CW receipts. Then T2C independent original frame phase and constructor selection, with exact partial-ticket cancellation even retired. Do not activate factory on registration alone.",
+    "resume_evidence": "evidence/iteration-0088/README.md",
     "implementation_plan": "evidence/iteration-0087/MODEL_PHASE_PLAN.md",
-    "priority_reason": "Confirmed concrete caller/producer mismatch; internal implementation dependencies available, not external blocked",
-    "verification": "Actual producer/resource/retirement/delete/reuse/model faults and exact partial-ticket cancel, original firstthink/frame ordering, relevant ASan/changed modules then one justified changed-frontier probe",
+    "priority_reason": "Concrete next lifetime phase needed by real maps/_tankgun setmodel on spawn result; current registration implementation complete, not external BLOCKED",
+    "verification": "Actual DObj/model/pose/trace producer retirement/reuse/resource fault checks, changed GAME compilation, then one justified changed-frontier probe after consumers/selector",
     "do_not_repeat": [
-      "E0089 same factory/setmodel/cancellation audit or standalone diagnosis without changed dependency",
-      "Unchanged spawnTurret4 probe",
-      "Closed E0081-E0088 metadata/numeric/spawn proofs",
-      "Unchanged E0071 menu blocker",
-      "Generic infrastructure growth without concrete need"
+      "Accepted E0090 registration/fixture matrix unless affected",
+      "Same E0089 constructor/setmodel predicate audit",
+      "Unchanged spawnTurret4 probe or E0071 menu blocker",
+      "Closed E0081-E0088 proofs or generic new harness without concrete need"
     ],
     "preserved_blockers": "Wider turret model/tag/occupied/weapon-script behavior unaccepted; previous item/classname/pose/Actor campaign execution TESTING after postlink; wider VM/coercion/range/ambient/CRT domains, full Training overdue E0071 attempt69/passnull; pose/duration/CW copy cost unmeasured; world retirement/notify/full magicbullet open"
   }

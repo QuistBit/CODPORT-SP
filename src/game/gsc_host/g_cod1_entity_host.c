@@ -861,6 +861,8 @@ static int EntitySetModel( void *user, const GscEntityRef *ref,
         EntityError( error, size, "setmodel received a stale entity reference" );
         return 0;
     }
+    index = G_Cod1TurretFactorySetModel( ref, model, error, size );
+    if ( index >= 0 ) return index;
     ent = &g_entities[ref->slot];
     if ( !model || !ent->classname || strcmp( ent->classname, "script_model" ) ||
          ent->r.contents || ent->r.bmodel || ent->s.eType != ET_GENERAL ||

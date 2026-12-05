@@ -1,0 +1,33 @@
+{
+  "reused_caller": "../iteration-0087/producer-contract.json maps/_tankgun line4 spawn result receives setmodel line8; dynamic weapon remains unqualified",
+  "source_inputs": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\g_cod1_turret_factory.h",
+      "bytes": 559,
+      "sha256": "15fe6d6481be2fd837be836cbf32418313604b8078714395a7fff82898342466"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_entity_host.c",
+      "bytes": 72015,
+      "sha256": "6f46a40aa7ffaee6bb65d791d05e47296141200704ad75be2e03f5deecf24e03"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_turret_factory.inc",
+      "bytes": 16831,
+      "sha256": "61893c45bbd78809701bf0e4899829b97e0147258b882e1fce724f11123344bf"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_turret_factory_model.inc",
+      "bytes": 4433,
+      "sha256": "9b5321cd13e4bed7066f49815da7107dce63465185db123cfe3c2fdff24c0488"
+    }
+  ],
+  "phases": {
+    "constructed": "Null model/index and empty row model receipt, original hull/callback/resource/owner checks",
+    "registered": "Exact real server model-bank scene/slot/name receipt + copied path/model configstring index + same factory row/entity; not a current DObj/tag/pose",
+    "not_implemented": "DObj/model-ready firstthink and modeled unoccupied frames; due model row explicitly refuses before advancing schedule"
+  },
+  "transaction": "Pin complete prior row and entity body, Session/id, item scene/incarnation, CW definition/revision, allocation epoch/generation and time/init phase around each external call. Query or real model precache, exact bank query, existing configstring resolver, final resource validate. Commit copied row/entity model fields without later external work. Failed registration may retain cache/configstring prefixes but cannot publish entity/model row or adopt reused slots.",
+  "interface": "One private GAME-local tri-state dispatch, no paired module/client ABI or entityState layout change",
+  "next": "NGR-0117B4T2B actual DObj/current tag/initial-pose consumer; T2C independently owned original frame phase, then factory selector. Registration alone must not enable spawnTurret."
+}
