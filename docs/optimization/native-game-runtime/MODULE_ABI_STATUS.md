@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0106 /0104:** map adapter/startup phase/token remain GAME-private in separate12fileproposal; public resource/registration/export/syscall layouts unchanged.122components/final GAME PASS; no runtime factory-version2/pose acceptance or fresh paired ENGINE/CGAME/UI build. [Source/limits](evidence/iteration-0104/README.md).
+
 **E0105 /0103:** private GAME Scene adds owner kind/serial only in separate11fileproposal. Public registration receipt/resource/syscall/export layouts unchanged; no valid public Read can precede PREPARED empty-journal binding. [Transition/source proof](evidence/iteration-0103/source-readback.json).76components/final GAME PASS, not paired runtime ABI/current pose acceptance. Existing common DObj version2 still NOT_APPLIED; no active client/renderer interface change.
 
 **E0103 /0101:** GAME-private registration interval added only to the separate current-source nine-file factory proposal.390components/final GAME compile PASS, **not runtime common-ABI acceptance**. Existing proposed DObj factory version2 unchanged; no active syscall/export/layout/client interface update, no fresh paired ENGINE/CGAME/UI build. [Patch/limits](evidence/iteration-0101/README.md). Selector remains off until independent registry-backed row plus real current pose/tags/firstthink/frame ownership.

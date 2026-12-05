@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 103,
+  "last_completed_development_iteration": 104,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 39,
+    "completed_iterations_since_anchor": 40,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0071 actual input/full Training remains open. E0105 is isolated journal binding component/build work; no full attempt/pass or cadence reset.",
+      "reason": "E0071 full Training/input remains open. E0106 component/build map adapter accepted bounded; next addressed startup is not full attempt/pass or cadence reset.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 103
+      "last_checked_iteration": 104
     }
   },
   "last_full_training_attempt": {
@@ -435,26 +435,26 @@
       }
     ],
     "last_research_result": {
-      "id": "E0105-real-journal-map-binding",
-      "iteration": 103,
-      "source_parent": "6b7eebea732cc74feddf7fc23ad1879aea60079d",
+      "id": "E0106-map-adapter-item-startup",
+      "iteration": 104,
+      "source_parent": "e59c27577a0c7ca290e4207c25f2d97f2911e3a6",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
+      "proposal_src_tree": "d8d4e651304a3b86b9d1bc6967b3d4c854a54485",
       "status": "ACCEPTED_BOUNDED_NOT_APPLIED",
       "production_changed": false,
       "proposal_changed": true,
       "integration_change_added": false,
-      "component_cases_per_configuration": 38,
+      "component_cases_per_configuration": 61,
       "configurations": [
         "plain",
         "MSVC-x86-ASan"
       ],
       "GAME_compile": "ISOLATED_PROPOSAL_PASS",
-      "proposal_GAME_sha256": "762ee320afc22550ba2dfe1aa8097b52364e5b63c2fbe42d0c603c2653629158",
+      "proposal_GAME_sha256": "7b212140244b678036235286ff4b04a3b55d53f98ab5d87755274eeb534f5636",
       "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0103/README.md",
-      "mechanism": "Bind actual initialized journal to monotonic map/Session owner shared by real producer/reader; legacy admission intentionally retained for next adapter stage"
+      "evidence": "evidence/iteration-0104/README.md"
     },
     "last_component_result": {
       "id": "E0094-look-parameter-phase",
@@ -507,26 +507,26 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0105-real-journal-map-binding",
-      "iteration": 103,
-      "source_parent": "6b7eebea732cc74feddf7fc23ad1879aea60079d",
+      "id": "E0106-map-adapter-item-startup",
+      "iteration": 104,
+      "source_parent": "e59c27577a0c7ca290e4207c25f2d97f2911e3a6",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
+      "proposal_src_tree": "d8d4e651304a3b86b9d1bc6967b3d4c854a54485",
       "status": "ACCEPTED_BOUNDED_NOT_APPLIED",
       "production_changed": false,
       "proposal_changed": true,
       "integration_change_added": false,
-      "component_cases_per_configuration": 38,
+      "component_cases_per_configuration": 61,
       "configurations": [
         "plain",
         "MSVC-x86-ASan"
       ],
       "GAME_compile": "ISOLATED_PROPOSAL_PASS",
-      "proposal_GAME_sha256": "762ee320afc22550ba2dfe1aa8097b52364e5b63c2fbe42d0c603c2653629158",
+      "proposal_GAME_sha256": "7b212140244b678036235286ff4b04a3b55d53f98ab5d87755274eeb534f5636",
       "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0103/README.md",
-      "mechanism": "Bind actual initialized journal to monotonic map/Session owner shared by real producer/reader; legacy admission intentionally retained for next adapter stage"
+      "evidence": "evidence/iteration-0104/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -825,46 +825,39 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B4T2B2B2B1B",
-    "parent_task": "NGR-0117B4T2B2B2B1",
-    "status": "IN_PROGRESS",
-    "mechanism": "Activate map-specific admission over the real bound journal, with the full item startup interval including post-SessionStart placed weapons",
+    "id": "NGR-0117B4T2B2B2B1C",
+    "status": "TESTING",
+    "mechanism": "One addressed genuine startup/native-frame acceptance for changed map registration/placed host initialization; no full Training claim",
     "dependencies": [
-      "E0105 actual binding and shared producer/reader generation with legacy admission retained",
-      "Existing unchanged real initializer/publisher/model/marker/linked completion algorithms",
-      "Actual GscTestStartPrepared sequence: GscTestRegisterPlacedWeapons follows SessionStart; E0103model scope ends before that host work"
+      "E0106 current-source12file NOT_APPLIED proposal and final GAME7b212140",
+      "Existing original Training/assets/Mesa/module staging/owned600s watchdog and existing frame profile observer",
+      "Current source/patch/source-tree/build pins and loaded-module readback"
     ],
-    "acceptance": [
-      "Continue current-source eleven-file NOT_APPLIED proposal; active srcC4 fixes and shared DObj ABI unchanged",
-      "Legacy kind0 adapter unchanged; map kind1 may select map admission only after actual journal binding, never from metadata alone/OR of legacy checks",
-      "Replace retained mode/profile admission in CurrentClock/Admission/reader marker with explicit current map/journal/Session owner; preserve module/CI fingerprint/CS/resource/operation/completion/poison and final callback fences",
-      "Own and close the actual initial ITEM registration interval including legitimate host placed-weapon work after SessionStart; E0103 model VM-busy window alone is insufficient. No permanent legacy flag or blanket busy exemption",
-      "Producer and reader share one journal/binding generation; no duplicate guessed bitset/no fake successful Project/resource provider. Public receipt transition must preserve the prepared-before-valid-Read proof",
-      "Targeted actual-source components/ASan and GAME build for changed proposal; no repeated original13/model195/closed getter/phase/game setup without changed dependency",
-      "Then migrate Body/Direct/Current/Prepare and precache phase to the qualified adapter; genuine tags/pose/firstthink/independent frame before selector"
-    ],
-    "evidence": "evidence/iteration-0103/README.md",
-    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0103/proposed-registration-owner.patch",
+    "question": "Does original Training really initialize the bound journal, pass VM/host/close phases and progress native/current/exclusive frames with real CW/resources and placed entities?",
+    "source_base": "e59c27577a0c7ca290e4207c25f2d97f2911e3a6",
+    "proposal_src_tree": "d8d4e651304a3b86b9d1bc6967b3d4c854a54485",
+    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0104/proposed-registration-owner.patch",
     "proposal_pin": {
-      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0103\\proposed-registration-owner.patch",
-      "bytes": 46957,
-      "sha256": "6fefd290cfbe3afab51836c6e320f08c0f349e35e1a33c4ce132805f8a6626ab"
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0104\\proposed-registration-owner.patch",
+      "bytes": 58504,
+      "sha256": "85bab3a91bd671705546b36a4f5dde4d02074920a4a45fbb1b8c5409404efdc8"
     },
-    "proposal_files": [
-      "src/game/cod1_dobj.h",
-      "src/game/g_cod1_entity_host.h",
-      "src/game/g_cod1_mapspawn.h",
-      "src/game/gsc_host/g_cod1_gsc_test.c",
-      "src/game/gsc_host/g_cod1_item_precache_host.inc",
-      "src/game/gsc_host/g_cod1_map_items.inc",
-      "src/game/gsc_host/g_cod1_turret_factory.inc",
-      "src/game/gsc_host/g_cod1_turret_factory_model.inc",
-      "src/server/sv_cod1_dobj.inc",
-      "src/server/sv_cod1_dobj_query.inc",
-      "src/game/gsc_host/g_cod1_item_registration_owner.inc"
+    "candidate_GAME": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0104\\game-owned\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4068864,
+      "sha256": "7b212140244b678036235286ff4b04a3b55d53f98ab5d87755274eeb534f5636"
+    },
+    "acceptance": [
+      "Verify exact source/patch/build/module identities before launch, preserve immutable originals and use existing runtime tooling",
+      "At most one addressed run with existing +set g_cod1FrameProfile 1 and bounded600s loading/test/cleanup allowance, reaping only own PID/creation/image",
+      "Positive GSC started after the source close/failure gate plus actual native/current/exclusive completed frame groups; log any placed-weapon registration, without inferring actual placed coverage from silence",
+      "On failure diagnose exact new item startup/registration owner/resource boundary and correct the common mechanism; never disable guards or alter original GSC",
+      "No menu/RDP/software reinstall/preflight/new harness/full Training attempt/reset; source dependencies changed, so the former successful E0102 frame run is not sufficient for this composition",
+      "Common version2 constructor remains off; running existing version1 consumers does not accept factory ABI/pose. If a truly incompatible paired module is needed build it from exact proposed source, not a stale mixture"
     ],
+    "evidence": "evidence/iteration-0104/README.md",
     "not_external_blocker": true,
-    "then": "Complete independent row/constructor ownership, genuine current pose/tags/frame; shared ABI integration and selector remain separate"
+    "then": "After bounded live acceptance, migrate remaining factory Body/Direct/Current/Prepare/precache owner; genuine current tags/pose/firstthink/independent frame before selector and shared integration"
   },
   "current_test_build": {
     "source_commit": "d166e0942c90b7d4c272b2bedde61b275604d037",
