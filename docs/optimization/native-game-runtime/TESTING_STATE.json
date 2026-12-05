@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 106,
+  "last_completed_development_iteration": 107,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 42,
+    "completed_iterations_since_anchor": 43,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0071 full Training/input blocker unchanged. E0108 is an isolated model ownership patch with actual-owner components; no eligible new game route/full attempt/pass/reset. B1C awaits constructor/pose/frame.",
+      "reason": "E0071 full Training/input blocker unchanged. E0109 isolated turret precache owner boundary covered by actual-source components; independent constructor/pose/frame/B1C still pending. No new full attempt/pass/reset.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 106
+      "last_checked_iteration": 107
     }
   },
   "last_full_training_attempt": {
@@ -435,29 +435,28 @@
       }
     ],
     "last_research_result": {
-      "id": "E0108-model-final-owner-fence",
-      "iteration": 106,
-      "source_parent": "c2c771a8fc19f216f08bf59054ce8418545bf713",
+      "id": "E0109-turret-precache-shared-owner",
+      "iteration": 107,
+      "source_parent": "b04e36899d50adc9a48fa3e2f9fbab62c79d1ff7",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "proposal_src_tree": "52f880233a54000544c9f153b5a842f2ea3d30c5",
-      "status": "ACCEPTED_BOUNDED_MODEL_FINAL_OWNER_FENCE_NOT_APPLIED",
+      "proposal_src_tree": "0c37e02aa71257cf5a72f422cac0a114ff7eb1cc",
+      "status": "ACCEPTED_BOUNDED_TURRET_PRECACHE_MAP_OWNER_NOT_APPLIED",
       "production_changed": false,
       "proposal_changed": true,
       "integration_change_added": false,
       "control_reproduction_cases": 1,
-      "new_cases_per_configuration": 35,
-      "lifecycle_regression_cases_per_configuration": 195,
+      "new_cases_per_configuration": 51,
       "configurations": [
         "plain",
         "MSVC-x86-ASan"
       ],
-      "total_candidate_cases": 460,
+      "total_candidate_cases": 102,
       "GAME_compile": "ISOLATED_PROPOSAL_PASS",
-      "proposal_GAME_sha256": "6ad549a8fe5529ffa2a6fe6e77a6e0e1669a1ad9d8b0d8aec1f03f68753e12a3",
+      "proposal_GAME_sha256": "3ca6200f3c0bf4036836421fc564017f4ff40e477e01219cc02d3c89bb1d15a9",
       "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0106/README.md"
+      "evidence": "evidence/iteration-0107/README.md"
     },
     "last_component_result": {
       "id": "E0094-look-parameter-phase",
@@ -520,29 +519,28 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0108-model-final-owner-fence",
-      "iteration": 106,
-      "source_parent": "c2c771a8fc19f216f08bf59054ce8418545bf713",
+      "id": "E0109-turret-precache-shared-owner",
+      "iteration": 107,
+      "source_parent": "b04e36899d50adc9a48fa3e2f9fbab62c79d1ff7",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "proposal_src_tree": "52f880233a54000544c9f153b5a842f2ea3d30c5",
-      "status": "ACCEPTED_BOUNDED_MODEL_FINAL_OWNER_FENCE_NOT_APPLIED",
+      "proposal_src_tree": "0c37e02aa71257cf5a72f422cac0a114ff7eb1cc",
+      "status": "ACCEPTED_BOUNDED_TURRET_PRECACHE_MAP_OWNER_NOT_APPLIED",
       "production_changed": false,
       "proposal_changed": true,
       "integration_change_added": false,
       "control_reproduction_cases": 1,
-      "new_cases_per_configuration": 35,
-      "lifecycle_regression_cases_per_configuration": 195,
+      "new_cases_per_configuration": 51,
       "configurations": [
         "plain",
         "MSVC-x86-ASan"
       ],
-      "total_candidate_cases": 460,
+      "total_candidate_cases": 102,
       "GAME_compile": "ISOLATED_PROPOSAL_PASS",
-      "proposal_GAME_sha256": "6ad549a8fe5529ffa2a6fe6e77a6e0e1669a1ad9d8b0d8aec1f03f68753e12a3",
+      "proposal_GAME_sha256": "3ca6200f3c0bf4036836421fc564017f4ff40e477e01219cc02d3c89bb1d15a9",
       "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0106/README.md"
+      "evidence": "evidence/iteration-0107/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -841,28 +839,28 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B4T2B2B2B2R",
+    "id": "NGR-0117B4T2B2B2B2RF",
     "status": "IN_PROGRESS",
-    "parent": "NGR-0117B4T2B2B2B2",
-    "mechanism": "Capture actual shared journal owner in factory rows/Prepare/precache and fence after final owner callback",
+    "parent": "NGR-0117B4T2B2B2B2R",
+    "mechanism": "Capture actual shared journal owner in factory rows/Prepare/thread and frame fences",
     "dependencies": [
-      "Current E0108 twelve-file NOT_APPLIED proposal, source 52f880233a54000544c9f153b5a842f2ea3d30c5",
-      "E0108 source-qualified existing factory VM caller follows actual map Begin/adoption and EnterVm; initial RUNNING busy1 logical0, late existing-resource only",
-      "E0108 final model-current fence is complete and must be retained; original prepare/finish/ticket and negative ENGINE build ownership contracts unchanged"
+      "Current E0109 thirteen-file NOT_APPLIED proposal, source 0c37e02aa71257cf5a72f422cac0a114ff7eb1cc",
+      "E0108 existing factory VM caller source-qualified after map Begin/adoption/EnterVm; E0109 precache already uses common owner and pinned initialization phase",
+      "Retain E0108 final model callback fence and original prepare/finish/ticket and negative ENGINE build ownership contracts"
     ],
     "acceptance": [
-      "Continue iteration0106 proposal/current patch, not stale iteration0104 or original E0093 source",
-      "Add actual item owner_kind/owner_serial plus existing CI epoch/incarnation/map/Session to rows/operations, preserving actual shared producer/completion; no fake ready/complete bits",
+      "Continue iteration0107 proposal/current13filepatch, not stale iteration0106/0104 or original E0093 source",
+      "Add actual item owner_kind/owner_serial plus real CI epoch/incarnation/map/Session to rows/operations, preserving actual shared producer/completion; no fake ready/complete bits",
       "Keep Body/Direct callback-free; actual ItemCurrent/ItemTime callbacks precede final copied row/entity/allocation/serial/phase checks in ThreadCurrent/PrepareCurrent/frame fences",
-      "Replace remaining Prepare/precache legacy initialization flag with qualified common initialization permission; late constructor may only reuse previously completed resources and must not reopen startup",
-      "Preserve copied intent/current callback, allocation-before-weapon-check, partial Prepare VM cancellation ticket, keyed deletion/reused slot and DObj replacement/reset/link/cleanup; negative ENGINE Build has no cancellation ticket unless status OK",
+      "Replace remaining Prepare legacy initialization flag with qualified common permission and captured applicable phase; late constructor may only reuse previously completed resources and must not reopen startup",
+      "Preserve copied intent/current callback, allocation-before-weapon-check, partial Prepare VM cancellation ticket, keyed deletion/reusedslot and DObj replacement/reset/link/cleanup; negative ENGINE Build has no cancellation ticket unless status OK",
       "Use actual map journal/producer and existing constructor/model component domains, compile changed GAME; selector/common ABI remain off until genuine current tags/pose/firstthink/independent frame"
     ],
-    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0106/proposed-registration-owner.patch",
-    "proposal_src_tree": "52f880233a54000544c9f153b5a842f2ea3d30c5",
-    "evidence": "evidence/iteration-0106/README.md",
+    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0107/proposed-registration-owner.patch",
+    "proposal_src_tree": "0c37e02aa71257cf5a72f422cac0a114ff7eb1cc",
+    "evidence": "evidence/iteration-0107/README.md",
     "not_external_blocker": true,
-    "then": "Qualified current tags/pose/firstthink/independent frame, eligible real B1C acceptance; no unchanged legacy replay"
+    "then": "Qualified current tags/pose/firstthink/independent frame and eligible B1C runtime acceptance; no unchanged legacy replay"
   },
   "current_test_build": {
     "source_commit": "d166e0942c90b7d4c272b2bedde61b275604d037",
