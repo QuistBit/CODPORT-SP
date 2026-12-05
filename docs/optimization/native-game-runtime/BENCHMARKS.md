@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0076 /0074 — архитектурное изменение; A/B не проводилось.** Queue/adapter components plain/ASan и real VM обоих исполнителей прошли; CPU/wall/memory whole-child diagnostics сохранены в validation-summary. Native compare runner также печатает прежние fixture timings: они не используются для оценки ускорения. GAME/полный SV/software FPS не измерялись, hardware performance не заявляется. [Данные/команды](evidence/iteration-0074/validation-summary.json).
+
 **E0075 /0073 — original static lifecycle, без performance-измерения.** Source1f24/бинарники unchanged; compile/components/game/A-B/CPU/wall/memory NR. Queue capacity256 и record12B — layout, не замер стоимости; ускорение/full SV не заявляются. [Результат](evidence/iteration-0073/README.md).
 
 **E0074 /0072 — static architecture result, без benchmark.** Production1f24 и бинарные модули неизменны; новых сборок, игровых запусков, A/B, CPU/wall/memory измерений нет. Две CRT-выборки endpoint — статический call-contract вывод, не замер стоимости. Ускорение/полный SV тик не заявляются. [Доказательства](evidence/iteration-0072/README.md).

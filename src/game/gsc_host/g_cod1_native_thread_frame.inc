@@ -63,7 +63,8 @@ static int GscVehicleSessionAdvance(int now,int*advanced,char*error,size_t cap){
  if(!gsc_session_r237_frame_begin(c.session,c.id,now,&c.generation,error,cap)||!GscVehicleSessionCurrent(&c)||!GscVehicleFrames(now,GscVehicleSessionCurrent,&c,GscVehicleSessionNote,&c)||!GscTurretFactoryFrames(now,GscVehicleSessionCurrent,&c))return GscTestNativeFrameError(error,cap,"vehicle firstthink/frame/world boundary refused");
  return GscProfilePhase53(c.session,c.id,c.generation,0,NULL,error,cap,GSC53_CURRENT)&&GscProfilePhase53(c.session,c.id,c.generation,1,NULL,error,cap,GSC53_EXCLUSIVE);
 }
-enum { NATIVE_BEGIN,NATIVE_GOALS,NATIVE_RIG,NATIVE_JUMPER_BEGIN,NATIVE_MOODY_BEGIN,
+#include "g_cod1_trigger_queue_host.inc"
+enum { NATIVE_BEGIN,NATIVE_TRIGGERS,NATIVE_GOALS,NATIVE_RIG,NATIVE_JUMPER_BEGIN,NATIVE_MOODY_BEGIN,
        NATIVE_COURSE,NATIVE_MOODY_END,NATIVE_JUMPER_END,NATIVE_CURRENT,NATIVE_EXCLUSIVE };
 static int GscTestNativeFrameAdvance(int now,int*advanced,int (*expired)(void),char*error,size_t cap){
  GscSessionSnapshot s;GscR237FrameView view;int decision,result;
@@ -87,13 +88,14 @@ static int GscTestNativeFrameAdvance(int now,int*advanced,int (*expired)(void),c
    * Earlier committed event producers retain the caller delivery order. */
   if(decision==C1_NATIVE_FRAME_SAME){*advanced=0;return 1;}
   if(!gsc_session_r237_frame_begin(gscTestSession,gscTestId,now,&gscFrameCursor.generation,error,cap))return 0;
-  gscFrameCursor.nativeStage=NATIVE_GOALS;
+  gscFrameCursor.nativeStage=GscTestTriggerQueueSelected()?NATIVE_TRIGGERS:NATIVE_GOALS;
  }
  for(;;){
   uint64_t generation=gscFrameCursor.generation;
   const int stageAtStart=gscFrameCursor.nativeStage;
   c1fp35Token profilePart=C1FP35_Begin(now);
   switch(gscFrameCursor.nativeStage){
+   case NATIVE_TRIGGERS: result=GscTestTriggerQueueFrame(now,generation,expired,error,cap);break;
    case NATIVE_GOALS: result=!!G_Cod1TrainingStationaryGoals(now,GscTestTurretCurrent,GscTestTurretGoal,NULL);break;
    case NATIVE_RIG: result=!!TrainingRigFrame(now,TrainingRigNote);break;
    case NATIVE_JUMPER_BEGIN: result=!!TrainingJumperClock(now,generation,1,GscTestTurretCurrent,NULL);break;
@@ -116,6 +118,18 @@ static int GscTestNativeFrameAdvance(int now,int*advanced,int (*expired)(void),c
              stageAtStart==NATIVE_EXCLUSIVE?C1FP35_VM_EXCLUSIVE:C1FP35_NATIVE_OTHER,profilePart,result);
   if(!result){G_Printf("[native frame] tick=%d failed phase=%d\n",now,gscFrameCursor.nativeStage);return 0;}
   if(result==2)return 2;
+  if(stageAtStart==NATIVE_TRIGGERS){
+   if(!gsc_session_snapshot(gscTestSession,&s)||s.session_id!=gscTestId||s.busy||s.error[0])
+    return GscTestNativeFrameError(error,cap,"trigger wave retired its Session");
+   /* The new early current pass can finish the last script. Close its
+    * logical frame before POST; do not enter actor producers on a completed
+    * Session or leave an open R237 frame behind. */
+   if(s.state==GSC_SESSION_COMPLETED){
+    gscFrameCursor.nativeStage=NATIVE_EXCLUSIVE;
+    if(expired&&expired())return 2;
+    continue;
+   }
+  }
   if(gscFrameCursor.nativeStage==NATIVE_EXCLUSIVE)return 1;
   ++gscFrameCursor.nativeStage;
   if(expired && expired())return 2;

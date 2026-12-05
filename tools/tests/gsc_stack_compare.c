@@ -1,5 +1,6 @@
 /* Public parser, linker, host callbacks and original frame scheduler, in both modes. */
 #include "../../src/game/cod1_gsc/gsc_fixture.h"
+#include "../../src/game/g_cod1_trigger_queue.h"
 #include <stdio.h>
 #include <stdarg.h>
 #include <stdlib.h>
@@ -175,6 +176,41 @@ static int map_current(uint64_t id) {
 }
 static int trial_current(void *context) {
     return ((Trial *)context)->vm != NULL;
+}
+
+typedef struct {Trial *trial;uint64_t frame;int notes,waves;} TriggerTrial;
+static int trigger_current(void *u){return ((TriggerTrial*)u)->trial->vm!=NULL;}
+static int trigger_live(void *u,const GscEntityRef *ref){(void)u;return validate(NULL,ref);}
+static int trigger_notify(void *u,const C1TQRecord *record){
+    TriggerTrial *c=u;GscEventValue value={0};int woken=-1;
+    value.kind=GSC_EVENT_ENTITY;value.entity=record->source;++c->notes;
+    return gsc_notify_entity_with_payload(c->trial->vm,&record->receiver,"trigger",&value,1,&woken)&&woken>=0;
+}
+static int trigger_run_current(void *u){
+    TriggerTrial *c=u;++c->waves;
+    return gsc_r237_frame_phase_slice(c->trial->vm,c->frame,0,NULL);
+}
+static void trigger_activations(int stack){
+    Trial t;C1TQ queue={0};TriggerTrial c={&t,0,0,0};
+    GscMapExecutionCertificate map={1,map_current};
+    C1TQHost host={&c,trigger_current,trigger_live,trigger_notify,trigger_run_current,NULL};
+    prepare(&t,
+        "main(){ent=getent(\"probe\",\"targetname\");level thread cancelled();"
+        "ent waittill(\"trigger\",a);report(a==ent);"
+        "ent waittill(\"trigger\",b);report(b==ent);level notify(\"done\");}"
+        "cancelled(){level endon(\"done\");level waittill(\"never\");report(99);}",stack);
+    require(&t,gsc_start_with_map(t.vm,&map,trial_current,&t),"start trigger waiters");
+    require(&t,C1TQ_Bind(&queue,owner.epoch,1),"bind trigger queue");
+    require(&t,C1TQ_Offer(&queue,&owner,&owner,&host)&&C1TQ_Offer(&queue,&owner,&owner,&host),"capture duplicate activations");
+    require(&t,t.count==0,"activation must not execute a waiter at offer");
+    require(&t,gsc_r237_frame_begin(t.vm,50,&c.frame),"open trigger frame");
+    require(&t,C1TQ_Drain(&queue,c.frame,&host)==1,"drain native trigger waves");
+    expect(&t,0,1);expect(&t,1,1);
+    require(&t,c.notes==2&&c.waves==2&&t.count==2&&!gsc_active_threads(t.vm),"two rearmed waits and endon cancellation");
+    require(&t,C1TQ_Drain(&queue,c.frame,&host)==1&&c.notes==2&&c.waves==2,"completed trigger phase cannot replay");
+    require(&t,gsc_r237_advance_exclusive(t.vm,c.frame),"finish trigger frame");
+    printf("%s native trigger queue: real VM rearm and endon passed\n",stack?"stack":"control");
+    finish(&t);
 }
 
 static void events(int stack) {
@@ -428,6 +464,7 @@ int main(int argc, char **argv) {
     plain_store_order(stack);
     vector_order(stack);
     events(stack);
+    trigger_activations(stack);
     repeated_payload_slots(stack);
     animation_events(stack);
     event_evaluation(stack);

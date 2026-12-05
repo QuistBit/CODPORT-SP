@@ -73,6 +73,7 @@
 #include "../g_cod1_spawner_pose.h"
 #include "../g_cod1_actor.h"
 #include "../g_cod1_gsc_event_payload.h"
+#include "../g_cod1_trigger_queue.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -97,6 +98,7 @@ static uint64_t gscTestActorPrefixEpoch; /* selected owner only; never adopts a 
 static int gscTestBusy, gscTestStopRequested, gscTestCompleted;
 static vmCvar_t gscTestEnabled, gscTestScript, gscTestEntities, gscTestAiArrays, gscTestActorPrefix, gscTestDeleteTransactions;
 static int gscTestEntityMode;
+static C1TQ gscTriggerQueue;
 static int gscTestDeleteTransactionsSelected;
 #if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
 static int GscTestGrenadeStorageProtected(const void *,size_t);
@@ -998,6 +1000,7 @@ static struct {
     uint64_t generation,sessionId;
 } gscFrameCursor;
 static void GscTestDrop( void ) {
+    C1TQ_Clear(&gscTriggerQueue);
     memset(&gscFrameCursor,0,sizeof(gscFrameCursor));
     GscMapPoseReset();GscMapLengthReset();GscBulletTraceReset();GscMapDeveloperReset();
     gscVehicleFramesSelected=0;
@@ -2425,9 +2428,12 @@ static int GscTestEntityEvent( gentity_t *owner, gentity_t *player,
          * one actor entity. Preserve the earlier modes' event-only protocol. */
         memset(&activator, 0, sizeof(activator));
         activator.kind = GSC_EVENT_ENTITY; activator.entity = playerRef;
-        accepted = gsc_session_notify_entity_with_payload(gscTestSession,
-            gscTestId, &ref, event, &activator, 1, &awakened,
-            error, sizeof(error));
+        if(GscTestTriggerQueueSelected()&&!strcmp(event,"trigger"))
+            accepted=GscTestTriggerQueueOffer(&ref,&playerRef,error,sizeof(error));
+        else
+            accepted = gsc_session_notify_entity_with_payload(gscTestSession,
+                gscTestId, &ref, event, &activator, 1, &awakened,
+                error, sizeof(error));
     } else {
         accepted = gsc_session_notify_entity(gscTestSession, gscTestId, &ref,
             event, &awakened, error, sizeof(error));

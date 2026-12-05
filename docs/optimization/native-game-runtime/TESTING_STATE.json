@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 73,
+  "last_completed_development_iteration": 74,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 9,
+    "completed_iterations_since_anchor": 10,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "E0071 unchanged GUI input before map; do not retry without fix/new evidence",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 73
+      "last_checked_iteration": 74
     }
   },
   "last_full_training_attempt": {
@@ -67,11 +67,28 @@
       ],
       "GAME_provider_activated": false,
       "shared_client_ABI_changed": false
+    },
+    {
+      "id": "E0076-trigger-activation-queue",
+      "iteration": 74,
+      "source_parent": "722b98942bc77b7dc0679fa5b16a18a960026092",
+      "production_src_tree": "54d5d0b447746e27f10a052ef4de7c02476625c8",
+      "status": "COMPONENT_ACCEPTED_PENDING_GAME",
+      "evidence": "evidence/iteration-0074/README.md",
+      "mechanism": "Existing native-thread43 idle TOUCH/USE -> stamped activation queue -> early current-VM waves/EXCLUSIVE completion",
+      "production_changed": true,
+      "integration_change_added": true,
+      "shared_client_ABI_changed": false,
+      "accepted_native_runs": 8,
+      "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
+      "GAME_sha256": "ecfc570fdd911bf015b5e1cc3aa6edc7e637a42b9bbc06edf157073b7652d162",
+      "native_VM_host_authority": false,
+      "performance_claim": false
     }
   ],
   "architecture_work_state": {
     "head_before_policy_update": "a8e2d1c21939e59c5fa1afaaf11f677f114bee0d",
-    "production_src_tree": "1f24b412b4365fd91b48bc26db9966e15ab1f69e",
+    "production_src_tree": "54d5d0b447746e27f10a052ef4de7c02476625c8",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
     "integration_batch_changes": [
       {
@@ -108,6 +125,23 @@
         "production_changed": true,
         "integration_change_added": true,
         "shared_client_ABI_changed": false
+      },
+      {
+        "id": "E0076-trigger-activation-queue",
+        "iteration": 74,
+        "source_parent": "722b98942bc77b7dc0679fa5b16a18a960026092",
+        "production_src_tree": "54d5d0b447746e27f10a052ef4de7c02476625c8",
+        "status": "COMPONENT_ACCEPTED_PENDING_GAME",
+        "evidence": "evidence/iteration-0074/README.md",
+        "mechanism": "Existing native-thread43 idle TOUCH/USE -> stamped activation queue -> early current-VM waves/EXCLUSIVE completion",
+        "production_changed": true,
+        "integration_change_added": true,
+        "shared_client_ABI_changed": false,
+        "accepted_native_runs": 8,
+        "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
+        "GAME_sha256": "ecfc570fdd911bf015b5e1cc3aa6edc7e637a42b9bbc06edf157073b7652d162",
+        "native_VM_host_authority": false,
+        "performance_claim": false
       }
     ],
     "last_research_result": {
@@ -124,20 +158,20 @@
       "gameplay_or_performance_claim": false
     },
     "last_component_result": {
-      "id": "E0073-remaining-GetMoveDelta-DATA",
-      "iteration": 71,
-      "experiment": "E0073",
-      "source_parent": "6714b602ade341e1019ba37585be563a8ce63f4f",
-      "production_src_tree": "1f24b412b4365fd91b48bc26db9966e15ab1f69e",
-      "status": "BOUNDED_SOURCE_AND_DATA_ACCEPTED",
-      "production_changed": false,
-      "integration_change_added": false,
-      "component_groups": 216,
-      "source_sites": 4,
-      "leaves": 9,
-      "evidence": "evidence/iteration-0071/README.md",
-      "VM_or_Session_execution": false,
-      "GAME_or_Actor_authority": false,
+      "id": "E0076-trigger-activation-queue",
+      "iteration": 74,
+      "source_parent": "722b98942bc77b7dc0679fa5b16a18a960026092",
+      "production_src_tree": "54d5d0b447746e27f10a052ef4de7c02476625c8",
+      "status": "COMPONENT_ACCEPTED_PENDING_GAME",
+      "evidence": "evidence/iteration-0074/README.md",
+      "mechanism": "Existing native-thread43 idle TOUCH/USE -> stamped activation queue -> early current-VM waves/EXCLUSIVE completion",
+      "production_changed": true,
+      "integration_change_added": true,
+      "shared_client_ABI_changed": false,
+      "accepted_native_runs": 8,
+      "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
+      "GAME_sha256": "ecfc570fdd911bf015b5e1cc3aa6edc7e637a42b9bbc06edf157073b7652d162",
+      "native_VM_host_authority": false,
       "performance_claim": false
     },
     "last_game_acceptance_attempt": {
@@ -203,6 +237,19 @@
       "candidate_GAME_sha256": "1aa27983bdd9a170b733a2edf8753108055fc743f45ea053e08a06811b884d0d",
       "blocks_independent_P1_to_P9": false,
       "evidence": "evidence/iteration-0070/README.md"
+    },
+    {
+      "id": "E0076-trigger-activation-queue",
+      "status": "TESTING",
+      "scope": [
+        "Repeated normal TOUCH/USE and script waiter rearm",
+        "Early trigger/current-VM versus actor ordering and Session completion",
+        "Full Training -> us_intro after concrete E0071 input fix"
+      ],
+      "production_src_tree": "54d5d0b447746e27f10a052ef4de7c02476625c8",
+      "candidate_GAME_sha256": "ecfc570fdd911bf015b5e1cc3aa6edc7e637a42b9bbc06edf157073b7652d162",
+      "blocks_independent_P1_to_P9": false,
+      "evidence": "evidence/iteration-0074/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -216,18 +263,16 @@
   ],
   "next_architecture_task": {
     "id": "NCR-100 / NGR-0117B4C2",
-    "mechanism": "Production native trigger activation queue with actual GAME producer and current-frame consumer",
-    "next_step": "Implement common activation queue using saved original stage1: both refs/stamps, one receiver per wave, swap-remove, current VM between waves, overflow/reentry/partial resume. First settle the source-level native-notify boundary while VM/Session is busy; preserve ownership/endon guards. Do not add an unused queue helper or new test GAME. World and two-argument damage/ENGINE coercion remain separate incomplete boundaries.",
-    "resume_evidence": "evidence/iteration-0073/README.md",
+    "mechanism": "Typed native event authority during VM host execution",
+    "next_step": "Use existing typed native scopes and committed event continuations to connect an actual producer to queue/native notification without repeated Session entry. Preserve endon/current task, direct overflow, deletion/reuse, ownership and late refusal. Existing busy guard remains until a specific proven authority replaces that call path. Do not add an unused API. World/timer/filter/two-arg damage/full bullet and queue save remain separate incomplete boundaries.",
+    "resume_evidence": "evidence/iteration-0074/README.md",
     "do_not_repeat": [
-      "E0074 caller/endpoint/backend/table/census",
-      "E0075 filter/producer/think/table/constants and saved scheduler emulations",
-      "E0073 remaining DATA qualification",
-      "E0048 unchanged refusal",
-      "E0071 unchanged GUI blocker",
-      "Completed core/adapter suites without changed dependency"
+      "E0074-75 closed original decodes/tables/scheduler",
+      "Passed kernel/adapter/realVM/allmodule checks without changed dependency",
+      "Unchanged E0048/GetFloat refusal audit",
+      "Unchanged E0071 GUI blocker"
     ],
-    "verification": "Changed production: affected-module compile and adequate real-component tests of queue ordering/reentry/deletion/slot-reuse/partial resume/overflow. Game only for uncovered interaction; full Training remains due blocked, not passed.",
-    "preserved_blockers": "E0048/GetFloat/postlink and E0071 GUI unchanged; internal P1 implementation remains available."
+    "verification": "Affected production compile and meaningful actual-component endon/current-task/reentry/overflow/lifetime tests. Game only for uncovered interaction; full event-order regression remains due blocked.",
+    "preserved_blockers": "E0048/GetFloat/postlink and E0071 GUI unchanged; internal P1 reconstruction continues."
   }
 }
