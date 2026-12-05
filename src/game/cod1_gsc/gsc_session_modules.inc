@@ -97,7 +97,7 @@ static int session_load_modules_with_storage(GscSession *s,char (*storage)[GSC_S
     if(!r243_stance_program_select(s)){session_message(error,cap,"R243 live stance program selection refused");return 0;}
     if(!r243_animtime_program_select(s)){session_message(error,cap,"R243 live animtime program selection refused");return 0;}
     if(s->namespace_start_origin_enabled&&
-       !(s->map_start_pose_enabled?gsc_program_select_map_start_pose(s->program):gsc_program_select_namespace_start_origin_query(s->program))) {
+       !(s->declaration_start_pose_enabled?gsc_program_select_declaration_start_pose(s->program):s->map_start_pose_enabled?gsc_program_select_map_start_pose(s->program):gsc_program_select_namespace_start_origin_query(s->program))) {
         session_message(error,cap,"R212 namespace query program selection failed");return 0;
     }
     if((s->actor_bootstrap_enabled||s->actor_program_enabled)&&(!gsc_program_select_entity_model_methods(s->program)||!gsc_program_select_spawner_team_method(s->program)||!gsc_program_select_attachment_queries(s->program))){session_message(error,cap,"actor bootstrap program selection failed");return 0;}

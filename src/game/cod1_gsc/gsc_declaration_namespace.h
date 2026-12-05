@@ -58,4 +58,10 @@ int gsc_session_select_declaration_weapon_model(GscSession *,
 int gsc_program_select_declaration_items(GscProgram *);
 int gsc_session_select_declaration_items(GscSession *,
     const GscEntityFieldHost *,char *,size_t);
+/* Independent declared-leaf StartOrigin/StartAngles metadata, at normalized
+ * phase0 with the existing explicit PC53/nearest kernel. Catalogs may still
+ * be pending automatic postlink intake. No Actor/root-map execution grant. */
+int gsc_program_select_declaration_start_pose(GscProgram *);
+int gsc_session_select_declaration_start_pose(GscSession *,
+    const GscStartOriginHost *,char *,size_t);
 #endif

@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 85,
+  "last_completed_development_iteration": 86,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 21,
+    "completed_iterations_since_anchor": 22,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "E0071 unchanged GUI input before map; do not retry without fix/new evidence",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 85
+      "last_checked_iteration": 86
     }
   },
   "last_full_training_attempt": {
@@ -107,7 +107,7 @@
   ],
   "architecture_work_state": {
     "head_before_policy_update": "a8e2d1c21939e59c5fa1afaaf11f677f114bee0d",
-    "production_src_tree": "ec32f3d8acfa97b7b9cabd81bfca51695cb7fca8",
+    "production_src_tree": "0192428a4f65313ca782f6cb0e3e920429d09fcb",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
     "integration_batch_changes": [
       {
@@ -293,6 +293,21 @@
         "evidence": "evidence/iteration-0085/README.md",
         "shared_client_ABI_changed": false,
         "performance_claim": false
+      },
+      {
+        "id": "E0088-declaration-start-pose",
+        "iteration": 86,
+        "source_parent": "b13ccc1d17ebdea2c6f5e9274b8da8772cb3ab7e",
+        "production_src_tree": "0192428a4f65313ca782f6cb0e3e920429d09fcb",
+        "status": "BOUNDED_COMPONENT_AND_CHANGED_GRAPH_FRONTIER_ACCEPTED_PENDING_GAME",
+        "production_changed": true,
+        "mechanism": "Independent declared StartOrigin/Angles -> existing namespace transport/real VFS/C1AR phase0/PC53-nearest kernel; no Actor/root-map grant",
+        "component_cases": 168,
+        "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
+        "GAME_sha256": "b554e0cb61461761a4b549e85bb137184b5f6a31e57569fcd24ee5b08091abe9",
+        "evidence": "evidence/iteration-0086/README.md",
+        "shared_client_ABI_changed": false,
+        "performance_claim": false
       }
     ],
     "last_research_result": {
@@ -314,17 +329,17 @@
       "GAME_or_gameplay_or_performance_claim": false
     },
     "last_component_result": {
-      "id": "E0087-declaration-weapon-classname",
-      "iteration": 85,
-      "source_parent": "708612743ad2a941a2758189089c5e03b9eb5437",
-      "production_src_tree": "ec32f3d8acfa97b7b9cabd81bfca51695cb7fca8",
+      "id": "E0088-declaration-start-pose",
+      "iteration": 86,
+      "source_parent": "b13ccc1d17ebdea2c6f5e9274b8da8772cb3ab7e",
+      "production_src_tree": "0192428a4f65313ca782f6cb0e3e920429d09fcb",
       "status": "BOUNDED_COMPONENT_AND_CHANGED_GRAPH_FRONTIER_ACCEPTED_PENDING_GAME",
       "production_changed": true,
-      "mechanism": "Existing Session weapon-classname API -> actual GAME CW query under call-scoped declaration owner; no Actor grant",
-      "component_cases": 88,
+      "mechanism": "Independent declared StartOrigin/Angles -> existing namespace transport/real VFS/C1AR phase0/PC53-nearest kernel; no Actor/root-map grant",
+      "component_cases": 168,
       "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
-      "GAME_sha256": "174ddebc06e32337756cfc9ace2900add4e428006aee336fc729a216f576f436",
-      "evidence": "evidence/iteration-0085/README.md",
+      "GAME_sha256": "b554e0cb61461761a4b549e85bb137184b5f6a31e57569fcd24ee5b08091abe9",
+      "evidence": "evidence/iteration-0086/README.md",
       "shared_client_ABI_changed": false,
       "performance_claim": false
     },
@@ -338,14 +353,14 @@
       "evidence": "evidence/iteration-0069/README.md"
     },
     "last_addressed_GAME_mechanism_attempt": {
-      "iteration": 85,
+      "iteration": 86,
       "type": "dedicated early prepass; not full Training",
-      "evidence": "evidence/iteration-0085/README.md",
+      "evidence": "evidence/iteration-0086/README.md",
       "provider_selected": true,
       "postlink_reached": false,
       "automatic_ATR_reads": 0,
-      "new_frontier": "getstartOrigin:671",
-      "actual_GAME_classname_query_observed": false
+      "new_frontier": "spawnTurret:4",
+      "actual_GAME_pose_query_observed": false
     },
     "last_addressed_original_ENGINE_attempt": {
       "iteration": 78,
@@ -360,32 +375,32 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0087-declaration-weapon-classname",
-      "iteration": 85,
-      "source_parent": "708612743ad2a941a2758189089c5e03b9eb5437",
-      "production_src_tree": "ec32f3d8acfa97b7b9cabd81bfca51695cb7fca8",
+      "id": "E0088-declaration-start-pose",
+      "iteration": 86,
+      "source_parent": "b13ccc1d17ebdea2c6f5e9274b8da8772cb3ab7e",
+      "production_src_tree": "0192428a4f65313ca782f6cb0e3e920429d09fcb",
       "status": "BOUNDED_COMPONENT_AND_CHANGED_GRAPH_FRONTIER_ACCEPTED_PENDING_GAME",
       "production_changed": true,
-      "mechanism": "Existing Session weapon-classname API -> actual GAME CW query under call-scoped declaration owner; no Actor grant",
-      "component_cases": 88,
+      "mechanism": "Independent declared StartOrigin/Angles -> existing namespace transport/real VFS/C1AR phase0/PC53-nearest kernel; no Actor/root-map grant",
+      "component_cases": 168,
       "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
-      "GAME_sha256": "174ddebc06e32337756cfc9ace2900add4e428006aee336fc729a216f576f436",
-      "evidence": "evidence/iteration-0085/README.md",
+      "GAME_sha256": "b554e0cb61461761a4b549e85bb137184b5f6a31e57569fcd24ee5b08091abe9",
+      "evidence": "evidence/iteration-0086/README.md",
       "shared_client_ABI_changed": false,
       "performance_claim": false
     },
     "current_graph_frontier": {
-      "observed_iteration": 85,
-      "call": "getstartOrigin",
-      "line": 671,
+      "observed_iteration": 86,
+      "call": "spawnTurret",
+      "line": 4,
       "error": "unresolved/unsupported native expression call",
-      "module": "maps/_anim.gsc source-correlated; console unqualified",
-      "source_bytes": 26623,
-      "source_sha256": "47ff164b8e5e3f65100129fd904058434bca13ec10eabc2f0216f5de07e879b7",
+      "module": "maps/_tankgun.gsc source-correlated; console unqualified",
+      "source_bytes": 799,
+      "source_sha256": "fbeea1e76963584bf3fdc169efcdd4146d30604d4aa47974bc778da59bb549a8",
       "archive": "pak4.pk3",
       "postlink_reached": false,
       "automatic_ATR_reads": 0,
-      "evidence": "evidence/iteration-0085/README.md"
+      "evidence": "evidence/iteration-0086/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -550,6 +565,18 @@
       "candidate_GAME_sha256": "174ddebc06e32337756cfc9ace2900add4e428006aee336fc729a216f576f436",
       "blocks_independent_P1_to_P9": false,
       "evidence": "evidence/iteration-0085/README.md"
+    },
+    {
+      "id": "E0088-declaration-start-pose",
+      "status": "TESTING",
+      "scope": [
+        "Real declared StartOrigin/Angles under campaign namespace/root resources after graph/postlink",
+        "Accumulated full Training -> us_intro after E0071 input fix"
+      ],
+      "production_src_tree": "0192428a4f65313ca782f6cb0e3e920429d09fcb",
+      "candidate_GAME_sha256": "b554e0cb61461761a4b549e85bb137184b5f6a31e57569fcd24ee5b08091abe9",
+      "blocks_independent_P1_to_P9": false,
+      "evidence": "evidence/iteration-0086/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -562,19 +589,19 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B3B2O",
-    "mechanism": "getstartOrigin unresolved/unsupported expression call line671 source-correlated maps/_anim.gsc",
-    "next_step": "Qualify retained call/current animation context and reuse existing namespace StartOrigin Program/Runtime/Session selector/real GAME host plus saved original root-pose/C1AR and E0082 duration/declaration evidence. Restore independent read-only root-query ownership without Actor/root-map execution grant; no new API unless actual existing contract requires it. Implement necessary selector/consumer together, preserve namespace/catalog/generation/resource and currentness semantics.",
-    "resume_evidence": "evidence/iteration-0085/README.md",
-    "priority_reason": "Next actual whole original graph blocker after existing classname query selection; root-query mechanisms already present",
+    "id": "NGR-0117B4T",
+    "mechanism": "spawnTurret unresolved/unsupported expression call line4 source-correlated maps/_tankgun.gsc",
+    "next_step": "Qualify retained call and reuse existing native/Session turret prepare-finish and real GAME factory/resource contracts. Establish genuine owner/readiness before independent selection; preserve typed arguments, allocation/generation, abort/partial-prepare/finish and deletion/reentry. No full vehicle/Actor/Pathfinder co-selection, fake object, GSC filtering or readiness bypass.",
+    "resume_evidence": "evidence/iteration-0086/README.md",
+    "priority_reason": "Next actual whole original graph blocker after declared root-pose bridge; existing constructor transport available",
+    "verification": "Retained/original factory contract, actual producer/resource ownership, meaningful components/sanitizers/changed modules and one justified changed-frontier probe",
     "do_not_repeat": [
-      "Closed E0087 classname registration/caller/CW/query proof and E0085-E0086 spawn proof without changed dependency",
-      "Unchanged getstartOrigin671 genuine probe",
-      "Closed E0081-E0084 numeric/duration/model proofs",
+      "Closed E0088 pose kernel/resource/transport tests without changed dependency",
+      "Unchanged spawnTurret4 probe",
+      "Closed E0081-E0087 numeric/model/classname/spawn proofs",
       "Unchanged E0071 menu blocker",
       "New generic harness/census/capture without concrete need"
     ],
-    "verification": "Saved original root-pose contract and exact caller, real provider with copied namespace/owner and resource receipts, sufficient relevant components/sanitizers/changed modules and one justified changed-frontier probe",
-    "preserved_blockers": "E0086 actual item lifecycle/pickup/Actor fields and E0087 actual campaign query TESTING after postlink; wider GetString/percent diagnostics/flags/classes/coercions and numeric range PC/RC/domain/string/arity; full Training overdue E0071 attempt69/passnull; automatic ATR/postlink not reached; duration/CW copy/stability overhead unmeasured; world retirement/notify/full magicbullet open"
+    "preserved_blockers": "E0086 item/Actor, E0087 classname and E0088 pose actual campaign execution TESTING after postlink; wider coercions/flags/classes/range/ambient FP and angle CRT parity; full Training overdue E0071 attempt69/passnull; automatic ATR/postlink not reached; pose/duration/CW decode/copy/stability cost unmeasured; world retirement/notify/full magicbullet open"
   }
 }

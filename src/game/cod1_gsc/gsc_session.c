@@ -166,7 +166,7 @@ struct GscSession { int actor_graph_query,actor_graph_check_busy;GscEntityRef ac
     GscDeclarationNamespaceProvider required_declaration_provider;int required_declarations_enabled;
     GscStartOriginHost namespace_start_origin_host;
     uint32_t namespace_start_origin_ordinals[2];
-    int namespace_start_origin_enabled,map_start_pose_enabled;
+    int namespace_start_origin_enabled,map_start_pose_enabled,declaration_start_pose_enabled;
     GscRuntime *bsp_runtime;void *bsp_scope;int bsp_promoted;uint32_t bsp_count;GscEntityScriptEntry bsp_entries[GSC_AI_ARRAY_CAPACITY];
 };
 static void session_message(char *dst, size_t cap, const char *text) {
