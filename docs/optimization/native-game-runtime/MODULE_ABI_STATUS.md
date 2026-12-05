@@ -1,5 +1,7 @@
 # Module ABI status
 
+**5 декабря2026 / E0079:** GAME-private combat ticket получил typed native source; g_combat/entity-host/gsc-test consumers согласованно пересобраны. DLL exports E0078/E0079 сверены (`dllEntry`, `vmMain`). Межмодульные syscall/VM/client signatures не менялись; это не retail ABI/P9 приёмка. [Private contract/пределы](evidence/iteration-0077/SERVER_INTERFACE.md).
+
 Дата:4 декабря2026; E0052 / iteration0050. Parent `ac040d6976a21f0e5a161455aca7eb6d6a22317c`, производственный src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` без изменений. Это baseline/карта оставшейся работы, не приёмка P9.
 
 [Disk PE/export metadata](evidence/iteration-0050/compatibility-pe-metadata.json) получены непосредственно из четырёх retail и четырёх E0050 файлов без исполнения. Имена экспорта не устанавливают calling convention, arity, enum/table contents или структура/владение данных.

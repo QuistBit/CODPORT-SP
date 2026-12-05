@@ -8,6 +8,7 @@
 #include "../g_local.h"
 #include "../g_cod1_entity_host.h"
 #include "../g_cod1_gsc_test.h"
+#include "../g_cod1_damage_source.h"
 #include "../g_cod1_native_turret_events.h"
 #include "../g_cod1_vehicle.h"
 #include "../g_cod1_turret_factory.h"
@@ -370,6 +371,8 @@ int G_Cod1EntityCapture( const gentity_t *ent, GscEntityRef *out ) {
     *out = ref;
     return 1;
 }
+
+#include "g_cod1_damage_source.inc"
 
 
 /* Pure admission for the separately selected R113 blast helper. This is an

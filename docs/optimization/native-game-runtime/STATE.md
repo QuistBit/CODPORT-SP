@@ -1,5 +1,13 @@
 # Состояние Native Campaign Restoration
 
+**Итерация0077 / E0079 — native GAME world-source identity принята bounded.** NONE/allocated ENTITY/map-owned WORLD сохраняются в actual CombatCapture и deferred combat queue; WORLD без фиктивной generation. Selected mode43/nativeThreads, source validation отдельно от native victim tail, unrelated busy guards сохранены. Внешний world/NONE payload пока undefined; VM world value/full bullet/trigger не приняты. [Результат](evidence/iteration-0077/README.md).
+
+**Проверки:**52source/capture/queue/dispatcher cases и E0078 GAME adapter plain/ASan PASS,4native runs. Final4module build/3TU deps/7byte-identical+1EOF-only snapshot/export names PASS; VM/Session244/120unchanged source closures подтверждены, suites reused. Source`730f35a0cce5e837a270740c46b93f67ce4e0d9e`, GAME`4054c37e5bb71f1a9dd950fd4840a169c126c76f088b8464329cb44979008bbc`,4026880B. Whole GAME не ASan; actual world damage/full game/performance не заявляются. Native source stage добавлен к pending integration.
+
+**Далее:** B4C2V: по saved E0074 entity-like push в bullet-trigger root 0x20044170 пройти только соответствующий GAME wrapper/dispatcher slot до matching ENGINE implementation. Установить представление world2046 как VM entity/object и его map lifetime/порядок payload arguments. Не угадывать новый V_WORLD tag, не повторять closed caller/backend/filter/census или GetFloat audit. После конкретного контракта реализовать VM/consumer часть вместе; native source identity E0079 уже готова.
+
+Parent46f2bd968006430c25fc55850e94ad40acaaa4ec/basebe32540, принятая вершина — Git. Technical77/count13; overdue70–72 BLOCKED E0071/attempt69/passnull и E0048/GetFloat/postlink unchanged. Новую P0/unchanged menu попытку не выполнять без причины.
+
 **Итерация0076 / E0078 — production native-shot scope принят компонентно.** VM→Session→GAME private services подключены к настоящему R234 single-victim G_Damage producer и exact ticket binding. Actual endon primitive допускает продолжение только собственной операции после отмены caller; map/allocation/generation/reentry guards сохранены.13 production files, client/shared ABI/GSC/20Гц unchanged. [Результат/границы](evidence/iteration-0076/README.md).
 
 **Проверки:**112 new VM/Session cases,16 legacy-boundary cases, actual GAME adapter, both existing GSC executors plain/ASan;10native runs PASS. Стандартные ENGINE/GAME/CGAME/UI PASS,4TU dependencies/13snapshots сверены. Source `502c03e5288aa767181f8ac542e7b5e78df501e5`; GAME `b89a002b8f0f96a1092a6c9190884e3a2d3527bfd2952a40ad94186e359ba34d`,4025344B. Whole GAME не ASan. Fixtures не genuine GAME bootstrap/native ballistics, игра/A-B не запускались; no speed/campaign claim. Native shot stage добавлен к pending integration batch.

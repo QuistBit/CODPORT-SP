@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 76,
+  "last_completed_development_iteration": 77,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 12,
+    "completed_iterations_since_anchor": 13,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "E0071 unchanged GUI input before map; do not retry without fix/new evidence",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 76
+      "last_checked_iteration": 77
     }
   },
   "last_full_training_attempt": {
@@ -107,7 +107,7 @@
   ],
   "architecture_work_state": {
     "head_before_policy_update": "a8e2d1c21939e59c5fa1afaaf11f677f114bee0d",
-    "production_src_tree": "502c03e5288aa767181f8ac542e7b5e78df501e5",
+    "production_src_tree": "730f35a0cce5e837a270740c46b93f67ce4e0d9e",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
     "integration_batch_changes": [
       {
@@ -180,6 +180,26 @@
         "GAME_sha256": "b89a002b8f0f96a1092a6c9190884e3a2d3527bfd2952a40ad94186e359ba34d",
         "genuine_GAME_hit_authority": false,
         "performance_claim": false
+      },
+      {
+        "id": "E0079-native-world-source",
+        "iteration": 77,
+        "source_parent": "46f2bd968006430c25fc55850e94ad40acaaa4ec",
+        "production_src_tree": "730f35a0cce5e837a270740c46b93f67ce4e0d9e",
+        "status": "COMPONENT_ACCEPTED_PENDING_GAME",
+        "production_changed": true,
+        "integration_change_added": true,
+        "shared_client_ABI_changed": false,
+        "GAME_private_ticket_layout_changed": true,
+        "mechanism": "Actual combat capture -> map-owned WORLD/allocated ENTITY/NONE -> existing queue/publication native identity checks; VM payload projection unchanged",
+        "evidence": "evidence/iteration-0077/README.md",
+        "accepted_native_runs": 4,
+        "source_cases": 52,
+        "whole_modules": "ENGINE/GAME/CGAME/UI final PASS",
+        "GAME_sha256": "4054c37e5bb71f1a9dd950fd4840a169c126c76f088b8464329cb44979008bbc",
+        "VM_world_value_implemented": false,
+        "genuine_world_damage_acceptance": false,
+        "performance_claim": false
       }
     ],
     "last_research_result": {
@@ -198,22 +218,23 @@
       "GAME_or_gameplay_or_performance_claim": false
     },
     "last_component_result": {
-      "id": "E0078-native-shot-scope",
-      "iteration": 76,
-      "source_parent": "d2f66a06af79fc2f5207ad3ce1d6455af4326eb1",
-      "production_src_tree": "502c03e5288aa767181f8ac542e7b5e78df501e5",
+      "id": "E0079-native-world-source",
+      "iteration": 77,
+      "source_parent": "46f2bd968006430c25fc55850e94ad40acaaa4ec",
+      "production_src_tree": "730f35a0cce5e837a270740c46b93f67ce4e0d9e",
       "status": "COMPONENT_ACCEPTED_PENDING_GAME",
       "production_changed": true,
       "integration_change_added": true,
       "shared_client_ABI_changed": false,
-      "mechanism": "Selected actual R234 G_Damage ticket -> private VM/Session/GAME services with actual own-endon lifetime",
-      "evidence": "evidence/iteration-0076/README.md",
-      "accepted_native_runs": 10,
-      "VM_Session_cases": 112,
-      "legacy_boundary_cases": 16,
-      "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
-      "GAME_sha256": "b89a002b8f0f96a1092a6c9190884e3a2d3527bfd2952a40ad94186e359ba34d",
-      "genuine_GAME_hit_authority": false,
+      "GAME_private_ticket_layout_changed": true,
+      "mechanism": "Actual combat capture -> map-owned WORLD/allocated ENTITY/NONE -> existing queue/publication native identity checks; VM payload projection unchanged",
+      "evidence": "evidence/iteration-0077/README.md",
+      "accepted_native_runs": 4,
+      "source_cases": 52,
+      "whole_modules": "ENGINE/GAME/CGAME/UI final PASS",
+      "GAME_sha256": "4054c37e5bb71f1a9dd950fd4840a169c126c76f088b8464329cb44979008bbc",
+      "VM_world_value_implemented": false,
+      "genuine_world_damage_acceptance": false,
       "performance_claim": false
     },
     "last_game_acceptance_attempt": {
@@ -305,6 +326,19 @@
       "candidate_GAME_sha256": "b89a002b8f0f96a1092a6c9190884e3a2d3527bfd2952a40ad94186e359ba34d",
       "blocks_independent_P1_to_P9": false,
       "evidence": "evidence/iteration-0076/README.md"
+    },
+    {
+      "id": "E0079-native-world-source",
+      "status": "TESTING",
+      "scope": [
+        "Actual existing selected world/environment damage: native source identity and queue/native tail retirement",
+        "No world VM value or full magicbullet/trigger claim",
+        "Accumulated ordinary Training -> us_intro after concrete E0071 input fix"
+      ],
+      "production_src_tree": "730f35a0cce5e837a270740c46b93f67ce4e0d9e",
+      "candidate_GAME_sha256": "4054c37e5bb71f1a9dd950fd4840a169c126c76f088b8464329cb44979008bbc",
+      "blocks_independent_P1_to_P9": false,
+      "evidence": "evidence/iteration-0077/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -317,18 +351,18 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NCR-100 / NGR-0117B4C2",
-    "mechanism": "Map-owned reserved world-source at real bullet/trigger consumer boundary",
-    "next_step": "B4C2: отделить map-owned reserved world source от allocated entity refs на настоящей bullet/trigger границе, используя уже сохранённые E0074–75 доказательства. Реализовать вместе с конкретным потребителем; не создавать неиспользуемый API/фиктивную allocation и не повторять общий audit. До full magicbullet сохранять отдельными timer/filter/two-arg trigger/save/penetration gaps.",
-    "resume_evidence": "evidence/iteration-0074/README.md; evidence/iteration-0073/README.md; evidence/iteration-0076/README.md",
+    "id": "NCR-100 / NGR-0117B4C2V",
+    "mechanism": "Original VM representation of map-owned world entity/object",
+    "next_step": "B4C2V: по saved E0074 entity-like push в bullet-trigger root 0x20044170 пройти только соответствующий GAME wrapper/dispatcher slot до matching ENGINE implementation. Установить представление world2046 как VM entity/object и его map lifetime/порядок payload arguments. Не угадывать новый V_WORLD tag, не повторять closed caller/backend/filter/census или GetFloat audit. После конкретного контракта реализовать VM/consumer часть вместе; native source identity E0079 уже готова.",
+    "resume_evidence": "evidence/iteration-0072/README.md and static-review.json; evidence/iteration-0077/README.md",
     "do_not_repeat": [
-      "E0077 source/producer audit",
-      "E0078 passed component/build without changed dependency",
-      "E0074–75 closed original ranges/census",
-      "Unchanged E0048/GetFloat preflight",
+      "E0074–75 closed caller/backend/filter/producer/think ranges",
+      "E0077 native-scope audit",
+      "E0078–79 passed components/build without changed dependency",
+      "Unchanged E0048/GetFloat refusal audit",
       "Unchanged E0071 menu blocker"
     ],
-    "verification": "Small production-consumer component for exact world/allocated-source identity, map retirement, no manufactured generation and event payload semantics; build changed consumers. Address game only uncovered boundary.",
-    "preserved_blockers": "E0048/GetFloat/postlink and E0071 GUI remain unchanged; full Training overdue, no fake pass/cadence reset"
+    "verification": "Pin only newly resolved GAME wrapper/ENGINE function/object result. Correct native world representation before VM delivery changes; then real both-executor component and affected consumer build.",
+    "preserved_blockers": "E0048/GetFloat/postlink and E0071 input unchanged, full Training overdue/no false pass; ENGINE world object contract is new available internal research, not a generic external blocker."
   }
 }

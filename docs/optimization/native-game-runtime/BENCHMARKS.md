@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0079 /0077 — architecture/correctness, без performance A/B.**4accepted native runs (source26+26cases и native GAME adapter plain/ASan). CPU/wall/peak-memory — whole-child functional diagnostics, stdout plain/ASan equal; полного GAME/SV или speed claim нет. Повторный module build связан с изменённой queue dependency; прежние source runs не final acceptance. [Команды/данные](evidence/iteration-0077/validation-summary.json).
+
 **E0078 /0076 — correctness reconstruction, без performance A/B.**10native component processes plain/ASan; CPU/wall/peak memory и Common KVM4vCPU environment сохранены в summary, это не real hit cost/full SV. Выводы plain/ASan functional cases равны; прежние fixture timing outputs не используются как speed proof. GAME4025344B; no acceleration claim. [Данные/команды](evidence/iteration-0076/validation-summary.json).
 
 **E0077 /0075 — functional boundary diagnostic, не A/B.** Два native processes plain/ASan,16 authored VM cases; CPU/wall/memory — whole-child diagnostics в summary. Native host counter не измерение damage/стоимости и не реальная игровая операция. Production/GAME unchanged, ускорение/full SV не заявляются. [Данные](evidence/iteration-0075/validation-summary.json).

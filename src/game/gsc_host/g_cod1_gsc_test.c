@@ -296,6 +296,7 @@ static int GscTestModuleReadCurrent( void ) {
 #include "g_cod1_hud_host.inc"
 #include "g_cod1_mission_host.inc"
 #include "g_cod1_native_turret_events.inc"
+static int GscTestCombatSourceCurrent(const GscCombatEventTicket*);
 #include "g_cod1_blast_events.inc"
 #include "g_cod1_blast_host.inc"
 #include "g_cod1_quake_host.inc"
@@ -2499,96 +2500,9 @@ int G_Cod1GscTestEntityUseEvent( struct gentity_s *owner, struct gentity_s *play
     return GscTestEntityEvent(owner, player, "trigger", 1);
 }
 
-void G_Cod1GscTestCombatCapture( struct gentity_s *owner,
-    struct gentity_s *attacker, GscCombatEventTicket *ticket ) {
-    GscCombatEventTicket snapshot;
-    GscEntityRef actor;
-    if (!ticket) return;
-    GscNativeTurretCapture(owner,attacker,ticket);
-    memset(ticket, 0, sizeof(*ticket));
-    /* The older constructors, absent and completed sessions need no new
-     * captures or trap calls. Native combat continues through its old path. */
-    if (!gscTestSession || gscTestCompleted ||
-        (gscTestEntityMode != 16 && gscTestEntityMode != 17 && gscTestEntityMode != 18 && gscTestEntityMode != 19 && gscTestEntityMode != 20 && gscTestEntityMode != 21 && gscTestEntityMode!=22 && gscTestEntityMode!=23 && gscTestEntityMode!=24 && gscTestEntityMode!=25 && (gscTestEntityMode!=26 && gscTestEntityMode!=27 && (gscTestEntityMode!=28 && (gscTestEntityMode!=29 && (gscTestEntityMode!=30 && (gscTestEntityMode!=31 && (gscTestEntityMode!=32 && (gscTestEntityMode!=33 && (gscTestEntityMode!=34 && (gscTestEntityMode!=35 && (gscTestEntityMode!=36 && (gscTestEntityMode!=37 && (gscTestEntityMode!=38 && (gscTestEntityMode!=39 && (gscTestEntityMode!=40&&(gscTestEntityMode!=41&&(gscTestEntityMode!=42&&gscTestEntityMode!=43)))))))))))))))) && (gscTestEntityMode < 12 || gscTestEntityMode > 13))) return;
-    memset(&snapshot, 0, sizeof(snapshot));
-    if (!G_Cod1EntityCapture(owner, &snapshot.owner)) return;
-    snapshot.ownerAddress = owner; snapshot.attackerAddress = attacker;
-    snapshot.tracked = 1;
-    snapshot.attacker.kind = GSC_EVENT_UNDEFINED;
-    if (G_Cod1EntityCapture(attacker, &actor)) {
-        snapshot.attacker.kind = GSC_EVENT_ENTITY;
-        snapshot.attacker.entity = actor;
-    }
-    /* The engine's reserved world is not an allocated host entity yet.
-     * Keep that limitation explicit rather than manufacture an actor ID. */
-    *ticket = snapshot;
-}
+#include "g_cod1_combat_capture.inc"
 
-int G_Cod1GscTestCombatCurrent( const GscCombatEventTicket *ticket ) {
-    return !ticket || !ticket->tracked ||
-        G_Cod1EntitySameAllocation(&ticket->owner);
-}
-
-static int GscTestCombatEvent( const GscCombatEventTicket *ticket,
-    const char *event, int take, int damage ) {
-    GscCombatEventTicket snapshot;
-    GscEventValue values[2];
-    char error[GSC_SESSION_ERROR_CAP];
-    int accepted = 0, awakened = 0;
-    size_t count = damage ? 2 : 1;
-    if (!ticket || !ticket->tracked) return 1;
-    /* Both the target and attacker belong to the original combat operation.
-     * Never recapture a replacement after cvar or native callbacks. */
-    snapshot = *ticket;
-    if (!G_Cod1GscTestCombatCurrent(&snapshot)) return 0;
-    if ((damage && !take) || !gscTestSession || gscTestCompleted ||
-        (gscTestEntityMode != 16 && gscTestEntityMode != 17 && gscTestEntityMode != 18 && gscTestEntityMode != 19 && gscTestEntityMode != 20 && gscTestEntityMode != 21 && gscTestEntityMode!=22 && gscTestEntityMode!=23 && gscTestEntityMode!=24 && gscTestEntityMode!=25 && (gscTestEntityMode!=26 && gscTestEntityMode!=27 && (gscTestEntityMode!=28 && (gscTestEntityMode!=29 && (gscTestEntityMode!=30 && (gscTestEntityMode!=31 && (gscTestEntityMode!=32 && (gscTestEntityMode!=33 && (gscTestEntityMode!=34 && (gscTestEntityMode!=35 && (gscTestEntityMode!=36 && (gscTestEntityMode!=37 && (gscTestEntityMode!=38 && (gscTestEntityMode!=39 && (gscTestEntityMode!=40&&(gscTestEntityMode!=41&&(gscTestEntityMode!=42&&gscTestEntityMode!=43)))))))))))))))) && (gscTestEntityMode < 12 || gscTestEntityMode > 13)))
-        return G_Cod1GscTestCombatCurrent(&snapshot);
-    if(gscTestBusy&&GscNativeTurretCombat(ticket,&snapshot,take,damage)!=0)
-        return G_Cod1GscTestCombatCurrent(&snapshot);
-    memset(values, 0, sizeof(values));
-    if (damage) {
-        values[0].kind = GSC_EVENT_NUMBER; values[0].number = (float)take;
-        values[1] = snapshot.attacker;
-    } else {
-        values[0] = snapshot.attacker;
-    }
-    if (gscTestBusy) {
-        if ((gscTestEntityMode==20 || gscTestEntityMode==21 || (gscTestEntityMode==22 || gscTestEntityMode==23 || gscTestEntityMode==24 || gscTestEntityMode==25 || (gscTestEntityMode==26 || (gscTestEntityMode==27 || (gscTestEntityMode==28 || (gscTestEntityMode==29 || (gscTestEntityMode==30 || (gscTestEntityMode==31 || (gscTestEntityMode==32 || (gscTestEntityMode==33 || (gscTestEntityMode==34 || gscTestEntityMode==35 || gscTestEntityMode==36 || gscTestEntityMode==37 || gscTestEntityMode==38 || gscTestEntityMode==39 || (gscTestEntityMode==40||(gscTestEntityMode==41||(gscTestEntityMode==42||gscTestEntityMode==43)))))))))))))) && GscTestBlastEventsProducerActive())
-            return GscTestBlastEventsCapture(&snapshot,take,damage);
-        gscTestStopRequested = 1;
-        (void)gsc_session_notify_entity_with_payload(gscTestSession, gscTestId,
-            NULL, event, values, count, &awakened, error, sizeof(error));
-        return G_Cod1GscTestCombatCurrent(&snapshot);
-    }
-    if (!GscTestEnter()) return G_Cod1GscTestCombatCurrent(&snapshot);
-    /* New combat producers use the bounded six-query lease check. It is not
-     * an atomic snapshot of arbitrary engine callback mutations. */
-    if (G_Cod1MapEntities() && g_gametype.integer == GT_SINGLE_PLAYER &&
-        GscTestModuleReadCurrent() && gscTestEntityMode >= 12 && gscTestEntityMode<=43 &&
-        !gscTestStopRequested && !level.restarted &&
-        G_Cod1GscTestCombatCurrent(&snapshot)) {
-        accepted = gsc_session_notify_entity_with_payload(gscTestSession,
-            gscTestId, &snapshot.owner, event, values, count, &awakened,
-            error, sizeof(error));
-    }
-    if (accepted && !gscTestStopRequested && awakened > 0)
-        G_Printf("[GSC R97] combat event entity=%u generation=%u name=%s awakened=%d\n",
-            (unsigned)snapshot.owner.slot, (unsigned)snapshot.owner.generation,
-            event, awakened);
-    GscTestLeave();
-    /* Even a refused/cancelled event must not allow the old combat tail to
-     * write into another object allocated in this target's former slot. */
-    return G_Cod1GscTestCombatCurrent(&snapshot);
-}
-
-int G_Cod1GscTestCombatDamageEvent( const GscCombatEventTicket *ticket, int take ) {
-    return GscTestCombatEvent(ticket, "damage", take, 1);
-}
-
-int G_Cod1GscTestCombatDeathEvent( const GscCombatEventTicket *ticket ) {
-    return GscTestCombatEvent(ticket, "death", 0, 0);
-}
+#include "g_cod1_combat_events.inc"
 
 void G_Cod1GscTestShutdown( void ) {
     G_Cod1GscCampaignRetire47();
