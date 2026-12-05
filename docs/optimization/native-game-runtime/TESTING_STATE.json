@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 95,
+  "last_completed_development_iteration": 96,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 31,
+    "completed_iterations_since_anchor": 32,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0071 interactive/menu input remains unverified; addressed direct-map E0095 reaches GAME but GetEye185 pre-animation pose preparation refuses. Full Training not attempted; no cadence/pass reset.",
+      "reason": "E0071 interactive/menu input remains unverified. Addressed E0098 passes GetEye185 but next GetTagAngles194/8325 refuses in phase1 at1000. No full Training attempt/pass or cadence reset.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 95
+      "last_checked_iteration": 96
     }
   },
   "last_full_training_attempt": {
@@ -107,7 +107,7 @@
   ],
   "architecture_work_state": {
     "head_before_policy_update": "d579cdcdf45d177aa699797a96eb431ef8ccade6",
-    "production_src_tree": "a42968fc7275a622209bda81e95341123f2a3e4b",
+    "production_src_tree": "c120b1bec4112b1e40a14f722ccbeb148edddbf1",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
     "integration_batch_changes": [
       {
@@ -349,7 +349,7 @@
         "iteration": 95,
         "source_parent": "649dde20f327383a8d3d37e60a3dfc704d664b3a",
         "production_src_tree": "a42968fc7275a622209bda81e95341123f2a3e4b",
-        "status": "COMPONENT_ACCEPTED_PENDING_GAME",
+        "status": "TARGETED_GAME_GETEYE_FRONTIER_ACCEPTED_PENDING_FULL_GAME",
         "production_changed": true,
         "integration_change_added": true,
         "GAME_sha256": "6f76db6cab2fa50204b480d989adc68fc1b8f0fa6f3b989cab9e09e119f1b8ba",
@@ -362,28 +362,52 @@
         "game_runs": 0,
         "full_training": false,
         "performance_claim": false,
-        "evidence": "evidence/iteration-0095/README.md"
+        "evidence": "evidence/iteration-0095/README.md",
+        "addressed_iteration": 96,
+        "addressed_evidence": "evidence/iteration-0096/README.md"
+      },
+      {
+        "id": "E0098-phase-owned-actor-pose-read",
+        "iteration": 96,
+        "source_parent": "b4019654d34394216ec7d4eb75fd1de00b3e6cdf",
+        "code_commit": "e445ce4c661e067b6ff371852d01259112c6a96c",
+        "production_src_tree": "c120b1bec4112b1e40a14f722ccbeb148edddbf1",
+        "status": "TARGETED_GETEYE_ACCEPTED_PENDING_GENERAL_TAGS_AND_FULL_GAME",
+        "production_changed": true,
+        "integration_change_added": true,
+        "GAME_sha256": "d1395461d7306436dc1a71cb305f989639b67abb2621b758a947b2299aea81fc",
+        "validator_cases_per_mode": 27,
+        "resource_cases_per_mode": 26,
+        "regression_cases_per_mode": 875,
+        "component_executables": 6,
+        "GAME_compile": "PASS",
+        "game_runs": 1,
+        "full_training": false,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0096/README.md",
+        "mechanism": "Explicit current Session/map/frame/Actor committed-tree read; actual original GSC passes GetEye to next tag-angles call"
       }
     ],
     "last_research_result": {
-      "id": "E0097-actor-head-eye-cache",
-      "iteration": 95,
-      "source_parent": "649dde20f327383a8d3d37e60a3dfc704d664b3a",
-      "production_src_tree": "a42968fc7275a622209bda81e95341123f2a3e4b",
-      "status": "COMPONENT_ACCEPTED_PENDING_GAME",
+      "id": "E0098-phase-owned-actor-pose-read",
+      "iteration": 96,
+      "source_parent": "b4019654d34394216ec7d4eb75fd1de00b3e6cdf",
+      "code_commit": "e445ce4c661e067b6ff371852d01259112c6a96c",
+      "production_src_tree": "c120b1bec4112b1e40a14f722ccbeb148edddbf1",
+      "status": "TARGETED_GETEYE_ACCEPTED_PENDING_GENERAL_TAGS_AND_FULL_GAME",
       "production_changed": true,
       "integration_change_added": true,
-      "GAME_sha256": "6f76db6cab2fa50204b480d989adc68fc1b8f0fa6f3b989cab9e09e119f1b8ba",
-      "mechanism": "Actual actor-head positive GetEye and private allocation-owned GAME-tick eye XYZ cache",
-      "cold_cases_per_mode": 834,
-      "cache_cases_per_mode": 41,
-      "resource_cases_per_mode": 17,
-      "component_executables": 4,
+      "GAME_sha256": "d1395461d7306436dc1a71cb305f989639b67abb2621b758a947b2299aea81fc",
+      "validator_cases_per_mode": 27,
+      "resource_cases_per_mode": 26,
+      "regression_cases_per_mode": 875,
+      "component_executables": 6,
       "GAME_compile": "PASS",
-      "game_runs": 0,
+      "game_runs": 1,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0095/README.md"
+      "evidence": "evidence/iteration-0096/README.md",
+      "mechanism": "Explicit current Session/map/frame/Actor committed-tree read; actual original GSC passes GetEye to next tag-angles call"
     },
     "last_component_result": {
       "id": "E0094-look-parameter-phase",
@@ -412,19 +436,15 @@
       "evidence": "evidence/iteration-0069/README.md"
     },
     "last_addressed_GAME_mechanism_attempt": {
-      "iteration": 93,
-      "type": "Two sequential bounded full-client startup trials; not full Training",
-      "evidence": "evidence/iteration-0093/README.md",
-      "production_GAME": "b0d905826462deeb0629789257f1ffee58293e1c58ece6f13ee02b8a68df8af4",
+      "iteration": 96,
+      "code_commit": "e445ce4c661e067b6ff371852d01259112c6a96c",
       "source_identity_verified": true,
-      "old_parameter_frontier_passed": true,
-      "new_frontier": "GetEye185 in lookAtTarget8319, native phase1 host1000",
-      "actual_GAME_pose_query_attempted": true,
-      "actual_GAME_pose_query_succeeded": false,
-      "tag_sampler_reached": false,
+      "actual_GetEye_frontier_passed": true,
+      "next_refusal": "GetTagAngles194/8325 host1000/native phase1",
+      "game_attempt_evidence": "evidence/iteration-0096/game-acceptance.json",
       "actual_input_tested": false,
-      "user_Proton_parity": false,
-      "independent_native_graph_advanced": false
+      "full_training": false,
+      "user_Proton_parity": false
     },
     "last_addressed_original_ENGINE_attempt": {
       "iteration": 78,
@@ -439,24 +459,25 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0097-actor-head-eye-cache",
-      "iteration": 95,
-      "source_parent": "649dde20f327383a8d3d37e60a3dfc704d664b3a",
-      "production_src_tree": "a42968fc7275a622209bda81e95341123f2a3e4b",
-      "status": "COMPONENT_ACCEPTED_PENDING_GAME",
+      "id": "E0098-phase-owned-actor-pose-read",
+      "iteration": 96,
+      "source_parent": "b4019654d34394216ec7d4eb75fd1de00b3e6cdf",
+      "code_commit": "e445ce4c661e067b6ff371852d01259112c6a96c",
+      "production_src_tree": "c120b1bec4112b1e40a14f722ccbeb148edddbf1",
+      "status": "TARGETED_GETEYE_ACCEPTED_PENDING_GENERAL_TAGS_AND_FULL_GAME",
       "production_changed": true,
       "integration_change_added": true,
-      "GAME_sha256": "6f76db6cab2fa50204b480d989adc68fc1b8f0fa6f3b989cab9e09e119f1b8ba",
-      "mechanism": "Actual actor-head positive GetEye and private allocation-owned GAME-tick eye XYZ cache",
-      "cold_cases_per_mode": 834,
-      "cache_cases_per_mode": 41,
-      "resource_cases_per_mode": 17,
-      "component_executables": 4,
+      "GAME_sha256": "d1395461d7306436dc1a71cb305f989639b67abb2621b758a947b2299aea81fc",
+      "validator_cases_per_mode": 27,
+      "resource_cases_per_mode": 26,
+      "regression_cases_per_mode": 875,
+      "component_executables": 6,
       "GAME_compile": "PASS",
-      "game_runs": 0,
+      "game_runs": 1,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0095/README.md"
+      "evidence": "evidence/iteration-0096/README.md",
+      "mechanism": "Explicit current Session/map/frame/Actor committed-tree read; actual original GSC passes GetEye to next tag-angles call"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -691,14 +712,28 @@
       "id": "E0097-actor-head-eye-cache",
       "status": "TESTING",
       "scope": [
-        "Real GetEye head/eye-cache behavior after explicit early-phase read owner is implemented",
-        "Full natural Training and us_intro; native cache initialization/heading/fallback/save gaps remain distinct"
+        "Actual original GSC GetEye frontier passed in E0098",
+        "General tag/angle consumers and full Training/us_intro remain pending; native heading/fallback/init/save history separate"
       ],
       "production_src_tree": "a42968fc7275a622209bda81e95341123f2a3e4b",
       "candidate_GAME_sha256": "6f76db6cab2fa50204b480d989adc68fc1b8f0fa6f3b989cab9e09e119f1b8ba",
       "evidence": "evidence/iteration-0095/README.md",
       "blocks_independent_P1_to_P9": false,
-      "schedule_when": "After NCR-200B2B changes the known cold pose dependency; no repeat of the unchanged blocked first query"
+      "schedule_when": "After NCR-200B2B changes the known cold pose dependency; no repeat of the unchanged blocked first query",
+      "addressed_evidence": "evidence/iteration-0096/README.md"
+    },
+    {
+      "id": "E0098-phase-owned-actor-pose-read",
+      "status": "TESTING",
+      "scope": [
+        "General tag-origin/angles methods must capture the same explicit read capability",
+        "Full natural Training and us_intro; native controller/sampler alternatives/FP/save history remain open"
+      ],
+      "production_src_tree": "c120b1bec4112b1e40a14f722ccbeb148edddbf1",
+      "candidate_GAME_sha256": "d1395461d7306436dc1a71cb305f989639b67abb2621b758a947b2299aea81fc",
+      "evidence": "evidence/iteration-0096/README.md",
+      "blocks_independent_P1_to_P9": false,
+      "schedule_when": "After the changed TAG_ORIGIN/TAG_ANGLES dependency; do not repeat already passed first GetEye just for status"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -711,23 +746,23 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NCR-200B2B",
+    "id": "NCR-200C",
     "status": "IN_PROGRESS",
-    "mechanism": "Explicit current Session/map/Actor phase-owned real committed-tree read before animation update",
+    "mechanism": "General typed GetTagOrigin/GetTagAngles consumers of explicit committed-tree query read",
     "dependencies": [
-      "E0095 actual early frame tuple and E0096 valid-callback refusal",
-      "Saved original GAME45a90 -> ENGINE7d sample separate from7a/7b step/reconcile; controller boundaries",
-      "Current native head/cache implementation E0097 and actual scripted/Face/source samplers"
+      "Actual E0098 next GetTagAngles194/8325 at host1000/phase1",
+      "Saved original registered generic tag32360->45B40/world angles20010CD0 and existing arithmetic/resource witnesses",
+      "Accepted explicit Session/map/Actor read cores; current source c120b1"
     ],
     "acceptance": [
-      "Host time remains physical current; tree tick is separately certified by actual phase owner",
-      "Real head matrix from committed animation state in both representations, full reentry/generation/map/resource/notify guards retained",
-      "Mutating frame/clock guards unchanged; no ambient global old-time exemption",
-      "Sufficient real-resource component tests, changed GAME build and one changed-mechanism replay"
+      "Factor shared private read preparation into actual typed tag-origin/angles without global old-clock permission",
+      "Keep physical now/tree tick distinct; real head/tag matrix and original matrix-angle/range/FP behavior",
+      "Preserve caller/current/map/generation/resource/reentry/notify and mutating-clock guards",
+      "Sufficient components, changed GAME compilation and one changed-tag real replay"
     ],
-    "evidence": "evidence/iteration-0095/README.md",
+    "evidence": "evidence/iteration-0096/README.md",
     "not_external_blocker": true,
-    "then": "Resume independent model registration-startup B2B2/current tags/pose/frame owner after functional pose-read closure",
-    "do_not_repeat": "Head/cache characterization, obsolete0/1 configuration, unchanged startup observer/menu/RDP/full Training; no lazy clocks, old-now, bind/static eye, phase reorder or mechanical guard removal"
+    "then": "Resume independent model registration-startup B2B2/current tags/pose/frame owner after functional generic tag closure",
+    "do_not_repeat": "Head/cache/GetEye characterization, unchanged first GetEye startup/menu/RDP/full Training or broad original bone/angle audit without a specific new gap; no lazy clocks, old-now, static/bind eye, phase swap or guard deletion"
   }
 }

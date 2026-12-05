@@ -1,6 +1,6 @@
 # E0098 / iteration0096 — explicit phase-owned pose read
 
-Source parent `b4019654d34394216ec7d4eb75fd1de00b3e6cdf`, production src `c120b1bec4112b1e40a14f722ccbeb148edddbf1`. Component stage accepted; real addressed GAME startup is pending in this same iteration. This is not a full Training or original-game equivalence result.
+Source parent `b4019654d34394216ec7d4eb75fd1de00b3e6cdf`, production src `c120b1bec4112b1e40a14f722ccbeb148edddbf1`. Component stage and addressed GetEye frontier accepted. The next original GSC operation GetTagAngles still refuses; this is not full Training or original-game equivalence.
 
 A GAME-private read receipt captures current Session instance/ID, frame generation, map epoch and physical/logical time at the real NATIVE_TRIGGERS callback phase. It grants no mutation. A getter captures the exact committed Generic header/notify identity and closed selected Face owner, distinguishes physical now from its previous tree tick, and passes the capability explicitly through private Face/scripted/sample cores. Actor/entity/request/current/resource/reentry/generation fences remain; callbacks revalidate the phase/header before using storage. Public wrappers pass NULL and keep current-tick requirements. Mutating clock/frame owners and VM phase order are unchanged. Existing head/per-tick eye cache is preserved.
 
@@ -8,4 +8,12 @@ A GAME-private read receipt captures current Session instance/ID, frame generati
 
 The retained E95 cache runner is adapted for the new private core composition; authored nonselected ABI/phase leaves are explicit. New phase validator extraction retains the actual function and frame cursor/enums. The new headers are private to GAME, not an ENGINE/client syscall or exported ABI. No clock backdating, global old-time grant, lazy animation update, artificial eye or phase reordering is used.
 
-Next: one changed-mechanism software-GL startup using this exact source and module. Pass the E0095 first cold GetEye boundary or capture the next precise refusal. Existing launcher requires committed clean source; publish this component stage first instead of bypassing that guard. No full Training/us_intro/input/pass is inferred.
+## Addressed real GAME startup
+
+Code commit `e445ce4c661e067b6ff371852d01259112c6a96c`/source `c120b1bec4112b1e40a14f722ccbeb148edddbf1` was published and verified clean before the existing launcher ran; its uncommitted-source guard was respected. Actual d139546 GAME and paired unchanged ENGINE/CGAME/UI were loaded. Original GSC started at950ms. The first GetEye185 refusal is absent: VM proceeds to the following GetTagAngles at original line194/ordinal8325 in lookAtTarget, then reports native phase1/host1000 refusal. This source-correlated progress establishes the former GetEye boundary passed; no individual successful-getter or sampler-branch trace was injected. [Run receipt](game-acceptance.json).
+
+The one process ended through the existing300s owned watchdog and was reaped; all16original archives, runtime/Steam/Mesa inputs unchanged. It was an owned termination, not a crash. CPU/wall/memory describe the full software-rendered client and loading, not SV cost/FPS or controlled A/B. No original executable rerun, GUI/input automation, GSC modification or environment reinstall.
+
+The unchanged TAG_ANGLES branch still calls PreparePose without an explicit read receipt. Next NCR-200C: qualify the registered generic tag-origin/angles path using the saved32360/45B40/20010CD0 witnesses, factor shared private preparation/read into those actual typed handlers, and retain real world-matrix/angle/range/FP/ownership validation. Reuse this GetEye receipt and successful components; compile relevant changes and replay only the changed tag path. No Training-specific grant or global clock relaxation.
+
+NCR-200B2B DONE only for the addressed GetEye path. Other tag methods, full native controller/sampler alternatives, heading/fallback/init/save history, interactive/full Training and us_intro remain open. Technical96/count32; full attempt69/passnull. User E0094 download and unapplied seven-file common factory proposal remain unchanged; resume the latter on current source, not its old whole tree.
