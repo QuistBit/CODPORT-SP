@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 92,
+  "last_completed_development_iteration": 93,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 28,
+    "completed_iterations_since_anchor": 29,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0071 unchanged GUI input before map; do not retry without fix/new evidence",
+      "reason": "E0071 interactive/menu input remains unverified; addressed direct-map E0095 reaches GAME but GetEye185 pre-animation pose preparation refuses. Full Training not attempted; no cadence/pass reset.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 92
+      "last_checked_iteration": 93
     }
   },
   "last_full_training_attempt": {
@@ -329,7 +329,7 @@
         "iteration": 92,
         "source_parent": "72b13af9163c6af0d185fc701dbb8521fbe27cb4",
         "production_src_tree": "1783170e2969885e211c66f39498d31b60d8fc98",
-        "status": "COMPONENT_ACCEPTED_PENDING_TARGETED_GAME",
+        "status": "TARGETED_GAME_PARAMETER_FRONTIER_ACCEPTED_PENDING_FULL_GAME",
         "production_changed": true,
         "mechanism": "Target/limits parameter-only updates before selected actor animation preparation, both representations; clocks/phase order unchanged",
         "control_cases": 28,
@@ -339,25 +339,31 @@
         "evidence": "evidence/iteration-0092/README.md",
         "integration_change_added": true,
         "performance_claim": false,
-        "shared_client_ABI_changed": false
+        "shared_client_ABI_changed": false,
+        "addressed_iteration": 93,
+        "addressed_evidence": "evidence/iteration-0093/README.md",
+        "next_refusal": "GetEye185 pre-animation preparation"
       }
     ],
     "last_research_result": {
-      "id": "E0094-look-parameter-phase",
-      "iteration": 92,
-      "source_parent": "72b13af9163c6af0d185fc701dbb8521fbe27cb4",
+      "id": "E0095-addressed-startup-GetEye",
+      "iteration": 93,
+      "source_parent": "9910f6823788ea2f58e0c7987442ed28d3c6c273",
       "production_src_tree": "1783170e2969885e211c66f39498d31b60d8fc98",
-      "status": "COMPONENT_ACCEPTED_PENDING_TARGETED_GAME",
-      "production_changed": true,
-      "mechanism": "Target/limits parameter-only updates before selected actor animation preparation, both representations; clocks/phase order unchanged",
-      "control_cases": 28,
-      "candidate_cases": 56,
-      "unique_original_helper_cases": 8,
-      "GAME_sha256": "b0d905826462deeb0629789257f1ffee58293e1c58ece6f13ee02b8a68df8af4",
-      "evidence": "evidence/iteration-0092/README.md",
-      "integration_change_added": true,
-      "performance_claim": false,
-      "shared_client_ABI_changed": false
+      "status": "ADDRESSED_PARAMETER_FRONTIER_ACCEPTED_NEW_GETEYE_BOUNDARY",
+      "production_changed": false,
+      "mechanism": "Real mode43 full-client startup and separate readonly observer localize pre-animation GetEye preparation",
+      "port_trials": 2,
+      "actual_E0094_GAME_loaded": true,
+      "old_parameter_refusal_absent": true,
+      "captured_query_ms": 1000,
+      "generic_face_tick_ms": 950,
+      "next_refusal": "GetEye185/native phase1/prepare_pose",
+      "private_diagnostic_GAME_compile": "PASS; NOT_APPLIED",
+      "evidence": "evidence/iteration-0093/README.md",
+      "integration_change_added": false,
+      "full_training": false,
+      "performance_claim": false
     },
     "last_component_result": {
       "id": "E0094-look-parameter-phase",
@@ -386,14 +392,19 @@
       "evidence": "evidence/iteration-0069/README.md"
     },
     "last_addressed_GAME_mechanism_attempt": {
-      "iteration": 86,
-      "type": "dedicated early prepass; not full Training",
-      "evidence": "evidence/iteration-0086/README.md",
-      "provider_selected": true,
-      "postlink_reached": false,
-      "automatic_ATR_reads": 0,
-      "new_frontier": "spawnTurret:4",
-      "actual_GAME_pose_query_observed": false
+      "iteration": 93,
+      "type": "Two sequential bounded full-client startup trials; not full Training",
+      "evidence": "evidence/iteration-0093/README.md",
+      "production_GAME": "b0d905826462deeb0629789257f1ffee58293e1c58ece6f13ee02b8a68df8af4",
+      "source_identity_verified": true,
+      "old_parameter_frontier_passed": true,
+      "new_frontier": "GetEye185 in lookAtTarget8319, native phase1 host1000",
+      "actual_GAME_pose_query_attempted": true,
+      "actual_GAME_pose_query_succeeded": false,
+      "tag_sampler_reached": false,
+      "actual_input_tested": false,
+      "user_Proton_parity": false,
+      "independent_native_graph_advanced": false
     },
     "last_addressed_original_ENGINE_attempt": {
       "iteration": 78,
@@ -408,21 +419,24 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0094-look-parameter-phase",
-      "iteration": 92,
-      "source_parent": "72b13af9163c6af0d185fc701dbb8521fbe27cb4",
+      "id": "E0095-addressed-startup-GetEye",
+      "iteration": 93,
+      "source_parent": "9910f6823788ea2f58e0c7987442ed28d3c6c273",
       "production_src_tree": "1783170e2969885e211c66f39498d31b60d8fc98",
-      "status": "COMPONENT_ACCEPTED_PENDING_TARGETED_GAME",
-      "production_changed": true,
-      "mechanism": "Target/limits parameter-only updates before selected actor animation preparation, both representations; clocks/phase order unchanged",
-      "control_cases": 28,
-      "candidate_cases": 56,
-      "unique_original_helper_cases": 8,
-      "GAME_sha256": "b0d905826462deeb0629789257f1ffee58293e1c58ece6f13ee02b8a68df8af4",
-      "evidence": "evidence/iteration-0092/README.md",
-      "integration_change_added": true,
-      "performance_claim": false,
-      "shared_client_ABI_changed": false
+      "status": "ADDRESSED_PARAMETER_FRONTIER_ACCEPTED_NEW_GETEYE_BOUNDARY",
+      "production_changed": false,
+      "mechanism": "Real mode43 full-client startup and separate readonly observer localize pre-animation GetEye preparation",
+      "port_trials": 2,
+      "actual_E0094_GAME_loaded": true,
+      "old_parameter_refusal_absent": true,
+      "captured_query_ms": 1000,
+      "generic_face_tick_ms": 950,
+      "next_refusal": "GetEye185/native phase1/prepare_pose",
+      "private_diagnostic_GAME_compile": "PASS; NOT_APPLIED",
+      "evidence": "evidence/iteration-0093/README.md",
+      "integration_change_added": false,
+      "full_training": false,
+      "performance_claim": false
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -643,14 +657,15 @@
       "id": "E0094-look-parameter-phase",
       "status": "TESTING",
       "scope": [
-        "Targeted Training early trigger/current VM lookAtTarget beyond prior refusal",
-        "Broader prephase tree commands/source ownership if next frontier appears",
-        "Full Training and transition remain separate pending acceptance"
+        "Old parameter refusal passed on actual Windows E0094 GAME in E0095",
+        "Overall Training still fails GetEye185 pre-animation pose preparation; NCR-200B",
+        "Full Training and transition remain unverified"
       ],
       "evidence": "evidence/iteration-0092/README.md",
       "production_src_tree": "1783170e2969885e211c66f39498d31b60d8fc98",
       "candidate_GAME_sha256": "b0d905826462deeb0629789257f1ffee58293e1c58ece6f13ee02b8a68df8af4",
-      "blocks_independent_P1_to_P9": false
+      "blocks_independent_P1_to_P9": false,
+      "addressed_evidence": "evidence/iteration-0093/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -663,21 +678,22 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NCR-200A2",
-    "status": "TESTING",
-    "mechanism": "Targeted actual GAME startup replay of corrected early Look parameter phase",
+    "id": "NCR-200B",
+    "status": "IN_PROGRESS",
+    "mechanism": "Original pre-animation GetEye read phase and explicit actual pose owner",
     "dependencies": [
-      "E0094 updated GAME + unchanged paired E0090 modules",
-      "Direct Proton/manual +set launch or bounded owned full-client map launch without menu dependence"
+      "E0095 captured prepare_pose/query1000/generic-face950",
+      "Saved original GETEYE/DObj/phase witnesses and existing real sampling services"
     ],
     "acceptance": [
-      "Pass former phase1 lookAtTarget refusal, record next source/clock/call boundary if any",
-      "No full Training/pass/Proton causality inference from components",
-      "Other prephase tree command admission requires original evidence before broadening"
+      "Qualify original read phase before selected actor animation update",
+      "Implement explicit current map/Session/actor read ownership and genuine TAG_EYE sample, no fake clock/current pose",
+      "Preserve notes/reentry/retirement/slot reuse/resource generation/range/FP guards in both representations",
+      "Sufficient real-source components, changed GAME compile and one changed-mechanism replay"
     ],
-    "evidence": "evidence/iteration-0092/README.md",
+    "evidence": "evidence/iteration-0093/README.md",
     "not_external_blocker": true,
-    "then": "Resume independent map/Session startup registration B2B2, then current tags/pose and independent frame owner",
-    "do_not_repeat": "Unchanged VPS input/menu/full Training or native model registration audit; do not move trigger/current phase or bypass tree clock guard"
+    "then": "Resume independent model registration-startup B2B2/current tags/pose/frame owner after functional pose-read closure",
+    "do_not_repeat": "Same real startup/observer, unchanged menu/RDP/full Training or completed getter arithmetic audits; no lazy clock advance, phase reorder, bind-eye fallback or guard removal"
   }
 }

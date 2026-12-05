@@ -1,0 +1,768 @@
+{
+  "iteration": 93,
+  "experiment": "E0095",
+  "source_parent": "9910f6823788ea2f58e0c7987442ed28d3c6c273",
+  "production_src_tree": "1783170e2969885e211c66f39498d31b60d8fc98",
+  "production_changed": false,
+  "question": "Does actual full-client Training pass E0094 old first-current Look parameter refusal and what fails next?",
+  "answer": "Old parameter refusal absent; both genuine/diagnostic launches reach source-correlated GetEye185 at host1000, phase1. Diagnostic captures preparation refusal with selected/scripted generic/face950.",
+  "runs": [
+    {
+      "case": "startup-current",
+      "receipt": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\report.json",
+        "bytes": 36078,
+        "sha256": "3b089ebc21df8055572f78bd31324bf380fa5bc85988d65b69cae687c074c23d"
+      },
+      "source_HEAD": "9910f6823788ea2f58e0c7987442ed28d3c6c273",
+      "production_src_tree": "1783170e2969885e211c66f39498d31b60d8fc98",
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\runtime\\WolfSP.exe",
+        "+set",
+        "dedicated",
+        "0",
+        "+set",
+        "fs_basepath",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\runtime",
+        "+set",
+        "fs_homepath",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\profile",
+        "+set",
+        "fs_cdpath",
+        "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty",
+        "+set",
+        "fs_game",
+        "main",
+        "+set",
+        "vm_game",
+        "0",
+        "+set",
+        "vm_cgame",
+        "0",
+        "+set",
+        "vm_ui",
+        "0",
+        "+set",
+        "logfile",
+        "2",
+        "+set",
+        "com_introplayed",
+        "1",
+        "+set",
+        "r_allowSoftwareGL",
+        "1",
+        "+set",
+        "r_glDriver",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\runtime\\opengl32.dll",
+        "+set",
+        "r_fullscreen",
+        "0",
+        "+set",
+        "r_mode",
+        "3",
+        "+set",
+        "r_ignorehwgamma",
+        "1",
+        "+set",
+        "r_picmip",
+        "2",
+        "+set",
+        "sv_fps",
+        "20",
+        "+set",
+        "g_skill",
+        "1",
+        "+exec",
+        "e95_start.cfg",
+        "+spmap",
+        "training"
+      ],
+      "settings": {
+        "dedicated": "0",
+        "fs_basepath": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\runtime",
+        "fs_homepath": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\profile",
+        "fs_cdpath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty",
+        "fs_game": "main",
+        "vm_game": "0",
+        "vm_cgame": "0",
+        "vm_ui": "0",
+        "logfile": "2",
+        "com_introplayed": "1",
+        "r_allowSoftwareGL": "1",
+        "r_glDriver": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\runtime\\opengl32.dll",
+        "r_fullscreen": "0",
+        "r_mode": "3",
+        "r_ignorehwgamma": "1",
+        "r_picmip": "2",
+        "sv_fps": "20",
+        "g_skill": "1"
+      },
+      "addressed_trial": {
+        "question": "Does actual full client/GAME pass the former first trigger/current VM lookAtTarget refusal after E0094?",
+        "source_HEAD": "9910f6823788ea2f58e0c7987442ed28d3c6c273",
+        "expected": "Training Session starts, current phase proceeds beyond prior host+50 refusal; capture next call/phase if it fails",
+        "not_covered_by_components": "Real module loading, Game client startup/clock ownership, complete original GSC scheduling and next native operation",
+        "not_full_training": true,
+        "original_comparison_required": false,
+        "original_E0071_retry": false,
+        "authored_control_profile": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\main\\training_player.cfg",
+          "bytes": 1139,
+          "sha256": "96944d70d4a272c1e880d0d55cda44150d729932583ad63118c9ba62f46a1aab"
+        },
+        "private_startup_config": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\e95_start.cfg",
+          "bytes": 1346,
+          "sha256": "720c7fa6ca4f880842316b63428ad88b2799ffdd253effa76ed4c04f7d4f7f54"
+        },
+        "changes_from_existing_profile": "logging/single worker/frame cap only; no GSC, movement/objective/actor simplification",
+        "no_input_injection": true,
+        "phase_ticks_unchanged": true
+      },
+      "process": {
+        "exit_code": 1,
+        "owned_child_reaped": true,
+        "terminated": true,
+        "wall_seconds": 176.2821558000287,
+        "user_cpu_seconds": 326.671875,
+        "kernel_cpu_seconds": 40.78125,
+        "cpu_seconds": 367.453125,
+        "peak_working_set_bytes": 540499968,
+        "peak_pagefile_bytes": 789643264
+      },
+      "process_outcome": "owned_termination",
+      "termination_reason": "owned supervisor request",
+      "GL_facts": [
+        "GL_VENDOR: Mesa",
+        "GL_RENDERER: llvmpipe (LLVM 23.1.6, 256 bits)",
+        "GL_VERSION: 4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)"
+      ],
+      "loaded_modules": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\runtime\\libgallium_wgl.dll",
+          "bytes": 52116480,
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+          "module": "libgallium_wgl.dll"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\runtime\\qagamex86.dll",
+          "bytes": 4051968,
+          "sha256": "b0d905826462deeb0629789257f1ffee58293e1c58ece6f13ee02b8a68df8af4",
+          "module": "qagamex86.dll"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\runtime\\opengl32.dll",
+          "bytes": 105472,
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+          "module": "opengl32.dll"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\runtime\\uix86.dll",
+          "bytes": 318976,
+          "sha256": "dc7f5840ef409677c68e8e03ef8b216a01ae97db5fc6bd1650856beb575608e4",
+          "module": "uix86.dll"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\runtime\\cgamex86.dll",
+          "bytes": 1221632,
+          "sha256": "beb09304de37b96e02427c13f76180b4efb4c66286ff4363cd40bf5d03bf0343",
+          "module": "cgamex86.dll"
+        }
+      ],
+      "input_pins": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\runtime\\WolfSP.exe",
+          "bytes": 1985536,
+          "sha256": "80a15bc115faa0b9e284b4847a4fbea912ac686db2cdd728e0ace2141d2e42de"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\runtime\\qagamex86.dll",
+          "bytes": 4051968,
+          "sha256": "b0d905826462deeb0629789257f1ffee58293e1c58ece6f13ee02b8a68df8af4"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\runtime\\cgamex86.dll",
+          "bytes": 1221632,
+          "sha256": "beb09304de37b96e02427c13f76180b4efb4c66286ff4363cd40bf5d03bf0343"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\runtime\\uix86.dll",
+          "bytes": 318976,
+          "sha256": "dc7f5840ef409677c68e8e03ef8b216a01ae97db5fc6bd1650856beb575608e4"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\runtime\\libgallium_wgl.dll",
+          "bytes": 52116480,
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\runtime\\opengl32.dll",
+          "bytes": 105472,
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\runtime\\main\\e95_start.cfg",
+          "bytes": 1346,
+          "sha256": "720c7fa6ca4f880842316b63428ad88b2799ffdd253effa76ed4c04f7d4f7f54"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\runtime\\soft_oal.dll",
+          "bytes": 4071950,
+          "sha256": "606cf8b4c22c7ae00813585279ac045115907bc66d1483eb26355907021ea4b0"
+        }
+      ],
+      "initial_config": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\profile\\main\\wolfconfig.cfg",
+        "bytes": 39,
+        "sha256": "a1ad6db0fe763272af567a52502afafec75813ad450775a3a6a14a82dcf50b93"
+      },
+      "original_archive_pins": [
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak0.pk3",
+          "bytes": 167895169,
+          "sha256": "337e86f0b1341fa6316789c8dcf0014df9c631a458b3e981e53d99815ec50779"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak1.pk3",
+          "bytes": 126070475,
+          "sha256": "35aae87aa440bbb1b9b7a9620bf811fdb3614f589a3af99b04f1479f3c800415"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak2.pk3",
+          "bytes": 17592,
+          "sha256": "58247476bd0d53ba3653609136ed91e69be0f657dc27a253d80281ebcdd220da"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak3.pk3",
+          "bytes": 8501,
+          "sha256": "4b388466e6aa6a6bd14e354b0a8195cda897914f3d67cda0bec4adc3bf40d9a0"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak5.pk3",
+          "bytes": 9544,
+          "sha256": "d55073400da20f8a10cfdcc0e18997e56ce5a498f2e14d0756cf0bbd794d56c2"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+          "bytes": 164229067,
+          "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak1.pk3",
+          "bytes": 165964103,
+          "sha256": "9f38d57cf3aa8fbcfca7b1d1ceeb4dc607d69214eee04001f73685a5dcaf3ce7"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak2.pk3",
+          "bytes": 165555454,
+          "sha256": "8caa5d3f01f0667e27b24f5a102b17f22dc0476f6b26226f95eb020a91c6a6ef"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak3.pk3",
+          "bytes": 167888227,
+          "sha256": "4a94a890c84604099014bc313a9ef9c1a3aa863e068894625bbc0895e47074b7"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak4.pk3",
+          "bytes": 167607183,
+          "sha256": "0c8b9cae5f76fe2fedb48f53f7b1b38b7af315d84bf2f092ab7883129c7ce73b"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak5.pk3",
+          "bytes": 80540215,
+          "sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak6.pk3",
+          "bytes": 613326,
+          "sha256": "062c7fbef95f32469d9083557724d7e06cd8a639f9a4d40635057b646dee5268"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak8.pk3",
+          "bytes": 1091088,
+          "sha256": "4b81d18b3950d20176965d2cf7710f4ac2b7d4963b199c4a7dd6c943d4a4392c"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak9.pk3",
+          "bytes": 18971056,
+          "sha256": "dd8d0258e208054983f89e77e0a2298944b04ad3e7240a51ab07869ac8986561"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\paka.pk3",
+          "bytes": 3101786,
+          "sha256": "e6bf22889e51760b036ab404e2677da5d6acac4974406d47181c154a7f3f68f3"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pakb.pk3",
+          "bytes": 5087181,
+          "sha256": "5fc12f1cd13732ac70babba2be791ba261536a11f47354994780d733eee1bfb8"
+        }
+      ],
+      "input_checks": {
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "private_log": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\profile\\main\\rtcwconsole.log",
+        "bytes": 205643,
+        "sha256": "b73a3f65601684211932af2e19df5fe9849c422f5a0cbc523b02fa21c4e7bd03"
+      },
+      "safe_observations": {
+        "GSC_start": {
+          "line": 1507,
+          "game_time_ms": 950
+        },
+        "failed_source_line": 185,
+        "source_function": "animscripts/look::lookAtTarget/8319 source-correlated",
+        "native_phase": 1,
+        "host_time_ms": 1000,
+        "parameter_refusal_absent": true,
+        "observer": [],
+        "full_training": false,
+        "goals_accepted": false,
+        "input_injected": false
+      }
+    },
+    {
+      "case": "startup-diagnostic",
+      "receipt": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-diagnostic\\report.json",
+        "bytes": 39510,
+        "sha256": "dc9a69116658c66c358c5540f16d93f4b0bf15c1d17be18d2c8577e201b726d3"
+      },
+      "source_HEAD": "9910f6823788ea2f58e0c7987442ed28d3c6c273",
+      "production_src_tree": "1783170e2969885e211c66f39498d31b60d8fc98",
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-diagnostic\\runtime\\WolfSP.exe",
+        "+set",
+        "dedicated",
+        "0",
+        "+set",
+        "fs_basepath",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-diagnostic\\runtime",
+        "+set",
+        "fs_homepath",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-diagnostic\\profile",
+        "+set",
+        "fs_cdpath",
+        "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty",
+        "+set",
+        "fs_game",
+        "main",
+        "+set",
+        "vm_game",
+        "0",
+        "+set",
+        "vm_cgame",
+        "0",
+        "+set",
+        "vm_ui",
+        "0",
+        "+set",
+        "logfile",
+        "2",
+        "+set",
+        "com_introplayed",
+        "1",
+        "+set",
+        "r_allowSoftwareGL",
+        "1",
+        "+set",
+        "r_glDriver",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-diagnostic\\runtime\\opengl32.dll",
+        "+set",
+        "r_fullscreen",
+        "0",
+        "+set",
+        "r_mode",
+        "3",
+        "+set",
+        "r_ignorehwgamma",
+        "1",
+        "+set",
+        "r_picmip",
+        "2",
+        "+set",
+        "sv_fps",
+        "20",
+        "+set",
+        "g_skill",
+        "1",
+        "+exec",
+        "e95_start.cfg",
+        "+spmap",
+        "training"
+      ],
+      "settings": {
+        "dedicated": "0",
+        "fs_basepath": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-diagnostic\\runtime",
+        "fs_homepath": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-diagnostic\\profile",
+        "fs_cdpath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty",
+        "fs_game": "main",
+        "vm_game": "0",
+        "vm_cgame": "0",
+        "vm_ui": "0",
+        "logfile": "2",
+        "com_introplayed": "1",
+        "r_allowSoftwareGL": "1",
+        "r_glDriver": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-diagnostic\\runtime\\opengl32.dll",
+        "r_fullscreen": "0",
+        "r_mode": "3",
+        "r_ignorehwgamma": "1",
+        "r_picmip": "2",
+        "sv_fps": "20",
+        "g_skill": "1"
+      },
+      "addressed_trial": {
+        "question": "Does actual full client/GAME pass the former first trigger/current VM lookAtTarget refusal after E0094?",
+        "source_HEAD": "9910f6823788ea2f58e0c7987442ed28d3c6c273",
+        "expected": "Training Session starts, current phase proceeds beyond prior host+50 refusal; capture next call/phase if it fails",
+        "not_covered_by_components": "Real module loading, Game client startup/clock ownership, complete original GSC scheduling and next native operation",
+        "not_full_training": true,
+        "original_comparison_required": false,
+        "original_E0071_retry": false,
+        "authored_control_profile": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\main\\training_player.cfg",
+          "bytes": 1139,
+          "sha256": "96944d70d4a272c1e880d0d55cda44150d729932583ad63118c9ba62f46a1aab"
+        },
+        "private_startup_config": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\e95_start.cfg",
+          "bytes": 1346,
+          "sha256": "720c7fa6ca4f880842316b63428ad88b2799ffdd253effa76ed4c04f7d4f7f54"
+        },
+        "changes_from_existing_profile": "logging/single worker/frame cap only; no GSC, movement/objective/actor simplification",
+        "no_input_injection": true,
+        "phase_ticks_unchanged": true
+      },
+      "process": {
+        "exit_code": 1,
+        "owned_child_reaped": true,
+        "terminated": true,
+        "wall_seconds": 180.20669579994865,
+        "user_cpu_seconds": 336.359375,
+        "kernel_cpu_seconds": 42.875,
+        "cpu_seconds": 379.234375,
+        "peak_working_set_bytes": 542162944,
+        "peak_pagefile_bytes": 790355968
+      },
+      "process_outcome": "owned_termination",
+      "termination_reason": "owned deadline",
+      "GL_facts": [
+        "GL_VENDOR: Mesa",
+        "GL_RENDERER: llvmpipe (LLVM 23.1.6, 256 bits)",
+        "GL_VERSION: 4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)"
+      ],
+      "loaded_modules": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-diagnostic\\runtime\\libgallium_wgl.dll",
+          "bytes": 52116480,
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+          "module": "libgallium_wgl.dll"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-diagnostic\\runtime\\qagamex86.dll",
+          "bytes": 4052480,
+          "sha256": "4b6587964bbf95a49335d54ce0d3d86cf3f743987b863786d14a3f30012758a2",
+          "module": "qagamex86.dll"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-diagnostic\\runtime\\opengl32.dll",
+          "bytes": 105472,
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+          "module": "opengl32.dll"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-diagnostic\\runtime\\uix86.dll",
+          "bytes": 318976,
+          "sha256": "dc7f5840ef409677c68e8e03ef8b216a01ae97db5fc6bd1650856beb575608e4",
+          "module": "uix86.dll"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-diagnostic\\runtime\\cgamex86.dll",
+          "bytes": 1221632,
+          "sha256": "beb09304de37b96e02427c13f76180b4efb4c66286ff4363cd40bf5d03bf0343",
+          "module": "cgamex86.dll"
+        }
+      ],
+      "input_pins": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-diagnostic\\runtime\\WolfSP.exe",
+          "bytes": 1985536,
+          "sha256": "80a15bc115faa0b9e284b4847a4fbea912ac686db2cdd728e0ace2141d2e42de"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-diagnostic\\runtime\\qagamex86.dll",
+          "bytes": 4052480,
+          "sha256": "4b6587964bbf95a49335d54ce0d3d86cf3f743987b863786d14a3f30012758a2"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-diagnostic\\runtime\\cgamex86.dll",
+          "bytes": 1221632,
+          "sha256": "beb09304de37b96e02427c13f76180b4efb4c66286ff4363cd40bf5d03bf0343"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-diagnostic\\runtime\\uix86.dll",
+          "bytes": 318976,
+          "sha256": "dc7f5840ef409677c68e8e03ef8b216a01ae97db5fc6bd1650856beb575608e4"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-diagnostic\\runtime\\libgallium_wgl.dll",
+          "bytes": 52116480,
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-diagnostic\\runtime\\opengl32.dll",
+          "bytes": 105472,
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-diagnostic\\runtime\\main\\e95_start.cfg",
+          "bytes": 1346,
+          "sha256": "720c7fa6ca4f880842316b63428ad88b2799ffdd253effa76ed4c04f7d4f7f54"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-diagnostic\\runtime\\soft_oal.dll",
+          "bytes": 4071950,
+          "sha256": "606cf8b4c22c7ae00813585279ac045115907bc66d1483eb26355907021ea4b0"
+        }
+      ],
+      "initial_config": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-diagnostic\\profile\\main\\wolfconfig.cfg",
+        "bytes": 39,
+        "sha256": "a1ad6db0fe763272af567a52502afafec75813ad450775a3a6a14a82dcf50b93"
+      },
+      "original_archive_pins": [
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak0.pk3",
+          "bytes": 167895169,
+          "sha256": "337e86f0b1341fa6316789c8dcf0014df9c631a458b3e981e53d99815ec50779"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak1.pk3",
+          "bytes": 126070475,
+          "sha256": "35aae87aa440bbb1b9b7a9620bf811fdb3614f589a3af99b04f1479f3c800415"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak2.pk3",
+          "bytes": 17592,
+          "sha256": "58247476bd0d53ba3653609136ed91e69be0f657dc27a253d80281ebcdd220da"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak3.pk3",
+          "bytes": 8501,
+          "sha256": "4b388466e6aa6a6bd14e354b0a8195cda897914f3d67cda0bec4adc3bf40d9a0"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak5.pk3",
+          "bytes": 9544,
+          "sha256": "d55073400da20f8a10cfdcc0e18997e56ce5a498f2e14d0756cf0bbd794d56c2"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+          "bytes": 164229067,
+          "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak1.pk3",
+          "bytes": 165964103,
+          "sha256": "9f38d57cf3aa8fbcfca7b1d1ceeb4dc607d69214eee04001f73685a5dcaf3ce7"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak2.pk3",
+          "bytes": 165555454,
+          "sha256": "8caa5d3f01f0667e27b24f5a102b17f22dc0476f6b26226f95eb020a91c6a6ef"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak3.pk3",
+          "bytes": 167888227,
+          "sha256": "4a94a890c84604099014bc313a9ef9c1a3aa863e068894625bbc0895e47074b7"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak4.pk3",
+          "bytes": 167607183,
+          "sha256": "0c8b9cae5f76fe2fedb48f53f7b1b38b7af315d84bf2f092ab7883129c7ce73b"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak5.pk3",
+          "bytes": 80540215,
+          "sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak6.pk3",
+          "bytes": 613326,
+          "sha256": "062c7fbef95f32469d9083557724d7e06cd8a639f9a4d40635057b646dee5268"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak8.pk3",
+          "bytes": 1091088,
+          "sha256": "4b81d18b3950d20176965d2cf7710f4ac2b7d4963b199c4a7dd6c943d4a4392c"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak9.pk3",
+          "bytes": 18971056,
+          "sha256": "dd8d0258e208054983f89e77e0a2298944b04ad3e7240a51ab07869ac8986561"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\paka.pk3",
+          "bytes": 3101786,
+          "sha256": "e6bf22889e51760b036ab404e2677da5d6acac4974406d47181c154a7f3f68f3"
+        },
+        {
+          "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pakb.pk3",
+          "bytes": 5087181,
+          "sha256": "5fc12f1cd13732ac70babba2be791ba261536a11f47354994780d733eee1bfb8"
+        }
+      ],
+      "input_checks": {
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "private_log": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-diagnostic\\profile\\main\\rtcwconsole.log",
+        "bytes": 205718,
+        "sha256": "eaf4decee5ba620f1103e018f5de251012564f883176ed1ac372a7dd8db94827"
+      },
+      "safe_observations": {
+        "GSC_start": {
+          "line": 1503,
+          "game_time_ms": 950
+        },
+        "failed_source_line": 185,
+        "source_function": "animscripts/look::lookAtTarget/8319 source-correlated",
+        "native_phase": 1,
+        "host_time_ms": 1000,
+        "parameter_refusal_absent": true,
+        "observer": [
+          "[E95 eye] refused=prepare_pose slot=199 actor=2 now=1000 generic=950 face=950 selected=1 scripted=1 open=0 notes=0"
+        ],
+        "full_training": false,
+        "goals_accepted": false,
+        "input_injected": false
+      }
+    }
+  ],
+  "diagnostic_source": {
+    "base_HEAD": "9910f6823788ea2f58e0c7987442ed28d3c6c273",
+    "base_src_tree": "1783170e2969885e211c66f39498d31b60d8fc98",
+    "changed_file": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+    "base_source": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+      "bytes": 20144,
+      "sha256": "f33798c1973ad1be0173b304f616dd28a19ac717fb6e1ed76e15c1801160aa59"
+    },
+    "diagnostic_source": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0093\\eye-diagnostic-source\\src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+      "bytes": 21090,
+      "sha256": "4eca66683fe109432b0c74a907f60c575983b0dc1447072a1caf144761c765f1"
+    },
+    "patch": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0093\\eye-readonly-observer.patch",
+      "bytes": 2334,
+      "sha256": "3ba5e318b1c0111680816eecb8cd7e0536715d39fc07414080eec307e4af48b8"
+    },
+    "reversal_exact": true,
+    "production_changed": false,
+    "probe_scope": "One GetEye compound failure split into the same six short-circuit conditions; logs pre-call scalar clocks only after the first snapshot. No new query, phase advance, guard or return-value change."
+  },
+  "diagnostic_patch": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0093\\eye-readonly-observer.patch",
+    "bytes": 2334,
+    "sha256": "3ba5e318b1c0111680816eecb8cd7e0536715d39fc07414080eec307e4af48b8"
+  },
+  "diagnostic_build": {
+    "command": [
+      "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+      "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0093\\build_diagnostic.py",
+      "--output",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0093\\diagnostic-game\\windows-x86"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0093\\supervisor",
+    "exit_code": 0,
+    "timed_out": false,
+    "timeout_seconds": 300,
+    "owned_child_reaped": true,
+    "wall_seconds": 61.27664310007822,
+    "user_cpu_seconds": 0.53125,
+    "kernel_cpu_seconds": 2.90625,
+    "cpu_seconds": 3.4375,
+    "peak_working_set_bytes": 22364160,
+    "peak_pagefile_bytes": 12832768,
+    "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0093\\supervisor\\diagnostic-game.stdout.log",
+    "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0093\\supervisor\\diagnostic-game.stderr.log"
+  },
+  "diagnostic_GAME": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0093\\diagnostic-game\\windows-x86\\bin\\qagamex86.dll",
+    "bytes": 4052480,
+    "sha256": "4b6587964bbf95a49335d54ce0d3d86cf3f743987b863786d14a3f30012758a2"
+  },
+  "diagnostic_dependencies": [
+    {
+      "record": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0093\\diagnostic-game\\windows-x86\\obj\\game\\dependencies\\g_cod1_entity_host.c.json",
+        "bytes": 111792,
+        "sha256": "0eed020a2ab0ae4b12a1f3c3d7d07697549bbb1a83d7b1511cfc9deaf8a4e520"
+      },
+      "Source": "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0093\\diagnostic-game\\windows-x86\\obj\\inputs\\src\\game\\gsc_host\\g_cod1_entity_host.c",
+      "changed_input": "src/game/gsc_host/g_cod1_actor_look_host.inc"
+    }
+  ],
+  "exports": [
+    "dllEntry",
+    "vmMain"
+  ],
+  "GAME_warning_codes": [
+    "C4005",
+    "C4090",
+    "C4101",
+    "C4102",
+    "C4244",
+    "C4405",
+    "C5287"
+  ],
+  "diagnostic_only": true,
+  "active_GAME_reused": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\runtime\\libgallium_wgl.dll",
+      "bytes": 52116480,
+      "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+      "module": "libgallium_wgl.dll"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\runtime\\qagamex86.dll",
+      "bytes": 4051968,
+      "sha256": "b0d905826462deeb0629789257f1ffee58293e1c58ece6f13ee02b8a68df8af4",
+      "module": "qagamex86.dll"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\runtime\\opengl32.dll",
+      "bytes": 105472,
+      "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+      "module": "opengl32.dll"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\runtime\\uix86.dll",
+      "bytes": 318976,
+      "sha256": "dc7f5840ef409677c68e8e03ef8b216a01ae97db5fc6bd1650856beb575608e4",
+      "module": "uix86.dll"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0095\\startup-current\\runtime\\cgamex86.dll",
+      "bytes": 1221632,
+      "sha256": "beb09304de37b96e02427c13f76180b4efb4c66286ff4363cd40bf5d03bf0343",
+      "module": "cgamex86.dll"
+    }
+  ],
+  "original_GUI_comparison": "NOT_RUN: accepted original parameter math/phase evidence reused; no new unknown arithmetic",
+  "component_tests": "NOT_RERUN: active source1783 unchanged; E0094 28control/56candidate/8helper receipts reused",
+  "performance": "Not a performance A/B. Process CPU/wall/memory include full software-rendered client and startup, not server tick/actor cost or hardware FPS.",
+  "full_training": false,
+  "original_E0071_input_fixed": false,
+  "RDP": "Existing Windows session was disconnected; no RDP/manual input or session policy changes used for this direct-map startup. This does not prove interactive input or full play."
+}

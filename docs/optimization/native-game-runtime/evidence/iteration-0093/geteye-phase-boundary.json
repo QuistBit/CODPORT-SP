@@ -1,0 +1,45 @@
+{
+  "production_source": "1783170e2969885e211c66f39498d31b60d8fc98",
+  "capture": {
+    "stage": "prepare_pose",
+    "slot": 199,
+    "actor_index": 2,
+    "query_time_ms": 1000,
+    "generic_tick_ms": 950,
+    "face_tick_ms": 950,
+    "selected": 1,
+    "scripted": 1,
+    "open": 0,
+    "pending_face_notes": 0
+  },
+  "capture_scope": "After the first real ActorEyeSnapshots guard, before pose preparation. The substage observer does not individually trace ActorLookFence/current callback inside preparation. It proves preparation refusal and the captured coherent old clocks; no downstream tag/matrix calculation is claimed.",
+  "structural_conflict": "ActorLookPreparePose asks G_Cod1ActorGenericFrame for a used old row. GenericFrame rejects selected face owners, preserving the dedicated phase owner. The early trigger/current VM query occurs before that phase prepares the row.",
+  "sources": [
+    {
+      "file": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+        "bytes": 20144,
+        "sha256": "f33798c1973ad1be0173b304f616dd28a19ac717fb6e1ed76e15c1801160aa59"
+      },
+      "function": "ActorLookPreparePose",
+      "body_sha256": "6cf7d14947e32c5f1bf590c6200d4131a528d57248e986b2caf8feae136874a5"
+    },
+    {
+      "file": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+        "bytes": 75520,
+        "sha256": "756d971877d8bb23cfeef486d6ad292b7269004dabb9c085a3589fefb4aa08b1"
+      },
+      "function": "G_Cod1ActorGenericFrame",
+      "body_sha256": "78c42167c7fcdd049ad7068a391cbdb7a57dda1b9108eb1036c57bca1813a0c0"
+    }
+  ],
+  "not_a_fix": [
+    "Do not swap trigger/current and actor phases",
+    "Do not advance the selected face clock lazily in the query",
+    "Do not pass old time as fake current time or mark old state current",
+    "Do not return bind/static/frozen eye or remove ownership/resource/clock checks"
+  ],
+  "next": "NCR-200B: qualify original pre-animation GETEYE/DObj read phase using saved original sources, implement explicit phase-aware read ownership and real TAG_EYE sampling, preserve both representations/reentry/delete/reuse/notes, compile and one changed-mechanism replay",
+  "full_game_limits": "Selected mode43 original Training GSC adapter path, not independently reconstructed native campaign; no objective/input/full Training/us_intro or Proton equivalence acceptance"
+}
