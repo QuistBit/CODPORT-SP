@@ -1,0 +1,779 @@
+{
+  "iteration": 94,
+  "experiment": "E0096",
+  "source_parent": "f9c740d5df3a5e2ba472000ee16c829a218f9b18",
+  "production_src_tree": "1783170e2969885e211c66f39498d31b60d8fc98",
+  "production_changed": false,
+  "component_cases_per_mode": 18,
+  "unique_original_cache_cases": 4,
+  "builds": [
+    {
+      "mode": "plain",
+      "status": "PASS",
+      "output": "EYE_PHASE_RESULT cases=18 original_cache_cases=4 prior_selected_refused=1 current_selected_accepted=1 real_callback=1 unchanged_tree_clock=1",
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_phase_test.c",
+        "bytes": 6015,
+        "sha256": "84edc3085ea166eeae9f66f4fd2973e20304d9e6c41e00fe03df1d895c9b9c75"
+      },
+      "runner": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_actor_eye_phase_test.py",
+        "bytes": 5538,
+        "sha256": "d91fdbe7354da6f5a5cf0cf52cdd19a2e18a6cbac3fe9c3c92b310c1e65dd669"
+      },
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\eye-phase.exe",
+        "bytes": 294400,
+        "sha256": "c4a2a4fcdfc0903fd303780d0666b4a0464bdd5dec9e0e032801ef7403719c2b"
+      },
+      "original_GAME": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0080-original-api\\runtime\\gamex86.dll",
+        "bytes": 737280,
+        "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+      },
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+            "/DPHASE_EXPECT_ACCEPT=1",
+            "/nologo",
+            "/std:c11",
+            "/O2",
+            "/Ob2",
+            "/Oy-",
+            "/MT",
+            "/Gy",
+            "/fp:precise",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/DCOD1_GSC_TEST_WIP=1",
+            "/Isrc/game",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_phase_test.c",
+            "/sourceDependencies",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\dependencies.json",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\eye-phase.exe",
+            "/link",
+            "/OPT:REF",
+            "/STACK:8388608"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final",
+          "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final",
+          "exit_code": 0,
+          "wall_seconds": 3.9189413000131026,
+          "user_cpu_seconds": 6.625,
+          "kernel_cpu_seconds": 0.296875,
+          "cpu_seconds": 6.921875,
+          "peak_working_set_bytes": 46006272,
+          "peak_pagefile_bytes": 39985152,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\eye-phase.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0080-original-api\\runtime\\gamex86.dll"
+          ],
+          "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-jdn3fwrf",
+          "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final",
+          "exit_code": 0,
+          "wall_seconds": 0.09961670008488,
+          "user_cpu_seconds": 0.0625,
+          "kernel_cpu_seconds": 0.015625,
+          "cpu_seconds": 0.078125,
+          "peak_working_set_bytes": 13516800,
+          "peak_pagefile_bytes": 10760192,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\run.stderr.log"
+        }
+      ],
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/DPHASE_EXPECT_ACCEPT=1",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_phase_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\dependencies.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\eye-phase.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "dependency_file": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\dependencies.json",
+        "bytes": 49548,
+        "sha256": "d97466d4797bf467dfb2014ce95f42a860b8f6e190774ba966a0e087ec44fd35"
+      },
+      "dependency_count": 415,
+      "generated": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\actor_eye_functions.inc",
+          "bytes": 6711,
+          "sha256": "f99d2aaa8f8b92ea874865d48b1c5b1f1d497541f54ddf26913e0b0b87d6b7a3"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\actor_eye_goals.inc",
+          "bytes": 2425,
+          "sha256": "ecedd16117eb2b20dd73240f07e0309dd98623a6a2572082bc754a193789a63d"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\actor_eye_layout.inc",
+          "bytes": 4663,
+          "sha256": "cfb52023f03d3c8c90eaae3d96be439692bf69ac027deb8bbf5b6064c5110c2c"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\actor_eye_world.inc",
+          "bytes": 2539,
+          "sha256": "4899bc435e689990ca9e2ee842182d7c225a04f33e96e41153079c4081c7f1ea"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\actor_float_core.inc",
+          "bytes": 6325,
+          "sha256": "7959c3aead9963dfabe61f7d20c42d3a746e95cbb29a190a2925d9a9447a783b"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\actor_float_layout.inc",
+          "bytes": 9622,
+          "sha256": "83c4a67acabb280c5a25859827cea70273f275f092e09adcd188302c15946389"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\actor_float_query.inc",
+          "bytes": 13779,
+          "sha256": "6954548ef532b69f9af84770b57cb1a15d06b3d427c0b9303e4bed0f98e73363"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\eye_phase_fixture.inc",
+          "bytes": 6982,
+          "sha256": "d2f337749f0cfd4496364c8c1b11dd16ca87d65fcbf8210048a877b3a8517416"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\eye_phase_owner.inc",
+          "bytes": 4783,
+          "sha256": "2d8703942338ad7fa71f1f5839e5a4c49eef5d4544e3798737e5b7272e0a38ca"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\phase_fixture.inc",
+          "bytes": 32996,
+          "sha256": "3768bd2f585702ecea74675417522efee031ff13b21b873beddb5fbd8fc62916"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\phase_look.inc",
+          "bytes": 2658,
+          "sha256": "4ea7ae0be5bc8c4d72c59d2c077b98054adc309fed8adaf79c6aa608130d8c20"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorDismountTrees.inc",
+          "bytes": 753,
+          "sha256": "abf8bbf51df0f0daa763d26a5de2d6635f2c66df7bbd5e8dbda1c7b103292524"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorGenericActiveAssets.inc",
+          "bytes": 2222,
+          "sha256": "19f3169ba16333696281aec5c9c8d38025da8d0fd2ab6c200bb2005c726e0715"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorGenericBinding.inc",
+          "bytes": 671,
+          "sha256": "cf2db7df6ba377f4044046e44ce4038124b2f49ee0d3240403490471db480fd1"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorGenericBuild.inc",
+          "bytes": 3446,
+          "sha256": "b7dff458666629532d7a8b4685fab91b1c4d69867541993cab21c6eab8ef88aa"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorGenericDt.inc",
+          "bytes": 546,
+          "sha256": "c1c07e605b9b9f3558b8558fc80e398af939b30667845e7807ecc333c6973999"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorGenericFresh.inc",
+          "bytes": 923,
+          "sha256": "5523c673fb66d77478a3cfef00a9d0037f69f9015abbb84a670f44ad959d9f0c"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorGenericInvoke.inc",
+          "bytes": 1809,
+          "sha256": "7bfd3aeee0d62f0d910a6264ea764a33d9f8cbca286f2d3a4e99a7598ab5fbc2"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorGenericMGMap.inc",
+          "bytes": 1151,
+          "sha256": "048e8e443726fedb163b94c9b95754b1da29b7487e5dab29d45087bed2115ac9"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorGenericMutate.inc",
+          "bytes": 2109,
+          "sha256": "51144affeb843e940919314dec26178242700906aff3f8b699a9d25dab442bed"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorGenericOrdinal.inc",
+          "bytes": 193,
+          "sha256": "064a20638208d11203cd9ab18e2237c096017a295f51fd26ddcd3edc9316334e"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorGenericPrivate.inc",
+          "bytes": 2759,
+          "sha256": "f8041e39559983dc790bfc1cab44a1321975e58d5175f1a4023106320ace8f6c"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorGenericReset.inc",
+          "bytes": 837,
+          "sha256": "bedf1da5f474ee90b97eab44391ba710b933ee39a9b0c63445a977ab44a2f0ae"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorGenericShuffleIndex.inc",
+          "bytes": 160,
+          "sha256": "cc21ae5892906fd3da2cd314b4840ba7b65c618f95956ec001fdc4bbd69cd02c"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorGenericTransaction.inc",
+          "bytes": 904,
+          "sha256": "f8947ea839aa86d6032fb2c9bb6b559e8fe305c97a645b35f85d5fd5db7ef18a"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorGenericTransactionCore.inc",
+          "bytes": 13940,
+          "sha256": "39382a2347874dac53206d07eb3b4160ca71d951ba992dd09993714b164374f2"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorIndependentIdleLook.inc",
+          "bytes": 2609,
+          "sha256": "60a7b0eb3cbc34b764bb9bb15a64208023d7d53a8029a3d0990d71aeef71c5fe"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorIndependentNamedKnob.inc",
+          "bytes": 1175,
+          "sha256": "c5c0cc1fb5ad4ff19054c57bf14b7efae02bf61da73f994cf9d642dab1d2c4a0"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorIndependentNamedSet.inc",
+          "bytes": 784,
+          "sha256": "8589e12704f300fb1241eba63e4d278275b18a7bdee05a079f256cdebe19b8ce"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorLocomotionClosure.inc",
+          "bytes": 171,
+          "sha256": "f5677554efa7694072f289f7b9191a3ad95245a9d1551bc79098bc1906e5dff1"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorLocomotionClosureView.inc",
+          "bytes": 1366,
+          "sha256": "3528600ad46421f3c978e4175b3de5abb278ebe0a3f30abb37f7e951930b5e3c"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorLocomotionCommandClosure.inc",
+          "bytes": 1651,
+          "sha256": "67d19fe1b3bec867cfdb0053fe0d8e440c6b1736b014c6cbbcdb0b9e593f0d80"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorLocomotionFourInactive.inc",
+          "bytes": 1049,
+          "sha256": "460a44c43c0956608c595038ebe0f4e4ba2ae27683025f57b41b9428204d1924"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorLocomotionMutate.inc",
+          "bytes": 3438,
+          "sha256": "87052b162df4cc7e765051052ad135b8ab772fa7153c67a410f9ef0624506718"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorSpecializedSetCanStage.inc",
+          "bytes": 848,
+          "sha256": "ce0a407b640f30055d84908e2093139d6dee076e5fdfd105bec09e9019b99eb1"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorSpecializedSetCurrent.inc",
+          "bytes": 129,
+          "sha256": "56ae5c594e79cf94a458bf435502f1104ed95184f24386bb77abbfd74e7fd7ac"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorXAnimFinishSpecialized.inc",
+          "bytes": 1038,
+          "sha256": "a9718beeb6e7b339b5ace6cd793fe706de23b5694734b6d02c7a75b6aca74b0d"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_ActorXAnimStageSpecializedSet.inc",
+          "bytes": 574,
+          "sha256": "d56f0698c403eb82525d7ed02adb636d852406ed23606e54e8c1cfd47e520a53"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_layout.inc",
+          "bytes": 7411,
+          "sha256": "e6ebac99b1d6b5cfe675f0961a49ebc6cfd53f8342fd7059537333b1ea63ffd4"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_named.inc",
+          "bytes": 3695,
+          "sha256": "2057050865db225dd93c8388f1302d74df9ced3b6de3c865c4a92066041a49ea"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_names.inc",
+          "bytes": 3328,
+          "sha256": "0f14f7e844ddd2b60571859c4bd336610d0313886dc2ff31d521c752c0620556"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_profile_build.inc",
+          "bytes": 150,
+          "sha256": "7ca84c3772539c947e7f95bd3126bc280ed2bc96c2014382abdcbc74110b3557"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\setanim_xanim.inc",
+          "bytes": 18169,
+          "sha256": "740383c5c509743981363bc7574ed4dd466598f919b0ee2dd3e53c36d9cbf737"
+        }
+      ],
+      "actual_function_provenance": [
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "signature": "int G_Cod1ActorGenericPresent(",
+          "sha256": "8ffe52415fccb8a0b9005866efb617538c81f69c6298a8f59283707828da646c"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "signature": "static int ActorGenericNoChange(",
+          "sha256": "5fb325922460cb334d0f97b707516cd3a90d068b64c94e1df5f751caa857ae88"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "signature": "int G_Cod1ActorGenericFrame(",
+          "sha256": "78c42167c7fcdd049ad7068a391cbdb7a57dda1b9108eb1036c57bca1813a0c0"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "signature": "static int ActorLookScope(",
+          "sha256": "51d580f4f4e8cf2729ba6d2f8a7554ce0d39bb793cb24ee541df45432a474173"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "signature": "static int ActorLookFence(",
+          "sha256": "1704d2e84596bc303881a0d8034e84a166055b42bf3d13fdba93dc5e7d7465bb"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "signature": "static int ActorLookPreparePose(",
+          "sha256": "6cf7d14947e32c5f1bf590c6200d4131a528d57248e986b2caf8feae136874a5"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "signature": "static int ActorLookBegin(",
+          "sha256": "38fff522b38802e406ceee2ead145f413b9f402b0feeb615525c37d413bedd68"
+        }
+      ],
+      "fixture_main_reverse_exact": true,
+      "private_report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-plain-final\\report.json",
+        "bytes": 81549,
+        "sha256": "5c0552e9c9e3d748f8a3838b1501e91d5c3306b9587c042dfaf2e7aa7fadf571"
+      }
+    },
+    {
+      "mode": "asan",
+      "status": "PASS",
+      "output": "EYE_PHASE_RESULT cases=18 original_cache_cases=4 prior_selected_refused=1 current_selected_accepted=1 real_callback=1 unchanged_tree_clock=1",
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_phase_test.c",
+        "bytes": 6015,
+        "sha256": "84edc3085ea166eeae9f66f4fd2973e20304d9e6c41e00fe03df1d895c9b9c75"
+      },
+      "runner": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\run_actor_eye_phase_test.py",
+        "bytes": 5538,
+        "sha256": "d91fdbe7354da6f5a5cf0cf52cdd19a2e18a6cbac3fe9c3c92b310c1e65dd669"
+      },
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\eye-phase.exe",
+        "bytes": 646144,
+        "sha256": "1e3b1cd198563e6ff06a5db6cfce483a1a42895e973c72529037c3f956c340b2"
+      },
+      "original_GAME": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0080-original-api\\runtime\\gamex86.dll",
+        "bytes": 737280,
+        "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+      },
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+            "/DPHASE_EXPECT_ACCEPT=1",
+            "/fsanitize=address",
+            "/Zi",
+            "/nologo",
+            "/std:c11",
+            "/Od",
+            "/Ob2",
+            "/Oy-",
+            "/MT",
+            "/Gy",
+            "/fp:precise",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/DCOD1_GSC_TEST_WIP=1",
+            "/Isrc/game",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_phase_test.c",
+            "/sourceDependencies",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\dependencies.json",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\eye-phase.exe",
+            "/link",
+            "/OPT:REF",
+            "/STACK:8388608"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final",
+          "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final",
+          "exit_code": 0,
+          "wall_seconds": 3.1312275000382215,
+          "user_cpu_seconds": 1.96875,
+          "kernel_cpu_seconds": 0.515625,
+          "cpu_seconds": 2.484375,
+          "peak_working_set_bytes": 36560896,
+          "peak_pagefile_bytes": 34537472,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\eye-phase.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0080-original-api\\runtime\\gamex86.dll"
+          ],
+          "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-setanim-xn0y6o_j",
+          "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final",
+          "exit_code": 0,
+          "wall_seconds": 0.26240969996433705,
+          "user_cpu_seconds": 0.171875,
+          "kernel_cpu_seconds": 0.0625,
+          "cpu_seconds": 0.234375,
+          "peak_working_set_bytes": 37814272,
+          "peak_pagefile_bytes": 321810432,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\run.stderr.log"
+        }
+      ],
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/DPHASE_EXPECT_ACCEPT=1",
+        "/fsanitize=address",
+        "/Zi",
+        "/nologo",
+        "/std:c11",
+        "/Od",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_phase_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\dependencies.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\eye-phase.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "dependency_file": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\dependencies.json",
+        "bytes": 49508,
+        "sha256": "4ce5d2f6dea9e2800390693723bb482c8815d6e79c1111373e5377d29906f320"
+      },
+      "dependency_count": 415,
+      "generated": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\actor_eye_functions.inc",
+          "bytes": 6711,
+          "sha256": "f99d2aaa8f8b92ea874865d48b1c5b1f1d497541f54ddf26913e0b0b87d6b7a3"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\actor_eye_goals.inc",
+          "bytes": 2425,
+          "sha256": "ecedd16117eb2b20dd73240f07e0309dd98623a6a2572082bc754a193789a63d"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\actor_eye_layout.inc",
+          "bytes": 4663,
+          "sha256": "cfb52023f03d3c8c90eaae3d96be439692bf69ac027deb8bbf5b6064c5110c2c"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\actor_eye_world.inc",
+          "bytes": 2539,
+          "sha256": "4899bc435e689990ca9e2ee842182d7c225a04f33e96e41153079c4081c7f1ea"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\actor_float_core.inc",
+          "bytes": 6325,
+          "sha256": "7959c3aead9963dfabe61f7d20c42d3a746e95cbb29a190a2925d9a9447a783b"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\actor_float_layout.inc",
+          "bytes": 9622,
+          "sha256": "83c4a67acabb280c5a25859827cea70273f275f092e09adcd188302c15946389"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\actor_float_query.inc",
+          "bytes": 13779,
+          "sha256": "6954548ef532b69f9af84770b57cb1a15d06b3d427c0b9303e4bed0f98e73363"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\eye_phase_fixture.inc",
+          "bytes": 6982,
+          "sha256": "d2f337749f0cfd4496364c8c1b11dd16ca87d65fcbf8210048a877b3a8517416"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\eye_phase_owner.inc",
+          "bytes": 4783,
+          "sha256": "2d8703942338ad7fa71f1f5839e5a4c49eef5d4544e3798737e5b7272e0a38ca"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\phase_fixture.inc",
+          "bytes": 32996,
+          "sha256": "3768bd2f585702ecea74675417522efee031ff13b21b873beddb5fbd8fc62916"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\phase_look.inc",
+          "bytes": 2658,
+          "sha256": "4ea7ae0be5bc8c4d72c59d2c077b98054adc309fed8adaf79c6aa608130d8c20"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorDismountTrees.inc",
+          "bytes": 753,
+          "sha256": "abf8bbf51df0f0daa763d26a5de2d6635f2c66df7bbd5e8dbda1c7b103292524"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorGenericActiveAssets.inc",
+          "bytes": 2222,
+          "sha256": "19f3169ba16333696281aec5c9c8d38025da8d0fd2ab6c200bb2005c726e0715"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorGenericBinding.inc",
+          "bytes": 671,
+          "sha256": "cf2db7df6ba377f4044046e44ce4038124b2f49ee0d3240403490471db480fd1"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorGenericBuild.inc",
+          "bytes": 3446,
+          "sha256": "b7dff458666629532d7a8b4685fab91b1c4d69867541993cab21c6eab8ef88aa"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorGenericDt.inc",
+          "bytes": 546,
+          "sha256": "c1c07e605b9b9f3558b8558fc80e398af939b30667845e7807ecc333c6973999"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorGenericFresh.inc",
+          "bytes": 923,
+          "sha256": "5523c673fb66d77478a3cfef00a9d0037f69f9015abbb84a670f44ad959d9f0c"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorGenericInvoke.inc",
+          "bytes": 1809,
+          "sha256": "7bfd3aeee0d62f0d910a6264ea764a33d9f8cbca286f2d3a4e99a7598ab5fbc2"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorGenericMGMap.inc",
+          "bytes": 1151,
+          "sha256": "048e8e443726fedb163b94c9b95754b1da29b7487e5dab29d45087bed2115ac9"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorGenericMutate.inc",
+          "bytes": 2109,
+          "sha256": "51144affeb843e940919314dec26178242700906aff3f8b699a9d25dab442bed"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorGenericOrdinal.inc",
+          "bytes": 193,
+          "sha256": "064a20638208d11203cd9ab18e2237c096017a295f51fd26ddcd3edc9316334e"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorGenericPrivate.inc",
+          "bytes": 2759,
+          "sha256": "f8041e39559983dc790bfc1cab44a1321975e58d5175f1a4023106320ace8f6c"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorGenericReset.inc",
+          "bytes": 837,
+          "sha256": "bedf1da5f474ee90b97eab44391ba710b933ee39a9b0c63445a977ab44a2f0ae"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorGenericShuffleIndex.inc",
+          "bytes": 160,
+          "sha256": "cc21ae5892906fd3da2cd314b4840ba7b65c618f95956ec001fdc4bbd69cd02c"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorGenericTransaction.inc",
+          "bytes": 904,
+          "sha256": "f8947ea839aa86d6032fb2c9bb6b559e8fe305c97a645b35f85d5fd5db7ef18a"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorGenericTransactionCore.inc",
+          "bytes": 13940,
+          "sha256": "39382a2347874dac53206d07eb3b4160ca71d951ba992dd09993714b164374f2"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorIndependentIdleLook.inc",
+          "bytes": 2609,
+          "sha256": "60a7b0eb3cbc34b764bb9bb15a64208023d7d53a8029a3d0990d71aeef71c5fe"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorIndependentNamedKnob.inc",
+          "bytes": 1175,
+          "sha256": "c5c0cc1fb5ad4ff19054c57bf14b7efae02bf61da73f994cf9d642dab1d2c4a0"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorIndependentNamedSet.inc",
+          "bytes": 784,
+          "sha256": "8589e12704f300fb1241eba63e4d278275b18a7bdee05a079f256cdebe19b8ce"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorLocomotionClosure.inc",
+          "bytes": 171,
+          "sha256": "f5677554efa7694072f289f7b9191a3ad95245a9d1551bc79098bc1906e5dff1"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorLocomotionClosureView.inc",
+          "bytes": 1366,
+          "sha256": "3528600ad46421f3c978e4175b3de5abb278ebe0a3f30abb37f7e951930b5e3c"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorLocomotionCommandClosure.inc",
+          "bytes": 1651,
+          "sha256": "67d19fe1b3bec867cfdb0053fe0d8e440c6b1736b014c6cbbcdb0b9e593f0d80"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorLocomotionFourInactive.inc",
+          "bytes": 1049,
+          "sha256": "460a44c43c0956608c595038ebe0f4e4ba2ae27683025f57b41b9428204d1924"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorLocomotionMutate.inc",
+          "bytes": 3438,
+          "sha256": "87052b162df4cc7e765051052ad135b8ab772fa7153c67a410f9ef0624506718"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorSpecializedSetCanStage.inc",
+          "bytes": 848,
+          "sha256": "ce0a407b640f30055d84908e2093139d6dee076e5fdfd105bec09e9019b99eb1"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorSpecializedSetCurrent.inc",
+          "bytes": 129,
+          "sha256": "56ae5c594e79cf94a458bf435502f1104ed95184f24386bb77abbfd74e7fd7ac"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorXAnimFinishSpecialized.inc",
+          "bytes": 1038,
+          "sha256": "a9718beeb6e7b339b5ace6cd793fe706de23b5694734b6d02c7a75b6aca74b0d"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_ActorXAnimStageSpecializedSet.inc",
+          "bytes": 574,
+          "sha256": "d56f0698c403eb82525d7ed02adb636d852406ed23606e54e8c1cfd47e520a53"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_layout.inc",
+          "bytes": 7411,
+          "sha256": "e6ebac99b1d6b5cfe675f0961a49ebc6cfd53f8342fd7059537333b1ea63ffd4"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_named.inc",
+          "bytes": 3695,
+          "sha256": "2057050865db225dd93c8388f1302d74df9ced3b6de3c865c4a92066041a49ea"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_names.inc",
+          "bytes": 3328,
+          "sha256": "0f14f7e844ddd2b60571859c4bd336610d0313886dc2ff31d521c752c0620556"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_profile_build.inc",
+          "bytes": 150,
+          "sha256": "991439642f2087b1271e2bf5d832c4cc191aa23944030b28f225811c1ff2c0d6"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\setanim_xanim.inc",
+          "bytes": 18169,
+          "sha256": "740383c5c509743981363bc7574ed4dd466598f919b0ee2dd3e53c36d9cbf737"
+        }
+      ],
+      "actual_function_provenance": [
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "signature": "int G_Cod1ActorGenericPresent(",
+          "sha256": "8ffe52415fccb8a0b9005866efb617538c81f69c6298a8f59283707828da646c"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "signature": "static int ActorGenericNoChange(",
+          "sha256": "5fb325922460cb334d0f97b707516cd3a90d068b64c94e1df5f751caa857ae88"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+          "signature": "int G_Cod1ActorGenericFrame(",
+          "sha256": "78c42167c7fcdd049ad7068a391cbdb7a57dda1b9108eb1036c57bca1813a0c0"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "signature": "static int ActorLookScope(",
+          "sha256": "51d580f4f4e8cf2729ba6d2f8a7554ce0d39bb793cb24ee541df45432a474173"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "signature": "static int ActorLookFence(",
+          "sha256": "1704d2e84596bc303881a0d8034e84a166055b42bf3d13fdba93dc5e7d7465bb"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "signature": "static int ActorLookPreparePose(",
+          "sha256": "6cf7d14947e32c5f1bf590c6200d4131a528d57248e986b2caf8feae136874a5"
+        },
+        {
+          "source": "src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "signature": "static int ActorLookBegin(",
+          "sha256": "38fff522b38802e406ceee2ead145f413b9f402b0feeb615525c37d413bedd68"
+        }
+      ],
+      "fixture_main_reverse_exact": true,
+      "private_report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0094\\eye-phase-native-head-asan-final\\report.json",
+        "bytes": 81545,
+        "sha256": "4fec4581910f684c3542c9da748b060b428d07914422cd9e2009b7df76aeb79c"
+      }
+    }
+  ],
+  "whole_GAME_compile": "NOT_RERUN: production src unchanged; E0094 GAME and unchanged paired module receipts reused",
+  "active_GAME_sha256": "b0d905826462deeb0629789257f1ffee58293e1c58ece6f13ee02b8a68df8af4",
+  "game_runs": 0,
+  "full_training": false,
+  "performance_claim": false,
+  "commercial_payload_published": false,
+  "superseded_attempts": [
+    {
+      "label": "eye-phase-plain",
+      "reason": "Fixture nested main macro undef consumed outer rename; duplicate main compilation error. Generator now reversibly renames the included fixture entry point."
+    },
+    {
+      "label": "eye-phase-plain-final / eye-phase-asan-final",
+      "reason": "Earlier preparation-only receipts passed; superseded by final preparation plus native registered-handler contract runs."
+    },
+    {
+      "label": "eye-phase-native-plain-final",
+      "reason": "Native original head-name assertion exposed incorrect TAG_EYE assumption; actual literal is BIP01 HEAD. No production code change; fixture corrected to observed contract."
+    }
+  ],
+  "scope": "New source-derived preparation and original GAME cache characterization, not an optimization/new functional build/full game acceptance",
+  "created_utc": "2026-12-05T12:00:11.813059+00:00"
+}

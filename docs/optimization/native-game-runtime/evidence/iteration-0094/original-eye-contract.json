@@ -1,0 +1,130 @@
+{
+  "iteration": 94,
+  "experiment": "E0096",
+  "parent": "f9c740d5df3a5e2ba472000ee16c829a218f9b18",
+  "production_src_tree": "1783170e2969885e211c66f39498d31b60d8fc98",
+  "original_GAME": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0080-original-api\\runtime\\gamex86.dll",
+    "bytes": 737280,
+    "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+  },
+  "original_ENGINE_decoder_image_sha256": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "registered_geteye": {
+    "name_va": "0x2009098c",
+    "row": "0x2008a900",
+    "handler": "0x200324f0",
+    "row_stride": 8
+  },
+  "qualified_GAME_route": [
+    "0x200324f0 registered geteye; entity +0x10c sentient",
+    "0x200732f0 sentient eye; entity +0x108 actor",
+    "0x2004faa0 actor eye refresh; actor +0x1a4 game-time stamp",
+    "0x20045b40 world matrix via 0x20045a90"
+  ],
+  "actor_cache": {
+    "time_offset": "0x1a4",
+    "world_origin_offsets": [
+      "0x1a8",
+      "0x1ac",
+      "0x1b0"
+    ],
+    "forward_offsets": [
+      "0x1b4",
+      "0x1b8",
+      "0x1bc"
+    ],
+    "qualified_head_name": "BIP01 HEAD",
+    "name_VA": "0x2008e164",
+    "scope": "Actor positive head-bone branch; actual native registered GAME route, authored ENGINE cache/topology/matrix and VM publisher leaves",
+    "native_cases": 4,
+    "cases": [
+      "First host1000/actor eye stamp950 refreshes once and publishes cached actor XYZ",
+      "Same host1000 repeats cached XYZ despite changed authored ready-skeleton matrix",
+      "Host1050 refreshes, changes XYZ and publishes new actor cache",
+      "Repeat1050 does not query the head again"
+    ],
+    "duplicate_executables": "Same four unique native cases replayed in plain and ASan harness; not eight independent cases",
+    "unaccepted": [
+      "Player/no-actor branch",
+      "Missing-head warning/fallback branch and error publication",
+      "Other native writers invalidating actor eye stamp",
+      "Real ENGINE XAnim/pose sampling, controllers and clock-side effects",
+      "Full GAME frame/Proton/Training acceptance"
+    ]
+  },
+  "narrow_ENGINE_static_evidence": {
+    "dispatcher": "0x44a2f0; direct args[0] loaded at0x44a2f6, cmp0xd3, jmp [eax*4+0x44b310] at0x44a306",
+    "table": {
+      "table_base": "0x44b310",
+      "entries": {
+        "0x78": "0x44af89",
+        "0x79": "0x44af98",
+        "0x7a": "0x44afa7",
+        "0x7b": "0x44afbe",
+        "0x7c": "0x44afd4",
+        "0x7d": "0x44afed",
+        "0x7e": "0x44afff",
+        "0x7f": "0x44b015",
+        "0x80": "0x44b024",
+        "0x81": "0x44b037",
+        "0x82": "0x44b04d",
+        "0x83": "0x44b059",
+        "0x84": "0x44b068"
+      }
+    },
+    "sampling_route": "GAME45a90 invokes0x78(cache),0x7c(ancestor mask),0x7d(local sample), native controller and0x7e(model matrices); it does not explicitly dispatch animation step0x7a or reconciliation0x7b",
+    "wrapper_xrefs": {
+      "0x449bf0": [
+        "0x44af93"
+      ],
+      "0x449d20": [
+        "0x44afb1"
+      ],
+      "0x449d90": [
+        "0x44afde"
+      ],
+      "0x449dd0": [
+        "0x44aff3"
+      ],
+      "0x449e00": [
+        "0x44b006"
+      ],
+      "0x449e40": [
+        "0x44b054"
+      ]
+    },
+    "local_sample": "0x7d ->0x44afed ->0x449dd0 ->0x47cd80; at0x47ce62 captures existing DObj tree,0x47ce96 calls0x47bd40",
+    "limitation": "Bounded static wrapper/data-flow review, not execution or complete transitive no-write proof; controller can reenter GAME. Do not infer a general old-clock exemption."
+  },
+  "port_boundaries": {
+    "actual_functions": [
+      "ActorLookBegin",
+      "ActorLookScope",
+      "ActorLookFence",
+      "ActorLookPreparePose",
+      "G_Cod1ActorGenericPresent",
+      "G_Cod1ActorGenericFrame",
+      "ActorGenericNoChange"
+    ],
+    "authored_authorities": [
+      "Valid current callback with refusal/reuse/time/request/cancel injections",
+      "Map/resource authority flags",
+      "Installed selected scripted FaceFrame and original ATR/clip fixture resource closure"
+    ],
+    "cases_per_executable": 18,
+    "representations": [
+      0,
+      1
+    ],
+    "positive_control": "Selected current1000 owner passes real preparation with two valid callback invocations",
+    "new_refusal": "Selected scripted row950 queried at1000 passes real Look admission/fence, fails actual GenericFrame before its caller or mutation transaction",
+    "unchanged": "Generic header/nodes/notify and FaceFrame remain byte-identical; no phase/clock advance",
+    "unaccepted": "Actual VM/Session callback, actual initial ActorEyeSnapshots stage, complete downstream ScriptedSampleFull/Face Matrix resource query and original scheduling"
+  },
+  "decision": {
+    "accepted": "Component closes the valid-callback ambiguity; original head selection and bounded per-tick cache are qualified",
+    "rejected": "Assuming registered native geteye equals generic TAG_EYE getter; removing only preparation guard; lazy selected clock update; claiming complete original phase semantics",
+    "production_changed": false,
+    "next": "NCR-200B2: implement qualified actor-head/cache consumer together with explicit phase-owned real tree sampling; first close native eye-stamp invalidation/refresh scope and original sample/step separation using saved targeted paths, then bounded real-resource regression/changed GAME build/replay"
+  }
+}
