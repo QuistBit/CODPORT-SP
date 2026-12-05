@@ -37,7 +37,26 @@ static int ActorLookPreparePose(C1ALCall*c){C1GARecord*r;
  if(r->tick<c->now&&!G_Cod1ActorGenericFrame(&c->entity,c->now,ActorLookFence,c))return 0;
  return ActorLookFence(c)&&r->used&&r->tick==c->now;
 }
+/* A synchronous native getter can read the previously committed selected
+ * tree before its dedicated frame owner runs. Physical host time stays now;
+ * only this stack receipt certifies the distinct tree time and live owner. */
+static int ActorLookPrepareQuery(C1ALCall*c,C1ActorPoseRead*read){
+ if(!c||!read||!ActorLookScope(c))return 0;
+ if(!cod1Actors[c->lease.actorIndex].turretMount.mounted&&ActorFaceClockSelected(c->lease.actorIndex)&&cod1GenericActors[c->lease.actorIndex].tick<c->now){
+  cod1ActorLookOperation.readStage=read;cod1ActorLookOperation.readBytes=sizeof(*read);
+  if(!ActorPoseReadBegin(&c->entity,c->now,read))return 0;c->poseRead=read;return 1;
+ }
+ return ActorLookPreparePose(c);
+}
 static int ActorLookTagWorld(C1ALCall*c,const char*name,float origin[3],float angles[3]){
+ if(c->poseRead){
+  /* These are Look's private result temporaries. Use the same real matrix
+   * and native matrix-to-angles/range/FP kernel as the public World adapter,
+   * then revalidate callbacks before publishing either temporary. */
+  float matrix[16],a[3];
+  if(!ActorFaceTagMatrixRead(&c->entity,name,c->now,matrix,ActorLookFence,c,c->poseRead)||!C1AT14_MatrixAngles(matrix,a)||!ActorLookFence(c))return 0;
+  memcpy(origin,matrix+12,12);memcpy(angles,a,12);return 1;
+ }
  if(ActorScriptedClockSelected(c->lease.actorIndex))return G_Cod1ActorFaceTagWorld(&c->entity,name,c->now,origin,angles,ActorLookFence,c);
  return cod1Actors[c->lease.actorIndex].turretMount.mounted?
   G_Cod1TurretActorTagWorld(&c->entity,name,c->now,origin,angles,ActorLookFence,c):
@@ -103,7 +122,7 @@ static int ActorLookStateOnlyProposal(int(*mutate)(C1GARecord*,void*),void*user)
 #include "g_cod1_actor_aim_at_pos.inc"
 #include "g_cod1_actor_traverse_methods.inc"
 static int ActorLookInvokeCore(void*user,const GscActorLookRequest*input,GscActorLookReply*out,char*error,size_t cap,int(*current)(void*),void*ctx,int sourceOwned){
- C1ALCall c;C1ALMutation m;GscActorLookReply reply;cod1ActorNativeData_t native;gentity_t body;float origin[3],angles[3],matrix[16];int ok=0;(void)user;
+ C1ALCall c;C1ALMutation m;C1ActorPoseRead read;GscActorLookReply reply;cod1ActorNativeData_t native;gentity_t body;float origin[3],angles[3],matrix[16];int ok=0;(void)user;
  if(!input||!out||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap))return 0;
  memset(&m,0,sizeof(m));m.q=*input;memset(&reply,0,sizeof(reply));if(!m.q.runtime_identity||!m.q.catalog_identity||m.q.precision_bits!=53||m.q.rounding||m.q.method<1||m.q.method>GSC_ACTOR_NEGOTIATION_END)return 0;
  if(!ActorLookBegin(&c,&m.q.entity,m.q.now_ms,input,sizeof(*input),&m.q,current,ctx))return 0;
@@ -123,12 +142,12 @@ static int ActorLookInvokeCore(void*user,const GscActorLookRequest*input,GscActo
  }else if(m.q.method==GSC_ACTOR_LOOK_TAG_ORIGIN){
   if(!memchr(m.q.tag,0,sizeof(m.q.tag))||!m.q.tag[0])goto done;
   native=cod1Actors[c.lease.actorIndex].nativeData;body=g_entities[c.entity.slot];
-  if(!ActorLookPreparePose(&c)||!ActorLookTagMatrix(&c,m.q.tag,matrix)||!ActorLookFence(&c)||
+  if(!ActorLookPrepareQuery(&c,&read)||!ActorLookTagMatrix(&c,m.q.tag,matrix)||!ActorLookFence(&c)||
      memcmp(&body,g_entities+c.entity.slot,sizeof(body))||memcmp(&native,&cod1Actors[c.lease.actorIndex].nativeData,sizeof(native)))goto done;
   reply.kind=GSC_ACTOR_LOOK_RESULT_VECTOR;memcpy(reply.vector_bits,matrix+12,12);ok=1;
  }else if(m.q.method==GSC_ACTOR_LOOK_TAG_ANGLES){
   if(!memchr(m.q.tag,0,sizeof(m.q.tag))||!m.q.tag[0])goto done;native=cod1Actors[c.lease.actorIndex].nativeData;body=g_entities[c.entity.slot];
-  if(!ActorLookPreparePose(&c)||!ActorLookTagWorld(&c,m.q.tag,origin,angles)||!ActorLookFence(&c)||memcmp(&body,&g_entities[c.entity.slot],sizeof(body))||memcmp(&native,&cod1Actors[c.lease.actorIndex].nativeData,sizeof(native)))goto done;
+  if(!ActorLookPrepareQuery(&c,&read)||!ActorLookTagWorld(&c,m.q.tag,origin,angles)||!ActorLookFence(&c)||memcmp(&body,&g_entities[c.entity.slot],sizeof(body))||memcmp(&native,&cod1Actors[c.lease.actorIndex].nativeData,sizeof(native)))goto done;
   reply.kind=GSC_ACTOR_LOOK_RESULT_VECTOR;memcpy(reply.vector_bits,angles,12);ok=1;
  }else if(m.q.method==GSC_ACTOR_LOOK_CAN_SEE){
   /* Original676B0 returns a visibility fraction via6A680/6A2B0. An arbitrary
@@ -150,7 +169,7 @@ static int ActorLookInvokeCore(void*user,const GscActorLookRequest*input,GscActo
   reply.kind=GSC_ACTOR_LOOK_RESULT_VOID;ok=1;
  }
 done:if(ok&&(!(sourceOwned?(ActorLookScope(&c)&&ActorControllerLookSourcePure()):ActorLookFence(&c))||!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap)))ok=0;
- if(ok)*out=reply;cod1ActorLookOperation.busy=0;return ok;
+ if(ok)*out=reply;cod1ActorLookOperation.readStage=NULL;cod1ActorLookOperation.readBytes=0;cod1ActorLookOperation.busy=0;return ok;
 }
 static int ActorLookInvoke(void*user,const GscActorLookRequest*input,GscActorLookReply*out,char*error,size_t cap,int(*current)(void*),void*ctx){
  GscActorLookRequest q;int owned,ok;
@@ -215,10 +234,7 @@ static int ActorEyeInvoke(void*unused,const GscSpatialNativeRequest*input,GscSpa
  hit=cache->valid&&cache->tick==c.now&&!memcmp(&cache->lease,&c.lease,sizeof(c.lease));
  if(hit)memcpy(reply.vector,cache->origin,12);
  else{
-  if(!cod1Actors[c.lease.actorIndex].turretMount.mounted&&ActorFaceClockSelected(c.lease.actorIndex)&&cod1GenericActors[c.lease.actorIndex].tick<c.now){
-   cod1ActorLookOperation.readStage=&read;cod1ActorLookOperation.readBytes=sizeof(read);
-   if(!ActorPoseReadBegin(&c.entity,c.now,&read))goto done;c.poseRead=&read;
-  }else if(!ActorLookPreparePose(&c))goto done;
+  if(!ActorLookPrepareQuery(&c,&read))goto done;
   if(!ActorLookTagMatrix(&c,"BIP01 HEAD",matrix)||!ActorEyeMatrixOrigin(matrix,reply.vector))goto done;
  }
  if(!ActorLookFence(&c)||!ActorEyeSnapshots(&c,s))goto done;

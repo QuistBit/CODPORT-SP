@@ -72,7 +72,7 @@ def build_command(directory, timing=False):
                       "C1ALCall *c", "c", "scopeChecks")
     bodies += observed(function(look, "static int ActorLookFence("), "ActorLookFence",
                        "void *context", "context", "fences", "F")
-    for name in ("ActorLookPreparePose", "ActorLookTagWorld", "ActorLookTagMatrix",
+    for name in ("ActorLookPreparePose", "ActorLookPrepareQuery", "ActorLookTagWorld", "ActorLookTagMatrix",
                  "ActorLookBegin", "ActorEyeSnapshots", "ActorEyeInvoke"):
         if name == "ActorEyeInvoke" and "static int ActorEyeMatrixOrigin(" in look:
             bodies += function(look, "static int ActorEyeMatrixOrigin(")
