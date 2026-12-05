@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 105,
+  "last_completed_development_iteration": 106,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 41,
+    "completed_iterations_since_anchor": 42,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0071 full Training/input unchanged. E0107 is addressed legacy startup compatibility, no full attempt/pass/reset; independent-map acceptance deferred by internal constructor/pose/frame prerequisites.",
+      "reason": "E0071 full Training/input blocker unchanged. E0108 is an isolated model ownership patch with actual-owner components; no eligible new game route/full attempt/pass/reset. B1C awaits constructor/pose/frame.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 105
+      "last_checked_iteration": 106
     }
   },
   "last_full_training_attempt": {
@@ -435,24 +435,29 @@
       }
     ],
     "last_research_result": {
-      "id": "E0107-legacy-compatibility-route-qualification",
-      "iteration": 105,
-      "source_parent": "5b2455c2ded05be346427d4ebb46e99024ec8094",
+      "id": "E0108-model-final-owner-fence",
+      "iteration": 106,
+      "source_parent": "c2c771a8fc19f216f08bf59054ce8418545bf713",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "proposal_src_tree": "d8d4e651304a3b86b9d1bc6967b3d4c854a54485",
-      "status": "ACCEPTED_BOUNDED_LEGACY_ONLY",
+      "proposal_src_tree": "52f880233a54000544c9f153b5a842f2ea3d30c5",
+      "status": "ACCEPTED_BOUNDED_MODEL_FINAL_OWNER_FENCE_NOT_APPLIED",
       "production_changed": false,
-      "proposal_changed": false,
+      "proposal_changed": true,
       "integration_change_added": false,
-      "GAME_compile": "REUSED_UNCHANGED_E0106",
-      "component_tests": "REUSED_UNCHANGED_122",
-      "game_runs": 1,
-      "legacy_completed_native_frames": 15,
-      "map_owner_runtime_observed": null,
-      "independent_map_accepted": false,
+      "control_reproduction_cases": 1,
+      "new_cases_per_configuration": 35,
+      "lifecycle_regression_cases_per_configuration": 195,
+      "configurations": [
+        "plain",
+        "MSVC-x86-ASan"
+      ],
+      "total_candidate_cases": 460,
+      "GAME_compile": "ISOLATED_PROPOSAL_PASS",
+      "proposal_GAME_sha256": "6ad549a8fe5529ffa2a6fe6e77a6e0e1669a1ad9d8b0d8aec1f03f68753e12a3",
+      "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0105/README.md"
+      "evidence": "evidence/iteration-0106/README.md"
     },
     "last_component_result": {
       "id": "E0094-look-parameter-phase",
@@ -515,24 +520,29 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0107-legacy-compatibility-route-qualification",
-      "iteration": 105,
-      "source_parent": "5b2455c2ded05be346427d4ebb46e99024ec8094",
+      "id": "E0108-model-final-owner-fence",
+      "iteration": 106,
+      "source_parent": "c2c771a8fc19f216f08bf59054ce8418545bf713",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "proposal_src_tree": "d8d4e651304a3b86b9d1bc6967b3d4c854a54485",
-      "status": "ACCEPTED_BOUNDED_LEGACY_ONLY",
+      "proposal_src_tree": "52f880233a54000544c9f153b5a842f2ea3d30c5",
+      "status": "ACCEPTED_BOUNDED_MODEL_FINAL_OWNER_FENCE_NOT_APPLIED",
       "production_changed": false,
-      "proposal_changed": false,
+      "proposal_changed": true,
       "integration_change_added": false,
-      "GAME_compile": "REUSED_UNCHANGED_E0106",
-      "component_tests": "REUSED_UNCHANGED_122",
-      "game_runs": 1,
-      "legacy_completed_native_frames": 15,
-      "map_owner_runtime_observed": null,
-      "independent_map_accepted": false,
+      "control_reproduction_cases": 1,
+      "new_cases_per_configuration": 35,
+      "lifecycle_regression_cases_per_configuration": 195,
+      "configurations": [
+        "plain",
+        "MSVC-x86-ASan"
+      ],
+      "total_candidate_cases": 460,
+      "GAME_compile": "ISOLATED_PROPOSAL_PASS",
+      "proposal_GAME_sha256": "6ad549a8fe5529ffa2a6fe6e77a6e0e1669a1ad9d8b0d8aec1f03f68753e12a3",
+      "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0105/README.md"
+      "evidence": "evidence/iteration-0106/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -831,28 +841,28 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B4T2B2B2B2",
+    "id": "NGR-0117B4T2B2B2B2R",
     "status": "IN_PROGRESS",
-    "mechanism": "Migrate factory row/Prepare/precache owner onto the real shared map journal, retaining strict callback/lifetime fences and prerequisite phase bounds",
+    "parent": "NGR-0117B4T2B2B2B2",
+    "mechanism": "Capture actual shared journal owner in factory rows/Prepare/precache and fence after final owner callback",
     "dependencies": [
-      "E0106 current12file NOT_APPLIED proposal, real bound journal/map admission/VM-HOST window",
-      "Existing original31150/233D0 constructor and native prepare/finish/ticket/resource contracts; E0093resolver13 and replacement/reset DObj proofs",
-      "E0107 source/profile qualification: ordinary Training legacy route is compatible but cannot accept independent owner; unchanged independent frontier86 still awaits qualified constructor/current pose/frame"
+      "Current E0108 twelve-file NOT_APPLIED proposal, source 52f880233a54000544c9f153b5a842f2ea3d30c5",
+      "E0108 source-qualified existing factory VM caller follows actual map Begin/adoption and EnterVm; initial RUNNING busy1 logical0, late existing-resource only",
+      "E0108 final model-current fence is complete and must be retained; original prepare/finish/ticket and negative ENGINE build ownership contracts unchanged"
     ],
     "acceptance": [
-      "Continue current-source12fileproposal preserving all activeC4 phase/cache fixes; shared ABI and constructor selector stay off",
-      "Capture actual journal owner kind/binding serial/CI epoch/incarnation and current map/Session identity in row/operation, without manufacturing complete bits",
-      "Before implementation qualify the actual applicable map/Session/frame phase; if constructor is required before current journal adoption, implement a real separate early owner from actual map certificates rather than forcing ready/legacy flags",
-      "Replace remaining legacy initial flag use in Prepare/precache with qualified common initialization permission, preserve late existing-resource behavior and copied request/current callback semantics",
-      "New map CurrentClock invokes callback-capable owner checks. Keep Body as a pure checked predicate; put real owner callbacks before final row/entity/allocation/serial/phase checks in ThreadCurrent/ModelCurrent/PrepareCurrent. Recheck after the final callback, never keep stale row acceptance",
-      "Preserve registered-before-model/partial-prepare/VM cancellation ticket, keyed deletion/reused slot, DObj replacement/reset/link/cleanup and negative ENGINE Build no-ticket semantics",
-      "Use existing real producer/map owner and model/constructor components for changed dependencies; no fake successful Current/pose, no repeated original13/math/game/menu/RDP without new grounds"
+      "Continue iteration0106 proposal/current patch, not stale iteration0104 or original E0093 source",
+      "Add actual item owner_kind/owner_serial plus existing CI epoch/incarnation/map/Session to rows/operations, preserving actual shared producer/completion; no fake ready/complete bits",
+      "Keep Body/Direct callback-free; actual ItemCurrent/ItemTime callbacks precede final copied row/entity/allocation/serial/phase checks in ThreadCurrent/PrepareCurrent/frame fences",
+      "Replace remaining Prepare/precache legacy initialization flag with qualified common initialization permission; late constructor may only reuse previously completed resources and must not reopen startup",
+      "Preserve copied intent/current callback, allocation-before-weapon-check, partial Prepare VM cancellation ticket, keyed deletion/reused slot and DObj replacement/reset/link/cleanup; negative ENGINE Build has no cancellation ticket unless status OK",
+      "Use actual map journal/producer and existing constructor/model component domains, compile changed GAME; selector/common ABI remain off until genuine current tags/pose/firstthink/independent frame"
     ],
-    "evidence": "evidence/iteration-0105/README.md",
-    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0104/proposed-registration-owner.patch",
-    "proposal_src_tree": "d8d4e651304a3b86b9d1bc6967b3d4c854a54485",
+    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0106/proposed-registration-owner.patch",
+    "proposal_src_tree": "52f880233a54000544c9f153b5a842f2ea3d30c5",
+    "evidence": "evidence/iteration-0106/README.md",
     "not_external_blocker": true,
-    "then": "Genuine current tags/pose/firstthink/independent frame, qualified selector; revisit B1C with an actually exercising independent bootstrap, then integration/full campaign acceptance"
+    "then": "Qualified current tags/pose/firstthink/independent frame, eligible real B1C acceptance; no unchanged legacy replay"
   },
   "current_test_build": {
     "source_commit": "d166e0942c90b7d4c272b2bedde61b275604d037",

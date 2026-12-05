@@ -1,0 +1,140 @@
+{
+  "source_parent": "c2c771a8fc19f216f08bf59054ce8418545bf713",
+  "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
+  "proposal_src_tree": "52f880233a54000544c9f153b5a842f2ea3d30c5",
+  "delta_from_E0106": [
+    "src/game/gsc_host/g_cod1_map_items.inc",
+    "src/game/gsc_host/g_cod1_turret_factory_model.inc"
+  ],
+  "unchanged_factory_prepare_precache_and_body": true,
+  "unchanged_source_count": 1857,
+  "patch_reconstructs_all_12_normalized_sources": true,
+  "original_model_phase_tail_identical_after_view_pointer_substitution": true,
+  "callback_free_snapshot_closure": [
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0106\\proposal\\src\\game\\cod1_gsc\\gsc_session.c",
+        "bytes": 215303,
+        "sha256": "6c1dc00a3d56d7e29e490c9080d67f69d09dcd9ad31ce95ea5b405584c48fd16"
+      },
+      "function": "gsc_session_snapshot",
+      "body_sha256": "7e9cac8898f43264a1153e4920166fe15c05acf8ea9e1ef4b0a9f83bf84f81de"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0106\\proposal\\src\\game\\cod1_gsc\\gsc_session.c",
+        "bytes": 215303,
+        "sha256": "6c1dc00a3d56d7e29e490c9080d67f69d09dcd9ad31ce95ea5b405584c48fd16"
+      },
+      "function": "gsc_session_clock_r50",
+      "body_sha256": "45624433ac533ab9a3ea80b91935570641e8c6a8fa35bdc278fe4c27dcc1ba32"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0106\\proposal\\src\\game\\cod1_gsc\\gsc_fixture.c",
+        "bytes": 509116,
+        "sha256": "8c8313b38583171efc32520f58dfbadd77c8f0925a02924cc3d2b23405791798"
+      },
+      "function": "gsc_active_threads",
+      "body_sha256": "0aa76f614ad6864d2eece497afb9f030eabcd669a67c2e04a47d380f165ed7a5"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0106\\proposal\\src\\game\\cod1_gsc\\gsc_vm_lifetime.inc",
+        "bytes": 4897,
+        "sha256": "994adb8aad05bc9722ecc59edda3a412fb03ee7de983392d60b9319939148867"
+      },
+      "function": "task_at",
+      "body_sha256": "f5514607f6a955f4a118b121619e826e6bbde64b105895c1fba8c37727be0aee"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0106\\proposal\\src\\game\\cod1_gsc\\gsc_vm_native_bridge.inc",
+        "bytes": 11832,
+        "sha256": "e559ca3332193b9f9e97a5d881fa72629944ad87219d47c48420bb456ccf3b22"
+      },
+      "function": "gsc_runtime_native_stats",
+      "body_sha256": "cf3c60bd16bdfaac7ee1a78aa925e746d1a47cfc53b1decec0da59374b6b18e7"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0106\\proposal\\src\\game\\cod1_gsc\\gsc_vm_fog_bridge.inc",
+        "bytes": 5611,
+        "sha256": "65ed07ee150949aa96630cc23719d319a85dd450a45a53f559d7d8afc5e08b23"
+      },
+      "function": "gsc_runtime_fog_native_stats",
+      "body_sha256": "fb90f70b84a74905ba583b613f7f1d82503574a4afc43918e5a1344461cb53a9"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0106\\proposal\\src\\game\\gsc_host\\g_cod1_entity_host.c",
+        "bytes": 72015,
+        "sha256": "6f46a40aa7ffaee6bb65d791d05e47296141200704ad75be2e03f5deecf24e03"
+      },
+      "function": "G_Cod1EntitySameAllocation",
+      "body_sha256": "f701195197df03e1ac2a4a1fed146396bd1bf79011d3b5d97de56733ff969ef3"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0106\\proposal\\src\\game\\gsc_host\\g_cod1_entity_host.c",
+        "bytes": 72015,
+        "sha256": "6f46a40aa7ffaee6bb65d791d05e47296141200704ad75be2e03f5deecf24e03"
+      },
+      "function": "G_Cod1EntityMapEpoch",
+      "body_sha256": "6aa75a9baab95e5dea8dbb2968aaf248ddb51c0b844944d5054875a680b640ee"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0106\\proposal\\src\\game\\bg_cod1_weapondef.h",
+        "bytes": 11118,
+        "sha256": "f1d40da4477d84a273d4f20a29b502a52546632b68988ec557f182972eb0bed9"
+      },
+      "function": "CW_Get",
+      "body_sha256": "29729467f8c75d0a096eaa3b0b717caa245edd5d6c9d1296b7ba6655eba7ab0c"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0106\\proposal\\src\\game\\bg_cod1_weapondef.h",
+        "bytes": 11118,
+        "sha256": "f1d40da4477d84a273d4f20a29b502a52546632b68988ec557f182972eb0bed9"
+      },
+      "function": "CW_RegistryRevision",
+      "body_sha256": "f85f11ede7ffc8e802e627b75f77a4a2461b1117541e472a1aa56ec2a5765778"
+    }
+  ],
+  "phase_qualification": {
+    "kind": "Pinned source call graph, not runtime owner trace or supported independent factory selector",
+    "sources": [
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0106\\proposal\\src\\game\\gsc_host\\g_cod1_gsc_test.c",
+        "bytes": 191495,
+        "sha256": "8a2948422546402afcac7843d88ed605e4b36933e7541b3a788c8cbd7207f6d0"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0106\\proposal\\src\\game\\cod1_gsc\\gsc_session.c",
+        "bytes": 215303,
+        "sha256": "6c1dc00a3d56d7e29e490c9080d67f69d09dcd9ad31ce95ea5b405584c48fd16"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0106\\proposal\\src\\game\\cod1_gsc\\gsc_session_turret_spawn.inc",
+        "bytes": 3251,
+        "sha256": "7cf40821bc85cdd18f735f4a216370d3c840c2910125f80e9b478707c96308b6"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0106\\proposal\\src\\game\\cod1_gsc\\gsc_vm_turret_spawn.inc",
+        "bytes": 4539,
+        "sha256": "3fddf4f3ce33f9f9feb068cfb1a4453c9163e7f5684e174f1d6a55b378b465b9"
+      }
+    ],
+    "chain": [
+      "Existing factory selection stores host and does not invoke Prepare",
+      "Actual GscTestStartPrepared calls map Begin/adoption before startup token/model Begin; prepared grenade execution is item lifecycle, not turret factory",
+      "Actual EnterVm precedes gsc_session_start; Session publishes origin/last/logical0 and RUNNING before configured VM entry",
+      "VM spawnTurret invokes Session prepare wrapper; session_player_current requires busy RUNNING, then actual GAME Prepare",
+      "Initial synchronous factory caller is therefore inside already-adopted VM item/model windows. Later VM calls need existing completed resources; they do not reopen initialization. No early constructor owner required for this existing caller.",
+      "Independent declaration bootstrap still does not select a qualified native factory; no enabling, guessed selector or full independent acceptance."
+    ]
+  },
+  "fix": "ModelRegistrationRead and actual ItemCurrent callbacks precede final snapshot phase, full model-scope identity/selected/legacy flag, row/entity/scene comparisons and pure OperationBody. Snapshot closure has no callback.",
+  "untouched": "Original GSC, tick50ms/20Hz, active sourceC4, constructor selector, shared version2 ABI proposal, original math/weapon witnesses"
+}

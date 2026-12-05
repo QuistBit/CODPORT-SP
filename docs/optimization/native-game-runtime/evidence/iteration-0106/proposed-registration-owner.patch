@@ -1,0 +1,799 @@
+diff --git a/src/game/cod1_dobj.h b/src/game/cod1_dobj.h
+--- a/src/game/cod1_dobj.h
++++ b/src/game/cod1_dobj.h
+@@ -8,6 +8,12 @@
+ #include "../qcommon/cod1_model_metadata.h"
+ 
+ #define COD1_DOBJ_VERSION 1u
++/* Proposal: DObj of a GAME-authenticated native factory allocation with no
++ * currently published topology (initially or after an owned reset).
++ * Same record layout/return version and syscall; old ENGINE refuses version2.
++ * No Actor/spatial grant, replacement, hidden-hull switch or current pose.
++ * GAME must fence its private allocation/row before and after the trap. */
++#define COD1_DOBJ_FACTORY_BUILD_VERSION 2u
+ #define COD1_DOBJ_MODELS_MAX 8u
+ #define COD1_DOBJ_NAME_MAX 128u
+ 
+diff --git a/src/game/g_cod1_entity_host.h b/src/game/g_cod1_entity_host.h
+--- a/src/game/g_cod1_entity_host.h
++++ b/src/game/g_cod1_entity_host.h
+@@ -233,6 +233,9 @@
+ /* Shared bounded model registration implemented with the BSP spawn path.
+  * stablePath refers to a map-scoped cache entry, never a transient buffer. */
+ int G_Cod1ScriptModelResolve( const char *path, const char **stablePath );
++/* Read-only native model-table lookup: -1 invalid/retired, 0 absent, >0 slot.
++ * Case-insensitive within the supported ASCII xmodel path domain. */
++int G_Cod1ScriptModelFind( const char *path, const char **stablePath );
+ #else
+ #define G_Cod1EntityMapBegin() ((void)0)
+ #define G_Cod1EntityMapReady() ((void)0)
+diff --git a/src/game/g_cod1_mapspawn.h b/src/game/g_cod1_mapspawn.h
+--- a/src/game/g_cod1_mapspawn.h
++++ b/src/game/g_cod1_mapspawn.h
+@@ -180,6 +180,35 @@
+     return 0;
+ }
+ 
++/* Original44600 searches slots1..255 case-insensitively and stops at the
++ * first gap. Finding a registered name never opens the registration phase.
++ * A canonical map-owned name keeps native aliases from duplicating resources.
++ * No configstring write or resource allocation is permitted in this lookup. */
++int G_Cod1ScriptModelFind(const char *name,const char **stablePath) {
++    char copy[MAX_QPATH],registered[MAX_STRING_CHARS];size_t n,j;
++    unsigned int epoch=g_cod1ScriptModelCacheEpoch;int i;
++    if(!stablePath)return -1;*stablePath=NULL;
++    if(!name||g_cod1ScriptModelCacheRetired)return -1;
++    for(n=0;n<MAX_QPATH&&name[n];n++){}
++    if(!n||n==MAX_QPATH||Q_stricmpn(name,"xmodel/",7)||!name[7]||
++       name[7]=='/'||strstr(name,"..")||strchr(name,92)||strchr(name,':'))return -1;
++    for(j=0;j<n;j++)if((unsigned char)name[j]<33||(unsigned char)name[j]>126||name[j]=='"')return -1;
++    memcpy(copy,name,n+1);
++    for(i=1;i<MAX_MODELS&&i<256;i++) {
++        memset(registered,0,sizeof(registered));
++        trap_GetConfigstring(CS_MODELS+i,registered,sizeof(registered));
++        if(g_cod1ScriptModelCacheRetired||epoch!=g_cod1ScriptModelCacheEpoch||
++           !memchr(registered,0,sizeof(registered)))return -1;
++        if(!registered[0])return 0;
++        if(!Q_stricmpn(registered,copy,MAX_QPATH)) {
++            n=strlen(registered);if(n>=MAX_QPATH)return -1;
++            memcpy(g_cod1ScriptModelPaths[i],registered,n+1);
++            *stablePath=g_cod1ScriptModelPaths[i];return i;
++        }
++    }
++    return 0;
++}
++
+ /* Keep the spawn-time empty/unassigned behavior and counters. The runtime
+  * host owns entity validation and commits the returned stable path itself. */
+ static int G_Cod1ScriptModelIndex( const char *name ) {
+diff --git a/src/game/gsc_host/g_cod1_gsc_test.c b/src/game/gsc_host/g_cod1_gsc_test.c
+--- a/src/game/gsc_host/g_cod1_gsc_test.c
++++ b/src/game/gsc_host/g_cod1_gsc_test.c
+@@ -1003,6 +1003,9 @@
+     uint64_t generation,sessionId;
+ } gscFrameCursor;
+ static void GscTestDrop( void ) {
++#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
++    GscItemMapBindingCancel();GscModelRegistrationCancel();
++#endif
+     C1TQ_Clear(&gscTriggerQueue);
+     memset(&gscFrameCursor,0,sizeof(gscFrameCursor));
+     GscMapPoseReset();GscMapLengthReset();GscBulletTraceReset();GscMapDeveloperReset();
+@@ -2023,7 +2026,7 @@
+     GscTestStartPrepared(levelTime);
+ }
+ static void GscTestStartPrepared(int levelTime){
+-    char error[GSC_SESSION_ERROR_CAP]={0};int started;
++    char error[GSC_SESSION_ERROR_CAP]={0};int started;uint64_t itemStartupOwner=0;
+     cod1LoadProfile_t startupProfile;
+     char profileMap[MAX_QPATH];
+ 
+@@ -2086,14 +2089,20 @@
+     {cod1LocalizedStartup_t scope;int scoped=gscTestClientStartup.phase==2,ended=1;uint64_t serial=gscTestClientStartup.serial;
+     if(scoped&&!GscTestClientStartupBegin(&scope)){G_Printf("[GSC R104] connected startup scope refused\n");GscTestDrop();GscTestLeave();return;}
+     Cod1LoadProfileMark( &startupProfile, "scene_setup" );
+-    started = GscMapItemBegin(error,sizeof(error)) && GscTestGraphExecuteItems(error,sizeof(error));
++    started = GscMapItemBegin(error,sizeof(error)) && GscItemMapStartupToken(&itemStartupOwner) && GscModelRegistrationBegin() && GscTestGraphExecuteItems(error,sizeof(error));
+     Cod1LoadProfileMark( &startupProfile, "prepared_items" );
+     if ( started ) {
+-        started = gsc_session_start(gscTestSession, gscTestId, (int64_t)levelTime, error, sizeof(error));
++        if(!GscItemMapStartupEnterVm(itemStartupOwner)){GscTestError(error,sizeof(error),"item VM startup owner refused");started=0;}
++        else started = gsc_session_start(gscTestSession, gscTestId, (int64_t)levelTime, error, sizeof(error));
+         Cod1LoadProfileMark( &startupProfile, "session_start" );
+     }
+-    if(started && gscTestCarbine.selected)
++    {int registrationEnded=GscModelRegistrationEnd();if(!registrationEnded)started=0;}
++    if(started&&!GscItemMapStartupHost(itemStartupOwner)){GscTestError(error,sizeof(error),"item host startup owner refused");started=0;}
++    if(started&&gscTestItem.owner_kind==C1_ITEM_OWNER_MAP)
+         started=GscTestRegisterPlacedWeapons(error,sizeof(error));
++    else if(started && gscTestCarbine.selected)
++        started=GscTestRegisterPlacedWeapons(error,sizeof(error));
++    {int itemsClosed=GscItemMapStartupClose(itemStartupOwner,started);if(!itemsClosed){if(started)GscTestError(error,sizeof(error),"item startup close lost its owner");started=0;}}
+     if(scoped){scope.operation=COD1_LOCALIZED_STARTUP_END;ended=trap_Cod1LocalizedStartup(&scope);
+       if(ended&&started&&gscTestClientStartup.serial==serial&&gscTestClientStartup.phase==2&&!gscTestClientStartup.cancelled)gscTestClientStartup.phase=3;else started=0;
+       if(!ended)GscTestError(error,sizeof(error),"localized startup scope lost its owner");}
+diff --git a/src/game/gsc_host/g_cod1_item_precache_host.inc b/src/game/gsc_host/g_cod1_item_precache_host.inc
+--- a/src/game/gsc_host/g_cod1_item_precache_host.inc
++++ b/src/game/gsc_host/g_cod1_item_precache_host.inc
+@@ -7,6 +7,7 @@
+ typedef struct {
+     GscSession *session;
+     uint64_t id,map_epoch,epoch,incarnation,operation_id;
++    uint64_t owner_serial;int owner_kind;
+     uint32_t module_id,fingerprint,registry_revision;
+     int owned,marker_ready,failed,mode,module_ready;
+     unsigned char registered[COD1_ITEM_COUNT],complete[COD1_ITEM_COUNT];
+@@ -14,6 +15,7 @@
+ } GscTestItemScene;
+ static GscTestItemScene gscTestItem;
+ static int gscTestItemBusy,gscTestItemInitialization;
++#include "g_cod1_item_registration_owner.inc"
+ /* A caller with an immediately proved CAR receipt can reuse its descriptor
+  * fingerprint. Other callers retain the original independent full hash. */
+ static int GscTestItemIdentityChecked(const GscTestItemScene *lease,int validated,uint32_t fingerprint) {
+@@ -26,20 +28,28 @@
+         lease->map_epoch && lease->map_epoch==gscTestItem.map_epoch && lease->map_epoch==G_Cod1EntityMapEpoch() &&
+         lease->session && lease->session==gscTestItem.session && lease->session==gscTestSession &&
+         lease->id && lease->id==gscTestItem.id && lease->id==gscTestId &&
+-        lease->fingerprint==gscTestItem.fingerprint && lease->fingerprint==(validated?fingerprint:CI_Fingerprint());
++        lease->fingerprint==gscTestItem.fingerprint && lease->fingerprint==(validated?fingerprint:CI_Fingerprint()) && GscItemRegistrationOwnerIdentity(lease);
+ }
+ static int GscTestItemIdentity(const GscTestItemScene *lease) {
+     return GscTestItemIdentityChecked(lease,0,0);
+ }
+ static int GscTestItemCurrentClockChecked(const GscTestItemScene *lease,int validated,uint32_t fingerprint,GscSessionClockR50 *out) {
+     GscSessionClockR50 clock;
+-    if(!(GscTestItemIdentityChecked(lease,validated,fingerprint) && !gscTestItem.failed && (lease->mode==28 || (lease->mode==29 || (lease->mode==30 || (lease->mode==31 || (lease->mode==32 || (lease->mode==33 || (lease->mode==34 || lease->mode==35 || lease->mode==36 || lease->mode==37 || lease->mode==38 || lease->mode==39 || (lease->mode==40||(lease->mode==41||(lease->mode==42||lease->mode==43)))))))))) &&
+-        gscTestEntityMode==lease->mode && !gscTestCompleted && !gscTestStopRequested &&
+-        !level.restarted && G_Cod1MapEntities() && g_gametype.integer==GT_SINGLE_PLAYER))return 0;
++    if(!GscTestItemIdentityChecked(lease,validated,fingerprint)||gscTestItem.failed||gscTestCompleted||gscTestStopRequested||
++       level.restarted||!G_Cod1MapEntities()||g_gametype.integer!=GT_SINGLE_PLAYER)return 0;
++    if(lease->owner_kind==C1_ITEM_OWNER_LEGACY){if(!(lease->mode==28 || (lease->mode==29 || (lease->mode==30 || (lease->mode==31 || (lease->mode==32 || (lease->mode==33 || (lease->mode==34 || lease->mode==35 || lease->mode==36 || lease->mode==37 || lease->mode==38 || lease->mode==39 || (lease->mode==40||(lease->mode==41||(lease->mode==42||lease->mode==43))))))))))||gscTestEntityMode!=lease->mode)return 0;}
+     clock=gsc_session_clock_r50(lease->session,lease->id);
+-    if(!clock.valid || (clock.state!=GSC_SESSION_PREPARED && clock.state!=GSC_SESSION_RUNNING))return 0;
+-    if(out)*out=clock;
+-    return 1;
++    if(!clock.valid||(clock.state!=GSC_SESSION_PREPARED&&clock.state!=GSC_SESSION_RUNNING))return 0;
++#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
++    if(lease->owner_kind==C1_ITEM_OWNER_MAP){GscSessionClockR50 fresh;
++        if(!GscItemMapBindingCurrent(lease,clock.state))return 0;
++        fresh=gsc_session_clock_r50(lease->session,lease->id);
++        if(!fresh.valid||fresh.state!=clock.state||fresh.logical_ms!=clock.logical_ms||
++           !GscTestItemIdentityChecked(lease,validated,fingerprint)||gscTestItem.failed||gscTestCompleted||gscTestStopRequested||
++           level.restarted||g_gametype.integer!=GT_SINGLE_PLAYER)return 0;
++    }
++#endif
++    if(out)*out=clock;return 1;
+ }
+ static int GscTestItemCurrentChecked(const GscTestItemScene *lease,int validated,uint32_t fingerprint) {
+     return GscTestItemCurrentClockChecked(lease,validated,fingerprint,NULL);
+@@ -49,6 +59,13 @@
+ }
+ static int GscTestItemTime(const GscTestItemScene *lease,int logical_ms) {
+     GscSessionClockR50 clock;
++#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
++    if(lease&&lease->owner_kind==C1_ITEM_OWNER_MAP){GscItemMapBinding before=gscItemMapBinding;
++        return logical_ms>=0&&GscTestItemCurrentClockChecked(lease,0,0,&clock)&&
++            clock.state==GSC_SESSION_RUNNING&&clock.logical_ms==logical_ms&&GscItemMapStartupInitial(lease)&&
++            !memcmp(&before,&gscItemMapBinding,sizeof(before));
++    }
++#endif
+     return logical_ms>=0 && gscTestItemInitialization && GscTestItemCurrentClockChecked(lease,0,0,&clock) &&
+         clock.state==GSC_SESSION_RUNNING && clock.logical_ms==logical_ms;
+ }
+@@ -56,6 +73,14 @@
+     static const unsigned keys[6]={C1CP47_F_ENABLE,C1CP47_F_MODE,C1CP47_K_SAVE,
+         C1CP47_F_ENABLE,C1CP47_K_SAVE,C1CP47_F_MODE};
+     int values[6]={1,lease->mode,0,1,0,lease->mode};int i,value;
++#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
++    if(lease->owner_kind==C1_ITEM_OWNER_MAP){
++        if(!(running?GscTestItemTime(lease,logical_ms):GscTestItemCurrent(lease)))return 0;
++        value=trap_Cvar_VariableIntegerValue(COD1_AMBIENT_MODULE_CVAR);
++        return lease->module_ready&&(uint32_t)value==lease->module_id&&
++            (running?GscTestItemTime(lease,logical_ms):GscTestItemCurrent(lease));
++    }
++#endif
+     for(i=0;i<6;++i) {
+         if(!(running?GscTestItemTime(lease,logical_ms):GscTestItemCurrent(lease)))return 0;
+         value=GscConfigInteger47(keys[i]);
+@@ -84,6 +109,9 @@
+         map_epoch && map_epoch==G_Cod1EntityMapEpoch();
+ }
+ static void GscTestItemReset(void) {
++#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
++    GscItemMapBindingCancel();
++#endif
+     GscTestItemScene old=gscTestItem;uint32_t generation=CI_Generation(old.epoch);
+     uint64_t epoch=generation==UINT32_MAX?UINT32_MAX:(uint64_t)generation+1;
+     uint64_t incarnation=old.incarnation==UINT64_MAX?UINT64_MAX:old.incarnation+1;
+@@ -171,7 +199,7 @@
+     cod1ItemState_t state;unsigned char seen[COD1_ITEM_COUNT];char publication[COD1_ITEM_STATE_CAPACITY];int original,i,j,accepted=0;
+     (void)user;
+     if(gscTestItemBusy) {gscTestStopRequested=1;gscTestItem.failed=1;goto refuse;}
+-    if(!event || !gscTestItemInitialization)goto refuse;
++    if(!event || !GscItemRegistrationInitialFlag())goto refuse;
+     copy=*event;memset(&transaction,0,sizeof(transaction));transaction.lease=gscTestItem;
+     transaction.logical_ms=logical_ms;transaction.server_time=level.time;
+     if(!memchr(copy.name,0,sizeof(copy.name)) || !copy.operation_id || copy.operation_id==UINT64_MAX ||
+diff --git a/src/game/gsc_host/g_cod1_map_items.inc b/src/game/gsc_host/g_cod1_map_items.inc
+--- a/src/game/gsc_host/g_cod1_map_items.inc
++++ b/src/game/gsc_host/g_cod1_map_items.inc
+@@ -2,7 +2,16 @@
+  * Training source selection, assumed BSP grenade count, or fabricated event. */
+ #include "../cod1_gsc/gsc_declaration_namespace.h"
+ static struct {int selected,ready,constructing;GscSession*session;uint64_t epoch,id;cod1AmmoRegistryReceipt_t registry;int itemIndex[WP_NUM_WEAPONS];uintptr_t itemRow[WP_NUM_WEAPONS];}gscMapItems;
+-static int GscMapItemStorageProtected(const void*p,size_t n){return CAR_Overlap(p,n,&gscMapItems,sizeof(gscMapItems));}
++/* Initial registration belongs to one synchronous Session start, not a
++ * legacy scene mode or the whole map lifetime. Close on success and failure;
++ * serials never reset, so a saved operation cannot gain a later window. */
++typedef struct {
++ GscSession*session;uint64_t id,epoch,serial;int now,active;
++ uint32_t revision,descriptor,metadata;
++} GscModelRegistrationScope;
++static GscModelRegistrationScope gscModelRegistration;
++static uint64_t gscModelRegistrationSerial;
++static int GscMapItemStorageProtected(const void*p,size_t n){return CAR_Overlap(p,n,&gscMapItems,sizeof(gscMapItems))||CAR_Overlap(p,n,&gscModelRegistration,sizeof(gscModelRegistration))||CAR_Overlap(p,n,&gscModelRegistrationSerial,sizeof(gscModelRegistrationSerial))||CAR_Overlap(p,n,&gscItemMapBinding,sizeof(gscItemMapBinding))||CAR_Overlap(p,n,&gscItemMapBindingSerial,sizeof(gscItemMapBindingSerial))||CAR_Overlap(p,n,&gscItemMapBindingBusy,sizeof(gscItemMapBindingBusy))||CAR_Overlap(p,n,&gscItemMapBindingCancelled,sizeof(gscItemMapBindingCancelled));}
+ static int GscMapItemOwner(int preparing){
+  GscSessionSnapshot view;GscSession*owner=gscMapItems.session;uint64_t epoch=gscMapItems.epoch,id=gscMapItems.id;
+  return gscMapItems.selected&&owner&&owner==gscTestSession&&epoch&&id&&epoch==gscTestMapEpoch&&epoch==G_Cod1EntityMapEpoch()&&id==gscTestId&&!gscTestStopRequested&&GscVehicleMapCurrent(epoch)&&GscTestModuleReadCurrent()&&
+@@ -143,6 +152,173 @@
+  gscMapItems.registry=registry;memset(&services,0,sizeof(services));services.current=GscMapItemConstructionCurrent;services.interaction_item=GscMapItemInteraction;services.floor_trace=GscMapItemFloorTrace;services.read_registration=GscMapItemRegistration;services.acquire=GscMapItemAcquire;services.pickup_notify=GscMapItemPickupNotify;
+  if(!G_Cod1ItemLifecycleSelect(&registry,&services,error,cap)||!GscMapItemConstructionCurrent(NULL))goto done;
+  gscMapItems.ready=1;ok=1;
+-done:gscMapItems.constructing=0;return ok;
+-}
+-static void GscMapItemReset(void){memset(&gscMapItems,0,sizeof(gscMapItems));}
++done:gscMapItems.constructing=0;if(ok&&!GscItemMapBindingAdopt())ok=0;return ok;
++}
++static void GscMapItemReset(void){GscItemMapBindingCancel();memset(&gscMapItems,0,sizeof(gscMapItems));}
++
++static int GscModelRegistrationIdentity(const GscModelRegistrationScope*s){
++ return s&&s->active&&s->serial&&gscModelRegistration.active&&
++  !memcmp(s,&gscModelRegistration,sizeof(*s))&&gscTestBusy&&!gscTestStopRequested&&!gscTestCompleted&&
++  !level.spawning&&!level.restarted&&level.time==s->now&&s->session==gscTestSession&&s->id==gscTestId&&
++  s->epoch&&s->epoch==gscTestMapEpoch&&s->epoch==G_Cod1EntityMapEpoch()&&
++  gscMapItems.selected&&gscMapItems.ready&&!gscMapItems.constructing&&
++  gscMapItems.session==s->session&&gscMapItems.id==s->id&&gscMapItems.epoch==s->epoch&&
++  s->revision==gscMapItems.registry.registryRevision&&s->descriptor==gscMapItems.registry.descriptorFingerprint&&
++  s->metadata==gscMapItems.registry.metadataFingerprint;
++}
++/* Pure phase predicate shared by admission and the final post-callback fence. */
++static int GscModelRegistrationViewCurrent(const GscModelRegistrationScope*s,const GscSessionSnapshot*view,int ending){
++ if(!view||view->session_id!=s->id||!view->has_runtime||view->error[0])return 0;
++ if(ending){
++  if(view->busy||(view->state!=GSC_SESSION_RUNNING&&view->state!=GSC_SESSION_COMPLETED))return 0;
++ }else if(view->state==GSC_SESSION_PREPARED){
++  if(view->busy||view->active_threads)return 0;
++  return GscModelRegistrationIdentity(s);
++ }else if(view->state!=GSC_SESSION_RUNNING||!view->busy)return 0;
++ return view->origin_host_ms==s->now&&view->last_host_ms==s->now&&view->logical_ms==0&&GscModelRegistrationIdentity(s);
++}
++static int GscModelRegistrationCurrent(const GscModelRegistrationScope*s,int ending){
++ GscSessionSnapshot view;
++ return GscModelRegistrationIdentity(s)&&GscVehicleMapCurrent(s->epoch)&&GscTestModuleReadCurrent()&&
++  GscModelRegistrationIdentity(s)&&gsc_session_snapshot(s->session,&view)&&GscModelRegistrationViewCurrent(s,&view,ending);
++}
++static int GscModelRegistrationBegin(void){
++ GscModelRegistrationScope s;
++ if(!gscMapItems.selected)return 1;
++ if(gscModelRegistration.active||gscModelRegistrationSerial==UINT64_MAX||
++    (gscModelRegistration.session==gscTestSession&&gscModelRegistration.id==gscTestId&&gscModelRegistration.epoch==gscTestMapEpoch)||
++    !gscMapItems.ready||!GscMapItemOwner(1))return 0;
++ memset(&s,0,sizeof(s));s.session=gscTestSession;s.id=gscTestId;s.epoch=gscTestMapEpoch;
++ s.serial=++gscModelRegistrationSerial;s.now=level.time;s.active=1;
++ s.revision=gscMapItems.registry.registryRevision;s.descriptor=gscMapItems.registry.descriptorFingerprint;s.metadata=gscMapItems.registry.metadataFingerprint;
++ gscModelRegistration=s;
++ if(GscModelRegistrationCurrent(&s,0))return 1;
++ gscModelRegistration.active=0;return 0;
++}
++static int GscModelRegistrationEnd(void){
++ GscModelRegistrationScope s=gscModelRegistration;int ok;
++ if(!gscMapItems.selected&&!s.active)return 1;
++ ok=GscModelRegistrationCurrent(&s,1);
++ if(gscModelRegistration.serial==s.serial)gscModelRegistration.active=0;
++ return ok;
++}
++static void GscModelRegistrationCancel(void){gscModelRegistration.active=0;}
++static int GscModelRegistrationRead(uint64_t*serial,int*initial){
++ GscModelRegistrationScope s=gscModelRegistration;
++ if(!gscMapItems.selected){
++  if(s.active)return 0;*serial=0;*initial=gscTestItemInitialization;return 1;
++ }
++ if(s.active){if(!GscModelRegistrationCurrent(&s,0))return 0;*serial=s.serial;*initial=1;return 1;}
++ if(!gscMapItems.ready||!GscMapItemOwner(0))return 0;
++ *serial=0;*initial=0;return 1;
++}
++
++/* The immutable ready CAR registry is metadata. Adopt only the existing
++ * initialized empty journal and its exact CS marker; never create complete bits.
++ * Existing R121 profile/initial permission remains required in this stage. */
++static int GscItemMapBindingCurrent(const GscTestItemScene*l,int state){
++ GscItemMapBinding before=gscItemMapBinding;int now=level.time,busy=gscTestItemBusy,guard=weaponRegistrationGuard.active;
++ uint64_t operation=gscTestItem.operation_id,guardSerial=weaponRegistrationGuard.serial;
++ if(!GscItemMapBindingMatches(l)||(state!=GSC_SESSION_PREPARED&&state!=GSC_SESSION_RUNNING)||
++    !GscMapItemOwner(state==GSC_SESSION_PREPARED)||!GscItemMapBindingMatches(l)||
++    before.revision!=gscMapItems.registry.registryRevision||before.fingerprint!=gscMapItems.registry.descriptorFingerprint||
++    before.metadata!=gscMapItems.registry.metadataFingerprint||
++    !GscMapItemOwner(state==GSC_SESSION_PREPARED)||!CAR_Current(&gscMapItems.registry)||level.time!=now||
++    memcmp(&before,&gscItemMapBinding,sizeof(before)))return 0;
++ return GscItemMapBindingMatches(l)&&gscTestItem.owner_serial==l->owner_serial&&gscTestItem.owner_kind==l->owner_kind&&
++  !gscTestItem.failed&&!gscTestStopRequested&&!gscTestCompleted&&!level.restarted&&!level.spawning&&
++  gscTestItem.operation_id==operation&&gscTestItemBusy==busy&&weaponRegistrationGuard.active==guard&&
++  weaponRegistrationGuard.serial==guardSerial&&!weaponRegistrationGuard.cancelled;
++}
++static int GscItemMapBindingAdopt(void){
++ GscTestItemScene old=gscTestItem;GscItemMapBinding staged;int i,ok=0,now=level.time;
++ if(gscItemMapBindingBusy){gscItemMapBindingCancelled=1;return 0;}
++ if(gscItemMapBinding.active||gscItemMapBindingSerial==UINT64_MAX||gscTestItemBusy||weaponRegistrationGuard.active||
++    old.owner_kind!=C1_ITEM_OWNER_LEGACY||old.owner_serial||!old.marker_ready||old.failed||old.operation_id||
++    !gscMapItems.ready||gscMapItems.constructing||!GscMapItemOwner(1)||!GscTestItemCurrent(&old))return 0;
++ for(i=0;i<COD1_ITEM_COUNT;i++)if(old.registered[i]||old.complete[i])return 0;
++ gscItemMapBindingBusy=1;gscItemMapBindingCancelled=0;
++ memset(&staged,0,sizeof(staged));staged.session=old.session;staged.id=old.id;staged.mapEpoch=old.map_epoch;
++ staged.journalEpoch=old.epoch;staged.incarnation=old.incarnation;staged.moduleId=old.module_id;
++ staged.fingerprint=old.fingerprint;staged.revision=old.registry_revision;staged.metadata=gscMapItems.registry.metadataFingerprint;
++ if(!CAR_Current(&gscMapItems.registry)||staged.revision!=gscMapItems.registry.registryRevision||
++    staged.fingerprint!=gscMapItems.registry.descriptorFingerprint||!GscTestItemMarker(&old,0,0)||
++    !GscMapItemOwner(1)||gscMapItems.constructing||!gscMapItems.ready||
++    staged.metadata!=gscMapItems.registry.metadataFingerprint||
++    gscItemMapBindingCancelled||gscTestItemBusy||weaponRegistrationGuard.active||
++    memcmp(&old,&gscTestItem,sizeof(old))||!GscTestItemCurrent(&old)||
++    staged.revision!=gscMapItems.registry.registryRevision||staged.fingerprint!=gscMapItems.registry.descriptorFingerprint||
++    !GscMapItemOwner(1)||!CAR_Current(&gscMapItems.registry))goto done;
++ if(gscItemMapBindingCancelled||gscItemMapBinding.active||gscTestItemBusy||weaponRegistrationGuard.active||
++    level.time!=now||gscMapItems.constructing||!gscMapItems.ready||
++    staged.revision!=gscMapItems.registry.registryRevision||staged.fingerprint!=gscMapItems.registry.descriptorFingerprint||
++    staged.metadata!=gscMapItems.registry.metadataFingerprint||memcmp(&old,&gscTestItem,sizeof(old)))goto done;
++ /* No callback follows publication. There cannot be a valid prior public
++  * registration receipt: that reader requires RUNNING, adoption PREPARED. */
++ staged.serial=++gscItemMapBindingSerial;staged.active=1;staged.initialPhase=C1_ITEM_STARTUP_PREPARED;staged.startNow=now;gscItemMapBinding=staged;
++ gscTestItem.owner_kind=C1_ITEM_OWNER_MAP;gscTestItem.owner_serial=staged.serial;ok=1;
++done:gscItemMapBindingBusy=0;return ok;
++}
++
++
++/* Item initialization includes original script execution AND placed-weapon
++ * host registration after SessionStart. It is not the VM-only model window. */
++static int GscItemMapStartupSame(const GscItemMapBinding*b){
++ return b&&b->active&&b->initialPhase>=C1_ITEM_STARTUP_PREPARED&&b->initialPhase<=C1_ITEM_STARTUP_HOST&&
++  !memcmp(b,&gscItemMapBinding,sizeof(*b))&&GscItemMapBindingMatches(&gscTestItem)&&
++  gscTestBusy&&!gscTestStopRequested&&!gscTestCompleted&&!gscTestItem.failed&&!level.spawning&&!level.restarted&&
++  level.time==b->startNow&&b->mapEpoch==G_Cod1EntityMapEpoch()&&gscTestSession==b->session&&gscTestId==b->id&&gscTestMapEpoch==b->mapEpoch&&
++  gscMapItems.selected&&gscMapItems.ready&&!gscMapItems.constructing&&gscMapItems.session==b->session&&
++  gscMapItems.id==b->id&&gscMapItems.epoch==b->mapEpoch&&b->revision==gscMapItems.registry.registryRevision&&
++  b->fingerprint==gscMapItems.registry.descriptorFingerprint&&b->metadata==gscMapItems.registry.metadataFingerprint;
++}
++static int GscItemMapStartupState(const GscItemMapBinding*b,GscSessionSnapshot*out){
++ GscSessionSnapshot view;uint64_t op=gscTestItem.operation_id,serial=weaponRegistrationGuard.serial;
++ int busy=gscTestItemBusy,guard=weaponRegistrationGuard.active;
++ if(!GscItemMapStartupSame(b)||!GscVehicleMapCurrent(b->mapEpoch)||!GscTestModuleReadCurrent()||
++    !CAR_Current(&gscMapItems.registry)||!gsc_session_snapshot(b->session,&view)||view.session_id!=b->id||
++    !view.has_runtime||view.error[0]||!GscItemMapStartupSame(b)||gscTestItem.operation_id!=op||
++    gscTestItemBusy!=busy||weaponRegistrationGuard.active!=guard||weaponRegistrationGuard.serial!=serial||
++    weaponRegistrationGuard.cancelled)return 0;
++ *out=view;return 1;
++}
++static int GscItemMapStartupToken(uint64_t*out){
++ if(gscTestItem.owner_kind==C1_ITEM_OWNER_LEGACY){if(gscMapItems.selected||gscItemMapBinding.active)return 0;*out=0;return 1;}
++ if(!GscItemMapStartupSame(&gscItemMapBinding)||gscItemMapBinding.initialPhase!=C1_ITEM_STARTUP_PREPARED)return 0;
++ *out=gscItemMapBinding.serial;return 1;
++}
++static int GscItemMapStartupEnterVm(uint64_t token){
++ GscItemMapBinding b=gscItemMapBinding;GscSessionSnapshot s;
++ if(!token)return gscTestItem.owner_kind==C1_ITEM_OWNER_LEGACY&&!gscMapItems.selected&&!gscItemMapBinding.active;
++ if(gscTestItem.owner_kind!=C1_ITEM_OWNER_MAP||gscTestItem.owner_serial!=token||b.serial!=token)return 0;
++ if(b.initialPhase!=C1_ITEM_STARTUP_PREPARED||!GscItemMapStartupState(&b,&s)||
++    s.state!=GSC_SESSION_PREPARED||s.busy||s.active_threads)return 0;
++ gscItemMapBinding.initialPhase=C1_ITEM_STARTUP_VM;return 1;
++}
++static int GscItemMapStartupHost(uint64_t token){
++ GscItemMapBinding b=gscItemMapBinding;GscSessionSnapshot s;
++ if(!token)return gscTestItem.owner_kind==C1_ITEM_OWNER_LEGACY&&!gscMapItems.selected&&!gscItemMapBinding.active;
++ if(gscTestItem.owner_kind!=C1_ITEM_OWNER_MAP||gscTestItem.owner_serial!=token||b.serial!=token)return 0;
++ if(b.initialPhase!=C1_ITEM_STARTUP_VM||!GscItemMapStartupState(&b,&s)||s.busy||
++    (s.state!=GSC_SESSION_RUNNING&&s.state!=GSC_SESSION_COMPLETED)||
++    s.origin_host_ms!=b.startNow||s.last_host_ms!=b.startNow||s.logical_ms)return 0;
++ gscItemMapBinding.initialPhase=C1_ITEM_STARTUP_HOST;return 1;
++}
++static int GscItemMapStartupInitial(const GscTestItemScene*l){
++ GscItemMapBinding b=gscItemMapBinding;GscSessionSnapshot s;
++ if(!GscItemMapBindingMatches(l)||(b.initialPhase!=C1_ITEM_STARTUP_VM&&b.initialPhase!=C1_ITEM_STARTUP_HOST)||
++    !GscItemMapStartupState(&b,&s)||s.state!=GSC_SESSION_RUNNING||
++    s.busy!=(b.initialPhase==C1_ITEM_STARTUP_VM)||s.origin_host_ms!=b.startNow||
++    s.last_host_ms!=b.startNow||s.logical_ms)return 0;
++ return GscItemMapBindingMatches(l);
++}
++static int GscItemMapStartupClose(uint64_t token,int completed){
++ GscItemMapBinding b=gscItemMapBinding;GscSessionSnapshot s;int ok=1;
++ if(!token)return gscTestItem.owner_kind==C1_ITEM_OWNER_LEGACY&&!gscMapItems.selected&&!gscItemMapBinding.active;
++ if(gscTestItem.owner_kind!=C1_ITEM_OWNER_MAP||gscTestItem.owner_serial!=token||b.serial!=token)return 0;
++ if(completed)ok=b.initialPhase==C1_ITEM_STARTUP_HOST&&GscItemMapStartupState(&b,&s)&&!s.busy&&
++  (s.state==GSC_SESSION_RUNNING||s.state==GSC_SESSION_COMPLETED)&&s.origin_host_ms==b.startNow&&
++  s.last_host_ms==b.startNow&&!s.logical_ms;
++ if(gscItemMapBinding.serial!=b.serial||gscTestItem.owner_serial!=b.serial)return 0;
++ gscItemMapBinding.initialPhase=C1_ITEM_STARTUP_CLOSED;return ok;
++}
+diff --git a/src/game/gsc_host/g_cod1_turret_factory.inc b/src/game/gsc_host/g_cod1_turret_factory.inc
+--- a/src/game/gsc_host/g_cod1_turret_factory.inc
++++ b/src/game/gsc_host/g_cod1_turret_factory.inc
+@@ -15,7 +15,8 @@
+  C1TS14Record record;C1TS14EntityProjection spawn;float controls[3];
+  /* Zero is the original constructor's no-model phase. A positive index
+   * owns registered resource + fields only; firstthink still needs a DObj. */
+- int modelIndex;const char*modelPath;char model[MAX_QPATH];
++ int modelIndex,dobj,freeing,modelChanging;const char*modelPath;char model[MAX_QPATH];
++ cod1DObjSummary_t topology;
+  cod1ModelResourceReference_t modelResource;
+ } GscTurretFactoryRow;
+ static GscTurretFactoryRow gscFactoryTurrets[C1TS14_CAPACITY];
+@@ -25,32 +26,46 @@
+ static uint64_t gscFactoryTurretSerial;
+ static int gscFactoryTurretBusy,gscFactoryTurretCancelled;
+ int G_Cod1TurretFactoryPrivate(const void*p,size_t n){return C1TS14_Overlap(p,n,gscFactoryTurrets,sizeof(gscFactoryTurrets))||C1TS14_Overlap(p,n,gscFactoryTurretBefore,sizeof(gscFactoryTurretBefore))||C1TS14_Overlap(p,n,gscFactoryTurretBodies,sizeof(gscFactoryTurretBodies))||C1TS14_Overlap(p,n,gscFactoryTurretSounds,sizeof(gscFactoryTurretSounds))||C1TS14_Overlap(p,n,&gscFactoryTurretSerial,sizeof(gscFactoryTurretSerial))||C1TS14_Overlap(p,n,&gscFactoryTurretBusy,sizeof(gscFactoryTurretBusy))||C1TS14_Overlap(p,n,&gscFactoryTurretCancelled,sizeof(gscFactoryTurretCancelled));}
+-static int GscTurretFactoryPrivate(const void*p,size_t n){return G_Cod1TurretFactoryPrivate(p,n)||GscTurretPrecachePrivate(p,n);}
++static int GscTurretFactoryPrivate(const void*p,size_t n){return G_Cod1TurretFactoryPrivate(p,n)||GscTurretPrecachePrivate(p,n)||GscMapItemStorageProtected(p,n);}
+ static GscTurretFactoryRow*GscTurretFactoryFind(const GscEntityRef*ref){unsigned i;if(!ref)return NULL;for(i=0;i<C1TS14_CAPACITY;i++)if(gscFactoryTurrets[i].present&&GscVehicleRef(ref,&gscFactoryTurrets[i].owner))return gscFactoryTurrets+i;return NULL;}
+ static int GscTurretFactoryModelBody(const GscTurretFactoryRow*r,const gentity_t*e){
+- if(!r->modelIndex)return !r->modelPath&&!r->model[0]&&!r->modelResource.scene&&!e->model&&!e->s.modelindex;
++ if(r->dobj&&(r->topology.version!=COD1_DOBJ_VERSION||r->topology.bytes!=sizeof(r->topology)||!r->topology.topologySerial||r->topology.modelCount!=1||!r->topology.boneCount||r->topology.boneCount>=128||r->topology.duplicateCount>=r->topology.boneCount||r->topology.skippedCount||(r->topology.classificationModelsMask&~1u)))return 0;
++ if(!r->modelIndex)return !r->dobj&&!r->modelPath&&!r->model[0]&&!r->modelResource.scene&&!e->model&&!e->s.modelindex;
+  return r->modelIndex>0&&r->modelIndex<MAX_MODELS&&r->modelPath&&e->model==r->modelPath&&e->s.modelindex==r->modelIndex&&
+   memchr(r->model,0,sizeof(r->model))&&!strcmp(e->model,r->model)&&r->modelResource.version==COD1_MODEL_RESOURCE_REFERENCE_VERSION&&
+   r->modelResource.bytes==sizeof(r->modelResource)&&r->modelResource.operation==COD1_MODEL_RESOURCE_QUERY&&!r->modelResource.reserved&&
+   r->modelResource.scene&&r->modelResource.slot>0&&r->modelResource.slot<=COD1_PRECACHE_MODELS&&
+   memchr(r->modelResource.name,0,sizeof(r->modelResource.name))&&!strcmp(r->modelResource.name,r->model);
+ }
+-static int GscTurretFactoryBody(const GscTurretFactoryRow*r){const gentity_t*e;
+- if(!r||!r->present||r->broken||!r->registry||r->registry!=CW_RegistryRevision()||CW_Get(r->definition)!=r->resource||memcmp(r->resource,&r->definitionBytes,sizeof(*r->resource))||!G_Cod1EntitySameAllocation(&r->owner)||r->itemEpoch!=gscTestItem.epoch||r->itemIncarnation!=gscTestItem.incarnation||r->session!=gscTestItem.session||r->sessionId!=gscTestItem.id||gscTestItem.failed||!gscTestItem.registered[r->definition+1]||!gscTestItem.complete[r->definition+1])return 0;
++static int GscTurretFactoryOperationBody(const GscTurretFactoryRow*r){const gentity_t*e;
++ if(!r||!r->present||r->broken||r->freeing||!r->registry||r->registry!=CW_RegistryRevision()||CW_Get(r->definition)!=r->resource||memcmp(r->resource,&r->definitionBytes,sizeof(*r->resource))||!G_Cod1EntitySameAllocation(&r->owner)||r->itemEpoch!=gscTestItem.epoch||r->itemIncarnation!=gscTestItem.incarnation||r->session!=gscTestItem.session||r->sessionId!=gscTestItem.id||gscTestItem.failed||!gscTestItem.registered[r->definition+1]||!gscTestItem.complete[r->definition+1])return 0;
+  e=g_entities+r->owner.slot;
+  return e->classname&&!strcmp(e->classname,"misc_turret")&&!e->client&&!e->aiCharacter&&!e->item&&GscTurretFactoryModelBody(r,e)&&!e->r.bmodel&&!e->neverFree&&!e->touch&&!e->use&&!e->die&&!e->think&&!e->nextthink&&
+   e->s.eType==ET_GENERAL&&e->r.linked&&e->r.contents==r->spawn.contents&&(e->r.svFlags&SVF_USE_CURRENT_ORIGIN)&&!(e->r.svFlags&SVF_NOCLIENT)&&e->takedamage&&e->health==r->spawn.health&&e->damage==r->spawn.damage&&
+   e->s.pos.trType==TR_STATIONARY&&e->s.apos.trType==TR_INTERPOLATE&&!e->s.loopSound&&
+   !memcmp(e->r.mins,r->spawn.mins,12)&&!memcmp(e->r.maxs,r->spawn.maxs,12)&&!memcmp(e->r.currentOrigin,r->spawn.origin,12)&&!memcmp(e->r.currentAngles,r->spawn.angles,12);
+ }
++/* A transitional body is usable only by its pinned model operation.
++ * Native threads/frames cannot acquire a certificate for that prefix. */
++static int GscTurretFactoryBody(const GscTurretFactoryRow*r){return r&&!r->modelChanging&&GscTurretFactoryOperationBody(r);}
+ static int GscTurretFactoryThreadCurrent(const GscEntityRef*ref,uint64_t serial){GscTurretFactoryRow*r=GscTurretFactoryFind(ref);return r&&r->committed&&r->serial==serial&&r->session==gscTestSession&&r->sessionId==gscTestId&&GscTurretFactoryBody(r);}
+ int G_Cod1TurretFactoryThreadRead(const GscEntityRef*ref,GscEntityExecutionCertificate*out){GscTurretFactoryRow*r;GscEntityExecutionCertificate c;
+  if(!ref||!out||GscTurretFactoryPrivate(ref,sizeof(*ref))||GscTurretFactoryPrivate(out,sizeof(*out))||C1TS14_Overlap(ref,sizeof(*ref),out,sizeof(*out)))return 0;
+  r=GscTurretFactoryFind(ref);if(!r||!GscTurretFactoryThreadCurrent(ref,r->serial))return 0;memset(&c,0,sizeof(c));c.owner=*ref;c.serial=r->serial;c.current=GscTurretFactoryThreadCurrent;*out=c;return 1;
+ }
+-int G_Cod1TurretFactoryBeforeFree(const GscEntityRef*ref){GscTurretFactoryRow*r=GscTurretFactoryFind(ref);if(r)memset(r,0,sizeof(*r));return 1;}
++static cod1SpatialActorKey_t GscTurretFactoryKey(const GscTurretFactoryRow*r){cod1SpatialActorKey_t k;memset(&k,0,sizeof(k));k.epoch=r->owner.epoch;k.slot=r->owner.slot;k.generation=r->owner.generation;k.lease=r->serial;return k;}
++static int GscTurretFactorySame(const GscTurretFactoryRow*r,const GscTurretFactoryRow*c){return r->present&&r->serial==c->serial&&GscVehicleRef(&r->owner,&c->owner);}
++static int GscTurretFactoryDObjCancel(const GscTurretFactoryRow*c){cod1DObjFree_t q;memset(&q,0,sizeof(q));q.version=COD1_DOBJ_VERSION;q.bytes=sizeof(q);q.key=GscTurretFactoryKey(c);return trap_Cod1DObjFree(&q);}
++static int GscTurretFactoryRelease(GscTurretFactoryRow*r){GscTurretFactoryRow c;int status;
++ if(!r||!r->present)return 1;if(r->freeing)return 0;c=*r;r->freeing=1;
++ if(c.dobj){status=GscTurretFactoryDObjCancel(&c);
++  if(!GscTurretFactorySame(r,&c))return status==COD1_DOBJ_OK||status==COD1_DOBJ_STALE;
++  if(status!=COD1_DOBJ_OK){r->freeing=0;r->broken=1;return 0;}}
++ memset(r,0,sizeof(*r));return 1;
++}
++int G_Cod1TurretFactoryBeforeFree(const GscEntityRef*ref){return GscTurretFactoryRelease(GscTurretFactoryFind(ref));}
+ #include "g_cod1_turret_factory_model.inc"
+-static int GscTurretFactoryDestroy(GscTurretFactoryRow*r){GscEntityRef ref;if(!r||!r->present)return 1;ref=r->owner;memset(r,0,sizeof(*r));if(G_Cod1EntitySameAllocation(&ref))G_FreeEntity(g_entities+ref.slot);return !G_Cod1EntitySameAllocation(&ref);}
++static int GscTurretFactoryDestroy(GscTurretFactoryRow*r){GscEntityRef ref;if(!r||!r->present)return 1;ref=r->owner;if(!GscTurretFactoryRelease(r))return 0;if(G_Cod1EntitySameAllocation(&ref))G_FreeEntity(g_entities+ref.slot);return !G_Cod1EntitySameAllocation(&ref);}
+ int G_Cod1TurretFactoryMapCleanup(void){unsigned i;int ok=1;if(gscFactoryTurretBusy){gscFactoryTurretCancelled=1;return 0;}for(i=0;i<C1TS14_CAPACITY;i++)if(!GscTurretFactoryDestroy(gscFactoryTurrets+i))ok=0;return ok;}
+ typedef struct {
+  GscTurretSpawnRequest q;const GscTurretSpawnRequest*borrowed;GscTestItemScene items;
+diff --git a/src/game/gsc_host/g_cod1_turret_factory_model.inc b/src/game/gsc_host/g_cod1_turret_factory_model.inc
+--- a/src/game/gsc_host/g_cod1_turret_factory_model.inc
++++ b/src/game/gsc_host/g_cod1_turret_factory_model.inc
+@@ -4,57 +4,118 @@
+  * adopts its name/index; a configstring alone is never resource authority. */
+ typedef struct {
+  GscTurretFactoryRow*row;GscTurretFactoryRow before;gentity_t body;
+- GscTestItemScene items;int time,initialization;
++ GscTestItemScene items;int time,initialization,independent;uint64_t registrationSerial;
+ } GscTurretFactoryModelLease;
+ static int GscTurretFactoryModelCurrent(const GscTurretFactoryModelLease*l){
+- return gscFactoryTurretBusy&&!gscFactoryTurretCancelled&&!gscTestStopRequested&&!gscTestCompleted&&
+-  !level.spawning&&!level.restarted&&level.time==l->time&&gscTestItemInitialization==l->initialization&&
++ GscModelRegistrationScope registration;GscSessionSnapshot view;uint64_t serial;int initial;
++ if(!l)return 0;registration=gscModelRegistration;
++ /* Both reads can call map/module/resource owners. Their callbacks precede
++  * the final copied row/entity and model-window fences, never follow them. */
++ if(l->independent!=!!gscMapItems.selected||!GscModelRegistrationRead(&serial,&initial)||
++  serial!=l->registrationSerial||initial!=l->initialization||!GscTestItemCurrent(&l->items))return 0;
++ /* The Session snapshot and this shared view predicate only read memory;
++  * no map/module/resource callback can run after this phase check. */
++ if(l->independent&&l->registrationSerial&&(!gsc_session_snapshot(registration.session,&view)||
++  !GscModelRegistrationViewCurrent(&registration,&view,0)))return 0;
++ return l->independent==!!gscMapItems.selected&&!memcmp(&registration,&gscModelRegistration,sizeof(registration))&&
++  (l->independent?(!l->registrationSerial||GscModelRegistrationIdentity(&registration)):l->initialization==gscTestItemInitialization)&&
++  gscFactoryTurretBusy&&!gscFactoryTurretCancelled&&!gscTestStopRequested&&!gscTestCompleted&&
++  !level.spawning&&!level.restarted&&level.time==l->time&&
+   l->before.session==gscTestSession&&l->before.sessionId==gscTestId&&
+   G_Cod1EntitySameAllocation(&l->before.owner)&&!memcmp(l->row,&l->before,sizeof(l->before))&&
+   !memcmp(g_entities+l->before.owner.slot,&l->body,sizeof(l->body))&&
+-  !memcmp(&gscTestItem,&l->items,sizeof(l->items))&&GscTestItemCurrent(&l->items)&&GscTurretFactoryBody(l->row);
++  !memcmp(&gscTestItem,&l->items,sizeof(l->items))&&GscTurretFactoryOperationBody(l->row);
+ }
+ static int GscTurretFactoryModelReference(const cod1ModelResourceReference_t*r,const char*name,int slot){
+  return r->version==COD1_MODEL_RESOURCE_REFERENCE_VERSION&&r->bytes==sizeof(*r)&&r->operation==COD1_MODEL_RESOURCE_QUERY&&
+   !r->reserved&&r->scene&&r->slot>0&&r->slot<=COD1_PRECACHE_MODELS&&(!slot||r->slot==(unsigned)slot)&&
+   memchr(r->name,0,sizeof(r->name))&&!strcmp(r->name,name);
+ }
++
++/* GAME32C70/448F0: resolve -> publish model byte -> safe old DObj free ->
++ * construct (even the same model), then link. Empty string clears the model.
++ * Early resolution errors retain the old object; a later strict port error
++ * retains the native committed field prefix and latches a broken owner.
++ * This is not a rollback transaction or a current-pose receipt. */
++static void GscTurretFactoryModelPrefix(GscTurretFactoryModelLease*l,int index,const char*path,const char*name,const cod1ModelResourceReference_t*resource){
++ GscTurretFactoryRow*r=l->row;gentity_t*e=g_entities+l->before.owner.slot;
++ r->modelChanging=l->before.modelChanging=1;
++ r->modelIndex=l->before.modelIndex=index;r->modelPath=l->before.modelPath=path;
++ memset(r->model,0,sizeof(r->model));memset(l->before.model,0,sizeof(l->before.model));if(index){strcpy(r->model,name);strcpy(l->before.model,name);}
++ r->modelResource=l->before.modelResource=*resource;
++ r->dobj=l->before.dobj=0;memset(&r->topology,0,sizeof(r->topology));memset(&l->before.topology,0,sizeof(l->before.topology));
++ e->model=l->body.model=(char*)path;e->s.modelindex=l->body.s.modelindex=index;
++}
+ int G_Cod1TurretFactorySetModel(const GscEntityRef*ref,const char*input,char*error,size_t cap){
+  GscTurretFactoryRow*r;GscTurretFactoryModelLease l;cod1ModelPrecache_t load;
+- cod1ModelResourceReference_t query,resource,validate,expected,result;const char*path=NULL;char name[MAX_QPATH];int status,index,slot=0,ok=0;
+- if(!ref||GscTurretFactoryPrivate(ref,sizeof(*ref)))return 0;
+- r=GscTurretFactoryFind(ref);if(!r)return -1;
++ cod1ModelResourceReference_t query,resource,validate,expected,result;const char*path=NULL;char name[MAX_QPATH];
++ int status,index=0,slot=0,ok=0,attempted=0,prefix=0,oldHeld=0;cod1DObjSummary_t oldTopology;
++ cod1DObjBuild_t build,original;cod1DObjSummary_t topology;cod1DObjQuery_t read,readOriginal;cod1DObjQueryResult_t queried;
++ if(!ref||GscTurretFactoryPrivate(ref,sizeof(*ref)))return 0;r=GscTurretFactoryFind(ref);if(!r)return -1;
+  if(gscFactoryTurretBusy){gscFactoryTurretCancelled=1;return 0;}
+  if(!input||(cap&&!error)||GscTurretFactoryPrivate(input,MAX_QPATH)||GscTurretFactoryPrivate(error,cap)||
+   C1TS14_Overlap(input,MAX_QPATH,error,cap)||C1TS14_Overlap(ref,sizeof(*ref),error,cap)||
+-  !Cod1PrecacheName(input,1)||strncmp(input,"xmodel/",7)||strchr(input,'\\')||
+-  !r->committed||!GscTurretFactoryBody(r))return 0;
+- memset(name,0,sizeof(name));strcpy(name,input);
+- memset(&l,0,sizeof(l));l.row=r;l.before=*r;l.body=g_entities[ref->slot];l.items=gscTestItem;l.time=level.time;l.initialization=gscTestItemInitialization;
+- gscFactoryTurretBusy=1;gscFactoryTurretCancelled=0;
++  (*input&&(!Cod1PrecacheName(input,1)||Q_stricmpn(input,"xmodel/",7)||strchr(input,92)))||
++  !r->committed||!GscTurretFactoryBody(r)||g_entities[ref->slot].r.linkcount==2147483647)return 0;
++ memset(name,0,sizeof(name));strcpy(name,input);memset(&resource,0,sizeof(resource));memset(&topology,0,sizeof(topology));
++ memset(&l,0,sizeof(l));l.row=r;l.before=*r;l.body=g_entities[ref->slot];l.items=gscTestItem;l.time=level.time;l.independent=!!gscMapItems.selected;if(!GscModelRegistrationRead(&l.registrationSerial,&l.initialization))return 0;
++ oldHeld=r->dobj;oldTopology=r->topology;gscFactoryTurretBusy=1;gscFactoryTurretCancelled=0;
+  if(!GscTurretFactoryModelCurrent(&l))goto done;
+- memset(&query,0,sizeof(query));query.version=COD1_MODEL_RESOURCE_REFERENCE_VERSION;query.bytes=sizeof(query);query.operation=COD1_MODEL_RESOURCE_QUERY;strcpy(query.name,name);
+- memset(&resource,0,sizeof(resource));status=trap_Cod1ModelResourceReference(&query,&resource);
++ if(*name){
++  /* Registration is an owned startup capability, never implied by a resource
++   * miss. Late calls may only use the first-gap native registered namespace. */
++  index=G_Cod1ScriptModelFind(name,&path);
++  if(!GscTurretFactoryModelCurrent(&l)||index<0||index>=MAX_MODELS)goto done;
++  if(index){if(!path||Q_stricmpn(name,path,MAX_QPATH))goto done;strcpy(name,path);}
++  else if(!l.initialization||strncmp(name,"xmodel/",7))goto done;
++  memset(&query,0,sizeof(query));query.version=COD1_MODEL_RESOURCE_REFERENCE_VERSION;query.bytes=sizeof(query);query.operation=COD1_MODEL_RESOURCE_QUERY;strcpy(query.name,name);
++  memset(&resource,0,sizeof(resource));status=trap_Cod1ModelResourceReference(&query,&resource);if(!GscTurretFactoryModelCurrent(&l))goto done;
++  if(status==COD1_PRECACHE_UNAVAILABLE){
++   if(!l.initialization||index)goto done;
++   memset(&load,0,sizeof(load));load.version=COD1_PRECACHE_VERSION;load.bytes=sizeof(load);strcpy(load.name,name);
++   slot=trap_Cod1ModelPrecache(&load);if(!GscTurretFactoryModelCurrent(&l)||slot<=0||slot>COD1_PRECACHE_MODELS)goto done;
++   query.slot=(unsigned)slot;memset(&resource,0,sizeof(resource));status=trap_Cod1ModelResourceReference(&query,&resource);if(!GscTurretFactoryModelCurrent(&l))goto done;
++  }
++  if(status!=1||!GscTurretFactoryModelReference(&resource,name,slot))goto done;
++  if(index){int found=G_Cod1ScriptModelFind(name,&path);if(found!=index)goto done;}
++  else index=G_Cod1ScriptModelResolve(name,&path);
++  if(!GscTurretFactoryModelCurrent(&l)||index<=0||index>=MAX_MODELS||!path||strcmp(path,name))goto done;
++  validate=resource;validate.operation=COD1_MODEL_RESOURCE_VALIDATE;expected=validate;memset(&result,0,sizeof(result));
++  if(trap_Cod1ModelResourceReference(&validate,&result)!=1||memcmp(&validate,&result,sizeof(result))||memcmp(&validate,&expected,sizeof(expected))||!GscTurretFactoryModelCurrent(&l)||strcmp(path,name))goto done;
++ }
++ /* Transfer any old cleanup receipt to this pinned operation. Deletion in a
++  * free callback may retire the row without recursively freeing that receipt. */
++ GscTurretFactoryModelPrefix(&l,index,path,name,&resource);prefix=1;
++ if(oldHeld){
++  status=GscTurretFactoryDObjCancel(&l.before);
++  if(status==COD1_DOBJ_OK||status==COD1_DOBJ_STALE)oldHeld=0;
++  if(status!=COD1_DOBJ_OK||!GscTurretFactoryModelCurrent(&l))goto done;
++ }
++ if(*name){
++  memset(&build,0,sizeof(build));build.version=COD1_DOBJ_FACTORY_BUILD_VERSION;build.bytes=sizeof(build);build.key=GscTurretFactoryKey(&l.before);build.modelCount=1;strcpy(build.models[0].model,name);original=build;
++  status=trap_Cod1DObjBuild(&build,&topology);attempted=status==COD1_DOBJ_OK;
++  if(status!=COD1_DOBJ_OK||memcmp(&build,&original,sizeof(build))||!GscTurretFactoryModelCurrent(&l)||
++   topology.version!=COD1_DOBJ_VERSION||topology.bytes!=sizeof(topology)||!topology.topologySerial||topology.modelCount!=1||
++   !topology.boneCount||topology.boneCount>=128||topology.duplicateCount>=topology.boneCount||topology.skippedCount||(topology.classificationModelsMask&~1u))goto done;
++  memset(&read,0,sizeof(read));read.version=COD1_DOBJ_QUERY_VERSION;read.bytes=sizeof(read);read.key=original.key;read.topologySerial=topology.topologySerial;read.phase=COD1_DOBJ_QUERY_MODEL;readOriginal=read;memset(&queried,0,sizeof(queried));
++  status=trap_Cod1DObjQuery(&read,&queried);
++  if(status!=COD1_DOBJ_OK||memcmp(&read,&readOriginal,sizeof(read))||!GscTurretFactoryModelCurrent(&l)||
++   queried.version!=COD1_DOBJ_QUERY_VERSION||queried.bytes!=sizeof(queried)||queried.topologySerial!=topology.topologySerial||queried.modelCount!=1||queried.boneCount!=topology.boneCount||queried.boneIndex!=-1||!memchr(queried.model,0,sizeof(queried.model))||strcmp(queried.model,name))goto done;
++  result=expected;status=trap_Cod1ModelResourceReference(&validate,&result);
++  if(status!=1||memcmp(&validate,&expected,sizeof(expected))||memcmp(&result,&expected,sizeof(expected))||!GscTurretFactoryModelCurrent(&l)||strcmp(path,name))goto done;
++  r->dobj=l.before.dobj=1;r->topology=l.before.topology=topology;
++ }
++ l.body.r.linkcount++;trap_LinkEntity(g_entities+l.before.owner.slot);
+  if(!GscTurretFactoryModelCurrent(&l))goto done;
+- if(status==COD1_PRECACHE_UNAVAILABLE){
+-  memset(&load,0,sizeof(load));load.version=COD1_PRECACHE_VERSION;load.bytes=sizeof(load);strcpy(load.name,name);
+-  slot=trap_Cod1ModelPrecache(&load);if(!GscTurretFactoryModelCurrent(&l)||slot<=0||slot>COD1_PRECACHE_MODELS)goto done;
+-  query.slot=(unsigned)slot;memset(&resource,0,sizeof(resource));status=trap_Cod1ModelResourceReference(&query,&resource);
+-  if(!GscTurretFactoryModelCurrent(&l))goto done;
+- }
+- if(status!=1||!GscTurretFactoryModelReference(&resource,name,slot))goto done;
+- index=G_Cod1ScriptModelResolve(name,&path);
+- if(!GscTurretFactoryModelCurrent(&l)||index<=0||index>=MAX_MODELS||!path||strcmp(path,name))goto done;
+- validate=resource;validate.operation=COD1_MODEL_RESOURCE_VALIDATE;expected=validate;memset(&result,0,sizeof(result));
+- if(trap_Cod1ModelResourceReference(&validate,&result)!=1||memcmp(&validate,&result,sizeof(result))||
+-  memcmp(&validate,&expected,sizeof(expected))||
+-  !GscTurretFactoryModelCurrent(&l)||strcmp(path,name))goto done;
+- /* No external work after this point. Resource and entity publication use
+-  * copied values; retirement can never redirect this write to a new slot. */
+- r->modelIndex=index;r->modelPath=path;strcpy(r->model,name);r->modelResource=resource;
+- g_entities[ref->slot].model=(char*)path;g_entities[ref->slot].s.modelindex=index;ok=1;
++ r->modelChanging=0;ok=GscTurretFactoryBody(r);
+ done:
++ if(!ok&&attempted){status=GscTurretFactoryDObjCancel(&l.before);if(status!=COD1_DOBJ_OK&&status!=COD1_DOBJ_STALE){
++  if(GscTurretFactorySame(r,&l.before)){r->broken=1;r->dobj=1;memset(&r->topology,0,sizeof(r->topology));}
++  else G_Error("turret new DObj cleanup could not be certified");
++ }else if(GscTurretFactorySame(r,&l.before)){r->dobj=0;memset(&r->topology,0,sizeof(r->topology));}}
++ if(!ok&&prefix&&GscTurretFactorySame(r,&l.before)){r->modelChanging=0;r->broken=1;if(oldHeld){r->dobj=1;r->topology=oldTopology;}}
++ else if(!ok&&prefix&&oldHeld)G_Error("turret old DObj cleanup could not be certified");
+  gscFactoryTurretBusy=0;
+- if(!ok)GscTestError(error,cap,"turret model registration resource/owner/phase boundary refused");
++ if(!ok)GscTestError(error,cap,prefix?"turret model prefix committed; reset/rebuild/link ownership failed":"turret model lookup/resource/owner refused before publication");
+  return ok;
+ }
+diff --git a/src/game/gsc_host/g_cod1_weapon_registration.inc b/src/game/gsc_host/g_cod1_weapon_registration.inc
+--- a/src/game/gsc_host/g_cod1_weapon_registration.inc
++++ b/src/game/gsc_host/g_cod1_weapon_registration.inc
+@@ -80,6 +80,10 @@
+ static int WeaponRegistrationMarker(const WeaponRegistrationLease *lease) {
+     static const unsigned keys[6]={C1CP47_F_ENABLE,C1CP47_F_MODE,C1CP47_K_SAVE,C1CP47_F_ENABLE,C1CP47_K_SAVE,C1CP47_F_MODE};
+     int values[6]={1,lease->scene.mode,0,1,0,lease->scene.mode},i,value;char text[MAX_STRING_CHARS];
++#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
++    if(lease->scene.owner_kind==C1_ITEM_OWNER_MAP)return WeaponRegistrationScope(lease)&&
++        GscTestItemMarker(&lease->scene,lease->logical_ms,0)&&WeaponRegistrationScope(lease);
++#endif
+     for(i=0;i<6;++i) {
+         if(!WeaponRegistrationScope(lease))return 0;
+         value=GscConfigInteger47(keys[i]);
+diff --git a/src/server/sv_cod1_dobj.inc b/src/server/sv_cod1_dobj.inc
+--- a/src/server/sv_cod1_dobj.inc
++++ b/src/server/sv_cod1_dobj.inc
+@@ -9,6 +9,8 @@
+ static uint64_t cod1DObjTopologySerial;
+ static int cod1DObjBuildBusy, cod1DObjBuildCancelled;
+ static cod1SpatialActorKey_t cod1DObjPendingKey;
++static int cod1DObjFactoryBuild;
++static sharedEntity_t cod1DObjFactoryBody;
+ 
+ static void CD_Mutated(void) {
+     if (cod1DObjMutation != UINT64_MAX) ++cod1DObjMutation;
+@@ -88,12 +90,37 @@
+     return COD1_DOBJ_OK;
+ }
+ 
++/* Constructed native turret projection, not a class/Actor admission. The
++ * trusted GAME caller authenticates its private factory row; ENGINE verifies
++ * this exact visible/linked physical subset and keeps every body byte stable
++ * across resource callbacks. It never rewrites collision/visibility/linkage. */
++static int CD_FactoryBody(const sharedEntity_t*e){
++ static const float mins[3]={-32,-32,0},maxs[3]={32,32,56};unsigned i;uint32_t bits;
++ if(!e||e->r.bmodel||!e->r.linked||e->r.contents!=0x200004||e->s.solid||e->s.eType!=0||e->s.density||e->s.loopSound||
++  !(e->r.svFlags&SVF_USE_CURRENT_ORIGIN)||(e->r.svFlags&(SVF_NOCLIENT|SVF_BOT|SVF_CASTAI))||
++  e->s.pos.trType!=TR_STATIONARY||e->s.apos.trType!=TR_INTERPOLATE||
++  memcmp(e->r.mins,mins,12)||memcmp(e->r.maxs,maxs,12))return 0;
++ for(i=0;i<3;i++){memcpy(&bits,e->r.currentOrigin+i,4);if((bits&0x7fffffffu)>0x49742400u)return 0;memcpy(&bits,e->r.currentAngles+i,4);if((bits&0x7fffffffu)>0x49742400u)return 0;}
++ return 1;
++}
++static int CD_FactoryEligible(const cod1SpatialActorKey_t*key,sharedEntity_t**out){
++ sharedEntity_t*e;
++ if(!CS_TableReady())return COD1_DOBJ_UNAVAILABLE;
++ if(!CS_KeyValid(key)||key->slot<MAX_CLIENTS)return COD1_DOBJ_INVALID;
++ if((cod1DObjEpoch&&cod1DObjEpoch!=key->epoch)||(cod1SpatialEpoch&&cod1SpatialEpoch!=key->epoch)||
++  cod1DObjInstances[key->slot]||cod1SpatialActors[key->slot].active)return COD1_DOBJ_STALE;
++ if(key->slot>=(uint32_t)sv.num_entities)return COD1_DOBJ_INVALID;
++ e=SV_GentityNum(key->slot);if(e->s.number!=(int)key->slot||!CD_FactoryBody(e))return COD1_DOBJ_INVALID;
++ *out=e;return COD1_DOBJ_OK;
++}
++
+ static int CD_TransactionValid(const cod1SpatialActorKey_t *key,
+                               sharedEntity_t *entity, uint64_t mutation) {
+     sharedEntity_t *current;
+     return cod1DObjBuildBusy && !cod1DObjBuildCancelled &&
+         cod1DObjMutation == mutation && CS_KeyEqual(&cod1DObjPendingKey, key) &&
+-        CD_Eligible(key, &current) == COD1_DOBJ_OK && current == entity;
++        (cod1DObjFactoryBuild?CD_FactoryEligible(key,&current):CD_Eligible(key,&current))==COD1_DOBJ_OK&&current==entity&&
++        (!cod1DObjFactoryBuild||!memcmp(entity,&cod1DObjFactoryBody,sizeof(*entity)));
+ }
+ 
+ static int CD_AcquireResource(const char *path, const cod1SpatialActorKey_t *key,
+@@ -192,7 +219,7 @@
+     int status, topologyStatus;
+     if (!request || !summary) return COD1_DOBJ_INVALID;
+     input = *request;
+-    if (input.version != COD1_DOBJ_VERSION || input.bytes != sizeof(input) ||
++    if ((input.version != COD1_DOBJ_VERSION && input.version != COD1_DOBJ_FACTORY_BUILD_VERSION) || input.bytes != sizeof(input) ||
+         !input.modelCount ||
+         !CS_KeyValid(&input.key)) return COD1_DOBJ_INVALID;
+     if (input.modelCount > COD1_DOBJ_MODELS_MAX) return COD1_DOBJ_OVERFLOW;
+@@ -202,13 +229,16 @@
+     if (input.animationTree || cod1DObjBuildBusy) return COD1_DOBJ_UNAVAILABLE;
+     if (cod1DObjMutation == UINT64_MAX || cod1DObjTopologySerial == UINT64_MAX)
+         return COD1_DOBJ_OVERFLOW;
+-    status = CD_Eligible(&input.key, &entity);
++    if(input.version==COD1_DOBJ_FACTORY_BUILD_VERSION&&(input.modelCount!=1||input.models[0].tag[0]))return COD1_DOBJ_INVALID;
++    status = input.version==COD1_DOBJ_FACTORY_BUILD_VERSION?CD_FactoryEligible(&input.key,&entity):CD_Eligible(&input.key,&entity);
+     if (status != COD1_DOBJ_OK) return status;
+     memset(acquired, 0, sizeof(acquired));
+     memset(models, 0, sizeof(models));
+     candidate = NULL;
+     cod1DObjBuildBusy = 1; cod1DObjBuildCancelled = 0;
+     cod1DObjPendingKey = input.key;
++    cod1DObjFactoryBuild=input.version==COD1_DOBJ_FACTORY_BUILD_VERSION;
++    if(cod1DObjFactoryBuild)cod1DObjFactoryBody=*entity;
+     mutation = cod1DObjMutation;
+     candidate = CD_NewInstance();
+     if (!candidate) { status = COD1_DOBJ_UNAVAILABLE; goto finished; }
+@@ -260,6 +290,7 @@
+     CD_DisposeInstance(candidate);
+     cod1DObjBuildBusy = 0; cod1DObjBuildCancelled = 0;
+     memset(&cod1DObjPendingKey, 0, sizeof(cod1DObjPendingKey));
++    cod1DObjFactoryBuild=0;memset(&cod1DObjFactoryBody,0,sizeof(cod1DObjFactoryBody));
+     return status;
+ }
+ 
+diff --git a/src/server/sv_cod1_dobj_query.inc b/src/server/sv_cod1_dobj_query.inc
+--- a/src/server/sv_cod1_dobj_query.inc
++++ b/src/server/sv_cod1_dobj_query.inc
+@@ -76,7 +76,9 @@
+         CD_ExportOverlap(out, bytes, &cod1DObjTopologySerial, sizeof(cod1DObjTopologySerial)) ||
+         CD_ExportOverlap(out, bytes, &cod1DObjBuildBusy, sizeof(cod1DObjBuildBusy)) ||
+         CD_ExportOverlap(out, bytes, &cod1DObjBuildCancelled, sizeof(cod1DObjBuildCancelled)) ||
+-        CD_ExportOverlap(out, bytes, &cod1DObjPendingKey, sizeof(cod1DObjPendingKey))) return 1;
++        CD_ExportOverlap(out, bytes, &cod1DObjPendingKey, sizeof(cod1DObjPendingKey)) ||
++        CD_ExportOverlap(out, bytes, &cod1DObjFactoryBuild, sizeof(cod1DObjFactoryBuild)) ||
++        CD_ExportOverlap(out, bytes, &cod1DObjFactoryBody, sizeof(cod1DObjFactoryBody))) return 1;
+     for (i = 0; i < MAX_GENTITIES; ++i) if (cod1DObjInstances[i]) {
+         if (CD_ExportOverlap(out, bytes, cod1DObjInstances[i], sizeof(*cod1DObjInstances[i])) ||
+             CD_ExportOverlap(out, bytes, cod1DObjInstances[i]->entity,
+diff --git a/src/game/gsc_host/g_cod1_item_registration_owner.inc b/src/game/gsc_host/g_cod1_item_registration_owner.inc
+new file mode 100644
+--- /dev/null
++++ b/src/game/gsc_host/g_cod1_item_registration_owner.inc
+@@ -0,0 +1,45 @@
++/* Private owner of one actual R121 journal. Binding adds lifetime checks;
++ * it does not manufacture registration/completion or remove profile admission.
++ * Kind may change only once, PREPARED before any valid public Read receipt. */
++enum { C1_ITEM_OWNER_LEGACY=0,C1_ITEM_OWNER_MAP=1 };
++enum { C1_ITEM_STARTUP_CLOSED,C1_ITEM_STARTUP_PREPARED,C1_ITEM_STARTUP_VM,C1_ITEM_STARTUP_HOST };
++#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
++typedef struct {
++ GscSession*session;uint64_t id,mapEpoch,journalEpoch,incarnation,serial;
++ uint32_t moduleId,fingerprint,revision,metadata;int active,initialPhase,startNow;
++} GscItemMapBinding;
++static GscItemMapBinding gscItemMapBinding;
++static uint64_t gscItemMapBindingSerial;
++static int gscItemMapBindingBusy,gscItemMapBindingCancelled;
++static int GscItemMapBindingMatches(const GscTestItemScene*l){
++ const GscItemMapBinding*b=&gscItemMapBinding;
++ return l&&l->owner_kind==C1_ITEM_OWNER_MAP&&l->owner_serial&&b->active&&l->owner_serial==b->serial&&
++  l->session==b->session&&l->id==b->id&&l->map_epoch==b->mapEpoch&&
++  l->epoch==b->journalEpoch&&l->incarnation==b->incarnation&&l->module_id==b->moduleId&&
++  l->fingerprint==b->fingerprint&&l->registry_revision==b->revision;
++}
++static void GscItemMapBindingCancel(void){
++ gscItemMapBinding.active=0;gscItemMapBinding.initialPhase=C1_ITEM_STARTUP_CLOSED;if(gscItemMapBindingBusy)gscItemMapBindingCancelled=1;
++}
++static int GscItemMapBindingCurrent(const GscTestItemScene*,int);
++static int GscItemMapBindingAdopt(void);
++static int GscItemMapStartupInitial(const GscTestItemScene*);
++#endif
++static int GscItemRegistrationOwnerIdentity(const GscTestItemScene*l){
++ if(!l||l->owner_kind!=gscTestItem.owner_kind||l->owner_serial!=gscTestItem.owner_serial)return 0;
++ if(l->owner_kind==C1_ITEM_OWNER_LEGACY)return !l->owner_serial;
++#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
++ if(l->owner_kind==C1_ITEM_OWNER_MAP)return GscItemMapBindingMatches(l);
++#endif
++ return 0;
++}
++
++/* Callback-free early gate, before the publisher copies borrowed intent. */
++static int GscItemRegistrationInitialFlag(void){
++ if(gscTestItem.owner_kind==C1_ITEM_OWNER_LEGACY)return gscTestItemInitialization;
++#if defined(COD1_GSC_R216_GAMEPLAY_WIP) && COD1_GSC_R216_GAMEPLAY_WIP
++ if(gscTestItem.owner_kind==C1_ITEM_OWNER_MAP)return GscItemMapBindingMatches(&gscTestItem)&&
++  (gscItemMapBinding.initialPhase==C1_ITEM_STARTUP_VM||gscItemMapBinding.initialPhase==C1_ITEM_STARTUP_HOST);
++#endif
++ return 0;
++}
