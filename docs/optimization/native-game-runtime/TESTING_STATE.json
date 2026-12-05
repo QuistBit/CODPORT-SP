@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 71,
+  "last_completed_development_iteration": 72,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 7,
+    "completed_iterations_since_anchor": 8,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "E0071 unchanged GUI input before map; do not retry without fix/new evidence",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 71
+      "last_checked_iteration": 72
     }
   },
   "last_full_training_attempt": {
@@ -111,21 +111,17 @@
       }
     ],
     "last_research_result": {
-      "id": "E0073-remaining-GetMoveDelta-DATA",
-      "iteration": 71,
-      "experiment": "E0073",
-      "source_parent": "6714b602ade341e1019ba37585be563a8ce63f4f",
+      "id": "E0074-magicbullet-orchestration",
+      "iteration": 72,
+      "experiment": "E0074",
+      "source_parent": "83a103fce1dcd03069128ee87f6eee79b2086cb7",
       "production_src_tree": "1f24b412b4365fd91b48bc26db9966e15ab1f69e",
-      "status": "BOUNDED_SOURCE_AND_DATA_ACCEPTED",
+      "status": "BOUNDED_STATIC_CONTRACT_ACCEPTED",
       "production_changed": false,
       "integration_change_added": false,
-      "component_groups": 216,
-      "source_sites": 4,
-      "leaves": 9,
-      "evidence": "evidence/iteration-0071/README.md",
-      "VM_or_Session_execution": false,
-      "GAME_or_Actor_authority": false,
-      "performance_claim": false
+      "evidence": "evidence/iteration-0072/README.md",
+      "native_host_restored": false,
+      "gameplay_or_performance_claim": false
     },
     "last_component_result": {
       "id": "E0073-remaining-GetMoveDelta-DATA",
@@ -219,17 +215,18 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NCR-100 / NGR-0117B4C",
-    "mechanism": "Original magicbullet native handler contract",
-    "next_step": "Reuse E0039 seven-call stock metadata/retail table/hash and function0x20032090; inspect the matching original GAME body beyond known argc/weapon/vector entry checks. Recover full weapon/vector validation/order, trace/damage/event and owner/reentry behavior before a real implementation. Use installed dumpbin/available local disassembly witnesses; no new global call census or empty handler.",
-    "resume_evidence": "evidence/iteration-0037/original-native-boundary.md",
+    "id": "NCR-100 / NGR-0117B4C2",
+    "mechanism": "Original world-source bullet/trigger lifecycle",
+    "next_step": "Recover only filter0x20043DD0/callback0x20043810, state/timer+1A4/+1A8 meanings and world-source/notify staging; implement a real common server path with actual consumer once sufficient. Do not wrap RTCW or fake a player.",
+    "resume_evidence": "evidence/iteration-0072/README.md",
     "do_not_repeat": [
-      "Completed GetMoveDelta source census and four remaining DATA qualification",
-      "E0048 integer literal audit/unchanged preflight",
+      "E0074 closed caller/endpoint/backend/table/census without new dependency",
+      "E0073 qualified remaining DATA paths",
+      "E0048 unchanged numeric refusal",
       "E0071 unchanged GUI blocker",
-      "Completed E0070/E0072 core/adapter tests without changed dependency"
+      "Unchanged E0070/E0072 core/adapter suites"
     ],
-    "verification": "Source/binary-bound original contract result, then adequate production component/compile checks if implementation is justified. Game only for a newly uncovered interaction.",
-    "preserved_blockers": "B3B2 remains at existing E0048/B4B2 integer/GetFloat frontier; full Training at unchanged E0071 input. Independent P1 continues."
+    "verification": "Matching original static contract first; changed production requires compile and sufficient components. Game only for uncovered interaction; full Training cadence remains due/blocked, not passed.",
+    "preserved_blockers": "Original ENGINE getter B4B2/E0048 and GUI E0071 unchanged; independent P1 reconstruction remains available."
   }
 }
