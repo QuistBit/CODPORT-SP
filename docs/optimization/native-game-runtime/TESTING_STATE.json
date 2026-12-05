@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 104,
+  "last_completed_development_iteration": 105,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 40,
+    "completed_iterations_since_anchor": 41,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0071 full Training/input remains open. E0106 component/build map adapter accepted bounded; next addressed startup is not full attempt/pass or cadence reset.",
+      "reason": "E0071 full Training/input unchanged. E0107 is addressed legacy startup compatibility, no full attempt/pass/reset; independent-map acceptance deferred by internal constructor/pose/frame prerequisites.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 104
+      "last_checked_iteration": 105
     }
   },
   "last_full_training_attempt": {
@@ -435,26 +435,24 @@
       }
     ],
     "last_research_result": {
-      "id": "E0106-map-adapter-item-startup",
-      "iteration": 104,
-      "source_parent": "e59c27577a0c7ca290e4207c25f2d97f2911e3a6",
+      "id": "E0107-legacy-compatibility-route-qualification",
+      "iteration": 105,
+      "source_parent": "5b2455c2ded05be346427d4ebb46e99024ec8094",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
       "proposal_src_tree": "d8d4e651304a3b86b9d1bc6967b3d4c854a54485",
-      "status": "ACCEPTED_BOUNDED_NOT_APPLIED",
+      "status": "ACCEPTED_BOUNDED_LEGACY_ONLY",
       "production_changed": false,
-      "proposal_changed": true,
+      "proposal_changed": false,
       "integration_change_added": false,
-      "component_cases_per_configuration": 61,
-      "configurations": [
-        "plain",
-        "MSVC-x86-ASan"
-      ],
-      "GAME_compile": "ISOLATED_PROPOSAL_PASS",
-      "proposal_GAME_sha256": "7b212140244b678036235286ff4b04a3b55d53f98ab5d87755274eeb534f5636",
-      "game_runs": 0,
+      "GAME_compile": "REUSED_UNCHANGED_E0106",
+      "component_tests": "REUSED_UNCHANGED_122",
+      "game_runs": 1,
+      "legacy_completed_native_frames": 15,
+      "map_owner_runtime_observed": null,
+      "independent_map_accepted": false,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0104/README.md"
+      "evidence": "evidence/iteration-0105/README.md"
     },
     "last_component_result": {
       "id": "E0094-look-parameter-phase",
@@ -483,16 +481,26 @@
       "evidence": "evidence/iteration-0069/README.md"
     },
     "last_addressed_GAME_mechanism_attempt": {
-      "iteration": 100,
-      "source_commit": "657fd0b9c1c12660db450ff0a5de049aa135e80b",
-      "source_identity_verified": true,
-      "first_native_frame_completed": true,
-      "native_current_exclusive_1000_to_1700_completed": true,
-      "game_attempt_evidence": "evidence/iteration-0100/game-acceptance.json",
-      "individual_command_trace": false,
-      "actual_input_tested": false,
+      "id": "E0107-legacy-compatibility-route-qualification",
+      "iteration": 105,
+      "source_parent": "5b2455c2ded05be346427d4ebb46e99024ec8094",
+      "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
+      "proposal_src_tree": "d8d4e651304a3b86b9d1bc6967b3d4c854a54485",
+      "status": "ACCEPTED_BOUNDED_LEGACY_ONLY",
+      "production_changed": false,
+      "proposal_changed": false,
+      "integration_change_added": false,
+      "GAME_compile": "REUSED_UNCHANGED_E0106",
+      "component_tests": "REUSED_UNCHANGED_122",
+      "game_runs": 1,
+      "legacy_completed_native_frames": 15,
+      "map_owner_runtime_observed": null,
+      "independent_map_accepted": false,
       "full_training": false,
-      "user_Proton_parity": false
+      "performance_claim": false,
+      "evidence": "evidence/iteration-0105/README.md",
+      "owned_child_reaped": true,
+      "source_and_modules_verified": true
     },
     "last_addressed_original_ENGINE_attempt": {
       "iteration": 78,
@@ -507,26 +515,24 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0106-map-adapter-item-startup",
-      "iteration": 104,
-      "source_parent": "e59c27577a0c7ca290e4207c25f2d97f2911e3a6",
+      "id": "E0107-legacy-compatibility-route-qualification",
+      "iteration": 105,
+      "source_parent": "5b2455c2ded05be346427d4ebb46e99024ec8094",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
       "proposal_src_tree": "d8d4e651304a3b86b9d1bc6967b3d4c854a54485",
-      "status": "ACCEPTED_BOUNDED_NOT_APPLIED",
+      "status": "ACCEPTED_BOUNDED_LEGACY_ONLY",
       "production_changed": false,
-      "proposal_changed": true,
+      "proposal_changed": false,
       "integration_change_added": false,
-      "component_cases_per_configuration": 61,
-      "configurations": [
-        "plain",
-        "MSVC-x86-ASan"
-      ],
-      "GAME_compile": "ISOLATED_PROPOSAL_PASS",
-      "proposal_GAME_sha256": "7b212140244b678036235286ff4b04a3b55d53f98ab5d87755274eeb534f5636",
-      "game_runs": 0,
+      "GAME_compile": "REUSED_UNCHANGED_E0106",
+      "component_tests": "REUSED_UNCHANGED_122",
+      "game_runs": 1,
+      "legacy_completed_native_frames": 15,
+      "map_owner_runtime_observed": null,
+      "independent_map_accepted": false,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0104/README.md"
+      "evidence": "evidence/iteration-0105/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -825,39 +831,28 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B4T2B2B2B1C",
-    "status": "TESTING",
-    "mechanism": "One addressed genuine startup/native-frame acceptance for changed map registration/placed host initialization; no full Training claim",
+    "id": "NGR-0117B4T2B2B2B2",
+    "status": "IN_PROGRESS",
+    "mechanism": "Migrate factory row/Prepare/precache owner onto the real shared map journal, retaining strict callback/lifetime fences and prerequisite phase bounds",
     "dependencies": [
-      "E0106 current-source12file NOT_APPLIED proposal and final GAME7b212140",
-      "Existing original Training/assets/Mesa/module staging/owned600s watchdog and existing frame profile observer",
-      "Current source/patch/source-tree/build pins and loaded-module readback"
+      "E0106 current12file NOT_APPLIED proposal, real bound journal/map admission/VM-HOST window",
+      "Existing original31150/233D0 constructor and native prepare/finish/ticket/resource contracts; E0093resolver13 and replacement/reset DObj proofs",
+      "E0107 source/profile qualification: ordinary Training legacy route is compatible but cannot accept independent owner; unchanged independent frontier86 still awaits qualified constructor/current pose/frame"
     ],
-    "question": "Does original Training really initialize the bound journal, pass VM/host/close phases and progress native/current/exclusive frames with real CW/resources and placed entities?",
-    "source_base": "e59c27577a0c7ca290e4207c25f2d97f2911e3a6",
-    "proposal_src_tree": "d8d4e651304a3b86b9d1bc6967b3d4c854a54485",
-    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0104/proposed-registration-owner.patch",
-    "proposal_pin": {
-      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0104\\proposed-registration-owner.patch",
-      "bytes": 58504,
-      "sha256": "85bab3a91bd671705546b36a4f5dde4d02074920a4a45fbb1b8c5409404efdc8"
-    },
-    "candidate_GAME": {
-      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0104\\game-owned\\windows-x86\\bin\\qagamex86.dll",
-      "bytes": 4068864,
-      "sha256": "7b212140244b678036235286ff4b04a3b55d53f98ab5d87755274eeb534f5636"
-    },
     "acceptance": [
-      "Verify exact source/patch/build/module identities before launch, preserve immutable originals and use existing runtime tooling",
-      "At most one addressed run with existing +set g_cod1FrameProfile 1 and bounded600s loading/test/cleanup allowance, reaping only own PID/creation/image",
-      "Positive GSC started after the source close/failure gate plus actual native/current/exclusive completed frame groups; log any placed-weapon registration, without inferring actual placed coverage from silence",
-      "On failure diagnose exact new item startup/registration owner/resource boundary and correct the common mechanism; never disable guards or alter original GSC",
-      "No menu/RDP/software reinstall/preflight/new harness/full Training attempt/reset; source dependencies changed, so the former successful E0102 frame run is not sufficient for this composition",
-      "Common version2 constructor remains off; running existing version1 consumers does not accept factory ABI/pose. If a truly incompatible paired module is needed build it from exact proposed source, not a stale mixture"
+      "Continue current-source12fileproposal preserving all activeC4 phase/cache fixes; shared ABI and constructor selector stay off",
+      "Capture actual journal owner kind/binding serial/CI epoch/incarnation and current map/Session identity in row/operation, without manufacturing complete bits",
+      "Before implementation qualify the actual applicable map/Session/frame phase; if constructor is required before current journal adoption, implement a real separate early owner from actual map certificates rather than forcing ready/legacy flags",
+      "Replace remaining legacy initial flag use in Prepare/precache with qualified common initialization permission, preserve late existing-resource behavior and copied request/current callback semantics",
+      "New map CurrentClock invokes callback-capable owner checks. Keep Body as a pure checked predicate; put real owner callbacks before final row/entity/allocation/serial/phase checks in ThreadCurrent/ModelCurrent/PrepareCurrent. Recheck after the final callback, never keep stale row acceptance",
+      "Preserve registered-before-model/partial-prepare/VM cancellation ticket, keyed deletion/reused slot, DObj replacement/reset/link/cleanup and negative ENGINE Build no-ticket semantics",
+      "Use existing real producer/map owner and model/constructor components for changed dependencies; no fake successful Current/pose, no repeated original13/math/game/menu/RDP without new grounds"
     ],
-    "evidence": "evidence/iteration-0104/README.md",
+    "evidence": "evidence/iteration-0105/README.md",
+    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0104/proposed-registration-owner.patch",
+    "proposal_src_tree": "d8d4e651304a3b86b9d1bc6967b3d4c854a54485",
     "not_external_blocker": true,
-    "then": "After bounded live acceptance, migrate remaining factory Body/Direct/Current/Prepare/precache owner; genuine current tags/pose/firstthink/independent frame before selector and shared integration"
+    "then": "Genuine current tags/pose/firstthink/independent frame, qualified selector; revisit B1C with an actually exercising independent bootstrap, then integration/full campaign acceptance"
   },
   "current_test_build": {
     "source_commit": "d166e0942c90b7d4c272b2bedde61b275604d037",
@@ -870,5 +865,14 @@
     "scope": "GAME-only update for existing E0090full package, bounded Windows originalGSC initial frames, directProton instructions; fullgame/Proton not accepted",
     "private_download_receipt": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\outputs\\CODPORT-SP-E0101-download.json",
     "expires_utc": "2026-12-06T15:28:06.144144+00:00"
+  },
+  "deferred_independent_map_acceptance": {
+    "id": "NGR-0117B4T2B2B2B1C",
+    "status": "BLOCKED",
+    "scope": "Independent map/journal startup, not legacy compatibility",
+    "internal_dependency": "Qualified native constructor/current tags/pose/firstthink/independent frame and an exercising independent bootstrap",
+    "evidence": "evidence/iteration-0105/coverage-qualification.json",
+    "blocks_independent_P1_to_P9": false,
+    "retry_when": "Prerequisite implementation changes the actual independent route; no legacy replay as substitute"
   }
 }
