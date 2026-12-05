@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 102,
+  "last_completed_development_iteration": 103,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 38,
+    "completed_iterations_since_anchor": 39,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0071 actual input/full Training remains open. E0104 is bounded transitive registration admission diagnosis, no new observed game regression/full attempt/pass or cadence reset.",
+      "reason": "E0071 actual input/full Training remains open. E0105 is isolated journal binding component/build work; no full attempt/pass or cadence reset.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 102
+      "last_checked_iteration": 103
     }
   },
   "last_full_training_attempt": {
@@ -435,24 +435,26 @@
       }
     ],
     "last_research_result": {
-      "id": "E0104-transitive-registration-owner-diagnosis",
-      "iteration": 102,
-      "source_parent": "5de6ba24bd53dcca1f4a48ba59bb5599c877d84c",
+      "id": "E0105-real-journal-map-binding",
+      "iteration": 103,
+      "source_parent": "6b7eebea732cc74feddf7fc23ad1879aea60079d",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "status": "ACCEPTED_BOUNDED_DIAGNOSIS",
+      "status": "ACCEPTED_BOUNDED_NOT_APPLIED",
       "production_changed": false,
+      "proposal_changed": true,
       "integration_change_added": false,
-      "component_cases_per_configuration": 9,
+      "component_cases_per_configuration": 38,
       "configurations": [
         "plain",
         "MSVC-x86-ASan"
       ],
-      "GAME_compile": "REUSED_UNCHANGED",
+      "GAME_compile": "ISOLATED_PROPOSAL_PASS",
+      "proposal_GAME_sha256": "762ee320afc22550ba2dfe1aa8097b52364e5b63c2fbe42d0c603c2653629158",
       "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0102/README.md",
-      "mechanism": "Existing map read service still requires R121 completed journal owner; reject metadata-only row replacement, qualify shared owner first"
+      "evidence": "evidence/iteration-0103/README.md",
+      "mechanism": "Bind actual initialized journal to monotonic map/Session owner shared by real producer/reader; legacy admission intentionally retained for next adapter stage"
     },
     "last_component_result": {
       "id": "E0094-look-parameter-phase",
@@ -505,24 +507,26 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0104-transitive-registration-owner-diagnosis",
-      "iteration": 102,
-      "source_parent": "5de6ba24bd53dcca1f4a48ba59bb5599c877d84c",
+      "id": "E0105-real-journal-map-binding",
+      "iteration": 103,
+      "source_parent": "6b7eebea732cc74feddf7fc23ad1879aea60079d",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "status": "ACCEPTED_BOUNDED_DIAGNOSIS",
+      "status": "ACCEPTED_BOUNDED_NOT_APPLIED",
       "production_changed": false,
+      "proposal_changed": true,
       "integration_change_added": false,
-      "component_cases_per_configuration": 9,
+      "component_cases_per_configuration": 38,
       "configurations": [
         "plain",
         "MSVC-x86-ASan"
       ],
-      "GAME_compile": "REUSED_UNCHANGED",
+      "GAME_compile": "ISOLATED_PROPOSAL_PASS",
+      "proposal_GAME_sha256": "762ee320afc22550ba2dfe1aa8097b52364e5b63c2fbe42d0c603c2653629158",
       "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0102/README.md",
-      "mechanism": "Existing map read service still requires R121 completed journal owner; reject metadata-only row replacement, qualify shared owner first"
+      "evidence": "evidence/iteration-0103/README.md",
+      "mechanism": "Bind actual initialized journal to monotonic map/Session owner shared by real producer/reader; legacy admission intentionally retained for next adapter stage"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -821,28 +825,46 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B4T2B2B2B1",
-    "parent_task": "NGR-0117B4T2B2B2B",
+    "id": "NGR-0117B4T2B2B2B1B",
+    "parent_task": "NGR-0117B4T2B2B2B1",
     "status": "IN_PROGRESS",
-    "mechanism": "Separate the completed item-registration journal owner from the R121 profile, before replacing factory row ownership",
+    "mechanism": "Activate map-specific admission over the real bound journal, with the full item startup interval including post-SessionStart placed weapons",
     "dependencies": [
-      "E0104 actual provider graph and admission counterexample",
-      "Existing real R121 producer/linked-item/registered-before-model/partial-failure/complete-after-resource/CS marker semantics",
-      "Existing map registry, Session/map certificates, E0103 initial registration lifetime; current declaration carrier remains mode43"
+      "E0105 actual binding and shared producer/reader generation with legacy admission retained",
+      "Existing unchanged real initializer/publisher/model/marker/linked completion algorithms",
+      "Actual GscTestStartPrepared sequence: GscTestRegisterPlacedWeapons follows SessionStart; E0103model scope ends before that host work"
     ],
     "acceptance": [
-      "Implement an explicit private owner binding for the common completed registration state, preserving an unchanged legacy adapter and a real map-owned adapter; no boolean OR granting legacy-scene status from metadata alone",
-      "Bind/adopt only an actual initialized matching journal under current GscMapItemBegin/Session/registry/map receipts; preserve CI epoch/incarnation/operation/resources and distinguish map metadata from completion",
-      "Use E0103 startup scope for initial publication and real per-operation owner checks for later Read/Current; retain CS/resource/linked descriptor completion/first-gap/callback/deletion/reuse/poison semantics",
-      "Actual producer and reader must share the same owner generation; no separate guessed complete bitset, fake resource provider or empty Project success",
-      "Targeted actual-source components and GAME build for changed production/proposal code; then update Body/Current/construct to consume the qualified owner before real tags/pose/frame/selector",
-      "Do not change the mode43 startup carrier as a shortcut; complete removal of that frontend compatibility dependency needs its own qualified initialization path"
+      "Continue current-source eleven-file NOT_APPLIED proposal; active srcC4 fixes and shared DObj ABI unchanged",
+      "Legacy kind0 adapter unchanged; map kind1 may select map admission only after actual journal binding, never from metadata alone/OR of legacy checks",
+      "Replace retained mode/profile admission in CurrentClock/Admission/reader marker with explicit current map/journal/Session owner; preserve module/CI fingerprint/CS/resource/operation/completion/poison and final callback fences",
+      "Own and close the actual initial ITEM registration interval including legitimate host placed-weapon work after SessionStart; E0103 model VM-busy window alone is insufficient. No permanent legacy flag or blanket busy exemption",
+      "Producer and reader share one journal/binding generation; no duplicate guessed bitset/no fake successful Project/resource provider. Public receipt transition must preserve the prepared-before-valid-Read proof",
+      "Targeted actual-source components/ASan and GAME build for changed proposal; no repeated original13/model195/closed getter/phase/game setup without changed dependency",
+      "Then migrate Body/Direct/Current/Prepare and precache phase to the qualified adapter; genuine tags/pose/firstthink/independent frame before selector"
     ],
-    "evidence": "evidence/iteration-0102/README.md",
-    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0101/proposed-factory-model-registration.patch",
+    "evidence": "evidence/iteration-0103/README.md",
+    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0103/proposed-registration-owner.patch",
+    "proposal_pin": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0103\\proposed-registration-owner.patch",
+      "bytes": 46957,
+      "sha256": "6fefd290cfbe3afab51836c6e320f08c0f349e35e1a33c4ce132805f8a6626ab"
+    },
+    "proposal_files": [
+      "src/game/cod1_dobj.h",
+      "src/game/g_cod1_entity_host.h",
+      "src/game/g_cod1_mapspawn.h",
+      "src/game/gsc_host/g_cod1_gsc_test.c",
+      "src/game/gsc_host/g_cod1_item_precache_host.inc",
+      "src/game/gsc_host/g_cod1_map_items.inc",
+      "src/game/gsc_host/g_cod1_turret_factory.inc",
+      "src/game/gsc_host/g_cod1_turret_factory_model.inc",
+      "src/server/sv_cod1_dobj.inc",
+      "src/server/sv_cod1_dobj_query.inc",
+      "src/game/gsc_host/g_cod1_item_registration_owner.inc"
+    ],
     "not_external_blocker": true,
-    "do_not_repeat": "Nine admission cases/source graph, original13resolver, E0103scope/195cases/game/software/RDP setup unless their dependencies change; no current-game failure claim from hypothetical mode0",
-    "then": "Resume independent factory row/constructor and genuine current pose/tags/firstthink/frame before selector; common ABI still NOT_APPLIED"
+    "then": "Complete independent row/constructor ownership, genuine current pose/tags/frame; shared ABI integration and selector remain separate"
   },
   "current_test_build": {
     "source_commit": "d166e0942c90b7d4c272b2bedde61b275604d037",
