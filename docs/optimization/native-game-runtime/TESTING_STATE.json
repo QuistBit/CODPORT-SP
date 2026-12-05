@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 72,
+  "last_completed_development_iteration": 73,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 8,
+    "completed_iterations_since_anchor": 9,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "E0071 unchanged GUI input before map; do not retry without fix/new evidence",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 72
+      "last_checked_iteration": 73
     }
   },
   "last_full_training_attempt": {
@@ -111,15 +111,15 @@
       }
     ],
     "last_research_result": {
-      "id": "E0074-magicbullet-orchestration",
-      "iteration": 72,
-      "experiment": "E0074",
-      "source_parent": "83a103fce1dcd03069128ee87f6eee79b2086cb7",
+      "id": "E0075-native-trigger-lifecycle",
+      "iteration": 73,
+      "experiment": "E0075",
+      "source_parent": "f179b8ca032bcad18dc4768ca7815e34675d7a7f",
       "production_src_tree": "1f24b412b4365fd91b48bc26db9966e15ab1f69e",
       "status": "BOUNDED_STATIC_CONTRACT_ACCEPTED",
       "production_changed": false,
       "integration_change_added": false,
-      "evidence": "evidence/iteration-0072/README.md",
+      "evidence": "evidence/iteration-0073/README.md",
       "native_host_restored": false,
       "gameplay_or_performance_claim": false
     },
@@ -216,17 +216,18 @@
   ],
   "next_architecture_task": {
     "id": "NCR-100 / NGR-0117B4C2",
-    "mechanism": "Original world-source bullet/trigger lifecycle",
-    "next_step": "Recover only filter0x20043DD0/callback0x20043810, state/timer+1A4/+1A8 meanings and world-source/notify staging; implement a real common server path with actual consumer once sufficient. Do not wrap RTCW or fake a player.",
-    "resume_evidence": "evidence/iteration-0072/README.md",
+    "mechanism": "Production native trigger activation queue with actual GAME producer and current-frame consumer",
+    "next_step": "Implement common activation queue using saved original stage1: both refs/stamps, one receiver per wave, swap-remove, current VM between waves, overflow/reentry/partial resume. First settle the source-level native-notify boundary while VM/Session is busy; preserve ownership/endon guards. Do not add an unused queue helper or new test GAME. World and two-argument damage/ENGINE coercion remain separate incomplete boundaries.",
+    "resume_evidence": "evidence/iteration-0073/README.md",
     "do_not_repeat": [
-      "E0074 closed caller/endpoint/backend/table/census without new dependency",
-      "E0073 qualified remaining DATA paths",
-      "E0048 unchanged numeric refusal",
+      "E0074 caller/endpoint/backend/table/census",
+      "E0075 filter/producer/think/table/constants and saved scheduler emulations",
+      "E0073 remaining DATA qualification",
+      "E0048 unchanged refusal",
       "E0071 unchanged GUI blocker",
-      "Unchanged E0070/E0072 core/adapter suites"
+      "Completed core/adapter suites without changed dependency"
     ],
-    "verification": "Matching original static contract first; changed production requires compile and sufficient components. Game only for uncovered interaction; full Training cadence remains due/blocked, not passed.",
-    "preserved_blockers": "Original ENGINE getter B4B2/E0048 and GUI E0071 unchanged; independent P1 reconstruction remains available."
+    "verification": "Changed production: affected-module compile and adequate real-component tests of queue ordering/reentry/deletion/slot-reuse/partial resume/overflow. Game only for uncovered interaction; full Training remains due blocked, not passed.",
+    "preserved_blockers": "E0048/GetFloat/postlink and E0071 GUI unchanged; internal P1 implementation remains available."
   }
 }

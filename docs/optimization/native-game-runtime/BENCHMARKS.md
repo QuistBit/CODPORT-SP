@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0075 /0073 — original static lifecycle, без performance-измерения.** Source1f24/бинарники unchanged; compile/components/game/A-B/CPU/wall/memory NR. Queue capacity256 и record12B — layout, не замер стоимости; ускорение/full SV не заявляются. [Результат](evidence/iteration-0073/README.md).
+
 **E0074 /0072 — static architecture result, без benchmark.** Production1f24 и бинарные модули неизменны; новых сборок, игровых запусков, A/B, CPU/wall/memory измерений нет. Две CRT-выборки endpoint — статический call-contract вывод, не замер стоимости. Ускорение/полный SV тик не заявляются. [Доказательства](evidence/iteration-0072/README.md).
 
 **E0073 /0071 — real-resource functional diagnostics, не ускорение.** Current source1f24 unchanged, Windows VPS/KVM4vCPU/MSVC x86. Plain108+ASan108 DATA groups, один child/config; concurrent builds, CPU/wall/peak/binary/commands в [build-summary](evidence/iteration-0071/build-summary.json). Нет повторных A/B/B-A, softwareGL не использовался, короткие process metrics не измеряют GAME handler/full SV tick/FPS. [Exact functional outcomes](evidence/iteration-0071/component-summary.json).
