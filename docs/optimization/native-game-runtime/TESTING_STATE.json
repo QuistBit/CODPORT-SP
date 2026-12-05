@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 110,
+  "last_completed_development_iteration": 111,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 46,
+    "completed_iterations_since_anchor": 47,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0071 full Training/input blocker unchanged. E0112 static non-Actor caller/controller qualified; storage/mask/cache lifetime and real provider/firstthink/independent frame pending. No new full attempt/pass/reset.",
+      "reason": "E0071 full Training/input blocker unchanged. E0113 original layout/masks/null-tree component contract qualified; actual provider/tree/controller owner/firstthink/independent frame pending. No new full attempt/pass/reset.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 110
+      "last_checked_iteration": 111
     }
   },
   "last_full_training_attempt": {
@@ -435,22 +435,23 @@
       }
     ],
     "last_research_result": {
-      "id": "E0112-nonactor-turret-pose-contract",
-      "iteration": 110,
-      "source_parent": "d8c35276afb1c760188aeafecbfeb3777ab0ea37",
+      "id": "E0113-original-pose-layout-mask-nulltree",
+      "iteration": 111,
+      "source_parent": "b3abbe46ca727e8718666f4548a4937f3bfb2ef0",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
       "proposal_src_tree": "e11d1a9fee8bd8a6e25e2c4ac348afe1584f133f",
-      "status": "CALLER_AND_CONTROLLER_STATIC_CONTRACT_QUALIFIED",
+      "status": "BOUNDED_ORIGINAL_ENGINE_NATIVE_PASS",
       "production_changed": false,
       "proposal_changed": false,
       "integration_change_added": false,
-      "static_pin_checks": "PASS",
-      "new_native_tests": 0,
+      "new_original_cases": 10,
+      "new_original_calls": 20,
+      "probe_compile": "PASS",
       "GAME_compile": "REUSED_UNCHANGED",
       "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0110/README.md"
+      "evidence": "evidence/iteration-0111/README.md"
     },
     "last_component_result": {
       "id": "E0094-look-parameter-phase",
@@ -513,22 +514,23 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0112-nonactor-turret-pose-contract",
-      "iteration": 110,
-      "source_parent": "d8c35276afb1c760188aeafecbfeb3777ab0ea37",
+      "id": "E0113-original-pose-layout-mask-nulltree",
+      "iteration": 111,
+      "source_parent": "b3abbe46ca727e8718666f4548a4937f3bfb2ef0",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
       "proposal_src_tree": "e11d1a9fee8bd8a6e25e2c4ac348afe1584f133f",
-      "status": "CALLER_AND_CONTROLLER_STATIC_CONTRACT_QUALIFIED",
+      "status": "BOUNDED_ORIGINAL_ENGINE_NATIVE_PASS",
       "production_changed": false,
       "proposal_changed": false,
       "integration_change_added": false,
-      "static_pin_checks": "PASS",
-      "new_native_tests": 0,
+      "new_original_cases": 10,
+      "new_original_calls": 20,
+      "probe_compile": "PASS",
       "GAME_compile": "REUSED_UNCHANGED",
       "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0110/README.md"
+      "evidence": "evidence/iteration-0111/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -827,27 +829,28 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B4T2B2B2B3P2",
+    "id": "NGR-0117B4T2B2B2B3P3",
     "status": "IN_PROGRESS",
-    "mechanism": "Qualify exact original DObj17/50 transform layout, requested/controller/final masks and cache/tree/model lifetime before server pose-provider implementation",
+    "mechanism": "Implement a real server-owned lazy turret pose protocol from the qualified original masks/no-tree/controller sequence, in a separate shared-interface proposal",
     "dependencies": [
-      "E0112 direct non-Actor firstthink22630->prepare45a90/controller22dc0/8d->449ff0/8b->449f50 contract",
-      "Existing7d->47cd80 and7e->4766e0; saved math/resource/native-call evidence reused",
-      "Current E0111 thirteen-file NOT_APPLIED proposal/source e11d1a9fee8bd8a6e25e2c4ac348afe1584f133f and SV DObj topology/resource associations"
+      "E0113 original constructor/layout/masks/no-tree/model/duplicate/cache contract and10cases20actual ENGINE calls",
+      "E0112 direct non-Actor firstthink/controller gate/writer path",
+      "Current E0111 thirteen-file NOT_APPLIED proposal/source e11d1a9fee8bd8a6e25e2c4ac348afe1584f133f and actual SV DObj association/resource owners"
     ],
     "acceptance": [
-      "Resolve separate object17/object50 fields and block30+offset*64 bases; do not assume both boneCount",
-      "Qualify required/controller/final masks and cold/hot cache/time/tree/duplicate/multi-model behavior including original controller writes",
-      "Establish map/allocation/topology/resource/tree/controller/time invalidation and reentry boundaries sufficient for real current tags; explicit no-tree/unanimated conditions",
-      "Reuse closed numeric kernels/Actor/math/resource proofs; do not infer owner from topology/name/bind transform or Actor Face clocks",
-      "Then implement genuine server pose provider as a separate reviewable shared-interface patch if needed; preserve tag absence and registered-model boundary, selector off until real firstthink/frame",
-      "Profile23568B logical snapshot/admission before integration; no fullgame/Proton/performance claim from static/component proof"
+      "Use the existing ordered topology/resources and real map/allocation/topology/resource identity; no duplicated FS/model owner or topology-as-pose permission",
+      "An explicit validated evaluation epoch and actual tree/controller state must own the cache; ENGINE14e43f4 is an invalidation serial, not physical/logical milliseconds. Do not invent a current/no-tree/ready flag",
+      "Implement sampled-local/controller-composition/computed-model masks, incremental requested dependencies and same-epoch final-row reuse; real null-tree path may use identity roots/bind nonroots only after null tree is established",
+      "Preserve named duplicate/current canonical copies, attachment parents, controller-before-model order and separate world placement;476070/476100 operand/evaluation order differs, existing numeric kernels must be composed/extended accordingly",
+      "Qualify real factory DObj creation/tree inputs and publish a minimal separate shared-interface patch rather than inferring missing state from version2 topology receipt; nonempty tree may not silently take null branch",
+      "Component checks on actual new implementation, current proposal GAME/changed ABI consumers compile, genuine firstthink/independent frame before enabling selector/B1C; no unchanged fullgame preflight",
+      "Keep registered-model refusal until the provider is real; profile23568B logical snapshot/admission before production integration"
     ],
     "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0109/proposed-registration-owner.patch",
     "proposal_src_tree": "e11d1a9fee8bd8a6e25e2c4ac348afe1584f133f",
-    "evidence": "evidence/iteration-0110/README.md",
+    "evidence": "evidence/iteration-0111/README.md",
     "not_external_blocker": true,
-    "then": "Qualified current pose owner/provider, actual firstthink/independent frame and eligible bootstrap before B1C retry"
+    "then": "Real current tags/firstthink/independent frame and eligible independent bootstrap; performance/integration acceptance"
   },
   "current_test_build": {
     "source_commit": "d166e0942c90b7d4c272b2bedde61b275604d037",

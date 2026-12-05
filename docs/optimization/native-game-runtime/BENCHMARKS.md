@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0113 /0111 — functional original probe, no A/B.** [Receipt](evidence/iteration-0111/validation-summary.json):10cases/20ENGINE calls; compile wall0.847859s, native wall0.097394s/CPU0.046875s/peakWS6000640B. Probe`05c6a8d6cc2260327064f9992f2a90952955054b35dce6a09643ba0d9952d735`; original/probe notASan. These timings include process/mapping/checks, not pose cost/server tick/hardwareFPS. Active/proposal/user binaries unchanged;23568B logical snapshot/admission remains unprofiled.
+
 **E0112 /0110 — static architecture research, no measurement.** Active sourcec4a6/proposale11d/userGAMEa605 unchanged. No new CPU/wall/memory performance samples or A/B; previous compile/component results reused.23568B logical snapshot and admission cost remain unprofiled. [Contract/limits](evidence/iteration-0110/README.md).
 
 **E0111 /0109 — correctness, no speed A/B.** Source`e11d1a9fee8bd8a6e25e2c4ac348afe1584f133f`, GAME`f59ab8c2b02d899c67129a3ec6b67e15fc699454cf1a3234265267dce50d55df`, build wall57.124s. [Functional CPU/wall/memory/commands](evidence/iteration-0109/validation-summary.json):126candidate cases +control1; supervisor CPU excludes compiler descendants. New actual admission cost/frequency and unchanged logical23568B thread snapshot still unprofiled. No fullSV/server2ms/hardwareFPS claim.

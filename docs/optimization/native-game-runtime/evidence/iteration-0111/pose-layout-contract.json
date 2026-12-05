@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "experiment": "E0113",
+  "original_ENGINE_sha256": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "method": "Targeted manual dumpbin inspection with source-bound native calls, hashes and explicit scope; raw commercial disassembly stays private",
+  "spans": {
+    "constructor": {
+      "start": "0x476e00",
+      "end_exclusive": "0x477015",
+      "sha256": "b9fc6c3dbb13ac053b55ede1aca72dfe054960a6458591382d0869ef86acaaca"
+    },
+    "dependency": {
+      "start": "0x4763a0",
+      "end_exclusive": "0x47650d",
+      "sha256": "f1c509823f231f8f2ad4411f324b94bc00e013f99d92992dde63068695738ecc"
+    },
+    "model": {
+      "start": "0x4766e0",
+      "end_exclusive": "0x476de3",
+      "sha256": "35cbb69a4de80f25dae71d2ea85dce69b7f64309c6f34a7f7d90f3c3c9a5c2d4"
+    },
+    "cache_size_epoch_bind": {
+      "start": "0x4770d0",
+      "end_exclusive": "0x47714f",
+      "sha256": "d0f7dda942fe125360f17c76e3dea6673c691d0cbd2be5d209afcca7d2c5d334"
+    },
+    "gate": {
+      "start": "0x477250",
+      "end_exclusive": "0x47728d",
+      "sha256": "4aad64f358a960c8866c7332fdc05aa2f5973650eb3fd827ed88a87bc265281d"
+    },
+    "epoch_vm_entry_prefix": {
+      "start": "0x44b880",
+      "end_exclusive": "0x44b8aa",
+      "sha256": "80aa3383a79bdbcdc3ba497a5de6fdaaaafaccbc391ed5ec8d80088d21d0a443"
+    },
+    "controller-compose-order": {
+      "start": "0x476070",
+      "end_exclusive": "0x47618c",
+      "sha256": "40cb4cfe3c7bd13c6ec5c37875ec9c28dffe5d914507a0510faeed4a1d46a0a7"
+    }
+  },
+  "layout": {
+    "object16": "Accepted model count",
+    "object17": "Total concatenated bones, strict less128",
+    "object18": "Ordered model pointers",
+    "object38": "Per-model input flag words",
+    "object48": "Per-model attachment bone ordinal;ff unattached",
+    "object50": "Per-model first bone ordinal (0 for model0)",
+    "object00": "Optional original tree pointer",
+    "object04": "Current skeleton block pointer",
+    "object08": "ENGINE invalidation serial compared by equality",
+    "block00": "16-byte sampled-local bits",
+    "block10": "16-byte controller composition bits",
+    "block20": "16-byte computed-model bits",
+    "block30": "64-byte model records (translation30/34/38)",
+    "block30_plus64N": "32-byte quaternion/translation local records",
+    "total_block_bytes": "0x30+96*N"
+  },
+  "epoch_units": "14e43f4 is an incrementing nonzero invalidation counter at inspected VM entry, not a millisecond value. No proof of every invalidator or a server tick equivalence.",
+  "controller_composition": "4766e0 chooses476070 for ordinary pending hierarchy vs476100 for controller-mask rows. These have different quaternion operand/evaluation order; no new nontrivial numeric parity claim.",
+  "no_tree": "47cd80 captured treeNULL skips47bd40 and fills required missing roots identity and nonroots decoded bind quaternion/zero local translation;7e then adds binds and hierarchy. Null tree must be genuine, not unknown/omitted metadata.",
+  "same_epoch": "Already-final rows bypass local/controller/model work in the qualified protocol; world placement remains a separate transform. No global remove-correctness permission."
+}
