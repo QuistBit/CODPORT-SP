@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0080 /0078:** actual original ENGINE→GAME script API102DWORD exchange observed at runtime; specific slots21/17/88 resolved and static bodies qualified. Это исследование внутренних script services, не изменение port DLL exports/syscall ABI и не завершение P9. E0040 binder is reused; ENGINE disk packing resolved via private read-only image, bytes not published. [Evidence](evidence/iteration-0078/README.md).
+
 **5 декабря2026 / E0079:** GAME-private combat ticket получил typed native source; g_combat/entity-host/gsc-test consumers согласованно пересобраны. DLL exports E0078/E0079 сверены (`dllEntry`, `vmMain`). Межмодульные syscall/VM/client signatures не менялись; это не retail ABI/P9 приёмка. [Private contract/пределы](evidence/iteration-0077/SERVER_INTERFACE.md).
 
 Дата:4 декабря2026; E0052 / iteration0050. Parent `ac040d6976a21f0e5a161455aca7eb6d6a22317c`, производственный src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` без изменений. Это baseline/карта оставшейся работы, не приёмка P9.

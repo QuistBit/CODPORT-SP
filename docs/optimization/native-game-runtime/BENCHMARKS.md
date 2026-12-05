@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0080 /0078 — original data capture, не A/B.** Один original startup process: CPU200.125s, wall71.304s, peak working set234127360B; captured ENGINE/API at8.820s, subsequent natural exit1/reaped. Это whole startup/Mesa/GUI/CGAME workload, не dedicated/headless/SV tick proof и не hardware FPS. Port не запускался, production unchanged, no speed claim. [Данные/границы](evidence/iteration-0078/original-world-object-contract.json).
+
 **E0079 /0077 — architecture/correctness, без performance A/B.**4accepted native runs (source26+26cases и native GAME adapter plain/ASan). CPU/wall/peak-memory — whole-child functional diagnostics, stdout plain/ASan equal; полного GAME/SV или speed claim нет. Повторный module build связан с изменённой queue dependency; прежние source runs не final acceptance. [Команды/данные](evidence/iteration-0077/validation-summary.json).
 
 **E0078 /0076 — correctness reconstruction, без performance A/B.**10native component processes plain/ASan; CPU/wall/peak memory и Common KVM4vCPU environment сохранены в summary, это не real hit cost/full SV. Выводы plain/ASan functional cases равны; прежние fixture timing outputs не используются как speed proof. GAME4025344B; no acceleration claim. [Данные/команды](evidence/iteration-0076/validation-summary.json).

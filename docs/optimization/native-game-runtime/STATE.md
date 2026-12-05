@@ -1,5 +1,11 @@
 # Состояние Native Campaign Restoration
 
+**Итерация0078 / E0080 — actual original ENGINE API recovered, world object boundary.** Один адресный original run дал real102-pointer script API и private runtime ENGINE image. Entity push21→46a630, integer17→46a580, notify88→468640; world проходит object-reference Value tag7, factory uncached metadata(class<<8)|6d/entity number16-bit, не fake gentity generation.6closed functions/3switch tables/static assertions PASS. Полный map retirement/notify argument order/VM world value не приняты. [Результат/ограничения](evidence/iteration-0078/README.md).
+
+**Далее приоритет B4B2:** новый image теперь содержит actual GetFloat-shaped provider index4/0x00469e10. Закрыть только body/type/error/FP frontier по сохранённому material, затем общий VM/Session consumer fix. Не повторять старый refusal audit/новый launch/census. Это новая доказательная база для E0048, сама числовая семантика ещё не восстановлена.
+
+Production730f35/ABI unchanged; GAME4054…8bbc проверена, compile/components/A-B NR. Capture8.82s до natural exit1 at71.304s/own child reaped, reason unqualified; original16PK3/modules/Steam/Mesa unchanged, no gameplay pass. Bootstrap E0040 переиспользован, не новая приёмка. Parentd995473/basebe32540, принятая вершина — Git. Technical78/count14; full70–72 BLOCKED E0071/attempt69/passnull, новое production integration change не добавлено.
+
 **Итерация0077 / E0079 — native GAME world-source identity принята bounded.** NONE/allocated ENTITY/map-owned WORLD сохраняются в actual CombatCapture и deferred combat queue; WORLD без фиктивной generation. Selected mode43/nativeThreads, source validation отдельно от native victim tail, unrelated busy guards сохранены. Внешний world/NONE payload пока undefined; VM world value/full bullet/trigger не приняты. [Результат](evidence/iteration-0077/README.md).
 
 **Проверки:**52source/capture/queue/dispatcher cases и E0078 GAME adapter plain/ASan PASS,4native runs. Final4module build/3TU deps/7byte-identical+1EOF-only snapshot/export names PASS; VM/Session244/120unchanged source closures подтверждены, suites reused. Source`730f35a0cce5e837a270740c46b93f67ce4e0d9e`, GAME`4054c37e5bb71f1a9dd950fd4840a169c126c76f088b8464329cb44979008bbc`,4026880B. Whole GAME не ASan; actual world damage/full game/performance не заявляются. Native source stage добавлен к pending integration.
