@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 83,
+  "last_completed_development_iteration": 84,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 19,
+    "completed_iterations_since_anchor": 20,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "E0071 unchanged GUI input before map; do not retry without fix/new evidence",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 83
+      "last_checked_iteration": 84
     }
   },
   "last_full_training_attempt": {
@@ -107,7 +107,7 @@
   ],
   "architecture_work_state": {
     "head_before_policy_update": "a8e2d1c21939e59c5fa1afaaf11f677f114bee0d",
-    "production_src_tree": "83281dcb6b1d46048904c764264c9c29d256c3ff",
+    "production_src_tree": "bbb01ca21c6ff1505560475e3e078ffec2f41ee3",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
     "integration_batch_changes": [
       {
@@ -263,6 +263,21 @@
         "evidence": "evidence/iteration-0082/README.md",
         "shared_client_ABI_changed": false,
         "performance_claim": false
+      },
+      {
+        "id": "E0086-independent-item-calls",
+        "iteration": 84,
+        "source_parent": "5f337d0842bbac955fd6417be2202755b68978c8",
+        "production_src_tree": "bbb01ca21c6ff1505560475e3e078ffec2f41ee3",
+        "status": "BOUNDED_COMPONENT_AND_CHANGED_GRAPH_FRONTIER_ACCEPTED_PENDING_GAME",
+        "production_changed": true,
+        "mechanism": "Independent item-call class/flags admission plus copied count owner and actual late GAME map lifecycle services; no Actor/vehicle/Training grant",
+        "component_cases": 123,
+        "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
+        "GAME_sha256": "7c9e40462a1828e7604aa882c02c91a8e5a59d87108cbe0db528e31c809f99e9",
+        "evidence": "evidence/iteration-0084/README.md",
+        "shared_client_ABI_changed": false,
+        "performance_claim": false
       }
     ],
     "last_research_result": {
@@ -284,16 +299,18 @@
       "GAME_or_gameplay_or_performance_claim": false
     },
     "last_component_result": {
-      "id": "E0085-spawn-profile-boundary",
-      "iteration": 83,
-      "source_parent": "be2771f140df6b19d068f9386a61a9d62e0b28c7",
-      "production_src_tree": "83281dcb6b1d46048904c764264c9c29d256c3ff",
-      "status": "DIAGNOSTIC_ACCEPTED_IMPLEMENTATION_NEXT",
-      "production_changed": false,
-      "mechanism": "Original registered optional flags -> existing exact transport -> legacy item class admission/later real map owner",
-      "component_cases": 11,
-      "component_scope": "authored actual VM compile/link only, no host/entity execution",
-      "evidence": "evidence/iteration-0083/README.md",
+      "id": "E0086-independent-item-calls",
+      "iteration": 84,
+      "source_parent": "5f337d0842bbac955fd6417be2202755b68978c8",
+      "production_src_tree": "bbb01ca21c6ff1505560475e3e078ffec2f41ee3",
+      "status": "BOUNDED_COMPONENT_AND_CHANGED_GRAPH_FRONTIER_ACCEPTED_PENDING_GAME",
+      "production_changed": true,
+      "mechanism": "Independent item-call class/flags admission plus copied count owner and actual late GAME map lifecycle services; no Actor/vehicle/Training grant",
+      "component_cases": 123,
+      "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
+      "GAME_sha256": "7c9e40462a1828e7604aa882c02c91a8e5a59d87108cbe0db528e31c809f99e9",
+      "evidence": "evidence/iteration-0084/README.md",
+      "shared_client_ABI_changed": false,
       "performance_claim": false
     },
     "last_game_acceptance_attempt": {
@@ -306,13 +323,14 @@
       "evidence": "evidence/iteration-0069/README.md"
     },
     "last_addressed_GAME_mechanism_attempt": {
-      "iteration": 82,
+      "iteration": 84,
       "type": "dedicated early prepass; not full Training",
-      "evidence": "evidence/iteration-0082/README.md",
+      "evidence": "evidence/iteration-0084/README.md",
       "provider_selected": true,
       "postlink_reached": false,
       "automatic_ATR_reads": 0,
-      "new_frontier": "spawn:1382"
+      "new_frontier": "getWeaponClassname:1677",
+      "actual_item_creation_observed": false
     },
     "last_addressed_original_ENGINE_attempt": {
       "iteration": 78,
@@ -327,28 +345,32 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0085-spawn-profile-boundary",
-      "iteration": 83,
-      "source_parent": "be2771f140df6b19d068f9386a61a9d62e0b28c7",
-      "production_src_tree": "83281dcb6b1d46048904c764264c9c29d256c3ff",
-      "status": "DIAGNOSTIC_ACCEPTED_IMPLEMENTATION_NEXT",
-      "production_changed": false,
-      "mechanism": "Original registered optional flags -> existing exact transport -> legacy item class admission/later real map owner",
-      "component_cases": 11,
-      "component_scope": "authored actual VM compile/link only, no host/entity execution",
-      "evidence": "evidence/iteration-0083/README.md",
+      "id": "E0086-independent-item-calls",
+      "iteration": 84,
+      "source_parent": "5f337d0842bbac955fd6417be2202755b68978c8",
+      "production_src_tree": "bbb01ca21c6ff1505560475e3e078ffec2f41ee3",
+      "status": "BOUNDED_COMPONENT_AND_CHANGED_GRAPH_FRONTIER_ACCEPTED_PENDING_GAME",
+      "production_changed": true,
+      "mechanism": "Independent item-call class/flags admission plus copied count owner and actual late GAME map lifecycle services; no Actor/vehicle/Training grant",
+      "component_cases": 123,
+      "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
+      "GAME_sha256": "7c9e40462a1828e7604aa882c02c91a8e5a59d87108cbe0db528e31c809f99e9",
+      "evidence": "evidence/iteration-0084/README.md",
+      "shared_client_ABI_changed": false,
       "performance_claim": false
     },
     "current_graph_frontier": {
-      "observed_iteration": 82,
-      "call": "spawn",
-      "line": 1382,
-      "error": "invalid argument count or literal types",
+      "observed_iteration": 84,
+      "call": "getWeaponClassname",
+      "line": 1677,
+      "error": "unresolved/unsupported native expression call",
       "module": "maps/_load.gsc source-correlated; console unqualified",
-      "evidence": "evidence/iteration-0082/README.md",
-      "diagnosed_iteration": 83,
-      "cause": "Existing argc3 lane fails item-class profile gate; early declaration identity cannot construct ready-map items; legacy item/Actor composition conflict",
-      "diagnosis_evidence": "evidence/iteration-0083/README.md"
+      "source_bytes": 45878,
+      "source_sha256": "b80902856e2e266fc7eecb9b7f5edcf2a7e3f0ed1ec3d22def8f454157e2daff",
+      "archive": "pak4.pk3",
+      "postlink_reached": false,
+      "automatic_ATR_reads": 0,
+      "evidence": "evidence/iteration-0084/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -488,6 +510,19 @@
       "candidate_GAME_sha256": "caa3854a1df23dd562a05d841121aae9bba6f738668af21d771fe750791f97ab",
       "blocks_independent_P1_to_P9": false,
       "evidence": "evidence/iteration-0082/README.md"
+    },
+    {
+      "id": "E0086-independent-item-calls",
+      "status": "TESTING",
+      "scope": [
+        "Real same-map GscMapItemBegin and actual suspended item creation/count/pickup after whole graph/postlink",
+        "Actual admitted Actor field composition with ordinary entity fields and allocation retirement",
+        "Accumulated full Training -> us_intro after E0071 input fix"
+      ],
+      "production_src_tree": "bbb01ca21c6ff1505560475e3e078ffec2f41ee3",
+      "candidate_GAME_sha256": "7c9e40462a1828e7604aa882c02c91a8e5a59d87108cbe0db528e31c809f99e9",
+      "blocks_independent_P1_to_P9": false,
+      "evidence": "evidence/iteration-0084/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -500,19 +535,19 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B4S2",
-    "mechanism": "Separate declared item-call capability from live item/inventory and Actor execution",
-    "next_step": "Implement explicit current Program/declaration item-call admission and its real same-map services/lifecycle binding after consumed early handoff/world readiness before script start. Reuse exact spawn transport and genuine existing initializer; preserve legacy/composed profiles/count ownership. Selector plus real consumer together, no unused API or gate-only bypass.",
-    "resume_evidence": "evidence/iteration-0083/README.md",
-    "priority_reason": "Known next whole-graph blocker with existing production constructor and proved original flags order; no external blocker",
+    "id": "NGR-0117B3B2C",
+    "mechanism": "getWeaponClassname unresolved/unsupported expression call line1677 source-correlated maps/_load.gsc",
+    "next_step": "Reuse existing weapon-classname Program/Runtime/Session native and loaded-CW GAME query, qualify current retained caller/original contract, then connect to current independent declaration owner without Actor grant. Preserve copied arguments/provider/currentness/retirement and existing genuine lookup behavior; compile changed modules, sufficient components and one justified changed-frontier probe.",
+    "resume_evidence": "evidence/iteration-0084/README.md",
+    "priority_reason": "Next actual whole original graph blocker after independent item-call integration; existing production handler available",
     "do_not_repeat": [
-      "E0085 original187B handler/caller/class gate diagnosis",
-      "Unchanged spawn1382 genuine probe",
+      "E0085 spawn original187B/caller diagnosis and E0086 new profile components without changed dependency",
+      "Unchanged spawn1382/classname1677 probe",
       "Closed E0081-E0084 numeric/duration/model proofs",
       "Unchanged E0071 menu blocker",
-      "Further generic infrastructure/census/capture without new dependency"
+      "New generic infrastructure/census/capture without new need"
     ],
-    "verification": "Selection/Actor composition order and retirement/reentry/map change, exact flags and real inventory/constructor owner, stale allocation/deletion/reuse/R43-R57 where affected, changed modules then one justified changed-frontier graph probe",
-    "preserved_blockers": "Wider original GetInt/coercions/arity and full class dispatch unresolved; full Training overdue E0071 attempt69/passnull; automatic ATR/postlink not reached; world retirement/notify/full magicbullet still open; broader numeric range PC/RC/domain/string/arity and duration resource/cache overhead remain open"
+    "verification": "Existing classname query semantics and current CW resources; private Session/declaration ownership, real GAME handler and changed-boundary components/build/probe; no Actor/registry/model grant substitution",
+    "preserved_blockers": "S3 actual item lifecycle/pickup/Actor fields TESTING after postlink; wider original GetInt/flags/classes/coercions; broader numeric range PC/RC/domain/string/arity; full Training overdue E0071 attempt69/passnull; automatic ATR/postlink not reached; duration resource/cache overhead; world retirement/notify/full magicbullet open"
   }
 }

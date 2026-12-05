@@ -1911,6 +1911,8 @@ static void GscTestInitPhase( int levelTime,int early ) {
         G_Printf("R243 player startup capabilities refused: %s\n",error);
         GscTestDrop();GscTestLeave();return;
     }
+    if(early&&!gscTestTurret.selected&&!gscVehicleFramesSelected&&gscTestEarlyProgram.declarationTrees[0]&&
+       !GscDeclarationItemSelect(error,sizeof(error))){G_Printf("[NGR86] independent item calls selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
     if(gscVehicleFramesSelected&&!GscMapItemSelect(error,sizeof(error))){G_Printf("[Campaign] item services selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
     if(gscTestEntityMode==43&&G_Cod1GscFeature47(C1CP47_F_ACTOR_PREFIX)==1){
         GscSessionNodeProgramPlan nodes;

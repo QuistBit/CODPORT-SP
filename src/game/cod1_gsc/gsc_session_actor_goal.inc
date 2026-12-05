@@ -1,5 +1,5 @@
 int gsc_session_select_r222_carbine_items(GscSession *s,char *error,size_t size) {
- if(!s||s->busy||s->program||s->runtime||!s->execution_extensions||(!s->actor_bootstrap_enabled&&!s->actor_program_enabled)||s->grenade_items_enabled||s->carbine_items_enabled)
+ if(!s||s->busy||s->program||s->runtime||!s->execution_extensions||(!s->actor_bootstrap_enabled&&!s->actor_program_enabled)||s->grenade_items_enabled||s->carbine_items_enabled||s->declaration_items_enabled)
   return session_reject(error,size,"carbine native item selection requires idle execution and Actor prefix");
  s->carbine_items_enabled=1;return 1;
 }

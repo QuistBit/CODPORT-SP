@@ -1,5 +1,6 @@
 /* Map-owned item services reuse the qualified native item lifecycle. No
  * Training source selection, assumed BSP grenade count, or fabricated event. */
+#include "../cod1_gsc/gsc_declaration_namespace.h"
 static struct {int selected,ready,constructing;GscSession*session;uint64_t epoch,id;cod1AmmoRegistryReceipt_t registry;int itemIndex[WP_NUM_WEAPONS];uintptr_t itemRow[WP_NUM_WEAPONS];}gscMapItems;
 static int GscMapItemStorageProtected(const void*p,size_t n){return CAR_Overlap(p,n,&gscMapItems,sizeof(gscMapItems));}
 static int GscMapItemOwner(int preparing){
@@ -123,6 +124,16 @@ static int GscMapItemSelect(char*error,size_t cap){
  if(gscMapItems.selected||!gscTestSession||!GscCampaignProgramCurrent(G_Cod1EntityMapEpoch()))return 0;
  if(!gsc_session_select_map_items(gscTestSession,GscMapItemFieldHost(),error,cap))return 0;
  gscMapItems.selected=1;gscMapItems.session=gscTestSession;gscMapItems.epoch=G_Cod1EntityMapEpoch();return 1;
+}
+/* Admission is early metadata; Begin below still requires consumed live map. */
+static int GscDeclarationItemSelect(char*error,size_t cap){
+ GscSession*owner=gscTestSession;uint64_t epoch=G_Cod1EntityMapEpoch();
+ if(gscMapItems.selected||!owner||!gscTestBusy||!gscTestPreparingEarly||!level.spawning||
+    !GscCampaignProgramCurrent(epoch))return 0;
+ if(!gsc_session_select_declaration_items(owner,GscMapItemFieldHost(),error,cap)||
+    owner!=gscTestSession||epoch!=G_Cod1EntityMapEpoch()||!gscTestPreparingEarly||
+    !level.spawning||!GscCampaignProgramCurrent(epoch))return 0;
+ gscMapItems.selected=1;gscMapItems.session=owner;gscMapItems.epoch=epoch;return 1;
 }
 static int GscMapItemBegin(char*error,size_t cap){
  cod1AmmoRegistryReceipt_t registry;cod1ItemLifecycleServices_t services;int ok=0;

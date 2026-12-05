@@ -51,4 +51,11 @@ int gsc_runtime_select_declaration_animation_length(GscRuntime *,
  * Does not enable Actor/turret or root-map execution. */
 int gsc_session_select_declaration_weapon_model(GscSession *,
     const GscWeaponModelHost *,char *,size_t);
+/* Early call admission is metadata only. The copied field provider and real
+ * EntityHost must refuse world operations until their same-map services are
+ * ready. No Actor/root-map/Training grant. Only qualified ammo constructors
+ * and literal flags0/1 are added; legacy item profiles remain exclusive. */
+int gsc_program_select_declaration_items(GscProgram *);
+int gsc_session_select_declaration_items(GscSession *,
+    const GscEntityFieldHost *,char *,size_t);
 #endif

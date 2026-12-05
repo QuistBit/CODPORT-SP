@@ -94,7 +94,7 @@ struct GscSession { int actor_graph_query,actor_graph_check_busy;GscEntityRef ac
     GscNodeQueryHost node_queries;int node_queries_enabled;
     GscVehicleNodeHost vehicle_nodes;int vehicle_nodes_enabled;
     GscAiArrayHost ai_arrays;int ai_arrays_enabled;
-    GscEntityFieldHost grenade_item_fields;int grenade_items_enabled,carbine_items_enabled,composed_map_items_enabled;
+    GscEntityFieldHost grenade_item_fields;int grenade_items_enabled,carbine_items_enabled,composed_map_items_enabled,declaration_items_enabled;
     GscYawMotionHost yaw_motion;int yaw_motion_enabled;
     GscActorGoalHost actor_goal;int actor_goal_enabled,map_actor_goal_enabled;
     GscSessionTurretProgramPlan turret_program;
@@ -320,9 +320,12 @@ static int session_entity_validate(void *user,const GscEntityRef *entity) {
     ref=*entity;valid=s->entities.validate(s->entities.user,&ref);
     return valid==1&&!s->abort_requested;
 }
+static int session_declaration_items_current(GscSession *);
+static int session_entity_spawn_with_flags(void *,const char *,const float[3],int32_t,GscEntityRef *,char *,size_t);
 static int session_entity_spawn(void *user,const char *classname,const float origin[3],
     GscEntityRef *out,char *error,size_t size) {
     GscSession *s=user;GscEntityRef ref;float copy[3];int ok;
+    if(s&&s->declaration_items_enabled)return session_entity_spawn_with_flags(user,classname,origin,0,out,error,size);
     if(!s||!s->busy||s->abort_requested||!s->entities_enabled||!s->entities.spawn||
        s->view.state!=GSC_SESSION_RUNNING||!classname||!origin||!out)
         return session_reject(error,size,"entity creation outside running session");
@@ -349,11 +352,13 @@ static int session_entity_spawn_with_flags(void *user,const char *classname,cons
     memcpy(expected_name,name,sizeof(name));memcpy(position,origin,sizeof(position));
     memcpy(expected_position,position,sizeof(position));memset(&ref,0,sizeof(ref));
     id=s->view.session_id;runtime=s->runtime;now=s->view.logical_ms;
+    if(s->declaration_items_enabled&&!session_declaration_items_current(s))return 0;
     ok=s->entities.spawn_with_flags(s->entities.user,name,position,flags,&ref,error,size);
     if(!s->busy||s->abort_requested||s->view.error[0]||s->view.state!=GSC_SESSION_RUNNING||
        s->view.session_id!=id||s->runtime!=runtime||s->view.logical_ms!=now)return 0;
     if(memcmp(name,expected_name,sizeof(name))||memcmp(position,expected_position,sizeof(position)))
         return session_reject(error,size,"flagged spawn host mutated borrowed classname or origin");
+    if(s->declaration_items_enabled&&!session_declaration_items_current(s))return 0;
     if(ok!=1)return ok==0?0:session_reject(error,size,"flagged spawn host returned invalid success status");
     *out=ref;return 1;
 }
@@ -1601,6 +1606,7 @@ static int session_after_vm(GscSession*,int,char*,size_t);
 static int session_actor_overlap(const void *,size_t,const void *,size_t);
 #include "gsc_session_actor_bootstrap.inc"
 #include "gsc_session_map_item_actor_fields.inc"
+#include "gsc_session_declaration_items.inc"
 #include "gsc_session_delete_transactions.inc"
 #include "gsc_session_loop_fx.inc"
 static int session_player_native(void *user,const GscPlayerNativeRequest *request,
@@ -2262,6 +2268,11 @@ int gsc_session_prepare_runtime(GscSession *s,uint64_t id,char *err,size_t cap){
            !session_animation_resources_current(s))
             return session_failed(s,"R212 namespace query runtime selection failed",err,cap);
     }
+    if(s->declaration_items_enabled&&!s->actor_bootstrap_enabled) {
+        GscEntityFieldHost fields={s,session_declaration_item_classify,session_declaration_item_read,session_declaration_item_write};
+        if(!session_declaration_items_current(s)||!gsc_runtime_select_entity_fields(s->runtime,&fields)||!session_declaration_items_current(s))
+            return session_failed(s,"declaration item fields lost their owner",err,cap);
+    }
     if(s->grenade_items_enabled&&!s->composed_map_items_enabled) {
         GscEntityFieldHost fields={s,session_grenade_item_classify,
             session_grenade_item_read,session_grenade_item_write};
@@ -2276,6 +2287,7 @@ int gsc_session_prepare_runtime(GscSession *s,uint64_t id,char *err,size_t cap){
     if(s->actor_bootstrap_enabled){
         GscEntityFieldHost fields={s,session_actor_classify,session_actor_read,session_actor_write};
         if(s->composed_map_items_enabled){fields.classify=session_map_item_actor_classify;fields.read=session_map_item_actor_read;fields.write=session_map_item_actor_write;}
+        if(s->declaration_items_enabled){fields.classify=session_declaration_item_classify;fields.read=session_declaration_item_read;fields.write=session_declaration_item_write;}
         GscEntityMethodHost methods={s,session_actor_method};
         GscSpawnerTeamMethodHost teams={s,session_actor_team_validate,session_actor_team_set};
         GscAttachmentQueryHost attachments={s,session_actor_attachment};

@@ -187,6 +187,7 @@ struct GscProgram { int automatic_declarations_pending; int r243s_requested;R243
                     int keybinding_syntax, keybinding_mode;
                     int computed_randomint_syntax, computed_randomint_mode;
                     int actor_critical_selected,actor_presence_selected,attachment_queries_selected;int actor_drop_selected,native_animation_roots_selected,owned_numeric_delete_selected,flagged_all_restart_selected,flagged_all_selected;int r238_array_value_cow_selected,r239_mixed_scalar_equality_selected;int configured_precache_interval_selected;int r243_thread_start_selected,r243_same_bucket_wait_selected,r243_scripted_prefix_selected,r243_script_state_selected,r243_scripted_start_selected;
+                    int declaration_items_selected;
                     int delete_transactions_selected,grenade_items_selected,yaw_motion_selected,map_moveto_selected,actor_goal_selected,map_actor_goal_selected,carbine_items_selected;
                     int turrets_selected;int turret_animations_selected,training_rigs_selected;int actor_animations_selected,map_actor_animations_selected;int actor_look_selected,map_actor_look_selected;int random_range_selected,float32_random_range_selected;int r232_source_float_selected,map_source_float_selected;int native_quoted_strings_selected;int function_admission_selected;uint64_t function_admission_token;int developer_selected,developer_value_only,map_developer_selected,map_developer_linking;GscDeveloperScriptSelection developer;
                     int endon_selected,waittillmatch_selected,owned_wait_delivery_selected;
@@ -849,21 +850,32 @@ static int entity_spawn_flags_literal(const GscProgram *g,int index,int32_t *out
     *out=value;return 1;
 }
 int gsc_program_select_r222_carbine_items(GscProgram *g) {
- if(!g||g->invalid||g->linked||g->module_count||g->carbine_items_selected||g->grenade_items_selected)return 0;
+ if(!g||g->invalid||g->linked||g->module_count||g->carbine_items_selected||g->grenade_items_selected||g->declaration_items_selected)return 0;
  g->carbine_items_selected=1;return 1;
+}
+static int entity_spawn_declared_item_class(const GscProgram *g,int index) {
+ const Expr *e;if(!g||index<0||index>=g->expr_count)return 0;e=&g->expr[index];
+ return e->kind==E_STRING&&(!strcmp(e->name,"item_ammo_stielhandgranate_open")||
+                           !strcmp(e->name,"item_ammo_stielhandgranate_closed"));
+}
+int gsc_program_select_declaration_items(GscProgram *g) {
+ if(!g||g->invalid||g->linked||g->module_count||g->declaration_items_selected||
+    g->grenade_items_selected||g->carbine_items_selected)return 0;
+ g->declaration_items_selected=1;return 1;
 }
 static int entity_spawn_flags_class(const GscProgram *g,int index) {
     const Expr *e;
     if(!g||index<0||index>=g->expr_count)return 0;e=&g->expr[index];
     /* Same currently implemented class domain as the production GAME host.
      * Item/actor classes remain held until their constructors are supported. */
-    return e->kind==E_STRING&&(!strcmp(e->name,"script_origin")||
+    return (g->declaration_items_selected&&entity_spawn_declared_item_class(g,index))||
+           (e->kind==E_STRING&&(!strcmp(e->name,"script_origin")||
                               !strcmp(e->name,"script_model")||
         (g->carbine_items_selected&&!strcmp(e->name,"weapon_m1carbine"))||
         ((g->grenade_items_selected || g->carbine_items_selected==2)&&(!strcmp(e->name,"weapon_fraggrenade")||
          !strcmp(e->name,"weapon_stielhandgranate")||
          !strcmp(e->name,"item_ammo_stielhandgranate_open")||
-         !strcmp(e->name,"item_ammo_stielhandgranate_closed"))));
+         !strcmp(e->name,"item_ammo_stielhandgranate_closed")))));
 }
 static int native_query_descriptor(const GscProgram *,const char *);
 #include "gsc_dynamic_randomint_descriptor.inc"
@@ -2806,7 +2818,7 @@ int gsc_program_select_ai_arrays(GscProgram *g) {
     g->ai_arrays_selected=1;return 1;
 }
 int gsc_program_select_r216_items(GscProgram *g) {
-    if(!g||g->invalid||g->linked||g->module_count||g->grenade_items_selected)return 0;
+    if(!g||g->invalid||g->linked||g->module_count||g->grenade_items_selected||g->declaration_items_selected)return 0;
     g->grenade_items_selected=1;return 1;
 }
 int gsc_program_select_hud_elements(GscProgram *g) {
@@ -7249,7 +7261,7 @@ static int runtime_start_capabilities(GscRuntime *r) {
     if(r->program->vector_math_selected&&!r->vector_math_enabled)return rfail(r,0,"selected vector math requires runtime capability");
     if(r->program->ai_arrays_selected&&!r->ai_arrays_enabled)return rfail(r,0,"selected AI arrays require runtime capability");
     if(r->program->carbine_items_selected==2&&!r->entity_fields_enabled)return rfail(r,0,"selected training hints require typed native fields");
-    if(r->program->grenade_items_selected&&!r->entity_fields_enabled)return rfail(r,0,"selected grenade items require typed native field capability");
+    if((r->program->grenade_items_selected||r->program->declaration_items_selected)&&!r->entity_fields_enabled)return rfail(r,0,"selected grenade items require typed native field capability");
     if(r->program->turret_animations_selected&&!r->turret_animations_enabled)return rfail(r,0,"selected turret animation methods require a real runtime host");
     if(r->program->random_range_selected&&(!r->random_range_enabled||!r->randomfloat_enabled||!r->randomfloat.draw))return rfail(r,0,"randomFloatRange requires real selected shared draw owner");
     if(r->program->actor_drop_selected&&!r->actor_drop_enabled)return rfail(r,0,"selected DropWeapon requires a real runtime host");

@@ -140,6 +140,7 @@ static int session_load_modules_with_storage(GscSession *s,char (*storage)[GSC_S
         session_message(error,cap,"R198 spatial natives program selection failed");return 0;
     }
     if(s->ai_arrays_enabled&&!gsc_program_select_ai_arrays(s->program)){session_message(error,cap,"R202 AI array program selection failed");return 0;}
+    if(s->declaration_items_enabled&&!gsc_program_select_declaration_items(s->program)){session_message(error,cap,"declaration item call selection failed");return 0;}
     if(s->grenade_items_enabled&&!gsc_program_select_r216_items(s->program)){session_message(error,cap,"R216 grenade item program selection failed");return 0;}
     if(s->carbine_items_enabled&&!(s->carbine_items_enabled==2?gsc_program_select_r225_training_followup(s->program):gsc_program_select_r222_carbine_items(s->program))){session_message(error,cap,"R222 carbine item selection failed");return 0;}
     if(s->yaw_motion_enabled&&!gsc_program_select_r216_yaw(s->program)){session_message(error,cap,"R216 yaw program selection failed");return 0;}

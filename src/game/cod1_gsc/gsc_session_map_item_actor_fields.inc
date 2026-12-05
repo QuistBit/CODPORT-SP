@@ -3,7 +3,7 @@
  * Actor bootstrap facade. The legacy mutually exclusive selectors stay so. */
 int gsc_session_select_map_items(GscSession*s,const GscEntityFieldHost*input,char*error,size_t cap){
  GscEntityFieldHost copy;
- if(!s||!input||session_animation_namespace_private(s,input,sizeof(*input)))return 0;
+ if(!s||!input||s->declaration_items_enabled||session_animation_namespace_private(s,input,sizeof(*input)))return 0;
  if(!s->map_actor_program_enabled)return gsc_session_select_r216_items(s,input,error,cap);
  if(session_animation_namespace_private(s,error,cap)||session_animation_namespace_overlap(input,sizeof(*input),error,cap))return 0;
  copy=*input;
