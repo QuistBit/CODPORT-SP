@@ -1,5 +1,7 @@
 # Задачи Native Campaign Restoration
 
+**Передача0080/E0082:** NGR-0117B3B2L DONE bounded: independent declaration duration with real GAME query;300component groups/4modules PASS. [Evidence](evidence/iteration-0080/README.md). Full graph/postlink TESTING. Следующий **NGR-0117B3B2W IN_PROGRESS** — getWeaponModel:560: qualify module/call and existing selector/host lifetime; acceptance real model resource consumer without Actor grant, sufficient components/build and one changed-frontier probe. Dependencies: saved E0082 original graph and existing weapon-model code. No new generic infrastructure or repeat unchanged preflight. Read/decode per duration query remains open resource overhead, not speed acceptance. Technical80/count16; full E0071 unchanged.
+
 **Активная передача0079/E0081:** B4B2 numeric int32 GetFloat для explicit typed randomfloat DONE bounded;12864original-helper matches/232VM+Session cases/4modules PASS. Прежний genuine graph отказ516 не воспроизводится; новый getanimlength:24, module пока unqualified, resources0/postlink pending. [Результат](evidence/iteration-0079/README.md).
 
 | Подзадача | Статус | Зависимости | Приёмка / следующий результат |

@@ -1093,6 +1093,7 @@ static void GscTestCheckCompleted( void ) {
     }
 }
 #include "g_cod1_early_program_handoff.inc"
+#include "g_cod1_declaration_length.inc"
 #include "g_cod1_declaration_namespace.inc"
 /* This explicit WIP policy is selected once on an idle Session. It does not
  * assert the original ENGINE's ambient FP policy or upgrade a running VM. */

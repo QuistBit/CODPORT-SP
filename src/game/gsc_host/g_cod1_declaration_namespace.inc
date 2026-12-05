@@ -79,7 +79,7 @@ static int GscTestSelectRequiredDeclarations(const GscDeclarationSelectionSeal*s
  provider.certificate.receipt=seal->epoch;provider.certificate.current=GscCampaignProgramCurrent;
  if(!GscDeclarationSelectionCurrent(seal))return 0;
  accepted=gsc_session_select_required_declarations(seal->session,&provider,error,size);
- if(!GscDeclarationSelectionCurrent(seal)||accepted!=1)return 0;
+ if(!GscDeclarationSelectionCurrent(seal)||accepted!=1||!GscTestSelectDeclarationLength(error,size)||!GscDeclarationSelectionCurrent(seal))return 0;
  G_Printf("[NGR72] REQUIRED_PROVIDER selected=1 epoch=%llu receipt=%llu early=1 catalogs_pending=1\n",(unsigned long long)seal->epoch,(unsigned long long)seal->receipt);
  return GscDeclarationSelectionCurrent(seal);
 }
@@ -114,7 +114,7 @@ static int GscTestSelectDeclarationNamespace(char*error,size_t size){
  if(!GscDeclarationSelectionCurrent(&seal))goto retired;
  accepted=gsc_session_select_declaration_namespace(seal.session,&selection,error,size);
  if(!GscDeclarationSelectionCurrent(&seal))goto retired;
- if(accepted!=1)goto done;ok=1;goto done;
+ if(accepted!=1||!GscTestSelectDeclarationLength(error,size)||!GscDeclarationSelectionCurrent(&seal))goto done;ok=1;goto done;
 retired:GscTestError(error,size,"declaration namespace owner or captured configuration retired");
 done:
  /* Closing our acquired handle is mandatory even after its map scope retires. */

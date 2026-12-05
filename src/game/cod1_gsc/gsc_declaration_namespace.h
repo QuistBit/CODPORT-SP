@@ -34,4 +34,17 @@ int gsc_session_select_required_declarations(GscSession *,
 int gsc_program_capture_required_declarations(GscProgram *);
 int gsc_program_required_declarations(const GscProgram *,GscMapAnimationNames *);
 int gsc_program_publish_required_declarations(GscProgram *,const GscMapAnimationNames *);
+/* Independent read-only XAnim duration capability. Explicit FP controls do
+ * not select scalar arithmetic, Actor/turret playback or native root state.
+ * Selection and host are copied; query current/context stay borrowed. */
+typedef struct {
+    GscAnimationLengthHost host;
+    GscModuleFloatArithmeticProfile profile;
+} GscDeclarationAnimationLengthSelection;
+int gsc_session_select_declaration_animation_length(GscSession *,
+    const GscDeclarationAnimationLengthSelection *,char *,size_t);
+int gsc_program_select_declaration_animation_length(GscProgram *,
+    const GscModuleFloatArithmeticProfile *);
+int gsc_runtime_select_declaration_animation_length(GscRuntime *,
+    const GscDeclarationAnimationLengthSelection *);
 #endif

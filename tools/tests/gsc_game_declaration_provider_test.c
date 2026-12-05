@@ -17,6 +17,7 @@ static struct {uint64_t epoch,receipt;void*user;int(*current)(void*,uint64_t,uin
 static int gp_fault,gp_opens,gp_closes,gp_reads,gp_allocs,gp_frees,gp_file,gp_resources,gp_nested;
 static char gp_expected[C1DT45_READ_CAPACITY];
 static const char*gp_atr;
+static const unsigned char*gp_clip;static size_t gp_clip_bytes;static int gp_clip_open;
 static uint64_t G_Cod1EntityMapEpoch(void){return UINT64_C(0xd43);}
 static int GscTestEarlyCurrent(void){return active&&active->live&&!strcmp(gp_expected,gscTestEarlyProgram.declarationTrees);}
 static int GscCampaignProgramCurrent(uint64_t e){return e==G_Cod1EntityMapEpoch()&&GscTestEarlyCurrent()&&certificate(e);}
@@ -26,15 +27,16 @@ static void GscConfigString47(unsigned key,char*out,size_t n){check(key==1,"fixt
 static void*gp_calloc(size_t n,size_t size){void*p;if(gp_fault==9)return NULL;p=calloc(n,size);if(p)gp_allocs++;return p;}
 static void gp_free(void*p){if(p){gp_frees++;free(p);}}
 static int trap_FS_FOpenFile(const char*path,fileHandle_t*out,int mode){
- check(!gp_file&&mode==FS_READ&&!strncmp(path,"animtrees/",10)&&strstr(path,".atr"),"bounded canonical VFS request");gp_opens++;
+ gp_clip_open=gp_clip&&!strcmp(path,"xanim/ladder_climbup");
+ check(!gp_file&&mode==FS_READ&&(gp_clip_open||(!strncmp(path,"animtrees/",10)&&strstr(path,".atr"))),"bounded canonical VFS request");gp_opens++;
  if(gp_fault==2){*out=0;return -1;}
  *out=gp_file=42;if(gp_fault==6)active->live=0;
  if(gp_fault==21){char e[512];gp_nested=gsc_session_unload(active->session,active->id,e,sizeof(e));}
- return gp_fault==3?0:gp_fault==4?131073:(int)strlen(gp_atr);
+ return gp_fault==3?0:gp_fault==4?(gp_clip_open?16777217:131073):gp_clip_open?(int)gp_clip_bytes:(int)strlen(gp_atr);
 }
 static int trap_FS_ReadCount(void*out,int n,fileHandle_t file){
- int got=n;check(file==42&&gp_file==42&&n==(int)strlen(gp_atr),"exact VFS read extent");gp_reads++;
- if(gp_fault==5)got--;memcpy(out,gp_atr,(size_t)got);
+ int got=n;check(file==42&&gp_file==42&&n==(gp_clip_open?(int)gp_clip_bytes:(int)strlen(gp_atr)),"exact VFS read extent");gp_reads++;
+ if(gp_fault==5)got--;memcpy(out,gp_clip_open?(const void*)gp_clip:(const void*)gp_atr,(size_t)got);
  if(gp_fault==7)active->live=0;
  if(gp_fault==20)strcpy(gscTestEarlyProgram.declarationTrees,"fixture_b");
  return got;
@@ -46,11 +48,16 @@ static void gp_print(const char*f,...){if(strstr(f,"REQUIRED_RESOURCE")){gp_reso
 #define COD1_GSC_VFS_FREE gp_free
 #define Com_sprintf snprintf
 #define G_Printf gp_print
+#include "../../src/qcommon/cod1_actor_root14.h"
+#include "../../src/game/gsc_host/g_cod1_declaration_length.inc"
 #include "../../src/game/gsc_host/g_cod1_declaration_namespace.inc"
 #undef G_Printf
 
 static const char*const gp_names[]={"one","two","missing","empty","oversize","short_read","retire_open","retire_read","retire_close","allocation_failure","retire_log","retired_selection","wrong_user","unsafe_name","release_after_retirement","malformed","zero_declarations","explicit_preserved","empty_preserved","literal_auto_preserved","configuration_change","Session_reentry"};
-int main(void){
+#ifndef GSC_GAME_DECLARATION_PROVIDER_MAIN
+#define GSC_GAME_DECLARATION_PROVIDER_MAIN main
+#endif
+int GSC_GAME_DECLARATION_PROVIDER_MAIN(void){
  int stack,k;
  check(C1DT45_Automatic("*",2)&&!C1DT45_Automatic("*",1)&&!C1DT45_Automatic("*x",3)&&!C1DT45_Automatic("*,a",4)&&!C1DT45_Automatic("auto",5)&&!C1DT45_Automatic(" *",3),"reserved opt-in is exact and bounded");
  printf("GP_SOURCE {\"schema\":1,\"build_id\":\"%s\",\"configuration\":\"%s\",\"GAME_authority\":false,\"VFS_fixture\":true}\n",NS_BUILD_ID,NS_CONFIGURATION);

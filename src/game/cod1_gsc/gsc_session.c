@@ -147,6 +147,7 @@ struct GscSession { int actor_graph_query,actor_graph_check_busy;GscEntityRef ac
     GscSessionRandomIntHost randomint;int randomint_enabled;
     GscSessionRandomFloatHost randomfloat;int randomfloat_enabled;
     int float32_randomfloat_enabled;GscModuleFloatArithmeticProfile float32_randomfloat_profile;
+    int declaration_length_enabled;GscModuleFloatArithmeticProfile declaration_length_profile;
     GscSessionKeyBindingHost keybinding;int keybinding_enabled;
     int computed_randomint_enabled;
     int dynamic_randomint_enabled;
@@ -2230,7 +2231,11 @@ int gsc_session_prepare_runtime(GscSession *s,uint64_t id,char *err,size_t cap){
     if(s->weapon_model_enabled){GscWeaponModelHost host={s,s->map_weapon_model_enabled?session_map_weapon_model_query:session_weapon_model_query};
         if(!session_animation_resources_current(s)||!gsc_runtime_select_weapon_model(s->runtime,&host)||!session_animation_resources_current(s))return session_failed(s,"weapon model runtime selection failed",err,cap);
     }
-    if(s->namespace_length_enabled){GscAnimationLengthHost host={s,s->map_animation_length_enabled?session_map_animation_length_query:session_namespace_length_query};if(!session_animation_resources_current(s)||!(s->map_animation_length_enabled?gsc_runtime_select_map_animation_length(s->runtime,&host):gsc_runtime_select_r233_namespace_animation_length(s->runtime,&host))||!session_animation_resources_current(s))return session_failed(s,"namespace length runtime selection failed",err,cap);}
+    if(s->namespace_length_enabled){
+      GscAnimationLengthHost host={s,(s->map_animation_length_enabled||s->declaration_length_enabled)?session_map_animation_length_query:session_namespace_length_query};
+      GscDeclarationAnimationLengthSelection selection={host,s->declaration_length_profile};
+      if(!session_animation_resources_current(s)||!(s->declaration_length_enabled?gsc_runtime_select_declaration_animation_length(s->runtime,&selection):s->map_animation_length_enabled?gsc_runtime_select_map_animation_length(s->runtime,&host):gsc_runtime_select_r233_namespace_animation_length(s->runtime,&host))||!session_animation_resources_current(s))return session_failed(s,"namespace length runtime selection failed",err,cap);
+    }
     if(s->actor_drop_enabled){GscActorDropHost host={s,session_actor_drop_invoke};if(!session_animation_resources_current(s)||!gsc_runtime_select_r233_actor_drop(s->runtime,&host)||!session_animation_resources_current(s))return session_failed(s,"DropWeapon runtime selection failed",err,cap);}
     if(s->actor_presence_enabled){GscActorPresenceHost host={s,session_actor_presence_read,session_actor_presence_current};
         if(!session_animation_resources_current(s)||!gsc_runtime_select_actor_presence(s->runtime,&host)||!session_animation_resources_current(s))return session_failed(s,"actor presence runtime selection failed",err,cap);

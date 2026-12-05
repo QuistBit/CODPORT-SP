@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 79,
+  "last_completed_development_iteration": 80,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 15,
+    "completed_iterations_since_anchor": 16,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "E0071 unchanged GUI input before map; do not retry without fix/new evidence",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 79
+      "last_checked_iteration": 80
     }
   },
   "last_full_training_attempt": {
@@ -107,7 +107,7 @@
   ],
   "architecture_work_state": {
     "head_before_policy_update": "a8e2d1c21939e59c5fa1afaaf11f677f114bee0d",
-    "production_src_tree": "f0e27f7e04a1c5e4d28dd34f01169ed2a4130ab7",
+    "production_src_tree": "a30fe45d1e3478330844109c8ed02437e8136fa8",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
     "integration_batch_changes": [
       {
@@ -217,6 +217,21 @@
         "shared_client_ABI_changed": false,
         "performance_claim": false,
         "genuine_early_graph_frontier": "getanimlength:24; no RF1/old516 refusal; automatic resources0/postlink unobserved"
+      },
+      {
+        "id": "E0082-declaration-duration",
+        "iteration": 80,
+        "source_parent": "dbad98d7d59560940b3463a480ddd996ae608f8c",
+        "production_src_tree": "a30fe45d1e3478330844109c8ed02437e8136fa8",
+        "status": "COMPONENT_AND_CHANGED_GRAPH_FRONTIER_ACCEPTED_PENDING_GAME",
+        "production_changed": true,
+        "mechanism": "Independent declared XAnim duration profile -> actual VFS/C1AR query; no Actor/root-map/scalar grants",
+        "component_groups": 300,
+        "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
+        "GAME_sha256": "a968757e807418464af106d45cd2391f1dcf413203da9597b29ffc908ecaee74",
+        "evidence": "evidence/iteration-0080/README.md",
+        "shared_client_ABI_changed": false,
+        "performance_claim": false
       }
     ],
     "last_research_result": {
@@ -238,21 +253,19 @@
       "GAME_or_gameplay_or_performance_claim": false
     },
     "last_component_result": {
-      "id": "E0081-numeric-GetFloat",
-      "iteration": 79,
-      "source_parent": "804e5d63dbc7bd09ec3a0a0f1f7362374f8f7ebe",
-      "production_src_tree": "f0e27f7e04a1c5e4d28dd34f01169ed2a4130ab7",
+      "id": "E0082-declaration-duration",
+      "iteration": 80,
+      "source_parent": "dbad98d7d59560940b3463a480ddd996ae608f8c",
+      "production_src_tree": "a30fe45d1e3478330844109c8ed02437e8136fa8",
       "status": "COMPONENT_AND_CHANGED_GRAPH_FRONTIER_ACCEPTED_PENDING_GAME",
       "production_changed": true,
-      "mechanism": "Actual ENGINE int32 -> binary32 at declared RC; typed Program/Runtime/Session randomfloat consumer",
-      "original_numeric_oracle_calls": 12864,
-      "VM_Session_cases": 232,
+      "mechanism": "Independent declared XAnim duration profile -> actual VFS/C1AR query; no Actor/root-map/scalar grants",
+      "component_groups": 300,
       "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
-      "GAME_sha256": "10e63f080aaf7931932fb847732a6aba384066e9e957ac0218435144951c3df8",
-      "evidence": "evidence/iteration-0079/README.md",
+      "GAME_sha256": "a968757e807418464af106d45cd2391f1dcf413203da9597b29ffc908ecaee74",
+      "evidence": "evidence/iteration-0080/README.md",
       "shared_client_ABI_changed": false,
-      "performance_claim": false,
-      "genuine_early_graph_frontier": "getanimlength:24; no RF1/old516 refusal; automatic resources0/postlink unobserved"
+      "performance_claim": false
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -264,14 +277,13 @@
       "evidence": "evidence/iteration-0069/README.md"
     },
     "last_addressed_GAME_mechanism_attempt": {
-      "iteration": 79,
+      "iteration": 80,
       "type": "dedicated early prepass; not full Training",
-      "evidence": "evidence/iteration-0079/README.md",
+      "evidence": "evidence/iteration-0080/README.md",
       "provider_selected": true,
       "postlink_reached": false,
       "automatic_ATR_reads": 0,
-      "old_E0048_refusal_present": false,
-      "new_frontier": "getanimlength:24; module unqualified"
+      "new_frontier": "getWeaponModel:560"
     },
     "last_addressed_original_ENGINE_attempt": {
       "iteration": 78,
@@ -286,28 +298,26 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0081-numeric-GetFloat",
-      "iteration": 79,
-      "source_parent": "804e5d63dbc7bd09ec3a0a0f1f7362374f8f7ebe",
-      "production_src_tree": "f0e27f7e04a1c5e4d28dd34f01169ed2a4130ab7",
+      "id": "E0082-declaration-duration",
+      "iteration": 80,
+      "source_parent": "dbad98d7d59560940b3463a480ddd996ae608f8c",
+      "production_src_tree": "a30fe45d1e3478330844109c8ed02437e8136fa8",
       "status": "COMPONENT_AND_CHANGED_GRAPH_FRONTIER_ACCEPTED_PENDING_GAME",
       "production_changed": true,
-      "mechanism": "Actual ENGINE int32 -> binary32 at declared RC; typed Program/Runtime/Session randomfloat consumer",
-      "original_numeric_oracle_calls": 12864,
-      "VM_Session_cases": 232,
+      "mechanism": "Independent declared XAnim duration profile -> actual VFS/C1AR query; no Actor/root-map/scalar grants",
+      "component_groups": 300,
       "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
-      "GAME_sha256": "10e63f080aaf7931932fb847732a6aba384066e9e957ac0218435144951c3df8",
-      "evidence": "evidence/iteration-0079/README.md",
+      "GAME_sha256": "a968757e807418464af106d45cd2391f1dcf413203da9597b29ffc908ecaee74",
+      "evidence": "evidence/iteration-0080/README.md",
       "shared_client_ABI_changed": false,
-      "performance_claim": false,
-      "genuine_early_graph_frontier": "getanimlength:24; no RF1/old516 refusal; automatic resources0/postlink unobserved"
+      "performance_claim": false
     },
     "current_graph_frontier": {
-      "observed_iteration": 79,
-      "call": "getanimlength",
-      "line": 24,
+      "observed_iteration": 80,
+      "call": "getWeaponModel",
+      "line": 560,
       "module_qualified": false,
-      "evidence": "evidence/iteration-0079/README.md"
+      "evidence": "evidence/iteration-0080/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -408,6 +418,19 @@
       "candidate_GAME_sha256": "10e63f080aaf7931932fb847732a6aba384066e9e957ac0218435144951c3df8",
       "blocks_independent_P1_to_P9": false,
       "evidence": "evidence/iteration-0079/README.md"
+    },
+    {
+      "id": "E0082-declaration-duration",
+      "status": "TESTING",
+      "scope": [
+        "Genuine early graph/postlink after weapon-model selection fix",
+        "Actual duration query/runtime with original GSC/real owner; per-query resource overhead",
+        "Accumulated full Training -> us_intro after E0071 input fix"
+      ],
+      "production_src_tree": "a30fe45d1e3478330844109c8ed02437e8136fa8",
+      "candidate_GAME_sha256": "a968757e807418464af106d45cd2391f1dcf413203da9597b29ffc908ecaee74",
+      "blocks_independent_P1_to_P9": false,
+      "evidence": "evidence/iteration-0080/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -420,19 +443,19 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B3B2L",
-    "mechanism": "getanimlength unresolved native expression in genuine early graph, line24 module unqualified",
-    "next_step": "Read E0081 saved genuine probe and existing R233/map-length evidence; qualify actual module/caller and early Program/Session selector/provider lifetime. Connect existing generic duration host only with proven catalog ownership/availability, real component checks and affected compile; then one changed-dependency postlink probe. Do not invent constant duration or repeat current blocked run.",
-    "resume_evidence": "evidence/iteration-0079/README.md",
-    "priority_reason": "The original numeric GetFloat frontier changed after E0081; this is the next actual original GSC initialization blocker, ahead of optional world-object expansion.",
+    "id": "NGR-0117B3B2W",
+    "mechanism": "getWeaponModel unresolved native expression in genuine early graph, line560 module console-unqualified",
+    "next_step": "Qualify source module/caller from saved original resources; inspect existing generic weapon-model Program/Session selector and GAME resource host plus early declaration lifetime. Wire the proved independent consumer without Actor/turret grant, fake resources or weaker guards. Components/build then one changed-dependency postlink probe.",
+    "resume_evidence": "evidence/iteration-0080/README.md",
+    "priority_reason": "Next actual whole original graph blocker after GetFloat and duration fixes",
     "do_not_repeat": [
-      "Closed E0080 API capture/bootstrap/world factory",
-      "Closed E0081 numeric GetFloat/CastFloat/RC proof or passing suites without changed dependency",
-      "Unchanged early getanimlength:24 probe",
-      "Unchanged E0071 menu blocker/full Training",
-      "New test infrastructure/census without concrete architecture need"
+      "Closed E0081 numeric GetFloat",
+      "Closed E0082 duration boundary or successful unchanged suites",
+      "Unchanged getWeaponModel560 probe",
+      "Unchanged E0071 menu blocker",
+      "New infrastructure/census without concrete need"
     ],
-    "verification": "Existing accepted R233/map-length contracts and real VM/Session/GAME host; qualify source/selection/lifetime first, meaningful components, affected build, single targeted genuine probe if changed.",
-    "preserved_blockers": "E0071 full Training overdue/last attempt69/passnull unchanged. GetFloat strings/ambient/other numeric operators partial; postlink/ATR intake, world map retirement/notify and full magicbullet remain open."
+    "verification": "Existing weapon-model contract/provider, actual resource consumers, sufficient components, changed modules, one justified genuine graph probe",
+    "preserved_blockers": "E0071 full overdue/attempt69/passnull; automatic ATR/postlink not reached; duration cache/performance and world retirement/notify/full magicbullet open"
   }
 }

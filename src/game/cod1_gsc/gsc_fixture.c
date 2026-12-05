@@ -211,6 +211,7 @@ struct GscProgram { int automatic_declarations_pending; int r243s_requested;R243
                     int numeric_randomint_syntax, numeric_randomint_mode;
                     int dynamic_randomfloat_syntax, dynamic_randomfloat_mode;
                     int float32_randomfloat_selected;GscModuleFloatArithmeticProfile float32_randomfloat_profile;
+                    int declaration_length_selected;GscModuleFloatArithmeticProfile declaration_length_profile;
                     int float_arithmetic_selected,timed_arithmetic_selected,frame_cadence_selected,r237_frame_buckets_selected; char float_arithmetic_module[MAX_MODULE_PATH];
                     GscModuleFloatArithmeticProfile float_arithmetic_profile; };
 
@@ -414,6 +415,7 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; uint
                     GscRandomIntHost randomint; int randomint_enabled, computed_randomint_enabled, dynamic_randomint_enabled, numeric_randomint_enabled; uint64_t next_randomint_operation;
                     GscRandomFloatHost randomfloat; int randomfloat_enabled, dynamic_randomfloat_enabled; uint64_t next_randomfloat_operation;
                     int float32_randomfloat_enabled;GscModuleFloatArithmeticProfile float32_randomfloat_profile;
+                    int declaration_length_enabled;GscModuleFloatArithmeticProfile declaration_length_profile;
                     GscKeyBindingHost keybinding; int keybinding_enabled, keybinding_busy; uint64_t next_keybinding_operation;
                     uint64_t array_token;
                     int structs_enabled,training_tower_bootstrap_waited; uint32_t struct_count;

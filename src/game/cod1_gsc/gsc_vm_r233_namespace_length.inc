@@ -23,6 +23,30 @@ int gsc_runtime_select_map_animation_length(GscRuntime*r,const GscAnimationLengt
  if(!anim_data_current(r,NULL)||!animation_namespace_quiescent(r)||!animation_namespace_scope(r)||r->program!=program||r->array_token!=instance||r->animation_namespace.identity!=catalog||r->animation_length_enabled||memcmp(input,&host,sizeof(host)))return 0;
  r->animation_length=host;r->animation_length_enabled=1;return 1;
 }
+/* Declaration metadata has no Actor/turret or root-map execution grant. */
+int gsc_program_select_declaration_animation_length(GscProgram*g,const GscModuleFloatArithmeticProfile*input){
+ GscModuleFloatArithmeticProfile p;
+ if(!g||!input||g->invalid||g->linked||g->module_count||!g->animation_namespace_selected||
+    (!g->map_animation_names.count&&!g->automatic_declarations_pending)||g->turret_animations_selected||
+    g->training_rigs_selected||g->function_admission_selected||g->animation_refs_selected||
+    g->animation_length_selected||g->float_arithmetic_selected)return 0;
+ p=*input;if(!float_arithmetic_profile_valid(&p))return 0;
+ g->declaration_length_profile=p;g->declaration_length_selected=g->namespace_length_selected=g->animation_length_selected=1;return 1;
+}
+int gsc_runtime_select_declaration_animation_length(GscRuntime*r,const GscDeclarationAnimationLengthSelection*input){
+ GscDeclarationAnimationLengthSelection copy;const GscProgram*g;uint64_t instance,catalog;
+ if(!r||!input||!animation_namespace_quiescent(r)||!animation_namespace_scope(r)||
+    !r->program->declaration_length_selected||!r->program->map_animation_names.count||
+    r->turret_animations_enabled||r->map_source_float_enabled||r->animation_length_enabled||
+    runtime_private_overlap(r,input,sizeof(*input)))return 0;
+ copy=*input;g=r->program;instance=r->array_token;catalog=r->animation_namespace.identity;
+ if(!copy.host.query||!float_arithmetic_profile_valid(&copy.profile)||
+    copy.profile.precision_bits!=g->declaration_length_profile.precision_bits||copy.profile.rounding!=g->declaration_length_profile.rounding||
+    !anim_data_current(r,NULL)||!animation_namespace_quiescent(r)||!animation_namespace_scope(r)||
+    r->program!=g||r->array_token!=instance||r->animation_namespace.identity!=catalog||r->animation_length_enabled||memcmp(input,&copy,sizeof(copy)))return 0;
+ r->animation_length=copy.host;r->declaration_length_profile=copy.profile;r->declaration_length_enabled=r->animation_length_enabled=1;return 1;
+}
+
 typedef struct {GscRuntime*r;Task*task;uint64_t serial,instance,catalog;int now,checking,cancelled;
  GscAnimationLengthHost host;GscAnimationLengthRequest *input,copy;} NamespaceLengthLease;
 static int namespace_length_scope(const NamespaceLengthLease*l){GscRuntime*r=l->r;
@@ -44,13 +68,19 @@ static int namespace_length_call(GscRuntime*r,const Value*args,int argc,int sele
  if(r->animation_length_busy||r->entity_field_busy||r->entity_method_busy||r->entity_inheritance_busy||r->entity_prepare_busy||r->entity_certificate_busy)return rfail(r,line,"namespace animation length callback reentered");
  if(args[0].kind!=V_NAMESPACED_ANIMATION||!animation_namespace_value_valid(r,args))return rfail(r,line,"getanimlength requires a current namespace animation");
  entry=&r->animation_namespace.entries[args[0].object-1];
- if((r->program->map_animation_length_selected?entry->catalog>=r->program->map_animation_names.count:entry->catalog>=2)||!entry->declaration.ordinal||(entry->declaration.flags&GSC_ANIMATION_NODE_BRANCH))return rfail(r,line,"getanimlength requires a declared leaf animation");
+ if(((r->program->map_animation_length_selected||r->program->declaration_length_selected)?entry->catalog>=r->program->map_animation_names.count:entry->catalog>=2)||!entry->declaration.ordinal||(entry->declaration.flags&GSC_ANIMATION_NODE_BRANCH))return rfail(r,line,"getanimlength requires a declared leaf animation");
  memset(&q,0,sizeof(q));q.runtime_identity=r->array_token;q.ordinal=entry->declaration.ordinal;q.flags=entry->declaration.flags;
  strcpy(q.tree,r->animation_namespace.catalogs[entry->catalog].tree);strcpy(q.name,entry->declaration.name);
  /* The selected native query materializes binary32 independently of the
   * caller's scalar-expression opcode selection. This does not enable scalar
   * arithmetic in additional modules. The profile is explicit at selection. */
- (void)selected;if(!r->float_arithmetic_enabled||!float_arithmetic_profile_valid(&r->program->float_arithmetic_profile))return rfail(r,line,"namespace length arithmetic profile unavailable");rounding=r->program->float_arithmetic_profile.rounding;
+ (void)selected;
+ if(r->program->declaration_length_selected){
+  if(!r->declaration_length_enabled||!float_arithmetic_profile_valid(&r->declaration_length_profile)||
+     r->declaration_length_profile.precision_bits!=r->program->declaration_length_profile.precision_bits||
+     r->declaration_length_profile.rounding!=r->program->declaration_length_profile.rounding)return rfail(r,line,"declaration length profile unavailable");
+  rounding=r->declaration_length_profile.rounding;
+ }else{if(!r->float_arithmetic_enabled||!float_arithmetic_profile_valid(&r->program->float_arithmetic_profile))return rfail(r,line,"namespace length arithmetic profile unavailable");rounding=r->program->float_arithmetic_profile.rounding;}
  memset(&l,0,sizeof(l));l.r=r;l.task=r->executing_task;l.serial=l.task?l.task->serial:0;l.instance=r->array_token;l.catalog=r->animation_namespace.identity;l.now=r->now_ms;l.host=r->animation_length;l.input=&q;l.copy=q;
  r->animation_length_busy=1;if(!namespace_length_current(&l))goto retired;
  memset(&reply,0xff,sizeof(reply));error[0]=0;ok=l.host.query(l.host.user,&q,&reply,error,sizeof(error),namespace_length_current,&l);error[sizeof(error)-1]=0;
