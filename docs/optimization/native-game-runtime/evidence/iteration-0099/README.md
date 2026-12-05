@@ -1,6 +1,6 @@
 # E0101 / iteration0099 — explicit phase-owned node commands
 
-Parent `7f3e5be1f5e3516471cf8114873bc6cac852785c`, production src `c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef`. Component stage accepted; one actual original GSC startup at the previous SetAnimKnobAll373/8427 boundary remains pending in this iteration. No full Training, speed or Proton claim.
+Parent `7f3e5be1f5e3516471cf8114873bc6cac852785c`, production src `c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef`. Component stage accepted; addressed startup completed with no decisive first-native-frame or next-source-instruction receipt. Actual GAME composition remains TESTING. No full Training, speed or Proton claim.
 
 The E0100 registered caller and existing ENGINE command witnesses justify separating a node command from the dedicated animation step. New GAME-private C1ActorPhaseCommand captures actual early busy Session/map/frame ownership, complete source Generic header/notify identity, closed selected Face tuple and five provider-resource versions. Current checks run before and after the external callback; the whole header is compared before dereferencing notify. The existing actual phase getter is unchanged. This write contract is separate from the query receipt and only classifies the five supported untagged SET/CLEAR/KNOB/KNOB_ALL/restart node commands. Named registration is still refused before clock ownership is qualified.
 
@@ -17,4 +17,10 @@ python tools/tests/run_actor_phase_command_test.py --main "C:/Program Files (x86
 python tools/tests/run_actor_phase_command_test.py --main "C:/Program Files (x86)/Steam/steamapps/common/Call of Duty/Main" --build-dir build/native-game-runtime/repro-e101-asan --asan
 ```
 
-Next immediately: publish this exact code/component stage to respect clean-source launcher ownership, then one software-GL original Training startup beyond old373/8427; record any next precise native frontier. This is not a full Training attempt/pass or cadence reset. Technical counters remain98/count34 until the addressed result finishes99. User E0094 download and separate common factory proposal remain unchanged.
+## Addressed real GAME observation
+
+Code `d166e0942c90b7d4c272b2bedde61b275604d037`/source `c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef` was committed/clean-verified before the launcher. Actual GAMEa605a4 and paired ENGINE/CGAME/UI plus Mesa/OpenAL loaded; original GSC started950. The old373/8427 refusal is absent, but no first-native-frame completion or later source-correlated instruction was recorded. This absence alone does not establish that the addressed command completed. [Run receipt](game-acceptance.json). The existing300s owned watchdog ended/reaped the process; this is owned termination, not a crash or confirmed hang/regression. All16original archives/runtime/Steam/Mesa inputs unchanged.
+
+NCR-200D2 remains TESTING despite component/build acceptance. Next NCR-200D2A is a minimal observation using the existing `+set g_cod1FrameProfile 1` producer (250ms logical groups, first/last/paused/failed perstage) and a bounded600s software-load budget with the same exact source/modules/TTY owner. It must identify native-frame progression/next instruction or the specific stopped boundary. That missing witness is the reason for a changed-diagnostic replay; do not repeat the same silent trial or build a new harness/RDP/menu infrastructure. If a concrete production fault appears, fix it with appropriate actual-source components before another unchanged retry.
+
+Whole software-client CPU/wall/memory includes loading/rendering; no comparable A/B/server cost/FPS claim. Full natural Training/objectives/input/us_intro, complete scripted/source/controller/native numerical equivalence, named prephase registration and Proton parity remain open. Technical99/count35; fullattempt69/passnull and independent graph frontier86 unchanged. User E0094 download and separate common factory proposal unchanged.

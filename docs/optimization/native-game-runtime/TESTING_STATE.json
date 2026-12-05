@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 98,
+  "last_completed_development_iteration": 99,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 34,
+    "completed_iterations_since_anchor": 35,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0071 input remains unverified; addressed E0099 passes old GetTagAngles194 but next native refuses: SetAnimKnobAll at animscripts/look.gsc:373/8427. No full Training attempt/pass or cadence reset.",
+      "reason": "E0071 input remains unverified. E0101 loads GAME/GSC950 with old373 refusal absent but no first native frame/next instruction receipt before300s; not a full Training attempt/pass or cadence reset.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 98
+      "last_checked_iteration": 99
     }
   },
   "last_full_training_attempt": {
@@ -107,7 +107,7 @@
   ],
   "architecture_work_state": {
     "head_before_policy_update": "d579cdcdf45d177aa699797a96eb431ef8ccade6",
-    "production_src_tree": "1be7cecb53f49da367c857f1b2cf69059cf7867e",
+    "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
     "integration_batch_changes": [
       {
@@ -408,26 +408,51 @@
         "performance_claim": false,
         "evidence": "evidence/iteration-0097/README.md",
         "mechanism": "Shared explicit committed-tree query read in actual typed tag-origin/angles and GetEye"
+      },
+      {
+        "id": "E0101-phase-owned-node-command",
+        "iteration": 99,
+        "source_parent": "7f3e5be1f5e3516471cf8114873bc6cac852785c",
+        "code_commit": "d166e0942c90b7d4c272b2bedde61b275604d037",
+        "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
+        "status": "COMPONENT_ACCEPTED_ACTUAL_FIRST_FRAME_UNVERIFIED",
+        "production_changed": true,
+        "integration_change_added": true,
+        "GAME_sha256": "a605a425648bd41515293f7bb44386b6cf4e8d88348a9f21f5a3bb9a8806b713",
+        "command_cases_per_mode": 43,
+        "regression_cases_per_mode": 193,
+        "profile_cases_per_mode": 5,
+        "detail_cases_per_mode": 3,
+        "component_executables": 4,
+        "GAME_compile": "PASS",
+        "game_runs": 1,
+        "full_training": false,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0099/README.md",
+        "mechanism": "Explicit current Session/map/Actor command-only stage for5untagged operations before dedicated clock step"
       }
     ],
     "last_research_result": {
-      "id": "E0100-knob-phase-contract",
-      "iteration": 98,
-      "source_parent": "9fef5a1aa98fd761f96a37ec5ec9a65136132304",
-      "production_src_tree": "1be7cecb53f49da367c857f1b2cf69059cf7867e",
-      "status": "ACCEPTED_BOUNDED_ORIGINAL_CALLER_AND_COMPONENT_CONTRACT",
-      "production_changed": false,
-      "integration_change_added": false,
-      "GAME_sha256": "f0320b3f92f18fc27f523ab3b725855c45459bacd5b814978b990e9bc85c79f8",
-      "native_unique_cases": 8,
-      "component_cases_per_mode": 12,
-      "component_executables": 2,
-      "GAME_compile": "REUSED_UNCHANGED_E0099",
-      "game_runs": 0,
+      "id": "E0101-phase-owned-node-command",
+      "iteration": 99,
+      "source_parent": "7f3e5be1f5e3516471cf8114873bc6cac852785c",
+      "code_commit": "d166e0942c90b7d4c272b2bedde61b275604d037",
+      "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
+      "status": "COMPONENT_ACCEPTED_ACTUAL_FIRST_FRAME_UNVERIFIED",
+      "production_changed": true,
+      "integration_change_added": true,
+      "GAME_sha256": "a605a425648bd41515293f7bb44386b6cf4e8d88348a9f21f5a3bb9a8806b713",
+      "command_cases_per_mode": 43,
+      "regression_cases_per_mode": 193,
+      "profile_cases_per_mode": 5,
+      "detail_cases_per_mode": 3,
+      "component_executables": 4,
+      "GAME_compile": "PASS",
+      "game_runs": 1,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0098/README.md",
-      "mechanism": "Original registered command101 versus current selected-clock guard; explicit phase mutation remains to implement"
+      "evidence": "evidence/iteration-0099/README.md",
+      "mechanism": "Explicit current Session/map/Actor command-only stage for5untagged operations before dedicated clock step"
     },
     "last_component_result": {
       "id": "E0094-look-parameter-phase",
@@ -456,12 +481,13 @@
       "evidence": "evidence/iteration-0069/README.md"
     },
     "last_addressed_GAME_mechanism_attempt": {
-      "iteration": 97,
-      "code_commit": "e090eba0e4d7f6e1cb005859dc8b36778b81f886",
+      "iteration": 99,
+      "code_commit": "d166e0942c90b7d4c272b2bedde61b275604d037",
       "source_identity_verified": true,
-      "actual_GetTagAngles_frontier_passed": true,
-      "next_refusal": "SetAnimKnobAll at animscripts/look.gsc:373/8427",
-      "game_attempt_evidence": "evidence/iteration-0097/game-acceptance.json",
+      "actual_old_SetAnimKnobAll_call_accepted": false,
+      "old_refusal_observed": false,
+      "first_native_frame_completed": null,
+      "game_attempt_evidence": "evidence/iteration-0099/game-acceptance.json",
       "actual_input_tested": false,
       "full_training": false,
       "user_Proton_parity": false
@@ -479,23 +505,26 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0100-knob-phase-contract",
-      "iteration": 98,
-      "source_parent": "9fef5a1aa98fd761f96a37ec5ec9a65136132304",
-      "production_src_tree": "1be7cecb53f49da367c857f1b2cf69059cf7867e",
-      "status": "ACCEPTED_BOUNDED_ORIGINAL_CALLER_AND_COMPONENT_CONTRACT",
-      "production_changed": false,
-      "integration_change_added": false,
-      "GAME_sha256": "f0320b3f92f18fc27f523ab3b725855c45459bacd5b814978b990e9bc85c79f8",
-      "native_unique_cases": 8,
-      "component_cases_per_mode": 12,
-      "component_executables": 2,
-      "GAME_compile": "REUSED_UNCHANGED_E0099",
-      "game_runs": 0,
+      "id": "E0101-phase-owned-node-command",
+      "iteration": 99,
+      "source_parent": "7f3e5be1f5e3516471cf8114873bc6cac852785c",
+      "code_commit": "d166e0942c90b7d4c272b2bedde61b275604d037",
+      "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
+      "status": "COMPONENT_ACCEPTED_ACTUAL_FIRST_FRAME_UNVERIFIED",
+      "production_changed": true,
+      "integration_change_added": true,
+      "GAME_sha256": "a605a425648bd41515293f7bb44386b6cf4e8d88348a9f21f5a3bb9a8806b713",
+      "command_cases_per_mode": 43,
+      "regression_cases_per_mode": 193,
+      "profile_cases_per_mode": 5,
+      "detail_cases_per_mode": 3,
+      "component_executables": 4,
+      "GAME_compile": "PASS",
+      "game_runs": 1,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0098/README.md",
-      "mechanism": "Original registered command101 versus current selected-clock guard; explicit phase mutation remains to implement"
+      "evidence": "evidence/iteration-0099/README.md",
+      "mechanism": "Explicit current Session/map/Actor command-only stage for5untagged operations before dedicated clock step"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -767,6 +796,20 @@
       "evidence": "evidence/iteration-0097/README.md",
       "blocks_independent_P1_to_P9": false,
       "schedule_when": "After new NCR-200D native dependency changes; no unchanged successful tag retry"
+    },
+    {
+      "id": "E0101-phase-owned-node-command",
+      "status": "TESTING",
+      "scope": [
+        "Actual original SetAnimKnobAll call/first native-frame completion or next source instruction under changed command authority",
+        "Full Training/us_intro and actual scripted/source/controller/resource/callback variants",
+        "Named prephase registration remains unsupported separately"
+      ],
+      "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
+      "candidate_GAME_sha256": "a605a425648bd41515293f7bb44386b6cf4e8d88348a9f21f5a3bb9a8806b713",
+      "evidence": "evidence/iteration-0099/README.md",
+      "blocks_independent_P1_to_P9": false,
+      "schedule_when": "Existing frame-profile observer/600s load budget supplies the missing witness; no unchanged silent trial"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -779,24 +822,23 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NCR-200D2",
+    "id": "NCR-200D2A",
     "status": "IN_PROGRESS",
-    "mechanism": "Explicit current Session/map/Actor owned command-only generic mutation before dedicated clock step",
+    "mechanism": "Addressed live first-native-frame/command completion observation using existing frame producer",
     "dependencies": [
-      "E0100 actual registered SetAnimKnobAll handler37410/37260 and8unique caller witnesses",
-      "E0100 actual selected950/host1000 Core refusal/current950 controls/pure clone commands and real47clip resources",
-      "E0098 real phase getter and current Generic/Core/provider closure paths; read receipt is readonly"
+      "E0101 implemented5untagged command-only owner,43targeted+201regression cases/config and GAME accepted",
+      "Actual startup with4modules/GSC950 but no old refusal/next-frame receipt before300s",
+      "Existing src/game/gsc_host/g_cod1_frame_profile35.h and +set g_cod1FrameProfile 1"
     ],
     "acceptance": [
-      "Separate stage mutation from dt/oldPhase-copy/AdvanceWeight and retain physical command now/prior tree tick",
-      "Capture/revalidate actual Session/map/frame/lease/header/closed Face ownership across callbacks before publication",
-      "Keep real active resources, general/scripted/controller closure and notify/generation/reentry/delete/reuse/partial-step semantics",
-      "Preserve existing current-tick sparse optimization; no global exemption or mission/node whitelist",
-      "Compile changed GAME; sufficient components and one justified changed-command actual replay"
+      "Use same exact source/modules, clean isolated profile, existing frame observer and bounded600s owned TTY watchdog",
+      "Observe native/GSC first/last tick/completed/paused/failed or next source instruction; do not infer success/hang from silence",
+      "If a concrete production fault appears, qualify/fix actual provider/VM/phase boundary with sufficient components before retry",
+      "Return to implementation/queued model-startup after this minimal witness; no new harness, original math audit, menu/RDP or formal test expansion"
     ],
-    "evidence": "evidence/iteration-0098/README.md",
+    "evidence": "evidence/iteration-0099/README.md",
     "not_external_blocker": true,
-    "then": "Resume independent model registration-startup B2B2 after functional mutation frontier closure",
-    "do_not_repeat": "Registered caller/default/ENGINE101 arithmetic, unchanged first getters/startup/menu/RDP or formal test expansion; no guard deletion, lazy clocks, old-now, phase swap or read-receipt write grant"
+    "then": "CompleteD2 live ownership acceptance or repair the specific discovered fault; queued factory model-startup B2B2 stays separate",
+    "do_not_repeat": "Unchanged silent startup, already passed components/builds/caller math; no clock/owner bypass, lazy time/phase swap or hardware-FPS claim"
   }
 }

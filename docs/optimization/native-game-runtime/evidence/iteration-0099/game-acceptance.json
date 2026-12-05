@@ -1,0 +1,202 @@
+{
+  "iteration": 99,
+  "experiment": "E0101",
+  "status": "COMPONENT_ACCEPTED_GAME_STARTED_NO_NEXT_BOUNDARY_RECEIPT",
+  "code_commit": "d166e0942c90b7d4c272b2bedde61b275604d037",
+  "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
+  "GAME": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0099\\game-final\\windows-x86\\bin\\qagamex86.dll",
+    "bytes": 4055552,
+    "sha256": "a605a425648bd41515293f7bb44386b6cf4e8d88348a9f21f5a3bb9a8806b713"
+  },
+  "private_report": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0101\\startup-phase-command-final\\report.json",
+    "bytes": 36479,
+    "sha256": "ee713e04eba8e533a856e79885ca5fce5bf2e6ddf1016072639d8d1cd8fac7ab"
+  },
+  "private_log": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0101\\startup-phase-command-final\\profile\\main\\rtcwconsole.log",
+    "bytes": 208789,
+    "sha256": "69a703514dbfc9a121f313f7beaa19c1bb20dab2b073a0cb7d9d63c2eecc8697"
+  },
+  "command": [
+    "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0101\\startup-phase-command-final\\runtime\\WolfSP.exe",
+    "+set",
+    "dedicated",
+    "0",
+    "+set",
+    "fs_basepath",
+    "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0101\\startup-phase-command-final\\runtime",
+    "+set",
+    "fs_homepath",
+    "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0101\\startup-phase-command-final\\profile",
+    "+set",
+    "fs_cdpath",
+    "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty",
+    "+set",
+    "fs_game",
+    "main",
+    "+set",
+    "vm_game",
+    "0",
+    "+set",
+    "vm_cgame",
+    "0",
+    "+set",
+    "vm_ui",
+    "0",
+    "+set",
+    "logfile",
+    "2",
+    "+set",
+    "com_introplayed",
+    "1",
+    "+set",
+    "r_allowSoftwareGL",
+    "1",
+    "+set",
+    "r_glDriver",
+    "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0101\\startup-phase-command-final\\runtime\\opengl32.dll",
+    "+set",
+    "r_fullscreen",
+    "0",
+    "+set",
+    "r_mode",
+    "3",
+    "+set",
+    "r_ignorehwgamma",
+    "1",
+    "+set",
+    "r_picmip",
+    "2",
+    "+set",
+    "sv_fps",
+    "20",
+    "+set",
+    "g_skill",
+    "1",
+    "+exec",
+    "e101_command_start.cfg",
+    "+spmap",
+    "training"
+  ],
+  "settings": {
+    "dedicated": "0",
+    "fs_basepath": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0101\\startup-phase-command-final\\runtime",
+    "fs_homepath": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0101\\startup-phase-command-final\\profile",
+    "fs_cdpath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty",
+    "fs_game": "main",
+    "vm_game": "0",
+    "vm_cgame": "0",
+    "vm_ui": "0",
+    "logfile": "2",
+    "com_introplayed": "1",
+    "r_allowSoftwareGL": "1",
+    "r_glDriver": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0101\\startup-phase-command-final\\runtime\\opengl32.dll",
+    "r_fullscreen": "0",
+    "r_mode": "3",
+    "r_ignorehwgamma": "1",
+    "r_picmip": "2",
+    "sv_fps": "20",
+    "g_skill": "1"
+  },
+  "owner": {
+    "pid": 11716,
+    "creation_filetime": 134409567299405617,
+    "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0101\\startup-phase-command-final\\runtime\\WolfSP.exe"
+  },
+  "process": {
+    "exit_code": 1,
+    "owned_child_reaped": true,
+    "terminated": true,
+    "wall_seconds": 300.21566900005564,
+    "user_cpu_seconds": 668.875,
+    "kernel_cpu_seconds": 88.8125,
+    "cpu_seconds": 757.6875,
+    "peak_working_set_bytes": 576155648,
+    "peak_pagefile_bytes": 810827776
+  },
+  "termination_reason": "owned deadline",
+  "process_outcome": "owned_termination",
+  "owned_child_reaped": true,
+  "immutable_inputs": {
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "runtime_unchanged": true,
+    "steam_inputs_unchanged": true,
+    "mesa_inputs_unchanged": true
+  },
+  "loaded_modules": {
+    "modules": [
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0101\\startup-phase-command-final\\runtime\\libgallium_wgl.dll",
+        "bytes": 52116480,
+        "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+        "module": "libgallium_wgl.dll"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0101\\startup-phase-command-final\\runtime\\qagamex86.dll",
+        "bytes": 4055552,
+        "sha256": "a605a425648bd41515293f7bb44386b6cf4e8d88348a9f21f5a3bb9a8806b713",
+        "module": "qagamex86.dll"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0101\\startup-phase-command-final\\runtime\\opengl32.dll",
+        "bytes": 105472,
+        "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+        "module": "opengl32.dll"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0101\\startup-phase-command-final\\runtime\\uix86.dll",
+        "bytes": 318976,
+        "sha256": "dc7f5840ef409677c68e8e03ef8b216a01ae97db5fc6bd1650856beb575608e4",
+        "module": "uix86.dll"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0101\\startup-phase-command-final\\runtime\\cgamex86.dll",
+        "bytes": 1221632,
+        "sha256": "beb09304de37b96e02427c13f76180b4efb4c66286ff4363cd40bf5d03bf0343",
+        "module": "cgamex86.dll"
+      }
+    ]
+  },
+  "GL_facts": [
+    "GL_VENDOR: Mesa",
+    "GL_RENDERER: llvmpipe (LLVM 23.1.6, 256 bits)",
+    "GL_VERSION: 4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)"
+  ],
+  "started": [
+    {
+      "log_line": 1501,
+      "message": "[GSC R77] started at game time 950ms"
+    }
+  ],
+  "failures": [],
+  "last_log_lines": [
+    "r_rmse of 0.000000 has saved 1044kb",
+    "r_rmse of 0.000000 has saved 1236kb",
+    "r_rmse of 0.000000 has saved 1284kb",
+    "r_rmse of 0.000000 has saved 1296kb"
+  ],
+  "acceptance": {
+    "old_refusal_observed": false,
+    "old_SetAnimKnobAll_call_individually_instrumented": false,
+    "first_native_frame_completed": null,
+    "next_source_correlated_instruction": null,
+    "actual_live_command_composition_accepted": false,
+    "full_training": false,
+    "us_intro": false,
+    "input": false,
+    "Proton_parity": false,
+    "performance": false
+  },
+  "limits": "No old refusal appeared, but absence of an error after startup alone does not establish that the specific call or first native frame completed. Existing300s owned watchdog expired during whole-client run; not a crash or proof of a hang/regression. No repeated unchanged trial in this iteration.",
+  "next_observation": {
+    "existing_flag": "+set g_cod1FrameProfile 1",
+    "producer": "src/game/gsc_host/g_cod1_frame_profile35.h",
+    "flush": "250ms logical groups, stage first/last tick/completed/paused/failed counters",
+    "question": "Does actual native/GSC frame advance past the first1000ms boundary, or where does progress stop?",
+    "budget": "Use bounded600s with same exact source/modules and TTY owner; allow software load. No menu/RDP/install changes or hardware-FPS interpretation.",
+    "repeat_reason": "The first trial lacks a frame-completion/next-instruction witness; add existing observer before repeating, not an unchanged scenario retry"
+  }
+}
