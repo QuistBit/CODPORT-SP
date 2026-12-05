@@ -1,0 +1,13 @@
+diff --git a/src/game/cod1_gsc/gsc_declaration_namespace.h b/src/game/cod1_gsc/gsc_declaration_namespace.h
+index a3a43e6..ce761db 100644
+--- a/src/game/cod1_gsc/gsc_declaration_namespace.h
++++ b/src/game/cod1_gsc/gsc_declaration_namespace.h
+@@ -47,4 +47,8 @@ int gsc_program_select_declaration_animation_length(GscProgram *,
+     const GscModuleFloatArithmeticProfile *);
+ int gsc_runtime_select_declaration_animation_length(GscRuntime *,
+     const GscDeclarationAnimationLengthSelection *);
++/* Existing loaded-weapon metadata under the independent declaration owner.
++ * Does not enable Actor/turret or root-map execution. */
++int gsc_session_select_declaration_weapon_model(GscSession *,
++    const GscWeaponModelHost *,char *,size_t);
+ #endif

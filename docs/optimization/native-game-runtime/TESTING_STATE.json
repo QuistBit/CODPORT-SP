@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 80,
+  "last_completed_development_iteration": 81,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 16,
+    "completed_iterations_since_anchor": 17,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "E0071 unchanged GUI input before map; do not retry without fix/new evidence",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 80
+      "last_checked_iteration": 81
     }
   },
   "last_full_training_attempt": {
@@ -107,7 +107,7 @@
   ],
   "architecture_work_state": {
     "head_before_policy_update": "a8e2d1c21939e59c5fa1afaaf11f677f114bee0d",
-    "production_src_tree": "a30fe45d1e3478330844109c8ed02437e8136fa8",
+    "production_src_tree": "068cb50eaeaf6fc1c1305339f7c61eddc973228c",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
     "integration_batch_changes": [
       {
@@ -232,6 +232,21 @@
         "evidence": "evidence/iteration-0080/README.md",
         "shared_client_ABI_changed": false,
         "performance_claim": false
+      },
+      {
+        "id": "E0083-declaration-weapon-model",
+        "iteration": 81,
+        "source_parent": "863c624e2c5cb2f902313f0fd72cdcb07795dd50",
+        "production_src_tree": "068cb50eaeaf6fc1c1305339f7c61eddc973228c",
+        "status": "COMPONENT_AND_GENUINE_EARLY_SELECTION_ACCEPTED_PENDING_GAME",
+        "production_changed": true,
+        "mechanism": "Existing CW/GAME weapon model metadata -> independent declaration Session lease; no Actor/root-map grants",
+        "component_cases": 180,
+        "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
+        "GAME_sha256": "bbf614bce4044843eb3e6089ce177651770fccdfbbae5d7dff569a139815b3d9",
+        "evidence": "evidence/iteration-0081/README.md",
+        "shared_client_ABI_changed": false,
+        "performance_claim": false
       }
     ],
     "last_research_result": {
@@ -253,17 +268,17 @@
       "GAME_or_gameplay_or_performance_claim": false
     },
     "last_component_result": {
-      "id": "E0082-declaration-duration",
-      "iteration": 80,
-      "source_parent": "dbad98d7d59560940b3463a480ddd996ae608f8c",
-      "production_src_tree": "a30fe45d1e3478330844109c8ed02437e8136fa8",
-      "status": "COMPONENT_AND_CHANGED_GRAPH_FRONTIER_ACCEPTED_PENDING_GAME",
+      "id": "E0083-declaration-weapon-model",
+      "iteration": 81,
+      "source_parent": "863c624e2c5cb2f902313f0fd72cdcb07795dd50",
+      "production_src_tree": "068cb50eaeaf6fc1c1305339f7c61eddc973228c",
+      "status": "COMPONENT_AND_GENUINE_EARLY_SELECTION_ACCEPTED_PENDING_GAME",
       "production_changed": true,
-      "mechanism": "Independent declared XAnim duration profile -> actual VFS/C1AR query; no Actor/root-map/scalar grants",
-      "component_groups": 300,
+      "mechanism": "Existing CW/GAME weapon model metadata -> independent declaration Session lease; no Actor/root-map grants",
+      "component_cases": 180,
       "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
-      "GAME_sha256": "a968757e807418464af106d45cd2391f1dcf413203da9597b29ffc908ecaee74",
-      "evidence": "evidence/iteration-0080/README.md",
+      "GAME_sha256": "bbf614bce4044843eb3e6089ce177651770fccdfbbae5d7dff569a139815b3d9",
+      "evidence": "evidence/iteration-0081/README.md",
       "shared_client_ABI_changed": false,
       "performance_claim": false
     },
@@ -277,13 +292,14 @@
       "evidence": "evidence/iteration-0069/README.md"
     },
     "last_addressed_GAME_mechanism_attempt": {
-      "iteration": 80,
+      "iteration": 81,
       "type": "dedicated early prepass; not full Training",
-      "evidence": "evidence/iteration-0080/README.md",
+      "evidence": "evidence/iteration-0081/README.md",
       "provider_selected": true,
+      "weapon_model_early_resource_selection": true,
       "postlink_reached": false,
       "automatic_ATR_reads": 0,
-      "new_frontier": "getWeaponModel:560"
+      "new_frontier": "randomFloatRange:67"
     },
     "last_addressed_original_ENGINE_attempt": {
       "iteration": 78,
@@ -298,26 +314,26 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0082-declaration-duration",
-      "iteration": 80,
-      "source_parent": "dbad98d7d59560940b3463a480ddd996ae608f8c",
-      "production_src_tree": "a30fe45d1e3478330844109c8ed02437e8136fa8",
-      "status": "COMPONENT_AND_CHANGED_GRAPH_FRONTIER_ACCEPTED_PENDING_GAME",
+      "id": "E0083-declaration-weapon-model",
+      "iteration": 81,
+      "source_parent": "863c624e2c5cb2f902313f0fd72cdcb07795dd50",
+      "production_src_tree": "068cb50eaeaf6fc1c1305339f7c61eddc973228c",
+      "status": "COMPONENT_AND_GENUINE_EARLY_SELECTION_ACCEPTED_PENDING_GAME",
       "production_changed": true,
-      "mechanism": "Independent declared XAnim duration profile -> actual VFS/C1AR query; no Actor/root-map/scalar grants",
-      "component_groups": 300,
+      "mechanism": "Existing CW/GAME weapon model metadata -> independent declaration Session lease; no Actor/root-map grants",
+      "component_cases": 180,
       "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
-      "GAME_sha256": "a968757e807418464af106d45cd2391f1dcf413203da9597b29ffc908ecaee74",
-      "evidence": "evidence/iteration-0080/README.md",
+      "GAME_sha256": "bbf614bce4044843eb3e6089ce177651770fccdfbbae5d7dff569a139815b3d9",
+      "evidence": "evidence/iteration-0081/README.md",
       "shared_client_ABI_changed": false,
       "performance_claim": false
     },
     "current_graph_frontier": {
-      "observed_iteration": 80,
-      "call": "getWeaponModel",
-      "line": 560,
-      "module_qualified": false,
-      "evidence": "evidence/iteration-0080/README.md"
+      "observed_iteration": 81,
+      "call": "randomFloatRange",
+      "line": 67,
+      "module": "animscripts/look.gsc source-correlated; console unqualified",
+      "evidence": "evidence/iteration-0081/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -431,6 +447,19 @@
       "candidate_GAME_sha256": "a968757e807418464af106d45cd2391f1dcf413203da9597b29ffc908ecaee74",
       "blocks_independent_P1_to_P9": false,
       "evidence": "evidence/iteration-0080/README.md"
+    },
+    {
+      "id": "E0083-declaration-weapon-model",
+      "status": "TESTING",
+      "scope": [
+        "Original early graph/postlink after exact range-profile fix",
+        "Actual GSC weapon model request/real owner across restart/registry lifetime",
+        "Accumulated full Training -> us_intro after E0071 input fix"
+      ],
+      "production_src_tree": "068cb50eaeaf6fc1c1305339f7c61eddc973228c",
+      "candidate_GAME_sha256": "bbf614bce4044843eb3e6089ce177651770fccdfbbae5d7dff569a139815b3d9",
+      "blocks_independent_P1_to_P9": false,
+      "evidence": "evidence/iteration-0081/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -443,19 +472,19 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B3B2W",
-    "mechanism": "getWeaponModel unresolved native expression in genuine early graph, line560 module console-unqualified",
-    "next_step": "Qualify source module/caller from saved original resources; inspect existing generic weapon-model Program/Session selector and GAME resource host plus early declaration lifetime. Wire the proved independent consumer without Actor/turret grant, fake resources or weaker guards. Components/build then one changed-dependency postlink probe.",
-    "resume_evidence": "evidence/iteration-0080/README.md",
-    "priority_reason": "Next actual whole original graph blocker after GetFloat and duration fixes",
+    "id": "NGR-0117B4B2R",
+    "mechanism": "randomFloatRange unresolved native expression, line67 source-correlated animscripts/look.gsc",
+    "next_step": "Read existing R232 range/typed float32 selection and original operation evidence; establish exact original getter/shared RNG draw/subtract/multiply/add and FP boundaries. Reuse E0081 int32 GetFloat proof. Implement real typed consumer only with justified contract; do not blindly co-select incompatible old arithmetic/range profile. Components/build then one changed-frontier probe.",
+    "resume_evidence": "evidence/iteration-0081/README.md",
+    "priority_reason": "Next actual whole original graph blocker after model query wiring",
     "do_not_repeat": [
-      "Closed E0081 numeric GetFloat",
-      "Closed E0082 duration boundary or successful unchanged suites",
-      "Unchanged getWeaponModel560 probe",
+      "Closed E0081 GetFloat",
+      "Closed E0082 duration and E0083 model selection proof",
+      "Unchanged randomFloatRange67 probe",
       "Unchanged E0071 menu blocker",
-      "New infrastructure/census without concrete need"
+      "New infrastructure/census/capture without concrete need"
     ],
-    "verification": "Existing weapon-model contract/provider, actual resource consumers, sufficient components, changed modules, one justified genuine graph probe",
+    "verification": "Original exact range contract, copied explicit profile and shared RNG/operation/ownership semantics; real VM/Session components, changed modules and one justified genuine graph probe",
     "preserved_blockers": "E0071 full overdue/attempt69/passnull; automatic ATR/postlink not reached; duration cache/performance and world retirement/notify/full magicbullet open"
   }
 }

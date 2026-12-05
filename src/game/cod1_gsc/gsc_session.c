@@ -109,7 +109,7 @@ struct GscSession { int actor_graph_query,actor_graph_check_busy;GscEntityRef ac
  GscVehicleMethodHost vehicle_methods;int vehicle_methods_enabled;
  GscMapExecutionCertificate root_map;int root_map_enabled,map_source_float_enabled,map_moveto_enabled,map_actor_program_enabled;
     GscWeaponClassnameHost weapon_classname;int weapon_classname_enabled,weapon_classname_busy;
-    GscWeaponModelHost weapon_model;int weapon_model_enabled,map_weapon_model_enabled;
+    GscWeaponModelHost weapon_model;int weapon_model_enabled,map_weapon_model_enabled,declaration_weapon_model_enabled;
     GscTurretHost turrets;int turrets_enabled,native_turret_events_enabled;
     GscSessionActorProgramPlan actor_program;GscEntityAccessHost actor_program_base_access;
     GscSessionScriptRootsPlan script_roots;
@@ -2228,7 +2228,7 @@ int gsc_session_prepare_runtime(GscSession *s,uint64_t id,char *err,size_t cap){
     if(s->turret_spawn_enabled){GscTurretSpawnHost host={s,session_turret_spawn_prepare,session_turret_spawn_finish};if(!gsc_runtime_select_turret_spawn(s->runtime,&host))return session_failed(s,"turret spawn runtime selection failed",err,cap);}
     if(s->model_part_enabled){GscModelPartHost host={s,session_model_part};if(!gsc_runtime_select_model_part(s->runtime,&host))return session_failed(s,"model part runtime selection failed",err,cap);}
     if(s->weapon_classname_enabled){GscWeaponClassnameHost host={s,session_weapon_classname};if(!gsc_runtime_select_weapon_classname(s->runtime,&host))return session_failed(s,"weapon classname runtime selection failed",err,cap);}
-    if(s->weapon_model_enabled){GscWeaponModelHost host={s,s->map_weapon_model_enabled?session_map_weapon_model_query:session_weapon_model_query};
+    if(s->weapon_model_enabled){GscWeaponModelHost host={s,s->declaration_weapon_model_enabled?session_declaration_weapon_model_query:s->map_weapon_model_enabled?session_map_weapon_model_query:session_weapon_model_query};
         if(!session_animation_resources_current(s)||!gsc_runtime_select_weapon_model(s->runtime,&host)||!session_animation_resources_current(s))return session_failed(s,"weapon model runtime selection failed",err,cap);
     }
     if(s->namespace_length_enabled){

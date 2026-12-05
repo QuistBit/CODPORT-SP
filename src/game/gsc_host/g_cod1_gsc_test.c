@@ -1095,6 +1095,7 @@ static void GscTestCheckCompleted( void ) {
 #include "g_cod1_early_program_handoff.inc"
 #include "g_cod1_declaration_length.inc"
 #include "g_cod1_declaration_namespace.inc"
+#include "g_cod1_declaration_weapon_model.inc"
 /* This explicit WIP policy is selected once on an idle Session. It does not
  * assert the original ENGINE's ambient FP policy or upgrade a running VM. */
 typedef struct {
@@ -1563,6 +1564,10 @@ static void GscTestInitPhase( int levelTime,int early ) {
                 if(!GscDeclarationSelectionCurrent(&presence)){
                     G_Printf("[NGR47] ModelPart owner retired after selection\n");GscTestDrop();GscTestLeave();return;
                 }
+            }
+            if(gscTestPreparingEarly&&!gscTestTurret.selected&&!gscVehicleFramesSelected&&gscTestEarlyProgram.declarationTrees[0]){
+                GscDeclarationSelectionSeal models;GscDeclarationSelectionCapture(&models);
+                if(!GscTestSelectDeclarationWeaponModels(&models,error,sizeof(error))){G_Printf("[NGR83] independent weapon model selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
             }
             if(G_Cod1GscFeature47(C1CP47_F_GRAPH_STARTUP)==1&&
                !gsc_session_select_owned_wait_delivery(gscTestSession,error,sizeof(error))){
