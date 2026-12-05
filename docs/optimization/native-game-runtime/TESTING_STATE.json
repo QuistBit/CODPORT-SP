@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 86,
+  "last_completed_development_iteration": 87,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 22,
+    "completed_iterations_since_anchor": 23,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "E0071 unchanged GUI input before map; do not retry without fix/new evidence",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 86
+      "last_checked_iteration": 87
     }
   },
   "last_full_training_attempt": {
@@ -329,18 +329,15 @@
       "GAME_or_gameplay_or_performance_claim": false
     },
     "last_component_result": {
-      "id": "E0088-declaration-start-pose",
-      "iteration": 86,
-      "source_parent": "b13ccc1d17ebdea2c6f5e9274b8da8772cb3ab7e",
+      "id": "E0089-turret-model-frame-contract",
+      "iteration": 87,
+      "source_parent": "216066f85bc1593c4bffe7b6a2ef10a981d17457",
       "production_src_tree": "0192428a4f65313ca782f6cb0e3e920429d09fcb",
-      "status": "BOUNDED_COMPONENT_AND_CHANGED_GRAPH_FRONTIER_ACCEPTED_PENDING_GAME",
-      "production_changed": true,
-      "mechanism": "Independent declared StartOrigin/Angles -> existing namespace transport/real VFS/C1AR phase0/PC53-nearest kernel; no Actor/root-map grant",
-      "component_cases": 168,
-      "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
-      "GAME_sha256": "b554e0cb61461761a4b549e85bb137184b5f6a31e57569fcd24ee5b08091abe9",
-      "evidence": "evidence/iteration-0086/README.md",
-      "shared_client_ABI_changed": false,
+      "status": "DIAGNOSTIC_ACCEPTED_IMPLEMENTATION_NEXT",
+      "production_changed": false,
+      "mechanism": "Actual model-less factory vs returned-turret setmodel and independent frame gap; partial-ticket cancellation/gate diagnosis",
+      "component_checks": 64,
+      "evidence": "evidence/iteration-0087/README.md",
       "performance_claim": false
     },
     "last_game_acceptance_attempt": {
@@ -375,18 +372,15 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0088-declaration-start-pose",
-      "iteration": 86,
-      "source_parent": "b13ccc1d17ebdea2c6f5e9274b8da8772cb3ab7e",
+      "id": "E0089-turret-model-frame-contract",
+      "iteration": 87,
+      "source_parent": "216066f85bc1593c4bffe7b6a2ef10a981d17457",
       "production_src_tree": "0192428a4f65313ca782f6cb0e3e920429d09fcb",
-      "status": "BOUNDED_COMPONENT_AND_CHANGED_GRAPH_FRONTIER_ACCEPTED_PENDING_GAME",
-      "production_changed": true,
-      "mechanism": "Independent declared StartOrigin/Angles -> existing namespace transport/real VFS/C1AR phase0/PC53-nearest kernel; no Actor/root-map grant",
-      "component_cases": 168,
-      "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
-      "GAME_sha256": "b554e0cb61461761a4b549e85bb137184b5f6a31e57569fcd24ee5b08091abe9",
-      "evidence": "evidence/iteration-0086/README.md",
-      "shared_client_ABI_changed": false,
+      "status": "DIAGNOSTIC_ACCEPTED_IMPLEMENTATION_NEXT",
+      "production_changed": false,
+      "mechanism": "Actual model-less factory vs returned-turret setmodel and independent frame gap; partial-ticket cancellation/gate diagnosis",
+      "component_checks": 64,
+      "evidence": "evidence/iteration-0087/README.md",
       "performance_claim": false
     },
     "current_graph_frontier": {
@@ -400,7 +394,10 @@
       "archive": "pak4.pk3",
       "postlink_reached": false,
       "automatic_ATR_reads": 0,
-      "evidence": "evidence/iteration-0086/README.md"
+      "evidence": "evidence/iteration-0086/README.md",
+      "diagnosed_iteration": 87,
+      "diagnosis_evidence": "evidence/iteration-0087/README.md",
+      "cause": "Selector omission plus missing owned misc_turret model transition and independent frame consumer; do not widen guards blindly"
     }
   },
   "pending_game_acceptance": [
@@ -589,19 +586,20 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B4T",
-    "mechanism": "spawnTurret unresolved/unsupported expression call line4 source-correlated maps/_tankgun.gsc",
-    "next_step": "Qualify retained call and reuse existing native/Session turret prepare-finish and real GAME factory/resource contracts. Establish genuine owner/readiness before independent selection; preserve typed arguments, allocation/generation, abort/partial-prepare/finish and deletion/reentry. No full vehicle/Actor/Pathfinder co-selection, fake object, GSC filtering or readiness bypass.",
-    "resume_evidence": "evidence/iteration-0086/README.md",
-    "priority_reason": "Next actual whole original graph blocker after declared root-pose bridge; existing constructor transport available",
-    "verification": "Retained/original factory contract, actual producer/resource ownership, meaningful components/sanitizers/changed modules and one justified changed-frontier probe",
+    "id": "NGR-0117B4T2",
+    "mechanism": "Owned turret model-ready transition and firstthink/frame consumer before independent admission",
+    "next_step": "Implement actual authenticated factory-owned misc_turret setmodel transition with real model/resource/topology/tag receipts and explicit constructed/model-ready body phases; preserve ordinary script_model. Reuse original initial-pose/unoccupied/scheduler material to wire the real independent frame phase, then select prepare-finish factory. No class/marker impersonation, removed body checks, fake tags or vehicle/Actor/Pathfinder co-selection.",
+    "resume_evidence": "evidence/iteration-0087/README.md",
+    "implementation_plan": "evidence/iteration-0087/MODEL_PHASE_PLAN.md",
+    "priority_reason": "Confirmed concrete caller/producer mismatch; internal implementation dependencies available, not external blocked",
+    "verification": "Actual producer/resource/retirement/delete/reuse/model faults and exact partial-ticket cancel, original firstthink/frame ordering, relevant ASan/changed modules then one justified changed-frontier probe",
     "do_not_repeat": [
-      "Closed E0088 pose kernel/resource/transport tests without changed dependency",
+      "E0089 same factory/setmodel/cancellation audit or standalone diagnosis without changed dependency",
       "Unchanged spawnTurret4 probe",
-      "Closed E0081-E0087 numeric/model/classname/spawn proofs",
+      "Closed E0081-E0088 metadata/numeric/spawn proofs",
       "Unchanged E0071 menu blocker",
-      "New generic harness/census/capture without concrete need"
+      "Generic infrastructure growth without concrete need"
     ],
-    "preserved_blockers": "E0086 item/Actor, E0087 classname and E0088 pose actual campaign execution TESTING after postlink; wider coercions/flags/classes/range/ambient FP and angle CRT parity; full Training overdue E0071 attempt69/passnull; automatic ATR/postlink not reached; pose/duration/CW decode/copy/stability cost unmeasured; world retirement/notify/full magicbullet open"
+    "preserved_blockers": "Wider turret model/tag/occupied/weapon-script behavior unaccepted; previous item/classname/pose/Actor campaign execution TESTING after postlink; wider VM/coercion/range/ambient/CRT domains, full Training overdue E0071 attempt69/passnull; pose/duration/CW copy cost unmeasured; world retirement/notify/full magicbullet open"
   }
 }

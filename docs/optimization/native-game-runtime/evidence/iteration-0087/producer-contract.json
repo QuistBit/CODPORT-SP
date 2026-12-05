@@ -1,0 +1,116 @@
+{
+  "caller": {
+    "archive": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak4.pk3",
+      "bytes": 167607183,
+      "sha256": "0c8b9cae5f76fe2fedb48f53f7b1b38b7af315d84bf2f092ab7883129c7ce73b"
+    },
+    "member": "maps/_tankgun.gsc",
+    "bytes": 799,
+    "sha256": "fbeea1e76963584bf3fdc169efcdd4146d30604d4aa47974bc778da59bb549a8",
+    "spawn_line": 4,
+    "class_literal": "misc_turret",
+    "model_assignment_line": 8,
+    "model_receiver_is_spawn_result": true,
+    "weapon_argument": "dynamic expression; no concrete WeaponDef family inferred",
+    "console_module_identity": "E0088 source correlation; console unqualified"
+  },
+  "qualified_source_functions": [
+    {
+      "function": "GscTurretFactoryBody",
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_turret_factory.inc",
+        "bytes": 15438,
+        "sha256": "3a3b11c15bbc86a8531e1e0a16e049da6e77de1be2cf943d52d36cb644891bf8"
+      },
+      "body_sha256": "deea0573222d19599570296dab21b4310adc872241a56cc334a67cd6bb879842"
+    },
+    {
+      "function": "GscTurretFactoryPrepare",
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_turret_factory.inc",
+        "bytes": 15438,
+        "sha256": "3a3b11c15bbc86a8531e1e0a16e049da6e77de1be2cf943d52d36cb644891bf8"
+      },
+      "body_sha256": "af5e672f6d6ac17f5d1ec0cc0f242b87614d7b8e6d1a463c9a8605b9fbb5701e"
+    },
+    {
+      "function": "GscTurretFactoryFinish",
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_turret_factory.inc",
+        "bytes": 15438,
+        "sha256": "3a3b11c15bbc86a8531e1e0a16e049da6e77de1be2cf943d52d36cb644891bf8"
+      },
+      "body_sha256": "6ef9534f5cf61cac50d770fbad0054da7c1a6ecef0de8c784507a32e1b94e87c"
+    },
+    {
+      "function": "GscTurretFactoryFrames",
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_turret_factory.inc",
+        "bytes": 15438,
+        "sha256": "3a3b11c15bbc86a8531e1e0a16e049da6e77de1be2cf943d52d36cb644891bf8"
+      },
+      "body_sha256": "236a908b92a070a13fdd040c2315faebb89e90cc4420646053fd4f5727fba672"
+    },
+    {
+      "function": "EntitySetModel",
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_entity_host.c",
+        "bytes": 71909,
+        "sha256": "c4041a668be4aded8b454c282cb2e688a965e70c7dc3357865d55aca535322ef"
+      },
+      "body_sha256": "6a0e7ce82944a6495e964cec50a31287bbbe5b6a34d9898fdb83b018d69784aa"
+    },
+    {
+      "function": "session_turret_spawn_prepare",
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_turret_spawn.inc",
+        "bytes": 3251,
+        "sha256": "7cf40821bc85cdd18f735f4a216370d3c840c2910125f80e9b478707c96308b6"
+      },
+      "body_sha256": "8a21ea6fcd6826eb285ca36ea259434d6abde194a85e69a47dee637278adc290"
+    },
+    {
+      "function": "session_turret_spawn_finish",
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_session_turret_spawn.inc",
+        "bytes": 3251,
+        "sha256": "7cf40821bc85cdd18f735f4a216370d3c840c2910125f80e9b478707c96308b6"
+      },
+      "body_sha256": "1ba81527a8fdd0118dbaf283a1154718ceb402cad3ddb771b4ea1c5725b20eb6"
+    },
+    {
+      "function": "turret_spawn_call",
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_vm_turret_spawn.inc",
+        "bytes": 4539,
+        "sha256": "3fddf4f3ce33f9f9feb068cfb1a4453c9163e7f5684e174f1d6a55b378b465b9"
+      },
+      "body_sha256": "3f20a1f044af6d74c43bfb630c7d188d956479b8043350e3229f6063df5417c6"
+    }
+  ],
+  "frame_consumers": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_native_thread_frame.inc",
+      "bytes": 10143,
+      "sha256": "95f6936548bcbe6e281b5298f87e278c88098bd340b95b71035f02f7192bcaa2"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_gsc_test.c",
+      "bytes": 187992,
+      "sha256": "7ef842882ef9f08226155c92130fb41cb2e792366b8d03401a7a701d3fd51f4c"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_turret_precache.inc",
+      "bytes": 4086,
+      "sha256": "e1b00918747320da2d02d14f56c3e4d5f8f0a95e12ab48dffe1956c1ed8143f6"
+    }
+  ],
+  "findings": [
+    "Current factory supports only model-less unoccupied initial row and rejects nonempty weapon scripts; Body explicitly requires null model/index and callbacks",
+    "EntitySetModel admits nonsolid marked script_model, not misc_turret; no factory model-transition entry identified in inspected consumers",
+    "Only vehicle frame route calls FactoryFrames, before its profile phases; independent path has separate native/Actor ordering. This is a wiring/order dependency, not proof either order is original",
+    "Session prepare preserves a partial ticket even on failed post-validation; cancel must bypass live-owner requirement while retaining exact ticket/allocation authority",
+    "Source constructor/ABI references GAME31150/233D0 are reused; no new whole original handler decode or live factory run"
+  ]
+}
