@@ -1,0 +1,212 @@
+{
+  "iteration": 97,
+  "experiment": "E0099",
+  "status": "TARGETED_TAG_ANGLES_FRONTIER_ACCEPTED_NEXT_NATIVE",
+  "code_commit": "e090eba0e4d7f6e1cb005859dc8b36778b81f886",
+  "production_src_tree": "1be7cecb53f49da367c857f1b2cf69059cf7867e",
+  "GAME": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0097\\game-final\\windows-x86\\bin\\qagamex86.dll",
+    "bytes": 4054016,
+    "sha256": "f0320b3f92f18fc27f523ab3b725855c45459bacd5b814978b990e9bc85c79f8"
+  },
+  "private_report": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0099\\startup-tag-read-final\\report.json",
+    "bytes": 36318,
+    "sha256": "e5abcd259a4737f5f4e2eadf0d1ad458cf8c8be1f0015a1e9b8ae8dbf1badff7"
+  },
+  "private_log": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0099\\startup-tag-read-final\\profile\\main\\rtcwconsole.log",
+    "bytes": 205920,
+    "sha256": "1dad1e77cbfbf6f760334ac2046d384eaf2d11c8530341ebd5538dd9b665a759"
+  },
+  "command": [
+    "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0099\\startup-tag-read-final\\runtime\\WolfSP.exe",
+    "+set",
+    "dedicated",
+    "0",
+    "+set",
+    "fs_basepath",
+    "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0099\\startup-tag-read-final\\runtime",
+    "+set",
+    "fs_homepath",
+    "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0099\\startup-tag-read-final\\profile",
+    "+set",
+    "fs_cdpath",
+    "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty",
+    "+set",
+    "fs_game",
+    "main",
+    "+set",
+    "vm_game",
+    "0",
+    "+set",
+    "vm_cgame",
+    "0",
+    "+set",
+    "vm_ui",
+    "0",
+    "+set",
+    "logfile",
+    "2",
+    "+set",
+    "com_introplayed",
+    "1",
+    "+set",
+    "r_allowSoftwareGL",
+    "1",
+    "+set",
+    "r_glDriver",
+    "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0099\\startup-tag-read-final\\runtime\\opengl32.dll",
+    "+set",
+    "r_fullscreen",
+    "0",
+    "+set",
+    "r_mode",
+    "3",
+    "+set",
+    "r_ignorehwgamma",
+    "1",
+    "+set",
+    "r_picmip",
+    "2",
+    "+set",
+    "sv_fps",
+    "20",
+    "+set",
+    "g_skill",
+    "1",
+    "+exec",
+    "e99_tag_start.cfg",
+    "+spmap",
+    "training"
+  ],
+  "settings": {
+    "dedicated": "0",
+    "fs_basepath": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0099\\startup-tag-read-final\\runtime",
+    "fs_homepath": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0099\\startup-tag-read-final\\profile",
+    "fs_cdpath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty",
+    "fs_game": "main",
+    "vm_game": "0",
+    "vm_cgame": "0",
+    "vm_ui": "0",
+    "logfile": "2",
+    "com_introplayed": "1",
+    "r_allowSoftwareGL": "1",
+    "r_glDriver": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0099\\startup-tag-read-final\\runtime\\opengl32.dll",
+    "r_fullscreen": "0",
+    "r_mode": "3",
+    "r_ignorehwgamma": "1",
+    "r_picmip": "2",
+    "sv_fps": "20",
+    "g_skill": "1"
+  },
+  "owner": {
+    "pid": 12108,
+    "creation_filetime": 134409527080742110,
+    "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0099\\startup-tag-read-final\\runtime\\WolfSP.exe"
+  },
+  "process": {
+    "exit_code": 1,
+    "owned_child_reaped": true,
+    "terminated": true,
+    "wall_seconds": 172.17409520002548,
+    "user_cpu_seconds": 312.5,
+    "kernel_cpu_seconds": 39.171875,
+    "cpu_seconds": 351.671875,
+    "peak_working_set_bytes": 540729344,
+    "peak_pagefile_bytes": 789168128
+  },
+  "termination_reason": "owned supervisor request",
+  "process_outcome": "owned_termination",
+  "owned_child_reaped": true,
+  "immutable_inputs": {
+    "original_assets_unchanged": true,
+    "original_runtime_unchanged": true,
+    "runtime_unchanged": true,
+    "steam_inputs_unchanged": true,
+    "mesa_inputs_unchanged": true
+  },
+  "loaded_modules": {
+    "modules": [
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0099\\startup-tag-read-final\\runtime\\libgallium_wgl.dll",
+        "bytes": 52116480,
+        "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+        "module": "libgallium_wgl.dll"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0099\\startup-tag-read-final\\runtime\\qagamex86.dll",
+        "bytes": 4054016,
+        "sha256": "f0320b3f92f18fc27f523ab3b725855c45459bacd5b814978b990e9bc85c79f8",
+        "module": "qagamex86.dll"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0099\\startup-tag-read-final\\runtime\\opengl32.dll",
+        "bytes": 105472,
+        "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+        "module": "opengl32.dll"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0099\\startup-tag-read-final\\runtime\\uix86.dll",
+        "bytes": 318976,
+        "sha256": "dc7f5840ef409677c68e8e03ef8b216a01ae97db5fc6bd1650856beb575608e4",
+        "module": "uix86.dll"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0099\\startup-tag-read-final\\runtime\\cgamex86.dll",
+        "bytes": 1221632,
+        "sha256": "beb09304de37b96e02427c13f76180b4efb4c66286ff4363cd40bf5d03bf0343",
+        "module": "cgamex86.dll"
+      }
+    ]
+  },
+  "GL_facts": [
+    "GL_VENDOR: Mesa",
+    "GL_RENDERER: llvmpipe (LLVM 23.1.6, 256 bits)",
+    "GL_VERSION: 4.6 (Compatibility Profile) Mesa 26.3.1 (git-f367ac0da2)"
+  ],
+  "started": [
+    {
+      "log_line": 1503,
+      "message": "[GSC R77] started at game time 950ms"
+    }
+  ],
+  "next_failure": {
+    "log_line": 1506,
+    "message": "[GSC R77] frame failed: line 373: actor animation host refused or changed command: slot=199 generation=228 method=7 ordinal=2044 notify= precision=53 rounding=0 generic core line=472 [animscripts/look::SetLookAnims/8427] [animscripts/look::lookAtTarget/8337]"
+  },
+  "native_phase": [
+    "[native frame] tick=1000 failed phase=1"
+  ],
+  "source_correlation": {
+    "source": "animscripts/look.gsc",
+    "archive": "pak5.pk3",
+    "line": 373,
+    "function": "SetLookAnims",
+    "ordinal": 8427,
+    "method_tokens": [
+      "SetAnimKnobAll"
+    ],
+    "original_GSC_changed": false,
+    "port_source": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+    "port_line": 472,
+    "port_predicate": "ActorFaceClockSelected(lease.actorIndex) && stage.tick != now",
+    "typed_method": "GSC_ACTOR_ANIMATION_KNOB_ALL=7",
+    "animation_ordinal": 2044,
+    "slot": 199,
+    "generation": 228
+  },
+  "acceptance": {
+    "old_GetTagAngles_frontier_passed": true,
+    "proof_kind": "Original VM execution reached a later source-correlated instruction; no individual successful getter or numeric sampler-branch instrumentation",
+    "actual_busy_Session_composition_exercised": true,
+    "actual_tag_origin_call_instrumented": false,
+    "exact_scripted_or_source_sampler_branch_instrumented": false,
+    "full_training": false,
+    "us_intro": false,
+    "input": false,
+    "Proton_parity": false,
+    "performance": false
+  },
+  "launcher_control": "TTY supervisor retained owned status/stop and bounded300s deadline; no additional process attachment"
+}

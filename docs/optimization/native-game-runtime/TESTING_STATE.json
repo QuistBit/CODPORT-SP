@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 96,
+  "last_completed_development_iteration": 97,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 32,
+    "completed_iterations_since_anchor": 33,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0071 interactive/menu input remains unverified. Addressed E0098 passes GetEye185 but next GetTagAngles194/8325 refuses in phase1 at1000. No full Training attempt/pass or cadence reset.",
+      "reason": "E0071 input remains unverified; addressed E0099 passes old GetTagAngles194 but next native refuses: SetAnimKnobAll at animscripts/look.gsc:373/8427. No full Training attempt/pass or cadence reset.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 96
+      "last_checked_iteration": 97
     }
   },
   "last_full_training_attempt": {
@@ -107,7 +107,7 @@
   ],
   "architecture_work_state": {
     "head_before_policy_update": "d579cdcdf45d177aa699797a96eb431ef8ccade6",
-    "production_src_tree": "c120b1bec4112b1e40a14f722ccbeb148edddbf1",
+    "production_src_tree": "1be7cecb53f49da367c857f1b2cf69059cf7867e",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
     "integration_batch_changes": [
       {
@@ -372,7 +372,7 @@
         "source_parent": "b4019654d34394216ec7d4eb75fd1de00b3e6cdf",
         "code_commit": "e445ce4c661e067b6ff371852d01259112c6a96c",
         "production_src_tree": "c120b1bec4112b1e40a14f722ccbeb148edddbf1",
-        "status": "TARGETED_GETEYE_ACCEPTED_PENDING_GENERAL_TAGS_AND_FULL_GAME",
+        "status": "TARGETED_GAME_EYE_AND_TAG_ANGLES_ACCEPTED_PENDING_FULL_GAME",
         "production_changed": true,
         "integration_change_added": true,
         "GAME_sha256": "d1395461d7306436dc1a71cb305f989639b67abb2621b758a947b2299aea81fc",
@@ -385,29 +385,50 @@
         "full_training": false,
         "performance_claim": false,
         "evidence": "evidence/iteration-0096/README.md",
-        "mechanism": "Explicit current Session/map/frame/Actor committed-tree read; actual original GSC passes GetEye to next tag-angles call"
+        "mechanism": "Explicit current Session/map/frame/Actor committed-tree read; actual original GSC passes GetEye to next tag-angles call",
+        "addressed_iteration": 97,
+        "addressed_evidence": "evidence/iteration-0097/README.md"
+      },
+      {
+        "id": "E0099-typed-tag-phase-read",
+        "iteration": 97,
+        "source_parent": "2c311dbe01d86ab82b5e8ab7de0ca6214f665045",
+        "code_commit": "e090eba0e4d7f6e1cb005859dc8b36778b81f886",
+        "production_src_tree": "1be7cecb53f49da367c857f1b2cf69059cf7867e",
+        "status": "TARGETED_TAG_ANGLES_ACCEPTED_PENDING_FULL_GAME",
+        "production_changed": true,
+        "integration_change_added": true,
+        "GAME_sha256": "f0320b3f92f18fc27f523ab3b725855c45459bacd5b814978b990e9bc85c79f8",
+        "tag_cases_per_mode": 45,
+        "regression_cases_per_mode": 875,
+        "component_executables": 4,
+        "GAME_compile": "PASS",
+        "game_runs": 1,
+        "full_training": false,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0097/README.md",
+        "mechanism": "Shared explicit committed-tree query read in actual typed tag-origin/angles and GetEye"
       }
     ],
     "last_research_result": {
-      "id": "E0098-phase-owned-actor-pose-read",
-      "iteration": 96,
-      "source_parent": "b4019654d34394216ec7d4eb75fd1de00b3e6cdf",
-      "code_commit": "e445ce4c661e067b6ff371852d01259112c6a96c",
-      "production_src_tree": "c120b1bec4112b1e40a14f722ccbeb148edddbf1",
-      "status": "TARGETED_GETEYE_ACCEPTED_PENDING_GENERAL_TAGS_AND_FULL_GAME",
+      "id": "E0099-typed-tag-phase-read",
+      "iteration": 97,
+      "source_parent": "2c311dbe01d86ab82b5e8ab7de0ca6214f665045",
+      "code_commit": "e090eba0e4d7f6e1cb005859dc8b36778b81f886",
+      "production_src_tree": "1be7cecb53f49da367c857f1b2cf69059cf7867e",
+      "status": "TARGETED_TAG_ANGLES_ACCEPTED_PENDING_FULL_GAME",
       "production_changed": true,
       "integration_change_added": true,
-      "GAME_sha256": "d1395461d7306436dc1a71cb305f989639b67abb2621b758a947b2299aea81fc",
-      "validator_cases_per_mode": 27,
-      "resource_cases_per_mode": 26,
+      "GAME_sha256": "f0320b3f92f18fc27f523ab3b725855c45459bacd5b814978b990e9bc85c79f8",
+      "tag_cases_per_mode": 45,
       "regression_cases_per_mode": 875,
-      "component_executables": 6,
+      "component_executables": 4,
       "GAME_compile": "PASS",
       "game_runs": 1,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0096/README.md",
-      "mechanism": "Explicit current Session/map/frame/Actor committed-tree read; actual original GSC passes GetEye to next tag-angles call"
+      "evidence": "evidence/iteration-0097/README.md",
+      "mechanism": "Shared explicit committed-tree query read in actual typed tag-origin/angles and GetEye"
     },
     "last_component_result": {
       "id": "E0094-look-parameter-phase",
@@ -436,12 +457,12 @@
       "evidence": "evidence/iteration-0069/README.md"
     },
     "last_addressed_GAME_mechanism_attempt": {
-      "iteration": 96,
-      "code_commit": "e445ce4c661e067b6ff371852d01259112c6a96c",
+      "iteration": 97,
+      "code_commit": "e090eba0e4d7f6e1cb005859dc8b36778b81f886",
       "source_identity_verified": true,
-      "actual_GetEye_frontier_passed": true,
-      "next_refusal": "GetTagAngles194/8325 host1000/native phase1",
-      "game_attempt_evidence": "evidence/iteration-0096/game-acceptance.json",
+      "actual_GetTagAngles_frontier_passed": true,
+      "next_refusal": "SetAnimKnobAll at animscripts/look.gsc:373/8427",
+      "game_attempt_evidence": "evidence/iteration-0097/game-acceptance.json",
       "actual_input_tested": false,
       "full_training": false,
       "user_Proton_parity": false
@@ -459,25 +480,24 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0098-phase-owned-actor-pose-read",
-      "iteration": 96,
-      "source_parent": "b4019654d34394216ec7d4eb75fd1de00b3e6cdf",
-      "code_commit": "e445ce4c661e067b6ff371852d01259112c6a96c",
-      "production_src_tree": "c120b1bec4112b1e40a14f722ccbeb148edddbf1",
-      "status": "TARGETED_GETEYE_ACCEPTED_PENDING_GENERAL_TAGS_AND_FULL_GAME",
+      "id": "E0099-typed-tag-phase-read",
+      "iteration": 97,
+      "source_parent": "2c311dbe01d86ab82b5e8ab7de0ca6214f665045",
+      "code_commit": "e090eba0e4d7f6e1cb005859dc8b36778b81f886",
+      "production_src_tree": "1be7cecb53f49da367c857f1b2cf69059cf7867e",
+      "status": "TARGETED_TAG_ANGLES_ACCEPTED_PENDING_FULL_GAME",
       "production_changed": true,
       "integration_change_added": true,
-      "GAME_sha256": "d1395461d7306436dc1a71cb305f989639b67abb2621b758a947b2299aea81fc",
-      "validator_cases_per_mode": 27,
-      "resource_cases_per_mode": 26,
+      "GAME_sha256": "f0320b3f92f18fc27f523ab3b725855c45459bacd5b814978b990e9bc85c79f8",
+      "tag_cases_per_mode": 45,
       "regression_cases_per_mode": 875,
-      "component_executables": 6,
+      "component_executables": 4,
       "GAME_compile": "PASS",
       "game_runs": 1,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0096/README.md",
-      "mechanism": "Explicit current Session/map/frame/Actor committed-tree read; actual original GSC passes GetEye to next tag-angles call"
+      "evidence": "evidence/iteration-0097/README.md",
+      "mechanism": "Shared explicit committed-tree query read in actual typed tag-origin/angles and GetEye"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -726,14 +746,29 @@
       "id": "E0098-phase-owned-actor-pose-read",
       "status": "TESTING",
       "scope": [
-        "General tag-origin/angles methods must capture the same explicit read capability",
-        "Full natural Training and us_intro; native controller/sampler alternatives/FP/save history remain open"
+        "Actual typed GetTagAngles frontier passed in E0099; tag-origin exercised in components",
+        "Full natural Training/us_intro, all controller/sampler/FP/save variants pending"
       ],
       "production_src_tree": "c120b1bec4112b1e40a14f722ccbeb148edddbf1",
       "candidate_GAME_sha256": "d1395461d7306436dc1a71cb305f989639b67abb2621b758a947b2299aea81fc",
       "evidence": "evidence/iteration-0096/README.md",
       "blocks_independent_P1_to_P9": false,
-      "schedule_when": "After the changed TAG_ORIGIN/TAG_ANGLES dependency; do not repeat already passed first GetEye just for status"
+      "schedule_when": "After the changed TAG_ORIGIN/TAG_ANGLES dependency; do not repeat already passed first GetEye just for status",
+      "addressed_evidence": "evidence/iteration-0097/README.md"
+    },
+    {
+      "id": "E0099-typed-tag-phase-read",
+      "status": "TESTING",
+      "scope": [
+        "Full natural Training/us_intro and original full frame numerical equivalence",
+        "Next exact native frontier: SetAnimKnobAll at animscripts/look.gsc:373/8427",
+        "Other typed caller/scripted/source variants remain bounded"
+      ],
+      "production_src_tree": "1be7cecb53f49da367c857f1b2cf69059cf7867e",
+      "candidate_GAME_sha256": "f0320b3f92f18fc27f523ab3b725855c45459bacd5b814978b990e9bc85c79f8",
+      "evidence": "evidence/iteration-0097/README.md",
+      "blocks_independent_P1_to_P9": false,
+      "schedule_when": "After new NCR-200D native dependency changes; no unchanged successful tag retry"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -746,23 +781,45 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NCR-200C",
+    "id": "NCR-200D",
     "status": "IN_PROGRESS",
-    "mechanism": "General typed GetTagOrigin/GetTagAngles consumers of explicit committed-tree query read",
+    "mechanism": "Source-correlated next actual GSC native refusal: SetAnimKnobAll at animscripts/look.gsc:373/8427",
     "dependencies": [
-      "Actual E0098 next GetTagAngles194/8325 at host1000/phase1",
-      "Saved original registered generic tag32360->45B40/world angles20010CD0 and existing arithmetic/resource witnesses",
-      "Accepted explicit Session/map/Actor read cores; current source c120b1"
+      {
+        "source": "animscripts/look.gsc",
+        "archive": "pak5.pk3",
+        "line": 373,
+        "function": "SetLookAnims",
+        "ordinal": 8427,
+        "method_tokens": [
+          "SetAnimKnobAll"
+        ],
+        "original_GSC_changed": false,
+        "port_source": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+        "port_line": 472,
+        "port_predicate": "ActorFaceClockSelected(lease.actorIndex) && stage.tick != now",
+        "typed_method": "GSC_ACTOR_ANIMATION_KNOB_ALL=7",
+        "animation_ordinal": 2044,
+        "slot": 199,
+        "generation": 228
+      },
+      {
+        "log_line": 1506,
+        "message": "[GSC R77] frame failed: line 373: actor animation host refused or changed command: slot=199 generation=228 method=7 ordinal=2044 notify= precision=53 rounding=0 generic core line=472 [animscripts/look::SetLookAnims/8427] [animscripts/look::lookAtTarget/8337]"
+      },
+      [
+        "[native frame] tick=1000 failed phase=1"
+      ]
     ],
     "acceptance": [
-      "Factor shared private read preparation into actual typed tag-origin/angles without global old-clock permission",
-      "Keep physical now/tree tick distinct; real head/tag matrix and original matrix-angle/range/FP behavior",
-      "Preserve caller/current/map/generation/resource/reentry/notify and mutating-clock guards",
-      "Sufficient components, changed GAME compilation and one changed-tag real replay"
+      "Qualify original SetAnimKnobAll mutation-vs-clock-step contract and actual typed dispatch under early current VM",
+      "Reproduce method7/ordinal2044/closed selected previous tree and live callback owner in existing actual transaction components",
+      "Restore explicit owned mutation semantics if proven, separately from read authority; preserve node/clock/notify/reentry/generation/partial-step behavior",
+      "Compile changed modules; replay only when this mutating dependency has changed"
     ],
-    "evidence": "evidence/iteration-0096/README.md",
+    "evidence": "evidence/iteration-0097/README.md",
     "not_external_blocker": true,
-    "then": "Resume independent model registration-startup B2B2/current tags/pose/frame owner after functional generic tag closure",
-    "do_not_repeat": "Head/cache/GetEye characterization, unchanged first GetEye startup/menu/RDP/full Training or broad original bone/angle audit without a specific new gap; no lazy clocks, old-now, static/bind eye, phase swap or guard deletion"
+    "then": "Resume independent model registration-startup B2B2/current tags/pose/frame owner after functional closure",
+    "do_not_repeat": "Unchanged first GetEye/GetTagAngles startup, original bone/angle/phase audits, menu/RDP infrastructure or old rejected microoptimizations"
   }
 }
