@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 84,
+  "last_completed_development_iteration": 85,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 20,
+    "completed_iterations_since_anchor": 21,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "E0071 unchanged GUI input before map; do not retry without fix/new evidence",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 84
+      "last_checked_iteration": 85
     }
   },
   "last_full_training_attempt": {
@@ -107,7 +107,7 @@
   ],
   "architecture_work_state": {
     "head_before_policy_update": "a8e2d1c21939e59c5fa1afaaf11f677f114bee0d",
-    "production_src_tree": "bbb01ca21c6ff1505560475e3e078ffec2f41ee3",
+    "production_src_tree": "ec32f3d8acfa97b7b9cabd81bfca51695cb7fca8",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
     "integration_batch_changes": [
       {
@@ -278,6 +278,21 @@
         "evidence": "evidence/iteration-0084/README.md",
         "shared_client_ABI_changed": false,
         "performance_claim": false
+      },
+      {
+        "id": "E0087-declaration-weapon-classname",
+        "iteration": 85,
+        "source_parent": "708612743ad2a941a2758189089c5e03b9eb5437",
+        "production_src_tree": "ec32f3d8acfa97b7b9cabd81bfca51695cb7fca8",
+        "status": "BOUNDED_COMPONENT_AND_CHANGED_GRAPH_FRONTIER_ACCEPTED_PENDING_GAME",
+        "production_changed": true,
+        "mechanism": "Existing Session weapon-classname API -> actual GAME CW query under call-scoped declaration owner; no Actor grant",
+        "component_cases": 88,
+        "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
+        "GAME_sha256": "174ddebc06e32337756cfc9ace2900add4e428006aee336fc729a216f576f436",
+        "evidence": "evidence/iteration-0085/README.md",
+        "shared_client_ABI_changed": false,
+        "performance_claim": false
       }
     ],
     "last_research_result": {
@@ -299,17 +314,17 @@
       "GAME_or_gameplay_or_performance_claim": false
     },
     "last_component_result": {
-      "id": "E0086-independent-item-calls",
-      "iteration": 84,
-      "source_parent": "5f337d0842bbac955fd6417be2202755b68978c8",
-      "production_src_tree": "bbb01ca21c6ff1505560475e3e078ffec2f41ee3",
+      "id": "E0087-declaration-weapon-classname",
+      "iteration": 85,
+      "source_parent": "708612743ad2a941a2758189089c5e03b9eb5437",
+      "production_src_tree": "ec32f3d8acfa97b7b9cabd81bfca51695cb7fca8",
       "status": "BOUNDED_COMPONENT_AND_CHANGED_GRAPH_FRONTIER_ACCEPTED_PENDING_GAME",
       "production_changed": true,
-      "mechanism": "Independent item-call class/flags admission plus copied count owner and actual late GAME map lifecycle services; no Actor/vehicle/Training grant",
-      "component_cases": 123,
+      "mechanism": "Existing Session weapon-classname API -> actual GAME CW query under call-scoped declaration owner; no Actor grant",
+      "component_cases": 88,
       "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
-      "GAME_sha256": "7c9e40462a1828e7604aa882c02c91a8e5a59d87108cbe0db528e31c809f99e9",
-      "evidence": "evidence/iteration-0084/README.md",
+      "GAME_sha256": "174ddebc06e32337756cfc9ace2900add4e428006aee336fc729a216f576f436",
+      "evidence": "evidence/iteration-0085/README.md",
       "shared_client_ABI_changed": false,
       "performance_claim": false
     },
@@ -323,14 +338,14 @@
       "evidence": "evidence/iteration-0069/README.md"
     },
     "last_addressed_GAME_mechanism_attempt": {
-      "iteration": 84,
+      "iteration": 85,
       "type": "dedicated early prepass; not full Training",
-      "evidence": "evidence/iteration-0084/README.md",
+      "evidence": "evidence/iteration-0085/README.md",
       "provider_selected": true,
       "postlink_reached": false,
       "automatic_ATR_reads": 0,
-      "new_frontier": "getWeaponClassname:1677",
-      "actual_item_creation_observed": false
+      "new_frontier": "getstartOrigin:671",
+      "actual_GAME_classname_query_observed": false
     },
     "last_addressed_original_ENGINE_attempt": {
       "iteration": 78,
@@ -345,32 +360,32 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0086-independent-item-calls",
-      "iteration": 84,
-      "source_parent": "5f337d0842bbac955fd6417be2202755b68978c8",
-      "production_src_tree": "bbb01ca21c6ff1505560475e3e078ffec2f41ee3",
+      "id": "E0087-declaration-weapon-classname",
+      "iteration": 85,
+      "source_parent": "708612743ad2a941a2758189089c5e03b9eb5437",
+      "production_src_tree": "ec32f3d8acfa97b7b9cabd81bfca51695cb7fca8",
       "status": "BOUNDED_COMPONENT_AND_CHANGED_GRAPH_FRONTIER_ACCEPTED_PENDING_GAME",
       "production_changed": true,
-      "mechanism": "Independent item-call class/flags admission plus copied count owner and actual late GAME map lifecycle services; no Actor/vehicle/Training grant",
-      "component_cases": 123,
+      "mechanism": "Existing Session weapon-classname API -> actual GAME CW query under call-scoped declaration owner; no Actor grant",
+      "component_cases": 88,
       "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
-      "GAME_sha256": "7c9e40462a1828e7604aa882c02c91a8e5a59d87108cbe0db528e31c809f99e9",
-      "evidence": "evidence/iteration-0084/README.md",
+      "GAME_sha256": "174ddebc06e32337756cfc9ace2900add4e428006aee336fc729a216f576f436",
+      "evidence": "evidence/iteration-0085/README.md",
       "shared_client_ABI_changed": false,
       "performance_claim": false
     },
     "current_graph_frontier": {
-      "observed_iteration": 84,
-      "call": "getWeaponClassname",
-      "line": 1677,
+      "observed_iteration": 85,
+      "call": "getstartOrigin",
+      "line": 671,
       "error": "unresolved/unsupported native expression call",
-      "module": "maps/_load.gsc source-correlated; console unqualified",
-      "source_bytes": 45878,
-      "source_sha256": "b80902856e2e266fc7eecb9b7f5edcf2a7e3f0ed1ec3d22def8f454157e2daff",
+      "module": "maps/_anim.gsc source-correlated; console unqualified",
+      "source_bytes": 26623,
+      "source_sha256": "47ff164b8e5e3f65100129fd904058434bca13ec10eabc2f0216f5de07e879b7",
       "archive": "pak4.pk3",
       "postlink_reached": false,
       "automatic_ATR_reads": 0,
-      "evidence": "evidence/iteration-0084/README.md"
+      "evidence": "evidence/iteration-0085/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -523,6 +538,18 @@
       "candidate_GAME_sha256": "7c9e40462a1828e7604aa882c02c91a8e5a59d87108cbe0db528e31c809f99e9",
       "blocks_independent_P1_to_P9": false,
       "evidence": "evidence/iteration-0084/README.md"
+    },
+    {
+      "id": "E0087-declaration-weapon-classname",
+      "status": "TESTING",
+      "scope": [
+        "Real native classname query under loaded map/clock/declaration ownership after graph/postlink",
+        "Original campaign weapon classname/alternate/unknown consumers and accumulated Training -> us_intro after E0071 fix"
+      ],
+      "production_src_tree": "ec32f3d8acfa97b7b9cabd81bfca51695cb7fca8",
+      "candidate_GAME_sha256": "174ddebc06e32337756cfc9ace2900add4e428006aee336fc729a216f576f436",
+      "blocks_independent_P1_to_P9": false,
+      "evidence": "evidence/iteration-0085/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -535,19 +562,19 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B3B2C",
-    "mechanism": "getWeaponClassname unresolved/unsupported expression call line1677 source-correlated maps/_load.gsc",
-    "next_step": "Reuse existing weapon-classname Program/Runtime/Session native and loaded-CW GAME query, qualify current retained caller/original contract, then connect to current independent declaration owner without Actor grant. Preserve copied arguments/provider/currentness/retirement and existing genuine lookup behavior; compile changed modules, sufficient components and one justified changed-frontier probe.",
-    "resume_evidence": "evidence/iteration-0084/README.md",
-    "priority_reason": "Next actual whole original graph blocker after independent item-call integration; existing production handler available",
+    "id": "NGR-0117B3B2O",
+    "mechanism": "getstartOrigin unresolved/unsupported expression call line671 source-correlated maps/_anim.gsc",
+    "next_step": "Qualify retained call/current animation context and reuse existing namespace StartOrigin Program/Runtime/Session selector/real GAME host plus saved original root-pose/C1AR and E0082 duration/declaration evidence. Restore independent read-only root-query ownership without Actor/root-map execution grant; no new API unless actual existing contract requires it. Implement necessary selector/consumer together, preserve namespace/catalog/generation/resource and currentness semantics.",
+    "resume_evidence": "evidence/iteration-0085/README.md",
+    "priority_reason": "Next actual whole original graph blocker after existing classname query selection; root-query mechanisms already present",
     "do_not_repeat": [
-      "E0085 spawn original187B/caller diagnosis and E0086 new profile components without changed dependency",
-      "Unchanged spawn1382/classname1677 probe",
+      "Closed E0087 classname registration/caller/CW/query proof and E0085-E0086 spawn proof without changed dependency",
+      "Unchanged getstartOrigin671 genuine probe",
       "Closed E0081-E0084 numeric/duration/model proofs",
       "Unchanged E0071 menu blocker",
-      "New generic infrastructure/census/capture without new need"
+      "New generic harness/census/capture without concrete need"
     ],
-    "verification": "Existing classname query semantics and current CW resources; private Session/declaration ownership, real GAME handler and changed-boundary components/build/probe; no Actor/registry/model grant substitution",
-    "preserved_blockers": "S3 actual item lifecycle/pickup/Actor fields TESTING after postlink; wider original GetInt/flags/classes/coercions; broader numeric range PC/RC/domain/string/arity; full Training overdue E0071 attempt69/passnull; automatic ATR/postlink not reached; duration resource/cache overhead; world retirement/notify/full magicbullet open"
+    "verification": "Saved original root-pose contract and exact caller, real provider with copied namespace/owner and resource receipts, sufficient relevant components/sanitizers/changed modules and one justified changed-frontier probe",
+    "preserved_blockers": "E0086 actual item lifecycle/pickup/Actor fields and E0087 actual campaign query TESTING after postlink; wider GetString/percent diagnostics/flags/classes/coercions and numeric range PC/RC/domain/string/arity; full Training overdue E0071 attempt69/passnull; automatic ATR/postlink not reached; duration/CW copy/stability overhead unmeasured; world retirement/notify/full magicbullet open"
   }
 }

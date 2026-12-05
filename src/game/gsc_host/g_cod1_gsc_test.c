@@ -1096,6 +1096,7 @@ static void GscTestCheckCompleted( void ) {
 #include "g_cod1_declaration_length.inc"
 #include "g_cod1_declaration_namespace.inc"
 #include "g_cod1_declaration_weapon_model.inc"
+#include "g_cod1_declaration_weapon_classname.inc"
 /* This explicit WIP policy is selected once on an idle Session. It does not
  * assert the original ENGINE's ambient FP policy or upgrade a running VM. */
 typedef struct {
@@ -1568,7 +1569,8 @@ static void GscTestInitPhase( int levelTime,int early ) {
             }
             if(gscTestPreparingEarly&&!gscTestTurret.selected&&!gscVehicleFramesSelected&&gscTestEarlyProgram.declarationTrees[0]){
                 GscDeclarationSelectionSeal models;GscDeclarationSelectionCapture(&models);
-                if(!GscTestSelectDeclarationWeaponModels(&models,error,sizeof(error))){G_Printf("[NGR83] independent weapon model selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
+                if(!GscTestSelectDeclarationWeaponModels(&models,error,sizeof(error))||
+                   !GscTestSelectDeclarationWeaponClassnames(&models,error,sizeof(error))){G_Printf("[NGR87] independent weapon metadata selection refused: %s\n",error);GscTestDrop();GscTestLeave();return;}
             }
             if(G_Cod1GscFeature47(C1CP47_F_GRAPH_STARTUP)==1&&
                !gsc_session_select_owned_wait_delivery(gscTestSession,error,sizeof(error))){
