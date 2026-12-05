@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 90,
+  "last_completed_development_iteration": 91,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 26,
+    "completed_iterations_since_anchor": 27,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "E0071 unchanged GUI input before map; do not retry without fix/new evidence",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 90
+      "last_checked_iteration": 91
     }
   },
   "last_full_training_attempt": {
@@ -326,36 +326,34 @@
       }
     ],
     "last_research_result": {
-      "id": "E0080-original-ENGINE-world-object",
-      "iteration": 78,
-      "experiment": "E0080",
-      "source_parent": "d995473b7a84e28bee45bf768722009dc52ba1ed",
-      "production_src_tree": "730f35a0cce5e837a270740c46b93f67ce4e0d9e",
-      "status": "ACTUAL_IMPORT_BINDING_AND_BOUNDED_STATIC_CONTRACT",
-      "production_changed": false,
-      "integration_change_added": false,
-      "evidence": "evidence/iteration-0078/README.md",
-      "actual_original_API_bound": true,
-      "closed_functions": 6,
-      "switch_tables": 3,
-      "GetFloat_body_newly_available": "0x00469e10/API4",
-      "numeric_semantics_accepted": false,
-      "map_retirement_and_notify_order_accepted": false,
-      "GAME_or_gameplay_or_performance_claim": false
-    },
-    "last_component_result": {
-      "id": "E0092-model-lifecycle-proposal",
-      "iteration": 90,
-      "source_parent": "a8b361048f50eb394ab62069c5cf2d2ae0a52b8a",
+      "id": "E0093-model-registration-proposal",
+      "iteration": 91,
+      "source_parent": "e7e5573ede174bc1d47149008e1928a56f102532",
       "production_src_tree": "12b5419d4e10b6f8eb05fbe5ddccda78e2bb8222",
-      "proposal_src_tree": "2d5c6a45d5195ee8c6b2b0b3dacdac57afdb54a1",
+      "proposal_src_tree": "b65648909c9dde8d31479da89ca8a2be2f1054d7",
       "status": "ORIGINAL_QUALIFIED_COMPILED_PROPOSAL_NOT_APPLIED",
       "production_changed": false,
-      "mechanism": "Repeated/same/changed/empty model prefix/reset/rebuild/link under explicit operation phase and exact old/new cleanup",
-      "original_native_cases": 6,
-      "proposal_cases": 240,
-      "proposal_modules": "ENGINE/GAME/CGAME/UI PASS",
-      "evidence": "evidence/iteration-0090/README.md",
+      "mechanism": "Read-only canonical native model lookup and captured initialization-only registration; independent startup scope remains pending",
+      "original_native_cases": 13,
+      "proposal_cases": 280,
+      "proposal_modules": "Changed GAME PASS; unchanged paired ENGINE/CGAME/UI reused after dependency exclusion",
+      "evidence": "evidence/iteration-0091/README.md",
+      "integration_change_added": false,
+      "performance_claim": false
+    },
+    "last_component_result": {
+      "id": "E0093-model-registration-proposal",
+      "iteration": 91,
+      "source_parent": "e7e5573ede174bc1d47149008e1928a56f102532",
+      "production_src_tree": "12b5419d4e10b6f8eb05fbe5ddccda78e2bb8222",
+      "proposal_src_tree": "b65648909c9dde8d31479da89ca8a2be2f1054d7",
+      "status": "ORIGINAL_QUALIFIED_COMPILED_PROPOSAL_NOT_APPLIED",
+      "production_changed": false,
+      "mechanism": "Read-only canonical native model lookup and captured initialization-only registration; independent startup scope remains pending",
+      "original_native_cases": 13,
+      "proposal_cases": 280,
+      "proposal_modules": "Changed GAME PASS; unchanged paired ENGINE/CGAME/UI reused after dependency exclusion",
+      "evidence": "evidence/iteration-0091/README.md",
       "integration_change_added": false,
       "performance_claim": false
     },
@@ -391,18 +389,18 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0092-model-lifecycle-proposal",
-      "iteration": 90,
-      "source_parent": "a8b361048f50eb394ab62069c5cf2d2ae0a52b8a",
+      "id": "E0093-model-registration-proposal",
+      "iteration": 91,
+      "source_parent": "e7e5573ede174bc1d47149008e1928a56f102532",
       "production_src_tree": "12b5419d4e10b6f8eb05fbe5ddccda78e2bb8222",
-      "proposal_src_tree": "2d5c6a45d5195ee8c6b2b0b3dacdac57afdb54a1",
+      "proposal_src_tree": "b65648909c9dde8d31479da89ca8a2be2f1054d7",
       "status": "ORIGINAL_QUALIFIED_COMPILED_PROPOSAL_NOT_APPLIED",
       "production_changed": false,
-      "mechanism": "Repeated/same/changed/empty model prefix/reset/rebuild/link under explicit operation phase and exact old/new cleanup",
-      "original_native_cases": 6,
-      "proposal_cases": 240,
-      "proposal_modules": "ENGINE/GAME/CGAME/UI PASS",
-      "evidence": "evidence/iteration-0090/README.md",
+      "mechanism": "Read-only canonical native model lookup and captured initialization-only registration; independent startup scope remains pending",
+      "original_native_cases": 13,
+      "proposal_cases": 280,
+      "proposal_modules": "Changed GAME PASS; unchanged paired ENGINE/CGAME/UI reused after dependency exclusion",
+      "evidence": "evidence/iteration-0091/README.md",
       "integration_change_added": false,
       "performance_claim": false
     },
@@ -421,6 +419,17 @@
       "diagnosed_iteration": 87,
       "diagnosis_evidence": "evidence/iteration-0087/README.md",
       "cause": "Selector omission plus missing owned misc_turret model transition and independent frame consumer; do not widen guards blindly"
+    },
+    "last_user_reported_game_attempt": {
+      "received_iteration": 91,
+      "platform": "User-reported Proton",
+      "source_binary_identity": "UNVERIFIED user module hashes",
+      "map": "training",
+      "status": "GSC_FRAME_REFUSED_LOOK_FACE_CLOCK",
+      "mode": "legacy selected mode43",
+      "full_training_pass": false,
+      "evidence": "evidence/iteration-0091/user-proton-log-diagnostic.json",
+      "VPS_input_unblocked": false
     }
   },
   "pending_game_acceptance": [
@@ -621,21 +630,22 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B4T2B2B",
-    "mechanism": "Model registration initialization/name gate and actual current-tag/pose prerequisites remain",
-    "next_step": "Use qualified original resolver44600/flag202DB248 and existing map/Session model services to restore actual registration/name admission, then obtain real current tag/initial pose. Repeated/clear field-prefix lifetime now available in isolated proposal; preserve same-key negative cancellation rule and transient owner fences. Do not apply common patch/activate constructor before model-ready and independent original frame consumer.",
-    "resume_evidence": "evidence/iteration-0090/README.md",
-    "proposal_patch": "evidence/iteration-0090/proposed-factory-model-lifecycle.patch",
-    "proposal_src_tree": "2d5c6a45d5195ee8c6b2b0b3dacdac57afdb54a1",
-    "priority_reason": "Native repeated/empty/error-prefix uncertainty resolved and concrete proposal compiled; original name/registration and current pose are available internal tasks",
-    "verification": "Original phase/name behavior and exact resources/owner receipts, genuine tag/pose domain, deletion/reuse/reentry and changed modules; justified frontier run only after activation",
-    "do_not_repeat": [
-      "E0092 method32C70/448F0 order or same-name/empty oracle without changed proof",
-      "Old first-DObj restriction/hidden-hull audit",
-      "E0091 negative receipt proof unless changed",
-      "Unchanged spawnTurret4/E0071 GUI",
-      "Targeted retained ENGINE dispatcher literal scan without new image/proof"
+    "id": "NCR-200A",
+    "status": "IN_PROGRESS",
+    "mechanism": "Training lookAtTarget generic/face-clock synchronization, source-correlated guard463",
+    "dependencies": [
+      "User external log metadata",
+      "Actual ActorGeneric/FaceClock source consumers and saved original scheduler evidence"
     ],
-    "preserved_blockers": "Wider turret model/tag/occupied/weapon-script behavior unaccepted; previous item/classname/pose/Actor campaign execution TESTING after postlink; wider VM/coercion/range/ambient/CRT domains, full Training overdue E0071 attempt69/passnull; pose/duration/CW copy cost unmeasured; world retirement/notify/full magicbullet open"
+    "acceptance": [
+      "Reproduce first differing stage.tick/now with actual source",
+      "Restore original phase/order, preserve clock/owner/reentry guards",
+      "Relevant component regression and changed GAME compile",
+      "Targeted replay once mechanism is fixed"
+    ],
+    "evidence": "evidence/iteration-0091/user-proton-log-diagnostic.json",
+    "not_external_blocker": true,
+    "then": "Resume NGR-0117B4T2B2B2 explicit independent startup registration, then current tags/pose and independent frame consumer",
+    "do_not_repeat": "Unchanged VPS input/menu/full Training, broad native model lookup audit; no guard bypass"
   }
 }

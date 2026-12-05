@@ -1,0 +1,91 @@
+{
+  "original_GAME": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0080-original-api\\runtime\\gamex86.dll",
+    "bytes": 737280,
+    "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+  },
+  "qualified_spans": [
+    {
+      "name": "model index resolver",
+      "start": "0x20044600",
+      "end_exclusive": "0x2004469d",
+      "sha256": "73f019c6f522499b97e3de57d76b7ac824ec6faa9b69f376b5c02b85473c10c5"
+    },
+    {
+      "name": "case comparison",
+      "start": "0x20081ebf",
+      "end_exclusive": "0x20081f28",
+      "sha256": "1cbef248a7eb2ee44f56c4eae9e92e06578a66c4b519b50fe225721d8b32da23"
+    },
+    {
+      "name": "startup flag interval",
+      "start": "0x2001ed30",
+      "end_exclusive": "0x2001ee00",
+      "sha256": "f2ee76883040c5bf67e5d3edb995f96be6d2b92a5ca2f96e29ce18889061b5d8"
+    }
+  ],
+  "direct_flag_xrefs": 30,
+  "direct_flag_writes": [
+    {
+      "address": "20017050",
+      "operand": "ebp"
+    },
+    {
+      "address": "20017081",
+      "operand": "0"
+    },
+    {
+      "address": "20017171",
+      "operand": "1"
+    },
+    {
+      "address": "20017200",
+      "operand": "0"
+    },
+    {
+      "address": "2001E153",
+      "operand": "1"
+    },
+    {
+      "address": "2001E4A9",
+      "operand": "edi"
+    },
+    {
+      "address": "2001E4B4",
+      "operand": "edi"
+    },
+    {
+      "address": "2001ED39",
+      "operand": "1"
+    },
+    {
+      "address": "2001EDF0",
+      "operand": "0"
+    },
+    {
+      "address": "2002D9E2",
+      "operand": "ebx"
+    },
+    {
+      "address": "2002E249",
+      "operand": "ebx"
+    }
+  ],
+  "flag_write_scope": "Direct textual absolute references only; initialization also clears the containing state by bulk stores. This is not an exhaustive indirect write proof. Additional non-startup windows exist; do not model the flag as permanent map-loaded state.",
+  "native_cases": 13,
+  "native_results": [
+    "empty returns0 without table reads",
+    "ASCII case-insensitive existing lookup, including prefix case",
+    "late missing fails before resource/configstring mutation",
+    "initial missing loads resource, assigns model-table pointer, publishes CS, marks dirty1",
+    "scan stops at first empty slot, even if a duplicate exists later",
+    "255th slot is valid; full late missing errors",
+    "slash and backslash are not normalized by this resolver",
+    "bare registered model names are accepted by original resolver"
+  ],
+  "authored_leaves": "Original resolver/CRT comparator execute; CS strings/resource pointer/syscall leaves and longjmp error recovery authored. Not original ENGINE loader/VM recovery/GAME initialization.",
+  "port_domain": "ASCII safe xmodel paths only, no backslash. Registered case aliases use canonical stored path; new registrations retain existing lowercase xmodel/ create domain. General original bare names, broader coercions and normalization are not yet restored.",
+  "port_phase": "Existing private model operation captures real row/entity/Session/item/map/time/initialization and fences changed callbacks. Registration permission is copied startup flag; late CS or resource miss cannot create. An existing CS with missing bank resource refuses in both phases.",
+  "remaining_phase_boundary": "gscTestItemInitialization is set for legacy entity modes28..43 around GscMapItemBegin/SessionStart and reset afterward. Independent declaration/map startup does not yet own its own registration interval. Bind an explicit map/Session-owned startup scope before constructor activation; do not broaden level.spawning or permanently enable the legacy flag.",
+  "next": "NGR-0117B4T2B2B2 independent map/Session startup registration scope, then genuine current tags/initial pose and independent original frame consumer"
+}
