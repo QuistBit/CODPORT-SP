@@ -23,6 +23,7 @@ typedef struct {
  c1atl14Node_t *nodes;C1GANotifyState *notify;C1GANameEntry *names;uint32_t lookCells[16];
 } C1GARecord;
 #include "g_cod1_actor_pose_read.h"
+#include "g_cod1_actor_phase_command.h"
 #include "g_cod1_actor_notify_names.inc"
 static int ActorJumperTreeLeaf(const C1GARecord*,unsigned);
 static int ActorLocomotionTarget(unsigned);
@@ -414,7 +415,7 @@ static int ActorGenericTransactionCore(const GscEntityRef *ref,uint64_t runtime,
  cod1ActorLease_t lease,after;C1GARecord stage,*old=NULL;GscEntityRef owner;
  C1ActorXAnimCommand command={0};int mutationOk;const char *compatReason=NULL;
  cod1ActorRecord_t *actorCopy=NULL;gentity_t *entityCopy=NULL;
- void *copy=NULL;uint64_t revision=0,epoch;int ok=0,lookState=0;
+ void *copy=NULL;uint64_t revision=0,epoch;int ok=0,lookState=0,phaseCommand=0;C1ActorPhaseCommand phaseOwner;
  unsigned i,t,j,map[2][25];float dt;C1TRecord *gun=NULL;c1att14Tree_t mgBefore[2],mgAfter[2];int selected=-1,haveMG=0,gunClock=0,faceRequested=mutate==ActorFaceMutate||mutate==ActorScriptedMutate;
  if(!ref||!runtime||!catalog||!current||!mutate||now!=level.time||now<0||!borrowed||!bytes||
     cod1GenericOperation.busy||!ActorGoalBuffers(borrowed,bytes,NULL,0,error,cap)||
@@ -465,6 +466,18 @@ static int ActorGenericTransactionCore(const GscEntityRef *ref,uint64_t runtime,
   * All normal owner/current fences and the final face-owner check still run. */
  if(lookState&&stage.tick<now&&ActorFaceClockSelected(lease.actorIndex)){
   if(!ActorFaceFrameCanMutate(&stage,0,0)||!mutate(&stage,user))goto done;
+  goto currentFence;
+ }
+ /* The current VM may issue a pure node command before the selected actor
+  * clock runs. Authorize its unpublished stage explicitly; do not copy old
+  * phases, advance weights/cursors, or acquire the dedicated clock here. */
+ if(old->used&&stage.tick<now&&ActorFaceClockSelected(lease.actorIndex)&&
+    mutate==ActorGenericMutate&&ActorPhaseCommandMethod(user)&&!gun&&!stage.detachedMG){
+  if(!ActorPhaseCommandBegin(old,now,&phaseOwner))goto done;
+  phaseCommand=1;cod1GenericOperation.proposalStage=&phaseOwner;cod1GenericOperation.proposalBytes=sizeof(phaseOwner);
+  if(!ActorFaceFrameCanMutate(&stage,0,0)||!mutate(&stage,user)||
+     !C1AGT14_Valid(cod1GenericDefinitions,stage.nodes,C1GA_COUNT)||
+     !ActorGenericActiveAssets(&stage,0,0,map,NULL,epoch,NULL))goto done;
   goto currentFence;
  }
  /* The selected phase owner prepares this row exactly once before callbacks.
@@ -526,11 +539,13 @@ static int ActorGenericTransactionCore(const GscEntityRef *ref,uint64_t runtime,
   if(error&&cap)snprintf(error,cap,"generic active animation resource");goto done;
  }
 currentFence:
+ if(phaseCommand&&!ActorPhaseCommandCurrent(old,now,&phaseOwner))goto done;
  if(cod1GenericOperation.cancelled||epoch!=cod1GenericEpoch||!cod1EntityReady||level.spawning||level.restarted||
     current(ctx)!=1||memcmp(copy,borrowed,bytes)||memcmp(ref,&owner,sizeof(owner))||
     !ActorGoalLease(&owner,&after)||memcmp(&lease,&after,sizeof(lease))||
     !R242ExactATRBytesEqual(actorCopy,&cod1Actors[lease.actorIndex],sizeof(*actorCopy))||!R242ExactATRBytesEqual(entityCopy,&g_entities[owner.slot],sizeof(*entityCopy))||
     cod1GenericOperation.cancelled||old->revision!=revision){if(error&&cap)snprintf(error,cap,"generic core line=%d",__LINE__);goto done;}
+ if(phaseCommand&&!ActorPhaseCommandCurrent(old,now,&phaseOwner))goto done;
  if(command.direct){
   if(!ActorFaceFrameCanMutate(old,faceRequested,0))goto done;
   for(t=0;t<2;t++)for(j=0;j<25;j++){

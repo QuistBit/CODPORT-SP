@@ -103,6 +103,11 @@ static int ActorGenericClipRanges(const void *p,size_t n,TurretClipExtent *exten
 static int ActorGenericPrivate(const void *p,size_t n){int ok;SAP_ENTER(SAP_PRIVATE);ok=SAOriginalPrivate(p,n);SAP_LEAVE(SAP_PRIVATE);return ok;}
 static int ActorScriptedClockSelected(unsigned i){return i<COD1_ACTOR_CAPACITY;}
 static int ActorFaceClockSelected(unsigned i){(void)i;return 0;}
+/* This retained fixture has no early live Session phase. It grants no
+ * pre-clock write authority; the dedicated phase-command test composes the
+ * real validator with explicit phase/resource leaves instead. */
+static int ActorPhaseCommandBegin(const C1GARecord*r,int n,C1ActorPhaseCommand*out){(void)r;(void)n;(void)out;return 0;}
+static int ActorPhaseCommandCurrent(const C1GARecord*r,int n,const C1ActorPhaseCommand*c){(void)r;(void)n;(void)c;return 0;}
 static int ActorLocomotionReady(uint64_t epoch){return saResourceReady&&epoch==cod1EntityEpoch;}
 static int ActorOrdinaryClockOwner(const C1GARecord *r){return r&&saMode!=1;}
 static int ActorLocomotionTarget(unsigned n){return saMode!=1&&n<C1GA_COUNT&&(cod1LocoResources.metadata[n]!=NULL||n==saBranchTarget);}
