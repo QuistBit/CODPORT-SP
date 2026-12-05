@@ -25,7 +25,7 @@ def main():
   if a.asan:shutil.copy2(cc.parent/'clang_rt.asan_dynamic-i386.dll',d/'clang_rt.asan_dynamic-i386.dll')
   for k,cmd in enumerate([compile,link,[str(d/'proposal.exe')]]):
    step=w.measure(cmd,d,'step-'+str(k),w.windows_api(),180);report['steps'].append(step);w.require(step['exit_code']==0 and not step['timed_out'],'Actual native compile/link/run')
-  out=Path(report['steps'][-1]['stdout']).read_text();m=re.fullmatch(r'FACTORY_DOBJ_PROPOSAL_RESULT cases=(\d+) passed genuine_GAME=0 current_pose=0\s*',out);w.require(m and int(m[1])==154,'Exact finite result');w.require(not Path(report['steps'][-1]['stderr']).read_bytes(),'No unexpected output/ASan')
-  deps=[json.loads(q.read_text(encoding='utf-8-sig'))for q in(d/'dependencies').glob('*.json')];w.require(len(deps)==1,'Actual dependency record');report['dependencies']=deps;report['inputs']=[w.pin(q)for q in deps[0]['Data']['Includes']];w.require(w.actual_src_tree()==report['base_src_tree'],'Production branch unchanged');report.update(status='passed',cases=154,binary=w.pin(d/'proposal.exe'),output=out);print(out,end='')
+  out=Path(report['steps'][-1]['stdout']).read_text();m=re.fullmatch(r'FACTORY_DOBJ_PROPOSAL_RESULT cases=(\d+) passed genuine_GAME=0 current_pose=0\s*',out);w.require(m and int(m[1])==156,'Exact finite result');w.require(not Path(report['steps'][-1]['stderr']).read_bytes(),'No unexpected output/ASan')
+  deps=[json.loads(q.read_text(encoding='utf-8-sig'))for q in(d/'dependencies').glob('*.json')];w.require(len(deps)==1,'Actual dependency record');report['dependencies']=deps;report['inputs']=[w.pin(q)for q in deps[0]['Data']['Includes']];w.require(w.actual_src_tree()==report['base_src_tree'],'Production branch unchanged');report.update(status='passed',cases=156,binary=w.pin(d/'proposal.exe'),output=out);print(out,end='')
  finally:(d/'report.json').write_text(json.dumps(report,indent=2)+'\n')
 if __name__=='__main__':main()

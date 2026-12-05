@@ -89,7 +89,7 @@ int trap_Cod1ModelResourceReference(const cod1ModelResourceReference_t*q,cod1Mod
 }
 int G_Cod1ScriptModelResolve(const char*name,const char**out){resolves++;callback();strcpy(stable,resolveStatus==2?"xmodel/other":name);*out=stable;return resolveStatus?3:0;}
 int trap_Cod1DObjBuild(const cod1DObjBuild_t*q,cod1DObjSummary_t*out){sharedEntity_t*e=NULL;int valid;
- builds++;if(q->version!=COD1_DOBJ_FACTORY_BUILD_VERSION||q->modelCount!=1||q->models[0].tag[0]||q->animationTree)return COD1_DOBJ_INVALID;
+ builds++;if(dobjFault==7)return COD1_DOBJ_INVALID;if(q->version!=COD1_DOBJ_FACTORY_BUILD_VERSION||q->modelCount!=1||q->models[0].tag[0]||q->animationTree)return COD1_DOBJ_INVALID;
  if(CD_FactoryEligible(&q->key,&e)!=COD1_DOBJ_OK)return COD1_DOBJ_INVALID;
  cod1DObjBuildBusy=1;cod1DObjBuildCancelled=0;cod1DObjFactoryBuild=1;cod1DObjPendingKey=q->key;cod1DObjFactoryBody=*e;
  callback();valid=CD_TransactionValid(&q->key,e,cod1DObjMutation);cod1DObjBuildBusy=0;cod1DObjFactoryBuild=0;
@@ -148,6 +148,8 @@ int main(void){int at,kind;
  reset();check(G_Cod1TurretFactorySetModel(&gscFactoryTurrets[0].owner,inputName,NULL,0)==0&&!step,"private reference refused");cases++;
  reset();memset(gscFactoryTurrets,0,sizeof(gscFactoryTurrets));check(EntitySetModel(NULL,&owner,inputName,NULL,0)==0&&!resolves,"unowned turret cannot impersonate script_model");cases++;
  reset();memset(gscFactoryTurrets,0,sizeof(gscFactoryTurrets));g_entities[owner.slot].classname="script_model";g_entities[owner.slot].r.contents=0;g_entities[owner.slot].s.density=COD1_SCRIPT_MODEL_NET_MARKER;check(EntitySetModel(NULL,&owner,inputName,NULL,0)==1&&!loads&&resolves==1,"ordinary script_model path unchanged");cases++;
+ reset();instance=1;installed=GscTurretFactoryKey(gscFactoryTurrets);cod1DObjInstances[owner.slot]=(void*)1;refused();check(instance&&!frees,"negative same-key admission cannot cancel an existing object");
+ reset();dobjFault=7;refused();check(!frees,"unsupported request owns no cancellation receipt");
  for(kind=1;kind<=6;kind++){reset();dobjFault=kind;refused();check(!instance,"failed candidate key released");}
  reset();success();check(instance,"real caller holds authored engine receipt");check(G_Cod1TurretFactoryBeforeFree(&owner)==1&&!instance&&!gscFactoryTurrets[0].present,"accepted topology releases on actual before-free hook");cases++;
  reset();success();installed.generation++;check(G_Cod1TurretFactoryBeforeFree(&owner)==0&&instance&&gscFactoryTurrets[0].broken,"foreign keyed instance not freed or silently accepted");cases++;
