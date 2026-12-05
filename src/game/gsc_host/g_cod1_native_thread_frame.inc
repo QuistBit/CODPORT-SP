@@ -66,6 +66,22 @@ static int GscVehicleSessionAdvance(int now,int*advanced,char*error,size_t cap){
 #include "g_cod1_trigger_queue_host.inc"
 enum { NATIVE_BEGIN,NATIVE_TRIGGERS,NATIVE_GOALS,NATIVE_RIG,NATIVE_JUMPER_BEGIN,NATIVE_MOODY_BEGIN,
        NATIVE_COURSE,NATIVE_MOODY_END,NATIVE_JUMPER_END,NATIVE_CURRENT,NATIVE_EXCLUSIVE };
+#include "../g_cod1_actor_read_phase.h"
+int G_Cod1GscActorReadPhase(cod1ActorReadPhase_t*out){
+ GscSessionSnapshot s;GscR237FrameView v;cod1ActorReadPhase_t p;uint64_t epoch;
+ if(!out||!gscTestSession||!gscTestId||gscTestStopRequested||gscTestCompleted||level.spawning||level.restarted||
+    gscFrameCursor.stage!=GSC_FRAME_NATIVE||gscFrameCursor.nativeStage!=NATIVE_TRIGGERS||
+    gscFrameCursor.sessionId!=gscTestId||!gscFrameCursor.generation||
+    !(epoch=G_Cod1EntityMapEpoch())||!gsc_session_r237_frame_buckets_selected(gscTestSession)||
+    !gsc_session_snapshot(gscTestSession,&s)||s.session_id!=gscTestId||s.state!=GSC_SESSION_RUNNING||
+    !s.busy||s.error[0]||s.origin_host_ms<0||s.last_host_ms!=level.time||
+    (int64_t)level.time-s.origin_host_ms!=s.logical_ms||
+    !gsc_session_r237_frame_view(gscTestSession,gscTestId,&v)||!v.frame_open||
+    v.frame_generation!=gscFrameCursor.generation||v.host_now_ms!=s.logical_ms)return 0;
+ memset(&p,0,sizeof(p));p.instance=gscTestSession;p.epoch=epoch;p.session=gscTestId;p.generation=v.frame_generation;p.origin=s.origin_host_ms;
+ p.now=level.time;p.previousTime=level.previousTime;p.gameFrame=level.framenum;p.logical=s.logical_ms;
+ *out=p;return 1;
+}
 static int GscTestNativeFrameAdvance(int now,int*advanced,int (*expired)(void),char*error,size_t cap){
  GscSessionSnapshot s;GscR237FrameView view;int decision,result;
  if(!advanced)return 0;*advanced=1;

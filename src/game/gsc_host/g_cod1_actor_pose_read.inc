@@ -1,0 +1,31 @@
+/* The preceding committed tree is current for the original pre-Actor query
+ * phase. Keep its tick distinct from physical GAME now; do not step it here. */
+static int ActorPoseReadAllowed(const C1GARecord*r,int now,const C1ActorPoseRead*read){
+ cod1ActorReadPhase_t phase;const C1FaceFrame*f;cod1ActorLease_t lease;
+ if(!r||now!=level.time)return 0;
+ if(!read)return r->tick==now;
+ if(!G_Cod1GscActorReadPhase(&phase)||memcmp(&phase,&read->phase,sizeof(phase))||
+    phase.now!=now||phase.epoch!=cod1EntityEpoch||!ActorGoalLease(&r->lease.entity,&lease)||
+    memcmp(&lease,&read->header.lease,sizeof(lease))||
+    !ActorGenericReadOwnerCurrent(r,&read->header,read->identity)||
+    r->tick!=phase.previousTime||r->tick>=now)return 0;
+ f=cod1FaceFrames+lease.actorIndex;
+ if(!f->selected||f->open||f->poisoned||f->count||f->tick!=r->tick||
+    memcmp(&f->lease,&lease,sizeof(lease))||f->runtime!=r->runtime||f->catalog!=r->catalog||
+    f->identity!=read->identity||f->frame!=read->frame||f->gameFrame!=read->gameFrame||f->scripted!=read->scripted||
+    (f->frame&&(f->frame==UINT64_MAX||phase.generation!=f->frame+1)))return 0;
+ if(f->scripted)return f->gameFrame>=0&&f->gameFrame<INT_MAX&&phase.gameFrame==f->gameFrame+1&&
+    ((int64_t)now-r->tick==50||(int64_t)now-r->tick==100||(int64_t)now-r->tick==150);
+ return (int64_t)now-r->tick==50;
+}
+static int ActorPoseReadBegin(const GscEntityRef*entity,int now,C1ActorPoseRead*out){
+ C1ActorPoseRead read;cod1ActorLease_t lease;const C1GARecord*r;const C1FaceFrame*f;
+ if(!entity||!out||!ActorGoalLease(entity,&lease)||cod1Actors[lease.actorIndex].turretMount.mounted)return 0;
+ r=cod1GenericActors+lease.actorIndex;f=cod1FaceFrames+lease.actorIndex;
+ if(!r->used||!r->nodes||!r->notify||!r->names)return 0;
+ memset(&read,0,sizeof(read));
+ if(!G_Cod1GscActorReadPhase(&read.phase))return 0;
+ read.header=*r;read.identity=r->notify->ownerIdentity;read.frame=f->frame;read.gameFrame=f->gameFrame;read.scripted=f->scripted;
+ if(!ActorPoseReadAllowed(r,now,&read))return 0;
+ *out=read;return 1;
+}

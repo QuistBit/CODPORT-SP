@@ -22,6 +22,7 @@ typedef struct {
  GscEntityRef lastMGGun;uint64_t detachedMGIdentity;
  c1atl14Node_t *nodes;C1GANotifyState *notify;C1GANameEntry *names;uint32_t lookCells[16];
 } C1GARecord;
+#include "g_cod1_actor_pose_read.h"
 #include "g_cod1_actor_notify_names.inc"
 static int ActorJumperTreeLeaf(const C1GARecord*,unsigned);
 static int ActorLocomotionTarget(unsigned);

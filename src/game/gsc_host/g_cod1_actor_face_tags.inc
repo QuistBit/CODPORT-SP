@@ -37,6 +37,7 @@ typedef struct {
  int now;
  int (*current)(void*);
  void *context;
+ const C1ActorPoseRead *poseRead;
  /* All staged allocations remain private across FS callbacks. */
  void *models[8],*parts[8],*readBuffer;
  size_t modelBytes[8],partBytes[8],readBytes;
@@ -112,7 +113,7 @@ static int ActorFaceTagCurrent(const C1FActorTagCall *c){
  return !a->turretMount.mounted&&a->dobj.present&&!a->dobj.busy&&!a->dobj.summary.skippedCount&&
  a->dobj.summary.modelCount==c->actorBefore.modelComposition.descriptorCount&&
  R242ExactATRBytesEqual(a,&c->actorBefore,sizeof(*a))&&R242ExactATRBytesEqual(g_entities+c->actor.slot,&c->entityBefore,sizeof(c->entityBefore))&&
- ActorGenericReadOwnerCurrent(g,&c->genericBefore,c->treeOwnerIdentity);
+ ActorGenericReadOwnerCurrent(g,&c->genericBefore,c->treeOwnerIdentity)&&ActorPoseReadAllowed(g,c->now,c->poseRead);
 }
 static int ActorFaceTagFence(C1FActorTagCall *c){
  return ActorFaceTagCurrent(c)&&c->current(c->context)==1&&ActorFaceTagCurrent(c);
@@ -208,7 +209,7 @@ static int ActorFaceQueryBones(C1FActorTagCall *c,C1FActorTagResource *r,unsigne
  }
  return C1DObjWorldTag(cache,bone,c->origin,c->angles,matrix);
 }
-int G_Cod1ActorFaceTagMatrix(const GscEntityRef *actor,const char *name,int now,float out[16],int(*current)(void*),void *context){
+static int ActorFaceTagMatrixRead(const GscEntityRef *actor,const char *name,int now,float out[16],int(*current)(void*),void *context,const C1ActorPoseRead*read){
  C1FActorTagCall *c=NULL;C1FActorTagResource *r;const c1ast14Bank_t *bank;c1ast14Node_t nodes[C1ASB14_NODES];
  c1ab14Accumulator_t accum[128];c1aw14Pose_t pose;float matrix[16],weights[98],phases[2][21],facial[2][25];int bone,ok=0;unsigned i,bones=0;
  if(!actor||!name||!out||!current||cod1FaceTagBusy||cod1FaceTagOperation||cod1FaceTagExhausted||now!=level.time||
@@ -216,7 +217,7 @@ int G_Cod1ActorFaceTagMatrix(const GscEntityRef *actor,const char *name,int now,
  !ActorGoalBuffers(name,strlen(name)+1,out,64,NULL,0)||ActorFaceTagPrivate(actor,sizeof(*actor))||
  ActorFaceTagPrivate(name,strlen(name)+1)||ActorFaceTagPrivate(out,64))return 0;
  c=calloc(1,sizeof(*c));if(!c)return 0;c->serial=cod1FaceTagSerial;c->faceRevision=cod1FaceResources.revision;c->scriptedRevision=cod1ScriptedResources.revision;
- c->borrowed=actor;c->actor=*actor;c->name=name;strcpy(c->copiedName,name);c->now=now;c->current=current;c->context=context;
+ c->borrowed=actor;c->actor=*actor;c->name=name;strcpy(c->copiedName,name);c->now=now;c->current=current;c->context=context;c->poseRead=read;
  if(!ActorGoalLease(actor,&c->lease)||cod1Actors[c->lease.actorIndex].turretMount.mounted)goto done;
  c->scripted=ActorScriptedClockSelected(c->lease.actorIndex);
  c->actorBefore=cod1Actors[c->lease.actorIndex];c->entityBefore=g_entities[actor->slot];c->genericBefore=cod1GenericActors[c->lease.actorIndex];
@@ -226,11 +227,11 @@ int G_Cod1ActorFaceTagMatrix(const GscEntityRef *actor,const char *name,int now,
  if(c->jumper)c->jumperRevision=cod1JumperResources.revision;
  c->sourcePose=c->scripted?(c->jumper?ActorJumperSourceTagSelected(&c->genericBefore):ActorSourcePoseSelection(&c->genericBefore)):0;
  if(c->sourcePose<0)goto done;
- if(c->sourcePose){c->sourceRevision=ActorSourceTagRevision(actor->epoch);if(!c->sourceRevision||c->genericBefore.tick!=now)goto done;}
+ if(c->sourcePose){c->sourceRevision=ActorSourceTagRevision(actor->epoch);if(!c->sourceRevision||!ActorPoseReadAllowed(cod1GenericActors+c->lease.actorIndex,now,read))goto done;}
  memcpy(c->origin,c->entityBefore.r.currentOrigin,12);memcpy(c->angles,c->entityBefore.r.currentAngles,12);
  cod1FaceTagOperation=c;cod1FaceTagBusy=c->actor.epoch;
  if(!c->sourcePose){
- if(!(c->scripted?G_Cod1ActorScriptedSampleFull(actor,now,weights,phases,facial,ActorFaceTagUninterrupted,NULL):G_Cod1ActorFaceUnmountedSample(actor,now,weights,phases,ActorFaceTagUninterrupted,NULL)))goto done;
+ if(!(c->scripted?ActorScriptedSampleFullRead(actor,now,weights,phases,facial,ActorFaceTagUninterrupted,NULL,read):ActorFaceUnmountedSampleRead(actor,now,weights,phases,ActorFaceTagUninterrupted,NULL,read)))goto done;
  memcpy(c->weights,weights,sizeof(weights));memcpy(c->phases,phases,sizeof(phases));
  }
  if(!ActorFaceTagFence(c))goto done;
@@ -257,6 +258,9 @@ done:
  if(c){for(i=0;i<8;i++){free(c->models[i]);free(c->parts[i]);}C1AD14_Free(c->stageFull);free(c->stageResource);
  if(cod1FaceTagOperation==c){cod1FaceTagOperation=NULL;if(cod1FaceTagBusy==c->actor.epoch)cod1FaceTagBusy=0;}free(c);}
  return ok;
+}
+int G_Cod1ActorFaceTagMatrix(const GscEntityRef*actor,const char*name,int now,float out[16],int(*current)(void*),void*context){
+ return ActorFaceTagMatrixRead(actor,name,now,out,current,context,NULL);
 }
 int G_Cod1ActorFaceTagWorld(const GscEntityRef *actor,const char *name,int now,float origin[3],float angles[3],int(*current)(void*),void *context){
  float matrix[16],a[3];size_t n;

@@ -6,6 +6,7 @@ import run_actor_eye_face_test as face
 from run_native_game_runtime import measure,windows_api
 from native_game_eye_face_assets import prepare_assets
 from run_actor_look_phase_test import pin
+from actor_pose_read_fixture import adapt as adapt_pose
 ROOT,HOST=abi.ROOT,abi.HOST
 
 def build(d,resources,asan):
@@ -30,7 +31,12 @@ def build(d,resources,asan):
         if asan:
             command=['/Od'if s=='/O2'else s for s in command];command[1:1]=['/fsanitize=address','/Zi']
     original=fixture.read_text();assert original.count(old_main)==1
+    adapted,read_adapter=adapt_pose(d,original,resources)
+    for before,after in reversed(read_adapter['fixture_edits']):adapted=adapted.replace(after,before,1)
+    assert adapted==original
     text=original.replace(old_main,new_main);assert text.replace(new_main,old_main)==original
+    # Fragment adaptation ran once above; apply the recorded primary edits.
+    for before,after in read_adapter['fixture_edits']:text=text.replace(before,after,1)
     relocations=[]
     for relative in re.findall(r'^#include "([^"]+)"',text,re.M):
         p=fixture.parent/relative
@@ -40,7 +46,7 @@ def build(d,resources,asan):
     (d/name).write_text(text,encoding='utf-8')
     command[command.index(str(fixture))]=str(source)
     command[command.index('/sourceDependencies')+1]=str(d/'final-dependencies.json')
-    return command,exe,{'fixture':pin(fixture),'main_rename':[old_main,new_main],'rename_reverse_exact':True,'include_relocations':relocations,'classifier_adapter':adaptation,'primary':pin(source),'production':pin(HOST/'g_cod1_actor_look_host.inc')}
+    return command,exe,{'fixture':pin(fixture),'main_rename':[old_main,new_main],'rename_reverse_exact':True,'include_relocations':relocations,'classifier_adapter':adaptation,'read_adapter':read_adapter,'primary':pin(source),'production':pin(HOST/'g_cod1_actor_look_host.inc')}
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--build-dir',type=Path,required=True);p.add_argument('--main',type=Path);p.add_argument('--resources',action='store_true');p.add_argument('--asan',action='store_true');a=p.parse_args();d=a.build_dir.resolve()

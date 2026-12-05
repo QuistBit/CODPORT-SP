@@ -1,0 +1,3053 @@
+{
+  "iteration": 96,
+  "experiment": "E0098",
+  "status": "COMPONENT_ACCEPTED_PENDING_ACTUAL_GAME",
+  "source_parent": "b4019654d34394216ec7d4eb75fd1de00b3e6cdf",
+  "production_src_tree": "c120b1bec4112b1e40a14f722ccbeb148edddbf1",
+  "changed_sources": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_actor_face_host.inc",
+      "bytes": 12131,
+      "sha256": "5cc2428ed4086ca91fe4c02b42c3913195ac197ecccd3139f50837f89211cd91"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+      "bytes": 17594,
+      "sha256": "cc63ffdd2353b5f7cb19968cc7893d595faa86e686729c97a019ebb97f78b334"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+      "bytes": 75557,
+      "sha256": "350a03546951578d71d6871164906a96b5f88e6024d2532d0cb3c10b742903cd"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+      "bytes": 22056,
+      "sha256": "45517d84e5cf565581df8e46f1749cc6ca23456e269fc38b0b318a261cae7a23"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_actor_scripted_frame.inc",
+      "bytes": 17462,
+      "sha256": "a8b4ef01484d5a121f004c5f1978704e269480b41ca4a4c77116643f3d0f5c1f"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_native_thread_frame.inc",
+      "bytes": 11370,
+      "sha256": "652aebaa93ad74ceb67bc489b4a39e2348ca475aa20cdc7122cb6241da6a16b2"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_turret_host.inc",
+      "bytes": 54791,
+      "sha256": "85a8aa6d24133ceed57f69f5eee4256340a09611dcbbde9023926ccbab5f7856"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\g_cod1_actor_read_phase.h",
+      "bytes": 383,
+      "sha256": "fc67bc116ed9bf2f4993d11eb1a711329c3570b5d924b8320360e8fc306788f0"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_actor_pose_read.h",
+      "bytes": 1044,
+      "sha256": "a8780ac760f720a71f47adc619385a40446cb2a3e1e4e8791fa3beee01e124ad"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_actor_pose_read.inc",
+      "bytes": 2044,
+      "sha256": "7f462f94eb48fba0028eb3f4b048606e4593e143d17767e4ce153275a7f48c81"
+    }
+  ],
+  "component_runs": [
+    {
+      "suite": "phase",
+      "mode": "plain",
+      "output": "ACTOR_READ_PHASE_RESULT cases=27 rejected_output_unchanged=1 instance_identity=1",
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain\\actor-eye-query.exe",
+        "bytes": 119296,
+        "sha256": "77a20a105eb6ecf58b652d660eb76f907a93fc16218bb1c8ad406b618dbce341"
+      },
+      "proof": {
+        "primary": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_read_phase_test.c",
+          "bytes": 3289,
+          "sha256": "d40a686fd54703ffaef2cae62b492bad53e143caee580376cdb10b2467fee545"
+        },
+        "phase_source": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_native_thread_frame.inc",
+          "bytes": 11370,
+          "sha256": "652aebaa93ad74ceb67bc489b4a39e2348ca475aa20cdc7122cb6241da6a16b2"
+        },
+        "actual_function": "int G_Cod1GscActorReadPhase(cod1ActorReadPhase_t*out){\n GscSessionSnapshot s;GscR237FrameView v;cod1ActorReadPhase_t p;uint64_t epoch;\n if(!out||!gscTestSession||!gscTestId||gscTestStopRequested||gscTestCompleted||level.spawning||level.restarted||\n    gscFrameCursor.stage!=GSC_FRAME_NATIVE||gscFrameCursor.nativeStage!=NATIVE_TRIGGERS||\n    gscFrameCursor.sessionId!=gscTestId||!gscFrameCursor.generation||\n    !(epoch=G_Cod1EntityMapEpoch())||!gsc_session_r237_frame_buckets_selected(gscTestSession)||\n    !gsc_session_snapshot(gscTestSession,&s)||s.session_id!=gscTestId||s.state!=GSC_SESSION_RUNNING||\n    !s.busy||s.error[0]||s.origin_host_ms<0||s.last_host_ms!=level.time||\n    (int64_t)level.time-s.origin_host_ms!=s.logical_ms||\n    !gsc_session_r237_frame_view(gscTestSession,gscTestId,&v)||!v.frame_open||\n    v.frame_generation!=gscFrameCursor.generation||v.host_now_ms!=s.logical_ms)return 0;\n memset(&p,0,sizeof(p));p.instance=gscTestSession;p.epoch=epoch;p.session=gscTestId;p.generation=v.frame_generation;p.origin=s.origin_host_ms;\n p.now=level.time;p.previousTime=level.previousTime;p.gameFrame=level.framenum;p.logical=s.logical_ms;\n *out=p;return 1;\n}\n"
+      },
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_read_phase_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain\\pose-dependencies.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain\\actor-eye-query.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+            "/nologo",
+            "/std:c11",
+            "/O2",
+            "/Ob2",
+            "/Oy-",
+            "/MT",
+            "/Gy",
+            "/fp:precise",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/DCOD1_GSC_TEST_WIP=1",
+            "/Isrc/game",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_read_phase_test.c",
+            "/sourceDependencies",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain\\pose-dependencies.json",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain\\actor-eye-query.exe",
+            "/link",
+            "/OPT:REF",
+            "/STACK:8388608"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain",
+          "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain",
+          "exit_code": 0,
+          "wall_seconds": 0.5383552999701351,
+          "user_cpu_seconds": 0.1875,
+          "kernel_cpu_seconds": 0.171875,
+          "cpu_seconds": 0.359375,
+          "peak_working_set_bytes": 24551424,
+          "peak_pagefile_bytes": 20160512,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain\\actor-eye-query.exe"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain",
+          "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain",
+          "exit_code": 0,
+          "wall_seconds": 0.044802900054492056,
+          "user_cpu_seconds": 0.0,
+          "kernel_cpu_seconds": 0.03125,
+          "cpu_seconds": 0.03125,
+          "peak_working_set_bytes": 6086656,
+          "peak_pagefile_bytes": 1007616,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain\\run.stderr.log"
+        }
+      ],
+      "generated": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain\\actor_eye_functions.inc",
+          "bytes": 7905,
+          "sha256": "c6b1ace7d339803af22733c8eaf6df32f628816865ec2d8727aa6ac388e81347"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain\\actor_eye_goals.inc",
+          "bytes": 2420,
+          "sha256": "83d8e51d75741f2e4cfb38385c1f0a82a6cc9849ae36b443050bf5015b3ca1e2"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain\\actor_eye_layout.inc",
+          "bytes": 5425,
+          "sha256": "c4f48d7bcf60ca80b0d79b7752817569b90599ab45495a750627a9af7cb3e90e"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain\\actor_eye_world.inc",
+          "bytes": 2539,
+          "sha256": "4899bc435e689990ca9e2ee842182d7c225a04f33e96e41153079c4081c7f1ea"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain\\actor_float_core.inc",
+          "bytes": 6325,
+          "sha256": "7959c3aead9963dfabe61f7d20c42d3a746e95cbb29a190a2925d9a9447a783b"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain\\actor_float_layout.inc",
+          "bytes": 9622,
+          "sha256": "83c4a67acabb280c5a25859827cea70273f275f092e09adcd188302c15946389"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain\\actor_float_query.inc",
+          "bytes": 13779,
+          "sha256": "6954548ef532b69f9af84770b57cb1a15d06b3d427c0b9303e4bed0f98e73363"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain\\read_phase_actual.inc",
+          "bytes": 1620,
+          "sha256": "fed51b11e9acf136e4ba22e31b369cf94dda1bedf2ab58fc23f597b053bb7825"
+        }
+      ],
+      "resource_inputs": [],
+      "dependency": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain\\pose-dependencies.json",
+        "bytes": 6694,
+        "sha256": "10585b75c8d9f668c33c2dd314681d523235f1f837a5819ae400ad70afbe65f8"
+      },
+      "private_report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-plain\\report.json",
+        "bytes": 15999,
+        "sha256": "61df3b6b840c315221993828c397f8f5d2ff9ba7dbfa805224b5043d9e7be4a9"
+      }
+    },
+    {
+      "suite": "phase",
+      "mode": "asan",
+      "output": "ACTOR_READ_PHASE_RESULT cases=27 rejected_output_unchanged=1 instance_identity=1",
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan\\actor-eye-query.exe",
+        "bytes": 170496,
+        "sha256": "0fc7e7dff0ee8565092a5e35af6ee05dffd30a6425220affb6c341db6424e532"
+      },
+      "proof": {
+        "primary": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_read_phase_test.c",
+          "bytes": 3289,
+          "sha256": "d40a686fd54703ffaef2cae62b492bad53e143caee580376cdb10b2467fee545"
+        },
+        "phase_source": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_native_thread_frame.inc",
+          "bytes": 11370,
+          "sha256": "652aebaa93ad74ceb67bc489b4a39e2348ca475aa20cdc7122cb6241da6a16b2"
+        },
+        "actual_function": "int G_Cod1GscActorReadPhase(cod1ActorReadPhase_t*out){\n GscSessionSnapshot s;GscR237FrameView v;cod1ActorReadPhase_t p;uint64_t epoch;\n if(!out||!gscTestSession||!gscTestId||gscTestStopRequested||gscTestCompleted||level.spawning||level.restarted||\n    gscFrameCursor.stage!=GSC_FRAME_NATIVE||gscFrameCursor.nativeStage!=NATIVE_TRIGGERS||\n    gscFrameCursor.sessionId!=gscTestId||!gscFrameCursor.generation||\n    !(epoch=G_Cod1EntityMapEpoch())||!gsc_session_r237_frame_buckets_selected(gscTestSession)||\n    !gsc_session_snapshot(gscTestSession,&s)||s.session_id!=gscTestId||s.state!=GSC_SESSION_RUNNING||\n    !s.busy||s.error[0]||s.origin_host_ms<0||s.last_host_ms!=level.time||\n    (int64_t)level.time-s.origin_host_ms!=s.logical_ms||\n    !gsc_session_r237_frame_view(gscTestSession,gscTestId,&v)||!v.frame_open||\n    v.frame_generation!=gscFrameCursor.generation||v.host_now_ms!=s.logical_ms)return 0;\n memset(&p,0,sizeof(p));p.instance=gscTestSession;p.epoch=epoch;p.session=gscTestId;p.generation=v.frame_generation;p.origin=s.origin_host_ms;\n p.now=level.time;p.previousTime=level.previousTime;p.gameFrame=level.framenum;p.logical=s.logical_ms;\n *out=p;return 1;\n}\n"
+      },
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/fsanitize=address",
+        "/Zi",
+        "/nologo",
+        "/std:c11",
+        "/Od",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_read_phase_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan\\pose-dependencies.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan\\actor-eye-query.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+            "/fsanitize=address",
+            "/Zi",
+            "/nologo",
+            "/std:c11",
+            "/Od",
+            "/Ob2",
+            "/Oy-",
+            "/MT",
+            "/Gy",
+            "/fp:precise",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/DCOD1_GSC_TEST_WIP=1",
+            "/Isrc/game",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_read_phase_test.c",
+            "/sourceDependencies",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan\\pose-dependencies.json",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan\\actor-eye-query.exe",
+            "/link",
+            "/OPT:REF",
+            "/STACK:8388608"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan",
+          "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan",
+          "exit_code": 0,
+          "wall_seconds": 1.699664399959147,
+          "user_cpu_seconds": 0.25,
+          "kernel_cpu_seconds": 0.140625,
+          "cpu_seconds": 0.390625,
+          "peak_working_set_bytes": 24186880,
+          "peak_pagefile_bytes": 21295104,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan\\actor-eye-query.exe"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan",
+          "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan",
+          "exit_code": 0,
+          "wall_seconds": 0.11899330001324415,
+          "user_cpu_seconds": 0.03125,
+          "kernel_cpu_seconds": 0.046875,
+          "cpu_seconds": 0.078125,
+          "peak_working_set_bytes": 23375872,
+          "peak_pagefile_bytes": 299343872,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan\\run.stderr.log"
+        }
+      ],
+      "generated": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan\\actor_eye_functions.inc",
+          "bytes": 7905,
+          "sha256": "c6b1ace7d339803af22733c8eaf6df32f628816865ec2d8727aa6ac388e81347"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan\\actor_eye_goals.inc",
+          "bytes": 2420,
+          "sha256": "83d8e51d75741f2e4cfb38385c1f0a82a6cc9849ae36b443050bf5015b3ca1e2"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan\\actor_eye_layout.inc",
+          "bytes": 5425,
+          "sha256": "c4f48d7bcf60ca80b0d79b7752817569b90599ab45495a750627a9af7cb3e90e"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan\\actor_eye_world.inc",
+          "bytes": 2539,
+          "sha256": "4899bc435e689990ca9e2ee842182d7c225a04f33e96e41153079c4081c7f1ea"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan\\actor_float_core.inc",
+          "bytes": 6325,
+          "sha256": "7959c3aead9963dfabe61f7d20c42d3a746e95cbb29a190a2925d9a9447a783b"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan\\actor_float_layout.inc",
+          "bytes": 9622,
+          "sha256": "83c4a67acabb280c5a25859827cea70273f275f092e09adcd188302c15946389"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan\\actor_float_query.inc",
+          "bytes": 13779,
+          "sha256": "6954548ef532b69f9af84770b57cb1a15d06b3d427c0b9303e4bed0f98e73363"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan\\read_phase_actual.inc",
+          "bytes": 1620,
+          "sha256": "fed51b11e9acf136e4ba22e31b369cf94dda1bedf2ab58fc23f597b053bb7825"
+        }
+      ],
+      "resource_inputs": [],
+      "dependency": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan\\pose-dependencies.json",
+        "bytes": 6693,
+        "sha256": "c3a7baf9441330faab76d967ad2bbfc814524438a273bbca6962c0345bc07689"
+      },
+      "private_report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\phase-asan\\report.json",
+        "bytes": 16064,
+        "sha256": "d652ed54fab63fae823dca8e0858c52630a56bbd1696e35dec783d1f2bdfd5bf"
+      }
+    },
+    {
+      "suite": "resources",
+      "mode": "plain",
+      "output": "EYE_PREPHASE_RESULT cases=26 host_now=1000 tree_tick=950 unchanged_numeric_tree=1 tracked_live=0",
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\actor-eye-face.exe",
+        "bytes": 374784,
+        "sha256": "8c49b235706d36751b5c40a007f45a06d3770d54a3ecdac2b7c34fa63d6abd35"
+      },
+      "proof": {
+        "fixture": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_face_test.c",
+          "bytes": 21734,
+          "sha256": "2a8704723ecaf2a06d91b716fd134d1c493682b949b6b55e51a5626710d89c19"
+        },
+        "main_rename": [
+          "int main(int argc,char**argv){",
+          "int EyeHeadUnusedMain(int argc,char**argv){"
+        ],
+        "rename_reverse_exact": true,
+        "include_relocations": [
+          [
+            "#include \"../../src/game/bg_cod1_actor_look14.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/bg_cod1_actor_look14.h\""
+          ],
+          [
+            "#include \"../../src/qcommon/cod1_actor_look_tree14.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/qcommon/cod1_actor_look_tree14.h\""
+          ],
+          [
+            "#include \"../../src/game/gsc_host/g_cod1_actor_group_bones.inc\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/gsc_host/g_cod1_actor_group_bones.inc\""
+          ]
+        ],
+        "classifier_adapter": {
+          "legacy_classifier_pin": "static int ActorLookStateOnlyProposal(int(*mutate)(C1GARecord*,void*),void*user){\n const C1ALMutation*m=user;return mutate==ActorLookApply&&m&&!m->frame&&m->q.method==GSC_ACTOR_LOOK_YAW_LIMITS;\n}\n",
+          "actual_classifier": "static int ActorLookStateOnlyProposal(int(*mutate)(C1GARecord*,void*),void*user){\n /* Native target/limits edit only the actor's 64-byte Look state. They do\n  * not emit animation commands or take ownership of the frame clock. */\n const C1ALMutation*m=user;return mutate==ActorLookApply&&m&&!m->frame&&\n  (m->q.method==GSC_ACTOR_LOOK_TARGET||m->q.method==GSC_ACTOR_LOOK_YAW_LIMITS);\n}\n",
+          "production_overlay": false
+        },
+        "read_adapter": {
+          "fixture_edits": [
+            [
+              "#define G_Cod1ActorFaceTagMatrix EFProductionFaceMatrix",
+              "static int ActorScriptedSampleFullRead(const GscEntityRef*r,int n,float a[98],float p[2][21],float f[2][25],int(*c)(void*),void*x,const C1ActorPoseRead*read){(void)r;(void)n;(void)a;(void)p;(void)f;(void)c;(void)x;(void)read;CHECK(0);return 0;}\n#define ActorFaceTagMatrixRead EFProductionFaceRead\n#define G_Cod1ActorFaceTagMatrix EFProductionFaceMatrix"
+            ],
+            [
+              "#undef G_Cod1ActorFaceTagMatrix",
+              "#undef G_Cod1ActorFaceTagMatrix\n#undef ActorFaceTagMatrixRead\nstatic int ActorFaceTagMatrixRead(const GscEntityRef*a,const char*n,int t,float out[16],int(*c)(void*),void*x,const C1ActorPoseRead*read){int ok;++efFacts.faceCalls;EFCOUNT(face,1);ok=EFProductionFaceRead(a,n,t,out,c,x,read);if(ok){memcpy(efMatrix,out,64);efMatrixValid=1;}return ok;}"
+            ],
+            [
+              "case 6:++cod1EntityGeneration[efRequest.receiver.slot];break;",
+              "case 6:++cod1EntityGeneration[efRequest.receiver.slot];break;case 7:++c1TestReadPhase.generation;break;case 8:c1TestReadLive=0;break;"
+            ]
+          ],
+          "exact_reverse": true,
+          "reverse_sha256": "2a8704723ecaf2a06d91b716fd134d1c493682b949b6b55e51a5626710d89c19",
+          "actual_bodies": [
+            {
+              "source": "src\\game\\gsc_host\\g_cod1_actor_face_host.inc",
+              "signature": "static int ActorFaceUnmountedSampleRead(",
+              "body": "static int ActorFaceUnmountedSampleRead(const GscEntityRef *input,int now,float output[98],float phases[2][21],int (*current)(void*),void *ctx,const C1ActorPoseRead*read){\n GscEntityRef owner;cod1ActorLease_t lease,after;C1GARecord saved;\n cod1ActorRecord_t *actorCopy=NULL;gentity_t *entityCopy=NULL;\n float values[98]={0},times[2][21]={{0}};c1ast14Node_t checked[C1AFU14_NODES];uint64_t epoch,identity;unsigned i,j;int ok=0;\n if(!input||!output||!phases||!current||now!=level.time||cod1GenericOperation.busy||\n    !ActorGoalBuffers(input,sizeof(*input),output,sizeof(values),NULL,0)||!ActorGoalBuffers(input,sizeof(*input),phases,sizeof(times),NULL,0)||\n    ActorOverlap(output,sizeof(values),phases,sizeof(times))||ActorGenericPrivate(input,sizeof(*input))||ActorGenericPrivate(output,sizeof(values))||ActorGenericPrivate(phases,sizeof(times)))return 0;\n owner=*input;epoch=cod1EntityEpoch;cod1GenericOperation.busy=1;cod1GenericOperation.cancelled=0;\n if(!ActorGoalLease(&owner,&lease)||G_Cod1ActorGenericPresent(&owner)!=1||cod1Actors[lease.actorIndex].turretMount.mounted||!ActorFaceReady(epoch))goto done;\n saved=cod1GenericActors[lease.actorIndex];if(!saved.notify||!ActorPoseReadAllowed(cod1GenericActors+lease.actorIndex,now,read))goto done;\n identity=saved.notify->ownerIdentity;\n actorCopy=malloc(sizeof(*actorCopy));entityCopy=malloc(sizeof(*entityCopy));if(!actorCopy||!entityCopy)goto done;\n memcpy(actorCopy,cod1Actors+lease.actorIndex,sizeof(*actorCopy));memcpy(entityCopy,g_entities+owner.slot,sizeof(*entityCopy));\n if(current(ctx)!=1||now!=level.time||epoch!=cod1EntityEpoch||cod1GenericOperation.cancelled||memcmp(input,&owner,sizeof(owner))||\n    !ActorGenericReadOwnerCurrent(cod1GenericActors+lease.actorIndex,&saved,identity)||memcmp(actorCopy,cod1Actors+lease.actorIndex,sizeof(*actorCopy))||memcmp(entityCopy,g_entities+owner.slot,sizeof(*entityCopy)))goto done;\n C1ActorXAnimView v;const C1ActorXAnimView *view=ActorXAnimClosureView(cod1GenericActors+lease.actorIndex,NULL,&v)?&v:NULL;\n for(i=ActorXAnimNextWeightedLeaf(&saved,view,C1XANIM_NONE);i<C1GA_COUNT;i=ActorXAnimNextWeightedLeaf(&saved,view,i)){\n  int covered=0;for(j=0;j<C1AFU14_NODES;j++)if(c1afu14Definitions[j].ordinal==i&&c1afu14Definitions[j].leaf>=0)covered=1;if(!covered)goto done;\n }\n for(i=0;i<C1AFU14_NODES;i++){\n  const c1afu14Definition_t *d=c1afu14Definitions+i;\n  if(d->ordinal>=C1GA_COUNT||(d->leaf>=0&&strcmp(C1AFU14_Name(d->leaf),cod1GenericNames[d->ordinal].name))||\n     (i&&cod1GenericDefinitions[d->ordinal].parent!=c1afu14Definitions[d->parent].ordinal))goto done;\n  values[i]=saved.nodes[d->ordinal].currentWeight;if(d->phase>=0)times[0][d->phase]=saved.nodes[d->ordinal].phase;\n }\n if(!C1AFU14_Nodes(values,times,checked))goto done;\n if(current(ctx)!=1||now!=level.time||epoch!=cod1EntityEpoch||cod1GenericOperation.cancelled||memcmp(input,&owner,sizeof(owner))||\n    !ActorGenericReadOwnerCurrent(cod1GenericActors+lease.actorIndex,&saved,identity)||!ActorGoalLease(&owner,&after)||memcmp(&lease,&after,sizeof(lease))||\n    memcmp(actorCopy,cod1Actors+lease.actorIndex,sizeof(*actorCopy))||memcmp(entityCopy,g_entities+owner.slot,sizeof(*entityCopy))||\n    !ActorFaceReady(epoch)||!ActorPoseReadAllowed(cod1GenericActors+lease.actorIndex,now,read))goto done;\n memcpy(output,values,sizeof(values));memcpy(phases,times,sizeof(times));ok=1;\ndone:free(actorCopy);free(entityCopy);cod1GenericOperation.stage=NULL;cod1GenericOperation.bytes=0;cod1GenericOperation.notifyStage=NULL;cod1GenericOperation.notifyBytes=0;cod1GenericOperation.nameStage=NULL;cod1GenericOperation.nameBytes=0;cod1GenericOperation.busy=0;return ok;\n}\n"
+            },
+            {
+              "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+              "signature": "static int ActorFaceTagMatrixRead(",
+              "body": "static int ActorFaceTagMatrixRead(const GscEntityRef *actor,const char *name,int now,float out[16],int(*current)(void*),void *context,const C1ActorPoseRead*read){\n C1FActorTagCall *c=NULL;C1FActorTagResource *r;const c1ast14Bank_t *bank;c1ast14Node_t nodes[C1ASB14_NODES];\n c1ab14Accumulator_t accum[128];c1aw14Pose_t pose;float matrix[16],weights[98],phases[2][21],facial[2][25];int bone,ok=0;unsigned i,bones=0;\n if(!actor||!name||!out||!current||cod1FaceTagBusy||cod1FaceTagOperation||cod1FaceTagExhausted||now!=level.time||\n !C1DT_String(name)||!name[0]||!ActorGoalBuffers(actor,sizeof(*actor),out,64,NULL,0)||\n !ActorGoalBuffers(name,strlen(name)+1,out,64,NULL,0)||ActorFaceTagPrivate(actor,sizeof(*actor))||\n ActorFaceTagPrivate(name,strlen(name)+1)||ActorFaceTagPrivate(out,64))return 0;\n c=calloc(1,sizeof(*c));if(!c)return 0;c->serial=cod1FaceTagSerial;c->faceRevision=cod1FaceResources.revision;c->scriptedRevision=cod1ScriptedResources.revision;\n c->borrowed=actor;c->actor=*actor;c->name=name;strcpy(c->copiedName,name);c->now=now;c->current=current;c->context=context;c->poseRead=read;\n if(!ActorGoalLease(actor,&c->lease)||cod1Actors[c->lease.actorIndex].turretMount.mounted)goto done;\n c->scripted=ActorScriptedClockSelected(c->lease.actorIndex);\n c->actorBefore=cod1Actors[c->lease.actorIndex];c->entityBefore=g_entities[actor->slot];c->genericBefore=cod1GenericActors[c->lease.actorIndex];\n if(!c->genericBefore.used||!c->genericBefore.nodes||!c->genericBefore.notify)goto done;\n c->treeOwnerIdentity=c->genericBefore.notify->ownerIdentity;\n c->jumper=c->scripted&&TrainingJumperAllocation(actor);\n if(c->jumper)c->jumperRevision=cod1JumperResources.revision;\n c->sourcePose=c->scripted?(c->jumper?ActorJumperSourceTagSelected(&c->genericBefore):ActorSourcePoseSelection(&c->genericBefore)):0;\n if(c->sourcePose<0)goto done;\n if(c->sourcePose){c->sourceRevision=ActorSourceTagRevision(actor->epoch);if(!c->sourceRevision||!ActorPoseReadAllowed(cod1GenericActors+c->lease.actorIndex,now,read))goto done;}\n memcpy(c->origin,c->entityBefore.r.currentOrigin,12);memcpy(c->angles,c->entityBefore.r.currentAngles,12);\n cod1FaceTagOperation=c;cod1FaceTagBusy=c->actor.epoch;\n if(!c->sourcePose){\n if(!(c->scripted?ActorScriptedSampleFullRead(actor,now,weights,phases,facial,ActorFaceTagUninterrupted,NULL,read):ActorFaceUnmountedSampleRead(actor,now,weights,phases,ActorFaceTagUninterrupted,NULL,read)))goto done;\n memcpy(c->weights,weights,sizeof(weights));memcpy(c->phases,phases,sizeof(phases));\n }\n if(!ActorFaceTagFence(c))goto done;\n r=ActorFaceTagResource(c);\n if(!r||!ActorFaceTagFence(c)||(bone=C1AT14_Find(r->full->assembly,c->copiedName))<0)goto done;\n if(cod1NativeDObjEnabled){\n  if(!ActorFaceQueryBones(c,r,(unsigned)bone,facial,matrix))goto done;\n }else{\n if(c->sourcePose){if(!ActorSourceTagSample(c,r,accum,&bones))goto done;}\n else{\n  if(!(bank=ActorFaceTagBank(r,c->scripted))||!(c->scripted?C1ASB14_NodesFull(c->weights,c->phases,facial,nodes):C1AFU14_Nodes(c->weights,c->phases,nodes))||\n     !C1AST14_Sample(bank,nodes,c->scripted?C1ASB14_NODES:C1AFU14_NODES,accum,128))goto done;\n  bones=bank->bones;\n }\n if(!C1AD14_Build(r->full,accum,bones,&pose)||!C1AW584_TagMatrix(&pose,c->origin,c->angles,(unsigned)bone,matrix))goto done;\n }\n\n if(!ActorFaceTagFence(c)||!ActorGoalBuffers(actor,sizeof(*actor),out,64,NULL,0)||\n !ActorGoalBuffers(name,strlen(c->copiedName)+1,out,64,NULL,0)||ActorFaceTagPrivate(out,64))goto done;\n memcpy(out,matrix,64);ok=1;\n if(c->sourcePose&&c->jumper&&g_debugMove.integer>1)G_Printf(\"[386 jumper eye] owner=%u/%u tick=%d tag=%s phase=%.6f jumpWeight=%.6f runWeight=%.6f xyz=%.6f %.6f %.6f\\n\",c->actor.slot,c->actor.generation,now,c->copiedName,c->genericBefore.nodes[892].phase,c->genericBefore.nodes[892].currentWeight,c->genericBefore.nodes[164].currentWeight,matrix[12],matrix[13],matrix[14]);\n if(c->sourcePose&&g_debugMove.integer>1)G_Printf(\"[379 source tag] owner=%u tick=%d tag=%s source_clock=1 xyz=%.6f %.6f %.6f\\n\",c->actor.slot,now,c->copiedName,matrix[12],matrix[13],matrix[14]);\ndone:\n if(c){for(i=0;i<8;i++){free(c->models[i]);free(c->parts[i]);}C1AD14_Free(c->stageFull);free(c->stageResource);\n if(cod1FaceTagOperation==c){cod1FaceTagOperation=NULL;if(cod1FaceTagBusy==c->actor.epoch)cod1FaceTagBusy=0;}free(c);}\n return ok;\n}\n"
+            }
+          ],
+          "pose_owner_source": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_actor_pose_read.inc",
+          "scope": "Authored phase receipt and unselected scripted sampler; real read owner/private Face sampler and matrix. No GAME Session execution."
+        },
+        "primary": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_prephase_test.c",
+          "bytes": 3726,
+          "sha256": "1dae578871a6ecc5aabecc0ea6f9381a34946ca9daabb43638a2475c607bdd21"
+        },
+        "production": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "bytes": 22056,
+          "sha256": "45517d84e5cf565581df8e46f1749cc6ca23456e269fc38b0b318a261cae7a23"
+        }
+      },
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_prephase_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\pose-dependencies.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\actor-eye-face.exe",
+        "/DLP_PROPOSED=1",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+            "/nologo",
+            "/std:c11",
+            "/O2",
+            "/Ob2",
+            "/Oy-",
+            "/MT",
+            "/Gy",
+            "/fp:precise",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/DCOD1_GSC_TEST_WIP=1",
+            "/Isrc/game",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_prephase_test.c",
+            "/sourceDependencies",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\pose-dependencies.json",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\actor-eye-face.exe",
+            "/DLP_PROPOSED=1",
+            "/link",
+            "/OPT:REF",
+            "/STACK:8388608"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain",
+          "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain",
+          "exit_code": 0,
+          "wall_seconds": 4.762940600048751,
+          "user_cpu_seconds": 11.5,
+          "kernel_cpu_seconds": 0.515625,
+          "cpu_seconds": 12.015625,
+          "peak_working_set_bytes": 64761856,
+          "peak_pagefile_bytes": 57262080,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\actor-eye-face.exe"
+          ],
+          "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-resources-rkpo5p0m",
+          "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain",
+          "exit_code": 0,
+          "wall_seconds": 0.16670199995860457,
+          "user_cpu_seconds": 0.078125,
+          "kernel_cpu_seconds": 0.078125,
+          "cpu_seconds": 0.15625,
+          "peak_working_set_bytes": 20865024,
+          "peak_pagefile_bytes": 18522112,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\run.stderr.log"
+        }
+      ],
+      "generated": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\actor_eye_functions.inc",
+          "bytes": 7905,
+          "sha256": "c6b1ace7d339803af22733c8eaf6df32f628816865ec2d8727aa6ac388e81347"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\actor_eye_goals.inc",
+          "bytes": 2425,
+          "sha256": "ecedd16117eb2b20dd73240f07e0309dd98623a6a2572082bc754a193789a63d"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\actor_eye_layout.inc",
+          "bytes": 5425,
+          "sha256": "c4f48d7bcf60ca80b0d79b7752817569b90599ab45495a750627a9af7cb3e90e"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\actor_eye_world.inc",
+          "bytes": 2539,
+          "sha256": "4899bc435e689990ca9e2ee842182d7c225a04f33e96e41153079c4081c7f1ea"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\actor_float_core.inc",
+          "bytes": 6325,
+          "sha256": "7959c3aead9963dfabe61f7d20c42d3a746e95cbb29a190a2925d9a9447a783b"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\actor_float_layout.inc",
+          "bytes": 9622,
+          "sha256": "83c4a67acabb280c5a25859827cea70273f275f092e09adcd188302c15946389"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\actor_float_query.inc",
+          "bytes": 13779,
+          "sha256": "6954548ef532b69f9af84770b57cb1a15d06b3d427c0b9303e4bed0f98e73363"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\eye_face_bank.inc",
+          "bytes": 595,
+          "sha256": "1fb3b0c231ae42e55981deb5bd55848e5e43d7a50e9f6b5d6d34a55fa89440cd"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\eye_face_build.inc",
+          "bytes": 124,
+          "sha256": "a07eb2cdee45930f936e1a139c48119cb7f24cf259531615b3969ae655f777ee"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\eye_face_eye.inc",
+          "bytes": 7528,
+          "sha256": "dfbef213f4ace8b81f86886b77dbd4b34c87e730db687768b6940e7d1f90c221"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\eye_face_face_functions.inc",
+          "bytes": 14733,
+          "sha256": "ef28ffd878bdcc294f402d6f4ab99ae37f2a43eb76bc7fb6f0a6112be142f78a"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\eye_face_face_layout.inc",
+          "bytes": 2819,
+          "sha256": "263dc266650d87568cefb06fb8ad0f0cda9a23e2045f991337469fa6edf1b6ca"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\eye_face_fence.inc",
+          "bytes": 138,
+          "sha256": "833cf8358c5432583a9988d1054d3aea69c149211472716067eab22a21e6cf3a"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\eye_face_frame.inc",
+          "bytes": 1374,
+          "sha256": "81e201c6eaabc41ab68acba26713e7fbdc96dad694c514dbce7bb30804f237b0"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\eye_face_generic.inc",
+          "bytes": 605,
+          "sha256": "c23e95fd1b0fbd5fbdbc91bc8844cdfa63b358424fed27d5aac2785fbc9b77de"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\eye_face_look_layout.inc",
+          "bytes": 3027,
+          "sha256": "750afead72abc9c62d9e8b250730b7496eb3f7059561bb052d747d251be3918e"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\eye_face_resources_layout.inc",
+          "bytes": 1083,
+          "sha256": "d6c4445a6dc60006ce546b2a60c5865663841398eeb1a32fc89104462337052f"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\eye_face_sample.inc",
+          "bytes": 3890,
+          "sha256": "a552f959b7a045418fb20045fc1d7cdfd1dca92c6697dbf86b236b5e6401f5b7"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\eye_face_setanim.inc",
+          "bytes": 30997,
+          "sha256": "58c8244c1d729e023b130302a82fbfa53c062dbc5415ec46504018ae76f8e8c6"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\eye_face_unmounted.inc",
+          "bytes": 9690,
+          "sha256": "290568f6b2d91b69c34ca7c5cb15aa2889e2dd78decd60cb3f2d7aec4df88476"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\eye_face_witness.inc",
+          "bytes": 272,
+          "sha256": "7f2b6bd3bcb5b7d8e633707a8dfad0b3de13ed563a425d4421bdad771556e90d"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\eye_head_face_fixture.inc",
+          "bytes": 22793,
+          "sha256": "5b7d4c0bb35aa0f9788bbd7ae9aa845483e77883b6acef81c8cc5b71cd6f0dbf"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\look_candidate_body.inc",
+          "bytes": 30854,
+          "sha256": "085799213e14396167e5d3bb82f6b674f65ed14c1f631209de19c01878e275c8"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\look_candidate_build.inc",
+          "bytes": 197,
+          "sha256": "83f7bf8279938556eaf511537899b370786a91dff5b55003ff7997ffc93d7c2e"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\look_functions.inc",
+          "bytes": 2658,
+          "sha256": "2e93d045b92965bc5b24d4b2f8f47221a7d25b662d72e2c42c749cfc922e0a14"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorDismountTrees.inc",
+          "bytes": 753,
+          "sha256": "abf8bbf51df0f0daa763d26a5de2d6635f2c66df7bbd5e8dbda1c7b103292524"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorGenericActiveAssets.inc",
+          "bytes": 2222,
+          "sha256": "19f3169ba16333696281aec5c9c8d38025da8d0fd2ab6c200bb2005c726e0715"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorGenericBinding.inc",
+          "bytes": 671,
+          "sha256": "cf2db7df6ba377f4044046e44ce4038124b2f49ee0d3240403490471db480fd1"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorGenericBuild.inc",
+          "bytes": 3446,
+          "sha256": "b7dff458666629532d7a8b4685fab91b1c4d69867541993cab21c6eab8ef88aa"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorGenericDt.inc",
+          "bytes": 546,
+          "sha256": "c1c07e605b9b9f3558b8558fc80e398af939b30667845e7807ecc333c6973999"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorGenericFresh.inc",
+          "bytes": 923,
+          "sha256": "5523c673fb66d77478a3cfef00a9d0037f69f9015abbb84a670f44ad959d9f0c"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorGenericInvoke.inc",
+          "bytes": 1809,
+          "sha256": "7bfd3aeee0d62f0d910a6264ea764a33d9f8cbca286f2d3a4e99a7598ab5fbc2"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorGenericMGMap.inc",
+          "bytes": 1151,
+          "sha256": "048e8e443726fedb163b94c9b95754b1da29b7487e5dab29d45087bed2115ac9"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorGenericMutate.inc",
+          "bytes": 2109,
+          "sha256": "51144affeb843e940919314dec26178242700906aff3f8b699a9d25dab442bed"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorGenericOrdinal.inc",
+          "bytes": 193,
+          "sha256": "064a20638208d11203cd9ab18e2237c096017a295f51fd26ddcd3edc9316334e"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorGenericPrivate.inc",
+          "bytes": 2759,
+          "sha256": "f8041e39559983dc790bfc1cab44a1321975e58d5175f1a4023106320ace8f6c"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorGenericReset.inc",
+          "bytes": 837,
+          "sha256": "bedf1da5f474ee90b97eab44391ba710b933ee39a9b0c63445a977ab44a2f0ae"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorGenericShuffleIndex.inc",
+          "bytes": 160,
+          "sha256": "cc21ae5892906fd3da2cd314b4840ba7b65c618f95956ec001fdc4bbd69cd02c"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorGenericTransaction.inc",
+          "bytes": 904,
+          "sha256": "f8947ea839aa86d6032fb2c9bb6b559e8fe305c97a645b35f85d5fd5db7ef18a"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorGenericTransactionCore.inc",
+          "bytes": 13940,
+          "sha256": "39382a2347874dac53206d07eb3b4160ca71d951ba992dd09993714b164374f2"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorIndependentIdleLook.inc",
+          "bytes": 2609,
+          "sha256": "60a7b0eb3cbc34b764bb9bb15a64208023d7d53a8029a3d0990d71aeef71c5fe"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorIndependentNamedKnob.inc",
+          "bytes": 1175,
+          "sha256": "c5c0cc1fb5ad4ff19054c57bf14b7efae02bf61da73f994cf9d642dab1d2c4a0"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorIndependentNamedSet.inc",
+          "bytes": 784,
+          "sha256": "8589e12704f300fb1241eba63e4d278275b18a7bdee05a079f256cdebe19b8ce"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorLocomotionClosure.inc",
+          "bytes": 171,
+          "sha256": "f5677554efa7694072f289f7b9191a3ad95245a9d1551bc79098bc1906e5dff1"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorLocomotionClosureView.inc",
+          "bytes": 1366,
+          "sha256": "3528600ad46421f3c978e4175b3de5abb278ebe0a3f30abb37f7e951930b5e3c"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorLocomotionCommandClosure.inc",
+          "bytes": 1651,
+          "sha256": "67d19fe1b3bec867cfdb0053fe0d8e440c6b1736b014c6cbbcdb0b9e593f0d80"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorLocomotionFourInactive.inc",
+          "bytes": 1049,
+          "sha256": "460a44c43c0956608c595038ebe0f4e4ba2ae27683025f57b41b9428204d1924"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorLocomotionMutate.inc",
+          "bytes": 3438,
+          "sha256": "87052b162df4cc7e765051052ad135b8ab772fa7153c67a410f9ef0624506718"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorSpecializedSetCanStage.inc",
+          "bytes": 848,
+          "sha256": "ce0a407b640f30055d84908e2093139d6dee076e5fdfd105bec09e9019b99eb1"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorSpecializedSetCurrent.inc",
+          "bytes": 129,
+          "sha256": "56ae5c594e79cf94a458bf435502f1104ed95184f24386bb77abbfd74e7fd7ac"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorXAnimFinishSpecialized.inc",
+          "bytes": 1038,
+          "sha256": "a9718beeb6e7b339b5ace6cd793fe706de23b5694734b6d02c7a75b6aca74b0d"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_ActorXAnimStageSpecializedSet.inc",
+          "bytes": 574,
+          "sha256": "d56f0698c403eb82525d7ed02adb636d852406ed23606e54e8c1cfd47e520a53"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_layout.inc",
+          "bytes": 7536,
+          "sha256": "9278b2166dd5907a5636c2dcfb56610d224907e3e6e27c05a0ade15091299188"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_named.inc",
+          "bytes": 3695,
+          "sha256": "2057050865db225dd93c8388f1302d74df9ced3b6de3c865c4a92066041a49ea"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_names.inc",
+          "bytes": 3328,
+          "sha256": "0f14f7e844ddd2b60571859c4bd336610d0313886dc2ff31d521c752c0620556"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_profile_build.inc",
+          "bytes": 150,
+          "sha256": "d99bd3b9523fe19fd2934e0e126bc9f4ca2cb7b9e58625ec3e369a53d141575b"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\setanim_xanim.inc",
+          "bytes": 18169,
+          "sha256": "740383c5c509743981363bc7574ed4dd466598f919b0ee2dd3e53c36d9cbf737"
+        }
+      ],
+      "resource_inputs": [
+        {
+          "suite": "actor-eye-face",
+          "main": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main",
+          "status": "completed",
+          "working_directory": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-resources-rkpo5p0m",
+          "retained_log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain",
+          "commercial_bytes_in_build_directory": false,
+          "temporary_assets_removed": true,
+          "helper_sha256": "a935ed5f40450370feee836ac1927b0c64d72fb89be65ecc7e3137623a9afdd4",
+          "extract_runner_sha256": "58a4937d2ee374cb01d92bf3aa7a29eec4b5141d6faa1f46c6e4a8b0bdda5878",
+          "resources": [
+            {
+              "file": "0.model",
+              "path": "xmodel/character_foley",
+              "archive": "pak0.pk3",
+              "sha256": "dee958f4a1c218d66e3d4156f78182484df50bc65af7a9978d29f17bbe3e3c70",
+              "bytes": 1049,
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "file": "1.model",
+              "path": "xmodel/head_foley",
+              "archive": "pak0.pk3",
+              "sha256": "0e40c53648525a5cace5992d4b503b799c23eef48b4e59d8a808342d5932652d",
+              "bytes": 222,
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "file": "2.model",
+              "path": "xmodel/gear_US_helmet_scrim",
+              "archive": "pak0.pk3",
+              "sha256": "db8f00a4578f2b0107a834e10295779e757659def5964bbcbdff3e56d0b96659",
+              "bytes": 112,
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "file": "3.model",
+              "path": "xmodel/gear_US_Foley",
+              "archive": "pak0.pk3",
+              "sha256": "9e5e9e273c3dbe247c017e9669f02b17e6b4671e3c930fce5d336846bf79b427",
+              "bytes": 262,
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "file": "0.parts",
+              "path": "xmodelparts/Foley1",
+              "archive": "pak0.pk3",
+              "sha256": "abbb94cd23585e2899ed19c69789ed792a553c7e2444176eb3f9d6474dcb2487",
+              "bytes": 4342,
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "file": "1.parts",
+              "path": "xmodelparts/FoleyHead1",
+              "archive": "pak0.pk3",
+              "sha256": "bc5fc9e45151d53ea135e7355163cac4548489dcd2c04576aa93279e8c285012",
+              "bytes": 1287,
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "file": "2.parts",
+              "path": "xmodelparts/gear_US_helmet1",
+              "archive": "pak0.pk3",
+              "sha256": "fbbeae32b932e03d0936f31c2f16a5991f2d7ef68039008f5b69b41d23ac4c36",
+              "bytes": 42,
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "file": "3.parts",
+              "path": "xmodelparts/gear_US_Foley1",
+              "archive": "pak0.pk3",
+              "sha256": "b4130fffb4a94aba105afe904e479b717e73114aa0aacf0df21f03a35c59053e",
+              "bytes": 337,
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "animtrees/generic_human.atr",
+              "file": "generic_human.atr",
+              "bytes": 82787,
+              "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c",
+              "archive": "pak5.pk3",
+              "archive_bytes": 80540215,
+              "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+              "archive_mtime_ns": 1795688411644611700
+            },
+            {
+              "path": "xanim/casualcornerA_left_lookleft",
+              "file": "20.clip",
+              "bytes": 134,
+              "sha256": "b9d92bed7dfe62e2336cebf6c9c511ef622890e6541063203f957617d174d6a6",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornerA_left_lookright",
+              "file": "38.clip",
+              "bytes": 134,
+              "sha256": "0bf55da5966c990b575f4eaf36c857dd828542fe5a216a6c7b51db8f91c584ae",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornerA_right_lookleft",
+              "file": "22.clip",
+              "bytes": 134,
+              "sha256": "d144fa33ba181bfa60d6b13dbe8570a4692377c133d1d44a07dab47467881d2a",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornerA_right_lookright",
+              "file": "40.clip",
+              "bytes": 134,
+              "sha256": "34b0d19f19d1002d5f94b624fbb1ba170cf3d9404442bdbdb87b1152a8259cd4",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornerB_left_lookleft",
+              "file": "21.clip",
+              "bytes": 134,
+              "sha256": "a99632e2cb09d0f317259a042e645bfe3810e3925b4d916d8ec2bd0265a9027a",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornerB_left_lookright",
+              "file": "39.clip",
+              "bytes": 134,
+              "sha256": "f3b4fe047af2491131eb39593e5f56216e89acbdb78e42ddb233516c725c6f4c",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornerB_right_lookleft",
+              "file": "23.clip",
+              "bytes": 134,
+              "sha256": "3d16f847aabecfe22db5704bb1be379728ba08ff4438573d881bddda3b7e5066",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornerB_right_lookright",
+              "file": "41.clip",
+              "bytes": 134,
+              "sha256": "2fd5dec094b45a412c9e26689dd489d28cf21ca568af4654de0582684c31801b",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornercrouchA_left_lookleft",
+              "file": "24.clip",
+              "bytes": 134,
+              "sha256": "b8638d479b30e2d6967c1617795251de15211bb9efbcf419362cf5f5f5cb91cb",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornercrouchA_left_lookright",
+              "file": "42.clip",
+              "bytes": 134,
+              "sha256": "1475f399197b98e02e068164ae389565c4317205c287d9ddc98d3512601acce4",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornercrouchA_right_lookleft",
+              "file": "26.clip",
+              "bytes": 134,
+              "sha256": "6dd372769033a5f92f2b21dde06d363418a2c49f9f8e882f4e169131006453a2",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornercrouchA_right_lookright",
+              "file": "44.clip",
+              "bytes": 134,
+              "sha256": "db59eaa654ee733885de21efc102849ee31ba08fc6cf4f4345acff9026ed2ad5",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornercrouchB_left_lookleft",
+              "file": "25.clip",
+              "bytes": 134,
+              "sha256": "b8638d479b30e2d6967c1617795251de15211bb9efbcf419362cf5f5f5cb91cb",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornercrouchB_left_lookright",
+              "file": "43.clip",
+              "bytes": 134,
+              "sha256": "1475f399197b98e02e068164ae389565c4317205c287d9ddc98d3512601acce4",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornercrouchB_right_lookleft",
+              "file": "27.clip",
+              "bytes": 134,
+              "sha256": "77a935e63b352bb2b668507c37b981a03cbcf93e68b585d976a2e8207641cb14",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornercrouchB_right_lookright",
+              "file": "45.clip",
+              "bytes": 134,
+              "sha256": "95fae65508a2cf7e98a2711c48b590a2759913cd69f7da18f822023581c43676",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/cornerA_stand_left_lookleft",
+              "file": "19.clip",
+              "bytes": 134,
+              "sha256": "3c4e400d2d4cde78826c9f43cf23ddefa59b8da544b2399108e2393097ed2130",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/cornerA_stand_left_lookright",
+              "file": "37.clip",
+              "bytes": 134,
+              "sha256": "1e695fa20ab803b76b580dcfff80e943a9657f8b6c548845cc7ce2c74b391bde",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/crouch_aim_aim_left_60",
+              "file": "16.clip",
+              "bytes": 92,
+              "sha256": "dbd710c72059fbbf23d2938e836fe03d0102482a4850afd4255983360f0454c7",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/crouch_aim_aim_right_60",
+              "file": "34.clip",
+              "bytes": 92,
+              "sha256": "1636c6a9f38b1f21c194d5b24474f61158490a5e9699a9804095b03e8a8b3d8f",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/crouch_aim_look_left_90",
+              "file": "15.clip",
+              "bytes": 54,
+              "sha256": "05b41b52100c79d49004043dcb8765253889e87e4748b2cddd52a8345693c417",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/crouch_aim_look_right_90",
+              "file": "33.clip",
+              "bytes": 54,
+              "sha256": "5b79b2e03d136cc09360f7bf75998424fbcc47d7e0e495f258d50089a853aecd",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/crouch_alerta_look_left_90",
+              "file": "17.clip",
+              "bytes": 134,
+              "sha256": "38ab4a2f9a024e53fe76374b7f8273ead1d6c9c7aadad75d53fe0eedc3efb3e0",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/crouch_alerta_look_right_90",
+              "file": "35.clip",
+              "bytes": 134,
+              "sha256": "de4db893c747dbcca91c2886d54357d79b9c546ddfdb11d1f159ed1e13727ca9",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/crouch_alertb_look_left_90",
+              "file": "18.clip",
+              "bytes": 134,
+              "sha256": "d79674610e224839fac204842467c13a89d99c79cba3e79336e1326c04c2cd44",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/crouch_alertb_look_right_90",
+              "file": "36.clip",
+              "bytes": 134,
+              "sha256": "b5ef7691edaae5742158799dbdd4d006973d6a81ecd0b4da4dfdc7e7a6a6581a",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/eyes_lookdown_30",
+              "file": "7.clip",
+              "bytes": 176,
+              "sha256": "4339fd26cabe6db5d104da41f95826b872265f23bb2a8eeba06825eab90cb2a3",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/eyes_lookleft_30",
+              "file": "9.clip",
+              "bytes": 176,
+              "sha256": "77a7187bb0e3406483276b7aea1831b1cae60fdd91333e7becda4eb1bd366e2f",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/eyes_lookright_30",
+              "file": "10.clip",
+              "bytes": 176,
+              "sha256": "3995f9d832c65310bd39a786ae5476828a255304fad18843b881f202a77d02a9",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/eyes_lookup_30",
+              "file": "8.clip",
+              "bytes": 176,
+              "sha256": "0cad6ab410c3dbf0fd32bc8b1b7a980a88a8f2b71b1bea03fae1485679c7a557",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/facial_alert01",
+              "file": "2.clip",
+              "bytes": 3918,
+              "sha256": "b2e19d77cf34a67b7a4965e81ff8b3b2991d1dfa24079d00a2a6bb357f2ca9e1",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/facial_alert02",
+              "file": "3.clip",
+              "bytes": 3674,
+              "sha256": "895ab94ee63a26fc64d4d88d2ddaf2b34fa8ededefcb7550d45c2911650773d7",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/facial_neutral",
+              "file": "4.clip",
+              "bytes": 2339,
+              "sha256": "edcf4021c6cd924ecf98d9219f88a4ec08006391b6d836fc2134c0b2ccce2a46",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/Sniper60_lookleft_fullbody",
+              "file": "28.clip",
+              "bytes": 1322,
+              "sha256": "2924e77c160978f0fdc052f841192d8c8a00b0d4b20c22b00b65fb71504790fc",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/Sniper60_lookright_fullbody",
+              "file": "46.clip",
+              "bytes": 1322,
+              "sha256": "0f6581e26efa361f6787767e5da51f88fde6115bddd6d18ba68e9674905e9172",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/stand_aim_aim_left_60",
+              "file": "12.clip",
+              "bytes": 92,
+              "sha256": "0531d1de9d371299bf130ed66828f4493ce761d02926bbdcd0b4fb624396b729",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/stand_aim_aim_right_60",
+              "file": "30.clip",
+              "bytes": 92,
+              "sha256": "7932ab4cfa72a50595522948284bf0d2e2168d563cf57bc54299e3625d5f3be7",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/stand_aim_look_left_90",
+              "file": "11.clip",
+              "bytes": 54,
+              "sha256": "b62f4e9c5541b648c05d02f5fad19dd6ae3b90aebebab80abb5f6bb74d2041ff",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/stand_aim_look_right_90",
+              "file": "29.clip",
+              "bytes": 54,
+              "sha256": "a11feb3e8d59e01f819c0e1809832ecfe695ce1bcff6bbb469f50a6f484a2481",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/stand_alerta_shuffle_forward",
+              "file": "5.clip",
+              "bytes": 3815,
+              "sha256": "72e5e050b8c6455725ef7bde9abf7e5f61d1610cd6f8f719e21e28783a4a450f",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/stand_alertB_look_left_90",
+              "file": "14.clip",
+              "bytes": 1375,
+              "sha256": "bc4f947102dc45be36f70330d97a734002bd5e4b0d90dc566bc0a81caaede2e9",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/stand_alertB_look_right_90",
+              "file": "32.clip",
+              "bytes": 1375,
+              "sha256": "419b2b25db0e633123f22815c28021e5dde0de9bf0f3f808cb9c7dd042b6dfe8",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/stand_alertb_shuffle_forward",
+              "file": "6.clip",
+              "bytes": 4058,
+              "sha256": "20cd3a4e0f81a077b503b6bb9de8403aa238d6a0dd30e4eafa9eaee30a826959",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/stand_alert_look_left_90",
+              "file": "13.clip",
+              "bytes": 134,
+              "sha256": "d14d8dfe4707b737bbc90485597815660efcd450b5763d64147f2af8be7c7ff5",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/stand_alert_look_right_90",
+              "file": "31.clip",
+              "bytes": 134,
+              "sha256": "5a953ba6d57f0d3ea803a981423e966f32728cfea6ef49b5ed7ef94731199ce8",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/Training_facial_Elder_001_goodtoseeyou",
+              "file": "0.clip",
+              "bytes": 11616,
+              "sha256": "f2e5a64db4530f4bc66f1c0ae3b4c5c2c7917d81dd3e0ab948ce8e14625caa76",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/Training_facial_Elder_002_goodluck",
+              "file": "1.clip",
+              "bytes": 5557,
+              "sha256": "1facf232d9a4318eb4b6b7b10de9299a44e58557436ff1e34a4281d214dd3790",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            }
+          ],
+          "receipt_sources": [
+            {
+              "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0008\\original-resources.json",
+              "sha256": "f6c0126a6f0c926d8e04bb9f25102190ee5881b2e88a859468e5e2ede02c78a4"
+            },
+            {
+              "path": "docs\\optimization\\evidence\\native-actor-runtime\\stage-2b\\paired\\cost\\replay.json",
+              "sha256": "ad188748fc529864847d97c9ad2ff2c3eb6b8e46e5867350f06f43016075017e"
+            },
+            {
+              "path": "docs\\optimization\\evidence\\native-actor-runtime\\stage-2b\\paired\\cost\\active-witness.bin.gz",
+              "sha256": "ab86b0cf839ed5dd057a602e4af25be524d38a84f1111e1e56b4d4350dfb51de"
+            }
+          ],
+          "witness": {
+            "tick": 25000,
+            "slot": 199,
+            "generation": 228,
+            "tag": "TAG_EYE",
+            "bone": 77,
+            "bones": 104
+          },
+          "witness_sha256": "c45e57db047ed23cfa0e763431e4284db0ea2f96d2f22a4efedb8f5e3a3d2b9a",
+          "witness_bytes": 26092,
+          "base_resource_suite": "actor-face-resource",
+          "composite_helper_sha256": "d27ce0b203b286a68f1ea45c96776c41d67d90b38f53c86d12633022131a28fe",
+          "archive_pin": {
+            "path": "docs/optimization/native-game-runtime/evidence/iteration-0009/input-manifest.json",
+            "sha256": "106eb15999f882ff61a40e220d735f76953d67b1adbae1823624cc71ef1a755a"
+          },
+          "clip_name_sources": [
+            {
+              "path": "src/qcommon/cod1_actor_unmounted_tree14_defs.h",
+              "sha256": "e45e248a39466744db492628132271af02716ae5fb3f6185d2556de728d7a2ba"
+            },
+            {
+              "path": "src/qcommon/cod1_actor_face_unmounted14_defs.h",
+              "sha256": "d1353cdedf830f6da224a471c227dbce05ec034dbf332332b61b4188425deea0"
+            }
+          ],
+          "clip_file_order": "five C1AFU face clips, then 42 C1AUT base clips",
+          "model_archive_pins": [
+            {
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            }
+          ],
+          "original_resource_count": 56
+        }
+      ],
+      "dependency": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\pose-dependencies.json",
+        "bytes": 32760,
+        "sha256": "a5b09c6ddcb4621e355861f434f3458308a49bd6e620c0e51b451b114ee524da"
+      },
+      "private_report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-plain\\report.json",
+        "bytes": 94774,
+        "sha256": "465059776c1f60bf818252ebc98d11b60aab8d64f0dc9dcdfc040607207755f7"
+      }
+    },
+    {
+      "suite": "resources",
+      "mode": "asan",
+      "output": "EYE_PREPHASE_RESULT cases=26 host_now=1000 tree_tick=950 unchanged_numeric_tree=1 tracked_live=0",
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\actor-eye-face.exe",
+        "bytes": 883200,
+        "sha256": "2ed486e0882bc04530da023dc80d8dfbecd710e76a4e19d7ee30dd9622aaaef8"
+      },
+      "proof": {
+        "fixture": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_face_test.c",
+          "bytes": 21734,
+          "sha256": "2a8704723ecaf2a06d91b716fd134d1c493682b949b6b55e51a5626710d89c19"
+        },
+        "main_rename": [
+          "int main(int argc,char**argv){",
+          "int EyeHeadUnusedMain(int argc,char**argv){"
+        ],
+        "rename_reverse_exact": true,
+        "include_relocations": [
+          [
+            "#include \"../../src/game/bg_cod1_actor_look14.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/bg_cod1_actor_look14.h\""
+          ],
+          [
+            "#include \"../../src/qcommon/cod1_actor_look_tree14.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/qcommon/cod1_actor_look_tree14.h\""
+          ],
+          [
+            "#include \"../../src/game/gsc_host/g_cod1_actor_group_bones.inc\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/gsc_host/g_cod1_actor_group_bones.inc\""
+          ]
+        ],
+        "classifier_adapter": {
+          "legacy_classifier_pin": "static int ActorLookStateOnlyProposal(int(*mutate)(C1GARecord*,void*),void*user){\n const C1ALMutation*m=user;return mutate==ActorLookApply&&m&&!m->frame&&m->q.method==GSC_ACTOR_LOOK_YAW_LIMITS;\n}\n",
+          "actual_classifier": "static int ActorLookStateOnlyProposal(int(*mutate)(C1GARecord*,void*),void*user){\n /* Native target/limits edit only the actor's 64-byte Look state. They do\n  * not emit animation commands or take ownership of the frame clock. */\n const C1ALMutation*m=user;return mutate==ActorLookApply&&m&&!m->frame&&\n  (m->q.method==GSC_ACTOR_LOOK_TARGET||m->q.method==GSC_ACTOR_LOOK_YAW_LIMITS);\n}\n",
+          "production_overlay": false
+        },
+        "read_adapter": {
+          "fixture_edits": [
+            [
+              "#define G_Cod1ActorFaceTagMatrix EFProductionFaceMatrix",
+              "static int ActorScriptedSampleFullRead(const GscEntityRef*r,int n,float a[98],float p[2][21],float f[2][25],int(*c)(void*),void*x,const C1ActorPoseRead*read){(void)r;(void)n;(void)a;(void)p;(void)f;(void)c;(void)x;(void)read;CHECK(0);return 0;}\n#define ActorFaceTagMatrixRead EFProductionFaceRead\n#define G_Cod1ActorFaceTagMatrix EFProductionFaceMatrix"
+            ],
+            [
+              "#undef G_Cod1ActorFaceTagMatrix",
+              "#undef G_Cod1ActorFaceTagMatrix\n#undef ActorFaceTagMatrixRead\nstatic int ActorFaceTagMatrixRead(const GscEntityRef*a,const char*n,int t,float out[16],int(*c)(void*),void*x,const C1ActorPoseRead*read){int ok;++efFacts.faceCalls;EFCOUNT(face,1);ok=EFProductionFaceRead(a,n,t,out,c,x,read);if(ok){memcpy(efMatrix,out,64);efMatrixValid=1;}return ok;}"
+            ],
+            [
+              "case 6:++cod1EntityGeneration[efRequest.receiver.slot];break;",
+              "case 6:++cod1EntityGeneration[efRequest.receiver.slot];break;case 7:++c1TestReadPhase.generation;break;case 8:c1TestReadLive=0;break;"
+            ]
+          ],
+          "exact_reverse": true,
+          "reverse_sha256": "2a8704723ecaf2a06d91b716fd134d1c493682b949b6b55e51a5626710d89c19",
+          "actual_bodies": [
+            {
+              "source": "src\\game\\gsc_host\\g_cod1_actor_face_host.inc",
+              "signature": "static int ActorFaceUnmountedSampleRead(",
+              "body": "static int ActorFaceUnmountedSampleRead(const GscEntityRef *input,int now,float output[98],float phases[2][21],int (*current)(void*),void *ctx,const C1ActorPoseRead*read){\n GscEntityRef owner;cod1ActorLease_t lease,after;C1GARecord saved;\n cod1ActorRecord_t *actorCopy=NULL;gentity_t *entityCopy=NULL;\n float values[98]={0},times[2][21]={{0}};c1ast14Node_t checked[C1AFU14_NODES];uint64_t epoch,identity;unsigned i,j;int ok=0;\n if(!input||!output||!phases||!current||now!=level.time||cod1GenericOperation.busy||\n    !ActorGoalBuffers(input,sizeof(*input),output,sizeof(values),NULL,0)||!ActorGoalBuffers(input,sizeof(*input),phases,sizeof(times),NULL,0)||\n    ActorOverlap(output,sizeof(values),phases,sizeof(times))||ActorGenericPrivate(input,sizeof(*input))||ActorGenericPrivate(output,sizeof(values))||ActorGenericPrivate(phases,sizeof(times)))return 0;\n owner=*input;epoch=cod1EntityEpoch;cod1GenericOperation.busy=1;cod1GenericOperation.cancelled=0;\n if(!ActorGoalLease(&owner,&lease)||G_Cod1ActorGenericPresent(&owner)!=1||cod1Actors[lease.actorIndex].turretMount.mounted||!ActorFaceReady(epoch))goto done;\n saved=cod1GenericActors[lease.actorIndex];if(!saved.notify||!ActorPoseReadAllowed(cod1GenericActors+lease.actorIndex,now,read))goto done;\n identity=saved.notify->ownerIdentity;\n actorCopy=malloc(sizeof(*actorCopy));entityCopy=malloc(sizeof(*entityCopy));if(!actorCopy||!entityCopy)goto done;\n memcpy(actorCopy,cod1Actors+lease.actorIndex,sizeof(*actorCopy));memcpy(entityCopy,g_entities+owner.slot,sizeof(*entityCopy));\n if(current(ctx)!=1||now!=level.time||epoch!=cod1EntityEpoch||cod1GenericOperation.cancelled||memcmp(input,&owner,sizeof(owner))||\n    !ActorGenericReadOwnerCurrent(cod1GenericActors+lease.actorIndex,&saved,identity)||memcmp(actorCopy,cod1Actors+lease.actorIndex,sizeof(*actorCopy))||memcmp(entityCopy,g_entities+owner.slot,sizeof(*entityCopy)))goto done;\n C1ActorXAnimView v;const C1ActorXAnimView *view=ActorXAnimClosureView(cod1GenericActors+lease.actorIndex,NULL,&v)?&v:NULL;\n for(i=ActorXAnimNextWeightedLeaf(&saved,view,C1XANIM_NONE);i<C1GA_COUNT;i=ActorXAnimNextWeightedLeaf(&saved,view,i)){\n  int covered=0;for(j=0;j<C1AFU14_NODES;j++)if(c1afu14Definitions[j].ordinal==i&&c1afu14Definitions[j].leaf>=0)covered=1;if(!covered)goto done;\n }\n for(i=0;i<C1AFU14_NODES;i++){\n  const c1afu14Definition_t *d=c1afu14Definitions+i;\n  if(d->ordinal>=C1GA_COUNT||(d->leaf>=0&&strcmp(C1AFU14_Name(d->leaf),cod1GenericNames[d->ordinal].name))||\n     (i&&cod1GenericDefinitions[d->ordinal].parent!=c1afu14Definitions[d->parent].ordinal))goto done;\n  values[i]=saved.nodes[d->ordinal].currentWeight;if(d->phase>=0)times[0][d->phase]=saved.nodes[d->ordinal].phase;\n }\n if(!C1AFU14_Nodes(values,times,checked))goto done;\n if(current(ctx)!=1||now!=level.time||epoch!=cod1EntityEpoch||cod1GenericOperation.cancelled||memcmp(input,&owner,sizeof(owner))||\n    !ActorGenericReadOwnerCurrent(cod1GenericActors+lease.actorIndex,&saved,identity)||!ActorGoalLease(&owner,&after)||memcmp(&lease,&after,sizeof(lease))||\n    memcmp(actorCopy,cod1Actors+lease.actorIndex,sizeof(*actorCopy))||memcmp(entityCopy,g_entities+owner.slot,sizeof(*entityCopy))||\n    !ActorFaceReady(epoch)||!ActorPoseReadAllowed(cod1GenericActors+lease.actorIndex,now,read))goto done;\n memcpy(output,values,sizeof(values));memcpy(phases,times,sizeof(times));ok=1;\ndone:free(actorCopy);free(entityCopy);cod1GenericOperation.stage=NULL;cod1GenericOperation.bytes=0;cod1GenericOperation.notifyStage=NULL;cod1GenericOperation.notifyBytes=0;cod1GenericOperation.nameStage=NULL;cod1GenericOperation.nameBytes=0;cod1GenericOperation.busy=0;return ok;\n}\n"
+            },
+            {
+              "source": "src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+              "signature": "static int ActorFaceTagMatrixRead(",
+              "body": "static int ActorFaceTagMatrixRead(const GscEntityRef *actor,const char *name,int now,float out[16],int(*current)(void*),void *context,const C1ActorPoseRead*read){\n C1FActorTagCall *c=NULL;C1FActorTagResource *r;const c1ast14Bank_t *bank;c1ast14Node_t nodes[C1ASB14_NODES];\n c1ab14Accumulator_t accum[128];c1aw14Pose_t pose;float matrix[16],weights[98],phases[2][21],facial[2][25];int bone,ok=0;unsigned i,bones=0;\n if(!actor||!name||!out||!current||cod1FaceTagBusy||cod1FaceTagOperation||cod1FaceTagExhausted||now!=level.time||\n !C1DT_String(name)||!name[0]||!ActorGoalBuffers(actor,sizeof(*actor),out,64,NULL,0)||\n !ActorGoalBuffers(name,strlen(name)+1,out,64,NULL,0)||ActorFaceTagPrivate(actor,sizeof(*actor))||\n ActorFaceTagPrivate(name,strlen(name)+1)||ActorFaceTagPrivate(out,64))return 0;\n c=calloc(1,sizeof(*c));if(!c)return 0;c->serial=cod1FaceTagSerial;c->faceRevision=cod1FaceResources.revision;c->scriptedRevision=cod1ScriptedResources.revision;\n c->borrowed=actor;c->actor=*actor;c->name=name;strcpy(c->copiedName,name);c->now=now;c->current=current;c->context=context;c->poseRead=read;\n if(!ActorGoalLease(actor,&c->lease)||cod1Actors[c->lease.actorIndex].turretMount.mounted)goto done;\n c->scripted=ActorScriptedClockSelected(c->lease.actorIndex);\n c->actorBefore=cod1Actors[c->lease.actorIndex];c->entityBefore=g_entities[actor->slot];c->genericBefore=cod1GenericActors[c->lease.actorIndex];\n if(!c->genericBefore.used||!c->genericBefore.nodes||!c->genericBefore.notify)goto done;\n c->treeOwnerIdentity=c->genericBefore.notify->ownerIdentity;\n c->jumper=c->scripted&&TrainingJumperAllocation(actor);\n if(c->jumper)c->jumperRevision=cod1JumperResources.revision;\n c->sourcePose=c->scripted?(c->jumper?ActorJumperSourceTagSelected(&c->genericBefore):ActorSourcePoseSelection(&c->genericBefore)):0;\n if(c->sourcePose<0)goto done;\n if(c->sourcePose){c->sourceRevision=ActorSourceTagRevision(actor->epoch);if(!c->sourceRevision||!ActorPoseReadAllowed(cod1GenericActors+c->lease.actorIndex,now,read))goto done;}\n memcpy(c->origin,c->entityBefore.r.currentOrigin,12);memcpy(c->angles,c->entityBefore.r.currentAngles,12);\n cod1FaceTagOperation=c;cod1FaceTagBusy=c->actor.epoch;\n if(!c->sourcePose){\n if(!(c->scripted?ActorScriptedSampleFullRead(actor,now,weights,phases,facial,ActorFaceTagUninterrupted,NULL,read):ActorFaceUnmountedSampleRead(actor,now,weights,phases,ActorFaceTagUninterrupted,NULL,read)))goto done;\n memcpy(c->weights,weights,sizeof(weights));memcpy(c->phases,phases,sizeof(phases));\n }\n if(!ActorFaceTagFence(c))goto done;\n r=ActorFaceTagResource(c);\n if(!r||!ActorFaceTagFence(c)||(bone=C1AT14_Find(r->full->assembly,c->copiedName))<0)goto done;\n if(cod1NativeDObjEnabled){\n  if(!ActorFaceQueryBones(c,r,(unsigned)bone,facial,matrix))goto done;\n }else{\n if(c->sourcePose){if(!ActorSourceTagSample(c,r,accum,&bones))goto done;}\n else{\n  if(!(bank=ActorFaceTagBank(r,c->scripted))||!(c->scripted?C1ASB14_NodesFull(c->weights,c->phases,facial,nodes):C1AFU14_Nodes(c->weights,c->phases,nodes))||\n     !C1AST14_Sample(bank,nodes,c->scripted?C1ASB14_NODES:C1AFU14_NODES,accum,128))goto done;\n  bones=bank->bones;\n }\n if(!C1AD14_Build(r->full,accum,bones,&pose)||!C1AW584_TagMatrix(&pose,c->origin,c->angles,(unsigned)bone,matrix))goto done;\n }\n\n if(!ActorFaceTagFence(c)||!ActorGoalBuffers(actor,sizeof(*actor),out,64,NULL,0)||\n !ActorGoalBuffers(name,strlen(c->copiedName)+1,out,64,NULL,0)||ActorFaceTagPrivate(out,64))goto done;\n memcpy(out,matrix,64);ok=1;\n if(c->sourcePose&&c->jumper&&g_debugMove.integer>1)G_Printf(\"[386 jumper eye] owner=%u/%u tick=%d tag=%s phase=%.6f jumpWeight=%.6f runWeight=%.6f xyz=%.6f %.6f %.6f\\n\",c->actor.slot,c->actor.generation,now,c->copiedName,c->genericBefore.nodes[892].phase,c->genericBefore.nodes[892].currentWeight,c->genericBefore.nodes[164].currentWeight,matrix[12],matrix[13],matrix[14]);\n if(c->sourcePose&&g_debugMove.integer>1)G_Printf(\"[379 source tag] owner=%u tick=%d tag=%s source_clock=1 xyz=%.6f %.6f %.6f\\n\",c->actor.slot,now,c->copiedName,matrix[12],matrix[13],matrix[14]);\ndone:\n if(c){for(i=0;i<8;i++){free(c->models[i]);free(c->parts[i]);}C1AD14_Free(c->stageFull);free(c->stageResource);\n if(cod1FaceTagOperation==c){cod1FaceTagOperation=NULL;if(cod1FaceTagBusy==c->actor.epoch)cod1FaceTagBusy=0;}free(c);}\n return ok;\n}\n"
+            }
+          ],
+          "pose_owner_source": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_actor_pose_read.inc",
+          "scope": "Authored phase receipt and unselected scripted sampler; real read owner/private Face sampler and matrix. No GAME Session execution."
+        },
+        "primary": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_prephase_test.c",
+          "bytes": 3726,
+          "sha256": "1dae578871a6ecc5aabecc0ea6f9381a34946ca9daabb43638a2475c607bdd21"
+        },
+        "production": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "bytes": 22056,
+          "sha256": "45517d84e5cf565581df8e46f1749cc6ca23456e269fc38b0b318a261cae7a23"
+        }
+      },
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/fsanitize=address",
+        "/Zi",
+        "/nologo",
+        "/std:c11",
+        "/Od",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_prephase_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\pose-dependencies.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\actor-eye-face.exe",
+        "/DLP_PROPOSED=1",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+            "/fsanitize=address",
+            "/Zi",
+            "/nologo",
+            "/std:c11",
+            "/Od",
+            "/Ob2",
+            "/Oy-",
+            "/MT",
+            "/Gy",
+            "/fp:precise",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/DCOD1_GSC_TEST_WIP=1",
+            "/Isrc/game",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_prephase_test.c",
+            "/sourceDependencies",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\pose-dependencies.json",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\actor-eye-face.exe",
+            "/DLP_PROPOSED=1",
+            "/link",
+            "/OPT:REF",
+            "/STACK:8388608"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan",
+          "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan",
+          "exit_code": 0,
+          "wall_seconds": 2.1683331000385806,
+          "user_cpu_seconds": 1.25,
+          "kernel_cpu_seconds": 0.375,
+          "cpu_seconds": 1.625,
+          "peak_working_set_bytes": 38461440,
+          "peak_pagefile_bytes": 34619392,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\actor-eye-face.exe"
+          ],
+          "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-resources-864kkxdf",
+          "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan",
+          "exit_code": 0,
+          "wall_seconds": 0.43904950004071,
+          "user_cpu_seconds": 0.265625,
+          "kernel_cpu_seconds": 0.15625,
+          "cpu_seconds": 0.421875,
+          "peak_working_set_bytes": 58589184,
+          "peak_pagefile_bytes": 341409792,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\run.stderr.log"
+        }
+      ],
+      "generated": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\actor_eye_functions.inc",
+          "bytes": 7905,
+          "sha256": "c6b1ace7d339803af22733c8eaf6df32f628816865ec2d8727aa6ac388e81347"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\actor_eye_goals.inc",
+          "bytes": 2425,
+          "sha256": "ecedd16117eb2b20dd73240f07e0309dd98623a6a2572082bc754a193789a63d"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\actor_eye_layout.inc",
+          "bytes": 5425,
+          "sha256": "c4f48d7bcf60ca80b0d79b7752817569b90599ab45495a750627a9af7cb3e90e"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\actor_eye_world.inc",
+          "bytes": 2539,
+          "sha256": "4899bc435e689990ca9e2ee842182d7c225a04f33e96e41153079c4081c7f1ea"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\actor_float_core.inc",
+          "bytes": 6325,
+          "sha256": "7959c3aead9963dfabe61f7d20c42d3a746e95cbb29a190a2925d9a9447a783b"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\actor_float_layout.inc",
+          "bytes": 9622,
+          "sha256": "83c4a67acabb280c5a25859827cea70273f275f092e09adcd188302c15946389"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\actor_float_query.inc",
+          "bytes": 13779,
+          "sha256": "6954548ef532b69f9af84770b57cb1a15d06b3d427c0b9303e4bed0f98e73363"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\eye_face_bank.inc",
+          "bytes": 595,
+          "sha256": "1fb3b0c231ae42e55981deb5bd55848e5e43d7a50e9f6b5d6d34a55fa89440cd"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\eye_face_build.inc",
+          "bytes": 124,
+          "sha256": "80088db8e30b0a165212b42ff44efd643f84f616fafb01d0d9b75468827a400a"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\eye_face_eye.inc",
+          "bytes": 7528,
+          "sha256": "dfbef213f4ace8b81f86886b77dbd4b34c87e730db687768b6940e7d1f90c221"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\eye_face_face_functions.inc",
+          "bytes": 14733,
+          "sha256": "ef28ffd878bdcc294f402d6f4ab99ae37f2a43eb76bc7fb6f0a6112be142f78a"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\eye_face_face_layout.inc",
+          "bytes": 2819,
+          "sha256": "263dc266650d87568cefb06fb8ad0f0cda9a23e2045f991337469fa6edf1b6ca"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\eye_face_fence.inc",
+          "bytes": 138,
+          "sha256": "833cf8358c5432583a9988d1054d3aea69c149211472716067eab22a21e6cf3a"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\eye_face_frame.inc",
+          "bytes": 1374,
+          "sha256": "81e201c6eaabc41ab68acba26713e7fbdc96dad694c514dbce7bb30804f237b0"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\eye_face_generic.inc",
+          "bytes": 605,
+          "sha256": "c23e95fd1b0fbd5fbdbc91bc8844cdfa63b358424fed27d5aac2785fbc9b77de"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\eye_face_look_layout.inc",
+          "bytes": 3027,
+          "sha256": "750afead72abc9c62d9e8b250730b7496eb3f7059561bb052d747d251be3918e"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\eye_face_resources_layout.inc",
+          "bytes": 1083,
+          "sha256": "d6c4445a6dc60006ce546b2a60c5865663841398eeb1a32fc89104462337052f"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\eye_face_sample.inc",
+          "bytes": 3890,
+          "sha256": "a552f959b7a045418fb20045fc1d7cdfd1dca92c6697dbf86b236b5e6401f5b7"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\eye_face_setanim.inc",
+          "bytes": 30997,
+          "sha256": "58c8244c1d729e023b130302a82fbfa53c062dbc5415ec46504018ae76f8e8c6"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\eye_face_unmounted.inc",
+          "bytes": 9690,
+          "sha256": "290568f6b2d91b69c34ca7c5cb15aa2889e2dd78decd60cb3f2d7aec4df88476"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\eye_face_witness.inc",
+          "bytes": 272,
+          "sha256": "7f2b6bd3bcb5b7d8e633707a8dfad0b3de13ed563a425d4421bdad771556e90d"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\eye_head_face_fixture.inc",
+          "bytes": 22793,
+          "sha256": "5b7d4c0bb35aa0f9788bbd7ae9aa845483e77883b6acef81c8cc5b71cd6f0dbf"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\look_candidate_body.inc",
+          "bytes": 30854,
+          "sha256": "085799213e14396167e5d3bb82f6b674f65ed14c1f631209de19c01878e275c8"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\look_candidate_build.inc",
+          "bytes": 197,
+          "sha256": "5747e928d21aa9dc90c58c02af6c16e764b5513bfdb062fe5f36c762c445f04f"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\look_functions.inc",
+          "bytes": 2658,
+          "sha256": "2e93d045b92965bc5b24d4b2f8f47221a7d25b662d72e2c42c749cfc922e0a14"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorDismountTrees.inc",
+          "bytes": 753,
+          "sha256": "abf8bbf51df0f0daa763d26a5de2d6635f2c66df7bbd5e8dbda1c7b103292524"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorGenericActiveAssets.inc",
+          "bytes": 2222,
+          "sha256": "19f3169ba16333696281aec5c9c8d38025da8d0fd2ab6c200bb2005c726e0715"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorGenericBinding.inc",
+          "bytes": 671,
+          "sha256": "cf2db7df6ba377f4044046e44ce4038124b2f49ee0d3240403490471db480fd1"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorGenericBuild.inc",
+          "bytes": 3446,
+          "sha256": "b7dff458666629532d7a8b4685fab91b1c4d69867541993cab21c6eab8ef88aa"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorGenericDt.inc",
+          "bytes": 546,
+          "sha256": "c1c07e605b9b9f3558b8558fc80e398af939b30667845e7807ecc333c6973999"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorGenericFresh.inc",
+          "bytes": 923,
+          "sha256": "5523c673fb66d77478a3cfef00a9d0037f69f9015abbb84a670f44ad959d9f0c"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorGenericInvoke.inc",
+          "bytes": 1809,
+          "sha256": "7bfd3aeee0d62f0d910a6264ea764a33d9f8cbca286f2d3a4e99a7598ab5fbc2"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorGenericMGMap.inc",
+          "bytes": 1151,
+          "sha256": "048e8e443726fedb163b94c9b95754b1da29b7487e5dab29d45087bed2115ac9"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorGenericMutate.inc",
+          "bytes": 2109,
+          "sha256": "51144affeb843e940919314dec26178242700906aff3f8b699a9d25dab442bed"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorGenericOrdinal.inc",
+          "bytes": 193,
+          "sha256": "064a20638208d11203cd9ab18e2237c096017a295f51fd26ddcd3edc9316334e"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorGenericPrivate.inc",
+          "bytes": 2759,
+          "sha256": "f8041e39559983dc790bfc1cab44a1321975e58d5175f1a4023106320ace8f6c"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorGenericReset.inc",
+          "bytes": 837,
+          "sha256": "bedf1da5f474ee90b97eab44391ba710b933ee39a9b0c63445a977ab44a2f0ae"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorGenericShuffleIndex.inc",
+          "bytes": 160,
+          "sha256": "cc21ae5892906fd3da2cd314b4840ba7b65c618f95956ec001fdc4bbd69cd02c"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorGenericTransaction.inc",
+          "bytes": 904,
+          "sha256": "f8947ea839aa86d6032fb2c9bb6b559e8fe305c97a645b35f85d5fd5db7ef18a"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorGenericTransactionCore.inc",
+          "bytes": 13940,
+          "sha256": "39382a2347874dac53206d07eb3b4160ca71d951ba992dd09993714b164374f2"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorIndependentIdleLook.inc",
+          "bytes": 2609,
+          "sha256": "60a7b0eb3cbc34b764bb9bb15a64208023d7d53a8029a3d0990d71aeef71c5fe"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorIndependentNamedKnob.inc",
+          "bytes": 1175,
+          "sha256": "c5c0cc1fb5ad4ff19054c57bf14b7efae02bf61da73f994cf9d642dab1d2c4a0"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorIndependentNamedSet.inc",
+          "bytes": 784,
+          "sha256": "8589e12704f300fb1241eba63e4d278275b18a7bdee05a079f256cdebe19b8ce"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorLocomotionClosure.inc",
+          "bytes": 171,
+          "sha256": "f5677554efa7694072f289f7b9191a3ad95245a9d1551bc79098bc1906e5dff1"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorLocomotionClosureView.inc",
+          "bytes": 1366,
+          "sha256": "3528600ad46421f3c978e4175b3de5abb278ebe0a3f30abb37f7e951930b5e3c"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorLocomotionCommandClosure.inc",
+          "bytes": 1651,
+          "sha256": "67d19fe1b3bec867cfdb0053fe0d8e440c6b1736b014c6cbbcdb0b9e593f0d80"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorLocomotionFourInactive.inc",
+          "bytes": 1049,
+          "sha256": "460a44c43c0956608c595038ebe0f4e4ba2ae27683025f57b41b9428204d1924"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorLocomotionMutate.inc",
+          "bytes": 3438,
+          "sha256": "87052b162df4cc7e765051052ad135b8ab772fa7153c67a410f9ef0624506718"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorSpecializedSetCanStage.inc",
+          "bytes": 848,
+          "sha256": "ce0a407b640f30055d84908e2093139d6dee076e5fdfd105bec09e9019b99eb1"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorSpecializedSetCurrent.inc",
+          "bytes": 129,
+          "sha256": "56ae5c594e79cf94a458bf435502f1104ed95184f24386bb77abbfd74e7fd7ac"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorXAnimFinishSpecialized.inc",
+          "bytes": 1038,
+          "sha256": "a9718beeb6e7b339b5ace6cd793fe706de23b5694734b6d02c7a75b6aca74b0d"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_ActorXAnimStageSpecializedSet.inc",
+          "bytes": 574,
+          "sha256": "d56f0698c403eb82525d7ed02adb636d852406ed23606e54e8c1cfd47e520a53"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_layout.inc",
+          "bytes": 7536,
+          "sha256": "9278b2166dd5907a5636c2dcfb56610d224907e3e6e27c05a0ade15091299188"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_named.inc",
+          "bytes": 3695,
+          "sha256": "2057050865db225dd93c8388f1302d74df9ced3b6de3c865c4a92066041a49ea"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_names.inc",
+          "bytes": 3328,
+          "sha256": "0f14f7e844ddd2b60571859c4bd336610d0313886dc2ff31d521c752c0620556"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_profile_build.inc",
+          "bytes": 150,
+          "sha256": "8c4887da52db24bf649d4cafa3145547c8dbfba77006b681f5a219b6c3929ae6"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\setanim_xanim.inc",
+          "bytes": 18169,
+          "sha256": "740383c5c509743981363bc7574ed4dd466598f919b0ee2dd3e53c36d9cbf737"
+        }
+      ],
+      "resource_inputs": [
+        {
+          "suite": "actor-eye-face",
+          "main": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main",
+          "status": "completed",
+          "working_directory": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\native-game-private-resources-864kkxdf",
+          "retained_log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan",
+          "commercial_bytes_in_build_directory": false,
+          "temporary_assets_removed": true,
+          "helper_sha256": "a935ed5f40450370feee836ac1927b0c64d72fb89be65ecc7e3137623a9afdd4",
+          "extract_runner_sha256": "58a4937d2ee374cb01d92bf3aa7a29eec4b5141d6faa1f46c6e4a8b0bdda5878",
+          "resources": [
+            {
+              "file": "0.model",
+              "path": "xmodel/character_foley",
+              "archive": "pak0.pk3",
+              "sha256": "dee958f4a1c218d66e3d4156f78182484df50bc65af7a9978d29f17bbe3e3c70",
+              "bytes": 1049,
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "file": "1.model",
+              "path": "xmodel/head_foley",
+              "archive": "pak0.pk3",
+              "sha256": "0e40c53648525a5cace5992d4b503b799c23eef48b4e59d8a808342d5932652d",
+              "bytes": 222,
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "file": "2.model",
+              "path": "xmodel/gear_US_helmet_scrim",
+              "archive": "pak0.pk3",
+              "sha256": "db8f00a4578f2b0107a834e10295779e757659def5964bbcbdff3e56d0b96659",
+              "bytes": 112,
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "file": "3.model",
+              "path": "xmodel/gear_US_Foley",
+              "archive": "pak0.pk3",
+              "sha256": "9e5e9e273c3dbe247c017e9669f02b17e6b4671e3c930fce5d336846bf79b427",
+              "bytes": 262,
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "file": "0.parts",
+              "path": "xmodelparts/Foley1",
+              "archive": "pak0.pk3",
+              "sha256": "abbb94cd23585e2899ed19c69789ed792a553c7e2444176eb3f9d6474dcb2487",
+              "bytes": 4342,
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "file": "1.parts",
+              "path": "xmodelparts/FoleyHead1",
+              "archive": "pak0.pk3",
+              "sha256": "bc5fc9e45151d53ea135e7355163cac4548489dcd2c04576aa93279e8c285012",
+              "bytes": 1287,
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "file": "2.parts",
+              "path": "xmodelparts/gear_US_helmet1",
+              "archive": "pak0.pk3",
+              "sha256": "fbbeae32b932e03d0936f31c2f16a5991f2d7ef68039008f5b69b41d23ac4c36",
+              "bytes": 42,
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "file": "3.parts",
+              "path": "xmodelparts/gear_US_Foley1",
+              "archive": "pak0.pk3",
+              "sha256": "b4130fffb4a94aba105afe904e479b717e73114aa0aacf0df21f03a35c59053e",
+              "bytes": 337,
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "animtrees/generic_human.atr",
+              "file": "generic_human.atr",
+              "bytes": 82787,
+              "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c",
+              "archive": "pak5.pk3",
+              "archive_bytes": 80540215,
+              "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+              "archive_mtime_ns": 1795688411644611700
+            },
+            {
+              "path": "xanim/casualcornerA_left_lookleft",
+              "file": "20.clip",
+              "bytes": 134,
+              "sha256": "b9d92bed7dfe62e2336cebf6c9c511ef622890e6541063203f957617d174d6a6",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornerA_left_lookright",
+              "file": "38.clip",
+              "bytes": 134,
+              "sha256": "0bf55da5966c990b575f4eaf36c857dd828542fe5a216a6c7b51db8f91c584ae",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornerA_right_lookleft",
+              "file": "22.clip",
+              "bytes": 134,
+              "sha256": "d144fa33ba181bfa60d6b13dbe8570a4692377c133d1d44a07dab47467881d2a",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornerA_right_lookright",
+              "file": "40.clip",
+              "bytes": 134,
+              "sha256": "34b0d19f19d1002d5f94b624fbb1ba170cf3d9404442bdbdb87b1152a8259cd4",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornerB_left_lookleft",
+              "file": "21.clip",
+              "bytes": 134,
+              "sha256": "a99632e2cb09d0f317259a042e645bfe3810e3925b4d916d8ec2bd0265a9027a",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornerB_left_lookright",
+              "file": "39.clip",
+              "bytes": 134,
+              "sha256": "f3b4fe047af2491131eb39593e5f56216e89acbdb78e42ddb233516c725c6f4c",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornerB_right_lookleft",
+              "file": "23.clip",
+              "bytes": 134,
+              "sha256": "3d16f847aabecfe22db5704bb1be379728ba08ff4438573d881bddda3b7e5066",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornerB_right_lookright",
+              "file": "41.clip",
+              "bytes": 134,
+              "sha256": "2fd5dec094b45a412c9e26689dd489d28cf21ca568af4654de0582684c31801b",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornercrouchA_left_lookleft",
+              "file": "24.clip",
+              "bytes": 134,
+              "sha256": "b8638d479b30e2d6967c1617795251de15211bb9efbcf419362cf5f5f5cb91cb",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornercrouchA_left_lookright",
+              "file": "42.clip",
+              "bytes": 134,
+              "sha256": "1475f399197b98e02e068164ae389565c4317205c287d9ddc98d3512601acce4",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornercrouchA_right_lookleft",
+              "file": "26.clip",
+              "bytes": 134,
+              "sha256": "6dd372769033a5f92f2b21dde06d363418a2c49f9f8e882f4e169131006453a2",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornercrouchA_right_lookright",
+              "file": "44.clip",
+              "bytes": 134,
+              "sha256": "db59eaa654ee733885de21efc102849ee31ba08fc6cf4f4345acff9026ed2ad5",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornercrouchB_left_lookleft",
+              "file": "25.clip",
+              "bytes": 134,
+              "sha256": "b8638d479b30e2d6967c1617795251de15211bb9efbcf419362cf5f5f5cb91cb",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornercrouchB_left_lookright",
+              "file": "43.clip",
+              "bytes": 134,
+              "sha256": "1475f399197b98e02e068164ae389565c4317205c287d9ddc98d3512601acce4",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornercrouchB_right_lookleft",
+              "file": "27.clip",
+              "bytes": 134,
+              "sha256": "77a935e63b352bb2b668507c37b981a03cbcf93e68b585d976a2e8207641cb14",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/casualcornercrouchB_right_lookright",
+              "file": "45.clip",
+              "bytes": 134,
+              "sha256": "95fae65508a2cf7e98a2711c48b590a2759913cd69f7da18f822023581c43676",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/cornerA_stand_left_lookleft",
+              "file": "19.clip",
+              "bytes": 134,
+              "sha256": "3c4e400d2d4cde78826c9f43cf23ddefa59b8da544b2399108e2393097ed2130",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/cornerA_stand_left_lookright",
+              "file": "37.clip",
+              "bytes": 134,
+              "sha256": "1e695fa20ab803b76b580dcfff80e943a9657f8b6c548845cc7ce2c74b391bde",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/crouch_aim_aim_left_60",
+              "file": "16.clip",
+              "bytes": 92,
+              "sha256": "dbd710c72059fbbf23d2938e836fe03d0102482a4850afd4255983360f0454c7",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/crouch_aim_aim_right_60",
+              "file": "34.clip",
+              "bytes": 92,
+              "sha256": "1636c6a9f38b1f21c194d5b24474f61158490a5e9699a9804095b03e8a8b3d8f",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/crouch_aim_look_left_90",
+              "file": "15.clip",
+              "bytes": 54,
+              "sha256": "05b41b52100c79d49004043dcb8765253889e87e4748b2cddd52a8345693c417",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/crouch_aim_look_right_90",
+              "file": "33.clip",
+              "bytes": 54,
+              "sha256": "5b79b2e03d136cc09360f7bf75998424fbcc47d7e0e495f258d50089a853aecd",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/crouch_alerta_look_left_90",
+              "file": "17.clip",
+              "bytes": 134,
+              "sha256": "38ab4a2f9a024e53fe76374b7f8273ead1d6c9c7aadad75d53fe0eedc3efb3e0",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/crouch_alerta_look_right_90",
+              "file": "35.clip",
+              "bytes": 134,
+              "sha256": "de4db893c747dbcca91c2886d54357d79b9c546ddfdb11d1f159ed1e13727ca9",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/crouch_alertb_look_left_90",
+              "file": "18.clip",
+              "bytes": 134,
+              "sha256": "d79674610e224839fac204842467c13a89d99c79cba3e79336e1326c04c2cd44",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/crouch_alertb_look_right_90",
+              "file": "36.clip",
+              "bytes": 134,
+              "sha256": "b5ef7691edaae5742158799dbdd4d006973d6a81ecd0b4da4dfdc7e7a6a6581a",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/eyes_lookdown_30",
+              "file": "7.clip",
+              "bytes": 176,
+              "sha256": "4339fd26cabe6db5d104da41f95826b872265f23bb2a8eeba06825eab90cb2a3",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/eyes_lookleft_30",
+              "file": "9.clip",
+              "bytes": 176,
+              "sha256": "77a7187bb0e3406483276b7aea1831b1cae60fdd91333e7becda4eb1bd366e2f",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/eyes_lookright_30",
+              "file": "10.clip",
+              "bytes": 176,
+              "sha256": "3995f9d832c65310bd39a786ae5476828a255304fad18843b881f202a77d02a9",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/eyes_lookup_30",
+              "file": "8.clip",
+              "bytes": 176,
+              "sha256": "0cad6ab410c3dbf0fd32bc8b1b7a980a88a8f2b71b1bea03fae1485679c7a557",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/facial_alert01",
+              "file": "2.clip",
+              "bytes": 3918,
+              "sha256": "b2e19d77cf34a67b7a4965e81ff8b3b2991d1dfa24079d00a2a6bb357f2ca9e1",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/facial_alert02",
+              "file": "3.clip",
+              "bytes": 3674,
+              "sha256": "895ab94ee63a26fc64d4d88d2ddaf2b34fa8ededefcb7550d45c2911650773d7",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/facial_neutral",
+              "file": "4.clip",
+              "bytes": 2339,
+              "sha256": "edcf4021c6cd924ecf98d9219f88a4ec08006391b6d836fc2134c0b2ccce2a46",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/Sniper60_lookleft_fullbody",
+              "file": "28.clip",
+              "bytes": 1322,
+              "sha256": "2924e77c160978f0fdc052f841192d8c8a00b0d4b20c22b00b65fb71504790fc",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/Sniper60_lookright_fullbody",
+              "file": "46.clip",
+              "bytes": 1322,
+              "sha256": "0f6581e26efa361f6787767e5da51f88fde6115bddd6d18ba68e9674905e9172",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/stand_aim_aim_left_60",
+              "file": "12.clip",
+              "bytes": 92,
+              "sha256": "0531d1de9d371299bf130ed66828f4493ce761d02926bbdcd0b4fb624396b729",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/stand_aim_aim_right_60",
+              "file": "30.clip",
+              "bytes": 92,
+              "sha256": "7932ab4cfa72a50595522948284bf0d2e2168d563cf57bc54299e3625d5f3be7",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/stand_aim_look_left_90",
+              "file": "11.clip",
+              "bytes": 54,
+              "sha256": "b62f4e9c5541b648c05d02f5fad19dd6ae3b90aebebab80abb5f6bb74d2041ff",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/stand_aim_look_right_90",
+              "file": "29.clip",
+              "bytes": 54,
+              "sha256": "a11feb3e8d59e01f819c0e1809832ecfe695ce1bcff6bbb469f50a6f484a2481",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/stand_alerta_shuffle_forward",
+              "file": "5.clip",
+              "bytes": 3815,
+              "sha256": "72e5e050b8c6455725ef7bde9abf7e5f61d1610cd6f8f719e21e28783a4a450f",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/stand_alertB_look_left_90",
+              "file": "14.clip",
+              "bytes": 1375,
+              "sha256": "bc4f947102dc45be36f70330d97a734002bd5e4b0d90dc566bc0a81caaede2e9",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/stand_alertB_look_right_90",
+              "file": "32.clip",
+              "bytes": 1375,
+              "sha256": "419b2b25db0e633123f22815c28021e5dde0de9bf0f3f808cb9c7dd042b6dfe8",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/stand_alertb_shuffle_forward",
+              "file": "6.clip",
+              "bytes": 4058,
+              "sha256": "20cd3a4e0f81a077b503b6bb9de8403aa238d6a0dd30e4eafa9eaee30a826959",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/stand_alert_look_left_90",
+              "file": "13.clip",
+              "bytes": 134,
+              "sha256": "d14d8dfe4707b737bbc90485597815660efcd450b5763d64147f2af8be7c7ff5",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/stand_alert_look_right_90",
+              "file": "31.clip",
+              "bytes": 134,
+              "sha256": "5a953ba6d57f0d3ea803a981423e966f32728cfea6ef49b5ed7ef94731199ce8",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/Training_facial_Elder_001_goodtoseeyou",
+              "file": "0.clip",
+              "bytes": 11616,
+              "sha256": "f2e5a64db4530f4bc66f1c0ae3b4c5c2c7917d81dd3e0ab948ce8e14625caa76",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            },
+            {
+              "path": "xanim/Training_facial_Elder_002_goodluck",
+              "file": "1.clip",
+              "bytes": 5557,
+              "sha256": "1facf232d9a4318eb4b6b7b10de9299a44e58557436ff1e34a4281d214dd3790",
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            }
+          ],
+          "receipt_sources": [
+            {
+              "path": "docs\\optimization\\native-game-runtime\\evidence\\iteration-0008\\original-resources.json",
+              "sha256": "f6c0126a6f0c926d8e04bb9f25102190ee5881b2e88a859468e5e2ede02c78a4"
+            },
+            {
+              "path": "docs\\optimization\\evidence\\native-actor-runtime\\stage-2b\\paired\\cost\\replay.json",
+              "sha256": "ad188748fc529864847d97c9ad2ff2c3eb6b8e46e5867350f06f43016075017e"
+            },
+            {
+              "path": "docs\\optimization\\evidence\\native-actor-runtime\\stage-2b\\paired\\cost\\active-witness.bin.gz",
+              "sha256": "ab86b0cf839ed5dd057a602e4af25be524d38a84f1111e1e56b4d4350dfb51de"
+            }
+          ],
+          "witness": {
+            "tick": 25000,
+            "slot": 199,
+            "generation": 228,
+            "tag": "TAG_EYE",
+            "bone": 77,
+            "bones": 104
+          },
+          "witness_sha256": "c45e57db047ed23cfa0e763431e4284db0ea2f96d2f22a4efedb8f5e3a3d2b9a",
+          "witness_bytes": 26092,
+          "base_resource_suite": "actor-face-resource",
+          "composite_helper_sha256": "d27ce0b203b286a68f1ea45c96776c41d67d90b38f53c86d12633022131a28fe",
+          "archive_pin": {
+            "path": "docs/optimization/native-game-runtime/evidence/iteration-0009/input-manifest.json",
+            "sha256": "106eb15999f882ff61a40e220d735f76953d67b1adbae1823624cc71ef1a755a"
+          },
+          "clip_name_sources": [
+            {
+              "path": "src/qcommon/cod1_actor_unmounted_tree14_defs.h",
+              "sha256": "e45e248a39466744db492628132271af02716ae5fb3f6185d2556de728d7a2ba"
+            },
+            {
+              "path": "src/qcommon/cod1_actor_face_unmounted14_defs.h",
+              "sha256": "d1353cdedf830f6da224a471c227dbce05ec034dbf332332b61b4188425deea0"
+            }
+          ],
+          "clip_file_order": "five C1AFU face clips, then 42 C1AUT base clips",
+          "model_archive_pins": [
+            {
+              "archive": "pak0.pk3",
+              "archive_bytes": 164229067,
+              "archive_sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20",
+              "archive_mtime_ns": 1795688411633396000
+            }
+          ],
+          "original_resource_count": 56
+        }
+      ],
+      "dependency": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\pose-dependencies.json",
+        "bytes": 32708,
+        "sha256": "79eb6212f59b199990cc978ad663086f9550ec0b8dca661c6ff4b22a4f1dd0c2"
+      },
+      "private_report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\resources-asan\\report.json",
+        "bytes": 94726,
+        "sha256": "a5be9438260e3a04ed11257038119b3a790d91264170fee71fdb340b5f658b59"
+      }
+    },
+    {
+      "suite": "abi",
+      "mode": "plain",
+      "output": "EYE_CACHE_RESULT cases=41 inherited_cases=834 retained_allocations=0",
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain\\actor-eye-query.exe",
+        "bytes": 170496,
+        "sha256": "8e7b44a8363e17f78033a489e35e174c87bf4cfa222dc5d172e6bcc758b05e9b"
+      },
+      "proof": {
+        "fixture": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_query_test.c",
+          "bytes": 20633,
+          "sha256": "417e842154562949a591214021ea152c7d274277a37177e2d1a06a56c5cff70d"
+        },
+        "main_rename": [
+          "int main(int argc, char **argv) {",
+          "int EyeCacheInheritedMain(int argc, char **argv) {"
+        ],
+        "rename_reverse_exact": true,
+        "include_relocations": [
+          [
+            "#include \"actor_float_query_test.c\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/tools/tests/actor_float_query_test.c\""
+          ],
+          [
+            "#include \"../../src/game/g_cod1_actor_face_tags.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/g_cod1_actor_face_tags.h\""
+          ],
+          [
+            "#include \"../../src/game/g_cod1_turret.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/g_cod1_turret.h\""
+          ],
+          [
+            "#include \"../../src/game/g_cod1_node_host.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/g_cod1_node_host.h\""
+          ],
+          [
+            "#include \"../../src/qcommon/cod1_dobj_bone_query.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/qcommon/cod1_dobj_bone_query.h\""
+          ],
+          [
+            "#include \"../../src/qcommon/cod1_actor_tags14.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/qcommon/cod1_actor_tags14.h\""
+          ]
+        ],
+        "classifier_adapter": null,
+        "read_adapter": {
+          "fixture_edits": [],
+          "exact_reverse": true,
+          "reverse_sha256": "417e842154562949a591214021ea152c7d274277a37177e2d1a06a56c5cff70d",
+          "actual_bodies": [],
+          "pose_owner_source": null,
+          "scope": "Authored phase receipt and unselected scripted sampler; real read owner/private Face sampler and matrix. No GAME Session execution."
+        },
+        "primary": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_cache_test.c",
+          "bytes": 2243,
+          "sha256": "a7a89e907ecaf2e3a8084347aab308148dc1cfa36fa65b674c29aeaf01199c72"
+        },
+        "production": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "bytes": 22056,
+          "sha256": "45517d84e5cf565581df8e46f1749cc6ca23456e269fc38b0b318a261cae7a23"
+        }
+      },
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_cache_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain\\pose-dependencies.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain\\actor-eye-query.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+            "/nologo",
+            "/std:c11",
+            "/O2",
+            "/Ob2",
+            "/Oy-",
+            "/MT",
+            "/Gy",
+            "/fp:precise",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/DCOD1_GSC_TEST_WIP=1",
+            "/Isrc/game",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_cache_test.c",
+            "/sourceDependencies",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain\\pose-dependencies.json",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain\\actor-eye-query.exe",
+            "/link",
+            "/OPT:REF",
+            "/STACK:8388608"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain",
+          "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain",
+          "exit_code": 0,
+          "wall_seconds": 1.7346818000078201,
+          "user_cpu_seconds": 2.96875,
+          "kernel_cpu_seconds": 0.3125,
+          "cpu_seconds": 3.28125,
+          "peak_working_set_bytes": 62754816,
+          "peak_pagefile_bytes": 57167872,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain\\actor-eye-query.exe"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain",
+          "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain",
+          "exit_code": 0,
+          "wall_seconds": 0.38985469995532185,
+          "user_cpu_seconds": 0.328125,
+          "kernel_cpu_seconds": 0.046875,
+          "cpu_seconds": 0.375,
+          "peak_working_set_bytes": 10555392,
+          "peak_pagefile_bytes": 5480448,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain\\run.stderr.log"
+        }
+      ],
+      "generated": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain\\actor_eye_functions.inc",
+          "bytes": 7905,
+          "sha256": "c6b1ace7d339803af22733c8eaf6df32f628816865ec2d8727aa6ac388e81347"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain\\actor_eye_goals.inc",
+          "bytes": 2420,
+          "sha256": "83d8e51d75741f2e4cfb38385c1f0a82a6cc9849ae36b443050bf5015b3ca1e2"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain\\actor_eye_layout.inc",
+          "bytes": 5990,
+          "sha256": "8270d599ae6f34bd72f212e71b27f82a5f6cb6f54d6001bf3601866ae8633068"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain\\actor_eye_world.inc",
+          "bytes": 2539,
+          "sha256": "4899bc435e689990ca9e2ee842182d7c225a04f33e96e41153079c4081c7f1ea"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain\\actor_float_core.inc",
+          "bytes": 6325,
+          "sha256": "7959c3aead9963dfabe61f7d20c42d3a746e95cbb29a190a2925d9a9447a783b"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain\\actor_float_layout.inc",
+          "bytes": 9622,
+          "sha256": "83c4a67acabb280c5a25859827cea70273f275f092e09adcd188302c15946389"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain\\actor_float_query.inc",
+          "bytes": 13779,
+          "sha256": "6954548ef532b69f9af84770b57cb1a15d06b3d427c0b9303e4bed0f98e73363"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain\\eye_cache_fixture.inc",
+          "bytes": 21448,
+          "sha256": "df202c97a9f2cadac68ef77eb119acb0f29b6b8740f8c3c5d1c16bdd629720ca"
+        }
+      ],
+      "resource_inputs": [],
+      "dependency": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain\\pose-dependencies.json",
+        "bytes": 19944,
+        "sha256": "27d95bc76c5161d753eedebb87373fc27c304381924bbc581b061f054832e143"
+      },
+      "private_report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-plain\\report.json",
+        "bytes": 30358,
+        "sha256": "bd598a6ceb013ab422b974f2a4d9dacf7ab4dcb75239b8688117e5bfd14a8544"
+      }
+    },
+    {
+      "suite": "abi",
+      "mode": "asan",
+      "output": "EYE_CACHE_RESULT cases=41 inherited_cases=834 retained_allocations=0",
+      "binary": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan\\actor-eye-query.exe",
+        "bytes": 359424,
+        "sha256": "4e73dba44186d32d33a9f47c552833edda539f246ab94202ad1bce1b721c59b6"
+      },
+      "proof": {
+        "fixture": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_query_test.c",
+          "bytes": 20633,
+          "sha256": "417e842154562949a591214021ea152c7d274277a37177e2d1a06a56c5cff70d"
+        },
+        "main_rename": [
+          "int main(int argc, char **argv) {",
+          "int EyeCacheInheritedMain(int argc, char **argv) {"
+        ],
+        "rename_reverse_exact": true,
+        "include_relocations": [
+          [
+            "#include \"actor_float_query_test.c\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/tools/tests/actor_float_query_test.c\""
+          ],
+          [
+            "#include \"../../src/game/g_cod1_actor_face_tags.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/g_cod1_actor_face_tags.h\""
+          ],
+          [
+            "#include \"../../src/game/g_cod1_turret.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/g_cod1_turret.h\""
+          ],
+          [
+            "#include \"../../src/game/g_cod1_node_host.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/game/g_cod1_node_host.h\""
+          ],
+          [
+            "#include \"../../src/qcommon/cod1_dobj_bone_query.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/qcommon/cod1_dobj_bone_query.h\""
+          ],
+          [
+            "#include \"../../src/qcommon/cod1_actor_tags14.h\"",
+            "#include \"C:/Users/Administrator/Documents/Codex/CODPORT-SP-native-game-runtime/src/qcommon/cod1_actor_tags14.h\""
+          ]
+        ],
+        "classifier_adapter": null,
+        "read_adapter": {
+          "fixture_edits": [],
+          "exact_reverse": true,
+          "reverse_sha256": "417e842154562949a591214021ea152c7d274277a37177e2d1a06a56c5cff70d",
+          "actual_bodies": [],
+          "pose_owner_source": null,
+          "scope": "Authored phase receipt and unselected scripted sampler; real read owner/private Face sampler and matrix. No GAME Session execution."
+        },
+        "primary": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_cache_test.c",
+          "bytes": 2243,
+          "sha256": "a7a89e907ecaf2e3a8084347aab308148dc1cfa36fa65b674c29aeaf01199c72"
+        },
+        "production": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+          "bytes": 22056,
+          "sha256": "45517d84e5cf565581df8e46f1749cc6ca23456e269fc38b0b318a261cae7a23"
+        }
+      },
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+        "/fsanitize=address",
+        "/Zi",
+        "/nologo",
+        "/std:c11",
+        "/Od",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/Gy",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/Isrc/game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_cache_test.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan\\pose-dependencies.json",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan\\actor-eye-query.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.EXE",
+            "/fsanitize=address",
+            "/Zi",
+            "/nologo",
+            "/std:c11",
+            "/Od",
+            "/Ob2",
+            "/Oy-",
+            "/MT",
+            "/Gy",
+            "/fp:precise",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/DCOD1_GSC_TEST_WIP=1",
+            "/Isrc/game",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\actor_eye_cache_test.c",
+            "/sourceDependencies",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan\\pose-dependencies.json",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan\\actor-eye-query.exe",
+            "/link",
+            "/OPT:REF",
+            "/STACK:8388608"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan",
+          "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan",
+          "exit_code": 0,
+          "wall_seconds": 1.942193099996075,
+          "user_cpu_seconds": 0.578125,
+          "kernel_cpu_seconds": 0.296875,
+          "cpu_seconds": 0.875,
+          "peak_working_set_bytes": 30523392,
+          "peak_pagefile_bytes": 25759744,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan\\actor-eye-query.exe"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan",
+          "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan",
+          "exit_code": 0,
+          "wall_seconds": 0.7779689999297261,
+          "user_cpu_seconds": 0.515625,
+          "kernel_cpu_seconds": 0.09375,
+          "cpu_seconds": 0.609375,
+          "peak_working_set_bytes": 49721344,
+          "peak_pagefile_bytes": 324653056,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan\\run.stderr.log"
+        }
+      ],
+      "generated": [
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan\\actor_eye_functions.inc",
+          "bytes": 7905,
+          "sha256": "c6b1ace7d339803af22733c8eaf6df32f628816865ec2d8727aa6ac388e81347"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan\\actor_eye_goals.inc",
+          "bytes": 2420,
+          "sha256": "83d8e51d75741f2e4cfb38385c1f0a82a6cc9849ae36b443050bf5015b3ca1e2"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan\\actor_eye_layout.inc",
+          "bytes": 5990,
+          "sha256": "8270d599ae6f34bd72f212e71b27f82a5f6cb6f54d6001bf3601866ae8633068"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan\\actor_eye_world.inc",
+          "bytes": 2539,
+          "sha256": "4899bc435e689990ca9e2ee842182d7c225a04f33e96e41153079c4081c7f1ea"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan\\actor_float_core.inc",
+          "bytes": 6325,
+          "sha256": "7959c3aead9963dfabe61f7d20c42d3a746e95cbb29a190a2925d9a9447a783b"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan\\actor_float_layout.inc",
+          "bytes": 9622,
+          "sha256": "83c4a67acabb280c5a25859827cea70273f275f092e09adcd188302c15946389"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan\\actor_float_query.inc",
+          "bytes": 13779,
+          "sha256": "6954548ef532b69f9af84770b57cb1a15d06b3d427c0b9303e4bed0f98e73363"
+        },
+        {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan\\eye_cache_fixture.inc",
+          "bytes": 21448,
+          "sha256": "df202c97a9f2cadac68ef77eb119acb0f29b6b8740f8c3c5d1c16bdd629720ca"
+        }
+      ],
+      "resource_inputs": [],
+      "dependency": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan\\pose-dependencies.json",
+        "bytes": 19936,
+        "sha256": "4b21f370e02aa94422445789c02eaad22cc2b134eebd4aed28c6f429f895fd89"
+      },
+      "private_report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\abi-asan\\report.json",
+        "bytes": 30414,
+        "sha256": "fca392ae73c0e9d13185b2a521d7249f7696136238dd96932bd52c7e23dd604a"
+      }
+    }
+  ],
+  "GAME_build": {
+    "command": [
+      "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+      "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0092\\build_game.py",
+      "--output",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\game-final\\windows-x86"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\supervisor",
+    "exit_code": 0,
+    "timed_out": false,
+    "timeout_seconds": 600,
+    "owned_child_reaped": true,
+    "wall_seconds": 61.99338999995962,
+    "user_cpu_seconds": 0.375,
+    "kernel_cpu_seconds": 2.59375,
+    "cpu_seconds": 2.96875,
+    "peak_working_set_bytes": 22024192,
+    "peak_pagefile_bytes": 12480512,
+    "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\supervisor\\game-final.stdout.log",
+    "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\supervisor\\game-final.stderr.log"
+  },
+  "modules": {
+    "WolfSP.exe": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0088\\modules-final\\windows-x86\\bin\\WolfSP.exe",
+      "bytes": 1985536,
+      "sha256": "80a15bc115faa0b9e284b4847a4fbea912ac686db2cdd728e0ace2141d2e42de"
+    },
+    "qagamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\game-final\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4053504,
+      "sha256": "d1395461d7306436dc1a71cb305f989639b67abb2621b758a947b2299aea81fc"
+    },
+    "cgamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0088\\modules-final\\windows-x86\\bin\\cgamex86.dll",
+      "bytes": 1221632,
+      "sha256": "beb09304de37b96e02427c13f76180b4efb4c66286ff4363cd40bf5d03bf0343"
+    },
+    "uix86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0088\\modules-final\\windows-x86\\bin\\uix86.dll",
+      "bytes": 318976,
+      "sha256": "dc7f5840ef409677c68e8e03ef8b216a01ae97db5fc6bd1650856beb575608e4"
+    }
+  },
+  "dependencies": [
+    {
+      "record": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\game-final\\windows-x86\\obj\\game\\dependencies\\g_cod1_entity_host.c.json",
+        "bytes": 110350,
+        "sha256": "3bb6149fbc6fac870dec063a0f1eafaa39bd871118454b2f17b14e1f5077e75c"
+      },
+      "Source": "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\game-final\\windows-x86\\obj\\inputs\\src\\game\\gsc_host\\g_cod1_entity_host.c",
+      "changed_inputs": [
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\game-final\\windows-x86\\obj\\inputs\\src\\game\\g_cod1_actor_read_phase.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\game-final\\windows-x86\\obj\\inputs\\src\\game\\gsc_host\\g_cod1_actor_face_host.inc",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\game-final\\windows-x86\\obj\\inputs\\src\\game\\gsc_host\\g_cod1_actor_face_tags.inc",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\game-final\\windows-x86\\obj\\inputs\\src\\game\\gsc_host\\g_cod1_actor_generic_host.inc",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\game-final\\windows-x86\\obj\\inputs\\src\\game\\gsc_host\\g_cod1_actor_look_host.inc",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\game-final\\windows-x86\\obj\\inputs\\src\\game\\gsc_host\\g_cod1_actor_pose_read.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\game-final\\windows-x86\\obj\\inputs\\src\\game\\gsc_host\\g_cod1_actor_pose_read.inc",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\game-final\\windows-x86\\obj\\inputs\\src\\game\\gsc_host\\g_cod1_actor_scripted_frame.inc",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\game-final\\windows-x86\\obj\\inputs\\src\\game\\gsc_host\\g_cod1_turret_host.inc"
+      ]
+    },
+    {
+      "record": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\game-final\\windows-x86\\obj\\game\\dependencies\\g_cod1_gsc_test.c.json",
+        "bytes": 78471,
+        "sha256": "94635d5103c60b44bc2919019277fcf6235a9b45bcb20277bf3d01add612aee1"
+      },
+      "Source": "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\game-final\\windows-x86\\obj\\inputs\\src\\game\\gsc_host\\g_cod1_gsc_test.c",
+      "changed_inputs": [
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\game-final\\windows-x86\\obj\\inputs\\src\\game\\g_cod1_actor_read_phase.h",
+        "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0096\\game-final\\windows-x86\\obj\\inputs\\src\\game\\gsc_host\\g_cod1_native_thread_frame.inc"
+      ]
+    }
+  ],
+  "snapshots_verified": 10,
+  "unchanged_module_reuse": [
+    {
+      "target": "wolf",
+      "records": 62,
+      "changed_inputs_read": false
+    },
+    {
+      "target": "cgame",
+      "records": 33,
+      "changed_inputs_read": false
+    },
+    {
+      "target": "ui",
+      "records": 10,
+      "changed_inputs_read": false
+    }
+  ],
+  "exports": [
+    "dllEntry",
+    "vmMain"
+  ],
+  "warning_codes": [
+    "C4005",
+    "C4090",
+    "C4101",
+    "C4102",
+    "C4244",
+    "C4405",
+    "C5287"
+  ],
+  "whole_GAME_ASan": false,
+  "performance_claim": false,
+  "full_training": false,
+  "game": "PENDING same-iteration addressed startup after source publication",
+  "boundary": "Actual GAME phase validator uses authored Session snapshot/view leaves in27cases; real owner/head sampling with original resources uses authored phase receipt and unselected refusing scripted numeric leaf in26cases.875cold/cache regression per mode. Real scripted/native Session composition needs addressed trial."
+}

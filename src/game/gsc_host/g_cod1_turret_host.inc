@@ -133,6 +133,7 @@ static int TurretPrepare(C1TRecord *r,int now) {
 #include "g_cod1_actor_face_host.inc"
 #include "g_cod1_actor_scripted_resources.inc"
 #include "g_cod1_actor_face_frame.inc"
+#include "g_cod1_actor_pose_read.inc"
 #include "g_cod1_actor_face_tags.inc"
 #include "g_cod1_actor_current_root.inc"
 #include "g_cod1_actor_locomotion_resources.inc"

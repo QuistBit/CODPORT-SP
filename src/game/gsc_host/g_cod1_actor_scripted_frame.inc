@@ -107,8 +107,8 @@ static int ActorScriptedInvoke(void*unused,const GscActorAnimationRequest*input,
  return accepted;
 }
 const GscActorAnimationHost*G_Cod1ActorScriptedAnimationHost(void){static const GscActorAnimationHost h={NULL,ActorGenericValidate,ActorScriptedInvoke};return &h;}
-int G_Cod1ActorScriptedSampleFull(const GscEntityRef*input,int now,float output[98],float phases[2][21],
- float facial[2][25],int(*current)(void*),void*ctx){
+static int ActorScriptedSampleFullRead(const GscEntityRef*input,int now,float output[98],float phases[2][21],
+ float facial[2][25],int(*current)(void*),void*ctx,const C1ActorPoseRead*read){
  C1FaceFrameCall*c=NULL;float weights[98]={0},times[2][21]={{0}},face[2][25]={{0}};c1ast14Node_t checked[C1ASB14_NODES];unsigned i;int ok=0;
  if(!input||!output||!phases||!current||!ActorGoalBuffers(input,sizeof(*input),output,sizeof(weights),NULL,0)||!ActorGoalBuffers(input,sizeof(*input),phases,sizeof(times),NULL,0)||ActorOverlap(output,sizeof(weights),phases,sizeof(times))||ActorGenericPrivate(output,sizeof(weights))||ActorGenericPrivate(phases,sizeof(times)))return 0;
  if(facial && (!ActorGoalBuffers(input,sizeof(*input),facial,sizeof(face),NULL,0) ||
@@ -116,7 +116,7 @@ int G_Cod1ActorScriptedSampleFull(const GscEntityRef*input,int now,float output[
     ActorGenericPrivate(facial,sizeof(face))))return 0;
  /* The read lease covers sampling. Validate again before publishing the outputs. */
  c=ActorFaceFrameRead(input,now,current,ctx);if(!c)return 0;
- if(!c->frame.scripted||c->saved.tick!=now||!ActorScriptedReady(c->epoch))goto done;
+ if(!c->frame.scripted||!ActorPoseReadAllowed(c->tree,now,read)||!ActorScriptedReady(c->epoch))goto done;
  for(i=0;i<C1ASB14_NODES;i++){
   const c1afu14Definition_t*d=C1ASB14_Definition(i);unsigned source=d->ordinal;const char*name;
   if(source>=C1GA_COUNT||(i&&cod1GenericDefinitions[source].parent!=C1ASB14_Definition((unsigned)d->parent)->ordinal))goto done;
@@ -149,9 +149,12 @@ int G_Cod1ActorScriptedSampleFull(const GscEntityRef*input,int now,float output[
        times[d->phase/21][d->phase%21]=c->tree->nodes[source].phase;
   }
  }
- if(!C1ASB14_NodesFull(weights,times,face,checked)||!ActorFaceFrameReadCurrent(c))goto done;
+ if(!C1ASB14_NodesFull(weights,times,face,checked)||!ActorFaceFrameReadCurrent(c)||!ActorPoseReadAllowed(c->tree,now,read))goto done;
  memcpy(output,weights,sizeof(weights));memcpy(phases,times,sizeof(times));if(facial)memcpy(facial,face,sizeof(face));ok=1;
  done:ActorFaceFrameLeave(c);return ok;
+}
+int G_Cod1ActorScriptedSampleFull(const GscEntityRef*input,int now,float output[98],float phases[2][21],float facial[2][25],int(*current)(void*),void*ctx){
+ return ActorScriptedSampleFullRead(input,now,output,phases,facial,current,ctx,NULL);
 }
 int G_Cod1ActorScriptedSample(const GscEntityRef*owner,int now,float weights[98],float phases[2][21],int(*current)(void*),void*ctx){
  return G_Cod1ActorScriptedSampleFull(owner,now,weights,phases,NULL,current,ctx);

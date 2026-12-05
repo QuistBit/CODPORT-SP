@@ -60,7 +60,7 @@ int G_Cod1ActorFaceResourcesLoad(void){C1FaceResources stage,*r=&cod1FaceResourc
  done:for(i=0;i<5;i++){C1AR14_Free(stage.root[i]);C1AB14_Free(stage.body[i]);}r->stage=NULL;r->stageBytes=0;if(r->busy==epoch)r->busy=0;return ok;
 }
 
-int G_Cod1ActorFaceUnmountedSample(const GscEntityRef *input,int now,float output[98],float phases[2][21],int (*current)(void*),void *ctx){
+static int ActorFaceUnmountedSampleRead(const GscEntityRef *input,int now,float output[98],float phases[2][21],int (*current)(void*),void *ctx,const C1ActorPoseRead*read){
  GscEntityRef owner;cod1ActorLease_t lease,after;C1GARecord saved;
  cod1ActorRecord_t *actorCopy=NULL;gentity_t *entityCopy=NULL;
  float values[98]={0},times[2][21]={{0}};c1ast14Node_t checked[C1AFU14_NODES];uint64_t epoch,identity;unsigned i,j;int ok=0;
@@ -69,7 +69,7 @@ int G_Cod1ActorFaceUnmountedSample(const GscEntityRef *input,int now,float outpu
     ActorOverlap(output,sizeof(values),phases,sizeof(times))||ActorGenericPrivate(input,sizeof(*input))||ActorGenericPrivate(output,sizeof(values))||ActorGenericPrivate(phases,sizeof(times)))return 0;
  owner=*input;epoch=cod1EntityEpoch;cod1GenericOperation.busy=1;cod1GenericOperation.cancelled=0;
  if(!ActorGoalLease(&owner,&lease)||G_Cod1ActorGenericPresent(&owner)!=1||cod1Actors[lease.actorIndex].turretMount.mounted||!ActorFaceReady(epoch))goto done;
- saved=cod1GenericActors[lease.actorIndex];if(saved.tick!=now||!saved.notify)goto done;
+ saved=cod1GenericActors[lease.actorIndex];if(!saved.notify||!ActorPoseReadAllowed(cod1GenericActors+lease.actorIndex,now,read))goto done;
  identity=saved.notify->ownerIdentity;
  actorCopy=malloc(sizeof(*actorCopy));entityCopy=malloc(sizeof(*entityCopy));if(!actorCopy||!entityCopy)goto done;
  memcpy(actorCopy,cod1Actors+lease.actorIndex,sizeof(*actorCopy));memcpy(entityCopy,g_entities+owner.slot,sizeof(*entityCopy));
@@ -89,9 +89,12 @@ int G_Cod1ActorFaceUnmountedSample(const GscEntityRef *input,int now,float outpu
  if(current(ctx)!=1||now!=level.time||epoch!=cod1EntityEpoch||cod1GenericOperation.cancelled||memcmp(input,&owner,sizeof(owner))||
     !ActorGenericReadOwnerCurrent(cod1GenericActors+lease.actorIndex,&saved,identity)||!ActorGoalLease(&owner,&after)||memcmp(&lease,&after,sizeof(lease))||
     memcmp(actorCopy,cod1Actors+lease.actorIndex,sizeof(*actorCopy))||memcmp(entityCopy,g_entities+owner.slot,sizeof(*entityCopy))||
-    !ActorFaceReady(epoch))goto done;
+    !ActorFaceReady(epoch)||!ActorPoseReadAllowed(cod1GenericActors+lease.actorIndex,now,read))goto done;
  memcpy(output,values,sizeof(values));memcpy(phases,times,sizeof(times));ok=1;
 done:free(actorCopy);free(entityCopy);cod1GenericOperation.stage=NULL;cod1GenericOperation.bytes=0;cod1GenericOperation.notifyStage=NULL;cod1GenericOperation.notifyBytes=0;cod1GenericOperation.nameStage=NULL;cod1GenericOperation.nameBytes=0;cod1GenericOperation.busy=0;return ok;
+}
+int G_Cod1ActorFaceUnmountedSample(const GscEntityRef*input,int now,float output[98],float phases[2][21],int(*current)(void*),void*ctx){
+ return ActorFaceUnmountedSampleRead(input,now,output,phases,current,ctx,NULL);
 }
 
 int G_Cod1ActorFaceUnmountedPublish(const GscEntityRef*input,int now,int(*current)(void*),void*ctx){
