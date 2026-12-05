@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 75,
+  "last_completed_development_iteration": 76,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 11,
+    "completed_iterations_since_anchor": 12,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "E0071 unchanged GUI input before map; do not retry without fix/new evidence",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 75
+      "last_checked_iteration": 76
     }
   },
   "last_full_training_attempt": {
@@ -84,11 +84,30 @@
       "GAME_sha256": "ecfc570fdd911bf015b5e1cc3aa6edc7e637a42b9bbc06edf157073b7652d162",
       "native_VM_host_authority": false,
       "performance_claim": false
+    },
+    {
+      "id": "E0078-native-shot-scope",
+      "iteration": 76,
+      "source_parent": "d2f66a06af79fc2f5207ad3ce1d6455af4326eb1",
+      "production_src_tree": "502c03e5288aa767181f8ac542e7b5e78df501e5",
+      "status": "COMPONENT_ACCEPTED_PENDING_GAME",
+      "production_changed": true,
+      "integration_change_added": true,
+      "shared_client_ABI_changed": false,
+      "mechanism": "Selected actual R234 G_Damage ticket -> private VM/Session/GAME services with actual own-endon lifetime",
+      "evidence": "evidence/iteration-0076/README.md",
+      "accepted_native_runs": 10,
+      "VM_Session_cases": 112,
+      "legacy_boundary_cases": 16,
+      "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
+      "GAME_sha256": "b89a002b8f0f96a1092a6c9190884e3a2d3527bfd2952a40ad94186e359ba34d",
+      "genuine_GAME_hit_authority": false,
+      "performance_claim": false
     }
   ],
   "architecture_work_state": {
     "head_before_policy_update": "a8e2d1c21939e59c5fa1afaaf11f677f114bee0d",
-    "production_src_tree": "54d5d0b447746e27f10a052ef4de7c02476625c8",
+    "production_src_tree": "502c03e5288aa767181f8ac542e7b5e78df501e5",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
     "integration_batch_changes": [
       {
@@ -142,6 +161,25 @@
         "GAME_sha256": "ecfc570fdd911bf015b5e1cc3aa6edc7e637a42b9bbc06edf157073b7652d162",
         "native_VM_host_authority": false,
         "performance_claim": false
+      },
+      {
+        "id": "E0078-native-shot-scope",
+        "iteration": 76,
+        "source_parent": "d2f66a06af79fc2f5207ad3ce1d6455af4326eb1",
+        "production_src_tree": "502c03e5288aa767181f8ac542e7b5e78df501e5",
+        "status": "COMPONENT_ACCEPTED_PENDING_GAME",
+        "production_changed": true,
+        "integration_change_added": true,
+        "shared_client_ABI_changed": false,
+        "mechanism": "Selected actual R234 G_Damage ticket -> private VM/Session/GAME services with actual own-endon lifetime",
+        "evidence": "evidence/iteration-0076/README.md",
+        "accepted_native_runs": 10,
+        "VM_Session_cases": 112,
+        "legacy_boundary_cases": 16,
+        "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
+        "GAME_sha256": "b89a002b8f0f96a1092a6c9190884e3a2d3527bfd2952a40ad94186e359ba34d",
+        "genuine_GAME_hit_authority": false,
+        "performance_claim": false
       }
     ],
     "last_research_result": {
@@ -160,19 +198,23 @@
       "GAME_or_gameplay_or_performance_claim": false
     },
     "last_component_result": {
-      "id": "E0077-native-event-boundary",
-      "iteration": 75,
-      "experiment": "E0077",
-      "source_parent": "1047a02da557ab20157a94fc2ff7063653e42a5c",
-      "production_src_tree": "54d5d0b447746e27f10a052ef4de7c02476625c8",
-      "status": "BOUNDED_DIAGNOSTIC_AND_INTERFACE_CONTRACT_ACCEPTED",
-      "production_changed": false,
-      "integration_change_added": false,
-      "evidence": "evidence/iteration-0075/README.md",
-      "native_processes": 2,
-      "cases": 16,
-      "native_combat_services_implemented": false,
-      "GAME_or_gameplay_or_performance_claim": false
+      "id": "E0078-native-shot-scope",
+      "iteration": 76,
+      "source_parent": "d2f66a06af79fc2f5207ad3ce1d6455af4326eb1",
+      "production_src_tree": "502c03e5288aa767181f8ac542e7b5e78df501e5",
+      "status": "COMPONENT_ACCEPTED_PENDING_GAME",
+      "production_changed": true,
+      "integration_change_added": true,
+      "shared_client_ABI_changed": false,
+      "mechanism": "Selected actual R234 G_Damage ticket -> private VM/Session/GAME services with actual own-endon lifetime",
+      "evidence": "evidence/iteration-0076/README.md",
+      "accepted_native_runs": 10,
+      "VM_Session_cases": 112,
+      "legacy_boundary_cases": 16,
+      "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
+      "GAME_sha256": "b89a002b8f0f96a1092a6c9190884e3a2d3527bfd2952a40ad94186e359ba34d",
+      "genuine_GAME_hit_authority": false,
+      "performance_claim": false
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -250,6 +292,19 @@
       "candidate_GAME_sha256": "ecfc570fdd911bf015b5e1cc3aa6edc7e637a42b9bbc06edf157073b7652d162",
       "blocks_independent_P1_to_P9": false,
       "evidence": "evidence/iteration-0074/README.md"
+    },
+    {
+      "id": "E0078-native-shot-scope",
+      "status": "TESTING",
+      "scope": [
+        "Actual existing selected single-hit nonactor/player shot: committed damage/death and caller endon/native tail",
+        "Unrelated/nested real damage remains refused; exactly one shot event",
+        "Accumulated full Training -> us_intro after concrete E0071 input fix"
+      ],
+      "production_src_tree": "502c03e5288aa767181f8ac542e7b5e78df501e5",
+      "candidate_GAME_sha256": "b89a002b8f0f96a1092a6c9190884e3a2d3527bfd2952a40ad94186e359ba34d",
+      "blocks_independent_P1_to_P9": false,
+      "evidence": "evidence/iteration-0076/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -263,17 +318,17 @@
   ],
   "next_architecture_task": {
     "id": "NCR-100 / NGR-0117B4C2",
-    "mechanism": "Production private native-shot services with R204-style operation lifetime",
-    "next_step": "Implement the concrete E0077 contract across VM/Session/GAME together with existing R234 single-victim G_Damage hooks and exact ticket binding. Copy map/operation identity, preserve current Task container/serial after own endon cancellation, independently validate victim/attacker allocations, use real payload scheduler without Session/scheduler reentry. Keep logical/physical clock transport, late refusal and unrelated busy guards. No unused API or unproved after-advance replacement.",
-    "resume_evidence": "evidence/iteration-0075/NATIVE_EVENT_SCOPE.md",
+    "mechanism": "Map-owned reserved world-source at real bullet/trigger consumer boundary",
+    "next_step": "B4C2: отделить map-owned reserved world source от allocated entity refs на настоящей bullet/trigger границе, используя уже сохранённые E0074–75 доказательства. Реализовать вместе с конкретным потребителем; не создавать неиспользуемый API/фиктивную allocation и не повторять общий audit. До full magicbullet сохранять отдельными timer/filter/two-arg trigger/save/penetration gaps.",
+    "resume_evidence": "evidence/iteration-0074/README.md; evidence/iteration-0073/README.md; evidence/iteration-0076/README.md",
     "do_not_repeat": [
-      "E0077 source scope/producer discovery and passed diagnostics without changed dependency",
-      "E0074-75 closed original ranges/census/scheduler",
-      "E0076 passed queue/module checks without changed dependency",
-      "Unchanged E0048/GetFloat refusal audit",
-      "Unchanged E0071 GUI blocker"
+      "E0077 source/producer audit",
+      "E0078 passed component/build without changed dependency",
+      "E0074–75 closed original ranges/census",
+      "Unchanged E0048/GetFloat preflight",
+      "Unchanged E0071 menu blocker"
     ],
-    "verification": "Real VM control/stack and certified caller: damage/death, own endon plus surviving waiter, victim/attacker reuse, map retirement, nested/unrelated producer, mutated services, committed effect with late refusal. Build affected consumers; game only for uncovered real hit/event behavior.",
-    "preserved_blockers": "E0048/GetFloat/postlink and E0071 GUI unchanged; this production protocol is an available internal reconstruction, not blocked by absent producer."
+    "verification": "Small production-consumer component for exact world/allocated-source identity, map retirement, no manufactured generation and event payload semantics; build changed consumers. Address game only uncovered boundary.",
+    "preserved_blockers": "E0048/GetFloat/postlink and E0071 GUI remain unchanged; full Training overdue, no fake pass/cadence reset"
   }
 }

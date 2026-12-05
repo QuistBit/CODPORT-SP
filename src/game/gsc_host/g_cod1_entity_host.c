@@ -8,6 +8,7 @@
 #include "../g_local.h"
 #include "../g_cod1_entity_host.h"
 #include "../g_cod1_gsc_test.h"
+#include "../g_cod1_native_turret_events.h"
 #include "../g_cod1_vehicle.h"
 #include "../g_cod1_turret_factory.h"
 #include "../g_cod1_player_lifetime.h"

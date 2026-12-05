@@ -49,6 +49,7 @@
 #include "../g_cod1_gsc_test.h"
 #if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
 #include "../g_cod1_gsc_combat.h"
+#include "../g_cod1_native_turret_events.h"
 #if defined(Q3_VM)
 #error R76 requires a native game DLL, not a QVM
 #endif
@@ -294,6 +295,7 @@ static int GscTestModuleReadCurrent( void ) {
 #include "g_cod1_console_host.inc"
 #include "g_cod1_hud_host.inc"
 #include "g_cod1_mission_host.inc"
+#include "g_cod1_native_turret_events.inc"
 #include "g_cod1_blast_events.inc"
 #include "g_cod1_blast_host.inc"
 #include "g_cod1_quake_host.inc"
@@ -2502,6 +2504,7 @@ void G_Cod1GscTestCombatCapture( struct gentity_s *owner,
     GscCombatEventTicket snapshot;
     GscEntityRef actor;
     if (!ticket) return;
+    GscNativeTurretCapture(owner,attacker,ticket);
     memset(ticket, 0, sizeof(*ticket));
     /* The older constructors, absent and completed sessions need no new
      * captures or trap calls. Native combat continues through its old path. */
@@ -2540,6 +2543,8 @@ static int GscTestCombatEvent( const GscCombatEventTicket *ticket,
     if (!G_Cod1GscTestCombatCurrent(&snapshot)) return 0;
     if ((damage && !take) || !gscTestSession || gscTestCompleted ||
         (gscTestEntityMode != 16 && gscTestEntityMode != 17 && gscTestEntityMode != 18 && gscTestEntityMode != 19 && gscTestEntityMode != 20 && gscTestEntityMode != 21 && gscTestEntityMode!=22 && gscTestEntityMode!=23 && gscTestEntityMode!=24 && gscTestEntityMode!=25 && (gscTestEntityMode!=26 && gscTestEntityMode!=27 && (gscTestEntityMode!=28 && (gscTestEntityMode!=29 && (gscTestEntityMode!=30 && (gscTestEntityMode!=31 && (gscTestEntityMode!=32 && (gscTestEntityMode!=33 && (gscTestEntityMode!=34 && (gscTestEntityMode!=35 && (gscTestEntityMode!=36 && (gscTestEntityMode!=37 && (gscTestEntityMode!=38 && (gscTestEntityMode!=39 && (gscTestEntityMode!=40&&(gscTestEntityMode!=41&&(gscTestEntityMode!=42&&gscTestEntityMode!=43)))))))))))))))) && (gscTestEntityMode < 12 || gscTestEntityMode > 13)))
+        return G_Cod1GscTestCombatCurrent(&snapshot);
+    if(gscTestBusy&&GscNativeTurretCombat(ticket,&snapshot,take,damage)!=0)
         return G_Cod1GscTestCombatCurrent(&snapshot);
     memset(values, 0, sizeof(values));
     if (damage) {

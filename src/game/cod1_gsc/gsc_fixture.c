@@ -1,4 +1,5 @@
 #include "gsc_fixture.h"
+#include "gsc_native_turret_events.h"
 #include "gsc_declaration_namespace.h"
 #include "gsc_float32_randomfloat.h"
 #include "gsc_native_imports.h"
@@ -325,7 +326,7 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; uint
                     GscPlayerNativeHost player_natives;int player_natives_enabled;
                     GscYawMotionHost yaw_motion;int yaw_motion_enabled;
                     GscActorGoalHost actor_goal;int actor_goal_enabled;
-                    GscTurretHost turrets;int turrets_enabled;GscTurretAnimationHost turret_animations;int turret_animations_enabled;GscActorAnimationHost actor_animations;int actor_animations_enabled,map_actor_animations_enabled;int flagged_all_restart_enabled,flagged_all_enabled;GscActorLookHost actor_look;int actor_look_enabled,map_actor_look_enabled;int random_range_enabled;
+                    GscTurretHost turrets;int turrets_enabled,native_turret_events_enabled;GscTurretAnimationHost turret_animations;int turret_animations_enabled;GscActorAnimationHost actor_animations;int actor_animations_enabled,map_actor_animations_enabled;int flagged_all_restart_enabled,flagged_all_enabled;GscActorLookHost actor_look;int actor_look_enabled,map_actor_look_enabled;int random_range_enabled;
                     GscEntityDeleteHost entity_delete;int entity_operations_enabled;
                     GscEntityOriginMethodHost origin_method;int origin_method_enabled,origin_method_busy;
     GscEntityLinkHost entity_links;int entity_links_enabled;
@@ -462,10 +463,11 @@ static int actor_animation_binding(GscRuntime *,const Value *,int,GscAnimationLe
  * VM memory into legal host output/error storage. Allocator reentry poisons. */
 static void stack_owners_track(GscRuntime*,const void*,size_t);
 static int stack_frame_owners_private(const GscRuntime*,const void*,size_t);
+static int native_turret_storage_overlap(const GscRuntime*,const void*,size_t);
 static GSC_STATE_INLINE int runtime_private_overlap(const GscRuntime*r,const void*p,size_t bytes){
  if(!r||!bytes)return 0;
  if(r->state_arena_busy){rfail((GscRuntime*)r,0,"state arena allocator reentered");return 1;}
- return Cod1ModelStringOverlap(p,bytes,r,sizeof(*r))||
+ return native_turret_storage_overlap(r,p,bytes)||Cod1ModelStringOverlap(p,bytes,r,sizeof(*r))||
   (r->r54_dirty_scope&&Cod1ModelStringOverlap(p,bytes,r->r54_dirty_scope,r->r54_dirty_scope_bytes))||
   (r->r55_breakdown_scope&&Cod1ModelStringOverlap(p,bytes,r->r55_breakdown_scope,sizeof(*r->r55_breakdown_scope)))||
   (r->extra_tasks && Cod1ModelStringOverlap(p,bytes,r->extra_tasks,(size_t)r->extra_capacity*sizeof(*r->extra_tasks)))||

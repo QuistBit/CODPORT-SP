@@ -1,4 +1,5 @@
 #include "gsc_session.h"
+#include "gsc_native_turret_events.h"
 #include "gsc_actor_presence.h"
 #include "gsc_declaration_namespace.h"
 #include "gsc_float32_randomfloat.h"
@@ -109,7 +110,7 @@ struct GscSession { int actor_graph_query,actor_graph_check_busy;GscEntityRef ac
  GscMapExecutionCertificate root_map;int root_map_enabled,map_source_float_enabled,map_moveto_enabled,map_actor_program_enabled;
     GscWeaponClassnameHost weapon_classname;int weapon_classname_enabled,weapon_classname_busy;
     GscWeaponModelHost weapon_model;int weapon_model_enabled,map_weapon_model_enabled;
-    GscTurretHost turrets;int turrets_enabled;
+    GscTurretHost turrets;int turrets_enabled,native_turret_events_enabled;
     GscSessionActorProgramPlan actor_program;GscEntityAccessHost actor_program_base_access;
     GscSessionScriptRootsPlan script_roots;
     int script_roots_enabled,script_roots_busy,script_roots_ready;
@@ -2350,6 +2351,7 @@ int gsc_session_prepare_runtime(GscSession *s,uint64_t id,char *err,size_t cap){
     if(s->turrets_enabled){
         GscTurretHost host={s,session_turret_invoke};
         if(!gsc_runtime_select_r232_turrets(s->runtime,&host))return session_failed(s,"R232 turret runtime selection failed",err,cap);
+        if(s->native_turret_events_enabled&&!gsc_runtime_select_native_turret_events(s->runtime))return session_failed(s,"native turret events runtime selection failed",err,cap);
     }
     if(s->actor_goal_enabled){
         GscActorGoalHost goal={s,s->map_actor_goal_enabled?session_map_actor_goal_invoke:session_actor_goal_invoke};

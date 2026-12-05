@@ -107,7 +107,16 @@ static int GscTestTurretClockValid(const GscTestTurretClock*t){return t&&t->curr
 static int GscTestTurretClockCurrent(void*opaque){GscTestTurretClock*t=opaque;return GscTestTurretClockValid(t)&&t->current(t->context)==1&&GscTestTurretClockValid(t);}
 static void GscTestTurretClockSet(GscTestTurretClock*t,const void*input,const void*copy,size_t bytes,int logical,int(*current)(void*),void*ctx){memset(t,0,sizeof(*t));t->input=input;t->copy=copy;t->bytes=bytes;t->logical=logical;t->actual=level.time;t->epoch=G_Cod1EntityMapEpoch();t->id=gscTestId;t->current=current;t->context=ctx;}
 #include "g_cod1_model_part_clock.inc"
-static int GscTestTurretInvoke(void*u,const GscTurretRequest*input,GscTurretReply*out,char*error,size_t cap,int(*current)(void*),void*ctx){GscTurretRequest source,q;GscTestTurretClock t;GscTurretHost host=gscTestTurret.realTurret;(void)u;if(!host.invoke||!GscTestTurretBuffers(input,sizeof(*input),out,sizeof(*out),error,cap))return 0;source=q=*input;GscTestTurretClockSet(&t,input,&source,sizeof(source),source.now_ms,current,ctx);if(!GscTestTurretClockValid(&t))return 0;q.now_ms=t.actual;return host.invoke(host.user,&q,out,error,cap,GscTestTurretClockCurrent,&t);}
+static int GscTestTurretInvoke(void*u,const GscTurretRequest*input,GscTurretReply*out,char*error,size_t cap,int(*current)(void*),void*ctx){GscTurretRequest source,q;GscTestTurretClock t;GscTurretHost host=gscTestTurret.realTurret;(void)u;if(!host.invoke||!GscTestTurretBuffers(input,sizeof(*input),out,sizeof(*out),error,cap))return 0;source=q=*input;GscTestTurretClockSet(&t,input,&source,sizeof(source),source.now_ms,current,ctx);if(!GscTestTurretClockValid(&t))return 0;q.now_ms=t.actual;{GameNativeTurretScope l;int selected,ok;
+ memset(&l,0,sizeof(l));selected=gsc_session_native_turret_events(gscTestSession,gscTestId,current,ctx,&l.services);
+ if(selected<0)return 0;
+ if(!selected)return host.invoke(host.user,&q,out,error,cap,GscTestTurretClockCurrent,&t);
+ if(gameNativeTurret||source.kind!=GSC_TURRET_SHOOT||gscTestEntityMode!=43||!gscTestTurret.nativeThreads)return 0;
+ l.request=&q;l.original=q;l.expected=l.services;l.session=gscTestSession;l.id=gscTestId;l.epoch=t.epoch;l.now=t.actual;gameNativeTurret=&l;
+ ok=host.invoke(host.user,&q,out,error,cap,GscTestTurretClockCurrent,&t);
+ ok=ok==1&&!l.phase&&GscNativeTurretScopeCurrent(&l)&&GscTestTurretClockCurrent(&t);
+ if(gameNativeTurret==&l)gameNativeTurret=NULL;return ok;
+}}
 static int GscTestTurretDropInvoke(void*u,const GscActorDropRequest*input,char*error,size_t cap,int(*current)(void*),void*ctx){GscActorDropRequest source;GscTestTurretClock t;GscEntityRef result;float speed;(void)u;if(!GscTestTurretBuffers(input,sizeof(*input),NULL,0,error,cap))return 0;source=*input;GscTestTurretClockSet(&t,input,&source,sizeof(source),source.now_ms,current,ctx);if(!GscTestTurretClockCurrent(&t))return 0;
  if(!gscTestTurret.dropSelected){if(!G_Cod1DroppedItemsSelect(gscTestId,GscTestTurretCurrent,NULL))return 0;gscTestTurret.dropSelected=1;}
  if(!GscTestTurretClockCurrent(&t))return 0;memcpy(&speed,&source.speed_bits,4);memset(&result,0,sizeof(result));return G_Cod1ActorDropWeaponChecked(&source.entity,source.name,source.hand,speed,&result,error,cap,GscTestTurretClockCurrent,&t)&&GscTestTurretClockCurrent(&t);}
@@ -201,6 +210,7 @@ static int GscTestTurretSelect(const GscActorAnimationHost*actorAnimations,
   (!gscTestTurret.nativeThreads||
     (gsc_session_select_r238_array_value_cow(gscTestSession,error,size)&&
      gsc_session_select_r237_frame_buckets(gscTestSession,error,size)&&
+     (gscTestEntityMode!=43||gsc_session_select_native_turret_events(gscTestSession,error,size))&&
      gsc_session_select_r243_thread_start(gscTestSession,error,size)&&
      (G_Cod1GscFeature47(C1CP47_F_PLACED_COHORT)!=1||
       gsc_session_select_configured_precache_interval(gscTestSession,error,size))&&
