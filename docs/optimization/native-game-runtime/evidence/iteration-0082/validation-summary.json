@@ -1,0 +1,622 @@
+{
+  "iteration": 82,
+  "experiment": "E0084",
+  "source_parent": "c5c9292bf6f778151cf0b27542fe19a62b437a5b",
+  "production_src_tree": "83281dcb6b1d46048904c764264c9c29d256c3ff",
+  "modules": {
+    "WolfSP.exe": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\final\\windows-x86\\bin\\WolfSP.exe",
+      "bytes": 1985536,
+      "sha256": "8cb7883bf3b8c7f44874cd7a70bb6ba3690dbe64a028318922dc9af4788bdfd3"
+    },
+    "qagamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\final\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4036608,
+      "sha256": "caa3854a1df23dd562a05d841121aae9bba6f738668af21d771fe750791f97ab"
+    },
+    "cgamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\final\\windows-x86\\bin\\cgamex86.dll",
+      "bytes": 1221632,
+      "sha256": "50ed31420cc9c541f9ae0aaa92f7e59706205b0d3b935ca8017e17e3bfb5311d"
+    },
+    "uix86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\final\\windows-x86\\bin\\uix86.dll",
+      "bytes": 318976,
+      "sha256": "5c48c1af06d5c67bf92cf8f8dfdaf9485872f0802f20dcc4273c318fa177ac92"
+    }
+  },
+  "compiler": {
+    "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\cl.exe",
+    "bytes": 712592,
+    "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+  },
+  "linker": {
+    "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx86\\x86\\link.exe",
+    "bytes": 3109216,
+    "sha256": "59a0445cad5fbc30ba8aff10c05be84774fd332147c8aa2d0ca7781b542bfcae"
+  },
+  "component_runs": [
+    {
+      "suite": "range-plain",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\range-plain\\report.json",
+        "bytes": 272116,
+        "sha256": "163acd0732910cde99df9435fc6b968668e8ac0418ea787f76ce9a0a2283404a"
+      },
+      "result": {
+        "status": "passed",
+        "cases": 70,
+        "GAME_authority": false
+      },
+      "native_process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\range-plain\\gsc-float32-randomfloat.exe"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\range-plain",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 90,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.12069639994297177,
+        "user_cpu_seconds": 0.0625,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 0.09375,
+        "peak_working_set_bytes": 7532544,
+        "peak_pagefile_bytes": 5373952,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\range-plain\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\range-plain\\native.stderr.log"
+      }
+    },
+    {
+      "suite": "range-asan",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\range-asan\\report.json",
+        "bytes": 272585,
+        "sha256": "6048cee2354655d92b601e040cdd6822df0d3868dfac0ecaad6b6e934b8de82a"
+      },
+      "result": {
+        "status": "passed",
+        "cases": 70,
+        "GAME_authority": false
+      },
+      "native_process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\range-asan\\gsc-float32-randomfloat.exe"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\range-asan",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 90,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.23726269998587668,
+        "user_cpu_seconds": 0.09375,
+        "kernel_cpu_seconds": 0.078125,
+        "cpu_seconds": 0.171875,
+        "peak_working_set_bytes": 74543104,
+        "peak_pagefile_bytes": 541937664,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\range-asan\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\range-asan\\native.stderr.log"
+      }
+    },
+    {
+      "suite": "randomfloat-plain",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\randomfloat-plain\\report.json",
+        "bytes": 322748,
+        "sha256": "0688db91d550beaf81342018b0c8e25dcc35d1d23ccc765129b766cd30a0a006"
+      },
+      "result": {
+        "schema": 1,
+        "status": "passed",
+        "cases": 116,
+        "legacy_stack_backends": 2,
+        "GAME_authority": false,
+        "original_DLL_calls": 0
+      },
+      "native_process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\randomfloat-plain\\gsc-float32-randomfloat.exe"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\randomfloat-plain",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.19169670005794615,
+        "user_cpu_seconds": 0.046875,
+        "kernel_cpu_seconds": 0.0625,
+        "cpu_seconds": 0.109375,
+        "peak_working_set_bytes": 7540736,
+        "peak_pagefile_bytes": 4931584,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\randomfloat-plain\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\randomfloat-plain\\native.stderr.log",
+        "phase": "native"
+      }
+    },
+    {
+      "suite": "randomfloat-asan",
+      "report": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\randomfloat-asan\\report.json",
+        "bytes": 323199,
+        "sha256": "5f6dbfcef9048df4b17c11af2a46ad1548d8403c7d1bcff1bb814adb3cd9d979"
+      },
+      "result": {
+        "schema": 1,
+        "status": "passed",
+        "cases": 116,
+        "legacy_stack_backends": 2,
+        "GAME_authority": false,
+        "original_DLL_calls": 0
+      },
+      "native_process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\randomfloat-asan\\gsc-float32-randomfloat.exe"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\randomfloat-asan",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 60,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.2653009999776259,
+        "user_cpu_seconds": 0.171875,
+        "kernel_cpu_seconds": 0.046875,
+        "cpu_seconds": 0.21875,
+        "peak_working_set_bytes": 80814080,
+        "peak_pagefile_bytes": 569749504,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\randomfloat-asan\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\randomfloat-asan\\native.stderr.log",
+        "phase": "native"
+      }
+    }
+  ],
+  "accepted_component_cases": 372,
+  "new_range_cases": 140,
+  "randomfloat_regressions": 232,
+  "original_native_oracle_calls": 4160,
+  "snapshot_byte_equal": [
+    "src/game/cod1_gsc/gsc_fixture.c",
+    "src/game/cod1_gsc/gsc_float32_randomfloat.h",
+    "src/game/cod1_gsc/gsc_session.c",
+    "src/game/cod1_gsc/gsc_session_modules.inc",
+    "src/game/cod1_gsc/gsc_session_r232_random_range.inc",
+    "src/game/cod1_gsc/gsc_vm_float32_randomfloat.inc",
+    "src/game/cod1_gsc/gsc_vm_r232_random_range.inc",
+    "src/game/gsc_host/g_cod1_gsc_test.c"
+  ],
+  "compiled_dependencies": [
+    {
+      "record": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\final\\windows-x86\\obj\\game\\dependencies\\gsc_fixture.c.json",
+        "bytes": 57564,
+        "sha256": "35cd6ffe8c01592cb9f9a6eb0439c59a5de3b0c8796fbfebfe5d15745926f89d"
+      },
+      "Source": "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\final\\windows-x86\\obj\\inputs\\src\\game\\cod1_gsc\\gsc_fixture.c",
+      "include_count": 287
+    },
+    {
+      "record": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\final\\windows-x86\\obj\\game\\dependencies\\gsc_session.c.json",
+        "bytes": 28973,
+        "sha256": "e42f131457bb860161f72496c0b98d17f67711f6ccf95f6ed6c4263eab30bc66"
+      },
+      "Source": "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\final\\windows-x86\\obj\\inputs\\src\\game\\cod1_gsc\\gsc_session.c",
+      "include_count": 144
+    },
+    {
+      "record": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\final\\windows-x86\\obj\\game\\dependencies\\g_cod1_gsc_test.c.json",
+        "bytes": 75963,
+        "sha256": "22fe995bf11f5147617795d6597b306321e276284ab8d0aae3c8b4ddb681229d"
+      },
+      "Source": "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\final\\windows-x86\\obj\\inputs\\src\\game\\gsc_host\\g_cod1_gsc_test.c",
+      "include_count": 447
+    }
+  ],
+  "GAME_exports": [
+    "dllEntry",
+    "vmMain"
+  ],
+  "warnings": {
+    "game": {
+      "count": 2090,
+      "by_code": {
+        "C4005": 3,
+        "C4090": 2,
+        "C4101": 11,
+        "C4102": 2070,
+        "C4244": 2,
+        "C4405": 1,
+        "C5287": 1
+      }
+    },
+    "cgame": {
+      "count": 5,
+      "by_code": {
+        "C4013": 2,
+        "C4090": 2,
+        "C4723": 1
+      }
+    },
+    "wolf": {
+      "count": 10,
+      "by_code": {
+        "C4101": 7,
+        "C4133": 1,
+        "C4244": 1,
+        "C4996": 1
+      }
+    },
+    "ui": {
+      "count": 0,
+      "by_code": {}
+    },
+    "botlib": {
+      "count": 16,
+      "by_code": {
+        "C4005": 14,
+        "C4133": 2
+      }
+    },
+    "renderer": {
+      "count": 13,
+      "by_code": {
+        "C4142": 3,
+        "C4244": 3,
+        "C4405": 3,
+        "C4996": 2,
+        "C5287": 2
+      }
+    }
+  },
+  "module_build": {
+    "command": [
+      "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\build_windows.py",
+      "--output",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\final\\windows-x86"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\final-module-supervisor",
+    "exit_code": 0,
+    "timed_out": false,
+    "timeout_seconds": 600,
+    "owned_child_reaped": true,
+    "wall_seconds": 143.99356540001463,
+    "user_cpu_seconds": 0.3125,
+    "kernel_cpu_seconds": 3.21875,
+    "cpu_seconds": 3.53125,
+    "peak_working_set_bytes": 22663168,
+    "peak_pagefile_bytes": 13115392,
+    "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\final-module-supervisor\\modules.stdout.log",
+    "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\final-module-supervisor\\modules.stderr.log"
+  },
+  "module_CPU_scope": "Python supervisor only, excludes compiler descendants",
+  "genuine_early_probe": {
+    "schema": 1,
+    "experiment": "E0084",
+    "question": "Does genuine GameInit/prepass select the automatic provider, and can current original graph reach postlink intake?",
+    "production_src_tree": "83281dcb6b1d46048904c764264c9c29d256c3ff",
+    "source_HEAD": "c5c9292bf6f778151cf0b27542fe19a62b437a5b",
+    "status": "executed",
+    "process": {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0084\\typed-range\\runtime\\WolfSP.exe",
+        "+set",
+        "dedicated",
+        "1",
+        "+set",
+        "fs_basepath",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0084\\typed-range\\profile",
+        "+set",
+        "fs_homepath",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0084\\typed-range\\profile",
+        "+set",
+        "fs_cdpath",
+        "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty",
+        "+set",
+        "fs_game",
+        "main",
+        "+set",
+        "vm_game",
+        "0",
+        "+set",
+        "logfile",
+        "2",
+        "+set",
+        "com_introplayed",
+        "1",
+        "+exec",
+        "ngr72.cfg"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0084\\typed-range\\runtime",
+      "spawned": true,
+      "reaped": true,
+      "pid": 372,
+      "owner": {
+        "pid": 372,
+        "image": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0084\\typed-range\\runtime\\WolfSP.exe",
+        "creation_time_100ns": 134409212554702908
+      },
+      "exit_code": 0,
+      "timed_out": false,
+      "termination_via_owned_Popen_handle": false,
+      "stop_reason": "process_exit",
+      "wall_seconds": 5.880586700048298,
+      "creation_time_100ns": 134409212554702908,
+      "exit_time_100ns": 134409212613152377,
+      "kernel_cpu_seconds": 1.359375,
+      "user_cpu_seconds": 4.34375,
+      "cpu_seconds": 5.703125,
+      "peak_working_set_bytes": 297435136,
+      "peak_pagefile_bytes": 459468800,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0084\\typed-range\\stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0084\\typed-range\\stderr.log",
+      "measurement_scope": "Whole owned ENGINE process; startup/resource/GAME/refusal/shutdown or kill, not per-tick CPU or a performance comparison"
+    },
+    "original_PK3_before": [
+      {
+        "name": "localized_english_pak0.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak0.pk3",
+        "bytes": 167895169,
+        "sha256": "337e86f0b1341fa6316789c8dcf0014df9c631a458b3e981e53d99815ec50779"
+      },
+      {
+        "name": "localized_english_pak1.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak1.pk3",
+        "bytes": 126070475,
+        "sha256": "35aae87aa440bbb1b9b7a9620bf811fdb3614f589a3af99b04f1479f3c800415"
+      },
+      {
+        "name": "localized_english_pak2.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak2.pk3",
+        "bytes": 17592,
+        "sha256": "58247476bd0d53ba3653609136ed91e69be0f657dc27a253d80281ebcdd220da"
+      },
+      {
+        "name": "localized_english_pak3.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak3.pk3",
+        "bytes": 8501,
+        "sha256": "4b388466e6aa6a6bd14e354b0a8195cda897914f3d67cda0bec4adc3bf40d9a0"
+      },
+      {
+        "name": "localized_english_pak5.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\localized_english_pak5.pk3",
+        "bytes": 9544,
+        "sha256": "d55073400da20f8a10cfdcc0e18997e56ce5a498f2e14d0756cf0bbd794d56c2"
+      },
+      {
+        "name": "pak0.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+        "bytes": 164229067,
+        "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20"
+      },
+      {
+        "name": "pak1.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak1.pk3",
+        "bytes": 165964103,
+        "sha256": "9f38d57cf3aa8fbcfca7b1d1ceeb4dc607d69214eee04001f73685a5dcaf3ce7"
+      },
+      {
+        "name": "pak2.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak2.pk3",
+        "bytes": 165555454,
+        "sha256": "8caa5d3f01f0667e27b24f5a102b17f22dc0476f6b26226f95eb020a91c6a6ef"
+      },
+      {
+        "name": "pak3.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak3.pk3",
+        "bytes": 167888227,
+        "sha256": "4a94a890c84604099014bc313a9ef9c1a3aa863e068894625bbc0895e47074b7"
+      },
+      {
+        "name": "pak4.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak4.pk3",
+        "bytes": 167607183,
+        "sha256": "0c8b9cae5f76fe2fedb48f53f7b1b38b7af315d84bf2f092ab7883129c7ce73b"
+      },
+      {
+        "name": "pak5.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak5.pk3",
+        "bytes": 80540215,
+        "sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1"
+      },
+      {
+        "name": "pak6.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak6.pk3",
+        "bytes": 613326,
+        "sha256": "062c7fbef95f32469d9083557724d7e06cd8a639f9a4d40635057b646dee5268"
+      },
+      {
+        "name": "pak8.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak8.pk3",
+        "bytes": 1091088,
+        "sha256": "4b81d18b3950d20176965d2cf7710f4ac2b7d4963b199c4a7dd6c943d4a4392c"
+      },
+      {
+        "name": "pak9.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak9.pk3",
+        "bytes": 18971056,
+        "sha256": "dd8d0258e208054983f89e77e0a2298944b04ad3e7240a51ab07869ac8986561"
+      },
+      {
+        "name": "paka.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\paka.pk3",
+        "bytes": 3101786,
+        "sha256": "e6bf22889e51760b036ab404e2677da5d6acac4974406d47181c154a7f3f68f3"
+      },
+      {
+        "name": "pakb.pk3",
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pakb.pk3",
+        "bytes": 5087181,
+        "sha256": "5fc12f1cd13732ac70babba2be791ba261536a11f47354994780d733eee1bfb8"
+      }
+    ],
+    "inputs": [
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0082\\engine_probe.py",
+        "bytes": 5115,
+        "sha256": "9ab6ecb82fa4622b9b71f272d34b8b8eea0df6b35224fb34d19ce5ba121ce63c"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0039\\run_float32_randomfloat_engine_probe_v2.py",
+        "bytes": 23418,
+        "sha256": "2ef618c363129d4b26c508df56d4d85eb7a1c8e3a86d442d6ee6ffe2499ade3b"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0027\\windows-x86\\bin\\WolfSP.exe",
+        "bytes": 1985536,
+        "sha256": "aaefc5c664582f00ec45a274bbf694e73d73eb4d925a4e2fac20c1b9d14ea75e"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\final\\windows-x86\\bin\\qagamex86.dll",
+        "bytes": 4036608,
+        "sha256": "caa3854a1df23dd562a05d841121aae9bba6f738668af21d771fe750791f97ab"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0033\\settings.json",
+        "bytes": 960,
+        "sha256": "d9cc353f215e0b3a109bc469631d802508816e2f9776fc21fa0a26752a00df8b"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0084\\typed-range\\profile\\main\\ngr72.cfg",
+        "bytes": 1086,
+        "sha256": "dc93a38a4762cc49cb03ed407ba5e26cea3355109dbb7439e889d488cc73052a"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0084\\typed-range\\runtime\\WolfSP.exe",
+        "bytes": 1985536,
+        "sha256": "aaefc5c664582f00ec45a274bbf694e73d73eb4d925a4e2fac20c1b9d14ea75e"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0084\\typed-range\\runtime\\qagamex86.dll",
+        "bytes": 4036608,
+        "sha256": "caa3854a1df23dd562a05d841121aae9bba6f738668af21d771fe750791f97ab"
+      }
+    ],
+    "settings": {
+      "sys_cpuMHz": "3000",
+      "logfile": "2",
+      "developer": "0",
+      "developer_script": "0",
+      "sv_fps": "20",
+      "vm_game": "0",
+      "vm_cgame": "0",
+      "vm_ui": "0",
+      "dmflags": "0",
+      "g_cod1CampaignProfile": "0",
+      "g_cod1GscTest": "1",
+      "g_cod1GscEntityTest": "43",
+      "g_cod1GscActorPrefix": "1",
+      "g_cod1GscBspConstruct": "1",
+      "g_cod1GscGraphStartup": "2",
+      "g_cod1GscClientStartup": "0",
+      "g_cod1GscNativeThreads": "1",
+      "g_cod1GscPlacedInit": "1",
+      "g_cod1GscPlacedCurrentState": "1",
+      "g_cod1GscPlacedCohort": "1",
+      "g_cod1GscAiArrays": "1",
+      "g_cod1GscDeleteTransactions": "1",
+      "g_cod1GscScriptSound": "1",
+      "g_cod1GscStreamedVoice": "1",
+      "g_cod1GscSoundNotify": "1",
+      "g_cod1GscLoadedCaptions": "1",
+      "g_cod1GscTrainingOpening": "0",
+      "g_cod1GscTrainingFinale": "0",
+      "g_cod1GscTrainingGrenades": "0",
+      "g_cod1GscTrainingCarbine": "0",
+      "g_cod1GscR232Turret": "0",
+      "g_cod1GscMoodyCharacter": "0",
+      "g_cod1GscTrainingRigs": "0",
+      "g_cod1GscFloat32RandomFloat": "1",
+      "g_cod1GscDeclarationTrees": "\"*\"",
+      "g_cod1GscMoveDelta": "1",
+      "g_cod1GscTestScript": "maps/training.gsc"
+    },
+    "command": [
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0084\\typed-range\\runtime\\WolfSP.exe",
+      "+set",
+      "dedicated",
+      "1",
+      "+set",
+      "fs_basepath",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0084\\typed-range\\profile",
+      "+set",
+      "fs_homepath",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0084\\typed-range\\profile",
+      "+set",
+      "fs_cdpath",
+      "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty",
+      "+set",
+      "fs_game",
+      "main",
+      "+set",
+      "vm_game",
+      "0",
+      "+set",
+      "logfile",
+      "2",
+      "+set",
+      "com_introplayed",
+      "1",
+      "+exec",
+      "ngr72.cfg"
+    ],
+    "GAME_world_acceptance": false,
+    "full_training": false,
+    "original_resources_published": false,
+    "safe_observed": {
+      "provider_selected": true,
+      "resources": [],
+      "R129_selected": true,
+      "markers": {
+        "NGR72_BEFORE_MAP": true,
+        "NGR72_AFTER_MAP": true,
+        "NGR72_COMPLETED": true
+      }
+    },
+    "private_raw_logs": [
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0084\\typed-range\\stdout.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0084\\typed-range\\stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0084\\typed-range\\profile\\main\\rtcwconsole.log",
+        "bytes": 7772,
+        "sha256": "3a4e16662f4baa9a6b34ed3d6c4da8d3a17b54ffe223996c3b7e171f0c93eddb"
+      }
+    ],
+    "post_pins_unchanged": true
+  },
+  "probe_readback": {
+    "old_randomFloatRange_refusal_present": false,
+    "next_frontier": {
+      "call": "spawn",
+      "line": 1382,
+      "error": "invalid argument count or literal types",
+      "module": "maps/_load.gsc source-correlated; console unqualified"
+    },
+    "automatic_ATR_reads": 0,
+    "postlink_reached": false,
+    "genuine_numeric_draw_observed": false
+  },
+  "limits": [
+    "Bounded typed range PC53/nearest, exactly two numeric arguments and ordered post-GetFloat bounds within +/-2^24; other FP/domain/string/arity capabilities not inferred",
+    "Actual original registered numeric handler oracle, authored getter/publisher/FP state, no full GAME/ENGINE getter execution",
+    "Current range projector MSVC x86 only; no other-target acceptance",
+    "No gameplay/Training/Actor/full VM/GetMoveDelta/save acceptance",
+    "Whole GAME not ASan; components instrumented",
+    "No performance A/B; process CPU/wall not active GAME tick"
+  ],
+  "harness_note": "Initial private wrapper print had a NameError after successful native exit; output/report recovered. Final source fixed an error-close path and was rebuilt/replayed; accepted count4160 only.",
+  "environment": {
+    "processor": "Common KVM processor",
+    "logical_cpus": 4,
+    "hardware_GPU": false,
+    "hypervisor_preemption_possible": true
+  }
+}

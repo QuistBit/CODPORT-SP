@@ -1,0 +1,15 @@
+diff --git a/src/game/cod1_gsc/gsc_float32_randomfloat.h b/src/game/cod1_gsc/gsc_float32_randomfloat.h
+index 93a4c3f..5a2d91b 100644
+--- a/src/game/cod1_gsc/gsc_float32_randomfloat.h
++++ b/src/game/cod1_gsc/gsc_float32_randomfloat.h
+@@ -11,4 +11,10 @@ static inline int gsc_float32_randomfloat_profile_valid(const GscModuleFloatArit
+ int gsc_program_select_float32_randomfloat(GscProgram *,const GscModuleFloatArithmeticProfile *);
+ int gsc_runtime_select_float32_randomfloat(GscRuntime *,const GscModuleFloatArithmeticProfile *);
+ int gsc_session_select_float32_randomfloat(GscSession *,const GscModuleFloatArithmeticProfile *,char *,size_t);
++/* Separate numeric range grant: copied PC53/nearest only, ordered post-GetFloat
++ * finite bounds within +/-2^24, exactly two arguments. Legacy range/scalar
++ * profiles remain mutually exclusive with this typed payload selection. */
++int gsc_program_select_float32_random_range(GscProgram *);
++int gsc_runtime_select_float32_random_range(GscRuntime *);
++int gsc_session_select_float32_random_range(GscSession *,char *,size_t);
+ #endif

@@ -1,0 +1,103 @@
+{
+  "original_GAME": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0080-original-api\\runtime\\gamex86.dll",
+    "bytes": 737280,
+    "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+  },
+  "registered_native": [
+    {
+      "name_va": "0x20090d68",
+      "reference_va": "0x200a4cd0",
+      "following_dwords": [
+        "0x20090d68",
+        "0x20034b50",
+        "0x0"
+      ]
+    }
+  ],
+  "body": {
+    "start": "0x20034b50",
+    "end_exclusive": "0x20034bfe",
+    "bytes": 174,
+    "sha256": "02da031bfc0a24000ffe7f03b2dc2fa50df0cfb2aea236ea211be69182122a76"
+  },
+  "GetFloat_API": {
+    "index": 4,
+    "slot": "0x200e9948",
+    "actual_ENGINE_target": "0x00469e10",
+    "proof_reused": "E0081"
+  },
+  "float_publication_slot": "0x200e9980/index18, authored capture in oracle",
+  "RNG": {
+    "global": "0x200a6330",
+    "multiplier": 214013,
+    "increment": 2531011,
+    "draw": "uint32 next >>17",
+    "updates_per_call": 1
+  },
+  "numeric_order": "GetFloat0 -> binary32 temporary; GetFloat1 -> binary32 temporary; finite low<high check/error service; one RNG advance; x87(high-low)*float(draw15)/32768+low; final FSTP binary32",
+  "error_scope": "Finite equal/reversed bounds route through original error service before RNG. Full nonlocal error/NaN/string behavior not accepted.",
+  "selected_domain": "PC53/nearest only; exactly two numeric args; post-GetFloat ordered finite bounds within +/-2^24; no Actor/turret/scalar grant",
+  "oracle": {
+    "image": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0080-original-api\\runtime\\gamex86.dll",
+      "bytes": 737280,
+      "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+    },
+    "steps": [
+      {
+        "command": [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+          "/nologo",
+          "/std:c11",
+          "/O2",
+          "/Gy",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\oracle-final",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\tools\\tests\\random_range_original_test.c",
+          "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\oracle-final\\range-oracle.exe",
+          "/link",
+          "/OPT:REF",
+          "/STACK:8388608"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\oracle-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 120,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.8528448999859393,
+        "user_cpu_seconds": 0.5625,
+        "kernel_cpu_seconds": 0.09375,
+        "cpu_seconds": 0.65625,
+        "peak_working_set_bytes": 26423296,
+        "peak_pagefile_bytes": 20299776,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\oracle-final\\compile.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\oracle-final\\compile.stderr.log"
+      },
+      {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\oracle-final\\range-oracle.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0080-original-api\\runtime\\gamex86.dll"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\oracle-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 120,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.08718659996520728,
+        "user_cpu_seconds": 0.046875,
+        "kernel_cpu_seconds": 0.015625,
+        "cpu_seconds": 0.0625,
+        "peak_working_set_bytes": 12619776,
+        "peak_pagefile_bytes": 7757824,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\oracle-final\\native.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0082\\oracle-final\\native.stderr.log"
+      }
+    ]
+  },
+  "oracle_result": "RANGE_ORACLE passed calls=4160 digest=8206534283598971677 PC=53 RC=nearest actual_handler_rng=true authored_GetFloat_push=true",
+  "oracle_calls": 4160,
+  "oracle_limits": "Actual original registered handler and RNG executed in owned preferred-base image without DllMain/import execution. Authored float getters/publisher and explicit FP state; valid domain only. API/seed restored and complete image compared unchanged, then freed. Not genuine GAME or actual ENGINE getter execution.",
+  "commercial_payload_published": false
+}

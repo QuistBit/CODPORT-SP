@@ -150,7 +150,7 @@ static int session_load_modules_with_storage(GscSession *s,char (*storage)[GSC_S
     if(s->turrets_enabled&&!gsc_program_select_r232_turrets(s->program)){session_message(error,cap,"R232 turret program selection failed");return 0;}
     if(s->actor_animations_enabled&&!(s->map_actor_animations_enabled?gsc_program_select_map_actor_animations(s->program):gsc_program_select_r232_actor_animations(s->program))){session_message(error,cap,"R232 actor animation program selection failed");return 0;}
     if(s->float32_randomfloat_enabled&&!gsc_program_select_float32_randomfloat(s->program,&s->float32_randomfloat_profile)){session_message(error,cap,"typed float32 randomfloat Program profile refused");return 0;}
-    if(s->random_range_enabled&&!gsc_program_select_r232_randomfloat_range(s->program)){session_message(error,cap,"randomFloatRange selector refused");return 0;}
+    if(s->random_range_enabled&&!(s->float32_random_range_enabled?gsc_program_select_float32_random_range(s->program):gsc_program_select_r232_randomfloat_range(s->program))){session_message(error,cap,"randomFloatRange selector refused");return 0;}
     if(s->map_source_float_enabled&&!gsc_program_select_map_source_float(s->program)){session_message(error,cap,"map arithmetic selector refused");return 0;}
     if(s->r232_source_float_enabled&&!gsc_program_select_r232_source_float_arithmetic(s->program)){session_message(error,cap,"init/look arithmetic selector refused");return 0;}
     if(s->quoted_strings_enabled&&!gsc_program_select_r232_quoted_strings(s->program)){session_message(error,cap,"native quoted-string selector refused");return 0;}

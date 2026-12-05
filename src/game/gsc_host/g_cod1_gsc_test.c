@@ -1138,6 +1138,7 @@ static int GscTestSelectFloat32RandomFloat(char *error,size_t capacity){
     (seal.preparing&&(!GscTestEarlyCurrent()||!GscTestFloat32RandomFloatScope(&seal))))goto retired;
  /* Existing map/R232 selections make this call refuse; never fall back. */
  accepted=gsc_session_select_float32_randomfloat(seal.session,&profile,error,capacity);
+ if(accepted==1)accepted=gsc_session_select_float32_random_range(seal.session,error,capacity);
  if(!GscTestFloat32RandomFloatScope(&seal)||
     (seal.preparing&&(!GscTestEarlyCurrent()||!GscTestFloat32RandomFloatScope(&seal)))||
     !GscTestFloat32RandomFloatRead(&seal,after)||strcmp(before,after))goto retired;
