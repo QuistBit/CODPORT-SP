@@ -766,15 +766,21 @@ static int weapon_model_descriptor(const GscProgram *g,const char *name) { retur
 static int animation_length_descriptor(const GscProgram *g,const char *name) { return g->animation_length_selected&&callable_name_equal(g,name,"getanimlength"); }
 static int native_query_descriptor(const GscProgram *,const char *);
 static int float_arithmetic_literal_bits(const GscProgram *,int,uint32_t *);
-/* Only an already parsed float payload gains this separately selected lane.
- * Integer-tag literals retain the exact GetFloat conversion contract. */
+/* Explicit typed profile: parsed floats or proved int32 GetFloat conversion.
+ * Other constructors retain the old exact-domain capability. */
 static int float32_randomfloat_literal_bits(const GscProgram *g,int index,uint32_t *bits) {
  const Expr *e;int negative=0;
  if(!g||!g->float32_randomfloat_selected||index<0||index>=g->expr_count||!bits)return 0;
  e=g->expr+index;if(e->kind==E_UNARY&&e->op=='-'){
   if(e->a<0||e->a>=g->expr_count)return 0;negative=1;e=g->expr+e->a;
  }
- if(e->kind!=E_NUMBER||e->integer!=0)return 0;
+ if(e->kind!=E_NUMBER)return 0;
+ if(e->integer==1){
+  int32_t value=e->integer_value;
+  if(negative){if(value==INT32_MIN)return 0;value=-value;}
+  return native_getfloat_int32_bits(value,g->float32_randomfloat_profile.rounding,bits)&&float_arithmetic_bound_valid(*bits);
+ }
+ if(e->integer!=0)return 0;
  memcpy(bits,&e->number,sizeof(*bits));if(negative)*bits^=UINT32_C(0x80000000);
  return float_arithmetic_bound_valid(*bits);
 }

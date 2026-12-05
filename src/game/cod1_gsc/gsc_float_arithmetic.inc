@@ -24,6 +24,13 @@ static int float_arithmetic_round(unsigned sign,uint64_t magnitude,int exponent,
     } else significand=magnitude<<(23-top);
     *out=(sign?UINT32_C(0x80000000):0)|((uint32_t)biased<<23)|((uint32_t)significand&UINT32_C(0x7fffff));return 1;
 }
+/* Original ENGINE CastFloat463120: signed int32 FILD, then FSTP binary32.
+ * FILD is exact; only the declared rounding control affects this conversion.
+ * No ambient FP state or borrowed VM argument storage is changed here. */
+static int native_getfloat_int32_bits(int32_t value,unsigned rounding,uint32_t *out) {
+    uint32_t magnitude=value<0?0u-(uint32_t)value:(uint32_t)value;
+    return float_arithmetic_round(value<0,magnitude,0,rounding,out);
+}
 /* Exact bounded rational conversion. Native CRT witnesses admit canonical
  * source tokens 0.4/0.8 only; no generic original decimal-parser parity is
  * inferred from this reusable integer calculation. */

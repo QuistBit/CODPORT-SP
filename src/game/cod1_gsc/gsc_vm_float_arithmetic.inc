@@ -15,6 +15,13 @@ int gsc_runtime_select_module_float_arithmetic(GscRuntime *r) {
        r->entity_prepare_busy||r->entity_certificate_busy||r->entity_sequence_busy||r->entity_inheritance_busy||r->entity_field_busy||r->entity_method_busy)return 0;
     r->float_arithmetic_enabled=1;return 1;
 }
+/* Numeric subset of original GetFloat. Strings/other types require their
+ * separate CRT/error contracts. Scalar caller Values remain by-value input. */
+static int native_getfloat_numeric_bits(const Value*v,unsigned rounding,uint32_t*bits){
+    if(!v||!bits||v->kind!=V_NUMBER||rounding>GSC_FLOAT_ROUND_ZERO)return 0;
+    if(v->integer==1)return v->integer_exact&&native_getfloat_int32_bits(v->integer_value,rounding,bits);
+    if(v->integer)return 0;memcpy(bits,&v->number,sizeof(*bits));return 1;
+}
 static int float_arithmetic_number_bits(GscRuntime *r,const Value *v,int line,uint32_t *bits) {
     int32_t i;uint32_t magnitude,scan,sign,significand;int top=0;
     if(v->kind!=V_NUMBER)return rfail(r,line,"selected float arithmetic requires numbers");

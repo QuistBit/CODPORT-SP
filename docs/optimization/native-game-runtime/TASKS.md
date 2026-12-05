@@ -1,5 +1,14 @@
 # Задачи Native Campaign Restoration
 
+**Активная передача0079/E0081:** B4B2 numeric int32 GetFloat для explicit typed randomfloat DONE bounded;12864original-helper matches/232VM+Session cases/4modules PASS. Прежний genuine graph отказ516 не воспроизводится; новый getanimlength:24, module пока unqualified, resources0/postlink pending. [Результат](evidence/iteration-0079/README.md).
+
+| Подзадача | Статус | Зависимости | Приёмка / следующий результат |
+|---|---|---|---|
+| NGR-0117B4B2N numeric typed GetFloat | DONE | E0080 actual ENGINE API4/image | E0081 original static numeric/error boundary, oracle12864, actual Program/Runtime/Session232cases/build/genuine changed frontier; strings/ambient/full VM не закрыты |
+| NGR-0117B3B2L getanimlength early graph/provider | IN_PROGRESS | E0081 saved getanimlength:24; accepted R233/map-length contracts and existing host | Qualify actual module and selector order; wire correct lifetime/duration provider with real components, then one justified postlink probe. No fake length or repeated unchanged run |
+
+Общий B4B2 остаётся IN_PROGRESS; B3B2 genuine postlink/automatic ATR publication TESTING, E0071 full Training BLOCKED. Current production`f0e27f7e04a1c5e4d28dd34f01169ed2a4130ab7`, technical79/count15/fullpassnull. Прежние строки ниже — история; новый actual frontier имеет приоритет.
+
 **Активный порядок:** E0080 actual ENGINE API/private image и world object-reference boundary accepted bounded (6functions/3tables). Новые данные открыли GetFloat-shaped0x469e10/API4: следующий B4B2 body/consumer fix снимает E0048 GSC graph frontier; не повторять старый audit/launch. World map retirement/notify continuation ещё open. Production unchanged, technical78/count14/fullpassnull. [Результат](evidence/iteration-0078/README.md).
 
 Статусы каждой задачи — `TODO`, `IN_PROGRESS`, `TESTING`, `DONE`, `BLOCKED`, `REJECTED`. Действующие приоритеты P0–P9 заданы очередью NCR ниже; историческая NGR классификация сохранена. Регрессионная проверка сопровождает каждый затронутый этап. [Постоянные требования](AUTOMATION.md) · [Текущее состояние](STATE.md)

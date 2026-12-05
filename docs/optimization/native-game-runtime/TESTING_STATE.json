@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 78,
+  "last_completed_development_iteration": 79,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 14,
+    "completed_iterations_since_anchor": 15,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "E0071 unchanged GUI input before map; do not retry without fix/new evidence",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 78
+      "last_checked_iteration": 79
     }
   },
   "last_full_training_attempt": {
@@ -107,7 +107,7 @@
   ],
   "architecture_work_state": {
     "head_before_policy_update": "a8e2d1c21939e59c5fa1afaaf11f677f114bee0d",
-    "production_src_tree": "730f35a0cce5e837a270740c46b93f67ce4e0d9e",
+    "production_src_tree": "f0e27f7e04a1c5e4d28dd34f01169ed2a4130ab7",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
     "integration_batch_changes": [
       {
@@ -200,6 +200,23 @@
         "VM_world_value_implemented": false,
         "genuine_world_damage_acceptance": false,
         "performance_claim": false
+      },
+      {
+        "id": "E0081-numeric-GetFloat",
+        "iteration": 79,
+        "source_parent": "804e5d63dbc7bd09ec3a0a0f1f7362374f8f7ebe",
+        "production_src_tree": "f0e27f7e04a1c5e4d28dd34f01169ed2a4130ab7",
+        "status": "COMPONENT_AND_CHANGED_GRAPH_FRONTIER_ACCEPTED_PENDING_GAME",
+        "production_changed": true,
+        "mechanism": "Actual ENGINE int32 -> binary32 at declared RC; typed Program/Runtime/Session randomfloat consumer",
+        "original_numeric_oracle_calls": 12864,
+        "VM_Session_cases": 232,
+        "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
+        "GAME_sha256": "10e63f080aaf7931932fb847732a6aba384066e9e957ac0218435144951c3df8",
+        "evidence": "evidence/iteration-0079/README.md",
+        "shared_client_ABI_changed": false,
+        "performance_claim": false,
+        "genuine_early_graph_frontier": "getanimlength:24; no RF1/old516 refusal; automatic resources0/postlink unobserved"
       }
     ],
     "last_research_result": {
@@ -221,24 +238,21 @@
       "GAME_or_gameplay_or_performance_claim": false
     },
     "last_component_result": {
-      "id": "E0079-native-world-source",
-      "iteration": 77,
-      "source_parent": "46f2bd968006430c25fc55850e94ad40acaaa4ec",
-      "production_src_tree": "730f35a0cce5e837a270740c46b93f67ce4e0d9e",
-      "status": "COMPONENT_ACCEPTED_PENDING_GAME",
+      "id": "E0081-numeric-GetFloat",
+      "iteration": 79,
+      "source_parent": "804e5d63dbc7bd09ec3a0a0f1f7362374f8f7ebe",
+      "production_src_tree": "f0e27f7e04a1c5e4d28dd34f01169ed2a4130ab7",
+      "status": "COMPONENT_AND_CHANGED_GRAPH_FRONTIER_ACCEPTED_PENDING_GAME",
       "production_changed": true,
-      "integration_change_added": true,
+      "mechanism": "Actual ENGINE int32 -> binary32 at declared RC; typed Program/Runtime/Session randomfloat consumer",
+      "original_numeric_oracle_calls": 12864,
+      "VM_Session_cases": 232,
+      "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
+      "GAME_sha256": "10e63f080aaf7931932fb847732a6aba384066e9e957ac0218435144951c3df8",
+      "evidence": "evidence/iteration-0079/README.md",
       "shared_client_ABI_changed": false,
-      "GAME_private_ticket_layout_changed": true,
-      "mechanism": "Actual combat capture -> map-owned WORLD/allocated ENTITY/NONE -> existing queue/publication native identity checks; VM payload projection unchanged",
-      "evidence": "evidence/iteration-0077/README.md",
-      "accepted_native_runs": 4,
-      "source_cases": 52,
-      "whole_modules": "ENGINE/GAME/CGAME/UI final PASS",
-      "GAME_sha256": "4054c37e5bb71f1a9dd950fd4840a169c126c76f088b8464329cb44979008bbc",
-      "VM_world_value_implemented": false,
-      "genuine_world_damage_acceptance": false,
-      "performance_claim": false
+      "performance_claim": false,
+      "genuine_early_graph_frontier": "getanimlength:24; no RF1/old516 refusal; automatic resources0/postlink unobserved"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -250,11 +264,14 @@
       "evidence": "evidence/iteration-0069/README.md"
     },
     "last_addressed_GAME_mechanism_attempt": {
-      "iteration": 70,
+      "iteration": 79,
       "type": "dedicated early prepass; not full Training",
-      "evidence": "evidence/iteration-0070/engine-summary.json",
+      "evidence": "evidence/iteration-0079/README.md",
       "provider_selected": true,
-      "postlink_reached": false
+      "postlink_reached": false,
+      "automatic_ATR_reads": 0,
+      "old_E0048_refusal_present": false,
+      "new_frontier": "getanimlength:24; module unqualified"
     },
     "last_addressed_original_ENGINE_attempt": {
       "iteration": 78,
@@ -267,6 +284,30 @@
       "owned_child_reaped": true,
       "full_training_attempt": false,
       "evidence": "evidence/iteration-0078/README.md"
+    },
+    "last_completed_iteration": {
+      "id": "E0081-numeric-GetFloat",
+      "iteration": 79,
+      "source_parent": "804e5d63dbc7bd09ec3a0a0f1f7362374f8f7ebe",
+      "production_src_tree": "f0e27f7e04a1c5e4d28dd34f01169ed2a4130ab7",
+      "status": "COMPONENT_AND_CHANGED_GRAPH_FRONTIER_ACCEPTED_PENDING_GAME",
+      "production_changed": true,
+      "mechanism": "Actual ENGINE int32 -> binary32 at declared RC; typed Program/Runtime/Session randomfloat consumer",
+      "original_numeric_oracle_calls": 12864,
+      "VM_Session_cases": 232,
+      "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
+      "GAME_sha256": "10e63f080aaf7931932fb847732a6aba384066e9e957ac0218435144951c3df8",
+      "evidence": "evidence/iteration-0079/README.md",
+      "shared_client_ABI_changed": false,
+      "performance_claim": false,
+      "genuine_early_graph_frontier": "getanimlength:24; no RF1/old516 refusal; automatic resources0/postlink unobserved"
+    },
+    "current_graph_frontier": {
+      "observed_iteration": 79,
+      "call": "getanimlength",
+      "line": 24,
+      "module_qualified": false,
+      "evidence": "evidence/iteration-0079/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -354,6 +395,19 @@
       "candidate_GAME_sha256": "4054c37e5bb71f1a9dd950fd4840a169c126c76f088b8464329cb44979008bbc",
       "blocks_independent_P1_to_P9": false,
       "evidence": "evidence/iteration-0077/README.md"
+    },
+    {
+      "id": "E0081-numeric-GetFloat",
+      "status": "TESTING",
+      "scope": [
+        "Original early full graph and automatic ATR postlink after getanimlength fix",
+        "Actual selected numeric randomfloat runtime/draw; authored profiles do not establish original ambient policy",
+        "Accumulated full Training -> us_intro after concrete E0071 input fix"
+      ],
+      "production_src_tree": "f0e27f7e04a1c5e4d28dd34f01169ed2a4130ab7",
+      "candidate_GAME_sha256": "10e63f080aaf7931932fb847732a6aba384066e9e957ac0218435144951c3df8",
+      "blocks_independent_P1_to_P9": false,
+      "evidence": "evidence/iteration-0079/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -366,20 +420,19 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NCR-100 / NGR-0117B4B2",
-    "mechanism": "Actual ENGINE GetFloat-shaped numeric coercion provider, fresh body availability",
-    "next_step": "Use E0080 pinned private ENGINE-memory-fixed-pe.bin and actual API4 target0x00469e10; decode only body and needed type/error/FP helpers. Establish real int/float/missing/type semantics before implementation; then implement generic VM/Session native argument conversion with real components and affected build. Target existing E0048 integer randomfloat graph frontier. No guessed gate relaxation or repeated refusal/resource preflight.",
-    "resume_evidence": "evidence/iteration-0078/original-world-object-contract.json; private iteration-0078/memory-capture.json and ENGINE-memory-fixed-pe.bin; existing B4B2/E0048 receipts",
-    "priority_reason": "New actual ENGINE material changes the old unavailable-provider condition; numeric frontier blocks original graph/campaign initialization. World-object map retirement remains independent open work.",
+    "id": "NGR-0117B3B2L",
+    "mechanism": "getanimlength unresolved native expression in genuine early graph, line24 module unqualified",
+    "next_step": "Read E0081 saved genuine probe and existing R233/map-length evidence; qualify actual module/caller and early Program/Session selector/provider lifetime. Connect existing generic duration host only with proven catalog ownership/availability, real component checks and affected compile; then one changed-dependency postlink probe. Do not invent constant duration or repeat current blocked run.",
+    "resume_evidence": "evidence/iteration-0079/README.md",
+    "priority_reason": "The original numeric GetFloat frontier changed after E0081; this is the next actual original GSC initialization blocker, ahead of optional world-object expansion.",
     "do_not_repeat": [
-      "E0040 binder/bootstrap decode",
-      "E0074–75 closed caller/backend/filter/queue original ranges",
-      "E0077–79 native event/source scope audit without changed dependency",
-      "Unchanged E0048 refusal audit/preflight without actual new provider work",
-      "Unchanged E0071 menu blocker",
-      "New original capture while existing E0080 image covers needed addresses"
+      "Closed E0080 API capture/bootstrap/world factory",
+      "Closed E0081 numeric GetFloat/CastFloat/RC proof or passing suites without changed dependency",
+      "Unchanged early getanimlength:24 probe",
+      "Unchanged E0071 menu blocker/full Training",
+      "New test infrastructure/census without concrete architecture need"
     ],
-    "verification": "Pin new ENGINE function spans/actual table origin, static CFG/type/conversion proof and narrowly justified oracle only if necessary. Production fix with real control/stack/Session cases, original resources unchanged and affected consumers compiled.",
-    "preserved_blockers": "E0048 semantics/frontier unresolved but ENGINE bytes now available; E0071 input and overdue full Training unchanged. Do not mark numeric correctness or full game passed from this capture."
+    "verification": "Existing accepted R233/map-length contracts and real VM/Session/GAME host; qualify source/selection/lifetime first, meaningful components, affected build, single targeted genuine probe if changed.",
+    "preserved_blockers": "E0071 full Training overdue/last attempt69/passnull unchanged. GetFloat strings/ambient/other numeric operators partial; postlink/ATR intake, world map retirement/notify and full magicbullet remain open."
   }
 }

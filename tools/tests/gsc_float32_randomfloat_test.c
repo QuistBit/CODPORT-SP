@@ -123,13 +123,18 @@ static void typedCases(int stack){
   init(&t,"main(){report(randomfloat(0.2,99));}");t.profile.precision_bits=p==0?24:p==1?53:64;t.profile.rounding=rc;
   snprintf(name,sizeof(name),"typed_pc%u_rc%u",t.profile.precision_bits,rc);runRuntime(&t,name,stack,1,1,1);
  }
+ for(p=0;p<3;p++)for(rc=0;rc<4;rc++){
+  init(&t,"main(){b=getcvarint(\"bound\");report(randomfloat(b));}");t.query_integer=16777217;t.profile.precision_bits=p==0?24:p==1?53:64;t.profile.rounding=rc;
+  snprintf(name,sizeof(name),"typed_int_pc%u_rc%u",t.profile.precision_bits,rc);runRuntime(&t,name,stack,1,1,1);
+ }
+ init(&t,"main(){report(randomfloat(513));}");runRuntime(&t,"typed_literal_integer513",stack,1,1,1);
  init(&t,"main(){b=getcvarfloat(\"bound\");report(randomfloat(b));}");runRuntime(&t,"typed_dynamic_decimal",stack,1,1,1);
  init(&t,"main(){report(randomfloat(-0.2));}");runRuntime(&t,"typed_negative_decimal",stack,1,1,1);
  init(&t,"main(){b=getcvarfloat(\"bound\");report(randomfloat(b));}");t.query_bits=UINT32_C(0x80000000);runRuntime(&t,"typed_negative_zero",stack,1,1,1);
  init(&t,"main(){b=getcvarfloat(\"bound\");report(randomfloat(b));}");t.query_bits=UINT32_C(0x08000000);runRuntime(&t,"typed_min_admitted",stack,1,1,1);
  init(&t,"main(){b=getcvarfloat(\"bound\");report(randomfloat(b));}");t.query_bits=UINT32_C(0x07ffffff);runRuntime(&t,"typed_subthreshold_refused",stack,1,1,1);
  init(&t,"main(){report(randomfloat(513.0));}");runRuntime(&t,"typed_float513",stack,1,1,1);
- init(&t,"main(){b=getcvarint(\"bound\");report(randomfloat(b));}");t.query_integer=513;runRuntime(&t,"typed_integer513_refused",stack,1,1,1);
+ init(&t,"main(){b=getcvarint(\"bound\");report(randomfloat(b));}");t.query_integer=513;runRuntime(&t,"typed_integer513",stack,1,1,1);
  init(&t,"main(){report(randomfloat(0.2));}");runRuntime(&t,"typed_runtime_unselected",stack,1,0,1);
  init(&t,"main(){report(randomfloat(0.2));}");runRuntime(&t,"typed_runtime_mismatch",stack,1,2,1);
  init(&t,"main(){report(randomfloat(0.2));}");runRuntime(&t,"typed_draw_host_missing",stack,1,0,0);
@@ -137,9 +142,10 @@ static void typedCases(int stack){
  init(&t,"main(){report(randomfloat(0.2));}");t.fault=3;runRuntime(&t,"typed_reply_changed",stack,1,1,1);
 }
 static void sessionCase(int stack,int k){
- static const char*names[]={"session_current","session_profile_copy_wait","session_invalid_then_valid","session_late_selector","session_unload_reentry","session_selector_reentry","session_read_reentry","session_bad_operation","session_bad_bound","session_draw_overflow","session_reset_stale_id","session_missing_draw"};
+ static const char*names[]={"session_current","session_profile_copy_wait","session_invalid_then_valid","session_late_selector","session_unload_reentry","session_selector_reentry","session_read_reentry","session_bad_operation","session_bad_bound","session_draw_overflow","session_reset_stale_id","session_missing_draw","session_integer513"};
  Trial t;GscModuleFloatArithmeticProfile input;GscSessionSnapshot snap;uint64_t oldId=0;int selected,loaded,start=0,advance=0;
  init(&t,k==1?"main(){wait 0.05;report(randomfloat(0.2));}":"main(){report(randomfloat(0.2));}");
+ if(k==12)init(&t,"main(){wait 0.05;report(randomfloat(513));}");
  if(k==4)t.fault=6;if(k==5)t.fault=7;if(k==6)t.fault=8;if(k==7)t.fault=2;if(k==8)t.fault=3;if(k==9)t.fault=4;
  t.session=makeSession(&t,k!=11);check(t.session!=NULL,"Session factory");input=t.profile;
  if(k==2){input.precision_bits=25;check(!gsc_session_select_float32_randomfloat(t.session,&input,t.error,sizeof(t.error)),"invalid Session profile refusal");input=t.profile;}
@@ -157,7 +163,7 @@ static void sessionCase(int stack,int k){
    if(stack)check(gsc_session_select_stack_vm(t.session,t.id,t.error,sizeof(t.error)),"replacement actual stack");
   }
   start=gsc_session_start(t.session,t.id,100,t.error,sizeof(t.error));
-  if(k==1&&start)advance=gsc_session_advance(t.session,t.id,150,t.error,sizeof(t.error));
+  if((k==1||k==12)&&start)advance=gsc_session_advance(t.session,t.id,150,t.error,sizeof(t.error));
  }
  check(gsc_session_snapshot(t.session,&snap),"Session final snapshot");
  if(k==11)check(!loaded&&!t.draw_calls,"missing host refuses before draw");
@@ -194,7 +200,7 @@ int main(int argc,char**argv){int stack,k;(void)argv;if(argc!=1)return 2;
  printf("RF32_SOURCE {\"schema\":1,\"build_id\":\"%s\",\"configuration\":\"%s\",\"candidate\":%s,\"pointer_bytes\":%u,\"profile_bytes\":%u,\"whole_production_VM\":true,\"diagnostic_hosts\":true,\"GAME_authority\":false,\"original_DLL_calls\":0}\n",RF32_BUILD_ID,RF32_CONFIGURATION,RF32_AVAILABLE?"true":"false",(unsigned)sizeof(void*),(unsigned)sizeof(GscModuleFloatArithmeticProfile));
  for(stack=0;stack<2;stack++){defaults(stack);
 #if RF32_AVAILABLE
- typedCases(stack);for(k=0;k<12;k++)sessionCase(stack,k);
+ typedCases(stack);for(k=0;k<13;k++)sessionCase(stack,k);
 #else
  (void)k;
 #endif
@@ -209,6 +215,6 @@ int main(int argc,char**argv){int stack,k;(void)argv;if(argc!=1)return 2;
  for(stack=0;stack<2;stack++)domains(stack);
  selectors();
 #endif
- check(caseNumber==(RF32_AVAILABLE?88:16),"finite case count");
+ check(caseNumber==(RF32_AVAILABLE?116:16),"finite case count");
  printf("RF32_RESULT {\"schema\":1,\"status\":\"passed\",\"cases\":%d,\"legacy_stack_backends\":2,\"GAME_authority\":false,\"original_DLL_calls\":0}\n",caseNumber);return 0;
 }

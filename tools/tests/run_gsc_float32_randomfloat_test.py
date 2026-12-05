@@ -25,8 +25,8 @@ REFERENCE=ROOT/'docs/optimization/native-game-runtime/evidence/iteration-0035/to
 MANIFEST='gsc-float32-randomfloat-manifest.json'
 EXE='gsc-float32-randomfloat.exe'
 DEFAULT_NAMES=('default_exact','default_decimal_refused','default_integer511','default_integer513_refused','default_missing','default_string_refused','default_host_refused','default_reply_changed')
-TYPED_NAMES=tuple('typed_pc'+str(pc)+'_rc'+str(rc)for pc in(24,53,64)for rc in range(4))+('typed_dynamic_decimal','typed_negative_decimal','typed_negative_zero','typed_min_admitted','typed_subthreshold_refused','typed_float513','typed_integer513_refused','typed_runtime_unselected','typed_runtime_mismatch','typed_draw_host_missing','typed_runtime_reentry','typed_reply_changed')
-SESSION_NAMES=('session_current','session_profile_copy_wait','session_invalid_then_valid','session_late_selector','session_unload_reentry','session_selector_reentry','session_read_reentry','session_bad_operation','session_bad_bound','session_draw_overflow','session_reset_stale_id','session_missing_draw')
+TYPED_NAMES=tuple('typed_pc'+str(pc)+'_rc'+str(rc)for pc in(24,53,64)for rc in range(4))+tuple('typed_int_pc'+str(pc)+'_rc'+str(rc)for pc in(24,53,64)for rc in range(4))+('typed_literal_integer513',)+('typed_dynamic_decimal','typed_negative_decimal','typed_negative_zero','typed_min_admitted','typed_subthreshold_refused','typed_float513','typed_integer513','typed_runtime_unselected','typed_runtime_mismatch','typed_draw_host_missing','typed_runtime_reentry','typed_reply_changed')
+SESSION_NAMES=('session_current','session_profile_copy_wait','session_invalid_then_valid','session_late_selector','session_unload_reentry','session_selector_reentry','session_read_reentry','session_bad_operation','session_bad_bound','session_draw_overflow','session_reset_stale_id','session_missing_draw','session_integer513')
 
 
 def require(ok,message):
@@ -74,7 +74,7 @@ def actual_src_tree():
 
 def source_boundary():
     require(git_output('branch','--show-current')=='optimization/native-game-runtime','Owned automation branch')
-    require(subprocess.run(['git','merge-base','--is-ancestor',PARENT,'HEAD'],cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.PIPE).returncode==0,'Accepted parent ancestry')
+    require(subprocess.run(['git','merge-base','--is-ancestor',PARENT,'HEAD'],cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.PIPE).returncode==0,'Immutable control parent ancestry')
     return {'source_head':git_output('rev-parse','HEAD'),'source_head_src_tree':git_output('rev-parse','HEAD:src'),'actual_current_src_tree':actual_src_tree(),'reference_parent':PARENT,'control_src_tree':BASE_SRC}
 
 
@@ -205,18 +205,19 @@ def validate_output(text,manifest):
     for index,row in enumerate(cases):
         typed(row,fields);name=names[index%len(names)];require(row['schema']==1 and row['case']==index and row['name']==name and row['backend']==('legacy'if index<len(names)else'stack')and row['typed']==(not name.startswith('default_')),'Exact finite case identity')
         pc=53;rc=0
-        if name.startswith('typed_pc'):pc,rc=map(int,re.match(r'typed_pc(\d+)_rc(\d+)',name).groups())
+        if name.startswith(('typed_pc','typed_int_pc')):pc,rc=map(int,re.match(r'typed_(?:int_)?pc(\d+)_rc(\d+)',name).groups())
         require(row['precision_bits']==pc and row['rounding']==rc,'Copied explicit profile')
-        session=name.startswith('session_');draws=0 if name in('default_decimal_refused','default_integer513_refused','default_missing','default_string_refused','typed_subthreshold_refused','typed_integer513_refused','typed_runtime_unselected','typed_runtime_mismatch','typed_draw_host_missing','session_read_reentry','session_missing_draw')else 1
+        session=name.startswith('session_');draws=0 if name in('default_decimal_refused','default_integer513_refused','default_missing','default_string_refused','typed_subthreshold_refused','typed_runtime_unselected','typed_runtime_mismatch','typed_draw_host_missing','session_read_reentry','session_missing_draw')else 1
         success=draws==1 and name not in('default_host_refused','default_reply_changed','typed_runtime_reentry','typed_reply_changed','session_unload_reentry','session_selector_reentry','session_bad_operation','session_bad_bound','session_draw_overflow')
         require(row['draw_calls']==draws and row['commits']==draws and row['outputs']==int(success),'Independent before/after draw and output semantics')
-        require(row['link']==(name not in('session_read_reentry','session_missing_draw'))and row['start']==(success or name=='session_profile_copy_wait')and row['advance']==(name=='session_profile_copy_wait'),'Exact link/start/advance outcomes')
+        require(row['link']==(name not in('session_read_reentry','session_missing_draw'))and row['start']==(success or name in ('session_profile_copy_wait','session_integer513'))and row['advance']==(name in ('session_profile_copy_wait','session_integer513')),'Exact link/start/advance outcomes')
         bound=0x3e800000 if name.startswith('default_')else 0x3e4ccccd
         if name=='default_integer511':bound=0x43ff8000
         if name=='typed_negative_decimal':bound=0xbe4ccccd
         if name=='typed_negative_zero':bound=0x80000000
         if name=='typed_min_admitted':bound=0x08000000
-        if name=='typed_float513':bound=0x44004000
+        if name in ('typed_float513','typed_integer513','typed_literal_integer513','session_integer513'):bound=0x44004000
+        if name.startswith('typed_int_pc'):bound=0x4b800001 if rc==2 else 0x4b800000
         require(row['output_bits']==(projection(bound,16383,rc)if success else 0xdeadbeef),'Independent exact binary32 output/sentinel')
         require(row['request_bound']==((bound if name.startswith('default_')else 0x3f800000)if draws else 0)and row['request_operation']==draws,'Neutral request and fresh operation1; no unintended draw')
         require(row['reads']==(2 if name=='session_reset_stale_id'else 1 if session else 0)and row['releases']==row['reads']and row['current_seen']==(draws if session else 0),'Exact public source lifetime/Session running witness')
