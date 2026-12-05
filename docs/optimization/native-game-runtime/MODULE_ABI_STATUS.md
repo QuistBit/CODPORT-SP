@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0091 /0089 — paired server proposal only.** [Review patch](evidence/iteration-0089/README.md) adds request version2 to existing cod1DObjBuild_t transport for authenticated first factory topology, without changing record size, syscall ID, result version1, DLL exports or client layouts. Version1 admission unchanged; old ENGINE refuses version2. Full proposed modules compile and308bounded source cases pass; this is not runtime paired-ABI/gameplay acceptance. Prototype not applied: replacement/repeated setmodel and current pose incomplete; active source remains`12b5419d4e10b6f8eb05fbe5ddccda78e2bb8222`. No retail ABI equivalence/P9 completion claim.
+
 **E0080 /0078:** actual original ENGINE→GAME script API102DWORD exchange observed at runtime; specific slots21/17/88 resolved and static bodies qualified. Это исследование внутренних script services, не изменение port DLL exports/syscall ABI и не завершение P9. E0040 binder is reused; ENGINE disk packing resolved via private read-only image, bytes not published. [Evidence](evidence/iteration-0078/README.md).
 
 **5 декабря2026 / E0079:** GAME-private combat ticket получил typed native source; g_combat/entity-host/gsc-test consumers согласованно пересобраны. DLL exports E0078/E0079 сверены (`dllEntry`, `vmMain`). Межмодульные syscall/VM/client signatures не менялись; это не retail ABI/P9 приёмка. [Private contract/пределы](evidence/iteration-0077/SERVER_INTERFACE.md).

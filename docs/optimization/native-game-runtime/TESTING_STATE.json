@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 88,
+  "last_completed_development_iteration": 89,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 24,
+    "completed_iterations_since_anchor": 25,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "E0071 unchanged GUI input before map; do not retry without fix/new evidence",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 88
+      "last_checked_iteration": 89
     }
   },
   "last_full_training_attempt": {
@@ -344,19 +344,24 @@
       "GAME_or_gameplay_or_performance_claim": false
     },
     "last_component_result": {
-      "id": "E0090-owned-turret-model-registration",
-      "iteration": 88,
-      "source_parent": "d579cdcdf45d177aa699797a96eb431ef8ccade6",
+      "id": "E0091-separate-factory-DObj-proposal",
+      "iteration": 89,
+      "source_parent": "796d1dc2a42fa37a8d6de98c9bf9cafd53d41528",
       "production_src_tree": "12b5419d4e10b6f8eb05fbe5ddccda78e2bb8222",
-      "status": "BOUNDED_COMPONENT_ACCEPTED_PENDING_DOBJ_AND_GAME",
-      "production_changed": true,
-      "mechanism": "Real EntitySetModel -> owned factory registration/resource receipt/copied row and entity fields; explicit registered-not-posed phase",
-      "component_cases": 182,
-      "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
-      "GAME_sha256": "227dedf49018600fa6b15e67e932e26c15fe44cdf5978b142c7752b04f14b455",
-      "evidence": "evidence/iteration-0088/README.md",
-      "shared_client_ABI_changed": false,
-      "performance_claim": false
+      "proposal_src_tree": "d983c1e6f985abed3a90aa69353504f08a736c77",
+      "status": "COMPILED_COMPONENT_CHECKED_SEPARATE_PROPOSAL_NOT_APPLIED",
+      "production_changed": false,
+      "mechanism": "Explicit first-factory DObj request version2 with unchanged live hull, ENGINE snapshot and private GAME resource/lifetime/keyed cleanup",
+      "component_cases": 308,
+      "proposal_modules": "ENGINE/GAME/CGAME/UI PASS",
+      "evidence": "evidence/iteration-0089/README.md",
+      "integration_change_added": false,
+      "performance_claim": false,
+      "incomplete": [
+        "replacement/repeated setmodel",
+        "actual current tags/pose/firstthink",
+        "independent frame owner/selector"
+      ]
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -390,19 +395,24 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0090-owned-turret-model-registration",
-      "iteration": 88,
-      "source_parent": "d579cdcdf45d177aa699797a96eb431ef8ccade6",
+      "id": "E0091-separate-factory-DObj-proposal",
+      "iteration": 89,
+      "source_parent": "796d1dc2a42fa37a8d6de98c9bf9cafd53d41528",
       "production_src_tree": "12b5419d4e10b6f8eb05fbe5ddccda78e2bb8222",
-      "status": "BOUNDED_COMPONENT_ACCEPTED_PENDING_DOBJ_AND_GAME",
-      "production_changed": true,
-      "mechanism": "Real EntitySetModel -> owned factory registration/resource receipt/copied row and entity fields; explicit registered-not-posed phase",
-      "component_cases": 182,
-      "whole_modules": "ENGINE/GAME/CGAME/UI PASS",
-      "GAME_sha256": "227dedf49018600fa6b15e67e932e26c15fe44cdf5978b142c7752b04f14b455",
-      "evidence": "evidence/iteration-0088/README.md",
-      "shared_client_ABI_changed": false,
-      "performance_claim": false
+      "proposal_src_tree": "d983c1e6f985abed3a90aa69353504f08a736c77",
+      "status": "COMPILED_COMPONENT_CHECKED_SEPARATE_PROPOSAL_NOT_APPLIED",
+      "production_changed": false,
+      "mechanism": "Explicit first-factory DObj request version2 with unchanged live hull, ENGINE snapshot and private GAME resource/lifetime/keyed cleanup",
+      "component_cases": 308,
+      "proposal_modules": "ENGINE/GAME/CGAME/UI PASS",
+      "evidence": "evidence/iteration-0089/README.md",
+      "integration_change_added": false,
+      "performance_claim": false,
+      "incomplete": [
+        "replacement/repeated setmodel",
+        "actual current tags/pose/firstthink",
+        "independent frame owner/selector"
+      ]
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -619,18 +629,20 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B4T2B",
-    "mechanism": "Registered turret model is not a DObj/current tag/initial-pose receipt",
-    "next_step": "Implement actual DObj/current tag/initial-pose transition using saved GAME22630/22960 and native scheduler material. Preserve authenticated registration and exact row/entity allocation/Session/item/CW receipts. Then T2C independent original frame phase and constructor selection, with exact partial-ticket cancellation even retired. Do not activate factory on registration alone.",
-    "resume_evidence": "evidence/iteration-0088/README.md",
-    "implementation_plan": "evidence/iteration-0087/MODEL_PHASE_PLAN.md",
-    "priority_reason": "Concrete next lifetime phase needed by real maps/_tankgun setmodel on spawn result; current registration implementation complete, not external BLOCKED",
-    "verification": "Actual DObj/model/pose/trace producer retirement/reuse/resource fault checks, changed GAME compilation, then one justified changed-frontier probe after consumers/selector",
+    "id": "NGR-0117B4T2B2",
+    "mechanism": "Separate compiled first-factory topology proposal lacks retained replacement/repeated setter and actual current tag/pose phase",
+    "next_step": "Complete replacement/repeated-setmodel lifetime and actual current tag/pose/initial-think using existing DObj/resource/pose services and saved GAME22630/22960. Continue from isolated proposal source, do not integrate first-DObj-only restriction as final semantics. Keep common patch separate, no client changes; then qualify independent original frame owner and selector.",
+    "resume_evidence": "evidence/iteration-0089/README.md",
+    "proposal_patch": "evidence/iteration-0089/proposed-factory-dobj.patch",
+    "proposal_src_tree": "d983c1e6f985abed3a90aa69353504f08a736c77",
+    "priority_reason": "Concrete paired server protocol and GAME consumer now available, no hidden-hull workaround needed; current pose and replacement are internal available implementation work",
+    "verification": "Retained old publication/replacement and current-pose ownership under mutation/deletion/reuse, resource/source receipts, actual current tag checks and changed-module build; one changed-frontier run only after activation",
     "do_not_repeat": [
-      "Accepted E0090 registration/fixture matrix unless affected",
-      "Same E0089 constructor/setmodel predicate audit",
-      "Unchanged spawnTurret4 probe or E0071 menu blocker",
-      "Closed E0081-E0088 proofs or generic new harness without concrete need"
+      "E0091 first-factory/hidden-hull predicate audit or full proposal suite unless changed",
+      "E0090 registration without affected dependency",
+      "Unchanged spawnTurret4/E0071 menu runs",
+      "Closed numeric/root-pose/model/classname/spawn evidence",
+      "New broad census/harness without a concrete missing mechanism"
     ],
     "preserved_blockers": "Wider turret model/tag/occupied/weapon-script behavior unaccepted; previous item/classname/pose/Actor campaign execution TESTING after postlink; wider VM/coercion/range/ambient/CRT domains, full Training overdue E0071 attempt69/passnull; pose/duration/CW copy cost unmeasured; world retirement/notify/full magicbullet open"
   }
