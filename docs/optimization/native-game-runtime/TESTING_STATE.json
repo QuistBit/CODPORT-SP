@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 118,
+  "last_completed_development_iteration": 119,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 54,
+    "completed_iterations_since_anchor": 55,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0071 full Training/input blocker unchanged. E0120 performance candidate rejected; accepted E0119 prototype and pending paired Frame/bootstrap unchanged. No new full attempt/pass/reset.",
+      "reason": "E0071 full Training/input blocker unchanged. E0121 firstthink factory Frame/paired component accepted, real independent bootstrap/model/CM/steady handler12 still pending. No new full attempt/pass/reset.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 118
+      "last_checked_iteration": 119
     }
   },
   "last_full_training_attempt": {
@@ -435,42 +435,46 @@
       }
     ],
     "last_research_result": {
-      "id": "E0120-rejected-lazy-ray-FP-save",
-      "iteration": 118,
-      "source_parent": "a6f98dabfe63e655535a1a9bcc3d4c1319a447d2",
+      "id": "E0121-factory-frame-pair",
+      "iteration": 119,
+      "source_parent": "82954d438179dcede7a623d18dd7cc1c9e673be2",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "accepted_proposal_src_tree": "71b903b097b768a31780f14d174265ad5494815f",
-      "candidate_src_tree": "2419ee6d89d3fc544a2efe90787e4934ff1c7c3d",
-      "status": "REJECTED_PER_RAY_FP_STATE_OVERHEAD",
+      "proposal_src_tree": "0c728c3735fb9e7e518760f9b40a842301c24327",
+      "status": "ACCEPTED_BOUNDED_FACTORY_FRAME_PAIR_NOT_APPLIED",
       "production_changed": false,
-      "accepted_proposal_changed": false,
+      "proposal_changed": true,
       "integration_change_added": false,
-      "cases_per_configuration": 162,
-      "numeric_ray_cases": 2976,
-      "benchmark_runs": 48,
-      "performance_scope": "geometry only",
-      "candidate_GAME_build": false,
-      "accepted_GAME_reused": true,
+      "factory_cases_per_configuration": 162,
+      "pair_cases_per_configuration": 15,
+      "actual_VM_calls_per_pair_configuration": 16,
+      "GAME_compile": "PASS",
+      "GAME_sha256": "3af7461fd775e67df7e522408e91a1052f1ee40351ee024decc4acd5a15808d1",
+      "GAME_actual_dependency_count": 60,
       "game_runs": 0,
+      "performance_AB": false,
       "full_training": false,
-      "evidence": "evidence/iteration-0118/README.md"
+      "evidence": "evidence/iteration-0119/README.md"
     },
     "last_component_result": {
-      "id": "E0094-look-parameter-phase",
-      "iteration": 92,
-      "source_parent": "72b13af9163c6af0d185fc701dbb8521fbe27cb4",
-      "production_src_tree": "1783170e2969885e211c66f39498d31b60d8fc98",
-      "status": "COMPONENT_ACCEPTED_PENDING_TARGETED_GAME",
-      "production_changed": true,
-      "mechanism": "Target/limits parameter-only updates before selected actor animation preparation, both representations; clocks/phase order unchanged",
-      "control_cases": 28,
-      "candidate_cases": 56,
-      "unique_original_helper_cases": 8,
-      "GAME_sha256": "b0d905826462deeb0629789257f1ffee58293e1c58ece6f13ee02b8a68df8af4",
-      "evidence": "evidence/iteration-0092/README.md",
-      "integration_change_added": true,
-      "performance_claim": false,
-      "shared_client_ABI_changed": false
+      "id": "E0121-factory-frame-pair",
+      "iteration": 119,
+      "source_parent": "82954d438179dcede7a623d18dd7cc1c9e673be2",
+      "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
+      "proposal_src_tree": "0c728c3735fb9e7e518760f9b40a842301c24327",
+      "status": "ACCEPTED_BOUNDED_FACTORY_FRAME_PAIR_NOT_APPLIED",
+      "production_changed": false,
+      "proposal_changed": true,
+      "integration_change_added": false,
+      "factory_cases_per_configuration": 162,
+      "pair_cases_per_configuration": 15,
+      "actual_VM_calls_per_pair_configuration": 16,
+      "GAME_compile": "PASS",
+      "GAME_sha256": "3af7461fd775e67df7e522408e91a1052f1ee40351ee024decc4acd5a15808d1",
+      "GAME_actual_dependency_count": 60,
+      "game_runs": 0,
+      "performance_AB": false,
+      "full_training": false,
+      "evidence": "evidence/iteration-0119/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -516,25 +520,25 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0120-rejected-lazy-ray-FP-save",
-      "iteration": 118,
-      "source_parent": "a6f98dabfe63e655535a1a9bcc3d4c1319a447d2",
+      "id": "E0121-factory-frame-pair",
+      "iteration": 119,
+      "source_parent": "82954d438179dcede7a623d18dd7cc1c9e673be2",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "accepted_proposal_src_tree": "71b903b097b768a31780f14d174265ad5494815f",
-      "candidate_src_tree": "2419ee6d89d3fc544a2efe90787e4934ff1c7c3d",
-      "status": "REJECTED_PER_RAY_FP_STATE_OVERHEAD",
+      "proposal_src_tree": "0c728c3735fb9e7e518760f9b40a842301c24327",
+      "status": "ACCEPTED_BOUNDED_FACTORY_FRAME_PAIR_NOT_APPLIED",
       "production_changed": false,
-      "accepted_proposal_changed": false,
+      "proposal_changed": true,
       "integration_change_added": false,
-      "cases_per_configuration": 162,
-      "numeric_ray_cases": 2976,
-      "benchmark_runs": 48,
-      "performance_scope": "geometry only",
-      "candidate_GAME_build": false,
-      "accepted_GAME_reused": true,
+      "factory_cases_per_configuration": 162,
+      "pair_cases_per_configuration": 15,
+      "actual_VM_calls_per_pair_configuration": 16,
+      "GAME_compile": "PASS",
+      "GAME_sha256": "3af7461fd775e67df7e522408e91a1052f1ee40351ee024decc4acd5a15808d1",
+      "GAME_actual_dependency_count": 60,
       "game_runs": 0,
+      "performance_AB": false,
       "full_training": false,
-      "evidence": "evidence/iteration-0118/README.md"
+      "evidence": "evidence/iteration-0119/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -856,25 +860,25 @@
   "next_architecture_task": {
     "id": "NGR-0117B4T2B2B2B3P3B2",
     "status": "IN_PROGRESS",
-    "mechanism": "Continue actual factory Frame/paired ENGINE+GAME integration from accepted E0119; E0120 per-ray FP-save candidates rejected, do not apply or repeat unchanged",
+    "subtask": "Qualify existing independent firstthink bootstrap route; restore missing native steady frame before activation",
+    "mechanism": "E0121 factory firstthink Frame and bounded VM/GAME/ENGINE composition accepted. Next examine existing independent startup/factory entry with real model/trace prerequisites, then eligible addressed bootstrap, not legacy mode43 substitute.",
     "dependencies": [
-      "E0119 current29file NOT_APPLIED proposal/source 71b903b097b768a31780f14d174265ad5494815f",
-      "Actual GAME firstthink scheduling/tag/ordered point-trace/restPitch helper; E0118 private tag/serial/pure scratch owner and unchanged E0117 ENGINE query",
-      "Native trace contract E0119 pinned static metadata, source-only port point-lane closure; real paired composition still pending"
+      "E0121 current29file NOT_APPLIED/source 0c728c3735fb9e7e518760f9b40a842301c24327",
+      "Existing independent common journal/startup and actual factory model/resource owner",
+      "Actual model/FS/world trace boundaries not covered by authored pair fixture"
     ],
     "acceptance": [
-      "GscTurretFactoryFrames currently unchanged and refuses registered model before schedule. Wire new firstthink only under genuine existing frame/map/Session owner, preserve handler12/nextthinktime+50 even missing tag/refused later trap, stop at first fraction<1 and change only restPitch; all-clear keeps old value including word identity",
-      "Exercise actual Frame/firstthink and both GAME/ENGINE production boundaries before lifting registered-model refusal/selector; authored trap tests alone are not paired composition or eligible independent bootstrap/B1C",
-      "Keep admitted primitive/brush point trace lane with mask0x11 and self pass/secondNONE; native locational DObj branch must remain UNAVAILABLE until real collision/priority support. No fake trace/world-only/bbox replacement",
-      "After tag pair do not reacquire owner callbacks. Existing successful port point-trace path has no GAME callback/VM dispatch; keep pure row/allocation/item/clock/full scratch serial fences around every trace. Any future callback-capable backend needs real pose/evaluation receipt revalidation",
-      "E0120 lazy per-ray candidate REJECTED: +52.3percent geometry CPU at31rays despite early-hit gains; do not repeat per-ray full-save/environment-save approaches unchanged. Native lazy endpoint goal remains open, requires different justified FP lifetime design or new representative workload/source evidence; never weaken arithmetic/live-state ownership to force gain.",
-      "Reuse unchanged ENGINE/VM/cache/wire35groups/original numeric witnesses; compile changed GAME/ABI consumers, profile frame/lease/snapshot/alias/VM cost. Full Training/input blocker and performance acceptance remain open"
+      "Use current proposal and existing independent bootstrap tooling; identify actual selected native route/source/resources before a game run, no reinstallation/menu/RDP/unchanged preflight",
+      "One eligible exact-source addressed bootstrap should witness original spawn/registration, due firstthink/tag/point trace/native prefix and next concrete frontier; otherwise save exact internal missing mechanism and implement it",
+      "Keep registered-model steady handler12 refusal and selector OFF until native steady mechanism and real integration are qualified; no no-model fallthrough or fake DObj collision",
+      "E0120 lazy FP-save variants remain rejected, retry only different justified FP lifetime/batching or new representative evidence; preserve exact numerical/live-state semantics",
+      "Profile real owner/snapshot/VM and geometry before production activation; fullTraining/us_intro/Proton/performance remain pending, unchanged successful components reused"
     ],
-    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0117/proposed-game-firstthink.patch",
-    "proposal_src_tree": "71b903b097b768a31780f14d174265ad5494815f",
-    "evidence": "evidence/iteration-0118/README.md",
+    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0119/proposed-factory-frame.patch",
+    "proposal_src_tree": "0c728c3735fb9e7e518760f9b40a842301c24327",
+    "evidence": "evidence/iteration-0119/README.md",
     "not_external_blocker": true,
-    "then": "Eligible independent bootstrap/B1C and bounded integration/performance acceptance"
+    "then": "Original steady frame/remaining collision and bounded integration/performance acceptance before selector"
   },
   "current_test_build": {
     "source_commit": "d166e0942c90b7d4c272b2bedde61b275604d037",
@@ -892,7 +896,7 @@
     "id": "NGR-0117B4T2B2B2B1C",
     "status": "BLOCKED",
     "scope": "Independent map/journal startup, not legacy compatibility",
-    "internal_dependency": "Qualified native constructor/current tags/pose/firstthink/independent frame and an exercising independent bootstrap",
+    "internal_dependency": "E0121 firstthink factory Frame/paired component accepted; qualify actual independent bootstrap, real model/FS/CM and missing steady handler12 before full route acceptance",
     "evidence": "evidence/iteration-0105/coverage-qualification.json",
     "blocks_independent_P1_to_P9": false,
     "retry_when": "Prerequisite implementation changes the actual independent route; no legacy replay as substitute"

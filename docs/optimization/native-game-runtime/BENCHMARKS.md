@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0121 /0119 — no performance measurement.** Functional factory Frame integration, not comparable optimization of prior refusal. Proposed GAME build wall53.272s/60deps/1changed TU/exports PASS, SHA`3af7461fd775e67df7e522408e91a1052f1ee40351ee024decc4acd5a15808d1`; operational CPU/wall/memory/owned cleanup [receipts](evidence/iteration-0119/validation-summary.json) are not server benchmarks.162factory +15paired cases per plain/ASan PASS; real world backend/resources/fullGAME unmeasured. Original eager geometry, owner/snapshot/VM cost and 2ms target remain open; E0120 rejection unchanged.
+
 **E0120 /0118 — geometry A/B candidate REJECTED.** Windows-2025Server-10.0.26100-SP0, Common KVM processor/4vCPUs; same executable/control/candidate kernel/checksum,4ABBArounds/8runs pervariant/workload/48total. CPU GetProcessTimes, wall QPC, peak memory/raw min/max in [data](evidence/iteration-0118/benchmark.json). [Protocol/source/decision](evidence/iteration-0118/README.md).
 
 | Rays | Iterations/run | Control CPU µs/op | Candidate CPU µs/op | CPU change | Wall control/candidate µs/op |
