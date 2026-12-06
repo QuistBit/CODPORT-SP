@@ -1,6 +1,5 @@
-/* Persistent loaded loops. No file IO, allocation, VM call, registration or
- * foreign callback occurs between admission and the final lane publication.
- * PCM is pinned through the real cache evictor, not copied into a stream. */
+/* Persistent loaded loops. A pending candidate stays pinned across optional
+ * OpenAL upload/callbacks; publication requires its copied operation lease. */
 typedef struct {
     int active, start, last_clock, rate;
     SLDLoop request;
@@ -8,12 +7,16 @@ typedef struct {
     sndBuffer *data;
     int length;
     channel_t channel;
+    uint64_t playback;
 } SLDLane;
 static SLDLane sldLanes[MAX_CHANNELS];
 static SLDScene sldScene;
 static uint64_t sldResources[MAX_SFX], sldSerial, sldEndedFrame, sldSequence[MAX_GENTITIES];
 static int sldResourceRates[MAX_SFX];
 static struct {SLDKey key;int stopped;} sldHistory[MAX_GENTITIES];
+static uint64_t sldRevision=1,sldPlaybackSerial;
+static int sldBusy,sldPendingSlot=-1;
+static SLDLane sldPendingPin;
 
 static int SLD_SceneCurrent(void) {
     return sldScene.incarnation && sldScene.epoch && crit && snd.s_soundStarted &&
@@ -21,7 +24,7 @@ static int SLD_SceneCurrent(void) {
         sldScene.server == CL_Cod1AmbientServerId() &&
         sldScene.epoch == SCV_EffectsEpoch() && CL_Cod1AmbientAuthorityReady();
 }
-static int SLD_Current(void) {return SLD_SceneCurrent() && !snd.s_soundMute && !ALab_Active();}
+static int SLD_Current(void) {return SLD_SceneCurrent() && !snd.s_soundMute && (!ALab_Active() || ALab_LoadedReady(dma.speed));}
 static int SLD_KeyEqual(const SLDKey *a, const SLDKey *b) {
     return a->entity_epoch == b->entity_epoch && a->alias_generation == b->alias_generation && a->resource == b->resource &&
         a->entity == b->entity && a->generation == b->generation &&
@@ -39,9 +42,15 @@ static int SLD_ResourceCurrent(const SLDLane *lane) {
         lane->data && lane->sfx->soundData==lane->data && lane->sfx->soundLength==lane->length &&
         lane->length>0 && lane->rate==dma.speed && sldResourceRates[h]==dma.speed;
 }
+#include "snd_cod1_loaded_al.inc"
 void S_Cod1LoadedClear(int all) {
+    uint64_t cookies[MAX_CHANNELS];int i,previous=sldBusy;
+    sldBusy=1;SLD_Bump();for(i=0;i<MAX_CHANNELS;i++)cookies[i]=sldLanes[i].playback;
     memset(sldLanes,0,sizeof(sldLanes));
     if(all){memset(&sldScene,0,sizeof(sldScene));sldEndedFrame=0;memset(sldSequence,0,sizeof(sldSequence));memset(sldHistory,0,sizeof(sldHistory));}
+    for(i=0;i<MAX_CHANNELS;i++)if(cookies[i])ALab_LoadedRelease(i,cookies[i]);
+    if(sldPendingPin.active){ALab_LoadedAbort(sldPendingPin.playback);ALab_LoadedRelease(sldPendingSlot,sldPendingPin.playback);}
+    sldBusy=previous; /* in-flight pin belongs to its returning stack */
 }
 void S_Cod1LoadedCacheReset(void) {
     S_Cod1LoadedClear(1);memset(sldResources,0,sizeof(sldResources));memset(sldResourceRates,0,sizeof(sldResourceRates));
@@ -55,16 +64,19 @@ void S_Cod1LoadedLoaded(const sfx_t *sfx) {
     }
 }
 int S_Cod1LoadedReset(const SLDScene *input) {
-    SLDScene scene;
-    if(!input)return 0;scene=*input;
+    SLDScene scene;uint64_t operation;void*lock=crit;
+    if(!input || sldBusy || sldRevision==UINT64_MAX)return 0;scene=*input;
     if(!scene.incarnation || scene.incarnation==UINT64_MAX || !scene.epoch ||
        !scene.server || !crit || !snd.s_soundStarted || cls.state!=CA_ACTIVE ||
        scene.server!=CL_Cod1AmbientServerId() || scene.epoch!=SCV_EffectsEpoch() ||
        !CL_Cod1AmbientAuthorityReady())return 0;
     if(sldScene.incarnation && scene.server==sldScene.server && scene.incarnation<=sldScene.incarnation)return 0;
-    S_Cod1LoadedClear(1);sldScene=scene;return 1;
+    operation=sldRevision+1;S_Cod1LoadedClear(1);
+    if(sldRevision!=operation || crit!=lock || !crit || !snd.s_soundStarted || cls.state!=CA_ACTIVE || scene.server!=CL_Cod1AmbientServerId() || scene.epoch!=SCV_EffectsEpoch() || !CL_Cod1AmbientAuthorityReady())return 0;
+    sldScene=scene;return 1;
 }
 int S_Cod1LoadedUsesSfx(const sfx_t *sfx) {
+    if(sldPendingPin.active && (!sfx || sldPendingPin.sfx==sfx))return 1;
     int i;for(i=0;i<MAX_CHANNELS;i++)if(sldLanes[i].active && (!sfx || sldLanes[i].sfx==sfx))return 1;return 0;
 }
 int S_Cod1LoadedInvalidate(const sfx_t *sfx) {
@@ -81,9 +93,9 @@ uint64_t S_Cod1LoadedResource(int handle) {
     return sldResourceRates[handle]==dma.speed?sldResources[handle]:0;
 }
 int S_Cod1LoadedLoop(const SLDLoop *input) {
-    SLDLoop r;SLDLane next,*old=NULL;int i,slot=-1;unsigned g,p;
+    SLDLoop r;SLDLane next,*old=NULL;int i,slot=-1,ok=0;unsigned g,p;uint64_t operation;
     C1LParameters parameters;
-    if(!input)return 0;r=*input;
+    if(!input || sldBusy || sldRevision==UINT64_MAX)return 0;r=*input;
     if(!SLD_Current() || r.scene.incarnation!=sldScene.incarnation || r.scene.epoch!=sldScene.epoch ||
        r.scene.server!=sldScene.server || s_paintedtime<0 || dma.speed<=0 ||
        !r.frame || r.frame==UINT64_MAX || r.frame<=sldEndedFrame ||
@@ -108,38 +120,48 @@ int S_Cod1LoadedLoop(const SLDLoop *input) {
     if(old && SLD_KeyEqual(&old->request.key,&r.key)){
         if(!SLD_ResourceCurrent(old) || r.frame<old->request.frame || s_paintedtime<old->last_clock)return 0;
         /* Refresh never re-registers, restarts or redraws pitch. */
-        old->request=r;old->channel.master_vol=(int)(127*(float)((double)r.range.volume_min*(double).8f)+.5f);
-        old->last_clock=s_paintedtime;sldSequence[r.key.entity]=r.sequence;
-        sldHistory[r.key.entity].key=r.key;sldHistory[r.key.entity].stopped=0;return 1;
+        next=*old;next.request=r;next.channel.master_vol=(int)(127*(float)((double)r.range.volume_min*(double).8f)+.5f);
+        next.last_clock=s_paintedtime;goto publish;
     }
     if(slot<0)return 0;
     if(r.sequence==sldSequence[r.key.entity] && (old || sldHistory[r.key.entity].stopped ||
        !SLD_SameLifetime(&sldHistory[r.key.entity].key,&r.key)))return 0;
     if(r.spatial && !C1L_WithinDistance(listener_origin,r.origin,r.dist_max))return 2;
-    /* No callback or allocation from here through publication. Preserve the
-     * existing engine CRT draw stream; draws occur only on a fresh lane. */
+    if(sldPlaybackSerial==UINT64_MAX)return 0;
+    /* Native fresh prefix stays consumed even if a later backend fails. */
     g=(unsigned)rand();p=(unsigned)rand();
     if(!C1L_ResolveDraws(&r.range,&r.range,0,g,p,&parameters))return 0;
     next.active=1;next.start=next.last_clock=s_paintedtime;
     next.channel.cod1Alias=qtrue;next.channel.cod1Pitch=parameters.pitch;
     next.channel.master_vol=(int)(127*parameters.gain+.5f);next.channel.thesfx=next.sfx;
-    sldLanes[slot]=next;sldSequence[r.key.entity]=r.sequence;
-    sldHistory[r.key.entity].key=r.key;sldHistory[r.key.entity].stopped=0;return 1;
+    next.playback=++sldPlaybackSerial;
+publish:
+    sldBusy=1;operation=sldRevision;sldPendingPin=next;sldPendingPin.active=1;sldPendingSlot=slot;
+    if(SLD_ApplyAL(slot,&next,s_paintedtime,operation) && sldRevision==operation && SLD_Current() && SLD_ResourceCurrent(&next)){
+        sldLanes[slot]=next;sldSequence[r.key.entity]=r.sequence;sldHistory[r.key.entity].key=r.key;sldHistory[r.key.entity].stopped=0;ok=1;
+    }
+    memset(&sldPendingPin,0,sizeof(sldPendingPin));sldPendingSlot=-1;
+    if(!ok && sldRevision==operation){
+        if(!SLD_Current())S_Cod1LoadedClear(1);
+        else if(sldLanes[slot].active && !SLD_ResourceCurrent(sldLanes+slot))SLD_Drop(slot);
+    }
+    sldBusy=0;return ok;
 }
 int S_Cod1LoadedStop(const SLDScene *scene,const SLDKey *key,uint64_t sequence) {
-    int i;if(!scene || !key || !SLD_SceneCurrent() || scene->incarnation!=sldScene.incarnation ||
+    int i;if(sldBusy || !scene || !key || !SLD_SceneCurrent() || scene->incarnation!=sldScene.incarnation ||
        scene->epoch!=sldScene.epoch || scene->server!=sldScene.server)return 0;
     if(!memchr(key->alias,0,sizeof(key->alias)))return 0;
     for(i=0;i<MAX_CHANNELS;i++)if(sldLanes[i].active && sldLanes[i].request.sequence==sequence &&
-       SLD_KeyEqual(&sldLanes[i].request.key,key)){sldHistory[key->entity].stopped=1;memset(sldLanes+i,0,sizeof(sldLanes[i]));return 1;}
+       SLD_KeyEqual(&sldLanes[i].request.key,key)){int ok;sldBusy=1;sldHistory[key->entity].stopped=1;ok=SLD_Drop(i) && SLD_SceneCurrent();sldBusy=0;return ok;}
     return 0;
 }
 int S_Cod1LoadedEndFrame(const SLDScene *scene,uint64_t frame) {
-    int i;if(!scene || !SLD_SceneCurrent() || scene->incarnation!=sldScene.incarnation || scene->epoch!=sldScene.epoch ||
+    int i;if(sldBusy || !scene || !SLD_SceneCurrent() || scene->incarnation!=sldScene.incarnation || scene->epoch!=sldScene.epoch ||
        scene->server!=sldScene.server || !frame || frame==UINT64_MAX || frame<=sldEndedFrame)return 0;
     for(i=0;i<MAX_CHANNELS;i++)if(sldLanes[i].active && sldLanes[i].request.frame>frame)return 0;
-    for(i=0;i<MAX_CHANNELS;i++)if(sldLanes[i].active && sldLanes[i].request.frame!=frame)memset(sldLanes+i,0,sizeof(sldLanes[i]));
-    sldEndedFrame=frame;return 1;
+    sldBusy=1;for(i=0;i<MAX_CHANNELS;i++)if(sldLanes[i].active && sldLanes[i].request.frame!=frame){if(!SLD_Drop(i)){sldBusy=0;return 0;}}
+    if(!SLD_SceneCurrent()){sldBusy=0;return 0;}
+    sldEndedFrame=frame;sldBusy=0;return 1;
 }
 int S_Cod1LoadedMasterActive(void) {
     int i;if(!SLD_Current())return 0;
@@ -148,21 +170,16 @@ int S_Cod1LoadedMasterActive(void) {
 }
 static int S_Cod1AliasMasterActive(void) {return SCV_MasterActive() || S_Cod1LoadedMasterActive();}
 void S_Cod1LoadedMix(int clock,int count) {
-    int i;if(count<=0 || !sldScene.incarnation)return;
+    int i;if(sldBusy || count<=0 || !sldScene.incarnation)return;
     if(clock<0 || clock>INT_MAX-count || !SLD_Current()){S_Cod1LoadedClear(1);return;}
-    for(i=0;i<MAX_CHANNELS;i++){
-        SLDLane *lane=sldLanes+i;channel_t *ch=&lane->channel;SLDLoop *r=&lane->request;
+    sldBusy=1;for(i=0;i<MAX_CHANNELS;i++){
+        SLDLane *lane=sldLanes+i;channel_t *ch=&lane->channel;
         if(!lane->active)continue;
         if(clock<lane->last_clock || clock<lane->start || !SLD_ResourceCurrent(lane)){
-            memset(lane,0,sizeof(*lane));continue;
+            if(!SLD_Drop(i))break;continue;
         }
-        if(r->spatial)S_Cod1SpatializeSlave(r->origin,ch->master_vol,&ch->leftvol,&ch->rightvol,
-            r->dist_min,r->dist_max,r->mix_mode==2?r->slave_cap:-1);
-        else{
-            int volume=ch->master_vol;
-            if(r->mix_mode==2 && S_Cod1AliasMasterActive() && r->slave_cap<(float)volume/127)volume=(int)(127*r->slave_cap);
-            ch->leftvol=ch->rightvol=volume;
-        }
+        SLD_Channel(lane,ch);
         S_Cod1LoadedPaint(ch,lane->sfx,count,clock-lane->start);lane->last_clock=clock+count;
     }
+    sldBusy=0;
 }

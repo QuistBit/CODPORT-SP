@@ -12,11 +12,12 @@ static void S_AL_LabInit(void){
 static void S_AL_LabShutdown(void){ALab_Shutdown();Cmd_RemoveCommand("s_al_info");}
 static short *S_AL_PCM(sfx_t *sfx){short *pcm;int copied=0;const sndBuffer *part;if(!sfx||sfx->soundLength<=0||sfx->soundCompressionMethod!=0)return NULL;pcm=Hunk_AllocateTempMemory(sfx->soundLength*2);for(part=sfx->soundData;part&&copied<sfx->soundLength;part=part->next){int count=sfx->soundLength-copied;if(count>SND_CHUNK_SIZE)count=SND_CHUNK_SIZE;memcpy(pcm+copied,part->sndChunk,count*2);copied+=count;}if(copied!=sfx->soundLength){Hunk_FreeTempMemory(pcm);return NULL;}return pcm;}
 void S_AL_RenderBlock(portable_samplepair_t *paint,int frames){
- int i,slot;float global=s_mute->integer?0:s_volume->value*snd.volCurrent;
+ int i,slot,loadedOutput;float global=s_mute->integer?0:s_volume->value*snd.volCurrent;
  const char *map=Cvar_VariableString("mapname");
  if(!ALab_Active())return;
  if(Q_stricmp(map,alLabMap)){void *data=NULL;char path[MAX_QPATH];int bytes;ALab_Clear(1,1);Q_strncpyz(alLabMap,map,sizeof(alLabMap));Com_sprintf(path,sizeof(path),"eagle/%s.eal",map);bytes=FS_ReadFile(path,&data);ALab_LoadEal(data,bytes,map);if(data)FS_FreeFile(data);}
  ALab_Listener(listener_origin,listener_axis[0],listener_axis[2],alLabEffects->integer);
+ loadedOutput=S_Cod1LoadedALRender(s_paintedtime);
  for(i=0;i<MAX_CHANNELS;i++){channel_t *ch=&s_channels[i];short *pcm=NULL;const float *origin;float gain;int local,wet;
   if(!ch->thesfx||ch->startSample==START_SAMPLE_IMMEDIATE)continue;
   origin=ch->fixed_origin?ch->origin:snd.entityPositions[ch->entnum];local=ch->entnum==listener_number;wet=ch->entchannel!=CHAN_LOCAL&&ch->entchannel!=CHAN_LOCAL_SOUND&&ch->entchannel!=CHAN_ANNOUNCER;
@@ -38,5 +39,6 @@ void S_AL_RenderBlock(portable_samplepair_t *paint,int frames){
   gain=local?(float)s_rawVolume[i].left/256*(channels==1?1.41421356f:1):(float)(s_rawVolume[i].left+s_rawVolume[i].right)/256*.70710678f;
   ALab_Stream(i,s_paintedtime,s_rawend[i],(int*)s_rawsamples[i],MAX_RAW_SAMPLES-1,channels,origin,local,spatial,gain);
  }
- ALab_Render((int*)paint,frames);
+ if(loadedOutput)ALab_Render((int*)paint,frames);
+ else ALab_Skip(frames); /* keep base PCM this block, advance existing AL clock */
 }

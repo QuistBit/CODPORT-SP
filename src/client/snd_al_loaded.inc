@@ -81,12 +81,13 @@ extern "C" void ALab_LoadedAbort(unsigned long long cookie) {
 extern "C" int ALab_LoadedCommit(int slot,unsigned long long cookie) {
  if(slot<0||slot>=NLOADED||!cookie||loadedPendingSlot!=slot||loadedPending.cookie!=cookie||
     !loadedCurrent(loadedPending.revision,loadedPending.contextId))return 0;
- auto revision=loadedRevision,id=loadedContext;
+ auto revision=loadedRevision,id=loadedContext,serial=loadedPending.serial;
  qalSourcePlay(loadedPending.voice.source);
- if(!loadedCurrent(revision,id))return 0;
+ if(!loadedCurrent(revision,id)||loadedPendingSlot!=slot||loadedPending.cookie!=cookie||loadedPending.serial!=serial)return 0;
  ALint state=0;qalGetSourcei(loadedPending.voice.source,AL_SOURCE_STATE,&state);
  if(qalGetError()!=AL_NO_ERROR||state!=AL_PLAYING)return 0;
  LoadedVoice old=loadedVoices[slot];loadedVoices[slot]=loadedPending;loadedPending=LoadedVoice{};loadedPendingSlot=-1;
+ ++started;
  destroyLoaded(old);
  return loadedCurrent(revision,id)&&loadedVoices[slot].cookie==cookie&&qalGetError()==AL_NO_ERROR;
 }

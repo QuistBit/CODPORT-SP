@@ -89,6 +89,8 @@ int main() {
      * DLL or restore old bookkeeping after Shutdown. */
     eaxSet=reenterEax;reentry=2;assert(!prepare(0,7));assert(!ALab_Active()&&!loadedPending.cookie&&!loadedPreparing);
     assert(ALab_Init(22050,0,nullptr)&&prepare(0,8)&&ALab_LoadedCommit(0,8));++groups;
+    getDouble=reinterpret_cast<LPALGETSOURCEDSOFT>(qalGetProcAddress("alGetSourcedSOFT"));assert(getDouble);
+    ALab_Skip(8);getDouble(loadedVoices[0].voice.source,AL_SAMPLE_OFFSET,&cursor);assert(cursor==8);
     assert(ALab_LoadedRelease(0,8)&&!ALab_LoadedPlaying(0,8,108));ALab_Shutdown();assert(!ALab_LoadedReady(22050));++groups;
     std::printf("PASS %d actual OpenAL loaded-loop groups; real loopback PCM/cursor/resources\n",groups);
     return 0;

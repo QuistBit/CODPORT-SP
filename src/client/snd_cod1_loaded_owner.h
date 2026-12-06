@@ -2,8 +2,8 @@
 #define SND_COD1_LOADED_OWNER_H
 /* ENGINE-private service, NOT a GAME/CGAME syscall or shared wire ABI.
  * Calls must own the existing sound critical section. Intake accepts only
- * already registered PCM and an authenticated current scene; no IO/callbacks.
- * A paired transport and the per-source OpenAL adapter are still separate. */
+ * already registered PCM and an authenticated current scene. Backend calls
+ * retain a pending resource pin and copied operation lease. No shared wire. */
 #include "../game/bg_cod1_loop_parameters.h"
 typedef struct { uint64_t incarnation, epoch; uint32_t server; } SLDScene;
 typedef struct {
@@ -33,5 +33,6 @@ int S_Cod1LoadedUsesSfx(const sfx_t *sfx); /* NULL asks whether any PCM is pinne
 int S_Cod1LoadedInvalidate(const sfx_t *sfx);
 int S_Cod1LoadedMasterActive(void);
 void S_Cod1LoadedMix(int clock, int count);
+int S_Cod1LoadedALRender(int clock);
 void S_Cod1LoadedPaint(channel_t *channel, const sfx_t *sfx, int count, int cursor);
 #endif

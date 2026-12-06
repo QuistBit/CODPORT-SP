@@ -19,7 +19,18 @@ static int snd_vol=256,alActive,ready=1,streamMaster,draws,frees,loads,expectErr
 static uint32_t server=7;static uint64_t epoch=19;
 static jmp_buf errorJump;
 static sndBuffer pcm[3];
+static cvar_t testVolume,testMute;
+cvar_t *s_volume=&testVolume,*s_mute=&testMute;
+#ifndef COD1_LOADED_BRIDGE_TEST
 static int ALab_Active(void){return alActive;}
+int ALab_LoadedReady(int rate){(void)rate;return 0;}
+int ALab_LoadedPlaying(int s,unsigned long long c,unsigned long long r){(void)s;(void)c;(void)r;return 0;}
+int ALab_LoadedPrepare(int s,unsigned long long c,unsigned long long r,const short*p,int n,int hz,const float*x,int a,int b,float g,float v,double o){(void)s;(void)c;(void)r;(void)p;(void)n;(void)hz;(void)x;(void)a;(void)b;(void)g;(void)v;(void)o;return 0;}
+int ALab_LoadedCommit(int s,unsigned long long c){(void)s;(void)c;return 0;}
+int ALab_LoadedUpdate(int s,unsigned long long c,unsigned long long r,const float*p,int a,int b,float g,float v){(void)s;(void)c;(void)r;(void)p;(void)a;(void)b;(void)g;(void)v;return 0;}
+void ALab_LoadedAbort(unsigned long long c){(void)c;}
+int ALab_LoadedRelease(int s,unsigned long long c){(void)s;(void)c;return 0;}
+#endif
 uint32_t CL_Cod1AmbientServerId(void){return server;}
 int CL_Cod1AmbientAuthorityReady(void){return ready;}
 static uint64_t SCV_EffectsEpoch(void){return epoch;}
@@ -55,6 +66,7 @@ static int groups;
 static void base(void){
     int i;S_Cod1LoadedCacheReset();alActive=streamMaster=0;ready=1;server=7;epoch=19;
     snd.s_soundStarted=1;snd.s_soundMute=0;snd.s_numSfx=3;dma.speed=22050;cls.state=CA_ACTIVE;s_paintedtime=100;
+    testVolume.value=1;testMute.integer=0;snd.volCurrent=1;
     memset(s_knownSfx,0,sizeof(s_knownSfx));memset(paintbuffer,0,sizeof(paintbuffer));
     for(i=1;i<3;i++){s_knownSfx[i].inMemory=1;s_knownSfx[i].soundData=pcm+i;s_knownSfx[i].soundLength=5;s_knownSfx[i].lastTimeUsed=i;S_Cod1LoadedLoaded(s_knownSfx+i);}
     for(i=0;i<5;i++){pcm[1].sndChunk[i]=(short)(1000+i*100);pcm[2].sndChunk[i]=(short)(-2000-i*100);}
@@ -66,6 +78,7 @@ static SLDLoop request(unsigned entity,uint64_t seq){
     r.frame=1;r.sequence=seq;r.range.volume_min=r.range.volume_max=1;r.range.pitch_min=.5f;r.range.pitch_max=2;r.dist_max=1000;return r;
 }
 static int lanes(void){int i,n=0;for(i=0;i<MAX_CHANNELS;i++)n+=!!sldLanes[i].active;return n;}
+#ifndef COD1_LOADED_BRIDGE_TEST
 int main(void){
     SLDLoop a,b;SLDLane saved;int before,i;uint64_t token;
     base();a=request(12,1);srand(17);assert(S_Cod1LoadedLoop(&a)==1 && draws==2 && lanes()==1);saved=sldLanes[0];++groups;
@@ -112,3 +125,4 @@ int main(void){
     a=request(0,MAX_CHANNELS+2);a.key.generation++;assert(S_Cod1LoadedLoop(&a)==1 && lanes()==MAX_CHANNELS && draws==before+2);++groups;
     printf("PASS %d loaded owner groups; actual cache eviction/load, numeric cap and PCM kernels\n",groups);return 0;
 }
+#endif
