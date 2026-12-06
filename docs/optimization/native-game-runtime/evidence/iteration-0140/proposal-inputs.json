@@ -1,0 +1,52 @@
+{
+  "parent": "d7d02596003b2f45d249780447065528e89b45bf",
+  "base_candidate_src": "510d6b7d18342e0536bdd16c69f95b3b1b1b73ec",
+  "base_candidate_tree": "a8c7e3b730b3284b6aeaadc5ea6ef371d401fe56",
+  "before": [
+    {
+      "path": "src/client/snd_cod1_native_alias.h",
+      "sha256": "14cfa2ea1ef28df172975212653c162043fdd5b7ef8c27a43fba3b61ee43a36a"
+    },
+    {
+      "path": "src/client/snd_cod1_native_alias.inc",
+      "sha256": "b63c8d43dcd749f55a3d556be9eca89e98d4162bb106a1f1d970a4c7d67b0616"
+    }
+  ],
+  "retained_server_fix": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "142a99da749f90ba961e0c59e22dab5172d66dbb13066a041e10a7905fdf4269"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
+      "sha256": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+    }
+  ],
+  "candidate_tree": "c86a2bef458e42fb867830d559cf9ca5e1bd5466",
+  "candidate_src_tree": "6c60bb55af38eb1fef3723f19e4094937266b10a",
+  "candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
+  "incremental_files": [
+    {
+      "path": "src/client/snd_cod1_native_alias.h",
+      "proposal_sha256": "372d33a50351db126160dd18dd1ca094e2fe424d4d4136a8fcafd2c49debd5c3",
+      "proposal_git_blob_sha256": "a8977aaa99fbfc0377f91433067fb3b8590b6268ebb44acaa16f0ad299d5c821",
+      "normalized_sha256": "a8977aaa99fbfc0377f91433067fb3b8590b6268ebb44acaa16f0ad299d5c821"
+    },
+    {
+      "path": "src/client/snd_cod1_native_alias.inc",
+      "proposal_sha256": "0ecce63989a1b8c1c67b139994c1c981b2057c9bea18bf4f58827d72a471f6a4",
+      "proposal_git_blob_sha256": "2f67eb1920710b3d9a2a3a068975ff029c1b7225bf918e12c80c837a4828debc",
+      "normalized_sha256": "2f67eb1920710b3d9a2a3a068975ff029c1b7225bf918e12c80c837a4828debc"
+    },
+    {
+      "path": "src/client/snd_cod1_native_fresh_math.h",
+      "proposal_sha256": "6392b6eb27929ed983f164a55b3506d86e72ca0ac6013385bb0abaee6263bf1e",
+      "proposal_git_blob_sha256": "6392b6eb27929ed983f164a55b3506d86e72ca0ac6013385bb0abaee6263bf1e",
+      "normalized_sha256": "6392b6eb27929ed983f164a55b3506d86e72ca0ac6013385bb0abaee6263bf1e"
+    }
+  ],
+  "patch_sha256": "5778cedc8d12f793a0fff305740bcded95d09a3b4a9f9f1d5b73980682ec684b",
+  "production_applied": false,
+  "activation": "HOLD / selector OFF",
+  "line_endings": "Baseline Git convention preserved; raw tested/normalized/Git blob hashes pinned; exact patch tree verified."
+}
