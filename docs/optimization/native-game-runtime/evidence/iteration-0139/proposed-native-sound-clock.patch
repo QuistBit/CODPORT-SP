@@ -1,0 +1,107 @@
+diff --git a/src/client/snd_cod1_native_clock.h b/src/client/snd_cod1_native_clock.h
+new file mode 100644
+index 0000000..851738e
+--- /dev/null
++++ b/src/client/snd_cod1_native_clock.h
+@@ -0,0 +1,18 @@
++#ifndef SND_COD1_NATIVE_CLOCK_H
++#define SND_COD1_NATIVE_CLOCK_H
++#include <stdint.h>
++/* ENGINE sound-driver lifetime, not simulation/DMA/entity authority.
++ * Read/Current/Retire require the existing sound critical section.
++ * Begin/Frame acquire it themselves. Receipts remain current until the next
++ * actual sound frame or driver retirement; reads never query the timer. */
++typedef struct {
++ uint64_t audio_instance,serial,frame;
++ uint32_t now,previous,delta,pause_at,resume_delta,paused;
++ float previous_scale,scale;
++} SNCReceipt;
++int S_Cod1NativeClockBegin(void);
++int S_Cod1NativeClockFrame(void);
++void S_Cod1NativeClockRetire(void);
++int S_Cod1NativeClockRead(SNCReceipt*);
++int S_Cod1NativeClockCurrent(const SNCReceipt*);
++#endif
+diff --git a/src/client/snd_cod1_native_clock.inc b/src/client/snd_cod1_native_clock.inc
+new file mode 100644
+index 0000000..79a5e0f
+--- /dev/null
++++ b/src/client/snd_cod1_native_clock.inc
+@@ -0,0 +1,60 @@
++/* Real S_Init/S_Update/S_Shutdown own this clock. No ambient/SCV gate, new
++ * timer origin, backend call or per-command timer query is used here. */
++static SNCReceipt sncClock;
++static uint64_t sncSerial=1;
++static void*sncLock;
++static int sncBusy;
++typedef struct {uint32_t scale_bits;int paused;} SNCInputs;
++static void SNC_Clear(void){memset(&sncClock,0,sizeof(sncClock));sncLock=NULL;}
++static int SNC_Advance(void){if(sncSerial>=UINT64_MAX-1){sncSerial=UINT64_MAX;SNC_Clear();return 0;}++sncSerial;return 1;}
++void S_Cod1NativeClockRetire(void){if(sncSerial!=UINT64_MAX)++sncSerial;SNC_Clear();}
++static int SNC_Inputs(SNCInputs*i){
++ if(!crit||!snd.s_soundStarted||com_errorEntered||!com_timescale||!cl_paused)return 0;
++ i->paused=cl_paused->integer;
++ memcpy(&i->scale_bits,&com_timescale->value,4);return 1;
++}
++static int SNC_Owner(void){return sncSerial!=UINT64_MAX&&sncClock.audio_instance&&sncClock.serial==sncSerial&&sncLock&&sncLock==crit&&snd.s_soundStarted&&!com_errorEntered;}
++int S_Cod1NativeClockRead(SNCReceipt*out){if(!out||sncBusy||!SNC_Owner())return 0;*out=sncClock;return 1;}
++int S_Cod1NativeClockCurrent(const SNCReceipt*r){return r&&!sncBusy&&SNC_Owner()&&!memcmp(r,&sncClock,sizeof(*r));}
++int S_Cod1NativeClockBegin(void){
++ SNCInputs i;SNCReceipt next;void*lock;uint64_t before,committed=0;uint32_t now;int started,ok=0;
++ if(!crit||!snd.s_soundStarted)return 0;
++ lock=crit;Sys_EnterCriticalSection(lock);
++ if(sncBusy||sncSerial==UINT64_MAX||lock!=crit){Sys_LeaveCriticalSection(lock);return 0;}
++ sncBusy=1;before=sncSerial;started=snd.s_soundStarted;
++ now=(uint32_t)Sys_Milliseconds();
++ if(before!=sncSerial||lock!=crit||started!=snd.s_soundStarted||!SNC_Inputs(&i))goto failed;
++ memset(&next,0,sizeof(next));next.now=next.previous=now;next.scale=next.previous_scale=1;
++ if(!SNC_Advance())goto done;
++ next.audio_instance=next.serial=sncSerial;sncClock=next;sncLock=lock;committed=sncSerial;ok=1;goto done;
++failed:if(before==sncSerial)S_Cod1NativeClockRetire();
++done:Sys_LeaveCriticalSection(lock);sncBusy=0;return ok&&committed==sncSerial&&SNC_Owner();
++}
++int S_Cod1NativeClockFrame(void){
++ SNCInputs i;SNCReceipt next;void*lock;uint64_t before,committed=0;uint32_t now,bits;int started,ok=0;
++ if(!crit||!snd.s_soundStarted)return 0;
++ lock=crit;Sys_EnterCriticalSection(lock);
++ if(sncBusy||sncSerial==UINT64_MAX||lock!=crit){Sys_LeaveCriticalSection(lock);return 0;}
++ sncBusy=1;before=sncSerial;started=snd.s_soundStarted;
++ if(!SNC_Owner()||sncClock.frame==UINT64_MAX)goto failed;
++ now=(uint32_t)Sys_Milliseconds();
++ /* The original reads the physical timer before pause/timescale controls.
++  * No callback occurs after this current control snapshot before commit. */
++ if(before!=sncSerial||lock!=crit||started!=snd.s_soundStarted||!SNC_Inputs(&i))goto failed;
++ next=sncClock;next.previous=next.now;next.now=now;next.delta=now-next.previous;next.resume_delta=0;next.previous_scale=next.scale;
++ if(i.paused){if(!next.paused)next.pause_at=now;next.paused=1;}
++ else{
++  if(next.paused)next.resume_delta=now-next.pause_at;
++  next.paused=next.pause_at=0;bits=i.scale_bits;
++  /* Qualified finite domain only. Preserve all positive float bits without
++   * changing FPU mode; nonpositive values select the original fallback1. */
++  if((bits&0x7f800000u)==0x7f800000u)goto failed;
++  if((bits&0x80000000u)||!(bits&0x7fffffffu))next.scale=1;
++  else memcpy(&next.scale,&bits,4);
++ }
++ ++next.frame;
++ if(!SNC_Advance())goto done;
++ next.serial=sncSerial;sncClock=next;committed=sncSerial;ok=1;goto done;
++failed:if(before==sncSerial)S_Cod1NativeClockRetire();
++done:Sys_LeaveCriticalSection(lock);sncBusy=0;return ok&&committed==sncSerial&&SNC_Owner();
++}
+diff --git a/src/client/snd_dma.c b/src/client/snd_dma.c
+index af7ac5f..ff5722e 100644
+--- a/src/client/snd_dma.c
++++ b/src/client/snd_dma.c
+@@ -44,0 +45 @@ If you have questions concerning this license or the applicable additional terms
++#include "snd_cod1_native_clock.h"
+@@ -240,0 +242 @@ void S_Init( void ) {
++		S_Cod1NativeClockBegin();
+@@ -325,0 +328 @@ void S_Shutdown( void ) {
++    S_Cod1NativeClockRetire();
+@@ -1485,0 +1489,4 @@ void S_Update( void ) {
++	/* Original physical sound time advances while paused/registration-muted.
++	 * This receipt does not admit native voices or alter the legacy mixer. */
++	if(snd.s_soundStarted)S_Cod1NativeClockFrame();
++
+@@ -1935,0 +1943 @@ S_StartBackgroundTrack
++#include "snd_cod1_native_clock.inc"
