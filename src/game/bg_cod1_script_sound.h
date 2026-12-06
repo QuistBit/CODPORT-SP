@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <float.h>
 #include <errno.h>
+#include "bg_cod1_sound_channel.h"
 
 #define COD1_SS_LOADED_CAPTION_PROFILE 3
 #define COD1_SS_CAMPAIGN_VOICE_PROFILE 4
@@ -33,7 +34,7 @@ typedef enum {
 typedef struct {Cod1SSReason reason;unsigned line;} Cod1SSDiagnostic;
 typedef struct {
  char path[COD1_SS_PATH_BYTES],channel[16];uint32_t sequence;
- unsigned streamed,mix_mode;float slave_cap;char subtitle[COD1_SS_TEXT_BYTES];
+ unsigned streamed,mix_mode,native_channel;float slave_cap;char subtitle[COD1_SS_TEXT_BYTES];
  float volume_min,volume_max,pitch_min,pitch_max,dist_min,dist_max,probability;
 } Cod1SSVariant;
 typedef struct {
@@ -223,6 +224,10 @@ static Cod1SSResourceStatus Cod1ScriptSoundParseTableIndexed56(const char *data,
    static const char *allowed[]={"auto","body","weapon","voice","item","local"};int found=0;for(k=0;k<6;++k)if(Cod1SS_Equal(values[CHANNEL],allowed[k])){strcpy(v.channel,allowed[k]);found=1;break;}
    if(!found)return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);
   }
+  /* Preserve the original ordinal at registration. The legacy six-name
+   * profile gate above remains unchanged; the native table is not permission
+   * to admit a new channel, loaded master/slave, transport or playback. */
+  {int channel=C1SC_Index(v.channel);if(channel<0)return Cod1SS_Fail(diag,COD1_SS_REASON_UNSUPPORTED,line);v.native_channel=(unsigned)channel;}
   for(j=0;j<plan.count;++j)if(plan.variants[j].sequence==v.sequence)return Cod1SS_Fail(diag,COD1_SS_REASON_DUPLICATE,line);
   plan.variants[plan.count++]=v;
  }

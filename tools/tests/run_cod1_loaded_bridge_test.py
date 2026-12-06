@@ -13,6 +13,7 @@ def main():
     if a.asan:shutil.copyfile(cc.parent/'clang_rt.asan_dynamic-i386.dll',d/'clang_rt.asan_dynamic-i386.dll')
     cs=['tools/tests/cod1_loaded_bridge_test.c','src/game/q_math.c','src/game/q_shared.c'];cpp=['tools/tests/cod1_loaded_bridge_backend.cpp','src/client/al_eal/Chunk.cpp','src/client/al_eal/EalMan.cpp']
     extra=['src/client/snd_cod1_loaded_owner.h','src/client/snd_cod1_loaded_owner.inc','src/client/snd_cod1_loaded_al.inc','src/client/snd_dma.c','src/client/snd_mix.c','src/client/snd_al_lab.inc','src/client/snd_al_lab.cpp','src/client/snd_al_loaded.inc','src/client/snd_al_lab.h','src/client/snd_cod1_loaded_loop.inc','tools/tests/cod1_loaded_owner_test.c']
+    extra += ['src/game/bg_cod1_sound_channel.h','src/game/bg_cod1_script_sound.h']
     flags=['/nologo','/W4','/O2','/MT','/fp:precise','/DWIN32','/D_CRT_SECURE_NO_WARNINGS','/I'+str(ROOT/'src/client'),'/I'+str(ROOT/'tools/tests'),'/I'+str(d)]
     if a.asan:flags+=['/fsanitize=address','/Zi']
     exe=d/'loaded-bridge.exe';objects=[str(d/(Path(x).stem+'.obj'))for x in cs+cpp]

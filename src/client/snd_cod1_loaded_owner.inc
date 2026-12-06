@@ -69,8 +69,8 @@ static int SLD_Request(const SLDLoop*r){int i;
        !r->key.alias[0] || !memchr(r->key.alias,0,sizeof(r->key.alias)) ||
        r->key.handle<=0 || r->key.handle>=snd.s_numSfx || r->key.handle>=MAX_SFX ||
        !r->key.resource || r->key.resource!=sldResources[r->key.handle] ||
-       !C1L_RangeValid(&r->range) || r->spatial>1 || r->mix_mode>2 || r->native_channel>255 ||
-       r->spatial==(r->native_channel==1 || (r->native_channel>=5 && r->native_channel<=9)) ||
+       !C1L_RangeValid(&r->range) || r->spatial>1 || r->mix_mode>2 || !C1SC_Valid(r->native_channel) ||
+       r->spatial!=(unsigned)C1SC_Spatial(r->native_channel) ||
        !CQ_Finite(r->dist_min) || r->dist_min<0 || !CQ_Finite(r->dist_max) || r->dist_max<r->dist_min ||
        !CQ_Finite(r->slave_cap) || r->slave_cap<0 || (r->mix_mode!=2 && CQ_FloatBits(r->slave_cap)))return 0;
     for(i=0;i<3;i++)if(!CQ_Finite(r->origin[i]))return 0;

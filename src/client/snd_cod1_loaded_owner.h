@@ -5,6 +5,7 @@
  * already registered PCM and an authenticated current scene. Backend calls
  * retain a pending resource pin and copied operation lease. No shared wire. */
 #include "../game/bg_cod1_loop_parameters.h"
+#include "../game/bg_cod1_sound_channel.h"
 typedef struct { uint64_t incarnation, epoch; uint32_t server; } SLDScene;
 typedef struct {
     uint64_t entity_epoch, alias_generation, resource;

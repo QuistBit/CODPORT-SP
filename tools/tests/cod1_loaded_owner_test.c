@@ -83,7 +83,17 @@ static int lanes(void){int i,n=0;for(i=0;i<MAX_CHANNELS;i++)n+=!!sldLanes[i].act
 #ifndef COD1_LOADED_BRIDGE_TEST
 int main(void){
     SLDLoop a,b;SLDLane saved;int before,i;uint64_t token;
+    {const char*names[]={"auto","menu","weapon","voice","item","body","local","music","announcer","shellshock"};
+     const char*admitted[]={"auto","body","weapon","voice","item","local"};int ordinals[]={0,5,2,3,4,6};
+     char csv[256];Cod1SSPlan plan;Cod1SSDiagnostic diag;
+     for(i=0;i<10;i++){assert(C1SC_Index(names[i])==i && C1SC_Valid(i));assert(C1SC_Spatial(i)==(i==0 || (i>=2 && i<=4)));}
+     assert(C1SC_Index("VoIcE")==3 && C1SC_Index("weapons")==-1 && C1SC_Index("")==-1 && C1SC_Index(NULL)==-1 && !C1SC_Valid(10) && !C1SC_Valid(255));
+     for(i=0;i<6;i++){sprintf(csv,"name,file,channel\ntest,test.wav,%s\n",admitted[i]);memset(&plan,0,sizeof(plan));
+       assert(Cod1ScriptSoundParseTable(csv,strlen(csv),"test","training",&plan,&diag)==COD1_SS_RESOURCE_READY && plan.count==1 && plan.variants[0].native_channel==(unsigned)ordinals[i]);}
+     sprintf(csv,"name,file,channel\ntest,test.wav,menu\n");assert(Cod1ScriptSoundParseTable(csv,strlen(csv),"test","training",&plan,&diag)==COD1_SS_RESOURCE_HELD);
+    }++groups;
     base();a=request(12,1);srand(17);assert(S_Cod1LoadedLoop(&a)==1 && draws==2 && lanes()==1);saved=sldLanes[0];++groups;
+    b=a;b.native_channel=10;assert(!S_Cod1LoadedOneShot(&b)&&draws==2);b.native_channel=255;assert(!S_Cod1LoadedLoop(&b)&&draws==2);++groups;
     s_paintedtime=117;a.frame=2;a.origin[0]=23;a.range.volume_min=.5f;a.range.volume_max=1.5f;
     assert(S_Cod1LoadedLoop(&a)==1 && draws==2 && sldLanes[0].start==saved.start && sldLanes[0].channel.cod1Pitch==saved.channel.cod1Pitch);
     assert(sldLanes[0].channel.master_vol==(int)(127*(float)((double).5f*(double).8f)+.5f) && sldLanes[0].request.origin[0]==23);++groups;
