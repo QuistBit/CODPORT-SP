@@ -6,7 +6,7 @@ extern "C" {
 int ALab_Init(int rate,int hrtf,void (*log)(const char *));
 void ALab_Shutdown(void);
 int ALab_Active(void);
-/* ENGINE-private loaded-loop namespace, disjoint from legacy voices/loops.
+/* ENGINE-private loaded namespace, disjoint from legacy voices/loops.
  * Prepare uploads without playing; Commit starts and replaces only on success.
  * Caller retains its PCM/scene lease across these operations and aborts on
  * revoked ownership. Refresh never uploads, seeks or restarts a source. */
@@ -14,6 +14,14 @@ int ALab_LoadedReady(int rate);
 int ALab_LoadedPrepare(int slot,unsigned long long cookie,unsigned long long resource,
     const short *pcm,int frames,int rate,const float *position,int relative,int wet,
     float gain,float pitch,double offset);
+/* Finite samples retain an exact owner until Release. Status is observation,
+ * never a restart, retirement, GAME notification or allocation policy. */
+int ALab_LoadedPrepareOneShot(int slot,unsigned long long cookie,unsigned long long resource,
+    const short *pcm,int frames,int rate,const float *position,int relative,int wet,
+    float gain,float pitch,double offset);
+enum { ALAB_LOADED_ERROR=-1, ALAB_LOADED_ABSENT=0,
+       ALAB_LOADED_PLAYING=1, ALAB_LOADED_COMPLETE=2 };
+int ALab_LoadedStatus(int slot,unsigned long long cookie,unsigned long long resource);
 int ALab_LoadedCommit(int slot,unsigned long long cookie);
 int ALab_LoadedUpdate(int slot,unsigned long long cookie,unsigned long long resource,
     const float *position,int relative,int wet,float gain,float pitch);

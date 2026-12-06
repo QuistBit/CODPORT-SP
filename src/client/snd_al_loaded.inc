@@ -3,7 +3,7 @@
  * live until the replacement has actually reached AL_PLAYING. */
 namespace {
 constexpr int NLOADED=96;
-struct LoadedVoice {Voice voice;unsigned long long cookie=0,resource=0,revision=0,contextId=0,serial=0;};
+struct LoadedVoice {Voice voice;unsigned long long cookie=0,resource=0,revision=0,contextId=0,serial=0;bool loop=true;};
 std::array<LoadedVoice,NLOADED> loadedVoices;
 LoadedVoice loadedPending;
 int loadedPendingSlot=-1,loadedClearing=0;
@@ -53,20 +53,20 @@ extern "C" int ALab_LoadedReady(int rate) {
  return active&&!faulted&&context&&dll&&loadedSourced&&rate==sampleRate&&rate>0&&
      loadedRevision!=ULLONG_MAX&&loadedContext!=ULLONG_MAX&&!loadedClearing;
 }
-extern "C" int ALab_LoadedPrepare(int slot,unsigned long long cookie,unsigned long long resource,
- const short *pcm,int frames,int rate,const float *p,int relative,int wet,float gain,float pitch,double offset) {
+static int loadedPrepare(int slot,unsigned long long cookie,unsigned long long resource,
+ const short *pcm,int frames,int rate,const float *p,int relative,int wet,float gain,float pitch,double offset,bool loop) {
  if(!ALab_LoadedReady(rate)||loadedSerial==ULLONG_MAX||loadedPreparing||loadedPending.cookie||slot<0||slot>=NLOADED||!cookie||!resource||
     !pcm||frames<=0||frames>INT_MAX/2||!std::isfinite(offset)||offset<0||offset>=frames||
     !loadedArguments(p,relative,wet,gain,pitch))return 0;
  if(loadedVoices[slot].cookie==cookie)return 0; /* an existing owner must Refresh */
- auto revision=loadedRevision,id=loadedContext;LoadedVoice next;loadedPreparing=true;
+ auto revision=loadedRevision,id=loadedContext;LoadedVoice next;next.loop=loop;loadedPreparing=true;
  try {
   /* Do not hide a prior AL error or falsely acknowledge an unavailable source. */
   if(qalGetError()!=AL_NO_ERROR){loadedPreparing=false;return 0;}
   qalGenSources(1,&next.voice.source);qalGenBuffers(1,&next.voice.buffer);
   if(!loadedCurrent(revision,id)||qalGetError()!=AL_NO_ERROR||!next.voice.source||!next.voice.buffer){if(loadedContextCurrent(id))destroyLoaded(next);loadedPreparing=false;return 0;}
   qalBufferData(next.voice.buffer,AL_FORMAT_MONO16,pcm,frames*2,rate);
-  qalSourcei(next.voice.source,AL_BUFFER,next.voice.buffer);qalSourcei(next.voice.source,AL_LOOPING,AL_TRUE);
+  qalSourcei(next.voice.source,AL_BUFFER,next.voice.buffer);qalSourcei(next.voice.source,AL_LOOPING,loop?AL_TRUE:AL_FALSE);
   loadedSourced(next.voice.source,AL_SAMPLE_OFFSET,offset);
   if(!loadedCurrent(revision,id)||qalGetError()!=AL_NO_ERROR||!loadedParameters(next,p,relative,wet,gain,pitch)||!loadedCurrent(revision,id)){
    if(loadedContextCurrent(id))destroyLoaded(next);loadedPreparing=false;return 0;
@@ -74,6 +74,14 @@ extern "C" int ALab_LoadedPrepare(int slot,unsigned long long cookie,unsigned lo
   next.cookie=cookie;next.resource=resource;next.revision=revision;next.contextId=id;next.serial=++loadedSerial;
   loadedPending=next;loadedPendingSlot=slot;loadedPreparing=false;return 1;
  }catch(...){if(loadedContextCurrent(id))destroyLoaded(next);loadedPreparing=false;return 0;}
+}
+extern "C" int ALab_LoadedPrepare(int slot,unsigned long long cookie,unsigned long long resource,
+ const short *pcm,int frames,int rate,const float *p,int relative,int wet,float gain,float pitch,double offset) {
+ return loadedPrepare(slot,cookie,resource,pcm,frames,rate,p,relative,wet,gain,pitch,offset,true);
+}
+extern "C" int ALab_LoadedPrepareOneShot(int slot,unsigned long long cookie,unsigned long long resource,
+ const short *pcm,int frames,int rate,const float *p,int relative,int wet,float gain,float pitch,double offset) {
+ return loadedPrepare(slot,cookie,resource,pcm,frames,rate,p,relative,wet,gain,pitch,offset,false);
 }
 extern "C" void ALab_LoadedAbort(unsigned long long cookie) {
  if(cookie&&loadedPending.cookie==cookie){destroyLoaded(loadedPending);loadedPendingSlot=-1;}
@@ -85,11 +93,12 @@ extern "C" int ALab_LoadedCommit(int slot,unsigned long long cookie) {
  qalSourcePlay(loadedPending.voice.source);
  if(!loadedCurrent(revision,id)||loadedPendingSlot!=slot||loadedPending.cookie!=cookie||loadedPending.serial!=serial)return 0;
  ALint state=0;qalGetSourcei(loadedPending.voice.source,AL_SOURCE_STATE,&state);
+ if(!loadedCurrent(revision,id)||loadedPendingSlot!=slot||loadedPending.cookie!=cookie||loadedPending.serial!=serial)return 0;
  if(qalGetError()!=AL_NO_ERROR||state!=AL_PLAYING)return 0;
  LoadedVoice old=loadedVoices[slot];loadedVoices[slot]=loadedPending;loadedPending=LoadedVoice{};loadedPendingSlot=-1;
  ++started;
  destroyLoaded(old);
- return loadedCurrent(revision,id)&&loadedVoices[slot].cookie==cookie&&qalGetError()==AL_NO_ERROR;
+ return loadedCurrent(revision,id)&&loadedVoices[slot].cookie==cookie&&loadedVoices[slot].serial==serial&&qalGetError()==AL_NO_ERROR;
 }
 extern "C" int ALab_LoadedUpdate(int slot,unsigned long long cookie,unsigned long long resource,
  const float *p,int relative,int wet,float gain,float pitch)try {
@@ -97,15 +106,24 @@ extern "C" int ALab_LoadedUpdate(int slot,unsigned long long cookie,unsigned lon
  auto &v=loadedVoices[slot];auto revision=loadedRevision,id=loadedContext;
  if(v.cookie!=cookie||v.resource!=resource||!loadedCurrent(revision,id)||!v.voice.source)return 0;
  if(!loadedParameters(v,p,relative,wet,gain,pitch)||!loadedCurrent(revision,id)||v.cookie!=cookie||v.resource!=resource)return 0;
- ALint state=0;qalGetSourcei(v.voice.source,AL_SOURCE_STATE,&state);
- return qalGetError()==AL_NO_ERROR&&state==AL_PLAYING;
+ return ALab_LoadedStatus(slot,cookie,resource)==ALAB_LOADED_PLAYING;
 }catch(...){return 0;}
-extern "C" int ALab_LoadedPlaying(int slot,unsigned long long cookie,unsigned long long resource) {
- if(slot<0||slot>=NLOADED||!cookie||!resource)return 0;
+extern "C" int ALab_LoadedStatus(int slot,unsigned long long cookie,unsigned long long resource) {
+ if(slot<0||slot>=NLOADED||!cookie||!resource||!ALab_LoadedReady(sampleRate))return ALAB_LOADED_ERROR;
  auto &v=loadedVoices[slot];
- if(!ALab_LoadedReady(sampleRate)||v.cookie!=cookie||v.resource!=resource||!v.voice.source)return 0;
- ALint state=0;qalGetSourcei(v.voice.source,AL_SOURCE_STATE,&state);
- return qalGetError()==AL_NO_ERROR&&state==AL_PLAYING;
+ if(v.cookie!=cookie||v.resource!=resource||!v.voice.source)return ALAB_LOADED_ABSENT;
+ auto revision=loadedRevision,id=loadedContext,serial=v.serial;auto source=v.voice.source;bool loop=v.loop;
+ ALint state=0;qalGetSourcei(source,AL_SOURCE_STATE,&state);
+ /* A query may cross an imported backend boundary. Never call into a retired
+  * DLL or let a reused slot's result authenticate the previous playback. */
+ if(!loadedCurrent(revision,id)||v.cookie!=cookie||v.resource!=resource||v.serial!=serial||v.voice.source!=source)return ALAB_LOADED_ERROR;
+ auto error=qalGetError();
+ if(error!=AL_NO_ERROR||!loadedCurrent(revision,id)||v.cookie!=cookie||v.resource!=resource||v.serial!=serial||v.voice.source!=source)return ALAB_LOADED_ERROR;
+ if(state==AL_PLAYING)return ALAB_LOADED_PLAYING;
+ return !loop&&state==AL_STOPPED?ALAB_LOADED_COMPLETE:ALAB_LOADED_ERROR;
+}
+extern "C" int ALab_LoadedPlaying(int slot,unsigned long long cookie,unsigned long long resource) {
+ return ALab_LoadedStatus(slot,cookie,resource)==ALAB_LOADED_PLAYING;
 }
 extern "C" int ALab_LoadedRelease(int slot,unsigned long long cookie) {
  if(slot<0||slot>=NLOADED||!cookie)return 0;

@@ -14,6 +14,88 @@ static ALuint generated;
 static void AL_APIENTRY captureSources(ALsizei n,ALuint *out) noexcept {realGenSources(n,out);if(n)generated=out[0];}
 static void AL_APIENTRY noBuffers(ALsizei n,ALuint *out) noexcept {for(int i=0;i<n;i++)out[i]=0;}
 static void AL_APIENTRY noPlay(ALuint) noexcept {}
+static bool prepare(int slot,unsigned long long owner,double offset=0);
+static decltype(qalGetSourcei) realGetSource;
+static int queryReentry;
+static void AL_APIENTRY reenterQuery(ALuint source,ALenum param,ALint *value) noexcept {
+    realGetSource(source,param,value);
+    int action=queryReentry;queryReentry=0;
+    if(action==1)ALab_Clear(1,1);
+    else if(action==2)ALab_Shutdown();
+    else if(action==3){
+        /* Same cookie/resource reused without a global clear: serial must
+         * revoke the queried lease, even if the numeric source is recycled. */
+        assert(ALab_LoadedRelease(3,300));
+        assert(ALab_LoadedPrepareOneShot(3,300,400,pcm,64,22050,position,1,0,.4f,1,0));
+        assert(ALab_LoadedCommit(3,300));
+    }
+}
+static bool oneShot(int slot,unsigned long long owner,float pitch=1,double offset=0,int spatial=0) {
+    return ALab_LoadedPrepareOneShot(slot,owner,owner+100,pcm,64,22050,position,!spatial,0,.4f,pitch,offset)!=0;
+}
+static void finiteGroups() {
+    ALab_Clear(1,1);
+    assert(ALab_LoadedStatus(3,300,400)==ALAB_LOADED_ABSENT);
+    assert(ALab_LoadedStatus(-1,300,400)==ALAB_LOADED_ERROR && ALab_LoadedStatus(3,0,400)==ALAB_LOADED_ERROR);
+    assert(!oneShot(3,300,1,64)&&!loadedPending.cookie);++groups;
+    assert(oneShot(3,300));auto source=loadedPending.voice.source;ALint loop=1,state=0;
+    qalGetSourcei(source,AL_LOOPING,&loop);qalGetSourcei(source,AL_SOURCE_STATE,&state);
+    assert(!loop&&state==AL_INITIAL&&ALab_LoadedStatus(3,300,400)==ALAB_LOADED_ABSENT);
+    assert(ALab_LoadedCommit(3,300)&&ALab_LoadedStatus(3,300,400)==ALAB_LOADED_PLAYING);++groups;
+    int out[256]{};ALab_Render(out,32);bool nonzero=false;for(int i=0;i<64;i++)nonzero|=out[i]!=0;assert(nonzero);
+    auto serial=loadedVoices[3].serial;auto buffer=loadedVoices[3].voice.buffer;
+    assert(ALab_LoadedStatus(3,300,400)==ALAB_LOADED_PLAYING);
+    ALab_Render(out,128);assert(ALab_LoadedStatus(3,300,400)==ALAB_LOADED_COMPLETE);++groups;
+    assert(ALab_LoadedStatus(3,300,400)==ALAB_LOADED_COMPLETE && loadedVoices[3].serial==serial);
+    assert(loadedVoices[3].voice.source==source&&loadedVoices[3].voice.buffer==buffer);
+    assert(!ALab_LoadedPlaying(3,300,400)&&!ALab_LoadedUpdate(3,300,400,position,1,0,.4f,1));
+    assert(ALab_LoadedStatus(3,300,400)==ALAB_LOADED_COMPLETE);
+    assert(ALab_LoadedRelease(3,300)&&ALab_LoadedStatus(3,300,400)==ALAB_LOADED_ABSENT);++groups;
+    /* Two simultaneous finite playbacks of the same PCM are independent;
+     * no entity singleton or loop refresh identity is inferred by backend. */
+    assert(oneShot(3,300,.5f)&&ALab_LoadedCommit(3,300));
+    assert(oneShot(4,301,2,0,1)&&ALab_LoadedCommit(4,301));
+    assert(prepare(0,302)&&ALab_LoadedCommit(0,302));
+    ALab_Render(out,32);
+    assert(ALab_LoadedStatus(3,300,400)==ALAB_LOADED_PLAYING);
+    assert(ALab_LoadedStatus(4,301,401)==ALAB_LOADED_COMPLETE);
+    assert(ALab_LoadedStatus(0,302,402)==ALAB_LOADED_PLAYING);++groups;
+    ALab_Render(out,128);assert(ALab_LoadedStatus(3,300,400)==ALAB_LOADED_COMPLETE);
+    assert(ALab_LoadedStatus(0,302,402)==ALAB_LOADED_PLAYING);
+    assert(ALab_LoadedRelease(3,300)&&ALab_LoadedRelease(4,301));
+    assert(oneShot(3,300,1,63.5)&&ALab_LoadedCommit(3,300));ALab_Render(out,2);
+    assert(ALab_LoadedStatus(3,300,400)==ALAB_LOADED_COMPLETE);++groups;
+    /* Backend fault, stale cookie/resource and stopped loop cannot fabricate
+     * finite completion. Errors leave retained ownership for exact cleanup. */
+    assert(ALab_LoadedStatus(3,999,400)==ALAB_LOADED_ABSENT && ALab_LoadedStatus(3,300,999)==ALAB_LOADED_ABSENT);
+    faulted=true;assert(ALab_LoadedStatus(3,300,400)==ALAB_LOADED_ERROR);faulted=false;
+    qalSourceStop(loadedVoices[0].voice.source);assert(ALab_LoadedStatus(0,302,402)==ALAB_LOADED_ERROR);++groups;
+    /* A refused finite replacement cannot destroy the previous loop. */
+    assert(prepare(0,303)&&ALab_LoadedCommit(0,303));
+    assert(oneShot(0,304));auto savePlay=qalSourcePlay;qalSourcePlay=noPlay;
+    assert(!ALab_LoadedCommit(0,304));qalSourcePlay=savePlay;ALab_LoadedAbort(304);
+    assert(ALab_LoadedStatus(0,303,403)==ALAB_LOADED_PLAYING);++groups;
+    assert(ALab_LoadedRelease(3,300)&&oneShot(3,300)&&ALab_LoadedCommit(3,300));
+    realGetSource=qalGetSourcei;qalGetSourcei=reenterQuery;queryReentry=3;
+    assert(ALab_LoadedStatus(3,300,400)==ALAB_LOADED_ERROR);qalGetSourcei=realGetSource;
+    assert(ALab_LoadedStatus(3,300,400)==ALAB_LOADED_PLAYING);++groups;
+    qalGetSourcei=reenterQuery;queryReentry=1;
+    assert(ALab_LoadedStatus(3,300,400)==ALAB_LOADED_ERROR);qalGetSourcei=realGetSource;
+    assert(ALab_LoadedStatus(3,300,400)==ALAB_LOADED_ABSENT);++groups;
+    assert(oneShot(3,300)&&ALab_LoadedCommit(3,300));qalGetSourcei=reenterQuery;queryReentry=2;
+    assert(ALab_LoadedStatus(3,300,400)==ALAB_LOADED_ERROR&&!ALab_Active());
+    assert(ALab_Init(22050,0,nullptr)&&ALab_LoadedReady(22050));++groups;
+    assert(oneShot(3,300)&&ALab_LoadedCommit(3,300));realGetSource=qalGetSourcei;qalGetSourcei=reenterQuery;queryReentry=3;
+    assert(!ALab_LoadedUpdate(3,300,400,position,1,0,.4f,1));qalGetSourcei=realGetSource;
+    assert(ALab_LoadedStatus(3,300,400)==ALAB_LOADED_PLAYING);++groups;
+    qalGetSourcei=reenterQuery;queryReentry=2;
+    assert(!ALab_LoadedUpdate(3,300,400,position,1,0,.4f,1)&&!ALab_Active());
+    assert(ALab_Init(22050,0,nullptr)&&ALab_LoadedReady(22050));++groups;
+    /* Commit has the same imported-query boundary as status. */
+    assert(oneShot(3,300));realGetSource=qalGetSourcei;qalGetSourcei=reenterQuery;queryReentry=2;
+    assert(!ALab_LoadedCommit(3,300)&&!ALab_Active());
+    assert(ALab_Init(22050,0,nullptr)&&ALab_LoadedReady(22050));++groups;
+}
 static EaxFn realEax;
 static int reentry;
 static ALenum AL_APIENTRY reenterEax(const GUID*guid,ALuint property,ALuint source,ALvoid*value,ALuint bytes) {
@@ -29,7 +111,7 @@ static ALenum AL_APIENTRY reenterEax(const GUID*guid,ALuint property,ALuint sour
     }else return realEax(guid,property,source,value,bytes);
     return AL_NO_ERROR;
 }
-static bool prepare(int slot,unsigned long long owner,double offset=0) {
+static bool prepare(int slot,unsigned long long owner,double offset) {
     return ALab_LoadedPrepare(slot,owner,owner+100,pcm,4096,22050,position,1,0,.4f,1,offset)!=0;
 }
 int main() {
@@ -91,7 +173,8 @@ int main() {
     assert(ALab_Init(22050,0,nullptr)&&prepare(0,8)&&ALab_LoadedCommit(0,8));++groups;
     getDouble=reinterpret_cast<LPALGETSOURCEDSOFT>(qalGetProcAddress("alGetSourcedSOFT"));assert(getDouble);
     ALab_Skip(8);getDouble(loadedVoices[0].voice.source,AL_SAMPLE_OFFSET,&cursor);assert(cursor==8);
-    assert(ALab_LoadedRelease(0,8)&&!ALab_LoadedPlaying(0,8,108));ALab_Shutdown();assert(!ALab_LoadedReady(22050));++groups;
-    std::printf("PASS %d actual OpenAL loaded-loop groups; real loopback PCM/cursor/resources\n",groups);
+    assert(ALab_LoadedRelease(0,8)&&!ALab_LoadedPlaying(0,8,108));++groups;
+    finiteGroups();ALab_Shutdown();assert(!ALab_LoadedReady(22050));
+    std::printf("PASS %d actual OpenAL loaded groups; real loopback PCM/cursor/resources/finite status\n",groups);
     return 0;
 }
