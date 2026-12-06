@@ -1,0 +1,71 @@
+{
+  "iteration": 146,
+  "experiment": "E0148",
+  "status": "QUALIFIED_SELECTOR_TRANSITION_GIVEN_REGISTERED_BANK",
+  "engine_image": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+    "bytes": 21393408,
+    "sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375"
+  },
+  "hashed_spans": [
+    {
+      "label": "selector",
+      "address": "0x42ccc0",
+      "bytes": 251,
+      "sha256": "f670d1ab8aecf362df5dd5ca7d10a3c089a15d4514ff02247c2a1c19186e8c42"
+    },
+    {
+      "label": "CRT_rand",
+      "address": "0x51b5ec",
+      "bytes": 34,
+      "sha256": "d68cd97afdeddb5e65c6bf9dffc694bd2f0f3b2552667055c982962ce832b4de"
+    },
+    {
+      "label": "CG_BE_dispatch",
+      "address": "0x402526",
+      "bytes": 35,
+      "sha256": "de371a78eee3826e6d3e402e6d7ad4e027a9b5b7c43ee62ccd61445064fbe2c0"
+    },
+    {
+      "label": "lookup",
+      "address": "0x42b5e0",
+      "bytes": 69,
+      "sha256": "cc81c57ae21111b54db7df47b000ed344d81297f65c5969846fb45d14b9cfab7"
+    }
+  ],
+  "BE_case": "0x402526 -> 0x42ccc0, bank kind1",
+  "entry_stride": 68,
+  "weight_offset": 60,
+  "history_offset": 16,
+  "bank_base": "0x886aa0[kind]",
+  "RNG": {
+    "function": "0x51b5ec",
+    "TLS_provider": "0x51f7a9 (authored leaf in oracle)",
+    "TLS_state_offset": 20,
+    "multiplier": 214013,
+    "increment": 2531011,
+    "mask": 32767,
+    "shared_with_fresh_parameter_draws": true
+  },
+  "algorithm": [
+    "Lookup returns a registered row or NULL; NULL returns with no draw/history store. Single-row group also draws zero, then increments its selected history mark.",
+    "Walk backwards by68 bytes until bank base or a different alias-name POINTER. First candidate is lookup row. For each further member materialize float32 accumulated weight, draw once and replace iff weight*32768 > draw*sum under the current x87 CW. Equality/unordered do not replace. Do not normalize weights or replace the strict comparison by <=.",
+    "Track maximum SIGNED int32 history mark across the group. When count>2 and first-pass chosen mark equals that maximum, make a second weighted reservoir pass from original lookup row backward across the group, skipping every member whose mark equals max. Start sum0 and draw once for EVERY eligible member, including the first. All-max history takes no extra draw. Two-row groups never run this pass.",
+    "Write only selected mark=max+1 modulo2^32, including INT_MAX->INT_MIN. All-zero weights retain the initial candidate; no substitute uniform choice is evidenced.",
+    "Original CG common alias helper calls BE before C0 on every invocation, including the qualified loop prefix. Thus selector RNG/history occurs before playback refresh/culling/backend capacity outcome. Refresh zero-draw contract applies to gain/pitch draws, not alias selection. Fresh gain/pitch adds its own two draws from the same CRT stream."
+  ],
+  "functional_validation": {
+    "comparisons": 7200,
+    "exact_threshold_cases": 2,
+    "x87_CW_modes": 12,
+    "selection_history_and_TLS_checked_each_call": true,
+    "second_pass_iterations_observed": 1824,
+    "digest": "14a6b277f63093b3"
+  },
+  "limits": [
+    "Original selector and CRT RNG machine code execute from retained private image. Authored lookup supplies registered bank row and authored thread-local getptd storage; no original registration/CSV converter/sort, CRT TLS allocation or multi-thread scheduling executes.",
+    "Fixture resets FPU state between comparisons only. No proposal/runtime fninit, caller-CW change or reduced ownership is authorized.",
+    "Registered native order/CSV sequence mapping, original history initialization/lifetime and probability-to-native-field conversion still need a small targeted registration proof before production integration. Native record order is not assumed to be current CSV parse order.",
+    "No whole CG/GAME call, playback, event authority, backend EOF, seek, full Training, speed or device acceptance. Strict parser/master-slave/channel gates and all proposals remain unchanged."
+  ]
+}

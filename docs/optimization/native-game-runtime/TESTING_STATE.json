@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 145,
+  "last_completed_development_iteration": 146,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 81,
+    "completed_iterations_since_anchor": 82,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0147 current resource dependency binding components/full build accepted, no playback activation/game/full attempt/pass reset; user3800/VPSinput remain pending.",
+      "reason": "E0148 original selector/RNG/history contract only; no production/proposal edit or game/full attempt/pass reset. User3800/VPSinput remain pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 145
+      "last_checked_iteration": 146
     }
   },
   "last_full_training_attempt": {
@@ -452,25 +452,20 @@
       }
     ],
     "last_research_result": {
-      "id": "E0147-native-entity-resource-binding",
-      "iteration": 145,
-      "source_parent": "6eac9adba72cc6c044414b08100332b8aa3750b1",
+      "id": "E0148-original-alias-selection-prefix",
+      "iteration": 146,
+      "source_parent": "e7972b62d29a8f8c01f3a85c358336dbd1ab217d",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "review_candidate_src_tree": "28f6ebce470bb556bdf9c4b197d07036b5e3918b",
-      "status": "ENTITY_RESOURCE_BINDING_COMPONENT_ACCEPTED_REVIEW_ONLY_HOLD",
+      "status": "BOUNDED_REGISTERED_GROUP_SELECTOR_ACCEPTED",
       "production_changed": false,
-      "review_patch_changed": true,
-      "new_binding_groups_per_mode": 20,
-      "inherited_resource_groups_per_mode": 60,
-      "scope_groups_per_mode": 88,
-      "GAME_query_tests": "E0145 unchanged/reused247cases per mode",
-      "compile": "PASS_FULL_4MODULE",
-      "CGAME_ABI": "131131->196667 export/size only",
-      "ENGINE_sha256": "183bda34989c81597e5a796181987dab55c5e16f875d6af016303f5bb0bc216f",
-      "CGAME_sha256": "679c8af96f776cafe6ab7e943c3b87a726cf0637728c8017a2bc9cd467e253d4",
+      "proposal_changed": false,
+      "native_comparisons": 7200,
+      "strict_threshold_cases": 2,
+      "x87_modes": 12,
+      "digest": "14a6b277f63093b3",
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0145/README.md"
+      "evidence": "evidence/iteration-0146/README.md"
     },
     "last_component_result": {
       "id": "E0147-native-entity-resource-binding",
@@ -537,25 +532,20 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0147-native-entity-resource-binding",
-      "iteration": 145,
-      "source_parent": "6eac9adba72cc6c044414b08100332b8aa3750b1",
+      "id": "E0148-original-alias-selection-prefix",
+      "iteration": 146,
+      "source_parent": "e7972b62d29a8f8c01f3a85c358336dbd1ab217d",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "review_candidate_src_tree": "28f6ebce470bb556bdf9c4b197d07036b5e3918b",
-      "status": "ENTITY_RESOURCE_BINDING_COMPONENT_ACCEPTED_REVIEW_ONLY_HOLD",
+      "status": "BOUNDED_REGISTERED_GROUP_SELECTOR_ACCEPTED",
       "production_changed": false,
-      "review_patch_changed": true,
-      "new_binding_groups_per_mode": 20,
-      "inherited_resource_groups_per_mode": 60,
-      "scope_groups_per_mode": 88,
-      "GAME_query_tests": "E0145 unchanged/reused247cases per mode",
-      "compile": "PASS_FULL_4MODULE",
-      "CGAME_ABI": "131131->196667 export/size only",
-      "ENGINE_sha256": "183bda34989c81597e5a796181987dab55c5e16f875d6af016303f5bb0bc216f",
-      "CGAME_sha256": "679c8af96f776cafe6ab7e943c3b87a726cf0637728c8017a2bc9cd467e253d4",
+      "proposal_changed": false,
+      "native_comparisons": 7200,
+      "strict_threshold_cases": 2,
+      "x87_modes": 12,
+      "digest": "14a6b277f63093b3",
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0145/README.md"
+      "evidence": "evidence/iteration-0146/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -948,7 +938,8 @@
       "Accepted33file independent-map journal/SoundIndex bank and E0127 CG alias loop/event contract",
       "E0139 actual raw source facts bound to loader cookie and native alias cache,8file incremental patch with E0138 server fix retained",
       "E0140 original pause/resume/scale and actual MSS PCM ms-position/Cvar bindings accepted bounded;92DATAoperands/8+60+144cases/16IAT matches",
-      "E0141 actual S_Init/S_Update/S_Shutdown clock producer,30groups/config plain/ASan and actual host TU/link,3file incremental patch"
+      "E0141 actual S_Init/S_Update/S_Shutdown clock producer,30groups/config plain/ASan and actual host TU/link,3file incremental patch",
+      "E0148 original registered-group selection/history/TLS arithmetic and draw schedule before refresh qualified;7200comparisons/12CW/2thresholds. Actual registration mapping still required."
     ],
     "acceptance": [
       "Own sound branch/server33file proposal separate and unchanged; common transport only separately reviewable paired patch, no SteamDeck/merge/rebase/client clock or renderer work",
@@ -960,11 +951,11 @@
       "E0136 closed both CGAME declaration warnings; preserve exact declarations/shared helper; actual paired source/VM/owner/resource components/ASan and changed module ABI builds sufficient",
       "Keep parser/provider HOLD/selectorOFF until whole dependency ready; no repeated channel/loop/kernel/global/P0 audit, then full audio/model/FS/CM bootstrap/profile"
     ],
-    "evidence": "evidence/iteration-0145/README.md",
+    "evidence": "evidence/iteration-0146/README.md",
     "not_external_blocker": true,
     "review_candidate_src_tree": "28f6ebce470bb556bdf9c4b197d07036b5e3918b",
-    "completed_part": "Clock/source/fresh/namespace/allocation/live GAME/current CG snapshot and registered all-variant resource dependencies accepted bounded; no genuine loop-event operation/weighted choice/actual caller/backend voices.",
+    "completed_part": "E0147 entity/resource binding and E0148 original selector transition/RNG/history prefix given registered group accepted bounded. Actual registration order/history mapping and real operation/caller/voice remain pending.",
     "review_candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
-    "next_concrete_step": "C2B2C2B2B2 genuine native loop/event operation and alias projection/original variant choice, then actual CG callsite/Fresh/native pool/backend/voice transitions/seek. Binding is not pin/selected variant/playback grant; keep HOLD and no unchanged audits."
+    "next_concrete_step": "Qualify only original registration order/sequence->row weight/history initialization, then implement current-bound real SNA alias selection consuming the proved RNG/history prefix before refresh/Fresh; preserve current GAME/CG/all-variant resource fences. Do not repeat selector/math/clock probes."
   }
 }
