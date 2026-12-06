@@ -1,0 +1,279 @@
+diff --git a/src/cgame/cg_cod1_native_sound_resource.inc b/src/cgame/cg_cod1_native_sound_resource.inc
+new file mode 100644
+index 0000000..0dc2fd9
+--- /dev/null
++++ b/src/cgame/cg_cod1_native_sound_resource.inc
+@@ -0,0 +1,8 @@
++#include "../game/bg_cod1_native_sound_resource.h"
++int CG_Cod1NativeSoundBank(void){const char*s=CG_ConfigString(CS_SOUNDS);return !strncmp(s,"c1n ",4);}
++int CG_Cod1NativeSoundRegister(unsigned index){c1nrRequest_t r;const char*marker,*alias;
++ memset(&r,0,sizeof(r));if(!index||index>=256)return 0;marker=CG_ConfigString(CS_SOUNDS);alias=CG_ConfigString(CS_SOUNDS+index);
++ if(strlen(marker)!=48||strlen(alias)>=sizeof(r.alias))return 0;r.version=C1NR_VERSION;r.bytes=sizeof(r);r.index=index;memcpy(r.marker,marker,49);strcpy(r.alias,alias);
++ if(!C1NR_Valid(&r)||!trap_Cod1NativeSoundRegister(&r))return 0;
++ return !strcmp(CG_ConfigString(CS_SOUNDS),r.marker)&&!strcmp(CG_ConfigString(CS_SOUNDS+index),r.alias);
++}
+diff --git a/src/cgame/cg_cod1_turret_actor.inc b/src/cgame/cg_cod1_turret_actor.inc
+index ec30969..382c18b 100644
+--- a/src/cgame/cg_cod1_turret_actor.inc
++++ b/src/cgame/cg_cod1_turret_actor.inc
+@@ -15 +15 @@ static void CGUA3_Reset(void);static int CGUA3_Entity(centity_t*);
+-static void CGTA2_Reset(void);static int CGTA2_Entity(const entityState_t*,qboolean);
++static void CGTA2_Reset(void);static int CGTA2_Detached(const entityState_t*);static int CGTA2_Entity(const entityState_t*,qboolean);
+diff --git a/src/cgame/cg_local.h b/src/cgame/cg_local.h
+index eb906ef..756d1e9 100644
+--- a/src/cgame/cg_local.h
++++ b/src/cgame/cg_local.h
+@@ -2675,0 +2676,5 @@ void CG_Cod1PrepareInitialMountedActors(const snapshot_t *snap);
++
++#include "../game/bg_cod1_native_sound_resource.h"
++int trap_Cod1NativeSoundRegister(const c1nrRequest_t*);
++int CG_Cod1NativeSoundBank(void);
++int CG_Cod1NativeSoundRegister(unsigned);
+diff --git a/src/cgame/cg_main.c b/src/cgame/cg_main.c
+index 5225474..4d7377c 100644
+--- a/src/cgame/cg_main.c
++++ b/src/cgame/cg_main.c
+@@ -37,0 +38 @@ If you have questions concerning this license or the applicable additional terms
++#include "cg_cod1_native_sound_resource.inc"
+@@ -85 +86 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
+-		return arg0 == sizeof(playerState_t) && arg1 == sizeof(usercmd_t) ? COD1_ACTOR_CGAME_ABI : -1;
++		return arg0 == sizeof(playerState_t) && arg1 == sizeof(usercmd_t) ? C1NR_CGAME_ABI : -1;
+@@ -1036,0 +1038,4 @@ static void CG_RegisterSounds( void ) {
++		if(CG_Cod1NativeSoundBank()){
++            if(!CG_Cod1NativeSoundRegister((unsigned)i))CG_Error("Native sound resource registration refused at index %d",i);
++            continue;
++        }
+diff --git a/src/cgame/cg_servercmds.c b/src/cgame/cg_servercmds.c
+index f24db25..07e50f6 100644
+--- a/src/cgame/cg_servercmds.c
++++ b/src/cgame/cg_servercmds.c
+@@ -682 +682,3 @@ static void CG_ConfigStringModified( void ) {
+-		if ( str[0] != '*' ) {   // player specific sounds don't register here
++		if(CG_Cod1NativeSoundBank()){
++            if(num>CS_SOUNDS&&str[0]&&!CG_Cod1NativeSoundRegister((unsigned)(num-CS_SOUNDS)))CG_Error("Native sound resource update refused at index %d",num-CS_SOUNDS);
++        }else if ( str[0] != '*' ) {   // player specific sounds don't register here
+diff --git a/src/cgame/cg_syscalls.c b/src/cgame/cg_syscalls.c
+index e76a5f0..8de2d5e 100644
+--- a/src/cgame/cg_syscalls.c
++++ b/src/cgame/cg_syscalls.c
+@@ -629,0 +630,2 @@ int trap_C1SP_Model(const c1spRead_t *read,c1spModels_t *models){
++
++int trap_Cod1NativeSoundRegister(const c1nrRequest_t*r){return syscall(C1NR_SYSCALL,r);}
+diff --git a/src/client/cl_cgame.c b/src/client/cl_cgame.c
+index c5e8742..562e408 100644
+--- a/src/client/cl_cgame.c
++++ b/src/client/cl_cgame.c
+@@ -40,0 +41 @@ If you have questions concerning this license or the applicable additional terms
++#include "cl_cod1_native_sound_resource.inc"
+@@ -451,0 +453 @@ void CL_ShutdownCGame( void ) {
++    S_Cod1NativeAliasClear();
+@@ -621,0 +624,2 @@ int CL_CgameSystemCalls( int *args ) {
++	case C1NR_SYSCALL:
++        return CL_Cod1NativeSoundRegister(VMA(1));
+@@ -1070,0 +1075 @@ void CL_InitCGame( void ) {
++    S_Cod1NativeAliasClear();
+@@ -1099 +1104 @@ void CL_InitCGame( void ) {
+-	if (VM_Call(cgvm, CG_COD1_STATE_ABI, sizeof(playerState_t), sizeof(usercmd_t)) != COD1_ACTOR_CGAME_ABI) {
++	if (VM_Call(cgvm, CG_COD1_STATE_ABI, sizeof(playerState_t), sizeof(usercmd_t)) != C1NR_CGAME_ABI) {
+diff --git a/src/client/cl_cod1_native_sound_resource.inc b/src/client/cl_cod1_native_sound_resource.inc
+new file mode 100644
+index 0000000..bb62afe
+--- /dev/null
++++ b/src/client/cl_cod1_native_sound_resource.inc
+@@ -0,0 +1,14 @@
++#include "snd_cod1_native_alias.h"
++typedef struct {gameState_t state;vmInvocation_t call;int client_state,server;SNAScope scope;} CNRLease;
++static const char*CNR_String(const gameState_t*s,int index){int at;if(index<0||index>=MAX_CONFIGSTRINGS)return NULL;at=s->stringOffsets[index];if(at<0||at>=MAX_GAMESTATE_CHARS||!memchr(s->stringData+at,0,MAX_GAMESTATE_CHARS-at))return NULL;return s->stringData+at;}
++static int CNR_Current(void*u){CNRLease*l=u;vmInvocation_t n;return l&&!com_errorEntered&&cgvm&&cgvm->dllHandle&&cgvm->entryPoint&&cls.state==l->client_state&&cl.serverId==l->server&&!memcmp(&cl.gameState,&l->state,sizeof(l->state))&&VM_Cod1InvocationRead(cgvm,&n)&&n.instance==l->call.instance&&n.serial==l->call.serial&&n.invocation==l->call.invocation&&n.dll==l->call.dll&&n.entry==l->call.entry&&n.command==l->call.command&&n.arguments==l->call.arguments;}
++static int CL_Cod1NativeSoundRegister(const c1nrRequest_t*input){
++ CNRLease l;const char*marker,*alias,*info,*map,*s;uint64_t epoch;uint32_t server;unsigned i;
++ memset(&l,0,sizeof(l));if(!input||!cgvm||!cgvm->dllHandle||!cgvm->entryPoint||com_errorEntered||(cls.state!=CA_LOADING&&cls.state!=CA_PRIMED&&cls.state!=CA_ACTIVE)||!VM_Cod1InvocationRead(cgvm,&l.call)||(l.call.command!=CG_INIT&&l.call.command!=CG_DRAW_ACTIVE_FRAME))return 0;
++ l.scope.request=*input;if(!C1NR_Valid(&l.scope.request))return 0;l.state=cl.gameState;l.server=cl.serverId;l.client_state=cls.state;l.scope.cgame_instance=l.call.instance;
++ marker=CNR_String(&l.state,CS_SOUNDS);alias=CNR_String(&l.state,CS_SOUNDS+l.scope.request.index);info=CNR_String(&l.state,CS_SERVERINFO);
++ if(!marker||strlen(marker)!=48||!alias||!info||strcmp(marker,l.scope.request.marker)||strcmp(alias,l.scope.request.alias)||!C1NR_Marker(marker,&epoch,&server)||server!=(uint32_t)l.server)return 0;
++ for(i=1;i<256;i++){s=CNR_String(&l.state,CS_SOUNDS+i);if(!s||(*s&&!C1NS_Name(s)))return 0;}
++ map=Info_ValueForKey(info,"mapname");if(!map||!map[0]||strlen(map)>=sizeof(l.scope.map))return 0;strcpy(l.scope.map,map);
++ return CNR_Current(&l)&&S_Cod1NativeAliasRegister(&l.scope,CNR_Current,&l)==1&&CNR_Current(&l);
++}
+diff --git a/src/client/snd_cod1_loaded_owner.inc b/src/client/snd_cod1_loaded_owner.inc
+index b0a3697..d48bc1b 100644
+--- a/src/client/snd_cod1_loaded_owner.inc
++++ b/src/client/snd_cod1_loaded_owner.inc
+@@ -90 +90 @@ void S_Cod1LoadedCacheReset(void) {
+-    S_Cod1LoadedClear(1);memset(sldResources,0,sizeof(sldResources));memset(sldResourceRates,0,sizeof(sldResourceRates));
++    S_Cod1NativeAliasClear();S_Cod1LoadedClear(1);memset(sldResources,0,sizeof(sldResources));memset(sldResourceRates,0,sizeof(sldResourceRates));
+diff --git a/src/client/snd_cod1_native_alias.h b/src/client/snd_cod1_native_alias.h
+new file mode 100644
+index 0000000..ab9d6a1
+--- /dev/null
++++ b/src/client/snd_cod1_native_alias.h
+@@ -0,0 +1,8 @@
++#ifndef SND_COD1_NATIVE_ALIAS_H
++#define SND_COD1_NATIVE_ALIAS_H
++/* ENGINE-internal registration only. No DLL callback/context is retained. */
++#include "../game/bg_cod1_native_sound_resource.h"
++typedef struct {c1nrRequest_t request;uint64_t cgame_instance;char map[128];} SNAScope;
++int S_Cod1NativeAliasRegister(const SNAScope*,int(*current)(void*),void*);
++void S_Cod1NativeAliasClear(void);
++#endif
+diff --git a/src/client/snd_cod1_native_alias.inc b/src/client/snd_cod1_native_alias.inc
+new file mode 100644
+index 0000000..4b8e4cc
+--- /dev/null
++++ b/src/client/snd_cod1_native_alias.inc
+@@ -0,0 +1,42 @@
++/* Actual strict CSV plan -> actual S_RegisterSound -> loader-issued cookie.
++ * Registration neither draws random values nor starts/acknowledges playback. */
++#include "../game/bg_cod1_script_sound.h"
++typedef struct {SNAScope scope;Cod1SSPlan plan;unsigned loop;int handles[COD1_SS_VARIANTS];uint64_t resources[COD1_SS_VARIANTS];} SNARow;
++static SNARow*snaRows[256];static uint64_t snaRevision=1;static int snaBusy;
++typedef struct {int(*current)(void*);void*context,*lock;uint64_t revision;int rate;} SNALease;
++static int SNA_Current(void*u){SNALease*l=u;return l&&l->revision==snaRevision&&snaRevision!=UINT64_MAX&&l->lock==crit&&crit&&snd.s_soundStarted&&l->rate==dma.speed&&l->current(l->context)==1&&l->revision==snaRevision&&l->lock==crit&&snd.s_soundStarted&&l->rate==dma.speed;}
++void S_Cod1NativeAliasClear(void){int i;if(snaRevision!=UINT64_MAX)++snaRevision;for(i=0;i<256;i++){SNARow*r=snaRows[i];snaRows[i]=NULL;free(r);}}
++static int SNA_List(void*u,char*out,size_t size){if(!SNA_Current(u)||size>INT_MAX)return -1;memset(out,0,size);return FS_GetFileList("soundaliases",".csv",out,(int)size);}
++static int SNA_Read(void*u,const char*path,char**out,size_t*bytes){void*data=NULL;int n;*out=NULL;*bytes=0;if(!SNA_Current(u))return 0;n=FS_ReadFile(path,&data);*out=data;if(n>0&&data){*bytes=(size_t)n;return 1;}return 0;}
++static void SNA_Free(void*u,char*data){(void)u;if(data)FS_FreeFile(data);}
++static int SNA_Exists(void*u,const char*path){fileHandle_t f=0;int n;if(!SNA_Current(u))return 0;n=FS_FOpenFileRead(path,&f,qtrue);if(f)FS_FCloseFile(f);return n>0;}
++static int SNA_Resources(const SNARow*r){unsigned i;for(i=0;i<r->plan.count;i++)if(!r->resources[i]||r->resources[i]!=S_Cod1LoadedResource(r->handles[i]))return 0;return 1;}
++int S_Cod1NativeAliasRegister(const SNAScope*input,int(*current)(void*),void*context){
++ SNAScope scope;SNALease l;SNARow*pending=NULL,*old;Cod1SSFiles files;Cod1SSDiagnostic diag;Cod1SSResourceStatus status;void*lock;unsigned i;int mode,found=0,ok=0;
++ if(!input||!current||snaBusy||snaRevision==UINT64_MAX||!crit||!snd.s_soundStarted||dma.speed<=0)return 0;
++ scope=*input;if(!C1NR_Valid(&scope.request)||!scope.cgame_instance||!memchr(scope.map,0,sizeof(scope.map))||Cod1SS_Loadspec("",scope.map)<0)return 0;
++ snaBusy=1;lock=crit;l.current=current;l.context=context;l.lock=lock;l.revision=snaRevision;l.rate=dma.speed;Sys_EnterCriticalSection(lock);
++ if(!SNA_Current(&l))goto done;
++ old=snaRows[scope.request.index];if(old&&!memcmp(&scope,&old->scope,sizeof(scope))&&SNA_Resources(old)){ok=SNA_Current(&l);goto done;}
++ pending=calloc(1,sizeof(*pending));if(!pending)goto done;pending->scope=scope;
++ files.user=&l;files.current=SNA_Current;files.list=SNA_List;files.read=SNA_Read;files.release=SNA_Free;files.exists=SNA_Exists;
++ /* Each unchanged strict parser mode must establish the actual CSV kind.
++  * A mode mismatch may refuse while the other mode succeeds. There is no
++  * profile/master/channel/stream fallback or admission relaxation. */
++ for(mode=0;mode<2;mode++){
++  Cod1SSPlan plan;
++  status=Cod1ScriptSoundResolveMode(&files,scope.request.alias,scope.map,&plan,&diag,0,mode);
++  if(!SNA_Current(&l))goto done;
++  if(status==COD1_SS_RESOURCE_READY){if(found)goto done;pending->plan=plan;pending->loop=mode;found=1;}
++ }
++ if(!found||!pending->plan.count)goto done;
++ for(i=0;i<pending->plan.count;i++){
++  Cod1SSVariant*v=&pending->plan.variants[i];
++  if(v->streamed||v->mix_mode||v->subtitle[0]||strlen(v->path)>=MAX_QPATH||!C1SC_Valid(v->native_channel)||!SNA_Current(&l))goto done;
++  pending->handles[i]=S_RegisterSound(v->path,qfalse);
++  if(!SNA_Current(&l)||!(pending->resources[i]=S_Cod1LoadedResource(pending->handles[i])))goto done;
++ }
++ if(!SNA_Current(&l)||!SNA_Resources(pending))goto done;
++ old=snaRows[scope.request.index];snaRows[scope.request.index]=pending;pending=NULL;free(old);ok=1;
++done:free(pending);Sys_LeaveCriticalSection(lock);if(!SNA_Current(&l))ok=0;snaBusy=0;return ok;
++}
+diff --git a/src/client/snd_dma.c b/src/client/snd_dma.c
+index 3cd55ca..af7ac5f 100644
+--- a/src/client/snd_dma.c
++++ b/src/client/snd_dma.c
+@@ -43,0 +44 @@ If you have questions concerning this license or the applicable additional terms
++#include "snd_cod1_native_alias.h"
+@@ -1933,0 +1935 @@ S_StartBackgroundTrack
++#include "snd_cod1_native_alias.inc"
+diff --git a/src/game/bg_cod1_native_sound_resource.h b/src/game/bg_cod1_native_sound_resource.h
+new file mode 100644
+index 0000000..14d2044
+--- /dev/null
++++ b/src/game/bg_cod1_native_sound_resource.h
+@@ -0,0 +1,16 @@
++#ifndef BG_COD1_NATIVE_SOUND_RESOURCE_H
++#define BG_COD1_NATIVE_SOUND_RESOURCE_H
++#include "bg_cod1_native_sound_bank.h"
++#define C1NR_SYSCALL 1032
++#define C1NR_VERSION 1u
++#define C1NR_CGAME_ABI (COD1_ACTOR_CGAME_ABI+0x10000)
++typedef struct {uint32_t version,bytes,index,reserved;char marker[49],alias[128];} c1nrRequest_t;
++/* Exact canonical ENGINE-published marker, not arbitrary prefixed text. */
++static int C1NR_Marker(const char*s,uint64_t*epoch,uint32_t*server){uint64_t e=0,instance=0;uint32_t id=0;unsigned i,v;
++ if(!s||memcmp(s,"c1n 1 ",6)||s[22]!=' '||s[31]!=' '||s[48])return 0;
++ for(i=6;i<48;i++){if(i==22||i==31)continue;if(s[i]>='0'&&s[i]<='9')v=s[i]-'0';else if(s[i]>='a'&&s[i]<='f')v=s[i]-'a'+10;else return 0;
++  if(i<22)e=(e<<4)|v;else if(i<31)id=(id<<4)|v;else instance=(instance<<4)|v;
++ }if(!e||!instance)return 0;*epoch=e;*server=id;return 1;
++}
++static int C1NR_Valid(const c1nrRequest_t*r){uint64_t epoch;uint32_t server;return r&&r->version==C1NR_VERSION&&r->bytes==sizeof(*r)&&!r->reserved&&r->index>0&&r->index<256&&C1NR_Marker(r->marker,&epoch,&server)&&C1NS_Name(r->alias);}
++#endif
+diff --git a/src/qcommon/cod1_actor_generic_tree14.h b/src/qcommon/cod1_actor_generic_tree14.h
+index 47ebd79..9915905 100644
+--- a/src/qcommon/cod1_actor_generic_tree14.h
++++ b/src/qcommon/cod1_actor_generic_tree14.h
+@@ -95,15 +95 @@ static int C1AGT14_Active(const c1agt14Definition_t*d,const c1atl14Node_t*n,unsi
+-static int C1AGT49_SiblingPaths(const c1agt14Definition_t*d,const c1atl14Node_t*n,
+- unsigned count,unsigned target,unsigned parent,unsigned char*active){
+- unsigned i,positive=0;uint32_t bits;
+- if(d[parent].children<3)return 0;
+- for(i=1;i<count;i++)if(i!=target&&d[i].parent==parent){
+-  memcpy(&bits,&n[i].currentWeight,4);
+-  if(bits&&++positive==2)break;
+- }
+- if(positive<2)return 0;
+- for(i=0;i<count;i++){
+-  memcpy(&bits,&n[i].currentWeight,4);
+-  if(bits&&(bits<0x00800000u||bits>0x3f800000u))return 0;
+- }
+- C1AGT37_ActivePaths(d,n,count,active);return 1;
+-}
++#include "cod1_actor_sibling_paths49.h"
+diff --git a/src/qcommon/cod1_actor_knob_all14.h b/src/qcommon/cod1_actor_knob_all14.h
+index 55c362b..c75a6b7 100644
+--- a/src/qcommon/cod1_actor_knob_all14.h
++++ b/src/qcommon/cod1_actor_knob_all14.h
+@@ -3,0 +4 @@
++#include "cod1_actor_sibling_paths49.h"
+diff --git a/src/qcommon/cod1_actor_sibling_paths49.h b/src/qcommon/cod1_actor_sibling_paths49.h
+new file mode 100644
+index 0000000..559d9d2
+--- /dev/null
++++ b/src/qcommon/cod1_actor_sibling_paths49.h
+@@ -0,0 +1,19 @@
++#ifndef COD1_ACTOR_SIBLING_PATHS49_H
++#define COD1_ACTOR_SIBLING_PATHS49_H
++#include "cod1_actor_active_paths37.h"
++static int C1AGT49_SiblingPaths(const c1agt14Definition_t*d,const c1atl14Node_t*n,
++ unsigned count,unsigned target,unsigned parent,unsigned char*active){
++ unsigned i,positive=0;uint32_t bits;
++ if(d[parent].children<3)return 0;
++ for(i=1;i<count;i++)if(i!=target&&d[i].parent==parent){
++  memcpy(&bits,&n[i].currentWeight,4);
++  if(bits&&++positive==2)break;
++ }
++ if(positive<2)return 0;
++ for(i=0;i<count;i++){
++  memcpy(&bits,&n[i].currentWeight,4);
++  if(bits&&(bits<0x00800000u||bits>0x3f800000u))return 0;
++ }
++ C1AGT37_ActivePaths(d,n,count,active);return 1;
++}
++#endif
+diff --git a/tools/windows-headers.json b/tools/windows-headers.json
+index 3f50243..43a5af8 100644
+--- a/tools/windows-headers.json
++++ b/tools/windows-headers.json
+@@ -113,0 +114,19 @@
++  },
++  "C1NR": {
++    "src/client/client.h": "tools/source-revisions/118C/client/client.h",
++    "src/game/bg_cod1_script_sound_packet.h": "tools/source-revisions/118C/game/bg_cod1_script_sound_packet.h",
++    "src/game/bg_cod1_sound_notify.h": "tools/source-revisions/118C/game/bg_cod1_sound_notify.h",
++    "src/game/bg_cod1_stance.h": "tools/source-revisions/118C/game/bg_cod1_stance.h",
++    "src/game/bg_cod1_weapondef.h": "tools/source-revisions/118C/game/bg_cod1_weapondef.h",
++    "src/game/bg_public.h": "tools/source-revisions/118C/game/bg_public.h",
++    "src/game/cod1_precache.h": "tools/source-revisions/118C/game/cod1_precache.h",
++    "src/game/cod1_spatial.h": "tools/source-revisions/118C/game/cod1_spatial.h",
++    "src/game/g_public.h": "tools/source-revisions/118C/game/g_public.h",
++    "src/game/q_shared.h": "tools/source-revisions/118C/game/q_shared.h",
++    "src/qcommon/cm_public.h": "tools/source-revisions/118C/qcommon/cm_public.h",
++    "src/qcommon/cod1_client_trace_r241.h": "tools/source-revisions/702A/qcommon/cod1_client_trace_r241.h",
++    "src/qcommon/cod1_collision.h": "tools/source-revisions/118C/qcommon/cod1_collision.h",
++    "src/qcommon/qcommon.h": "tools/source-revisions/118C/qcommon/qcommon.h",
++    "src/qcommon/v59/v59_collision.h": "tools/source-revisions/118C/qcommon/v59/v59_collision.h",
++    "src/renderer/tr_local.h": "tools/source-revisions/118C/renderer/tr_local.h",
++    "src/server/server.h": "tools/source-revisions/118C/server/server.h"
+diff --git a/tools/windows-x86.json b/tools/windows-x86.json
+index 37828f8..1734a53 100644
+--- a/tools/windows-x86.json
++++ b/tools/windows-x86.json
+@@ -877 +877 @@
+-        "headers": "118C"
++        "headers": "C1NR"
