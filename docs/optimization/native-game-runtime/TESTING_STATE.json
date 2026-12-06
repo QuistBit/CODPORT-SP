@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 114,
+  "last_completed_development_iteration": 115,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 50,
+    "completed_iterations_since_anchor": 51,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0071 full Training/input blocker unchanged. E0116 resident VM cleanup primitive accepted in isolated proposal; actual DObj query/firstthink/frame pending. No new full attempt/pass/reset.",
+      "reason": "E0071 full Training/input blocker unchanged. E0117 actual ENGINE pose query accepted in isolated proposal; GAME private registry/firstthink/frame pending. No new full attempt/pass/reset.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 114
+      "last_checked_iteration": 115
     }
   },
   "last_full_training_attempt": {
@@ -435,25 +435,24 @@
       }
     ],
     "last_research_result": {
-      "id": "E0116-resident-VM-abort-cleanup",
-      "iteration": 114,
-      "source_parent": "9828ce9b3bf2ccda6637a3c5d045182f8f68bdb2",
+      "id": "E0117-live-ENGINE-DObj-pose-query",
+      "iteration": 115,
+      "source_parent": "fadd7370091faccb5bd05c9a6c82c0c00b3b253d",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "proposal_src_tree": "83acc3eb54b0cb2be4719c1b532b6dad8680e397",
-      "status": "ACCEPTED_BOUNDED_RESIDENT_VM_ABORT_CLEANUP_NOT_APPLIED",
+      "proposal_src_tree": "cd173a2f5e5c2cf8d1d4dbe71aacbade9ced8f4d",
+      "status": "ACCEPTED_BOUNDED_LIVE_ENGINE_DOBJ_POSE_QUERY_NOT_APPLIED",
       "production_changed": false,
       "proposal_changed": true,
       "integration_change_added": false,
-      "groups_per_configuration": 29,
-      "VM_calls_per_configuration": 42,
-      "allocations_per_configuration": 11,
-      "abort_cleanup_calls": 6,
-      "explicit_releases": 5,
+      "groups_per_configuration": 35,
+      "VM_calls_per_configuration": 23,
+      "queries_per_configuration": 37,
+      "allocations_per_configuration": 59,
       "paired_compile": "PASS",
       "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0114/README.md"
+      "evidence": "evidence/iteration-0115/README.md"
     },
     "last_component_result": {
       "id": "E0094-look-parameter-phase",
@@ -516,25 +515,24 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0116-resident-VM-abort-cleanup",
-      "iteration": 114,
-      "source_parent": "9828ce9b3bf2ccda6637a3c5d045182f8f68bdb2",
+      "id": "E0117-live-ENGINE-DObj-pose-query",
+      "iteration": 115,
+      "source_parent": "fadd7370091faccb5bd05c9a6c82c0c00b3b253d",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "proposal_src_tree": "83acc3eb54b0cb2be4719c1b532b6dad8680e397",
-      "status": "ACCEPTED_BOUNDED_RESIDENT_VM_ABORT_CLEANUP_NOT_APPLIED",
+      "proposal_src_tree": "cd173a2f5e5c2cf8d1d4dbe71aacbade9ced8f4d",
+      "status": "ACCEPTED_BOUNDED_LIVE_ENGINE_DOBJ_POSE_QUERY_NOT_APPLIED",
       "production_changed": false,
       "proposal_changed": true,
       "integration_change_added": false,
-      "groups_per_configuration": 29,
-      "VM_calls_per_configuration": 42,
-      "allocations_per_configuration": 11,
-      "abort_cleanup_calls": 6,
-      "explicit_releases": 5,
+      "groups_per_configuration": 35,
+      "VM_calls_per_configuration": 23,
+      "queries_per_configuration": 37,
+      "allocations_per_configuration": 59,
       "paired_compile": "PASS",
       "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0114/README.md"
+      "evidence": "evidence/iteration-0115/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -835,26 +833,25 @@
   "next_architecture_task": {
     "id": "NGR-0117B4T2B2B2B3P3B2",
     "status": "IN_PROGRESS",
-    "mechanism": "Implement actual retained live DObj query/cache admission and minimal paired pose transport; resident unwind primitive is available, then GAME firstthink",
+    "mechanism": "Wire actual GAME factory tag_aim/tag_butt and firstthink scheduling to optional ENGINE pose query with private allocation/row/native prefix fences, then independent-frame/bootstrap",
     "dependencies": [
-      "E0116 current24file NOT_APPLIED proposal/source 83acc3eb54b0cb2be4719c1b532b6dad8680e397",
-      "Actual native VM_Call instance/serial/invocation reader, error abort and beforeFree invalidation",
-      "Unchanged E0114 lazy cache/sourceQ/creationTree/disposal and E0112/E0113 original turret contract"
+      "E0117 current28file NOT_APPLIED proposal/source cd173a2f5e5c2cf8d1d4dbe71aacbade9ced8f4d",
+      "Actual live ENGINE pool/query/evaluation/null creationTree/controller gate now component-accepted, GAME consumer not connected",
+      "Original non-Actor GAME22630/22688/226d3 and controller/pose contract recorded E0112/E0113; reuse closed evidence"
     ],
     "acceptance": [
-      "Borrow live DObj under exact map/allocation/key/topology/resource and creationTree; before/after external work compare fresh actual SV_Cod1DObjEvaluationRead record, not svs.time or a current flag",
-      "Wire a static resident ENGINE pending-owner/candidate record to VM_Cod1InvocationArmAbort before callbacks. Never store GAME pointers, caller outputs/stack or DLL cleanup code. On cleanup zero pending state before freeing; returning operation verifies cookie before dereferencing retained local pointers. Exact ClearAbort works after retirement; abort primitive alone is not actual DObj lifetime acceptance.",
-      "Use a minimal separately versioned pose query, retaining legacy MODEL/BONE refusal/read semantics and old ENGINE compatibility; no original wire/export claims",
-      "Genuine NULL creation tree only; unknown/nonempty tree cannot become bind fallback. Match original gate-before-controller work before activation, including unused-control validation boundaries",
-      "Wire actual factory tag_aim/tag_butt and firstthink scheduling/native prefixes, real tag absence/partial failures/cleanup; selector off before actual firstthink/independent-frame/bootstrap",
-      "Compile changed consumers/components; reuse unchanged E0114 math/resource/original witnesses. No broad original Actor/math/resource/loader/P0 repeat",
-      "Profile new generic VM metadata frequency/cost and23568B snapshot/admission before active integration; manual common-VM/client-branch integration remains separate"
+      "Use exact current private GAME allocation/key/row/topology/native owner before AND after trap, and physical VM target. ENGINE cannot inspect private GAME registry; pose result alone is no allocation grant",
+      "Restore original firstthink scheduling prefix handler12/nextthinkGAMEtime+50 before missing-tag returns, then real tag_aim/tag_butt model-to-world and native prefixes. Missing tag is not bind/fake pose; preserve partial failure and owned cleanup",
+      "Old ENGINE must refuse v2 safely; retain legacy v1 topology semantics and no unsupported new syscall. Minimal paired result remains model-space, not actor/world or full GAME receipt",
+      "Keep registered-model refusal/selector off until actual current tags/firstthink/independent-frame and eligible bootstrap/B1C acceptance; no legacy Training run as independent acceptance",
+      "Recompile changed GAME/ABI consumers and targeted production components; reuse E0117 owner/query/cache and closed E0114 math/resource witnesses unless dependencies change",
+      "Profile alias scans/generic VM metadata and23568B snapshot/admission before production integration; common ENGINE/client interfaces remain separate reviewable patch"
     ],
-    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0114/proposed-vm-abort-cleanup.patch",
-    "proposal_src_tree": "83acc3eb54b0cb2be4719c1b532b6dad8680e397",
-    "evidence": "evidence/iteration-0114/README.md",
+    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0115/proposed-dobj-pose-query.patch",
+    "proposal_src_tree": "cd173a2f5e5c2cf8d1d4dbe71aacbade9ced8f4d",
+    "evidence": "evidence/iteration-0115/README.md",
     "not_external_blocker": true,
-    "then": "Real current tags/firstthink/independent frame, eligible bootstrap and bounded integration/performance acceptance"
+    "then": "Actual independent frame/eligible bootstrap and bounded integration/performance acceptance"
   },
   "current_test_build": {
     "source_commit": "d166e0942c90b7d4c272b2bedde61b275604d037",

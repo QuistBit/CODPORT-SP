@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0117 /0115 — functional owner/query acceptance, no speed A/B.** [Receipts](evidence/iteration-0115/validation-summary.json), source`cd173a2f5e5c2cf8d1d4dbe71aacbade9ced8f4d`:35groups/config plain/ASan,37queries/23VMentries/59balanced allocations;4modules compile/link. CPU/wall/peak-memory bookkeeping overlaps, no fullSV/2ms/FPS claim. New protected-storage scans, generic VM metadata and23568B snapshot/admission must be profiled before integration.
+
 **E0116 /0114 — correctness prerequisite, no speed A/B.** [Receipts](evidence/iteration-0114/validation-summary.json), source`83acc3eb54b0cb2be4719c1b532b6dad8680e397`:29groups/config plain/ASan,42actual VM entries,11balanced authored allocations;4modules compile/link. Build/test CPU/wall/peak-memory recorded with concurrent jobs, not a performance result. Added normal Leave branch/generic VM metadata frequency and23568B snapshot/admission require profiling before integration.
 
 **E0115 /0113 — correctness, no speed A/B.** [Receipts](evidence/iteration-0113/validation-summary.json) for source`ff32ad4d9607b7c542d3350e72629177d77a170d`:17groups/config,20VMcalls/3retire callbacks, pairedcompilePASS. Generic VM metadata copies and invalidation now need frequency/CPU/wall profiling before integration, alongside23568B snapshots/admission. Compile/component CPU/wall/peak-memory are bookkeeping, some overlapped; no throughput/fullSV/2ms/FPS claim.
