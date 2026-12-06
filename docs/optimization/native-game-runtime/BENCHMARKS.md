@@ -1,5 +1,15 @@
 # Измерения нативной GAME
 
+**E0120 /0118 — geometry A/B candidate REJECTED.** Windows-2025Server-10.0.26100-SP0, Common KVM processor/4vCPUs; same executable/control/candidate kernel/checksum,4ABBArounds/8runs pervariant/workload/48total. CPU GetProcessTimes, wall QPC, peak memory/raw min/max in [data](evidence/iteration-0118/benchmark.json). [Protocol/source/decision](evidence/iteration-0118/README.md).
+
+| Rays | Iterations/run | Control CPU µs/op | Candidate CPU µs/op | CPU change | Wall control/candidate µs/op |
+|---|---|---|---|---|---|
+| 1 | 400000 | 5.566 | 0.625 | -88.8% | 5.708 / 0.660 |
+| 8 | 200000 | 5.625 | 2.617 | -53.5% | 5.707 / 2.648 |
+| 31 | 200000 | 5.820 | 8.867 | +52.3% | 5.941 / 9.093 |
+
+162plain/ASan cases and2976numeric checks pass; geometry state100B vs508B, process peaks approximately5.95–5.97MB.31ray CPU regression+52.3% rejects candidate; distribution/fullfirstthink/actor/SV effects unknown. Not a full game/original hardware/FPS/2ms claim. Accepted E0119/prod/build/user artifact unchanged; no aggregate speedup inferred.
+
 **E0119 /0117 — correctness, no speed A/B.** [Receipts](evidence/iteration-0117/validation-summary.json), source`71b903b097b768a31780f14d174265ad5494815f`:162cases/config plain/ASan,149pose/547point authored traps; GAMEcompilePASS. Ordered actual trace calls stop early; current geometry still eagerly computes31endpoints versus original per-ray work. Restore lazy arithmetic/profile alongside existing snapshots/alias/VM costs before integration; no fullSV/2ms/FPS claim. Build/test CPU/wall/memory overlap is bookkeeping.
 
 **E0118 /0116 — correctness, no speed A/B.** [Receipts](evidence/iteration-0116/validation-summary.json), source`ed27fd380ca756c7f8ff080065303cec8b9a7320`:105cases/config plain/ASan,41authoredpose traps; GAMEcompilePASS. New frame serial/private tag lease and existing full-pool snapshots unprofiled. Pure12byte clock avoids full Session diagnostics/census; this is architectural source evidence, no measured speed claim. Build/test CPU/wall/memory overlap and do not estimate fullSV/2ms.
