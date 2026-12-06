@@ -6,6 +6,20 @@ extern "C" {
 int ALab_Init(int rate,int hrtf,void (*log)(const char *));
 void ALab_Shutdown(void);
 int ALab_Active(void);
+/* ENGINE-private loaded-loop namespace, disjoint from legacy voices/loops.
+ * Prepare uploads without playing; Commit starts and replaces only on success.
+ * Caller retains its PCM/scene lease across these operations and aborts on
+ * revoked ownership. Refresh never uploads, seeks or restarts a source. */
+int ALab_LoadedReady(int rate);
+int ALab_LoadedPrepare(int slot,unsigned long long cookie,unsigned long long resource,
+    const short *pcm,int frames,int rate,const float *position,int relative,int wet,
+    float gain,float pitch,double offset);
+int ALab_LoadedCommit(int slot,unsigned long long cookie);
+int ALab_LoadedUpdate(int slot,unsigned long long cookie,unsigned long long resource,
+    const float *position,int relative,int wet,float gain,float pitch);
+int ALab_LoadedPlaying(int slot,unsigned long long cookie,unsigned long long resource);
+void ALab_LoadedAbort(unsigned long long cookie);
+int ALab_LoadedRelease(int slot,unsigned long long cookie);
 /* Clock ownership lasts through runtime fallback until sound shutdown. */
 int ALab_MonotonicClock(void);
 int ALab_LoadEal(const void *data,int bytes,const char *name);

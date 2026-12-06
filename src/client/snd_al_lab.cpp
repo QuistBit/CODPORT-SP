@@ -34,6 +34,9 @@ LPALCRENDERSAMPLESSOFT renderSamples;
 struct Voice{ALuint source=0,buffer=0;const void *key=nullptr;int token=0,entity=-1,seen=0;EAXSourceProperties acoustic{};bool props=false;};
 struct Stream{ALuint source=0;int end=0,channels=0;std::vector<ALuint> buffers;EAXSourceProperties acoustic{};bool props=false;};
 std::array<Voice,NVOICE> voices;std::array<Stream,NSTREAM> streams;
+LPALSOURCEDSOFT loadedSourced;
+unsigned long long loadedRevision=1,loadedContext=1;
+void clearLoaded() noexcept;
 void log(const std::string &s){if(logger)logger(("[OpenAL lab] "+s+"\n").c_str());}
 void fault(const char *where,int err){faulted=true;++errors;if(errors<12)log(std::string(where)+" failed "+std::to_string(err)+"; retaining base mixer until sound restart");}
 // The optional backend must not unwind a C++ exception through engine C code.
@@ -83,6 +86,7 @@ extern "C" int ALab_Init(int rate,int hrtf,void(*output)(const char*))try {
  ALCint attrs[]={ALC_FORMAT_CHANNELS_SOFT,ALC_STEREO_SOFT,ALC_FORMAT_TYPE_SOFT,ALC_SHORT_SOFT,ALC_FREQUENCY,rate,0x20003,4,ALC_HRTF_SOFT,hrtf?ALC_TRUE:ALC_FALSE,0};
  context=qalcCreateContext(device,attrs);if(!context||!qalcMakeContextCurrent(context)||!qalIsExtensionPresent("EAX3.0")){ALab_Shutdown();return 0;}
  eaxSet=reinterpret_cast<EaxFn>(qalGetProcAddress("EAXSet"));eaxGet=reinterpret_cast<EaxFn>(qalGetProcAddress("EAXGet"));if(!eaxSet||!eaxGet){ALab_Shutdown();return 0;}
+ loadedSourced=reinterpret_cast<LPALSOURCEDSOFT>(qalGetProcAddress("alSourcedSOFT"));
  if(eaxGet(&listenerGuid,1,0,&quietEnv,sizeof(quietEnv))){ALab_Shutdown();return 0;}quietEnv.lRoom=-10000;appliedEnv=quietEnv;if(eaxSet(&listenerGuid,1,0,&quietEnv,sizeof(quietEnv))){ALab_Shutdown();return 0;}
  qalDistanceModel(AL_NONE);qalDopplerFactor(0);qalListenerf(0x20004,.0254f); // AL_METERS_PER_UNIT
  if(!check("init")||qalcGetError(device)!=ALC_NO_ERROR){ALab_Shutdown();return 0;}
@@ -90,8 +94,8 @@ extern "C" int ALab_Init(int rate,int hrtf,void(*output)(const char*))try {
  ALCint status=0;qalcGetIntegerv(device,ALC_HRTF_STATUS_SOFT,1,&status);log(std::string(qalGetString(AL_VERSION))+" loopback -> DMA, HRTF="+std::to_string(status));return 1;
 } catch (...) { exceptionFault();ALab_Shutdown();return 0; }
 extern "C" void ALab_StopVoice(int slot){if(!active||slot<0||slot>=NVOICE)return;auto &v=voices[slot];if(v.source){qalSourceStop(v.source);qalDeleteSources(1,&v.source);}if(v.buffer)qalDeleteBuffers(1,&v.buffer);v=Voice{};}
-extern "C" void ALab_Clear(int raw,int music){if(!active)return;for(int i=0;i<NVOICE;i++)ALab_StopVoice(i);for(int i=0;i<NSTREAM;i++)if((i&&raw)||(!i&&music))stopStream(streams[i]);}
-extern "C" void ALab_Shutdown(){if(active)ALab_Clear(1,1);active=false;if(context){qalcMakeContextCurrent(nullptr);qalcDestroyContext(context);context=nullptr;}if(device){qalcCloseDevice(device);device=nullptr;}if(dll){FreeLibrary(dll);dll=nullptr;}eal.FreeDataSet(0);}
+extern "C" void ALab_Clear(int raw,int music){if(!active)return;clearLoaded();for(int i=0;i<NVOICE;i++)ALab_StopVoice(i);for(int i=0;i<NSTREAM;i++)if((i&&raw)||(!i&&music))stopStream(streams[i]);}
+extern "C" void ALab_Shutdown(){if(loadedContext!=ULLONG_MAX)++loadedContext;if(active)ALab_Clear(1,1);active=false;loadedSourced=nullptr;if(context){qalcMakeContextCurrent(nullptr);qalcDestroyContext(context);context=nullptr;}if(device){qalcCloseDevice(device);device=nullptr;}if(dll){FreeLibrary(dll);dll=nullptr;}eal.FreeDataSet(0);}
 extern "C" int ALab_LoadEal(const void *data,int bytes,const char *name)try {
  if(!active||faulted)return 0;haveData=false;defaultOnly=false;environment=-999;mapName=name?name:"";eal.FreeDataSet(0);
  if(data&&bytes>0){if(emptyEal(static_cast<const unsigned char*>(data),bytes,defaultEnv)){defaultOnly=haveData=true;log(mapName+": default-only EAL accepted");return 2;}
@@ -118,6 +122,7 @@ extern "C" void ALab_Voice(int slot,const void *key,int token,const short *pcm,i
  qalSourcei(v.source,AL_SOURCE_RELATIVE,relative?AL_TRUE:AL_FALSE);qalSource3f(v.source,AL_POSITION,relative?0:p[0],relative?0:p[1],relative?0:p[2]);qalSourcef(v.source,AL_ROLLOFF_FACTOR,0);qalSourcef(v.source,AL_PITCH,pitch);qalSourcef(v.source,AL_GAIN,std::max(0.f,std::min(gain,4.f)));acoustic(v.source,v.acoustic,v.props,relative?listener:p,wet!=0);
  ALint state;qalGetSourcei(v.source,AL_SOURCE_STATE,&state);if(state==AL_INITIAL)qalSourcePlay(v.source);check("voice");
 } catch (...) { exceptionFault();return; }
+#include "snd_al_loaded.inc"
 extern "C" void ALab_BeginLoops(){++loopFrame;}
 extern "C" void ALab_ResetStream(int index){if(active&&index>=0&&index<NSTREAM)stopStream(streams[index]);}
 extern "C" int ALab_LoopSlot(int entity,const void *key)try {if(!active||faulted)return -1;int slot=-1;for(int i=96;i<NVOICE;i++){auto &v=voices[i];if(v.key==key&&v.entity==entity&&v.seen!=loopFrame){slot=i;break;}if(!v.source&&slot<0)slot=i;}if(slot>=0){voices[slot].seen=loopFrame;voices[slot].entity=entity;}else fault("loop capacity",-1);return slot;} catch (...) { exceptionFault();return -1; }
