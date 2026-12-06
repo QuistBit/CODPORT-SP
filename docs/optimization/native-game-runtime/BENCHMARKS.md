@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0129 /0127:** functional persistent loaded-loop ownership/numeric mixing, no A/B or speed claim.30groups/config plain/ASan and final changed ENGINE compile/link PASS; unchanged E0128 kernel reused. Bank/history/cache-pin/combined master predicate costs unprofiled before activation. Process receipts are component/supervisor CPU/RSS, not full SV/aggregate compiler cost. [Build hashes/config/limits](evidence/iteration-0127/validation-summary.json).
+
 **E0128 /0126:** functional loaded PCM loop restoration, no performance claim/A-B.404actual-source cases/config plain/ASan PASS; standard4module build/link161.041s. Live legacy unit-pitch path calls unchanged integer painter, numerical output differential PASS. Process CPU/RSS in receipts cover supervising/test processes, not the aggregate compiler tree/full SV/audio device. Native ownership/mix before activation still requires a representative cost comparison. [Hashes/config/limits](evidence/iteration-0126/validation-summary.json).
 
 **E0127 /0125:** native audio path qualification and actual parser refusal reproduction, no performance experiment.4actual CSV cases/config plain/ASan PASS; compilation only for this small component. No production/proposal input change, GAME4710/E0126 and unchanged module builds reused. No new fullSV/tick/PCM/playback/A-B/2ms/FPS result; native loop math and E0120 rejection unchanged. [Pins/receipts](evidence/iteration-0125/validation-summary.json).

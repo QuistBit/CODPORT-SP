@@ -1,0 +1,432 @@
+diff --git a/src/client/snd_cod1_loaded_owner.h b/src/client/snd_cod1_loaded_owner.h
+new file mode 100644
+index 0000000..6334d6d
+--- /dev/null
++++ b/src/client/snd_cod1_loaded_owner.h
+@@ -0,0 +1,37 @@
++#ifndef SND_COD1_LOADED_OWNER_H
++#define SND_COD1_LOADED_OWNER_H
++/* ENGINE-private service, NOT a GAME/CGAME syscall or shared wire ABI.
++ * Calls must own the existing sound critical section. Intake accepts only
++ * already registered PCM and an authenticated current scene; no IO/callbacks.
++ * A paired transport and the per-source OpenAL adapter are still separate. */
++#include "../game/bg_cod1_loop_parameters.h"
++typedef struct { uint64_t incarnation, epoch; uint32_t server; } SLDScene;
++typedef struct {
++    uint64_t entity_epoch, alias_generation, resource;
++    uint32_t entity, generation;
++    int channel, handle;
++    char alias[128];
++} SLDKey;
++typedef struct {
++    SLDScene scene;
++    SLDKey key;
++    uint64_t frame, sequence;
++    vec3_t origin;
++    C1LRange range;
++    float dist_min, dist_max, slave_cap;
++    unsigned spatial, mix_mode;
++} SLDLoop;
++int S_Cod1LoadedReset(const SLDScene *scene);
++uint64_t S_Cod1LoadedResource(int handle);
++void S_Cod1LoadedCacheReset(void);
++void S_Cod1LoadedLoaded(const sfx_t *sfx);
++int S_Cod1LoadedLoop(const SLDLoop *request);
++int S_Cod1LoadedEndFrame(const SLDScene *scene, uint64_t frame);
++int S_Cod1LoadedStop(const SLDScene *scene, const SLDKey *key, uint64_t sequence);
++void S_Cod1LoadedClear(int all);
++int S_Cod1LoadedUsesSfx(const sfx_t *sfx); /* NULL asks whether any PCM is pinned. */
++int S_Cod1LoadedInvalidate(const sfx_t *sfx);
++int S_Cod1LoadedMasterActive(void);
++void S_Cod1LoadedMix(int clock, int count);
++void S_Cod1LoadedPaint(channel_t *channel, const sfx_t *sfx, int count, int cursor);
++#endif
+diff --git a/src/client/snd_cod1_loaded_owner.inc b/src/client/snd_cod1_loaded_owner.inc
+new file mode 100644
+index 0000000..95206c0
+--- /dev/null
++++ b/src/client/snd_cod1_loaded_owner.inc
+@@ -0,0 +1,168 @@
++/* Persistent loaded loops. No file IO, allocation, VM call, registration or
++ * foreign callback occurs between admission and the final lane publication.
++ * PCM is pinned through the real cache evictor, not copied into a stream. */
++typedef struct {
++    int active, start, last_clock, rate;
++    SLDLoop request;
++    sfx_t *sfx;
++    sndBuffer *data;
++    int length;
++    channel_t channel;
++} SLDLane;
++static SLDLane sldLanes[MAX_CHANNELS];
++static SLDScene sldScene;
++static uint64_t sldResources[MAX_SFX], sldSerial, sldEndedFrame, sldSequence[MAX_GENTITIES];
++static int sldResourceRates[MAX_SFX];
++static struct {SLDKey key;int stopped;} sldHistory[MAX_GENTITIES];
++
++static int SLD_SceneCurrent(void) {
++    return sldScene.incarnation && sldScene.epoch && crit && snd.s_soundStarted &&
++        cls.state == CA_ACTIVE &&
++        sldScene.server == CL_Cod1AmbientServerId() &&
++        sldScene.epoch == SCV_EffectsEpoch() && CL_Cod1AmbientAuthorityReady();
++}
++static int SLD_Current(void) {return SLD_SceneCurrent() && !snd.s_soundMute && !ALab_Active();}
++static int SLD_KeyEqual(const SLDKey *a, const SLDKey *b) {
++    return a->entity_epoch == b->entity_epoch && a->alias_generation == b->alias_generation && a->resource == b->resource &&
++        a->entity == b->entity && a->generation == b->generation &&
++        a->channel == b->channel && a->handle == b->handle && !strcmp(a->alias,b->alias);
++}
++static int SLD_SameLifetime(const SLDKey *a,const SLDKey *b) {
++    return a->entity_epoch==b->entity_epoch && a->alias_generation==b->alias_generation &&
++        a->entity==b->entity && a->generation==b->generation && a->channel==b->channel && !strcmp(a->alias,b->alias);
++}
++static int SLD_ResourceCurrent(const SLDLane *lane) {
++    int h=lane->request.key.handle;
++    return h>0 && h<snd.s_numSfx && h<MAX_SFX && lane->request.key.resource &&
++        sldResources[h]==lane->request.key.resource && lane->sfx==&s_knownSfx[h] &&
++        lane->sfx->inMemory && !lane->sfx->defaultSound && !lane->sfx->soundCompressionMethod &&
++        lane->data && lane->sfx->soundData==lane->data && lane->sfx->soundLength==lane->length &&
++        lane->length>0 && lane->rate==dma.speed && sldResourceRates[h]==dma.speed;
++}
++void S_Cod1LoadedClear(int all) {
++    memset(sldLanes,0,sizeof(sldLanes));
++    if(all){memset(&sldScene,0,sizeof(sldScene));sldEndedFrame=0;memset(sldSequence,0,sizeof(sldSequence));memset(sldHistory,0,sizeof(sldHistory));}
++}
++void S_Cod1LoadedCacheReset(void) {
++    S_Cod1LoadedClear(1);memset(sldResources,0,sizeof(sldResources));memset(sldResourceRates,0,sizeof(sldResourceRates));
++}
++void S_Cod1LoadedLoaded(const sfx_t *sfx) {
++    int i;
++    if(!sfx || !sfx->inMemory || sfx->defaultSound || sfx->soundCompressionMethod ||
++       !sfx->soundData || sfx->soundLength<=0 || dma.speed<=0 || sldSerial==UINT64_MAX)return;
++    for(i=1;i<snd.s_numSfx && i<MAX_SFX;i++)if(sfx==&s_knownSfx[i]){
++        sldResources[i]=++sldSerial;sldResourceRates[i]=dma.speed;break;
++    }
++}
++int S_Cod1LoadedReset(const SLDScene *input) {
++    SLDScene scene;
++    if(!input)return 0;scene=*input;
++    if(!scene.incarnation || scene.incarnation==UINT64_MAX || !scene.epoch ||
++       !scene.server || !crit || !snd.s_soundStarted || cls.state!=CA_ACTIVE ||
++       scene.server!=CL_Cod1AmbientServerId() || scene.epoch!=SCV_EffectsEpoch() ||
++       !CL_Cod1AmbientAuthorityReady())return 0;
++    if(sldScene.incarnation && scene.server==sldScene.server && scene.incarnation<=sldScene.incarnation)return 0;
++    S_Cod1LoadedClear(1);sldScene=scene;return 1;
++}
++int S_Cod1LoadedUsesSfx(const sfx_t *sfx) {
++    int i;for(i=0;i<MAX_CHANNELS;i++)if(sldLanes[i].active && (!sfx || sldLanes[i].sfx==sfx))return 1;return 0;
++}
++int S_Cod1LoadedInvalidate(const sfx_t *sfx) {
++    int i;
++    if(S_Cod1LoadedUsesSfx(sfx))return 0;
++    for(i=1;i<snd.s_numSfx && i<MAX_SFX;i++)if(sfx==&s_knownSfx[i]){sldResources[i]=0;sldResourceRates[i]=0;break;}
++    return 1;
++}
++uint64_t S_Cod1LoadedResource(int handle) {
++    sfx_t *sfx;
++    if(handle<=0 || handle>=snd.s_numSfx || handle>=MAX_SFX)return 0;
++    sfx=&s_knownSfx[handle];
++    if(!sfx->inMemory || sfx->defaultSound || sfx->soundCompressionMethod || !sfx->soundData || sfx->soundLength<=0)return 0;
++    return sldResourceRates[handle]==dma.speed?sldResources[handle]:0;
++}
++int S_Cod1LoadedLoop(const SLDLoop *input) {
++    SLDLoop r;SLDLane next,*old=NULL;int i,slot=-1;unsigned g,p;
++    C1LParameters parameters;
++    if(!input)return 0;r=*input;
++    if(!SLD_Current() || r.scene.incarnation!=sldScene.incarnation || r.scene.epoch!=sldScene.epoch ||
++       r.scene.server!=sldScene.server || s_paintedtime<0 || dma.speed<=0 ||
++       !r.frame || r.frame==UINT64_MAX || r.frame<=sldEndedFrame ||
++       !r.sequence || r.sequence==UINT64_MAX || !r.key.entity_epoch || !r.key.alias_generation || !r.key.generation ||
++       r.key.entity>=MAX_GENTITIES || r.key.channel<0 || r.key.channel>CHAN_ANNOUNCER ||
++       !r.key.alias[0] || !memchr(r.key.alias,0,sizeof(r.key.alias)) ||
++       r.key.handle<=0 || r.key.handle>=snd.s_numSfx || r.key.handle>=MAX_SFX ||
++       !r.key.resource || r.key.resource!=sldResources[r.key.handle] ||
++       !C1L_RangeValid(&r.range) || r.spatial>1 || r.mix_mode>2 ||
++       !CQ_Finite(r.dist_min) || r.dist_min<0 || !CQ_Finite(r.dist_max) || r.dist_max<r.dist_min ||
++       !CQ_Finite(r.slave_cap) || r.slave_cap<0 || (r.mix_mode!=2 && CQ_FloatBits(r.slave_cap)))return 0;
++    for(i=0;i<3;i++)if(!CQ_Finite(r.origin[i]))return 0;
++    if(r.sequence<sldSequence[r.key.entity])return 0;
++    for(i=0;i<MAX_CHANNELS;i++){
++        if(sldLanes[i].active && sldLanes[i].request.key.entity==r.key.entity){old=sldLanes+i;slot=i;break;}
++        if(!sldLanes[i].active && slot<0)slot=i;
++    }
++    memset(&next,0,sizeof(next));next.request=r;next.sfx=&s_knownSfx[r.key.handle];
++    next.data=next.sfx->soundData;next.length=next.sfx->soundLength;next.rate=dma.speed;
++    if(!SLD_ResourceCurrent(&next))return 0;
++    if(old && (r.frame<old->request.frame || s_paintedtime<old->last_clock))return 0;
++    if(old && SLD_KeyEqual(&old->request.key,&r.key)){
++        if(!SLD_ResourceCurrent(old) || r.frame<old->request.frame || s_paintedtime<old->last_clock)return 0;
++        /* Refresh never re-registers, restarts or redraws pitch. */
++        old->request=r;old->channel.master_vol=(int)(127*(float)((double)r.range.volume_min*(double).8f)+.5f);
++        old->last_clock=s_paintedtime;sldSequence[r.key.entity]=r.sequence;
++        sldHistory[r.key.entity].key=r.key;sldHistory[r.key.entity].stopped=0;return 1;
++    }
++    if(slot<0)return 0;
++    if(r.sequence==sldSequence[r.key.entity] && (old || sldHistory[r.key.entity].stopped ||
++       !SLD_SameLifetime(&sldHistory[r.key.entity].key,&r.key)))return 0;
++    if(r.spatial && !C1L_WithinDistance(listener_origin,r.origin,r.dist_max))return 2;
++    /* No callback or allocation from here through publication. Preserve the
++     * existing engine CRT draw stream; draws occur only on a fresh lane. */
++    g=(unsigned)rand();p=(unsigned)rand();
++    if(!C1L_ResolveDraws(&r.range,&r.range,0,g,p,&parameters))return 0;
++    next.active=1;next.start=next.last_clock=s_paintedtime;
++    next.channel.cod1Alias=qtrue;next.channel.cod1Pitch=parameters.pitch;
++    next.channel.master_vol=(int)(127*parameters.gain+.5f);next.channel.thesfx=next.sfx;
++    sldLanes[slot]=next;sldSequence[r.key.entity]=r.sequence;
++    sldHistory[r.key.entity].key=r.key;sldHistory[r.key.entity].stopped=0;return 1;
++}
++int S_Cod1LoadedStop(const SLDScene *scene,const SLDKey *key,uint64_t sequence) {
++    int i;if(!scene || !key || !SLD_SceneCurrent() || scene->incarnation!=sldScene.incarnation ||
++       scene->epoch!=sldScene.epoch || scene->server!=sldScene.server)return 0;
++    if(!memchr(key->alias,0,sizeof(key->alias)))return 0;
++    for(i=0;i<MAX_CHANNELS;i++)if(sldLanes[i].active && sldLanes[i].request.sequence==sequence &&
++       SLD_KeyEqual(&sldLanes[i].request.key,key)){sldHistory[key->entity].stopped=1;memset(sldLanes+i,0,sizeof(sldLanes[i]));return 1;}
++    return 0;
++}
++int S_Cod1LoadedEndFrame(const SLDScene *scene,uint64_t frame) {
++    int i;if(!scene || !SLD_SceneCurrent() || scene->incarnation!=sldScene.incarnation || scene->epoch!=sldScene.epoch ||
++       scene->server!=sldScene.server || !frame || frame==UINT64_MAX || frame<=sldEndedFrame)return 0;
++    for(i=0;i<MAX_CHANNELS;i++)if(sldLanes[i].active && sldLanes[i].request.frame>frame)return 0;
++    for(i=0;i<MAX_CHANNELS;i++)if(sldLanes[i].active && sldLanes[i].request.frame!=frame)memset(sldLanes+i,0,sizeof(sldLanes[i]));
++    sldEndedFrame=frame;return 1;
++}
++int S_Cod1LoadedMasterActive(void) {
++    int i;if(!SLD_Current())return 0;
++    for(i=0;i<MAX_CHANNELS;i++)if(sldLanes[i].active && sldLanes[i].start<=s_paintedtime && sldLanes[i].request.mix_mode==1 && SLD_ResourceCurrent(sldLanes+i))return 1;
++    return 0;
++}
++static int S_Cod1AliasMasterActive(void) {return SCV_MasterActive() || S_Cod1LoadedMasterActive();}
++void S_Cod1LoadedMix(int clock,int count) {
++    int i;if(count<=0 || !sldScene.incarnation)return;
++    if(clock<0 || clock>INT_MAX-count || !SLD_Current()){S_Cod1LoadedClear(1);return;}
++    for(i=0;i<MAX_CHANNELS;i++){
++        SLDLane *lane=sldLanes+i;channel_t *ch=&lane->channel;SLDLoop *r=&lane->request;
++        if(!lane->active)continue;
++        if(clock<lane->last_clock || clock<lane->start || !SLD_ResourceCurrent(lane)){
++            memset(lane,0,sizeof(*lane));continue;
++        }
++        if(r->spatial)S_Cod1SpatializeSlave(r->origin,ch->master_vol,&ch->leftvol,&ch->rightvol,
++            r->dist_min,r->dist_max,r->mix_mode==2?r->slave_cap:-1);
++        else{
++            int volume=ch->master_vol;
++            if(r->mix_mode==2 && S_Cod1AliasMasterActive() && r->slave_cap<(float)volume/127)volume=(int)(127*r->slave_cap);
++            ch->leftvol=ch->rightvol=volume;
++        }
++        S_Cod1LoadedPaint(ch,lane->sfx,count,clock-lane->start);lane->last_clock=clock+count;
++    }
++}
+diff --git a/src/client/snd_cod1_loop_sound.inc b/src/client/snd_cod1_loop_sound.inc
+index fe2ec60..7799884 100644
+--- a/src/client/snd_cod1_loop_sound.inc
++++ b/src/client/snd_cod1_loop_sound.inc
+@@ -32 +32 @@ static void S_Cod1LoopClear(void){int old=sclBusy;sclBusy=1;SCL_Clear();sclBusy=
+-void S_Cod1LoopModuleReset(void){void*lock=crit;int old=sclBusy;uint64_t op;sclBusy=1;SCL_Advance();op=sclRevision;if(lock)Sys_EnterCriticalSection(lock);if(op==sclRevision&&SCL_Clear()){sclIncarnation=sclEpoch=sclEndedFrame=0;sclServer=0;memset(sclLastSequence,0,sizeof(sclLastSequence));}if(lock)Sys_LeaveCriticalSection(lock);sclBusy=old;}
++void S_Cod1LoopModuleReset(void){void*lock=crit;int old=sclBusy;uint64_t op;sclBusy=1;SCL_Advance();op=sclRevision;if(lock)Sys_EnterCriticalSection(lock);S_Cod1LoadedClear(1);if(op==sclRevision&&SCL_Clear()){sclIncarnation=sclEpoch=sclEndedFrame=0;sclServer=0;memset(sclLastSequence,0,sizeof(sclLastSequence));}if(lock)Sys_LeaveCriticalSection(lock);sclBusy=old;}
+diff --git a/src/client/snd_cod1_voice.inc b/src/client/snd_cod1_voice.inc
+index f6699be..114c682 100644
+--- a/src/client/snd_cod1_voice.inc
++++ b/src/client/snd_cod1_voice.inc
+@@ -90 +90 @@ static void SCV_Gains(const SCVTrack *t,float *left,float *right){const Cod1Soun
+- if(t->request.mix_mode==2&&SCV_MasterActive()) {VectorSubtract(origin,listener_origin,delta);atten=VectorNormalize(delta)-range*.064f;if(atten<0)atten=0;atten=1-atten/range;if(atten<0)atten=0;
++ if(t->request.mix_mode==2&&S_Cod1AliasMasterActive()) {VectorSubtract(origin,listener_origin,delta);atten=VectorNormalize(delta)-range*.064f;if(atten<0)atten=0;atten=1-atten/range;if(atten<0)atten=0;
+diff --git a/src/client/snd_dma.c b/src/client/snd_dma.c
+index 5e92ef6..3cd55ca 100644
+--- a/src/client/snd_dma.c
++++ b/src/client/snd_dma.c
+@@ -42,0 +43 @@ If you have questions concerning this license or the applicable additional terms
++#include "snd_cod1_loaded_owner.h"
+@@ -60,0 +62 @@ static int SCV_MasterActive(void);
++static int S_Cod1AliasMasterActive(void);
+@@ -479,0 +482 @@ void S_BeginRegistration( void ) {
++		S_Cod1LoadedCacheReset();
+@@ -544,0 +548 @@ void S_memoryLoad( sfx_t *sfx ) {
++	if(!S_Cod1LoadedInvalidate(sfx)){Com_Error(ERR_DROP,"Reload of pinned loaded PCM");return;}
+@@ -550,0 +555 @@ void S_memoryLoad( sfx_t *sfx ) {
++	S_Cod1LoadedLoaded(sfx);
+@@ -638 +643 @@ static void S_Cod1SpatializeOrigin( vec3_t origin, int master_vol, int *left_vol
+-static float S_Cod1SlaveScale(const vec3_t origin,float range,float gain,float cap){vec3_t d;float attenuation;if(cap<0||!SCV_MasterActive()||gain<=0||range<=0)return 1;VectorSubtract(origin,listener_origin,d);attenuation=VectorNormalize(d)-range*.064f;if(attenuation<0)attenuation=0;attenuation=1-attenuation/range;if(attenuation<=0||gain*attenuation<=cap)return 1;return cap/(gain*attenuation);}
++static float S_Cod1SlaveScale(const vec3_t origin,float range,float gain,float cap){vec3_t d;float attenuation;if(cap<0||!S_Cod1AliasMasterActive()||gain<=0||range<=0)return 1;VectorSubtract(origin,listener_origin,d);attenuation=VectorNormalize(d)-range*.064f;if(attenuation<0)attenuation=0;attenuation=1-attenuation/range;if(attenuation<=0||gain*attenuation<=cap)return 1;return cap/(gain*attenuation);}
+@@ -980,0 +986 @@ void S_StopAllSounds( void ) {
++	S_Cod1LoadedClear(1);
+@@ -1382 +1388 @@ void S_ThreadRespatialize() {
+-            if(ch->cod1Alias&&ch->cod1SlaveCap>=0&&SCV_MasterActive()){int capped=(int)(127*ch->cod1SlaveCap);if(ch->leftvol>capped)ch->leftvol=ch->rightvol=capped;}
++            if(ch->cod1Alias&&ch->cod1SlaveCap>=0&&S_Cod1AliasMasterActive()){int capped=(int)(127*ch->cod1SlaveCap);if(ch->leftvol>capped)ch->leftvol=ch->rightvol=capped;}
+@@ -1519,0 +1526 @@ void S_ClearSounds( qboolean clearStreaming, qboolean clearMusic ) {
++	S_Cod1LoadedClear(clearStreaming);
+@@ -1925,0 +1933 @@ S_StartBackgroundTrack
++#include "snd_cod1_loaded_owner.inc"
+@@ -2712 +2720 @@ void S_FreeOldestSound( void ) {
+-		if ( sfx->inMemory && sfx->lastTimeUsed < oldest ) {
++		if ( sfx->inMemory && sfx->lastTimeUsed < oldest && !S_Cod1LoadedUsesSfx(sfx) ) {
+@@ -2718,0 +2727,2 @@ void S_FreeOldestSound( void ) {
++	if(!used && S_Cod1LoadedUsesSfx(NULL)){Com_Error(ERR_DROP,"No unpinned loaded PCM for eviction");return;}
++	if(!S_Cod1LoadedInvalidate(sfx)){Com_Error(ERR_DROP,"No unpinned loaded PCM for eviction");return;}
+diff --git a/src/client/snd_mix.c b/src/client/snd_mix.c
+index 81e2d2e..a96d94f 100644
+--- a/src/client/snd_mix.c
++++ b/src/client/snd_mix.c
+@@ -39,0 +40 @@ If you have questions concerning this license or the applicable additional terms
++#include "snd_cod1_loaded_owner.h"
+@@ -594,0 +596,3 @@ static void S_PaintChannelFrom16Cod1( channel_t *ch, const sfx_t *sc, int count,
++void S_Cod1LoadedPaint(channel_t *channel,const sfx_t *sfx,int count,int cursor) {
++    S_PaintChannelFrom16Cod1Loop(channel,sfx,count,cursor,0);
++}
+@@ -983,0 +988 @@ void S_PaintChannels( int endtime ) {
++		S_Cod1LoadedMix(s_paintedtime,end-s_paintedtime);
+diff --git a/tools/tests/cod1_loaded_owner_test.c b/tools/tests/cod1_loaded_owner_test.c
+new file mode 100644
+index 0000000..403d8fd
+--- /dev/null
++++ b/tools/tests/cod1_loaded_owner_test.c
+@@ -0,0 +1,114 @@
++#include "snd_local.h"
++#include "client.h"
++#include "snd_cod1_alias.h"
++#include "snd_cod1_loaded_owner.h"
++#include <assert.h>
++#include <limits.h>
++#include <setjmp.h>
++#include <stdio.h>
++#include <stdlib.h>
++
++#define MAX_SFX 4096
++#define SOUND_RANGE_DEFAULT 1250
++snd_t snd;dma_t dma;clientStatic_t cls;
++sfx_t s_knownSfx[MAX_SFX];
++int s_paintedtime;void *crit=(void*)1;
++vec3_t listener_origin;
++portable_samplepair_t paintbuffer[PAINTBUFFER_SIZE];
++static int snd_vol=256,alActive,ready=1,streamMaster,draws,frees,loads,expectError;
++static uint32_t server=7;static uint64_t epoch=19;
++static jmp_buf errorJump;
++static sndBuffer pcm[3];
++static int ALab_Active(void){return alActive;}
++uint32_t CL_Cod1AmbientServerId(void){return server;}
++int CL_Cod1AmbientAuthorityReady(void){return ready;}
++static uint64_t SCV_EffectsEpoch(void){return epoch;}
++static int SCV_MasterActive(void){return streamMaster;}
++static int S_Cod1AliasMasterActive(void);
++int Sys_Milliseconds(void){return 100;}
++void QDECL Com_Printf(const char *fmt,...){(void)fmt;}
++void QDECL Com_DPrintf(const char *fmt,...){(void)fmt;}
++void QDECL Com_Error(int code,const char *fmt,...){(void)code;(void)fmt;assert(expectError);longjmp(errorJump,1);}
++void SND_free(sndBuffer *b){assert(b==pcm+1 || b==pcm+2);++frees;}
++qboolean S_LoadSound(sfx_t *s){++loads;s->soundData=pcm+1;s->soundLength=5;return qtrue;}
++static int counted_rand(void){++draws;return rand();}
++/* Spatialization remains the actual existing port numeric path. Only its
++ * panning leaf is authored here; no native attenuation parity is claimed. */
++static void S_SpatializeOrigin(vec3_t origin,int volume,int*l,int*r,float range){(void)origin;(void)range;*l=*r=volume;}
++#include "loaded_owner_numeric.inc"
++#include "loaded_owner_pcm.inc"
++#define rand counted_rand
++#include "snd_cod1_loaded_owner.inc"
++#undef rand
++#include "loaded_owner_cache.inc"
++static int sclBusy,resetCalls;
++static uint64_t sclRevision=1,sclIncarnation,sclEpoch,sclEndedFrame,sclLastSequence[1024];
++static uint32_t sclServer;
++static void SCL_Advance(void){++sclRevision;}
++static int SCL_Clear(void){assert(!S_Cod1LoadedUsesSfx(NULL) && !sldScene.incarnation);++resetCalls;return 1;}
++void Sys_EnterCriticalSection(void *lock){assert(lock==crit);}
++void Sys_LeaveCriticalSection(void *lock){assert(lock==crit);}
++#include "loaded_owner_lifecycle.inc"
++
++static SLDScene scene={1,19,7};
++static int groups;
++static void base(void){
++    int i;S_Cod1LoadedCacheReset();alActive=streamMaster=0;ready=1;server=7;epoch=19;
++    snd.s_soundStarted=1;snd.s_soundMute=0;snd.s_numSfx=3;dma.speed=22050;cls.state=CA_ACTIVE;s_paintedtime=100;
++    memset(s_knownSfx,0,sizeof(s_knownSfx));memset(paintbuffer,0,sizeof(paintbuffer));
++    for(i=1;i<3;i++){s_knownSfx[i].inMemory=1;s_knownSfx[i].soundData=pcm+i;s_knownSfx[i].soundLength=5;s_knownSfx[i].lastTimeUsed=i;S_Cod1LoadedLoaded(s_knownSfx+i);}
++    for(i=0;i<5;i++){pcm[1].sndChunk[i]=(short)(1000+i*100);pcm[2].sndChunk[i]=(short)(-2000-i*100);}
++    assert(S_Cod1LoadedReset(&scene));draws=frees=loads=0;
++}
++static SLDLoop request(unsigned entity,uint64_t seq){
++    SLDLoop r;memset(&r,0,sizeof(r));r.scene=scene;r.key.entity=entity;r.key.entity_epoch=19;r.key.generation=3;
++    r.key.alias_generation=11;r.key.channel=CHAN_WEAPON;r.key.handle=1;r.key.resource=S_Cod1LoadedResource(1);strcpy(r.key.alias,"test_loop");
++    r.frame=1;r.sequence=seq;r.range.volume_min=r.range.volume_max=1;r.range.pitch_min=.5f;r.range.pitch_max=2;r.dist_max=1000;return r;
++}
++static int lanes(void){int i,n=0;for(i=0;i<MAX_CHANNELS;i++)n+=!!sldLanes[i].active;return n;}
++int main(void){
++    SLDLoop a,b;SLDLane saved;int before,i;uint64_t token;
++    base();a=request(12,1);srand(17);assert(S_Cod1LoadedLoop(&a)==1 && draws==2 && lanes()==1);saved=sldLanes[0];++groups;
++    s_paintedtime=117;a.frame=2;a.origin[0]=23;a.range.volume_min=.5f;a.range.volume_max=1.5f;
++    assert(S_Cod1LoadedLoop(&a)==1 && draws==2 && sldLanes[0].start==saved.start && sldLanes[0].channel.cod1Pitch==saved.channel.cod1Pitch);
++    assert(sldLanes[0].channel.master_vol==(int)(127*(float)((double).5f*(double).8f)+.5f) && sldLanes[0].request.origin[0]==23);++groups;
++    assert(S_Cod1LoadedEndFrame(&scene,2) && !S_Cod1LoadedEndFrame(&scene,2));
++    assert(S_Cod1LoadedEndFrame(&scene,3) && lanes()==0 && !S_Cod1LoadedUsesSfx(NULL));
++    a.frame=4;assert(S_Cod1LoadedLoop(&a)==1 && draws==4);++groups;
++    assert(S_Cod1LoadedStop(&scene,&a.key,a.sequence) && !S_Cod1LoadedLoop(&a));
++    ++a.sequence;assert(S_Cod1LoadedLoop(&a)==1 && draws==6);++groups;
++    saved=sldLanes[0];before=draws;b=a;b.sequence++;b.key.resource++;assert(!S_Cod1LoadedLoop(&b) && !memcmp(&saved,sldLanes,sizeof(saved)) && draws==before);++groups;
++    b=a;b.sequence++;b.key.generation++;b.key.handle=2;b.key.resource=S_Cod1LoadedResource(2);
++    assert(S_Cod1LoadedLoop(&b)==1 && draws==before+2 && lanes()==1);
++    assert(!S_Cod1LoadedStop(&scene,&a.key,a.sequence) && !S_Cod1LoadedLoop(&a));++groups;
++    a=b;a.scene.incarnation++;assert(!S_Cod1LoadedLoop(&a) && !S_Cod1LoadedEndFrame(&a.scene,5) && !S_Cod1LoadedStop(&a.scene,&b.key,b.sequence));++groups;
++    assert(!S_Cod1LoadedInvalidate(&s_knownSfx[2]));S_FreeOldestSound();assert(frees==1 && !s_knownSfx[1].inMemory && s_knownSfx[2].inMemory);++groups;
++    expectError=1;if(!setjmp(errorJump)){S_memoryLoad(&s_knownSfx[2]);assert(0);}expectError=0;assert(loads==0);++groups;
++    s_knownSfx[1].inMemory=0;expectError=1;if(!setjmp(errorJump)){S_FreeOldestSound();assert(0);}expectError=0;assert(s_knownSfx[2].soundData==pcm+2);++groups;
++    assert(S_Cod1LoadedStop(&scene,&b.key,b.sequence));token=b.key.resource;assert(S_Cod1LoadedInvalidate(&s_knownSfx[2]));assert(!S_Cod1LoadedResource(2));S_Cod1LoadedLoaded(&s_knownSfx[2]);assert(S_Cod1LoadedResource(2)>token);
++    b.sequence++;assert(!S_Cod1LoadedLoop(&b));++groups;
++    base();a=request(12,1);a.spatial=1;a.origin[0]=1001;assert(S_Cod1LoadedLoop(&a)==2 && draws==0 && lanes()==0);
++    a.origin[0]=0;assert(S_Cod1LoadedLoop(&a)==1 && draws==2);a.origin[0]=1001;a.frame=2;assert(S_Cod1LoadedLoop(&a)==1 && draws==2);++groups;
++    base();a=request(12,1);a.range.pitch_min=a.range.pitch_max=1;a.mix_mode=2;a.slave_cap=.25f;assert(S_Cod1LoadedLoop(&a)==1);
++    S_Cod1LoadedMix(100,5);assert(paintbuffer[0].left==1000*102);memset(paintbuffer,0,sizeof(paintbuffer));s_paintedtime=105;
++    b=request(13,2);b.key.handle=2;b.key.resource=S_Cod1LoadedResource(2);b.mix_mode=1;b.range.volume_min=b.range.volume_max=0;
++    assert(S_Cod1LoadedLoop(&b)==1 && S_Cod1LoadedMasterActive());assert(S_Cod1SlaveScale(listener_origin,1250,.8f,.25f)==.25f/.8f);S_Cod1LoadedMix(105,5);
++    assert(paintbuffer[0].left==1000*31);++groups;
++    assert(S_Cod1LoadedStop(&scene,&b.key,b.sequence) && !S_Cod1LoadedMasterActive());
++    streamMaster=1;s_paintedtime=110;memset(paintbuffer,0,sizeof(paintbuffer));S_Cod1LoadedMix(110,5);assert(paintbuffer[0].left==1000*31);++groups;
++    base();a=request(12,1);a.mix_mode=2;a.slave_cap=50;assert(S_Cod1LoadedLoop(&a)==1);streamMaster=1;S_Cod1LoadedMix(100,4);assert(sldLanes[0].channel.leftvol==102);++groups;
++    base();a=request(12,1);assert(S_Cod1LoadedLoop(&a)==1);a.frame=4;assert(S_Cod1LoadedLoop(&a)==1);assert(!S_Cod1LoadedEndFrame(&scene,3) && lanes()==1);++groups;
++    s_paintedtime=99;a.frame=5;assert(!S_Cod1LoadedLoop(&a));S_Cod1LoadedMix(99,4);assert(lanes()==0);++groups;
++    base();a=request(12,1);assert(S_Cod1LoadedLoop(&a)==1);S_Cod1LoadedMix(100,4);memset(paintbuffer,0,sizeof(paintbuffer));S_Cod1LoadedMix(100,4);assert(lanes()==0);++groups;
++    base();a=request(12,1);assert(S_Cod1LoadedLoop(&a)==1);S_Cod1LoadedClear(0);assert(S_Cod1LoadedLoop(&a)==1 && draws==4);++groups;
++    for(i=0;i<5;i++){base();a=request(12,1);assert(S_Cod1LoadedLoop(&a)==1);if(i==0)epoch++;if(i==1)server++;if(i==2)ready=0;if(i==3)alActive=1;if(i==4)dma.speed++;
++        memset(paintbuffer,0,sizeof(paintbuffer));S_Cod1LoadedMix(100,4);assert(lanes()==0 && !S_Cod1LoadedUsesSfx(NULL) && !S_Cod1LoadedMasterActive());++groups;}
++    base();a=request(12,1);alActive=1;assert(!S_Cod1LoadedLoop(&a) && !draws);++groups;
++    base();a=request(12,1);assert(S_Cod1LoadedLoop(&a)==1);snd.s_soundMute=1;alActive=1;assert(S_Cod1LoadedStop(&scene,&a.key,a.sequence) && !lanes());++groups;
++    base();token=S_Cod1LoadedResource(1);S_memoryLoad(&s_knownSfx[1]);assert(loads==1 && S_Cod1LoadedResource(1)>token);dma.speed++;assert(!S_Cod1LoadedResource(1));++groups;
++    base();a=request(12,1);assert(S_Cod1LoadedLoop(&a)==1);S_Cod1LoopModuleReset();assert(resetCalls==1 && !lanes() && !S_Cod1LoadedLoop(&a));++groups;
++    base();for(i=0;i<MAX_CHANNELS;i++){a=request(i,i+1);assert(S_Cod1LoadedLoop(&a)==1);}a=request(MAX_CHANNELS,MAX_CHANNELS+1);before=draws;
++    assert(!S_Cod1LoadedLoop(&a) && lanes()==MAX_CHANNELS && draws==before);++groups;
++    a=request(0,MAX_CHANNELS+2);a.key.generation++;assert(S_Cod1LoadedLoop(&a)==1 && lanes()==MAX_CHANNELS && draws==before+2);++groups;
++    printf("PASS %d loaded owner groups; actual cache eviction/load, numeric cap and PCM kernels\n",groups);return 0;
++}
+diff --git a/tools/tests/run_cod1_loaded_owner_test.py b/tools/tests/run_cod1_loaded_owner_test.py
+new file mode 100644
+index 0000000..71084d2
+--- /dev/null
++++ b/tools/tests/run_cod1_loaded_owner_test.py
+@@ -0,0 +1,31 @@
++"""Actual private loaded owner/cache/PCM component; x86 MSVC environment."""
++import argparse,json,hashlib,shutil
++from pathlib import Path
++import run_gsc_float32_randomfloat_test as w
++from run_cod1_loaded_loop_test import fragment
++ROOT=Path(__file__).resolve().parents[2]
++def body(path,name,result):
++    text=path.read_text();signature='static float '+name+'(' if result=='float' else 'static void '+name+'('
++    start=text.index(signature);end=text.index('\n',start)
++    # These two existing numeric functions are single-line definitions.
++    return text[start:end]+'\n'
++def main():
++    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--build-dir',type=Path,required=True);p.add_argument('--asan',action='store_true');a=p.parse_args()
++    d=a.build_dir.resolve();d.mkdir(parents=True,exist_ok=False);cc=Path(shutil.which('cl.exe'));dma=ROOT/'src/client/snd_dma.c';mix=ROOT/'src/client/snd_mix.c'
++    (d/'loaded_owner_numeric.inc').write_text(body(dma,'S_Cod1SlaveScale','float')+body(dma,'S_Cod1SpatializeSlave','void'))
++    (d/'loaded_owner_pcm.inc').write_text(fragment(mix,'S_PaintChannelFrom16')+fragment(mix,'S_PaintChannelFrom16Cod1')+'\n#include "snd_cod1_loaded_loop.inc"\n'+fragment(mix,'S_Cod1LoadedPaint'))
++    (d/'loaded_owner_cache.inc').write_text(fragment(dma,'S_FreeOldestSound')+fragment(dma,'S_memoryLoad'))
++    (d/'loaded_owner_lifecycle.inc').write_text(fragment(ROOT/'src/client/snd_cod1_loop_sound.inc','S_Cod1LoopModuleReset'))
++    if a.asan:shutil.copyfile(cc.parent/'clang_rt.asan_dynamic-i386.dll',d/'clang_rt.asan_dynamic-i386.dll')
++    inputs=[ROOT/x for x in ['src/client/snd_dma.c','src/client/snd_mix.c','src/client/snd_cod1_loaded_owner.inc','src/client/snd_cod1_loaded_owner.h','src/client/snd_cod1_loaded_loop.inc','src/client/snd_cod1_alias.h','src/client/snd_cod1_loop_sound.inc','src/client/snd_cod1_voice.inc','src/game/bg_cod1_loop_parameters.h','src/game/q_math.c','src/game/q_shared.c','tools/tests/cod1_loaded_owner_test.c']]
++    flags=['/nologo','/W4','/O2','/MT','/fp:precise','/DWIN32','/D_CRT_SECURE_NO_WARNINGS','/I'+str(ROOT/'src/client'),'/I'+str(d)]
++    if a.asan:flags+=['/fsanitize=address','/Zi']
++    exe=d/'loaded-owner.exe';cmds=[('compile',[str(cc),*flags,str(inputs[-1]),str(inputs[-3]),str(inputs[-2]),'/Fe:'+str(exe),'/Fo:'+str(d)+'\\','/link',*(['/DEBUG']if a.asan else[])]),('run',[str(exe)])]
++    r={'status':'running','asan':a.asan,'inputs':[{'path':x.relative_to(ROOT).as_posix(),'sha256':hashlib.sha256(x.read_bytes()).hexdigest()}for x in inputs],'steps':[]}
++    try:
++        for label,cmd in cmds:
++            step=w.measure(cmd,d,label,w.windows_api(),90);r['steps'].append(step)
++            if step['exit_code'] or step['timed_out']or not step['owned_child_reaped']:raise RuntimeError(label+' failed '+str(d))
++        r['status']='passed';r['result']=(d/'run.stdout.log').read_text().strip();print(r['result'])
++    finally:(d/'receipt.json').write_text(json.dumps(r,indent=2)+'\n')
++if __name__=='__main__':main()
