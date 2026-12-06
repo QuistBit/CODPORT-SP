@@ -1,0 +1,38 @@
+{
+  "status": "PINNED_STATIC_ADDRESS_READBACK",
+  "GAME_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "ENGINE_sha256": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "syscall": 59,
+  "wrapper": "0x44a828",
+  "callee": "0x44e6c0",
+  "point_hull": "NULL/NULL normalized to zero vectors",
+  "mask": 17,
+  "priority_map_address": "0x200a5aec",
+  "scheduling_prefix": "handler12, nextthink=GAMEtime+50 before any tag lookup",
+  "rays": "indices0..30, pitch=-3*i; first fraction<1 stops",
+  "hit_write": "only native turret record+0x4c/restPitch = selected pitch, including negative zero at i0",
+  "all_clear": "restPitch unchanged",
+  "pass_argument": "GAME entity ushort+6; this ENGINE consumer uses it as entity-table index and reads owner+0xf8, not as DObj-pool pointer",
+  "priority_boundary": "Port point lane lacks model-priority map input; native DObj locational narrowphase remains UNAVAILABLE, not a primitive fallback",
+  "spans": [
+    {
+      "name": "GAME-trace-tail",
+      "start": "0x200228c9",
+      "end": "0x20022959",
+      "sha256": "c61b5f1a10254db68d35965bc3fc9faf9aa8243005f0ec47bd5436b4d911bee8"
+    },
+    {
+      "name": "ENGINE-syscall59-wrapper",
+      "start": "0x44a828",
+      "end": "0x44a858",
+      "sha256": "bd443f302f2839408901eafff28a95642cb77e649d70f6706b27788a9dc79577"
+    },
+    {
+      "name": "ENGINE-pass-table-index",
+      "start": "0x44e82d",
+      "end": "0x44e886",
+      "sha256": "2b2fa13fd0a61b94ca0371bba46c1fb343693142f2026033c0395adda351360c"
+    }
+  ],
+  "limits": "Manually read bounded dataflow corroborated by pinned bytes; no runtime numeric/whole-trace equivalence or original GAME execution."
+}

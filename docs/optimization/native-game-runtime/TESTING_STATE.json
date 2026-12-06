@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 116,
+  "last_completed_development_iteration": 117,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 52,
+    "completed_iterations_since_anchor": 53,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0071 full Training/input blocker unchanged. E0118 GAME tag adapter accepted in isolated proposal; trace/native firstthink/frame not wired. No new full attempt/pass/reset.",
+      "reason": "E0071 full Training/input blocker unchanged. E0119 private firstthink helper accepted, actual paired Frame/bootstrap not integrated. No new full attempt/pass/reset.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 116
+      "last_checked_iteration": 117
     }
   },
   "last_full_training_attempt": {
@@ -435,23 +435,24 @@
       }
     ],
     "last_research_result": {
-      "id": "E0118-GAME-factory-tag-geometry-adapter",
-      "iteration": 116,
-      "source_parent": "9345d0dcc3efb88661123f5aec32e325d9f0165d",
+      "id": "E0119-GAME-firstthink-ordered-trace-owner",
+      "iteration": 117,
+      "source_parent": "cc96b0154560da43378b956023eeb0ae4854ff22",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "proposal_src_tree": "ed27fd380ca756c7f8ff080065303cec8b9a7320",
-      "status": "ACCEPTED_BOUNDED_GAME_FACTORY_TAG_GEOMETRY_ADAPTER_NOT_APPLIED",
+      "proposal_src_tree": "71b903b097b768a31780f14d174265ad5494815f",
+      "status": "ACCEPTED_BOUNDED_GAME_FIRSTTHINK_TRACE_OWNER_NOT_APPLIED",
       "production_changed": false,
       "proposal_changed": true,
       "integration_change_added": false,
-      "cases_per_configuration": 105,
-      "new_pose_cases_per_configuration": 42,
-      "pose_traps_per_configuration": 41,
+      "cases_per_configuration": 162,
+      "new_firstthink_cases_per_configuration": 57,
+      "pose_traps_per_configuration": 149,
+      "point_traps_per_configuration": 547,
       "GAME_compile": "PASS",
       "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0116/README.md"
+      "evidence": "evidence/iteration-0117/README.md"
     },
     "last_component_result": {
       "id": "E0094-look-parameter-phase",
@@ -514,23 +515,24 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0118-GAME-factory-tag-geometry-adapter",
-      "iteration": 116,
-      "source_parent": "9345d0dcc3efb88661123f5aec32e325d9f0165d",
+      "id": "E0119-GAME-firstthink-ordered-trace-owner",
+      "iteration": 117,
+      "source_parent": "cc96b0154560da43378b956023eeb0ae4854ff22",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "proposal_src_tree": "ed27fd380ca756c7f8ff080065303cec8b9a7320",
-      "status": "ACCEPTED_BOUNDED_GAME_FACTORY_TAG_GEOMETRY_ADAPTER_NOT_APPLIED",
+      "proposal_src_tree": "71b903b097b768a31780f14d174265ad5494815f",
+      "status": "ACCEPTED_BOUNDED_GAME_FIRSTTHINK_TRACE_OWNER_NOT_APPLIED",
       "production_changed": false,
       "proposal_changed": true,
       "integration_change_added": false,
-      "cases_per_configuration": 105,
-      "new_pose_cases_per_configuration": 42,
-      "pose_traps_per_configuration": 41,
+      "cases_per_configuration": 162,
+      "new_firstthink_cases_per_configuration": 57,
+      "pose_traps_per_configuration": 149,
+      "point_traps_per_configuration": 547,
       "GAME_compile": "PASS",
       "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0116/README.md"
+      "evidence": "evidence/iteration-0117/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -831,25 +833,25 @@
   "next_architecture_task": {
     "id": "NGR-0117B4T2B2B2B3P3B2",
     "status": "IN_PROGRESS",
-    "mechanism": "Complete original ordered firstthink locational-trace/native-prefix owner using GAME tag plan; then actual frame/independent bootstrap before factory admission",
+    "mechanism": "Integrate completed firstthink owner with actual factory Frame phase/partial prefixes and paired ENGINE+GAME composition, then eligible independent bootstrap",
     "dependencies": [
-      "E0118 current29file NOT_APPLIED proposal/source ed27fd380ca756c7f8ff080065303cec8b9a7320",
-      "Actual GAME tag/geometry adapter and serial-protected callback-free post-trap snapshots, ENGINE E0117 pose query unchanged",
-      "Saved original firstthink disassembly in private iteration0110/original-turret-firstthink-private.txt; C1TI14 geometry kernel already qualified"
+      "E0119 current29file NOT_APPLIED proposal/source 71b903b097b768a31780f14d174265ad5494815f",
+      "Actual GAME firstthink scheduling/tag/ordered point-trace/restPitch helper; E0118 private tag/serial/pure scratch owner and unchanged E0117 ENGINE query",
+      "Native trace contract E0119 pinned static metadata, source-only port point-lane closure; real paired composition still pending"
     ],
     "acceptance": [
-      "Read saved GAME200228xx–20022950 tail to establish exact trace callee/arguments/mask0x11/ordered early exit and restPitch/pitchLimit/controls/native publication. Do not repeat closed tag/controller/pose math or broadly audit original",
-      "Use a real supported ENGINE locational-trace lane, not fabricated responses or a world-only/bbox replacement. If required lane missing document concrete dependency and choose an independent next task",
-      "Publish original handler12/nextthinkGAMEtime+50 prefix before missing-tag return; preserve native partial failures and exact allocation/row/item/phase state before/after each trace callback",
-      "Keep GscTurretFactoryFrames registered-model refusal and selector until actual firstthink/frame/eligible bootstrap are verified. Tag helper is not called by current Frames and is not full firstthink acceptance",
-      "All external owner callbacks before each trap; after trap pure GAME row/allocation/item/12byte clock and serial-protected whole pool/entity/sound scratch checks. Pair same ENGINE context/serial/invocation; no callback after last pose receipt",
-      "Reuse unchanged E0117 ENGINE/VM/cache/wire35groups/original numeric witnesses and E0118tag/owner components unless dependencies change; profile snapshots/FrameFence frequency/alias/VM cost before active integration"
+      "GscTurretFactoryFrames currently unchanged and refuses registered model before schedule. Wire new firstthink only under genuine existing frame/map/Session owner, preserve handler12/nextthinktime+50 even missing tag/refused later trap, stop at first fraction<1 and change only restPitch; all-clear keeps old value including word identity",
+      "Exercise actual Frame/firstthink and both GAME/ENGINE production boundaries before lifting registered-model refusal/selector; authored trap tests alone are not paired composition or eligible independent bootstrap/B1C",
+      "Keep admitted primitive/brush point trace lane with mask0x11 and self pass/secondNONE; native locational DObj branch must remain UNAVAILABLE until real collision/priority support. No fake trace/world-only/bbox replacement",
+      "After tag pair do not reacquire owner callbacks. Existing successful port point-trace path has no GAME callback/VM dispatch; keep pure row/allocation/item/clock/full scratch serial fences around every trace. Any future callback-capable backend needs real pose/evaluation receipt revalidation",
+      "Current C1TI plan eagerly computes31endpoints; original computes incrementally until first hit. Restore lazy endpoint arithmetic under exact numerical proof and measure/profile relevant costs before production integration, not by weakening ownership checks",
+      "Reuse unchanged ENGINE/VM/cache/wire35groups/original numeric witnesses; compile changed GAME/ABI consumers, profile frame/lease/snapshot/alias/VM cost. Full Training/input blocker and performance acceptance remain open"
     ],
-    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0116/proposed-game-factory-pose.patch",
-    "proposal_src_tree": "ed27fd380ca756c7f8ff080065303cec8b9a7320",
-    "evidence": "evidence/iteration-0116/README.md",
+    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0117/proposed-game-firstthink.patch",
+    "proposal_src_tree": "71b903b097b768a31780f14d174265ad5494815f",
+    "evidence": "evidence/iteration-0117/README.md",
     "not_external_blocker": true,
-    "then": "Actual independent frame/eligible bootstrap and bounded integration/performance acceptance"
+    "then": "Eligible independent bootstrap/B1C and bounded integration/performance acceptance"
   },
   "current_test_build": {
     "source_commit": "d166e0942c90b7d4c272b2bedde61b275604d037",
