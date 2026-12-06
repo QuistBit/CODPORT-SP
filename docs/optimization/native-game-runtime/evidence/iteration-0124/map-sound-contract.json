@@ -1,0 +1,192 @@
+{
+  "iteration": 124,
+  "experiment": "E0126",
+  "finding": "Independent constructor requires gscSoundEpoch==map epoch but existing initializers are vehicle bank or legacy Quake-gated script sound. E0125 component setup explicitly supplied this namespace. Real PREPARED map journal adoption now initializes the shared native alias bank without those services.",
+  "change": "New GAME-private pure helper after final callback-capable adoption check and before map binding publication, no later callback/failure. Clear only a retired different nonzero epoch; current/unowned populated bank strictly refuses unchanged. Current/virgin empty bank may initialize. Legacy vehicle path unchanged. No per-tick parse, mixer, RNG, playback or native bytes mapped to RTCW wire.",
+  "source_proof": "All31other prior proposed files byte-identical, including factory.inc, VM/Session, renderer/client/ABI/math/phase/cache/entry; map_items difference exact one include and final pure gate.",
+  "RNG_cleanup": "Different/zero epoch resets the existing port sound RNG to1, preserving legacy Invoke epoch entry. Same-map empty namespace is not reset. Existing GscTestDrop -> GscSoundNotifyReset remains voice/cache retirement; no mixer/playback cleanup moved into this helper. Not a new retail RNG oracle.",
+  "new_source": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0124\\proposal\\src\\game\\gsc_host\\g_cod1_map_sound_registry.inc",
+    "bytes": 1429,
+    "sha256": "d4bb9ff621797b90a21b8c6e5662b33491bb96239bf217bb936329132c7128c9"
+  },
+  "changed_owner": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0124\\proposal\\src\\game\\gsc_host\\g_cod1_map_items.inc",
+    "bytes": 23191,
+    "sha256": "f5927b69915784b7ea4c96360cf36ecff57d57ce5111eb84f911c4c4d059a708"
+  },
+  "unchanged_factory": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0124\\proposal\\src\\game\\gsc_host\\g_cod1_turret_factory.inc",
+    "bytes": 24949,
+    "sha256": "0c4a94dec87b8a675e6a207c20cd509cccc7fe2e20751fb89a1050d8f7f1935c"
+  },
+  "original_weapon_metadata": [
+    {
+      "entry": "weapons/sp/30cal_prone",
+      "archive": {
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+        "bytes": 164229067,
+        "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20"
+      },
+      "bytes": 719,
+      "sha256": "929214be13d3504c51fea1fcb67385d4beaacdfb99df3b92b2c834817a22154e",
+      "fields": [
+        "loopFireSound",
+        "stopFireSound"
+      ],
+      "PCM_or_native_weapon_loader": false
+    },
+    {
+      "entry": "weapons/sp/30cal_stand",
+      "archive": {
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+        "bytes": 164229067,
+        "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20"
+      },
+      "bytes": 719,
+      "sha256": "54787fb1aafd99a4f406cd313a8820e310fddd0f1ec34f5f4627059fa504d1a9",
+      "fields": [
+        "loopFireSound",
+        "stopFireSound"
+      ],
+      "PCM_or_native_weapon_loader": false
+    },
+    {
+      "entry": "weapons/sp/mg42_bipod_duck",
+      "archive": {
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+        "bytes": 164229067,
+        "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20"
+      },
+      "bytes": 733,
+      "sha256": "657bb67545dfdf2f4fbeaa1011c3966a46bf109b0aab0aa9e9a2dbdec0abbd48",
+      "fields": [
+        "loopFireSound",
+        "stopFireSound"
+      ],
+      "PCM_or_native_weapon_loader": false
+    },
+    {
+      "entry": "weapons/sp/mg42_bipod_prone",
+      "archive": {
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+        "bytes": 164229067,
+        "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20"
+      },
+      "bytes": 735,
+      "sha256": "92336769e109fd6a5a807d47616b1c77e6bb521376688a4346b7d7861ec0ffa9",
+      "fields": [
+        "loopFireSound",
+        "stopFireSound"
+      ],
+      "PCM_or_native_weapon_loader": false
+    },
+    {
+      "entry": "weapons/sp/mg42_bipod_stand",
+      "archive": {
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+        "bytes": 164229067,
+        "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20"
+      },
+      "bytes": 734,
+      "sha256": "7c97baa28bb2f6fa59aaf7c26e60129ec66a90f3b5239138e12688ca55565dc7",
+      "fields": [
+        "loopFireSound",
+        "stopFireSound"
+      ],
+      "PCM_or_native_weapon_loader": false
+    },
+    {
+      "entry": "weapons/sp/mg42_bipod_unmanned",
+      "archive": {
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+        "bytes": 164229067,
+        "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20"
+      },
+      "bytes": 724,
+      "sha256": "1802594c187e14892a4e136fef6035a68ea8e83bc4533d4d744c42e9f7df2d10",
+      "fields": [
+        "loopFireSound",
+        "stopFireSound"
+      ],
+      "PCM_or_native_weapon_loader": false
+    },
+    {
+      "entry": "weapons/sp/mg42_panzerIV_tank",
+      "archive": {
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+        "bytes": 164229067,
+        "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20"
+      },
+      "bytes": 697,
+      "sha256": "663e922bb007d25f23d7e093952c7cc59365126da03d9d554d0b8c99ee91e25f",
+      "fields": [
+        "loopFireSound",
+        "stopFireSound"
+      ],
+      "PCM_or_native_weapon_loader": false
+    },
+    {
+      "entry": "weapons/sp/mg42_tiger_tank",
+      "archive": {
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+        "bytes": 164229067,
+        "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20"
+      },
+      "bytes": 697,
+      "sha256": "408e529818c7e47946eb792fc3f5a98101155a78c23d1f8908aa62fa7930125a",
+      "fields": [
+        "loopFireSound",
+        "stopFireSound"
+      ],
+      "PCM_or_native_weapon_loader": false
+    },
+    {
+      "entry": "weapons/sp/PTRS41_Antitank_Rifle",
+      "archive": {
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+        "bytes": 164229067,
+        "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20"
+      },
+      "bytes": 721,
+      "sha256": "7e9cc09f24672cb4857332749a686d92e6e7dc1352c532c9952ad41c419a25d3",
+      "fields": [
+        "loopFireSound",
+        "stopFireSound"
+      ],
+      "PCM_or_native_weapon_loader": false
+    },
+    {
+      "entry": "weapons/sp/stuka_guns",
+      "archive": {
+        "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak0.pk3",
+        "bytes": 164229067,
+        "sha256": "8de550102fcf82c48b03401a9a8e71edcea9faae055313b925ab367537e4ad20"
+      },
+      "bytes": 659,
+      "sha256": "9e8c46609295f0f6dcdbcde7ee4bc26151778d6d494e715e9e5cc89fef47f024",
+      "fields": [
+        "loopFireSound",
+        "stopFireSound"
+      ],
+      "PCM_or_native_weapon_loader": false
+    }
+  ],
+  "audio_boundary": {
+    "source": {
+      "archive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\Main\\pak1.pk3",
+      "entry": "soundaliases/iw_sound.csv",
+      "sha256": "5fc788128d85ac7199b9e80462d09259d580d6d0b0063326c46eb993b8ce4c3b",
+      "lines": [
+        537,
+        538,
+        539,
+        540
+      ]
+    },
+    "observed": "Original MG42 loop alias has channel weapon and looping, two loadspec rows with distinct fields (Pavlov/complement). Current loop provider additionally requires singleton streamed+auto and cannot establish this turret class. Do not ignore alias fields or merely relax that guard without qualifying actual original turret client refresh/event dispatch; existing generic parameter proof stays closed.",
+    "not_claimed": "No actual original alias loader/PCM/mixer execution or complete loadspec equivalence; raw CSV remains private."
+  },
+  "checks": "PASS: exact source edit/last callback-to-publication ordering,33file dry-apply/source tree, actual source/native SoundIndex/constructor with10original SP alias metadata witnesses plain/ASan and GAME compilation.",
+  "remaining": "Full AUDIO S2 still IN_PROGRESS/HOLD, selectorOFF. Genuine client alias/loop/stop-event owner/transport remains internal architecture work; resource/native class qualification before changing existing guards."
+}

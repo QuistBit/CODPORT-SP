@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 123,
+  "last_completed_development_iteration": 124,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 59,
+    "completed_iterations_since_anchor": 60,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0071 full Training/input blocker unchanged. E0125 state notify accepted bounded; sound/lifecycle/selector/real FS/CM before independent bootstrap. No new full attempt/pass/reset.",
+      "reason": "E0071 full Training/input blocker unchanged. E0126 map sound namespace accepted bounded; actual audio consumer/lifecycle/selector/real FS/CM before independent bootstrap. No new full attempt/pass/reset.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 123
+      "last_checked_iteration": 124
     }
   },
   "last_full_training_attempt": {
@@ -435,52 +435,50 @@
       }
     ],
     "last_research_result": {
-      "id": "E0125-real-Session-state-notify",
-      "iteration": 123,
-      "source_parent": "76d92333057cb951c1dd6ffc6a6941d75d483ea3",
+      "id": "E0126-map-sound-namespace",
+      "iteration": 124,
+      "source_parent": "3434aece3a7e0e6cad300ce60ba51d8b589e9e5f",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "proposal_src_tree": "faeb8e8b93c70f87168d4773eddba525f66a7fca",
-      "status": "ACCEPTED_BOUNDED_REAL_SESSION_STATE_NOTIFY_NOT_APPLIED",
+      "proposal_src_tree": "dd37e254b690a354aa2ec49d6d08dffdd01ebcb9",
+      "status": "ACCEPTED_BOUNDED_MAP_SOUND_NAMESPACE_NOT_APPLIED",
       "production_changed": false,
       "proposal_changed": true,
       "integration_change_added": false,
-      "state_cases_per_configuration": 46,
-      "executors_per_configuration": 2,
+      "namespace_cases_per_configuration": 19,
+      "original_SP_weapon_metadata_witnesses": 10,
       "factory_cases_plain": 162,
-      "steady_cases_plain": 27,
-      "legacy_entity_pair15_ASan_and_entry55": "REUSED_UNCHANGED_PATHS",
+      "state46_and_closed_quiet_pair_entry_ASan": "REUSED_UNCHANGED_RUNTIME",
       "GAME_compile": "PASS",
-      "GAME_sha256": "f69cb76f01e06836ed6513e8f9ae54bbb1cc483735780adda663c74acef0410b",
+      "GAME_sha256": "4710e808c0d15c077af8a56b30dbb83c9659fe6333a085081041de59fafb69a5",
       "GAME_actual_dependency_count": 60,
       "GAME_changed_TUs": 1,
       "game_runs": 0,
       "performance_AB": false,
       "full_training": false,
-      "evidence": "evidence/iteration-0123/README.md"
+      "evidence": "evidence/iteration-0124/README.md"
     },
     "last_component_result": {
-      "id": "E0125-real-Session-state-notify",
-      "iteration": 123,
-      "source_parent": "76d92333057cb951c1dd6ffc6a6941d75d483ea3",
+      "id": "E0126-map-sound-namespace",
+      "iteration": 124,
+      "source_parent": "3434aece3a7e0e6cad300ce60ba51d8b589e9e5f",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "proposal_src_tree": "faeb8e8b93c70f87168d4773eddba525f66a7fca",
-      "status": "ACCEPTED_BOUNDED_REAL_SESSION_STATE_NOTIFY_NOT_APPLIED",
+      "proposal_src_tree": "dd37e254b690a354aa2ec49d6d08dffdd01ebcb9",
+      "status": "ACCEPTED_BOUNDED_MAP_SOUND_NAMESPACE_NOT_APPLIED",
       "production_changed": false,
       "proposal_changed": true,
       "integration_change_added": false,
-      "state_cases_per_configuration": 46,
-      "executors_per_configuration": 2,
+      "namespace_cases_per_configuration": 19,
+      "original_SP_weapon_metadata_witnesses": 10,
       "factory_cases_plain": 162,
-      "steady_cases_plain": 27,
-      "legacy_entity_pair15_ASan_and_entry55": "REUSED_UNCHANGED_PATHS",
+      "state46_and_closed_quiet_pair_entry_ASan": "REUSED_UNCHANGED_RUNTIME",
       "GAME_compile": "PASS",
-      "GAME_sha256": "f69cb76f01e06836ed6513e8f9ae54bbb1cc483735780adda663c74acef0410b",
+      "GAME_sha256": "4710e808c0d15c077af8a56b30dbb83c9659fe6333a085081041de59fafb69a5",
       "GAME_actual_dependency_count": 60,
       "GAME_changed_TUs": 1,
       "game_runs": 0,
       "performance_AB": false,
       "full_training": false,
-      "evidence": "evidence/iteration-0123/README.md"
+      "evidence": "evidence/iteration-0124/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -526,28 +524,27 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0125-real-Session-state-notify",
-      "iteration": 123,
-      "source_parent": "76d92333057cb951c1dd6ffc6a6941d75d483ea3",
+      "id": "E0126-map-sound-namespace",
+      "iteration": 124,
+      "source_parent": "3434aece3a7e0e6cad300ce60ba51d8b589e9e5f",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "proposal_src_tree": "faeb8e8b93c70f87168d4773eddba525f66a7fca",
-      "status": "ACCEPTED_BOUNDED_REAL_SESSION_STATE_NOTIFY_NOT_APPLIED",
+      "proposal_src_tree": "dd37e254b690a354aa2ec49d6d08dffdd01ebcb9",
+      "status": "ACCEPTED_BOUNDED_MAP_SOUND_NAMESPACE_NOT_APPLIED",
       "production_changed": false,
       "proposal_changed": true,
       "integration_change_added": false,
-      "state_cases_per_configuration": 46,
-      "executors_per_configuration": 2,
+      "namespace_cases_per_configuration": 19,
+      "original_SP_weapon_metadata_witnesses": 10,
       "factory_cases_plain": 162,
-      "steady_cases_plain": 27,
-      "legacy_entity_pair15_ASan_and_entry55": "REUSED_UNCHANGED_PATHS",
+      "state46_and_closed_quiet_pair_entry_ASan": "REUSED_UNCHANGED_RUNTIME",
       "GAME_compile": "PASS",
-      "GAME_sha256": "f69cb76f01e06836ed6513e8f9ae54bbb1cc483735780adda663c74acef0410b",
+      "GAME_sha256": "4710e808c0d15c077af8a56b30dbb83c9659fe6333a085081041de59fafb69a5",
       "GAME_actual_dependency_count": 60,
       "GAME_changed_TUs": 1,
       "game_runs": 0,
       "performance_AB": false,
       "full_training": false,
-      "evidence": "evidence/iteration-0123/README.md"
+      "evidence": "evidence/iteration-0124/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -867,24 +864,24 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B4T2S2",
+    "id": "NGR-0117B4T2S2B",
     "status": "IN_PROGRESS",
-    "mechanism": "Implement native AUDIO through genuine independent-map sound registry/event/loop owner and actual resources/consumer",
+    "mechanism": "Qualify missing original turret client loop/stop-event0xAC resource class then implement actual independent-map sound consumer/transport",
     "dependencies": [
-      "Current active+E0125 accepted32file proposal/source faeb8e8b93c70f87168d4773eddba525f66a7fca",
-      "E0124 original20B10 clear/decrement/event0xAC-before-controls and constructor sound registry",
-      "E0125 actual Session state notify and exact entry/current-owner/prefix fences"
+      "Current active+E0126 accepted33file proposal/source dd37e254b690a354aa2ec49d6d08dffdd01ebcb9",
+      "E0126 real map alias namespace and10original SP weapon metadata/actual MG42 CSV witness",
+      "E0124 native20B10 scheduling/audio-before-controls and E0125 state-notify/entry/lifetime proof"
     ],
     "acceptance": [
-      "Qualify only missing independent map sound resource/loop/stop-event transport, reuse closed math/phase/constructor/cache/entry/state-notify",
-      "Implement real map-owned effects with native scheduling/sound timer/alias/event-before-controls order; no native alias/event bytes copied into RTCW wire, no no-op or Quake/vehicle/Actor/Pathfinder co-selection",
-      "Preserve exact resources/map retirement/deletion/reuse/reentry/partial prefixes and notification order; relevant actual-source/resource components/ASan/changed modules and interface consumers",
-      "Any needed shared ABI remains separately reviewable proposed patch; selectorOFF until steady lifecycle/real model/FS/CM ready",
+      "Qualify only missing original turret client loop and native stop-event dispatch/resource class; current MG42 weapon/looping/map CSV alternatives exceed current provider guards, do not relax based only on CSV",
+      "Implement actual independent-map loop/event resource and playback consumer under original scheduling/audio/control/notify order; no arbitrary per-tick server parse/RNG/RTCW byte copy or Quake/vehicle/Actor/Pathfinder co-selection/no-op",
+      "Preserve resource ownership/partial delivery/retirement/deletion/reuse/reentry/Session; actual resource/source components/ASan/changed modules and all interface consumers",
+      "Client/common ABI only separate reviewable proposed change and own branch/base, no SteamDeck merge. SelectorOFF until complete lifecycle/real model/FS/CM ready",
       "Then one eligible addressed bootstrap and representative owner/snapshot/pool/VM/event/geometry profile before activation; E0120 rejected"
     ],
-    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0123/proposed-state-notify.patch",
-    "proposal_src_tree": "faeb8e8b93c70f87168d4773eddba525f66a7fca",
-    "evidence": "evidence/iteration-0123/README.md",
+    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0124/proposed-map-sound-registry.patch",
+    "proposal_src_tree": "dd37e254b690a354aa2ec49d6d08dffdd01ebcb9",
+    "evidence": "evidence/iteration-0124/README.md",
     "not_external_blocker": true,
     "then": "Complete steady lifecycle/selector/resource/trace/bootstrap readiness/profile"
   },
@@ -904,8 +901,8 @@
     "id": "NGR-0117B4T2B2B2B1C",
     "status": "BLOCKED",
     "scope": "Independent map/journal startup, not legacy compatibility",
-    "internal_dependency": "E0125 state-notify/E0124 quiet/E0123 entity owner component accepted; mandatory audio lifecycle/selector/real model/FS/CM bootstrap pending.",
-    "evidence": "evidence/iteration-0123/README.md",
+    "internal_dependency": "E0126 real native alias namespace/E0125 state notify/quiet/entity owner component accepted; actual audio resource/transport/lifecycle/selector/real model/FS/CM bootstrap pending.",
+    "evidence": "evidence/iteration-0124/README.md",
     "blocks_independent_P1_to_P9": false,
     "retry_when": "Prerequisite implementation changes the actual independent route; no legacy replay as substitute"
   }
