@@ -1,0 +1,294 @@
+{
+  "experiment": "E0128",
+  "iteration": 126,
+  "status": "ACCEPTED_BOUNDED_LOADED_LOOP_PCM_KERNEL_IN_SEPARATE_BRANCH",
+  "base_commit": "f20622696db7cc08f88f38feba5a05e4c976e4b2",
+  "base_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
+  "client_branch": "optimization/native-loaded-sound-runtime",
+  "client_src_tree": "c8757b1321a38acf551a2499fca39c54218ddcbb",
+  "server_src_unchanged": true,
+  "server_proposal_src_tree_unchanged": "dd37e254b690a354aa2ec49d6d08dffdd01ebcb9",
+  "shared_ABI_changed": false,
+  "components": [
+    {
+      "status": "passed",
+      "asan": false,
+      "inputs": [
+        {
+          "path": "src/client/snd_mix.c",
+          "sha256": "5d022c432b130374acd31845da44a3bbf87339b2a16ae6ab39f5482c99e52153"
+        },
+        {
+          "path": "src/client/snd_dma.c",
+          "sha256": "b3e529188d847b43c225a61efe5761a710cf7515c7ef57196c22050922bf8a7c"
+        },
+        {
+          "path": "src/client/snd_cod1_loaded_loop.inc",
+          "sha256": "1074ceabc3b2dd437b7ad6da5418a003137a6647b24aee8b33766681ce06997b"
+        },
+        {
+          "path": "src/client/snd_local.h",
+          "sha256": "0523bfeb22ef0abe210030b773a8f501b892178b5c000b4381f31d99e18979a5"
+        },
+        {
+          "path": "src/client/snd_cod1_alias.h",
+          "sha256": "190f558e01e862db04de2bcb17faebfe1ff30d9ca6725be3fd7880a9b80f5d22"
+        },
+        {
+          "path": "tools/tests/cod1_loaded_loop_test.c",
+          "sha256": "9b2ae5a69d7a7e941f5baa5d7f63fb800605b2f9c47856815fc62572e62a3dda"
+        }
+      ],
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/O2",
+            "/MT",
+            "/fp:precise",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-sound-runtime\\src\\client",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0126\\pcm-final-plain\\component",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-sound-runtime\\tools\\tests\\cod1_loaded_loop_test.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0126\\pcm-final-plain\\component\\loaded-loop.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0126\\pcm-final-plain\\component\\test.obj",
+            "/link"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0126\\pcm-final-plain\\component",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 90,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.947054099990055,
+          "user_cpu_seconds": 0.40625,
+          "kernel_cpu_seconds": 0.140625,
+          "cpu_seconds": 0.546875,
+          "peak_working_set_bytes": 29065216,
+          "peak_pagefile_bytes": 24375296,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0126\\pcm-final-plain\\component\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0126\\pcm-final-plain\\component\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0126\\pcm-final-plain\\component\\loaded-loop.exe"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0126\\pcm-final-plain\\component",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 90,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.3027086000656709,
+          "user_cpu_seconds": 0.109375,
+          "kernel_cpu_seconds": 0.0,
+          "cpu_seconds": 0.109375,
+          "peak_working_set_bytes": 6197248,
+          "peak_pagefile_bytes": 1105920,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0126\\pcm-final-plain\\component\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0126\\pcm-final-plain\\component\\run.stderr.log"
+        }
+      ],
+      "result": "PASS 404 loaded PCM loop cases; actual integer control and producer"
+    },
+    {
+      "status": "passed",
+      "asan": true,
+      "inputs": [
+        {
+          "path": "src/client/snd_mix.c",
+          "sha256": "5d022c432b130374acd31845da44a3bbf87339b2a16ae6ab39f5482c99e52153"
+        },
+        {
+          "path": "src/client/snd_dma.c",
+          "sha256": "b3e529188d847b43c225a61efe5761a710cf7515c7ef57196c22050922bf8a7c"
+        },
+        {
+          "path": "src/client/snd_cod1_loaded_loop.inc",
+          "sha256": "1074ceabc3b2dd437b7ad6da5418a003137a6647b24aee8b33766681ce06997b"
+        },
+        {
+          "path": "src/client/snd_local.h",
+          "sha256": "0523bfeb22ef0abe210030b773a8f501b892178b5c000b4381f31d99e18979a5"
+        },
+        {
+          "path": "src/client/snd_cod1_alias.h",
+          "sha256": "190f558e01e862db04de2bcb17faebfe1ff30d9ca6725be3fd7880a9b80f5d22"
+        },
+        {
+          "path": "tools/tests/cod1_loaded_loop_test.c",
+          "sha256": "9b2ae5a69d7a7e941f5baa5d7f63fb800605b2f9c47856815fc62572e62a3dda"
+        }
+      ],
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/O2",
+            "/MT",
+            "/fp:precise",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-sound-runtime\\src\\client",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0126\\pcm-final-asan\\component",
+            "/fsanitize=address",
+            "/Zi",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-sound-runtime\\tools\\tests\\cod1_loaded_loop_test.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0126\\pcm-final-asan\\component\\loaded-loop.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0126\\pcm-final-asan\\component\\test.obj",
+            "/link",
+            "/DEBUG"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0126\\pcm-final-asan\\component",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 90,
+          "owned_child_reaped": true,
+          "wall_seconds": 2.5664206999354064,
+          "user_cpu_seconds": 0.375,
+          "kernel_cpu_seconds": 0.25,
+          "cpu_seconds": 0.625,
+          "peak_working_set_bytes": 33124352,
+          "peak_pagefile_bytes": 26533888,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0126\\pcm-final-asan\\component\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0126\\pcm-final-asan\\component\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0126\\pcm-final-asan\\component\\loaded-loop.exe"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0126\\pcm-final-asan\\component",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 90,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.30828370002564043,
+          "user_cpu_seconds": 0.21875,
+          "kernel_cpu_seconds": 0.03125,
+          "cpu_seconds": 0.25,
+          "peak_working_set_bytes": 22732800,
+          "peak_pagefile_bytes": 299483136,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0126\\pcm-final-asan\\component\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0126\\pcm-final-asan\\component\\run.stderr.log"
+        }
+      ],
+      "result": "PASS 404 loaded PCM loop cases; actual integer control and producer"
+    }
+  ],
+  "unchanged_production_kernels": {
+    "S_PaintChannelFrom16": "84751fa07f44bd4fc916573828d9d7bf0c24f0f0ce677447eecc3563802df349",
+    "S_PaintChannelFrom16Cod1": "66355162addfb5e1543093c2b8d542d426bfc368d928592e6cd5dbec9cd82354"
+  },
+  "changed_translation_units": [
+    {
+      "source": "src/client/snd_dma.c",
+      "sha256": "b3e529188d847b43c225a61efe5761a710cf7515c7ef57196c22050922bf8a7c",
+      "dependency_count": 82,
+      "new_kernel_in_actual_mixer_dependency": false
+    },
+    {
+      "source": "src/client/snd_mix.c",
+      "sha256": "5d022c432b130374acd31845da44a3bbf87339b2a16ae6ab39f5482c99e52153",
+      "dependency_count": 42,
+      "new_kernel_in_actual_mixer_dependency": true
+    }
+  ],
+  "build": {
+    "command": "python tools/build_windows.py --output <empty-directory> (x86 MSVC developer environment)",
+    "tool_manifest_sha256": "cce70aeea6461902d9b1cfc9212a0f95a68071ea6f298015497bcb89142269f4",
+    "header_manifest_sha256": "3ed705f951179fd23eb590a11e7795a909a83accce653accd7ef11fb3eb22b95",
+    "compiler": {
+      "file": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+      "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+    },
+    "linker": {
+      "file": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\link.exe",
+      "sha256": "59a0445cad5fbc30ba8aff10c05be84774fd332147c8aa2d0ca7781b542bfcae"
+    },
+    "full_build_process_receipt": {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-sound-runtime\\tools\\build_windows.py",
+        "--output",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0126\\modules-final\\windows-x86"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0126\\modules-final",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 720,
+      "owned_child_reaped": true,
+      "wall_seconds": 161.04089960001875,
+      "user_cpu_seconds": 0.75,
+      "kernel_cpu_seconds": 3.515625,
+      "cpu_seconds": 4.265625,
+      "peak_working_set_bytes": 22540288,
+      "peak_pagefile_bytes": 12963840,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0126\\modules-final\\modules-final.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0126\\modules-final\\modules-final.stderr.log"
+    },
+    "products": [
+      {
+        "file": "WolfSP.exe",
+        "bytes": 1986048,
+        "sha256": "2eee3461fafd80914238eb16a22f54ff0b88162e3cc1555f5ecd5ddfd537bf69"
+      },
+      {
+        "file": "qagamex86.dll",
+        "bytes": 4055552,
+        "sha256": "79e62513d9d6bfcc179d61bc39a8c2d004a7821a8630f968dde5148ac1373493",
+        "exports_checked": [
+          "dllEntry",
+          "vmMain"
+        ]
+      },
+      {
+        "file": "cgamex86.dll",
+        "bytes": 1221632,
+        "sha256": "4c2a06a3c69a0cda6ffdfefea8ce7c2796b3fac0e8c83e392e7948cae3c15b00",
+        "exports_checked": [
+          "dllEntry",
+          "vmMain"
+        ]
+      },
+      {
+        "file": "uix86.dll",
+        "bytes": 318976,
+        "sha256": "153fc91529069f2396a34d4988224cfa23ada0ee01eade030ff212f7f7c41102",
+        "exports_checked": [
+          "dllEntry",
+          "vmMain"
+        ]
+      }
+    ],
+    "all_four_modules_compile_link": true,
+    "whole_modules_ASan": false,
+    "changed_ENGINE_C4013": false,
+    "unchanged_CGAME_C4013_warnings": [
+      {
+        "module": "cgame",
+        "log": "compile-1.log",
+        "symbol": "CGTA2_Detached"
+      },
+      {
+        "module": "cgame",
+        "log": "compile-1.log",
+        "symbol": "C1AGT49_SiblingPaths"
+      }
+    ],
+    "supervisor_CPU_and_memory_not_aggregate_compiler_or_game_performance": true
+  },
+  "game_runs": 0,
+  "performance_AB": false,
+  "full_training_pass": false,
+  "limits": [
+    "Current selected legacy loops retain unit pitch/global phase; numerical output equals actual prior integer painter in tested domains.",
+    "Fractional/wrapping kernel is a port PCM implementation, not Miles equivalence.",
+    "Actual generic per-alias/entity/generation sample ownership, fresh/refresh/RNG/retirement and numeric loaded master/slave remain to implement.",
+    "No server parser/provider admission change or native loaded audio/independent selector activation.",
+    "OpenAL per-source loop adapter, renderer, client clocks/prediction/camera/DObj and SteamDeck untouched.",
+    "No end-to-end playback/campaign/Proton/performance acceptance."
+  ]
+}

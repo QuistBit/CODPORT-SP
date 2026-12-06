@@ -1161,6 +1161,11 @@ void S_AddLoopSounds( void ) {
 		ch->leftvol = left_total;
 		ch->rightvol = right_total;
 		ch->thesfx = loop->sfx;
+		/* Initialize on every reuse: only selected loaded alias loops use the
+		 * wrap-capable PCM kernel. Ownership/phase/pitch transport is separate;
+		 * this legacy adapter retains unit pitch and the existing global cursor. */
+		ch->cod1Alias = loop->cod1SlaveCap >= 0;
+		ch->cod1Pitch = 1.0f;
 		// RF, disabled doppler for looping sounds for now, since we are reverting to the old looping sound code
 		ch->doppler = qfalse;
 		//ch->doppler = loop->doppler;

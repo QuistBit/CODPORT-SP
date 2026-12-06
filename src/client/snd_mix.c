@@ -591,6 +591,8 @@ static void S_PaintChannelFrom16Cod1( channel_t *ch, const sfx_t *sc, int count,
     }
 }
 
+#include "snd_cod1_loaded_loop.inc"
+
 /*
 ===================
 S_PaintChannelFromWavelet
@@ -928,6 +930,11 @@ void S_PaintChannels( int endtime ) {
 			// we might have to make two passes if it
 			// is a looping sound effect and the end of
 			// the sample is hit
+			if (ch->cod1Alias && sc->soundCompressionMethod == 0) {
+				S_PaintChannelFrom16Cod1Loop(ch, sc, end - ltime,
+				                           ltime % sc->soundLength, 0);
+				continue;
+			}
 			do {
 				sampleOffset = ( ltime % sc->soundLength );
 
