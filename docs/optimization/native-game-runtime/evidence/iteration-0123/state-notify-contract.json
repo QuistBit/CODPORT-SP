@@ -1,0 +1,134 @@
+{
+  "iteration": 123,
+  "experiment": "E0125",
+  "status": "QUALIFIED_REUSED_NATIVE_AND_ACTUAL_SESSION_DELIVERY",
+  "native_contract": "../iteration-0122/steady-contract.json",
+  "native_contract_pin": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0122\\steady-contract.json",
+    "bytes": 5768,
+    "sha256": "9d3670f1f7a04123971565031caa41a7a511e8c960160568e24e7e514dc093d4"
+  },
+  "original_GAME": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-campaign-runtime\\e0080-original-api\\runtime\\gamex86.dll",
+    "bytes": 737280,
+    "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577"
+  },
+  "native_order": "Original22960 scheduling +50, silent sound arithmetic,20ED0 flags&~0x48/previousTarget0 -> zeroarg native notify -> state0. Naming reused from actual turret/mount hosts; no new native numeric/name oracle.",
+  "Session_contract": "Public API requires idle running Session/events/current entity; sets scheduler mutation guard during validation, cancels matching endon subscriptions before queuing remaining waiters, never executes continuations. Successful API does not call session_after_vm or promote Session state; snapshot recomputes active threads, including zero after own endon. Actual next VM boundary computes COMPLETED. R237 current/exclusive phase delivery tested below, no global phase/math audit repeated.",
+  "production_change": "Only proposed factory.inc: retain complete scheduling/silent-sound/idle prefix with old state, real public Session notify, exact row/allpool/body/sound/scratch serial/journal identity+bytes/Session/clock/current-owner fences after external validation and currentness callbacks, then only state=0. Failed operation/delivery retains prefix and delivered event, never rolled back, same frame failure stamp retained.",
+  "source_functions": [
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0123\\proposal\\src\\game\\cod1_gsc\\gsc_session.c",
+        "bytes": 218107,
+        "sha256": "0d4220000b2b89eff5dd2c0595eb07d3aba57fec52615b0105d8c100b4b3971e"
+      },
+      "function": "session_enter",
+      "line": 181,
+      "normalized_body_sha256": "ff52fdec3b62db919b1145845ca4ca8c6acb8885282a8001fe1c01c7962aed07"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0123\\proposal\\src\\game\\cod1_gsc\\gsc_session.c",
+        "bytes": 218107,
+        "sha256": "0d4220000b2b89eff5dd2c0595eb07d3aba57fec52615b0105d8c100b4b3971e"
+      },
+      "function": "session_entity_validate",
+      "line": 312,
+      "normalized_body_sha256": "9450a76dc9ce3ce06c09da322c216765319252b79e8a42765731522088fbe506"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0123\\proposal\\src\\game\\cod1_gsc\\gsc_session.c",
+        "bytes": 218107,
+        "sha256": "0d4220000b2b89eff5dd2c0595eb07d3aba57fec52615b0105d8c100b4b3971e"
+      },
+      "function": "gsc_session_notify_entity",
+      "line": 2498,
+      "normalized_body_sha256": "9ef28866c9e296f11777782644421d385bed8340b6c6f3c7583143c1eb57a221"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0123\\proposal\\src\\game\\cod1_gsc\\gsc_session.c",
+        "bytes": 218107,
+        "sha256": "0d4220000b2b89eff5dd2c0595eb07d3aba57fec52615b0105d8c100b4b3971e"
+      },
+      "function": "gsc_session_snapshot",
+      "line": 2661,
+      "normalized_body_sha256": "7e9cac8898f43264a1153e4920166fe15c05acf8ea9e1ef4b0a9f83bf84f81de"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0123\\proposal\\src\\game\\cod1_gsc\\gsc_session.c",
+        "bytes": 218107,
+        "sha256": "0d4220000b2b89eff5dd2c0595eb07d3aba57fec52615b0105d8c100b4b3971e"
+      },
+      "function": "session_after_vm",
+      "line": 2426,
+      "normalized_body_sha256": "15ec8d642ce8677482134afbd29500338b939560f494935a22d6df17d57c50d4"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0123\\proposal\\src\\game\\cod1_gsc\\gsc_fixture.c",
+        "bytes": 517006,
+        "sha256": "b798e35286abb8ba41e02649c8ae4cbae02f7a6abb8722e31bbc4bdf340109de"
+      },
+      "function": "event_owner_live",
+      "line": 5490,
+      "normalized_body_sha256": "80349f6caf2ed216883e58a6e628875495f8be936c485187410c7b9b376b06c6"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0123\\proposal\\src\\game\\cod1_gsc\\gsc_fixture.c",
+        "bytes": 517006,
+        "sha256": "b798e35286abb8ba41e02649c8ae4cbae02f7a6abb8722e31bbc4bdf340109de"
+      },
+      "function": "entity_notify_internal",
+      "line": 5496,
+      "normalized_body_sha256": "5643207b274426bdf0ba9903a120f24979046f483be1e17a5afe26e8de79f8b4"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0123\\proposal\\src\\game\\cod1_gsc\\gsc_fixture.c",
+        "bytes": 517006,
+        "sha256": "b798e35286abb8ba41e02649c8ae4cbae02f7a6abb8722e31bbc4bdf340109de"
+      },
+      "function": "gsc_notify_entity",
+      "line": 7493,
+      "normalized_body_sha256": "d4f3a9f7ba29de66d79a44d4aa81757df77b1316d63318a7a8fb880eae97c17a"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0123\\proposal\\src\\game\\cod1_gsc\\gsc_vm_event_payloads.inc",
+        "bytes": 11768,
+        "sha256": "0ecbe8861210a16aa09c86461db4761016af75b857b709f676581f17d59bb77a"
+      },
+      "function": "payload_deliver_owner",
+      "line": 74,
+      "normalized_body_sha256": "939e22275055c3e8de2cfe916c17b1aee63dd4a82c712323c6425decb6026012"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0123\\proposal\\src\\game\\cod1_gsc\\gsc_vm_endon.inc",
+        "bytes": 4298,
+        "sha256": "c3bc4c6d616af9f729da2ae7893ef463e71f4e31cd08abc0682a58459d9bc16f"
+      },
+      "function": "endon_cancel_owner",
+      "line": 51,
+      "normalized_body_sha256": "6ea18c78342f01138fbf6b5329e545601cb4d10fc0a423992896c9cb30ac8f19"
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0123\\proposal\\src\\game\\cod1_gsc\\gsc_vm_endon.inc",
+        "bytes": 4298,
+        "sha256": "c3bc4c6d616af9f729da2ae7893ef463e71f4e31cd08abc0682a58459d9bc16f"
+      },
+      "function": "endon_collect_retired",
+      "line": 70,
+      "normalized_body_sha256": "78013b0a5dabb8a7a984aa08416dad62a21f02d21654609dee78a4185b7a0f59"
+    }
+  ],
+  "unchanged_VM_Session": true,
+  "audio": "Nonzero native alias/event projection remains HOLD before unsupported work. No RTCW transport mapping or profile co-selection.",
+  "checks": "PASS: exact existing function/call order signatures, no Session state promotion/VM turn invented;32file cumulative proposal proof and dynamic receipts in validation-summary.json."
+}

@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 122,
+  "last_completed_development_iteration": 123,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 58,
+    "completed_iterations_since_anchor": 59,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0071 full Training/input blocker unchanged. E0124 quiet modeled steady accepted bounded; sound/state notify/full lifecycle/selector/real CM remain before independent bootstrap. No new full attempt/pass/reset.",
+      "reason": "E0071 full Training/input blocker unchanged. E0125 state notify accepted bounded; sound/lifecycle/selector/real FS/CM before independent bootstrap. No new full attempt/pass/reset.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 122
+      "last_checked_iteration": 123
     }
   },
   "last_full_training_attempt": {
@@ -435,54 +435,52 @@
       }
     ],
     "last_research_result": {
-      "id": "E0124-quiet-model-steady",
-      "iteration": 122,
-      "source_parent": "cd40568c84556548262d95ce1467c280397cc592",
+      "id": "E0125-real-Session-state-notify",
+      "iteration": 123,
+      "source_parent": "76d92333057cb951c1dd6ffc6a6941d75d483ea3",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "proposal_src_tree": "163f238664bc9291aa1caa67e9c9ecd05dcc4038",
-      "status": "ACCEPTED_BOUNDED_QUIET_MODEL_STEADY_NOT_APPLIED",
+      "proposal_src_tree": "faeb8e8b93c70f87168d4773eddba525f66a7fca",
+      "status": "ACCEPTED_BOUNDED_REAL_SESSION_STATE_NOTIFY_NOT_APPLIED",
       "production_changed": false,
       "proposal_changed": true,
       "integration_change_added": false,
-      "factory_cases_per_configuration": 162,
-      "steady_cases_per_configuration": 27,
-      "legacy_pair_cases_per_configuration": 15,
-      "entity_pair_cases_per_configuration": 15,
-      "actual_VM_calls_per_pair_configuration": 16,
-      "entry55": "REUSED_UNCHANGED_E0123",
+      "state_cases_per_configuration": 46,
+      "executors_per_configuration": 2,
+      "factory_cases_plain": 162,
+      "steady_cases_plain": 27,
+      "legacy_entity_pair15_ASan_and_entry55": "REUSED_UNCHANGED_PATHS",
       "GAME_compile": "PASS",
-      "GAME_sha256": "bc750b7e7a3a70a2697b5f333e95d43b334033b456f1fd632691f7e2f781df42",
+      "GAME_sha256": "f69cb76f01e06836ed6513e8f9ae54bbb1cc483735780adda663c74acef0410b",
       "GAME_actual_dependency_count": 60,
       "GAME_changed_TUs": 1,
       "game_runs": 0,
       "performance_AB": false,
       "full_training": false,
-      "evidence": "evidence/iteration-0122/README.md"
+      "evidence": "evidence/iteration-0123/README.md"
     },
     "last_component_result": {
-      "id": "E0124-quiet-model-steady",
-      "iteration": 122,
-      "source_parent": "cd40568c84556548262d95ce1467c280397cc592",
+      "id": "E0125-real-Session-state-notify",
+      "iteration": 123,
+      "source_parent": "76d92333057cb951c1dd6ffc6a6941d75d483ea3",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "proposal_src_tree": "163f238664bc9291aa1caa67e9c9ecd05dcc4038",
-      "status": "ACCEPTED_BOUNDED_QUIET_MODEL_STEADY_NOT_APPLIED",
+      "proposal_src_tree": "faeb8e8b93c70f87168d4773eddba525f66a7fca",
+      "status": "ACCEPTED_BOUNDED_REAL_SESSION_STATE_NOTIFY_NOT_APPLIED",
       "production_changed": false,
       "proposal_changed": true,
       "integration_change_added": false,
-      "factory_cases_per_configuration": 162,
-      "steady_cases_per_configuration": 27,
-      "legacy_pair_cases_per_configuration": 15,
-      "entity_pair_cases_per_configuration": 15,
-      "actual_VM_calls_per_pair_configuration": 16,
-      "entry55": "REUSED_UNCHANGED_E0123",
+      "state_cases_per_configuration": 46,
+      "executors_per_configuration": 2,
+      "factory_cases_plain": 162,
+      "steady_cases_plain": 27,
+      "legacy_entity_pair15_ASan_and_entry55": "REUSED_UNCHANGED_PATHS",
       "GAME_compile": "PASS",
-      "GAME_sha256": "bc750b7e7a3a70a2697b5f333e95d43b334033b456f1fd632691f7e2f781df42",
+      "GAME_sha256": "f69cb76f01e06836ed6513e8f9ae54bbb1cc483735780adda663c74acef0410b",
       "GAME_actual_dependency_count": 60,
       "GAME_changed_TUs": 1,
       "game_runs": 0,
       "performance_AB": false,
       "full_training": false,
-      "evidence": "evidence/iteration-0122/README.md"
+      "evidence": "evidence/iteration-0123/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -528,29 +526,28 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0124-quiet-model-steady",
-      "iteration": 122,
-      "source_parent": "cd40568c84556548262d95ce1467c280397cc592",
+      "id": "E0125-real-Session-state-notify",
+      "iteration": 123,
+      "source_parent": "76d92333057cb951c1dd6ffc6a6941d75d483ea3",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "proposal_src_tree": "163f238664bc9291aa1caa67e9c9ecd05dcc4038",
-      "status": "ACCEPTED_BOUNDED_QUIET_MODEL_STEADY_NOT_APPLIED",
+      "proposal_src_tree": "faeb8e8b93c70f87168d4773eddba525f66a7fca",
+      "status": "ACCEPTED_BOUNDED_REAL_SESSION_STATE_NOTIFY_NOT_APPLIED",
       "production_changed": false,
       "proposal_changed": true,
       "integration_change_added": false,
-      "factory_cases_per_configuration": 162,
-      "steady_cases_per_configuration": 27,
-      "legacy_pair_cases_per_configuration": 15,
-      "entity_pair_cases_per_configuration": 15,
-      "actual_VM_calls_per_pair_configuration": 16,
-      "entry55": "REUSED_UNCHANGED_E0123",
+      "state_cases_per_configuration": 46,
+      "executors_per_configuration": 2,
+      "factory_cases_plain": 162,
+      "steady_cases_plain": 27,
+      "legacy_entity_pair15_ASan_and_entry55": "REUSED_UNCHANGED_PATHS",
       "GAME_compile": "PASS",
-      "GAME_sha256": "bc750b7e7a3a70a2697b5f333e95d43b334033b456f1fd632691f7e2f781df42",
+      "GAME_sha256": "f69cb76f01e06836ed6513e8f9ae54bbb1cc483735780adda663c74acef0410b",
       "GAME_actual_dependency_count": 60,
       "GAME_changed_TUs": 1,
       "game_runs": 0,
       "performance_AB": false,
       "full_training": false,
-      "evidence": "evidence/iteration-0122/README.md"
+      "evidence": "evidence/iteration-0123/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -870,26 +867,26 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B4T2S1",
+    "id": "NGR-0117B4T2S2",
     "status": "IN_PROGRESS",
-    "mechanism": "Implement real native turretstatechange partial prefix and Session notify/state0 owner after accepted quiet model steady",
+    "mechanism": "Implement native AUDIO through genuine independent-map sound registry/event/loop owner and actual resources/consumer",
     "dependencies": [
-      "Current active+E0124 accepted32file proposal/source 163f238664bc9291aa1caa67e9c9ecd05dcc4038",
-      "E0124 targeted sound/reset ordering and existing Session/entity notify/endon infrastructure",
-      "E0123 exact per-entity owner and unchanged factory row/journal/lifetime fences"
+      "Current active+E0125 accepted32file proposal/source faeb8e8b93c70f87168d4773eddba525f66a7fca",
+      "E0124 original20B10 clear/decrement/event0xAC-before-controls and constructor sound registry",
+      "E0125 actual Session state notify and exact entry/current-owner/prefix fences"
     ],
     "acceptance": [
-      "Qualify existing Session notify admission and caller/wake/endon/retirement/completion behavior only at this actual post-VM entity phase; original global scheduler/numeric/quiet model/entry/cache proofs closed, no repeat",
-      "Implement native flag/previousTarget prefix then actual zero-argument turretstatechange then state0, preserve successful/failed delivery and exact row/allocation after reentry/delete/reuse; completion/own-endon must not fabricate running authority or stale stores",
-      "Use actual production Session/VM/host components, both VM executors where changed and relevant ASan, changed GAME and affected regressions only",
-      "Keep mandatory native audio outputs HOLD until actual independent-map registry/event/loop transport owner exists. Existing Quake-only sound profile/alias indices/RTCW wire events are not authority or substitutes",
-      "Whole handler12 remains IN_PROGRESS and selectorOFF until required lifecycle/resource/CM readiness; then one eligible addressed bootstrap and representative owner/snapshot/pool/VM/geometry profile. E0120 FP-save variants rejected"
+      "Qualify only missing independent map sound resource/loop/stop-event transport, reuse closed math/phase/constructor/cache/entry/state-notify",
+      "Implement real map-owned effects with native scheduling/sound timer/alias/event-before-controls order; no native alias/event bytes copied into RTCW wire, no no-op or Quake/vehicle/Actor/Pathfinder co-selection",
+      "Preserve exact resources/map retirement/deletion/reuse/reentry/partial prefixes and notification order; relevant actual-source/resource components/ASan/changed modules and interface consumers",
+      "Any needed shared ABI remains separately reviewable proposed patch; selectorOFF until steady lifecycle/real model/FS/CM ready",
+      "Then one eligible addressed bootstrap and representative owner/snapshot/pool/VM/event/geometry profile before activation; E0120 rejected"
     ],
-    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0122/proposed-model-steady.patch",
-    "proposal_src_tree": "163f238664bc9291aa1caa67e9c9ecd05dcc4038",
-    "evidence": "evidence/iteration-0122/README.md",
+    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0123/proposed-state-notify.patch",
+    "proposal_src_tree": "faeb8e8b93c70f87168d4773eddba525f66a7fca",
+    "evidence": "evidence/iteration-0123/README.md",
     "not_external_blocker": true,
-    "then": "Native independent map audio owner/transport and full steady lifecycle; selector/real resources/trace bootstrap/profile"
+    "then": "Complete steady lifecycle/selector/resource/trace/bootstrap readiness/profile"
   },
   "current_test_build": {
     "source_commit": "d166e0942c90b7d4c272b2bedde61b275604d037",
@@ -907,8 +904,8 @@
     "id": "NGR-0117B4T2B2B2B1C",
     "status": "BLOCKED",
     "scope": "Independent map/journal startup, not legacy compatibility",
-    "internal_dependency": "E0124 quiet model steady and E0123 entity owner component accepted; mandatory state notify/audio lifecycle/selector/real model/FS/CM bootstrap still pending.",
-    "evidence": "evidence/iteration-0122/README.md",
+    "internal_dependency": "E0125 state-notify/E0124 quiet/E0123 entity owner component accepted; mandatory audio lifecycle/selector/real model/FS/CM bootstrap pending.",
+    "evidence": "evidence/iteration-0123/README.md",
     "blocks_independent_P1_to_P9": false,
     "retry_when": "Prerequisite implementation changes the actual independent route; no legacy replay as substitute"
   }
