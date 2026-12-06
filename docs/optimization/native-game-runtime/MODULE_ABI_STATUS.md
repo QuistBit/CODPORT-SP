@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0131 /0129:** ENGINE-private owner/AL render interface extended and connected to actual backend; no GAME/CGAME syscall/wire/retail ABI change or alias/entity authority grant. [Source/bounds](evidence/iteration-0129/README.md), sound`b3b5f0b0789858caf2f6986267b9a2d87a9e2b82`; actual C/C+++native DLL composition verified. Paired producer/membership/reentry and finite cooldown remain prerequisites;2CGAME warnings close there. DLL exports verified, P9 not complete.
+
 **E0130 /0128:** ENGINE-private C/C++ snd_al_lab.h service expanded with typed64bit owned source IDs, pending Prepare/Commit/update/release/readiness and double source offset. This is not a GAME/CGAME syscall/retail DLL/wire ABI and not alias/entity permission. New API is implemented/tested against actual OpenAL Soft; C-owner bridge and paired GAME/CGAME producer remain pending. [Source/bounds](evidence/iteration-0128/README.md), sound`269d15713b5ab19e136ffbb238d1c9b027dcf9f5`; DLL exports verified, P9 not complete.2unchanged CGAME warnings remain.
 
 **E0129 /0127:** no GAME/CGAME/ENGINE shared syscall/wire ABI change. New SLD structures are ENGINE-private C service descriptors, not retail/paired ABI or a permission grant. Actual GAME/CGAME intake/membership/reentry remains separate reviewable work after OpenAL consumer. Resource/cursor/mix source`28bc5e91bf17290ba95a14ef9683620aa02e23f8` [bounds](evidence/iteration-0127/README.md); current DLL exports verified, P9 not complete.2unchanged CGAME C4013 remain recorded.

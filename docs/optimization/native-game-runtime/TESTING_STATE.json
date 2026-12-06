@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 128,
+  "last_completed_development_iteration": 129,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 64,
+    "completed_iterations_since_anchor": 65,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0071 full Training/input blocker unchanged. Actual OpenAL backend accepted separately; C-owner bridge/paired intake/cooldown/audio/selector/real FS/CM still before bootstrap. No new full attempt/pass/reset.",
+      "reason": "E0071 full Training/input blocker unchanged. Private C-owner/OpenAL loop bridge accepted; finite cooldown/paired intake/audio/selector/real FS/CM still before bootstrap. No new full attempt/pass/reset.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 128
+      "last_checked_iteration": 129
     }
   },
   "last_full_training_attempt": {
@@ -435,60 +435,64 @@
       }
     ],
     "last_research_result": {
-      "id": "E0130-actual-OpenAL-loaded-namespace",
-      "iteration": 128,
-      "source_parent": "7d01d107b4dbf53e340bb0e8078da680e773f296",
+      "id": "E0131-actual-C-owner-OpenAL-bridge",
+      "iteration": 129,
+      "source_parent": "a5de9e4c4a49566817d02dca59228df616ea7060",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
       "proposal_src_tree": "dd37e254b690a354aa2ec49d6d08dffdd01ebcb9",
-      "client_commit": "269d15713b5ab19e136ffbb238d1c9b027dcf9f5",
-      "client_src_tree": "fa7708074110422555b078bdd525fc4e527cc801",
+      "client_commit": "b3b5f0b0789858caf2f6986267b9a2d87a9e2b82",
+      "client_src_tree": "42151f66b92a12876a4ebdf5528f7266c1e18a60",
       "production_changed": false,
       "proposal_changed": false,
       "client_production_changed": true,
       "shared_GAME_CGAME_ABI_changed": false,
       "ENGINE_private_C_CPP_API_changed": true,
       "integration_change_added": false,
-      "status": "ACCEPTED_BOUNDED_ACTUAL_OPENAL_LOADED_NAMESPACE_BACKEND_NOT_OWNER_BRIDGE",
-      "groups_per_configuration": 22,
+      "status": "ACCEPTED_BOUNDED_ACTUAL_C_OWNER_OPENAL_BRIDGE_NOT_GAME_INTAKE",
+      "bridge_groups_per_configuration": 17,
+      "owner_groups": 30,
+      "backend_groups": 22,
       "configurations": [
         "plain",
         "ASan"
       ],
       "actual_OpenAL_DLL": true,
-      "ENGINE_sha256": "ed728f2257bb0bbc977f3d9752fa39ae37c49a1db834a4ebf36554fbdc12160d",
+      "ENGINE_sha256": "60ca1001c45a38d3f7fd90567dd98bcfd5338e58f501e80cc4fc4fd4e2f49f51",
       "four_modules_compile_link": true,
       "game_runs": 0,
       "performance_AB": false,
       "full_training": false,
-      "evidence": "evidence/iteration-0128/README.md"
+      "evidence": "evidence/iteration-0129/README.md"
     },
     "last_component_result": {
-      "id": "E0130-actual-OpenAL-loaded-namespace",
-      "iteration": 128,
-      "source_parent": "7d01d107b4dbf53e340bb0e8078da680e773f296",
+      "id": "E0131-actual-C-owner-OpenAL-bridge",
+      "iteration": 129,
+      "source_parent": "a5de9e4c4a49566817d02dca59228df616ea7060",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
       "proposal_src_tree": "dd37e254b690a354aa2ec49d6d08dffdd01ebcb9",
-      "client_commit": "269d15713b5ab19e136ffbb238d1c9b027dcf9f5",
-      "client_src_tree": "fa7708074110422555b078bdd525fc4e527cc801",
+      "client_commit": "b3b5f0b0789858caf2f6986267b9a2d87a9e2b82",
+      "client_src_tree": "42151f66b92a12876a4ebdf5528f7266c1e18a60",
       "production_changed": false,
       "proposal_changed": false,
       "client_production_changed": true,
       "shared_GAME_CGAME_ABI_changed": false,
       "ENGINE_private_C_CPP_API_changed": true,
       "integration_change_added": false,
-      "status": "ACCEPTED_BOUNDED_ACTUAL_OPENAL_LOADED_NAMESPACE_BACKEND_NOT_OWNER_BRIDGE",
-      "groups_per_configuration": 22,
+      "status": "ACCEPTED_BOUNDED_ACTUAL_C_OWNER_OPENAL_BRIDGE_NOT_GAME_INTAKE",
+      "bridge_groups_per_configuration": 17,
+      "owner_groups": 30,
+      "backend_groups": 22,
       "configurations": [
         "plain",
         "ASan"
       ],
       "actual_OpenAL_DLL": true,
-      "ENGINE_sha256": "ed728f2257bb0bbc977f3d9752fa39ae37c49a1db834a4ebf36554fbdc12160d",
+      "ENGINE_sha256": "60ca1001c45a38d3f7fd90567dd98bcfd5338e58f501e80cc4fc4fd4e2f49f51",
       "four_modules_compile_link": true,
       "game_runs": 0,
       "performance_AB": false,
       "full_training": false,
-      "evidence": "evidence/iteration-0128/README.md"
+      "evidence": "evidence/iteration-0129/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -534,32 +538,34 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0130-actual-OpenAL-loaded-namespace",
-      "iteration": 128,
-      "source_parent": "7d01d107b4dbf53e340bb0e8078da680e773f296",
+      "id": "E0131-actual-C-owner-OpenAL-bridge",
+      "iteration": 129,
+      "source_parent": "a5de9e4c4a49566817d02dca59228df616ea7060",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
       "proposal_src_tree": "dd37e254b690a354aa2ec49d6d08dffdd01ebcb9",
-      "client_commit": "269d15713b5ab19e136ffbb238d1c9b027dcf9f5",
-      "client_src_tree": "fa7708074110422555b078bdd525fc4e527cc801",
+      "client_commit": "b3b5f0b0789858caf2f6986267b9a2d87a9e2b82",
+      "client_src_tree": "42151f66b92a12876a4ebdf5528f7266c1e18a60",
       "production_changed": false,
       "proposal_changed": false,
       "client_production_changed": true,
       "shared_GAME_CGAME_ABI_changed": false,
       "ENGINE_private_C_CPP_API_changed": true,
       "integration_change_added": false,
-      "status": "ACCEPTED_BOUNDED_ACTUAL_OPENAL_LOADED_NAMESPACE_BACKEND_NOT_OWNER_BRIDGE",
-      "groups_per_configuration": 22,
+      "status": "ACCEPTED_BOUNDED_ACTUAL_C_OWNER_OPENAL_BRIDGE_NOT_GAME_INTAKE",
+      "bridge_groups_per_configuration": 17,
+      "owner_groups": 30,
+      "backend_groups": 22,
       "configurations": [
         "plain",
         "ASan"
       ],
       "actual_OpenAL_DLL": true,
-      "ENGINE_sha256": "ed728f2257bb0bbc977f3d9752fa39ae37c49a1db834a4ebf36554fbdc12160d",
+      "ENGINE_sha256": "60ca1001c45a38d3f7fd90567dd98bcfd5338e58f501e80cc4fc4fd4e2f49f51",
       "four_modules_compile_link": true,
       "game_runs": 0,
       "performance_AB": false,
       "full_training": false,
-      "evidence": "evidence/iteration-0128/README.md"
+      "evidence": "evidence/iteration-0129/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -879,30 +885,28 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B4T2S2B2B2B",
+    "id": "NGR-0117B4T2S2B2B3A",
     "status": "IN_PROGRESS",
-    "mechanism": "Connect SAME private loaded loop owner to actual transactional OpenAL API with callback-safe pins/leases and correct render ordering",
+    "mechanism": "Implement genuine finite loaded one-shot/cooldown ownership/output/status before separately reviewable paired intake",
     "client_branch": "optimization/native-loaded-sound-runtime",
     "client_worktree": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-sound-runtime",
     "client_base_commit": "f20622696db7cc08f88f38feba5a05e4c976e4b2",
-    "client_commit": "269d15713b5ab19e136ffbb238d1c9b027dcf9f5",
-    "client_src_tree": "fa7708074110422555b078bdd525fc4e527cc801",
+    "client_commit": "b3b5f0b0789858caf2f6986267b9a2d87a9e2b82",
+    "client_src_tree": "42151f66b92a12876a4ebdf5528f7266c1e18a60",
     "proposal_src_tree": "dd37e254b690a354aa2ec49d6d08dffdd01ebcb9",
     "dependencies": [
-      "E0130 real OpenAL owned namespace/transaction/phase/release APIs;22real loopback groups/config",
-      "E0129 private actual loaded owner/cache pins/PCM/master-slave;30groups/config",
-      "E0128 PCM kernel and E0127 original parameter/phase evidence closed"
+      "E0131 actual C-owner/OpenAL loop bridge/leases/output/fallback",
+      "E0127 closed original CG AC/common alias/loaded workers and parameter math; qualify only missing finite lifetime scope"
     ],
     "acceptance": [
-      "Existing sound critical section; no SteamDeck/clock/renderer merge",
-      "Unique playback cookie separate from resource cookie, pending candidate pin/busy/revision and scene/resource/rate/lane fences across Prepare/Commit/Update/Release callbacks; no stale metadata publication",
-      "Preserve old logical lane on refusal, clear rows before release, keep in-flight pin until return; exact cookie abort/release, no reentry reacquisition",
-      "Normal refresh never seeks/restarts/draws RNG; restore physical source after ALab_Clear at retained modulo double phase, no new actor semantics",
-      "Actual serving AFTER EAL map-clear/listener and BEFORE ALab_Render; preserve base PCM for existing fault fallback/monotonic clock, not disabling backend",
-      "Do not remove current C-owner ALab refusal before actual bridge; tests actual owner/adapter/backend/reentry/ASan/changed modules, reuse unchanged backend/kernel/math",
-      "Then B2B3 separately reviewable GAME/CGAME/ENGINE producer with alias/entity/resource membership/currentness/reentry plus cooldown one-shots before parser/provider/selector; close existing CGAME warnings there"
+      "Continue own sound branch only, no SteamDeck/clock/renderer merge",
+      "Extend actual service/backend with finite loaded source lifetime/status while preserving simultaneous auto-channel one-shots and existing loop refresh/cursor/RNG/caps",
+      "Original AC plays cooldown alias, not direct stop; no invented sounddone/notify or behavior simplification, source proof for new completion/slot rules",
+      "Retain pending pins/serial/context/scene/resource fences and honest backend ack/fallback; actual source/backend/owner components/ASan/changed modules",
+      "Do not repeat closed numeric/kernel/global/P0 work; then B3B separate reviewable GAME/CGAME/ENGINE producer with actual alias/entity/resource membership/currentness/reentry and all real consumers",
+      "Keep parser/provider/selector HOLD until complete; close2CGAME declaration warnings at actual consumer integration, then full audio/model/FS/CM/bootstrap/performance"
     ],
-    "evidence": "evidence/iteration-0128/README.md",
+    "evidence": "evidence/iteration-0129/README.md",
     "not_external_blocker": true
   },
   "current_test_build": {
@@ -921,8 +925,8 @@
     "id": "NGR-0117B4T2B2B2B1C",
     "status": "BLOCKED",
     "scope": "Independent map/journal startup, not legacy compatibility",
-    "internal_dependency": "E0130 real OpenAL backend ready; callback-safe same-owner bridge/paired intake/cooldown and whole audio/selector/real model/FS/CM bootstrap still internal work.",
-    "evidence": "evidence/iteration-0128/README.md",
+    "internal_dependency": "E0131 private loop output bridge accepted; finite cooldown/paired intake and whole audio/selector/model/FS/CM bootstrap still internal work.",
+    "evidence": "evidence/iteration-0129/README.md",
     "blocks_independent_P1_to_P9": false,
     "retry_when": "Prerequisite implementation changes the actual independent route; no legacy replay as substitute"
   }

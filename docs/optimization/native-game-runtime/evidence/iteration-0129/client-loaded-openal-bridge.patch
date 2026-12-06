@@ -1,0 +1,421 @@
+diff --git a/src/client/snd_al_lab.inc b/src/client/snd_al_lab.inc
+index 39c9238..2c10795 100644
+--- a/src/client/snd_al_lab.inc
++++ b/src/client/snd_al_lab.inc
+@@ -15 +15 @@ void S_AL_RenderBlock(portable_samplepair_t *paint,int frames){
+- int i,slot;float global=s_mute->integer?0:s_volume->value*snd.volCurrent;
++ int i,slot,loadedOutput;float global=s_mute->integer?0:s_volume->value*snd.volCurrent;
+@@ -19,0 +20 @@ void S_AL_RenderBlock(portable_samplepair_t *paint,int frames){
++ loadedOutput=S_Cod1LoadedALRender(s_paintedtime);
+@@ -41 +42,2 @@ void S_AL_RenderBlock(portable_samplepair_t *paint,int frames){
+- ALab_Render((int*)paint,frames);
++ if(loadedOutput)ALab_Render((int*)paint,frames);
++ else ALab_Skip(frames); /* keep base PCM this block, advance existing AL clock */
+diff --git a/src/client/snd_al_loaded.inc b/src/client/snd_al_loaded.inc
+index 74dc743..b46c63b 100644
+--- a/src/client/snd_al_loaded.inc
++++ b/src/client/snd_al_loaded.inc
+@@ -84 +84 @@ extern "C" int ALab_LoadedCommit(int slot,unsigned long long cookie) {
+- auto revision=loadedRevision,id=loadedContext;
++ auto revision=loadedRevision,id=loadedContext,serial=loadedPending.serial;
+@@ -86 +86 @@ extern "C" int ALab_LoadedCommit(int slot,unsigned long long cookie) {
+- if(!loadedCurrent(revision,id))return 0;
++ if(!loadedCurrent(revision,id)||loadedPendingSlot!=slot||loadedPending.cookie!=cookie||loadedPending.serial!=serial)return 0;
+@@ -89,0 +90 @@ extern "C" int ALab_LoadedCommit(int slot,unsigned long long cookie) {
++ ++started;
+diff --git a/src/client/snd_cod1_loaded_al.inc b/src/client/snd_cod1_loaded_al.inc
+new file mode 100644
+index 0000000..029351f
+--- /dev/null
++++ b/src/client/snd_cod1_loaded_al.inc
+@@ -0,0 +1,63 @@
++/* Existing sound critical section owns all calls. No resource lease is inferred
++ * from a backend success: scene/resource/operation are checked again afterward. */
++static void SLD_Bump(void){if(sldRevision!=UINT64_MAX)++sldRevision;}
++static int SLD_Drop(int slot){uint64_t cookie=sldLanes[slot].playback,operation;
++    memset(sldLanes+slot,0,sizeof(sldLanes[slot]));SLD_Bump();operation=sldRevision;
++    if(cookie)ALab_LoadedRelease(slot,cookie);return operation==sldRevision;
++}
++static void SLD_Channel(const SLDLane *lane,channel_t *ch){const SLDLoop*r=&lane->request;
++    if(r->spatial)S_Cod1SpatializeSlave(r->origin,ch->master_vol,&ch->leftvol,&ch->rightvol,r->dist_min,r->dist_max,r->mix_mode==2?r->slave_cap:-1);
++    else{int v=ch->master_vol;if(r->mix_mode==2 && S_Cod1AliasMasterActive() && r->slave_cap<(float)v/127)v=(int)(127*r->slave_cap);ch->leftvol=ch->rightvol=v;}
++}
++typedef struct {uint64_t operation;int clock,rate,mute,master;float volume,fade;void*lock;vec3_t listener;} SLDALLease;
++static int SLD_ALCurrent(const SLDALLease*l,const SLDLane*lane){
++    return l->operation==sldRevision && sldRevision!=UINT64_MAX && sldBusy && SLD_Current() &&
++        lane->request.scene.incarnation==sldScene.incarnation && lane->request.scene.epoch==sldScene.epoch && lane->request.scene.server==sldScene.server &&
++        SLD_ResourceCurrent(lane) && l->clock==s_paintedtime && l->rate==dma.speed && l->lock==crit &&
++        l->volume==s_volume->value && l->fade==snd.volCurrent && l->mute==s_mute->integer && l->master==SCV_MasterActive() &&
++        !memcmp(l->listener,listener_origin,sizeof(l->listener)) && ALab_Active() && ALab_LoadedReady(l->rate);
++}
++static int SLD_ApplyAL(int slot,const SLDLane*lane,int clock,uint64_t operation){
++    SLDALLease lease;channel_t ch=lane->channel;short*pcm=NULL;const sndBuffer*part;int copied=0,prepared=0,ok=0,relative=!lane->request.spatial,wet;
++    float gain;double offset;
++    if(!ALab_Active())return operation==sldRevision && SLD_Current() && SLD_ResourceCurrent(lane);
++    if(!ALab_LoadedReady(dma.speed) || clock<lane->start || lane->length>INT_MAX/2)return 0;
++    lease.operation=operation;lease.clock=s_paintedtime;lease.rate=dma.speed;lease.lock=crit;lease.volume=s_volume->value;lease.fade=snd.volCurrent;lease.mute=s_mute->integer;lease.master=SCV_MasterActive();memcpy(lease.listener,listener_origin,sizeof(lease.listener));
++    SLD_Channel(lane,&ch);gain=relative?(float)ch.leftvol/256*1.41421356f:(float)(ch.leftvol+ch.rightvol)/256*.70710678f;
++    gain*=lease.mute?0:lease.volume*lease.fade;if(!CQ_Finite(gain))return 0;if(gain<0)gain=0;if(gain>4)gain=4;
++    wet=lane->request.key.channel!=CHAN_LOCAL && lane->request.key.channel!=CHAN_LOCAL_SOUND && lane->request.key.channel!=CHAN_ANNOUNCER;
++    if(ALab_LoadedPlaying(slot,lane->playback,lane->request.key.resource)){
++        if(!SLD_ALCurrent(&lease,lane))return 0;
++        ok=ALab_LoadedUpdate(slot,lane->playback,lane->request.key.resource,lane->request.origin,relative,wet,gain,ch.cod1Pitch);
++        return ok && SLD_ALCurrent(&lease,lane);
++    }
++    if(!SLD_ALCurrent(&lease,lane))return 0;
++    ALab_LoadedRelease(slot,lane->playback); /* only an absent/stopped SAME physical owner */
++    if(!SLD_ALCurrent(&lease,lane))return 0;
++    pcm=(short*)malloc((size_t)lane->length*sizeof(short));if(!pcm)return 0;
++    for(part=lane->data;part && copied<lane->length;part=part->next){int n=lane->length-copied;if(n>SND_CHUNK_SIZE)n=SND_CHUNK_SIZE;memcpy(pcm+copied,part->sndChunk,(size_t)n*sizeof(short));copied+=n;}
++    if(copied!=lane->length)goto done;
++    offset=fmod((double)(clock-lane->start)*ch.cod1Pitch,(double)lane->length);
++    prepared=ALab_LoadedPrepare(slot,lane->playback,lane->request.key.resource,pcm,lane->length,lane->rate,lane->request.origin,relative,wet,gain,ch.cod1Pitch,offset);
++    if(!prepared || !SLD_ALCurrent(&lease,lane))goto done;
++    ok=ALab_LoadedCommit(slot,lane->playback);
++    if(!SLD_ALCurrent(&lease,lane))ok=0;
++done:
++    free(pcm);
++    if(!ok){ALab_LoadedAbort(lane->playback);if(prepared)ALab_LoadedRelease(slot,lane->playback);}
++    return ok;
++}
++int S_Cod1LoadedALRender(int clock){int i,ok=1;
++    if(!sldScene.incarnation)return 1;if(sldBusy)return 0;
++    if(!SLD_Current()){S_Cod1LoadedClear(1);return 1;}
++    sldBusy=1;
++    for(i=0;i<MAX_CHANNELS;i++)if(sldLanes[i].active){
++        SLDLane lane=sldLanes[i];uint64_t operation=sldRevision;
++        if(clock<lane.start || !SLD_ResourceCurrent(&lane)){if(!SLD_Drop(i)){ok=0;break;}continue;}
++        sldPendingPin=lane;sldPendingSlot=i;
++        ok=SLD_ApplyAL(i,&lane,clock,operation);
++        memset(&sldPendingPin,0,sizeof(sldPendingPin));sldPendingSlot=-1;
++        if(!ok || operation!=sldRevision){ok=0;break;}
++    }
++    sldBusy=0;return ok;
++}
+diff --git a/src/client/snd_cod1_loaded_owner.h b/src/client/snd_cod1_loaded_owner.h
+index 6334d6d..f6c37d6 100644
+--- a/src/client/snd_cod1_loaded_owner.h
++++ b/src/client/snd_cod1_loaded_owner.h
+@@ -5,2 +5,2 @@
+- * already registered PCM and an authenticated current scene; no IO/callbacks.
+- * A paired transport and the per-source OpenAL adapter are still separate. */
++ * already registered PCM and an authenticated current scene. Backend calls
++ * retain a pending resource pin and copied operation lease. No shared wire. */
+@@ -35,0 +36 @@ void S_Cod1LoadedMix(int clock, int count);
++int S_Cod1LoadedALRender(int clock);
+diff --git a/src/client/snd_cod1_loaded_owner.inc b/src/client/snd_cod1_loaded_owner.inc
+index 95206c0..b3545ba 100644
+--- a/src/client/snd_cod1_loaded_owner.inc
++++ b/src/client/snd_cod1_loaded_owner.inc
+@@ -1,3 +1,2 @@
+-/* Persistent loaded loops. No file IO, allocation, VM call, registration or
+- * foreign callback occurs between admission and the final lane publication.
+- * PCM is pinned through the real cache evictor, not copied into a stream. */
++/* Persistent loaded loops. A pending candidate stays pinned across optional
++ * OpenAL upload/callbacks; publication requires its copied operation lease. */
+@@ -10,0 +10 @@ typedef struct {
++    uint64_t playback;
+@@ -16,0 +17,3 @@ static struct {SLDKey key;int stopped;} sldHistory[MAX_GENTITIES];
++static uint64_t sldRevision=1,sldPlaybackSerial;
++static int sldBusy,sldPendingSlot=-1;
++static SLDLane sldPendingPin;
+@@ -24 +27 @@ static int SLD_SceneCurrent(void) {
+-static int SLD_Current(void) {return SLD_SceneCurrent() && !snd.s_soundMute && !ALab_Active();}
++static int SLD_Current(void) {return SLD_SceneCurrent() && !snd.s_soundMute && (!ALab_Active() || ALab_LoadedReady(dma.speed));}
+@@ -41,0 +45 @@ static int SLD_ResourceCurrent(const SLDLane *lane) {
++#include "snd_cod1_loaded_al.inc"
+@@ -42,0 +47,2 @@ void S_Cod1LoadedClear(int all) {
++    uint64_t cookies[MAX_CHANNELS];int i,previous=sldBusy;
++    sldBusy=1;SLD_Bump();for(i=0;i<MAX_CHANNELS;i++)cookies[i]=sldLanes[i].playback;
+@@ -44,0 +51,3 @@ void S_Cod1LoadedClear(int all) {
++    for(i=0;i<MAX_CHANNELS;i++)if(cookies[i])ALab_LoadedRelease(i,cookies[i]);
++    if(sldPendingPin.active){ALab_LoadedAbort(sldPendingPin.playback);ALab_LoadedRelease(sldPendingSlot,sldPendingPin.playback);}
++    sldBusy=previous; /* in-flight pin belongs to its returning stack */
+@@ -58,2 +67,2 @@ int S_Cod1LoadedReset(const SLDScene *input) {
+-    SLDScene scene;
+-    if(!input)return 0;scene=*input;
++    SLDScene scene;uint64_t operation;void*lock=crit;
++    if(!input || sldBusy || sldRevision==UINT64_MAX)return 0;scene=*input;
+@@ -65 +74,3 @@ int S_Cod1LoadedReset(const SLDScene *input) {
+-    S_Cod1LoadedClear(1);sldScene=scene;return 1;
++    operation=sldRevision+1;S_Cod1LoadedClear(1);
++    if(sldRevision!=operation || crit!=lock || !crit || !snd.s_soundStarted || cls.state!=CA_ACTIVE || scene.server!=CL_Cod1AmbientServerId() || scene.epoch!=SCV_EffectsEpoch() || !CL_Cod1AmbientAuthorityReady())return 0;
++    sldScene=scene;return 1;
+@@ -67,0 +79 @@ int S_Cod1LoadedUsesSfx(const sfx_t *sfx) {
++    if(sldPendingPin.active && (!sfx || sldPendingPin.sfx==sfx))return 1;
+@@ -84 +96 @@ int S_Cod1LoadedLoop(const SLDLoop *input) {
+-    SLDLoop r;SLDLane next,*old=NULL;int i,slot=-1;unsigned g,p;
++    SLDLoop r;SLDLane next,*old=NULL;int i,slot=-1,ok=0;unsigned g,p;uint64_t operation;
+@@ -86 +98 @@ int S_Cod1LoadedLoop(const SLDLoop *input) {
+-    if(!input)return 0;r=*input;
++    if(!input || sldBusy || sldRevision==UINT64_MAX)return 0;r=*input;
+@@ -111,3 +123,2 @@ int S_Cod1LoadedLoop(const SLDLoop *input) {
+-        old->request=r;old->channel.master_vol=(int)(127*(float)((double)r.range.volume_min*(double).8f)+.5f);
+-        old->last_clock=s_paintedtime;sldSequence[r.key.entity]=r.sequence;
+-        sldHistory[r.key.entity].key=r.key;sldHistory[r.key.entity].stopped=0;return 1;
++        next=*old;next.request=r;next.channel.master_vol=(int)(127*(float)((double)r.range.volume_min*(double).8f)+.5f);
++        next.last_clock=s_paintedtime;goto publish;
+@@ -119,2 +130,2 @@ int S_Cod1LoadedLoop(const SLDLoop *input) {
+-    /* No callback or allocation from here through publication. Preserve the
+-     * existing engine CRT draw stream; draws occur only on a fresh lane. */
++    if(sldPlaybackSerial==UINT64_MAX)return 0;
++    /* Native fresh prefix stays consumed even if a later backend fails. */
+@@ -126,2 +137,12 @@ int S_Cod1LoadedLoop(const SLDLoop *input) {
+-    sldLanes[slot]=next;sldSequence[r.key.entity]=r.sequence;
+-    sldHistory[r.key.entity].key=r.key;sldHistory[r.key.entity].stopped=0;return 1;
++    next.playback=++sldPlaybackSerial;
++publish:
++    sldBusy=1;operation=sldRevision;sldPendingPin=next;sldPendingPin.active=1;sldPendingSlot=slot;
++    if(SLD_ApplyAL(slot,&next,s_paintedtime,operation) && sldRevision==operation && SLD_Current() && SLD_ResourceCurrent(&next)){
++        sldLanes[slot]=next;sldSequence[r.key.entity]=r.sequence;sldHistory[r.key.entity].key=r.key;sldHistory[r.key.entity].stopped=0;ok=1;
++    }
++    memset(&sldPendingPin,0,sizeof(sldPendingPin));sldPendingSlot=-1;
++    if(!ok && sldRevision==operation){
++        if(!SLD_Current())S_Cod1LoadedClear(1);
++        else if(sldLanes[slot].active && !SLD_ResourceCurrent(sldLanes+slot))SLD_Drop(slot);
++    }
++    sldBusy=0;return ok;
+@@ -130 +151 @@ int S_Cod1LoadedStop(const SLDScene *scene,const SLDKey *key,uint64_t sequence)
+-    int i;if(!scene || !key || !SLD_SceneCurrent() || scene->incarnation!=sldScene.incarnation ||
++    int i;if(sldBusy || !scene || !key || !SLD_SceneCurrent() || scene->incarnation!=sldScene.incarnation ||
+@@ -134 +155 @@ int S_Cod1LoadedStop(const SLDScene *scene,const SLDKey *key,uint64_t sequence)
+-       SLD_KeyEqual(&sldLanes[i].request.key,key)){sldHistory[key->entity].stopped=1;memset(sldLanes+i,0,sizeof(sldLanes[i]));return 1;}
++       SLD_KeyEqual(&sldLanes[i].request.key,key)){int ok;sldBusy=1;sldHistory[key->entity].stopped=1;ok=SLD_Drop(i) && SLD_SceneCurrent();sldBusy=0;return ok;}
+@@ -138 +159 @@ int S_Cod1LoadedEndFrame(const SLDScene *scene,uint64_t frame) {
+-    int i;if(!scene || !SLD_SceneCurrent() || scene->incarnation!=sldScene.incarnation || scene->epoch!=sldScene.epoch ||
++    int i;if(sldBusy || !scene || !SLD_SceneCurrent() || scene->incarnation!=sldScene.incarnation || scene->epoch!=sldScene.epoch ||
+@@ -141,2 +162,3 @@ int S_Cod1LoadedEndFrame(const SLDScene *scene,uint64_t frame) {
+-    for(i=0;i<MAX_CHANNELS;i++)if(sldLanes[i].active && sldLanes[i].request.frame!=frame)memset(sldLanes+i,0,sizeof(sldLanes[i]));
+-    sldEndedFrame=frame;return 1;
++    sldBusy=1;for(i=0;i<MAX_CHANNELS;i++)if(sldLanes[i].active && sldLanes[i].request.frame!=frame){if(!SLD_Drop(i)){sldBusy=0;return 0;}}
++    if(!SLD_SceneCurrent()){sldBusy=0;return 0;}
++    sldEndedFrame=frame;sldBusy=0;return 1;
+@@ -151 +173 @@ void S_Cod1LoadedMix(int clock,int count) {
+-    int i;if(count<=0 || !sldScene.incarnation)return;
++    int i;if(sldBusy || count<=0 || !sldScene.incarnation)return;
+@@ -153,2 +175,2 @@ void S_Cod1LoadedMix(int clock,int count) {
+-    for(i=0;i<MAX_CHANNELS;i++){
+-        SLDLane *lane=sldLanes+i;channel_t *ch=&lane->channel;SLDLoop *r=&lane->request;
++    sldBusy=1;for(i=0;i<MAX_CHANNELS;i++){
++        SLDLane *lane=sldLanes+i;channel_t *ch=&lane->channel;
+@@ -157,8 +179 @@ void S_Cod1LoadedMix(int clock,int count) {
+-            memset(lane,0,sizeof(*lane));continue;
+-        }
+-        if(r->spatial)S_Cod1SpatializeSlave(r->origin,ch->master_vol,&ch->leftvol,&ch->rightvol,
+-            r->dist_min,r->dist_max,r->mix_mode==2?r->slave_cap:-1);
+-        else{
+-            int volume=ch->master_vol;
+-            if(r->mix_mode==2 && S_Cod1AliasMasterActive() && r->slave_cap<(float)volume/127)volume=(int)(127*r->slave_cap);
+-            ch->leftvol=ch->rightvol=volume;
++            if(!SLD_Drop(i))break;continue;
+@@ -165,0 +181 @@ void S_Cod1LoadedMix(int clock,int count) {
++        SLD_Channel(lane,ch);
+@@ -167,0 +184 @@ void S_Cod1LoadedMix(int clock,int count) {
++    sldBusy=0;
+diff --git a/tools/tests/cod1_al_loaded_test.cpp b/tools/tests/cod1_al_loaded_test.cpp
+index a6f0650..8681347 100644
+--- a/tools/tests/cod1_al_loaded_test.cpp
++++ b/tools/tests/cod1_al_loaded_test.cpp
+@@ -91,0 +92,2 @@ int main() {
++    getDouble=reinterpret_cast<LPALGETSOURCEDSOFT>(qalGetProcAddress("alGetSourcedSOFT"));assert(getDouble);
++    ALab_Skip(8);getDouble(loadedVoices[0].voice.source,AL_SAMPLE_OFFSET,&cursor);assert(cursor==8);
+diff --git a/tools/tests/cod1_loaded_bridge_backend.cpp b/tools/tests/cod1_loaded_bridge_backend.cpp
+new file mode 100644
+index 0000000..439c5df
+--- /dev/null
++++ b/tools/tests/cod1_loaded_bridge_backend.cpp
+@@ -0,0 +1,28 @@
++#include "snd_al_lab.cpp"
++#include <cassert>
++extern "C" int Bridge_Run(void);
++extern "C" void Bridge_Reentry(int);
++static EaxFn bridgeRealEax;
++static decltype(qalSourcePlay) bridgeRealPlay;
++static decltype(qalGenBuffers) bridgeRealBuffers;
++static decltype(qalSourceStop) bridgeRealStop;
++static int bridgeFault;
++static ALenum AL_APIENTRY bridgeEax(const GUID*g,ALuint p,ALuint s,ALvoid*v,ALuint n){
++ if(bridgeFault==1||bridgeFault==3){int f=bridgeFault;bridgeFault=0;Bridge_Reentry(f);return AL_NO_ERROR;}
++ if(bridgeFault==5){bridgeFault=0;faulted=true;return AL_NO_ERROR;}
++ return bridgeRealEax(g,p,s,v,n);
++}
++static void AL_APIENTRY bridgePlay(ALuint s) noexcept {bridgeRealPlay(s);if(bridgeFault==2){bridgeFault=0;Bridge_Reentry(2);}}
++static void AL_APIENTRY bridgeBuffers(ALsizei n,ALuint*p) noexcept {if(bridgeFault==4){bridgeFault=0;for(int i=0;i<n;i++)p[i]=0;return;}bridgeRealBuffers(n,p);}
++static void AL_APIENTRY bridgeStop(ALuint s) noexcept {bridgeRealStop(s);if(bridgeFault==6){bridgeFault=0;Bridge_Reentry(6);}}
++extern "C" void Bridge_Fault(int mode){
++ if(eaxSet!=bridgeEax)bridgeRealEax=eaxSet;if(qalSourcePlay!=bridgePlay)bridgeRealPlay=qalSourcePlay;if(qalGenBuffers!=bridgeBuffers)bridgeRealBuffers=qalGenBuffers;
++ if(qalSourceStop!=bridgeStop)bridgeRealStop=qalSourceStop;qalSourceStop=bridgeStop;
++ eaxSet=bridgeEax;qalSourcePlay=bridgePlay;qalGenBuffers=bridgeBuffers;bridgeFault=mode;
++ if(mode==3)loadedVoices[0].voice.props=false;
++}
++extern "C" unsigned Bridge_Source(int slot){return loadedVoices[slot].voice.source;}
++extern "C" double Bridge_Cursor(int slot){
++ double p=0;auto get=reinterpret_cast<LPALGETSOURCEDSOFT>(qalGetProcAddress("alGetSourcedSOFT"));get(loadedVoices[slot].voice.source,AL_SAMPLE_OFFSET,&p);return p;
++}
++int main(){return Bridge_Run();}
+diff --git a/tools/tests/cod1_loaded_bridge_test.c b/tools/tests/cod1_loaded_bridge_test.c
+new file mode 100644
+index 0000000..d12307a
+--- /dev/null
++++ b/tools/tests/cod1_loaded_bridge_test.c
+@@ -0,0 +1,87 @@
++#define COD1_LOADED_BRIDGE_TEST
++#include "cod1_loaded_owner_test.c"
++extern void Bridge_Fault(int mode);
++extern unsigned Bridge_Source(int slot);
++extern double Bridge_Cursor(int slot);
++static SLDLoop callbackRequest;
++static int callbackCount,callbackMode;
++channel_t s_channels[MAX_CHANNELS];
++streamingSound_t streamingSounds[MAX_STREAMING_SOUNDS];
++int s_rawend[MAX_STREAMING_SOUNDS];
++portable_samplepair_t s_rawsamples[MAX_STREAMING_SOUNDS][MAX_RAW_SAMPLES],s_rawVolume[MAX_STREAMING_SOUNDS];
++static int listener_number,alLabRawChannels[MAX_STREAMING_SOUNDS];
++static vec3_t listener_axis[3]={{1,0,0},{0,1,0},{0,0,1}};
++static cvar_t testEffects;static cvar_t *alLabEffects=&testEffects;
++static char alLabMap[MAX_QPATH],testMap[]="bridge";
++typedef struct {int unused;} BridgeVoice;
++static BridgeVoice scvTracks[MAX_STREAMING_SOUNDS];
++static int SCV_Reserved(int i){(void)i;return 0;}
++static int SCL_Reserved(int i){(void)i;return 0;}
++static const float *SCV_Origin(const BridgeVoice*v){(void)v;assert(0);return listener_origin;}
++char *Cvar_VariableString(const char *name){assert(!strcmp(name,"mapname"));return testMap;}
++int FS_ReadFile(const char *path,void **out){assert(!strcmp(path,"eagle/bridge.eal"));*out=NULL;return 0;}
++void FS_FreeFile(void *p){(void)p;assert(0);}
++void *Hunk_AllocateTempMemory(int bytes){(void)bytes;assert(0);return NULL;}
++void Hunk_FreeTempMemory(void *p){(void)p;assert(0);}
++#include "loaded_bridge_adapter.inc"
++void Bridge_Reentry(int mode){
++    int before=draws;++callbackCount;callbackMode=mode;
++    if(mode==6){assert(sldBusy);++epoch;return;}
++    assert(sldBusy && sldPendingPin.active && S_Cod1LoadedUsesSfx(sldPendingPin.sfx));
++    assert(!S_Cod1LoadedInvalidate(sldPendingPin.sfx));
++    assert(!S_Cod1LoadedLoop(&callbackRequest) && draws==before && !S_Cod1LoadedReset(&scene));
++    if(mode==1 || mode==2){S_Cod1LoadedClear(1);assert(S_Cod1LoadedUsesSfx(sldPendingPin.sfx));}
++    else if(mode==3)S_Cod1LoadedClear(0);
++}
++static void fresh(void){S_Cod1LoadedClear(1);ALab_Shutdown();base();assert(ALab_Init(22050,0,NULL)&&ALab_LoadedReady(22050));callbackCount=0;}
++static void render(int clock,int n){float forward[3]={1,0,0},up[3]={0,0,1};memset(paintbuffer,0,sizeof(paintbuffer));
++    S_Cod1LoadedMix(clock,n);ALab_Listener(listener_origin,forward,up,0);assert(S_Cod1LoadedALRender(clock));ALab_Render((int*)paintbuffer,n);s_paintedtime=clock+n;
++}
++int Bridge_Run(void){SLDLoop a,b;SLDLane saved;unsigned source;uint64_t cookie;int before,i;
++    /* Entire production S_AL_RenderBlock, including EAL clear AFTER intake
++     * and actual per-block software fallback/AL clock advancement. */
++    fresh();alLabMap[0]=0;a=request(12,1);a.range.pitch_min=a.range.pitch_max=1;assert(S_Cod1LoadedLoop(&a)==1);cookie=sldLanes[0].playback;
++    memset(paintbuffer,0,sizeof(paintbuffer));S_Cod1LoadedMix(100,16);S_AL_RenderBlock(paintbuffer,16);s_paintedtime=116;
++    assert(sldLanes[0].playback==cookie&&draws==2&&fabs(Bridge_Cursor(0)-1)<.001);++groups;
++    {portable_samplepair_t control[16];ALab_Clear(1,1);Bridge_Fault(4);memset(paintbuffer,0,sizeof(paintbuffer));S_Cod1LoadedMix(116,16);memcpy(control,paintbuffer,sizeof(control));
++     S_AL_RenderBlock(paintbuffer,16);s_paintedtime=132;assert(!memcmp(control,paintbuffer,sizeof(control))&&ALab_Active()&&lanes()==1&&draws==2);}
++    memset(paintbuffer,0,sizeof(paintbuffer));S_Cod1LoadedMix(132,8);S_AL_RenderBlock(paintbuffer,8);s_paintedtime=140;
++    assert(draws==2&&fabs(Bridge_Cursor(0))<.001);++groups;
++    fresh();a=request(12,1);a.range.pitch_min=a.range.pitch_max=1;assert(S_Cod1LoadedLoop(&a)==1 && draws==2);
++    cookie=sldLanes[0].playback;source=Bridge_Source(0);assert(source&&ALab_LoadedPlaying(0,cookie,a.key.resource));++groups;
++    render(100,32);assert(fabs(Bridge_Cursor(0)-2)<.001);for(i=0;i<64;i++)if(((int*)paintbuffer)[i])break;assert(i<64);++groups;
++    a.frame=2;a.origin[0]=23;assert(S_Cod1LoadedLoop(&a)==1 && draws==2 && sldLanes[0].playback==cookie && Bridge_Source(0)==source && fabs(Bridge_Cursor(0)-2)<.001);++groups;
++    /* This is the real EAL/map clear boundary, after logical intake. */
++    ALab_Clear(1,1);assert(!ALab_LoadedPlaying(0,cookie,a.key.resource));render(132,8);
++    assert(sldLanes[0].playback==cookie&&draws==2&&fabs(Bridge_Cursor(0))<.001);++groups;
++    saved=sldLanes[0];b=a;b.sequence++;b.key.alias_generation++;b.key.handle=2;b.key.resource=S_Cod1LoadedResource(2);
++    callbackRequest=b;before=draws;Bridge_Fault(4);assert(!S_Cod1LoadedLoop(&b));
++    assert(draws==before+2 && !memcmp(&saved,sldLanes,sizeof(saved)) && !sldPendingPin.active && ALab_LoadedPlaying(0,cookie,a.key.resource));++groups;
++    /* Clear while a C++ LOCAL prepare exists. Backend may return a pending
++     * handle, but C operation revocation must still abort it before publish. */
++    Bridge_Fault(1);assert(!S_Cod1LoadedLoop(&b)&&callbackCount==1&&callbackMode==1&&!lanes()&&!sldPendingPin.active&&!S_Cod1LoadedUsesSfx(NULL));++groups;
++    fresh();a=request(12,1);callbackRequest=a;Bridge_Fault(2);
++    assert(!S_Cod1LoadedLoop(&a)&&callbackCount==1&&!lanes()&&!sldPendingPin.active&&!S_Cod1LoadedUsesSfx(NULL));++groups;
++    fresh();a=request(12,1);assert(S_Cod1LoadedLoop(&a)==1);saved=sldLanes[0];b=a;b.frame=2;
++    callbackRequest=b;Bridge_Fault(3);assert(!S_Cod1LoadedLoop(&b)&&callbackCount==1&&!lanes()&&!sldPendingPin.active);++groups;
++    /* A failed physical restore keeps base PCM available; no RNG is drawn. */
++    fresh();a=request(12,1);a.range.pitch_min=a.range.pitch_max=1;assert(S_Cod1LoadedLoop(&a)==1);ALab_Clear(1,1);Bridge_Fault(4);
++    memset(paintbuffer,0,sizeof(paintbuffer));S_Cod1LoadedMix(100,16);before=draws;
++    assert(!S_Cod1LoadedALRender(100)&&draws==before&&lanes()==1&&paintbuffer[0].left!=0);
++    ALab_Skip(16);s_paintedtime=116;memset(paintbuffer,0,sizeof(paintbuffer));S_Cod1LoadedMix(116,16);
++    assert(S_Cod1LoadedALRender(116)&&draws==before&&fabs(Bridge_Cursor(0)-1)<.001);ALab_Render((int*)paintbuffer,16);s_paintedtime=132;++groups;
++    cookie=sldLanes[0].playback;a.frame=2;assert(S_Cod1LoadedLoop(&a)==1);assert(S_Cod1LoadedStop(&scene,&a.key,a.sequence)&&!ALab_LoadedPlaying(0,cookie,a.key.resource));++groups;
++    fresh();a=request(12,1);assert(S_Cod1LoadedLoop(&a)==1);cookie=sldLanes[0].playback;
++    b=a;b.sequence++;b.key.generation++;assert(S_Cod1LoadedLoop(&b)==1&&sldLanes[0].playback!=cookie);
++    assert(!S_Cod1LoadedStop(&scene,&a.key,a.sequence)&&ALab_LoadedPlaying(0,sldLanes[0].playback,b.key.resource));++groups;
++    assert(S_Cod1LoadedEndFrame(&scene,1)&&S_Cod1LoadedEndFrame(&scene,2)&&!lanes());++groups;
++    fresh();a=request(12,1);assert(S_Cod1LoadedLoop(&a)==1);Bridge_Fault(6);
++    assert(!S_Cod1LoadedStop(&scene,&a.key,a.sequence)&&callbackCount==1&&!lanes());++groups;
++    fresh();a=request(12,1);assert(S_Cod1LoadedLoop(&a)==1);Bridge_Fault(6);
++    assert(!S_Cod1LoadedEndFrame(&scene,2)&&callbackCount==1&&!lanes()&&!sldEndedFrame);++groups;
++    fresh();a=request(12,1);assert(S_Cod1LoadedLoop(&a)==1);Bridge_Fault(5);
++    b=a;b.sequence++;b.key.alias_generation++;callbackRequest=b;assert(!S_Cod1LoadedLoop(&b)&&lanes()==1&&!ALab_Active());
++    memset(paintbuffer,0,sizeof(paintbuffer));S_Cod1LoadedMix(100,16);assert(paintbuffer[0].left!=0&&lanes()==1);++groups;
++    S_Cod1LoadedClear(1);ALab_Shutdown();assert(!sldPendingPin.active&&!S_Cod1LoadedUsesSfx(NULL));
++    printf("PASS %d actual C owner/OpenAL bridge groups; retained PCM/phase/pins/foreign revocation\n",groups);return 0;
++}
+diff --git a/tools/tests/cod1_loaded_owner_test.c b/tools/tests/cod1_loaded_owner_test.c
+index 403d8fd..3bc1b47 100644
+--- a/tools/tests/cod1_loaded_owner_test.c
++++ b/tools/tests/cod1_loaded_owner_test.c
+@@ -21,0 +22,3 @@ static sndBuffer pcm[3];
++static cvar_t testVolume,testMute;
++cvar_t *s_volume=&testVolume,*s_mute=&testMute;
++#ifndef COD1_LOADED_BRIDGE_TEST
+@@ -22,0 +26,8 @@ static int ALab_Active(void){return alActive;}
++int ALab_LoadedReady(int rate){(void)rate;return 0;}
++int ALab_LoadedPlaying(int s,unsigned long long c,unsigned long long r){(void)s;(void)c;(void)r;return 0;}
++int ALab_LoadedPrepare(int s,unsigned long long c,unsigned long long r,const short*p,int n,int hz,const float*x,int a,int b,float g,float v,double o){(void)s;(void)c;(void)r;(void)p;(void)n;(void)hz;(void)x;(void)a;(void)b;(void)g;(void)v;(void)o;return 0;}
++int ALab_LoadedCommit(int s,unsigned long long c){(void)s;(void)c;return 0;}
++int ALab_LoadedUpdate(int s,unsigned long long c,unsigned long long r,const float*p,int a,int b,float g,float v){(void)s;(void)c;(void)r;(void)p;(void)a;(void)b;(void)g;(void)v;return 0;}
++void ALab_LoadedAbort(unsigned long long c){(void)c;}
++int ALab_LoadedRelease(int s,unsigned long long c){(void)s;(void)c;return 0;}
++#endif
+@@ -57,0 +69 @@ static void base(void){
++    testVolume.value=1;testMute.integer=0;snd.volCurrent=1;
+@@ -68,0 +81 @@ static int lanes(void){int i,n=0;for(i=0;i<MAX_CHANNELS;i++)n+=!!sldLanes[i].act
++#ifndef COD1_LOADED_BRIDGE_TEST
+@@ -114,0 +128 @@ int main(void){
++#endif
+diff --git a/tools/tests/run_cod1_loaded_bridge_test.py b/tools/tests/run_cod1_loaded_bridge_test.py
+new file mode 100644
+index 0000000..644334c
+--- /dev/null
++++ b/tools/tests/run_cod1_loaded_bridge_test.py
+@@ -0,0 +1,27 @@
++"""Actual C loaded owner linked to the full actual C++ OpenAL/EAL backend."""
++import argparse,json,hashlib,shutil
++from pathlib import Path
++import run_gsc_float32_randomfloat_test as w
++from run_cod1_loaded_owner_test import prepare_fragments
++ROOT=Path(__file__).resolve().parents[2]
++def main():
++    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--build-dir',type=Path,required=True);p.add_argument('--openal',type=Path,required=True);p.add_argument('--asan',action='store_true');a=p.parse_args()
++    d=a.build_dir.resolve();d.mkdir(parents=True,exist_ok=False);cc=Path(shutil.which('cl.exe'));prepare_fragments(d);shutil.copyfile(a.openal,d/'soft_oal.dll')
++    from run_cod1_loaded_loop_test import fragment
++    adapter=ROOT/'src/client/snd_al_lab.inc';text=adapter.read_text();start=text.index('static short *S_AL_PCM(');end=text.index('void S_AL_RenderBlock(',start)
++    (d/'loaded_bridge_adapter.inc').write_text(text[start:end]+fragment(adapter,'S_AL_RenderBlock'))
++    if a.asan:shutil.copyfile(cc.parent/'clang_rt.asan_dynamic-i386.dll',d/'clang_rt.asan_dynamic-i386.dll')
++    cs=['tools/tests/cod1_loaded_bridge_test.c','src/game/q_math.c','src/game/q_shared.c'];cpp=['tools/tests/cod1_loaded_bridge_backend.cpp','src/client/al_eal/Chunk.cpp','src/client/al_eal/EalMan.cpp']
++    extra=['src/client/snd_cod1_loaded_owner.h','src/client/snd_cod1_loaded_owner.inc','src/client/snd_cod1_loaded_al.inc','src/client/snd_dma.c','src/client/snd_mix.c','src/client/snd_al_lab.inc','src/client/snd_al_lab.cpp','src/client/snd_al_loaded.inc','src/client/snd_al_lab.h','src/client/snd_cod1_loaded_loop.inc','tools/tests/cod1_loaded_owner_test.c']
++    flags=['/nologo','/W4','/O2','/MT','/fp:precise','/DWIN32','/D_CRT_SECURE_NO_WARNINGS','/I'+str(ROOT/'src/client'),'/I'+str(ROOT/'tools/tests'),'/I'+str(d)]
++    if a.asan:flags+=['/fsanitize=address','/Zi']
++    exe=d/'loaded-bridge.exe';objects=[str(d/(Path(x).stem+'.obj'))for x in cs+cpp]
++    cmds=[('compile-c',[str(cc),*flags,'/c','/TC',*[str(ROOT/x)for x in cs],'/Fo:'+str(d)+'\\']),('compile-cpp',[str(cc),*flags,'/c','/TP','/EHsc','/std:c++17','/DEAXMANVERSION=3',*[str(ROOT/x)for x in cpp],'/Fo:'+str(d)+'\\']),('link',[str(cc),'/nologo','/MT',*(['/fsanitize=address','/Zi']if a.asan else[]),*objects,'/Fe:'+str(exe),'/link','user32.lib','ole32.lib','uuid.lib',*(['/DEBUG']if a.asan else[])]),('run',[str(exe)])]
++    r={'status':'running','asan':a.asan,'openal':{'bytes':a.openal.stat().st_size,'sha256':hashlib.sha256(a.openal.read_bytes()).hexdigest()},'inputs':[{'path':x,'sha256':hashlib.sha256((ROOT/x).read_bytes()).hexdigest()}for x in cs+cpp+extra],'steps':[]}
++    try:
++        for label,cmd in cmds:
++            step=w.measure(cmd,d,label,w.windows_api(),120);r['steps'].append(step)
++            if step['exit_code']or step['timed_out']or not step['owned_child_reaped']:raise RuntimeError(label+' failed '+str(d))
++        r['status']='passed';r['result']=(d/'run.stdout.log').read_text().strip();print(r['result'])
++    finally:(d/'receipt.json').write_text(json.dumps(r,indent=2)+'\n')
++if __name__=='__main__':main()
+diff --git a/tools/tests/run_cod1_loaded_owner_test.py b/tools/tests/run_cod1_loaded_owner_test.py
+index 71084d2..71f83ec 100644
+--- a/tools/tests/run_cod1_loaded_owner_test.py
++++ b/tools/tests/run_cod1_loaded_owner_test.py
+@@ -12,3 +12,2 @@ def body(path,name,result):
+-def main():
+-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--build-dir',type=Path,required=True);p.add_argument('--asan',action='store_true');a=p.parse_args()
+-    d=a.build_dir.resolve();d.mkdir(parents=True,exist_ok=False);cc=Path(shutil.which('cl.exe'));dma=ROOT/'src/client/snd_dma.c';mix=ROOT/'src/client/snd_mix.c'
++def prepare_fragments(d):
++    dma=ROOT/'src/client/snd_dma.c';mix=ROOT/'src/client/snd_mix.c'
+@@ -18,0 +18,3 @@ def main():
++def main():
++    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--build-dir',type=Path,required=True);p.add_argument('--asan',action='store_true');a=p.parse_args()
++    d=a.build_dir.resolve();d.mkdir(parents=True,exist_ok=False);cc=Path(shutil.which('cl.exe'));prepare_fragments(d)
+@@ -20 +22 @@ def main():
+-    inputs=[ROOT/x for x in ['src/client/snd_dma.c','src/client/snd_mix.c','src/client/snd_cod1_loaded_owner.inc','src/client/snd_cod1_loaded_owner.h','src/client/snd_cod1_loaded_loop.inc','src/client/snd_cod1_alias.h','src/client/snd_cod1_loop_sound.inc','src/client/snd_cod1_voice.inc','src/game/bg_cod1_loop_parameters.h','src/game/q_math.c','src/game/q_shared.c','tools/tests/cod1_loaded_owner_test.c']]
++    inputs=[ROOT/x for x in ['src/client/snd_dma.c','src/client/snd_mix.c','src/client/snd_cod1_loaded_al.inc','src/client/snd_cod1_loaded_owner.inc','src/client/snd_cod1_loaded_owner.h','src/client/snd_cod1_loaded_loop.inc','src/client/snd_cod1_alias.h','src/client/snd_cod1_loop_sound.inc','src/client/snd_cod1_voice.inc','src/game/bg_cod1_loop_parameters.h','src/game/q_math.c','src/game/q_shared.c','tools/tests/cod1_loaded_owner_test.c']]

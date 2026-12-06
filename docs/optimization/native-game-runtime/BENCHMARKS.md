@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0131 /0129:** functional C-owner/OpenAL composition, no A/B/speed claim.17bridge+30owner+22backend groups/config plain/ASan; whole production adapter and real loopback PCM/phase/fallback clock executed.4module build and final owner TU PASS; resource pin/key copy/loop output costs remain unprofiled before activation. Process receipts not full SV/aggregate compiler usage, no hardware/software FPS extrapolation. [Hashes/config/limits](evidence/iteration-0129/validation-summary.json).
+
 **E0130 /0128:** functional actual OpenAL loaded backend, no A/B/speed claim.22groups/config plain/ASan use real loopback PCM/fractional cursor and native DLL; no audio device/software FPS metric. Final1TU ENGINE and4module build PASS; receipts are component/supervisor CPU/RSS, not full SV/aggregate compiler cost. No campaign performance extrapolation. [Build/DLL/source hashes/limits](evidence/iteration-0128/validation-summary.json).
 
 **E0129 /0127:** functional persistent loaded-loop ownership/numeric mixing, no A/B or speed claim.30groups/config plain/ASan and final changed ENGINE compile/link PASS; unchanged E0128 kernel reused. Bank/history/cache-pin/combined master predicate costs unprofiled before activation. Process receipts are component/supervisor CPU/RSS, not full SV/aggregate compiler cost. [Build hashes/config/limits](evidence/iteration-0127/validation-summary.json).
