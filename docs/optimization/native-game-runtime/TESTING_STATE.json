@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 136,
+  "last_completed_development_iteration": 137,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 72,
+    "completed_iterations_since_anchor": 73,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0138 named general-clock prephase components/GAME accepted; actual user3800 call pending. VPS E0071 input unchanged, no full attempt/pass/reset.",
+      "reason": "E0139 source metadata review patch/component/ENGINE accepted; no activation/game run. E0138 user3800 pending, VPS E0071 unchanged; no full attempt/pass/reset.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 136
+      "last_checked_iteration": 137
     }
   },
   "last_full_training_attempt": {
@@ -452,38 +452,46 @@
       }
     ],
     "last_research_result": {
-      "id": "E0138-owned-named-phase-command",
-      "iteration": 136,
-      "source_parent": "f11ab3b412780eb02beab83c164f418c23a9819e",
+      "id": "E0139-real-PCM-source-provenance",
+      "iteration": 137,
+      "source_parent": "0fcde4ebcbe6d38c85cd4d436b39230c93e039e8",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "COMPONENT_ACCEPTED_PENDING_ACTUAL_USER_CALL",
-      "production_changed": true,
-      "GAME_sha256": "c6fdb9c13f62c4fe8698455698d962597b9c495d8296e04ae7f9a8498bfeb4eb",
-      "named_cases_per_mode": 38,
-      "untagged_cases_per_mode": 43,
-      "regression_cases_per_mode": 201,
-      "GAME_compile": "PASS",
+      "review_candidate_src_tree": "e1bc82dab902bbe8dbcc240b376545ae8fbf1f97",
+      "status": "COMPONENT_ACCEPTED_REVIEW_ONLY_HOLD",
+      "production_changed": false,
+      "review_patch_changed": true,
+      "source_cases_per_mode": 21,
+      "registry_groups_per_mode": 26,
+      "inherited_owner_groups_per_mode": 34,
+      "bridge_groups_per_mode": 36,
+      "first_full_build_seconds": 169.871,
+      "final_ENGINE_sha256": "34b3948fc6e4eca62e33ae5c03c18defa44439668b9813fe5b89a846715c6f94",
+      "final_ENGINE_TUs": 62,
       "actual_game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0136/README.md"
+      "evidence": "evidence/iteration-0137/README.md"
     },
     "last_component_result": {
-      "id": "E0138-owned-named-phase-command",
-      "iteration": 136,
-      "source_parent": "f11ab3b412780eb02beab83c164f418c23a9819e",
+      "id": "E0139-real-PCM-source-provenance",
+      "iteration": 137,
+      "source_parent": "0fcde4ebcbe6d38c85cd4d436b39230c93e039e8",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "COMPONENT_ACCEPTED_PENDING_ACTUAL_USER_CALL",
-      "production_changed": true,
-      "GAME_sha256": "c6fdb9c13f62c4fe8698455698d962597b9c495d8296e04ae7f9a8498bfeb4eb",
-      "named_cases_per_mode": 38,
-      "untagged_cases_per_mode": 43,
-      "regression_cases_per_mode": 201,
-      "GAME_compile": "PASS",
+      "review_candidate_src_tree": "e1bc82dab902bbe8dbcc240b376545ae8fbf1f97",
+      "status": "COMPONENT_ACCEPTED_REVIEW_ONLY_HOLD",
+      "production_changed": false,
+      "review_patch_changed": true,
+      "source_cases_per_mode": 21,
+      "registry_groups_per_mode": 26,
+      "inherited_owner_groups_per_mode": 34,
+      "bridge_groups_per_mode": 36,
+      "first_full_build_seconds": 169.871,
+      "final_ENGINE_sha256": "34b3948fc6e4eca62e33ae5c03c18defa44439668b9813fe5b89a846715c6f94",
+      "final_ENGINE_TUs": 62,
       "actual_game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0136/README.md"
+      "evidence": "evidence/iteration-0137/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -529,22 +537,25 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0138-owned-named-phase-command",
-      "iteration": 136,
-      "source_parent": "f11ab3b412780eb02beab83c164f418c23a9819e",
+      "id": "E0139-real-PCM-source-provenance",
+      "iteration": 137,
+      "source_parent": "0fcde4ebcbe6d38c85cd4d436b39230c93e039e8",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "COMPONENT_ACCEPTED_PENDING_ACTUAL_USER_CALL",
-      "production_changed": true,
-      "GAME_sha256": "c6fdb9c13f62c4fe8698455698d962597b9c495d8296e04ae7f9a8498bfeb4eb",
-      "named_cases_per_mode": 38,
-      "untagged_cases_per_mode": 43,
-      "regression_cases_per_mode": 201,
-      "GAME_compile": "PASS",
+      "review_candidate_src_tree": "e1bc82dab902bbe8dbcc240b376545ae8fbf1f97",
+      "status": "COMPONENT_ACCEPTED_REVIEW_ONLY_HOLD",
+      "production_changed": false,
+      "review_patch_changed": true,
+      "source_cases_per_mode": 21,
+      "registry_groups_per_mode": 26,
+      "inherited_owner_groups_per_mode": 34,
+      "bridge_groups_per_mode": 36,
+      "first_full_build_seconds": 169.871,
+      "final_ENGINE_sha256": "34b3948fc6e4eca62e33ae5c03c18defa44439668b9813fe5b89a846715c6f94",
+      "final_ENGINE_TUs": 62,
       "actual_game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0136/README.md",
-      "code_commit": "905ad91b4bd6cd9f4f700003f77850501cd19a07"
+      "evidence": "evidence/iteration-0137/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -934,7 +945,8 @@
       "E0135 review-only real GAME publisher/ENGINE namespace, exact7file incremental patch on own sound+33server composition",
       "E0134 canonical original channel metadata in actual strict resource parser/ENGINE consumer",
       "E0133 finite/loop C owner, real PCM/OpenAL/native pools",
-      "Accepted33file independent-map journal/SoundIndex bank and E0127 CG alias loop/event contract"
+      "Accepted33file independent-map journal/SoundIndex bank and E0127 CG alias loop/event contract",
+      "E0139 actual raw source facts bound to loader cookie and native alias cache,8file incremental patch with E0138 server fix retained"
     ],
     "acceptance": [
       "Own sound branch/server33file proposal separate and unchanged; common transport only separately reviewable paired patch, no SteamDeck/merge/rebase/client clock or renderer work",
@@ -943,12 +955,14 @@
       "Use registered variant.native_channel, not RTCW or six-value wire enum. Derive native scheduling stamp from genuine sound clock/length/rate/pitch; private copied end_stamp is not authority, qualify only missing targeted clock/duration provenance if needed",
       "Preserve render versus event origin, finite concurrent auto channels/separate event floor, native pool/rank/fresh2draw-before-refused-allocation/refresh0draw, partial delivery/map/unload/delete/reuse/EOF and caps/SCV masters",
       "OriginalAC plays cooldown alias, NOT Stop; no forced auto/stream substitution/per-tick server parse-RNG/native→RTCW bytes/no-op or invented sounddone",
-      "Fix2CGAME declaration warnings at actual consumer/header integration; actual paired source/VM/owner/resource components/ASan and changed module ABI builds sufficient",
+      "E0136 closed both CGAME declaration warnings; preserve exact declarations/shared helper; actual paired source/VM/owner/resource components/ASan and changed module ABI builds sufficient",
       "Keep parser/provider HOLD/selectorOFF until whole dependency ready; no repeated channel/loop/kernel/global/P0 audit, then full audio/model/FS/CM bootstrap/profile"
     ],
-    "evidence": "evidence/iteration-0134/README.md",
+    "evidence": "evidence/iteration-0137/README.md",
     "not_external_blocker": true,
-    "review_candidate_src_tree": "3e524a647da3ffe4f4772eef713de99ff3915dc7",
-    "completed_part": "B3B2A namespace and B3B2B1 resource registration accepted bounded; not playback/native scene/clock or server lifecycle activation"
+    "review_candidate_src_tree": "e1bc82dab902bbe8dbcc240b376545ae8fbf1f97",
+    "completed_part": "B3B2A namespace, B3B2B1 registration, C1 bounded original clock/3D/WAV-info, C2A actual raw source metadata/cookie cache accepted. Not native clock/pause/multiplier/2D deadline/entity playback/lifecycle.",
+    "review_candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
+    "next_concrete_step": "C2B: qualify only missing original clock pause/resume/global8d443c multiplier/2D duration boundary, implement genuine native clock/fresh scheduling stamp from actual source metadata; then real entity consumer/native scene. Do not redo closed registration/kernel/source metadata."
   }
 }

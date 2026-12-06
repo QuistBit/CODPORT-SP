@@ -1,0 +1,125 @@
+diff --git a/src/client/snd_cod1_loaded_owner.h b/src/client/snd_cod1_loaded_owner.h
+index 133bff1..4b1a6df 100644
+--- a/src/client/snd_cod1_loaded_owner.h
++++ b/src/client/snd_cod1_loaded_owner.h
+@@ -2,0 +3 @@
++#include "snd_cod1_source_pcm.h"
+@@ -31,0 +33 @@ uint64_t S_Cod1LoadedResource(int handle);
++int S_Cod1LoadedSource(int handle,uint64_t resource,C1PCMSource *out);
+diff --git a/src/client/snd_cod1_loaded_owner.inc b/src/client/snd_cod1_loaded_owner.inc
+index d48bc1b..23dabf4 100644
+--- a/src/client/snd_cod1_loaded_owner.inc
++++ b/src/client/snd_cod1_loaded_owner.inc
+@@ -16,0 +17 @@ static int sldResourceRates[MAX_SFX];
++static C1PCMSource sldSourceInfo[MAX_SFX];
+@@ -90 +91 @@ void S_Cod1LoadedCacheReset(void) {
+-    S_Cod1NativeAliasClear();S_Cod1LoadedClear(1);memset(sldResources,0,sizeof(sldResources));memset(sldResourceRates,0,sizeof(sldResourceRates));
++    S_Cod1NativeAliasClear();S_Cod1LoadedClear(1);memset(sldResources,0,sizeof(sldResources));memset(sldResourceRates,0,sizeof(sldResourceRates));memset(sldSourceInfo,0,sizeof(sldSourceInfo));
+@@ -97 +98,3 @@ void S_Cod1LoadedLoaded(const sfx_t *sfx) {
+-        sldResources[i]=++sldSerial;sldResourceRates[i]=dma.speed;break;
++        sldResources[i]=++sldSerial;sldResourceRates[i]=dma.speed;
++        memset(sldSourceInfo+i,0,sizeof(sldSourceInfo[i]));
++        if(C1PCM_Valid(&sfx->cod1Source))sldSourceInfo[i]=sfx->cod1Source;break;
+@@ -99,0 +103,9 @@ void S_Cod1LoadedLoaded(const sfx_t *sfx) {
++/* No callback or implicit load. Metadata belongs to the exact live PCM cookie,
++ * independently of legacy ambient scene authority. Failed queries leave out. */
++int S_Cod1LoadedSource(int handle,uint64_t resource,C1PCMSource *out) {
++    C1PCMSource source;
++    if(!out || !resource || S_Cod1LoadedResource(handle)!=resource)return 0;
++    source=sldSourceInfo[handle];
++    if(!C1PCM_Valid(&source)||memcmp(&source,&s_knownSfx[handle].cod1Source,sizeof(source)))return 0;
++    *out=source;return 1;
++}
+@@ -119 +131 @@ int S_Cod1LoadedInvalidate(const sfx_t *sfx) {
+-    for(i=1;i<snd.s_numSfx && i<MAX_SFX;i++)if(sfx==&s_knownSfx[i]){sldResources[i]=0;sldResourceRates[i]=0;break;}
++    for(i=1;i<snd.s_numSfx && i<MAX_SFX;i++)if(sfx==&s_knownSfx[i]){sldResources[i]=0;sldResourceRates[i]=0;memset(sldSourceInfo+i,0,sizeof(sldSourceInfo[i]));break;}
+diff --git a/src/client/snd_cod1_native_alias.inc b/src/client/snd_cod1_native_alias.inc
+index 4b8e4cc..85590b3 100644
+--- a/src/client/snd_cod1_native_alias.inc
++++ b/src/client/snd_cod1_native_alias.inc
+@@ -4 +4 @@
+-typedef struct {SNAScope scope;Cod1SSPlan plan;unsigned loop;int handles[COD1_SS_VARIANTS];uint64_t resources[COD1_SS_VARIANTS];} SNARow;
++typedef struct {SNAScope scope;Cod1SSPlan plan;unsigned loop;int handles[COD1_SS_VARIANTS];uint64_t resources[COD1_SS_VARIANTS];C1PCMSource sources[COD1_SS_VARIANTS];} SNARow;
+@@ -13 +13 @@ static int SNA_Exists(void*u,const char*path){fileHandle_t f=0;int n;if(!SNA_Cur
+-static int SNA_Resources(const SNARow*r){unsigned i;for(i=0;i<r->plan.count;i++)if(!r->resources[i]||r->resources[i]!=S_Cod1LoadedResource(r->handles[i]))return 0;return 1;}
++static int SNA_Resources(const SNARow*r){unsigned i;C1PCMSource source;for(i=0;i<r->plan.count;i++)if(!S_Cod1LoadedSource(r->handles[i],r->resources[i],&source)||memcmp(&source,r->sources+i,sizeof(source)))return 0;return 1;}
+@@ -37 +37,2 @@ int S_Cod1NativeAliasRegister(const SNAScope*input,int(*current)(void*),void*con
+-  if(!SNA_Current(&l)||!(pending->resources[i]=S_Cod1LoadedResource(pending->handles[i])))goto done;
++  if(!SNA_Current(&l)||!(pending->resources[i]=S_Cod1LoadedResource(pending->handles[i]))||
++     !S_Cod1LoadedSource(pending->handles[i],pending->resources[i],pending->sources+i))goto done;
+diff --git a/src/client/snd_cod1_source_pcm.h b/src/client/snd_cod1_source_pcm.h
+new file mode 100644
+index 0000000..541ea79
+--- /dev/null
++++ b/src/client/snd_cod1_source_pcm.h
+@@ -0,0 +1,16 @@
++#ifndef SND_COD1_SOURCE_PCM_H
++#define SND_COD1_SOURCE_PCM_H
++#include <stdint.h>
++/* Authenticated loaded PCM source facts, before device-rate resampling.
++ * Samples count interleaved scalar samples, as original MSS WAV_info +18.
++ * This is not a duration, playback authority or a new format admission. */
++typedef struct {
++ uint32_t format, samples, rate, bits, channels, block_align, data_bytes;
++} C1PCMSource;
++static int C1PCM_Valid(const C1PCMSource*s){
++ uint32_t width;
++ if(!s||s->format!=1||!s->samples||!s->rate||s->channels!=1||(s->bits!=8&&s->bits!=16))return 0;
++ width=s->bits/8;
++ return s->samples<=UINT32_MAX/width&&s->block_align==width&&s->data_bytes==s->samples*width;
++}
++#endif
+diff --git a/src/client/snd_local.h b/src/client/snd_local.h
+index 99596c8..fcbd164 100644
+--- a/src/client/snd_local.h
++++ b/src/client/snd_local.h
+@@ -34,0 +35 @@ If you have questions concerning this license or the applicable additional terms
++#include "snd_cod1_source_pcm.h"
+@@ -72,0 +74 @@ typedef struct sfx_s {
++	C1PCMSource cod1Source; /* raw source facts; never device soundLength */
+@@ -136,0 +139 @@ typedef struct {
++	C1PCMSource cod1Source;      // exact authored PCM fmt/data fields
+diff --git a/src/client/snd_mem.c b/src/client/snd_mem.c
+index b0a42e5..aa2e0e2 100644
+--- a/src/client/snd_mem.c
++++ b/src/client/snd_mem.c
+@@ -243,2 +243,7 @@ static wavinfo_t GetWavinfo( char *name, byte *wav, int wavlength ) {
+-	data_p += 4 + 2;
+-	info.width = GetLittleShort() / 8;
++	data_p += 4;
++	info.cod1Source.block_align=(unsigned short)GetLittleShort();
++	info.cod1Source.bits=(unsigned short)GetLittleShort();
++	info.width = (short)info.cod1Source.bits / 8;
++	info.cod1Source.format=info.format;
++	info.cod1Source.channels=info.channels;
++	info.cod1Source.rate=info.rate;
+@@ -260 +265,3 @@ static wavinfo_t GetWavinfo( char *name, byte *wav, int wavlength ) {
+-	info.samples = GetLittleLong() / info.width;
++	info.cod1Source.data_bytes=GetLittleLong();
++	info.samples = (int)info.cod1Source.data_bytes / info.width;
++	info.cod1Source.samples=info.samples;
+@@ -367,0 +375,2 @@ qboolean S_LoadSound( sfx_t *sfx ) {
++	memset(&sfx->cod1Source,0,sizeof(sfx->cod1Source));
++
+@@ -441,0 +451,3 @@ qboolean S_LoadSound( sfx_t *sfx ) {
++	/* Publish only accepted source metadata after all loader callbacks.
++	 * The existing loader cookie is issued separately by S_memoryLoad. */
++	if(C1PCM_Valid(&info.cod1Source))sfx->cod1Source=info.cod1Source;
+diff --git a/tools/tests/cod1_loaded_bridge_test.c b/tools/tests/cod1_loaded_bridge_test.c
+index 6a83c6b..26bfbd7 100644
+--- a/tools/tests/cod1_loaded_bridge_test.c
++++ b/tools/tests/cod1_loaded_bridge_test.c
+@@ -1,0 +2,4 @@
++/* Native registration cache is outside this legacy backend bridge fixture;
++ * its actual reset is covered by the native-resource component. */
++static unsigned bridgeNativeCacheClears;
++void S_Cod1NativeAliasClear(void){++bridgeNativeCacheClears;}
+@@ -131,0 +136 @@ int Bridge_Run(void){SLDLoop a,b;SLDLane saved;unsigned source;uint64_t cookie;i
++    assert(bridgeNativeCacheClears);
+diff --git a/tools/tests/cod1_loaded_owner_test.c b/tools/tests/cod1_loaded_owner_test.c
+index da2428b..b3ef810 100644
+--- a/tools/tests/cod1_loaded_owner_test.c
++++ b/tools/tests/cod1_loaded_owner_test.c
+@@ -46 +46 @@ void SND_free(sndBuffer *b){assert(b==pcm+1 || b==pcm+2);++frees;}
+-qboolean S_LoadSound(sfx_t *s){++loads;s->soundData=pcm+1;s->soundLength=5;return qtrue;}
++qboolean S_LoadSound(sfx_t *s){++loads;s->soundData=pcm+1;s->soundLength=5;s->cod1Source=(C1PCMSource){1,5,22050,16,1,2,10};return qtrue;}
