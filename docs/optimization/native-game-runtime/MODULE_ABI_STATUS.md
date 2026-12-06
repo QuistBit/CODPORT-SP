@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0127 /0125:** static matching-original CGAME/ENGINE audio contract only. Original CGAME exports dllEntry/vmMain; shared CG wrapper registers via0xBE then plays via0xC0; captured ENGINE table0x403E10 mapsC0 to40256C→4435A0→443440.0x51 supplies native alias configstring text. [Hashes/limits](evidence/iteration-0125/native-loaded-sound-contract.json). This is not a live trapped original call, port syscall compatibility or P9 completion. No active/shared ABI change; future loaded-loop/mix transport must be separately reviewable with actual consumers.
+
 **E0117 /0115:** [optional paired pose ABI](evidence/iteration-0115/README.md) uses existing G_COD1_DOBJ_QUERY with v2 request embedding full unchanged v1 prefix and separate result. Old-engine early version refusal verified with actual frozen pre-v2 function. No new syscall/export/vm_t field/assembly offset; model-space output is not a GAME allocation grant.4modules compile/link/DLL exports PASS, GAME wrapper present but firstthink consumer not wired. No active/client integration or retail/P9 acceptance.
 
 **E0116 /0114:** [separate proposal](evidence/iteration-0114/README.md) adds two ENGINE-private resident-cleanup functions and ownership/error cleanup logic; no new vm_t fields/assembly offsets/module exports/GAME syscall/wire layout.4modules compile/link and DLL exports PASS. Not yet a GAME pose query; no active/common-client integration or retail ABI/P9 acceptance.
