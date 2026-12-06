@@ -1,0 +1,124 @@
+{
+  "experiment": "E0132",
+  "iteration": 130,
+  "status": "QUALIFIED_BOUNDED_FINITE_FLAG_STATUS_AND_ALLOCATOR_DEPENDENCIES",
+  "original_ENGINE_capture": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+    "bytes": 21393408,
+    "sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375"
+  },
+  "original_decoder_PE": {
+    "path": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-fixed-pe.bin",
+    "bytes": 21393408,
+    "sha256": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02"
+  },
+  "mss": {
+    "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\mss32.dll",
+    "bytes": 370688,
+    "sha256": "7855b8fbae917cb8449f2d4361ab61b5ecec4df0a11130d797cb0aa99b4260ea"
+  },
+  "checks": {
+    "2D_worker_uses_separate_allocator": true,
+    "3D_worker_uses_separate_allocator": true,
+    "2D_alias_loop_byte_to_loop_count": true,
+    "3D_alias_loop_byte_to_loop_count": true,
+    "2D_unpaused_status_predicate": true,
+    "3D_unpaused_status_predicate": true,
+    "2D_free_first_else_priority_allocator": true,
+    "2D_free_slot_distinct_base": true,
+    "priority_tie_has_native_start_stamp": true
+  },
+  "export_matches": [
+    {
+      "slot": "0x533350",
+      "export": "_AIL_3D_sample_status@4",
+      "target": "0x2111f3b0",
+      "base": "0x21100000",
+      "base_is_inferred": true
+    },
+    {
+      "slot": "0x5333ac",
+      "export": "_AIL_sample_status@4",
+      "target": "0x211152a0",
+      "base": "0x21100000",
+      "base_is_inferred": true
+    },
+    {
+      "slot": "0x533334",
+      "export": "_AIL_set_3D_sample_loop_count@8",
+      "target": "0x2111e800",
+      "base": "0x21100000",
+      "base_is_inferred": true
+    },
+    {
+      "slot": "0x533368",
+      "export": "_AIL_set_sample_loop_count@8",
+      "target": "0x211151a0",
+      "base": "0x21100000",
+      "base_is_inferred": true
+    }
+  ],
+  "spans": [
+    {
+      "role": "2D_loaded_worker",
+      "start": "0x442720",
+      "end_exclusive": "0x442930",
+      "bytes": 528,
+      "sha256": "958b379779115dc3b248bbb4af91d45d56ead18c5ecb3a0b9d837604ab1a3676"
+    },
+    {
+      "role": "3D_loaded_worker_reused",
+      "start": "0x442930",
+      "end_exclusive": "0x442c80",
+      "bytes": 848,
+      "sha256": "685d3000343d011789ffb6a86909ea6849c23bdfb19dd1854fdff8bab9fc88fe"
+    },
+    {
+      "role": "priority_allocator",
+      "start": "0x4420f0",
+      "end_exclusive": "0x44216c",
+      "bytes": 124,
+      "sha256": "0ce6f4f768b1b10f1fadc24b8312f783271c4869b729e63ef1d947bb6b1345d6"
+    },
+    {
+      "role": "2D_status_predicate",
+      "start": "0x4421e0",
+      "end_exclusive": "0x442209",
+      "bytes": 41,
+      "sha256": "31b2a9ffbb8f68dc1f2e59d20db13cc7916b60f8c221e6b4cae52a4ea040ab6f"
+    },
+    {
+      "role": "2D_allocator",
+      "start": "0x442210",
+      "end_exclusive": "0x4422a5",
+      "bytes": 149,
+      "sha256": "44e6710dc145c5d45e042809e68bb0672a5bc6dac6bd53c5a4f2ddb8c440206a"
+    },
+    {
+      "role": "3D_status_predicate",
+      "start": "0x442320",
+      "end_exclusive": "0x442349",
+      "bytes": 41,
+      "sha256": "b69076a8809f59ea5a0ab42f674b8f1303252223bbc149cdd1a4a516916cc39e"
+    },
+    {
+      "role": "3D_allocator",
+      "start": "0x442350",
+      "end_exclusive": "0x4423d9",
+      "bytes": 137,
+      "sha256": "142373fae7ca6ec9307222198e43cba362c5291e8a5e48af0b2ac55b5e0e394c"
+    }
+  ],
+  "method": "Static bounded decode on prior immutable memory capture plus local DLL export matching; no native calls/audio replay. Reuse E0127 CG AC alias event/loaded dispatch and original parameter math.",
+  "findings": [
+    "Both loaded workers pass the inverse of alias byte+34 to their sample loop-count API; finite versus looping must be explicit, not inferred from entity presence.",
+    "Both paused-aware loaded status predicates test the native sample-status result for equality to2; this is distinct from releasing an alias or delivering GAME notification.",
+    "2D allocator scans reusable physical samples then invokes the shared priority allocator over its own pool beginning at0x2d; 3D uses its own allocator. The shared tie breaker includes native start stamp.",
+    "The new OpenAL status enum and slot service are private port API, not native structure/allocator/campaign completion equivalence."
+  ],
+  "not_qualified": [
+    "Exact native allocation/capacity/channel/priority port behavior is not yet implemented. Use saved bounded allocator decode for the next C owner step.",
+    "No automatic GAME sounddone/notify inferred. No retail/Miles PCM parity, device or campaign acceptance."
+  ],
+  "raw_bytes_published": false
+}
