@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 143,
+  "last_completed_development_iteration": 144,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 79,
+    "completed_iterations_since_anchor": 80,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0145 live owner query components/full build accepted, no activation/game/full attempt/pass reset; user3800/VPSinput remain pending.",
+      "reason": "E0146 current CG snapshot context components/full build accepted, no playback activation/game/full attempt/pass reset; user3800/VPSinput remain pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 143
+      "last_checked_iteration": 144
     }
   },
   "last_full_training_attempt": {
@@ -452,44 +452,44 @@
       }
     ],
     "last_research_result": {
-      "id": "E0145-native-live-owner-query",
-      "iteration": 143,
-      "source_parent": "14ad59bda39bc89ad3328b7bda851db009e9083c",
+      "id": "E0146-native-CG-snapshot-context",
+      "iteration": 144,
+      "source_parent": "adfc49bdc178a161329cd9e2b0c66463161d253e",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "review_candidate_src_tree": "283069527d94176da0c8c7b0ebeb520ee3d89fb5",
-      "status": "LIVE_GAME_OWNER_QUERY_COMPONENT_ACCEPTED_REVIEW_ONLY_HOLD",
+      "review_candidate_src_tree": "abf7423a0a1aae4fc8dd540202494d2adba643d8",
+      "status": "CG_SNAPSHOT_CONTEXT_COMPONENT_ACCEPTED_REVIEW_ONLY_HOLD",
       "production_changed": false,
       "review_patch_changed": true,
-      "new_ENGINE_groups_per_mode": 16,
-      "inherited_ENGINE_groups_per_mode": 52,
-      "GAME_cases_per_mode": 247,
+      "new_groups_per_mode": 20,
+      "inherited_groups_per_mode": 68,
+      "GAME_query_tests": "E0145 unchanged/reused247cases per mode",
       "compile": "PASS_FULL_4MODULE",
-      "GAME_ABI": "131149->196685 export/size/query-bounds only",
-      "ENGINE_sha256": "14c97e714f08c4c36a925172ec0e568a9ca70b5c79c165c295d484922bbb7347",
-      "GAME_sha256": "37b7ec9f94e6f0ee413bcfe296e8709ff9766c02e0f6fe20e96dee3918d76b0f",
+      "CGAME_ABI": "65595->131131 export/size only",
+      "ENGINE_sha256": "1d07cea6f2c188409f502f53c1ad094740564bb28a86549cec7ba3aec1136fc1",
+      "CGAME_sha256": "e60b5136d1ff60ef54ed8895af53f3cf8c2c4320d404b1214d4b40b3b508198a",
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0143/README.md"
+      "evidence": "evidence/iteration-0144/README.md"
     },
     "last_component_result": {
-      "id": "E0145-native-live-owner-query",
-      "iteration": 143,
-      "source_parent": "14ad59bda39bc89ad3328b7bda851db009e9083c",
+      "id": "E0146-native-CG-snapshot-context",
+      "iteration": 144,
+      "source_parent": "adfc49bdc178a161329cd9e2b0c66463161d253e",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "review_candidate_src_tree": "283069527d94176da0c8c7b0ebeb520ee3d89fb5",
-      "status": "LIVE_GAME_OWNER_QUERY_COMPONENT_ACCEPTED_REVIEW_ONLY_HOLD",
+      "review_candidate_src_tree": "abf7423a0a1aae4fc8dd540202494d2adba643d8",
+      "status": "CG_SNAPSHOT_CONTEXT_COMPONENT_ACCEPTED_REVIEW_ONLY_HOLD",
       "production_changed": false,
       "review_patch_changed": true,
-      "new_ENGINE_groups_per_mode": 16,
-      "inherited_ENGINE_groups_per_mode": 52,
-      "GAME_cases_per_mode": 247,
+      "new_groups_per_mode": 20,
+      "inherited_groups_per_mode": 68,
+      "GAME_query_tests": "E0145 unchanged/reused247cases per mode",
       "compile": "PASS_FULL_4MODULE",
-      "GAME_ABI": "131149->196685 export/size/query-bounds only",
-      "ENGINE_sha256": "14c97e714f08c4c36a925172ec0e568a9ca70b5c79c165c295d484922bbb7347",
-      "GAME_sha256": "37b7ec9f94e6f0ee413bcfe296e8709ff9766c02e0f6fe20e96dee3918d76b0f",
+      "CGAME_ABI": "65595->131131 export/size only",
+      "ENGINE_sha256": "1d07cea6f2c188409f502f53c1ad094740564bb28a86549cec7ba3aec1136fc1",
+      "CGAME_sha256": "e60b5136d1ff60ef54ed8895af53f3cf8c2c4320d404b1214d4b40b3b508198a",
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0143/README.md"
+      "evidence": "evidence/iteration-0144/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -535,24 +535,24 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0145-native-live-owner-query",
-      "iteration": 143,
-      "source_parent": "14ad59bda39bc89ad3328b7bda851db009e9083c",
+      "id": "E0146-native-CG-snapshot-context",
+      "iteration": 144,
+      "source_parent": "adfc49bdc178a161329cd9e2b0c66463161d253e",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "review_candidate_src_tree": "283069527d94176da0c8c7b0ebeb520ee3d89fb5",
-      "status": "LIVE_GAME_OWNER_QUERY_COMPONENT_ACCEPTED_REVIEW_ONLY_HOLD",
+      "review_candidate_src_tree": "abf7423a0a1aae4fc8dd540202494d2adba643d8",
+      "status": "CG_SNAPSHOT_CONTEXT_COMPONENT_ACCEPTED_REVIEW_ONLY_HOLD",
       "production_changed": false,
       "review_patch_changed": true,
-      "new_ENGINE_groups_per_mode": 16,
-      "inherited_ENGINE_groups_per_mode": 52,
-      "GAME_cases_per_mode": 247,
+      "new_groups_per_mode": 20,
+      "inherited_groups_per_mode": 68,
+      "GAME_query_tests": "E0145 unchanged/reused247cases per mode",
       "compile": "PASS_FULL_4MODULE",
-      "GAME_ABI": "131149->196685 export/size/query-bounds only",
-      "ENGINE_sha256": "14c97e714f08c4c36a925172ec0e568a9ca70b5c79c165c295d484922bbb7347",
-      "GAME_sha256": "37b7ec9f94e6f0ee413bcfe296e8709ff9766c02e0f6fe20e96dee3918d76b0f",
+      "CGAME_ABI": "65595->131131 export/size only",
+      "ENGINE_sha256": "1d07cea6f2c188409f502f53c1ad094740564bb28a86549cec7ba3aec1136fc1",
+      "CGAME_sha256": "e60b5136d1ff60ef54ed8895af53f3cf8c2c4320d404b1214d4b40b3b508198a",
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0143/README.md"
+      "evidence": "evidence/iteration-0144/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -957,11 +957,11 @@
       "E0136 closed both CGAME declaration warnings; preserve exact declarations/shared helper; actual paired source/VM/owner/resource components/ASan and changed module ABI builds sufficient",
       "Keep parser/provider HOLD/selectorOFF until whole dependency ready; no repeated channel/loop/kernel/global/P0 audit, then full audio/model/FS/CM bootstrap/profile"
     ],
-    "evidence": "evidence/iteration-0143/README.md",
+    "evidence": "evidence/iteration-0144/README.md",
     "not_external_blocker": true,
-    "review_candidate_src_tree": "283069527d94176da0c8c7b0ebeb520ee3d89fb5",
-    "completed_part": "Clock/source/fresh/namespace/allocation publication and synchronous live Session/journal owner query accepted bounded; no actual CG snapshot/alias/resource/voice consumer.",
+    "review_candidate_src_tree": "abf7423a0a1aae4fc8dd540202494d2adba643d8",
+    "completed_part": "Clock/source/fresh/namespace/allocation/live GAME query and real CG snapshot identity/continuation transport accepted bounded; no alias/resource/ordinary loop-event/Fresh/backend/voice consumer.",
     "review_candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
-    "next_concrete_step": "C2B2C2B2 actual CG snapshot/entity/alias/resource consumer and explicit CG continuation lease across known GAME query; then Fresh/native pool/backend and every-frame voice transitions/physical seek. Current receipt valid only at return, revalidate after external callbacks; keep HOLD."
+    "next_concrete_step": "C2B2C2B2B bind registered alias/resource/variant to current CG/GAME continuation lease, then actual CG loop/event callsite and native Fresh/pool/backend/voice transitions/seek; current query ACK is not alias/playback authority. Keep HOLD."
   }
 }
