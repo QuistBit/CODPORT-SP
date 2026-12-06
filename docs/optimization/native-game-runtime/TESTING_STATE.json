@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 144,
+  "last_completed_development_iteration": 145,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 80,
+    "completed_iterations_since_anchor": 81,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0146 current CG snapshot context components/full build accepted, no playback activation/game/full attempt/pass reset; user3800/VPSinput remain pending.",
+      "reason": "E0147 current resource dependency binding components/full build accepted, no playback activation/game/full attempt/pass reset; user3800/VPSinput remain pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 144
+      "last_checked_iteration": 145
     }
   },
   "last_full_training_attempt": {
@@ -452,44 +452,46 @@
       }
     ],
     "last_research_result": {
-      "id": "E0146-native-CG-snapshot-context",
-      "iteration": 144,
-      "source_parent": "adfc49bdc178a161329cd9e2b0c66463161d253e",
+      "id": "E0147-native-entity-resource-binding",
+      "iteration": 145,
+      "source_parent": "6eac9adba72cc6c044414b08100332b8aa3750b1",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "review_candidate_src_tree": "abf7423a0a1aae4fc8dd540202494d2adba643d8",
-      "status": "CG_SNAPSHOT_CONTEXT_COMPONENT_ACCEPTED_REVIEW_ONLY_HOLD",
+      "review_candidate_src_tree": "28f6ebce470bb556bdf9c4b197d07036b5e3918b",
+      "status": "ENTITY_RESOURCE_BINDING_COMPONENT_ACCEPTED_REVIEW_ONLY_HOLD",
       "production_changed": false,
       "review_patch_changed": true,
-      "new_groups_per_mode": 20,
-      "inherited_groups_per_mode": 68,
+      "new_binding_groups_per_mode": 20,
+      "inherited_resource_groups_per_mode": 60,
+      "scope_groups_per_mode": 88,
       "GAME_query_tests": "E0145 unchanged/reused247cases per mode",
       "compile": "PASS_FULL_4MODULE",
-      "CGAME_ABI": "65595->131131 export/size only",
-      "ENGINE_sha256": "1d07cea6f2c188409f502f53c1ad094740564bb28a86549cec7ba3aec1136fc1",
-      "CGAME_sha256": "e60b5136d1ff60ef54ed8895af53f3cf8c2c4320d404b1214d4b40b3b508198a",
+      "CGAME_ABI": "131131->196667 export/size only",
+      "ENGINE_sha256": "183bda34989c81597e5a796181987dab55c5e16f875d6af016303f5bb0bc216f",
+      "CGAME_sha256": "679c8af96f776cafe6ab7e943c3b87a726cf0637728c8017a2bc9cd467e253d4",
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0144/README.md"
+      "evidence": "evidence/iteration-0145/README.md"
     },
     "last_component_result": {
-      "id": "E0146-native-CG-snapshot-context",
-      "iteration": 144,
-      "source_parent": "adfc49bdc178a161329cd9e2b0c66463161d253e",
+      "id": "E0147-native-entity-resource-binding",
+      "iteration": 145,
+      "source_parent": "6eac9adba72cc6c044414b08100332b8aa3750b1",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "review_candidate_src_tree": "abf7423a0a1aae4fc8dd540202494d2adba643d8",
-      "status": "CG_SNAPSHOT_CONTEXT_COMPONENT_ACCEPTED_REVIEW_ONLY_HOLD",
+      "review_candidate_src_tree": "28f6ebce470bb556bdf9c4b197d07036b5e3918b",
+      "status": "ENTITY_RESOURCE_BINDING_COMPONENT_ACCEPTED_REVIEW_ONLY_HOLD",
       "production_changed": false,
       "review_patch_changed": true,
-      "new_groups_per_mode": 20,
-      "inherited_groups_per_mode": 68,
+      "new_binding_groups_per_mode": 20,
+      "inherited_resource_groups_per_mode": 60,
+      "scope_groups_per_mode": 88,
       "GAME_query_tests": "E0145 unchanged/reused247cases per mode",
       "compile": "PASS_FULL_4MODULE",
-      "CGAME_ABI": "65595->131131 export/size only",
-      "ENGINE_sha256": "1d07cea6f2c188409f502f53c1ad094740564bb28a86549cec7ba3aec1136fc1",
-      "CGAME_sha256": "e60b5136d1ff60ef54ed8895af53f3cf8c2c4320d404b1214d4b40b3b508198a",
+      "CGAME_ABI": "131131->196667 export/size only",
+      "ENGINE_sha256": "183bda34989c81597e5a796181987dab55c5e16f875d6af016303f5bb0bc216f",
+      "CGAME_sha256": "679c8af96f776cafe6ab7e943c3b87a726cf0637728c8017a2bc9cd467e253d4",
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0144/README.md"
+      "evidence": "evidence/iteration-0145/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -535,24 +537,25 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0146-native-CG-snapshot-context",
-      "iteration": 144,
-      "source_parent": "adfc49bdc178a161329cd9e2b0c66463161d253e",
+      "id": "E0147-native-entity-resource-binding",
+      "iteration": 145,
+      "source_parent": "6eac9adba72cc6c044414b08100332b8aa3750b1",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "review_candidate_src_tree": "abf7423a0a1aae4fc8dd540202494d2adba643d8",
-      "status": "CG_SNAPSHOT_CONTEXT_COMPONENT_ACCEPTED_REVIEW_ONLY_HOLD",
+      "review_candidate_src_tree": "28f6ebce470bb556bdf9c4b197d07036b5e3918b",
+      "status": "ENTITY_RESOURCE_BINDING_COMPONENT_ACCEPTED_REVIEW_ONLY_HOLD",
       "production_changed": false,
       "review_patch_changed": true,
-      "new_groups_per_mode": 20,
-      "inherited_groups_per_mode": 68,
+      "new_binding_groups_per_mode": 20,
+      "inherited_resource_groups_per_mode": 60,
+      "scope_groups_per_mode": 88,
       "GAME_query_tests": "E0145 unchanged/reused247cases per mode",
       "compile": "PASS_FULL_4MODULE",
-      "CGAME_ABI": "65595->131131 export/size only",
-      "ENGINE_sha256": "1d07cea6f2c188409f502f53c1ad094740564bb28a86549cec7ba3aec1136fc1",
-      "CGAME_sha256": "e60b5136d1ff60ef54ed8895af53f3cf8c2c4320d404b1214d4b40b3b508198a",
+      "CGAME_ABI": "131131->196667 export/size only",
+      "ENGINE_sha256": "183bda34989c81597e5a796181987dab55c5e16f875d6af016303f5bb0bc216f",
+      "CGAME_sha256": "679c8af96f776cafe6ab7e943c3b87a726cf0637728c8017a2bc9cd467e253d4",
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0144/README.md"
+      "evidence": "evidence/iteration-0145/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -957,11 +960,11 @@
       "E0136 closed both CGAME declaration warnings; preserve exact declarations/shared helper; actual paired source/VM/owner/resource components/ASan and changed module ABI builds sufficient",
       "Keep parser/provider HOLD/selectorOFF until whole dependency ready; no repeated channel/loop/kernel/global/P0 audit, then full audio/model/FS/CM bootstrap/profile"
     ],
-    "evidence": "evidence/iteration-0144/README.md",
+    "evidence": "evidence/iteration-0145/README.md",
     "not_external_blocker": true,
-    "review_candidate_src_tree": "abf7423a0a1aae4fc8dd540202494d2adba643d8",
-    "completed_part": "Clock/source/fresh/namespace/allocation/live GAME query and real CG snapshot identity/continuation transport accepted bounded; no alias/resource/ordinary loop-event/Fresh/backend/voice consumer.",
+    "review_candidate_src_tree": "28f6ebce470bb556bdf9c4b197d07036b5e3918b",
+    "completed_part": "Clock/source/fresh/namespace/allocation/live GAME/current CG snapshot and registered all-variant resource dependencies accepted bounded; no genuine loop-event operation/weighted choice/actual caller/backend voices.",
     "review_candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
-    "next_concrete_step": "C2B2C2B2B bind registered alias/resource/variant to current CG/GAME continuation lease, then actual CG loop/event callsite and native Fresh/pool/backend/voice transitions/seek; current query ACK is not alias/playback authority. Keep HOLD."
+    "next_concrete_step": "C2B2C2B2B2 genuine native loop/event operation and alias projection/original variant choice, then actual CG callsite/Fresh/native pool/backend/voice transitions/seek. Binding is not pin/selected variant/playback grant; keep HOLD and no unchanged audits."
   }
 }
