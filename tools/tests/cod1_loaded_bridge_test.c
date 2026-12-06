@@ -29,7 +29,7 @@ void Bridge_Reentry(int mode){
     if(mode==6){assert(sldBusy);++epoch;return;}
     assert(sldBusy && sldPendingPin.active && S_Cod1LoadedUsesSfx(sldPendingPin.sfx));
     assert(!S_Cod1LoadedInvalidate(sldPendingPin.sfx));
-    assert(!S_Cod1LoadedLoop(&callbackRequest) && draws==before && !S_Cod1LoadedReset(&scene));
+    assert(!S_Cod1LoadedLoop(&callbackRequest) && !S_Cod1LoadedOneShot(&callbackRequest) && draws==before && !S_Cod1LoadedReset(&scene));
     if(mode==1 || mode==2){S_Cod1LoadedClear(1);assert(S_Cod1LoadedUsesSfx(sldPendingPin.sfx));}
     else if(mode==3)S_Cod1LoadedClear(0);
 }
@@ -83,5 +83,51 @@ int Bridge_Run(void){SLDLoop a,b;SLDLane saved;unsigned source;uint64_t cookie;i
     b=a;b.sequence++;b.key.alias_generation++;callbackRequest=b;assert(!S_Cod1LoadedLoop(&b)&&lanes()==1&&!ALab_Active());
     memset(paintbuffer,0,sizeof(paintbuffer));S_Cod1LoadedMix(100,16);assert(paintbuffer[0].left!=0&&lanes()==1);++groups;
     S_Cod1LoadedClear(1);ALab_Shutdown();assert(!sldPendingPin.active&&!S_Cod1LoadedUsesSfx(NULL));
+    fresh();a=request(12,1);a.range.pitch_min=a.range.pitch_max=1;assert(S_Cod1LoadedOneShot(&a)==1 && draws==2);
+    assert(S_Cod1LoadedOneShotStatus(&scene,&a.key,1)==1 && !S_Cod1LoadedOneShot(&a));
+    cookie=sldLanes[0].playback;render(100,16);
+    assert(ALab_LoadedStatus(0,cookie,a.key.resource)==ALAB_LOADED_COMPLETE && S_Cod1LoadedOneShotStatus(&scene,&a.key,1)==2);++groups;
+    render(116,8);assert(!lanes() && !S_Cod1LoadedUsesSfx(NULL));a.frame=2;assert(!S_Cod1LoadedOneShot(&a)&&draws==2);++groups;
+    fresh();a=request(12,1);a.range.pitch_min=a.range.pitch_max=.5f;assert(S_Cod1LoadedOneShot(&a)==1);source=Bridge_Source(0);
+    render(100,4);assert(fabs(Bridge_Cursor(0)-2)<.001);ALab_Clear(1,1);render(104,4);
+    assert(draws==2 && fabs(Bridge_Cursor(0)-4)<.001 && ALab_LoadedPlaying(0,sldLanes[0].playback,a.key.resource));++groups;
+    render(108,4);assert(S_Cod1LoadedOneShotStatus(&scene,&a.key,1)==2);ALab_Clear(1,1);render(112,4);assert(!lanes()&&draws==2);++groups;
+    fresh();a=request(12,1);a.range.pitch_min=a.range.pitch_max=.5f;assert(S_Cod1LoadedOneShot(&a)==1);
+    b=a;b.sequence=2;assert(S_Cod1LoadedOneShot(&b)==1 && lanes()==2 && draws==4);
+    assert(S_Cod1LoadedEndFrame(&scene,1)&&S_Cod1LoadedEndFrame(&scene,2)&&lanes()==2);
+    assert(S_Cod1LoadedStop(&scene,&a.key,1)&&lanes()==1&&S_Cod1LoadedOneShotStatus(&scene,&b.key,2)==1);++groups;
+    a=request(13,1);a.frame=3;assert(S_Cod1LoadedLoop(&a)==1 && lanes()==2);
+    assert(S_Cod1LoadedEndFrame(&scene,3)&&S_Cod1LoadedEndFrame(&scene,4)&&lanes()==1);++groups;
+    fresh();a=request(12,1);a.range.pitch_min=a.range.pitch_max=1;assert(S_Cod1LoadedOneShot(&a)==1);ALab_Clear(1,1);Bridge_Fault(4);
+    {portable_samplepair_t control[8];strcpy(alLabMap,testMap);memset(paintbuffer,0,sizeof(paintbuffer));S_Cod1LoadedMix(100,8);memcpy(control,paintbuffer,sizeof(control));S_AL_RenderBlock(paintbuffer,8);s_paintedtime=108;
+    assert(!memcmp(control,paintbuffer,sizeof(control)) && ALab_Active() && draws==2);}
+    render(108,8);assert(!lanes()&&draws==2);++groups;
+    for(i=1;i<=2;i++){fresh();a=request(12,1);callbackRequest=a;Bridge_Fault(i);assert(!S_Cod1LoadedOneShot(&a)&&!lanes()&&!S_Cod1LoadedUsesSfx(NULL));}++groups;
+    fresh();a=request(12,1);a.native_channel=1;a.spatial=0;assert(S_Cod1LoadedOneShot(&a)==1 && sldLanes[45].finite && !sldLanes[0].active);
+    b=request(12,2);assert(S_Cod1LoadedOneShot(&b)==1 && sldLanes[0].finite && lanes()==2);++groups;
+    fresh();for(i=0;i<32;i++){a=request(i,i+1);a.native_channel=4;a.end_stamp=100+i;assert(S_Cod1LoadedOneShot(&a)==1);}
+    a=request(77,1);before=draws;assert(!S_Cod1LoadedOneShot(&a)&&draws==before+2&&lanes()==32);++groups;
+    cookie=sldLanes[0].playback;a=request(5,100);a.native_channel=4;a.end_stamp=1000;
+    assert(S_Cod1LoadedOneShot(&a)==1 && sldLanes[5].request.sequence==100 && sldLanes[0].playback==cookie);++groups;
+    a=request(77,2);a.native_channel=4;a.end_stamp=1000;assert(S_Cod1LoadedOneShot(&a)==1 && sldLanes[0].request.key.entity==77);++groups;
+    fresh();a=request(12,1);assert(S_Cod1LoadedOneShot(&a)==1);cookie=sldLanes[0].playback;
+    sldLanes[0].request.native_channel=3;
+    for(i=1;i<32;i++){b=request(i+30,i);b.native_channel=4;b.end_stamp=1;assert(S_Cod1LoadedOneShot(&b)==1);}
+    b=request(90,1);b.native_channel=4;assert(S_Cod1LoadedOneShot(&b)==1 && sldLanes[0].playback!=cookie);++groups;
+    fresh();a=request(12,1);a.origin[0]=1001;assert(S_Cod1LoadedOneShot(&a)==2 && !draws);
+    a.origin[0]=0;assert(!S_Cod1LoadedOneShot(&a));a.sequence=2;assert(S_Cod1LoadedOneShot(&a)==1);S_Cod1LoadedClear(0);assert(!S_Cod1LoadedOneShot(&a));++groups;
+    fresh();a=request(12,1);a.spatial=0;assert(!S_Cod1LoadedOneShot(&a)&&!draws);a.native_channel=1;assert(S_Cod1LoadedOneShot(&a)==1);
+    a.key.generation++;assert(!S_Cod1LoadedStop(&scene,&a.key,1)&&!S_Cod1LoadedOneShotStatus(&scene,&a.key,1));++groups;
+    fresh();a=request(12,1);a.range.pitch_min=a.range.pitch_max=2;assert(S_Cod1LoadedOneShot(&a)==1);render(100,8);assert(S_Cod1LoadedOneShotStatus(&scene,&a.key,1)==2);
+    Bridge_Fault(6);assert(!S_Cod1LoadedALRender(108)&&!lanes());++groups;
+    fresh();a=request(12,1);assert(S_Cod1LoadedOneShot(&a)==1);before=draws;s_paintedtime=99;b=request(13,2);
+    assert(!S_Cod1LoadedOneShot(&b)&&!S_Cod1LoadedOneShotStatus(&scene,&a.key,1)&&draws==before&&lanes()==1);++groups;
+    fresh();a=request(12,1);assert(S_Cod1LoadedOneShot(&a)==1);b=request(13,1);b.spatial=0;b.native_channel=1;
+    assert(S_Cod1LoadedOneShot(&b)==1);sldLanes[0].request.end_stamp=INT_MIN;sldLanes[45].request.end_stamp=INT_MAX;
+    /* A2D pool cannot steal A3D ownership; original wrapped SUB sign and
+     * exact timestamp tie are checked on the actual candidate chooser. */
+    for(i=1;i<32;i++){sldLanes[i]=sldLanes[0];sldLanes[i].request.key.entity=i+30;sldLanes[i].request.end_stamp=INT_MAX;}
+    a=request(99,1);assert(SLD_Choose(&a,100)==1);sldLanes[0].request.end_stamp=INT_MAX;assert(SLD_Choose(&a,100)==0);++groups;
+    S_Cod1LoadedClear(1);ALab_Shutdown();assert(!S_Cod1LoadedUsesSfx(NULL));++groups;
     printf("PASS %d actual C owner/OpenAL bridge groups; retained PCM/phase/pins/foreign revocation\n",groups);return 0;
 }

@@ -25,8 +25,10 @@ cvar_t *s_volume=&testVolume,*s_mute=&testMute;
 static int ALab_Active(void){return alActive;}
 int ALab_LoadedReady(int rate){(void)rate;return 0;}
 int ALab_LoadedPlaying(int s,unsigned long long c,unsigned long long r){(void)s;(void)c;(void)r;return 0;}
+int ALab_LoadedStatus(int s,unsigned long long c,unsigned long long r){(void)s;(void)c;(void)r;return ALAB_LOADED_ERROR;}
 int ALab_LoadedPrepare(int s,unsigned long long c,unsigned long long r,const short*p,int n,int hz,const float*x,int a,int b,float g,float v,double o){(void)s;(void)c;(void)r;(void)p;(void)n;(void)hz;(void)x;(void)a;(void)b;(void)g;(void)v;(void)o;return 0;}
 int ALab_LoadedCommit(int s,unsigned long long c){(void)s;(void)c;return 0;}
+int ALab_LoadedPrepareOneShot(int s,unsigned long long c,unsigned long long r,const short*p,int n,int hz,const float*x,int a,int b,float g,float v,double o){return ALab_LoadedPrepare(s,c,r,p,n,hz,x,a,b,g,v,o);}
 int ALab_LoadedUpdate(int s,unsigned long long c,unsigned long long r,const float*p,int a,int b,float g,float v){(void)s;(void)c;(void)r;(void)p;(void)a;(void)b;(void)g;(void)v;return 0;}
 void ALab_LoadedAbort(unsigned long long c){(void)c;}
 int ALab_LoadedRelease(int s,unsigned long long c){(void)s;(void)c;return 0;}
@@ -75,7 +77,7 @@ static void base(void){
 static SLDLoop request(unsigned entity,uint64_t seq){
     SLDLoop r;memset(&r,0,sizeof(r));r.scene=scene;r.key.entity=entity;r.key.entity_epoch=19;r.key.generation=3;
     r.key.alias_generation=11;r.key.channel=CHAN_WEAPON;r.key.handle=1;r.key.resource=S_Cod1LoadedResource(1);strcpy(r.key.alias,"test_loop");
-    r.frame=1;r.sequence=seq;r.range.volume_min=r.range.volume_max=1;r.range.pitch_min=.5f;r.range.pitch_max=2;r.dist_max=1000;return r;
+    r.frame=1;r.sequence=seq;r.spatial=1;r.end_stamp=100;r.range.volume_min=r.range.volume_max=1;r.range.pitch_min=.5f;r.range.pitch_max=2;r.dist_max=1000;return r;
 }
 static int lanes(void){int i,n=0;for(i=0;i<MAX_CHANNELS;i++)n+=!!sldLanes[i].active;return n;}
 #ifndef COD1_LOADED_BRIDGE_TEST
@@ -120,9 +122,14 @@ int main(void){
     base();a=request(12,1);assert(S_Cod1LoadedLoop(&a)==1);snd.s_soundMute=1;alActive=1;assert(S_Cod1LoadedStop(&scene,&a.key,a.sequence) && !lanes());++groups;
     base();token=S_Cod1LoadedResource(1);S_memoryLoad(&s_knownSfx[1]);assert(loads==1 && S_Cod1LoadedResource(1)>token);dma.speed++;assert(!S_Cod1LoadedResource(1));++groups;
     base();a=request(12,1);assert(S_Cod1LoadedLoop(&a)==1);S_Cod1LoopModuleReset();assert(resetCalls==1 && !lanes() && !S_Cod1LoadedLoop(&a));++groups;
-    base();for(i=0;i<MAX_CHANNELS;i++){a=request(i,i+1);assert(S_Cod1LoadedLoop(&a)==1);}a=request(MAX_CHANNELS,MAX_CHANNELS+1);before=draws;
-    assert(!S_Cod1LoadedLoop(&a) && lanes()==MAX_CHANNELS && draws==before);++groups;
-    a=request(0,MAX_CHANNELS+2);a.key.generation++;assert(S_Cod1LoadedLoop(&a)==1 && lanes()==MAX_CHANNELS && draws==before+2);++groups;
+    base();for(i=0;i<32;i++){a=request(i,i+1);a.native_channel=2;assert(S_Cod1LoadedLoop(&a)==1);}a=request(32,33);before=draws;
+    assert(!S_Cod1LoadedLoop(&a) && lanes()==32 && draws==before+2);++groups;
+    a=request(0,34);a.native_channel=2;a.key.generation++;assert(S_Cod1LoadedLoop(&a)==1 && lanes()==32 && draws==before+4);++groups;
+    base();a=request(12,1);a.range.pitch_min=a.range.pitch_max=1;assert(S_Cod1LoadedOneShot(&a)==1 && draws==2);
+    S_Cod1LoadedMix(100,16);assert(paintbuffer[4].left!=0 && !paintbuffer[5].left && !paintbuffer[15].left);s_paintedtime=116;
+    assert(S_Cod1LoadedOneShotStatus(&scene,&a.key,a.sequence)==2 && S_Cod1LoadedUsesSfx(s_knownSfx+1));++groups;
+    memset(paintbuffer,0,sizeof(paintbuffer));S_Cod1LoadedMix(116,8);assert(!lanes() && !S_Cod1LoadedUsesSfx(NULL));
+    a.frame=2;assert(!S_Cod1LoadedOneShot(&a) && draws==2);++groups;
     printf("PASS %d loaded owner groups; actual cache eviction/load, numeric cap and PCM kernels\n",groups);return 0;
 }
 #endif

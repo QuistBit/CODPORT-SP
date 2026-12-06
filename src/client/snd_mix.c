@@ -596,6 +596,9 @@ static void S_PaintChannelFrom16Cod1( channel_t *ch, const sfx_t *sc, int count,
 void S_Cod1LoadedPaint(channel_t *channel,const sfx_t *sfx,int count,int cursor) {
     S_PaintChannelFrom16Cod1Loop(channel,sfx,count,cursor,0);
 }
+void S_Cod1LoadedPaintFinite(channel_t *channel,const sfx_t *sfx,int count,int cursor) {
+    S_PaintChannelFrom16Cod1(channel,sfx,count,cursor,0);
+}
 
 /*
 ===================

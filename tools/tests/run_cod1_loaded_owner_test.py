@@ -12,7 +12,7 @@ def body(path,name,result):
 def prepare_fragments(d):
     dma=ROOT/'src/client/snd_dma.c';mix=ROOT/'src/client/snd_mix.c'
     (d/'loaded_owner_numeric.inc').write_text(body(dma,'S_Cod1SlaveScale','float')+body(dma,'S_Cod1SpatializeSlave','void'))
-    (d/'loaded_owner_pcm.inc').write_text(fragment(mix,'S_PaintChannelFrom16')+fragment(mix,'S_PaintChannelFrom16Cod1')+'\n#include "snd_cod1_loaded_loop.inc"\n'+fragment(mix,'S_Cod1LoadedPaint'))
+    (d/'loaded_owner_pcm.inc').write_text(fragment(mix,'S_PaintChannelFrom16')+fragment(mix,'S_PaintChannelFrom16Cod1')+'\n#include "snd_cod1_loaded_loop.inc"\n'+fragment(mix,'S_Cod1LoadedPaint')+fragment(mix,'S_Cod1LoadedPaintFinite'))
     (d/'loaded_owner_cache.inc').write_text(fragment(dma,'S_FreeOldestSound')+fragment(dma,'S_memoryLoad'))
     (d/'loaded_owner_lifecycle.inc').write_text(fragment(ROOT/'src/client/snd_cod1_loop_sound.inc','S_Cod1LoopModuleReset'))
 def main():
