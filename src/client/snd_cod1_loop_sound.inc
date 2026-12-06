@@ -29,7 +29,7 @@ static int SCL_Close(int i){SCLTrack old;streamingSound_t*ss;uint64_t revision;i
 }
 static int SCL_Clear(void){int i,ok=1;SCL_Advance();memset(sclDeferredFrame,0,sizeof(sclDeferredFrame));for(i=1;i<MAX_STREAMING_SOUNDS;i++)if(!SCL_Close(i))ok=0;return ok&&sclRevision!=UINT64_MAX;}
 static void S_Cod1LoopClear(void){int old=sclBusy;sclBusy=1;SCL_Clear();sclBusy=old;}
-void S_Cod1LoopModuleReset(void){void*lock=crit;int old=sclBusy;uint64_t op;sclBusy=1;SCL_Advance();op=sclRevision;if(lock)Sys_EnterCriticalSection(lock);if(op==sclRevision&&SCL_Clear()){sclIncarnation=sclEpoch=sclEndedFrame=0;sclServer=0;memset(sclLastSequence,0,sizeof(sclLastSequence));}if(lock)Sys_LeaveCriticalSection(lock);sclBusy=old;}
+void S_Cod1LoopModuleReset(void){void*lock=crit;int old=sclBusy;uint64_t op;sclBusy=1;SCL_Advance();op=sclRevision;if(lock)Sys_EnterCriticalSection(lock);S_Cod1LoadedClear(1);if(op==sclRevision&&SCL_Clear()){sclIncarnation=sclEpoch=sclEndedFrame=0;sclServer=0;memset(sclLastSequence,0,sizeof(sclLastSequence));}if(lock)Sys_LeaveCriticalSection(lock);sclBusy=old;}
 static int SCL_SameOwner(const C1LPacket*a,const C1LPacket*b){return a->sound.epoch==b->sound.epoch&&a->entity_epoch==b->entity_epoch&&a->generation==b->generation&&a->sound.entity==b->sound.entity;}
 int S_Cod1LoopStream(const struct cod1LoopStreamRequest_s*input){
  cod1LoopStreamRequest r;SCLLease l;C1VFile io;C1VPCM pcm;streamingSound_t pending;SCLTrack*t;

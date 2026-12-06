@@ -40,6 +40,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "client.h"
 #include "snd_cod1_mp3.h"
 #include "snd_cod1_alias.h"
+#include "snd_cod1_loaded_owner.h"
 
 void S_Play_f( void );
 void S_SoundList_f( void );
@@ -58,6 +59,7 @@ static int SCV_Tick(int index);
 static int SCL_Reserved(int index);
 static void S_Cod1LoopClear(void);
 static int SCV_MasterActive(void);
+static int S_Cod1AliasMasterActive(void);
 #include "../game/bg_cod1_alias_slave.h"
 
 snd_t snd;  // globals for sound
@@ -477,6 +479,7 @@ void S_BeginRegistration( void ) {
 	snd.s_soundMute = 0;        // we can play again
 
 	if ( snd.s_numSfx == 0 ) {
+		S_Cod1LoadedCacheReset();
 		SND_setup();
 
 		snd.s_numSfx = 0;
@@ -542,12 +545,14 @@ S_memoryLoad
 =================
 */
 void S_memoryLoad( sfx_t *sfx ) {
+	if(!S_Cod1LoadedInvalidate(sfx)){Com_Error(ERR_DROP,"Reload of pinned loaded PCM");return;}
 	// load the sound file
 	if ( !S_LoadSound( sfx ) ) {
 //		Com_Printf( S_COLOR_YELLOW "WARNING: couldn't load sound: %s\n", sfx->soundName );
 		sfx->defaultSound = qtrue;
 	}
 	sfx->inMemory = qtrue;
+	S_Cod1LoadedLoaded(sfx);
 }
 
 //=============================================================================
@@ -635,7 +640,7 @@ static void S_Cod1SpatializeOrigin( vec3_t origin, int master_vol, int *left_vol
     S_SpatializeOrigin(origin,master_vol,left_vol,right_vol,range);
 }
 
-static float S_Cod1SlaveScale(const vec3_t origin,float range,float gain,float cap){vec3_t d;float attenuation;if(cap<0||!SCV_MasterActive()||gain<=0||range<=0)return 1;VectorSubtract(origin,listener_origin,d);attenuation=VectorNormalize(d)-range*.064f;if(attenuation<0)attenuation=0;attenuation=1-attenuation/range;if(attenuation<=0||gain*attenuation<=cap)return 1;return cap/(gain*attenuation);}
+static float S_Cod1SlaveScale(const vec3_t origin,float range,float gain,float cap){vec3_t d;float attenuation;if(cap<0||!S_Cod1AliasMasterActive()||gain<=0||range<=0)return 1;VectorSubtract(origin,listener_origin,d);attenuation=VectorNormalize(d)-range*.064f;if(attenuation<0)attenuation=0;attenuation=1-attenuation/range;if(attenuation<=0||gain*attenuation<=cap)return 1;return cap/(gain*attenuation);}
 static void S_Cod1SpatializeSlave(const vec3_t origin,int master,int *left,int *right,float dmin,float dmax,float cap){float range=S_Cod1AliasRtcwRange(dmin,dmax,SOUND_RANGE_DEFAULT),scale;S_SpatializeOrigin((float *)origin,master,left,right,range);scale=S_Cod1SlaveScale(origin,range,(float)master/127,cap);*left=(int)(*left*scale);*right=(int)(*right*scale);}
 /*
 ====================
@@ -978,6 +983,7 @@ void S_StopAllSounds( void ) {
 	}
 
 	Sys_EnterCriticalSection( crit );
+	S_Cod1LoadedClear(1);
 
 //DAJ BUGFIX	for(i=0;i<numStreamingSounds;i++) {
 	for ( i = 0; i < MAX_STREAMING_SOUNDS; i++ ) {   //DAJ numStreamingSounds can get bigger than the MAX array size
@@ -1379,7 +1385,7 @@ void S_ThreadRespatialize() {
 		if ( ch->entnum == listener_number ) {
 			ch->leftvol = ch->master_vol;
 			ch->rightvol = ch->master_vol;
-            if(ch->cod1Alias&&ch->cod1SlaveCap>=0&&SCV_MasterActive()){int capped=(int)(127*ch->cod1SlaveCap);if(ch->leftvol>capped)ch->leftvol=ch->rightvol=capped;}
+            if(ch->cod1Alias&&ch->cod1SlaveCap>=0&&S_Cod1AliasMasterActive()){int capped=(int)(127*ch->cod1SlaveCap);if(ch->leftvol>capped)ch->leftvol=ch->rightvol=capped;}
 		} else {
 			if ( ch->fixed_origin ) {
 				VectorCopy( ch->origin, origin );
@@ -1517,6 +1523,7 @@ void S_ClearSounds( qboolean clearStreaming, qboolean clearMusic ) {
 
 	// stop looping sounds
 	S_ClearLoopingSounds();
+	S_Cod1LoadedClear(clearStreaming);
 
 	// RF, moved this up so streaming sounds dont get updated with the music, below, and leave us with a snippet off streaming sounds after we reload
     if(clearStreaming)ALab_Clear(1,clearMusic);
@@ -1923,6 +1930,7 @@ S_StartBackgroundTrack
 #include "snd_cod1_voice.inc"
 #include "snd_cod1_loop_sound.inc"
 #include "snd_cod1_alias_slave.inc"
+#include "snd_cod1_loaded_owner.inc"
 
 void S_StartBackgroundTrack( const char *intro, const char *loop, int fadeupTime ) {
 	int len;
@@ -2709,13 +2717,15 @@ void S_FreeOldestSound( void ) {
 
 	for ( i = 1 ; i < snd.s_numSfx ; i++ ) {
 		sfx = &s_knownSfx[i];
-		if ( sfx->inMemory && sfx->lastTimeUsed < oldest ) {
+		if ( sfx->inMemory && sfx->lastTimeUsed < oldest && !S_Cod1LoadedUsesSfx(sfx) ) {
 			used = i;
 			oldest = sfx->lastTimeUsed;
 		}
 	}
 
 	sfx = &s_knownSfx[used];
+	if(!used && S_Cod1LoadedUsesSfx(NULL)){Com_Error(ERR_DROP,"No unpinned loaded PCM for eviction");return;}
+	if(!S_Cod1LoadedInvalidate(sfx)){Com_Error(ERR_DROP,"No unpinned loaded PCM for eviction");return;}
 
 	Com_DPrintf( "S_FreeOldestSound: freeing sound %s\n", sfx->soundName );
 

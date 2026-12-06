@@ -87,7 +87,7 @@ static void SCV_Gains(const SCVTrack *t,float *left,float *right){const Cod1Soun
  memcpy(origin,SCV_Origin(t),sizeof(origin));
  range=S_Cod1AliasRtcwRange(p->dist_min,p->dist_max,SOUND_RANGE_DEFAULT);S_SpatializeOrigin(origin,255,&l,&r,range);
  gain=p->gain;
- if(t->request.mix_mode==2&&SCV_MasterActive()) {VectorSubtract(origin,listener_origin,delta);atten=VectorNormalize(delta)-range*.064f;if(atten<0)atten=0;atten=1-atten/range;if(atten<0)atten=0;
+ if(t->request.mix_mode==2&&S_Cod1AliasMasterActive()) {VectorSubtract(origin,listener_origin,delta);atten=VectorNormalize(delta)-range*.064f;if(atten<0)atten=0;atten=1-atten/range;if(atten<0)atten=0;
   if(gain*atten>t->request.slave_cap*C1S_ALIAS_GAIN&&gain*atten>0)scale=t->request.slave_cap*C1S_ALIAS_GAIN/(gain*atten);
  }
  gain*=scale*s_volume->value*snd.volCurrent;if(s_mute->value)gain=0;*left=(float)l/255*gain;*right=(float)r/255*gain;

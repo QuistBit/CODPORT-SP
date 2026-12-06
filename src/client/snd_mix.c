@@ -37,6 +37,7 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "snd_local.h"
 #include "snd_cod1_alias.h"
+#include "snd_cod1_loaded_owner.h"
 
 portable_samplepair_t paintbuffer[PAINTBUFFER_SIZE];
 static int snd_vol;
@@ -592,6 +593,9 @@ static void S_PaintChannelFrom16Cod1( channel_t *ch, const sfx_t *sc, int count,
 }
 
 #include "snd_cod1_loaded_loop.inc"
+void S_Cod1LoadedPaint(channel_t *channel,const sfx_t *sfx,int count,int cursor) {
+    S_PaintChannelFrom16Cod1Loop(channel,sfx,count,cursor,0);
+}
 
 /*
 ===================
@@ -981,6 +985,7 @@ void S_PaintChannels( int endtime ) {
 			} while ( ltime < end );
 		}
 
+		S_Cod1LoadedMix(s_paintedtime,end-s_paintedtime);
 		// transfer out according to DMA format
         if(ALab_Active())S_AL_RenderBlock(paintbuffer,end-s_paintedtime);
 		S_TransferPaintBuffer( end );
