@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 140,
+  "last_completed_development_iteration": 141,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 76,
+    "completed_iterations_since_anchor": 77,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0142 private fresh preparation/ENGINE components accepted, no activation/game/full attempt/pass reset; user3800/VPSinput remain pending.",
+      "reason": "E0143 private native server namespace/module lifecycle components accepted; no activation/game/full attempt/pass reset, user3800/VPSinput remain pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 140
+      "last_checked_iteration": 141
     }
   },
   "last_full_training_attempt": {
@@ -452,40 +452,38 @@
       }
     ],
     "last_research_result": {
-      "id": "E0142-native-fresh-preparation",
-      "iteration": 140,
-      "source_parent": "d7d02596003b2f45d249780447065528e89b45bf",
+      "id": "E0143-native-namespace-lifetime",
+      "iteration": 141,
+      "source_parent": "f9346342fda3efa9961b065396ea184e63e55d53",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "review_candidate_src_tree": "6c60bb55af38eb1fef3723f19e4094937266b10a",
-      "status": "FRESH_PREPARATION_COMPONENT_ACCEPTED_REVIEW_ONLY_HOLD",
+      "review_candidate_src_tree": "3b6160971777d400d24885d2c5e4a2ed68f1b52a",
+      "status": "NATIVE_NAMESPACE_LIFETIME_COMPONENT_ACCEPTED_REVIEW_ONLY_HOLD",
       "production_changed": false,
       "review_patch_changed": true,
-      "new_groups_per_mode": 15,
-      "inherited_groups_per_mode": 60,
-      "original_comparisons": 168,
-      "ENGINE_compile": "PASS_2TU_LINK_60_REUSED",
-      "ENGINE_sha256": "dad79c71bc5f17381e695fcf15bdb139ff5d329e76a7960f4327ee6548c98950",
+      "new_groups_per_mode": 22,
+      "inherited_groups_per_mode": 16,
+      "ENGINE_compile": "PASS_1TU_LINK_61_REUSED",
+      "ENGINE_sha256": "e54c84d915c5ede00f95011fba8ec1d8724d6b3138c8d87ab93a35ed5349d9ca",
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0140/README.md"
+      "evidence": "evidence/iteration-0141/README.md"
     },
     "last_component_result": {
-      "id": "E0142-native-fresh-preparation",
-      "iteration": 140,
-      "source_parent": "d7d02596003b2f45d249780447065528e89b45bf",
+      "id": "E0143-native-namespace-lifetime",
+      "iteration": 141,
+      "source_parent": "f9346342fda3efa9961b065396ea184e63e55d53",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "review_candidate_src_tree": "6c60bb55af38eb1fef3723f19e4094937266b10a",
-      "status": "FRESH_PREPARATION_COMPONENT_ACCEPTED_REVIEW_ONLY_HOLD",
+      "review_candidate_src_tree": "3b6160971777d400d24885d2c5e4a2ed68f1b52a",
+      "status": "NATIVE_NAMESPACE_LIFETIME_COMPONENT_ACCEPTED_REVIEW_ONLY_HOLD",
       "production_changed": false,
       "review_patch_changed": true,
-      "new_groups_per_mode": 15,
-      "inherited_groups_per_mode": 60,
-      "original_comparisons": 168,
-      "ENGINE_compile": "PASS_2TU_LINK_60_REUSED",
-      "ENGINE_sha256": "dad79c71bc5f17381e695fcf15bdb139ff5d329e76a7960f4327ee6548c98950",
+      "new_groups_per_mode": 22,
+      "inherited_groups_per_mode": 16,
+      "ENGINE_compile": "PASS_1TU_LINK_61_REUSED",
+      "ENGINE_sha256": "e54c84d915c5ede00f95011fba8ec1d8724d6b3138c8d87ab93a35ed5349d9ca",
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0140/README.md"
+      "evidence": "evidence/iteration-0141/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -531,22 +529,21 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0142-native-fresh-preparation",
-      "iteration": 140,
-      "source_parent": "d7d02596003b2f45d249780447065528e89b45bf",
+      "id": "E0143-native-namespace-lifetime",
+      "iteration": 141,
+      "source_parent": "f9346342fda3efa9961b065396ea184e63e55d53",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "review_candidate_src_tree": "6c60bb55af38eb1fef3723f19e4094937266b10a",
-      "status": "FRESH_PREPARATION_COMPONENT_ACCEPTED_REVIEW_ONLY_HOLD",
+      "review_candidate_src_tree": "3b6160971777d400d24885d2c5e4a2ed68f1b52a",
+      "status": "NATIVE_NAMESPACE_LIFETIME_COMPONENT_ACCEPTED_REVIEW_ONLY_HOLD",
       "production_changed": false,
       "review_patch_changed": true,
-      "new_groups_per_mode": 15,
-      "inherited_groups_per_mode": 60,
-      "original_comparisons": 168,
-      "ENGINE_compile": "PASS_2TU_LINK_60_REUSED",
-      "ENGINE_sha256": "dad79c71bc5f17381e695fcf15bdb139ff5d329e76a7960f4327ee6548c98950",
+      "new_groups_per_mode": 22,
+      "inherited_groups_per_mode": 16,
+      "ENGINE_compile": "PASS_1TU_LINK_61_REUSED",
+      "ENGINE_sha256": "e54c84d915c5ede00f95011fba8ec1d8724d6b3138c8d87ab93a35ed5349d9ca",
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0140/README.md"
+      "evidence": "evidence/iteration-0141/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -951,11 +948,11 @@
       "E0136 closed both CGAME declaration warnings; preserve exact declarations/shared helper; actual paired source/VM/owner/resource components/ASan and changed module ABI builds sufficient",
       "Keep parser/provider HOLD/selectorOFF until whole dependency ready; no repeated channel/loop/kernel/global/P0 audit, then full audio/model/FS/CM bootstrap/profile"
     ],
-    "evidence": "evidence/iteration-0140/README.md",
+    "evidence": "evidence/iteration-0141/README.md",
     "not_external_blocker": true,
-    "review_candidate_src_tree": "6c60bb55af38eb1fef3723f19e4094937266b10a",
-    "completed_part": "Clock/source/registered fresh preparation and original class-specific numeric comparison accepted bounded; not actual entity/variant selection/voice/seek/scene/restart playback.",
+    "review_candidate_src_tree": "3b6160971777d400d24885d2c5e4a2ed68f1b52a",
+    "completed_part": "Clock/source/fresh preparation and exact server namespace module/retirement lifecycle accepted bounded; no actual per-entity variant/scene/voice/seek/paired restart playback.",
     "review_candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
-    "next_concrete_step": "C2B2C/actual native consumer: bind genuine entity/variant/allocation/scene, deliver every clock pause/resume/current-rate transition once to native voices before commands, physical seek and namespace restart/unload; keep HOLD until paired pipeline ready, no closed probe repetition."
+    "next_concrete_step": "C2B2C2 genuine CG entity/allocation/alias/variant/native scene consumer into E0142 Fresh and actual pool/backend, with every-frame pause/resume/current-rate transitions/physical seek; foreign legacy occupied bank not adopted, whole pipeline remains HOLD."
   }
 }

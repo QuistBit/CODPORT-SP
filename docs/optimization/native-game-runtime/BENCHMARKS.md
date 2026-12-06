@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0143/0141 — functional lifetime repair, no speed A/B.** Candidate`3b6160971777d400d24885d2c5e4a2ed68f1b52a`, ENGINE`e54c84d915c5ede00f95011fba8ec1d8724d6b3138c8d87ab93a35ed5349d9ca`/2038272B;1TU/link summed waits1.777s/61objects reused.16+22groups/config plain/ASan PASS; fixed shadow32848B and local retirement copy. [CPU/wall/RSS/commands](evidence/iteration-0141/validation-summary.json). No fullSV/FPS/throughput claim; unchanged numeric/backend witnesses reused.
+
 **E0142/0140 — functional restoration, no speed A/B.** Candidate`6c60bb55af38eb1fef3723f19e4094937266b10a`, ENGINE`dad79c71bc5f17381e695fcf15bdb139ff5d329e76a7960f4327ee6548c98950`/2036224B;2TU/link summed waits2.960s,60objects reused.15+60groups/config ASan +168original comparisons PASS. [CPU/wall/RSS/commands](evidence/iteration-0140/validation-summary.json). No fullSV/FPS/performance claim.
 
 **E0141/0139 — functional clock producer, no speed A/B.** Candidate`510d6b7d18342e0536bdd16c69f95b3b1b1b73ec`, ENGINE`b6cbe79e1932c787fe1bfe141909a65e0b090fbfad6a2d2dd0df3bf3a2e15d32`/2036224B;1actual TU/link summed measured waits2.391s,61unchanged ENGINE objects reused, whole module notASan.30groups/config plain/ASan PASS. [CPU/wall/RSS/commands/deps](evidence/iteration-0139/validation-summary.json). Process/compile receipts are not server cost or hardware/software FPS; no throughput claim.
