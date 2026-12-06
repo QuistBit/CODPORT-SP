@@ -1,0 +1,86 @@
+diff --git a/src/game/bg_cod1_native_sound_bank.h b/src/game/bg_cod1_native_sound_bank.h
+index e7462b4..9f91158 100644
+--- a/src/game/bg_cod1_native_sound_bank.h
++++ b/src/game/bg_cod1_native_sound_bank.h
+@@ -11 +11 @@
+-#define C1NS_GAME_ABI (COD1_STATE_ABI+0x20000)
++#define C1NS_GAME_ABI (COD1_STATE_ABI+0x30000)
+diff --git a/src/game/bg_cod1_native_sound_entity.h b/src/game/bg_cod1_native_sound_entity.h
+index 341d169..6e466b8 100644
+--- a/src/game/bg_cod1_native_sound_entity.h
++++ b/src/game/bg_cod1_native_sound_entity.h
+@@ -8 +8,2 @@
+-enum {C1NE_PUBLISH=1,C1NE_RETIRE=2,C1NE_OK=1,C1NE_STALE=2,C1NE_CAPACITY=32};
++#define C1NE_CURRENT_COMMAND 0x434e4501
++enum {C1NE_PUBLISH=1,C1NE_RETIRE=2,C1NE_CURRENT=3,C1NE_OK=1,C1NE_STALE=2,C1NE_CAPACITY=32};
+@@ -13 +14 @@ typedef struct {uint64_t module_revision,epoch,serial;uint32_t entity,generation
+-static int C1NE_Valid(const c1neRequest_t*q){return q&&q->version==C1NE_VERSION&&q->bytes==sizeof(*q)&&!q->reserved&&!q->reserved2&&q->epoch&&q->serial&&q->serial!=UINT64_MAX&&q->entity<MAX_GENTITIES&&q->generation&&(q->operation==C1NE_PUBLISH||q->operation==C1NE_RETIRE);}
++static int C1NE_Valid(const c1neRequest_t*q){return q&&q->version==C1NE_VERSION&&q->bytes==sizeof(*q)&&!q->reserved&&!q->reserved2&&q->epoch&&q->serial&&q->serial!=UINT64_MAX&&q->entity<MAX_GENTITIES&&q->generation&&(q->operation==C1NE_PUBLISH||q->operation==C1NE_RETIRE||q->operation==C1NE_CURRENT);}
+diff --git a/src/game/g_local.h b/src/game/g_local.h
+index 793e7b5..8c48432 100644
+--- a/src/game/g_local.h
++++ b/src/game/g_local.h
+@@ -1277,0 +1278,2 @@ int trap_Cod1NativeSoundEntity(const c1neRequest_t*);
++int G_Cod1NativeSoundFrameClosed(void);
++int G_Cod1TurretFactorySoundCurrent(const c1neRequest_t*,size_t);
+diff --git a/src/game/g_main.c b/src/game/g_main.c
+index 007d1f1..b0f9263 100644
+--- a/src/game/g_main.c
++++ b/src/game/g_main.c
+@@ -285,0 +286 @@ static unsigned g_frameSliceStart,g_frameSliceBudget;
++int G_Cod1NativeSoundFrameClosed(void){return g_frameSliceStage==G_FRAME_CLOSED&&!level.spawning&&!level.restarted;}
+@@ -315,0 +317,6 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
++	case C1NE_CURRENT_COMMAND:
++#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
++        return G_Cod1TurretFactorySoundCurrent((const c1neRequest_t*)(intptr_t)arg0,(size_t)(uint32_t)arg1);
++#else
++        return 0;
++#endif
+diff --git a/src/game/gsc_host/g_cod1_turret_factory.inc b/src/game/gsc_host/g_cod1_turret_factory.inc
+index c3f7267..56fc99a 100644
+--- a/src/game/gsc_host/g_cod1_turret_factory.inc
++++ b/src/game/gsc_host/g_cod1_turret_factory.inc
+@@ -70,0 +71,13 @@ static int GscTurretFactoryThreadCurrent(const GscEntityRef*ref,uint64_t serial)
++/* Synchronous readonly GAME export; no VM turn, notification, capability
++ * promotion or cached Session grant. Every live consumer revalidates it. */
++int G_Cod1TurretFactorySoundCurrent(const c1neRequest_t*input,size_t bytes){
++ c1neRequest_t q;GscEntityRef ref;GscTurretFactoryRow*r;GscSessionSnapshot before,after;
++ if(!input||bytes!=sizeof(q)||GscTurretFactoryPrivate(input,sizeof(q))||gscTestBusy||gscFactoryTurretBusy||!G_Cod1NativeSoundFrameClosed())return 0;
++ q=*input;if(!C1NE_Valid(&q)||q.operation!=C1NE_CURRENT||q.target_time!=level.time)return 0;
++ memset(&ref,0,sizeof(ref));ref.epoch=q.epoch;ref.slot=q.entity;ref.generation=q.generation;r=GscTurretFactoryFind(&ref);
++ if(!r||r->itemOwnerKind!=C1_ITEM_OWNER_MAP||!r->committed||r->serial!=q.serial||!r->frameStamped||r->frameResult!=1||r->frameTime!=level.time||r->frameNumber!=level.framenum||!GscTurretFactoryBody(r)||memcmp(&q.state,&g_entities[ref.slot].s,sizeof(q.state)))return 0;
++ if(!gsc_session_snapshot(r->session,&before)||before.session_id!=r->sessionId||!before.has_runtime||before.state!=GSC_SESSION_RUNNING||before.busy||before.error[0]||before.origin_host_ms<0||before.last_host_ms!=level.time||(int64_t)level.time-before.origin_host_ms!=before.logical_ms)return 0;
++ if(!GscTurretFactoryThreadCurrent(&ref,q.serial))return 0;
++ /* The callback-capable owner check precedes all final readonly fences. */
++ return !gscTestBusy&&!gscFactoryTurretBusy&&G_Cod1NativeSoundFrameClosed()&&level.time==q.target_time&&r->frameStamped&&r->frameResult==1&&r->frameTime==level.time&&r->frameNumber==level.framenum&&r->serial==q.serial&&GscVehicleRef(&r->owner,&ref)&&GscTurretFactoryBody(r)&&!memcmp(&q.state,&g_entities[ref.slot].s,sizeof(q.state))&&gsc_session_snapshot(r->session,&after)&&!memcmp(&before,&after,sizeof(before))&&!memcmp(input,&q,sizeof(q));
++}
+diff --git a/src/server/sv_cod1_native_sound_entity.inc b/src/server/sv_cod1_native_sound_entity.inc
+index bc4ee4c..cd79f4b 100644
+--- a/src/server/sv_cod1_native_sound_entity.inc
++++ b/src/server/sv_cod1_native_sound_entity.inc
+@@ -8 +8,2 @@ static uint64_t c1neFloor[MAX_GENTITIES];
+-static void C1NE_Clear(void){memset(c1neRows,0,sizeof(c1neRows));memset(c1neFloor,0,sizeof(c1neFloor));}
++static int c1neReading;
++static void C1NE_Clear(void){if(com_errorEntered)c1neReading=0;memset(c1neRows,0,sizeof(c1neRows));memset(c1neFloor,0,sizeof(c1neFloor));}
+@@ -14 +15 @@ static int SV_Cod1NativeSoundEntity(const c1neRequest_t*input){
+- if(!input)return 0;q=*input;if(!C1NE_Valid(&q))return 0;
++ if(!input)return 0;q=*input;if(!C1NE_Valid(&q)||(q.operation!=C1NE_PUBLISH&&q.operation!=C1NE_RETIRE))return 0;
+@@ -31 +32 @@ static int SV_Cod1NativeSoundEntity(const c1neRequest_t*input){
+-int SV_Cod1NativeSoundEntityRead(unsigned slot,const entityState_t*expected,c1neReceipt_t*out){C1NERow*row;sharedEntity_t*e;
++static int C1NE_AllocationRead(unsigned slot,const entityState_t*expected,c1neReceipt_t*out){C1NERow*row;sharedEntity_t*e;
+@@ -35,0 +37,15 @@ int SV_Cod1NativeSoundEntityRead(unsigned slot,const entityState_t*expected,c1ne
++
++/* A cached allocation is only a dependency. Obtain live private GAME owner
++ * evidence through the real native VM boundary and accept exactly its own
++ * enter/leave serial pair; unknown nested dispatch never renews authority. */
++int SV_Cod1NativeSoundEntityRead(unsigned slot,const entityState_t*expected,c1neReceipt_t*out){
++ c1neReceipt_t before,after;c1neRequest_t q,intent;vmInvocation_t parent,returned;vm_t*owner;uint64_t revision;int server,time,state,count,size,result=0;void*entities;
++ if(c1neReading||!out||!expected||!currentVM||currentVM==gvm||!VM_Cod1InvocationRead(currentVM,&parent)||parent.serial>UINT64_MAX-2||!C1NE_AllocationRead(slot,expected,&before))return 0;
++ memset(&q,0,sizeof(q));q.version=C1NE_VERSION;q.bytes=sizeof(q);q.operation=C1NE_CURRENT;q.epoch=before.epoch;q.serial=before.serial;q.entity=before.entity;q.generation=before.generation;q.target_time=before.time;q.state=*expected;intent=q;
++ owner=gvm;revision=c1nsRevision;server=sv.serverId;time=svs.time;state=sv.state;entities=sv.gentities;count=sv.num_entities;size=sv.gentitySize;c1neReading=1;
++ if(VM_Call(owner,C1NE_CURRENT_COMMAND,(int)(intptr_t)&q,(int)sizeof(q))!=C1NE_OK)goto done;
++ if(com_errorEntered||gvm!=owner||c1nsRevision!=revision||sv.serverId!=server||svs.time!=time||sv.state!=state||sv.gentities!=entities||sv.num_entities!=count||sv.gentitySize!=size||memcmp(&q,&intent,sizeof(q))||!VM_Cod1InvocationRead(parent.vm,&returned))goto done;
++ if(returned.vm!=parent.vm||returned.instance!=parent.instance||returned.serial!=parent.serial+2||returned.invocation!=parent.invocation||returned.dll!=parent.dll||returned.entry!=parent.entry||returned.command!=parent.command||returned.arguments!=parent.arguments||!C1NE_AllocationRead(slot,&intent.state,&after)||memcmp(&before,&after,sizeof(before)))goto done;
++ *out=after;result=1;
++done:c1neReading=0;return result;
++}

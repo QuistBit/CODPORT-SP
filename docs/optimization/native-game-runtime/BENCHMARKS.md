@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0145/0143 — functional currentness boundary, no speed A/B.** Candidate`283069527d94176da0c8c7b0ebeb520ee3d89fb5`; full4module build166.266s wall, ENGINE`14c97e714f08c4c36a925172ec0e568a9ca70b5c79c165c295d484922bbb7347`/2039296B, GAME`37b7ec9f94e6f0ee413bcfe296e8709ff9766c02e0f6fe20e96dee3918d76b0f`/4079616B. [Component/build CPU/wall/RSS/commands](evidence/iteration-0143/validation-summary.json). Live query cost unprofiled before activation; wrapper CPU/RSS not aggregate build or SV cost, no FPS/performance claim.
+
 **E0144/0142 — functional owner transport, no speed A/B.** Candidate`fe69c12c8367b9d7a8573e9258886c6468722a76`; full4module build176.650s wall, ENGINE`a9bf04d26be5107d95a6e0cd0fbc6c96fc32d1c3f408a0f6cf3f2ea14688a988`/2039296B, GAME`f673607d856878acf27404abc8d4230f9b608afcfa2a2c8951bcff2df6da5e0b`/4078080B.32native rows + per-slot uint64 replay floors; no audio parse/draw/backend in publication. [Component/build CPU/wall/RSS](evidence/iteration-0142/validation-summary.json). Wrapper CPU/RSS not aggregate compiler/SV cost; no performance/FPS claim.
 
 **E0143/0141 — functional lifetime repair, no speed A/B.** Candidate`3b6160971777d400d24885d2c5e4a2ed68f1b52a`, ENGINE`e54c84d915c5ede00f95011fba8ec1d8724d6b3138c8d87ab93a35ed5349d9ca`/2038272B;1TU/link summed waits1.777s/61objects reused.16+22groups/config plain/ASan PASS; fixed shadow32848B and local retirement copy. [CPU/wall/RSS/commands](evidence/iteration-0141/validation-summary.json). No fullSV/FPS/throughput claim; unchanged numeric/backend witnesses reused.
