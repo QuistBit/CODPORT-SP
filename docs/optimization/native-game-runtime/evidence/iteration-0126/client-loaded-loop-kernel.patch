@@ -1,0 +1,290 @@
+diff --git a/src/client/snd_cod1_loaded_loop.inc b/src/client/snd_cod1_loaded_loop.inc
+new file mode 100644
+index 0000000..0e9369a
+--- /dev/null
++++ b/src/client/snd_cod1_loaded_loop.inc
+@@ -0,0 +1,48 @@
++/* Loaded PCM loop kernel. The caller owns the playback cursor and alias
++ * lifetime; this function neither registers a resource nor draws random values.
++ * Fractional interpolation wraps to the FIRST real sample at EOF, including
++ * across sndBuffer chunks. This is the port PCM model, not Miles parity.
++ * Current legacy alias loops retain their existing unit pitch/global cursor.
++ */
++static void S_PaintChannelFrom16Cod1Loop(channel_t *ch, const sfx_t *sc,
++                                       int count, int sampleOffset, int bufferOffset) {
++    portable_samplepair_t *out = &paintbuffer[bufferOffset];
++    sndBuffer *chunk = sc->soundData;
++    int base = 0, i, left = ch->leftvol * snd_vol, right = ch->rightvol * snd_vol;
++    double position;
++    if (!chunk || sc->soundLength <= 0 || sampleOffset < 0 ||
++        !isfinite(ch->cod1Pitch) || ch->cod1Pitch <= 0) return;
++    /* Preserve the existing integer mixer for the live legacy adapter. No
++     * interpolation or floating-point work per sample at unit pitch. */
++    if (ch->cod1Pitch == 1.0f) {
++        int cursor = sampleOffset % sc->soundLength, painted = 0;
++        while (painted < count) {
++            int n = sc->soundLength - cursor;
++            if (n > count - painted) n = count - painted;
++            S_PaintChannelFrom16(ch, sc, n, cursor, bufferOffset + painted);
++            painted += n;
++            cursor = 0;
++        }
++        return;
++    }
++    position = fmod((double)sampleOffset * ch->cod1Pitch, (double)sc->soundLength);
++    for (i = 0; i < count; ++i) {
++        int index = (int)position, offset, value;
++        short a, b;
++        if (index < base) { chunk = sc->soundData; base = 0; }
++        while (index >= base + SND_CHUNK_SIZE) {
++            chunk = chunk->next;
++            base += SND_CHUNK_SIZE;
++        }
++        offset = index - base;
++        a = chunk->sndChunk[offset];
++        if (index + 1 == sc->soundLength) b = sc->soundData->sndChunk[0];
++        else if (offset + 1 < SND_CHUNK_SIZE) b = chunk->sndChunk[offset + 1];
++        else b = chunk->next->sndChunk[0];
++        value = S_Cod1AliasLerp16(a, b, (float)(position - index));
++        out[i].left += (value * left) >> 8;
++        out[i].right += (value * right) >> 8;
++        position += ch->cod1Pitch;
++        if (position >= sc->soundLength) position = fmod(position, (double)sc->soundLength);
++    }
++}
+diff --git a/src/client/snd_dma.c b/src/client/snd_dma.c
+index 2eb49cd..5e92ef6 100644
+--- a/src/client/snd_dma.c
++++ b/src/client/snd_dma.c
+@@ -1163,0 +1164,5 @@ void S_AddLoopSounds( void ) {
++		/* Initialize on every reuse: only selected loaded alias loops use the
++		 * wrap-capable PCM kernel. Ownership/phase/pitch transport is separate;
++		 * this legacy adapter retains unit pitch and the existing global cursor. */
++		ch->cod1Alias = loop->cod1SlaveCap >= 0;
++		ch->cod1Pitch = 1.0f;
+diff --git a/src/client/snd_mix.c b/src/client/snd_mix.c
+index 6834612..81e2d2e 100644
+--- a/src/client/snd_mix.c
++++ b/src/client/snd_mix.c
+@@ -593,0 +594,2 @@ static void S_PaintChannelFrom16Cod1( channel_t *ch, const sfx_t *sc, int count,
++#include "snd_cod1_loaded_loop.inc"
++
+@@ -930,0 +933,5 @@ void S_PaintChannels( int endtime ) {
++			if (ch->cod1Alias && sc->soundCompressionMethod == 0) {
++				S_PaintChannelFrom16Cod1Loop(ch, sc, end - ltime,
++				                           ltime % sc->soundLength, 0);
++				continue;
++			}
+diff --git a/tools/tests/cod1_loaded_loop_test.c b/tools/tests/cod1_loaded_loop_test.c
+new file mode 100644
+index 0000000..c5b0145
+--- /dev/null
++++ b/tools/tests/cod1_loaded_loop_test.c
+@@ -0,0 +1,125 @@
++/* Actual mixer functions, actual snd_local.h layouts, synthetic signed PCM.
++ * No game or original Miles mixer is substituted by this component. */
++#include "snd_local.h"
++#include "snd_cod1_alias.h"
++#include <assert.h>
++#include <float.h>
++#include <limits.h>
++#include <stdio.h>
++
++portable_samplepair_t paintbuffer[PAINTBUFFER_SIZE];
++static portable_samplepair_t expected[PAINTBUFFER_SIZE];
++static int snd_vol = 173;
++snd_t snd;
++channel_t loop_channels[MAX_CHANNELS];
++int numLoopChannels;
++static int milliseconds = 10;
++int Sys_Milliseconds(void) { return milliseconds++; }
++static void S_SpatializeOrigin(vec3_t origin, int master, int *l, int *r, float range) {
++    (void)origin; (void)range; *l = master; *r = master / 2;
++}
++static float S_Cod1SlaveScale(const vec3_t origin, float range, float gain, float cap) {
++    (void)origin; (void)range; (void)gain; (void)cap; return 1;
++}
++#include "loaded_loop_production.inc"
++
++static sndBuffer chunks[3];
++static short samples[3 * SND_CHUNK_SIZE];
++static int cases;
++static void clear(void) {
++    int i;
++    for (i = 0; i < PAINTBUFFER_SIZE; ++i) {
++        paintbuffer[i].left = expected[i].left = 17;
++        paintbuffer[i].right = expected[i].right = -29;
++    }
++}
++static void unit_control(channel_t *ch, sfx_t *s, int n, int cursor, int output) {
++    int done = 0;
++    cursor %= s->soundLength;
++    while (done < n) {
++        int k = s->soundLength - cursor;
++        if (k > n - done) k = n - done;
++        S_PaintChannelFrom16(ch, s, k, cursor, output + done);
++        done += k; cursor = 0;
++    }
++}
++static void check(channel_t *ch, sfx_t *s, int n, int cursor, int output) {
++    int i;
++    clear();
++    if (ch->cod1Pitch == 1) {
++        /* Control is the unchanged production integer painter with its
++         * pre-change logical EOF segmentation, not an approximate oracle. */
++        unit_control(ch, s, n, cursor, output);
++        memcpy(expected, paintbuffer, sizeof(expected));
++        for (i = 0; i < PAINTBUFFER_SIZE; ++i) { paintbuffer[i].left = 17; paintbuffer[i].right = -29; }
++    } else {
++        for (i = 0; i < n; ++i) {
++            double p = fmod(((double)cursor + i) * ch->cod1Pitch, (double)s->soundLength);
++            int a = (int)p, b = (a + 1) % s->soundLength;
++            int value = (int)((1 - (float)(p-a)) * samples[a] + (float)(p-a) * samples[b]);
++            expected[output+i].left += (value * ch->leftvol * snd_vol) >> 8;
++            expected[output+i].right += (value * ch->rightvol * snd_vol) >> 8;
++        }
++    }
++    S_PaintChannelFrom16Cod1Loop(ch, s, n, cursor, output);
++    assert(!memcmp(expected, paintbuffer, sizeof(expected)));
++    ++cases;
++}
++int main(void) {
++    int i, j, k;
++    int lengths[] = {1, 2, 5, SND_CHUNK_SIZE-1, SND_CHUNK_SIZE, SND_CHUNK_SIZE+1, 2*SND_CHUNK_SIZE+3};
++    int offsets[] = {0, 1, 1023, 1024, 1025, 6001};
++    float pitches[] = {.25f, .5f, 1, 1.5f, 2, 4, .7f};
++    channel_t ch;
++    sfx_t s;
++    memset(&ch, 0, sizeof(ch)); memset(&s, 0, sizeof(s));
++    ch.leftvol = 239; ch.rightvol = 37;
++    for (i = 0; i < 3*SND_CHUNK_SIZE; ++i) {
++        samples[i] = (short)((i * 331) % 65536 - 32768);
++        chunks[i / SND_CHUNK_SIZE].sndChunk[i % SND_CHUNK_SIZE] = samples[i];
++    }
++    for (i = 0; i < 2; ++i) chunks[i].next = chunks+i+1;
++    s.soundData = chunks;
++    for (i = 0; i < sizeof(lengths)/sizeof(lengths[0]); ++i) {
++        s.soundLength = lengths[i];
++        for (j = 0; j < sizeof(pitches)/sizeof(pitches[0]); ++j) {
++            ch.cod1Pitch = pitches[j];
++            for (k = 0; k < sizeof(offsets)/sizeof(offsets[0]); ++k) check(&ch, &s, PAINTBUFFER_SIZE-9, offsets[k], 4);
++            check(&ch, &s, 1, s.soundLength-1, PAINTBUFFER_SIZE-1);
++            /* Independent block sizes keep the same caller-owned phase. */
++            clear(); S_PaintChannelFrom16Cod1Loop(&ch, &s, 113, 51, 0);
++            S_PaintChannelFrom16Cod1Loop(&ch, &s, 217, 164, 113);
++            memcpy(expected, paintbuffer, sizeof(expected));
++            for (k = 0; k < PAINTBUFFER_SIZE; ++k) { paintbuffer[k].left = 17; paintbuffer[k].right = -29; }
++            S_PaintChannelFrom16Cod1Loop(&ch, &s, 330, 51, 0);
++            assert(!memcmp(expected, paintbuffer, sizeof(expected))); ++cases;
++        }
++    }
++    s.soundLength = 5; ch.cod1Pitch = .5f; check(&ch, &s, 40, INT_MAX-4, 3);
++    /* A one-shot still holds its LAST sample at a fractional EOF; only the
++     * new loop kernel interpolates toward the first sample. */
++    clear(); S_PaintChannelFrom16Cod1(&ch, &s, 1, 9, 0);
++    assert(paintbuffer[0].left == 17 + ((samples[4] * ch.leftvol * snd_vol) >> 8));
++    memcpy(expected, paintbuffer, sizeof(expected));
++    paintbuffer[0].left=17; paintbuffer[0].right=-29;
++    S_PaintChannelFrom16Cod1Loop(&ch, &s, 1, 9, 0);
++    assert(memcmp(expected,paintbuffer,sizeof(expected))); ++cases;
++    /* Reject invalid pitch/empty input without writing even one sample. */
++    { float bad[] = {0, -1, NAN, INFINITY};
++      for (i = 0; i < 4; ++i) { clear(); ch.cod1Pitch = bad[i]; S_PaintChannelFrom16Cod1Loop(&ch, &s, 17, 0, 0); assert(!memcmp(expected,paintbuffer,sizeof(expected))); ++cases; }
++    }
++    ch.cod1Pitch = 1; clear(); S_PaintChannelFrom16Cod1Loop(&ch,&s,0,0,0); assert(!memcmp(expected,paintbuffer,sizeof(expected))); ++cases;
++    s.soundLength = 0; S_PaintChannelFrom16Cod1Loop(&ch,&s,10,0,0); assert(!memcmp(expected,paintbuffer,sizeof(expected))); ++cases;
++    s.soundLength = 5; S_PaintChannelFrom16Cod1Loop(&ch,&s,10,-1,0); assert(!memcmp(expected,paintbuffer,sizeof(expected))); ++cases;
++    s.soundData = NULL; S_PaintChannelFrom16Cod1Loop(&ch,&s,10,0,0); assert(!memcmp(expected,paintbuffer,sizeof(expected))); ++cases;
++    /* Actual producer must clear the marker when the loop slot is reused
++     * by an ordinary sound. Spatialization is an authored external leaf. */
++    s.soundData=chunks; snd.numLoopSounds=1; snd.volCurrent=1;
++    snd.loopSounds[0].sfx=&s; snd.loopSounds[0].range=1250; snd.loopSounds[0].vol=255;
++    snd.loopSounds[0].cod1SlaveCap=.75f; S_AddLoopSounds();
++    assert(numLoopChannels==1 && loop_channels[0].cod1Alias && loop_channels[0].cod1Pitch==1); ++cases;
++    snd.loopSounds[0].cod1SlaveCap=-1; loop_channels[0].cod1Pitch=4; S_AddLoopSounds();
++    assert(numLoopChannels==1 && !loop_channels[0].cod1Alias && loop_channels[0].cod1Pitch==1); ++cases;
++    printf("PASS %d loaded PCM loop cases; actual integer control and producer\n", cases);
++    return 0;
++}
+diff --git a/tools/tests/run_cod1_loaded_loop_test.py b/tools/tests/run_cod1_loaded_loop_test.py
+new file mode 100644
+index 0000000..5e025d2
+--- /dev/null
++++ b/tools/tests/run_cod1_loaded_loop_test.py
+@@ -0,0 +1,76 @@
++"""Run from an x86 MSVC developer environment; no game data or GUI required."""
++import argparse
++import hashlib
++import json
++from pathlib import Path
++import re
++import shutil
++import sys
++
++import run_gsc_float32_randomfloat_test as w
++
++ROOT = Path(__file__).resolve().parents[2]
++
++
++def fragment(path, name):
++    text = path.read_text(encoding="utf-8")
++    masked = re.sub(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'',
++                    lambda m: " " * len(m[0]), text, flags=re.S)
++    match = re.search(r"^(?:static )?void " + re.escape(name) + r"\s*\(", masked, re.M)
++    if not match:
++        raise ValueError(name)
++    start = match.start()
++    opened = masked.index("{", start)
++    depth = 0
++    for end in range(opened, len(masked)):
++        if masked[end] == "{":
++            depth += 1
++        elif masked[end] == "}":
++            depth -= 1
++            if not depth:
++                return text[start:end + 1] + "\n"
++    raise ValueError("Unclosed " + name)
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--build-dir", type=Path, required=True)
++    parser.add_argument("--asan", action="store_true")
++    args = parser.parse_args()
++    out = args.build_dir.resolve()
++    out.mkdir(parents=True, exist_ok=False)
++    cc = Path(shutil.which("cl.exe") or "cl.exe")
++    inputs = [ROOT / p for p in ("src/client/snd_mix.c", "src/client/snd_dma.c",
++                                "src/client/snd_cod1_loaded_loop.inc", "src/client/snd_local.h",
++                                "src/client/snd_cod1_alias.h", "tools/tests/cod1_loaded_loop_test.c")]
++    body = fragment(inputs[0], "S_PaintChannelFrom16")
++    body += fragment(inputs[0], "S_PaintChannelFrom16Cod1")
++    body += '#include "snd_cod1_loaded_loop.inc"\n'
++    body += fragment(inputs[1], "S_AddLoopSounds")
++    (out / "loaded_loop_production.inc").write_text(body, encoding="utf-8")
++    flags = ["/nologo", "/W4", "/O2", "/MT", "/fp:precise", "/DWIN32",
++             "/D_CRT_SECURE_NO_WARNINGS", "/I" + str(ROOT / "src/client"), "/I" + str(out)]
++    if args.asan:
++        flags += ["/fsanitize=address", "/Zi"]
++        shutil.copyfile(cc.parent / "clang_rt.asan_dynamic-i386.dll", out / "clang_rt.asan_dynamic-i386.dll")
++    exe = out / "loaded-loop.exe"
++    commands = [("compile", [str(cc), *flags, str(inputs[-1]), "/Fe:" + str(exe),
++                              "/Fo:" + str(out / "test.obj"), "/link", *(["/DEBUG"] if args.asan else [])]),
++                ("run", [str(exe)])]
++    report = {"status": "running", "asan": args.asan, "inputs": [
++        {"path": p.relative_to(ROOT).as_posix(), "sha256": hashlib.sha256(p.read_bytes()).hexdigest()} for p in inputs], "steps": []}
++    try:
++        for label, command in commands:
++            step = w.measure(command, out, label, w.windows_api(), 90)
++            report["steps"].append(step)
++            if step["exit_code"] or step["timed_out"] or not step["owned_child_reaped"]:
++                raise RuntimeError(label + " failed; inspect " + str(out))
++        report["status"] = "passed"
++        report["result"] = (out / "run.stdout.log").read_text().strip()
++        print(report["result"], flush=True)
++    finally:
++        (out / "receipt.json").write_text(json.dumps(report, indent=2) + "\n")
++
++
++if __name__ == "__main__":
++    main()

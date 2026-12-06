@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 125,
+  "last_completed_development_iteration": 126,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 61,
+    "completed_iterations_since_anchor": 62,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0071 full Training/input blocker unchanged. E0127 native loaded audio gap qualified; actual loaded mixer/transport/lifecycle/selector/real FS/CM still before independent bootstrap. No new full attempt/pass/reset.",
+      "reason": "E0071 full Training/input blocker unchanged. E0128 PCM loop kernel in separate sound branch, not general native ownership/mix/transport. Actual loaded owner/audio/selector/real FS/CM precede bootstrap. No new full attempt/pass/reset.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 125
+      "last_checked_iteration": 126
     }
   },
   "last_full_training_attempt": {
@@ -435,56 +435,60 @@
       }
     ],
     "last_research_result": {
-      "id": "E0127-native-loaded-audio-contract",
-      "iteration": 125,
-      "source_parent": "6ec2b656bdc97859e26b7c4dea852c0a5abd592f",
+      "id": "E0128-loaded-loop-PCM-kernel",
+      "iteration": 126,
+      "source_parent": "f20622696db7cc08f88f38feba5a05e4c976e4b2",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
       "proposal_src_tree": "dd37e254b690a354aa2ec49d6d08dffdd01ebcb9",
-      "status": "QUALIFIED_NATIVE_LOADED_ALIAS_PATH_AND_PORT_HOLD",
+      "status": "ACCEPTED_BOUNDED_LOADED_LOOP_PCM_KERNEL_IN_SEPARATE_BRANCH",
       "production_changed": false,
       "proposal_changed": false,
+      "client_production_changed": true,
+      "client_branch": "optimization/native-loaded-sound-runtime",
+      "client_commit": "545d89a2ab67aa4c8027422c2386f52993ecd566",
+      "client_src_tree": "c8757b1321a38acf551a2499fca39c54218ddcbb",
+      "shared_ABI_changed": false,
       "integration_change_added": false,
-      "native_static_checks": 13,
-      "event_table_targets": 59,
-      "entity_type_targets": 16,
-      "native_code_spans": 12,
-      "actual_parser_HOLD_cases_per_configuration": 4,
+      "component_cases_per_configuration": 404,
       "configurations": [
         "plain",
         "ASan"
       ],
-      "GAME_compile": "REUSED_UNCHANGED_E0126",
-      "GAME_sha256": "4710e808c0d15c077af8a56b30dbb83c9659fe6333a085081041de59fafb69a5",
+      "modules_compile_link": true,
+      "changed_ENGINE_C4013": false,
+      "unchanged_CGAME_C4013_warnings": 2,
       "game_runs": 0,
       "performance_AB": false,
       "full_training": false,
-      "evidence": "evidence/iteration-0125/README.md"
+      "evidence": "evidence/iteration-0126/README.md"
     },
     "last_component_result": {
-      "id": "E0127-native-loaded-audio-contract",
-      "iteration": 125,
-      "source_parent": "6ec2b656bdc97859e26b7c4dea852c0a5abd592f",
+      "id": "E0128-loaded-loop-PCM-kernel",
+      "iteration": 126,
+      "source_parent": "f20622696db7cc08f88f38feba5a05e4c976e4b2",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
       "proposal_src_tree": "dd37e254b690a354aa2ec49d6d08dffdd01ebcb9",
-      "status": "QUALIFIED_NATIVE_LOADED_ALIAS_PATH_AND_PORT_HOLD",
+      "status": "ACCEPTED_BOUNDED_LOADED_LOOP_PCM_KERNEL_IN_SEPARATE_BRANCH",
       "production_changed": false,
       "proposal_changed": false,
+      "client_production_changed": true,
+      "client_branch": "optimization/native-loaded-sound-runtime",
+      "client_commit": "545d89a2ab67aa4c8027422c2386f52993ecd566",
+      "client_src_tree": "c8757b1321a38acf551a2499fca39c54218ddcbb",
+      "shared_ABI_changed": false,
       "integration_change_added": false,
-      "native_static_checks": 13,
-      "event_table_targets": 59,
-      "entity_type_targets": 16,
-      "native_code_spans": 12,
-      "actual_parser_HOLD_cases_per_configuration": 4,
+      "component_cases_per_configuration": 404,
       "configurations": [
         "plain",
         "ASan"
       ],
-      "GAME_compile": "REUSED_UNCHANGED_E0126",
-      "GAME_sha256": "4710e808c0d15c077af8a56b30dbb83c9659fe6333a085081041de59fafb69a5",
+      "modules_compile_link": true,
+      "changed_ENGINE_C4013": false,
+      "unchanged_CGAME_C4013_warnings": 2,
       "game_runs": 0,
       "performance_AB": false,
       "full_training": false,
-      "evidence": "evidence/iteration-0125/README.md"
+      "evidence": "evidence/iteration-0126/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -530,30 +534,32 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0127-native-loaded-audio-contract",
-      "iteration": 125,
-      "source_parent": "6ec2b656bdc97859e26b7c4dea852c0a5abd592f",
+      "id": "E0128-loaded-loop-PCM-kernel",
+      "iteration": 126,
+      "source_parent": "f20622696db7cc08f88f38feba5a05e4c976e4b2",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
       "proposal_src_tree": "dd37e254b690a354aa2ec49d6d08dffdd01ebcb9",
-      "status": "QUALIFIED_NATIVE_LOADED_ALIAS_PATH_AND_PORT_HOLD",
+      "status": "ACCEPTED_BOUNDED_LOADED_LOOP_PCM_KERNEL_IN_SEPARATE_BRANCH",
       "production_changed": false,
       "proposal_changed": false,
+      "client_production_changed": true,
+      "client_branch": "optimization/native-loaded-sound-runtime",
+      "client_commit": "545d89a2ab67aa4c8027422c2386f52993ecd566",
+      "client_src_tree": "c8757b1321a38acf551a2499fca39c54218ddcbb",
+      "shared_ABI_changed": false,
       "integration_change_added": false,
-      "native_static_checks": 13,
-      "event_table_targets": 59,
-      "entity_type_targets": 16,
-      "native_code_spans": 12,
-      "actual_parser_HOLD_cases_per_configuration": 4,
+      "component_cases_per_configuration": 404,
       "configurations": [
         "plain",
         "ASan"
       ],
-      "GAME_compile": "REUSED_UNCHANGED_E0126",
-      "GAME_sha256": "4710e808c0d15c077af8a56b30dbb83c9659fe6333a085081041de59fafb69a5",
+      "modules_compile_link": true,
+      "changed_ENGINE_C4013": false,
+      "unchanged_CGAME_C4013_warnings": 2,
       "game_runs": 0,
       "performance_AB": false,
       "full_training": false,
-      "evidence": "evidence/iteration-0125/README.md"
+      "evidence": "evidence/iteration-0126/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -873,26 +879,32 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B4T2S2B2",
+    "id": "NGR-0117B4T2S2B2B",
+    "parent": "NGR-0117B4T2S2B2",
     "status": "IN_PROGRESS",
-    "mechanism": "Implement genuine general loaded sample/loop ownership and numeric master/slave mixing with a real PCM consumer",
+    "mechanism": "Implement genuine private per-owner loaded sample lanes and numeric master/slave using the E0128 PCM loop kernel",
+    "client_branch": "optimization/native-loaded-sound-runtime",
+    "client_worktree": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-sound-runtime",
+    "client_base_commit": "f20622696db7cc08f88f38feba5a05e4c976e4b2",
+    "client_commit": "545d89a2ab67aa4c8027422c2386f52993ecd566",
+    "client_src_tree": "c8757b1321a38acf551a2499fca39c54218ddcbb",
     "dependencies": [
-      "E0127 exact original CG loop/event/alias API and loaded-versus-stream backend contract",
-      "E0126 independent native alias namespace/current33file proposal source dd37e254b690a354aa2ec49d6d08dffdd01ebcb9",
-      "Existing actual PCM/SCA/loop machinery and closed native parameter math/refresh/retirement"
+      "E0127 closed native loop/event/loaded-vs-stream contract and closed parameter math",
+      "E0128 actual loaded PCM loop kernel; current legacy adapter still unit pitch/global phase",
+      "E0126 separate server33file proposal source dd37e254b690a354aa2ec49d6d08dffdd01ebcb9"
     ],
     "acceptance": [
-      "Begin separate own client/sound branch/worktree from verified active Git base and record SHA/src; keep33file server proposal and SteamDeck untouched, no automatic merge",
-      "Implement real loaded sample/loop owner with exact alias/channel/entity/resource-generation key, fresh versus refresh handle/pitch/RNG rules and stale retirement; preserve numeric master/slave in a real mixer",
-      "Preserve render/interpolated loop versus event origin, partial delivery/map retirement/deletion/reuse/reentry and completion semantics; no forced auto/reclassified stream or empty effect",
-      "Shared transport ABI only separately reviewable paired proposal with actual GAME/CGAME/ENGINE consumers; do not broaden server parser/provider admission before those consumers exist",
-      "Use actual PCM/source components and relevant ASan/changed module builds, reuse closed math/global phase/cache/S1; then full audio lifecycle/selector/realFS/CM/eligible bootstrap/profile"
+      "Continue only own sound branch; never merge/modify SteamDeck/client clocks/camera/prediction/renderer/DObj",
+      "Exact alias/channel/entity/allocation/resource key and actual sample lifetime with retained cursor/handle/pitch, native fresh-versus-refresh RNG and stale/map/delete/reuse/reentry retirement",
+      "Numeric loaded master/slave with actual PCM consumer; preserve existing selected loaded slave caps/SCV streamed masters",
+      "Shared transport ABI only separate reviewable paired GAME/CGAME/ENGINE proposal with real consumers; keep parser/provider HOLD/selectorOFF until ready",
+      "Actual source/PCM/owner components and relevant ASan/changed module checks; reuse unchanged E0128 kernel, close two existing CGAME declaration warnings when touching that consumer",
+      "Then full audio lifecycle/selector/real model/FS/CM eligible bootstrap and performance comparison before activation"
     ],
     "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0124/proposed-map-sound-registry.patch",
     "proposal_src_tree": "dd37e254b690a354aa2ec49d6d08dffdd01ebcb9",
-    "evidence": "evidence/iteration-0125/README.md",
-    "not_external_blocker": true,
-    "then": "Full steady sound lifecycle/selector/resource/trace/bootstrap readiness/profile"
+    "evidence": "evidence/iteration-0126/README.md",
+    "not_external_blocker": true
   },
   "current_test_build": {
     "source_commit": "d166e0942c90b7d4c272b2bedde61b275604d037",
@@ -910,8 +922,8 @@
     "id": "NGR-0117B4T2B2B2B1C",
     "status": "BLOCKED",
     "scope": "Independent map/journal startup, not legacy compatibility",
-    "internal_dependency": "E0127 original loaded sound class/port loaded-master-slave refusal qualified. Actual loaded loop/mixer/resource/transport owner, full audio/selector/real model/FS/CM bootstrap remain internal work.",
-    "evidence": "evidence/iteration-0125/README.md",
+    "internal_dependency": "E0128 PCM loop kernel prerequisite accepted separately; loaded sample ownership/numeric mix/transport, full audio/selector/real model/FS/CM bootstrap still internal work.",
+    "evidence": "evidence/iteration-0126/README.md",
     "blocks_independent_P1_to_P9": false,
     "retry_when": "Prerequisite implementation changes the actual independent route; no legacy replay as substitute"
   }
