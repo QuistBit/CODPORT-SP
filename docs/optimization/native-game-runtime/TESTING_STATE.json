@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 115,
+  "last_completed_development_iteration": 116,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 51,
+    "completed_iterations_since_anchor": 52,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0071 full Training/input blocker unchanged. E0117 actual ENGINE pose query accepted in isolated proposal; GAME private registry/firstthink/frame pending. No new full attempt/pass/reset.",
+      "reason": "E0071 full Training/input blocker unchanged. E0118 GAME tag adapter accepted in isolated proposal; trace/native firstthink/frame not wired. No new full attempt/pass/reset.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 115
+      "last_checked_iteration": 116
     }
   },
   "last_full_training_attempt": {
@@ -435,24 +435,23 @@
       }
     ],
     "last_research_result": {
-      "id": "E0117-live-ENGINE-DObj-pose-query",
-      "iteration": 115,
-      "source_parent": "fadd7370091faccb5bd05c9a6c82c0c00b3b253d",
+      "id": "E0118-GAME-factory-tag-geometry-adapter",
+      "iteration": 116,
+      "source_parent": "9345d0dcc3efb88661123f5aec32e325d9f0165d",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "proposal_src_tree": "cd173a2f5e5c2cf8d1d4dbe71aacbade9ced8f4d",
-      "status": "ACCEPTED_BOUNDED_LIVE_ENGINE_DOBJ_POSE_QUERY_NOT_APPLIED",
+      "proposal_src_tree": "ed27fd380ca756c7f8ff080065303cec8b9a7320",
+      "status": "ACCEPTED_BOUNDED_GAME_FACTORY_TAG_GEOMETRY_ADAPTER_NOT_APPLIED",
       "production_changed": false,
       "proposal_changed": true,
       "integration_change_added": false,
-      "groups_per_configuration": 35,
-      "VM_calls_per_configuration": 23,
-      "queries_per_configuration": 37,
-      "allocations_per_configuration": 59,
-      "paired_compile": "PASS",
+      "cases_per_configuration": 105,
+      "new_pose_cases_per_configuration": 42,
+      "pose_traps_per_configuration": 41,
+      "GAME_compile": "PASS",
       "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0115/README.md"
+      "evidence": "evidence/iteration-0116/README.md"
     },
     "last_component_result": {
       "id": "E0094-look-parameter-phase",
@@ -515,24 +514,23 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0117-live-ENGINE-DObj-pose-query",
-      "iteration": 115,
-      "source_parent": "fadd7370091faccb5bd05c9a6c82c0c00b3b253d",
+      "id": "E0118-GAME-factory-tag-geometry-adapter",
+      "iteration": 116,
+      "source_parent": "9345d0dcc3efb88661123f5aec32e325d9f0165d",
       "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "proposal_src_tree": "cd173a2f5e5c2cf8d1d4dbe71aacbade9ced8f4d",
-      "status": "ACCEPTED_BOUNDED_LIVE_ENGINE_DOBJ_POSE_QUERY_NOT_APPLIED",
+      "proposal_src_tree": "ed27fd380ca756c7f8ff080065303cec8b9a7320",
+      "status": "ACCEPTED_BOUNDED_GAME_FACTORY_TAG_GEOMETRY_ADAPTER_NOT_APPLIED",
       "production_changed": false,
       "proposal_changed": true,
       "integration_change_added": false,
-      "groups_per_configuration": 35,
-      "VM_calls_per_configuration": 23,
-      "queries_per_configuration": 37,
-      "allocations_per_configuration": 59,
-      "paired_compile": "PASS",
+      "cases_per_configuration": 105,
+      "new_pose_cases_per_configuration": 42,
+      "pose_traps_per_configuration": 41,
+      "GAME_compile": "PASS",
       "game_runs": 0,
       "full_training": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0115/README.md"
+      "evidence": "evidence/iteration-0116/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -833,23 +831,23 @@
   "next_architecture_task": {
     "id": "NGR-0117B4T2B2B2B3P3B2",
     "status": "IN_PROGRESS",
-    "mechanism": "Wire actual GAME factory tag_aim/tag_butt and firstthink scheduling to optional ENGINE pose query with private allocation/row/native prefix fences, then independent-frame/bootstrap",
+    "mechanism": "Complete original ordered firstthink locational-trace/native-prefix owner using GAME tag plan; then actual frame/independent bootstrap before factory admission",
     "dependencies": [
-      "E0117 current28file NOT_APPLIED proposal/source cd173a2f5e5c2cf8d1d4dbe71aacbade9ced8f4d",
-      "Actual live ENGINE pool/query/evaluation/null creationTree/controller gate now component-accepted, GAME consumer not connected",
-      "Original non-Actor GAME22630/22688/226d3 and controller/pose contract recorded E0112/E0113; reuse closed evidence"
+      "E0118 current29file NOT_APPLIED proposal/source ed27fd380ca756c7f8ff080065303cec8b9a7320",
+      "Actual GAME tag/geometry adapter and serial-protected callback-free post-trap snapshots, ENGINE E0117 pose query unchanged",
+      "Saved original firstthink disassembly in private iteration0110/original-turret-firstthink-private.txt; C1TI14 geometry kernel already qualified"
     ],
     "acceptance": [
-      "Use exact current private GAME allocation/key/row/topology/native owner before AND after trap, and physical VM target. ENGINE cannot inspect private GAME registry; pose result alone is no allocation grant",
-      "Restore original firstthink scheduling prefix handler12/nextthinkGAMEtime+50 before missing-tag returns, then real tag_aim/tag_butt model-to-world and native prefixes. Missing tag is not bind/fake pose; preserve partial failure and owned cleanup",
-      "Old ENGINE must refuse v2 safely; retain legacy v1 topology semantics and no unsupported new syscall. Minimal paired result remains model-space, not actor/world or full GAME receipt",
-      "Keep registered-model refusal/selector off until actual current tags/firstthink/independent-frame and eligible bootstrap/B1C acceptance; no legacy Training run as independent acceptance",
-      "Recompile changed GAME/ABI consumers and targeted production components; reuse E0117 owner/query/cache and closed E0114 math/resource witnesses unless dependencies change",
-      "Profile alias scans/generic VM metadata and23568B snapshot/admission before production integration; common ENGINE/client interfaces remain separate reviewable patch"
+      "Read saved GAME200228xx–20022950 tail to establish exact trace callee/arguments/mask0x11/ordered early exit and restPitch/pitchLimit/controls/native publication. Do not repeat closed tag/controller/pose math or broadly audit original",
+      "Use a real supported ENGINE locational-trace lane, not fabricated responses or a world-only/bbox replacement. If required lane missing document concrete dependency and choose an independent next task",
+      "Publish original handler12/nextthinkGAMEtime+50 prefix before missing-tag return; preserve native partial failures and exact allocation/row/item/phase state before/after each trace callback",
+      "Keep GscTurretFactoryFrames registered-model refusal and selector until actual firstthink/frame/eligible bootstrap are verified. Tag helper is not called by current Frames and is not full firstthink acceptance",
+      "All external owner callbacks before each trap; after trap pure GAME row/allocation/item/12byte clock and serial-protected whole pool/entity/sound scratch checks. Pair same ENGINE context/serial/invocation; no callback after last pose receipt",
+      "Reuse unchanged E0117 ENGINE/VM/cache/wire35groups/original numeric witnesses and E0118tag/owner components unless dependencies change; profile snapshots/FrameFence frequency/alias/VM cost before active integration"
     ],
-    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0115/proposed-dobj-pose-query.patch",
-    "proposal_src_tree": "cd173a2f5e5c2cf8d1d4dbe71aacbade9ced8f4d",
-    "evidence": "evidence/iteration-0115/README.md",
+    "proposal": "docs/optimization/native-game-runtime/evidence/iteration-0116/proposed-game-factory-pose.patch",
+    "proposal_src_tree": "ed27fd380ca756c7f8ff080065303cec8b9a7320",
+    "evidence": "evidence/iteration-0116/README.md",
     "not_external_blocker": true,
     "then": "Actual independent frame/eligible bootstrap and bounded integration/performance acceptance"
   },

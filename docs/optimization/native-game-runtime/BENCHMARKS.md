@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0118 /0116 — correctness, no speed A/B.** [Receipts](evidence/iteration-0116/validation-summary.json), source`ed27fd380ca756c7f8ff080065303cec8b9a7320`:105cases/config plain/ASan,41authoredpose traps; GAMEcompilePASS. New frame serial/private tag lease and existing full-pool snapshots unprofiled. Pure12byte clock avoids full Session diagnostics/census; this is architectural source evidence, no measured speed claim. Build/test CPU/wall/memory overlap and do not estimate fullSV/2ms.
+
 **E0117 /0115 — functional owner/query acceptance, no speed A/B.** [Receipts](evidence/iteration-0115/validation-summary.json), source`cd173a2f5e5c2cf8d1d4dbe71aacbade9ced8f4d`:35groups/config plain/ASan,37queries/23VMentries/59balanced allocations;4modules compile/link. CPU/wall/peak-memory bookkeeping overlaps, no fullSV/2ms/FPS claim. New protected-storage scans, generic VM metadata and23568B snapshot/admission must be profiled before integration.
 
 **E0116 /0114 — correctness prerequisite, no speed A/B.** [Receipts](evidence/iteration-0114/validation-summary.json), source`83acc3eb54b0cb2be4719c1b532b6dad8680e397`:29groups/config plain/ASan,42actual VM entries,11balanced authored allocations;4modules compile/link. Build/test CPU/wall/peak-memory recorded with concurrent jobs, not a performance result. Added normal Leave branch/generic VM metadata frequency and23568B snapshot/admission require profiling before integration.
