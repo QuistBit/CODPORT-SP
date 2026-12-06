@@ -1,0 +1,52 @@
+{
+  "bytes": 270614,
+  "sha256": "3040f487a3e7e6d1ef63948b2570b46c640626698956da65cb0ae0ce4ff6b885",
+  "platform": "User-reported test with latest delivered DLL; previous Proton launch context",
+  "binary_identity": "UNVERIFIED module hash; source-correlated C4 guard485 and user report, not a byte hash from remote device",
+  "GSC_start_host_ms": 750,
+  "failure_line": 1722,
+  "failure_host_ms": 3800,
+  "request_logical_ms": 3050,
+  "logical_plus_origin_equals_host": true,
+  "generic_tick_ms": 3750,
+  "Face_frame": {
+    "tick": 3750,
+    "selected": 1,
+    "scripted": 1,
+    "open": 0,
+    "done": 1,
+    "poisoned": 0,
+    "resources": 1,
+    "catalogMatch": 1,
+    "runtimeMatch": 1
+  },
+  "failure": {
+    "function": "animscripts/face::PlayFaceThread",
+    "method": 6,
+    "method_enum": "GSC_ACTOR_ANIMATION_FLAGGED_RESTART",
+    "node_ordinal": 1647,
+    "notify": "animscript faceanim",
+    "actor_slot": 199,
+    "generation": 228,
+    "source": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+    "source_sha256": "e658a05e254b8ec1d397990bd5b234470cebcb980393880b2d08666b39861323",
+    "guard_line": 485,
+    "guard": "ActorFaceClockSelected(lease.actorIndex) && stage.tick != now",
+    "related_classification": "g_cod1_actor_phase_command.h admits untagged Generic commands only, not named FaceMutate/FLAGGED_RESTART; same-tick face command path already exists"
+  },
+  "observed_progress": [
+    "No previous lookAtTarget frame refusal",
+    "Training/GSC starts and five native/current/exclusive frames3550..3750 all paused0/failed0",
+    "At3800 early CURRENT phase1 named facial command reaches closed previous3750 owner and refuses before dedicated phase",
+    "Later game clock/logging continues after GSC refusal; not mission completion"
+  ],
+  "other_observations": [
+    "Save refused: GSC VM/Session state not serialized (3 messages)",
+    "Unsupported glass-shatter model emitter warning is separate from the GSC phase guard",
+    "Orderly shutdown at log end; exit cause not proven"
+  ],
+  "full_Training": false,
+  "us_intro": false,
+  "VPS_GUI_blocker_cleared": false,
+  "next": "NCR-200D3: general named facial FLAGGED_RESTART/KNOB prephase command staging, current owner/name/cursor/resources/pending-note semantics, preserve dedicated single clock step; reproduce on actual source components before changing guards."
+}

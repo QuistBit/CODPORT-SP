@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 134,
+  "last_completed_development_iteration": 135,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 70,
+    "completed_iterations_since_anchor": 71,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0071 full Training/input blocker unchanged. E0136 review-only actual CG registration/ENGINE resources accepted bounded; actual entity playback/native scene/clock and server namespace lifecycle/bootstrap still internal work. No full attempt/pass/reset.",
+      "reason": "New user latest-DLL replay reaches3800 but named Face prephase guard485 refuses; full pass/us_intro absent. VPS E0071 unchanged. NCR-200D3 takes priority; no full attempt/pass/reset.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 134
+      "last_checked_iteration": 135
     }
   },
   "last_full_training_attempt": {
@@ -590,14 +590,13 @@
       "cause": "Selector omission plus missing owned misc_turret model transition and independent frame consumer; do not widen guards blindly"
     },
     "last_user_reported_game_attempt": {
-      "received_iteration": 91,
-      "platform": "User-reported Proton",
-      "source_binary_identity": "UNVERIFIED user module hashes",
+      "received_iteration": 135,
+      "platform": "User-reported latest DLL / prior Proton context",
+      "source_binary_identity": "Remote module hash unverified; source-correlated C4 guard485",
       "map": "training",
-      "status": "GSC_FRAME_REFUSED_LOOK_FACE_CLOCK",
-      "mode": "legacy selected mode43",
+      "status": "GSC_NAMED_FACE_PREPHASE_REFUSED_3800",
       "full_training_pass": false,
-      "evidence": "evidence/iteration-0091/user-proton-log-diagnostic.json",
+      "evidence": "evidence/iteration-0135/user-proton-log-diagnostic.json",
       "VPS_input_unblocked": false
     },
     "last_rejected_candidate": {
@@ -891,6 +890,46 @@
     }
   ],
   "next_architecture_task": {
+    "id": "NCR-200D3",
+    "status": "IN_PROGRESS",
+    "mechanism": "General named facial FLAGGED_RESTART/KNOB early command staging under actual prior closed Face owner; preserve name generations/cursors/pending notes/one dedicated clock step",
+    "dependencies": [
+      "E0101 actual phase command receipt and existing untagged scope",
+      "Actual ActorFaceCommandCanStage/Mutate/same-tick provider and original Face command witnesses",
+      "New user replay SHA3040f487…6b885/3800 vs3750"
+    ],
+    "acceptance": [
+      "Actual-source resource/Face/Core fixture reproduces method6 guard485 before fix; no Training/name special case",
+      "Original command/name/cursor semantics with actual phase/owner/provider/current pre/post fences; no advancing tick/weights/phases or guard removal",
+      "Pending notes, resource retirement, deletion/reuse/reentry and dedicated exactly-once step protected",
+      "plain/ASan/affected regressions and GAME compile; addressed runtime/user DLL update if accepted",
+      "Preserve all audio/common proposals and accepted server changes; no merge/rebase/force push"
+    ],
+    "evidence": "evidence/iteration-0135/user-proton-log-diagnostic.json",
+    "return_to_after": "deferred_audio_architecture_task"
+  },
+  "current_test_build": {
+    "source_commit": "d166e0942c90b7d4c272b2bedde61b275604d037",
+    "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
+    "GAME_sha256": "a605a425648bd41515293f7bb44386b6cf4e8d88348a9f21f5a3bb9a8806b713",
+    "archive_sha256": "104b2f8602e971d0518a5fc25533039c905b19670c222f54b1549e4db9ac0295",
+    "bytes": 1906525,
+    "evidence": "evidence/iteration-0100/artifact.json",
+    "commercial_assets_included": false,
+    "scope": "GAME-only update for existing E0090full package, bounded Windows originalGSC initial frames, directProton instructions; fullgame/Proton not accepted",
+    "private_download_receipt": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\outputs\\CODPORT-SP-E0101-download.json",
+    "expires_utc": "2026-12-06T15:28:06.144144+00:00"
+  },
+  "deferred_independent_map_acceptance": {
+    "id": "NGR-0117B4T2B2B2B1C",
+    "status": "BLOCKED",
+    "scope": "Independent map/journal startup, not legacy compatibility",
+    "internal_dependency": "E0136 genuine CG registration/ENGINE resource cache bounded accepted. Actual entity playback/native scene/clock and server namespace/restart lifecycle, full audio/selector/model/FS/CM bootstrap still internal work.",
+    "evidence": "evidence/iteration-0134/README.md",
+    "blocks_independent_P1_to_P9": false,
+    "retry_when": "Prerequisite implementation changes the actual independent route; no legacy replay as substitute"
+  },
+  "deferred_audio_architecture_task": {
     "id": "NGR-0117B4T2S2B2B3B2B2",
     "status": "IN_PROGRESS",
     "mechanism": "Implement real per-entity loop/event CGAME→ENGINE playback using registered native alias resources and new scene/entity/resource authority; derive genuine original clock/source-length scheduling stamp",
@@ -921,26 +960,5 @@
     "not_external_blocker": true,
     "review_candidate_src_tree": "3e524a647da3ffe4f4772eef713de99ff3915dc7",
     "completed_part": "B3B2A namespace and B3B2B1 resource registration accepted bounded; not playback/native scene/clock or server lifecycle activation"
-  },
-  "current_test_build": {
-    "source_commit": "d166e0942c90b7d4c272b2bedde61b275604d037",
-    "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-    "GAME_sha256": "a605a425648bd41515293f7bb44386b6cf4e8d88348a9f21f5a3bb9a8806b713",
-    "archive_sha256": "104b2f8602e971d0518a5fc25533039c905b19670c222f54b1549e4db9ac0295",
-    "bytes": 1906525,
-    "evidence": "evidence/iteration-0100/artifact.json",
-    "commercial_assets_included": false,
-    "scope": "GAME-only update for existing E0090full package, bounded Windows originalGSC initial frames, directProton instructions; fullgame/Proton not accepted",
-    "private_download_receipt": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\outputs\\CODPORT-SP-E0101-download.json",
-    "expires_utc": "2026-12-06T15:28:06.144144+00:00"
-  },
-  "deferred_independent_map_acceptance": {
-    "id": "NGR-0117B4T2B2B2B1C",
-    "status": "BLOCKED",
-    "scope": "Independent map/journal startup, not legacy compatibility",
-    "internal_dependency": "E0136 genuine CG registration/ENGINE resource cache bounded accepted. Actual entity playback/native scene/clock and server namespace/restart lifecycle, full audio/selector/model/FS/CM bootstrap still internal work.",
-    "evidence": "evidence/iteration-0134/README.md",
-    "blocks_independent_P1_to_P9": false,
-    "retry_when": "Prerequisite implementation changes the actual independent route; no legacy replay as substitute"
   }
 }

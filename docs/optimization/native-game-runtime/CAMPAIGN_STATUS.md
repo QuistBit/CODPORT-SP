@@ -1,5 +1,7 @@
 # Состояние восстановления кампании
 
+**0135 new user latest-DLL Training replay:** SHA3040f487…6b885, remote module hash unverified. Previous lookAtTarget refusal absent, native/current/exclusive3550..3750 PASS; at3800 named Face FLAGGED_RESTART refuses previous3750 selected clock in early phase. Save requests refused because GSC VM/Session is not serialized. No full Training/objective sequence/us_intro acceptance or VPS GUI unblock. Next NCR-200D3. [Diagnostic](evidence/iteration-0135/user-proton-log-diagnostic.json).
+
 **E0107 /0105:** real proposed GAME legacy Training GSCstart950 and15completed native/current/exclusive frames1000..1700 accepted bounded, allinputs immutable/ownchildreaped. [Compatibility/coverage](evidence/iteration-0105/README.md). No objective/input/fullTraining/us_intro/Proton or independent map owner acceptance; selected legacy profile excludes that route. No complete mission checkbox changed; fullattempt69/passnull, technical105/count41/frontier86.
 
 **E0102 /0100 — bounded initial Training native frames accepted.** Actual unchanged source/modules/GL/originalGSCstart950, native/current/exclusive groups1000–1700 each5calls/paused0/failed0. [Receipt](evidence/iteration-0100/game-acceptance.json). This closes the missing first-frame witness, not objectives, input, full Training or us_intro/Proton. No complete mission checkbox changed. Own client reaped, all original assets unchanged; technical100/count36/fullattempt69/passnull, independent graph frontier86 unchanged. Return to independent model-startup reconstruction.
