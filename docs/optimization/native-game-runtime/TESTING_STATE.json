@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 135,
+  "last_completed_development_iteration": 136,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 71,
+    "completed_iterations_since_anchor": 72,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "New user latest-DLL replay reaches3800 but named Face prephase guard485 refuses; full pass/us_intro absent. VPS E0071 unchanged. NCR-200D3 takes priority; no full attempt/pass/reset.",
+      "reason": "E0138 named general-clock prephase components/GAME accepted; actual user3800 call pending. VPS E0071 input unchanged, no full attempt/pass/reset.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 135
+      "last_checked_iteration": 136
     }
   },
   "last_full_training_attempt": {
@@ -107,7 +107,7 @@
   ],
   "architecture_work_state": {
     "head_before_policy_update": "d579cdcdf45d177aa699797a96eb431ef8ccade6",
-    "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
+    "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
     "integration_batch_changes": [
       {
@@ -432,71 +432,58 @@
         "mechanism": "Explicit current Session/map/Actor command-only stage for5untagged operations before dedicated clock step",
         "addressed_iteration": 100,
         "addressed_evidence": "evidence/iteration-0100/README.md"
+      },
+      {
+        "id": "E0138-owned-named-phase-command",
+        "iteration": 136,
+        "source_parent": "f11ab3b412780eb02beab83c164f418c23a9819e",
+        "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
+        "status": "COMPONENT_ACCEPTED_PENDING_ACTUAL_USER_CALL",
+        "production_changed": true,
+        "GAME_sha256": "c6fdb9c13f62c4fe8698455698d962597b9c495d8296e04ae7f9a8498bfeb4eb",
+        "named_cases_per_mode": 38,
+        "untagged_cases_per_mode": 43,
+        "regression_cases_per_mode": 201,
+        "GAME_compile": "PASS",
+        "actual_game_runs": 0,
+        "full_training": false,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0136/README.md"
       }
     ],
     "last_research_result": {
-      "id": "E0134-registered-native-channel-metadata",
-      "iteration": 132,
-      "source_parent": "dc30c5ea0085ddf7d8154911a97c97f5c4b6926c",
-      "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "proposal_src_tree": "dd37e254b690a354aa2ec49d6d08dffdd01ebcb9",
-      "client_commit": "5b287dc9d35a86315ad576b17bc0d923c7acabb8",
-      "client_src_tree": "e2f644b55b3e4461281fa3fda56c1d657f8bb229",
-      "production_changed": false,
-      "proposal_changed": false,
-      "client_production_changed": true,
-      "shared_internal_resource_plan_layout_changed": true,
-      "shared_GAME_CGAME_ABI_changed": false,
-      "integration_change_added": false,
-      "status": "ACCEPTED_BOUNDED_ORIGINAL_CHANNEL_METADATA_NOT_PAIRED_TRANSPORT",
-      "bridge_groups_per_configuration": 36,
-      "owner_groups_per_configuration": 34,
-      "original_HOLD_cases_per_configuration": 4,
-      "configurations": [
-        "plain",
-        "ASan"
-      ],
-      "ENGINE_sha256": "881d3062d1d48df62f0c9ec2f0e6fad357aaa322b4c0f33ed0fe3e283f9b42b6",
-      "four_modules_compile_link": true,
-      "native_static_checks": 6,
-      "native_channels": 10,
-      "game_runs": 0,
-      "performance_AB": false,
+      "id": "E0138-owned-named-phase-command",
+      "iteration": 136,
+      "source_parent": "f11ab3b412780eb02beab83c164f418c23a9819e",
+      "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
+      "status": "COMPONENT_ACCEPTED_PENDING_ACTUAL_USER_CALL",
+      "production_changed": true,
+      "GAME_sha256": "c6fdb9c13f62c4fe8698455698d962597b9c495d8296e04ae7f9a8498bfeb4eb",
+      "named_cases_per_mode": 38,
+      "untagged_cases_per_mode": 43,
+      "regression_cases_per_mode": 201,
+      "GAME_compile": "PASS",
+      "actual_game_runs": 0,
       "full_training": false,
-      "paired_intake": "NOT_IMPLEMENTED_NOT_ADMITTED",
-      "evidence": "evidence/iteration-0132/README.md"
+      "performance_claim": false,
+      "evidence": "evidence/iteration-0136/README.md"
     },
     "last_component_result": {
-      "id": "E0134-registered-native-channel-metadata",
-      "iteration": 132,
-      "source_parent": "dc30c5ea0085ddf7d8154911a97c97f5c4b6926c",
-      "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "proposal_src_tree": "dd37e254b690a354aa2ec49d6d08dffdd01ebcb9",
-      "client_commit": "5b287dc9d35a86315ad576b17bc0d923c7acabb8",
-      "client_src_tree": "e2f644b55b3e4461281fa3fda56c1d657f8bb229",
-      "production_changed": false,
-      "proposal_changed": false,
-      "client_production_changed": true,
-      "shared_internal_resource_plan_layout_changed": true,
-      "shared_GAME_CGAME_ABI_changed": false,
-      "integration_change_added": false,
-      "status": "ACCEPTED_BOUNDED_ORIGINAL_CHANNEL_METADATA_NOT_PAIRED_TRANSPORT",
-      "bridge_groups_per_configuration": 36,
-      "owner_groups_per_configuration": 34,
-      "original_HOLD_cases_per_configuration": 4,
-      "configurations": [
-        "plain",
-        "ASan"
-      ],
-      "ENGINE_sha256": "881d3062d1d48df62f0c9ec2f0e6fad357aaa322b4c0f33ed0fe3e283f9b42b6",
-      "four_modules_compile_link": true,
-      "native_static_checks": 6,
-      "native_channels": 10,
-      "game_runs": 0,
-      "performance_AB": false,
+      "id": "E0138-owned-named-phase-command",
+      "iteration": 136,
+      "source_parent": "f11ab3b412780eb02beab83c164f418c23a9819e",
+      "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
+      "status": "COMPONENT_ACCEPTED_PENDING_ACTUAL_USER_CALL",
+      "production_changed": true,
+      "GAME_sha256": "c6fdb9c13f62c4fe8698455698d962597b9c495d8296e04ae7f9a8498bfeb4eb",
+      "named_cases_per_mode": 38,
+      "untagged_cases_per_mode": 43,
+      "regression_cases_per_mode": 201,
+      "GAME_compile": "PASS",
+      "actual_game_runs": 0,
       "full_training": false,
-      "paired_intake": "NOT_IMPLEMENTED_NOT_ADMITTED",
-      "evidence": "evidence/iteration-0132/README.md"
+      "performance_claim": false,
+      "evidence": "evidence/iteration-0136/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -542,36 +529,21 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0134-registered-native-channel-metadata",
-      "iteration": 132,
-      "source_parent": "dc30c5ea0085ddf7d8154911a97c97f5c4b6926c",
-      "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "proposal_src_tree": "dd37e254b690a354aa2ec49d6d08dffdd01ebcb9",
-      "client_commit": "5b287dc9d35a86315ad576b17bc0d923c7acabb8",
-      "client_src_tree": "e2f644b55b3e4461281fa3fda56c1d657f8bb229",
-      "production_changed": false,
-      "proposal_changed": false,
-      "client_production_changed": true,
-      "shared_internal_resource_plan_layout_changed": true,
-      "shared_GAME_CGAME_ABI_changed": false,
-      "integration_change_added": false,
-      "status": "ACCEPTED_BOUNDED_ORIGINAL_CHANNEL_METADATA_NOT_PAIRED_TRANSPORT",
-      "bridge_groups_per_configuration": 36,
-      "owner_groups_per_configuration": 34,
-      "original_HOLD_cases_per_configuration": 4,
-      "configurations": [
-        "plain",
-        "ASan"
-      ],
-      "ENGINE_sha256": "881d3062d1d48df62f0c9ec2f0e6fad357aaa322b4c0f33ed0fe3e283f9b42b6",
-      "four_modules_compile_link": true,
-      "native_static_checks": 6,
-      "native_channels": 10,
-      "game_runs": 0,
-      "performance_AB": false,
+      "id": "E0138-owned-named-phase-command",
+      "iteration": 136,
+      "source_parent": "f11ab3b412780eb02beab83c164f418c23a9819e",
+      "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
+      "status": "COMPONENT_ACCEPTED_PENDING_ACTUAL_USER_CALL",
+      "production_changed": true,
+      "GAME_sha256": "c6fdb9c13f62c4fe8698455698d962597b9c495d8296e04ae7f9a8498bfeb4eb",
+      "named_cases_per_mode": 38,
+      "untagged_cases_per_mode": 43,
+      "regression_cases_per_mode": 201,
+      "GAME_compile": "PASS",
+      "actual_game_runs": 0,
       "full_training": false,
-      "paired_intake": "NOT_IMPLEMENTED_NOT_ADMITTED",
-      "evidence": "evidence/iteration-0132/README.md"
+      "performance_claim": false,
+      "evidence": "evidence/iteration-0136/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -878,6 +850,19 @@
       "blocks_independent_P1_to_P9": false,
       "schedule_when": "Existing frame-profile observer/600s load budget supplies the missing witness; no unchanged silent trial",
       "addressed_evidence": "evidence/iteration-0100/README.md"
+    },
+    {
+      "id": "E0138-owned-named-phase-command",
+      "status": "TESTING",
+      "scope": [
+        "Actual named method6/Foley1647 at host3800 and subsequent dedicated frame/notetrack, or exact next frontier",
+        "Full campaign/save/us_intro remains separate"
+      ],
+      "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
+      "candidate_GAME_sha256": "c6fdb9c13f62c4fe8698455698d962597b9c495d8296e04ae7f9a8498bfeb4eb",
+      "evidence": "evidence/iteration-0136/README.md",
+      "blocks_independent_P1_to_P9": false,
+      "schedule_when": "Exact new user update/available addressed existing observer; no repeated unchanged VPS/menu scenario"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -890,35 +875,33 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NCR-200D3",
-    "status": "IN_PROGRESS",
-    "mechanism": "General named facial FLAGGED_RESTART/KNOB early command staging under actual prior closed Face owner; preserve name generations/cursors/pending notes/one dedicated clock step",
+    "id": "NCR-200D3A",
+    "status": "TESTING",
+    "mechanism": "Exact hashed GAME update and addressed user3800 named command/next native frontier acceptance",
     "dependencies": [
-      "E0101 actual phase command receipt and existing untagged scope",
-      "Actual ActorFaceCommandCanStage/Mutate/same-tick provider and original Face command witnesses",
-      "New user replay SHA3040f487…6b885/3800 vs3750"
+      "E0138 actual general-clock named component contract and GAME accepted",
+      "Existing direct EXE Proton setup/frame observer; no PS/BAT"
     ],
     "acceptance": [
-      "Actual-source resource/Face/Core fixture reproduces method6 guard485 before fix; no Training/name special case",
-      "Original command/name/cursor semantics with actual phase/owner/provider/current pre/post fences; no advancing tick/weights/phases or guard removal",
-      "Pending notes, resource retirement, deletion/reuse/reentry and dedicated exactly-once step protected",
-      "plain/ASan/affected regressions and GAME compile; addressed runtime/user DLL update if accepted",
-      "Preserve all audio/common proposals and accepted server changes; no merge/rebase/force push"
+      "Publish accepted source and exact module/archive hashes",
+      "Observe native/current/exclusive3800+ or source-correlated next native refusal",
+      "No clock/guard/GSC/per-Training workaround; no full-game claim from components",
+      "After the minimal changed-mechanism check return to deferred audio native producer/real clock/endstamp; do independent work while user acceptance is pending"
     ],
-    "evidence": "evidence/iteration-0135/user-proton-log-diagnostic.json",
+    "evidence": "evidence/iteration-0136/README.md",
     "return_to_after": "deferred_audio_architecture_task"
   },
   "current_test_build": {
-    "source_commit": "d166e0942c90b7d4c272b2bedde61b275604d037",
-    "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-    "GAME_sha256": "a605a425648bd41515293f7bb44386b6cf4e8d88348a9f21f5a3bb9a8806b713",
-    "archive_sha256": "104b2f8602e971d0518a5fc25533039c905b19670c222f54b1549e4db9ac0295",
-    "bytes": 1906525,
-    "evidence": "evidence/iteration-0100/artifact.json",
+    "source_parent": "f11ab3b412780eb02beab83c164f418c23a9819e",
+    "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
+    "GAME": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0136\\game\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4055552,
+      "sha256": "c6fdb9c13f62c4fe8698455698d962597b9c495d8296e04ae7f9a8498bfeb4eb"
+    },
+    "status": "BUILT_PENDING_PUBLICATION_DELIVERY",
     "commercial_assets_included": false,
-    "scope": "GAME-only update for existing E0090full package, bounded Windows originalGSC initial frames, directProton instructions; fullgame/Proton not accepted",
-    "private_download_receipt": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\outputs\\CODPORT-SP-E0101-download.json",
-    "expires_utc": "2026-12-06T15:28:06.144144+00:00"
+    "launch": "Direct existing WolfSP.exe under Proton, replace actually loaded bin/qagamex86.dll; no PS/BAT"
   },
   "deferred_independent_map_acceptance": {
     "id": "NGR-0117B4T2B2B2B1C",

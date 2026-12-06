@@ -1,5 +1,7 @@
 # Состояние восстановления кампании
 
+**0136/E0138:** Training named facial early command repaired in actual Core/general provider components;12control refusals→38candidate cases/config plain/ASan and GAME PASS. [Evidence](evidence/iteration-0136/README.md). Corrected E0137 route to Generic→Locomotion map bank. Exact user3800 call/next frame still TESTING, no fresh game run/fullTraining/us_intro acceptance. Do not mark the mission restored from this result.
+
 **0135 new user latest-DLL Training replay:** SHA3040f487…6b885, remote module hash unverified. Previous lookAtTarget refusal absent, native/current/exclusive3550..3750 PASS; at3800 named Face FLAGGED_RESTART refuses previous3750 selected clock in early phase. Save requests refused because GSC VM/Session is not serialized. No full Training/objective sequence/us_intro acceptance or VPS GUI unblock. Next NCR-200D3. [Diagnostic](evidence/iteration-0135/user-proton-log-diagnostic.json).
 
 **E0107 /0105:** real proposed GAME legacy Training GSCstart950 and15completed native/current/exclusive frames1000..1700 accepted bounded, allinputs immutable/ownchildreaped. [Compatibility/coverage](evidence/iteration-0105/README.md). No objective/input/fullTraining/us_intro/Proton or independent map owner acceptance; selected legacy profile excludes that route. No complete mission checkbox changed; fullattempt69/passnull, technical105/count41/frontier86.

@@ -468,11 +468,12 @@ static int ActorGenericTransactionCore(const GscEntityRef *ref,uint64_t runtime,
   if(!ActorFaceFrameCanMutate(&stage,0,0)||!mutate(&stage,user))goto done;
   goto currentFence;
  }
- /* The current VM may issue a pure node command before the selected actor
+ /* The current VM may issue a pure node or owned named knob command before the selected actor
   * clock runs. Authorize its unpublished stage explicitly; do not copy old
   * phases, advance weights/cursors, or acquire the dedicated clock here. */
  if(old->used&&stage.tick<now&&ActorFaceClockSelected(lease.actorIndex)&&
-    mutate==ActorGenericMutate&&ActorPhaseCommandMethod(user)&&!gun&&!stage.detachedMG){
+    mutate==ActorGenericMutate&&(ActorPhaseCommandMethod(user)||
+     (ActorGeneralClockActive(old)&&ActorPhaseNamedCommandMethod(user)))&&!gun&&!stage.detachedMG){
   if(!ActorPhaseCommandBegin(old,now,&phaseOwner))goto done;
   phaseCommand=1;cod1GenericOperation.proposalStage=&phaseOwner;cod1GenericOperation.proposalBytes=sizeof(phaseOwner);
   if(!ActorFaceFrameCanMutate(&stage,0,0)||!mutate(&stage,user)||
