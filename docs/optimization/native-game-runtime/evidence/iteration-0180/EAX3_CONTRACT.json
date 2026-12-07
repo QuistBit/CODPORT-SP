@@ -1,0 +1,145 @@
+{
+  "iteration": 180,
+  "experiment": "E0182",
+  "research_only": true,
+  "original_provider_sha256": "37faa064ea1e5ae4909ab97f96a43f1d8fc5e40380c0d30ee78e61560daed264",
+  "provider_bytes": 115712,
+  "preferred_base": "0x22300000",
+  "provider_ranges": [
+    {
+      "name": "wet_public",
+      "start": "0x22309080",
+      "end_exclusive": "0x223090a3",
+      "sha256": "9333a71c858d667ad4fae96fe4419f231b33bcbb845d271297dd1fe18c0b2652"
+    },
+    {
+      "name": "wet_helper",
+      "start": "0x22308d90",
+      "end_exclusive": "0x22308e5b",
+      "sha256": "97977fba928149d49f6dfd279d6d6460c28bcb9608c5205eb6d35d567dc84944"
+    },
+    {
+      "name": "room_public",
+      "start": "0x22308ff0",
+      "end_exclusive": "0x22309047",
+      "sha256": "a05b6e923be2a1629069650b941bb1b0186f766351c0422605580c3c738cdae4"
+    }
+  ],
+  "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "ENGINE_static_ranges": [
+    {
+      "name": "fresh_native3D_wet",
+      "start": "0x442b06",
+      "end_exclusive": "0x442b24",
+      "sha256": "e20ea6fbc2dc497d90443ce284bb62706f9b168d406b4aa0d44f9c209499d432"
+    },
+    {
+      "name": "new_2D_dry_wet",
+      "start": "0x442844",
+      "end_exclusive": "0x442856",
+      "sha256": "3d10e3b8d28974218b0713ed069645ddf09c71152169228c6494988330dd352a"
+    },
+    {
+      "name": "new_stream_dry_wet",
+      "start": "0x442e4c",
+      "end_exclusive": "0x442e5f",
+      "sha256": "9afc28eb01001a0a49d9c1a64bf403d7971d960ef0d7aae86d6f3f731bc47396"
+    },
+    {
+      "name": "manager_capability_query",
+      "start": "0x441913",
+      "end_exclusive": "0x441977",
+      "sha256": "180c74875b7049e7fcbdefd8d774db81174d5c007018ced01bc35d3f4798ecb3"
+    }
+  ],
+  "selected_boundary": {
+    "capability": "EAX3 room LF",
+    "gate": "provider attribute result != -1 permits manager mode14f47f0; manager load/create may still fail",
+    "scope": "static capability path, not proof of actual selected user device",
+    "not_equivalent": "map geometry14f47e0 or all EAX families"
+  },
+  "wet": {
+    "public": "0x22309080",
+    "helper": "0x22308d90",
+    "gates": "sample+8 !=1 AND sample+78 !=0",
+    "interface": "sample+a0",
+    "guid": "A8FA6881-B476-11D3-BDB9-00C0F02DDF87",
+    "properties": [
+      8,
+      7
+    ],
+    "bytes_each": 4,
+    "law": "if abs_x87(wet+1)<double(float(0.0001)):0; else if wet<=float(0.0001):-10000; else if wet>=float(0.9999):0; else current-CW x87 FLDLG2/FYL2X(wet)*double3333.3333333333335, FISTP64, low signed32",
+    "constants": {
+      "0x223168c0": {
+        "bytes_hex": "00000000",
+        "value": 0.0
+      },
+      "0x223168d0": {
+        "bytes_hex": "00401cc6",
+        "value": -10000.0
+      },
+      "0x223168d4": {
+        "bytes_hex": "0000803f",
+        "value": 1.0
+      },
+      "0x223168d8": {
+        "bytes_hex": "17b7d138",
+        "value": 9.999999747378752e-05
+      },
+      "0x223168e8": {
+        "bytes_hex": "72f97f3f",
+        "value": 0.9998999834060669
+      },
+      "0x223168e0": {
+        "bytes_hex": "abaaaaaaaa0aaa40",
+        "value": 3333.3333333333335
+      },
+      "0x223168f0": {
+        "bytes_hex": "000000e0e2361a3f",
+        "value": 9.999999747378752e-05
+      }
+    },
+    "ordinary_gain": false,
+    "finite_cases": 1968,
+    "vectors": 41,
+    "control_words": 12,
+    "digest": "793602b2b24d70ef",
+    "gates_cases": 6,
+    "nonfinite_observations": 4,
+    "nonfinite_policy_accepted": false
+  },
+  "room": {
+    "public": "0x22308ff0",
+    "stored_room": "0x22324050",
+    "interface": "global22328178",
+    "guid": "A8FA6882-B476-11D3-BDB9-00C0F02DDF87",
+    "property": 2,
+    "bytes": 4,
+    "law": "store uint32 unchanged even with null interface; if nonnull, COM Set same uint32",
+    "cases": 240
+  },
+  "source_initialization": {
+    "ENGINE_static": "442b06 checks map geometry14f47e0; true passes1.0, false passes current8d450c;442b1e calls bound AIL_set_3D_sample_effects_level@8",
+    "twoD": "442850 uses dry1/current wet",
+    "stream": "442e59 uses dry1/current wet",
+    "provider_allocation": "2230a0f0 prefix does not initialize wet/property interface; guessed a710 region is an attribute dispatcher, not a proven initializer",
+    "scope": "ENGINE explicit wet programming qualified statically; full provider buffer/property initialization and device execution unqualified"
+  },
+  "observer_leaves": "COM property interface with S_OK/E_FAIL, optional lock query/enter/leave, caller sample rows/global listener pointer. Original methods mapped at their preferred base, without DllMain/import resolution; only three external lock thunks patched. Wet/room instructions untouched. COM wrapper ignores HRESULT; this does not authorize removal of port owner/reentry/error fences.",
+  "unqualified": [
+    "EAX1/EAX2 laws",
+    "real COM/device/provider DSP/PCM",
+    "full provider initialization/start/lifecycle",
+    "original imported lock implementation",
+    "full ENGINE S_Update",
+    "original software2D/stream reverb DSP",
+    "full campaign/save/Proton behavior",
+    "performance acceleration",
+    "ASan/UBSan original instructions"
+  ],
+  "production_changed": false,
+  "proposal_changed": false,
+  "review_candidate_src_tree": "9ede726bd479ad13dfa3db2240420b6afb6aae21",
+  "next": "C2B4C2E4C3: implement the real paired resource/source room-wet producer, separate owned ENGINE wet controller and native3D EAX3 physical consumer together. Reuse E0180 source/module/current/known+2/output seals and E0181 min1/stored-inclusive/AFTER-pause/literal-underwater contract. Use E0182 exact3333.3333333333335/current-CW FISTP64/property8then7 and listener property2, with fresh native3D wet=1 when map geometry14f47e0 is enabled, otherwise current8d450c. The actual ENGINE explicitly sets it; an assumed provider allocation default is not authority. Preserve independent EAL manager readiness, geometry enable and underwater override, provider refresh while blocked, release3Dwet1 without generic-room reset, current source/reentry/owner/physical revision fences. No further unchanged provider/math/getter/default probe series or unused setter. Software2D/stream DSP and190/192/193loop remain separate genuine work; no fake acknowledgment. Separate shared review patch, HOLD/selectorOFF; no camera/clock/frame-order/renderer changes."
+}

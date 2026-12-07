@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0182/0180:** Original parameter semantic diagnostic only:1968finite wet/12CW+6public gates+240room/HRESULT/interface cases PASS;4nonfinite observations are outside accepted input policy. [Receipts](evidence/iteration-0180/validation-summary.json) preserve exact compiler/source/provider/build hashes, commands, CPU/wall/memory and one execution per configuration. No control/candidate speed comparison, server/actor tick claim or software FPS. Production modules unchanged and reused by hashes.
+
 **E0181/0179:** Original semantic diagnostic, no performance candidate/A-B.3605ENGINEwet cases+80lookup checks and4752CG214projections/12CW PASS; exact range/input/executable/compiler/process CPU/wall/memory in [receipts](evidence/iteration-0179/validation-summary.json). Not server/game/provider PCM cost. Unchanged E0180 production builds/numeric/source components reused; no software FPS or acceleration claim.
 
 **E0180/0178:** Functional architecture repair, no speed A/B.77760numeric comparisons/12CW exact;14pipeline+12GAME groups/config plain+ASan and retained components PASS. Build/process CPU/wall/peak-memory and exact hashes in [receipts](evidence/iteration-0178/validation-summary.json). New source proof adds actual GAME queries at command/operation/output boundaries; its full-game/scaling cost is unmeasured. No component-to-server-tick or software FPS claim.
