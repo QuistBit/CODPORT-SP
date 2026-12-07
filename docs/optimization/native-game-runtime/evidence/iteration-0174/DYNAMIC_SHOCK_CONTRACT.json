@@ -1,0 +1,155 @@
+{
+  "experiment": "E0176",
+  "research_only": true,
+  "original_CGAME_sha256": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+  "execution": {
+    "method": "LoadLibrary of pinned original DLL; actual dllEntry observer, unmodified worker/constructor. No instruction/operand relocation.",
+    "dynamic_worker": "0x30021960..0x30021c40",
+    "resource_constructor": "0x30021160..0x3002181c",
+    "vector_cases": 138240,
+    "control_words": 12,
+    "ten_targets": true,
+    "duration_argument": 0,
+    "digest": "56b297c120ce1ba3",
+    "other_audio_observed_calls": 264958,
+    "builder_checks": 110
+  },
+  "dynamic": {
+    "remaining": "signed32(fadeOut + modEndDelay - elapsed + duration)",
+    "factor": "If remaining<fadeOut: max(float(remaining/fadeOut),0); else if elapsed<fadeIn: max(float(elapsed/fadeIn),0); else1. Fade-out branch has priority.",
+    "targets": "Extended x87 (target-1)*rounded_float_factor+1, final float store per target. Disabled sound submits neutral ten1targets/duration0.",
+    "tail": "modEndDelay can preserve the full target past nominal duration; fade-out follows. Nominal interval expiry is not a sound-tail lifetime proof."
+  },
+  "resource": {
+    "bytes": 124,
+    "sound_enabled_offset": 20,
+    "fade_in_ms_offset": 24,
+    "fade_out_ms_offset": 28,
+    "wet_level_offset": 32,
+    "room_name_offset": 36,
+    "targets_offset": 52,
+    "mod_end_delay_ms_offset": 92,
+    "loop_fade_ms_offset": 96,
+    "loop_end_delay_ms_offset": 100,
+    "target_argument_order": [
+      "auto",
+      "menu",
+      "body",
+      "item",
+      "weapon",
+      "voice",
+      "local",
+      "music",
+      "announcer",
+      "shellshock"
+    ],
+    "registration_layout": "vmCvar*,name,default,flags;28entries,flags512",
+    "time_conversion": "float(seconds*1000), add exact double2^-30, FISTP under caller control word; fadeIn/fadeOut/loopFade clamp to minimum1, loopEndDelay/modEndDelay remain signed.",
+    "sound_cvars": [
+      {
+        "name": "cg_shock_sound",
+        "default": "1",
+        "flags": 512
+      },
+      {
+        "name": "cg_shock_soundFadeInTime",
+        "default": "0.25",
+        "flags": 512
+      },
+      {
+        "name": "cg_shock_soundFadeOutTime",
+        "default": "2.5",
+        "flags": 512
+      },
+      {
+        "name": "cg_shock_soundLoopFadeTime",
+        "default": "1.5",
+        "flags": 512
+      },
+      {
+        "name": "cg_shock_soundLoopEndDelay",
+        "default": "-3.0",
+        "flags": 512
+      },
+      {
+        "name": "cg_shock_soundRoomType",
+        "default": "underwater",
+        "flags": 512
+      },
+      {
+        "name": "cg_shock_soundWetLevel",
+        "default": "0.5",
+        "flags": 512
+      },
+      {
+        "name": "cg_shock_soundModEndDelay",
+        "default": "2",
+        "flags": 512
+      },
+      {
+        "name": "cg_shock_volume_auto",
+        "default": "0.1",
+        "flags": 512
+      },
+      {
+        "name": "cg_shock_volume_menu",
+        "default": "1.0",
+        "flags": 512
+      },
+      {
+        "name": "cg_shock_volume_weapon",
+        "default": "0.5",
+        "flags": 512
+      },
+      {
+        "name": "cg_shock_volume_voice",
+        "default": "0.2",
+        "flags": 512
+      },
+      {
+        "name": "cg_shock_volume_item",
+        "default": "0.1",
+        "flags": 512
+      },
+      {
+        "name": "cg_shock_volume_body",
+        "default": "0.1",
+        "flags": 512
+      },
+      {
+        "name": "cg_shock_volume_local",
+        "default": "1.0",
+        "flags": 512
+      },
+      {
+        "name": "cg_shock_volume_music",
+        "default": "1.0",
+        "flags": 512
+      },
+      {
+        "name": "cg_shock_volume_announcer",
+        "default": "1.0",
+        "flags": 512
+      },
+      {
+        "name": "cg_shock_volume_shellshock",
+        "default": "1.0",
+        "flags": 512
+      }
+    ]
+  },
+  "static_source": {
+    "caller": "0x30021e60: original CG time-start; start!=0 and elapsed>=0 gate, calls sound worker even after elapsed>=duration.",
+    "loader": "0x300210a0: scripts/<registered name>.shock, original FS open/read/close, temporary allocation, original28-name Cvar parse/update. No port parser has been inferred from DLL loading alone."
+  },
+  "new_implementation_gates": [
+    "Original CG argument order auto/menu/body/item/weapon/voice differs from current port native-channel name order auto/menu/weapon/voice/item/body. Establish original alias->voice-record->class-gain slot crosswalk before connecting dynamic targets; do not silently relabel/reorder rank/spatial enums.",
+    "Existing port CG_Cod1PlayerShock nominal expiry must not truncate qualified sound tail when dynamic producer is connected. Neutral-only E0175 remains bounded/off; no active nonunit dynamic producer exists.",
+    "Generic registered .shock name/scene/resource, current tagged player source/generation/lifecycle, real loading/parser and reset/save boundaries still require implementation."
+  ],
+  "limits": [
+    "Original worker and resource constructor execute, not whole CG frame/game/campaign. Outer resource inputs and other audio syscalls are authored observer leaves; wet/loop/Miles PCM behavior not accepted.",
+    "No production/proposal modification, no174proposal, no new binary/user archive/whole-game run/performance claim.",
+    "Original DLL/code/resources/disassembly stay private. Plain x86/referenceASM/originalDLL not instrumented by ASan/UBSan."
+  ]
+}
