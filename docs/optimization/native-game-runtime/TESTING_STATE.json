@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 166,
+  "last_completed_development_iteration": 167,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 102,
+    "completed_iterations_since_anchor": 103,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0168 unapplied controlled exact AL-to-base handoff components accepted; actual map/EAL first-intake/spatial/thread/error, user3800 and VPS input pending. No new game/full attempt/pass.",
+      "reason": "E0169 unapplied shared map/EAL bootstrap and first native outer output components accepted; original spatial/wet/geometry/thread/error, user3800 and VPS input pending. No new game/full attempt/pass.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 166
+      "last_checked_iteration": 167
     }
   },
   "last_full_training_attempt": {
@@ -452,14 +452,15 @@
       }
     ],
     "last_research_result": {
-      "id": "E0168-controlled-native-AL-to-base",
-      "iteration": 166,
-      "source_parent": "571cd02db0eed4a4ba0f69af9307b26996be3ec9",
+      "id": "E0169-actual-native-map-EAL-readiness",
+      "iteration": 167,
+      "source_parent": "4a43944a1ee4514198a4f5a4b1d4c590d9157545",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_REVIEW_PATCH_ACTUAL_CONTROLLED_NATIVE_HANDOFF_ACCEPTED",
+      "status": "BOUNDED_REVIEW_PATCH_ACTUAL_MAP_EAL_FIRST_OUTPUT_ACCEPTED",
       "production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "2000ce45a1aee2594bd068a0e6fcc614ed007713",
+      "proposal_src_tree": "e927f125fa955258a227d9ba540a9c9f2fda896f",
+      "map_groups": 16,
       "handoff_groups": 20,
       "base_groups": 18,
       "loop_groups": 16,
@@ -470,22 +471,21 @@
       "choice_groups": 13,
       "resource_groups": 26,
       "loaded_owner_groups": 34,
-      "native_backend_groups": 22,
-      "retained_backend_groups": 36,
       "CGAME_ABI": 458811,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0166/README.md"
+      "evidence": "evidence/iteration-0167/README.md"
     },
     "last_component_result": {
-      "id": "E0168-controlled-native-AL-to-base",
-      "iteration": 166,
-      "source_parent": "571cd02db0eed4a4ba0f69af9307b26996be3ec9",
+      "id": "E0169-actual-native-map-EAL-readiness",
+      "iteration": 167,
+      "source_parent": "4a43944a1ee4514198a4f5a4b1d4c590d9157545",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_REVIEW_PATCH_ACTUAL_CONTROLLED_NATIVE_HANDOFF_ACCEPTED",
+      "status": "BOUNDED_REVIEW_PATCH_ACTUAL_MAP_EAL_FIRST_OUTPUT_ACCEPTED",
       "production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "2000ce45a1aee2594bd068a0e6fcc614ed007713",
+      "proposal_src_tree": "e927f125fa955258a227d9ba540a9c9f2fda896f",
+      "map_groups": 16,
       "handoff_groups": 20,
       "base_groups": 18,
       "loop_groups": 16,
@@ -496,12 +496,10 @@
       "choice_groups": 13,
       "resource_groups": 26,
       "loaded_owner_groups": 34,
-      "native_backend_groups": 22,
-      "retained_backend_groups": 36,
       "CGAME_ABI": 458811,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0166/README.md"
+      "evidence": "evidence/iteration-0167/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -547,14 +545,15 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0168-controlled-native-AL-to-base",
-      "iteration": 166,
-      "source_parent": "571cd02db0eed4a4ba0f69af9307b26996be3ec9",
+      "id": "E0169-actual-native-map-EAL-readiness",
+      "iteration": 167,
+      "source_parent": "4a43944a1ee4514198a4f5a4b1d4c590d9157545",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_REVIEW_PATCH_ACTUAL_CONTROLLED_NATIVE_HANDOFF_ACCEPTED",
+      "status": "BOUNDED_REVIEW_PATCH_ACTUAL_MAP_EAL_FIRST_OUTPUT_ACCEPTED",
       "production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "2000ce45a1aee2594bd068a0e6fcc614ed007713",
+      "proposal_src_tree": "e927f125fa955258a227d9ba540a9c9f2fda896f",
+      "map_groups": 16,
       "handoff_groups": 20,
       "base_groups": 18,
       "loop_groups": 16,
@@ -565,12 +564,10 @@
       "choice_groups": 13,
       "resource_groups": 26,
       "loaded_owner_groups": 34,
-      "native_backend_groups": 22,
-      "retained_backend_groups": 36,
       "CGAME_ABI": 458811,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0166/README.md"
+      "evidence": "evidence/iteration-0167/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -984,7 +981,8 @@
       "E0165 actual finite CNO→PCM/native output with genuine idle VM+2/current GAME owner/latest CL visibility/config/resource and before-after render continuation;20pipeline+16finite/17CNO/80binding/13choice,21root+160source,22native+36backend/config ASan/full4modules/11ENGINEfiles; public ABI unchanged/OFF.",
       "E0166 actual common native loop caller→looping backend/refresh0Fresh/retained clip-pitch-class/minimum prefix/actual old-mark raw-time clear phase/paused skip/equal timestamps/alias0 grace/reentrant loop-only cleanup;16loop+20pipeline/16finite/17CNO/80binding/13choice and22native+36loaded/config ASan/ENGINE9TUs/5files, public ABI unchanged/OFF.",
       "E0167 actual native base PCM AL-absent initialization/output with owned fractional cursor and shared real loop kernel/finite EOF, sealed additive sample+cursor/current rate/pause;18new groups/config and retained actual loop/finite/selection/resource/loaded-owner plain+ASan/ENGINE4then1TU/5files. Public ABI unchanged/OFF; no AL handoff accepted.",
-      "E0168 controlled actual s_al_base handoff: freeze/exact physical loaded-PCM cursor/status, current owner/context ABA before-after transfer, logical-before-physical release and same-context mode park preserving DMA epoch;20new plus retained base/loop/finite/physical plain+ASan/ENGINE9then2TUs/7files. Public ABI unchanged/OFF; no lost-device guessing."
+      "E0168 controlled actual s_al_base handoff: freeze/exact physical loaded-PCM cursor/status, current owner/context ABA before-after transfer, logical-before-physical release and same-context mode park preserving DMA epoch;20new plus retained base/loop/finite/physical plain+ASan/ENGINE9then2TUs/7files. Public ABI unchanged/OFF; no lost-device guessing.",
+      "E0169 actual shared map/EAL readiness before native CNO and at complete outer sound output, qualified backend/map/audio/CG/bank key and logical-before-physical clear;16new map groups/config plus retained actual pipelines plain+ASan/ENGINE4then1+1TUs/4files. Scoped VM file abort/error reset, warm-up/menu retained, public ABI unchanged/OFF; no original wet/real map acceptance."
     ],
     "acceptance": [
       "Own sound branch/server33file proposal separate and unchanged; common transport only separately reviewable paired patch, no SteamDeck/merge/rebase/client clock or renderer work",
@@ -996,11 +994,11 @@
       "E0136 closed both CGAME declaration warnings; preserve exact declarations/shared helper; actual paired source/VM/owner/resource components/ASan and changed module ABI builds sufficient",
       "Keep parser/provider HOLD/selectorOFF until whole dependency ready; no repeated channel/loop/kernel/global/P0 audit, then full audio/model/FS/CM bootstrap/profile"
     ],
-    "evidence": "evidence/iteration-0166/README.md",
+    "evidence": "evidence/iteration-0167/README.md",
     "not_external_blocker": true,
-    "review_candidate_src_tree": "2000ce45a1aee2594bd068a0e6fcc614ed007713",
-    "completed_part": "E0168 actual healthy native source freeze/exact fractional cursor+status/current context epoch, logical-before-physical transfer and sealed base continuation through actual console control;20handoff+18base+16loop+20pipeline/16finite/17CNO/13choice/20binding/26resource/34loaded and22native+36physical/config ASan/ENGINE PASS. Context parked for DMA clock; lost-device recovery/map/spatial-wet/thread/error pending, selectorOFF.",
+    "review_candidate_src_tree": "e927f125fa955258a227d9ba540a9c9f2fda896f",
+    "completed_part": "E0169 actual shared map/EAL bootstrap before CNO initialization and complete outer S_AL_RenderBlock; first finite/loop survives and emits PCM, qualified cache/legacy warm-up/menu and scoped VM file/error cleanup;16map+20handoff+18base+16loop+20pipeline/16finite/17CNO/13choice/20binding/26resource/34loaded/config ASan/ENGINE PASS. Original spatial-wet/geometry/thread/full error/campaign pending, selectorOFF.",
     "review_candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
-    "next_concrete_step": "C2B4C2D restore actual map/EAL readiness lifecycle before native CNO playback intake: current first S_AL_RenderBlock map-change ALab_Clear can destroy already-committed first native voices. Coordinate real map/resource/owner bootstrap or clear before intake, preserve refusal/prefix/reentry/unload, no delayed event queue or fake played ACK. Use actual production map/CNO/output integration components and changed ENGINE build. Then original spatial-wet EAL/real thread/full error/restart/campaign; HOLD/selectorOFF."
+    "next_concrete_step": "C2B4C2E qualify and restore original native spatial/direct/wet source-update semantics at actual selected voice Refresh/output: current SNV_Gain retains RTCW panning and all native AL calls force wet0. Reuse channel/resource/clock/PCM/owner/map facts, target only missing original attenuation/send provenance and real EAL consumer; implement bounded real production path with numerical/currentness components and changed ENGINE compile. No new getter or infrastructure series. Full real EAL geometry/thread/error/restart/campaign still pending; HOLD/selectorOFF."
   }
 }

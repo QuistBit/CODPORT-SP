@@ -1,0 +1,67 @@
+{
+  "parent": "4a43944a1ee4514198a4f5a4b1d4c590d9157545",
+  "base_candidate_tree": "e3682eaf3c9e635358ac92cfdffa7668d734af14",
+  "base_candidate_src_tree": "2000ce45a1aee2594bd068a0e6fcc614ed007713",
+  "before": [
+    {
+      "path": "src/client/snd_cod1_native_voice.h",
+      "sha256": "0bfbd082a564c9901e94ab75afecaf26436ba2e5bb91628573252a176d26f221"
+    },
+    {
+      "path": "src/client/cl_cod1_native_sound_operation.inc",
+      "sha256": "d174a0c4f3f525a967e99ba7840764f338bd9757b24b777a5f9545b2a776e9fe"
+    },
+    {
+      "path": "src/client/snd_al_lab.inc",
+      "sha256": "007ab58b7bbce42497e6eabafa9f820500b0ff0e31b943948b013c52ac397bb8"
+    },
+    {
+      "path": "src/client/snd_cod1_native_map.inc",
+      "sha256": null
+    }
+  ],
+  "retained_server_fix": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "142a99da749f90ba961e0c59e22dab5172d66dbb13066a041e10a7905fdf4269"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
+      "sha256": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+    }
+  ],
+  "scope": "Actual shared map/EAL bootstrap before native CNO initialization, and same helper at actual outer S_AL_RenderBlock. Logical-before-physical clear, qualified scope/backend/clock/audio namespace, FS/EAL continuation, resident scoped VM-abort file cleanup. No first-event replay/queue/play ACK; OFF ENGINE review patch, original wet/spatial/full thread/error acceptance remains pending.",
+  "candidate_tree": "d399c30828b5d1bcd8246405acb46573c041ad51",
+  "candidate_src_tree": "e927f125fa955258a227d9ba540a9c9f2fda896f",
+  "candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
+  "incremental_files": [
+    {
+      "path": "src/client/snd_cod1_native_voice.h",
+      "proposal_sha256": "588c8c8c9ccabcfe10de3b555a79560c1ce0f614f6642fdf6bc2ac26f4d691db",
+      "proposal_git_blob_sha256": "237dbb87aff7e5a265b079e2e9e0f0f8eba987ad0683384cd506d5e3829ee0e9",
+      "normalized_sha256": "237dbb87aff7e5a265b079e2e9e0f0f8eba987ad0683384cd506d5e3829ee0e9"
+    },
+    {
+      "path": "src/client/cl_cod1_native_sound_operation.inc",
+      "proposal_sha256": "639a9d7c8382f4a7f31b1e7e63f20a8e552b58f6507f41ba72a1211213e7f332",
+      "proposal_git_blob_sha256": "f66345fb576a2ccc656c62eae4aec90ebb3d0fa1fbb0501a9b3871b8bd18e707",
+      "normalized_sha256": "f66345fb576a2ccc656c62eae4aec90ebb3d0fa1fbb0501a9b3871b8bd18e707"
+    },
+    {
+      "path": "src/client/snd_al_lab.inc",
+      "proposal_sha256": "18a196580f8d14fbf2b32c6191762efd64f04e69cbcb970be839c926e9669264",
+      "proposal_git_blob_sha256": "95bfff3b201e67d793f0a73501031a92d5dda3a954d42cb29fb24eec9b04455e",
+      "normalized_sha256": "95bfff3b201e67d793f0a73501031a92d5dda3a954d42cb29fb24eec9b04455e"
+    },
+    {
+      "path": "src/client/snd_cod1_native_map.inc",
+      "proposal_sha256": "742dad4e3a716a13850b1e657798407bd2d6f66dadb6c2dee874623a98b331ca",
+      "proposal_git_blob_sha256": "a55cdca60f3c4a54b56f97d9a4bbd41fb1abfeadaa64023a02ed9b76d0226326",
+      "normalized_sha256": "a55cdca60f3c4a54b56f97d9a4bbd41fb1abfeadaa64023a02ed9b76d0226326"
+    }
+  ],
+  "patch_sha256": "b0741dec6f6c2e6f7d06473b83cd995f061e221f5e1cb07156ab3f935827d4cf",
+  "production_applied": false,
+  "activation": "HOLD / selector OFF",
+  "line_endings": "Tested raw, Git and normalized source pins; baseline Git line-ending convention retained; exact patch application tree verified."
+}
