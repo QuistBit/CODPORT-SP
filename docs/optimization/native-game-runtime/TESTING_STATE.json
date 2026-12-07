@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 148,
+  "last_completed_development_iteration": 149,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 84,
+    "completed_iterations_since_anchor": 85,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0150 private bounded GAME loop projection/components/build only, cooldown/caller/voice HOLD. No game/full attempt/pass reset; user3800/VPSinput remain pending.",
+      "reason": "E0151 original event producer/cursor qualification only, no source/proposal edit or game/full attempt/pass reset. User3800/VPSinput remain pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 148
+      "last_checked_iteration": 149
     }
   },
   "last_full_training_attempt": {
@@ -452,22 +452,20 @@
       }
     ],
     "last_research_result": {
-      "id": "E0150-owned-GAME-loop-projection",
-      "iteration": 148,
-      "source_parent": "84182b5124a1bf79a1392df190e90593a0539bce",
+      "id": "E0151-original-common-event-flow",
+      "iteration": 149,
+      "source_parent": "afe87026d7346d6c91f0b93ec5b2e911e474cb3e",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "candidate_src_tree": "3693b608c03ba5414c7b46c609015ed752076308",
-      "status": "REVIEW_ONLY_LOOP_COMPONENT_ACCEPTED_HOLD",
+      "status": "BOUNDED_ORIGINAL_EVENT_PRODUCER_CURSOR_ACCEPTED",
       "production_changed": false,
-      "proposal_changed": true,
-      "new_groups_per_configuration": 16,
-      "inherited_groups_per_configuration": 247,
-      "GAME_build": "PASS",
-      "GAME_sha256": "12d023d7b098ed72d2eca545da02a6739871dd1952d792ac221ddeedf6ebd96e",
-      "shared_DLL_ABI_changed": false,
+      "proposal_changed": false,
+      "native_producer_cases": 96,
+      "native_cursor_cases": 146,
+      "digest": "bef4d4614e21ccf2",
+      "entity_packet_counter_width": "UNVERIFIED",
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0148/README.md"
+      "evidence": "evidence/iteration-0149/README.md"
     },
     "last_component_result": {
       "id": "E0147-native-entity-resource-binding",
@@ -534,22 +532,20 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0150-owned-GAME-loop-projection",
-      "iteration": 148,
-      "source_parent": "84182b5124a1bf79a1392df190e90593a0539bce",
+      "id": "E0151-original-common-event-flow",
+      "iteration": 149,
+      "source_parent": "afe87026d7346d6c91f0b93ec5b2e911e474cb3e",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "candidate_src_tree": "3693b608c03ba5414c7b46c609015ed752076308",
-      "status": "REVIEW_ONLY_LOOP_COMPONENT_ACCEPTED_HOLD",
+      "status": "BOUNDED_ORIGINAL_EVENT_PRODUCER_CURSOR_ACCEPTED",
       "production_changed": false,
-      "proposal_changed": true,
-      "new_groups_per_configuration": 16,
-      "inherited_groups_per_configuration": 247,
-      "GAME_build": "PASS",
-      "GAME_sha256": "12d023d7b098ed72d2eca545da02a6739871dd1952d792ac221ddeedf6ebd96e",
-      "shared_DLL_ABI_changed": false,
+      "proposal_changed": false,
+      "native_producer_cases": 96,
+      "native_cursor_cases": 146,
+      "digest": "bef4d4614e21ccf2",
+      "entity_packet_counter_width": "UNVERIFIED",
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0148/README.md"
+      "evidence": "evidence/iteration-0149/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -945,7 +941,8 @@
       "E0141 actual S_Init/S_Update/S_Shutdown clock producer,30groups/config plain/ASan and actual host TU/link,3file incremental patch",
       "E0148 original registered-group selection/history/TLS arithmetic and draw schedule before refresh qualified;7200comparisons/12CW/2thresholds. Actual registration mapping still required.",
       "E0149 registered native sequence/probability/history mapping and actual SNAChoose latest serial/CW/resource proof accepted review-only;7200native/13+80groups ASan/full4modules.",
-      "E0150 owned GAME loop field actual projection/current query accepted;16+247cases/config ASan/GAME PASS. Cooldown and CG event identity remain HOLD."
+      "E0150 owned GAME loop field actual projection/current query accepted;16+247cases/config ASan/GAME PASS. Cooldown and CG event identity remain HOLD.",
+      "E0151 original common4-ring event emitter/cursor/parameter restoration96+146native cases; entity packet width still requires dedicated evidence if altered."
     ],
     "acceptance": [
       "Own sound branch/server33file proposal separate and unchanged; common transport only separately reviewable paired patch, no SteamDeck/merge/rebase/client clock or renderer work",
@@ -957,11 +954,11 @@
       "E0136 closed both CGAME declaration warnings; preserve exact declarations/shared helper; actual paired source/VM/owner/resource components/ASan and changed module ABI builds sufficient",
       "Keep parser/provider HOLD/selectorOFF until whole dependency ready; no repeated channel/loop/kernel/global/P0 audit, then full audio/model/FS/CM bootstrap/profile"
     ],
-    "evidence": "evidence/iteration-0148/README.md",
+    "evidence": "evidence/iteration-0149/README.md",
     "not_external_blocker": true,
     "review_candidate_src_tree": "28f6ebce470bb556bdf9c4b197d07036b5e3918b",
-    "completed_part": "E0150 actual GAME loop projection/owned public alias accepted bounded; E0149 selection and prior current/resource components retained. Cooldown/event/caller/voice pending.",
+    "completed_part": "E0150 GAME loop projection retained; E0151 original common ring producer/cursor and CG parameter restoration accepted bounded. Actual stable event operation/CG caller/voice remain pending.",
     "review_candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
-    "next_concrete_step": "C2B2C2B2B2C2 implement genuine cooldown0xAC event identity/transport and actual stable CG operation capture/caller. Inspect only event cursor/wrap/transient event fields boundary noted E0150; never skip equality checks or fake source centity. Then native choice/Fresh/voices, per-frame pause/current-rate, physical seek/EOF and paired restart before activation."
+    "next_concrete_step": "Implement native common event producer/caller and explicit stable CG event argument/cursor scope; preserve ownership and parameter restoration. If altering entity counter transport, first qualify only original packed entity decoder/descriptor: PS+0x74 bits32 is not entity+0x84 evidence. Do not repeat qualified original producer/cursor/selector/clock/math probes."
   }
 }
