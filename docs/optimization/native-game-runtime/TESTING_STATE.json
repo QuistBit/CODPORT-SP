@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 168,
+  "last_completed_development_iteration": 169,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 104,
+    "completed_iterations_since_anchor": 105,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0170 unapplied native3D scalar/API stage components accepted; original EAL/wet/geometry/class/CRT/2D/base/thread/error, user3800 and VPS input pending. No new game/full attempt/pass.",
+      "reason": "E0171 unapplied native3D EAL source consumer components accepted; original physical projection/provider/real geometry/class/CRT/2D/base/thread/error, user3800 and VPS input pending. No new game/full attempt/pass.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 168
+      "last_checked_iteration": 169
     }
   },
   "last_full_training_attempt": {
@@ -452,17 +452,16 @@
       }
     ],
     "last_research_result": {
-      "id": "E0170-native3D-scalar-source-stage",
-      "iteration": 168,
-      "source_parent": "e59b09d0d286fc2b1bba7d1ff5c653b96d5448d1",
+      "id": "E0171-native3D-EAL-source-consumer",
+      "iteration": 169,
+      "source_parent": "faac15fef90dbd6628ef10b89a6465d735e83e0f",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_REVIEW_PATCH_ORIGINAL_NATIVE3D_SCALAR_STAGE_ACCEPTED",
+      "status": "BOUNDED_REVIEW_PATCH_NATIVE3D_EAL_ROUTING_ACCEPTED",
       "production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "9a7d7765c16fa1dbd5a076cf6673da094dd030a2",
-      "original_scalar_cases": 4620,
-      "finite_bit_matches": 4365,
-      "nonfinite_held": 255,
+      "proposal_src_tree": "665080c06dffb93396b8647c53fe501a7c76440b",
+      "original_bridge_cases": 128,
+      "acoustic_groups": 10,
       "spatial_groups": 9,
       "map_groups": 16,
       "handoff_groups": 20,
@@ -478,20 +477,19 @@
       "CGAME_ABI": 458811,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0168/README.md"
+      "evidence": "evidence/iteration-0169/README.md"
     },
     "last_component_result": {
-      "id": "E0170-native3D-scalar-source-stage",
-      "iteration": 168,
-      "source_parent": "e59b09d0d286fc2b1bba7d1ff5c653b96d5448d1",
+      "id": "E0171-native3D-EAL-source-consumer",
+      "iteration": 169,
+      "source_parent": "faac15fef90dbd6628ef10b89a6465d735e83e0f",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_REVIEW_PATCH_ORIGINAL_NATIVE3D_SCALAR_STAGE_ACCEPTED",
+      "status": "BOUNDED_REVIEW_PATCH_NATIVE3D_EAL_ROUTING_ACCEPTED",
       "production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "9a7d7765c16fa1dbd5a076cf6673da094dd030a2",
-      "original_scalar_cases": 4620,
-      "finite_bit_matches": 4365,
-      "nonfinite_held": 255,
+      "proposal_src_tree": "665080c06dffb93396b8647c53fe501a7c76440b",
+      "original_bridge_cases": 128,
+      "acoustic_groups": 10,
       "spatial_groups": 9,
       "map_groups": 16,
       "handoff_groups": 20,
@@ -507,7 +505,7 @@
       "CGAME_ABI": 458811,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0168/README.md"
+      "evidence": "evidence/iteration-0169/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -553,17 +551,16 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0170-native3D-scalar-source-stage",
-      "iteration": 168,
-      "source_parent": "e59b09d0d286fc2b1bba7d1ff5c653b96d5448d1",
+      "id": "E0171-native3D-EAL-source-consumer",
+      "iteration": 169,
+      "source_parent": "faac15fef90dbd6628ef10b89a6465d735e83e0f",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_REVIEW_PATCH_ORIGINAL_NATIVE3D_SCALAR_STAGE_ACCEPTED",
+      "status": "BOUNDED_REVIEW_PATCH_NATIVE3D_EAL_ROUTING_ACCEPTED",
       "production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "9a7d7765c16fa1dbd5a076cf6673da094dd030a2",
-      "original_scalar_cases": 4620,
-      "finite_bit_matches": 4365,
-      "nonfinite_held": 255,
+      "proposal_src_tree": "665080c06dffb93396b8647c53fe501a7c76440b",
+      "original_bridge_cases": 128,
+      "acoustic_groups": 10,
       "spatial_groups": 9,
       "map_groups": 16,
       "handoff_groups": 20,
@@ -579,7 +576,7 @@
       "CGAME_ABI": 458811,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0168/README.md"
+      "evidence": "evidence/iteration-0169/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -995,7 +992,8 @@
       "E0167 actual native base PCM AL-absent initialization/output with owned fractional cursor and shared real loop kernel/finite EOF, sealed additive sample+cursor/current rate/pause;18new groups/config and retained actual loop/finite/selection/resource/loaded-owner plain+ASan/ENGINE4then1TU/5files. Public ABI unchanged/OFF; no AL handoff accepted.",
       "E0168 controlled actual s_al_base handoff: freeze/exact physical loaded-PCM cursor/status, current owner/context ABA before-after transfer, logical-before-physical release and same-context mode park preserving DMA epoch;20new plus retained base/loop/finite/physical plain+ASan/ENGINE9then2TUs/7files. Public ABI unchanged/OFF; no lost-device guessing.",
       "E0169 actual shared map/EAL readiness before native CNO and at complete outer sound output, qualified backend/map/audio/CG/bank key and logical-before-physical clear;16new map groups/config plus retained actual pipelines plain+ASan/ENGINE4then1+1TUs/4files. Scoped VM file abort/error reset, warm-up/menu retained, public ABI unchanged/OFF; no original wet/real map acceptance.",
-      "E0170 actual original scalar span envelope/source-volume/distance operands4620cases/12CW:4365finite bit-identical,255nonfinite held; actual ordered-radius native3D AL initial/refresh/output9groups/config plus retained map/handoff/base/loop/finite plain+ASan/ENGINE1then1TU/2files.120/0compatibility retained, public ABI unchanged/OFF; no original CRT/class/2D/base/wet inference."
+      "E0170 actual original scalar span envelope/source-volume/distance operands4620cases/12CW:4365finite bit-identical,255nonfinite held; actual ordered-radius native3D AL initial/refresh/output9groups/config plus retained map/handoff/base/loop/finite plain+ASan/ENGINE1then1TU/2files.120/0compatibility retained, public ABI unchanged/OFF; no original CRT/class/2D/base/wet inference.",
+      "E0171 original bridge128cases/gameXYZ→EALXZY/query0/flags0/guarded5preferences; actual native3D Fresh/refresh/output EAL/EAX/current listener/effects preparation and reentry fences.10new source groups/config plus retained scalar/map/handoff/base/loop/finite plain+ASan/ENGINE1TU/one file. Native2D dry, base unchanged, public ABI unchanged/OFF; no original real geometry/provider PCM inference."
     ],
     "acceptance": [
       "Own sound branch/server33file proposal separate and unchanged; common transport only separately reviewable paired patch, no SteamDeck/merge/rebase/client clock or renderer work",
@@ -1007,11 +1005,11 @@
       "E0136 closed both CGAME declaration warnings; preserve exact declarations/shared helper; actual paired source/VM/owner/resource components/ASan and changed module ABI builds sufficient",
       "Keep parser/provider HOLD/selectorOFF until whole dependency ready; no repeated channel/loop/kernel/global/P0 audit, then full audio/model/FS/CM bootstrap/profile"
     ],
-    "evidence": "evidence/iteration-0168/README.md",
+    "evidence": "evidence/iteration-0169/README.md",
     "not_external_blocker": true,
-    "review_candidate_src_tree": "9a7d7765c16fa1dbd5a076cf6673da094dd030a2",
-    "completed_part": "E0170 original native3D ordered-radius scalar source stage in actual AL Fresh/refresh/output;4365finite original bit matches+255nonfinite held/12CW,9source consumer groups plus retained pipelines plain+ASan/ENGINE1then1TU PASS. Legacy120/0defaults/2D/base retained; original CRT/class/EAL/wet/geometry/thread/full error/campaign pending, selectorOFF.",
+    "review_candidate_src_tree": "665080c06dffb93396b8647c53fe501a7c76440b",
+    "completed_part": "E0171 original native3D EAL bridge128cases and actual native Fresh/refresh/output acoustic routing/current listener/effects fences accepted bounded;10acoustic+retained pipelines/config plain+ASan/ENGINE1TU PASS. Original physical projection/provider/class/CRT/2D/base/real geometry/thread/full error/campaign pending, selectorOFF.",
     "review_candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
-    "next_concrete_step": "C2B4C2E2 qualify original source position/EAL direct/occlusion/wet update at441D10→447BD0 and connect one bounded actual native AL consumer path. Reuse new scalar contract and saved channel/resource/map/clock/owner facts, target only missing EAL/source parameter provenance, no repeated kernel/default audit or getter/infrastructure series. Class automation/original CRT distance/2D/base pan/real geometry/thread/full error/campaign remain separate; HOLD/selectorOFF."
+    "next_concrete_step": "C2B4C2E2B qualify original listener-basis writer and native3D physical position projection at441D10, then replace the native AL coordinate parameter boundary only with exact original evidence. Keep WORLD source origin for EAL XZY independently. Reuse new EAL routing/scalar/map/clock/owner facts; no repeated closed query/scalar/default/kernel audit. Original provider PCM/class/CRT/2D/base/real geometry/thread/full error/campaign remain separate; HOLD/selectorOFF."
   }
 }

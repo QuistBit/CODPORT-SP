@@ -1,0 +1,37 @@
+{
+  "parent": "faac15fef90dbd6628ef10b89a6465d735e83e0f",
+  "base_candidate_tree": "5df3cd2029dae93a92698d1c2d90a53194f52089",
+  "base_candidate_src_tree": "9a7d7765c16fa1dbd5a076cf6673da094dd030a2",
+  "before": [
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "sha256": "44d237c6069e8a060194900e2c2910528d7b4926c9a2aa0620fd9071bf47c03e"
+    }
+  ],
+  "retained_server_fix": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "142a99da749f90ba961e0c59e22dab5172d66dbb13066a041e10a7905fdf4269"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
+      "sha256": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+    }
+  ],
+  "scope": "Native3D real EAL source-property routing at actual AL Fresh/loop refresh/output; current listener/effects fence and listener preparation before source lookup. Native2D remains dry; original geometry/Miles final output remain separate. OFF ENGINE review patch.",
+  "candidate_tree": "530e04ddd29bcd39d01da8415c3ad52f71b4693c",
+  "candidate_src_tree": "665080c06dffb93396b8647c53fe501a7c76440b",
+  "candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
+  "incremental_files": [
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "proposal_sha256": "e8a80f23e6c199357c8a397e5f8a68f7d91d3bcb684f242b86d2187e51683353",
+      "proposal_git_blob_sha256": "bde91d140428d597ca29e4e6ca24e973f70ec87b61ab57c774e3356b4c97c4d3",
+      "normalized_sha256": "bde91d140428d597ca29e4e6ca24e973f70ec87b61ab57c774e3356b4c97c4d3"
+    }
+  ],
+  "patch_sha256": "6e7b82b3c20bab691227a32c08487030c0b92401589541458e2a58fc1023f94d",
+  "production_applied": false,
+  "activation": "HOLD / selector OFF",
+  "line_endings": "Tested raw, Git and normalized source pins; baseline Git line-ending convention retained; exact patch application tree verified."
+}

@@ -1,5 +1,7 @@
 # Module ABI status
 
+**0169/E0171:** one private ENGINE C native acoustic consumer changes only stack leases/routing/listener preparation. Public CGABI458811/GAME196685/request1504/seven sizes and all DLL/syscall/wire/CG/VM layouts unchanged. ENGINE1actual TU/62deps/one raw input/noC4013 PASS; three DLLs/103deps/exact hashes/ABI proof reused. [Patch/limits](evidence/iteration-0169/README.md). Native persistent row/table layout unchanged.
+
 **0168/E0170:** private ENGINE scalar header/native gain consumer only. Public CGABI458811/GAME196685/request1504/seven sizes and all DLL/syscall/wire/CG/VM layouts unchanged. ENGINE1actual consumer then1final TU/62deps/two raw inputs/noC4013 PASS; three DLLs/103deps/exact hashes and previous ABI proof reused. [Patch/limits](evidence/iteration-0168/README.md). Native row/table layout unchanged; scalar parameters never supply current entity/playback authority.
 
 **0167/E0169:** private ENGINE shared sound map helper/prototype and CNO/outer sound callers only. Public CGABI458811/GAME196685/request1504/seven sizes and all DLL/syscall/wire/CG/VM layouts unchanged. ENGINE4actual consumers then1+1final TUs/62deps/four raw inputs/noC4013 PASS; three DLLs/103deps/exact hashes and previous ABI proof reused. [Patch/limits](evidence/iteration-0167/README.md). Readiness cache is physical metadata, never native entity/event ownership authority.
