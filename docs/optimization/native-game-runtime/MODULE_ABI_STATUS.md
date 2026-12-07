@@ -1,5 +1,7 @@
 # Module ABI status
 
+**0168/E0170:** private ENGINE scalar header/native gain consumer only. Public CGABI458811/GAME196685/request1504/seven sizes and all DLL/syscall/wire/CG/VM layouts unchanged. ENGINE1actual consumer then1final TU/62deps/two raw inputs/noC4013 PASS; three DLLs/103deps/exact hashes and previous ABI proof reused. [Patch/limits](evidence/iteration-0168/README.md). Native row/table layout unchanged; scalar parameters never supply current entity/playback authority.
+
 **0167/E0169:** private ENGINE shared sound map helper/prototype and CNO/outer sound callers only. Public CGABI458811/GAME196685/request1504/seven sizes and all DLL/syscall/wire/CG/VM layouts unchanged. ENGINE4actual consumers then1+1final TUs/62deps/four raw inputs/noC4013 PASS; three DLLs/103deps/exact hashes and previous ABI proof reused. [Patch/limits](evidence/iteration-0167/README.md). Readiness cache is physical metadata, never native entity/event ownership authority.
 
 **0166/E0168:** private ENGINE source freeze/cursor/backend epoch/mode/console extension, public CGABI458811/GAME196685/request1504/seven sizes and all DLL/syscall/wire/CG/VM layouts unchanged. ENGINE9actual consumers then2final TUs/62deps/seven raw inputs/noC4013 PASS; three DLLs/103deps/exact hashes and previous ABI proof reused. [Patch/limits](evidence/iteration-0166/README.md). Native C row608B/table46816B unchanged, physical private metadata adds actual uploaded frame count. Backend epoch is continuation only, never owner/playback permission.
