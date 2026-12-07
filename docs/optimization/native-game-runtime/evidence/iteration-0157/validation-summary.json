@@ -1,0 +1,1393 @@
+{
+  "iteration": 157,
+  "experiment": "E0159",
+  "parent": "26e86c4a8c80da47f73257cd72e72ade7b351e9f",
+  "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
+  "production_applied": false,
+  "activation": "HOLD / selector OFF",
+  "candidate_src_tree": "ce41bca9bd32d88bbdec109273e9de2b338e01e3",
+  "candidate_tree": "5de3c323ad72a5ce0ac7665c5778c7bd61f60444",
+  "changed_files": [
+    {
+      "path": "src/game/bg_cod1_native_entity_source.h",
+      "proposal_sha256": "92cf1a1cbba27b4b03a0508f13421c775bb1922ccf4ed6b0a15d8047fbe0b594",
+      "proposal_git_blob_sha256": "725e91bb78e5819279d8fef0f6095941537a5a90e3229a2ddce2bdee60281a23",
+      "normalized_sha256": "725e91bb78e5819279d8fef0f6095941537a5a90e3229a2ddce2bdee60281a23"
+    },
+    {
+      "path": "src/game/bg_cod1_native_sound_resource.h",
+      "proposal_sha256": "be89e847da011da04b0d19f1a3aa71cedcfeac935f8f16d93cf4f82a8015c910",
+      "proposal_git_blob_sha256": "460b5f0cc223e7b9563aa1a7894dbe50f6c9ceede5e82df94361f0abcb08f544",
+      "normalized_sha256": "460b5f0cc223e7b9563aa1a7894dbe50f6c9ceede5e82df94361f0abcb08f544"
+    },
+    {
+      "path": "src/server/sv_cod1_native_sound_entity.inc",
+      "proposal_sha256": "402d5fa570e975641dcac7a06bc3fe5134f5ca1e6568bfbc61e8421a9f12d8ca",
+      "proposal_git_blob_sha256": "de536d647e0f225282f7f25791753590b2aaf2965df1d6f85fe82cd4cc87fd8e",
+      "normalized_sha256": "de536d647e0f225282f7f25791753590b2aaf2965df1d6f85fe82cd4cc87fd8e"
+    },
+    {
+      "path": "src/client/cl_cod1_native_sound_entity.inc",
+      "proposal_sha256": "683b6e8a68c81789b196e3e902e4eb1121bb898bb3c08ee3c377f3234378025e",
+      "proposal_git_blob_sha256": "383754acb7dd2fd1826f9431ccc364b117ff3cd8d035ebe02585568b05cb7920",
+      "normalized_sha256": "383754acb7dd2fd1826f9431ccc364b117ff3cd8d035ebe02585568b05cb7920"
+    },
+    {
+      "path": "src/cgame/cg_cod1_native_sound_entity.inc",
+      "proposal_sha256": "390879706fa909ac8663cca180f227f8729a04608d35a6b1820837d1edf6b582",
+      "proposal_git_blob_sha256": "e97daa1304a6425618f747b255bb8c93260272ceb85a72da5fe6afc3400633e7",
+      "normalized_sha256": "e97daa1304a6425618f747b255bb8c93260272ceb85a72da5fe6afc3400633e7"
+    },
+    {
+      "path": "src/cgame/cg_cod1_native_snapshot.inc",
+      "proposal_sha256": "55a4b7a6b5c8d0ad826b52c638f27ebaf92504c2e72e1830001ba6c4ea722e95",
+      "proposal_git_blob_sha256": "e9a92aa903f7eee538316feb539ef4f002d8cb461930826d6daeb6d2b509c66f",
+      "normalized_sha256": "e9a92aa903f7eee538316feb539ef4f002d8cb461930826d6daeb6d2b509c66f"
+    },
+    {
+      "path": "src/cgame/cg_snapshot.c",
+      "proposal_sha256": "2c6b3c3eb92a8af5eefd9298c86c273cbf22649fbddebdb9be47edb523d0cf3d",
+      "proposal_git_blob_sha256": "37bcfdac31dc0e5330b776113105fdf18f175cae6bf78c9b4701edccfd0e311e",
+      "normalized_sha256": "37bcfdac31dc0e5330b776113105fdf18f175cae6bf78c9b4701edccfd0e311e"
+    },
+    {
+      "path": "src/cgame/cg_main.c",
+      "proposal_sha256": "8ab0d9cfd6f62e4450fd1d5a6ee9b50d07e694f022e704e972a2019d87e77a0f",
+      "proposal_git_blob_sha256": "75ff1d736d91a6bdcbe6340db33f1e1c935eecfb7db1118db922ea563735c2f3",
+      "normalized_sha256": "75ff1d736d91a6bdcbe6340db33f1e1c935eecfb7db1118db922ea563735c2f3"
+    },
+    {
+      "path": "src/cgame/cg_servercmds.c",
+      "proposal_sha256": "75cd4a804d39d3f81d4eb9879e653ef3111dcd6682205f8c8d2f6f20a2240521",
+      "proposal_git_blob_sha256": "7b279e5a5bbc3bd11b3aa21fbb15a260934a9120122d6de0549b023be8405ce0",
+      "normalized_sha256": "7b279e5a5bbc3bd11b3aa21fbb15a260934a9120122d6de0549b023be8405ce0"
+    },
+    {
+      "path": "src/cgame/cg_event.c",
+      "proposal_sha256": "8ca8462157f4ded142d5f5bf47a84858ebc0e02c1381e998555a1ce55992414d",
+      "proposal_git_blob_sha256": "fe63acb32a2177748f64cd46f75cad9c1612c58e822c6f8bf6e5507ee25aa104",
+      "normalized_sha256": "fe63acb32a2177748f64cd46f75cad9c1612c58e822c6f8bf6e5507ee25aa104"
+    },
+    {
+      "path": "src/cgame/cg_local.h",
+      "proposal_sha256": "dfb95a19de7c4b04f7864cf26dad4c21c27c88b9b7616da890fda4dfc8a4e2e3",
+      "proposal_git_blob_sha256": "5d6d47f4f881b1376630d0f5d3652ed8af8f9ac4171d2f9ad350c854360aa92f",
+      "normalized_sha256": "5d6d47f4f881b1376630d0f5d3652ed8af8f9ac4171d2f9ad350c854360aa92f"
+    }
+  ],
+  "environment": {
+    "platform": "Windows-2025Server-10.0.26100-SP0",
+    "processor": "Intel64 Family 15 Model 6 Stepping 1, GenuineIntel"
+  },
+  "compiler": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+  "modules": [
+    {
+      "name": "WolfSP.exe",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\modules\\windows-x86\\bin\\WolfSP.exe",
+      "bytes": 2049536,
+      "sha256": "74df0fd877b14d8bdbcef78eea445fa2680b3e237b4e0179698835a5c33cadfb"
+    },
+    {
+      "name": "qagamex86.dll",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\modules\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4080128,
+      "sha256": "eff76208c3e6668dcc52f6e8b429d6fb45d54aa328c1916c6a217988b99ff3d6",
+      "exports": [
+        "dllEntry",
+        "vmMain"
+      ]
+    },
+    {
+      "name": "cgamex86.dll",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\cgame-final\\windows-x86\\bin\\cgamex86.dll",
+      "bytes": 1231872,
+      "sha256": "f017ef64053a12c997d916afa1cb655300d41427ea542e012be7a23c2420b83c",
+      "exports": [
+        "dllEntry",
+        "vmMain"
+      ]
+    },
+    {
+      "name": "uix86.dll",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\modules\\windows-x86\\bin\\uix86.dll",
+      "bytes": 318976,
+      "sha256": "bc66dcac44f28095097986e3db5d6d3a03070b4921f280505f61d5146bf28815",
+      "exports": [
+        "dllEntry",
+        "vmMain"
+      ]
+    }
+  ],
+  "full_build": {
+    "command": [
+      "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\proposal\\tools\\build_windows.py",
+      "--output",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\modules\\windows-x86"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\modules",
+    "exit_code": 0,
+    "timed_out": false,
+    "timeout_seconds": 600,
+    "owned_child_reaped": true,
+    "wall_seconds": 146.37439940008335,
+    "user_cpu_seconds": 0.53125,
+    "kernel_cpu_seconds": 3.296875,
+    "cpu_seconds": 3.828125,
+    "peak_working_set_bytes": 22802432,
+    "peak_pagefile_bytes": 13099008,
+    "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\modules\\modules.stdout.log",
+    "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\modules\\modules.stderr.log"
+  },
+  "final_CGAME_compile_link": {
+    "module": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\cgame-final\\windows-x86\\bin\\cgamex86.dll",
+    "sha256": "f017ef64053a12c997d916afa1cb655300d41427ea542e012be7a23c2420b83c",
+    "bytes": 1231872,
+    "changed_inputs": [
+      {
+        "path": "src/game/bg_cod1_native_entity_source.h",
+        "sha256": "92cf1a1cbba27b4b03a0508f13421c775bb1922ccf4ed6b0a15d8047fbe0b594",
+        "dependencies": [
+          "cg_consolecmds.c.json",
+          "cg_draw.c.json",
+          "cg_drawtools.c.json",
+          "cg_effects.c.json",
+          "cg_ents.c.json",
+          "cg_event.c.json",
+          "cg_flamethrower.c.json",
+          "cg_info.c.json",
+          "cg_localents.c.json",
+          "cg_main.c.json",
+          "cg_marks.c.json",
+          "cg_newdraw.c.json",
+          "cg_particles.c.json",
+          "cg_players.c.json",
+          "cg_playerstate.c.json",
+          "cg_predict.c.json",
+          "cg_scoreboard.c.json",
+          "cg_servercmds.c.json",
+          "cg_snapshot.c.json",
+          "cg_sound.c.json",
+          "cg_syscalls.c.json",
+          "cg_trails.c.json",
+          "cg_view.c.json",
+          "cg_weapons.c.json"
+        ]
+      },
+      {
+        "path": "src/game/bg_cod1_native_sound_resource.h",
+        "sha256": "be89e847da011da04b0d19f1a3aa71cedcfeac935f8f16d93cf4f82a8015c910",
+        "dependencies": [
+          "cg_consolecmds.c.json",
+          "cg_draw.c.json",
+          "cg_drawtools.c.json",
+          "cg_effects.c.json",
+          "cg_ents.c.json",
+          "cg_event.c.json",
+          "cg_flamethrower.c.json",
+          "cg_info.c.json",
+          "cg_localents.c.json",
+          "cg_main.c.json",
+          "cg_marks.c.json",
+          "cg_newdraw.c.json",
+          "cg_particles.c.json",
+          "cg_players.c.json",
+          "cg_playerstate.c.json",
+          "cg_predict.c.json",
+          "cg_scoreboard.c.json",
+          "cg_servercmds.c.json",
+          "cg_snapshot.c.json",
+          "cg_sound.c.json",
+          "cg_syscalls.c.json",
+          "cg_trails.c.json",
+          "cg_view.c.json",
+          "cg_weapons.c.json"
+        ]
+      },
+      {
+        "path": "src/cgame/cg_cod1_native_sound_entity.inc",
+        "sha256": "390879706fa909ac8663cca180f227f8729a04608d35a6b1820837d1edf6b582",
+        "dependencies": [
+          "cg_main.c.json"
+        ]
+      },
+      {
+        "path": "src/cgame/cg_cod1_native_snapshot.inc",
+        "sha256": "55a4b7a6b5c8d0ad826b52c638f27ebaf92504c2e72e1830001ba6c4ea722e95",
+        "dependencies": [
+          "cg_snapshot.c.json"
+        ]
+      },
+      {
+        "path": "src/cgame/cg_snapshot.c",
+        "sha256": "2c6b3c3eb92a8af5eefd9298c86c273cbf22649fbddebdb9be47edb523d0cf3d",
+        "dependencies": [
+          "cg_snapshot.c.json"
+        ]
+      },
+      {
+        "path": "src/cgame/cg_main.c",
+        "sha256": "8ab0d9cfd6f62e4450fd1d5a6ee9b50d07e694f022e704e972a2019d87e77a0f",
+        "dependencies": [
+          "cg_main.c.json"
+        ]
+      },
+      {
+        "path": "src/cgame/cg_servercmds.c",
+        "sha256": "75cd4a804d39d3f81d4eb9879e653ef3111dcd6682205f8c8d2f6f20a2240521",
+        "dependencies": [
+          "cg_servercmds.c.json"
+        ]
+      },
+      {
+        "path": "src/cgame/cg_event.c",
+        "sha256": "8ca8462157f4ded142d5f5bf47a84858ebc0e02c1381e998555a1ce55992414d",
+        "dependencies": [
+          "cg_event.c.json"
+        ]
+      },
+      {
+        "path": "src/cgame/cg_local.h",
+        "sha256": "dfb95a19de7c4b04f7864cf26dad4c21c27c88b9b7616da890fda4dfc8a4e2e3",
+        "dependencies": [
+          "cg_consolecmds.c.json",
+          "cg_draw.c.json",
+          "cg_drawtools.c.json",
+          "cg_effects.c.json",
+          "cg_ents.c.json",
+          "cg_event.c.json",
+          "cg_flamethrower.c.json",
+          "cg_info.c.json",
+          "cg_localents.c.json",
+          "cg_main.c.json",
+          "cg_marks.c.json",
+          "cg_newdraw.c.json",
+          "cg_particles.c.json",
+          "cg_players.c.json",
+          "cg_playerstate.c.json",
+          "cg_predict.c.json",
+          "cg_scoreboard.c.json",
+          "cg_servercmds.c.json",
+          "cg_snapshot.c.json",
+          "cg_sound.c.json",
+          "cg_syscalls.c.json",
+          "cg_trails.c.json",
+          "cg_view.c.json",
+          "cg_weapons.c.json"
+        ]
+      }
+    ],
+    "not_CGAME_dependencies": [
+      "src/server/sv_cod1_native_sound_entity.inc",
+      "src/client/cl_cod1_native_sound_entity.inc"
+    ],
+    "dependencies": 33,
+    "C4013": false,
+    "compile_link": "PASS",
+    "audit": "Original wrapper completed compile/link, then incorrectly required ENGINE-only files in CG dependencies; independent exact-input/dependency audit PASS without rebuild"
+  },
+  "final_CGAME_wrapper": {
+    "command": [
+      "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+      "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0157\\build_cgame.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\cgame-supervisor",
+    "exit_code": 1,
+    "timed_out": false,
+    "timeout_seconds": 240,
+    "owned_child_reaped": true,
+    "wall_seconds": 26.072153000044636,
+    "user_cpu_seconds": 0.515625,
+    "kernel_cpu_seconds": 3.140625,
+    "cpu_seconds": 3.65625,
+    "peak_working_set_bytes": 28229632,
+    "peak_pagefile_bytes": 17649664,
+    "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\cgame-supervisor\\CGAME.stdout.log",
+    "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\cgame-supervisor\\CGAME.stderr.log"
+  },
+  "source_snapshots": [
+    {
+      "path": "src/game/bg_cod1_native_entity_source.h",
+      "sha256": "92cf1a1cbba27b4b03a0508f13421c775bb1922ccf4ed6b0a15d8047fbe0b594",
+      "build_inputs": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\modules\\windows-x86\\obj\\inputs"
+    },
+    {
+      "path": "src/game/bg_cod1_native_sound_resource.h",
+      "sha256": "be89e847da011da04b0d19f1a3aa71cedcfeac935f8f16d93cf4f82a8015c910",
+      "build_inputs": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\modules\\windows-x86\\obj\\inputs"
+    },
+    {
+      "path": "src/server/sv_cod1_native_sound_entity.inc",
+      "sha256": "402d5fa570e975641dcac7a06bc3fe5134f5ca1e6568bfbc61e8421a9f12d8ca",
+      "build_inputs": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\modules\\windows-x86\\obj\\inputs"
+    },
+    {
+      "path": "src/client/cl_cod1_native_sound_entity.inc",
+      "sha256": "683b6e8a68c81789b196e3e902e4eb1121bb898bb3c08ee3c377f3234378025e",
+      "build_inputs": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\modules\\windows-x86\\obj\\inputs"
+    },
+    {
+      "path": "src/cgame/cg_cod1_native_sound_entity.inc",
+      "sha256": "390879706fa909ac8663cca180f227f8729a04608d35a6b1820837d1edf6b582",
+      "build_inputs": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\cgame-final\\windows-x86\\obj\\inputs"
+    },
+    {
+      "path": "src/cgame/cg_cod1_native_snapshot.inc",
+      "sha256": "55a4b7a6b5c8d0ad826b52c638f27ebaf92504c2e72e1830001ba6c4ea722e95",
+      "build_inputs": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\cgame-final\\windows-x86\\obj\\inputs"
+    },
+    {
+      "path": "src/cgame/cg_snapshot.c",
+      "sha256": "2c6b3c3eb92a8af5eefd9298c86c273cbf22649fbddebdb9be47edb523d0cf3d",
+      "build_inputs": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\cgame-final\\windows-x86\\obj\\inputs"
+    },
+    {
+      "path": "src/cgame/cg_main.c",
+      "sha256": "8ab0d9cfd6f62e4450fd1d5a6ee9b50d07e694f022e704e972a2019d87e77a0f",
+      "build_inputs": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\cgame-final\\windows-x86\\obj\\inputs"
+    },
+    {
+      "path": "src/cgame/cg_servercmds.c",
+      "sha256": "75cd4a804d39d3f81d4eb9879e653ef3111dcd6682205f8c8d2f6f20a2240521",
+      "build_inputs": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\cgame-final\\windows-x86\\obj\\inputs"
+    },
+    {
+      "path": "src/cgame/cg_event.c",
+      "sha256": "8ca8462157f4ded142d5f5bf47a84858ebc0e02c1381e998555a1ce55992414d",
+      "build_inputs": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\cgame-final\\windows-x86\\obj\\inputs"
+    },
+    {
+      "path": "src/cgame/cg_local.h",
+      "sha256": "dfb95a19de7c4b04f7864cf26dad4c21c27c88b9b7616da890fda4dfc8a4e2e3",
+      "build_inputs": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\cgame-final\\windows-x86\\obj\\inputs"
+    }
+  ],
+  "dependency_records": {
+    "wolf": 62,
+    "game": 60,
+    "cgame": 33,
+    "ui": 10
+  },
+  "changed_source_dependencies": {
+    "src/game/bg_cod1_native_entity_source.h": [
+      "wolf/cl_cgame.c",
+      "wolf/sv_game.c",
+      "cgame/cg_consolecmds.c",
+      "cgame/cg_draw.c",
+      "cgame/cg_drawtools.c",
+      "cgame/cg_effects.c",
+      "cgame/cg_ents.c",
+      "cgame/cg_event.c",
+      "cgame/cg_flamethrower.c",
+      "cgame/cg_info.c",
+      "cgame/cg_localents.c",
+      "cgame/cg_main.c",
+      "cgame/cg_marks.c",
+      "cgame/cg_newdraw.c",
+      "cgame/cg_particles.c",
+      "cgame/cg_players.c",
+      "cgame/cg_playerstate.c",
+      "cgame/cg_predict.c",
+      "cgame/cg_scoreboard.c",
+      "cgame/cg_servercmds.c",
+      "cgame/cg_snapshot.c",
+      "cgame/cg_sound.c",
+      "cgame/cg_syscalls.c",
+      "cgame/cg_trails.c",
+      "cgame/cg_view.c",
+      "cgame/cg_weapons.c"
+    ],
+    "src/game/bg_cod1_native_sound_resource.h": [
+      "wolf/cl_cgame.c",
+      "wolf/snd_dma.c",
+      "cgame/cg_consolecmds.c",
+      "cgame/cg_draw.c",
+      "cgame/cg_drawtools.c",
+      "cgame/cg_effects.c",
+      "cgame/cg_ents.c",
+      "cgame/cg_event.c",
+      "cgame/cg_flamethrower.c",
+      "cgame/cg_info.c",
+      "cgame/cg_localents.c",
+      "cgame/cg_main.c",
+      "cgame/cg_marks.c",
+      "cgame/cg_newdraw.c",
+      "cgame/cg_particles.c",
+      "cgame/cg_players.c",
+      "cgame/cg_playerstate.c",
+      "cgame/cg_predict.c",
+      "cgame/cg_scoreboard.c",
+      "cgame/cg_servercmds.c",
+      "cgame/cg_snapshot.c",
+      "cgame/cg_sound.c",
+      "cgame/cg_syscalls.c",
+      "cgame/cg_trails.c",
+      "cgame/cg_view.c",
+      "cgame/cg_weapons.c"
+    ],
+    "src/server/sv_cod1_native_sound_entity.inc": [
+      "wolf/sv_game.c"
+    ],
+    "src/client/cl_cod1_native_sound_entity.inc": [
+      "wolf/cl_cgame.c"
+    ],
+    "src/cgame/cg_cod1_native_sound_entity.inc": [
+      "cgame/cg_main.c"
+    ],
+    "src/cgame/cg_cod1_native_snapshot.inc": [
+      "cgame/cg_snapshot.c"
+    ],
+    "src/cgame/cg_snapshot.c": [
+      "cgame/cg_snapshot.c"
+    ],
+    "src/cgame/cg_main.c": [
+      "cgame/cg_main.c"
+    ],
+    "src/cgame/cg_servercmds.c": [
+      "cgame/cg_servercmds.c"
+    ],
+    "src/cgame/cg_event.c": [
+      "cgame/cg_event.c"
+    ],
+    "src/cgame/cg_local.h": [
+      "cgame/cg_consolecmds.c",
+      "cgame/cg_draw.c",
+      "cgame/cg_drawtools.c",
+      "cgame/cg_effects.c",
+      "cgame/cg_ents.c",
+      "cgame/cg_event.c",
+      "cgame/cg_flamethrower.c",
+      "cgame/cg_info.c",
+      "cgame/cg_localents.c",
+      "cgame/cg_main.c",
+      "cgame/cg_marks.c",
+      "cgame/cg_newdraw.c",
+      "cgame/cg_particles.c",
+      "cgame/cg_players.c",
+      "cgame/cg_playerstate.c",
+      "cgame/cg_predict.c",
+      "cgame/cg_scoreboard.c",
+      "cgame/cg_servercmds.c",
+      "cgame/cg_snapshot.c",
+      "cgame/cg_sound.c",
+      "cgame/cg_syscalls.c",
+      "cgame/cg_trails.c",
+      "cgame/cg_view.c",
+      "cgame/cg_weapons.c"
+    ]
+  },
+  "ABI": {
+    "ENGINE_header_group": "current",
+    "header_remaps": {},
+    "source_sha256": "9662165c1f0de63cdabe17249384b056e2299d7b3b3c081b4e2871eb640335b7",
+    "steps": [
+      {
+        "command": [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+          "/nologo",
+          "/O2",
+          "/Ob1",
+          "/Oy-",
+          "/MT",
+          "/GS",
+          "/Gy",
+          "/W3",
+          "/fp:precise",
+          "/TC",
+          "/std:c11",
+          "/DNDEBUG",
+          "/D_WINDOWS",
+          "/D__USEA3D",
+          "/D__A3D_GEOM",
+          "/DWIN32",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "/DCOD1_WATER_RUNTIME_R50=1",
+          "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+          "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+          "/DCOD1_DIRECT_FOG_WIP=1",
+          "/DCOD1_STAGE_BACKEND_INFRA=1",
+          "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+          "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+          "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+          "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+          "/D_MBCS",
+          "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\abi-qualified\\inputs\\src",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0157\\abi_probe.c",
+          "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\abi-qualified\\abi.exe",
+          "/link",
+          "/OPT:REF"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\abi-qualified",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 120,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.8095257000532001,
+        "user_cpu_seconds": 0.921875,
+        "kernel_cpu_seconds": 0.21875,
+        "cpu_seconds": 1.140625,
+        "peak_working_set_bytes": 30183424,
+        "peak_pagefile_bytes": 22835200,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\abi-qualified\\compile.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\abi-qualified\\compile.stderr.log"
+      },
+      {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\abi-qualified\\abi.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0156\\cgame-final\\windows-x86\\bin\\cgamex86.dll",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\cgame-final\\windows-x86\\bin\\cgamex86.dll"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\abi-qualified",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 120,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.10737019998487085,
+        "user_cpu_seconds": 0.03125,
+        "kernel_cpu_seconds": 0.015625,
+        "cpu_seconds": 0.046875,
+        "peak_working_set_bytes": 6131712,
+        "peak_pagefile_bytes": 66134016,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\abi-qualified\\run.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\abi-qualified\\run.stderr.log"
+      }
+    ],
+    "result": "PASS old CG ABI 327739 new 393275; ENGINE sizes 1544/40/84/1184/1256/1472; wrong six sizes refused; no syscalls"
+  },
+  "tests": [
+    {
+      "suite": "source",
+      "mode": "plain",
+      "report": {
+        "status": "passed",
+        "asan": false,
+        "source_sha256": "1cc2709e75ec1a6bb04dd23f46d13a04f21f99819d50b0a7f28fa10e226a1f2d",
+        "inputs": [
+          {
+            "path": "src/game/bg_cod1_native_entity_source.h",
+            "sha256": "92cf1a1cbba27b4b03a0508f13421c775bb1922ccf4ed6b0a15d8047fbe0b594"
+          },
+          {
+            "path": "src/server/sv_cod1_native_sound_entity.inc",
+            "sha256": "402d5fa570e975641dcac7a06bc3fe5134f5ca1e6568bfbc61e8421a9f12d8ca"
+          },
+          {
+            "path": "src/client/cl_cod1_native_sound_entity.inc",
+            "sha256": "683b6e8a68c81789b196e3e902e4eb1121bb898bb3c08ee3c377f3234378025e"
+          },
+          {
+            "path": "src/cgame/cg_cod1_native_sound_entity.inc",
+            "sha256": "390879706fa909ac8663cca180f227f8729a04608d35a6b1820837d1edf6b582"
+          }
+        ],
+        "steps": [
+          {
+            "command": [
+              "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+              "/nologo",
+              "/W4",
+              "/O2",
+              "/Oy-",
+              "/MT",
+              "/std:c11",
+              "/D_CRT_SECURE_NO_WARNINGS",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\proposal\\src\\game",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\proposal\\src\\qcommon",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\proposal\\src\\server",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\proposal\\src\\client",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\proposal\\src\\cgame",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\source-accepted-plain",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0157\\source_classification_test.c",
+              "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\source-accepted-plain\\test.exe",
+              "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\source-accepted-plain\\"
+            ],
+            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\source-accepted-plain",
+            "exit_code": 0,
+            "timed_out": false,
+            "timeout_seconds": 150,
+            "owned_child_reaped": true,
+            "wall_seconds": 1.8527834999840707,
+            "user_cpu_seconds": 1.875,
+            "kernel_cpu_seconds": 0.203125,
+            "cpu_seconds": 2.078125,
+            "peak_working_set_bytes": 45260800,
+            "peak_pagefile_bytes": 45178880,
+            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\source-accepted-plain\\compile.stdout.log",
+            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\source-accepted-plain\\compile.stderr.log"
+          },
+          {
+            "command": [
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\source-accepted-plain\\test.exe"
+            ],
+            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\source-accepted-plain",
+            "exit_code": 0,
+            "timed_out": false,
+            "timeout_seconds": 150,
+            "owned_child_reaped": true,
+            "wall_seconds": 0.1975887999869883,
+            "user_cpu_seconds": 0.140625,
+            "kernel_cpu_seconds": 0.015625,
+            "cpu_seconds": 0.15625,
+            "peak_working_set_bytes": 11755520,
+            "peak_pagefile_bytes": 6586368,
+            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\source-accepted-plain\\run.stdout.log",
+            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\source-accepted-plain\\run.stderr.log"
+          }
+        ],
+        "result": "PASS 16 actual GAME publisher/ENGINE bank groups; real VM metadata, authored storage and owner leaves\nPASS 22 native namespace lifetime groups\nPASS 14 native entity authority groups\nPASS 16 live owner VM boundary groups\nPASS 20 CG snapshot scope groups\nPASS 35 native full source groups; query=84 source=1184; ordinary CG installation pending\nPASS 26 native full-source CNC groups; CNC=1256 binding=1472; ordinary CG installation/native32 cursor pending\nPASS 11 classified native-source groups; result=1184; ordinary installation pending"
+      },
+      "receipt_sha256": "063ffb4319e4f7e803cc882b7e59d6c82b18513a39e7cbc3ec2119b31bab110a",
+      "exe_sha256": "eae6a6715e5748ccd0cfecf8620a86441d60266e81820feabed174afd66e4876"
+    },
+    {
+      "suite": "source",
+      "mode": "asan",
+      "report": {
+        "status": "passed",
+        "asan": true,
+        "source_sha256": "1cc2709e75ec1a6bb04dd23f46d13a04f21f99819d50b0a7f28fa10e226a1f2d",
+        "inputs": [
+          {
+            "path": "src/game/bg_cod1_native_entity_source.h",
+            "sha256": "92cf1a1cbba27b4b03a0508f13421c775bb1922ccf4ed6b0a15d8047fbe0b594"
+          },
+          {
+            "path": "src/server/sv_cod1_native_sound_entity.inc",
+            "sha256": "402d5fa570e975641dcac7a06bc3fe5134f5ca1e6568bfbc61e8421a9f12d8ca"
+          },
+          {
+            "path": "src/client/cl_cod1_native_sound_entity.inc",
+            "sha256": "683b6e8a68c81789b196e3e902e4eb1121bb898bb3c08ee3c377f3234378025e"
+          },
+          {
+            "path": "src/cgame/cg_cod1_native_sound_entity.inc",
+            "sha256": "390879706fa909ac8663cca180f227f8729a04608d35a6b1820837d1edf6b582"
+          }
+        ],
+        "steps": [
+          {
+            "command": [
+              "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+              "/nologo",
+              "/W4",
+              "/O2",
+              "/Oy-",
+              "/MT",
+              "/std:c11",
+              "/D_CRT_SECURE_NO_WARNINGS",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\proposal\\src\\game",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\proposal\\src\\qcommon",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\proposal\\src\\server",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\proposal\\src\\client",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\proposal\\src\\cgame",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\source-accepted-asan",
+              "/fsanitize=address",
+              "/Zi",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0157\\source_classification_test.c",
+              "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\source-accepted-asan\\test.exe",
+              "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\source-accepted-asan\\"
+            ],
+            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\source-accepted-asan",
+            "exit_code": 0,
+            "timed_out": false,
+            "timeout_seconds": 150,
+            "owned_child_reaped": true,
+            "wall_seconds": 2.277320499997586,
+            "user_cpu_seconds": 1.5,
+            "kernel_cpu_seconds": 0.21875,
+            "cpu_seconds": 1.71875,
+            "peak_working_set_bytes": 44957696,
+            "peak_pagefile_bytes": 35975168,
+            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\source-accepted-asan\\compile.stdout.log",
+            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\source-accepted-asan\\compile.stderr.log"
+          },
+          {
+            "command": [
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\source-accepted-asan\\test.exe"
+            ],
+            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\source-accepted-asan",
+            "exit_code": 0,
+            "timed_out": false,
+            "timeout_seconds": 150,
+            "owned_child_reaped": true,
+            "wall_seconds": 0.5660515000345185,
+            "user_cpu_seconds": 0.4375,
+            "kernel_cpu_seconds": 0.078125,
+            "cpu_seconds": 0.515625,
+            "peak_working_set_bytes": 30830592,
+            "peak_pagefile_bytes": 306851840,
+            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\source-accepted-asan\\run.stdout.log",
+            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\source-accepted-asan\\run.stderr.log"
+          }
+        ],
+        "result": "PASS 16 actual GAME publisher/ENGINE bank groups; real VM metadata, authored storage and owner leaves\nPASS 22 native namespace lifetime groups\nPASS 14 native entity authority groups\nPASS 16 live owner VM boundary groups\nPASS 20 CG snapshot scope groups\nPASS 35 native full source groups; query=84 source=1184; ordinary CG installation pending\nPASS 26 native full-source CNC groups; CNC=1256 binding=1472; ordinary CG installation/native32 cursor pending\nPASS 11 classified native-source groups; result=1184; ordinary installation pending"
+      },
+      "receipt_sha256": "2fe9f0b6f39d43229d1ec3c662df67094e05596d49a9abed2cb4de124aff1c1b",
+      "exe_sha256": "90f381a11cd354b25e5980601a4c23f3311b4c683f8d11fe456ded3333197c70"
+    },
+    {
+      "suite": "reader",
+      "mode": "plain",
+      "report": {
+        "exit_code": 0,
+        "asan": false,
+        "result": {
+          "cases": 13,
+          "checks": 60,
+          "failures": 0,
+          "bank_bytes": 153712
+        },
+        "production_inputs": [
+          {
+            "path": "src/cgame/cg_event.c",
+            "sha256": "8ca8462157f4ded142d5f5bf47a84858ebc0e02c1381e998555a1ce55992414d"
+          },
+          {
+            "path": "src/cgame/cg_local.h",
+            "sha256": "dfb95a19de7c4b04f7864cf26dad4c21c27c88b9b7616da890fda4dfc8a4e2e3"
+          },
+          {
+            "path": "src/cgame/cg_main.c",
+            "sha256": "8ab0d9cfd6f62e4450fd1d5a6ee9b50d07e694f022e704e972a2019d87e77a0f"
+          },
+          {
+            "path": "src/cgame/cg_cod1_native_sound_entity.inc",
+            "sha256": "390879706fa909ac8663cca180f227f8729a04608d35a6b1820837d1edf6b582"
+          },
+          {
+            "path": "src/cgame/cg_syscalls.c",
+            "sha256": "2530350df1b34c03db03edb550939fcf96d120aa01a88061d17472563dcadd59"
+          },
+          {
+            "path": "src/cgame/cg_snapshot.c",
+            "sha256": "2c6b3c3eb92a8af5eefd9298c86c273cbf22649fbddebdb9be47edb523d0cf3d"
+          },
+          {
+            "path": "src/cgame/cg_cod1_native_snapshot.inc",
+            "sha256": "55a4b7a6b5c8d0ad826b52c638f27ebaf92504c2e72e1830001ba6c4ea722e95"
+          }
+        ],
+        "fixtures": [
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0157\\snapshot_intake_probe.c",
+            "sha256": "aa80b0ee52fa593d3a98de44de6cb707dd6e1116cbd1585a70b8da6620d09548"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0150\\effects_fixture.c",
+            "sha256": "d378c7ee3445dcbfb4bcd03635b3132dd1d0988a36cb2db58101544b999fed22"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0157\\snapshot_intake_fixture.c",
+            "sha256": "9beda5d77a29bc00469bda618ed16961239e58eb0de8ab1b9eae3823189c05ef"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0150\\event_dispatch_probe.c",
+            "sha256": "ae22aee32af21436a4e54751e2aa0f503342d3276ac7491c13074fd1ea06a936"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0150\\probe_main.c",
+            "sha256": "2dbd00e1a4bbcec78d421d506a0f14c43f20349e4fb23ddd04163e8ad45a3725"
+          }
+        ],
+        "module_sha256": "b0e60f1ac583981dc251941e567dba61c1b3fb51a3db03564eea9b3d2dad6dbf",
+        "executable_sha256": "115722de28c851c6c6a02f60943942181d006702670e54889f535656c43dfa47",
+        "instrumented": "none",
+        "scope": "Actual CG event consumer/typed query helper/traps; authored ENGINE CNC-current provider/CG storage, no actual source getter/GAME/ordinary snapshot installation"
+      },
+      "receipt_sha256": "9d7c20f1656b8b5956963349dc015a1c9efa519b69cb958335817b16c6db006a",
+      "exe_sha256": "115722de28c851c6c6a02f60943942181d006702670e54889f535656c43dfa47",
+      "compiled_fixture_sha256": "aa80b0ee52fa593d3a98de44de6cb707dd6e1116cbd1585a70b8da6620d09548"
+    },
+    {
+      "suite": "reader",
+      "mode": "asan",
+      "report": {
+        "exit_code": 0,
+        "asan": true,
+        "result": {
+          "cases": 13,
+          "checks": 60,
+          "failures": 0,
+          "bank_bytes": 153712
+        },
+        "production_inputs": [
+          {
+            "path": "src/cgame/cg_event.c",
+            "sha256": "8ca8462157f4ded142d5f5bf47a84858ebc0e02c1381e998555a1ce55992414d"
+          },
+          {
+            "path": "src/cgame/cg_local.h",
+            "sha256": "dfb95a19de7c4b04f7864cf26dad4c21c27c88b9b7616da890fda4dfc8a4e2e3"
+          },
+          {
+            "path": "src/cgame/cg_main.c",
+            "sha256": "8ab0d9cfd6f62e4450fd1d5a6ee9b50d07e694f022e704e972a2019d87e77a0f"
+          },
+          {
+            "path": "src/cgame/cg_cod1_native_sound_entity.inc",
+            "sha256": "390879706fa909ac8663cca180f227f8729a04608d35a6b1820837d1edf6b582"
+          },
+          {
+            "path": "src/cgame/cg_syscalls.c",
+            "sha256": "2530350df1b34c03db03edb550939fcf96d120aa01a88061d17472563dcadd59"
+          },
+          {
+            "path": "src/cgame/cg_snapshot.c",
+            "sha256": "2c6b3c3eb92a8af5eefd9298c86c273cbf22649fbddebdb9be47edb523d0cf3d"
+          },
+          {
+            "path": "src/cgame/cg_cod1_native_snapshot.inc",
+            "sha256": "55a4b7a6b5c8d0ad826b52c638f27ebaf92504c2e72e1830001ba6c4ea722e95"
+          }
+        ],
+        "fixtures": [
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0157\\snapshot_intake_probe.c",
+            "sha256": "aa80b0ee52fa593d3a98de44de6cb707dd6e1116cbd1585a70b8da6620d09548"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0150\\effects_fixture.c",
+            "sha256": "d378c7ee3445dcbfb4bcd03635b3132dd1d0988a36cb2db58101544b999fed22"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0157\\snapshot_intake_fixture.c",
+            "sha256": "9beda5d77a29bc00469bda618ed16961239e58eb0de8ab1b9eae3823189c05ef"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0150\\event_dispatch_probe.c",
+            "sha256": "ae22aee32af21436a4e54751e2aa0f503342d3276ac7491c13074fd1ea06a936"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0150\\probe_main.c",
+            "sha256": "2dbd00e1a4bbcec78d421d506a0f14c43f20349e4fb23ddd04163e8ad45a3725"
+          }
+        ],
+        "module_sha256": "ed3e33f9773bd914abb9d5ed9c1051197551b1beb61c27b5d58a2e958a92e7d6",
+        "executable_sha256": "dbb587ef070a5bd4460fd5846ed97ab049b84af4c4d40a031a6c8bff71e045a0",
+        "instrumented": "event/snapshot/effects/main complete TUs plus fixtures",
+        "scope": "Actual CG event consumer/typed query helper/traps; authored ENGINE CNC-current provider/CG storage, no actual source getter/GAME/ordinary snapshot installation"
+      },
+      "receipt_sha256": "48a3383019937a5d3ee319c294eee97b26d7cbe61f2e9982cd85524af41cc2a9",
+      "exe_sha256": "dbb587ef070a5bd4460fd5846ed97ab049b84af4c4d40a031a6c8bff71e045a0",
+      "compiled_fixture_sha256": "aa80b0ee52fa593d3a98de44de6cb707dd6e1116cbd1585a70b8da6620d09548"
+    },
+    {
+      "suite": "native",
+      "mode": "plain",
+      "report": {
+        "exit_code": 0,
+        "asan": false,
+        "result": {
+          "cases": 76,
+          "checks": 457,
+          "failures": 0,
+          "digest": "1f0c11dd5eaed471"
+        },
+        "production_inputs": [
+          {
+            "path": "src/cgame/cg_event.c",
+            "sha256": "8ca8462157f4ded142d5f5bf47a84858ebc0e02c1381e998555a1ce55992414d"
+          },
+          {
+            "path": "src/cgame/cg_local.h",
+            "sha256": "dfb95a19de7c4b04f7864cf26dad4c21c27c88b9b7616da890fda4dfc8a4e2e3"
+          },
+          {
+            "path": "src/cgame/cg_main.c",
+            "sha256": "8ab0d9cfd6f62e4450fd1d5a6ee9b50d07e694f022e704e972a2019d87e77a0f"
+          },
+          {
+            "path": "src/cgame/cg_cod1_native_sound_entity.inc",
+            "sha256": "390879706fa909ac8663cca180f227f8729a04608d35a6b1820837d1edf6b582"
+          },
+          {
+            "path": "src/cgame/cg_syscalls.c",
+            "sha256": "2530350df1b34c03db03edb550939fcf96d120aa01a88061d17472563dcadd59"
+          }
+        ],
+        "fixtures": [
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0156\\native_event_consumer_probe.c",
+            "sha256": "3318574e93560e5fb0194645ea140a1facd5867616f54baa00ec1b0f3bd1e30f"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0150\\effects_fixture.c",
+            "sha256": "d378c7ee3445dcbfb4bcd03635b3132dd1d0988a36cb2db58101544b999fed22"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0151\\snapshot_fixture.c",
+            "sha256": "c1575ad8a250c30204b9ae44f6c4ffc8009ece02085bfdea00d3d9bbb414e6a7"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0150\\event_dispatch_probe.c",
+            "sha256": "ae22aee32af21436a4e54751e2aa0f503342d3276ac7491c13074fd1ea06a936"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0150\\probe_main.c",
+            "sha256": "2dbd00e1a4bbcec78d421d506a0f14c43f20349e4fb23ddd04163e8ad45a3725"
+          }
+        ],
+        "module_sha256": "85fc9d360420bd9747341b316516d6000e5b95fc8879169c56908d556eafd68b",
+        "executable_sha256": "3be733d07049e285e9fcbc0d30852f56a696135251bea5b741a70797baf66f74",
+        "instrumented": "none",
+        "scope": "Actual CG event consumer/typed query helper/traps; authored ENGINE CNC-current provider/CG storage, no actual source getter/GAME/ordinary snapshot installation"
+      },
+      "receipt_sha256": "493758df832ee54ce5c581083509c9291082004bb654d331f124bd6b0ae11b41",
+      "exe_sha256": "3be733d07049e285e9fcbc0d30852f56a696135251bea5b741a70797baf66f74",
+      "compiled_fixture_sha256": "63f7e029651c8c4da50dd8128ae4f1b5c5a92aa4b9964549b9c076c3a576ba37"
+    },
+    {
+      "suite": "native",
+      "mode": "asan",
+      "report": {
+        "exit_code": 0,
+        "asan": true,
+        "result": {
+          "cases": 76,
+          "checks": 457,
+          "failures": 0,
+          "digest": "1f0c11dd5eaed471"
+        },
+        "production_inputs": [
+          {
+            "path": "src/cgame/cg_event.c",
+            "sha256": "8ca8462157f4ded142d5f5bf47a84858ebc0e02c1381e998555a1ce55992414d"
+          },
+          {
+            "path": "src/cgame/cg_local.h",
+            "sha256": "dfb95a19de7c4b04f7864cf26dad4c21c27c88b9b7616da890fda4dfc8a4e2e3"
+          },
+          {
+            "path": "src/cgame/cg_main.c",
+            "sha256": "8ab0d9cfd6f62e4450fd1d5a6ee9b50d07e694f022e704e972a2019d87e77a0f"
+          },
+          {
+            "path": "src/cgame/cg_cod1_native_sound_entity.inc",
+            "sha256": "390879706fa909ac8663cca180f227f8729a04608d35a6b1820837d1edf6b582"
+          },
+          {
+            "path": "src/cgame/cg_syscalls.c",
+            "sha256": "2530350df1b34c03db03edb550939fcf96d120aa01a88061d17472563dcadd59"
+          }
+        ],
+        "fixtures": [
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0156\\native_event_consumer_probe.c",
+            "sha256": "3318574e93560e5fb0194645ea140a1facd5867616f54baa00ec1b0f3bd1e30f"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0150\\effects_fixture.c",
+            "sha256": "d378c7ee3445dcbfb4bcd03635b3132dd1d0988a36cb2db58101544b999fed22"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0151\\snapshot_fixture.c",
+            "sha256": "c1575ad8a250c30204b9ae44f6c4ffc8009ece02085bfdea00d3d9bbb414e6a7"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0150\\event_dispatch_probe.c",
+            "sha256": "ae22aee32af21436a4e54751e2aa0f503342d3276ac7491c13074fd1ea06a936"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0150\\probe_main.c",
+            "sha256": "2dbd00e1a4bbcec78d421d506a0f14c43f20349e4fb23ddd04163e8ad45a3725"
+          }
+        ],
+        "module_sha256": "e86e436c65c530619c785fdc071b03a06e8c9717d06e258a8ae2526c9fc9a71c",
+        "executable_sha256": "b38e064e5b471972588e69f053d17281b722e5cef24230efdf24358dbfd4f34c",
+        "instrumented": "event/snapshot/effects/main complete TUs plus fixtures",
+        "scope": "Actual CG event consumer/typed query helper/traps; authored ENGINE CNC-current provider/CG storage, no actual source getter/GAME/ordinary snapshot installation"
+      },
+      "receipt_sha256": "a93a98641ff32b55f0fde1650c4abedb915af1ec075274dbd027fbbb0c47ac76",
+      "exe_sha256": "b38e064e5b471972588e69f053d17281b722e5cef24230efdf24358dbfd4f34c",
+      "compiled_fixture_sha256": "63f7e029651c8c4da50dd8128ae4f1b5c5a92aa4b9964549b9c076c3a576ba37"
+    },
+    {
+      "suite": "legacy",
+      "mode": "plain",
+      "report": {
+        "cursor": {
+          "cases": 9,
+          "checks": 18,
+          "failures": 0
+        },
+        "control": false,
+        "asan": false,
+        "exit_code": 0,
+        "common": {
+          "cases": 89,
+          "checks": 506,
+          "digest": "4ee2d16aa76cad10"
+        },
+        "result": {
+          "cases": 92,
+          "checks": 512,
+          "failures": 0
+        },
+        "fixtures": [
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0151\\event_cursor_probe.c",
+            "sha256": "0d39fce51fd12eb8ff91fa8d2ae9a649b7aea90df6e6edf4b8715b6572889e81"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0150\\effects_fixture.c",
+            "sha256": "d378c7ee3445dcbfb4bcd03635b3132dd1d0988a36cb2db58101544b999fed22"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0151\\snapshot_fixture.c",
+            "sha256": "c1575ad8a250c30204b9ae44f6c4ffc8009ece02085bfdea00d3d9bbb414e6a7"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0150\\probe_main.c",
+            "sha256": "2dbd00e1a4bbcec78d421d506a0f14c43f20349e4fb23ddd04163e8ad45a3725"
+          }
+        ],
+        "module_sha256": "bd60ba95c323813b78a659e5300134bff5963c18edb09808b6775be18b6a0634",
+        "production_inputs": [
+          {
+            "path": "src/cgame/cg_event.c",
+            "sha256": "8ca8462157f4ded142d5f5bf47a84858ebc0e02c1381e998555a1ce55992414d"
+          },
+          {
+            "path": "src/cgame/cg_cod1_footsteps.inc",
+            "sha256": "562f630b269d57e7914464f01ac8dc77908c7fae3ec891c7ac10e587a979c764"
+          },
+          {
+            "path": "src/cgame/cg_cod1_turret_shot.inc",
+            "sha256": "de132db6d0c5485a03e30dc74ea8153ac7ff8edd597199942a0580a76b97a4ba"
+          },
+          {
+            "path": "src/cgame/cg_cod1_impacts.h",
+            "sha256": "c0fd41680f5e3f0f1c5a37fc801adb7fcf646fdd22222122079637a477fe5aad"
+          },
+          {
+            "path": "src/cgame/cg_weapons.c",
+            "sha256": "2a55eeff986e6f43ec9f49ae5297d854a451298aec63d7f91736705618bfad4e"
+          },
+          {
+            "path": "src/cgame/cg_local.h",
+            "sha256": "dfb95a19de7c4b04f7864cf26dad4c21c27c88b9b7616da890fda4dfc8a4e2e3"
+          },
+          {
+            "path": "src/cgame/cg_snapshot.c",
+            "sha256": "2c6b3c3eb92a8af5eefd9298c86c273cbf22649fbddebdb9be47edb523d0cf3d"
+          },
+          {
+            "path": "src/cgame/cg_main.c",
+            "sha256": "8ab0d9cfd6f62e4450fd1d5a6ee9b50d07e694f022e704e972a2019d87e77a0f"
+          },
+          {
+            "path": "src/cgame/cg_servercmds.c",
+            "sha256": "75cd4a804d39d3f81d4eb9879e653ef3111dcd6682205f8c8d2f6f20a2240521"
+          }
+        ],
+        "instrumented": "none",
+        "scope": "actual production dispatch/effects, authored outer globals/prepared caches/traps; no real frame/ownership cursor/network/audio device/campaign acceptance"
+      },
+      "receipt_sha256": "929dd07b9e8ccfd00dd5d0a805750b11e82d4bcce3d8cc338703f3956a95d8de",
+      "exe_sha256": "8c54c7b762b4f900a23c8b74e08ccdccdbd0a8c2a24ac9b28da0fd7654499123",
+      "compiled_fixture_sha256": "0d39fce51fd12eb8ff91fa8d2ae9a649b7aea90df6e6edf4b8715b6572889e81"
+    },
+    {
+      "suite": "legacy",
+      "mode": "asan",
+      "report": {
+        "cursor": {
+          "cases": 9,
+          "checks": 18,
+          "failures": 0
+        },
+        "control": false,
+        "asan": true,
+        "exit_code": 0,
+        "common": {
+          "cases": 89,
+          "checks": 506,
+          "digest": "4ee2d16aa76cad10"
+        },
+        "result": {
+          "cases": 92,
+          "checks": 512,
+          "failures": 0
+        },
+        "fixtures": [
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0151\\event_cursor_probe.c",
+            "sha256": "0d39fce51fd12eb8ff91fa8d2ae9a649b7aea90df6e6edf4b8715b6572889e81"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0150\\effects_fixture.c",
+            "sha256": "d378c7ee3445dcbfb4bcd03635b3132dd1d0988a36cb2db58101544b999fed22"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0151\\snapshot_fixture.c",
+            "sha256": "c1575ad8a250c30204b9ae44f6c4ffc8009ece02085bfdea00d3d9bbb414e6a7"
+          },
+          {
+            "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0150\\probe_main.c",
+            "sha256": "2dbd00e1a4bbcec78d421d506a0f14c43f20349e4fb23ddd04163e8ad45a3725"
+          }
+        ],
+        "module_sha256": "67b6f3c18f3d20a3be7d1112ad385d818f6bbda2307a916052a040c59d5d3f7a",
+        "production_inputs": [
+          {
+            "path": "src/cgame/cg_event.c",
+            "sha256": "8ca8462157f4ded142d5f5bf47a84858ebc0e02c1381e998555a1ce55992414d"
+          },
+          {
+            "path": "src/cgame/cg_cod1_footsteps.inc",
+            "sha256": "562f630b269d57e7914464f01ac8dc77908c7fae3ec891c7ac10e587a979c764"
+          },
+          {
+            "path": "src/cgame/cg_cod1_turret_shot.inc",
+            "sha256": "de132db6d0c5485a03e30dc74ea8153ac7ff8edd597199942a0580a76b97a4ba"
+          },
+          {
+            "path": "src/cgame/cg_cod1_impacts.h",
+            "sha256": "c0fd41680f5e3f0f1c5a37fc801adb7fcf646fdd22222122079637a477fe5aad"
+          },
+          {
+            "path": "src/cgame/cg_weapons.c",
+            "sha256": "2a55eeff986e6f43ec9f49ae5297d854a451298aec63d7f91736705618bfad4e"
+          },
+          {
+            "path": "src/cgame/cg_local.h",
+            "sha256": "dfb95a19de7c4b04f7864cf26dad4c21c27c88b9b7616da890fda4dfc8a4e2e3"
+          },
+          {
+            "path": "src/cgame/cg_snapshot.c",
+            "sha256": "2c6b3c3eb92a8af5eefd9298c86c273cbf22649fbddebdb9be47edb523d0cf3d"
+          },
+          {
+            "path": "src/cgame/cg_main.c",
+            "sha256": "8ab0d9cfd6f62e4450fd1d5a6ee9b50d07e694f022e704e972a2019d87e77a0f"
+          },
+          {
+            "path": "src/cgame/cg_servercmds.c",
+            "sha256": "75cd4a804d39d3f81d4eb9879e653ef3111dcd6682205f8c8d2f6f20a2240521"
+          }
+        ],
+        "instrumented": "six production TUs + fixtures",
+        "scope": "actual production dispatch/effects, authored outer globals/prepared caches/traps; no real frame/ownership cursor/network/audio device/campaign acceptance"
+      },
+      "receipt_sha256": "0ca4c2d34529db47c9c4ee0cbf6cd680b85c028f887b535dcec459900a5a5324",
+      "exe_sha256": "0c04c94de6f03cd301324cd5eebfcf819d1a8368ce296653f6e0846d655695cb",
+      "compiled_fixture_sha256": "0d39fce51fd12eb8ff91fa8d2ae9a649b7aea90df6e6edf4b8715b6572889e81"
+    }
+  ],
+  "source_supervisors": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0157\\run_source_classification.py",
+        "--proposal-root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\proposal",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\source-accepted-plain"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\supervisor",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 150,
+      "owned_child_reaped": true,
+      "wall_seconds": 2.6132916999049485,
+      "user_cpu_seconds": 0.203125,
+      "kernel_cpu_seconds": 0.3125,
+      "cpu_seconds": 0.515625,
+      "peak_working_set_bytes": 25255936,
+      "peak_pagefile_bytes": 15003648,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\supervisor\\source-accepted-plain.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\supervisor\\source-accepted-plain.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0157\\run_source_classification.py",
+        "--proposal-root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\proposal",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\source-accepted-asan",
+        "--asan"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\supervisor",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 150,
+      "owned_child_reaped": true,
+      "wall_seconds": 3.321026899968274,
+      "user_cpu_seconds": 0.125,
+      "kernel_cpu_seconds": 0.34375,
+      "cpu_seconds": 0.46875,
+      "peak_working_set_bytes": 25821184,
+      "peak_pagefile_bytes": 15880192,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\supervisor\\source-accepted-asan.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\supervisor\\source-accepted-asan.stderr.log"
+    }
+  ],
+  "CG_supervisors": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0157\\run_snapshot_intake.py",
+        "--proposal-root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\proposal",
+        "--objects-root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\cgame-final\\windows-x86\\obj\\cgame",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\final-reader-plain"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 150,
+      "owned_child_reaped": true,
+      "wall_seconds": 8.960868600057438,
+      "user_cpu_seconds": 0.40625,
+      "kernel_cpu_seconds": 2.578125,
+      "cpu_seconds": 2.984375,
+      "peak_working_set_bytes": 24014848,
+      "peak_pagefile_bytes": 14520320,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\final-reader-plain.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\final-reader-plain.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0157\\run_snapshot_intake.py",
+        "--proposal-root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\proposal",
+        "--objects-root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\cgame-final\\windows-x86\\obj\\cgame",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\final-reader-asan",
+        "--asan"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 150,
+      "owned_child_reaped": true,
+      "wall_seconds": 11.56766709999647,
+      "user_cpu_seconds": 0.25,
+      "kernel_cpu_seconds": 2.53125,
+      "cpu_seconds": 2.78125,
+      "peak_working_set_bytes": 24285184,
+      "peak_pagefile_bytes": 14807040,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\final-reader-asan.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\final-reader-asan.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0157\\run_native_shape_consumer.py",
+        "--proposal-root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\proposal",
+        "--objects-root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\cgame-final\\windows-x86\\obj\\cgame",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\final-native-plain"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 150,
+      "owned_child_reaped": true,
+      "wall_seconds": 8.986744099995121,
+      "user_cpu_seconds": 0.390625,
+      "kernel_cpu_seconds": 2.640625,
+      "cpu_seconds": 3.03125,
+      "peak_working_set_bytes": 24010752,
+      "peak_pagefile_bytes": 14475264,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\final-native-plain.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\final-native-plain.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0157\\run_native_shape_consumer.py",
+        "--proposal-root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\proposal",
+        "--objects-root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\cgame-final\\windows-x86\\obj\\cgame",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\final-native-asan",
+        "--asan"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 150,
+      "owned_child_reaped": true,
+      "wall_seconds": 10.429480700055137,
+      "user_cpu_seconds": 0.40625,
+      "kernel_cpu_seconds": 2.609375,
+      "cpu_seconds": 3.015625,
+      "peak_working_set_bytes": 24301568,
+      "peak_pagefile_bytes": 14794752,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\final-native-asan.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\final-native-asan.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0151\\run_event_cursor.py",
+        "--proposal-root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\proposal",
+        "--objects-root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\cgame-final\\windows-x86\\obj\\cgame",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\final-legacy-plain"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 150,
+      "owned_child_reaped": true,
+      "wall_seconds": 8.710547400056385,
+      "user_cpu_seconds": 0.46875,
+      "kernel_cpu_seconds": 2.546875,
+      "cpu_seconds": 3.015625,
+      "peak_working_set_bytes": 23744512,
+      "peak_pagefile_bytes": 14024704,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\final-legacy-plain.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\final-legacy-plain.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0151\\run_event_cursor.py",
+        "--proposal-root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\proposal",
+        "--objects-root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\cgame-final\\windows-x86\\obj\\cgame",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\final-legacy-asan",
+        "--asan"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 150,
+      "owned_child_reaped": true,
+      "wall_seconds": 13.736779000028037,
+      "user_cpu_seconds": 0.40625,
+      "kernel_cpu_seconds": 2.625,
+      "cpu_seconds": 3.03125,
+      "peak_working_set_bytes": 24571904,
+      "peak_pagefile_bytes": 15003648,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\final-legacy-asan.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0157\\final-legacy-asan.stderr.log"
+    }
+  ],
+  "performance_claim": false,
+  "actual_game_runs": 0,
+  "limits": [
+    "Reader/initial-next hooks collect a prepared sparse bank only. Public snapshot/centity records remain raw compatibility values; no ordinary native32/event/current/binding routing or cross-invocation owner binding is activated.",
+    "Actual ENGINE source/journal/VM tests execute separately from actual complete CG reader/next/commands/provenance TUs with authored ENGINE snapshot/source/command traps. No combined full GAME/Session/DLL frame/CG initial scene/campaign/device acceptance.",
+    "Native publication journal generation tracks real accepted publish/retire/clear operations and source batch consistency. It is not owner/event/playback authority; every subsequent action still requires full current CNC/resource proof.",
+    "Prepared bank153712bytes for two buffers contains at most32native raw/full pairs per buffer. It neither adopts all actor slots nor changes port limits/packet layouts. Runtime cost/memory are not yet profiled in a whole game.",
+    "Post-source callback CG continuation guards were added before accepted reader tests; only changed CGAME rebuilt after the successful full module build. That wrapper compiled/linked then failed an overbroad metadata audit of ENGINE-only paths; exact9CG-input/33dependency audit recovered without rebuilding.",
+    "Inherited standalone reader runner scope label names generic event fixture scaffolding; actual accepted case is the reader/source-bank probe. Its ENGINE source/command leaves are authored. Raw private receipts retained; use this explicit scope, not an end-to-end inference.",
+    "Native76fixture adapts only new typed kind/publication fields to the new protocol. Original counter contract and old fixture files are unchanged. ASan does not prove complete module/FS/codec/error/Proton behavior; UBSan not run.",
+    "Supervisor CPU/RSS belong to Python wrappers, not summed child-process usage or full SV load. No speed A/B or full Training/us_intro/user3800 acceptance."
+  ]
+}

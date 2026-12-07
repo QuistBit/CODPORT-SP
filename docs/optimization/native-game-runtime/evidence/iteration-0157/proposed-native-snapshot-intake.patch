@@ -1,0 +1,163 @@
+diff --git a/src/cgame/cg_cod1_native_snapshot.inc b/src/cgame/cg_cod1_native_snapshot.inc
+new file mode 100644
+index 0000000..f236e85
+--- /dev/null
++++ b/src/cgame/cg_cod1_native_snapshot.inc
+@@ -0,0 +1,32 @@
++/* Actual accepted-reader identity and bounded native prepared-source bank.
++ * Local revisions fence CG buffer writes; publication_revision fences actual
++ * ENGINE journal mutation. Neither is native owner/event/playback authority. */
++typedef struct {int index;entityState_t raw;c1nfQuery_t query;c1nfSource_t value;} CNSRow;
++typedef struct {uint64_t revision,publication;int raw_valid,ready,native_space,message,time,command,flags,count,rows;CNSRow row[C1NE_CAPACITY];} CNSBank;
++static CNSBank cnsBank[2];static uint64_t cnsRevision=1;
++static uint64_t CNS_Next(void){if(cnsRevision==UINT64_MAX){CG_Error("native snapshot revision exhausted");return 0;}return ++cnsRevision;}
++static int CNS_Side(const snapshot_t*s){return s==&cg.activeSnapshots[0]?0:s==&cg.activeSnapshots[1]?1:-1;}
++void CG_Cod1NativeSnapshotClear(int preserve_raw){int i;for(i=0;i<2;i++){CNSBank*b=cnsBank+i;b->revision=CNS_Next();b->ready=b->rows=b->native_space=0;b->publication=0;if(!preserve_raw)b->raw_valid=0;}}
++static uint64_t CNS_ReadBegin(snapshot_t*s,int message){int side=CNS_Side(s);CNSBank*b;if(side<0)return 0;b=cnsBank+side;memset(b,0,sizeof(*b));b->revision=CNS_Next();b->message=message;return b->revision;}
++static int CNS_ReadEnd(snapshot_t*s,int ok,uint64_t revision){int side=CNS_Side(s);CNSBank*b;if(side<0)return 0;b=cnsBank+side;if(!revision||b->revision!=revision)return 0;if(!ok||s->numEntities<0||s->numEntities>MAX_ENTITIES_IN_SNAPSHOT)return 0;b->raw_valid=1;b->time=s->serverTime;b->command=s->serverCommandSequence;b->flags=s->snapFlags;b->count=s->numEntities;return 1;}
++static int CNS_Meta(const CNSBank*b,const snapshot_t*s){return b->raw_valid&&b->time==s->serverTime&&b->command==s->serverCommandSequence&&b->flags==s->snapFlags&&b->count==s->numEntities;}
++static int CNS_Prepare(snapshot_t*s){int side=CNS_Side(s),i,j,processed,time;CNSBank*b;uint64_t revision,writer,epoch;uint32_t server;snapshot_t*current,*next;char marker[49];const char*text;
++ if(side<0)return 0;b=cnsBank+side;b->revision=CNS_Next();b->ready=b->rows=b->native_space=0;b->publication=0;if(!CNS_Meta(b,s))return 0;
++ text=CG_ConfigString(CS_SOUNDS);if(cgs.gametype!=GT_SINGLE_PLAYER||!text||strlen(text)!=48||!C1NR_Marker(text,&epoch,&server)){b->ready=1;return 1;}
++ memcpy(marker,text,49);b->native_space=1;revision=b->revision;writer=CG_EventSnapshotRevisionRead();current=cg.snap;next=cg.nextSnap;processed=cgs.processedSnapshotNum;time=cg.time;
++ for(i=0;i<b->count;i++){c1nfQuery_t q;c1nfSource_t value;entityState_t raw=s->entities[i];
++  if(raw.number<0||raw.number>=MAX_GENTITIES)return 0;for(j=0;j<i;j++)if(s->entities[j].number==raw.number)return 0;if(raw.number<MAX_CLIENTS)continue;
++  memset(&q,0,sizeof(q));q.version=C1NF_VERSION;q.bytes=sizeof(q);q.message=b->message;q.server_time=b->time;q.server_command=b->command;q.snap_flags=(uint32_t)b->flags;q.entity=(uint32_t)raw.number;memcpy(q.marker,marker,49);
++  {int fetched=trap_Cod1NativeEntitySourceRead(&q,&value);if(b->revision!=revision||CG_EventSnapshotRevisionRead()!=writer||cg.snap!=current||cg.nextSnap!=next||cgs.processedSnapshotNum!=processed||cg.time!=time||!CNS_Meta(b,s)||memcmp(s->entities+i,&raw,sizeof(raw))||strcmp(CG_ConfigString(CS_SOUNDS),marker))return -1;if(!fetched||!C1NF_SourceValid(&q,&value))return 0;}
++  if(b->publication&&b->publication!=value.publication_revision)return 0;b->publication=value.publication_revision;
++  if(value.kind==C1NF_NATIVE){CNSRow*r;if(b->rows>=C1NE_CAPACITY)return 0;r=b->row+b->rows++;r->index=i;r->raw=raw;r->query=q;r->value=value;}
++ }
++ b->ready=1;return 1;
++}
++/* Readonly prepared dependency. Public snapshot and centity are still raw;
++ * ordinary native installation/domain/owner binding is a later stage. */
++int CG_Cod1NativeSnapshotPrepared(const snapshot_t*s,unsigned entity,c1nfQuery_t*q,c1nfSource_t*v){int side=CNS_Side(s),i,found=0;const CNSBank*b;if(side<0||!q||!v)return -1;b=cnsBank+side;if(!b->ready||!CNS_Meta(b,s))return -1;if(!b->native_space)return 0;
++ for(i=0;i<b->count;i++)if(s->entities[i].number==(int)entity)++found;if(found!=1)return -1;
++ for(i=0;i<b->rows;i++){const CNSRow*r=b->row+i;if(r->query.entity!=entity)continue;if(r->index<0||r->index>=b->count||memcmp(s->entities+r->index,&r->raw,sizeof(r->raw)))return -1;*q=r->query;*v=r->value;return C1NF_NATIVE;}
++ return C1NF_UNOWNED;
++}
+diff --git a/src/cgame/cg_cod1_native_sound_entity.inc b/src/cgame/cg_cod1_native_sound_entity.inc
+index f584c38..81306b5 100644
+--- a/src/cgame/cg_cod1_native_sound_entity.inc
++++ b/src/cgame/cg_cod1_native_sound_entity.inc
+@@ -17 +17 @@ int CG_Cod1NativeSoundSourceCurrent(const centity_t*cent,const c1nfQuery_t*query
+- if(!C1NF_Valid(&input)||!CG_CNC_Capture(cent,&q,&s,&time)||input.entity!=(uint32_t)q.state.number||input.server_time!=q.server_time||input.server_command!=q.server_command||input.snap_flags!=q.snap_flags||strcmp(input.marker,q.marker)||memcmp(&value.state,&q.state,sizeof(q.state)))return 0;
++ if(!C1NF_SourceValid(&input,&value)||value.kind!=C1NF_NATIVE||!CG_CNC_Capture(cent,&q,&s,&time)||input.entity!=(uint32_t)q.state.number||input.server_time!=q.server_time||input.server_command!=q.server_command||input.snap_flags!=q.snap_flags||strcmp(input.marker,q.marker)||memcmp(&value.state,&q.state,sizeof(q.state)))return 0;
+diff --git a/src/cgame/cg_event.c b/src/cgame/cg_event.c
+index effc9bc..36bdfed 100644
+--- a/src/cgame/cg_event.c
++++ b/src/cgame/cg_event.c
+@@ -60,0 +61 @@ void CG_EventSnapshotChanged(void) {cgEventSnapshotRevision=CG_EventNextRevision
++uint64_t CG_EventSnapshotRevisionRead(void){return cgEventSnapshotRevision;}
+diff --git a/src/cgame/cg_local.h b/src/cgame/cg_local.h
+index eb231de..7ab790a 100644
+--- a/src/cgame/cg_local.h
++++ b/src/cgame/cg_local.h
+@@ -2701,0 +2702,4 @@ int CG_CheckNativeEvents(centity_t*,const c1nfQuery_t*,const c1nfSource_t*);
++
++uint64_t CG_EventSnapshotRevisionRead(void);
++void CG_Cod1NativeSnapshotClear(int);
++int CG_Cod1NativeSnapshotPrepared(const snapshot_t*,unsigned,c1nfQuery_t*,c1nfSource_t*);
+diff --git a/src/cgame/cg_main.c b/src/cgame/cg_main.c
+index 09f5a2e..bb29679 100644
+--- a/src/cgame/cg_main.c
++++ b/src/cgame/cg_main.c
+@@ -2393,0 +2394 @@ void CG_Init( int serverMessageNum, int serverCommandSequence ) {
++	CG_Cod1NativeSnapshotClear(0);
+@@ -2591,0 +2593 @@ void CG_Shutdown( void ) {
++	CG_Cod1NativeSnapshotClear(0);
+diff --git a/src/cgame/cg_servercmds.c b/src/cgame/cg_servercmds.c
+index eb84bf5..e1a35f8 100644
+--- a/src/cgame/cg_servercmds.c
++++ b/src/cgame/cg_servercmds.c
+@@ -830,0 +831 @@ static void CG_MapRestart( void ) {
++	CG_Cod1NativeSnapshotClear(1);
+diff --git a/src/cgame/cg_snapshot.c b/src/cgame/cg_snapshot.c
+index 8db07f2..f1aef7f 100644
+--- a/src/cgame/cg_snapshot.c
++++ b/src/cgame/cg_snapshot.c
+@@ -35,0 +36 @@ If you have questions concerning this license or the applicable additional terms
++#include "cg_cod1_native_snapshot.inc"
+@@ -155,0 +157,3 @@ void CG_SetInitialSnapshot( snapshot_t *snap ) {
++	{uint64_t writer=CG_EventSnapshotRevisionRead();int processed=cgs.processedSnapshotNum;
++		int prepared=CNS_Prepare(snap);if(prepared<0||cg.snap!=snap||writer!=CG_EventSnapshotRevisionRead()||processed!=cgs.processedSnapshotNum)return;
++	}
+@@ -319,0 +324,3 @@ static qboolean CG_SetNextSnap( snapshot_t *snap ) {
++	{uint64_t writer=CG_EventSnapshotRevisionRead();int processed=cgs.processedSnapshotNum;
++		int prepared=CNS_Prepare(snap);if(prepared<0||cg.snap!=previous||cg.nextSnap!=snap||writer!=CG_EventSnapshotRevisionRead()||processed!=cgs.processedSnapshotNum)return qfalse;
++	}
+@@ -375,0 +383 @@ static snapshot_t *CG_ReadNextSnapshot( void ) {
++	uint64_t native_read;
+@@ -392,0 +401 @@ static snapshot_t *CG_ReadNextSnapshot( void ) {
++		native_read=CNS_ReadBegin(dest,cgs.processedSnapshotNum);
+@@ -393,0 +403 @@ static snapshot_t *CG_ReadNextSnapshot( void ) {
++		if(!CNS_ReadEnd(dest,r,native_read))r=qfalse;
+diff --git a/src/client/cl_cod1_native_sound_entity.inc b/src/client/cl_cod1_native_sound_entity.inc
+index 55f31f8..7fd7162 100644
+--- a/src/client/cl_cod1_native_sound_entity.inc
++++ b/src/client/cl_cod1_native_sound_entity.inc
+@@ -55 +55 @@ static int CNF_Begin(const c1nfQuery_t*input,CNFLease*l){const char*marker;clSna
+-static int CL_Cod1NativeEntitySourceRead(const c1nfQuery_t*input,c1nfSource_t*out){CNFLease l;c1nfSource_t value;vmInvocation_t after;uint64_t epoch;uint32_t server;
++static int CL_Cod1NativeEntitySourceRead(const c1nfQuery_t*input,c1nfSource_t*out){CNFLease l;c1nfSource_t value;vmInvocation_t after;uint64_t epoch;uint32_t server;unsigned turns;
+@@ -57 +57,2 @@ static int CL_Cod1NativeEntitySourceRead(const c1nfQuery_t*input,c1nfSource_t*ou
+- if(after.instance!=l.owner.call.instance||after.invocation!=l.owner.call.invocation||after.serial!=l.owner.call.serial+2||after.dll!=l.owner.call.dll||after.entry!=l.owner.call.entry||after.command!=l.owner.call.command||after.arguments!=l.owner.call.arguments)return 0;
++ if(!C1NF_SourceValid(&l.q,&value))return 0;turns=value.kind==C1NF_NATIVE?2u:0u;
++ if(after.instance!=l.owner.call.instance||after.invocation!=l.owner.call.invocation||after.serial!=l.owner.call.serial+turns||after.dll!=l.owner.call.dll||after.entry!=l.owner.call.entry||after.command!=l.owner.call.command||after.arguments!=l.owner.call.arguments)return 0;
+@@ -59 +60 @@ static int CL_Cod1NativeEntitySourceRead(const c1nfQuery_t*input,c1nfSource_t*ou
+- if(!CNF_Pure(&l)||value.owner.epoch!=epoch||value.owner.entity!=l.q.entity||value.owner.time!=l.q.server_time||value.state.number!=(int)l.q.entity)return 0;
++ if(!CNF_Pure(&l)||(value.kind==C1NF_NATIVE&&value.owner.epoch!=epoch))return 0;
+diff --git a/src/game/bg_cod1_native_entity_source.h b/src/game/bg_cod1_native_entity_source.h
+index dcd598b..687be6b 100644
+--- a/src/game/bg_cod1_native_entity_source.h
++++ b/src/game/bg_cod1_native_entity_source.h
+@@ -7 +7,2 @@
+-#define C1NF_VERSION 1u
++#define C1NF_VERSION 2u
++enum {C1NF_NATIVE=1,C1NF_UNOWNED=2};
+@@ -9 +10 @@ typedef struct {uint32_t version,bytes,reserved,snap_flags;int32_t message,serve
+-typedef struct {c1neReceipt_t owner;entityState_t state;} c1nfSource_t;
++typedef struct {uint32_t kind,reserved;uint64_t publication_revision;c1neReceipt_t owner;entityState_t state;} c1nfSource_t;
+@@ -11,0 +13,7 @@ static int C1NF_Overlap(const void*a,size_t an,const void*b,size_t bn){uintptr_t
++/* Classification is not action authority. UNOWNED means no published native
++ * row in the verified current namespace; it never exposes an arbitrary actor. */
++static int C1NF_SourceValid(const c1nfQuery_t*q,const c1nfSource_t*v){static const c1neReceipt_t owner={0};static const entityState_t state={0};
++ if(!C1NF_Valid(q)||!v||v->reserved||!v->publication_revision||v->publication_revision==UINT64_MAX)return 0;
++ if(v->kind==C1NF_UNOWNED)return !memcmp(&v->owner,&owner,sizeof(owner))&&!memcmp(&v->state,&state,sizeof(state));
++ return v->kind==C1NF_NATIVE&&v->owner.module_revision&&v->owner.module_revision!=UINT64_MAX&&v->owner.epoch&&v->owner.serial&&v->owner.serial!=UINT64_MAX&&v->owner.entity==q->entity&&v->owner.generation&&v->owner.time==q->server_time&&!v->owner.reserved&&v->state.number==(int)q->entity;
++}
+diff --git a/src/game/bg_cod1_native_sound_resource.h b/src/game/bg_cod1_native_sound_resource.h
+index 26d12a1..5e0b993 100644
+--- a/src/game/bg_cod1_native_sound_resource.h
++++ b/src/game/bg_cod1_native_sound_resource.h
+@@ -6 +6 @@
+-#define C1NR_CGAME_ABI (COD1_ACTOR_CGAME_ABI+0x50000)
++#define C1NR_CGAME_ABI (COD1_ACTOR_CGAME_ABI+0x60000)
+diff --git a/src/server/sv_cod1_native_sound_entity.inc b/src/server/sv_cod1_native_sound_entity.inc
+index f51afa3..3272a00 100644
+--- a/src/server/sv_cod1_native_sound_entity.inc
++++ b/src/server/sv_cod1_native_sound_entity.inc
+@@ -10 +10,5 @@ static int c1neReading;
+-static void C1NE_Clear(void){if(com_errorEntered)c1neReading=0;memset(c1neRows,0,sizeof(c1neRows));memset(c1neFloor,0,sizeof(c1neFloor));}
++/* Actual publication-journal mutation generation, not an event serial or
++ * ownership grant. A source batch must observe one unchanged generation. */
++static uint64_t c1neJournal=1;
++static int C1NE_Advance(void){if(c1neJournal>=UINT64_MAX-1)return 0;++c1neJournal;return 1;}
++static void C1NE_Clear(void){if(!C1NE_Advance())c1neJournal=UINT64_MAX;if(com_errorEntered)c1neReading=0;memset(c1neRows,0,sizeof(c1neRows));memset(c1neFloor,0,sizeof(c1neFloor));}
+@@ -24 +28 @@ static int SV_Cod1NativeSoundEntity(const c1neRequest_t*input){
+-  if(!C1NS_Current(&l))return 0;memset(row,0,sizeof(*row));return C1NE_OK;
++  if(!C1NS_Current(&l)||!C1NE_Advance())return 0;memset(row,0,sizeof(*row));return C1NE_OK;
+@@ -31 +35 @@ static int SV_Cod1NativeSoundEntity(const c1neRequest_t*input){
+- i=row->active?row->first_time:q.target_time;memset(row,0,sizeof(*row));row->active=1;row->first_time=i;row->owner.module_revision=c1nsRevision;row->owner.epoch=q.epoch;row->owner.serial=q.serial;row->owner.entity=q.entity;row->owner.generation=q.generation;row->owner.time=q.target_time;row->state=q.state;c1neFloor[q.entity]=q.serial;return C1NE_OK;
++ if(!C1NE_Advance())return 0;i=row->active?row->first_time:q.target_time;memset(row,0,sizeof(*row));row->active=1;row->first_time=i;row->owner.module_revision=c1nsRevision;row->owner.epoch=q.epoch;row->owner.serial=q.serial;row->owner.entity=q.entity;row->owner.generation=q.generation;row->owner.time=q.target_time;row->state=q.state;c1neFloor[q.entity]=q.serial;return C1NE_OK;
+@@ -68,4 +72,7 @@ int SV_Cod1NativeEntitySourceRead(unsigned slot,int snapshot_time,const char*mar
+- C1NERow*row;sharedEntity_t*e;c1nfSource_t value;c1neReceipt_t before,after;
+- if(!out||slot>=MAX_GENTITIES||(row=C1NE_Find(slot))==NULL||!C1NE_AllocationRead(slot,&row->state,&before)||snapshot_time!=before.time)return 0;
+- e=SV_GentityNum((int)slot);if(!e)return 0;memset(&value,0,sizeof(value));value.state=e->s;
+- if(!SV_Cod1NativeSoundEntitySnapshotRead(slot,&value.state,snapshot_time,marker,&value.owner)||memcmp(&before,&value.owner,sizeof(before))||!C1NE_AllocationRead(slot,&value.state,&after)||memcmp(&after,&value.owner,sizeof(after)))return 0;
++ C1NERow*row;sharedEntity_t*e;c1nfSource_t value;c1neReceipt_t before,after;uint64_t revision=c1neJournal;
++ if(!out||!marker||!memchr(marker,0,49)||strlen(marker)!=48||slot<MAX_CLIENTS||slot>=MAX_GENTITIES||com_errorEntered||sv.restarting||sv.state!=SS_GAME||!revision||revision==UINT64_MAX||strcmp(marker,c1nsOwned.marker)||!C1NE_Bank(c1nsOwned.epoch))return 0;
++ memset(&value,0,sizeof(value));value.publication_revision=revision;row=C1NE_Find(slot);
++ if(!row){value.kind=C1NF_UNOWNED;*out=value;return 1;}
++ if(!C1NE_AllocationRead(slot,&row->state,&before)||snapshot_time!=before.time)return 0;
++ e=SV_GentityNum((int)slot);if(!e)return 0;value.kind=C1NF_NATIVE;value.state=e->s;
++ if(!SV_Cod1NativeSoundEntitySnapshotRead(slot,&value.state,snapshot_time,marker,&value.owner)||memcmp(&before,&value.owner,sizeof(before))||!C1NE_AllocationRead(slot,&value.state,&after)||memcmp(&after,&value.owner,sizeof(after))||c1neJournal!=revision)return 0;
