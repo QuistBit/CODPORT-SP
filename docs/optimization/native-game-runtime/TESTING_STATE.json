@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 149,
+  "last_completed_development_iteration": 150,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 85,
+    "completed_iterations_since_anchor": 86,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0151 original event producer/cursor qualification only, no source/proposal edit or game/full attempt/pass reset. User3800/VPSinput remain pending.",
+      "reason": "E0152 unapplied CG argument review patch; no actual game/full attempt/pass reset. User3800/VPSinput remain pending; ring owner lifetime still unaccepted.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 149
+      "last_checked_iteration": 150
     }
   },
   "last_full_training_attempt": {
@@ -452,41 +452,40 @@
       }
     ],
     "last_research_result": {
-      "id": "E0151-original-common-event-flow",
-      "iteration": 149,
-      "source_parent": "afe87026d7346d6c91f0b93ec5b2e911e474cb3e",
+      "id": "E0152-explicit-CG-event-arguments",
+      "iteration": 150,
+      "source_parent": "4b440fc6f90c8cb010f29f46cadf2b1b16a08b3a",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_ORIGINAL_EVENT_PRODUCER_CURSOR_ACCEPTED",
+      "status": "BOUNDED_REVIEW_PATCH_COMPONENT_ACCEPTED",
       "production_changed": false,
-      "proposal_changed": false,
-      "native_producer_cases": 96,
-      "native_cursor_cases": 146,
-      "digest": "bef4d4614e21ccf2",
-      "entity_packet_counter_width": "UNVERIFIED",
+      "proposal_changed": true,
+      "proposal_src_tree": "d904268f201c6a3bbafb52f9cf0c9d15a9c19f59",
+      "common_cases": 89,
+      "candidate_cases": 92,
+      "candidate_checks": 512,
+      "common_digest": "4ee2d16aa76cad10",
+      "CGAME_sha256": "dd707effedf5268e6307ce08082188409cdc0d3a5903aeabdda46e3c9dcb3586",
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0149/README.md"
+      "evidence": "evidence/iteration-0150/README.md"
     },
     "last_component_result": {
-      "id": "E0147-native-entity-resource-binding",
-      "iteration": 145,
-      "source_parent": "6eac9adba72cc6c044414b08100332b8aa3750b1",
+      "id": "E0152-explicit-CG-event-arguments",
+      "iteration": 150,
+      "source_parent": "4b440fc6f90c8cb010f29f46cadf2b1b16a08b3a",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "review_candidate_src_tree": "28f6ebce470bb556bdf9c4b197d07036b5e3918b",
-      "status": "ENTITY_RESOURCE_BINDING_COMPONENT_ACCEPTED_REVIEW_ONLY_HOLD",
+      "status": "BOUNDED_REVIEW_PATCH_COMPONENT_ACCEPTED",
       "production_changed": false,
-      "review_patch_changed": true,
-      "new_binding_groups_per_mode": 20,
-      "inherited_resource_groups_per_mode": 60,
-      "scope_groups_per_mode": 88,
-      "GAME_query_tests": "E0145 unchanged/reused247cases per mode",
-      "compile": "PASS_FULL_4MODULE",
-      "CGAME_ABI": "131131->196667 export/size only",
-      "ENGINE_sha256": "183bda34989c81597e5a796181987dab55c5e16f875d6af016303f5bb0bc216f",
-      "CGAME_sha256": "679c8af96f776cafe6ab7e943c3b87a726cf0637728c8017a2bc9cd467e253d4",
+      "proposal_changed": true,
+      "proposal_src_tree": "d904268f201c6a3bbafb52f9cf0c9d15a9c19f59",
+      "common_cases": 89,
+      "candidate_cases": 92,
+      "candidate_checks": 512,
+      "common_digest": "4ee2d16aa76cad10",
+      "CGAME_sha256": "dd707effedf5268e6307ce08082188409cdc0d3a5903aeabdda46e3c9dcb3586",
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0145/README.md"
+      "evidence": "evidence/iteration-0150/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -532,20 +531,22 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0151-original-common-event-flow",
-      "iteration": 149,
-      "source_parent": "afe87026d7346d6c91f0b93ec5b2e911e474cb3e",
+      "id": "E0152-explicit-CG-event-arguments",
+      "iteration": 150,
+      "source_parent": "4b440fc6f90c8cb010f29f46cadf2b1b16a08b3a",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_ORIGINAL_EVENT_PRODUCER_CURSOR_ACCEPTED",
+      "status": "BOUNDED_REVIEW_PATCH_COMPONENT_ACCEPTED",
       "production_changed": false,
-      "proposal_changed": false,
-      "native_producer_cases": 96,
-      "native_cursor_cases": 146,
-      "digest": "bef4d4614e21ccf2",
-      "entity_packet_counter_width": "UNVERIFIED",
+      "proposal_changed": true,
+      "proposal_src_tree": "d904268f201c6a3bbafb52f9cf0c9d15a9c19f59",
+      "common_cases": 89,
+      "candidate_cases": 92,
+      "candidate_checks": 512,
+      "common_digest": "4ee2d16aa76cad10",
+      "CGAME_sha256": "dd707effedf5268e6307ce08082188409cdc0d3a5903aeabdda46e3c9dcb3586",
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0149/README.md"
+      "evidence": "evidence/iteration-0150/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -942,7 +943,8 @@
       "E0148 original registered-group selection/history/TLS arithmetic and draw schedule before refresh qualified;7200comparisons/12CW/2thresholds. Actual registration mapping still required.",
       "E0149 registered native sequence/probability/history mapping and actual SNAChoose latest serial/CW/resource proof accepted review-only;7200native/13+80groups ASan/full4modules.",
       "E0150 owned GAME loop field actual projection/current query accepted;16+247cases/config ASan/GAME PASS. Cooldown and CG event identity remain HOLD.",
-      "E0151 original common4-ring event emitter/cursor/parameter restoration96+146native cases; entity packet width still requires dedicated evidence if altered."
+      "E0151 original common4-ring event emitter/cursor/parameter restoration96+146native cases; entity packet width still requires dedicated evidence if altered.",
+      "E0152 actual CG explicit event arguments/old wrappers,89effect-equivalence+3directcallback cases/config ASan/CGAME build; full ring lifetime not accepted."
     ],
     "acceptance": [
       "Own sound branch/server33file proposal separate and unchanged; common transport only separately reviewable paired patch, no SteamDeck/merge/rebase/client clock or renderer work",
@@ -954,11 +956,11 @@
       "E0136 closed both CGAME declaration warnings; preserve exact declarations/shared helper; actual paired source/VM/owner/resource components/ASan and changed module ABI builds sufficient",
       "Keep parser/provider HOLD/selectorOFF until whole dependency ready; no repeated channel/loop/kernel/global/P0 audit, then full audio/model/FS/CM bootstrap/profile"
     ],
-    "evidence": "evidence/iteration-0149/README.md",
+    "evidence": "evidence/iteration-0150/README.md",
     "not_external_blocker": true,
-    "review_candidate_src_tree": "28f6ebce470bb556bdf9c4b197d07036b5e3918b",
-    "completed_part": "E0150 GAME loop projection retained; E0151 original common ring producer/cursor and CG parameter restoration accepted bounded. Actual stable event operation/CG caller/voice remain pending.",
+    "review_candidate_src_tree": "d904268f201c6a3bbafb52f9cf0c9d15a9c19f59",
+    "completed_part": "E0150 owned loop projection/E0151 original ring contract retained; E0152 explicit actual CG event/transitive arguments and immutable event fields accepted review-only. Owned ring cursor/native operation/playback pending.",
     "review_candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
-    "next_concrete_step": "Implement native common event producer/caller and explicit stable CG event argument/cursor scope; preserve ownership and parameter restoration. If altering entity counter transport, first qualify only original packed entity decoder/descriptor: PS+0x74 bits32 is not entity+0x84 evidence. Do not repeat qualified original producer/cursor/selector/clock/math probes."
+    "next_concrete_step": "Qualify actual CG snapshot writer/reset/lifetime boundaries and implement owned common event cursor/continuation without stale writes or duplicate prefix. Direct-dispatch callback checks are insufficient. Then genuine GAME cooldown0xAC/actual CG native operation/Fresh/pool/voice/frame/seek/restart. Preserve current8bit entity wire unless original entity decoder/descriptor is separately qualified; PS32 is not proof."
   }
 }

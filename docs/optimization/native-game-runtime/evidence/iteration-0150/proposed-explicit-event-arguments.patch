@@ -1,0 +1,353 @@
+diff --git a/src/cgame/cg_cod1_footsteps.inc b/src/cgame/cg_cod1_footsteps.inc
+index 5314361..4ab23c2 100644
+--- a/src/cgame/cg_cod1_footsteps.inc
++++ b/src/cgame/cg_cod1_footsteps.inc
+@@ -65 +65 @@ static float C1FootstepUnit(void) {
+-static void CG_Cod1FootstepEvent(const entityState_t *state) {
++static void CG_Cod1FootstepEvent(const entityState_t *state,int parameter) {
+@@ -67 +67 @@ static void CG_Cod1FootstepEvent(const entityState_t *state) {
+- char alias[128];unsigned i,pick=0;float total=0,draw,gain,pitch;int parameter=state->eventParm;
++ char alias[128];unsigned i,pick=0;float total=0,draw,gain,pitch;
+diff --git a/src/cgame/cg_cod1_impacts.h b/src/cgame/cg_cod1_impacts.h
+index 712405b..a3c4d2f 100644
+--- a/src/cgame/cg_cod1_impacts.h
++++ b/src/cgame/cg_cod1_impacts.h
+@@ -122 +122 @@ static int ciSoundPick(ciSound *s){float total=0,pick;int i;if(!s||!s->count)ret
+-static void ciPlay(const entityState_t *es,int test) {
++static void ciPlay(const entityState_t *es,int test,int eventParm) {
+@@ -129 +129 @@ static void ciPlay(const entityState_t *es,int test) {
+-    if(es->frame<0||es->frame>=NUMVERTEXNORMALS||es->eventParm<0||es->eventParm>=NUMVERTEXNORMALS)return;
++    if(es->frame<0||es->frame>=NUMVERTEXNORMALS||eventParm<0||eventParm>=NUMVERTEXNORMALS)return;
+@@ -131 +131 @@ static void ciPlay(const entityState_t *es,int test) {
+-    ByteToDir(es->frame,dirs[0]);ByteToDir(es->eventParm,dirs[1]);
++    ByteToDir(es->frame,dirs[0]);ByteToDir(eventParm,dirs[1]);
+@@ -174 +174 @@ static void ciPlay(const entityState_t *es,int test) {
+-        es->weapon,rifle?"large":"small",ciMaterials[m],(bits&CI_KNOWN)?"native":"unknown",bits&31,es->frame,es->eventParm,sound->count);
++        es->weapon,rifle?"large":"small",ciMaterials[m],(bits&CI_KNOWN)?"native":"unknown",bits&31,es->frame,eventParm,sound->count);
+@@ -176 +176 @@ static void ciPlay(const entityState_t *es,int test) {
+-qboolean CG_Cod1BulletImpact(const entityState_t *es) {
++qboolean CG_Cod1BulletImpactEvent(const entityState_t *es,int eventParm) {
+@@ -180 +180,4 @@ qboolean CG_Cod1BulletImpact(const entityState_t *es) {
+-    ciPlay(es,0);return qtrue;
++    ciPlay(es,0,eventParm);return qtrue;
++}
++qboolean CG_Cod1BulletImpact(const entityState_t *es) {
++    return CG_Cod1BulletImpactEvent(es,es?es->eventParm:0);
+@@ -181,0 +185 @@ qboolean CG_Cod1BulletImpact(const entityState_t *es) {
++
+@@ -207 +211 @@ void CG_Cod1ImpactTest_f(void) {
+-    ciPlay(&es,1);
++    ciPlay(&es,1,es.eventParm);
+diff --git a/src/cgame/cg_cod1_turret_shot.inc b/src/cgame/cg_cod1_turret_shot.inc
+index 7d9e686..6086fae 100644
+--- a/src/cgame/cg_cod1_turret_shot.inc
++++ b/src/cgame/cg_cod1_turret_shot.inc
+@@ -53,2 +53,2 @@ static int C1TC_Current(void*opaque){C1TCLease*l=opaque;C1TCLoop*r=&cgTurretShot
+-qboolean CG_Cod1TurretShotEvent(const entityState_t*s){c1tsPacket_t p;C1TCLoop*r;C1TCLease lease;int firstReceipt;if(!s)return qfalse;
+- if(s->eType==ET_EVENTS+EV_COD1_TURRET_IMPACT){if(s->weapon==C1TS_WEAPON_CLASS&&CI_IsEvent(s))CG_Cod1BulletImpact(s);return qtrue;}
++qboolean CG_Cod1TurretShotEventArgs(const entityState_t*s,int eventParm){c1tsPacket_t p;C1TCLoop*r;C1TCLease lease;int firstReceipt;if(!s)return qfalse;
++ if(s->eType==ET_EVENTS+EV_COD1_TURRET_IMPACT){if(s->weapon==C1TS_WEAPON_CLASS&&CI_IsEvent(s))CG_Cod1BulletImpactEvent(s,eventParm);return qtrue;}
+@@ -60,0 +61,2 @@ qboolean CG_Cod1TurretShotEvent(const entityState_t*s){c1tsPacket_t p;C1TCLoop*r
++qboolean CG_Cod1TurretShotEvent(const entityState_t*s){if(!s)return qfalse;return CG_Cod1TurretShotEventArgs(s,s->eventParm);}
++
+diff --git a/src/cgame/cg_event.c b/src/cgame/cg_event.c
+index ea9c46a..7352bd3 100644
+--- a/src/cgame/cg_event.c
++++ b/src/cgame/cg_event.c
+@@ -96 +96 @@ CG_Obituary
+-static void CG_Obituary( entityState_t *ent ) {
++static void CG_Obituary( entityState_t *ent, int eventParm ) {
+@@ -115 +115 @@ static void CG_Obituary( entityState_t *ent ) {
+-	mod = ent->eventParm;
++	mod = eventParm;
+@@ -360 +360 @@ CG_UseItem
+-static void CG_UseItem( centity_t *cent ) {
++static void CG_UseItem( centity_t *cent, int event ) {
+@@ -369 +369 @@ static void CG_UseItem( centity_t *cent ) {
+-	itemNum = ( es->event & ~EV_EVENT_BITS ) - EV_USE_ITEM0;
++	itemNum = ( event & ~EV_EVENT_BITS ) - EV_USE_ITEM0;
+@@ -1074 +1074 @@ CG_Effect
+-void CG_Effect( centity_t *cent, vec3_t origin, vec3_t dir ) {
++static void CG_EffectEvent( centity_t *cent, vec3_t origin, vec3_t dir, int eventParm ) {
+@@ -1089 +1089 @@ void CG_Effect( centity_t *cent, vec3_t origin, vec3_t dir ) {
+-	if ( cent->currentState.eventParm & 1 ) {  // fire
++	if ( eventParm & 1 ) {  // fire
+@@ -1126,2 +1126,2 @@ void CG_Effect( centity_t *cent, vec3_t origin, vec3_t dir ) {
+-//	if(cent->currentState.eventParm & 4)	// smoke
+-	if ( cent->currentState.eventParm & 6 ) {
++//	if(eventParm & 4)	// smoke
++	if ( eventParm & 6 ) {
+@@ -1142 +1142 @@ void CG_Effect( centity_t *cent, vec3_t origin, vec3_t dir ) {
+-	if ( cent->currentState.eventParm & 2 ) {  // explode
++	if ( eventParm & 2 ) {  // explode
+@@ -1153 +1153 @@ void CG_Effect( centity_t *cent, vec3_t origin, vec3_t dir ) {
+-		//		(see "cent->currentState.eventParm & 64" below)
++		//		(see "eventParm & 64" below)
+@@ -1166 +1166 @@ void CG_Effect( centity_t *cent, vec3_t origin, vec3_t dir ) {
+-	if ( cent->currentState.eventParm & 8 ) {  // rubble
++	if ( eventParm & 8 ) {  // rubble
+@@ -1188 +1188 @@ void CG_Effect( centity_t *cent, vec3_t origin, vec3_t dir ) {
+-	if ( cent->currentState.eventParm & 16 ) { // gore
++	if ( eventParm & 16 ) { // gore
+@@ -1220 +1220 @@ void CG_Effect( centity_t *cent, vec3_t origin, vec3_t dir ) {
+-	if ( cent->currentState.eventParm & 64 ) { // debris trails (the black strip that Ryan did)
++	if ( eventParm & 64 ) { // debris trails (the black strip that Ryan did)
+@@ -1228,0 +1229,4 @@ void CG_Effect( centity_t *cent, vec3_t origin, vec3_t dir ) {
++void CG_Effect( centity_t *cent, vec3_t origin, vec3_t dir ) {
++	CG_EffectEvent( cent, origin, dir, cent->currentState.eventParm );
++}
++
+@@ -1482 +1486 @@ also called by CG_CheckPlayerstateEvents
+-void CG_EntityEvent( centity_t *cent, vec3_t position ) {
++static void CG_EntityEventArgs( centity_t *cent, vec3_t position, int event, int eventParm ) {
+@@ -1484 +1487,0 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-	int event;
+@@ -1495 +1498 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-	event = es->event & ~EV_EVENT_BITS;
++	event &= ~EV_EVENT_BITS;
+@@ -1499 +1502 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		CG_Cod1TurretShotEvent(es);return;
++		CG_Cod1TurretShotEventArgs(es,eventParm);return;
+@@ -1518 +1521 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-    if(event==EV_COD1_FOOTSTEP){CG_Cod1FootstepEvent(es);return;}
++    if(event==EV_COD1_FOOTSTEP){CG_Cod1FootstepEvent(es,eventParm);return;}
+@@ -1696 +1699 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-			cg.landChange = -Com_Clamp(4, 24, es->eventParm);
++			cg.landChange = -Com_Clamp(4, 24, eventParm);
+@@ -1792 +1795 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		if (es->eventParm < 112 || es->eventParm > 152 || es->eventParm == 128) {
++		if (eventParm < 112 || eventParm > 152 || eventParm == 128) {
+@@ -1797 +1800 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-			cg.cod1StepTime, cg.time, es->eventParm);
++			cg.cod1StepTime, cg.time, eventParm);
+@@ -1899 +1902 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-			index = es->eventParm;      // player predicted
++			index = eventParm;      // player predicted
+@@ -1938 +1941 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-			index = es->eventParm;      // player predicted
++			index = eventParm;      // player predicted
+@@ -2006 +2009 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-        if(CG_Cod1ReloadEvent(cent,es->eventParm))break;
++        if(CG_Cod1ReloadEvent(cent,eventParm))break;
+@@ -2060 +2063 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		CG_WeaponSuggest( es->eventParm );
++		CG_WeaponSuggest( eventParm );
+@@ -2069 +2072 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		CG_FireWeapon( cent );
++		CG_FireWeaponEvent( cent, event, eventParm );
+@@ -2074 +2077 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		CG_FireWeapon( cent );
++		CG_FireWeaponEvent( cent, event, eventParm );
+@@ -2083 +2086 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		CG_FireWeapon( cent );
++		CG_FireWeaponEvent( cent, event, eventParm );
+@@ -2123 +2126 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		CG_UseItem( cent );
++		CG_UseItem( cent, event );
+@@ -2127 +2130 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		CG_UseItem( cent );
++		CG_UseItem( cent, event );
+@@ -2131 +2134 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		CG_UseItem( cent );
++		CG_UseItem( cent, event );
+@@ -2135 +2138 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		CG_UseItem( cent );
++		CG_UseItem( cent, event );
+@@ -2139 +2142 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		CG_UseItem( cent );
++		CG_UseItem( cent, event );
+@@ -2143 +2146 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		CG_UseItem( cent );
++		CG_UseItem( cent, event );
+@@ -2147 +2150 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		CG_UseItem( cent );
++		CG_UseItem( cent, event );
+@@ -2151 +2154 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		CG_UseItem( cent );
++		CG_UseItem( cent, event );
+@@ -2155 +2158 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		CG_UseItem( cent );
++		CG_UseItem( cent, event );
+@@ -2159 +2162 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		CG_UseItem( cent );
++		CG_UseItem( cent, event );
+@@ -2163 +2166 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		CG_UseItem( cent );
++		CG_UseItem( cent, event );
+@@ -2167 +2170 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		CG_UseItem( cent );
++		CG_UseItem( cent, event );
+@@ -2171 +2174 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		CG_UseItem( cent );
++		CG_UseItem( cent, event );
+@@ -2175 +2178 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		CG_UseItem( cent );
++		CG_UseItem( cent, event );
+@@ -2179 +2182 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		CG_UseItem( cent );
++		CG_UseItem( cent, event );
+@@ -2211 +2214 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		if (CG_Cod1GrenadeBounce(es->weapon, position, es->eventParm)) break;
++		if (CG_Cod1GrenadeBounce(es->weapon, position, eventParm)) break;
+@@ -2213 +2216 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-//		CG_Printf("bounce on: %d\n", es->eventParm);
++//		CG_Printf("bounce on: %d\n", eventParm);
+@@ -2221 +2224 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-			// es->eventParm - surfaceparms
++			// eventParm - surfaceparms
+@@ -2224 +2227 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-			flags = es->eventParm;
++			flags = eventParm;
+@@ -2270 +2273 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		ByteToDir( es->eventParm, dir );
++		ByteToDir( eventParm, dir );
+@@ -2276 +2279 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		ByteToDir( es->eventParm, dir );
++		ByteToDir( eventParm, dir );
+@@ -2282 +2285 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		ByteToDir( es->eventParm, dir );
++		ByteToDir( eventParm, dir );
+@@ -2288 +2291 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		ByteToDir( es->eventParm, dir );
++		ByteToDir( eventParm, dir );
+@@ -2295 +2298 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		ByteToDir( es->eventParm, dir );
++		ByteToDir( eventParm, dir );
+@@ -2301,2 +2304,2 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-        if(CG_Cod1BulletImpact(es))break;
+-		ByteToDir( es->eventParm, dir );
++        if(CG_Cod1BulletImpactEvent(es,eventParm))break;
++		ByteToDir( eventParm, dir );
+@@ -2308 +2311 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		CG_Bullet( es->pos.trBase, es->otherEntityNum, dir, qtrue, es->eventParm, qfalse, es->otherEntityNum2 );
++		CG_Bullet( es->pos.trBase, es->otherEntityNum, dir, qtrue, eventParm, qfalse, es->otherEntityNum2 );
+@@ -2313 +2316 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		ByteToDir( es->eventParm, dir );
++		ByteToDir( eventParm, dir );
+@@ -2320 +2323 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		CG_Bullet( es->pos.trBase, es->otherEntityNum, dir, qtrue, es->eventParm, qtrue, es->otherEntityNum2 );
++		CG_Bullet( es->pos.trBase, es->otherEntityNum, dir, qtrue, eventParm, qtrue, es->otherEntityNum2 );
+@@ -2330 +2333 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		trap_UI_Popup( va( "hbook%d", es->eventParm ) );
++		trap_UI_Popup( va( "hbook%d", eventParm ) );
+@@ -2334 +2337 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		s = CG_ConfigString( CS_CLIPBOARDS + es->eventParm );
++		s = CG_ConfigString( CS_CLIPBOARDS + eventParm );
+@@ -2347 +2350 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		havepages |= es->eventParm;
++		havepages |= eventParm;
+@@ -2356 +2359 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		s = CG_ConfigString( CS_SOUNDS + es->eventParm );
++		s = CG_ConfigString( CS_SOUNDS + eventParm );
+@@ -2368,2 +2371,2 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		if ( cgs.gameSounds[ es->eventParm ] ) {
+-			trap_S_StartSound( NULL, es->number, CHAN_VOICE, cgs.gameSounds[ es->eventParm ] );
++		if ( cgs.gameSounds[ eventParm ] ) {
++			trap_S_StartSound( NULL, es->number, CHAN_VOICE, cgs.gameSounds[ eventParm ] );
+@@ -2371 +2374 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-			s = CG_ConfigString( CS_SOUNDS + es->eventParm );
++			s = CG_ConfigString( CS_SOUNDS + eventParm );
+@@ -2379 +2382 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		s = CG_ConfigString( CS_SOUNDS + es->eventParm );
++		s = CG_ConfigString( CS_SOUNDS + eventParm );
+@@ -2391,2 +2394,2 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		if ( cgs.gameSounds[ es->eventParm ] ) {
+-			trap_S_StartSound( NULL, cg.snap->ps.clientNum, CHAN_AUTO, cgs.gameSounds[ es->eventParm ] );
++		if ( cgs.gameSounds[ eventParm ] ) {
++			trap_S_StartSound( NULL, cg.snap->ps.clientNum, CHAN_AUTO, cgs.gameSounds[ eventParm ] );
+@@ -2394 +2397 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-			s = CG_ConfigString( CS_SOUNDS + es->eventParm );
++			s = CG_ConfigString( CS_SOUNDS + eventParm );
+@@ -2405 +2408 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-			CG_PainEvent( cent, es->eventParm, qfalse );
++			CG_PainEvent( cent, eventParm, qfalse );
+@@ -2414 +2417 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-			CG_PainEvent( cent, es->eventParm, qtrue );
++			CG_PainEvent( cent, eventParm, qtrue );
+@@ -2432 +2435 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		switch ( es->eventParm ) {
++		switch ( eventParm ) {
+@@ -2471 +2474 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		CG_Obituary( es );
++		CG_Obituary( es, eventParm );
+@@ -2504 +2507 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		ByteToDir( es->eventParm, dir );
++		ByteToDir( eventParm, dir );
+@@ -2527 +2530 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		ByteToDir( es->eventParm, dir );
++		ByteToDir( eventParm, dir );
+@@ -2747 +2750 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		ByteToDir( es->eventParm, dir );
++		ByteToDir( eventParm, dir );
+@@ -2754,2 +2757,2 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-//		ByteToDir( es->eventParm, dir );
+-		CG_Effect( cent, position, dir );
++//		ByteToDir( eventParm, dir );
++		CG_EffectEvent( cent, position, dir, eventParm );
+@@ -2766 +2769 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		ByteToDir( es->eventParm, dir );
++		ByteToDir( eventParm, dir );
+@@ -2771 +2774 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
+-		ByteToDir( es->eventParm, dir );
++		ByteToDir( eventParm, dir );
+@@ -2825,0 +2829,6 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
++/* Playerstate callers retain their existing entry point. Capture both arguments
++ * before any handler can call the engine; packet dispatch never writes its event fields. */
++void CG_EntityEvent( centity_t *cent, vec3_t position ) {
++	CG_EntityEventArgs( cent, position, cent->currentState.event, cent->currentState.eventParm );
++}
++
+@@ -2854 +2863,2 @@ void CG_CheckEvents( centity_t *cent ) {
+-		cent->currentState.event = cent->currentState.eType - ET_EVENTS;
++		CG_EntityEventArgs( cent, cent->lerpOrigin,
++			cent->currentState.eType - ET_EVENTS, cent->currentState.eventParm );
+@@ -2879 +2888,0 @@ void CG_CheckEvents( centity_t *cent ) {
+-	CG_EntityEvent( cent, cent->lerpOrigin );
+@@ -2898,3 +2907,2 @@ skipEvent:
+-		cent->currentState.event = event;
+-		cent->currentState.eventParm = cent->currentState.eventParms[ i & ( MAX_EVENTS - 1 ) ];
+-		CG_EntityEvent( cent, cent->lerpOrigin );
++		CG_EntityEventArgs( cent, cent->lerpOrigin, event,
++			cent->currentState.eventParms[ i & ( MAX_EVENTS - 1 ) ] );
+@@ -2904,2 +2912,2 @@ skipEvent:
+-	// set the event back so we don't think it's changed next frame (unless it really has)
+-	cent->currentState.event = cent->previousEvent;
++	/* Event arguments are local to the call. There is no packet field to restore,
++	 * including when an engine callback replaces or resets this entity. */
+diff --git a/src/cgame/cg_local.h b/src/cgame/cg_local.h
+index 5d2699e..a178a44 100644
+--- a/src/cgame/cg_local.h
++++ b/src/cgame/cg_local.h
+@@ -2060,0 +2061 @@ qboolean CG_Cod1MeleeStartEvent(centity_t *cent);
++void CG_FireWeaponEvent( centity_t *cent, int event, int eventParm );
+@@ -2611,0 +2613 @@ void CG_Cod1TurretShotReset(void);
++qboolean CG_Cod1TurretShotEventArgs(const entityState_t*, int eventParm);
+@@ -2614,0 +2617 @@ void CG_Cod1ImpactReset(void);
++qboolean CG_Cod1BulletImpactEvent(const entityState_t *, int eventParm);
+diff --git a/src/cgame/cg_weapons.c b/src/cgame/cg_weapons.c
+index 6f1b5b1..c4efcad 100644
+--- a/src/cgame/cg_weapons.c
++++ b/src/cgame/cg_weapons.c
+@@ -4478 +4478 @@ Caused by an EV_FIRE_WEAPON event
+-void CG_FireWeapon( centity_t *cent ) {
++void CG_FireWeaponEvent( centity_t *cent, int event, int eventParm ) {
+@@ -4488 +4488 @@ void CG_FireWeapon( centity_t *cent ) {
+-    shotWeapon=CW_ProjectileFireEventWeapon(ent->event,ent->eventParm,ent->aiChar);
++    shotWeapon=CW_ProjectileFireEventWeapon(event,eventParm,ent->aiChar);
+@@ -4527 +4527 @@ void CG_FireWeapon( centity_t *cent ) {
+-        cg_cod1LastShot=(ent->event&~EV_EVENT_BITS)==EV_FIRE_WEAPON_LASTSHOT;
++        cg_cod1LastShot=(event&~EV_EVENT_BITS)==EV_FIRE_WEAPON_LASTSHOT;
+@@ -4542 +4542 @@ void CG_FireWeapon( centity_t *cent ) {
+-        qboolean last=((ent->event&~EV_EVENT_BITS)==EV_FIRE_WEAPON_LASTSHOT);
++        qboolean last=((event&~EV_EVENT_BITS)==EV_FIRE_WEAPON_LASTSHOT);
+@@ -4574 +4574 @@ void CG_FireWeapon( centity_t *cent ) {
+-	if ( ( cent->currentState.event & ~EV_EVENT_BITS ) == EV_FIRE_WEAPON_LASTSHOT ) {
++	if ( ( event & ~EV_EVENT_BITS ) == EV_FIRE_WEAPON_LASTSHOT ) {
+@@ -4598 +4598 @@ void CG_FireWeapon( centity_t *cent ) {
+-	if ( !CG_Cod1PlayFireAlias( ent, ( ( ent->event & ~EV_EVENT_BITS ) == EV_FIRE_WEAPON_LASTSHOT ) ) ) {
++	if ( !CG_Cod1PlayFireAlias( ent, ( ( event & ~EV_EVENT_BITS ) == EV_FIRE_WEAPON_LASTSHOT ) ) ) {
+@@ -4634,0 +4635,4 @@ void CG_FireWeapon( centity_t *cent ) {
++void CG_FireWeapon( centity_t *cent ) {
++	CG_FireWeaponEvent( cent, cent->currentState.event, cent->currentState.eventParm );
++}
++

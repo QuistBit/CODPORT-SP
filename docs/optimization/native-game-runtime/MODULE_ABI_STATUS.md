@@ -1,5 +1,7 @@
 # Module ABI status
 
+**0150/E0152 review-only:** six-file CG internal event arguments add C helper declarations but retain old wrappers, dllEntry/vmMain exports, syscalls, VM version and packet/layout ABI. All CG TUs compile/link and six raw snapshots match; other modules' dependency records exclude these inputs. No ABI bump or original retail compatibility claim. [Patch/compile/limits](evidence/iteration-0150/README.md).
+
 **0145/E0147 review-only CG/ENGINE pair:** alias/resource bind request1/syscall1035, CGAME ABI131131→196667 (59+0x30000); existing context1034/resource1032 schemas and GAME196685/UI unchanged. Actual old/new CG DLL exports/vmMain size1544/40/wrongsize−1/no syscalls PASS, not CG_INIT. Full4module/noC4013 PASS. No retail ABI or active/user-release change; binding ACK not playback. [Patch/proofs](evidence/iteration-0145/README.md).
 
 **0144/E0146 review-only CG/ENGINE pair:** new readonly entity-context request1/syscall1034, CGAME ABI65595→131131 (59+0x20000), GAME196685/UI unchanged. Actual old/new CG DLL exports/vmMain size gate1544/40/wrong-size−1/no syscalls PASS, not CG_INIT. No public snapshot layout or original retail ABI claim. Full4module/noC4013 PASS; actual CG helper still needs resource/real playback callsite. [Patch/proofs](evidence/iteration-0144/README.md). Active branch/user release ABI unchanged.

@@ -1,0 +1,87 @@
+{
+  "parent": "4b440fc6f90c8cb010f29f46cadf2b1b16a08b3a",
+  "base_candidate_tree": "d42ec4f564fbebfef340b9661dd6418a909ac8e9",
+  "base_candidate_src_tree": "3693b608c03ba5414c7b46c609015ed752076308",
+  "before": [
+    {
+      "path": "src/cgame/cg_event.c",
+      "sha256": "7c973f212f3103950d0297737ad5fd43cfdadc4e037860692de35deaaefc4e80"
+    },
+    {
+      "path": "src/cgame/cg_weapons.c",
+      "sha256": "49e784de6a6fe6c295b5ea4e861e078fe338131ea304445c616644d843cd323f"
+    },
+    {
+      "path": "src/cgame/cg_local.h",
+      "sha256": "ecdab09ea5e95986283305e5d8c1b322a3134105fcb79c963d434f27ff9e44ae"
+    },
+    {
+      "path": "src/cgame/cg_cod1_footsteps.inc",
+      "sha256": "7014cf09585b2823e86f565f5e0aa69c6086868479caa235d750ce37c389c649"
+    },
+    {
+      "path": "src/cgame/cg_cod1_impacts.h",
+      "sha256": "94e5599b229485de0a5eab617820232f28a8529af5f2617fbcbf65fa27bfb66e"
+    },
+    {
+      "path": "src/cgame/cg_cod1_turret_shot.inc",
+      "sha256": "c504c6a78119b9176d0cc4756da14e4831a08320bc7fa21dbd4ebf5269beb3fd"
+    }
+  ],
+  "retained_server_fix": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "142a99da749f90ba961e0c59e22dab5172d66dbb13066a041e10a7905fdf4269"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
+      "sha256": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+    }
+  ],
+  "scope": "Immutable explicit CG event arguments; original entity wire width and ownership cursor remain separate pending boundaries",
+  "candidate_tree": "17d43d52e754e2f087ccd7a31c5fb65714014c6e",
+  "candidate_src_tree": "d904268f201c6a3bbafb52f9cf0c9d15a9c19f59",
+  "candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
+  "incremental_files": [
+    {
+      "path": "src/cgame/cg_event.c",
+      "proposal_sha256": "a9bd428c33a4ab321ebbe7e772d455e950795e4213466619198d71cf83976334",
+      "proposal_git_blob_sha256": "00be5c0102196ca2cc468c5e67e0ff02f23f4376bad6f50479bfd25f8471e3ae",
+      "normalized_sha256": "00be5c0102196ca2cc468c5e67e0ff02f23f4376bad6f50479bfd25f8471e3ae"
+    },
+    {
+      "path": "src/cgame/cg_weapons.c",
+      "proposal_sha256": "2a55eeff986e6f43ec9f49ae5297d854a451298aec63d7f91736705618bfad4e",
+      "proposal_git_blob_sha256": "4ac53d2eaff35e6ba20b5e82e26f0362cefb57c173bc4bee2f5a80704788b527",
+      "normalized_sha256": "4ac53d2eaff35e6ba20b5e82e26f0362cefb57c173bc4bee2f5a80704788b527"
+    },
+    {
+      "path": "src/cgame/cg_local.h",
+      "proposal_sha256": "13109bc16bda1edfbd609b3793d137599dd5da33974dbc6a52d21c94ad5f970c",
+      "proposal_git_blob_sha256": "4a7dd4b15607c0bd2dedd9c3ac739f1cad29d1980a63fd026dd24c0c593abe25",
+      "normalized_sha256": "4a7dd4b15607c0bd2dedd9c3ac739f1cad29d1980a63fd026dd24c0c593abe25"
+    },
+    {
+      "path": "src/cgame/cg_cod1_footsteps.inc",
+      "proposal_sha256": "562f630b269d57e7914464f01ac8dc77908c7fae3ec891c7ac10e587a979c764",
+      "proposal_git_blob_sha256": "ce72046027dac947b703d7cc22c5f9564d0adbce28b11ff4d32f6a322e6ce8f8",
+      "normalized_sha256": "ce72046027dac947b703d7cc22c5f9564d0adbce28b11ff4d32f6a322e6ce8f8"
+    },
+    {
+      "path": "src/cgame/cg_cod1_impacts.h",
+      "proposal_sha256": "c0fd41680f5e3f0f1c5a37fc801adb7fcf646fdd22222122079637a477fe5aad",
+      "proposal_git_blob_sha256": "6fc7fc28ea5d41f24e4d16134bafe259bf5d23f8b9e344421f6764ea5eae58bb",
+      "normalized_sha256": "6fc7fc28ea5d41f24e4d16134bafe259bf5d23f8b9e344421f6764ea5eae58bb"
+    },
+    {
+      "path": "src/cgame/cg_cod1_turret_shot.inc",
+      "proposal_sha256": "de132db6d0c5485a03e30dc74ea8153ac7ff8edd597199942a0580a76b97a4ba",
+      "proposal_git_blob_sha256": "708f1bf08eacbbc782e9cd799b40b008deb190a640854ccc4ea73489c68293e4",
+      "normalized_sha256": "708f1bf08eacbbc782e9cd799b40b008deb190a640854ccc4ea73489c68293e4"
+    }
+  ],
+  "patch_sha256": "afe1c28be4365af548f1c51212f334e88458de5312df7ee3ba01836ba89e7ec2",
+  "production_applied": false,
+  "activation": "HOLD / selector OFF",
+  "line_endings": "Tested raw, Git and normalized source pins; baseline Git line-ending convention retained; exact patch application tree verified."
+}
