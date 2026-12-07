@@ -14,5 +14,6 @@ __declspec(dllexport)int C1EventProbe(void){snapshot_t*s;int groups=0,n;
  n=operationTraps;cg.snap->entities[0].time++;C1EntityEffectsFixture(cg_entities+MAX_CLIENTS);check(operationTraps==n&&!legacyLoops,"invalid native applied source suppresses legacy fallback");cg.snap->entities[0].time--;++groups;
  cg_entities[80].currentState.loopSound=1;C1EntityEffectsFixture(cg_entities+80);cg.predictedPlayerEntity.currentState.number=0;cg.predictedPlayerEntity.currentState.loopSound=1;C1EntityEffectsFixture(&cg.predictedPlayerEntity);check(legacyLoops==2,"legacy client and predicted entity loop behavior retained");++groups;
  operation_next(4,3,0);n=operationTraps;C1EntityEffectsFixture(cg_entities+MAX_CLIENTS);check(operationTraps==n&&legacyLoops==2,"native alias0 emits no operation and no legacy/stop substitute");++groups;
+ operationFault=3;n=operationTraps;{int selected=operationSelections;operation_next(5,5,0);check(operationTraps==n+2&&operationSelections==selected+1&&cg_entities[MAX_CLIENTS].previousEventSequence==5,"selection refusal with unchanged current source does not defer the later native ring prefix");}++groups;
  printf("OPERATION_CG groups=%d failures=%d\n",groups,trapFailures);return trapFailures?1:0;
 }

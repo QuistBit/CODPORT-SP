@@ -32,12 +32,12 @@ index 62fe9f1..4739471 100644
 @@ -531,0 +534 @@ static void CG_EntityEffects( centity_t *cent ) {
 +	} // native/legacy loop domain
 diff --git a/src/cgame/cg_event.c b/src/cgame/cg_event.c
-index f814301..cf4d4a1 100644
+index f814301..1e247db 100644
 --- a/src/cgame/cg_event.c
 +++ b/src/cgame/cg_event.c
 @@ -2977 +2977,2 @@ skipEvent:
 -			CG_EntityEventArgs(cent,cent->lerpOrigin,event,eventParm);
-+			if((unsigned)event==C1NO_ALIAS_EVENT){if(CG_Cod1NativeSoundOperation(cent,C1NO_EVENT,start,cent->lerpOrigin)!=C1NO_SELECTED)return 0;}
++			if((unsigned)event==C1NO_ALIAS_EVENT)(void)CG_Cod1NativeSoundOperation(cent,C1NO_EVENT,start,cent->lerpOrigin);
 +            else CG_EntityEventArgs(cent,cent->lerpOrigin,event,eventParm);
 diff --git a/src/cgame/cg_local.h b/src/cgame/cg_local.h
 index 0fdffea..e487197 100644
