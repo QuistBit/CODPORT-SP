@@ -1,0 +1,109 @@
+{
+  "parent": "c3640b8b573c78d1654b4ce6817b60821792cdf2",
+  "base_candidate_tree": "38cd25fe4c5a23a7dfc329dfc910c712433f89e4",
+  "base_candidate_src_tree": "9ede726bd479ad13dfa3db2240420b6afb6aae21",
+  "retained_server_fix": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "142a99da749f90ba961e0c59e22dab5172d66dbb13066a041e10a7905fdf4269"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
+      "sha256": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+    }
+  ],
+  "scope": "Real selected-source CG room/wet prefix, independent owned ENGINE wet state and native3D EAX3 physical consumer. Separate OFF shared review patch; software2D/stream DSP remains outside this consumer.",
+  "candidate_tree": "40fb76eebcd997abdd317a4da2b4276a38f72dc1",
+  "candidate_src_tree": "acf9f5f7323938a1783b96466e9c72b51958f823",
+  "candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
+  "incremental_files": [
+    {
+      "path": "src/cgame/cg_cod1_shock_sound.inc",
+      "proposal_sha256": "2b68b899d2e943269c219ac38c275d8c747d0cf77a14770117e048760685b256",
+      "proposal_git_blob_sha256": "463fe2517101f1dbebf8bd74f539da66ffc0662129e2fa3e691c33e50e446aae",
+      "normalized_sha256": "463fe2517101f1dbebf8bd74f539da66ffc0662129e2fa3e691c33e50e446aae"
+    },
+    {
+      "path": "src/client/cl_cod1_shock_source.inc",
+      "proposal_sha256": "4fad4ecebd6637fa4ec9f16de6e14c2f2612e89717a76ce78871cc0748d960a3",
+      "proposal_git_blob_sha256": "bc10b9235eb3c39354c9fd8ec60e6dd58e8b2aa7e62dcc8c3c08e40082656e26",
+      "normalized_sha256": "bc10b9235eb3c39354c9fd8ec60e6dd58e8b2aa7e62dcc8c3c08e40082656e26"
+    },
+    {
+      "path": "src/client/snd_al_lab.cpp",
+      "proposal_sha256": "fd626e6a96a5e78dd11ef2b16590bb1186737340256578449f5cb21a75230b2a",
+      "proposal_git_blob_sha256": "fad268885bfafa99454d9ca02333ed4bc6366a7b59a8d094f582520f9fe130b0",
+      "normalized_sha256": "fad268885bfafa99454d9ca02333ed4bc6366a7b59a8d094f582520f9fe130b0"
+    },
+    {
+      "path": "src/client/snd_al_lab.h",
+      "proposal_sha256": "76680869480009b52f1be72341d5cb4b93e606e4e45db548d5f7cc2c54b4f0ba",
+      "proposal_git_blob_sha256": "bdbdb6204adbef2a5e9ab0e3614741833c2a04db83b34abb73e0ef5e561861a1",
+      "normalized_sha256": "bdbdb6204adbef2a5e9ab0e3614741833c2a04db83b34abb73e0ef5e561861a1"
+    },
+    {
+      "path": "src/client/snd_al_native.inc",
+      "proposal_sha256": "af31e6832af34c31541966df2957a0a044d072ad49fc6a76ddef52ad28d9456a",
+      "proposal_git_blob_sha256": "23df7b2f3594221ffbe9134eba10be938da34a53d0997a132ab922e0800461ef",
+      "normalized_sha256": "23df7b2f3594221ffbe9134eba10be938da34a53d0997a132ab922e0800461ef"
+    },
+    {
+      "path": "src/client/snd_al_native_wet.inc",
+      "proposal_sha256": "6ef69abb5ce829452729321d41951d9c99f3aa2c208e4ff3f8ad36897d9b16a5",
+      "proposal_git_blob_sha256": "6ef69abb5ce829452729321d41951d9c99f3aa2c208e4ff3f8ad36897d9b16a5",
+      "normalized_sha256": "6ef69abb5ce829452729321d41951d9c99f3aa2c208e4ff3f8ad36897d9b16a5"
+    },
+    {
+      "path": "src/client/snd_cod1_native_class.h",
+      "proposal_sha256": "9fddeb7ae8d576eb5ed10293250c47bba4daaffb891cbe49ed26988823bdc1c1",
+      "proposal_git_blob_sha256": "85c04936dec222458b2c8b2e552da78490d46df90c40a6aa7d6e4b2fe4cbcdc7",
+      "normalized_sha256": "85c04936dec222458b2c8b2e552da78490d46df90c40a6aa7d6e4b2fe4cbcdc7"
+    },
+    {
+      "path": "src/client/snd_cod1_native_class.inc",
+      "proposal_sha256": "e2619875a1fd14b22ed218ded2f59a600a820786f46726df5d37f38f878d9d59",
+      "proposal_git_blob_sha256": "5e0d1959667905d5f56cc871b9e671f2cc137fca0f6b634e2b52a1bb200c72ca",
+      "normalized_sha256": "5e0d1959667905d5f56cc871b9e671f2cc137fca0f6b634e2b52a1bb200c72ca"
+    },
+    {
+      "path": "src/client/snd_cod1_native_clock.inc",
+      "proposal_sha256": "5a74fdb81091c031699a28e169702871381775b138166698a0a674e65df84627",
+      "proposal_git_blob_sha256": "6ead43c2583bd2b245b4b6e44030ad9be7f05d1b26460ce60491e8ceafb4f086",
+      "normalized_sha256": "6ead43c2583bd2b245b4b6e44030ad9be7f05d1b26460ce60491e8ceafb4f086"
+    },
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "proposal_sha256": "c9dc0c87791b7899752b4326dfd087d9d277a7acb66e12e7f4f03be44eef6e48",
+      "proposal_git_blob_sha256": "8ed815cf9435470bb0cc21eccbc73b51000aedaf882c9896c147ece09899da89",
+      "normalized_sha256": "8ed815cf9435470bb0cc21eccbc73b51000aedaf882c9896c147ece09899da89"
+    },
+    {
+      "path": "src/client/snd_cod1_native_wet.inc",
+      "proposal_sha256": "2a1bd70a71fb371ffa68e8366f24fc997d2aa3b51f13e61b143598ae19bc845f",
+      "proposal_git_blob_sha256": "4f71a9513e4974386484a2a25b2a13bdf2614e5515e1987f645712152bb414eb",
+      "normalized_sha256": "4f71a9513e4974386484a2a25b2a13bdf2614e5515e1987f645712152bb414eb"
+    },
+    {
+      "path": "src/client/snd_cod1_native_wet_math.h",
+      "proposal_sha256": "db3cc9fdd94ecb867cda9f0bfdacfe481c36938f48147fb97646a530a923e88c",
+      "proposal_git_blob_sha256": "c701b49ec7ff9d1492a0ec325d5a8e378151d4bb7dd590155499dfdfd98bf8df",
+      "normalized_sha256": "c701b49ec7ff9d1492a0ec325d5a8e378151d4bb7dd590155499dfdfd98bf8df"
+    },
+    {
+      "path": "src/game/bg_cod1_shock_dynamic.h",
+      "proposal_sha256": "fdee020bdc9a55938e765f0b88a6c3f0a6e7445eafd68669460e366e5234cfc0",
+      "proposal_git_blob_sha256": "3e095798f88de4509572b6e9b47f5f30d46396b21f62cee14bb44b377b95a0cf",
+      "normalized_sha256": "3e095798f88de4509572b6e9b47f5f30d46396b21f62cee14bb44b377b95a0cf"
+    },
+    {
+      "path": "src/game/bg_cod1_shock_source.h",
+      "proposal_sha256": "d679df983aa9a2164e78dbad7e49cb4cbc51ac386b0d40ba2d380c9b47df1943",
+      "proposal_git_blob_sha256": "7133f9386b77c7b385fb7ac68fa4e4998ab2e4cdcb24b7e826263851dc6dc76c",
+      "normalized_sha256": "7133f9386b77c7b385fb7ac68fa4e4998ab2e4cdcb24b7e826263851dc6dc76c"
+    }
+  ],
+  "patch_sha256": "f398fe36f580dc98e1370ad7af35a70a66e74f4e68f4c2620b32f34c11654a19",
+  "production_applied": false,
+  "activation": "HOLD / selector OFF",
+  "line_endings": "Tested raw and normalized pins; existing Git line endings preserved; exact incremental patch application verified."
+}
