@@ -1,0 +1,67 @@
+{
+  "parent": "af6de9e7257dde9df6614ab316b4cc30d93c53e6",
+  "base_candidate_tree": "530e04ddd29bcd39d01da8415c3ad52f71b4693c",
+  "base_candidate_src_tree": "665080c06dffb93396b8647c53fe501a7c76440b",
+  "before": [
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "sha256": "e8a80f23e6c199357c8a397e5f8a68f7d91d3bcb684f242b86d2187e51683353"
+    },
+    {
+      "path": "src/client/snd_cod1_native_position.h",
+      "sha256": null
+    },
+    {
+      "path": "src/client/snd_al_native.inc",
+      "sha256": "f79932e9ec1c09200a88aae91d2fd5a2ac7680e113e27b96880f1df1265cf4c6"
+    },
+    {
+      "path": "src/client/snd_al_lab.h",
+      "sha256": "78b6e247994b4ab289aabfaa782412e8d50e234211cadff8134a4afeac2db53b"
+    }
+  ],
+  "retained_server_fix": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "142a99da749f90ba961e0c59e22dab5172d66dbb13066a041e10a7905fdf4269"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
+      "sha256": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+    }
+  ],
+  "scope": "Original native3D raw-axis/x87 listener-relative provider position in actual native AL consumer. Typed private ENGINE position keeps world EAL input separate from provider coordinate. No CG/GAME/wire/DLL ABI change; OFF review patch.",
+  "candidate_tree": "5cc911e9bd0240b8c30d56858f824116ba3d9e4b",
+  "candidate_src_tree": "20699f644d9f3d2b93466a1d3d7dba2ae362de81",
+  "candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
+  "incremental_files": [
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "proposal_sha256": "d7290546d864e19e153072f162b56be338c50288d1e837ed13d8f9b7de958cb9",
+      "proposal_git_blob_sha256": "46280e554399cc4a64a65dc54b4a74443abcaf7e00b5b8ac26e5956f23a6aa8b",
+      "normalized_sha256": "46280e554399cc4a64a65dc54b4a74443abcaf7e00b5b8ac26e5956f23a6aa8b"
+    },
+    {
+      "path": "src/client/snd_cod1_native_position.h",
+      "proposal_sha256": "00b75e671720ea68db2c97dfc6b8273e0172a2573cf82d04f5ad650a34fcbf9c",
+      "proposal_git_blob_sha256": "00b75e671720ea68db2c97dfc6b8273e0172a2573cf82d04f5ad650a34fcbf9c",
+      "normalized_sha256": "00b75e671720ea68db2c97dfc6b8273e0172a2573cf82d04f5ad650a34fcbf9c"
+    },
+    {
+      "path": "src/client/snd_al_native.inc",
+      "proposal_sha256": "ef394663bb8da675337522faeb8eb606e76e611b262ba66c7e02a094291ef800",
+      "proposal_git_blob_sha256": "62c2993e6b6581f0d2c0e965527f5dd2b877765f6535d96a6078e73b36cbe873",
+      "normalized_sha256": "62c2993e6b6581f0d2c0e965527f5dd2b877765f6535d96a6078e73b36cbe873"
+    },
+    {
+      "path": "src/client/snd_al_lab.h",
+      "proposal_sha256": "8fc0ce086130e48110ee6f27de6c51afc0303637bab1a9b40b93f9ea10c0bf9a",
+      "proposal_git_blob_sha256": "5b19e1e71a95c1043d11e070abafde1711257697f3c7373658892769dca58a91",
+      "normalized_sha256": "5b19e1e71a95c1043d11e070abafde1711257697f3c7373658892769dca58a91"
+    }
+  ],
+  "patch_sha256": "be5bfeb1aa8a7f00ab77f9895cae44d83500a78c440dadedbdabe4c4448bfe4e",
+  "production_applied": false,
+  "activation": "HOLD / selector OFF",
+  "line_endings": "Tested raw, Git and normalized source pins; baseline Git line-ending convention retained; exact patch application tree verified."
+}

@@ -1,0 +1,44 @@
+{
+  "experiment": "E0172",
+  "original_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "executed_axis_writer": {
+    "start": "0x441b01",
+    "end_exclusive": "0x441b4f",
+    "bytes": 78,
+    "sha256": "a3fb3b9d1c0068b3eadd3a25f3c64bd8d67176df589695a4ba8b4a23edc0d2e1"
+  },
+  "executed_position_bridge": {
+    "start": "0x441d10",
+    "end_exclusive": "0x441dbd",
+    "bytes": 173,
+    "sha256": "9cb67d241f7e0c777151c141c5a98edbedcf63a443e1d83e822b27f945739390"
+  },
+  "relocations": {
+    "axis_writer_absolute_operands": 9,
+    "position_absolute_operands": 13,
+    "position_relative_calls": 1,
+    "axis_writer_tail": "Appended RET only",
+    "EAL_continuation": "Authored leaf observes exact unchanged WORLD source pointer after provider position; original EAL bridge separately qualified in E0171"
+  },
+  "cases": 2304,
+  "finite_bit_identical": 2043,
+  "nonfinite_explicitly_refused": 261,
+  "control_words": 12,
+  "digest": "a394a2f5f5d81582",
+  "raw_axis": "Original writer copies nine caller floats verbatim, row order preserved; no normalization, inferred cross axis or transpose.",
+  "provider_argument": "(-dot(source-listener,axis[1]),dot(source-listener,axis[2]),dot(source-listener,axis[0]))",
+  "rounding": "Subtracts remain x87 extended until each complete dot rounds to float; axis1 is negated after that rounding. No forced control or FPU reset in production.",
+  "provider_import": "_AIL_set_3D_position@16",
+  "adapter": {
+    "private_position_bytes": 24,
+    "world": "Independent game XYZ for real EAL XZY query",
+    "provider": "Original three position arguments",
+    "OpenAL": "AL_SOURCE_RELATIVE true; copy first two provider coordinates and reverse third sign only. This is the explicit OpenAL convention adapter, not a Miles panning/PCM implementation."
+  },
+  "limits": [
+    "Six authored raw matrices/eight source points/four origins/12x87 controls, not original camera/CG scheduling execution.",
+    "Original parameter-setter/EAL continuation are authored observers; no original provider pan/PCM, original CRT distance or commercial-map EAL geometry execution.",
+    "Original nonfinite outputs are refused without candidate-output mutation, not called finite equivalence.",
+    "Original bytes/dumps/DLL/resources stay private; only authored harness, hashes and contract published."
+  ]
+}

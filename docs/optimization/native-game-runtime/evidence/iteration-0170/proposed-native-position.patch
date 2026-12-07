@@ -1,0 +1,155 @@
+diff --git a/src/client/snd_al_lab.h b/src/client/snd_al_lab.h
+index 8b7b389..4ceb271 100644
+--- a/src/client/snd_al_lab.h
++++ b/src/client/snd_al_lab.h
+@@ -42,0 +43,4 @@ int ALab_NativeReady(int rate);
++/* Private ENGINE values, never a GAME/CG receipt or wire layout. World is
++ * independently retained for EAL; provider is the original listener-relative
++ * (+right,+up,+forward) argument. OpenAL reverses only forward's sign. */
++typedef struct {float world[3],provider[3];} ALabNativePosition;
+@@ -44 +48 @@ int ALab_NativePrepareLoop(int slot,unsigned long long cookie,unsigned long long
+-    const short *pcm,int frames,int rate,const float *position,int relative,int wet,
++    const short *pcm,int frames,int rate,const ALabNativePosition *position,int relative,int wet,
+@@ -47 +51 @@ int ALab_NativePrepareOneShot(int slot,unsigned long long cookie,unsigned long l
+-    const short *pcm,int frames,int rate,const float *position,int relative,int wet,
++    const short *pcm,int frames,int rate,const ALabNativePosition *position,int relative,int wet,
+@@ -52 +56 @@ int ALab_NativeUpdate(int slot,unsigned long long cookie,unsigned long long reso
+-    const float *position,int relative,int wet,float gain,float pitch);
++    const ALabNativePosition *position,int relative,int wet,float gain,float pitch);
+diff --git a/src/client/snd_al_native.inc b/src/client/snd_al_native.inc
+index c383db7..d03be3a 100644
+--- a/src/client/snd_al_native.inc
++++ b/src/client/snd_al_native.inc
+@@ -37 +37 @@ void clearNative() noexcept {
+-bool nativeArguments(const float *p,int relative,int wet,float gain,float pitch) noexcept {
++bool nativeArguments(const ALabNativePosition *p,int relative,int wet,float gain,float pitch) noexcept {
+@@ -40 +40 @@ bool nativeArguments(const float *p,int relative,int wet,float gain,float pitch)
+- for(int i=0;i<3;i++)if(!std::isfinite(p[i]))return false;
++ for(int i=0;i<3;i++)if(!std::isfinite(p->world[i])||!std::isfinite(p->provider[i]))return false;
+@@ -43 +43 @@ bool nativeArguments(const float *p,int relative,int wet,float gain,float pitch)
+-bool nativeParameters(NativeVoice &v,const float *p,int relative,int wet,float gain,float pitch) {
++bool nativeParameters(NativeVoice &v,const ALabNativePosition *p,int relative,int wet,float gain,float pitch) {
+@@ -45 +45 @@ bool nativeParameters(NativeVoice &v,const float *p,int relative,int wet,float g
+- NativeVoice snapshot=v;float point[3];std::memcpy(point,p,sizeof(point));
++ NativeVoice snapshot=v;ALabNativePosition point=*p;
+@@ -48,2 +48,2 @@ bool nativeParameters(NativeVoice &v,const float *p,int relative,int wet,float g
+- if(!step([&](){qalSourcei(snapshot.voice.source,AL_SOURCE_RELATIVE,relative?AL_TRUE:AL_FALSE);})||
+-    !step([&](){qalSource3f(snapshot.voice.source,AL_POSITION,relative?0:point[0],relative?0:point[1],relative?0:point[2]);})||
++ if(!step([&](){qalSourcei(snapshot.voice.source,AL_SOURCE_RELATIVE,AL_TRUE);})||
++    !step([&](){qalSource3f(snapshot.voice.source,AL_POSITION,relative?0:point.provider[0],relative?0:point.provider[1],relative?0:-point.provider[2]);})||
+@@ -55 +55 @@ bool nativeParameters(NativeVoice &v,const float *p,int relative,int wet,float g
+- if(!step([&](){acoustic(snapshot.voice.source,snapshot.voice.acoustic,snapshot.voice.props,relative?listener:point,wet!=0);}))return false;
++ if(!step([&](){acoustic(snapshot.voice.source,snapshot.voice.acoustic,snapshot.voice.props,relative?listener:point.world,wet!=0);}))return false;
+@@ -65 +65 @@ static int nativePrepare(int slot,unsigned long long cookie,unsigned long long r
+- const short *pcm,int frames,int rate,const float *p,int relative,int wet,float gain,float pitch,double offset,bool loop) {
++ const short *pcm,int frames,int rate,const ALabNativePosition *p,int relative,int wet,float gain,float pitch,double offset,bool loop) {
+@@ -70 +70 @@ static int nativePrepare(int slot,unsigned long long cookie,unsigned long long r
+- auto revision=nativeRevision,id=loadedContext;NativeVoice next;next.loop=loop;next.frames=frames;float point[3];std::memcpy(point,p,sizeof(point));next.contextId=id;next.revision=revision;nativePreparing=true;
++ auto revision=nativeRevision,id=loadedContext;NativeVoice next;next.loop=loop;next.frames=frames;ALabNativePosition point=*p;next.contextId=id;next.revision=revision;nativePreparing=true;
+@@ -84 +84 @@ static int nativePrepare(int slot,unsigned long long cookie,unsigned long long r
+-     !step([&](){error=qalGetError();})||error!=AL_NO_ERROR||!nativeParameters(next,point,relative,wet,gain,pitch)||!nativeCurrent(revision,id))return fail();
++     !step([&](){error=qalGetError();})||error!=AL_NO_ERROR||!nativeParameters(next,&point,relative,wet,gain,pitch)||!nativeCurrent(revision,id))return fail();
+@@ -90 +90 @@ extern "C" int ALab_NativePrepareOneShot(int slot,unsigned long long cookie,unsi
+- const short *pcm,int frames,int rate,const float *p,int relative,int wet,float gain,float pitch,double offset) {
++ const short *pcm,int frames,int rate,const ALabNativePosition *p,int relative,int wet,float gain,float pitch,double offset) {
+@@ -94 +94 @@ extern "C" int ALab_NativePrepareLoop(int slot,unsigned long long cookie,unsigne
+- const short *pcm,int frames,int rate,const float *p,int relative,int wet,float gain,float pitch,double offset) {
++ const short *pcm,int frames,int rate,const ALabNativePosition *p,int relative,int wet,float gain,float pitch,double offset) {
+@@ -118 +118 @@ extern "C" int ALab_NativeUpdate(int slot,unsigned long long cookie,unsigned lon
+- const float *p,int relative,int wet,float gain,float pitch)try {
++ const ALabNativePosition *p,int relative,int wet,float gain,float pitch)try {
+diff --git a/src/client/snd_cod1_native_position.h b/src/client/snd_cod1_native_position.h
+new file mode 100644
+index 0000000..93e97da
+--- /dev/null
++++ b/src/client/snd_cod1_native_position.h
+@@ -0,0 +1,64 @@
++#ifndef SND_COD1_NATIVE_POSITION_H
++#define SND_COD1_NATIVE_POSITION_H
++#include <float.h>
++static int C1NX_Finite(float v){return v==v&&v>=-FLT_MAX&&v<=FLT_MAX;}
++/* Original position argument: (-dot(delta,axis[1]),dot(delta,axis[2]),
++ * dot(delta,axis[0])). Delta stays extended on x87; each dot rounds once
++ * before the axis[1] sign change. Raw supplied axes are not normalized or
++ * reconstructed. No change to caller control/rounding/FPU ownership. */
++static int C1NX_Project(const float*source,const float*listener,const float*axis,float*out){float forward,left,up,right;int i;
++ if(!source||!listener||!axis||!out)return 0;
++ for(i=0;i<3;i++)if(!C1NX_Finite(source[i])||!C1NX_Finite(listener[i]))return 0;
++ for(i=0;i<9;i++)if(!C1NX_Finite(axis[i]))return 0;
++#if defined(_MSC_VER) && defined(_M_IX86)
++ __asm{
++  mov eax,source
++  mov ecx,listener
++  fld dword ptr[eax]
++  fsub dword ptr[ecx]
++  fld dword ptr[eax+4]
++  fsub dword ptr[ecx+4]
++  fld dword ptr[eax+8]
++  fsub dword ptr[ecx+8]
++  mov eax,axis
++  fld dword ptr[eax+8]
++  fmul st,st(1)
++  fld dword ptr[eax+4]
++  fmul st,st(3)
++  faddp st(1),st
++  fld dword ptr[eax]
++  fmul st,st(4)
++  faddp st(1),st
++  fstp forward
++  fld dword ptr[eax+20]
++  fmul st,st(1)
++  fld dword ptr[eax+16]
++  fmul st,st(3)
++  faddp st(1),st
++  fld dword ptr[eax+12]
++  fmul st,st(4)
++  faddp st(1),st
++  fstp left
++  fld dword ptr[eax+32]
++  fmul st,st(1)
++  fld dword ptr[eax+28]
++  fmul st,st(3)
++  faddp st(1),st
++  fld dword ptr[eax+24]
++  fmul st,st(4)
++  faddp st(1),st
++  fstp up
++  fstp st(0)
++  fstp st(0)
++  fstp st(0)
++  fld left
++  fchs
++  fstp right
++ }
++#else
++ return 0;
++#endif
++ if(!C1NX_Finite(right)||!C1NX_Finite(up)||!C1NX_Finite(forward))return 0;
++ out[0]=right;out[1]=up;out[2]=forward;return 1;
++}
++#endif
+diff --git a/src/client/snd_cod1_native_voice.inc b/src/client/snd_cod1_native_voice.inc
+index 46ca8b2..cf9e0ef 100644
+--- a/src/client/snd_cod1_native_voice.inc
++++ b/src/client/snd_cod1_native_voice.inc
+@@ -41,0 +42,2 @@ static int SNV_Bound(const SNVRow*r){SNARow*a;return SNV_Resource(r)&&(a=snaRows
++#include "snd_cod1_native_position.h"
++static int SNV_Position(const SNVRow*r,ALabNativePosition*p){memcpy(p->world,r->origin,sizeof(p->world));memset(p->provider,0,sizeof(p->provider));return !C1SC_Spatial(r->fresh.native_channel)||C1NX_Project(r->origin,listener_origin,&listener_axis[0][0],p->provider);}
+@@ -78 +80 @@ static int SNV_Refresh(SNVLease*l,const SNARow*alias){SNCReceipt clock;int i;
+-  SNVRow next=snvRows[i];int status;float gain,pitch;C1NFMath math;
++  SNVRow next=snvRows[i];int status;float gain,pitch;C1NFMath math;ALabNativePosition position;
+@@ -88 +90 @@ static int SNV_Refresh(SNVLease*l,const SNARow*alias){SNCReceipt clock;int i;
+-  if(next.backend==SNV_AL&&(!SNV_AcousticPrepare(l)||!ALab_NativeUpdate(i,next.serial,next.fresh.resource,next.origin,!C1SC_Spatial(next.fresh.native_channel),C1SC_Spatial(next.fresh.native_channel),gain,pitch)||!SNV_Current(l)||!S_Cod1NativeClockCurrent(&clock)||!ALab_NativePause(i,next.serial,next.fresh.resource,clock.paused!=0)||!SNV_Current(l)||!SNV_Bound(&next)))return -1;
++  if(next.backend==SNV_AL&&(!SNV_AcousticPrepare(l)||!SNV_Position(&next,&position)||!ALab_NativeUpdate(i,next.serial,next.fresh.resource,&position,!C1SC_Spatial(next.fresh.native_channel),C1SC_Spatial(next.fresh.native_channel),gain,pitch)||!SNV_Current(l)||!S_Cod1NativeClockCurrent(&clock)||!ALab_NativePause(i,next.serial,next.fresh.resource,clock.paused!=0)||!SNV_Current(l)||!SNV_Bound(&next)))return -1;
+@@ -101 +103 @@ static int SNV_Reclaim(SNVLease*l,const SNVRow*next){int begin=C1SC_Spatial(next
+-int S_Cod1NativeVoiceInitialize(const c1noRequest_t*input,const SNAChoice*choice,int(*current)(void*),void*context){SNVLease l;SNVRow next;SNARow*alias;sndBuffer*part;short*pcm=NULL;void*lock;int slot=-1,ok=0,copied=0,relative;float gain,pitch;
++int S_Cod1NativeVoiceInitialize(const c1noRequest_t*input,const SNAChoice*choice,int(*current)(void*),void*context){SNVLease l;SNVRow next;SNARow*alias;sndBuffer*part;short*pcm=NULL;void*lock;int slot=-1,ok=0,copied=0,relative;float gain,pitch;ALabNativePosition position;
+@@ -124 +126 @@ int S_Cod1NativeVoiceInitialize(const c1noRequest_t*input,const SNAChoice*choice
+- if(copied!=next.length||!SNV_Current(&l)||!SNV_Bound(&next)||!SNV_AcousticPrepare(&l)||!(next.fresh.loop?ALab_NativePrepareLoop(slot,next.serial,next.fresh.resource,pcm,next.length,next.rate,next.origin,relative,!relative,gain,pitch,0):ALab_NativePrepareOneShot(slot,next.serial,next.fresh.resource,pcm,next.length,next.rate,next.origin,relative,!relative,gain,pitch,0))||!SNV_Current(&l)||!SNV_Bound(&next))goto done;
++ if(copied!=next.length||!SNV_Current(&l)||!SNV_Bound(&next)||!SNV_AcousticPrepare(&l)||!SNV_Position(&next,&position)||!(next.fresh.loop?ALab_NativePrepareLoop(slot,next.serial,next.fresh.resource,pcm,next.length,next.rate,&position,relative,!relative,gain,pitch,0):ALab_NativePrepareOneShot(slot,next.serial,next.fresh.resource,pcm,next.length,next.rate,&position,relative,!relative,gain,pitch,0))||!SNV_Current(&l)||!SNV_Bound(&next))goto done;
+@@ -145 +147 @@ int S_Cod1NativeVoiceALOutput(int*pairs,int frames){SNVOutputLease l;portable_sa
+- for(i=0;i<77;i++)if(snvRows[i].active){SNVRow row=snvRows[i];C1NFMath math;int status;float gain,pitch;snvPending=row;
++ for(i=0;i<77;i++)if(snvRows[i].active){SNVRow row=snvRows[i];C1NFMath math;int status;float gain,pitch;ALabNativePosition position;snvPending=row;
+@@ -150 +152 @@ int S_Cod1NativeVoiceALOutput(int*pairs,int frames){SNVOutputLease l;portable_sa
+-  if(!ALab_NativeUpdate(i,row.serial,row.fresh.resource,row.origin,!C1SC_Spatial(row.fresh.native_channel),C1SC_Spatial(row.fresh.native_channel),gain,pitch)||!SNV_OutputCurrent(&l,&row)||!ALab_NativePause(i,row.serial,row.fresh.resource,l.clock.paused!=0)||!SNV_OutputCurrent(&l,&row))goto failed;
++  if(!SNV_Position(&row,&position)||!ALab_NativeUpdate(i,row.serial,row.fresh.resource,&position,!C1SC_Spatial(row.fresh.native_channel),C1SC_Spatial(row.fresh.native_channel),gain,pitch)||!SNV_OutputCurrent(&l,&row)||!ALab_NativePause(i,row.serial,row.fresh.resource,l.clock.paused!=0)||!SNV_OutputCurrent(&l,&row))goto failed;

@@ -1,5 +1,7 @@
 # Module ABI status
 
+**0170/E0172:** private ENGINE ALab_NativePrepareOneShot/Loop/Update signatures now take24Btyped world/provider position. Seven actual ENGINE consumers compile/62deps/four raw inputs/noC4013 PASS; integrated real C→C++ AL/EAL readback and native22/loaded36backend ASan pass. Public CGABI458811/GAME196685/request1504/seven sizes and DLL/syscall/wire/CG/VM layouts unchanged; other three modules/103deps/exact hashes/ABI proof reused. [Review patch/limits](evidence/iteration-0170/README.md). Native persistent row/table unchanged; position is stack parameter, not owner authority.
+
 **0169/E0171:** one private ENGINE C native acoustic consumer changes only stack leases/routing/listener preparation. Public CGABI458811/GAME196685/request1504/seven sizes and all DLL/syscall/wire/CG/VM layouts unchanged. ENGINE1actual TU/62deps/one raw input/noC4013 PASS; three DLLs/103deps/exact hashes/ABI proof reused. [Patch/limits](evidence/iteration-0169/README.md). Native persistent row/table layout unchanged.
 
 **0168/E0170:** private ENGINE scalar header/native gain consumer only. Public CGABI458811/GAME196685/request1504/seven sizes and all DLL/syscall/wire/CG/VM layouts unchanged. ENGINE1actual consumer then1final TU/62deps/two raw inputs/noC4013 PASS; three DLLs/103deps/exact hashes and previous ABI proof reused. [Patch/limits](evidence/iteration-0168/README.md). Native row/table layout unchanged; scalar parameters never supply current entity/playback authority.
