@@ -1,0 +1,265 @@
+{
+  "iteration": 179,
+  "experiment": "E0181",
+  "parent": "497f4475c025eb230e43a5e187fddcc36ab90bd8",
+  "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
+  "proposal_changed": false,
+  "production_changed": false,
+  "activation": "HOLD / selector OFF",
+  "candidate_src_tree": "9ede726bd479ad13dfa3db2240420b6afb6aae21",
+  "candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
+  "tests": {
+    "status": "passed",
+    "image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+    "CGAME_sha256": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+    "compiler": {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+      "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+    },
+    "source_sha256": {
+      "shock_room_oracle": "78bccddab6ddbc680e39f1b89e96b4fb21cd3c8a39ea8bd2ff4b12ab91dafd05",
+      "shock_room_cgame": "ceaecd1de4fe54c18f9de77b8375ca37c3713a674196180a6cafaab797db417d"
+    },
+    "steps": [
+      {
+        "command": [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+          "/nologo",
+          "/W4",
+          "/O2",
+          "/Oy-",
+          "/MT",
+          "/std:c11",
+          "/DWIN32",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0179\\shock_room_oracle.c",
+          "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original-final\\shock_room_oracle.exe",
+          "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original-final\\"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 100,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.127111000008881,
+        "user_cpu_seconds": 0.703125,
+        "kernel_cpu_seconds": 0.25,
+        "cpu_seconds": 0.953125,
+        "peak_working_set_bytes": 29159424,
+        "peak_pagefile_bytes": 28749824,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original-final\\shock_room_oracle-compile.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original-final\\shock_room_oracle-compile.stderr.log"
+      },
+      {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original-final\\shock_room_oracle.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 100,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.10964180005248636,
+        "user_cpu_seconds": 0.015625,
+        "kernel_cpu_seconds": 0.03125,
+        "cpu_seconds": 0.046875,
+        "peak_working_set_bytes": 27144192,
+        "peak_pagefile_bytes": 22294528,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original-final\\shock_room_oracle-run.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original-final\\shock_room_oracle-run.stderr.log"
+      },
+      {
+        "command": [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+          "/nologo",
+          "/W4",
+          "/O2",
+          "/Oy-",
+          "/MT",
+          "/std:c11",
+          "/DWIN32",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0179\\shock_room_cgame.c",
+          "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original-final\\shock_room_cgame.exe",
+          "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original-final\\"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 100,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.0916890000225976,
+        "user_cpu_seconds": 0.5625,
+        "kernel_cpu_seconds": 0.296875,
+        "cpu_seconds": 0.859375,
+        "peak_working_set_bytes": 25673728,
+        "peak_pagefile_bytes": 24424448,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original-final\\shock_room_cgame-compile.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original-final\\shock_room_cgame-compile.stderr.log"
+      },
+      {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original-final\\shock_room_cgame.exe",
+          "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\cgamex86.dll"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original-final",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 100,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.11203089996706694,
+        "user_cpu_seconds": 0.03125,
+        "kernel_cpu_seconds": 0.015625,
+        "cpu_seconds": 0.046875,
+        "peak_working_set_bytes": 6119424,
+        "peak_pagefile_bytes": 3067904,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original-final\\shock_room_cgame-run.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original-final\\shock_room_cgame-run.stderr.log"
+      }
+    ],
+    "shock_room_oracle": "PASS 3605 original room214 setter/frame cases/12CW mappings=80 absolute_fixups=76 external_call_fixups=4 digest=71b10eb1d3faa2e4; original lookup/min1/stored wet crossing/driver routes/literal override/sample gates/stream close; authored CRT/provider/status leaves\n",
+    "shock_room_cgame": "PASS 4752 original CG214 projections/12CW digest=f6c3ad3dfac448e3 neutral=generic; factor-times-wet/zero-wet positive-factor room/disabled-neutral/duration0; class calls only counted, loop/provider behavior unaccepted\n"
+  },
+  "supervisor": {
+    "command": [
+      "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0179\\run_shock_room.py",
+      "--proposal-root",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal",
+      "--image",
+      "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+      "--cgame",
+      "C:/Program Files (x86)/Steam/steamapps/common/Call of Duty/cgamex86.dll",
+      "--build-dir",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original-final"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179",
+    "exit_code": 0,
+    "timed_out": false,
+    "timeout_seconds": 240,
+    "owned_child_reaped": true,
+    "wall_seconds": 3.279093599994667,
+    "user_cpu_seconds": 0.46875,
+    "kernel_cpu_seconds": 0.390625,
+    "cpu_seconds": 0.859375,
+    "peak_working_set_bytes": 45772800,
+    "peak_pagefile_bytes": 35614720,
+    "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original-supervisor-final.stdout.log",
+    "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original-supervisor-final.stderr.log"
+  },
+  "source_pins": [
+    {
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0179/run_shock_room.py",
+      "sha256": "3734cce9ec6e22de83a657e238dd861883c262cc75fdf0679e7b2d11ae412f7c"
+    },
+    {
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0179/shock_room_cgame.c",
+      "sha256": "ceaecd1de4fe54c18f9de77b8375ca37c3713a674196180a6cafaab797db417d"
+    },
+    {
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0179/shock_room_oracle.c",
+      "sha256": "78bccddab6ddbc680e39f1b89e96b4fb21cd3c8a39ea8bd2ff4b12ab91dafd05"
+    }
+  ],
+  "contract_sha256": "b541ac9165444dc575727808f0d8dde1b8033a7837b09b248c559755fc6a8d85",
+  "rejected_model": {
+    "reason": "Ten-class strict crossing model is wrong for the wet controller: original wet compares stored float and clears at equality, and duration normalizes to minimum1.",
+    "control": {
+      "status": "running",
+      "image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+      "CGAME_sha256": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+      "compiler": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+      },
+      "source_sha256": {
+        "shock_room_oracle": "c4d3b85697658a35adcd2147dbf4818e0a4acaa5fc47eb54faad98240d6bd00a"
+      },
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/O2",
+            "/Oy-",
+            "/MT",
+            "/std:c11",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0179\\shock_room_oracle.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original\\shock_room_oracle.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original\\"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 100,
+          "owned_child_reaped": true,
+          "wall_seconds": 1.685780700063333,
+          "user_cpu_seconds": 0.625,
+          "kernel_cpu_seconds": 0.296875,
+          "cpu_seconds": 0.921875,
+          "peak_working_set_bytes": 28348416,
+          "peak_pagefile_bytes": 24551424,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original\\shock_room_oracle-compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original\\shock_room_oracle-compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original\\shock_room_oracle.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original",
+          "exit_code": 3221226505,
+          "timed_out": false,
+          "timeout_seconds": 100,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.3691253000870347,
+          "user_cpu_seconds": 0.015625,
+          "kernel_cpu_seconds": 0.015625,
+          "cpu_seconds": 0.03125,
+          "peak_working_set_bytes": 27148288,
+          "peak_pagefile_bytes": 22282240,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original\\shock_room_oracle-run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0179\\original\\shock_room_oracle-run.stderr.log"
+        }
+      ]
+    }
+  },
+  "build": {
+    "production_rerun": false,
+    "reason": "No production/proposal inputs changed; E0180 verified modules/ABI reused with hashes rechecked.",
+    "reference": "../iteration-0178/validation-summary.json",
+    "modules": [
+      {
+        "name": "WolfSP.exe",
+        "bytes": 2110464,
+        "sha256": "3110699ffa9309fa3b077624b91022efaf25d7bb167e46fad1bb71d1fe5b5d5c"
+      },
+      {
+        "name": "qagamex86.dll",
+        "bytes": 4084224,
+        "sha256": "2aed67e0df071a9a90e86c261670062aaa2dfca0f6478a99867c0885c821e24d"
+      },
+      {
+        "name": "cgamex86.dll",
+        "bytes": 1242624,
+        "sha256": "10149c9c12e4487821ce2dff248eb9915696bd20ae2422597bb9e08d29290b42"
+      },
+      {
+        "name": "uix86.dll",
+        "bytes": 318976,
+        "sha256": "86dbd2d9716c5e977550ab3b0ce4314e21d99316a7b11eface49bf1e37a5a791"
+      }
+    ]
+  },
+  "actual_game_runs": 0,
+  "performance_claim": false,
+  "limits": [
+    "Original ENGINE region has only address operands/external call displacements relocated; CRT/printf, drivers, status/voice rows and Miles imports are authored leaves. No original CRT locale/overflow/provider DSP/PCM or full update/game execution.",
+    "Original CG worker executes unmodified with authored resources/syscall observers. Other213/190/192/193calls are recognized/count-observed only; ten-class vectors/constructor/source authority were not requalified.",
+    "No production/proposal/API/ABI/activation/user archive change. No ASan/UBSan claim for original ASM/DLL; own plain observer fixtures compiled/run. No performance or campaign acceptance."
+  ]
+}
