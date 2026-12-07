@@ -1,19 +1,19 @@
 {
   "iteration": 178,
   "experiment": "E0180",
-  "parent": "e524219702b352f496eb6d06e47f79ac697f0599",
+  "parent": "f713647f39f6987295ff13f846b7a76cfedf9de2",
   "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
   "production_applied": false,
   "activation": "HOLD / selector OFF",
-  "candidate_tree": "d77462315028ca25cea20858517a5286535fa4d8",
-  "candidate_src_tree": "c8d5edda5087830ea834bfb319e02cb66d1d40be",
+  "candidate_tree": "38cd25fe4c5a23a7dfc329dfc910c712433f89e4",
+  "candidate_src_tree": "9ede726bd479ad13dfa3db2240420b6afb6aae21",
   "candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
   "changed_files": [
     {
       "path": "src/cgame/cg_cod1_shock_sound.inc",
-      "proposal_sha256": "5622a82854246c0f4f90ef175ee39774b17d5416366b328b1c5406982ec87f0a",
-      "proposal_git_blob_sha256": "3413905cd56ce2da09c77de4e075e48cc6e8c77c0e7cb3e95a7ff45839738792",
-      "normalized_sha256": "3413905cd56ce2da09c77de4e075e48cc6e8c77c0e7cb3e95a7ff45839738792"
+      "proposal_sha256": "5b888c67ecba6eb6795e30eb19c2ab6808b1b65ef9bd1d65e78c8ee3a9cde2c0",
+      "proposal_git_blob_sha256": "f8ae930d82da8b36de0f2cc48558f9f91766972c9d0bff62efe033948f328fd8",
+      "normalized_sha256": "f8ae930d82da8b36de0f2cc48558f9f91766972c9d0bff62efe033948f328fd8"
     },
     {
       "path": "src/cgame/cg_local.h",
@@ -127,7 +127,7 @@
   "modules": [
     {
       "name": "WolfSP.exe",
-      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\modules-final\\windows-x86\\bin\\WolfSP.exe",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\modules-verified\\windows-x86\\bin\\WolfSP.exe",
       "sha256": "3110699ffa9309fa3b077624b91022efaf25d7bb167e46fad1bb71d1fe5b5d5c",
       "bytes": 2110464,
       "recompiled": [],
@@ -137,7 +137,7 @@
     },
     {
       "name": "qagamex86.dll",
-      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\modules-final\\windows-x86\\bin\\qagamex86.dll",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\modules-verified\\windows-x86\\bin\\qagamex86.dll",
       "sha256": "2aed67e0df071a9a90e86c261670062aaa2dfca0f6478a99867c0885c821e24d",
       "bytes": 4084224,
       "recompiled": [],
@@ -147,8 +147,8 @@
     },
     {
       "name": "cgamex86.dll",
-      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\modules-final\\windows-x86\\bin\\cgamex86.dll",
-      "sha256": "daf3dbebc8222ab02d6f3f8c4ea99eaa8943622cb8a97d3d1f9075f24d7ac712",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\modules-verified\\windows-x86\\bin\\cgamex86.dll",
+      "sha256": "10149c9c12e4487821ce2dff248eb9915696bd20ae2422597bb9e08d29290b42",
       "bytes": 1242624,
       "recompiled": [
         "src/cgame/cg_view.c"
@@ -159,7 +159,7 @@
     },
     {
       "name": "uix86.dll",
-      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\modules-final\\windows-x86\\bin\\uix86.dll",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\modules-verified\\windows-x86\\bin\\uix86.dll",
       "sha256": "86dbd2d9716c5e977550ab3b0ce4314e21d99316a7b11eface49bf1e37a5a791",
       "bytes": 318976,
       "recompiled": [],
@@ -326,6 +326,25 @@
       "peak_pagefile_bytes": 21024768,
       "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\build-final-supervisor\\build-final.stdout.log",
       "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\build-final-supervisor\\build-final.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0178\\build_verified.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\build-verified-supervisor",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 600,
+      "owned_child_reaped": true,
+      "wall_seconds": 16.792711699963547,
+      "user_cpu_seconds": 0.953125,
+      "kernel_cpu_seconds": 3.984375,
+      "cpu_seconds": 4.9375,
+      "peak_working_set_bytes": 31858688,
+      "peak_pagefile_bytes": 21041152,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\build-verified-supervisor\\build-verified.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\build-verified-supervisor\\build-verified.stderr.log"
     }
   ],
   "dependency_records": {
@@ -542,11 +561,11 @@
     {
       "kind": "source",
       "mode": "plain",
-      "receipt_sha256": "3cd4ed099896347b9ab50b68345c34f97444c051bf08c90cc886ed94af4f57ab",
+      "receipt_sha256": "907757a43d13795eb7f37fd45f9760b6f1bafe6891cc870e7547999c8aea6f8b",
       "report": {
         "status": "passed",
         "asan": false,
-        "source_sha256": "55c1da70d060d77bb34664a8d83a9f1cd8675e4d458ab50d3f4f3a5e0a304dea",
+        "source_sha256": "286b8950d2da2a1f734783d3408e9f1737528d64c946a2aa1bf7c7cebba6762b",
         "backend_source_sha256": "b255a51b38561b3a16e6739cc0b90779bcde72eb13cfd7c5f8955771d92919ca",
         "openal": {
           "bytes": 4071950,
@@ -569,28 +588,28 @@
               "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\qcommon",
               "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\game",
               "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\tools\\tests",
-              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-plain",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-plain",
               "/c",
               "/TC",
               "/std:c11",
               "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0178\\shock_source_test.c",
               "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\game\\q_math.c",
               "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\game\\q_shared.c",
-              "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-plain\\"
+              "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-plain\\"
             ],
-            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-plain",
+            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-plain",
             "exit_code": 0,
             "timed_out": false,
             "timeout_seconds": 150,
             "owned_child_reaped": true,
-            "wall_seconds": 5.740876100026071,
-            "user_cpu_seconds": 8.421875,
-            "kernel_cpu_seconds": 0.578125,
-            "cpu_seconds": 9.0,
-            "peak_working_set_bytes": 55758848,
-            "peak_pagefile_bytes": 53432320,
-            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-plain\\compile-c.stdout.log",
-            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-plain\\compile-c.stderr.log"
+            "wall_seconds": 4.9027711999369785,
+            "user_cpu_seconds": 6.984375,
+            "kernel_cpu_seconds": 0.5625,
+            "cpu_seconds": 7.546875,
+            "peak_working_set_bytes": 52928512,
+            "peak_pagefile_bytes": 50171904,
+            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-plain\\compile-c.stdout.log",
+            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-plain\\compile-c.stderr.log"
           },
           {
             "command": [
@@ -608,7 +627,7 @@
               "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\qcommon",
               "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\game",
               "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\tools\\tests",
-              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-plain",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-plain",
               "/c",
               "/TP",
               "/EHsc",
@@ -617,84 +636,84 @@
               "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0178\\shock_source_backend.cpp",
               "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\client\\al_eal\\Chunk.cpp",
               "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\client\\al_eal\\EalMan.cpp",
-              "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-plain\\"
+              "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-plain\\"
             ],
-            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-plain",
+            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-plain",
             "exit_code": 0,
             "timed_out": false,
             "timeout_seconds": 150,
             "owned_child_reaped": true,
-            "wall_seconds": 11.31321339996066,
-            "user_cpu_seconds": 16.5,
+            "wall_seconds": 10.068802999914624,
+            "user_cpu_seconds": 14.875,
             "kernel_cpu_seconds": 0.75,
-            "cpu_seconds": 17.25,
-            "peak_working_set_bytes": 65671168,
-            "peak_pagefile_bytes": 52658176,
-            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-plain\\compile-cpp.stdout.log",
-            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-plain\\compile-cpp.stderr.log"
+            "cpu_seconds": 15.625,
+            "peak_working_set_bytes": 65064960,
+            "peak_pagefile_bytes": 51187712,
+            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-plain\\compile-cpp.stdout.log",
+            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-plain\\compile-cpp.stderr.log"
           },
           {
             "command": [
               "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
               "/nologo",
               "/MT",
-              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-plain\\shock_source_test.obj",
-              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-plain\\q_math.obj",
-              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-plain\\q_shared.obj",
-              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-plain\\shock_source_backend.obj",
-              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-plain\\Chunk.obj",
-              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-plain\\EalMan.obj",
-              "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-plain\\test.exe",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-plain\\shock_source_test.obj",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-plain\\q_math.obj",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-plain\\q_shared.obj",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-plain\\shock_source_backend.obj",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-plain\\Chunk.obj",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-plain\\EalMan.obj",
+              "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-plain\\test.exe",
               "/link",
               "user32.lib",
               "ole32.lib",
               "uuid.lib"
             ],
-            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-plain",
+            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-plain",
             "exit_code": 0,
             "timed_out": false,
             "timeout_seconds": 150,
             "owned_child_reaped": true,
-            "wall_seconds": 0.5264470999827608,
+            "wall_seconds": 0.5869701999472454,
             "user_cpu_seconds": 0.046875,
-            "kernel_cpu_seconds": 0.046875,
-            "cpu_seconds": 0.09375,
-            "peak_working_set_bytes": 10563584,
-            "peak_pagefile_bytes": 3162112,
-            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-plain\\link.stdout.log",
-            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-plain\\link.stderr.log"
+            "kernel_cpu_seconds": 0.0625,
+            "cpu_seconds": 0.109375,
+            "peak_working_set_bytes": 10641408,
+            "peak_pagefile_bytes": 3211264,
+            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-plain\\link.stdout.log",
+            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-plain\\link.stderr.log"
           },
           {
             "command": [
-              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-plain\\test.exe"
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-plain\\test.exe"
             ],
-            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-plain",
+            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-plain",
             "exit_code": 0,
             "timed_out": false,
             "timeout_seconds": 150,
             "owned_child_reaped": true,
-            "wall_seconds": 2.3257447999203578,
-            "user_cpu_seconds": 1.46875,
-            "kernel_cpu_seconds": 0.75,
-            "cpu_seconds": 2.21875,
-            "peak_working_set_bytes": 25440256,
-            "peak_pagefile_bytes": 16998400,
-            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-plain\\run.stdout.log",
-            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-plain\\run.stderr.log"
+            "wall_seconds": 2.3222089000046253,
+            "user_cpu_seconds": 1.421875,
+            "kernel_cpu_seconds": 0.71875,
+            "cpu_seconds": 2.140625,
+            "peak_working_set_bytes": 25395200,
+            "peak_pagefile_bytes": 16920576,
+            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-plain\\run.stdout.log",
+            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-plain\\run.stderr.log"
           }
         ],
-        "result": "PASS 34 loaded owner groups; actual cache eviction/load, numeric cap and PCM kernels\nPASS 26 actual CGAME/ENGINE native resource groups; actual parser/cache/VM metadata, authored VFS/PCM loader leaves\nPASS 20 current alias binding groups\nPASS 13 registered alias choice groups\nPASS 17 native operation selection groups; no playback ACK\nFINITE_VOICE groups=16 passed bytes=46816 backend=not_attached\nNATIVE_PIPELINE groups=20 passed; actual CNO/CL idle-frame/PCM/pause-rate/EOF/abort, authored GAME/VFS/timer/panning leaves\nNATIVE_LOOPS groups=16 passed; actual common CNO/loop refresh/clear phase/PCM, authored GAME/VFS/timer/panning leaves\nNATIVE_BASE groups=18 passed bytes=46816; actual common CNO/current owner/base PCM/fractional cursor/rate/pause/EOF/wrap/sealed output, no AL handoff\nNATIVE_HANDOFF groups=20 passed; actual freeze/cursor/status/current owner/physical release/base PCM/console/clock continuity, controlled healthy backend only\nNATIVE_MAP groups=16 passed; actual CNO/map-EAL/bootstrap/outer sound output/first event/loop/VM file abort, authored GAME/VFS/DMA leaves\nNATIVE_SPATIAL groups=9 passed; actual native3D scalar-envelope/source-gain consumption, original2D/base pan/wet/class controller/CRT distance remain separate\nNATIVE_WET groups=10 passed; actual native3D first/refresh/output EAL BSP/matrix/EAX readback, current listener/effects/reentry refusal; authored geometry, no Miles/final PCM parity\nNATIVE_POSITION groups=10 passed; actual original raw-axis source projection/AL relative position, world EAL independent, current listener/reentry/copy fences; no provider PCM parity\nNATIVE_2D_GAIN groups=6 passed; actual loaded2D raw source gain/pan-center Fresh/refresh/output, native3D/base/ducking/provider PCM separate\nNATIVE_CLASS groups=19 passed; actual typed CG neutral/shock transition, CL/ENGINE borrowed/current seals, x87 class clock and 2D/3D/base consumers; dynamic shock targets and full-game audio pending\nNATIVE_BODY groups=6 passed; body5 real spatial CNO/pool/projection/EAL/gain/range/loop/base, retained nonspatial fixtures use admitted local6; no profile expansion\nSHOCK_RESOURCE groups=12 passed; actual CG record acquisition/cache -> typed current CL -> owned FS/complete sound parse, reset/reentry/abort/borrowed/output seals; no dynamic nonunit authority\nSHOCK_SOURCE groups=13 passed; actual CG resource producer/CL/SV/VM metadata/class/PCM source leases; authored private GAME and outer platform leaves"
+        "result": "PASS 34 loaded owner groups; actual cache eviction/load, numeric cap and PCM kernels\nPASS 26 actual CGAME/ENGINE native resource groups; actual parser/cache/VM metadata, authored VFS/PCM loader leaves\nPASS 20 current alias binding groups\nPASS 13 registered alias choice groups\nPASS 17 native operation selection groups; no playback ACK\nFINITE_VOICE groups=16 passed bytes=46816 backend=not_attached\nNATIVE_PIPELINE groups=20 passed; actual CNO/CL idle-frame/PCM/pause-rate/EOF/abort, authored GAME/VFS/timer/panning leaves\nNATIVE_LOOPS groups=16 passed; actual common CNO/loop refresh/clear phase/PCM, authored GAME/VFS/timer/panning leaves\nNATIVE_BASE groups=18 passed bytes=46816; actual common CNO/current owner/base PCM/fractional cursor/rate/pause/EOF/wrap/sealed output, no AL handoff\nNATIVE_HANDOFF groups=20 passed; actual freeze/cursor/status/current owner/physical release/base PCM/console/clock continuity, controlled healthy backend only\nNATIVE_MAP groups=16 passed; actual CNO/map-EAL/bootstrap/outer sound output/first event/loop/VM file abort, authored GAME/VFS/DMA leaves\nNATIVE_SPATIAL groups=9 passed; actual native3D scalar-envelope/source-gain consumption, original2D/base pan/wet/class controller/CRT distance remain separate\nNATIVE_WET groups=10 passed; actual native3D first/refresh/output EAL BSP/matrix/EAX readback, current listener/effects/reentry refusal; authored geometry, no Miles/final PCM parity\nNATIVE_POSITION groups=10 passed; actual original raw-axis source projection/AL relative position, world EAL independent, current listener/reentry/copy fences; no provider PCM parity\nNATIVE_2D_GAIN groups=6 passed; actual loaded2D raw source gain/pan-center Fresh/refresh/output, native3D/base/ducking/provider PCM separate\nNATIVE_CLASS groups=19 passed; actual typed CG neutral/shock transition, CL/ENGINE borrowed/current seals, x87 class clock and 2D/3D/base consumers; dynamic shock targets and full-game audio pending\nNATIVE_BODY groups=6 passed; body5 real spatial CNO/pool/projection/EAL/gain/range/loop/base, retained nonspatial fixtures use admitted local6; no profile expansion\nSHOCK_RESOURCE groups=12 passed; actual CG record acquisition/cache -> typed current CL -> owned FS/complete sound parse, reset/reentry/abort/borrowed/output seals; no dynamic nonunit authority\nSHOCK_SOURCE groups=14 passed; actual CG resource producer/CL/SV/VM metadata/class/PCM source leases; authored private GAME and outer platform leaves"
       },
-      "exe_sha256": "d608b2cad009134e097302e471153ac20e492b450ca5b491d02a80194637e086"
+      "exe_sha256": "fffa8209262d93f3bcafb6813686eb99e6b6bee522eecb1da97ef58bb0e2877d"
     },
     {
       "kind": "source",
       "mode": "asan",
-      "receipt_sha256": "958849a7fab3fda4e6b518695c95e222558454ee5b6b3e2a5579f3f9ca2ad19a",
+      "receipt_sha256": "93a156d5e6fe8e9103401c0200944347be5e950d531108349797b7748ff8cdda",
       "report": {
         "status": "passed",
         "asan": true,
-        "source_sha256": "55c1da70d060d77bb34664a8d83a9f1cd8675e4d458ab50d3f4f3a5e0a304dea",
+        "source_sha256": "286b8950d2da2a1f734783d3408e9f1737528d64c946a2aa1bf7c7cebba6762b",
         "backend_source_sha256": "b255a51b38561b3a16e6739cc0b90779bcde72eb13cfd7c5f8955771d92919ca",
         "openal": {
           "bytes": 4071950,
@@ -717,7 +736,7 @@
               "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\qcommon",
               "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\game",
               "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\tools\\tests",
-              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-asan",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-asan",
               "/fsanitize=address",
               "/Zi",
               "/c",
@@ -726,21 +745,21 @@
               "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0178\\shock_source_test.c",
               "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\game\\q_math.c",
               "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\game\\q_shared.c",
-              "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-asan\\"
+              "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-asan\\"
             ],
-            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-asan",
+            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-asan",
             "exit_code": 0,
             "timed_out": false,
             "timeout_seconds": 150,
             "owned_child_reaped": true,
-            "wall_seconds": 4.788584899972193,
-            "user_cpu_seconds": 7.8125,
-            "kernel_cpu_seconds": 0.515625,
-            "cpu_seconds": 8.328125,
-            "peak_working_set_bytes": 53481472,
-            "peak_pagefile_bytes": 49152000,
-            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-asan\\compile-c.stdout.log",
-            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-asan\\compile-c.stderr.log"
+            "wall_seconds": 4.974039199994877,
+            "user_cpu_seconds": 7.453125,
+            "kernel_cpu_seconds": 0.53125,
+            "cpu_seconds": 7.984375,
+            "peak_working_set_bytes": 54325248,
+            "peak_pagefile_bytes": 49225728,
+            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-asan\\compile-c.stdout.log",
+            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-asan\\compile-c.stderr.log"
           },
           {
             "command": [
@@ -758,7 +777,7 @@
               "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\qcommon",
               "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\game",
               "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\tools\\tests",
-              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-asan",
+              "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-asan",
               "/fsanitize=address",
               "/Zi",
               "/c",
@@ -769,21 +788,21 @@
               "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0178\\shock_source_backend.cpp",
               "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\client\\al_eal\\Chunk.cpp",
               "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\client\\al_eal\\EalMan.cpp",
-              "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-asan\\"
+              "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-asan\\"
             ],
-            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-asan",
+            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-asan",
             "exit_code": 0,
             "timed_out": false,
             "timeout_seconds": 150,
             "owned_child_reaped": true,
-            "wall_seconds": 11.256338000064716,
-            "user_cpu_seconds": 16.203125,
-            "kernel_cpu_seconds": 1.0,
-            "cpu_seconds": 17.203125,
-            "peak_working_set_bytes": 62734336,
-            "peak_pagefile_bytes": 57913344,
-            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-asan\\compile-cpp.stdout.log",
-            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-asan\\compile-cpp.stderr.log"
+            "wall_seconds": 9.87842720001936,
+            "user_cpu_seconds": 14.9375,
+            "kernel_cpu_seconds": 0.734375,
+            "cpu_seconds": 15.671875,
+            "peak_working_set_bytes": 62455808,
+            "peak_pagefile_bytes": 57856000,
+            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-asan\\compile-cpp.stdout.log",
+            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-asan\\compile-cpp.stderr.log"
           },
           {
             "command": [
@@ -792,55 +811,55 @@
               "/MT",
               "/fsanitize=address",
               "/Zi",
-              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-asan\\shock_source_test.obj",
-              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-asan\\q_math.obj",
-              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-asan\\q_shared.obj",
-              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-asan\\shock_source_backend.obj",
-              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-asan\\Chunk.obj",
-              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-asan\\EalMan.obj",
-              "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-asan\\test.exe",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-asan\\shock_source_test.obj",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-asan\\q_math.obj",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-asan\\q_shared.obj",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-asan\\shock_source_backend.obj",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-asan\\Chunk.obj",
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-asan\\EalMan.obj",
+              "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-asan\\test.exe",
               "/link",
               "user32.lib",
               "ole32.lib",
               "uuid.lib",
               "/DEBUG"
             ],
-            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-asan",
+            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-asan",
             "exit_code": 0,
             "timed_out": false,
             "timeout_seconds": 150,
             "owned_child_reaped": true,
-            "wall_seconds": 3.460604399908334,
-            "user_cpu_seconds": 0.0625,
-            "kernel_cpu_seconds": 0.140625,
-            "cpu_seconds": 0.203125,
-            "peak_working_set_bytes": 10608640,
-            "peak_pagefile_bytes": 3211264,
-            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-asan\\link.stdout.log",
-            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-asan\\link.stderr.log"
+            "wall_seconds": 3.27942409995012,
+            "user_cpu_seconds": 0.046875,
+            "kernel_cpu_seconds": 0.078125,
+            "cpu_seconds": 0.125,
+            "peak_working_set_bytes": 10661888,
+            "peak_pagefile_bytes": 3215360,
+            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-asan\\link.stdout.log",
+            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-asan\\link.stderr.log"
           },
           {
             "command": [
-              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-asan\\test.exe"
+              "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-asan\\test.exe"
             ],
-            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-asan",
+            "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-asan",
             "exit_code": 0,
             "timed_out": false,
             "timeout_seconds": 150,
             "owned_child_reaped": true,
-            "wall_seconds": 3.8613232999341562,
-            "user_cpu_seconds": 2.9375,
-            "kernel_cpu_seconds": 0.796875,
-            "cpu_seconds": 3.734375,
-            "peak_working_set_bytes": 375263232,
+            "wall_seconds": 3.358051299932413,
+            "user_cpu_seconds": 2.609375,
+            "kernel_cpu_seconds": 0.75,
+            "cpu_seconds": 3.359375,
+            "peak_working_set_bytes": 375050240,
             "peak_pagefile_bytes": 619892736,
-            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-asan\\run.stdout.log",
-            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-seventh-asan\\run.stderr.log"
+            "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-asan\\run.stdout.log",
+            "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-verified-asan\\run.stderr.log"
           }
         ],
-        "result": "PASS 34 loaded owner groups; actual cache eviction/load, numeric cap and PCM kernels\nPASS 26 actual CGAME/ENGINE native resource groups; actual parser/cache/VM metadata, authored VFS/PCM loader leaves\nPASS 20 current alias binding groups\nPASS 13 registered alias choice groups\nPASS 17 native operation selection groups; no playback ACK\nFINITE_VOICE groups=16 passed bytes=46816 backend=not_attached\nNATIVE_PIPELINE groups=20 passed; actual CNO/CL idle-frame/PCM/pause-rate/EOF/abort, authored GAME/VFS/timer/panning leaves\nNATIVE_LOOPS groups=16 passed; actual common CNO/loop refresh/clear phase/PCM, authored GAME/VFS/timer/panning leaves\nNATIVE_BASE groups=18 passed bytes=46816; actual common CNO/current owner/base PCM/fractional cursor/rate/pause/EOF/wrap/sealed output, no AL handoff\nNATIVE_HANDOFF groups=20 passed; actual freeze/cursor/status/current owner/physical release/base PCM/console/clock continuity, controlled healthy backend only\nNATIVE_MAP groups=16 passed; actual CNO/map-EAL/bootstrap/outer sound output/first event/loop/VM file abort, authored GAME/VFS/DMA leaves\nNATIVE_SPATIAL groups=9 passed; actual native3D scalar-envelope/source-gain consumption, original2D/base pan/wet/class controller/CRT distance remain separate\nNATIVE_WET groups=10 passed; actual native3D first/refresh/output EAL BSP/matrix/EAX readback, current listener/effects/reentry refusal; authored geometry, no Miles/final PCM parity\nNATIVE_POSITION groups=10 passed; actual original raw-axis source projection/AL relative position, world EAL independent, current listener/reentry/copy fences; no provider PCM parity\nNATIVE_2D_GAIN groups=6 passed; actual loaded2D raw source gain/pan-center Fresh/refresh/output, native3D/base/ducking/provider PCM separate\nNATIVE_CLASS groups=19 passed; actual typed CG neutral/shock transition, CL/ENGINE borrowed/current seals, x87 class clock and 2D/3D/base consumers; dynamic shock targets and full-game audio pending\nNATIVE_BODY groups=6 passed; body5 real spatial CNO/pool/projection/EAL/gain/range/loop/base, retained nonspatial fixtures use admitted local6; no profile expansion\nSHOCK_RESOURCE groups=12 passed; actual CG record acquisition/cache -> typed current CL -> owned FS/complete sound parse, reset/reentry/abort/borrowed/output seals; no dynamic nonunit authority\nSHOCK_SOURCE groups=13 passed; actual CG resource producer/CL/SV/VM metadata/class/PCM source leases; authored private GAME and outer platform leaves"
+        "result": "PASS 34 loaded owner groups; actual cache eviction/load, numeric cap and PCM kernels\nPASS 26 actual CGAME/ENGINE native resource groups; actual parser/cache/VM metadata, authored VFS/PCM loader leaves\nPASS 20 current alias binding groups\nPASS 13 registered alias choice groups\nPASS 17 native operation selection groups; no playback ACK\nFINITE_VOICE groups=16 passed bytes=46816 backend=not_attached\nNATIVE_PIPELINE groups=20 passed; actual CNO/CL idle-frame/PCM/pause-rate/EOF/abort, authored GAME/VFS/timer/panning leaves\nNATIVE_LOOPS groups=16 passed; actual common CNO/loop refresh/clear phase/PCM, authored GAME/VFS/timer/panning leaves\nNATIVE_BASE groups=18 passed bytes=46816; actual common CNO/current owner/base PCM/fractional cursor/rate/pause/EOF/wrap/sealed output, no AL handoff\nNATIVE_HANDOFF groups=20 passed; actual freeze/cursor/status/current owner/physical release/base PCM/console/clock continuity, controlled healthy backend only\nNATIVE_MAP groups=16 passed; actual CNO/map-EAL/bootstrap/outer sound output/first event/loop/VM file abort, authored GAME/VFS/DMA leaves\nNATIVE_SPATIAL groups=9 passed; actual native3D scalar-envelope/source-gain consumption, original2D/base pan/wet/class controller/CRT distance remain separate\nNATIVE_WET groups=10 passed; actual native3D first/refresh/output EAL BSP/matrix/EAX readback, current listener/effects/reentry refusal; authored geometry, no Miles/final PCM parity\nNATIVE_POSITION groups=10 passed; actual original raw-axis source projection/AL relative position, world EAL independent, current listener/reentry/copy fences; no provider PCM parity\nNATIVE_2D_GAIN groups=6 passed; actual loaded2D raw source gain/pan-center Fresh/refresh/output, native3D/base/ducking/provider PCM separate\nNATIVE_CLASS groups=19 passed; actual typed CG neutral/shock transition, CL/ENGINE borrowed/current seals, x87 class clock and 2D/3D/base consumers; dynamic shock targets and full-game audio pending\nNATIVE_BODY groups=6 passed; body5 real spatial CNO/pool/projection/EAL/gain/range/loop/base, retained nonspatial fixtures use admitted local6; no profile expansion\nSHOCK_RESOURCE groups=12 passed; actual CG record acquisition/cache -> typed current CL -> owned FS/complete sound parse, reset/reentry/abort/borrowed/output seals; no dynamic nonunit authority\nSHOCK_SOURCE groups=14 passed; actual CG resource producer/CL/SV/VM metadata/class/PCM source leases; authored private GAME and outer platform leaves"
       },
-      "exe_sha256": "9025c8b7092edde3a75c78d0c1e18eb82b6e73e4de500ee06b9aa2e4cabf0ef1"
+      "exe_sha256": "e34e659ec6fdb9207e2cec03592ee33ba0e94766fd626e13c3aef04fc68cfc70"
     },
     {
       "kind": "game",
@@ -1085,44 +1104,44 @@
           "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src",
           "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\game",
           "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0178\\abi_probe.c",
-          "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\abi\\test.exe",
-          "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\abi\\"
+          "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\abi-verified\\test.exe",
+          "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\abi-verified\\"
         ],
-        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\abi",
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\abi-verified",
         "exit_code": 0,
         "timed_out": false,
         "timeout_seconds": 100,
         "owned_child_reaped": true,
-        "wall_seconds": 1.4798913000850007,
-        "user_cpu_seconds": 0.78125,
+        "wall_seconds": 1.2434175999369472,
+        "user_cpu_seconds": 0.578125,
         "kernel_cpu_seconds": 0.375,
-        "cpu_seconds": 1.15625,
-        "peak_working_set_bytes": 27160576,
-        "peak_pagefile_bytes": 20426752,
-        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\abi\\compile.stdout.log",
-        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\abi\\compile.stderr.log"
+        "cpu_seconds": 0.953125,
+        "peak_working_set_bytes": 27095040,
+        "peak_pagefile_bytes": 19918848,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\abi-verified\\compile.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\abi-verified\\compile.stderr.log"
       },
       {
         "command": [
-          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\abi\\test.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\abi-verified\\test.exe",
           "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0176\\modules-verified\\windows-x86\\bin\\cgamex86.dll",
-          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\modules-final\\windows-x86\\bin\\cgamex86.dll",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\modules-verified\\windows-x86\\bin\\cgamex86.dll",
           "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0176\\modules-verified\\windows-x86\\bin\\qagamex86.dll",
-          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\modules-final\\windows-x86\\bin\\qagamex86.dll"
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\modules-verified\\windows-x86\\bin\\qagamex86.dll"
         ],
-        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\abi",
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\abi-verified",
         "exit_code": 0,
         "timed_out": false,
         "timeout_seconds": 100,
         "owned_child_reaped": true,
-        "wall_seconds": 0.11511129990685731,
-        "user_cpu_seconds": 0.015625,
-        "kernel_cpu_seconds": 0.03125,
+        "wall_seconds": 0.09632569993846118,
+        "user_cpu_seconds": 0.03125,
+        "kernel_cpu_seconds": 0.015625,
         "cpu_seconds": 0.046875,
-        "peak_working_set_bytes": 6115328,
-        "peak_pagefile_bytes": 89280512,
-        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\abi\\run.stdout.log",
-        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\abi\\run.stderr.log"
+        "peak_working_set_bytes": 6094848,
+        "peak_pagefile_bytes": 89284608,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\abi-verified\\run.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\abi-verified\\run.stderr.log"
       }
     ],
     "result": "PASS CG ABI 458813->458814 GAME 196685->196686 source=348 command=476; twelve CG sizes/old calls and wrong GAME source size refused; zero syscalls/no init\n"
@@ -1138,7 +1157,7 @@
     },
     {
       "path": "docs/optimization/native-game-runtime/evidence/iteration-0178/run_shock_source.py",
-      "sha256": "ace05a5261d64f418e55118f64bda631587e16d19be801d70db4b6bebf37dc9c"
+      "sha256": "00e3668ca1d36e8457e89081e451ae0d60127d5c33f4b622d124d40455f5713f"
     },
     {
       "path": "docs/optimization/native-game-runtime/evidence/iteration-0178/run_shock_source_original.py",
@@ -1158,10 +1177,10 @@
     },
     {
       "path": "docs/optimization/native-game-runtime/evidence/iteration-0178/shock_source_test.c",
-      "sha256": "55c1da70d060d77bb34664a8d83a9f1cd8675e4d458ab50d3f4f3a5e0a304dea"
+      "sha256": "286b8950d2da2a1f734783d3408e9f1737528d64c946a2aa1bf7c7cebba6762b"
     }
   ],
-  "contract_sha256": "89cff60a373886bf2afdad31a8c1ea5d5d71908d67cd851ac4b0a0a1ce4ee1b0",
+  "contract_sha256": "42166eb1ea34cddaa2ba88305736956ccbd337c8d397ab12c04ae9d070aad41d",
   "actual_game_runs": 0,
   "performance_claim": false,
   "limits": [
@@ -1170,5 +1189,151 @@
     "Original dynamic sound math matches in parser-qualified positive-fade domain; zero-fade original worker cases are outside this resource constructor domain. Original DLL/ASM/full ENGINE not fully ASan instrumented; no UBSan.",
     "Room/wet/loop side effects, master/ducking/provider PCM and full startup/restart/save integration remain separate. Existing save serialization blocker is not solved.",
     "No performance A/B or speed claim; wrapper CPU/wall/memory describe build/component processes, not the process tree or server tick."
-  ]
+  ],
+  "rejected_rewind_control": {
+    "candidate_src_tree": "c8d5edda5087830ea834bfb319e02cb66d1d40be",
+    "receipt": {
+      "status": "running",
+      "asan": false,
+      "source_sha256": "286b8950d2da2a1f734783d3408e9f1737528d64c946a2aa1bf7c7cebba6762b",
+      "backend_source_sha256": "b255a51b38561b3a16e6739cc0b90779bcde72eb13cfd7c5f8955771d92919ca",
+      "openal": {
+        "bytes": 4071950,
+        "sha256": "606cf8b4c22c7ae00813585279ac045115907bc66d1483eb26355907021ea4b0"
+      },
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/O2",
+            "/MT",
+            "/fp:precise",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\server",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\client",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\cgame",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\qcommon",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\game",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\tools\\tests",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-rewind-control-plain",
+            "/c",
+            "/TC",
+            "/std:c11",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0178\\shock_source_test.c",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\game\\q_math.c",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\game\\q_shared.c",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-rewind-control-plain\\"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-rewind-control-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 150,
+          "owned_child_reaped": true,
+          "wall_seconds": 4.436410599970259,
+          "user_cpu_seconds": 6.9375,
+          "kernel_cpu_seconds": 0.390625,
+          "cpu_seconds": 7.328125,
+          "peak_working_set_bytes": 52539392,
+          "peak_pagefile_bytes": 49745920,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-rewind-control-plain\\compile-c.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-rewind-control-plain\\compile-c.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/O2",
+            "/MT",
+            "/fp:precise",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\server",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\client",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\cgame",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\qcommon",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\game",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\tools\\tests",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-rewind-control-plain",
+            "/c",
+            "/TP",
+            "/EHsc",
+            "/std:c++17",
+            "/DEAXMANVERSION=3",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0178\\shock_source_backend.cpp",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\client\\al_eal\\Chunk.cpp",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\proposal\\src\\client\\al_eal\\EalMan.cpp",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-rewind-control-plain\\"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-rewind-control-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 150,
+          "owned_child_reaped": true,
+          "wall_seconds": 9.781589400023222,
+          "user_cpu_seconds": 14.125,
+          "kernel_cpu_seconds": 0.84375,
+          "cpu_seconds": 14.96875,
+          "peak_working_set_bytes": 65773568,
+          "peak_pagefile_bytes": 54276096,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-rewind-control-plain\\compile-cpp.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-rewind-control-plain\\compile-cpp.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/MT",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-rewind-control-plain\\shock_source_test.obj",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-rewind-control-plain\\q_math.obj",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-rewind-control-plain\\q_shared.obj",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-rewind-control-plain\\shock_source_backend.obj",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-rewind-control-plain\\Chunk.obj",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-rewind-control-plain\\EalMan.obj",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-rewind-control-plain\\test.exe",
+            "/link",
+            "user32.lib",
+            "ole32.lib",
+            "uuid.lib"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-rewind-control-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 150,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.4940538000082597,
+          "user_cpu_seconds": 0.046875,
+          "kernel_cpu_seconds": 0.078125,
+          "cpu_seconds": 0.125,
+          "peak_working_set_bytes": 10571776,
+          "peak_pagefile_bytes": 3186688,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-rewind-control-plain\\link.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-rewind-control-plain\\link.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-rewind-control-plain\\test.exe"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-rewind-control-plain",
+          "exit_code": 3221226505,
+          "timed_out": false,
+          "timeout_seconds": 150,
+          "owned_child_reaped": true,
+          "wall_seconds": 2.194562299991958,
+          "user_cpu_seconds": 1.34375,
+          "kernel_cpu_seconds": 0.5625,
+          "cpu_seconds": 1.90625,
+          "peak_working_set_bytes": 25391104,
+          "peak_pagefile_bytes": 16912384,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-rewind-control-plain\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0178\\shock-source-rewind-control-plain\\run.stderr.log"
+        }
+      ]
+    },
+    "failure": "Assertion failed: sxCGOwned&&sxCGSource.record[18]=='2', file C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0178\\shock_source_test.c, line 49\n",
+    "reason": "Current new selection was blocked as old during rewind; final blocks copied previously owned source only."
+  }
 }

@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0180/0178:** Functional architecture repair, no speed A/B.77760numeric comparisons/12CW exact;14pipeline+12GAME groups/config plain+ASan and retained components PASS. Build/process CPU/wall/peak-memory and exact hashes in [receipts](evidence/iteration-0178/validation-summary.json). New source proof adds actual GAME queries at command/operation/output boundaries; its full-game/scaling cost is unmeasured. No component-to-server-tick or software FPS claim.
+
 **E0180/0178:** Functional architecture repair, no speed A/B.77760numeric comparisons/12CW exact;13pipeline+12GAME groups/config plain+ASan and retained components PASS. Build/process CPU/wall/peak-memory and exact hashes in [receipts](evidence/iteration-0178/validation-summary.json). New source proof adds actual GAME queries at command/operation/output boundaries; its full-game/scaling cost is unmeasured. No component-to-server-tick or software FPS claim.
 
 **E0179/0177:** No performance candidate or A/B.12source-lifetime diagnostic groups/config plain+ASan PASS; compiler/run/wrapper CPU, wall and peak memory in [receipts](evidence/iteration-0177/validation-summary.json). They describe a tiny authored-leaf component, not a server tick or game improvement. Existing production/proposal/module hashes and numerical suites reused unchanged; no software FPS or whole-game claim.

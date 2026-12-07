@@ -98,5 +98,5 @@ r=dict(status='running',asan=a.asan,source_sha256=hashlib.sha256(source.read_byt
 try:
  for label,cmd in [('compile-c',[str(cc),*flags,'/c','/TC','/std:c11',*[str(p)for p in cs],'/Fo:'+str(d)+'\\']),('compile-cpp',[str(cc),*flags,'/c','/TP','/EHsc','/std:c++17','/DEAXMANVERSION=3',*[str(p)for p in cps],'/Fo:'+str(d)+'\\']),('link',[str(cc),'/nologo','/MT',*(['/fsanitize=address','/Zi']if a.asan else[]),*objects,'/Fe:'+str(d/'test.exe'),'/link','user32.lib','ole32.lib','uuid.lib',*(['/DEBUG']if a.asan else[])]),('run',[str(d/'test.exe')])]:
   step=w.measure(cmd,d,label,w.windows_api(),150);r['steps'].append(step);assert not step['exit_code']and not step['timed_out']and step['owned_child_reaped']
- r['result']=(d/'run.stdout.log').read_text().strip();assert 'SHOCK_SOURCE groups=13 passed'in r['result'];assert not(d/'run.stderr.log').read_bytes();r['status']='passed';print(r['result'])
+ r['result']=(d/'run.stdout.log').read_text().strip();assert 'SHOCK_SOURCE groups=14 passed'in r['result'];assert not(d/'run.stderr.log').read_bytes();r['status']='passed';print(r['result'])
 finally:(d/'receipt.json').write_text(json.dumps(r,indent=2)+'\n')

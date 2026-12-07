@@ -1,6 +1,6 @@
 diff --git a/src/cgame/cg_cod1_shock_sound.inc b/src/cgame/cg_cod1_shock_sound.inc
 new file mode 100644
-index 0000000..f42152f
+index 0000000..672aecf
 --- /dev/null
 +++ b/src/cgame/cg_cod1_shock_sound.inc
 @@ -0,0 +1,21 @@
@@ -13,7 +13,7 @@ index 0000000..f42152f
 + if(owned){SXCG_Request(&q,&old,C1SX_CLEAR);(void)trap_Cod1ShockCommand(&q);}
 +}
 +static void CG_Cod1ShockSoundFrame(void){c1sxSource_t source,after;c1sxRequest_t q;c1sxRecord_t record;const c1swResource_t*borrowed;c1swResource_t resource;uint64_t generation,cache;int elapsed;
-+ if(cg.time<sxCGPrevious){c1sxSource_t blocked;int valid=SXCG_Source(&blocked);generation=sxCGGeneration;CG_Cod1ShockSoundReset();if(generation<UINT64_MAX&&sxCGGeneration==generation+1&&!sxCGOwned){if(valid)sxCGBlocked=blocked;sxCGPrevious=cg.time;}return;}sxCGPrevious=cg.time;
++ if(cg.time<sxCGPrevious){c1sxSource_t blocked=sxCGSource;int valid=sxCGOwned;generation=sxCGGeneration;CG_Cod1ShockSoundReset();if(generation<UINT64_MAX&&sxCGGeneration==generation+1&&!sxCGOwned){if(valid)sxCGBlocked=blocked;sxCGPrevious=cg.time;}else return;}sxCGPrevious=cg.time;
 + if(sxCGGeneration==UINT64_MAX)return;
 + if(!SXCG_Source(&source)||!memcmp(&source,&sxCGBlocked,sizeof(source))){if(sxCGOwned)CG_Cod1ShockSoundReset();return;}
 + if(sxCGOwned&&memcmp(&source,&sxCGSource,sizeof(source)))CG_Cod1ShockSoundReset();
