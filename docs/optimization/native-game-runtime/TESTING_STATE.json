@@ -899,7 +899,8 @@
     "mechanism": "E0185 actual ScriptedInvoke prephase command and subsequent dedicated clock/notetrack at user3800+",
     "dependencies": [
       "New SHA086a70ab user log: E0138 still fails direct ScriptedMutate route",
-      "E0185 parent108 refusals/candidate139 perconfig, retained components and GAME accepted"
+      "E0185 parent108 refusals/candidate139 perconfig, retained components and GAME accepted",
+      "E0185 exact source/module/archive published; actual user3800+ pending, delivery is not game acceptance"
     ],
     "acceptance": [
       "Publish accepted source and exact module/archive hashes",
@@ -918,9 +919,15 @@
       "bytes": 4055552,
       "sha256": "5657a841b38f136adb6a5b8375779a007a007d0ecfd49e9191c0b6530e669844"
     },
-    "status": "COMPILED_COMPONENT_ACCEPTED_PENDING_DELIVERY_AND_USER_SCRIPTED_CALL",
+    "status": "PUBLISHED_VERIFIED_GAME_UPDATE_PENDING_USER_SCRIPTED_CALL",
     "commercial_assets_included": false,
-    "launch": "Replace bin/qagamex86.dll in existing full package; direct EXE under Proton; no PS/BAT"
+    "launch": "Replace bin/qagamex86.dll in existing full package; direct EXE under Proton; no PS/BAT",
+    "source_commit": "34f3d38d7a46fb948ba5db35820b27e065f53186",
+    "archive": "CODPORT-SP-E0185-34f3d38-GAME-update.zip",
+    "archive_sha256": "ed4cc14daca8e17171429972cb80d00377b8fe8cd82f90f9bddfbfae920021bd",
+    "archive_bytes": 1905690,
+    "expires_utc": "2026-12-08T22:25:07.664811+00:00",
+    "release_manifest": "evidence/iteration-0183/release-manifest.json"
   },
   "deferred_independent_map_acceptance": {
     "id": "NGR-0117B4T2B2B2B1C",
@@ -1004,6 +1011,6 @@
     "review_candidate_src_tree": "acf9f5f7323938a1783b96466e9c72b51958f823",
     "completed_part": "E0184 bounded original integrated software contract C2B4C2E4C4A DONE; real software source/bus/PCM implementation remains C4B.",
     "review_candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
-    "next_concrete_step": "C2B4C2E4C4B: implement the restored shared MSS-style software2D bus together with a real current source/send and PCM consumer. Reuse E0184 builtin DSP, raw setters/room ordering/tail, gamma5/3-pan.3/Q11 law and E0183 source/class/resource/clock/PCM leases. Resolve only the specific remaining raw/master/resampler/phase binding needed for actual connection; no unchanged setter/filter/getter/DSP probe series, EAX/gain substitution, queued command or per-actor decay state. Keep streams32..44/close and190/192/193loop separate until genuine owned producers/consumers exist. Preserve reset/delete/reuse/reentry/currentness and active server fix. Shared review patch only, HOLD/selectorOFF; active/user build unchanged."
+    "next_concrete_step": "C2B4C2E4C4B: implement the restored shared MSS-style software2D bus together with a real current source/send and PCM consumer. Reuse E0184 builtin DSP, raw setters/room ordering/tail, gamma5/3-pan.3/Q11 law and E0183 source/class/resource/clock/PCM leases. Resolve only the specific remaining raw/master/resampler/phase binding needed for actual connection; no unchanged setter/filter/getter/DSP probe series, EAX/gain substitution, queued command or per-actor decay state. Keep streams32..44/close and190/192/193loop separate until genuine owned producers/consumers exist. Preserve reset/delete/reuse/reentry/currentness and active server fix. Shared review patch only, HOLD/selectorOFF; preserve active server cd156ae241e7cce6eb1bc0c781e7142f09023179/accepted34f3d38 and user E0185; do not overwrite with stale candidate snapshots."
   }
 }
