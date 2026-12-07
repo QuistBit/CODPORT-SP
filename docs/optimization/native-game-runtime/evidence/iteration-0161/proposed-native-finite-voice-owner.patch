@@ -1,0 +1,112 @@
+diff --git a/src/client/cl_cgame.c b/src/client/cl_cgame.c
+index c6e7de2..e50fc56 100644
+--- a/src/client/cl_cgame.c
++++ b/src/client/cl_cgame.c
+@@ -449,0 +450 @@ void CL_ShutdownCGame( void ) {
++	S_Cod1NativeVoiceClear();
+diff --git a/src/client/cl_cod1_native_sound_operation.inc b/src/client/cl_cod1_native_sound_operation.inc
+index ed1bf45..82e1f48 100644
+--- a/src/client/cl_cod1_native_sound_operation.inc
++++ b/src/client/cl_cod1_native_sound_operation.inc
+@@ -0,0 +1 @@
++#include "snd_cod1_native_voice.h"
+@@ -9,0 +11 @@ static int CL_Cod1NativeSoundOperation(const c1noRequest_t*input){CNOLease l;SNA
++ (void)S_Cod1NativeVoiceInitialize(&l.q,&choice,CNO_Current,&l);
+diff --git a/src/client/snd_cod1_loaded_owner.inc b/src/client/snd_cod1_loaded_owner.inc
+index 23dabf4..71b42e5 100644
+--- a/src/client/snd_cod1_loaded_owner.inc
++++ b/src/client/snd_cod1_loaded_owner.inc
+@@ -81,0 +82 @@ void S_Cod1LoadedClear(int all) {
++    if(all)S_Cod1NativeVoiceClear();
+@@ -124,0 +126 @@ int S_Cod1LoadedUsesSfx(const sfx_t *sfx) {
++    if(S_Cod1NativeVoiceUses(sfx))return 1;
+diff --git a/src/client/snd_cod1_native_alias.inc b/src/client/snd_cod1_native_alias.inc
+index be84689..e0088e4 100644
+--- a/src/client/snd_cod1_native_alias.inc
++++ b/src/client/snd_cod1_native_alias.inc
+@@ -12 +12 @@ static int SNA_Current(void*u){SNALease*l=u;return l&&l->revision==snaRevision&&
+-void S_Cod1NativeAliasClear(void){int i;if(com_errorEntered){SNARow*p=snaPending;snaPending=NULL;snaPendingRevision=0;snaBusy=0;free(p);}if(snaRevision!=UINT64_MAX)++snaRevision;for(i=0;i<256;i++){SNARow*r=snaRows[i];snaRows[i]=NULL;free(r);}}
++void S_Cod1NativeAliasClear(void){int i;S_Cod1NativeVoiceClear();if(com_errorEntered){SNARow*p=snaPending;snaPending=NULL;snaPendingRevision=0;snaBusy=0;free(p);}if(snaRevision!=UINT64_MAX)++snaRevision;for(i=0;i<256;i++){SNARow*r=snaRows[i];snaRows[i]=NULL;free(r);}}
+diff --git a/src/client/snd_cod1_native_clock.inc b/src/client/snd_cod1_native_clock.inc
+index 79a5e0f..28f1f55 100644
+--- a/src/client/snd_cod1_native_clock.inc
++++ b/src/client/snd_cod1_native_clock.inc
+@@ -10 +10 @@ static int SNC_Advance(void){if(sncSerial>=UINT64_MAX-1){sncSerial=UINT64_MAX;SN
+-void S_Cod1NativeClockRetire(void){if(sncSerial!=UINT64_MAX)++sncSerial;SNC_Clear();}
++void S_Cod1NativeClockRetire(void){S_Cod1NativeVoiceClear();if(sncSerial!=UINT64_MAX)++sncSerial;SNC_Clear();}
+diff --git a/src/client/snd_cod1_native_voice.h b/src/client/snd_cod1_native_voice.h
+new file mode 100644
+index 0000000..1deeeb7
+--- /dev/null
++++ b/src/client/snd_cod1_native_voice.h
+@@ -0,0 +1,11 @@
++#ifndef SND_COD1_NATIVE_VOICE_H
++#define SND_COD1_NATIVE_VOICE_H
++#include "../game/bg_cod1_native_sound_operation.h"
++#include "snd_cod1_native_alias.h"
++/* ENGINE-owned finite voice state/pins only. Initialization is not audible
++ * playback, no CG token or retained callback/context is created. */
++int S_Cod1NativeVoiceInitialize(const c1noRequest_t*,const SNAChoice*,int(*current)(void*),void*);
++void S_Cod1NativeVoiceClear(void);
++void S_Cod1NativeVoiceRetire(const c1neReceipt_t*);
++int S_Cod1NativeVoiceUses(const void*);
++#endif
+diff --git a/src/client/snd_cod1_native_voice.inc b/src/client/snd_cod1_native_voice.inc
+new file mode 100644
+index 0000000..27d2db5
+--- /dev/null
++++ b/src/client/snd_cod1_native_voice.inc
+@@ -0,0 +1,33 @@
++/* Independent native voice owner. No SLDScene/SCV authority is borrowed.
++ * This stage initializes finite records and real PCM pins at the CNO caller;
++ * backend output, frame transitions/EOF and loop refresh remain OFF/pending. */
++typedef struct {int active,handle,length,rate;uint64_t serial;c1neReceipt_t owner;SNAFresh fresh;sfx_t*sfx;sndBuffer*data;vec3_t origin;} SNVRow;
++static SNVRow snvRows[77],snvPending;
++static uint64_t snvRevision=1,snvSerial;
++static int snvBusy;
++static int SNV_Owner(const c1neReceipt_t*a,const c1neReceipt_t*b){return a->module_revision==b->module_revision&&a->epoch==b->epoch&&a->serial==b->serial&&a->entity==b->entity&&a->generation==b->generation;}
++static void SNV_Bump(void){if(snvRevision!=UINT64_MAX)++snvRevision;}
++void S_Cod1NativeVoiceClear(void){void*lock=crit;if(lock)Sys_EnterCriticalSection(lock);SNV_Bump();memset(snvRows,0,sizeof(snvRows));if(com_errorEntered){memset(&snvPending,0,sizeof(snvPending));snvBusy=0;}if(lock)Sys_LeaveCriticalSection(lock);}
++void S_Cod1NativeVoiceRetire(const c1neReceipt_t*owner){c1neReceipt_t key;int i,changed=0;void*lock=crit;if(!owner)return;key=*owner;if(lock)Sys_EnterCriticalSection(lock);for(i=0;i<77;i++)if(snvRows[i].active&&SNV_Owner(&snvRows[i].owner,&key)){memset(snvRows+i,0,sizeof(snvRows[i]));changed=1;}if(changed||snvPending.active&&SNV_Owner(&snvPending.owner,&key))SNV_Bump();if(lock)Sys_LeaveCriticalSection(lock);}
++int S_Cod1NativeVoiceUses(const void*sfx){int i;if(snvPending.active&&(!sfx||snvPending.sfx==sfx))return 1;for(i=0;i<77;i++)if(snvRows[i].active&&(!sfx||snvRows[i].sfx==sfx))return 1;return 0;}
++static int SNV_Resource(const SNVRow*r){C1PCMSource source;return r->handle>0&&r->handle<snd.s_numSfx&&r->handle<MAX_SFX&&r->sfx==s_knownSfx+r->handle&&r->data&&r->sfx->soundData==r->data&&r->sfx->soundLength==r->length&&r->length>0&&r->rate==dma.speed&&S_Cod1LoadedSource(r->handle,r->fresh.resource,&source)&&!memcmp(&source,&r->fresh.source,sizeof(source));}
++/* Retained native 32x3D/32x2D rank; streams32..44 are never borrowed.
++ * Scheduling stamp ranks victims only, never pretends to be backend EOF. */
++static int SNV_Choose(const SNVRow*r){int begin=C1SC_Spatial(r->fresh.native_channel)?0:45,i,best=-1;for(i=begin;i<begin+32;i++)if(!snvRows[i].active)return i;for(i=begin;i<begin+32;i++){const SNVRow*a=snvRows+i,*b;if(a->fresh.native_channel>r->fresh.native_channel)continue;if(best<0){best=i;continue;}b=snvRows+best;if(a->owner.entity!=b->owner.entity){if(a->owner.entity==r->owner.entity){best=i;continue;}if(b->owner.entity==r->owner.entity)continue;}if(a->fresh.native_channel!=b->fresh.native_channel){if(a->fresh.native_channel<b->fresh.native_channel)best=i;continue;}if((a->fresh.end_stamp-b->fresh.end_stamp)&0x80000000u)best=i;}return best;}
++typedef struct {c1noRequest_t q;SNAChoice choice;const c1noRequest_t*borrowed;const SNAChoice*borrowed_choice;int(*current)(void*);void*context,*lock;uint64_t revision;int rate;} SNVLease;
++static int SNV_Current(void*context){SNVLease*l=context;return l&&snvBusy&&snvRevision==l->revision&&snvRevision!=UINT64_MAX&&crit==l->lock&&snd.s_soundStarted&&!snd.s_soundMute&&dma.speed==l->rate&&!memcmp(l->borrowed,&l->q,sizeof(l->q))&&!memcmp(l->borrowed_choice,&l->choice,sizeof(l->choice))&&l->current(l->context)==1&&snvBusy&&snvRevision==l->revision&&crit==l->lock&&snd.s_soundStarted&&!snd.s_soundMute&&dma.speed==l->rate&&!memcmp(l->borrowed,&l->q,sizeof(l->q))&&!memcmp(l->borrowed_choice,&l->choice,sizeof(l->choice))&&S_Cod1NativeAliasChoiceCurrent(&l->choice);}
++int S_Cod1NativeVoiceInitialize(const c1noRequest_t*input,const SNAChoice*choice,int(*current)(void*),void*context){SNVLease l;SNVRow next;SNARow*alias;void*lock;int slot,ok=0;
++ if(!input||!choice||!current||!crit||!snd.s_soundStarted||snvBusy||snvRevision==UINT64_MAX||snvSerial==UINT64_MAX)return 0;
++ memset(&l,0,sizeof(l));l.q=*input;l.choice=*choice;l.borrowed=input;l.borrowed_choice=choice;l.current=current;l.context=context;l.lock=crit;l.revision=snvRevision;l.rate=dma.speed;
++ if(!C1NO_Valid(&l.q)||l.q.operation!=C1NO_EVENT||memcmp(&l.q.binding.resource,&l.choice.binding.scope.request,sizeof(c1nrRequest_t)))return 0;
++ lock=l.lock;Sys_EnterCriticalSection(lock);if(snvBusy||snvRevision!=l.revision||crit!=lock)goto unlocked;snvBusy=1;
++ if(!SNV_Current(&l))goto done;alias=snaRows[l.q.binding.resource.index];if(!alias||alias->loop||l.choice.variant>=alias->plan.count)goto done;
++ memset(&next,0,sizeof(next));next.owner=l.q.binding.entity.source_owner;next.handle=alias->handles[l.choice.variant];next.fresh.scope=l.choice.binding.scope;next.fresh.variant=l.choice.variant;next.fresh.resource=alias->resources[l.choice.variant];next.fresh.source=alias->sources[l.choice.variant];next.sfx=s_knownSfx+next.handle;next.data=next.sfx->soundData;next.length=next.sfx->soundLength;next.rate=dma.speed;memcpy(next.origin,l.q.origin,sizeof(next.origin));
++ if(!SNV_Resource(&next))goto done;next.active=1;snvPending=next;
++ /* The pending real PCM pin survives retirement callbacks until this stack
++  * returns. Fresh consumes exactly two draws BEFORE capacity/rank refusal. */
++ if(!S_Cod1NativeAliasFresh(&l.choice.binding.scope,l.choice.variant,0,0,&next.fresh,SNV_Current,&l)||!SNV_Current(&l)||!SNV_Resource(&next)||!S_Cod1NativeAliasFreshCurrent(&next.fresh))goto done;
++ slot=SNV_Choose(&next);if(slot<0)goto done;next.serial=++snvSerial;snvRows[slot]=next;ok=1;
++done:memset(&snvPending,0,sizeof(snvPending));snvBusy=0;
++unlocked:Sys_LeaveCriticalSection(lock);return ok;
++}
+diff --git a/src/client/snd_dma.c b/src/client/snd_dma.c
+index ff5722e..95f8acf 100644
+--- a/src/client/snd_dma.c
++++ b/src/client/snd_dma.c
+@@ -44,0 +45 @@ If you have questions concerning this license or the applicable additional terms
++#include "snd_cod1_native_voice.h"
+@@ -1942,0 +1944 @@ S_StartBackgroundTrack
++#include "snd_cod1_native_voice.inc"
+diff --git a/src/server/sv_cod1_native_sound_entity.inc b/src/server/sv_cod1_native_sound_entity.inc
+index 3272a00..b53974b 100644
+--- a/src/server/sv_cod1_native_sound_entity.inc
++++ b/src/server/sv_cod1_native_sound_entity.inc
+@@ -0,0 +1 @@
++#include "../client/snd_cod1_native_voice.h"
+@@ -14 +15 @@ static int C1NE_Advance(void){if(c1neJournal>=UINT64_MAX-1)return 0;++c1neJourna
+-static void C1NE_Clear(void){if(!C1NE_Advance())c1neJournal=UINT64_MAX;if(com_errorEntered)c1neReading=0;memset(c1neRows,0,sizeof(c1neRows));memset(c1neFloor,0,sizeof(c1neFloor));}
++static void C1NE_Clear(void){if(!C1NE_Advance())c1neJournal=UINT64_MAX;if(com_errorEntered)c1neReading=0;memset(c1neRows,0,sizeof(c1neRows));memset(c1neFloor,0,sizeof(c1neFloor));S_Cod1NativeVoiceClear();}
+@@ -28 +29 @@ static int SV_Cod1NativeSoundEntity(const c1neRequest_t*input){
+-  if(!C1NS_Current(&l)||!C1NE_Advance())return 0;memset(row,0,sizeof(*row));return C1NE_OK;
++  if(!C1NS_Current(&l)||!C1NE_Advance())return 0;{c1neReceipt_t retired=row->owner;memset(row,0,sizeof(*row));S_Cod1NativeVoiceRetire(&retired);}return C1NE_OK;
