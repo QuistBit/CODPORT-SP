@@ -1,5 +1,7 @@
 # Module ABI status
 
+**0173/E0175:** review-only paired CGABI458812(old458811), additional eighth sizeof(c1nvRequest_t)=108/targets offset68, port syscall1038; original213not reused. Existing seven sizes1544/40/84/1184/1256/1472/1504/GAME196685/private24Bposition unchanged. Actual new/old cgamex86.dll vmMain/dllEntry probe using ENGINE headers validates both versions, rejects wrong eight sizes/old7size call in newCG, zero syscalls/noCG_INIT. ENGINE2TUs/CG33TUs/noC4013/real dependencies PASS. Integrate pair only after broader review/lifecycle/game acceptance. [Evidence](evidence/iteration-0173/README.md).
+
 **0172/E0174:** research only. Original CG syscall213takes ten-float target pointer/signed durationms; this is original ABI evidence, not an installed port opcode. Port public CGABI458811/GAME196685/request1504/seven sizes/private24Bposition unchanged; no production/header change, builds/ABI proofs reused by hash. [Contract/limits](evidence/iteration-0172/README.md). Paired typed class interface remains next review work.
 
 **0171/E0173:** private C gain helper/consumer only; no public DLL/CG/GAME/wire/VM ABI or private24Bposition signature change. ENGINE1TU/62deps/two raw inputs/noC4013 PASS; other three modules/103deps/exact hashes/ABI proof reused. [Review patch/limits](evidence/iteration-0171/README.md). Persistent native row/table unchanged.

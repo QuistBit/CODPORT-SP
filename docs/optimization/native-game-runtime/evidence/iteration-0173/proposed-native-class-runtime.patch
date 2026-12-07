@@ -1,0 +1,256 @@
+diff --git a/src/cgame/cg_cod1_native_sound_class.inc b/src/cgame/cg_cod1_native_sound_class.inc
+new file mode 100644
+index 0000000..66d32fd
+--- /dev/null
++++ b/src/cgame/cg_cod1_native_sound_class.inc
+@@ -0,0 +1,7 @@
++/* Original neutral ten-class submission. Dynamic .shock targets remain a
++ * separate reconstruction; no fake payload/effect fields are synthesized. */
++static int CG_Cod1NativeClassNeutral(void){c1nvRequest_t q;const char*marker;unsigned i;
++ if(!CG_Cod1NativeSoundBank())return 0;memset(&q,0,sizeof(q));marker=CG_ConfigString(CS_SOUNDS);if(strlen(marker)!=48)return 0;
++ q.version=C1NV_VERSION;q.bytes=sizeof(q);memcpy(q.marker,marker,49);for(i=0;i<10;i++)q.targets[i]=1;
++ return C1NV_Valid(&q)&&trap_Cod1NativeSoundClass(&q)&&!strcmp(CG_ConfigString(CS_SOUNDS),q.marker);
++}
+diff --git a/src/cgame/cg_local.h b/src/cgame/cg_local.h
+index e487197..27441c0 100644
+--- a/src/cgame/cg_local.h
++++ b/src/cgame/cg_local.h
+@@ -2711,0 +2712,2 @@ int CG_Cod1NativeSnapshotContext(const centity_t*,c1nfQuery_t*,c1nfSource_t*);
++#include "../game/bg_cod1_native_sound_class.h"
++int trap_Cod1NativeSoundClass(const c1nvRequest_t*);
+diff --git a/src/cgame/cg_main.c b/src/cgame/cg_main.c
+index 5ff4b72..e39a4b8 100644
+--- a/src/cgame/cg_main.c
++++ b/src/cgame/cg_main.c
+@@ -89 +89 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
+-		return arg0 == sizeof(playerState_t) && arg1 == sizeof(usercmd_t) && arg2 == sizeof(c1nfQuery_t) && arg3 == sizeof(c1nfSource_t) && arg4 == sizeof(c1ncRequest_t) && arg5 == sizeof(c1nbRequest_t) && arg6 == sizeof(c1noRequest_t) ? C1NR_CGAME_ABI : -1;
++		return arg0 == sizeof(playerState_t) && arg1 == sizeof(usercmd_t) && arg2 == sizeof(c1nfQuery_t) && arg3 == sizeof(c1nfSource_t) && arg4 == sizeof(c1ncRequest_t) && arg5 == sizeof(c1nbRequest_t) && arg6 == sizeof(c1noRequest_t) && arg7 == sizeof(c1nvRequest_t) ? C1NV_CGAME_ABI : -1;
+diff --git a/src/cgame/cg_syscalls.c b/src/cgame/cg_syscalls.c
+index fd3e275..caeb3d8 100644
+--- a/src/cgame/cg_syscalls.c
++++ b/src/cgame/cg_syscalls.c
+@@ -639,0 +640,2 @@ int trap_Cod1NativeSoundOperation(const c1noRequest_t*q){return syscall(C1NO_SYS
++
++int trap_Cod1NativeSoundClass(const c1nvRequest_t*q){return syscall(C1NV_SYSCALL,q);}
+diff --git a/src/cgame/cg_view.c b/src/cgame/cg_view.c
+index fd63fd8..5ff86a7 100644
+--- a/src/cgame/cg_view.c
++++ b/src/cgame/cg_view.c
+@@ -1824,0 +1825,2 @@ static void CG_DrawActiveFrameUntracedR241( int serverTime, stereoFrame_t stereo
++
++#include "cg_cod1_native_sound_class.inc"
+@@ -1828 +1830 @@ static void CG_Cod1PlayerShock(void){
+-    unsigned slot,generation;int n=0;
++    unsigned slot,generation;int n=0,wasActive=active;
+@@ -1843,0 +1846 @@ static void CG_Cod1PlayerShock(void){
++    if(wasActive&&!active)(void)CG_Cod1NativeClassNeutral();
+diff --git a/src/client/cl_cgame.c b/src/client/cl_cgame.c
+index 730758d..e36d628 100644
+--- a/src/client/cl_cgame.c
++++ b/src/client/cl_cgame.c
+@@ -41,0 +42 @@ If you have questions concerning this license or the applicable additional terms
++#include "cl_cod1_native_sound_class.inc"
+@@ -630,0 +632,2 @@ int CL_CgameSystemCalls( int *args ) {
++	case C1NV_SYSCALL:
++        return CL_Cod1NativeSoundClass(VMA(1));
+@@ -1117 +1120 @@ void CL_InitCGame( void ) {
+-	if (VM_Call(cgvm, CG_COD1_STATE_ABI, sizeof(playerState_t), sizeof(usercmd_t), sizeof(c1nfQuery_t), sizeof(c1nfSource_t), sizeof(c1ncRequest_t), sizeof(c1nbRequest_t), sizeof(c1noRequest_t)) != C1NR_CGAME_ABI) {
++	if (VM_Call(cgvm, CG_COD1_STATE_ABI, sizeof(playerState_t), sizeof(usercmd_t), sizeof(c1nfQuery_t), sizeof(c1nfSource_t), sizeof(c1ncRequest_t), sizeof(c1nbRequest_t), sizeof(c1noRequest_t), sizeof(c1nvRequest_t)) != C1NV_CGAME_ABI) {
+diff --git a/src/client/cl_cod1_native_sound_class.inc b/src/client/cl_cod1_native_sound_class.inc
+new file mode 100644
+index 0000000..710c701
+--- /dev/null
++++ b/src/client/cl_cod1_native_sound_class.inc
+@@ -0,0 +1,10 @@
++#include "snd_cod1_native_class.h"
++typedef struct {c1nvRequest_t q;const c1nvRequest_t*borrowed;CNRLease caller;} CNVLease;
++static int CNV_Current(void*context){CNVLease*l=context;return l&&!memcmp(l->borrowed,&l->q,sizeof(l->q))&&CNR_Current(&l->caller)&&!memcmp(l->borrowed,&l->q,sizeof(l->q));}
++static int CL_Cod1NativeSoundClass(const c1nvRequest_t*input){CNVLease l;const char*marker;uint64_t epoch;uint32_t server;
++ if(!input||!cgvm||!cgvm->dllHandle||!cgvm->entryPoint||com_errorEntered||(cls.state!=CA_PRIMED&&cls.state!=CA_ACTIVE))return 0;
++ memset(&l,0,sizeof(l));l.q=*input;l.borrowed=input;if(!C1NV_Valid(&l.q)||!VM_Cod1InvocationRead(cgvm,&l.caller.call)||l.caller.call.command!=CG_DRAW_ACTIVE_FRAME)return 0;
++ l.caller.state=cl.gameState;l.caller.server=cl.serverId;l.caller.client_state=cls.state;marker=CNR_String(&l.caller.state,CS_SOUNDS);
++ if(!marker||strlen(marker)!=48||strcmp(marker,l.q.marker)||!C1NR_Marker(marker,&epoch,&server)||server!=(uint32_t)l.caller.server||!CNV_Current(&l))return 0;
++ return S_Cod1NativeClassSet(&l.q,CNV_Current,&l)&&CNV_Current(&l);
++}
+diff --git a/src/client/snd_cod1_native_class.h b/src/client/snd_cod1_native_class.h
+new file mode 100644
+index 0000000..5104cef
+--- /dev/null
++++ b/src/client/snd_cod1_native_class.h
+@@ -0,0 +1,6 @@
++#ifndef SND_COD1_NATIVE_CLASS_H
++#define SND_COD1_NATIVE_CLASS_H
++#include "snd_cod1_native_clock.h"
++#include "../game/bg_cod1_native_sound_class.h"
++int S_Cod1NativeClassSet(const c1nvRequest_t*,int(*current)(void*),void*);
++#endif
+diff --git a/src/client/snd_cod1_native_class.inc b/src/client/snd_cod1_native_class.inc
+new file mode 100644
+index 0000000..3fb16fe
+--- /dev/null
++++ b/src/client/snd_cod1_native_class.inc
+@@ -0,0 +1,25 @@
++#include "snd_cod1_native_class.h"
++#include "snd_cod1_native_class_math.h"
++#include <float.h>
++static float snmClasses[30];static uint64_t snmInstance,snmRevision=1;
++static int SNM_Valid(const float*r){int i;for(i=0;i<30;i++)if(!(r[i]==r[i])||r[i]<-FLT_MAX||r[i]>FLT_MAX||(i%3!=2&&r[i]<0))return 0;return 1;}
++static void SNM_Retire(void){if(snmRevision!=UINT64_MAX)++snmRevision;snmInstance=0;}
++static int SNM_Begin(uint64_t instance){SNM_Retire();if(!instance||snmRevision==UINT64_MAX)return 0;C1CM_Init(snmClasses);snmInstance=instance;return 1;}
++static int SNM_Frame(const SNCReceipt*clock){float next[30];int delta;
++ if(!clock||!snmInstance||snmInstance!=clock->audio_instance||snmRevision==UINT64_MAX)return 0;
++ memcpy(next,snmClasses,sizeof(next));memcpy(&delta,&clock->delta,4);if(!C1CM_Step(next,delta)){SNM_Retire();return 0;}
++ if(!SNM_Valid(next)){SNM_Retire();return 0;}
++ if(memcmp(next,snmClasses,sizeof(next))){if(++snmRevision==UINT64_MAX){SNM_Retire();return 0;}memcpy(snmClasses,next,sizeof(next));}return 1;
++}
++/* Commits validate the entire private vector once. Voice callers already
++ * seal the current clock/revision; no repeated vector copy/scan is needed. */
++static int SNM_Gain(unsigned channel,uint64_t instance,float*out){if(!out||channel>=10||!snmInstance||instance!=snmInstance||snmRevision==UINT64_MAX)return 0;*out=snmClasses[channel*3];return 1;}
++int S_Cod1NativeClassSet(const c1nvRequest_t*input,int(*current)(void*),void*context){c1nvRequest_t q;SNCReceipt clock;float next[30];void*lock;uint64_t revision;int ok=0;
++ if(!input||!current||!crit||!snd.s_soundStarted)return 0;q=*input;if(!C1NV_Valid(&q))return 0;
++ lock=crit;Sys_EnterCriticalSection(lock);revision=snmRevision;
++ if(!snmInstance||revision==UINT64_MAX||!S_Cod1NativeClockRead(&clock)||clock.audio_instance!=snmInstance||!current(context)||revision!=snmRevision||crit!=lock||!snd.s_soundStarted||memcmp(input,&q,sizeof(q))||!S_Cod1NativeClockCurrent(&clock))goto done;
++ memcpy(next,snmClasses,sizeof(next));if(!C1CM_Set(next,q.targets,q.duration))goto done;
++ if(!SNM_Valid(next)||!current(context)||revision!=snmRevision||crit!=lock||!snd.s_soundStarted||memcmp(input,&q,sizeof(q))||!S_Cod1NativeClockCurrent(&clock))goto done;
++ if(memcmp(next,snmClasses,sizeof(next))){if(++snmRevision==UINT64_MAX){SNM_Retire();goto done;}memcpy(snmClasses,next,sizeof(next));}ok=1;
++done:Sys_LeaveCriticalSection(lock);return ok;
++}
+diff --git a/src/client/snd_cod1_native_class_math.h b/src/client/snd_cod1_native_class_math.h
+new file mode 100644
+index 0000000..28935d2
+--- /dev/null
++++ b/src/client/snd_cod1_native_class_math.h
+@@ -0,0 +1,42 @@
++#ifndef SND_COD1_NATIVE_CLASS_MATH_H
++#define SND_COD1_NATIVE_CLASS_MATH_H
++/* Original scalar class state: current,target,per-ms slope. Callers own
++ * input-domain validation and atomic publication; this is pure x87 math. */
++static void C1CM_Init(float*r){int i;for(i=0;i<10;i++){r[i*3]=r[i*3+1]=1;r[i*3+2]=0;}}
++static int C1CM_Set(float*r,const float*targets,int duration){
++#if defined(_MSC_VER) && defined(_M_IX86)
++ int i;for(i=0;i<10;i++){float current=r[i*3],target=targets[i],speed;
++ __asm{fld target}__asm{fsub current}__asm{fst speed}
++ if(duration){__asm{fild duration}__asm{fdivr st,st(1)}__asm{fstp speed}}
++ __asm{fstp st(0)}r[i*3+1]=target;r[i*3+2]=speed;
++ }return 1;
++#else
++ (void)r;(void)targets;(void)duration;return 0;
++#endif
++}
++static int C1CM_Step(float*r,int delta){
++#if defined(_MSC_VER) && defined(_M_IX86)
++ int i;float zero=0;for(i=0;i<10;i++){float current=r[i*3],target=r[i*3+1],speed=r[i*3+2],rounded;unsigned short sign,comparison;unsigned a,b;
++ __asm{
++  fild delta
++  fld speed
++  fmul st,st(1)
++  fadd current
++  fst rounded
++  fld speed
++  fcomp zero
++  fnstsw ax
++  mov sign,ax
++  fcomp target
++  fnstsw ax
++  mov comparison,ax
++  fstp st(0)
++ }
++ a=(sign>>8)&5;b=(comparison>>8)&5;r[i*3]=rounded;
++ if((a==0||a==5)?!((comparison>>8)&0x41):(b==1||b==4)){r[i*3]=target;r[i*3+2]=0;}
++ }return 1;
++#else
++ (void)r;(void)delta;return 0;
++#endif
++}
++#endif
+diff --git a/src/client/snd_cod1_native_clock.inc b/src/client/snd_cod1_native_clock.inc
+index 28f1f55..6285d6b 100644
+--- a/src/client/snd_cod1_native_clock.inc
++++ b/src/client/snd_cod1_native_clock.inc
+@@ -10 +10 @@ static int SNC_Advance(void){if(sncSerial>=UINT64_MAX-1){sncSerial=UINT64_MAX;SN
+-void S_Cod1NativeClockRetire(void){S_Cod1NativeVoiceClear();if(sncSerial!=UINT64_MAX)++sncSerial;SNC_Clear();}
++void S_Cod1NativeClockRetire(void){SNM_Retire();S_Cod1NativeVoiceClear();if(sncSerial!=UINT64_MAX)++sncSerial;SNC_Clear();}
+@@ -29 +29 @@ int S_Cod1NativeClockBegin(void){
+- next.audio_instance=next.serial=sncSerial;sncClock=next;sncLock=lock;committed=sncSerial;ok=1;goto done;
++ next.audio_instance=next.serial=sncSerial;if(!SNM_Begin(next.audio_instance)){S_Cod1NativeClockRetire();goto done;}sncClock=next;sncLock=lock;committed=sncSerial;ok=1;goto done;
+@@ -54,0 +55 @@ int S_Cod1NativeClockFrame(void){
++ if(!SNM_Frame(&next))goto failed;
+diff --git a/src/client/snd_cod1_native_voice.inc b/src/client/snd_cod1_native_voice.inc
+index e1e62fb..59ec03b 100644
+--- a/src/client/snd_cod1_native_voice.inc
++++ b/src/client/snd_cod1_native_voice.inc
+@@ -46 +46 @@ static int SNV_Position(const SNVRow*r,ALabNativePosition*p){memcpy(p->world,r->
+- * input and current unit class mix remain port-owned boundaries; original
++ * input remains port-owned; class mix is owned sound state. Original
+@@ -48,3 +48,3 @@ static int SNV_Position(const SNVRow*r,ALabNativePosition*p){memcpy(p->world,r->
+-static int SNV_Gain(const SNVRow*r,int startup,float*out){const Cod1SSVariant*v;int left,right,master,relative=!C1SC_Spatial(r->fresh.native_channel);float gain;
+- if(!SNV_Bound(r)||!s_volume||!s_mute)return 0;v=&snaRows[r->fresh.scope.request.index]->plan.variants[r->fresh.variant];
+- if(relative){if(!C1N2_Source(r->fresh.gain,1,s_mute->integer?0:s_volume->value*snd.volCurrent,startup,&gain))return 0;}
++static int SNV_Gain(const SNVRow*r,int startup,float*out){const Cod1SSVariant*v;int left,right,master,relative=!C1SC_Spatial(r->fresh.native_channel);float gain,mix;
++ if(!SNV_Bound(r)||!s_volume||!s_mute||!SNM_Gain(r->fresh.native_channel,r->fresh.clock.audio_instance,&mix))return 0;v=&snaRows[r->fresh.scope.request.index]->plan.variants[r->fresh.variant];
++ if(relative){if(!C1N2_Source(r->fresh.gain,mix,s_mute->integer?0:s_volume->value*snd.volCurrent,startup,&gain))return 0;}
+@@ -55 +55 @@ static int SNV_Gain(const SNVRow*r,int startup,float*out){const Cod1SSVariant*v;
+-  gain=(float)(left+right)/256*.70710678f;gain*=s_mute->integer?0:s_volume->value*snd.volCurrent;
++  gain=(float)(left+right)/256*.70710678f;gain*=mix;gain*=s_mute->integer?0:s_volume->value*snd.volCurrent;
+@@ -58,3 +58,2 @@ static int SNV_Gain(const SNVRow*r,int startup,float*out){const Cod1SSVariant*v;
+-  /* Current native profiles retain unit class gain. Do not invent a class
+-   * controller from RTCW channels or numeric master/slave aliases. */
+-  if(!C1NP_Source(VectorLength(delta),v->dist_min,v->dist_max,1,r->fresh.gain,s_mute->integer?0:s_volume->value*snd.volCurrent,&envelope,&gain))return 0;
++  /* Native ten-class state, separate from RTCW channels/master-slave. */
++  if(!C1NP_Source(VectorLength(delta),v->dist_min,v->dist_max,mix,r->fresh.gain,s_mute->integer?0:s_volume->value*snd.volCurrent,&envelope,&gain))return 0;
+@@ -67,2 +66,2 @@ static int SNV_Choose(const SNVRow*r){int begin=C1SC_Spatial(r->fresh.native_cha
+-typedef struct {c1noRequest_t q;SNAChoice choice;const c1noRequest_t*borrowed;const SNAChoice*borrowed_choice;int(*current)(void*);void*context,*lock;uint64_t revision;int rate,effects;vec3_t listener,axis[3];} SNVLease;
+-static int SNV_Current(void*context){SNVLease*l=context;return l&&Cvar_VariableIntegerValue("s_alEffects")==l->effects&&!memcmp(listener_origin,l->listener,sizeof(l->listener))&&!memcmp(listener_axis,l->axis,sizeof(l->axis))&&snvBusy&&snvRevision==l->revision&&snvRevision!=UINT64_MAX&&crit==l->lock&&snd.s_soundStarted&&!snd.s_soundMute&&dma.speed==l->rate&&!memcmp(l->borrowed,&l->q,sizeof(l->q))&&!memcmp(l->borrowed_choice,&l->choice,sizeof(l->choice))&&l->current(l->context)==1&&snvBusy&&snvRevision==l->revision&&crit==l->lock&&snd.s_soundStarted&&!snd.s_soundMute&&dma.speed==l->rate&&!memcmp(l->borrowed,&l->q,sizeof(l->q))&&!memcmp(l->borrowed_choice,&l->choice,sizeof(l->choice))&&S_Cod1NativeAliasChoiceCurrent(&l->choice)&&Cvar_VariableIntegerValue("s_alEffects")==l->effects&&!memcmp(listener_origin,l->listener,sizeof(l->listener))&&!memcmp(listener_axis,l->axis,sizeof(l->axis));}
++typedef struct {c1noRequest_t q;SNAChoice choice;const c1noRequest_t*borrowed;const SNAChoice*borrowed_choice;int(*current)(void*);void*context,*lock;uint64_t revision,class_revision;int rate,effects;vec3_t listener,axis[3];} SNVLease;
++static int SNV_Current(void*context){SNVLease*l=context;return l&&snmRevision==l->class_revision&&Cvar_VariableIntegerValue("s_alEffects")==l->effects&&!memcmp(listener_origin,l->listener,sizeof(l->listener))&&!memcmp(listener_axis,l->axis,sizeof(l->axis))&&snvBusy&&snvRevision==l->revision&&snvRevision!=UINT64_MAX&&crit==l->lock&&snd.s_soundStarted&&!snd.s_soundMute&&dma.speed==l->rate&&!memcmp(l->borrowed,&l->q,sizeof(l->q))&&!memcmp(l->borrowed_choice,&l->choice,sizeof(l->choice))&&l->current(l->context)==1&&snvBusy&&snvRevision==l->revision&&crit==l->lock&&snd.s_soundStarted&&!snd.s_soundMute&&dma.speed==l->rate&&!memcmp(l->borrowed,&l->q,sizeof(l->q))&&!memcmp(l->borrowed_choice,&l->choice,sizeof(l->choice))&&S_Cod1NativeAliasChoiceCurrent(&l->choice)&&snmRevision==l->class_revision&&Cvar_VariableIntegerValue("s_alEffects")==l->effects&&!memcmp(listener_origin,l->listener,sizeof(l->listener))&&!memcmp(listener_axis,l->axis,sizeof(l->axis));}
+@@ -107 +106 @@ int S_Cod1NativeVoiceInitialize(const c1noRequest_t*input,const SNAChoice*choice
+- memset(&next,0,sizeof(next));memset(&l,0,sizeof(l));l.q=*input;l.choice=*choice;l.borrowed=input;l.borrowed_choice=choice;l.current=current;l.context=context;l.lock=crit;l.revision=snvRevision;l.rate=dma.speed;l.effects=Cvar_VariableIntegerValue("s_alEffects");memcpy(l.listener,listener_origin,sizeof(l.listener));memcpy(l.axis,listener_axis,sizeof(l.axis));
++ memset(&next,0,sizeof(next));memset(&l,0,sizeof(l));l.q=*input;l.choice=*choice;l.borrowed=input;l.borrowed_choice=choice;l.current=current;l.context=context;l.lock=crit;l.revision=snvRevision;l.class_revision=snmRevision;l.rate=dma.speed;l.effects=Cvar_VariableIntegerValue("s_alEffects");memcpy(l.listener,listener_origin,sizeof(l.listener));memcpy(l.axis,listener_axis,sizeof(l.axis));
+@@ -136,2 +135,2 @@ unlocked:Sys_LeaveCriticalSection(lock);return ok;
+-typedef struct {uint64_t revision,host_serial;void*lock;int rate,mute,al_active,effects;float volume,fade;vec3_t listener;vec3_t axis[3];SNCReceipt clock;} SNVOutputLease;
+-static int SNV_OutputPure(const SNVOutputLease*l){return Cvar_VariableIntegerValue("s_alEffects")==l->effects&&snvBusy&&snvRevision==l->revision&&crit==l->lock&&snd.s_soundStarted&&!snd.s_soundMute&&dma.speed==l->rate&&ALab_Active()==l->al_active&&s_mute&&s_volume&&s_mute->integer==l->mute&&s_volume->value==l->volume&&snd.volCurrent==l->fade&&!memcmp(listener_origin,l->listener,sizeof(l->listener))&&!memcmp(listener_axis,l->axis,sizeof(l->axis))&&S_Cod1NativeClockCurrent(&l->clock);}
++typedef struct {uint64_t revision,host_serial,class_revision;void*lock;int rate,mute,al_active,effects;float volume,fade;vec3_t listener;vec3_t axis[3];SNCReceipt clock;} SNVOutputLease;
++static int SNV_OutputPure(const SNVOutputLease*l){return snmRevision==l->class_revision&&Cvar_VariableIntegerValue("s_alEffects")==l->effects&&snvBusy&&snvRevision==l->revision&&crit==l->lock&&snd.s_soundStarted&&!snd.s_soundMute&&dma.speed==l->rate&&ALab_Active()==l->al_active&&s_mute&&s_volume&&s_mute->integer==l->mute&&s_volume->value==l->volume&&snd.volCurrent==l->fade&&!memcmp(listener_origin,l->listener,sizeof(l->listener))&&!memcmp(listener_axis,l->axis,sizeof(l->axis))&&S_Cod1NativeClockCurrent(&l->clock);}
+@@ -145 +144 @@ int S_Cod1NativeVoiceALOutput(int*pairs,int frames){SNVOutputLease l;portable_sa
+- if(snvBusy||crit!=lock)goto unlocked;snvBusy=1;memset(&l,0,sizeof(l));l.lock=lock;l.revision=snvRevision;l.rate=dma.speed;l.al_active=1;
++ if(snvBusy||crit!=lock)goto unlocked;snvBusy=1;memset(&l,0,sizeof(l));l.lock=lock;l.revision=snvRevision;l.class_revision=snmRevision;l.rate=dma.speed;l.al_active=1;
+@@ -177 +176 @@ int S_Cod1NativeVoiceBaseOutput(int*pairs,int frames){SNVOutputLease l;
+- if(snvBusy||crit!=lock)goto unlocked;snvBusy=1;memset(&l,0,sizeof(l));l.lock=lock;l.revision=snvRevision;l.rate=dma.speed;
++ if(snvBusy||crit!=lock)goto unlocked;snvBusy=1;memset(&l,0,sizeof(l));l.lock=lock;l.revision=snvRevision;l.class_revision=snmRevision;l.rate=dma.speed;
+@@ -181 +180 @@ int S_Cod1NativeVoiceBaseOutput(int*pairs,int frames){SNVOutputLease l;
+- for(i=0;i<77;i++)if(snvRows[i].active){SNVRow row=snvRows[i];C1NFMath math;const Cod1SSVariant*v;int left,right,master,volume;int64_t leftFixed,rightFixed;float fixedVolume;double step;snvPending=row;
++ for(i=0;i<77;i++)if(snvRows[i].active){SNVRow row=snvRows[i];C1NFMath math;const Cod1SSVariant*v;int left,right,master,volume;int64_t leftFixed,rightFixed;float fixedVolume,mix;double step;snvPending=row;
+@@ -190,2 +189,2 @@ int S_Cod1NativeVoiceBaseOutput(int*pairs,int frames){SNVOutputLease l;
+-  if(!C1NF_Finite(l.volume)||!C1NF_Finite(l.fade))goto failed;
+-  fixedVolume=l.mute?0:l.volume*256;
++  if(!C1NF_Finite(l.volume)||!C1NF_Finite(l.fade)||!SNM_Gain(row.fresh.native_channel,row.fresh.clock.audio_instance,&mix))goto failed;
++  fixedVolume=l.mute?0:l.volume*mix*256;
+@@ -219 +218 @@ int S_Cod1NativeVoiceToBase(void){SNVOutputLease l;double cursors[77];unsigned c
+- snvBusy=1;memset(&l,0,sizeof(l));l.lock=lock;l.revision=snvRevision;l.rate=dma.speed;l.al_active=1;
++ snvBusy=1;memset(&l,0,sizeof(l));l.lock=lock;l.revision=snvRevision;l.class_revision=snmRevision;l.rate=dma.speed;l.al_active=1;
+diff --git a/src/client/snd_dma.c b/src/client/snd_dma.c
+index a994446..d6d74bf 100644
+--- a/src/client/snd_dma.c
++++ b/src/client/snd_dma.c
+@@ -1945,0 +1946 @@ S_StartBackgroundTrack
++#include "snd_cod1_native_class.inc"
+diff --git a/src/game/bg_cod1_native_sound_class.h b/src/game/bg_cod1_native_sound_class.h
+new file mode 100644
+index 0000000..1776d1e
+--- /dev/null
++++ b/src/game/bg_cod1_native_sound_class.h
+@@ -0,0 +1,14 @@
++#ifndef BG_COD1_NATIVE_SOUND_CLASS_H
++#define BG_COD1_NATIVE_SOUND_CLASS_H
++#include "bg_cod1_native_sound_resource.h"
++#define C1NV_SYSCALL 1038
++#define C1NV_VERSION 1u
++#define C1NV_CGAME_ABI (C1NR_CGAME_ABI+1)
++/* Current CG global mix command, never an entity/playback acknowledgement. */
++typedef struct {uint32_t version,bytes,reserved;int32_t duration;char marker[49];unsigned char padding[3];float targets[10];} c1nvRequest_t;
++static int C1NV_Valid(const c1nvRequest_t*q){unsigned i;uint64_t epoch;uint32_t server;
++ if(!q||q->version!=C1NV_VERSION||q->bytes!=sizeof(*q)||q->reserved||q->duration<0||!C1NR_Marker(q->marker,&epoch,&server))return 0;
++ for(i=0;i<3;i++)if(q->padding[i])return 0;
++ for(i=0;i<10;i++){uint32_t bits;memcpy(&bits,q->targets+i,4);if((bits&0x7f800000u)==0x7f800000u||q->targets[i]<0)return 0;}return 1;
++}
++#endif

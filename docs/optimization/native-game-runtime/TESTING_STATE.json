@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 172,
+  "last_completed_development_iteration": 173,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 108,
+    "completed_iterations_since_anchor": 109,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0174 original class diagnostic only; genuine CG producer/owned runtime still pending, proposal unchanged. User3800/VPS input blocked separately. No new game/full attempt/pass.",
+      "reason": "E0175 bounded unapplied class core+genuine neutral producer; dynamic source/lifecycle and actual game/user3800/VPS input pending. No new game/full attempt/pass.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 172
+      "last_checked_iteration": 173
     }
   },
   "last_full_training_attempt": {
@@ -452,40 +452,50 @@
       }
     ],
     "last_research_result": {
-      "id": "E0174-original-class-contract",
-      "iteration": 172,
-      "source_parent": "dfe3f0a01f52cd055216cd408ad2325e29cc860f",
+      "id": "E0175-native-class-core-neutral",
+      "iteration": 173,
+      "source_parent": "7abebd0ee1faae4c45cfb0a7c311493506ec04b9",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_ORIGINAL_CLASS_DIAGNOSTIC_ACCEPTED_RUNTIME_NOT_IMPLEMENTED",
+      "status": "BOUNDED_REVIEW_PATCH_CLASS_CORE_NEUTRAL_ACCEPTED",
       "production_changed": false,
-      "proposal_changed": false,
-      "proposal_src_tree": "666bbfb030452369c56dbfcfd5e524e1f3078cf1",
-      "original_vectors": 11520,
+      "proposal_changed": true,
+      "proposal_src_tree": "46f6421a61eaedad11aabecce1b600e3b7e62b30",
+      "class_groups": 19,
+      "original_vector_cases": 11520,
       "finite_bit_matches": 11091,
-      "nonfinite_unqualified": 429,
-      "init_checks": 12,
-      "CG_original_syscall": 213,
+      "nonfinite_outside_qualification": 429,
+      "control_words": 12,
+      "initializations": 12,
+      "CGAME_ABI": 458812,
+      "GAME_ABI": 196685,
+      "request_bytes": 108,
+      "dynamic_producer_implemented": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0172/README.md"
+      "evidence": "evidence/iteration-0173/README.md"
     },
     "last_component_result": {
-      "id": "E0174-original-class-contract",
-      "iteration": 172,
-      "source_parent": "dfe3f0a01f52cd055216cd408ad2325e29cc860f",
+      "id": "E0175-native-class-core-neutral",
+      "iteration": 173,
+      "source_parent": "7abebd0ee1faae4c45cfb0a7c311493506ec04b9",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_ORIGINAL_CLASS_DIAGNOSTIC_ACCEPTED_RUNTIME_NOT_IMPLEMENTED",
+      "status": "BOUNDED_REVIEW_PATCH_CLASS_CORE_NEUTRAL_ACCEPTED",
       "production_changed": false,
-      "proposal_changed": false,
-      "proposal_src_tree": "666bbfb030452369c56dbfcfd5e524e1f3078cf1",
-      "original_vectors": 11520,
+      "proposal_changed": true,
+      "proposal_src_tree": "46f6421a61eaedad11aabecce1b600e3b7e62b30",
+      "class_groups": 19,
+      "original_vector_cases": 11520,
       "finite_bit_matches": 11091,
-      "nonfinite_unqualified": 429,
-      "init_checks": 12,
-      "CG_original_syscall": 213,
+      "nonfinite_outside_qualification": 429,
+      "control_words": 12,
+      "initializations": 12,
+      "CGAME_ABI": 458812,
+      "GAME_ABI": 196685,
+      "request_bytes": 108,
+      "dynamic_producer_implemented": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0172/README.md"
+      "evidence": "evidence/iteration-0173/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -531,22 +541,27 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0174-original-class-contract",
-      "iteration": 172,
-      "source_parent": "dfe3f0a01f52cd055216cd408ad2325e29cc860f",
+      "id": "E0175-native-class-core-neutral",
+      "iteration": 173,
+      "source_parent": "7abebd0ee1faae4c45cfb0a7c311493506ec04b9",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_ORIGINAL_CLASS_DIAGNOSTIC_ACCEPTED_RUNTIME_NOT_IMPLEMENTED",
+      "status": "BOUNDED_REVIEW_PATCH_CLASS_CORE_NEUTRAL_ACCEPTED",
       "production_changed": false,
-      "proposal_changed": false,
-      "proposal_src_tree": "666bbfb030452369c56dbfcfd5e524e1f3078cf1",
-      "original_vectors": 11520,
+      "proposal_changed": true,
+      "proposal_src_tree": "46f6421a61eaedad11aabecce1b600e3b7e62b30",
+      "class_groups": 19,
+      "original_vector_cases": 11520,
       "finite_bit_matches": 11091,
-      "nonfinite_unqualified": 429,
-      "init_checks": 12,
-      "CG_original_syscall": 213,
+      "nonfinite_outside_qualification": 429,
+      "control_words": 12,
+      "initializations": 12,
+      "CGAME_ABI": 458812,
+      "GAME_ABI": 196685,
+      "request_bytes": 108,
+      "dynamic_producer_implemented": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0172/README.md"
+      "evidence": "evidence/iteration-0173/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -966,7 +981,8 @@
       "E0171 original bridge128cases/gameXYZ→EALXZY/query0/flags0/guarded5preferences; actual native3D Fresh/refresh/output EAL/EAX/current listener/effects preparation and reentry fences.10new source groups/config plus retained scalar/map/handoff/base/loop/finite plain+ASan/ENGINE1TU/one file. Native2D dry, base unchanged, public ABI unchanged/OFF; no original real geometry/provider PCM inference.",
       "E0172 original raw-axis writer/full3D position parameter2304cases/12CW:2043finite bit matches261nonfinite held; actual C projection/private typed24Bworld-provider/nativeAL relative position/convention adapter. Independent world EAL retained.10new position+retained pipelines and22native36loaded physical/config ASan/ENGINE7TUs/four files PASS. Public module ABI unchanged/OFF; no original camera/provider PCM/real geometry inference.",
       "E0173 original loaded2D startup/ongoing raw gain/fixed pan.5:9072cases/12CW,8400finite bit matches672nonfinite held; actual native Fresh/refresh/output6groups plus retained pipelines/config ASan/ENGINE1TU/two files.441FE0direct callers are stream, not loaded2D. Unit class/current master/base retained; no original ducking/providerPCM inference; public/private ABI unchanged/OFF.",
-      "E0174 original class defaults/math/raw-delta/120Bsave/staticCG213 boundary qualified:11520vectors/12CW,11091finite matches429nonfinite unqualified/12init checks. No production/proposal change; exact171composition retained. Actual CG target generation/state/lifecycle/paired ENGINE runtime next, no unreachable setter/new clock."
+      "E0174 original class defaults/math/raw-delta/120Bsave/staticCG213 boundary qualified:11520vectors/12CW,11091finite matches429nonfinite unqualified/12init checks. No production/proposal change; exact171composition retained. Actual CG target generation/state/lifecycle/paired ENGINE runtime next, no unreachable setter/new clock.",
+      "E0175 bounded neutral CG expiry/clear→typed108Bsyscall1038→current CL→owned ENGINE ten-class raw-delta state→actual2D/3D/base gains, revision seals.19groups/config ASan; new production math11091finite matches429nonfinite unqualified/11520vectors/12CW/12init; ENGINE2TUs/CG33TUs/paired458812ABI/eighth size PASS. Dynamic .shock/lifecycle pending; originalGSC/50ms/20Hz/strict admission unchanged; OFF."
     ],
     "acceptance": [
       "Own sound branch/server33file proposal separate and unchanged; common transport only separately reviewable paired patch, no SteamDeck/merge/rebase/client clock or renderer work",
@@ -978,11 +994,11 @@
       "E0136 closed both CGAME declaration warnings; preserve exact declarations/shared helper; actual paired source/VM/owner/resource components/ASan and changed module ABI builds sufficient",
       "Keep parser/provider HOLD/selectorOFF until whole dependency ready; no repeated channel/loop/kernel/global/P0 audit, then full audio/model/FS/CM bootstrap/profile"
     ],
-    "evidence": "evidence/iteration-0172/README.md",
+    "evidence": "evidence/iteration-0173/README.md",
     "not_external_blocker": true,
-    "review_candidate_src_tree": "666bbfb030452369c56dbfcfd5e524e1f3078cf1",
-    "completed_part": "E0174 class init/set/step11520vectors/11091finite matches429nonfinite unqualified/12CW; default1/1/0,raw signed delta,strict crossing,120Btable and original CG syscall213caller boundary qualified. Research only; exact171candidate/unitclass1 retained, genuine CG producer/owned runtime not implemented. No new172proposal/patch.",
+    "review_candidate_src_tree": "46f6421a61eaedad11aabecce1b600e3b7e62b30",
+    "completed_part": "E0175 genuine neutral CG expiry/clear producer/typed108Bcommand paired with ENGINE120Bclass state/raw clock/current gains/reentry seals accepted bounded.19new+retained/config ASan/new production math11520vectors/ENGINE2TUs/CG33TUs/pairedABI458812 PASS. Dynamic .shock resource/current source/lifecycle and full scene/provider/error/save/campaign still pending; OFF.",
     "review_candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
-    "next_concrete_step": "C2B4C2E4B restore the genuine CG ten-target producer/neutral submission from30021820/300219D3/wrapper30023C70 and its actual current port state/lifecycle, then implement the paired typed CG→ENGINE class command/owned class runtime and connect existing native2D/3D gain consumers. Original syscall213 is not a free port number. Reuse now-closed init/set/step/raw-delta/120B save facts; do not repeat class math or add an unreachable setter/getter. Preserve raw sound clock, init/module lifetime, paired ABI, reentry/currentness and existing strict audio admission. Master/ducking/provider PCM/real geometry/full lifecycle/campaign remain separate; HOLD/selectorOFF."
+    "next_concrete_step": "C2B4C2E4B2: restore the genuine dynamic sound-class target producer from registered original .shock resources and its actual current source/generation/lifetime. Qualify generic resource registration/loader and original fade-in/out/mod-end-delay interpolation before implementation; do not modify view/mouse/frame clocks or invent effect fields. Use the paired E0175 command/core, retain neutral expiry/clear and qualify init/shutdown/rewind/save boundaries. Keep room/wet/loop/master/ducking/provider PCM and real full lifecycle separate. Reuse closed class math/raw delta/ABI/voice proofs, no new getter/test infrastructure series. HOLD/selectorOFF."
   }
 }
