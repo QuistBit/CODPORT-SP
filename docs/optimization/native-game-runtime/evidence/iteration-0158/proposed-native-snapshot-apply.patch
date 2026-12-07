@@ -1,0 +1,150 @@
+diff --git a/src/cgame/cg_cod1_native_snapshot.inc b/src/cgame/cg_cod1_native_snapshot.inc
+index f236e85..334454d 100644
+--- a/src/cgame/cg_cod1_native_snapshot.inc
++++ b/src/cgame/cg_cod1_native_snapshot.inc
+@@ -5,2 +5,6 @@ typedef struct {int index;entityState_t raw;c1nfQuery_t query;c1nfSource_t value
+-typedef struct {uint64_t revision,publication;int raw_valid,ready,native_space,message,time,command,flags,count,rows;CNSRow row[C1NE_CAPACITY];} CNSBank;
+-static CNSBank cnsBank[2];static uint64_t cnsRevision=1;
++typedef struct {uint64_t revision,publication;int raw_valid,ready,applied,native_space,message,time,command,flags,count,rows;char marker[49];CNSRow row[C1NE_CAPACITY];} CNSBank;
++static CNSBank cnsBank[2];static uint64_t cnsRevision=1,cnsCurrentRevision=1;
++/* Historical exact identity per existing canonical slot, not current authority.
++ * Retained through invisibility; frame time is deliberately not owner identity. */
++typedef struct {uint64_t module_revision,epoch,serial;uint32_t generation;int valid;} CNSOwner;
++static CNSOwner cnsOwner[MAX_GENTITIES];
+@@ -9 +13,7 @@ static int CNS_Side(const snapshot_t*s){return s==&cg.activeSnapshots[0]?0:s==&c
+-void CG_Cod1NativeSnapshotClear(int preserve_raw){int i;for(i=0;i<2;i++){CNSBank*b=cnsBank+i;b->revision=CNS_Next();b->ready=b->rows=b->native_space=0;b->publication=0;if(!preserve_raw)b->raw_valid=0;}}
++static int CNS_Meta(const CNSBank*,const snapshot_t*);
++static int CNS_Records(const CNSBank*b,const snapshot_t*s,int full){int i;if(!CNS_Meta(b,s))return 0;for(i=0;i<b->rows;i++){const CNSRow*r=b->row+i;if(r->index<0||r->index>=b->count||memcmp(s->entities+r->index,full?&r->value.state:&r->raw,sizeof(r->raw)))return 0;}return 1;}
++void CG_Cod1NativeSnapshotClear(int preserve_raw){int i,j;for(i=0;i<2;i++){CNSBank*b=cnsBank+i;snapshot_t*s=cg.activeSnapshots+i;
++ if(preserve_raw&&b->applied){if(CNS_Records(b,s,1)){for(j=0;j<b->rows;j++)s->entities[b->row[j].index]=b->row[j].raw;}else b->raw_valid=0;}
++ b->revision=CNS_Next();b->ready=b->rows=b->applied=b->native_space=0;b->publication=0;if(!preserve_raw)b->raw_valid=0;}
++ if(!preserve_raw){memset(cnsOwner,0,sizeof(cnsOwner));cnsCurrentRevision=CNS_Next();}
++}
+@@ -14 +24,3 @@ static int CNS_Prepare(snapshot_t*s){int side=CNS_Side(s),i,j,processed,time;CNS
+- if(side<0)return 0;b=cnsBank+side;b->revision=CNS_Next();b->ready=b->rows=b->native_space=0;b->publication=0;if(!CNS_Meta(b,s))return 0;
++ if(side<0)return 0;b=cnsBank+side;
++ if(b->applied)return b->ready&&CNS_Records(b,s,1)&&(!b->native_space||!strcmp(CG_ConfigString(CS_SOUNDS),b->marker));
++ b->revision=CNS_Next();b->ready=b->rows=b->native_space=0;b->publication=0;if(!CNS_Meta(b,s))return 0;
+@@ -16 +28 @@ static int CNS_Prepare(snapshot_t*s){int side=CNS_Side(s),i,j,processed,time;CNS
+- memcpy(marker,text,49);b->native_space=1;revision=b->revision;writer=CG_EventSnapshotRevisionRead();current=cg.snap;next=cg.nextSnap;processed=cgs.processedSnapshotNum;time=cg.time;
++ memcpy(marker,text,49);memcpy(b->marker,text,49);b->native_space=1;revision=b->revision;writer=CG_EventSnapshotRevisionRead();current=cg.snap;next=cg.nextSnap;processed=cgs.processedSnapshotNum;time=cg.time;
+@@ -30 +42 @@ int CG_Cod1NativeSnapshotPrepared(const snapshot_t*s,unsigned entity,c1nfQuery_t
+- for(i=0;i<b->rows;i++){const CNSRow*r=b->row+i;if(r->query.entity!=entity)continue;if(r->index<0||r->index>=b->count||memcmp(s->entities+r->index,&r->raw,sizeof(r->raw)))return -1;*q=r->query;*v=r->value;return C1NF_NATIVE;}
++ for(i=0;i<b->rows;i++){const CNSRow*r=b->row+i;if(r->query.entity!=entity)continue;if(r->index<0||r->index>=b->count||memcmp(s->entities+r->index,b->applied?&r->value.state:&r->raw,sizeof(r->raw)))return -1;*q=r->query;*v=r->value;return C1NF_NATIVE;}
+@@ -32,0 +45,26 @@ int CG_Cod1NativeSnapshotPrepared(const snapshot_t*s,unsigned entity,c1nfQuery_t
++
++static int CNS_Apply(snapshot_t*s){int side=CNS_Side(s),i;CNSBank*b;if(side<0)return -1;b=cnsBank+side;
++ if(!b->ready||!CNS_Records(b,s,b->applied))return -1;if(b->applied)return b->native_space?1:0;
++ for(i=0;i<b->rows;i++){CNSRow*r=b->row+i;if(!C1NF_SourceValid(&r->query,&r->value)||r->value.kind!=C1NF_NATIVE||r->value.publication_revision!=b->publication)return -1;}
++ /* No callbacks or partial publication between validation and complete apply. */
++ for(i=0;i<b->rows;i++)s->entities[b->row[i].index]=b->row[i].value.state;b->applied=1;return b->native_space?1:0;
++}
++static int CNS_Member(const snapshot_t*s,const entityState_t*e){int i,n=0;if(!s||s->numEntities<0||s->numEntities>MAX_ENTITIES_IN_SNAPSHOT)return 0;for(i=0;i<s->numEntities;i++)if(s->entities[i].number==e->number){if(memcmp(s->entities+i,e,sizeof(*e)))return 0;++n;}return n==1;}
++static int CNS_Slot(const centity_t*c){uintptr_t p=(uintptr_t)c,b=(uintptr_t)cg_entities;if(p<b||p-b>=sizeof(cg_entities)||(p-b)%sizeof(cg_entities[0]))return -1;return (int)((p-b)/sizeof(cg_entities[0]));}
++static int CNS_SameOwner(const CNSOwner*h,const c1neReceipt_t*r){return h->valid&&h->module_revision==r->module_revision&&h->epoch==r->epoch&&h->serial==r->serial&&h->generation==r->generation;}
++static int CNS_LegacyOutsideBank(const centity_t*c){uint64_t e;uint32_t server;const char*m=CG_ConfigString(CS_SOUNDS);int slot=CNS_Slot(c);return slot>=0&&!cnsOwner[slot].valid&&CNS_Side(cg.snap)<0&&(!m||strlen(m)!=48||!C1NR_Marker(m,&e,&server));}
++static int CNS_BindCurrent(centity_t*c){int slot=CNS_Slot(c),kind;CNSOwner*h;c1nfQuery_t q;c1nfSource_t v;
++ if(slot<0)return -1;if(slot<MAX_CLIENTS)return 0;if(!c->currentValid||c->currentState.number!=slot)return -1;h=cnsOwner+slot;
++ kind=CG_Cod1NativeSnapshotPrepared(cg.snap,(unsigned)slot,&q,&v);if(kind<0)return CNS_LegacyOutsideBank(c)?0:-1;
++ if(kind==C1NF_NATIVE){int side=CNS_Side(cg.snap);if(side<0||!cnsBank[side].applied||memcmp(&v.state,&c->currentState,sizeof(v.state))||!CNS_Member(cg.snap,&c->currentState))return -1;
++  if(!CNS_SameOwner(h,&v.owner)){CG_EventEntityChanged(c);c->previousEventSequence=c->previousEvent=0;h->valid=1;h->module_revision=v.owner.module_revision;h->epoch=v.owner.epoch;h->serial=v.owner.serial;h->generation=v.owner.generation;}return kind;
++ }
++ if(kind==C1NF_UNOWNED&&!CNS_Member(cg.snap,&c->currentState))return -1;
++ if(h->valid){CG_EventEntityChanged(c);c->previousEventSequence=c->previousEvent=0;memset(h,0,sizeof(*h));}return kind;
++}
++int CG_Cod1NativeSnapshotContext(const centity_t*c,c1nfQuery_t*q,c1nfSource_t*v){int slot=CNS_Slot(c),kind,side;
++ if(slot<0)return -1;if(slot<MAX_CLIENTS)return 0;if(!c->currentValid||c->currentState.number!=slot)return -1;
++ kind=CG_Cod1NativeSnapshotPrepared(cg.snap,(unsigned)slot,q,v);if(kind<0)return CNS_LegacyOutsideBank(c)?0:-1;
++ if(kind==C1NF_NATIVE){side=CNS_Side(cg.snap);return side>=0&&cnsBank[side].applied&&CNS_SameOwner(cnsOwner+slot,&v->owner)&&!memcmp(&v->state,&c->currentState,sizeof(v->state))&&CNS_Member(cg.snap,&c->currentState)?kind:-1;}
++ if(cnsOwner[slot].valid)return -1;return kind==C1NF_UNOWNED&&!CNS_Member(cg.snap,&c->currentState)?-1:kind;
++}
+diff --git a/src/cgame/cg_cod1_native_sound_entity.inc b/src/cgame/cg_cod1_native_sound_entity.inc
+index 81306b5..d81fc16 100644
+--- a/src/cgame/cg_cod1_native_sound_entity.inc
++++ b/src/cgame/cg_cod1_native_sound_entity.inc
+@@ -3 +3 @@ static int CG_CNC_Member(const snapshot_t*s,const entityState_t*state){int i,n=0
+-static int CG_CNC_Capture(const centity_t*cent,c1ncRequest_t*q,snapshot_t**snapshot,int*time){snapshot_t*s;const char*marker;
++static int CG_CNC_CaptureBase(const centity_t*cent,c1ncRequest_t*q,snapshot_t**snapshot,int*time){snapshot_t*s;const char*marker;
+@@ -8 +8,5 @@ static int CG_CNC_Capture(const centity_t*cent,c1ncRequest_t*q,snapshot_t**snaps
+-static int CG_CNC_Return(const centity_t*cent,const c1ncRequest_t*q,const snapshot_t*s,int time){return cg.snap==s&&cg.time==time&&cent->currentValid&&cent==cg_entities+q->state.number&&!memcmp(&q->state,&cent->currentState,sizeof(q->state))&&s->serverTime==q->server_time&&s->serverCommandSequence==q->server_command&&(uint32_t)s->snapFlags==q->snap_flags&&CG_CNC_Member(s,&q->state)&&!strcmp(CG_ConfigString(CS_SOUNDS),q->marker);}
++static int CG_CNC_ReturnBase(const centity_t*cent,const c1ncRequest_t*q,const snapshot_t*s,int time){return cg.snap==s&&cg.time==time&&cent->currentValid&&cent==cg_entities+q->state.number&&!memcmp(&q->state,&cent->currentState,sizeof(q->state))&&s->serverTime==q->server_time&&s->serverCommandSequence==q->server_command&&(uint32_t)s->snapFlags==q->snap_flags&&CG_CNC_Member(s,&q->state)&&!strcmp(CG_ConfigString(CS_SOUNDS),q->marker);}
++static int CG_CNC_Capture(const centity_t*c,c1ncRequest_t*q,snapshot_t**s,int*time){c1nfQuery_t source;c1nfSource_t value;int kind;if(!CG_CNC_CaptureBase(c,q,s,time))return 0;kind=CG_Cod1NativeSnapshotContext(c,&source,&value);
++ if(kind==C1NF_NATIVE){if(memcmp(&q->state,&value.state,sizeof(q->state))||source.server_time!=q->server_time||source.server_command!=q->server_command||source.snap_flags!=q->snap_flags||strcmp(source.marker,q->marker))return 0;q->source_kind=C1NC_NATIVE_SOURCE;q->source_message=source.message;q->source_owner=value.owner;return C1NC_Valid(q);}return kind==0;
++}
++static int CG_CNC_Return(const centity_t*c,const c1ncRequest_t*q,const snapshot_t*s,int time){c1nfQuery_t source;c1nfSource_t value;int kind;if(!CG_CNC_ReturnBase(c,q,s,time))return 0;kind=CG_Cod1NativeSnapshotContext(c,&source,&value);if(q->source_kind==C1NC_NATIVE_SOURCE)return kind==C1NF_NATIVE&&source.message==q->source_message&&!memcmp(&q->source_owner,&value.owner,sizeof(value.owner))&&!memcmp(&q->state,&value.state,sizeof(value.state));return kind==0;}
+@@ -17 +21 @@ int CG_Cod1NativeSoundSourceCurrent(const centity_t*cent,const c1nfQuery_t*query
+- if(!C1NF_SourceValid(&input,&value)||value.kind!=C1NF_NATIVE||!CG_CNC_Capture(cent,&q,&s,&time)||input.entity!=(uint32_t)q.state.number||input.server_time!=q.server_time||input.server_command!=q.server_command||input.snap_flags!=q.snap_flags||strcmp(input.marker,q.marker)||memcmp(&value.state,&q.state,sizeof(q.state)))return 0;
++ if(!C1NF_SourceValid(&input,&value)||value.kind!=C1NF_NATIVE||!CG_CNC_CaptureBase(cent,&q,&s,&time)||input.entity!=(uint32_t)q.state.number||input.server_time!=q.server_time||input.server_command!=q.server_command||input.snap_flags!=q.snap_flags||strcmp(input.marker,q.marker)||memcmp(&value.state,&q.state,sizeof(q.state)))return 0;
+@@ -20 +24 @@ int CG_Cod1NativeSoundSourceCurrent(const centity_t*cent,const c1nfQuery_t*query
+- return trap_Cod1NativeSoundEntityCurrent(&q)==1&&CG_CNC_Return(cent,&q,s,time)&&!memcmp(query,&input,sizeof(input))&&!memcmp(source,&value,sizeof(value));
++ return trap_Cod1NativeSoundEntityCurrent(&q)==1&&CG_CNC_ReturnBase(cent,&q,s,time)&&!memcmp(query,&input,sizeof(input))&&!memcmp(source,&value,sizeof(value));
+diff --git a/src/cgame/cg_event.c b/src/cgame/cg_event.c
+index 36bdfed..f814301 100644
+--- a/src/cgame/cg_event.c
++++ b/src/cgame/cg_event.c
+@@ -61,0 +62,2 @@ uint64_t CG_EventSnapshotRevisionRead(void){return cgEventSnapshotRevision;}
++uint64_t CG_EventWriterRevisionRead(void){return cgEventRevision;}
++uint64_t CG_EventEntityRevisionRead(const centity_t*c){int slot=CG_EventEntitySlot(c);return slot<0?0:cgEventEntityRevision[slot];}
+@@ -3009 +3011 @@ skipEvent:
+-void CG_CheckEvents(centity_t*cent){(void)CG_CheckEventsSource(cent,NULL);}
++void CG_CheckEvents(centity_t*cent){c1nfQuery_t query;c1nfSource_t source;int kind=CG_Cod1NativeSnapshotContext(cent,&query,&source);if(kind==C1NF_NATIVE){(void)CG_CheckNativeEvents(cent,&query,&source);return;}if(kind==0||kind==C1NF_UNOWNED)(void)CG_CheckEventsSource(cent,NULL);}
+diff --git a/src/cgame/cg_local.h b/src/cgame/cg_local.h
+index 7ab790a..0fdffea 100644
+--- a/src/cgame/cg_local.h
++++ b/src/cgame/cg_local.h
+@@ -2705,0 +2706,4 @@ int CG_Cod1NativeSnapshotPrepared(const snapshot_t*,unsigned,c1nfQuery_t*,c1nfSo
++
++uint64_t CG_EventWriterRevisionRead(void);
++uint64_t CG_EventEntityRevisionRead(const centity_t*);
++int CG_Cod1NativeSnapshotContext(const centity_t*,c1nfQuery_t*,c1nfSource_t*);
+diff --git a/src/cgame/cg_snapshot.c b/src/cgame/cg_snapshot.c
+index f1aef7f..c99bc55 100644
+--- a/src/cgame/cg_snapshot.c
++++ b/src/cgame/cg_snapshot.c
+@@ -83,0 +84 @@ static void CG_TransitionEntity( centity_t *cent ) {
++ entityState_t target=cent->nextState;snapshot_t*source_snapshot=cg.snap;uint64_t frame=cnsCurrentRevision,entity_revision=CG_EventEntityRevisionRead(cent);int interpolate=cent->interpolate;
+@@ -115 +116,2 @@ static void CG_TransitionEntity( centity_t *cent ) {
+-	cent->currentState = cent->nextState;
++	if(cnsCurrentRevision!=frame||cg.snap!=source_snapshot||CG_EventEntityRevisionRead(cent)!=entity_revision||cent->interpolate!=interpolate||memcmp(&cent->nextState,&target,sizeof(target)))return;
++	cent->currentState = target;
+@@ -116,0 +119 @@ static void CG_TransitionEntity( centity_t *cent ) {
++	if(CNS_BindCurrent(cent)<0)return;
+@@ -119 +122 @@ static void CG_TransitionEntity( centity_t *cent ) {
+-	if ( !cent->interpolate ) {
++	if ( !cent->interpolate ) {uint64_t before=CG_EventWriterRevisionRead();
+@@ -120,0 +124 @@ static void CG_TransitionEntity( centity_t *cent ) {
++        if(before==UINT64_MAX||CG_EventEntityRevisionRead(cent)!=before+1||cnsCurrentRevision!=frame||cg.snap!=source_snapshot||memcmp(&cent->currentState,&target,sizeof(target)))return;
+@@ -142 +146,3 @@ FIXME: Also called by map_restart?
+-void CG_SetInitialSnapshot( snapshot_t *snap ) {
++qboolean CG_SetInitialSnapshot( snapshot_t *snap ) {
++ snapshot_t*previous=cg.snap;entityState_t previous_player=cg_entities[snap->ps.clientNum].currentState;uint64_t current;
++ current=cnsCurrentRevision=CNS_Next();
+@@ -158 +164 @@ void CG_SetInitialSnapshot( snapshot_t *snap ) {
+-		int prepared=CNS_Prepare(snap);if(prepared<0||cg.snap!=snap||writer!=CG_EventSnapshotRevisionRead()||processed!=cgs.processedSnapshotNum)return;
++		int prepared=CNS_Prepare(snap);if(prepared<=0||cg.snap!=snap||writer!=CG_EventSnapshotRevisionRead()||processed!=cgs.processedSnapshotNum||cnsCurrentRevision!=current||CNS_Apply(snap)<0)goto initial_refused;
+@@ -201,0 +208 @@ void CG_SetInitialSnapshot( snapshot_t *snap ) {
++		if(CNS_BindCurrent(cent)<0)goto initial_refused;
+@@ -202,0 +210 @@ void CG_SetInitialSnapshot( snapshot_t *snap ) {
++		if(cnsCurrentRevision!=current||cg.snap!=snap)return qfalse;
+@@ -207,0 +216 @@ void CG_SetInitialSnapshot( snapshot_t *snap ) {
++	if(cnsCurrentRevision!=current||cg.snap!=snap)return qfalse;
+@@ -224,0 +234,4 @@ void CG_SetInitialSnapshot( snapshot_t *snap ) {
++ return qtrue;
++initial_refused:
++ if(cnsCurrentRevision==current&&cg.snap==snap){cg.snap=previous;cg_entities[snap->ps.clientNum].currentState=previous_player;if(cg.snap)CG_BuildSolidList();}
++ return qfalse;
+@@ -239,0 +253 @@ static void CG_TransitionSnapshot( void ) {
++	cnsCurrentRevision=CNS_Next();
+@@ -309 +323,2 @@ static qboolean CG_SetNextSnap( snapshot_t *snap ) {
+-	snapshot_t *previous = cg.snap;
++	snapshot_t *previous = cg.snap,*previous_next=cg.nextSnap;
++	uint64_t current=cnsCurrentRevision;
+@@ -325 +340 @@ static qboolean CG_SetNextSnap( snapshot_t *snap ) {
+-		int prepared=CNS_Prepare(snap);if(prepared<0||cg.snap!=previous||cg.nextSnap!=snap||writer!=CG_EventSnapshotRevisionRead()||processed!=cgs.processedSnapshotNum)return qfalse;
++		int prepared=CNS_Prepare(snap);if(prepared<=0||cg.snap!=previous||cg.nextSnap!=snap||writer!=CG_EventSnapshotRevisionRead()||processed!=cgs.processedSnapshotNum||cnsCurrentRevision!=current||CNS_Apply(snap)<0){if(cnsCurrentRevision==current&&cg.snap==previous&&cg.nextSnap==snap)cg.nextSnap=previous_next==snap?NULL:previous_next;return qfalse;}
+@@ -434 +449 @@ static snapshot_t *CG_ReadNextSnapshot( void ) {
+-				CG_SetInitialSnapshot( dest );
++				if(!CG_SetInitialSnapshot(dest))return NULL;
+@@ -531 +546 @@ void CG_ProcessSnapshots( void ) {
+-			CG_SetInitialSnapshot( snap );
++			if(!CG_SetInitialSnapshot(snap))return;
