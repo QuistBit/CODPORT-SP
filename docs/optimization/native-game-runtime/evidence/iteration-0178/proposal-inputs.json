@@ -1,0 +1,139 @@
+{
+  "parent": "e524219702b352f496eb6d06e47f79ac697f0599",
+  "base_candidate_tree": "8ab7d80eead88e1a352578b6d766781135eb9fac",
+  "base_candidate_src_tree": "490e70e7589518b643185b49e44fc74fb280daff",
+  "retained_server_fix": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "142a99da749f90ba961e0c59e22dab5172d66dbb13066a041e10a7905fdf4269"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
+      "sha256": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+    }
+  ],
+  "scope": "Real selected completed-player GAME shock source, paired current query/CG dynamic targets/owned ENGINE class output lease. Separate OFF shared review patch.",
+  "candidate_tree": "d77462315028ca25cea20858517a5286535fa4d8",
+  "candidate_src_tree": "c8d5edda5087830ea834bfb319e02cb66d1d40be",
+  "candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
+  "incremental_files": [
+    {
+      "path": "src/cgame/cg_cod1_shock_sound.inc",
+      "proposal_sha256": "5622a82854246c0f4f90ef175ee39774b17d5416366b328b1c5406982ec87f0a",
+      "proposal_git_blob_sha256": "3413905cd56ce2da09c77de4e075e48cc6e8c77c0e7cb3e95a7ff45839738792",
+      "normalized_sha256": "3413905cd56ce2da09c77de4e075e48cc6e8c77c0e7cb3e95a7ff45839738792"
+    },
+    {
+      "path": "src/cgame/cg_local.h",
+      "proposal_sha256": "872fc52ef71ac929c3ba9a7b5a3cc6c86f52f273d205f5e94a64093beff12901",
+      "proposal_git_blob_sha256": "be5bf1fc103bd68f23159caa192c0749ba6f4dba6d807958af4dcba24cd294d2",
+      "normalized_sha256": "be5bf1fc103bd68f23159caa192c0749ba6f4dba6d807958af4dcba24cd294d2"
+    },
+    {
+      "path": "src/cgame/cg_main.c",
+      "proposal_sha256": "81cd5c00bb82fcf68afff354221315f39ed17fd2a4b948021b0be5164331b418",
+      "proposal_git_blob_sha256": "0c63ceebacf744ec370c781afa619d7afdd9c5dc0c8acbe7edd3c29f7c76a253",
+      "normalized_sha256": "0c63ceebacf744ec370c781afa619d7afdd9c5dc0c8acbe7edd3c29f7c76a253"
+    },
+    {
+      "path": "src/cgame/cg_syscalls.c",
+      "proposal_sha256": "32a682f6f1c9b73a06066f59c6d630e7878e1f4b978af4bd9f45762a06e2287c",
+      "proposal_git_blob_sha256": "06914f3bbc5c39c0fa4fffab49992aa2107e80b996f6064f9b02f7dd49b6c5e7",
+      "normalized_sha256": "06914f3bbc5c39c0fa4fffab49992aa2107e80b996f6064f9b02f7dd49b6c5e7"
+    },
+    {
+      "path": "src/cgame/cg_view.c",
+      "proposal_sha256": "20c8807a12255ccda0184f493233dc541aad2d6fdc7d4e1587883bde47c6f43c",
+      "proposal_git_blob_sha256": "8b994129070859e639cef78d8903f35bc57ad885544ba196ed4a04715bcdd189",
+      "normalized_sha256": "8b994129070859e639cef78d8903f35bc57ad885544ba196ed4a04715bcdd189"
+    },
+    {
+      "path": "src/client/cl_cgame.c",
+      "proposal_sha256": "d798dbe76688653745f0804dc836c6d4ae99f5e3e74b638fe6f862da45196516",
+      "proposal_git_blob_sha256": "19ce6ed89a3aa9a3faab21245e7071dd3d4f0d1eba0f6e1de528887b9b40aede",
+      "normalized_sha256": "19ce6ed89a3aa9a3faab21245e7071dd3d4f0d1eba0f6e1de528887b9b40aede"
+    },
+    {
+      "path": "src/client/cl_cod1_native_sound_entity.inc",
+      "proposal_sha256": "b0f81a4ea4b190ebe5309a972129cc10e39408148f6c9187d2a365012de0baed",
+      "proposal_git_blob_sha256": "e946f1e96c0dc06eae3f1595c1a0867a9a0bc7a4032a1d96bb719860ad922f00",
+      "normalized_sha256": "e946f1e96c0dc06eae3f1595c1a0867a9a0bc7a4032a1d96bb719860ad922f00"
+    },
+    {
+      "path": "src/client/cl_cod1_shock_source.inc",
+      "proposal_sha256": "fbbaf1384e60b244b251f6d6bd727f5be214cc614b805b4c6790da78097b8b84",
+      "proposal_git_blob_sha256": "c7a3ce3c08861dfe7fb7cfef5975a0e31b0ad39be1b5a93de5a1890fb9b57efb",
+      "normalized_sha256": "c7a3ce3c08861dfe7fb7cfef5975a0e31b0ad39be1b5a93de5a1890fb9b57efb"
+    },
+    {
+      "path": "src/client/snd_cod1_native_class.h",
+      "proposal_sha256": "78a208edd6079a20018c8e7d870c336187d096c00941739db437de0fa4f25b58",
+      "proposal_git_blob_sha256": "0bc8ca3b7b0740e716e9b76202625b52064c334f5cb87ee82c8f434be4bccc34",
+      "normalized_sha256": "0bc8ca3b7b0740e716e9b76202625b52064c334f5cb87ee82c8f434be4bccc34"
+    },
+    {
+      "path": "src/client/snd_cod1_native_class.inc",
+      "proposal_sha256": "7fc7d29cbf5c20b74efa64d562be2bb83bc25c8ad369e468c0bb81178bb52aff",
+      "proposal_git_blob_sha256": "3ccdee56d4c5b8da629c81c541deea8f811383bc067734d37e12d57484c3efcb",
+      "normalized_sha256": "3ccdee56d4c5b8da629c81c541deea8f811383bc067734d37e12d57484c3efcb"
+    },
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "proposal_sha256": "8921abbb8a4ff173dfa71c17ccf8bb4f8120af1d86d50408d6620726070b8ea7",
+      "proposal_git_blob_sha256": "bef1157bb4792d602352e5a3f5dd9e9de3e76448fd57b0cb2f548f47a6fa5103",
+      "normalized_sha256": "bef1157bb4792d602352e5a3f5dd9e9de3e76448fd57b0cb2f548f47a6fa5103"
+    },
+    {
+      "path": "src/game/bg_cod1_shock_dynamic.h",
+      "proposal_sha256": "62b514fa04770bcab72d66361e20a712f2c4d29e6fe46a4060a393eb6eacd0f8",
+      "proposal_git_blob_sha256": "004e705759ec82e44f4baa2c6c3374f28ce9e38cc772f867ced2feed6f86cab4",
+      "normalized_sha256": "004e705759ec82e44f4baa2c6c3374f28ce9e38cc772f867ced2feed6f86cab4"
+    },
+    {
+      "path": "src/game/bg_cod1_shock_source.h",
+      "proposal_sha256": "3610dc05a92be1fcf9a790c61ff6c97042e428fdf213d62c5a3fd9081bde6b1e",
+      "proposal_git_blob_sha256": "e8368115c8c041e6336085fb9de807f39ca0d59af40014b8232906b64429c559",
+      "normalized_sha256": "e8368115c8c041e6336085fb9de807f39ca0d59af40014b8232906b64429c559"
+    },
+    {
+      "path": "src/game/g_local.h",
+      "proposal_sha256": "cc84e52446b1d3d3e7bac8835c6b72ccbff99312cb2f659d6757514e0bf70a64",
+      "proposal_git_blob_sha256": "cc84e52446b1d3d3e7bac8835c6b72ccbff99312cb2f659d6757514e0bf70a64",
+      "normalized_sha256": "3e7520d93f51dbb924a79f1018f88240b379d76278188e85108c5a34539fb5d4"
+    },
+    {
+      "path": "src/game/g_main.c",
+      "proposal_sha256": "6013f72547b5d7be8678795b88b6541d531b4978b4f0f677cbdf989b5c6fbfb4",
+      "proposal_git_blob_sha256": "6013f72547b5d7be8678795b88b6541d531b4978b4f0f677cbdf989b5c6fbfb4",
+      "normalized_sha256": "6ff0ff3870ede816149caa740bc7cf2913dd59436730c87c35cfa3829539501d"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_shellshock_host.inc",
+      "proposal_sha256": "6446bb974b4f516f7bf4dbd72da06e55afeed27ed1dc5069869166ff4a84c122",
+      "proposal_git_blob_sha256": "d4301466c069a69c120f362f102dd4cf9f7d201c58e6158db7b28de6e94f6c0e",
+      "normalized_sha256": "d4301466c069a69c120f362f102dd4cf9f7d201c58e6158db7b28de6e94f6c0e"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_shock_source.inc",
+      "proposal_sha256": "58db97bb6fd0aa41348a1b905a1641c3aa51bcab806408a8be1a113917300728",
+      "proposal_git_blob_sha256": "fb9a3b7b9f43f1a67149b0be6deea37063935ee62e5290df6973dad633098a23",
+      "normalized_sha256": "fb9a3b7b9f43f1a67149b0be6deea37063935ee62e5290df6973dad633098a23"
+    },
+    {
+      "path": "src/server/sv_cod1_shock_source.inc",
+      "proposal_sha256": "061863a0fb334cf78a64be022403e4aa2980cd3a3b3410cf660a808a55ea8be3",
+      "proposal_git_blob_sha256": "95f1fc0bb22ebabae97ef0fc690d5356869066951eb2e113185c3340c0461a74",
+      "normalized_sha256": "95f1fc0bb22ebabae97ef0fc690d5356869066951eb2e113185c3340c0461a74"
+    },
+    {
+      "path": "src/server/sv_game.c",
+      "proposal_sha256": "0b1807582011875347d0c39ceaf3ef6324c3e10b426014bb669788c5ed0da6bc",
+      "proposal_git_blob_sha256": "0b1807582011875347d0c39ceaf3ef6324c3e10b426014bb669788c5ed0da6bc",
+      "normalized_sha256": "4369da12860cba3487a290253782ddfcaa5b34df60a067a930f8057f54b85836"
+    }
+  ],
+  "patch_sha256": "acf7fdc1e7ab3785a1378b332f2ee0f2509ce13273a406bf7b1fd9f8fb1b1a53",
+  "production_applied": false,
+  "activation": "HOLD / selector OFF",
+  "line_endings": "Tested raw and normalized pins; existing Git line endings preserved; exact incremental patch application verified."
+}
