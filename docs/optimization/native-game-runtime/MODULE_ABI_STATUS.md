@@ -1,5 +1,7 @@
 # Module ABI status
 
+**0172/E0174:** research only. Original CG syscall213takes ten-float target pointer/signed durationms; this is original ABI evidence, not an installed port opcode. Port public CGABI458811/GAME196685/request1504/seven sizes/private24Bposition unchanged; no production/header change, builds/ABI proofs reused by hash. [Contract/limits](evidence/iteration-0172/README.md). Paired typed class interface remains next review work.
+
 **0171/E0173:** private C gain helper/consumer only; no public DLL/CG/GAME/wire/VM ABI or private24Bposition signature change. ENGINE1TU/62deps/two raw inputs/noC4013 PASS; other three modules/103deps/exact hashes/ABI proof reused. [Review patch/limits](evidence/iteration-0171/README.md). Persistent native row/table unchanged.
 
 **0170/E0172:** private ENGINE ALab_NativePrepareOneShot/Loop/Update signatures now take24Btyped world/provider position. Seven actual ENGINE consumers compile/62deps/four raw inputs/noC4013 PASS; integrated real C→C++ AL/EAL readback and native22/loaded36backend ASan pass. Public CGABI458811/GAME196685/request1504/seven sizes and DLL/syscall/wire/CG/VM layouts unchanged; other three modules/103deps/exact hashes/ABI proof reused. [Review patch/limits](evidence/iteration-0170/README.md). Native persistent row/table unchanged; position is stack parameter, not owner authority.
