@@ -1,0 +1,107 @@
+{
+  "parent": "e7503dcb1c19c2f7f76d7b675c5877cd1051c1d5",
+  "base_candidate_tree": "1bbe4521620dd5dbc952da938316ac13de599ece",
+  "base_candidate_src_tree": "84085caf803f3fa111f3d70b767f1ac4cac29a99",
+  "before": [
+    {
+      "path": "src/game/bg_cod1_native_entity_source.h",
+      "sha256": null
+    },
+    {
+      "path": "src/game/bg_cod1_native_sound_resource.h",
+      "sha256": "353371bb48b515b6cd748bb3372aaf0e8401524f15fd9076b4914522aaf4541e"
+    },
+    {
+      "path": "src/server/sv_cod1_native_sound_entity.inc",
+      "sha256": "71c4db18fa5ff3f512783f47789e49495230077919e21f2c6cf848a91bf8e65f"
+    },
+    {
+      "path": "src/client/cl_cod1_native_sound_entity.inc",
+      "sha256": "188ee230dfb4721aca375f3cb617bb5ba48a8d42cd6673fafa61c62ef272abc6"
+    },
+    {
+      "path": "src/client/cl_cgame.c",
+      "sha256": "e966a900fcde35aeeab107796a8de3362b0538b849496f11e7df173c1c96d9f1"
+    },
+    {
+      "path": "src/cgame/cg_syscalls.c",
+      "sha256": "34a01f53f44b55dd8c8d9b9b9455a50dd9c9970c92f3701ddf5c27e99518ca0f"
+    },
+    {
+      "path": "src/cgame/cg_local.h",
+      "sha256": "188eefc53412837611b460d71643b34420d2a8d27c1743aa283c358d015d6923"
+    },
+    {
+      "path": "src/cgame/cg_main.c",
+      "sha256": "5a55fbf1c3bddb80faa10c31f5e499848d9266d71e0a469adeaa71314a5051d2"
+    }
+  ],
+  "retained_server_fix": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "142a99da749f90ba961e0c59e22dab5172d66dbb13066a041e10a7905fdf4269"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
+      "sha256": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+    }
+  ],
+  "scope": "Typed native full entity-source acquisition for one authenticated visible native allocation. Source service only; ordinary CG snapshot installation and CNC full-source integration remain pending.",
+  "candidate_tree": "733dcbc28d1ba652bb6d1bb4ebed51ec7f144aa1",
+  "candidate_src_tree": "78ef206daf64819321f0c9fbd68ba9cfe0f6de9b",
+  "candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
+  "incremental_files": [
+    {
+      "path": "src/game/bg_cod1_native_entity_source.h",
+      "proposal_sha256": "55f53b773fb35db5a14a1a18bee97439189db7ba4df259f26f814cf64a3eb1f5",
+      "proposal_git_blob_sha256": "f15c62739cd17de7539530719351fa1be469e2285218a6c20e92c7ab7a1d11cd",
+      "normalized_sha256": "f15c62739cd17de7539530719351fa1be469e2285218a6c20e92c7ab7a1d11cd"
+    },
+    {
+      "path": "src/game/bg_cod1_native_sound_resource.h",
+      "proposal_sha256": "450845a6a71b47516e8fef741754d46dc4ae0e949f93b9b67cc10001dfb2ca53",
+      "proposal_git_blob_sha256": "6c0101be42908295c8644e29002bef3b724872ec61bb783591372faa812b68ae",
+      "normalized_sha256": "6c0101be42908295c8644e29002bef3b724872ec61bb783591372faa812b68ae"
+    },
+    {
+      "path": "src/server/sv_cod1_native_sound_entity.inc",
+      "proposal_sha256": "545fb26306e6f8fa6a7670a4ca3a52e6a3cd8bb4e8bb881d89d9d6ed374630c1",
+      "proposal_git_blob_sha256": "b1f977c4eb44a1e9e35e065f548c174043ad3206c56c69c236bebfc2537607cc",
+      "normalized_sha256": "b1f977c4eb44a1e9e35e065f548c174043ad3206c56c69c236bebfc2537607cc"
+    },
+    {
+      "path": "src/client/cl_cod1_native_sound_entity.inc",
+      "proposal_sha256": "5da81d1b4190a74bac83a2caf4e92fb6220f4029ed8108f45e3a551dfb1d585d",
+      "proposal_git_blob_sha256": "3554d59a047d85f99aba62778133bf7476bc0b9366559129a1e64a58892b9b85",
+      "normalized_sha256": "3554d59a047d85f99aba62778133bf7476bc0b9366559129a1e64a58892b9b85"
+    },
+    {
+      "path": "src/client/cl_cgame.c",
+      "proposal_sha256": "0b7cf473b204ea9a6822da86a32cc74794710645ff1d409faf27831cc0a43e1d",
+      "proposal_git_blob_sha256": "b350d9fe70fb4b62ae54bd07c43ff8a625cefdee0d115cb97d8f781a7f338b85",
+      "normalized_sha256": "b350d9fe70fb4b62ae54bd07c43ff8a625cefdee0d115cb97d8f781a7f338b85"
+    },
+    {
+      "path": "src/cgame/cg_syscalls.c",
+      "proposal_sha256": "2530350df1b34c03db03edb550939fcf96d120aa01a88061d17472563dcadd59",
+      "proposal_git_blob_sha256": "3c0e42274a7fe42761d899deb673a3587544f506054c1e85032f45637424d05d",
+      "normalized_sha256": "3c0e42274a7fe42761d899deb673a3587544f506054c1e85032f45637424d05d"
+    },
+    {
+      "path": "src/cgame/cg_local.h",
+      "proposal_sha256": "921fc6c79812100c225781d2e39a115a0b961ac1c618ca07f4e5f0767230f747",
+      "proposal_git_blob_sha256": "01ae96618cdc75797cde9215b0ebe707f5b7173dfa06ab63b4e7f0cb25a6262a",
+      "normalized_sha256": "01ae96618cdc75797cde9215b0ebe707f5b7173dfa06ab63b4e7f0cb25a6262a"
+    },
+    {
+      "path": "src/cgame/cg_main.c",
+      "proposal_sha256": "9196edcd7933bd5497dc67d03ba5672d46ce861da895cb0a3ab906fa6526a6dd",
+      "proposal_git_blob_sha256": "6f47b1e27a8ef27fed24ce1c828b2f8b79627c6d8420680a29f4dfd38bbc5197",
+      "normalized_sha256": "6f47b1e27a8ef27fed24ce1c828b2f8b79627c6d8420680a29f4dfd38bbc5197"
+    }
+  ],
+  "patch_sha256": "9b59bd4037b840d3d1b3f11ee7b7ed894ae5fe473c1f10999653affd3cf9c096",
+  "production_applied": false,
+  "activation": "HOLD / selector OFF",
+  "line_endings": "Tested raw, Git and normalized source pins; baseline Git line-ending convention retained; exact patch application tree verified."
+}

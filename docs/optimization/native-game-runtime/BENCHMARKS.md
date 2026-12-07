@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0155/0153 — functional source/ABI reconstruction; no speed A/B.**123groups/config plain/ASan,8full32counter cases. Full4module128.451s supervisor wall; [hashes/flags/repetitions/wall/wrapper CPU/RSS](evidence/iteration-0153/validation-summary.json). CPU/RSS are Python-wrapper observations, not compiler-process totals or GAME tick load. Full native source copy1128+receipt40 and context checks are not yet profiled in ordinary CG; no whole-game efficiency claim.
+
 **E0154/0152 — original SP architecture qualification, no performance A/B.**35native groups/digestb950d3c21a59b27f; full ID/snapshot/state buffers checked. Probe compile warning-free; wrapper wall1.730936s. [Commands/wrapper CPU/wall/RSS/source hashes](evidence/iteration-0152/validation-summary.json). CPU/RSS are not summed child-process usage or SV tick cost. All unchanged module/ASan builds reused; neither original direct pointer path nor current legacy serialization has a whole-game performance claim here.
 
 **E0153/0151 — correctness, no speed A/B.**101cases/530checks per plain/ASan; callback control4→2/abort3→2 effect counts are duplicate-removal witnesses, not production frequency or CPU gain. Stable digest4ee2d16aa76cad10 unchanged. CGAME build22.161s wall, `e1923effcd5f2493492348a8119014fa3202c4a5bea8e572e5f27ebd9f0755ae`/1223680B. [Commands/wrapper CPU/wall/RSS](evidence/iteration-0151/validation-summary.json). CPU/RSS are not summed child-process usage or SV measurements; fixed local revision table and checks are not yet profiled before activation.

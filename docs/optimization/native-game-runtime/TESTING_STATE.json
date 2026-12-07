@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 152,
+  "last_completed_development_iteration": 153,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 88,
+    "completed_iterations_since_anchor": 89,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0154 original architecture qualification only; no source/proposal/game/full attempt/pass reset. User3800/VPSinput remain pending.",
+      "reason": "E0155 separate unapplied typed source/paired ABI review patch; full builds/components accepted, ordinary CG integration/user3800/VPSinput pending. No actual game/full attempt/pass reset.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 152
+      "last_checked_iteration": 153
     }
   },
   "last_full_training_attempt": {
@@ -452,36 +452,46 @@
       }
     ],
     "last_research_result": {
-      "id": "E0154-original-SP-entity-source",
-      "iteration": 152,
-      "source_parent": "a7d48cceb9cfcaf2242a41f7d85d898bcc02c7a0",
+      "id": "E0155-native-full-entity-source-service",
+      "iteration": 153,
+      "source_parent": "e7503dcb1c19c2f7f76d7b675c5877cd1051c1d5",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_ORIGINAL_SP_ID_SHARED_SOURCE_ACCEPTED",
-      "production_changed": false,
-      "proposal_changed": false,
-      "native_groups": 35,
-      "digest": "b950d3c21a59b27f",
-      "actual_game_runs": 0,
-      "performance_claim": false,
-      "evidence": "evidence/iteration-0152/README.md"
-    },
-    "last_component_result": {
-      "id": "E0153-owned-CG-event-cursor",
-      "iteration": 151,
-      "source_parent": "45e09684a833acc3e52289f973a8211f7150400e",
-      "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_REVIEW_PATCH_COMPONENT_ACCEPTED",
+      "status": "BOUNDED_REVIEW_PATCH_SOURCE_SERVICE_ACCEPTED",
       "production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "84085caf803f3fa111f3d70b767f1ac4cac29a99",
-      "candidate_cases": 101,
-      "candidate_checks": 530,
-      "cursor_cases": 9,
-      "common_digest": "4ee2d16aa76cad10",
-      "CGAME_sha256": "e1923effcd5f2493492348a8119014fa3202c4a5bea8e572e5f27ebd9f0755ae",
+      "proposal_src_tree": "78ef206daf64819321f0c9fbd68ba9cfe0f6de9b",
+      "new_groups": 35,
+      "retained_groups": 88,
+      "groups_per_configuration": 123,
+      "CGAME_ABI": 262203,
+      "query_bytes": 84,
+      "source_bytes": 1168,
+      "ordinary_CG_installation": false,
+      "CNC_native_full_source_integration": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0151/README.md"
+      "evidence": "evidence/iteration-0153/README.md"
+    },
+    "last_component_result": {
+      "id": "E0155-native-full-entity-source-service",
+      "iteration": 153,
+      "source_parent": "e7503dcb1c19c2f7f76d7b675c5877cd1051c1d5",
+      "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
+      "status": "BOUNDED_REVIEW_PATCH_SOURCE_SERVICE_ACCEPTED",
+      "production_changed": false,
+      "proposal_changed": true,
+      "proposal_src_tree": "78ef206daf64819321f0c9fbd68ba9cfe0f6de9b",
+      "new_groups": 35,
+      "retained_groups": 88,
+      "groups_per_configuration": 123,
+      "CGAME_ABI": 262203,
+      "query_bytes": 84,
+      "source_bytes": 1168,
+      "ordinary_CG_installation": false,
+      "CNC_native_full_source_integration": false,
+      "actual_game_runs": 0,
+      "performance_claim": false,
+      "evidence": "evidence/iteration-0153/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -527,18 +537,25 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0154-original-SP-entity-source",
-      "iteration": 152,
-      "source_parent": "a7d48cceb9cfcaf2242a41f7d85d898bcc02c7a0",
+      "id": "E0155-native-full-entity-source-service",
+      "iteration": 153,
+      "source_parent": "e7503dcb1c19c2f7f76d7b675c5877cd1051c1d5",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_ORIGINAL_SP_ID_SHARED_SOURCE_ACCEPTED",
+      "status": "BOUNDED_REVIEW_PATCH_SOURCE_SERVICE_ACCEPTED",
       "production_changed": false,
-      "proposal_changed": false,
-      "native_groups": 35,
-      "digest": "b950d3c21a59b27f",
+      "proposal_changed": true,
+      "proposal_src_tree": "78ef206daf64819321f0c9fbd68ba9cfe0f6de9b",
+      "new_groups": 35,
+      "retained_groups": 88,
+      "groups_per_configuration": 123,
+      "CGAME_ABI": 262203,
+      "query_bytes": 84,
+      "source_bytes": 1168,
+      "ordinary_CG_installation": false,
+      "CNC_native_full_source_integration": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0152/README.md"
+      "evidence": "evidence/iteration-0153/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -938,7 +955,8 @@
       "E0151 original common4-ring event emitter/cursor/parameter restoration96+146native cases; entity packet width still requires dedicated evidence if altered.",
       "E0152 actual CG explicit event arguments/old wrappers,89effect-equivalence+3directcallback cases/config ASan/CGAME build; full ring lifetime not accepted.",
       "E0153 eight actual CG writer/reset hooks, consume-before-callback/local revisions;101cases/config ASan/CGAME PASS. Local continuation only, not GAME/event/playback authority.",
-      "E0154 original SP writer/reader/getter IDs plus actual LocateGameData/CG156byte initial source copy,35groups. F8/next-copy static; no original narrowed nonclient sequence in qualified SP route."
+      "E0154 original SP writer/reader/getter IDs plus actual LocateGameData/CG156byte initial source copy,35groups. F8/next-copy static; no original narrowed nonclient sequence in qualified SP route.",
+      "E0155 typed1036/v1 source query84/result1168; CGABI262203 and4size gate;123groups/config plain/ASan/full4modules accepted. Ordinary CG/CNC integration explicitly pending; old full predicate unchanged."
     ],
     "acceptance": [
       "Own sound branch/server33file proposal separate and unchanged; common transport only separately reviewable paired patch, no SteamDeck/merge/rebase/client clock or renderer work",
@@ -950,11 +968,11 @@
       "E0136 closed both CGAME declaration warnings; preserve exact declarations/shared helper; actual paired source/VM/owner/resource components/ASan and changed module ABI builds sufficient",
       "Keep parser/provider HOLD/selectorOFF until whole dependency ready; no repeated channel/loop/kernel/global/P0 audit, then full audio/model/FS/CM bootstrap/profile"
     ],
-    "evidence": "evidence/iteration-0152/README.md",
+    "evidence": "evidence/iteration-0153/README.md",
     "not_external_blocker": true,
-    "review_candidate_src_tree": "84085caf803f3fa111f3d70b767f1ac4cac29a99",
-    "completed_part": "E0150–E0153 loop/event arguments/local cursor retained; E0154 original SP ID-list + registered full GAME source qualified. Native nonclient entity field-width premise closed; actual source intake/event/voice integration still pending.",
+    "review_candidate_src_tree": "78ef206daf64819321f0c9fbd68ba9cfe0f6de9b",
+    "completed_part": "E0154 original SP ID/registered full source and E0155 C2B4A typed current full-source service accepted review-only. Ordinary CG installation/CNC full native-source context and event/voice integration remain pending.",
     "review_candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
-    "next_concrete_step": "Implement a separate native SP full entity-state intake selected by accepted visibility IDs and actual registered/current owned GAME source. Preserve allocation/closed Session/firstpub/full snapshot/known+2/resource/lifetime fences; no counter overlay or skipped fields and no raw-pointer/universal actor grant. Then genuine common0xAC/native CG operation/Fresh/pool/voices/frame/seek/restart. Port NETF8 compatibility stays; do not repeat field-codec/string/cursor/selector audits."
+    "next_concrete_step": "C2B4B: wire typed1036 full current source into actual CG snapshot/source installation and corresponding CNC retained full-source context. Keep exact full record/member/current query equality, accepted visibility/raw dependency/publication frame/Session/allocation/firstpub/map/known+2 and reset/delete/reuse/callback fences. No counter overlay/field skipping/fabricated context or native32turret universal actor grant. Then genuine common0xAC/native CG operation/Fresh/pool/voices/frame/seek/restart. HOLD/selectorOFF; legacy transport stays until complete replacement."
   }
 }
