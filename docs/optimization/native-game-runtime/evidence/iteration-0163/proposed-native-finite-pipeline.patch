@@ -1,0 +1,226 @@
+diff --git a/src/client/cl_cgame.c b/src/client/cl_cgame.c
+index e50fc56..730758d 100644
+--- a/src/client/cl_cgame.c
++++ b/src/client/cl_cgame.c
+@@ -44,0 +45 @@ If you have questions concerning this license or the applicable additional terms
++#include "cl_cod1_native_voice.inc"
+diff --git a/src/client/cl_cod1_native_voice.inc b/src/client/cl_cod1_native_voice.inc
+new file mode 100644
+index 0000000..b02c6f2
+--- /dev/null
++++ b/src/client/cl_cod1_native_voice.inc
+@@ -0,0 +1,17 @@
++#include "../qcommon/vm_native_audio.h"
++extern int SV_Cod1NativeVoiceSource(const c1neReceipt_t*,const char*,c1nfSource_t*);
++/* Every use obtains real current GAME evidence. expected_serial is only an
++ * operation-local idle-dispatch continuation fence, never retained by a voice
++ * or accepted instead of the owner query. No CG stack/callback is stored. */
++uint64_t CL_Cod1NativeVoiceCurrent(const SNAScope*scope,const c1neReceipt_t*owner,const vec3_t origin,uint64_t expected_serial){
++ vmAudioHost_t before,after;CNCLease visible;gameState_t state;c1nfSource_t source;const char*marker,*alias,*info,*map;uint64_t epoch;uint32_t server;int i;
++ if(!scope||!owner||!origin||com_errorEntered||cls.state!=CA_ACTIVE||!C1NR_Valid(&scope->request)||!VM_Cod1AudioHostRead(cgvm,&before)||before.instance!=scope->cgame_instance||(expected_serial&&before.serial!=expected_serial)||before.serial>UINT64_MAX-2)return 0;
++ state=cl.gameState;marker=CNR_String(&state,CS_SOUNDS);alias=CNR_String(&state,CS_SOUNDS+scope->request.index);info=CNR_String(&state,CS_SERVERINFO);
++ if(!marker||!alias||!info||strcmp(marker,scope->request.marker)||strcmp(alias,scope->request.alias)||!C1NR_Marker(marker,&epoch,&server)||epoch!=owner->epoch||server!=(uint32_t)cl.serverId)return 0;
++ map=Info_ValueForKey(info,"mapname");if(!map||strcmp(map,scope->map))return 0;
++ for(i=1;i<256;i++){const char*s=CNR_String(&state,CS_SOUNDS+i);if(!s||(*s&&!C1NS_Name(s)))return 0;}
++ memset(&visible,0,sizeof(visible));visible.latest=cl.snap;visible.parse_count=cl.parseEntitiesNum;visible.q.source_kind=C1NC_NATIVE_SOURCE;visible.q.source_message=cl.snap.messageNum;visible.q.server_time=cl.snap.serverTime;visible.q.server_command=cl.snap.serverCommandNum;visible.q.snap_flags=(uint32_t)cl.snap.snapFlags;visible.q.state.number=owner->entity;
++ if(!CNC_Snapshot(&visible)||!SV_Cod1NativeVoiceSource(owner,marker,&source)||!VM_Cod1AudioHostRead(cgvm,&after)||after.instance!=before.instance||after.dll!=before.dll||after.entry!=before.entry||after.serial!=before.serial+2||cls.state!=CA_ACTIVE||server!=(uint32_t)cl.serverId||memcmp(&state,&cl.gameState,sizeof(state))||cl.parseEntitiesNum!=visible.parse_count||memcmp(&cl.snap,&visible.latest,sizeof(cl.snap))||memcmp(cl.snapshots+((unsigned)visible.source.messageNum&PACKET_MASK),&visible.source,sizeof(visible.source))||memcmp(cl.parseEntities+visible.parse_slot,&visible.raw,sizeof(visible.raw)))return 0;
++ if(source.kind!=C1NF_NATIVE||!source.publication_revision||source.publication_revision==UINT64_MAX||source.owner.module_revision!=owner->module_revision||source.owner.epoch!=owner->epoch||source.owner.serial!=owner->serial||source.owner.entity!=owner->entity||source.owner.generation!=owner->generation||source.owner.time!=visible.q.server_time||source.state.number!=(int)owner->entity||source.state.pos.trType!=TR_STATIONARY||memcmp(source.state.pos.trBase,origin,sizeof(vec3_t)))return 0;
++ return after.serial;
++}
+diff --git a/src/client/snd_al_lab.cpp b/src/client/snd_al_lab.cpp
+index f567ff3..e2deecc 100644
+--- a/src/client/snd_al_lab.cpp
++++ b/src/client/snd_al_lab.cpp
+@@ -32 +32 @@ API(alcGetProcAddress);API(alcCreateContext);API(alcMakeContextCurrent);API(alcD
+-API(alGetProcAddress);API(alIsExtensionPresent);API(alGetError);API(alGetString);API(alGenSources);API(alDeleteSources);API(alGenBuffers);API(alDeleteBuffers);API(alBufferData);API(alSourcei);API(alSourcef);API(alSource3f);API(alSourcePlay);API(alSourceStop);API(alGetSourcei);API(alSourceQueueBuffers);API(alSourceUnqueueBuffers);API(alListener3f);API(alListenerfv);API(alListenerf);API(alDistanceModel);API(alDopplerFactor);
++API(alGetProcAddress);API(alIsExtensionPresent);API(alGetError);API(alGetString);API(alGenSources);API(alDeleteSources);API(alGenBuffers);API(alDeleteBuffers);API(alBufferData);API(alSourcei);API(alSourcef);API(alSource3f);API(alSourcePlay);API(alSourcePause);API(alSourceStop);API(alGetSourcei);API(alSourceQueueBuffers);API(alSourceUnqueueBuffers);API(alListener3f);API(alListenerfv);API(alListenerf);API(alDistanceModel);API(alDopplerFactor);
+@@ -84 +84 @@ extern "C" int ALab_Init(int rate,int hrtf,void(*output)(const char*))try {
+- LOAD(alGetProcAddress);LOAD(alIsExtensionPresent);LOAD(alGetError);LOAD(alGetString);LOAD(alGenSources);LOAD(alDeleteSources);LOAD(alGenBuffers);LOAD(alDeleteBuffers);LOAD(alBufferData);LOAD(alSourcei);LOAD(alSourcef);LOAD(alSource3f);LOAD(alSourcePlay);LOAD(alSourceStop);LOAD(alGetSourcei);LOAD(alSourceQueueBuffers);LOAD(alSourceUnqueueBuffers);LOAD(alListener3f);LOAD(alListenerfv);LOAD(alListenerf);LOAD(alDistanceModel);LOAD(alDopplerFactor);
++ LOAD(alGetProcAddress);LOAD(alIsExtensionPresent);LOAD(alGetError);LOAD(alGetString);LOAD(alGenSources);LOAD(alDeleteSources);LOAD(alGenBuffers);LOAD(alDeleteBuffers);LOAD(alBufferData);LOAD(alSourcei);LOAD(alSourcef);LOAD(alSource3f);LOAD(alSourcePlay);LOAD(alSourcePause);LOAD(alSourceStop);LOAD(alGetSourcei);LOAD(alSourceQueueBuffers);LOAD(alSourceUnqueueBuffers);LOAD(alListener3f);LOAD(alListenerfv);LOAD(alListenerf);LOAD(alDistanceModel);LOAD(alDopplerFactor);
+diff --git a/src/client/snd_al_lab.h b/src/client/snd_al_lab.h
+index 9b222d9..46c3a74 100644
+--- a/src/client/snd_al_lab.h
++++ b/src/client/snd_al_lab.h
+@@ -41 +41 @@ enum { ALAB_NATIVE_ERROR=-1, ALAB_NATIVE_ABSENT=0,
+-       ALAB_NATIVE_PLAYING=1, ALAB_NATIVE_COMPLETE=2 };
++       ALAB_NATIVE_PLAYING=1, ALAB_NATIVE_COMPLETE=2, ALAB_NATIVE_PAUSED=3 };
+@@ -53,0 +54 @@ void ALab_NativeClear(void);
++int ALab_NativePause(int slot,unsigned long long cookie,unsigned long long resource,int paused);
+diff --git a/src/client/snd_al_lab.inc b/src/client/snd_al_lab.inc
+index 2c10795..f913902 100644
+--- a/src/client/snd_al_lab.inc
++++ b/src/client/snd_al_lab.inc
+@@ -42,2 +42,2 @@ void S_AL_RenderBlock(portable_samplepair_t *paint,int frames){
+- if(loadedOutput)ALab_Render((int*)paint,frames);
+- else ALab_Skip(frames); /* keep base PCM this block, advance existing AL clock */
++ if(loadedOutput)(void)S_Cod1NativeVoiceALOutput((int*)paint,frames);
++ else {S_Cod1NativeVoiceClear();ALab_Skip(frames);} /* keep base PCM this block */
+diff --git a/src/client/snd_al_native.inc b/src/client/snd_al_native.inc
+index 156dfe2..2028407 100644
+--- a/src/client/snd_al_native.inc
++++ b/src/client/snd_al_native.inc
+@@ -8 +8 @@ bool nativeSlot(int slot) noexcept {return (slot>=0&&slot<32)||(slot>=45&&slot<N
+-struct NativeVoice {Voice voice;unsigned long long cookie=0,resource=0,revision=0,contextId=0,serial=0;bool loop=false;};
++struct NativeVoice {Voice voice;unsigned long long cookie=0,resource=0,revision=0,contextId=0,serial=0;bool loop=false,paused=false;};
+@@ -119 +119 @@ extern "C" int ALab_NativeUpdate(int slot,unsigned long long cookie,unsigned lon
+- return ALab_NativeStatus(slot,cookie,resource)==ALAB_NATIVE_PLAYING;
++ {int status=ALab_NativeStatus(slot,cookie,resource);return status==ALAB_NATIVE_PLAYING||status==ALAB_NATIVE_PAUSED;}
+@@ -133 +133,2 @@ extern "C" int ALab_NativeStatus(int slot,unsigned long long cookie,unsigned lon
+- if(state==AL_PLAYING)return ALAB_NATIVE_PLAYING;
++ if(state==AL_PAUSED&&v.paused)return ALAB_NATIVE_PAUSED;
++ if(state==AL_PLAYING&&!v.paused)return ALAB_NATIVE_PLAYING;
+@@ -145,0 +147,10 @@ extern "C" int ALab_NativeRelease(int slot,unsigned long long cookie) {
++
++extern "C" int ALab_NativePause(int slot,unsigned long long cookie,unsigned long long resource,int paused){
++ if(!nativeSlot(slot)||(paused!=0&&paused!=1))return 0;auto &v=nativeVoices[slot];auto revision=nativeRevision,id=loadedContext,serial=v.serial;auto source=v.voice.source;
++ auto current=[&](){return nativeCurrent(revision,id)&&v.cookie==cookie&&v.resource==resource&&v.serial==serial&&v.voice.source==source;};
++ int status=ALab_NativeStatus(slot,cookie,resource);if(!current()||(status!=ALAB_NATIVE_PLAYING&&status!=ALAB_NATIVE_PAUSED))return 0;
++ if((status==ALAB_NATIVE_PAUSED)==(paused!=0))return 1;
++ if(paused)qalSourcePause(source);else qalSourcePlay(source);if(!current())return 0;
++ ALint state=0;qalGetSourcei(source,AL_SOURCE_STATE,&state);if(!current())return 0;auto error=qalGetError();
++ if(!current()||error!=AL_NO_ERROR||state!=(paused?AL_PAUSED:AL_PLAYING))return 0;v.paused=paused!=0;return 1;
++}
+diff --git a/src/client/snd_cod1_native_voice.h b/src/client/snd_cod1_native_voice.h
+index 1deeeb7..cfdf2ab 100644
+--- a/src/client/snd_cod1_native_voice.h
++++ b/src/client/snd_cod1_native_voice.h
+@@ -5,2 +5,3 @@
+-/* ENGINE-owned finite voice state/pins only. Initialization is not audible
+- * playback, no CG token or retained callback/context is created. */
++/* ENGINE-owned finite state/PCM pins and physical intake. Audible output
++ * requires separate live ENGINE/GAME validation of the whole output block.
++ * No CG playback token or retained callback/context is created. */
+@@ -10,0 +12,2 @@ int S_Cod1NativeVoiceUses(const void*);
++int S_Cod1NativeVoiceALOutput(int*,int);
++uint64_t CL_Cod1NativeVoiceCurrent(const SNAScope*,const c1neReceipt_t*,const vec3_t,uint64_t);
+diff --git a/src/client/snd_cod1_native_voice.inc b/src/client/snd_cod1_native_voice.inc
+index d75359c..e63ab46 100644
+--- a/src/client/snd_cod1_native_voice.inc
++++ b/src/client/snd_cod1_native_voice.inc
+@@ -1,3 +1,3 @@
+-/* Independent native voice owner. No SLDScene/SCV authority is borrowed.
+- * This stage initializes finite records and real PCM pins at the CNO caller;
+- * backend output, frame transitions/EOF and loop refresh remain OFF/pending. */
++/* Independent finite native owner. The actual CNO owns synchronous intake;
++ * actual idle ENGINE/GAME queries authorize each physical output block.
++ * No SLD scene or retained CG callback/request supplies ongoing authority. */
+@@ -7,0 +8,3 @@ static int snvBusy;
++#include "../qcommon/vm_invocation_cleanup.h"
++static short*snvPendingPCM;
++static uint64_t snvAbortCookie;
+@@ -13,0 +17,9 @@ static int SNV_Resource(const SNVRow*r){C1PCMSource source;return r->handle>0&&r
++static int SNV_Bound(const SNVRow*r){SNARow*a;return SNV_Resource(r)&&(a=snaRows[r->fresh.scope.request.index])!=NULL&&a->generation==r->fresh.alias_generation&&!memcmp(&a->scope,&r->fresh.scope,sizeof(a->scope))&&r->fresh.variant<a->plan.count&&!a->loop&&a->handles[r->fresh.variant]==r->handle&&a->resources[r->fresh.variant]==r->fresh.resource&&a->plan.variants[r->fresh.variant].native_channel==r->fresh.native_channel;}
++/* Retained port panning/attenuation leaf, not a claim of original Miles
++ * spatial parity. Native channel/rate/ownership never use RTCW ordinals. */
++static int SNV_Gain(const SNVRow*r,float*out){const Cod1SSVariant*v;int left,right,master,relative=!C1SC_Spatial(r->fresh.native_channel);float gain;
++ if(!SNV_Bound(r)||!s_volume||!s_mute)return 0;v=&snaRows[r->fresh.scope.request.index]->plan.variants[r->fresh.variant];master=(int)(127*r->fresh.gain+.5f);
++ if(relative)left=right=master;else S_Cod1SpatializeSlave(r->origin,master,&left,&right,v->dist_min,v->dist_max,-1);
++ gain=relative?(float)left/256*1.41421356f:(float)(left+right)/256*.70710678f;gain*=s_mute->integer?0:s_volume->value*snd.volCurrent;
++ if(!C1NF_Finite(gain))return 0;if(gain<0)gain=0;if(gain>4)gain=4;*out=gain;return 1;
++}
+@@ -19 +31,11 @@ static int SNV_Current(void*context){SNVLease*l=context;return l&&snvBusy&&snvRe
+-int S_Cod1NativeVoiceInitialize(const c1noRequest_t*input,const SNAChoice*choice,int(*current)(void*),void*context){SNVLease l;SNVRow next;SNARow*alias;void*lock;int slot,ok=0;
++/* The actual VM abort slot owns only resident ENGINE cleanup and heap PCM,
++ * never a caller stack/context or DLL callback. Publication remains refused. */
++static void SNV_Abandoned(void*unused){short*pcm=snvPendingPCM;(void)unused;snvPendingPCM=NULL;snvAbortCookie=0;S_Cod1NativeVoiceClear();free(pcm);memset(&snvPending,0,sizeof(snvPending));snvBusy=0;}
++static int SNV_Reclaim(SNVLease*l,const SNVRow*next){int begin=C1SC_Spatial(next->fresh.native_channel)?0:45,i;
++ for(i=begin;i<begin+32;i++)if(snvRows[i].active){SNVRow old=snvRows[i];int status;
++  if(!SNV_Current(l))return 0;status=ALab_NativeStatus(i,old.serial,old.fresh.resource);if(!SNV_Current(l))return 0;
++  if(status==ALAB_NATIVE_COMPLETE||status==ALAB_NATIVE_ABSENT){memset(snvRows+i,0,sizeof(snvRows[i]));ALab_NativeRelease(i,old.serial);if(!SNV_Current(l))return 0;}
++  else if(status!=ALAB_NATIVE_PLAYING&&status!=ALAB_NATIVE_PAUSED)return 0;
++ }return 1;
++}
++int S_Cod1NativeVoiceInitialize(const c1noRequest_t*input,const SNAChoice*choice,int(*current)(void*),void*context){SNVLease l;SNVRow next;SNARow*alias;sndBuffer*part;short*pcm=NULL;void*lock;int slot=-1,ok=0,copied=0,relative;float gain,pitch;
+@@ -21 +43 @@ int S_Cod1NativeVoiceInitialize(const c1noRequest_t*input,const SNAChoice*choice
+- memset(&l,0,sizeof(l));l.q=*input;l.choice=*choice;l.borrowed=input;l.borrowed_choice=choice;l.current=current;l.context=context;l.lock=crit;l.revision=snvRevision;l.rate=dma.speed;
++ memset(&next,0,sizeof(next));memset(&l,0,sizeof(l));l.q=*input;l.choice=*choice;l.borrowed=input;l.borrowed_choice=choice;l.current=current;l.context=context;l.lock=crit;l.revision=snvRevision;l.rate=dma.speed;
+@@ -30 +52,41 @@ int S_Cod1NativeVoiceInitialize(const c1noRequest_t*input,const SNAChoice*choice
+- slot=SNV_Choose(&next);if(slot<0)goto done;next.serial=++snvSerial;snvRows[slot]=next;ok=1;
++ if(!ALab_NativeReady(next.rate)||!SNV_Reclaim(&l,&next))goto done;
++ slot=SNV_Choose(&next);if(slot<0||next.length>INT_MAX/2||!SNV_Gain(&next,&gain))goto done;
++ next.serial=++snvSerial;snvPending=next;relative=!C1SC_Spatial(next.fresh.native_channel);pitch=(float)next.fresh.effective_rate/(float)next.fresh.source.rate;
++ pcm=malloc((size_t)next.length*sizeof(short));if(!pcm)goto done;snvPendingPCM=pcm;snvAbortCookie=VM_Cod1InvocationArmAbort(SNV_Abandoned,NULL);if(!snvAbortCookie)goto done;
++ for(part=next.data;part&&copied<next.length;part=part->next){int count=next.length-copied;if(count>SND_CHUNK_SIZE)count=SND_CHUNK_SIZE;memcpy(pcm+copied,part->sndChunk,(size_t)count*sizeof(short));copied+=count;}
++ if(copied!=next.length||!SNV_Current(&l)||!SNV_Bound(&next)||!ALab_NativePrepareOneShot(slot,next.serial,next.fresh.resource,pcm,next.length,next.rate,next.origin,relative,0,gain,pitch,0)||!SNV_Current(&l)||!SNV_Bound(&next))goto done;
++ if(!ALab_NativeCommit(slot,next.serial)||!SNV_Current(&l)||!SNV_Bound(&next))goto done;
++ if(next.fresh.clock.paused&&(!ALab_NativePause(slot,next.serial,next.fresh.resource,1)||!SNV_Current(&l)))goto done;
++ snvRows[slot]=next;ok=1;
++done:if(snvAbortCookie){VM_Cod1InvocationClearAbort(snvAbortCookie);snvAbortCookie=0;}free(snvPendingPCM);snvPendingPCM=NULL;if(!ok&&next.serial){ALab_NativeAbort(next.serial);if(slot>=0)ALab_NativeRelease(slot,next.serial);}memset(&snvPending,0,sizeof(snvPending));snvBusy=0;
++unlocked:Sys_LeaveCriticalSection(lock);return ok;
++}
++
++typedef struct {uint64_t revision,host_serial;void*lock;int rate,mute;float volume,fade;vec3_t listener;vec3_t axis[3];SNCReceipt clock;} SNVOutputLease;
++static int SNV_OutputPure(const SNVOutputLease*l){return snvBusy&&snvRevision==l->revision&&crit==l->lock&&snd.s_soundStarted&&!snd.s_soundMute&&dma.speed==l->rate&&s_mute&&s_volume&&s_mute->integer==l->mute&&s_volume->value==l->volume&&snd.volCurrent==l->fade&&!memcmp(listener_origin,l->listener,sizeof(l->listener))&&!memcmp(listener_axis,l->axis,sizeof(l->axis))&&S_Cod1NativeClockCurrent(&l->clock);}
++static int SNV_OutputCurrent(SNVOutputLease*l,const SNVRow*r){uint64_t serial;if(!SNV_OutputPure(l)||!SNV_Bound(r))return 0;
++ serial=CL_Cod1NativeVoiceCurrent(&r->fresh.scope,&r->owner,r->origin,l->host_serial);if(!serial)return 0;l->host_serial=serial;return SNV_OutputPure(l)&&SNV_Bound(r)&&r->fresh.clock.audio_instance==l->clock.audio_instance;
++}
++int S_Cod1NativeVoiceALOutput(int*pairs,int frames){SNVOutputLease l;portable_samplepair_t candidate[PAINTBUFFER_SIZE];void*lock;int i,ok=0;
++ if(!pairs||frames<=0||frames>PAINTBUFFER_SIZE)return 0;
++ if(!S_Cod1NativeVoiceUses(NULL)){ALab_Render(pairs,frames);return ALab_Active();}
++ if(!crit||snvBusy)return 0;lock=crit;Sys_EnterCriticalSection(lock);
++ if(snvBusy||crit!=lock)goto unlocked;snvBusy=1;memset(&l,0,sizeof(l));l.lock=lock;l.revision=snvRevision;l.rate=dma.speed;
++ if(!s_mute||!s_volume||!S_Cod1NativeClockRead(&l.clock)||!ALab_NativeReady(l.rate))goto failed;
++ l.mute=s_mute->integer;l.volume=s_volume->value;l.fade=snd.volCurrent;memcpy(l.listener,listener_origin,sizeof(l.listener));memcpy(l.axis,listener_axis,sizeof(l.axis));
++ for(i=0;i<77;i++)if(snvRows[i].active){SNVRow row=snvRows[i];C1NFMath math;int status;float gain,pitch;snvPending=row;
++  if(!SNV_OutputCurrent(&l,&row))goto failed;status=ALab_NativeStatus(i,row.serial,row.fresh.resource);if(!SNV_OutputCurrent(&l,&row))goto failed;
++  if(status==ALAB_NATIVE_COMPLETE){memset(snvRows+i,0,sizeof(snvRows[i]));ALab_NativeRelease(i,row.serial);if(!SNV_OutputPure(&l))goto failed;memset(&snvPending,0,sizeof(snvPending));continue;}
++  if((status!=ALAB_NATIVE_PLAYING&&status!=ALAB_NATIVE_PAUSED)||!C1NF_Derive(&row.fresh.source,(unsigned)C1SC_Spatial(row.fresh.native_channel),0,l.clock.scale,row.fresh.pitch,l.clock.now,0,0,&math)||!SNV_Gain(&row,&gain))goto failed;
++  pitch=(float)math.rate/(float)row.fresh.source.rate;
++  if(!ALab_NativeUpdate(i,row.serial,row.fresh.resource,row.origin,!C1SC_Spatial(row.fresh.native_channel),0,gain,pitch)||!SNV_OutputCurrent(&l,&row)||!ALab_NativePause(i,row.serial,row.fresh.resource,l.clock.paused!=0)||!SNV_OutputCurrent(&l,&row))goto failed;
++  memset(&snvPending,0,sizeof(snvPending));
++ }
++ if(!SNV_OutputPure(&l))goto failed;
++ /* Render into an owned block. A backend/log callback may invalidate native
++  * state; only the second live owner/continuation check publishes the PCM.
++  * Legacy/base paint remains intact on refusal; no replay/rollback follows. */
++ ALab_Render((int*)candidate,frames);if(!ALab_Active()||!SNV_OutputPure(&l))goto failed;
++ for(i=0;i<77;i++)if(snvRows[i].active){snvPending=snvRows[i];if(!SNV_OutputCurrent(&l,snvRows+i))goto failed;memset(&snvPending,0,sizeof(snvPending));}
++ memcpy(pairs,candidate,(size_t)frames*sizeof(*candidate));ok=1;goto done;
++failed:S_Cod1NativeVoiceClear();
+diff --git a/src/qcommon/vm_invocation.inc b/src/qcommon/vm_invocation.inc
+index e177b2c..9116653 100644
+--- a/src/qcommon/vm_invocation.inc
++++ b/src/qcommon/vm_invocation.inc
+@@ -5,0 +6 @@ static uint64_t vmInvocationSerial,vmInvocationIdentity;
++#include "vm_native_audio.h"
+@@ -14,0 +16,4 @@ static uint64_t vmInvocationAbortSerial;
++int VM_Cod1AudioHostRead(vm_t*vm,vmAudioHost_t*out){vmAudioHost_t value;
++ if(!out||!vm||!vm->invocationIdentity||!vm->dllHandle||!vm->entryPoint||vmCurrentInvocation.invocation||vmInvocationAbort.cookie||!vmInvocationSerial||vmInvocationSerial==UINT64_MAX)return 0;
++ memset(&value,0,sizeof(value));value.vm=vm;value.current=currentVM;value.instance=vm->invocationIdentity;value.serial=vmInvocationSerial;value.dll=(uintptr_t)vm->dllHandle;value.entry=(uintptr_t)vm->entryPoint;*out=value;return 1;
++}
+diff --git a/src/qcommon/vm_native_audio.h b/src/qcommon/vm_native_audio.h
+new file mode 100644
+index 0000000..faa2546
+--- /dev/null
++++ b/src/qcommon/vm_native_audio.h
+@@ -0,0 +1,8 @@
++#ifndef VM_NATIVE_AUDIO_H
++#define VM_NATIVE_AUDIO_H
++/* Private ENGINE metadata at an idle dispatch boundary. This is not a fake
++ * CG invocation, owner token or public DLL ABI. currentVM may be sticky after
++ * ordinary VM_Call; the actual invocation record must be inactive. */
++typedef struct {vm_t*vm,*current;uint64_t instance,serial;uintptr_t dll,entry;} vmAudioHost_t;
++int VM_Cod1AudioHostRead(vm_t*,vmAudioHost_t*);
++#endif
+diff --git a/src/server/sv_cod1_native_sound_entity.inc b/src/server/sv_cod1_native_sound_entity.inc
+index b53974b..681848a 100644
+--- a/src/server/sv_cod1_native_sound_entity.inc
++++ b/src/server/sv_cod1_native_sound_entity.inc
+@@ -81,0 +82,17 @@ int SV_Cod1NativeEntitySourceRead(unsigned slot,int snapshot_time,const char*mar
++
++/* A sound render runs outside the borrowed CG invocation. Execute the actual
++ * read-only GAME owner query from the real idle ENGINE dispatch boundary;
++ * never invent a parent CG command or relax the existing parent-query path. */
++#include "../qcommon/vm_native_audio.h"
++int SV_Cod1NativeVoiceSource(const c1neReceipt_t*expected,const char*marker,c1nfSource_t*out){
++ vmAudioHost_t before,after;c1neReceipt_t owner,returned;c1neRequest_t q,intent;c1nfSource_t value;C1NERow*row;uint64_t revision,journal;vm_t*game;int server,time,state,count,size;void*entities;
++ if(!expected||!marker||!out||!c1neJournal||c1neJournal==UINT64_MAX||c1neReading||com_errorEntered||(row=C1NE_Find(expected->entity))==NULL||!C1NE_Bank(expected->epoch)||strcmp(marker,c1nsOwned.marker)||!C1NE_AllocationRead(expected->entity,&row->state,&owner)||owner.module_revision!=expected->module_revision||owner.epoch!=expected->epoch||owner.serial!=expected->serial||owner.entity!=expected->entity||owner.generation!=expected->generation||!VM_Cod1AudioHostRead(gvm,&before)||before.serial>UINT64_MAX-2)return 0;
++ memset(&value,0,sizeof(value));value.kind=C1NF_NATIVE;value.publication_revision=c1neJournal;value.owner=owner;value.state=row->state;
++ memset(&q,0,sizeof(q));q.version=C1NE_VERSION;q.bytes=sizeof(q);q.operation=C1NE_CURRENT;q.epoch=owner.epoch;q.serial=owner.serial;q.entity=owner.entity;q.generation=owner.generation;q.target_time=owner.time;q.state=value.state;intent=q;
++ game=gvm;revision=c1nsRevision;journal=c1neJournal;server=sv.serverId;time=svs.time;state=sv.state;entities=sv.gentities;count=sv.num_entities;size=sv.gentitySize;c1neReading=1;
++ if(VM_Call(game,C1NE_CURRENT_COMMAND,(int)(intptr_t)&q,(int)sizeof(q))!=C1NE_OK)goto failed;
++ if(com_errorEntered||gvm!=game||c1nsRevision!=revision||c1neJournal!=journal||sv.serverId!=server||svs.time!=time||sv.state!=state||sv.gentities!=entities||sv.num_entities!=count||sv.gentitySize!=size||memcmp(&q,&intent,sizeof(q))||!VM_Cod1AudioHostRead(game,&after))goto failed;
++ if(after.instance!=before.instance||after.dll!=before.dll||after.entry!=before.entry||after.serial!=before.serial+2||after.current!=(before.current?before.current:game)||!C1NE_AllocationRead(owner.entity,&value.state,&returned)||memcmp(&returned,&owner,sizeof(owner))||strcmp(marker,c1nsOwned.marker))goto failed;
++ c1neReading=0;*out=value;return 1;
++failed:c1neReading=0;return 0;
++}

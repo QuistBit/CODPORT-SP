@@ -1,5 +1,7 @@
 # Module ABI status
 
+**0163/E0165:** private ENGINE idle VM metadata/native current-source/finite output/pause interfaces only; VM struct and DLL/syscall/wire/CG layouts unchanged. CGABI458811/GAME196685/request1504/seven gates retained. Full4modules/finalENGINE/165deps/11raw inputs/noC4013/exports PASS; old actual seven-size ABI probe reused after exact public-header/CG-source diff. [Patch/proofs/limits](evidence/iteration-0163/README.md). Idle host serial is synchronous continuation, never CG/event/playback authority; actual live query remains mandatory.
+
 **0162/E0164:** private ENGINE ALab_Native finite backend and exact record-retirement API only; no DLL/syscall/wire/CG layout change. Existing1037/v1/1504/CGABI458811/GAME196685/seven gates unchanged. ENGINE7actual header consumers then final1C++TU compile/link,62deps/4raw inputs/noC4013 PASS; GAME/CG/UI/103deps+ABI reused unchanged. [Patch/proofs/limits](evidence/iteration-0162/README.md). Physical Commit is device state, never CG/GAME owner grant; CNO output/frame not attached, selector OFF.
 
 **0161/E0163:** internal ENGINE native finite-voice API/lifecycle hooks only, no DLL/syscall/wire/CG layout change. Existing1037/v1/1504/CGABI458811/GAME196685/seven gates unchanged; E0162 ABI proof reused after exact public-header/CG-source diff. Full4modules/165deps/9ENGINE-input compile+exports PASS. [Review patch/limits](evidence/iteration-0161/README.md). Initialized record is not playback acknowledgement; selector OFF.

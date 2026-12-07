@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 162,
+  "last_completed_development_iteration": 163,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 98,
+    "completed_iterations_since_anchor": 99,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0164 unapplied real native finite physical backend/retirement accepted; CNO/frame/output attachment, user3800 and VPS input pending. No new game/full attempt/pass.",
+      "reason": "E0165 unapplied actual finite CNO/live output components accepted; loops/base fallback/map/thread/error, user3800 and VPS input pending. No new full game attempt/pass.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 162
+      "last_checked_iteration": 163
     }
   },
   "last_full_training_attempt": {
@@ -452,17 +452,19 @@
       }
     ],
     "last_research_result": {
-      "id": "E0164-native-finite-physical-backend",
-      "iteration": 162,
-      "source_parent": "92b4761606a6317560f7c7455d7abdecb62c87c3",
+      "id": "E0165-actual-finite-CNO-live-output",
+      "iteration": 163,
+      "source_parent": "e96a8cd46a80ab66ca05e3e48d27c976f3e69357",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_REVIEW_PATCH_ACTUAL_NATIVE_FINITE_PHYSICAL_BACKEND_ACCEPTED",
+      "status": "BOUNDED_REVIEW_PATCH_ACTUAL_FINITE_CNO_LIVE_OUTPUT_ACCEPTED",
       "production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "dc55dd57039438b5e7c6990c0dd4be2348dd0ed8",
+      "proposal_src_tree": "1d016e8bea54ec2c415670a2a97a7b755ffe2395",
+      "pipeline_groups": 20,
+      "idle_root_groups": 21,
+      "retained_source_groups": 160,
       "native_backend_groups": 22,
       "retained_backend_groups": 36,
-      "physical_retirement_hook_groups": 4,
       "finite_voice_groups": 16,
       "operation_groups": 17,
       "binding_groups": 80,
@@ -470,20 +472,22 @@
       "CGAME_ABI": 458811,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0162/README.md"
+      "evidence": "evidence/iteration-0163/README.md"
     },
     "last_component_result": {
-      "id": "E0164-native-finite-physical-backend",
-      "iteration": 162,
-      "source_parent": "92b4761606a6317560f7c7455d7abdecb62c87c3",
+      "id": "E0165-actual-finite-CNO-live-output",
+      "iteration": 163,
+      "source_parent": "e96a8cd46a80ab66ca05e3e48d27c976f3e69357",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_REVIEW_PATCH_ACTUAL_NATIVE_FINITE_PHYSICAL_BACKEND_ACCEPTED",
+      "status": "BOUNDED_REVIEW_PATCH_ACTUAL_FINITE_CNO_LIVE_OUTPUT_ACCEPTED",
       "production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "dc55dd57039438b5e7c6990c0dd4be2348dd0ed8",
+      "proposal_src_tree": "1d016e8bea54ec2c415670a2a97a7b755ffe2395",
+      "pipeline_groups": 20,
+      "idle_root_groups": 21,
+      "retained_source_groups": 160,
       "native_backend_groups": 22,
       "retained_backend_groups": 36,
-      "physical_retirement_hook_groups": 4,
       "finite_voice_groups": 16,
       "operation_groups": 17,
       "binding_groups": 80,
@@ -491,7 +495,7 @@
       "CGAME_ABI": 458811,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0162/README.md"
+      "evidence": "evidence/iteration-0163/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -537,17 +541,19 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0164-native-finite-physical-backend",
-      "iteration": 162,
-      "source_parent": "92b4761606a6317560f7c7455d7abdecb62c87c3",
+      "id": "E0165-actual-finite-CNO-live-output",
+      "iteration": 163,
+      "source_parent": "e96a8cd46a80ab66ca05e3e48d27c976f3e69357",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_REVIEW_PATCH_ACTUAL_NATIVE_FINITE_PHYSICAL_BACKEND_ACCEPTED",
+      "status": "BOUNDED_REVIEW_PATCH_ACTUAL_FINITE_CNO_LIVE_OUTPUT_ACCEPTED",
       "production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "dc55dd57039438b5e7c6990c0dd4be2348dd0ed8",
+      "proposal_src_tree": "1d016e8bea54ec2c415670a2a97a7b755ffe2395",
+      "pipeline_groups": 20,
+      "idle_root_groups": 21,
+      "retained_source_groups": 160,
       "native_backend_groups": 22,
       "retained_backend_groups": 36,
-      "physical_retirement_hook_groups": 4,
       "finite_voice_groups": 16,
       "operation_groups": 17,
       "binding_groups": 80,
@@ -555,7 +561,7 @@
       "CGAME_ABI": 458811,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0162/README.md"
+      "evidence": "evidence/iteration-0163/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -965,7 +971,8 @@
       "E0161 common native GAME event helper/owned cooldown0xAC alias PLAY publication;96producer/19cooldown+162factory/85entity/16loop groups/config ASan/GAME compile60deps; three-file unapplied review patch, no module ABI change.",
       "E0162 actual CG0xAC/loop operation1037/v1/1504 through current full-source/binding/registered choice,17new+80binding/13choice/9CG+12apply/101legacy per ASan/full4modules/7size CGABI458811.11file OFF paired review patch, no playback ACK.",
       "E0163 actual finite native voice record/Fresh/pools/PCM pins at CNO and exact server/module/alias/cache/clock retirement;16finite+17CNO/80binding/13choice and2SVhook+160source/config ASan/full4modules/9ENGINEfiles; public ABI unchanged, OFF.",
-      "E0164 real disjoint finite native physical backend64slots with PCM/output/EOF/status and exact logical-before-physical Clear/Retire;22native+36backend/4retirement+16finite/17CNO/80binding/13choice/config ASan/ENGINE7then1TU/62deps/4files; CNO/frame output not attached, ABI unchanged/OFF."
+      "E0164 real disjoint finite native physical backend64slots with PCM/output/EOF/status and exact logical-before-physical Clear/Retire;22native+36backend/4retirement+16finite/17CNO/80binding/13choice/config ASan/ENGINE7then1TU/62deps/4files; CNO/frame output not attached, ABI unchanged/OFF.",
+      "E0165 actual finite CNO→PCM/native output with genuine idle VM+2/current GAME owner/latest CL visibility/config/resource and before-after render continuation;20pipeline+16finite/17CNO/80binding/13choice,21root+160source,22native+36backend/config ASan/full4modules/11ENGINEfiles; public ABI unchanged/OFF."
     ],
     "acceptance": [
       "Own sound branch/server33file proposal separate and unchanged; common transport only separately reviewable paired patch, no SteamDeck/merge/rebase/client clock or renderer work",
@@ -977,11 +984,11 @@
       "E0136 closed both CGAME declaration warnings; preserve exact declarations/shared helper; actual paired source/VM/owner/resource components/ASan and changed module ABI builds sufficient",
       "Keep parser/provider HOLD/selectorOFF until whole dependency ready; no repeated channel/loop/kernel/global/P0 audit, then full audio/model/FS/CM bootstrap/profile"
     ],
-    "evidence": "evidence/iteration-0162/README.md",
+    "evidence": "evidence/iteration-0163/README.md",
     "not_external_blocker": true,
-    "review_candidate_src_tree": "dc55dd57039438b5e7c6990c0dd4be2348dd0ed8",
-    "completed_part": "E0164 actual disjoint finite native OpenAL PCM prepare/commit/output/EOF/status and logical-before-physical retirement accepted bounded.22native+36backend/4retirement+16finite/17CNO/80binding/13choice/config ASan/ENGINE PASS. CNO/frame playback still unconnected; physical and C proofs separate, selectorOFF.",
+    "review_candidate_src_tree": "1d016e8bea54ec2c415670a2a97a7b755ffe2395",
+    "completed_part": "E0165 actual finite CNO PCM commit plus idle ENGINE/GAME/CL live output, pause/current integer-rate/EOF/sealed PCM and resident transient abort cleanup accepted bounded.20pipeline/21root/22physical plus retained/config ASan/full4modules/finalENGINE PASS. GAME/panning/outer leaves authored; loops/base fallback/map/thread/full error pending, selectorOFF.",
     "review_candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
-    "next_concrete_step": "C2B4C2B2B connect actual CNO finite Fresh/PCM upload/commit/status to ongoing native owner/Session/frame lifetime and real pre-render authorization, then pause/current integer-rate/seek/EOF/base fallback and loop refresh/retirement. Use disjoint implemented backend, no retained CNO callbacks or historical record as permission. HOLD/selectorOFF; no more capture/getter-only stages."
+    "next_concrete_step": "C2B4C2B3 implement actual CNO native loop refresh/retirement and real looping backend through live pre-render ownership; choose-before-refresh/0Fresh on refresh/retained handle-pitch-minvol/render origin, Fresh2 only new loops and alias0/stale retirement. Then base native fallback/original spatial-wet EAL/map readiness/sound-thread/error/restart acceptance before activation. No new getter-only layer; HOLD/selectorOFF."
   }
 }
