@@ -1,0 +1,144 @@
+diff --git a/src/cgame/cg_cod1_native_sound_operation.inc b/src/cgame/cg_cod1_native_sound_operation.inc
+new file mode 100644
+index 0000000..3882b63
+--- /dev/null
++++ b/src/cgame/cg_cod1_native_sound_operation.inc
+@@ -0,0 +1,18 @@
++#include "../game/bg_cod1_native_sound_operation.h"
++/* Actual native operation caller; all mutable public packet fields stay exact.
++ * Result2 means registered choice prefix, never audio or a playback receipt. */
++int CG_Cod1NativeSoundOperation(const centity_t*cent,unsigned operation,uint32_t cursor,const vec3_t origin){c1noRequest_t q,intent;snapshot_t*s;int time,result;unsigned index;const char*alias;
++ if(!origin)return 0;memset(&q,0,sizeof(q));if(!CG_CNC_Capture(cent,&q.binding.entity,&s,&time)||q.binding.entity.source_kind!=C1NC_NATIVE_SOURCE)return 0;
++ q.version=C1NO_VERSION;q.bytes=sizeof(q);q.operation=operation;q.cursor=cursor;memcpy(q.origin,origin,sizeof(q.origin));
++ index=operation==C1NO_LOOP?(unsigned)q.binding.entity.state.loopSound:(unsigned)q.binding.entity.state.eventParms[cursor&(MAX_EVENTS-1)];
++ q.binding.version=C1NB_VERSION;q.binding.bytes=sizeof(q.binding);q.binding.resource.version=C1NR_VERSION;q.binding.resource.bytes=sizeof(q.binding.resource);q.binding.resource.index=index;memcpy(q.binding.resource.marker,q.binding.entity.marker,49);
++ if(index<1||index>255)return 0;alias=CG_ConfigString(CS_SOUNDS+(int)index);if(!alias||strlen(alias)>=sizeof(q.binding.resource.alias))return 0;strcpy(q.binding.resource.alias,alias);if(!C1NO_Valid(&q))return 0;intent=q;
++ result=trap_Cod1NativeSoundOperation(&q);
++ return result==C1NO_SELECTED&&!memcmp(&q,&intent,sizeof(q))&&CG_CNC_Return(cent,&q.binding.entity,s,time)&&!memcmp(origin,q.origin,sizeof(q.origin))&&!strcmp(CG_ConfigString(CS_SOUNDS+(int)index),q.binding.resource.alias)?C1NO_SELECTED:0;
++}
++/* Return the domain independently of selection outcome: native/invalid never
++ * falls into RTCW loop handles. Alias0 remains no loop operation, not Stop. */
++int CG_Cod1NativeSoundLoop(centity_t*cent){c1nfQuery_t query;c1nfSource_t source;int kind;
++ if(!cent)return -1;if(cent->currentState.number<MAX_CLIENTS)return 0;kind=CG_Cod1NativeSnapshotContext(cent,&query,&source);
++ if(kind==C1NF_NATIVE){if(cent->currentState.loopSound)(void)CG_Cod1NativeSoundOperation(cent,C1NO_LOOP,0,cent->lerpOrigin);return 1;}return kind<0?-1:0;
++}
+diff --git a/src/cgame/cg_ents.c b/src/cgame/cg_ents.c
+index 62fe9f1..4739471 100644
+--- a/src/cgame/cg_ents.c
++++ b/src/cgame/cg_ents.c
+@@ -486,0 +487,2 @@ static void CG_EntityEffects( centity_t *cent ) {
++	// Native operation uses its own source/binding; legacy loop handles stay separate.
++	if(CG_Cod1NativeSoundLoop(cent)==0){
+@@ -531,0 +534 @@ static void CG_EntityEffects( centity_t *cent ) {
++	} // native/legacy loop domain
+diff --git a/src/cgame/cg_event.c b/src/cgame/cg_event.c
+index f814301..cf4d4a1 100644
+--- a/src/cgame/cg_event.c
++++ b/src/cgame/cg_event.c
+@@ -2977 +2977,2 @@ skipEvent:
+-			CG_EntityEventArgs(cent,cent->lerpOrigin,event,eventParm);
++			if((unsigned)event==C1NO_ALIAS_EVENT){if(CG_Cod1NativeSoundOperation(cent,C1NO_EVENT,start,cent->lerpOrigin)!=C1NO_SELECTED)return 0;}
++            else CG_EntityEventArgs(cent,cent->lerpOrigin,event,eventParm);
+diff --git a/src/cgame/cg_local.h b/src/cgame/cg_local.h
+index 0fdffea..e487197 100644
+--- a/src/cgame/cg_local.h
++++ b/src/cgame/cg_local.h
+@@ -2709,0 +2710,5 @@ int CG_Cod1NativeSnapshotContext(const centity_t*,c1nfQuery_t*,c1nfSource_t*);
++
++#include "../game/bg_cod1_native_sound_operation.h"
++int trap_Cod1NativeSoundOperation(const c1noRequest_t*);
++int CG_Cod1NativeSoundOperation(const centity_t*,unsigned,uint32_t,const vec3_t);
++int CG_Cod1NativeSoundLoop(centity_t*);
+diff --git a/src/cgame/cg_main.c b/src/cgame/cg_main.c
+index bb29679..5ff4b72 100644
+--- a/src/cgame/cg_main.c
++++ b/src/cgame/cg_main.c
+@@ -40,0 +41 @@ If you have questions concerning this license or the applicable additional terms
++#include "cg_cod1_native_sound_operation.inc"
+@@ -88 +89 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
+-		return arg0 == sizeof(playerState_t) && arg1 == sizeof(usercmd_t) && arg2 == sizeof(c1nfQuery_t) && arg3 == sizeof(c1nfSource_t) && arg4 == sizeof(c1ncRequest_t) && arg5 == sizeof(c1nbRequest_t) ? C1NR_CGAME_ABI : -1;
++		return arg0 == sizeof(playerState_t) && arg1 == sizeof(usercmd_t) && arg2 == sizeof(c1nfQuery_t) && arg3 == sizeof(c1nfSource_t) && arg4 == sizeof(c1ncRequest_t) && arg5 == sizeof(c1nbRequest_t) && arg6 == sizeof(c1noRequest_t) ? C1NR_CGAME_ABI : -1;
+diff --git a/src/cgame/cg_syscalls.c b/src/cgame/cg_syscalls.c
+index 4d17d43..fd3e275 100644
+--- a/src/cgame/cg_syscalls.c
++++ b/src/cgame/cg_syscalls.c
+@@ -637,0 +638,2 @@ int trap_Cod1NativeEntitySourceRead(const c1nfQuery_t*q,c1nfSource_t*out){return
++
++int trap_Cod1NativeSoundOperation(const c1noRequest_t*q){return syscall(C1NO_SYSCALL,q);}
+diff --git a/src/client/cl_cgame.c b/src/client/cl_cgame.c
+index 13e77f0..c6e7de2 100644
+--- a/src/client/cl_cgame.c
++++ b/src/client/cl_cgame.c
+@@ -43,0 +44 @@ If you have questions concerning this license or the applicable additional terms
++#include "cl_cod1_native_sound_operation.inc"
+@@ -627,0 +629,2 @@ int CL_CgameSystemCalls( int *args ) {
++	case C1NO_SYSCALL:
++        return CL_Cod1NativeSoundOperation(VMA(1));
+@@ -1112 +1115 @@ void CL_InitCGame( void ) {
+-	if (VM_Call(cgvm, CG_COD1_STATE_ABI, sizeof(playerState_t), sizeof(usercmd_t), sizeof(c1nfQuery_t), sizeof(c1nfSource_t), sizeof(c1ncRequest_t), sizeof(c1nbRequest_t)) != C1NR_CGAME_ABI) {
++	if (VM_Call(cgvm, CG_COD1_STATE_ABI, sizeof(playerState_t), sizeof(usercmd_t), sizeof(c1nfQuery_t), sizeof(c1nfSource_t), sizeof(c1ncRequest_t), sizeof(c1nbRequest_t), sizeof(c1noRequest_t)) != C1NR_CGAME_ABI) {
+diff --git a/src/client/cl_cod1_native_sound_bind.inc b/src/client/cl_cod1_native_sound_bind.inc
+index 9e3de1f..3cb4572 100644
+--- a/src/client/cl_cod1_native_sound_bind.inc
++++ b/src/client/cl_cod1_native_sound_bind.inc
+@@ -4,3 +4,6 @@ static int CNB_Current(void*context){CNBLease*l=context;return l&&!memcmp(l->bor
+-static int CL_Cod1NativeSoundBind(const c1nbRequest_t*input){CNBLease l;CNRLease resource;SNABinding binding;
+- memset(&l,0,sizeof(l));if(!input)return 0;l.q=*input;l.borrowed=input;if(!C1NB_Valid(&l.q)||!CNC_Begin(&l.q.entity,&l.entity)||!CNR_Prepare(&l.q.resource,&resource)||memcmp(&resource.state,&l.entity.owner.state,sizeof(resource.state))||resource.call.instance!=l.entity.owner.call.instance||resource.call.serial!=l.entity.owner.call.serial)return 0;
+- l.scope=resource.scope;return CNB_Current(&l)&&S_Cod1NativeAliasBind(&l.scope,&binding,CNB_Current,&l)&&CNC_Pure(&l.entity)&&!memcmp(l.borrowed,&l.q,sizeof(l.q));
++static int CNB_Begin(const c1nbRequest_t*input,CNBLease*l){CNRLease resource;
++ memset(l,0,sizeof(*l));if(!input)return 0;l->q=*input;l->borrowed=input;if(!C1NB_Valid(&l->q)||!CNC_Begin(&l->q.entity,&l->entity)||!CNR_Prepare(&l->q.resource,&resource)||memcmp(&resource.state,&l->entity.owner.state,sizeof(resource.state))||resource.call.instance!=l->entity.owner.call.instance||resource.call.serial!=l->entity.owner.call.serial)return 0;
++ l->scope=resource.scope;return CNB_Current(l);
++}
++static int CL_Cod1NativeSoundBind(const c1nbRequest_t*input){CNBLease l;SNABinding binding;
++ return CNB_Begin(input,&l)&&S_Cod1NativeAliasBind(&l.scope,&binding,CNB_Current,&l)&&CNC_Pure(&l.entity)&&!memcmp(l.borrowed,&l.q,sizeof(l.q));
+diff --git a/src/client/cl_cod1_native_sound_operation.inc b/src/client/cl_cod1_native_sound_operation.inc
+new file mode 100644
+index 0000000..ed1bf45
+--- /dev/null
++++ b/src/client/cl_cod1_native_sound_operation.inc
+@@ -0,0 +1,11 @@
++#include "../game/bg_cod1_native_sound_operation.h"
++typedef struct {c1noRequest_t q;const c1noRequest_t*borrowed;CNBLease binding;} CNOLease;
++static int CNO_Current(void*context){CNOLease*l=context;return l&&!memcmp(l->borrowed,&l->q,sizeof(l->q))&&CNB_Current(&l->binding)&&!memcmp(l->borrowed,&l->q,sizeof(l->q));}
++static int CL_Cod1NativeSoundOperation(const c1noRequest_t*input){CNOLease l;SNABinding binding;SNAChoice choice;
++ if(!input)return 0;memset(&l,0,sizeof(l));l.q=*input;l.borrowed=input;
++ if(!C1NO_Valid(&l.q)||!CNB_Begin(&l.q.binding,&l.binding)||!CNO_Current(&l)||!S_Cod1NativeAliasBind(&l.binding.scope,&binding,CNO_Current,&l)||!S_Cod1NativeAliasChoose(&binding,&choice,CNO_Current,&l))return 0;
++ /* The genuine choice/history/RNG prefix is consumed before future refresh,
++  * Fresh and voice capacity. Nothing is queued and no playback is claimed.
++  * A later refused continuation must never restore that consumed prefix. */
++ return CNC_Pure(&l.binding.entity)&&!memcmp(input,&l.q,sizeof(l.q))?C1NO_SELECTED:0;
++}
+diff --git a/src/game/bg_cod1_native_sound_operation.h b/src/game/bg_cod1_native_sound_operation.h
+new file mode 100644
+index 0000000..8beaf15
+--- /dev/null
++++ b/src/game/bg_cod1_native_sound_operation.h
+@@ -0,0 +1,21 @@
++#ifndef BG_COD1_NATIVE_SOUND_OPERATION_H
++#define BG_COD1_NATIVE_SOUND_OPERATION_H
++#include "bg_cod1_native_sound_bind.h"
++#define C1NO_SYSCALL 1037
++#define C1NO_VERSION 1u
++#define C1NO_LOOP 1u
++#define C1NO_EVENT 2u
++/* This intermediate operation completes binding/variant selection only.
++ * It is NOT a playback acknowledgement or a retained action token. */
++#define C1NO_SELECTED 2
++#define C1NO_ALIAS_EVENT 0xacu
++typedef struct {uint32_t version,bytes,operation,cursor;c1nbRequest_t binding;float origin[3];} c1noRequest_t;
++static int C1NO_Valid(const c1noRequest_t*q){const entityState_t*s;uint32_t end,delta;unsigned i;
++ if(!q||q->version!=C1NO_VERSION||q->bytes!=sizeof(*q)||!C1NB_Valid(&q->binding)||q->binding.entity.source_kind!=C1NC_NATIVE_SOURCE)return 0;
++ s=&q->binding.entity.state;if(s->pos.trType!=TR_STATIONARY||memcmp(q->origin,s->pos.trBase,sizeof(q->origin)))return 0;
++ for(i=0;i<3;i++){uint32_t b;memcpy(&b,q->origin+i,4);if((b&0x7f800000u)==0x7f800000u)return 0;}
++ if(q->operation==C1NO_LOOP)return !q->cursor&&s->loopSound==(int)q->binding.resource.index;
++ if(q->operation!=C1NO_EVENT)return 0;memcpy(&end,&s->eventSequence,4);delta=end-q->cursor;
++ return delta>=1&&delta<=MAX_EVENTS&&s->events[q->cursor&(MAX_EVENTS-1)]==C1NO_ALIAS_EVENT&&s->eventParms[q->cursor&(MAX_EVENTS-1)]==(int)q->binding.resource.index;
++}
++#endif
+diff --git a/src/game/bg_cod1_native_sound_resource.h b/src/game/bg_cod1_native_sound_resource.h
+index 5e0b993..8ce99bf 100644
+--- a/src/game/bg_cod1_native_sound_resource.h
++++ b/src/game/bg_cod1_native_sound_resource.h
+@@ -6 +6 @@
+-#define C1NR_CGAME_ABI (COD1_ACTOR_CGAME_ABI+0x60000)
++#define C1NR_CGAME_ABI (COD1_ACTOR_CGAME_ABI+0x70000)

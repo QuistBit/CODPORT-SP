@@ -1,0 +1,38 @@
+"""Actual CG/ENGINE native operation through registered binding and choice; authored outer source/VM leaves."""
+from pathlib import Path
+import argparse,sys,json,shutil,hashlib
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('--proposal-root',required=True,type=Path);p.add_argument('--build-dir',required=True,type=Path);p.add_argument('--asan',action='store_true');a=p.parse_args();root=a.proposal_root.resolve();d=a.build_dir.resolve();d.mkdir(parents=True,exist_ok=False)
+sys.path.insert(0,str(root/'tools/tests'));import run_gsc_float32_randomfloat_test as w
+from run_cod1_loaded_owner_test import prepare_fragments
+from run_actor_eye_query_test import function
+prepare_fragments(d);(d/'register_sound.inc').write_text(function((root/'src/client/snd_dma.c').read_text(),'sfxHandle_t S_RegisterSound('));(d/'resource_trap.inc').write_text(function((root/'src/cgame/cg_syscalls.c').read_text(),'int trap_Cod1NativeSoundRegister('))
+base=Path(__file__).resolve().parents[1]/'iteration-0137/native_resource_test.c';t=base.read_text();assert t.count('int main(void){')==1;t=t.replace('int main(void){','static int InheritedResourceMain(void){').replace('#include "snd_cod1_native_alias.inc"','#define rand counted_rand\n#include "snd_cod1_native_alias.inc"\n#undef rand');t=t.replace('#define rand counted_rand\n#include "snd_cod1_native_alias.inc"\n#undef rand','#define rand counted_rand\n#define calloc binding_calloc\n#define free binding_free\n#include "snd_cod1_native_alias.inc"\n#undef free\n#undef calloc\n#undef rand')
+t=t.replace('static int dispatch(int operation,...){','static int binding_dispatch(int,const void*);\nstatic int dispatch(int operation,...){')
+t=t.replace('assert(operation==C1NR_SYSCALL);','if(operation==C1NC_SYSCALL||operation==C1NB_SYSCALL||operation==C1NO_SYSCALL){const void*p;va_start(ap,operation);p=va_arg(ap,const void*);va_end(ap);return binding_dispatch(operation,p);}assert(operation==C1NR_SYSCALL);')
+(d/'client_trap.inc').write_text(function((root/'src/cgame/cg_syscalls.c').read_text(),'int trap_Cod1NativeSoundEntityCurrent('))
+(d/'bind_trap.inc').write_text(function((root/'src/cgame/cg_syscalls.c').read_text(),'int trap_Cod1NativeSoundBind('))
+fresh=Path(__file__).resolve().parents[1]/'iteration-0140/native_fresh_test.c'
+(d/'fresh_support.inc').write_text(fresh.read_text().replace('native_fresh_base.inc','native_bind_base.inc').replace('int main(void)','static int UnusedFreshMain(void)'))
+t=t.replace('!strcmp(p,"sound/b.wav")','!strcmp(p,"sound/b.wav")||!strcmp(p,"sound/c.wav")')
+(d/'native_bind_base.inc').write_text(t)
+prior=(Path(__file__).resolve().parents[1]/'iteration-0145/native_sound_bind_test.c').read_text().replace('int main(void){','static int BindingMain(void){')
+prior=prior.replace('typedef struct {int currentValid;entityState_t currentState;}centity_t;','typedef struct {int currentValid;entityState_t currentState;float lerpOrigin[3];}centity_t;')
+prior=prior.replace('#include "cl_cod1_native_sound_bind.inc"','#include "cl_cod1_native_sound_bind.inc"\n#include "cl_cod1_native_sound_operation.inc"')
+projection='static int CG_Cod1NativeSnapshotContext(const centity_t*c,c1nfQuery_t*q,c1nfSource_t*v){if(!operationNative)return 0;memset(q,0,sizeof(*q));q->version=C1NF_VERSION;q->bytes=sizeof(*q);q->entity=c->currentState.number;q->message=cl.snap.messageNum;q->server_time=cg.snap->serverTime;q->server_command=cg.snap->serverCommandSequence;q->snap_flags=cg.snap->snapFlags;strcpy(q->marker,CG_ConfigString(CS_SOUNDS));memset(v,0,sizeof(*v));v->kind=C1NF_NATIVE;v->publication_revision=1;v->state=c->currentState;v->owner.module_revision=99;v->owner.epoch=77;v->owner.serial=5;v->owner.entity=c->currentState.number;v->owner.generation=3;v->owner.time=100;return C1NF_NATIVE;}\n'
+prior=prior.replace('#include "cg_cod1_native_sound_entity.inc"',projection+'#include "cg_cod1_native_sound_entity.inc"')
+(d/'operation_trap.inc').write_text(function((root/'src/cgame/cg_syscalls.c').read_text(),'int trap_Cod1NativeSoundOperation('))
+prior=prior.replace('#include "cg_cod1_native_sound_bind.inc"','#include "cg_cod1_native_sound_bind.inc"\n#include "operation_trap.inc"\n#include "cg_cod1_native_sound_operation.inc"')
+prior=prior.replace('bindQueries++;','bindQueries++;operation_callback();')
+prior=prior.replace('static int binding_dispatch(int operation,const void*p){','static int binding_dispatch(int operation,const void*p){if(operation==C1NO_SYSCALL){int result;operationInput=p;operationCalls++;result=CL_Cod1NativeSoundOperation(p);operationInput=NULL;return result;}')
+(d/'binding_prior.inc').write_text(prior)
+(d/'choice_prior.inc').write_text((Path(__file__).resolve().parents[1]/'iteration-0147/native_sound_choice_test.c').read_text().replace('int main(void){','static int ChoiceMain(void){'))
+
+cc=Path(shutil.which('cl.exe'));source=Path(__file__).with_name('operation_selection_test.c')
+if a.asan:shutil.copyfile(cc.parent/'clang_rt.asan_dynamic-i386.dll',d/'clang_rt.asan_dynamic-i386.dll')
+flags=['/nologo','/W4','/O2','/MT','/std:c11','/fp:precise','/DWIN32','/D_CRT_SECURE_NO_WARNINGS',*['/I'+str(root/x)for x in ['src/client','src/cgame','src/qcommon','src/game','tools/tests']],'/I'+str(d),*(['/fsanitize=address','/Zi']if a.asan else[])]
+r=dict(status='running',asan=a.asan,steps=[])
+try:
+ for label,cmd in [('compile',[str(cc),*flags,str(source),str(root/'src/game/q_math.c'),str(root/'src/game/q_shared.c'),'/Fe:'+str(d/'test.exe'),'/Fo:'+str(d)+'\\','/link',*(['/DEBUG']if a.asan else[])]),('run',[str(d/'test.exe')])]:
+  step=w.measure(cmd,d,label,w.windows_api(),100);r['steps'].append(step);assert not step['exit_code']and not step['timed_out']and step['owned_child_reaped']
+ r['result']=(d/'run.stdout.log').read_text().strip();assert 'PASS 17 native operation selection groups'in r['result'];assert not(d/'run.stderr.log').read_bytes();r['status']='passed';print(r['result'])
+finally:(d/'receipt.json').write_text(json.dumps(r,indent=2)+'\n')

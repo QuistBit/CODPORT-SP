@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 159,
+  "last_completed_development_iteration": 160,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 95,
+    "completed_iterations_since_anchor": 96,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0161 unapplied common GAME event/cooldown publication component accepted; actual native CG operation/backend, user3800 and VPS input pending. No new game/full attempt/pass.",
+      "reason": "E0162 unapplied actual CG event/loop operation through ENGINE choice prefix accepted; native voice/backend, user3800 and VPS input pending. No new game/full attempt/pass.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 159
+      "last_checked_iteration": 160
     }
   },
   "last_full_training_attempt": {
@@ -452,42 +452,46 @@
       }
     ],
     "last_research_result": {
-      "id": "E0161-common-GAME-event-cooldown-publication",
-      "iteration": 159,
-      "source_parent": "9cd68a860fa1cad4cc5b9806fc0dbd28fb516f57",
+      "id": "E0162-actual-native-CG-operation-choice-prefix",
+      "iteration": 160,
+      "source_parent": "a2e1b6733307b7bbbdf4a74851008bd5488d10dc",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_REVIEW_PATCH_ACTUAL_COMMON_GAME_EVENT_PRODUCER_ACCEPTED",
+      "status": "BOUNDED_REVIEW_PATCH_ACTUAL_CG_OPERATION_CHOICE_PREFIX_ACCEPTED",
       "production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "d44435a48240e4444119f5d2b0a31c4286c97d0e",
-      "producer_cases": 96,
-      "cooldown_groups": 19,
-      "factory_cases": 162,
-      "entity_cases": 85,
-      "loop_groups": 16,
-      "GAME_ABI": 196685,
+      "proposal_src_tree": "f5954ca7c937935ed943acb00507e4a125dbf3f6",
+      "operation_groups": 17,
+      "binding_groups": 80,
+      "choice_groups": 13,
+      "CG_operation_groups": 8,
+      "CG_apply_groups": 12,
+      "legacy_cases": 101,
+      "CGAME_ABI": 458811,
+      "operation_bytes": 1504,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0159/README.md"
+      "evidence": "evidence/iteration-0160/README.md"
     },
     "last_component_result": {
-      "id": "E0161-common-GAME-event-cooldown-publication",
-      "iteration": 159,
-      "source_parent": "9cd68a860fa1cad4cc5b9806fc0dbd28fb516f57",
+      "id": "E0162-actual-native-CG-operation-choice-prefix",
+      "iteration": 160,
+      "source_parent": "a2e1b6733307b7bbbdf4a74851008bd5488d10dc",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_REVIEW_PATCH_ACTUAL_COMMON_GAME_EVENT_PRODUCER_ACCEPTED",
+      "status": "BOUNDED_REVIEW_PATCH_ACTUAL_CG_OPERATION_CHOICE_PREFIX_ACCEPTED",
       "production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "d44435a48240e4444119f5d2b0a31c4286c97d0e",
-      "producer_cases": 96,
-      "cooldown_groups": 19,
-      "factory_cases": 162,
-      "entity_cases": 85,
-      "loop_groups": 16,
-      "GAME_ABI": 196685,
+      "proposal_src_tree": "f5954ca7c937935ed943acb00507e4a125dbf3f6",
+      "operation_groups": 17,
+      "binding_groups": 80,
+      "choice_groups": 13,
+      "CG_operation_groups": 8,
+      "CG_apply_groups": 12,
+      "legacy_cases": 101,
+      "CGAME_ABI": 458811,
+      "operation_bytes": 1504,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0159/README.md"
+      "evidence": "evidence/iteration-0160/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -533,23 +537,25 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0161-common-GAME-event-cooldown-publication",
-      "iteration": 159,
-      "source_parent": "9cd68a860fa1cad4cc5b9806fc0dbd28fb516f57",
+      "id": "E0162-actual-native-CG-operation-choice-prefix",
+      "iteration": 160,
+      "source_parent": "a2e1b6733307b7bbbdf4a74851008bd5488d10dc",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_REVIEW_PATCH_ACTUAL_COMMON_GAME_EVENT_PRODUCER_ACCEPTED",
+      "status": "BOUNDED_REVIEW_PATCH_ACTUAL_CG_OPERATION_CHOICE_PREFIX_ACCEPTED",
       "production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "d44435a48240e4444119f5d2b0a31c4286c97d0e",
-      "producer_cases": 96,
-      "cooldown_groups": 19,
-      "factory_cases": 162,
-      "entity_cases": 85,
-      "loop_groups": 16,
-      "GAME_ABI": 196685,
+      "proposal_src_tree": "f5954ca7c937935ed943acb00507e4a125dbf3f6",
+      "operation_groups": 17,
+      "binding_groups": 80,
+      "choice_groups": 13,
+      "CG_operation_groups": 8,
+      "CG_apply_groups": 12,
+      "legacy_cases": 101,
+      "CGAME_ABI": 458811,
+      "operation_bytes": 1504,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0159/README.md"
+      "evidence": "evidence/iteration-0160/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -956,7 +962,8 @@
       "E0158 explicit typed native32 common CG consumer:76cases/457checks/config ASan; original counter/preparation/event-only semantics, callback scopes,101legacy cases/CGAME PASS. ENGINE provider authored here; no ordinary writer/cross-call owner binding yet.",
       "E0159 actual accepted CG reader/initial-next source acquisition after reliable commands, classified v2 result1184/journal-coherent153712B bank;160source+13reader+76native+101legacy/config ASan/full paired build/CGABI393275. Raw public records remain unchanged; full apply/owner routing pending.",
       "E0160 actual complete CG full apply/owner lifecycle/domain current+bind+event routing,12groups32checks/config ASan;160source/80binding/101legacy regressions/CGAME build; ABI393275 unchanged; five-file unapplied review patch.",
-      "E0161 common native GAME event helper/owned cooldown0xAC alias PLAY publication;96producer/19cooldown+162factory/85entity/16loop groups/config ASan/GAME compile60deps; three-file unapplied review patch, no module ABI change."
+      "E0161 common native GAME event helper/owned cooldown0xAC alias PLAY publication;96producer/19cooldown+162factory/85entity/16loop groups/config ASan/GAME compile60deps; three-file unapplied review patch, no module ABI change.",
+      "E0162 actual CG0xAC/loop operation1037/v1/1504 through current full-source/binding/registered choice,17new+80binding/13choice/8CG+12apply/101legacy per ASan/full4modules/7size CGABI458811.11file OFF paired review patch, no playback ACK."
     ],
     "acceptance": [
       "Own sound branch/server33file proposal separate and unchanged; common transport only separately reviewable paired patch, no SteamDeck/merge/rebase/client clock or renderer work",
@@ -968,11 +975,11 @@
       "E0136 closed both CGAME declaration warnings; preserve exact declarations/shared helper; actual paired source/VM/owner/resource components/ASan and changed module ABI builds sufficient",
       "Keep parser/provider HOLD/selectorOFF until whole dependency ready; no repeated channel/loop/kernel/global/P0 audit, then full audio/model/FS/CM bootstrap/profile"
     ],
-    "evidence": "evidence/iteration-0159/README.md",
+    "evidence": "evidence/iteration-0160/README.md",
     "not_external_blocker": true,
-    "review_candidate_src_tree": "d44435a48240e4444119f5d2b0a31c4286c97d0e",
-    "completed_part": "E0161 real common native4ring producer and actual modeled/no-model cooldown alias0xAC publication/current query accepted bounded. E0160 full apply/owner/domain routing retained. Actual CG native operation/loop caller and playback still pending; authored Session/ENGINE component leaves.",
+    "review_candidate_src_tree": "f5954ca7c937935ed943acb00507e4a125dbf3f6",
+    "completed_part": "E0162 actual native0xAC ring/CG entity-effects loop operation→ENGINE live binding/registered choice prefix accepted bounded. Return2 selection only; native voice/backend/per-frame lifecycle pending. Authored outer GAME/source/VFS/PCM leaves; not combined actual frame/audio acceptance.",
     "review_candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
-    "next_concrete_step": "C2B4C2 implement actual native CG0xAC event operation/loop caller through current full-source/binding and ENGINE registered selection/playback; then Fresh/native voices/backend/frame pause-currentrate/seek/EOF/pairedrestart. Never RTCW event ordinal/Stop/playACK/side queue. No more unchanged producer/source/counter/getter audit; HOLD/selectorOFF."
+    "next_concrete_step": "C2B4C2B implement real native voice owner/refresh/Fresh allocation/backend after actual CNO Choose prefix, using new native scene/entity/resource authority rather than legacy SLD. Preserve choice-before-refresh/Fresh2draw-before-refused-capacity, clocks/rate/nativechannel/PCM pins and partial/reentry/owner fences; then frame pause-rate/seek/EOF/restart. No more getter/capture/choice-only layers; HOLD/selectorOFF."
   }
 }

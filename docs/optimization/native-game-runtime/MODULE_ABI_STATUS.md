@@ -1,5 +1,7 @@
 # Module ABI status
 
+**0160/E0162:** new native operation1037/v1/request1504, CGABI393275→458811. Seven actual ENGINE size gates1544/40/84/1184/1256/1472/1504; actual old/new CG DLL wrong6old/7new/zero-syscall probe PASS. Existing sourcev2/CNCv2/bindingv2/GAME196685/UI unchanged. Full4module compile/165deps PASS. [Paired OFF patch/proofs](evidence/iteration-0160/README.md). Return2 is selection prefix only, never playback or durable token; paired integration pending.
+
 **0157/E0159 review-only:** source queryv2/84bytes, result1184(kind/reserved/publication generation+receipt+full state); syscall1036 unchanged. CGABI327739→393275, actual6sizes1544/40/84/1184/1256/1472/old-new DLL/wrong sizes/0syscalls PASS. CNCv2/bindingv2/GAME196685/UI unchanged. Explicit UNOWNED zeroes state/owner and performs0VMturns; owned source still exact+2. Journal generation is batch consistency only. [Patch/ABI/limits](evidence/iteration-0157/README.md).
 
 **0155/E0157 review-only:** CNC requestv2/1256bytes and embedded bindingv2/1472; syscall numbers1034/1035/1036 unchanged, source query/result84/1168. CGABI262203→327739 with six exact PS1544/usercmd40/sourcequery84/source1168/CNC1256/binding1472size gates. Actual old/new CGDLL vmMain version/wrong6sizes/0syscalls PASS; GAME196685/UI unchanged, full4module exports PASS. [Patch/ABI commands/limits](evidence/iteration-0155/README.md). Native source kind/message/receipt are validated dependencies, not new owner authority; ordinary CG installation/cursor remains pending.
