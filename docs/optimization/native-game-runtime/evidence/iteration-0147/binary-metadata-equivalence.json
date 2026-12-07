@@ -1,0 +1,95 @@
+{
+  "scope": "Only the three DLLs; ENGINE changed normally",
+  "DLL_ABI_source_unchanged": true,
+  "proof": [
+    {
+      "module": "qagamex86.dll",
+      "new_sha256": "6d3c0458a4821163028809fd2f66e6984bb963963aaf8edb5bf74fd26b98d9fb",
+      "old_sha256": "f00bd6e53a62d686d8d7a9ceedcde985bcac9991fdb6d797ff567253bb91d0e7",
+      "bytes": 4079616,
+      "metadata_mask": [
+        {
+          "offset": 264,
+          "bytes": 4,
+          "kind": "COFF timestamp"
+        },
+        {
+          "offset": 3888180,
+          "bytes": 4,
+          "kind": "export-directory timestamp"
+        },
+        {
+          "offset": 3836244,
+          "bytes": 4,
+          "kind": "debug-directory timestamp"
+        },
+        {
+          "offset": 3750840,
+          "bytes": 11,
+          "kind": "compile date literal"
+        }
+      ],
+      "compile_date_changes": [
+        {
+          "offset": 3750840,
+          "before": "Dec  6 2026",
+          "after": "Dec  7 2026"
+        }
+      ],
+      "normalized_sha256": "b7815ff0fa4378c7190bab1293a03c1f2ee1ac0a326ee3d484654e494acdc32b",
+      "everything_else_identical": true
+    },
+    {
+      "module": "cgamex86.dll",
+      "new_sha256": "4fa9b772c51b08840e4300f83b70273b2cf1892159ae46a4e717bcb86467e676",
+      "old_sha256": "679c8af96f776cafe6ab7e943c3b87a726cf0637728c8017a2bc9cd467e253d4",
+      "bytes": 1222656,
+      "metadata_mask": [
+        {
+          "offset": 272,
+          "bytes": 4,
+          "kind": "COFF timestamp"
+        },
+        {
+          "offset": 1131044,
+          "bytes": 4,
+          "kind": "export-directory timestamp"
+        },
+        {
+          "offset": 1128316,
+          "bytes": 4,
+          "kind": "debug-directory timestamp"
+        }
+      ],
+      "compile_date_changes": [],
+      "normalized_sha256": "cac7d5c34a44d274a28cdac225cf8ec368b29e284260d0d24ad21196b01fbc0f",
+      "everything_else_identical": true
+    },
+    {
+      "module": "uix86.dll",
+      "new_sha256": "6763f60ec04349e15d0033c6c0d954bbe00fe3bfc70bd80836e03f70847f3953",
+      "old_sha256": "5b0f709849883088cba90366297e0d88c9bc7bd8f286bfc4d8ad8c7fe0c95e43",
+      "bytes": 318976,
+      "metadata_mask": [
+        {
+          "offset": 272,
+          "bytes": 4,
+          "kind": "COFF timestamp"
+        },
+        {
+          "offset": 278052,
+          "bytes": 4,
+          "kind": "export-directory timestamp"
+        },
+        {
+          "offset": 275468,
+          "bytes": 4,
+          "kind": "debug-directory timestamp"
+        }
+      ],
+      "compile_date_changes": [],
+      "normalized_sha256": "384b3fdd632a295c606b4da85257bbaec9d3b13e471e361f9b006d8f0e176297",
+      "everything_else_identical": true
+    }
+  ]
+}

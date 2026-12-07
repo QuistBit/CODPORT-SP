@@ -1,0 +1,56 @@
+{
+  "parent": "fb37456b9db493d2cf7b5bff970cab5e978cece3",
+  "base_candidate_src": "28f6ebce470bb556bdf9c4b197d07036b5e3918b",
+  "base_candidate_tree": "5b7553091866c30186f8b74bb1343dba3a81a391",
+  "before": [
+    {
+      "path": "src/client/snd_cod1_native_alias_choice.h",
+      "sha256": null
+    },
+    {
+      "path": "src/client/snd_cod1_native_alias.h",
+      "sha256": "24720af3794f99f258eff3ac06492fd000a686167e275266a430cceed0b6a45b"
+    },
+    {
+      "path": "src/client/snd_cod1_native_alias.inc",
+      "sha256": "2e19a80b3c78c29637eca1275557c5130af06a5d93c8a2a52dab2bd53ae61c05"
+    }
+  ],
+  "retained_server_fix": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "142a99da749f90ba961e0c59e22dab5172d66dbb13066a041e10a7905fdf4269"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
+      "sha256": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+    }
+  ],
+  "candidate_tree": "184e67c47703fc1653eaf79f90b1fbcefe7e2494",
+  "candidate_src_tree": "d7900f79e3e76ed4a3384b257e437baf544dd476",
+  "candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
+  "incremental_files": [
+    {
+      "path": "src/client/snd_cod1_native_alias_choice.h",
+      "proposal_sha256": "b97246873bbf749fbe33d1d07ea30f522aef0d02431548f58c57a0684352896b",
+      "proposal_git_blob_sha256": "947afc917049d410d2d85fc3eed2062e56456afe919042f687430ff2d8926fe7",
+      "normalized_sha256": "947afc917049d410d2d85fc3eed2062e56456afe919042f687430ff2d8926fe7"
+    },
+    {
+      "path": "src/client/snd_cod1_native_alias.h",
+      "proposal_sha256": "25f15144e522b34301222909c8ef82b3b5d4f0782b09d0010cd1328108f33de6",
+      "proposal_git_blob_sha256": "8591ca557121fcf50b398324305227ac0e0783587721040198abdb4545e4aea4",
+      "normalized_sha256": "8591ca557121fcf50b398324305227ac0e0783587721040198abdb4545e4aea4"
+    },
+    {
+      "path": "src/client/snd_cod1_native_alias.inc",
+      "proposal_sha256": "cbdedea11b7aea854681ff199fad9333541c0547cdd8620590f3e92fd4f6c643",
+      "proposal_git_blob_sha256": "2790bff67129e83b70cb04872f92d432b822a1c8d9bb8591d177a88285e39088",
+      "normalized_sha256": "2790bff67129e83b70cb04872f92d432b822a1c8d9bb8591d177a88285e39088"
+    }
+  ],
+  "patch_sha256": "f64315d33acabf49a2cad3cddb908c393ea6592b97f9afcc7abeb44889661920",
+  "production_applied": false,
+  "activation": "HOLD / selector OFF",
+  "line_endings": "Tested raw, Git and normalized source pins; baseline Git line-ending convention retained; exact patch application tree verified."
+}

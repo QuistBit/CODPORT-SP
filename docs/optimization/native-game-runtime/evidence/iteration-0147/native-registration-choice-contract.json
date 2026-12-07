@@ -1,0 +1,55 @@
+{
+  "iteration": 147,
+  "experiment": "E0149",
+  "status": "QUALIFIED_NATIVE_REGISTRATION_CHOICE_MAPPING",
+  "original_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "checks": {
+    "probability_name_field14": true,
+    "probability_switch13": true,
+    "probability_float_convert": true,
+    "row_weight_from_temporary": true,
+    "row_history_zero": true,
+    "sequence_name_field2": true,
+    "sequence_switch1": true,
+    "sequence_integer_convert_store": true,
+    "merge_order_sequence_difference": true,
+    "row_array_from_sorted_next": true,
+    "hash_prepend_each_ascending_row": true
+  },
+  "spans": [
+    {
+      "label": "CSV_field_dispatch",
+      "address": "0x42ba10",
+      "bytes": 736,
+      "sha256": "bfb0b4bd85779b5bc5ad354602f78cadae342ed5d89753241a704b6ed3f1fc89"
+    },
+    {
+      "label": "native_row_construction",
+      "address": "0x42be80",
+      "bytes": 173,
+      "sha256": "5abd6e43878ef4773259197dd530c7beb6658c474d24e6544e83582dbba34f0a"
+    },
+    {
+      "label": "temporary_merge_sort",
+      "address": "0x42c2b0",
+      "bytes": 420,
+      "sha256": "b5a74f672994365b950a89949bb9ca95cc86d85514742c471f6994324665a139"
+    },
+    {
+      "label": "sorted_list_to_array",
+      "address": "0x42c6e0",
+      "bytes": 83,
+      "sha256": "81d918363e673b0bc3ae879a83660666a169ae3888c38b28f82976b8e864ad05"
+    }
+  ],
+  "conclusions": [
+    "CSV field14 probability selects float conversion branch42BC6F storing temporary+10F0; row constructor42BE80 copies it to native+3c and zeros native mutable history+10.",
+    "CSV sequence field2 converts to integer at temporary+1080. Original merge sorter compares alias names, then left.sequence-right.sequence signed and merges ascending. Existing strict port sequence0..65535/no duplicate domain avoids overflow/duplicate fallback branch.",
+    "Final array traverses sorted temporary list, constructing consecutive68-byte rows. Each row is prepended into alias hash; lookup gets highest-sequence member and chooser scans backwards. Native selection order is ascending sequence with last as initial candidate, not CSV source order.",
+    "History lives in the constructed row, not CSV sequence, and chooser only mutates selected history. Registration cache reuse in new service must retain it; new row construction resets it. Full native resource reload ordering/device/cache compatibility is not inferred."
+  ],
+  "limits": [
+    "Static instruction/table matching against retained exact original image, not executing whole original CSV loader or allocation/unload. Reuses closed E0148 selector/TLS arithmetic contract.",
+    "No broader profile/master-slave/channel/stream admission. Native merge duplicate handling and unconstrained signed sequence domains are outside current strict provider."
+  ]
+}

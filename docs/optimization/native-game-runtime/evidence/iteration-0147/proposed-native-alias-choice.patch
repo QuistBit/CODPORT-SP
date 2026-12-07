@@ -1,0 +1,81 @@
+diff --git a/src/client/snd_cod1_native_alias.h b/src/client/snd_cod1_native_alias.h
+index 98b7e24..19f6234 100644
+--- a/src/client/snd_cod1_native_alias.h
++++ b/src/client/snd_cod1_native_alias.h
+@@ -25,0 +26,6 @@ int S_Cod1NativeAliasBoundCurrent(const SNABinding*);
++/* Selected registered dependency, not an event/scene/playback or PCM-pin grant.
++ * Latest choice only; callers retain immutable staged values and own sound lock
++ * for Current. A later refused operation keeps consumed RNG/history prefix. */
++typedef struct {SNABinding binding;uint64_t serial;unsigned variant;unsigned short control_word;} SNAChoice;
++int S_Cod1NativeAliasChoose(const SNABinding*,SNAChoice*,int(*current)(void*),void*);
++int S_Cod1NativeAliasChoiceCurrent(const SNAChoice*);
+diff --git a/src/client/snd_cod1_native_alias.inc b/src/client/snd_cod1_native_alias.inc
+index 4e25155..be84689 100644
+--- a/src/client/snd_cod1_native_alias.inc
++++ b/src/client/snd_cod1_native_alias.inc
+@@ -4,0 +5 @@
++#include "snd_cod1_native_alias_choice.h"
+@@ -6 +7 @@
+-typedef struct {SNAScope scope;Cod1SSPlan plan;unsigned loop;uint64_t generation;int handles[COD1_SS_VARIANTS];uint64_t resources[COD1_SS_VARIANTS];C1PCMSource sources[COD1_SS_VARIANTS];} SNARow;
++typedef struct {SNAScope scope;Cod1SSPlan plan;unsigned loop;uint64_t generation,choice_serial;unsigned selected_variant,order[COD1_SS_VARIANTS];float weights[COD1_SS_VARIANTS];uint32_t marks[COD1_SS_VARIANTS];int handles[COD1_SS_VARIANTS];uint64_t resources[COD1_SS_VARIANTS];C1PCMSource sources[COD1_SS_VARIANTS];} SNARow;
+@@ -35,0 +37,7 @@ int S_Cod1NativeAliasRegister(const SNAScope*input,int(*current)(void*),void*con
++ /* Native registration sorts an alias group by ascending sequence; lookup
++  * returns its last member. Keep source/cache indexing stable and store the
++  * exact order separately. Existing strict parser rejects duplicate sequence. */
++ for(i=0;i<pending->plan.count;i++){unsigned j=i,k=i;while(j&&pending->plan.variants[pending->order[j-1]].sequence>pending->plan.variants[k].sequence){pending->order[j]=pending->order[j-1];--j;}pending->order[j]=k;}
++ for(i=0;i<pending->plan.count;i++)pending->weights[i]=pending->plan.variants[pending->order[i]].probability;
++ /* calloc initializes native history marks to0 only on new row publication.
++  * Cached registration/binding never resets selection history. */
+@@ -94,0 +103,23 @@ done:Sys_LeaveCriticalSection(lock);snaBusy=0;return ok;
++
++int S_Cod1NativeAliasChoiceCurrent(const SNAChoice*c){SNARow*r;
++ if(!c||!c->serial||!S_Cod1NativeAliasBoundCurrent(&c->binding)||C1NF_Control()!=c->control_word)return 0;
++ r=snaRows[c->binding.scope.request.index];return r->choice_serial==c->serial&&r->selected_variant==c->variant&&c->variant<r->plan.count;
++}
++int S_Cod1NativeAliasChoose(const SNABinding*input,SNAChoice*out,int(*current)(void*),void*context){
++ SNAChoice pending;SNALease l;SNARow*r;void*lock;int ok=0;
++ if(!input||!out||!current||!crit||!snd.s_soundStarted||!C1AC_Supported())return 0;memset(&pending,0,sizeof(pending));pending.binding=*input;
++ lock=crit;Sys_EnterCriticalSection(lock);if(snaBusy||lock!=crit||snaRevision==UINT64_MAX){Sys_LeaveCriticalSection(lock);return 0;}
++ snaBusy=1;l.current=current;l.context=context;l.lock=lock;l.revision=snaRevision;l.rate=dma.speed;
++ if(!SNA_Current(&l)||memcmp(input,&pending.binding,sizeof(*input))||!S_Cod1NativeAliasBoundCurrent(&pending.binding))goto done;
++ r=snaRows[pending.binding.scope.request.index];if(!r->plan.count||r->choice_serial==UINT64_MAX)goto done;pending.control_word=C1NF_Control();
++#if defined(_MSC_VER) && defined(_M_IX86)
++ /* This no-engine-callback prefix is consumed BEFORE refresh/Fresh/capacity.
++  * Do not roll back history or rand state when a later boundary refuses. */
++ pending.variant=r->order[C1AC_Choose(r->weights,r->marks,r->plan.count,rand)];r->selected_variant=pending.variant;pending.serial=++r->choice_serial;
++#else
++ goto done;
++#endif
++ /* Never dereference the captured row after the callback: Clear may free it. */
++ if(!SNA_Current(&l)||memcmp(input,&pending.binding,sizeof(*input))||!S_Cod1NativeAliasChoiceCurrent(&pending))goto done;*out=pending;ok=1;
++ done:Sys_LeaveCriticalSection(lock);snaBusy=0;return ok;
++}
+diff --git a/src/client/snd_cod1_native_alias_choice.h b/src/client/snd_cod1_native_alias_choice.h
+new file mode 100644
+index 0000000..655073c
+--- /dev/null
++++ b/src/client/snd_cod1_native_alias_choice.h
+@@ -0,0 +1,23 @@
++#ifndef SND_COD1_NATIVE_ALIAS_CHOICE_H
++#define SND_COD1_NATIVE_ALIAS_CHOICE_H
++#include <stdint.h>
++/* ENGINE-private registered-order transition. E0148/E0149 qualify x86 x87.
++ * Caller owns the validated row/sound lock and supplies the real CRT rand.
++ * No callbacks into engine code, FPU initialization or CW changes occur here. */
++#if defined(_MSC_VER) && defined(_M_IX86)
++static int C1AC_Supported(void){return 1;}
++static float C1AC_Add(float a,float b){float roundedSum;__asm{fld a} __asm{fadd b} __asm{fstp roundedSum}return roundedSum;}
++static int C1AC_Replace(float weight,float sum,int draw){static const float limit=32768.0f;unsigned short status;
++ __asm{fild draw} __asm{fmul sum} __asm{fld weight} __asm{fmul limit} __asm{fcompp} __asm{fnstsw ax} __asm{mov status,ax}
++ return !(status&0x4100);
++}
++static unsigned C1AC_Choose(const float*weights,uint32_t*marks,unsigned n,int(*next)(void)){
++ unsigned selected=n-1,i;uint32_t maximum=marks[selected];float sum=weights[selected];
++ for(i=n-1;i>0;){--i;sum=C1AC_Add(sum,weights[i]);if(C1AC_Replace(weights[i],sum,next()))selected=i;if((int32_t)maximum<(int32_t)marks[i])maximum=marks[i];}
++ if(n>2&&marks[selected]==maximum){sum=0;for(i=n;i>0;){--i;if(marks[i]!=maximum){sum=C1AC_Add(sum,weights[i]);if(C1AC_Replace(weights[i],sum,next()))selected=i;}}}
++ marks[selected]=maximum+1u;return selected;
++}
++#else
++static int C1AC_Supported(void){return 0;}
++#endif
++#endif
