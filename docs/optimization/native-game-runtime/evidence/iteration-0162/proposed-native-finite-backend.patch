@@ -1,0 +1,199 @@
+diff --git a/src/client/snd_al_lab.cpp b/src/client/snd_al_lab.cpp
+index 24d5f1e..f567ff3 100644
+--- a/src/client/snd_al_lab.cpp
++++ b/src/client/snd_al_lab.cpp
+@@ -39,0 +40 @@ void clearLoaded() noexcept;
++void clearNative() noexcept;
+@@ -97 +98 @@ extern "C" void ALab_StopVoice(int slot){if(!active||slot<0||slot>=NVOICE)return
+-extern "C" void ALab_Clear(int raw,int music){if(!active)return;clearLoaded();for(int i=0;i<NVOICE;i++)ALab_StopVoice(i);for(int i=0;i<NSTREAM;i++)if((i&&raw)||(!i&&music))stopStream(streams[i]);}
++extern "C" void ALab_Clear(int raw,int music){if(!active)return;clearNative();clearLoaded();for(int i=0;i<NVOICE;i++)ALab_StopVoice(i);for(int i=0;i<NSTREAM;i++)if((i&&raw)||(!i&&music))stopStream(streams[i]);}
+@@ -125,0 +127 @@ extern "C" void ALab_Voice(int slot,const void *key,int token,const short *pcm,i
++#include "snd_al_native.inc"
+diff --git a/src/client/snd_al_lab.h b/src/client/snd_al_lab.h
+index 7b17024..9b222d9 100644
+--- a/src/client/snd_al_lab.h
++++ b/src/client/snd_al_lab.h
+@@ -30,0 +31,23 @@ int ALab_LoadedRelease(int slot,unsigned long long cookie);
++/* Finite native physical namespace: 3D0..31 and2D45..76, streams32..44
++ * excluded. Independent of legacy voices and SLD loaded owners, even with
++ * identical numeric slot/cookie/resource. Existing sound critical section
++ * owns calls. Caller must retain actual native source/resource/owner/clock
++ * liveness across imports; backend success is never that authority.
++ * Prepare uploads silently; Commit starts/replaces only after AL_PLAYING.
++ * Status observes physical state only. No queue, notification or retry.
++ * Pitch is the physical rate ratio; original integer-rate derivation remains
++ * the caller's responsibility. The driver validates supported positive rates. */
++enum { ALAB_NATIVE_ERROR=-1, ALAB_NATIVE_ABSENT=0,
++       ALAB_NATIVE_PLAYING=1, ALAB_NATIVE_COMPLETE=2 };
++int ALab_NativeReady(int rate);
++int ALab_NativePrepareOneShot(int slot,unsigned long long cookie,unsigned long long resource,
++    const short *pcm,int frames,int rate,const float *position,int relative,int wet,
++    float gain,float pitch,double offset);
++int ALab_NativeCommit(int slot,unsigned long long cookie);
++int ALab_NativeStatus(int slot,unsigned long long cookie,unsigned long long resource);
++int ALab_NativeUpdate(int slot,unsigned long long cookie,unsigned long long resource,
++    const float *position,int relative,int wet,float gain,float pitch);
++int ALab_NativePlaying(int slot,unsigned long long cookie,unsigned long long resource);
++void ALab_NativeAbort(unsigned long long cookie);
++int ALab_NativeRelease(int slot,unsigned long long cookie);
++void ALab_NativeClear(void);
+diff --git a/src/client/snd_al_native.inc b/src/client/snd_al_native.inc
+new file mode 100644
+index 0000000..156dfe2
+--- /dev/null
++++ b/src/client/snd_al_native.inc
+@@ -0,0 +1,145 @@
++/* Real OpenAL native samples. No legacy slot is borrowed, no raw stream is
++ * synthesized. A pending source is silent until Commit; the prior voice stays
++ * live until the replacement has actually reached AL_PLAYING. */
++namespace {
++constexpr int NNATIVE=77;
++unsigned long long nativeRevision=1;
++bool nativeSlot(int slot) noexcept {return (slot>=0&&slot<32)||(slot>=45&&slot<NNATIVE);}
++struct NativeVoice {Voice voice;unsigned long long cookie=0,resource=0,revision=0,contextId=0,serial=0;bool loop=false;};
++std::array<NativeVoice,NNATIVE> nativeVoices;
++NativeVoice nativePending;
++int nativePendingSlot=-1,nativeClearing=0;
++bool nativePreparing=false;
++unsigned long long nativeSerial=0;
++/* Cookie/resource are exact ENGINE dependencies, not GAME/CG playback grants.
++ * Prepared source is silent. Commit is an explicit synchronous action; this
++ * service never queues or initiates a later retry from a historical record. */
++bool nativeContextCurrent(unsigned long long id) noexcept {return active&&context&&dll&&id!=ULLONG_MAX&&id==loadedContext;}
++bool nativeCurrent(unsigned long long revision,unsigned long long id) noexcept {
++ return nativeContextCurrent(id)&&!faulted&&!nativeClearing&&revision!=ULLONG_MAX&&revision==nativeRevision;
++}
++void destroyNative(NativeVoice &entry) noexcept {
++ NativeVoice old=entry;entry=NativeVoice{};
++ if(!old.voice.source&&!old.voice.buffer)return;
++ auto id=old.contextId;
++ if(!nativeContextCurrent(id))return;
++ if(old.voice.source){qalSourceStop(old.voice.source);if(!nativeContextCurrent(id))return;qalDeleteSources(1,&old.voice.source);}
++ if(!nativeContextCurrent(id))return;
++ if(old.voice.buffer)qalDeleteBuffers(1,&old.voice.buffer);
++ if(nativeContextCurrent(id)){auto error=qalGetError();if(nativeContextCurrent(id)&&error!=AL_NO_ERROR){faulted=true;++errors;}}
++}
++void clearNative() noexcept {
++ ++nativeClearing;if(nativeRevision!=ULLONG_MAX)++nativeRevision;
++ destroyNative(nativePending);nativePendingSlot=-1;
++ for(auto &v:nativeVoices)destroyNative(v);
++ --nativeClearing;
++}
++bool nativeArguments(const float *p,int relative,int wet,float gain,float pitch) noexcept {
++ if(!p||(relative!=0&&relative!=1)||(wet!=0&&wet!=1)||!std::isfinite(gain)||gain<0||gain>4||
++    !std::isfinite(pitch)||pitch<=0)return false;
++ for(int i=0;i<3;i++)if(!std::isfinite(p[i]))return false;
++ return true;
++}
++bool nativeParameters(NativeVoice &v,const float *p,int relative,int wet,float gain,float pitch) {
++ auto revision=nativeRevision,id=loadedContext;
++ NativeVoice snapshot=v;float point[3];std::memcpy(point,p,sizeof(point));
++ auto current=[&](){return nativeCurrent(revision,id)&&v.serial==snapshot.serial&&v.cookie==snapshot.cookie&&v.resource==snapshot.resource&&v.voice.source==snapshot.voice.source;};
++ auto step=[&](auto call){if(!current())return false;call();return current();};
++ if(!step([&](){qalSourcei(snapshot.voice.source,AL_SOURCE_RELATIVE,relative?AL_TRUE:AL_FALSE);})||
++    !step([&](){qalSource3f(snapshot.voice.source,AL_POSITION,relative?0:point[0],relative?0:point[1],relative?0:point[2]);})||
++    !step([&](){qalSourcef(snapshot.voice.source,AL_ROLLOFF_FACTOR,0);})||
++    !step([&](){qalSourcef(snapshot.voice.source,AL_PITCH,pitch);})||
++    !step([&](){qalSourcef(snapshot.voice.source,AL_GAIN,gain);}))return false;
++ /* Acoustic lookup/logging may retire/reuse the slot. Never pass references
++  * into a live entry across that boundary or restore its old metadata. */
++ if(!step([&](){acoustic(snapshot.voice.source,snapshot.voice.acoustic,snapshot.voice.props,relative?listener:point,wet!=0);}))return false;
++ ALenum error=AL_NO_ERROR;if(!step([&](){error=qalGetError();})||error!=AL_NO_ERROR)return false;
++ v.voice.acoustic=snapshot.voice.acoustic;v.voice.props=snapshot.voice.props;return true;
++}
++}
++extern "C" int ALab_NativeReady(int rate) {
++ return active&&!faulted&&context&&dll&&loadedSourced&&rate==sampleRate&&rate>0&&
++     nativeRevision!=ULLONG_MAX&&loadedContext!=ULLONG_MAX&&!nativeClearing;
++}
++static int nativePrepare(int slot,unsigned long long cookie,unsigned long long resource,
++ const short *pcm,int frames,int rate,const float *p,int relative,int wet,float gain,float pitch,double offset) {
++ if(!ALab_NativeReady(rate)||nativeSerial==ULLONG_MAX||nativePreparing||nativePending.cookie||!nativeSlot(slot)||(relative?slot<45:slot>=32)||!cookie||!resource||
++    !pcm||frames<=0||frames>INT_MAX/2||!std::isfinite(offset)||offset<0||offset>=frames||
++    !nativeArguments(p,relative,wet,gain,pitch))return 0;
++ if(nativeVoices[slot].cookie==cookie)return 0; /* an existing owner must Refresh */
++ auto revision=nativeRevision,id=loadedContext;NativeVoice next;float point[3];std::memcpy(point,p,sizeof(point));next.contextId=id;next.revision=revision;nativePreparing=true;
++ auto step=[&](auto call){if(!nativeCurrent(revision,id))return false;call();return nativeCurrent(revision,id);};
++ auto fail=[&](){if(nativeContextCurrent(id))destroyNative(next);nativePreparing=false;return 0;};
++ try {
++  /* Do not hide a prior AL error or falsely acknowledge an unavailable source. */
++  ALenum error=AL_NO_ERROR;
++  if(!step([&](){error=qalGetError();})||error!=AL_NO_ERROR)return fail();
++  if(!step([&](){qalGenSources(1,&next.voice.source);})||
++     !step([&](){qalGenBuffers(1,&next.voice.buffer);})||
++     !step([&](){error=qalGetError();})||error!=AL_NO_ERROR||!next.voice.source||!next.voice.buffer)return fail();
++  if(!step([&](){qalBufferData(next.voice.buffer,AL_FORMAT_MONO16,pcm,frames*2,rate);})||
++     !step([&](){qalSourcei(next.voice.source,AL_BUFFER,next.voice.buffer);})||
++     !step([&](){qalSourcei(next.voice.source,AL_LOOPING,AL_FALSE);})||
++     !step([&](){loadedSourced(next.voice.source,AL_SAMPLE_OFFSET,offset);})||
++     !step([&](){error=qalGetError();})||error!=AL_NO_ERROR||!nativeParameters(next,point,relative,wet,gain,pitch)||!nativeCurrent(revision,id))return fail();
++  next.cookie=cookie;next.resource=resource;next.revision=revision;next.contextId=id;next.serial=++nativeSerial;
++  nativePending=next;nativePendingSlot=slot;nativePreparing=false;return 1;
++ }catch(...){return fail();}
++}
++extern "C" int ALab_NativePrepareOneShot(int slot,unsigned long long cookie,unsigned long long resource,
++ const short *pcm,int frames,int rate,const float *p,int relative,int wet,float gain,float pitch,double offset) {
++ return nativePrepare(slot,cookie,resource,pcm,frames,rate,p,relative,wet,gain,pitch,offset);
++}
++extern "C" void ALab_NativeClear(void) {clearNative();}
++extern "C" void ALab_NativeAbort(unsigned long long cookie) {
++ if(cookie&&nativePending.cookie==cookie){destroyNative(nativePending);nativePendingSlot=-1;}
++}
++extern "C" int ALab_NativeCommit(int slot,unsigned long long cookie) {
++ if(!nativeSlot(slot)||!cookie||nativePendingSlot!=slot||nativePending.cookie!=cookie||
++    !nativeCurrent(nativePending.revision,nativePending.contextId))return 0;
++ auto revision=nativeRevision,id=loadedContext,serial=nativePending.serial;
++ qalSourcePlay(nativePending.voice.source);
++ if(!nativeCurrent(revision,id)||nativePendingSlot!=slot||nativePending.cookie!=cookie||nativePending.serial!=serial)return 0;
++ ALint state=0;qalGetSourcei(nativePending.voice.source,AL_SOURCE_STATE,&state);
++ if(!nativeCurrent(revision,id)||nativePendingSlot!=slot||nativePending.cookie!=cookie||nativePending.serial!=serial)return 0;
++ auto error=qalGetError();
++ if(error!=AL_NO_ERROR||state!=AL_PLAYING||!nativeCurrent(revision,id)||nativePendingSlot!=slot||nativePending.cookie!=cookie||nativePending.serial!=serial)return 0;
++ NativeVoice old=nativeVoices[slot];nativeVoices[slot]=nativePending;nativePending=NativeVoice{};nativePendingSlot=-1;
++ ++started;
++ destroyNative(old);
++ if(!nativeCurrent(revision,id)||nativeVoices[slot].cookie!=cookie||nativeVoices[slot].serial!=serial)return 0;
++ error=qalGetError();return error==AL_NO_ERROR&&nativeCurrent(revision,id)&&nativeVoices[slot].cookie==cookie&&nativeVoices[slot].serial==serial;
++}
++extern "C" int ALab_NativeUpdate(int slot,unsigned long long cookie,unsigned long long resource,
++ const float *p,int relative,int wet,float gain,float pitch)try {
++ if(!nativeSlot(slot)||(relative?slot<45:slot>=32)||!cookie||!resource||!nativeArguments(p,relative,wet,gain,pitch))return 0;
++ auto &v=nativeVoices[slot];auto revision=nativeRevision,id=loadedContext;
++ if(v.cookie!=cookie||v.resource!=resource||v.contextId!=id||v.revision!=revision||!nativeCurrent(revision,id)||!v.voice.source)return 0;
++ if(!nativeParameters(v,p,relative,wet,gain,pitch)||!nativeCurrent(revision,id)||v.cookie!=cookie||v.resource!=resource)return 0;
++ return ALab_NativeStatus(slot,cookie,resource)==ALAB_NATIVE_PLAYING;
++}catch(...){return 0;}
++extern "C" int ALab_NativeStatus(int slot,unsigned long long cookie,unsigned long long resource) {
++ if(!nativeSlot(slot)||!cookie||!resource||!ALab_NativeReady(sampleRate))return ALAB_NATIVE_ERROR;
++ auto &v=nativeVoices[slot];
++ if(v.cookie!=cookie||v.resource!=resource||!v.voice.source)return ALAB_NATIVE_ABSENT;
++ if(v.contextId!=loadedContext||v.revision!=nativeRevision)return ALAB_NATIVE_ERROR;
++ auto revision=nativeRevision,id=loadedContext,serial=v.serial;auto source=v.voice.source;bool loop=v.loop;
++ ALint state=0;qalGetSourcei(source,AL_SOURCE_STATE,&state);
++ /* A query may cross an imported backend boundary. Never call into a retired
++  * DLL or let a reused slot's result authenticate the previous playback. */
++ if(!nativeCurrent(revision,id)||v.cookie!=cookie||v.resource!=resource||v.serial!=serial||v.voice.source!=source)return ALAB_NATIVE_ERROR;
++ auto error=qalGetError();
++ if(error!=AL_NO_ERROR||!nativeCurrent(revision,id)||v.cookie!=cookie||v.resource!=resource||v.serial!=serial||v.voice.source!=source)return ALAB_NATIVE_ERROR;
++ if(state==AL_PLAYING)return ALAB_NATIVE_PLAYING;
++ return !loop&&state==AL_STOPPED?ALAB_NATIVE_COMPLETE:ALAB_NATIVE_ERROR;
++}
++extern "C" int ALab_NativePlaying(int slot,unsigned long long cookie,unsigned long long resource) {
++ return ALab_NativeStatus(slot,cookie,resource)==ALAB_NATIVE_PLAYING;
++}
++extern "C" int ALab_NativeRelease(int slot,unsigned long long cookie) {
++ if(!nativeSlot(slot)||!cookie)return 0;
++ int released=0;
++ if(nativePendingSlot==slot&&nativePending.cookie==cookie){ALab_NativeAbort(cookie);released=1;}
++ if(nativeVoices[slot].cookie==cookie){destroyNative(nativeVoices[slot]);released=1;}
++ return released;
++}
+diff --git a/src/client/snd_cod1_native_voice.inc b/src/client/snd_cod1_native_voice.inc
+index 27d2db5..d75359c 100644
+--- a/src/client/snd_cod1_native_voice.inc
++++ b/src/client/snd_cod1_native_voice.inc
+@@ -10,2 +10,2 @@ static void SNV_Bump(void){if(snvRevision!=UINT64_MAX)++snvRevision;}
+-void S_Cod1NativeVoiceClear(void){void*lock=crit;if(lock)Sys_EnterCriticalSection(lock);SNV_Bump();memset(snvRows,0,sizeof(snvRows));if(com_errorEntered){memset(&snvPending,0,sizeof(snvPending));snvBusy=0;}if(lock)Sys_LeaveCriticalSection(lock);}
+-void S_Cod1NativeVoiceRetire(const c1neReceipt_t*owner){c1neReceipt_t key;int i,changed=0;void*lock=crit;if(!owner)return;key=*owner;if(lock)Sys_EnterCriticalSection(lock);for(i=0;i<77;i++)if(snvRows[i].active&&SNV_Owner(&snvRows[i].owner,&key)){memset(snvRows+i,0,sizeof(snvRows[i]));changed=1;}if(changed||snvPending.active&&SNV_Owner(&snvPending.owner,&key))SNV_Bump();if(lock)Sys_LeaveCriticalSection(lock);}
++void S_Cod1NativeVoiceClear(void){void*lock=crit;int previous;if(lock)Sys_EnterCriticalSection(lock);previous=snvBusy;snvBusy=1;SNV_Bump();memset(snvRows,0,sizeof(snvRows));if(com_errorEntered){memset(&snvPending,0,sizeof(snvPending));previous=0;}ALab_NativeClear();snvBusy=previous;if(lock)Sys_LeaveCriticalSection(lock);}
++void S_Cod1NativeVoiceRetire(const c1neReceipt_t*owner){c1neReceipt_t key;uint64_t cookies[77]={0};int i,changed=0,previous;void*lock=crit;if(!owner)return;key=*owner;if(lock)Sys_EnterCriticalSection(lock);previous=snvBusy;snvBusy=1;for(i=0;i<77;i++)if(snvRows[i].active&&SNV_Owner(&snvRows[i].owner,&key)){cookies[i]=snvRows[i].serial;memset(snvRows+i,0,sizeof(snvRows[i]));changed=1;}if(changed||snvPending.active&&SNV_Owner(&snvPending.owner,&key))SNV_Bump();for(i=0;i<77;i++)if(cookies[i])ALab_NativeRelease(i,cookies[i]);snvBusy=previous;if(lock)Sys_LeaveCriticalSection(lock);}
