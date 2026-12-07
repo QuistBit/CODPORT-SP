@@ -1,0 +1,118 @@
+{
+  "iteration": 152,
+  "experiment": "E0154",
+  "parent": "a7d48cceb9cfcaf2242a41f7d85d898bcc02c7a0",
+  "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
+  "proposal_src_tree": "84085caf803f3fa111f3d70b767f1ac4cac29a99",
+  "production_changed": false,
+  "proposal_changed": false,
+  "environment": {
+    "platform": "Windows-2025Server-10.0.26100-SP0",
+    "processor": "Intel64 Family 15 Model 6 Stepping 1, GenuineIntel"
+  },
+  "native": {
+    "exit_code": 0,
+    "groups": 35,
+    "checks": 147828,
+    "failures": 0,
+    "digest": "b950d3c21a59b27f",
+    "compile_command": [
+      "cl.exe",
+      "/nologo",
+      "/MT",
+      "/O2",
+      "/Ob1",
+      "/Oy-",
+      "/W3",
+      "/TC",
+      "/std:c11",
+      "/D_CRT_SECURE_NO_WARNINGS",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0152\\native_snapshot_probe.c",
+      "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0152\\native-accepted\\native_snapshot_probe.exe",
+      "/link",
+      "/BASE:0x10000000",
+      "/DYNAMICBASE:NO",
+      "/FIXED"
+    ],
+    "run_command": [
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0152\\native-accepted\\native_snapshot_probe.exe",
+      "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+      "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\cgamex86.dll"
+    ],
+    "source_sha256": "83e246e2ceee3a90d5509bc0d2d795bc6e35f2a044b775c2d48ff91a23a1dbc7",
+    "exe_sha256": "fa3d819d65f70024c20968798a7861c21655eb02a24aed4c68a9672619e11db8",
+    "ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+    "CGAME_sha256": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+    "scope": "Actual original entity-ID caller/reader with authored bit/header/PS leaves; complete original LocateGameData/CL_GetSnapshot and mapped CG initial entity copy with authored data and F8 pointer observer; actual ENGINE F8 dispatcher is statically qualified, not executed. Not DLL initialization, full engine/GAME/frame/PVS/device or packet byte-codec acceptance.",
+    "ASan": false
+  },
+  "supervisor": {
+    "command": [
+      "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0152\\run_native_snapshot_probe.py",
+      "--engine-image",
+      "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+      "--cgame",
+      "C:/Program Files (x86)/Steam/steamapps/common/Call of Duty/cgamex86.dll",
+      "--build-dir",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0152\\native-accepted"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0152\\accepted-supervisor",
+    "exit_code": 0,
+    "timed_out": false,
+    "timeout_seconds": 120,
+    "owned_child_reaped": true,
+    "wall_seconds": 1.7309364000102505,
+    "user_cpu_seconds": 0.296875,
+    "kernel_cpu_seconds": 0.328125,
+    "cpu_seconds": 0.625,
+    "peak_working_set_bytes": 42520576,
+    "peak_pagefile_bytes": 32768000,
+    "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0152\\accepted-supervisor\\native.stdout.log",
+    "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0152\\accepted-supervisor\\native.stderr.log"
+  },
+  "compile": "Authored x86 driver PASS, warning-free. No production/proposal code change; retained CGAME/ENGINE/GAME/UI builds and ASan receipts reused.",
+  "source_evidence": {
+    "port_candidate": "84085caf803f3fa111f3d70b767f1ac4cac29a99",
+    "files": [
+      {
+        "path": "src/server/sv_snapshot.c",
+        "sha256": "325bb9f4bed9d6ce5a17a8d7eac1f04ab5d07ac6c1238b17937780c3ccd60614"
+      },
+      {
+        "path": "src/client/cl_cgame.c",
+        "sha256": "e966a900fcde35aeeab107796a8de3362b0538b849496f11e7df173c1c96d9f1"
+      },
+      {
+        "path": "src/client/cl_parse.c",
+        "sha256": "f9ba6c5fc6f2518e9a75a4b4db23e63e440a3abd3f0e79f98e8a8e9d80f66d56"
+      },
+      {
+        "path": "src/qcommon/msg.c",
+        "sha256": "00bc8cec4df50c24756b42543f665508e995b2579c80e7b0161f16f1b2275959"
+      },
+      {
+        "path": "src/game/q_shared.h",
+        "sha256": "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+      }
+    ]
+  },
+  "accepted": "Bounded original SP index-list transport plus registered live GAME entity state source/CG full copy; fixes the premise of the packet-width task.",
+  "rejected": [
+    "Unproved NETF(eventSequence)8->32 as original architecture restoration; no such production candidate was made.",
+    "Preferred ENGINE0x400000 full/sparse mapping driver: address already MEM_MAPPED in the helper. No foreign mapping was removed; switched to the existing complete-function relocation method. Do not retry mapping without new evidence."
+  ],
+  "fixture_corrections": [
+    "MSVC inline assembly requires separate instruction lines; first authored compile failed and was corrected before the accepted run.",
+    "ENGINE whole image mapping was replaced with data-rebased complete functions and an authored F8 observer; the actual ENGINE F8 dispatcher is static proof only."
+  ],
+  "limitations": [
+    "Five complete original functions execute (writer,reader,GetSnapshot,LocateGameData,CG initial source copy). The writer bit/header/PS calls and reader bit source are authored observers. Full packet bytes/huffman/PS codec not accepted.",
+    "Complete CG PE sections/data are manually mapped at preferred address, but DllMain/import binding/CG_INIT/full DLL/frame/GAME are not run. CG initial copy uses authored snapshot and registered state banks through authored F8 leaf.",
+    "Only the actual initial copy is dynamic. Original next-snapshot F8/copy callsite and ENGINE syscall/registration dispatch are static evidence.",
+    "Original code is not ASan; the unchanged port component/build/sanitizer results are retained. No actual user3800/fullTraining/us_intro/input/device acceptance.",
+    "Native entity count2048 and packed0x9c ABI are original version facts, not permission to raise port limits, expose raw pointers or adopt foreign actors. Native32turret allocation remains bounded.",
+    "Supervisor wall includes fixture compile/link/run; CPU/RSS belong to the Python wrapper, not summed child process usage or whole SV cost. No performance A/B or speed claim."
+  ],
+  "verification_note": "Git diff --check required one blank-line whitespace cleanup. Final authored source was rebuilt/rerun; same35groups/digest accepted."
+}
