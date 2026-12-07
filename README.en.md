@@ -1,3 +1,6 @@
+<p align="center">
+  <img src="docs/images/logo.png" width="100%" alt="CODPORT-SP">
+</p>
 # CODPORT-SP — Call of Duty (2003) Single-Player Port
 
 [Русский](README.md) · [Releases](https://github.com/QuistBit/CODPORT-SP/releases) · [Development journal](docs/devlog/training.en.md) · [Active development](https://github.com/QuistBit/CODPORT-SP/tree/optimization/native-game-runtime)
