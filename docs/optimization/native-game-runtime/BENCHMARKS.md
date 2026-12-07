@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0158/0156 — functional native/legacy split, no speed A/B.**76native/457checks and101legacy/530checks per plain/ASan; native digest1f0c11dd5eaed471, stable legacy4ee2d16aa76cad10. CGAME build20.725s wall, `40478ff0fa3a287091fe53d49bc4a38c2fffca2e118146b060d171a4b13791a7`/1226240B. [Commands/wrapper CPU/wall/RSS](evidence/iteration-0156/validation-summary.json). Native fresh CNC validation adds queries before/after callback boundaries; final actor/client cost not yet profiled or accepted. No component→whole-SV inference.
+
 **E0157/0155 — functional source-context/ABI change; no speed A/B.**149context groups and80retained binding groups/config plain/ASan (overlapping suites, not unique global case count). Full4module139.106s supervisor wall. [Module hashes/commands/wall/wrapper CPU/RSS](evidence/iteration-0155/validation-summary.json). Native typed current query adds no cache/serial and performs a fresh actual owner VM query per operation; ordinary CG cost not yet profiled. CPU/RSS not compiler-process totals or SV cost.
 
 **E0156/0154 — correctness diagnostic only.**64pairs/config,24contract differences/18bounded over-dispatch witnesses, digest4ca023fb40bfe99d. Reported8effects is a lower bound stopped before ninth; no natural completion/timeout/game hang or CPU gain measured. [Exact inputs/module hashes/supervisor wall/CPU/RSS](evidence/iteration-0154/validation-summary.json). Python-wrapper metrics are not child-process totals or SV costs; unchanged full modules reused.

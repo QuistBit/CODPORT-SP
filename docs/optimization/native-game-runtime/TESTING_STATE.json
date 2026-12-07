@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 155,
+  "last_completed_development_iteration": 156,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 91,
+    "completed_iterations_since_anchor": 92,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0157 separate unapplied paired source-context/CNC ABI patch, components/full builds accepted; actual CG installation/native32mode/user3800/VPSinput pending. No new full game attempt/pass.",
+      "reason": "E0158 separate unapplied native32 CG consumer part, changed CG/components accepted; actual source installation/owner binding/user3800/VPSinput pending. No new game/full attempt/pass.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 155
+      "last_checked_iteration": 156
     }
   },
   "last_full_training_attempt": {
@@ -452,48 +452,46 @@
       }
     ],
     "last_research_result": {
-      "id": "E0157-native-full-source-CNC-context",
-      "iteration": 155,
-      "source_parent": "f405c4ac31e7e6c7832155c56f23c6b8435f7276",
+      "id": "E0158-native32-CG-event-consumer",
+      "iteration": 156,
+      "source_parent": "6355ca3dddde3d828a8f31e156694e8f6067dc5b",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_REVIEW_PATCH_SOURCE_CONTEXT_CNC_ACCEPTED",
+      "status": "BOUNDED_REVIEW_PATCH_NATIVE32_CONSUMER_ACCEPTED",
       "production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "589040df23851a3adf89314e2e948c26497d295a",
-      "new_groups": 26,
-      "retained_context_groups": 123,
-      "context_groups_per_configuration": 149,
-      "binding_groups_per_configuration": 80,
-      "CGAME_ABI": 327739,
-      "CNC_bytes": 1256,
-      "binding_bytes": 1472,
+      "proposal_src_tree": "5fabaf5c8fac396161fc30afaf6567b0c258cbf4",
+      "native_cases": 76,
+      "native_checks": 457,
+      "legacy_cases": 101,
+      "legacy_checks": 530,
+      "native_digest": "1f0c11dd5eaed471",
+      "CGAME_sha256": "40478ff0fa3a287091fe53d49bc4a38c2fffca2e118146b060d171a4b13791a7",
       "ordinary_CG_installation": false,
-      "native32_event_consumer": false,
+      "cross_invocation_native_owner_binding": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0155/README.md"
+      "evidence": "evidence/iteration-0156/README.md"
     },
     "last_component_result": {
-      "id": "E0157-native-full-source-CNC-context",
-      "iteration": 155,
-      "source_parent": "f405c4ac31e7e6c7832155c56f23c6b8435f7276",
+      "id": "E0158-native32-CG-event-consumer",
+      "iteration": 156,
+      "source_parent": "6355ca3dddde3d828a8f31e156694e8f6067dc5b",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_REVIEW_PATCH_SOURCE_CONTEXT_CNC_ACCEPTED",
+      "status": "BOUNDED_REVIEW_PATCH_NATIVE32_CONSUMER_ACCEPTED",
       "production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "589040df23851a3adf89314e2e948c26497d295a",
-      "new_groups": 26,
-      "retained_context_groups": 123,
-      "context_groups_per_configuration": 149,
-      "binding_groups_per_configuration": 80,
-      "CGAME_ABI": 327739,
-      "CNC_bytes": 1256,
-      "binding_bytes": 1472,
+      "proposal_src_tree": "5fabaf5c8fac396161fc30afaf6567b0c258cbf4",
+      "native_cases": 76,
+      "native_checks": 457,
+      "legacy_cases": 101,
+      "legacy_checks": 530,
+      "native_digest": "1f0c11dd5eaed471",
+      "CGAME_sha256": "40478ff0fa3a287091fe53d49bc4a38c2fffca2e118146b060d171a4b13791a7",
       "ordinary_CG_installation": false,
-      "native32_event_consumer": false,
+      "cross_invocation_native_owner_binding": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0155/README.md"
+      "evidence": "evidence/iteration-0156/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -539,26 +537,25 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0157-native-full-source-CNC-context",
-      "iteration": 155,
-      "source_parent": "f405c4ac31e7e6c7832155c56f23c6b8435f7276",
+      "id": "E0158-native32-CG-event-consumer",
+      "iteration": 156,
+      "source_parent": "6355ca3dddde3d828a8f31e156694e8f6067dc5b",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_REVIEW_PATCH_SOURCE_CONTEXT_CNC_ACCEPTED",
+      "status": "BOUNDED_REVIEW_PATCH_NATIVE32_CONSUMER_ACCEPTED",
       "production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "589040df23851a3adf89314e2e948c26497d295a",
-      "new_groups": 26,
-      "retained_context_groups": 123,
-      "context_groups_per_configuration": 149,
-      "binding_groups_per_configuration": 80,
-      "CGAME_ABI": 327739,
-      "CNC_bytes": 1256,
-      "binding_bytes": 1472,
+      "proposal_src_tree": "5fabaf5c8fac396161fc30afaf6567b0c258cbf4",
+      "native_cases": 76,
+      "native_checks": 457,
+      "legacy_cases": 101,
+      "legacy_checks": 530,
+      "native_digest": "1f0c11dd5eaed471",
+      "CGAME_sha256": "40478ff0fa3a287091fe53d49bc4a38c2fffca2e118146b060d171a4b13791a7",
       "ordinary_CG_installation": false,
-      "native32_event_consumer": false,
+      "cross_invocation_native_owner_binding": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0155/README.md"
+      "evidence": "evidence/iteration-0156/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -961,7 +958,8 @@
       "E0154 original SP writer/reader/getter IDs plus actual LocateGameData/CG156byte initial source copy,35groups. F8/next-copy static; no original narrowed nonclient sequence in qualified SP route.",
       "E0155 typed1036/v1 source query84/result1168; CGABI262203 and4size gate;123groups/config plain/ASan/full4modules accepted. Ordinary CG/CNC integration explicitly pending; old full predicate unchanged.",
       "E0156 actual complete CG transition/event consumer64pairs/config ASan:24original-contract differences/18bounded ninth attempts; source-specific native32 mode must accompany installation. Diagnostic only; no production edit/whole frame acceptance.",
-      "E0157 explicit CNCv2 native source context/full expected record/exact current receipt and real CG typed query entry;149context+80binding groups/config ASan/full4module/6size CGABI327739 accepted review-only. Ordinary CG installation/native32 mode still pending."
+      "E0157 explicit CNCv2 native source context/full expected record/exact current receipt and real CG typed query entry;149context+80binding groups/config ASan/full4module/6size CGABI327739 accepted review-only. Ordinary CG installation/native32 mode still pending.",
+      "E0158 explicit typed native32 common CG consumer:76cases/457checks/config ASan; original counter/preparation/event-only semantics, callback scopes,101legacy cases/CGAME PASS. ENGINE provider authored here; no ordinary writer/cross-call owner binding yet."
     ],
     "acceptance": [
       "Own sound branch/server33file proposal separate and unchanged; common transport only separately reviewable paired patch, no SteamDeck/merge/rebase/client clock or renderer work",
@@ -973,11 +971,11 @@
       "E0136 closed both CGAME declaration warnings; preserve exact declarations/shared helper; actual paired source/VM/owner/resource components/ASan and changed module ABI builds sufficient",
       "Keep parser/provider HOLD/selectorOFF until whole dependency ready; no repeated channel/loop/kernel/global/P0 audit, then full audio/model/FS/CM bootstrap/profile"
     ],
-    "evidence": "evidence/iteration-0155/README.md",
+    "evidence": "evidence/iteration-0156/README.md",
     "not_external_blocker": true,
-    "review_candidate_src_tree": "589040df23851a3adf89314e2e948c26497d295a",
-    "completed_part": "E0155 real full-source getter and E0156 consumer risk retained; E0157 C2B4B2A explicit native source-context/CNC current query and CG typed entry implemented review-only. Ordinary CG source installation/provenance/current+binding caller/native32 cursor remain pending.",
+    "review_candidate_src_tree": "5fabaf5c8fac396161fc30afaf6567b0c258cbf4",
+    "completed_part": "E0157 explicit native CNC context retained; E0158 typed native32 common event consumer/preparation/event-only/callback continuation implemented review-only. Ordinary CG installation/source provenance/cross-invocation owner binding/current+bind+event routing remain pending.",
     "review_candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
-    "next_concrete_step": "C2B4B2B IMPLEMENT actual ordinary CG snapshot installation/native-vs-legacy source provenance and current+binding caller selection plus qualified original full32 cursor mode with defined bit arithmetic. Use actual1036result/receipt and E0157 explicit CNC native context; preserve raw visibility/native full-state/current owner equality, closed publication frame/Session/allocation/firstpub/map/known+2/reset/delete/reuse and consumed-prefix callback continuation. No silent native provenance after failed read, guessed local event authority, field skipping/counter overlay/universal actor grant. Legacy8 remains. No further unchanged original/source/cursor audits. Then genuine0xAC/native operation/Fresh/pool/voices/frame/seek/restart; HOLD/selectorOFF."
+    "next_concrete_step": "C2B4B2B2 IMPLEMENT actual CG_ReadNextSnapshot/initial/next/transition full-source installation/provenance and cross-invocation native owner bind/retire/reset, ordinary current+binding+event caller selection including all reentry routes. Use real1036 source and E0157 CNC/E0158 CG_CheckNativeEvents, never infer mode from counter/local revision/marker. Preserve legacy8 unowned path and refuse native provenance after failed authorized read; full raw visibility/native state/current owner/closed frame/Session/allocation/firstpub/map/known+2/reset/delete/reuse fences. No mixed-mode legacy reentry into native full32 records. No more counter/source diagnostics; actual writer implementation next. Then genuine0xAC/native operation/Fresh/pool/voices/frame/seek/restart; HOLD/selectorOFF."
   }
 }
