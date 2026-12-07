@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0156/0154 — correctness diagnostic only.**64pairs/config,24contract differences/18bounded over-dispatch witnesses, digest4ca023fb40bfe99d. Reported8effects is a lower bound stopped before ninth; no natural completion/timeout/game hang or CPU gain measured. [Exact inputs/module hashes/supervisor wall/CPU/RSS](evidence/iteration-0154/validation-summary.json). Python-wrapper metrics are not child-process totals or SV costs; unchanged full modules reused.
+
 **E0155/0153 — functional source/ABI reconstruction; no speed A/B.**123groups/config plain/ASan,8full32counter cases. Full4module128.451s supervisor wall; [hashes/flags/repetitions/wall/wrapper CPU/RSS](evidence/iteration-0153/validation-summary.json). CPU/RSS are Python-wrapper observations, not compiler-process totals or GAME tick load. Full native source copy1128+receipt40 and context checks are not yet profiled in ordinary CG; no whole-game efficiency claim.
 
 **E0154/0152 — original SP architecture qualification, no performance A/B.**35native groups/digestb950d3c21a59b27f; full ID/snapshot/state buffers checked. Probe compile warning-free; wrapper wall1.730936s. [Commands/wrapper CPU/wall/RSS/source hashes](evidence/iteration-0152/validation-summary.json). CPU/RSS are not summed child-process usage or SV tick cost. All unchanged module/ASan builds reused; neither original direct pointer path nor current legacy serialization has a whole-game performance claim here.
