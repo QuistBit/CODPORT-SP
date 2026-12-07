@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "iteration": 185,
+  "experiment": "E0187",
+  "qualification": "OFF review-only canonical producer and real legacy decoder consumer prerequisite; native shared bus pending",
+  "parent": "a3627e841c1ee430c196821d0ccf45974e51e4d4",
+  "previous_candidate_tree": "40fb76eebcd997abdd317a4da2b4276a38f72dc1",
+  "base_candidate_tree": "32e4857f8a67ba1d03e376efe936eaf669f0614b",
+  "active_server_core": {
+    "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+    "sha256": "0ec8d258f4d0d9bef7a4e8f9579e73eb50c53ec6aa50b1dfaa438d315119bb32",
+    "git_blob": "c544167f937c6074a4373f76dc55bbf10e90566c"
+  },
+  "active_source": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
+  "previous_candidate_src": "acf9f5f7323938a1783b96466e9c72b51958f823",
+  "previous_candidate_tools": "8c487d4079d41b128ffb7a1831df546422864a8a",
+  "candidate_tree": "1fcd2389d4cb318ffb4cf0b96ccd5dfc206c066f",
+  "candidate_src_tree": "2a32627c9505bf642e05af86746a07a97ba3fe12",
+  "candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
+  "incremental_files": [
+    {
+      "path": "src/client/snd_cod1_source_pcm.h",
+      "raw_sha256": "e636f9753f1e93ebd12011740119a3e2356cd84a87f45a05c966a8ee00da5086",
+      "normalized_sha256": "c852820512a4691047603a1d8390dfb81e956628cc0cad184bc41505cd682c3e",
+      "git_blob": "6dd42b277cee28a2cc1415161b9f1e9b84cd89c7",
+      "bytes": 1041
+    },
+    {
+      "path": "src/client/snd_local.h",
+      "raw_sha256": "35d62b19783fb003dae04448724287ca9e6f06c5d7a94cf4c6752e94c2e50edc",
+      "normalized_sha256": "2d0bc5f3109ddd67416ecb2ba6cce3f09f6a9410c0a4f9894b128bc033bb463d",
+      "git_blob": "09351f71d141518999235338a4e42cfc46fd29f9",
+      "bytes": 10272
+    },
+    {
+      "path": "src/client/snd_cod1_original_pcm.inc",
+      "raw_sha256": "c248448e845ed26da0a53d3e51bb8602fb00ff16ecc45f63b0c5196a6e6ad0aa",
+      "normalized_sha256": "45c38250bb19c2516af5850bc0680380ab84e002ac89d773133c1b8903f7b8ba",
+      "git_blob": "2bcd209300117546c1eef9d911cc552d66e7e042",
+      "bytes": 4667
+    },
+    {
+      "path": "src/client/snd_mem.c",
+      "raw_sha256": "97f7d5ca6cc7454f1c8495dfd36e5bc44e823cc9343689894c92232ec736440d",
+      "normalized_sha256": "df66b19f909b060b018b568bd697852ccfa934b9f34e872cbcea9e421f9b5e5c",
+      "git_blob": "7cf40bb237d12eb90d953a7282b17ebc6fe4bbea",
+      "bytes": 13104
+    },
+    {
+      "path": "src/client/snd_dma.c",
+      "raw_sha256": "e4ad6424848f69f7a4cdb61982d19d3c77d2a3b70240e29be6a570890e36752a",
+      "normalized_sha256": "4bf7cc96bd1241e374f8e453e05f31a0cee3fb40496cc4c16be4188f62608592",
+      "git_blob": "58c6e6c3326be62c84842abe01153d13d574382e",
+      "bytes": 79207
+    },
+    {
+      "path": "src/client/snd_cod1_loaded_owner.inc",
+      "raw_sha256": "d83596b26fbcc95a919c8fb6cfb6843599ceb9a2d280613863daaca1d9d8e722",
+      "normalized_sha256": "d8d8730365b2c419f7c23f1ba7496e53a73745cb2ca33dc3639d2b857f574e11",
+      "git_blob": "cb9f254b8c1a40a879d0709e3864a0f8a74150cd",
+      "bytes": 16912
+    },
+    {
+      "path": "src/qcommon/common.c",
+      "raw_sha256": "1569ab82b093de292572a54bfb50f6115084b52105b4f910c51c1dea24657a16",
+      "normalized_sha256": "1569ab82b093de292572a54bfb50f6115084b52105b4f910c51c1dea24657a16",
+      "git_blob": "0b2e0c55bc4ba1d63c4ae4b29171774eaf8bf6ad",
+      "bytes": 84644
+    }
+  ],
+  "composition_files": [
+    {
+      "path": "src/client/snd_cod1_loaded_owner.inc",
+      "sha256": "d83596b26fbcc95a919c8fb6cfb6843599ceb9a2d280613863daaca1d9d8e722"
+    },
+    {
+      "path": "src/client/snd_cod1_original_pcm.inc",
+      "sha256": "c248448e845ed26da0a53d3e51bb8602fb00ff16ecc45f63b0c5196a6e6ad0aa"
+    },
+    {
+      "path": "src/client/snd_cod1_source_pcm.h",
+      "sha256": "e636f9753f1e93ebd12011740119a3e2356cd84a87f45a05c966a8ee00da5086"
+    },
+    {
+      "path": "src/client/snd_dma.c",
+      "sha256": "e4ad6424848f69f7a4cdb61982d19d3c77d2a3b70240e29be6a570890e36752a"
+    },
+    {
+      "path": "src/client/snd_local.h",
+      "sha256": "35d62b19783fb003dae04448724287ca9e6f06c5d7a94cf4c6752e94c2e50edc"
+    },
+    {
+      "path": "src/client/snd_mem.c",
+      "sha256": "97f7d5ca6cc7454f1c8495dfd36e5bc44e823cc9343689894c92232ec736440d"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "0ec8d258f4d0d9bef7a4e8f9579e73eb50c53ec6aa50b1dfaa438d315119bb32"
+    },
+    {
+      "path": "src/qcommon/common.c",
+      "sha256": "1569ab82b093de292572a54bfb50f6115084b52105b4f910c51c1dea24657a16"
+    }
+  ],
+  "patches": [
+    {
+      "path": "retained-server-core.patch",
+      "sha256": "c86b36209b02a7fd18bdee7edde21de3f868413e05d06c8ee1344f19291a46a0"
+    },
+    {
+      "path": "proposed-canonical-pcm.patch",
+      "sha256": "4dd0c275e92768ef677a3c9d601444b2ac5cbab72eab9f6bdda5484175d71982"
+    }
+  ],
+  "patch_replay": "PASS: E181 -> retained E0185 Core -> B2A candidate exact trees"
+}
