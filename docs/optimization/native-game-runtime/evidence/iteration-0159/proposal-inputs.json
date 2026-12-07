@@ -1,0 +1,57 @@
+{
+  "parent": "9cd68a860fa1cad4cc5b9806fc0dbd28fb516f57",
+  "base_candidate_tree": "fc9c8b75b63c1803961ccd08553f52844551dc58",
+  "base_candidate_src_tree": "2268fc752e19e0c019b600adeb903cc8d5795d8e",
+  "before": [
+    {
+      "path": "src/game/g_utils.c",
+      "sha256": "982c7fbaf1c98efce3da6238653aeb3a1565c0b5025482134d0a79d237c8fa59"
+    },
+    {
+      "path": "src/game/g_local.h",
+      "sha256": "d6965e2849b1347c9eb6d7fe51570e83c27edf2778f5ff80508e979f25f4ebd6"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_turret_factory.inc",
+      "sha256": "c0c2873613999f69774f84b9a480fed26b0963bdaf90b6a9c42b057b06238d21"
+    }
+  ],
+  "retained_server_fix": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "142a99da749f90ba961e0c59e22dab5172d66dbb13066a041e10a7905fdf4269"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
+      "sha256": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+    }
+  ],
+  "scope": "Genuine common native four-entry GAME event producer and owned turret cooldown alias publication. Review-only; native CG event operation/playback still pending.",
+  "candidate_tree": "f01217c57d205ae2e2cda59c35592e04a47800d0",
+  "candidate_src_tree": "d44435a48240e4444119f5d2b0a31c4286c97d0e",
+  "candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
+  "incremental_files": [
+    {
+      "path": "src/game/g_utils.c",
+      "proposal_sha256": "e94559d8d29f2a0177dc33d16ed09f489632e910c3abc0f83340978122921785",
+      "proposal_git_blob_sha256": "bf817ba3e07e2e6a6da22207b1aac6eef2b09ecb8255e8e3912b6dc10c526ebe",
+      "normalized_sha256": "bf817ba3e07e2e6a6da22207b1aac6eef2b09ecb8255e8e3912b6dc10c526ebe"
+    },
+    {
+      "path": "src/game/g_local.h",
+      "proposal_sha256": "0659b5cd39966fc7f6c09c15880fdcb072f76a4c8f6c371b1ac5552d65bd178f",
+      "proposal_git_blob_sha256": "0659b5cd39966fc7f6c09c15880fdcb072f76a4c8f6c371b1ac5552d65bd178f",
+      "normalized_sha256": "fe4560cebfe9ac79f1c690406095a209880bc8e211e7d7172c52370a89bac935"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_turret_factory.inc",
+      "proposal_sha256": "85ed35ea2bd9582014a9dd48d92a7257c93981d5180a598149e8bdb7be506e2d",
+      "proposal_git_blob_sha256": "85ed35ea2bd9582014a9dd48d92a7257c93981d5180a598149e8bdb7be506e2d",
+      "normalized_sha256": "701ce3ff8d9e559803c5b9e4a9339e13f0bf66d247f8b3b225dbb4a118f8f8fd"
+    }
+  ],
+  "patch_sha256": "5a376768b177136e0b63b2c60068e90be218e92f70904d49c4c46badd1047130",
+  "production_applied": false,
+  "activation": "HOLD / selector OFF",
+  "line_endings": "Tested raw, Git and normalized source pins; baseline Git line-ending convention retained; exact patch application tree verified."
+}

@@ -1,0 +1,56 @@
+diff --git a/src/game/g_local.h b/src/game/g_local.h
+index 8c48432..b6b3c13 100644
+--- a/src/game/g_local.h
++++ b/src/game/g_local.h
+@@ -875,0 +876 @@ void G_AddPredictableEvent( gentity_t *ent, int event, int eventParm );
++void G_Cod1AddEvent(gentity_t *ent, int event, int eventParm);
+diff --git a/src/game/g_utils.c b/src/game/g_utils.c
+index 43d108d..664137a 100644
+--- a/src/game/g_utils.c
++++ b/src/game/g_utils.c
+@@ -721,0 +722,22 @@ Adds an event+parm and twiddles the event counter
++/* Original SP common event producer (GAME20046610), for authenticated native
++ * callers. Existing four-entry state/PS rings, byte event/parameter values,
++ * full32 sequence with defined wrap, no callback or separate sound queue.
++ * Callers own allocation/resource/frame admission; this store is not playback.
++ * Compatibility G_AddEvent retains its existing values/zero-event behavior. */
++void G_Cod1AddEvent(gentity_t *ent, int event, int eventParm) {
++ uint32_t sequence;
++ if(ent->client){
++  playerState_t *ps=&ent->client->ps;
++  memcpy(&sequence,&ps->eventSequence,sizeof(sequence));
++  ps->events[sequence&(MAX_EVENTS-1)]=(unsigned char)event;
++  ps->eventParms[sequence&(MAX_EVENTS-1)]=(unsigned char)eventParm;
++  ++sequence;memcpy(&ps->eventSequence,&sequence,sizeof(sequence));
++ }else{
++  memcpy(&sequence,&ent->s.eventSequence,sizeof(sequence));
++  ent->s.events[sequence&(MAX_EVENTS-1)]=(unsigned char)event;
++  ent->s.eventParms[sequence&(MAX_EVENTS-1)]=(unsigned char)eventParm;
++  ++sequence;memcpy(&ent->s.eventSequence,&sequence,sizeof(sequence));
++ }
++ ent->eventTime=level.time;ent->r.eventTime=level.time;
++}
++
+diff --git a/src/game/gsc_host/g_cod1_turret_factory.inc b/src/game/gsc_host/g_cod1_turret_factory.inc
+index a032045..d55a270 100644
+--- a/src/game/gsc_host/g_cod1_turret_factory.inc
++++ b/src/game/gsc_host/g_cod1_turret_factory.inc
+@@ -230 +230 @@ static int GscTurretFactoryStateNote(GscTurretFactoryRow*r,int now,int(*current)
+-static int GscTurretFactoryLoopReady(const GscTurretFactoryRow*r,unsigned alias){
++static int GscTurretFactorySoundReady(const GscTurretFactoryRow*r,unsigned alias){
+@@ -238,2 +238,2 @@ static void GscTurretFactoryLoopStore(GscTurretFactoryRow*r,unsigned alias){
+- * Loop aliases use the existing native owner publication below. Cooldown
+- * event0xAC and the actual CG/voice consumer remain HOLD; no stop is invented. */
++ * Loop and cooldown use the existing native owner publication below. Native
++ * event0xAC plays the cooldown alias; actual CG operation/voices remain HOLD. */
+@@ -244 +244 @@ static int GscTurretFactoryQuietModelSteady(GscTurretFactoryRow*r,int now,int(*c
+-    projection.stopEventSound||!GscTurretFactoryLoopReady(r,projection.loopSound))return 0;
++    !GscTurretFactorySoundReady(r,projection.stopEventSound)||!GscTurretFactorySoundReady(r,projection.loopSound))return 0;
+@@ -249 +249 @@ static int GscTurretFactoryQuietModelSteady(GscTurretFactoryRow*r,int now,int(*c
+- r->record=record;memcpy(r->controls,projection.controls,12);r->due=projection.nextThink;GscTurretFactoryLoopStore(r,projection.loopSound);
++ r->record=record;memcpy(r->controls,projection.controls,12);r->due=projection.nextThink;GscTurretFactoryLoopStore(r,projection.loopSound);if(projection.stopEventSound)G_Cod1AddEvent(g_entities+r->owner.slot,0xac,projection.stopEventSound);
+@@ -263,2 +263,2 @@ static int GscTurretFactoryFrameRow(GscTurretFactoryRow*r,int now,int(*current)(
+- if(!C1TU14_Update(&r->record,r->controls,now,&record,&projection)||projection.stopEventSound||projection.notifyStateChange||!GscTurretFactoryLoopReady(r,projection.loopSound))return 0;
+- r->record=record;memcpy(r->controls,projection.controls,12);r->due=projection.nextThink;r->handler=handler;GscTurretFactoryLoopStore(r,projection.loopSound);return 1;
++ if(!C1TU14_Update(&r->record,r->controls,now,&record,&projection)||!GscTurretFactorySoundReady(r,projection.stopEventSound)||projection.notifyStateChange||!GscTurretFactorySoundReady(r,projection.loopSound))return 0;
++ r->record=record;memcpy(r->controls,projection.controls,12);r->due=projection.nextThink;r->handler=handler;GscTurretFactoryLoopStore(r,projection.loopSound);if(projection.stopEventSound)G_Cod1AddEvent(g_entities+r->owner.slot,0xac,projection.stopEventSound);return 1;
