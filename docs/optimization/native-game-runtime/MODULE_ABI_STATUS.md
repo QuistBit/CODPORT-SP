@@ -1,5 +1,7 @@
 # Module ABI status
 
+**0165/E0167:** private ENGINE base mixer leaf/source cursor only; public CGABI458811/GAME196685/request1504/seven sizes and all DLL/syscall/wire/CG/VM layouts unchanged. ENGINE4actual consumers then final1TU/62deps/five raw inputs/noC4013 PASS; three DLLs/103deps/exact hashes and previous ABI proof reused. [Patch/limits](evidence/iteration-0165/README.md). Native private row grows592→608B, not public layout. No played acknowledgement or retained callback.
+
 **0164/E0166:** private ENGINE looping PCM prepare/clear-phase/effect cleanup only. Public CGABI458811/GAME196685/request1504/seven sizes, VM struct, DLL/syscall/wire/CG layouts unchanged. ENGINE9actual consumers/53objects reused/62deps/5raw inputs/noC4013 compile/link PASS; GAME/CG/UI/103deps/module hashes and ABI proof reused unchanged. [Patch/limits](evidence/iteration-0164/README.md). Native mark is actual raw-time scheduling metadata, not current owner/event authority.
 
 **0163/E0165:** private ENGINE idle VM metadata/native current-source/finite output/pause interfaces only; VM struct and DLL/syscall/wire/CG layouts unchanged. CGABI458811/GAME196685/request1504/seven gates retained. Full4modules/finalENGINE/165deps/11raw inputs/noC4013/exports PASS; old actual seven-size ABI probe reused after exact public-header/CG-source diff. [Patch/proofs/limits](evidence/iteration-0163/README.md). Idle host serial is synchronous continuation, never CG/event/playback authority; actual live query remains mandatory.

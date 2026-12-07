@@ -1,0 +1,67 @@
+"""Actual CNO finite native voice initialization/Fresh/pins/pools; authored outer GAME/VM/VFS/PCM leaves."""
+from pathlib import Path
+import argparse,sys,json,shutil,hashlib
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('--proposal-root',required=True,type=Path);p.add_argument('--build-dir',required=True,type=Path);p.add_argument('--openal',required=True,type=Path);p.add_argument('--asan',action='store_true');a=p.parse_args();root=a.proposal_root.resolve();d=a.build_dir.resolve();d.mkdir(parents=True,exist_ok=False)
+sys.path.insert(0,str(root/'tools/tests'));import run_gsc_float32_randomfloat_test as w
+from run_cod1_loaded_owner_test import prepare_fragments
+from run_actor_eye_query_test import function
+prepare_fragments(d);
+(d/'loaded_owner_pcm.inc').write_text((d/'loaded_owner_pcm.inc').read_text()+'\n'+function((root/'src/client/snd_mix.c').read_text(),'int S_Cod1NativePaint(').replace('S_Cod1NativePaint(','NativeActualPaint('))
+(d/'register_sound.inc').write_text(function((root/'src/client/snd_dma.c').read_text(),'sfxHandle_t S_RegisterSound('));(d/'resource_trap.inc').write_text(function((root/'src/cgame/cg_syscalls.c').read_text(),'int trap_Cod1NativeSoundRegister('))
+base=Path(__file__).resolve().parents[1]/'iteration-0137/native_resource_test.c';t=base.read_text();assert t.count('int main(void){')==1;t=t.replace('int main(void){','static int InheritedResourceMain(void){').replace('#include "snd_cod1_native_alias.inc"','#define rand counted_rand\n#include "snd_cod1_native_alias.inc"\n#undef rand');t=t.replace('#define rand counted_rand\n#include "snd_cod1_native_alias.inc"\n#undef rand','#define rand counted_rand\n#define calloc binding_calloc\n#define free binding_free\n#include "snd_cod1_native_alias.inc"\n#undef free\n#undef calloc\n#undef rand')
+t=t.replace('static int dispatch(int operation,...){','static int binding_dispatch(int,const void*);\nstatic int dispatch(int operation,...){')
+t=t.replace('assert(operation==C1NR_SYSCALL);','if(operation==C1NC_SYSCALL||operation==C1NB_SYSCALL||operation==C1NO_SYSCALL){const void*p;va_start(ap,operation);p=va_arg(ap,const void*);va_end(ap);return binding_dispatch(operation,p);}assert(operation==C1NR_SYSCALL);')
+(d/'client_trap.inc').write_text(function((root/'src/cgame/cg_syscalls.c').read_text(),'int trap_Cod1NativeSoundEntityCurrent('))
+(d/'bind_trap.inc').write_text(function((root/'src/cgame/cg_syscalls.c').read_text(),'int trap_Cod1NativeSoundBind('))
+fresh=Path(__file__).resolve().parents[1]/'iteration-0140/native_fresh_test.c'
+(d/'fresh_support.inc').write_text(fresh.read_text().replace('native_fresh_base.inc','native_bind_base.inc').replace('int main(void)','static int UnusedFreshMain(void)'))
+t=t.replace('!strcmp(p,"sound/b.wav")','!strcmp(p,"sound/b.wav")||!strcmp(p,"sound/c.wav")')
+t=t.replace('#include "snd_cod1_native_alias.inc"','#include "snd_cod1_native_alias.inc"\n#include "snd_cod1_native_voice.inc"')
+(d/'native_bind_base.inc').write_text(t)
+prior=(Path(__file__).resolve().parents[1]/'iteration-0145/native_sound_bind_test.c').read_text().replace('int main(void){','static int BindingMain(void){')
+prior=prior.replace('typedef struct {int currentValid;entityState_t currentState;}centity_t;','typedef struct {int currentValid;entityState_t currentState;float lerpOrigin[3];}centity_t;')
+prior=prior.replace('#include "cl_cod1_native_sound_bind.inc"','#include "cl_cod1_native_sound_bind.inc"\n#include "cl_cod1_native_sound_operation.inc"')
+projection='static int CG_Cod1NativeSnapshotContext(const centity_t*c,c1nfQuery_t*q,c1nfSource_t*v){if(!operationNative)return 0;memset(q,0,sizeof(*q));q->version=C1NF_VERSION;q->bytes=sizeof(*q);q->entity=c->currentState.number;q->message=cl.snap.messageNum;q->server_time=cg.snap->serverTime;q->server_command=cg.snap->serverCommandSequence;q->snap_flags=cg.snap->snapFlags;strcpy(q->marker,CG_ConfigString(CS_SOUNDS));memset(v,0,sizeof(*v));v->kind=C1NF_NATIVE;v->publication_revision=1;v->state=c->currentState;v->owner.module_revision=99;v->owner.epoch=77;v->owner.serial=5;v->owner.entity=c->currentState.number;v->owner.generation=3;v->owner.time=100;return C1NF_NATIVE;}\n'
+prior=prior.replace('#include "cg_cod1_native_sound_entity.inc"',projection+'#include "cg_cod1_native_sound_entity.inc"')
+(d/'operation_trap.inc').write_text(function((root/'src/cgame/cg_syscalls.c').read_text(),'int trap_Cod1NativeSoundOperation('))
+prior=prior.replace('#include "cg_cod1_native_sound_bind.inc"','#include "cg_cod1_native_sound_bind.inc"\n#include "operation_trap.inc"\n#include "cg_cod1_native_sound_operation.inc"')
+prior=prior.replace('bindQueries++;','bindQueries++;operation_callback();')
+prior=prior.replace('static int binding_dispatch(int operation,const void*p){','static int binding_dispatch(int operation,const void*p){if(operation==C1NO_SYSCALL){int result;operationInput=p;operationCalls++;result=CL_Cod1NativeSoundOperation(p);operationInput=NULL;return result;}')
+(d/'binding_prior.inc').write_text(prior)
+(d/'choice_prior.inc').write_text((Path(__file__).resolve().parents[1]/'iteration-0147/native_sound_choice_test.c').read_text().replace('int main(void){','static int ChoiceMain(void){'))
+
+op=(Path(__file__).resolve().parents[1]/'iteration-0160/operation_selection_test.c').read_text().replace('int main(void){','static int OperationMain(void){').replace('draws==2);++groups;}','draws==(i==C1NO_EVENT?4:2));++groups;}')
+op=op.replace('static void operation_callback(void);','static void operation_callback(void);\nstatic void voice_callback(void);').replace('static void operation_callback(void){','static void operation_callback(void){voice_callback();')
+op=op.replace('operationFault=operationCalls=0;bind_setup();','operationFault=operationCalls=0;bind_setup();freshScale.value=1;freshPause.integer=0;freshTick=1000;assert(S_Cod1NativeClockBegin());')
+(d/'operation_prior.inc').write_text(op)
+
+# Shadow only the authored legacy fixture's PCM loader; original production
+# paths still come directly from --proposal-root and are included unchanged.
+shadow=(root/'tools/tests/cod1_loaded_owner_test.c').read_text()
+shadow=shadow.replace('s->soundLength=5;s->cod1Source=(C1PCMSource){1,5,22050,16,1,2,10};','s->soundLength=nativeLong?SND_CHUNK_SIZE:5;s->cod1Source=(C1PCMSource){1,(unsigned)s->soundLength,22050,16,1,2,(unsigned)s->soundLength*2};if(nativeLong){int i;for(i=0;i<SND_CHUNK_SIZE;i++)pcm[1].sndChunk[i]=(short)(6000+(i%17)*200);}')
+assert shadow!=(root/'tools/tests/cod1_loaded_owner_test.c').read_text()
+(d/'cod1_loaded_owner_test.c').write_text(shadow)
+p=d/'native_bind_base.inc';p.write_text(p.read_text().replace('#include "snd_cod1_native_voice.inc"','#undef ALab_Active\n#include "snd_cod1_native_voice.inc"'))
+(d/'finite_prior.inc').write_text((Path(__file__).resolve().parents[1]/'iteration-0161/finite_voice_owner_test.c').read_text().replace('int main(void){','static int RetainedFiniteMain(void){'))
+
+# Real CG loop-clear boundary, not a synthetic frame clock/provider.
+(d/'clear_looping_sound.inc').write_text(function((root/'src/client/snd_dma.c').read_text(),'void S_ClearLoopingSounds('))
+p=d/'native_bind_base.inc';p.write_text(p.read_text().replace('#include "snd_cod1_native_alias.inc"','#define S_Cod1NativeAliasFresh NativeActualFresh\n#include "snd_cod1_native_alias.inc"\n#undef S_Cod1NativeAliasFresh'))
+p=d/'operation_prior.inc';z=p.read_text();z=z.replace('draws==(i==C1NO_EVENT?4:2)','draws==4').replace('reads==n&&draws==4','reads==n&&draws==6').replace('assert(S_Cod1NativeClockBegin());','assert(S_Cod1NativeClockBegin());S_ClearLoopingSounds();');p.write_text(z)
+p=d/'finite_prior.inc';z=p.read_text();needle='invoke_operation(C1NO_LOOP,0)==C1NO_SELECTED&&!voice_count()&&draws==2';assert z.count(needle)==1;p.write_text(z.replace(needle,'invoke_operation(C1NO_LOOP,0)==C1NO_SELECTED&&voice_count()==1&&draws==4'))
+z=(Path(__file__).resolve().parents[1]/'iteration-0163/native_pipeline_test.c').read_text().replace('int main(void){','static int PipelineMain(void){')
+z=z.replace('else if(mode==2){cl.snap.messageNum++;}', 'else if(mode==7){assert(operationInput);((c1noRequest_t*)operationInput)->cursor++;}\n else if(mode==8){uint32_t mark=snvLoopStamp;assert(snvBusy&&voice_count()==1);S_ClearLoopingSounds();assert(snvLoopStamp==mark&&voice_count()==1);}\n else if(mode==9){assert(snvBusy&&snvPending.active);S_Cod1NativeVoiceLoopFrame(1);assert(!voice_count()&&S_Cod1NativeVoiceUses(snvPending.sfx)&&!S_Cod1LoadedInvalidate(snvPending.sfx));}\n else if(mode==2){cl.snap.messageNum++;}')
+z=z.replace('&&!voice_count()&&draws==4);idle();assert(ALab_Init(22050,0,NULL)&&S_Cod1NativeVoiceALOutput(output,32)&&!voice_count());','&&voice_count()==1&&snvRows[0].backend==SNV_BASE&&draws==4);idle();assert(ALab_Init(22050,0,NULL)&&!S_Cod1NativeVoiceALOutput(output,32)&&!voice_count());')
+(d/'pipeline_prior.inc').write_text(z)
+(d/'loop_prior.inc').write_text((Path(__file__).resolve().parents[1]/'iteration-0164/native_loop_test.c').read_text().replace('int main(void){','static int LoopMain(void){'))
+cc=Path(shutil.which('cl.exe'));source=Path(__file__).with_name('native_base_test.c');cpp=Path(__file__).with_name('native_base_backend.cpp')
+shutil.copyfile(a.openal,d/'soft_oal.dll')
+if a.asan:shutil.copyfile(cc.parent/'clang_rt.asan_dynamic-i386.dll',d/'clang_rt.asan_dynamic-i386.dll')
+flags=['/nologo','/W4','/O2','/MT','/fp:precise','/DWIN32','/D_CRT_SECURE_NO_WARNINGS',*['/I'+str(root/x)for x in ['src/client','src/cgame','src/qcommon','src/game','tools/tests']],'/I'+str(d),*(['/fsanitize=address','/Zi']if a.asan else[])]
+cs=[source,root/'src/game/q_math.c',root/'src/game/q_shared.c'];cps=[cpp,root/'src/client/al_eal/Chunk.cpp',root/'src/client/al_eal/EalMan.cpp'];objects=[str(d/(p.stem+'.obj'))for p in cs+cps]
+r=dict(status='running',asan=a.asan,source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),backend_source_sha256=hashlib.sha256(cpp.read_bytes()).hexdigest(),openal=dict(bytes=a.openal.stat().st_size,sha256=hashlib.sha256(a.openal.read_bytes()).hexdigest()),steps=[])
+try:
+ for label,cmd in [('compile-c',[str(cc),*flags,'/c','/TC','/std:c11',*[str(p)for p in cs],'/Fo:'+str(d)+'\\']),('compile-cpp',[str(cc),*flags,'/c','/TP','/EHsc','/std:c++17','/DEAXMANVERSION=3',*[str(p)for p in cps],'/Fo:'+str(d)+'\\']),('link',[str(cc),'/nologo','/MT',*(['/fsanitize=address','/Zi']if a.asan else[]),*objects,'/Fe:'+str(d/'test.exe'),'/link','user32.lib','ole32.lib','uuid.lib',*(['/DEBUG']if a.asan else[])]),('run',[str(d/'test.exe')])]:
+  step=w.measure(cmd,d,label,w.windows_api(),150);r['steps'].append(step);assert not step['exit_code']and not step['timed_out']and step['owned_child_reaped']
+ r['result']=(d/'run.stdout.log').read_text().strip();assert 'NATIVE_BASE groups=18 passed'in r['result'];assert not(d/'run.stderr.log').read_bytes();r['status']='passed';print(r['result'])
+finally:(d/'receipt.json').write_text(json.dumps(r,indent=2)+'\n')
