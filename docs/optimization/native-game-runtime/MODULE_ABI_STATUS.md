@@ -1,5 +1,7 @@
 # Module ABI status
 
+**0151/E0153 review-only:** new internal CG invalidation helpers only; no centity/entity/playerState layout, VM/syscall/version/packet-width or exported symbol changes. All33CG TUs compile/link, five changed source snapshots and dllEntry/vmMain verified;132other-module dependencies unaffected. [Patch/limits](evidence/iteration-0151/README.md). Local64-bit revision is not a wire/event/native allocation identity.
+
 **0150/E0152 review-only:** six-file CG internal event arguments add C helper declarations but retain old wrappers, dllEntry/vmMain exports, syscalls, VM version and packet/layout ABI. All CG TUs compile/link and six raw snapshots match; other modules' dependency records exclude these inputs. No ABI bump or original retail compatibility claim. [Patch/compile/limits](evidence/iteration-0150/README.md).
 
 **0145/E0147 review-only CG/ENGINE pair:** alias/resource bind request1/syscall1035, CGAME ABI131131→196667 (59+0x30000); existing context1034/resource1032 schemas and GAME196685/UI unchanged. Actual old/new CG DLL exports/vmMain size1544/40/wrongsize−1/no syscalls PASS, not CG_INIT. Full4module/noC4013 PASS. No retail ABI or active/user-release change; binding ACK not playback. [Patch/proofs](evidence/iteration-0145/README.md).

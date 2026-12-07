@@ -1,0 +1,107 @@
+diff --git a/src/cgame/cg_event.c b/src/cgame/cg_event.c
+index 7352bd3..2b5be92 100644
+--- a/src/cgame/cg_event.c
++++ b/src/cgame/cg_event.c
+@@ -40,0 +41,40 @@ If you have questions concerning this license or the applicable additional terms
++#include <stdint.h>
++
++/* Local CG writer revisions protect only event cursor continuation. They are
++ * not GAME allocation identities, sound events or resource/playback grants.
++ * Kept outside centity/cg so clearing those objects cannot restore an old key. */
++static uint64_t cgEventRevision=1,cgEventSnapshotRevision=1;
++static uint64_t cgEventEntityRevision[MAX_GENTITIES];
++static uint64_t CG_EventNextRevision(void) {
++ if(cgEventRevision==UINT64_MAX){CG_Error("CG event writer revision exhausted");return 0;}
++ return ++cgEventRevision;
++}
++static int CG_EventEntitySlot(const centity_t *cent) {
++ uintptr_t p=(uintptr_t)cent,b=(uintptr_t)&cg_entities[0];
++ if(p<b||p-b>=sizeof(cg_entities)||(p-b)%sizeof(cg_entities[0]))return -1;
++ return (int)((p-b)/sizeof(cg_entities[0]));
++}
++void CG_EventEntityChanged(centity_t *cent) {
++ int slot=CG_EventEntitySlot(cent);if(slot>=0)cgEventEntityRevision[slot]=CG_EventNextRevision();
++}
++void CG_EventSnapshotChanged(void) {cgEventSnapshotRevision=CG_EventNextRevision();}
++typedef struct {
++ centity_t *cent;snapshot_t *snapshot;uint64_t entityRevision,snapshotRevision;
++ int slot,time,serverTime,serverCommand,snapFlags,sequence,type;
++} CGEventScope;
++static int CG_EventCapture(centity_t *cent,CGEventScope *s) {
++ int slot=CG_EventEntitySlot(cent);
++ if(slot<0||!cg.snap||!cent->currentValid||cent->currentState.number!=slot)return 0;
++ s->cent=cent;s->slot=slot;s->snapshot=cg.snap;s->time=cg.time;
++ s->entityRevision=cgEventEntityRevision[slot];s->snapshotRevision=cgEventSnapshotRevision;
++ s->serverTime=cg.snap->serverTime;s->serverCommand=cg.snap->serverCommandSequence;s->snapFlags=cg.snap->snapFlags;
++ s->sequence=cent->currentState.eventSequence;s->type=cent->currentState.eType;return 1;
++}
++static int CG_EventCurrent(const CGEventScope *s) {
++ return cgEventSnapshotRevision==s->snapshotRevision&&cgEventEntityRevision[s->slot]==s->entityRevision&&
++  cg.snap==s->snapshot&&cg.time==s->time&&cg.snap&&cg.snap->serverTime==s->serverTime&&
++  cg.snap->serverCommandSequence==s->serverCommand&&cg.snap->snapFlags==s->snapFlags&&
++  s->cent->currentValid&&s->cent->currentState.number==s->slot&&
++  s->cent->currentState.eventSequence==s->sequence&&s->cent->currentState.eType==s->type;
++}
++
+@@ -2843 +2883,3 @@ void CG_CheckEvents( centity_t *cent ) {
+-	int i, event;
++	int i, event, eventParm;
++	CGEventScope scope;
++	if (!CG_EventCapture(cent,&scope)) return;
+@@ -2847,0 +2890 @@ void CG_CheckEvents( centity_t *cent ) {
++	if (!CG_EventCurrent(&scope)) return;
+@@ -2864,0 +2908 @@ void CG_CheckEvents( centity_t *cent ) {
++		if (!CG_EventCurrent(&scope)) return;
+@@ -2904 +2948,2 @@ skipEvent:
+-	for ( i = cent->previousEventSequence ; i != cent->currentState.eventSequence; i++ ) {
++	while ( cent->previousEventSequence != cent->currentState.eventSequence ) {
++		i = cent->previousEventSequence;
+@@ -2906,3 +2951,7 @@ skipEvent:
+-
+-		CG_EntityEventArgs( cent, cent->lerpOrigin, event,
+-			cent->currentState.eventParms[ i & ( MAX_EVENTS - 1 ) ] );
++		eventParm = cent->currentState.eventParms[ i & ( MAX_EVENTS - 1 ) ];
++		/* Consume the attempted prefix before entering callback-capable code.
++		 * Same-source reentry starts after it; a writer invalidates this scope.
++		 * No completion store may target a replacement/reset source. */
++		cent->previousEventSequence = i + 1;
++		CG_EntityEventArgs( cent, cent->lerpOrigin, event, eventParm );
++		if (!CG_EventCurrent(&scope)) return;
+@@ -2910 +2958,0 @@ skipEvent:
+-	cent->previousEventSequence = cent->currentState.eventSequence;
+diff --git a/src/cgame/cg_local.h b/src/cgame/cg_local.h
+index a178a44..6a472a1 100644
+--- a/src/cgame/cg_local.h
++++ b/src/cgame/cg_local.h
+@@ -2009,0 +2010,3 @@ void CG_LoadDeferredPlayers( void );
++/* Local event cursor invalidation at actual CG source writer boundaries. */
++void CG_EventEntityChanged( centity_t *cent );
++void CG_EventSnapshotChanged( void );
+diff --git a/src/cgame/cg_main.c b/src/cgame/cg_main.c
+index ff2cdd5..cb25db1 100644
+--- a/src/cgame/cg_main.c
++++ b/src/cgame/cg_main.c
+@@ -2393,0 +2394 @@ void CG_Init( int serverMessageNum, int serverCommandSequence ) {
++	CG_EventSnapshotChanged();
+@@ -2590,0 +2592 @@ void CG_Shutdown( void ) {
++	CG_EventSnapshotChanged();
+diff --git a/src/cgame/cg_servercmds.c b/src/cgame/cg_servercmds.c
+index 07e50f6..eb84bf5 100644
+--- a/src/cgame/cg_servercmds.c
++++ b/src/cgame/cg_servercmds.c
+@@ -830,0 +831 @@ static void CG_MapRestart( void ) {
++	CG_EventSnapshotChanged();
+diff --git a/src/cgame/cg_snapshot.c b/src/cgame/cg_snapshot.c
+index 7678714..8db07f2 100644
+--- a/src/cgame/cg_snapshot.c
++++ b/src/cgame/cg_snapshot.c
+@@ -44,0 +45 @@ static void CG_ResetEntity( centity_t *cent ) {
++	CG_EventEntityChanged(cent);
+@@ -80,0 +82 @@ static void CG_TransitionEntity( centity_t *cent ) {
++	CG_EventEntityChanged(cent);
+@@ -144,0 +147 @@ void CG_SetInitialSnapshot( snapshot_t *snap ) {
++	CG_EventSnapshotChanged();
+@@ -232,0 +236 @@ static void CG_TransitionSnapshot( void ) {
++	CG_EventSnapshotChanged();
+@@ -430,0 +435 @@ static snapshot_t *CG_ReadNextSnapshot( void ) {
++				CG_EventSnapshotChanged();

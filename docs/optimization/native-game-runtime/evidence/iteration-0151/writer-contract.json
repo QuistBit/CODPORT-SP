@@ -1,0 +1,135 @@
+{
+  "parent": "45e09684a833acc3e52289f973a8211f7150400e",
+  "baseline_src_tree": "d904268f201c6a3bbafb52f9cf0c9d15a9c19f59",
+  "inventory": [
+    {
+      "path": "src/cgame/cg_ents.c",
+      "line": 2694,
+      "text": "BG_PlayerStateToEntityState( ps, &cg.predictedPlayerEntity.currentState, qfalse );"
+    },
+    {
+      "path": "src/cgame/cg_main.c",
+      "line": 2419,
+      "text": "memset( cg_entities, 0, sizeof( cg_entities ) );"
+    },
+    {
+      "path": "src/cgame/cg_servercmds.c",
+      "line": 932,
+      "text": "memset( &cg_entities[0].pe.weap, 0, sizeof( cg_entities[0].pe.weap ) );"
+    },
+    {
+      "path": "src/cgame/cg_snapshot.c",
+      "line": 112,
+      "text": "cent->currentState = cent->nextState;"
+    },
+    {
+      "path": "src/cgame/cg_snapshot.c",
+      "line": 113,
+      "text": "cent->currentValid = qtrue;"
+    },
+    {
+      "path": "src/cgame/cg_snapshot.c",
+      "line": 147,
+      "text": "BG_PlayerStateToEntityState( &snap->ps, &cg_entities[ snap->ps.clientNum ].currentState, qfalse );"
+    },
+    {
+      "path": "src/cgame/cg_snapshot.c",
+      "line": 190,
+      "text": "memcpy( &cent->currentState, state, sizeof( entityState_t ) );"
+    },
+    {
+      "path": "src/cgame/cg_snapshot.c",
+      "line": 193,
+      "text": "cent->currentValid = qtrue;"
+    },
+    {
+      "path": "src/cgame/cg_snapshot.c",
+      "line": 254,
+      "text": "cent->currentValid = qfalse;"
+    },
+    {
+      "path": "src/cgame/cg_snapshot.c",
+      "line": 261,
+      "text": "BG_PlayerStateToEntityState( &cg.snap->ps, &cg_entities[ cg.snap->ps.clientNum ].currentState, qfalse );"
+    },
+    {
+      "path": "src/cgame/cg_snapshot.c",
+      "line": 434,
+      "text": "memset( &cg_entities[i], 0, sizeof( centity_t ) );"
+    },
+    {
+      "path": "src/cgame/cg_snapshot.c",
+      "line": 435,
+      "text": "cg_entities[i].currentState = backupCent.currentState;"
+    },
+    {
+      "path": "src/cgame/cg_snapshot.c",
+      "line": 437,
+      "text": "cg_entities[i].currentValid = backupCent.currentValid;"
+    },
+    {
+      "path": "src/cgame/cg_snapshot.c",
+      "line": 442,
+      "text": "cg.predictedPlayerEntity.currentState = backupCent.currentState;"
+    },
+    {
+      "path": "src/cgame/cg_snapshot.c",
+      "line": 444,
+      "text": "cg.predictedPlayerEntity.currentValid = backupCent.currentValid;"
+    }
+  ],
+  "interpretation": "Canonical currentState replacements/validity and source whole clears are in snapshot/main; predicted player draw conversion is separate. Snapshot/entity hooks precede callback-capable reset/transition work. NextState staging does not replace current source. Existing ordinary field effects are not resource or lifetime grants.",
+  "candidate_src_tree": "84085caf803f3fa111f3d70b767f1ac4cac29a99",
+  "hook_sites": [
+    {
+      "path": "src/cgame/cg_snapshot.c",
+      "line": 45,
+      "call": "CG_EventEntityChanged(cent);",
+      "file_sha256": "16af7d277b905d41b6ecd310120c69f1aa6c84a0a159b4fa96059c82764d3729"
+    },
+    {
+      "path": "src/cgame/cg_snapshot.c",
+      "line": 82,
+      "call": "CG_EventEntityChanged(cent);",
+      "file_sha256": "16af7d277b905d41b6ecd310120c69f1aa6c84a0a159b4fa96059c82764d3729"
+    },
+    {
+      "path": "src/cgame/cg_snapshot.c",
+      "line": 147,
+      "call": "CG_EventSnapshotChanged();",
+      "file_sha256": "16af7d277b905d41b6ecd310120c69f1aa6c84a0a159b4fa96059c82764d3729"
+    },
+    {
+      "path": "src/cgame/cg_snapshot.c",
+      "line": 236,
+      "call": "CG_EventSnapshotChanged();",
+      "file_sha256": "16af7d277b905d41b6ecd310120c69f1aa6c84a0a159b4fa96059c82764d3729"
+    },
+    {
+      "path": "src/cgame/cg_snapshot.c",
+      "line": 435,
+      "call": "CG_EventSnapshotChanged();",
+      "file_sha256": "16af7d277b905d41b6ecd310120c69f1aa6c84a0a159b4fa96059c82764d3729"
+    },
+    {
+      "path": "src/cgame/cg_main.c",
+      "line": 2394,
+      "call": "CG_EventSnapshotChanged();",
+      "file_sha256": "5a55fbf1c3bddb80faa10c31f5e499848d9266d71e0a469adeaa71314a5051d2"
+    },
+    {
+      "path": "src/cgame/cg_main.c",
+      "line": 2592,
+      "call": "CG_EventSnapshotChanged();",
+      "file_sha256": "5a55fbf1c3bddb80faa10c31f5e499848d9266d71e0a469adeaa71314a5051d2"
+    },
+    {
+      "path": "src/cgame/cg_servercmds.c",
+      "line": 831,
+      "call": "CG_EventSnapshotChanged();",
+      "file_sha256": "228d1b74c6633f0d1f42f89219bb50ad12bd26cf6d000a7196b2de50b5b8920f"
+    }
+  ],
+  "scope": "Local CG continuation only. No GAME allocation/native event/resource authority. Initial/transition/currentValid changes and whole clears are fenced; nextState-only staging and predicted draw conversion do not replace the canonical current source.",
+  "preserved_reset_rule": "CG_ResetEntity resets previousEvent but intentionally does not zero previousEventSequence; retains the prior double-door-sound protection."
+}
