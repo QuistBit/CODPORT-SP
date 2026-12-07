@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 182,
+  "last_completed_development_iteration": 183,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 118,
+    "completed_iterations_since_anchor": 119,
     "next_full_training_window": [
       70,
       72
@@ -107,7 +107,7 @@
   ],
   "architecture_work_state": {
     "head_before_policy_update": "d579cdcdf45d177aa699797a96eb431ef8ccade6",
-    "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
+    "production_src_tree": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
     "integration_batch_changes": [
       {
@@ -872,6 +872,16 @@
       "evidence": "evidence/iteration-0136/README.md",
       "blocks_independent_P1_to_P9": false,
       "schedule_when": "Exact new user update/available addressed existing observer; no repeated unchanged VPS/menu scenario"
+    },
+    {
+      "id": "E0185-scripted-provider-phase",
+      "status": "TESTING",
+      "mechanism": "The fresh user log still refuses named face method6/ordinal1647 at3800 (Core486). Actual dispatch is ScriptedInvoke->ScriptedMutate because the existing scripted catalog contains1647; E0138 tested the wrong Generic route. Add the selected scripted named-command class to the existing early phase transaction; retain real mutator/resource/owner/clock/notify fences.",
+      "evidence": "evidence/iteration-0183/README.md",
+      "production_src_tree": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
+      "actual_user_log_sha256": "086a70abf05af59b59ddf614dae97d891b0ae1f7114bf6881cad5080db720dc1",
+      "actual_3800_fixed_call_accepted": false,
+      "blocks_independent_P1_to_P9": false
     }
   ],
   "preserved_gameplay_evidence": [
@@ -886,10 +896,10 @@
   "next_architecture_task": {
     "id": "NCR-200D3A",
     "status": "TESTING",
-    "mechanism": "Exact hashed GAME update and addressed user3800 named command/next native frontier acceptance",
+    "mechanism": "E0185 actual ScriptedInvoke prephase command and subsequent dedicated clock/notetrack at user3800+",
     "dependencies": [
-      "E0138 actual general-clock named component contract and GAME accepted",
-      "Existing direct EXE Proton setup/frame observer; no PS/BAT"
+      "New SHA086a70ab user log: E0138 still fails direct ScriptedMutate route",
+      "E0185 parent108 refusals/candidate139 perconfig, retained components and GAME accepted"
     ],
     "acceptance": [
       "Publish accepted source and exact module/archive hashes",
@@ -897,26 +907,20 @@
       "No clock/guard/GSC/per-Training workaround; no full-game claim from components",
       "After the minimal changed-mechanism check return to deferred audio native producer/real clock/endstamp; do independent work while user acceptance is pending"
     ],
-    "evidence": "evidence/iteration-0136/README.md",
+    "evidence": "evidence/iteration-0183/README.md",
     "return_to_after": "deferred_audio_architecture_task"
   },
   "current_test_build": {
-    "source_parent": "f11ab3b412780eb02beab83c164f418c23a9819e",
-    "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
+    "source_parent": "88f3ab30c785f9813752fc75738dace4da62784f",
+    "production_src_tree": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
     "GAME": {
-      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0136\\game\\windows-x86\\bin\\qagamex86.dll",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0183\\game\\windows-x86\\bin\\qagamex86.dll",
       "bytes": 4055552,
-      "sha256": "c6fdb9c13f62c4fe8698455698d962597b9c495d8296e04ae7f9a8498bfeb4eb"
+      "sha256": "5657a841b38f136adb6a5b8375779a007a007d0ecfd49e9191c0b6530e669844"
     },
-    "status": "PUBLISHED_VERIFIED_GAME_UPDATE_PENDING_USER_CALL",
+    "status": "COMPILED_COMPONENT_ACCEPTED_PENDING_DELIVERY_AND_USER_SCRIPTED_CALL",
     "commercial_assets_included": false,
-    "launch": "Direct existing WolfSP.exe under Proton, replace actually loaded bin/qagamex86.dll; no PS/BAT",
-    "source_commit": "905ad91b4bd6cd9f4f700003f77850501cd19a07",
-    "archive": "CODPORT-SP-E0138-905ad91-GAME-update.zip",
-    "archive_sha256": "b45b5f5433f3f5b2e2c48dc4bb5d6153d64da7f20276bbcba8243aaafaea5c0b",
-    "archive_bytes": 1905678,
-    "expires_utc": "2026-12-07T14:03:43.741418+00:00",
-    "release_manifest": "evidence/iteration-0136/release-manifest.json"
+    "launch": "Replace bin/qagamex86.dll in existing full package; direct EXE under Proton; no PS/BAT"
   },
   "deferred_independent_map_acceptance": {
     "id": "NGR-0117B4T2B2B2B1C",
@@ -982,7 +986,8 @@
       "E0181 original CG214room/wet projection4752cases/12CW and actual ENGINE lookup/setter/wet-frame3605cases/80mappings/12CW qualified; nine MSSimports pinned. Separate min1/stored-inclusive/after-pause wet controller, literal underwater override/native3D-only release and stream close side effect. Strict C1CM reuse/generic0 full reset/wet-as-class gain rejected. No production/proposal change, E0180 retained/OFF. Actual provider+0xc8/+0xac property law/native initialization next; no unused setter.",
       "E0182 selected EAX3 wet/room boundary:1968finite/12CW+6gates+240room cases, digest793602b2b24d70ef; scale3333.3333333333335/current-CW FISTP64/source8then7/listener2. Static ENGINE fresh native3D wet geometry?1:current. No production/proposal change; full device/PCM/internal initialization unqualified.",
       "E0183 actual selected-source class/wet prefix, independent paused wet state and native3D EAX3/owned idle PCM consumer;15groups/config plain+ASan, original implementation comparisons1968/3605/9504/77760,81uniqueTUs+2refinements/165deps/CG458815500BABI PASS. Controlled low-tail rejection/readback, source/owner/context and deferred import timing limits retained. OFF review patch14files.",
-      "E0184 original integrated MSS software DSP/288cases x2alloc/12CW plus sample/master/stream/room/gain/volume/tail contract; authored post-send input; full resampler/finalPCM/device unqualified. Original raw gamma5/3-pan.3 and linearQ11wet are separate from EAX3. No new proposal or production change."
+      "E0184 original integrated MSS software DSP/288cases x2alloc/12CW plus sample/master/stream/room/gain/volume/tail contract; authored post-send input; full resampler/finalPCM/device unqualified. Original raw gamma5/3-pan.3 and linearQ11wet are separate from EAX3. No new proposal or production change.",
+      "E0185 active server Core phase fix must be retained in next composition; latest iteration0181 audio candidate itself is unchanged and does not contain this new fix."
     ],
     "acceptance": [
       "Own sound branch/server33file proposal separate and unchanged; common transport only separately reviewable paired patch, no SteamDeck/merge/rebase/client clock or renderer work",

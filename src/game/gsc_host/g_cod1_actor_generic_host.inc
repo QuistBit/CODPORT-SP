@@ -471,9 +471,13 @@ static int ActorGenericTransactionCore(const GscEntityRef *ref,uint64_t runtime,
  /* The current VM may issue a pure node or owned named knob command before the selected actor
   * clock runs. Authorize its unpublished stage explicitly; do not copy old
   * phases, advance weights/cursors, or acquire the dedicated clock here. */
- if(old->used&&stage.tick<now&&ActorFaceClockSelected(lease.actorIndex)&&
-    mutate==ActorGenericMutate&&(ActorPhaseCommandMethod(user)||
-     (ActorGeneralClockActive(old)&&ActorPhaseNamedCommandMethod(user)))&&!gun&&!stage.detachedMG){
+  /* The selected scripted bank owns named knob commands independently of
+   * ordinary MAIN/general-clock activity. Its mutator still authenticates
+   * the registered target, resources, notification and cursor contract. */
+  if(old->used&&stage.tick<now&&ActorFaceClockSelected(lease.actorIndex)&&!gun&&!stage.detachedMG&&
+     ((mutate==ActorGenericMutate&&(ActorPhaseCommandMethod(user)||
+       (ActorGeneralClockActive(old)&&ActorPhaseNamedCommandMethod(user))))||
+      (mutate==ActorScriptedMutate&&ActorPhaseNamedCommandMethod(user)))){
   if(!ActorPhaseCommandBegin(old,now,&phaseOwner))goto done;
   phaseCommand=1;cod1GenericOperation.proposalStage=&phaseOwner;cod1GenericOperation.proposalBytes=sizeof(phaseOwner);
   if(!ActorFaceFrameCanMutate(&stage,0,0)||!mutate(&stage,user)||
