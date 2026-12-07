@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 183,
+  "last_completed_development_iteration": 184,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 119,
+    "completed_iterations_since_anchor": 120,
     "next_full_training_window": [
       70,
       72
@@ -994,7 +994,8 @@
       "E0182 selected EAX3 wet/room boundary:1968finite/12CW+6gates+240room cases, digest793602b2b24d70ef; scale3333.3333333333335/current-CW FISTP64/source8then7/listener2. Static ENGINE fresh native3D wet geometry?1:current. No production/proposal change; full device/PCM/internal initialization unqualified.",
       "E0183 actual selected-source class/wet prefix, independent paused wet state and native3D EAX3/owned idle PCM consumer;15groups/config plain+ASan, original implementation comparisons1968/3605/9504/77760,81uniqueTUs+2refinements/165deps/CG458815500BABI PASS. Controlled low-tail rejection/readback, source/owner/context and deferred import timing limits retained. OFF review patch14files.",
       "E0184 original integrated MSS software DSP/288cases x2alloc/12CW plus sample/master/stream/room/gain/volume/tail contract; authored post-send input; full resampler/finalPCM/device unqualified. Original raw gamma5/3-pan.3 and linearQ11wet are separate from EAX3. No new proposal or production change.",
-      "E0185 active server Core phase fix must be retained in next composition; latest iteration0181 audio candidate itself is unchanged and does not contain this new fix."
+      "E0185 active server Core phase fix must be retained in next composition; latest iteration0181 audio candidate itself is unchanged and does not contain this new fix.",
+      "E0186 source->merge->sharedDSP->copy290cases/12CW; unitQ11/Q8control exact; actual ResampleSfx erases odd samples and cannot supply original data for pitch.5. Require owned canonical PCM before conversion/free, paired with real native consumer. Active E0185 Core must survive next composition."
     ],
     "acceptance": [
       "Own sound branch/server33file proposal separate and unchanged; common transport only separately reviewable paired patch, no SteamDeck/merge/rebase/client clock or renderer work",
@@ -1006,11 +1007,11 @@
       "E0136 closed both CGAME declaration warnings; preserve exact declarations/shared helper; actual paired source/VM/owner/resource components/ASan and changed module ABI builds sufficient",
       "Keep parser/provider HOLD/selectorOFF until whole dependency ready; no repeated channel/loop/kernel/global/P0 audit, then full audio/model/FS/CM bootstrap/profile"
     ],
-    "evidence": "evidence/iteration-0182/README.md",
+    "evidence": "evidence/iteration-0184/README.md",
     "not_external_blocker": true,
     "review_candidate_src_tree": "acf9f5f7323938a1783b96466e9c72b51958f823",
-    "completed_part": "E0184 bounded original integrated software contract C2B4C2E4C4A DONE; real software source/bus/PCM implementation remains C4B.",
+    "completed_part": "E0186 actual original source/merge/sharedDSP/finalPCM boundary qualified; lossy current cache reuse REJECTED. Canonical source producer+consumer remains C4B2.",
     "review_candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
-    "next_concrete_step": "C2B4C2E4C4B: implement the restored shared MSS-style software2D bus together with a real current source/send and PCM consumer. Reuse E0184 builtin DSP, raw setters/room ordering/tail, gamma5/3-pan.3/Q11 law and E0183 source/class/resource/clock/PCM leases. Resolve only the specific remaining raw/master/resampler/phase binding needed for actual connection; no unchanged setter/filter/getter/DSP probe series, EAX/gain substitution, queued command or per-actor decay state. Keep streams32..44/close and190/192/193loop separate until genuine owned producers/consumers exist. Preserve reset/delete/reuse/reentry/currentness and active server fix. Shared review patch only, HOLD/selectorOFF; preserve active server cd156ae241e7cce6eb1bc0c781e7142f09023179/accepted34f3d38 and user E0185; do not overwrite with stale candidate snapshots."
+    "next_concrete_step": "C2B4C2E4C4B2: implement owned canonical original PCM acquisition before S_LoadSound device-rate resampling/file release, together with the real native software2D source/resampler/shared-bus/PCM consumer. Keep legacy DMA cache separate; C1PCMSource facts or an extra unused getter cannot recover erased samples. Use E0186 original16.16/history/Q11/actual merge-copy source vectors and E0184 shared DSP/room/tail/gamma-pan laws; validate the changed implementation against these existing original consumers. Preserve resource/buffer lifetime, actual source/clock/class/PCM/currentness/reset/reentry/delete/reuse leases. Carry active E0185 Core into the next private audio composition before edits. No further unchanged setter/filter/getter/DSP or source oracle series; implement connected code in bounded reviewable parts, never an unused cache/adapter. Streams/close/190-192-193 loops separate; HOLD/selectorOFF and user E0185 unchanged."
   }
 }
