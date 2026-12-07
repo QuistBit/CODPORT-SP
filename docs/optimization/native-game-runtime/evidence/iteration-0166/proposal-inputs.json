@@ -1,0 +1,97 @@
+{
+  "parent": "571cd02db0eed4a4ba0f69af9307b26996be3ec9",
+  "base_candidate_tree": "ff98851bfe046fbe7ee521abae43a8112ad057d9",
+  "base_candidate_src_tree": "7485446f56e41f6c803c4a7d8a76dbd1561ded3b",
+  "before": [
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "sha256": "41aafc51ba785e18311e3e617aefffc55ed1301fd123d06a27f69d6484c9f96a"
+    },
+    {
+      "path": "src/client/snd_cod1_native_voice.h",
+      "sha256": "205adc73204b437b1673f754e9395f2bd91c003a33c0f74b43cc2c042470f62c"
+    },
+    {
+      "path": "src/client/snd_al_native.inc",
+      "sha256": "c68ba26dfa4583ce01d0672e7d28bb155e55b373c43c06319b23a031377e7592"
+    },
+    {
+      "path": "src/client/snd_al_lab.cpp",
+      "sha256": "631f0670053b3e0ab35a8ab0148462fa3bdba3263f97cca6805c82e58d3b3d05"
+    },
+    {
+      "path": "src/client/snd_al_lab.h",
+      "sha256": "97a889ef1fe47cb359f3b27be8f14c3297aaae1d8ddc8786b9cc7d6e0281312b"
+    },
+    {
+      "path": "src/client/snd_al_lab.inc",
+      "sha256": "936bb72cc6fec05f1abe7143099425852475215fb2fe7c3e57a729d5f79df4e5"
+    },
+    {
+      "path": "src/client/snd_al_loaded.inc",
+      "sha256": "78a817476eccc464a6c351c72889287783cec65148a0f74776b1cc32727bad2b"
+    }
+  ],
+  "retained_server_fix": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "142a99da749f90ba961e0c59e22dab5172d66dbb13066a041e10a7905fdf4269"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
+      "sha256": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+    }
+  ],
+  "scope": "Actual controlled native AL-to-base handoff: freeze/read exact fractional physical cursor/status under current native owner, logical kind/cursor publication before exact physical release, same-context mode switch preserving monotonic DMA clock, actual console command. Missing/faulted/lost physical cursor refuses; no guessed restart/queue. Shared OFF ENGINE review patch; original spatial/map/thread/error acceptance remains pending.",
+  "candidate_tree": "e3682eaf3c9e635358ac92cfdffa7668d734af14",
+  "candidate_src_tree": "2000ce45a1aee2594bd068a0e6fcc614ed007713",
+  "candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
+  "incremental_files": [
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "proposal_sha256": "8407541d151b0c5e7f62cb3976d4696fcc697849da1249e15d32cbce86a45b05",
+      "proposal_git_blob_sha256": "a7e1e70c9bb21144bae501d7cdc05ddb3ab7ee41933ce3224262c0f87fe3b651",
+      "normalized_sha256": "a7e1e70c9bb21144bae501d7cdc05ddb3ab7ee41933ce3224262c0f87fe3b651"
+    },
+    {
+      "path": "src/client/snd_cod1_native_voice.h",
+      "proposal_sha256": "0bfbd082a564c9901e94ab75afecaf26436ba2e5bb91628573252a176d26f221",
+      "proposal_git_blob_sha256": "b8d6b9111668958fad159fb22ac5738a28ec0e5e94d10898e9e1f8584cae7e84",
+      "normalized_sha256": "b8d6b9111668958fad159fb22ac5738a28ec0e5e94d10898e9e1f8584cae7e84"
+    },
+    {
+      "path": "src/client/snd_al_native.inc",
+      "proposal_sha256": "f79932e9ec1c09200a88aae91d2fd5a2ac7680e113e27b96880f1df1265cf4c6",
+      "proposal_git_blob_sha256": "8bd237aa43a86f1a9d354268de8c80770bac94c1ad92c98df6f92cd2bd8c699b",
+      "normalized_sha256": "8bd237aa43a86f1a9d354268de8c80770bac94c1ad92c98df6f92cd2bd8c699b"
+    },
+    {
+      "path": "src/client/snd_al_lab.cpp",
+      "proposal_sha256": "103e70335c163ed06a15d6a1407071b430c2b6c7d35c565548c893c3d54ffb16",
+      "proposal_git_blob_sha256": "c6bf874ac0b2c5e1a1ad8e1232411c46c5b095946e9543a069cf6c65ee47725a",
+      "normalized_sha256": "c6bf874ac0b2c5e1a1ad8e1232411c46c5b095946e9543a069cf6c65ee47725a"
+    },
+    {
+      "path": "src/client/snd_al_lab.h",
+      "proposal_sha256": "78b6e247994b4ab289aabfaa782412e8d50e234211cadff8134a4afeac2db53b",
+      "proposal_git_blob_sha256": "f5bdf33165bbc8857ae101ea3c587ba2044ea1dfbc4c4adcd3f0f9b8343e328c",
+      "normalized_sha256": "f5bdf33165bbc8857ae101ea3c587ba2044ea1dfbc4c4adcd3f0f9b8343e328c"
+    },
+    {
+      "path": "src/client/snd_al_lab.inc",
+      "proposal_sha256": "007ab58b7bbce42497e6eabafa9f820500b0ff0e31b943948b013c52ac397bb8",
+      "proposal_git_blob_sha256": "49d02ad94444b58c586656b82fcf1e89fcdebd84243c95a7297fd85e0c00f68d",
+      "normalized_sha256": "49d02ad94444b58c586656b82fcf1e89fcdebd84243c95a7297fd85e0c00f68d"
+    },
+    {
+      "path": "src/client/snd_al_loaded.inc",
+      "proposal_sha256": "9a9fdd2fb66c0759d2556a064f2ef27b0bb17d91505fa54daa8940aab4de3b4b",
+      "proposal_git_blob_sha256": "d81569f63cd15fc706fc1094ad318af0295f446908a39279c3fc5e2e7b04025f",
+      "normalized_sha256": "d81569f63cd15fc706fc1094ad318af0295f446908a39279c3fc5e2e7b04025f"
+    }
+  ],
+  "patch_sha256": "ce0356ec3bdc1695fa23ae12fb2ebb9a7fbfa205d5e6f457a96f373c90ffcbd6",
+  "production_applied": false,
+  "activation": "HOLD / selector OFF",
+  "line_endings": "Tested raw, Git and normalized source pins; baseline Git line-ending convention retained; exact patch application tree verified."
+}
