@@ -1,0 +1,182 @@
+{
+  "iteration": 182,
+  "experiment": "E0184",
+  "parent": "df7f8a92fcb2c2de06b5df6e8e5c2da0d424424f",
+  "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
+  "production_applied": false,
+  "new_proposal": false,
+  "candidate_src_tree": "acf9f5f7323938a1783b96466e9c72b51958f823",
+  "candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
+  "composition": "evidence/iteration-0181/proposal-inputs.json",
+  "contract_sha256": "ba224fa1f651a0afb47d906d7dce556a1f70832d867b5e4e2921a8142b2950b1",
+  "observer": {
+    "status": "passed",
+    "mss_sha256": "7855b8fbae917cb8449f2d4361ab61b5ecec4df0a11130d797cb0aa99b4260ea",
+    "source_sha256": "34b0dd2f88b0a5aa5f2c0102b7cc4b1d98917b081c47e88ddeef35daf9e3e881",
+    "compiler": {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+      "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+    },
+    "steps": [
+      {
+        "command": [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+          "/nologo",
+          "/W4",
+          "/O2",
+          "/Oy-",
+          "/MT",
+          "/std:c11",
+          "/DWIN32",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0182\\mss_software_oracle.c",
+          "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0182\\software-verified\\test.exe",
+          "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0182\\software-verified\\"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0182\\software-verified",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 180,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.3112508000340313,
+        "user_cpu_seconds": 0.875,
+        "kernel_cpu_seconds": 0.21875,
+        "cpu_seconds": 1.09375,
+        "peak_working_set_bytes": 33091584,
+        "peak_pagefile_bytes": 25657344,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0182\\software-verified\\compile.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0182\\software-verified\\compile.stderr.log"
+      },
+      {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0182\\software-verified\\test.exe",
+          "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\mss32.dll"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0182\\software-verified",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 180,
+        "owned_child_reaped": true,
+        "wall_seconds": 2.1096221999032423,
+        "user_cpu_seconds": 1.828125,
+        "kernel_cpu_seconds": 0.203125,
+        "cpu_seconds": 2.03125,
+        "peak_working_set_bytes": 7909376,
+        "peak_pagefile_bytes": 1908736,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0182\\software-verified\\run.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0182\\software-verified\\run.stderr.log"
+      }
+    ],
+    "result": "VOLUME original MSS internal volume/pan cases=300/12CW digest=d68664a0ceda8751; stored volume^double5/3, pan powers double(float.3); original CRT, no modern-pow equivalence claim\nPASS original MSS software sample=2304 stream=2304 master=576 room=624 gain=6912 tail=9 DSP=288 x2alloc/12CW nonzero=51798696 digests=e416abfe541a4563/e99f913bbaa5e783/50573d1ad2dd66a0; genuine shared comb/allpass/lowpass bus, raw setters/Q11/tail/wrap; authored timer/allocator/post-send input, no device/full mixer/stream lifecycle or ASan claim\n"
+  },
+  "supervisor": {
+    "command": [
+      "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0182\\run_mss_software.py",
+      "--proposal-root",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0181\\proposal",
+      "--mss",
+      "C:/Program Files (x86)/Steam/steamapps/common/Call of Duty/mss32.dll",
+      "--build-dir",
+      "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0182\\software-verified"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0182",
+    "exit_code": 0,
+    "timed_out": false,
+    "timeout_seconds": 230,
+    "owned_child_reaped": true,
+    "wall_seconds": 3.946166600100696,
+    "user_cpu_seconds": 0.203125,
+    "kernel_cpu_seconds": 0.28125,
+    "cpu_seconds": 0.484375,
+    "peak_working_set_bytes": 24813568,
+    "peak_pagefile_bytes": 15196160,
+    "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0182\\software-supervisor-verified.stdout.log",
+    "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0182\\software-supervisor-verified.stderr.log"
+  },
+  "source_pins": [
+    {
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0182/mss_software_oracle.c",
+      "sha256": "34b0dd2f88b0a5aa5f2c0102b7cc4b1d98917b081c47e88ddeef35daf9e3e881"
+    },
+    {
+      "path": "docs/optimization/native-game-runtime/evidence/iteration-0182/run_mss_software.py",
+      "sha256": "5ef6da247d8e9a1af31a7f96b5edf9cbbcc63efe35668b8629ddf333bf7881d3"
+    }
+  ],
+  "environment": {
+    "os": "Windows-2025Server-10.0.26100-SP0",
+    "process": "Windows x86 original MSS/MSVC14.52.37025",
+    "CPU": "Common KVM processor",
+    "logical_cpus": 4,
+    "virtualized": true
+  },
+  "reused_modules": [
+    {
+      "name": "WolfSP.exe",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0181\\modules-guarded\\windows-x86\\bin\\WolfSP.exe",
+      "sha256": "a29a6e36b425260036504935cbfe30776ee29cfa97aee6a16867bca89701d2b9",
+      "bytes": 2123776,
+      "recompiled": [
+        "src/client/cl_cgame.c"
+      ],
+      "reused_TUs": 61,
+      "dependencies": 62,
+      "built_this_iteration": true
+    },
+    {
+      "name": "qagamex86.dll",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0181\\modules-guarded\\windows-x86\\bin\\qagamex86.dll",
+      "sha256": "659c2157d27bc4034fd2d5bda14daa5467d43b752d6a6c067659eab6c343e63d",
+      "bytes": 4084224,
+      "recompiled": [],
+      "reused_TUs": 60,
+      "dependencies": 60,
+      "built_this_iteration": false
+    },
+    {
+      "name": "cgamex86.dll",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0181\\modules-guarded\\windows-x86\\bin\\cgamex86.dll",
+      "sha256": "d46b825e584fcffd978d73f3e154122515e6ae18fd84c4b2c2de8550e6b41018",
+      "bytes": 1243648,
+      "recompiled": [],
+      "reused_TUs": 33,
+      "dependencies": 33,
+      "built_this_iteration": false
+    },
+    {
+      "name": "uix86.dll",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0181\\modules-guarded\\windows-x86\\bin\\uix86.dll",
+      "sha256": "86dbd2d9716c5e977550ab3b0ce4314e21d99316a7b11eface49bf1e37a5a791",
+      "bytes": 318976,
+      "recompiled": [],
+      "reused_TUs": 10,
+      "dependencies": 10,
+      "built_this_iteration": false
+    }
+  ],
+  "reused_qualification": "E0183 affected compile/ABI/components reused because active source and all proposal inputs are unchanged, hashes rechecked; no new module rebuild",
+  "user_archive_sha256": "b45b5f5433f3f5b2e2c48dc4bb5d6153d64da7f20276bbcba8243aaafaea5c0b",
+  "actual_game_runs": 0,
+  "performance_AB": false,
+  "earlier_attempts": [
+    {
+      "label": "software-first",
+      "status": "passed earlier fixture; redundant gain-grid repetition removed and volume/pan block subsequently added"
+    },
+    {
+      "label": "software-final",
+      "C_compile_and_run": "passed",
+      "runner": "failed erroneous startswith(PASS) check after new VOLUME line; assertion corrected, numeric C unchanged"
+    }
+  ],
+  "limits": [
+    "complete original mixer/resampler/merge/final16bit PCM",
+    "audio device threading/output",
+    "stream lifecycle",
+    "full ENGINE/GAME/campaign",
+    "modern pow equality",
+    "original ASM/DLL ASan/UBSan",
+    "performance acceleration"
+  ]
+}
