@@ -1,0 +1,35 @@
+diff --git a/src/game/gsc_host/g_cod1_turret_factory.inc b/src/game/gsc_host/g_cod1_turret_factory.inc
+index 56fc99a..a032045 100644
+--- a/src/game/gsc_host/g_cod1_turret_factory.inc
++++ b/src/game/gsc_host/g_cod1_turret_factory.inc
+@@ -13,0 +14 @@ typedef struct {
++ unsigned loopAlias; /* Last native loop projection owned by this allocation. */
+@@ -53 +54 @@ static int GscTurretFactoryOperationBody(const GscTurretFactoryRow*r){const gent
+-  e->s.pos.trType==TR_STATIONARY&&e->s.apos.trType==TR_INTERPOLATE&&!e->s.loopSound&&
++  e->s.pos.trType==TR_STATIONARY&&e->s.apos.trType==TR_INTERPOLATE&&r->loopAlias<=255&&e->s.loopSound==(int)r->loopAlias&&
+@@ -224,0 +226,10 @@ static int GscTurretFactoryStateNote(GscTurretFactoryRow*r,int now,int(*current)
++/* Only the native independent-map namespace may project a nonzero alias.
++ * This is public GAME state, not registration/selection/playback acknowledgement.
++ * FrameFence freezes the full alias bank across every external owner callback;
++ * final entity publication and live query retain existing exact owner fences. */
++static int GscTurretFactoryLoopReady(const GscTurretFactoryRow*r,unsigned alias){
++ return !alias||(r->itemOwnerKind==C1_ITEM_OWNER_MAP&&alias<=255&&gscSoundEpoch==r->owner.epoch&&gscSoundIndices[alias][0]&&memchr(gscSoundIndices[alias],0,sizeof(gscSoundIndices[alias]))&&Cod1ScriptSoundText(gscSoundIndices[alias]));
++}
++static void GscTurretFactoryLoopStore(GscTurretFactoryRow*r,unsigned alias){
++ r->loopAlias=alias;g_entities[r->owner.slot].s.loopSound=(int)alias;
++}
+@@ -227 +238,2 @@ static int GscTurretFactoryStateNote(GscTurretFactoryRow*r,int now,int(*current)
+- * Native audio aliases/event0xAC still need a genuine map transport: HOLD. */
++ * Loop aliases use the existing native owner publication below. Cooldown
++ * event0xAC and the actual CG/voice consumer remain HOLD; no stop is invented. */
+@@ -232 +244 @@ static int GscTurretFactoryQuietModelSteady(GscTurretFactoryRow*r,int now,int(*c
+-    projection.loopSound||projection.stopEventSound)return 0;
++    projection.stopEventSound||!GscTurretFactoryLoopReady(r,projection.loopSound))return 0;
+@@ -237 +249 @@ static int GscTurretFactoryQuietModelSteady(GscTurretFactoryRow*r,int now,int(*c
+- r->record=record;memcpy(r->controls,projection.controls,12);r->due=projection.nextThink;
++ r->record=record;memcpy(r->controls,projection.controls,12);r->due=projection.nextThink;GscTurretFactoryLoopStore(r,projection.loopSound);
+@@ -251,2 +263,2 @@ static int GscTurretFactoryFrameRow(GscTurretFactoryRow*r,int now,int(*current)(
+- if(!C1TU14_Update(&r->record,r->controls,now,&record,&projection)||projection.stopEventSound||projection.notifyStateChange||projection.loopSound)return 0;
+- r->record=record;memcpy(r->controls,projection.controls,12);r->due=projection.nextThink;r->handler=handler;return 1;
++ if(!C1TU14_Update(&r->record,r->controls,now,&record,&projection)||projection.stopEventSound||projection.notifyStateChange||!GscTurretFactoryLoopReady(r,projection.loopSound))return 0;
++ r->record=record;memcpy(r->controls,projection.controls,12);r->due=projection.nextThink;r->handler=handler;GscTurretFactoryLoopStore(r,projection.loopSound);return 1;

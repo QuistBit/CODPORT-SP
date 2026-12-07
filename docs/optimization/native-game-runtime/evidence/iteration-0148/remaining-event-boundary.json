@@ -1,0 +1,32 @@
+{
+  "status": "NOT_IMPLEMENTED_HOLD",
+  "source_pins": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0148\\proposal\\src\\qcommon\\msg.c",
+      "bytes": 75224,
+      "sha256": "00bc8cec4df50c24756b42543f665508e995b2579c80e7b0161f16f1b2275959"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0148\\proposal\\src\\cgame\\cg_event.c",
+      "bytes": 91652,
+      "sha256": "7c973f212f3103950d0297737ad5fd43cfdadc4e037860692de35deaaefc4e80"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0148\\proposal\\src\\cgame\\cg_cod1_native_sound_entity.inc",
+      "bytes": 1764,
+      "sha256": "64b6996a40235340ff9d8689982837052bf0c73219a24d7067593be1326d0232"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0148\\proposal\\src\\client\\cl_cod1_native_sound_entity.inc",
+      "bytes": 3502,
+      "sha256": "188ee230dfb4721aca375f3cb617bb5ba48a8d42cd6673fafa61c62ef272abc6"
+    }
+  ],
+  "observations": [
+    "Actual loopSound/eventSequence/entity events have8-bit transport. CG event reader handles sequence wrap explicitly. Do not copy native0xAC into an unrelated RTCW event ordinal.",
+    "CG event loop overwrites currentState.event/eventParm for each ring member and calls CG_EntityEvent. Existing CNC capture requires byte-exact currentState membership in snapshot; an ordinary event consumer cannot assume those transient fields are identical to the stored member.",
+    "Live native query also compares public state exactly against current GAME state. Event identity/replay and retained-snapshot time must be proved across wrap and transient dispatch, not inferred from allocation receipt or loop alias."
+  ],
+  "consequence": "Keep cooldown/event/audio activation HOLD. Design explicit genuine event cursor/provenance and stable snapshot capture/transport; preserve exact owner checks instead of skipping fields, fake source centity, serial guess or silent event consumption. Loop projection below uses existing8-bit field only.",
+  "scope": "Static source observations, no new game/network replay or change to client/event protocol."
+}
