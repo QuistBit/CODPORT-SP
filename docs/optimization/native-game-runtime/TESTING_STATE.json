@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 154,
+  "last_completed_development_iteration": 155,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 90,
+    "completed_iterations_since_anchor": 91,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0156 full-source consumer diagnostic, no production/proposal changes or new full game attempt/pass. Integration/user3800/VPSinput remain pending.",
+      "reason": "E0157 separate unapplied paired source-context/CNC ABI patch, components/full builds accepted; actual CG installation/native32mode/user3800/VPSinput pending. No new full game attempt/pass.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 154
+      "last_checked_iteration": 155
     }
   },
   "last_full_training_attempt": {
@@ -452,38 +452,48 @@
       }
     ],
     "last_research_result": {
-      "id": "E0156-full-source-CG-consumer-readiness",
-      "iteration": 154,
-      "source_parent": "9c925546f1f6607c4cbfe53a5326a4351d71eea2",
+      "id": "E0157-native-full-source-CNC-context",
+      "iteration": 155,
+      "source_parent": "f405c4ac31e7e6c7832155c56f23c6b8435f7276",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "proposal_src_tree": "78ef206daf64819321f0c9fbd68ba9cfe0f6de9b",
-      "status": "EXPECTED_CONSUMER_MISMATCH_REPRODUCED",
+      "status": "BOUNDED_REVIEW_PATCH_SOURCE_CONTEXT_CNC_ACCEPTED",
       "production_changed": false,
-      "proposal_changed": false,
-      "cases_per_configuration": 64,
-      "mismatches": 24,
-      "bounded_ninth_attempts": 18,
-      "digest": "4ca023fb40bfe99d",
+      "proposal_changed": true,
+      "proposal_src_tree": "589040df23851a3adf89314e2e948c26497d295a",
+      "new_groups": 26,
+      "retained_context_groups": 123,
+      "context_groups_per_configuration": 149,
+      "binding_groups_per_configuration": 80,
+      "CGAME_ABI": 327739,
+      "CNC_bytes": 1256,
+      "binding_bytes": 1472,
+      "ordinary_CG_installation": false,
+      "native32_event_consumer": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0154/README.md"
+      "evidence": "evidence/iteration-0155/README.md"
     },
     "last_component_result": {
-      "id": "E0156-full-source-CG-consumer-readiness",
-      "iteration": 154,
-      "source_parent": "9c925546f1f6607c4cbfe53a5326a4351d71eea2",
+      "id": "E0157-native-full-source-CNC-context",
+      "iteration": 155,
+      "source_parent": "f405c4ac31e7e6c7832155c56f23c6b8435f7276",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "proposal_src_tree": "78ef206daf64819321f0c9fbd68ba9cfe0f6de9b",
-      "status": "EXPECTED_CONSUMER_MISMATCH_REPRODUCED",
+      "status": "BOUNDED_REVIEW_PATCH_SOURCE_CONTEXT_CNC_ACCEPTED",
       "production_changed": false,
-      "proposal_changed": false,
-      "cases_per_configuration": 64,
-      "mismatches": 24,
-      "bounded_ninth_attempts": 18,
-      "digest": "4ca023fb40bfe99d",
+      "proposal_changed": true,
+      "proposal_src_tree": "589040df23851a3adf89314e2e948c26497d295a",
+      "new_groups": 26,
+      "retained_context_groups": 123,
+      "context_groups_per_configuration": 149,
+      "binding_groups_per_configuration": 80,
+      "CGAME_ABI": 327739,
+      "CNC_bytes": 1256,
+      "binding_bytes": 1472,
+      "ordinary_CG_installation": false,
+      "native32_event_consumer": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0154/README.md"
+      "evidence": "evidence/iteration-0155/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -529,21 +539,26 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0156-full-source-CG-consumer-readiness",
-      "iteration": 154,
-      "source_parent": "9c925546f1f6607c4cbfe53a5326a4351d71eea2",
+      "id": "E0157-native-full-source-CNC-context",
+      "iteration": 155,
+      "source_parent": "f405c4ac31e7e6c7832155c56f23c6b8435f7276",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "proposal_src_tree": "78ef206daf64819321f0c9fbd68ba9cfe0f6de9b",
-      "status": "EXPECTED_CONSUMER_MISMATCH_REPRODUCED",
+      "status": "BOUNDED_REVIEW_PATCH_SOURCE_CONTEXT_CNC_ACCEPTED",
       "production_changed": false,
-      "proposal_changed": false,
-      "cases_per_configuration": 64,
-      "mismatches": 24,
-      "bounded_ninth_attempts": 18,
-      "digest": "4ca023fb40bfe99d",
+      "proposal_changed": true,
+      "proposal_src_tree": "589040df23851a3adf89314e2e948c26497d295a",
+      "new_groups": 26,
+      "retained_context_groups": 123,
+      "context_groups_per_configuration": 149,
+      "binding_groups_per_configuration": 80,
+      "CGAME_ABI": 327739,
+      "CNC_bytes": 1256,
+      "binding_bytes": 1472,
+      "ordinary_CG_installation": false,
+      "native32_event_consumer": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0154/README.md"
+      "evidence": "evidence/iteration-0155/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -945,7 +960,8 @@
       "E0153 eight actual CG writer/reset hooks, consume-before-callback/local revisions;101cases/config ASan/CGAME PASS. Local continuation only, not GAME/event/playback authority.",
       "E0154 original SP writer/reader/getter IDs plus actual LocateGameData/CG156byte initial source copy,35groups. F8/next-copy static; no original narrowed nonclient sequence in qualified SP route.",
       "E0155 typed1036/v1 source query84/result1168; CGABI262203 and4size gate;123groups/config plain/ASan/full4modules accepted. Ordinary CG/CNC integration explicitly pending; old full predicate unchanged.",
-      "E0156 actual complete CG transition/event consumer64pairs/config ASan:24original-contract differences/18bounded ninth attempts; source-specific native32 mode must accompany installation. Diagnostic only; no production edit/whole frame acceptance."
+      "E0156 actual complete CG transition/event consumer64pairs/config ASan:24original-contract differences/18bounded ninth attempts; source-specific native32 mode must accompany installation. Diagnostic only; no production edit/whole frame acceptance.",
+      "E0157 explicit CNCv2 native source context/full expected record/exact current receipt and real CG typed query entry;149context+80binding groups/config ASan/full4module/6size CGABI327739 accepted review-only. Ordinary CG installation/native32 mode still pending."
     ],
     "acceptance": [
       "Own sound branch/server33file proposal separate and unchanged; common transport only separately reviewable paired patch, no SteamDeck/merge/rebase/client clock or renderer work",
@@ -957,11 +973,11 @@
       "E0136 closed both CGAME declaration warnings; preserve exact declarations/shared helper; actual paired source/VM/owner/resource components/ASan and changed module ABI builds sufficient",
       "Keep parser/provider HOLD/selectorOFF until whole dependency ready; no repeated channel/loop/kernel/global/P0 audit, then full audio/model/FS/CM bootstrap/profile"
     ],
-    "evidence": "evidence/iteration-0154/README.md",
+    "evidence": "evidence/iteration-0155/README.md",
     "not_external_blocker": true,
-    "review_candidate_src_tree": "78ef206daf64819321f0c9fbd68ba9cfe0f6de9b",
-    "completed_part": "E0155 typed full-source service retained. E0156 actual CG transition consumer diagnosis: full32 records still enter legacy8 cursor,24/64differences and18bounded over-dispatch witnesses/config ASan. Full native source installation/CNC context remains unimplemented.",
+    "review_candidate_src_tree": "589040df23851a3adf89314e2e948c26497d295a",
+    "completed_part": "E0155 real full-source getter and E0156 consumer risk retained; E0157 C2B4B2A explicit native source-context/CNC current query and CG typed entry implemented review-only. Ordinary CG source installation/provenance/current+binding caller/native32 cursor remain pending.",
     "review_candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
-    "next_concrete_step": "C2B4B2 IMPLEMENT joint actual CG source installation/native-vs-legacy provenance and corresponding exact CNC native full record/member/current owner context; select qualified original full32 cursor only for authenticated real native source, retain legacy8 behavior and consumed-prefix callback continuation. Use E0155 typed1036 receipt and actual snapshot writer boundaries; preserve publication frame/Session/allocation/firstpub/map/known+2/reset/delete/reuse fences, no field skipping/counter overlay/fabricated context/universal native32actor grant. No further unchanged original/port cursor or codec audits. Then genuine common0xAC/native operation/Fresh/pool/voices/frame/seek/restart. HOLD/selectorOFF."
+    "next_concrete_step": "C2B4B2B IMPLEMENT actual ordinary CG snapshot installation/native-vs-legacy source provenance and current+binding caller selection plus qualified original full32 cursor mode with defined bit arithmetic. Use actual1036result/receipt and E0157 explicit CNC native context; preserve raw visibility/native full-state/current owner equality, closed publication frame/Session/allocation/firstpub/map/known+2/reset/delete/reuse and consumed-prefix callback continuation. No silent native provenance after failed read, guessed local event authority, field skipping/counter overlay/universal actor grant. Legacy8 remains. No further unchanged original/source/cursor audits. Then genuine0xAC/native operation/Fresh/pool/voices/frame/seek/restart; HOLD/selectorOFF."
   }
 }

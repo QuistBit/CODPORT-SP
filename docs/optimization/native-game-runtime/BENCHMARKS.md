@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0157/0155 — functional source-context/ABI change; no speed A/B.**149context groups and80retained binding groups/config plain/ASan (overlapping suites, not unique global case count). Full4module139.106s supervisor wall. [Module hashes/commands/wall/wrapper CPU/RSS](evidence/iteration-0155/validation-summary.json). Native typed current query adds no cache/serial and performs a fresh actual owner VM query per operation; ordinary CG cost not yet profiled. CPU/RSS not compiler-process totals or SV cost.
+
 **E0156/0154 — correctness diagnostic only.**64pairs/config,24contract differences/18bounded over-dispatch witnesses, digest4ca023fb40bfe99d. Reported8effects is a lower bound stopped before ninth; no natural completion/timeout/game hang or CPU gain measured. [Exact inputs/module hashes/supervisor wall/CPU/RSS](evidence/iteration-0154/validation-summary.json). Python-wrapper metrics are not child-process totals or SV costs; unchanged full modules reused.
 
 **E0155/0153 — functional source/ABI reconstruction; no speed A/B.**123groups/config plain/ASan,8full32counter cases. Full4module128.451s supervisor wall; [hashes/flags/repetitions/wall/wrapper CPU/RSS](evidence/iteration-0153/validation-summary.json). CPU/RSS are Python-wrapper observations, not compiler-process totals or GAME tick load. Full native source copy1128+receipt40 and context checks are not yet profiled in ordinary CG; no whole-game efficiency claim.
