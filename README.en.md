@@ -1,18 +1,73 @@
-# CODPORT-SP
+# CODPORT-SP — Call of Duty (2003) Single-Player Port
 
-[Русский](README.md) · [Download 724A for Windows](https://github.com/QuistBit/CODPORT-SP/releases/tag/724A) · [Training development update](docs/devlog/training.en.md)
+[Русский](README.md) · [Releases](https://github.com/QuistBit/CODPORT-SP/releases) · [Development journal](docs/devlog/training.en.md) · [Active development](https://github.com/QuistBit/CODPORT-SP/tree/optimization/native-game-runtime)
 
-CODPORT-SP brings the single-player **Call of Duty (2003)** to the **Return to Castle Wolfenstein: Single Player** engine. Build **724A** focuses on Training at Camp Toccoa. The port reads maps, GSC mission scripts, animations and audio from your original game installation.
+> An independent, work-in-progress engine restoration project. Not a complete campaign release.
 
-![Recruits crawl under the wire and run to the ladder in Training.](docs/images/training-wire-ladder.jpg)
+## About the project
 
-## Play Training
+CODPORT-SP is an effort to bring the single-player campaign of **Call of Duty (2003)** to a reconstructed engine, using the open-source **Return to Castle Wolfenstein: Single Player (RTCW-SP)** codebase as its starting point.
+
+The goal is not simply to make the original maps run. We aim to reconstruct the original game's engine architecture and behavior as closely as possible, progressively replacing incompatible RTCW systems rather than relying on permanent compatibility workarounds.
+
+The port reads maps, original GSC mission scripts, models, animations and audio from a legitimate installation of Call of Duty. The original game is required.
+
+![Training obstacle course in CODPORT-SP](docs/images/training-wire-ladder.jpg)
+
+## Project goals
+
+- Restore the complete original single-player campaign without rewriting its mission scripts.
+- Reconstruct native scripting, actor behavior, animation, entity state transfer, audio and client/server systems.
+- Approach the original game's loading times, responsiveness and frame pacing without simplifying gameplay.
+- Support modern displays, including ultrawide aspect ratios.
+- Establish a portable engine foundation, with a native Android port as a core long-term goal.
+
+## Current development status
+
+| Area | Status |
+| --- | --- |
+| Training (Camp Toccoa) | Completed in development builds; ongoing regression testing |
+| Training → us_intro | Automatic transition and opening briefing dialogue verified in earlier development builds |
+| Remaining campaign | Unresolved blockers; not yet fully investigated or playable |
+| GSC runtime, actors, AnimTree and DObj | Working foundations; architectural reconstruction and validation ongoing |
+| Audio and entity events | Native-style reconstruction in experimental review patches |
+| Performance and client timing | Optimization ongoing; parity with the original not achieved |
+| Android | Early gameplay tested on REDMAGIC 11 Pro via DroidDeck; native Android build remains a goal |
+
+The published 724A release is an older Training preview, not a representation of every development milestone. Its verified route ends at the firing range after picking up both carbines. Later development builds have reached the opening dialogue of us_intro. Experimental patches are not automatically part of a playable build.
+
+## Why engine reconstruction matters
+
+A recent early-port Training recording measured approximately **38 seconds** to load the level, compared with **3.3 seconds** in the original game. This illustrates why compatibility alone is insufficient. These are observed timings, not a standardized cross-platform benchmark.
+
+The current focus is replacing architectural mismatches, redundant processing and legacy paths with behavior supported by research into the original executable. Component tests and compilation are followed by integration and gameplay validation; passing isolated tests does not establish campaign readiness.
+
+## Roadmap
+
+- [x] Establish the RTCW-based port and load original game assets.
+- [x] Reach a complete Training playthrough and transition into us_intro in development builds.
+- [ ] Reconstruct and integrate original engine subsystems.
+- [ ] Resolve campaign blockers and validate missions sequentially, including Pathfinder.
+- [ ] Improve loading, actor processing, client timing, rendering and stability.
+- [ ] Complete campaign regression testing, save/load support and platform compatibility.
+- [ ] Develop and validate native Android support; prepare release documentation.
+
+These milestones overlap; no release date or overall completion percentage is claimed.
+
+## Downloads and gameplay
+
+- [All releases](https://github.com/QuistBit/CODPORT-SP/releases)
+- [724A Windows x86 preview](https://github.com/QuistBit/CODPORT-SP/releases/tag/724A)
+- [Training development update and screenshots](docs/devlog/training.en.md)
+- [Current architecture work and evidence](https://github.com/QuistBit/CODPORT-SP/blob/optimization/native-game-runtime/docs/optimization/native-game-runtime/STATE.md)
+
+## Play the 724A Training preview
 
 1. Install the original Call of Duty (2003) on Windows. Its installation folder must contain `CoDSP.exe` and `main\pak0.pk3`.
 2. Download **CODPORT-SP-724A-Windows-x86.zip** from the release page. Extract the complete archive into a separate writable folder.
 3. Open **Play-Training.cmd** and select the original game's **CoDSP.exe**. Start a new game from the main menu, select a difficulty and click the diary page to enter the mission. The 32-bit port runs in a window and stores its settings and log in `profile\main`.
 
-## What's new in Training
+## Historical 724A development notes
 
 The recruits vault the fence, crawl under the wire, get back on their feet and run to the ladder. Each recruit starts climbing at its base. Captain Foley walks beside the wire as he watches them. The diary opens in silence. Once you enter Camp Toccoa, you can hear the camp behind Foley's voice and after the intro music ends.
 
