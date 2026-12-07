@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 175,
+  "last_completed_development_iteration": 176,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 111,
+    "completed_iterations_since_anchor": 112,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0177 unapplied body5spatial correction/direct class crosswalk component accepted; generic dynamic resource/current source/tail/lifecycle/game/user3800/VPS input pending. No new game/full attempt/pass.",
+      "reason": "E0178 unapplied current registered sound projection/cache component accepted; actual tagged player/nonunit/tail/lifecycle/full CG/game/user3800/VPS input pending. No new game/full attempt/pass.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 175
+      "last_checked_iteration": 176
     }
   },
   "last_full_training_attempt": {
@@ -452,44 +452,44 @@
       }
     ],
     "last_research_result": {
-      "id": "E0177-class-identity-body-spatial",
-      "iteration": 175,
-      "source_parent": "ece869d34cc72e3d1beab22871b7a96e3fc68d72",
+      "id": "E0178-current-shock-resource",
+      "iteration": 176,
+      "source_parent": "a5bdf31c12311f766cdfad8323a6f8074524eb37",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_REVIEW_PATCH_BODY_SPATIAL_ACCEPTED",
+      "status": "BOUNDED_REVIEW_PATCH_SHOCK_RESOURCE_ACCEPTED",
       "production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "b4043434f658abdfe6c55b4f240eb30d563cf656",
-      "original_mapped_cases": 120,
+      "proposal_src_tree": "490e70e7589518b643185b49e44fc74fb280daff",
+      "projection_constructor_cases": 720,
+      "local_resources": 6,
       "control_words": 12,
-      "body_groups": 6,
-      "class_groups": 19,
-      "CGAME_ABI": 458812,
+      "resource_groups": 12,
+      "CGAME_ABI": 458813,
       "GAME_ABI": 196685,
       "dynamic_producer_implemented": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0175/README.md"
+      "evidence": "evidence/iteration-0176/README.md"
     },
     "last_component_result": {
-      "id": "E0177-class-identity-body-spatial",
-      "iteration": 175,
-      "source_parent": "ece869d34cc72e3d1beab22871b7a96e3fc68d72",
+      "id": "E0178-current-shock-resource",
+      "iteration": 176,
+      "source_parent": "a5bdf31c12311f766cdfad8323a6f8074524eb37",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_REVIEW_PATCH_BODY_SPATIAL_ACCEPTED",
+      "status": "BOUNDED_REVIEW_PATCH_SHOCK_RESOURCE_ACCEPTED",
       "production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "b4043434f658abdfe6c55b4f240eb30d563cf656",
-      "original_mapped_cases": 120,
+      "proposal_src_tree": "490e70e7589518b643185b49e44fc74fb280daff",
+      "projection_constructor_cases": 720,
+      "local_resources": 6,
       "control_words": 12,
-      "body_groups": 6,
-      "class_groups": 19,
-      "CGAME_ABI": 458812,
+      "resource_groups": 12,
+      "CGAME_ABI": 458813,
       "GAME_ABI": 196685,
       "dynamic_producer_implemented": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0175/README.md"
+      "evidence": "evidence/iteration-0176/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -535,24 +535,24 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0177-class-identity-body-spatial",
-      "iteration": 175,
-      "source_parent": "ece869d34cc72e3d1beab22871b7a96e3fc68d72",
+      "id": "E0178-current-shock-resource",
+      "iteration": 176,
+      "source_parent": "a5bdf31c12311f766cdfad8323a6f8074524eb37",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_REVIEW_PATCH_BODY_SPATIAL_ACCEPTED",
+      "status": "BOUNDED_REVIEW_PATCH_SHOCK_RESOURCE_ACCEPTED",
       "production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "b4043434f658abdfe6c55b4f240eb30d563cf656",
-      "original_mapped_cases": 120,
+      "proposal_src_tree": "490e70e7589518b643185b49e44fc74fb280daff",
+      "projection_constructor_cases": 720,
+      "local_resources": 6,
       "control_words": 12,
-      "body_groups": 6,
-      "class_groups": 19,
-      "CGAME_ABI": 458812,
+      "resource_groups": 12,
+      "CGAME_ABI": 458813,
       "GAME_ABI": 196685,
       "dynamic_producer_implemented": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0175/README.md"
+      "evidence": "evidence/iteration-0176/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -975,7 +975,8 @@
       "E0174 original class defaults/math/raw-delta/120Bsave/staticCG213 boundary qualified:11520vectors/12CW,11091finite matches429nonfinite unqualified/12init checks. No production/proposal change; exact171composition retained. Actual CG target generation/state/lifecycle/paired ENGINE runtime next, no unreachable setter/new clock.",
       "E0175 bounded neutral CG expiry/clear→typed108Bsyscall1038→current CL→owned ENGINE ten-class raw-delta state→actual2D/3D/base gains, revision seals.19groups/config ASan; new production math11091finite matches429nonfinite unqualified/11520vectors/12CW/12init; ENGINE2TUs/CG33TUs/paired458812ABI/eighth size PASS. Dynamic .shock/lifecycle pending; originalGSC/50ms/20Hz/strict admission unchanged; OFF.",
       "E0176 actual original dynamic CG138240vectors/12CW/digest56b297c120ce1ba3 and constructor110checks: fade-out priority/modEndDelay tail/disabled neutral, float-ms+2^-30biasedFISTP/min1fade/signed end delays; distinct named argument orderauto/menu/body/item/weapon/voice differs from current native-channel list. No direct-slot/nominal-expiry assumption; qualify narrow original lookup crosswalk then implement generic dynamic producer;173proposal unchanged/OFF.",
-      "E0177 actual original lookup→record copy→direct class-slot→selected2D3Dgain120cases/12CW. Semantic CG target permutation rejected; preserve original order. Body5is3D, fix inclusive helper+canonical test; authored nonspatial fixtures use already-admitted local6.6newbody+19class+retained/config ASan,5actual header users compiled/165deps/paired ABI unchangedPASS. Native enum/rank/strict6profile/50ms/20Hz/ownership unchanged; OFF."
+      "E0177 actual original lookup→record copy→direct class-slot→selected2D3Dgain120cases/12CW. Semantic CG target permutation rejected; preserve original order. Body5is3D, fix inclusive helper+canonical test; authored nonspatial fixtures use already-admitted local6.6newbody+19class+retained/config ASan,5actual header users compiled/165deps/paired ABI unchangedPASS. Native enum/rank/strict6profile/50ms/20Hz/ownership unchanged; OFF.",
+      "E0178 current registered .shock CG caller→typed248Brequest/84Bprojection/syscall1039→CL current VM/fullGS/server/markers/name→owned FS/parser/abort→CG generation cache.720constructor comparisons/6complete local assets/12CW/x87conversion fixed;12new+retained/config ASan/26affected TUs+final ENGINE/cg_newDraw refinements/paired458813ABI PASS. Metadata not current player/play permission; nonunit/tail/source lifecycle remains next, strict profile/body5 unchanged/OFF."
     ],
     "acceptance": [
       "Own sound branch/server33file proposal separate and unchanged; common transport only separately reviewable paired patch, no SteamDeck/merge/rebase/client clock or renderer work",
@@ -987,11 +988,11 @@
       "E0136 closed both CGAME declaration warnings; preserve exact declarations/shared helper; actual paired source/VM/owner/resource components/ASan and changed module ABI builds sufficient",
       "Keep parser/provider HOLD/selectorOFF until whole dependency ready; no repeated channel/loop/kernel/global/P0 audit, then full audio/model/FS/CM bootstrap/profile"
     ],
-    "evidence": "evidence/iteration-0175/README.md",
+    "evidence": "evidence/iteration-0176/README.md",
     "not_external_blocker": true,
-    "review_candidate_src_tree": "b4043434f658abdfe6c55b4f240eb30d563cf656",
-    "completed_part": "E0177 original alias/record/class direct identity120cases/12CW; no target semantic permutation. Original body5spatial inclusive helper and canonical regression corrected.6body+19class+retained/config ASan/5affected TUs/165deps/paired ABI PASS. Strict6profile/native ordinal/rank unchanged. Generic .shock/current dynamic/source/tail/lifecycle pending/OFF.",
+    "review_candidate_src_tree": "490e70e7589518b643185b49e44fc74fb280daff",
+    "completed_part": "E0178 actual CG registered .shock sound projection/cache via current typed248/84CL/ENGINE owned FS/abort lifetime accepted bounded.720production-vs-original-constructor cases/6assets/12CW,12new+6body+19class/retained/config ASan,ENGINE1/GAME1/CG24/final ENGINE refinement/paired458813ABI PASS. Complete18sound schema only; no original CFG globals/default inheritance/player authority/nonunit/tail/full lifecycle activation. OFF.",
     "review_candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
-    "next_concrete_step": "C2B4C2E4B2C: implement generic current registered .shock resource acquisition and the real dynamic sound-class producer through E0175 typed command, using E0176 constructor/time/interpolation and E0177 direct native-channel/class-slot identity. Keep original CG target argument order; do not reorder by Cvar names or renumber native channels. Bind scene/name/resource and actual current tagged player source/generation/lifetime, handle modEndDelay/fadeOut tail beyond nominal duration and qualify reset/shutdown/rewind/save. No new lookup/math/pool probe series, fake resource/dynamic handler or camera/mouse/view/frame-clock changes. Preserve strict6profile and all current source/reentry/owner/map/clock/PCM fences; HOLD/selectorOFF."
+    "next_concrete_step": "C2B4C2E4B2C2: connect the real dynamic ten-target submission to a proven current tagged player allocation/generation/lifetime, using the now real E0178 registered resource cache and E0176 original interpolation/tail. Inspect existing player lifetime/current GAME services first, then implement the necessary paired source admission together with the actual producer/ENGINE class consumer; no unused getter/probe series. Snapshot/configstring/cache metadata alone is not actor authority. Preserve original target order/direct ordinal identity, body5spatial, modEndDelay/fadeOut tail beyond nominal duration and neutral reset/shutdown/rewind/save semantics. Keep screen/mouse/view/camera/clocks/frame order and room/wet/loop/master/provider behavior separate, no fake handlers/missing resource defaults; HOLD/selectorOFF."
   }
 }

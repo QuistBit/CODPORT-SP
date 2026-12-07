@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**0176/E0178:** architecture/constructor acceptance, no speed/A-B claim.720production projections/6assets/12CW digest a27c46f2a276dae2;12new+retained/config ASan. CGcache5440B+generation8B; no separate decoder heap, existing FS temporary allocation. Initial/final build wrapper wall83.064s/13.531s and CPU5.062s/4.719s, not process-tree/runtime totals. [Source/binary hashes/commands](evidence/iteration-0176/validation-summary.json). Accepted text<=64KB is not a bound on provider allocation before rejection.
+
 **0175/E0177:** architectural/numerical route correction, no speed/A-B claim.120original mapped cases/12CW;6body+19class+retained pipelines/config plain+ASan.5affected TUs/165deps rebuilt or reused appropriately, all hashes in [validation](evidence/iteration-0175/validation-summary.json). Wrapper wall75.383s/CPU5.609s/peakRSS31506432B, not process-tree/runtime metrics. Persistent row608/table46816/pending608/class120+16B/noheap unchanged; body5now spatial by original routing.
 
 **0174/E0176:** numerical/architectural diagnostic only, no A/B or speed claim. Actual original CG worker138240vectors/12CW ten targets/duration0 bit-identical, digest56b297c120ce1ba3; constructor110checks,264958other audio calls merely observed. Wrapper wall1.728s/CPU0.422s/peakRSS24522752B, not total process-tree/runtime cost. [Commands/environment/hashes](evidence/iteration-0174/validation-summary.json). Production/proposal/layout/allocation/binary hashes unchanged; reuse173builds/ABI/components.

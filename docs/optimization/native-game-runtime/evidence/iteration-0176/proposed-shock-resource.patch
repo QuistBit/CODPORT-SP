@@ -1,0 +1,195 @@
+diff --git a/src/cgame/cg_cod1_shock_resource.inc b/src/cgame/cg_cod1_shock_resource.inc
+new file mode 100644
+index 0000000..366f096
+--- /dev/null
++++ b/src/cgame/cg_cod1_shock_resource.inc
+@@ -0,0 +1,19 @@
++/* Resource registration only. It never certifies a tagged player generation
++ * or submits nonunit class targets; that separate producer remains pending. */
++typedef struct {c1swRequest_t q;c1swResource_t resource;int ready,loading;} SWCGRow;
++static SWCGRow swCGRows[MAX_COD1_SCRIPT_SHELLSHOCK];static uint64_t swCGGeneration=1;
++void CG_Cod1ShockResourceReset(void){if(swCGGeneration!=UINT64_MAX)++swCGGeneration;memset(swCGRows,0,sizeof(swCGRows));}
++void CG_Cod1ShockConfigChanged(int index){if(index>=CS_COD1_SCRIPT_SHELLSHOCK&&index<CS_COD1_SCRIPT_SHELLSHOCK+MAX_COD1_SCRIPT_SHELLSHOCK)CG_Cod1ShockResourceReset();}
++static int SWCG_Request(unsigned index,c1swRequest_t*q){const char*bank,*scene,*name;if(!q||index<1||index>=MAX_COD1_SCRIPT_SHELLSHOCK||swCGGeneration==UINT64_MAX||!CG_Cod1NativeSoundBank())return 0;
++ bank=CG_ConfigString(CS_SOUNDS);scene=CG_ConfigString(CS_COD1_SCRIPT_SHELLSHOCK);name=CG_ConfigString(CS_COD1_SCRIPT_SHELLSHOCK+index);if(strlen(bank)!=48||strlen(scene)!=54||strlen(name)>=128)return 0;
++ memset(q,0,sizeof(*q));q->version=C1SW_VERSION;q->bytes=sizeof(*q);q->result_bytes=sizeof(c1swResource_t);q->index=index;strcpy(q->bank,bank);strcpy(q->scene,scene);strcpy(q->name,name);return C1SW_Valid(q);
++}
++static const c1swResource_t*CG_Cod1ShockAcquire(unsigned index){c1swRequest_t q,call,after;c1swResource_t result;uint64_t generation;SWCGRow*r;int ok;
++ if(!SWCG_Request(index,&q))return NULL;r=swCGRows+index;
++ if(memcmp(&q,&r->q,sizeof(q))){if(r->loading)return NULL;memset(r,0,sizeof(*r));r->q=q;}
++ if(r->ready)return r->ready>0?&r->resource:NULL;if(r->loading)return NULL;r->loading=1;generation=swCGGeneration;
++ call=q;ok=trap_Cod1ShockResource(&call,&result);if(memcmp(&call,&q,sizeof(q)))ok=0;
++ if(generation!=swCGGeneration)return NULL;
++ if(!SWCG_Request(index,&after)||memcmp(&q,&after,sizeof(q))){r=swCGRows+index;if(r->loading&&!memcmp(&r->q,&q,sizeof(q)))r->loading=0;return NULL;}
++ r=swCGRows+index;r->loading=0;r->ready=ok?1:-1;if(!ok)return NULL;r->resource=result;return &r->resource;
++}
+diff --git a/src/cgame/cg_local.h b/src/cgame/cg_local.h
+index 27441c0..06184be 100644
+--- a/src/cgame/cg_local.h
++++ b/src/cgame/cg_local.h
+@@ -2712,0 +2713,4 @@ int CG_Cod1NativeSnapshotContext(const centity_t*,c1nfQuery_t*,c1nfSource_t*);
++#include "../game/bg_cod1_shock_resource.h"
++int trap_Cod1ShockResource(const c1swRequest_t*,c1swResource_t*);
++void CG_Cod1ShockResourceReset(void);
++void CG_Cod1ShockConfigChanged(int);
+diff --git a/src/cgame/cg_main.c b/src/cgame/cg_main.c
+index e39a4b8..fee6a9f 100644
+--- a/src/cgame/cg_main.c
++++ b/src/cgame/cg_main.c
+@@ -89 +89 @@ int vmMain( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int a
+-		return arg0 == sizeof(playerState_t) && arg1 == sizeof(usercmd_t) && arg2 == sizeof(c1nfQuery_t) && arg3 == sizeof(c1nfSource_t) && arg4 == sizeof(c1ncRequest_t) && arg5 == sizeof(c1nbRequest_t) && arg6 == sizeof(c1noRequest_t) && arg7 == sizeof(c1nvRequest_t) ? C1NV_CGAME_ABI : -1;
++		return arg0 == sizeof(playerState_t) && arg1 == sizeof(usercmd_t) && arg2 == sizeof(c1nfQuery_t) && arg3 == sizeof(c1nfSource_t) && arg4 == sizeof(c1ncRequest_t) && arg5 == sizeof(c1nbRequest_t) && arg6 == sizeof(c1noRequest_t) && arg7 == sizeof(c1nvRequest_t) && arg8 == sizeof(c1swRequest_t) && arg9 == sizeof(c1swResource_t) ? C1SW_CGAME_ABI : -1;
+@@ -2394,0 +2395 @@ void CG_Init( int serverMessageNum, int serverCommandSequence ) {
++    CG_Cod1ShockResourceReset();
+@@ -2593,0 +2595 @@ void CG_Shutdown( void ) {
++    CG_Cod1ShockResourceReset();
+diff --git a/src/cgame/cg_servercmds.c b/src/cgame/cg_servercmds.c
+index e1a35f8..f79c1c9 100644
+--- a/src/cgame/cg_servercmds.c
++++ b/src/cgame/cg_servercmds.c
+@@ -674,0 +675,2 @@ static void CG_ConfigStringModified( void ) {
++    } else if(num>=CS_COD1_SCRIPT_SHELLSHOCK&&num<CS_COD1_SCRIPT_SHELLSHOCK+MAX_COD1_SCRIPT_SHELLSHOCK){
++        CG_Cod1ShockConfigChanged(num);
+diff --git a/src/cgame/cg_syscalls.c b/src/cgame/cg_syscalls.c
+index caeb3d8..4234f8d 100644
+--- a/src/cgame/cg_syscalls.c
++++ b/src/cgame/cg_syscalls.c
+@@ -641,0 +642,2 @@ int trap_Cod1NativeSoundClass(const c1nvRequest_t*q){return syscall(C1NV_SYSCALL
++
++int trap_Cod1ShockResource(const c1swRequest_t*q,c1swResource_t*out){return syscall(C1SW_SYSCALL,q,out);}
+diff --git a/src/cgame/cg_view.c b/src/cgame/cg_view.c
+index 5ff86a7..38349a2 100644
+--- a/src/cgame/cg_view.c
++++ b/src/cgame/cg_view.c
+@@ -1826,0 +1827 @@ static void CG_DrawActiveFrameUntracedR241( int serverTime, stereoFrame_t stereo
++#include "cg_cod1_shock_resource.inc"
+@@ -1838,0 +1840 @@ static void CG_Cod1PlayerShock(void){
++            (void)CG_Cod1ShockAcquire((unsigned)index);
+diff --git a/src/client/cl_cgame.c b/src/client/cl_cgame.c
+index e36d628..088c4d1 100644
+--- a/src/client/cl_cgame.c
++++ b/src/client/cl_cgame.c
+@@ -42,0 +43 @@ If you have questions concerning this license or the applicable additional terms
++#include "cl_cod1_shock_resource.inc"
+@@ -632 +633,2 @@ int CL_CgameSystemCalls( int *args ) {
+-	case C1NV_SYSCALL:
++	case C1SW_SYSCALL: return CL_Cod1ShockResource(VMA(1),VMA(2));
++    case C1NV_SYSCALL:
+@@ -1120 +1122 @@ void CL_InitCGame( void ) {
+-	if (VM_Call(cgvm, CG_COD1_STATE_ABI, sizeof(playerState_t), sizeof(usercmd_t), sizeof(c1nfQuery_t), sizeof(c1nfSource_t), sizeof(c1ncRequest_t), sizeof(c1nbRequest_t), sizeof(c1noRequest_t), sizeof(c1nvRequest_t)) != C1NV_CGAME_ABI) {
++	if (VM_Call(cgvm, CG_COD1_STATE_ABI, sizeof(playerState_t), sizeof(usercmd_t), sizeof(c1nfQuery_t), sizeof(c1nfSource_t), sizeof(c1ncRequest_t), sizeof(c1nbRequest_t), sizeof(c1noRequest_t), sizeof(c1nvRequest_t), sizeof(c1swRequest_t), sizeof(c1swResource_t)) != C1SW_CGAME_ABI) {
+diff --git a/src/client/cl_cod1_shock_resource.inc b/src/client/cl_cod1_shock_resource.inc
+new file mode 100644
+index 0000000..f0c6d50
+--- /dev/null
++++ b/src/client/cl_cod1_shock_resource.inc
+@@ -0,0 +1,19 @@
++#include "cod1_shock_parse.h"
++static void*swResourceData;static uint64_t swResourceAbort,swResourceRevision=1;static int swResourceBusy;
++static void SWR_Aborted(void*unused){void*data=swResourceData;(void)unused;swResourceData=NULL;swResourceAbort=0;if(swResourceRevision!=UINT64_MAX)++swResourceRevision;swResourceBusy=0;if(data)FS_FreeFile(data);}
++typedef struct {c1swRequest_t q;const c1swRequest_t*borrowed;CNRLease caller;uint64_t revision;} SWRLease;
++static int SWR_Current(SWRLease*l){return l&&swResourceBusy&&l->revision==swResourceRevision&&swResourceRevision!=UINT64_MAX&&CNR_Current(&l->caller)&&!memcmp(l->borrowed,&l->q,sizeof(l->q));}
++static int CL_Cod1ShockResource(const c1swRequest_t*input,c1swResource_t*out){SWRLease l;c1swResource_t result;const char*bank,*scene,*name;char path[160];uint64_t epoch;uint32_t server;int bytes,ok=0;void*data;uintptr_t a=(uintptr_t)input,b=(uintptr_t)out;
++ if(!input||!out||(a<=b?b-a<sizeof(*input):a-b<sizeof(*out))||swResourceBusy||swResourceRevision==UINT64_MAX||!cgvm||!cgvm->dllHandle||!cgvm->entryPoint||com_errorEntered||(cls.state!=CA_LOADING&&cls.state!=CA_PRIMED&&cls.state!=CA_ACTIVE))return 0;
++ memset(&l,0,sizeof(l));l.q=*input;l.borrowed=input;l.revision=swResourceRevision;if(!C1SW_Valid(&l.q)||!VM_Cod1InvocationRead(cgvm,&l.caller.call)||(l.caller.call.command!=CG_INIT&&l.caller.call.command!=CG_DRAW_ACTIVE_FRAME))return 0;
++ l.caller.state=cl.gameState;l.caller.server=cl.serverId;l.caller.client_state=cls.state;bank=CNR_String(&l.caller.state,CS_SOUNDS);scene=CNR_String(&l.caller.state,CS_COD1_SCRIPT_SHELLSHOCK);name=CNR_String(&l.caller.state,CS_COD1_SCRIPT_SHELLSHOCK+l.q.index);
++ if(!bank||!scene||!name||strcmp(bank,l.q.bank)||strcmp(scene,l.q.scene)||strcmp(name,l.q.name)||!C1NR_Marker(bank,&epoch,&server)||server!=(uint32_t)l.caller.server||!CNR_Current(&l.caller))return 0;
++ swResourceBusy=1;swResourceAbort=VM_Cod1InvocationArmAbort(SWR_Aborted,NULL);if(!swResourceAbort)goto done;
++ Com_sprintf(path,sizeof(path),"scripts/%s.shock",l.q.name);bytes=FS_ReadFile(path,&swResourceData);if(!SWR_Current(&l))goto done;
++ if(bytes<=0||!swResourceData||!C1SW_Parse(swResourceData,(size_t)bytes,&result))goto done;
++ data=swResourceData;swResourceData=NULL;FS_FreeFile(data);if(!SWR_Current(&l))goto done;ok=1;
++done:
++ if(l.revision!=swResourceRevision)return 0;
++ data=swResourceData;swResourceData=NULL;if(data)FS_FreeFile(data);if(l.revision!=swResourceRevision)return 0;if(ok&&!SWR_Current(&l))ok=0;
++ if(swResourceAbort){VM_Cod1InvocationClearAbort(swResourceAbort);swResourceAbort=0;}swResourceBusy=0;if(ok)*out=result;return ok;
++}
+diff --git a/src/client/cod1_shock_parse.h b/src/client/cod1_shock_parse.h
+new file mode 100644
+index 0000000..f767fc6
+--- /dev/null
++++ b/src/client/cod1_shock_parse.h
+@@ -0,0 +1,55 @@
++#ifndef COD1_SHOCK_PARSE_H
++#define COD1_SHOCK_PARSE_H
++#include "../game/bg_cod1_shock_resource.h"
++#include <stdlib.h>
++#include <float.h>
++/* Complete sound projection of the original 28-key .shock format. Screen
++ * and mouse fields are consumed lexically, without claiming their behavior. */
++static int C1SW_Equal(const char*a,const char*b){while(*a&&*b){unsigned x=(unsigned char)*a++,y=(unsigned char)*b++;if(x>='A'&&x<='Z')x+=32;if(y>='A'&&y<='Z')y+=32;if(x!=y)return 0;}return !*a&&!*b;}
++static int C1SW_Token(const char**cursor,const char*end,char*out,size_t cap){const char*p=*cursor;size_t n=0;int quoted=0;
++ for(;;){while(p<end&&(unsigned char)*p<=32)p++;if(end-p>=2&&p[0]=='/'&&p[1]=='/'){while(p<end&&*p!='\n')p++;continue;}if(end-p>=2&&p[0]=='/'&&p[1]=='*'){p+=2;while(end-p>=2&&!(p[0]=='*'&&p[1]=='/'))p++;if(end-p<2)return -1;p+=2;continue;}break;}
++ if(p==end){*cursor=p;return 0;}if(*p=='"'){quoted=1;p++;}
++ while(p<end){unsigned c=(unsigned char)*p;if(quoted&&c=='"'){p++;out[n]=0;*cursor=p;return 1;}if(!quoted&&c<=32){out[n]=0;*cursor=p;return 1;}if(c<32||c>126||n+1>=cap||c=='"')return -1;out[n++]=(char)c;p++;}
++ if(quoted)return -1;out[n]=0;*cursor=p;return 1;
++}
++static int C1SW_Number(const char*s,float*out){char*end;const char*p=s;double d;float f;if(!s||!*s)return 0;if(*p=='+'||*p=='-')p++;if(p[0]=='0'&&(p[1]=='x'||p[1]=='X'))return 0;d=strtod(s,&end);if(*end||!(d>=-FLT_MAX&&d<=FLT_MAX))return 0;
++#if defined(_MSC_VER)&&defined(_M_IX86)
++ /* Preserve original Cvar float storage under the caller's x87 control;
++  * an implicit modern SSE conversion can select a different rounding mode. */
++ __asm{fld d}__asm{fstp f}
++#else
++ return 0;
++#endif
++ *out=f;return f==f&&f>=-FLT_MAX&&f<=FLT_MAX;}
++static int C1SW_Enable(const char*s,int32_t*out){uint32_t n=0,limit=2147483647u;if(*s=='-'){limit++;s++;}else if(*s=='+')s++;while(*s>='0'&&*s<='9'){unsigned digit=(unsigned)(*s++-'0');if(n>(limit-digit)/10)return 0;n=n*10+digit;}*out=n!=0;return 1;}
++static int C1SW_Milliseconds(float seconds,int minimum,int32_t*out){
++#if defined(_MSC_VER)&&defined(_M_IX86)
++ float thousand=1000,rounded;double bias;uint64_t bits=UINT64_C(0x3e10000000000000);int value;memcpy(&bias,&bits,8);
++ __asm{fld seconds}__asm{fmul thousand}__asm{fstp rounded}
++ if(!(rounded>=-2147483648.0&&rounded<=2147483647.0))return 0;
++ __asm{fld rounded}__asm{fadd bias}__asm{fistp value}
++ *out=minimum&&value<1?1:value;return 1;
++#else
++ (void)seconds;(void)minimum;(void)out;return 0;
++#endif
++}
++static int C1SW_Parse(const char*data,size_t bytes,c1swResource_t*out){
++ static const char*keys[]={"cg_shock_sound","cg_shock_soundFadeInTime","cg_shock_soundFadeOutTime","cg_shock_soundLoopFadeTime","cg_shock_soundLoopEndDelay","cg_shock_soundRoomType","cg_shock_soundWetLevel","cg_shock_soundModEndDelay","cg_shock_volume_auto","cg_shock_volume_menu","cg_shock_volume_body","cg_shock_volume_item","cg_shock_volume_weapon","cg_shock_volume_voice","cg_shock_volume_local","cg_shock_volume_music","cg_shock_volume_announcer","cg_shock_volume_shellshock"};
++ static const char*other[]={"cg_shock_screenBlendTime","cg_shock_screenBlendFadeTime","cg_shock_viewKickPeriod","cg_shock_viewKickRadius","cg_shock_viewKickFadeTime","cg_shock_mouse","cg_shock_mouse_maxpitchspeed","cg_shock_mouse_maxyawspeed","cg_shock_mouse_sensitivityscale","cg_shock_mouse_fadeTime"};
++ c1swResource_t r;const char*p=data,*end;char key[128],value[256];unsigned mask=0;int status,i;float v;
++ if(!data||!out||!bytes||bytes>65536||memchr(data,0,bytes))return 0;end=data+bytes;memset(&r,0,sizeof(r));
++ while((status=C1SW_Token(&p,end,key,sizeof(key)))>0){if(C1SW_Token(&p,end,value,sizeof(value))!=1)return 0;for(i=0;i<18;i++)if(C1SW_Equal(key,keys[i]))break;
++  if(i==18){for(i=0;i<10;i++)if(C1SW_Equal(key,other[i]))break;if(i==10)return 0;continue;}
++  mask|=1u<<i;if(i==5){size_t n=strlen(value);if(n>15)n=15;memcpy(r.room,value,n);r.room[n]=0;continue;}
++  if(!C1SW_Number(value,&v))return 0;
++  if(i==0){if(!C1SW_Enable(value,&r.sound_enabled))return 0;}
++  else if(i==1){if(!C1SW_Milliseconds(v,1,&r.fade_in))return 0;}
++  else if(i==2){if(!C1SW_Milliseconds(v,1,&r.fade_out))return 0;}
++  else if(i==3){if(!C1SW_Milliseconds(v,1,&r.loop_fade))return 0;}
++  else if(i==4){if(!C1SW_Milliseconds(v,0,&r.loop_end))return 0;}
++  else if(i==7){if(!C1SW_Milliseconds(v,0,&r.mod_end))return 0;}
++  else{if(v<0)v=0;if(v>1)v=1;if(i==6)r.wet=v;else r.targets[i-8]=v;}
++ }
++ if(status<0||mask!=((1u<<18)-1))return 0;*out=r;return 1;
++}
++#endif
+diff --git a/src/game/bg_cod1_shock_resource.h b/src/game/bg_cod1_shock_resource.h
+new file mode 100644
+index 0000000..0664edd
+--- /dev/null
++++ b/src/game/bg_cod1_shock_resource.h
+@@ -0,0 +1,15 @@
++#ifndef BG_COD1_SHOCK_RESOURCE_H
++#define BG_COD1_SHOCK_RESOURCE_H
++#include "bg_cod1_native_sound_class.h"
++#define CS_COD1_SCRIPT_SHELLSHOCK (CS_COD1_SCRIPT_FX_TABLE + MAX_COD1_SCRIPT_FX)
++#define MAX_COD1_SCRIPT_SHELLSHOCK 16
++#define C1SW_SYSCALL 1039
++#define C1SW_VERSION 1
++#define C1SW_CGAME_ABI (C1NV_CGAME_ABI+1)
++/* Port resource transport, not original ABI or actor/playback authority. */
++typedef struct {uint32_t version,bytes,index,result_bytes;char bank[49],scene[55],name[128];} c1swRequest_t;
++typedef struct {int32_t sound_enabled,fade_in,fade_out,loop_fade,loop_end,mod_end;float targets[10],wet;char room[16];} c1swResource_t;
++static int C1SW_Scene(const char*s){unsigned i,j;if(!s||strlen(s)!=54||memcmp(s,"c1s 1 ",6))return 0;for(i=0;i<3;i++){unsigned nonzero=0;for(j=0;j<16;j++){unsigned c=(unsigned char)s[6+i*16+j];if(!((c>='0'&&c<='9')||(c>='a'&&c<='f')))return 0;nonzero|=c!='0';}if(!nonzero)return 0;}return 1;}
++static int C1SW_Name(const char*s){size_t i,n;if(!s||!(n=strlen(s))||n>=128||s[0]=='/'||s[n-1]=='/'||strstr(s,"..")||strstr(s,"//"))return 0;for(i=0;i<n;i++){unsigned c=(unsigned char)s[i];if(!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='_'||c=='-'||c=='.'||c=='/'))return 0;}return 1;}
++static int C1SW_Valid(const c1swRequest_t*q){uint64_t epoch;uint32_t server;return q&&q->version==C1SW_VERSION&&q->bytes==sizeof(*q)&&q->index>0&&q->index<MAX_COD1_SCRIPT_SHELLSHOCK&&q->result_bytes==sizeof(c1swResource_t)&&memchr(q->bank,0,sizeof(q->bank))&&memchr(q->scene,0,sizeof(q->scene))&&memchr(q->name,0,sizeof(q->name))&&C1NR_Marker(q->bank,&epoch,&server)&&C1SW_Scene(q->scene)&&C1SW_Name(q->name);}
++#endif
+diff --git a/src/game/gsc_host/g_cod1_shellshock_host.inc b/src/game/gsc_host/g_cod1_shellshock_host.inc
+index 5f2b38b..0ba6a3a 100644
+--- a/src/game/gsc_host/g_cod1_shellshock_host.inc
++++ b/src/game/gsc_host/g_cod1_shellshock_host.inc
+@@ -5,2 +5 @@
+-#define CS_COD1_SCRIPT_SHELLSHOCK (CS_COD1_SCRIPT_FX_TABLE + MAX_COD1_SCRIPT_FX)
+-#define MAX_COD1_SCRIPT_SHELLSHOCK 16
++#include "../bg_cod1_shock_resource.h"

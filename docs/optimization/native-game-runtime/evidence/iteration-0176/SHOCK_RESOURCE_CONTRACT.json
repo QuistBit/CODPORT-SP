@@ -1,0 +1,45 @@
+{
+  "experiment": "E0178",
+  "scope": "C2B4C2E4B2C1 bounded registered sound-resource acquisition; nonunit producer pending",
+  "request": {
+    "syscall": 1039,
+    "bytes": 248,
+    "result_bytes": 84,
+    "CGAME_ABI": 458813,
+    "old_CGAME_ABI": 458812,
+    "original_opcode_reused": false
+  },
+  "format": {
+    "complete_sound_fields": 18,
+    "recognized_original_fields": 28,
+    "maximum_accepted_text_bytes": 65536,
+    "room_bytes": 16,
+    "domain": "ASCII key/value with quotes/whitespace/line and block comments, known original keys, finite decimal values. Complete18sound projection required. Missing/default-inherited/unknown formats refuse; no mission names.",
+    "other_fields": "Ten screen/mouse keys consumed lexically, without their behavioral implementation.",
+    "numeric": "Explicit x87 float store for Cvar value conversion, float(seconds*1000)+exactdouble2^-30/FISTP under caller CW, positive fades minimum1/signed end delays, original target argument order/clamp."
+  },
+  "ownership": [
+    "Current native CG module/CG_INIT or DRAW frame/client state/server/full GameState/native bank/shock scene marker/index/exact registered name/unchanged borrowed request sealed around FS read/free.",
+    "Resident ENGINE abort slot owns only handed-off FS buffer; foreign slot/busy reentry refuse, revision prevents stale cleanup/publication. No retained DLL callback/pointer.",
+    "Actual CG valid shock record requests real registration; private cache keys bank/scene/index/name and module reset generation. Init/shutdown/config-change invalidate cache. Name/bank change re-acquires; stale-generation return cannot overwrite replacement.",
+    "Resource result/cache is not current player generation or playback authority. No nonunit class submission/dynamic placeholder added."
+  ],
+  "validation": {
+    "production_projection_vs_original_constructor": 720,
+    "local_resources": 6,
+    "control_words": 12,
+    "digest": "a27c46f2a276dae2",
+    "new_component_groups_per_configuration": 12,
+    "retained_body_groups": 6,
+    "retained_class_groups": 19,
+    "ASan": true
+  },
+  "limits": [
+    "Original CG constructor executes with independently assigned VM-variable inputs; original ENGINE CFG/Cvar script parser, defaults/global Cvar side effects are not proven. Qualified complete resource domain only.",
+    "No room/wet/loop/mouse/view behavior or nonunit dynamic producer/player-source lease/full sound tail is accepted.",
+    "Cache reset functions and real call sites compile; complete CG init/shutdown/restart/save/game/Proton/campaign not executed.",
+    "Abort after buffer ownership is covered; full FS/codec/CommonError unwind before handoff remains separate.",
+    "FS_ReadFile may allocate before the64KB acceptance check; no bounded whole-provider allocation claim.",
+    "Original resources/DLL/bytes stay private; imported DLL/fullENGINE/inlineASM not fully ASan instrumented, noUBSan/whole-game or performance claim."
+  ]
+}

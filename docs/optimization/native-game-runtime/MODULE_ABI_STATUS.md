@@ -1,5 +1,7 @@
 # Module ABI status
 
+**0176/E0178:** paired CGABI458813(old458812), new port resource syscall1039/request248B/result84B and ninth/tenth size gates. Actual old/new DLL probe from ENGINE header group verifies ten sizes and rejects old call/wrong sizes, zero syscalls/noCG_INIT. GAME196685/prior wire/class108B/private24Bposition unchanged; publisher constants shared without value change. ENGINE1/GAME1/CG24affected TUs/165deps/noC4013 PASS plus final ENGINE refinement. [Evidence/commands](evidence/iteration-0176/README.md). Pair remains unapplied/OFF.
+
 **0175/E0177:** shared pure classification helper/body5inclusive boundary only; no public ABI/layout/private24Bposition change.5actual header users across ENGINE/GAME/CG recompiled/165dependency records; UI reused. Actual newCG458812/old458811 DLL vmMain/dllEntry/eight-size probe PASS; GAME196685 and prior wire sizes unchanged. [Evidence/hashes](evidence/iteration-0175/README.md). Typed108Bclass command/syscall1038 unchanged/OFF.
 
 **0174/E0176:** research-only originalCG worker/constructor execution; no new174proposal or ABI/interface change. Exact173ENGINE/CG/GAME/UI hashes/paired458812/eighth108Brequest/prior196685GAME proof reused. Original213observer is private test ABI, never a new port opcode. [Evidence](evidence/iteration-0174/README.md).
