@@ -1,0 +1,126 @@
+{
+  "experiment": "E0177",
+  "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "original_CG_contract": "iteration-0174/DYNAMIC_SHOCK_CONTRACT.json",
+  "spans": [
+    {
+      "role": "temporary_to_alias_channel_copy",
+      "start": "0x42beca",
+      "end_exclusive": "0x42bed3",
+      "sha256": "7ea9058768156cff10f784e77e5ae85c724e719afb647c8562e9cf4ad58fc700"
+    },
+    {
+      "role": "loaded_wrapper",
+      "start": "0x442c80",
+      "end_exclusive": "0x442d02",
+      "sha256": "d60719f7dc4fc387f3dd3a4ebc6fcde1ac9759a2f146effda54d4beff99c3009"
+    },
+    {
+      "role": "loaded2D_class_gain",
+      "start": "0x44280b",
+      "end_exclusive": "0x442832",
+      "sha256": "ce255635fe97abf0127c18ed4b15a8df6de22b4d0d3aa2ebf319ed96d008d3a6"
+    },
+    {
+      "role": "loaded3D_class_gain",
+      "start": "0x4429fd",
+      "end_exclusive": "0x442aa0",
+      "sha256": "0fa6ca765951b304089aa823312276c3f3a52b6188599b849cb2ef63149c9728"
+    }
+  ],
+  "crosswalk": [
+    {
+      "alias_name": "auto",
+      "native_ordinal": 0,
+      "alias_record_channel": 0,
+      "class_gain_slot": 0,
+      "original_CG_target_key": "cg_shock_volume_auto",
+      "spatial": true
+    },
+    {
+      "alias_name": "menu",
+      "native_ordinal": 1,
+      "alias_record_channel": 1,
+      "class_gain_slot": 1,
+      "original_CG_target_key": "cg_shock_volume_menu",
+      "spatial": false
+    },
+    {
+      "alias_name": "weapon",
+      "native_ordinal": 2,
+      "alias_record_channel": 2,
+      "class_gain_slot": 2,
+      "original_CG_target_key": "cg_shock_volume_body",
+      "spatial": true
+    },
+    {
+      "alias_name": "voice",
+      "native_ordinal": 3,
+      "alias_record_channel": 3,
+      "class_gain_slot": 3,
+      "original_CG_target_key": "cg_shock_volume_item",
+      "spatial": true
+    },
+    {
+      "alias_name": "item",
+      "native_ordinal": 4,
+      "alias_record_channel": 4,
+      "class_gain_slot": 4,
+      "original_CG_target_key": "cg_shock_volume_weapon",
+      "spatial": true
+    },
+    {
+      "alias_name": "body",
+      "native_ordinal": 5,
+      "alias_record_channel": 5,
+      "class_gain_slot": 5,
+      "original_CG_target_key": "cg_shock_volume_voice",
+      "spatial": true
+    },
+    {
+      "alias_name": "local",
+      "native_ordinal": 6,
+      "alias_record_channel": 6,
+      "class_gain_slot": 6,
+      "original_CG_target_key": "cg_shock_volume_local",
+      "spatial": false
+    },
+    {
+      "alias_name": "music",
+      "native_ordinal": 7,
+      "alias_record_channel": 7,
+      "class_gain_slot": 7,
+      "original_CG_target_key": "cg_shock_volume_music",
+      "spatial": false
+    },
+    {
+      "alias_name": "announcer",
+      "native_ordinal": 8,
+      "alias_record_channel": 8,
+      "class_gain_slot": 8,
+      "original_CG_target_key": "cg_shock_volume_announcer",
+      "spatial": false
+    },
+    {
+      "alias_name": "shellshock",
+      "native_ordinal": 9,
+      "alias_record_channel": 9,
+      "class_gain_slot": 9,
+      "original_CG_target_key": "cg_shock_volume_shellshock",
+      "spatial": false
+    }
+  ],
+  "proof": [
+    "Reuse exact original channel table/CSV lookup ordinal proof E0134. Execute final temporary+0x10e0→alias+0x2c copy for all ten ordinals.",
+    "Execute original setter/step with ten distinct powers-of-two targets, then actual loaded wrapper routing and the selected original2D/3D scalar gain span;120mapped cases/12CW. No new class math audit.",
+    "Setter and real native gain lookup use the same ordinal directly; no semantic target permutation. Preserve observed pinned CG argument order even where its Cvar names differ.",
+    "Original loaded wrapper routes channel1/6..9to2D and0/2..5to3D. Current helper excluded5/body; fix inclusive boundary without renumbering native enum/rank."
+  ],
+  "change": "C1SC_Spatial value<=C1SC_BODY; update canonical authored regression expectation2..5. Existing strict6profile unchanged, no menu/announcer/shellshock admission.",
+  "fixture_adjustment": "Historical authored nonspatial body5 inputs become already admitted local6; corresponding expected metadata usesLOCAL. New explicit body5 cases prove spatial behavior. Extracted production bodies/guards are unchanged.",
+  "limits": [
+    "Routing callees, PCM/world/GAME/outerVM/resource inputs are authored observers/leaves; original whole workers/Miles PCM/campaign not accepted.",
+    "No claim that original CG Cvar semantic names should be remapped; direct ordinal identity is the witnessed engine behavior.",
+    "Dynamic .shock generic loading/current source/lifecycle/tail and full audio game integration still pending/OFF."
+  ]
+}
