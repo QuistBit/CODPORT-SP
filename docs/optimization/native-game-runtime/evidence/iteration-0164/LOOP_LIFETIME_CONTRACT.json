@@ -1,0 +1,38 @@
+{
+  "experiment": "E0166",
+  "original_reference": "../iteration-0125/native-loaded-sound-contract.json",
+  "clock_reference": "../iteration-0138/native-clock-boundary-contract.json",
+  "original_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "reused_spans": [
+    {
+      "role": "ENGINE_refresh_and_resource_type_dispatch",
+      "start": "0x443440",
+      "end_exclusive": "0x44359a",
+      "bytes": 346,
+      "sha256": "7f12b901e18131045c57699e1617fdfe34728f72550db1881ec87df5d717738c"
+    },
+    {
+      "role": "ENGINE_refresh_existing_pools",
+      "start": "0x443010",
+      "end_exclusive": "0x443390",
+      "bytes": 896,
+      "sha256": "89222ed2ab5a1c480f2b6952e9f5e5af739fddd676e948cd22ee94e3168b8ef8"
+    },
+    {
+      "role": "ENGINE_retire_stale_loop",
+      "start": "0x4443d0",
+      "end_exclusive": "0x44456d",
+      "bytes": 413,
+      "sha256": "4b5236d36fc107798756163927ee725aa8920eeb500b9bb54808e1c5d4b9e9c0"
+    }
+  ],
+  "semantics": [
+    "Refresh follows registered selection/history but precedes fresh parameter draws. Existing sampled loop lookup compares entity and alias-name operands across pools, not the newly selected clip/channel. Single-alias current port profile uses one registered group; two-alias blending remains outside this intake.",
+    "Refresh retains actual allocated source/clip/pitch/class. Gain uses the incoming selected operand minimum times the already-qualified0.8 scale; it does not retain the old random gain or force a new pitch/clip. The native gain store precedes imported rate/position calls; mark publication follows them.",
+    "Actual clear-loop phase first retires loops whose mark differs from the PREVIOUS stored raw sound time, then copies CURRENT raw sound time into that marker. Refresh stamps that stored marker. Therefore missing refresh/alias0 is retired at a later clear phase, not early in PCM painting. Equal raw timestamps do not advance an invented counter.",
+    "The normal native clear phase is skipped when stopped or globally paused; paused clear does not advance mark. Mark is a scheduling value only, never owner/event/currentness authority. Existing native sound clock is reused, without new timer origin/callback.",
+    "Original alias metadata controls finite versus looping lifetime for the common loop and event callers. Loop caller does not force loop count, event0xAC is alias play, not a Stop command. Registered resource class/profile/native channels remain authoritative."
+  ],
+  "qualification": "Static interpretation of retained pinned original refresh/retirement spans plus previously executed clock/pause witnesses; no new original function/game execution. Port integration is independently exercised with actual production bodies and real OpenAL.",
+  "commercial_source_bytes_published": false
+}
