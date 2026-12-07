@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 170,
+  "last_completed_development_iteration": 171,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 106,
+    "completed_iterations_since_anchor": 107,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,10 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "E0172 unapplied original3D position parameter/real C-C++ consumer accepted bounded; original provider/real geometry/class/CRT/2D/base/thread/error, user3800 and VPS input pending. No new game/full attempt/pass.",
+      "reason": "E0173 unapplied loaded2D source argument accepted bounded; original class/ducking/base/provider/real geometry/thread/error, user3800 and VPS input pending. No new game/full attempt/pass.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 170
+      "last_checked_iteration": 171
     }
   },
   "last_full_training_attempt": {
@@ -452,17 +452,18 @@
       }
     ],
     "last_research_result": {
-      "id": "E0172-original3D-position-consumer",
-      "iteration": 170,
-      "source_parent": "af6de9e7257dde9df6614ab316b4cc30d93c53e6",
+      "id": "E0173-loaded2D-source-gain",
+      "iteration": 171,
+      "source_parent": "87f22def525a297427bed94420272b67f43607ec",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_REVIEW_PATCH_ORIGINAL3D_POSITION_ACCEPTED",
+      "status": "BOUNDED_REVIEW_PATCH_LOADED2D_GAIN_ACCEPTED",
       "production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "20699f644d9f3d2b93466a1d3d7dba2ae362de81",
-      "original_position_cases": 2304,
-      "finite_bit_matches": 2043,
-      "nonfinite_held": 261,
+      "proposal_src_tree": "666bbfb030452369c56dbfcfd5e524e1f3078cf1",
+      "original_cases": 9072,
+      "finite_bit_matches": 8400,
+      "nonfinite_held": 672,
+      "gain2d_groups": 6,
       "position_groups": 10,
       "acoustic_groups": 10,
       "spatial_groups": 9,
@@ -477,25 +478,24 @@
       "choice_groups": 13,
       "resource_groups": 26,
       "loaded_owner_groups": 34,
-      "native_backend_groups": 22,
-      "loaded_backend_groups": 36,
       "CGAME_ABI": 458811,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0170/README.md"
+      "evidence": "evidence/iteration-0171/README.md"
     },
     "last_component_result": {
-      "id": "E0172-original3D-position-consumer",
-      "iteration": 170,
-      "source_parent": "af6de9e7257dde9df6614ab316b4cc30d93c53e6",
+      "id": "E0173-loaded2D-source-gain",
+      "iteration": 171,
+      "source_parent": "87f22def525a297427bed94420272b67f43607ec",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_REVIEW_PATCH_ORIGINAL3D_POSITION_ACCEPTED",
+      "status": "BOUNDED_REVIEW_PATCH_LOADED2D_GAIN_ACCEPTED",
       "production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "20699f644d9f3d2b93466a1d3d7dba2ae362de81",
-      "original_position_cases": 2304,
-      "finite_bit_matches": 2043,
-      "nonfinite_held": 261,
+      "proposal_src_tree": "666bbfb030452369c56dbfcfd5e524e1f3078cf1",
+      "original_cases": 9072,
+      "finite_bit_matches": 8400,
+      "nonfinite_held": 672,
+      "gain2d_groups": 6,
       "position_groups": 10,
       "acoustic_groups": 10,
       "spatial_groups": 9,
@@ -510,12 +510,10 @@
       "choice_groups": 13,
       "resource_groups": 26,
       "loaded_owner_groups": 34,
-      "native_backend_groups": 22,
-      "loaded_backend_groups": 36,
       "CGAME_ABI": 458811,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0170/README.md"
+      "evidence": "evidence/iteration-0171/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -561,17 +559,18 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0172-original3D-position-consumer",
-      "iteration": 170,
-      "source_parent": "af6de9e7257dde9df6614ab316b4cc30d93c53e6",
+      "id": "E0173-loaded2D-source-gain",
+      "iteration": 171,
+      "source_parent": "87f22def525a297427bed94420272b67f43607ec",
       "production_src_tree": "652b902962de91e04bc0b65fa6fd93f6fdd7b1de",
-      "status": "BOUNDED_REVIEW_PATCH_ORIGINAL3D_POSITION_ACCEPTED",
+      "status": "BOUNDED_REVIEW_PATCH_LOADED2D_GAIN_ACCEPTED",
       "production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "20699f644d9f3d2b93466a1d3d7dba2ae362de81",
-      "original_position_cases": 2304,
-      "finite_bit_matches": 2043,
-      "nonfinite_held": 261,
+      "proposal_src_tree": "666bbfb030452369c56dbfcfd5e524e1f3078cf1",
+      "original_cases": 9072,
+      "finite_bit_matches": 8400,
+      "nonfinite_held": 672,
+      "gain2d_groups": 6,
       "position_groups": 10,
       "acoustic_groups": 10,
       "spatial_groups": 9,
@@ -586,12 +585,10 @@
       "choice_groups": 13,
       "resource_groups": 26,
       "loaded_owner_groups": 34,
-      "native_backend_groups": 22,
-      "loaded_backend_groups": 36,
       "CGAME_ABI": 458811,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0170/README.md"
+      "evidence": "evidence/iteration-0171/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1009,7 +1006,8 @@
       "E0169 actual shared map/EAL readiness before native CNO and at complete outer sound output, qualified backend/map/audio/CG/bank key and logical-before-physical clear;16new map groups/config plus retained actual pipelines plain+ASan/ENGINE4then1+1TUs/4files. Scoped VM file abort/error reset, warm-up/menu retained, public ABI unchanged/OFF; no original wet/real map acceptance.",
       "E0170 actual original scalar span envelope/source-volume/distance operands4620cases/12CW:4365finite bit-identical,255nonfinite held; actual ordered-radius native3D AL initial/refresh/output9groups/config plus retained map/handoff/base/loop/finite plain+ASan/ENGINE1then1TU/2files.120/0compatibility retained, public ABI unchanged/OFF; no original CRT/class/2D/base/wet inference.",
       "E0171 original bridge128cases/gameXYZ→EALXZY/query0/flags0/guarded5preferences; actual native3D Fresh/refresh/output EAL/EAX/current listener/effects preparation and reentry fences.10new source groups/config plus retained scalar/map/handoff/base/loop/finite plain+ASan/ENGINE1TU/one file. Native2D dry, base unchanged, public ABI unchanged/OFF; no original real geometry/provider PCM inference.",
-      "E0172 original raw-axis writer/full3D position parameter2304cases/12CW:2043finite bit matches261nonfinite held; actual C projection/private typed24Bworld-provider/nativeAL relative position/convention adapter. Independent world EAL retained.10new position+retained pipelines and22native36loaded physical/config ASan/ENGINE7TUs/four files PASS. Public module ABI unchanged/OFF; no original camera/provider PCM/real geometry inference."
+      "E0172 original raw-axis writer/full3D position parameter2304cases/12CW:2043finite bit matches261nonfinite held; actual C projection/private typed24Bworld-provider/nativeAL relative position/convention adapter. Independent world EAL retained.10new position+retained pipelines and22native36loaded physical/config ASan/ENGINE7TUs/four files PASS. Public module ABI unchanged/OFF; no original camera/provider PCM/real geometry inference.",
+      "E0173 original loaded2D startup/ongoing raw gain/fixed pan.5:9072cases/12CW,8400finite bit matches672nonfinite held; actual native Fresh/refresh/output6groups plus retained pipelines/config ASan/ENGINE1TU/two files.441FE0direct callers are stream, not loaded2D. Unit class/current master/base retained; no original ducking/providerPCM inference; public/private ABI unchanged/OFF."
     ],
     "acceptance": [
       "Own sound branch/server33file proposal separate and unchanged; common transport only separately reviewable paired patch, no SteamDeck/merge/rebase/client clock or renderer work",
@@ -1021,11 +1019,11 @@
       "E0136 closed both CGAME declaration warnings; preserve exact declarations/shared helper; actual paired source/VM/owner/resource components/ASan and changed module ABI builds sufficient",
       "Keep parser/provider HOLD/selectorOFF until whole dependency ready; no repeated channel/loop/kernel/global/P0 audit, then full audio/model/FS/CM bootstrap/profile"
     ],
-    "evidence": "evidence/iteration-0170/README.md",
+    "evidence": "evidence/iteration-0171/README.md",
     "not_external_blocker": true,
-    "review_candidate_src_tree": "20699f644d9f3d2b93466a1d3d7dba2ae362de81",
-    "completed_part": "E0172 original raw-axis3D projection2304cases/2043finite bit matches261nonfinite held/12CW and actual native Fresh/refresh/output typed world/provider consumer accepted bounded;10position+retained pipelines+22native36loaded physical/config plain+ASan/ENGINE7TUs PASS. Original provider/class/CRT/2D/base/real geometry/thread/full error/campaign pending, selectorOFF.",
+    "review_candidate_src_tree": "666bbfb030452369c56dbfcfd5e524e1f3078cf1",
+    "completed_part": "E0173 correct loaded2D source gain/pan fixed.5,9072original cases/8400finite matches672nonfinite held/12CW and actual native Fresh/refresh/output raw gain accepted bounded.6new2D+retained pipelines/config ASan/ENGINE1TU PASS.441FE0mapped to loaded/everybase REJECTED: direct callers stream. Original class/ducking/base/provider/real geometry/thread/full error/campaign pending/OFF.",
     "review_candidate_tools_tree": "f4865a005191a0d2477c57ec8448119d63700977",
-    "next_concrete_step": "C2B4C2E3 qualify original native2D source gain/pan worker and its actual callers, using saved441FE0 helper/loaded-worker witnesses; implement the matching bounded real native2D AL/base parameter consumer only after establishing its channel/argument roles. Reuse closed3D projection/EAL/scalar/map/clock/owner facts, no repeated closed math or infrastructure series. Preserve independent world/provider data and all ownership/prefix/reentry fences; original real geometry/provider PCM/class/CRT/full lifecycle/campaign remain separate, HOLD/selectorOFF."
+    "next_concrete_step": "C2B4C2E4 qualify original ten-class current/target/fade gain producer and actual update/command consumers around8D4464, then replace unit class1 at real native2D/3D consumers with the matching owned ENGINE runtime. Determine actual original time/phase/ducking boundaries first; no guessed defaults from captured class1 or new clock/getter/provider series. Keep strict admission, original GSC, caller lifetime/reentry and all source/map/owner/rate/pause/prefix fences. Native2D/base provider PCM law and real geometry/full lifecycle/campaign remain separate; HOLD/selectorOFF."
   }
 }
