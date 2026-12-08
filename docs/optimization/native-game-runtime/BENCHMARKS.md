@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0225/0223 — functional storage/ownership investigation only.**19groups/20native functions/57source records→2667entries/plain+ASan. Host maps/string allocation differ from native STL internals, so timing is not an original/port performance comparison. [Commands/CPU/wall/memory/unchanged modules](evidence/iteration-0223/validation-summary.json). Production E0223 build reused.
+
 **E0224/0222 — functional native/resource investigation only.**9native functions/14grammar+7file groups/57source records/plain+ASan;106value mismatches and fixed trace digest, no speed experiment. [Bounded commands/CPU/wall/memory and unchanged four-module hashes](evidence/iteration-0222/validation-summary.json). Production E0223 build reused; no software FPS/server-tick inference.
 
 **E0223/0221 — functional reconstruction, no speed experiment.**17VFS/real UI gate,7native count comparisons and6native catalog-attempt reference traces, plain+ASan. ENGINE2freshTUs/60qualified objects/link/3DLLreuse. [Exact hardware/environment/commands, source/module hashes, per-process CPU/wall/memory](evidence/iteration-0221/validation-summary.json). No paired performance trials or full-server timing inference.

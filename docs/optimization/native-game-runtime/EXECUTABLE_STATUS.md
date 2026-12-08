@@ -1,5 +1,7 @@
 # Native executable status
 
+**E0225/0223 — no production binary change.** [evidence/original StringEd storage](evidence/iteration-0223/README.md) Native storage fixture plain+ASan PASS; exact E0223 ENGINE/link/three DLL hashes reused because active/review source is unchanged. No new distribution/executable/Windows/game/retail ABI acceptance.
+
 **E0224/0222 — no production binary change.** [evidence/original StringEd admission](evidence/iteration-0222/README.md) Fixture/native reference compiles plain+ASan PASS; previous E0223 ENGINE2freshTUs+60objects/link/3DLL hashes reused because active/review sources unchanged. No new distribution/executable/Windows/game/retail ABI acceptance.
 
 **E0223/0221 — review ENGINE linked after language-count wiring, no distribution activation.** [evidence/language availability](evidence/iteration-0221/README.md)2freshcommon/files TUs/new private header+60qualified objects/link,3DLLhashreuse/no warnings. [Commands/sourceDependencies/four module hashes](evidence/iteration-0221/validation-summary.json). Original catalog/Windows/menu/game acceptance and executable/PE/retail ABI remain partial; user GAME/ZIP unchanged.

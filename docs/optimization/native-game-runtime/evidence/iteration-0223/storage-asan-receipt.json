@@ -1,0 +1,71 @@
+{
+  "status": "passed",
+  "asan": true,
+  "runner_sha256": "eb936e51d7db211895ea05a2117251bcb466febb8a1c9154a7d9437e4ef8b394",
+  "fixture_sha256": "3133ff15a42db2df739fd78849a33360be7f581aa8c3e6cedaeff3ecfe04d886",
+  "generated_source_sha256": "df1787a0b2933b2394b01d6c0b72655f06f67b58f789814372280be206f510e6",
+  "descriptor_sha256": "ef5df7932b890153995f729e50dac02a18021adb8192163725047db0d326aa32",
+  "production_files_sha256": "001b991bd0d6c4727c95a5e6c5f87596a7cee618798219fdea519f984eadf007",
+  "production_owner_sha256": "d9bd67c3417019eef5fde6f6124d70c5f4db5243c775dc4202ff7a68faaa02fd",
+  "original_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/W3",
+        "/WX",
+        "/O2",
+        "/MT",
+        "/Gy",
+        "/Oy-",
+        "/std:c11",
+        "/DWIN32",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\proposal\\src",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/fsanitize=address",
+        "/Zi",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0223\\storage-v2-asan\\test.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0215\\engine-v2-windows-x86\\obj\\wolf\\q_shared.obj",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0223\\storage-v2-asan\\test.exe",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0223\\storage-v2-asan\\",
+        "/link",
+        "/OPT:REF"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0223\\storage-v2-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 4.0341966999694705,
+      "user_cpu_seconds": 2.421875,
+      "kernel_cpu_seconds": 0.40625,
+      "cpu_seconds": 2.828125,
+      "peak_working_set_bytes": 59256832,
+      "peak_pagefile_bytes": 59260928,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0223\\storage-v2-asan\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0223\\storage-v2-asan\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0223\\storage-v2-asan\\test.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0222\\resources-list.private.txt"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0223\\storage-v2-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.2447353000752628,
+      "user_cpu_seconds": 0.984375,
+      "kernel_cpu_seconds": 0.171875,
+      "cpu_seconds": 1.15625,
+      "peak_working_set_bytes": 57888768,
+      "peak_pagefile_bytes": 332582912,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0223\\storage-v2-asan\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0223\\storage-v2-asan\\run.stderr.log"
+    }
+  ],
+  "result": "PASS STORAGE groups=19 original_files=57 catalog_entries=2667 digest=4d55ff8931cf880c maps=BOUNDED_HOST string_ownership=HOST native_domain_mutations=ACTUAL\n"
+}
