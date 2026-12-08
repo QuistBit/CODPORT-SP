@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "iteration": 192,
+  "experiment": "E0194",
+  "qualification": "BOUNDED INFINITE SINGLE-BUFFER READY SOURCE SERVICE CONNECTED TO REAL CANONICAL BASE2D LOOP OUTPUT",
+  "source_worker": "Plans source bytes using LOW16 phase and commits that clipped planned input prefix before MIXER_merge; actual full fraction/control word and unfinished accumulator are separate merger state. Zero dry resets phase/history and advances the destination by prefix-derived ceil budget, including short buffer clips.",
+  "filter": "Downsample bit31 resumes whole input accumulation, bit30 resumes final fractional input, both flags mark whole-input shortage. Resume skips repeated history weighting/rate increment. Save full fraction and partial sum in existing12byte cursor; do not mask flags or reset at loop wrap.",
+  "ready": "At consumed buffer EOF, infinite ready service wraps only original position, preserves full filter state and repeats actual single-buffer source worker until destination quantum filled. Finite stops at EOF. Exact no-progress proof checks made frames and all three cursor words, not an arbitrary iteration cap.",
+  "wet": "Each piece wet starts at old dry phase and keeps literal dry BYTE offset in mono ring; no scaled-offset invention. Dry alone commits shared phase. Shared original DSP/copy unchanged.",
+  "consumer": "Existing real SNV_BASE canonical nonspatial loop calls S_Cod1NativeOriginalService -> C1PCMNativeService(loop=1). AL loops remain physical; their intake/status/handoff migration is next. E0193 finite AL2D software/mixed output and ownership seals unchanged.",
+  "proof": {
+    "loop_cases_per_mode": 48,
+    "loop_Q11_checks_per_mode": 268800,
+    "loop_full_phase_checks_per_mode": 2688,
+    "loop_PCM_digest": "85bea1e200535d45",
+    "finite_cases_per_mode": 96,
+    "finite_Q11_checks_per_mode": 734208,
+    "finite_full_phase_checks_per_mode": 3072,
+    "finite_PCM_digest": "83f4d740da76be79",
+    "new_connected_loop_groups_per_mode": 6,
+    "plain": true,
+    "host_asan": true
+  },
+  "limits": [
+    "Two-file OFF/HOLD incremental review patch; active E0185 source and user archives unchanged",
+    "Genuine infinite single-buffer loop count0/start0/end-1 qualified through actual original full digital service. Connected production consumer is existing canonical BASE2D loop output. AL2D loops still physical until separate migration; finite AL2D software mixed output retained",
+    "New original loop grid 48 cases/12CW, 32 blocks except 1sample8frame case128 blocks to reach first comb return. 1/5sample clips, mono8/16, integral downsample/fractional/up rates, room0/22, zero dry/live wet/resume; finite96cases rerun with FULL fraction/control word because source worker changed. This is bounded component qualification, not all loop/rate/streaming formats",
+    "Actual native BASE loop/current/PCM/Fresh/clear-mark/retirement and retained finite mixed output use linked production fragments with authored GAME allocation/VM/VFS/clock/DMA leaves. Full game/nonlocal errors/device/save/campaign not accepted",
+    "Host ASan instruments linked C/C++, not prebuilt OpenAL/original DLL/whole game. Physical OpenAL dither remains enabled, retained mixed-addition tolerance512Q8",
+    "Hardware-selected quantum/latency/variable paint partition, stream/double-buffer/190-192-193 and whole sound profile/bootstrap still require integration",
+    "No original commercial code/table/assets/credentials published",
+    "No speed, full tick or Training acceptance"
+  ]
+}

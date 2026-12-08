@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0194/0192:** Source cursor remains12bytes; full original fraction/control word and partial accumulator use existing fields. No shared transport API/layout change. Full4module source/dependency/exports audit165records and loaded CG458815500B/GAME196686source348 old/new/bad-size calls PASS. [evidence/limits](evidence/iteration-0192/README.md) OFF2-file source review patch, no retail ABI/profile integration claim; active E0185 unchanged.
+
 **E0193/0191:** No transport ABI/layout change. New SNV_SOFTWARE backend, output physical-incarnation lease and shared PCM/source helper remain ENGINE-private in one review file. Actual loaded CG458815500B/GAME196686source348 old/new size/cross-call rejection and exports PASS;4module final modules-owned snapshot/165deps audited. [evidence/limits](evidence/iteration-0191/README.md) No retail ABI or whole profile integration claim; active E0185 unchanged.
 
 **E0183/0181:** Separate OFF review patch expands typed selected-shock command476→500B/v2, operations3wet/4wet-clear, CGABI458814→458815. Source348B and GAME196686 unchanged. Header version/size is checked before500B copy;8B old/short packets refuse under ASan. Actual old/new CG DLL twelve-size/crossed-call and unchanged GAME source-size gates PASS, zero syscalls/no init. Private AL wet descriptor24B and resident callback remain inside ENGINE; no retail ABI claim. [Composition/build/limits](evidence/iteration-0181/README.md).
