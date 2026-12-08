@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "status": "PASS_ALL_CONDITIONAL_FLOW_PRESERVED",
+  "functions": [
+    {
+      "function": "hash",
+      "address": "0x45cd00",
+      "bytes": 60,
+      "source_sha256": "8a6f7813a175d923333e7ed3830f4ae0f39edaf3198d263e3b814bf2d5455d21",
+      "conditional_branches": 3,
+      "conditional_flow_sha256": "6643dfb983f43b962dbeacef80db1b3a7fd6848cb2fd7ae1b66ca26e02e007ff",
+      "plain_and_host_ASan_conditional_instructions_unchanged": true
+    },
+    {
+      "function": "table_init",
+      "address": "0x45cd40",
+      "bytes": 120,
+      "source_sha256": "25962e3f07d95bd807c23461743b69a846c6b6e40b12facaeab02b2e48f853c6",
+      "conditional_branches": 1,
+      "conditional_flow_sha256": "6aed0a8b5f23c194893f8bbd09cb3fb587f2d7c00f7b1d6db16e8b92f2b2f597",
+      "plain_and_host_ASan_conditional_instructions_unchanged": true
+    },
+    {
+      "function": "interner",
+      "address": "0x45cfa0",
+      "bytes": 829,
+      "source_sha256": "dd72a29f78789b786a6ccd4b66ce1a9b356c9a0482e83d0bffb8aad2e8599cd2",
+      "conditional_branches": 13,
+      "conditional_flow_sha256": "1946f697aa7cad34a7f1f56f63344d518ac6c6dcfbffab2816121d230cb1e7a6",
+      "plain_and_host_ASan_conditional_instructions_unchanged": true
+    },
+    {
+      "function": "destroy",
+      "address": "0x45d450",
+      "bytes": 215,
+      "source_sha256": "602fd9b466310decc02f075d80793af04f845afbd82359bc169dcd345a2c5a5f",
+      "conditional_branches": 4,
+      "conditional_flow_sha256": "ab2793811d12f4cd0ba678a9f8d9766a94c0d77a21c6afe67cd9427b890c2ace",
+      "plain_and_host_ASan_conditional_instructions_unchanged": true
+    },
+    {
+      "function": "release",
+      "address": "0x45d530",
+      "bytes": 70,
+      "source_sha256": "f38a12a41ec77ca890db7156843c5e3a3959791887553a7988d25bf0b4ab6d04",
+      "conditional_branches": 2,
+      "conditional_flow_sha256": "b0f3d92bfec422aa5e8cc7e317de3b9a74b9be6347f2acf9daa09b51eff1ced3",
+      "plain_and_host_ASan_conditional_instructions_unchanged": true
+    },
+    {
+      "function": "bank_init",
+      "address": "0x4013a0",
+      "bytes": 83,
+      "source_sha256": "1b9f43f40373e408e326460cbe2a049bd7a739f9f5ab790f84cffcd356e6b534",
+      "conditional_branches": 2,
+      "conditional_flow_sha256": "f67428a573d156b0a76ca3ef53e2f189e212dc4fadbefb5914c4700548b20725",
+      "plain_and_host_ASan_conditional_instructions_unchanged": true
+    },
+    {
+      "function": "bank_set",
+      "address": "0x4012c0",
+      "bytes": 223,
+      "source_sha256": "4f47401aad770caa21afa56dfc405bf7125e6052ec98c2ad58cb7725191edd45",
+      "conditional_branches": 12,
+      "conditional_flow_sha256": "0fc20340905f00eb230126ab3b2dd8164c274f4bf2e34110923e4582b613d26e",
+      "plain_and_host_ASan_conditional_instructions_unchanged": true
+    },
+    {
+      "function": "bank_clear",
+      "address": "0x40d7c0",
+      "bytes": 129,
+      "source_sha256": "c7c0b16ebbe6c9a06aa90dc09e89521a4b7e3d851cce8dd2a02101ee5d5ac686",
+      "conditional_branches": 4,
+      "conditional_flow_sha256": "3f1fcda12a93cf61a19c14cc2e14f36ead860bcf8b1830ff8f9d90a99cb17f70",
+      "plain_and_host_ASan_conditional_instructions_unchanged": true
+    }
+  ],
+  "total_conditional_branches": 41,
+  "initial_fixture_fault": "Broad address-range scanning mistook overlapping Jcc bytes at45d000 for a data address. Only exact known absolute operands are now eligible; actual conditional instructions verified unchanged in both accepted executions. No production/source workaround.",
+  "initial_bad_relocation_explicitly_rejected": true,
+  "private_instruction_snapshots_not_distributed": true
+}
