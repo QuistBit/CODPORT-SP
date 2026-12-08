@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "complete_native_functions": 2,
+  "complete_function_bytes": 412,
+  "absolute_operands": 19,
+  "direct_call_sites": 10,
+  "conditional_instructions": 18,
+  "all_nonoperand_bytes_unchanged": true,
+  "internal_calls": "original referenced setter434a00 invokes original clear425840 directly",
+  "tokenization_boundary": "Actual unchanged production Cmd_TokenizeString/Argc/Argv; native tokenizer leaf mirrors up to64actual tokens into captured globals. No complete native tokenizer or >64-token behavior claim.",
+  "allocator_boundary": "Tracked native malloc/free/memset and candidate Z_Malloc/CopyString preserve separate owned allocations; lifetime/content/event counts qualified, not heap/cost/OOM-policy identity",
+  "error_boundary": "ERR_DROP1/text recorded with nonreturning longjmp; no error callback returns, no original guard disabled; full native Com_Error/session cleanup not executed",
+  "host_objects": [
+    {
+      "source": "src/qcommon/cmd.c",
+      "source_sha256": "f5f6053455bd2c1b26df40039014b2890078836ac1c085cfa60b0d65f1d9ee6f",
+      "object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0215\\engine-v2-windows-x86\\obj\\wolf\\cmd.obj",
+      "object_sha256": "676c33bfba79551a17de2c71aa74c3307beca9d2bc607c6b4d667f6f3e0d27ca",
+      "instrumented": false
+    },
+    {
+      "source": "src/game/q_shared.c",
+      "source_sha256": "77629f8e3480509d066197af68b0fe53f7b7ee8a1c278abf8e1f610bb3a2cf2a",
+      "object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0215\\engine-v2-windows-x86\\obj\\wolf\\q_shared.obj",
+      "object_sha256": "ccf0039415671aeebcb74ce95b27f5f9ad5574df01552f41205f460fc16835fa",
+      "instrumented": false
+    }
+  ],
+  "native_instruction_bytes_not_published": true
+}

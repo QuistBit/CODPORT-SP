@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0231/0229 — no public ABI increment.** Referenced setter signatures unchanged; private clear owner introduced. ERR_DROP1 admission now matches native category/text, unlike unsupported language error7. Full native Com_Error/peer cleanup is not accepted by component interception; loaded/common lifecycle still pending. [evidence/referenced metadata owner](evidence/iteration-0229/README.md)
+
 **E0230/0228 — no declaration/syscall/module ABI increment.** Generic FS_idPak behavior gains native mp_bin class; actual shared server caller is mapped and retained. FS_ComparePaks native main-root policy restored. Native module/peer pure integration remains BLOCKED; no server transfer acceptance or automatic integration. [evidence/native pak comparison](evidence/iteration-0228/README.md)
 
 **E0229/0227 — no declaration/syscall/DLL ABI increment; pure semantic boundary explicit.** Private pack reference storage changes int→4bytes with identical x86 layout; clear signatures retained. Referenced pure output now uses native category ordering. Current sv_client parser/module producer integration remains BLOCKED/unaccepted; no automatic client/server change or disabled validation. [evidence/native pack reference owner](evidence/iteration-0227/README.md)

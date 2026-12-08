@@ -1,0 +1,62 @@
+{
+  "status": "REFERENCED_METADATA_OWNER_COMPONENT_PASS_LOADED_PENDING",
+  "scope": "P9M2A5G1 referenced metadata, not complete loaded metadata/restart/client producer reconstruction",
+  "native_setter": "0x434a00",
+  "native_clear": "0x425840",
+  "production": "clear all previous names using OLD published count, zero count before new checksums; tokenize names and require paired counts/missing-name admission with ERR_DROP1; allocate copied names and publish count only after successful copy",
+  "ordering": "checksum slots are written before pair validation, trailing checksum cells retained; previous name owner is retired before rejection, count stays0. This is not an all-or-nothing transaction preserving old names.",
+  "retention": "No new FS_Shutdown hook. Direct FS_Shutdown retains referenced metadata as original shutdown body does; explicit metadata clear retires it. Separate common shutdown caller mapping remains G3.",
+  "counts": {
+    "groups": 20,
+    "allocations_per_backend": 21,
+    "frees_per_backend": 21,
+    "live": 0,
+    "VFS_groups": 32
+  },
+  "cases": "empty/null/whitespace, grow/shrink/clear/repeat, signed limits, quoted names, mismatched/missing names; per-step counts/content/null tails/stale checksum cells/Cmd tokens/alloc/free/error parity",
+  "limits": "production cap4096 preserved/static native branch confirmed; actual <=4-token cases, host mirror64 maximum, no native parser/capacity/OOM-cost identity claim",
+  "consumers": [
+    {
+      "path": "src/qcommon/files.c",
+      "sha256": "8cd6c0589a38ae2d8cf918717e4e26c6f5b7b90a6b09f72e404fe45e5867f7ba"
+    },
+    {
+      "path": "src/client/cl_parse.c",
+      "sha256": "f9ba6c5fc6f2518e9a75a4b4db23e63e440a3abd3f0e79f98e8a8e9d80f66d56"
+    },
+    {
+      "path": "src/qcommon/common.c",
+      "sha256": "4a5f161b2fea22300e98c0b0b5d8bea99b161893c0f2e95acbd282369070a3f4"
+    }
+  ],
+  "remaining_loaded": {
+    "status": "TODO_G2",
+    "entry_to_qualify": "0x434760",
+    "clear": "0x425800",
+    "name_array": "0x14cf820",
+    "scope": "staged count/checksum/name pairs, equal-input reuse/replacement and critical-section8 calls before inferring reorder behavior",
+    "static_spans": [
+      {
+        "address": "0x434760",
+        "bytes": 665,
+        "sha256": "fd5a523899edfdbd678151996556c4f5337af4894788d658ca3a78c0ceab9096"
+      },
+      {
+        "address": "0x425800",
+        "bytes": 62,
+        "sha256": "77e671c6c212da4e33ae6d15794b74d48aa0ab989ac695a3f8bee475a802882b"
+      }
+    ]
+  },
+  "remaining_common": {
+    "status": "TODO_G3_AFTER_G2",
+    "native_calls": [
+      "0x42ea13 ->425800",
+      "0x42ea18 ->425840"
+    ],
+    "scope": "map exact common shutdown owner/call boundary before connecting cleanup; do not attach it to every filesystem shutdown"
+  },
+  "native_resources_private": true,
+  "no_public_ABI_increment": true,
+  "no_game_performance_peer_acceptance": true
+}

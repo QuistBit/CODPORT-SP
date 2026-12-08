@@ -1,5 +1,7 @@
 # Filesystem status
 
+**E0231/0229 — referenced server metadata owner MATCHED at declared boundary.** Old-count name retirement, count/name pairing/ERR_DROP1 and late count publication restored;20native/stateful groups/21alloc+21free per owner/0live/plain+ASan,32actualVFS. FS_Shutdown retention preserved; loaded staged owner/common cleanup remain G2/G3, no broad lifecycle claim. [evidence/referenced metadata owner](evidence/iteration-0229/README.md)
+
 **E0230/0228 — allow-list and comparison MATCHED at declared boundaries.** FS_PakIsPure unchanged/25native cases. FS_idPak now protects base/mp_bin plus0..8 families; FS_ComparePaks uses original main root.45id/100compare cases/4native functions/plain+ASan, control2+40differences→0;28actual VFS/real collision checks. Metadata owner next; native provider execution/peer/server transfer remain outside acceptance. [evidence/native pak comparison](evidence/iteration-0228/README.md)
 
 **E0229/0227 — reference core MATCHED at declared boundaries; module/peer PARTIAL.** Four bytes310..313, actual general read marking/clear, all-nonlocalized referenced checksum/names and2/1/@/general pure formatting restored; native pointer predicate retained.90groups/7full functions+187Bregion/78jumps/plain+ASan;26actual VFS groups. Native full read/module producers/peer validation are not declared matched; allow-list/download next. [Contract/blocker](evidence/iteration-0227/PACK_REFERENCE_CONTRACT.json). [evidence/native pack reference owner](evidence/iteration-0227/README.md)

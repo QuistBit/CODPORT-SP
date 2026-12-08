@@ -1,5 +1,7 @@
 # Configuration status
 
+**E0231/0229 — configuration/parser behavior unchanged.**32actual FS/ZIP/Cvar/config groups pass/plain+ASan including referenced metadata grow/shrink/clear/retention and existing catalog/config controls. No mission-specific CFG or original-resource modifications; native tokenizer capacity remains outside this owner proof. [evidence/referenced metadata owner](evidence/iteration-0229/README.md)
+
 **E0230/0228 — configuration semantics unchanged.**28actual FS/ZIP/Cvar/config groups pass/plain+ASan, including real metadata setter→package request/collision formatting. Recommendation/archive/selection sources unchanged; no mission-specific CFG or original-resource modifications. [evidence/native pak comparison](evidence/iteration-0228/README.md)
 
 **E0229/0227 — original config execution retained under new pack owner.** Actual config/existence reads do not mark general; full FS/ZIP/Cvar/config/home/mod and51-file catalog controls pass in26VFS groups/plain+ASan. No special mission CFG or modified original resources. Recommendation/archive/selection sources unchanged. [evidence/native pack reference owner](evidence/iteration-0227/README.md)

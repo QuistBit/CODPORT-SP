@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 228,
+  "last_completed_development_iteration": 229,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 164,
+    "completed_iterations_since_anchor": 165,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 228
+      "last_checked_iteration": 229
     }
   },
   "last_full_training_attempt": {
@@ -452,56 +452,54 @@
       }
     ],
     "last_research_result": {
-      "id": "E0230-pak-allowlist-comparison",
-      "iteration": 228,
-      "source_parent": "a1dae79ba1c22d9abc0cad3c191ed25f0ea1930e",
+      "id": "E0231-referenced-metadata-owner",
+      "iteration": 229,
+      "source_parent": "bac768a9a1316b798a6bc4996d3d89496df304ed",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "9a4e55528bb236c82d8687ab2ae64e17745deff3",
-      "candidate_src_tree": "a0600ed8880bebaa531fc16464f681ad44844ced",
-      "status": "PACK_ALLOWLIST_COMPARE_COMPONENT_PASS_PEER_PENDING",
+      "candidate_tree": "8d7447ec05192c1983d977ce176d79d3ff8e5a6d",
+      "candidate_src_tree": "bf20c4766bd2d5461264dae6ebf83807027c6641",
+      "status": "REFERENCED_METADATA_COMPONENT_PASS_LOADED_PENDING",
       "active_production_changed": false,
       "proposal_changed": true,
-      "pure_groups": 25,
-      "id_groups": 45,
-      "compare_groups": 100,
-      "control_id_mismatches": 2,
-      "control_compare_mismatches": 40,
-      "VFS_groups": 28,
-      "native_complete_functions": 4,
-      "native_conditional_instructions": 34,
+      "metadata_groups": 20,
+      "allocations_per_owner": 21,
+      "frees_per_owner": 21,
+      "live_names": 0,
+      "VFS_groups": 32,
+      "native_complete_functions": 2,
+      "native_conditional_instructions": 18,
       "host_asan": true,
       "ENGINE_fresh_TUs": 1,
       "ENGINE_reused_TUs": 61,
       "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0228/README.md"
+      "evidence": "evidence/iteration-0229/README.md"
     },
     "last_component_result": {
-      "id": "E0230-pak-allowlist-comparison",
-      "iteration": 228,
-      "source_parent": "a1dae79ba1c22d9abc0cad3c191ed25f0ea1930e",
+      "id": "E0231-referenced-metadata-owner",
+      "iteration": 229,
+      "source_parent": "bac768a9a1316b798a6bc4996d3d89496df304ed",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "9a4e55528bb236c82d8687ab2ae64e17745deff3",
-      "candidate_src_tree": "a0600ed8880bebaa531fc16464f681ad44844ced",
-      "status": "PACK_ALLOWLIST_COMPARE_COMPONENT_PASS_PEER_PENDING",
+      "candidate_tree": "8d7447ec05192c1983d977ce176d79d3ff8e5a6d",
+      "candidate_src_tree": "bf20c4766bd2d5461264dae6ebf83807027c6641",
+      "status": "REFERENCED_METADATA_COMPONENT_PASS_LOADED_PENDING",
       "active_production_changed": false,
       "proposal_changed": true,
-      "pure_groups": 25,
-      "id_groups": 45,
-      "compare_groups": 100,
-      "control_id_mismatches": 2,
-      "control_compare_mismatches": 40,
-      "VFS_groups": 28,
-      "native_complete_functions": 4,
-      "native_conditional_instructions": 34,
+      "metadata_groups": 20,
+      "allocations_per_owner": 21,
+      "frees_per_owner": 21,
+      "live_names": 0,
+      "VFS_groups": 32,
+      "native_complete_functions": 2,
+      "native_conditional_instructions": 18,
       "host_asan": true,
       "ENGINE_fresh_TUs": 1,
       "ENGINE_reused_TUs": 61,
       "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0228/README.md"
+      "evidence": "evidence/iteration-0229/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -547,30 +545,29 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0230-pak-allowlist-comparison",
-      "iteration": 228,
-      "source_parent": "a1dae79ba1c22d9abc0cad3c191ed25f0ea1930e",
+      "id": "E0231-referenced-metadata-owner",
+      "iteration": 229,
+      "source_parent": "bac768a9a1316b798a6bc4996d3d89496df304ed",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "9a4e55528bb236c82d8687ab2ae64e17745deff3",
-      "candidate_src_tree": "a0600ed8880bebaa531fc16464f681ad44844ced",
-      "status": "PACK_ALLOWLIST_COMPARE_COMPONENT_PASS_PEER_PENDING",
+      "candidate_tree": "8d7447ec05192c1983d977ce176d79d3ff8e5a6d",
+      "candidate_src_tree": "bf20c4766bd2d5461264dae6ebf83807027c6641",
+      "status": "REFERENCED_METADATA_COMPONENT_PASS_LOADED_PENDING",
       "active_production_changed": false,
       "proposal_changed": true,
-      "pure_groups": 25,
-      "id_groups": 45,
-      "compare_groups": 100,
-      "control_id_mismatches": 2,
-      "control_compare_mismatches": 40,
-      "VFS_groups": 28,
-      "native_complete_functions": 4,
-      "native_conditional_instructions": 34,
+      "metadata_groups": 20,
+      "allocations_per_owner": 21,
+      "frees_per_owner": 21,
+      "live_names": 0,
+      "VFS_groups": 32,
+      "native_complete_functions": 2,
+      "native_conditional_instructions": 18,
       "host_asan": true,
       "ENGINE_fresh_TUs": 1,
       "ENGINE_reused_TUs": 61,
       "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0228/README.md"
+      "evidence": "evidence/iteration-0229/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -621,9 +618,9 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_P9_task": {
-      "id": "P9M2A5G",
+      "id": "P9M2A5G2",
       "status": "TODO",
-      "next_concrete_step": "P9M2A5G reconstruct the actual server pak-metadata ownership feeding the qualified FS queries in exact iteration0228/proposal. Map complete native counterparts for FS_PureServerSetLoadedPaks/FS_PureServerSetReferencedPaks and their command-tokenization, count/name/checksum pairing, allocation/reset/restart and searchpath reorder consumers. Use captured globals14d7944/14dbaa0/14d7960/14d3940/14dfaa4 and existing native/init evidence; identify exact entries before execution. Establish valid metadata/lifetime and actual consumers before changing ownership. Implement a proven mismatch with connected production components/build; reuse closed allow-list/id/compare/reference/catalog checks unless their inputs change. Native module producers/peer pure contract and server transfer remain separate integration dependencies; preserve guards and avoid automatic client/OFF/server-owner activation or unchanged GUI/audio runs."
+      "next_concrete_step": "P9M2A5G2 reconstruct loaded-pak metadata ownership in exact iteration0229/proposal. Qualify complete native434760 and clear425800, register/stack argument ABI and stack-probe boundary before execution. Map staged checksum/name arrays, count pairing, equal-input reuse/replacement, critical-section8 calls and actual reorder consumers; do not assume the simpler referenced-setter algorithm or sort semantics. Loaded names live at14cf820, counts14d7944/checksums14dbaa0. Implement only a demonstrated connected delta with production components/build. G1 referenced setter434a00/clear425840 and FS_Shutdown retention are closed proofs, reuse unless dependencies change. G3 then map native common cleanup42ea13→425800/42ea18→425840 to current common shutdown, not arbitrary FS_Shutdown. Module/peer/transfer integration remains separate; no automatic activation, invented producers or unchanged GUI/audio retry."
     },
     "pre_existing_CG_declaration_warnings": {
       "evidence": "evidence/iteration-0200/validation-summary.json",
@@ -658,11 +655,11 @@
       "replay_only_with_new_dependency": true
     },
     "user_config_owner_review": {
-      "status": "PACK_ALLOWLIST_COMPARE_COMPONENT_PASS_PEER_PENDING",
-      "candidate_tree": "9a4e55528bb236c82d8687ab2ae64e17745deff3",
-      "candidate_src_tree": "a0600ed8880bebaa531fc16464f681ad44844ced",
+      "status": "REFERENCED_METADATA_COMPONENT_PASS_LOADED_PENDING",
+      "candidate_tree": "8d7447ec05192c1983d977ce176d79d3ff8e5a6d",
+      "candidate_src_tree": "bf20c4766bd2d5461264dae6ebf83807027c6641",
       "not_applied": true,
-      "evidence": "evidence/iteration-0228/README.md",
+      "evidence": "evidence/iteration-0229/README.md",
       "remaining": [
         "BLOCKED native error7/UI export warning delivery, folder-list UI and Asian text/glyph consumers",
         "UI/CG bridge/visible escape gap/full Windows/menu ABI/startup/game",
@@ -717,6 +714,16 @@
       "pure_guard_unchanged": true,
       "blocks_independent_G": false,
       "evidence": "evidence/iteration-0228/PAK_COMPARISON_CONTRACT.json"
+    },
+    "native_server_pak_metadata": {
+      "status": "G1_REFERENCED_COMPONENT_PASS_G2_LOADED_PENDING",
+      "iteration": 229,
+      "native_referenced_entry": "0x434a00",
+      "native_clear_entry": "0x425840",
+      "direct_FS_Shutdown_retains_metadata": true,
+      "loaded_owner": "TODO_G2",
+      "common_cleanup": "TODO_G3_AFTER_G2",
+      "evidence": "evidence/iteration-0229/REFERENCED_METADATA_CONTRACT.json"
     }
   },
   "pending_game_acceptance": [
