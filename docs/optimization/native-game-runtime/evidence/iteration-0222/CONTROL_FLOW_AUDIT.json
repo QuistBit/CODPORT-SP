@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "complete_native_functions": 9,
+  "total_native_bytes": 2492,
+  "absolute_operands": 78,
+  "direct_call_sites": 62,
+  "conditional_instructions": 103,
+  "all_nonoperand_bytes_unchanged": true,
+  "grammar_entry_observer": "file-driver call target points at register-preserving tap, then original complete grammar; only active input pointer observed for unchanged UI value consumer",
+  "boundaries": [
+    "CRT byte/string/token/ctype/format and checked cookie",
+    "host owned28byte C++ string assign/erase/find semantics, static destructor registrations recorded",
+    "actual file read/free through bounded CRT leaf, no production VFS initialization claim",
+    "file context reset/selected-language init authored; real49ff30/49ff80/0030 provider not executed",
+    "REFERENCE/FLAGS/language mutations recorded, real central map/store not executed"
+  ],
+  "native_SEH_exceptions_not_qualified": true,
+  "original_instruction_bytes_not_distributed": true
+}

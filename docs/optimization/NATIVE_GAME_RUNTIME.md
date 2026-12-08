@@ -1,5 +1,7 @@
 # Нативный серверный runtime GAME
 
+**Итерация0222/E0224 — установлен оригинальный StringEd тракт чтения и разбора.**9полных функций/103ветвления,14grammar+7file groups/57исходных .str/plain+ASan. У реального UI helper106расхождений на literal backslash-n: оригинал декодирует LF. [Evidence/границы](native-game-runtime/evidence/iteration-0222/README.md). .ste — необязательный overlay после успешного .str. Центральное владение каталогом/reset/getter ещё не восстановлено; production/review и сборки неизменны, игровые и скоростные результаты не заявлены.
+
 **Итерация0221/E0223 — восстановлен реальный счётчик доступных языков.** Уникальные localized-метаданные питают cl_languagesavailable при init/restart и после CFG; неизменённый UI gate скрывает выбор при1и показывает при3.17VFS+7сравнений счётчика+6нативных reference traces/plain+ASan; ENGINE2новыхTU+60объектов/link. [Evidence/patches/limits](native-game-runtime/evidence/iteration-0221/README.md). Полная StringEd загрузка/fallback ещё не реализована, кандидат не активирован; ускорение и прохождение не заявлены.
 
 **Итерация0220/E0222 — восстановлены владельцы языковых каталогов.** Конструктор game_language проверяет содержимое и дубликаты, защищает write game; штатный каталог сопровождается14языками.17VFS/11нативных сравнений/plain+ASan; ENGINE1новыйTU+61объект/link. [Evidence/patches/limits](native-game-runtime/evidence/iteration-0220/README.md). Пустые/CVS-only каталоги исключаются, ресурсы PK3 не наследуют язык каталога. Bootstrap/экспорт/Windows и игра ещё не приняты; кандидат не активирован.
