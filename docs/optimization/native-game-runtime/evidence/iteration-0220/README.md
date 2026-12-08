@@ -1,0 +1,38 @@
+# E0222 / iteration0220 — native localized directory owners
+
+Parent `00ca4f60e8d7ef41032520883e5aa02c7a3ab425`. Active src `79991b77caad96c7e8fee48d73e122eca62f3bef` / tools `1c3ae2d052ae519de08b765f8184485b6f5f9d46` unchanged. New configuration review full `360da6cefb46cb608def647b50fbed952e976c36` / src `fde0c936e521907fa28efffebdaadeebef1ba7f8`,11files, unactivated. Increment changes only files.c and cod1_fs_localized_owner.inc; [increment/complete patches](proposal-inputs.json) replay to the exact source tree. No client/server-owner/OFF-sound merge.
+
+Restored native game_language directory construction and the normal-plus14language mount wrapper. Localized admission checks useful contents, refuses empty/CVS-only directories, preserves duplicate metadata checks and never changes the write game. The existing PK3 loader body remains unchanged and classifies packages independently of their parent directory.
+
+## Production reconstruction
+
+The directory owner forms localized names in a64byte game buffer; an invalid language index uses English spelling while retaining raw language metadata, matching the original private constructor. It first compares base/formatted game case-insensitively against existing directory nodes. Duplicate admission returns before predicate, allocation, write-game change or package loading; localized flag/language conflicts produce warnings. Nonlocalized paths alone update fs_gamedir, even when their directory is absent. Accepted nodes initialize the20byte searchpath and512byte directory, publish with the qualified native insertion rule, then load packages.
+
+The native directory predicate44f7b0 is more specific than existence: a regular file or a child directory other than dot/dotdot/CVS counts as useful contents. An empty directory or one containing only a CVS subdirectory is refused; a regular file named CVS is admitted. The port performs one real OS enumeration and closes its handle on every exit. The captured original provider has no explicit close call; original CRT handle ownership remains unqualified, so cleanup is an explicit ownership guard rather than claimed retail handle-lifetime identity. The Windows implementation is executed; the POSIX branch is supplied but not compiled on this VPS.
+
+FS_AddGameDirectory now performs the nonlocalized call followed by languages13 down through0. Existing base/home/mod call order is retained. The former combined loader is split into directory ownership and FS_LoadPakDirectory. The whole PK3 loading body and earlier helper prefix are text-identical to E0221: closed token/sort/eligibility comparisons are reused. Package locale still comes from the filename rather than blindly inheriting directory metadata. No public DLL/header/syscall ABI changes.
+
+## Native and actual VFS evidence
+
+Three complete original functions execute: constructor424e10 (715bytes), wrapper4250e0 (40bytes) and comparison4406f0.11sequence/wrapper groups compare exact changed production constructor bodies under declared path/format/allocation/content/pak-list leaves. Cases include normal/localized admission, duplicate and conflicting metadata, empty/CVS-only refusal, raw invalid-language metadata, case-insensitive duplicate and nonlocalized truncation. Full-wrapper path order and five admitted package-list calls match. Actual node fields, write-game, allocation deltas, warning counts and downstream path/game traces match.
+
+All33conditional instructions and nonoperand bytes remain unchanged;20absolute operands/27direct calls bind declared helpers, CRT, diagnostic/cookie and fail-fast unsupported OOM/dialog exits.14language string pointers are relocated in the private image; availability fields are preserved. [Bindings](NATIVE_BINDINGS.json), [audit](CONTROL_FLOW_AUDIT.json), [plain](constructor-plain-receipt.json), [ASan](constructor-asan-receipt.json). Native directory enumeration itself is not executed against the modern CRT ABI: its semantics are statically bound and checked with real Windows directory fixtures. Downstream package loading is a recording leaf for native/C constructor comparison, not a simplified replacement in production.
+
+17actual VFS groups/plain+ASan execute complete production files.c and real ZIP/disk/Cvar/command owners. Original3resource hashes still match. Localized loose English files are selected, empty/German and CVS-only/Polish nodes are absent, child-containing/Italian nodes exist, and a plain PK3 inside a French directory remains independently unlocalized. Prior config-empty/native/legacy, home/main/mod write/reload and foreign-locale PK3/exists/list/ignore behavior pass. A real Windows enumeration loop repeated64times has process handle delta0. The native wrapper and actual VFS are separate bounded acceptance boundaries, not complete Com_Init/startup/game acceptance. [VFS plain](vfs-plain-receipt.json), [ASan](vfs-asan-receipt.json), [contract](DIRECTORY_OWNER_CONTRACT.json).
+
+ASan covers full changed files.c/private owner/OS-list/log host and qualified Cvar/md4/unzip TUs; unchanged Cmd/q_shared objects and original instructions are not instrumented. All owned children bounded/reaped; no compiler warnings. ENGINE rebuilt one files.c TU/new include and linked61qualified objects; three DLLs reused. [Build/dependencies/source/object/binary hashes/commands/process CPU/wall/memory](validation-summary.json). The branch/control-flow report was corrected from an inherited count to the actual33before publication; tests and production code were unchanged.
+
+Game not launched: component checks are sufficient for this mechanism. No performance claim, resource edits/publication, activation or new distribution. User E0185 GAME/ZIP and frozen sound/server owner remain unchanged. Detailed warning text, oversized formatted localized names, original enumeration/formatter internals and native OOM/dialog behavior are outside this bounded comparison.
+
+## Remaining acceptance
+
+P9M2A5E2 is component-complete. Actual original language availability/fallback/restart bootstrap before default.cfg admission, localized reference/export/pure/checksum policy and full Windows early language/dialogs/graphics/startup/game acceptance remain pending. New full-startup archive counts are not inferred from prior host contexts.
+
+Reproduce in configured x86 MSVC developer environment using the exact candidate and qualified objects in the manifest:
+
+```text
+python docs/optimization/native-game-runtime/evidence/iteration-0220/run_vfs.py --root . --steam <local-original-install> --resources <private-E0219-inputs> --build-dir <fresh-output>
+python docs/optimization/native-game-runtime/evidence/iteration-0220/run_constructor.py --root . --image <private-ENGINE-image> --build-dir <fresh-output>
+```
+
+Add --asan. Next: P9M2A5E3 restore the actual language bootstrap/admission owner in exact iteration0220/proposal. Trace saved FS_Init425d40 calls49ec90,49fe50 and49ed40 before default.cfg admission; bind actual resource/catalog/current-language providers and determine availability/fallback/restart/Cvar ownership before a connected correction. Use the existing localized directory/PK3 pipeline and private original resources. Reuse E0221 core62 and E0222 constructor11/VFS17/build pins until dependencies change; do not extend closed helper/hardware/GUI grids. Preserve post-recommendation ARCHIVE clear, first-run checksum semantics, safe config pairing and separate shared review patches. Localized reference/export/pure/checksum policy and full Windows/game acceptance remain distinct later tasks; do not invent localization Cvars or mark full startup accepted.

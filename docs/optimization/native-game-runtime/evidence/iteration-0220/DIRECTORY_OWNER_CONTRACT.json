@@ -1,0 +1,50 @@
+{
+  "status": "CONNECTED_LOCALIZED_DIRECTORY_COMPONENT_PASS_BOOTSTRAP_PENDING",
+  "scope": "P9M2A5E2 native localized directory owner and14language wrapper, not full startup",
+  "production_changes": [
+    "src/qcommon/cod1_fs_localized_owner.inc",
+    "src/qcommon/files.c"
+  ],
+  "native_constructor": {
+    "address": "0x424e10",
+    "bytes": 715,
+    "localized_name": "game_language in64byte game buffer; invalid index uses English spelling but keeps raw language metadata",
+    "duplicate": "compare base and formatted game case-insensitively; refuse duplicate before write-game/predicate/allocations, warn on localized mismatch and stored-localized language mismatch",
+    "admission": "localized requires useful directory contents; nonlocalized may be absent and alone changes write game",
+    "publication": "allocate20Bnode/512Bdirectory, initialize metadata, insert then invoke independent PK3 loader"
+  },
+  "wrapper": "nonlocalized0 followed by language13 down through0; existing base/home/mod call order retained",
+  "content_predicate": {
+    "native_static_address": "44f7b0..44f893",
+    "original_sha256": "997098787cecce4909c3d58815dc7385ef9044074a96003d31211ef5704569a8",
+    "rule": "regular file or child directory other than dot/dotdot/CVS; empty or CVS-only directories refused, regular file named CVS accepted",
+    "native_provider_execution": "not executed: modern CRT enumeration ABI and original handle ownership unqualified",
+    "port": "one real enumeration, explicit findclose/closedir on all paths; actual Windows64repetitions have handle delta0; non-Windows branch not built"
+  },
+  "C_vs_native": {
+    "constructor_sequence_and_wrapper_groups": 11,
+    "complete_native_functions": 3,
+    "conditional_preserved": 33,
+    "absolute_operands": 20,
+    "direct_calls": 27,
+    "language_table_data_pointer_relocations": 14,
+    "pak_leaf": "recorded path/game invocations, normal wrapper5admitted paths in fixture; native extra forwarded values are not interpreted as PK3 inheritance"
+  },
+  "actual_VFS": {
+    "groups": 17,
+    "original_resources": 3,
+    "localized_loose_directory_selected": true,
+    "empty_and_CVS_only_refused": true,
+    "child_directory_admitted": true,
+    "PK3_not_inheriting_parent_locale": true,
+    "home_main_mod_and_empty_legacy_preserved": true
+  },
+  "E0221_PK3_body_and_helper_prefix_unchanged": true,
+  "remaining": [
+    "original language availability/fallback/restart bootstrap and config/default admission",
+    "localized reference/export/pure/checksum policy and detailed diagnostic text",
+    "full Windows early language/dialogs/graphics/startup/game acceptance"
+  ],
+  "no_public_ABI_change": true,
+  "no_game_or_speed_claim": true
+}

@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 219,
+  "last_completed_development_iteration": 220,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 155,
+    "completed_iterations_since_anchor": 156,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 219
+      "last_checked_iteration": 220
     }
   },
   "last_full_training_attempt": {
@@ -452,46 +452,46 @@
       }
     ],
     "last_research_result": {
-      "id": "E0221-localized-PK3-owner",
-      "iteration": 219,
-      "source_parent": "377df9a97146176dd6d0cf2a56cbcf83100b90af",
+      "id": "E0222-localized-directory-owner",
+      "iteration": 220,
+      "source_parent": "00ca4f60e8d7ef41032520883e5aa02c7a3ab425",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "fc86e0b8838132322fc13e863c1ddfc3e612c062",
-      "candidate_src_tree": "090d6b5fc46399eb9d74b76d634594e9337e5ddf",
-      "status": "CONNECTED_LOCALIZED_PK3_OWNER_COMPONENT_PASS_DIRECTORIES_PENDING",
+      "candidate_tree": "360da6cefb46cb608def647b50fbed952e976c36",
+      "candidate_src_tree": "fde0c936e521907fa28efffebdaadeebef1ba7f8",
+      "status": "CONNECTED_LOCALIZED_DIRECTORY_COMPONENT_PASS_BOOTSTRAP_PENDING",
       "active_production_changed": false,
       "proposal_changed": true,
-      "vfs_groups": 15,
-      "native_comparisons": 62,
-      "native_conditional_instructions": 47,
+      "vfs_groups": 17,
+      "native_constructor_groups": 11,
+      "native_conditional_instructions": 33,
       "host_asan": true,
       "ENGINE_fresh_TUs": 1,
       "ENGINE_reused_TUs": 61,
       "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0219/README.md"
+      "evidence": "evidence/iteration-0220/README.md"
     },
     "last_component_result": {
-      "id": "E0221-localized-PK3-owner",
-      "iteration": 219,
-      "source_parent": "377df9a97146176dd6d0cf2a56cbcf83100b90af",
+      "id": "E0222-localized-directory-owner",
+      "iteration": 220,
+      "source_parent": "00ca4f60e8d7ef41032520883e5aa02c7a3ab425",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "fc86e0b8838132322fc13e863c1ddfc3e612c062",
-      "candidate_src_tree": "090d6b5fc46399eb9d74b76d634594e9337e5ddf",
-      "status": "CONNECTED_LOCALIZED_PK3_OWNER_COMPONENT_PASS_DIRECTORIES_PENDING",
+      "candidate_tree": "360da6cefb46cb608def647b50fbed952e976c36",
+      "candidate_src_tree": "fde0c936e521907fa28efffebdaadeebef1ba7f8",
+      "status": "CONNECTED_LOCALIZED_DIRECTORY_COMPONENT_PASS_BOOTSTRAP_PENDING",
       "active_production_changed": false,
       "proposal_changed": true,
-      "vfs_groups": 15,
-      "native_comparisons": 62,
-      "native_conditional_instructions": 47,
+      "vfs_groups": 17,
+      "native_constructor_groups": 11,
+      "native_conditional_instructions": 33,
       "host_asan": true,
       "ENGINE_fresh_TUs": 1,
       "ENGINE_reused_TUs": 61,
       "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0219/README.md"
+      "evidence": "evidence/iteration-0220/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -537,25 +537,25 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0221-localized-PK3-owner",
-      "iteration": 219,
-      "source_parent": "377df9a97146176dd6d0cf2a56cbcf83100b90af",
+      "id": "E0222-localized-directory-owner",
+      "iteration": 220,
+      "source_parent": "00ca4f60e8d7ef41032520883e5aa02c7a3ab425",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "fc86e0b8838132322fc13e863c1ddfc3e612c062",
-      "candidate_src_tree": "090d6b5fc46399eb9d74b76d634594e9337e5ddf",
-      "status": "CONNECTED_LOCALIZED_PK3_OWNER_COMPONENT_PASS_DIRECTORIES_PENDING",
+      "candidate_tree": "360da6cefb46cb608def647b50fbed952e976c36",
+      "candidate_src_tree": "fde0c936e521907fa28efffebdaadeebef1ba7f8",
+      "status": "CONNECTED_LOCALIZED_DIRECTORY_COMPONENT_PASS_BOOTSTRAP_PENDING",
       "active_production_changed": false,
       "proposal_changed": true,
-      "vfs_groups": 15,
-      "native_comparisons": 62,
-      "native_conditional_instructions": 47,
+      "vfs_groups": 17,
+      "native_constructor_groups": 11,
+      "native_conditional_instructions": 33,
       "host_asan": true,
       "ENGINE_fresh_TUs": 1,
       "ENGINE_reused_TUs": 61,
       "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0219/README.md"
+      "evidence": "evidence/iteration-0220/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -606,9 +606,9 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_P9_task": {
-      "id": "P9M2A5E2",
+      "id": "P9M2A5E3",
       "status": "TODO",
-      "next_concrete_step": "P9M2A5E2 implement native game_language directory constructors in exact iteration0219/proposal. Use saved424e10..4250db,4250e0 wrapper and early425950 callers: existence/duplicate/localized-language checks, write game changed only by nonlocalized owner, base/home/mod order and all14language mounts. Keep PK3 classification independent according to original4248f0, do not guess parent-flag inheritance. Reuse E0221 PK3/helper/build references; compare the changed constructor with native under bounded path/allocation/list leaves, run the real VFS regression for new directories and compile affected ENGINE TU/link/ASan. Preserve private shared review patches; language availability/fallback/restart, reference/export/pure/checksum policy and full Windows/game acceptance remain later finite parts, not a reason to repeat closed GUI/hardware grids."
+      "next_concrete_step": "P9M2A5E3 restore the actual language bootstrap/admission owner in exact iteration0220/proposal. Trace saved FS_Init425d40 calls49ec90,49fe50 and49ed40 before default.cfg admission; bind actual resource/catalog/current-language providers and determine availability/fallback/restart/Cvar ownership before a connected correction. Use the existing localized directory/PK3 pipeline and private original resources. Reuse E0221 core62 and E0222 constructor11/VFS17/build pins until dependencies change; do not extend closed helper/hardware/GUI grids. Preserve post-recommendation ARCHIVE clear, first-run checksum semantics, safe config pairing and separate shared review patches. Localized reference/export/pure/checksum policy and full Windows/game acceptance remain distinct later tasks; do not invent localization Cvars or mark full startup accepted."
     },
     "pre_existing_CG_declaration_warnings": {
       "evidence": "evidence/iteration-0200/validation-summary.json",
@@ -643,14 +643,14 @@
       "replay_only_with_new_dependency": true
     },
     "user_config_owner_review": {
-      "status": "CONNECTED_LOCALIZED_PK3_OWNER_COMPONENT_PASS_DIRECTORIES_PENDING",
-      "candidate_tree": "fc86e0b8838132322fc13e863c1ddfc3e612c062",
-      "candidate_src_tree": "090d6b5fc46399eb9d74b76d634594e9337e5ddf",
+      "status": "CONNECTED_LOCALIZED_DIRECTORY_COMPONENT_PASS_BOOTSTRAP_PENDING",
+      "candidate_tree": "360da6cefb46cb608def647b50fbed952e976c36",
+      "candidate_src_tree": "fde0c936e521907fa28efffebdaadeebef1ba7f8",
       "not_applied": true,
-      "evidence": "evidence/iteration-0219/README.md",
+      "evidence": "evidence/iteration-0220/README.md",
       "remaining": [
-        "native localized game_language directory constructors",
-        "full language availability/fallback/restart and reference/export policy",
+        "actual language availability/fallback/restart bootstrap before default admission",
+        "localized reference/export/pure/checksum policy",
         "full Windows early language/dialogs/graphics/startup/game"
       ]
     },
@@ -670,13 +670,13 @@
       "evidence": "evidence/iteration-0216/README.md"
     },
     "native_localized_filesystem_gap": {
-      "status": "PK3_COMPONENT_FIXED_DIRECTORIES_BOOTSTRAP_PENDING",
-      "iteration": 219,
-      "evidence": "evidence/iteration-0219/README.md",
+      "status": "DIRECTORY_COMPONENT_FIXED_BOOTSTRAP_PENDING",
+      "iteration": 220,
+      "evidence": "evidence/iteration-0220/README.md",
       "native_node_bytes": 20,
       "port_review_node_bytes": 20,
       "ignore_variable": "fs_ignoreLozalized",
-      "next_task": "P9M2A5E2"
+      "next_task": "P9M2A5E3"
     }
   },
   "pending_game_acceptance": [
@@ -1146,7 +1146,7 @@
     "review_candidate_src_tree": "7e9f97f1bfc9e7ba647b4f48b64d537ea4aec06f",
     "completed_part": "E0200 coupled original requested-bit contract9ENGINE/8direct controls and1280copy cases/config ASan. ENGINE raw1/2both requestWFX16, literal8different; guessed Cvar8quantizer rejected, no production/inert setting. E0199 mono composition unchanged, whole profile/native key metadata/device/UI/game pending.",
     "review_candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
-    "next_concrete_step": "Keep frozen OFF sound unchanged; continue independent P9M2A5E2 implement native game_language directory constructors in exact iteration0219/proposal. Use saved424e10..4250db,4250e0 wrapper and early425950 callers: existence/duplicate/localized-language checks, write game changed only by nonlocalized owner, base/home/mod order and all14language mounts. Keep PK3 classification independent according to original4248f0, do not guess parent-flag inheritance. Reuse E0221 PK3/helper/build references; compare the changed constructor with native under bounded path/allocation/list leaves, run the real VFS regression for new directories and compile affected ENGINE TU/link/ASan. Preserve private shared review patches; language availability/fallback/restart, reference/export/pure/checksum policy and full Windows/game acceptance remain later finite parts, not a reason to repeat closed GUI/hardware grids.",
+    "next_concrete_step": "Keep frozen OFF sound unchanged; continue independent P9M2A5E3 restore the actual language bootstrap/admission owner in exact iteration0220/proposal. Trace saved FS_Init425d40 calls49ec90,49fe50 and49ed40 before default.cfg admission; bind actual resource/catalog/current-language providers and determine availability/fallback/restart/Cvar ownership before a connected correction. Use the existing localized directory/PK3 pipeline and private original resources. Reuse E0221 core62 and E0222 constructor11/VFS17/build pins until dependencies change; do not extend closed helper/hardware/GUI grids. Preserve post-recommendation ARCHIVE clear, first-run checksum semantics, safe config pairing and separate shared review patches. Localized reference/export/pure/checksum policy and full Windows/game acceptance remain distinct later tasks; do not invent localization Cvars or mark full startup accepted.",
     "driver_quantum_live_blocker": {
       "task": "C4A2",
       "status": "BLOCKED",

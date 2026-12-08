@@ -1,5 +1,7 @@
 # Native executable status
 
+**E0222/0220 — configuration review ENGINE rebuilt, no distribution activation.** [evidence/native localized directories](evidence/iteration-0220/README.md)1freshfiles TU/new include +61qualified objects/link,3DLLreuse, no warnings. [Four module hashes/toolchain/sourceDependencies](evidence/iteration-0220/validation-summary.json). Active source/user GAME/ZIP unchanged; full executable/PE/retail ABI/Windows/game acceptance remains partial.
+
 **E0221/0219 — configuration review ENGINE rebuilt, not a distribution change.** [evidence/localized PK3 ownership](evidence/iteration-0219/README.md) One files.c TU/new private include +61qualified objects/link,3DLLreuse, no warnings. [Four module hashes/toolchain/dependencies](evidence/iteration-0219/validation-summary.json). Active source and user GAME/ZIP unchanged; names/PE/retail ABI/full Windows startup remain partial. No new release or original-resource archive.
 
 **E0218/0216 — configuration review ENGINE rebuilt with one Cvar TU.** 61qualified objects and3DLLs reused; component Cvar/archive11groups plain+ASan PASS. Original clear order retained; full startup/CFG/profile/VFS/OS and native executable naming remain pending. [Evidence](evidence/iteration-0216/README.md).

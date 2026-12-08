@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0222/0220 — functional directory reconstruction only.**17actual VFS and11native constructor/wrapper groups/configuration, plain+ASan; no repeated speed trial. Windows enumeration64queries/handle delta0 is a resource-lifetime check, not a timing benchmark. ENGINE1freshfiles/61objects/link/3DLLreuse. [Commands/source/binary/object/resource hashes/process CPU/wall/memory](evidence/iteration-0220/validation-summary.json).
+
 **E0221/0219 — functional reconstruction, no speed claim.**15actual VFS groups and62native comparisons/configuration, plain+ASan; prior foreign-locale control differs as expected, candidate filters/selects correctly. ENGINE1freshfiles/61objects/link/3DLLreuse. [Commands/source/binary/object/resource hashes/process CPU/wall/memory](evidence/iteration-0219/validation-summary.json). No full-server or hardware performance inference.
 
 **E0220/0218 — functional FS/reference evidence only.** Actual files.c14groups and native insertion/eligibility18groups, each plain+ASan; expected native-localization mismatch is recorded. [Commands/source/binary/resource hashes/process CPU/wall/memory](evidence/iteration-0218/validation-summary.json). No repeated timing/engine performance claim; four module hashes reused.

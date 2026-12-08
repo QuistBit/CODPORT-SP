@@ -1,0 +1,119 @@
+diff --git a/src/qcommon/cod1_fs_localized_owner.inc b/src/qcommon/cod1_fs_localized_owner.inc
+index 0c4a424aa8c0dd3e29b9df3fd35788b12f099662..11f1663bc62b6ba70bf1a99131593b6c07eeef17 100644
+--- a/src/qcommon/cod1_fs_localized_owner.inc
++++ b/src/qcommon/cod1_fs_localized_owner.inc
+@@ -42,3 +42,33 @@ static int FS_LocalizedPakSort(const void *a,const void *b) {
+  }
+  return FS_PathCmp(left,right);
+ }
++
++/* Native44f7b0 asks for useful contents, not merely an existing directory.
++ * Close the OS enumeration handle on every exit (explicit ownership guard). */
++#if defined(WIN32)
++#include <io.h>
++#include <stdint.h>
++static qboolean FS_LocalizedDirectoryHasContents(const char *path) {
++ char pattern[MAX_OSPATH];struct _finddata_t entry;intptr_t handle;int found=0;
++ Com_sprintf(pattern,sizeof(pattern),"%s\\*",path);
++ handle=_findfirst(pattern,&entry);if(handle==-1)return qfalse;
++ do {
++  if(!(entry.attrib&_A_SUBDIR)||(Q_stricmp(entry.name,".")&&Q_stricmp(entry.name,"..")&&Q_stricmp(entry.name,"CVS"))){found=1;break;}
++ }while(_findnext(handle,&entry)!=-1);
++ _findclose(handle);return found?qtrue:qfalse;
++}
++#else
++#include <dirent.h>
++#include <sys/stat.h>
++static qboolean FS_LocalizedDirectoryHasContents(const char *path) {
++ DIR *directory=opendir(path);struct dirent *entry;int found=0;
++ if(!directory)return qfalse;
++ while((entry=readdir(directory))!=NULL) {
++  char name[MAX_OSPATH];struct stat info;
++  Com_sprintf(name,sizeof(name),"%s/%s",path,entry->d_name);
++  if(stat(name,&info))continue;
++  if(!S_ISDIR(info.st_mode)||(Q_stricmp(entry->d_name,".")&&Q_stricmp(entry->d_name,"..")&&Q_stricmp(entry->d_name,"CVS"))){found=1;break;}
++ }
++ closedir(directory);return found?qtrue:qfalse;
++}
++#endif
+diff --git a/src/qcommon/files.c b/src/qcommon/files.c
+index 21ab0e3293256c14992301c9f6abda6d6cf42ad9..6c648af790c162f79605a659d0ca5d57327d01a3 100644
+--- a/src/qcommon/files.c
++++ b/src/qcommon/files.c
+@@ -2658,37 +2658,9 @@ then loads the zip headers
+ ================
+ */
+ #define MAX_PAKFILES    1024
+-static void FS_AddGameDirectory( const char *path, const char *dir ) {
+-	searchpath_t    *sp;
+-	int i, language;
+-	qboolean localized;
+-	searchpath_t    *search;
+-	pack_t          *pak;
+-	char            *pakfile;
+-	int numfiles;
+-	char            **pakfiles;
+-	char            *sorted[MAX_PAKFILES];
+-
+-	// this fixes the case where fs_basepath is the same as fs_cdpath
+-	// which happens on full installs
+-	for ( sp = fs_searchpaths ; sp ; sp = sp->next ) {
+-		if ( sp->dir && !Q_stricmp( sp->dir->path, path ) && !Q_stricmp( sp->dir->gamedir, dir ) ) {
+-			return;         // we've already got this one
+-		}
+-	}
+-
+-	Q_strncpyz( fs_gamedir, dir, sizeof( fs_gamedir ) );
+-
+-	//
+-	// add the directory to the search path
+-	//
+-	search = Z_Malloc( sizeof( searchpath_t ) );
+-	search->dir = Z_Malloc( sizeof( *search->dir ) );
+-
+-	Q_strncpyz( search->dir->path, path, sizeof( search->dir->path ) );
+-	Q_strncpyz( search->dir->gamedir, dir, sizeof( search->dir->gamedir ) );
+-	FS_InsertSearchPath(search);
+-
++static void FS_LoadPakDirectory(const char *path,const char *dir) {
++ int i,language,numfiles; qboolean localized;
++ searchpath_t *search;pack_t *pak;char *pakfile,**pakfiles,*sorted[MAX_PAKFILES];
+ 	// find all pak files in this directory
+ 	pakfile = FS_BuildOSPath( path, dir, "" );
+ 	pakfile[ strlen( pakfile ) - 1 ] = 0; // strip the trailing slash
+@@ -2753,6 +2725,35 @@ static void FS_AddGameDirectory( const char *path, const char *dir ) {
+ 	Sys_FreeFileList( pakfiles );
+ }
+ 
++/* Original424e10 directory owner; localized paths never change the write game. */
++static void FS_AddDirectoryOwner(const char *path,const char *dir,qboolean localized,int language) {
++ char game[64],osp[MAX_OSPATH];searchpath_t *sp,*search;
++ if(localized) {
++  unsigned index=(language>=0&&language<14)?(unsigned)language:0;
++  Com_sprintf(game,sizeof(game),"%s_%s",dir,fs_languageNames[index]);
++ } else Q_strncpyz(game,dir,sizeof(game));
++ for(sp=fs_searchpaths;sp;sp=sp->next) {
++  if(!sp->dir||Q_stricmp(sp->dir->path,path)||Q_stricmp(sp->dir->gamedir,game))continue;
++  if(sp->localized!=localized)Com_Printf("WARNING: conflicting localized directory %s/%s\n",path,game);
++  if(sp->localized&&sp->language!=language)Com_Printf("WARNING: conflicting directory language %s/%s\n",path,game);
++  return;
++ }
++ if(localized) {
++  size_t n;Q_strncpyz(osp,FS_BuildOSPath(path,game,""),sizeof(osp));
++  n=strlen(osp);if(n)osp[n-1]=0;
++  if(!FS_LocalizedDirectoryHasContents(osp))return;
++ } else Q_strncpyz(fs_gamedir,game,sizeof(fs_gamedir));
++ search=Z_Malloc(sizeof(*search));search->dir=Z_Malloc(sizeof(*search->dir));
++ Q_strncpyz(search->dir->path,path,sizeof(search->dir->path));
++ Q_strncpyz(search->dir->gamedir,game,sizeof(search->dir->gamedir));
++ search->localized=localized;search->language=language;
++ FS_InsertSearchPath(search);FS_LoadPakDirectory(path,game);
++}
++static void FS_AddGameDirectory(const char *path,const char *dir) {
++ int language;FS_AddDirectoryOwner(path,dir,qfalse,0);
++ for(language=13;language>=0;--language)FS_AddDirectoryOwner(path,dir,qtrue,language);
++}
++
+ /*
+ ================
+ FS_idPak
