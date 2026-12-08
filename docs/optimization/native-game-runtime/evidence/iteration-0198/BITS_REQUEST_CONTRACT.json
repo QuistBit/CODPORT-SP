@@ -1,0 +1,18 @@
+{
+  "ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "MSS_sha256": "7855b8fbae917cb8449f2d4361ab61b5ecec4df0a11130d797cb0aa99b4260ea",
+  "original_bootstrap": "0x4416b0",
+  "ENGINE_open_import_slot": "0x53343c",
+  "MSS_open": "_AIL_open_digital_driver@16 RVA0x13550",
+  "wave_boundary": "_AIL_waveOutOpen@16 RVA0x13810, intercepted before backend/device",
+  "original_bits_Cvar_global": "0x14f47c4",
+  "raw_pointer_references": [
+    "0x4416ee",
+    "0x445d58"
+  ],
+  "engine_request_law": "8->raw1, all other observed values->raw2; coupled current installed MSS maps both raw1/raw2 to WAVEFORMAT16",
+  "MSS_request_law": "literal8->WAVEFORMAT8, other observed1/2/16->WAVEFORMAT16",
+  "copy_law": "8bit formats0/2 equal high signed byte of saturated16bit formats1/3, biased by128; scalar/MMX and mono/stereo agree",
+  "port_native_leaf": "Actual unchanged SNV_AddSoftware, Q11->Q8 then authored terminal16bit clipping; not full physical transfer/backend",
+  "scope": "Pinned ENGINE-image/MSS pair only. No statement about all releases, no real driver opened, no requested8-bit live-device acceptance."
+}

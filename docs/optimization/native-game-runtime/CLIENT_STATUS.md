@@ -1,5 +1,7 @@
 # Client Runtime — состояние восстановления
 
+**E0200/0198:** Actual original ENGINE/MSS requested-bit prefix and final copy qualified; Cvar8/raw1does not request WFX8 from this installed DLL, so guessed8quantization rejected. [evidence/limits](evidence/iteration-0198/README.md) No client/production/interface change, no game/device/whole-profile claim; current mono/sound OFF composition and active E0185 retained. Independent P9console.log restoration next.
+
 **E0199/0197:** Connected canonical native2D mono digital startup/owned driver/source/DSP/actual AL-BASE PCM consumer accepted bounded OFF. Original84mono plus changed stereo/config28/actual owner-tail-refusal-reentry pipeline plain+ASan/final165deps/ABI PASS. [evidence/limits](evidence/iteration-0197/README.md) Only software mono contribution maps into physical stereo; native3D/EAL/legacy/streams/cache retained, missing-driver unowned fallback refused. No clock/camera/prediction/renderer change or whole profile/UI/device/game acceptance.
 
 **E0198/0196:** Original mono software digital source/dry/send/DSP/final-copy qualified in60cases/12CW plain+hostASan, actual consumer/format boundaries traced. Full stereo-left crop fails because send offsets differ; mono DSP retains .25history. [evidence/limits](evidence/iteration-0196/README.md) No production/format Cvar/interface change; accepted E0197 composition and physical stereo output retained. Connected selected-format implementation remains internal IN_PROGRESS; actual GUI/device/full profile/game pending.
