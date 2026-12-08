@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 215,
+  "last_completed_development_iteration": 216,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 151,
+    "completed_iterations_since_anchor": 152,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 215
+      "last_checked_iteration": 216
     }
   },
   "last_full_training_attempt": {
@@ -452,44 +452,48 @@
       }
     ],
     "last_research_result": {
-      "id": "E0217-connected-recommendation",
-      "iteration": 215,
-      "source_parent": "e1f51d3500fe5e4bab6b8089cac9b8b9afd39373",
+      "id": "E0218-Cvar-latch-archive",
+      "iteration": 216,
+      "source_parent": "9b9490b3107c0bdbdd7067c4805ebefc6168dd82",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "34028afad7c0ee9b5bbdaad67ebb8f0526487412",
-      "candidate_src_tree": "b0e87cc59f6694bf592c5e051df88ce787b3f442",
-      "status": "CONNECTED_COMPONENT_REVIEW_PASS_ARCHIVE_CFG_OS_PENDING",
+      "candidate_tree": "60e7f4c3c639950c44f77117b431a9df2986f051",
+      "candidate_src_tree": "4be9419afab3e4380fef15867c8651ed72147cfa",
+      "status": "CVAR_ARCHIVE_COMPONENT_PASS_CONNECTED_STARTUP_PENDING",
       "active_production_changed": false,
       "proposal_changed": true,
-      "common_groups": 70,
-      "Windows_groups": 194,
+      "component_groups": 11,
+      "control_differences": 5,
+      "candidate_differences": 0,
+      "original_CFG_variables": 289,
       "host_asan": true,
-      "ENGINE_fresh_TUs": 3,
-      "ENGINE_reused_TUs": 59,
+      "ENGINE_fresh_TUs": 1,
+      "ENGINE_reused_TUs": 61,
       "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0215/README.md"
+      "evidence": "evidence/iteration-0216/README.md"
     },
     "last_component_result": {
-      "id": "E0217-connected-recommendation",
-      "iteration": 215,
-      "source_parent": "e1f51d3500fe5e4bab6b8089cac9b8b9afd39373",
+      "id": "E0218-Cvar-latch-archive",
+      "iteration": 216,
+      "source_parent": "9b9490b3107c0bdbdd7067c4805ebefc6168dd82",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "34028afad7c0ee9b5bbdaad67ebb8f0526487412",
-      "candidate_src_tree": "b0e87cc59f6694bf592c5e051df88ce787b3f442",
-      "status": "CONNECTED_COMPONENT_REVIEW_PASS_ARCHIVE_CFG_OS_PENDING",
+      "candidate_tree": "60e7f4c3c639950c44f77117b431a9df2986f051",
+      "candidate_src_tree": "4be9419afab3e4380fef15867c8651ed72147cfa",
+      "status": "CVAR_ARCHIVE_COMPONENT_PASS_CONNECTED_STARTUP_PENDING",
       "active_production_changed": false,
       "proposal_changed": true,
-      "common_groups": 70,
-      "Windows_groups": 194,
+      "component_groups": 11,
+      "control_differences": 5,
+      "candidate_differences": 0,
+      "original_CFG_variables": 289,
       "host_asan": true,
-      "ENGINE_fresh_TUs": 3,
-      "ENGINE_reused_TUs": 59,
+      "ENGINE_fresh_TUs": 1,
+      "ENGINE_reused_TUs": 61,
       "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0215/README.md"
+      "evidence": "evidence/iteration-0216/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -535,24 +539,26 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0217-connected-recommendation",
-      "iteration": 215,
-      "source_parent": "e1f51d3500fe5e4bab6b8089cac9b8b9afd39373",
+      "id": "E0218-Cvar-latch-archive",
+      "iteration": 216,
+      "source_parent": "9b9490b3107c0bdbdd7067c4805ebefc6168dd82",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "34028afad7c0ee9b5bbdaad67ebb8f0526487412",
-      "candidate_src_tree": "b0e87cc59f6694bf592c5e051df88ce787b3f442",
-      "status": "CONNECTED_COMPONENT_REVIEW_PASS_ARCHIVE_CFG_OS_PENDING",
+      "candidate_tree": "60e7f4c3c639950c44f77117b431a9df2986f051",
+      "candidate_src_tree": "4be9419afab3e4380fef15867c8651ed72147cfa",
+      "status": "CVAR_ARCHIVE_COMPONENT_PASS_CONNECTED_STARTUP_PENDING",
       "active_production_changed": false,
       "proposal_changed": true,
-      "common_groups": 70,
-      "Windows_groups": 194,
+      "component_groups": 11,
+      "control_differences": 5,
+      "candidate_differences": 0,
+      "original_CFG_variables": 289,
       "host_asan": true,
-      "ENGINE_fresh_TUs": 3,
-      "ENGINE_reused_TUs": 59,
+      "ENGINE_fresh_TUs": 1,
+      "ENGINE_reused_TUs": 61,
       "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0215/README.md"
+      "evidence": "evidence/iteration-0216/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -603,9 +609,9 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_P9_task": {
-      "id": "P9M2A5B",
+      "id": "P9M2A5C",
       "status": "TODO",
-      "next_concrete_step": "P9M2A5B qualify the real Cvar/CFG/archive initialization boundary before activating the connected recommendation proposal. Current common still clears cvar_modifiedFlags after the new early recommendation; trace the original archive-dirty owner/order and verify first-run recommendedSet/hardware/checksum persistence using actual Cvar/command/VFS writers, preserving reset strings, latched ownership and original configure.cfg. Resolve that finite integration risk instead of repeating CSV/hardware grids. Use exact iteration0215/proposal, then update only required common/Cvar ownership with native evidence and sufficient affected compilation. Real Windows marker/hardware/temporary graphics/English dialog localization and full startup remain pending; one targeted bounded startup run is justified only to answer an uncovered current mechanism. Keep server owner/OFF sound/E0185 separate, no activation/merge or old GUI/device retry."
+      "next_concrete_step": "P9M2A5C compose the unchanged connected C1R recommendation consumer with the now-qualified actual Cvar/command/archive objects and original default/user/configure resources. Verify first-run recommendedSet/hardware/checksum persistence and restart/latch ownership across the real initialization boundary; retain original post-recommendation ARCHIVE clear, then actual subsystem registration can mark dirty again. Extend only the uncovered VFS/default/binding boundary, not the closed CSV/hardware/latch grids. Use exact iteration0216/proposal and reuse E0217 common/Windows and E0218 native/core/build pins until dependencies change. Full Windows/early localization/graphics/startup and campaign remain pending; keep all shared review patches separate from server owner/OFF sound/E0185 and do not activate/merge prematurely."
     },
     "pre_existing_CG_declaration_warnings": {
       "evidence": "evidence/iteration-0200/validation-summary.json",
@@ -640,15 +646,14 @@
       "replay_only_with_new_dependency": true
     },
     "user_config_owner_review": {
-      "status": "CONNECTED_RECOMMENDATION_COMPONENT_PASS_ARCHIVE_CFG_OS_PENDING",
-      "candidate_tree": "34028afad7c0ee9b5bbdaad67ebb8f0526487412",
-      "candidate_src_tree": "b0e87cc59f6694bf592c5e051df88ce787b3f442",
+      "status": "CVAR_ARCHIVE_COMPONENT_PASS_CONNECTED_STARTUP_PENDING",
+      "candidate_tree": "60e7f4c3c639950c44f77117b431a9df2986f051",
+      "candidate_src_tree": "4be9419afab3e4380fef15867c8651ed72147cfa",
       "not_applied": true,
-      "evidence": "evidence/iteration-0215/README.md",
+      "evidence": "evidence/iteration-0216/README.md",
       "remaining": [
-        "original archive-dirty owner/order and actual first-run persistence",
-        "actual Cvar reset/latch/original CFG and VFS execution",
-        "full original Windows marker/early localization/graphics/startup"
+        "actual connected default/user/CFG/profile/checksum persistence",
+        "full VFS and Windows localization/graphics/startup"
       ]
     },
     "rejected_recommendation_interpretations": {
@@ -660,6 +665,11 @@
       "status": "REJECTED_BY_ACTUAL_NATIVE_DATAFLOW_AND_ROW_WINDOW",
       "retry_requires": "new original evidence",
       "evidence": "evidence/iteration-0212/README.md"
+    },
+    "rejected_archive_clear_relocation": {
+      "iteration": 216,
+      "status": "REJECTED_ORIGINAL_CLEAR_IS_AFTER_RECOMMENDATION",
+      "evidence": "evidence/iteration-0216/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -1129,7 +1139,7 @@
     "review_candidate_src_tree": "7e9f97f1bfc9e7ba647b4f48b64d537ea4aec06f",
     "completed_part": "E0200 coupled original requested-bit contract9ENGINE/8direct controls and1280copy cases/config ASan. ENGINE raw1/2both requestWFX16, literal8different; guessed Cvar8quantizer rejected, no production/inert setting. E0199 mono composition unchanged, whole profile/native key metadata/device/UI/game pending.",
     "review_candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
-    "next_concrete_step": "Keep frozen OFF sound unchanged; continue independent P9M2A5B qualify the real Cvar/CFG/archive initialization boundary before activating the connected recommendation proposal. Current common still clears cvar_modifiedFlags after the new early recommendation; trace the original archive-dirty owner/order and verify first-run recommendedSet/hardware/checksum persistence using actual Cvar/command/VFS writers, preserving reset strings, latched ownership and original configure.cfg. Resolve that finite integration risk instead of repeating CSV/hardware grids. Use exact iteration0215/proposal, then update only required common/Cvar ownership with native evidence and sufficient affected compilation. Real Windows marker/hardware/temporary graphics/English dialog localization and full startup remain pending; one targeted bounded startup run is justified only to answer an uncovered current mechanism. Keep server owner/OFF sound/E0185 separate, no activation/merge or old GUI/device retry.",
+    "next_concrete_step": "Keep frozen OFF sound unchanged; continue independent P9M2A5C compose the unchanged connected C1R recommendation consumer with the now-qualified actual Cvar/command/archive objects and original default/user/configure resources. Verify first-run recommendedSet/hardware/checksum persistence and restart/latch ownership across the real initialization boundary; retain original post-recommendation ARCHIVE clear, then actual subsystem registration can mark dirty again. Extend only the uncovered VFS/default/binding boundary, not the closed CSV/hardware/latch grids. Use exact iteration0216/proposal and reuse E0217 common/Windows and E0218 native/core/build pins until dependencies change. Full Windows/early localization/graphics/startup and campaign remain pending; keep all shared review patches separate from server owner/OFF sound/E0185 and do not activate/merge prematurely.",
     "driver_quantum_live_blocker": {
       "task": "C4A2",
       "status": "BLOCKED",

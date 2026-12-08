@@ -1,0 +1,36 @@
+{
+  "status": "CANONICAL_ARCHIVED_VALUES_MATCH",
+  "runs": [
+    {
+      "mode": "control",
+      "canonical_values_equal": false,
+      "archived_pairs": 5,
+      "canonical_mapping_sha256": "a38ca1526fe7a492b1d0bed83ae4409facfde180d53985f5f38ecbe35b88b760",
+      "native_file_sha256": "dfffe6640d08af7b84b67673158aa975020bfb37f019f801e73457045c2582fe",
+      "port_file_sha256": "edcf517a63c41eda09aefa42d2b68836ca1ce87c67defaffd0e6cebe60885465",
+      "byte_order_equivalent": false,
+      "settings_text_not_distributed": true
+    },
+    {
+      "mode": "plain",
+      "canonical_values_equal": true,
+      "archived_pairs": 5,
+      "canonical_mapping_sha256": "673741a824dacb5cfbeacf6e2d38a01bb19ccd3884e2145bab0b9cff165b4d88",
+      "native_file_sha256": "dfffe6640d08af7b84b67673158aa975020bfb37f019f801e73457045c2582fe",
+      "port_file_sha256": "3ccce40ee0948f791c2b6b95d99ea1b42fb9a8f1cc16f2d81a18721f14ada8ab",
+      "byte_order_equivalent": false,
+      "settings_text_not_distributed": true
+    },
+    {
+      "mode": "asan",
+      "canonical_values_equal": true,
+      "archived_pairs": 5,
+      "canonical_mapping_sha256": "673741a824dacb5cfbeacf6e2d38a01bb19ccd3884e2145bab0b9cff165b4d88",
+      "native_file_sha256": "dfffe6640d08af7b84b67673158aa975020bfb37f019f801e73457045c2582fe",
+      "port_file_sha256": "3ccce40ee0948f791c2b6b95d99ea1b42fb9a8f1cc16f2d81a18721f14ada8ab",
+      "byte_order_equivalent": false,
+      "settings_text_not_distributed": true
+    }
+  ],
+  "ordering": "native Cvar list sorted, port list insertion order; byte order/format identity is not claimed"
+}

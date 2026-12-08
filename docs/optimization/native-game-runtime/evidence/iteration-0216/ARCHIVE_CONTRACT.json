@@ -1,0 +1,43 @@
+{
+  "status": "CVAR_LATCH_AND_COMPONENT_ARCHIVE_REVIEW_PASS",
+  "clear": {
+    "address": "42ffb5..42ffd5",
+    "source_sha256": "e32d70a25702246040c3423e4bf86f3a54eaf67698fe31c316d9c7c24412ab06",
+    "finding": "Original clears only ARCHIVE after recommendation/post-overrides; old blanket move-clear hypothesis rejected",
+    "production_clear_unchanged": true,
+    "execution": "static instruction witness; component clears same bit before actual registration/gates"
+  },
+  "set": {
+    "equal_current": "if LATCH has pending string, free and NULL it, even nonforced; no generation/dirty change",
+    "cheat": "protection checked before queuing latch",
+    "generation": "latched pending only marks modified; generation increases when committed current value changes",
+    "bounded_comparison": "five old differing cases now zero differences"
+  },
+  "command_bounds": {
+    "reused": "E0197/OFF frozen accepted Cvar_Set_f body",
+    "change": "strlen(argument)+1, preserving separator/NUL bound; no new research or automatic sound integration"
+  },
+  "CFG": {
+    "resource_sha256": "26d1f5e58e49385c4521f1db26fc73da352ead13c65a2dc21acec75f5b633835",
+    "bytes": 7645,
+    "set_commands": 289,
+    "actual_cmd_objects": true,
+    "actual_Cvar_objects": true,
+    "native_and_port_values_matched": 289,
+    "native_command_adapter": "production Cvar_Set_f body with native setter boundary, not original native command interpreter"
+  },
+  "archive": {
+    "real_registration": "renderer/tr_init.c r_picmip/default1/ARCHIVE|LATCH registration leaf after original CFG execution",
+    "promotion": "both actual Cvar_Get implementations promote USER_CREATED and mark archive dirty after initial clear",
+    "gates": "no write without dirty, hold dirty before fullyInitialized, one write when ready, no repeated write",
+    "file_backend": "owned real files below component build directory, not full VFS",
+    "canonical_values_match": true,
+    "byte_order_identity": false
+  },
+  "remaining": [
+    "actual connected recommendation plus original default/user/configure CFG and complete first-run profile/checksum persistence",
+    "full VFS resource priority/real Windows/early localization/full startup",
+    "native Cvar1080 extra flag and global list-order compatibility outside this bounded change"
+  ],
+  "no_game_or_speed_claim": true
+}
