@@ -1,5 +1,7 @@
 # Cvar status
 
+**E0198/0196 — mss_stereo remains MISSING as an actual port consumer.** Original mono contract is now qualified; no inert registration added. [evidence/limits](evidence/iteration-0196/README.md) Original zero→mono/nonzero→stereo/default1/archive+latch33 metadata remains E0196 evidence; this iteration tests actual mono ready service, not a successful hardware/bootstrap run. Connected startup→owned digital format→filtered mono source/literal wet offsets→DSP→PCM must precede acceptance. mss_bits/live8bit remains MISSING/unqualified. Existing mss_khz/provider actual startup/latch/archive and dedicated metadata API unchanged.
+
 **E0197/0195 — actual bounded startup/latch/archive consumers.** Original registration metadata from E0196 now reaches native Cvar state and actual Win32/provider selection.20component groups/config ASan and4modules/165deps PASS. [evidence/limits](evidence/iteration-0195/README.md) Status remains PARTIAL until actual UI/filesystem/full sound integration; registration alone is not acceptance.
 
 | Key | Candidate registration / actual consumer | Status |
