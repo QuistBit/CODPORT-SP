@@ -1,5 +1,7 @@
 # Cvar status
 
+**E0215/0213 — native CSV/session/full recommendation reference BOUNDED.** Executed the complete original recommendation body on the private original CSV, using its actual parser sessions, CSV helper/wrapper and native stack probe. Selected name/value copies remain valid after source free and are applied after configure.cfg; archive bits, profile checksum and optional sound restart match eight authored hardware profiles. Real hardware collection/profile persistence and the CFG executor remain recording boundaries. [evidence/native CSV and whole recommendation ownership](evidence/iteration-0213/README.md)27groups/config ASan/6functions/eight original-resource profiles; all166jump bytes and90operand/52call bindings verified. Real hardware/profile producers still missing from the connected port pipeline; no placeholder registration, source activation, whole VFS/CFG/error-unwind or module ABI acceptance.
+
 E0214 native consumers supplement (no placeholder registrations):
 
 | Original name | Default/flags | Port status | Native consumer |

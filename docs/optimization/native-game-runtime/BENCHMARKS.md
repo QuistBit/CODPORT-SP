@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0215/0213 — native CSV/recommendation correctness only.**27groups/config plain+ASan,8synthetic hardware profiles using original resource,19pairs each.90operand/52call/166jump preservation. CPU/wall/memory and reused module pins in [validation](evidence/iteration-0213/validation-summary.json); recorded hardware/CFG/profile leaves and native test frame do not establish startup or GAME tick performance.
+
 **E0214/0212 — recommendation correctness only.**54groups/config plain+ASan/18native conditional instructions; original CSV checksum239067564. Process CPU/wall/memory and reused module hashes in [validation](evidence/iteration-0212/validation-summary.json). Recording leaves/finite native window do not measure whole startup cost; no source rebuild or speed A/B.
 
 **E0213/0211 — Windows/common owner correctness, no speed A/B.**29groups/config plain+ASan/native16branches,2freshENGINE TUs+60objects/link/3DLL reuse. Process CPU/wall/memory and actual source/dependency/object/binary hashes in [validation](evidence/iteration-0211/validation-summary.json); recorded OS leaves do not measure real startup/profile cost. ZeroC4013; pre-existing C4996 retained.

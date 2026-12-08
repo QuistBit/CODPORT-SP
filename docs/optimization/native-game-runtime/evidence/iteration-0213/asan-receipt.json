@@ -1,0 +1,137 @@
+{
+  "status": "passed",
+  "asan": true,
+  "runner_sha256": "cfcca92353315638b6f3616348b5c945569863aacc36ff02db05b03abd57594b",
+  "fixture_sha256": "29ad69fd1cdcc0d616b6639cf51bc1ae1491a0fad93ba67990f8bbd231863233",
+  "generated_source_sha256": "bb3a13dc2604631c16e14adf2b73c5390860cda875520a8e9173111043050de9",
+  "descriptor_sha256": "58c1964a683d0b20bc35df71fd0f556e83b8b45deb39586d52e81cf454e5798c",
+  "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "original_CSV_sha256": "12ec5e0786ba490c74cc715769a0a9db6fc8cda53c354f1d7747ca00fd64f673",
+  "golden_profiles": [
+    {
+      "cpu": 0,
+      "sysmb": 64,
+      "vidmb": 0,
+      "restart": 0,
+      "pairs": 19,
+      "FNV64": "5e2a70ba5b6eb1dd"
+    },
+    {
+      "cpu": 0,
+      "sysmb": 64,
+      "vidmb": 0,
+      "restart": 1,
+      "pairs": 19,
+      "FNV64": "5e2a70ba5b6eb1dd"
+    },
+    {
+      "cpu": 1000,
+      "sysmb": 256,
+      "vidmb": 64,
+      "restart": 0,
+      "pairs": 19,
+      "FNV64": "012714cf204d8a77"
+    },
+    {
+      "cpu": 1000,
+      "sysmb": 256,
+      "vidmb": 64,
+      "restart": 1,
+      "pairs": 19,
+      "FNV64": "012714cf204d8a77"
+    },
+    {
+      "cpu": 2000,
+      "sysmb": 512,
+      "vidmb": 128,
+      "restart": 0,
+      "pairs": 19,
+      "FNV64": "a8e3078151a9b15b"
+    },
+    {
+      "cpu": 2000,
+      "sysmb": 512,
+      "vidmb": 128,
+      "restart": 1,
+      "pairs": 19,
+      "FNV64": "a8e3078151a9b15b"
+    },
+    {
+      "cpu": 10000,
+      "sysmb": 4096,
+      "vidmb": 256,
+      "restart": 0,
+      "pairs": 19,
+      "FNV64": "939f84d5d494217a"
+    },
+    {
+      "cpu": 10000,
+      "sysmb": 4096,
+      "vidmb": 256,
+      "restart": 1,
+      "pairs": 19,
+      "FNV64": "939f84d5d494217a"
+    }
+  ],
+  "goldens_sha256": "8584600af900e7136c7956f3905868135f54943af454f2941c2c5f61e25b78a1",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/W4",
+        "/WX",
+        "/O2",
+        "/MT",
+        "/Gy",
+        "/Oy-",
+        "/std:c11",
+        "/DWIN32",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/fsanitize=address",
+        "/Zi",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0213\\csv-v2-asan\\test.c",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0213\\csv-v2-asan\\test.exe",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0213\\csv-v2-asan\\",
+        "/link",
+        "/OPT:REF"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0213\\csv-v2-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 2.746616099961102,
+      "user_cpu_seconds": 1.484375,
+      "kernel_cpu_seconds": 0.421875,
+      "cpu_seconds": 1.90625,
+      "peak_working_set_bytes": 41050112,
+      "peak_pagefile_bytes": 34316288,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0213\\csv-v2-asan\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0213\\csv-v2-asan\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0213\\csv-v2-asan\\test.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0212\\configure.csv.private",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0213\\csv-v2-asan\\goldens.private.txt"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0213\\csv-v2-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.20033050002530217,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.125,
+      "cpu_seconds": 0.15625,
+      "peak_working_set_bytes": 47538176,
+      "peak_pagefile_bytes": 319975424,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0213\\csv-v2-asan\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0213\\csv-v2-asan\\run.stderr.log"
+    }
+  ],
+  "scope": "Complete original CSV helper/wrapper CSV branch, parser begin/end and recommendation body with original stack probe. Recording malloc/FS/CRT/Cvar/config executor/profile-save/security-cookie leaves and authored profile globals. Native generic lexer mode forbidden, zone allocator unqualified, malformed unmatched quotes not executed. Native code not ASan instrumented; authored observers are.",
+  "result": "PASS CSV_PIPELINE groups=27 complete_native_recommendation=1 actual_CSV_lexer_sessions=1 copied_values_survive_source_free=1 real_hardware_and_CFG_executor=UNQUALIFIED original_quote_precondition=REQUIRED\n"
+}
