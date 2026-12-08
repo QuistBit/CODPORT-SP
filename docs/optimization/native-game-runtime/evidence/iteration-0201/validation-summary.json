@@ -1,0 +1,318 @@
+{
+  "schema": 1,
+  "iteration": 201,
+  "experiment": "E0203",
+  "parent": "2a92450d4e8d87a3df0e36711f859c92856070a5",
+  "status": "P9M1A_LOADER_ENTRY_BOUNDARY_QUALIFIED",
+  "source_unchanged": "79991b77caad96c7e8fee48d73e122eca62f3bef",
+  "tools_unchanged": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "game_folder_unchanged": "ab9ae8afa23e0828d6963406ff074b359022ed15",
+  "production_changed": false,
+  "contract": "MODULE_LOADER_CONTRACT.json",
+  "contract_sha256": "f2adc3b4a00435adc770e1bf27ca637adec7bdf95b2ba09313c893e05da2f8c2",
+  "results": {
+    "plain": {
+      "status": "passed",
+      "asan": false,
+      "source_sha256": "1ba21a1b40c384dda32a2ae5fe422b8ce24065874dd5cc56055c8d51f282c9af",
+      "runner_sha256": "e89b8e64e7a4d0f6764046373d3ed15e1be577802a04243a1117e8d6b93104f3",
+      "production_inputs": [
+        {
+          "path": "src/win32/win_main.c",
+          "sha256": "c53e46225442ada398712a08586bb03d3966fab2ea15eb702cd46b5fad241a64"
+        }
+      ],
+      "actual_loader_body_sha256": "3021214ad641d4ae0ea2ee15ffea77b4491301bcf4f21f84d12cc54fbca37eff",
+      "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+      "original_module_hashes": {
+        "gamex86.dll": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+        "cgamex86.dll": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+        "uix86.dll": "dd0738043c287a923357afe53bf2084fda8dd121ece20fcd57828bf5d8c68a4e"
+      },
+      "port_UI_sha256": "ee5d6bc4b5ad1478d1b8195c4e1146464a4fd95d842d153bc7777fb3650f852a",
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/WX",
+            "/we4013",
+            "/O2",
+            "/MT",
+            "/Gy",
+            "/Oy-",
+            "/std:c11",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0201\\loader-accepted-plain",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0201\\module_loader_contract.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0201\\loader-accepted-plain\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0201\\loader-accepted-plain\\test.obj",
+            "/link",
+            "/BASE:0x10000000",
+            "/DYNAMICBASE:NO",
+            "/FIXED",
+            "/OPT:REF"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0201\\loader-accepted-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 1.5791988000273705,
+          "user_cpu_seconds": 1.265625,
+          "kernel_cpu_seconds": 0.203125,
+          "cpu_seconds": 1.46875,
+          "peak_working_set_bytes": 29659136,
+          "peak_pagefile_bytes": 24633344,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0201\\loader-accepted-plain\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0201\\loader-accepted-plain\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0201\\loader-accepted-plain\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\gamex86.dll",
+            "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\cgamex86.dll",
+            "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\uix86.dll",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\uix86.dll"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0201\\loader-accepted-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.11958499997854233,
+          "user_cpu_seconds": 0.0,
+          "kernel_cpu_seconds": 0.0625,
+          "cpu_seconds": 0.0625,
+          "peak_working_set_bytes": 29044736,
+          "peak_pagefile_bytes": 34709504,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0201\\loader-accepted-plain\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0201\\loader-accepted-plain\\run.stderr.log"
+        }
+      ],
+      "scope": "Complete original loader function with authored format/path/Cvar/import/cookie leaves, actual port loader body with same leaves; original mapped PE dllEntry setters/UI query without DllMain/import resolution; actual port UI query with normal loader. No GAME/CG/UI_INIT, renderer/input/device/game behavior or full ABI acceptance.",
+      "result": "PASS MODULE_LOADER groups=108 loader_cases=98 original_setters=3 actual_original_UI_API=6 actual_port_UI_API=4 game_initializations=0 actual_original_device_calls=0\n",
+      "original_PE_mapping_executed": true,
+      "original_dispatch_groups": 6
+    },
+    "asan": {
+      "status": "passed",
+      "asan": true,
+      "source_sha256": "1ba21a1b40c384dda32a2ae5fe422b8ce24065874dd5cc56055c8d51f282c9af",
+      "runner_sha256": "e89b8e64e7a4d0f6764046373d3ed15e1be577802a04243a1117e8d6b93104f3",
+      "production_inputs": [
+        {
+          "path": "src/win32/win_main.c",
+          "sha256": "c53e46225442ada398712a08586bb03d3966fab2ea15eb702cd46b5fad241a64"
+        }
+      ],
+      "actual_loader_body_sha256": "3021214ad641d4ae0ea2ee15ffea77b4491301bcf4f21f84d12cc54fbca37eff",
+      "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+      "original_module_hashes": {
+        "gamex86.dll": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+        "cgamex86.dll": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+        "uix86.dll": "dd0738043c287a923357afe53bf2084fda8dd121ece20fcd57828bf5d8c68a4e"
+      },
+      "port_UI_sha256": "ee5d6bc4b5ad1478d1b8195c4e1146464a4fd95d842d153bc7777fb3650f852a",
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/WX",
+            "/we4013",
+            "/O2",
+            "/MT",
+            "/Gy",
+            "/Oy-",
+            "/std:c11",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0201\\loader-accepted-asan",
+            "/fsanitize=address",
+            "/Zi",
+            "/DMODULE_LOADER_ONLY",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0201\\module_loader_contract.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0201\\loader-accepted-asan\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0201\\loader-accepted-asan\\test.obj",
+            "/link",
+            "/BASE:0x10000000",
+            "/DYNAMICBASE:NO",
+            "/FIXED",
+            "/OPT:REF"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0201\\loader-accepted-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 2.229875799966976,
+          "user_cpu_seconds": 1.109375,
+          "kernel_cpu_seconds": 0.234375,
+          "cpu_seconds": 1.34375,
+          "peak_working_set_bytes": 32157696,
+          "peak_pagefile_bytes": 28844032,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0201\\loader-accepted-asan\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0201\\loader-accepted-asan\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0201\\loader-accepted-asan\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\gamex86.dll",
+            "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\cgamex86.dll",
+            "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\uix86.dll",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\uix86.dll"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0201\\loader-accepted-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.181997700012289,
+          "user_cpu_seconds": 0.078125,
+          "kernel_cpu_seconds": 0.03125,
+          "cpu_seconds": 0.109375,
+          "peak_working_set_bytes": 46604288,
+          "peak_pagefile_bytes": 320753664,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0201\\loader-accepted-asan\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0201\\loader-accepted-asan\\run.stderr.log"
+        }
+      ],
+      "scope": "Complete original loader function with authored format/path/Cvar/import/cookie leaves, actual port loader body with same leaves; original mapped PE dllEntry setters/UI query without DllMain/import resolution; actual port UI query with normal loader. No GAME/CG/UI_INIT, renderer/input/device/game behavior or full ABI acceptance.",
+      "result": "PASS MODULE_LOADER groups=98 loader_cases=98 original_setters=0 actual_original_UI_API=-1 actual_port_UI_API=-1 game_initializations=0 actual_original_device_calls=0\n",
+      "original_PE_mapping_executed": false,
+      "original_dispatch_groups": 0
+    }
+  },
+  "ASan_mapping_limit": {
+    "scope": "Original preferred-base PE mapping inside ASan host only",
+    "status": "NOT_QUALIFIED_ASAN_MAPPING",
+    "reason": "Requested original preferred virtual address unavailable; assertion refused, no unknown mapping removed. Mapped original entry/query/dispatch proof runs plain; relocated loader and actual port loader run under hostASan.",
+    "stderr_sha256": "2fc8ef26e8b712e42cb14b8be08e5bf8aebba4388a4d9635ef952f2dbbec3915",
+    "retry_without_new_layout_evidence": false
+  },
+  "modules_reused": {
+    "WolfSP.exe": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\WolfSP.exe",
+      "bytes": 1985536,
+      "sha256": "5abf1b01237783d8e4d81cde2cc980b616881956102ff15eeadef043bf6fcb5d"
+    },
+    "qagamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4055552,
+      "sha256": "61d45ac12860a2eb11e6beb5db84c4e6836a5ac05c98f03c2f5bd05ec346c3ba"
+    },
+    "cgamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\cgamex86.dll",
+      "bytes": 1221632,
+      "sha256": "24e4359f94fedfd0e0f6f6d30cfd7e7f7eacb19693f073777b61202b2a393f4f"
+    },
+    "uix86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\uix86.dll",
+      "bytes": 318976,
+      "sha256": "ee5d6bc4b5ad1478d1b8195c4e1146464a4fd95d842d153bc7777fb3650f852a"
+    }
+  },
+  "build_evidence_reused": "evidence/iteration-0200/validation-summary.json",
+  "build_dependency_counts": {
+    "wolf": 62,
+    "game": 60,
+    "cgame": 33,
+    "ui": 10
+  },
+  "OFF_sound_preserved": {
+    "full": "853bedafaf459d5a570fc38370f85382c1d9df31",
+    "src": "7e9f97f1bfc9e7ba647b4f48b64d537ea4aec06f",
+    "tools": "8c487d4079d41b128ffb7a1831df546422864a8a",
+    "not_merged": true,
+    "already_qualified_evidence": "evidence/iteration-0134/README.md",
+    "same_helper_body": true,
+    "review_check_conflicts": {
+      "shared": {
+        "exit_code": 1,
+        "diagnostic": "error: patch failed: src/qcommon/cod1_actor_generic_tree14.h:88\nerror: src/qcommon/cod1_actor_generic_tree14.h: patch does not apply\nerror: patch failed: src/qcommon/cod1_actor_knob_all14.h:1\nerror: src/qcommon/cod1_actor_knob_all14.h: patch does not apply\nerror: src/qcommon/cod1_actor_sibling_paths49.h: already exists in index\n",
+        "reason": "Frozen OFF composition already has its separately qualified E0136 declaration/helper closure; do not reapply or auto-combine.",
+        "applied": false
+      },
+      "private_cgame": {
+        "exit_code": 1,
+        "diagnostic": "error: patch failed: src/cgame/cg_cod1_turret_actor.inc:13\nerror: src/cgame/cg_cod1_turret_actor.inc: patch does not apply\n",
+        "reason": "Frozen OFF composition already has its separately qualified E0136 declaration/helper closure; do not reapply or auto-combine.",
+        "applied": false
+      }
+    }
+  },
+  "archives_preserved": [
+    {
+      "name": "CODPORT-SP-E0185-34f3d38-GAME-update.zip",
+      "bytes": 1905690,
+      "sha256": "ed4cc14daca8e17171429972cb80d00377b8fe8cd82f90f9bddfbfae920021bd"
+    },
+    {
+      "name": "CODPORT-SP-E0138-905ad91-GAME-update.zip",
+      "bytes": 1905678,
+      "sha256": "b45b5f5433f3f5b2e2c48dc4bb5d6153d64da7f20276bbcba8243aaafaea5c0b"
+    }
+  ],
+  "port_source_pins": [
+    {
+      "path": "src/win32/win_main.c",
+      "sha256": "c53e46225442ada398712a08586bb03d3966fab2ea15eb702cd46b5fad241a64"
+    },
+    {
+      "path": "src/qcommon/vm.c",
+      "sha256": "74309f90f35e329d7b0e64a8c39da4f56bf7bc3642c15c9b962af319d5c43c90"
+    },
+    {
+      "path": "src/server/sv_game.c",
+      "sha256": "ba7b2cfe280ab5a1e801b29435e431ff3472d55fbc77b7eb1fcb6199fdb36c33"
+    },
+    {
+      "path": "src/client/cl_cgame.c",
+      "sha256": "221075d1cbe64182cb9d0e4adaec62b4e62f618ca212f771d51cde8feea2bb16"
+    },
+    {
+      "path": "src/client/cl_ui.c",
+      "sha256": "457df0628d14ee01e1efff4ebea90f71664c0bef43ae019f3054d207bec8630a"
+    },
+    {
+      "path": "src/game/g_main.c",
+      "sha256": "90a143ac8a8eb67c8ae5bc90e7b9a4b43eba6484159e1f269430f7fa6089144b"
+    },
+    {
+      "path": "src/cgame/cg_main.c",
+      "sha256": "2a30edbce76bec3e694dc8d8f36c4eb8dac8e07e1c784a4ae9d286b4ab97921b"
+    },
+    {
+      "path": "src/ui/ui_main.c",
+      "sha256": "5fd72fff23f6c9aeeed725a6534aba0064dedf0ae3b5f3037f3cf16b1746d1b8"
+    },
+    {
+      "path": "src/ui/ui_public.h",
+      "sha256": "5eae2f3c899b090863553a3a9a0fa89add957365306c86604facb9fbdcecba3b"
+    },
+    {
+      "path": "tools/windows-x86.json",
+      "sha256": "cce70aeea6461902d9b1cfc9212a0f95a68071ea6f298015497bcb89142269f4"
+    },
+    {
+      "path": "tools/windows-headers.json",
+      "sha256": "3ed705f951179fd23eb590a11e7795a909a83accce653accd7ef11fb3eb22b95"
+    }
+  ],
+  "actual_game_runs": 0,
+  "performance_claim": false,
+  "binary_compatibility": false,
+  "source_patches_created": false,
+  "limits": [
+    "Original per-subsystem creation/init/shutdown/unload order and each call argument provenance",
+    "Complete original import syscall tables and semantic mapping to active paired port tables",
+    "Windows preferred-base relocation/import/DllMain behavior, game/save/client/renderer acceptance",
+    "Native build/packaging names and supported launcher migrations; current filenames unchanged"
+  ]
+}

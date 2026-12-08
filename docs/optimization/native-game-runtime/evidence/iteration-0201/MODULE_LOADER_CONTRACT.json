@@ -1,0 +1,469 @@
+{
+  "schema": 1,
+  "iteration": 201,
+  "experiment": "E0203",
+  "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "disk_metadata_reused_from": "evidence/iteration-0050/compatibility-pe-metadata.json",
+  "loader": {
+    "address": "0x452190",
+    "bytes": 329,
+    "formatter": "0x4408c0",
+    "format": "%sx86.dll",
+    "paths": [
+      "LoadLibraryA(filename)",
+      "FS_BuildOSPath(fs_basepath,fs_game,filename) ->LoadLibraryA",
+      "if fs_cdpath nonempty: FS_BuildOSPath(fs_cdpath,fs_game,filename) ->LoadLibraryA"
+    ],
+    "imports": {
+      "LoadLibraryA": "0x533180",
+      "GetProcAddress": "0x53317c",
+      "FreeLibrary": "0x533178"
+    },
+    "resolve_order": [
+      "dllEntry",
+      "vmMain"
+    ],
+    "publish_vmMain": "0x45229a before binding",
+    "bind_call": "0x4522aa one cdecl callback-pointer argument; caller cleans4 bytes",
+    "failed_symbol": "0x4522b4 FreeLibrary, returns NULL; no fallback to another path after a found image",
+    "VM_create_caller": "0x44f189; native registry stride0x4c/3slots, one supplied syscall wrapper0x44f040, entry slot+0x48/handle+0x44",
+    "scope": "Actual loader function executed with authored platform/format/path/Cvar/cookie leaves; no original OS load, DllMain, imports, game or device execution"
+  },
+  "original_modules": [
+    {
+      "name": "gamex86.dll",
+      "sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+      "image_base": "0x20000000",
+      "dllEntry": "0x20042730",
+      "vmMain": "0x2001cd70",
+      "binding_slot": "0x200a4834",
+      "binding_contract": "x86 cdecl void dllEntry(int (__cdecl *systemcalls)(int,...)); stores exact supplied pointer, does not call it",
+      "dispatch_table": "0x2001cf4c",
+      "dispatch_targets": [
+        {
+          "command": 0,
+          "target": "0x2001cd88"
+        },
+        {
+          "command": 1,
+          "target": "0x2001cda9"
+        },
+        {
+          "command": 2,
+          "target": "0x2001cdb7"
+        },
+        {
+          "command": 3,
+          "target": "0x2001cde5"
+        },
+        {
+          "command": 4,
+          "target": "0x2001cdd7"
+        },
+        {
+          "command": 5,
+          "target": "0x2001cdf3"
+        },
+        {
+          "command": 6,
+          "target": "0x2001cdc9"
+        },
+        {
+          "command": 7,
+          "target": "0x2001ce01"
+        },
+        {
+          "command": 8,
+          "target": "0x2001ce13"
+        },
+        {
+          "command": 9,
+          "target": "0x2001ce2a"
+        },
+        {
+          "command": 10,
+          "target": "0x2001ce4a"
+        },
+        {
+          "command": 11,
+          "target": "0x2001ce54"
+        },
+        {
+          "command": 12,
+          "target": "0x2001ce6b"
+        },
+        {
+          "command": 13,
+          "target": "0x2001ce75"
+        },
+        {
+          "command": 14,
+          "target": "0x2001ce83"
+        },
+        {
+          "command": 15,
+          "target": "0x2001ce95"
+        },
+        {
+          "command": 16,
+          "target": "0x2001cea7"
+        },
+        {
+          "command": 17,
+          "target": "0x2001ceb9"
+        },
+        {
+          "command": 18,
+          "target": "0x2001ced3"
+        },
+        {
+          "command": 19,
+          "target": "0x2001cee1"
+        },
+        {
+          "command": 20,
+          "target": "0x2001ceec"
+        },
+        {
+          "command": 21,
+          "target": "0x2001cefa"
+        },
+        {
+          "command": 22,
+          "target": "0x2001cf15"
+        },
+        {
+          "command": 23,
+          "target": "0x2001cf20"
+        },
+        {
+          "command": 24,
+          "target": "0x2001cf37"
+        }
+      ],
+      "dispatch_table_sha256": "f5e5c23012676ca8ecf4286cd2d1c11b71cd201ded674a50df511d5b93ff2429"
+    },
+    {
+      "name": "cgamex86.dll",
+      "sha256": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+      "image_base": "0x30000000",
+      "dllEntry": "0x30022540",
+      "vmMain": "0x30018cd0",
+      "binding_slot": "0x300657e8",
+      "binding_contract": "x86 cdecl void dllEntry(int (__cdecl *systemcalls)(int,...)); stores exact supplied pointer, does not call it",
+      "dispatch_table": "0x30018f3c",
+      "dispatch_targets": [
+        {
+          "command": 0,
+          "target": "0x30018d1c"
+        },
+        {
+          "command": 1,
+          "target": "0x30018d2c"
+        },
+        {
+          "command": 2,
+          "target": "0x30018d3c"
+        },
+        {
+          "command": 3,
+          "target": "0x30018cf3"
+        },
+        {
+          "command": 4,
+          "target": "0x30018d4c"
+        },
+        {
+          "command": 5,
+          "target": "0x30018f2e"
+        },
+        {
+          "command": 6,
+          "target": "0x30018d5c"
+        },
+        {
+          "command": 7,
+          "target": "0x30018f2e"
+        },
+        {
+          "command": 8,
+          "target": "0x30018d7f"
+        },
+        {
+          "command": 9,
+          "target": "0x30018d96"
+        },
+        {
+          "command": 10,
+          "target": "0x30018db3"
+        },
+        {
+          "command": 11,
+          "target": "0x30018dc9"
+        },
+        {
+          "command": 12,
+          "target": "0x30018de2"
+        },
+        {
+          "command": 13,
+          "target": "0x30018dfb"
+        },
+        {
+          "command": 14,
+          "target": "0x30018e3d"
+        },
+        {
+          "command": 15,
+          "target": "0x30018e5c"
+        },
+        {
+          "command": 16,
+          "target": "0x30018e6c"
+        },
+        {
+          "command": 17,
+          "target": "0x30018e7c"
+        },
+        {
+          "command": 18,
+          "target": "0x30018e8c"
+        },
+        {
+          "command": 19,
+          "target": "0x30018d89"
+        },
+        {
+          "command": 20,
+          "target": "0x30018d89"
+        },
+        {
+          "command": 21,
+          "target": "0x30018e9c"
+        },
+        {
+          "command": 22,
+          "target": "0x30018eb1"
+        },
+        {
+          "command": 23,
+          "target": "0x30018ec4"
+        },
+        {
+          "command": 24,
+          "target": "0x30018edc"
+        },
+        {
+          "command": 25,
+          "target": "0x30018efa"
+        }
+      ],
+      "dispatch_table_sha256": "cdb7ffe28f54eb6c4f107854100e872b03f0948ed0351267608730f17a94686d"
+    },
+    {
+      "name": "uix86.dll",
+      "sha256": "dd0738043c287a923357afe53bf2084fda8dd121ece20fcd57828bf5d8c68a4e",
+      "image_base": "0x40000000",
+      "dllEntry": "0x40017e80",
+      "vmMain": "0x400079a0",
+      "binding_slot": "0x40034030",
+      "binding_contract": "x86 cdecl void dllEntry(int (__cdecl *systemcalls)(int,...)); stores exact supplied pointer, does not call it",
+      "dispatch_table": "0x40007a50",
+      "dispatch_targets": [
+        {
+          "command": 0,
+          "target": "0x400079b4"
+        },
+        {
+          "command": 1,
+          "target": "0x400079ba"
+        },
+        {
+          "command": 2,
+          "target": "0x40007a1c"
+        },
+        {
+          "command": 3,
+          "target": "0x400079c2"
+        },
+        {
+          "command": 4,
+          "target": "0x400079d6"
+        },
+        {
+          "command": 5,
+          "target": "0x400079e6"
+        },
+        {
+          "command": 6,
+          "target": "0x400079f2"
+        },
+        {
+          "command": 7,
+          "target": "0x400079f7"
+        },
+        {
+          "command": 8,
+          "target": "0x40007a03"
+        },
+        {
+          "command": 9,
+          "target": "0x40007a09"
+        },
+        {
+          "command": 10,
+          "target": "0x40007a0e"
+        },
+        {
+          "command": 11,
+          "target": "0x40007a17"
+        },
+        {
+          "command": 12,
+          "target": "0x40007a1f"
+        },
+        {
+          "command": 13,
+          "target": "0x40007a31"
+        }
+      ],
+      "dispatch_table_sha256": "2bf2b0ba561cf4e16cc358b0b0e0a11e41c6218129f9549ea44ede4902f2de53"
+    }
+  ],
+  "qualified_mismatches": [
+    {
+      "mechanism": "UI API query",
+      "original": "actual original uix86 vmMain(0) returns6",
+      "port": "actual current port uix86 vmMain(UI_GETAPIVERSION=0) returns4; actual CL_InitUI checks UI_API_VERSION4",
+      "acceptance": "Live exact entry queries without UI_INIT; changing constant alone is rejected"
+    },
+    {
+      "mechanism": "GAME module identity",
+      "original": "Engine uses generic %sx86.dll loader; installed original filename gamex86.dll",
+      "port": "SV_InitGameProgs calls VM_Create(\"qagame\"); build target emits qagamex86.dll",
+      "acceptance": "Do not confuse physical filename with pair/ABI or overwrite original installed files"
+    },
+    {
+      "mechanism": "CG command0 entry arguments",
+      "original": "actual table command0 ->0x30018d1c calls0x3001af80 with no forwarded arguments",
+      "port": "CG_INIT=0 dispatch forwards arg0,arg1 to CG_Init; ENGINE supplies3arguments",
+      "acceptance": "Executed actual entry with recording terminal leaf; original initialization effects and engine argument provenance remain unqualified"
+    },
+    {
+      "mechanism": "CG command3 entry arguments",
+      "original": "actual table command3 ->0x30018cf3 forwards6arguments to0x30026b10: a0inEAX,a3inEDX, a1/a2/a4/a5onstack",
+      "port": "CG_DRAW_ACTIVE_FRAME=3 forwards3arguments to CG_DrawActiveFrame and consumes separate arg3/arg4 in sharedDObj host integration",
+      "acceptance": "Six full32-bit values observed through real original dispatcher with recording terminal leaf. Client frame/clock/DObj meanings are not changed or accepted"
+    },
+    {
+      "mechanism": "UI command1/2/3 entry arguments",
+      "original": "actual table command1 ->0x400079ba calls0x4000c1e0 with no arguments; command2 returns0 directly; command3 ->0x400079c2 forwards2arguments inEBX/EDI to0x4000c5f0",
+      "port": "UI_INIT=1 supplies active-client boolean to _UI_Init; UI_SHUTDOWN=2 calls _UI_Shutdown; UI_KEY_EVENT=3 forwards2arguments",
+      "acceptance": "Actual original selectors1/2/3 executed with recording leaves or original direct return. No claim command2 should be a no-op in the port or whole UI/key/lifecycle semantics match"
+    },
+    {
+      "mechanism": "Legacy VM/interpreter fallback",
+      "original": "Inspected native registry load failure reaches fatal path0x44f1ac..44f1be; native module unload at0x44f1d0",
+      "port": "VM_Create supports QVM compiled/interpreted fallback after DLL failure; VM_Free has beforeFree ownership hook",
+      "acceptance": "Static limited native path comparison; no deletion of legacy fallback or ownership hooks without consumer/lifecycle audit"
+    },
+    {
+      "mechanism": "Release DLL warning",
+      "original": "Inspected loader immediately formats/attempts LoadLibraryA, no legacy5minute popup branch",
+      "port": "Sys_LoadDll retains NDEBUG timestamp/FS_FileExists/MessageBoxEx warning gate before same loader core",
+      "acceptance": "Native/port common core tested with NDEBUG branch excluded; warning policy not changed or runtime accepted"
+    }
+  ],
+  "port_source_pins": [
+    {
+      "path": "src/win32/win_main.c",
+      "sha256": "c53e46225442ada398712a08586bb03d3966fab2ea15eb702cd46b5fad241a64"
+    },
+    {
+      "path": "src/qcommon/vm.c",
+      "sha256": "74309f90f35e329d7b0e64a8c39da4f56bf7bc3642c15c9b962af319d5c43c90"
+    },
+    {
+      "path": "src/server/sv_game.c",
+      "sha256": "ba7b2cfe280ab5a1e801b29435e431ff3472d55fbc77b7eb1fcb6199fdb36c33"
+    },
+    {
+      "path": "src/client/cl_cgame.c",
+      "sha256": "221075d1cbe64182cb9d0e4adaec62b4e62f618ca212f771d51cde8feea2bb16"
+    },
+    {
+      "path": "src/client/cl_ui.c",
+      "sha256": "457df0628d14ee01e1efff4ebea90f71664c0bef43ae019f3054d207bec8630a"
+    },
+    {
+      "path": "src/game/g_main.c",
+      "sha256": "90a143ac8a8eb67c8ae5bc90e7b9a4b43eba6484159e1f269430f7fa6089144b"
+    },
+    {
+      "path": "src/cgame/cg_main.c",
+      "sha256": "2a30edbce76bec3e694dc8d8f36c4eb8dac8e07e1c784a4ae9d286b4ab97921b"
+    },
+    {
+      "path": "src/ui/ui_main.c",
+      "sha256": "5fd72fff23f6c9aeeed725a6534aba0064dedf0ae3b5f3037f3cf16b1746d1b8"
+    },
+    {
+      "path": "src/ui/ui_public.h",
+      "sha256": "5eae2f3c899b090863553a3a9a0fa89add957365306c86604facb9fbdcecba3b"
+    },
+    {
+      "path": "tools/windows-x86.json",
+      "sha256": "cce70aeea6461902d9b1cfc9212a0f95a68071ea6f298015497bcb89142269f4"
+    },
+    {
+      "path": "tools/windows-headers.json",
+      "sha256": "3ed705f951179fd23eb590a11e7795a909a83accce653accd7ef11fb3eb22b95"
+    }
+  ],
+  "performance_claim": false,
+  "binary_compatibility": false,
+  "unqualified": [
+    "Original per-subsystem creation/init/shutdown/unload order and each call argument provenance",
+    "Complete original import syscall tables and semantic mapping to active paired port tables",
+    "Windows preferred-base relocation/import/DllMain behavior, game/save/client/renderer acceptance",
+    "Native build/packaging names and supported launcher migrations; current filenames unchanged"
+  ],
+  "native_module_name_consumers": [
+    {
+      "name": "cgame",
+      "name_address": "0x55b154",
+      "creator_call": "0x4046e2",
+      "syscall_dispatch": "0x401a50",
+      "proof": "Static actual constructor caller loads this exact name intoEBX and supplies paired syscall pointer; registry forwards name to loader"
+    },
+    {
+      "name": "ui",
+      "name_address": "0x5592d0",
+      "creator_call": "0x4114e7",
+      "syscall_dispatch": "0x410b00",
+      "proof": "Static actual constructor caller loads this exact name intoEBX and supplies paired syscall pointer; registry forwards name to loader"
+    },
+    {
+      "name": "game",
+      "name_address": "0x552e84",
+      "creator_call": "0x44b7fb/0x44c50e",
+      "syscall_dispatch": "0x44a2f0",
+      "proof": "Static actual constructor caller loads this exact name intoEBX and supplies paired syscall pointer; registry forwards name to loader"
+    }
+  ],
+  "dispatch_probe": {
+    "groups": 6,
+    "commands": [
+      "GAME0fourargs",
+      "CG0noargs",
+      "CG3sixargs",
+      "UI1noargs",
+      "UI2directzero",
+      "UI3twoargs"
+    ],
+    "original_dispatch_tables_unmodified": true,
+    "terminal_callees": "Five terminal functions replaced only in private mapped test copies with authored recording leaves; no actual GAME/CG/UI initialization or frame executed",
+    "scope": "DLL boundary argument/selection qualification only, no full internal semantic naming from linear disassembly order"
+  },
+  "rejected_hypothesis": "Linear placement of vmMain branch bodies does not determine opcode. Decode original jump tables first; six-argument CG branch is command3, two-argument UI branch is command3. Do not mislabel these as init or change enum numbering from disassembly order."
+}
