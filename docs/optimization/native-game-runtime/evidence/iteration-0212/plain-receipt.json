@@ -1,0 +1,66 @@
+{
+  "status": "passed",
+  "asan": false,
+  "runner_sha256": "ec13136b728f313a0e11e6c655ac5e320f156d545e6fd60e60679522a1ab4c0a",
+  "fixture_sha256": "f903a23b2bf67a02811d20b6cfc822026668f8c7423d7b6bc897fe3c971136b6",
+  "generated_source_sha256": "f903a23b2bf67a02811d20b6cfc822026668f8c7423d7b6bc897fe3c971136b6",
+  "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "original_CSV_sha256": "12ec5e0786ba490c74cc715769a0a9db6fc8cda53c354f1d7747ca00fd64f673",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/W4",
+        "/WX",
+        "/O2",
+        "/MT",
+        "/Gy",
+        "/Oy-",
+        "/std:c11",
+        "/DWIN32",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0212\\recommend-v6-plain\\test.c",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0212\\recommend-v6-plain\\test.exe",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0212\\recommend-v6-plain\\",
+        "/link",
+        "/OPT:REF"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0212\\recommend-v6-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.5956712001934648,
+      "user_cpu_seconds": 1.28125,
+      "kernel_cpu_seconds": 0.25,
+      "cpu_seconds": 1.53125,
+      "peak_working_set_bytes": 31780864,
+      "peak_pagefile_bytes": 24682496,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0212\\recommend-v6-plain\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0212\\recommend-v6-plain\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0212\\recommend-v6-plain\\test.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0212\\configure.csv.private"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0212\\recommend-v6-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.10344599978998303,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.078125,
+      "peak_working_set_bytes": 27553792,
+      "peak_pagefile_bytes": 22462464,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0212\\recommend-v6-plain\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0212\\recommend-v6-plain\\run.stderr.log"
+    }
+  ],
+  "scope": "Complete original42f560 checksum/file gate and4513f0 checksum acknowledgement/dialog decision plus42ff47..42ffab startup window. Recording FS/Cvar/localization/dialog/recommendation/hardware/override leaves. No actual CSV selection/recommendation body/hardware provider, OS dialog or full startup. Original instructions not ASan instrumented; authored observers are.",
+  "result": "REFERENCE_CSV bytes=5541 checksum=239067564\nPASS RECOMMENDATION groups=54 signed_byte_checksum=1 mismatch_prompt_ack=1 actual_startup_order=1 CSV_parser_and_hardware=UNQUALIFIED row_tie_order=ORIGINAL_CAP_BASED selected_values_are_not_user_archive_snapshot=STATIC_PROOF\n"
+}

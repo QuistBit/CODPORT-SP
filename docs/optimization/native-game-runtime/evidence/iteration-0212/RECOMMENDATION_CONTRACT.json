@@ -1,0 +1,135 @@
+{
+  "status": "ORIGINAL_RECOMMENDATION_GATES_AND_ROW_WINDOW_BOUNDED_QUALIFIED",
+  "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "executed_functions": [
+    {
+      "name": "check",
+      "address": "0x42f560",
+      "bytes": 106,
+      "source_sha256": "9df73c02ff6fc86a1dabebf8b6fe2c2d5283092f96a71d612aef02cf56da3921"
+    },
+    {
+      "name": "profile",
+      "address": "0x4513f0",
+      "bytes": 130,
+      "source_sha256": "5b186cfed11746c6aafb15d669e59b9f67bea9f96466d0b2c65bcff0bdda7c06"
+    },
+    {
+      "name": "startup",
+      "address": "0x42ff47",
+      "bytes": 100,
+      "source_sha256": "b03e51004f1c5c51d641892db14a055719fe6a0967507b8db28e18fe4225e2a6"
+    },
+    {
+      "name": "select",
+      "address": "0x42f9d2",
+      "bytes": 113,
+      "source_sha256": "33c451dbcfffd352ad6e7f36cd5e1c31cbf35bdd83058b85ca0bbf4345d34038"
+    }
+  ],
+  "static_regions": [
+    {
+      "name": "full_recommendation",
+      "address": "0x42f5d0",
+      "bytes": 2056,
+      "source_sha256": "2a293ba6ea20d590f371f5dab616b5c8bd8dc92fd716724ceba25389eae67c78",
+      "execution": "STATIC_ONLY"
+    },
+    {
+      "name": "header_names",
+      "address": "0x42f8c0",
+      "bytes": 27,
+      "source_sha256": "15fa45b84ed818539a197ecaf9bb7a026e61e8d6b1b1bdebabf1d7ca28e60dd1",
+      "execution": "STATIC_ONLY"
+    },
+    {
+      "name": "selected_values",
+      "address": "0x42fb22",
+      "bytes": 26,
+      "source_sha256": "c3175bf595f23ac26b5d25564fe8e5cfd2d770c44f82cdbce11bd2287e8f8017",
+      "execution": "STATIC_ONLY"
+    },
+    {
+      "name": "configure_then_selected_apply",
+      "address": "0x42fd1e",
+      "bytes": 84,
+      "source_sha256": "e24172b88ba2fd016396e89e8f9d5bd389dd8500cd90a0a4fa546ab5bf0c4bd0",
+      "execution": "STATIC_ONLY"
+    },
+    {
+      "name": "hardware_collect",
+      "address": "0x4514d0",
+      "bytes": 44,
+      "source_sha256": "e6f54ed4fe5608f053169a00a8f2aebf2efcf9cd8b47c64403326152b925c606",
+      "execution": "STATIC_ONLY"
+    },
+    {
+      "name": "hardware_save",
+      "address": "0x451640",
+      "bytes": 208,
+      "source_sha256": "c64f4112a24f5408e527dfc447ff46a7ed3dd48fc8487b21d3eadb672694de07",
+      "execution": "STATIC_ONLY"
+    }
+  ],
+  "correction": {
+    "prior": "E0209/E0210/E0211 wording that configure.cfg is followed by restoration of saved archived user settings",
+    "actual": "names originate in CSV header; values originate in selected CSV row. configure.cfg executes, then selected row values are applied and ORed with CVAR_ARCHIVE. No user-value snapshot is restored.",
+    "dataflow": [
+      "42f8c0 header→name array stride128",
+      "42fb22 selected CSV cell→value array stride256",
+      "42fd1e/42fd28 configure.cfg queue/execute",
+      "42fd42 setter selected pairs;42fd51 find existing Cvar then flags|1"
+    ]
+  },
+  "checksum": {
+    "file": "configure.csv",
+    "algorithm": "uint32 wrap h=h*31337+sign_extend(int8 byte), final(h&0x0fffffff)+1",
+    "original_CSV_bytes": 5541,
+    "original_CSV_sha256": "12ec5e0786ba490c74cc715769a0a9db6fc8cda53c354f1d7747ca00fd64f673",
+    "original_CSV_result": 239067564,
+    "Cvar": "sys_configSum",
+    "flags": 65,
+    "default": "0",
+    "old_zero": "acknowledge new checksum, no dialog and return0",
+    "old_equal": "no dialog/write,return0",
+    "old_different": "MessageBoxA0x44; YES6returns1, other returns0; acknowledge new checksum even on NO/other"
+  },
+  "startup": {
+    "first": "com_recommendedSet default0 archive1; zero OR checksum-YES invokes recommendation(0), then sets recommendedSet1",
+    "second": "451540 authored hardware-change decision may invoke recommendation(0) again",
+    "last": "42ffa3 post-recommendation Com_StartupVariable(NULL)",
+    "execution_boundary": "recommendation/hardware/override leaves record only"
+  },
+  "row_window": {
+    "address": "42f9d2..42fa43",
+    "eligibility": "candidate CPU/system/video each <= current cap",
+    "choice": "comparison uses prior chosen tuple against CURRENT MACHINE CAPS, not candidate tuple. A later eligible lower-CPU row can replace a higher-CPU choice; exact-cap choice can suppress later replacement.",
+    "proof": "10 finite original instruction cases, including lower-CPU replacement and exact-cap nonreplacement",
+    "do_not_infer": "sorted/best/lexicographic selection independent of asset row order"
+  },
+  "preprocess_static": {
+    "CPU_multiplier": 1.02,
+    "system_rule": "raw<128→128, otherwise raw+8",
+    "video_rule": "raw<32→32",
+    "hardware_units_and_capture": "not fully qualified"
+  },
+  "apply_static": {
+    "order": [
+      "configure.cfg queue",
+      "execute",
+      "apply selected CSV name/value pairs",
+      "OR Cvar archive bit",
+      "save hardware/checksum451640",
+      "optional snd_restart"
+    ],
+    "not_vid_restart": true
+  },
+  "port_gap": "Current Com_SetRecommended uses RTCW high/low CPU/video CFG recipes and optional vid_restart, without original CSV/hardware/checksum pipeline. No partial guessed replacement added.",
+  "limits": [
+    "Full native CSV lexer43f840/session state, header validation and whole selector not executed; only finite row-selection instruction window",
+    "CPU/memory/video collector4514d0 and hardware-change policy451540/451640 remain unqualified for a connected port implementation",
+    "Recommendation body/cfg executor/Cvar serialization/resource priority not accepted by recording callbacks",
+    "No production candidate change/activation, actual dialog/hardware probing or whole startup/profile/game/performance acceptance",
+    "Native instructions not ASan instrumented; authored observers are"
+  ]
+}

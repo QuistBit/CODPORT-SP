@@ -1,5 +1,17 @@
 # Cvar status
 
+E0214 native consumers supplement (no placeholder registrations):
+
+| Original name | Default/flags | Port status | Native consumer |
+|---|---|---|---|
+| sys_configSum | 0 / 65 | MISSING | CSV checksum change acknowledgement, including NO |
+| sys_cpuMHz | 0 / 65 | MISSING | Hardware profile persistence/comparison, not CPU quality boolean |
+| sys_sysMB | 0 / 65 | MISSING | Hardware profile persistence/comparison |
+| sys_vidMB | 0 / 65 | MISSING | Hardware profile persistence/comparison |
+| com_recommendedSet | 0 / 1 | PARTIAL | Name/default present; port lacks native CSV/profile decision pipeline |
+
+**E0214/0212 — recommendation owner PARTIAL; prior array interpretation corrected.** Qualified original configure.csv checksum acknowledgement, startup decision/order and the finite native row-selection window. Corrected the earlier archived-settings interpretation: names come from CSV headers and applied values from the chosen CSV row. configure.cfg executes first, followed by those selected values and archive marking; this array path does not restore prior user settings. [evidence/native recommendation gates/dataflow correction](evidence/iteration-0212/README.md)54groups/config ASan/18branches; original signed-byte CSV checksum/sys_configSum acknowledgement and cap-based/source-order selector proven in bounded windows. Real CSV lexer/hardware/profile/CFG execution remain pending; no guessed Cvar or source activation. Native optional snd_restart differs from current RTCW vid_restart recipe path.
+
 **E0213/0211 — connected Windows/common startup owner PARTIAL, review-only.** Implemented a connected Windows/common startup owner in the isolated configuration proposal: WinMain calls the hidden PID-marker controller before Com_Init, YES sets a private common persistent latch, Com_SafeMode uses it only after scanning/consuming command-line requests, and Sys_Quit performs paired owned cleanup. Actual module-basename matching and handle cleanup are implemented; no guessed Cvar or unused setter. [evidence/paired Windows-common proposal/limits](evidence/iteration-0211/README.md)29groups/config ASan/native16branches,2ENGINE TUs/link/60objects/3DLL reuse PASS. Private setter/header has real consumers; no new Cvar or DLL ABI change. Authored English early dialogs and owned cleanup/path-failure guards are explicit; original low-memory/localization/recommended/full OS/profile remain pending. No active source or binary replacement.
 
 **E0212/0210 — native Windows startup owner BOUNDED, port bridge pending.** Qualified the actual original Windows startup controller, executable-derived marker basename and clean-delete window. The previously unresolved dialog import is MessageBoxA: its captured pointer matches the direct current x86 USER32 export, while GetProcAddress returns a different pointer. No cause or bypass of that difference is assumed. The configuration proposal is unchanged; its Windows/common bridge remains to be implemented. [evidence/native Windows lifecycle/limits](evidence/iteration-0210/README.md) Hidden relative-CWD `__basename` marker stores DWORD PID;20groups/config ASan/16native branches. Real OS process provider/allowdupe/error/full quit and private common latch implementation remain open; no new Cvar or API was added. Direct MessageBoxA export identity resolves the prior address mismatch without bypassing GetProcAddress. No source or binary activation.

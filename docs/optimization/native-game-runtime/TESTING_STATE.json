@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 211,
+  "last_completed_development_iteration": 212,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 147,
+    "completed_iterations_since_anchor": 148,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 211
+      "last_checked_iteration": 212
     }
   },
   "last_full_training_attempt": {
@@ -452,44 +452,42 @@
       }
     ],
     "last_research_result": {
-      "id": "E0213-connected-Windows-common-owner",
-      "iteration": 211,
-      "source_parent": "ad64b3410a4c2d200c7651142ac6fe64e1e0e924",
+      "id": "E0214-native-recommendation-gates-row-window",
+      "iteration": 212,
+      "source_parent": "e101deb1bad6d784ed8dcd6e193100ef5c82bf89",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
       "candidate_tree": "0814942f3eb3123d2328e43bc4ff0b9992f3eece",
       "candidate_src_tree": "fdade690f656eafcb17998466dfa11084e643f92",
-      "status": "REVIEW_ONLY_WINDOWS_COMMON_COMPONENT_PASS",
+      "status": "NATIVE_GATES_ROW_COMPONENT_PASS_CSV_HARDWARE_PENDING",
       "active_production_changed": false,
-      "proposal_changed": true,
-      "component_groups_per_mode": 29,
+      "proposal_changed": false,
+      "component_groups_per_mode": 54,
       "host_asan": true,
-      "native_conditional_instructions": 16,
-      "ENGINE_fresh_TUs": 2,
-      "ENGINE_reused_TUs": 60,
-      "DLLs_reused": 3,
+      "native_conditional_instructions": 18,
+      "ENGINE_rebuild": false,
+      "modules_reused": 4,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0211/README.md"
+      "evidence": "evidence/iteration-0212/README.md"
     },
     "last_component_result": {
-      "id": "E0213-connected-Windows-common-owner",
-      "iteration": 211,
-      "source_parent": "ad64b3410a4c2d200c7651142ac6fe64e1e0e924",
+      "id": "E0214-native-recommendation-gates-row-window",
+      "iteration": 212,
+      "source_parent": "e101deb1bad6d784ed8dcd6e193100ef5c82bf89",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
       "candidate_tree": "0814942f3eb3123d2328e43bc4ff0b9992f3eece",
       "candidate_src_tree": "fdade690f656eafcb17998466dfa11084e643f92",
-      "status": "REVIEW_ONLY_WINDOWS_COMMON_COMPONENT_PASS",
+      "status": "NATIVE_GATES_ROW_COMPONENT_PASS_CSV_HARDWARE_PENDING",
       "active_production_changed": false,
-      "proposal_changed": true,
-      "component_groups_per_mode": 29,
+      "proposal_changed": false,
+      "component_groups_per_mode": 54,
       "host_asan": true,
-      "native_conditional_instructions": 16,
-      "ENGINE_fresh_TUs": 2,
-      "ENGINE_reused_TUs": 60,
-      "DLLs_reused": 3,
+      "native_conditional_instructions": 18,
+      "ENGINE_rebuild": false,
+      "modules_reused": 4,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0211/README.md"
+      "evidence": "evidence/iteration-0212/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -535,24 +533,23 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0213-connected-Windows-common-owner",
-      "iteration": 211,
-      "source_parent": "ad64b3410a4c2d200c7651142ac6fe64e1e0e924",
+      "id": "E0214-native-recommendation-gates-row-window",
+      "iteration": 212,
+      "source_parent": "e101deb1bad6d784ed8dcd6e193100ef5c82bf89",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
       "candidate_tree": "0814942f3eb3123d2328e43bc4ff0b9992f3eece",
       "candidate_src_tree": "fdade690f656eafcb17998466dfa11084e643f92",
-      "status": "REVIEW_ONLY_WINDOWS_COMMON_COMPONENT_PASS",
+      "status": "NATIVE_GATES_ROW_COMPONENT_PASS_CSV_HARDWARE_PENDING",
       "active_production_changed": false,
-      "proposal_changed": true,
-      "component_groups_per_mode": 29,
+      "proposal_changed": false,
+      "component_groups_per_mode": 54,
       "host_asan": true,
-      "native_conditional_instructions": 16,
-      "ENGINE_fresh_TUs": 2,
-      "ENGINE_reused_TUs": 60,
-      "DLLs_reused": 3,
+      "native_conditional_instructions": 18,
+      "ENGINE_rebuild": false,
+      "modules_reused": 4,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0211/README.md"
+      "evidence": "evidence/iteration-0212/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -603,9 +600,9 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_P9_task": {
-      "id": "P9M2A4",
+      "id": "P9M2A4B",
       "status": "TODO",
-      "next_concrete_step": "P9M2A4 reconstruct the original recommendation/configure.cfg startup owner as the next independent configuration mechanism. Use saved42f5d0 body and42ff47..42ffab caller order, identify actual saved archived-setting preservation and hardware/recommended decisions, then pair only proven common consumers. Original post-recommendation command-line override42ffa3 must retain authority. Do not repeat the closed config census, Windows controller/export probe or unchanged owner/queue/save/device/GUI tests. Keep the six-file iteration0211 configuration candidate separate/review-only; original early Windows localization, low-memory exit cleanup and full marker/UI/profile acceptance remain pending integration, with declared owned-cleanup/path-failure guards. Reuse29bridge groups/native16branches/2freshENGINE TUs+60objects/3DLL hashes until dependencies change. Server owner, OFF sound, E0185 GAME/archive and 20Hz actor semantics unchanged."
+      "next_concrete_step": "P9M2A4B restore the native CSV/hardware recommendation pipeline in finite connected parts. First qualify the actual43f840 CSV lexer/session CSV mode and its row/header/error handling using the private original configure.csv; preserve asset row order and E0214 cap-based selection, do not sort or invent a best-row rule. Bind the real4514d0 hardware collector and451540/451640 profile-change/persistence consumers before replacing the current RTCW recipes; high/low CPU booleans are not equivalent hardware data. Then implement the smallest complete common/Windows consumer with configure.cfg→selected CSV values→archive/profile save→optional snd_restart and post-recommendation overrides42ffa3. The arrays are selected CSV values, not a saved user-settings snapshot. Reuse E0214 checksum/dialog/startup/selector54groups/18branches and unchanged E0213 Windows bridge29groups/2ENGINE TUs/modules; no repeated CFG census/export/device/GUI tests. Keep iteration0211 proposal review-only, server owner/OFF sound/E0185 unchanged."
     },
     "pre_existing_CG_declaration_warnings": {
       "evidence": "evidence/iteration-0200/validation-summary.json",
@@ -644,7 +641,17 @@
       "candidate_tree": "0814942f3eb3123d2328e43bc4ff0b9992f3eece",
       "candidate_src_tree": "fdade690f656eafcb17998466dfa11084e643f92",
       "not_applied": true,
-      "evidence": "evidence/iteration-0211/README.md"
+      "evidence": "evidence/iteration-0212/README.md"
+    },
+    "rejected_recommendation_interpretations": {
+      "iteration": 212,
+      "assumptions": [
+        "post-configure arrays restore saved user values",
+        "eligible candidate must beat previous CPU tuple"
+      ],
+      "status": "REJECTED_BY_ACTUAL_NATIVE_DATAFLOW_AND_ROW_WINDOW",
+      "retry_requires": "new original evidence",
+      "evidence": "evidence/iteration-0212/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -1114,7 +1121,7 @@
     "review_candidate_src_tree": "7e9f97f1bfc9e7ba647b4f48b64d537ea4aec06f",
     "completed_part": "E0200 coupled original requested-bit contract9ENGINE/8direct controls and1280copy cases/config ASan. ENGINE raw1/2both requestWFX16, literal8different; guessed Cvar8quantizer rejected, no production/inert setting. E0199 mono composition unchanged, whole profile/native key metadata/device/UI/game pending.",
     "review_candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
-    "next_concrete_step": "Keep frozen OFF sound unchanged; continue independent P9M2A4 reconstruct the original recommendation/configure.cfg startup owner as the next independent configuration mechanism. Use saved42f5d0 body and42ff47..42ffab caller order, identify actual saved archived-setting preservation and hardware/recommended decisions, then pair only proven common consumers. Original post-recommendation command-line override42ffa3 must retain authority. Do not repeat the closed config census, Windows controller/export probe or unchanged owner/queue/save/device/GUI tests. Keep the six-file iteration0211 configuration candidate separate/review-only; original early Windows localization, low-memory exit cleanup and full marker/UI/profile acceptance remain pending integration, with declared owned-cleanup/path-failure guards. Reuse29bridge groups/native16branches/2freshENGINE TUs+60objects/3DLL hashes until dependencies change. Server owner, OFF sound, E0185 GAME/archive and 20Hz actor semantics unchanged.",
+    "next_concrete_step": "Keep frozen OFF sound unchanged; continue independent P9M2A4B restore the native CSV/hardware recommendation pipeline in finite connected parts. First qualify the actual43f840 CSV lexer/session CSV mode and its row/header/error handling using the private original configure.csv; preserve asset row order and E0214 cap-based selection, do not sort or invent a best-row rule. Bind the real4514d0 hardware collector and451540/451640 profile-change/persistence consumers before replacing the current RTCW recipes; high/low CPU booleans are not equivalent hardware data. Then implement the smallest complete common/Windows consumer with configure.cfg→selected CSV values→archive/profile save→optional snd_restart and post-recommendation overrides42ffa3. The arrays are selected CSV values, not a saved user-settings snapshot. Reuse E0214 checksum/dialog/startup/selector54groups/18branches and unchanged E0213 Windows bridge29groups/2ENGINE TUs/modules; no repeated CFG census/export/device/GUI tests. Keep iteration0211 proposal review-only, server owner/OFF sound/E0185 unchanged.",
     "driver_quantum_live_blocker": {
       "task": "C4A2",
       "status": "BLOCKED",
