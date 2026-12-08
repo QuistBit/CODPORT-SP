@@ -1,0 +1,388 @@
+diff --git a/src/qcommon/cod1_native_string_pool.h b/src/qcommon/cod1_native_string_pool.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..24330ac993aba6c3a9bb077dd404d1efe3caa99a
+--- /dev/null
++++ b/src/qcommon/cod1_native_string_pool.h
+@@ -0,0 +1,163 @@
++/* Native CoD string ownership, reconstructed from qualified MT/SL callers.
++ * Private ENGINE storage; no native DLL ABI or client-layout compatibility.
++ * Callers own references. ID zero is never a live string, even for empty text.
++ * The ordinary successful path follows the original arena/hash/ref model.
++ * Port refusal is recoverable: failed acquisition does not mutate live owners.
++ */
++#ifndef COD1_NATIVE_STRING_POOL_H
++#define COD1_NATIVE_STRING_POOL_H
++#include <stdint.h>
++#include <string.h>
++typedef struct { uint16_t link, value; } c1nsBucket_t;
++typedef struct {
++    union { uint64_t align; unsigned char bytes[524288]; } arena;
++    uint16_t roots[17];
++    unsigned allocations, units;
++    c1nsBucket_t buckets[16384];
++} c1nsPool_t;
++static uint16_t C1NS_Word(const c1nsPool_t *p,unsigned id,unsigned word) {
++    uint16_t v;memcpy(&v,p->arena.bytes+id*8+word*2,2);return v;
++}
++static void C1NS_Put(c1nsPool_t *p,unsigned id,unsigned word,unsigned v) {
++    uint16_t x=(uint16_t)v;memcpy(p->arena.bytes+id*8+word*2,&x,2);
++}
++/* The native priority orders the intrusive free radix tree, not address order. */
++static unsigned C1NS_Priority(unsigned id) {
++    unsigned x=65536-id,n=x,bits=0,low=x&(~x+1);
++    while(n){bits+=n&1;n>>=1;}return x-bits+low;
++}
++static unsigned C1NS_Class(unsigned bytes) {
++    unsigned n=(bytes+7)/8-1,c=0;while(n){n>>=1;c++;}return c;
++}
++static void C1NS_Insert(c1nsPool_t *p,unsigned cls,unsigned id) {
++    unsigned old=p->roots[cls],parent=0,side=0,step=65536;int center=0;
++    unsigned priority=C1NS_Priority(id);
++    while(old&&C1NS_Priority(old)>=priority){
++        step>>=1;side=id<(unsigned)center?0:1;
++        center+=side?(int)step:-(int)step;parent=old;old=C1NS_Word(p,old,side);
++    }
++    if(parent)C1NS_Put(p,parent,side,id);else p->roots[cls]=(uint16_t)id;
++    if(!old){C1NS_Put(p,id,0,0);C1NS_Put(p,id,1,0);return;}
++    memcpy(p->arena.bytes+id*8,p->arena.bytes+old*8,8);
++    while(old){
++        unsigned displaced;
++        step>>=1;side=(int)old<center?0:1;center+=side?(int)step:-(int)step;
++        displaced=C1NS_Word(p,id,side);C1NS_Put(p,id,side,old);
++        memcpy(p->arena.bytes+old*8,p->arena.bytes+displaced*8,8);
++        id=old;old=displaced;
++    }
++}
++static int C1NS_Remove(c1nsPool_t *p,unsigned cls,unsigned id) {
++    unsigned old=p->roots[cls],parent=0,side=0,step=65536;int center=0;
++    unsigned char carry[8],next[8];
++    while(old&&old!=id){
++        if((int)id==center)return 0;
++        step>>=1;side=(int)id<center?0:1;center+=side?(int)step:-(int)step;
++        parent=old;old=C1NS_Word(p,old,side);
++    }
++    if(!old)return 0;
++    memcpy(carry,p->arena.bytes+old*8,8);
++    for(;;){
++        uint16_t left,right;unsigned chosen,child;
++        memcpy(&left,carry,2);memcpy(&right,carry+2,2);
++        if(!left){chosen=right;child=1;}
++        else if(!right||C1NS_Priority(left)>=C1NS_Priority(right)){chosen=left;child=0;}
++        else{chosen=right;child=1;}
++        if(parent)C1NS_Put(p,parent,side,chosen);else p->roots[cls]=(uint16_t)chosen;
++        if(!chosen)break;
++        memcpy(next,p->arena.bytes+chosen*8,8);memcpy(p->arena.bytes+chosen*8,carry,8);memcpy(carry,next,8);
++        parent=chosen;side=child;
++    }
++    return 1;
++}
++static void C1NS_Init(c1nsPool_t *p) {
++    unsigned i;memset(p,0,sizeof(*p));
++    for(i=0;i<16;i++)C1NS_Insert(p,i,1u<<i);
++    p->buckets[0].link=1;p->buckets[0].value=16383;
++    for(i=1;i<16384;i++){p->buckets[i].link=(uint16_t)(i+1);p->buckets[i].value=(uint16_t)(i-1);}
++    p->buckets[16383].link=0;
++}
++static uint16_t C1NS_Alloc(c1nsPool_t *p,unsigned bytes) {
++    unsigned cls,found,id;
++    if(!bytes||bytes>=65536)return 0;
++    cls=C1NS_Class(bytes);for(found=cls;found<=16&&!p->roots[found];found++){}
++    if(found>16)return 0;
++    id=p->roots[found];C1NS_Remove(p,found,id);
++    while(found>cls){found--;C1NS_Insert(p,found,id+(1u<<found));}
++    p->allocations++;p->units+=1u<<cls;return(uint16_t)id;
++}
++static void C1NS_Free(c1nsPool_t *p,uint16_t id,unsigned bytes) {
++    unsigned cls=C1NS_Class(bytes),unit=1u<<cls;
++    p->allocations--;p->units-=unit;
++    while(cls<16&&C1NS_Remove(p,cls,id^unit)){id=(uint16_t)(id&~unit);cls++;unit=1u<<cls;}
++    C1NS_Insert(p,cls,id);
++}
++static unsigned C1NS_Hash(const char *text,unsigned length) {
++    uint32_t v=0;unsigned i;
++    if(length>=256)v=length>>2;
++    else for(i=0;i<length;i++)v=v*31+(uint32_t)(int32_t)(int8_t)text[i];
++    return v%16383+1;
++}
++static char *C1NS_Text(c1nsPool_t *p,uint16_t id) {return id?(char*)p->arena.bytes+id*8+4:NULL;}
++static unsigned C1NS_Next(const c1nsPool_t *p,unsigned b){return p->buckets[b].link&16383;}
++static void C1NS_Link(c1nsPool_t *p,unsigned b,unsigned next){p->buckets[b].link=(uint16_t)((p->buckets[b].link&49152)|next);}
++static unsigned C1NS_PopFree(c1nsPool_t *p) {
++    unsigned q=C1NS_Next(p,0),next=C1NS_Next(p,q);p->buckets[0].link=(uint16_t)next;p->buckets[next].value=0;return q;
++}
++/* Explicit length includes NUL. No resource/VM/user-mask shutdown is implied. */
++static uint16_t C1NS_Intern(c1nsPool_t *p,const char *text,unsigned users,unsigned length) {
++    unsigned h,at,prev,status,q,next;uint16_t id;
++    if(!text||!length||length>65531||text[length-1])return 0;
++    h=C1NS_Hash(text,length);status=p->buckets[h].link&49152;
++    if(status==32768){
++        at=h;prev=h;
++        do{
++            id=p->buckets[at].value;
++            if(p->arena.bytes[id*8+2]==(uint8_t)length&&!memcmp(C1NS_Text(p,id),text,length)){
++                unsigned refs=C1NS_Word(p,id,0);
++                if(!(p->arena.bytes[id*8+3]&(uint8_t)users)&&refs==65535)return 0;
++                if(at!=h){
++                    C1NS_Link(p,prev,C1NS_Next(p,at));C1NS_Link(p,at,C1NS_Next(p,h));C1NS_Link(p,h,at);
++                    p->buckets[at].value=p->buckets[h].value;p->buckets[h].value=id;
++                }
++                if(!(p->arena.bytes[id*8+3]&(uint8_t)users)){
++                    p->arena.bytes[id*8+3]|=(uint8_t)users;C1NS_Put(p,id,0,refs+1);
++                }
++                return id;
++            }
++            prev=at;at=C1NS_Next(p,at);
++        }while(at!=h);
++    }
++    if(status&& !C1NS_Next(p,0))return 0;
++    /* Port atomic callers can refuse allocation; don't corrupt their old state. */
++    id=C1NS_Alloc(p,length+4);if(!id)return 0;
++    if(status==32768){
++        q=C1NS_PopFree(p);p->buckets[q].link=(uint16_t)(16384|C1NS_Next(p,h));
++        C1NS_Link(p,h,q);p->buckets[q].value=p->buckets[h].value;
++    }else{
++        if(!status){
++            prev=p->buckets[h].value;next=C1NS_Next(p,h);C1NS_Link(p,prev,next);p->buckets[next].value=(uint16_t)prev;
++        }else{
++            at=C1NS_Next(p,h);while(C1NS_Next(p,at)!=h)at=C1NS_Next(p,at);
++            q=C1NS_PopFree(p);C1NS_Link(p,at,q);p->buckets[q]=p->buckets[h];
++        }
++        p->buckets[h].link=(uint16_t)(32768|h);
++    }
++    p->buckets[h].value=id;memcpy(C1NS_Text(p,id),text,length);
++    C1NS_Put(p,id,0,0);p->arena.bytes[id*8+2]=(uint8_t)length;p->arena.bytes[id*8+3]=(uint8_t)users;
++    return id;
++}
++static void C1NS_Release(c1nsPool_t *p,uint16_t id) {
++    unsigned refs=C1NS_Word(p,id,0),length,h,next,at,prev;
++    if(refs){C1NS_Put(p,id,0,refs-1);return;}
++    length=(unsigned)strlen(C1NS_Text(p,id))+1;h=C1NS_Hash(C1NS_Text(p,id),length);
++    C1NS_Free(p,id,length+4);next=C1NS_Next(p,h);
++    if(p->buckets[h].value==id){
++        if(next!=h){p->buckets[h].link=(uint16_t)(32768|C1NS_Next(p,next));p->buckets[h].value=p->buckets[next].value;at=next;}
++        else at=h;
++    }else{
++        prev=h;at=next;while(p->buckets[at].value!=id){prev=at;at=C1NS_Next(p,at);}C1NS_Link(p,prev,C1NS_Next(p,at));
++    }
++    next=C1NS_Next(p,0);p->buckets[at].link=(uint16_t)next;p->buckets[at].value=0;p->buckets[next].value=(uint16_t)at;p->buckets[0].link=(uint16_t)at;
++}
++#endif
+diff --git a/src/server/sv_cod1_config_owner.inc b/src/server/sv_cod1_config_owner.inc
+new file mode 100644
+index 0000000000000000000000000000000000000000..6ab74ca30234566d7439eef8c14e6b3c6e4e01a7
+--- /dev/null
++++ b/src/server/sv_cod1_config_owner.inc
+@@ -0,0 +1,74 @@
++/* ENGINE-private native ID authority with the existing char* read views.
++ * Queue transactions retain their own new reference until commit/refusal.
++ * Views never own zone allocations. No public server/client layout changes.
++ */
++#include "../qcommon/cod1_native_string_pool.h"
++static c1nsPool_t c1ConfigPool;
++static uint16_t c1ConfigIDs[MAX_CONFIGSTRINGS];
++static uint64_t c1ConfigEpoch, c1ConfigMapEpoch;
++static int c1ConfigReady;
++typedef struct { uint16_t id; uint64_t epoch, map_epoch; } c1ConfigStage_t;
++static int C1ConfigCurrent(int index) {
++    return index>=0&&index<MAX_CONFIGSTRINGS&&c1ConfigReady&&c1ConfigIDs[index]&&
++        sv.configstrings[index]==C1NS_Text(&c1ConfigPool,c1ConfigIDs[index]);
++}
++static int C1ConfigPrepare(int index,const char *value,c1ConfigStage_t *stage) {
++    size_t n;stage->id=0;stage->epoch=0;stage->map_epoch=0;
++    if(!value||!C1ConfigCurrent(index)||c1ConfigEpoch==UINT64_MAX)return 0;
++    n=strlen(value)+1;if(n>65531)return 0;
++    stage->id=C1NS_Intern(&c1ConfigPool,value,0,(unsigned)n);stage->epoch=c1ConfigEpoch;stage->map_epoch=c1ConfigMapEpoch;
++    return stage->id!=0;
++}
++static void C1ConfigDiscard(c1ConfigStage_t *stage) {
++    if(stage->id){if(stage->map_epoch==c1ConfigMapEpoch)C1NS_Release(&c1ConfigPool,stage->id);stage->id=0;}
++}
++static int C1ConfigCommit(int index,c1ConfigStage_t *stage) {
++    uint16_t old;
++    if(!stage->id||stage->map_epoch!=c1ConfigMapEpoch||stage->epoch!=c1ConfigEpoch||!C1ConfigCurrent(index)||c1ConfigEpoch==UINT64_MAX)return 0;
++    old=c1ConfigIDs[index];c1ConfigIDs[index]=stage->id;sv.configstrings[index]=C1NS_Text(&c1ConfigPool,stage->id);
++    stage->id=0;c1ConfigEpoch++;C1NS_Release(&c1ConfigPool,old);return 1;
++}
++static void C1ConfigClear(void) {
++    int i;
++    /* This namespace is exclusively server-map-owned. Clear revokes every
++     * private pending/streaming lease before storage can be reused. No local
++     * stack cleanup is assumed after Com_Error performs a nonlocal exit. */
++    if(c1ConfigEpoch==UINT64_MAX||c1ConfigMapEpoch==UINT64_MAX)Com_Error(ERR_FATAL,"config-string epoch exhausted");
++    c1ConfigEpoch++;c1ConfigMapEpoch++;
++    for(i=0;i<MAX_CONFIGSTRINGS;i++){
++        if(c1ConfigIDs[i])C1NS_Release(&c1ConfigPool,c1ConfigIDs[i]);
++        c1ConfigIDs[i]=0;sv.configstrings[i]=NULL;
++    }
++    if(c1ConfigReady)C1NS_Init(&c1ConfigPool);
++}
++/* A retained row cannot be freed/reused within this map. Other-slot writes
++ * can continue; target replacement or map revocation cancels the old send. */
++static int C1ConfigPublishedCurrent(int index,const c1ConfigStage_t *hold) {
++    return hold->id&&hold->map_epoch==c1ConfigMapEpoch&&C1ConfigCurrent(index)&&c1ConfigIDs[index]==hold->id;
++}
++static void C1ConfigInit(void) {
++    int i;
++    if(!c1ConfigReady){C1NS_Init(&c1ConfigPool);c1ConfigReady=1;}
++    for(i=0;i<MAX_CONFIGSTRINGS;i++){
++        if(c1ConfigIDs[i])Com_Error(ERR_FATAL,"config-string owner already initialized");
++        c1ConfigIDs[i]=C1NS_Intern(&c1ConfigPool,"",0,1);
++        if(!c1ConfigIDs[i])Com_Error(ERR_DROP,"config-string pool exhausted on initialization");
++        sv.configstrings[i]=C1NS_Text(&c1ConfigPool,c1ConfigIDs[i]);
++    }
++}
++static int C1ConfigReplace(int index,const char *value) {
++    uint16_t old,id;size_t n;uintptr_t a,b;int alias;
++    if(!C1ConfigCurrent(index)||c1ConfigEpoch==UINT64_MAX)return 0;
++    n=strlen(value)+1;if(n>65531)return 0;
++    old=c1ConfigIDs[index];a=(uintptr_t)value;b=(uintptr_t)sv.configstrings[index];
++    alias=a>=b&&a-b<strlen(sv.configstrings[index])+1;
++    /* Original release -> intern -> publish for external input. Aliased input
++     * must acquire first so interior/self-source bytes cannot be freed. */
++    id=alias?C1NS_Intern(&c1ConfigPool,value,0,(unsigned)n):0;
++    if(alias&&!id)return 0;
++    c1ConfigIDs[index]=0;sv.configstrings[index]=NULL;c1ConfigEpoch++;
++    C1NS_Release(&c1ConfigPool,old);
++    if(!alias)id=C1NS_Intern(&c1ConfigPool,value,0,(unsigned)n);
++    if(!id)return 0; /* caller performs nonlocal ERR_DROP; slot remains clear */
++    c1ConfigIDs[index]=id;sv.configstrings[index]=C1NS_Text(&c1ConfigPool,id);return 1;
++}
+diff --git a/src/server/sv_cod1_hud_marker.inc b/src/server/sv_cod1_hud_marker.inc
+index d0c4755ae8e676f9316de29ad10e7155cb3f93d8..0e85a28bd41c5a0e3c2d7c4bc687621345822f06 100644
+--- a/src/server/sv_cod1_hud_marker.inc
++++ b/src/server/sv_cod1_hud_marker.inc
+@@ -3,7 +3,7 @@
+ #include "../game/bg_cod1_script_hud.h"
+ qboolean SV_Cod1TrySetHudMarker(const char *value,const char *expected){
+     char next[COD1_SCRIPT_HUD_MARKER_BYTES],before[COD1_SCRIPT_HUD_MARKER_BYTES],command[80];
+-    const char *actual;char *owned;uint64_t epoch;size_t n,chars=1;int i,human=-1;
++    const char *actual;c1ConfigStage_t stage;uint64_t epoch;size_t n,chars=1;int i,human=-1;
+     if(!value||!expected||!sv_gametype||sv_gametype->integer!=GT_SINGLE_PLAYER||
+        (sv.state!=SS_LOADING&&sv.state!=SS_GAME)||!sv_maxclients||sv_maxclients->integer<1||sv_maxclients->integer>MAX_CLIENTS||!svs.clients)return qfalse;
+     for(n=0;n<sizeof(next)&&value[n];n++){}if(n>=sizeof(next))return qfalse;memcpy(next,value,n+1);
+@@ -21,10 +21,10 @@ qboolean SV_Cod1TrySetHudMarker(const char *value,const char *expected){
+         if(client->gentity&&(client->gentity->r.svFlags&(SVF_CASTAI|SVF_BOT)))continue;
+         if(human>=0||i!=0||client->state!=CS_ACTIVE)return qfalse;human=i;
+     }
+-    owned=CopyString(next); /* All potentially failing allocation precedes queue commit. */
++    if(!C1ConfigPrepare(CS_COD1_SCRIPT_HUD,next,&stage))return qfalse; /* Retain before queue commit. */
+     if(human>=0){
+         Com_sprintf(command,sizeof(command),"cs %d \"%s\"",CS_COD1_SCRIPT_HUD,next);
+-        if(!SV_Cod1TrySendServerCommand(human,command)){Z_Free(owned);return qfalse;}
++        if(!SV_Cod1TrySendServerCommand(human,command)){C1ConfigDiscard(&stage);return qfalse;}
+     }
+-    Z_Free(sv.configstrings[CS_COD1_SCRIPT_HUD]);sv.configstrings[CS_COD1_SCRIPT_HUD]=owned;return qtrue;
++    if(!C1ConfigCommit(CS_COD1_SCRIPT_HUD,&stage)){C1ConfigDiscard(&stage);return qfalse;}return qtrue;
+ }
+diff --git a/src/server/sv_cod1_localized_map.inc b/src/server/sv_cod1_localized_map.inc
+index e7c7de5423950ba9dcac10fae86ed6edb61cbc78..9da832c64e655e4075e7b451dae10a5ae2236cfb 100644
+--- a/src/server/sv_cod1_localized_map.inc
++++ b/src/server/sv_cod1_localized_map.inc
+@@ -51,7 +51,7 @@ static int C1LocalizedStartupCurrent(void){
+ }
+ static int C1LocalizedPublishing(void){return C1LocalizedLoading()||C1LocalizedStartupCurrent();}
+ static int C1LocalizedCommit(int index,const char*value){
+- size_t chars=1,n;int i;char*owned;
++ size_t chars=1,n;int i;c1ConfigStage_t stage;
+  if(!C1LocalizedPublishing())return 0;
+  if(!strcmp(sv.configstrings[index],value))return 1;
+  for(i=0;i<MAX_CONFIGSTRINGS;i++){
+@@ -59,11 +59,10 @@ static int C1LocalizedCommit(int index,const char*value){
+   if(n>=BIG_INFO_STRING||n+1>MAX_GAMESTATE_CHARS-chars)return 0;chars+=n+1;
+  }
+  /* Allocation precedes publication. All-client queue failure is unchanged. */
+- owned=CopyString(value);
+- if(!owned)return 0;
+- if(!C1LocalizedPublishing()){Z_Free(owned);return 0;}
+- if((sv.restarting||sv.state==SS_GAME)&&!SV_Cod1TryBroadcastLocalized(index,value)){Z_Free(owned);return 0;}
+- Z_Free(sv.configstrings[index]);sv.configstrings[index]=owned;return 1;
++ if(!C1ConfigPrepare(index,value,&stage))return 0;
++ if(!C1LocalizedPublishing()){C1ConfigDiscard(&stage);return 0;}
++ if((sv.restarting||sv.state==SS_GAME)&&!SV_Cod1TryBroadcastLocalized(index,value)){C1ConfigDiscard(&stage);return 0;}
++ if(!C1ConfigCommit(index,&stage)){C1ConfigDiscard(&stage);return 0;}return 1;
+ }
+ static int C1LocalizedOverlap(const void*p,size_t n,const void*q,size_t z){
+  uintptr_t a=(uintptr_t)p,b=(uintptr_t)q;return p&&q&&n&&z&&(a<=b?b-a<n:a-b<z);
+diff --git a/src/server/sv_init.c b/src/server/sv_init.c
+index 66d0b9d6510ad56f179b21e3b097ad59df9b654a..0978919d7e52e5978356923222293e82ee48c8c6 100644
+--- a/src/server/sv_init.c
++++ b/src/server/sv_init.c
+@@ -37,6 +37,7 @@ If you have questions concerning this license or the applicable additional terms
+ #include "sv_cod1_shared_api.h"
+ #include "../qcommon/cod1_load_profile.h"
+ #include <stdint.h>
++#include "sv_cod1_config_owner.inc"
+ 
+ /*
+ ===============
+@@ -48,6 +49,7 @@ void SV_SetConfigstring( int index, const char *val ) {
+ 	int len, i;
+ 	int maxChunkSize = MAX_STRING_CHARS - 24;
+ 	client_t    *client;
++	c1ConfigStage_t hold;
+ 
+ 	if ( index < 0 || index >= MAX_CONFIGSTRINGS ) {
+ 		Com_Error( ERR_DROP, "SV_SetConfigstring: bad index %i\n", index );
+@@ -63,12 +65,13 @@ void SV_SetConfigstring( int index, const char *val ) {
+ 	}
+ 
+ 	// change the string in sv
+-	Z_Free( sv.configstrings[index] );
+-	sv.configstrings[index] = CopyString( val );
++	if ( !C1ConfigReplace(index,val) ) Com_Error(ERR_DROP,"SV_SetConfigstring: native owner refusal");
++	val = sv.configstrings[index];
+ 
+ 	// send it to all the clients if we aren't
+ 	// spawning a new server
+ 	if ( sv.state == SS_GAME || sv.restarting ) {
++		if(!C1ConfigPrepare(index,val,&hold))Com_Error(ERR_DROP,"SV_SetConfigstring: broadcast owner refusal");
+ //		SV_SendServerCommand( NULL, "cs %i \"%s\"\n", index, val );
+ 
+ 		// send the data to all relevent clients
+@@ -106,6 +109,7 @@ void SV_SetConfigstring( int index, const char *val ) {
+ 					Q_strncpyz( buf, &val[sent], maxChunkSize );
+ 
+ 					SV_SendServerCommand( client, "%s %i \"%s\"\n", cmd, index, buf );
++					if(!C1ConfigPublishedCurrent(index,&hold))goto config_broadcast_done;
+ 
+ 					sent += ( maxChunkSize - 1 );
+ 					remaining -= ( maxChunkSize - 1 );
+@@ -113,8 +117,11 @@ void SV_SetConfigstring( int index, const char *val ) {
+ 			} else {
+ 				// standard cs, just send it
+ 				SV_SendServerCommand( client, "cs %i \"%s\"\n", index, val );
++				if(!C1ConfigPublishedCurrent(index,&hold))goto config_broadcast_done;
+ 			}
+ 		}
++config_broadcast_done:
++		C1ConfigDiscard(&hold);
+ 	}
+ }
+ 
+@@ -626,14 +633,8 @@ SV_ClearServer
+ ================
+ */
+ void SV_ClearServer( void ) {
+-	int i;
+ 	SV_Cod1LocalizedClearMap();
+-
+-	for ( i = 0 ; i < MAX_CONFIGSTRINGS ; i++ ) {
+-		if ( sv.configstrings[i] ) {
+-			Z_Free( sv.configstrings[i] );
+-		}
+-	}
++	C1ConfigClear();
+ 	Com_Memset( &sv, 0, sizeof( sv ) );
+ }
+ 
+@@ -733,9 +734,7 @@ void SV_SpawnServer( char *server, qboolean killBots ) {
+ 	SV_ClearServer();
+ 
+ 	// allocate empty config strings
+-	for ( i = 0 ; i < MAX_CONFIGSTRINGS ; i++ ) {
+-		sv.configstrings[i] = CopyString( "" );
+-	}
++	C1ConfigInit();
+ 
+ 	// init client structures and svs.numSnapshotEntities
+ 	if ( !Cvar_VariableValue( "sv_running" ) ) {

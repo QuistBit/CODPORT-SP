@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "parent": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+  "candidate_tree": "3522f57932d9006fa30e1e0c08a71c80db48b0fe",
+  "candidate_src_tree": "839444885e043c70ccaa0f778aec0aacb9843107",
+  "candidate_tools_tree": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "production_files": [
+    {
+      "path": "src/qcommon/cod1_native_string_pool.h",
+      "sha256": "c748354335b9b86b8c9b83a80b2da24fef6d64ede4652016cd166cfc6fd82dd3",
+      "git_blob": "24330ac993aba6c3a9bb077dd404d1efe3caa99a"
+    },
+    {
+      "path": "src/server/sv_cod1_config_owner.inc",
+      "sha256": "b2b58261c0392e8ee7f18e666eb2a2c3f5c523108e0df12146bb2257703a515a",
+      "git_blob": "6ab74ca30234566d7439eef8c14e6b3c6e4e01a7"
+    },
+    {
+      "path": "src/server/sv_cod1_hud_marker.inc",
+      "sha256": "7c8f098b942c09b0155f9e7b81708099d37e18beb908f185b3db93441ac0efba",
+      "git_blob": "0e85a28bd41c5a0e3c2d7c4bc687621345822f06"
+    },
+    {
+      "path": "src/server/sv_cod1_localized_map.inc",
+      "sha256": "7ea41f91cc094108c7be4ab67c4d29ffbd34d59928356f45dc0fd4e17ad34744",
+      "git_blob": "9da832c64e655e4075e7b451dae10a5ae2236cfb"
+    },
+    {
+      "path": "src/server/sv_init.c",
+      "sha256": "9984555564ced0e29f942b1d8b33c85fb87adb5f9772eb2016c62b03c805be41",
+      "git_blob": "0978919d7e52e5978356923222293e82ee48c8c6"
+    }
+  ],
+  "changed_since_E0207": [
+    "src/server/sv_cod1_config_owner.inc",
+    "src/server/sv_init.c"
+  ],
+  "patches": {
+    "common": {
+      "path": "proposed-common-owner.patch",
+      "sha256": "67961047b9e3ab01c28fa9c78402cf5ad50be4a72ffad3df2486638fcd8b94db",
+      "source_base": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+      "replay": "PASS exact selected Git blobs"
+    },
+    "server": {
+      "path": "proposed-server-owner.patch",
+      "sha256": "917fe3607d5ececf8fab55c2e3b936addfb7d8ed3104744f140ca35241cb0ed4",
+      "source_base": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+      "replay": "PASS exact selected Git blobs"
+    },
+    "complete": {
+      "path": "proposed-complete-owner.patch",
+      "sha256": "765db42cde347ae1d6121c0421667a8e601515b91fbf5195202b4d4a5bdeaad8",
+      "source_base": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+      "replay": "PASS exact selected Git blobs"
+    },
+    "reentry": {
+      "path": "proposed-reentry-owner.patch",
+      "sha256": "22a2ddb3d0027955b4cfad77846762e3adc1fb38af54ddcbe1f3f5e2bc5f127a",
+      "source_base": "d5e4953505af64e380bf7ba33c0d5d445f88a54b",
+      "replay": "PASS exact selected Git blobs and candidate src tree"
+    }
+  },
+  "review_only": true,
+  "not_applied": true
+}

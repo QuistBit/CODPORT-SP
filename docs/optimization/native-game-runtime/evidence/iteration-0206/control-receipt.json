@@ -1,0 +1,121 @@
+{
+  "status": "running",
+  "asan": false,
+  "runner_sha256": "af9b9a9b8632f3c7eb91a8c415176f377f53e18b9a97c956f110d05929b6534d",
+  "fixture_sha256": "d2e49506f1839042478f6c80c2f332419eae004ae785e496534d81cc83c360a5",
+  "generated_source_sha256": "ba335f59157db45be9da293e51bf9d37af48aa4682c8cf31b54853440c79289f",
+  "production_inputs": [
+    {
+      "path": "src/server/sv_init.c",
+      "sha256": "7c0949c7b9b915199a6512009c440503e23a0d83be0d342d2a26ef3c4e0bd1a2"
+    },
+    {
+      "path": "src/server/sv_main.c",
+      "sha256": "ee95e1fed0cb3699a46d52e708de506c1c67ab78946d60c2fe37de0434a61e1f"
+    },
+    {
+      "path": "src/server/sv_game.c",
+      "sha256": "ba7b2cfe280ab5a1e801b29435e431ff3472d55fbc77b7eb1fcb6199fdb36c33"
+    },
+    {
+      "path": "src/server/server.h",
+      "sha256": "8905692ac4250d96853d2a7277b352c5f144b5ed20e5f76d5193e4054ad3333e"
+    },
+    {
+      "path": "src/server/sv_cod1_config_owner.inc",
+      "sha256": "c7cbde92a829bb737498946968b9cd2d0bf4c213464ff2a2d8c55b8b734910aa"
+    },
+    {
+      "path": "src/server/sv_cod1_localized_map.inc",
+      "sha256": "7ea41f91cc094108c7be4ab67c4d29ffbd34d59928356f45dc0fd4e17ad34744"
+    },
+    {
+      "path": "src/server/sv_cod1_hud_marker.inc",
+      "sha256": "7c8f098b942c09b0155f9e7b81708099d37e18beb908f185b3db93441ac0efba"
+    },
+    {
+      "path": "src/server/sv_cod1_localized_queue.inc",
+      "sha256": "88f2c5a3de4aae974e262715c04031707d626fe59a5ee5d4ac363acef34d05f0"
+    },
+    {
+      "path": "src/qcommon/common.c",
+      "sha256": "37ed5bb5fd43f26615263394668e349ba4b6b13ac048cd0af86f4bfafd8f9fd6"
+    },
+    {
+      "path": "src/qcommon/cod1_native_string_pool.h",
+      "sha256": "c748354335b9b86b8c9b83a80b2da24fef6d64ede4652016cd166cfc6fd82dd3"
+    },
+    {
+      "path": "src/qcommon/msg.c",
+      "sha256": "00bc8cec4df50c24756b42543f665508e995b2579c80e7b0161f16f1b2275959"
+    },
+    {
+      "path": "src/qcommon/huffman.c",
+      "sha256": "b65846c90fa2f7862ddeebcd8c23b8c370d0c66df87e1e25fefc7a9db5e4d314"
+    },
+    {
+      "path": "src/game/q_shared.c",
+      "sha256": "77629f8e3480509d066197af68b0fe53f7b7ee8a1c278abf8e1f610bb3a2cf2a"
+    }
+  ],
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/W3",
+        "/we4013",
+        "/wd4505",
+        "/O2",
+        "/MT",
+        "/Gy",
+        "/Oy-",
+        "/fp:strict",
+        "/std:c11",
+        "/DWIN32",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\proposal\\src\\server",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0206\\control-final\\test.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\proposal\\src\\qcommon\\msg.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\proposal\\src\\qcommon\\huffman.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\proposal\\src\\game\\q_shared.c",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0206\\control-final\\test.exe",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0206\\control-final\\",
+        "/link",
+        "/OPT:REF"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0206\\control-final",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 2.7933783000335097,
+      "user_cpu_seconds": 3.015625,
+      "kernel_cpu_seconds": 0.5625,
+      "cpu_seconds": 3.578125,
+      "peak_working_set_bytes": 42295296,
+      "peak_pagefile_bytes": 33988608,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0206\\control-final\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0206\\control-final\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0206\\control-final\\test.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0206\\control-final",
+      "exit_code": 12,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.24887959996704012,
+      "user_cpu_seconds": 0.171875,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.203125,
+      "peak_working_set_bytes": 8302592,
+      "peak_pagefile_bytes": 3604480,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0206\\control-final\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0206\\control-final\\run.stderr.log"
+    }
+  ],
+  "scope": "Actual queue/allocator/encoder/decoder/publication/Com_Error/SV_Shutdown; outer VM drop callback and OS/FS/Cvar/client/module leaves authored. No full VM/save/load/campaign acceptance."
+}
