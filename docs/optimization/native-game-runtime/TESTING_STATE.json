@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 232,
+  "last_completed_development_iteration": 233,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 168,
+    "completed_iterations_since_anchor": 169,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 232
+      "last_checked_iteration": 233
     }
   },
   "last_full_training_attempt": {
@@ -452,54 +452,52 @@
       }
     ],
     "last_research_result": {
-      "id": "E0234-caller-owned-os-path",
-      "iteration": 232,
-      "source_parent": "ff98a398f3618a3ec06a77c32059ab9852572592",
+      "id": "E0235-reader-abi-prefix",
+      "iteration": 233,
+      "source_parent": "1f0a639d363ab8793a79a91ca49b8bbb21f9ff7c",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "d6dfa68c85db660601bcd6536879cd48322cff32",
-      "candidate_src_tree": "a4a406287f6636b74f049f9180d8673462b42718",
-      "status": "CALLER_OWNED_OS_PATH_COMPONENT_PASS",
+      "candidate_tree": "7ed0e4dfca5d99b0e8007e155e618f922ebb818a",
+      "candidate_src_tree": "b5f5be883867dc5a61a99f6b6c66f296841c3d4b",
+      "status": "READER_ABI_AND_PREFIX_COMPONENT_PASS",
       "active_production_changed": false,
       "proposal_changed": true,
-      "path_groups": 100,
-      "control_bound_differences": 8,
-      "control_ring_difference": 1,
+      "reader_groups": 35,
+      "control_prefix_differences": 4,
       "candidate_mismatches": 0,
-      "VFS_groups": 40,
-      "native_complete_functions": 3,
-      "native_conditional_instructions": 13,
+      "VFS_groups": 44,
+      "native_complete_functions": 6,
+      "native_conditional_instructions": 86,
       "host_asan": true,
       "ENGINE_fresh_TUs": 1,
       "ENGINE_reused_TUs": 61,
       "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0232/README.md"
+      "evidence": "evidence/iteration-0233/README.md"
     },
     "last_component_result": {
-      "id": "E0234-caller-owned-os-path",
-      "iteration": 232,
-      "source_parent": "ff98a398f3618a3ec06a77c32059ab9852572592",
+      "id": "E0235-reader-abi-prefix",
+      "iteration": 233,
+      "source_parent": "1f0a639d363ab8793a79a91ca49b8bbb21f9ff7c",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "d6dfa68c85db660601bcd6536879cd48322cff32",
-      "candidate_src_tree": "a4a406287f6636b74f049f9180d8673462b42718",
-      "status": "CALLER_OWNED_OS_PATH_COMPONENT_PASS",
+      "candidate_tree": "7ed0e4dfca5d99b0e8007e155e618f922ebb818a",
+      "candidate_src_tree": "b5f5be883867dc5a61a99f6b6c66f296841c3d4b",
+      "status": "READER_ABI_AND_PREFIX_COMPONENT_PASS",
       "active_production_changed": false,
       "proposal_changed": true,
-      "path_groups": 100,
-      "control_bound_differences": 8,
-      "control_ring_difference": 1,
+      "reader_groups": 35,
+      "control_prefix_differences": 4,
       "candidate_mismatches": 0,
-      "VFS_groups": 40,
-      "native_complete_functions": 3,
-      "native_conditional_instructions": 13,
+      "VFS_groups": 44,
+      "native_complete_functions": 6,
+      "native_conditional_instructions": 86,
       "host_asan": true,
       "ENGINE_fresh_TUs": 1,
       "ENGINE_reused_TUs": 61,
       "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0232/README.md"
+      "evidence": "evidence/iteration-0233/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -545,29 +543,28 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0234-caller-owned-os-path",
-      "iteration": 232,
-      "source_parent": "ff98a398f3618a3ec06a77c32059ab9852572592",
+      "id": "E0235-reader-abi-prefix",
+      "iteration": 233,
+      "source_parent": "1f0a639d363ab8793a79a91ca49b8bbb21f9ff7c",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "d6dfa68c85db660601bcd6536879cd48322cff32",
-      "candidate_src_tree": "a4a406287f6636b74f049f9180d8673462b42718",
-      "status": "CALLER_OWNED_OS_PATH_COMPONENT_PASS",
+      "candidate_tree": "7ed0e4dfca5d99b0e8007e155e618f922ebb818a",
+      "candidate_src_tree": "b5f5be883867dc5a61a99f6b6c66f296841c3d4b",
+      "status": "READER_ABI_AND_PREFIX_COMPONENT_PASS",
       "active_production_changed": false,
       "proposal_changed": true,
-      "path_groups": 100,
-      "control_bound_differences": 8,
-      "control_ring_difference": 1,
+      "reader_groups": 35,
+      "control_prefix_differences": 4,
       "candidate_mismatches": 0,
-      "VFS_groups": 40,
-      "native_complete_functions": 3,
-      "native_conditional_instructions": 13,
+      "VFS_groups": 44,
+      "native_complete_functions": 6,
+      "native_conditional_instructions": 86,
       "host_asan": true,
       "ENGINE_fresh_TUs": 1,
       "ENGINE_reused_TUs": 61,
       "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0232/README.md"
+      "evidence": "evidence/iteration-0233/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -618,9 +615,9 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_P9_task": {
-      "id": "P9M2A5H2",
+      "id": "P9M2A5H3",
       "status": "TODO",
-      "next_concrete_step": "P9M2A5H2 map the complete native read/open entry and the producer of its caller-supplied path failure flag at422773/422992 before extending path-failure semantics. Use exact iteration0232/proposal. Establish register/stack arguments, normal/exists modes, loose/ZIP/pure guards and actual wrapper callsites; do not infer the flag from current uniqueFILE. H1 builder421b10/wrapper421c10/SVexists432d20 and normal valid-path ownership are closed; reuse them. Implement only a demonstrated connected delta with actual changed-source/components and one affected-TU build. Retain all pure/path/reference/lifetime guards and original GSC/resources. Public two-slot return ABI and external consumers remain a separate reviewed migration, not an automatic client interface change. G2B producer/MSS, peer/module/transfer, UI7 and frozen OFF integrations remain blocked independently."
+      "next_concrete_step": "P9M2A5H3 qualify native loose-file admission under fs_restrict/nonzero server allow-list in exact iteration0233/proposal. Reuse complete native reader4226a0 and closed H1/H2A proofs; execute only the newly relevant suffix/admission branches with actual provider fixtures, compare current production consumers and preserve all pure/path/ownership guards. Determine native allowed suffixes and short-name safety before implementation; do not copy RTCW extensions by analogy. Codkey versus rtcwkey consumer namespace and nonzero-policy caller/lifetime are separate pending integration tasks, not license-check deletion. Implement a demonstrated connected delta with actual VFS/changed-TU compile; no new public threaded API or automatic client/OFF/server-owner activation."
     },
     "pre_existing_CG_declaration_warnings": {
       "evidence": "evidence/iteration-0200/validation-summary.json",
@@ -655,11 +652,11 @@
       "replay_only_with_new_dependency": true
     },
     "user_config_owner_review": {
-      "status": "CALLER_OWNED_OS_PATH_COMPONENT_PASS",
-      "candidate_tree": "d6dfa68c85db660601bcd6536879cd48322cff32",
-      "candidate_src_tree": "a4a406287f6636b74f049f9180d8673462b42718",
+      "status": "READER_ABI_AND_PREFIX_COMPONENT_PASS",
+      "candidate_tree": "7ed0e4dfca5d99b0e8007e155e618f922ebb818a",
+      "candidate_src_tree": "b5f5be883867dc5a61a99f6b6c66f296841c3d4b",
       "not_applied": true,
-      "evidence": "evidence/iteration-0232/README.md",
+      "evidence": "evidence/iteration-0233/README.md",
       "remaining": [
         "BLOCKED native error7/UI export warning delivery, folder-list UI and Asian text/glyph consumers",
         "UI/CG bridge/visible escape gap/full Windows/menu ABI/startup/game",
@@ -743,14 +740,25 @@
       "evidence": "evidence/iteration-0231/QUIT_CLEANUP_CONTRACT.json"
     },
     "native_os_path_core": {
-      "status": "H1_COMPONENT_PASS_H2_READER_FLAG_PENDING",
+      "status": "H1_H2A_COMPONENT_PASS_NONZERO_INTEGRATION_PENDING",
       "iteration": 232,
       "native_builder": "0x421b10",
       "native_wrapper": "0x421c10",
       "native_SVexists": "0x432d20",
       "shared_return_ABI_retained": true,
       "game_acceptance": false,
-      "evidence": "evidence/iteration-0232/OS_PATH_CONTRACT.json"
+      "evidence": "evidence/iteration-0233/READER_ABI_CONTRACT.json",
+      "ordinary_read_policy": 0
+    },
+    "native_read_policy": {
+      "status": "H2A_COMPONENT_PASS_H2B_NONZERO_OWNER_PENDING",
+      "iteration": 233,
+      "entry": "0x4226a0",
+      "unique_independent": true,
+      "normal_policy": 0,
+      "public_signature_unchanged": true,
+      "game_acceptance": false,
+      "evidence": "evidence/iteration-0233/READER_ABI_CONTRACT.json"
     }
   },
   "pending_game_acceptance": [

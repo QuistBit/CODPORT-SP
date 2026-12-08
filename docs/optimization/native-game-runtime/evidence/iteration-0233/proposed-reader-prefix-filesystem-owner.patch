@@ -1,0 +1,13 @@
+diff --git a/src/qcommon/files.c b/src/qcommon/files.c
+index d7d8199b869e3044716d5ea11d47a5c6b9079911..b9bb9dcc762d95c0650eac17d292130149e97249 100644
+--- a/src/qcommon/files.c
++++ b/src/qcommon/files.c
+@@ -1247,7 +1247,7 @@ int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueF
+ 
+ 	Com_sprintf( demoExt, sizeof( demoExt ), ".dm_%d",PROTOCOL_VERSION );
+ 	// qpaths are not supposed to have a leading slash
+-	if ( filename[0] == '/' || filename[0] == '\\' ) {
++	while ( filename[0] == '/' || filename[0] == '\\' ) {
+ 		filename++;
+ 	}
+ 

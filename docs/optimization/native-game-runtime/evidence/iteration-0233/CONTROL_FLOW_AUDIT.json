@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "complete_native_functions": 6,
+  "native_bytes": 2264,
+  "absolute_operands": 67,
+  "direct_call_sites": 57,
+  "conditional_instructions": 86,
+  "all_nonoperand_bytes_unchanged": true,
+  "scope": "complete reader/wrappers/allocator/builder/filelength executed on loose-file and allocation paths; ZIP/pure/copy success paths not executed",
+  "host_ASan": "fixture memory and real production VFS instrumented; original instructions uninstrumented; CRT/comparison/error/cookie boundaries declared",
+  "fail_closed_uncovered_calls": true,
+  "native_instruction_bytes_not_published": true
+}

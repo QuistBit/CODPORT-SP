@@ -1,5 +1,7 @@
 # Configuration status
 
+**E0235/0233 — package precedence for repeated prefixes corrected.** Four real ZIP/loose collision cases now select the package entry, matching native normalization.44VFS groups/plain+ASan preserve original resources/config persistence. Existing key/path/pure guards retained; key namespace requires its own consumer audit. [evidence/native reader ABI and prefixes](evidence/iteration-0233/README.md)
+
 **E0234/0232 — path guard/ownership corrected, original CFG unchanged.** Actual nested write/append/read and home/mod config persistence pass40VFS groups/plain+ASan; oversize path is rejected before truncation. No mission-specific config/resource changes. Accumulated runtime integration pending. [evidence/caller-owned OS paths](evidence/iteration-0232/README.md)
 
 **E0233/0231 — config/parser algorithms unchanged.**35actual FS/ZIP/Cvar/config groups pass/plain+ASan with loaded lifetime and explicit metadata cleanup. Normal common quit remains after config/log shutdown and filesystem retirement; no blanket FS_Shutdown cleanup. No mission-specific CFG/original-resource edits. [evidence/explicit quit cleanup](evidence/iteration-0231/README.md)
