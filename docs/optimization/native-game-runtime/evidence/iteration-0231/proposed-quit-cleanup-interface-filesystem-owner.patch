@@ -1,0 +1,81 @@
+diff --git a/src/qcommon/common.c b/src/qcommon/common.c
+index 2640214c1813b9b3cd720a348f7736afed561127..eb625c781fa8125d4d28736aa219378b9abc3f1e 100644
+--- a/src/qcommon/common.c
++++ b/src/qcommon/common.c
+@@ -402,6 +402,7 @@ void Com_Quit_f( void ) {
+ 		CL_Shutdown();
+ 		Com_Shutdown();
+ 		FS_Shutdown( qtrue );
++		FS_ClearServerPakMetadata();
+ 	}
+ 	Sys_Quit();
+ }
+diff --git a/src/qcommon/files.c b/src/qcommon/files.c
+index bf8e3c1a2c8bd9e21b6079e80a7956f0f6fa0136..57de02569eb51361a3ed3b01a2da6de8dd46e423 100644
+--- a/src/qcommon/files.c
++++ b/src/qcommon/files.c
+@@ -3279,6 +3279,17 @@ separated checksums will be checked for files, with the
+ exception of .cfg and .dat files.
+ =====================
+ */
++static void FS_ClearServerLoadedPaks( void ) {
++	int i;
++	for ( i = 0; i < fs_numServerPaks; ++i ) {
++		if ( fs_serverPakNames[i] ) {
++			Z_Free( fs_serverPakNames[i] );
++		}
++		fs_serverPakNames[i] = NULL;
++	}
++	fs_numServerPaks = 0;
++}
++
+ void FS_PureServerSetLoadedPaks( const char *pakSums, const char *pakNames ) {
+ 	int i, c, d;
+ 
+@@ -3289,6 +3300,7 @@ void FS_PureServerSetLoadedPaks( const char *pakSums, const char *pakNames ) {
+ 		c = MAX_SEARCH_PATHS;
+ 	}
+ 
++	FS_ClearServerLoadedPaks();
+ 	fs_numServerPaks = c;
+ 
+ 	for ( i = 0 ; i < c ; i++ ) {
+@@ -3299,12 +3311,6 @@ void FS_PureServerSetLoadedPaks( const char *pakSums, const char *pakNames ) {
+ 		Com_DPrintf( "Connected to a pure server.\n" );
+ 	}
+ 
+-	for ( i = 0 ; i < c ; i++ ) {
+-		if ( fs_serverPakNames[i] ) {
+-			Z_Free( fs_serverPakNames[i] );
+-		}
+-		fs_serverPakNames[i] = NULL;
+-	}
+ 	if ( pakNames && *pakNames ) {
+ 		Cmd_TokenizeString( pakNames );
+ 
+@@ -3339,6 +3345,11 @@ static void FS_ClearServerReferencedPaks( void ) {
+ 	fs_numServerReferencedPaks = 0;
+ }
+ 
++void FS_ClearServerPakMetadata( void ) {
++	FS_ClearServerLoadedPaks();
++	FS_ClearServerReferencedPaks();
++}
++
+ void FS_PureServerSetReferencedPaks( const char *pakSums, const char *pakNames ) {
+ 	int i, c, d;
+ 	Cmd_TokenizeString( pakSums );
+diff --git a/src/qcommon/qcommon.h b/src/qcommon/qcommon.h
+index eb50fc6f45048672705a38fb2559751ae4d1ec89..569aec6e28f7b697b99b9adcc019d90540d6e4ec 100644
+--- a/src/qcommon/qcommon.h
++++ b/src/qcommon/qcommon.h
+@@ -639,6 +639,9 @@ void FS_ClearPakReferences( int flags );
+ // clears referenced booleans on loaded pk3s
+ 
+ void FS_PureServerSetReferencedPaks( const char *pakSums, const char *pakNames );
++// Release server pak metadata at the common quit boundary, after FS_Shutdown.
++void FS_ClearServerPakMetadata( void );
++
+ void FS_PureServerSetLoadedPaks( const char *pakSums, const char *pakNames );
+ // If the string is empty, all data sources will be allowed.
+ // If not empty, only pk3 files that match one of the space

@@ -1,5 +1,7 @@
 # Filesystem status
 
+**E0233/0231 — explicit metadata cleanup component-qualified.** Loaded/reference clear primitives connected after actual filesystem shutdown at common normal quit; direct FS_Shutdown retains metadata. Current loaded grow/shrink/clear releases old tail without changing admission.15native/consumer groups/plain+ASan/35actualVFS. G2B full loaded producer/MSS and next native OS-path builder remain separate. [evidence/explicit quit cleanup](evidence/iteration-0231/README.md)
+
 **E0232/0230 — loaded-entry contract QUALIFIED; admission implementation UNVERIFIED/BLOCKED.**13native traces confirm count-change discard and same-count pair-membership reuse, with MSS resource helper8 on replacement; real stack probe preserved. Current port admission remains unchanged because cold native0/current2 requires actual producer/wrapper mapping before adoption. G3 explicit common cleanup remains available. [evidence/loaded metadata contract](evidence/iteration-0230/README.md)
 
 **E0231/0229 — referenced server metadata owner MATCHED at declared boundary.** Old-count name retirement, count/name pairing/ERR_DROP1 and late count publication restored;20native/stateful groups/21alloc+21free per owner/0live/plain+ASan,32actualVFS. FS_Shutdown retention preserved; loaded staged owner/common cleanup remain G2/G3, no broad lifecycle claim. [evidence/referenced metadata owner](evidence/iteration-0229/README.md)

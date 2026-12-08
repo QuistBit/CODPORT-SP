@@ -1,5 +1,7 @@
 # Cvar status
 
+**E0233/0231 — no Cvar change; current pure admission retained.** Loaded metadata now retires old names before current count publication; valid nonzero admission remains active. Quit clears only at its mapped shutdown phase. Captured434760 behavior/MSS callback not copied or disabled. [evidence/explicit quit cleanup](evidence/iteration-0231/README.md)
+
 **E0232/0230 — current pure admission retained.** Valid two-pair input establishes port count2 while captured434760 retains0 from cold state. This is a rejected transplant counterexample, not authorization to disable sv_pure or change registration. Native entry/producer semantics remain G2B. [evidence/loaded metadata contract](evidence/iteration-0230/README.md)
 
 **E0231/0229 — referenced systeminfo metadata consumer restored.** No Cvar registration change. Real cl_parse consumer now reaches paired checksum/name validation and owned count publication; Cmd tokenizer/source is unchanged and bound as a declared leaf. Loaded metadata/critical-section handling remains G2, not assumed equivalent. [evidence/referenced metadata owner](evidence/iteration-0229/README.md)

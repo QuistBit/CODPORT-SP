@@ -1,5 +1,11 @@
 # Задачи Native Campaign Restoration
 
+**0231/E0233 — P9M2A5G3 DONE at component/review boundary.** Exact registered native quit/clear order mapped; internal interface and old-count loaded lifetime repair connected.15native/consumer groups/plain+ASan/39alloc+39free/0live,35VFS/ENGINE2TU+link. Direct FS_Shutdown retention and current admission preserved. [evidence/explicit quit cleanup](evidence/iteration-0231/README.md)
+
+**G2B remains BLOCKED** on actual loaded producer/MSS contract; no blind transplant. Game shutdown/restart and accumulated shared-interface integration remain unaccepted.
+
+**P9M2A5H TODO — native OS-path builder/provider boundary.** Depends on stable FS query/metadata/resource controls. Acceptance: exact native ABI/owned output/normal path semantics and any demonstrated connected correction, preserving guards. P9M2A5H qualify the native OS-path builder421b10 and actual read/write/exists consumers in exact iteration0231/proposal. Establish entry ABI, caller-owned output/bounds, normal base/game/file composition, separators and root fallback before implementation. Reuse E0222 constructor/provider and actual VFS witnesses, including static432d20 fs_homepath evidence; close only the unqualified builder/provider boundary, not prior catalog/query/metadata proofs. Preserve existing path/pure/ownership guards and original resources; implement a demonstrated connected delta with changed-source/components and CPU/wall only if optimizing. Build helper must restore each TU header profile and record per-TU hashes; files profile must not bleed into common. G2B producer/MSS contract remains blocked, no blind434760 transplant or frozen OFF/client integration.
+
 **0230/E0232 — G2A DONE diagnostic; accepted E0231 review unchanged.** cdecl ABI, real stack probe and13captured metadata traces qualified; critical8/ordered-search/blind transplant hypotheses rejected. No production change. [evidence/loaded metadata contract](evidence/iteration-0230/README.md)
 
 **P9M2A5G2B BLOCKED — original producer/entry purpose and MSS boundary.** Needs actual434760 caller/global-owner evidence plus typed4458a0(8) resource semantics. Captured cold admission must not replace the current guard by analogy; no no-op production callback/frozen OFF integration. Does not block G3.

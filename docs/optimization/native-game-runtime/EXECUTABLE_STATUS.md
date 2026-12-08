@@ -1,5 +1,7 @@
 # Native executable status
 
+**E0233/0231 — cleanup review ENGINE built, no distribution.** files/common2freshTU+60qualified objects/link/3DLLreuse/no warnings; [dependency/header matrix/module hashes](evidence/iteration-0231/validation-summary.json). Accepted review remains unactivated; naming/Windows/full-game checks pending, user E0185 archives retained. [evidence/explicit quit cleanup](evidence/iteration-0231/README.md)
+
 **E0232/0230 — no new whole build/distribution.** Source/build inputs unchanged; accepted E0231 ENGINE and3DLLs hash-reused. Native contract fixture compiled plain+ASan with real probe, not full game acceptance. User E0185 archives/naming/Windows status unchanged. [evidence/loaded metadata contract](evidence/iteration-0230/README.md)
 
 **E0231/0229 — referenced owner review ENGINE built, no distribution.** files.c1freshTU+61qualified objects/link/3DLLreuse/no warnings; [sourceDependencies/module hashes](evidence/iteration-0229/validation-summary.json). Active/user E0185 binaries/archives and executable naming/full-game acceptance unchanged. [evidence/referenced metadata owner](evidence/iteration-0229/README.md)

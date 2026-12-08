@@ -1,5 +1,7 @@
 # Configuration status
 
+**E0233/0231 — config/parser algorithms unchanged.**35actual FS/ZIP/Cvar/config groups pass/plain+ASan with loaded lifetime and explicit metadata cleanup. Normal common quit remains after config/log shutdown and filesystem retirement; no blanket FS_Shutdown cleanup. No mission-specific CFG/original-resource edits. [evidence/explicit quit cleanup](evidence/iteration-0231/README.md)
+
 **E0232/0230 — no production/config/parser change.** Actual unchanged Cmd tokenization is a declared native-test leaf. Existing E0231 configuration/catalog/32VFS evidence reused; native full lexer/capacity behavior is not inferred. [evidence/loaded metadata contract](evidence/iteration-0230/README.md)
 
 **E0231/0229 — configuration/parser behavior unchanged.**32actual FS/ZIP/Cvar/config groups pass/plain+ASan including referenced metadata grow/shrink/clear/retention and existing catalog/config controls. No mission-specific CFG or original-resource modifications; native tokenizer capacity remains outside this owner proof. [evidence/referenced metadata owner](evidence/iteration-0229/README.md)

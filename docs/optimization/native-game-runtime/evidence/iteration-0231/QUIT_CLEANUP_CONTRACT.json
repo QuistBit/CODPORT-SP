@@ -1,0 +1,21 @@
+{
+  "status": "EXPLICIT_QUIT_METADATA_CLEANUP_COMPONENT_PASS",
+  "normal_owner": "native quit42e970 registered at430188; port Com_Quit_f, not log-only Com_Shutdown",
+  "interface": "ENGINE-internal FS_ClearServerPakMetadata declaration; review patch includes primary header/common/files, no DLL/syscall/export table change",
+  "normal_order": "FS_Shutdown(true) retains metadata, loaded clear then referenced clear, Sys_Quit",
+  "recursive": "existing fast exit skips normal cleanup; component teardown separate",
+  "loaded_compatibility_repair": "existing current-port loaded admission retained, only old-count retirement moved before count publication; grow/shrink/clear/repeat no longer orphan tail names. Captured434760 not transplanted.",
+  "retention": "direct FS_Shutdown unchanged, no implicit metadata cleanup",
+  "counts": {
+    "quit_groups": 15,
+    "allocations_per_backend": 39,
+    "frees_per_backend": 39,
+    "live": 0,
+    "VFS_groups": 35
+  },
+  "header_reuse": "only one new void prototype/comment; common/files freshly compiled, other60objects hash-reused with all prior declarations/layouts unchanged",
+  "build_profile": "failed first shared-input compile exposed prior TU header profile bleeding; restored per-TU headers as qualified E0217 builder does, fresh build directory and per-TU hashes retained",
+  "G2B": "producer/MSS boundary remains blocked, original loaded cold behavior not adopted",
+  "next": "qualify native OS-path builder421b10 and read/write/exists consumers without repeating closed metadata proofs",
+  "no_full_game_or_performance_claim": true
+}
