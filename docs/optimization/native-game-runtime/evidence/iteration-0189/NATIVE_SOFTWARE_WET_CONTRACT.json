@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "iteration": 189,
+  "experiment": "E0191",
+  "qualification": "BOUNDED CONNECTED NATIVE BASE2D SOFTWARE WET DRIVER/SOURCE/DSP/PCM REVIEW PATCH",
+  "ownership": "actual CL cgame invocationIdentity/serverId + real sound audio_instance/rate; no actor pointer in DSP. Per-voice proof independently gates every send and whole PCM block.",
+  "resource": "Owned26 rows extracted from checksum-pinned local370688-byte mss32.dll PE section; CRC3e413b95, no copied table in source",
+  "DSP": "One mono int32 Q11 input ring, four comb and two allpass float delay lines, four filter history values and six cursors; exact x87 original operation/store order, room reprogram even same ID, prior master wet/read reposition, unsigned deadline+100ms, history retained",
+  "source": "Original canonical bytes; same old fraction/history for speculative mono wet and separate dry. Actual original flags omit filter bit4 for wet, so mono wet uses unfiltered phase sampling, not dry interpolation/filter quotient. Dry phase alone is committed. Wet0 coefficient skips merge; zero dry source prefix behavior retained.",
+  "transaction": "Two refcounted owned history banks; clone/stage and publish only after source/class/clock/map/config seals. Retire detaches root; pending ref survives reset. Calling-thread abort releases exact resident stage; old completion cannot release newer stage. Cache/actor clear preserves driver tail.",
+  "pause": "No before/process/source cursor or arm on paused output; history and pending fresh intent preserved. Whole original audio device pause/resume is outside this component acceptance.",
+  "current": "Fresh2D inherits current sample wet; global pulse catches eligible active BASE2D rows after actual wet frame, including final target step.3D override state is separate from software room state.",
+  "proof": {
+    "protocol_cases_per_mode": 6240,
+    "control_words": 12,
+    "source_and_dry_scalars": 26142720,
+    "DSP_stereo_Q11_scalars": 81469440,
+    "mismatches": 0,
+    "PCM_digest": "f06f40bccf60eb81",
+    "connected_groups": 6,
+    "reentry_groups": 2,
+    "bounds_groups": 1200
+  },
+  "rejected": "Reusing dry filtered resampling for mono wet is rejected by exact room22/11025->22050/unit coefficient counterexample:16295936 vs16973824 at first scalar after room change; corrected flags path matches full new grid.",
+  "limits": [
+    "OFF/HOLD review composition only; active E0185 source and user archives unchanged",
+    "Win32 x86 MSVC current-CW x87 implementation qualified; other compilers/architectures are not accepted",
+    "Native comparison uses64-frame stereo output at22050/44100, mono8/16 sources11025/12345/22050/33075/44100, all26 original room rows and12CW; variable output-quantum/outer driver buffering policy is not yet qualified",
+    "Private pinned local MSS is opened as data only for room parameters; no original code called in production and no original tables/binaries published; other MSS variants not admitted",
+    "Driver DSP tail is independent of actor/source rows; source sends retain actual per-voice GAME/owner/resource/clock seals",
+    "Actual component CG/CL/native PCM paths and reset/current-query reentry execute; outer GAME source grant/VFS/clock/DMA are authored leaves, no full device/campaign/save lifecycle acceptance",
+    "CommonError production cleanup compiled; component directly exercises resident abort and nested newer stage; full engine nonlocal-error unwind not game-tested",
+    "ASan instruments linked component C/C++, not original MSS/relocated ASM/prebuilt OpenAL/whole game",
+    "AL2D continues its previous physical backend/cache domain; shared software DSP there, stream32..44 and whole profile integration remain unfinished",
+    "No speed, full tick or Training acceptance"
+  ]
+}
