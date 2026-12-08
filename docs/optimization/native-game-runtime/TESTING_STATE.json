@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 210,
+  "last_completed_development_iteration": 211,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 146,
+    "completed_iterations_since_anchor": 147,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 210
+      "last_checked_iteration": 211
     }
   },
   "last_full_training_attempt": {
@@ -452,42 +452,44 @@
       }
     ],
     "last_research_result": {
-      "id": "E0212-native-Windows-startup-owner",
-      "iteration": 210,
-      "source_parent": "35ffc4c0a72b320679124416cf991c4836595a7c",
+      "id": "E0213-connected-Windows-common-owner",
+      "iteration": 211,
+      "source_parent": "ad64b3410a4c2d200c7651142ac6fe64e1e0e924",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "fe6b7ccb87296ec7b33d3c242998762a1d447982",
-      "candidate_src_tree": "1eb7fb636773f2620a014280319e28bd6fdbddb3",
-      "status": "NATIVE_CONTROLLER_COMPONENT_PASS_PORT_BRIDGE_PENDING",
+      "candidate_tree": "0814942f3eb3123d2328e43bc4ff0b9992f3eece",
+      "candidate_src_tree": "fdade690f656eafcb17998466dfa11084e643f92",
+      "status": "REVIEW_ONLY_WINDOWS_COMMON_COMPONENT_PASS",
       "active_production_changed": false,
-      "proposal_changed": false,
-      "component_groups_per_mode": 20,
+      "proposal_changed": true,
+      "component_groups_per_mode": 29,
       "host_asan": true,
       "native_conditional_instructions": 16,
-      "ENGINE_rebuild": false,
-      "modules_reused": 4,
+      "ENGINE_fresh_TUs": 2,
+      "ENGINE_reused_TUs": 60,
+      "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0210/README.md"
+      "evidence": "evidence/iteration-0211/README.md"
     },
     "last_component_result": {
-      "id": "E0212-native-Windows-startup-owner",
-      "iteration": 210,
-      "source_parent": "35ffc4c0a72b320679124416cf991c4836595a7c",
+      "id": "E0213-connected-Windows-common-owner",
+      "iteration": 211,
+      "source_parent": "ad64b3410a4c2d200c7651142ac6fe64e1e0e924",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "fe6b7ccb87296ec7b33d3c242998762a1d447982",
-      "candidate_src_tree": "1eb7fb636773f2620a014280319e28bd6fdbddb3",
-      "status": "NATIVE_CONTROLLER_COMPONENT_PASS_PORT_BRIDGE_PENDING",
+      "candidate_tree": "0814942f3eb3123d2328e43bc4ff0b9992f3eece",
+      "candidate_src_tree": "fdade690f656eafcb17998466dfa11084e643f92",
+      "status": "REVIEW_ONLY_WINDOWS_COMMON_COMPONENT_PASS",
       "active_production_changed": false,
-      "proposal_changed": false,
-      "component_groups_per_mode": 20,
+      "proposal_changed": true,
+      "component_groups_per_mode": 29,
       "host_asan": true,
       "native_conditional_instructions": 16,
-      "ENGINE_rebuild": false,
-      "modules_reused": 4,
+      "ENGINE_fresh_TUs": 2,
+      "ENGINE_reused_TUs": 60,
+      "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0210/README.md"
+      "evidence": "evidence/iteration-0211/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -533,23 +535,24 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0212-native-Windows-startup-owner",
-      "iteration": 210,
-      "source_parent": "35ffc4c0a72b320679124416cf991c4836595a7c",
+      "id": "E0213-connected-Windows-common-owner",
+      "iteration": 211,
+      "source_parent": "ad64b3410a4c2d200c7651142ac6fe64e1e0e924",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "fe6b7ccb87296ec7b33d3c242998762a1d447982",
-      "candidate_src_tree": "1eb7fb636773f2620a014280319e28bd6fdbddb3",
-      "status": "NATIVE_CONTROLLER_COMPONENT_PASS_PORT_BRIDGE_PENDING",
+      "candidate_tree": "0814942f3eb3123d2328e43bc4ff0b9992f3eece",
+      "candidate_src_tree": "fdade690f656eafcb17998466dfa11084e643f92",
+      "status": "REVIEW_ONLY_WINDOWS_COMMON_COMPONENT_PASS",
       "active_production_changed": false,
-      "proposal_changed": false,
-      "component_groups_per_mode": 20,
+      "proposal_changed": true,
+      "component_groups_per_mode": 29,
       "host_asan": true,
       "native_conditional_instructions": 16,
-      "ENGINE_rebuild": false,
-      "modules_reused": 4,
+      "ENGINE_fresh_TUs": 2,
+      "ENGINE_reused_TUs": 60,
+      "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0210/README.md"
+      "evidence": "evidence/iteration-0211/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -600,9 +603,9 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_P9_task": {
-      "id": "P9M2A3B",
+      "id": "P9M2A4",
       "status": "TODO",
-      "next_concrete_step": "P9M2A3B implement the connected Windows/common startup owner in the isolated iteration0209 configuration proposal, using E0212 as the native reference rather than another controller census. Add the private common persistent-latch boundary with real Windows initialization consumer and paired clean-quit cleanup; ordinary safe/cvar_restart consumption must not set it. Preserve hidden four-byte PID marker, module-basename matching for another live PID, YES/NO/CANCEL/failure behavior and existing guarded FS restart. Before wiring allowdupe and error exits, resolve their actual marker-buffer lifetime/callers; the post-init capture is not initial-state proof. Use the actual native controller/observer fixture for changed-C comparison, compile affected common/Windows ENGINE TUs and link, reuse all unchanged E0211/writer/module evidence. The MessageBoxA import is now resolved via direct USER32 export RVA; do not retry address-only GetProcAddress matching or invoke raw exports/unhook anything. Keep recommendation/configure.cfg as a separate task, server owner/OFF sound/E0185 unchanged, no GUI/device/full Training retry without new input evidence."
+      "next_concrete_step": "P9M2A4 reconstruct the original recommendation/configure.cfg startup owner as the next independent configuration mechanism. Use saved42f5d0 body and42ff47..42ffab caller order, identify actual saved archived-setting preservation and hardware/recommended decisions, then pair only proven common consumers. Original post-recommendation command-line override42ffa3 must retain authority. Do not repeat the closed config census, Windows controller/export probe or unchanged owner/queue/save/device/GUI tests. Keep the six-file iteration0211 configuration candidate separate/review-only; original early Windows localization, low-memory exit cleanup and full marker/UI/profile acceptance remain pending integration, with declared owned-cleanup/path-failure guards. Reuse29bridge groups/native16branches/2freshENGINE TUs+60objects/3DLL hashes until dependencies change. Server owner, OFF sound, E0185 GAME/archive and 20Hz actor semantics unchanged."
     },
     "pre_existing_CG_declaration_warnings": {
       "evidence": "evidence/iteration-0200/validation-summary.json",
@@ -637,11 +640,11 @@
       "replay_only_with_new_dependency": true
     },
     "user_config_owner_review": {
-      "status": "COMMANDLINE_PASS_NATIVE_WINDOWS_QUALIFIED_PORT_BRIDGE_PENDING",
-      "candidate_tree": "fe6b7ccb87296ec7b33d3c242998762a1d447982",
-      "candidate_src_tree": "1eb7fb636773f2620a014280319e28bd6fdbddb3",
+      "status": "WINDOWS_COMMON_CONNECTED_COMPONENT_PASS_RECOMMENDED_INTEGRATION_PENDING",
+      "candidate_tree": "0814942f3eb3123d2328e43bc4ff0b9992f3eece",
+      "candidate_src_tree": "fdade690f656eafcb17998466dfa11084e643f92",
       "not_applied": true,
-      "evidence": "evidence/iteration-0210/README.md"
+      "evidence": "evidence/iteration-0211/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -959,6 +962,14 @@
       "reason": "Original persistent Windows marker/recommended startup and complete CFG/VFS/user-profile semantics before integration",
       "candidate_tree": "fe6b7ccb87296ec7b33d3c242998762a1d447982",
       "evidence": "evidence/iteration-0209/README.md"
+    },
+    {
+      "id": "E0213-Windows-common-review",
+      "iteration": 211,
+      "status": "PROPOSAL_NOT_ACTIVATED",
+      "reason": "Early localization/low-memory/owned guard policy/recommended startup/real marker and profile acceptance",
+      "candidate_tree": "0814942f3eb3123d2328e43bc4ff0b9992f3eece",
+      "evidence": "evidence/iteration-0211/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -1103,7 +1114,7 @@
     "review_candidate_src_tree": "7e9f97f1bfc9e7ba647b4f48b64d537ea4aec06f",
     "completed_part": "E0200 coupled original requested-bit contract9ENGINE/8direct controls and1280copy cases/config ASan. ENGINE raw1/2both requestWFX16, literal8different; guessed Cvar8quantizer rejected, no production/inert setting. E0199 mono composition unchanged, whole profile/native key metadata/device/UI/game pending.",
     "review_candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
-    "next_concrete_step": "Keep frozen OFF sound unchanged; continue independent P9M2A3B implement the connected Windows/common startup owner in the isolated iteration0209 configuration proposal, using E0212 as the native reference rather than another controller census. Add the private common persistent-latch boundary with real Windows initialization consumer and paired clean-quit cleanup; ordinary safe/cvar_restart consumption must not set it. Preserve hidden four-byte PID marker, module-basename matching for another live PID, YES/NO/CANCEL/failure behavior and existing guarded FS restart. Before wiring allowdupe and error exits, resolve their actual marker-buffer lifetime/callers; the post-init capture is not initial-state proof. Use the actual native controller/observer fixture for changed-C comparison, compile affected common/Windows ENGINE TUs and link, reuse all unchanged E0211/writer/module evidence. The MessageBoxA import is now resolved via direct USER32 export RVA; do not retry address-only GetProcAddress matching or invoke raw exports/unhook anything. Keep recommendation/configure.cfg as a separate task, server owner/OFF sound/E0185 unchanged, no GUI/device/full Training retry without new input evidence.",
+    "next_concrete_step": "Keep frozen OFF sound unchanged; continue independent P9M2A4 reconstruct the original recommendation/configure.cfg startup owner as the next independent configuration mechanism. Use saved42f5d0 body and42ff47..42ffab caller order, identify actual saved archived-setting preservation and hardware/recommended decisions, then pair only proven common consumers. Original post-recommendation command-line override42ffa3 must retain authority. Do not repeat the closed config census, Windows controller/export probe or unchanged owner/queue/save/device/GUI tests. Keep the six-file iteration0211 configuration candidate separate/review-only; original early Windows localization, low-memory exit cleanup and full marker/UI/profile acceptance remain pending integration, with declared owned-cleanup/path-failure guards. Reuse29bridge groups/native16branches/2freshENGINE TUs+60objects/3DLL hashes until dependencies change. Server owner, OFF sound, E0185 GAME/archive and 20Hz actor semantics unchanged.",
     "driver_quantum_live_blocker": {
       "task": "C4A2",
       "status": "BLOCKED",

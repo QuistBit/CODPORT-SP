@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0213/0211 — Windows/common owner correctness, no speed A/B.**29groups/config plain+ASan/native16branches,2freshENGINE TUs+60objects/link/3DLL reuse. Process CPU/wall/memory and actual source/dependency/object/binary hashes in [validation](evidence/iteration-0211/validation-summary.json); recorded OS leaves do not measure real startup/profile cost. ZeroC4013; pre-existing C4996 retained.
+
 **E0212/0210 — native Windows controller correctness only.**20groups/config plain+ASan/16native conditional instructions; process CPU/wall/memory and module reuse hashes in [validation](evidence/iteration-0210/validation-summary.json). No production source change/rebuild or comparable speed A/B. Recording OS leaves cannot measure full Windows startup/profile cost.
 
 **E0211/0209 — safe policy correctness, no speed A/B.**37groups/config plain+ASan;52original conditional instructions unchanged.1freshENGINE common.c/61qualified objects/link,3DLL hashes reused. Process CPU/wall/memory in [receipts](evidence/iteration-0209/validation-summary.json) describe validation, not full startup cost. Unchanged E0210 writer/FS evidence reused; no software FPS or server-tick claim.
