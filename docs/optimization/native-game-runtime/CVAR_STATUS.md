@@ -1,5 +1,15 @@
 # Cvar status
 
+**E0227/0225 — cl_languagetranslate has its actual ENGINE consumer; full visible behavior PARTIAL.** [evidence/language selection and translation](evidence/iteration-0225/README.md)
+
+| Original name | Default/flags | Review status | Real consumer / remaining boundary |
+|---|---|---|---|
+| cl_languagetranslate |1/32 LATCH|ENGINE_GATE_MATCHED; client integration PARTIAL|FS_StringEdTranslate/native49f050; current integer, identity on disabled/short, raw-key getter; marker/UI/CG transport pending|
+| cl_language |0/33 ARCHIVE+LATCH|SELECTION_COMPONENT_MATCHED|actual catalog admission/ordered retries/force0; Asian text/glyph integration pending|
+| cl_languagewarnings / cl_languagewarningsaserrors |0/0|MISSING/BLOCKED|native error7 UI/export delivery must precede registration; no inert setting|
+
+17gate/7count/6attempt and17VFS/plain+ASan/ENGINE1freshTU/link; no full startup/menu/settings acceptance.
+
 **E0226/0224 — connected StringEd catalog component PASS; outer policy/UI integration PARTIAL.** Implemented the central ENGINE StringEd owning catalog and selected-language resource producer in the isolated review. Actual filesystem discovery/read/free now populate typed small strings and stable red-black nodes at init/restart/post-config; shutdown retires catalog entries and flags. Private getters/reset are real owners, while outer warning/fallback/Asian policy and UI/CG transport remain pending.19C/native/57source→2667entries and17VFS/current51files→2666entries/plain+ASan/ENGINE1freshTU/link.4a15b0 discovery does not parse English base. Private getters borrow owned text; no new warning/translation Cvars or DLL transport claimed. Review70e3ac328efe5b2c02b475d812bc4f0698a25dce/src9b75c5a5d65fa2d89477198d754091f2a09bce80 unactivated. [evidence/connected StringEd catalog](evidence/iteration-0224/README.md)
 
 **E0225/0223 — original StringEd storage domain qualified; port central owner still pending.** Qualified actual original reference/value/flag mutations, context setup, resets and getters under declared owned container/string boundaries. The two stored strings are effective text and a retained bracket form, rather than independent English/selected translations. #same copies a context-wide previous fallback value, including across references. Production catalog implementation is the next part.20functions/159jumps/19groups/57sources→2667entries/plain+ASan. Flag partial/full reset and getter mode are explicit; no Cvar meaning or public ABI inferred from bracket mode. Host STL/container boundary, real FS discovery/priority/bootstrap and UI/CG bridge remain pending. No source/review/module change; exact prior builds reused. [evidence/original StringEd storage](evidence/iteration-0223/README.md)

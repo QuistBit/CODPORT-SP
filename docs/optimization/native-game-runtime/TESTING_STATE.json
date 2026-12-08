@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 224,
+  "last_completed_development_iteration": 225,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 160,
+    "completed_iterations_since_anchor": 161,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 224
+      "last_checked_iteration": 225
     }
   },
   "last_full_training_attempt": {
@@ -452,56 +452,52 @@
       }
     ],
     "last_research_result": {
-      "id": "E0226-connected-StringEd-catalog",
-      "iteration": 224,
-      "source_parent": "95891a97698441f2760965e0217c3276fda6eb24",
+      "id": "E0227-language-selection-translation",
+      "iteration": 225,
+      "source_parent": "d7186ed13b979bdb8844f5287b40f14fbcabfea9",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "70e3ac328efe5b2c02b475d812bc4f0698a25dce",
-      "candidate_src_tree": "9b75c5a5d65fa2d89477198d754091f2a09bce80",
-      "status": "CONNECTED_STRINGED_CATALOG_COMPONENT_PASS_OUTER_BOOTSTRAP_PENDING",
+      "candidate_tree": "8458e6995857a09473ad8ecd1bdb2cbaaeaad475",
+      "candidate_src_tree": "a26254292a4d92e6d8bac6a0a3a43bb85e429262",
+      "status": "LANGUAGE_SELECTION_TRANSLATION_COMPONENT_PASS_UI_POLICY_PENDING",
       "active_production_changed": false,
       "proposal_changed": true,
-      "catalog_groups": 19,
-      "original_resource_records": 57,
-      "corpus_entries": 2667,
+      "count_groups": 7,
+      "attempt_groups": 6,
+      "translation_gate_groups": 17,
       "VFS_groups": 17,
-      "Steam_effective_files": 51,
-      "Steam_entries": 2666,
-      "native_complete_functions": 20,
-      "native_conditional_instructions": 159,
+      "native_complete_functions": 2,
+      "native_conditional_instructions": 21,
       "host_asan": true,
       "ENGINE_fresh_TUs": 1,
       "ENGINE_reused_TUs": 61,
       "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0224/README.md"
+      "evidence": "evidence/iteration-0225/README.md"
     },
     "last_component_result": {
-      "id": "E0226-connected-StringEd-catalog",
-      "iteration": 224,
-      "source_parent": "95891a97698441f2760965e0217c3276fda6eb24",
+      "id": "E0227-language-selection-translation",
+      "iteration": 225,
+      "source_parent": "d7186ed13b979bdb8844f5287b40f14fbcabfea9",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "70e3ac328efe5b2c02b475d812bc4f0698a25dce",
-      "candidate_src_tree": "9b75c5a5d65fa2d89477198d754091f2a09bce80",
-      "status": "CONNECTED_STRINGED_CATALOG_COMPONENT_PASS_OUTER_BOOTSTRAP_PENDING",
+      "candidate_tree": "8458e6995857a09473ad8ecd1bdb2cbaaeaad475",
+      "candidate_src_tree": "a26254292a4d92e6d8bac6a0a3a43bb85e429262",
+      "status": "LANGUAGE_SELECTION_TRANSLATION_COMPONENT_PASS_UI_POLICY_PENDING",
       "active_production_changed": false,
       "proposal_changed": true,
-      "catalog_groups": 19,
-      "original_resource_records": 57,
-      "corpus_entries": 2667,
+      "count_groups": 7,
+      "attempt_groups": 6,
+      "translation_gate_groups": 17,
       "VFS_groups": 17,
-      "Steam_effective_files": 51,
-      "Steam_entries": 2666,
-      "native_complete_functions": 20,
-      "native_conditional_instructions": 159,
+      "native_complete_functions": 2,
+      "native_conditional_instructions": 21,
       "host_asan": true,
       "ENGINE_fresh_TUs": 1,
       "ENGINE_reused_TUs": 61,
       "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0224/README.md"
+      "evidence": "evidence/iteration-0225/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -547,30 +543,28 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0226-connected-StringEd-catalog",
-      "iteration": 224,
-      "source_parent": "95891a97698441f2760965e0217c3276fda6eb24",
+      "id": "E0227-language-selection-translation",
+      "iteration": 225,
+      "source_parent": "d7186ed13b979bdb8844f5287b40f14fbcabfea9",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "70e3ac328efe5b2c02b475d812bc4f0698a25dce",
-      "candidate_src_tree": "9b75c5a5d65fa2d89477198d754091f2a09bce80",
-      "status": "CONNECTED_STRINGED_CATALOG_COMPONENT_PASS_OUTER_BOOTSTRAP_PENDING",
+      "candidate_tree": "8458e6995857a09473ad8ecd1bdb2cbaaeaad475",
+      "candidate_src_tree": "a26254292a4d92e6d8bac6a0a3a43bb85e429262",
+      "status": "LANGUAGE_SELECTION_TRANSLATION_COMPONENT_PASS_UI_POLICY_PENDING",
       "active_production_changed": false,
       "proposal_changed": true,
-      "catalog_groups": 19,
-      "original_resource_records": 57,
-      "corpus_entries": 2667,
+      "count_groups": 7,
+      "attempt_groups": 6,
+      "translation_gate_groups": 17,
       "VFS_groups": 17,
-      "Steam_effective_files": 51,
-      "Steam_entries": 2666,
-      "native_complete_functions": 20,
-      "native_conditional_instructions": 159,
+      "native_complete_functions": 2,
+      "native_conditional_instructions": 21,
       "host_asan": true,
       "ENGINE_fresh_TUs": 1,
       "ENGINE_reused_TUs": 61,
       "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0224/README.md"
+      "evidence": "evidence/iteration-0225/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -621,9 +615,9 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_P9_task": {
-      "id": "P9M2A5E3C",
+      "id": "P9M2A5F",
       "status": "TODO",
-      "next_concrete_step": "P9M2A5E3C complete the actual outer language admission/selection around the connected iteration0224/proposal catalog. Use E0223 original49ed40 count/attempt-order/Asian traces and E0226 real FS rebuild results, plus49ec90/49ef30/49f050. Restore real warning/translation consumers and current-language retry/force-zero/Asian ownership with original error-category boundaries explicit; do not treat4a15b0 as a base-English parse. It discovers catalog folder names; selected loader can succeed with zero matches if other catalog folders exist. Preserve typed catalog/reset/context/cache/flag semantics and51-effective-file versus57-archived-record controls. Reuse closed parser/store/VFS/build evidence until dependencies change. UI/CG text transport and visible106escape gap require a separate reviewed ABI/client integration patch, not automatic merging."
+      "next_concrete_step": "P9M2A5F audit and reconstruct the independent native pack reference/export/pure/checksum consumers in exact iteration0225/proposal. Map actual consumers and original marking/query semantics for FS_ClearPakReferences, FS_ReferencedPakChecksums/Names/PureChecksums, FS_LoadedPakChecksums/Names/PureChecksums, FS_PakIsPure and FS_ComparePaks, especially localized packs. Use existing20Bsearchpath/PK3/read/list evidence; implement only a demonstrated mismatch and run changed-source/components, without repeating closed catalog/selection/parser or GUI/hardware grids. Error7 warning delivery/folder-list UI and Asian text/glyph consumers remain BLOCKED on the separate reviewed client/common/renderer integration, not on user approval or the independent filesystem task. No automatic integration or new inert settings."
     },
     "pre_existing_CG_declaration_warnings": {
       "evidence": "evidence/iteration-0200/validation-summary.json",
@@ -658,13 +652,13 @@
       "replay_only_with_new_dependency": true
     },
     "user_config_owner_review": {
-      "status": "CONNECTED_STRINGED_CATALOG_COMPONENT_PASS_OUTER_BOOTSTRAP_PENDING",
-      "candidate_tree": "70e3ac328efe5b2c02b475d812bc4f0698a25dce",
-      "candidate_src_tree": "9b75c5a5d65fa2d89477198d754091f2a09bce80",
+      "status": "LANGUAGE_SELECTION_TRANSLATION_COMPONENT_PASS_UI_POLICY_PENDING",
+      "candidate_tree": "8458e6995857a09473ad8ecd1bdb2cbaaeaad475",
+      "candidate_src_tree": "a26254292a4d92e6d8bac6a0a3a43bb85e429262",
       "not_applied": true,
-      "evidence": "evidence/iteration-0224/README.md",
+      "evidence": "evidence/iteration-0225/README.md",
       "remaining": [
-        "outer language warnings/translation/current-language fallback/Asian/folder-list/40dd8b",
+        "BLOCKED native error7/UI export warning delivery, folder-list UI and Asian text/glyph consumers",
         "UI/CG bridge/visible escape gap/full Windows/menu ABI/startup/game",
         "localized reference/export/pure/checksum policy"
       ]
@@ -685,13 +679,21 @@
       "evidence": "evidence/iteration-0216/README.md"
     },
     "native_localized_filesystem_gap": {
-      "status": "CONNECTED_CATALOG_COMPONENT_FIXED_OUTER_POLICY_PENDING",
-      "iteration": 224,
-      "evidence": "evidence/iteration-0224/README.md",
+      "status": "SELECTION_TRANSLATION_FIXED_CLIENT_POLICY_AND_REFERENCE_EXPORT_PENDING",
+      "iteration": 225,
+      "evidence": "evidence/iteration-0225/README.md",
       "native_node_bytes": 20,
       "port_review_node_bytes": 20,
       "ignore_variable": "fs_ignoreLozalized",
-      "next_task": "P9M2A5E3C"
+      "next_task": "P9M2A5F"
+    },
+    "native_language_UI_policy": {
+      "status": "BLOCKED_CLIENT_CONSUMER_DEPENDENCIES",
+      "evidence": "evidence/iteration-0225/INTEGRATION_BLOCKERS.json",
+      "error7_mode": "cl_paused",
+      "warning_controls_not_registered": true,
+      "Asian_consumers_not_replaced_by_unused_flag": true,
+      "blocks_independent_filesystem": false
     }
   },
   "pending_game_acceptance": [
@@ -1161,7 +1163,7 @@
     "review_candidate_src_tree": "7e9f97f1bfc9e7ba647b4f48b64d537ea4aec06f",
     "completed_part": "E0200 coupled original requested-bit contract9ENGINE/8direct controls and1280copy cases/config ASan. ENGINE raw1/2both requestWFX16, literal8different; guessed Cvar8quantizer rejected, no production/inert setting. E0199 mono composition unchanged, whole profile/native key metadata/device/UI/game pending.",
     "review_candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
-    "next_concrete_step": "Keep frozen OFF sound unchanged; continue independent P9M2A5E3C complete the actual outer language admission/selection around the connected iteration0224/proposal catalog. Use E0223 original49ed40 count/attempt-order/Asian traces and E0226 real FS rebuild results, plus49ec90/49ef30/49f050. Restore real warning/translation consumers and current-language retry/force-zero/Asian ownership with original error-category boundaries explicit; do not treat4a15b0 as a base-English parse. It discovers catalog folder names; selected loader can succeed with zero matches if other catalog folders exist. Preserve typed catalog/reset/context/cache/flag semantics and51-effective-file versus57-archived-record controls. Reuse closed parser/store/VFS/build evidence until dependencies change. UI/CG text transport and visible106escape gap require a separate reviewed ABI/client integration patch, not automatic merging.",
+    "next_concrete_step": "Keep frozen OFF sound unchanged; continue independent P9M2A5F audit and reconstruct the independent native pack reference/export/pure/checksum consumers in exact iteration0225/proposal. Map actual consumers and original marking/query semantics for FS_ClearPakReferences, FS_ReferencedPakChecksums/Names/PureChecksums, FS_LoadedPakChecksums/Names/PureChecksums, FS_PakIsPure and FS_ComparePaks, especially localized packs. Use existing20Bsearchpath/PK3/read/list evidence; implement only a demonstrated mismatch and run changed-source/components, without repeating closed catalog/selection/parser or GUI/hardware grids. Error7 warning delivery/folder-list UI and Asian text/glyph consumers remain BLOCKED on the separate reviewed client/common/renderer integration, not on user approval or the independent filesystem task. No automatic integration or new inert settings.",
     "driver_quantum_live_blocker": {
       "task": "C4A2",
       "status": "BLOCKED",
