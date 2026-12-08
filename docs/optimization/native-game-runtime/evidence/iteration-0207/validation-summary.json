@@ -1,0 +1,426 @@
+{
+  "schema": 1,
+  "iteration": 207,
+  "experiment": "E0209",
+  "parent": "5b0000ce828e59fd342a8da59e0af6ee75d03bce",
+  "status": "P9M1C2C2_BOUNDED_PERSISTENCE_CALLERS_QUALIFIED_FULL_GSC_SAVE_BLOCKED",
+  "source_unchanged": "79991b77caad96c7e8fee48d73e122eca62f3bef",
+  "tools_unchanged": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "game_folder_unchanged": "ab9ae8afa23e0828d6963406ff074b359022ed15",
+  "active_production_changed": false,
+  "proposal_changed": false,
+  "proposal_reused": {
+    "schema": 1,
+    "parent": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+    "candidate_tree": "3522f57932d9006fa30e1e0c08a71c80db48b0fe",
+    "candidate_src_tree": "839444885e043c70ccaa0f778aec0aacb9843107",
+    "candidate_tools_tree": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+    "production_files": [
+      {
+        "path": "src/qcommon/cod1_native_string_pool.h",
+        "sha256": "c748354335b9b86b8c9b83a80b2da24fef6d64ede4652016cd166cfc6fd82dd3",
+        "git_blob": "24330ac993aba6c3a9bb077dd404d1efe3caa99a"
+      },
+      {
+        "path": "src/server/sv_cod1_config_owner.inc",
+        "sha256": "b2b58261c0392e8ee7f18e666eb2a2c3f5c523108e0df12146bb2257703a515a",
+        "git_blob": "6ab74ca30234566d7439eef8c14e6b3c6e4e01a7"
+      },
+      {
+        "path": "src/server/sv_cod1_hud_marker.inc",
+        "sha256": "7c8f098b942c09b0155f9e7b81708099d37e18beb908f185b3db93441ac0efba",
+        "git_blob": "0e85a28bd41c5a0e3c2d7c4bc687621345822f06"
+      },
+      {
+        "path": "src/server/sv_cod1_localized_map.inc",
+        "sha256": "7ea41f91cc094108c7be4ab67c4d29ffbd34d59928356f45dc0fd4e17ad34744",
+        "git_blob": "9da832c64e655e4075e7b451dae10a5ae2236cfb"
+      },
+      {
+        "path": "src/server/sv_init.c",
+        "sha256": "9984555564ced0e29f942b1d8b33c85fb87adb5f9772eb2016c62b03c805be41",
+        "git_blob": "0978919d7e52e5978356923222293e82ee48c8c6"
+      }
+    ],
+    "changed_since_E0207": [
+      "src/server/sv_cod1_config_owner.inc",
+      "src/server/sv_init.c"
+    ],
+    "patches": {
+      "common": {
+        "path": "proposed-common-owner.patch",
+        "sha256": "67961047b9e3ab01c28fa9c78402cf5ad50be4a72ffad3df2486638fcd8b94db",
+        "source_base": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+        "replay": "PASS exact selected Git blobs"
+      },
+      "server": {
+        "path": "proposed-server-owner.patch",
+        "sha256": "917fe3607d5ececf8fab55c2e3b936addfb7d8ed3104744f140ca35241cb0ed4",
+        "source_base": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+        "replay": "PASS exact selected Git blobs"
+      },
+      "complete": {
+        "path": "proposed-complete-owner.patch",
+        "sha256": "765db42cde347ae1d6121c0421667a8e601515b91fbf5195202b4d4a5bdeaad8",
+        "source_base": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+        "replay": "PASS exact selected Git blobs"
+      },
+      "reentry": {
+        "path": "proposed-reentry-owner.patch",
+        "sha256": "22a2ddb3d0027955b4cfad77846762e3adc1fb38af54ddcbe1f3f5e2bc5f127a",
+        "source_base": "d5e4953505af64e380bf7ba33c0d5d445f88a54b",
+        "replay": "PASS exact selected Git blobs and candidate src tree"
+      }
+    },
+    "review_only": true,
+    "not_applied": true
+  },
+  "results": {
+    "plain": {
+      "status": "passed",
+      "asan": false,
+      "runner_sha256": "1ce176d25740413ee7594b24d87371f8e3e1740aad48178740699207f6307f93",
+      "fixture_sha256": "43e291a49c2af56a522863618b3064068761ef6de38679725a6176faf891d383",
+      "cases_sha256": "0162063814cbb87971ba34cb42e8beb4edde9e6dd651a349ac2077e628b6595f",
+      "base_fixture_sha256": "d2e49506f1839042478f6c80c2f332419eae004ae785e496534d81cc83c360a5",
+      "generated_source_sha256": "1190514724ee82c48ce567a3466717caea18cc29c6d2627cec222cb64596675d",
+      "production_inputs": [
+        {
+          "path": "src/server/sv_ccmds.c",
+          "sha256": "a029631d358d596cc754097779216579099b11aa039e331ebe948ad1846125de"
+        },
+        {
+          "path": "src/server/sv_game.c",
+          "sha256": "ba7b2cfe280ab5a1e801b29435e431ff3472d55fbc77b7eb1fcb6199fdb36c33"
+        },
+        {
+          "path": "src/server/sv_init.c",
+          "sha256": "9984555564ced0e29f942b1d8b33c85fb87adb5f9772eb2016c62b03c805be41"
+        },
+        {
+          "path": "src/server/sv_cod1_config_owner.inc",
+          "sha256": "b2b58261c0392e8ee7f18e666eb2a2c3f5c523108e0df12146bb2257703a515a"
+        },
+        {
+          "path": "src/server/sv_cod1_localized_map.inc",
+          "sha256": "7ea41f91cc094108c7be4ab67c4d29ffbd34d59928356f45dc0fd4e17ad34744"
+        },
+        {
+          "path": "src/server/sv_cod1_localized_queue.inc",
+          "sha256": "88f2c5a3de4aae974e262715c04031707d626fe59a5ee5d4ac363acef34d05f0"
+        },
+        {
+          "path": "src/server/server.h",
+          "sha256": "8905692ac4250d96853d2a7277b352c5f144b5ed20e5f76d5193e4054ad3333e"
+        },
+        {
+          "path": "src/qcommon/qcommon.h",
+          "sha256": "a3d763d9959f334802cb3b0326b6b78cded616008d6a3de24a7736a4f187c5a2"
+        },
+        {
+          "path": "src/qcommon/vm_local.h",
+          "sha256": "d7c339ac297f32a6e9825b63f9a97ae95877bbac043c975402b0757ecd433383"
+        },
+        {
+          "path": "src/qcommon/cod1_native_string_pool.h",
+          "sha256": "c748354335b9b86b8c9b83a80b2da24fef6d64ede4652016cd166cfc6fd82dd3"
+        },
+        {
+          "path": "src/qcommon/msg.c",
+          "sha256": "00bc8cec4df50c24756b42543f665508e995b2579c80e7b0161f16f1b2275959"
+        },
+        {
+          "path": "src/qcommon/huffman.c",
+          "sha256": "b65846c90fa2f7862ddeebcd8c23b8c370d0c66df87e1e25fefc7a9db5e4d314"
+        },
+        {
+          "path": "src/game/q_shared.c",
+          "sha256": "77629f8e3480509d066197af68b0fe53f7b7ee8a1c278abf8e1f610bb3a2cf2a"
+        },
+        {
+          "path": "src/game/q_shared.h",
+          "sha256": "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+        },
+        {
+          "path": "src/game/g_save.c",
+          "sha256": "65674329e56dcc344880650aa6b28fd5737ea9d5a8f9ac52d76e6855d1bf513c"
+        },
+        {
+          "path": "src/game/g_syscalls.c",
+          "sha256": "b6f84a41d9d8eb9547b0ad3632e0f89a1196e894fc7e63c1d67c7cddca50e0dd"
+        }
+      ],
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W3",
+            "/we4013",
+            "/wd4505",
+            "/O2",
+            "/MT",
+            "/Gy",
+            "/Oy-",
+            "/fp:strict",
+            "/std:c11",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0206\\proposal\\src\\server",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0207\\persistence-v3-plain\\test.c",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0206\\proposal\\src\\qcommon\\msg.c",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0206\\proposal\\src\\qcommon\\huffman.c",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0206\\proposal\\src\\game\\q_shared.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0207\\persistence-v3-plain\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0207\\persistence-v3-plain\\",
+            "/link",
+            "/OPT:REF"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0207\\persistence-v3-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 3.236154800048098,
+          "user_cpu_seconds": 4.015625,
+          "kernel_cpu_seconds": 0.40625,
+          "cpu_seconds": 4.421875,
+          "peak_working_set_bytes": 42602496,
+          "peak_pagefile_bytes": 33087488,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0207\\persistence-v3-plain\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0207\\persistence-v3-plain\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0207\\persistence-v3-plain\\test.exe"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0207\\persistence-v3-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.2813967999536544,
+          "user_cpu_seconds": 0.203125,
+          "kernel_cpu_seconds": 0.015625,
+          "cpu_seconds": 0.21875,
+          "peak_working_set_bytes": 8192000,
+          "peak_pagefile_bytes": 3432448,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0207\\persistence-v3-plain\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0207\\persistence-v3-plain\\run.stderr.log"
+        }
+      ],
+      "scope": "Actual save header/copy/load/restart/module wrapper/InitGameVM, bounded fog reader and two configstring traps plus unchanged native owner/queue/codec. Opaque VM/FS/world/client leaves authored; no full entity/GSC/game save restore.",
+      "result": "PASS PERSISTENCE_CALLERS groups=12 save_version=25 bank_preserved_fast_restart=1 actual_header_load_restart_VM_init=1 actual_bounded_fog_and_config_traps=1 full_GAME_save_restore=UNQUALIFIED\n"
+    },
+    "asan": {
+      "status": "passed",
+      "asan": true,
+      "runner_sha256": "1ce176d25740413ee7594b24d87371f8e3e1740aad48178740699207f6307f93",
+      "fixture_sha256": "43e291a49c2af56a522863618b3064068761ef6de38679725a6176faf891d383",
+      "cases_sha256": "0162063814cbb87971ba34cb42e8beb4edde9e6dd651a349ac2077e628b6595f",
+      "base_fixture_sha256": "d2e49506f1839042478f6c80c2f332419eae004ae785e496534d81cc83c360a5",
+      "generated_source_sha256": "1190514724ee82c48ce567a3466717caea18cc29c6d2627cec222cb64596675d",
+      "production_inputs": [
+        {
+          "path": "src/server/sv_ccmds.c",
+          "sha256": "a029631d358d596cc754097779216579099b11aa039e331ebe948ad1846125de"
+        },
+        {
+          "path": "src/server/sv_game.c",
+          "sha256": "ba7b2cfe280ab5a1e801b29435e431ff3472d55fbc77b7eb1fcb6199fdb36c33"
+        },
+        {
+          "path": "src/server/sv_init.c",
+          "sha256": "9984555564ced0e29f942b1d8b33c85fb87adb5f9772eb2016c62b03c805be41"
+        },
+        {
+          "path": "src/server/sv_cod1_config_owner.inc",
+          "sha256": "b2b58261c0392e8ee7f18e666eb2a2c3f5c523108e0df12146bb2257703a515a"
+        },
+        {
+          "path": "src/server/sv_cod1_localized_map.inc",
+          "sha256": "7ea41f91cc094108c7be4ab67c4d29ffbd34d59928356f45dc0fd4e17ad34744"
+        },
+        {
+          "path": "src/server/sv_cod1_localized_queue.inc",
+          "sha256": "88f2c5a3de4aae974e262715c04031707d626fe59a5ee5d4ac363acef34d05f0"
+        },
+        {
+          "path": "src/server/server.h",
+          "sha256": "8905692ac4250d96853d2a7277b352c5f144b5ed20e5f76d5193e4054ad3333e"
+        },
+        {
+          "path": "src/qcommon/qcommon.h",
+          "sha256": "a3d763d9959f334802cb3b0326b6b78cded616008d6a3de24a7736a4f187c5a2"
+        },
+        {
+          "path": "src/qcommon/vm_local.h",
+          "sha256": "d7c339ac297f32a6e9825b63f9a97ae95877bbac043c975402b0757ecd433383"
+        },
+        {
+          "path": "src/qcommon/cod1_native_string_pool.h",
+          "sha256": "c748354335b9b86b8c9b83a80b2da24fef6d64ede4652016cd166cfc6fd82dd3"
+        },
+        {
+          "path": "src/qcommon/msg.c",
+          "sha256": "00bc8cec4df50c24756b42543f665508e995b2579c80e7b0161f16f1b2275959"
+        },
+        {
+          "path": "src/qcommon/huffman.c",
+          "sha256": "b65846c90fa2f7862ddeebcd8c23b8c370d0c66df87e1e25fefc7a9db5e4d314"
+        },
+        {
+          "path": "src/game/q_shared.c",
+          "sha256": "77629f8e3480509d066197af68b0fe53f7b7ee8a1c278abf8e1f610bb3a2cf2a"
+        },
+        {
+          "path": "src/game/q_shared.h",
+          "sha256": "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+        },
+        {
+          "path": "src/game/g_save.c",
+          "sha256": "65674329e56dcc344880650aa6b28fd5737ea9d5a8f9ac52d76e6855d1bf513c"
+        },
+        {
+          "path": "src/game/g_syscalls.c",
+          "sha256": "b6f84a41d9d8eb9547b0ad3632e0f89a1196e894fc7e63c1d67c7cddca50e0dd"
+        }
+      ],
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W3",
+            "/we4013",
+            "/wd4505",
+            "/O2",
+            "/MT",
+            "/Gy",
+            "/Oy-",
+            "/fp:strict",
+            "/std:c11",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0206\\proposal\\src\\server",
+            "/fsanitize=address",
+            "/Zi",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0207\\persistence-v3-asan\\test.c",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0206\\proposal\\src\\qcommon\\msg.c",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0206\\proposal\\src\\qcommon\\huffman.c",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0206\\proposal\\src\\game\\q_shared.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0207\\persistence-v3-asan\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0207\\persistence-v3-asan\\",
+            "/link",
+            "/OPT:REF"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0207\\persistence-v3-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 4.48096469999291,
+          "user_cpu_seconds": 4.09375,
+          "kernel_cpu_seconds": 0.40625,
+          "cpu_seconds": 4.5,
+          "peak_working_set_bytes": 46182400,
+          "peak_pagefile_bytes": 43986944,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0207\\persistence-v3-asan\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0207\\persistence-v3-asan\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0207\\persistence-v3-asan\\test.exe"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0207\\persistence-v3-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 1.7837413999950513,
+          "user_cpu_seconds": 1.65625,
+          "kernel_cpu_seconds": 0.03125,
+          "cpu_seconds": 1.6875,
+          "peak_working_set_bytes": 27975680,
+          "peak_pagefile_bytes": 306536448,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0207\\persistence-v3-asan\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0207\\persistence-v3-asan\\run.stderr.log"
+        }
+      ],
+      "scope": "Actual save header/copy/load/restart/module wrapper/InitGameVM, bounded fog reader and two configstring traps plus unchanged native owner/queue/codec. Opaque VM/FS/world/client leaves authored; no full entity/GSC/game save restore.",
+      "result": "PASS PERSISTENCE_CALLERS groups=12 save_version=25 bank_preserved_fast_restart=1 actual_header_load_restart_VM_init=1 actual_bounded_fog_and_config_traps=1 full_GAME_save_restore=UNQUALIFIED\n"
+    }
+  },
+  "contract": "PERSISTENCE_CONTRACT.json",
+  "contract_sha256": "d1d5ceba89b939ec2d920466ecd2a9da3ff7277772a249aa203a1c60af257827",
+  "modules_reused": {
+    "WolfSP.exe": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0206\\engine-windows-x86\\bin\\WolfSP.exe",
+      "bytes": 1990144,
+      "sha256": "d940afd894e0f34b34c56f7c1e769b6786b5d3d1e262e8ee76ca86480f39c035"
+    },
+    "qagamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\modules\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4055552,
+      "sha256": "38a751ea6227baffd3821576b50a1dea7a9989e25253d230f16fc3c075169a35"
+    },
+    "cgamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\modules\\windows-x86\\bin\\cgamex86.dll",
+      "bytes": 1221632,
+      "sha256": "f5d07af9f3aaf6fa0f6f8a31dce0f4f9386a8c97664d8b7c0876ece9c49a4f4f"
+    },
+    "uix86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0205\\modules\\windows-x86\\bin\\uix86.dll",
+      "bytes": 318976,
+      "sha256": "f60a15192bfb69314196a9d3f9de35f884937a53cf61eee90dbd7f6ac682fe8f"
+    }
+  },
+  "build_reused": "evidence/iteration-0206/validation-summary.json",
+  "ENGINE_rebuild": false,
+  "native_oracle11028_reused": true,
+  "transport17_owner22_reused": true,
+  "OFF_sound_preserved": {
+    "full": "853bedafaf459d5a570fc38370f85382c1d9df31",
+    "src": "7e9f97f1bfc9e7ba647b4f48b64d537ea4aec06f",
+    "tools": "8c487d4079d41b128ffb7a1831df546422864a8a",
+    "not_merged": true,
+    "already_qualified_evidence": "evidence/iteration-0134/README.md",
+    "same_helper_body": true,
+    "review_check_conflicts": {
+      "shared": {
+        "exit_code": 1,
+        "diagnostic": "error: patch failed: src/qcommon/cod1_actor_generic_tree14.h:88\nerror: src/qcommon/cod1_actor_generic_tree14.h: patch does not apply\nerror: patch failed: src/qcommon/cod1_actor_knob_all14.h:1\nerror: src/qcommon/cod1_actor_knob_all14.h: patch does not apply\nerror: src/qcommon/cod1_actor_sibling_paths49.h: already exists in index\n",
+        "reason": "Frozen OFF composition already has its separately qualified E0136 declaration/helper closure; do not reapply or auto-combine.",
+        "applied": false
+      },
+      "private_cgame": {
+        "exit_code": 1,
+        "diagnostic": "error: patch failed: src/cgame/cg_cod1_turret_actor.inc:13\nerror: src/cgame/cg_cod1_turret_actor.inc: patch does not apply\n",
+        "reason": "Frozen OFF composition already has its separately qualified E0136 declaration/helper closure; do not reapply or auto-combine.",
+        "applied": false
+      }
+    }
+  },
+  "archives_preserved": [
+    {
+      "name": "CODPORT-SP-E0185-34f3d38-GAME-update.zip",
+      "bytes": 1905690,
+      "sha256": "ed4cc14daca8e17171429972cb80d00377b8fe8cd82f90f9bddfbfae920021bd"
+    },
+    {
+      "name": "CODPORT-SP-E0138-905ad91-GAME-update.zip",
+      "bytes": 1905678,
+      "sha256": "b45b5f5433f3f5b2e2c48dc4bb5d6153d64da7f20276bbcba8243aaafaea5c0b"
+    }
+  ],
+  "actual_game_runs": 0,
+  "performance_claim": false,
+  "binary_compatibility": false,
+  "source_patches_created": false,
+  "limits": [
+    "FS/VM/world/client services are authored recording leaves, not a loaded save or full GAME simulation",
+    "Authored prefix fixtures validate server admission only; variable actor/entity/client lists and whole GSC session restoration are not accepted",
+    "Bounds/empty fog restoration exercised, full fog visual/audio/GAME archive remains unqualified",
+    "Keep E0208 proposal staged; no automatic activation/merge, original global client/GSC pool reset or speed claim"
+  ]
+}

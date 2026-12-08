@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "iteration": 207,
+  "experiment": "E0209",
+  "candidate_tree": "3522f57932d9006fa30e1e0c08a71c80db48b0fe",
+  "candidate_src_tree": "839444885e043c70ccaa0f778aec0aacb9843107",
+  "status": "BOUNDED_SERVER_OWNER_CALLER_REVIEW_COMPLETE",
+  "profiles": [
+    {
+      "module": "wolf",
+      "source": "src/server/sv_ccmds.c",
+      "compile_group": 2,
+      "profile": "118C",
+      "selected_q_shared": "tools/source-revisions/118C/game/q_shared.h",
+      "sha256": "d0443d7c6a67ab4eda4f54f9f4668b12f84b4d4da385e1fca289f828d94bd5c6",
+      "SAVE_VERSION": 25
+    },
+    {
+      "module": "game",
+      "source": "src/game/g_save.c",
+      "compile_group": 0,
+      "profile": "609A",
+      "selected_q_shared": "src/game/q_shared.h",
+      "sha256": "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd",
+      "SAVE_VERSION": 25
+    }
+  ],
+  "fast_restart": "Actual SV_LoadGame_f -> admitted header/copy -> SV_RestartAccepted -> SV_RestartGameProgs -> SV_InitGameVM. No SV_ClearServer or server-pool reset on this path; native owner bank/extension rows survive while GAME-localized capabilities retire/reacquire.",
+  "serialized_config_scope": "Legacy G_SaveGame explicitly stores copied CS_FOGVARS bytes; selected real bounded reader and actual configstring trap bodies restore through the native owner. No native IDs/pool pointers are serialized. Other rows are retained/reconstructed by map/GAME initialization, not an accepted full-table archive.",
+  "full_campaign_save": {
+    "status": "BLOCKED_EXISTING_UNIMPLEMENTED_GSC_SESSION_ARCHIVE",
+    "guard_source": "src/game/g_save.c",
+    "guard_sha256": "65674329e56dcc344880650aa6b28fd5737ea9d5a8f9ac52d76e6855d1bf513c",
+    "session_source": "src/game/gsc_host/g_cod1_gsc_test.c",
+    "session_sha256": "7ef842882ef9f08226155c92130fb41cb2e792366b8d03401a7a701d3fd51f4c",
+    "guard_before_playtime_and_FS": true,
+    "not_disabled": true,
+    "not_new_pool_regression": true
+  },
+  "capacity": {
+    "valid_table_witness_reused": "E0208:2560slots/15361bytes/40960physical",
+    "single_bank_bound": "2*(nonempty_bytes+4*unique_nonempty_rows)+8",
+    "original_native_arena_bytes": 524288,
+    "server_private_pool_struct_bytes": 589872,
+    "all_transient_loading_nesting_sequences": false,
+    "not_silently_grown_or_truncated": true
+  },
+  "limits": [
+    "FS/VM/world/client services are authored recording leaves, not a loaded save or full GAME simulation",
+    "Authored prefix fixtures validate server admission only; variable actor/entity/client lists and whole GSC session restoration are not accepted",
+    "Bounds/empty fog restoration exercised, full fog visual/audio/GAME archive remains unqualified",
+    "Keep E0208 proposal staged; no automatic activation/merge, original global client/GSC pool reset or speed claim"
+  ]
+}

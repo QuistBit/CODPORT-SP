@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0209/0207 — caller correctness only, no performance claim.**12new save-admission/restart/copy/trap groups/config plain+ASan. E0208 production build, native11028 and queue17/owner22 reused unchanged. [Compile/run CPU/wall/memory and source/module hashes](evidence/iteration-0207/validation-summary.json). Existing100ms restart warm-up is observed source behavior, not normal50ms simulation or throughput acceptance; no full save/game benchmark.
+
 **E0208/0206 — real transport correctness, no speed A/B.**17actual queue/codec/lifecycle +22owner groups/config ASan, E0207 control12 versus corrected PASS. Changed1ENGINE TU/link;61objects+3DLLs reused. Valid2560distinct-row table15361gamestate bytes→40960physical arena bytes, pool struct589872bytes; fixed namespace remains about581KiB. [CPU/wall/process memory, object/source/module hashes](evidence/iteration-0206/validation-summary.json). No startup/tick/full-game performance inference.
 
 **E0207/0205 — connected ownership correctness; no performance A/B.**11028native/C snapshots+22server groups/config plain+ASan. Fresh isolated4module/165dep build with zeroC4013, wall166.156s; wrapper CPU4.688s excludes child compilers and is not total build CPU. Native fixed arena/hash/server IDs add about581KiB; no reduction/speed claim. [Raw compile/run CPU/wall/peak-memory and source/binary hashes](evidence/iteration-0205/validation-summary.json). Active/E0185/OFF sound unchanged.
