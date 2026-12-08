@@ -1,0 +1,122 @@
+diff --git a/src/cgame/cg_cod1_turret_actor.inc b/src/cgame/cg_cod1_turret_actor.inc
+index ec30969cbe6f59207200610b791936fcd5b2666b..3ba5f5c25079ab61950e8d07b9e357dd535ff446 100644
+--- a/src/cgame/cg_cod1_turret_actor.inc
++++ b/src/cgame/cg_cod1_turret_actor.inc
+@@ -13,6 +13,7 @@ static cgtaCache_t cgtaCache[CGTA_CACHE];static c1ab14Clip_t*cgtaClips[2][21];st
+ static void CGFA4_Reset(void);static int CGFA4_Entity(centity_t*);
+ static void CGUA3_Reset(void);static int CGUA3_Entity(centity_t*);
+ static void CGTA2_Reset(void);static int CGTA2_Entity(const entityState_t*,qboolean);
++static int CGTA2_Detached(const entityState_t*);
+ static void CG_TrainingRigsReset(void);
+ static void CGSP_SubmittedModel(const snapshot_t *snap, const entityState_t *actor,
+                                 const cod1TurretActorResourceState_t *definition, int handle, unsigned bones);
+diff --git a/src/qcommon/cod1_actor_generic_tree14.h b/src/qcommon/cod1_actor_generic_tree14.h
+index 47ebd79184953e592725108e087524cab88f110f..51810d643383d125abce00233659e2a771b81adc 100644
+--- a/src/qcommon/cod1_actor_generic_tree14.h
++++ b/src/qcommon/cod1_actor_generic_tree14.h
+@@ -88,25 +88,7 @@ static int C1AGT14_Active(const c1agt14Definition_t*d,const c1atl14Node_t*n,unsi
+  }return 0;
+ }
+ #include "cod1_actor_active_paths37.h"
+-/* The sibling clears cannot change active-path membership: inactive clears
+- * only zero inactive weights, and active clears preserve currentWeight.
+- * Build a local mask only when at least two other siblings have nonzero
+- * weights. Exceptional weight encodings retain the original FP comparisons. */
+-static int C1AGT49_SiblingPaths(const c1agt14Definition_t*d,const c1atl14Node_t*n,
+- unsigned count,unsigned target,unsigned parent,unsigned char*active){
+- unsigned i,positive=0;uint32_t bits;
+- if(d[parent].children<3)return 0;
+- for(i=1;i<count;i++)if(i!=target&&d[i].parent==parent){
+-  memcpy(&bits,&n[i].currentWeight,4);
+-  if(bits&&++positive==2)break;
+- }
+- if(positive<2)return 0;
+- for(i=0;i<count;i++){
+-  memcpy(&bits,&n[i].currentWeight,4);
+-  if(bits&&(bits<0x00800000u||bits>0x3f800000u))return 0;
+- }
+- C1AGT37_ActivePaths(d,n,count,active);return 1;
+-}
++#include "cod1_actor_sibling_paths49.h"
+ /* Only a canonical, already-cleared inactive node is a no-op. The caller
+  * has validated the entire tree. Keep signed zeros and denormals on the
+  * original path, including unusual fade encodings. No phase/rate writes. */
+diff --git a/src/qcommon/cod1_actor_knob_all14.h b/src/qcommon/cod1_actor_knob_all14.h
+index 55c362b02e8550f02034a9650be459b37fa107cd..c75a6b74bb21e9292c0be4e6769e74c91cfec061 100644
+--- a/src/qcommon/cod1_actor_knob_all14.h
++++ b/src/qcommon/cod1_actor_knob_all14.h
+@@ -1,6 +1,7 @@
+ #ifndef COD1_ACTOR_KNOB_ALL14_H
+ #define COD1_ACTOR_KNOB_ALL14_H
+ #include "cod1_actor_generic_tree14.h"
++#include "cod1_actor_sibling_paths49.h"
+ /* Actual ENGINE101 direct-child domain used by original SetLookAnims. The
+  * supplied root remains controlled by the Look owner; this operation selects
+  * its real child and clears sibling goals. Deeper stop-ancestor paths are held. */
+diff --git a/src/qcommon/cod1_actor_sibling_paths49.h b/src/qcommon/cod1_actor_sibling_paths49.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..f2c66cdfd218d4c28da5a873b545ec6e5eabde64
+--- /dev/null
++++ b/src/qcommon/cod1_actor_sibling_paths49.h
+@@ -0,0 +1,26 @@
++#ifndef COD1_ACTOR_SIBLING_PATHS49_H
++#define COD1_ACTOR_SIBLING_PATHS49_H
++/* Requires the validated tree types and Descendant primitive supplied by the
++ * including generic-tree owner. Keep this helper available to current callers
++ * even when a module intentionally retains an older generic-tree snapshot. */
++#include "cod1_actor_active_paths37.h"
++/* The sibling clears cannot change active-path membership: inactive clears
++ * only zero inactive weights, and active clears preserve currentWeight.
++ * Build a local mask only when at least two other siblings have nonzero
++ * weights. Exceptional weight encodings retain the original FP comparisons. */
++static int C1AGT49_SiblingPaths(const c1agt14Definition_t*d,const c1atl14Node_t*n,
++ unsigned count,unsigned target,unsigned parent,unsigned char*active){
++ unsigned i,positive=0;uint32_t bits;
++ if(d[parent].children<3)return 0;
++ for(i=1;i<count;i++)if(i!=target&&d[i].parent==parent){
++  memcpy(&bits,&n[i].currentWeight,4);
++  if(bits&&++positive==2)break;
++ }
++ if(positive<2)return 0;
++ for(i=0;i<count;i++){
++  memcpy(&bits,&n[i].currentWeight,4);
++  if(bits&&(bits<0x00800000u||bits>0x3f800000u))return 0;
++ }
++ C1AGT37_ActivePaths(d,n,count,active);return 1;
++}
++#endif
+diff --git a/tools/tests/run_opt_r49b_sibling_paths_test.sh b/tools/tests/run_opt_r49b_sibling_paths_test.sh
+index 9561cfe292c4bf7f7c196b903d836e53690ba4ca..6f0b0371ae3d54d886ea35649d262a519f35d987 100755
+--- a/tools/tests/run_opt_r49b_sibling_paths_test.sh
++++ b/tools/tests/run_opt_r49b_sibling_paths_test.sh
+@@ -12,7 +12,7 @@ active=src/qcommon/cod1_actor_active_paths37.h
+  sed -n '/^static void C1AGT37_ActivePaths(/,/^#endif/{ /^#endif/d; p; }' "$active"
+  sed -n '/^static C1ATL14_NOINLINE int C1ATL14_ClearGoalInner(/,/^static int C1ATL14_ClearGoal(/{ /^static int C1ATL14_ClearGoal(/d; s/^static C1ATL14_NOINLINE int/static int/; p; }' "$clock"
+ } > "$tmp/deps.inc"
+-sed -n '/^\/\* The sibling clears cannot change active-path membership/,/^\/\* Only a canonical, already-cleared inactive node/{ /^\/\* Only a canonical, already-cleared inactive node/d; p; }' "$tree" > "$tmp/helper.inc"
++sed -n '/^\/\* The sibling clears cannot change active-path membership/,/^#endif/{ /^#endif/d; p; }' src/qcommon/cod1_actor_sibling_paths49.h > "$tmp/helper.inc"
+ test "$(git hash-object "$tmp/deps.inc")" = 50ff7cd26b964c37ddf3ad7b6e6917a7b3fce3cb
+ test "$(git hash-object "$tmp/helper.inc")" = 11f7a8ff5c920713c269a578e4866a8913b62789
+ cp tools/tests/opt_r49b_sibling_paths_test.c "$tmp/test.c"
+diff --git a/tools/tests/run_opt_r49c_disposable_knob_test.sh b/tools/tests/run_opt_r49c_disposable_knob_test.sh
+index 5c1dee79ae78f71f10cf162486927c53e51d51ef..85b56626554d2673ac54593714e1df65b54e565a 100755
+--- a/tools/tests/run_opt_r49c_disposable_knob_test.sh
++++ b/tools/tests/run_opt_r49c_disposable_knob_test.sh
+@@ -17,7 +17,7 @@ cp "$q/cod1_actor_ancestor_knob14.h" "$tmp/ancestor.new"
+  sed -n '/^static void C1AGT37_ActivePaths(/,/^#endif/{ /^#endif/d; p; }' "$active"
+  sed -n '/^static C1ATL14_NOINLINE int C1ATL14_ClearGoalInner(/,/^static int C1ATL14_ClearGoal(/{ /^static int C1ATL14_ClearGoal(/d; s/^static C1ATL14_NOINLINE int/static int/; p; }' "$clock"
+ } > "$tmp/deps.inc"
+-sed -n '/^\/\* The sibling clears cannot change active-path membership/,/^\/\* Only a canonical, already-cleared inactive node/{ /^\/\* Only a canonical, already-cleared inactive node/d; p; }' "$tree" > "$tmp/helper.inc"
++sed -n '/^\/\* The sibling clears cannot change active-path membership/,/^#endif/{ /^#endif/d; p; }' src/qcommon/cod1_actor_sibling_paths49.h > "$tmp/helper.inc"
+ sed -n '/^static int C1AGT14_ValidScalar(/,/^\/\* Exact per-thread topology proof/{ /^\/\* Exact per-thread topology proof/d; p; }' "$tree" > "$tmp/valid.inc"
+ sed -n '/^static C1ATL14_NOINLINE int C1ATL14_SetGoalInner(/,/^static C1ATL14_NOINLINE int C1ATL14_AdvanceWeightInner(/{ /^static C1ATL14_NOINLINE int C1ATL14_AdvanceWeightInner(/d; p; }' "$clock" > "$tmp/goal.inc"
+ test "$(git hash-object "$tmp/knob.old")" = f52b471553f4843f2e07fd658ab4639656171f7a
+@@ -28,7 +28,7 @@ test "$(git hash-object "$tmp/deps.inc")" = 50ff7cd26b964c37ddf3ad7b6e6917a7b3fc
+ test "$(git hash-object "$tmp/helper.inc")" = 11f7a8ff5c920713c269a578e4866a8913b62789
+ test "$(git hash-object "$tmp/valid.inc")" = a3d21be8eb923970403fd6ea4ac924c7e54578ab
+ test "$(git hash-object "$tmp/goal.inc")" = be4294a25441d703d052db237d64a023907c724e
+-touch "$tmp/cod1_actor_generic_tree14.h" "$tmp/cod1_actor_knob_all14.h"
++touch "$tmp/cod1_actor_generic_tree14.h" "$tmp/cod1_actor_knob_all14.h" "$tmp/cod1_actor_sibling_paths49.h"
+ cp tools/tests/opt_r49c_disposable_knob_test.c "$tmp/test.c"
+ cc -std=c11 -O2 -Wall -Wextra -Werror -Wno-misleading-indentation -frounding-math "$tmp/test.c" -lm -o "$tmp/test"
+ "$tmp/test"

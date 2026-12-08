@@ -12,7 +12,7 @@ active=src/qcommon/cod1_actor_active_paths37.h
  sed -n '/^static void C1AGT37_ActivePaths(/,/^#endif/{ /^#endif/d; p; }' "$active"
  sed -n '/^static C1ATL14_NOINLINE int C1ATL14_ClearGoalInner(/,/^static int C1ATL14_ClearGoal(/{ /^static int C1ATL14_ClearGoal(/d; s/^static C1ATL14_NOINLINE int/static int/; p; }' "$clock"
 } > "$tmp/deps.inc"
-sed -n '/^\/\* The sibling clears cannot change active-path membership/,/^\/\* Only a canonical, already-cleared inactive node/{ /^\/\* Only a canonical, already-cleared inactive node/d; p; }' "$tree" > "$tmp/helper.inc"
+sed -n '/^\/\* The sibling clears cannot change active-path membership/,/^#endif/{ /^#endif/d; p; }' src/qcommon/cod1_actor_sibling_paths49.h > "$tmp/helper.inc"
 test "$(git hash-object "$tmp/deps.inc")" = 50ff7cd26b964c37ddf3ad7b6e6917a7b3fce3cb
 test "$(git hash-object "$tmp/helper.inc")" = 11f7a8ff5c920713c269a578e4866a8913b62789
 cp tools/tests/opt_r49b_sibling_paths_test.c "$tmp/test.c"

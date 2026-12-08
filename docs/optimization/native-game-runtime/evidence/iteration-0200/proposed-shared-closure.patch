@@ -1,0 +1,75 @@
+diff --git a/src/qcommon/cod1_actor_generic_tree14.h b/src/qcommon/cod1_actor_generic_tree14.h
+index 47ebd79184953e592725108e087524cab88f110f..51810d643383d125abce00233659e2a771b81adc 100644
+--- a/src/qcommon/cod1_actor_generic_tree14.h
++++ b/src/qcommon/cod1_actor_generic_tree14.h
+@@ -88,25 +88,7 @@ static int C1AGT14_Active(const c1agt14Definition_t*d,const c1atl14Node_t*n,unsi
+  }return 0;
+ }
+ #include "cod1_actor_active_paths37.h"
+-/* The sibling clears cannot change active-path membership: inactive clears
+- * only zero inactive weights, and active clears preserve currentWeight.
+- * Build a local mask only when at least two other siblings have nonzero
+- * weights. Exceptional weight encodings retain the original FP comparisons. */
+-static int C1AGT49_SiblingPaths(const c1agt14Definition_t*d,const c1atl14Node_t*n,
+- unsigned count,unsigned target,unsigned parent,unsigned char*active){
+- unsigned i,positive=0;uint32_t bits;
+- if(d[parent].children<3)return 0;
+- for(i=1;i<count;i++)if(i!=target&&d[i].parent==parent){
+-  memcpy(&bits,&n[i].currentWeight,4);
+-  if(bits&&++positive==2)break;
+- }
+- if(positive<2)return 0;
+- for(i=0;i<count;i++){
+-  memcpy(&bits,&n[i].currentWeight,4);
+-  if(bits&&(bits<0x00800000u||bits>0x3f800000u))return 0;
+- }
+- C1AGT37_ActivePaths(d,n,count,active);return 1;
+-}
++#include "cod1_actor_sibling_paths49.h"
+ /* Only a canonical, already-cleared inactive node is a no-op. The caller
+  * has validated the entire tree. Keep signed zeros and denormals on the
+  * original path, including unusual fade encodings. No phase/rate writes. */
+diff --git a/src/qcommon/cod1_actor_knob_all14.h b/src/qcommon/cod1_actor_knob_all14.h
+index 55c362b02e8550f02034a9650be459b37fa107cd..c75a6b74bb21e9292c0be4e6769e74c91cfec061 100644
+--- a/src/qcommon/cod1_actor_knob_all14.h
++++ b/src/qcommon/cod1_actor_knob_all14.h
+@@ -1,6 +1,7 @@
+ #ifndef COD1_ACTOR_KNOB_ALL14_H
+ #define COD1_ACTOR_KNOB_ALL14_H
+ #include "cod1_actor_generic_tree14.h"
++#include "cod1_actor_sibling_paths49.h"
+ /* Actual ENGINE101 direct-child domain used by original SetLookAnims. The
+  * supplied root remains controlled by the Look owner; this operation selects
+  * its real child and clears sibling goals. Deeper stop-ancestor paths are held. */
+diff --git a/src/qcommon/cod1_actor_sibling_paths49.h b/src/qcommon/cod1_actor_sibling_paths49.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..f2c66cdfd218d4c28da5a873b545ec6e5eabde64
+--- /dev/null
++++ b/src/qcommon/cod1_actor_sibling_paths49.h
+@@ -0,0 +1,26 @@
++#ifndef COD1_ACTOR_SIBLING_PATHS49_H
++#define COD1_ACTOR_SIBLING_PATHS49_H
++/* Requires the validated tree types and Descendant primitive supplied by the
++ * including generic-tree owner. Keep this helper available to current callers
++ * even when a module intentionally retains an older generic-tree snapshot. */
++#include "cod1_actor_active_paths37.h"
++/* The sibling clears cannot change active-path membership: inactive clears
++ * only zero inactive weights, and active clears preserve currentWeight.
++ * Build a local mask only when at least two other siblings have nonzero
++ * weights. Exceptional weight encodings retain the original FP comparisons. */
++static int C1AGT49_SiblingPaths(const c1agt14Definition_t*d,const c1atl14Node_t*n,
++ unsigned count,unsigned target,unsigned parent,unsigned char*active){
++ unsigned i,positive=0;uint32_t bits;
++ if(d[parent].children<3)return 0;
++ for(i=1;i<count;i++)if(i!=target&&d[i].parent==parent){
++  memcpy(&bits,&n[i].currentWeight,4);
++  if(bits&&++positive==2)break;
++ }
++ if(positive<2)return 0;
++ for(i=0;i<count;i++){
++  memcpy(&bits,&n[i].currentWeight,4);
++  if(bits&&(bits<0x00800000u||bits>0x3f800000u))return 0;
++ }
++ C1AGT37_ActivePaths(d,n,count,active);return 1;
++}
++#endif

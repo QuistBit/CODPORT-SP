@@ -1,6 +1,7 @@
 #ifndef COD1_ACTOR_KNOB_ALL14_H
 #define COD1_ACTOR_KNOB_ALL14_H
 #include "cod1_actor_generic_tree14.h"
+#include "cod1_actor_sibling_paths49.h"
 /* Actual ENGINE101 direct-child domain used by original SetLookAnims. The
  * supplied root remains controlled by the Look owner; this operation selects
  * its real child and clears sibling goals. Deeper stop-ancestor paths are held. */

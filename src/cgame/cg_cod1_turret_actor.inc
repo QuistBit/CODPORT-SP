@@ -13,6 +13,7 @@ static cgtaCache_t cgtaCache[CGTA_CACHE];static c1ab14Clip_t*cgtaClips[2][21];st
 static void CGFA4_Reset(void);static int CGFA4_Entity(centity_t*);
 static void CGUA3_Reset(void);static int CGUA3_Entity(centity_t*);
 static void CGTA2_Reset(void);static int CGTA2_Entity(const entityState_t*,qboolean);
+static int CGTA2_Detached(const entityState_t*);
 static void CG_TrainingRigsReset(void);
 static void CGSP_SubmittedModel(const snapshot_t *snap, const entityState_t *actor,
                                 const cod1TurretActorResourceState_t *definition, int handle, unsigned bones);
