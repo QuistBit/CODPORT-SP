@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "iteration": 204,
+  "experiment": "E0206",
+  "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "arena": {
+    "core_base": "0x45b000",
+    "core_bytes": 2432,
+    "init": "0x45b670",
+    "allocate": "0x45b7b0",
+    "free": "0x45b8d0",
+    "pool_original": "0x8d8d08",
+    "pool_base_slot": "0x8d8bf8",
+    "pool_bytes": 524288,
+    "unit_bytes": 8,
+    "usable_units": 65535,
+    "reserved_unit": 0,
+    "usable_bytes": 524280,
+    "initial_free_classes": "blocks at IDs1,2,4,...32768 in classes0..15; class16empty",
+    "individual_request": "tested positive sizes1..65535; >=65536 reaches original oversize branch before mutation",
+    "rounding": "next power-of-two of ceil(bytes/8); request65535 consumes65536physical bytes",
+    "implementation": "actual native size table/intrusive free-tree/split/buddy coalesce/ID reuse/counts, not authored bump allocation",
+    "counters": {
+      "allocations": "0x8d8ac8",
+      "allocated_units": "0x8d8d00"
+    },
+    "type_parameter": "Native complete allocator body uses size; tested6/18 do not change initial ID. Do not invent a tag policy from the extra caller argument."
+  },
+  "identity": {
+    "observation": "Free then same-class allocation can reuse the identical16bit ID/address immediately; actual native bank alpha->beta can therefore retain numeric ID while changing referent.",
+    "oracle_correction": "E0205 authored bump arena never reused IDs; its unequal-ID expectation was a fixture assumption, now replaced by allocation generation/content/ownership checks.",
+    "port_requirement": "Retain references or existing generation/currentness seals; numeric ID/pointer equality is not an incarnation proof."
+  },
+  "qualification": {
+    "groups_per_mode": 32,
+    "new_arena_groups": 14,
+    "prior_changed_dependency_groups": 18,
+    "host_asan": true,
+    "conditional_instructions": 98,
+    "exact_absolute_operands": 122,
+    "coverage": [
+      "1/8/9/15/16/17/255/256/257/65535 requests with full byte checks/accounting/free",
+      "same-class ID reuse; type6/18 reset comparison; split/coalesce",
+      "65536 size rejection before count/unit mutation",
+      "full65535unit occupancy, then actual exhausted allocator from changed bank update after old release",
+      "actual MT composed with complete original interner/ref/bank callers, retained ownership and fatal boundary"
+    ]
+  },
+  "failure_scope": "Oversize reporting and diagnostics are authored; actual normal allocation exhaustion reaches original outside-VM Com_Error(code1) branch with VM flag0. Real VM nonlocal/script unwind branch unqualified. Aborted session not resumed.",
+  "server_binding": {
+    "status": "static actual producer proof, not newly executed here",
+    "setter": "0x44b900",
+    "bank": "0x14f4c54",
+    "slot_bits": 16,
+    "bounds": 2048,
+    "pool": "same0x8d8bf8 as client bank",
+    "release": "0x44b9b2 ->0x45d530",
+    "intern": "0x44b9d0 ->0x45cfa0(value,user0,length+NUL,18)",
+    "publish": "0x44b9d5 stores16bit ID before broadcast-state branch",
+    "copy_getter": "0x44bb21 reads same bank",
+    "port_consumer": "src/server/sv_init.c SV_SetConfigstring/SV_GetConfigstring/SV_ClearServer/startup; current char* views/CopyString/Z_Free. Preserve2560extension and existing transport consumers."
+  },
+  "reset_scope": "4458a0 reads the previously qualified digital driver8d4428 and sound voice/import domains; treated as sound boundary, no device retry or new full sound audit. Tail1426dc8 still external. Neither is accepted as a generic string-user reset.",
+  "production_changed": false,
+  "common_API_patch_created": false,
+  "unqualified": [
+    "Portable reconstructed C arena/interner implementation and real port consumer adoption",
+    "Full original diagnostic/VM nonlocal/script failure unwinding and user-domain shutdown",
+    "Original server getter/setter/teardown runtime effects beyond static same-pool binding; current2560extension/capacity integration",
+    "Whole native DLL/renderer/client/frame/game/Training/user3800 acceptance"
+  ]
+}

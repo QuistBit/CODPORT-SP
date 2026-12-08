@@ -1,0 +1,248 @@
+{
+  "schema": 1,
+  "iteration": 204,
+  "experiment": "E0206",
+  "parent": "95282d205809dd46436a98027833befea5d57db1",
+  "status": "P9M1C2A_REAL_ARENA_COMPOSED_OWNER_QUALIFIED",
+  "source_unchanged": "79991b77caad96c7e8fee48d73e122eca62f3bef",
+  "tools_unchanged": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "game_folder_unchanged": "ab9ae8afa23e0828d6963406ff074b359022ed15",
+  "production_changed": false,
+  "contract": "NATIVE_ARENA_CONTRACT.json",
+  "contract_sha256": "1c71a54e657ae59d817740e285394fe56f5f29e7007ebeaf1da7cdda24c75aa0",
+  "control_flow": "CONTROL_FLOW_AUDIT.json",
+  "control_flow_sha256": "389446b3e2e3d56a3130bb394031ac5a0771cf24b3dae65b20481a19c7795713",
+  "results": {
+    "plain": {
+      "status": "passed",
+      "asan": false,
+      "source_sha256": "fb5533f495e6b0e8470434adfc6adcdc17f6c7ceab8b37ea53318ad8c8768546",
+      "runner_sha256": "04480c817a7fc2f393a6c7b51645f743ad3d8a481d1dca4ac2303a68ca650fe8",
+      "prior_fixture_sha256": "5fca7863d30c94100dd92fe14968e6f977df185960c067913a642f49ee00eac4",
+      "boundary_sha256": "e3327bb7a37f8834ebb6fecf971a4a9ff4ac48dc1c62a01a4b0dffee2af215b7",
+      "relocations_sha256": "7748fdb85ba54cb13e41008034e0f7a38fea0a600e87ae8801e8c149bbbe177a",
+      "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/we4013",
+            "/O2",
+            "/MT",
+            "/Gy",
+            "/Oy-",
+            "/fp:strict",
+            "/std:c11",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-plain\\native_arena_contract.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-plain\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-plain\\test.obj",
+            "/link",
+            "/OPT:REF"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 1.7557579000713304,
+          "user_cpu_seconds": 1.296875,
+          "kernel_cpu_seconds": 0.359375,
+          "cpu_seconds": 1.65625,
+          "peak_working_set_bytes": 32063488,
+          "peak_pagefile_bytes": 24223744,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-plain\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-plain\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-plain\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.13093760004267097,
+          "user_cpu_seconds": 0.03125,
+          "kernel_cpu_seconds": 0.0625,
+          "cpu_seconds": 0.09375,
+          "peak_working_set_bytes": 28323840,
+          "peak_pagefile_bytes": 23461888,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-plain\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-plain\\run.stderr.log"
+        }
+      ],
+      "scope": "Actual native MT size table/tree/init/alloc/free composed with E0205 complete native interner/reference/bank callers. Diagnostics/oversize reporting/VM nonlocal transfer/reset/tail remain authored, outside-VM failure flag0. Original code is not ASan-instrumented. No connected port runtime or full map/server/GSC lifecycle acceptance.",
+      "result": "PASS CONFIG_OWNER groups=32 native_config_slots=2048 empty_ref_word=2047 header_bytes=4 ref_word_bias=minus1 user_mask_dedup=PASS long_hash_collision=PASS release_before_allocate=PASS fatal_no_rollback=OBSERVED retained_global_across_bank_clear=PASS full_game_initializations=0 native_MT=CONNECTED capacity_units=65535 max_request=65535 reused_ID=OBSERVED\n"
+    },
+    "asan": {
+      "status": "passed",
+      "asan": true,
+      "source_sha256": "fb5533f495e6b0e8470434adfc6adcdc17f6c7ceab8b37ea53318ad8c8768546",
+      "runner_sha256": "04480c817a7fc2f393a6c7b51645f743ad3d8a481d1dca4ac2303a68ca650fe8",
+      "prior_fixture_sha256": "5fca7863d30c94100dd92fe14968e6f977df185960c067913a642f49ee00eac4",
+      "boundary_sha256": "e3327bb7a37f8834ebb6fecf971a4a9ff4ac48dc1c62a01a4b0dffee2af215b7",
+      "relocations_sha256": "7748fdb85ba54cb13e41008034e0f7a38fea0a600e87ae8801e8c149bbbe177a",
+      "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/we4013",
+            "/O2",
+            "/MT",
+            "/Gy",
+            "/Oy-",
+            "/fp:strict",
+            "/std:c11",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/fsanitize=address",
+            "/Zi",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-asan\\native_arena_contract.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-asan\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-asan\\test.obj",
+            "/link",
+            "/OPT:REF"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 2.4606420000782236,
+          "user_cpu_seconds": 1.28125,
+          "kernel_cpu_seconds": 0.265625,
+          "cpu_seconds": 1.546875,
+          "peak_working_set_bytes": 34467840,
+          "peak_pagefile_bytes": 28909568,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-asan\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-asan\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-asan\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.228141599916853,
+          "user_cpu_seconds": 0.15625,
+          "kernel_cpu_seconds": 0.03125,
+          "cpu_seconds": 0.1875,
+          "peak_working_set_bytes": 48136192,
+          "peak_pagefile_bytes": 320995328,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-asan\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0204\\arena-accepted-asan\\run.stderr.log"
+        }
+      ],
+      "scope": "Actual native MT size table/tree/init/alloc/free composed with E0205 complete native interner/reference/bank callers. Diagnostics/oversize reporting/VM nonlocal transfer/reset/tail remain authored, outside-VM failure flag0. Original code is not ASan-instrumented. No connected port runtime or full map/server/GSC lifecycle acceptance.",
+      "result": "PASS CONFIG_OWNER groups=32 native_config_slots=2048 empty_ref_word=2047 header_bytes=4 ref_word_bias=minus1 user_mask_dedup=PASS long_hash_collision=PASS release_before_allocate=PASS fatal_no_rollback=OBSERVED retained_global_across_bank_clear=PASS full_game_initializations=0 native_MT=CONNECTED capacity_units=65535 max_request=65535 reused_ID=OBSERVED\n"
+    }
+  },
+  "modules_reused": {
+    "WolfSP.exe": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\WolfSP.exe",
+      "bytes": 1985536,
+      "sha256": "5abf1b01237783d8e4d81cde2cc980b616881956102ff15eeadef043bf6fcb5d"
+    },
+    "qagamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4055552,
+      "sha256": "61d45ac12860a2eb11e6beb5db84c4e6836a5ac05c98f03c2f5bd05ec346c3ba"
+    },
+    "cgamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\cgamex86.dll",
+      "bytes": 1221632,
+      "sha256": "24e4359f94fedfd0e0f6f6d30cfd7e7f7eacb19693f073777b61202b2a393f4f"
+    },
+    "uix86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\uix86.dll",
+      "bytes": 318976,
+      "sha256": "ee5d6bc4b5ad1478d1b8195c4e1146464a4fd95d842d153bc7777fb3650f852a"
+    }
+  },
+  "build_evidence_reused": "evidence/iteration-0200/validation-summary.json",
+  "build_dependency_counts": {
+    "wolf": 62,
+    "game": 60,
+    "cgame": 33,
+    "ui": 10
+  },
+  "OFF_sound_preserved": {
+    "full": "853bedafaf459d5a570fc38370f85382c1d9df31",
+    "src": "7e9f97f1bfc9e7ba647b4f48b64d537ea4aec06f",
+    "tools": "8c487d4079d41b128ffb7a1831df546422864a8a",
+    "not_merged": true,
+    "already_qualified_evidence": "evidence/iteration-0134/README.md",
+    "same_helper_body": true,
+    "review_check_conflicts": {
+      "shared": {
+        "exit_code": 1,
+        "diagnostic": "error: patch failed: src/qcommon/cod1_actor_generic_tree14.h:88\nerror: src/qcommon/cod1_actor_generic_tree14.h: patch does not apply\nerror: patch failed: src/qcommon/cod1_actor_knob_all14.h:1\nerror: src/qcommon/cod1_actor_knob_all14.h: patch does not apply\nerror: src/qcommon/cod1_actor_sibling_paths49.h: already exists in index\n",
+        "reason": "Frozen OFF composition already has its separately qualified E0136 declaration/helper closure; do not reapply or auto-combine.",
+        "applied": false
+      },
+      "private_cgame": {
+        "exit_code": 1,
+        "diagnostic": "error: patch failed: src/cgame/cg_cod1_turret_actor.inc:13\nerror: src/cgame/cg_cod1_turret_actor.inc: patch does not apply\n",
+        "reason": "Frozen OFF composition already has its separately qualified E0136 declaration/helper closure; do not reapply or auto-combine.",
+        "applied": false
+      }
+    }
+  },
+  "archives_preserved": [
+    {
+      "name": "CODPORT-SP-E0185-34f3d38-GAME-update.zip",
+      "bytes": 1905690,
+      "sha256": "ed4cc14daca8e17171429972cb80d00377b8fe8cd82f90f9bddfbfae920021bd"
+    },
+    {
+      "name": "CODPORT-SP-E0138-905ad91-GAME-update.zip",
+      "bytes": 1905678,
+      "sha256": "b45b5f5433f3f5b2e2c48dc4bb5d6153d64da7f20276bbcba8243aaafaea5c0b"
+    }
+  ],
+  "port_source_pins": [
+    {
+      "path": "src/client/cl_ui.c",
+      "sha256": "457df0628d14ee01e1efff4ebea90f71664c0bef43ae019f3054d207bec8630a"
+    },
+    {
+      "path": "src/cgame/cg_main.c",
+      "sha256": "2a30edbce76bec3e694dc8d8f36c4eb8dac8e07e1c784a4ae9d286b4ab97921b"
+    },
+    {
+      "path": "src/game/q_shared.h",
+      "sha256": "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+    },
+    {
+      "path": "src/cgame/tr_types.h",
+      "sha256": "d863eedb24851d0676aeb5f5707c46749d4e01b0a15d2910b59a2c4e1602d1c5"
+    },
+    {
+      "path": "src/ui/ui_public.h",
+      "sha256": "5eae2f3c899b090863553a3a9a0fa89add957365306c86604facb9fbdcecba3b"
+    }
+  ],
+  "actual_game_runs": 0,
+  "performance_claim": false,
+  "binary_compatibility": false,
+  "source_patches_created": false,
+  "limits": [
+    "Portable reconstructed C arena/interner implementation and real port consumer adoption",
+    "Full original diagnostic/VM nonlocal/script failure unwinding and user-domain shutdown",
+    "Original server getter/setter/teardown runtime effects beyond static same-pool binding; current2560extension/capacity integration",
+    "Whole native DLL/renderer/client/frame/game/Training/user3800 acceptance"
+  ]
+}

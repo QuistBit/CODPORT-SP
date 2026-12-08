@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0206/0204 — arena correctness, no speed A/B.**32groups/config plain+hostASan; actual MT dependency replaces authored arena.65535unit capacity and size/reuse/copy facts are not a measured port startup/tick gain. [Commands/raw CPU/wall/peak-memory/source and binary hashes](evidence/iteration-0204/validation-summary.json). Original native code not ASaninstrumented; production unchanged/E0202 build reused.
+
 **E0205/0203 — native ownership correctness, no speed A/B.**18groups/config plain+hostASan; actual native interner/8function/control-flow qualification, authored arena/observer timings. [Commands/raw CPU/wall/peak-memory/source and binary hashes](evidence/iteration-0203/validation-summary.json).2048native retained rows and one shared empty identity are observed architecture facts, not a measured port startup/tick speedup. Production unchanged/E0202 build reused.
 
 **E0204/0202 — bootstrap/layout/lifetime-boundary correctness, no speed A/B.**49groups/config plain+hostASan. Native metadata copy160bytes versus current record7268 is a proven layout/transfer extent, **not a measured full startup/tick speedup**. [Commands/raw CPU/wall/peak-memory/source and binary hashes](evidence/iteration-0202/validation-summary.json). Original code not ASaninstrumented; production unchanged/E0202 build reused.
