@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "iteration": 188,
+  "experiment": "E0190",
+  "qualification": "NEW CONNECTED ORIGINAL ENGINE2D WET/RESTORE/RELEASE -> MSS SOURCE/SHARED DSP/PCM COMPONENT; NATIVE SHARED BUS IMPLEMENTATION STILL REQUIRED",
+  "ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "MSS_sha256": "7855b8fbae917cb8449f2d4361ab61b5ecec4df0a11130d797cb0aa99b4260ea",
+  "ranges": [
+    {
+      "name": "fresh-loaded2D-reverb-call",
+      "start": "0x442844",
+      "end_exclusive": "0x442856",
+      "bytes": 18,
+      "sha256": "3d10e3b8d28974218b0713ed069645ddf09c71152169228c6494988330dd352a"
+    },
+    {
+      "name": "restore-room-wet-publication",
+      "start": "0x4471f2",
+      "end_exclusive": "0x44723a",
+      "bytes": 72,
+      "sha256": "86865598011a8c4c64ca79227c1fa2f5c42d9c6ad0eb07f667e144c911f2d273"
+    },
+    {
+      "name": "actual-lookup-setter-frame",
+      "start": "0x445110",
+      "end_exclusive": "0x44551f",
+      "bytes": 1039,
+      "sha256": "9a2c24da4be8262c34164715893f87d7711b512ff82272b16073c773a292a819"
+    }
+  ],
+  "relocation": {
+    "enclosing": "existing E0181 absolute/import and4external CRT/print fixups",
+    "fresh": "2absolute operands/RET append",
+    "restore": "8absolute operands/RET append"
+  },
+  "source": {
+    "fresh": "Original442844 calls real sample-reverb(dry1,current8d450c), including settled slope0 and after manager override release",
+    "updates": "Actual4452e0 frame only writes providers while entry slope!=0; final target frame still writes. Real sample status2 with flag0 skips, flag1 writes even status2; status reader and reverb setter are actual MSS",
+    "flags": "Numeric predicate only; no invented mapping to alias loop/actor health"
+  },
+  "restore": "Original4471f2 loads room/current/target/slope from authored bank+7c..88, publishes globals before real master-room call and3D observer. Full bank parser/save lifecycle not qualified",
+  "release": "Manager mode exact underwater enters room22; generic/0 releases3D override while preserving software room/current/target/slope, actual digital driver bytes and2D sample wet. Fresh2D afterward inherits preserved current",
+  "tail": "Actual original before/sharedDSP/copy produces nonzero tail after authored ready service removes all samples and sample-prefix bytes are poisoned; only driver is passed. Public sample-release API and full outer driver still unqualified",
+  "clock": {
+    "maxbuffer_pref_ms": 500,
+    "tolerance": 131,
+    "filter": 1,
+    "provenance": "asserted actual local normal DLL constructor values, not whole ENGINE/device policy"
+  },
+  "vectors": {
+    "cases": 192,
+    "control_words": 12,
+    "output_rates": [
+      22050,
+      44100
+    ],
+    "source_rates": [
+      11025,
+      22050,
+      33075,
+      44100
+    ],
+    "initial_restore_rooms": [
+      7,
+      22
+    ],
+    "manager_room": 22,
+    "PCM_digest": "39bdfbdcd8324257"
+  },
+  "authored_leaves": [
+    "digital driver/sample prefixes and ready-source scheduling",
+    "timer/allocator/fill",
+    "bank bytes and controller inputs",
+    "3D room observer, n3=0; streams ns=0",
+    "host CRT lookup/print leaves, no original CRT locale/overflow proof"
+  ],
+  "unqualified": [
+    "full sample allocation/release/file decoder",
+    "whole S_Update/device/thread/save/campaign",
+    "native shared DSP bus and native resource/owner lifecycle implementation",
+    "original/relocated ASM/DLL ASan instrumentation",
+    "speed or full server tick"
+  ]
+}

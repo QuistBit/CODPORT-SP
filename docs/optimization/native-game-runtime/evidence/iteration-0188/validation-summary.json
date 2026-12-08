@@ -1,0 +1,239 @@
+{
+  "schema": 1,
+  "iteration": 188,
+  "experiment": "E0190",
+  "parent": "62e058e51b9291808ac79b6072d95fade8269b4e",
+  "production_changed": false,
+  "proposal_changed": false,
+  "active_src_unchanged": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
+  "retained_candidate": {
+    "tree": "e1b5ee7dadaf4aeb9d1e694f90e11ee773a5c383",
+    "src": "a5f7e6966f02eb6678a8084744e3169c0ea20788",
+    "tools": "8c487d4079d41b128ffb7a1831df546422864a8a",
+    "composition": "evidence/iteration-0187/proposal-inputs.json"
+  },
+  "source_sha256": "165090584495fd52da3cd5da15cca52a852db14ca2d4e2dbfe18c0886027f9de",
+  "runner_sha256": "9b621216adf81f2bd078e53795ea55fb1d1a954f544344be835a4ad5b4966e76",
+  "receipts": {
+    "plain": {
+      "status": "passed",
+      "host_asan": false,
+      "source_sha256": "165090584495fd52da3cd5da15cca52a852db14ca2d4e2dbfe18c0886027f9de",
+      "ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+      "MSS_sha256": "7855b8fbae917cb8449f2d4361ab61b5ecec4df0a11130d797cb0aa99b4260ea",
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/O2",
+            "/Oy-",
+            "/MT",
+            "/std:c11",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0188\\native_wet_chain.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188\\wet-owned-plain\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188\\wet-owned-plain\\test.obj"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188\\wet-owned-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 150,
+          "owned_child_reaped": true,
+          "wall_seconds": 1.153700100025162,
+          "user_cpu_seconds": 0.609375,
+          "kernel_cpu_seconds": 0.296875,
+          "cpu_seconds": 0.90625,
+          "peak_working_set_bytes": 28913664,
+          "peak_pagefile_bytes": 20664320,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188\\wet-owned-plain\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188\\wet-owned-plain\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188\\wet-owned-plain\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\mss32.dll"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188\\wet-owned-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 150,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.25056620000395924,
+          "user_cpu_seconds": 0.078125,
+          "kernel_cpu_seconds": 0.09375,
+          "cpu_seconds": 0.171875,
+          "peak_working_set_bytes": 29044736,
+          "peak_pagefile_bytes": 23076864,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188\\wet-owned-plain\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188\\wet-owned-plain\\run.stderr.log"
+        }
+      ],
+      "result": "PASS WET_CHAIN cases=192/12CW restore/fresh/status/flag/completion/release/current-inheritance/shared-driver-tail source-detached; digest=39bdfbdcd8324257, actual ENGINE+MSS source/DSP/PCM, authored prefixes/ready service; no full handle-release/save/device/campaign acceptance\n"
+    },
+    "asan": {
+      "status": "passed",
+      "host_asan": true,
+      "source_sha256": "165090584495fd52da3cd5da15cca52a852db14ca2d4e2dbfe18c0886027f9de",
+      "ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+      "MSS_sha256": "7855b8fbae917cb8449f2d4361ab61b5ecec4df0a11130d797cb0aa99b4260ea",
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/O2",
+            "/Oy-",
+            "/MT",
+            "/std:c11",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/fsanitize=address",
+            "/Zi",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0188\\native_wet_chain.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188\\wet-owned-asan\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188\\wet-owned-asan\\test.obj"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188\\wet-owned-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 150,
+          "owned_child_reaped": true,
+          "wall_seconds": 2.7423763999249786,
+          "user_cpu_seconds": 0.8125,
+          "kernel_cpu_seconds": 0.234375,
+          "cpu_seconds": 1.046875,
+          "peak_working_set_bytes": 32276480,
+          "peak_pagefile_bytes": 26497024,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188\\wet-owned-asan\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188\\wet-owned-asan\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188\\wet-owned-asan\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+            "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\mss32.dll"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188\\wet-owned-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 150,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.285721099935472,
+          "user_cpu_seconds": 0.09375,
+          "kernel_cpu_seconds": 0.140625,
+          "cpu_seconds": 0.234375,
+          "peak_working_set_bytes": 49696768,
+          "peak_pagefile_bytes": 326561792,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188\\wet-owned-asan\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188\\wet-owned-asan\\run.stderr.log"
+        }
+      ],
+      "result": "PASS WET_CHAIN cases=192/12CW restore/fresh/status/flag/completion/release/current-inheritance/shared-driver-tail source-detached; digest=39bdfbdcd8324257, actual ENGINE+MSS source/DSP/PCM, authored prefixes/ready service; no full handle-release/save/device/campaign acceptance\n"
+    }
+  },
+  "supervisors": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0188\\run_native_wet_chain.py",
+        "--proposal-root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0187\\proposal",
+        "--image",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+        "--mss",
+        "C:/Program Files (x86)/Steam/steamapps/common/Call of Duty/mss32.dll",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188\\wet-owned-plain"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 220,
+      "owned_child_reaped": true,
+      "wall_seconds": 2.21788629994262,
+      "user_cpu_seconds": 0.40625,
+      "kernel_cpu_seconds": 0.390625,
+      "cpu_seconds": 0.796875,
+      "peak_working_set_bytes": 45584384,
+      "peak_pagefile_bytes": 35586048,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188\\wet-supervisor-owned-plain.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188\\wet-supervisor-owned-plain.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0188\\run_native_wet_chain.py",
+        "--proposal-root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0187\\proposal",
+        "--image",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+        "--mss",
+        "C:/Program Files (x86)/Steam/steamapps/common/Call of Duty/mss32.dll",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188\\wet-owned-asan",
+        "--asan"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 220,
+      "owned_child_reaped": true,
+      "wall_seconds": 3.8020514000672847,
+      "user_cpu_seconds": 0.4375,
+      "kernel_cpu_seconds": 0.359375,
+      "cpu_seconds": 0.796875,
+      "peak_working_set_bytes": 45580288,
+      "peak_pagefile_bytes": 35565568,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188\\wet-supervisor-owned-asan.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0188\\wet-supervisor-owned-asan.stderr.log"
+    }
+  ],
+  "modules_reused": {
+    "WolfSP.exe": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0187\\modules-owned\\windows-x86\\bin\\WolfSP.exe",
+      "bytes": 2128384,
+      "sha256": "fb22930671222e471322ef4509dc4f44dd878f1baee4b5dae6a47ddf02b676a5"
+    },
+    "qagamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0187\\modules-owned\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4084224,
+      "sha256": "deb88b5808aa9129abfb926818c66d89e80cd33c0ca34ac6ea8620d3eb2c2aaa"
+    },
+    "cgamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0187\\modules-owned\\windows-x86\\bin\\cgamex86.dll",
+      "bytes": 1243648,
+      "sha256": "4af6c60ceb9fe5be6ee87935a20698ce49e80b22bdd66580e6aef6a94654c847"
+    },
+    "uix86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0187\\modules-owned\\windows-x86\\bin\\uix86.dll",
+      "bytes": 318976,
+      "sha256": "915282a1ebb4bcc42a996160f84eab93be35e55546c80f670e56b1f72adab24e"
+    }
+  },
+  "module_exports_ABI": "E0189 build/165dependencies/CG458815500B,GAME196686source348 reused by exact module/composition hashes; no production edit",
+  "archives_preserved": [
+    {
+      "name": "CODPORT-SP-E0185-34f3d38-GAME-update.zip",
+      "bytes": 1905690,
+      "sha256": "ed4cc14daca8e17171429972cb80d00377b8fe8cd82f90f9bddfbfae920021bd"
+    },
+    {
+      "name": "CODPORT-SP-E0138-905ad91-GAME-update.zip",
+      "bytes": 1905678,
+      "sha256": "b45b5f5433f3f5b2e2c48dc4bb5d6153d64da7f20276bbcba8243aaafaea5c0b"
+    }
+  ],
+  "performance": "No A/B: new integration/lifetime diagnostic only, suite CPU/wall/memory not whole server cost",
+  "limits": [
+    "full sample allocation/release/file decoder",
+    "whole S_Update/device/thread/save/campaign",
+    "native shared DSP bus and native resource/owner lifecycle implementation",
+    "original/relocated ASM/DLL ASan instrumentation",
+    "speed or full server tick"
+  ]
+}
