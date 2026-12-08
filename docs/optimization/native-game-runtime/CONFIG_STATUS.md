@@ -1,5 +1,7 @@
 # Configuration status
 
+**E0196/0194:** Original sound bootstrap is driven by mss_khz44/mss_bits16/mss_stereo1 (rawflags0x21). Existing menu bridge inherits mss_khz from legacy s_khz22 and restricts copying to11/22/44; invalid native input retains prior legacy value. The accepted patch fixes only actual legacy backend numeric fallback to22050. [Binding/limits](evidence/iteration-0194/README.md). Original config/default/menu Apply/Cancel/restart/archive semantics remain PARTIAL; staged ui_mss values must stay separate. No original CFG/resource edit. Next C4B restores actual consumers, independently of missing live output driver.
+
 Дата:4 декабря2026; E0052 / iteration0050. Parent `ac040d6976a21f0e5a161455aca7eb6d6a22317c`, производственный src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` без изменений. Это baseline/карта оставшейся работы, не приёмка P9.
 
 Original default.cfg извлечён только в память для metadata census; Steam ресурсы не изменялись. Полные исходные bytes/комментарии/привязки не публикуются. [Все36 statements как metadata](evidence/iteration-0050/compatibility-default-cfg.json), [6 assigned Cvars](CVAR_STATUS.md).

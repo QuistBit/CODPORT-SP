@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0196/0194:** One Win32 initialization numeric branch changes, no shared API/layout. Full4module dependency/snapshot/exports audit165records and loaded CG458815500B/GAME196686source348 old/new/bad-size calls PASS; final Win32TU/link contains exact source comment and unchanged numeric implementation. [evidence/limits](evidence/iteration-0194/README.md) Original bootstrap import arguments are metadata only, not retail ABI integration or live device proof.
+
 **E0195/0193:** No shared transport API/layout change; loop backend/refresh/EOF changes are ENGINE-private in one review file. Full4module composition/dependency audit165records, exports and loaded CG458815500B/GAME196686source348 old/new/bad-size calls PASS. [evidence/limits](evidence/iteration-0193/README.md) Canonical cursor remains12bytes/full fraction word; no retail ABI/profile integration claim. Active E0185 unchanged.
 
 **E0194/0192:** Source cursor remains12bytes; full original fraction/control word and partial accumulator use existing fields. No shared transport API/layout change. Full4module source/dependency/exports audit165records and loaded CG458815500B/GAME196686source348 old/new/bad-size calls PASS. [evidence/limits](evidence/iteration-0192/README.md) OFF2-file source review patch, no retail ABI/profile integration claim; active E0185 unchanged.

@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "iteration": 194,
+  "experiment": "E0196",
+  "qualification": "BOUNDED ORIGINAL BOOTSTRAP/QUANTUM BOUNDARY AND REAL NATIVE UNSUPPORTED RATE FALLBACK",
+  "engine": {
+    "entry": "0x4416b0",
+    "preference": {
+      "index": 1,
+      "value": 77,
+      "meaning": "actual sample count, not latency; static MSS2EB8B reads this preference into driver+38 before77*0x2ac allocation"
+    },
+    "configuration": {
+      "original_name": "mss_khz",
+      "default": "44",
+      "raw_flags": 33,
+      "port_legacy_name": "s_khz",
+      "port_default": "22",
+      "port_raw_flags": 1,
+      "menu_adapter": "S_Cod1SoundMenuInit registers mss_khz from legacy s_khz and only copies11/22/44; invalid mss value retains prior s_khz, still PARTIAL"
+    },
+    "rate": "11 ->11025;44 ->44100;22 and unsupported input ->22050",
+    "format": "Original open import receives width1 for configured8 and width2 for16/unsupported; flags0, channels1 for zero stereo,2 otherwise. This raw import fact does not prove a live8bit device format."
+  },
+  "wave": {
+    "entry": "MSS2EA9C..2EB2E before allocation",
+    "target": "min(floor(bytesPerSecond*preference45/1000) rounded down to1024, preference14); current original defaults100 and8192",
+    "frames": "Starting with measured/calibrated20..75ms input, add5ms at least once; frames=ceil_to4(floor(rate*time/1000)), repeat until frames*channels*width >=target.",
+    "hardware": "The timing measurement is from real temporary buffer completion; authored in sizing fixture. Actual route open unavailable here."
+  },
+  "directsound": {
+    "entry": "MSS2EB0E",
+    "frames": "selected PCM buffer bytes / bytesPerSample / channels, not a paint callback count",
+    "hardware": "Selected PCM bytes are an authored input in this fixture; device allocation/selection remains pending"
+  },
+  "fields": {
+    "driver_scalar_count": "+28 =frames*channels",
+    "driver_frames": "+2c",
+    "build_bytes": "+3c =scalar_count*4",
+    "pcm_bytes": "+64 =scalar_count*width",
+    "wet_mono_bytes": "+340 =frames*4, initialized later by qualified original2AA70"
+  },
+  "port": {
+    "mismatch": "SWS_Begin initializes from first paint frames; S_PaintChannels passes variable min(remaining,PAINTBUFFER_SIZE), dma.submission_chunk=1 is not original driver quantum",
+    "accepted_fix": "SNDDMA_InitDS now explicitly handles11,44 and defaults22050, matching actual original bootstrap; native/backend source output unchanged",
+    "next": "Hardware-dependent timing/selected-size owner remains pending; independent original sound config/bootstrap audit is ready"
+  },
+  "proof": {
+    "engine_cases": 36,
+    "wave_sizing_cases": 48,
+    "DS_sizing_cases": 36,
+    "digest": "9729987ced4c9baf",
+    "control_rate_differences": 9,
+    "native_rate_differences": 0,
+    "local_device_successes": 0,
+    "local_device_attempts": 6
+  },
+  "limits": [
+    "One-file OFF/HOLD incremental review patch; active E0185 source and user archives unchanged",
+    "Production correction only unsupported legacy s_khz rate selection (original key mss_khz) in actual Win32 SNDDMA_InitDS. Supported11/22/44 keep11025/22050/44100. Invalid48 now matches original22050; warning text/default registration/8bit format and actual driver creation are not accepted",
+    "Original ENGINE bootstrap36cases executes original code with authored Cvars/print/preference/open/error observers and forced unavailable branch. Real MSS sizing48wave+36DS cases executes original integer boundary up to allocation, with authored hardware calibration time and selected PCM size. No local device selected quantum is claimed",
+    "Actual installed MSS startup/open/latency/close probe attempted six rate/channel combinations, no voice/assets. All opens failed waveOutOpen. No device reconfiguration/RDP/GUI repeated. This blocks only live hardware-quantum/timing qualification, not independent engine/config work",
+    "Source/kernel/DSP/voice ownership/mixed output unchanged and E0195 plain+hostASan receipts reused by exact input hashes. New integer/relocated original diagnostic is plain; prebuilt original instructions are not sanitizer-instrumented",
+    "Original wave calibration timing20..75ms and DS hardware buffer selection cannot be replaced with first software paint length or an invented constant. Fixed-quantum staging remains unimplemented pending actual owner/input contract",
+    "Full driver/profile/bootstrap/device/save/campaign and original warning/default/menu/config behavior not accepted; existing menu adapter remains partial, mss_bits/stereo have no original native consumer",
+    "Original key mss_khz44/flags0x21, mss_bits16/flags0x21 and mss_stereo1/flags0x21 registration metadata identified statically; native names/default/latched-menu consumers not integrated by this numeric rate fix",
+    "No original commercial assets/tables/code/credentials published",
+    "No speed, full tick or Training acceptance"
+  ]
+}

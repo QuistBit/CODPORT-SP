@@ -1,5 +1,16 @@
 # Cvar status
 
+**E0196/0194 — bounded sound registration/consumer binding.** Original ENGINE36bootstrap cases and static registration identify these original keys; raw flags are metadata, application/restart semantics still need actual Cvar verification. [evidence/limits](evidence/iteration-0194/README.md)
+
+| Original key | Original default / raw flags | Current consumer | Status |
+|---|---|---|---|
+| mss_khz |44 /0x21|S_Cod1SoundMenuInit inherits legacy s_khz22, copies11/22/44 and retains old legacy value on invalid key. Actual Win32 numeric fallback now22050; original name/default/full apply not restored.|PARTIAL|
+| mss_bits |16 /0x21|No native original-key registration/consumer; Win32 forces16. Original bootstrap passes width1/2, live8bit interpretation unverified.|MISSING|
+| mss_stereo |1 /0x21|No native original-key consumer; Win32 forces2channels, original bootstrap chooses1 for zero/2 otherwise.|MISSING|
+| s_khz |Port default22 /archive1|Legacy backend rate selector.11/22/44 unchanged; unsupported numeric fallback corrected to original mss_khz law. Not an original-name compatibility claim.|LEGACY|
+
+Original pref1=77 is allocated sample count, not a Cvar latency value. Hardware timing/selected buffer quantum blocked by six failed real driver opens; independent configuration restoration remains ready.
+
 **0176/E0178:** original18sound-key projection now has real current registered-file/CG cache consumer and constructor720comparisons/6complete resources/12CW PASS. Explicit x87 value storage restores directed-CW conversion; integer times/clamps/room/target order match constructor. Status **PARTIAL**: original ENGINE CFG/Cvar script/default inheritance/global Cvar effects and actual dynamic audio/player lifetime not accepted. Incomplete/unknown format refuses; ten screen/mouse keys are lexical only. [Contract/domain](evidence/iteration-0176/SHOCK_RESOURCE_CONTRACT.json).
 
 **0175/E0177:** E0176original CG target-list names differ from native-channel names, but original alias→record→class consumption proves **direct ordinal identity**. Preserve pinned original argument order; semantic Cvar-name permutation is rejected. This does not implement port .shock Cvar/resource consumers. Body5is spatial by actual wrapper, correcting prior helper only; native enum/parser strict6unchanged. [Crosswalk/evidence](evidence/iteration-0175/CHANNEL_CLASS_CONTRACT.json).
