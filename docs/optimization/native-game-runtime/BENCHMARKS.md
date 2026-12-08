@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0211/0209 — safe policy correctness, no speed A/B.**37groups/config plain+ASan;52original conditional instructions unchanged.1freshENGINE common.c/61qualified objects/link,3DLL hashes reused. Process CPU/wall/memory in [receipts](evidence/iteration-0209/validation-summary.json) describe validation, not full startup cost. Unchanged E0210 writer/FS evidence reused; no software FPS or server-tick claim.
+
 **E0210/0208 — configuration owner correctness, no speed A/B.**35groups/config plain+ASan, native branch preservation4. ENGINE2freshTUs/60active objects and3DLL hashes reused; actual source/dependency/object/binary pins and process CPU/wall/memory in [validation](evidence/iteration-0208/validation-summary.json). FS/key/Cvar recording leaves do not establish profile startup cost or full archive performance.
 
 **E0209/0207 — caller correctness only, no performance claim.**12new save-admission/restart/copy/trap groups/config plain+ASan. E0208 production build, native11028 and queue17/owner22 reused unchanged. [Compile/run CPU/wall/memory and source/module hashes](evidence/iteration-0207/validation-summary.json). Existing100ms restart warm-up is observed source behavior, not normal50ms simulation or throughput acceptance; no full save/game benchmark.

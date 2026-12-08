@@ -1,0 +1,96 @@
+{
+  "status": "passed",
+  "asan": true,
+  "runner_sha256": "2457bf68dbd201eaa537bf8d976cebe64707d35eebe4ff297be690e90ecb51cd",
+  "fixture_sha256": "0fb4ed74f1f07b7f5c8d05c8e8bb9ef9d47bda618a3065855656e92d0cc126b2",
+  "generated_source_sha256": "16ecdd3c82c6bb2e817c1973b5b924566af4d92a83700f80039ddd0ec3f63fe3",
+  "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "production_inputs": [
+    {
+      "path": "src/qcommon/common.c",
+      "sha256": "7af98ce638b63eaebeefaac92fbbcd423ca4ae1f8f3011fe5a9fcfe322a06e6e"
+    },
+    {
+      "path": "src/qcommon/files.c",
+      "sha256": "a6523b5021b030d4563971d9641a17e0c7c8cb87b744bfaf03642160bf7447d2"
+    },
+    {
+      "path": "src/qcommon/cmd.c",
+      "sha256": "f5f6053455bd2c1b26df40039014b2890078836ac1c085cfa60b0d65f1d9ee6f"
+    },
+    {
+      "path": "src/qcommon/cod1_user_config_owner.h",
+      "sha256": "d849b7372346f9d70718cae54bcc3d2cfd9ed00dda366c3637de7062de4f143e"
+    },
+    {
+      "path": "src/game/q_shared.c",
+      "sha256": "77629f8e3480509d066197af68b0fe53f7b7ee8a1c278abf8e1f610bb3a2cf2a"
+    },
+    {
+      "path": "src/game/q_shared.h",
+      "sha256": "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+    }
+  ],
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/W4",
+        "/we4013",
+        "/wd4505",
+        "/O2",
+        "/MT",
+        "/Gy",
+        "/Oy-",
+        "/fp:strict",
+        "/std:c11",
+        "/DWIN32",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0209\\proposal\\src\\qcommon",
+        "/fsanitize=address",
+        "/Zi",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0209\\safe-v3-asan\\test.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0209\\proposal\\src\\game\\q_shared.c",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0209\\safe-v3-asan\\test.exe",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0209\\safe-v3-asan\\",
+        "/link",
+        "/OPT:REF"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0209\\safe-v3-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 3.060614800080657,
+      "user_cpu_seconds": 1.859375,
+      "kernel_cpu_seconds": 0.4375,
+      "cpu_seconds": 2.296875,
+      "peak_working_set_bytes": 36065280,
+      "peak_pagefile_bytes": 31182848,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0209\\safe-v3-asan\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0209\\safe-v3-asan\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0209\\safe-v3-asan\\test.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0209\\safe-v3-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.18659749999642372,
+      "user_cpu_seconds": 0.0625,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 0.125,
+      "peak_working_set_bytes": 46612480,
+      "peak_pagefile_bytes": 319832064,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0209\\safe-v3-asan\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0209\\safe-v3-asan\\run.stderr.log"
+    }
+  ],
+  "scope": "Complete actual original parse42ea30/safe42ea80/tokenizer421260/compare4406f0/setter42eb20 with relocated globals plus actual native startup window. Actual current port parser/tokenizer/safe/startup/restart selection and early/post override functions. Recording Cbuf/Cvar leaves, not whole command executor/VFS/Windows/recommended policy. Native instructions not ASan instrumented.",
+  "result": "PASS SAFE_POLICY groups=37 complete_native_parse_scan_tokenizer=1 first_match_consumed=1 commandline_startup_order=1 FS_restart_gate_retained=1 Windows_latch_port=UNIMPLEMENTED recommended_policy=UNQUALIFIED\n"
+}

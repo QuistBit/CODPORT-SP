@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0211/0209 — no new public safe/latch interface.** [evidence/paired safe startup/limits](evidence/iteration-0209/README.md) Common-only startup ordering increment, affected actual TU/link and real shared-header dependency PASS;61objects/3DLL reused. Native parse/tokenizer/safe/setter execute with relocated private globals;37groups/config ASan/52branches qualify bounded command-line order, not original Windows dialog ABI or whole module compatibility. No unused exported setter added.
+
 **E0210/0208 — private configuration owner leaf, no public ABI change.** [evidence/native caller contract/paired proposal](evidence/iteration-0208/README.md) Common/files pair includes static leaf, actual dependencies compiled2ENGINE TUs/link;60active objects/3DLLs reused. Native startup/writer caller windows35groups/config ASan qualify filenames/guards, not whole DLL/client/render ABI or full safe policy. Native owner and OFF sound staged compositions remain separate.
 
 **E0209/0207 — save-admission version/caller contract boundedly qualified.** Selected ENGINE118C and GAME609A headers bothSAVE25; actual restart/module wrapper/InitGameVM and config-trap12groups/config ASan PASS. [evidence/caller contract/limits](evidence/iteration-0207/README.md) No shared layout/ABI/source change. Prefix admission is not full entity/client archive compatibility or native-retail save support; native Session serialization remains absent/guarded. Owner proposal stays review-only.

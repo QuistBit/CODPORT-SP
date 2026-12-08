@@ -1,0 +1,45 @@
+{
+  "parent": "443d73f2a899aca33ff8522b675b0451d2f70a75",
+  "previous_candidate": "6cc4d4f4f292ea8c201aafb407d2b908d5365e17",
+  "candidate_tree": "fe6b7ccb87296ec7b33d3c242998762a1d447982",
+  "candidate_src_tree": "1eb7fb636773f2620a014280319e28bd6fdbddb3",
+  "candidate_tools_tree": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "production_files": [
+    {
+      "path": "src/qcommon/cod1_user_config_owner.h",
+      "sha256": "d849b7372346f9d70718cae54bcc3d2cfd9ed00dda366c3637de7062de4f143e",
+      "git_blob": "2950f662478524691a4af627322185cc833e5b9c"
+    },
+    {
+      "path": "src/qcommon/common.c",
+      "sha256": "7af98ce638b63eaebeefaac92fbbcd423ca4ae1f8f3011fe5a9fcfe322a06e6e",
+      "git_blob": "83eed12b5f452172963872530761e0fc9b611660"
+    },
+    {
+      "path": "src/qcommon/files.c",
+      "sha256": "a6523b5021b030d4563971d9641a17e0c7c8cb87b744bfaf03642160bf7447d2",
+      "git_blob": "27105aab88791a07b3e06d188f185a9c22f15f04"
+    }
+  ],
+  "changed_since_E0210": [
+    "src/qcommon/common.c"
+  ],
+  "patches": {
+    "safe": {
+      "path": "proposed-safe-config-policy.patch",
+      "sha256": "e5e76247958f1a2e600d960aa4275564c7ac97e7bf27cda5516a3e3ba1e85af9",
+      "source_base": "6cc4d4f4f292ea8c201aafb407d2b908d5365e17",
+      "replay": "PASS exact candidate src tree"
+    },
+    "complete": {
+      "path": "proposed-complete-config-policy.patch",
+      "sha256": "2c7cace4ce3022001488c46f17f8b9b434ca5058ff21ccadc50fd40e9481c15f",
+      "source_base": "443d73f2a899aca33ff8522b675b0451d2f70a75",
+      "replay": "PASS exact candidate src tree"
+    }
+  },
+  "review_only": true,
+  "not_applied": true,
+  "native_server_owner_not_applied": true,
+  "OFF_sound_not_applied": true
+}
