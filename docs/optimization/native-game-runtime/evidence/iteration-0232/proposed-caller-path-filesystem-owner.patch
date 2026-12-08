@@ -1,0 +1,157 @@
+diff --git a/src/qcommon/files.c b/src/qcommon/files.c
+index 57de02569eb51361a3ed3b01a2da6de8dd46e423..d7d8199b869e3044716d5ea11d47a5c6b9079911 100644
+--- a/src/qcommon/files.c
++++ b/src/qcommon/files.c
+@@ -520,25 +520,41 @@ FS_BuildOSPath
+ Qpath may have either forward or backwards slashes
+ ===================
+ */
+-char *FS_BuildOSPath( const char *base, const char *game, const char *qpath ) {
+-	char temp[MAX_OSPATH];
+-	static char ospath[2][MAX_OSPATH];
+-	static int toggle;
+-
+-	toggle ^= 1;        // flip-flop to allow two returns without clash
+-
++static void FS_BuildOSPathInto( const char *base, const char *game,
++                                const char *qpath, char *ospath,
++                                qboolean allowFailure ) {
++	size_t baseLength, gameLength, pathLength;
+ 	if ( !game || !game[0] ) {
+ 		game = fs_gamedir;
+ 	}
++	baseLength = strlen( base );
++	gameLength = strlen( game );
++	pathLength = strlen( qpath );
++	if ( baseLength + gameLength + pathLength + 2 >= MAX_OSPATH ) {
++		if ( allowFailure ) {
++			ospath[0] = '\0';
++			return;
++		}
++		Com_Error( ERR_FATAL, "FS_BuildOSPath: os path length exceeded\n" );
++		return;
++	}
++	memcpy( ospath, base, baseLength );
++	ospath[baseLength] = '/';
++	memcpy( ospath + baseLength + 1, game, gameLength );
++	ospath[baseLength + gameLength + 1] = '/';
++	memcpy( ospath + baseLength + gameLength + 2, qpath, pathLength + 1 );
++	FS_ReplaceSeparators( ospath + baseLength );
++}
+ 
+-	Com_sprintf( temp, sizeof( temp ), "/%s/%s", game, qpath );
+-	FS_ReplaceSeparators( temp );
+-	Com_sprintf( ospath[toggle], sizeof( ospath[0] ), "%s%s", base, temp );
+-
++char *FS_BuildOSPath( const char *base, const char *game, const char *qpath ) {
++	// Retain the shared legacy return contract until its external consumers migrate.
++	static char ospath[2][MAX_OSPATH];
++	static int toggle;
++	toggle ^= 1;
++	FS_BuildOSPathInto( base, game, qpath, ospath[toggle], qfalse );
+ 	return ospath[toggle];
+ }
+ 
+-
+ /*
+ ============
+ FS_CreatePath
+@@ -685,9 +701,9 @@ NOTE TTimo: this goes with FS_FOpenFileWrite for opening the file afterwards
+ */
+ qboolean FS_FileExists( const char *file ) {
+ 	FILE *f;
+-	char *testpath;
++	char testpath[MAX_OSPATH];
+ 
+-	testpath = FS_BuildOSPath( fs_homepath->string, fs_gamedir, file );
++	FS_BuildOSPathInto( fs_homepath->string, fs_gamedir, file, testpath, qfalse );
+ 
+ 	f = fopen( testpath, "rb" );
+ 	if ( f ) {
+@@ -706,9 +722,9 @@ Tests if the file exists
+ */
+ qboolean FS_SV_FileExists( const char *file ) {
+ 	FILE *f;
+-	char *testpath;
++	char testpath[MAX_OSPATH];
+ 
+-	testpath = FS_BuildOSPath( fs_homepath->string, file, "" );
++	FS_BuildOSPathInto( fs_homepath->string, file, "", testpath, qfalse );
+ 	testpath[strlen( testpath ) - 1] = '\0';
+ 
+ 	f = fopen( testpath, "rb" );
+@@ -949,7 +965,7 @@ FS_FOpenFileWrite
+ ===========
+ */
+ fileHandle_t FS_FOpenFileWrite( const char *filename ) {
+-	char            *ospath;
++	char ospath[MAX_OSPATH];
+ 	fileHandle_t f;
+ 
+ 	if ( !fs_searchpaths ) {
+@@ -959,7 +975,7 @@ fileHandle_t FS_FOpenFileWrite( const char *filename ) {
+ 	f = FS_HandleForFile();
+ 	fsh[f].zipFile = qfalse;
+ 
+-	ospath = FS_BuildOSPath( fs_homepath->string, fs_gamedir, filename );
++	FS_BuildOSPathInto( fs_homepath->string, fs_gamedir, filename, ospath, qfalse );
+ 
+ 	if ( fs_debug->integer ) {
+ 		Com_Printf( "FS_FOpenFileWrite: %s\n", ospath );
+@@ -990,7 +1006,7 @@ FS_FOpenFileAppend
+ ===========
+ */
+ fileHandle_t FS_FOpenFileAppend( const char *filename ) {
+-	char            *ospath;
++	char ospath[MAX_OSPATH];
+ 	fileHandle_t f;
+ 
+ 	if ( !fs_searchpaths ) {
+@@ -1005,7 +1021,7 @@ fileHandle_t FS_FOpenFileAppend( const char *filename ) {
+ 	// don't let sound stutter
+ //	S_ClearSoundBuffer();
+ 
+-	ospath = FS_BuildOSPath( fs_homepath->string, fs_gamedir, filename );
++	FS_BuildOSPathInto( fs_homepath->string, fs_gamedir, filename, ospath, qfalse );
+ 
+ 	if ( fs_debug->integer ) {
+ 		Com_Printf( "FS_FOpenFileAppend: %s\n", ospath );
+@@ -1168,7 +1184,7 @@ extern qboolean com_fullyInitialized;
+ 
+ int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueFILE ) {
+ 	searchpath_t    *search;
+-	char            *netpath;
++	char netpath[MAX_OSPATH];
+ 	pack_t          *pak;
+ 	fileInPack_t    *pakFile;
+ 	directory_t     *dir;
+@@ -1213,7 +1229,7 @@ int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueF
+ 			} else if ( search->dir ) {
+ 				dir = search->dir;
+ 
+-				netpath = FS_BuildOSPath( dir->path, dir->gamedir, filename );
++				FS_BuildOSPathInto( dir->path, dir->gamedir, filename, netpath, qfalse );
+ 				temp = fopen( netpath, "rb" );
+ 				if ( !temp ) {
+ 					continue;
+@@ -1341,7 +1357,7 @@ int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueF
+ 
+ 			dir = search->dir;
+ 
+-			netpath = FS_BuildOSPath( dir->path, dir->gamedir, filename );
++			FS_BuildOSPathInto( dir->path, dir->gamedir, filename, netpath, qfalse );
+ 			fsh[*file].handleFiles.file.o = fopen( netpath, "rb" );
+ 			if ( !fsh[*file].handleFiles.file.o ) {
+ 				continue;
+@@ -1365,9 +1381,9 @@ int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueF
+ 			// if we are getting it from the cdpath, optionally copy it
+ 			//  to the basepath
+ 			if ( fs_copyfiles->integer && !Q_stricmp( dir->path, fs_cdpath->string ) ) {
+-				char    *copypath;
++				char copypath[MAX_OSPATH];
+ 
+-				copypath = FS_BuildOSPath( fs_basepath->string, dir->gamedir, filename );
++				FS_BuildOSPathInto( fs_basepath->string, dir->gamedir, filename, copypath, qfalse );
+ 				FS_CopyFile( netpath, copypath );
+ 			}
+ 

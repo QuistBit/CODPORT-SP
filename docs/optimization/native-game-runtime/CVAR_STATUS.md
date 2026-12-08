@@ -1,5 +1,7 @@
 # Cvar status
 
+**E0234/0232 — existing path Cvar consumers retained.** No Cvar registration/default/flags changed. Native SVexists home-root provider and game fallback checked; full reader caller-flag mapping remains pending. [evidence/caller-owned OS paths](evidence/iteration-0232/README.md)
+
 **E0233/0231 — no Cvar change; current pure admission retained.** Loaded metadata now retires old names before current count publication; valid nonzero admission remains active. Quit clears only at its mapped shutdown phase. Captured434760 behavior/MSS callback not copied or disabled. [evidence/explicit quit cleanup](evidence/iteration-0231/README.md)
 
 **E0232/0230 — current pure admission retained.** Valid two-pair input establishes port count2 while captured434760 retains0 from cold state. This is a rejected transplant counterexample, not authorization to disable sv_pure or change registration. Native entry/producer semantics remain G2B. [evidence/loaded metadata contract](evidence/iteration-0230/README.md)

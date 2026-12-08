@@ -1,5 +1,7 @@
 # Configuration status
 
+**E0234/0232 — path guard/ownership corrected, original CFG unchanged.** Actual nested write/append/read and home/mod config persistence pass40VFS groups/plain+ASan; oversize path is rejected before truncation. No mission-specific config/resource changes. Accumulated runtime integration pending. [evidence/caller-owned OS paths](evidence/iteration-0232/README.md)
+
 **E0233/0231 — config/parser algorithms unchanged.**35actual FS/ZIP/Cvar/config groups pass/plain+ASan with loaded lifetime and explicit metadata cleanup. Normal common quit remains after config/log shutdown and filesystem retirement; no blanket FS_Shutdown cleanup. No mission-specific CFG/original-resource edits. [evidence/explicit quit cleanup](evidence/iteration-0231/README.md)
 
 **E0232/0230 — no production/config/parser change.** Actual unchanged Cmd tokenization is a declared native-test leaf. Existing E0231 configuration/catalog/32VFS evidence reused; native full lexer/capacity behavior is not inferred. [evidence/loaded metadata contract](evidence/iteration-0230/README.md)

@@ -1,0 +1,22 @@
+{
+  "status": "CALLER_OWNED_OS_PATH_COMPONENT_PASS",
+  "builder_entry": "0x421b10",
+  "builder_ABI": "EAX base, stack game/qpath/output/allowFailure; caller supplies 256bytes, no return-pointer ownership",
+  "wrapper_entry": "0x421c10",
+  "wrapper_ABI": "EAX output, ECX qpath, EDX game, stack base; forwards allowFailure0",
+  "composition": "base + slash + (game or fs_gamedir) + slash + qpath; preserve base bytes, normalize only suffix slash/backslash to platform separator; no separator collapse/canonicalization",
+  "bounds": "composed length must be <256; >=256 soft mode writes only output[0]=0, fatal mode error0 before any output write",
+  "error_framing": "native diagnostic starts byte15; fixture compares body/category, current Com_Error gets unprefixed diagnostic body",
+  "counts": {
+    "groups": 100,
+    "normal": 80,
+    "bounds": 16,
+    "baseline_bound_differences": 8,
+    "baseline_ring_difference": 1,
+    "candidate_mismatches": 0,
+    "VFS_groups": 40
+  },
+  "migration": "private typed caller-output core plus five actual files.c consumers; public two-slot wrapper retained and checked, external migration pending",
+  "read_scope": "normal valid-path provider checked; original reader caller flag/entry ABI not qualified, no full reader equivalence claim",
+  "no_performance_or_game_claim": true
+}

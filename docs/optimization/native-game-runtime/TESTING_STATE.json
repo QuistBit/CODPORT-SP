@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 231,
+  "last_completed_development_iteration": 232,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 167,
+    "completed_iterations_since_anchor": 168,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 231
+      "last_checked_iteration": 232
     }
   },
   "last_full_training_attempt": {
@@ -452,54 +452,54 @@
       }
     ],
     "last_research_result": {
-      "id": "E0233-explicit-quit-metadata-cleanup",
-      "iteration": 231,
-      "source_parent": "c40ef09c415a61bd8472ec792c9ea352757459b6",
+      "id": "E0234-caller-owned-os-path",
+      "iteration": 232,
+      "source_parent": "ff98a398f3618a3ec06a77c32059ab9852572592",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "5d646fa0a1e00569c40b5f6262dc87884d2da62a",
-      "candidate_src_tree": "173a24cbc9ab0d6437f54ddb690fbbd62714ff50",
-      "status": "EXPLICIT_QUIT_METADATA_CLEANUP_COMPONENT_PASS",
+      "candidate_tree": "d6dfa68c85db660601bcd6536879cd48322cff32",
+      "candidate_src_tree": "a4a406287f6636b74f049f9180d8673462b42718",
+      "status": "CALLER_OWNED_OS_PATH_COMPONENT_PASS",
       "active_production_changed": false,
       "proposal_changed": true,
-      "quit_groups": 15,
-      "allocations_per_owner": 39,
-      "frees_per_owner": 39,
-      "live_names": 0,
-      "VFS_groups": 35,
+      "path_groups": 100,
+      "control_bound_differences": 8,
+      "control_ring_difference": 1,
+      "candidate_mismatches": 0,
+      "VFS_groups": 40,
       "native_complete_functions": 3,
-      "native_conditional_instructions": 10,
+      "native_conditional_instructions": 13,
       "host_asan": true,
-      "ENGINE_fresh_TUs": 2,
-      "ENGINE_reused_TUs": 60,
+      "ENGINE_fresh_TUs": 1,
+      "ENGINE_reused_TUs": 61,
       "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0231/README.md"
+      "evidence": "evidence/iteration-0232/README.md"
     },
     "last_component_result": {
-      "id": "E0233-explicit-quit-metadata-cleanup",
-      "iteration": 231,
-      "source_parent": "c40ef09c415a61bd8472ec792c9ea352757459b6",
+      "id": "E0234-caller-owned-os-path",
+      "iteration": 232,
+      "source_parent": "ff98a398f3618a3ec06a77c32059ab9852572592",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "5d646fa0a1e00569c40b5f6262dc87884d2da62a",
-      "candidate_src_tree": "173a24cbc9ab0d6437f54ddb690fbbd62714ff50",
-      "status": "EXPLICIT_QUIT_METADATA_CLEANUP_COMPONENT_PASS",
+      "candidate_tree": "d6dfa68c85db660601bcd6536879cd48322cff32",
+      "candidate_src_tree": "a4a406287f6636b74f049f9180d8673462b42718",
+      "status": "CALLER_OWNED_OS_PATH_COMPONENT_PASS",
       "active_production_changed": false,
       "proposal_changed": true,
-      "quit_groups": 15,
-      "allocations_per_owner": 39,
-      "frees_per_owner": 39,
-      "live_names": 0,
-      "VFS_groups": 35,
+      "path_groups": 100,
+      "control_bound_differences": 8,
+      "control_ring_difference": 1,
+      "candidate_mismatches": 0,
+      "VFS_groups": 40,
       "native_complete_functions": 3,
-      "native_conditional_instructions": 10,
+      "native_conditional_instructions": 13,
       "host_asan": true,
-      "ENGINE_fresh_TUs": 2,
-      "ENGINE_reused_TUs": 60,
+      "ENGINE_fresh_TUs": 1,
+      "ENGINE_reused_TUs": 61,
       "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0231/README.md"
+      "evidence": "evidence/iteration-0232/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -545,29 +545,29 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0233-explicit-quit-metadata-cleanup",
-      "iteration": 231,
-      "source_parent": "c40ef09c415a61bd8472ec792c9ea352757459b6",
+      "id": "E0234-caller-owned-os-path",
+      "iteration": 232,
+      "source_parent": "ff98a398f3618a3ec06a77c32059ab9852572592",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "5d646fa0a1e00569c40b5f6262dc87884d2da62a",
-      "candidate_src_tree": "173a24cbc9ab0d6437f54ddb690fbbd62714ff50",
-      "status": "EXPLICIT_QUIT_METADATA_CLEANUP_COMPONENT_PASS",
+      "candidate_tree": "d6dfa68c85db660601bcd6536879cd48322cff32",
+      "candidate_src_tree": "a4a406287f6636b74f049f9180d8673462b42718",
+      "status": "CALLER_OWNED_OS_PATH_COMPONENT_PASS",
       "active_production_changed": false,
       "proposal_changed": true,
-      "quit_groups": 15,
-      "allocations_per_owner": 39,
-      "frees_per_owner": 39,
-      "live_names": 0,
-      "VFS_groups": 35,
+      "path_groups": 100,
+      "control_bound_differences": 8,
+      "control_ring_difference": 1,
+      "candidate_mismatches": 0,
+      "VFS_groups": 40,
       "native_complete_functions": 3,
-      "native_conditional_instructions": 10,
+      "native_conditional_instructions": 13,
       "host_asan": true,
-      "ENGINE_fresh_TUs": 2,
-      "ENGINE_reused_TUs": 60,
+      "ENGINE_fresh_TUs": 1,
+      "ENGINE_reused_TUs": 61,
       "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0231/README.md"
+      "evidence": "evidence/iteration-0232/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -618,9 +618,9 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_P9_task": {
-      "id": "P9M2A5H",
+      "id": "P9M2A5H2",
       "status": "TODO",
-      "next_concrete_step": "P9M2A5H qualify the native OS-path builder421b10 and actual read/write/exists consumers in exact iteration0231/proposal. Establish entry ABI, caller-owned output/bounds, normal base/game/file composition, separators and root fallback before implementation. Reuse E0222 constructor/provider and actual VFS witnesses, including static432d20 fs_homepath evidence; close only the unqualified builder/provider boundary, not prior catalog/query/metadata proofs. Preserve existing path/pure/ownership guards and original resources; implement a demonstrated connected delta with changed-source/components and CPU/wall only if optimizing. Build helper must restore each TU header profile and record per-TU hashes; files profile must not bleed into common. G2B producer/MSS contract remains blocked, no blind434760 transplant or frozen OFF/client integration."
+      "next_concrete_step": "P9M2A5H2 map the complete native read/open entry and the producer of its caller-supplied path failure flag at422773/422992 before extending path-failure semantics. Use exact iteration0232/proposal. Establish register/stack arguments, normal/exists modes, loose/ZIP/pure guards and actual wrapper callsites; do not infer the flag from current uniqueFILE. H1 builder421b10/wrapper421c10/SVexists432d20 and normal valid-path ownership are closed; reuse them. Implement only a demonstrated connected delta with actual changed-source/components and one affected-TU build. Retain all pure/path/reference/lifetime guards and original GSC/resources. Public two-slot return ABI and external consumers remain a separate reviewed migration, not an automatic client interface change. G2B producer/MSS, peer/module/transfer, UI7 and frozen OFF integrations remain blocked independently."
     },
     "pre_existing_CG_declaration_warnings": {
       "evidence": "evidence/iteration-0200/validation-summary.json",
@@ -655,11 +655,11 @@
       "replay_only_with_new_dependency": true
     },
     "user_config_owner_review": {
-      "status": "EXPLICIT_QUIT_METADATA_CLEANUP_COMPONENT_PASS",
-      "candidate_tree": "5d646fa0a1e00569c40b5f6262dc87884d2da62a",
-      "candidate_src_tree": "173a24cbc9ab0d6437f54ddb690fbbd62714ff50",
+      "status": "CALLER_OWNED_OS_PATH_COMPONENT_PASS",
+      "candidate_tree": "d6dfa68c85db660601bcd6536879cd48322cff32",
+      "candidate_src_tree": "a4a406287f6636b74f049f9180d8673462b42718",
       "not_applied": true,
-      "evidence": "evidence/iteration-0231/README.md",
+      "evidence": "evidence/iteration-0232/README.md",
       "remaining": [
         "BLOCKED native error7/UI export warning delivery, folder-list UI and Asian text/glyph consumers",
         "UI/CG bridge/visible escape gap/full Windows/menu ABI/startup/game",
@@ -741,6 +741,16 @@
       "direct_FS_Shutdown_retains_metadata": true,
       "game_acceptance": false,
       "evidence": "evidence/iteration-0231/QUIT_CLEANUP_CONTRACT.json"
+    },
+    "native_os_path_core": {
+      "status": "H1_COMPONENT_PASS_H2_READER_FLAG_PENDING",
+      "iteration": 232,
+      "native_builder": "0x421b10",
+      "native_wrapper": "0x421c10",
+      "native_SVexists": "0x432d20",
+      "shared_return_ABI_retained": true,
+      "game_acceptance": false,
+      "evidence": "evidence/iteration-0232/OS_PATH_CONTRACT.json"
     }
   },
   "pending_game_acceptance": [

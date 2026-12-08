@@ -1,0 +1,68 @@
+{
+  "status": "passed",
+  "asan": false,
+  "runner_sha256": "ee09d26f82f8e71419f6358b16fc2d0f69d6647bf574e7bc710f357032fad0be",
+  "fixture_sha256": "4c81ce999995a3e575327cd19d798c655f9a5e3e5390156bd652320329a1d0da",
+  "generated_source_sha256": "a16d4bd7652a19b6f46769ef2b82072db56d61662e23dddff075bafbdd3cd997",
+  "descriptor_sha256": "f3872b4c0861cb649a3ba9e9c815304d6b275918ffabe95350ff2fb44ab8e47f",
+  "production_files_sha256": "cf75ab019653179f91e279316da40a4df6640dc4e6b2a94bd4b16f474cdaa1c1",
+  "original_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/W3",
+        "/WX",
+        "/O2",
+        "/MT",
+        "/Gy",
+        "/Oy-",
+        "/std:c11",
+        "/DWIN32",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0232\\proposal\\src",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0232\\path-v3-plain\\test.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0215\\engine-v2-windows-x86\\obj\\wolf\\q_shared.obj",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0232\\path-v3-plain\\test.exe",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0232\\path-v3-plain\\",
+        "/link",
+        "/OPT:REF"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0232\\path-v3-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.6937434000428766,
+      "user_cpu_seconds": 1.078125,
+      "kernel_cpu_seconds": 0.15625,
+      "cpu_seconds": 1.234375,
+      "peak_working_set_bytes": 29900800,
+      "peak_pagefile_bytes": 25165824,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0232\\path-v3-plain\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0232\\path-v3-plain\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0232\\path-v3-plain\\test.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0232\\path-v3-plain"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0232\\path-v3-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.10050610010512173,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.078125,
+      "peak_working_set_bytes": 27586560,
+      "peak_pagefile_bytes": 22573056,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0232\\path-v3-plain\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0232\\path-v3-plain\\run.stderr.log"
+    }
+  ],
+  "result": "PASS path_groups=100 normal=80 bounds=16 baseline_bound_differences=8 baseline_ring_difference=1 candidate_mismatches=0 caller_output=256 native_functions=3 provider_real_open=3 cookie_checks=3\n"
+}

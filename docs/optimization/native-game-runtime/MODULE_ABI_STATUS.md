@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0234/0232 — no additional shared ABI change.** FS_BuildOSPathInto is private to files.c; five internal consumers use local arrays. Existing public two-slot FS_BuildOSPath signature remains; external migration requires its own interface review. E0233 quit cleanup interface retained unchanged. [evidence/caller-owned OS paths](evidence/iteration-0232/README.md)
+
 **E0233/0231 — new reviewed ENGINE-internal interface only.** FS_ClearServerPakMetadata(void) declared in primary qcommon.h, implemented in files.c and consumed by normal Com_Quit_f. Separate three-file increment; no DLL/syscall/export table/struct ABI change. Common/files rebuilt;60other objects reused under unchanged prior declarations/layouts, per-TU headers recorded. [evidence/explicit quit cleanup](evidence/iteration-0231/README.md)
 
 **E0232/0230 — no interface change; native loaded ABI clarified.**434760 uses cdecl stack sums/names and real32KiBprobe524810.4458a0(8) is MSS-backed resource handling, not a proven critical-section API; current no-argument S_StopAllSounds is not an established equivalent. No production bridge or OFF integration supplied. [evidence/loaded metadata contract](evidence/iteration-0230/README.md)

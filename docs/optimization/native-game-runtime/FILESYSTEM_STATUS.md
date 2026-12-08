@@ -1,5 +1,7 @@
 # Filesystem status
 
+**E0234/0232 — native OS-path core/exists MATCHED at declared boundary.** Caller-owned256byte output, fallback/composition/suffix separators, strict length bound and fatal0/soft-empty modes restored. Five files.c consumers migrated; public legacy return ABI retained.100groups/3full native functions/plain+ASan,40actualVFS. Complete reader/variable failure-flag producer remain H2, no full VFS/native startup claim. [evidence/caller-owned OS paths](evidence/iteration-0232/README.md)
+
 **E0233/0231 — explicit metadata cleanup component-qualified.** Loaded/reference clear primitives connected after actual filesystem shutdown at common normal quit; direct FS_Shutdown retains metadata. Current loaded grow/shrink/clear releases old tail without changing admission.15native/consumer groups/plain+ASan/35actualVFS. G2B full loaded producer/MSS and next native OS-path builder remain separate. [evidence/explicit quit cleanup](evidence/iteration-0231/README.md)
 
 **E0232/0230 — loaded-entry contract QUALIFIED; admission implementation UNVERIFIED/BLOCKED.**13native traces confirm count-change discard and same-count pair-membership reuse, with MSS resource helper8 on replacement; real stack probe preserved. Current port admission remains unchanged because cold native0/current2 requires actual producer/wrapper mapping before adoption. G3 explicit common cleanup remains available. [evidence/loaded metadata contract](evidence/iteration-0230/README.md)
