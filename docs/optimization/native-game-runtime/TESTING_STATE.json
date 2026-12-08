@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 204,
+  "last_completed_development_iteration": 205,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 140,
+    "completed_iterations_since_anchor": 141,
     "next_full_training_window": [
       70,
       72
@@ -452,34 +452,42 @@
       }
     ],
     "last_research_result": {
-      "id": "E0206-original-MT-arena-composed-owner",
-      "iteration": 204,
-      "source_parent": "95282d205809dd46436a98027833befea5d57db1",
+      "id": "E0207-connected-native-server-string-owner",
+      "iteration": 205,
+      "source_parent": "96e2f7ca67ad88ed4566efb37125dcb42849da9c",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "status": "REAL_NATIVE_ARENA_SERVER_BINDING_QUALIFIED",
+      "candidate_tree": "d5e4953505af64e380bf7ba33c0d5d445f88a54b",
+      "candidate_src_tree": "5d6507abad3d142f91942ec114fab3f521251012",
+      "status": "REVIEW_ONLY_CONNECTED_COMPONENT_PASS",
       "active_production_changed": false,
-      "proposal_changed": false,
-      "component_groups_per_mode": 32,
+      "proposal_changed": true,
+      "oracle_snapshots_per_mode": 11028,
+      "server_groups_per_mode": 22,
       "host_asan": true,
-      "conditional_instructions_verified": 98,
+      "modules_built": 4,
+      "dependencies": 165,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0204/README.md"
+      "evidence": "evidence/iteration-0205/README.md"
     },
     "last_component_result": {
-      "id": "E0206-original-MT-arena-composed-owner",
-      "iteration": 204,
-      "source_parent": "95282d205809dd46436a98027833befea5d57db1",
+      "id": "E0207-connected-native-server-string-owner",
+      "iteration": 205,
+      "source_parent": "96e2f7ca67ad88ed4566efb37125dcb42849da9c",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "status": "REAL_NATIVE_ARENA_SERVER_BINDING_QUALIFIED",
+      "candidate_tree": "d5e4953505af64e380bf7ba33c0d5d445f88a54b",
+      "candidate_src_tree": "5d6507abad3d142f91942ec114fab3f521251012",
+      "status": "REVIEW_ONLY_CONNECTED_COMPONENT_PASS",
       "active_production_changed": false,
-      "proposal_changed": false,
-      "component_groups_per_mode": 32,
+      "proposal_changed": true,
+      "oracle_snapshots_per_mode": 11028,
+      "server_groups_per_mode": 22,
       "host_asan": true,
-      "conditional_instructions_verified": 98,
+      "modules_built": 4,
+      "dependencies": 165,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0204/README.md"
+      "evidence": "evidence/iteration-0205/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -525,19 +533,23 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0206-original-MT-arena-composed-owner",
-      "iteration": 204,
-      "source_parent": "95282d205809dd46436a98027833befea5d57db1",
+      "id": "E0207-connected-native-server-string-owner",
+      "iteration": 205,
+      "source_parent": "96e2f7ca67ad88ed4566efb37125dcb42849da9c",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "status": "REAL_NATIVE_ARENA_SERVER_BINDING_QUALIFIED",
+      "candidate_tree": "d5e4953505af64e380bf7ba33c0d5d445f88a54b",
+      "candidate_src_tree": "5d6507abad3d142f91942ec114fab3f521251012",
+      "status": "REVIEW_ONLY_CONNECTED_COMPONENT_PASS",
       "active_production_changed": false,
-      "proposal_changed": false,
-      "component_groups_per_mode": 32,
+      "proposal_changed": true,
+      "oracle_snapshots_per_mode": 11028,
+      "server_groups_per_mode": 22,
       "host_asan": true,
-      "conditional_instructions_verified": 98,
+      "modules_built": 4,
+      "dependencies": 165,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0204/README.md"
+      "evidence": "evidence/iteration-0205/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -588,9 +600,9 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_P9_task": {
-      "id": "P9M1C2B",
+      "id": "P9M1C2C",
       "status": "TODO",
-      "next_concrete_step": "P9M1C2B IMPLEMENT a portable native arena/interner with a real server configuration-string owner/consumer proposal, using the now saved original MT/interner oracles for changed code, not another unchanged native audit. Original server setter44b900 uses16bit bank14f4c54 and same pool8d8bf8; release44b9b2/intern44b9d0(user0,len+NUL,18)/publish44b9d5. Port consumer is SV_SetConfigstring/Get/Clear/startup in src/server/sv_init.c, with reads in sv_client.c/sv_game.c. Prepare smallest separately reviewable common/ENGINE-private patch retaining existing char* views or an explicit compatible adapter so no protected client/public struct layout changes; owner IDs/references become real authority, not a shadow unused pool. Reconstruct actual size table/intrusive tree/hash/ref semantics against retained native fixtures; preserve2560port extension, input/copy/broadcast/save behavior, capacity/failure and owner/reentry/currentness guards. IDs can immediately reuse addresses: retain ownership or generation seals. Qualify actual original server startup/teardown only as needed for this binding; server static same-pool proof is already saved. Compile affected production consumers, use ASan/native-vs-C traces and comparable A/B if claiming speed; reject unconnected helpers or material regression. Native game/DLL/renderer/global-GSC integration stays pending, no forced branch merge or activation. Keep E0185 GAME/archives and frozen OFF sound intact; no loader/bootstrap/device/Training repeat."
+      "next_concrete_step": "P9M1C2C qualify the connected server owner at the real reliable-queue/encoder and nonlocal error-cleanup boundaries before activation. Continue the isolated five-file E0207 proposal from exact candidate tree d5e4953505af64e380bf7ba33c0d5d445f88a54b / src5d6507abad3d142f91942ec114fab3f521251012. Exercise actual SV_Cod1QueueChecked/SV_Cod1TryBroadcastLocalized with the changed ordinary/localized/HUD writers, preserving existing recipient/storage guards; replace only the authored transport leaves. Establish the server config-string save/load and Com_Error cleanup consumers, including allocation exhaustion after old release and map/module restart with pending ownership. Evaluate native 512KiB capacity and added fixed storage against supported current2560-slot/16000-byte gamestate and campaign resource witnesses; do not silently grow, truncate or reduce supported content. Repair a demonstrated issue, compile only changed dependencies; reuse E0207 native/C11028 snapshots and four-module165dep build unless their dependencies change. Keep the separately reviewable common/server patches unapplied to active or OFF sound branches until integration is accepted. No unchanged original audit or GUI/device/Training repeat; keep client/frame/renderer/public layouts and E0185 user archives untouched."
     },
     "pre_existing_CG_declaration_warnings": {
       "evidence": "evidence/iteration-0200/validation-summary.json",
@@ -884,6 +896,14 @@
       "actual_user_log_sha256": "086a70abf05af59b59ddf614dae97d891b0ae1f7114bf6881cad5080db720dc1",
       "actual_3800_fixed_call_accepted": false,
       "blocks_independent_P1_to_P9": false
+    },
+    {
+      "id": "E0207-native-server-string-owner-review",
+      "iteration": 205,
+      "status": "PROPOSAL_NOT_ACTIVATED",
+      "reason": "Actual queue/encoder/error/save lifecycle and native capacity before activation; then server map/save and batched campaign checks",
+      "candidate_tree": "d5e4953505af64e380bf7ba33c0d5d445f88a54b",
+      "evidence": "evidence/iteration-0205/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
