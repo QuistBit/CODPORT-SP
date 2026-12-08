@@ -1,0 +1,99 @@
+diff --git a/src/qcommon/cod1_recommended_config.inc b/src/qcommon/cod1_recommended_config.inc
+new file mode 100644
+index 0000000000000000000000000000000000000000..c14052338af50108272b36152734fb8707568530
+--- /dev/null
++++ b/src/qcommon/cod1_recommended_config.inc
+@@ -0,0 +1,20 @@
++/* Private CoD startup recommendation consumer. E0214-E0216 define the reference. */
++#include "cod1_recommended_hardware.h"
++#define C1R_COLUMNS 256
++static unsigned C1R_Checksum(const unsigned char*p,int size){unsigned h=0;int i;for(i=0;i<size;i++)h=h*31337u+(unsigned)(int)(signed char)p[i];return(h&0x0fffffffu)+1u;}
++typedef struct{const char*cursor,*end;int failed;}C1R_CSV;
++static void C1R_Cell(C1R_CSV*p,int allow,char token[1024]){const char*s=p->cursor;unsigned n=0;int quoted=0;token[0]=0;if(!s)return;if(allow)while(s<p->end&&(*s=='\r'||*s=='\n'))s++;else if(s<p->end&&(*s=='\r'||*s=='\n'))return;
++ while(s<p->end&&*s){char c=*s;if(c=='"'){if(quoted&&s+1<p->end&&s[1]=='"'){if(n<1023)token[n++]=c;s+=2;continue;}quoted=!quoted;s++;continue;}if(!quoted&&(c==','||c=='\n'))break;if(quoted||c!='\r'){if(n<1023)token[n++]=c;}s++;}
++ token[n]=0;if(quoted){p->failed=1;p->cursor=NULL;return;}if(s==p->end||!*s)p->cursor=NULL;else p->cursor=s+(*s==',');}
++/* Local parse ownership permits nested consumers without borrowing global tokens. */
++static const char*C1R_Select(const char*data,int size,const C1_RecommendedHardware*h,char names[C1R_COLUMNS][128],char selected[C1R_COLUMNS][256],int*columns,int*found){C1R_CSV p;char t[1024];double cap=h->cpuMHz*1.02,best=-1;int sys=h->systemMB<128?128:h->systemMB+8,vid=h->videoMB<32?32:h->videoMB,bestsys=0,bestvid=0,n=0,i;p.cursor=data;p.end=data+size;p.failed=0;*found=0;*columns=0;
++ while(p.cursor){double cpu;int rowSys,rowVid,choose;C1R_Cell(&p,1,t);if(p.failed)return "unterminated quoted cell";if(!t[0]||t[0]=='#'){if(p.cursor){while(p.cursor<p.end&&*p.cursor&&*p.cursor!='\n')p.cursor++;if(p.cursor==p.end||!*p.cursor)p.cursor=NULL;}continue;}
++ if(!n){if(Q_stricmp(t,"cpu mhz"))return "expected cpu mhz header";C1R_Cell(&p,0,t);if(Q_stricmp(t,"sys mb"))return "expected sys mb header";C1R_Cell(&p,0,t);if(Q_stricmp(t,"vid mb"))return "expected vid mb header";for(;;){C1R_Cell(&p,0,t);if(p.failed)return "unterminated header quote";if(!p.cursor)return "unexpected EOF in header";if(!t[0])break;if(n==C1R_COLUMNS||strlen(t)>127)return "invalid header column";strcpy(names[n++],t);}continue;}
++ cpu=atof(t);if(!_finite(cpu)||cpu<0)return "invalid CPU threshold";C1R_Cell(&p,0,t);rowSys=atoi(t);C1R_Cell(&p,0,t);rowVid=atoi(t);if(rowSys<128||rowVid<32)return "invalid memory threshold";choose=cpu<=cap&&rowSys<=sys&&rowVid<=vid&&(best<cap||(best==cap&&(bestvid<vid||(bestvid==vid&&bestsys<sys))));
++ for(i=0;i<n;i++){C1R_Cell(&p,0,t);if(p.failed)return "unterminated value quote";if(!p.cursor||!t[0]||strlen(t)>255)return "missing or oversized value";if(choose)strcpy(selected[i],t);}C1R_Cell(&p,0,t);if(p.failed||t[0])return "extra value or invalid quote";if(choose){best=cpu;bestsys=rowSys;bestvid=rowVid;*found=1;}}
++ *columns=n;return NULL;}
++static void C1R_ProfileSave(const C1_RecommendedHardware*h,unsigned sum){Cvar_Get("sys_cpuMHz","0",CVAR_ARCHIVE|CVAR_ROM);Cvar_Get("sys_sysMB","0",CVAR_ARCHIVE|CVAR_ROM);Cvar_Get("sys_vidMB","0",CVAR_ARCHIVE|CVAR_ROM);Cvar_Set("sys_cpuMHz",va("%lg",h->cpuMHz));Cvar_Set("sys_sysMB",va("%i",h->systemMB));Cvar_Set("sys_vidMB",va("%i",h->videoMB));Cvar_Set("sys_configSum",va("%i",(int)sum));}
++static int C1R_ProfileChanged(void){C1_RecommendedHardware h;cvar_t*c,*s,*v;if(!Sys_C1RecommendedHardware(&h))Com_Error(ERR_FATAL,"Native startup hardware is unavailable");c=Cvar_Get("sys_cpuMHz","0",CVAR_ARCHIVE|CVAR_ROM);s=Cvar_Get("sys_sysMB","0",CVAR_ARCHIVE|CVAR_ROM);v=Cvar_Get("sys_vidMB","0",CVAR_ARCHIVE|CVAR_ROM);if(c->value>=h.cpuMHz*0.8999999761581421&&c->value<=h.cpuMHz*1.100000023841858&&s->integer>=h.systemMB-32&&s->integer<=h.systemMB+32&&v->integer>=h.videoMB-16&&v->integer<=h.videoMB+16)return 0;C1R_ProfileSave(&h,0);return Sys_C1RecommendedPrompt(1);}
++static int C1R_ChecksumChanged(void){void*data=NULL;int size=FS_ReadFile("configure.csv",&data);unsigned sum;cvar_t*cv;int yes=0;if(size<0||!data)Com_Error(ERR_FATAL,"Could not read configure.csv");sum=C1R_Checksum(data,size);FS_FreeFile(data);cv=Cvar_Get("sys_configSum","0",CVAR_ARCHIVE|CVAR_ROM);if(cv->integer&&(unsigned)cv->integer!=sum)yes=Sys_C1RecommendedPrompt(0);if((unsigned)cv->integer!=sum)Cvar_Set("sys_configSum",va("%i",(int)sum));return yes;}
++void Com_SetRecommended(qboolean restart){C1_RecommendedHardware h;char names[C1R_COLUMNS][128],values[C1R_COLUMNS][256];void*data=NULL;int size,count=0,found=0,i;unsigned sum;const char*error;if(!Sys_C1RecommendedHardware(&h))Com_Error(ERR_FATAL,"Native startup hardware is unavailable");size=FS_ReadFile("configure.csv",&data);if(size<0||!data)Com_Error(ERR_FATAL,"Could not read configure.csv");sum=C1R_Checksum(data,size);error=C1R_Select(data,size,&h,names,values,&count,&found);FS_FreeFile(data);if(error)Com_Error(ERR_FATAL,"configure.csv: %s",error);if(!found){Com_Printf("No matching hardware row in configure.csv\n");return;}Cbuf_AddText("exec configure.cfg\n");Cbuf_Execute();for(i=0;i<count;i++)Cvar_C1SetRecommended(names[i],values[i]);C1R_ProfileSave(&h,sum);if(restart)Cbuf_AddText("snd_restart\n");}
++static void C1R_Startup(void){cvar_t*cv=Cvar_Get("com_recommendedSet","0",CVAR_ARCHIVE);if(!cv->integer||C1R_ChecksumChanged()){Com_SetRecommended(qfalse);Cvar_Set("com_recommendedSet","1");}if(C1R_ProfileChanged())Com_SetRecommended(qfalse);}
+diff --git a/src/qcommon/cod1_recommended_hardware.h b/src/qcommon/cod1_recommended_hardware.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..0100ce7e24eb05e8f6a4d92128ded6b291032070
+--- /dev/null
++++ b/src/qcommon/cod1_recommended_hardware.h
+@@ -0,0 +1,8 @@
++/* Private paired Windows/common startup boundary, not a module ABI. */
++#ifndef COD1_RECOMMENDED_HARDWARE_H
++#define COD1_RECOMMENDED_HARDWARE_H
++typedef struct { double cpuMHz; int systemMB,videoMB; } C1_RecommendedHardware;
++int Sys_C1RecommendedHardware( C1_RecommendedHardware *out );
++int Sys_C1RecommendedPrompt( int hardwareChanged );
++void Cvar_C1SetRecommended( const char *name, const char *value );
++#endif
+diff --git a/src/qcommon/common.c b/src/qcommon/common.c
+index 78225a25017177b34aa0ee704e8f05dc1a1fd652..afadede0222fbc706c3243c561ca5dccef687d59 100644
+--- a/src/qcommon/common.c
++++ b/src/qcommon/common.c
+@@ -2041,6 +2041,9 @@ static void Com_WriteCDKey( const char *filename, const char *ikey ) {
+ }
+ #endif
+ 
++#ifdef _WIN32
++#include "cod1_recommended_config.inc"
++#else
+ void Com_SetRecommended( qboolean vidrestart ) {
+ 	cvar_t *cv;
+ 	qboolean goodVideo;
+@@ -2082,6 +2085,7 @@ void Com_SetRecommended( qboolean vidrestart ) {
+ 		Cbuf_AddText( "vid_restart\n" );
+ 	}
+ }
++#endif
+ /*
+ =================
+ Com_Init
+@@ -2144,6 +2148,9 @@ void Com_Init( char *commandLine ) {
+ 	}
+ 
+ 	Cbuf_Execute();
++#ifdef _WIN32
++	C1R_Startup();
++#endif
+ 
+ 	// override anything from the config files with command line args
+ 	Com_StartupVariable( NULL );
+@@ -2247,10 +2254,12 @@ void Com_Init( char *commandLine ) {
+ 		Sys_ShowConsole( com_viewlog->integer, qfalse );
+ 	}
+ 
++#ifndef _WIN32
+ 	if ( !com_recommendedSet->integer ) {
+ 		Com_SetRecommended( qtrue );
+ 		Cvar_Set( "com_recommendedSet", "1" );
+ 	}
++#endif
+ 
+ 	if ( !com_dedicated->integer ) {
+ 		//Cbuf_AddText ("cinematic gmlogo.RoQ\n");
+diff --git a/src/qcommon/cvar.c b/src/qcommon/cvar.c
+index a9bc5774d0c7ad481167f5f2d1adb0d0c492a80b..5b21ba54918cc6dd392aabe3927a70e75975776f 100644
+--- a/src/qcommon/cvar.c
++++ b/src/qcommon/cvar.c
+@@ -956,3 +956,9 @@ void Cvar_Init( void ) {
+ 	Cmd_AddCommand( "cvarlist", Cvar_List_f );
+ 	Cmd_AddCommand( "cvar_restart", Cvar_Restart_f );
+ }
++
++/* Private recommendation setter: do not re-register or consume a latched value. */
++void Cvar_C1SetRecommended( const char *name, const char *value ) {
++ cvar_t *cv = Cvar_Set2( name, value, qtrue );
++ if ( cv ) cv->flags |= CVAR_ARCHIVE;
++}

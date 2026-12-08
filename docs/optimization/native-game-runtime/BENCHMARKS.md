@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0217/0215 — reconstruction correctness, no speed claim.**70common+194Windows groups/config plain+ASan, ENGINE3freshTUs/59reused/link/3DLL reuse. Timer samples are formula/ownership witnesses only. [Commands/CPU/wall/memory/candidate/module hashes](evidence/iteration-0215/validation-summary.json). Active GAME tick/renderer performance not measured.
+
 **E0216/0214 — hardware/profile correctness reference, no performance claim.**152groups/config plain+ASan/15original functions,45conditional preservation. One real250ms timer sample per accepted mode establishes only the native result bracket; it is not VPS CPU frequency or startup timing evidence. [Commands/CPU/wall/memory/module hashes](evidence/iteration-0214/validation-summary.json). All production modules/archives unchanged and reused.
 
 **E0215/0213 — native CSV/recommendation correctness only.**27groups/config plain+ASan,8synthetic hardware profiles using original resource,19pairs each.90operand/52call/166jump preservation. CPU/wall/memory and reused module pins in [validation](evidence/iteration-0213/validation-summary.json); recorded hardware/CFG/profile leaves and native test frame do not establish startup or GAME tick performance.
