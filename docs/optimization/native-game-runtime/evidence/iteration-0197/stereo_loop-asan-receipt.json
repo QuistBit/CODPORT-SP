@@ -1,0 +1,79 @@
+{
+  "status": "passed",
+  "host_asan": true,
+  "control": false,
+  "source_sha256": "ddf8d0eb8a492df7bf3cfb4b13e981416b3e378c11c20a11f2a2a8b8f60209af",
+  "MSS_sha256": "7855b8fbae917cb8449f2d4361ab61b5ecec4df0a11130d797cb0aa99b4260ea",
+  "production_inputs": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0197\\proposal\\src\\client\\snd_cod1_software_core.h",
+      "sha256": "c31d390a1422a0e89b41846dee09dfdac245464f28a483f2123ed9894a72769e"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0197\\proposal\\src\\client\\snd_cod1_native_source.h",
+      "sha256": "4759d1a04a85bc701f7dc3c1caf82304f678f3a1199b9f3577329cc81360f68f"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0197\\proposal\\src\\client\\snd_cod1_native_levels.h",
+      "sha256": "c143f067e70404eac2238056fc86c6b62a8a60224dfca50fd32dbb43b5e4eedc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0197\\proposal\\src\\client\\snd_cod1_source_pcm.h",
+      "sha256": "f07a14531e1cdf11e7a2620b506e26941fa6720752081e5019e449d4898d2876"
+    }
+  ],
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/W4",
+        "/O2",
+        "/Oy-",
+        "/MT",
+        "/std:c11",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0197\\proposal\\src\\client",
+        "/DWIN32",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/fsanitize=address",
+        "/Zi",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0192\\original_loop_service.c",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0197\\stereo-loop-asan\\test.exe",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0197\\stereo-loop-asan\\test.obj"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0197\\stereo-loop-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 150,
+      "owned_child_reaped": true,
+      "wall_seconds": 2.7351272999076173,
+      "user_cpu_seconds": 0.734375,
+      "kernel_cpu_seconds": 0.28125,
+      "cpu_seconds": 1.015625,
+      "peak_working_set_bytes": 34197504,
+      "peak_pagefile_bytes": 26619904,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0197\\stereo-loop-asan\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0197\\stereo-loop-asan\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0197\\stereo-loop-asan\\test.exe",
+        "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty\\mss32.dll"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0197\\stereo-loop-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 150,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.24107059999369085,
+      "user_cpu_seconds": 0.15625,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 0.21875,
+      "peak_working_set_bytes": 29708288,
+      "peak_pagefile_bytes": 309374976,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0197\\stereo-loop-asan\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0197\\stereo-loop-asan\\run.stderr.log"
+    }
+  ],
+  "result": "PASS LOOP_SERVICE cases=48 different_cases=0 source_or_DSP_scalar_differences=0 phase_differences=0 stopped=0 copies=2688\nchecks=268800 phase_checks=2688 PCM_digest=85bea1e200535d45\n"
+}

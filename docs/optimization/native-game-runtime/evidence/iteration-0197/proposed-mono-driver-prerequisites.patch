@@ -1,0 +1,187 @@
+diff --git a/src/client/snd_cod1_digital_format.h b/src/client/snd_cod1_digital_format.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..0e13886c1df113b8ac4af26a608fbda4b3c82b4e
+--- /dev/null
++++ b/src/client/snd_cod1_digital_format.h
+@@ -0,0 +1,8 @@
++#ifndef SND_COD1_DIGITAL_FORMAT_H
++#define SND_COD1_DIGITAL_FORMAT_H
++/* Software digital-driver format is selected only at real sound startup.
++ * Physical DMA/OpenAL remains a separate stereo output/provider domain. */
++static unsigned c1swDigitalChannels=2;
++static void C1SW_DigitalSelect(int stereo){c1swDigitalChannels=stereo?2:1;}
++static unsigned C1SW_DigitalChannels(void){return c1swDigitalChannels;}
++#endif
+diff --git a/src/client/snd_cod1_menu.inc b/src/client/snd_cod1_menu.inc
+index c83753c3d25e2f3bb78cc1ddf5370d7d8f0348c4..b80154c543a85e3e924879a3fbea30e9960d8de1 100644
+--- a/src/client/snd_cod1_menu.inc
++++ b/src/client/snd_cod1_menu.inc
+@@ -2,6 +2,7 @@
+  * only its Apply command copies them to mss_* and calls snd_restart.
+  * Initialization must never read staged values: Cancel has no side effects. */
+ #include "../qcommon/cvar_metadata.h"
++#include "snd_cod1_digital_format.h"
+ static cvar_t *s_cod1Provider;
+ 
+ static void S_Cod1SoundMenuInit(void) {
+@@ -17,6 +18,8 @@ static void S_Cod1SoundMenuInit(void) {
+         (legacyFlags & CVAR_USER_CREATED)) {
+         Cvar_Set("mss_khz", s_khz->string);
+     }
++    C1SW_DigitalSelect(Cvar_Get("mss_stereo", "1",
++        CVAR_ARCHIVE | CVAR_LATCH)->integer);
+     s_cod1Provider = Cvar_Get("mss_3d_provider",
+         "Miles Fast 2D Positional Audio", CVAR_ARCHIVE | CVAR_LATCH);
+     /* Keep the requested native spelling. The actual platform integer rate
+diff --git a/src/client/snd_cod1_native_source.h b/src/client/snd_cod1_native_source.h
+index 5d3bfcb9c8517f9b97a004de375752ce3058a8ec..178c7f726a729451654b7dd56dbb8312520db70d 100644
+--- a/src/client/snd_cod1_native_source.h
++++ b/src/client/snd_cod1_native_source.h
+@@ -22,9 +22,9 @@ static int C1PCMNativeTake(const C1PCMOriginal*s,C1PCMNativeCursor*c,int loop,ui
+  if(c->position>=end){if(!loop)return 0;c->position=0;}
+  *out=C1PCMNativeRead(s,c->position++);return 1;
+ }
+-static int C1PCMNativeWorker(int*pairs,unsigned width,const C1PCMOriginal*s,int count,C1PCMNativeCursor*cursor,uint32_t rate,uint32_t output,int loop,int left,int right,unsigned*produced,unsigned outputLimit){
++static int C1PCMNativeWorkerFormat(int*pairs,unsigned width,int filtered,const C1PCMOriginal*s,int count,C1PCMNativeCursor*cursor,uint32_t rate,uint32_t output,int loop,int left,int right,unsigned*produced,unsigned outputLimit){
+  C1PCMNativeCursor c;uint32_t step,widthscale,i,scaleLeft,scaleRight,end,consumed;int32_t value,current;
+- if((width!=1&&width!=2)||left<0||left>2048||right<0||right>2048||!pairs||!s||!cursor||count<=0||!C1PCM_Valid(&s->source)||s->bytes!=s->source.data_bytes||!s->serial||(loop!=0&&loop!=1))return 0;
++ if((width!=1&&width!=2)||(filtered!=0&&filtered!=1)||left<0||left>2048||right<0||right>2048||!pairs||!s||!cursor||count<=0||!C1PCM_Valid(&s->source)||s->bytes!=s->source.data_bytes||!s->serial||(loop!=0&&loop!=1))return 0;
+  if(produced)*produced=0;c=*cursor;if(c.position>s->source.samples||(!(c.fraction&0xc0000000u)&&c.fraction>65535))return 0;
+  step=C1PCMNativeStep(rate,output);if(!step)return 0;
+  if(step>=65536-131&&step<=65536+131){step=65536;c.fraction=0;}
+@@ -48,12 +48,12 @@ static int C1PCMNativeWorker(int*pairs,unsigned width,const C1PCMOriginal*s,int
+  }
+  if((unsigned)count>outputLimit)count=(int)outputLimit;
+  widthscale=s->source.bits==8?256:1;scaleLeft=(uint32_t)left*widthscale;scaleRight=(uint32_t)right*widthscale;
+- if(width==2&&step>65536){scaleLeft=(uint32_t)(((uint64_t)scaleLeft<<16)/step);scaleRight=(uint32_t)(((uint64_t)scaleRight<<16)/step);}
+- if(width==1||step<=65536)c.fraction&=65535;
++ if(filtered&&step>65536){scaleLeft=(uint32_t)(((uint64_t)scaleLeft<<16)/step);scaleRight=(uint32_t)(((uint64_t)scaleRight<<16)/step);}
++ if(!filtered||step<=65536)c.fraction&=65535;
+  for(i=0;i<(uint32_t)count;i++){
+-  if(c.position>=end){if(loop)c.position=0;else if(!(width==2&&step>65536))break;}
++  if(c.position>=end){if(loop)c.position=0;else if(!(filtered&&step>65536))break;}
+   if(step==65536)value=C1PCMNativeRead(s,c.position++);
+-  else if(width==1){uint32_t next=c.fraction+step;value=C1PCMNativeRead(s,c.position);c.position+=next>>16;c.fraction=next&65535;if(!loop&&c.position>end)c.position=end;}
++  else if(!filtered){uint32_t next=c.fraction+step;value=C1PCMNativeRead(s,c.position);c.position+=next>>16;c.fraction=next&65535;if(!loop&&c.position>end)c.position=end;}
+   else if(step<65536){uint32_t next;current=C1PCMNativeRead(s,c.position);value=(C1PCMNativeMul(current-c.history,c.fraction)>>16)+c.history;next=c.fraction+step;c.fraction=next&65535;if(next>=65536){c.history=current;c.position++;}}
+   else{uint32_t phase=c.fraction&0x3fffffffu,flags=c.fraction&0xc0000000u;value=c.history;
+    /* Original bit31 resumes whole input accumulation; bit30 resumes the
+@@ -78,6 +78,9 @@ ready:;
+  if(!loop)c.position=consumed;*cursor=c;if(produced)*produced=i;return 1;
+ }
+ 
++/* Retained standalone stereo-dry/mono-wet entry points. Filter policy and
++ * destination stride are independent for the connected mono dry driver. */
++static int C1PCMNativeWorker(int*p,unsigned width,const C1PCMOriginal*s,int n,C1PCMNativeCursor*c,uint32_t r,uint32_t o,int loop,int l,int right,unsigned*made,unsigned limit){return C1PCMNativeWorkerFormat(p,width,width==2,s,n,c,r,o,loop,l,right,made,limit);}
+ static int C1PCMNativeMix(int*p,const C1PCMOriginal*s,int n,C1PCMNativeCursor*c,uint32_t r,uint32_t o,int loop,int l,int right){return C1PCMNativeWorker(p,2,s,n,c,r,o,loop,l,right,NULL,(unsigned)n);}
+ static int C1PCMNativeWetMix(int*p,const C1PCMOriginal*s,int n,C1PCMNativeCursor*c,uint32_t r,uint32_t o,int loop,int wet){return C1PCMNativeWorker(p,1,s,n,c,r,o,loop,wet,wet,NULL,(unsigned)n);}
+ 
+@@ -86,20 +89,21 @@ static int C1PCMNativeWetMix(int*p,const C1PCMOriginal*s,int n,C1PCMNativeCursor
+  * original ready-sample loop invokes another worker at that output offset;
+  * it also handles buffer EOF/loop before another piece. Wet starts from each
+  * piece's old dry phase, and only dry commits the shared source phase. */
+-static int C1PCMNativeService(int*dry,int*wet,const C1PCMOriginal*s,int count,C1PCMNativeCursor*cursor,uint32_t rate,uint32_t output,int loop,int left,int right,int coefficient){
++static int C1PCMNativeServiceFormat(int*dry,int*wet,const C1PCMOriginal*s,int count,C1PCMNativeCursor*cursor,uint32_t rate,uint32_t output,int loop,int left,int right,int coefficient,unsigned channels){
+  C1PCMNativeCursor current;unsigned offset=0,made;int remaining;
+- if(!dry||!s||!cursor||count<=0||!C1PCM_Valid(&s->source)||!s->serial||s->bytes!=s->source.data_bytes||cursor->position>s->source.samples||(!(cursor->fraction&0xc0000000u)&&cursor->fraction>65535)||coefficient<0||coefficient>2048||(loop!=0&&loop!=1))return 0;current=*cursor;
++ if((channels!=1&&channels!=2)||!dry||!s||!cursor||count<=0||!C1PCM_Valid(&s->source)||!s->serial||s->bytes!=s->source.data_bytes||cursor->position>s->source.samples||(!(cursor->fraction&0xc0000000u)&&cursor->fraction>65535)||coefficient<0||coefficient>2048||(loop!=0&&loop!=1))return 0;current=*cursor;
+  while(offset<(unsigned)count){C1PCMNativeCursor previous=current,pendingWet=current;
+   if(current.position>=s->source.samples){if(!loop)break;current.position=0;pendingWet=current;}
+   remaining=count-(int)offset;
+   /* The original worker adds its dry BYTE offset directly to the mono
+    * wet pointer as well. Preserve that literal offset/bound, including
+    * secondary stereo pieces that begin beyond the mono build end. */
+-  if(wet&&coefficient&&offset*2<(unsigned)count&&!C1PCMNativeWorker(wet+offset*2,1,s,remaining,&pendingWet,rate,output,0,coefficient,coefficient,NULL,(unsigned)count-offset*2))return 0;
+-  if(!C1PCMNativeWorker(dry+offset*2,2,s,remaining,&current,rate,output,0,left,right,&made,(unsigned)remaining))return 0;
++  if(wet&&coefficient&&offset*channels<(unsigned)count&&!C1PCMNativeWorker(wet+offset*channels,1,s,remaining,&pendingWet,rate,output,0,coefficient,coefficient,NULL,(unsigned)count-offset*channels))return 0;
++  if(!C1PCMNativeWorkerFormat(dry+offset*channels,channels,1,s,remaining,&current,rate,output,0,left,right,&made,(unsigned)remaining))return 0;
+   if(made>(unsigned)remaining)return 0;offset+=made;
+   if(!made&&current.position==previous.position&&current.fraction==previous.fraction&&current.history==previous.history)return 0;
+  }
+  *cursor=current;return 1;
+ }
++static int C1PCMNativeService(int*d,int*w,const C1PCMOriginal*s,int n,C1PCMNativeCursor*c,uint32_t r,uint32_t o,int loop,int l,int right,int wet){return C1PCMNativeServiceFormat(d,w,s,n,c,r,o,loop,l,right,wet,2);}
+ #endif
+diff --git a/src/client/snd_cod1_software_bus.inc b/src/client/snd_cod1_software_bus.inc
+index 8881220c824a672087f6825d7eadaca8025170c4..5de0340c80641000df5827b094f50670d3b01056 100644
+--- a/src/client/snd_cod1_software_bus.inc
++++ b/src/client/snd_cod1_software_bus.inc
+@@ -6,7 +6,7 @@
+ #else
+ #define C1SW_TLS __thread
+ #endif
+-typedef struct SWSBus {unsigned refs,rate,bank;uint64_t instance,revision,pulse,room_revision,bank_program[2];C1SWMap map;C1SWRoom rooms[26];int room;uint32_t room_at,created_at;float wet;C1SWCore core[2];} SWSBus;
++typedef struct SWSBus {unsigned refs,rate,channels,bank;uint64_t instance,revision,pulse,room_revision,bank_program[2];C1SWMap map;C1SWRoom rooms[26];int room;uint32_t room_at,created_at;float wet;C1SWCore core[2];} SWSBus;
+ static SWSBus*swsRoot;
+ static uint64_t swsSerial,swsRoomRevision=1,swsPulse;static int swsRoom;static uint32_t swsRoomAt;static float swsWet;
+ static C1SW_TLS struct {SWSBus*bus;uint64_t token,revision;unsigned bank;uint64_t room_revision;int cleared;}swsPending;
+@@ -23,16 +23,16 @@ static int SWS_Parameters(C1SWRoom*out){char path[MAX_OSPATH];const char*base=Cv
+  if(!table)goto done;memcpy(out,raw+table,416);for(i=0;i<26;i++){C1SWRoom*p=out+i;if(!(p->wet>=0&&p->wet<=4&&p->time>.0001f&&p->time<100&&p->damping>=0&&p->damping<=4&&p->predelay>=0&&p->predelay<.5f))goto done;}ok=1;
+ done:free(raw);fclose(f);return ok;
+ }
+-static int SWS_Map(SWSBus*b){C1SWMap now;SNCReceipt clock;return b&&CL_Cod1SoftwareMap(&now)&&now.cgame==b->map.cgame&&now.server==b->map.server&&S_Cod1NativeClockRead(&clock)&&clock.audio_instance==b->instance&&dma.speed==(int)b->rate;}
++static int SWS_Map(SWSBus*b){C1SWMap now;SNCReceipt clock;return b&&CL_Cod1SoftwareMap(&now)&&now.cgame==b->map.cgame&&now.server==b->map.server&&S_Cod1NativeClockRead(&clock)&&clock.audio_instance==b->instance&&dma.speed==(int)b->rate&&b->channels==C1SW_DigitalChannels();}
+ static SWSBus*SWS_Ready(const SNCReceipt*clock){C1SWMap map;SWSBus*b;if(!clock||!clock->audio_instance||dma.speed<=0||!CL_Cod1SoftwareMap(&map))return NULL;
+  if(swsRoot&&(!SWS_Map(swsRoot)||swsRoot->instance!=clock->audio_instance)){SWSBus*old=swsRoot;swsRoot=NULL;SWS_Drop(old);}if(swsRoot)return swsRoot;
+- b=calloc(1,sizeof(*b));if(!b)return NULL;b->refs=1;b->rate=dma.speed;b->map=map;b->instance=clock->audio_instance;b->revision=1;b->created_at=clock->now;b->room=swsRoom;b->room_at=swsRoomAt;b->room_revision=swsRoomRevision;b->wet=swsWet;b->pulse=swsPulse;if(!SWS_Parameters(b->rooms)||!SWS_Map(b)){SWS_Drop(b);return NULL;}swsRoot=b;return b;
++ b=calloc(1,sizeof(*b));if(!b)return NULL;b->refs=1;b->rate=dma.speed;b->channels=C1SW_DigitalChannels();b->map=map;b->instance=clock->audio_instance;b->revision=1;b->created_at=clock->now;b->room=swsRoom;b->room_at=swsRoomAt;b->room_revision=swsRoomRevision;b->wet=swsWet;b->pulse=swsPulse;if(!SWS_Parameters(b->rooms)||!SWS_Map(b)){SWS_Drop(b);return NULL;}swsRoot=b;return b;
+ }
+ static int SWS_RoomIndex(const char*s){static const char*names[]={"generic","paddedcell","room","bathroom","livingroom","stoneroom","auditorium","concerthall","cave","arena","hangar","carpetedhallway","hallway","stonecorridor","alley","forest","city","mountains","quarry","plain","parkinglot","sewerpipe","underwater","drugged","dizzy","psychotic"};int i;if(*s>='0'&&*s<='9'){i=atoi(s);return i>=0&&i<26?i:0;}for(i=0;i<26;i++)if(!Q_stricmp(s,names[i]))return i;return 0;}
+ static int SWS_Program(int room,uint32_t now){SWSBus*b=swsRoot;if(room<0||room>=26||swsRoomRevision==UINT64_MAX||(b&&b->revision==UINT64_MAX))return 0;swsRoom=room;swsRoomAt=now;++swsRoomRevision;if(b){b->room=room;b->room_at=now;b->room_revision=swsRoomRevision;++b->revision;}return 1;}
+ static void SWS_Pulse(float wet){SWSBus*b=swsRoot;if(swsPulse==UINT64_MAX)return;swsWet=wet;++swsPulse;if(b&&b->revision<UINT64_MAX){b->wet=wet;b->pulse=swsPulse;++b->revision;}}
+ static uint64_t SWS_Begin(const SNCReceipt*clock,unsigned frames){SWSBus*b=SWS_Ready(clock);C1SWCore*src,*dst;float*data;if(!b||swsPending.bus||swsSerial==UINT64_MAX)return 0;
+- if(!b->core[0].data){if(!C1SW_Init(&b->core[0],b->rate,frames)||!C1SW_Init(&b->core[1],b->rate,frames)){free(b->core[0].data);free(b->core[1].data);memset(b->core,0,sizeof(b->core));return 0;}b->core[0].wet=1;C1SW_Room(&b->core[0],b->rooms,0,b->created_at);}
++ if(!b->core[0].data){if(!C1SW_InitFormat(&b->core[0],b->rate,frames,b->channels)||!C1SW_InitFormat(&b->core[1],b->rate,frames,b->channels)){free(b->core[0].data);free(b->core[1].data);memset(b->core,0,sizeof(b->core));return 0;}b->core[0].wet=1;C1SW_Room(&b->core[0],b->rooms,0,b->created_at);}
+  src=b->core+b->bank;dst=b->core+(b->bank^1);data=dst->data;*dst=*src;dst->data=data;memcpy(data,src->data,(size_t)src->total*sizeof(float));
+  b->bank_program[b->bank^1]=b->bank_program[b->bank];if(b->bank_program[b->bank^1]!=b->room_revision){C1SW_Room(dst,b->rooms+b->room,b->room,b->room_at);b->bank_program[b->bank^1]=b->room_revision;}
+  swsPending.bus=b;++b->refs;swsPending.token=++swsSerial;swsPending.revision=b->revision;swsPending.bank=b->bank^1;swsPending.cleared=0;
+diff --git a/src/client/snd_cod1_software_core.h b/src/client/snd_cod1_software_core.h
+index af3ecc907aebaad82112727d4518cdb7ce473c20..c39e45e58106aae8d44b74f30b1a7b00a37d6ff6 100644
+--- a/src/client/snd_cod1_software_core.h
++++ b/src/client/snd_cod1_software_core.h
+@@ -6,7 +6,7 @@
+ #include <limits.h>
+ typedef struct {float wet,time,damping,predelay;} C1SWRoom;
+ typedef struct {
+- unsigned rate,frames,ring,read,write,total,offset[6],length[6],cursor[6];
++ unsigned rate,frames,channels,ring,read,write,total,offset[6],length[6],cursor[6];
+  float memory[4],gain[6],filter[3],time,predelay,damping,wet;
+  uint32_t deadline,tail;int active,room;float*data;
+ } C1SWCore;
+@@ -52,13 +52,14 @@ static void C1SW_Coefficients(C1SWCore*s){float reciprocal,delay,one=1,angle=.39
+  }
+  s->filter[0]=af0;s->filter[1]=af1;s->filter[2]=af2;
+ }
+-static int C1SW_Init(C1SWCore*s,unsigned rate,unsigned frames){int64_t n;unsigned i,bytes,mono=frames*4,offset;float ms=500,scale=.001f,minus=-4;int r=(int)rate;
+- if(!s||!rate||rate>INT_MAX||!frames||frames>INT_MAX/8)return 0;memset(s,0,sizeof(*s));s->rate=rate;s->frames=frames;s->room=-1;
++static int C1SW_InitFormat(C1SWCore*s,unsigned rate,unsigned frames,unsigned channels){int64_t n;unsigned i,bytes,mono=frames*4,offset;float ms=500,scale=.001f,minus=-4;int r=(int)rate;
++ if((channels!=1&&channels!=2)||!s||!rate||rate>INT_MAX||!frames||frames>INT_MAX/8)return 0;memset(s,0,sizeof(*s));s->rate=rate;s->frames=frames;s->channels=channels;s->room=-1;
+  __asm{fild r}__asm{fld ms}__asm{fmul scale}__asm{fmul st(0),st(1)}__asm{fmul minus}__asm{fistp n}__asm{fstp st(0)}
+  bytes=((mono-(uint32_t)n-1)/mono)*mono;if(!bytes||bytes>INT_MAX/2)return 0;s->ring=bytes/4;offset=(s->ring+3)&~3u;
+  for(i=0;i<6;i++){n=C1SW_Count(c1swDelay[i],r);if(n<1||n>INT_MAX/8)return 0;s->offset[i]=offset;s->length[i]=(unsigned)n;if(offset>UINT_MAX-((unsigned)n+3u))return 0;offset+=((unsigned)n+3u)&~3u;}
+  s->total=offset;s->data=calloc(offset,sizeof(float));return s->data!=NULL;
+ }
++static int C1SW_Init(C1SWCore*s,unsigned r,unsigned n){return C1SW_InitFormat(s,r,n,2);}
+ static void C1SW_Arm(C1SWCore*s,uint32_t now){if(s->wet>.0001f&&s->time>.0001f){s->active=1;s->deadline=now+s->tail+100;}}
+ static void C1SW_Room(C1SWCore*s,const C1SWRoom*p,int room,uint32_t now){int64_t value;float time=p->time,pre=p->predelay,thousand=1000;int rate=(int)s->rate;
+  s->time=time;s->predelay=pre;s->damping=p->damping;
+@@ -140,15 +141,17 @@ static void C1SW_Process(C1SWCore*s,int*pairs,unsigned frames){unsigned i,j;floa
+    fmul dword ptr [edi+20]
+    fsubr old[20]
+    fistp left
++  }
++  if(s->channels==2){__asm{
+    fld ap0
+    fmul decor
+    fadd term
+    fmul dword ptr [edi+20]
+    fsubr old[20]
+    fistp right
+-  }
++  }}
+   for(j=0;j<6;j++){s->data[s->offset[j]+s->cursor[j]]=next[j];if(++s->cursor[j]==s->length[j])s->cursor[j]=0;}
+-  pairs[2*i]=(int32_t)((uint32_t)pairs[2*i]+(uint32_t)left);pairs[2*i+1]=(int32_t)((uint32_t)pairs[2*i+1]+(uint32_t)right);
++  pairs[s->channels*i]=(int32_t)((uint32_t)pairs[s->channels*i]+(uint32_t)left);if(s->channels==2)pairs[2*i+1]=(int32_t)((uint32_t)pairs[2*i+1]+(uint32_t)right);
+   if(++s->read==s->ring)s->read=0;
+  }
+  s->write=(s->write+frames)%s->ring;

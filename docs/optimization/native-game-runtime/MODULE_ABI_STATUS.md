@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0199/0197:** ENGINE-internal S_Cod1NativeOriginalService adds unsigned channel count in paired declaration/producer/voice consumer; separate review patch plus prerequisites required. C1SWCore channel field is internal sound data, no module wire layout/syscall change. Final4module/165dep/snapshot/exports/loaded CG458815500B and GAME196686source348 old/new/bad-size calls PASS, zeroC4013. [evidence/limits](evidence/iteration-0197/README.md) Active E0185 unchanged; complete8file OFF only, no automatic integration.
+
 **E0197/0195:** New ENGINE Cvar_Flags metadata query in dedicated current cvar_metadata.h, paired actual producer/caller; separately reviewable API patch. Returns int flags/-1absence, no borrowed record/string and no latch application. Existing VM/module layouts/syscalls unchanged. C1NR pinned general header is not edited. Final4module snapshot/165deps/exports/loaded CG458815500B/GAME196686source348 old/new/bad-size calls and zeroC4013 PASS. [evidence/limits](evidence/iteration-0195/README.md) Full sound/profile/UI integration still pending; active E0185 unchanged.
 
 **E0196/0194:** One Win32 initialization numeric branch changes, no shared API/layout. Full4module dependency/snapshot/exports audit165records and loaded CG458815500B/GAME196686source348 old/new/bad-size calls PASS; final Win32TU/link contains exact source comment and unchanged numeric implementation. [evidence/limits](evidence/iteration-0194/README.md) Original bootstrap import arguments are metadata only, not retail ABI integration or live device proof.
