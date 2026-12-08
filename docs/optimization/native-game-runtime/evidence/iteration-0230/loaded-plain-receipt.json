@@ -1,0 +1,68 @@
+{
+  "status": "passed",
+  "asan": false,
+  "runner_sha256": "f344ea41d8c19d1abd8b5ac05b15b7578cde588076fda6ecf5c736f915d247af",
+  "fixture_sha256": "b424fa9662203f9be337e8282a715104d863352e55e1fb5a13489ff4da765856",
+  "generated_source_sha256": "9b0ca32e8a035642f6a441d36a5ebfa6425b219922f472a7810c5c8473acc89b",
+  "descriptor_sha256": "748866150720f9a143842eabc47c0ffe8f77ca29da6efbb35ffe18a31bdd218c",
+  "production_files_sha256": "8cd6c0589a38ae2d8cf918717e4e26c6f5b7b90a6b09f72e404fe45e5867f7ba",
+  "original_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/W3",
+        "/WX",
+        "/O2",
+        "/MT",
+        "/Gy",
+        "/Oy-",
+        "/std:c11",
+        "/DWIN32",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0229\\proposal\\src",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0230\\loaded-v3-plain\\test.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0215\\engine-v2-windows-x86\\obj\\wolf\\q_shared.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0215\\engine-v2-windows-x86\\obj\\wolf\\cmd.obj",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0230\\loaded-v3-plain\\test.exe",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0230\\loaded-v3-plain\\",
+        "/link",
+        "/OPT:REF"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0230\\loaded-v3-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.6666388001758605,
+      "user_cpu_seconds": 1.203125,
+      "kernel_cpu_seconds": 0.296875,
+      "cpu_seconds": 1.5,
+      "peak_working_set_bytes": 30023680,
+      "peak_pagefile_bytes": 29347840,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0230\\loaded-v3-plain\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0230\\loaded-v3-plain\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0230\\loaded-v3-plain\\test.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0230\\loaded-v3-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.12285689986310899,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 0.0625,
+      "peak_working_set_bytes": 27590656,
+      "peak_pagefile_bytes": 22659072,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0230\\loaded-v3-plain\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0230\\loaded-v3-plain\\run.stderr.log"
+    }
+  ],
+  "result": "TRACE cold-admission:0>0:r0;empty:0>0:r0;same:1>1:r0;case-only:1>1:r0;grow-ignored:1>1:r0;empty-ignored:1>1:r0;changed-checksum:1>1:r1;changed-name:1>1:r1;slash-distinct:1>1:r1;same-two:2>2:r0;shrink-ignored:2>2:r0;reorder-reused:2>2:r0;duplicate-incoming:2>2:r0;\nPASS native_loaded_groups=13 retirements=3 stack_probe=ORIGINAL_61B cold_transplant=REJECTED current_port_guard_count=2 native_count=0 live=0\n"
+}

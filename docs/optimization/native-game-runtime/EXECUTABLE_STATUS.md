@@ -1,5 +1,7 @@
 # Native executable status
 
+**E0232/0230 — no new whole build/distribution.** Source/build inputs unchanged; accepted E0231 ENGINE and3DLLs hash-reused. Native contract fixture compiled plain+ASan with real probe, not full game acceptance. User E0185 archives/naming/Windows status unchanged. [evidence/loaded metadata contract](evidence/iteration-0230/README.md)
+
 **E0231/0229 — referenced owner review ENGINE built, no distribution.** files.c1freshTU+61qualified objects/link/3DLLreuse/no warnings; [sourceDependencies/module hashes](evidence/iteration-0229/validation-summary.json). Active/user E0185 binaries/archives and executable naming/full-game acceptance unchanged. [evidence/referenced metadata owner](evidence/iteration-0229/README.md)
 
 **E0230/0228 — pak policy review ENGINE built, no distribution.** files.c1freshTU+61qualified objects/link/3DLLreuse/no warnings; [sourceDependencies/module hashes](evidence/iteration-0228/validation-summary.json). Executable naming/Windows/full-game acceptance unchanged; active/user E0185 archives retained. [evidence/native pak comparison](evidence/iteration-0228/README.md)

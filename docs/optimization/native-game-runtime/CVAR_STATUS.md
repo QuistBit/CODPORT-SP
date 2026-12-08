@@ -1,5 +1,7 @@
 # Cvar status
 
+**E0232/0230 — current pure admission retained.** Valid two-pair input establishes port count2 while captured434760 retains0 from cold state. This is a rejected transplant counterexample, not authorization to disable sv_pure or change registration. Native entry/producer semantics remain G2B. [evidence/loaded metadata contract](evidence/iteration-0230/README.md)
+
 **E0231/0229 — referenced systeminfo metadata consumer restored.** No Cvar registration change. Real cl_parse consumer now reaches paired checksum/name validation and owned count publication; Cmd tokenizer/source is unchanged and bound as a declared leaf. Loaded metadata/critical-section handling remains G2, not assumed equivalent. [evidence/referenced metadata owner](evidence/iteration-0229/README.md)
 
 **E0230/0228 — no Cvar registration change.** Existing sv_pure checksum allow-list remains enforced; FS_PakIsPure matches25native cases unchanged. Package request policy is restored, not a download/validation disable setting. Native server metadata/Cvar-command consumers are next. Language/error7 statuses unchanged. [evidence/native pak comparison](evidence/iteration-0228/README.md)

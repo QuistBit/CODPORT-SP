@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0232/0230 — no interface change; native loaded ABI clarified.**434760 uses cdecl stack sums/names and real32KiBprobe524810.4458a0(8) is MSS-backed resource handling, not a proven critical-section API; current no-argument S_StopAllSounds is not an established equivalent. No production bridge or OFF integration supplied. [evidence/loaded metadata contract](evidence/iteration-0230/README.md)
+
 **E0231/0229 — no public ABI increment.** Referenced setter signatures unchanged; private clear owner introduced. ERR_DROP1 admission now matches native category/text, unlike unsupported language error7. Full native Com_Error/peer cleanup is not accepted by component interception; loaded/common lifecycle still pending. [evidence/referenced metadata owner](evidence/iteration-0229/README.md)
 
 **E0230/0228 — no declaration/syscall/module ABI increment.** Generic FS_idPak behavior gains native mp_bin class; actual shared server caller is mapped and retained. FS_ComparePaks native main-root policy restored. Native module/peer pure integration remains BLOCKED; no server transfer acceptance or automatic integration. [evidence/native pak comparison](evidence/iteration-0228/README.md)

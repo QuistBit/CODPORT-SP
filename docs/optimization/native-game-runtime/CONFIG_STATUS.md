@@ -1,5 +1,7 @@
 # Configuration status
 
+**E0232/0230 — no production/config/parser change.** Actual unchanged Cmd tokenization is a declared native-test leaf. Existing E0231 configuration/catalog/32VFS evidence reused; native full lexer/capacity behavior is not inferred. [evidence/loaded metadata contract](evidence/iteration-0230/README.md)
+
 **E0231/0229 — configuration/parser behavior unchanged.**32actual FS/ZIP/Cvar/config groups pass/plain+ASan including referenced metadata grow/shrink/clear/retention and existing catalog/config controls. No mission-specific CFG or original-resource modifications; native tokenizer capacity remains outside this owner proof. [evidence/referenced metadata owner](evidence/iteration-0229/README.md)
 
 **E0230/0228 — configuration semantics unchanged.**28actual FS/ZIP/Cvar/config groups pass/plain+ASan, including real metadata setter→package request/collision formatting. Recommendation/archive/selection sources unchanged; no mission-specific CFG or original-resource modifications. [evidence/native pak comparison](evidence/iteration-0228/README.md)

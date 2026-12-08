@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 229,
+  "last_completed_development_iteration": 230,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 165,
+    "completed_iterations_since_anchor": 166,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 229
+      "last_checked_iteration": 230
     }
   },
   "last_full_training_attempt": {
@@ -452,54 +452,46 @@
       }
     ],
     "last_research_result": {
-      "id": "E0231-referenced-metadata-owner",
-      "iteration": 229,
-      "source_parent": "bac768a9a1316b798a6bc4996d3d89496df304ed",
+      "id": "E0232-native-loaded-contract",
+      "iteration": 230,
+      "source_parent": "bc82f70565309f3a91091048cecec2f5bb2d1e17",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
       "candidate_tree": "8d7447ec05192c1983d977ce176d79d3ff8e5a6d",
       "candidate_src_tree": "bf20c4766bd2d5461264dae6ebf83807027c6641",
-      "status": "REFERENCED_METADATA_COMPONENT_PASS_LOADED_PENDING",
+      "status": "NATIVE_LOADED_CONTRACT_QUALIFIED_BLIND_TRANSPLANT_REJECTED",
       "active_production_changed": false,
-      "proposal_changed": true,
-      "metadata_groups": 20,
-      "allocations_per_owner": 21,
-      "frees_per_owner": 21,
-      "live_names": 0,
-      "VFS_groups": 32,
-      "native_complete_functions": 2,
-      "native_conditional_instructions": 18,
+      "proposal_changed": false,
+      "native_groups": 13,
+      "recorded_MSS_boundaries": 3,
+      "native_complete_functions": 3,
+      "native_stack_probe_bytes": 61,
+      "native_conditional_instructions": 39,
       "host_asan": true,
-      "ENGINE_fresh_TUs": 1,
-      "ENGINE_reused_TUs": 61,
-      "DLLs_reused": 3,
       "actual_game_runs": 0,
+      "actual_audio_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0229/README.md"
+      "evidence": "evidence/iteration-0230/README.md"
     },
     "last_component_result": {
-      "id": "E0231-referenced-metadata-owner",
-      "iteration": 229,
-      "source_parent": "bac768a9a1316b798a6bc4996d3d89496df304ed",
+      "id": "E0232-native-loaded-contract",
+      "iteration": 230,
+      "source_parent": "bc82f70565309f3a91091048cecec2f5bb2d1e17",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
       "candidate_tree": "8d7447ec05192c1983d977ce176d79d3ff8e5a6d",
       "candidate_src_tree": "bf20c4766bd2d5461264dae6ebf83807027c6641",
-      "status": "REFERENCED_METADATA_COMPONENT_PASS_LOADED_PENDING",
+      "status": "NATIVE_LOADED_CONTRACT_QUALIFIED_BLIND_TRANSPLANT_REJECTED",
       "active_production_changed": false,
-      "proposal_changed": true,
-      "metadata_groups": 20,
-      "allocations_per_owner": 21,
-      "frees_per_owner": 21,
-      "live_names": 0,
-      "VFS_groups": 32,
-      "native_complete_functions": 2,
-      "native_conditional_instructions": 18,
+      "proposal_changed": false,
+      "native_groups": 13,
+      "recorded_MSS_boundaries": 3,
+      "native_complete_functions": 3,
+      "native_stack_probe_bytes": 61,
+      "native_conditional_instructions": 39,
       "host_asan": true,
-      "ENGINE_fresh_TUs": 1,
-      "ENGINE_reused_TUs": 61,
-      "DLLs_reused": 3,
       "actual_game_runs": 0,
+      "actual_audio_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0229/README.md"
+      "evidence": "evidence/iteration-0230/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -545,29 +537,25 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0231-referenced-metadata-owner",
-      "iteration": 229,
-      "source_parent": "bac768a9a1316b798a6bc4996d3d89496df304ed",
+      "id": "E0232-native-loaded-contract",
+      "iteration": 230,
+      "source_parent": "bc82f70565309f3a91091048cecec2f5bb2d1e17",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
       "candidate_tree": "8d7447ec05192c1983d977ce176d79d3ff8e5a6d",
       "candidate_src_tree": "bf20c4766bd2d5461264dae6ebf83807027c6641",
-      "status": "REFERENCED_METADATA_COMPONENT_PASS_LOADED_PENDING",
+      "status": "NATIVE_LOADED_CONTRACT_QUALIFIED_BLIND_TRANSPLANT_REJECTED",
       "active_production_changed": false,
-      "proposal_changed": true,
-      "metadata_groups": 20,
-      "allocations_per_owner": 21,
-      "frees_per_owner": 21,
-      "live_names": 0,
-      "VFS_groups": 32,
-      "native_complete_functions": 2,
-      "native_conditional_instructions": 18,
+      "proposal_changed": false,
+      "native_groups": 13,
+      "recorded_MSS_boundaries": 3,
+      "native_complete_functions": 3,
+      "native_stack_probe_bytes": 61,
+      "native_conditional_instructions": 39,
       "host_asan": true,
-      "ENGINE_fresh_TUs": 1,
-      "ENGINE_reused_TUs": 61,
-      "DLLs_reused": 3,
       "actual_game_runs": 0,
+      "actual_audio_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0229/README.md"
+      "evidence": "evidence/iteration-0230/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -618,9 +606,9 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_P9_task": {
-      "id": "P9M2A5G2",
+      "id": "P9M2A5G3",
       "status": "TODO",
-      "next_concrete_step": "P9M2A5G2 reconstruct loaded-pak metadata ownership in exact iteration0229/proposal. Qualify complete native434760 and clear425800, register/stack argument ABI and stack-probe boundary before execution. Map staged checksum/name arrays, count pairing, equal-input reuse/replacement, critical-section8 calls and actual reorder consumers; do not assume the simpler referenced-setter algorithm or sort semantics. Loaded names live at14cf820, counts14d7944/checksums14dbaa0. Implement only a demonstrated connected delta with production components/build. G1 referenced setter434a00/clear425840 and FS_Shutdown retention are closed proofs, reuse unless dependencies change. G3 then map native common cleanup42ea13→425800/42ea18→425840 to current common shutdown, not arbitrary FS_Shutdown. Module/peer/transfer integration remains separate; no automatic activation, invented producers or unchanged GUI/audio retry."
+      "next_concrete_step": "P9M2A5G3 qualify native common shutdown at42ea13→425800/42ea18→425840 and restore explicit metadata cleanup in the isolated review from iteration0229/proposal. Map exact native/current common owner/call boundary first. Use native clear primitives, not empty434760 input: E0232 shows count-changing/empty input can retain old loaded state. Preserve direct FS_Shutdown metadata retention and current pure admission. Prepare any new ENGINE-internal header/common interface as a separate review patch, with old-count frees, no double free, repeat/empty cleanup and actual consumer component/build checks. G2B stays blocked on actual434760 caller/producer role and typed MSS helper4458a0(flags8); it is not a critical-section8 call. Do not copy its cold-admission behavior into the current setter or merge frozen OFF sound. Reuse closed native13traces/real probe/G1/query proofs unless a dependency changes."
     },
     "pre_existing_CG_declaration_warnings": {
       "evidence": "evidence/iteration-0200/validation-summary.json",
@@ -724,6 +712,14 @@
       "loaded_owner": "TODO_G2",
       "common_cleanup": "TODO_G3_AFTER_G2",
       "evidence": "evidence/iteration-0229/REFERENCED_METADATA_CONTRACT.json"
+    },
+    "native_loaded_metadata_contract": {
+      "status": "G2A_DIAGNOSTIC_PASS_G2B_PRODUCER_MSS_BLOCKED",
+      "iteration": 230,
+      "blind_transplant": "REJECTED_current_pure_admission_retained",
+      "helper_critical_section_interpretation": "REJECTED_MSS_imports_proven",
+      "blocks_G3": false,
+      "evidence": "evidence/iteration-0230/LOADED_METADATA_CONTRACT.json"
     }
   },
   "pending_game_acceptance": [
