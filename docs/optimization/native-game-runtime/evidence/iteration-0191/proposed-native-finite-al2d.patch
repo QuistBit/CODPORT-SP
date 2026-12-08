@@ -1,0 +1,195 @@
+diff --git a/src/client/snd_cod1_native_voice.inc b/src/client/snd_cod1_native_voice.inc
+index 9b40c84c31dbd8e88e48201d14e073f8dbbd9ff7..8d168a27b296b7f0b565a575c2a2ec85cf9179d1 100644
+--- a/src/client/snd_cod1_native_voice.inc
++++ b/src/client/snd_cod1_native_voice.inc
+@@ -2,7 +2,7 @@
+  * actual idle ENGINE/GAME queries authorize each physical output block.
+  * No SLD scene or retained CG callback/request supplies ongoing authority. */
+ typedef struct {int active,handle,length,rate;uint64_t serial;c1neReceipt_t owner;SNAFresh fresh;sfx_t*sfx;sndBuffer*data;vec3_t origin;uint32_t loop_stamp;int backend;double cursor;const C1PCMOriginal*original;uint64_t original_serial;C1PCMNativeCursor original_cursor;float software_wet;uint64_t software_pulse;int software_fresh;} SNVRow;
+-enum { SNV_BASE=1,SNV_AL=2 };
++enum { SNV_BASE=1,SNV_AL=2,SNV_SOFTWARE=3 };
+ static SNVRow snvRows[77],snvPending;
+ static uint64_t snvRevision=1,snvSerial;
+ static int snvBusy;
+@@ -16,7 +16,7 @@ static short*snvPendingPCM;
+ static uint64_t snvAbortCookie;
+ static int SNV_Owner(const c1neReceipt_t*a,const c1neReceipt_t*b){return a->module_revision==b->module_revision&&a->epoch==b->epoch&&a->serial==b->serial&&a->entity==b->entity&&a->generation==b->generation;}
+ static void SNV_Release(int slot,const SNVRow*r){if(r->backend==SNV_AL)ALab_NativeRelease(slot,r->serial);}
+-static int SNV_Status(int slot,const SNVRow*r){if(r->backend==SNV_AL)return ALab_NativeStatus(slot,r->serial,r->fresh.resource);if(r->backend!=SNV_BASE||ALab_Active())return ALAB_NATIVE_ERROR;return !r->fresh.loop&&(r->original?r->original_cursor.position>=r->fresh.source.samples:r->cursor>=r->length)?ALAB_NATIVE_COMPLETE:ALAB_NATIVE_PLAYING;}
++static int SNV_Status(int slot,const SNVRow*r){if(r->backend==SNV_AL)return ALab_NativeStatus(slot,r->serial,r->fresh.resource);if(r->backend!=SNV_SOFTWARE&&(r->backend!=SNV_BASE||ALab_Active()))return ALAB_NATIVE_ERROR;return !r->fresh.loop&&(r->original?r->original_cursor.position>=r->fresh.source.samples:r->cursor>=r->length)?ALAB_NATIVE_COMPLETE:ALAB_NATIVE_PLAYING;}
+ static void SNV_Bump(void){if(snvRevision!=UINT64_MAX)++snvRevision;}
+ void S_Cod1NativeVoiceClear(void){void*lock=crit;int previous;if(lock)Sys_EnterCriticalSection(lock);previous=snvBusy;snvBusy=1;SNV_Bump();memset(snvRows,0,sizeof(snvRows));if(com_errorEntered){memset(&snvPending,0,sizeof(snvPending));previous=0;}ALab_NativeClear();snvBusy=previous;if(lock)Sys_LeaveCriticalSection(lock);}
+ void S_Cod1NativeVoiceRetire(const c1neReceipt_t*owner){c1neReceipt_t key;uint64_t cookies[77]={0};int i,changed=0,previous;void*lock=crit;if(!owner)return;key=*owner;if(lock)Sys_EnterCriticalSection(lock);previous=snvBusy;snvBusy=1;for(i=0;i<77;i++)if(snvRows[i].active&&SNV_Owner(&snvRows[i].owner,&key)){cookies[i]=snvRows[i].backend==SNV_AL?snvRows[i].serial:0;memset(snvRows+i,0,sizeof(snvRows[i]));changed=1;}if(changed||snvPending.active&&SNV_Owner(&snvPending.owner,&key))SNV_Bump();for(i=0;i<77;i++)if(cookies[i])ALab_NativeRelease(i,cookies[i]);snvBusy=previous;if(lock)Sys_LeaveCriticalSection(lock);}
+@@ -123,16 +123,26 @@ int S_Cod1NativeVoiceInitialize(const c1noRequest_t*input,const SNAChoice*choice
+  /* The pending real PCM pin survives retirement callbacks until this stack
+   * returns. Fresh consumes exactly two draws BEFORE capacity/rank refusal. */
+  if(!S_Cod1NativeAliasFresh(&l.choice.binding.scope,l.choice.variant,0,0,&next.fresh,SNV_Current,&l)||!SNV_Current(&l)||!SNV_Resource(&next)||!S_Cod1NativeAliasFreshCurrent(&next.fresh))goto done;
+- next.backend=ALab_Active()?SNV_AL:SNV_BASE;
+- if(next.backend==SNV_BASE&&!C1SC_Spatial(next.fresh.native_channel)){
++ next.backend=ALab_Active()?(!C1SC_Spatial(next.fresh.native_channel)&&!next.fresh.loop?SNV_SOFTWARE:SNV_AL):SNV_BASE;
++ if((next.backend==SNV_BASE||next.backend==SNV_SOFTWARE)&&!C1SC_Spatial(next.fresh.native_channel)){
+   next.original=next.sfx->cod1Original;if(!next.original)goto done;next.original_serial=next.original->serial;next.software_wet=snwState[0];next.software_pulse=swsPulse;next.software_fresh=1;
+   if(!SNV_Resource(&next))goto done;snvPending=next;
+  }
+  if((next.backend==SNV_AL&&!ALab_NativeReady(next.rate))||!SNV_Reclaim(&l,&next))goto done;
+  slot=SNV_Choose(&next);if(slot<0||next.length>INT_MAX/2||!SNV_Gain(&next,1,&gain))goto done;
+  next.serial=++snvSerial;snvPending=next;relative=!C1SC_Spatial(next.fresh.native_channel);pitch=(float)next.fresh.effective_rate/(float)next.fresh.source.rate;
+- if(next.backend==SNV_BASE){
+-  if(ALab_Active()||!SNV_Current(&l)||!SNV_Bound(&next)||!S_Cod1NativeClockCurrent(&next.fresh.clock))goto done;
++ if(next.backend==SNV_BASE||next.backend==SNV_SOFTWARE){
++  uint64_t instance=next.backend==SNV_SOFTWARE?ALab_NativeInstance(next.rate):0;SNVRow old=snvRows[slot];
++  if(next.backend==SNV_SOFTWARE){snvAbortCookie=VM_Cod1InvocationArmAbort(SNV_Abandoned,NULL);if(!snvAbortCookie)goto done;}
++  if((next.backend==SNV_BASE?ALab_Active():!instance||!ALab_NativeReady(next.rate))||!SNV_Current(&l)||!SNV_Bound(&next)||!S_Cod1NativeClockCurrent(&next.fresh.clock))goto done;
++  /* Software intake must retire an exact old physical victim first. Logical
++   * retirement precedes imports; the new source is published only after the
++   * release/current/context seal. A newer reentrant owner is never cleared. */
++  if(old.active&&old.backend==SNV_AL){
++   memset(snvRows+slot,0,sizeof(snvRows[slot]));SNV_Bump();l.revision=snvRevision;
++   if(!ALab_NativeRelease(slot,old.serial)||!SNV_Current(&l)||!SNV_Bound(&next)||!S_Cod1NativeClockCurrent(&next.fresh.clock)||ALab_NativeInstance(next.rate)!=instance)goto done;
++  }
++  if(!SNV_Current(&l)||!SNV_Bound(&next)||!S_Cod1NativeClockCurrent(&next.fresh.clock)||(next.backend==SNV_BASE?ALab_Active():!ALab_NativeReady(next.rate)||ALab_NativeInstance(next.rate)!=instance))goto done;
+   /* BASE2D reads its pinned canonical source. Other BASE/handoff paths keep
+    * the existing device-cache domain; never invent an original filter phase. */
+   snvRows[slot]=next;ok=1;goto done;
+@@ -147,20 +157,48 @@ done:if(snvAbortCookie){VM_Cod1InvocationClearAbort(snvAbortCookie);snvAbortCook
+ unlocked:Sys_LeaveCriticalSection(lock);return ok;
+ }
+ 
+-typedef struct {uint64_t revision,host_serial,class_revision,wet_revision;void*lock;int rate,mute,al_active,effects;float volume,fade;vec3_t listener;vec3_t axis[3];SNCReceipt clock;} SNVOutputLease;
+-static int SNV_OutputPure(const SNVOutputLease*l){return snmRevision==l->class_revision&&snwRevision==l->wet_revision&&Cvar_VariableIntegerValue("s_alEffects")==l->effects&&snvBusy&&snvRevision==l->revision&&crit==l->lock&&snd.s_soundStarted&&!snd.s_soundMute&&dma.speed==l->rate&&ALab_Active()==l->al_active&&s_mute&&s_volume&&s_mute->integer==l->mute&&s_volume->value==l->volume&&snd.volCurrent==l->fade&&!memcmp(listener_origin,l->listener,sizeof(l->listener))&&!memcmp(listener_axis,l->axis,sizeof(l->axis))&&S_Cod1NativeClockCurrent(&l->clock);}
++typedef struct {uint64_t revision,host_serial,class_revision,wet_revision,al_instance;void*lock;int rate,mute,al_active,effects;float volume,fade;vec3_t listener;vec3_t axis[3];SNCReceipt clock;} SNVOutputLease;
++static int SNV_OutputPure(const SNVOutputLease*l){return snmRevision==l->class_revision&&snwRevision==l->wet_revision&&Cvar_VariableIntegerValue("s_alEffects")==l->effects&&snvBusy&&snvRevision==l->revision&&crit==l->lock&&snd.s_soundStarted&&!snd.s_soundMute&&dma.speed==l->rate&&ALab_Active()==l->al_active&&(!l->al_instance||ALab_NativeInstance(l->rate)==l->al_instance)&&s_mute&&s_volume&&s_mute->integer==l->mute&&s_volume->value==l->volume&&snd.volCurrent==l->fade&&!memcmp(listener_origin,l->listener,sizeof(l->listener))&&!memcmp(listener_axis,l->axis,sizeof(l->axis))&&S_Cod1NativeClockCurrent(&l->clock);}
+ static int SNV_OutputCurrent(SNVOutputLease*l,const SNVRow*r){uint64_t serial;if(!SNV_OutputPure(l)||!SNV_Bound(r)||!SNM_OutputCurrent(&l->host_serial)||!SNV_OutputPure(l))return 0;
+  serial=CL_Cod1NativeVoiceCurrent(&r->fresh.scope,&r->owner,r->origin,l->host_serial);if(!serial)return 0;l->host_serial=serial;return SNV_OutputPure(l)&&SNV_Bound(r)&&r->fresh.clock.audio_instance==l->clock.audio_instance;
+ }
+-int S_Cod1NativeVoiceALOutput(int*pairs,int frames){SNVOutputLease l;portable_samplepair_t candidate[PAINTBUFFER_SIZE];void*lock;int i,ok=0;
++
++/* Called by both final output owners. Acquire the staged core only after
++ * external current queries: a callback may abort/free the old driver stage. */
++static int SNV_SoftwarePaint(SNVOutputLease*l,const SNVRow*row,int*dry,int*wet,int frames,C1PCMNativeCursor*cursor,float*sampleWet,uint64_t token,uint32_t rate){
++ C1MSSSampleLevels levels;float gain;int dryLeft,dryRight,wetLevel=0;C1SWCore*core;
++ if(!row->original||!SNV_Gain(row,0,&gain)||!C1MSS_Levels(gain,&levels)||!C1MSS_Dry(&levels,&dryLeft,&dryRight)||!SNV_OutputCurrent(l,row))return 0;
++ core=SWS_Core(token);if(token&&!core)return 0;*sampleWet=row->software_pulse!=swsPulse?swsWet:row->software_wet;
++ if(!core&&*sampleWet>.0001f)return 0;
++ if(core){if(!C1MSS_Wet(&levels,core->wet,*sampleWet,&wetLevel))return 0;
++  if(!l->clock.paused&&(row->software_fresh||row->software_pulse!=swsPulse))SWS_ArmVoice(token,*sampleWet,l->clock.now,frames);
++ }
++ if(!l->clock.paused){int*send=core&&core->active&&wetLevel?wet:NULL;if(send)memset(send,0,(size_t)frames*sizeof(*send));
++  if(!S_Cod1NativeOriginalService(dry,send,row->sfx,row->original,row->original_serial,frames,cursor,rate,l->rate,row->fresh.loop,dryLeft,dryRight,wetLevel))return 0;
++  if(send){if(!SWS_Current(token))return 0;C1SW_Send(core,send,frames,l->clock.now);}
++ }
++ return SNV_OutputCurrent(l,row)&&(!token||SWS_Current(token));
++}
++static int SNV_SoftwareUses(void){int i;for(i=0;i<77;i++)if(snvRows[i].active&&snvRows[i].backend==SNV_SOFTWARE)return 1;return 0;}
++static int SNV_AddSoftware(portable_samplepair_t*pairs,const int*dry,int frames){int i;for(i=0;i<frames;i++){int64_t left=(int64_t)pairs[i].left+(dry[2*i]>>3),right=(int64_t)pairs[i].right+(dry[2*i+1]>>3);if(left<INT_MIN||left>INT_MAX||right<INT_MIN||right>INT_MAX)return 0;pairs[i].left=(int)left;pairs[i].right=(int)right;}return 1;}
++
++int S_Cod1NativeVoiceALOutput(int*pairs,int frames){SNVOutputLease l;portable_samplepair_t candidate[PAINTBUFFER_SIZE];void*lock;int i,ok=0;int dry[PAINTBUFFER_SIZE*2]={0},wet[PAINTBUFFER_SIZE];C1PCMNativeCursor cursors[77];float softwareWet[77];uint64_t token=0;
+  if(!pairs||frames<=0||frames>PAINTBUFFER_SIZE)return 0;
+- if(!S_Cod1NativeVoiceUses(NULL)){ALab_Render(pairs,frames);return ALab_Active();}
++ if(!S_Cod1NativeVoiceUses(NULL)&&!SWS_Tail()){ALab_Render(pairs,frames);return ALab_Active();}
+  if(!crit||snvBusy)return 0;lock=crit;Sys_EnterCriticalSection(lock);
+  if(snvBusy||crit!=lock)goto unlocked;if(!SNM_OutputPrepare())goto unlocked;snvBusy=1;memset(&l,0,sizeof(l));l.lock=lock;l.revision=snvRevision;l.class_revision=snmRevision;l.wet_revision=snwRevision;l.rate=dma.speed;l.al_active=1;
+- if(!s_mute||!s_volume||!S_Cod1NativeClockRead(&l.clock)||!ALab_NativeReady(l.rate))goto failed;
++ if(!s_mute||!s_volume||!S_Cod1NativeClockRead(&l.clock)||!ALab_NativeReady(l.rate)||!(l.al_instance=ALab_NativeInstance(l.rate)))goto failed;
+  l.mute=s_mute->integer;l.volume=s_volume->value;l.fade=snd.volCurrent;l.effects=Cvar_VariableIntegerValue("s_alEffects");memcpy(l.listener,listener_origin,sizeof(l.listener));memcpy(l.axis,listener_axis,sizeof(l.axis));
++ if(SNV_SoftwareUses()||SWS_Tail()){token=SWS_Begin(&l.clock,frames);if(swsRoot&&!token)goto failed;}
+  ALab_Listener(l.listener,l.axis[0],l.axis[2],l.effects);if(!SNV_OutputPure(&l)||!ALab_NativeReady(l.rate))goto failed;
+  for(i=0;i<77;i++)if(snvRows[i].active){SNVRow row=snvRows[i];C1NFMath math;int status;float gain,pitch;ALabNativePosition position;snvPending=row;
++  if(row.backend==SNV_SOFTWARE){C1NFMath math;
++   if(!SNV_OutputCurrent(&l,&row))goto failed;
++   if(row.original_cursor.position>=row.fresh.source.samples){memset(snvRows+i,0,sizeof(snvRows[i]));memset(&snvPending,0,sizeof(snvPending));continue;}
++   if(!C1NF_Derive(&row.fresh.source,0,0,l.clock.scale,row.fresh.pitch,l.clock.now,0,0,&math))goto failed;
++   cursors[i]=row.original_cursor;if(!SNV_SoftwarePaint(&l,&row,dry,wet,frames,cursors+i,softwareWet+i,token,math.rate))goto failed;
++   memset(&snvPending,0,sizeof(snvPending));continue;
++  }
+   if(row.backend!=SNV_AL||!SNV_OutputCurrent(&l,&row))goto failed;status=ALab_NativeStatus(i,row.serial,row.fresh.resource);if(!SNV_OutputCurrent(&l,&row))goto failed;
+   if(status==ALAB_NATIVE_COMPLETE){memset(snvRows+i,0,sizeof(snvRows[i]));SNV_Release(i,&row);if(!SNV_OutputPure(&l))goto failed;memset(&snvPending,0,sizeof(snvPending));continue;}
+   if((status!=ALAB_NATIVE_PLAYING&&status!=ALAB_NATIVE_PAUSED)||!C1NF_Derive(&row.fresh.source,(unsigned)C1SC_Spatial(row.fresh.native_channel),row.fresh.loop,l.clock.scale,row.fresh.pitch,l.clock.now,0,0,&math)||!SNV_Gain(&row,0,&gain))goto failed;
+@@ -174,9 +212,17 @@ int S_Cod1NativeVoiceALOutput(int*pairs,int frames){SNVOutputLease l;portable_sa
+   * Legacy/base paint remains intact on refusal; no replay/rollback follows. */
+  ALab_Render((int*)candidate,frames);if(!ALab_Active()||!SNV_OutputPure(&l))goto failed;
+  for(i=0;i<77;i++)if(snvRows[i].active){snvPending=snvRows[i];if(!SNV_OutputCurrent(&l,snvRows+i))goto failed;memset(&snvPending,0,sizeof(snvPending));}
+- memcpy(pairs,candidate,(size_t)frames*sizeof(*candidate));ok=1;goto done;
++ if(token){C1SWCore*core=SWS_Core(token);if(!core)goto failed;if(!l.clock.paused)C1SW_Process(core,dry,frames);if(!SWS_Current(token))goto failed;}
++ if(!SNV_AddSoftware(candidate,dry,frames)||!SNV_OutputPure(&l))goto failed;
++ /* Final source seals also protect actor-independent tail state from current
++  * callbacks which retire/replace/abort a staged driver after AL rendering. */
++ for(i=0;i<77;i++)if(snvRows[i].active){snvPending=snvRows[i];if(!SNV_OutputCurrent(&l,snvRows+i))goto failed;memset(&snvPending,0,sizeof(snvPending));}
++ if(token&&!SWS_Commit(token))goto failed;
++ memcpy(pairs,candidate,(size_t)frames*sizeof(*candidate));
++ for(i=0;i<77;i++)if(snvRows[i].active&&snvRows[i].backend==SNV_SOFTWARE){snvRows[i].original_cursor=cursors[i];snvRows[i].software_wet=softwareWet[i];snvRows[i].software_pulse=swsPulse;if(!l.clock.paused)snvRows[i].software_fresh=0;}
++ ok=1;goto done;
+ failed:S_Cod1NativeVoiceClear();
+-done:memset(&snvPending,0,sizeof(snvPending));snvBusy=0;
++done:SWS_End(token);memset(&snvPending,0,sizeof(snvPending));snvBusy=0;
+ unlocked:Sys_LeaveCriticalSection(lock);return ok;
+ }
+ 
+@@ -195,22 +241,13 @@ int S_Cod1NativeVoiceBaseOutput(int*pairs,int frames){SNVOutputLease l;
+  softwareToken=SWS_Begin(&l.clock,frames);if(swsRoot&&!softwareToken)goto failed;
+  if(softwareToken&&(!SWS_Current(softwareToken)||!SNM_OutputCurrent(&l.host_serial)||!SNV_OutputPure(&l)))goto failed;
+  for(i=0;i<77;i++)if(snvRows[i].active){SNVRow row=snvRows[i];C1NFMath math;const Cod1SSVariant*v;int left,right,master,volume;int64_t leftFixed,rightFixed;float fixedVolume,mix;double step;snvPending=row;
+-  if(row.backend!=SNV_BASE||!SNV_OutputCurrent(&l,&row))goto failed;
++  if((row.backend!=SNV_BASE&&row.backend!=SNV_SOFTWARE)||!SNV_OutputCurrent(&l,&row))goto failed;
+   if(!row.fresh.loop&&(row.original?row.original_cursor.position>=row.fresh.source.samples:row.cursor>=row.length)){memset(snvRows+i,0,sizeof(snvRows[i]));memset(&snvPending,0,sizeof(snvPending));continue;}
+   if(!C1NF_Derive(&row.fresh.source,(unsigned)C1SC_Spatial(row.fresh.native_channel),row.fresh.loop,l.clock.scale,row.fresh.pitch,l.clock.now,0,0,&math))goto failed;
+   step=(double)math.rate/(double)row.fresh.source.rate;cursors[i]=row.cursor;originalCursors[i]=row.original_cursor;
+-  if(row.original){C1MSSSampleLevels levels;float gain;int dryLeft,dryRight,wetLevel=0;C1SWCore*core=SWS_Core(softwareToken);
+-   if(!SNV_Gain(&row,0,&gain)||!C1MSS_Levels(gain,&levels)||!C1MSS_Dry(&levels,&dryLeft,&dryRight)||!SNV_OutputCurrent(&l,&row))goto failed;
+-   softwareWet[i]=row.software_pulse!=swsPulse?swsWet:row.software_wet;
+-   if(!core&&softwareWet[i]>.0001f)goto failed;
+-   if(core){if(!C1MSS_Wet(&levels,core->wet,softwareWet[i],&wetLevel))goto failed;
+-    if(!l.clock.paused&&(row.software_fresh||row.software_pulse!=swsPulse))SWS_ArmVoice(softwareToken,softwareWet[i],l.clock.now,frames);
+-   }
+-   if(!l.clock.paused){int*send=core&&core->active&&wetLevel?wet:NULL;if(send)memset(send,0,(size_t)frames*sizeof(*send));
+-    if(!S_Cod1NativeOriginalService(dry,send,row.sfx,row.original,row.original_serial,frames,originalCursors+i,math.rate,l.rate,row.fresh.loop,dryLeft,dryRight,wetLevel))goto failed;
+-    if(send){if(!SWS_Current(softwareToken))goto failed;C1SW_Send(core,send,frames,l.clock.now);}
+-   }
+-   if(!SNV_OutputCurrent(&l,&row))goto failed;memset(&snvPending,0,sizeof(snvPending));continue;
++  if(row.original){
++   if(!SNV_SoftwarePaint(&l,&row,dry,wet,frames,originalCursors+i,softwareWet+i,softwareToken,math.rate))goto failed;
++   memset(&snvPending,0,sizeof(snvPending));continue;
+   }
+   v=&snaRows[row.fresh.scope.request.index]->plan.variants[row.fresh.variant];master=(int)(127*row.fresh.gain+.5f);
+   if(!C1SC_Spatial(row.fresh.native_channel))left=right=master;
+@@ -233,8 +270,7 @@ int S_Cod1NativeVoiceBaseOutput(int*pairs,int frames){SNVOutputLease l;
+  }
+  /* One Q11->Q8 conversion after native dry source accumulation. Existing
+   * legacy/spatial/device-cache paths remain in their accepted Q8 domain. */
+- for(i=0;i<frames;i++){int64_t left=(int64_t)candidate[i].left+(dry[2*i]>>3),right=(int64_t)candidate[i].right+(dry[2*i+1]>>3);
+-  if(left<INT_MIN||left>INT_MAX||right<INT_MIN||right>INT_MAX)goto failed;candidate[i].left=(int)left;candidate[i].right=(int)right;}
++ if(!SNV_AddSoftware(candidate,dry,frames))goto failed;
+  if(!SNV_OutputPure(&l))goto failed;
+  for(i=0;i<77;i++)if(snvRows[i].active){snvPending=snvRows[i];if(!SNV_OutputCurrent(&l,snvRows+i))goto failed;memset(&snvPending,0,sizeof(snvPending));}
+  /* Publish samples and source cursors together only after the final seal. */
+@@ -253,18 +289,19 @@ int S_Cod1NativeVoiceToBase(void){SNVOutputLease l;double cursors[77];unsigned c
+  void*lock;uint64_t instance;int i,status,ok=0;
+  if(!crit||snvBusy||snvRevision>=UINT64_MAX-1)return 0;lock=crit;Sys_EnterCriticalSection(lock);
+  if(snvBusy||crit!=lock)goto unlocked;
+- if(!ALab_Active()){ok=1;for(i=0;i<77;i++)if(snvRows[i].active&&snvRows[i].backend!=SNV_BASE){S_Cod1NativeVoiceClear();ok=0;break;}goto unlocked;}
++ if(!ALab_Active()){ok=1;for(i=0;i<77;i++)if(snvRows[i].active&&snvRows[i].backend!=SNV_BASE&&snvRows[i].backend!=SNV_SOFTWARE){S_Cod1NativeVoiceClear();ok=0;break;}goto unlocked;}
+  if(!SNM_OutputPrepare())goto unlocked;snvBusy=1;memset(&l,0,sizeof(l));l.lock=lock;l.revision=snvRevision;l.class_revision=snmRevision;l.wet_revision=snwRevision;l.rate=dma.speed;l.al_active=1;
+  if(!s_mute||!s_volume||!S_Cod1NativeClockRead(&l.clock)||!(instance=ALab_NativeInstance(l.rate)))goto failed;
+  l.mute=s_mute->integer;l.volume=s_volume->value;l.fade=snd.volCurrent;l.effects=Cvar_VariableIntegerValue("s_alEffects");memcpy(l.listener,listener_origin,sizeof(l.listener));memcpy(l.axis,listener_axis,sizeof(l.axis));
+  for(i=0;i<77;i++)if(snvRows[i].active){SNVRow row=snvRows[i];snvPending=row;
++  if(row.backend==SNV_SOFTWARE){if(!SNV_OutputCurrent(&l,&row)||ALab_NativeInstance(l.rate)!=instance)goto failed;memset(&snvPending,0,sizeof(snvPending));continue;}
+   if(row.backend!=SNV_AL||!SNV_OutputCurrent(&l,&row)||ALab_NativeInstance(l.rate)!=instance)goto failed;
+   status=ALab_NativeFreezeCursor(i,row.serial,row.fresh.resource,cursors+i);
+   if((status!=ALAB_NATIVE_PAUSED&&status!=ALAB_NATIVE_COMPLETE)||!SNV_OutputCurrent(&l,&row)||ALab_NativeInstance(l.rate)!=instance||cursors[i]<0||cursors[i]>row.length||(row.fresh.loop&&cursors[i]>=row.length))goto failed;
+   transfer[i]=1;memset(&snvPending,0,sizeof(snvPending));
+  }
+  if(!SNV_OutputPure(&l)||ALab_NativeInstance(l.rate)!=instance)goto failed;
+- for(i=0;i<77;i++)if(transfer[i]){snvPending=snvRows[i];if(!SNV_OutputCurrent(&l,snvRows+i)||ALab_NativeInstance(l.rate)!=instance)goto failed;memset(&snvPending,0,sizeof(snvPending));}
++ for(i=0;i<77;i++)if(transfer[i]||(snvRows[i].active&&snvRows[i].backend==SNV_SOFTWARE)){snvPending=snvRows[i];if(!SNV_OutputCurrent(&l,snvRows+i)||ALab_NativeInstance(l.rate)!=instance)goto failed;memset(&snvPending,0,sizeof(snvPending));}
+  /* Transfer logical ownership BEFORE physical release. The actual row pin
+   * and pending copy protect loaded PCM across every imported cleanup call. */
+  for(i=0;i<77;i++)if(transfer[i]){snvRows[i].backend=SNV_BASE;snvRows[i].cursor=cursors[i];}
+@@ -275,7 +312,7 @@ int S_Cod1NativeVoiceToBase(void){SNVOutputLease l;double cursors[77];unsigned c
+  }
+  if(!SNV_OutputPure(&l)||!ALab_NativeEnterBase(instance))goto failed;l.al_active=0;
+  if(!SNV_OutputPure(&l)||ALab_NativeInstance(l.rate)!=instance)goto failed;
+- for(i=0;i<77;i++)if(transfer[i]){snvPending=snvRows[i];if(!SNV_OutputCurrent(&l,snvRows+i)||ALab_NativeInstance(l.rate)!=instance)goto failed;memset(&snvPending,0,sizeof(snvPending));}
++ for(i=0;i<77;i++)if(transfer[i]||(snvRows[i].active&&snvRows[i].backend==SNV_SOFTWARE)){snvPending=snvRows[i];if(!SNV_OutputCurrent(&l,snvRows+i)||ALab_NativeInstance(l.rate)!=instance)goto failed;memset(&snvPending,0,sizeof(snvPending));}
+  ok=1;goto done;
+ failed:S_Cod1NativeVoiceClear();
+ done:memset(&snvPending,0,sizeof(snvPending));snvBusy=0;

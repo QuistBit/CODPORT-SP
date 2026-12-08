@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "iteration": 191,
+  "experiment": "E0193",
+  "qualification": "BOUNDED FINITE AL2D SOFTWARE INTAKE AND ONE SEALED MIXED PCM OWNER",
+  "producer": "Real native CNO/choice/Fresh/pool/owned canonical source capture chooses SNV_SOFTWARE only for finite admitted nonspatial voices while AL is active. No native AL source is allocated/committed for these rows.",
+  "status": "Software completion comes from original-domain consumed source count, not AL source status or rank stamp. Native3D/AL2D loops keep physical status;32x3D0..31,32x2D45..76 and streams32..44 unchanged.",
+  "replacement": "An exact old physical loop victim is logically retired before AL release. Resident ENGINE VM-abort cleanup is armed without a heap PCM buffer. New row publishes only after live source/current/clock/physical incarnation seal. Reentry refuses new playback while CNO may still report its already consumed selection prefix; VM abort invalidates its parent continuation.",
+  "output": "One actual AL output function owns the whole staged block: physical rendering into candidate first, software Q11 source/shared DSP addition afterwards, final per-source/current/map/clock/class/AL instance seals, then DSP bank/PCM/canonical cursors publish together. Tail keeps this route alive with no rows. Actual S_AL_RenderBlock caller is exercised.",
+  "helper": "Shared original-source consumer used by BASE and mixed AL; staged core is acquired only after external source-current callback, so old-stage abort/replacement cannot leave a freed borrowed core pointer.",
+  "handoff": "Software rows skip physical freeze/convert and retain original source phase across healthy AL->BASE. All software rows are rechecked before/after parking alongside physical transfer records; old physical/cache cursor domain remains unchanged.",
+  "proof": {
+    "mixed_groups_per_mode": 14,
+    "plain": true,
+    "host_asan": true,
+    "reused_source_math_cases": 96,
+    "reused_source_math_Q11_checks": 734208,
+    "reused_source_math_phase_checks": 3072,
+    "source_math_digest": "83f4d740da76be79",
+    "physical_dither_tolerance_Q8": 512
+  },
+  "limits": [
+    "One-file OFF/HOLD review patch only; active E0185 source and user archives unchanged",
+    "Finite admitted nonspatial native voices only use software backend under AL; native3D/AL2D loops and streams remain previous consumers. Infinite ready service/carry not accepted",
+    "Actual physical AL render is clipped16-bit PCM*256, software source/DSP sums in Q11 then once>>3 adds to Q8 before existing final transfer. This qualifies integration/order/ownership, not original combined 3D hardware mixer numerical equivalence",
+    "New actual output/source/retirement/VM-abort/import callbacks execute in linked production components. Outer GAME allocation grant/VM scheduling/VFS/clock/DMA inputs are authored; full game/nonlocal CommonError/device/save not accepted",
+    "Physical OpenAL output dither remains enabled: paused/silent physical output allowed1LSB(256Q8), independent physical+BASE versus mixed comparison tolerance512Q8. Tail is required above512 to exclude dither; native source arithmetic proof reused unchanged from E0192",
+    "Healthy switch preserves genuine software original cursor/phase and leaves physical/cache handoff separate; no lost backend cursor conversion or fabricated EOF",
+    "Host ASan instruments linked C/C++, not prebuilt OpenAL/original DLL/whole game",
+    "Original driver hardware quantum selection/variable paint partition and full sound/bootstrap/profile/campaign remain pending",
+    "No original commercial assets/tables/credentials published",
+    "No speed, full tick or Training acceptance"
+  ]
+}

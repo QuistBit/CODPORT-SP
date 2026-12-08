@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "iteration": 191,
+  "experiment": "E0193",
+  "parent": "84020d00306a82733d534df8b9efbebe69544fad",
+  "base_candidate_tree": "2b2d5c2a4a018aafd14cafd0b7d162baa31e81b9",
+  "candidate_tree": "b9d97333e883ac42f66b8da8e45761f338d8b56b",
+  "candidate_src_tree": "08e90da861d2e9f2a3c02b4eaf63f01f91dc4f9b",
+  "candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
+  "active_source": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
+  "active_server_core": {
+    "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+    "sha256": "0ec8d258f4d0d9bef7a4e8f9579e73eb50c53ec6aa50b1dfaa438d315119bb32",
+    "git_blob": "c544167f937c6074a4373f76dc55bbf10e90566c"
+  },
+  "incremental_files": [
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "raw_sha256": "c46f15d90a832716f8b69d25134e932a268c73e05b7446123b18631cfd074cf9",
+      "normalized_sha256": "e377e1104c8a771cd353cb582c5a2900be0a1376318db7825ef8134f56ec6ee2",
+      "git_blob": "8d168a27b296b7f0b565a575c2a2ec85cf9179d1"
+    }
+  ],
+  "composition_files": [
+    {
+      "path": "src/client/cl_cgame.c",
+      "sha256": "54f3323193822b53ec5035765f09678a25a4592ec9bbf88680d7d714133aaa72"
+    },
+    {
+      "path": "src/client/snd_cod1_loaded_owner.inc",
+      "sha256": "d83596b26fbcc95a919c8fb6cfb6843599ceb9a2d280613863daaca1d9d8e722"
+    },
+    {
+      "path": "src/client/snd_cod1_native_clock.inc",
+      "sha256": "f96d5e16c6cf872562d0f069fceb24504f8d585688fcc5ec0d28c3e78c902149"
+    },
+    {
+      "path": "src/client/snd_cod1_native_levels.h",
+      "sha256": "c143f067e70404eac2238056fc86c6b62a8a60224dfca50fd32dbb43b5e4eedc"
+    },
+    {
+      "path": "src/client/snd_cod1_native_source.h",
+      "sha256": "5bdd95bf566eb5d0013b44b185454a2ddfb878ac50c247f3d9ee57c63988215d"
+    },
+    {
+      "path": "src/client/snd_cod1_native_voice.h",
+      "sha256": "ad1acd836cc75546aaa81f58ef0e9d64f5178174b67a489a6cbfe21b9e619bf0"
+    },
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "sha256": "c46f15d90a832716f8b69d25134e932a268c73e05b7446123b18631cfd074cf9"
+    },
+    {
+      "path": "src/client/snd_cod1_native_wet.inc",
+      "sha256": "3795ac8b6f500a223b5dde5661139d391292f605d517f3e656d5fbc52c796847"
+    },
+    {
+      "path": "src/client/snd_cod1_original_pcm.inc",
+      "sha256": "c248448e845ed26da0a53d3e51bb8602fb00ff16ecc45f63b0c5196a6e6ad0aa"
+    },
+    {
+      "path": "src/client/snd_cod1_software.h",
+      "sha256": "3b8ee7a8da6b5743c16eac9e87f053f9c2e7d4e840873e592bf75597d5f8b8ac"
+    },
+    {
+      "path": "src/client/snd_cod1_software_bus.inc",
+      "sha256": "aa881489a9a9e2d56e989f0e858f584f7d3b8949d1bdac71b107fab5ce1306bc"
+    },
+    {
+      "path": "src/client/snd_cod1_software_core.h",
+      "sha256": "e5473a2475e54de244185fefebef9f4c453f6a91c015fea738a18a4bcbc3ceb3"
+    },
+    {
+      "path": "src/client/snd_cod1_source_pcm.h",
+      "sha256": "6be2b5605b6a9b9fae0098cfd40f386ecb8a00529477c25c90f07e23ca44f191"
+    },
+    {
+      "path": "src/client/snd_dma.c",
+      "sha256": "7a3949a51dc047feb6a1a5e0585b605ea4f44527e7c3d90fc0ab6ceb64c67a94"
+    },
+    {
+      "path": "src/client/snd_local.h",
+      "sha256": "db2e4f1c372b862136d9ebfba65ada525de7ee8fa1a44ed2bc28bb66085b8a6e"
+    },
+    {
+      "path": "src/client/snd_mem.c",
+      "sha256": "97f7d5ca6cc7454f1c8495dfd36e5bc44e823cc9343689894c92232ec736440d"
+    },
+    {
+      "path": "src/client/snd_mix.c",
+      "sha256": "7ffc70b9d5a7244d11c5b8fc3914ddae56c1ba37553603a092deaf34afda76ac"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "0ec8d258f4d0d9bef7a4e8f9579e73eb50c53ec6aa50b1dfaa438d315119bb32"
+    },
+    {
+      "path": "src/qcommon/common.c",
+      "sha256": "f3e1e2ae3150826e5c61d925cd80ccd1f2d09e420f5969c42ed10b7f70418ee3"
+    }
+  ],
+  "patch": {
+    "path": "proposed-native-finite-al2d.patch",
+    "sha256": "73c22bfb5475973744e89076cd3d8d4efb133243af76890cc6b30a198b50aa81",
+    "replay": "PASS exact E190->E191 tree"
+  },
+  "retained_composition": "evidence/iteration-0190/proposal-inputs.json"
+}
