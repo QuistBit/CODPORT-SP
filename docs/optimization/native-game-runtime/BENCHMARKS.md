@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0210/0208 — configuration owner correctness, no speed A/B.**35groups/config plain+ASan, native branch preservation4. ENGINE2freshTUs/60active objects and3DLL hashes reused; actual source/dependency/object/binary pins and process CPU/wall/memory in [validation](evidence/iteration-0208/validation-summary.json). FS/key/Cvar recording leaves do not establish profile startup cost or full archive performance.
+
 **E0209/0207 — caller correctness only, no performance claim.**12new save-admission/restart/copy/trap groups/config plain+ASan. E0208 production build, native11028 and queue17/owner22 reused unchanged. [Compile/run CPU/wall/memory and source/module hashes](evidence/iteration-0207/validation-summary.json). Existing100ms restart warm-up is observed source behavior, not normal50ms simulation or throughput acceptance; no full save/game benchmark.
 
 **E0208/0206 — real transport correctness, no speed A/B.**17actual queue/codec/lifecycle +22owner groups/config ASan, E0207 control12 versus corrected PASS. Changed1ENGINE TU/link;61objects+3DLLs reused. Valid2560distinct-row table15361gamestate bytes→40960physical arena bytes, pool struct589872bytes; fixed namespace remains about581KiB. [CPU/wall/process memory, object/source/module hashes](evidence/iteration-0206/validation-summary.json). No startup/tick/full-game performance inference.

@@ -1,0 +1,1107 @@
+{
+  "schema": 1,
+  "iteration": 208,
+  "experiment": "E0210",
+  "parent": "28cd2d3c84259af5d94c794d27704697264ed3ef",
+  "status": "PAIRED_USER_CONFIG_OWNER_REVIEW_COMPONENT_PASS_SAFE_POLICY_PENDING",
+  "source_unchanged": "79991b77caad96c7e8fee48d73e122eca62f3bef",
+  "tools_unchanged": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "game_folder_unchanged": "ab9ae8afa23e0828d6963406ff074b359022ed15",
+  "active_production_changed": false,
+  "proposal_changed": true,
+  "proposal": {
+    "parent": "28cd2d3c84259af5d94c794d27704697264ed3ef",
+    "candidate_tree": "6cc4d4f4f292ea8c201aafb407d2b908d5365e17",
+    "candidate_src_tree": "3ac7b2e3219e3fde794970adda5807b08f267427",
+    "candidate_tools_tree": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+    "production_files": [
+      {
+        "path": "src/qcommon/cod1_user_config_owner.h",
+        "sha256": "d849b7372346f9d70718cae54bcc3d2cfd9ed00dda366c3637de7062de4f143e",
+        "git_blob": "2950f662478524691a4af627322185cc833e5b9c"
+      },
+      {
+        "path": "src/qcommon/common.c",
+        "sha256": "7ebcdc817312da305acf81c3727200da481fd26b638dc96a4b05eb6d1e5eecb8",
+        "git_blob": "ff040d51092b556160b8cbadd2d45f7024d2002a"
+      },
+      {
+        "path": "src/qcommon/files.c",
+        "sha256": "a6523b5021b030d4563971d9641a17e0c7c8cb87b744bfaf03642160bf7447d2",
+        "git_blob": "27105aab88791a07b3e06d188f185a9c22f15f04"
+      }
+    ],
+    "patches": {
+      "shared": {
+        "path": "proposed-shared-config-owner.patch",
+        "sha256": "1df72fcaadd678183ed7aaf2d527c37425ddcc69daa67a2953391b1eb2ac8187",
+        "replay": "PASS exact selected Git blobs"
+      },
+      "paired": {
+        "path": "proposed-paired-config-owner.patch",
+        "sha256": "e210bcd81fc19372e1f1b1e3d59ad15effdb2d6808839e97eb6d9372dc7c73f0",
+        "replay": "PASS exact selected Git blobs"
+      },
+      "complete": {
+        "path": "proposed-complete-config-owner.patch",
+        "sha256": "31dcacf3fd0063bcffe90d81af378ba76abf902e348c97e0b7fda381abac15b7",
+        "replay": "PASS exact selected Git blobs"
+      }
+    },
+    "review_only": true,
+    "not_applied": true,
+    "native_server_owner_not_applied": true,
+    "OFF_sound_not_applied": true
+  },
+  "results": {
+    "plain": {
+      "status": "passed",
+      "asan": false,
+      "runner_sha256": "87b896221663537bf756c1c8415e3534db0185616f26ea8aafed543e34d0034e",
+      "fixture_sha256": "4215cc4c2e58c3a5312e139599d252ee0eb8ebcba0437258471d2f94e6ea8040",
+      "generated_source_sha256": "e90b00d26010afcbae6f9365e3ac3c744af49f54ef7440163ff66f6f5249532b",
+      "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+      "production_inputs": [
+        {
+          "path": "src/qcommon/common.c",
+          "sha256": "7ebcdc817312da305acf81c3727200da481fd26b638dc96a4b05eb6d1e5eecb8"
+        },
+        {
+          "path": "src/qcommon/files.c",
+          "sha256": "a6523b5021b030d4563971d9641a17e0c7c8cb87b744bfaf03642160bf7447d2"
+        },
+        {
+          "path": "src/qcommon/cod1_user_config_owner.h",
+          "sha256": "d849b7372346f9d70718cae54bcc3d2cfd9ed00dda366c3637de7062de4f143e"
+        },
+        {
+          "path": "src/game/q_shared.c",
+          "sha256": "77629f8e3480509d066197af68b0fe53f7b7ee8a1c278abf8e1f610bb3a2cf2a"
+        },
+        {
+          "path": "src/game/q_shared.h",
+          "sha256": "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+        }
+      ],
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/we4013",
+            "/wd4505",
+            "/O2",
+            "/MT",
+            "/Gy",
+            "/Oy-",
+            "/fp:strict",
+            "/std:c11",
+            "/DWIN32",
+            "/DDEDICATED",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\proposal\\src\\qcommon",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\config-v2-plain\\test.c",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\proposal\\src\\game\\q_shared.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\config-v2-plain\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\config-v2-plain\\",
+            "/link",
+            "/OPT:REF"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\config-v2-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 1.9007194000296295,
+          "user_cpu_seconds": 1.671875,
+          "kernel_cpu_seconds": 0.25,
+          "cpu_seconds": 1.921875,
+          "peak_working_set_bytes": 32972800,
+          "peak_pagefile_bytes": 24821760,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\config-v2-plain\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\config-v2-plain\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\config-v2-plain\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\config-v2-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.1221588000189513,
+          "user_cpu_seconds": 0.03125,
+          "kernel_cpu_seconds": 0.03125,
+          "cpu_seconds": 0.0625,
+          "peak_working_set_bytes": 27586560,
+          "peak_pagefile_bytes": 22577152,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\config-v2-plain\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\config-v2-plain\\run.stderr.log"
+        }
+      ],
+      "scope": "Actual native42ff07..42ff47 startup window/4303b0writer/430440automatic guard with authored safe-result/Cbuf/FS/key/Cvar leaves; native instructions not ASan instrumented. Actual port startup/FS-restart selections and writers, dedicated component excludes unchanged CD-key side effects. No whole startup/safe/recommended policy, VFS/config serialization or gameplay acceptance.",
+      "result": "PASS CONFIG_OWNER groups=35 native_startup_unconditional_user=1 native_safe_appended_last=1 native_archive_name=config.cfg paired_port_read_write_legacy_fallback=1 full_safe_policy=UNQUALIFIED\n"
+    },
+    "asan": {
+      "status": "passed",
+      "asan": true,
+      "runner_sha256": "87b896221663537bf756c1c8415e3534db0185616f26ea8aafed543e34d0034e",
+      "fixture_sha256": "4215cc4c2e58c3a5312e139599d252ee0eb8ebcba0437258471d2f94e6ea8040",
+      "generated_source_sha256": "e90b00d26010afcbae6f9365e3ac3c744af49f54ef7440163ff66f6f5249532b",
+      "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+      "production_inputs": [
+        {
+          "path": "src/qcommon/common.c",
+          "sha256": "7ebcdc817312da305acf81c3727200da481fd26b638dc96a4b05eb6d1e5eecb8"
+        },
+        {
+          "path": "src/qcommon/files.c",
+          "sha256": "a6523b5021b030d4563971d9641a17e0c7c8cb87b744bfaf03642160bf7447d2"
+        },
+        {
+          "path": "src/qcommon/cod1_user_config_owner.h",
+          "sha256": "d849b7372346f9d70718cae54bcc3d2cfd9ed00dda366c3637de7062de4f143e"
+        },
+        {
+          "path": "src/game/q_shared.c",
+          "sha256": "77629f8e3480509d066197af68b0fe53f7b7ee8a1c278abf8e1f610bb3a2cf2a"
+        },
+        {
+          "path": "src/game/q_shared.h",
+          "sha256": "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+        }
+      ],
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/we4013",
+            "/wd4505",
+            "/O2",
+            "/MT",
+            "/Gy",
+            "/Oy-",
+            "/fp:strict",
+            "/std:c11",
+            "/DWIN32",
+            "/DDEDICATED",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\proposal\\src\\qcommon",
+            "/fsanitize=address",
+            "/Zi",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\config-v2-asan\\test.c",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\proposal\\src\\game\\q_shared.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\config-v2-asan\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\config-v2-asan\\",
+            "/link",
+            "/OPT:REF"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\config-v2-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 2.7380554999690503,
+          "user_cpu_seconds": 1.671875,
+          "kernel_cpu_seconds": 0.265625,
+          "cpu_seconds": 1.9375,
+          "peak_working_set_bytes": 35061760,
+          "peak_pagefile_bytes": 29384704,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\config-v2-asan\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\config-v2-asan\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\config-v2-asan\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\config-v2-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.19278440019115806,
+          "user_cpu_seconds": 0.078125,
+          "kernel_cpu_seconds": 0.046875,
+          "cpu_seconds": 0.125,
+          "peak_working_set_bytes": 46628864,
+          "peak_pagefile_bytes": 320909312,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\config-v2-asan\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\config-v2-asan\\run.stderr.log"
+        }
+      ],
+      "scope": "Actual native42ff07..42ff47 startup window/4303b0writer/430440automatic guard with authored safe-result/Cbuf/FS/key/Cvar leaves; native instructions not ASan instrumented. Actual port startup/FS-restart selections and writers, dedicated component excludes unchanged CD-key side effects. No whole startup/safe/recommended policy, VFS/config serialization or gameplay acceptance.",
+      "result": "PASS CONFIG_OWNER groups=35 native_startup_unconditional_user=1 native_safe_appended_last=1 native_archive_name=config.cfg paired_port_read_write_legacy_fallback=1 full_safe_policy=UNQUALIFIED\n"
+    }
+  },
+  "contract": "CONFIG_OWNER_CONTRACT.json",
+  "contract_sha256": "587f919a87fd561416b5a8d7dae566aa1d69de717880be1520ecb18dac30a500",
+  "control_flow": "CONTROL_FLOW_AUDIT.json",
+  "control_flow_sha256": "9b46cedc72b4416366812e7aa90cb8b95d21c20db63eac37c77ecfb1cef8e48d",
+  "build": {
+    "status": "passed",
+    "steps": [
+      {
+        "command": [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+          "/nologo",
+          "/c",
+          "/O2",
+          "/Ob1",
+          "/Oy-",
+          "/MT",
+          "/GS",
+          "/Gy",
+          "/W3",
+          "/fp:precise",
+          "/TC",
+          "/std:c11",
+          "/DNDEBUG",
+          "/D_WINDOWS",
+          "/D__USEA3D",
+          "/D__A3D_GEOM",
+          "/DWIN32",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "/DCOD1_WATER_RUNTIME_R50=1",
+          "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+          "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+          "/DCOD1_DIRECT_FOG_WIP=1",
+          "/DCOD1_STAGE_BACKEND_INFRA=1",
+          "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+          "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+          "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+          "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+          "/D_MBCS",
+          "/we4013",
+          "/sourceDependencies",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\fresh-dependencies",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\inputs\\src\\qcommon\\common.c"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 120,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.7449841001071036,
+        "user_cpu_seconds": 1.78125,
+        "kernel_cpu_seconds": 0.265625,
+        "cpu_seconds": 2.046875,
+        "peak_working_set_bytes": 30543872,
+        "peak_pagefile_bytes": 24883200,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\fresh-common.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\fresh-common.stderr.log"
+      },
+      {
+        "command": [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+          "/nologo",
+          "/c",
+          "/O2",
+          "/Ob1",
+          "/Oy-",
+          "/MT",
+          "/GS",
+          "/Gy",
+          "/W3",
+          "/fp:precise",
+          "/TC",
+          "/std:c11",
+          "/DNDEBUG",
+          "/D_WINDOWS",
+          "/D__USEA3D",
+          "/D__A3D_GEOM",
+          "/DWIN32",
+          "/D_CRT_SECURE_NO_WARNINGS",
+          "/DCOD1_WATER_RUNTIME_R50=1",
+          "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+          "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+          "/DCOD1_DIRECT_FOG_WIP=1",
+          "/DCOD1_STAGE_BACKEND_INFRA=1",
+          "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+          "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+          "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+          "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+          "/D_MBCS",
+          "/we4013",
+          "/sourceDependencies",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\fresh-dependencies",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\inputs\\src\\qcommon\\files.c"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 120,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.6485678998287767,
+        "user_cpu_seconds": 0.765625,
+        "kernel_cpu_seconds": 0.1875,
+        "cpu_seconds": 0.953125,
+        "peak_working_set_bytes": 31014912,
+        "peak_pagefile_bytes": 28774400,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\fresh-files.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\fresh-files.stderr.log"
+      },
+      {
+        "command": [
+          "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\link.exe",
+          "/nologo",
+          "/MACHINE:X86",
+          "/SUBSYSTEM:WINDOWS",
+          "/STACK:8388608",
+          "/DYNAMICBASE:NO",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\Chunk.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cl_cgame.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cl_cin.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cl_console.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cl_input.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cl_keys.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cl_main.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cl_net_chan.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cl_parse.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cl_scrn.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cl_ui.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cmd.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cm_load.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cm_patch.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cm_polylib.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cm_test.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cm_trace.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cm_v59.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cod1_bsp.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cod1_collision.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\common.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cvar.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\EalMan.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\files.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\huffman.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\md4.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\msg.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\net_chan.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\q_math.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\q_shared.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\snd_adpcm.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\snd_al_lab.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\snd_dma.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\snd_mem.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\snd_mix.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\snd_wavelet.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\sv_bot.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\sv_ccmds.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\sv_client.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\sv_game.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\sv_init.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\sv_main.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\sv_net_chan.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\sv_snapshot.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\sv_world.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\unzip.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\v59_curve_build.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\v59_load.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\v59_math.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\v59_narrow.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\v59_polylib.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\v59_query.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\vm.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\vm_interpreted.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\vm_x86.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\win_input.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\win_main.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\win_net.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\win_shared.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\win_snd.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\win_syscon.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\win_wndproc.obj",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\renderer\\renderer.lib",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\botlib\\botlib.lib",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\splines\\splines.lib",
+          "winmm.lib",
+          "wsock32.lib",
+          "kernel32.lib",
+          "user32.lib",
+          "gdi32.lib",
+          "winspool.lib",
+          "comdlg32.lib",
+          "advapi32.lib",
+          "shell32.lib",
+          "ole32.lib",
+          "oleaut32.lib",
+          "uuid.lib",
+          "odbc32.lib",
+          "odbccp32.lib",
+          "/OUT:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\bin\\WolfSP.exe"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 120,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.695793200051412,
+        "user_cpu_seconds": 0.3125,
+        "kernel_cpu_seconds": 0.21875,
+        "cpu_seconds": 0.53125,
+        "peak_working_set_bytes": 48230400,
+        "peak_pagefile_bytes": 36696064,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\link-engine.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\link-engine.stderr.log"
+      }
+    ],
+    "fresh_ENGINE_TUs": 2,
+    "reused_ENGINE_TUs": 60,
+    "selected": [
+      {
+        "source": "src/qcommon/common.c",
+        "group": 1,
+        "profile": null
+      },
+      {
+        "source": "src/qcommon/files.c",
+        "group": 6,
+        "profile": "426A"
+      }
+    ],
+    "original_qualified_build": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86",
+    "affected_dependency_dir": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\fresh-dependencies",
+    "output": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\bin\\WolfSP.exe",
+    "unaffected_DLLs_reused": true,
+    "native_server_owner_not_applied": true,
+    "OFF_sound_not_applied": true
+  },
+  "actual_dependency_records": [
+    {
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\fresh-dependencies\\common.c.json",
+      "sha256": "25b8e58021e6083d338980feae10d380d13ab2a27c5ad0a400f66b2019e9d0da",
+      "source": "src/qcommon/common.c",
+      "source_sha256": "7ebcdc817312da305acf81c3727200da481fd26b638dc96a4b05eb6d1e5eecb8",
+      "new_header": "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\inputs\\src\\qcommon\\cod1_user_config_owner.h",
+      "header_sha256": "d849b7372346f9d70718cae54bcc3d2cfd9ed00dda366c3637de7062de4f143e"
+    },
+    {
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\fresh-dependencies\\files.c.json",
+      "sha256": "7ac80abf2aaeed9562b8717969d4fd7c8854eed695c2a6393e18dbab03788516",
+      "source": "src/qcommon/files.c",
+      "source_sha256": "a6523b5021b030d4563971d9641a17e0c7c8cb87b744bfaf03642160bf7447d2",
+      "new_header": "c:\\users\\administrator\\documents\\codex\\codport-sp-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\inputs\\src\\qcommon\\cod1_user_config_owner.h",
+      "header_sha256": "d849b7372346f9d70718cae54bcc3d2cfd9ed00dda366c3637de7062de4f143e"
+    }
+  ],
+  "reused_ENGINE_objects": [
+    {
+      "source": "chunk.cpp",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\chunk.cpp.json",
+      "record_sha256": "9075d036ac0dde18dd70d9e9b841172671af97d7fb9a994e4c48f362fc13c167",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\chunk.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\chunk.obj",
+      "sha256": "ca3ef7f509b7ed566aa4f0597f2eba3983fddc2271b76e148594ab29294a8d78"
+    },
+    {
+      "source": "cl_cgame.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\cl_cgame.c.json",
+      "record_sha256": "efe01517a675a54a69d61c2965b5ea3855dfcf749e18be3002cd0b2d0e56ab91",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\cl_cgame.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cl_cgame.obj",
+      "sha256": "fd96013fef5169990b9112d5b245a9cba8f4e09341dfbde839dcb3a4ce99e767"
+    },
+    {
+      "source": "cl_cin.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\cl_cin.c.json",
+      "record_sha256": "5547e8bddc2c30cd34a796e5ad453eb1cda9fdc864c3ab872e6df799af6e71e2",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\cl_cin.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cl_cin.obj",
+      "sha256": "cf5c107806d3ad734baeb3e49297fac503732c019b5a1bcc7fc47c4232957780"
+    },
+    {
+      "source": "cl_console.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\cl_console.c.json",
+      "record_sha256": "5632d6ec98f68cd60d98bdd1930a70e4bd7c2a0af559085ba2e6d1539de67a65",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\cl_console.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cl_console.obj",
+      "sha256": "39fb57f7712d82d7dc46a4971f82604b094faf28eece6dedc4cd72d72d86c121"
+    },
+    {
+      "source": "cl_input.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\cl_input.c.json",
+      "record_sha256": "6da55eb7665564aacdba49c18c7b2f92dddc7cbb08b12f75911c9beb5d840238",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\cl_input.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cl_input.obj",
+      "sha256": "8449a07108c093ef5b5cb370639ce6b048321c16cd7fa41de8c0a9c1a4caff76"
+    },
+    {
+      "source": "cl_keys.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\cl_keys.c.json",
+      "record_sha256": "a54baa54cdba33c322742bcb87ebaee059b23ba79c4c43fc25858cdf7780b154",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\cl_keys.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cl_keys.obj",
+      "sha256": "1bcb24cc0f2173b2dcf2d9873e76a16da52afd371849a43e36f4ee3bdfbb3c8b"
+    },
+    {
+      "source": "cl_main.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\cl_main.c.json",
+      "record_sha256": "9caae904c8851a62ff55aea23032d574f0a45003cda5c18db004307c75d3581d",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\cl_main.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cl_main.obj",
+      "sha256": "1ad1494cb4747a8fb06f8e33b4ecd8d132f99963b0f0becd98bade70fbf47ffe"
+    },
+    {
+      "source": "cl_net_chan.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\cl_net_chan.c.json",
+      "record_sha256": "a45a1028970a0b065ffd09bd3580624d912810d9174846d4448d4ab2cc880657",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\cl_net_chan.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cl_net_chan.obj",
+      "sha256": "80b9efc57ea337d1c4d5fe58304cdf218e4c6fcff939be95f7d8137f7e1daf03"
+    },
+    {
+      "source": "cl_parse.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\cl_parse.c.json",
+      "record_sha256": "e4d82029bf558cd3cf03f1fcbc75130ca4d1f744b2c06c2c85734d6df2f5b708",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\cl_parse.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cl_parse.obj",
+      "sha256": "b5b70591ae812c4f844983fac0e9ac7db29be32a1462e8dfe40f345a7dff9177"
+    },
+    {
+      "source": "cl_scrn.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\cl_scrn.c.json",
+      "record_sha256": "a40f29a3c1bb760d9969d7da11bc0858b709ef37277b04d02af2977a132bc16f",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\cl_scrn.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cl_scrn.obj",
+      "sha256": "27d07f3ece8d8321e49cefc525959f93621eb07de6874043fde68f55c74d02cb"
+    },
+    {
+      "source": "cl_ui.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\cl_ui.c.json",
+      "record_sha256": "ca865840ff470be27b2577d5bbf5e99a3772b7b0fa2142f65863677f2c45ad58",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\cl_ui.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cl_ui.obj",
+      "sha256": "769afb96dfa0478d412f55f63a0916ca071684ba715870faf21ce579be4d6133"
+    },
+    {
+      "source": "cmd.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\cmd.c.json",
+      "record_sha256": "fd10e1de1be179759b660868037a8ec561b2dbcdab2e9674fb932d3fc68a690f",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\cmd.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cmd.obj",
+      "sha256": "676c33bfba79551a17de2c71aa74c3307beca9d2bc607c6b4d667f6f3e0d27ca"
+    },
+    {
+      "source": "cm_load.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\cm_load.c.json",
+      "record_sha256": "a67ed78be703350b2fc6da8052dc389d6040d43f9ed06bb9cbbca1626d3effa2",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\cm_load.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cm_load.obj",
+      "sha256": "e120405cb9fe088d0160b84c00305b42345b2b997e3f8255097d1171d192266b"
+    },
+    {
+      "source": "cm_patch.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\cm_patch.c.json",
+      "record_sha256": "4691a7c5fd328af1536550dbbf05bdcaeb558d0d7970561503e5cf4cf98c6ac2",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\cm_patch.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cm_patch.obj",
+      "sha256": "1bf60941e6b1792d82ce573242bec7b97d53fd70b3511b39d4f1774aeaef4d64"
+    },
+    {
+      "source": "cm_polylib.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\cm_polylib.c.json",
+      "record_sha256": "9f73828386f9069704cfb59d9a05aa168adf9011bb6038ab146d591b496db30e",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\cm_polylib.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cm_polylib.obj",
+      "sha256": "e7a053a77bdbbaad60980aff5d9915ac47f6f75c16c119550b457d6431db058b"
+    },
+    {
+      "source": "cm_test.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\cm_test.c.json",
+      "record_sha256": "fd99d92603f7e5df41e64e725860f6b11374031dcc505c3a87230682780ff657",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\cm_test.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cm_test.obj",
+      "sha256": "8cdd4892ee7ad434d3be8155758ca8226d1f230f5c4e6a971f9fca1f73bfb01b"
+    },
+    {
+      "source": "cm_trace.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\cm_trace.c.json",
+      "record_sha256": "5357392a956132026dde4cab64758b9540a7662c8bf05ea14286d4a469e13974",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\cm_trace.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cm_trace.obj",
+      "sha256": "bc24b5fa20892ead675500311b085ecb62d625013bccba2c48e183f59d4fe232"
+    },
+    {
+      "source": "cm_v59.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\cm_v59.c.json",
+      "record_sha256": "bc6686d6bac181eb9f1e2f5f3014727b254b1ea9eeccc65bbd96c99e1441cd3b",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\cm_v59.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cm_v59.obj",
+      "sha256": "06d6a081144528f36da4211014eda83ce7c62a002936a6a069f60054fcc1c98d"
+    },
+    {
+      "source": "cod1_bsp.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\cod1_bsp.c.json",
+      "record_sha256": "366abdf43c6d7676b2d36c1f0c698a2e7a7902929589e73fe4ed4d851d24499b",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\cod1_bsp.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cod1_bsp.obj",
+      "sha256": "de0d5dea67cd616b087002225c7e04863c8c35e47a9410fdeb705cf39cba04df"
+    },
+    {
+      "source": "cod1_collision.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\cod1_collision.c.json",
+      "record_sha256": "097392b6038fea79656ca19bc6e9b51100eaab40463a70d3124572f58a0e7490",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\cod1_collision.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cod1_collision.obj",
+      "sha256": "72e63b2c351ee0c8bac09523da443952b19f6b56a9fb5203fde6881a629b0382"
+    },
+    {
+      "source": "cvar.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\cvar.c.json",
+      "record_sha256": "fc676ebda055b1f7b480d2c15ac7db46e04b44f6a1be1103bf3882cda17a870a",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\cvar.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\cvar.obj",
+      "sha256": "4c8719b5b61693ced3c345e46c6ff8b2e19ba8e0ec4c78389601d15e4578f866"
+    },
+    {
+      "source": "ealman.cpp",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\ealman.cpp.json",
+      "record_sha256": "96464dd00b5c5ddc6a0912d312bbf469ee9bd67222de415c0f6859e4839f2e9e",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\ealman.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\ealman.obj",
+      "sha256": "2a752fde45a3bbc4a05c0c2ec7fd13709aa7c4bbbf79c61448bb8889f2d4f63e"
+    },
+    {
+      "source": "huffman.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\huffman.c.json",
+      "record_sha256": "944c7dbd2f32af6604c2b0bbf67dd6b7fa2f2ff312434661c43e4f339fc20b44",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\huffman.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\huffman.obj",
+      "sha256": "12fcc3c4f407295871c7e82003678d25a0f21657b1edfff79a6ab025cfe1d0c8"
+    },
+    {
+      "source": "md4.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\md4.c.json",
+      "record_sha256": "86d156bef03711c635560a2148c36c67127a55bb6e81e0846e2148e699344dd8",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\md4.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\md4.obj",
+      "sha256": "41fa37b93fbe1abc4e2b7c10dff8cfd378f5e2c09f8ef8ae40d991fbf829916e"
+    },
+    {
+      "source": "msg.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\msg.c.json",
+      "record_sha256": "d50ed7edf8c51557c07ead8b94d2aeddd71261b184f18375ca4bc2b619932b38",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\msg.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\msg.obj",
+      "sha256": "5a011b67e1a483bf92270228227680749a0210bf34fd0cdc65df5aeffef06fad"
+    },
+    {
+      "source": "net_chan.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\net_chan.c.json",
+      "record_sha256": "f87893b2eb670f80e203fb82b58d50db57160f71ce1d97631801a9d9ba6ba27a",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\net_chan.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\net_chan.obj",
+      "sha256": "a54220332b9090683f95847fa2e9a80425e503af1110498cde4ea20c37c4b56b"
+    },
+    {
+      "source": "q_math.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\q_math.c.json",
+      "record_sha256": "459ae08037b9194c3d6990a985fed5c6f34bc0c5fd33474c95ae79e813311da7",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\q_math.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\q_math.obj",
+      "sha256": "8d007fc43e3bc10759cf25b559959551e73f59d3d974077e1b72e82ba0104a3c"
+    },
+    {
+      "source": "q_shared.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\q_shared.c.json",
+      "record_sha256": "70bf8e92b73a2b1bbcc96ff18795c5516a03c9142f1a0a7f44f3c22e0b521dc0",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\q_shared.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\q_shared.obj",
+      "sha256": "ccf0039415671aeebcb74ce95b27f5f9ad5574df01552f41205f460fc16835fa"
+    },
+    {
+      "source": "snd_adpcm.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\snd_adpcm.c.json",
+      "record_sha256": "e6f9f1d7463b09a275e4e0c11944055ec2cffd85b408e43a3bbc39a35e5c6dea",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\snd_adpcm.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\snd_adpcm.obj",
+      "sha256": "8bd96d6f2cfd23cff06d2817e131a9391362fa956884688ea450f54adad0b2b1"
+    },
+    {
+      "source": "snd_al_lab.cpp",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\snd_al_lab.cpp.json",
+      "record_sha256": "213937840b244162c811172a539537d99cf4f762dde9e40bae34e8daaba03c6d",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\snd_al_lab.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\snd_al_lab.obj",
+      "sha256": "508a9e4d7dec5dfda44c0b27546102923095617c89e0a843f4e67c006cda82be"
+    },
+    {
+      "source": "snd_dma.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\snd_dma.c.json",
+      "record_sha256": "3095a6bc9cf19c7154386a68e294b4831633857367bc6e2b7f4b6f6bf144142d",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\snd_dma.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\snd_dma.obj",
+      "sha256": "02e6a3ec0c2851cb31c5e716f46a9befd39d4a639ca0e81286c78750487fd69d"
+    },
+    {
+      "source": "snd_mem.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\snd_mem.c.json",
+      "record_sha256": "6b29ea98c3a775b283e877d9328f4ff1df5951d09c090bd2c87d48dd106ff75d",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\snd_mem.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\snd_mem.obj",
+      "sha256": "3e6341138a556b9eae5d9aa0b9933ab0edd0d41f3de7fb49793c47dd5d8fce13"
+    },
+    {
+      "source": "snd_mix.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\snd_mix.c.json",
+      "record_sha256": "7348b6f09303dd6cded049f2bd7770507e32beae1c2ab89e865b90ec3391d6fe",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\snd_mix.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\snd_mix.obj",
+      "sha256": "538b7ca8ec52f9a968fc2cfbab45f7df9a902123b221141c2c5b6822b4efec58"
+    },
+    {
+      "source": "snd_wavelet.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\snd_wavelet.c.json",
+      "record_sha256": "56dbc3907f317089b900db58f8507eee1acd7e66dcd1c16450d60ef79adacf43",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\snd_wavelet.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\snd_wavelet.obj",
+      "sha256": "c31cb086642b64b6b2734449208ae391633c137343498b9b646c87e6074969f9"
+    },
+    {
+      "source": "sv_bot.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\sv_bot.c.json",
+      "record_sha256": "ab86a5af9beb465319de97ba769326eaf4685eaf83a049aac4e22b6c9b875141",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\sv_bot.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\sv_bot.obj",
+      "sha256": "b4a43d21d5700d3ef1a6f9060f78a332ef8bf88cca27451d5b14dd296a6abff0"
+    },
+    {
+      "source": "sv_ccmds.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\sv_ccmds.c.json",
+      "record_sha256": "762dadb9c35d6648ff387bdcc41e2a6552fe07548aaa196cf72bdd9f7aeabc4e",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\sv_ccmds.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\sv_ccmds.obj",
+      "sha256": "3b4916f39b515799904350fb671dfd8de64498eee06133780a571118e31b6b03"
+    },
+    {
+      "source": "sv_client.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\sv_client.c.json",
+      "record_sha256": "b89e75ebc3a6dd9d5a78094cfe648b981790c373133e981637da3879d3365d98",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\sv_client.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\sv_client.obj",
+      "sha256": "6758f14f91225cc756df0caa4deae2caa9a023a3c32f2e0158256c29bd308334"
+    },
+    {
+      "source": "sv_game.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\sv_game.c.json",
+      "record_sha256": "f008818bbf50a5da6b29892d0047a7929a4493ac12fd1bddee23fca677167b04",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\sv_game.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\sv_game.obj",
+      "sha256": "cd686ad6ba39644ac39b1c2137a82542affea5c1f5a51e9075e1bc2bc508c5d7"
+    },
+    {
+      "source": "sv_init.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\sv_init.c.json",
+      "record_sha256": "e65b03167e77b9bf34f6f2cb04ffb990247172074aa8865f0628aee9c0f25823",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\sv_init.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\sv_init.obj",
+      "sha256": "f988db5825abc6d47905dc3896fe1612a00006f3e3cb961c69250a3375d4cef3"
+    },
+    {
+      "source": "sv_main.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\sv_main.c.json",
+      "record_sha256": "125fb1d23396e92ec9f9922504f91fd6e2d4a1a0fab5b1e29d38c2db7538dd61",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\sv_main.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\sv_main.obj",
+      "sha256": "384cb84198f97eb75ff80c42568b5350a75cfb38b7923c1742166f154d2b4ad6"
+    },
+    {
+      "source": "sv_net_chan.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\sv_net_chan.c.json",
+      "record_sha256": "5c00f4d99fc97e6a873b99bbeece0e4e2d2fea5f862725eaf6ec31a01322aa45",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\sv_net_chan.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\sv_net_chan.obj",
+      "sha256": "ca90e2ea27b71a3fd693f09936f3d355d27cfad7dbeb911793693dcace77e7b9"
+    },
+    {
+      "source": "sv_snapshot.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\sv_snapshot.c.json",
+      "record_sha256": "522523e7a665590b49db7767b88489fe50f4ae4401e1d3d74ec96cc563c64d37",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\sv_snapshot.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\sv_snapshot.obj",
+      "sha256": "220cb017db1bcdf5bef0458b93c2bef70d73651d8b3da395f3b418afce467bf2"
+    },
+    {
+      "source": "sv_world.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\sv_world.c.json",
+      "record_sha256": "5507ef4abac2ca67d590d0efcdabb012c8e4b4bb820a5e1dc649520b398d0454",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\sv_world.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\sv_world.obj",
+      "sha256": "f627c770eca33aa42b0720290f6587c5b9251219ac50bebde5d8e10f375e4026"
+    },
+    {
+      "source": "unzip.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\unzip.c.json",
+      "record_sha256": "0dc28ccd324f3bbac6ea8b357f225b77e971573f850d530b11a87ff4bc299f00",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\unzip.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\unzip.obj",
+      "sha256": "162c302b4de743bfb17c1cd5504782365e229b6012d57df83a73283478316bf7"
+    },
+    {
+      "source": "v59_curve_build.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\v59_curve_build.c.json",
+      "record_sha256": "80420c98ea62c8d7bb256300bc794516f656bb52f8d96b682f8ec1292d7305a3",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\v59_curve_build.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\v59_curve_build.obj",
+      "sha256": "b75f11b84fb297e25dd9d3683978843f1e18548658e4828ebc99c4a43410f064"
+    },
+    {
+      "source": "v59_load.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\v59_load.c.json",
+      "record_sha256": "31ae181d414c5ce7006ec417c939cd9fa616cb9fbb022584e905942c45a67024",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\v59_load.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\v59_load.obj",
+      "sha256": "57206ae6162c1282d34828b94d624e4c1c1222f453e131b2a9cd5c6718bd6018"
+    },
+    {
+      "source": "v59_math.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\v59_math.c.json",
+      "record_sha256": "421cdc7936db934ca23e9d21d26b2cc687c686bc59190d606795097e5c5ec0bf",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\v59_math.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\v59_math.obj",
+      "sha256": "70d5c0cc5b592c00e03769309694b900821b1e0b4dbf8e01d6a42a2d69f37d7c"
+    },
+    {
+      "source": "v59_narrow.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\v59_narrow.c.json",
+      "record_sha256": "513bdc3f3400972b1f3856d5a52c011bd9125440a9faff54adfce75adcd3f172",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\v59_narrow.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\v59_narrow.obj",
+      "sha256": "3ff751397194c9ca6e082524ad19e98bc14168e32159007f5fba4963f99d90c4"
+    },
+    {
+      "source": "v59_polylib.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\v59_polylib.c.json",
+      "record_sha256": "1d8ad52e3dc3305010b2e8fb2cf0303b8141363d7aaf437fb9359e8023f5293e",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\v59_polylib.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\v59_polylib.obj",
+      "sha256": "4aa6eb2274f25c1748df95ddfc5f1338480529948bf0c2d0a8044a6dd66e71b0"
+    },
+    {
+      "source": "v59_query.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\v59_query.c.json",
+      "record_sha256": "a8babb3002e36f4863b95dbdcb69fe067df8a88b096e182a55ac0e65a75162bb",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\v59_query.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\v59_query.obj",
+      "sha256": "e7457b0f07f255ee275ebce7708e8579db4fb31485d1548153d878bdffe7849d"
+    },
+    {
+      "source": "vm.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\vm.c.json",
+      "record_sha256": "bc377c41628822ecffbabcf7f5941fa528c9163965b1f299d1bba29ca51553e8",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\vm.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\vm.obj",
+      "sha256": "fec004ecdc05b82f7e288f5922cbbc4400e90f2284ef85aa9cf4edab4efa1057"
+    },
+    {
+      "source": "vm_interpreted.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\vm_interpreted.c.json",
+      "record_sha256": "1c7ffa89f4cf258fcad14a48e0bfe1657feb63cbb6fc45e6097948d2a35b8640",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\vm_interpreted.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\vm_interpreted.obj",
+      "sha256": "5be3922043a004f38a40cc0b419bfc1bb4d0ac8488ec89d4f20ba4e7e6809c4e"
+    },
+    {
+      "source": "vm_x86.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\vm_x86.c.json",
+      "record_sha256": "05e276cde02af1b43bae7d4774e5fde5d48f04d4242a158b257568bda3eb5539",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\vm_x86.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\vm_x86.obj",
+      "sha256": "a62007915836daa012e467bd7ba1c120bb3e25f5ee3026c5f0d46d74a5760aa3"
+    },
+    {
+      "source": "win_input.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\win_input.c.json",
+      "record_sha256": "e44238b5ce9bdda61ae1bceb6e8f573dbea199a58e50411701f153a6d52a5c74",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\win_input.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\win_input.obj",
+      "sha256": "d069b3cdb58db45dd901d8ad9f7ff34d5e6ae3771d9761af8c59fdf2bd9f7b85"
+    },
+    {
+      "source": "win_main.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\win_main.c.json",
+      "record_sha256": "8757cc4cf5931b3edccf34da2640674ffdb03ba730c369843c63ba2c8531bc01",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\win_main.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\win_main.obj",
+      "sha256": "ce981b59822cc920d4622e5ed030f32890ba39dd091020bf612619bd9d1a1154"
+    },
+    {
+      "source": "win_net.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\win_net.c.json",
+      "record_sha256": "315677c8f19f4fe2d9ba081fd940c6b1642fd780019bd2256232c261f4f29967",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\win_net.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\win_net.obj",
+      "sha256": "6bc97db5ec396757908bb5df87ff76b14d0209d51dd9a66ec2778be263d40510"
+    },
+    {
+      "source": "win_shared.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\win_shared.c.json",
+      "record_sha256": "2a17fe71ee527b044bd4471373cc8970bed2190c25a8741d42891f9c6a4bc718",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\win_shared.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\win_shared.obj",
+      "sha256": "bab1acd5a2d7db4c3a52b2e0cd31a88d7e056cd418f037c2a32259948cff2f12"
+    },
+    {
+      "source": "win_snd.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\win_snd.c.json",
+      "record_sha256": "86e904fe99b2c4dfceaeb066bf1ec0db4fae51193a79183fd2db12d67021d32d",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\win_snd.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\win_snd.obj",
+      "sha256": "d87e186030a859f62964067ae77bfb215acd170dabd6abf92be7aeb12255d341"
+    },
+    {
+      "source": "win_syscon.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\win_syscon.c.json",
+      "record_sha256": "470bb41171c45974fb093d7b9c02ee1cddf3201a94172c9bd214416da4a2136e",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\win_syscon.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\win_syscon.obj",
+      "sha256": "d6b76936666a29fda9d0c57f25162bfe9215b91809fd0ea848f72e0b41782eb7"
+    },
+    {
+      "source": "win_wndproc.c",
+      "record": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\dependencies\\win_wndproc.c.json",
+      "record_sha256": "e808a4c2ed76fe1e8d81629d632fa4035075464697eab004daf7f1bcbbf5c7d9",
+      "old_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\obj\\wolf\\win_wndproc.obj",
+      "copied_object": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\obj\\wolf\\win_wndproc.obj",
+      "sha256": "4e3ff00c9bd2e1725f64481830482e0ff82f6d3797e501210fa6ddee2d90bfa2"
+    }
+  ],
+  "modules": {
+    "WolfSP.exe": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0208\\engine-windows-x86\\bin\\WolfSP.exe",
+      "bytes": 1985536,
+      "sha256": "065865fa7b1f0d3bec5ad0f82c5ffc1e15eae1950d4b23a8caac2f43383bd0fc"
+    },
+    "qagamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4055552,
+      "sha256": "61d45ac12860a2eb11e6beb5db84c4e6836a5ac05c98f03c2f5bd05ec346c3ba"
+    },
+    "cgamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\cgamex86.dll",
+      "bytes": 1221632,
+      "sha256": "24e4359f94fedfd0e0f6f6d30cfd7e7f7eacb19693f073777b61202b2a393f4f"
+    },
+    "uix86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\uix86.dll",
+      "bytes": 318976,
+      "sha256": "ee5d6bc4b5ad1478d1b8195c4e1146464a4fd95d842d153bc7777fb3650f852a"
+    }
+  },
+  "DLLs_reused": 3,
+  "original_qualified_active_build": "E0202/iteration0200",
+  "server_owner_preserved": {
+    "schema": 1,
+    "parent": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+    "candidate_tree": "3522f57932d9006fa30e1e0c08a71c80db48b0fe",
+    "candidate_src_tree": "839444885e043c70ccaa0f778aec0aacb9843107",
+    "candidate_tools_tree": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+    "production_files": [
+      {
+        "path": "src/qcommon/cod1_native_string_pool.h",
+        "sha256": "c748354335b9b86b8c9b83a80b2da24fef6d64ede4652016cd166cfc6fd82dd3",
+        "git_blob": "24330ac993aba6c3a9bb077dd404d1efe3caa99a"
+      },
+      {
+        "path": "src/server/sv_cod1_config_owner.inc",
+        "sha256": "b2b58261c0392e8ee7f18e666eb2a2c3f5c523108e0df12146bb2257703a515a",
+        "git_blob": "6ab74ca30234566d7439eef8c14e6b3c6e4e01a7"
+      },
+      {
+        "path": "src/server/sv_cod1_hud_marker.inc",
+        "sha256": "7c8f098b942c09b0155f9e7b81708099d37e18beb908f185b3db93441ac0efba",
+        "git_blob": "0e85a28bd41c5a0e3c2d7c4bc687621345822f06"
+      },
+      {
+        "path": "src/server/sv_cod1_localized_map.inc",
+        "sha256": "7ea41f91cc094108c7be4ab67c4d29ffbd34d59928356f45dc0fd4e17ad34744",
+        "git_blob": "9da832c64e655e4075e7b451dae10a5ae2236cfb"
+      },
+      {
+        "path": "src/server/sv_init.c",
+        "sha256": "9984555564ced0e29f942b1d8b33c85fb87adb5f9772eb2016c62b03c805be41",
+        "git_blob": "0978919d7e52e5978356923222293e82ee48c8c6"
+      }
+    ],
+    "changed_since_E0207": [
+      "src/server/sv_cod1_config_owner.inc",
+      "src/server/sv_init.c"
+    ],
+    "patches": {
+      "common": {
+        "path": "proposed-common-owner.patch",
+        "sha256": "67961047b9e3ab01c28fa9c78402cf5ad50be4a72ffad3df2486638fcd8b94db",
+        "source_base": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+        "replay": "PASS exact selected Git blobs"
+      },
+      "server": {
+        "path": "proposed-server-owner.patch",
+        "sha256": "917fe3607d5ececf8fab55c2e3b936addfb7d8ed3104744f140ca35241cb0ed4",
+        "source_base": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+        "replay": "PASS exact selected Git blobs"
+      },
+      "complete": {
+        "path": "proposed-complete-owner.patch",
+        "sha256": "765db42cde347ae1d6121c0421667a8e601515b91fbf5195202b4d4a5bdeaad8",
+        "source_base": "b2ba3825076bf24bf740a5ce19b4512dc192f859",
+        "replay": "PASS exact selected Git blobs"
+      },
+      "reentry": {
+        "path": "proposed-reentry-owner.patch",
+        "sha256": "22a2ddb3d0027955b4cfad77846762e3adc1fb38af54ddcbe1f3f5e2bc5f127a",
+        "source_base": "d5e4953505af64e380bf7ba33c0d5d445f88a54b",
+        "replay": "PASS exact selected Git blobs and candidate src tree"
+      }
+    },
+    "review_only": true,
+    "not_applied": true
+  },
+  "OFF_sound_preserved": {
+    "full": "853bedafaf459d5a570fc38370f85382c1d9df31",
+    "src": "7e9f97f1bfc9e7ba647b4f48b64d537ea4aec06f",
+    "tools": "8c487d4079d41b128ffb7a1831df546422864a8a",
+    "not_merged": true,
+    "already_qualified_evidence": "evidence/iteration-0134/README.md",
+    "same_helper_body": true,
+    "review_check_conflicts": {
+      "shared": {
+        "exit_code": 1,
+        "diagnostic": "error: patch failed: src/qcommon/cod1_actor_generic_tree14.h:88\nerror: src/qcommon/cod1_actor_generic_tree14.h: patch does not apply\nerror: patch failed: src/qcommon/cod1_actor_knob_all14.h:1\nerror: src/qcommon/cod1_actor_knob_all14.h: patch does not apply\nerror: src/qcommon/cod1_actor_sibling_paths49.h: already exists in index\n",
+        "reason": "Frozen OFF composition already has its separately qualified E0136 declaration/helper closure; do not reapply or auto-combine.",
+        "applied": false
+      },
+      "private_cgame": {
+        "exit_code": 1,
+        "diagnostic": "error: patch failed: src/cgame/cg_cod1_turret_actor.inc:13\nerror: src/cgame/cg_cod1_turret_actor.inc: patch does not apply\n",
+        "reason": "Frozen OFF composition already has its separately qualified E0136 declaration/helper closure; do not reapply or auto-combine.",
+        "applied": false
+      }
+    }
+  },
+  "archives_preserved": [
+    {
+      "name": "CODPORT-SP-E0185-34f3d38-GAME-update.zip",
+      "bytes": 1905690,
+      "sha256": "ed4cc14daca8e17171429972cb80d00377b8fe8cd82f90f9bddfbfae920021bd"
+    },
+    {
+      "name": "CODPORT-SP-E0138-905ad91-GAME-update.zip",
+      "bytes": 1905678,
+      "sha256": "b45b5f5433f3f5b2e2c48dc4bb5d6153d64da7f20276bbcba8243aaafaea5c0b"
+    }
+  ],
+  "actual_game_runs": 0,
+  "performance_claim": false,
+  "binary_compatibility": false,
+  "limits": [
+    "Original startup safe-result body and persistent Windows/recommended owners not yet paired",
+    "Port safe policy intentionally remains different; no full startup/default CFG behavior acceptance",
+    "Recording Cbuf/FS/key/Cvar leaves, not whole command execution/serialization or real VFS profile acceptance",
+    "No actor/frame/client/renderer/default CFG/resource edit, activation, merge or speed claim"
+  ]
+}

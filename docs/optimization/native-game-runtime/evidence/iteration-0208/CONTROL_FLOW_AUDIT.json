@@ -1,0 +1,46 @@
+{
+  "status": "PASS_ALL_FOUR_CONDITIONAL_INSTRUCTIONS_UNCHANGED",
+  "functions": [
+    {
+      "name": "startup",
+      "address": "0x42ff07",
+      "bytes": 64,
+      "source_sha256": "6573c419d8c17c2f323be1207225c56710e4f2c88d18a7c70b0a1b812331008a",
+      "unchanged_conditional_instructions": [
+        {
+          "address": "0x42ff36",
+          "bytes": 2
+        }
+      ]
+    },
+    {
+      "name": "writer",
+      "address": "0x4303b0",
+      "bytes": 67,
+      "source_sha256": "f400a43b6c4a92e6fe2f3690f1242d52d0cf30ec906f05ec451da1dd414721bc",
+      "unchanged_conditional_instructions": [
+        {
+          "address": "0x4303bd",
+          "bytes": 2
+        }
+      ]
+    },
+    {
+      "name": "automatic",
+      "address": "0x430440",
+      "bytes": 36,
+      "source_sha256": "0f20abde87a58d9b4daeb71d89ec8298e16c19e1a5fc2299be38e9d03169cc0a",
+      "unchanged_conditional_instructions": [
+        {
+          "address": "0x430447",
+          "bytes": 2
+        },
+        {
+          "address": "0x430450",
+          "bytes": 2
+        }
+      ]
+    }
+  ],
+  "original_instruction_bytes_not_distributed": true
+}

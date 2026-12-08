@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 207,
+  "last_completed_development_iteration": 208,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 143,
+    "completed_iterations_since_anchor": 144,
     "next_full_training_window": [
       70,
       72
@@ -452,38 +452,42 @@
       }
     ],
     "last_research_result": {
-      "id": "E0209-native-owner-persistence-callers",
-      "iteration": 207,
-      "source_parent": "5b0000ce828e59fd342a8da59e0af6ee75d03bce",
+      "id": "E0210-paired-native-user-config-owner",
+      "iteration": 208,
+      "source_parent": "28cd2d3c84259af5d94c794d27704697264ed3ef",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "3522f57932d9006fa30e1e0c08a71c80db48b0fe",
-      "candidate_src_tree": "839444885e043c70ccaa0f778aec0aacb9843107",
-      "status": "BOUNDED_CALLERS_PASS_FULL_GSC_SAVE_BLOCKED",
+      "candidate_tree": "6cc4d4f4f292ea8c201aafb407d2b908d5365e17",
+      "candidate_src_tree": "3ac7b2e3219e3fde794970adda5807b08f267427",
+      "status": "REVIEW_ONLY_NORMAL_FILE_OWNER_PASS_SAFE_PENDING",
       "active_production_changed": false,
-      "proposal_changed": false,
-      "caller_groups_per_mode": 12,
+      "proposal_changed": true,
+      "component_groups_per_mode": 35,
       "host_asan": true,
-      "modules_reused": 4,
+      "ENGINE_fresh_TUs": 2,
+      "ENGINE_reused_TUs": 60,
+      "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0207/README.md"
+      "evidence": "evidence/iteration-0208/README.md"
     },
     "last_component_result": {
-      "id": "E0209-native-owner-persistence-callers",
-      "iteration": 207,
-      "source_parent": "5b0000ce828e59fd342a8da59e0af6ee75d03bce",
+      "id": "E0210-paired-native-user-config-owner",
+      "iteration": 208,
+      "source_parent": "28cd2d3c84259af5d94c794d27704697264ed3ef",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "3522f57932d9006fa30e1e0c08a71c80db48b0fe",
-      "candidate_src_tree": "839444885e043c70ccaa0f778aec0aacb9843107",
-      "status": "BOUNDED_CALLERS_PASS_FULL_GSC_SAVE_BLOCKED",
+      "candidate_tree": "6cc4d4f4f292ea8c201aafb407d2b908d5365e17",
+      "candidate_src_tree": "3ac7b2e3219e3fde794970adda5807b08f267427",
+      "status": "REVIEW_ONLY_NORMAL_FILE_OWNER_PASS_SAFE_PENDING",
       "active_production_changed": false,
-      "proposal_changed": false,
-      "caller_groups_per_mode": 12,
+      "proposal_changed": true,
+      "component_groups_per_mode": 35,
       "host_asan": true,
-      "modules_reused": 4,
+      "ENGINE_fresh_TUs": 2,
+      "ENGINE_reused_TUs": 60,
+      "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0207/README.md"
+      "evidence": "evidence/iteration-0208/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -529,21 +533,23 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0209-native-owner-persistence-callers",
-      "iteration": 207,
-      "source_parent": "5b0000ce828e59fd342a8da59e0af6ee75d03bce",
+      "id": "E0210-paired-native-user-config-owner",
+      "iteration": 208,
+      "source_parent": "28cd2d3c84259af5d94c794d27704697264ed3ef",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "3522f57932d9006fa30e1e0c08a71c80db48b0fe",
-      "candidate_src_tree": "839444885e043c70ccaa0f778aec0aacb9843107",
-      "status": "BOUNDED_CALLERS_PASS_FULL_GSC_SAVE_BLOCKED",
+      "candidate_tree": "6cc4d4f4f292ea8c201aafb407d2b908d5365e17",
+      "candidate_src_tree": "3ac7b2e3219e3fde794970adda5807b08f267427",
+      "status": "REVIEW_ONLY_NORMAL_FILE_OWNER_PASS_SAFE_PENDING",
       "active_production_changed": false,
-      "proposal_changed": false,
-      "caller_groups_per_mode": 12,
+      "proposal_changed": true,
+      "component_groups_per_mode": 35,
       "host_asan": true,
-      "modules_reused": 4,
+      "ENGINE_fresh_TUs": 2,
+      "ENGINE_reused_TUs": 60,
+      "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0207/README.md"
+      "evidence": "evidence/iteration-0208/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -594,9 +600,9 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_P9_task": {
-      "id": "P9M2A",
+      "id": "P9M2A2",
       "status": "TODO",
-      "next_concrete_step": "P9M2A restore the original user-configuration file owner/startup and archive path as the next independent ENGINE task. Use E0050 metadata/census as completed baseline, not a reason to repeat36statement/binding enumeration. Trace the actual original ENGINE configuration startup callers and archive writer (file names, safe-mode/command-line order, defaults, user file and autoexec); compare real port Com_Init/Com_WriteConfig_f/Com_WriteConfigToFile, which still use wolfconfig.cfg. Establish real producer/consumer behavior before changing a name. With sufficient evidence prepare the smallest separately reviewable common patch pairing read+write/command-buffer/FS consumers, preserving legacy users/settings, Cvar/archive semantics and original default.cfg bytes. Verify affected production bodies and compile changed dependencies; no inert Cvar registration, blind renaming, protected client/frame changes or whole GUI test requirement. Keep E0208 native server-owner and OFF sound proposals unchanged/review-only, record native GSC serialization and full capacity/campaign limits, and do not replay closed owner/queue/save-prefix/native grids."
+      "next_concrete_step": "P9M2A2 finish the real original safe-mode/startup policy before activating the configuration proposal. Native42ff07..42ff47 always queues default/language/config/autoexec, then safemode.cfg if42ea80returns nonzero. Port still skips user config and does not append safemode.cfg; this difference is deliberately unaccepted. Trace/qualify complete42ea80 command-line token consumption plus persistent13f9e20, its setter42eb20 and actual Windows/recommended/configure.cfg callers, then pair only the necessary current common/FS startup consumers. Preserve early/post command-line overrides and legacy settings; do not guess a new Cvar or branch based on a filename alone. Continue exact isolated config candidate full6cc4d4f4f292ea8c201aafb407d2b908d5365e17/src3ac7b2e3219e3fde794970adda5807b08f267427 in iteration0208/proposal, independent of E0208 native server owner and OFF sound. Reuse35groups, native four-branch audit and ENGINE2freshTU/60objects/3DLL hashes until dependencies change; no closed CFG census, native owner/queue/save/device/GUI retry. Keep all proposals review-only and E0185/archive artifacts intact."
     },
     "pre_existing_CG_declaration_warnings": {
       "evidence": "evidence/iteration-0200/validation-summary.json",
@@ -629,6 +635,13 @@
         "whole game/shared client-GSC integration"
       ],
       "replay_only_with_new_dependency": true
+    },
+    "user_config_owner_review": {
+      "status": "NORMAL_OWNER_COMPONENT_PASS_SAFE_STARTUP_PENDING",
+      "candidate_tree": "6cc4d4f4f292ea8c201aafb407d2b908d5365e17",
+      "candidate_src_tree": "3ac7b2e3219e3fde794970adda5807b08f267427",
+      "not_applied": true,
+      "evidence": "evidence/iteration-0208/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -929,6 +942,14 @@
       "candidate_tree": "3522f57932d9006fa30e1e0c08a71c80db48b0fe",
       "evidence": "evidence/iteration-0206/README.md",
       "last_component_evidence": "evidence/iteration-0207/README.md"
+    },
+    {
+      "id": "E0210-user-config-owner-review",
+      "iteration": 208,
+      "status": "PROPOSAL_NOT_ACTIVATED",
+      "reason": "Original safe/persistent/recommended startup and complete CFG/VFS/user-profile semantics before integration",
+      "candidate_tree": "6cc4d4f4f292ea8c201aafb407d2b908d5365e17",
+      "evidence": "evidence/iteration-0208/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -1073,7 +1094,7 @@
     "review_candidate_src_tree": "7e9f97f1bfc9e7ba647b4f48b64d537ea4aec06f",
     "completed_part": "E0200 coupled original requested-bit contract9ENGINE/8direct controls and1280copy cases/config ASan. ENGINE raw1/2both requestWFX16, literal8different; guessed Cvar8quantizer rejected, no production/inert setting. E0199 mono composition unchanged, whole profile/native key metadata/device/UI/game pending.",
     "review_candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
-    "next_concrete_step": "Keep frozen OFF sound unchanged; continue independent P9M2A restore the original user-configuration file owner/startup and archive path as the next independent ENGINE task. Use E0050 metadata/census as completed baseline, not a reason to repeat36statement/binding enumeration. Trace the actual original ENGINE configuration startup callers and archive writer (file names, safe-mode/command-line order, defaults, user file and autoexec); compare real port Com_Init/Com_WriteConfig_f/Com_WriteConfigToFile, which still use wolfconfig.cfg. Establish real producer/consumer behavior before changing a name. With sufficient evidence prepare the smallest separately reviewable common patch pairing read+write/command-buffer/FS consumers, preserving legacy users/settings, Cvar/archive semantics and original default.cfg bytes. Verify affected production bodies and compile changed dependencies; no inert Cvar registration, blind renaming, protected client/frame changes or whole GUI test requirement. Keep E0208 native server-owner and OFF sound proposals unchanged/review-only, record native GSC serialization and full capacity/campaign limits, and do not replay closed owner/queue/save-prefix/native grids.",
+    "next_concrete_step": "Keep frozen OFF sound unchanged; continue independent P9M2A2 finish the real original safe-mode/startup policy before activating the configuration proposal. Native42ff07..42ff47 always queues default/language/config/autoexec, then safemode.cfg if42ea80returns nonzero. Port still skips user config and does not append safemode.cfg; this difference is deliberately unaccepted. Trace/qualify complete42ea80 command-line token consumption plus persistent13f9e20, its setter42eb20 and actual Windows/recommended/configure.cfg callers, then pair only the necessary current common/FS startup consumers. Preserve early/post command-line overrides and legacy settings; do not guess a new Cvar or branch based on a filename alone. Continue exact isolated config candidate full6cc4d4f4f292ea8c201aafb407d2b908d5365e17/src3ac7b2e3219e3fde794970adda5807b08f267427 in iteration0208/proposal, independent of E0208 native server owner and OFF sound. Reuse35groups, native four-branch audit and ENGINE2freshTU/60objects/3DLL hashes until dependencies change; no closed CFG census, native owner/queue/save/device/GUI retry. Keep all proposals review-only and E0185/archive artifacts intact.",
     "driver_quantum_live_blocker": {
       "task": "C4A2",
       "status": "BLOCKED",
