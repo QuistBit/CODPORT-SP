@@ -1,5 +1,7 @@
 # Native executable status
 
+**E0223/0221 — review ENGINE linked after language-count wiring, no distribution activation.** [evidence/language availability](evidence/iteration-0221/README.md)2freshcommon/files TUs/new private header+60qualified objects/link,3DLLhashreuse/no warnings. [Commands/sourceDependencies/four module hashes](evidence/iteration-0221/validation-summary.json). Original catalog/Windows/menu/game acceptance and executable/PE/retail ABI remain partial; user GAME/ZIP unchanged.
+
 **E0222/0220 — configuration review ENGINE rebuilt, no distribution activation.** [evidence/native localized directories](evidence/iteration-0220/README.md)1freshfiles TU/new include +61qualified objects/link,3DLLreuse, no warnings. [Four module hashes/toolchain/sourceDependencies](evidence/iteration-0220/validation-summary.json). Active source/user GAME/ZIP unchanged; full executable/PE/retail ABI/Windows/game acceptance remains partial.
 
 **E0221/0219 — configuration review ENGINE rebuilt, not a distribution change.** [evidence/localized PK3 ownership](evidence/iteration-0219/README.md) One files.c TU/new private include +61qualified objects/link,3DLLreuse, no warnings. [Four module hashes/toolchain/dependencies](evidence/iteration-0219/validation-summary.json). Active source and user GAME/ZIP unchanged; names/PE/retail ABI/full Windows startup remain partial. No new release or original-resource archive.

@@ -1,0 +1,108 @@
+{
+  "status": "CONNECTED_LANGUAGE_AVAILABILITY_COMPONENT_PASS_CATALOG_PENDING",
+  "scope": "P9M2A5E3A actual inventory/count producer and original UI gate; full catalog/admission/fallback remains next",
+  "production_changes": [
+    "src/qcommon/cod1_fs_language_availability.h",
+    "src/qcommon/common.c",
+    "src/qcommon/files.c"
+  ],
+  "count": "unique valid language IDs0..13 from all localized searchpath nodes; independent of pack/dir/ignore; absent count0 warns but does not abort",
+  "Cvar": "cl_languagesavailable default0 flags0, force-set decimal actual metadata count",
+  "lifecycle": [
+    "FS_InitFilesystem after FS_Startup before restriction/default admission",
+    "FS_Restart after FS_Startup",
+    "Com_Init after recommendation and final Com_StartupVariable, before original ARCHIVE clear"
+  ],
+  "native_callers": [
+    "425dae",
+    "425e64",
+    "42ffab"
+  ],
+  "additional_caller_not_wired": "40dd8b: later client/command lifecycle ownership still unqualified",
+  "actual_UI_consumer": "unchanged production Item_EnableShowViaCvar with real Cvar getter, String_Parse/COM_ParseExt; authored equivalent language menu item; count1 hides/count3 shows",
+  "original_resource_metadata_only": {
+    "native_callers": [
+      "0x40dd8b",
+      "0x425dae",
+      "0x425e64",
+      "0x42ffab"
+    ],
+    "resource_consumers": [
+      {
+        "archive": "localized_english_pak0.pk3",
+        "entry": "ui/options_graphics.menu",
+        "bytes": 18078,
+        "matches": 1
+      },
+      {
+        "archive": "pak0.pk3",
+        "entry": "configure.cfg",
+        "bytes": 7663,
+        "matches": 1
+      },
+      {
+        "archive": "pak0.pk3",
+        "entry": "configure_mp.cfg",
+        "bytes": 8872,
+        "matches": 1
+      },
+      {
+        "archive": "pak0.pk3",
+        "entry": "safemode.cfg",
+        "bytes": 8374,
+        "matches": 1
+      },
+      {
+        "archive": "pak0.pk3",
+        "entry": "safemode_mp.cfg",
+        "bytes": 11107,
+        "matches": 1
+      },
+      {
+        "archive": "pak8.pk3",
+        "entry": "configure.cfg",
+        "bytes": 7645,
+        "matches": 1
+      },
+      {
+        "archive": "pak8.pk3",
+        "entry": "configure_mp.cfg",
+        "bytes": 7475,
+        "matches": 1
+      },
+      {
+        "archive": "paka.pk3",
+        "entry": "configure_mp.cfg",
+        "bytes": 7475,
+        "matches": 1
+      }
+    ]
+  },
+  "native_reference": {
+    "complete_function": "49ed40..49eeb3",
+    "bytes": 371,
+    "count_groups": 7,
+    "catalog_attempt_traces": 6,
+    "conditional_preserved": 17,
+    "absolute_operands": 27,
+    "direct_calls": 11,
+    "recorded_provider": "49ef30 does not actually load catalogs in this reference fixture; explicit chosen success/failure, no production fake catalog",
+    "fallback": "attempt current selection even unavailable; on failure ascending available IDs, potentially retrying current; after all fail force0 without another attempt",
+    "asian": "8..12 inclusive"
+  },
+  "actual_VFS": {
+    "groups": 17,
+    "original_resources": 3,
+    "original_UI_gate": true,
+    "configure_count_reset_and_republish": true
+  },
+  "remaining": [
+    "central StringEd catalog reset/load/admission49fe50/49ef30/4a15b0/4a1bc0/4a11f0 with original resources",
+    "candidate current-language fallback and Asian owner",
+    "unknown40dd8b lifecycle",
+    "localized reference/export/pure/checksum policy",
+    "full Windows/UI module ABI/startup/game acceptance"
+  ],
+  "no_public_ABI_change": true,
+  "no_game_or_speed_claim": true
+}

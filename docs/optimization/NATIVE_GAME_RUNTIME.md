@@ -1,5 +1,7 @@
 # Нативный серверный runtime GAME
 
+**Итерация0221/E0223 — восстановлен реальный счётчик доступных языков.** Уникальные localized-метаданные питают cl_languagesavailable при init/restart и после CFG; неизменённый UI gate скрывает выбор при1и показывает при3.17VFS+7сравнений счётчика+6нативных reference traces/plain+ASan; ENGINE2новыхTU+60объектов/link. [Evidence/patches/limits](native-game-runtime/evidence/iteration-0221/README.md). Полная StringEd загрузка/fallback ещё не реализована, кандидат не активирован; ускорение и прохождение не заявлены.
+
 **Итерация0220/E0222 — восстановлены владельцы языковых каталогов.** Конструктор game_language проверяет содержимое и дубликаты, защищает write game; штатный каталог сопровождается14языками.17VFS/11нативных сравнений/plain+ASan; ENGINE1новыйTU+61объект/link. [Evidence/patches/limits](native-game-runtime/evidence/iteration-0220/README.md). Пустые/CVS-only каталоги исключаются, ресурсы PK3 не наследуют язык каталога. Bootstrap/экспорт/Windows и игра ещё не приняты; кандидат не активирован.
 
 **Итерация0219/E0221 — восстановлен владелец локализованных PK3 в отдельном патче.** Metadata языка, оригинальные insertion/token/sort и четыре реальных поиска используют ранние cl_language/fs_ignoreLozalized. Пример с чужим языком исправлен:15VFS/62сравнения с нативными функциями/plain+ASan; ENGINE1новыйTU+61объект/link. [Evidence/patches/limits](native-game-runtime/evidence/iteration-0219/README.md). Конструкторы game_language, полный bootstrap/экспорт/Windows и игра ещё не приняты; кандидат не активирован.

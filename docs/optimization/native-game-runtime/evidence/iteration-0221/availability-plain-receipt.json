@@ -1,0 +1,72 @@
+{
+  "status": "passed",
+  "asan": false,
+  "runner_sha256": "cbe91965ed0364c8cd6f2b6e289d8216b62fcb71241f63c9f533ac240983d8ff",
+  "fixture_sha256": "54bdf0e0004f4cd45481f8adee7acbff46cd80c0c442e02278af80119405bc70",
+  "generated_source_sha256": "fb63e8ebb16e2f1955813616810c49174fea70eb4abf3baf1ea0dd4144a5ca89",
+  "descriptor_sha256": "2d24dede63a57674849b7b946dd213e06173edbdf682876ebf2a2c08dc26de3d",
+  "production_files_sha256": "001b991bd0d6c4727c95a5e6c5f87596a7cee618798219fdea519f984eadf007",
+  "production_owner_sha256": "d9bd67c3417019eef5fde6f6124d70c5f4db5243c775dc4202ff7a68faaa02fd",
+  "original_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/W3",
+        "/WX",
+        "/O2",
+        "/MT",
+        "/Gy",
+        "/Oy-",
+        "/std:c11",
+        "/DWIN32",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\proposal\\src",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\availability-v2-plain\\test.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0216\\engine-windows-x86\\obj\\wolf\\cvar.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0215\\engine-v2-windows-x86\\obj\\wolf\\cmd.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0215\\engine-v2-windows-x86\\obj\\wolf\\q_shared.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0215\\engine-v2-windows-x86\\obj\\wolf\\md4.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0215\\engine-v2-windows-x86\\obj\\wolf\\unzip.obj",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\availability-v2-plain\\test.exe",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\availability-v2-plain\\",
+        "/link",
+        "/OPT:REF"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\availability-v2-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 2.127687100088224,
+      "user_cpu_seconds": 2.109375,
+      "kernel_cpu_seconds": 0.34375,
+      "cpu_seconds": 2.453125,
+      "peak_working_set_bytes": 34676736,
+      "peak_pagefile_bytes": 33009664,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\availability-v2-plain\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\availability-v2-plain\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\availability-v2-plain\\test.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\availability-v2-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.25295770005322993,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 0.078125,
+      "peak_working_set_bytes": 27643904,
+      "peak_pagefile_bytes": 22892544,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\availability-v2-plain\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0221\\availability-v2-plain\\run.stderr.log"
+    }
+  ],
+  "result": "PASS AVAILABILITY count_groups=7 native_reference_traces=6 original_bootstrap=1 catalog_leaf=RECORDED_ONLY candidate_fallback=UNIMPLEMENTED\n"
+}
