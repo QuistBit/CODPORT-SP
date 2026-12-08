@@ -1,0 +1,70 @@
+{
+  "status": "passed",
+  "asan": true,
+  "runner_sha256": "c6a85ff6aca18aa01b675104cf54529ed0dc1ff2f57cca6d78d3950ee592c5c3",
+  "fixture_sha256": "749648abe2ccf4008503d6aeb0943dd5e3fc0a14bc4f00cc9cd40a39ceb24f2f",
+  "generated_source_sha256": "bc575725b50b6e3de4a07b9187ccfe7d031f9d8a15392570376e3bd09240b561",
+  "descriptor_sha256": "7f89e54cc94908548848ce053dd7f9a5a50a6b69bd87dfc9c88c845e4da07189",
+  "production_files_sha256": "6853558ee567e66e483639ae541add9ebeac432b164bdcd973a27125ce5bee2d",
+  "control_files_sha256": "a8382743e14549bdf41af4443f1b5cc58d6e0fbadfcd2cea42567f232e3822d7",
+  "original_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/W3",
+        "/WX",
+        "/O2",
+        "/MT",
+        "/Gy",
+        "/Oy-",
+        "/std:c11",
+        "/DWIN32",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0226\\proposal\\src",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/fsanitize=address",
+        "/Zi",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0226\\loaded-v3-asan\\test.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0215\\engine-v2-windows-x86\\obj\\wolf\\q_shared.obj",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0226\\loaded-v3-asan\\test.exe",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0226\\loaded-v3-asan\\",
+        "/link",
+        "/OPT:REF"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0226\\loaded-v3-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 2.6344381999224424,
+      "user_cpu_seconds": 1.15625,
+      "kernel_cpu_seconds": 0.328125,
+      "cpu_seconds": 1.484375,
+      "peak_working_set_bytes": 32542720,
+      "peak_pagefile_bytes": 29200384,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0226\\loaded-v3-asan\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0226\\loaded-v3-asan\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0226\\loaded-v3-asan\\test.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0226\\loaded-v3-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.19710320001468062,
+      "user_cpu_seconds": 0.0625,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 0.140625,
+      "peak_working_set_bytes": 46804992,
+      "peak_pagefile_bytes": 320937984,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0226\\loaded-v3-asan\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0226\\loaded-v3-asan\\run.stderr.log"
+    }
+  ],
+  "result": "PASS loaded_query_groups=15 functions=3 localized_excluded=1 native_instructions_unchanged=1 control_mismatches=36\n"
+}

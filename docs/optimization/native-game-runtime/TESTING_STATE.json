@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 225,
+  "last_completed_development_iteration": 226,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 161,
+    "completed_iterations_since_anchor": 162,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 225
+      "last_checked_iteration": 226
     }
   },
   "last_full_training_attempt": {
@@ -452,20 +452,19 @@
       }
     ],
     "last_research_result": {
-      "id": "E0227-language-selection-translation",
-      "iteration": 225,
-      "source_parent": "d7186ed13b979bdb8844f5287b40f14fbcabfea9",
+      "id": "E0228-loaded-pack-exports",
+      "iteration": 226,
+      "source_parent": "7bc0232caf744283a244ec0fc7a1018bb983ca8e",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "8458e6995857a09473ad8ecd1bdb2cbaaeaad475",
-      "candidate_src_tree": "a26254292a4d92e6d8bac6a0a3a43bb85e429262",
-      "status": "LANGUAGE_SELECTION_TRANSLATION_COMPONENT_PASS_UI_POLICY_PENDING",
+      "candidate_tree": "7a17203735cf43cfbcd33272d37719696a4ca317",
+      "candidate_src_tree": "6e62dafd8fc8c0124865642e2b39b3b47389ee02",
+      "status": "LOADED_PACK_EXPORTS_COMPONENT_PASS_REFERENCE_OWNER_PENDING",
       "active_production_changed": false,
       "proposal_changed": true,
-      "count_groups": 7,
-      "attempt_groups": 6,
-      "translation_gate_groups": 17,
-      "VFS_groups": 17,
-      "native_complete_functions": 2,
+      "loaded_query_groups": 15,
+      "control_string_mismatches": 36,
+      "candidate_string_mismatches": 0,
+      "native_complete_functions": 3,
       "native_conditional_instructions": 21,
       "host_asan": true,
       "ENGINE_fresh_TUs": 1,
@@ -473,23 +472,22 @@
       "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0225/README.md"
+      "evidence": "evidence/iteration-0226/README.md"
     },
     "last_component_result": {
-      "id": "E0227-language-selection-translation",
-      "iteration": 225,
-      "source_parent": "d7186ed13b979bdb8844f5287b40f14fbcabfea9",
+      "id": "E0228-loaded-pack-exports",
+      "iteration": 226,
+      "source_parent": "7bc0232caf744283a244ec0fc7a1018bb983ca8e",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "8458e6995857a09473ad8ecd1bdb2cbaaeaad475",
-      "candidate_src_tree": "a26254292a4d92e6d8bac6a0a3a43bb85e429262",
-      "status": "LANGUAGE_SELECTION_TRANSLATION_COMPONENT_PASS_UI_POLICY_PENDING",
+      "candidate_tree": "7a17203735cf43cfbcd33272d37719696a4ca317",
+      "candidate_src_tree": "6e62dafd8fc8c0124865642e2b39b3b47389ee02",
+      "status": "LOADED_PACK_EXPORTS_COMPONENT_PASS_REFERENCE_OWNER_PENDING",
       "active_production_changed": false,
       "proposal_changed": true,
-      "count_groups": 7,
-      "attempt_groups": 6,
-      "translation_gate_groups": 17,
-      "VFS_groups": 17,
-      "native_complete_functions": 2,
+      "loaded_query_groups": 15,
+      "control_string_mismatches": 36,
+      "candidate_string_mismatches": 0,
+      "native_complete_functions": 3,
       "native_conditional_instructions": 21,
       "host_asan": true,
       "ENGINE_fresh_TUs": 1,
@@ -497,7 +495,7 @@
       "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0225/README.md"
+      "evidence": "evidence/iteration-0226/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -543,20 +541,19 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0227-language-selection-translation",
-      "iteration": 225,
-      "source_parent": "d7186ed13b979bdb8844f5287b40f14fbcabfea9",
+      "id": "E0228-loaded-pack-exports",
+      "iteration": 226,
+      "source_parent": "7bc0232caf744283a244ec0fc7a1018bb983ca8e",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "candidate_tree": "8458e6995857a09473ad8ecd1bdb2cbaaeaad475",
-      "candidate_src_tree": "a26254292a4d92e6d8bac6a0a3a43bb85e429262",
-      "status": "LANGUAGE_SELECTION_TRANSLATION_COMPONENT_PASS_UI_POLICY_PENDING",
+      "candidate_tree": "7a17203735cf43cfbcd33272d37719696a4ca317",
+      "candidate_src_tree": "6e62dafd8fc8c0124865642e2b39b3b47389ee02",
+      "status": "LOADED_PACK_EXPORTS_COMPONENT_PASS_REFERENCE_OWNER_PENDING",
       "active_production_changed": false,
       "proposal_changed": true,
-      "count_groups": 7,
-      "attempt_groups": 6,
-      "translation_gate_groups": 17,
-      "VFS_groups": 17,
-      "native_complete_functions": 2,
+      "loaded_query_groups": 15,
+      "control_string_mismatches": 36,
+      "candidate_string_mismatches": 0,
+      "native_complete_functions": 3,
       "native_conditional_instructions": 21,
       "host_asan": true,
       "ENGINE_fresh_TUs": 1,
@@ -564,7 +561,7 @@
       "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0225/README.md"
+      "evidence": "evidence/iteration-0226/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -615,9 +612,9 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_P9_task": {
-      "id": "P9M2A5F",
+      "id": "P9M2A5F2",
       "status": "TODO",
-      "next_concrete_step": "P9M2A5F audit and reconstruct the independent native pack reference/export/pure/checksum consumers in exact iteration0225/proposal. Map actual consumers and original marking/query semantics for FS_ClearPakReferences, FS_ReferencedPakChecksums/Names/PureChecksums, FS_LoadedPakChecksums/Names/PureChecksums, FS_PakIsPure and FS_ComparePaks, especially localized packs. Use existing20Bsearchpath/PK3/read/list evidence; implement only a demonstrated mismatch and run changed-source/components, without repeating closed catalog/selection/parser or GUI/hardware grids. Error7 warning delivery/folder-list UI and Asian text/glyph consumers remain BLOCKED on the separate reviewed client/common/renderer integration, not on user approval or the independent filesystem task. No automatic integration or new inert settings."
+      "next_concrete_step": "P9M2A5F2 reconstruct the native four-category pack reference owner and actual file-open marking/clear producers in exact iteration0226/proposal. Use native425cf0 and read4227/4228/422e paths plus434510 category indexing; map bytes310..313 to actual consumers before replacing int referenced. Compare original marking/clear traces including localized packs, normal/module/config reads and restart. Then qualify referenced checksum/name/pure exports as one connected owner change, preserving native LEA pack+310 pointer-test evidence instead of assuming an intended contents predicate. Keep allow-list/download guards until their exact original contract is independently qualified. Reuse unchanged loaded-export/catalog/policy/VFS/build controls unless a dependency changes; no unchanged GUI/audio retry or automatic client/server-owner/OFF-sound integration."
     },
     "pre_existing_CG_declaration_warnings": {
       "evidence": "evidence/iteration-0200/validation-summary.json",
@@ -652,11 +649,11 @@
       "replay_only_with_new_dependency": true
     },
     "user_config_owner_review": {
-      "status": "LANGUAGE_SELECTION_TRANSLATION_COMPONENT_PASS_UI_POLICY_PENDING",
-      "candidate_tree": "8458e6995857a09473ad8ecd1bdb2cbaaeaad475",
-      "candidate_src_tree": "a26254292a4d92e6d8bac6a0a3a43bb85e429262",
+      "status": "LOADED_PACK_EXPORTS_COMPONENT_PASS_REFERENCE_OWNER_PENDING",
+      "candidate_tree": "7a17203735cf43cfbcd33272d37719696a4ca317",
+      "candidate_src_tree": "6e62dafd8fc8c0124865642e2b39b3b47389ee02",
       "not_applied": true,
-      "evidence": "evidence/iteration-0225/README.md",
+      "evidence": "evidence/iteration-0226/README.md",
       "remaining": [
         "BLOCKED native error7/UI export warning delivery, folder-list UI and Asian text/glyph consumers",
         "UI/CG bridge/visible escape gap/full Windows/menu ABI/startup/game",
@@ -694,6 +691,12 @@
       "warning_controls_not_registered": true,
       "Asian_consumers_not_replaced_by_unused_flag": true,
       "blocks_independent_filesystem": false
+    },
+    "native_pack_reference_owner": {
+      "status": "PARTIAL_F1_LOADED_EXPORTS_COMPONENT_PASS",
+      "iteration": 226,
+      "reference_categories": "four native bytes versus current bitmask; producer restoration pending",
+      "evidence": "evidence/iteration-0226/PACK_CONSUMER_MAP.json"
     }
   },
   "pending_game_acceptance": [

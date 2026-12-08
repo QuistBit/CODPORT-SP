@@ -1,5 +1,7 @@
 # Native executable status
 
+**E0228/0226 — review ENGINE rebuilt, no distribution.** files.c1freshTU+61qualified objects/link,3DLLhashreuse/no warnings; [sourceDependencies/module hashes](evidence/iteration-0226/validation-summary.json). Executable naming/full Windows/game acceptance unchanged; user E0185 archives retained. [evidence/loaded pack exports](evidence/iteration-0226/README.md)
+
 **E0227/0225 — language-policy review ENGINE rebuilt, no distribution.** [evidence/language selection and translation](evidence/iteration-0225/README.md)1freshfiles/61qualified objects/link/3DLLhashreuse/no warnings. [Four module hashes/sourceDependencies](evidence/iteration-0225/validation-summary.json). Active/user GAME/ZIP unchanged; native error/UI/export and full Windows/game acceptance remain partial.
 
 **E0226/0224 — catalog review ENGINE built, no new distribution.** [evidence/connected StringEd catalog](evidence/iteration-0224/README.md)1freshfiles TU/newcatalog include+header/61qualified objects/link/3DLLhashreuse/no warnings. [Four module hashes/sourceDependencies](evidence/iteration-0224/validation-summary.json). Active/user GAME/ZIP unchanged; full executable/PE/retail ABI/Windows/game acceptance remains partial.

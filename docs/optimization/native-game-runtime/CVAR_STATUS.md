@@ -1,5 +1,7 @@
 # Cvar status
 
+**E0228/0226 — no Cvar registration change.** sv_paks/sv_pakNames real producer uses loaded exports; the reviewed producer now excludes localized packs as native does. Existing sv_pure/allow-list validation stays enabled; referenced manifest Cvars are not yet native-qualified. cl_language/translation/pending warning/error7 statuses from E0227 remain unchanged. [evidence/loaded pack exports](evidence/iteration-0226/README.md)
+
 **E0227/0225 — cl_languagetranslate has its actual ENGINE consumer; full visible behavior PARTIAL.** [evidence/language selection and translation](evidence/iteration-0225/README.md)
 
 | Original name | Default/flags | Review status | Real consumer / remaining boundary |

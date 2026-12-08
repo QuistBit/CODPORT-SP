@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0228/0226 — correctness comparison, no performance claim.** Windows VPS/x86 MSVC14.52; same15inventory/state groups, three complete native query bodies, previous/candidate production bodies; plain+ASan independently agree, control36string differences/candidate0. [Source/native/tool commands, build/module hashes and measured CPU/wall/peak memory](evidence/iteration-0226/validation-summary.json). One changed ENGINE TU+61qualified objects; no comparable A/B latency campaign requested for this semantic membership correction. Timings are resource receipts, not an acceleration or full-tick measurement. [evidence/loaded pack exports](evidence/iteration-0226/README.md)
+
 **E0227/0225 — functional language policy reconstruction only.**7count/6attempt/17gate and17actual VFS/plain+ASan; E0226 corpus/tree control reused unchanged. ENGINE1freshfiles+61objects/link/3DLLreuse. [Commands/source/module/object hashes and CPU/wall/memory](evidence/iteration-0225/validation-summary.json). No paired performance/full-server/FPS claim.
 
 **E0226/0224 — functional catalog reconstruction, no speed claim.**19C/native/57source records and17actual VFS groups/plain+ASan;51effective Steam files/2666entries versus archived57/2667control. ENGINE1freshfiles+61objects/link/3DLLreuse. [Commands/source/binary/object/dependency hashes/process CPU/wall/memory](evidence/iteration-0224/validation-summary.json). No full-server or software-FPS inference.
