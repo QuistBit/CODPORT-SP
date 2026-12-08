@@ -1,0 +1,260 @@
+{
+  "status": "REFERENCE_OWNER_AND_EXPORTS_COMPONENT_PASS_PEER_INTEGRATION_PENDING",
+  "consumers": [
+    {
+      "path": "src/server/sv_init.c",
+      "line": 751,
+      "symbol": "FS_ClearPakReferences",
+      "text": "FS_ClearPakReferences( 0 );"
+    },
+    {
+      "path": "src/server/sv_init.c",
+      "line": 876,
+      "symbol": "FS_LoadedPakChecksums",
+      "text": "p = FS_LoadedPakChecksums();"
+    },
+    {
+      "path": "src/server/sv_init.c",
+      "line": 881,
+      "symbol": "FS_LoadedPakNames",
+      "text": "p = FS_LoadedPakNames();"
+    },
+    {
+      "path": "src/server/sv_init.c",
+      "line": 895,
+      "symbol": "FS_ReferencedPakChecksums",
+      "text": "p = FS_ReferencedPakChecksums();"
+    },
+    {
+      "path": "src/server/sv_init.c",
+      "line": 897,
+      "symbol": "FS_ReferencedPakNames",
+      "text": "p = FS_ReferencedPakNames();"
+    },
+    {
+      "path": "src/server/sv_client.c",
+      "line": 1074,
+      "symbol": "FS_LoadedPakPureChecksums",
+      "text": "pPaks = FS_LoadedPakPureChecksums();"
+    },
+    {
+      "path": "src/client/cl_main.c",
+      "line": 1134,
+      "symbol": "FS_ReferencedPakPureChecksums",
+      "text": "pChecksums = FS_ReferencedPakPureChecksums();"
+    },
+    {
+      "path": "src/client/cl_main.c",
+      "line": 1183,
+      "symbol": "FS_ClearPakReferences",
+      "text": "FS_ClearPakReferences( FS_UI_REF | FS_CGAME_REF );"
+    },
+    {
+      "path": "src/client/cl_main.c",
+      "line": 1254,
+      "symbol": "FS_LoadedPakNames",
+      "text": "Com_Printf( \"Opened PK3 Names: %s\\n\", FS_LoadedPakNames() );"
+    },
+    {
+      "path": "src/client/cl_main.c",
+      "line": 1263,
+      "symbol": "FS_ReferencedPakNames",
+      "text": "Com_Printf( \"Referenced PK3 Names: %s\\n\", FS_ReferencedPakNames() );"
+    },
+    {
+      "path": "src/client/cl_main.c",
+      "line": 1459,
+      "symbol": "FS_ComparePaks",
+      "text": "FS_ComparePaks( clc.downloadList, sizeof( clc.downloadList ), qfalse ) ) {"
+    },
+    {
+      "path": "src/qcommon/files.c",
+      "line": 363,
+      "symbol": "FS_PakIsPure",
+      "text": "qboolean FS_PakIsPure( pack_t *pack ) {"
+    },
+    {
+      "path": "src/qcommon/files.c",
+      "line": 1273,
+      "symbol": "FS_PakIsPure",
+      "text": "if ( !FS_PakIsPure( search->pack ) ) {"
+    },
+    {
+      "path": "src/qcommon/files.c",
+      "line": 1659,
+      "symbol": "FS_PakIsPure",
+      "text": "if ( !FS_PakIsPure( search->pack ) ) {"
+    },
+    {
+      "path": "src/qcommon/files.c",
+      "line": 2085,
+      "symbol": "FS_PakIsPure",
+      "text": "if ( !FS_PakIsPure( search->pack ) ) {"
+    },
+    {
+      "path": "src/qcommon/files.c",
+      "line": 2595,
+      "symbol": "FS_PakIsPure",
+      "text": "if ( !FS_PakIsPure( s->pack ) ) {"
+    },
+    {
+      "path": "src/qcommon/files.c",
+      "line": 2807,
+      "symbol": "FS_ComparePaks",
+      "text": "qboolean FS_ComparePaks( char *neededpaks, int len, qboolean dlstring ) {"
+    },
+    {
+      "path": "src/qcommon/files.c",
+      "line": 3062,
+      "symbol": "FS_GamePureChecksum",
+      "text": "const char *FS_GamePureChecksum( void ) {"
+    },
+    {
+      "path": "src/qcommon/files.c",
+      "line": 3088,
+      "symbol": "FS_LoadedPakChecksums",
+      "text": "const char *FS_LoadedPakChecksums( void ) {"
+    },
+    {
+      "path": "src/qcommon/files.c",
+      "line": 3114,
+      "symbol": "FS_LoadedPakNames",
+      "text": "const char *FS_LoadedPakNames( void ) {"
+    },
+    {
+      "path": "src/qcommon/files.c",
+      "line": 3144,
+      "symbol": "FS_LoadedPakPureChecksums",
+      "text": "const char *FS_LoadedPakPureChecksums( void ) {"
+    },
+    {
+      "path": "src/qcommon/files.c",
+      "line": 3170,
+      "symbol": "FS_ReferencedPakChecksums",
+      "text": "const char *FS_ReferencedPakChecksums( void ) {"
+    },
+    {
+      "path": "src/qcommon/files.c",
+      "line": 3196,
+      "symbol": "FS_ReferencedPakPureChecksums",
+      "text": "const char *FS_ReferencedPakPureChecksums( void ) {"
+    },
+    {
+      "path": "src/qcommon/files.c",
+      "line": 3231,
+      "symbol": "FS_ReferencedPakNames",
+      "text": "const char *FS_ReferencedPakNames( void ) {"
+    },
+    {
+      "path": "src/qcommon/files.c",
+      "line": 3254,
+      "symbol": "FS_ClearPakReferences",
+      "text": "void FS_ClearPakReferences( int flags ) {"
+    },
+    {
+      "path": "src/qcommon/files.c",
+      "line": 3417,
+      "symbol": "FS_ClearPakReferences",
+      "text": "FS_ClearPakReferences( 0 );"
+    }
+  ],
+  "source_files": [
+    {
+      "path": "src/client/cl_main.c",
+      "sha256": "978e72b8093873642a8e44ef041598c969dd97984798332855b160e5e393bb34"
+    },
+    {
+      "path": "src/qcommon/files.c",
+      "sha256": "ce97c0aa515b9aa8659f59036f554585bbb8dd24638705a4e430d47b82bace0b"
+    },
+    {
+      "path": "src/server/sv_client.c",
+      "sha256": "32c5b94995fb92c844c2b7f5be7a27563300c3dbdc3bbb86505f713b35262c64"
+    },
+    {
+      "path": "src/server/sv_init.c",
+      "sha256": "4c44b5d0aba4c91919f8b385d881aaecd77be80b2584adf595af76497a39a8df"
+    }
+  ],
+  "native": [
+    {
+      "symbol": "checksums",
+      "address": "0x434040",
+      "bytes": 147,
+      "status": "EXECUTED_NATIVE_PARITY",
+      "kind": "complete_function"
+    },
+    {
+      "symbol": "names",
+      "address": "0x4340e0",
+      "bytes": 246,
+      "status": "EXECUTED_NATIVE_PARITY",
+      "kind": "complete_function"
+    },
+    {
+      "symbol": "pure",
+      "address": "0x4341e0",
+      "bytes": 147,
+      "status": "EXECUTED_NATIVE_PARITY",
+      "kind": "complete_function"
+    },
+    {
+      "symbol": "clear",
+      "address": "0x425cf0",
+      "bytes": 67,
+      "status": "EXECUTED_NATIVE_PARITY",
+      "kind": "complete_function"
+    },
+    {
+      "symbol": "refchecksums",
+      "address": "0x434280",
+      "bytes": 205,
+      "status": "EXECUTED_NATIVE_PARITY",
+      "kind": "complete_function"
+    },
+    {
+      "symbol": "refnames",
+      "address": "0x434350",
+      "bytes": 462,
+      "status": "EXECUTED_NATIVE_PARITY",
+      "kind": "complete_function"
+    },
+    {
+      "symbol": "refpure",
+      "address": "0x434520",
+      "bytes": 575,
+      "status": "EXECUTED_NATIVE_PARITY",
+      "kind": "complete_function"
+    },
+    {
+      "symbol": "mark",
+      "address": "0x422a39",
+      "bytes": 187,
+      "status": "EXECUTED_NATIVE_PARITY",
+      "kind": "unchanged_marking_region_with_appended_return"
+    }
+  ],
+  "reference_owner": {
+    "storage": "four bytes at310..313, private layout size unchanged",
+    "general": "witnessed native file-open marking region writes only category0; suffix/levelshots exemptions and sticky nonzero preserved",
+    "module_categories": "Native read path has no shifted QVM-name module marks; legacy producer/helper removed. Slots1/2/3 are retained state, not invented producers.",
+    "clear": "zero clears all four, any nonzero clears1/2; includes localized owners",
+    "export": "all nonlocalized packs admitted by native pointer test for checksum/names; pure2/1 first match then @ and general0 all, only general enters XOR/count; fake checksum repeated in all3categories",
+    "guard": "candidate suffix checks require enough bytes; short native comparison inputs have explicit16-byte readable prefix. No retail invalid-pointer behavior claim."
+  },
+  "address_correction": "E0228 static434510 label was not the entry; full disassembly/execution proves referenced-pure entry434520.",
+  "GamePureChecksum": {
+    "status": "UNCONSUMED_COMPATIBILITY_QUERY_RETAINED",
+    "body": "still queries actual category3; no native counterpart claimed",
+    "active_C_calls_outside_definition": 0
+  },
+  "peer_integration": {
+    "status": "BLOCKED_SEPARATE_CLIENT_SERVER_PURE_CONTRACT",
+    "reason": "Current sv_client parser requires cgame/UI leading tokens; the restored file-open path does not manufacture QVM module-category marks. Native module-category producers and the peer contract remain unverified. Export parity does not qualify peer transport; do not activate or disable pure checks to hide this boundary.",
+    "source": "src/server/sv_client.c:1019",
+    "native_peer_behavior": "UNVERIFIED"
+  },
+  "allow_list_download": "P9M2A5F3 still pending; guards unchanged",
+  "original_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "native_original_bytes_not_published": true
+}

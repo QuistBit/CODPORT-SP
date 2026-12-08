@@ -1,0 +1,245 @@
+diff --git a/src/qcommon/files.c b/src/qcommon/files.c
+index 3fde8d4c3dbd22cafa79dd7bf75b0b368d11dedc..a7acfa63e23bb46f785c4c2578e27a318b9478e3 100644
+--- a/src/qcommon/files.c
++++ b/src/qcommon/files.c
+@@ -242,7 +242,7 @@ typedef struct {
+ 	int checksum;                               // regular checksum
+ 	int pure_checksum;                          // checksum for pure
+ 	int numfiles;                               // number of files in pk3
+-	int referenced;                             // referenced file flags
++	unsigned char referenced[4];                // general, UI, cgame, game reference categories
+ 	int hashSize;                               // hash table size (power of 2)
+ 	fileInPack_t*   *hashTable;                 // hash table
+ 	fileInPack_t*   buildBuffer;                // buffer with the filenames etc.
+@@ -1134,20 +1134,26 @@ qboolean FS_FileCompare( const char *s1, const char *s2 ) {
+ 
+ /*
+ ===========
+-FS_ShiftedStrStr
++FS_MarkPakReference
+ ===========
+ */
+-char *FS_ShiftedStrStr( const char *string, const char *substring, int shift ) {
+-	char buf[MAX_STRING_TOKENS];
+-	int i;
+-
+-	for ( i = 0; substring[i]; i++ ) {
+-		buf[i] = substring[i] + shift;
++static void FS_MarkPakReference( pack_t *pak, const char *filename ) {
++	static const char *excluded[] = { ".shader", ".txt", ".cfg", ".config", ".bot", ".arena", ".menu" };
++	size_t length, i;
++	if ( pak->referenced[0] ) {
++		return;
++	}
++	length = strlen( filename );
++	for ( i = 0; i < sizeof( excluded ) / sizeof( excluded[0] ); ++i ) {
++		size_t suffixLength = strlen( excluded[i] );
++		if ( length >= suffixLength && !Q_stricmp( filename + length - suffixLength, excluded[i] ) ) {
++			return;
++		}
++	}
++	if ( !strstr( filename, "levelshots" ) ) {
++		pak->referenced[0] = 1;
+ 	}
+-	buf[i] = '\0';
+-	return strstr( string, buf );
+ }
+-
+ /*
+ ===========
+ FS_FOpenFileRead
+@@ -1276,39 +1282,7 @@ int FS_FOpenFileRead( const char *filename, fileHandle_t *file, qboolean uniqueF
+ 				if ( !FS_FilenameCompare( pakFile->name, filename ) ) {
+ 					// found it!
+ 
+-					// mark the pak as having been referenced and mark specifics on cgame and ui
+-					// shaders, txt, arena files  by themselves do not count as a reference as
+-					// these are loaded from all pk3s
+-					// from every pk3 file..
+-					l = strlen( filename );
+-					if ( !( pak->referenced & FS_GENERAL_REF ) ) {
+-						if ( Q_stricmp( filename + l - 7, ".shader" ) != 0 &&
+-							 Q_stricmp( filename + l - 4, ".txt" ) != 0 &&
+-							 Q_stricmp( filename + l - 4, ".cfg" ) != 0 &&
+-							 Q_stricmp( filename + l - 7, ".config" ) != 0 &&
+-							 strstr( filename, "levelshots" ) == NULL &&
+-							 Q_stricmp( filename + l - 4, ".bot" ) != 0 &&
+-							 Q_stricmp( filename + l - 6, ".arena" ) != 0 &&
+-							 Q_stricmp( filename + l - 5, ".menu" ) != 0 ) {
+-							pak->referenced |= FS_GENERAL_REF;
+-						}
+-					}
+-
+-					// qagame.qvm	- 13
+-					// dTZT`X!di`
+-					if ( !( pak->referenced & FS_QAGAME_REF ) && FS_ShiftedStrStr( filename, "dTZT`X!di`", 13 ) ) {
+-						pak->referenced |= FS_QAGAME_REF;
+-					}
+-					// cgame.qvm	- 7
+-					// \`Zf^'jof
+-					if ( !( pak->referenced & FS_CGAME_REF ) && FS_ShiftedStrStr( filename, "\\`Zf^'jof", 7 ) ) {
+-						pak->referenced |= FS_CGAME_REF;
+-					}
+-					// ui.qvm		- 5
+-					// pd)lqh
+-					if ( !( pak->referenced & FS_UI_REF ) && FS_ShiftedStrStr( filename, "pd)lqh", 5 ) ) {
+-						pak->referenced |= FS_UI_REF;
+-					}
++					FS_MarkPakReference( pak, filename );
+ 
+ 					if ( uniqueFILE ) {
+ 						// open a new file on the pakfile
+@@ -3094,7 +3068,7 @@ const char *FS_GamePureChecksum( void ) {
+ 	for ( search = fs_searchpaths ; search ; search = search->next ) {
+ 		// is the element a pak file?
+ 		if ( search->pack ) {
+-			if ( search->pack->referenced & FS_QAGAME_REF ) {
++			if ( search->pack->referenced[3] ) {
+ 				Com_sprintf( info, sizeof( info ), "%d", search->pack->checksum );
+ 			}
+ 		}
+@@ -3196,21 +3170,16 @@ The server will send this to the clients so they can check which files should be
+ const char *FS_ReferencedPakChecksums( void ) {
+ 	static char info[BIG_INFO_STRING];
+ 	searchpath_t *search;
+-
+ 	info[0] = 0;
+-
+-	for ( search = fs_searchpaths ; search ; search = search->next ) {
+-		// is the element a pak file?
+-		if ( search->pack ) {
+-			if ( search->pack->referenced || Q_stricmpn( search->pack->pakGamename, BASEGAME, strlen( BASEGAME ) ) ) {
+-				Q_strcat( info, sizeof( info ), va( "%i ", search->pack->checksum ) );
+-			}
++	for ( search = fs_searchpaths; search; search = search->next ) {
++		if ( !search->pack || search->localized ) {
++			continue;
+ 		}
++		// Native admission tests the reference-array address, not its contents.
++		Q_strcat( info, sizeof( info ), va( "%i ", search->pack->checksum ) );
+ 	}
+-
+ 	return info;
+ }
+-
+ /*
+ =====================
+ FS_ReferencedPakPureChecksums
+@@ -3226,34 +3195,31 @@ pure checksums code is not relevant to SP binary anyway
+ */
+ const char *FS_ReferencedPakPureChecksums( void ) {
+ 	static char info[BIG_INFO_STRING];
+-	searchpath_t    *search;
+-	int nFlags, numPaks, checksum;
+-
++	searchpath_t *search;
++	int category, numPaks = 0, checksum = fs_checksumFeed;
+ 	info[0] = 0;
+-	checksum = fs_checksumFeed;
+-
+-	numPaks = 0;
+-	for ( nFlags = FS_GENERAL_REF; nFlags; nFlags = nFlags >> 1 ) {
+-		for ( search = fs_searchpaths ; search ; search = search->next ) {
+-			// is the element a pak file and has it been referenced based on flag?
+-			if ( search->pack && ( search->pack->referenced & nFlags ) ) {
+-				Q_strcat( info, sizeof( info ), va( "%i ", search->pack->pure_checksum ) );
+-				checksum ^= search->pack->pure_checksum;
+-				numPaks++;
++	for ( category = 2; category >= 0; --category ) {
++		if ( category == 0 ) {
++			Q_strcat( info, sizeof( info ), "@ " );
++		}
++		for ( search = fs_searchpaths; search; search = search->next ) {
++			if ( !search->pack || search->localized || !search->pack->referenced[category] ) {
++				continue;
++			}
++			Q_strcat( info, sizeof( info ), va( "%i ", search->pack->pure_checksum ) );
++			if ( category != 0 ) {
++				break;
+ 			}
++			checksum ^= search->pack->pure_checksum;
++			++numPaks;
+ 		}
+ 		if ( fs_fakeChkSum != 0 ) {
+-			// only added if a non-pure file is referenced
+ 			Q_strcat( info, sizeof( info ), va( "%i ", fs_fakeChkSum ) );
+ 		}
+ 	}
+-	// last checksum is the encoded number of referenced pk3s
+-	checksum ^= numPaks;
+-	Q_strcat( info, sizeof( info ), va( "%i ", checksum ) );
+-
++	Q_strcat( info, sizeof( info ), va( "%i ", checksum ^ numPaks ) );
+ 	return info;
+ }
+-
+ /*
+ =====================
+ FS_ReferencedPakNames
+@@ -3264,29 +3230,22 @@ The server will send this to the clients so they can check which files should be
+ */
+ const char *FS_ReferencedPakNames( void ) {
+ 	static char info[BIG_INFO_STRING];
+-	searchpath_t    *search;
+-
++	searchpath_t *search;
+ 	info[0] = 0;
+-
+-	// we want to return ALL pk3's from the fs_game path
+-	// and referenced one's from baseq3
+-	for ( search = fs_searchpaths ; search ; search = search->next ) {
+-		// is the element a pak file?
+-		if ( search->pack ) {
+-			if ( *info ) {
+-				Q_strcat( info, sizeof( info ), " " );
+-			}
+-			if ( search->pack->referenced || Q_stricmpn( search->pack->pakGamename, BASEGAME, strlen( BASEGAME ) ) ) {
+-				Q_strcat( info, sizeof( info ), search->pack->pakGamename );
+-				Q_strcat( info, sizeof( info ), "/" );
+-				Q_strcat( info, sizeof( info ), search->pack->pakBasename );
+-			}
++	for ( search = fs_searchpaths; search; search = search->next ) {
++		if ( !search->pack || search->localized ) {
++			continue;
++		}
++		// Native admission tests the reference-array address, not its contents.
++		if ( *info ) {
++			Q_strcat( info, sizeof( info ), " " );
+ 		}
++		Q_strcat( info, sizeof( info ), search->pack->pakGamename );
++		Q_strcat( info, sizeof( info ), "/" );
++		Q_strcat( info, sizeof( info ), search->pack->pakBasename );
+ 	}
+-
+ 	return info;
+ }
+-
+ /*
+ =====================
+ FS_ClearPakReferences
+@@ -3294,19 +3253,18 @@ FS_ClearPakReferences
+ */
+ void FS_ClearPakReferences( int flags ) {
+ 	searchpath_t *search;
+-
+-	if ( !flags ) {
+-		flags = -1;
+-	}
+ 	for ( search = fs_searchpaths; search; search = search->next ) {
+-		// is the element a pak file and has it been referenced?
+ 		if ( search->pack ) {
+-			search->pack->referenced &= ~flags;
++			search->pack->referenced[1] = 0;
++			search->pack->referenced[2] = 0;
++			if ( !flags ) {
++				search->pack->referenced[0] = 0;
++				search->pack->referenced[3] = 0;
++			}
+ 		}
+ 	}
+ }
+ 
+-
+ /*
+ =====================
+ FS_PureServerSetLoadedPaks

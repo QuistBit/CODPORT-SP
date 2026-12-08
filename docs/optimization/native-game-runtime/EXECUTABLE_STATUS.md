@@ -1,5 +1,7 @@
 # Native executable status
 
+**E0229/0227 — reference-owner review ENGINE built, no new distribution.** files.c1freshTU+61qualified objects/link/3DLLhashreuse/no warnings; [sourceDependencies/module hashes](evidence/iteration-0227/validation-summary.json). Naming/Windows/full-game acceptance unchanged; active/user E0185 archives retained. [evidence/native pack reference owner](evidence/iteration-0227/README.md)
+
 **E0228/0226 — review ENGINE rebuilt, no distribution.** files.c1freshTU+61qualified objects/link,3DLLhashreuse/no warnings; [sourceDependencies/module hashes](evidence/iteration-0226/validation-summary.json). Executable naming/full Windows/game acceptance unchanged; user E0185 archives retained. [evidence/loaded pack exports](evidence/iteration-0226/README.md)
 
 **E0227/0225 — language-policy review ENGINE rebuilt, no distribution.** [evidence/language selection and translation](evidence/iteration-0225/README.md)1freshfiles/61qualified objects/link/3DLLhashreuse/no warnings. [Four module hashes/sourceDependencies](evidence/iteration-0225/validation-summary.json). Active/user GAME/ZIP unchanged; native error/UI/export and full Windows/game acceptance remain partial.

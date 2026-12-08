@@ -1,5 +1,7 @@
 # Cvar status
 
+**E0229/0227 — no new Cvar or changed registration.** Actual sv_referencedPaks/Names producer now exports all nonlocalized packs according to native pointer admission. sv_pure/allow-list validation stays intact; native module producer/peer pure semantics remain separate integration work. Existing language/translation/error7 settings statuses unchanged. [evidence/native pack reference owner](evidence/iteration-0227/README.md)
+
 **E0228/0226 — no Cvar registration change.** sv_paks/sv_pakNames real producer uses loaded exports; the reviewed producer now excludes localized packs as native does. Existing sv_pure/allow-list validation stays enabled; referenced manifest Cvars are not yet native-qualified. cl_language/translation/pending warning/error7 statuses from E0227 remain unchanged. [evidence/loaded pack exports](evidence/iteration-0226/README.md)
 
 **E0227/0225 — cl_languagetranslate has its actual ENGINE consumer; full visible behavior PARTIAL.** [evidence/language selection and translation](evidence/iteration-0225/README.md)
