@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 192,
+  "last_completed_development_iteration": 193,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 128,
+    "completed_iterations_since_anchor": 129,
     "next_full_training_window": [
       70,
       72
@@ -452,38 +452,36 @@
       }
     ],
     "last_research_result": {
-      "id": "E0194-native-ready-loop-service",
-      "iteration": 192,
-      "source_parent": "99a948839ee2ea23560eee7a662d82d5b25308a0",
+      "id": "E0195-native-al2d-loop-software",
+      "iteration": 193,
+      "source_parent": "b55a4e58bc441568ae5bb1bc8b9f979e06eccece",
       "production_src_tree": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
-      "status": "BOUNDED_OFF_READY_LOOP_BASE_CONSUMER_ACCEPTED",
+      "status": "BOUNDED_OFF_AL2D_LOOP_SOFTWARE_ACCEPTED",
       "active_production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "1ed256c4710dd095aee92b7c811d14aa28665190",
-      "loop_original_cases_per_config": 48,
-      "finite_original_cases_per_config": 96,
-      "new_connected_loop_groups_per_config": 6,
+      "proposal_src_tree": "f74a444b14f5b66dec3098ac09882cd0c4399dfb",
+      "new_loop_groups_per_config": 15,
+      "replacement_pool_groups_per_config": 2,
       "host_asan": true,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0192/README.md"
+      "evidence": "evidence/iteration-0193/README.md"
     },
     "last_component_result": {
-      "id": "E0194-native-ready-loop-service",
-      "iteration": 192,
-      "source_parent": "99a948839ee2ea23560eee7a662d82d5b25308a0",
+      "id": "E0195-native-al2d-loop-software",
+      "iteration": 193,
+      "source_parent": "b55a4e58bc441568ae5bb1bc8b9f979e06eccece",
       "production_src_tree": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
-      "status": "BOUNDED_OFF_READY_LOOP_BASE_CONSUMER_ACCEPTED",
+      "status": "BOUNDED_OFF_AL2D_LOOP_SOFTWARE_ACCEPTED",
       "active_production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "1ed256c4710dd095aee92b7c811d14aa28665190",
-      "loop_original_cases_per_config": 48,
-      "finite_original_cases_per_config": 96,
-      "new_connected_loop_groups_per_config": 6,
+      "proposal_src_tree": "f74a444b14f5b66dec3098ac09882cd0c4399dfb",
+      "new_loop_groups_per_config": 15,
+      "replacement_pool_groups_per_config": 2,
       "host_asan": true,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0192/README.md"
+      "evidence": "evidence/iteration-0193/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -529,21 +527,20 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0194-native-ready-loop-service",
-      "iteration": 192,
-      "source_parent": "99a948839ee2ea23560eee7a662d82d5b25308a0",
+      "id": "E0195-native-al2d-loop-software",
+      "iteration": 193,
+      "source_parent": "b55a4e58bc441568ae5bb1bc8b9f979e06eccece",
       "production_src_tree": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
-      "status": "BOUNDED_OFF_READY_LOOP_BASE_CONSUMER_ACCEPTED",
+      "status": "BOUNDED_OFF_AL2D_LOOP_SOFTWARE_ACCEPTED",
       "active_production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "1ed256c4710dd095aee92b7c811d14aa28665190",
-      "loop_original_cases_per_config": 48,
-      "finite_original_cases_per_config": 96,
-      "new_connected_loop_groups_per_config": 6,
+      "proposal_src_tree": "f74a444b14f5b66dec3098ac09882cd0c4399dfb",
+      "new_loop_groups_per_config": 15,
+      "replacement_pool_groups_per_config": 2,
       "host_asan": true,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0192/README.md"
+      "evidence": "evidence/iteration-0193/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -995,7 +992,8 @@
       "E0191 connected native software wet14file OFF patch src394494d/fullc0b74c6;6240cases/12CW source/dry26,142,720 +DSP81,469,440 comparisons exact/config;165deps/ABI/actual PCM reset/newer stage ASan PASS. Wet mono unfiltered law qualified; AL2D/quantum remains.",
       "E0192 src2f45300/full2b2d5c2 actual finite ready service4file OFF patch;96cases/12CW source/DSP734208Q11+3072phase exact; corrected one-worker promotion/zero dry phase/EOF accumulator.2real BASE groups/ASan/165deps/ABI PASS.",
       "E0193 src08e90da/fullb9d9733 finite AL2D software integration onefile OFF patch;14new groups/config ASan +relevant native3D/loops/base/handoff/map,165deps/ABI PASS. Original E0192 math reused unchanged; infinite loop/carry next.",
-      "E0194 src1ed256c/full001b270 ready-source infinite single-buffer loop/full carry connected BASE consumer,2-file OFF patch.48loop+96finiteFULLword original cases/12CW/config and6new caller groups plain+ASan,165deps/ABI PASS. AL loop software intake/refresh/output next."
+      "E0194 src1ed256c/full001b270 ready-source infinite single-buffer loop/full carry connected BASE consumer,2-file OFF patch.48loop+96finiteFULLword original cases/12CW/config and6new caller groups plain+ASan,165deps/ABI PASS. AL loop software intake/refresh/output next.",
+      "E0195 srcf74a444/fullcb2ddd5 actual AL2D loop software intake/refresh/output/handoff,1file OFF.15newloop+2softwarepool groups/config ASan/165deps/ABI PASS, source/DSP E0194 hashes unchanged. Original hardware quantum/real paint partition next."
     ],
     "acceptance": [
       "Own sound branch/server33file proposal separate and unchanged; common transport only separately reviewable paired patch, no SteamDeck/merge/rebase/client clock or renderer work",
@@ -1007,11 +1005,11 @@
       "E0136 closed both CGAME declaration warnings; preserve exact declarations/shared helper; actual paired source/VM/owner/resource components/ASan and changed module ABI builds sufficient",
       "Keep parser/provider HOLD/selectorOFF until whole dependency ready; no repeated channel/loop/kernel/global/P0 audit, then full audio/model/FS/CM bootstrap/profile"
     ],
-    "evidence": "evidence/iteration-0192/README.md",
+    "evidence": "evidence/iteration-0193/README.md",
     "not_external_blocker": true,
-    "review_candidate_src_tree": "1ed256c4710dd095aee92b7c811d14aa28665190",
-    "completed_part": "E0194 genuine infinite single-buffer ready service/full filter carry and prefix-derived zero-dry budget connected to existing canonical BASE2D loop. AL loops still physical. Finite/mixed software current/ownership retained.",
+    "review_candidate_src_tree": "f74a444b14f5b66dec3098ac09882cd0c4399dfb",
+    "completed_part": "E0195 actual native2D loop canonical software intake/refresh/status/mixed output and healthy BASE phase, no physical duplicate. E0194 source/full filter carry and E0193 PCM/ownership retained. Hardware quantum/variable partition/profile bootstrap next.",
     "review_candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
-    "next_concrete_step": "C2B4C2E4C4B2B2C3B: migrate actual admitted nonspatial AL2D loops to the already connected canonical software source/mixed PCM owner. C3A loop service is qualified in E0194; do not repeat unchanged source/DSP grids. Trace and update real intake/canonical capture, SNV_Refresh backend branches, software AL output EOF check (must not retire a loop at consumed buffer EOF), status, clear-mark and healthy handoff. Preserve old sample/pitch/serial/canonical phase on refresh, selection prefix and minimum gain before refusal, no new Fresh/physical source on genuine refresh, stream slots32..44 and native3D/EAL. Use actual CNO/CG-loop/CL-owner output plus short1/5sample loops and pool/refresh/clear/pause/scale/reentry/resident abort/newer-stage tests, relevant ASan/build/ABI. Keep physical cache handoff domain until migrated and never fabricate canonical phase or EOF. Actual hardware-selected quantum/latency/variable paint partition, double-buffer/190-192-193 and whole sound profile/bootstrap/device/save/campaign remain separate. Retain active E0185 Core, strict profile/all owner/resource/clock/PCM seals and user archives; separate review patch, HOLD/selectorOFF."
+    "next_concrete_step": "C2B4C2E4C4B2B2C4A: establish original driver-quantum provenance at the actual ENGINE/MSS sound bootstrap and real outer paint consumer. Current SWS_Begin lazily initializes C1SWCore from the first paint frame count; E0192 proved MSS driver+3c build bytes and +340 mono bytes are latched at initialization, not reselected by each DF90 output pointer. Trace actual original digital-driver open/preferences/output-buffer sizing and native S_PaintChannels/S_AL_RenderBlock partitioning. Reuse E0194 source/DSP arithmetic; qualify only missing bootstrap/quantum selection and output ownership. Do not invent a quantum from a test constant or equate hardware latency with a software paint slice. If evidence suffices, connect a bounded production fixed-quantum owner/staging consumer with partial pulls, pause/room/tail and exact source/DSP/PCM publication/abort seals; no unused getter or another unchanged oracle grid. Hardware/device-dependent facts require a specific local witness, otherwise record the narrow gap and advance another ready profile/bootstrap task. Keep native3D/EAL, streams32..44/double-buffer/190-192-193 and physical cache handoff domains separate. Preserve active E0185 Core, strict profile/all owner/resource/clock/PCM seals and user archives, HOLD/selectorOFF; whole sound profile/bootstrap/device/save/campaign still pending."
   }
 }
