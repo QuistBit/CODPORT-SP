@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 185,
+  "last_completed_development_iteration": 186,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 121,
+    "completed_iterations_since_anchor": 122,
     "next_full_training_window": [
       70,
       72
@@ -452,40 +452,38 @@
       }
     ],
     "last_research_result": {
-      "id": "E0187-canonical-pcm-owner",
-      "iteration": 185,
-      "source_parent": "a3627e841c1ee430c196821d0ccf45974e51e4d4",
+      "id": "E0188-connected-canonical-base2d-source",
+      "iteration": 186,
+      "source_parent": "5217a77d94d2aaef3913d92a5325bb21ab0e2421",
       "production_src_tree": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
-      "status": "BOUNDED_OFF_CANONICAL_PRODUCER_LEGACY_CONSUMER_ACCEPTED",
+      "status": "BOUNDED_OFF_BASE2D_CANONICAL_SOURCE_PHASE_PCM_ACCEPTED",
       "production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "2a32627c9505bf642e05af86746a07a97ba3fe12",
-      "canonical_groups_per_config": 107,
-      "raw_allocations": 108,
-      "raw_frees": 108,
-      "reset_groups": 1,
+      "proposal_src_tree": "39fbf51c857c4abd737817d2178e17dd3f2aa89b",
+      "source_original_cases": 1440,
+      "source_scalar_comparisons": 1039104,
+      "source_phase_checks": 5760,
+      "bounds_groups_per_config": 1200,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0185/README.md",
-      "summary": "E0187 B2A: actual owned canonical PCM before conversion and actual legacy decoder consumer; bounded OFF prerequisite accepted. Native software source/bus/PCM remains B2B."
+      "evidence": "evidence/iteration-0186/README.md"
     },
     "last_component_result": {
-      "id": "E0187-canonical-pcm-owner",
-      "iteration": 185,
-      "source_parent": "a3627e841c1ee430c196821d0ccf45974e51e4d4",
+      "id": "E0188-connected-canonical-base2d-source",
+      "iteration": 186,
+      "source_parent": "5217a77d94d2aaef3913d92a5325bb21ab0e2421",
       "production_src_tree": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
-      "status": "BOUNDED_OFF_CANONICAL_PRODUCER_LEGACY_CONSUMER_ACCEPTED",
+      "status": "BOUNDED_OFF_BASE2D_CANONICAL_SOURCE_PHASE_PCM_ACCEPTED",
       "production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "2a32627c9505bf642e05af86746a07a97ba3fe12",
-      "canonical_groups_per_config": 107,
-      "raw_allocations": 108,
-      "raw_frees": 108,
-      "reset_groups": 1,
+      "proposal_src_tree": "39fbf51c857c4abd737817d2178e17dd3f2aa89b",
+      "source_original_cases": 1440,
+      "source_scalar_comparisons": 1039104,
+      "source_phase_checks": 5760,
+      "bounds_groups_per_config": 1200,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0185/README.md",
-      "summary": "107groups/config plain+ASan,108raw allocs=frees; actual published/pending reset, retained source/wet pipeline, full x86 build/165deps/unchanged pairedABI PASS."
+      "evidence": "evidence/iteration-0186/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -531,21 +529,21 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0187-canonical-pcm-owner",
-      "iteration": 185,
-      "source_parent": "a3627e841c1ee430c196821d0ccf45974e51e4d4",
+      "id": "E0188-connected-canonical-base2d-source",
+      "iteration": 186,
+      "source_parent": "5217a77d94d2aaef3913d92a5325bb21ab0e2421",
       "production_src_tree": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
-      "status": "BOUNDED_OFF_CANONICAL_PRODUCER_LEGACY_CONSUMER_ACCEPTED",
+      "status": "BOUNDED_OFF_BASE2D_CANONICAL_SOURCE_PHASE_PCM_ACCEPTED",
       "production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "2a32627c9505bf642e05af86746a07a97ba3fe12",
-      "canonical_groups_per_config": 107,
-      "raw_allocations": 108,
-      "raw_frees": 108,
-      "reset_groups": 1,
+      "proposal_src_tree": "39fbf51c857c4abd737817d2178e17dd3f2aa89b",
+      "source_original_cases": 1440,
+      "source_scalar_comparisons": 1039104,
+      "source_phase_checks": 5760,
+      "bounds_groups_per_config": 1200,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0185/README.md"
+      "evidence": "evidence/iteration-0186/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -990,7 +988,8 @@
       "E0184 original integrated MSS software DSP/288cases x2alloc/12CW plus sample/master/stream/room/gain/volume/tail contract; authored post-send input; full resampler/finalPCM/device unqualified. Original raw gamma5/3-pan.3 and linearQ11wet are separate from EAX3. No new proposal or production change.",
       "E0185 active server Core phase fix must be retained in next composition; latest iteration0181 audio candidate itself is unchanged and does not contain this new fix.",
       "E0186 source->merge->sharedDSP->copy290cases/12CW; unitQ11/Q8control exact; actual ResampleSfx erases odd samples and cannot supply original data for pitch.5. Require owned canonical PCM before conversion/free, paired with real native consumer. Active E0185 Core must survive next composition.",
-      "E0187 B2A source2a32627/full1fcd238: canonical producer/actual legacy consumer; active E0185 Core explicitly retained"
+      "E0187 B2A source2a32627/full1fcd238: canonical producer/actual legacy consumer; active E0185 Core explicitly retained",
+      "E0188 B2B1 real canonical BASE2D PCM source src39fbf51/fullecc6c43 and original source1440case/5760phase exact; existing BASE gain/Q8 not original wet bus"
     ],
     "acceptance": [
       "Own sound branch/server33file proposal separate and unchanged; common transport only separately reviewable paired patch, no SteamDeck/merge/rebase/client clock or renderer work",
@@ -1002,11 +1001,11 @@
       "E0136 closed both CGAME declaration warnings; preserve exact declarations/shared helper; actual paired source/VM/owner/resource components/ASan and changed module ABI builds sufficient",
       "Keep parser/provider HOLD/selectorOFF until whole dependency ready; no repeated channel/loop/kernel/global/P0 audit, then full audio/model/FS/CM bootstrap/profile"
     ],
-    "evidence": "evidence/iteration-0185/README.md",
+    "evidence": "evidence/iteration-0186/README.md",
     "not_external_blocker": true,
-    "review_candidate_src_tree": "2a32627c9505bf642e05af86746a07a97ba3fe12",
-    "completed_part": "E0187 C4B2A canonical producer/real legacy consumer and actual published/staged reset accepted, bounded OFF prerequisite only. Native bus B2B pending.",
+    "review_candidate_src_tree": "39fbf51c857c4abd737817d2178e17dd3f2aa89b",
+    "completed_part": "E0188 B2B1 actual BASE2D canonical source/phase/PCM accepted OFF; original gamma/Q11 gain/shared bus/AL2D binding B2B2 pending.",
     "review_candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
-    "next_concrete_step": "C2B4C2E4C4B2B: connect retained canonical bytes to the actual native software2D source/resampler, driver-owned shared DSP bus and final PCM output. Use E0186 source16.16/history/Q11/merge-copy vectors and E0184 DSP/room/tail/gamma-pan evidence; preserve real resource/canonical serial/source/clock/class/PCM/reset/reentry/delete/reuse leases. Extend actual consumers/currentness, not a standalone public buffer getter. Streams/close/190-192-193 loops remain separate. Keep HOLD/selectorOFF and user E0185 unchanged."
+    "next_concrete_step": "C2B4C2E4C4B2B2: bind actual software2D source gain/master/class to original stored gamma5/3-pan.3 and per-source Q11 dry/wet coefficients, connect one driver-owned shared DSP/room/tail bus and final PCM consumer. Make actual software2D source work with AL output as well as BASE without duplicate physical playback; retain source/resource/canonical serial/audio-instance/current-output and reset/delete/reuse/reentry seals. Reuse E0184 DSP and E0186/E0188 source vectors against changed production consumers, not another unchanged observer series. Existing BASE gain/Q8 remains unqualified for original volume equivalence; streams/close/190-192-193 loops separate. HOLD/selectorOFF and user E0185 unchanged."
   }
 }
