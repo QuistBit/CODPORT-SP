@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 216,
+  "last_completed_development_iteration": 217,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 152,
+    "completed_iterations_since_anchor": 153,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 216
+      "last_checked_iteration": 217
     }
   },
   "last_full_training_attempt": {
@@ -452,48 +452,44 @@
       }
     ],
     "last_research_result": {
-      "id": "E0218-Cvar-latch-archive",
-      "iteration": 216,
-      "source_parent": "9b9490b3107c0bdbdd7067c4805ebefc6168dd82",
+      "id": "E0219-connected-config-persistence",
+      "iteration": 217,
+      "source_parent": "125a04fd3e3fb87d76990cb486a46b3a0ba37f33",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
       "candidate_tree": "60e7f4c3c639950c44f77117b431a9df2986f051",
       "candidate_src_tree": "4be9419afab3e4380fef15867c8651ed72147cfa",
-      "status": "CVAR_ARCHIVE_COMPONENT_PASS_CONNECTED_STARTUP_PENDING",
+      "status": "CONNECTED_STARTUP_COMPONENT_PASS_FULL_VFS_OS_PENDING",
       "active_production_changed": false,
-      "proposal_changed": true,
-      "component_groups": 11,
-      "control_differences": 5,
-      "candidate_differences": 0,
-      "original_CFG_variables": 289,
+      "proposal_changed": false,
+      "component_modes": 5,
+      "component_children": 20,
+      "default_bindings": 29,
+      "native_conditional_instructions": 279,
       "host_asan": true,
-      "ENGINE_fresh_TUs": 1,
-      "ENGINE_reused_TUs": 61,
-      "DLLs_reused": 3,
+      "modules_reused": 4,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0216/README.md"
+      "evidence": "evidence/iteration-0217/README.md"
     },
     "last_component_result": {
-      "id": "E0218-Cvar-latch-archive",
-      "iteration": 216,
-      "source_parent": "9b9490b3107c0bdbdd7067c4805ebefc6168dd82",
+      "id": "E0219-connected-config-persistence",
+      "iteration": 217,
+      "source_parent": "125a04fd3e3fb87d76990cb486a46b3a0ba37f33",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
       "candidate_tree": "60e7f4c3c639950c44f77117b431a9df2986f051",
       "candidate_src_tree": "4be9419afab3e4380fef15867c8651ed72147cfa",
-      "status": "CVAR_ARCHIVE_COMPONENT_PASS_CONNECTED_STARTUP_PENDING",
+      "status": "CONNECTED_STARTUP_COMPONENT_PASS_FULL_VFS_OS_PENDING",
       "active_production_changed": false,
-      "proposal_changed": true,
-      "component_groups": 11,
-      "control_differences": 5,
-      "candidate_differences": 0,
-      "original_CFG_variables": 289,
+      "proposal_changed": false,
+      "component_modes": 5,
+      "component_children": 20,
+      "default_bindings": 29,
+      "native_conditional_instructions": 279,
       "host_asan": true,
-      "ENGINE_fresh_TUs": 1,
-      "ENGINE_reused_TUs": 61,
-      "DLLs_reused": 3,
+      "modules_reused": 4,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0216/README.md"
+      "evidence": "evidence/iteration-0217/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -539,26 +535,24 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0218-Cvar-latch-archive",
-      "iteration": 216,
-      "source_parent": "9b9490b3107c0bdbdd7067c4805ebefc6168dd82",
+      "id": "E0219-connected-config-persistence",
+      "iteration": 217,
+      "source_parent": "125a04fd3e3fb87d76990cb486a46b3a0ba37f33",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
       "candidate_tree": "60e7f4c3c639950c44f77117b431a9df2986f051",
       "candidate_src_tree": "4be9419afab3e4380fef15867c8651ed72147cfa",
-      "status": "CVAR_ARCHIVE_COMPONENT_PASS_CONNECTED_STARTUP_PENDING",
+      "status": "CONNECTED_STARTUP_COMPONENT_PASS_FULL_VFS_OS_PENDING",
       "active_production_changed": false,
-      "proposal_changed": true,
-      "component_groups": 11,
-      "control_differences": 5,
-      "candidate_differences": 0,
-      "original_CFG_variables": 289,
+      "proposal_changed": false,
+      "component_modes": 5,
+      "component_children": 20,
+      "default_bindings": 29,
+      "native_conditional_instructions": 279,
       "host_asan": true,
-      "ENGINE_fresh_TUs": 1,
-      "ENGINE_reused_TUs": 61,
-      "DLLs_reused": 3,
+      "modules_reused": 4,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0216/README.md"
+      "evidence": "evidence/iteration-0217/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -609,9 +603,9 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_P9_task": {
-      "id": "P9M2A5C",
+      "id": "P9M2A5D",
       "status": "TODO",
-      "next_concrete_step": "P9M2A5C compose the unchanged connected C1R recommendation consumer with the now-qualified actual Cvar/command/archive objects and original default/user/configure resources. Verify first-run recommendedSet/hardware/checksum persistence and restart/latch ownership across the real initialization boundary; retain original post-recommendation ARCHIVE clear, then actual subsystem registration can mark dirty again. Extend only the uncovered VFS/default/binding boundary, not the closed CSV/hardware/latch grids. Use exact iteration0216/proposal and reuse E0217 common/Windows and E0218 native/core/build pins until dependencies change. Full Windows/early localization/graphics/startup and campaign remain pending; keep all shared review patches separate from server owner/OFF sound/E0185 and do not activate/merge prematurely."
+      "next_concrete_step": "P9M2A5D qualify the remaining actual production filesystem boundary for configuration startup: real files.c readers/writers, original PK3/default/configure search priority, config.cfg presence including empty files, read-only legacy fallback and automatic config.cfg output under base/home/game paths. First inspect existing path owners and reuse qualified Cvar/command/key/C1R/native/build pins; exercise only the missing resource/path integration, implement a connected correction only if a concrete mismatch is proven. Keep assets private and shared patches separate. Do not extend closed hardware/CSV/latch grids or retry devices/GUI without an uncovered mechanism. Windows early localization/real hardware/full startup remain separate pending acceptance."
     },
     "pre_existing_CG_declaration_warnings": {
       "evidence": "evidence/iteration-0200/validation-summary.json",
@@ -646,14 +640,14 @@
       "replay_only_with_new_dependency": true
     },
     "user_config_owner_review": {
-      "status": "CVAR_ARCHIVE_COMPONENT_PASS_CONNECTED_STARTUP_PENDING",
+      "status": "CONNECTED_STARTUP_COMPONENT_PASS_FULL_VFS_OS_PENDING",
       "candidate_tree": "60e7f4c3c639950c44f77117b431a9df2986f051",
       "candidate_src_tree": "4be9419afab3e4380fef15867c8651ed72147cfa",
       "not_applied": true,
-      "evidence": "evidence/iteration-0216/README.md",
+      "evidence": "evidence/iteration-0217/README.md",
       "remaining": [
-        "actual connected default/user/CFG/profile/checksum persistence",
-        "full VFS and Windows localization/graphics/startup"
+        "actual production VFS resource priority/base-home-game paths",
+        "full Windows early localization/graphics/hardware/startup"
       ]
     },
     "rejected_recommendation_interpretations": {
@@ -1139,7 +1133,7 @@
     "review_candidate_src_tree": "7e9f97f1bfc9e7ba647b4f48b64d537ea4aec06f",
     "completed_part": "E0200 coupled original requested-bit contract9ENGINE/8direct controls and1280copy cases/config ASan. ENGINE raw1/2both requestWFX16, literal8different; guessed Cvar8quantizer rejected, no production/inert setting. E0199 mono composition unchanged, whole profile/native key metadata/device/UI/game pending.",
     "review_candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
-    "next_concrete_step": "Keep frozen OFF sound unchanged; continue independent P9M2A5C compose the unchanged connected C1R recommendation consumer with the now-qualified actual Cvar/command/archive objects and original default/user/configure resources. Verify first-run recommendedSet/hardware/checksum persistence and restart/latch ownership across the real initialization boundary; retain original post-recommendation ARCHIVE clear, then actual subsystem registration can mark dirty again. Extend only the uncovered VFS/default/binding boundary, not the closed CSV/hardware/latch grids. Use exact iteration0216/proposal and reuse E0217 common/Windows and E0218 native/core/build pins until dependencies change. Full Windows/early localization/graphics/startup and campaign remain pending; keep all shared review patches separate from server owner/OFF sound/E0185 and do not activate/merge prematurely.",
+    "next_concrete_step": "Keep frozen OFF sound unchanged; continue independent P9M2A5D qualify the remaining actual production filesystem boundary for configuration startup: real files.c readers/writers, original PK3/default/configure search priority, config.cfg presence including empty files, read-only legacy fallback and automatic config.cfg output under base/home/game paths. First inspect existing path owners and reuse qualified Cvar/command/key/C1R/native/build pins; exercise only the missing resource/path integration, implement a connected correction only if a concrete mismatch is proven. Keep assets private and shared patches separate. Do not extend closed hardware/CSV/latch grids or retry devices/GUI without an uncovered mechanism. Windows early localization/real hardware/full startup remain separate pending acceptance.",
     "driver_quantum_live_blocker": {
       "task": "C4A2",
       "status": "BLOCKED",

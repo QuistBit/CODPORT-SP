@@ -1,0 +1,60 @@
+{
+  "status": "CONNECTED_STARTUP_COMPONENT_PASS_FULL_VFS_OS_PENDING",
+  "modes": [
+    "first",
+    "second",
+    "third",
+    "override",
+    "legacy"
+  ],
+  "processes_per_mode": 2,
+  "modes_per_sanitizer": 5,
+  "sanitizers": [
+    "plain",
+    "ASan"
+  ],
+  "canonical_archived_values_and_bindings_match": true,
+  "binding_count": 29,
+  "first_boot": {
+    "configure_executed_once": true,
+    "profile_archived": true,
+    "recommendedSet": 1,
+    "sys_configSum_archived": false,
+    "reason": "recommendedSet short circuit skips checksum getter; profile saver force-sets checksum without adding ARCHIVE"
+  },
+  "second_boot": {
+    "configure_not_reexecuted": true,
+    "sys_configSum_archived": true,
+    "checksum_acknowledged_without_prompt": true
+  },
+  "third_boot": {
+    "canonical_mapping_identical_to_second": true
+  },
+  "override": {
+    "final_cli_r_picmip": 3,
+    "original_override_order_retained": true
+  },
+  "legacy": {
+    "authored_read_only_legacy_preserved": true,
+    "r_picmip": 4,
+    "hardware_change_prompt_NO": 1,
+    "checksum_zero_acknowledged": true,
+    "automatic_write_only_config_cfg": true
+  },
+  "clear": "original post-recommendation ARCHIVE clear retained; actual r_picmip registration re-dirties",
+  "boundaries": [
+    "full production Cvar/command/q_shared objects",
+    "ten unchanged extracted production key functions/five keyname tables",
+    "exact production config queue/CLI parser/override functions/common writer/C1R consumer",
+    "native full recommendation/parser/profile/Cvar/writer plus finite startup window",
+    "authored OS hardware record 1000MHz/256MB/64MB and NO prompt leaves",
+    "scoped owned FS backend with private original default/configure resources, not full VFS"
+  ],
+  "limitations": [
+    "not original native command interpreter or key ABI",
+    "no full Com_Init/renderer/Windows/locale or real hardware acceptance",
+    "no input/UserCmd/game/campaign acceptance",
+    "native sorted list versus port insertion order: no byte/order equivalence"
+  ],
+  "no_game_or_speed_claim": true
+}

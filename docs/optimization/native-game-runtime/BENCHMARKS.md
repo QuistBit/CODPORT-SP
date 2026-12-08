@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0219/0217 — functional comparison only.** Five modes/native+port/plain+ASan=20bounded children;29bindings/canonical archive23→24 match. [Source/binary/resource hashes, commands and process CPU/wall/memory](evidence/iteration-0217/validation-summary.json). No timing repetition or engine performance claim; four modules reused.
+
 **E0218/0216 — functional A/B only, no speed claim.** Old control5differences/new0 across11groups; candidate plain+ASan,289original CFG variables,9native functions/97conditional preservation, ENGINE1fresh/61objects/link/3DLL reuse. [CPU/wall/memory/commands/hashes](evidence/iteration-0216/validation-summary.json). Canonical file mappings match; original/port byte ordering differs.
 
 **E0217/0215 — reconstruction correctness, no speed claim.**70common+194Windows groups/config plain+ASan, ENGINE3freshTUs/59reused/link/3DLL reuse. Timer samples are formula/ownership witnesses only. [Commands/CPU/wall/memory/candidate/module hashes](evidence/iteration-0215/validation-summary.json). Active GAME tick/renderer performance not measured.
