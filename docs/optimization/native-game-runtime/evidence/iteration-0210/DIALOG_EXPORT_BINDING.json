@@ -1,0 +1,18 @@
+{
+  "status": "RESOLVED_CAPTURED_IAT_TO_DIRECT_USER32_MessageBoxA_EXPORT",
+  "source": "resolve_dialog_export.c",
+  "source_sha256": "92253e138acd84f2b6651ca34af7387966d18aab687169452812d34e6ecc9fe1",
+  "original_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "IAT": "0x5332d4",
+  "captured_pointer": "0x75dc1490",
+  "current_x86_user32_base": "0x75d30000",
+  "direct_export": "MessageBoxA",
+  "current_GetProcAddress_pointer": "0x7406ee20",
+  "current_address_inequality": true,
+  "method": "Read current x86 USER32 PE export names/ordinals/functions. Captured IAT equals module base plus direct named MessageBoxA export RVA. GetProcAddress currently returns a different pointer; its cause is not established.",
+  "direct_export_invoked": false,
+  "shim_or_session_changed": false,
+  "probe_compile_stdout_sha256": "b298c3df80cd7ae84ac8c92179be7855b3089db26697d38df942536afe48c7ea",
+  "probe_run_stdout_sha256": "fa221ad84db6081865512c724fada595ea1278337d996ba1c3a251d01c6ec994",
+  "limits": "Current captured address/current module witness, not cross-boot address identity or a reason to bypass GetProcAddress in production. No dialog invoked."
+}
