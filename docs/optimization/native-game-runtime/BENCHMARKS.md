@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0221/0219 — functional reconstruction, no speed claim.**15actual VFS groups and62native comparisons/configuration, plain+ASan; prior foreign-locale control differs as expected, candidate filters/selects correctly. ENGINE1freshfiles/61objects/link/3DLLreuse. [Commands/source/binary/object/resource hashes/process CPU/wall/memory](evidence/iteration-0219/validation-summary.json). No full-server or hardware performance inference.
+
 **E0220/0218 — functional FS/reference evidence only.** Actual files.c14groups and native insertion/eligibility18groups, each plain+ASan; expected native-localization mismatch is recorded. [Commands/source/binary/resource hashes/process CPU/wall/memory](evidence/iteration-0218/validation-summary.json). No repeated timing/engine performance claim; four module hashes reused.
 
 **E0219/0217 — functional comparison only.** Five modes/native+port/plain+ASan=20bounded children;29bindings/canonical archive23→24 match. [Source/binary/resource hashes, commands and process CPU/wall/memory](evidence/iteration-0217/validation-summary.json). No timing repetition or engine performance claim; four modules reused.

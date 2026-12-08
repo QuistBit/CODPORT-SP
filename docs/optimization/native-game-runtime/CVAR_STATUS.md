@@ -1,5 +1,7 @@
 # Cvar status
 
+**E0221/0219 — localized PK3 ownership component PASS, complete FS PARTIAL.** Implemented native localized PK3 metadata, insertion, language token/sort and eligibility in the isolated configuration review. Early cl_language and the original fs_ignoreLozalized owners feed four real lookup/list consumers. The authored foreign-language counterexample now selects English or French correctly, and ignore filters localized resources. Localized game_language directory creation and full startup remain pending. Private node20B and four real query consumers, cl_language0/flags33 and fs_ignoreLozalized0/flags544; no public DLL/header/syscall ABI change.15VFS/62C-native/plain+ASan/ENGINE1freshTU/link. New reviewfc86e0b8838132322fc13e863c1ddfc3e612c062/src090d6b5fc46399eb9d74b76d634594e9337e5ddf unactivated; directory/bootstrap/reference/export/Windows/game acceptance remains pending. [evidence/localized PK3 ownership](evidence/iteration-0219/README.md)
+
 **E0220/0218 — native filesystem Cvar consumers identified, implementation pending.** [evidence/real VFS and missing locale owner](evidence/iteration-0218/README.md)
 
 | Original name | Default/flags | Active port status | Actual consumer |

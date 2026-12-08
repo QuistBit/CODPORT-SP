@@ -1,0 +1,86 @@
+{
+  "parent": "377df9a97146176dd6d0cf2a56cbcf83100b90af",
+  "previous_candidate": "60e7f4c3c639950c44f77117b431a9df2986f051",
+  "candidate_tree": "fc86e0b8838132322fc13e863c1ddfc3e612c062",
+  "candidate_src_tree": "090d6b5fc46399eb9d74b76d634594e9337e5ddf",
+  "candidate_tools_tree": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "production_files": [
+    {
+      "path": "src/qcommon/cod1_fs_localized_owner.inc",
+      "sha256": "043d7e7d811e7099d46abd9ad9a7bca591d956cc0417fe5eab3f37cdb836d108",
+      "git_blob": "0c4a424aa8c0dd3e29b9df3fd35788b12f099662"
+    },
+    {
+      "path": "src/qcommon/cod1_recommended_config.inc",
+      "sha256": "b8bb1154206644855642150667b2a46c0d1b54a4750b56f0e3a92547c4b48a8f",
+      "git_blob": "c14052338af50108272b36152734fb8707568530"
+    },
+    {
+      "path": "src/qcommon/cod1_recommended_hardware.h",
+      "sha256": "afd587dea271a8f3ab40f22b0715a020a81a37249cfa80a9bfc97cb8543e189a",
+      "git_blob": "0100ce7e24eb05e8f6a4d92128ded6b291032070"
+    },
+    {
+      "path": "src/qcommon/cod1_startup_safe_mode.h",
+      "sha256": "78b8c8c20dbe9dde8b1452a05e519d8671ec95bce1cdda1765997cef8930c561",
+      "git_blob": "781eb6852c3293a56d8b6aa21bd3c9cfa3049b20"
+    },
+    {
+      "path": "src/qcommon/cod1_user_config_owner.h",
+      "sha256": "d849b7372346f9d70718cae54bcc3d2cfd9ed00dda366c3637de7062de4f143e",
+      "git_blob": "2950f662478524691a4af627322185cc833e5b9c"
+    },
+    {
+      "path": "src/qcommon/common.c",
+      "sha256": "724673a95d462a40fabd2dcadd907f5e0b1fed07ad45ff6b47ec66b801abdfa1",
+      "git_blob": "afadede0222fbc706c3243c561ca5dccef687d59"
+    },
+    {
+      "path": "src/qcommon/cvar.c",
+      "sha256": "213c3df0777d92b73bff73a00eabf7f601162874ab9ef1f805b88ef13d7691a9",
+      "git_blob": "38f44f102be80b64e85513bae3f93569b75b343e"
+    },
+    {
+      "path": "src/qcommon/files.c",
+      "sha256": "a6db2070884889000b7444022ae4c3c6c12d288302f2497f70399a470935de03",
+      "git_blob": "21ab0e3293256c14992301c9f6abda6d6cf42ad9"
+    },
+    {
+      "path": "src/win32/win_cod1_recommended_hardware.inc",
+      "sha256": "3b4f14f49db20ffd0f1541e45ad427bfe7f4f14d203746f4956ce9b036f92c95",
+      "git_blob": "6b9bcbbc7f5a6919bed3e2a1ea8398a53f5fe0e2"
+    },
+    {
+      "path": "src/win32/win_cod1_startup_owner.inc",
+      "sha256": "991d93b5728b9f07e01ec24843b263d8711af5d2e778a34cc40b0485988134b1",
+      "git_blob": "602ac5e2d23023a54ee8a61f769175fc6bfaab7b"
+    },
+    {
+      "path": "src/win32/win_main.c",
+      "sha256": "6f95413e886fb9555dcdc41964a42a8487c262a573a46ea46d0d3f44ec019c0f",
+      "git_blob": "27047436b1a77f2f97b9104c05b0e679765f864f"
+    }
+  ],
+  "changed_since_E0218": [
+    "src/qcommon/cod1_fs_localized_owner.inc",
+    "src/qcommon/files.c"
+  ],
+  "patches": {
+    "localized": {
+      "path": "proposed-localized-filesystem-owner.patch",
+      "sha256": "f5af9403eba7f9f0a2d39f25caae7c95b2e7aea283c45ea108e3e5b3b7735588",
+      "source_base": "60e7f4c3c639950c44f77117b431a9df2986f051",
+      "replay": "PASS exact candidate src tree"
+    },
+    "complete": {
+      "path": "proposed-complete-filesystem-owner.patch",
+      "sha256": "251c9722dd13b05c5a4bf288e4a588dbaa443701a2bf1ab2817a3dcaa8ccaefa",
+      "source_base": "377df9a97146176dd6d0cf2a56cbcf83100b90af",
+      "replay": "PASS exact candidate src tree"
+    }
+  },
+  "review_only": true,
+  "not_applied": true,
+  "native_server_owner_not_applied": true,
+  "OFF_sound_not_applied": true
+}
