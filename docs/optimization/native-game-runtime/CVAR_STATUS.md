@@ -1,5 +1,7 @@
 # Cvar status
 
+**E0230/0228 — no Cvar registration change.** Existing sv_pure checksum allow-list remains enforced; FS_PakIsPure matches25native cases unchanged. Package request policy is restored, not a download/validation disable setting. Native server metadata/Cvar-command consumers are next. Language/error7 statuses unchanged. [evidence/native pak comparison](evidence/iteration-0228/README.md)
+
 **E0229/0227 — no new Cvar or changed registration.** Actual sv_referencedPaks/Names producer now exports all nonlocalized packs according to native pointer admission. sv_pure/allow-list validation stays intact; native module producer/peer pure semantics remain separate integration work. Existing language/translation/error7 settings statuses unchanged. [evidence/native pack reference owner](evidence/iteration-0227/README.md)
 
 **E0228/0226 — no Cvar registration change.** sv_paks/sv_pakNames real producer uses loaded exports; the reviewed producer now excludes localized packs as native does. Existing sv_pure/allow-list validation stays enabled; referenced manifest Cvars are not yet native-qualified. cl_language/translation/pending warning/error7 statuses from E0227 remain unchanged. [evidence/loaded pack exports](evidence/iteration-0226/README.md)

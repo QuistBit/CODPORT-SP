@@ -1,0 +1,24 @@
+diff --git a/src/qcommon/files.c b/src/qcommon/files.c
+index a7acfa63e23bb46f785c4c2578e27a318b9478e3..4688e3bda3bf0424b8e1f7494eeaacc8333939f3 100644
+--- a/src/qcommon/files.c
++++ b/src/qcommon/files.c
+@@ -2759,6 +2759,10 @@ FS_idPak
+ qboolean FS_idPak( char *pak, char *base ) {
+ 	int i;
+ 
++	if ( !FS_FilenameCompare( pak, va( "%s/mp_bin", base ) ) ) {
++		return qtrue;
++	}
++
+ 	for ( i = 0; i < NUM_ID_PAKS; i++ ) {
+ 		if ( !FS_FilenameCompare( pak, va( "%s/pak%d", base, i ) ) ) {
+ 			break;
+@@ -2821,7 +2825,7 @@ qboolean FS_ComparePaks( char *neededpaks, int len, qboolean dlstring ) {
+ 		havepak = qfalse;
+ 
+ 		// never autodownload any of the id paks
+-		if ( FS_idPak( fs_serverReferencedPakNames[i], "baseq3" ) || FS_idPak( fs_serverReferencedPakNames[i], "missionpack" ) ) {
++		if ( FS_idPak( fs_serverReferencedPakNames[i], BASEGAME ) ) {
+ 			continue;
+ 		}
+ 

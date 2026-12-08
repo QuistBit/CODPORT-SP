@@ -1,5 +1,7 @@
 # Configuration status
 
+**E0230/0228 — configuration semantics unchanged.**28actual FS/ZIP/Cvar/config groups pass/plain+ASan, including real metadata setter→package request/collision formatting. Recommendation/archive/selection sources unchanged; no mission-specific CFG or original-resource modifications. [evidence/native pak comparison](evidence/iteration-0228/README.md)
+
 **E0229/0227 — original config execution retained under new pack owner.** Actual config/existence reads do not mark general; full FS/ZIP/Cvar/config/home/mod and51-file catalog controls pass in26VFS groups/plain+ASan. No special mission CFG or modified original resources. Recommendation/archive/selection sources unchanged. [evidence/native pack reference owner](evidence/iteration-0227/README.md)
 
 **E0228/0226 — configuration execution unchanged.** Localized pack export membership restored at the real FS producer; original default.cfg, recommendation/archive order, selection/translation and config resource reads are unchanged. Existing sufficient E0227 checks reused. [evidence/loaded pack exports](evidence/iteration-0226/README.md)

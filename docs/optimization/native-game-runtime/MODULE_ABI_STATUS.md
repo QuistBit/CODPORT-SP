@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0230/0228 — no declaration/syscall/module ABI increment.** Generic FS_idPak behavior gains native mp_bin class; actual shared server caller is mapped and retained. FS_ComparePaks native main-root policy restored. Native module/peer pure integration remains BLOCKED; no server transfer acceptance or automatic integration. [evidence/native pak comparison](evidence/iteration-0228/README.md)
+
 **E0229/0227 — no declaration/syscall/DLL ABI increment; pure semantic boundary explicit.** Private pack reference storage changes int→4bytes with identical x86 layout; clear signatures retained. Referenced pure output now uses native category ordering. Current sv_client parser/module producer integration remains BLOCKED/unaccepted; no automatic client/server change or disabled validation. [evidence/native pack reference owner](evidence/iteration-0227/README.md)
 
 **E0228/0226 — no new module ABI.** Private FS loaded exporters preserve signatures/string storage and formatting; only localized membership changes. Native reference bytes/clear semantics remain pending with actual producers, current bitmask ABI is not declared native. No UI/CG/GAME transport integration. [evidence/loaded pack exports](evidence/iteration-0226/README.md)

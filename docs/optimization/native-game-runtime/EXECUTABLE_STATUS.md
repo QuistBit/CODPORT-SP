@@ -1,5 +1,7 @@
 # Native executable status
 
+**E0230/0228 — pak policy review ENGINE built, no distribution.** files.c1freshTU+61qualified objects/link/3DLLreuse/no warnings; [sourceDependencies/module hashes](evidence/iteration-0228/validation-summary.json). Executable naming/Windows/full-game acceptance unchanged; active/user E0185 archives retained. [evidence/native pak comparison](evidence/iteration-0228/README.md)
+
 **E0229/0227 — reference-owner review ENGINE built, no new distribution.** files.c1freshTU+61qualified objects/link/3DLLhashreuse/no warnings; [sourceDependencies/module hashes](evidence/iteration-0227/validation-summary.json). Naming/Windows/full-game acceptance unchanged; active/user E0185 archives retained. [evidence/native pack reference owner](evidence/iteration-0227/README.md)
 
 **E0228/0226 — review ENGINE rebuilt, no distribution.** files.c1freshTU+61qualified objects/link,3DLLhashreuse/no warnings; [sourceDependencies/module hashes](evidence/iteration-0226/validation-summary.json). Executable naming/full Windows/game acceptance unchanged; user E0185 archives retained. [evidence/loaded pack exports](evidence/iteration-0226/README.md)
