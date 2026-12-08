@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "iteration": 195,
+  "experiment": "E0197",
+  "parent": "dbded7218e876d11922f9db6484cc7b835c16fca",
+  "base_candidate_tree": "54d2158f279a5cdd86476f0665e1316cf3ee7eba",
+  "candidate_tree": "a7760594c381d574eb095ee62d50d33215b9ef21",
+  "candidate_src_tree": "88f52b28ae7076ab69d01162367e58242e0ea757",
+  "candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
+  "active_source": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
+  "active_server_core": {
+    "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+    "sha256": "0ec8d258f4d0d9bef7a4e8f9579e73eb50c53ec6aa50b1dfaa438d315119bb32",
+    "git_blob": "c544167f937c6074a4373f76dc55bbf10e90566c"
+  },
+  "incremental_files": [
+    {
+      "path": "src/client/snd_cod1_menu.inc",
+      "raw_sha256": "227d5e9458a4914ba31879052302f3837478f602b4528047dc4a0d9375952604",
+      "normalized_sha256": "2bf8bb59a96738364ddd6184ab6789dad89eaccd51db7c62d78c0ec3ec69c18f",
+      "git_blob": "c83753c3d25e2f3bb78cc1ddf5370d7d8f0348c4"
+    },
+    {
+      "path": "src/client/snd_dma.c",
+      "raw_sha256": "c3885c8b76d086c59f248d3d28db78f12722fb0991be5ca981a7980658aa3786",
+      "normalized_sha256": "be1ab15583f63e807738ae9c41a99dd0aa8362359f3e2ed5207e4863753367af",
+      "git_blob": "04efc94c5031953713ccfc4d4c5bbac12a73c4b3"
+    },
+    {
+      "path": "src/qcommon/cvar.c",
+      "raw_sha256": "5439f06b51b8f3578492b4548db8af03aca4f75ed7ea2d69ecf07270d8b8b0e5",
+      "normalized_sha256": "7cfe37be275a134fefefd1e123ceb64a9be1065e9bc7139a69d4b0e5732bac47",
+      "git_blob": "509867a44290bd215c2e2ecfda48b9e274139d49"
+    },
+    {
+      "path": "src/qcommon/cvar_metadata.h",
+      "raw_sha256": "b6624a9bc56923ac1ec3c3a52abe487b2c7e2c52316ba710ee4a4bcadeffc0fc",
+      "normalized_sha256": "bc8ef393b37d28b5a52567b40ccc45a65296f1ddf7b8b109c554cc4a9d5aab1f",
+      "git_blob": "6d57c0509abc55dcc8596ab25067b2e8422a3652"
+    }
+  ],
+  "composition_files": [
+    {
+      "path": "src/client/cl_cgame.c",
+      "sha256": "54f3323193822b53ec5035765f09678a25a4592ec9bbf88680d7d714133aaa72"
+    },
+    {
+      "path": "src/client/snd_cod1_loaded_owner.inc",
+      "sha256": "d83596b26fbcc95a919c8fb6cfb6843599ceb9a2d280613863daaca1d9d8e722"
+    },
+    {
+      "path": "src/client/snd_cod1_menu.inc",
+      "sha256": "227d5e9458a4914ba31879052302f3837478f602b4528047dc4a0d9375952604"
+    },
+    {
+      "path": "src/client/snd_cod1_native_clock.inc",
+      "sha256": "f96d5e16c6cf872562d0f069fceb24504f8d585688fcc5ec0d28c3e78c902149"
+    },
+    {
+      "path": "src/client/snd_cod1_native_levels.h",
+      "sha256": "c143f067e70404eac2238056fc86c6b62a8a60224dfca50fd32dbb43b5e4eedc"
+    },
+    {
+      "path": "src/client/snd_cod1_native_source.h",
+      "sha256": "72702825b3c77832f7f604f999c83b68f6009dae79405d0cbf9a22e2f0ec55f5"
+    },
+    {
+      "path": "src/client/snd_cod1_native_voice.h",
+      "sha256": "ad1acd836cc75546aaa81f58ef0e9d64f5178174b67a489a6cbfe21b9e619bf0"
+    },
+    {
+      "path": "src/client/snd_cod1_native_voice.inc",
+      "sha256": "9449613ca14186c67e46f9be2f2d6c93e9f4af1956e857e88d8e2adf3ecadeae"
+    },
+    {
+      "path": "src/client/snd_cod1_native_wet.inc",
+      "sha256": "3795ac8b6f500a223b5dde5661139d391292f605d517f3e656d5fbc52c796847"
+    },
+    {
+      "path": "src/client/snd_cod1_original_pcm.inc",
+      "sha256": "c248448e845ed26da0a53d3e51bb8602fb00ff16ecc45f63b0c5196a6e6ad0aa"
+    },
+    {
+      "path": "src/client/snd_cod1_software.h",
+      "sha256": "3b8ee7a8da6b5743c16eac9e87f053f9c2e7d4e840873e592bf75597d5f8b8ac"
+    },
+    {
+      "path": "src/client/snd_cod1_software_bus.inc",
+      "sha256": "aa881489a9a9e2d56e989f0e858f584f7d3b8949d1bdac71b107fab5ce1306bc"
+    },
+    {
+      "path": "src/client/snd_cod1_software_core.h",
+      "sha256": "e5473a2475e54de244185fefebef9f4c453f6a91c015fea738a18a4bcbc3ceb3"
+    },
+    {
+      "path": "src/client/snd_cod1_source_pcm.h",
+      "sha256": "f07a14531e1cdf11e7a2620b506e26941fa6720752081e5019e449d4898d2876"
+    },
+    {
+      "path": "src/client/snd_dma.c",
+      "sha256": "c3885c8b76d086c59f248d3d28db78f12722fb0991be5ca981a7980658aa3786"
+    },
+    {
+      "path": "src/client/snd_local.h",
+      "sha256": "db2e4f1c372b862136d9ebfba65ada525de7ee8fa1a44ed2bc28bb66085b8a6e"
+    },
+    {
+      "path": "src/client/snd_mem.c",
+      "sha256": "97f7d5ca6cc7454f1c8495dfd36e5bc44e823cc9343689894c92232ec736440d"
+    },
+    {
+      "path": "src/client/snd_mix.c",
+      "sha256": "7ffc70b9d5a7244d11c5b8fc3914ddae56c1ba37553603a092deaf34afda76ac"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "0ec8d258f4d0d9bef7a4e8f9579e73eb50c53ec6aa50b1dfaa438d315119bb32"
+    },
+    {
+      "path": "src/qcommon/common.c",
+      "sha256": "f3e1e2ae3150826e5c61d925cd80ccd1f2d09e420f5969c42ed10b7f70418ee3"
+    },
+    {
+      "path": "src/qcommon/cvar.c",
+      "sha256": "5439f06b51b8f3578492b4548db8af03aca4f75ed7ea2d69ecf07270d8b8b0e5"
+    },
+    {
+      "path": "src/qcommon/cvar_metadata.h",
+      "sha256": "b6624a9bc56923ac1ec3c3a52abe487b2c7e2c52316ba710ee4a4bcadeffc0fc"
+    },
+    {
+      "path": "src/win32/win_snd.c",
+      "sha256": "e88f312aa6b7ab9a1448752cff578527ddf07b9724200b34229031a411feb7a5"
+    }
+  ],
+  "patch": {
+    "path": "proposed-original-sound-rate-config.patch",
+    "sha256": "07599f9a304c880f9320122026c80dc19a55c8e0fa8de9e7b05c1dc014272ccc",
+    "replay": "PASS exact E194->E195 tree"
+  },
+  "retained_composition": "evidence/iteration-0194/proposal-inputs.json",
+  "split_review_patches": [
+    {
+      "path": "proposed-cvar-metadata-api.patch",
+      "base_tree": "54d2158f279a5cdd86476f0665e1316cf3ee7eba",
+      "candidate_tree": "f7abe4810e3913eb7cac34822a76b46d88a1f5f7",
+      "sha256": "c3f53df517629a4bf5eb10a4d50aa4c96c2e258f868aacc6f2d00b00add6d871"
+    },
+    {
+      "path": "proposed-sound-rate-consumer-and-command-bounds.patch",
+      "base_tree": "f7abe4810e3913eb7cac34822a76b46d88a1f5f7",
+      "candidate_tree": "a7760594c381d574eb095ee62d50d33215b9ef21",
+      "sha256": "9f1935b6792fad6a7ba238fb93b2f90264c37309d8be8bfc66c37dc541edb66d"
+    }
+  ],
+  "split_review_replay": "PASS API -> actual rate/provider consumer/command bounds equals complete4file candidate"
+}

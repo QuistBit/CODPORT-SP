@@ -1,5 +1,16 @@
 # Cvar status
 
+**E0197/0195 — actual bounded startup/latch/archive consumers.** Original registration metadata from E0196 now reaches native Cvar state and actual Win32/provider selection.20component groups/config ASan and4modules/165deps PASS. [evidence/limits](evidence/iteration-0195/README.md) Status remains PARTIAL until actual UI/filesystem/full sound integration; registration alone is not acceptance.
+
+| Key | Candidate registration / actual consumer | Status |
+|---|---|---|
+| mss_khz |Reset44, archive+latch33; authoritative requested spelling mirrors into actual rate block, invalid/empty fallback preserved. Protected setter stages pending, restart consumes it; native archive/reload/reset component proved.|PARTIAL|
+| mss_3d_provider |Original Miles default, archive+latch33; existing EAX3/base selector consumes promoted value. Staged copy in both directions and pending archive proved; other providers/hardware unaccepted.|PARTIAL|
+| s_khz |Legacy22/archive1 compatibility; only explicit pre-startup USER_CREATED value migrates if native absent. Native wins later and retains reset44. This migration is a port extension.|LEGACY|
+| mss_bits / mss_stereo |No new unused registration. Native format remains stereo16; mono driver/source/DSP/final-copy and raw width1/2 interpretation need reconstruction.|MISSING|
+
+Read-only Cvar_Flags distinguishes absent-1 from flagless0 without creation/latch promotion. Actual Cvar_Set_f empty-string read/argument budget repaired; other getter/cache/owner bodies unchanged. Full original Cvar setter/archiver equivalence is not claimed.
+
 **E0196/0194 — bounded sound registration/consumer binding.** Original ENGINE36bootstrap cases and static registration identify these original keys; raw flags are metadata, application/restart semantics still need actual Cvar verification. [evidence/limits](evidence/iteration-0194/README.md)
 
 | Original key | Original default / raw flags | Current consumer | Status |

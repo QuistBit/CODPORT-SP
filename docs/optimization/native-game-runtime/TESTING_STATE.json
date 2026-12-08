@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 194,
+  "last_completed_development_iteration": 195,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 130,
+    "completed_iterations_since_anchor": 131,
     "next_full_training_window": [
       70,
       72
@@ -452,38 +452,34 @@
       }
     ],
     "last_research_result": {
-      "id": "E0196-original-quantum-and-rate-fallback",
-      "iteration": 194,
-      "source_parent": "8b432657acd26fc6a1377b999918929770afd21d",
+      "id": "E0197-original-sound-rate-config",
+      "iteration": 195,
+      "source_parent": "dbded7218e876d11922f9db6484cc7b835c16fca",
       "production_src_tree": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
-      "status": "BOUNDED_OFF_BOOTSTRAP_QUANTUM_AND_LEGACY_RATE_ACCEPTED",
+      "status": "BOUNDED_OFF_RATE_PROVIDER_CVAR_CONSUMER_ACCEPTED",
       "active_production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "0fa8a7f5bf4c17cabfd4bc02e1914625d722bba0",
-      "original_bootstrap_cases": 36,
-      "original_sizing_cases": 84,
-      "control_rate_differences": 9,
-      "native_rate_differences": 0,
+      "proposal_src_tree": "88f52b28ae7076ab69d01162367e58242e0ea757",
+      "config_groups_per_mode": 20,
+      "host_asan": true,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0194/README.md"
+      "evidence": "evidence/iteration-0195/README.md"
     },
     "last_component_result": {
-      "id": "E0196-original-quantum-and-rate-fallback",
-      "iteration": 194,
-      "source_parent": "8b432657acd26fc6a1377b999918929770afd21d",
+      "id": "E0197-original-sound-rate-config",
+      "iteration": 195,
+      "source_parent": "dbded7218e876d11922f9db6484cc7b835c16fca",
       "production_src_tree": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
-      "status": "BOUNDED_OFF_BOOTSTRAP_QUANTUM_AND_LEGACY_RATE_ACCEPTED",
+      "status": "BOUNDED_OFF_RATE_PROVIDER_CVAR_CONSUMER_ACCEPTED",
       "active_production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "0fa8a7f5bf4c17cabfd4bc02e1914625d722bba0",
-      "original_bootstrap_cases": 36,
-      "original_sizing_cases": 84,
-      "control_rate_differences": 9,
-      "native_rate_differences": 0,
+      "proposal_src_tree": "88f52b28ae7076ab69d01162367e58242e0ea757",
+      "config_groups_per_mode": 20,
+      "host_asan": true,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0194/README.md"
+      "evidence": "evidence/iteration-0195/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -529,21 +525,19 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0196-original-quantum-and-rate-fallback",
-      "iteration": 194,
-      "source_parent": "8b432657acd26fc6a1377b999918929770afd21d",
+      "id": "E0197-original-sound-rate-config",
+      "iteration": 195,
+      "source_parent": "dbded7218e876d11922f9db6484cc7b835c16fca",
       "production_src_tree": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
-      "status": "BOUNDED_OFF_BOOTSTRAP_QUANTUM_AND_LEGACY_RATE_ACCEPTED",
+      "status": "BOUNDED_OFF_RATE_PROVIDER_CVAR_CONSUMER_ACCEPTED",
       "active_production_changed": false,
       "proposal_changed": true,
-      "proposal_src_tree": "0fa8a7f5bf4c17cabfd4bc02e1914625d722bba0",
-      "original_bootstrap_cases": 36,
-      "original_sizing_cases": 84,
-      "control_rate_differences": 9,
-      "native_rate_differences": 0,
+      "proposal_src_tree": "88f52b28ae7076ab69d01162367e58242e0ea757",
+      "config_groups_per_mode": 20,
+      "host_asan": true,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0194/README.md"
+      "evidence": "evidence/iteration-0195/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -997,7 +991,8 @@
       "E0193 src08e90da/fullb9d9733 finite AL2D software integration onefile OFF patch;14new groups/config ASan +relevant native3D/loops/base/handoff/map,165deps/ABI PASS. Original E0192 math reused unchanged; infinite loop/carry next.",
       "E0194 src1ed256c/full001b270 ready-source infinite single-buffer loop/full carry connected BASE consumer,2-file OFF patch.48loop+96finiteFULLword original cases/12CW/config and6new caller groups plain+ASan,165deps/ABI PASS. AL loop software intake/refresh/output next.",
       "E0195 srcf74a444/fullcb2ddd5 actual AL2D loop software intake/refresh/output/handoff,1file OFF.15newloop+2softwarepool groups/config ASan/165deps/ABI PASS, source/DSP E0194 hashes unchanged. Original hardware quantum/real paint partition next.",
-      "E0196 src0fa8a7f/full54d2158 original bootstrap36/MSS sizing84 +actual Win32 legacy invalid-rate fallback9control/0new,1file OFF/165deps/ABI. Hardware quantum0/6opens narrowly blocked; actual mss_* config/menu bridge next."
+      "E0196 src0fa8a7f/full54d2158 original bootstrap36/MSS sizing84 +actual Win32 legacy invalid-rate fallback9control/0new,1file OFF/165deps/ABI. Hardware quantum0/6opens narrowly blocked; actual mss_* config/menu bridge next.",
+      "E0197 src88f52b2/fulla776059 actual rate/provider Cvar/init/latch/archive20groups/config ASan,4file OFF plus separate metadata API; genuine set empty/budget fix, final modules-owned165deps/ABI/noC4013. Mono original driver/source/DSP/final-copy next."
     ],
     "acceptance": [
       "Own sound branch/server33file proposal separate and unchanged; common transport only separately reviewable paired patch, no SteamDeck/merge/rebase/client clock or renderer work",
@@ -1009,12 +1004,12 @@
       "E0136 closed both CGAME declaration warnings; preserve exact declarations/shared helper; actual paired source/VM/owner/resource components/ASan and changed module ABI builds sufficient",
       "Keep parser/provider HOLD/selectorOFF until whole dependency ready; no repeated channel/loop/kernel/global/P0 audit, then full audio/model/FS/CM bootstrap/profile"
     ],
-    "evidence": "evidence/iteration-0194/README.md",
+    "evidence": "evidence/iteration-0195/README.md",
     "not_external_blocker": true,
-    "review_candidate_src_tree": "0fa8a7f5bf4c17cabfd4bc02e1914625d722bba0",
-    "completed_part": "E0196 original bootstrap/quantum sizing qualified; actual legacy Win32 unsupported rate fallback fixed. Original native key mss_khz and partial existing menu adapter distinguished. No fixed quantum guessed.",
+    "review_candidate_src_tree": "88f52b28ae7076ab69d01162367e58242e0ea757",
+    "completed_part": "E0197 actual original rate/provider startup+latch/archive component, native priority/conditional user legacy migration, real command bounds repair and separately reviewed current metadata API. Actual Cvar/init/restart/original bootstrap20groups/config ASan/165deps/ABI PASS; final modules-owned has noC4013. Mono/mss_bits/whole UI/filesystem/device pending.",
     "review_candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
-    "next_concrete_step": "C2B4C2E4C4B2B2C4B: restore original sound configuration through actual existing startup/menu/Cvar consumers, independently of unavailable hardware timing. E0196 binds original mss_khz44, mss_bits16, mss_stereo1, each raw flags0x21, to original4416B0. Existing S_Cod1SoundMenuInit registers mss_khz from legacy s_khz22 and copies only11/22/44; invalid mss retains old legacy value. Current Win32 forces16bit/stereo. Trace original Cvar restart/archive/apply behavior and real S_Init/menu Apply/Cancel/snd_restart ordering; use existing adapter, no unused registrations or blind global rename. Implement a bounded original-name/default/rate consumer part with real Cvar/init components, keeping legacy compatibility explicit and staging ui_mss values separate. E0196 only fixes the legacy numeric rate block; full original configuration is not accepted. Do not copy raw bits1/2 into native format or claim8bit device semantics without evidence. Reuse unchanged source/DSP/pipeline results; compile actual changes. C4A2 live timing/selected-size owner is BLOCKED by six failed MSS output opens; do not repeat absent device/session change or replace it with a test constant. Preserve E0185 Core, strict profile, ownership/PCM seals, streams/native3D/cache handoff, HOLD/OFF.",
+    "next_concrete_step": "C2B4C2E4C4B2B2C4B2: restore the missing original mss_stereo consumer through a qualified mono software digital-driver path. Start with existing pinned full MSS ready-service fixture using driver channels1 and genuine mono source/dry/wet/DSP/final-copy format; qualify only new mono behavior and actual output-format ownership. Current C1PCMNativeService/core/PCM bus assumes stereo; width1 helper is unfiltered wet, not proof of filtered mono dry. Trace real Win32/AL/BASE/dma stride and transfer consumers before enabling a mono config key. If sufficient evidence, implement a bounded connected selected-mono producer/consumer with correct source phase/carry, room/tail, PCM publication and owner/reentry fences; no unused registration, stereo averaging guess or simplified mixer. Keep physical native3D/EAL/streams/cache handoff separate. mss_bits raw width1/2 is not live8bit proof. C4A2 live hardware timing stays blocked by E0196failed opens, no repeat without new environment evidence. Reuse unchanged stereo/gamma/source grids; preserve E0185, config precedence, eager31geometry and HOLD/OFF. Actual UI VM/full filesystem/device/save/campaign acceptance remains pending.",
     "driver_quantum_live_blocker": {
       "task": "C4A2",
       "status": "BLOCKED",
