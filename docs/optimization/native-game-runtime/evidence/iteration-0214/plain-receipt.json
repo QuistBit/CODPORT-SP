@@ -1,0 +1,65 @@
+{
+  "status": "passed",
+  "asan": false,
+  "runner_sha256": "fb4953b62b9ad204b63880ba70e690ac849c33f7019d783fbdd9ed5fe34a78cf",
+  "fixture_sha256": "48f079d5f96b774729a44b20e37b33501d3b54af935897ef03869b81ad839d2b",
+  "generated_source_sha256": "354bf88edfa548cb1910022517ff406d956d151921477d132cd3b3501f77598c",
+  "descriptor_sha256": "d2e09c490a142fd3a3c331bc65d7cd8733dc6ff638c56e767885c8236f027245",
+  "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/W4",
+        "/WX",
+        "/O2",
+        "/MT",
+        "/Gy",
+        "/Oy-",
+        "/std:c11",
+        "/DWIN32",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-plain\\test.c",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-plain\\test.exe",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-plain\\",
+        "/link",
+        "/OPT:REF"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 2.356120500015095,
+      "user_cpu_seconds": 1.921875,
+      "kernel_cpu_seconds": 0.328125,
+      "cpu_seconds": 2.25,
+      "peak_working_set_bytes": 49930240,
+      "peak_pagefile_bytes": 41623552,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-plain\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-plain\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-plain\\test.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.416833900148049,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 0.09375,
+      "peak_working_set_bytes": 27668480,
+      "peak_pagefile_bytes": 22511616,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-plain\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0214\\hardware-v9-plain\\run.stderr.log"
+    }
+  ],
+  "scope": "Actual CPU TSC/QPC/Sleep250 and native mul, actual system memory/collector/profile register/change/save, video outer fallback/rounding. Recording memory/COM/video/Cvar/dialog/error leaves; real QPC/TSC result checked against callback timestamp brackets, no hardware benchmark. Native instructions not ASan instrumented; authored observers are.",
+  "result": "PASS HARDWARE_PROFILE groups=152 native_memory_profile_collector=1 video_fallback_policy=1 live_QPC_TSC_bracket=1 actual_devices_and_Cvar_persistence=UNQUALIFIED\n"
+}

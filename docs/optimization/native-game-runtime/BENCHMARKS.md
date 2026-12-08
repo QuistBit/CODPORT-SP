@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0216/0214 — hardware/profile correctness reference, no performance claim.**152groups/config plain+ASan/15original functions,45conditional preservation. One real250ms timer sample per accepted mode establishes only the native result bracket; it is not VPS CPU frequency or startup timing evidence. [Commands/CPU/wall/memory/module hashes](evidence/iteration-0214/validation-summary.json). All production modules/archives unchanged and reused.
+
 **E0215/0213 — native CSV/recommendation correctness only.**27groups/config plain+ASan,8synthetic hardware profiles using original resource,19pairs each.90operand/52call/166jump preservation. CPU/wall/memory and reused module pins in [validation](evidence/iteration-0213/validation-summary.json); recorded hardware/CFG/profile leaves and native test frame do not establish startup or GAME tick performance.
 
 **E0214/0212 — recommendation correctness only.**54groups/config plain+ASan/18native conditional instructions; original CSV checksum239067564. Process CPU/wall/memory and reused module hashes in [validation](evidence/iteration-0212/validation-summary.json). Recording leaves/finite native window do not measure whole startup cost; no source rebuild or speed A/B.
