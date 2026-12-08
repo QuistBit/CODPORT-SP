@@ -221,8 +221,8 @@ void QDECL Com_Printf( const char *fmt, ... ) {
 
 	// logfile
 	if ( com_logfile && com_logfile->integer ) {
-		// TTimo: only open the qconsole.log if the filesystem is in an initialized state
-		//   also, avoid recursing in the qconsole.log opening (i.e. if fs_debug is on)
+		// TTimo: only open the console.log if the filesystem is in an initialized state
+		//   also, avoid recursing in the console.log opening (i.e. if fs_debug is on)
 		if ( !logfile && FS_Initialized() && !opening_qconsole ) {
 			struct tm *newtime;
 			time_t aclock;
@@ -239,12 +239,12 @@ void QDECL Com_Printf( const char *fmt, ... ) {
 				_fcreator = 'R*ch';
 			}
 #endif
-			logfile = FS_FOpenFileWrite( "rtcwconsole.log" );    //----(SA)	changed name for Wolf
+			logfile = FS_FOpenFileWrite( "console.log" );
 
 			if ( logfile ) {
 				Com_Printf( "logfile opened on %s\n", asctime( newtime ) );
 			} else {
-				Sys_Print( "WARNING: cannot create rtcwconsole.log in the writable game directory\n" );
+				Sys_Print( "WARNING: cannot create console.log in the writable game directory\n" );
 			}
 
 			opening_qconsole = qfalse;

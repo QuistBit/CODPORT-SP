@@ -1,5 +1,7 @@
 # Native executable status
 
+**E0201/0199 — P9 console filename owner.** Actual common owner/failure output now console.log; supported tools use canonical-first/legacy-read fallback and reset polling cursor. [evidence/limits](evidence/iteration-0199/README.md) Native buffering/async/flush/FS base-home-search/flags retained.9groups/config ASan/reader blocks/10Python compile/fresh4modules165deps/exports PASS; two unchanged baseline CG declaration warnings recorded, no full CG/game ABI acceptance. GAME/user archives/OFF sound unchanged; original whole logging/output/config/native module names/GUI/save/campaign still pending.
+
 **E0055 /0053 update.** Own debugdump captured AV/context, notthepriornondebugCPPtype; knownGL_EXTENSIONS spanreaches writableboundary. Evidence-based explicit childMesa year2005 profile leaves GL4.6/requiredchecks active and permits normaloriginal rendererInit/shadersfinish; nextMiles waveOutOpen failure with0outputdevices andWTSDisconnected. Noaudio/display/OSbypass, nooriginalmenu/gamegrant. Production0fe unchanged. [Evidence](evidence/iteration-0053/README.md).
 
 **E0054 /0052 update.** Пара app-local PE32MesaDLL проверена поarchive/PE/imports и фактическимloadedhashes. Bothoriginal/port reached llvmpipeOpenGL4.6; original thenE06D7363 beforemenu, throwingcallerunknown. Portmainmenu capturedafterforegroundactivation; Down/clicks didnottransition, no reliableinput/gameplay grant. WTSActive/capture succeeded thistrial. Production0fe unchanged, no systemdriver/source/Steam/GSC changes. [Results](evidence/iteration-0052/README.md).

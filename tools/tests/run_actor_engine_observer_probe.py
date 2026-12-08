@@ -3,6 +3,7 @@
 Each output is new and isolated; original PK3 are read only. Timings describe
 whole functional children, not provider cost or performance improvement.
 """
+from console_log import console_log_path
 import argparse
 import ctypes
 from ctypes import wintypes
@@ -303,7 +304,7 @@ def main():
               'status': 'PREPARED', 'full_tick_acceptance': False, 'campaign_acceptance': False}
     save(output / 'report.json', report)
     report['process'] = run_process(command, runtime, output, args.timeout)
-    console = profile / 'main/rtcwconsole.log'
+    console = console_log_path(profile)
     report['console'] = {'path': str(console), 'sha256': sha(console) if console.exists() else None}
     report['status'] = 'EXECUTED'
     save(output / 'report.json', report)

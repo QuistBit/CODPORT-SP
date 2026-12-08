@@ -5,6 +5,7 @@ all generated files go into a new --output directory. A stage receipt is separat
 from process exit status and does not attest a full campaign or GAME tick.
 """
 
+from console_log import console_log_path
 import argparse
 import ctypes
 from ctypes import wintypes
@@ -149,7 +150,7 @@ def main():
             process.wait()
         if handle:
             kernel.CloseHandle(handle)
-    console = profile / "main/rtcwconsole.log"
+    console = console_log_path(profile)
     text = console.read_text(encoding="utf-8", errors="replace") if console.exists() else ""
     result = stages(text)
     status, completed = outcome(result, process.returncode, timed_out)

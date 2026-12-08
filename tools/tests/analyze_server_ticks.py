@@ -1,4 +1,4 @@
-"""Summarize sv_gscTickProfile rows in one or more rtcwconsole.log files.
+"""Summarize sv_gscTickProfile rows in one or more console.log files (legacy filenames also accepted).
 
 Use separate logs and identical marker/time windows for the two executors.
 An end marker includes the next completed tick. tick_ms measures due server

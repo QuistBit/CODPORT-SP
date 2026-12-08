@@ -3,6 +3,7 @@
 This diagnostic stops its owned child after planned samples or a watchdog.
 It does not accept a completed GAME graph, campaign or performance result.
 """
+from console_log import console_log_path
 import argparse
 import base64
 import ctypes
@@ -122,7 +123,7 @@ def main():
         'watchdog_seconds':240,'planned_bursts':3,'samples_per_burst':5,'burst_interval_seconds':12,
         'graph_completion_claim':False,'actual_context_samples':0,'bursts':[]}
     save(output/'report.json',report)
-    console=profile/'main/rtcwconsole.log';kernel,psapi=windows_api();handle=None;process=None;begin=time.perf_counter();stop_reason=None;failure=None
+    console=console_log_path(profile);kernel,psapi=windows_api();handle=None;process=None;begin=time.perf_counter();stop_reason=None;failure=None
     startup=subprocess.STARTUPINFO();startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW;startup.wShowWindow=0
     module_maps={'qagamex86.dll':{'map_path':manifest['link_map']['path'],'map_sha256':manifest['link_map']['sha256'],'image_sha256':manifest['binary']['sha256']}}
     try:
@@ -135,6 +136,7 @@ def main():
             while process.poll()is None:
                 now=time.perf_counter()
                 if now-begin>=240:stop_reason='watchdog';break
+                console=console_log_path(profile)
                 current=console.read_text(encoding='utf-8',errors='strict')if console.exists()else''
                 if MARKER in current and marker_at is None:
                     states=[previous.json_object(line.removeprefix('NGR_OBSERVER_STATE '))for line in current.splitlines()if line.startswith('NGR_OBSERVER_STATE ')]
@@ -177,6 +179,7 @@ def main():
             finally:kernel.CloseHandle(handle)
         report['status']='capture_pending_verification'if stop_reason=='diagnostic_capture_complete'and failure is None else'diagnostic_incomplete'
         if failure:report['failure']=failure
+        console=console_log_path(profile)
         report['console']={'path':str(console),'sha256':sha(console)if console.exists()else None}
         save(output/'report.json',report)
     # Validate current frozen artifacts after the owned child has been reaped.

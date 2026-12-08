@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 198,
+  "last_completed_development_iteration": 199,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 134,
+    "completed_iterations_since_anchor": 135,
     "next_full_training_window": [
       70,
       72
@@ -452,34 +452,34 @@
       }
     ],
     "last_research_result": {
-      "id": "E0200-coupled-requested-bit-contract",
-      "iteration": 198,
-      "source_parent": "1bd5812c47bcf10430300e3d646f60ab71b2ec63",
-      "production_src_tree": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
-      "status": "ORIGINAL_REQUESTED_BIT_CONTRACT_QUALIFIED_FORCED8_REJECTED",
-      "active_production_changed": false,
+      "id": "E0201-canonical-console-owner",
+      "iteration": 199,
+      "source_parent": "b91409d36f2f756d9a81b9c65ebe78ff835c514a",
+      "production_src_tree": "beb8a914cb22ab2341a21bbf5a1c4132e79005bc",
+      "status": "ACTIVE_CANONICAL_CONSOLE_OWNER_TOOLS_ACCEPTED",
+      "active_production_changed": true,
       "proposal_changed": false,
-      "proposal_src_tree": "7e9f97f1bfc9e7ba647b4f48b64d537ea4aec06f",
-      "copy_cases_per_mode": 1280,
+      "game_source_unchanged": "ab9ae8afa23e0828d6963406ff074b359022ed15",
+      "console_groups_per_mode": 9,
       "host_asan": true,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0198/README.md"
+      "evidence": "evidence/iteration-0199/README.md"
     },
     "last_component_result": {
-      "id": "E0200-coupled-requested-bit-contract",
-      "iteration": 198,
-      "source_parent": "1bd5812c47bcf10430300e3d646f60ab71b2ec63",
-      "production_src_tree": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
-      "status": "ORIGINAL_REQUESTED_BIT_CONTRACT_QUALIFIED_FORCED8_REJECTED",
-      "active_production_changed": false,
+      "id": "E0201-canonical-console-owner",
+      "iteration": 199,
+      "source_parent": "b91409d36f2f756d9a81b9c65ebe78ff835c514a",
+      "production_src_tree": "beb8a914cb22ab2341a21bbf5a1c4132e79005bc",
+      "status": "ACTIVE_CANONICAL_CONSOLE_OWNER_TOOLS_ACCEPTED",
+      "active_production_changed": true,
       "proposal_changed": false,
-      "proposal_src_tree": "7e9f97f1bfc9e7ba647b4f48b64d537ea4aec06f",
-      "copy_cases_per_mode": 1280,
+      "game_source_unchanged": "ab9ae8afa23e0828d6963406ff074b359022ed15",
+      "console_groups_per_mode": 9,
       "host_asan": true,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0198/README.md"
+      "evidence": "evidence/iteration-0199/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -525,19 +525,19 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0200-coupled-requested-bit-contract",
-      "iteration": 198,
-      "source_parent": "1bd5812c47bcf10430300e3d646f60ab71b2ec63",
-      "production_src_tree": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
-      "status": "ORIGINAL_REQUESTED_BIT_CONTRACT_QUALIFIED_FORCED8_REJECTED",
-      "active_production_changed": false,
+      "id": "E0201-canonical-console-owner",
+      "iteration": 199,
+      "source_parent": "b91409d36f2f756d9a81b9c65ebe78ff835c514a",
+      "production_src_tree": "beb8a914cb22ab2341a21bbf5a1c4132e79005bc",
+      "status": "ACTIVE_CANONICAL_CONSOLE_OWNER_TOOLS_ACCEPTED",
+      "active_production_changed": true,
       "proposal_changed": false,
-      "proposal_src_tree": "7e9f97f1bfc9e7ba647b4f48b64d537ea4aec06f",
-      "copy_cases_per_mode": 1280,
+      "game_source_unchanged": "ab9ae8afa23e0828d6963406ff074b359022ed15",
+      "console_groups_per_mode": 9,
       "host_asan": true,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0198/README.md"
+      "evidence": "evidence/iteration-0199/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -588,9 +588,18 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_P9_task": {
-      "id": "P9C1",
+      "id": "P9M0",
       "status": "TODO",
-      "next_concrete_step": "P9C1: restore canonical console.log at the actual ENGINE logging/file owner and migrate live tooling consumers. User explicitly requested console.log; current active ENGINE logging still opens rtcwconsole.log in src/qcommon/common.c Com_Printf and prints that name on failure. Trace pinned original console-name/open/flush policy and actual native log ownership/FS writer; implement a bounded rename at the real consumer with sufficient component I/O/error/reentry/flush tests and compilation. Audit currently supported live launchers/log collectors/parsers and use console.log first, historical rtcwconsole.log fallback only when reading older builds; do not rename/delete old user logs or rewrite historical evidence. Keep fs_basepath/homepath/search/order/flags and original resources unchanged unless independently proven needed. Make this independent of the OFF sound composition: preserve accepted audio src7e9f97f/full853bedaf and active E0185; no automatic sound/profile merge or enable. Do not retry failed hardware/RDP/full Training without new evidence. mss_bits8->true8 restoration is rejected for the current pinned prefix pair, not a reason to block other P1-P9 work."
+      "next_concrete_step": "P9M0: close the two pre-existing active CG implicit-declaration boundaries before native module naming/loader work. Actual ordinary active build emits C4013 for CGTA2_Detached at src/cgame/cg_cod1_turret_actor.inc:55 and C1AGT49_SiblingPaths at src/qcommon/cod1_actor_knob_all14.h:17; these inputs were unchanged by P9C1 and CG never includes changed common.c. Locate actual producer definitions, linked symbols, argument/return types and consumers; distinguish missing visibility from ABI or missing implementation. Prepare a separately reviewable typed producer/declaration/consumer patch from active source, preserving behavior, pinned snapshots and all actor/owner/reentry guards. No guessed int return, no stubs/suppression, no automatic OFF sound or Steam Deck branch merge. Implement a bounded proven declaration/consumer closure if sufficient evidence, compile affected real modules/consumers and meaningful component/ABI checks; record remaining blockers rather than claiming whole CG/game acceptance. Active console.log/tool compatibility and all GAME optimizations stay. P9M1 original CoDSP/gamex86 DLL loader/export/name contracts follow after this boundary is qualified; never just rename binaries."
+    },
+    "pre_existing_CG_declaration_warnings": {
+      "evidence": "evidence/iteration-0199/validation-summary.json",
+      "symbols": [
+        "CGTA2_Detached",
+        "C1AGT49_SiblingPaths"
+      ],
+      "introduced_by_console_change": false,
+      "full_CG_ABI_accepted": false
     }
   },
   "pending_game_acceptance": [
@@ -1017,7 +1026,7 @@
     "review_candidate_src_tree": "7e9f97f1bfc9e7ba647b4f48b64d537ea4aec06f",
     "completed_part": "E0200 coupled original requested-bit contract9ENGINE/8direct controls and1280copy cases/config ASan. ENGINE raw1/2both requestWFX16, literal8different; guessed Cvar8quantizer rejected, no production/inert setting. E0199 mono composition unchanged, whole profile/native key metadata/device/UI/game pending.",
     "review_candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
-    "next_concrete_step": "P9C1: restore canonical console.log at the actual ENGINE logging/file owner and migrate live tooling consumers. User explicitly requested console.log; current active ENGINE logging still opens rtcwconsole.log in src/qcommon/common.c Com_Printf and prints that name on failure. Trace pinned original console-name/open/flush policy and actual native log ownership/FS writer; implement a bounded rename at the real consumer with sufficient component I/O/error/reentry/flush tests and compilation. Audit currently supported live launchers/log collectors/parsers and use console.log first, historical rtcwconsole.log fallback only when reading older builds; do not rename/delete old user logs or rewrite historical evidence. Keep fs_basepath/homepath/search/order/flags and original resources unchanged unless independently proven needed. Make this independent of the OFF sound composition: preserve accepted audio src7e9f97f/full853bedaf and active E0185; no automatic sound/profile merge or enable. Do not retry failed hardware/RDP/full Training without new evidence. mss_bits8->true8 restoration is rejected for the current pinned prefix pair, not a reason to block other P1-P9 work.",
+    "next_concrete_step": "Keep frozen sound src7e9f97f/full853bedaf unchanged. Active console owner now has an independent integration patch/CRLF variant check; no combination accepted. P9M0: close the two pre-existing active CG implicit-declaration boundaries before native module naming/loader work. Actual ordinary active build emits C4013 for CGTA2_Detached at src/cgame/cg_cod1_turret_actor.inc:55 and C1AGT49_SiblingPaths at src/qcommon/cod1_actor_knob_all14.h:17; these inputs were unchanged by P9C1 and CG never includes changed common.c. Locate actual producer definitions, linked symbols, argument/return types and consumers; distinguish missing visibility from ABI or missing implementation. Prepare a separately reviewable typed producer/declaration/consumer patch from active source, preserving behavior, pinned snapshots and all actor/owner/reentry guards. No guessed int return, no stubs/suppression, no automatic OFF sound or Steam Deck branch merge. Implement a bounded proven declaration/consumer closure if sufficient evidence, compile affected real modules/consumers and meaningful component/ABI checks; record remaining blockers rather than claiming whole CG/game acceptance. Active console.log/tool compatibility and all GAME optimizations stay. P9M1 original CoDSP/gamex86 DLL loader/export/name contracts follow after this boundary is qualified; never just rename binaries.",
     "driver_quantum_live_blocker": {
       "task": "C4A2",
       "status": "BLOCKED",

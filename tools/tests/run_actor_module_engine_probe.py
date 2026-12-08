@@ -4,6 +4,7 @@ This records execution, not startup/graph/campaign acceptance. Original resource
 remain read-only. Raw console streams require review before publication because
 an existing script diagnostic may contain original resource snippets.
 """
+from console_log import console_log_path
 import argparse
 import base64
 import ctypes
@@ -328,10 +329,10 @@ def main():
     except BaseException as error:
         report.update(status="FAILED", failure=type(error).__name__ + ": " + str(error))
     finally:
-        log_paths = [output / "stdout.log", output / "stderr.log", profile / "main/rtcwconsole.log"]
+        log_paths = [output / "stdout.log", output / "stderr.log", console_log_path(profile)]
         report["raw_logs"] = [{**file_pin(p), "requires_original_snippet_review_before_publication": True}
                               for p in log_paths if p.is_file()]
-        console = profile / "main/rtcwconsole.log"
+        console = console_log_path(profile)
         text = console.read_bytes() if console.is_file() else b""
         report["test_command_markers"] = {mark: mark.encode("ascii") in text for mark in MARKERS}
         report["qualification_scope"] = "Raw execution/timeout only; root must source-qualify any later refusal. Marker presence or absence is not startup acceptance."
