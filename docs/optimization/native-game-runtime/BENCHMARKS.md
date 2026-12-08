@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0226/0224 — functional catalog reconstruction, no speed claim.**19C/native/57source records and17actual VFS groups/plain+ASan;51effective Steam files/2666entries versus archived57/2667control. ENGINE1freshfiles+61objects/link/3DLLreuse. [Commands/source/binary/object/dependency hashes/process CPU/wall/memory](evidence/iteration-0224/validation-summary.json). No full-server or software-FPS inference.
+
 **E0225/0223 — functional storage/ownership investigation only.**19groups/20native functions/57source records→2667entries/plain+ASan. Host maps/string allocation differ from native STL internals, so timing is not an original/port performance comparison. [Commands/CPU/wall/memory/unchanged modules](evidence/iteration-0223/validation-summary.json). Production E0223 build reused.
 
 **E0224/0222 — functional native/resource investigation only.**9native functions/14grammar+7file groups/57source records/plain+ASan;106value mismatches and fixed trace digest, no speed experiment. [Bounded commands/CPU/wall/memory and unchanged four-module hashes](evidence/iteration-0222/validation-summary.json). Production E0223 build reused; no software FPS/server-tick inference.
