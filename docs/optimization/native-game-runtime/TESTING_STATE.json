@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 217,
+  "last_completed_development_iteration": 218,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 153,
+    "completed_iterations_since_anchor": 154,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 217
+      "last_checked_iteration": 218
     }
   },
   "last_full_training_attempt": {
@@ -452,44 +452,42 @@
       }
     ],
     "last_research_result": {
-      "id": "E0219-connected-config-persistence",
-      "iteration": 217,
-      "source_parent": "125a04fd3e3fb87d76990cb486a46b3a0ba37f33",
+      "id": "E0220-real-VFS-native-locale-owner",
+      "iteration": 218,
+      "source_parent": "b577c81ecb46dfbe4d000ee6ae56125fbcd080fd",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
       "candidate_tree": "60e7f4c3c639950c44f77117b431a9df2986f051",
       "candidate_src_tree": "4be9419afab3e4380fef15867c8651ed72147cfa",
-      "status": "CONNECTED_STARTUP_COMPONENT_PASS_FULL_VFS_OS_PENDING",
+      "status": "ACTUAL_VFS_CONFIG_BOUNDARY_PASS_NATIVE_LOCALIZATION_MISMATCH",
       "active_production_changed": false,
       "proposal_changed": false,
-      "component_modes": 5,
-      "component_children": 20,
-      "default_bindings": 29,
-      "native_conditional_instructions": 279,
+      "vfs_groups": 14,
+      "native_groups": 18,
+      "native_conditional_instructions": 9,
       "host_asan": true,
       "modules_reused": 4,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0217/README.md"
+      "evidence": "evidence/iteration-0218/README.md"
     },
     "last_component_result": {
-      "id": "E0219-connected-config-persistence",
-      "iteration": 217,
-      "source_parent": "125a04fd3e3fb87d76990cb486a46b3a0ba37f33",
+      "id": "E0220-real-VFS-native-locale-owner",
+      "iteration": 218,
+      "source_parent": "b577c81ecb46dfbe4d000ee6ae56125fbcd080fd",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
       "candidate_tree": "60e7f4c3c639950c44f77117b431a9df2986f051",
       "candidate_src_tree": "4be9419afab3e4380fef15867c8651ed72147cfa",
-      "status": "CONNECTED_STARTUP_COMPONENT_PASS_FULL_VFS_OS_PENDING",
+      "status": "ACTUAL_VFS_CONFIG_BOUNDARY_PASS_NATIVE_LOCALIZATION_MISMATCH",
       "active_production_changed": false,
       "proposal_changed": false,
-      "component_modes": 5,
-      "component_children": 20,
-      "default_bindings": 29,
-      "native_conditional_instructions": 279,
+      "vfs_groups": 14,
+      "native_groups": 18,
+      "native_conditional_instructions": 9,
       "host_asan": true,
       "modules_reused": 4,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0217/README.md"
+      "evidence": "evidence/iteration-0218/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -535,24 +533,23 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0219-connected-config-persistence",
-      "iteration": 217,
-      "source_parent": "125a04fd3e3fb87d76990cb486a46b3a0ba37f33",
+      "id": "E0220-real-VFS-native-locale-owner",
+      "iteration": 218,
+      "source_parent": "b577c81ecb46dfbe4d000ee6ae56125fbcd080fd",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
       "candidate_tree": "60e7f4c3c639950c44f77117b431a9df2986f051",
       "candidate_src_tree": "4be9419afab3e4380fef15867c8651ed72147cfa",
-      "status": "CONNECTED_STARTUP_COMPONENT_PASS_FULL_VFS_OS_PENDING",
+      "status": "ACTUAL_VFS_CONFIG_BOUNDARY_PASS_NATIVE_LOCALIZATION_MISMATCH",
       "active_production_changed": false,
       "proposal_changed": false,
-      "component_modes": 5,
-      "component_children": 20,
-      "default_bindings": 29,
-      "native_conditional_instructions": 279,
+      "vfs_groups": 14,
+      "native_groups": 18,
+      "native_conditional_instructions": 9,
       "host_asan": true,
       "modules_reused": 4,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0217/README.md"
+      "evidence": "evidence/iteration-0218/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -603,9 +600,9 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_P9_task": {
-      "id": "P9M2A5D",
+      "id": "P9M2A5E",
       "status": "TODO",
-      "next_concrete_step": "P9M2A5D qualify the remaining actual production filesystem boundary for configuration startup: real files.c readers/writers, original PK3/default/configure search priority, config.cfg presence including empty files, read-only legacy fallback and automatic config.cfg output under base/home/game paths. First inspect existing path owners and reuse qualified Cvar/command/key/C1R/native/build pins; exercise only the missing resource/path integration, implement a connected correction only if a concrete mismatch is proven. Keep assets private and shared patches separate. Do not extend closed hardware/CSV/latch grids or retry devices/GUI without an uncovered mechanism. Windows early localization/real hardware/full startup remain separate pending acceptance."
+      "next_concrete_step": "P9M2A5E implement the connected native localized filesystem owner in the isolated E0218 configuration proposal. Use E0220 two complete native functions/static constructor-bootstrap witnesses: private searchpath localized/language fields, nonlocalized versus localized insertion, original cl_language0/flags33 initialized before mounts, exact fs_ignoreLozalized0/flags544 spelling, game_language directories and localized PK3 language/sort classification. Map actual read/exists/FileIsInPAK/list consumers before wiring one eligibility owner. Preserve nonlocalized write-game/base-home/mod order, duplicate/owner/failure checks and existing safe/config Cvar behavior; no guessed public ABI/RTCW-prefix deletion. Reuse real VFS14/native18/E0219/E0218 pins as control, compare only changed consumers, compile affected ENGINE TU/link/ASan and publish separate shared review patches. Stop expanding infrastructure; proceed to this proven missing mechanism. Full Windows/early dialogs/startup/game acceptance stays pending."
     },
     "pre_existing_CG_declaration_warnings": {
       "evidence": "evidence/iteration-0200/validation-summary.json",
@@ -640,13 +637,13 @@
       "replay_only_with_new_dependency": true
     },
     "user_config_owner_review": {
-      "status": "CONNECTED_STARTUP_COMPONENT_PASS_FULL_VFS_OS_PENDING",
+      "status": "ACTUAL_VFS_CONFIG_BOUNDARY_PASS_NATIVE_LOCALIZATION_MISMATCH",
       "candidate_tree": "60e7f4c3c639950c44f77117b431a9df2986f051",
       "candidate_src_tree": "4be9419afab3e4380fef15867c8651ed72147cfa",
       "not_applied": true,
-      "evidence": "evidence/iteration-0217/README.md",
+      "evidence": "evidence/iteration-0218/README.md",
       "remaining": [
-        "actual production VFS resource priority/base-home-game paths",
+        "connected native localized path initialization/mount/read/list owner",
         "full Windows early localization/graphics/hardware/startup"
       ]
     },
@@ -664,6 +661,15 @@
       "iteration": 216,
       "status": "REJECTED_ORIGINAL_CLEAR_IS_AFTER_RECOMMENDATION",
       "evidence": "evidence/iteration-0216/README.md"
+    },
+    "native_localized_filesystem_gap": {
+      "status": "CONFIRMED_MISMATCH",
+      "iteration": 218,
+      "evidence": "evidence/iteration-0218/README.md",
+      "native_node_bytes": 20,
+      "port_node_bytes": 12,
+      "ignore_variable": "fs_ignoreLozalized",
+      "next_task": "P9M2A5E"
     }
   },
   "pending_game_acceptance": [
@@ -1133,7 +1139,7 @@
     "review_candidate_src_tree": "7e9f97f1bfc9e7ba647b4f48b64d537ea4aec06f",
     "completed_part": "E0200 coupled original requested-bit contract9ENGINE/8direct controls and1280copy cases/config ASan. ENGINE raw1/2both requestWFX16, literal8different; guessed Cvar8quantizer rejected, no production/inert setting. E0199 mono composition unchanged, whole profile/native key metadata/device/UI/game pending.",
     "review_candidate_tools_tree": "8c487d4079d41b128ffb7a1831df546422864a8a",
-    "next_concrete_step": "Keep frozen OFF sound unchanged; continue independent P9M2A5D qualify the remaining actual production filesystem boundary for configuration startup: real files.c readers/writers, original PK3/default/configure search priority, config.cfg presence including empty files, read-only legacy fallback and automatic config.cfg output under base/home/game paths. First inspect existing path owners and reuse qualified Cvar/command/key/C1R/native/build pins; exercise only the missing resource/path integration, implement a connected correction only if a concrete mismatch is proven. Keep assets private and shared patches separate. Do not extend closed hardware/CSV/latch grids or retry devices/GUI without an uncovered mechanism. Windows early localization/real hardware/full startup remain separate pending acceptance.",
+    "next_concrete_step": "Keep frozen OFF sound unchanged; continue independent P9M2A5E implement the connected native localized filesystem owner in the isolated E0218 configuration proposal. Use E0220 two complete native functions/static constructor-bootstrap witnesses: private searchpath localized/language fields, nonlocalized versus localized insertion, original cl_language0/flags33 initialized before mounts, exact fs_ignoreLozalized0/flags544 spelling, game_language directories and localized PK3 language/sort classification. Map actual read/exists/FileIsInPAK/list consumers before wiring one eligibility owner. Preserve nonlocalized write-game/base-home/mod order, duplicate/owner/failure checks and existing safe/config Cvar behavior; no guessed public ABI/RTCW-prefix deletion. Reuse real VFS14/native18/E0219/E0218 pins as control, compare only changed consumers, compile affected ENGINE TU/link/ASan and publish separate shared review patches. Stop expanding infrastructure; proceed to this proven missing mechanism. Full Windows/early dialogs/startup/game acceptance stays pending.",
     "driver_quantum_live_blocker": {
       "task": "C4A2",
       "status": "BLOCKED",

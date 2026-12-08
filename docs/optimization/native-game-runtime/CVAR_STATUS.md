@@ -1,5 +1,14 @@
 # Cvar status
 
+**E0220/0218 — native filesystem Cvar consumers identified, implementation pending.** [evidence/real VFS and missing locale owner](evidence/iteration-0218/README.md)
+
+| Original name | Default/flags | Active port status | Actual consumer |
+|---|---|---|---|
+| cl_language |0/33 ARCHIVE+LATCH|PARTIAL: client flags1, FS consumer absent|49ec90 init before FS mounts, owner14bd624; localized path eligibility|
+| fs_ignoreLozalized |0/544 LATCH+CHEAT|MISSING|425a2a register/14dba84; localized read/exists/list filtering|
+
+Original spelling is fs_ignoreLozalized. Do not replace it with a corrected spelling or invent loc_language.14VFS/18native groups/plain+ASan expose a foreign-language selection mismatch; early Windows dialogs/complete native locale/VFS startup remain unaccepted.
+
 **E0219/0217 — connected startup/profile/archive component PASS, overall PARTIAL.** Connected recommendation/default/user/configure execution matches native profile/checksum/Cvar/writer behavior across five fresh-process modes. The first boot intentionally does not archive sys_configSum; the second registers and archives it without another recommendation or prompt. Third-boot persistence, final command-line authority and read-only legacy migration also match. No production correction was needed. Original29bindings/canonical archive23→24 across five modes/20children/plain+ASan match. Full production VFS/PK3/base-home-game paths and Windows/full startup pending; actual input/native key or DLL ABI not accepted. No code/interface/module increment; E0218 proposal retained unactivated. [evidence/connected startup persistence](evidence/iteration-0217/README.md)
 
 **E0218/0216 — Cvar/archive component PARTIAL, original clear order confirmed.** Original startup clears ARCHIVE after recommendation too, so no reset relocation was made. Actual native Cvar execution exposed five differences in pending-latch ownership, committed-value generation and cheat protection. The isolated Cvar proposal now matches those cases; actual command/Cvar objects execute the private original configure.cfg and produce matching archived values through owned file writers.11groups/control/candidate ASan/9native functions/97jumps,289original CFG values and canonical archive mapping PASS; ENGINE1freshTU/link. No clear relocation, full VFS/default/profile/disk startup or byte-order equivalence claim. Candidate60e7f4c3c639950c44f77117b431a9df2986f051/src4be9419afab3e4380fef15867c8651ed72147cfa unactivated. [evidence/Cvar ownership and archive](evidence/iteration-0216/README.md)

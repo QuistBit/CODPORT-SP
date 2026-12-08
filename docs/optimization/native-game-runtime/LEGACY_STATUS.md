@@ -1,5 +1,7 @@
 # RTCW legacy — исходная карта потребителей
 
+**E0220/0218 — filesystem metadata gap, no deletion.** [evidence/real VFS and missing locale owner](evidence/iteration-0218/README.md) Native original paths include sp_/mp_ handling too, so filenames/origin alone cannot justify removal. The proven missing mechanism is localized/language ownership (native private20B versus port12B) and filtering, with a foreign-language PK3 counterexample. Original semantics must be restored before broader FS cleanup; no production legacy code was deleted.
+
 **0152/E0154 — actual SP dependency map:** original indexed visibility plus registered GAME entity source differs from current SV_EmitPacketEntities→MSG delta→CL parsed entity ring/NETF8 and1024slot limits. These port paths have live consumers and remain. [Original and source evidence](evidence/iteration-0152/README.md). Do not remove common idTech3 serialization or change widths mechanically. First implement complete isolated native-source replacement with exact visibility/current owner/lifetime semantics; no native32turret bank adoption by unrelated actors.
 
 E0052 /итерация0050. Это существующие source anchors и очередь аудита, не исчерпывающий call graph и не доказательство возможности удаления. Production src-tree `0fe962e5eb7495f8727f177ddc42b0a228895658` сохранён. Источники прежней реконструкции: [ACTOR_ARCHITECTURE_AUDIT](../ACTOR_ARCHITECTURE_AUDIT.md), [GSC_VM_ARCHITECTURE](../GSC_VM_ARCHITECTURE.md), [HANDOFF](HANDOFF.md). Не повторять завершённые исследования без новых оснований.
