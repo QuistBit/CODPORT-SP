@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0204/0202 — bootstrap/layout/lifetime-boundary correctness, no speed A/B.**49groups/config plain+hostASan. Native metadata copy160bytes versus current record7268 is a proven layout/transfer extent, **not a measured full startup/tick speedup**. [Commands/raw CPU/wall/peak-memory/source and binary hashes](evidence/iteration-0202/validation-summary.json). Original code not ASaninstrumented; production unchanged/E0202 build reused.
+
 **E0203/0201 — loader/ABI correctness, no speed A/B.** Plain108groups, hostASan98loader-only groups; mapped entry/UI/dispatch comparisons plain-only. [Commands/raw CPU/wall/peak-memory/source and binary hashes](evidence/iteration-0201/validation-summary.json). Test timings do not measure GAME/server tick or hardware performance. Active source79991b77 and E0202 modules unchanged; no production rebuild.
 
 **E0202/0200 — correctness qualification, no performance A/B.** Active src79991b77caad96c7e8fee48d73e122eca62f3bef; existing helper algorithms retained with exact legacy blob pins. Per mode4,002R49b/8,002R49c plus current/pinned/detached consumers. [Commands/raw CPU/wall/peak-memory receipts/module hashes](evidence/iteration-0200/validation-summary.json). Timings are test execution costs, not server tick or speedup evidence; build-supervisor CPU excludes compiler descendants. No FPS/device measurement.

@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "iteration": 202,
+  "experiment": "E0204",
+  "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "original_CGAME_sha256": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+  "UI_bootstrap": {
+    "function": "0x4114d0",
+    "bytes": 107,
+    "first_external": {
+      "call": "0x4114d8 ->0x42c9f0",
+      "arguments": [
+        "menu",
+        0
+      ],
+      "role": "Exact arguments qualified; target semantic naming intentionally not inferred as Cvar_Set or command removal"
+    },
+    "registry": "0x4114e7 ->0x44f0e0(name ui, syscall410b00)",
+    "store_vm": "0x4114f1 ->0x14bd648",
+    "query": "0x41150e ->VM_Call44f270(command0)",
+    "expected_API": {
+      "compare": "0x411516",
+      "value": 6,
+      "reject": "0x411525 ->Com_Error42e660 fatal0"
+    },
+    "init": "0x411534 ->VM_Call44f270(command1), no extra init arguments",
+    "actual_port": {
+      "function": "CL_InitUI",
+      "expected_API": 4,
+      "init_extra": "active-client boolean; initialized from cls.state",
+      "consumer": "Actual current _UI_Init signature takes qboolean but its uiInfo.inGameLoad assignment is commented; no claim that removing this parameter repairs any game behavior"
+    },
+    "verification": "30groups/config: original+actual port consumer ×3client states ×versions4/5/6/7+load failure; wrong version/failed load never initializes"
+  },
+  "CG_bootstrap": {
+    "constructor": "0x4046e2(name cgame/syscall401a50)",
+    "init_call": "0x40470b ->VM_Call44f270(command0), no extra arguments",
+    "entry": "0x30018d1c ->0x3001af80",
+    "initial_state_clears": [
+      {
+        "address": "0x300fe900",
+        "dwords": 3560
+      },
+      {
+        "address": "0x300dfe40",
+        "dwords": 30975
+      },
+      {
+        "address": "0x300d92c0",
+        "dwords": 6592
+      },
+      {
+        "address": "0x301057c0",
+        "dwords": 2304
+      }
+    ],
+    "renderer_query": "0x3001b036 syscall80 into0x300fe900",
+    "version_query": {
+      "call": "0x3001b064",
+      "syscall": 81,
+      "index": 2,
+      "comparison": "0x3001b079",
+      "expected": "cod-sp",
+      "port_current_expected": "rtcw-cod1-state44",
+      "port_limit": "Retain distinct paired compatibility token until full consumer/layout restoration; do not set cod-sp alone to bypass incompatible state."
+    },
+    "scope": "Static actual initialization consumer chain only; no actual resource/cvar/font/full init execution"
+  },
+  "renderer_metadata": {
+    "CG_dispatch": {
+      "table": "0x403e10",
+      "opcode": 80,
+      "branch": "0x402a33"
+    },
+    "UI_dispatch": {
+      "table": "0x4112a8",
+      "opcode": 51,
+      "branch": "0x410f63"
+    },
+    "source": "0x14393a8",
+    "copy_dwords": 40,
+    "copy_bytes": 160,
+    "native_consumer_offsets": {
+      "vidWidth": 132,
+      "vidHeight": 136
+    },
+    "native_readers": [
+      "CG Init3001b03c/3001b052",
+      "UI Init4000c1fc..4000c227"
+    ],
+    "port_current": {
+      "sizeof_glconfig_t": 7268,
+      "vidWidth_offset": 7236,
+      "vidHeight_offset": 7240
+    },
+    "verification": "4real copy-basic-block groups/config, 8-byte destination prefix/suffix canaries preserved; actual current layout headers compiled",
+    "limit": "Copy contract and two consumed dimension offsets only; native pointer fields/renderer strings/flags/complete layout ownership not reconstructed. Do not copy160bytes into legacy glconfig_t as a compatibility repair."
+  },
+  "configstring": {
+    "CG_dispatch": {
+      "opcode": 81,
+      "branch": "0x402a4a",
+      "getter": "0x401a30"
+    },
+    "native_getter_bytes": 30,
+    "slot_table": "0x142e268",
+    "slot_bits": 16,
+    "pool_base_pointer": "0x8d8bf8",
+    "pool_stride": 8,
+    "character_offset": 4,
+    "zero_slot_result": null,
+    "nonzero_result": "pool_current_base + unsigned16(slot)*8 +4",
+    "verified_IDs": [
+      0,
+      1,
+      255,
+      256,
+      32768,
+      65535
+    ],
+    "verification": "12real complete getter groups/config across two actual current pool-base pointers, no copied string or source mutation",
+    "port_current": "Actual CG_ConfigString validates signed index, then returns cgs.gameState.stringData+stringOffsets[index]; absent row yields nonnull empty string. Actual current MAX_CONFIGSTRINGS2560 remains.",
+    "port_checks": "One real owned copied-state lookup group+two invalid-index refusals/config",
+    "limits": [
+      "Reader does not establish allocator/refcount/pointer lifetime or total bank capacity; original out-of-range behavior not probed.",
+      "Observed table is original client config bank; do not assume server setter or GSC string ownership from this reader alone.",
+      "No removal of port bounds/owner/reentry guards or lowering2560extension slots."
+    ]
+  },
+  "next_original_owner_candidates": {
+    "status": "static leads, not accepted allocator/lifetime proof",
+    "client_bank_write": "0x401380 calls0x45cfa0 then40138b writes16bit slot;4013cc call/4013d1 writes initializer slot",
+    "client_update": "0x40fbd8 calls0x45cfa0 then40fbe1 writes slot; not executed here",
+    "UI_copy_getter": "0x410a90 reads same16bit bank then copies, details next if relevant",
+    "slot_immediate_refs": [
+      "0x401313",
+      "0x40138f",
+      "0x4013ac",
+      "0x401a34",
+      "0x404692",
+      "0x40d7ce",
+      "0x40fb0d",
+      "0x40fb34",
+      "0x40fb4c",
+      "0x40fbe5",
+      "0x410a9f"
+    ]
+  },
+  "production_changed": false,
+  "common_API_patch_created": false,
+  "rejected": [
+    "UI version-only4->6 or removing unused init parameter as a claimed restoration",
+    "Blind reinterpretation/copy of native160byte renderer record into port7268byte layout",
+    "Treating live interned reference as a raw copied offset or assuming its lifetime/refcount from address arithmetic alone",
+    "Calling first external menu/0 request Cvar_Set or command removal without tracing its actual consumer"
+  ],
+  "unqualified": [
+    "Complete original UI/CG resource initialization, menu parsing, syscall table and lifecycle/teardown ordering",
+    "Native renderer record field meanings/string/pointer ownership; separate client/renderer integration needed",
+    "Interned configuration-string allocator/reference/lifetime/updates and relationship to server and GSC pools",
+    "Full module/game/Training/user3800 acceptance; no new gameplay run"
+  ]
+}

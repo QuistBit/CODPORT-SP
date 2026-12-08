@@ -1,0 +1,292 @@
+{
+  "schema": 1,
+  "iteration": 202,
+  "experiment": "E0204",
+  "parent": "a8fa0c343b0dbfb731289126bfeb1123a5697e81",
+  "status": "P9M1B_BOOTSTRAP_DATA_CONTRACT_QUALIFIED",
+  "source_unchanged": "79991b77caad96c7e8fee48d73e122eca62f3bef",
+  "tools_unchanged": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "game_folder_unchanged": "ab9ae8afa23e0828d6963406ff074b359022ed15",
+  "production_changed": false,
+  "contract": "INITIALIZATION_CONTRACT.json",
+  "contract_sha256": "536c0bf4dd77c1eaad838a07325df27f6d8d0df691822be351a0d8c9e537dacd",
+  "results": {
+    "plain": {
+      "status": "passed",
+      "asan": false,
+      "source_sha256": "3054b6a22977d041f8906ad696f379feb1e27495c4c3e1d3abcb54358cf9f594",
+      "runner_sha256": "4491fb2792821a7341576c6d3b3e4ceac46df1c2e35e676fa4126dd7c0e8fa77",
+      "production_inputs": [
+        {
+          "path": "src/client/cl_ui.c",
+          "sha256": "457df0628d14ee01e1efff4ebea90f71664c0bef43ae019f3054d207bec8630a"
+        },
+        {
+          "path": "src/cgame/cg_main.c",
+          "sha256": "2a30edbce76bec3e694dc8d8f36c4eb8dac8e07e1c784a4ae9d286b4ab97921b"
+        },
+        {
+          "path": "src/game/q_shared.h",
+          "sha256": "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+        },
+        {
+          "path": "src/cgame/tr_types.h",
+          "sha256": "d863eedb24851d0676aeb5f5707c46749d4e01b0a15d2910b59a2c4e1602d1c5"
+        },
+        {
+          "path": "src/ui/ui_public.h",
+          "sha256": "5eae2f3c899b090863553a3a9a0fa89add957365306c86604facb9fbdcecba3b"
+        }
+      ],
+      "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/we4013",
+            "/O2",
+            "/MT",
+            "/Gy",
+            "/Oy-",
+            "/fp:strict",
+            "/std:c11",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-plain",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\cgame",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\ui",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0202\\bootstrap_contract.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-plain\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-plain\\test.obj",
+            "/link",
+            "/OPT:REF"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 1.5263129000086337,
+          "user_cpu_seconds": 1.125,
+          "kernel_cpu_seconds": 0.3125,
+          "cpu_seconds": 1.4375,
+          "peak_working_set_bytes": 29900800,
+          "peak_pagefile_bytes": 28925952,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-plain\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-plain\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-plain\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-plain",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.09918230003677309,
+          "user_cpu_seconds": 0.015625,
+          "kernel_cpu_seconds": 0.046875,
+          "cpu_seconds": 0.0625,
+          "peak_working_set_bytes": 27156480,
+          "peak_pagefile_bytes": 23375872,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-plain\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-plain\\run.stderr.log"
+        }
+      ],
+      "scope": "Complete original ENGINE UI bootstrap/API gate and original configuration-string getter, two real renderer-copy basic blocks with authored terminal return/calling frames; actual port CL_InitUI/CG_ConfigString and layout headers. Platform/menu-tokenization/VM/create/error endpoints and storage authored. No actual UI/CG/GAME init internals, renderer, native string allocation/refcount ownership or full module ABI acceptance. Original machine code is not ASan-instrumented.",
+      "result": "PASS BOOTSTRAP groups=49 original_UI_API=6 port_UI_API=4 original_GL_copy=160 port_glconfig=7268 port_width_offset=7236 port_height_offset=7240 original_config_id_bits=16 stride=8 data_offset=4 full_game_initializations=0\n"
+    },
+    "asan": {
+      "status": "passed",
+      "asan": true,
+      "source_sha256": "3054b6a22977d041f8906ad696f379feb1e27495c4c3e1d3abcb54358cf9f594",
+      "runner_sha256": "4491fb2792821a7341576c6d3b3e4ceac46df1c2e35e676fa4126dd7c0e8fa77",
+      "production_inputs": [
+        {
+          "path": "src/client/cl_ui.c",
+          "sha256": "457df0628d14ee01e1efff4ebea90f71664c0bef43ae019f3054d207bec8630a"
+        },
+        {
+          "path": "src/cgame/cg_main.c",
+          "sha256": "2a30edbce76bec3e694dc8d8f36c4eb8dac8e07e1c784a4ae9d286b4ab97921b"
+        },
+        {
+          "path": "src/game/q_shared.h",
+          "sha256": "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+        },
+        {
+          "path": "src/cgame/tr_types.h",
+          "sha256": "d863eedb24851d0676aeb5f5707c46749d4e01b0a15d2910b59a2c4e1602d1c5"
+        },
+        {
+          "path": "src/ui/ui_public.h",
+          "sha256": "5eae2f3c899b090863553a3a9a0fa89add957365306c86604facb9fbdcecba3b"
+        }
+      ],
+      "original_ENGINE_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+      "steps": [
+        {
+          "command": [
+            "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+            "/nologo",
+            "/W4",
+            "/we4013",
+            "/O2",
+            "/MT",
+            "/Gy",
+            "/Oy-",
+            "/fp:strict",
+            "/std:c11",
+            "/DWIN32",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-asan",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\cgame",
+            "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\ui",
+            "/fsanitize=address",
+            "/Zi",
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0202\\bootstrap_contract.c",
+            "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-asan\\test.exe",
+            "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-asan\\test.obj",
+            "/link",
+            "/OPT:REF"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 2.1975010000169277,
+          "user_cpu_seconds": 0.984375,
+          "kernel_cpu_seconds": 0.359375,
+          "cpu_seconds": 1.34375,
+          "peak_working_set_bytes": 32514048,
+          "peak_pagefile_bytes": 30969856,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-asan\\compile.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-asan\\compile.stderr.log"
+        },
+        {
+          "command": [
+            "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-asan\\test.exe",
+            "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+          ],
+          "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-asan",
+          "exit_code": 0,
+          "timed_out": false,
+          "timeout_seconds": 120,
+          "owned_child_reaped": true,
+          "wall_seconds": 0.17568569991271943,
+          "user_cpu_seconds": 0.0625,
+          "kernel_cpu_seconds": 0.046875,
+          "cpu_seconds": 0.109375,
+          "peak_working_set_bytes": 46788608,
+          "peak_pagefile_bytes": 321056768,
+          "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-asan\\run.stdout.log",
+          "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0202\\bootstrap-second-asan\\run.stderr.log"
+        }
+      ],
+      "scope": "Complete original ENGINE UI bootstrap/API gate and original configuration-string getter, two real renderer-copy basic blocks with authored terminal return/calling frames; actual port CL_InitUI/CG_ConfigString and layout headers. Platform/menu-tokenization/VM/create/error endpoints and storage authored. No actual UI/CG/GAME init internals, renderer, native string allocation/refcount ownership or full module ABI acceptance. Original machine code is not ASan-instrumented.",
+      "result": "PASS BOOTSTRAP groups=49 original_UI_API=6 port_UI_API=4 original_GL_copy=160 port_glconfig=7268 port_width_offset=7236 port_height_offset=7240 original_config_id_bits=16 stride=8 data_offset=4 full_game_initializations=0\n"
+    }
+  },
+  "modules_reused": {
+    "WolfSP.exe": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\WolfSP.exe",
+      "bytes": 1985536,
+      "sha256": "5abf1b01237783d8e4d81cde2cc980b616881956102ff15eeadef043bf6fcb5d"
+    },
+    "qagamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4055552,
+      "sha256": "61d45ac12860a2eb11e6beb5db84c4e6836a5ac05c98f03c2f5bd05ec346c3ba"
+    },
+    "cgamex86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\cgamex86.dll",
+      "bytes": 1221632,
+      "sha256": "24e4359f94fedfd0e0f6f6d30cfd7e7f7eacb19693f073777b61202b2a393f4f"
+    },
+    "uix86.dll": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0200\\active-modules\\windows-x86\\bin\\uix86.dll",
+      "bytes": 318976,
+      "sha256": "ee5d6bc4b5ad1478d1b8195c4e1146464a4fd95d842d153bc7777fb3650f852a"
+    }
+  },
+  "build_evidence_reused": "evidence/iteration-0200/validation-summary.json",
+  "build_dependency_counts": {
+    "wolf": 62,
+    "game": 60,
+    "cgame": 33,
+    "ui": 10
+  },
+  "OFF_sound_preserved": {
+    "full": "853bedafaf459d5a570fc38370f85382c1d9df31",
+    "src": "7e9f97f1bfc9e7ba647b4f48b64d537ea4aec06f",
+    "tools": "8c487d4079d41b128ffb7a1831df546422864a8a",
+    "not_merged": true,
+    "already_qualified_evidence": "evidence/iteration-0134/README.md",
+    "same_helper_body": true,
+    "review_check_conflicts": {
+      "shared": {
+        "exit_code": 1,
+        "diagnostic": "error: patch failed: src/qcommon/cod1_actor_generic_tree14.h:88\nerror: src/qcommon/cod1_actor_generic_tree14.h: patch does not apply\nerror: patch failed: src/qcommon/cod1_actor_knob_all14.h:1\nerror: src/qcommon/cod1_actor_knob_all14.h: patch does not apply\nerror: src/qcommon/cod1_actor_sibling_paths49.h: already exists in index\n",
+        "reason": "Frozen OFF composition already has its separately qualified E0136 declaration/helper closure; do not reapply or auto-combine.",
+        "applied": false
+      },
+      "private_cgame": {
+        "exit_code": 1,
+        "diagnostic": "error: patch failed: src/cgame/cg_cod1_turret_actor.inc:13\nerror: src/cgame/cg_cod1_turret_actor.inc: patch does not apply\n",
+        "reason": "Frozen OFF composition already has its separately qualified E0136 declaration/helper closure; do not reapply or auto-combine.",
+        "applied": false
+      }
+    }
+  },
+  "archives_preserved": [
+    {
+      "name": "CODPORT-SP-E0185-34f3d38-GAME-update.zip",
+      "bytes": 1905690,
+      "sha256": "ed4cc14daca8e17171429972cb80d00377b8fe8cd82f90f9bddfbfae920021bd"
+    },
+    {
+      "name": "CODPORT-SP-E0138-905ad91-GAME-update.zip",
+      "bytes": 1905678,
+      "sha256": "b45b5f5433f3f5b2e2c48dc4bb5d6153d64da7f20276bbcba8243aaafaea5c0b"
+    }
+  ],
+  "port_source_pins": [
+    {
+      "path": "src/client/cl_ui.c",
+      "sha256": "457df0628d14ee01e1efff4ebea90f71664c0bef43ae019f3054d207bec8630a"
+    },
+    {
+      "path": "src/cgame/cg_main.c",
+      "sha256": "2a30edbce76bec3e694dc8d8f36c4eb8dac8e07e1c784a4ae9d286b4ab97921b"
+    },
+    {
+      "path": "src/game/q_shared.h",
+      "sha256": "a9ae957ded102948fa4eea1a1408cc7a9ff5fed536fa630b111ceebcb51363dd"
+    },
+    {
+      "path": "src/cgame/tr_types.h",
+      "sha256": "d863eedb24851d0676aeb5f5707c46749d4e01b0a15d2910b59a2c4e1602d1c5"
+    },
+    {
+      "path": "src/ui/ui_public.h",
+      "sha256": "5eae2f3c899b090863553a3a9a0fa89add957365306c86604facb9fbdcecba3b"
+    }
+  ],
+  "actual_game_runs": 0,
+  "performance_claim": false,
+  "binary_compatibility": false,
+  "source_patches_created": false,
+  "limits": [
+    "Complete original UI/CG resource initialization, menu parsing, syscall table and lifecycle/teardown ordering",
+    "Native renderer record field meanings/string/pointer ownership; separate client/renderer integration needed",
+    "Interned configuration-string allocator/reference/lifetime/updates and relationship to server and GSC pools",
+    "Full module/game/Training/user3800 acceptance; no new gameplay run"
+  ]
+}
