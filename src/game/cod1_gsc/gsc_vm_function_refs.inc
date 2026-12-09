@@ -5,15 +5,17 @@ static int function_token_new(uint64_t *out) {
     if(!out||serial==UINT64_MAX)return 0;
     *out=++serial;return 1;
 }
-static int function_value_valid(const GscRuntime *r,const Value *value) {
-    const FunctionIdentity *id;
-    if(!r||!r->function_refs_enabled||!value||value->kind!=V_FUNCTION)return 0;
-    id=&value->function;
+static int function_identity_valid(const GscRuntime *r,const FunctionIdentity *id) {
+    if(!r||!r->function_refs_enabled||!id)return 0;
     return id->program&&id->program==r->program->function_program_token&&
         id->runtime&&id->runtime==r->array_token&&
         id->module>=0&&id->module<r->program->module_count&&
         id->function>=0&&id->function<r->program->func_count&&
         r->program->funcs[id->function].module==id->module;
+}
+static int function_value_valid(const GscRuntime *r,const Value *value) {
+    return r&&r->function_refs_enabled&&value&&value->kind==V_FUNCTION&&
+        function_identity_valid(r,&value->function);
 }
 static int function_reference(GscRuntime *r,const Expr *e,int line,Value *out) {
     Value value;int module;

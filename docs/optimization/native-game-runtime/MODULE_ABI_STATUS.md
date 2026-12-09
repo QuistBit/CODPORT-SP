@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0246/0244 — private function-identity predicate only; ABI/layout unchanged.** Archive retains full Program token/Runtime cookie/module/function identity; existing Value validation keeps its Runtime/capability/value/kind guards. V_LEVEL uses existing Runtime state ownership. No public header/signature/syscall/export change or native binary archive claim. [evidence/function and level archive owners](evidence/iteration-0244/README.md)
+
 **E0245/0243 — opaque private Task/Runtime layout only.** Added Task scheduler-archive pointer, private Runtime selector and archive Runtime owner. No public header, syscall, signature or export delta; dllEntry/vmMain unchanged. Same-checkpoint and actual queue-consumption authority are separate internal paths. GAME/Session does not select the new profile. [evidence/queue-owned timed-wait continuation](evidence/iteration-0243/README.md)
 
 **E0244/0242 — private root walkers only; ABI unchanged.** Three GAME-private includes connect archived array values to GC/COW; no Runtime layout, public signature/syscall or DLL-export changes. Full port array tokens are preserved; no literal retail archive or portable SAVE ABI is claimed. [evidence/archived array ownership](evidence/iteration-0242/README.md)

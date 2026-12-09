@@ -32,7 +32,10 @@ static int stack_wait_archive_handles(GscRuntime *r,ArrayTaskHandleVisit visit,v
 }
 static int stack_wait_archive_value_valid(const GscRuntime *r,const StackValue *v) {
     switch(v->kind) {
-      case V_UNDEFINED:case V_NUMBER:case V_VECTOR:return 1;
+      case V_UNDEFINED:case V_NUMBER:case V_VECTOR:case V_LEVEL:return 1;
+      /* Program IR and level state already belong to this Runtime. Preserve
+       * the full committed function identity; no separate GC edge or heap. */
+      case V_FUNCTION:return function_identity_valid(r,&v->u.function);
       case V_STRING:case V_LOCALIZED_STRING:
         return stack_string_atom(&r->stack_strings,v->u.string)!=NULL;
       case V_ARRAY:

@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0246/0244 — architecture/provenance, no performance series.** Six real VM paths return7,91,7; identity refusal and queue regression plain+ASan PASS. GAME60TUs/link,4059648bytes/SHA6b896273a383629b4f960a4880c25d7d98d6d3f5641583eb4176bdc9b7cf37db,2090existing warnings. Direct compact identity validation is an ownership boundary change, without a measured optimization/full-tick claim. Receipt CPU/wall/memory are compile/function accounting. [evidence/function and level archive owners](evidence/iteration-0244/README.md)
+
 **E0245/0243 — architecture/correctness, no timing series.** Selected actual R237 queue parks/resumes against control with equal18,42,17,11,99, two array profiles/plain+ASan; fresh relevant regressions PASS. GAME60TUs/link,4059648bytes/SHA74580f515e6f450e0600743cb0e8482bf82079bd2ecb2316b834c2441acdc54a,2090existing warnings. Receipt CPU/wall/memory describe compile/function execution, not acceleration/full-tick cost. [evidence/queue-owned timed-wait continuation](evidence/iteration-0243/README.md)
 
 **E0244/0242 — architecture/correctness, no performance series.** Independent archive-array roots/COW/remap pass actual VM/entry/scheduler tests in two cookie profiles plain+ASan; core/storage regressions pass. GAME60freshTUs/link,4056064bytes/SHAbcdc05a3d58a33cdaeeef57c4dfa0628fe80b572e3ac9995a9b5f40abef92783,2090existing warnings. Child CPU/wall/memory in receipts are build/function accounting, not an A/B or full server-tick measurement. [evidence/archived array ownership](evidence/iteration-0242/README.md)
