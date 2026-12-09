@@ -70,6 +70,34 @@ static int r243_thread_target(GscRuntime*r,Task*parent,const GscEntityRef*target
   return rfail(r,line,"R243 thread target returned invalid allocation authority");
  *out=result;return 1;
 }
+/* Borrowed prepared-entry descriptor, minted only by its actual native phase.
+ * It describes C request/certificate storage, never child execution storage. */
+struct PreparedEntryScriptScope {
+ GscRuntime *runtime;const GscProgram *program;
+ const GscEntityScriptEntry *entry;const GscEntityExecutionCertificate *certificate;
+ GscEntityScriptEntry entry_seal;GscEntityExecutionCertificate certificate_seal;
+ uint64_t instance,time_root;int fn;
+};
+static int prepared_entry_script_scope_private(const GscRuntime*r,const void*p,size_t n){
+ const struct PreparedEntryScriptScope*s=r->prepared_entry_script_scope;
+ return s&&(Cod1ModelStringOverlap(p,n,s,sizeof(*s))||
+  Cod1ModelStringOverlap(p,n,s->entry,sizeof(*s->entry))||
+  Cod1ModelStringOverlap(p,n,s->certificate,sizeof(*s->certificate)));
+}
+/* Only the actual first-level prepared root, after its child's temporary pin
+ * and thread depth unwind. Other sequence/placed/cohort contexts stay held. */
+static int prepared_entry_script_scope_current(const GscRuntime*r,const Task*parent){
+ const struct PreparedEntryScriptScope*s=r->prepared_entry_script_scope;
+ return s&&s->runtime==r&&s->program==r->program&&s->instance==r->array_token&&
+  r->entity_sequence_busy&&r->entity_entry_depth==1&&!r->r243_thread_start_depth&&
+  r237_owner_current(r,s->time_root)&&s->fn>=0&&s->fn<r->program->func_count&&
+  !memcmp(s->entry,&s->entry_seal,sizeof(s->entry_seal))&&
+  !memcmp(s->certificate,&s->certificate_seal,sizeof(s->certificate_seal))&&
+  parent&&parent==r->executing_task&&parent->status==TASK_READY&&parent->host_entry_pins==1&&
+  !parent->initial_thread_result&&parent->depth>0&&parent->frames[0].fn==s->fn&&
+  parent->initial_self.kind==V_ENTITY&&state_ref_equal(&parent->initial_self.entity,&s->entry_seal.entity)&&
+  !memcmp(&parent->certificate,&s->certificate_seal,sizeof(parent->certificate));
+}
 static int r243_spawn_initial(GscRuntime*r,int fn,const Value*args,int argc,const Value*self,int line,Value *initial_result){
  Task*parent=r->executing_task,*child=NULL;Value owned_args[MAX_PARAMS],owned_self;
  GscMapExecutionCertificate map;GscEntityExecutionCertificate entity;

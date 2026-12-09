@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0253/0251 — private Runtime adds lexical PreparedEntryScriptScope pointer; public ABI unchanged.**4private sources, generic privacy hook and typed prepared-child boundary; live pointer cleared before sequence exit. Actual VM/Session TUs and GAME60TUs/link/dllEntry-vmMain PASS. No shared header/export change or production queue activation. [E0253 / typed prepared script scope](evidence/iteration-0251/README.md)
+
 **E0252/0250 — configured-root grandchild lifetime evidence; public ABI unchanged.** Fresh actual Session/VM fixture in separate TUs plain+ASan; no production/header/layout/export change. Exact-source E0251 GAME/dllEntry-vmMain evidence reused; queue profile off. [E0252 / actual grandchild and retired map parent](evidence/iteration-0250/README.md)
 
 **E0251/0249 — private child release protocol, public ABI unchanged.**2private source files, typed static helper declaration/implementation only; no public header/layout/export change. Actual Session/VM consumers compile in separate TUs; GAME60TUs/link/dllEntry-vmMain PASS. Queue selector remains off. [E0251 / actual R243 child borrow release](evidence/iteration-0249/README.md)

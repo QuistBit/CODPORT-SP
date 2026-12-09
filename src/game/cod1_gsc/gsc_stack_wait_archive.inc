@@ -230,7 +230,7 @@ static int stack_wait_queue_suspend_child(GscRuntime *r,Task *t,uint64_t serial,
     if(t->status!=TASK_SLEEP)return 1;
     if(t==parent||!task_member(r,parent)||parent->serial!=parent_serial||
        r->executing_task!=parent||!r->advancing||!r->execution_budget||r->error[0]||
-       r->entity_sequence_busy||r->entity_prepare_busy||r->entity_certificate_busy||
+       (r->entity_sequence_busy&&!prepared_entry_script_scope_current(r,parent))||r->entity_prepare_busy||r->entity_certificate_busy||
        r->entity_inheritance_busy||r->entity_field_busy||r->entity_method_busy||
        r->hud_elements_busy||r->state_arena_busy||r->r243_time_root_teardown||
        r->placed_cohort||r->placed_cohort_post||r->placed_return||

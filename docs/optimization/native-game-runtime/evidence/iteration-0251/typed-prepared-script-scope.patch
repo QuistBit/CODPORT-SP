@@ -1,0 +1,117 @@
+diff --git a/src/game/cod1_gsc/gsc_fixture.c b/src/game/cod1_gsc/gsc_fixture.c
+index 5766961f8ff7a90866e4ed0980120df7597642ce..de65c073852e95e821da43e3637356348de30db8 100644
+--- a/src/game/cod1_gsc/gsc_fixture.c
++++ b/src/game/cod1_gsc/gsc_fixture.c
+@@ -324,7 +324,7 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
+                     GscAttachmentQueryHost attachment_queries;int attachment_queries_enabled;
+                     int float_arithmetic_enabled,map_source_float_enabled,timed_arithmetic_enabled,frame_cadence_enabled,console_int32_enabled;int vector_arithmetic_enabled,vector_math_enabled,integer_bitwise_enabled,string_int_concat_enabled;int cadence_drain_ms;
+                     int *execution_budget; unsigned entity_entry_depth; int entity_inheritance_busy;
+-                    int entity_sequence_busy,entity_prepare_busy,entity_certificate_busy;int placed_init_initial_scope;PlacedInitReturnScope *placed_return;PlacedCohortWitness *placed_cohort;PlacedCohortPost *placed_cohort_post;
++                    int entity_sequence_busy,entity_prepare_busy,entity_certificate_busy;struct PreparedEntryScriptScope *prepared_entry_script_scope;int placed_init_initial_scope;PlacedInitReturnScope *placed_return;PlacedCohortWitness *placed_cohort;PlacedCohortPost *placed_cohort_post;
+                     GscEntityFieldHost entity_fields; int entity_fields_enabled,entity_field_busy;
+                     GscLoopSoundHost loop_sound;int loop_sound_enabled;GscSoundNotifyHost sound_notify;int sound_notify_enabled,sound_notify_call_active;GscEntityRef sound_notify_owner; GscScriptSoundHost script_sound; int script_sound_enabled;
+                     GscPlayerNativeHost player_natives;int player_natives_enabled;
+@@ -470,10 +470,11 @@ static int actor_animation_binding(GscRuntime *,const Value *,int,GscAnimationLe
+ static void stack_owners_track(GscRuntime*,const void*,size_t);
+ static int stack_frame_owners_private(const GscRuntime*,const void*,size_t);
+ static int native_turret_storage_overlap(const GscRuntime*,const void*,size_t);
++static int prepared_entry_script_scope_private(const GscRuntime*,const void*,size_t);
+ static GSC_STATE_INLINE int runtime_private_overlap(const GscRuntime*r,const void*p,size_t bytes){
+  if(!r||!bytes)return 0;
+  if(r->state_arena_busy){rfail((GscRuntime*)r,0,"state arena allocator reentered");return 1;}
+- return native_turret_storage_overlap(r,p,bytes)||Cod1ModelStringOverlap(p,bytes,r,sizeof(*r))||
++ return prepared_entry_script_scope_private(r,p,bytes)||native_turret_storage_overlap(r,p,bytes)||Cod1ModelStringOverlap(p,bytes,r,sizeof(*r))||
+   (r->r54_dirty_scope&&Cod1ModelStringOverlap(p,bytes,r->r54_dirty_scope,r->r54_dirty_scope_bytes))||
+   (r->r55_breakdown_scope&&Cod1ModelStringOverlap(p,bytes,r->r55_breakdown_scope,sizeof(*r->r55_breakdown_scope)))||
+   (r->extra_tasks && Cod1ModelStringOverlap(p,bytes,r->extra_tasks,(size_t)r->extra_capacity*sizeof(*r->extra_tasks)))||
+diff --git a/src/game/cod1_gsc/gsc_stack_wait_archive.inc b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+index dbe57b3631d6f4f73c32d4dbea086bb32aea1c8c..880f2fe8bb53be39717a6954abf3f0ff9c7c837d 100644
+--- a/src/game/cod1_gsc/gsc_stack_wait_archive.inc
++++ b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+@@ -230,7 +230,7 @@ static int stack_wait_queue_suspend_child(GscRuntime *r,Task *t,uint64_t serial,
+     if(t->status!=TASK_SLEEP)return 1;
+     if(t==parent||!task_member(r,parent)||parent->serial!=parent_serial||
+        r->executing_task!=parent||!r->advancing||!r->execution_budget||r->error[0]||
+-       r->entity_sequence_busy||r->entity_prepare_busy||r->entity_certificate_busy||
++       (r->entity_sequence_busy&&!prepared_entry_script_scope_current(r,parent))||r->entity_prepare_busy||r->entity_certificate_busy||
+        r->entity_inheritance_busy||r->entity_field_busy||r->entity_method_busy||
+        r->hud_elements_busy||r->state_arena_busy||r->r243_time_root_teardown||
+        r->placed_cohort||r->placed_cohort_post||r->placed_return||
+diff --git a/src/game/cod1_gsc/gsc_vm_prepared_entry.inc b/src/game/cod1_gsc/gsc_vm_prepared_entry.inc
+index f00d88277cb23fd27e6242ca6e36dd955c297904..c2520e55a591cfecb7c8514a52c13b9905503dda 100644
+--- a/src/game/cod1_gsc/gsc_vm_prepared_entry.inc
++++ b/src/game/cod1_gsc/gsc_vm_prepared_entry.inc
+@@ -7,6 +7,7 @@ static int prepare_entity_entry_phase(GscRuntime *r,const GscPreparedEntityEntry
+     StateField staged[GSC_ENTITY_INITIAL_FIELDS_MAX];int slots[GSC_ENTITY_INITIAL_FIELDS_MAX];
+     GscEntityExecutionCertificate produced,certificate;GscEntityScriptEntry borrowed;
+     char why[256];uint32_t i,j;int n,free_count=0,module,accepted,ok=0;
++    struct PreparedEntryScriptScope script_scope;int script_scope_owned=0;
+     if(!r||!input||!host_input||!out||
+        runtime_private_overlap(r,input,sizeof(*input))||
+        runtime_private_overlap(r,host_input,sizeof(*host_input))||
+@@ -83,6 +84,15 @@ static int prepare_entity_entry_phase(GscRuntime *r,const GscPreparedEntityEntry
+     }
+     /* Construction has no script task and exports no execution certificate. */
+     if(construct_only){ok=1;goto done;}
++    if(r->stack_wait_queue_enabled){
++        if(r->prepared_entry_script_scope){inherited_entry_error(error,size,"prepared script scope already active");goto done;}
++        memset(&script_scope,0,sizeof(script_scope));script_scope.runtime=r;script_scope.program=r->program;
++        script_scope.entry=&request.entry;script_scope.certificate=&certificate;
++        script_scope.entry_seal=request.entry;script_scope.certificate_seal=certificate;
++        script_scope.instance=r->array_token;script_scope.time_root=r237_owner_stamp(r);
++        script_scope.fn=find_func(r->program,module,request.entry.function);
++        r->prepared_entry_script_scope=&script_scope;script_scope_owned=1;
++    }
+     if(!execute_entity_entry(r,&request.entry,&certificate,&result.entry)) {
+         inherited_entry_error(error,size,r->error[0]?r->error:"prepared script entry refused");goto done;
+     }
+@@ -90,6 +100,10 @@ static int prepare_entity_entry_phase(GscRuntime *r,const GscPreparedEntityEntry
+ fields_refused:
+     inherited_entry_error(error,size,r->error[0]?r->error:"initial private field batch refused");
+ done:
++    if(script_scope_owned){
++        if(r->prepared_entry_script_scope!=&script_scope){rfail(r,0,"prepared script scope identity changed");ok=0;}
++        r->prepared_entry_script_scope=NULL;
++    }
+     r->entity_prepare_busy=0;r->entity_inheritance_busy=0;r->advancing=0;r->entity_sequence_busy=0;*out=result;return ok;
+ }
+ 
+diff --git a/src/game/cod1_gsc/gsc_vm_r243_thread_start.inc b/src/game/cod1_gsc/gsc_vm_r243_thread_start.inc
+index e3b43aa4ca130cf98f6ca906b83afc8c75240b14..abde1d07181f16ef6eae358efeaa71e85cde8c9e 100644
+--- a/src/game/cod1_gsc/gsc_vm_r243_thread_start.inc
++++ b/src/game/cod1_gsc/gsc_vm_r243_thread_start.inc
+@@ -70,6 +70,34 @@ static int r243_thread_target(GscRuntime*r,Task*parent,const GscEntityRef*target
+   return rfail(r,line,"R243 thread target returned invalid allocation authority");
+  *out=result;return 1;
+ }
++/* Borrowed prepared-entry descriptor, minted only by its actual native phase.
++ * It describes C request/certificate storage, never child execution storage. */
++struct PreparedEntryScriptScope {
++ GscRuntime *runtime;const GscProgram *program;
++ const GscEntityScriptEntry *entry;const GscEntityExecutionCertificate *certificate;
++ GscEntityScriptEntry entry_seal;GscEntityExecutionCertificate certificate_seal;
++ uint64_t instance,time_root;int fn;
++};
++static int prepared_entry_script_scope_private(const GscRuntime*r,const void*p,size_t n){
++ const struct PreparedEntryScriptScope*s=r->prepared_entry_script_scope;
++ return s&&(Cod1ModelStringOverlap(p,n,s,sizeof(*s))||
++  Cod1ModelStringOverlap(p,n,s->entry,sizeof(*s->entry))||
++  Cod1ModelStringOverlap(p,n,s->certificate,sizeof(*s->certificate)));
++}
++/* Only the actual first-level prepared root, after its child's temporary pin
++ * and thread depth unwind. Other sequence/placed/cohort contexts stay held. */
++static int prepared_entry_script_scope_current(const GscRuntime*r,const Task*parent){
++ const struct PreparedEntryScriptScope*s=r->prepared_entry_script_scope;
++ return s&&s->runtime==r&&s->program==r->program&&s->instance==r->array_token&&
++  r->entity_sequence_busy&&r->entity_entry_depth==1&&!r->r243_thread_start_depth&&
++  r237_owner_current(r,s->time_root)&&s->fn>=0&&s->fn<r->program->func_count&&
++  !memcmp(s->entry,&s->entry_seal,sizeof(s->entry_seal))&&
++  !memcmp(s->certificate,&s->certificate_seal,sizeof(s->certificate_seal))&&
++  parent&&parent==r->executing_task&&parent->status==TASK_READY&&parent->host_entry_pins==1&&
++  !parent->initial_thread_result&&parent->depth>0&&parent->frames[0].fn==s->fn&&
++  parent->initial_self.kind==V_ENTITY&&state_ref_equal(&parent->initial_self.entity,&s->entry_seal.entity)&&
++  !memcmp(&parent->certificate,&s->certificate_seal,sizeof(parent->certificate));
++}
+ static int r243_spawn_initial(GscRuntime*r,int fn,const Value*args,int argc,const Value*self,int line,Value *initial_result){
+  Task*parent=r->executing_task,*child=NULL;Value owned_args[MAX_PARAMS],owned_self;
+  GscMapExecutionCertificate map;GscEntityExecutionCertificate entity;

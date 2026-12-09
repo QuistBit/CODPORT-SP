@@ -324,7 +324,7 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
                     GscAttachmentQueryHost attachment_queries;int attachment_queries_enabled;
                     int float_arithmetic_enabled,map_source_float_enabled,timed_arithmetic_enabled,frame_cadence_enabled,console_int32_enabled;int vector_arithmetic_enabled,vector_math_enabled,integer_bitwise_enabled,string_int_concat_enabled;int cadence_drain_ms;
                     int *execution_budget; unsigned entity_entry_depth; int entity_inheritance_busy;
-                    int entity_sequence_busy,entity_prepare_busy,entity_certificate_busy;int placed_init_initial_scope;PlacedInitReturnScope *placed_return;PlacedCohortWitness *placed_cohort;PlacedCohortPost *placed_cohort_post;
+                    int entity_sequence_busy,entity_prepare_busy,entity_certificate_busy;struct PreparedEntryScriptScope *prepared_entry_script_scope;int placed_init_initial_scope;PlacedInitReturnScope *placed_return;PlacedCohortWitness *placed_cohort;PlacedCohortPost *placed_cohort_post;
                     GscEntityFieldHost entity_fields; int entity_fields_enabled,entity_field_busy;
                     GscLoopSoundHost loop_sound;int loop_sound_enabled;GscSoundNotifyHost sound_notify;int sound_notify_enabled,sound_notify_call_active;GscEntityRef sound_notify_owner; GscScriptSoundHost script_sound; int script_sound_enabled;
                     GscPlayerNativeHost player_natives;int player_natives_enabled;
@@ -470,10 +470,11 @@ static int actor_animation_binding(GscRuntime *,const Value *,int,GscAnimationLe
 static void stack_owners_track(GscRuntime*,const void*,size_t);
 static int stack_frame_owners_private(const GscRuntime*,const void*,size_t);
 static int native_turret_storage_overlap(const GscRuntime*,const void*,size_t);
+static int prepared_entry_script_scope_private(const GscRuntime*,const void*,size_t);
 static GSC_STATE_INLINE int runtime_private_overlap(const GscRuntime*r,const void*p,size_t bytes){
  if(!r||!bytes)return 0;
  if(r->state_arena_busy){rfail((GscRuntime*)r,0,"state arena allocator reentered");return 1;}
- return native_turret_storage_overlap(r,p,bytes)||Cod1ModelStringOverlap(p,bytes,r,sizeof(*r))||
+ return prepared_entry_script_scope_private(r,p,bytes)||native_turret_storage_overlap(r,p,bytes)||Cod1ModelStringOverlap(p,bytes,r,sizeof(*r))||
   (r->r54_dirty_scope&&Cod1ModelStringOverlap(p,bytes,r->r54_dirty_scope,r->r54_dirty_scope_bytes))||
   (r->r55_breakdown_scope&&Cod1ModelStringOverlap(p,bytes,r->r55_breakdown_scope,sizeof(*r->r55_breakdown_scope)))||
   (r->extra_tasks && Cod1ModelStringOverlap(p,bytes,r->extra_tasks,(size_t)r->extra_capacity*sizeof(*r->extra_tasks)))||

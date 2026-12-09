@@ -7,6 +7,7 @@ static int prepare_entity_entry_phase(GscRuntime *r,const GscPreparedEntityEntry
     StateField staged[GSC_ENTITY_INITIAL_FIELDS_MAX];int slots[GSC_ENTITY_INITIAL_FIELDS_MAX];
     GscEntityExecutionCertificate produced,certificate;GscEntityScriptEntry borrowed;
     char why[256];uint32_t i,j;int n,free_count=0,module,accepted,ok=0;
+    struct PreparedEntryScriptScope script_scope;int script_scope_owned=0;
     if(!r||!input||!host_input||!out||
        runtime_private_overlap(r,input,sizeof(*input))||
        runtime_private_overlap(r,host_input,sizeof(*host_input))||
@@ -83,6 +84,15 @@ static int prepare_entity_entry_phase(GscRuntime *r,const GscPreparedEntityEntry
     }
     /* Construction has no script task and exports no execution certificate. */
     if(construct_only){ok=1;goto done;}
+    if(r->stack_wait_queue_enabled){
+        if(r->prepared_entry_script_scope){inherited_entry_error(error,size,"prepared script scope already active");goto done;}
+        memset(&script_scope,0,sizeof(script_scope));script_scope.runtime=r;script_scope.program=r->program;
+        script_scope.entry=&request.entry;script_scope.certificate=&certificate;
+        script_scope.entry_seal=request.entry;script_scope.certificate_seal=certificate;
+        script_scope.instance=r->array_token;script_scope.time_root=r237_owner_stamp(r);
+        script_scope.fn=find_func(r->program,module,request.entry.function);
+        r->prepared_entry_script_scope=&script_scope;script_scope_owned=1;
+    }
     if(!execute_entity_entry(r,&request.entry,&certificate,&result.entry)) {
         inherited_entry_error(error,size,r->error[0]?r->error:"prepared script entry refused");goto done;
     }
@@ -90,6 +100,10 @@ static int prepare_entity_entry_phase(GscRuntime *r,const GscPreparedEntityEntry
 fields_refused:
     inherited_entry_error(error,size,r->error[0]?r->error:"initial private field batch refused");
 done:
+    if(script_scope_owned){
+        if(r->prepared_entry_script_scope!=&script_scope){rfail(r,0,"prepared script scope identity changed");ok=0;}
+        r->prepared_entry_script_scope=NULL;
+    }
     r->entity_prepare_busy=0;r->entity_inheritance_busy=0;r->advancing=0;r->entity_sequence_busy=0;*out=result;return ok;
 }
 
