@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0263/0261 — no interface or layout change.** Static canonical array predicate forward declaration plus typed EQ/NE; no raw array handle export, Value32/classic280/provider signatures unchanged. Changed GAME60TUs/link PASS. [E0263 / owned COW Array reference comparison](evidence/iteration-0261/README.md)
+
 **E0262/0260 — no interface or layout change.** Shared static typed reference helper in3private VM sources; Value32/classic280/provider signatures unchanged. Changed GAME60TUs/link PASS. [E0262 / typed object-reference comparison](evidence/iteration-0260/README.md)
 
 **E0261/0259 — ABI/layout unchanged.** Canonical static struct identity predicate plus private archive kind admission; Value32/classic280 and public providers unchanged. Existing x8612-byte delete facade remains active; isolated E0260's20-byte facade is not applied. Changed GAME60TUs/link PASS. [E0261 / Runtime-owned Struct wait identities](evidence/iteration-0259/README.md)

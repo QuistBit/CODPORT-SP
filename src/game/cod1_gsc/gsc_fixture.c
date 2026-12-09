@@ -4758,6 +4758,7 @@ static int refresh_state_context(GscRuntime *,Task *);
 static int entity_task_current(GscRuntime *);
 static int entity_validate(GscRuntime *,const GscEntityRef *);
 static int array_value_valid(const GscRuntime *,uint32_t);
+static int r238_array_value_valid(const GscRuntime *,const Value *);
 static int animation_compare(GscRuntime *,int,const Value *,const Value *,int,Value *);
 static int animation_value_valid(const GscRuntime *,const Value *);
 static int animation_namespace_kind(int);
@@ -5224,7 +5225,8 @@ static int eval_inner(GscRuntime *r,Frame *f,int index,int depth,Value *out,int 
         out->kind=V_NUMBER;out->integer=1;out->number=1;return 1;
     }
     if(!eval(r,f,e->b,depth+1,&b,line))return 0;
-    if(a.kind==V_STRUCT||b.kind==V_STRUCT)
+    if(a.kind==V_STRUCT||b.kind==V_STRUCT||
+       ((e->op==T_EQ||e->op==T_NE)&&(a.kind==V_ARRAY||b.kind==V_ARRAY)))
         return object_reference_compare(r,e->op,&a,&b,line,out);
     if(animation_namespace_kind(a.kind)||animation_namespace_kind(b.kind))return animation_namespace_compare(r,e->op,&a,&b,line,out);
     if(a.kind==V_ANIMATION||b.kind==V_ANIMATION)return animation_compare(r,e->op,&a,&b,line,out);

@@ -200,7 +200,8 @@ static int results_node_push(GscRuntime *r,Task *task,int frame,int expression,i
 }
 static int results_operator(GscRuntime *r,const Expr *e,Value a,Value b,int line,Value *out) {
     int k;memset(out,0,sizeof(*out));
-    if(e->kind!=E_UNARY&&(a.kind==V_STRUCT||b.kind==V_STRUCT))
+    if(e->kind!=E_UNARY&&(a.kind==V_STRUCT||b.kind==V_STRUCT||
+       ((e->op==T_EQ||e->op==T_NE)&&(a.kind==V_ARRAY||b.kind==V_ARRAY))))
         return object_reference_compare(r,e->op,&a,&b,line,out);
     if(animation_namespace_kind(a.kind)||animation_namespace_kind(b.kind))return animation_namespace_compare(r,e->op,&a,&b,line,out);
     if(a.kind==V_ANIMATION||b.kind==V_ANIMATION)return animation_compare(r,e->op,&a,&b,line,out);

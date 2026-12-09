@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 260,
+  "last_completed_development_iteration": 261,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 196,
+    "completed_iterations_since_anchor": 197,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 260
+      "last_checked_iteration": 261
     }
   },
   "last_full_training_attempt": {
@@ -1004,37 +1004,52 @@
         "actual_game_runs": 0,
         "performance_claim": false,
         "evidence": "evidence/iteration-0260/README.md"
+      },
+      {
+        "id": "E0263-owned-COW-Array-reference-comparison",
+        "iteration": 261,
+        "source_parent": "0d1f12e613e2e8d2f5e262e55ce9a5c51e80f7ce",
+        "production_src_tree": "054765503a4a75cd067dc7978d90470ceb115727",
+        "status": "OWNED_COW_ARRAY_REFERENCE_COMPARISON_PASS",
+        "active_production_changed": true,
+        "shared_client_ABI_changed": false,
+        "private_Runtime_layout_changed": false,
+        "candidate_Sessions": 6,
+        "new_original_runs": 0,
+        "actual_game_runs": 0,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0261/README.md"
       }
     ],
     "last_research_result": {
-      "id": "E0262-typed-Struct-object-reference-comparison",
-      "iteration": 260,
-      "source_parent": "24c2864eb8c3fa510fd7f865faec35542854c2fd",
-      "production_src_tree": "c8b8669083f10ee354b5bbc0e4d627e4c7271d61",
-      "status": "STRUCT_ENTITY_TYPED_REFERENCE_COMPARISON_PASS",
+      "id": "E0263-owned-COW-Array-reference-comparison",
+      "iteration": 261,
+      "source_parent": "0d1f12e613e2e8d2f5e262e55ce9a5c51e80f7ce",
+      "production_src_tree": "054765503a4a75cd067dc7978d90470ceb115727",
+      "status": "OWNED_COW_ARRAY_REFERENCE_COMPARISON_PASS",
       "active_production_changed": true,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
       "candidate_Sessions": 6,
-      "original_native_cases": 6,
+      "new_original_runs": 0,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0260/README.md"
+      "evidence": "evidence/iteration-0261/README.md"
     },
     "last_component_result": {
-      "id": "E0262-typed-Struct-object-reference-comparison",
-      "iteration": 260,
-      "source_parent": "24c2864eb8c3fa510fd7f865faec35542854c2fd",
-      "production_src_tree": "c8b8669083f10ee354b5bbc0e4d627e4c7271d61",
-      "status": "STRUCT_ENTITY_TYPED_REFERENCE_COMPARISON_PASS",
+      "id": "E0263-owned-COW-Array-reference-comparison",
+      "iteration": 261,
+      "source_parent": "0d1f12e613e2e8d2f5e262e55ce9a5c51e80f7ce",
+      "production_src_tree": "054765503a4a75cd067dc7978d90470ceb115727",
+      "status": "OWNED_COW_ARRAY_REFERENCE_COMPARISON_PASS",
       "active_production_changed": true,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
       "candidate_Sessions": 6,
-      "original_native_cases": 6,
+      "new_original_runs": 0,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0260/README.md"
+      "evidence": "evidence/iteration-0261/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1080,19 +1095,19 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0262-typed-Struct-object-reference-comparison",
-      "iteration": 260,
-      "source_parent": "24c2864eb8c3fa510fd7f865faec35542854c2fd",
-      "production_src_tree": "c8b8669083f10ee354b5bbc0e4d627e4c7271d61",
-      "status": "STRUCT_ENTITY_TYPED_REFERENCE_COMPARISON_PASS",
+      "id": "E0263-owned-COW-Array-reference-comparison",
+      "iteration": 261,
+      "source_parent": "0d1f12e613e2e8d2f5e262e55ce9a5c51e80f7ce",
+      "production_src_tree": "054765503a4a75cd067dc7978d90470ceb115727",
+      "status": "OWNED_COW_ARRAY_REFERENCE_COMPARISON_PASS",
       "active_production_changed": true,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
       "candidate_Sessions": 6,
-      "original_native_cases": 6,
+      "new_original_runs": 0,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0260/README.md"
+      "evidence": "evidence/iteration-0261/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1335,10 +1350,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NCR-100A4S_EQ_ARRAY",
+      "id": "NCR-100A4S_EQ_FUNC",
       "status": "IN_PROGRESS",
       "priority": "P1/P4",
-      "next_concrete_step": "NCR-100A4S_EQ_ARRAY / P1/P4: qualify Array reference comparison against the established original tag7 ID branch. Struct/Struct and Struct/qualified-Entity equality are complete; reuse E0262 six native cases and three Sessions/config, not their matrix. Trace actual array creation/assignment/parameter-copy/COW and Runtime ownership/token/handle reuse in gsc_vm_arrays.inc, gsc_vm_array_collect.inc, r238 COW and compact make/read. Establish which port identity corresponds to the original object before enabling Array comparison or mixed Array/Struct/entity cases. Preserve array value/COW behavior and refuse unqualified Function/opaque tags. Implement only with evidence, meaningful alias/distinct/copy/mutation/stale/cross-Runtime control/stack consumers and changed GAME. E6C stays BLOCKED genuine ENGINE SV/spatial/FS/DObj owner; E0260 e44369d/base80a891a/GAME780f2cca untouched NOT_APPLIED and lacks later Struct changes. Queue off/raw SAVE/frozen FS-server-owner-OFF/user artifacts unchanged."
+      "next_concrete_step": "NCR-100A4S_EQ_FUNC / P1/P4: qualify script Function comparison in common producers. First establish original function-literal Value tag/payload and EQ/NE dispatch (possible tag11/637ec/465efe must be tied to the literal, not assumed from the table). Map actual function_reference/function_identity_valid and program/runtime/module/function provenance to original code position. Preserve original mixed-type refusal; never compare names or bare indices across owners. Implement only with evidence, actual authored same/distinct/cross-module aliases and nested wait control/stack/public Session consumers plus invalid/cross-Program/Runtime leaf checks and changed GAME. Reuse E0262 native object cases and E0263 three Array Sessions/config/GC-COW, not their matrices. Legacy tokenless/no-COW arrays and other opaques remain strict. E6C BLOCKED genuine ENGINE SV/spatial/FS/DObj owner; E0260 e44369d/base80a891a/780f2cca untouched NOT_APPLIED, lacks later Struct/Array changes. Queue off/raw SAVE/frozen FS-server-owner-OFF/user artifacts unchanged."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -1434,11 +1449,11 @@
       "Struct_identity_admitted": true
     },
     "last_compiled_GAME": {
-      "iteration": 260,
-      "source_src_tree": "c8b8669083f10ee354b5bbc0e4d627e4c7271d61",
-      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0260\\game-v1-windows-x86\\bin\\qagamex86.dll",
-      "bytes": 4071424,
-      "sha256": "45c05aacf522b476691f5f028804347631d3789c66bd56679c8590d0f26fd67a",
+      "iteration": 261,
+      "source_src_tree": "054765503a4a75cd067dc7978d90470ceb115727",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0261\\game-v1-windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4071936,
+      "sha256": "3e5cde760ccd2e9e6b9573b77c246d8fd5a6ec9bb45011c3b54ecaa286a056e0",
       "distributed": false,
       "game_acceptance": false
     },
@@ -1543,7 +1558,7 @@
       "iteration": 259,
       "struct_field_lifetime": "Runtime-owned unchanged",
       "event_archive_enabled": false,
-      "equality_restored": "Struct subset E0262; Array/Function mapping pending",
+      "equality_restored": "Struct E0262 and owned COW Array E0263; Function pending",
       "evidence": "evidence/iteration-0259/README.md"
     },
     "vehicle_retirement_owner_blocker": {
@@ -1598,8 +1613,15 @@
     "struct_reference_comparison": {
       "status": "STRUCT_ENTITY_TYPED_REFERENCE_COMPARISON_PASS",
       "iteration": 260,
-      "scope": "Struct/Struct and Struct/qualified-Entity; arrays/functions remain refused",
+      "scope": "Struct/Struct and Struct/qualified-Entity E0262; owned-COW Array mixing E0263; Function/other opaques remain refused",
       "evidence": "evidence/iteration-0260/README.md"
+    },
+    "array_reference_comparison": {
+      "status": "OWNED_COW_ARRAY_REFERENCE_COMPARISON_PASS",
+      "iteration": 261,
+      "scope": "Owned token-stamped R238 COW arrays only; raw unrooted C copies/legacy modes outside acceptance",
+      "natural_GC_remap": "4->3; three live arrays",
+      "evidence": "evidence/iteration-0261/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -2095,6 +2117,14 @@
       "blocks_independent_P1_to_P9": false,
       "automatic_next_iteration_requirement": false,
       "evidence": "evidence/iteration-0260/README.md"
+    },
+    {
+      "id": "E0263-owned-COW-Array-reference-comparison",
+      "status": "TESTING_COMPONENT_ACCEPTED",
+      "scope": "Owned Array reference comparison preserves existing COW/GC roots; no full heap/game/SAVE claim",
+      "blocks_independent_P1_to_P9": false,
+      "automatic_next_iteration_requirement": false,
+      "evidence": "evidence/iteration-0261/README.md"
     }
   ],
   "preserved_gameplay_evidence": [

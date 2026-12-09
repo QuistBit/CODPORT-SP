@@ -1,5 +1,7 @@
 # Нативный серверный runtime GAME
 
+**Итерация0261/E0263 — сравнение массивов по идентичности.** Для уже выбранных Runtime-owned R238 COW-массивов сохранены cookie, разделение при записи и перенумерация всех живых корней GC.3Session/config plain+ASan доказывают реальное4→3, aliases/parameter-copy/COW401/402 и отказ чужому Runtime; GAME60TUs/link PASS. [Доказательства и границы](native-game-runtime/evidence/iteration-0261/README.md). Tokenless/no-COW и Function ещё строги; raw unrooted handles, полноценная игра/SAVE и ускорение не приняты.
+
 **Итерация0260/E0262 — восстановлено сравнение Struct по идентичности.** Исследована оригинальная ветвь tag7;6нативных случаев подтверждают alias/distinct/dead/replacement. Порт проверяет выданный ID/Runtime token и различает Struct/Entity пространства, не вызывает live-provider.3Session/config plain+ASan и GAME60TUs/link PASS. [Доказательства и границы](native-game-runtime/evidence/iteration-0260/README.md). Array/Function ещё требуют отдельного сопоставления; полной heap/GC/игровой/SAVE-приёмки или ускорения не заявлено.
 
 **Итерация0259/E0261 — Struct identity в частном архиве ожидания VM.** Только выданный ID и текущий Runtime token; поля живут как прежде, дополнительного GC/refcount нет.2baseline/14candidate Session checks, GAME60TUs/link PASS. [Доказательства и границы](native-game-runtime/evidence/iteration-0259/README.md). Waittill остаётся на живом стеке, Struct equality ещё не восстановлено. Vehicle-патч изолирован до настоящего ENGINE/DObj owner. Производительность/полная игра/SAVE не приняты.

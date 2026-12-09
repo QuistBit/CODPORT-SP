@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0263/0261 — semantic comparison, no timing claim.**6public Sessions total plus classic/refusal leaves; natural collector ID4→3/3live arrays and COW401/402 outcomes. GAME `3e5cde760ccd2e9e6b9573b77c246d8fd5a6ec9bb45011c3b54ecaa286a056e0`. Compiler/component CPU/wall/memory receipts retained, no comparable A/B and no inferred full tick gain. [E0263 / owned COW Array reference comparison](evidence/iteration-0261/README.md)
+
 **E0262/0260 — semantic reconstruction, no speed claim.**6original native cases,6public Sessions total plus classic/refusal leaves; GAME `45c05aacf522b476691f5f028804347631d3789c66bd56679c8590d0f26fd67a`. CPU/wall/memory process receipts retained for reproducibility only, no comparable A/B or full server tick measurement. [E0262 / typed object-reference comparison](evidence/iteration-0260/README.md)
 
 **E0261/0259 — semantic admission, no timing comparison.**2baseline/14candidate Sessions total; saved401 versus mutated Struct402 and direct GC/COW roots verified. GAME SHA1bb1cec44e870456cdb875d253b5e5e23528669717e27769aa756b5472c5781d. Compiler/component CPU and wall receipts are not full tick performance; no speed claim. [E0261 / Runtime-owned Struct wait identities](evidence/iteration-0259/README.md)
