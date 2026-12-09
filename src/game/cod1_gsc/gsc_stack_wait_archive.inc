@@ -38,6 +38,13 @@ static int stack_wait_archive_value_valid(const GscRuntime *r,const StackValue *
       /* Program IR and level state already belong to this Runtime. Preserve
        * the full committed function identity; no separate GC edge or heap. */
       case V_FUNCTION:return function_identity_valid(r,&v->u.function);
+      /* Unlike native reusable object IDs, this port's complete entity
+       * incarnation is an owned value, not a pointer/arena edge. Runtime
+       * fields and provider/Task authority have their own owners. Preserve
+       * stale identities too: deletion must not turn a held old Value into
+       * the next entity in that slot, or become an archive-time host call. */
+      case V_ENTITY:
+        return r->entities_enabled&&v->u.entity.epoch&&v->u.entity.generation;
       case V_STRING:case V_LOCALIZED_STRING:
         return stack_string_atom(&r->stack_strings,v->u.string)!=NULL;
       case V_ARRAY:

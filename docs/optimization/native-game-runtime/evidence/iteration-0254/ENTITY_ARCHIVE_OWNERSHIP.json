@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "iteration": 254,
+  "experiment": "E0256",
+  "native_reference": {
+    "path": "evidence/iteration-0253/NATIVE_ENTITY_INVALIDATION.json",
+    "sha256": "ef81420802602b5fa1db3a3fcbe7675109927f02ab63ac9ef9dc7df1bc54ed85",
+    "reuse": "Original reusable object ID needs refcount to distinguish retained dead13-to17 from fresh same-number object; native basic pool/last-ref witness reused, no new original run"
+  },
+  "port_mapping": {
+    "entity_bytes": 16,
+    "entity_identity": "epoch64 / slot32 / allocation-generation32; complete tuple stored inline in both legacy and compact Values",
+    "stable_identity": "GAME map epoch and slot generation never wrap; exhaustion retires namespace/slot. Provider liveness is separate from identity; new incarnation cannot equal held old tuple.",
+    "construction": "Existing getent/spawn/host bridges validate nonzero epoch/generation and current host allocation before publishing V_ENTITY",
+    "copy_and_destroy": "stack make/read/copy and Frame/legacy Values own tuple bytes; only string cells have an interner edge/destructor. No pointer into Gentity, object arena or provider data in an entity cell.",
+    "state_fields": "Runtime state arena owns full-key StateField records and inline Values; current stale records remain until Runtime free. Array GC/COW roots scan these records independently of entity operands. Entity cell has no array/struct heap edge.",
+    "stale_operations": "isdefined validates provider; R96 equality/filter compares all tuple components without provider dereference. Receiver/Task/self authority validates on use and keeps existing reentry/certificate fences.",
+    "delete": "Actual production Session/VM R204 services notify death before provider free, validate exact receiver after return, preserve level observer and retire actual owner-bound MAIN separately.",
+    "archive_domain": "Selected entities capability plus nonzero epoch/generation. Capture/restore copy entire identity with no live-provider callback, so legitimate stale aliases survive as identities and never become replacement entities.",
+    "no_invented_refcount_or_Actor_pin": true
+  },
+  "remaining_architectural_difference": "Original entity invalidation clears VM object children immediately. Current Runtime-owned stale StateFields/array roots can remain until Runtime free; archive identity admission does not claim that field-retirement architecture is restored. Next exact-identity field-root cleanup must use a demonstrated committed-deletion boundary.",
+  "production_inputs": [
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.h",
+      "sha256": "284e3f1875665328e16ff0b824114a30db15ce9e2f5a54f7e696a5702ff80efd"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_value.h",
+      "sha256": "e101b2b4f09ccfd05f7e3ec02ffeba5bc53de208847fd5cc9ae13ecbb86d87bc"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_value.inc",
+      "sha256": "a52986794ff09f5140916a0ae2d430387275b7c71ee2c7308ddef8fe377edf47"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_native_bridge.inc",
+      "sha256": "e559ca3332193b9f9e97a5d881fa72629944ad87219d47c48420bb456ccf3b22"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_entity_bridge.inc",
+      "sha256": "3ee63ba0da56f6cb0eacf688e7c2439ab55472658e94390ec05578657edee762"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_results.inc",
+      "sha256": "6f26bd4e7de012b4366c1bd7771727d4c71e1cc0b8b397f4aa4c0adc897dae5c"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_state.inc",
+      "sha256": "7c7a74f66040821c1156301f10f3a84515c1e056622babed18056f7b54ceb91a"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_state_arena.inc",
+      "sha256": "85641011c1a23a984dfcc8431ae81fedcb40f41f0123913630beaa1221f89094"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_array_collect.inc",
+      "sha256": "7fe61ffd10b4e94653d21f9f65a338c616b3b6e959cfbc2b44c2fe3f04d7bd0b"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_delete_transactions.inc",
+      "sha256": "de93123611ae315dec3bdf2e592c3822b4de18c0894f5348a7c52c148c1e1a31"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_delete_transactions.inc",
+      "sha256": "b72507e8c11d5925e9f24d97327b1c176935e552e8e45d7678ba6e423273fd2d"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "sha256": "2e2cba404a3439921faf5759c7b00ed50bcbff3c0a03999f222e9bb69af4ee95"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_entity_host.c",
+      "sha256": "6f46a40aa7ffaee6bb65d791d05e47296141200704ad75be2e03f5deecf24e03"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_entity_delete_transaction.inc",
+      "sha256": "11f3eff15b65c89835fd68568ddc24c1a433e51c17c4be8f793f4dd75ef6b066"
+    },
+    {
+      "path": "tools/tests/actor_entity_lifecycle_test.c",
+      "sha256": "9b1d97a5cb0f261ace5c3177bd310b585063c6a7876e99871b2d553b9c4b52da"
+    }
+  ],
+  "new_actual_tests": {
+    "public_Sessions_per_configuration": 13,
+    "configurations": [
+      "plain",
+      "ASan"
+    ],
+    "self_first_archive_and_resume": true,
+    "two_foreign_aliases_across_wait": true,
+    "dead_alias_equality_and_isdefined": true,
+    "provider_slot_generation_reuse_no_stale_write": true,
+    "actual_Session_VM_script_delete_death_transaction_control_selected": true,
+    "script_delete_request_ms": 50,
+    "script_delete_queue_bucket_ms": 25,
+    "post_delete_replacement": "Authorised test host simulates slot birth after the genuine transaction returns; not an actual GAME G_FreeEntity call",
+    "real_cancel_releases_archive": true,
+    "map_retirement_releases_root": true,
+    "first_capture_and_restore_OOM_atomicity": true
+  },
+  "limits": [
+    "Private queue still off in GAME/Session; supported component admission, not full Actor/campaign/native object heap equivalence",
+    "No original armed notify/endon/archive cancellation run; E0255 empty-notify domain remains its stated limit",
+    "Authored host provider free/rebirth is used around the real public Session/VM transaction, not full GAME actor deletion or hardware performance",
+    "Stale StateField retirement and other opaque values remain separate unresolved owners; disk SAVE refusal preserved"
+  ]
+}
