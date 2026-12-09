@@ -1,0 +1,37 @@
+{
+  "task": "NCR-100A4HUD_ARCHIVE",
+  "status": "BLOCKED_ACTUAL_GAME_SCENE_ENGINE_PUBLICATION_OWNER",
+  "implementation_changed": false,
+  "required": [
+    "actual mode43 gscTestSession/id/running scene and GscTestModuleReadCurrent",
+    "actual live player G_Cod1EntityCapture + GscTestQuakePlayerCurrent",
+    "ENGINE configstring owner and successful atomic trap_Cod1TrySetHudMarker CAS for scene begin/cleanup",
+    "ENGINE reliable command queue trap_Cod1TrySendServerCommand acceptance before provider publishes slot/generation"
+  ],
+  "reason": "Actual GAME HUD factory publishes only after all scene/player/marker/queue receipts. The cold GAME/node component supplies none of that global Session/player/ENGINE publication owner. Configured native mode43 Cvar is not the global running HUD scene. No HUD VM rows/flags, success queue stubs or scene receipts were fabricated.",
+  "identity": "epoch + Runtime owner + index + generation; existing pure predicate permits older issued generations, live operations use actual provider",
+  "not_blocker": [
+    "GPU",
+    "audio",
+    "original assets"
+  ],
+  "retry_when": "A genuine GAME mode43/player/server marker-CAS/reliable-queue owner bootstrap or live owner is available",
+  "source_inputs": [
+    {
+      "path": "src/game/gsc_host/g_cod1_hud_elements_host.inc",
+      "sha256": "8dac40360439d55a2a11c05fe0b1f5c2f98765398dcedf1efe0b8af9dba44be2"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_hud_elements.inc",
+      "sha256": "8d842978f35c89edb2daed30683a270973747feb848765d0bae9925a66a025f6"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_hud_elements.inc",
+      "sha256": "3c5644585a7e6ace134da97964bb3dbe31125a9662f42c493fdb7470f59ddbac"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_gsc_test.c",
+      "sha256": "7ef842882ef9f08226155c92130fb41cb2e792366b8d03401a7a701d3fd51f4c"
+    }
+  ]
+}

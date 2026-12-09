@@ -1,5 +1,7 @@
 # Нативный серверный runtime GAME
 
+**Итерация0265/E0267 — реальные GAME Node refs в частном архиве VM.** Производственные parser/registry/query создают readonly-узлы без готового navigation graph. Полная epoch/index/generation сохраняет старые aliases при реальном epoch1→2;2baseline/14candidate Session plain+ASan VM/Session, GAME60TUs/link PASS. HUD ждёт настоящего scene/player/ENGINE marker-CAS/reliable-queue owner. [Доказательства](native-game-runtime/evidence/iteration-0265/README.md). Не подтверждены полный ENGINE/BSP/Actor/nav/gameplay/SAVE; GAME IR не санитизирован, queue off.
+
 **Итерация0264/E0266 — изменяемый anim owner в частном архиве VM.** Реальное anim.counter += waiter() удерживает получателя через wait без новых whole-object привязок. ID1/Runtime token сохраняют общие поля; COW оставляет saved10 при data402, counter408/note91.2baseline/12candidate Session plain+ASan и GAME60TUs/link PASS. [Доказательства](native-game-runtime/evidence/iteration-0264/README.md). Native heap/playback/полная игра/SAVE не приняты, queue off.
 
 **Итерация0263/E0265 — архивирование анимационных метаданных Runtime.** Реальные R232 Session namespace/tree Values ссылаются на скопированные декларации, не на загруженные клипы. Общая чистая проверка ID/token/Program/Runtime позволяет удержать их в частном архиве; проверки внешней карты остаются на границе исполнения.2baseline/12candidate Session plain+ASan и GAME60TUs/link PASS. [Доказательства](native-game-runtime/evidence/iteration-0263/README.md). Playback/V_ANIMATION/V_ANIM/полная игра/SAVE не приняты, queue off.

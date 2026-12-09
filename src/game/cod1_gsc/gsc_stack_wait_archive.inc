@@ -45,6 +45,11 @@ static int stack_wait_archive_value_valid(const GscRuntime *r,const StackValue *
        * the next entity in that slot, or become an archive-time host call. */
       case V_ENTITY:
         return r->entities_enabled&&v->u.entity.epoch&&v->u.entity.generation;
+      /* Read-only map nodes retain a complete provider epoch/index/generation,
+       * not a pointer into its registry. Preserve stale identity too; existing
+       * query/dereference/definedness paths still validate the live provider. */
+      case V_NODE:
+        return node_identity_valid(r,&v->u.node);
       case V_STRING:case V_LOCALIZED_STRING:
         return stack_string_atom(&r->stack_strings,v->u.string)!=NULL;
       /* Structure IDs and their field records belong to this Runtime until

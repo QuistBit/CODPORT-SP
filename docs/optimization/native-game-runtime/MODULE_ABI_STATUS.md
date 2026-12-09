@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0267/0265 — ABI/layout unchanged.** Static canonical Node tuple predicate and one private archive case. No provider/schema/layout/selector changes; real GAME owner IR linked with current VM component and fresh GAME60TUs/link PASS. [E0267 / actual GAME Node identity archive](evidence/iteration-0265/README.md)
+
 **E0266/0264 — ABI/layout unchanged.** Static canonical anim identity predicate plus one private archive case. No new providers, Value layout, source selectors or exports; changed GAME60TUs/link PASS. [E0266 / mutable anim singleton archive](evidence/iteration-0264/README.md)
 
 **E0265/0263 — ABI/layout unchanged.** Shared static namespace identity predicate plus two explicit private archive cases. Value32/classic280/provider signatures unchanged; changed GAME60TUs/link PASS. [E0265 / Runtime-copied animation namespace archive](evidence/iteration-0263/README.md)

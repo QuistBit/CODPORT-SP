@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0267/0265 — semantic identity, no A/B.**2baseline/14candidate GAME-component Sessions; real registry epoch rebuild and unchanged old tuple. GAME `d542018c0a94574388d52109078d6c14916c2806ca823370ad29db9f28fe471c`. CPU/wall/memory process receipts are reproducibility data, not full server tick/renderer performance. [E0267 / actual GAME Node identity archive](evidence/iteration-0265/README.md)
+
 **E0266/0264 — semantic owner admission, no timing claim.**2baseline/12candidate Sessions total; real mutable field/COW outcomes408/402/10/91 and0archive array-root visits. GAME `f1eb365b929e7f328279104bceac89a230d39d8024c56597e411568bc1b17fb2`. CPU/wall/memory process receipts are reproducibility data, no A/B or inferred server tick gain. [E0266 / mutable anim singleton archive](evidence/iteration-0264/README.md)
 
 **E0265/0263 — semantic owner admission, no timing claim.**2baseline/12candidate Sessions total; four copied metadata operands,0archive array-root visits. GAME `fe5318e16c65e24ab7df76f8958bfa5daa1e5e5c8498b62fe235b1a24c9e1943`. CPU/wall/memory process receipts retained only for reproducibility; no A/B or inferred full tick gain. [E0265 / Runtime-copied animation namespace archive](evidence/iteration-0263/README.md)

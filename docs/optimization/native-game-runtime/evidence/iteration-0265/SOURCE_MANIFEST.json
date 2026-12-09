@@ -1,0 +1,26 @@
+{
+  "parent": "ad06289f52804ed8def3a71dda359917b40c1728",
+  "source_before": "f58a5a803a268f7062d0ef66a5c84175ee60fec9",
+  "source_after": "9c79b4d4ffa2777440157ed96e567c976c208ba0",
+  "source_tree": "679b054a2f334eb15838d8c528399af565912439",
+  "game_after": "5d2ab6340ae5b03edb103b7df7a1b883ca5393bc",
+  "tools_unchanged": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "production_files": [
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_node_queries.inc",
+      "sha256": "38abbbee8fa9527e6119c044fe3eabe75dad3ef503054edffffb9872c635986a",
+      "before_sha256": "aa4d1bcfaae0e625705f20dd14e6694ce3a1ca3aca7b025c2eac9bb44dd8b7ef"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "sha256": "1ba3bdba0df9a8d861b7387ec8c0f8df4cd3f88384d8a348c6e38a8148848c90",
+      "before_sha256": "a116c2d48c734a5d4cbbb9a3dab16dd470acc1bc3d487391542a88514f9a0fa1"
+    }
+  ],
+  "patch": {
+    "path": "node-identity-archive.patch",
+    "sha256": "bee112d87d6078f12384ed69bdd8ec80122e54aa47ceee55defb9b9a013d9354"
+  },
+  "shared_interface_changed": false,
+  "layout_changed": false
+}

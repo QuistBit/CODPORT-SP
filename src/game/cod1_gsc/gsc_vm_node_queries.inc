@@ -6,9 +6,12 @@ typedef struct {GscRuntime *runtime;int now_ms;GscNodeQueryHost host;} NodeQuery
 static int node_ref_equal(const GscNodeRef *a,const GscNodeRef *b) {
     return a->epoch==b->epoch&&a->index==b->index&&a->generation==b->generation;
 }
+static int node_identity_valid(const GscRuntime *r,const GscNodeRef *ref) {
+    return r&&r->node_queries_enabled&&ref&&
+        ref->epoch&&ref->generation&&ref->index<GSC_NODE_QUERY_CAPACITY;
+}
 static int node_value_valid(const GscRuntime *r,const Value *value) {
-    return r&&r->node_queries_enabled&&value&&value->kind==V_NODE&&
-        value->node.epoch&&value->node.generation&&value->node.index<GSC_NODE_QUERY_CAPACITY;
+    return value&&value->kind==V_NODE&&node_identity_valid(r,&value->node);
 }
 static int node_query_current(void *context) {
     NodeQueryLease *lease=context;GscRuntime *r=lease->runtime;

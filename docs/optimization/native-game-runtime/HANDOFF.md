@@ -1,5 +1,7 @@
 # Передача работы по серверному runtime
 
+**E0267/0265 — two private VM files, ABI/layout unchanged.** Pure Node tuple retained without a provider callback; existing live-use rules preserve stale aliases. Real GAME registry component/VM/Session checks PASS; ASan excludes GAME IR/adapter. HUD actual scene/ENGINE publication owner blocked, unchanged. No nav/Pathfinder/Actor/BSP/game/SAVE acceptance. E0260 remains frozen NOT_APPLIED and lacks later VM changes. [E0267 / actual GAME Node identity archive](evidence/iteration-0265/README.md)
+
 **E0266/0264 — two private VM files, ABI/layout unchanged.** Existing anim singleton receiver ID/token enters private archive; fields remain shared Runtime-owned data with existing array COW roots. Whole-object restrictions/currentness guards unchanged. Plain+ASan actual Session and changed GAME PASS; queue off, gameplay/SAVE pending. E0260 vehicle review remains NOT_APPLIED and lacks later VM changes. [E0266 / mutable anim singleton archive](evidence/iteration-0264/README.md)
 
 **E0265/0263 — two private VM files, ABI/layout unchanged.** Runtime namespace/tree identity copied into private archives, no borrowed clip/resource/lifetime edge. External execution certificate checks retained, loaded V_ANIMATION/V_ANIM still strict. Plain+ASan actual Session and changed GAME PASS; playback/campaign/SAVE pending. Isolated E0260 vehicle review lacks later Struct/Array/namespace work, remains NOT_APPLIED. [E0265 / Runtime-copied animation namespace archive](evidence/iteration-0263/README.md)
