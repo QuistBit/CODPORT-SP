@@ -1,5 +1,7 @@
 # Native executable status
 
+**E0239/0237 — CRC review ENGINE rebuilt from unzip.c+61qualified objects/link/3DLLreuse/no warnings. Source/binary hashes retained; no new distribution or activation, E0185 user archives unchanged.** [evidence/native stream CRC restoration](evidence/iteration-0237/README.md)
+
 **E0238/0236 — No new production build/distribution. E0236 ENGINE/3DLL hashes reused because accepted source is unchanged; native/actual-unzip plain+ASan and two release benchmark executables compiled. E0185 user archives retained.** [evidence/native current-open and rejected16KiB](evidence/iteration-0236/README.md)
 
 **E0237/0235 — No new production build/distribution. Unchanged E0236 ENGINE/3DLL hashes and compile receipts reused; actual unzip.c and VFS compiled in new plain/ASan components. User E0185 GAME/ZIP unchanged.** [evidence/native ZIP reopen owner](evidence/iteration-0235/README.md)

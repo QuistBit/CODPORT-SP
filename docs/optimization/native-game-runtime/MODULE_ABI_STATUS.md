@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0239/0237 — Private CRC helper/table and existing close return semantics only. No public DLL/syscall/export/layout change; generated IEEE table matches all256native entries. ENGINE rebuilds unzip.c and reuses61qualified objects.** [evidence/native stream CRC restoration](evidence/iteration-0237/README.md)
+
 **E0238/0236 — No public ABI increment. Test-only static inflater adapter uses actual production implementation; native/current z_stream geometry is consumed under declared boundary, not full1.1.4/1.1.3 equivalence.** [evidence/native current-open and rejected16KiB](evidence/iteration-0236/README.md)
 
 **E0237/0235 — No public ABI change. Native49db40 uses EAXpath/stack source; current x86 unz_s128/file_info80/read-state108 offsets qualify the direct owner contract, not all downstream raw snapshot uses.** [evidence/native ZIP reopen owner](evidence/iteration-0235/README.md)

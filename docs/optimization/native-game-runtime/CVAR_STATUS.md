@@ -1,5 +1,7 @@
 # Cvar status
 
+**E0239/0237 — No Cvar change. Required native integrity validation is restored directly; no disable-check tuning variable or guessed provider toggle added.** [evidence/native stream CRC restoration](evidence/iteration-0237/README.md)
+
 **E0238/0236 — No Cvar change. Buffer comparison uses explicit compile definitions and retains64KiB; no guessed tuning Cvar added.** [evidence/native current-open and rejected16KiB](evidence/iteration-0236/README.md)
 
 **E0237/0235 — No Cvar change. Native/current decompression buffer-size default difference is an allocation/provider contract, not justification for a guessed Cvar.** [evidence/native ZIP reopen owner](evidence/iteration-0235/README.md)

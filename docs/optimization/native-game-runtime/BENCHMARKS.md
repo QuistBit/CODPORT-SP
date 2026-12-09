@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0239/0237 — Required CRC cost, no acceleration claim.4ABBA blocks/8runs per source at64KiB: CPU medians0.914062/3.601562s, wall0.924877/3.645468s, paired+287.49%; zone peak/count unchanged. Control lacks native stream checks, so this is not an optional optimization gate or full-tick estimate. [Raw comparison](evidence/iteration-0237/benchmark.json). E0238 retained as historical source-qualified16KiB result.** [evidence/native stream CRC restoration](evidence/iteration-0237/README.md)
+
 **E0238/0236 — 16KiB REJECTED.8release runs/variant in4ABBA blocks: CPU medians0.953125/1.125000s, wall0.966897/1.120280s; paired CPU+17.14%. Peak requested zone288432→140976bytes, allocations4632unchanged. Retain64KiB under5% regression gate; no full-engine/tick inference. [Raw metrics/commands/hardware/hashes](evidence/iteration-0236/benchmark.json).** [evidence/native current-open and rejected16KiB](evidence/iteration-0236/README.md)
 
 **E0237/0235 — Contract diagnostic, no speed claim.11native ZIP groups/69B/1branch/plain+ASan/live0 and105VFS. Production/4binary hashes unchanged; E0236 ENGINE build reused. Component CPU/wall/memory recorded, no allocation-pool/whole-reader performance inference.** [evidence/native ZIP reopen owner](evidence/iteration-0235/README.md)

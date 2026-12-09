@@ -1,0 +1,25 @@
+{
+  "status": "NATIVE_STREAM_CRC_RESTORED_COMPONENT_PASS",
+  "counts": {
+    "groups_per_profile": 40,
+    "native_functions": 5,
+    "native_bytes": 1674,
+    "native_jumps": 55,
+    "legacy_CRC_state_mismatches": 12,
+    "legacy_CRC_error_misses": 2,
+    "candidate_mismatches": 0,
+    "VFS_groups": 105,
+    "benchmark_runs": 16,
+    "live": 0
+  },
+  "production_delta": "private generated IEEE CRC32/eight-byte accumulation in stored/deflate paths; restore full-read CRC close gate/error-105, partial read cleanup unchanged;64KiB retained",
+  "acceptance": "required native integrity semantics; cost comparison control lacks these checks, not an optional optimization regression gate",
+  "cost": {
+    "paired_CPU_percent": 287.49293386093836,
+    "control_median_cpu": 0.9140625,
+    "candidate_median_cpu": 3.6015625,
+    "zone_peak_delta": 0
+  },
+  "remaining": "ENGINE-level response to close status, original codec/heap/mixed shared-active snapshot and accumulated integration",
+  "no_full_game_or_tick_claim": true
+}

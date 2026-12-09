@@ -1,5 +1,7 @@
 # Передача работы по серверному runtime
 
+**E0239/0237 — unzip.c CRC-only increment;16-file review full190a7bcc824a462ab7e868bb8e14f34c8359c9c8/srcc93e81ea406840035ce47d62e167613bce3bd3b4. Native IEEE accumulation and full-read close error restored; partial cleanup/public ABI/64KiB unchanged.40groups/profile/plain+ASan/105VFS/ENGINE1TU+link. Bulk CPU cost reported; no activation. Existing engine close-status response/mixed snapshot and original codec/heap integration remain pending.** [evidence/native stream CRC restoration](evidence/iteration-0237/README.md)
+
 **E0238/0236 — No production/interface increment; review retained. Native current-open/coherency800B qualified through real providers/plain+ASan.16KiB global default rejected on measured CPU,64KiB retained. Native original inflater/heap and ENGINE shared-active snapshot remain pending; do not activate or transplant a buffer by analogy.** [evidence/native current-open and rejected16KiB](evidence/iteration-0236/README.md)
 
 **E0237/0235 — No production/interface increment; review retained. Direct reopen clears new active reader and preserves source/FILE ownership,128B snapshot layout matches. Actual engine components cover idle-pack unique handles and later closed shared read. Mixed active shared→unique snapshot, native allocation pool/current-open semantics remain pending.** [evidence/native ZIP reopen owner](evidence/iteration-0235/README.md)

@@ -1,5 +1,7 @@
 # Filesystem status
 
+**E0239/0237 — Native stream CRC MATCHED at declared boundary. Per-stream accumulation and close gate were disabled in port source; restored for stored/deflate/full-read close, with partial cleanup retained. Legacy12state/2error misses→candidate0/0,40groups/profile/plain+ASan/105VFS. Earlier header/output CRC outcomes are not whole-stream proof.64KiB unchanged.** [evidence/native stream CRC restoration](evidence/iteration-0237/README.md)
+
 **E0238/0236 — Native current-open/coherency component PASS, global16KiB buffer REJECTED.20groups/plain+ASan; comparable ABBA CPU+17.14% outweighs144KiB requested-zone saving for3streams. Accepted64KiB remains an explicit measured port difference, not a functional failure.** [evidence/native current-open and rejected16KiB](evidence/iteration-0236/README.md)
 
 **E0237/0235 — Direct ZIP reopen/layout MATCHED at declared boundary; production unchanged.11native groups/plain+ASan,105VFS. Native full current-open/CRT pool and ENGINE active-shared snapshot contract remain H4B, no general ZIP lifetime acceptance.** [evidence/native ZIP reopen owner](evidence/iteration-0235/README.md)

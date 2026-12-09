@@ -1,5 +1,7 @@
 # Configuration status
 
+**E0239/0237 — Original resources/CFG unchanged.105fresh VFS groups pass with restored stream CRC; original3resource/51StringEd-file/config/admission controls retained. Low-level close error does not invent a new engine fatal/drop policy.** [evidence/native stream CRC restoration](evidence/iteration-0237/README.md)
+
 **E0238/0236 — Original CFG/resources untouched. Native current-open and buffer experiment do not modify resource admission, language/config owners or mandatory launch parameters.** [evidence/native current-open and rejected16KiB](evidence/iteration-0236/README.md)
 
 **E0237/0235 — Original resources/CFG unchanged.105VFS/plain+ASan preserve3resource/51StringEd-file/config/guard controls while exercising real unique/rewind/close ZIP owners.** [evidence/native ZIP reopen owner](evidence/iteration-0235/README.md)
