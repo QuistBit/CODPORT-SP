@@ -8,6 +8,7 @@
 static int run_task(GscRuntime *,Task *,int *);
 static int run_task_results(GscRuntime *,Task *,int *);
 static int stack_wait_queue_suspend_child(GscRuntime*,Task*,uint64_t,Task*,uint64_t,uint64_t);
+static int stack_event_queue_suspend_child(GscRuntime*,Task*,uint64_t,Task*,uint64_t,uint64_t);
 int gsc_program_select_r243_thread_start(GscProgram*g){
  if(!g||g->invalid||g->linked||g->r243_thread_start_selected||!g->r237_frame_buckets_selected||!g->lifetime_syntax)return 0;
  g->r243_thread_start_selected=1;return 1;
@@ -159,6 +160,7 @@ done:
  if(!r237_owner_current(r,time_root))return rfail(r,line,"R243 time-root changed during child entry");
  /* Child result/host/bytecode borrows are released; the real parent and its
   * ResultsPending/stack operands remain borrowed until normal caller unwind. */
- if(ok&&child&&!stack_wait_queue_suspend_child(r,child,child_serial,parent,parent_serial,time_root))ok=0;
+ if(ok&&child&&(!stack_wait_queue_suspend_child(r,child,child_serial,parent,parent_serial,time_root)||
+               !stack_event_queue_suspend_child(r,child,child_serial,parent,parent_serial,time_root)))ok=0;
  return ok||(!r->error[0]&&parent->status==TASK_DEAD);
 }

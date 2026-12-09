@@ -1,0 +1,63 @@
+diff --git a/src/game/cod1_gsc/gsc_stack_wait_archive.inc b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+index 4e9ad33..be092e0 100644
+--- a/src/game/cod1_gsc/gsc_stack_wait_archive.inc
++++ b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+@@ -325,8 +325,7 @@ static int stack_wait_queue_suspend_child(GscRuntime *r,Task *t,uint64_t serial,
+        !r237_owner_current(r,stamp))return rfail(r,0,"timed-wait child release refused");
+     return stack_wait_queue_suspend_commit(r,t,stamp);
+ }
+-/* Only the released real dispatcher parks these event operands. Initial
+- * child/prepared-entry borrows retain their existing live event stacks. */
++/* The released dispatcher owns no active interpreter storage borrow. */
+ static int stack_event_queue_suspend(GscRuntime *r,Task *t,uint64_t stamp) {
+     StackWaitArchiveHandle h={0};
+     if(!(r->stack_wait_queue_enabled&STACK_WAIT_QUEUE_EVENTS)||t->status!=TASK_EVENT||
+@@ -335,6 +334,27 @@ static int stack_event_queue_suspend(GscRuntime *r,Task *t,uint64_t stamp) {
+        !stack_archive_capture_owned(r,t,&h,1))return rfail(r,0,"event archive capture refused");
+     t->wait_archive=h.owner;stack_task_free(t);return 1;
+ }
++/* The causal R243 helper has released this newborn's C-result/host/bytecode
++ * borrows and restored its actual parent. The parent's own interpreter and
++ * ancestor result borrows remain live; retire only the child's storage. */
++static int stack_event_queue_suspend_child(GscRuntime *r,Task *t,uint64_t serial,
++    Task *parent,uint64_t parent_serial,uint64_t stamp) {
++    StackWaitArchiveHandle h={0};
++    if(!(r->stack_wait_queue_enabled&STACK_WAIT_QUEUE_EVENTS)||!stack_event_archive_scope(r))return 1;
++    if(!task_member(r,t)||t->serial!=serial)return rfail(r,0,"event child identity retired");
++    if(t->status!=TASK_EVENT||t->event_match_active)return 1;
++    /* Prepared/Actor/sequence/placed owners need their own caller proof. */
++    if(r->entity_entry_depth||r->entity_sequence_busy||r->r243_actor_script_scope||
++       r->placed_cohort||r->placed_cohort_post||r->placed_return)return 1;
++    if(stamp||t==parent||!task_member(r,parent)||parent->serial!=parent_serial||
++       r->executing_task!=parent||!r->advancing||!r->execution_budget||r->error[0]||
++       r->entity_prepare_busy||r->entity_certificate_busy||r->entity_inheritance_busy||
++       r->entity_field_busy||r->entity_method_busy||r->hud_elements_busy||
++       r->state_arena_busy||r->r243_time_root_teardown||!r237_owner_current(r,stamp)||
++       t->wait_archive||!stack_archive_capture_owned(r,t,&h,1))
++        return rfail(r,0,"event child release refused");
++    t->wait_archive=h.owner;stack_task_free(t);return 1;
++}
+ /* Called after the real delivery callbacks and before any payload commit.
+  * Event metadata still owns its reserved slots here; no allocation/callback. */
+ static int stack_event_delivery_validate(GscRuntime *r,Task *t) {
+diff --git a/src/game/cod1_gsc/gsc_vm_r243_thread_start.inc b/src/game/cod1_gsc/gsc_vm_r243_thread_start.inc
+index abde1d0..f42d8db 100644
+--- a/src/game/cod1_gsc/gsc_vm_r243_thread_start.inc
++++ b/src/game/cod1_gsc/gsc_vm_r243_thread_start.inc
+@@ -8,6 +8,7 @@
+ static int run_task(GscRuntime *,Task *,int *);
+ static int run_task_results(GscRuntime *,Task *,int *);
+ static int stack_wait_queue_suspend_child(GscRuntime*,Task*,uint64_t,Task*,uint64_t,uint64_t);
++static int stack_event_queue_suspend_child(GscRuntime*,Task*,uint64_t,Task*,uint64_t,uint64_t);
+ int gsc_program_select_r243_thread_start(GscProgram*g){
+  if(!g||g->invalid||g->linked||g->r243_thread_start_selected||!g->r237_frame_buckets_selected||!g->lifetime_syntax)return 0;
+  g->r243_thread_start_selected=1;return 1;
+@@ -159,6 +160,7 @@ done:
+  if(!r237_owner_current(r,time_root))return rfail(r,line,"R243 time-root changed during child entry");
+  /* Child result/host/bytecode borrows are released; the real parent and its
+   * ResultsPending/stack operands remain borrowed until normal caller unwind. */
+- if(ok&&child&&!stack_wait_queue_suspend_child(r,child,child_serial,parent,parent_serial,time_root))ok=0;
++ if(ok&&child&&(!stack_wait_queue_suspend_child(r,child,child_serial,parent,parent_serial,time_root)||
++               !stack_event_queue_suspend_child(r,child,child_serial,parent,parent_serial,time_root)))ok=0;
+  return ok||(!r->error[0]&&parent->status==TASK_DEAD);
+ }

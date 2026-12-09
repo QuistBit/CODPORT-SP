@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0272/0270 — child ownership reconstruction, no A/B.**6baseline/28candidate Sessions, existing E0271 shared transaction suites reused. GAME `dec43d57578327b5929af06586b06d885689a23a166527744854b5617c36e676`. CPU/wall/memory process receipts support reproducibility only, no server-tick/renderer speed claim. [E0272 / released immediate child event archive](evidence/iteration-0270/README.md)
+
 **E0271/0269 — ownership reconstruction, no A/B.** E0270 baseline20 reused, candidate24Sessions plus changed timed/shared-storage suites plain+ASan. GAME `183a76ff4c70afdbc3fb30eb3b6e7ff4ba4534a47788d88efd45e6f4965553a3`. CPU/wall/memory process receipts support reproducibility only, no server-tick/renderer speed claim. [E0271 / private inline event archive and committed delivery](evidence/iteration-0269/README.md)
 
 **E0270/0268 — event transport diagnostic, no A/B.**20baseline Sessions; production unchanged, GAME `47f4e2ef14553735f8c22ac7fb167dcbaa3cc62860e9e155e41e07c5bcd9371d` reused. CPU/wall/memory process receipts support reproducibility only, no server-tick/renderer speed claim. [E0270 / actual waittill transport and owner contract](evidence/iteration-0268/README.md)

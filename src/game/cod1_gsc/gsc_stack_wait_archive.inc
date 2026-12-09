@@ -325,14 +325,34 @@ static int stack_wait_queue_suspend_child(GscRuntime *r,Task *t,uint64_t serial,
        !r237_owner_current(r,stamp))return rfail(r,0,"timed-wait child release refused");
     return stack_wait_queue_suspend_commit(r,t,stamp);
 }
-/* Only the released real dispatcher parks these event operands. Initial
- * child/prepared-entry borrows retain their existing live event stacks. */
+/* The released dispatcher owns no active interpreter storage borrow. */
 static int stack_event_queue_suspend(GscRuntime *r,Task *t,uint64_t stamp) {
     StackWaitArchiveHandle h={0};
     if(!(r->stack_wait_queue_enabled&STACK_WAIT_QUEUE_EVENTS)||t->status!=TASK_EVENT||
        !stack_event_archive_scope(r)||t->event_match_active)return 1;
     if(stamp||!stack_wait_queue_boundary(r,stamp)||t->wait_archive||
        !stack_archive_capture_owned(r,t,&h,1))return rfail(r,0,"event archive capture refused");
+    t->wait_archive=h.owner;stack_task_free(t);return 1;
+}
+/* The causal R243 helper has released this newborn's C-result/host/bytecode
+ * borrows and restored its actual parent. The parent's own interpreter and
+ * ancestor result borrows remain live; retire only the child's storage. */
+static int stack_event_queue_suspend_child(GscRuntime *r,Task *t,uint64_t serial,
+    Task *parent,uint64_t parent_serial,uint64_t stamp) {
+    StackWaitArchiveHandle h={0};
+    if(!(r->stack_wait_queue_enabled&STACK_WAIT_QUEUE_EVENTS)||!stack_event_archive_scope(r))return 1;
+    if(!task_member(r,t)||t->serial!=serial)return rfail(r,0,"event child identity retired");
+    if(t->status!=TASK_EVENT||t->event_match_active)return 1;
+    /* Prepared/Actor/sequence/placed owners need their own caller proof. */
+    if(r->entity_entry_depth||r->entity_sequence_busy||r->r243_actor_script_scope||
+       r->placed_cohort||r->placed_cohort_post||r->placed_return)return 1;
+    if(stamp||t==parent||!task_member(r,parent)||parent->serial!=parent_serial||
+       r->executing_task!=parent||!r->advancing||!r->execution_budget||r->error[0]||
+       r->entity_prepare_busy||r->entity_certificate_busy||r->entity_inheritance_busy||
+       r->entity_field_busy||r->entity_method_busy||r->hud_elements_busy||
+       r->state_arena_busy||r->r243_time_root_teardown||!r237_owner_current(r,stamp)||
+       t->wait_archive||!stack_archive_capture_owned(r,t,&h,1))
+        return rfail(r,0,"event child release refused");
     t->wait_archive=h.owner;stack_task_free(t);return 1;
 }
 /* Called after the real delivery callbacks and before any payload commit.

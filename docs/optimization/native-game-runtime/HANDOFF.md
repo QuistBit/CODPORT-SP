@@ -1,5 +1,7 @@
 # Передача работы по серверному runtime
 
+**E0272/0270 —2private VM files; all layouts/public ABI unchanged.** New causal child release retires child operands only; preserves live/dead parent and ancestor borrows, real inherited map/Frame lifetime.28Sessions/ASan VM/Session + GAME fresh PASS, existing common transaction matrices reused. No physical Actor/prepared/matcher/game/SAVE acceptance, default off. [E0272 / released immediate child event archive](evidence/iteration-0270/README.md)
+
 **E0271/0269 —4private VM files; public ABI/Runtime/Value/StackValue layouts unchanged.** Private archive header adds distinct registration/delivery ownership. Only explicit private event bit2 + inline released R237 dispatcher; payload locals preserved, timed API strict.24Sessions/timed/GC/OOM/retry/pin/real Task reuse PASS, GAME fresh PASS; ASan excludes GAME IR/adapter. No physical Actor/initial child/waittillmatch/game/SAVE acceptance, default off. [E0271 / private inline event archive and committed delivery](evidence/iteration-0269/README.md)
 
 **E0270/0268 — no production/ABI/layout change.** Actual waittill/notify Task/Frame/queue ownership mapped; part A20Sessions PASS. Future event receipt must survive payload-local mutation and owned registration clear; timed guard broadening rejected. Inline zero-root/Task-map0 only; physical R243/Actor-owned lane unqualified. GAME reused; ASan excludes GAME IR/adapter. Event archive/default activation/game/SAVE not accepted. [E0270 / actual waittill transport and owner contract](evidence/iteration-0268/README.md)
