@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0244/0242 — architecture/correctness, no performance series.** Independent archive-array roots/COW/remap pass actual VM/entry/scheduler tests in two cookie profiles plain+ASan; core/storage regressions pass. GAME60freshTUs/link,4056064bytes/SHAbcdc05a3d58a33cdaeeef57c4dfa0628fe80b572e3ac9995a9b5f40abef92783,2090existing warnings. Child CPU/wall/memory in receipts are build/function accounting, not an A/B or full server-tick measurement. [evidence/archived array ownership](evidence/iteration-0242/README.md)
+
 **E0243/0241 — architecture/correctness, no performance series.** Owned continuation core passes natural VM wait/replay and storage regressions plain+ASan. GAME60freshTUs/link,4055552bytes/SHAd56c489844b91d7a77578c94927c2ae1aba6a1eb0190563f5e5334a7f0897b76,2090existing warnings. Compile/functional child CPU/wall/memory are accounting only; no server-tick or memory-saving claim. [evidence/owned wait archive core](evidence/iteration-0241/README.md)
 
 **E0242/0240 — functional lifetime result, no timing series.**7focused owner groups/config plain+ASan,12fences and real handle remap. Process CPU/wall/memory in [evidence/native argument lifetime](evidence/iteration-0240/README.md) describe diagnostic compile/run only; no latency, tick or speed inference. Existing native argument and numeric measurements were not repeated.

@@ -1,0 +1,33 @@
+{
+  "parent": "f1a53f9c8c0d210807a6d7e799a6554a4a9f0e3b",
+  "source_before": "0694f75a3eec152a514d31904f54c437456f24ff",
+  "source_after": "36cc93d67249f3d427163407ee441d47f93b1ba6",
+  "game_before": "4c518dac455a791d89c8153f89604034bc77c213",
+  "game_after": "b45bcb729a415ac9327ba166b1abc8a13aa17f88",
+  "source_candidate_tree": "70224d85c86d8b62318f4d85ea2abb0923e8fbee",
+  "production_files": [
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "sha256": "884e1b2a766bee3edd8280f16099da284f2b9f8547e7db2d8210505e4fa91681",
+      "git_blob": "42ddba898d68913cb60681328a12a2253ab219aa"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_array_collect.inc",
+      "sha256": "7fe61ffd10b4e94653d21f9f65a338c616b3b6e959cfbc2b44c2fe3f04d7bd0b",
+      "git_blob": "aec99ba13dfc32b73be9642ce6c6b0a02bafa507"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_array_cow_r238.inc",
+      "sha256": "67f51b92f8d68522e8af49b8a80d03532abf21ae8fea2c150661067b3223fc05",
+      "git_blob": "64dd248a3de00eae770a72895f38be2c92c9166c"
+    }
+  ],
+  "patch": {
+    "path": "native-wait-archive-array-roots.patch",
+    "sha256": "c1c6f35dad0faf0dadd438f93dc549c26eb4251bf15e870c174c4e91988339bf",
+    "replay": "PASS exact source tree"
+  },
+  "automatic_wait_parking": false,
+  "disk_save_integration": false,
+  "shared_interface_changed": false
+}

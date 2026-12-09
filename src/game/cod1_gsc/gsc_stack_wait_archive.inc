@@ -2,8 +2,8 @@
  * locals are not flattened into its12+5N byte payload. This first private unit
  * owns equivalent port continuation data in the SAME Runtime/Frame allocation.
  * Restore is bound to the same quiescent clock/queue checkpoint in this unit.
- * It is not a disk format or an automatically selected scheduler path. Opaque
- * operand references refuse transactionally until their archive roots exist. */
+ * It is not a disk format or an automatically selected scheduler path. Arrays
+ * own GC/COW roots; other opaque operand references still refuse atomically. */
 typedef struct { StackWaitArchive *owner; uint64_t identity; } StackWaitArchiveHandle;
 struct StackWaitArchive {
     StackWaitArchive *next;
@@ -16,6 +16,30 @@ struct StackWaitArchive {
     struct {uint64_t allocation;int fn;const StackLocalFrame *locals;} owners[MAX_FRAMES];
     StackValue values[];
 };
+/* The archive owns cells independently of its pinned Task's liveness. Visit
+ * this ledger once per root traversal, including after endon cancellation. */
+static int stack_wait_archive_handles(GscRuntime *r,ArrayTaskHandleVisit visit,void *context) {
+    StackWaitArchive *a;int n;
+    for(a=r->stack_wait_archives;a;a=a->next) {
+        if(a->program!=r->program||a->array_token!=r->array_token||a->count<0||a->held!=a->count)return 0;
+        for(n=0;n<a->held;n++) {
+            StackValue *v=a->values+n;
+            if(v->kind==V_ARRAY&&!visit(r,&v->u.reference.id,&v->u.reference.token,context))return 0;
+        }
+    }
+    return 1;
+}
+static int stack_wait_archive_value_valid(const GscRuntime *r,const StackValue *v) {
+    switch(v->kind) {
+      case V_UNDEFINED:case V_NUMBER:case V_VECTOR:return 1;
+      case V_STRING:case V_LOCALIZED_STRING:
+        return stack_string_atom(&r->stack_strings,v->u.string)!=NULL;
+      case V_ARRAY:
+        return gsc_runtime_r238_array_value_cow_selected(r)&&r->sparse_numeric_arrays_enabled&&
+            r238_array_reference_valid(r,v->u.reference.id,v->u.reference.token);
+      default:return 0;
+    }
+}
 static int stack_wait_archive_private(const GscRuntime *r,const void *p,size_t bytes) {
     const StackWaitArchive *a;
     if(!r)return 0;
@@ -78,12 +102,7 @@ static int stack_wait_archive_capture(GscRuntime *r,Task *t,StackWaitArchiveHand
            s->frames[n].base<0||s->frames[n].base>s->count)return 0;
     }
     /* Reject the complete unsupported domain before allocation or retention. */
-    for(n=0;n<s->count;n++)switch(s->values[n].kind) {
-      case V_UNDEFINED:case V_NUMBER:case V_VECTOR:break;
-      case V_STRING:case V_LOCALIZED_STRING:
-        if(!stack_string_atom(&r->stack_strings,s->values[n].u.string))return 0;break;
-      default:return 0;
-    }
+    for(n=0;n<s->count;n++)if(!stack_wait_archive_value_valid(r,s->values+n))return 0;
     bytes=sizeof(*a)+(size_t)s->count*sizeof(StackValue);
     a=GSC_RUNTIME_CALLOC(1,bytes);if(!a)return 0;
     a->bytes=bytes;a->program=r->program;a->task=t;a->task_serial=t->serial;
@@ -117,6 +136,8 @@ static int stack_wait_archive_restore(GscRuntime *r,StackWaitArchiveHandle h) {
        t->depth!=a->depth||t->wake_ms!=a->wake_ms||!t->retained_owner_refs)return 0;
     for(n=0;n<t->depth;n++)if(t->frames[n].allocation!=a->owners[n].allocation||
         t->frames[n].fn!=a->owners[n].fn||t->frames[n].compact!=a->owners[n].locals)return 0;
+    if(a->count<0||a->held!=a->count)return 0;
+    for(n=0;n<a->count;n++)if(!stack_wait_archive_value_valid(r,a->values+n))return 0;
     fresh=GSC_RUNTIME_CALLOC(1,sizeof(*fresh));if(!fresh)return 0;
     fresh->strings=&r->stack_strings;fresh->capacity=fresh->count=a->count;
     if(a->count) {

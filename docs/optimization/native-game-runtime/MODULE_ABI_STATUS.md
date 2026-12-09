@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0244/0242 — private root walkers only; ABI unchanged.** Three GAME-private includes connect archived array values to GC/COW; no Runtime layout, public signature/syscall or DLL-export changes. Full port array tokens are preserved; no literal retail archive or portable SAVE ABI is claimed. [evidence/archived array ownership](evidence/iteration-0242/README.md)
+
 **E0243/0241 — private GAME Runtime layout only.** New archive ledger and internal identity handles; GscRuntime stays opaque to other modules, exports dllEntry/vmMain unchanged. Native archive format is qualified as original evidence; current full32byte identities are retained and no literal retail/save ABI is advertised. [evidence/owned wait archive core](evidence/iteration-0241/README.md)
 
 **E0242/0240 — distinguish private Value return from VM publication.** Port stack_call consumes input operands before publishing the result; it does not expose a retail AddFloat/GetFloat context to its C handlers. No callback ABI/export/layout change. Early input truncation and opaque-owner shortcuts are not authorized by the native mapping. [evidence/native argument lifetime](evidence/iteration-0240/README.md)
