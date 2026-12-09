@@ -1,5 +1,6 @@
 /* Private storage policy only. Slots never move relative to their indices,
- * stale owners are never reclaimed, and capacity is not native pool parity. */
+ * only proved exact-entity deletion reclaims owner fields. Other stale owners
+ * keep their existing lifetime; capacity is not native pool parity. */
 #include "gsc_vm_state_bound55.inc"
 static uint32_t state_fields_limit(const GscRuntime*r){return r->state_field_limit?r->state_field_limit:GSC_STATE_FIELD_CAPACITY;}
 static size_t state_fields_used(const GscRuntime*r){int n;size_t used=0;for(n=0;n<r->state_field_capacity;n++)used+=r->state_fields[n].used!=0;return used;}

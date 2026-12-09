@@ -144,6 +144,9 @@ static int delete_transaction_invoke(GscRuntime *r,const Value *receiver,int lin
     if(alive<0)goto done;
     if(alive){rfail(r,line,"delete transaction host left the receiver alive");goto done;}
     ok=delete_transaction_release_main(r,&lease.owner,line);
+    /* Host/death/current/absence proofs and owner-thread retirement finished.
+     * No borrowed host state or provider call crosses this field-root commit. */
+    if(ok)state_fields_retire_entity(r,&lease.owner);
 done:
     lease.active=0;r->delete_transaction_scope=NULL;r->entity_method_busy=0;
     if(ok&&r->executing_task&&!refresh_state_context(r,r->executing_task))return 0;

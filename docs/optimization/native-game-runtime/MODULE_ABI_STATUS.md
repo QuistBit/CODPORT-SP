@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0257/0255 — no ABI or private Runtime layout change.**3private includes add exact StateField retirement and its R204 commit call; existing Values/records/indices remain unchanged. VM/native/Session and GAME60TUs/link/dllEntry-vmMain compile. No new public retirement API, syscall/export or selector; shared caller integration must have its own reviewed contract. [E0257 / committed exact entity field retirement](evidence/iteration-0255/README.md)
+
 **E0256/0254 — no ABI or private Runtime layout change.**7line V_ENTITY admission in gsc_stack_wait_archive.inc uses existing complete16byte identity. VM/native/Session consumers and GAME60TUs/link/dllEntry-vmMain compile. No new public header, selector, syscall or DLL export; private queue activation remains off. [E0256 / owned entity archive identity](evidence/iteration-0254/README.md)
 
 **E0255/0253 — no port production/private/public ABI change.** Matching original GAME/API50/free-before712byte-clear contract pinned; original class constructor requires a writable8byte-per-class output row. Native component uses real constructors and relocated address operands, not a new port DLL ABI. Existing E0253 GAME/export proof reused; no distribution or native machine-code ASan claim. [E0255 / native entity cache and last reference](evidence/iteration-0253/README.md)
