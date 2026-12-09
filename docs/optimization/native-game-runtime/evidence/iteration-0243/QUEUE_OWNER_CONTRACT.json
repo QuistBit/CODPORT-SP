@@ -1,0 +1,24 @@
+{
+  "status": "TIMED_WAIT_QUEUE_OWNER_MAPPING_STATIC_AND_PORT_COMPONENT",
+  "original_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "reused_archive_queue_contract": {
+    "path": "evidence/iteration-0241/NATIVE_ARCHIVE_CONTRACT.json",
+    "sha256": "468af6e39879d2273d1b682fe0987902f77a60adbbe019f7c942df5a7ea52e70",
+    "new_original_runs": 0
+  },
+  "bounded_timed_caller": {
+    "start": "0x464656",
+    "end_exclusive": "0x4646e0",
+    "bytes": 138,
+    "sha256": "e0e1fa9be65c1eaadf476e4a7669f390b83a8040f8e50bfbf668914404ade80a",
+    "not_standalone_function": true,
+    "new_original_execution": false
+  },
+  "queue_insertion": "464675 creates wake bucket key;464699 creates root-thread child10000+root;4646bd captures retained continuation",
+  "queue_consumption": "reuse complete468bb0 context: select head, restore cells/PC/local owner, free blob before463850 interpreter; re-read actual head after dispatch",
+  "port_capture": "r237_dispatch_task53 after source callbacks unwind and current time-root stamp revalidation; existing queue fields stay unchanged",
+  "port_restore": "r237_dispatch_task53 before resetting selected queue row; require same Task birth/frame allocations, queue insertion/root stamp/deadline and due VM bucket",
+  "cancellation": "only Task.wait_archive is retired by task_retire_frames/task_frames_clear; independent archive handles keep separate roots/pins",
+  "acceptance_scope": "actual R237 inline time-root profile, both array-cookie domains; actual physical R243 controller/Session is pending",
+  "original_bytes_published": false
+}

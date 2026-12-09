@@ -92,6 +92,7 @@ static int r237_timed_wait(GscRuntime *r,Task *t,const Value *value,int line){
 #include "gsc_vm_r237_breakdown55.inc"
 static int r237_dispatch_task53(GscRuntime *r,Task *chosen,int *budget,uint64_t stamp,GscR237Profile53 *p){
  int ok;uint64_t t;
+  if(!stack_wait_queue_resume(r,chosen,stamp))return 0;
   r54_dirty_mark_task(r,chosen);
   chosen->r237_enqueued=0;chosen->r237_insertion=0;chosen->r243_time_root_incarnation=0;
   t=r237_profile_begin53(p);
@@ -118,6 +119,7 @@ static int r237_dispatch_task53(GscRuntime *r,Task *chosen,int *budget,uint64_t 
    if(!r237_owner_current(r,stamp))return rfail(r,0,"R237 time-root changed during source continuation");
    if(!ok&&!(r->state_enabled&&chosen->status==TASK_DEAD&&!r->error[0]))return 0;
    if(chosen->status==TASK_READY)return rfail(r,0,"R237 continuation returned without a suspension");
+   if(!stack_wait_queue_suspend(r,chosen,stamp))return 0;
   }
   if(r->resources_enabled&&chosen->serial==r->resources_entry_serial)r->resources_closed=1;
   if(chosen->status==TASK_DEAD)task_results_clear(chosen);

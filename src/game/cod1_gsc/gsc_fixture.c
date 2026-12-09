@@ -266,7 +266,7 @@ typedef struct { int status, depth, retired_depth, wake_ms,cadence_event_resume;
                  int event_match_active,event_filter_count;
                  Value event_filters[GSC_EVENT_PAYLOAD_CAPACITY];
                  uint64_t blast_wait_serial;
-                 Frame frames[MAX_FRAMES]; ResultsTask *results; StackTask *stack; Value *initial_thread_result; } Task;
+                 Frame frames[MAX_FRAMES]; ResultsTask *results; StackTask *stack; struct StackWaitArchive *wait_archive; Value *initial_thread_result; } Task;
 typedef struct {Task *task;uint64_t serial;GscMapExecutionCertificate map;GscEntityExecutionCertificate entity;} ConfiguredPrecacheNode;
 #include "gsc_placed_cohort_private.h"
 typedef struct PlacedCohortWitness PlacedCohortWitness;
@@ -305,7 +305,7 @@ static int r243_command_vm_private(const void*,size_t);
 static int r243_critical_vm_private(const void*,size_t);
 typedef struct StackWaitArchive StackWaitArchive;
 static int stack_wait_archive_private(const GscRuntime *,const void *,size_t);
-struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; StackWaitArchive *stack_wait_archives; uintptr_t stack_owners_lo, stack_owners_hi; GscDeveloperScriptSelection developer_admission;int developer_admitted; uint64_t node_script_cache;unsigned node_script_count;struct {char name[64];FunctionIdentity identity;} node_scripts[GSC_NODE_SCRIPT_CAPACITY]; R243AnimTimeHost animtime_host;int animtime_enabled,animtime_busy; R243StanceHost stance_host;int stance_enabled,stance_busy;R243MoveDeltaHost move_delta;int move_delta_enabled,move_delta_busy; R243ActorFloatHost actor_float_host;int actor_float_enabled,actor_float_busy;unsigned actor_float_mask; R243SProfile r243s_profile; const GscProgram *program; GscFogCallback fog; void *user;
+struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; StackWaitArchive *stack_wait_archives; int stack_wait_queue_enabled; uintptr_t stack_owners_lo, stack_owners_hi; GscDeveloperScriptSelection developer_admission;int developer_admitted; uint64_t node_script_cache;unsigned node_script_count;struct {char name[64];FunctionIdentity identity;} node_scripts[GSC_NODE_SCRIPT_CAPACITY]; R243AnimTimeHost animtime_host;int animtime_enabled,animtime_busy; R243StanceHost stance_host;int stance_enabled,stance_busy;R243MoveDeltaHost move_delta;int move_delta_enabled,move_delta_busy; R243ActorFloatHost actor_float_host;int actor_float_enabled,actor_float_busy;unsigned actor_float_mask; R243SProfile r243s_profile; const GscProgram *program; GscFogCallback fog; void *user;
                     int endon_enabled,waittillmatch_enabled,owned_wait_delivery_enabled;
                     int started, advancing, now_ms, task_count; uint64_t next_serial;
                     int bootstrap_started,bootstrap_returned,configured_main_attempted;
@@ -438,6 +438,7 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
 
 static int run_selected_task(GscRuntime *, Task *, int *);
 static void stack_task_free(Task *);
+static void stack_wait_queue_retire(Task *);
 static int r237_busy(const GscRuntime *);
 static int r237_queue_available(GscRuntime *,int,int);
 static int r237_queue_offer(GscRuntime *,Task *,int,int);

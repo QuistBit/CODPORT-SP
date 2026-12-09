@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0245/0243 — architecture/correctness, no timing series.** Selected actual R237 queue parks/resumes against control with equal18,42,17,11,99, two array profiles/plain+ASan; fresh relevant regressions PASS. GAME60TUs/link,4059648bytes/SHA74580f515e6f450e0600743cb0e8482bf82079bd2ecb2316b834c2441acdc54a,2090existing warnings. Receipt CPU/wall/memory describe compile/function execution, not acceleration/full-tick cost. [evidence/queue-owned timed-wait continuation](evidence/iteration-0243/README.md)
+
 **E0244/0242 — architecture/correctness, no performance series.** Independent archive-array roots/COW/remap pass actual VM/entry/scheduler tests in two cookie profiles plain+ASan; core/storage regressions pass. GAME60freshTUs/link,4056064bytes/SHAbcdc05a3d58a33cdaeeef57c4dfa0628fe80b572e3ac9995a9b5f40abef92783,2090existing warnings. Child CPU/wall/memory in receipts are build/function accounting, not an A/B or full server-tick measurement. [evidence/archived array ownership](evidence/iteration-0242/README.md)
 
 **E0243/0241 — architecture/correctness, no performance series.** Owned continuation core passes natural VM wait/replay and storage regressions plain+ASan. GAME60freshTUs/link,4055552bytes/SHAd56c489844b91d7a77578c94927c2ae1aba6a1eb0190563f5e5334a7f0897b76,2090existing warnings. Compile/functional child CPU/wall/memory are accounting only; no server-tick or memory-saving claim. [evidence/owned wait archive core](evidence/iteration-0241/README.md)

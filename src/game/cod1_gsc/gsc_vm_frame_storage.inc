@@ -12,6 +12,7 @@ static void frame_release(Frame *f) {
 /* Host callbacks can cancel exactly the task currently borrowing a frame.
  * Stop logical execution now. Reclaim the backing after that call unwinds. */
 static void task_retire_frames(Task *t) {
+    stack_wait_queue_retire(t);
     if(t->depth){
         int i;
         for(i=0;i<t->depth;i++)t->frames[i].allocation=0;
@@ -20,6 +21,7 @@ static void task_retire_frames(Task *t) {
     }
 }
 static void task_frames_clear(Task *t) {
+    stack_wait_queue_retire(t);
     int i=t->depth>t->retired_depth?t->depth:t->retired_depth;
     while(i>0)frame_release(&t->frames[--i]);
     t->depth=t->retired_depth=0;

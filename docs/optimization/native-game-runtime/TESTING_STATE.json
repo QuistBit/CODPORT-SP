@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 242,
+  "last_completed_development_iteration": 243,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 178,
+    "completed_iterations_since_anchor": 179,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 242
+      "last_checked_iteration": 243
     }
   },
   "last_full_training_attempt": {
@@ -508,17 +508,64 @@
         "actual_game_runs": 0,
         "performance_claim": false,
         "evidence": "evidence/iteration-0242/README.md"
+      },
+      {
+        "id": "E0245-queue-owned-timed-wait",
+        "iteration": 243,
+        "source_parent": "4b6162928f190aa502cb860cf6e48d3223d8e6b5",
+        "production_src_tree": "96075192467f41d8802215ab236238741ca11554",
+        "previous_src_tree": "36cc93d67249f3d427163407ee441d47f93b1ba6",
+        "status": "TIMED_WAIT_QUEUE_ARCHIVE_PASS_PRIVATE_R237_PROFILE",
+        "active_production_changed": true,
+        "automatic_wait_parking": true,
+        "private_queue_profile_only": true,
+        "GAME_activation": false,
+        "physical_R243_time_root_acceptance": false,
+        "disk_save_integration": false,
+        "array_root_profiles": [
+          "zero-token",
+          "game-array-cookie"
+        ],
+        "natural_results": [
+          18,
+          42,
+          17,
+          11,
+          99
+        ],
+        "actual_host_frame_calls": [
+          50,
+          51,
+          101,
+          102
+        ],
+        "configurations": [
+          "plain",
+          "ASan"
+        ],
+        "storage_regression_groups": 11,
+        "E0243_E0244_regression": "PASS plain+ASan",
+        "GAME_build": "PASS60freshTUs/link",
+        "GAME_sha256": "74580f515e6f450e0600743cb0e8482bf82079bd2ecb2316b834c2441acdc54a",
+        "GAME_warning_count": 2090,
+        "shared_client_ABI_changed": false,
+        "actual_game_runs": 0,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0243/README.md"
       }
     ],
     "last_research_result": {
-      "id": "E0244-owned-archived-array-roots",
-      "iteration": 242,
-      "source_parent": "f1a53f9c8c0d210807a6d7e799a6554a4a9f0e3b",
-      "production_src_tree": "36cc93d67249f3d427163407ee441d47f93b1ba6",
-      "previous_src_tree": "0694f75a3eec152a514d31904f54c437456f24ff",
-      "status": "OWNED_ARCHIVED_ARRAY_ROOTS_PASS_SAME_CHECKPOINT",
+      "id": "E0245-queue-owned-timed-wait",
+      "iteration": 243,
+      "source_parent": "4b6162928f190aa502cb860cf6e48d3223d8e6b5",
+      "production_src_tree": "96075192467f41d8802215ab236238741ca11554",
+      "previous_src_tree": "36cc93d67249f3d427163407ee441d47f93b1ba6",
+      "status": "TIMED_WAIT_QUEUE_ARCHIVE_PASS_PRIVATE_R237_PROFILE",
       "active_production_changed": true,
-      "automatic_wait_parking": false,
+      "automatic_wait_parking": true,
+      "private_queue_profile_only": true,
+      "GAME_activation": false,
+      "physical_R243_time_root_acceptance": false,
       "disk_save_integration": false,
       "array_root_profiles": [
         "zero-token",
@@ -527,32 +574,42 @@
       "natural_results": [
         18,
         42,
-        17
+        17,
+        11,
+        99
       ],
-      "independent_cancelled_archives": 2,
+      "actual_host_frame_calls": [
+        50,
+        51,
+        101,
+        102
+      ],
       "configurations": [
         "plain",
         "ASan"
       ],
       "storage_regression_groups": 11,
-      "E0243_core_regression": "PASS plain+ASan",
+      "E0243_E0244_regression": "PASS plain+ASan",
       "GAME_build": "PASS60freshTUs/link",
-      "GAME_sha256": "bcdc05a3d58a33cdaeeef57c4dfa0628fe80b572e3ac9995a9b5f40abef92783",
+      "GAME_sha256": "74580f515e6f450e0600743cb0e8482bf82079bd2ecb2316b834c2441acdc54a",
       "GAME_warning_count": 2090,
       "shared_client_ABI_changed": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0242/README.md"
+      "evidence": "evidence/iteration-0243/README.md"
     },
     "last_component_result": {
-      "id": "E0244-owned-archived-array-roots",
-      "iteration": 242,
-      "source_parent": "f1a53f9c8c0d210807a6d7e799a6554a4a9f0e3b",
-      "production_src_tree": "36cc93d67249f3d427163407ee441d47f93b1ba6",
-      "previous_src_tree": "0694f75a3eec152a514d31904f54c437456f24ff",
-      "status": "OWNED_ARCHIVED_ARRAY_ROOTS_PASS_SAME_CHECKPOINT",
+      "id": "E0245-queue-owned-timed-wait",
+      "iteration": 243,
+      "source_parent": "4b6162928f190aa502cb860cf6e48d3223d8e6b5",
+      "production_src_tree": "96075192467f41d8802215ab236238741ca11554",
+      "previous_src_tree": "36cc93d67249f3d427163407ee441d47f93b1ba6",
+      "status": "TIMED_WAIT_QUEUE_ARCHIVE_PASS_PRIVATE_R237_PROFILE",
       "active_production_changed": true,
-      "automatic_wait_parking": false,
+      "automatic_wait_parking": true,
+      "private_queue_profile_only": true,
+      "GAME_activation": false,
+      "physical_R243_time_root_acceptance": false,
       "disk_save_integration": false,
       "array_root_profiles": [
         "zero-token",
@@ -561,22 +618,29 @@
       "natural_results": [
         18,
         42,
-        17
+        17,
+        11,
+        99
       ],
-      "independent_cancelled_archives": 2,
+      "actual_host_frame_calls": [
+        50,
+        51,
+        101,
+        102
+      ],
       "configurations": [
         "plain",
         "ASan"
       ],
       "storage_regression_groups": 11,
-      "E0243_core_regression": "PASS plain+ASan",
+      "E0243_E0244_regression": "PASS plain+ASan",
       "GAME_build": "PASS60freshTUs/link",
-      "GAME_sha256": "bcdc05a3d58a33cdaeeef57c4dfa0628fe80b572e3ac9995a9b5f40abef92783",
+      "GAME_sha256": "74580f515e6f450e0600743cb0e8482bf82079bd2ecb2316b834c2441acdc54a",
       "GAME_warning_count": 2090,
       "shared_client_ABI_changed": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0242/README.md"
+      "evidence": "evidence/iteration-0243/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -622,14 +686,17 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0244-owned-archived-array-roots",
-      "iteration": 242,
-      "source_parent": "f1a53f9c8c0d210807a6d7e799a6554a4a9f0e3b",
-      "production_src_tree": "36cc93d67249f3d427163407ee441d47f93b1ba6",
-      "previous_src_tree": "0694f75a3eec152a514d31904f54c437456f24ff",
-      "status": "OWNED_ARCHIVED_ARRAY_ROOTS_PASS_SAME_CHECKPOINT",
+      "id": "E0245-queue-owned-timed-wait",
+      "iteration": 243,
+      "source_parent": "4b6162928f190aa502cb860cf6e48d3223d8e6b5",
+      "production_src_tree": "96075192467f41d8802215ab236238741ca11554",
+      "previous_src_tree": "36cc93d67249f3d427163407ee441d47f93b1ba6",
+      "status": "TIMED_WAIT_QUEUE_ARCHIVE_PASS_PRIVATE_R237_PROFILE",
       "active_production_changed": true,
-      "automatic_wait_parking": false,
+      "automatic_wait_parking": true,
+      "private_queue_profile_only": true,
+      "GAME_activation": false,
+      "physical_R243_time_root_acceptance": false,
       "disk_save_integration": false,
       "array_root_profiles": [
         "zero-token",
@@ -638,22 +705,29 @@
       "natural_results": [
         18,
         42,
-        17
+        17,
+        11,
+        99
       ],
-      "independent_cancelled_archives": 2,
+      "actual_host_frame_calls": [
+        50,
+        51,
+        101,
+        102
+      ],
       "configurations": [
         "plain",
         "ASan"
       ],
       "storage_regression_groups": 11,
-      "E0243_core_regression": "PASS plain+ASan",
+      "E0243_E0244_regression": "PASS plain+ASan",
       "GAME_build": "PASS60freshTUs/link",
-      "GAME_sha256": "bcdc05a3d58a33cdaeeef57c4dfa0628fe80b572e3ac9995a9b5f40abef92783",
+      "GAME_sha256": "74580f515e6f450e0600743cb0e8482bf82079bd2ecb2316b834c2441acdc54a",
       "GAME_warning_count": 2090,
       "shared_client_ABI_changed": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0242/README.md"
+      "evidence": "evidence/iteration-0243/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -896,10 +970,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NCR-100A3",
+      "id": "NCR-100A3B",
       "status": "TODO",
       "priority": "P1/P4",
-      "next_concrete_step": "NCR-100A3 / P1/P4: qualify queue-owned timed-wait archive lifetime and implement the smallest real scheduler parking/resume unit. Reuse E0243 complete capture/queue contracts and E0244 array GC/COW roots; do not repeat archive extents/numeric audits. Map native timed-wait insertion/consumption, deadline and root/local-owner retention against actual R237/R243 queue producers, cancellation and slot retirement. Keep independent archive handles distinct from a queue-owned continuation; establish who releases each on endon/delete/teardown. Cross-time resume requires a validated queue-consumption boundary, not deletion of the existing same-checkpoint guard. With sufficient evidence connect one bounded timed-wait path using production Task/Frame/Session ownership, preserving unsupported-value transactional refusal without pruning, aliases/tokens and real local allocations. Verify natural nested return, multiple actual ticks, GC between park/resume, notify/endon/cancellation/reuse and failure atomicity; compile GAME. Keep live-GSC G_SaveGame refusal; no portable SAVE/full-campaign claim or automatic FS/server-owner/OFF integration."
+      "next_concrete_step": "NCR-100A3B / P1/P4: qualify the new queue-owned archive against the actual allocated R243 time-root/controller and Session lifetime before GAME activation. Reuse E0245 real R237 park/resume and E0243/E0244 owner contracts; do not repeat legacy queue, numeric or archive extent audits. Use existing production controller/Session factories, not manufactured ready flags. Map archive capture/consume to genuine root birth/retirement, controller source/actor previous-clock scopes and partial-frame return. Exercise root replacement/teardown, callback cancellation, slot reuse and array GC between ticks. If required operands are still refused, establish the first actual opaque-reference owner from saved native/current producer evidence and implement its smallest safe retention/release path rather than broadening admission speculatively. Keep strict checkpoint API separate, full tokens/Frame allocations and transactional failure; compile GAME for source changes. No GAME/Session selector activation until this boundary is qualified; keep live-GSC G_SaveGame refusal and FS/server-owner/OFF reviews separate."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -947,23 +1021,26 @@
       "evidence": "evidence/iteration-0240/README.md"
     },
     "native_wait_archive_core": {
-      "status": "OWNED_ARCHIVED_ARRAY_ROOTS_PASS_SAME_CHECKPOINT",
-      "iteration": 242,
-      "source_src_tree": "36cc93d67249f3d427163407ee441d47f93b1ba6",
-      "same_Runtime_and_clock_queue": true,
-      "automatic_wait_parking": false,
+      "status": "TIMED_WAIT_QUEUE_ARCHIVE_PASS_PRIVATE_R237_PROFILE",
+      "iteration": 243,
+      "source_src_tree": "96075192467f41d8802215ab236238741ca11554",
+      "checkpoint_same_Runtime_clock_queue": true,
+      "automatic_wait_parking": true,
+      "private_R237_queue_profile_only": true,
+      "GAME_activation": false,
+      "physical_R243_time_root_acceptance": false,
       "array_operand_roots_accepted": true,
       "opaque_operand_roots_accepted": false,
       "other_opaque_operand_kinds": "refuse before allocation",
       "disk_SAVE_accepted": false,
-      "evidence": "evidence/iteration-0242/README.md"
+      "evidence": "evidence/iteration-0243/README.md"
     },
     "last_compiled_GAME": {
-      "iteration": 242,
-      "source_src_tree": "36cc93d67249f3d427163407ee441d47f93b1ba6",
-      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0242\\game-v1-windows-x86\\bin\\qagamex86.dll",
-      "bytes": 4056064,
-      "sha256": "bcdc05a3d58a33cdaeeef57c4dfa0628fe80b572e3ac9995a9b5f40abef92783",
+      "iteration": 243,
+      "source_src_tree": "96075192467f41d8802215ab236238741ca11554",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0243\\game-v1-windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4059648,
+      "sha256": "74580f515e6f450e0600743cb0e8482bf82079bd2ecb2316b834c2441acdc54a",
       "distributed": false,
       "game_acceptance": false
     }
@@ -1313,6 +1390,18 @@
       "blocks_independent_P1_to_P9": false,
       "automatic_next_iteration_requirement": false,
       "evidence": "evidence/iteration-0242/README.md"
+    },
+    {
+      "id": "E0245-queue-owned-timed-wait",
+      "status": "TESTING_PENDING_PHYSICAL_R243_ROOT_AND_PROFILE_ACTIVATION",
+      "scope": [
+        "Actual allocated R243 root/controller/Session and actor previous-clock/callback lifetime",
+        "Required opaque operand owners before GAME selection; future disk SAVE integration remains separate",
+        "No full Training/whole-game inference from current R237 inline-root profile"
+      ],
+      "blocks_independent_P1_to_P9": false,
+      "automatic_next_iteration_requirement": false,
+      "evidence": "evidence/iteration-0243/README.md"
     }
   ],
   "preserved_gameplay_evidence": [

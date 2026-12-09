@@ -1,0 +1,40 @@
+{
+  "parent": "4b6162928f190aa502cb860cf6e48d3223d8e6b5",
+  "source_before": "36cc93d67249f3d427163407ee441d47f93b1ba6",
+  "source_after": "96075192467f41d8802215ab236238741ca11554",
+  "game_before": "b45bcb729a415ac9327ba166b1abc8a13aa17f88",
+  "game_after": "d2077319eac2e9c0d41e0c48fa535a1766ccec8a",
+  "source_candidate_tree": "f6f309658419f5bc5ce574cb98992b134275a9c2",
+  "production_files": [
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.c",
+      "sha256": "0f95534df15d2dda8581e7a6cd831cdc47ed3783fa01d3227884ac23bf778421",
+      "git_blob": "44bed71f22a2f13ada6098d4c94a7e6734e8d69f"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "sha256": "dd99d020a5bf2087ef98d3eeb28d0974f8cc6e8bc7b5e3999f988f1efe50701d",
+      "git_blob": "8d8612a7827e4dad578c43eb3a889eb78164b1b6"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_frame_storage.inc",
+      "sha256": "2aa8118687a48eca4a33b4103c124ab1f0408e99fb9ebd4132d985ab78ecb175",
+      "git_blob": "f176648c718794430b76d0dbc28e1c06763f52d8"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+      "sha256": "3da5ba98f8dc6e640b73c05caf34b4efd7f9a008ac656fefad23ace979781166",
+      "git_blob": "bc6005ac0bec1d18896766c9af9f8ddbfc3df2c4"
+    }
+  ],
+  "patch": {
+    "path": "native-timed-wait-queue-archive.patch",
+    "sha256": "35bc883c56fe1271bea4ab808e1e26a33e27f7bbb3d5961389e4a6166758170e",
+    "replay": "PASS exact source tree"
+  },
+  "automatic_wait_parking": true,
+  "private_queue_profile_only": true,
+  "GAME_activation": false,
+  "disk_save_integration": false,
+  "shared_interface_changed": false
+}

@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0245/0243 — opaque private Task/Runtime layout only.** Added Task scheduler-archive pointer, private Runtime selector and archive Runtime owner. No public header, syscall, signature or export delta; dllEntry/vmMain unchanged. Same-checkpoint and actual queue-consumption authority are separate internal paths. GAME/Session does not select the new profile. [evidence/queue-owned timed-wait continuation](evidence/iteration-0243/README.md)
+
 **E0244/0242 — private root walkers only; ABI unchanged.** Three GAME-private includes connect archived array values to GC/COW; no Runtime layout, public signature/syscall or DLL-export changes. Full port array tokens are preserved; no literal retail archive or portable SAVE ABI is claimed. [evidence/archived array ownership](evidence/iteration-0242/README.md)
 
 **E0243/0241 — private GAME Runtime layout only.** New archive ledger and internal identity handles; GscRuntime stays opaque to other modules, exports dllEntry/vmMain unchanged. Native archive format is qualified as original evidence; current full32byte identities are retained and no literal retail/save ABI is advertised. [evidence/owned wait archive core](evidence/iteration-0241/README.md)
