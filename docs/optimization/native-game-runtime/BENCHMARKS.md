@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0252/0250 — new lifetime role acceptance, no timing series.** Fresh7Session/config plain+ASan: depth2/retired map parent/actual slot reuse4/control-selected due ordering/cancel/OOM/reentry PASS. Production/source unchanged; E0251 GAME SHAc0a51d96f13719840c341f832695d73aa97f5edbd99cccf4fe62517962cfb23d/60TUs/link/2090existing warnings reused. Child CPU/wall/memory describe compile/function accounting, not acceleration or full server tick. [E0252 / actual grandchild and retired map parent](evidence/iteration-0250/README.md)
+
 **E0251/0249 — child/parent ownership correctness, no timing series.** Fresh child6 +quiet5 +phase6 6 Sessions/config plain+ASan PASS; exact sequence103,7,20,9,21,10,8, real returns and due ordering preserved. GAME60TUs/link/2090existing warnings SHAc0a51d96f13719840c341f832695d73aa97f5edbd99cccf4fe62517962cfb23d. Compile/function CPU/wall/memory are accounting only; no speed/full-tick estimate. [E0251 / actual R243 child borrow release](evidence/iteration-0249/README.md)
 
 **E0250/0248 — quiet handoff correctness; no timing series.**5initial-stop +6phase6 Sessions/config plain+ASan PASS. Natural initial-stop result8, preserved due100/current-exclusive delivery, cancel/OOM/reentry terminal release; no speed/full-tick estimate. GAME60TUs/link/2090existing warnings SHA70c16d59bbe25cec3ac8dd9d00f1c568e989f61b8d6c5576b4bb3f30bc46487d; child CPU/wall/memory are compile/function accounting only. [E0250 / initial-stop quiet handoff](evidence/iteration-0248/README.md)

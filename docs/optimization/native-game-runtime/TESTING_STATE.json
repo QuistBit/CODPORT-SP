@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 249,
+  "last_completed_development_iteration": 250,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 185,
+    "completed_iterations_since_anchor": 186,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 249
+      "last_checked_iteration": 250
     }
   },
   "last_full_training_attempt": {
@@ -761,95 +761,166 @@
         "actual_game_runs": 0,
         "performance_claim": false,
         "evidence": "evidence/iteration-0249/README.md"
+      },
+      {
+        "id": "E0252-grandchild-retired-configured-root-parent",
+        "iteration": 250,
+        "source_parent": "6803b39bab59e7c5cd6bb137ed5b527a4fa16f79",
+        "production_src_tree": "1163307e684ef1055d0783172fcc8b611378c63c",
+        "previous_src_tree": "1163307e684ef1055d0783172fcc8b611378c63c",
+        "status": "GRANDCHILD_RETIRED_ROOT_PARENT_CONTINUATION_PASS",
+        "active_production_changed": false,
+        "physical_R243_VM_bootstrap_accepted": true,
+        "grandchild_depth2_parking": true,
+        "children_survive_root_parent_return_and_notify": true,
+        "actual_retired_root_Task_slot_reuse": true,
+        "unowned_or_guarded_sequence_admission": false,
+        "classic_ResultsPending_new_admission": false,
+        "full_controller_Session_acceptance": false,
+        "GAME_activation": false,
+        "disk_save_integration": false,
+        "natural_return_results": [
+          103,
+          7,
+          9,
+          22,
+          20,
+          21,
+          8,
+          30,
+          31,
+          10
+        ],
+        "natural_notify_results": [
+          103,
+          7,
+          9,
+          22,
+          8,
+          30,
+          31,
+          10
+        ],
+        "public_Sessions_per_configuration": 7,
+        "actual_root_slot_reuses_per_configuration": 4,
+        "configurations": [
+          "plain",
+          "ASan"
+        ],
+        "GAME_build": "REUSED E0251 same production source",
+        "GAME_sha256": "c0a51d96f13719840c341f832695d73aa97f5edbd99cccf4fe62517962cfb23d",
+        "GAME_warning_count_reused": 2090,
+        "shared_client_ABI_changed": false,
+        "actual_game_runs": 0,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0250/README.md"
       }
     ],
     "last_research_result": {
-      "id": "E0251-R243-child-released-borrow",
-      "iteration": 249,
-      "source_parent": "c0cbffde4793ba7644c0757345060a8b4b716a6d",
+      "id": "E0252-grandchild-retired-configured-root-parent",
+      "iteration": 250,
+      "source_parent": "6803b39bab59e7c5cd6bb137ed5b527a4fa16f79",
       "production_src_tree": "1163307e684ef1055d0783172fcc8b611378c63c",
-      "previous_src_tree": "d1bc52b82277ed493928886d5194f6f9f405a703",
-      "status": "R243_CHILD_RELEASED_BORROW_ARCHIVE_PASS",
-      "active_production_changed": true,
-      "bounded_Session_retained_MAIN_accepted": true,
+      "previous_src_tree": "1163307e684ef1055d0783172fcc8b611378c63c",
+      "status": "GRANDCHILD_RETIRED_ROOT_PARENT_CONTINUATION_PASS",
+      "active_production_changed": false,
       "physical_R243_VM_bootstrap_accepted": true,
-      "owned_phase6_initial_wait_parking": true,
-      "direct_initial_stop_parking": true,
-      "first_level_R243_child_parking": true,
-      "deeper_or_unowned_entry_parking": false,
+      "grandchild_depth2_parking": true,
+      "children_survive_root_parent_return_and_notify": true,
+      "actual_retired_root_Task_slot_reuse": true,
+      "unowned_or_guarded_sequence_admission": false,
       "classic_ResultsPending_new_admission": false,
       "full_controller_Session_acceptance": false,
-      "targeted_same_Session_reentry_terminal_drop": true,
-      "budget_slice_acceptance": false,
       "GAME_activation": false,
       "disk_save_integration": false,
-      "natural_results": [
+      "natural_return_results": [
         103,
         7,
-        20,
         9,
+        22,
+        20,
         21,
-        10,
-        8
+        8,
+        30,
+        31,
+        10
       ],
-      "child_Sessions_per_configuration": 6,
-      "initial_stop_regression_Sessions_per_configuration": 5,
-      "phase6_regression_Sessions_per_configuration": 6,
+      "natural_notify_results": [
+        103,
+        7,
+        9,
+        22,
+        8,
+        30,
+        31,
+        10
+      ],
+      "public_Sessions_per_configuration": 7,
+      "actual_root_slot_reuses_per_configuration": 4,
       "configurations": [
         "plain",
         "ASan"
       ],
-      "GAME_build": "fresh 60TUs/link PASS",
+      "GAME_build": "REUSED E0251 same production source",
       "GAME_sha256": "c0a51d96f13719840c341f832695d73aa97f5edbd99cccf4fe62517962cfb23d",
-      "GAME_warning_count": 2090,
+      "GAME_warning_count_reused": 2090,
       "shared_client_ABI_changed": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0249/README.md"
+      "evidence": "evidence/iteration-0250/README.md"
     },
     "last_component_result": {
-      "id": "E0251-R243-child-released-borrow",
-      "iteration": 249,
-      "source_parent": "c0cbffde4793ba7644c0757345060a8b4b716a6d",
+      "id": "E0252-grandchild-retired-configured-root-parent",
+      "iteration": 250,
+      "source_parent": "6803b39bab59e7c5cd6bb137ed5b527a4fa16f79",
       "production_src_tree": "1163307e684ef1055d0783172fcc8b611378c63c",
-      "previous_src_tree": "d1bc52b82277ed493928886d5194f6f9f405a703",
-      "status": "R243_CHILD_RELEASED_BORROW_ARCHIVE_PASS",
-      "active_production_changed": true,
-      "bounded_Session_retained_MAIN_accepted": true,
+      "previous_src_tree": "1163307e684ef1055d0783172fcc8b611378c63c",
+      "status": "GRANDCHILD_RETIRED_ROOT_PARENT_CONTINUATION_PASS",
+      "active_production_changed": false,
       "physical_R243_VM_bootstrap_accepted": true,
-      "owned_phase6_initial_wait_parking": true,
-      "direct_initial_stop_parking": true,
-      "first_level_R243_child_parking": true,
-      "deeper_or_unowned_entry_parking": false,
+      "grandchild_depth2_parking": true,
+      "children_survive_root_parent_return_and_notify": true,
+      "actual_retired_root_Task_slot_reuse": true,
+      "unowned_or_guarded_sequence_admission": false,
       "classic_ResultsPending_new_admission": false,
       "full_controller_Session_acceptance": false,
-      "targeted_same_Session_reentry_terminal_drop": true,
-      "budget_slice_acceptance": false,
       "GAME_activation": false,
       "disk_save_integration": false,
-      "natural_results": [
+      "natural_return_results": [
         103,
         7,
-        20,
         9,
+        22,
+        20,
         21,
-        10,
-        8
+        8,
+        30,
+        31,
+        10
       ],
-      "child_Sessions_per_configuration": 6,
-      "initial_stop_regression_Sessions_per_configuration": 5,
-      "phase6_regression_Sessions_per_configuration": 6,
+      "natural_notify_results": [
+        103,
+        7,
+        9,
+        22,
+        8,
+        30,
+        31,
+        10
+      ],
+      "public_Sessions_per_configuration": 7,
+      "actual_root_slot_reuses_per_configuration": 4,
       "configurations": [
         "plain",
         "ASan"
       ],
-      "GAME_build": "fresh 60TUs/link PASS",
+      "GAME_build": "REUSED E0251 same production source",
       "GAME_sha256": "c0a51d96f13719840c341f832695d73aa97f5edbd99cccf4fe62517962cfb23d",
-      "GAME_warning_count": 2090,
+      "GAME_warning_count_reused": 2090,
       "shared_client_ABI_changed": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0249/README.md"
+      "evidence": "evidence/iteration-0250/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -895,48 +966,57 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0251-R243-child-released-borrow",
-      "iteration": 249,
-      "source_parent": "c0cbffde4793ba7644c0757345060a8b4b716a6d",
+      "id": "E0252-grandchild-retired-configured-root-parent",
+      "iteration": 250,
+      "source_parent": "6803b39bab59e7c5cd6bb137ed5b527a4fa16f79",
       "production_src_tree": "1163307e684ef1055d0783172fcc8b611378c63c",
-      "previous_src_tree": "d1bc52b82277ed493928886d5194f6f9f405a703",
-      "status": "R243_CHILD_RELEASED_BORROW_ARCHIVE_PASS",
-      "active_production_changed": true,
-      "bounded_Session_retained_MAIN_accepted": true,
+      "previous_src_tree": "1163307e684ef1055d0783172fcc8b611378c63c",
+      "status": "GRANDCHILD_RETIRED_ROOT_PARENT_CONTINUATION_PASS",
+      "active_production_changed": false,
       "physical_R243_VM_bootstrap_accepted": true,
-      "owned_phase6_initial_wait_parking": true,
-      "direct_initial_stop_parking": true,
-      "first_level_R243_child_parking": true,
-      "deeper_or_unowned_entry_parking": false,
+      "grandchild_depth2_parking": true,
+      "children_survive_root_parent_return_and_notify": true,
+      "actual_retired_root_Task_slot_reuse": true,
+      "unowned_or_guarded_sequence_admission": false,
       "classic_ResultsPending_new_admission": false,
       "full_controller_Session_acceptance": false,
-      "targeted_same_Session_reentry_terminal_drop": true,
-      "budget_slice_acceptance": false,
       "GAME_activation": false,
       "disk_save_integration": false,
-      "natural_results": [
+      "natural_return_results": [
         103,
         7,
-        20,
         9,
+        22,
+        20,
         21,
-        10,
-        8
+        8,
+        30,
+        31,
+        10
       ],
-      "child_Sessions_per_configuration": 6,
-      "initial_stop_regression_Sessions_per_configuration": 5,
-      "phase6_regression_Sessions_per_configuration": 6,
+      "natural_notify_results": [
+        103,
+        7,
+        9,
+        22,
+        8,
+        30,
+        31,
+        10
+      ],
+      "public_Sessions_per_configuration": 7,
+      "actual_root_slot_reuses_per_configuration": 4,
       "configurations": [
         "plain",
         "ASan"
       ],
-      "GAME_build": "fresh 60TUs/link PASS",
+      "GAME_build": "REUSED E0251 same production source",
       "GAME_sha256": "c0a51d96f13719840c341f832695d73aa97f5edbd99cccf4fe62517962cfb23d",
-      "GAME_warning_count": 2090,
+      "GAME_warning_count_reused": 2090,
       "shared_client_ABI_changed": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0249/README.md"
+      "evidence": "evidence/iteration-0250/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1179,10 +1259,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NCR-100A3C3B",
+      "id": "NCR-100A3C4",
       "status": "TODO",
       "priority": "P1/P4",
-      "next_concrete_step": "NCR-100A3C3B / P1/P4: qualify a genuine grandchild and a surviving child of a retired root parent through actual prepared Session sources. E0251 certifies one parent-to-child level and dead-parent safe capture followed by ordinary initial-stop terminal refusal/drop, not independent post-parent continuation. Reuse actual factory/root and source witnesses; prove both ancestors retain their real StackTask/C result/host/queue borrows, then observe each released child archive and natural due ordering/owner release. Use configured map root or an existing public role which genuinely permits parent return/retirement; do not force a MAIN role to accept dead status. Deeper, unowned and sequence/placed/cohort roles remain unqualified or refused; no Task scans, manufactured readiness/execution flags or guard removal. Classic ResultsPending is source-audited only; no new compact admission. No GAME activation/disk SAVE/FS-server-owner-OFF composition; reuse closed numeric/root/owner audits."
+      "next_concrete_step": "NCR-100A3C4 / P1/P4: qualify the real guarded prepared-Actor/sequence entry which the private child guard currently refuses. Reuse public R203 prepared-entry/constructor/bootstrap services and actual Session/root. Execute a meaningful authored Actor entry with a real nested wait while entity_sequence_busy is genuinely held; record the exact refusal and identify owners of the held request/certificate/host state versus child execution storage. Preserve existing guards until a typed released boundary is proved; implement a narrow general mechanism only with that evidence. Do not toggle flags, hand-fill readiness, guess Tasks or weaken cohort/placed/sequence checks. General unowned entry, classic ResultsPending, opaque operand owners and full original Actor/controller admission remain pending. No new depth grid absent a changed dependency; no GAME activation/disk SAVE/FS-server-owner-OFF composition."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -1230,8 +1310,8 @@
       "evidence": "evidence/iteration-0240/README.md"
     },
     "native_wait_archive_core": {
-      "status": "R243_CHILD_RELEASED_BORROW_ARCHIVE_PASS",
-      "iteration": 249,
+      "status": "GRANDCHILD_RETIRED_ROOT_PARENT_CONTINUATION_PASS",
+      "iteration": 250,
       "source_src_tree": "1163307e684ef1055d0783172fcc8b611378c63c",
       "checkpoint_same_Runtime_clock_queue": true,
       "automatic_wait_parking": true,
@@ -1242,7 +1322,7 @@
       "opaque_operand_roots_accepted": false,
       "other_opaque_operand_kinds": "entity/struct/animation/HUD/node/vehicle still refuse before allocation",
       "disk_SAVE_accepted": false,
-      "evidence": "evidence/iteration-0249/README.md",
+      "evidence": "evidence/iteration-0250/README.md",
       "function_and_level_operand_owners_accepted": true,
       "physical_R243_VM_bootstrap_accepted": true,
       "full_controller_Session_acceptance": false,
@@ -1250,12 +1330,17 @@
       "bounded_Session_retained_MAIN_accepted": true,
       "initial_immediate_Actor_entry_parking": true,
       "owned_phase6_initial_wait_parking": true,
-      "initial_entry_parking_scope": "retained phase6/direct initial-stop/first-level R243 expr and statement child; deeper/unowned/sequence-cohort pending",
+      "initial_entry_parking_scope": "retained phase6/direct initial-stop/R243 child and grandchild depth2/configured map parent retirement; unowned/sequence-cohort pending",
       "direct_initial_stop_parking": true,
       "unowned_or_nested_initial_entry_parking": false,
       "first_level_R243_child_parking": true,
-      "deeper_R243_child_parking": false,
-      "classic_ResultsPending_new_admission": false
+      "deeper_R243_child_parking": true,
+      "classic_ResultsPending_new_admission": false,
+      "grandchild_depth2_parking": true,
+      "beyond_depth2_parking_accepted": false,
+      "children_survive_root_parent_return_and_notify": true,
+      "actual_retired_root_Task_slot_reuse": true,
+      "unowned_or_guarded_sequence_admission": false
     },
     "last_compiled_GAME": {
       "iteration": 249,
@@ -1696,6 +1781,18 @@
       "blocks_independent_P1_to_P9": false,
       "automatic_next_iteration_requirement": false,
       "evidence": "evidence/iteration-0249/README.md"
+    },
+    {
+      "id": "E0252-grandchild-retired-configured-root-parent",
+      "status": "TESTING_PENDING_GUARDED_UNOWNED_AND_FULL_CONTROLLER_ACCEPTANCE",
+      "scope": [
+        "General unowned entity entry and sequence/placed/cohort scopes with actual borrowed request/certificate/host owners",
+        "Classic ResultsPending source-audited only; original Actor/controller/campaign/budget and production queue activation remain pending",
+        "Depth2 configured-map role does not accept every deeper/host/cohort lifetime or native binary/disk SAVE compatibility"
+      ],
+      "blocks_independent_P1_to_P9": false,
+      "automatic_next_iteration_requirement": false,
+      "evidence": "evidence/iteration-0250/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
