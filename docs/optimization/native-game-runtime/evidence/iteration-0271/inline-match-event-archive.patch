@@ -1,0 +1,80 @@
+diff --git a/src/game/cod1_gsc/gsc_stack_wait_archive.inc b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+index be092e0..aa0844d 100644
+--- a/src/game/cod1_gsc/gsc_stack_wait_archive.inc
++++ b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+@@ -7,6 +7,7 @@
+ /* Archive-held thread roots are separate from GAME retained MAIN handles.
+  * Both classes pin slot reuse; the MAIN exclusivity guard counts external handles only. */
+ enum { STACK_WAIT_QUEUE_TIMED=1, STACK_WAIT_QUEUE_EVENTS=2 };
++enum { STACK_ARCHIVE_PAYLOAD_EVENT=1, STACK_ARCHIVE_MATCH_EVENT=2 };
+ typedef struct { StackWaitArchive *owner; uint64_t identity; } StackWaitArchiveHandle;
+ struct StackWaitArchive {
+     StackWaitArchive *next;
+@@ -125,11 +126,23 @@ static int stack_event_archive_scope(const GscRuntime *r) {
+     return r&&r->event_payloads_enabled&&!r->owned_wait_delivery_enabled&&
+         !r->frame_cadence_enabled&&!r243_time_root_required(r);
+ }
++/* A matcher owns copied finite filters in its pinned Task, not output local
++ * slots or borrowed operands. Keep that live registration through nonmatches;
++ * only actual matched notify clears it before publishing the READY receipt. */
++static int stack_event_archive_registration(const GscRuntime *r,const Task *t) {
++    int n;
++    if(!t->event_match_active)return t->event_filter_count==0;
++    if(t->event_match_active!=1||!r->waittillmatch_enabled||!r->program->waittillmatch_selected||
++       t->event_count||t->event_filter_count<1||t->event_filter_count>GSC_EVENT_PAYLOAD_CAPACITY)return 0;
++    for(n=0;n<t->event_filter_count;n++)
++        if(!waittillmatch_value_valid(&t->event_filters[n]))return 0;
++    return 1;
++}
+ static int stack_event_archive_task(const GscRuntime *r,const Task *t) {
+     int n;
+     if(!stack_event_archive_scope(r)||!stack_archive_task_frames(r,t)||
+        t->status!=TASK_EVENT||t->r237_enqueued||t->r237_insertion||
+-       t->r243_time_root_incarnation||t->event_match_active||
++       t->r243_time_root_incarnation||!stack_event_archive_registration(r,t)||
+        !t->event[0]||t->event_frame<0||t->event_frame>=t->depth||
+        t->event_count<0||t->event_count>GSC_EVENT_PAYLOAD_CAPACITY)return 0;
+     for(n=0;n<t->event_count;n++)if(t->event_slots[n]<0||
+@@ -183,7 +196,7 @@ static int stack_archive_capture_owned(GscRuntime *r,Task *t,StackWaitArchiveHan
+     a->depth=t->depth;a->wake_ms=t->wake_ms;a->count=s->count;
+     a->captured_ms=r->now_ms;a->enqueued=t->r237_enqueued;
+     a->insertion=t->r237_insertion;a->time_root=t->r243_time_root_incarnation;
+-    a->event_kind=event;
++    a->event_kind=event?(t->event_match_active?STACK_ARCHIVE_MATCH_EVENT:STACK_ARCHIVE_PAYLOAD_EVENT):0;
+     if(event){a->event_frame=t->event_frame;a->event_count=t->event_count;
+         memcpy(a->event_slots,t->event_slots,(size_t)t->event_count*sizeof(t->event_slots[0]));}
+     memcpy(a->frames,s->frames,(size_t)t->depth*sizeof(a->frames[0]));
+@@ -329,7 +342,7 @@ static int stack_wait_queue_suspend_child(GscRuntime *r,Task *t,uint64_t serial,
+ static int stack_event_queue_suspend(GscRuntime *r,Task *t,uint64_t stamp) {
+     StackWaitArchiveHandle h={0};
+     if(!(r->stack_wait_queue_enabled&STACK_WAIT_QUEUE_EVENTS)||t->status!=TASK_EVENT||
+-       !stack_event_archive_scope(r)||t->event_match_active)return 1;
++       !stack_event_archive_scope(r))return 1;
+     if(stamp||!stack_wait_queue_boundary(r,stamp)||t->wait_archive||
+        !stack_archive_capture_owned(r,t,&h,1))return rfail(r,0,"event archive capture refused");
+     t->wait_archive=h.owner;stack_task_free(t);return 1;
+@@ -342,7 +355,7 @@ static int stack_event_queue_suspend_child(GscRuntime *r,Task *t,uint64_t serial
+     StackWaitArchiveHandle h={0};
+     if(!(r->stack_wait_queue_enabled&STACK_WAIT_QUEUE_EVENTS)||!stack_event_archive_scope(r))return 1;
+     if(!task_member(r,t)||t->serial!=serial)return rfail(r,0,"event child identity retired");
+-    if(t->status!=TASK_EVENT||t->event_match_active)return 1;
++    if(t->status!=TASK_EVENT)return 1;
+     /* Prepared/Actor/sequence/placed owners need their own caller proof. */
+     if(r->entity_entry_depth||r->entity_sequence_busy||r->r243_actor_script_scope||
+        r->placed_cohort||r->placed_cohort_post||r->placed_return)return 1;
+@@ -363,6 +376,7 @@ static int stack_event_delivery_validate(GscRuntime *r,Task *t) {
+     return a->event_kind&&!a->event_delivered&&!t->stack&&
+         (r->stack_wait_queue_enabled&STACK_WAIT_QUEUE_EVENTS)&&
+         stack_event_archive_task(r,t)&&stack_archive_owners_current(r,a)&&
++        t->event_match_active==(a->event_kind==STACK_ARCHIVE_MATCH_EVENT)&&
+         t->event_frame==a->event_frame&&t->event_count==a->event_count&&
+         !memcmp(t->event_slots,a->event_slots,(size_t)a->event_count*sizeof(t->event_slots[0]));
+ }
+@@ -379,6 +393,7 @@ static int stack_event_queue_resume(GscRuntime *r,Task *t,uint64_t stamp) {
+     if(!(r->stack_wait_queue_enabled&STACK_WAIT_QUEUE_EVENTS)||stamp||
+        !stack_event_archive_scope(r)||!stack_wait_queue_boundary(r,stamp)||
+        !a||!a->event_kind||!a->event_delivered||a->task!=t||
++       (a->event_kind==STACK_ARCHIVE_MATCH_EVENT&&(t->event_match_active||t->event_filter_count))||
+        t->status!=TASK_READY||t->stack||!a->enqueued||!a->insertion||
+        !t->r237_enqueued||t->r237_insertion!=a->insertion||
+        t->r243_time_root_incarnation!=a->time_root||a->time_root!=stamp||

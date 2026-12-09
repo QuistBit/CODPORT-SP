@@ -1,0 +1,615 @@
+{
+  "status": "PASS",
+  "source_src_tree": "1dd794e9c1c54e6418738c57d739707ec886090f",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/fp:precise",
+        "/W3",
+        "/TC",
+        "/std:c11",
+        "/DWIN32",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DGAMEDLL",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/DCOD1_GSC_R216_GAMEPLAY_WIP=1",
+        "/GL",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game",
+        "/MP2",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies/",
+        "/FoC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj/",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\ai_cast.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\ai_cast_characters.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\ai_cast_debug.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\ai_cast_events.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\ai_cast_fight.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\ai_cast_funcs.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\ai_cast_func_attack.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\ai_cast_func_boss1.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\ai_cast_script.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\ai_cast_script_actions.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\ai_cast_script_ents.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\ai_cast_sight.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\ai_cast_think.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\botai\\ai_chat.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\botai\\ai_cmd.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\botai\\ai_dmnet.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\botai\\ai_dmq3.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\botai\\ai_main.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\botai\\ai_team.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\bg_animation.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\bg_misc.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\bg_pmove.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\bg_slidemove.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\gsc_host\\cod1_author_fog.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\cod_jump_land.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\cod_step.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\cod1_gsc\\gsc_native_imports.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_active.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_alarm.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_bot.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_client.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_cmds.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\gsc_host\\g_cod1_author_fog.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_combat.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_items.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_mem.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_misc.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_missile.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_mover.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_props.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_save.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_script.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_script_actions.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_session.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_svcmds.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_syscalls.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_target.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_team.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_tramcar.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_trigger.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_utils.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_weapon.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\q_math.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\q_shared.c"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 300,
+      "owned_child_reaped": true,
+      "wall_seconds": 8.537974300095811,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.09375,
+      "cpu_seconds": 0.109375,
+      "peak_working_set_bytes": 10321920,
+      "peak_pagefile_bytes": 3108864,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\compile-0.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\compile-0.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/fp:precise",
+        "/W3",
+        "/TC",
+        "/std:c11",
+        "/DWIN32",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DGAMEDLL",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/DCOD1_GSC_R216_GAMEPLAY_WIP=1",
+        "/GL",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game",
+        "/MP2",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies/",
+        "/FoC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj/",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\cod1_gsc\\gsc_fixture.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\cod1_gsc\\gsc_session.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\gsc_host\\g_cod1_entity_host.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\gsc_host\\g_cod1_gsc_test.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_main.c"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 300,
+      "owned_child_reaped": true,
+      "wall_seconds": 5.047235800186172,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.078125,
+      "cpu_seconds": 0.078125,
+      "peak_working_set_bytes": 10211328,
+      "peak_pagefile_bytes": 3018752,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\compile-1.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\compile-1.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/c",
+        "/O2",
+        "/Ob2",
+        "/Oy-",
+        "/MT",
+        "/GS",
+        "/Gy",
+        "/fp:precise",
+        "/W3",
+        "/TC",
+        "/std:c11",
+        "/DWIN32",
+        "/DNDEBUG",
+        "/D_WINDOWS",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DGAMEDLL",
+        "/DCOD1_WATER_RUNTIME_R50=1",
+        "/DCOD1_BSP59_EXACT_VERTEX_ALPHA=1",
+        "/DCOD1_NATIVE_STAGE_FOG_COLOR_WIP=1",
+        "/DCOD1_DIRECT_FOG_WIP=1",
+        "/DCOD1_STAGE_BACKEND_INFRA=1",
+        "/DCOD1_MATERIAL_STAGE_COMPILER=1",
+        "/DCOD1_WATER_FIXED2_CANDIDATE=1",
+        "/DCOD1_WATER_FIXED2_CONSTLIGHT_SCALE=1.0f",
+        "/DCOD1_BSP59_SORT_ADDITIVE_CANDIDATE=1",
+        "/DCOD1_GSC_TEST_WIP=1",
+        "/DCOD1_GSC_R216_GAMEPLAY_WIP=1",
+        "/GL",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game",
+        "/MP2",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies/",
+        "/FoC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj/",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs\\src\\game\\g_spawn.c"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 300,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.1719531998969615,
+      "user_cpu_seconds": 0.59375,
+      "kernel_cpu_seconds": 0.109375,
+      "cpu_seconds": 0.703125,
+      "peak_working_set_bytes": 22777856,
+      "peak_pagefile_bytes": 15728640,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\compile-2.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\compile-2.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\link.exe",
+        "/nologo",
+        "/DLL",
+        "/MACHINE:X86",
+        "/SUBSYSTEM:WINDOWS",
+        "/DYNAMICBASE:NO",
+        "/DEF:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\game.def",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast_characters.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast_debug.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast_events.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast_fight.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast_funcs.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast_func_attack.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast_func_boss1.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast_script.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast_script_actions.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast_script_ents.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast_sight.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cast_think.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_chat.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_cmd.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_dmnet.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_dmq3.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_main.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\ai_team.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\bg_animation.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\bg_misc.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\bg_pmove.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\bg_slidemove.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\cod1_author_fog.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\cod_jump_land.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\cod_step.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\gsc_fixture.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\gsc_native_imports.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\gsc_session.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_active.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_alarm.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_bot.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_client.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_cmds.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_cod1_author_fog.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_cod1_entity_host.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_cod1_gsc_test.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_combat.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_items.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_main.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_mem.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_misc.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_missile.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_mover.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_props.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_save.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_script.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_script_actions.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_session.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_spawn.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_svcmds.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_syscalls.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_target.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_team.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_tramcar.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_trigger.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_utils.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\g_weapon.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\q_math.obj",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\q_shared.obj",
+        "winmm.lib",
+        "/LTCG",
+        "/OUT:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\bin\\qagamex86.dll"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 300,
+      "owned_child_reaped": true,
+      "wall_seconds": 52.135050599928945,
+      "user_cpu_seconds": 140.1875,
+      "kernel_cpu_seconds": 0.875,
+      "cpu_seconds": 141.0625,
+      "peak_working_set_bytes": 198520832,
+      "peak_pagefile_bytes": 174305280,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\link.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\link.stderr.log"
+    }
+  ],
+  "per_group_header_inputs": [
+    {
+      "group": 0,
+      "inputs": [
+        {
+          "path": "src/game/bg_cod1_ammo_registry.h",
+          "revision": "tools/source-revisions/713A/game/bg_cod1_ammo_registry.h",
+          "sha256": "ffb2699965a5cd6bb024f9b2290afbcd43d31c9a28d2d12663293dc73399e4a1"
+        },
+        {
+          "path": "src/game/cod1_gsc/gsc_fixture.h",
+          "revision": "tools/source-revisions/609A/game/cod1_gsc/gsc_fixture.h",
+          "sha256": "21e37073007320c86229afd8736a262a0ed1dc75368fde069a4a40d7d1d67503"
+        },
+        {
+          "path": "src/game/cod1_gsc/gsc_session.h",
+          "revision": "tools/source-revisions/609A/game/cod1_gsc/gsc_session.h",
+          "sha256": "d28bccdb73483479aea2cee9fe57dec10aacd2e55963a1d387e853590837f821"
+        },
+        {
+          "path": "src/game/g_cod1_actor.h",
+          "revision": "tools/source-revisions/609A/game/g_cod1_actor.h",
+          "sha256": "5ba713bdea24c80a5fd50e0e829953b833d529b5837772616a1b7a7b25c5cfd5"
+        },
+        {
+          "path": "src/game/g_cod1_gsc_test.h",
+          "revision": "tools/source-revisions/609A/game/g_cod1_gsc_test.h",
+          "sha256": "778d786bf79c3ac61d9c5e1580c68ac7431c2545e430e55465aa1d9d727292fd"
+        },
+        {
+          "path": "src/game/g_public.h",
+          "revision": "tools/source-revisions/541A/game/g_public.h",
+          "sha256": "0bba470540cca306c3046efb5089aee483c06b75dad92744d309555a3bc3578c"
+        }
+      ]
+    },
+    {
+      "group": 1,
+      "inputs": []
+    },
+    {
+      "group": 2,
+      "inputs": [
+        {
+          "path": "src/game/bg_cod1_ammo_registry.h",
+          "revision": "tools/source-revisions/713A/game/bg_cod1_ammo_registry.h",
+          "sha256": "ffb2699965a5cd6bb024f9b2290afbcd43d31c9a28d2d12663293dc73399e4a1"
+        }
+      ]
+    }
+  ],
+  "output": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\bin\\qagamex86.dll",
+  "input_root": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\inputs",
+  "object_dir": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj",
+  "module_sha256": "28c8310b58dad03cf1719f27a07bc0019d9a77ee8d9215a7daf81fe29376e692",
+  "module_bytes": 4074496,
+  "objects": 60,
+  "dependency_records": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\ai_cast.c.json",
+      "sha256": "4bf5539be5546bf74b8de0f0213fb8424ea1da622c406ad38d2a2be88741e449"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\ai_cast_characters.c.json",
+      "sha256": "dea2cc14137ada68a437b2cb505736a8e86929fe5a60a50f4a1f529c0a846b2c"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\ai_cast_debug.c.json",
+      "sha256": "e8681dc339f720a6cfa0132faeafa763ce7053be894df224dc81d06e660b9ce5"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\ai_cast_events.c.json",
+      "sha256": "8f5760092b683d21ca901a7d669d7768cd76ae01b67212b28a0af7a5463edd36"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\ai_cast_fight.c.json",
+      "sha256": "2301df4b0a27213d316ebf749c92098895d845a6bb2c66e28cf9a409612fc9dc"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\ai_cast_funcs.c.json",
+      "sha256": "578d13f444e8e48850ae88542d473501d357748b1823e40cfba2d46c70d7922c"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\ai_cast_func_attack.c.json",
+      "sha256": "a322b6e8e19f49c8002dfc65f255c58d3e76780098e2608cbd41f733f0d2780c"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\ai_cast_func_boss1.c.json",
+      "sha256": "e9a9e285afbe8c7f4b121a97b20ddcb08aae432a5573ebf492f4c5c598c507f6"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\ai_cast_script.c.json",
+      "sha256": "b25386b39652bc3b546e0a498a5968187a00f572e44170566d56c907cef3263a"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\ai_cast_script_actions.c.json",
+      "sha256": "88e9761b4f71fdb8f743a3ad60371b05265cc2d3e7367fcefa83d41796cd5c89"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\ai_cast_script_ents.c.json",
+      "sha256": "915889ae5d776bedf814ca204bac066e3054ecb48233be6c715b4de12a5b3636"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\ai_cast_sight.c.json",
+      "sha256": "b4877a38ff7fcb1feab66224d017d3220f9c6512677c322166856e004f873e0a"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\ai_cast_think.c.json",
+      "sha256": "42389264370431672eaa0a59640a0d5c689b7a275a3e5c6d0a29d80cde8accf8"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\ai_chat.c.json",
+      "sha256": "4cbcf103667e71c387543c53752fa9ecfea70ffcfe342a01be71a4a14ae7ca4c"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\ai_cmd.c.json",
+      "sha256": "0b287262c6e9ff8366249d2a5b86184ab901d3bf3a2b1c95adc3a2b89a4c603f"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\ai_dmnet.c.json",
+      "sha256": "8e34c1e28f79aa7a6719a739328d9a24a7e28d5275773a29214d33504e61fbb0"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\ai_dmq3.c.json",
+      "sha256": "54f7d6f5ac2e7543440274781b1e3222d73290ea7b11d049f6387a94b4a2d16b"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\ai_main.c.json",
+      "sha256": "6aaa9f161a0bd7a3b2c1a56773ea02cb5415a7149fce4fdbd5bfcc0d8d4cdcbf"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\ai_team.c.json",
+      "sha256": "e5add16ae70e617cca10f06da9ae9f93449f7b49a8dae1767922b9aa8c9abd37"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\bg_animation.c.json",
+      "sha256": "351b8000ffb4b95103f78626111e051ecdc9da953d9d3ff1ba53e87413193bb2"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\bg_misc.c.json",
+      "sha256": "034e7e0fe1278826af864622dccdfa7285202ad58a0e0377880047f06261f59a"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\bg_pmove.c.json",
+      "sha256": "7cf4fb08fe7cff89a916fa352c279efb7049a54c5de4b397f774090086ab4a64"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\bg_slidemove.c.json",
+      "sha256": "890d6992d909a46c48cbbaf1e0a143b73aae1ae6510e399e40cc91ab5a9d8281"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\cod1_author_fog.c.json",
+      "sha256": "e9bd2cb7e0b98d35ace5ceda6bc316cb0716470028828e806d3de943d813d49f"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\cod_jump_land.c.json",
+      "sha256": "73b1264fd011e314c52b3b85347390ab45854531155ad4b17c724bec54092622"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\cod_step.c.json",
+      "sha256": "df63e5ac4da80b42d799e5774bf64e9e31487b40421e3bf0ae96a442f602b90d"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\gsc_fixture.c.json",
+      "sha256": "abecc18764221b21748b178e1299df241e49442fb87ab91ad5363be12126104a"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\gsc_native_imports.c.json",
+      "sha256": "bb681cff6c68111d15a237a204fb652a8eda90adf5d09e0abf511cf789ff9c2e"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\gsc_session.c.json",
+      "sha256": "fa2ac136580ac8fb40d9198c77f57dcc0b28f8ce2bd9ccb683342999c02dd7f7"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_active.c.json",
+      "sha256": "037c88a08f548126c1fb1bde7151e2037b9eb74d555aacf984a22f083aa802fd"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_alarm.c.json",
+      "sha256": "b07860667a34e514798566b21352c3c71d1d9126728a4252465af9a563a5a9b9"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_bot.c.json",
+      "sha256": "28fa8574c37bba819bd35f580ca53f31532d4b973f7179cb9c780019d4537e27"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_client.c.json",
+      "sha256": "23c6e040dcefe9497cfd172d928abbb7c65895961ec7a548727504a92df5756b"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_cmds.c.json",
+      "sha256": "adf8ae900afd8db9efcb7be10d62b6da8d1cb5ab00bec0efac51d82273c369cd"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_cod1_author_fog.c.json",
+      "sha256": "e6cfe902fc143f3f8ba45b43c25113cc573e7ff433aca7bc5bd3889e6cfc4faf"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_cod1_entity_host.c.json",
+      "sha256": "62d0a9130714e903b3778b2d8cb44cfb174456b817577c8bf6c29e70ab9eed04"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_cod1_gsc_test.c.json",
+      "sha256": "648ff8ecbd4ff84351c1e4518ddbb570da63307b5be201cfda865d26e6bd6bc6"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_combat.c.json",
+      "sha256": "8f2739538d93003231f8de6ca105751496ef9bcaaf45871e6aad9ba1b77f2d41"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_items.c.json",
+      "sha256": "e97a3ccc55eda62d4a9b8dcb86bc6b1fefdf2bfc8280117da260fb06b83b0431"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_main.c.json",
+      "sha256": "9184da529e1dcccc2046fab517451b421df75f2eaa4a9e61ef6d8f401251a02d"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_mem.c.json",
+      "sha256": "09919e445d44303b097d367a8ec6cb4bcdc9d8ddd45fda0dd2e2d718e42e489c"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_misc.c.json",
+      "sha256": "05bf7d7b8b745784c012d7e31eb356f64f4d6f787631be909c01f55f4fff291c"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_missile.c.json",
+      "sha256": "601e4de80c587e622367045572c5ea39c38fe6964efb3a8d5266864cc215b313"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_mover.c.json",
+      "sha256": "3c656c92f533bd5ec98d38ebbfc40473faed18756eaec1e9a2d37cece9f79972"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_props.c.json",
+      "sha256": "b78bb6d0eb74037c948cac0e7c9ec2a908785dc384782bb9b9c3c17be0157c9f"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_save.c.json",
+      "sha256": "4b7401b84fa6c89c82cb6597b92afcd2e9cf99bdef32df94a554448ac479f37c"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_script.c.json",
+      "sha256": "e634610aceb112f9505e2dec02345580b12897e170c862571758b1d3bc35f9ff"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_script_actions.c.json",
+      "sha256": "24b1278a00333a8cfa86d83ff5940eb63d3becd7c390c7719b141bba937c3d12"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_session.c.json",
+      "sha256": "c017d2c8641b91c14c5bc598ddcdfd23bb6f54f70d177b5a872da9adf30ef3b2"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_spawn.c.json",
+      "sha256": "e46ed3c91c8a11ec67138249f520c115e4bdc118a3d25eaa76b7db9ae8d693a2"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_svcmds.c.json",
+      "sha256": "2ccaf4f0a493a7ce0a2e8d2076e5cd7097635122d6fce9f4bf9d2f2ca0907c1e"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_syscalls.c.json",
+      "sha256": "972df4238e9f93ec3d8a93293d45d9827906d38b1e782ee2b428996a762353cb"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_target.c.json",
+      "sha256": "508f37842af9c9e6172f70e622fdd6d5e2691410d6215bd4976a20042fd7dd47"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_team.c.json",
+      "sha256": "16f47768b5cc82d6d674d722110b41f8a2f7adb8556bb44ed05f1b3e83175d9a"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_tramcar.c.json",
+      "sha256": "750a081ad4ea1796855cfc207cc76bd8543fae5efea32585bae34a2c45374bb1"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_trigger.c.json",
+      "sha256": "14cea554b82bfa87de3ecf9f9c7b1630fa2dd9631592f6c5e7eef2da7431e189"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_utils.c.json",
+      "sha256": "78c37312515007ebdc919c5c24daec0cfd7d007e7ec1a473f520fc354f22517c"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\g_weapon.c.json",
+      "sha256": "edb4e21ebb5811a7b745be236dfc05eed0469435653e42dbd297ea62c58b9a03"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\q_math.c.json",
+      "sha256": "97e243c58165bb162f590ba27344baba0e1154c39c0449104bbe9eb8381d14a3"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\obj\\dependencies\\q_shared.c.json",
+      "sha256": "17d48bdb8efae221d5317dc1e66fc41935c3abda139b866a75773f48b79b73cf"
+    }
+  ],
+  "affected_sources": [
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "source_sha256": "b85d868dc96dab2ee0ad6c162493c363277c69314ac66c509bf11f8b2118784e",
+      "compiled_sha256": "b85d868dc96dab2ee0ad6c162493c363277c69314ac66c509bf11f8b2118784e"
+    }
+  ]
+}

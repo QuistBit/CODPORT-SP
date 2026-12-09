@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 270,
+  "last_completed_development_iteration": 271,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 206,
+    "completed_iterations_since_anchor": 207,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 270
+      "last_checked_iteration": 271
     }
   },
   "last_full_training_attempt": {
@@ -1142,47 +1142,67 @@
         "actual_game_runs": 0,
         "performance_claim": false,
         "evidence": "evidence/iteration-0270/README.md"
+      },
+      {
+        "id": "E0273-private-inline-match-event-archive",
+        "iteration": 271,
+        "source_parent": "2d2104bff38f7c34aa99fffe0771881e230e8358",
+        "production_src_tree": "1dd794e9c1c54e6418738c57d739707ec886090f",
+        "status": "PRIVATE_INLINE_MATCH_EVENT_ARCHIVE_PASS",
+        "active_production_changed": true,
+        "shared_client_ABI_changed": false,
+        "private_Runtime_layout_changed": false,
+        "private_archive_header_changed": false,
+        "candidate_Sessions": 32,
+        "archive_queue_active": false,
+        "event_archive_implemented": true,
+        "event_scope": "Private inline released R237 dispatcher and genuine immediate child/simple payload or finite waittillmatch",
+        "actual_GAME_component_executed": true,
+        "new_original_runs": 0,
+        "actual_game_runs": 0,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0271/README.md"
       }
     ],
     "last_research_result": {
-      "id": "E0272-private-inline-child-event-release",
-      "iteration": 270,
-      "source_parent": "cd2a93643432260baed0503988a33e35beff77c9",
-      "production_src_tree": "ea39638f52369b85c7c5f29779266c3320204a0b",
-      "status": "PRIVATE_INLINE_CHILD_EVENT_ARCHIVE_PASS",
+      "id": "E0273-private-inline-match-event-archive",
+      "iteration": 271,
+      "source_parent": "2d2104bff38f7c34aa99fffe0771881e230e8358",
+      "production_src_tree": "1dd794e9c1c54e6418738c57d739707ec886090f",
+      "status": "PRIVATE_INLINE_MATCH_EVENT_ARCHIVE_PASS",
       "active_production_changed": true,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
       "private_archive_header_changed": false,
-      "candidate_Sessions": 28,
+      "candidate_Sessions": 32,
       "archive_queue_active": false,
       "event_archive_implemented": true,
-      "event_scope": "Private inline released R237 dispatchers and genuine immediate R243 child return/simple payload waittill",
+      "event_scope": "Private inline released R237 dispatcher and genuine immediate child/simple payload or finite waittillmatch",
       "actual_GAME_component_executed": true,
       "new_original_runs": 0,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0270/README.md"
+      "evidence": "evidence/iteration-0271/README.md"
     },
     "last_component_result": {
-      "id": "E0272-private-inline-child-event-release",
-      "iteration": 270,
-      "source_parent": "cd2a93643432260baed0503988a33e35beff77c9",
-      "production_src_tree": "ea39638f52369b85c7c5f29779266c3320204a0b",
-      "status": "PRIVATE_INLINE_CHILD_EVENT_ARCHIVE_PASS",
+      "id": "E0273-private-inline-match-event-archive",
+      "iteration": 271,
+      "source_parent": "2d2104bff38f7c34aa99fffe0771881e230e8358",
+      "production_src_tree": "1dd794e9c1c54e6418738c57d739707ec886090f",
+      "status": "PRIVATE_INLINE_MATCH_EVENT_ARCHIVE_PASS",
       "active_production_changed": true,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
       "private_archive_header_changed": false,
-      "candidate_Sessions": 28,
+      "candidate_Sessions": 32,
       "archive_queue_active": false,
       "event_archive_implemented": true,
-      "event_scope": "Private inline released R237 dispatchers and genuine immediate R243 child return/simple payload waittill",
+      "event_scope": "Private inline released R237 dispatcher and genuine immediate child/simple payload or finite waittillmatch",
       "actual_GAME_component_executed": true,
       "new_original_runs": 0,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0270/README.md"
+      "evidence": "evidence/iteration-0271/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1228,24 +1248,24 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0272-private-inline-child-event-release",
-      "iteration": 270,
-      "source_parent": "cd2a93643432260baed0503988a33e35beff77c9",
-      "production_src_tree": "ea39638f52369b85c7c5f29779266c3320204a0b",
-      "status": "PRIVATE_INLINE_CHILD_EVENT_ARCHIVE_PASS",
+      "id": "E0273-private-inline-match-event-archive",
+      "iteration": 271,
+      "source_parent": "2d2104bff38f7c34aa99fffe0771881e230e8358",
+      "production_src_tree": "1dd794e9c1c54e6418738c57d739707ec886090f",
+      "status": "PRIVATE_INLINE_MATCH_EVENT_ARCHIVE_PASS",
       "active_production_changed": true,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
       "private_archive_header_changed": false,
-      "candidate_Sessions": 28,
+      "candidate_Sessions": 32,
       "archive_queue_active": false,
       "event_archive_implemented": true,
-      "event_scope": "Private inline released R237 dispatchers and genuine immediate R243 child return/simple payload waittill",
+      "event_scope": "Private inline released R237 dispatcher and genuine immediate child/simple payload or finite waittillmatch",
       "actual_GAME_component_executed": true,
       "new_original_runs": 0,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0270/README.md"
+      "evidence": "evidence/iteration-0271/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1488,10 +1508,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NCR-100A5D_MATCH_EVENT_ARCHIVE",
+      "id": "NCR-100A5E_PHYSICAL_EVENT_OWNER",
       "status": "IN_PROGRESS",
       "priority": "P1/P4",
-      "next_concrete_step": "NCR-100A5D_MATCH_EVENT_ARCHIVE / P1/P4: qualify real waittillmatch registration/filter ownership before archive admission. E0272 still keeps event_match_active Tasks live. Reuse existing original capture/notify and closed matcher semantics, map gsc_vm_waittillmatch.inc and actual payload matching/commit: mismatched/short payload must keep registration, matching delivery consumes filters before READY receipt. Establish genuine public Session control with actual filters and held operands, matched/unmatched notifications, cancel/map/reentry/teardown; no injected Task/filter/queue rows. Preserve matcher numeric/string/vector/type/refusal semantics and distinct event receipt rather than dropping the guard mechanically. Implement only after owner proof, meaningful consumers and changed GAME. Reuse E0272 child14Sessions/config and E0271 dispatcher/timed/OOM/Task-reuse matrices. Physical R243/owned Actor/prepared/HUD/E6C remain unqualified; E0260 e44369d/base80a891a/780f2cca frozen NOT_APPLIED. Default queue off/raw SAVE/frozen FS-server-owner-OFF/user E0185 unchanged; Pathfinder untouched, tokenless Array EQ/Function9EQNE remain refused."
+      "next_concrete_step": "NCR-100A5E_PHYSICAL_EVENT_OWNER / P1/P4: qualify event registration/notify under a genuine allocated R243 time-root. Reuse E0252 configured-map public Session ownership and E0270/E0273 inline event receipts. First map actual pending Task row/root versus ambient root stamp, inherited map/Frame/Task lifetime and matched notify READY insertion; do not assume event registration is a timed queue row or synthesize clocks/current Task/receipts. Establish real configured parent/child waittill and waittillmatch controls with parent return, cancellation/map-end and actual notify before any scope widening. Split diagnostic from implementation if needed. Physical owned Actor/cadence/prepared/native heap integration remains separate; keep default queue off. Reuse E0273 matcher16Sessions/config, E0272 child and E0271 storage/OOM/reuse controls. Preserve E0260 e44369d/base80a891a/780f2cca NOT_APPLIED, frozen FS-server-owner-OFF/userE0185/raw SAVE; Pathfinder untouched, tokenless Array EQ/Function9EQNE refused."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -1539,9 +1559,9 @@
       "evidence": "evidence/iteration-0240/README.md"
     },
     "native_wait_archive_core": {
-      "status": "PRIVATE_INLINE_CHILD_EVENT_ARCHIVE_PASS",
-      "iteration": 270,
-      "source_src_tree": "ea39638f52369b85c7c5f29779266c3320204a0b",
+      "status": "PRIVATE_INLINE_MATCH_EVENT_ARCHIVE_PASS",
+      "iteration": 271,
+      "source_src_tree": "1dd794e9c1c54e6418738c57d739707ec886090f",
       "checkpoint_same_Runtime_clock_queue": true,
       "automatic_wait_parking": true,
       "private_R237_queue_profile_only": true,
@@ -1549,9 +1569,9 @@
       "physical_R243_time_root_acceptance": false,
       "array_operand_roots_accepted": true,
       "opaque_operand_roots_accepted": false,
-      "other_opaque_operand_kinds": "HUD still refused; other qualified identities admitted only within recorded scopes. Timed wait archives only; TASK_EVENT remains live stack.",
+      "other_opaque_operand_kinds": "HUD still refused; other typed identities admitted only in recorded scopes. Private inline simple payload and finite matcher event waits admitted, physical/owned Actor/cadence unqualified.",
       "disk_SAVE_accepted": false,
-      "evidence": "evidence/iteration-0270/README.md",
+      "evidence": "evidence/iteration-0271/README.md",
       "function_and_level_operand_owners_accepted": true,
       "physical_R243_VM_bootstrap_accepted": true,
       "full_controller_Session_acceptance": false,
@@ -1593,16 +1613,17 @@
       "event_archive_enabled": true,
       "event_transport_contract_iteration": 268,
       "event_transport_evidence": "evidence/iteration-0268/README.md",
-      "event_archive_scope": "Private inline released R237 dispatchers and genuine immediate R243 child return/simple payload waittill",
+      "event_archive_scope": "Private inline released R237 dispatcher and genuine immediate child/simple payload or finite waittillmatch",
       "event_default_activation": false,
-      "initial_child_event_archive": true
+      "initial_child_event_archive": true,
+      "waittillmatch_archive": true
     },
     "last_compiled_GAME": {
-      "iteration": 270,
-      "source_src_tree": "ea39638f52369b85c7c5f29779266c3320204a0b",
-      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0270\\game-v1-windows-x86\\bin\\qagamex86.dll",
+      "iteration": 271,
+      "source_src_tree": "1dd794e9c1c54e6418738c57d739707ec886090f",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\bin\\qagamex86.dll",
       "bytes": 4074496,
-      "sha256": "dec43d57578327b5929af06586b06d885689a23a166527744854b5617c36e676",
+      "sha256": "28c8310b58dad03cf1719f27a07bc0019d9a77ee8d9215a7daf81fe29376e692",
       "distributed": false,
       "game_acceptance": false
     },
@@ -1888,6 +1909,16 @@
       "parent_return_retirement_nested_accepted": true,
       "physical_R243_Actor_owned_lane_qualified": false,
       "evidence": "evidence/iteration-0270/README.md"
+    },
+    "task_event_match_archive": {
+      "status": "PRIVATE_INLINE_MATCH_EVENT_ARCHIVE_PASS",
+      "iteration": 271,
+      "private_selector_only": true,
+      "inline_root": 0,
+      "filters_owned_by_Task": true,
+      "filter_snapshot_added": false,
+      "physical_R243_Actor_owned_lane_qualified": false,
+      "evidence": "evidence/iteration-0271/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -2447,6 +2478,14 @@
       "blocks_independent_P1_to_P9": false,
       "automatic_next_iteration_requirement": false,
       "evidence": "evidence/iteration-0270/README.md"
+    },
+    {
+      "id": "E0273-private-inline-match-event-archive",
+      "status": "TESTING_PRIVATE_QUEUE_OFF",
+      "scope": "Private inline finite waittillmatch registration, not physical Actor/prepared/cadence/game/SAVE",
+      "blocks_independent_P1_to_P9": false,
+      "automatic_next_iteration_requirement": false,
+      "evidence": "evidence/iteration-0271/README.md"
     }
   ],
   "preserved_gameplay_evidence": [

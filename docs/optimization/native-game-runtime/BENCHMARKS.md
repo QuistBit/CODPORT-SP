@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0273/0271 — matcher storage ownership, no A/B.**8baseline/32candidate Sessions; unchanged simple-event/child/timed/GC/COW/Task-reuse matrices reused. GAME `28c8310b58dad03cf1719f27a07bc0019d9a77ee8d9215a7daf81fe29376e692`. CPU/wall/memory process receipts support reproducibility only; no speed/server-tick claim. [E0273 / Task-owned waittillmatch filter archive](evidence/iteration-0271/README.md)
+
 **E0272/0270 — child ownership reconstruction, no A/B.**6baseline/28candidate Sessions, existing E0271 shared transaction suites reused. GAME `dec43d57578327b5929af06586b06d885689a23a166527744854b5617c36e676`. CPU/wall/memory process receipts support reproducibility only, no server-tick/renderer speed claim. [E0272 / released immediate child event archive](evidence/iteration-0270/README.md)
 
 **E0271/0269 — ownership reconstruction, no A/B.** E0270 baseline20 reused, candidate24Sessions plus changed timed/shared-storage suites plain+ASan. GAME `183a76ff4c70afdbc3fb30eb3b6e7ff4ba4534a47788d88efd45e6f4965553a3`. CPU/wall/memory process receipts support reproducibility only, no server-tick/renderer speed claim. [E0271 / private inline event archive and committed delivery](evidence/iteration-0269/README.md)
