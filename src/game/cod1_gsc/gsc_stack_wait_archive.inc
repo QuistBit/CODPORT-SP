@@ -74,6 +74,11 @@ static int stack_wait_archive_value_valid(const GscRuntime *r,const StackValue *
        * external map currentness stays at the existing execution boundary. */
       case V_ANIMATION_TREE:case V_NAMESPACED_ANIMATION:
         return animation_namespace_identity_valid(r,v->kind,v->u.reference.id,v->u.reference.token);
+      /* This lane copies catalog bindings into its Runtime before execution.
+       * Its Value holds an issued entry/token, not a loaded clip pointer.
+       * Existing map/anim-data certificates still guard execution on use. */
+      case V_ANIMATION:
+        return animation_identity_valid(r,v->u.reference.id,v->u.reference.token);
       case V_ARRAY:
         return gsc_runtime_r238_array_value_cow_selected(r)&&r->sparse_numeric_arrays_enabled&&
             r238_array_reference_valid(r,v->u.reference.id,v->u.reference.token);

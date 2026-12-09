@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 266,
+  "last_completed_development_iteration": 267,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 202,
+    "completed_iterations_since_anchor": 203,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 266
+      "last_checked_iteration": 267
     }
   },
   "last_full_training_attempt": {
@@ -1085,41 +1085,58 @@
         "actual_game_runs": 0,
         "performance_claim": false,
         "evidence": "evidence/iteration-0266/README.md"
+      },
+      {
+        "id": "E0269-copied-animation-binding-private-archive",
+        "iteration": 267,
+        "source_parent": "c8c1f91890f62405db0cbd306da7e6a57eac0fe3",
+        "production_src_tree": "3c64333b974d96197b5c55e5ce42a4347d92c217",
+        "status": "PRIVATE_COPIED_ANIMATION_IDENTITY_ARCHIVE_PASS",
+        "active_production_changed": true,
+        "shared_client_ABI_changed": false,
+        "private_Runtime_layout_changed": false,
+        "candidate_Sessions": 18,
+        "archive_queue_active": false,
+        "actual_GAME_component_executed": true,
+        "new_original_runs": 0,
+        "actual_game_runs": 0,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0267/README.md"
       }
     ],
     "last_research_result": {
-      "id": "E0268-real-GAME-class3-VehicleNode-private-archive",
-      "iteration": 266,
-      "source_parent": "9a34ccc231fd940ddce722c5721b3198ef0773df",
-      "production_src_tree": "1de12bef0a17444e9f0150ad486fbaa2b4f670fd",
-      "status": "PRIVATE_VEHICLE_NODE_IDENTITY_ARCHIVE_PASS",
+      "id": "E0269-copied-animation-binding-private-archive",
+      "iteration": 267,
+      "source_parent": "c8c1f91890f62405db0cbd306da7e6a57eac0fe3",
+      "production_src_tree": "3c64333b974d96197b5c55e5ce42a4347d92c217",
+      "status": "PRIVATE_COPIED_ANIMATION_IDENTITY_ARCHIVE_PASS",
       "active_production_changed": true,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
-      "candidate_Sessions": 14,
+      "candidate_Sessions": 18,
       "archive_queue_active": false,
       "actual_GAME_component_executed": true,
       "new_original_runs": 0,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0266/README.md"
+      "evidence": "evidence/iteration-0267/README.md"
     },
     "last_component_result": {
-      "id": "E0268-real-GAME-class3-VehicleNode-private-archive",
-      "iteration": 266,
-      "source_parent": "9a34ccc231fd940ddce722c5721b3198ef0773df",
-      "production_src_tree": "1de12bef0a17444e9f0150ad486fbaa2b4f670fd",
-      "status": "PRIVATE_VEHICLE_NODE_IDENTITY_ARCHIVE_PASS",
+      "id": "E0269-copied-animation-binding-private-archive",
+      "iteration": 267,
+      "source_parent": "c8c1f91890f62405db0cbd306da7e6a57eac0fe3",
+      "production_src_tree": "3c64333b974d96197b5c55e5ce42a4347d92c217",
+      "status": "PRIVATE_COPIED_ANIMATION_IDENTITY_ARCHIVE_PASS",
       "active_production_changed": true,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
-      "candidate_Sessions": 14,
+      "candidate_Sessions": 18,
       "archive_queue_active": false,
       "actual_GAME_component_executed": true,
       "new_original_runs": 0,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0266/README.md"
+      "evidence": "evidence/iteration-0267/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1165,21 +1182,21 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0268-real-GAME-class3-VehicleNode-private-archive",
-      "iteration": 266,
-      "source_parent": "9a34ccc231fd940ddce722c5721b3198ef0773df",
-      "production_src_tree": "1de12bef0a17444e9f0150ad486fbaa2b4f670fd",
-      "status": "PRIVATE_VEHICLE_NODE_IDENTITY_ARCHIVE_PASS",
+      "id": "E0269-copied-animation-binding-private-archive",
+      "iteration": 267,
+      "source_parent": "c8c1f91890f62405db0cbd306da7e6a57eac0fe3",
+      "production_src_tree": "3c64333b974d96197b5c55e5ce42a4347d92c217",
+      "status": "PRIVATE_COPIED_ANIMATION_IDENTITY_ARCHIVE_PASS",
       "active_production_changed": true,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
-      "candidate_Sessions": 14,
+      "candidate_Sessions": 18,
       "archive_queue_active": false,
       "actual_GAME_component_executed": true,
       "new_original_runs": 0,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0266/README.md"
+      "evidence": "evidence/iteration-0267/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1422,10 +1439,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NCR-100A4CLIP_ARCHIVE",
+      "id": "NCR-100A5_TASK_EVENT_ARCHIVE",
       "status": "IN_PROGRESS",
       "priority": "P1/P4",
-      "next_concrete_step": "NCR-100A4CLIP_ARCHIVE / P1/P4: qualify remaining V_ANIMATION copied binding owner separately from namespace/tree metadata and mutable anim. Map gsc_vm_animation_refs.inc real selector/animation_reference_value, AnimationBinding copied lifetime, entry/catalog token, anim_data and map certificate retirement. Establish actual public Session producer/control with local original ATR witnesses before archive admission; do not inject binding rows/tokens or substitute R232 namespace Values. Preserve original tag11 comparison and cross-Runtime/catalog/refusal semantics; implement only after genuine nested-wait aliases/cancel/map-invalid/teardown consumers and changed GAME. If Session owner selection is unavailable record exact blocker and continue an independent P1-P9 mechanism. HUD remains BLOCKED actual scene/player/ENGINE marker-CAS/reliable queue owner; E6C SV/spatial/FS/DObj and E0260 e44369d/base80a891a/780f2cca remain frozen NOT_APPLIED. Reuse E0268 VehicleNode7cases/config, E0267 Node and earlier accepted matrices; Function9EQ/NE forbidden, Pathfinder untouched. Queue off/raw SAVE/frozen FS-server-owner-OFF/user E0185 artifacts unchanged."
+      "next_concrete_step": "NCR-100A5_TASK_EVENT_ARCHIVE / P1/P4: qualify real waittill/TASK_EVENT continuation ownership. Timed StackWaitArchive is limited to TASK_SLEEP and captures wake_ms/enqueue/insertion/time-root; do not broaden that predicate mechanically. Reuse existing original467a20 findings, map actual waittill receiver/event/payload/frame owner, notify/endon delivery and Task slot pin/reuse. Establish genuine public Session waittill baseline with held operands, real notify payload and cancellation/teardown before implementation; no fabricated Task/event/queue rows or ready receipts. Separate event transport ownership from timed scheduling; preserve Array/COW roots, local/return positions, reentry and map invalidation. Implement only with meaningful consumers and changed GAME; otherwise record exact owner blocker and select independent P1-P9. Reuse E0269 copied-animation9Sessions/config, E0268 VehicleNode/E0267 Node and earlier accepted matrices. HUD/E6C remain BLOCKED; E0260 e44369d/base80a891a/780f2cca frozen NOT_APPLIED. Function9EQ/NE forbidden, Pathfinder untouched. Queue off/raw SAVE/frozen FS-server-owner-OFF/user E0185 unchanged."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -1473,9 +1490,9 @@
       "evidence": "evidence/iteration-0240/README.md"
     },
     "native_wait_archive_core": {
-      "status": "PRIVATE_VEHICLE_NODE_IDENTITY_ARCHIVE_PASS",
-      "iteration": 266,
-      "source_src_tree": "1de12bef0a17444e9f0150ad486fbaa2b4f670fd",
+      "status": "PRIVATE_COPIED_ANIMATION_IDENTITY_ARCHIVE_PASS",
+      "iteration": 267,
+      "source_src_tree": "3c64333b974d96197b5c55e5ce42a4347d92c217",
       "checkpoint_same_Runtime_clock_queue": true,
       "automatic_wait_parking": true,
       "private_R237_queue_profile_only": true,
@@ -1483,9 +1500,9 @@
       "physical_R243_time_root_acceptance": false,
       "array_operand_roots_accepted": true,
       "opaque_operand_roots_accepted": false,
-      "other_opaque_operand_kinds": "V_ANIMATION and HUD still refused; qualified Entity/Struct/namespace/anim/Node/VehicleNode identities admitted within their recorded scopes",
+      "other_opaque_operand_kinds": "HUD still refused; other qualified identities admitted only within recorded scopes. Timed wait archives only; TASK_EVENT remains live stack.",
       "disk_SAVE_accepted": false,
-      "evidence": "evidence/iteration-0266/README.md",
+      "evidence": "evidence/iteration-0267/README.md",
       "function_and_level_operand_owners_accepted": true,
       "physical_R243_VM_bootstrap_accepted": true,
       "full_controller_Session_acceptance": false,
@@ -1522,14 +1539,16 @@
       "namespace_metadata_admitted": true,
       "mutable_anim_admitted": true,
       "node_identity_admitted": true,
-      "vehicle_node_identity_admitted": true
+      "vehicle_node_identity_admitted": true,
+      "copied_animation_identity_admitted": true,
+      "event_archive_enabled": false
     },
     "last_compiled_GAME": {
-      "iteration": 266,
-      "source_src_tree": "1de12bef0a17444e9f0150ad486fbaa2b4f670fd",
-      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0266\\game-v1-windows-x86\\bin\\qagamex86.dll",
+      "iteration": 267,
+      "source_src_tree": "3c64333b974d96197b5c55e5ce42a4347d92c217",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0267\\game-v1-windows-x86\\bin\\qagamex86.dll",
       "bytes": 4072448,
-      "sha256": "017437d18efce5fe601c4269ca99008e43782df48b0b353824f8bfa5597e1877",
+      "sha256": "47f4e2ef14553735f8c22ac7fb167dcbaa3cc62860e9e155e41e07c5bcd9371d",
       "distributed": false,
       "game_acceptance": false
     },
@@ -1776,6 +1795,13 @@
       "scope": "Actual readonly class3 GAME catalog/provider, full tuple and unchanged live-use rules; distinct from class2 Node/vehicle factories",
       "GAME_IR_instrumented": false,
       "evidence": "evidence/iteration-0266/README.md"
+    },
+    "copied_animation_identity_archive": {
+      "status": "PRIVATE_COPIED_ANIMATION_IDENTITY_ARCHIVE_PASS",
+      "iteration": 267,
+      "scope": "Actual R209 public Session/ATR/literal copied binding metadata, no loaded clip playback",
+      "GAME_IR_instrumented": false,
+      "evidence": "evidence/iteration-0267/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -2311,6 +2337,14 @@
       "blocks_independent_P1_to_P9": false,
       "automatic_next_iteration_requirement": false,
       "evidence": "evidence/iteration-0266/README.md"
+    },
+    {
+      "id": "E0269-copied-animation-binding-private-archive",
+      "status": "TESTING_PRIVATE_QUEUE_OFF",
+      "scope": "Copied animation binding identity only; not playback/full ENGINE/BSP/Actor/DObj/HUD/event archives/game/SAVE",
+      "blocks_independent_P1_to_P9": false,
+      "automatic_next_iteration_requirement": false,
+      "evidence": "evidence/iteration-0267/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
