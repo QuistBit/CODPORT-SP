@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0271/0269 — public ABI and Runtime/Value/StackValue layouts unchanged.** Private archive header gains event receipt/slots; existing private int composes event bit2. Two static callback-free payload hooks, no public selector/provider/export change. GAME60TUs/link PASS. [E0271 / private inline event archive and committed delivery](evidence/iteration-0269/README.md)
+
 **E0270/0268 — production/ABI/layout unchanged.** Completed event transport diagnostic identifies a future private registration/delivery owner boundary. No new selector, shared interface or archive layout is introduced; existing GAME reused for identical src. [E0270 / actual waittill transport and owner contract](evidence/iteration-0268/README.md)
 
 **E0269/0267 — ABI/layout unchanged.** Static canonical copied-animation entry/token predicate plus private archive case. No provider/schema/layout/selector changes; real Session producer/current VM/accepted GAME owner components and fresh GAME60TUs/link PASS. [E0269 / copied animation binding identity archive](evidence/iteration-0267/README.md)

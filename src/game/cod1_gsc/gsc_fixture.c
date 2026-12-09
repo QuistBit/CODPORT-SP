@@ -439,6 +439,8 @@ struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; Stac
 static int run_selected_task(GscRuntime *, Task *, int *);
 static void stack_task_free(Task *);
 static void stack_wait_queue_retire(Task *);
+static int stack_event_delivery_validate(GscRuntime *,Task *);
+static void stack_event_delivery_commit(GscRuntime *,Task *);
 static int r237_busy(const GscRuntime *);
 static int r237_queue_available(GscRuntime *,int,int);
 static int r237_queue_offer(GscRuntime *,Task *,int,int);
