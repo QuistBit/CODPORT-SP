@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0258/0256 — interfaces unchanged; required facade boundary identified.** Existing GscDeleteTransactionServices.notify_death has no entity argument and is borrowed only for invoke; it cannot represent nested vehicle helper retirement or persist into a later Frame. Prepare the separate E6 patch against actual VM/Session/GAME consumers; no placeholder fields or active ABI changes added here. [E0258 / GAME free owners and missing invalidation boundary](evidence/iteration-0256/README.md)
+
 **E0257/0255 — no ABI or private Runtime layout change.**3private includes add exact StateField retirement and its R204 commit call; existing Values/records/indices remain unchanged. VM/native/Session and GAME60TUs/link/dllEntry-vmMain compile. No new public retirement API, syscall/export or selector; shared caller integration must have its own reviewed contract. [E0257 / committed exact entity field retirement](evidence/iteration-0255/README.md)
 
 **E0256/0254 — no ABI or private Runtime layout change.**7line V_ENTITY admission in gsc_stack_wait_archive.inc uses existing complete16byte identity. VM/native/Session consumers and GAME60TUs/link/dllEntry-vmMain compile. No new public header, selector, syscall or DLL export; private queue activation remains off. [E0256 / owned entity archive identity](evidence/iteration-0254/README.md)
