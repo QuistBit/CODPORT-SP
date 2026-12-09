@@ -1,5 +1,9 @@
 # Задачи Native Campaign Restoration
 
+**0234/E0236 — P9M2A5H3 DONE at component/review boundary.** Five native allowed suffixes/four checksum exemptions restored with bounded checks;56native cases/plain+ASan/100VFS/ENGINE1TU+link. No new public ABI. [evidence/native loose admission](evidence/iteration-0234/README.md)
+
+**P9M2A5H4 TODO — ZIP reopen/snapshot owner.** Depends on stable complete-reader and actual ZIP controls; acceptance requires exact native provider/layout/ownership contract and any demonstrated connected correction. P9M2A5H4 qualify the native ZIP open/reopen and state-snapshot consumer boundary reached from complete reader4226a0 in exact iteration0234/proposal. Map49db40 entry/arguments and the native handle/current-file snapshot layout/copy before changing production minizip integration. Compare current unique/shared handle ownership, position restore, failed reopen cleanup and nested/interleaved file reads using actual ZIP providers and existing original-resource witnesses. Reuse closed loose admission/H1/H2A/reference/catalog proofs. Do not copy native128byte snapshots into the current unqualified structure, invent dummy ZIP callbacks, alter pure/path guards or activate shared client/OFF/server-owner reviews. Implement a demonstrated connected delta with affected-source/build/components; document a concrete dependency if the native provider cannot yet be executed.
+
 **0233/E0235 — P9M2A5H2A DONE at component/review boundary.** Exact read entry and separate unique/policy arguments qualified; ordinary policy0 path is justified. Repeated-prefix loop restored;35native groups/plain+ASan/44VFS/ENGINE1TU+link. [evidence/native reader ABI and prefixes](evidence/iteration-0233/README.md)
 
 **H2B TODO separate integration:** actual nonzero-policy caller/handle synchronization/lifetime; no new public worker API based on slot partition alone. Key namespace remains a separate consumer audit.

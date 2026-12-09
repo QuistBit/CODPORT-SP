@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0236/0234 — No public ABI increment. FS_HasFileSuffix is private to files.c; current reader signature and H2 ordinary policy0 remain unchanged.** [evidence/native loose admission](evidence/iteration-0234/README.md)
+
 **E0235/0233 — original read ABI qualified, no public ABI change.** Native4226a0 has filename/output/unique/policy;422d90 supplies0,422d80 supplies1. Current three-arg reader remains ordinary policy0; unique is not policy. No synthetic public threaded API added. [evidence/native reader ABI and prefixes](evidence/iteration-0233/README.md)
 
 **E0234/0232 — no additional shared ABI change.** FS_BuildOSPathInto is private to files.c; five internal consumers use local arrays. Existing public two-slot FS_BuildOSPath signature remains; external migration requires its own interface review. E0233 quit cleanup interface retained unchanged. [evidence/caller-owned OS paths](evidence/iteration-0232/README.md)

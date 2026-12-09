@@ -1,5 +1,7 @@
 # Cvar status
 
+**E0236/0234 — Existing fs_restrict/server-count OR is exercised in all four combinations on actual production consumers. No Cvar registration/default/flags changed; no invented toggle.** [evidence/native loose admission](evidence/iteration-0234/README.md)
+
 **E0235/0233 — no Cvar change.** Loose-file native read exercised with actual zero-valued restrict/debug/copy providers; their broader admission behavior is H3. Fourth read policy is a call argument, not an invented Cvar. [evidence/native reader ABI and prefixes](evidence/iteration-0233/README.md)
 
 **E0234/0232 — existing path Cvar consumers retained.** No Cvar registration/default/flags changed. Native SVexists home-root provider and game fallback checked; full reader caller-flag mapping remains pending. [evidence/caller-owned OS paths](evidence/iteration-0232/README.md)

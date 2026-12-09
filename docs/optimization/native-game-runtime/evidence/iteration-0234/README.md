@@ -1,0 +1,26 @@
+# E0236 / iteration0234 — native restricted loose-file admission
+
+Parent `c4e45a348a1ca562ed2c5b770e62f2a8fdd0191e`. Active src `79991b77caad96c7e8fee48d73e122eca62f3bef` / tools/GAME unchanged. Unactivated review full `7f6b9649d5f3358b3e3787654409a78ac836ab47` / src `227d3dcb1c78725d13a0e510125ee47be3138cdd`,15files. Only files.c changed; increment/complete patches replay to the exact source tree.
+
+Restored native restricted loose-file suffix admission and checksum-change gating with bounded suffix checks. Menu files are admitted; inherited protocol-demo exceptions are removed. Original restriction, pack-purity, path/key and ownership guards remain live.
+
+The original reader4226a0 admits loose files ending in .cfg/.menu/.svg/.game/.dat while fs_restrict or the server allow-list count is nonzero. Its post-open checksum/RNG gate exempts .cfg/.menu/.game/.dat, so .svg is admitted but changes the checksum. These are final ASCII case-insensitive suffixes. The port had menu admission commented out and admitted protocol demos instead. It also exempted demos from the checksum gate. The private FS_HasFileSuffix helper checks the caller's known length before forming a suffix pointer; the demo extension formatting and both inherited demo exceptions are removed. No frequency/actor/GSC changes or weakened admission guards.
+
+56new native groups execute14names across unrestricted/restrict-only/server-only/both modes using the six complete original functions qualified in E0235.35reads are admitted,21rejected;11RNG calls,56cookie checks and35real CRT opens/closes match. The existing2264instruction bytes/86conditional instructions remain unchanged;67absolute operands/57call sites are rebound. Native/control short references use defined padded objects because the historical pointer arithmetic can point before the filename. This does not claim general native C-string memory safety. Candidate production VFS calls receive exact-size allocated short strings, validating the new bound under ASan. [Contract](LOOSE_ADMISSION_CONTRACT.json), [literal/span/source provenance](LOOSE_ADMISSION_PROVENANCE.json), [flow audit](CONTROL_FLOW_AUDIT.json).
+
+100full production VFS groups pass plain+ASan, including the new56-case matrix. The exact prior read body is the admission control on the same real disk/ZIP/Cvar providers. It has9admission differences: six wrongly denied menu-case variants across the three restricted modes and three wrongly admitted demos. One unrestricted demo checksum-gate difference is also observed. Candidate mismatches0. Raw RNG sequence/values are not declared equivalent. Existing44resource/catalog/config/path/metadata/prefix controls remain passing, including3original resources and51effective StringEd files/2666entries.
+
+The first fixture reused short name a, already present in an existing test PK3, and correctly hit package admission instead of the loose provider. It was changed to unambiguous b/bb/bbb/bbbb in both fixtures. A subsequent expected control count3omitted the six menu failures; source inspection and per-case checks established9. Final fixtures explicitly validate those cases. No production guard or original instruction was changed to accommodate fixture expectations.
+
+ENGINE files.c rebuilt and linked with61byte-identical qualified objects;3unchanged DLLs reused, no warnings. [Commands/dependencies/header/source/object/binary hashes and CPU/wall/memory](validation-summary.json). [Native plain](admission-plain-receipt.json), [ASan](admission-asan-receipt.json), [VFS plain](vfs-plain-receipt.json), [ASan](vfs-asan-receipt.json).
+
+No performance/game/tick/whole-reader acceptance claim, source activation, new user archive or merge. Native ZIP/reopen/copy, actual nonzero-policy caller/lifetime, key namespace, G2B/MSS, peer/module/transfer, UI/Asian and frozen server-owner/OFF sound integrations remain separate. Existing public signatures, accepted user GAME/ZIP and all original resources are unchanged.
+
+Reproduce in configured x86 MSVC developer environment with private original image and review/object prerequisites:
+
+```text
+python docs/optimization/native-game-runtime/evidence/iteration-0234/run_admission.py --root . --image <private-ENGINE-image> --build-dir <fresh-output>
+python docs/optimization/native-game-runtime/evidence/iteration-0234/run_vfs.py --root . --steam <original-install> --resources <private-E0219-inputs> --build-dir <fresh-output>
+```
+
+Add --asan. Next: P9M2A5H4 qualify the native ZIP open/reopen and state-snapshot consumer boundary reached from complete reader4226a0 in exact iteration0234/proposal. Map49db40 entry/arguments and the native handle/current-file snapshot layout/copy before changing production minizip integration. Compare current unique/shared handle ownership, position restore, failed reopen cleanup and nested/interleaved file reads using actual ZIP providers and existing original-resource witnesses. Reuse closed loose admission/H1/H2A/reference/catalog proofs. Do not copy native128byte snapshots into the current unqualified structure, invent dummy ZIP callbacks, alter pure/path guards or activate shared client/OFF/server-owner reviews. Implement a demonstrated connected delta with affected-source/build/components; document a concrete dependency if the native provider cannot yet be executed.

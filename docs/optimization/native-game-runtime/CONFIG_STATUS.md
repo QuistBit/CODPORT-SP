@@ -1,5 +1,7 @@
 # Configuration status
 
+**E0236/0234 — Original CFG/resources unchanged; actual native .menu admission restored, inherited protocol-demo exception removed.100VFS/plain+ASan retain resource/config persistence and guard checks. Runtime integration pending.** [evidence/native loose admission](evidence/iteration-0234/README.md)
+
 **E0235/0233 — package precedence for repeated prefixes corrected.** Four real ZIP/loose collision cases now select the package entry, matching native normalization.44VFS groups/plain+ASan preserve original resources/config persistence. Existing key/path/pure guards retained; key namespace requires its own consumer audit. [evidence/native reader ABI and prefixes](evidence/iteration-0233/README.md)
 
 **E0234/0232 — path guard/ownership corrected, original CFG unchanged.** Actual nested write/append/read and home/mod config persistence pass40VFS groups/plain+ASan; oversize path is rejected before truncation. No mission-specific config/resource changes. Accumulated runtime integration pending. [evidence/caller-owned OS paths](evidence/iteration-0232/README.md)

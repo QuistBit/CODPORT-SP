@@ -1,5 +1,7 @@
 # Native executable status
 
+**E0236/0234 — Review ENGINE files.c rebuilt,61qualified objects/link/3DLLreuse/no warnings. No new distribution or activation; E0185 user archives retained.** [evidence/native loose admission](evidence/iteration-0234/README.md)
+
 **E0235/0233 — reader review ENGINE built, no new distribution.** files.c1freshTU+61qualified objects/link/3DLLreuse/no warnings. [Dependency/header/source/module hashes](evidence/iteration-0233/validation-summary.json). Source activation/full-game/naming remain pending; E0185 archives retained. [evidence/native reader ABI and prefixes](evidence/iteration-0233/README.md)
 
 **E0234/0232 — path review ENGINE built, no new distribution.** files.c1freshTU+61qualified E0233 objects/link/3DLLreuse/no warnings. [Build/dependency/header/module hashes](evidence/iteration-0232/validation-summary.json). Naming/full-game and review activation remain pending; user E0185 archives retained. [evidence/caller-owned OS paths](evidence/iteration-0232/README.md)

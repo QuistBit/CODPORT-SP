@@ -1,0 +1,64 @@
+{
+  "status": "NATIVE_LOOSE_ADMISSION_AND_CHECKSUM_GATE_QUALIFIED",
+  "spans": [
+    {
+      "name": "admission",
+      "address": "0x4228fe",
+      "bytes": 123,
+      "sha256": "2540382d8ab5f77d4be0fda5034177b95aad7bc0d6d6d90bc058611ef929297c",
+      "meaning": "restrict Cvar14d7940/allow-count14d7944 gate; cfg/menu/svg/game/dat admission"
+    },
+    {
+      "name": "checksum_gate",
+      "address": "0x422c59",
+      "bytes": 91,
+      "sha256": "493034efb3b4695de9c96bf76c3d21b814d1dd18cd286b22d1624ecc7a2b54e2",
+      "meaning": "successful loose cfg/menu/game/dat exempt; svg/other draws RNG51b5ec"
+    }
+  ],
+  "literals": [
+    {
+      "address": "0x558644",
+      "value": ".cfg",
+      "bytes": 5,
+      "sha256": "62a9523d643152107115725ed1488b99fee4340a556fef24fa52f6814f01e9bd"
+    },
+    {
+      "address": "0x5583a8",
+      "value": ".menu",
+      "bytes": 6,
+      "sha256": "04adfd48a0179a8f7af7912e44cf21b9934e9233472e39e8c6daca140e1e0831"
+    },
+    {
+      "address": "0x558364",
+      "value": ".svg",
+      "bytes": 5,
+      "sha256": "8301fe6057b3bd1a37facc8e67431cd6bd7a3d2b375f7433bd986c05df399a07"
+    },
+    {
+      "address": "0x55835c",
+      "value": ".game",
+      "bytes": 6,
+      "sha256": "c3bcf3a0e5142add5c7cd2b50c1a95f88a241cdfc9d17707f72fa7105a263892"
+    },
+    {
+      "address": "0x558354",
+      "value": ".dat",
+      "bytes": 5,
+      "sha256": "34acd0f3d95aa0c3b8aa4cd4c2f94d09911d433c6a3a6a0c653f639007c21fd5"
+    }
+  ],
+  "native_short_scope": "historical native suffix pointer arithmetic can point before the filename; reference calls use valid zero-padded objects, not a general native memory-safety claim",
+  "production_short_scope": "explicit length gate before suffix pointer formation; actual VFS uses exact-size malloc-owned short strings",
+  "guards_retained": "fs_restrict/server allow-list OR, pack pure ownership, key/path validation, handle/metadata/prefix logic",
+  "control_sources": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0233\\proposal\\src\\qcommon\\files.c",
+      "sha256": "bd06b90802f88c74c1928bfc67e1e5ea55db4b10c09672ebc20a4f72b94a3eb6"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0232\\proposal\\src\\qcommon\\files.c",
+      "sha256": "cf75ab019653179f91e279316da40a4df6640dc4e6b2a94bd4b16f474cdaa1c1"
+    }
+  ]
+}

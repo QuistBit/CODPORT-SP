@@ -1,0 +1,32 @@
+{
+  "status": "LOOSE_ADMISSION_COMPONENT_PASS",
+  "allowed": [
+    ".cfg",
+    ".menu",
+    ".svg",
+    ".game",
+    ".dat"
+  ],
+  "checksum_exempt": [
+    ".cfg",
+    ".menu",
+    ".game",
+    ".dat"
+  ],
+  "comparison_scope": "ASCII case-insensitive final suffix, no substring match; native comparison leaf ABI/CRT boundaries reused",
+  "production_delta": "bounded suffix helper; restores menu admission and removes inherited protocol demo admission/RNG exemption; same restriction/owner guards",
+  "counts": {
+    "native_groups": 56,
+    "admitted": 35,
+    "rejected": 21,
+    "random_calls": 11,
+    "cookie_checks": 56,
+    "VFS_groups": 100,
+    "control_admission_differences": 9,
+    "control_random_gate_differences": 1,
+    "candidate_mismatches": 0
+  },
+  "controls": "two case variants of menu wrongly denied under each of three restricted modes=6; demo58 wrongly admitted=3; demo58 wrongly RNG-exempt unrestricted=1",
+  "remaining": "RNG sequence/values, actual native ZIP/reopen/copy transactions, key namespace/nonzero-policy integration",
+  "no_performance_or_game_claim": true
+}
