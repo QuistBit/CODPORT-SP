@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0255/0253 — actual native object-owner qualification, no performance series.**2cases/config plain+ASan-host, warning-free compile; CPU/wall/peak-memory fields account for whole component processes only. No timing A/B or full server extrapolation; native code is not ASan-instrumented. Exact-source E0253 GAME reused SHA9523e3ae4772e5271b920d9ee9e7501651b88853be25ddaa30fd10da346e2945. No software FPS/game benchmark. [E0255 / native entity cache and last reference](evidence/iteration-0253/README.md)
+
 **E0254/0252 — ownership qualification, no performance series.**6public Session cases/config plain+ASan PASS, zero new compiler warnings. CPU/wall/peak-memory fields in receipts account for whole authored component processes; no A/B speed claim or full-tick extrapolation. Production unchanged; same-source E0253 GAME60TUs/link reused SHA9523e3ae4772e5271b920d9ee9e7501651b88853be25ddaa30fd10da346e2945. No software FPS or actual game measurement. [E0254 / held entity and native object owners](evidence/iteration-0252/README.md)
 
 **E0253/0251 — typed C-scope ownership, no timing series.** Fresh scoped6/R203 refusal2/grandchild7 Sessions/config plain+ASan PASS. New private Runtime scope/layout and child condition compiled with actual consumers; GAME60TUs/link/2090existing warnings SHA9523e3ae4772e5271b920d9ee9e7501651b88853be25ddaa30fd10da346e2945. Compile/function CPU/wall/memory are accounting only; no speed/full-tick estimate. [E0253 / typed prepared script scope](evidence/iteration-0251/README.md)

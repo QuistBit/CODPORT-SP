@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 252,
+  "last_completed_development_iteration": 253,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 188,
+    "completed_iterations_since_anchor": 189,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 252
+      "last_checked_iteration": 253
     }
   },
   "last_full_training_attempt": {
@@ -879,27 +879,57 @@
         "actual_game_runs": 0,
         "performance_claim": false,
         "evidence": "evidence/iteration-0252/README.md"
+      },
+      {
+        "id": "E0255-native-entity-cache-dead-object-last-ref",
+        "iteration": 253,
+        "source_parent": "b2c673c814248123586c0fccec2ff4d4068af310",
+        "production_src_tree": "9b7046818bdf57bdb27b6a9b038ab18c2a3311a8",
+        "previous_src_tree": "9b7046818bdf57bdb27b6a9b038ab18c2a3311a8",
+        "status": "NATIVE_ENTITY_CACHE_DEAD_OBJECT_LAST_REF_PASS_EMPTY_NOTIFY",
+        "active_production_changed": false,
+        "native_cache_invalidation_core_qualified": true,
+        "native_last_reference_row_reuse": true,
+        "native_machine_code_ASan_instrumented": false,
+        "full_notify_graph_accepted": false,
+        "entity_archive_admitted": false,
+        "full_controller_Session_acceptance": false,
+        "GAME_activation": false,
+        "disk_save_integration": false,
+        "native_cases_per_configuration": 2,
+        "configurations": [
+          "plain",
+          "ASan-host"
+        ],
+        "GAME_build": "REUSED E0253 same production source",
+        "GAME_sha256": "9523e3ae4772e5271b920d9ee9e7501651b88853be25ddaa30fd10da346e2945",
+        "GAME_warning_count_reused": 2090,
+        "shared_client_ABI_changed": false,
+        "actual_game_runs": 0,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0253/README.md"
       }
     ],
     "last_research_result": {
-      "id": "E0254-held-entity-native-object-owners",
-      "iteration": 252,
-      "source_parent": "30da6c81cfec011c4014301a86c4fd802d29bff1",
+      "id": "E0255-native-entity-cache-dead-object-last-ref",
+      "iteration": 253,
+      "source_parent": "b2c673c814248123586c0fccec2ff4d4068af310",
       "production_src_tree": "9b7046818bdf57bdb27b6a9b038ab18c2a3311a8",
       "previous_src_tree": "9b7046818bdf57bdb27b6a9b038ab18c2a3311a8",
-      "status": "HELD_ENTITY_OPERAND_WITNESS_PASS_NATIVE_OBJECT_OWNER_GAP",
+      "status": "NATIVE_ENTITY_CACHE_DEAD_OBJECT_LAST_REF_PASS_EMPTY_NOTIFY",
       "active_production_changed": false,
-      "actual_held_entity_operand": true,
+      "native_cache_invalidation_core_qualified": true,
+      "native_last_reference_row_reuse": true,
+      "native_machine_code_ASan_instrumented": false,
+      "full_notify_graph_accepted": false,
       "entity_archive_admitted": false,
       "full_controller_Session_acceptance": false,
       "GAME_activation": false,
       "disk_save_integration": false,
-      "public_Sessions_per_configuration": 6,
-      "meaningful_control_Sessions": 4,
-      "selected_preallocation_refusals": 2,
+      "native_cases_per_configuration": 2,
       "configurations": [
         "plain",
-        "ASan"
+        "ASan-host"
       ],
       "GAME_build": "REUSED E0253 same production source",
       "GAME_sha256": "9523e3ae4772e5271b920d9ee9e7501651b88853be25ddaa30fd10da346e2945",
@@ -907,27 +937,28 @@
       "shared_client_ABI_changed": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0252/README.md"
+      "evidence": "evidence/iteration-0253/README.md"
     },
     "last_component_result": {
-      "id": "E0254-held-entity-native-object-owners",
-      "iteration": 252,
-      "source_parent": "30da6c81cfec011c4014301a86c4fd802d29bff1",
+      "id": "E0255-native-entity-cache-dead-object-last-ref",
+      "iteration": 253,
+      "source_parent": "b2c673c814248123586c0fccec2ff4d4068af310",
       "production_src_tree": "9b7046818bdf57bdb27b6a9b038ab18c2a3311a8",
       "previous_src_tree": "9b7046818bdf57bdb27b6a9b038ab18c2a3311a8",
-      "status": "HELD_ENTITY_OPERAND_WITNESS_PASS_NATIVE_OBJECT_OWNER_GAP",
+      "status": "NATIVE_ENTITY_CACHE_DEAD_OBJECT_LAST_REF_PASS_EMPTY_NOTIFY",
       "active_production_changed": false,
-      "actual_held_entity_operand": true,
+      "native_cache_invalidation_core_qualified": true,
+      "native_last_reference_row_reuse": true,
+      "native_machine_code_ASan_instrumented": false,
+      "full_notify_graph_accepted": false,
       "entity_archive_admitted": false,
       "full_controller_Session_acceptance": false,
       "GAME_activation": false,
       "disk_save_integration": false,
-      "public_Sessions_per_configuration": 6,
-      "meaningful_control_Sessions": 4,
-      "selected_preallocation_refusals": 2,
+      "native_cases_per_configuration": 2,
       "configurations": [
         "plain",
-        "ASan"
+        "ASan-host"
       ],
       "GAME_build": "REUSED E0253 same production source",
       "GAME_sha256": "9523e3ae4772e5271b920d9ee9e7501651b88853be25ddaa30fd10da346e2945",
@@ -935,7 +966,7 @@
       "shared_client_ABI_changed": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0252/README.md"
+      "evidence": "evidence/iteration-0253/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -981,24 +1012,25 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0254-held-entity-native-object-owners",
-      "iteration": 252,
-      "source_parent": "30da6c81cfec011c4014301a86c4fd802d29bff1",
+      "id": "E0255-native-entity-cache-dead-object-last-ref",
+      "iteration": 253,
+      "source_parent": "b2c673c814248123586c0fccec2ff4d4068af310",
       "production_src_tree": "9b7046818bdf57bdb27b6a9b038ab18c2a3311a8",
       "previous_src_tree": "9b7046818bdf57bdb27b6a9b038ab18c2a3311a8",
-      "status": "HELD_ENTITY_OPERAND_WITNESS_PASS_NATIVE_OBJECT_OWNER_GAP",
+      "status": "NATIVE_ENTITY_CACHE_DEAD_OBJECT_LAST_REF_PASS_EMPTY_NOTIFY",
       "active_production_changed": false,
-      "actual_held_entity_operand": true,
+      "native_cache_invalidation_core_qualified": true,
+      "native_last_reference_row_reuse": true,
+      "native_machine_code_ASan_instrumented": false,
+      "full_notify_graph_accepted": false,
       "entity_archive_admitted": false,
       "full_controller_Session_acceptance": false,
       "GAME_activation": false,
       "disk_save_integration": false,
-      "public_Sessions_per_configuration": 6,
-      "meaningful_control_Sessions": 4,
-      "selected_preallocation_refusals": 2,
+      "native_cases_per_configuration": 2,
       "configurations": [
         "plain",
-        "ASan"
+        "ASan-host"
       ],
       "GAME_build": "REUSED E0253 same production source",
       "GAME_sha256": "9523e3ae4772e5271b920d9ee9e7501651b88853be25ddaa30fd10da346e2945",
@@ -1006,7 +1038,7 @@
       "shared_client_ABI_changed": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0252/README.md"
+      "evidence": "evidence/iteration-0253/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1249,10 +1281,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NCR-100A4E2",
+      "id": "NCR-100A4E3",
       "status": "IN_PROGRESS",
       "priority": "P1/P4",
-      "next_concrete_step": "NCR-100A4E2 / P1/P4: close actual native cached entity-object invalidation before choosing an archive owner. Reuse E0254 six closed ref/object bodies, E0078 API/lookup pins and E0241 archive transfer. Identify the real GAME entity-free to ENGINE import/target and follow cached class/entity directory detachment, metadata invalidation, notify/endon/field cleanup, outstanding Value references and final object-row reuse. Distinguish VM script-object retention from Actor/gentity allocation; never pin an Actor or use Task refs as a substitute. Implement a general entity archive/value owner only after that lifecycle is demonstrated; preserve full-prefix preallocation refusal meanwhile. Existing real held-self/foreign Session cases need rerun only for changed owners or semantics; no repeated depth grid, native numeric audit, idle Session bypass or GUI preflight. R203 surviving Actor child remains separately blocked; queue off/raw SAVE/FS-server-owner-OFF unchanged."
+      "next_concrete_step": "NCR-100A4E3 / P1/P4: map the port typed entity identity to the demonstrated native dead-object lifetime, then implement the supported archive ownership. Reuse E0255 real native cache detach/type13-to17/last-reference reuse and E0254 real held-self/foreign Session cases. Trace current compact/classic entity identity, stale isdefined/equality/receiver handling and actual GAME free/state/notify consumers under R43-R57 deletion/reuse rules. Establish whether the full nonreused epoch/slot/generation tuple owns all required identity without an external heap edge; do not invent a refcount or pin a live Actor/Task as a substitute. With that proof implement callback-free typed capture/restore validation, preserving legitimate stale values and current provider/reentry semantics. Verify actual selected/control Session resume/cancel/alias/delete-reuse/epoch/OOM and GAME for changed code. Full armed original notify/endon/archive cancellation remains unexecuted pending integration, not accepted from empty-field cases. Do not repeat fixed-address attempts, MT/init/refcount grid, idle Session bypass or GUI preflight. Queue off/raw SAVE/FS-server-owner-OFF unchanged."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -1300,8 +1332,8 @@
       "evidence": "evidence/iteration-0240/README.md"
     },
     "native_wait_archive_core": {
-      "status": "HELD_ENTITY_OPERAND_WITNESS_PASS_NATIVE_OBJECT_OWNER_GAP",
-      "iteration": 252,
+      "status": "NATIVE_ENTITY_CACHE_DEAD_OBJECT_LAST_REF_PASS_EMPTY_NOTIFY",
+      "iteration": 253,
       "source_src_tree": "9b7046818bdf57bdb27b6a9b038ab18c2a3311a8",
       "checkpoint_same_Runtime_clock_queue": true,
       "automatic_wait_parking": true,
@@ -1312,7 +1344,7 @@
       "opaque_operand_roots_accepted": false,
       "other_opaque_operand_kinds": "entity/struct/animation/HUD/node/vehicle still refuse before allocation",
       "disk_SAVE_accepted": false,
-      "evidence": "evidence/iteration-0252/README.md",
+      "evidence": "evidence/iteration-0253/README.md",
       "function_and_level_operand_owners_accepted": true,
       "physical_R243_VM_bootstrap_accepted": true,
       "full_controller_Session_acceptance": false,
@@ -1337,7 +1369,11 @@
       "general_sequence_admission": false,
       "actual_held_entity_operand": true,
       "entity_archive_admitted": false,
-      "native_entity_object_invalidation_qualified": false
+      "native_entity_object_invalidation_qualified": false,
+      "native_entity_cache_invalidation_core_qualified": true,
+      "native_entity_last_ref_row_reuse": true,
+      "native_entity_invalidation_qualified": false,
+      "full_native_entity_notify_graph_qualified": false
     },
     "last_compiled_GAME": {
       "iteration": 251,
@@ -1366,12 +1402,15 @@
     },
     "native_entity_operand_owner_frontier": {
       "status": "IN_PROGRESS",
-      "diagnostic": "DONE E0254 held self/foreign/control/refusal and native object retain/release map",
+      "diagnostic": "DONE E0254 held self/foreign/refusal; E0255 actual native cache/dead-row/last-reference reuse",
       "entity_archive_admitted": false,
-      "blocker": "Actual native cached entity-object invalidation and outstanding Value lifetime across GAME free/slot reuse not closed; embedded port identity alone is not that owner",
+      "blocker": "Port typed identity/lifetime/stale-value/field/notify mapping required before supported entity archive admission; active original notify/archive branches unexecuted",
       "external_blocker": false,
-      "next_concrete_step": "NCR-100A4E2 / P1/P4: close actual native cached entity-object invalidation before choosing an archive owner. Reuse E0254 six closed ref/object bodies, E0078 API/lookup pins and E0241 archive transfer. Identify the real GAME entity-free to ENGINE import/target and follow cached class/entity directory detachment, metadata invalidation, notify/endon/field cleanup, outstanding Value references and final object-row reuse. Distinguish VM script-object retention from Actor/gentity allocation; never pin an Actor or use Task refs as a substitute. Implement a general entity archive/value owner only after that lifecycle is demonstrated; preserve full-prefix preallocation refusal meanwhile. Existing real held-self/foreign Session cases need rerun only for changed owners or semantics; no repeated depth grid, native numeric audit, idle Session bypass or GUI preflight. R203 surviving Actor child remains separately blocked; queue off/raw SAVE/FS-server-owner-OFF unchanged.",
-      "evidence": "evidence/iteration-0252/README.md"
+      "next_concrete_step": "NCR-100A4E3 / P1/P4: map the port typed entity identity to the demonstrated native dead-object lifetime, then implement the supported archive ownership. Reuse E0255 real native cache detach/type13-to17/last-reference reuse and E0254 real held-self/foreign Session cases. Trace current compact/classic entity identity, stale isdefined/equality/receiver handling and actual GAME free/state/notify consumers under R43-R57 deletion/reuse rules. Establish whether the full nonreused epoch/slot/generation tuple owns all required identity without an external heap edge; do not invent a refcount or pin a live Actor/Task as a substitute. With that proof implement callback-free typed capture/restore validation, preserving legitimate stale values and current provider/reentry semantics. Verify actual selected/control Session resume/cancel/alias/delete-reuse/epoch/OOM and GAME for changed code. Full armed original notify/endon/archive cancellation remains unexecuted pending integration, not accepted from empty-field cases. Do not repeat fixed-address attempts, MT/init/refcount grid, idle Session bypass or GUI preflight. Queue off/raw SAVE/FS-server-owner-OFF unchanged.",
+      "evidence": "evidence/iteration-0253/README.md",
+      "native_cache_invalidation_core_qualified": true,
+      "native_last_ref_row_reuse": true,
+      "full_notify_graph_accepted": false
     }
   },
   "pending_game_acceptance": [
