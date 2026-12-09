@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0275/0273 — namespace ownership reconstruction, no A/B.**16baseline/44candidate+46fresh inline regression Sessions; GAME `6d684871a5c2806a8f795ad9359638bab23e707863be47a877dcda10ebf4fda8`. Shared profile/root change is the inline rerun reason; unchanged timed/checkpoint suites reused. CPU/wall/memory process receipts support reproducibility only, no server-tick/renderer speed claim. [E0275 / immutable physical event root seal](evidence/iteration-0273/README.md)
+
 **E0274/0272 — physical owner diagnostic, no A/B.**32fresh VM/Session component Sessions, original metadata private; GAME `28c8310b58dad03cf1719f27a07bc0019d9a77ee8d9215a7daf81fe29376e692` and unchanged archive regressions reused. Process CPU/wall/memory receipts are reproducibility metadata, not full tick or speed results. [E0274 / allocated R243 event owner diagnostic](evidence/iteration-0272/README.md)
 
 **E0273/0271 — matcher storage ownership, no A/B.**8baseline/32candidate Sessions; unchanged simple-event/child/timed/GC/COW/Task-reuse matrices reused. GAME `28c8310b58dad03cf1719f27a07bc0019d9a77ee8d9215a7daf81fe29376e692`. CPU/wall/memory process receipts support reproducibility only; no speed/server-tick claim. [E0273 / Task-owned waittillmatch filter archive](evidence/iteration-0271/README.md)

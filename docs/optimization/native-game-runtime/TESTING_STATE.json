@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 272,
+  "last_completed_development_iteration": 273,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 208,
+    "completed_iterations_since_anchor": 209,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 272
+      "last_checked_iteration": 273
     }
   },
   "last_full_training_attempt": {
@@ -1162,49 +1162,73 @@
         "actual_game_runs": 0,
         "performance_claim": false,
         "evidence": "evidence/iteration-0271/README.md"
+      },
+      {
+        "id": "E0275-private-physical-event-archive",
+        "iteration": 273,
+        "source_parent": "485ae7cbe731075cebb88274d03f375ee5f186e9",
+        "production_src_tree": "8bdd323ce78c77431cd4a1ee55472979c642cfd7",
+        "status": "PRIVATE_PHYSICAL_EVENT_ARCHIVE_PASS",
+        "active_production_changed": true,
+        "shared_client_ABI_changed": false,
+        "private_Runtime_layout_changed": false,
+        "private_archive_header_changed": false,
+        "candidate_Sessions": 44,
+        "inline_regression_Sessions": 46,
+        "archive_queue_active": false,
+        "physical_event_archive_implemented": true,
+        "actual_GAME_component_executed": false,
+        "actual_VM_Session_component_executed": true,
+        "actual_inline_GAME_adapter_executed": true,
+        "new_original_runs": 0,
+        "actual_game_runs": 0,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0273/README.md"
       }
     ],
     "last_research_result": {
-      "id": "E0274-physical-event-owner-diagnostic",
-      "iteration": 272,
-      "source_parent": "6d91ea68e07872222816579fb86843222c4dcaeb",
-      "production_src_tree": "1dd794e9c1c54e6418738c57d739707ec886090f",
-      "status": "PHYSICAL_EVENT_OWNER_DIAGNOSTIC_PASS",
-      "active_production_changed": false,
+      "id": "E0275-private-physical-event-archive",
+      "iteration": 273,
+      "source_parent": "485ae7cbe731075cebb88274d03f375ee5f186e9",
+      "production_src_tree": "8bdd323ce78c77431cd4a1ee55472979c642cfd7",
+      "status": "PRIVATE_PHYSICAL_EVENT_ARCHIVE_PASS",
+      "active_production_changed": true,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
       "private_archive_header_changed": false,
-      "candidate_Sessions": 32,
+      "candidate_Sessions": 44,
+      "inline_regression_Sessions": 46,
       "archive_queue_active": false,
-      "physical_event_archive_implemented": false,
-      "physical_event_transport_qualified": true,
+      "physical_event_archive_implemented": true,
       "actual_GAME_component_executed": false,
       "actual_VM_Session_component_executed": true,
+      "actual_inline_GAME_adapter_executed": true,
       "new_original_runs": 0,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0272/README.md"
+      "evidence": "evidence/iteration-0273/README.md"
     },
     "last_component_result": {
-      "id": "E0274-physical-event-owner-diagnostic",
-      "iteration": 272,
-      "source_parent": "6d91ea68e07872222816579fb86843222c4dcaeb",
-      "production_src_tree": "1dd794e9c1c54e6418738c57d739707ec886090f",
-      "status": "PHYSICAL_EVENT_OWNER_DIAGNOSTIC_PASS",
-      "active_production_changed": false,
+      "id": "E0275-private-physical-event-archive",
+      "iteration": 273,
+      "source_parent": "485ae7cbe731075cebb88274d03f375ee5f186e9",
+      "production_src_tree": "8bdd323ce78c77431cd4a1ee55472979c642cfd7",
+      "status": "PRIVATE_PHYSICAL_EVENT_ARCHIVE_PASS",
+      "active_production_changed": true,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
       "private_archive_header_changed": false,
-      "candidate_Sessions": 32,
+      "candidate_Sessions": 44,
+      "inline_regression_Sessions": 46,
       "archive_queue_active": false,
-      "physical_event_archive_implemented": false,
-      "physical_event_transport_qualified": true,
+      "physical_event_archive_implemented": true,
       "actual_GAME_component_executed": false,
       "actual_VM_Session_component_executed": true,
+      "actual_inline_GAME_adapter_executed": true,
       "new_original_runs": 0,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0272/README.md"
+      "evidence": "evidence/iteration-0273/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1250,25 +1274,26 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0274-physical-event-owner-diagnostic",
-      "iteration": 272,
-      "source_parent": "6d91ea68e07872222816579fb86843222c4dcaeb",
-      "production_src_tree": "1dd794e9c1c54e6418738c57d739707ec886090f",
-      "status": "PHYSICAL_EVENT_OWNER_DIAGNOSTIC_PASS",
-      "active_production_changed": false,
+      "id": "E0275-private-physical-event-archive",
+      "iteration": 273,
+      "source_parent": "485ae7cbe731075cebb88274d03f375ee5f186e9",
+      "production_src_tree": "8bdd323ce78c77431cd4a1ee55472979c642cfd7",
+      "status": "PRIVATE_PHYSICAL_EVENT_ARCHIVE_PASS",
+      "active_production_changed": true,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
       "private_archive_header_changed": false,
-      "candidate_Sessions": 32,
+      "candidate_Sessions": 44,
+      "inline_regression_Sessions": 46,
       "archive_queue_active": false,
-      "physical_event_archive_implemented": false,
-      "physical_event_transport_qualified": true,
+      "physical_event_archive_implemented": true,
       "actual_GAME_component_executed": false,
       "actual_VM_Session_component_executed": true,
+      "actual_inline_GAME_adapter_executed": true,
       "new_original_runs": 0,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0272/README.md"
+      "evidence": "evidence/iteration-0273/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1511,10 +1536,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NCR-100A5F_PHYSICAL_EVENT_ARCHIVE",
+      "id": "NCR-100A5G_PREPARED_EVENT_RELEASE",
       "status": "IN_PROGRESS",
       "priority": "P1/P4",
-      "next_concrete_step": "NCR-100A5F_PHYSICAL_EVENT_ARCHIVE / P1/P4: implement the E0274 physical event owner contract in private VM only after retaining the real configured-map controls. Pending event Task has row/root/insertion0 but actual ambient R243 root is nonzero/current; matched notify creates a fresh READY row in that same root. Seal capture ambient root independently of pending row0 and authenticate it before delivery/restore, never downgrade required physical root to inline. Separate prestart planned event-profile selection from actual post-bootstrap root authority; do not synthesize advancing/current/queue/Frame state. Prove a phase-valid meaning if reusing the existing archive time_root field, add no dense filter/local copy. Preserve actual released child/dispatcher borrow guards, Task/Frame/map identity and actual parent-slot reuse. Use E0274 Session fixture with real simple/matcher notify/parent return/death/cancel/map/reentry, add relevant capture/restore OOM and stale-root checks; compile changed GAME. Reuse unchanged E0273 inline/E0272 child/E0271 storage controls. Physical owned Actor/cadence/prepared/native heap remain separate; queue default off, E0260 e44369d/base80a891a/780f2cca NOT_APPLIED, frozen FS-server-owner-OFF/userE0185/raw SAVE unchanged; Pathfinder untouched."
+      "next_concrete_step": "NCR-100A5G_PREPARED_EVENT_RELEASE / P1/P4: qualify event suspension inside the accepted typed prepared-entry script scope. Current event child hook still skips entity_entry_depth/entity_sequence_busy; do not mechanically drop these guards. Reuse E0253/iteration0251 typed scope and public R203 facade findings. Establish real prepared-child waittill/waittillmatch controls that legally converge through authored cancellation before prepared parent returns, with actual parent C-result/Frame/Task/map/physical-root seals. Preserve the R203 no-surviving-child contract and rejected idle-Session direct-VM bypass; no fabricated busy/root/receipts. Admit only proven typed release, separate from general Actor/sequence/cohort; compile GAME if changed. Reuse E0275 physical/inline root/OOM/retirement and existing timed typed-scope controls. Owned delivery/cadence/full Actor/native heap/HUD/E6C remain separate. Default queue off, raw SAVE/frozen FS-server-owner-OFF/userE0185 unchanged; E0260 e44369d/base80a891a/780f2cca NOT_APPLIED, Pathfinder untouched."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -1562,19 +1587,19 @@
       "evidence": "evidence/iteration-0240/README.md"
     },
     "native_wait_archive_core": {
-      "status": "PRIVATE_INLINE_MATCH_EVENT_ARCHIVE_PASS",
-      "iteration": 271,
-      "source_src_tree": "1dd794e9c1c54e6418738c57d739707ec886090f",
+      "status": "PRIVATE_PHYSICAL_EVENT_ARCHIVE_PASS",
+      "iteration": 273,
+      "source_src_tree": "8bdd323ce78c77431cd4a1ee55472979c642cfd7",
       "checkpoint_same_Runtime_clock_queue": true,
       "automatic_wait_parking": true,
       "private_R237_queue_profile_only": true,
       "GAME_activation": false,
-      "physical_R243_time_root_acceptance": false,
+      "physical_R243_time_root_acceptance": true,
       "array_operand_roots_accepted": true,
       "opaque_operand_roots_accepted": false,
       "other_opaque_operand_kinds": "HUD still refused; other typed identities admitted only in recorded scopes. Private inline simple payload and finite matcher event waits admitted, physical/owned Actor/cadence unqualified.",
       "disk_SAVE_accepted": false,
-      "evidence": "evidence/iteration-0271/README.md",
+      "evidence": "evidence/iteration-0273/README.md",
       "function_and_level_operand_owners_accepted": true,
       "physical_R243_VM_bootstrap_accepted": true,
       "full_controller_Session_acceptance": false,
@@ -1616,20 +1641,22 @@
       "event_archive_enabled": true,
       "event_transport_contract_iteration": 268,
       "event_transport_evidence": "evidence/iteration-0268/README.md",
-      "event_archive_scope": "Private inline released R237 dispatcher and genuine immediate child/simple payload or finite waittillmatch",
+      "event_archive_scope": "Private released configured-map physical R243 or inline dispatcher/child, simple payload and finite matcher; owned Actor/cadence/prepared excluded",
       "event_default_activation": false,
       "initial_child_event_archive": true,
       "waittillmatch_archive": true,
       "event_physical_transport_qualified": true,
       "event_physical_transport_iteration": 272,
-      "event_physical_transport_evidence": "evidence/iteration-0272/README.md"
+      "event_physical_transport_evidence": "evidence/iteration-0272/README.md",
+      "event_physical_archive_implemented": true,
+      "physical_R243_time_root_acceptance_scope": "Configured-map VM event storage only; not full Actor/ENGINE/native heap"
     },
     "last_compiled_GAME": {
-      "iteration": 271,
-      "source_src_tree": "1dd794e9c1c54e6418738c57d739707ec886090f",
-      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0271\\game-v1-windows-x86\\bin\\qagamex86.dll",
+      "iteration": 273,
+      "source_src_tree": "8bdd323ce78c77431cd4a1ee55472979c642cfd7",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0273\\game-v1-windows-x86\\bin\\qagamex86.dll",
       "bytes": 4074496,
-      "sha256": "28c8310b58dad03cf1719f27a07bc0019d9a77ee8d9215a7daf81fe29376e692",
+      "sha256": "6d684871a5c2806a8f795ad9359638bab23e707863be47a877dcda10ebf4fda8",
       "distributed": false,
       "game_acceptance": false
     },
@@ -1936,6 +1963,17 @@
       "physical_event_archive_implemented": false,
       "GAME_Actor_owner_qualified": false,
       "evidence": "evidence/iteration-0272/README.md"
+    },
+    "task_event_physical_archive": {
+      "status": "PRIVATE_PHYSICAL_EVENT_ARCHIVE_PASS",
+      "iteration": 273,
+      "private_selector_only": true,
+      "actual_VM_root": true,
+      "authored_map_actor_certificates": true,
+      "immutable_capture_root": true,
+      "archive_layout_changed": false,
+      "owned_Actor_cadence_prepared_qualified": false,
+      "evidence": "evidence/iteration-0273/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -2503,6 +2541,14 @@
       "blocks_independent_P1_to_P9": false,
       "automatic_next_iteration_requirement": false,
       "evidence": "evidence/iteration-0271/README.md"
+    },
+    {
+      "id": "E0275-private-physical-event-archive",
+      "status": "TESTING_PRIVATE_QUEUE_OFF",
+      "scope": "Configured-map physical VM event storage; owned Actor/cadence/prepared/game/SAVE excluded",
+      "blocks_independent_P1_to_P9": false,
+      "automatic_next_iteration_requirement": false,
+      "evidence": "evidence/iteration-0273/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
