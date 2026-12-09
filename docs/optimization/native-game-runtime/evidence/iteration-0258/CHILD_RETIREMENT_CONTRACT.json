@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "status": "COMPONENT_ACCEPTED_REVIEW_PATCH_NOT_APPLIED",
+  "active_production_changed": false,
+  "candidate_src_tree": "e44369d37d788fd10ea8e68e998f61373a0bb0e1",
+  "facade_x86_bytes_before": 12,
+  "facade_x86_bytes_after": 20,
+  "implementation": [
+    "Appended begin_entity_retirement/commit_entity_retirement to internal GAME/VM C facade; all producers populate both callbacks",
+    "VM lexical full child identity and phase0/1/2; primary one-shot death remains independent; one subordinate at a time",
+    "Common actual death/waiter consumption, current Task serial/map/clock and actual entity absence; no scheduler/public Session reentry",
+    "Child commit reuses existing owned MAIN release and exact StateField helper; no provider/allocation/fallible validation in field commit",
+    "Session copies and seals child identities across backend/provider calls and protects borrowed storage ranges",
+    "Actual vehicle helper loop explicitly calls begin before G_FreeEntity and commit after phase4/current proofs; no global free hook"
+  ],
+  "observed_child": {
+    "rows_before": 3,
+    "rows_after": 0,
+    "orphan_root_before": 1,
+    "orphan_root_after": 0,
+    "shared_refs_before": 2,
+    "shared_refs_after": 1,
+    "primary_rows_during_child_commit": 3,
+    "unrelated_and_same_slot_other_generation_preserved": true,
+    "natural_field_hole_reuse": true
+  },
+  "tests": {
+    "primary_cases_per_config": 6,
+    "child_cases_per_config": 16,
+    "configurations": [
+      "plain",
+      "ASan VM/Session/fixture"
+    ],
+    "child_faults": [
+      "Precommit refusal",
+      "Primary left alive",
+      "Public Session reentry",
+      "Later allocation OOM",
+      "Begin without commit",
+      "Commit while alive",
+      "Wrong full identity commit",
+      "Child committed then primary refusal",
+      "Child-scope public reentry",
+      "Duplicate commit",
+      "Child begin before primary death",
+      "Primary offered as child",
+      "Commit without begin",
+      "Actual GAME MapEnd during child scope"
+    ]
+  },
+  "limits": [
+    "Active src/tools and active GAME DLL unchanged; no distribution or queue activation",
+    "Actual primitive GAME allocation/classname collection/free and real selected Session/time-root execute; fixture owns Session, not global mode43",
+    "Actual vehicle helper consumer is compiled, not executed with vehicle factory/DObj/two helpers",
+    "Game IR/adapter is not ASan instrumented; VM/Session/fixture are instrumented in ASan cases",
+    "Child MAIN release and nested allocator phase guard are source/build qualified; no fabricated live MAIN receipt witness",
+    "No recursive object GC, original armed native graph, R203 surviving Actor child, full campaign, timing or SAVE acceptance"
+  ]
+}

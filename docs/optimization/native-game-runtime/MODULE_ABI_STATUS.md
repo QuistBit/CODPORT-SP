@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0260/0258 — proposed internal GAME C facade ABI12→20 on x86; active ABI unchanged.** GscDeleteTransactionServices appends begin/commit callbacks, both VM and Session producers initialize them; actual vehicle consumer rebuilds/copies full new facade. Runtime persistent and Value32/classic280 layouts unchanged; all60GAME TUs and dllEntry/vmMain link PASS. Keep paired source patch isolated until actual caller qualification. [E0260 / isolated child-retirement facade patch](evidence/iteration-0258/README.md)
+
 **E0259/0257 — active interfaces unchanged.** New diagnostic links60actual GAME objects plus authored main;3bridges only expose real map-prefix and read-only inspection. Existing GscDeleteTransactionServices unchanged. Per-entity child capability still requires the separate E6B patch and compilation of all actual VM/Session/GAME consumers. [E0259 / actual GAME free and Session field roots](evidence/iteration-0257/README.md)
 
 **E0258/0256 — interfaces unchanged; required facade boundary identified.** Existing GscDeleteTransactionServices.notify_death has no entity argument and is borrowed only for invoke; it cannot represent nested vehicle helper retirement or persist into a later Frame. Prepare the separate E6 patch against actual VM/Session/GAME consumers; no placeholder fields or active ABI changes added here. [E0258 / GAME free owners and missing invalidation boundary](evidence/iteration-0256/README.md)

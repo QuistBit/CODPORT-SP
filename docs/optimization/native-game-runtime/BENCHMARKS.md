@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0260/0258 — architectural owner restoration, no CPU/wall A/B.** In isolated candidate actual child fields3→0, orphan root1→0, sharedrefs2→1;44Session checks across plain/ASan VM/Session. Candidate GAME60TUs/link SHA780f2cca9f31e34f68ee9ce3315e5951fbc61a880018019604b5d7dac98344cc, inactive. Resource receipts describe components/builds, not full server tick cost; no performance gain claimed. [E0260 / isolated child-retirement facade patch](evidence/iteration-0258/README.md)
+
 **E0259/0257 — functional owner baseline, no timing comparison.** Actual external GAME free leaves3old fields, orphan mark/root1 and sharedrefs2;3plain processes PASS. Component executable SHA6a90645647e2e6949d2076de5cc60699ea7938d85aa74e9dd4bf1ce5f757a720, src3ea2cbe8305ece13f1f2662cb49d0b81723f1c43. Compiler/process CPU/wall/memory receipts describe this diagnostic, not full GAME tick cost; no performance A/B or speed claim. [E0259 / actual GAME free and Session field roots](evidence/iteration-0257/README.md)
 
 **E0258/0256 — no timing experiment.** Consumer mapping/source audit only; source unchanged `3ea2cbe8305ece13f1f2662cb49d0b81723f1c43`. Reused GAME SHAab33333237807f245c546bdb53d1735f8cb8836dd226d5bd28771d51072de37a and E0257 component evidence.112direct/36indirect references are static inventory counts, not dynamic call frequency, CPU cost or whole-server performance. No A/B or FPS claim. [E0258 / GAME free owners and missing invalidation boundary](evidence/iteration-0256/README.md)

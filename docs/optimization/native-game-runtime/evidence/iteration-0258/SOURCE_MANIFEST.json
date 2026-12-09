@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "parent": "80a891a3825d7c4850c3bf36bfc7e7cdf7a5a25f",
+  "active_src_tree": "3ea2cbe8305ece13f1f2662cb49d0b81723f1c43",
+  "active_game_tree": "b151204aefe27263a07d5ba5d986d23d3b0f524a",
+  "tools_unchanged": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "candidate_tree": "a552badfe26b361b07860e85e2a9a28f6f5935e0",
+  "candidate_src_tree": "e44369d37d788fd10ea8e68e998f61373a0bb0e1",
+  "candidate_game_tree": "d46bf766ac21935d8aeef81af5d268fee991e405",
+  "proposal_files": [
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.h",
+      "sha256": "df395f1202f992d5f24645804d7d4e030b6e8217d0672b4f33213cdf2e7aee1b",
+      "git_blob": "6900e7c904aeb267790f8bcb8d02e723e1a83647"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_delete_transactions.inc",
+      "sha256": "c90170971fa32091e0320e8dba842c5c87e90ee383507737053629dc1b6aba81",
+      "git_blob": "20797caf5acc4342731a87138b160cb67132fb4e"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_delete_transactions.inc",
+      "sha256": "eefd8caa8873fd781fe4e9551d40875e683326c0c4d8729c9b855689dce9879f",
+      "git_blob": "de118c9c37b91469accebb08e1472e0c9c4e7fb4"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_vehicle_delete.inc",
+      "sha256": "82fae86627676ec65952a8597d246a31b3956862fd6cda85d33323deece8c67b",
+      "git_blob": "ac22684f0802a5e7f59828dc61af8abd336ea7cc"
+    }
+  ],
+  "production_files": [],
+  "patch": {
+    "path": "child-retirement-facade.patch",
+    "sha256": "c5046c5c000a05976089a7fa51206ed771931248c37e0eb1b35dda93b42c88c5",
+    "replay": "PASS exact candidate tree from base"
+  },
+  "GAME_build": {
+    "path": "GAME-build-receipt.json",
+    "sha256": "f3c134951279301f3cfef1c2bd916b2aa1b6df57fc94b4e2987489a648a23374"
+  },
+  "evidence_sources": [
+    {
+      "path": "build_review_game.py",
+      "sha256": "5428df82bf7cce66c42c2f98910549262583aa937adeb55a0fdfb9cf1e167bcb"
+    },
+    {
+      "path": "child_retire_test.c",
+      "sha256": "8b38fe7f84e8a2baf0d47b2e7f7f2fb883bb8b0086433d522e592db85ea90dd0"
+    },
+    {
+      "path": "field_retire_test.c",
+      "sha256": "f0e298e3aa6b81a2f2428ee9e451775dc22038faa236c936ec45cbb64111bdcc"
+    },
+    {
+      "path": "game_child_adapter.c",
+      "sha256": "d69c9543e818dc77ef09def5b34c207eae52f6b735739e059d6d1877319630b3"
+    },
+    {
+      "path": "run_child_retire.py",
+      "sha256": "c787ffbfcb92c92a9e15b4af7df3e44d90adacdcadcb696626505d1367be86da"
+    },
+    {
+      "path": "run_field_retire.py",
+      "sha256": "e8b0be782932b6faf21cee07f6217846583325747933e93d47b65ada4c46b588"
+    }
+  ],
+  "shared_interface_changed_only_in_proposal": true,
+  "private_Runtime_layout_changed": false
+}
