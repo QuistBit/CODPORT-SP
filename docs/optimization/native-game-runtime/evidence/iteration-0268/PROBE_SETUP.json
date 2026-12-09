@@ -1,0 +1,19 @@
+{
+  "status": "LEGACY_ARRAY_COMPARISON_PROBE_CORRECTED",
+  "production_changed": false,
+  "failed_attempts": [
+    {
+      "name": "event-plain",
+      "receipt_sha256": "c8f9a9fbf5853c5dea72816c015982cea7376b218ca92a36db82b5645e6021e3",
+      "error": "clip line87: frame(&t,1150)"
+    },
+    {
+      "name": "event-v2-plain",
+      "receipt_sha256": "c4bb5d16ad892f62be6bf61fafa4bd81db0676d4e1f1ab873e3303aa948b099c",
+      "error": "clip Session frame(&t,1150): line 6: unsupported object comparison type [maps/clip_probe::consume/24] [maps/clip_probe::main/8]"
+    }
+  ],
+  "cause": "The new R209 inline component is tokenless and its Array EQ guard intentionally remains refused (E0263 bounded owned-cookie acceptance). Initial probe assumed that Array comparison was selected.",
+  "correction": "Consume both held arrays through their real indexed values/COW witness instead. Preserve strict Array EQ policy; no guard or original GSC changed. Frame error was exposed explicitly in v2, then the fixture dependency was corrected in v3.",
+  "result": "10real Sessions/config plain+ASan VM/Session PASS; original indexed array results41/41 while shared level field mutates402"
+}

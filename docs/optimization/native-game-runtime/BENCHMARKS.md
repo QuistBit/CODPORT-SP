@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0270/0268 — event transport diagnostic, no A/B.**20baseline Sessions; production unchanged, GAME `47f4e2ef14553735f8c22ac7fb167dcbaa3cc62860e9e155e41e07c5bcd9371d` reused. CPU/wall/memory process receipts support reproducibility only, no server-tick/renderer speed claim. [E0270 / actual waittill transport and owner contract](evidence/iteration-0268/README.md)
+
 **E0269/0267 — semantic copied animation identity, no A/B.**2baseline/18candidate Sessions; GAME `47f4e2ef14553735f8c22ac7fb167dcbaa3cc62860e9e155e41e07c5bcd9371d`. CPU/wall/memory process receipts support reproducibility only, no server-tick/renderer speed claim. [E0269 / copied animation binding identity archive](evidence/iteration-0267/README.md)
 
 **E0268/0266 — semantic class3 identity, no A/B.**2baseline/14candidate GAME-component Sessions. GAME `017437d18efce5fe601c4269ca99008e43782df48b0b353824f8bfa5597e1877`. CPU/wall/memory process receipts support reproducibility only, no server-tick/renderer speed claim. [E0268 / actual GAME class3 VehicleNode identity archive](evidence/iteration-0266/README.md)

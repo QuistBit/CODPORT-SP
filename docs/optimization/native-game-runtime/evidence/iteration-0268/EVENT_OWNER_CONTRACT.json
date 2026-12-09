@@ -1,0 +1,105 @@
+{
+  "status": "EVENT_TRANSPORT_BASELINE_INLINE_ONLY",
+  "original": {
+    "reused_contract": "../iteration-0241/NATIVE_ARCHIVE_CONTRACT.json",
+    "sha256": "468af6e39879d2273d1b682fe0987902f77a60adbbe019f7c942df5a7ea52e70",
+    "archive": "Complete467A20..467AD8 capture stores continuation PC/local owner/cells; local objects remain separate owners.",
+    "event_call": "0x4665cd",
+    "event_key": 0,
+    "timed_call": "0x4646bd",
+    "claim": "Existing pinned capture/queue proof reused; no new native heap/notify graph execution or parity claim."
+  },
+  "actual_owner": {
+    "producer": "Real public Session R198/R209, authored nested waittill, actual GAME map/header/collection certificate. Level/actual GAME allocated Entity/Runtime spawnstruct receivers.",
+    "waiting": "Actual TASK_EVENT, live compact operands or classic Results, no event archive; event_frame/event_slots target pre-reserved locals in the same Frame allocation.",
+    "payload": "Actual notify validates callback currentness, every matched frame/output slot and queue capacity; retains compact payload cells before endon and commit.",
+    "commit": "r237_queue_offer issues new insertion; actual Frame locals become67/ok/undefined; Task becomes READY without executing. Original operand PCs, Frame allocation and compact local storage remain unchanged.",
+    "scope": "Measured R209/R237 inline namespace: actual r237_owner_stamp=0 and Task.map_certificate.receipt=0, despite independent actual GAME certificate. No fabricated allocated R243 root or Actor/native owner claim.",
+    "owned_lane": "gsc_session_select_owned_wait_delivery requires real actor_program_enabled/full execution. Existing owned delivery clears event registration after local/queue commit. It is not selected/qualified by this inline witness.",
+    "legacy": "Current inline lane retains event_name/event_count on READY; future receipts must not require that legacy retention in the separately owned delivery lane."
+  },
+  "witnesses": [
+    "2held Array operands + copied Animation + Function, real Frame output locals, COW shared level402 versus held indexed41/41",
+    "Public external notify and real GSC Struct notify: outputs67/ok/undefined, queued deferred execution then41/41/67/68/88/3",
+    "Actual GAME child entity free/respawn reuses slot with new generation; new-owner notify does not retarget old waiter, stale-owner notify refuses",
+    "Actual MapEnd, level endon, rejected certificate reentry and destroy parked"
+  ],
+  "rejected_design": "Mechanically broadening timed TASK_SLEEP/wake/enqueue predicates: event starts unqueued TASK_EVENT, becomes newly queued READY, locals change, owned lane clears event metadata. Timed receipt is not the event owner.",
+  "required_next": "Separate internal event-archive registration/delivery receipt tied to Task birth/Frame allocation/PC and actual committed queue insertion/root. Preserve mutable payload locals; keep timed checkpoint API strict. Start only in qualified private inline R237 scope, no fabricated map/root or default activation.",
+  "production_changed": false,
+  "GAME_IR": {
+    "input_receipt": "../iteration-0267/GAME-build.json",
+    "sha256": "4c02567a37935bbe161258cfc153263af67a316fb89548c504807a74da74688b",
+    "source_src_tree": "3c64333b974d96197b5c55e5ce42a4347d92c217",
+    "VM_objects_excluded": true,
+    "instrumented": false
+  },
+  "source_inputs": [
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_event_payloads.inc",
+      "sha256": "0ecbe8861210a16aa09c86461db4761016af75b857b709f676581f17d59bb77a"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_exec.inc",
+      "sha256": "98b6e0d38b20fb3ad5b455a61000e228342f4343ef21263c4823b85c40ac79fb"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+      "sha256": "3da5ba98f8dc6e640b73c05caf34b4efd7f9a008ac656fefad23ace979781166"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "sha256": "b0e660e1c48f1b4dde1bd22806e51b3d267b32d6f5149511e85bc2cee3499558"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_frame_storage.inc",
+      "sha256": "2aa8118687a48eca4a33b4103c124ab1f0408e99fb9ebd4132d985ab78ecb175"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_owned_wait_delivery.inc",
+      "sha256": "9f5cd40acfd462422cd7d4e5cec15de61622c91a462ae2c908977f38ec573dc6"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_owned_wait_delivery.inc",
+      "sha256": "a96579977cad4fdb0612eee8c6bf0590980c6f8d0b62b3c3dc530953152abb99"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_endon.inc",
+      "sha256": "c3bc4c6d616af9f729da2ae7893ef463e71f4e31cd08abc0682a58459d9bc16f"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_lifetime.inc",
+      "sha256": "2dd770b8606a81339987be5a445453a86bd410b5f2b0a380c3cdb331066994a0"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session.c",
+      "sha256": "6c1dc00a3d56d7e29e490c9080d67f69d09dcd9ad31ce95ea5b405584c48fd16"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.c",
+      "sha256": "f8a8f294107c691af3f52ca671a9c69a5cefddb93a7b09ec13cca4fde10654c1"
+    },
+    {
+      "path": "src/game/g_spawn.c",
+      "sha256": "2c8bed02013c7b28143af98c03c45a4b92dd6d3b8c9ba641af081fb0f5249046"
+    }
+  ],
+  "fixture_sources": [
+    {
+      "path": "game_event_adapter.c",
+      "sha256": "13a792b9f53f36fabc1ea8d05949b98d5edc7aab839cb98e6287b07c27295ca7"
+    },
+    {
+      "path": "game_event_bridge.in.c",
+      "sha256": "33f5f98a346aed1cc0cf8e310847ed2b4803ac92b4f78295b970c07ecb591754"
+    },
+    {
+      "path": "event_owner_test.c",
+      "sha256": "3907e390e17184d0a264669edc2b62ac2a5830737faf60ac0ab4cd1917544eaf"
+    },
+    {
+      "path": "run_event_owner.py",
+      "sha256": "2217dcb6c0ea67553cd294fc260bdc5822c4d977995456ec056e9cc5b1c5e46b"
+    }
+  ]
+}

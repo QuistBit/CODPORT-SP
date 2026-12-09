@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0270/0268 — production/ABI/layout unchanged.** Completed event transport diagnostic identifies a future private registration/delivery owner boundary. No new selector, shared interface or archive layout is introduced; existing GAME reused for identical src. [E0270 / actual waittill transport and owner contract](evidence/iteration-0268/README.md)
+
 **E0269/0267 — ABI/layout unchanged.** Static canonical copied-animation entry/token predicate plus private archive case. No provider/schema/layout/selector changes; real Session producer/current VM/accepted GAME owner components and fresh GAME60TUs/link PASS. [E0269 / copied animation binding identity archive](evidence/iteration-0267/README.md)
 
 **E0268/0266 — ABI/layout unchanged.** Static canonical VehicleNode tuple predicate plus private archive case. No provider/schema/layout/selector changes; accepted GAME owner IR/current VM components and fresh GAME60TUs/link PASS. [E0268 / actual GAME class3 VehicleNode identity archive](evidence/iteration-0266/README.md)
