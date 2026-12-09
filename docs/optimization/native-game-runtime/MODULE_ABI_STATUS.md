@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0266/0264 — ABI/layout unchanged.** Static canonical anim identity predicate plus one private archive case. No new providers, Value layout, source selectors or exports; changed GAME60TUs/link PASS. [E0266 / mutable anim singleton archive](evidence/iteration-0264/README.md)
+
 **E0265/0263 — ABI/layout unchanged.** Shared static namespace identity predicate plus two explicit private archive cases. Value32/classic280/provider signatures unchanged; changed GAME60TUs/link PASS. [E0265 / Runtime-copied animation namespace archive](evidence/iteration-0263/README.md)
 
 **E0264/0262 — no production/ABI/layout change.** Original Function9 versus animation11 resolved; no comparison helper added. New component executables compile real VM/Session; accepted identical-source E0263 GAME reused without rebuild. [E0264 / original Function comparison refusal](evidence/iteration-0262/README.md)

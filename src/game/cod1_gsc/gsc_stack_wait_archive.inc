@@ -52,6 +52,12 @@ static int stack_wait_archive_value_valid(const GscRuntime *r,const StackValue *
        * Preserve the complete issued identity without provider/refcount work. */
       case V_STRUCT:
         return struct_identity_valid(r,v->u.reference.id,v->u.reference.token);
+      /* A supported field mutation can hold the Runtime-owned anim singleton
+       * as its destination across a script wait. Preserve its ID/token, not a
+       * snapshot of its mutable fields. Those fields already own their array
+       * roots; whole-anim binding/export restrictions remain independent. */
+      case V_ANIM:
+        return anim_data_identity_valid(r,v->u.reference.id,v->u.reference.token);
       /* These are immutable declarations copied into this Runtime, not a
        * borrowed loaded clip or actor state. Keep the same namespace token,
        * Program/Runtime scope and typed bounds as ordinary Value validation;

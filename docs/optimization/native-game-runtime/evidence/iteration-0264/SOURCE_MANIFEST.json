@@ -1,0 +1,26 @@
+{
+  "parent": "06f78cd3b61e780799bb958469f93cf20de36c15",
+  "source_before": "aee41edd9ce21fa1d648b1b354b3626220a06d17",
+  "source_after": "f58a5a803a268f7062d0ef66a5c84175ee60fec9",
+  "source_tree": "3ce4aaa83603ba303af7e6de1b26ee9aec0db222",
+  "game_after": "abbc856a93ff7183bda6e2073f844bcd2bd12f5a",
+  "tools_unchanged": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "production_files": [
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_anim_owner.inc",
+      "sha256": "9d02d21736851c47d61094f9bbf891f5a3d635d45a1164e23fbc57424b9a99d2",
+      "before_sha256": "0038473c5d0e7e0f9964aeeae30259898bd8b477aa206b12b25a7455f69cc505"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "sha256": "a116c2d48c734a5d4cbbb9a3dab16dd470acc1bc3d487391542a88514f9a0fa1",
+      "before_sha256": "c5cf2fe839471130bd0345194832af019016aa4f063b0bda57dea42884c01c91"
+    }
+  ],
+  "patch": {
+    "path": "anim-singleton-archive.patch",
+    "sha256": "b7a7a23e6e225ec9f0059ec134ebc48b7d4acf2d654648ad2af0a800d460762a"
+  },
+  "shared_interface_changed": false,
+  "layout_changed": false
+}

@@ -67,8 +67,11 @@ int gsc_runtime_select_anim_data(GscRuntime *r,const GscMapExecutionCertificate 
     if(current!=1||r->error[0]||r->started||r->anim_data_enabled)return 0;
     r->anim_data=copy;r->anim_data_enabled=1;return 1;
 }
+static int anim_data_identity_valid(const GscRuntime *r,uint32_t object,uint64_t token){
+    return r&&r->anim_data_enabled&&object==1&&token==r->array_token;
+}
 static int anim_data_value_valid(const GscRuntime *r,const Value *value){
-    return r&&r->anim_data_enabled&&value&&value->kind==V_ANIM&&value->object==1&&value->object_token==r->array_token;
+    return value&&value->kind==V_ANIM&&anim_data_identity_valid(r,value->object,value->object_token);
 }
 static int anim_data_current(GscRuntime *r,Task *task){
     GscMapExecutionCertificate copy;int current;uint64_t namespace_identity=0,runtime_identity=0,time_root=0;

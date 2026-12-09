@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0266/0264 — semantic owner admission, no timing claim.**2baseline/12candidate Sessions total; real mutable field/COW outcomes408/402/10/91 and0archive array-root visits. GAME `f1eb365b929e7f328279104bceac89a230d39d8024c56597e411568bc1b17fb2`. CPU/wall/memory process receipts are reproducibility data, no A/B or inferred server tick gain. [E0266 / mutable anim singleton archive](evidence/iteration-0264/README.md)
+
 **E0265/0263 — semantic owner admission, no timing claim.**2baseline/12candidate Sessions total; four copied metadata operands,0archive array-root visits. GAME `fe5318e16c65e24ab7df76f8958bfa5daa1e5e5c8498b62fe235b1a24c9e1943`. CPU/wall/memory process receipts retained only for reproducibility; no A/B or inferred full tick gain. [E0265 / Runtime-copied animation namespace archive](evidence/iteration-0263/README.md)
 
 **E0264/0262 — conformance research, no timing change.**12new public Sessions total, original literal/type/dispatch source qualification, no new native/game run or A/B. Unchanged GAME `3e5cde760ccd2e9e6b9573b77c246d8fd5a6ec9bb45011c3b54ecaa286a056e0` reused; component CPU/wall/memory receipts do not imply speed or server tick cost. [E0264 / original Function comparison refusal](evidence/iteration-0262/README.md)

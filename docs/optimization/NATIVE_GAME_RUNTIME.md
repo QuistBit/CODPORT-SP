@@ -1,5 +1,7 @@
 # Нативный серверный runtime GAME
 
+**Итерация0264/E0266 — изменяемый anim owner в частном архиве VM.** Реальное anim.counter += waiter() удерживает получателя через wait без новых whole-object привязок. ID1/Runtime token сохраняют общие поля; COW оставляет saved10 при data402, counter408/note91.2baseline/12candidate Session plain+ASan и GAME60TUs/link PASS. [Доказательства](native-game-runtime/evidence/iteration-0264/README.md). Native heap/playback/полная игра/SAVE не приняты, queue off.
+
 **Итерация0263/E0265 — архивирование анимационных метаданных Runtime.** Реальные R232 Session namespace/tree Values ссылаются на скопированные декларации, не на загруженные клипы. Общая чистая проверка ID/token/Program/Runtime позволяет удержать их в частном архиве; проверки внешней карты остаются на границе исполнения.2baseline/12candidate Session plain+ASan и GAME60TUs/link PASS. [Доказательства](native-game-runtime/evidence/iteration-0263/README.md). Playback/V_ANIMATION/V_ANIM/полная игра/SAVE не приняты, queue off.
 
 **Итерация0262/E0264 — Function EQ/NE в оригинале запрещены.** Функциональный литерал создаёт tag9, обе ветви сравнения завершаются ошибкой; tag11 и32-битное сравнение принадлежат animation. Поддержку сравнения функций добавлять не следует.12новых Session plain+ASan, реальные aliases/distinct/cross-module/mixed и classic/results/provenance PASS. Production без изменений, E0263 GAME переиспользован. [Доказательства](native-game-runtime/evidence/iteration-0262/README.md).
