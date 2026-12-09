@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 256,
+  "last_completed_development_iteration": 257,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 192,
+    "completed_iterations_since_anchor": 193,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 256
+      "last_checked_iteration": 257
     }
   },
   "last_full_training_attempt": {
@@ -977,59 +977,42 @@
       }
     ],
     "last_research_result": {
-      "id": "E0258-GAME-free-owner-map",
-      "iteration": 256,
-      "source_parent": "21116654f647e70cb5453f1635a4c7d3cdccf799",
+      "id": "E0259-actual-GAME-Session-field-owner-baseline",
+      "iteration": 257,
+      "source_parent": "b6531c7d194dee479f7eb09eb876e003c492a34b",
       "production_src_tree": "3ea2cbe8305ece13f1f2662cb49d0b81723f1c43",
-      "status": "GAME_FREE_OWNER_MAP_PASS_FACADE_REQUIRED",
+      "status": "ACTUAL_GAME_PRIMITIVE_SESSION_OWNER_BASELINE_PASS",
       "active_production_changed": false,
       "shared_client_ABI_changed": false,
+      "new_component_executions": 3,
+      "configuration": "plain; uninstrumented",
       "actual_game_runs": 0,
-      "new_component_executions": 0,
       "performance_claim": false,
-      "source_inventory": {
-        "direct_call": 112,
-        "indirect_reference": 36,
-        "declaration": 2,
-        "definition": 1
-      },
-      "source_order_proofs": 20,
-      "evidence": "evidence/iteration-0256/README.md"
+      "old_fields_retained": 3,
+      "orphan_root": 1,
+      "shared_references": 2,
+      "fixture_owned_Session": true,
+      "actual_vehicle_constructor_or_delete": false,
+      "evidence": "evidence/iteration-0257/README.md"
     },
     "last_component_result": {
-      "id": "E0257-committed-R204-exact-field-retirement",
-      "iteration": 255,
-      "source_parent": "11f4b7b8e91d082aa25188a3ac396be8314890d7",
+      "id": "E0259-actual-GAME-Session-field-owner-baseline",
+      "iteration": 257,
+      "source_parent": "b6531c7d194dee479f7eb09eb876e003c492a34b",
       "production_src_tree": "3ea2cbe8305ece13f1f2662cb49d0b81723f1c43",
-      "previous_src_tree": "117e1f66d347aa55789853df34b2bbad9226d87e",
-      "status": "COMMITTED_R204_EXACT_ENTITY_FIELD_RETIREMENT_PASS",
-      "active_production_changed": true,
-      "private_Runtime_layout_changed": false,
-      "entity_archive_admitted": true,
-      "entity_field_retirement_scope": "Committed R204 exact full identity only",
-      "existing_R204_behavior_changed": true,
-      "new_selector_activation": false,
-      "orphan_root_before": 1,
-      "orphan_root_after": 0,
-      "shared_refs_before": 2,
-      "shared_refs_after": 1,
-      "full_controller_Session_acceptance": false,
-      "full_native_entity_notify_graph_accepted": false,
-      "GAME_activation": false,
-      "archive_queue_active": false,
-      "disk_save_integration": false,
-      "public_Sessions_per_configuration": 6,
-      "configurations": [
-        "plain",
-        "ASan"
-      ],
-      "GAME_build": "fresh 60TUs/link PASS",
-      "GAME_sha256": "ab33333237807f245c546bdb53d1735f8cb8836dd226d5bd28771d51072de37a",
-      "GAME_warning_count": 2090,
+      "status": "ACTUAL_GAME_PRIMITIVE_SESSION_OWNER_BASELINE_PASS",
+      "active_production_changed": false,
       "shared_client_ABI_changed": false,
+      "new_component_executions": 3,
+      "configuration": "plain; uninstrumented",
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0255/README.md"
+      "old_fields_retained": 3,
+      "orphan_root": 1,
+      "shared_references": 2,
+      "fixture_owned_Session": true,
+      "actual_vehicle_constructor_or_delete": false,
+      "evidence": "evidence/iteration-0257/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1075,24 +1058,23 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0258-GAME-free-owner-map",
-      "iteration": 256,
-      "source_parent": "21116654f647e70cb5453f1635a4c7d3cdccf799",
+      "id": "E0259-actual-GAME-Session-field-owner-baseline",
+      "iteration": 257,
+      "source_parent": "b6531c7d194dee479f7eb09eb876e003c492a34b",
       "production_src_tree": "3ea2cbe8305ece13f1f2662cb49d0b81723f1c43",
-      "status": "GAME_FREE_OWNER_MAP_PASS_FACADE_REQUIRED",
+      "status": "ACTUAL_GAME_PRIMITIVE_SESSION_OWNER_BASELINE_PASS",
       "active_production_changed": false,
       "shared_client_ABI_changed": false,
+      "new_component_executions": 3,
+      "configuration": "plain; uninstrumented",
       "actual_game_runs": 0,
-      "new_component_executions": 0,
       "performance_claim": false,
-      "source_inventory": {
-        "direct_call": 112,
-        "indirect_reference": 36,
-        "declaration": 2,
-        "definition": 1
-      },
-      "source_order_proofs": 20,
-      "evidence": "evidence/iteration-0256/README.md"
+      "old_fields_retained": 3,
+      "orphan_root": 1,
+      "shared_references": 2,
+      "fixture_owned_Session": true,
+      "actual_vehicle_constructor_or_delete": false,
+      "evidence": "evidence/iteration-0257/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1335,10 +1317,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NCR-100A4E6",
+      "id": "NCR-100A4E6B",
       "status": "IN_PROGRESS",
       "priority": "P1/P4",
-      "next_concrete_step": "NCR-100A4E6 / P1/P4: prepare a separate reviewable per-entity invalidation facade patch for the demonstrated R204 vehicle helper free gap. Use E0258 owner map: real sound_blend children are visible through current classname collection, but current R204 request/services bind only the primary owner. First qualify a real GAME collection/free consumer with Session/root/array-field owners, then add a borrowed capability for exact child death and committed field/MAIN retirement under the current transaction. Preserve primary one-shot death, notify before free, full epoch/slot/generation, child/primary partial-failure rules, current map/clock/Task serial and callback-free/no-allocation field commit after proved free. Compile actual VM/Session/GAME consumers and check helper/primary/unrelated/same-slot replacement roots, observer/endon, reentry/refusal and OOM. Keep the interface change in its own patch until qualified; no public busy Session reentry, fabricated readiness/flags, global stale scan, automatic generic-hook activation or fixture-only implementation. Legacy R198, external world frees and teardown remain mapped distinct follow-ups; component Actor release is not entity deletion. Queue off/raw SAVE/frozen FS-server-owner-OFF unchanged; other opaque/recursive owners, R203 surviving children and full native armed graph pending."
+      "next_concrete_step": "NCR-100A4E6B / P1/P4: implement the separate reviewable per-entity invalidation facade patch. E0259 now qualifies actual GAME classname collection/G_FreeEntity with public Session and real array-field roots; reuse that addressed bootstrap and E0257 current R204/time-root cases, not another harness or GUI preflight. Add a lexical child-retirement capability under the existing R204 VM/Session transaction, using a complete copied child identity and real current map/clock/Task serial. Preserve primary one-shot death; child death must precede its actual free, then prove exact absence and retire child MAIN/fields with no callback/allocation across the commit. Wire the actual vehicle helper loop explicitly; no generic hook or public busy Session reentry. Test primary/child/unrelated/replacement roots, observer/endon, incomplete/partial free, refusal/reentry/OOM and real consumers; compile all affected VM/Session/GAME ABI users. Keep the interface in an isolated patch until qualified. E0259 bare fixture Session is not the global mode43 Session or vehicle/DObj/controller owner: do not infer those contracts from it. Legacy/world/teardown stay separate; queue off/raw SAVE/frozen FS-server-owner-OFF unchanged, no opaque/recursive GC/R203 survival/full original armed graph claim."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -1463,12 +1445,13 @@
       "entity_archive_admitted": true,
       "blocker": "No identity-owner blocker for admitted archive; selected R204 direct field retirement done, generic free/recursive ownership/full native graph/Actor remain separate",
       "external_blocker": false,
-      "next_concrete_step": "NCR-100A4E6 / P1/P4: prepare a separate reviewable per-entity invalidation facade patch for the demonstrated R204 vehicle helper free gap. Use E0258 owner map: real sound_blend children are visible through current classname collection, but current R204 request/services bind only the primary owner. First qualify a real GAME collection/free consumer with Session/root/array-field owners, then add a borrowed capability for exact child death and committed field/MAIN retirement under the current transaction. Preserve primary one-shot death, notify before free, full epoch/slot/generation, child/primary partial-failure rules, current map/clock/Task serial and callback-free/no-allocation field commit after proved free. Compile actual VM/Session/GAME consumers and check helper/primary/unrelated/same-slot replacement roots, observer/endon, reentry/refusal and OOM. Keep the interface change in its own patch until qualified; no public busy Session reentry, fabricated readiness/flags, global stale scan, automatic generic-hook activation or fixture-only implementation. Legacy R198, external world frees and teardown remain mapped distinct follow-ups; component Actor release is not entity deletion. Queue off/raw SAVE/frozen FS-server-owner-OFF unchanged; other opaque/recursive owners, R203 surviving children and full native armed graph pending.",
+      "next_concrete_step": "NCR-100A4E6B / P1/P4: implement the separate reviewable per-entity invalidation facade patch. E0259 now qualifies actual GAME classname collection/G_FreeEntity with public Session and real array-field roots; reuse that addressed bootstrap and E0257 current R204/time-root cases, not another harness or GUI preflight. Add a lexical child-retirement capability under the existing R204 VM/Session transaction, using a complete copied child identity and real current map/clock/Task serial. Preserve primary one-shot death; child death must precede its actual free, then prove exact absence and retire child MAIN/fields with no callback/allocation across the commit. Wire the actual vehicle helper loop explicitly; no generic hook or public busy Session reentry. Test primary/child/unrelated/replacement roots, observer/endon, incomplete/partial free, refusal/reentry/OOM and real consumers; compile all affected VM/Session/GAME ABI users. Keep the interface in an isolated patch until qualified. E0259 bare fixture Session is not the global mode43 Session or vehicle/DObj/controller owner: do not infer those contracts from it. Legacy/world/teardown stay separate; queue off/raw SAVE/frozen FS-server-owner-OFF unchanged, no opaque/recursive GC/R203 survival/full original armed graph claim.",
       "evidence": "evidence/iteration-0255/README.md",
       "native_cache_invalidation_core_qualified": true,
       "native_last_ref_row_reuse": true,
       "full_notify_graph_accepted": false,
-      "consumer_owner_map_evidence": "evidence/iteration-0256/README.md"
+      "consumer_owner_map_evidence": "evidence/iteration-0256/README.md",
+      "actual_GAME_owner_baseline_evidence": "evidence/iteration-0257/README.md"
     },
     "entity_state_field_retirement": {
       "status": "DONE_R204_EXACT_ROUTE",
@@ -1477,9 +1460,10 @@
       "recursive_object_GC_accepted": false,
       "exact_fields_and_direct_roots_only": true,
       "proof": "Current host/death/absence/MAIN proofs before no-callback root commit; unrelated and same-slot prior-generation rows preserved",
-      "next_concrete_step": "NCR-100A4E6 / P1/P4: prepare a separate reviewable per-entity invalidation facade patch for the demonstrated R204 vehicle helper free gap. Use E0258 owner map: real sound_blend children are visible through current classname collection, but current R204 request/services bind only the primary owner. First qualify a real GAME collection/free consumer with Session/root/array-field owners, then add a borrowed capability for exact child death and committed field/MAIN retirement under the current transaction. Preserve primary one-shot death, notify before free, full epoch/slot/generation, child/primary partial-failure rules, current map/clock/Task serial and callback-free/no-allocation field commit after proved free. Compile actual VM/Session/GAME consumers and check helper/primary/unrelated/same-slot replacement roots, observer/endon, reentry/refusal and OOM. Keep the interface change in its own patch until qualified; no public busy Session reentry, fabricated readiness/flags, global stale scan, automatic generic-hook activation or fixture-only implementation. Legacy R198, external world frees and teardown remain mapped distinct follow-ups; component Actor release is not entity deletion. Queue off/raw SAVE/frozen FS-server-owner-OFF unchanged; other opaque/recursive owners, R203 surviving children and full native armed graph pending.",
+      "next_concrete_step": "NCR-100A4E6B / P1/P4: implement the separate reviewable per-entity invalidation facade patch. E0259 now qualifies actual GAME classname collection/G_FreeEntity with public Session and real array-field roots; reuse that addressed bootstrap and E0257 current R204/time-root cases, not another harness or GUI preflight. Add a lexical child-retirement capability under the existing R204 VM/Session transaction, using a complete copied child identity and real current map/clock/Task serial. Preserve primary one-shot death; child death must precede its actual free, then prove exact absence and retire child MAIN/fields with no callback/allocation across the commit. Wire the actual vehicle helper loop explicitly; no generic hook or public busy Session reentry. Test primary/child/unrelated/replacement roots, observer/endon, incomplete/partial free, refusal/reentry/OOM and real consumers; compile all affected VM/Session/GAME ABI users. Keep the interface in an isolated patch until qualified. E0259 bare fixture Session is not the global mode43 Session or vehicle/DObj/controller owner: do not infer those contracts from it. Legacy/world/teardown stay separate; queue off/raw SAVE/frozen FS-server-owner-OFF unchanged, no opaque/recursive GC/R203 survival/full original armed graph claim.",
       "evidence": "evidence/iteration-0255/README.md",
-      "consumer_owner_map_evidence": "evidence/iteration-0256/README.md"
+      "consumer_owner_map_evidence": "evidence/iteration-0256/README.md",
+      "actual_GAME_owner_baseline_evidence": "evidence/iteration-0257/README.md"
     },
     "entity_free_owner_map": {
       "status": "GAME_FREE_OWNER_MAP_PASS_FACADE_REQUIRED",
@@ -1496,7 +1480,26 @@
         "definition": 1
       },
       "evidence": "evidence/iteration-0256/README.md",
-      "next_concrete_step": "NCR-100A4E6 / P1/P4: prepare a separate reviewable per-entity invalidation facade patch for the demonstrated R204 vehicle helper free gap. Use E0258 owner map: real sound_blend children are visible through current classname collection, but current R204 request/services bind only the primary owner. First qualify a real GAME collection/free consumer with Session/root/array-field owners, then add a borrowed capability for exact child death and committed field/MAIN retirement under the current transaction. Preserve primary one-shot death, notify before free, full epoch/slot/generation, child/primary partial-failure rules, current map/clock/Task serial and callback-free/no-allocation field commit after proved free. Compile actual VM/Session/GAME consumers and check helper/primary/unrelated/same-slot replacement roots, observer/endon, reentry/refusal and OOM. Keep the interface change in its own patch until qualified; no public busy Session reentry, fabricated readiness/flags, global stale scan, automatic generic-hook activation or fixture-only implementation. Legacy R198, external world frees and teardown remain mapped distinct follow-ups; component Actor release is not entity deletion. Queue off/raw SAVE/frozen FS-server-owner-OFF unchanged; other opaque/recursive owners, R203 surviving children and full native armed graph pending."
+      "next_concrete_step": "NCR-100A4E6B / P1/P4: implement the separate reviewable per-entity invalidation facade patch. E0259 now qualifies actual GAME classname collection/G_FreeEntity with public Session and real array-field roots; reuse that addressed bootstrap and E0257 current R204/time-root cases, not another harness or GUI preflight. Add a lexical child-retirement capability under the existing R204 VM/Session transaction, using a complete copied child identity and real current map/clock/Task serial. Preserve primary one-shot death; child death must precede its actual free, then prove exact absence and retire child MAIN/fields with no callback/allocation across the commit. Wire the actual vehicle helper loop explicitly; no generic hook or public busy Session reentry. Test primary/child/unrelated/replacement roots, observer/endon, incomplete/partial free, refusal/reentry/OOM and real consumers; compile all affected VM/Session/GAME ABI users. Keep the interface in an isolated patch until qualified. E0259 bare fixture Session is not the global mode43 Session or vehicle/DObj/controller owner: do not infer those contracts from it. Legacy/world/teardown stay separate; queue off/raw SAVE/frozen FS-server-owner-OFF unchanged, no opaque/recursive GC/R203 survival/full original armed graph claim.",
+      "actual_GAME_primitive_baseline": {
+        "id": "E0259-actual-GAME-Session-field-owner-baseline",
+        "iteration": 257,
+        "source_parent": "b6531c7d194dee479f7eb09eb876e003c492a34b",
+        "production_src_tree": "3ea2cbe8305ece13f1f2662cb49d0b81723f1c43",
+        "status": "ACTUAL_GAME_PRIMITIVE_SESSION_OWNER_BASELINE_PASS",
+        "active_production_changed": false,
+        "shared_client_ABI_changed": false,
+        "new_component_executions": 3,
+        "configuration": "plain; uninstrumented",
+        "actual_game_runs": 0,
+        "performance_claim": false,
+        "old_fields_retained": 3,
+        "orphan_root": 1,
+        "shared_references": 2,
+        "fixture_owned_Session": true,
+        "actual_vehicle_constructor_or_delete": false,
+        "evidence": "evidence/iteration-0257/README.md"
+      }
     }
   },
   "pending_game_acceptance": [
