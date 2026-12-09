@@ -1,5 +1,7 @@
 # Configuration status
 
+**E0238/0236 — Original CFG/resources untouched. Native current-open and buffer experiment do not modify resource admission, language/config owners or mandatory launch parameters.** [evidence/native current-open and rejected16KiB](evidence/iteration-0236/README.md)
+
 **E0237/0235 — Original resources/CFG unchanged.105VFS/plain+ASan preserve3resource/51StringEd-file/config/guard controls while exercising real unique/rewind/close ZIP owners.** [evidence/native ZIP reopen owner](evidence/iteration-0235/README.md)
 
 **E0236/0234 — Original CFG/resources unchanged; actual native .menu admission restored, inherited protocol-demo exception removed.100VFS/plain+ASan retain resource/config persistence and guard checks. Runtime integration pending.** [evidence/native loose admission](evidence/iteration-0234/README.md)

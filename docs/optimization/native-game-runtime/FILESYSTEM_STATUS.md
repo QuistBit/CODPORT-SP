@@ -1,5 +1,7 @@
 # Filesystem status
 
+**E0238/0236 — Native current-open/coherency component PASS, global16KiB buffer REJECTED.20groups/plain+ASan; comparable ABBA CPU+17.14% outweighs144KiB requested-zone saving for3streams. Accepted64KiB remains an explicit measured port difference, not a functional failure.** [evidence/native current-open and rejected16KiB](evidence/iteration-0236/README.md)
+
 **E0237/0235 — Direct ZIP reopen/layout MATCHED at declared boundary; production unchanged.11native groups/plain+ASan,105VFS. Native full current-open/CRT pool and ENGINE active-shared snapshot contract remain H4B, no general ZIP lifetime acceptance.** [evidence/native ZIP reopen owner](evidence/iteration-0235/README.md)
 
 **E0236/0234 — Native loose admission/checksum gate MATCHED at declared boundary: cfg/menu/svg/game/dat allowed under restrict/server count; cfg/menu/game/dat checksum-exempt.56native/100VFS/plain+ASan, control9+1→candidate0. Native ZIP/copy owner and raw RNG sequence remain unaccepted.** [evidence/native loose admission](evidence/iteration-0234/README.md)

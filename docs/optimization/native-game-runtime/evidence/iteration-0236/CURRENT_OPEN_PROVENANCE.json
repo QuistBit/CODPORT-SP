@@ -1,0 +1,23 @@
+{
+  "status": "CURRENT_OPEN_COHERENCY_COMPONENT_QUALIFIED_BUFFER_CANDIDATE_REJECTED",
+  "entry": "0x49e6d0",
+  "ABI": "EAX unz_s pointer; coherency49e4d0 uses ESIowner +stack output sizes/offsets",
+  "spans": [
+    {
+      "name": "refill_cap",
+      "address": "0x49e875",
+      "bytes": 9,
+      "sha256": "7313bb98712611c479d188ba39b8d66f7443f630867e78a4f344bbe524ecacd1",
+      "meaning": "native compressed-input refill cap16384, must agree with allocated buffer"
+    },
+    {
+      "name": "native_version",
+      "address": "0x54eefc",
+      "bytes": 6,
+      "sha256": "8ca2e00be2ad7376dd3b213184e8770b39cd8e1e95c3fb9150ddde1eb0505720",
+      "meaning": "native inflater version1.1.4; actual current provider is a separate declared leaf"
+    }
+  ],
+  "allocation_boundary": "native malloc/free/endian/inflate/close leaves declared; tests inject allocation failure and real current-provider operations, not original heap/zone or all OOM semantics",
+  "scope": "source/current-file validity, real stored/deflate read+CRC, reopen active stream cleanup, bad method/CRC and two allocation-failure stages; no general ENGINE mixed shared-active snapshot acceptance"
+}

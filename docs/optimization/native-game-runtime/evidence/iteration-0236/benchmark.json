@@ -1,0 +1,1007 @@
+{
+  "status": "REJECT_CPU_REGRESSION",
+  "criterion": "predeclared median8paired CPU ratios <=1.05; fixed4ABBA blocks,8runs per variant",
+  "median_paired_cpu_ratio": 1.1714285714285713,
+  "cpu_percent": 17.142857142857125,
+  "zone_peak_saved_bytes": 147456,
+  "control_median_cpu": 0.953125,
+  "candidate_median_cpu": 1.125,
+  "control_median_wall": 0.9668975,
+  "candidate_median_wall": 1.1202798999999999,
+  "paired_cpu_ratios": [
+    1.1343283582089552,
+    1.2096774193548387,
+    1.1428571428571428,
+    1.2,
+    1.140625,
+    1.1166666666666667,
+    1.2545454545454546,
+    1.2407407407407407
+  ],
+  "rows": [
+    {
+      "order": 0,
+      "variant": "A",
+      "metrics": {
+        "status": "PASS",
+        "buffer": 65536,
+        "rounds": 256,
+        "cpu_seconds": 1.046875,
+        "wall_seconds": 1.0398584,
+        "processed_bytes": 805306368,
+        "peak_zone_bytes": 288432,
+        "zone_allocations": 4632,
+        "live": 0
+      },
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\A\\bench.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+          "256"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 120,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.128519200021401,
+        "user_cpu_seconds": 0.515625,
+        "kernel_cpu_seconds": 0.5625,
+        "cpu_seconds": 1.078125,
+        "peak_working_set_bytes": 9228288,
+        "peak_pagefile_bytes": 4399104,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-00-A.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-00-A.stderr.log"
+      }
+    },
+    {
+      "order": 1,
+      "variant": "B",
+      "metrics": {
+        "status": "PASS",
+        "buffer": 16384,
+        "rounds": 256,
+        "cpu_seconds": 1.1875,
+        "wall_seconds": 1.2340963,
+        "processed_bytes": 805306368,
+        "peak_zone_bytes": 140976,
+        "zone_allocations": 4632,
+        "live": 0
+      },
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\B\\bench.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+          "256"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 120,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.3197504000272602,
+        "user_cpu_seconds": 0.640625,
+        "kernel_cpu_seconds": 0.59375,
+        "cpu_seconds": 1.234375,
+        "peak_working_set_bytes": 9080832,
+        "peak_pagefile_bytes": 4251648,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-01-B.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-01-B.stderr.log"
+      }
+    },
+    {
+      "order": 2,
+      "variant": "B",
+      "metrics": {
+        "status": "PASS",
+        "buffer": 16384,
+        "rounds": 256,
+        "cpu_seconds": 1.171875,
+        "wall_seconds": 1.2063773,
+        "processed_bytes": 805306368,
+        "peak_zone_bytes": 140976,
+        "zone_allocations": 4632,
+        "live": 0
+      },
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\B\\bench.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+          "256"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 120,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.2966277999803424,
+        "user_cpu_seconds": 0.609375,
+        "kernel_cpu_seconds": 0.59375,
+        "cpu_seconds": 1.203125,
+        "peak_working_set_bytes": 8986624,
+        "peak_pagefile_bytes": 4239360,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-02-B.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-02-B.stderr.log"
+      }
+    },
+    {
+      "order": 3,
+      "variant": "A",
+      "metrics": {
+        "status": "PASS",
+        "buffer": 65536,
+        "rounds": 256,
+        "cpu_seconds": 0.96875,
+        "wall_seconds": 0.9845911,
+        "processed_bytes": 805306368,
+        "peak_zone_bytes": 288432,
+        "zone_allocations": 4632,
+        "live": 0
+      },
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\A\\bench.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+          "256"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 120,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.0796673998702317,
+        "user_cpu_seconds": 0.640625,
+        "kernel_cpu_seconds": 0.34375,
+        "cpu_seconds": 0.984375,
+        "peak_working_set_bytes": 9134080,
+        "peak_pagefile_bytes": 4386816,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-03-A.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-03-A.stderr.log"
+      }
+    },
+    {
+      "order": 4,
+      "variant": "A",
+      "metrics": {
+        "status": "PASS",
+        "buffer": 65536,
+        "rounds": 256,
+        "cpu_seconds": 0.984375,
+        "wall_seconds": 1.0032255,
+        "processed_bytes": 805306368,
+        "peak_zone_bytes": 288432,
+        "zone_allocations": 4632,
+        "live": 0
+      },
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\A\\bench.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+          "256"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 120,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.0770978999789804,
+        "user_cpu_seconds": 0.453125,
+        "kernel_cpu_seconds": 0.578125,
+        "cpu_seconds": 1.03125,
+        "peak_working_set_bytes": 9134080,
+        "peak_pagefile_bytes": 4382720,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-04-A.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-04-A.stderr.log"
+      }
+    },
+    {
+      "order": 5,
+      "variant": "B",
+      "metrics": {
+        "status": "PASS",
+        "buffer": 16384,
+        "rounds": 256,
+        "cpu_seconds": 1.125,
+        "wall_seconds": 1.1184585,
+        "processed_bytes": 805306368,
+        "peak_zone_bytes": 140976,
+        "zone_allocations": 4632,
+        "live": 0
+      },
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\B\\bench.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+          "256"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 120,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.187558300094679,
+        "user_cpu_seconds": 0.546875,
+        "kernel_cpu_seconds": 0.609375,
+        "cpu_seconds": 1.15625,
+        "peak_working_set_bytes": 8986624,
+        "peak_pagefile_bytes": 4243456,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-05-B.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-05-B.stderr.log"
+      }
+    },
+    {
+      "order": 6,
+      "variant": "B",
+      "metrics": {
+        "status": "PASS",
+        "buffer": 16384,
+        "rounds": 256,
+        "cpu_seconds": 1.125,
+        "wall_seconds": 1.1221013,
+        "processed_bytes": 805306368,
+        "peak_zone_bytes": 140976,
+        "zone_allocations": 4632,
+        "live": 0
+      },
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\B\\bench.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+          "256"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 120,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.2008740999735892,
+        "user_cpu_seconds": 0.625,
+        "kernel_cpu_seconds": 0.515625,
+        "cpu_seconds": 1.140625,
+        "peak_working_set_bytes": 8986624,
+        "peak_pagefile_bytes": 4239360,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-06-B.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-06-B.stderr.log"
+      }
+    },
+    {
+      "order": 7,
+      "variant": "A",
+      "metrics": {
+        "status": "PASS",
+        "buffer": 65536,
+        "rounds": 256,
+        "cpu_seconds": 0.9375,
+        "wall_seconds": 0.9335227,
+        "processed_bytes": 805306368,
+        "peak_zone_bytes": 288432,
+        "zone_allocations": 4632,
+        "live": 0
+      },
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\A\\bench.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+          "256"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 120,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.0080216000787914,
+        "user_cpu_seconds": 0.546875,
+        "kernel_cpu_seconds": 0.421875,
+        "cpu_seconds": 0.96875,
+        "peak_working_set_bytes": 9129984,
+        "peak_pagefile_bytes": 4386816,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-07-A.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-07-A.stderr.log"
+      }
+    },
+    {
+      "order": 8,
+      "variant": "A",
+      "metrics": {
+        "status": "PASS",
+        "buffer": 65536,
+        "rounds": 256,
+        "cpu_seconds": 1.0,
+        "wall_seconds": 1.01435,
+        "processed_bytes": 805306368,
+        "peak_zone_bytes": 288432,
+        "zone_allocations": 4632,
+        "live": 0
+      },
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\A\\bench.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+          "256"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 120,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.0953283000271767,
+        "user_cpu_seconds": 0.609375,
+        "kernel_cpu_seconds": 0.421875,
+        "cpu_seconds": 1.03125,
+        "peak_working_set_bytes": 9134080,
+        "peak_pagefile_bytes": 4395008,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-08-A.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-08-A.stderr.log"
+      }
+    },
+    {
+      "order": 9,
+      "variant": "B",
+      "metrics": {
+        "status": "PASS",
+        "buffer": 16384,
+        "rounds": 256,
+        "cpu_seconds": 1.140625,
+        "wall_seconds": 1.1547839,
+        "processed_bytes": 805306368,
+        "peak_zone_bytes": 140976,
+        "zone_allocations": 4632,
+        "live": 0
+      },
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\B\\bench.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+          "256"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 120,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.230771099915728,
+        "user_cpu_seconds": 0.625,
+        "kernel_cpu_seconds": 0.5625,
+        "cpu_seconds": 1.1875,
+        "peak_working_set_bytes": 8986624,
+        "peak_pagefile_bytes": 4243456,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-09-B.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-09-B.stderr.log"
+      }
+    },
+    {
+      "order": 10,
+      "variant": "B",
+      "metrics": {
+        "status": "PASS",
+        "buffer": 16384,
+        "rounds": 256,
+        "cpu_seconds": 1.046875,
+        "wall_seconds": 1.0897069,
+        "processed_bytes": 805306368,
+        "peak_zone_bytes": 140976,
+        "zone_allocations": 4632,
+        "live": 0
+      },
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\B\\bench.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+          "256"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 120,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.1735342999454588,
+        "user_cpu_seconds": 0.5625,
+        "kernel_cpu_seconds": 0.546875,
+        "cpu_seconds": 1.109375,
+        "peak_working_set_bytes": 8982528,
+        "peak_pagefile_bytes": 4239360,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-10-B.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-10-B.stderr.log"
+      }
+    },
+    {
+      "order": 11,
+      "variant": "A",
+      "metrics": {
+        "status": "PASS",
+        "buffer": 65536,
+        "rounds": 256,
+        "cpu_seconds": 0.9375,
+        "wall_seconds": 0.9492039,
+        "processed_bytes": 805306368,
+        "peak_zone_bytes": 288432,
+        "zone_allocations": 4632,
+        "live": 0
+      },
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\A\\bench.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+          "256"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 120,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.0181313001085073,
+        "user_cpu_seconds": 0.5625,
+        "kernel_cpu_seconds": 0.40625,
+        "cpu_seconds": 0.96875,
+        "peak_working_set_bytes": 9129984,
+        "peak_pagefile_bytes": 4382720,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-11-A.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-11-A.stderr.log"
+      }
+    },
+    {
+      "order": 12,
+      "variant": "A",
+      "metrics": {
+        "status": "PASS",
+        "buffer": 65536,
+        "rounds": 256,
+        "cpu_seconds": 0.859375,
+        "wall_seconds": 0.890351,
+        "processed_bytes": 805306368,
+        "peak_zone_bytes": 288432,
+        "zone_allocations": 4632,
+        "live": 0
+      },
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\A\\bench.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+          "256"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 120,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.9672822998836637,
+        "user_cpu_seconds": 0.515625,
+        "kernel_cpu_seconds": 0.375,
+        "cpu_seconds": 0.890625,
+        "peak_working_set_bytes": 9129984,
+        "peak_pagefile_bytes": 4390912,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-12-A.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-12-A.stderr.log"
+      }
+    },
+    {
+      "order": 13,
+      "variant": "B",
+      "metrics": {
+        "status": "PASS",
+        "buffer": 16384,
+        "rounds": 256,
+        "cpu_seconds": 1.078125,
+        "wall_seconds": 1.0675724,
+        "processed_bytes": 805306368,
+        "peak_zone_bytes": 140976,
+        "zone_allocations": 4632,
+        "live": 0
+      },
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\B\\bench.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+          "256"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 120,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.1381089999340475,
+        "user_cpu_seconds": 0.609375,
+        "kernel_cpu_seconds": 0.5,
+        "cpu_seconds": 1.109375,
+        "peak_working_set_bytes": 8986624,
+        "peak_pagefile_bytes": 4235264,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-13-B.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-13-B.stderr.log"
+      }
+    },
+    {
+      "order": 14,
+      "variant": "B",
+      "metrics": {
+        "status": "PASS",
+        "buffer": 16384,
+        "rounds": 256,
+        "cpu_seconds": 1.046875,
+        "wall_seconds": 1.0664383,
+        "processed_bytes": 805306368,
+        "peak_zone_bytes": 140976,
+        "zone_allocations": 4632,
+        "live": 0
+      },
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\B\\bench.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+          "256"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 120,
+        "owned_child_reaped": true,
+        "wall_seconds": 1.132342399796471,
+        "user_cpu_seconds": 0.546875,
+        "kernel_cpu_seconds": 0.53125,
+        "cpu_seconds": 1.078125,
+        "peak_working_set_bytes": 8986624,
+        "peak_pagefile_bytes": 4239360,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-14-B.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-14-B.stderr.log"
+      }
+    },
+    {
+      "order": 15,
+      "variant": "A",
+      "metrics": {
+        "status": "PASS",
+        "buffer": 65536,
+        "rounds": 256,
+        "cpu_seconds": 0.84375,
+        "wall_seconds": 0.8610656,
+        "processed_bytes": 805306368,
+        "peak_zone_bytes": 288432,
+        "zone_allocations": 4632,
+        "live": 0
+      },
+      "process": {
+        "command": [
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\A\\bench.exe",
+          "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+          "256"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "exit_code": 0,
+        "timed_out": false,
+        "timeout_seconds": 120,
+        "owned_child_reaped": true,
+        "wall_seconds": 0.9275833000428975,
+        "user_cpu_seconds": 0.53125,
+        "kernel_cpu_seconds": 0.34375,
+        "cpu_seconds": 0.875,
+        "peak_working_set_bytes": 9129984,
+        "peak_pagefile_bytes": 4386816,
+        "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-15-A.stdout.log",
+        "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-15-A.stderr.log"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/W3",
+        "/WX",
+        "/O2",
+        "/MT",
+        "/Gy",
+        "/Oy-",
+        "/std:c11",
+        "/DWIN32",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\proposal\\src",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DUNZ_BUFSIZE=65536",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0236\\zip_bench.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\proposal\\src\\qcommon\\unzip.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0215\\engine-v2-windows-x86\\obj\\wolf\\q_shared.obj",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\A\\bench.exe",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\A\\",
+        "/link",
+        "/OPT:REF"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\A",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.9405624999199063,
+      "user_cpu_seconds": 1.765625,
+      "kernel_cpu_seconds": 0.328125,
+      "cpu_seconds": 2.09375,
+      "peak_working_set_bytes": 37289984,
+      "peak_pagefile_bytes": 29147136,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\A\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\A\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/W3",
+        "/WX",
+        "/O2",
+        "/MT",
+        "/Gy",
+        "/Oy-",
+        "/std:c11",
+        "/DWIN32",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\proposal\\src",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DUNZ_BUFSIZE=16384",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0236\\zip_bench.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\proposal\\src\\qcommon\\unzip.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0215\\engine-v2-windows-x86\\obj\\wolf\\q_shared.obj",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\B\\bench.exe",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\B\\",
+        "/link",
+        "/OPT:REF"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\B",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.9850000001024455,
+      "user_cpu_seconds": 1.78125,
+      "kernel_cpu_seconds": 0.4375,
+      "cpu_seconds": 2.21875,
+      "peak_working_set_bytes": 37273600,
+      "peak_pagefile_bytes": 29601792,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\B\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\B\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\A\\bench.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "256"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.128519200021401,
+      "user_cpu_seconds": 0.515625,
+      "kernel_cpu_seconds": 0.5625,
+      "cpu_seconds": 1.078125,
+      "peak_working_set_bytes": 9228288,
+      "peak_pagefile_bytes": 4399104,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-00-A.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-00-A.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\B\\bench.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "256"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.3197504000272602,
+      "user_cpu_seconds": 0.640625,
+      "kernel_cpu_seconds": 0.59375,
+      "cpu_seconds": 1.234375,
+      "peak_working_set_bytes": 9080832,
+      "peak_pagefile_bytes": 4251648,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-01-B.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-01-B.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\B\\bench.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "256"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.2966277999803424,
+      "user_cpu_seconds": 0.609375,
+      "kernel_cpu_seconds": 0.59375,
+      "cpu_seconds": 1.203125,
+      "peak_working_set_bytes": 8986624,
+      "peak_pagefile_bytes": 4239360,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-02-B.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-02-B.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\A\\bench.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "256"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.0796673998702317,
+      "user_cpu_seconds": 0.640625,
+      "kernel_cpu_seconds": 0.34375,
+      "cpu_seconds": 0.984375,
+      "peak_working_set_bytes": 9134080,
+      "peak_pagefile_bytes": 4386816,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-03-A.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-03-A.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\A\\bench.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "256"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.0770978999789804,
+      "user_cpu_seconds": 0.453125,
+      "kernel_cpu_seconds": 0.578125,
+      "cpu_seconds": 1.03125,
+      "peak_working_set_bytes": 9134080,
+      "peak_pagefile_bytes": 4382720,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-04-A.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-04-A.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\B\\bench.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "256"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.187558300094679,
+      "user_cpu_seconds": 0.546875,
+      "kernel_cpu_seconds": 0.609375,
+      "cpu_seconds": 1.15625,
+      "peak_working_set_bytes": 8986624,
+      "peak_pagefile_bytes": 4243456,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-05-B.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-05-B.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\B\\bench.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "256"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.2008740999735892,
+      "user_cpu_seconds": 0.625,
+      "kernel_cpu_seconds": 0.515625,
+      "cpu_seconds": 1.140625,
+      "peak_working_set_bytes": 8986624,
+      "peak_pagefile_bytes": 4239360,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-06-B.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-06-B.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\A\\bench.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "256"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.0080216000787914,
+      "user_cpu_seconds": 0.546875,
+      "kernel_cpu_seconds": 0.421875,
+      "cpu_seconds": 0.96875,
+      "peak_working_set_bytes": 9129984,
+      "peak_pagefile_bytes": 4386816,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-07-A.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-07-A.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\A\\bench.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "256"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.0953283000271767,
+      "user_cpu_seconds": 0.609375,
+      "kernel_cpu_seconds": 0.421875,
+      "cpu_seconds": 1.03125,
+      "peak_working_set_bytes": 9134080,
+      "peak_pagefile_bytes": 4395008,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-08-A.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-08-A.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\B\\bench.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "256"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.230771099915728,
+      "user_cpu_seconds": 0.625,
+      "kernel_cpu_seconds": 0.5625,
+      "cpu_seconds": 1.1875,
+      "peak_working_set_bytes": 8986624,
+      "peak_pagefile_bytes": 4243456,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-09-B.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-09-B.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\B\\bench.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "256"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.1735342999454588,
+      "user_cpu_seconds": 0.5625,
+      "kernel_cpu_seconds": 0.546875,
+      "cpu_seconds": 1.109375,
+      "peak_working_set_bytes": 8982528,
+      "peak_pagefile_bytes": 4239360,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-10-B.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-10-B.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\A\\bench.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "256"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.0181313001085073,
+      "user_cpu_seconds": 0.5625,
+      "kernel_cpu_seconds": 0.40625,
+      "cpu_seconds": 0.96875,
+      "peak_working_set_bytes": 9129984,
+      "peak_pagefile_bytes": 4382720,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-11-A.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-11-A.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\A\\bench.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "256"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.9672822998836637,
+      "user_cpu_seconds": 0.515625,
+      "kernel_cpu_seconds": 0.375,
+      "cpu_seconds": 0.890625,
+      "peak_working_set_bytes": 9129984,
+      "peak_pagefile_bytes": 4390912,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-12-A.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-12-A.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\B\\bench.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "256"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.1381089999340475,
+      "user_cpu_seconds": 0.609375,
+      "kernel_cpu_seconds": 0.5,
+      "cpu_seconds": 1.109375,
+      "peak_working_set_bytes": 8986624,
+      "peak_pagefile_bytes": 4235264,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-13-B.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-13-B.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\B\\bench.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "256"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 1.132342399796471,
+      "user_cpu_seconds": 0.546875,
+      "kernel_cpu_seconds": 0.53125,
+      "cpu_seconds": 1.078125,
+      "peak_working_set_bytes": 8986624,
+      "peak_pagefile_bytes": 4239360,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-14-B.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-14-B.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\A\\bench.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+        "256"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.9275833000428975,
+      "user_cpu_seconds": 0.53125,
+      "kernel_cpu_seconds": 0.34375,
+      "cpu_seconds": 0.875,
+      "peak_working_set_bytes": 9129984,
+      "peak_pagefile_bytes": 4386816,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-15-A.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\run-15-A.stderr.log"
+    }
+  ],
+  "environment": {
+    "os": "Windows-2025Server-10.0.26100-SP0",
+    "processor": "Intel64 Family 15 Model 6 Stepping 1, GenuineIntel",
+    "logical_cpus": 4,
+    "scope": "Windows VPS, host scheduling/steal uncontrolled"
+  },
+  "source_sha256": "bd3e5f868ba2c9f17434b8225c9c26d7d5388e81ccab6d05ecf263cb86dc6b49",
+  "fixture_sha256": "b94b80ca414f5250777734e97a4f752c96b0b5bef9f12263c2ece3e5cc3f15e4",
+  "runner_sha256": "e5f9d0fb387bc1f189550561f299180afc3247fc25891c48b92bdfc902680ea7",
+  "modules": {
+    "A": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\A\\bench.exe",
+      "sha256": "35d79e52ccbe7e2585648e47ac9e58e20cc3c30b3e7c50735a59cfd9d58e29da"
+    },
+    "B": {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0236\\bench-v1\\B\\bench.exe",
+      "sha256": "14c5bfb916a4d6e1918c136477736039dae631aab146b24ee5584224948a9bbe"
+    }
+  },
+  "input_hashes": {
+    "bench.pk3": "a0205454cf454870f6b6cce561b4bde34d5e00d1b99b30b90b91ef4ae16c6d1e",
+    "payload0.bin": "cbfda596270df85785410455e2af124b4d71277b09b4ae9994475c7aa5a6776d",
+    "payload1.bin": "b498e802f4af9c8d64d80fc1de840bb07f7cd6f47938e528ace854d259de9209",
+    "payload2.bin": "1f2c8c634a5f6b047b83c4bb2e67c3570091184aa1bb444db948bc43dcc09721"
+  },
+  "production_source_unchanged": true,
+  "full_server_or_renderer_claim": false,
+  "reproduction_runner_sha256": "ad578649fd0e8a94e1973542bcf81a2d62f26e2b722521e81419dcd10a0fd082"
+}

@@ -1,5 +1,7 @@
 # Нативный серверный runtime GAME
 
+**Итерация0236/E0238 — native current-open подтверждён,16KiB отклонён.**20groups/plain+ASan/800B/25jumps/live0.4ABBA blocks/8runs per variant:147456requested-zone bytes экономии для3streams при paired CPU+17.14%; порог5% превышен,64KiB сохранён. [Evidence/границы/сырые измерения](native-game-runtime/evidence/iteration-0236/README.md). Production/review без правок; full tick/игровое ускорение не заявлены. Следующий H4C — native read/close owner.
+
 **Итерация0235/E0237 — подтверждён native ZIP reopen owner.** Существующие128B snapshot/80B file_info/108B read-state соответствуют direct native leaf; production оставлен без правок.11native/ZIP groups/plain+ASan/live0,105VFS; ENGINE E0236 переиспользован. [Evidence/границы](native-game-runtime/evidence/iteration-0235/README.md). Active-shared snapshot/native current-open и16KiB-vs64KiB allocation — H4B; ускорение/прохождение не заявлены.
 
 **Итерация0234/E0236 — восстановлен допуск loose-файлов.** Native список разрешённых суффиксов и checksum gate заменили RTCW demo/menu расхождение; короткие строки проверяются до suffix pointer.56native cases/plain+ASan,100VFS/ENGINE1TU+link;9admission+1checksum-gate differences→candidate0. [Patch/evidence/границы](native-game-runtime/evidence/iteration-0234/README.md). Native ZIP owner — следующий H4; review не активирован, ускорение/прохождение не заявлены.

@@ -1,5 +1,7 @@
 # Cvar status
 
+**E0238/0236 — No Cvar change. Buffer comparison uses explicit compile definitions and retains64KiB; no guessed tuning Cvar added.** [evidence/native current-open and rejected16KiB](evidence/iteration-0236/README.md)
+
 **E0237/0235 — No Cvar change. Native/current decompression buffer-size default difference is an allocation/provider contract, not justification for a guessed Cvar.** [evidence/native ZIP reopen owner](evidence/iteration-0235/README.md)
 
 **E0236/0234 — Existing fs_restrict/server-count OR is exercised in all four combinations on actual production consumers. No Cvar registration/default/flags changed; no invented toggle.** [evidence/native loose admission](evidence/iteration-0234/README.md)

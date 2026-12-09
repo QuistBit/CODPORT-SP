@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0238/0236 — 16KiB REJECTED.8release runs/variant in4ABBA blocks: CPU medians0.953125/1.125000s, wall0.966897/1.120280s; paired CPU+17.14%. Peak requested zone288432→140976bytes, allocations4632unchanged. Retain64KiB under5% regression gate; no full-engine/tick inference. [Raw metrics/commands/hardware/hashes](evidence/iteration-0236/benchmark.json).** [evidence/native current-open and rejected16KiB](evidence/iteration-0236/README.md)
+
 **E0237/0235 — Contract diagnostic, no speed claim.11native ZIP groups/69B/1branch/plain+ASan/live0 and105VFS. Production/4binary hashes unchanged; E0236 ENGINE build reused. Component CPU/wall/memory recorded, no allocation-pool/whole-reader performance inference.** [evidence/native ZIP reopen owner](evidence/iteration-0235/README.md)
 
 **E0236/0234 — Correctness only, no speed claim.56native cases/35admitted/21rejected/11RNGcalls and100VFS/plain+ASan; control9+1differences→candidate0. ENGINE1TU+61objects/link/3DLLreuse. CPU/wall/memory and binary hashes retained in validation-summary; no path-latency or full server inference.** [evidence/native loose admission](evidence/iteration-0234/README.md)

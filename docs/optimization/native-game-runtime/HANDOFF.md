@@ -1,5 +1,7 @@
 # Передача работы по серверному runtime
 
+**E0238/0236 — No production/interface increment; review retained. Native current-open/coherency800B qualified through real providers/plain+ASan.16KiB global default rejected on measured CPU,64KiB retained. Native original inflater/heap and ENGINE shared-active snapshot remain pending; do not activate or transplant a buffer by analogy.** [evidence/native current-open and rejected16KiB](evidence/iteration-0236/README.md)
+
 **E0237/0235 — No production/interface increment; review retained. Direct reopen clears new active reader and preserves source/FILE ownership,128B snapshot layout matches. Actual engine components cover idle-pack unique handles and later closed shared read. Mixed active shared→unique snapshot, native allocation pool/current-open semantics remain pending.** [evidence/native ZIP reopen owner](evidence/iteration-0235/README.md)
 
 **E0236/0234 — files.c-only bounded suffix/admission increment;15-file review full7f6b9649d5f3358b3e3787654409a78ac836ab47/src227d3dcb1c78725d13a0e510125ee47be3138cdd. No header/DLL/syscall/layout change. Native menu admission restored, demo exception removed, current guards retained. Game/config/restart integration pending; native ZIP owner/key/nonzero-policy and frozen OFF/server-owner reviews remain separate.** [evidence/native loose admission](evidence/iteration-0234/README.md)
