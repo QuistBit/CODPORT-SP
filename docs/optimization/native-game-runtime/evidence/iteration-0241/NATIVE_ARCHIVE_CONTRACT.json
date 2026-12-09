@@ -1,0 +1,288 @@
+{
+  "status": "NATIVE_ARCHIVE_STATIC_BOUNDARY_QUALIFIED",
+  "source_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "spans": [
+    {
+      "name": "capture",
+      "start": "0x467a20",
+      "end_exclusive": "0x467ad8",
+      "bytes": 184,
+      "sha256": "a5df0d4233533bea9f7de48cd019612be640a3e787626926f98422e41b1793bb",
+      "instruction_count": 60,
+      "internal_direct_branches": [
+        {
+          "site": "0x467a7f",
+          "target": "0x467aa1"
+        },
+        {
+          "site": "0x467a8d",
+          "target": "0x467a90"
+        },
+        {
+          "site": "0x467a99",
+          "target": "0x467a81"
+        }
+      ],
+      "direct_calls": [
+        {
+          "site": "0x467a33",
+          "target": "0x45b7b0"
+        },
+        {
+          "site": "0x467aa7",
+          "target": "0x45dfa0"
+        }
+      ],
+      "external_tails": []
+    },
+    {
+      "name": "resume_queue",
+      "start": "0x468bb0",
+      "end_exclusive": "0x468f31",
+      "bytes": 897,
+      "sha256": "c678dc260554231ebf4a6a6d29d35bfd0f1d8d709177500cc9c5a22e9f28df78",
+      "instruction_count": 242,
+      "internal_direct_branches": [
+        {
+          "site": "0x468c06",
+          "target": "0x468ee1"
+        },
+        {
+          "site": "0x468c0f",
+          "target": "0x468ee1"
+        },
+        {
+          "site": "0x468ce6",
+          "target": "0x468d1d"
+        },
+        {
+          "site": "0x468d09",
+          "target": "0x468d15"
+        },
+        {
+          "site": "0x468d19",
+          "target": "0x468cf2"
+        },
+        {
+          "site": "0x468d1b",
+          "target": "0x468d23"
+        },
+        {
+          "site": "0x468d6a",
+          "target": "0x468e54"
+        },
+        {
+          "site": "0x468d9a",
+          "target": "0x468da7"
+        },
+        {
+          "site": "0x468da5",
+          "target": "0x468dc4"
+        },
+        {
+          "site": "0x468dcd",
+          "target": "0x468be0"
+        },
+        {
+          "site": "0x468dec",
+          "target": "0x468be0"
+        },
+        {
+          "site": "0x468e02",
+          "target": "0x468be0"
+        },
+        {
+          "site": "0x468e1e",
+          "target": "0x468be0"
+        },
+        {
+          "site": "0x468e2d",
+          "target": "0x468e39"
+        },
+        {
+          "site": "0x468e34",
+          "target": "0x468be0"
+        },
+        {
+          "site": "0x468e4f",
+          "target": "0x468be0"
+        },
+        {
+          "site": "0x468e70",
+          "target": "0x468e7d"
+        },
+        {
+          "site": "0x468e7b",
+          "target": "0x468e9c"
+        },
+        {
+          "site": "0x468ea6",
+          "target": "0x468eb9"
+        },
+        {
+          "site": "0x468eb7",
+          "target": "0x468ea8"
+        },
+        {
+          "site": "0x468ecc",
+          "target": "0x468be0"
+        },
+        {
+          "site": "0x468edc",
+          "target": "0x468e54"
+        },
+        {
+          "site": "0x468eed",
+          "target": "0x468f04"
+        }
+      ],
+      "direct_calls": [
+        {
+          "site": "0x468c33",
+          "target": "0x45def0"
+        },
+        {
+          "site": "0x468c58",
+          "target": "0x45e2c0"
+        },
+        {
+          "site": "0x468c5f",
+          "target": "0x45ead0"
+        },
+        {
+          "site": "0x468c6b",
+          "target": "0x45def0"
+        },
+        {
+          "site": "0x468c8c",
+          "target": "0x45def0"
+        },
+        {
+          "site": "0x468cbf",
+          "target": "0x45e2c0"
+        },
+        {
+          "site": "0x468cc8",
+          "target": "0x45ead0"
+        },
+        {
+          "site": "0x468d48",
+          "target": "0x45b8d0"
+        },
+        {
+          "site": "0x468d7d",
+          "target": "0x463850"
+        },
+        {
+          "site": "0x468daf",
+          "target": "0x45e430"
+        },
+        {
+          "site": "0x468db5",
+          "target": "0x45eb70"
+        },
+        {
+          "site": "0x468dbf",
+          "target": "0x45e920"
+        },
+        {
+          "site": "0x468de4",
+          "target": "0x45eb70"
+        },
+        {
+          "site": "0x468dfa",
+          "target": "0x45d530"
+        },
+        {
+          "site": "0x468e4a",
+          "target": "0x45b8d0"
+        },
+        {
+          "site": "0x468e55",
+          "target": "0x45e5c0"
+        },
+        {
+          "site": "0x468e87",
+          "target": "0x45e430"
+        },
+        {
+          "site": "0x468e8d",
+          "target": "0x45eb70"
+        },
+        {
+          "site": "0x468e97",
+          "target": "0x45e920"
+        },
+        {
+          "site": "0x468eaa",
+          "target": "0x45d9a0"
+        },
+        {
+          "site": "0x468f0b",
+          "target": "0x45e430"
+        },
+        {
+          "site": "0x468f11",
+          "target": "0x45eb70"
+        },
+        {
+          "site": "0x468f1b",
+          "target": "0x45e920"
+        }
+      ],
+      "external_tails": [
+        {
+          "site": "0x468eff",
+          "target": "0x45f3b0"
+        },
+        {
+          "site": "0x468f2c",
+          "target": "0x45f3b0"
+        }
+      ]
+    }
+  ],
+  "capture_ABI": "EAX source bottom sentinel,ECX cell count; stack DWORDs continuation PC,local owner ID,root thread ID,wake bucket key",
+  "header": {
+    "bytes": 12,
+    "offset0": "uint32 wake bucket key;24bit timed wait key,0 for waittill caller",
+    "offset4": "uint32 continuation PC",
+    "offset8": "uint16 saved cell count",
+    "offset10": "uint16 current local owner ID"
+  },
+  "payload": "N five-byte entries: one type byte and one DWORD payload copied from active eight-byte cells above bottom sentinel; tag6 retains saved call positions",
+  "owner": "root thread object refcount increment and private20001property attachment; local variable objects remain owners, not flattened into this byte blob",
+  "wait_caller": {
+    "call": "0x4646bd",
+    "key_producer": "0x464667 add current VM time and rounded delay;46466a mask24bits",
+    "count": "(consumed top - source bottom)/8"
+  },
+  "event_wait_caller": {
+    "call": "0x4665cd",
+    "key": 0
+  },
+  "resume": {
+    "complete_entry": "0x468bb0",
+    "interior_interpreter_call": "0x468d7d",
+    "entry_note": "468d7d is a CALL inside the queue consumer, not a callable restore function entry",
+    "blob_consumption": "468cCD..468d33 restores8byte cells and tag6 context PCs;468d48 frees12+5Nblob before468d7d interpreter call",
+    "full_queue_and_heap_executed": false,
+    "indirect_table": {
+      "address": "0x468f34",
+      "entries": 7,
+      "targets": [
+        "0x468df1",
+        "0x468df1",
+        "0x468e07",
+        "0x468be0",
+        "0x468be0",
+        "0x468be0",
+        "0x468dda"
+      ],
+      "sha256": "e2415fcc198fd19d0b19606d8f6d79d51b370a8aef08fbf61274b9af047f783d"
+    }
+  },
+  "port_mapping": "first same-runtime/same-clock owned continuation copy, explicit StackFrame PCs and retained real local allocations; current32byte values/full identities kept, no native binary SAVE compatibility claimed",
+  "original_bytes_published": false,
+  "new_original_runs": 0
+}

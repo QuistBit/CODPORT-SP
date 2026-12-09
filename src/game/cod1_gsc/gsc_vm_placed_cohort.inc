@@ -73,6 +73,7 @@ static int placed_owned_depth(const Task *t){
 static int stack_frame_owners_private(const GscRuntime*r,const void*p,size_t size){
  uintptr_t start=(uintptr_t)p;int n,f;
  if(!p||!size)return 0;
+ if(stack_wait_archive_private(r,p,size))return 1;
  if(stack_strings_private(&r->stack_strings,p,size))return 1;
  if(start>UINTPTR_MAX-size)return 1;
  if(!r->stack_owners_lo||start>r->stack_owners_hi||

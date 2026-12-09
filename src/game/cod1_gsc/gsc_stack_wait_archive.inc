@@ -1,0 +1,140 @@
+/* Native467a20 archives operands/return positions and retains the local owner;
+ * locals are not flattened into its12+5N byte payload. This first private unit
+ * owns equivalent port continuation data in the SAME Runtime/Frame allocation.
+ * Restore is bound to the same quiescent clock/queue checkpoint in this unit.
+ * It is not a disk format or an automatically selected scheduler path. Opaque
+ * operand references refuse transactionally until their archive roots exist. */
+typedef struct { StackWaitArchive *owner; uint64_t identity; } StackWaitArchiveHandle;
+struct StackWaitArchive {
+    StackWaitArchive *next;
+    const GscProgram *program;
+    Task *task;
+    uint64_t identity,task_serial,frame_sequence,array_token,insertion,time_root;
+    size_t bytes;
+    int depth,wake_ms,count,held,captured_ms,enqueued;
+    StackFrame frames[MAX_FRAMES];
+    struct {uint64_t allocation;int fn;const StackLocalFrame *locals;} owners[MAX_FRAMES];
+    StackValue values[];
+};
+static int stack_wait_archive_private(const GscRuntime *r,const void *p,size_t bytes) {
+    const StackWaitArchive *a;
+    if(!r)return 0;
+    for(a=r->stack_wait_archives;a;a=a->next)
+        if(Cod1ModelStringOverlap(p,bytes,a,a->bytes))return 1;
+    return 0;
+}
+static int stack_wait_archive_quiet(const GscRuntime *r) {
+    return r&&r->started&&r->program&&r->stack_program.words&&!r->error[0]&&
+        !r->advancing&&!r->executing_task&&!r->execution_budget&&!r->entity_entry_depth&&
+        !r->r243_thread_start_depth&&!r->r237_frame_open&&!r->entity_sequence_busy&&
+        !r->entity_prepare_busy&&!r->entity_certificate_busy&&!r->entity_inheritance_busy&&
+        !r->entity_field_busy&&!r->entity_method_busy&&!r->hud_elements_busy&&
+        !r->state_arena_busy&&!r->r243_time_root_teardown&&
+        !r->placed_cohort&&!r->placed_cohort_post&&!r->placed_return;
+}
+static int stack_wait_archive_task(const GscRuntime *r,const Task *t) {
+    int n;
+    if(!task_member(r,t)||t->status!=TASK_SLEEP||t->context_retired||t->retired_depth||
+       t->depth<1||t->depth>MAX_FRAMES||t->host_entry_pins||t->initial_thread_result||
+       t->results)return 0;
+    for(n=0;n<t->depth;n++)
+        if(!t->frames[n].allocation||!t->frames[n].compact||
+           t->frames[n].fn<0||t->frames[n].fn>=r->stack_program.function_count)return 0;
+    return 1;
+}
+static StackWaitArchive *stack_wait_archive_find(const GscRuntime *r,StackWaitArchiveHandle h) {
+    StackWaitArchive *a;
+    if(!r||!h.owner||!h.identity)return NULL;
+    for(a=r->stack_wait_archives;a;a=a->next)
+        if(a==h.owner)return a->identity==h.identity?a:NULL;
+    return NULL;
+}
+static void stack_wait_archive_release(GscRuntime *r,StackWaitArchive *a) {
+    StackWaitArchive **link=&r->stack_wait_archives;int n;
+    while(*link!=a)link=&(*link)->next;
+    *link=a->next;
+    for(n=0;n<a->held;n++)stack_value_clear(&r->stack_strings,a->values+n);
+    --a->task->retained_owner_refs;
+    GSC_RUNTIME_FREE(a);
+}
+static void stack_wait_archive_clear(GscRuntime *r) {
+    while(r->stack_wait_archives)stack_wait_archive_release(r,r->stack_wait_archives);
+}
+static int stack_wait_archive_free(GscRuntime *r,StackWaitArchiveHandle h) {
+    StackWaitArchive *a;
+    if(!stack_wait_archive_quiet(r)||(a=stack_wait_archive_find(r,h))==NULL)return 0;
+    stack_wait_archive_release(r,a);return 1;
+}
+static int stack_wait_archive_capture(GscRuntime *r,Task *t,StackWaitArchiveHandle *out) {
+    static uint64_t identity;
+    StackWaitArchive *a;const StackTask *s;int n;size_t bytes;
+    if(!stack_wait_archive_quiet(r)||!out||!gsc_runtime_r243_controller_storage_separate(r,out,sizeof(*out))||
+       !stack_wait_archive_task(r,t)||t->retained_owner_refs==UINT_MAX||identity==UINT64_MAX||
+       !(s=t->stack)||s->strings!=&r->stack_strings||s->count<0||s->capacity<s->count||
+       (s->count&&!s->values)||(size_t)s->count>(SIZE_MAX-sizeof(*a))/sizeof(StackValue))return 0;
+    for(n=0;n<t->depth;n++) {
+        int fn=t->frames[n].fn;
+        if(s->frames[n].pc<r->stack_program.entry[fn]||s->frames[n].pc>=r->stack_program.entry[fn+1]||
+           s->frames[n].base<0||s->frames[n].base>s->count)return 0;
+    }
+    /* Reject the complete unsupported domain before allocation or retention. */
+    for(n=0;n<s->count;n++)switch(s->values[n].kind) {
+      case V_UNDEFINED:case V_NUMBER:case V_VECTOR:break;
+      case V_STRING:case V_LOCALIZED_STRING:
+        if(!stack_string_atom(&r->stack_strings,s->values[n].u.string))return 0;break;
+      default:return 0;
+    }
+    bytes=sizeof(*a)+(size_t)s->count*sizeof(StackValue);
+    a=GSC_RUNTIME_CALLOC(1,bytes);if(!a)return 0;
+    a->bytes=bytes;a->program=r->program;a->task=t;a->task_serial=t->serial;
+    a->frame_sequence=t->frame_sequence;a->array_token=r->array_token;
+    a->depth=t->depth;a->wake_ms=t->wake_ms;a->count=s->count;
+    a->captured_ms=r->now_ms;a->enqueued=t->r237_enqueued;
+    a->insertion=t->r237_insertion;a->time_root=t->r243_time_root_incarnation;
+    memcpy(a->frames,s->frames,(size_t)t->depth*sizeof(a->frames[0]));
+    for(n=0;n<t->depth;n++) {
+        a->owners[n].allocation=t->frames[n].allocation;a->owners[n].fn=t->frames[n].fn;
+        a->owners[n].locals=t->frames[n].compact;
+    }
+    for(n=0;n<s->count;n++) {
+        if(!stack_value_copy(&r->stack_strings,a->values+n,s->values+n)) {
+            while(a->held)stack_value_clear(&r->stack_strings,a->values+--a->held);
+            GSC_RUNTIME_FREE(a);return 0;
+        }
+        ++a->held;
+    }
+    a->identity=++identity;a->next=r->stack_wait_archives;r->stack_wait_archives=a;
+    ++t->retained_owner_refs;out->owner=a;out->identity=a->identity;return 1;
+}
+static int stack_wait_archive_restore(GscRuntime *r,StackWaitArchiveHandle h) {
+    StackWaitArchive *a;StackTask *fresh;Task *t;int n,held=0;
+    if(!stack_wait_archive_quiet(r)||(a=stack_wait_archive_find(r,h))==NULL)return 0;
+    t=a->task;
+    if(a->program!=r->program||a->array_token!=r->array_token||!stack_wait_archive_task(r,t)||
+       r->now_ms!=a->captured_ms||t->r237_enqueued!=a->enqueued||
+       t->r237_insertion!=a->insertion||t->r243_time_root_incarnation!=a->time_root||
+       t->serial!=a->task_serial||t->frame_sequence!=a->frame_sequence||
+       t->depth!=a->depth||t->wake_ms!=a->wake_ms||!t->retained_owner_refs)return 0;
+    for(n=0;n<t->depth;n++)if(t->frames[n].allocation!=a->owners[n].allocation||
+        t->frames[n].fn!=a->owners[n].fn||t->frames[n].compact!=a->owners[n].locals)return 0;
+    fresh=GSC_RUNTIME_CALLOC(1,sizeof(*fresh));if(!fresh)return 0;
+    fresh->strings=&r->stack_strings;fresh->capacity=fresh->count=a->count;
+    if(a->count) {
+        fresh->values=GSC_RUNTIME_CALLOC((size_t)a->count,sizeof(*fresh->values));
+        if(!fresh->values){GSC_RUNTIME_FREE(fresh);return 0;}
+        for(n=0;n<a->count;n++) {
+            if(!stack_value_copy(&r->stack_strings,fresh->values+n,a->values+n))goto fail;
+            ++held;
+        }
+    }
+    memcpy(fresh->frames,a->frames,(size_t)a->depth*sizeof(fresh->frames[0]));
+    /* All fallible work completed. Local owners/queue/deadline remain live;
+     * replace only execution operands/return PCs, then consume this archive. */
+    stack_task_free(t);t->stack=fresh;
+    stack_owners_track(r,fresh,sizeof(*fresh));
+    if(fresh->values)stack_owners_track(r,fresh->values,(size_t)fresh->capacity*sizeof(*fresh->values));
+    stack_wait_archive_release(r,a);return 1;
+fail:
+    while(held)stack_value_clear(&r->stack_strings,fresh->values+--held);
+    GSC_RUNTIME_FREE(fresh->values);GSC_RUNTIME_FREE(fresh);return 0;
+}

@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0243/0241 — architecture/correctness, no performance series.** Owned continuation core passes natural VM wait/replay and storage regressions plain+ASan. GAME60freshTUs/link,4055552bytes/SHAd56c489844b91d7a77578c94927c2ae1aba6a1eb0190563f5e5334a7f0897b76,2090existing warnings. Compile/functional child CPU/wall/memory are accounting only; no server-tick or memory-saving claim. [evidence/owned wait archive core](evidence/iteration-0241/README.md)
+
 **E0242/0240 — functional lifetime result, no timing series.**7focused owner groups/config plain+ASan,12fences and real handle remap. Process CPU/wall/memory in [evidence/native argument lifetime](evidence/iteration-0240/README.md) describe diagnostic compile/run only; no latency, tick or speed inference. Existing native argument and numeric measurements were not repeated.
 
 **E0241/0239 — functional numeric publication, no performance series.** Two diagnostic configurations,297936comparisons each, real production VM/Session/import and complete native364byte closure. Commands/CPU/wall/peak-memory are functional process accounting in [evidence/native numeric publication](evidence/iteration-0239/README.md), not native latency, active server-tick cost or acceleration. Prior E0022 arg cost remains historical; no repeat profiling.

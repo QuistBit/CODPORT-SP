@@ -1,5 +1,7 @@
 # Передача работы по серверному runtime
 
+**E0243/0241 —3GAME-private files, source0694f75a3eec152a514d31904f54c437456f24ff.** Runtime archive ledger/teardown, private-buffer protection and new owned continuation core; exports/shared ABI unchanged. Same-Runtime/clock/queue only, arrays/other opaque operands still reject before allocation; no automatic wait/SAVE activation. Fresh GAME and relevant components PASS. Review overlapping Runtime edits when later composing server-owner P206; FS16/OFF snapshots remain frozen and separate. E0185 user package unchanged. [evidence/owned wait archive core](evidence/iteration-0241/README.md)
+
 **E0242/0240 — no source/interface change; retain argument roots.** Private result computation precedes input retirement and actual stack publication. Inline string ownership and fenced array-root mapping pass focused checks; opaque original destructor/error and unrestricted reentry equivalence remain unaccepted. Raw live-GSC save refusal remains necessary. FS/server-owner/OFF reviews and E0185 binaries unchanged. [evidence/native argument lifetime](evidence/iteration-0240/README.md)
 
 **E0241/0239 — private numeric publication contract, no interface/source change.** AddFloat tag4/raw32 and AddInt tag5/signed32 match current typed result constructor and compact transport. Diagnostic plain/ASan PASS; opaque owner retirement/fatal error and gameplay remain pending. No FP/domain grant, DLL ABI change or FS/server-owner/OFF integration. [evidence/native numeric publication](evidence/iteration-0239/README.md)
