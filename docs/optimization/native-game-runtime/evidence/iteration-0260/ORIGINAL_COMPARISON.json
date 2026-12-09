@@ -1,0 +1,58 @@
+{
+  "image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "value_bytes": 8,
+  "object_value_tag": 7,
+  "object_payload_bits": 16,
+  "equality_helper": "0x4636a0",
+  "pair_cast": "0x463550",
+  "same_tag_pair_cast": "accepts without subtype conversion",
+  "tag7_equality_branch": "0x4637bb..0x4637eb",
+  "tag7_equality": "uint16 object IDs; integer result tag5; two real object releases",
+  "tag7_NE_branch": "0x465ec9",
+  "equality_dispatch": [
+    "0x4636c8",
+    "0x463737",
+    "0x463737",
+    "0x463768",
+    "0x4636f0",
+    "0x4636dc",
+    "0x463805",
+    "0x4637bb",
+    "0x463805",
+    "0x463805",
+    "0x463805",
+    "0x4637ec"
+  ],
+  "pair_mixed_rule": "tag7 versus a different Value tag falls through the original pair-type mismatch path; object subtype is not a Value tag and is not read by equality",
+  "native_cases": 6,
+  "native_scope": "real entity constructors, alias/distinct, dead reference and same-number replacement, both operand orders; no authored object rows or branch replacement",
+  "relocations": 630,
+  "unchanged_conditional_instructions": 226,
+  "original_code_sanitized": false,
+  "subtype_struct_execution": false,
+  "subtype_rule": "tag7 equality never reads object row metadata; application to Struct is source/dispatch qualified, not a separately executed native Struct constructor",
+  "port_limits": "Port Struct/entity use separate namespaces. Runtime-issued Struct ID/token validates ownership; entity full epoch/slot/generation stays opaque. Array/Function/other opaque representations not enabled.",
+  "private_function_hashes": [
+    {
+      "start": "0x463550",
+      "end": "0x463689",
+      "sha256": "c6b55307676cae8cbf55a864032cf9eb8100d1ff7ce002040d164b73293ed95f"
+    },
+    {
+      "start": "0x4636a0",
+      "end": "0x463844",
+      "sha256": "a64fa48c5557430b72c19d1cc7d90bd6bf4760cfc52953ab563a6442d0962878"
+    },
+    {
+      "start": "0x4637bb",
+      "end": "0x4637ec",
+      "sha256": "2d8610ade2fde67928122e3a1009efa33b3afc3e7e98ecb1fddbe2cb4d168e18"
+    },
+    {
+      "start": "0x465ec9",
+      "end": "0x465efe",
+      "sha256": "b913370ee6cc8d92932d78671391b78d8dc6e7f2ed9420d3a1afb0a8598e8e2f"
+    }
+  ],
+  "tag7_NE_semantics": "0x465ec9..0x465efe compares uint16 IDs with setne, writes integer tag5, releases both original references"
+}

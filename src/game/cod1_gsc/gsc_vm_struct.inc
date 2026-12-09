@@ -10,6 +10,31 @@ static int struct_value_valid(const GscRuntime *r,const Value *value) {
     return r&&r->structs_enabled&&value&&value->kind==V_STRUCT&&
         struct_identity_valid(r,value->object,value->object_token);
 }
+/* Original tag 7 compares VM object references, including dead references,
+ * rather than their fields or current host liveness. The port has separate
+ * identity namespaces: never compare a Struct ID with an entity slot. Array
+ * and other opaque representations need their own qualified identity path. */
+static int object_reference_compare(GscRuntime *r,int op,const Value *a,
+                                    const Value *b,int line,Value *out) {
+    const Value *values[2];int n,equal;
+    if(op!=T_EQ&&op!=T_NE)
+        return rfail(r,line,"unsupported object reference operator");
+    values[0]=a;values[1]=b;
+    for(n=0;n<2;n++) {
+        const Value *v=values[n];
+        if(v->kind==V_STRUCT) {
+            if(!struct_value_valid(r,v))
+                return rfail(r,line,"invalid structure comparison identity");
+        } else if(v->kind==V_ENTITY&&r->event_payloads_enabled) {
+            if(!v->entity.epoch||!v->entity.generation)
+                return rfail(r,line,"malformed entity comparison identity");
+        } else return rfail(r,line,"unsupported object comparison type");
+    }
+    equal=a->kind==b->kind&&(a->kind==V_STRUCT?
+        a->object==b->object:entity_ref_equal(&a->entity,&b->entity));
+    memset(out,0,sizeof(*out));out->kind=V_NUMBER;out->integer=1;
+    out->number=(float)(op==T_EQ?equal:!equal);return 1;
+}
 static int struct_call(GscRuntime *r,const Value *args,int argc,int line,Value *out) {
     Value result;
     if(!r)return 0;

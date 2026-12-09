@@ -1,0 +1,75 @@
+diff --git a/src/game/cod1_gsc/gsc_fixture.c b/src/game/cod1_gsc/gsc_fixture.c
+index de65c07..6db7863 100644
+--- a/src/game/cod1_gsc/gsc_fixture.c
++++ b/src/game/cod1_gsc/gsc_fixture.c
+@@ -5224,6 +5224,8 @@ static int eval_inner(GscRuntime *r,Frame *f,int index,int depth,Value *out,int
+         out->kind=V_NUMBER;out->integer=1;out->number=1;return 1;
+     }
+     if(!eval(r,f,e->b,depth+1,&b,line))return 0;
++    if(a.kind==V_STRUCT||b.kind==V_STRUCT)
++        return object_reference_compare(r,e->op,&a,&b,line,out);
+     if(animation_namespace_kind(a.kind)||animation_namespace_kind(b.kind))return animation_namespace_compare(r,e->op,&a,&b,line,out);
+     if(a.kind==V_ANIMATION||b.kind==V_ANIMATION)return animation_compare(r,e->op,&a,&b,line,out);
+     if(a.kind==V_VEHICLE_NODE||b.kind==V_VEHICLE_NODE)return vehicle_node_compare(r,e->op,&a,&b,line,out);
+diff --git a/src/game/cod1_gsc/gsc_vm_results.inc b/src/game/cod1_gsc/gsc_vm_results.inc
+index 7a612ff..1e79519 100644
+--- a/src/game/cod1_gsc/gsc_vm_results.inc
++++ b/src/game/cod1_gsc/gsc_vm_results.inc
+@@ -200,6 +200,8 @@ static int results_node_push(GscRuntime *r,Task *task,int frame,int expression,i
+ }
+ static int results_operator(GscRuntime *r,const Expr *e,Value a,Value b,int line,Value *out) {
+     int k;memset(out,0,sizeof(*out));
++    if(e->kind!=E_UNARY&&(a.kind==V_STRUCT||b.kind==V_STRUCT))
++        return object_reference_compare(r,e->op,&a,&b,line,out);
+     if(animation_namespace_kind(a.kind)||animation_namespace_kind(b.kind))return animation_namespace_compare(r,e->op,&a,&b,line,out);
+     if(a.kind==V_ANIMATION||b.kind==V_ANIMATION)return animation_compare(r,e->op,&a,&b,line,out);
+     if(a.kind==V_HUDELEM||b.kind==V_HUDELEM)return hud_compare(r,e->op,&a,&b,line,out);
+@@ -226,11 +228,7 @@ static int results_operator(GscRuntime *r,const Expr *e,Value a,Value b,int line
+      * selected only by the explicit payload runtime. Older modes stay strict. */
+     if(r->event_payloads_enabled&&a.kind==V_ENTITY&&b.kind==V_ENTITY&&
+        (e->op==T_EQ||e->op==T_NE)) {
+-        if(!a.entity.epoch||!a.entity.generation||!b.entity.epoch||!b.entity.generation)
+-            return rfail(r,line,"malformed entity comparison identity");
+-        k=entity_ref_equal(&a.entity,&b.entity);
+-        out->kind=V_NUMBER;out->integer=1;out->number=(float)(e->op==T_EQ?k:!k);
+-        return 1;
++        return object_reference_compare(r,e->op,&a,&b,line,out);
+     }
+     if(e->op=='+'&&string_vector_concat_pair(r,&a,&b))return string_vector_concat(r,&a,&b,line,out);
+     if(r->vector_arithmetic_enabled&&(a.kind==V_VECTOR||b.kind==V_VECTOR)&&
+diff --git a/src/game/cod1_gsc/gsc_vm_struct.inc b/src/game/cod1_gsc/gsc_vm_struct.inc
+index 3ffa956..967d7af 100644
+--- a/src/game/cod1_gsc/gsc_vm_struct.inc
++++ b/src/game/cod1_gsc/gsc_vm_struct.inc
+@@ -10,6 +10,31 @@ static int struct_value_valid(const GscRuntime *r,const Value *value) {
+     return r&&r->structs_enabled&&value&&value->kind==V_STRUCT&&
+         struct_identity_valid(r,value->object,value->object_token);
+ }
++/* Original tag 7 compares VM object references, including dead references,
++ * rather than their fields or current host liveness. The port has separate
++ * identity namespaces: never compare a Struct ID with an entity slot. Array
++ * and other opaque representations need their own qualified identity path. */
++static int object_reference_compare(GscRuntime *r,int op,const Value *a,
++                                    const Value *b,int line,Value *out) {
++    const Value *values[2];int n,equal;
++    if(op!=T_EQ&&op!=T_NE)
++        return rfail(r,line,"unsupported object reference operator");
++    values[0]=a;values[1]=b;
++    for(n=0;n<2;n++) {
++        const Value *v=values[n];
++        if(v->kind==V_STRUCT) {
++            if(!struct_value_valid(r,v))
++                return rfail(r,line,"invalid structure comparison identity");
++        } else if(v->kind==V_ENTITY&&r->event_payloads_enabled) {
++            if(!v->entity.epoch||!v->entity.generation)
++                return rfail(r,line,"malformed entity comparison identity");
++        } else return rfail(r,line,"unsupported object comparison type");
++    }
++    equal=a->kind==b->kind&&(a->kind==V_STRUCT?
++        a->object==b->object:entity_ref_equal(&a->entity,&b->entity));
++    memset(out,0,sizeof(*out));out->kind=V_NUMBER;out->integer=1;
++    out->number=(float)(op==T_EQ?equal:!equal);return 1;
++}
+ static int struct_call(GscRuntime *r,const Value *args,int argc,int line,Value *out) {
+     Value result;
+     if(!r)return 0;

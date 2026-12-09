@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 259,
+  "last_completed_development_iteration": 260,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 195,
+    "completed_iterations_since_anchor": 196,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 259
+      "last_checked_iteration": 260
     }
   },
   "last_full_training_attempt": {
@@ -989,37 +989,52 @@
         "actual_game_runs": 0,
         "performance_claim": false,
         "evidence": "evidence/iteration-0259/README.md"
+      },
+      {
+        "id": "E0262-typed-Struct-object-reference-comparison",
+        "iteration": 260,
+        "source_parent": "24c2864eb8c3fa510fd7f865faec35542854c2fd",
+        "production_src_tree": "c8b8669083f10ee354b5bbc0e4d627e4c7271d61",
+        "status": "STRUCT_ENTITY_TYPED_REFERENCE_COMPARISON_PASS",
+        "active_production_changed": true,
+        "shared_client_ABI_changed": false,
+        "private_Runtime_layout_changed": false,
+        "candidate_Sessions": 6,
+        "original_native_cases": 6,
+        "actual_game_runs": 0,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0260/README.md"
       }
     ],
     "last_research_result": {
-      "id": "E0261-struct-archive-issued-identity",
-      "iteration": 259,
-      "source_parent": "c80ba9fea772e467d2ba1729b19d1e2dedc0dd15",
-      "production_src_tree": "034e1632be75dfd55c0772b92ea4df9defd9de3e",
-      "status": "PRIVATE_STRUCT_ARCHIVE_IDENTITY_PASS",
+      "id": "E0262-typed-Struct-object-reference-comparison",
+      "iteration": 260,
+      "source_parent": "24c2864eb8c3fa510fd7f865faec35542854c2fd",
+      "production_src_tree": "c8b8669083f10ee354b5bbc0e4d627e4c7271d61",
+      "status": "STRUCT_ENTITY_TYPED_REFERENCE_COMPARISON_PASS",
       "active_production_changed": true,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
-      "candidate_Sessions": 14,
-      "archive_queue_active": false,
+      "candidate_Sessions": 6,
+      "original_native_cases": 6,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0259/README.md"
+      "evidence": "evidence/iteration-0260/README.md"
     },
     "last_component_result": {
-      "id": "E0261-struct-archive-issued-identity",
-      "iteration": 259,
-      "source_parent": "c80ba9fea772e467d2ba1729b19d1e2dedc0dd15",
-      "production_src_tree": "034e1632be75dfd55c0772b92ea4df9defd9de3e",
-      "status": "PRIVATE_STRUCT_ARCHIVE_IDENTITY_PASS",
+      "id": "E0262-typed-Struct-object-reference-comparison",
+      "iteration": 260,
+      "source_parent": "24c2864eb8c3fa510fd7f865faec35542854c2fd",
+      "production_src_tree": "c8b8669083f10ee354b5bbc0e4d627e4c7271d61",
+      "status": "STRUCT_ENTITY_TYPED_REFERENCE_COMPARISON_PASS",
       "active_production_changed": true,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
-      "candidate_Sessions": 14,
-      "archive_queue_active": false,
+      "candidate_Sessions": 6,
+      "original_native_cases": 6,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0259/README.md"
+      "evidence": "evidence/iteration-0260/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1065,19 +1080,19 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0261-struct-archive-issued-identity",
-      "iteration": 259,
-      "source_parent": "c80ba9fea772e467d2ba1729b19d1e2dedc0dd15",
-      "production_src_tree": "034e1632be75dfd55c0772b92ea4df9defd9de3e",
-      "status": "PRIVATE_STRUCT_ARCHIVE_IDENTITY_PASS",
+      "id": "E0262-typed-Struct-object-reference-comparison",
+      "iteration": 260,
+      "source_parent": "24c2864eb8c3fa510fd7f865faec35542854c2fd",
+      "production_src_tree": "c8b8669083f10ee354b5bbc0e4d627e4c7271d61",
+      "status": "STRUCT_ENTITY_TYPED_REFERENCE_COMPARISON_PASS",
       "active_production_changed": true,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
-      "candidate_Sessions": 14,
-      "archive_queue_active": false,
+      "candidate_Sessions": 6,
+      "original_native_cases": 6,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0259/README.md"
+      "evidence": "evidence/iteration-0260/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1320,10 +1335,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NCR-100A4S_EQ",
+      "id": "NCR-100A4S_EQ_ARRAY",
       "status": "IN_PROGRESS",
       "priority": "P1/P4",
-      "next_concrete_step": "NCR-100A4S_EQ / P1/P4: restore original VM object-reference comparison semantics from the new genuine control frontier. E0261 private Struct archive support is complete for issued Runtime IDs; do not repeat its7cases/config or vehicle primitive matrix. Use the authored a==b control and actual common comparison producers in gsc_fixture.c/gsc_vm_results.inc. Establish the original tag7 object-reference equality branch and type/mixed-object rules before implementing a shared typed comparison path; do not assume port namespaces share numeric IDs or enable all opaque tags mechanically. Preserve valid Runtime token/issued ID, entity full epoch/slot/generation, arrays/functions and existing numeric semantics. Run meaningful control/stack/public Session alias/distinct/cross-owner/refusal checks and changed GAME. NCR-100A4E6C is BLOCKED on genuine ENGINE server table/spatial/FS/DObj ownership, not GPU/assets/audio; leave E0260 e44369d proposal/base80a891a/GAME780f2cca untouched and NOT_APPLIED. It does not include new Struct support. Queue off/raw SAVE/frozen FS-server-owner-OFF/user artifacts unchanged."
+      "next_concrete_step": "NCR-100A4S_EQ_ARRAY / P1/P4: qualify Array reference comparison against the established original tag7 ID branch. Struct/Struct and Struct/qualified-Entity equality are complete; reuse E0262 six native cases and three Sessions/config, not their matrix. Trace actual array creation/assignment/parameter-copy/COW and Runtime ownership/token/handle reuse in gsc_vm_arrays.inc, gsc_vm_array_collect.inc, r238 COW and compact make/read. Establish which port identity corresponds to the original object before enabling Array comparison or mixed Array/Struct/entity cases. Preserve array value/COW behavior and refuse unqualified Function/opaque tags. Implement only with evidence, meaningful alias/distinct/copy/mutation/stale/cross-Runtime control/stack consumers and changed GAME. E6C stays BLOCKED genuine ENGINE SV/spatial/FS/DObj owner; E0260 e44369d/base80a891a/GAME780f2cca untouched NOT_APPLIED and lacks later Struct changes. Queue off/raw SAVE/frozen FS-server-owner-OFF/user artifacts unchanged."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -1419,11 +1434,11 @@
       "Struct_identity_admitted": true
     },
     "last_compiled_GAME": {
-      "iteration": 259,
-      "source_src_tree": "034e1632be75dfd55c0772b92ea4df9defd9de3e",
-      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0259\\game-v1-windows-x86\\bin\\qagamex86.dll",
-      "bytes": 4070400,
-      "sha256": "1bb1cec44e870456cdb875d253b5e5e23528669717e27769aa756b5472c5781d",
+      "iteration": 260,
+      "source_src_tree": "c8b8669083f10ee354b5bbc0e4d627e4c7271d61",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0260\\game-v1-windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4071424,
+      "sha256": "45c05aacf522b476691f5f028804347631d3789c66bd56679c8590d0f26fd67a",
       "distributed": false,
       "game_acceptance": false
     },
@@ -1528,7 +1543,7 @@
       "iteration": 259,
       "struct_field_lifetime": "Runtime-owned unchanged",
       "event_archive_enabled": false,
-      "equality_restored": false,
+      "equality_restored": "Struct subset E0262; Array/Function mapping pending",
       "evidence": "evidence/iteration-0259/README.md"
     },
     "vehicle_retirement_owner_blocker": {
@@ -1579,6 +1594,12 @@
       ],
       "audio_device_required_for_alias_registration": false,
       "candidate_stays_not_applied": true
+    },
+    "struct_reference_comparison": {
+      "status": "STRUCT_ENTITY_TYPED_REFERENCE_COMPARISON_PASS",
+      "iteration": 260,
+      "scope": "Struct/Struct and Struct/qualified-Entity; arrays/functions remain refused",
+      "evidence": "evidence/iteration-0260/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -2066,6 +2087,14 @@
       "blocks_independent_P1_to_P9": false,
       "automatic_next_iteration_requirement": false,
       "evidence": "evidence/iteration-0259/README.md"
+    },
+    {
+      "id": "E0262-typed-Struct-object-reference-comparison",
+      "status": "TESTING_COMPONENT_ACCEPTED",
+      "scope": "Struct comparison and existing entity identity; no full heap/GC/campaign/SAVE claim",
+      "blocks_independent_P1_to_P9": false,
+      "automatic_next_iteration_requirement": false,
+      "evidence": "evidence/iteration-0260/README.md"
     }
   ],
   "preserved_gameplay_evidence": [

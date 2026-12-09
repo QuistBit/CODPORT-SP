@@ -200,6 +200,8 @@ static int results_node_push(GscRuntime *r,Task *task,int frame,int expression,i
 }
 static int results_operator(GscRuntime *r,const Expr *e,Value a,Value b,int line,Value *out) {
     int k;memset(out,0,sizeof(*out));
+    if(e->kind!=E_UNARY&&(a.kind==V_STRUCT||b.kind==V_STRUCT))
+        return object_reference_compare(r,e->op,&a,&b,line,out);
     if(animation_namespace_kind(a.kind)||animation_namespace_kind(b.kind))return animation_namespace_compare(r,e->op,&a,&b,line,out);
     if(a.kind==V_ANIMATION||b.kind==V_ANIMATION)return animation_compare(r,e->op,&a,&b,line,out);
     if(a.kind==V_HUDELEM||b.kind==V_HUDELEM)return hud_compare(r,e->op,&a,&b,line,out);
@@ -226,11 +228,7 @@ static int results_operator(GscRuntime *r,const Expr *e,Value a,Value b,int line
      * selected only by the explicit payload runtime. Older modes stay strict. */
     if(r->event_payloads_enabled&&a.kind==V_ENTITY&&b.kind==V_ENTITY&&
        (e->op==T_EQ||e->op==T_NE)) {
-        if(!a.entity.epoch||!a.entity.generation||!b.entity.epoch||!b.entity.generation)
-            return rfail(r,line,"malformed entity comparison identity");
-        k=entity_ref_equal(&a.entity,&b.entity);
-        out->kind=V_NUMBER;out->integer=1;out->number=(float)(e->op==T_EQ?k:!k);
-        return 1;
+        return object_reference_compare(r,e->op,&a,&b,line,out);
     }
     if(e->op=='+'&&string_vector_concat_pair(r,&a,&b))return string_vector_concat(r,&a,&b,line,out);
     if(r->vector_arithmetic_enabled&&(a.kind==V_VECTOR||b.kind==V_VECTOR)&&

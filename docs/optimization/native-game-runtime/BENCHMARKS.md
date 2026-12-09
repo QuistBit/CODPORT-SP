@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0262/0260 — semantic reconstruction, no speed claim.**6original native cases,6public Sessions total plus classic/refusal leaves; GAME `45c05aacf522b476691f5f028804347631d3789c66bd56679c8590d0f26fd67a`. CPU/wall/memory process receipts retained for reproducibility only, no comparable A/B or full server tick measurement. [E0262 / typed object-reference comparison](evidence/iteration-0260/README.md)
+
 **E0261/0259 — semantic admission, no timing comparison.**2baseline/14candidate Sessions total; saved401 versus mutated Struct402 and direct GC/COW roots verified. GAME SHA1bb1cec44e870456cdb875d253b5e5e23528669717e27769aa756b5472c5781d. Compiler/component CPU and wall receipts are not full tick performance; no speed claim. [E0261 / Runtime-owned Struct wait identities](evidence/iteration-0259/README.md)
 
 **E0260/0258 — architectural owner restoration, no CPU/wall A/B.** In isolated candidate actual child fields3→0, orphan root1→0, sharedrefs2→1;44Session checks across plain/ASan VM/Session. Candidate GAME60TUs/link SHA780f2cca9f31e34f68ee9ce3315e5951fbc61a880018019604b5d7dac98344cc, inactive. Resource receipts describe components/builds, not full server tick cost; no performance gain claimed. [E0260 / isolated child-retirement facade patch](evidence/iteration-0258/README.md)

@@ -5224,6 +5224,8 @@ static int eval_inner(GscRuntime *r,Frame *f,int index,int depth,Value *out,int 
         out->kind=V_NUMBER;out->integer=1;out->number=1;return 1;
     }
     if(!eval(r,f,e->b,depth+1,&b,line))return 0;
+    if(a.kind==V_STRUCT||b.kind==V_STRUCT)
+        return object_reference_compare(r,e->op,&a,&b,line,out);
     if(animation_namespace_kind(a.kind)||animation_namespace_kind(b.kind))return animation_namespace_compare(r,e->op,&a,&b,line,out);
     if(a.kind==V_ANIMATION||b.kind==V_ANIMATION)return animation_compare(r,e->op,&a,&b,line,out);
     if(a.kind==V_VEHICLE_NODE||b.kind==V_VEHICLE_NODE)return vehicle_node_compare(r,e->op,&a,&b,line,out);
