@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0254/0252 — ownership qualification, no performance series.**6public Session cases/config plain+ASan PASS, zero new compiler warnings. CPU/wall/peak-memory fields in receipts account for whole authored component processes; no A/B speed claim or full-tick extrapolation. Production unchanged; same-source E0253 GAME60TUs/link reused SHA9523e3ae4772e5271b920d9ee9e7501651b88853be25ddaa30fd10da346e2945. No software FPS or actual game measurement. [E0254 / held entity and native object owners](evidence/iteration-0252/README.md)
+
 **E0253/0251 — typed C-scope ownership, no timing series.** Fresh scoped6/R203 refusal2/grandchild7 Sessions/config plain+ASan PASS. New private Runtime scope/layout and child condition compiled with actual consumers; GAME60TUs/link/2090existing warnings SHA9523e3ae4772e5271b920d9ee9e7501651b88853be25ddaa30fd10da346e2945. Compile/function CPU/wall/memory are accounting only; no speed/full-tick estimate. [E0253 / typed prepared script scope](evidence/iteration-0251/README.md)
 
 **E0252/0250 — new lifetime role acceptance, no timing series.** Fresh7Session/config plain+ASan: depth2/retired map parent/actual slot reuse4/control-selected due ordering/cancel/OOM/reentry PASS. Production/source unchanged; E0251 GAME SHAc0a51d96f13719840c341f832695d73aa97f5edbd99cccf4fe62517962cfb23d/60TUs/link/2090existing warnings reused. Child CPU/wall/memory describe compile/function accounting, not acceleration or full server tick. [E0252 / actual grandchild and retired map parent](evidence/iteration-0250/README.md)

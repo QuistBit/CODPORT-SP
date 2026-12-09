@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0254/0252 — no production/private/public ABI change.** Actual unchanged VM/native/Session TUs compile with the new held-entity component in plain+ASan. Same-source E0253 GAME/export proof reused. Original tag7 is a VM object ID with its own lifetime, not a port GscEntityRef ABI or Actor allocation pin; archive admission remains refused. [E0254 / held entity and native object owners](evidence/iteration-0252/README.md)
+
 **E0253/0251 — private Runtime adds lexical PreparedEntryScriptScope pointer; public ABI unchanged.**4private sources, generic privacy hook and typed prepared-child boundary; live pointer cleared before sequence exit. Actual VM/Session TUs and GAME60TUs/link/dllEntry-vmMain PASS. No shared header/export change or production queue activation. [E0253 / typed prepared script scope](evidence/iteration-0251/README.md)
 
 **E0252/0250 — configured-root grandchild lifetime evidence; public ABI unchanged.** Fresh actual Session/VM fixture in separate TUs plain+ASan; no production/header/layout/export change. Exact-source E0251 GAME/dllEntry-vmMain evidence reused; queue profile off. [E0252 / actual grandchild and retired map parent](evidence/iteration-0250/README.md)
