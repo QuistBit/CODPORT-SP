@@ -1,5 +1,7 @@
 # Configuration status
 
+**E0237/0235 — Original resources/CFG unchanged.105VFS/plain+ASan preserve3resource/51StringEd-file/config/guard controls while exercising real unique/rewind/close ZIP owners.** [evidence/native ZIP reopen owner](evidence/iteration-0235/README.md)
+
 **E0236/0234 — Original CFG/resources unchanged; actual native .menu admission restored, inherited protocol-demo exception removed.100VFS/plain+ASan retain resource/config persistence and guard checks. Runtime integration pending.** [evidence/native loose admission](evidence/iteration-0234/README.md)
 
 **E0235/0233 — package precedence for repeated prefixes corrected.** Four real ZIP/loose collision cases now select the package entry, matching native normalization.44VFS groups/plain+ASan preserve original resources/config persistence. Existing key/path/pure guards retained; key namespace requires its own consumer audit. [evidence/native reader ABI and prefixes](evidence/iteration-0233/README.md)

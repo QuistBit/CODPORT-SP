@@ -1,5 +1,7 @@
 # Нативный серверный runtime GAME
 
+**Итерация0235/E0237 — подтверждён native ZIP reopen owner.** Существующие128B snapshot/80B file_info/108B read-state соответствуют direct native leaf; production оставлен без правок.11native/ZIP groups/plain+ASan/live0,105VFS; ENGINE E0236 переиспользован. [Evidence/границы](native-game-runtime/evidence/iteration-0235/README.md). Active-shared snapshot/native current-open и16KiB-vs64KiB allocation — H4B; ускорение/прохождение не заявлены.
+
 **Итерация0234/E0236 — восстановлен допуск loose-файлов.** Native список разрешённых суффиксов и checksum gate заменили RTCW demo/menu расхождение; короткие строки проверяются до suffix pointer.56native cases/plain+ASan,100VFS/ENGINE1TU+link;9admission+1checksum-gate differences→candidate0. [Patch/evidence/границы](native-game-runtime/evidence/iteration-0234/README.md). Native ZIP owner — следующий H4; review не активирован, ускорение/прохождение не заявлены.
 
 **Итерация0233/E0235 — уточнён native read ABI, исправлена нормализация префиксов.** Четвёртый policy независим от unique; обычный API соответствует policy0. Цикл снимает все ведущие разделители и сохраняет приоритет PK3 над loose-файлом.35native groups/6полных функций/plain+ASan,44VFS/ENGINE1TU+link;4control differences→candidate0. [Patch/evidence/границы](native-game-runtime/evidence/iteration-0233/README.md). Nonzero owner/native restricted/ZIP/copy интеграция отдельна; review не активирован, ускорение/прохождение не заявлены.

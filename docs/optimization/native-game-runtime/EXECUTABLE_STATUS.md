@@ -1,5 +1,7 @@
 # Native executable status
 
+**E0237/0235 — No new production build/distribution. Unchanged E0236 ENGINE/3DLL hashes and compile receipts reused; actual unzip.c and VFS compiled in new plain/ASan components. User E0185 GAME/ZIP unchanged.** [evidence/native ZIP reopen owner](evidence/iteration-0235/README.md)
+
 **E0236/0234 — Review ENGINE files.c rebuilt,61qualified objects/link/3DLLreuse/no warnings. No new distribution or activation; E0185 user archives retained.** [evidence/native loose admission](evidence/iteration-0234/README.md)
 
 **E0235/0233 — reader review ENGINE built, no new distribution.** files.c1freshTU+61qualified objects/link/3DLLreuse/no warnings. [Dependency/header/source/module hashes](evidence/iteration-0233/validation-summary.json). Source activation/full-game/naming remain pending; E0185 archives retained. [evidence/native reader ABI and prefixes](evidence/iteration-0233/README.md)

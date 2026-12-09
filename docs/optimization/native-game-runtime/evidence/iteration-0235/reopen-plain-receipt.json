@@ -1,0 +1,71 @@
+{
+  "status": "passed",
+  "asan": false,
+  "runner_sha256": "bef64e9bd06ed94ae9c5acc3716504c55da015584741ff01f02fcd6f7a96a25a",
+  "fixture_sha256": "66cba1638f796e428036e790ef5743f5329467c160fda6cf31c28deac5015d57",
+  "generated_source_sha256": "b1a7f7ddd643313b5a73ff40c18c1db59c57219a8a5342571e3fd6a833072307",
+  "descriptor_sha256": "f8fefa3c8d5b53295e44e931f60eae1afccd0c76057de1b68d96b8ffd1038263",
+  "production_files_sha256": "f28299c1102ad4424f8636a66ae39032aee6a07d4e1a0c9a6ac17d6e3e8b43be",
+  "production_unzip_sha256": "bd3e5f868ba2c9f17434b8225c9c26d7d5388e81ccab6d05ecf263cb86dc6b49",
+  "production_unzip_header_sha256": "c69f57af42f8a1f1778b167edff0b37eda53a412dd463d62ebc9bce2973a749b",
+  "original_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/W3",
+        "/WX",
+        "/O2",
+        "/MT",
+        "/Gy",
+        "/Oy-",
+        "/std:c11",
+        "/DWIN32",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0235\\proposal\\src",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0235\\reopen-v2-plain\\test.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0235\\proposal\\src\\qcommon\\unzip.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0215\\engine-v2-windows-x86\\obj\\wolf\\q_shared.obj",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0235\\reopen-v2-plain\\test.exe",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0235\\reopen-v2-plain\\",
+        "/link",
+        "/OPT:REF"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0235\\reopen-v2-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 2.026655799942091,
+      "user_cpu_seconds": 1.921875,
+      "kernel_cpu_seconds": 0.3125,
+      "cpu_seconds": 2.234375,
+      "peak_working_set_bytes": 36896768,
+      "peak_pagefile_bytes": 34217984,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0235\\reopen-v2-plain\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0235\\reopen-v2-plain\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0235\\reopen-v2-plain\\test.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0235\\reopen-v2-plain\\fixture.pk3"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0235\\reopen-v2-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.10302449995651841,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.046875,
+      "peak_working_set_bytes": 27549696,
+      "peak_pagefile_bytes": 22798336,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0235\\reopen-v2-plain\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0235\\reopen-v2-plain\\run.stderr.log"
+    }
+  ],
+  "result": "PASS reopen_groups=11 full_native_functions=1 native_bytes=69 layout=128 file_info=80 read_state=108 source_unchanged=1 clone_stream_cleared=1 actual_ZIP_read_rewind=1 live=0\n"
+}

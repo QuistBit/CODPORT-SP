@@ -1,0 +1,18 @@
+{
+  "status": "ZIP_REOPEN_OWNER_COMPONENT_PASS",
+  "source_change": false,
+  "accepted_review_retained": "7f6b9649d5f3358b3e3787654409a78ac836ab47",
+  "reopen": "open rb; return NULL on open failure; allocate/copy128B; replace FILE pointer; clear new active-reader pointer without modifying source",
+  "counts": {
+    "reopen_groups": 11,
+    "VFS_groups": 105,
+    "live": 0,
+    "native_functions": 1,
+    "native_bytes": 69,
+    "native_jumps": 1
+  },
+  "actual_provider": "complete current unzip.c on authored stored/deflated archives; source idle/active metadata, independent clones, read/rewind/interleave and missing path",
+  "ENGINE_scope": "three simultaneous unique handles on idle pack and later closed shared read; mixed active shared→unique is not accepted",
+  "remaining": "native CRT heap/zone allocation policy, native current-file opener/16KiB-vs64KiB buffer/decompress owner, arbitrary snapshot/lifetime and OOM behavior",
+  "no_performance_or_game_claim": true
+}

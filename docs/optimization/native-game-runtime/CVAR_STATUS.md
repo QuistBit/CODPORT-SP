@@ -1,5 +1,7 @@
 # Cvar status
 
+**E0237/0235 — No Cvar change. Native/current decompression buffer-size default difference is an allocation/provider contract, not justification for a guessed Cvar.** [evidence/native ZIP reopen owner](evidence/iteration-0235/README.md)
+
 **E0236/0234 — Existing fs_restrict/server-count OR is exercised in all four combinations on actual production consumers. No Cvar registration/default/flags changed; no invented toggle.** [evidence/native loose admission](evidence/iteration-0234/README.md)
 
 **E0235/0233 — no Cvar change.** Loose-file native read exercised with actual zero-valued restrict/debug/copy providers; their broader admission behavior is H3. Fourth read policy is a call argument, not an invented Cvar. [evidence/native reader ABI and prefixes](evidence/iteration-0233/README.md)

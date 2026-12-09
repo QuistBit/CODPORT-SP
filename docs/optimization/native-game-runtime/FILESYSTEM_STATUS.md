@@ -1,5 +1,7 @@
 # Filesystem status
 
+**E0237/0235 — Direct ZIP reopen/layout MATCHED at declared boundary; production unchanged.11native groups/plain+ASan,105VFS. Native full current-open/CRT pool and ENGINE active-shared snapshot contract remain H4B, no general ZIP lifetime acceptance.** [evidence/native ZIP reopen owner](evidence/iteration-0235/README.md)
+
 **E0236/0234 — Native loose admission/checksum gate MATCHED at declared boundary: cfg/menu/svg/game/dat allowed under restrict/server count; cfg/menu/game/dat checksum-exempt.56native/100VFS/plain+ASan, control9+1→candidate0. Native ZIP/copy owner and raw RNG sequence remain unaccepted.** [evidence/native loose admission](evidence/iteration-0234/README.md)
 
 **E0235/0233 — native read ABI/normal prefixes MATCHED at declared boundary.** cdecl four-arg reader, two adapters, independent unique/policy, allocator partitions and normal/exists path modes qualified. Normal read removes all leading separators, restoring ZIP precedence.35native groups/plain+ASan/44actualVFS;4control differences→0. Restricted suffix/native ZIP/copy/nonzero caller lifetime remain separate. [evidence/native reader ABI and prefixes](evidence/iteration-0233/README.md)

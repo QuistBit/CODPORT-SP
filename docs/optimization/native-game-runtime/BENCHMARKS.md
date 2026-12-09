@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0237/0235 — Contract diagnostic, no speed claim.11native ZIP groups/69B/1branch/plain+ASan/live0 and105VFS. Production/4binary hashes unchanged; E0236 ENGINE build reused. Component CPU/wall/memory recorded, no allocation-pool/whole-reader performance inference.** [evidence/native ZIP reopen owner](evidence/iteration-0235/README.md)
+
 **E0236/0234 — Correctness only, no speed claim.56native cases/35admitted/21rejected/11RNGcalls and100VFS/plain+ASan; control9+1differences→candidate0. ENGINE1TU+61objects/link/3DLLreuse. CPU/wall/memory and binary hashes retained in validation-summary; no path-latency or full server inference.** [evidence/native loose admission](evidence/iteration-0234/README.md)
 
 **E0235/0233 — reader ABI/precedence correctness, no speed claim.** Windows VPS/x86 MSVC14.52:35native groups/6full functions2264B/86branches/plain+ASan,27real opens/23closes/27cookie checks.44production VFS groups, control4prefix differences→candidate0. ENGINE1freshTU+61qualified objects/link/3DLLreuse. [Commands/hashes/CPU/wall/memory](evidence/iteration-0233/validation-summary.json). No full reader branch-coverage, latency A/B or full server inference. [evidence/native reader ABI and prefixes](evidence/iteration-0233/README.md)

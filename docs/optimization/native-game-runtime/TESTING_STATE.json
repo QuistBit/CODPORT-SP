@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 234,
+  "last_completed_development_iteration": 235,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 170,
+    "completed_iterations_since_anchor": 171,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 234
+      "last_checked_iteration": 235
     }
   },
   "last_full_training_attempt": {
@@ -452,54 +452,48 @@
       }
     ],
     "last_research_result": {
-      "id": "E0236-loose-admission",
-      "iteration": 234,
-      "source_parent": "c4e45a348a1ca562ed2c5b770e62f2a8fdd0191e",
+      "id": "E0237-ZIP-reopen-owner",
+      "iteration": 235,
+      "source_parent": "0af3251fcb65a173de4debc5f793a04cde22af13",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
       "candidate_tree": "7f6b9649d5f3358b3e3787654409a78ac836ab47",
       "candidate_src_tree": "227d3dcb1c78725d13a0e510125ee47be3138cdd",
-      "status": "LOOSE_ADMISSION_COMPONENT_PASS",
+      "status": "ZIP_REOPEN_OWNER_COMPONENT_PASS",
       "active_production_changed": false,
-      "proposal_changed": true,
-      "native_groups": 56,
-      "control_admission_differences": 9,
-      "control_random_gate_differences": 1,
-      "candidate_mismatches": 0,
-      "VFS_groups": 100,
-      "native_complete_functions": 6,
-      "native_conditional_instructions": 86,
+      "proposal_changed": false,
+      "reopen_groups": 11,
+      "VFS_groups": 105,
+      "native_complete_functions": 1,
+      "native_conditional_instructions": 1,
       "host_asan": true,
-      "ENGINE_fresh_TUs": 1,
-      "ENGINE_reused_TUs": 61,
+      "ENGINE_fresh_TUs": 0,
+      "ENGINE_build_reused_from": 234,
       "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0234/README.md"
+      "evidence": "evidence/iteration-0235/README.md"
     },
     "last_component_result": {
-      "id": "E0236-loose-admission",
-      "iteration": 234,
-      "source_parent": "c4e45a348a1ca562ed2c5b770e62f2a8fdd0191e",
+      "id": "E0237-ZIP-reopen-owner",
+      "iteration": 235,
+      "source_parent": "0af3251fcb65a173de4debc5f793a04cde22af13",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
       "candidate_tree": "7f6b9649d5f3358b3e3787654409a78ac836ab47",
       "candidate_src_tree": "227d3dcb1c78725d13a0e510125ee47be3138cdd",
-      "status": "LOOSE_ADMISSION_COMPONENT_PASS",
+      "status": "ZIP_REOPEN_OWNER_COMPONENT_PASS",
       "active_production_changed": false,
-      "proposal_changed": true,
-      "native_groups": 56,
-      "control_admission_differences": 9,
-      "control_random_gate_differences": 1,
-      "candidate_mismatches": 0,
-      "VFS_groups": 100,
-      "native_complete_functions": 6,
-      "native_conditional_instructions": 86,
+      "proposal_changed": false,
+      "reopen_groups": 11,
+      "VFS_groups": 105,
+      "native_complete_functions": 1,
+      "native_conditional_instructions": 1,
       "host_asan": true,
-      "ENGINE_fresh_TUs": 1,
-      "ENGINE_reused_TUs": 61,
+      "ENGINE_fresh_TUs": 0,
+      "ENGINE_build_reused_from": 234,
       "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0234/README.md"
+      "evidence": "evidence/iteration-0235/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -545,29 +539,26 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0236-loose-admission",
-      "iteration": 234,
-      "source_parent": "c4e45a348a1ca562ed2c5b770e62f2a8fdd0191e",
+      "id": "E0237-ZIP-reopen-owner",
+      "iteration": 235,
+      "source_parent": "0af3251fcb65a173de4debc5f793a04cde22af13",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
       "candidate_tree": "7f6b9649d5f3358b3e3787654409a78ac836ab47",
       "candidate_src_tree": "227d3dcb1c78725d13a0e510125ee47be3138cdd",
-      "status": "LOOSE_ADMISSION_COMPONENT_PASS",
+      "status": "ZIP_REOPEN_OWNER_COMPONENT_PASS",
       "active_production_changed": false,
-      "proposal_changed": true,
-      "native_groups": 56,
-      "control_admission_differences": 9,
-      "control_random_gate_differences": 1,
-      "candidate_mismatches": 0,
-      "VFS_groups": 100,
-      "native_complete_functions": 6,
-      "native_conditional_instructions": 86,
+      "proposal_changed": false,
+      "reopen_groups": 11,
+      "VFS_groups": 105,
+      "native_complete_functions": 1,
+      "native_conditional_instructions": 1,
       "host_asan": true,
-      "ENGINE_fresh_TUs": 1,
-      "ENGINE_reused_TUs": 61,
+      "ENGINE_fresh_TUs": 0,
+      "ENGINE_build_reused_from": 234,
       "DLLs_reused": 3,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0234/README.md"
+      "evidence": "evidence/iteration-0235/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -618,9 +609,9 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_P9_task": {
-      "id": "P9M2A5H4",
+      "id": "P9M2A5H4B",
       "status": "TODO",
-      "next_concrete_step": "P9M2A5H4 qualify the native ZIP open/reopen and state-snapshot consumer boundary reached from complete reader4226a0 in exact iteration0234/proposal. Map49db40 entry/arguments and the native handle/current-file snapshot layout/copy before changing production minizip integration. Compare current unique/shared handle ownership, position restore, failed reopen cleanup and nested/interleaved file reads using actual ZIP providers and existing original-resource witnesses. Reuse closed loose admission/H1/H2A/reference/catalog proofs. Do not copy native128byte snapshots into the current unqualified structure, invent dummy ZIP callbacks, alter pure/path guards or activate shared client/OFF/server-owner reviews. Implement a demonstrated connected delta with affected-source/build/components; document a concrete dependency if the native provider cannot yet be executed."
+      "next_concrete_step": "P9M2A5H4B qualify complete native current-file opener49e6d0 and allocation/decompression lifetime before changing ZIP providers. Use unchanged iteration0235/proposal. E0237 establishes128byte unz_s/108byte read-state and69B reopen ownership, but not full ENGINE shared-active→unique snapshot safety. Map native current-open108B state/16384B compressed-buffer allocations and compare the current65536B default with actual allocation witnesses. Qualify error cleanup/coherency and real stored/deflate reads; preserve ownership and pure/path guards. Any buffer/allocator change requires sufficient functional/ASan checks and comparable CPU/wall/memory A/B/B/A, not a blind constant cut. Reuse closed reopen11groups/105VFS/resource/path proofs unless dependencies change; no automatic client/OFF/server-owner activation."
     },
     "pre_existing_CG_declaration_warnings": {
       "evidence": "evidence/iteration-0200/validation-summary.json",
@@ -655,11 +646,11 @@
       "replay_only_with_new_dependency": true
     },
     "user_config_owner_review": {
-      "status": "LOOSE_ADMISSION_COMPONENT_PASS",
+      "status": "ZIP_REOPEN_OWNER_COMPONENT_PASS",
       "candidate_tree": "7f6b9649d5f3358b3e3787654409a78ac836ab47",
       "candidate_src_tree": "227d3dcb1c78725d13a0e510125ee47be3138cdd",
       "not_applied": true,
-      "evidence": "evidence/iteration-0234/README.md",
+      "evidence": "evidence/iteration-0235/README.md",
       "remaining": [
         "BLOCKED native error7/UI export warning delivery, folder-list UI and Asian text/glyph consumers",
         "UI/CG bridge/visible escape gap/full Windows/menu ABI/startup/game",
@@ -770,6 +761,16 @@
       "short_suffix_bounded": true,
       "game_acceptance": false,
       "evidence": "evidence/iteration-0234/LOOSE_ADMISSION_CONTRACT.json"
+    },
+    "native_ZIP_reopen": {
+      "status": "H4A_COMPONENT_PASS_NATIVE_CURRENT_OPEN_PENDING",
+      "iteration": 235,
+      "entry": "0x49db40",
+      "layout": 128,
+      "production_unchanged": true,
+      "ENGINE_shared_active_snapshot_accepted": false,
+      "game_acceptance": false,
+      "evidence": "evidence/iteration-0235/ZIP_REOPEN_CONTRACT.json"
     }
   },
   "pending_game_acceptance": [

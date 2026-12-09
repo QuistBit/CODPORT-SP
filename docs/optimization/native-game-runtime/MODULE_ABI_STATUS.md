@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0237/0235 — No public ABI change. Native49db40 uses EAXpath/stack source; current x86 unz_s128/file_info80/read-state108 offsets qualify the direct owner contract, not all downstream raw snapshot uses.** [evidence/native ZIP reopen owner](evidence/iteration-0235/README.md)
+
 **E0236/0234 — No public ABI increment. FS_HasFileSuffix is private to files.c; current reader signature and H2 ordinary policy0 remain unchanged.** [evidence/native loose admission](evidence/iteration-0234/README.md)
 
 **E0235/0233 — original read ABI qualified, no public ABI change.** Native4226a0 has filename/output/unique/policy;422d90 supplies0,422d80 supplies1. Current three-arg reader remains ordinary policy0; unique is not policy. No synthetic public threaded API added. [evidence/native reader ABI and prefixes](evidence/iteration-0233/README.md)
