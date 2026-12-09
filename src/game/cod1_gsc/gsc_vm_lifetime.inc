@@ -54,18 +54,18 @@ static Task *task_acquire(GscRuntime *r,int line) {
         if(r->next_serial==UINT64_MAX) {rfail(r,line,"task serial exhausted");return NULL;}
         /* Both directories contain stable task pointers. Scan each contiguous
          * range directly, retaining the lowest eligible physical slot. No
-         * persistent free list: callbacks may change pins and owner refs. */
+         * persistent free list: callbacks may change pins and both retained owner classes. */
         {
             int embedded_count=r->task_count<GSC_LIFETIME_TASK_CAPACITY?r->task_count:GSC_LIFETIME_TASK_CAPACITY;
             for(n=0;n<embedded_count;n++) {
                 Task *candidate=r->lifetime_tasks[n];
-                if(candidate->status==TASK_DEAD&&candidate!=r->executing_task&&!candidate->host_entry_pins&&!candidate->retained_owner_refs) {
+                if(candidate->status==TASK_DEAD&&candidate!=r->executing_task&&!candidate->host_entry_pins&&!candidate->retained_owner_refs&&!candidate->retained_archive_refs) {
                     task=candidate;break;
                 }
             }
             if(!task)for(n=0;n<r->task_count-embedded_count;n++) {
                 Task *candidate=r->extra_tasks[n];
-                if(candidate->status==TASK_DEAD&&candidate!=r->executing_task&&!candidate->host_entry_pins&&!candidate->retained_owner_refs) {
+                if(candidate->status==TASK_DEAD&&candidate!=r->executing_task&&!candidate->host_entry_pins&&!candidate->retained_owner_refs&&!candidate->retained_archive_refs) {
                     task=candidate;break;
                 }
             }

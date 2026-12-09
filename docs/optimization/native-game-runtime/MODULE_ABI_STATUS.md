@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0248/0246 — private Task layout changed; public ABI unchanged.** Separate retained_archive_refs repairs exact-one MAIN composition without altering exported interfaces. Real33-parameter Session factory and actual consumers compiled in separate TUs; fresh GAME60TUs/link exports dllEntry/vmMain PASS. Queue profile remains unselected by GAME/Session. [E0248 / Session MAIN archive ownership](evidence/iteration-0246/README.md)
+
 **E0247/0245 — public factory signature and allocated-root component checked, ABI unchanged.** Actual35-parameter Runtime factory and production selectors/bootstrap are exercised with real allocated ownership, without synthetic public structs/ready fields. No production/interface/export delta; full Session/controller roles remain pending. [evidence/public VM root bootstrap](evidence/iteration-0245/README.md)
 
 **E0246/0244 — private function-identity predicate only; ABI/layout unchanged.** Archive retains full Program token/Runtime cookie/module/function identity; existing Value validation keeps its Runtime/capability/value/kind guards. V_LEVEL uses existing Runtime state ownership. No public header/signature/syscall/export change or native binary archive claim. [evidence/function and level archive owners](evidence/iteration-0244/README.md)

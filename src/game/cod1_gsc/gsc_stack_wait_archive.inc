@@ -4,6 +4,8 @@
  * Restore is bound to the same quiescent clock/queue checkpoint in this unit.
  * It is not a disk format or an automatically selected scheduler path. Arrays
  * own GC/COW roots; other opaque operand references still refuse atomically. */
+/* Archive-held thread roots are separate from GAME retained MAIN handles.
+ * Both classes pin slot reuse; the MAIN exclusivity guard counts external handles only. */
 typedef struct { StackWaitArchive *owner; uint64_t identity; } StackWaitArchiveHandle;
 struct StackWaitArchive {
     StackWaitArchive *next;
@@ -83,7 +85,7 @@ static void stack_wait_archive_release(GscRuntime *r,StackWaitArchive *a) {
     *link=a->next;
     if(a->task->wait_archive==a)a->task->wait_archive=NULL;
     for(n=0;n<a->held;n++)stack_value_clear(&r->stack_strings,a->values+n);
-    --a->task->retained_owner_refs;
+    --a->task->retained_archive_refs;
     GSC_RUNTIME_FREE(a);
 }
 static void stack_wait_archive_clear(GscRuntime *r) {
@@ -99,7 +101,7 @@ static int stack_wait_archive_capture_owned(GscRuntime *r,Task *t,StackWaitArchi
     static uint64_t identity;
     StackWaitArchive *a;const StackTask *s;int n;size_t bytes;
     if(!out||!gsc_runtime_r243_controller_storage_separate(r,out,sizeof(*out))||
-       !stack_wait_archive_task(r,t)||t->retained_owner_refs==UINT_MAX||identity==UINT64_MAX||
+       !stack_wait_archive_task(r,t)||t->retained_archive_refs==UINT_MAX||identity==UINT64_MAX||
        !(s=t->stack)||s->strings!=&r->stack_strings||s->count<0||s->capacity<s->count||
        (s->count&&!s->values)||(size_t)s->count>(SIZE_MAX-sizeof(*a))/sizeof(StackValue))return 0;
     for(n=0;n<t->depth;n++) {
@@ -129,7 +131,7 @@ static int stack_wait_archive_capture_owned(GscRuntime *r,Task *t,StackWaitArchi
         ++a->held;
     }
     a->identity=++identity;a->next=r->stack_wait_archives;r->stack_wait_archives=a;
-    ++t->retained_owner_refs;out->owner=a;out->identity=a->identity;return 1;
+    ++t->retained_archive_refs;out->owner=a;out->identity=a->identity;return 1;
 }
 static int stack_wait_archive_capture(GscRuntime *r,Task *t,StackWaitArchiveHandle *out) {
     return stack_wait_archive_quiet(r)&&stack_wait_archive_capture_owned(r,t,out);
@@ -140,7 +142,7 @@ static int stack_wait_archive_restore_owned(GscRuntime *r,StackWaitArchive *a) {
     StackTask *fresh;Task *t=a->task;int n,held=0;
     if(a->program!=r->program||a->array_token!=r->array_token||!stack_wait_archive_task(r,t)||
        t->serial!=a->task_serial||t->frame_sequence!=a->frame_sequence||
-       t->depth!=a->depth||t->wake_ms!=a->wake_ms||!t->retained_owner_refs)return 0;
+       t->depth!=a->depth||t->wake_ms!=a->wake_ms||!t->retained_archive_refs)return 0;
     for(n=0;n<t->depth;n++)if(t->frames[n].allocation!=a->owners[n].allocation||
         t->frames[n].fn!=a->owners[n].fn||t->frames[n].compact!=a->owners[n].locals)return 0;
     if(a->count<0||a->held!=a->count)return 0;

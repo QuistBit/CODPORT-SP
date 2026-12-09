@@ -258,7 +258,7 @@ typedef struct ResultsTask ResultsTask;
 typedef struct { int scope;uint32_t struct_id;GscEntityRef owner;char event[128]; } EndonSubscription;
 typedef struct { int status, depth, retired_depth, wake_ms,cadence_event_resume; uint64_t serial,frame_sequence; int r237_enqueued; uint64_t r237_insertion,r243_time_root_incarnation; char event[128];
                  int event_scope; uint32_t event_struct_id; GscEntityRef event_owner; Value initial_self;
-                 unsigned host_entry_pins,retained_owner_refs; int context_retired;
+                 unsigned host_entry_pins,retained_owner_refs,retained_archive_refs; int context_retired;
                  GscEntityExecutionCertificate certificate;
                  GscMapExecutionCertificate map_certificate;
                  int event_frame, event_count, event_slots[GSC_EVENT_PAYLOAD_CAPACITY];

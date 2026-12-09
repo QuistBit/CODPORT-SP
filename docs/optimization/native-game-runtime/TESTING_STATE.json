@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 245,
+  "last_completed_development_iteration": 246,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 181,
+    "completed_iterations_since_anchor": 182,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 245
+      "last_checked_iteration": 246
     }
   },
   "last_full_training_attempt": {
@@ -620,69 +620,97 @@
         "actual_game_runs": 0,
         "performance_claim": false,
         "evidence": "evidence/iteration-0245/README.md"
+      },
+      {
+        "id": "E0248-Session-MAIN-separate-archive-owner-refs",
+        "iteration": 246,
+        "source_parent": "23b02ed0956c860b6b5dc7a1af226d15f660c138",
+        "production_src_tree": "b8a24c0eb75b7d3bc4c9b6f5c20fe87dd28ce30c",
+        "previous_src_tree": "0f0854cfb29743dc6d1055c46f7a58e58b7c0fa5",
+        "status": "SESSION_RETAINED_MAIN_ARCHIVE_OWNER_CLASSES_PASS",
+        "active_production_changed": true,
+        "bounded_Session_retained_MAIN_accepted": true,
+        "physical_R243_VM_bootstrap_accepted": true,
+        "full_controller_Session_acceptance": false,
+        "callback_reentry_budget_slice_acceptance": false,
+        "GAME_activation": false,
+        "disk_save_integration": false,
+        "natural_results": [
+          8,
+          8
+        ],
+        "configurations": [
+          "plain",
+          "ASan"
+        ],
+        "GAME_build": "fresh 60TUs/link PASS",
+        "GAME_sha256": "f9c772c378465f98735cb4dedea6b7b18018bcca79ace264cf69c342ef0c1f2d",
+        "GAME_warning_count": 2090,
+        "shared_client_ABI_changed": false,
+        "actual_game_runs": 0,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0246/README.md"
       }
     ],
     "last_research_result": {
-      "id": "E0247-public-VM-physical-root-bootstrap",
-      "iteration": 245,
-      "source_parent": "3712e1dd03dea09d99358f337629979d006d611e",
-      "production_src_tree": "0f0854cfb29743dc6d1055c46f7a58e58b7c0fa5",
+      "id": "E0248-Session-MAIN-separate-archive-owner-refs",
+      "iteration": 246,
+      "source_parent": "23b02ed0956c860b6b5dc7a1af226d15f660c138",
+      "production_src_tree": "b8a24c0eb75b7d3bc4c9b6f5c20fe87dd28ce30c",
       "previous_src_tree": "0f0854cfb29743dc6d1055c46f7a58e58b7c0fa5",
-      "status": "PHYSICAL_R243_VM_ROOT_PUBLIC_BOOTSTRAP_PASS",
-      "active_production_changed": false,
+      "status": "SESSION_RETAINED_MAIN_ARCHIVE_OWNER_CLASSES_PASS",
+      "active_production_changed": true,
+      "bounded_Session_retained_MAIN_accepted": true,
       "physical_R243_VM_bootstrap_accepted": true,
       "full_controller_Session_acceptance": false,
-      "actor_provider_callbacks_executed": 0,
+      "callback_reentry_budget_slice_acceptance": false,
       "GAME_activation": false,
       "disk_save_integration": false,
-      "public_factories_per_configuration": 5,
-      "successful_hook_births_per_configuration": 4,
       "natural_results": [
-        7,
-        10
+        8,
+        8
       ],
       "configurations": [
         "plain",
         "ASan"
       ],
-      "GAME_build": "REUSED E0246 same production source",
-      "GAME_sha256": "6b896273a383629b4f960a4880c25d7d98d6d3f5641583eb4176bdc9b7cf37db",
-      "GAME_warning_count_reused": 2090,
+      "GAME_build": "fresh 60TUs/link PASS",
+      "GAME_sha256": "f9c772c378465f98735cb4dedea6b7b18018bcca79ace264cf69c342ef0c1f2d",
+      "GAME_warning_count": 2090,
       "shared_client_ABI_changed": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0245/README.md"
+      "evidence": "evidence/iteration-0246/README.md"
     },
     "last_component_result": {
-      "id": "E0247-public-VM-physical-root-bootstrap",
-      "iteration": 245,
-      "source_parent": "3712e1dd03dea09d99358f337629979d006d611e",
-      "production_src_tree": "0f0854cfb29743dc6d1055c46f7a58e58b7c0fa5",
+      "id": "E0248-Session-MAIN-separate-archive-owner-refs",
+      "iteration": 246,
+      "source_parent": "23b02ed0956c860b6b5dc7a1af226d15f660c138",
+      "production_src_tree": "b8a24c0eb75b7d3bc4c9b6f5c20fe87dd28ce30c",
       "previous_src_tree": "0f0854cfb29743dc6d1055c46f7a58e58b7c0fa5",
-      "status": "PHYSICAL_R243_VM_ROOT_PUBLIC_BOOTSTRAP_PASS",
-      "active_production_changed": false,
+      "status": "SESSION_RETAINED_MAIN_ARCHIVE_OWNER_CLASSES_PASS",
+      "active_production_changed": true,
+      "bounded_Session_retained_MAIN_accepted": true,
       "physical_R243_VM_bootstrap_accepted": true,
       "full_controller_Session_acceptance": false,
-      "actor_provider_callbacks_executed": 0,
+      "callback_reentry_budget_slice_acceptance": false,
       "GAME_activation": false,
       "disk_save_integration": false,
-      "public_factories_per_configuration": 5,
-      "successful_hook_births_per_configuration": 4,
       "natural_results": [
-        7,
-        10
+        8,
+        8
       ],
       "configurations": [
         "plain",
         "ASan"
       ],
-      "GAME_build": "REUSED E0246 same production source",
-      "GAME_sha256": "6b896273a383629b4f960a4880c25d7d98d6d3f5641583eb4176bdc9b7cf37db",
-      "GAME_warning_count_reused": 2090,
+      "GAME_build": "fresh 60TUs/link PASS",
+      "GAME_sha256": "f9c772c378465f98735cb4dedea6b7b18018bcca79ace264cf69c342ef0c1f2d",
+      "GAME_warning_count": 2090,
       "shared_client_ABI_changed": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0245/README.md"
+      "evidence": "evidence/iteration-0246/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -728,35 +756,34 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0247-public-VM-physical-root-bootstrap",
-      "iteration": 245,
-      "source_parent": "3712e1dd03dea09d99358f337629979d006d611e",
-      "production_src_tree": "0f0854cfb29743dc6d1055c46f7a58e58b7c0fa5",
+      "id": "E0248-Session-MAIN-separate-archive-owner-refs",
+      "iteration": 246,
+      "source_parent": "23b02ed0956c860b6b5dc7a1af226d15f660c138",
+      "production_src_tree": "b8a24c0eb75b7d3bc4c9b6f5c20fe87dd28ce30c",
       "previous_src_tree": "0f0854cfb29743dc6d1055c46f7a58e58b7c0fa5",
-      "status": "PHYSICAL_R243_VM_ROOT_PUBLIC_BOOTSTRAP_PASS",
-      "active_production_changed": false,
+      "status": "SESSION_RETAINED_MAIN_ARCHIVE_OWNER_CLASSES_PASS",
+      "active_production_changed": true,
+      "bounded_Session_retained_MAIN_accepted": true,
       "physical_R243_VM_bootstrap_accepted": true,
       "full_controller_Session_acceptance": false,
-      "actor_provider_callbacks_executed": 0,
+      "callback_reentry_budget_slice_acceptance": false,
       "GAME_activation": false,
       "disk_save_integration": false,
-      "public_factories_per_configuration": 5,
-      "successful_hook_births_per_configuration": 4,
       "natural_results": [
-        7,
-        10
+        8,
+        8
       ],
       "configurations": [
         "plain",
         "ASan"
       ],
-      "GAME_build": "REUSED E0246 same production source",
-      "GAME_sha256": "6b896273a383629b4f960a4880c25d7d98d6d3f5641583eb4176bdc9b7cf37db",
-      "GAME_warning_count_reused": 2090,
+      "GAME_build": "fresh 60TUs/link PASS",
+      "GAME_sha256": "f9c772c378465f98735cb4dedea6b7b18018bcca79ace264cf69c342ef0c1f2d",
+      "GAME_warning_count": 2090,
       "shared_client_ABI_changed": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0245/README.md"
+      "evidence": "evidence/iteration-0246/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -999,10 +1026,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NCR-100A3B2",
+      "id": "NCR-100A3C",
       "status": "TODO",
       "priority": "P1/P4",
-      "next_concrete_step": "NCR-100A3B2 / P1/P4: qualify actual Session/controller source and actor previous-clock scopes with queued archives. Reuse E0247 public VM factory/hook birth and pinned namespace witnesses; do not repeat root birth/legacy queue/numeric audits or copy hand-filled Session fields. Construct and prepare a real Session through its public factory and resource/actor-bootstrap/prefix/state/start/thread/controller selectors, then enable only the private component queue profile on its genuinely prepared Runtime. Obtain a real hook-created root and one genuine controller source/retained-MAIN or actor-clock entry with actual execution certificates; observe cancellation, callback reentry, partial-frame return and owner release across Session terminal/replacement boundaries. Start with the smallest meaningful role; fail unused provider services rather than accepting empty effects. Diagnostic sources/certificates must remain explicitly bounded, not original actor/campaign proof. If required opaque kinds refuse, establish their actual owners before admission. No production GAME/Session activation, portable SAVE or FS/server-owner/OFF composition; compile GAME only for source changes."
+      "next_concrete_step": "NCR-100A3C / P1/P4: close timed-wait parking of genuine initial immediate Actor/owned MAIN entry. E0248 real Session phase6 proves the first immediate wait still retains StackTask; only a later ordinary R237 dispatch parks it. Reuse actual public Session/bootstrap/retained MAIN fixture and separate archive refs. Establish the exact boundary after initial_thread_result/host pins/caller leases/callback borrows release, then implement only at that boundary. Preserve previous-clock/partial-frame/reentry, cancellation/deletion/reuse and exact-one MAIN guard. Qualify new boundary with actual execution certificates; diagnostic sources are not original Actor proof. Keep full controller/callback-reentry/budget-slice acceptance pending where not executed. Other opaque kinds refuse until owners established. No production queue activation, disk SAVE, FS/server-owner/OFF composition or repeat of closed root-birth/numeric audits."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -1050,9 +1077,9 @@
       "evidence": "evidence/iteration-0240/README.md"
     },
     "native_wait_archive_core": {
-      "status": "PHYSICAL_R243_VM_ROOT_PUBLIC_BOOTSTRAP_PASS",
-      "iteration": 245,
-      "source_src_tree": "0f0854cfb29743dc6d1055c46f7a58e58b7c0fa5",
+      "status": "SESSION_RETAINED_MAIN_ARCHIVE_OWNER_CLASSES_PASS",
+      "iteration": 246,
+      "source_src_tree": "b8a24c0eb75b7d3bc4c9b6f5c20fe87dd28ce30c",
       "checkpoint_same_Runtime_clock_queue": true,
       "automatic_wait_parking": true,
       "private_R237_queue_profile_only": true,
@@ -1062,17 +1089,20 @@
       "opaque_operand_roots_accepted": false,
       "other_opaque_operand_kinds": "entity/struct/animation/HUD/node/vehicle still refuse before allocation",
       "disk_SAVE_accepted": false,
-      "evidence": "evidence/iteration-0245/README.md",
+      "evidence": "evidence/iteration-0246/README.md",
       "function_and_level_operand_owners_accepted": true,
       "physical_R243_VM_bootstrap_accepted": true,
-      "full_controller_Session_acceptance": false
+      "full_controller_Session_acceptance": false,
+      "separate_archive_root_owner_class": true,
+      "bounded_Session_retained_MAIN_accepted": true,
+      "initial_immediate_Actor_entry_parking": false
     },
     "last_compiled_GAME": {
-      "iteration": 244,
-      "source_src_tree": "0f0854cfb29743dc6d1055c46f7a58e58b7c0fa5",
-      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0244\\game-v2-windows-x86\\bin\\qagamex86.dll",
+      "iteration": 246,
+      "source_src_tree": "b8a24c0eb75b7d3bc4c9b6f5c20fe87dd28ce30c",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0246\\game-v2-windows-x86\\bin\\qagamex86.dll",
       "bytes": 4059648,
-      "sha256": "6b896273a383629b4f960a4880c25d7d98d6d3f5641583eb4176bdc9b7cf37db",
+      "sha256": "f9c772c378465f98735cb4dedea6b7b18018bcca79ace264cf69c342ef0c1f2d",
       "distributed": false,
       "game_acceptance": false
     }
@@ -1458,6 +1488,18 @@
       "blocks_independent_P1_to_P9": false,
       "automatic_next_iteration_requirement": false,
       "evidence": "evidence/iteration-0245/README.md"
+    },
+    {
+      "id": "E0248-Session-MAIN-separate-archive-owner-refs",
+      "status": "TESTING_PENDING_INITIAL_ENTRY_AND_FULL_CONTROLLER_ACCEPTANCE",
+      "scope": [
+        "Initial immediate Actor/owned MAIN wait parking after caller/result/lease release",
+        "Callback reentry and budget-slice return across genuine Session/controller replacement and terminal boundaries",
+        "Authored diagnostic sources/certificates do not prove original Actor/campaign; other opaque owners and GAME activation remain separate"
+      ],
+      "blocks_independent_P1_to_P9": false,
+      "automatic_next_iteration_requirement": false,
+      "evidence": "evidence/iteration-0246/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
