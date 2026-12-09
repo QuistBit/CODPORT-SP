@@ -1,0 +1,26 @@
+{
+  "parent": "9a34ccc231fd940ddce722c5721b3198ef0773df",
+  "source_before": "9c79b4d4ffa2777440157ed96e567c976c208ba0",
+  "source_after": "1de12bef0a17444e9f0150ad486fbaa2b4f670fd",
+  "source_tree": "46992f16e79dd450570bfd7a7c4007818efa991f",
+  "game_after": "d003b4ee97b684594a588d5ab41348e4cff1f222",
+  "tools_unchanged": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "production_files": [
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_vehicle_nodes.inc",
+      "sha256": "a1e703e909e7324f9af824ced25adccfaeb2f1c1ffb032b6474d20e9a1d060cf",
+      "before_sha256": "4435b91d81bff2f4638c8d6a752fecc19617856b0f6f448c7cc76336cfd94f5a"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "sha256": "8027b2adaae2fee9511c9808f5473d5e95317a9e22cceae954ccc07501fa33a5",
+      "before_sha256": "1ba3bdba0df9a8d861b7387ec8c0f8df4cd3f88384d8a348c6e38a8148848c90"
+    }
+  ],
+  "patch": {
+    "path": "vehicle-node-identity-archive.patch",
+    "sha256": "144657edee03d21df1a79af18c1008a706ef6c897530145dab5c894ba2eb1106"
+  },
+  "shared_interface_changed": false,
+  "layout_changed": false
+}

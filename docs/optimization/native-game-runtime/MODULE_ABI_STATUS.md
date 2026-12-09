@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0268/0266 — ABI/layout unchanged.** Static canonical VehicleNode tuple predicate plus private archive case. No provider/schema/layout/selector changes; accepted GAME owner IR/current VM components and fresh GAME60TUs/link PASS. [E0268 / actual GAME class3 VehicleNode identity archive](evidence/iteration-0266/README.md)
+
 **E0267/0265 — ABI/layout unchanged.** Static canonical Node tuple predicate and one private archive case. No provider/schema/layout/selector changes; real GAME owner IR linked with current VM component and fresh GAME60TUs/link PASS. [E0267 / actual GAME Node identity archive](evidence/iteration-0265/README.md)
 
 **E0266/0264 — ABI/layout unchanged.** Static canonical anim identity predicate plus one private archive case. No new providers, Value layout, source selectors or exports; changed GAME60TUs/link PASS. [E0266 / mutable anim singleton archive](evidence/iteration-0264/README.md)

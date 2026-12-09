@@ -1,0 +1,35 @@
+diff --git a/src/game/cod1_gsc/gsc_stack_wait_archive.inc b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+index afe07ea..1feba24 100644
+--- a/src/game/cod1_gsc/gsc_stack_wait_archive.inc
++++ b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+@@ -50,6 +50,11 @@ static int stack_wait_archive_value_valid(const GscRuntime *r,const StackValue *
+        * query/dereference/definedness paths still validate the live provider. */
+       case V_NODE:
+         return node_identity_valid(r,&v->u.node);
++      /* Class3 vehicle nodes have their own external catalog and full tuple.
++       * Retain the identity without borrowing a row or consulting its live
++       * provider; existing use-time checks reject retired catalog epochs. */
++      case V_VEHICLE_NODE:
++        return vehicle_node_identity_valid(r,&v->u.vehicle_node);
+       case V_STRING:case V_LOCALIZED_STRING:
+         return stack_string_atom(&r->stack_strings,v->u.string)!=NULL;
+       /* Structure IDs and their field records belong to this Runtime until
+diff --git a/src/game/cod1_gsc/gsc_vm_vehicle_nodes.inc b/src/game/cod1_gsc/gsc_vm_vehicle_nodes.inc
+index b14b7a5..46c2176 100644
+--- a/src/game/cod1_gsc/gsc_vm_vehicle_nodes.inc
++++ b/src/game/cod1_gsc/gsc_vm_vehicle_nodes.inc
+@@ -4,9 +4,12 @@ typedef struct {GscRuntime *runtime;int now_ms;GscVehicleNodeHost host;} Vehicle
+ static int vehicle_node_ref_equal(const GscVehicleNodeRef *a,const GscVehicleNodeRef *b) {
+     return a->epoch==b->epoch&&a->index==b->index&&a->generation==b->generation;
+ }
++static int vehicle_node_identity_valid(const GscRuntime *r,const GscVehicleNodeRef *ref) {
++    return r&&r->vehicle_nodes_enabled&&ref&&ref->epoch&&ref->generation&&
++        ref->index<GSC_VEHICLE_NODE_CAPACITY;
++}
+ static int vehicle_node_value_valid(const GscRuntime *r,const Value *value) {
+-    return r&&r->vehicle_nodes_enabled&&value&&value->kind==V_VEHICLE_NODE&&
+-        value->vehicle_node.epoch&&value->vehicle_node.generation&&value->vehicle_node.index<GSC_VEHICLE_NODE_CAPACITY;
++    return value&&value->kind==V_VEHICLE_NODE&&vehicle_node_identity_valid(r,&value->vehicle_node);
+ }
+ static int vehicle_node_query_current(void *context) {
+     VehicleNodeLease *lease=context;GscRuntime *r=lease->runtime;

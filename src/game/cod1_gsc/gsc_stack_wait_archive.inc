@@ -50,6 +50,11 @@ static int stack_wait_archive_value_valid(const GscRuntime *r,const StackValue *
        * query/dereference/definedness paths still validate the live provider. */
       case V_NODE:
         return node_identity_valid(r,&v->u.node);
+      /* Class3 vehicle nodes have their own external catalog and full tuple.
+       * Retain the identity without borrowing a row or consulting its live
+       * provider; existing use-time checks reject retired catalog epochs. */
+      case V_VEHICLE_NODE:
+        return vehicle_node_identity_valid(r,&v->u.vehicle_node);
       case V_STRING:case V_LOCALIZED_STRING:
         return stack_string_atom(&r->stack_strings,v->u.string)!=NULL;
       /* Structure IDs and their field records belong to this Runtime until

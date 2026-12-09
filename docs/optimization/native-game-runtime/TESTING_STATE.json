@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 265,
+  "last_completed_development_iteration": 266,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 201,
+    "completed_iterations_since_anchor": 202,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 265
+      "last_checked_iteration": 266
     }
   },
   "last_full_training_attempt": {
@@ -1068,14 +1068,31 @@
         "actual_game_runs": 0,
         "performance_claim": false,
         "evidence": "evidence/iteration-0265/README.md"
+      },
+      {
+        "id": "E0268-real-GAME-class3-VehicleNode-private-archive",
+        "iteration": 266,
+        "source_parent": "9a34ccc231fd940ddce722c5721b3198ef0773df",
+        "production_src_tree": "1de12bef0a17444e9f0150ad486fbaa2b4f670fd",
+        "status": "PRIVATE_VEHICLE_NODE_IDENTITY_ARCHIVE_PASS",
+        "active_production_changed": true,
+        "shared_client_ABI_changed": false,
+        "private_Runtime_layout_changed": false,
+        "candidate_Sessions": 14,
+        "archive_queue_active": false,
+        "actual_GAME_component_executed": true,
+        "new_original_runs": 0,
+        "actual_game_runs": 0,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0266/README.md"
       }
     ],
     "last_research_result": {
-      "id": "E0267-real-GAME-Node-identity-private-archive",
-      "iteration": 265,
-      "source_parent": "ad06289f52804ed8def3a71dda359917b40c1728",
-      "production_src_tree": "9c79b4d4ffa2777440157ed96e567c976c208ba0",
-      "status": "PRIVATE_NODE_IDENTITY_ARCHIVE_PASS_HUD_OWNER_BLOCKED",
+      "id": "E0268-real-GAME-class3-VehicleNode-private-archive",
+      "iteration": 266,
+      "source_parent": "9a34ccc231fd940ddce722c5721b3198ef0773df",
+      "production_src_tree": "1de12bef0a17444e9f0150ad486fbaa2b4f670fd",
+      "status": "PRIVATE_VEHICLE_NODE_IDENTITY_ARCHIVE_PASS",
       "active_production_changed": true,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
@@ -1085,14 +1102,14 @@
       "new_original_runs": 0,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0265/README.md"
+      "evidence": "evidence/iteration-0266/README.md"
     },
     "last_component_result": {
-      "id": "E0267-real-GAME-Node-identity-private-archive",
-      "iteration": 265,
-      "source_parent": "ad06289f52804ed8def3a71dda359917b40c1728",
-      "production_src_tree": "9c79b4d4ffa2777440157ed96e567c976c208ba0",
-      "status": "PRIVATE_NODE_IDENTITY_ARCHIVE_PASS_HUD_OWNER_BLOCKED",
+      "id": "E0268-real-GAME-class3-VehicleNode-private-archive",
+      "iteration": 266,
+      "source_parent": "9a34ccc231fd940ddce722c5721b3198ef0773df",
+      "production_src_tree": "1de12bef0a17444e9f0150ad486fbaa2b4f670fd",
+      "status": "PRIVATE_VEHICLE_NODE_IDENTITY_ARCHIVE_PASS",
       "active_production_changed": true,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
@@ -1102,7 +1119,7 @@
       "new_original_runs": 0,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0265/README.md"
+      "evidence": "evidence/iteration-0266/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1148,11 +1165,11 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0267-real-GAME-Node-identity-private-archive",
-      "iteration": 265,
-      "source_parent": "ad06289f52804ed8def3a71dda359917b40c1728",
-      "production_src_tree": "9c79b4d4ffa2777440157ed96e567c976c208ba0",
-      "status": "PRIVATE_NODE_IDENTITY_ARCHIVE_PASS_HUD_OWNER_BLOCKED",
+      "id": "E0268-real-GAME-class3-VehicleNode-private-archive",
+      "iteration": 266,
+      "source_parent": "9a34ccc231fd940ddce722c5721b3198ef0773df",
+      "production_src_tree": "1de12bef0a17444e9f0150ad486fbaa2b4f670fd",
+      "status": "PRIVATE_VEHICLE_NODE_IDENTITY_ARCHIVE_PASS",
       "active_production_changed": true,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
@@ -1162,7 +1179,7 @@
       "new_original_runs": 0,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0265/README.md"
+      "evidence": "evidence/iteration-0266/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1405,10 +1422,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NCR-100A4VNODE_ARCHIVE",
+      "id": "NCR-100A4CLIP_ARCHIVE",
       "status": "IN_PROGRESS",
       "priority": "P1/P4",
-      "next_concrete_step": "NCR-100A4VNODE_ARCHIVE / P1/P4: qualify independent class3 V_VEHICLE_NODE readonly lookup, distinct from class2 V_NODE and from vehicle/DObj factories. Map g_cod1_vehicle_nodes.inc real parser/constructor/provider and gsc_vm_vehicle_nodes.inc canonical full epoch/index/generation, plus actual public Session selector. The new Node bridge only parses node_ records and does not prove VehicleNode ownership. Obtain a genuine normal control through actual production intake/provider before admission; never inject table rows, ready flags or fake CM/model receipts. Preserve stale epoch/slot semantics and existing use-time provider/reentry checks; implement only with owner proof and meaningful consumers/GAME. HUD remains BLOCKED actual mode43 scene/live player/ENGINE marker CAS/reliable-command owner; GPU/audio/assets not the cause. Reuse E0267 Node7cases/config and earlier anim/namespace/Array/Function/native matrices. Pathfinder untouched, Function9EQ/NE forbidden, loaded V_ANIMATION separate. E6C/isolated E0260 e44369d/base80a891a/780f2cca unchanged NOT_APPLIED; no automatic composition. Queue off/raw SAVE/frozen FS-server-owner-OFF/user artifacts unchanged."
+      "next_concrete_step": "NCR-100A4CLIP_ARCHIVE / P1/P4: qualify remaining V_ANIMATION copied binding owner separately from namespace/tree metadata and mutable anim. Map gsc_vm_animation_refs.inc real selector/animation_reference_value, AnimationBinding copied lifetime, entry/catalog token, anim_data and map certificate retirement. Establish actual public Session producer/control with local original ATR witnesses before archive admission; do not inject binding rows/tokens or substitute R232 namespace Values. Preserve original tag11 comparison and cross-Runtime/catalog/refusal semantics; implement only after genuine nested-wait aliases/cancel/map-invalid/teardown consumers and changed GAME. If Session owner selection is unavailable record exact blocker and continue an independent P1-P9 mechanism. HUD remains BLOCKED actual scene/player/ENGINE marker-CAS/reliable queue owner; E6C SV/spatial/FS/DObj and E0260 e44369d/base80a891a/780f2cca remain frozen NOT_APPLIED. Reuse E0268 VehicleNode7cases/config, E0267 Node and earlier accepted matrices; Function9EQ/NE forbidden, Pathfinder untouched. Queue off/raw SAVE/frozen FS-server-owner-OFF/user E0185 artifacts unchanged."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -1456,9 +1473,9 @@
       "evidence": "evidence/iteration-0240/README.md"
     },
     "native_wait_archive_core": {
-      "status": "PRIVATE_NODE_IDENTITY_ARCHIVE_PASS_HUD_OWNER_BLOCKED",
-      "iteration": 265,
-      "source_src_tree": "9c79b4d4ffa2777440157ed96e567c976c208ba0",
+      "status": "PRIVATE_VEHICLE_NODE_IDENTITY_ARCHIVE_PASS",
+      "iteration": 266,
+      "source_src_tree": "1de12bef0a17444e9f0150ad486fbaa2b4f670fd",
       "checkpoint_same_Runtime_clock_queue": true,
       "automatic_wait_parking": true,
       "private_R237_queue_profile_only": true,
@@ -1466,9 +1483,9 @@
       "physical_R243_time_root_acceptance": false,
       "array_operand_roots_accepted": true,
       "opaque_operand_roots_accepted": false,
-      "other_opaque_operand_kinds": "entity/struct/animation/HUD/node/vehicle still refuse before allocation",
+      "other_opaque_operand_kinds": "V_ANIMATION and HUD still refused; qualified Entity/Struct/namespace/anim/Node/VehicleNode identities admitted within their recorded scopes",
       "disk_SAVE_accepted": false,
-      "evidence": "evidence/iteration-0265/README.md",
+      "evidence": "evidence/iteration-0266/README.md",
       "function_and_level_operand_owners_accepted": true,
       "physical_R243_VM_bootstrap_accepted": true,
       "full_controller_Session_acceptance": false,
@@ -1504,14 +1521,15 @@
       "Struct_identity_admitted": true,
       "namespace_metadata_admitted": true,
       "mutable_anim_admitted": true,
-      "node_identity_admitted": true
+      "node_identity_admitted": true,
+      "vehicle_node_identity_admitted": true
     },
     "last_compiled_GAME": {
-      "iteration": 265,
-      "source_src_tree": "9c79b4d4ffa2777440157ed96e567c976c208ba0",
-      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0265\\game-v1-windows-x86\\bin\\qagamex86.dll",
+      "iteration": 266,
+      "source_src_tree": "1de12bef0a17444e9f0150ad486fbaa2b4f670fd",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0266\\game-v1-windows-x86\\bin\\qagamex86.dll",
       "bytes": 4072448,
-      "sha256": "d542018c0a94574388d52109078d6c14916c2806ca823370ad29db9f28fe471c",
+      "sha256": "017437d18efce5fe601c4269ca99008e43782df48b0b353824f8bfa5597e1877",
       "distributed": false,
       "game_acceptance": false
     },
@@ -1751,6 +1769,13 @@
       "native_graph_or_AI": false,
       "GAME_IR_instrumented": false,
       "evidence": "evidence/iteration-0265/README.md"
+    },
+    "vehicle_node_identity_archive": {
+      "status": "PRIVATE_VEHICLE_NODE_IDENTITY_ARCHIVE_PASS",
+      "iteration": 266,
+      "scope": "Actual readonly class3 GAME catalog/provider, full tuple and unchanged live-use rules; distinct from class2 Node/vehicle factories",
+      "GAME_IR_instrumented": false,
+      "evidence": "evidence/iteration-0266/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -2278,6 +2303,14 @@
       "blocks_independent_P1_to_P9": false,
       "automatic_next_iteration_requirement": false,
       "evidence": "evidence/iteration-0265/README.md"
+    },
+    {
+      "id": "E0268-real-GAME-class3-VehicleNode-private-archive",
+      "status": "TESTING_PRIVATE_QUEUE_OFF",
+      "scope": "Readonly class3 VehicleNode identity only; not full ENGINE/BSP/Actor/vehicle factories/DObj/HUD/game/SAVE",
+      "blocks_independent_P1_to_P9": false,
+      "automatic_next_iteration_requirement": false,
+      "evidence": "evidence/iteration-0266/README.md"
     }
   ],
   "preserved_gameplay_evidence": [

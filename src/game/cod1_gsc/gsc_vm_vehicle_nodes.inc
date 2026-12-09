@@ -4,9 +4,12 @@ typedef struct {GscRuntime *runtime;int now_ms;GscVehicleNodeHost host;} Vehicle
 static int vehicle_node_ref_equal(const GscVehicleNodeRef *a,const GscVehicleNodeRef *b) {
     return a->epoch==b->epoch&&a->index==b->index&&a->generation==b->generation;
 }
+static int vehicle_node_identity_valid(const GscRuntime *r,const GscVehicleNodeRef *ref) {
+    return r&&r->vehicle_nodes_enabled&&ref&&ref->epoch&&ref->generation&&
+        ref->index<GSC_VEHICLE_NODE_CAPACITY;
+}
 static int vehicle_node_value_valid(const GscRuntime *r,const Value *value) {
-    return r&&r->vehicle_nodes_enabled&&value&&value->kind==V_VEHICLE_NODE&&
-        value->vehicle_node.epoch&&value->vehicle_node.generation&&value->vehicle_node.index<GSC_VEHICLE_NODE_CAPACITY;
+    return value&&value->kind==V_VEHICLE_NODE&&vehicle_node_identity_valid(r,&value->vehicle_node);
 }
 static int vehicle_node_query_current(void *context) {
     VehicleNodeLease *lease=context;GscRuntime *r=lease->runtime;
