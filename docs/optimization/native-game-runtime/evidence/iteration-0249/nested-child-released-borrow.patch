@@ -1,0 +1,100 @@
+diff --git a/src/game/cod1_gsc/gsc_stack_wait_archive.inc b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+index 62647aabeb5250c3d3d3ab04e9fdc2ab4dab0baa..dbe57b3631d6f4f73c32d4dbea086bb32aea1c8c 100644
+--- a/src/game/cod1_gsc/gsc_stack_wait_archive.inc
++++ b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+@@ -199,16 +199,20 @@ static int stack_wait_queue_boundary(const GscRuntime *r,uint64_t stamp) {
+         !r->placed_cohort&&!r->placed_cohort_post&&!r->placed_return&&
+         r237_owner_current(r,stamp);
+ }
+-static int stack_wait_queue_suspend_at(GscRuntime *r,Task *t,uint64_t stamp,int quiet) {
++/* Caller authenticates its distinct released-storage boundary. */
++static int stack_wait_queue_suspend_commit(GscRuntime *r,Task *t,uint64_t stamp) {
+     StackWaitArchiveHandle h={0};
+-    if(!r->stack_wait_queue_enabled||t->status!=TASK_SLEEP)return 1;
+-    if(!(quiet?(stack_wait_archive_quiet(r)&&r237_owner_current(r,stamp)):
+-         stack_wait_queue_boundary(r,stamp))||t->wait_archive||!t->r237_enqueued||
+-       !t->r237_insertion||t->r243_time_root_incarnation!=stamp||t->wake_ms<r237_bucket(r)||
++    if(t->wait_archive||!t->r237_enqueued||!t->r237_insertion||
++       t->r243_time_root_incarnation!=stamp||t->wake_ms<r237_bucket(r)||
+        !stack_wait_archive_capture_owned(r,t,&h))return rfail(r,0,"timed-wait archive capture refused");
+-    /* Capture commits every owning cell before execution storage retires. */
+     t->wait_archive=h.owner;stack_task_free(t);return 1;
+ }
++static int stack_wait_queue_suspend_at(GscRuntime *r,Task *t,uint64_t stamp,int quiet) {
++    if(!r->stack_wait_queue_enabled||t->status!=TASK_SLEEP)return 1;
++    if(!(quiet?(stack_wait_archive_quiet(r)&&r237_owner_current(r,stamp)):
++         stack_wait_queue_boundary(r,stamp)))return rfail(r,0,"timed-wait archive capture refused");
++    return stack_wait_queue_suspend_commit(r,t,stamp);
++}
+ /* Distinct real caller shapes; never synthesize an advancing scheduler scope. */
+ static int stack_wait_queue_suspend(GscRuntime *r,Task *t,uint64_t stamp) {
+     return stack_wait_queue_suspend_at(r,t,stamp,0);
+@@ -216,6 +220,23 @@ static int stack_wait_queue_suspend(GscRuntime *r,Task *t,uint64_t stamp) {
+ static int stack_wait_queue_suspend_quiet(GscRuntime *r,Task *t,uint64_t stamp) {
+     return stack_wait_queue_suspend_at(r,t,stamp,1);
+ }
++/* The actual child interpreter has returned and cleared its result borrow.
++ * Its parent interpreter remains live; authenticate that caller rather than
++ * pretending the Runtime is quiescent or retiring the parent's storage. */
++static int stack_wait_queue_suspend_child(GscRuntime *r,Task *t,uint64_t serial,
++    Task *parent,uint64_t parent_serial,uint64_t stamp) {
++    if(!r->stack_wait_queue_enabled)return 1;
++    if(!task_member(r,t)||t->serial!=serial)return rfail(r,0,"timed-wait child identity retired");
++    if(t->status!=TASK_SLEEP)return 1;
++    if(t==parent||!task_member(r,parent)||parent->serial!=parent_serial||
++       r->executing_task!=parent||!r->advancing||!r->execution_budget||r->error[0]||
++       r->entity_sequence_busy||r->entity_prepare_busy||r->entity_certificate_busy||
++       r->entity_inheritance_busy||r->entity_field_busy||r->entity_method_busy||
++       r->hud_elements_busy||r->state_arena_busy||r->r243_time_root_teardown||
++       r->placed_cohort||r->placed_cohort_post||r->placed_return||
++       !r237_owner_current(r,stamp))return rfail(r,0,"timed-wait child release refused");
++    return stack_wait_queue_suspend_commit(r,t,stamp);
++}
+ static int stack_wait_queue_resume(GscRuntime *r,Task *t,uint64_t stamp) {
+     StackWaitArchive *a=t->wait_archive;
+     if(!a)return 1;
+diff --git a/src/game/cod1_gsc/gsc_vm_r243_thread_start.inc b/src/game/cod1_gsc/gsc_vm_r243_thread_start.inc
+index 8f9e4d2cef48ca01644c56a3c3595d744392f2a6..e3b43aa4ca130cf98f6ca906b83afc8c75240b14 100644
+--- a/src/game/cod1_gsc/gsc_vm_r243_thread_start.inc
++++ b/src/game/cod1_gsc/gsc_vm_r243_thread_start.inc
+@@ -7,6 +7,7 @@
+  * Depth32 is a bounded port policy, not an original VM limit. */
+ static int run_task(GscRuntime *,Task *,int *);
+ static int run_task_results(GscRuntime *,Task *,int *);
++static int stack_wait_queue_suspend_child(GscRuntime*,Task*,uint64_t,Task*,uint64_t,uint64_t);
+ int gsc_program_select_r243_thread_start(GscProgram*g){
+  if(!g||g->invalid||g->linked||g->r243_thread_start_selected||!g->r237_frame_buckets_selected||!g->lifetime_syntax)return 0;
+  g->r243_thread_start_selected=1;return 1;
+@@ -72,12 +73,13 @@ static int r243_thread_target(GscRuntime*r,Task*parent,const GscEntityRef*target
+ static int r243_spawn_initial(GscRuntime*r,int fn,const Value*args,int argc,const Value*self,int line,Value *initial_result){
+  Task*parent=r->executing_task,*child=NULL;Value owned_args[MAX_PARAMS],owned_self;
+  GscMapExecutionCertificate map;GscEntityExecutionCertificate entity;
+- unsigned joined=0;int ok=0,ran=0;uint64_t time_root=r237_owner_stamp(r);
++ unsigned joined=0;int ok=0,ran=0;uint64_t parent_serial,child_serial=0,time_root=r237_owner_stamp(r);
+  if(!parent||parent->status!=TASK_READY||!r->advancing||!r->execution_budget||
+     argc<0||argc>MAX_PARAMS||(!args&&argc)||!self)return rfail(r,line,"R243 thread start requires active owned arguments");
+  if(r->r243_thread_start_depth>=32||parent->host_entry_pins==UINT_MAX)
+   return rfail(r,line,"R243 thread start depth/pin limit");
+  if(!r237_owner_current(r,time_root))return rfail(r,line,"R243 child entry has no current time-root");
++ parent_serial=parent->serial;
+  owned_self=*self;if(argc)memcpy(owned_args,args,(size_t)argc*sizeof(*args));
+  map=parent->map_certificate;memset(&entity,0,sizeof(entity));
+  ++parent->host_entry_pins;++r->r243_thread_start_depth;
+@@ -98,7 +100,7 @@ static int r243_spawn_initial(GscRuntime*r,int fn,const Value*args,int argc,cons
+  }
+  if(!r237_owner_current(r,time_root)){rfail(r,line,"R243 time-root changed before child acquisition");goto done;}
+  child=task_acquire(r,line);if(!child)goto done;
+- ++child->host_entry_pins;child->status=TASK_READY;child->serial=r->next_serial++;
++ ++child->host_entry_pins;child->status=TASK_READY;child->serial=r->next_serial++;child_serial=child->serial;
+  child->certificate=entity;child->map_certificate=map;child->initial_self=owned_self;
+  /* Formal binding may validate opaque anim data: the newborn is already the
+   * executing target, while both stable task/continuation allocations are pinned. */
+@@ -127,5 +129,8 @@ done:
+  /* A dead parent may still own the outer ResultsPending stack pointer. Its
+   * normal interpreter/scheduler unwind, not this nested helper, releases it. */
+  if(!r237_owner_current(r,time_root))return rfail(r,line,"R243 time-root changed during child entry");
++ /* Child result/host/bytecode borrows are released; the real parent and its
++  * ResultsPending/stack operands remain borrowed until normal caller unwind. */
++ if(ok&&child&&!stack_wait_queue_suspend_child(r,child,child_serial,parent,parent_serial,time_root))ok=0;
+  return ok||(!r->error[0]&&parent->status==TASK_DEAD);
+ }

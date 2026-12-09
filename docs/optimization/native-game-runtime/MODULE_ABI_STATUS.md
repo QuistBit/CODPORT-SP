@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0251/0249 — private child release protocol, public ABI unchanged.**2private source files, typed static helper declaration/implementation only; no public header/layout/export change. Actual Session/VM consumers compile in separate TUs; GAME60TUs/link/dllEntry-vmMain PASS. Queue selector remains off. [E0251 / actual R243 child borrow release](evidence/iteration-0249/README.md)
+
 **E0250/0248 — private quiet initial-stop handoff; public ABI unchanged.**2private source files, no public header/layout/export change. Actual Session/VM consumers compile in separate TUs; GAME60TUs/link/dllEntry-vmMain PASS. Queue selector remains off. [E0250 / initial-stop quiet handoff](evidence/iteration-0248/README.md)
 
 **E0249/0247 — released owned phase6 entry, public ABI unchanged.**2private source files; actual Session factory/VM compiled separately and GAME60TUs/link/dllEntry-vmMain PASS. No export/header/layout change; archive private selector remains off. [E0249 / released owned Actor entry](evidence/iteration-0247/README.md)

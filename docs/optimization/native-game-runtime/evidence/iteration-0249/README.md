@@ -1,0 +1,46 @@
+# E0251 / iteration 0249 — archive the released R243 child, preserve its live parent
+
+Parent `c0cbffde4793ba7644c0757345060a8b4b716a6d`; accepted source **1163307e684ef1055d0783172fcc8b611378c63c**, GAME folder **9d724a96fd8fb121fe05e80b5ddb1f83df3481d3**. **NCR-100A3C3A DONE for one actual parent-to-child level. Wider nested/unowned/controller admission remains IN_PROGRESS.** [Patch](nested-child-released-borrow.patch), [source/dependency manifest](SOURCE_MANIFEST.json), [validation/borrow mapping](validation-summary.json).
+
+## Ownership finding and implementation
+
+The actual compact caller stack_call holds its own StackTask and a C Value result while r243_spawn_initial recursively executes a newborn. The child temporarily borrows that result through initial_thread_result; the statement form has no result pointer. Child execution/storage and parent storage are different owners. The classic run_task_results alternative retains a parent ResultsPending node and its own temporary Value; that path is source-audited, and its unselected behavior stays unchanged. This iteration does not admit classic ResultsPending into compact archives.
+
+The newborn helper already clears the child's initial result pointer, closes its configured-precache child scope, releases the child host pin, restores the actual parent, releases its temporary parent pin/thread depth and unwinds the configured interval. At that point the child's run_task_stack frame has returned and holds no live execution-storage borrow. The parent interpreter remains live with its own operands/result, so neither the advancing-empty-executor nor the quiet Runtime guard describes this boundary. Manufacturing either shape would be wrong.
+
+The new private child caller runs at that exact release point. It passes actual newborn/parent pointers and birth serials from the existing causal helper, authenticates physical membership before dereferencing supplied identities, the actual executing parent, real advancing budget, current root and absence of foreign callbacks/sequence/placed/cohort borrows. It then uses the same queue/deadline/cell/local-owner capture-and-retire transaction. It neither scans for a Task nor acquires a MAIN handle. It retires only the child StackTask; parent storage and existing execution flags are untouched. Children waiting for an event or already returned/dead are not archived as timed waiters. Failure stays sticky and propagates before parent source continuation.
+
+Two private files change: gsc_vm_r243_thread_start.inc (typed declaration, actual birth seals and released-boundary call) and gsc_stack_wait_archive.inc (shared commit extraction and distinct child guard). Existing advancing and quiet callers retain their own guards. Archive value ownership/GC/COW/restore and Task-reuse implementation are unchanged. Existing native archive evidence is reused; no new original process or native binary-format proof is claimed. GAME/Session still do not select the private queue profile.
+
+## Real Session/source proof
+
+The existing public Session factory/resource roots/R203 bootstrap/selectors/hook-born root/prepared Actor certificate are reused. Authored meaningful sources/certificates remain diagnostic authority, not original Actor/campaign proof. Native providers are actual production entry points; unused effects fail. Pinned generic_human/mg42 ATR bytes stay temporary/private and are removed after execution.
+
+The real initial-stop source executes an immediate-return thread, then an expression child and a statement child. The native setorigin observation records actual current Tasks, not manufactured readiness records:
+
+- The immediate thread returns3; the parent reports103. This certifies the real returned-value path.
+- At child reports7/9, the parent retains the same real StackTask and two host pins; the child has one host pin and thread-start depth1/entity-entry depth1. The expression child has a nonnull initial C-result borrow; the statement child has none.
+- At parent reports20/21, each newborn is genuinely sleeping in two call frames with deadline100, released host/result borrows, no external MAIN ref and its actual nonzero root/insertion. Baseline children retain active StackTasks. Candidate selected children own archive ref1 and no StackTask, while the parent keeps its same live StackTask and original entry pin. Report20 confirms the waiting expression returned undefined, rather than a fabricated successful value.
+- Parent wait deadline150 and child deadlines100 remain unchanged. The frame ending at100 leaves that due key pending. The next actual current-bucket drain resumes siblings in original head-insertion order: second child reports10, first child8; both park their next waits at200. Full observed sequence is **103,7,20,9,21,10,8** in control and selected cases.
+
+Final plain+ASan runs **6actual child-suite Sessions/configuration**: normal control/selected plus four targeted cases. Public Session notify cancels parent and both unretained children, releasing all three new archives without another report. First child archive allocation failure observes the original child StackTask/queue and the parent still current with unchanged StackTask/C result and original host pin; ordinary Session failure drops Runtime/root. Post-capture same-Session reentry from the live parent's source callback refuses and terminal Session drop releases the child archive.
+
+The last case uses an actual child notify to retire its parent before the child's first wait. At capture, the dead parent is still the actual executing/pinned Task and its StackTask remains present; the child's C-result/host borrow has been released. The archived child survives until the unchanged initial-stop owner rejects a dead MAIN and ordinary Session terminal drop releases the root. This proves safe capture/unwind across parent retirement. It **does not** prove independent later child execution after a dead root parent in an otherwise running Session.
+
+## Validation and limits
+
+Fresh final child6, initial-stop5 and phase6 6 Session suites/configuration PASS plain+ASan. Rebuilding the older caller suites is justified by shared suspend-commit extraction; their fixtures/runners are unchanged. Initial five-case child PASS was expanded after review because the new guard permits a dead parent. The final six-case fixture was freshly compiled/run; production code/GAME/older suites did not change during that addition. The earlier baseline fixture is separately pinned. Independent E0248 archive-cell/array GC/COW/slot-reuse evidence is reused because those underlying mechanisms did not change.
+
+GAME60TUs/link PASS,2090existing warnings, exports dllEntry/vmMain. SHA256 **c0a51d96f13719840c341f832695d73aa97f5edbd99cccf4fe62517962cfb23d**, 4061184bytes; not distributed. Public API/layout/export are unchanged; unaffected modules need no rebuild. Exact flags, dependencies, hashes and bounded child CPU/wall/memory accounting are published in validation-summary.json.
+
+No timing benchmark/speed/full-tick claim, actual game/original/audio run or native binary/disk SAVE acceptance. Components cover this private boundary; full Training remains due/blocked. One parent→child level and two actual child call frames are certified here. Grandchild/deeper, general unowned public and sequence/placed/cohort entry roles remain unqualified or refused. Classic ResultsPending, full original Actor/controller/campaign, budget slicing and arbitrary cross-Session behavior are not newly accepted. Other opaque operands refuse. E0185 user archives and separate FS16/server-owner/OFF reviews remain unchanged.
+
+Reproduce in an x86 MSVC developer environment with pinned local Steam resources and a fresh output directory:
+
+```text
+python docs/optimization/native-game-runtime/evidence/iteration-0249/run_nested_child.py --root . --build-dir <fresh-output>
+```
+
+Add --asan for the second configuration. --baseline is for pinned parent production source. Older caller regressions use unchanged iteration-0248/run_initial_stop.py and iteration-0247/run_session_initial.py on candidate source with fresh output directories. Commercial bytes are removed; hashes only are published.
+
+**Next:** NCR-100A3C3B / P1/P4: qualify a genuine grandchild and a surviving child of a retired root parent through actual prepared Session sources. E0251 certifies one parent-to-child level and dead-parent safe capture followed by ordinary initial-stop terminal refusal/drop, not independent post-parent continuation. Reuse actual factory/root and source witnesses; prove both ancestors retain their real StackTask/C result/host/queue borrows, then observe each released child archive and natural due ordering/owner release. Use configured map root or an existing public role which genuinely permits parent return/retirement; do not force a MAIN role to accept dead status. Deeper, unowned and sequence/placed/cohort roles remain unqualified or refused; no Task scans, manufactured readiness/execution flags or guard removal. Classic ResultsPending is source-audited only; no new compact admission. No GAME activation/disk SAVE/FS-server-owner-OFF composition; reuse closed numeric/root/owner audits.

@@ -199,15 +199,19 @@ static int stack_wait_queue_boundary(const GscRuntime *r,uint64_t stamp) {
         !r->placed_cohort&&!r->placed_cohort_post&&!r->placed_return&&
         r237_owner_current(r,stamp);
 }
-static int stack_wait_queue_suspend_at(GscRuntime *r,Task *t,uint64_t stamp,int quiet) {
+/* Caller authenticates its distinct released-storage boundary. */
+static int stack_wait_queue_suspend_commit(GscRuntime *r,Task *t,uint64_t stamp) {
     StackWaitArchiveHandle h={0};
+    if(t->wait_archive||!t->r237_enqueued||!t->r237_insertion||
+       t->r243_time_root_incarnation!=stamp||t->wake_ms<r237_bucket(r)||
+       !stack_wait_archive_capture_owned(r,t,&h))return rfail(r,0,"timed-wait archive capture refused");
+    t->wait_archive=h.owner;stack_task_free(t);return 1;
+}
+static int stack_wait_queue_suspend_at(GscRuntime *r,Task *t,uint64_t stamp,int quiet) {
     if(!r->stack_wait_queue_enabled||t->status!=TASK_SLEEP)return 1;
     if(!(quiet?(stack_wait_archive_quiet(r)&&r237_owner_current(r,stamp)):
-         stack_wait_queue_boundary(r,stamp))||t->wait_archive||!t->r237_enqueued||
-       !t->r237_insertion||t->r243_time_root_incarnation!=stamp||t->wake_ms<r237_bucket(r)||
-       !stack_wait_archive_capture_owned(r,t,&h))return rfail(r,0,"timed-wait archive capture refused");
-    /* Capture commits every owning cell before execution storage retires. */
-    t->wait_archive=h.owner;stack_task_free(t);return 1;
+         stack_wait_queue_boundary(r,stamp)))return rfail(r,0,"timed-wait archive capture refused");
+    return stack_wait_queue_suspend_commit(r,t,stamp);
 }
 /* Distinct real caller shapes; never synthesize an advancing scheduler scope. */
 static int stack_wait_queue_suspend(GscRuntime *r,Task *t,uint64_t stamp) {
@@ -215,6 +219,23 @@ static int stack_wait_queue_suspend(GscRuntime *r,Task *t,uint64_t stamp) {
 }
 static int stack_wait_queue_suspend_quiet(GscRuntime *r,Task *t,uint64_t stamp) {
     return stack_wait_queue_suspend_at(r,t,stamp,1);
+}
+/* The actual child interpreter has returned and cleared its result borrow.
+ * Its parent interpreter remains live; authenticate that caller rather than
+ * pretending the Runtime is quiescent or retiring the parent's storage. */
+static int stack_wait_queue_suspend_child(GscRuntime *r,Task *t,uint64_t serial,
+    Task *parent,uint64_t parent_serial,uint64_t stamp) {
+    if(!r->stack_wait_queue_enabled)return 1;
+    if(!task_member(r,t)||t->serial!=serial)return rfail(r,0,"timed-wait child identity retired");
+    if(t->status!=TASK_SLEEP)return 1;
+    if(t==parent||!task_member(r,parent)||parent->serial!=parent_serial||
+       r->executing_task!=parent||!r->advancing||!r->execution_budget||r->error[0]||
+       r->entity_sequence_busy||r->entity_prepare_busy||r->entity_certificate_busy||
+       r->entity_inheritance_busy||r->entity_field_busy||r->entity_method_busy||
+       r->hud_elements_busy||r->state_arena_busy||r->r243_time_root_teardown||
+       r->placed_cohort||r->placed_cohort_post||r->placed_return||
+       !r237_owner_current(r,stamp))return rfail(r,0,"timed-wait child release refused");
+    return stack_wait_queue_suspend_commit(r,t,stamp);
 }
 static int stack_wait_queue_resume(GscRuntime *r,Task *t,uint64_t stamp) {
     StackWaitArchive *a=t->wait_archive;

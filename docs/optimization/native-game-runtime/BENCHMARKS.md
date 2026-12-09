@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0251/0249 — child/parent ownership correctness, no timing series.** Fresh child6 +quiet5 +phase6 6 Sessions/config plain+ASan PASS; exact sequence103,7,20,9,21,10,8, real returns and due ordering preserved. GAME60TUs/link/2090existing warnings SHAc0a51d96f13719840c341f832695d73aa97f5edbd99cccf4fe62517962cfb23d. Compile/function CPU/wall/memory are accounting only; no speed/full-tick estimate. [E0251 / actual R243 child borrow release](evidence/iteration-0249/README.md)
+
 **E0250/0248 — quiet handoff correctness; no timing series.**5initial-stop +6phase6 Sessions/config plain+ASan PASS. Natural initial-stop result8, preserved due100/current-exclusive delivery, cancel/OOM/reentry terminal release; no speed/full-tick estimate. GAME60TUs/link/2090existing warnings SHA70c16d59bbe25cec3ac8dd9d00f1c568e989f61b8d6c5576b4bb3f30bc46487d; child CPU/wall/memory are compile/function accounting only. [E0250 / initial-stop quiet handoff](evidence/iteration-0248/README.md)
 
 **E0249/0247 — released entry ownership, no timing series.** Fresh genuine Session plain+ASan: normal pair8,8, first selected archive already owned before animation provider, four targeted cancel/reentry/OOM/partial-interval cases PASS.6Sessions/config; compile/function CPU/wall/memory are accounting only. GAME60TUs/link/2090existing warnings SHA134ec10a4ca2ced791da039166405dcc3b72f1a8c38933cd4f527c8704083ffa; no speed/full-tick estimate. [E0249 / released owned Actor entry](evidence/iteration-0247/README.md)
