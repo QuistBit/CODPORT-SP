@@ -1,5 +1,7 @@
 # Передача работы по серверному runtime
 
+**E0241/0239 — private numeric publication contract, no interface/source change.** AddFloat tag4/raw32 and AddInt tag5/signed32 match current typed result constructor and compact transport. Diagnostic plain/ASan PASS; opaque owner retirement/fatal error and gameplay remain pending. No FP/domain grant, DLL ABI change or FS/server-owner/OFF integration. [evidence/native numeric publication](evidence/iteration-0239/README.md)
+
 **E0240/0238 — GAME VM boundary decision, no interface change.** Retain classic native Value ABI; current compact argument/executor bodies match the qualified historical cost experiment. Fresh x86 layout probe PASS; no production code/clock/ownership/save format change or game acceptance. FS/server-owner/OFF reviews remain separate and unactivated. [evidence/native argument boundary](evidence/iteration-0238/README.md)
 
 **E0239/0237 — unzip.c CRC-only increment;16-file review full190a7bcc824a462ab7e868bb8e14f34c8359c9c8/srcc93e81ea406840035ce47d62e167613bce3bd3b4. Native IEEE accumulation and full-read close error restored; partial cleanup/public ABI/64KiB unchanged.40groups/profile/plain+ASan/105VFS/ENGINE1TU+link. Bulk CPU cost reported; no activation. Existing engine close-status response/mixed snapshot and original codec/heap integration remain pending.** [evidence/native stream CRC restoration](evidence/iteration-0237/README.md)

@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0241/0239 — functional numeric publication, no performance series.** Two diagnostic configurations,297936comparisons each, real production VM/Session/import and complete native364byte closure. Commands/CPU/wall/peak-memory are functional process accounting in [evidence/native numeric publication](evidence/iteration-0239/README.md), not native latency, active server-tick cost or acceleration. Prior E0022 arg cost remains historical; no repeat profiling.
+
 **E0240/0238 — no new performance measurement.** Reused source-qualified E0022 arg expansion101.476..149.479ns/call of sampled exclusive QPC wall in four historical stance stack cells.3complete source blobs match; fresh32/280layout is a diagnostic only. No CPU/tick estimate, updated native-handler weighting, A/B candidate or speed claim. See [evidence/native argument boundary](evidence/iteration-0238/README.md); keep original timing/overhead/memory records in iteration0020 rather than relabelling them current.
 
 **E0239/0237 — Required CRC cost, no acceleration claim.4ABBA blocks/8runs per source at64KiB: CPU medians0.914062/3.601562s, wall0.924877/3.645468s, paired+287.49%; zone peak/count unchanged. Control lacks native stream checks, so this is not an optional optimization gate or full-tick estimate. [Raw comparison](evidence/iteration-0237/benchmark.json). E0238 retained as historical source-qualified16KiB result.** [evidence/native stream CRC restoration](evidence/iteration-0237/README.md)

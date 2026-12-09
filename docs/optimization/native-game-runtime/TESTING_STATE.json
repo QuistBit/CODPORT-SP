@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 238,
+  "last_completed_development_iteration": 239,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 174,
+    "completed_iterations_since_anchor": 175,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 238
+      "last_checked_iteration": 239
     }
   },
   "last_full_training_attempt": {
@@ -452,64 +452,46 @@
       }
     ],
     "last_research_result": {
-      "id": "E0240-native-argument-boundary",
-      "iteration": 238,
-      "source_parent": "a1f0846599c0a23222650383ea1fa7a0070d034e",
+      "id": "E0241-native-numeric-publication",
+      "iteration": 239,
+      "source_parent": "b1b4f08dde18fd329912d8f4150df5465ce09234",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "status": "ARGUMENT_ABI_REDESIGN_NOT_JUSTIFIED_BY_EXISTING_COST",
+      "status": "NUMERIC_NATIVE_RESULT_PUBLICATION_MATCHED_BOUNDED",
       "active_production_changed": false,
       "review_changed": false,
-      "compiled_layout": {
-        "pointer": 4,
-        "Value": 280,
-        "StackValue": 32,
-        "string": 128,
-        "Local": 344,
-        "Frame": 312,
-        "StackFrame": 16,
-        "StackTask": 272,
-        "MAX_PARAMS": 16,
-        "maximum_host_argv_bytes": 4480,
-        "zero_arity_host_argv_bytes": 280,
-        "Value_string_offset": 20,
-        "Value_object_token_offset": 272
-      },
-      "exact_unchanged_source_blobs": 3,
-      "historical_cost_reused": "E0022/iteration0020",
-      "new_timed_benchmark_runs": 0,
+      "cases_per_configuration": 297936,
+      "configurations": [
+        "plain",
+        "ASan"
+      ],
+      "native_complete_functions": 3,
+      "native_bytes": 364,
+      "native_conditional_instructions": 9,
+      "production_module_rebuild": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0238/README.md"
+      "evidence": "evidence/iteration-0239/README.md"
     },
     "last_component_result": {
-      "id": "E0240-native-argument-boundary",
-      "iteration": 238,
-      "source_parent": "a1f0846599c0a23222650383ea1fa7a0070d034e",
+      "id": "E0241-native-numeric-publication",
+      "iteration": 239,
+      "source_parent": "b1b4f08dde18fd329912d8f4150df5465ce09234",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "status": "ARGUMENT_ABI_REDESIGN_NOT_JUSTIFIED_BY_EXISTING_COST",
+      "status": "NUMERIC_NATIVE_RESULT_PUBLICATION_MATCHED_BOUNDED",
       "active_production_changed": false,
       "review_changed": false,
-      "compiled_layout": {
-        "pointer": 4,
-        "Value": 280,
-        "StackValue": 32,
-        "string": 128,
-        "Local": 344,
-        "Frame": 312,
-        "StackFrame": 16,
-        "StackTask": 272,
-        "MAX_PARAMS": 16,
-        "maximum_host_argv_bytes": 4480,
-        "zero_arity_host_argv_bytes": 280,
-        "Value_string_offset": 20,
-        "Value_object_token_offset": 272
-      },
-      "exact_unchanged_source_blobs": 3,
-      "historical_cost_reused": "E0022/iteration0020",
-      "new_timed_benchmark_runs": 0,
+      "cases_per_configuration": 297936,
+      "configurations": [
+        "plain",
+        "ASan"
+      ],
+      "native_complete_functions": 3,
+      "native_bytes": 364,
+      "native_conditional_instructions": 9,
+      "production_module_rebuild": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0238/README.md"
+      "evidence": "evidence/iteration-0239/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -555,34 +537,25 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0240-native-argument-boundary",
-      "iteration": 238,
-      "source_parent": "a1f0846599c0a23222650383ea1fa7a0070d034e",
+      "id": "E0241-native-numeric-publication",
+      "iteration": 239,
+      "source_parent": "b1b4f08dde18fd329912d8f4150df5465ce09234",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "status": "ARGUMENT_ABI_REDESIGN_NOT_JUSTIFIED_BY_EXISTING_COST",
+      "status": "NUMERIC_NATIVE_RESULT_PUBLICATION_MATCHED_BOUNDED",
       "active_production_changed": false,
       "review_changed": false,
-      "compiled_layout": {
-        "pointer": 4,
-        "Value": 280,
-        "StackValue": 32,
-        "string": 128,
-        "Local": 344,
-        "Frame": 312,
-        "StackFrame": 16,
-        "StackTask": 272,
-        "MAX_PARAMS": 16,
-        "maximum_host_argv_bytes": 4480,
-        "zero_arity_host_argv_bytes": 280,
-        "Value_string_offset": 20,
-        "Value_object_token_offset": 272
-      },
-      "exact_unchanged_source_blobs": 3,
-      "historical_cost_reused": "E0022/iteration0020",
-      "new_timed_benchmark_runs": 0,
+      "cases_per_configuration": 297936,
+      "configurations": [
+        "plain",
+        "ASan"
+      ],
+      "native_complete_functions": 3,
+      "native_bytes": 364,
+      "native_conditional_instructions": 9,
+      "production_module_rebuild": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0238/README.md"
+      "evidence": "evidence/iteration-0239/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -825,10 +798,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NCR-100N2",
+      "id": "NCR-100N3",
       "status": "TODO",
-      "priority": "P1",
-      "next_concrete_step": "NCR-100N2 / P1: close the original native numeric-result publication boundary. Reuse E0038 randomfloat caller/output-callback limits, E0078 actual102-entry ENGINE API table/private image and E0079 numeric GetFloat contract; do not repeat RNG/GetFloat or prior profiling. Identify the actual float-result API slot/complete target and its input ABI,8-byte stack growth, type tag/payload, FP conversion and error/owner rules from those saved witnesses before executing anything. Compare the active typed-float result constructors at that boundary, including signed zero/subnormal/nonfinite and int32 separation under declared PC/RC. Implement a shared numeric correction only if a real mismatch is established, with sufficient production VM/Session numeric regressions and GAME build; otherwise record the bounded match and select the next unfinished numeric mechanism. No guessed AddFloat ABI, ambient-FP claim, no-op error service or payload filtering; preserve R43–R57/ownership and original GSC. Leave FS16file/server-owner/OFF reviews unactivated and separate."
+      "priority": "P1/P4",
+      "next_concrete_step": "NCR-100N3 / P1/P4: qualify native argument consumption and owner lifetime at first result publication. Reuse E0241 complete468f50 and E0078 saved release/object witnesses; do not repeat numeric AddFloat/GetFloat/RNG or argument profiling. Map original string/vector/object input retirement against active stack_call/stack_deliver_event, string interner, array roots and actual callback/reentry/GC boundaries. Determine whether retaining compact input owners until host return is observable, and which original getters remain legal after first output. Use actual production owners and saved original refcount contracts, no dummy release callbacks or invented heap layout. Implement only a demonstrated lifetime mismatch or justified compact ownership improvement, retaining typed identities/generations, wait/notify/endon and R43–R57; compile GAME and sufficient relevant regressions for a code change. If retention is unobservable in the qualified domain, record that finite result and continue to the next unresolved VM archive boundary. No speculative ABI rewrite, guard deletion, new profiler or client/OFF/FS activation."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -850,6 +823,21 @@
       "current_campaign_cost_qualified": false,
       "ABI_changed": false,
       "evidence": "evidence/iteration-0238/README.md"
+    },
+    "native_numeric_publication": {
+      "status": "NUMERIC_NATIVE_RESULT_PUBLICATION_MATCHED_BOUNDED",
+      "iteration": 239,
+      "AddFloat_API": 18,
+      "AddFloat": "0x46a5a0",
+      "AddInteger_API": 17,
+      "AddInteger": "0x46a580",
+      "float_tag": 4,
+      "integer_tag": 5,
+      "bit_copy": true,
+      "production_changed": false,
+      "opaque_owner_release_accepted": false,
+      "fatal_error_accepted": false,
+      "evidence": "evidence/iteration-0239/README.md"
     }
   },
   "pending_game_acceptance": [
