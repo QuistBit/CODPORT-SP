@@ -1,5 +1,7 @@
 # Передача работы по серверному runtime
 
+**E0242/0240 — no source/interface change; retain argument roots.** Private result computation precedes input retirement and actual stack publication. Inline string ownership and fenced array-root mapping pass focused checks; opaque original destructor/error and unrestricted reentry equivalence remain unaccepted. Raw live-GSC save refusal remains necessary. FS/server-owner/OFF reviews and E0185 binaries unchanged. [evidence/native argument lifetime](evidence/iteration-0240/README.md)
+
 **E0241/0239 — private numeric publication contract, no interface/source change.** AddFloat tag4/raw32 and AddInt tag5/signed32 match current typed result constructor and compact transport. Diagnostic plain/ASan PASS; opaque owner retirement/fatal error and gameplay remain pending. No FP/domain grant, DLL ABI change or FS/server-owner/OFF integration. [evidence/native numeric publication](evidence/iteration-0239/README.md)
 
 **E0240/0238 — GAME VM boundary decision, no interface change.** Retain classic native Value ABI; current compact argument/executor bodies match the qualified historical cost experiment. Fresh x86 layout probe PASS; no production code/clock/ownership/save format change or game acceptance. FS/server-owner/OFF reviews remain separate and unactivated. [evidence/native argument boundary](evidence/iteration-0238/README.md)

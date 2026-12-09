@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0242/0240 — distinguish private Value return from VM publication.** Port stack_call consumes input operands before publishing the result; it does not expose a retail AddFloat/GetFloat context to its C handlers. No callback ABI/export/layout change. Early input truncation and opaque-owner shortcuts are not authorized by the native mapping. [evidence/native argument lifetime](evidence/iteration-0240/README.md)
+
 **E0241/0239 — original script result API qualified in numeric scope.** Actual API18/slot200e9980→46a5a0, API17/slot200e997c→46a580; one stack DWORD/caller cleanup,8byte VM cell, tags4/5. Current port internal Value ABI32/280and public module exports unchanged. This is not a new retail DLL ABI compatibility claim. [evidence/native numeric publication](evidence/iteration-0239/README.md)
 
 **E0239/0237 — Private CRC helper/table and existing close return semantics only. No public DLL/syscall/export/layout change; generated IEEE table matches all256native entries. ENGINE rebuilds unzip.c and reuses61qualified objects.** [evidence/native stream CRC restoration](evidence/iteration-0237/README.md)

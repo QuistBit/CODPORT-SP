@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 239,
+  "last_completed_development_iteration": 240,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 175,
+    "completed_iterations_since_anchor": 176,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 239
+      "last_checked_iteration": 240
     }
   },
   "last_full_training_attempt": {
@@ -452,46 +452,44 @@
       }
     ],
     "last_research_result": {
-      "id": "E0241-native-numeric-publication",
-      "iteration": 239,
-      "source_parent": "b1b4f08dde18fd329912d8f4150df5465ce09234",
+      "id": "E0242-native-argument-lifetime",
+      "iteration": 240,
+      "source_parent": "366daddb0a9ef0ccddd8b3745318a9178392274c",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "status": "NUMERIC_NATIVE_RESULT_PUBLICATION_MATCHED_BOUNDED",
+      "status": "PUBLICATION_LIFETIME_MATCHED_BOUNDED_RETAIN_ROOTS",
       "active_production_changed": false,
       "review_changed": false,
-      "cases_per_configuration": 297936,
+      "groups_per_configuration": 7,
+      "string_recycle_cases": 6,
+      "collector_fences": 12,
       "configurations": [
         "plain",
         "ASan"
       ],
-      "native_complete_functions": 3,
-      "native_bytes": 364,
-      "native_conditional_instructions": 9,
       "production_module_rebuild": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0239/README.md"
+      "evidence": "evidence/iteration-0240/README.md"
     },
     "last_component_result": {
-      "id": "E0241-native-numeric-publication",
-      "iteration": 239,
-      "source_parent": "b1b4f08dde18fd329912d8f4150df5465ce09234",
+      "id": "E0242-native-argument-lifetime",
+      "iteration": 240,
+      "source_parent": "366daddb0a9ef0ccddd8b3745318a9178392274c",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "status": "NUMERIC_NATIVE_RESULT_PUBLICATION_MATCHED_BOUNDED",
+      "status": "PUBLICATION_LIFETIME_MATCHED_BOUNDED_RETAIN_ROOTS",
       "active_production_changed": false,
       "review_changed": false,
-      "cases_per_configuration": 297936,
+      "groups_per_configuration": 7,
+      "string_recycle_cases": 6,
+      "collector_fences": 12,
       "configurations": [
         "plain",
         "ASan"
       ],
-      "native_complete_functions": 3,
-      "native_bytes": 364,
-      "native_conditional_instructions": 9,
       "production_module_rebuild": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0239/README.md"
+      "evidence": "evidence/iteration-0240/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -537,25 +535,24 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0241-native-numeric-publication",
-      "iteration": 239,
-      "source_parent": "b1b4f08dde18fd329912d8f4150df5465ce09234",
+      "id": "E0242-native-argument-lifetime",
+      "iteration": 240,
+      "source_parent": "366daddb0a9ef0ccddd8b3745318a9178392274c",
       "production_src_tree": "79991b77caad96c7e8fee48d73e122eca62f3bef",
-      "status": "NUMERIC_NATIVE_RESULT_PUBLICATION_MATCHED_BOUNDED",
+      "status": "PUBLICATION_LIFETIME_MATCHED_BOUNDED_RETAIN_ROOTS",
       "active_production_changed": false,
       "review_changed": false,
-      "cases_per_configuration": 297936,
+      "groups_per_configuration": 7,
+      "string_recycle_cases": 6,
+      "collector_fences": 12,
       "configurations": [
         "plain",
         "ASan"
       ],
-      "native_complete_functions": 3,
-      "native_bytes": 364,
-      "native_conditional_instructions": 9,
       "production_module_rebuild": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0239/README.md"
+      "evidence": "evidence/iteration-0240/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -798,10 +795,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NCR-100N3",
+      "id": "NCR-100A1",
       "status": "TODO",
       "priority": "P1/P4",
-      "next_concrete_step": "NCR-100N3 / P1/P4: qualify native argument consumption and owner lifetime at first result publication. Reuse E0241 complete468f50 and E0078 saved release/object witnesses; do not repeat numeric AddFloat/GetFloat/RNG or argument profiling. Map original string/vector/object input retirement against active stack_call/stack_deliver_event, string interner, array roots and actual callback/reentry/GC boundaries. Determine whether retaining compact input owners until host return is observable, and which original getters remain legal after first output. Use actual production owners and saved original refcount contracts, no dummy release callbacks or invented heap layout. Implement only a demonstrated lifetime mismatch or justified compact ownership improvement, retaining typed identities/generations, wait/notify/endon and R43–R57; compile GAME and sufficient relevant regressions for a code change. If retention is unobservable in the qualified domain, record that finite result and continue to the next unresolved VM archive boundary. No speculative ABI rewrite, guard deletion, new profiler or client/OFF/FS activation."
+      "next_concrete_step": "NCR-100A1 / P1/P4: restore the suspended-continuation archive as the next bounded VM mechanism. Reuse saved D33-D35 contracts in gsc-vm-values-calls/scheduling and the pinned E0078 ENGINE image; qualify complete467A20 extent/callers and the468D7D resume context before original execution. Map return PCs, frame/local owners, live operand cells/reference retention and queue ownership against actual StackTask/Frame wait state. Existing R173 game-array checkpoint is not a VM serializer and its pruning policy must not be copied. With sufficient evidence implement the smallest owned capture/restore unit for a quiescent timed wait with nested frames using production VM state; preserve exact numeric/string identities and reject any unsupported live reference transactionally before mutation, without silent filtering. Verify real nested-call wait/resume/return plus alias/GC/lifetime failure cases and compile GAME for production changes. Keep live GSC G_SaveGame refusal until full Session/actor/archive save integration exists; no raw RTCW snapshot, guessed portable schema, whole-campaign/save claim or new profiler. If the required native archive field/owner evidence is missing, record the precise dependency and continue an independent ready VM mechanism. Preserve R43–R57, wait/notify/endon,50ms/20Hz and all separate FS/server-owner/OFF reviews."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -838,6 +835,15 @@
       "opaque_owner_release_accepted": false,
       "fatal_error_accepted": false,
       "evidence": "evidence/iteration-0239/README.md"
+    },
+    "native_argument_lifetime": {
+      "status": "PUBLICATION_LIFETIME_MATCHED_BOUNDED_RETAIN_ROOTS",
+      "iteration": 240,
+      "actual_publication_follows_input_retirement": true,
+      "early_release_added": false,
+      "collector_and_reentry_guards_retained": true,
+      "opaque_native_destructor_parity": false,
+      "evidence": "evidence/iteration-0240/README.md"
     }
   },
   "pending_game_acceptance": [

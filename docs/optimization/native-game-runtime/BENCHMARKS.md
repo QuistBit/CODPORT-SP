@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0242/0240 — functional lifetime result, no timing series.**7focused owner groups/config plain+ASan,12fences and real handle remap. Process CPU/wall/memory in [evidence/native argument lifetime](evidence/iteration-0240/README.md) describe diagnostic compile/run only; no latency, tick or speed inference. Existing native argument and numeric measurements were not repeated.
+
 **E0241/0239 — functional numeric publication, no performance series.** Two diagnostic configurations,297936comparisons each, real production VM/Session/import and complete native364byte closure. Commands/CPU/wall/peak-memory are functional process accounting in [evidence/native numeric publication](evidence/iteration-0239/README.md), not native latency, active server-tick cost or acceleration. Prior E0022 arg cost remains historical; no repeat profiling.
 
 **E0240/0238 — no new performance measurement.** Reused source-qualified E0022 arg expansion101.476..149.479ns/call of sampled exclusive QPC wall in four historical stance stack cells.3complete source blobs match; fresh32/280layout is a diagnostic only. No CPU/tick estimate, updated native-handler weighting, A/B candidate or speed claim. See [evidence/native argument boundary](evidence/iteration-0238/README.md); keep original timing/overhead/memory records in iteration0020 rather than relabelling them current.
