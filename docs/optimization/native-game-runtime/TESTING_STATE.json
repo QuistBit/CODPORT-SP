@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 261,
+  "last_completed_development_iteration": 262,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 197,
+    "completed_iterations_since_anchor": 198,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 261
+      "last_checked_iteration": 262
     }
   },
   "last_full_training_attempt": {
@@ -1022,34 +1022,34 @@
       }
     ],
     "last_research_result": {
-      "id": "E0263-owned-COW-Array-reference-comparison",
-      "iteration": 261,
-      "source_parent": "0d1f12e613e2e8d2f5e262e55ce9a5c51e80f7ce",
+      "id": "E0264-original-Function-EQ-NE-refusal",
+      "iteration": 262,
+      "source_parent": "e60b0b06710d34c9ca2390dd5e9bebac590e4506",
       "production_src_tree": "054765503a4a75cd067dc7978d90470ceb115727",
-      "status": "OWNED_COW_ARRAY_REFERENCE_COMPARISON_PASS",
-      "active_production_changed": true,
+      "status": "ORIGINAL_FUNCTION_EQ_NE_REFUSAL_CONFIRMED",
+      "active_production_changed": false,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
-      "candidate_Sessions": 6,
+      "component_Sessions": 12,
       "new_original_runs": 0,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0261/README.md"
+      "evidence": "evidence/iteration-0262/README.md"
     },
     "last_component_result": {
-      "id": "E0263-owned-COW-Array-reference-comparison",
-      "iteration": 261,
-      "source_parent": "0d1f12e613e2e8d2f5e262e55ce9a5c51e80f7ce",
+      "id": "E0264-original-Function-EQ-NE-refusal",
+      "iteration": 262,
+      "source_parent": "e60b0b06710d34c9ca2390dd5e9bebac590e4506",
       "production_src_tree": "054765503a4a75cd067dc7978d90470ceb115727",
-      "status": "OWNED_COW_ARRAY_REFERENCE_COMPARISON_PASS",
-      "active_production_changed": true,
+      "status": "ORIGINAL_FUNCTION_EQ_NE_REFUSAL_CONFIRMED",
+      "active_production_changed": false,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
-      "candidate_Sessions": 6,
+      "component_Sessions": 12,
       "new_original_runs": 0,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0261/README.md"
+      "evidence": "evidence/iteration-0262/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1095,19 +1095,19 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0263-owned-COW-Array-reference-comparison",
-      "iteration": 261,
-      "source_parent": "0d1f12e613e2e8d2f5e262e55ce9a5c51e80f7ce",
+      "id": "E0264-original-Function-EQ-NE-refusal",
+      "iteration": 262,
+      "source_parent": "e60b0b06710d34c9ca2390dd5e9bebac590e4506",
       "production_src_tree": "054765503a4a75cd067dc7978d90470ceb115727",
-      "status": "OWNED_COW_ARRAY_REFERENCE_COMPARISON_PASS",
-      "active_production_changed": true,
+      "status": "ORIGINAL_FUNCTION_EQ_NE_REFUSAL_CONFIRMED",
+      "active_production_changed": false,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
-      "candidate_Sessions": 6,
+      "component_Sessions": 12,
       "new_original_runs": 0,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0261/README.md"
+      "evidence": "evidence/iteration-0262/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1350,10 +1350,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NCR-100A4S_EQ_FUNC",
+      "id": "NCR-100A4AN_ARCHIVE",
       "status": "IN_PROGRESS",
       "priority": "P1/P4",
-      "next_concrete_step": "NCR-100A4S_EQ_FUNC / P1/P4: qualify script Function comparison in common producers. First establish original function-literal Value tag/payload and EQ/NE dispatch (possible tag11/637ec/465efe must be tied to the literal, not assumed from the table). Map actual function_reference/function_identity_valid and program/runtime/module/function provenance to original code position. Preserve original mixed-type refusal; never compare names or bare indices across owners. Implement only with evidence, actual authored same/distinct/cross-module aliases and nested wait control/stack/public Session consumers plus invalid/cross-Program/Runtime leaf checks and changed GAME. Reuse E0262 native object cases and E0263 three Array Sessions/config/GC-COW, not their matrices. Legacy tokenless/no-COW arrays and other opaques remain strict. E6C BLOCKED genuine ENGINE SV/spatial/FS/DObj owner; E0260 e44369d/base80a891a/780f2cca untouched NOT_APPLIED, lacks later Struct/Array changes. Queue off/raw SAVE/frozen FS-server-owner-OFF/user artifacts unchanged."
+      "next_concrete_step": "NCR-100A4AN_ARCHIVE / P1/P4: qualify the next genuine animation-reference operand held across a nested wait under actual supported Session/GAME selectors. First identify whether the real producer yields V_ANIMATION or namespaced/tree animation kinds; do not assume original tag11 maps one-to-one to an old isolated port profile. Trace gsc_vm_animation_refs.inc and actual namespace producers, canonical value predicates, catalog/bank token/resource owner lifetime and existing callback/reentry/currentness boundaries, then compact make/read and private archive refusal. Use a valid authored control and installed original ATR witnesses with genuine owners; no fabricated bindings/flags/receipts. If pure same-Runtime identity is sufficient, implement bounded private capture/restore and meaningful alias/owner-invalid/resume/cancel/teardown checks plus changed GAME; otherwise document exact owner blocker and continue independent P1-P9. Reuse E0262/E0263 native/Struct/Array/GC-COW cases and E0264 Function refusal; Function tag9 EQ/NE must stay forbidden (tag11=animation). E6C BLOCKED genuine ENGINE SV/spatial/FS/DObj owner; E0260 e44369d/base80a891a/780f2cca untouched NOT_APPLIED, lacks newer Struct/Array work. Queue off/raw SAVE/frozen FS-server-owner-OFF/user artifacts unchanged."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -1558,7 +1558,7 @@
       "iteration": 259,
       "struct_field_lifetime": "Runtime-owned unchanged",
       "event_archive_enabled": false,
-      "equality_restored": "Struct E0262 and owned COW Array E0263; Function pending",
+      "equality_restored": "Struct E0262 and owned COW Array E0263; Function EQ/NE forbidden by original E0264",
       "evidence": "evidence/iteration-0259/README.md"
     },
     "vehicle_retirement_owner_blocker": {
@@ -1622,6 +1622,15 @@
       "scope": "Owned token-stamped R238 COW arrays only; raw unrooted C copies/legacy modes outside acceptance",
       "natural_GC_remap": "4->3; three live arrays",
       "evidence": "evidence/iteration-0261/README.md"
+    },
+    "function_reference_comparison": {
+      "status": "ORIGINAL_FUNCTION_EQ_NE_REFUSAL_CONFIRMED",
+      "iteration": 262,
+      "original_tag": 9,
+      "tag11": "animation",
+      "enablement_rejected": true,
+      "production_changed": false,
+      "evidence": "evidence/iteration-0262/README.md"
     }
   },
   "pending_game_acceptance": [

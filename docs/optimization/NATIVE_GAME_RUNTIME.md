@@ -1,5 +1,7 @@
 # Нативный серверный runtime GAME
 
+**Итерация0262/E0264 — Function EQ/NE в оригинале запрещены.** Функциональный литерал создаёт tag9, обе ветви сравнения завершаются ошибкой; tag11 и32-битное сравнение принадлежат animation. Поддержку сравнения функций добавлять не следует.12новых Session plain+ASan, реальные aliases/distinct/cross-module/mixed и classic/results/provenance PASS. Production без изменений, E0263 GAME переиспользован. [Доказательства](native-game-runtime/evidence/iteration-0262/README.md).
+
 **Итерация0261/E0263 — сравнение массивов по идентичности.** Для уже выбранных Runtime-owned R238 COW-массивов сохранены cookie, разделение при записи и перенумерация всех живых корней GC.3Session/config plain+ASan доказывают реальное4→3, aliases/parameter-copy/COW401/402 и отказ чужому Runtime; GAME60TUs/link PASS. [Доказательства и границы](native-game-runtime/evidence/iteration-0261/README.md). Tokenless/no-COW и Function ещё строги; raw unrooted handles, полноценная игра/SAVE и ускорение не приняты.
 
 **Итерация0260/E0262 — восстановлено сравнение Struct по идентичности.** Исследована оригинальная ветвь tag7;6нативных случаев подтверждают alias/distinct/dead/replacement. Порт проверяет выданный ID/Runtime token и различает Struct/Entity пространства, не вызывает live-provider.3Session/config plain+ASan и GAME60TUs/link PASS. [Доказательства и границы](native-game-runtime/evidence/iteration-0260/README.md). Array/Function ещё требуют отдельного сопоставления; полной heap/GC/игровой/SAVE-приёмки или ускорения не заявлено.
