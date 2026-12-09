@@ -188,8 +188,8 @@ static void stack_wait_queue_retire(Task *t) {
     StackWaitArchive *a=t->wait_archive;
     if(a)stack_wait_archive_release(a->runtime,a);
 }
-/* These calls are confined to the actual R237 dispatch, after all source
- * callbacks have unwound or before the selected queue row is consumed. */
+/* These calls are confined to actual R237 dispatch or a released owned
+ * actor entry, after source borrows unwind or before a queue row is consumed. */
 static int stack_wait_queue_boundary(const GscRuntime *r,uint64_t stamp) {
     return r->advancing&&r->execution_budget&&!r->executing_task&&!r->error[0]&&
         !r->entity_entry_depth&&!r->r243_thread_start_depth&&!r->entity_sequence_busy&&

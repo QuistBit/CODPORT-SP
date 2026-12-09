@@ -50,7 +50,7 @@ static int r243_actor_script_phase6_owned_hook(GscRuntime *r,uint64_t generation
     int(*actor_step)(void *,int(*)(void *),void *),void *actor_context,GscEntityScriptRun *out,Task**owned_task,
     int(*entry_retained)(void*,Task*,const GscEntityScriptRun*),void*retained_context){
     R243ActorScriptScope scope,sealed_scope;GscEntityScriptEntry entry;GscEntityScriptRun run;
-    int ok=0,entered=0;
+    Task *entered_task=NULL;int ok=0,entered=0;
     if(!r||!input||!certificate||!out||r237_busy(r)||!gsc_runtime_r237_frame_buckets_selected(r)||
        !r->started||!generation||generation!=r->r237_frame_generation||r->r237_frame_open||
        r237_bucket(r)!=r->now_ms||r->r243_previous_host_ms<0||
@@ -71,6 +71,7 @@ static int r243_actor_script_phase6_owned_hook(GscRuntime *r,uint64_t generation
     entered=execute_entity_values_owned_map_r243(r,&entry,&scope.certificate,map,NULL,0,&run,owned_task,NULL);
     r->advancing=1;r->execution_budget=&r->r237_frame_budget;
     if(!entered)goto done;
+    if(owned_task)entered_task=*owned_task;
     /* Original571E1 stores the returned retained handle before1EEB0.
      * Move the already-acquired reference; do not pin, run or notify here. */
     if(entry_retained&&(!owned_task||!*owned_task||
@@ -78,6 +79,11 @@ static int r243_actor_script_phase6_owned_hook(GscRuntime *r,uint64_t generation
         if(!r->error[0])rfail(r,0,"native retained MAIN transfer refused");goto done;
     }
     if(!r243_actor_script_scope_current(&scope))goto done;
+    /* Immediate entry has returned: interpreter/result borrows, host pins and
+     * entry depth are released, and retained MAIN transfer has completed.
+     * Park its actual Task before the foreign animation step can drain it.
+     * The actor clock lease remains current; no execution storage is borrowed. */
+    if(entered_task&&!stack_wait_queue_suspend(r,entered_task,scope.time_root))goto done;
     if(actor_step&&actor_step(actor_context,r243_actor_script_run_current,&scope)!=1){
         if(!r->error[0])rfail(r,0,"actor-script phase6 continuation refused");goto done;
     }

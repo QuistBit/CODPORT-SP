@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 246,
+  "last_completed_development_iteration": 247,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 182,
+    "completed_iterations_since_anchor": 183,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 246
+      "last_checked_iteration": 247
     }
   },
   "last_full_training_attempt": {
@@ -650,67 +650,106 @@
         "actual_game_runs": 0,
         "performance_claim": false,
         "evidence": "evidence/iteration-0246/README.md"
+      },
+      {
+        "id": "E0249-owned-phase6-initial-wait-boundary",
+        "iteration": 247,
+        "source_parent": "614f5737bd7394a17a60b8170548dde2377b0eb7",
+        "production_src_tree": "407c0d904b1522f0a6fbe12fa3ced21cd648e0bf",
+        "previous_src_tree": "b8a24c0eb75b7d3bc4c9b6f5c20fe87dd28ce30c",
+        "status": "OWNED_ACTOR_INITIAL_WAIT_RELEASED_BOUNDARY_PASS",
+        "active_production_changed": true,
+        "bounded_Session_retained_MAIN_accepted": true,
+        "physical_R243_VM_bootstrap_accepted": true,
+        "owned_phase6_initial_wait_parking": true,
+        "full_controller_Session_acceptance": false,
+        "targeted_same_Session_reentry_terminal_drop": true,
+        "budget_slice_acceptance": false,
+        "GAME_activation": false,
+        "disk_save_integration": false,
+        "natural_results": [
+          8,
+          8
+        ],
+        "public_Sessions_per_configuration": 6,
+        "configurations": [
+          "plain",
+          "ASan"
+        ],
+        "GAME_build": "fresh 60TUs/link PASS",
+        "GAME_sha256": "134ec10a4ca2ced791da039166405dcc3b72f1a8c38933cd4f527c8704083ffa",
+        "GAME_warning_count": 2090,
+        "shared_client_ABI_changed": false,
+        "actual_game_runs": 0,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0247/README.md"
       }
     ],
     "last_research_result": {
-      "id": "E0248-Session-MAIN-separate-archive-owner-refs",
-      "iteration": 246,
-      "source_parent": "23b02ed0956c860b6b5dc7a1af226d15f660c138",
-      "production_src_tree": "b8a24c0eb75b7d3bc4c9b6f5c20fe87dd28ce30c",
-      "previous_src_tree": "0f0854cfb29743dc6d1055c46f7a58e58b7c0fa5",
-      "status": "SESSION_RETAINED_MAIN_ARCHIVE_OWNER_CLASSES_PASS",
+      "id": "E0249-owned-phase6-initial-wait-boundary",
+      "iteration": 247,
+      "source_parent": "614f5737bd7394a17a60b8170548dde2377b0eb7",
+      "production_src_tree": "407c0d904b1522f0a6fbe12fa3ced21cd648e0bf",
+      "previous_src_tree": "b8a24c0eb75b7d3bc4c9b6f5c20fe87dd28ce30c",
+      "status": "OWNED_ACTOR_INITIAL_WAIT_RELEASED_BOUNDARY_PASS",
       "active_production_changed": true,
       "bounded_Session_retained_MAIN_accepted": true,
       "physical_R243_VM_bootstrap_accepted": true,
+      "owned_phase6_initial_wait_parking": true,
       "full_controller_Session_acceptance": false,
-      "callback_reentry_budget_slice_acceptance": false,
+      "targeted_same_Session_reentry_terminal_drop": true,
+      "budget_slice_acceptance": false,
       "GAME_activation": false,
       "disk_save_integration": false,
       "natural_results": [
         8,
         8
       ],
+      "public_Sessions_per_configuration": 6,
       "configurations": [
         "plain",
         "ASan"
       ],
       "GAME_build": "fresh 60TUs/link PASS",
-      "GAME_sha256": "f9c772c378465f98735cb4dedea6b7b18018bcca79ace264cf69c342ef0c1f2d",
+      "GAME_sha256": "134ec10a4ca2ced791da039166405dcc3b72f1a8c38933cd4f527c8704083ffa",
       "GAME_warning_count": 2090,
       "shared_client_ABI_changed": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0246/README.md"
+      "evidence": "evidence/iteration-0247/README.md"
     },
     "last_component_result": {
-      "id": "E0248-Session-MAIN-separate-archive-owner-refs",
-      "iteration": 246,
-      "source_parent": "23b02ed0956c860b6b5dc7a1af226d15f660c138",
-      "production_src_tree": "b8a24c0eb75b7d3bc4c9b6f5c20fe87dd28ce30c",
-      "previous_src_tree": "0f0854cfb29743dc6d1055c46f7a58e58b7c0fa5",
-      "status": "SESSION_RETAINED_MAIN_ARCHIVE_OWNER_CLASSES_PASS",
+      "id": "E0249-owned-phase6-initial-wait-boundary",
+      "iteration": 247,
+      "source_parent": "614f5737bd7394a17a60b8170548dde2377b0eb7",
+      "production_src_tree": "407c0d904b1522f0a6fbe12fa3ced21cd648e0bf",
+      "previous_src_tree": "b8a24c0eb75b7d3bc4c9b6f5c20fe87dd28ce30c",
+      "status": "OWNED_ACTOR_INITIAL_WAIT_RELEASED_BOUNDARY_PASS",
       "active_production_changed": true,
       "bounded_Session_retained_MAIN_accepted": true,
       "physical_R243_VM_bootstrap_accepted": true,
+      "owned_phase6_initial_wait_parking": true,
       "full_controller_Session_acceptance": false,
-      "callback_reentry_budget_slice_acceptance": false,
+      "targeted_same_Session_reentry_terminal_drop": true,
+      "budget_slice_acceptance": false,
       "GAME_activation": false,
       "disk_save_integration": false,
       "natural_results": [
         8,
         8
       ],
+      "public_Sessions_per_configuration": 6,
       "configurations": [
         "plain",
         "ASan"
       ],
       "GAME_build": "fresh 60TUs/link PASS",
-      "GAME_sha256": "f9c772c378465f98735cb4dedea6b7b18018bcca79ace264cf69c342ef0c1f2d",
+      "GAME_sha256": "134ec10a4ca2ced791da039166405dcc3b72f1a8c38933cd4f527c8704083ffa",
       "GAME_warning_count": 2090,
       "shared_client_ABI_changed": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0246/README.md"
+      "evidence": "evidence/iteration-0247/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -756,34 +795,37 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0248-Session-MAIN-separate-archive-owner-refs",
-      "iteration": 246,
-      "source_parent": "23b02ed0956c860b6b5dc7a1af226d15f660c138",
-      "production_src_tree": "b8a24c0eb75b7d3bc4c9b6f5c20fe87dd28ce30c",
-      "previous_src_tree": "0f0854cfb29743dc6d1055c46f7a58e58b7c0fa5",
-      "status": "SESSION_RETAINED_MAIN_ARCHIVE_OWNER_CLASSES_PASS",
+      "id": "E0249-owned-phase6-initial-wait-boundary",
+      "iteration": 247,
+      "source_parent": "614f5737bd7394a17a60b8170548dde2377b0eb7",
+      "production_src_tree": "407c0d904b1522f0a6fbe12fa3ced21cd648e0bf",
+      "previous_src_tree": "b8a24c0eb75b7d3bc4c9b6f5c20fe87dd28ce30c",
+      "status": "OWNED_ACTOR_INITIAL_WAIT_RELEASED_BOUNDARY_PASS",
       "active_production_changed": true,
       "bounded_Session_retained_MAIN_accepted": true,
       "physical_R243_VM_bootstrap_accepted": true,
+      "owned_phase6_initial_wait_parking": true,
       "full_controller_Session_acceptance": false,
-      "callback_reentry_budget_slice_acceptance": false,
+      "targeted_same_Session_reentry_terminal_drop": true,
+      "budget_slice_acceptance": false,
       "GAME_activation": false,
       "disk_save_integration": false,
       "natural_results": [
         8,
         8
       ],
+      "public_Sessions_per_configuration": 6,
       "configurations": [
         "plain",
         "ASan"
       ],
       "GAME_build": "fresh 60TUs/link PASS",
-      "GAME_sha256": "f9c772c378465f98735cb4dedea6b7b18018bcca79ace264cf69c342ef0c1f2d",
+      "GAME_sha256": "134ec10a4ca2ced791da039166405dcc3b72f1a8c38933cd4f527c8704083ffa",
       "GAME_warning_count": 2090,
       "shared_client_ABI_changed": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0246/README.md"
+      "evidence": "evidence/iteration-0247/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1026,10 +1068,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NCR-100A3C",
+      "id": "NCR-100A3C2",
       "status": "TODO",
       "priority": "P1/P4",
-      "next_concrete_step": "NCR-100A3C / P1/P4: close timed-wait parking of genuine initial immediate Actor/owned MAIN entry. E0248 real Session phase6 proves the first immediate wait still retains StackTask; only a later ordinary R237 dispatch parks it. Reuse actual public Session/bootstrap/retained MAIN fixture and separate archive refs. Establish the exact boundary after initial_thread_result/host pins/caller leases/callback borrows release, then implement only at that boundary. Preserve previous-clock/partial-frame/reentry, cancellation/deletion/reuse and exact-one MAIN guard. Qualify new boundary with actual execution certificates; diagnostic sources are not original Actor proof. Keep full controller/callback-reentry/budget-slice acceptance pending where not executed. Other opaque kinds refuse until owners established. No production queue activation, disk SAVE, FS/server-owner/OFF composition or repeat of closed root-birth/numeric audits."
+      "next_concrete_step": "NCR-100A3C2 / P1/P4: qualify initial-stop MAIN timed wait through the actual public Session/bootstrap owner path. E0249 closes only retained phase6 immediate entry; gsc_runtime_initial_stop_main enters directly and still bypasses that boundary. Reuse real Session factory/selectors/hook root and separate archive refs. Establish the callback-free handoff after its actual retained transfer and all entry/result/host borrows release; a quiet boundary must not be manufactured by toggling advancing/budget flags. Implement only with real Task provenance and test next-frame resume, cancellation/failure/terminal release. Keep unowned entity entry and nested R243 thread-start parking explicitly pending; do not broaden by scanning for guessed Tasks or hand-filling readiness. Other opaque kinds refuse, no GAME queue activation/disk SAVE/FS-server-owner-OFF composition. Reuse closed root/numeric/owner audits and unchanged suites."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -1077,9 +1119,9 @@
       "evidence": "evidence/iteration-0240/README.md"
     },
     "native_wait_archive_core": {
-      "status": "SESSION_RETAINED_MAIN_ARCHIVE_OWNER_CLASSES_PASS",
-      "iteration": 246,
-      "source_src_tree": "b8a24c0eb75b7d3bc4c9b6f5c20fe87dd28ce30c",
+      "status": "OWNED_ACTOR_INITIAL_WAIT_RELEASED_BOUNDARY_PASS",
+      "iteration": 247,
+      "source_src_tree": "407c0d904b1522f0a6fbe12fa3ced21cd648e0bf",
       "checkpoint_same_Runtime_clock_queue": true,
       "automatic_wait_parking": true,
       "private_R237_queue_profile_only": true,
@@ -1089,20 +1131,24 @@
       "opaque_operand_roots_accepted": false,
       "other_opaque_operand_kinds": "entity/struct/animation/HUD/node/vehicle still refuse before allocation",
       "disk_SAVE_accepted": false,
-      "evidence": "evidence/iteration-0246/README.md",
+      "evidence": "evidence/iteration-0247/README.md",
       "function_and_level_operand_owners_accepted": true,
       "physical_R243_VM_bootstrap_accepted": true,
       "full_controller_Session_acceptance": false,
       "separate_archive_root_owner_class": true,
       "bounded_Session_retained_MAIN_accepted": true,
-      "initial_immediate_Actor_entry_parking": false
+      "initial_immediate_Actor_entry_parking": true,
+      "owned_phase6_initial_wait_parking": true,
+      "initial_entry_parking_scope": "retained phase6 only; initial-stop/unowned/nested thread starts pending",
+      "direct_initial_stop_parking": false,
+      "unowned_or_nested_initial_entry_parking": false
     },
     "last_compiled_GAME": {
-      "iteration": 246,
-      "source_src_tree": "b8a24c0eb75b7d3bc4c9b6f5c20fe87dd28ce30c",
-      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0246\\game-v2-windows-x86\\bin\\qagamex86.dll",
-      "bytes": 4059648,
-      "sha256": "f9c772c378465f98735cb4dedea6b7b18018bcca79ace264cf69c342ef0c1f2d",
+      "iteration": 247,
+      "source_src_tree": "407c0d904b1522f0a6fbe12fa3ced21cd648e0bf",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0247\\game-v1-windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4060160,
+      "sha256": "134ec10a4ca2ced791da039166405dcc3b72f1a8c38933cd4f527c8704083ffa",
       "distributed": false,
       "game_acceptance": false
     }
@@ -1500,6 +1546,18 @@
       "blocks_independent_P1_to_P9": false,
       "automatic_next_iteration_requirement": false,
       "evidence": "evidence/iteration-0246/README.md"
+    },
+    {
+      "id": "E0249-owned-phase6-initial-wait-boundary",
+      "status": "TESTING_PENDING_OTHER_ENTRY_AND_FULL_CONTROLLER_ACCEPTANCE",
+      "scope": [
+        "Direct initial-stop, unowned public and nested R243 thread-start initial parking",
+        "Full original Actor/controller/campaign and budget-slice behavior; targeted same-Session refusal does not establish all reentry roles",
+        "Private selected profile is not GAME activation or native binary/disk SAVE compatibility"
+      ],
+      "blocks_independent_P1_to_P9": false,
+      "automatic_next_iteration_requirement": false,
+      "evidence": "evidence/iteration-0247/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
