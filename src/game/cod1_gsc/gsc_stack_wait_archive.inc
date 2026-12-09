@@ -52,6 +52,12 @@ static int stack_wait_archive_value_valid(const GscRuntime *r,const StackValue *
        * Preserve the complete issued identity without provider/refcount work. */
       case V_STRUCT:
         return struct_identity_valid(r,v->u.reference.id,v->u.reference.token);
+      /* These are immutable declarations copied into this Runtime, not a
+       * borrowed loaded clip or actor state. Keep the same namespace token,
+       * Program/Runtime scope and typed bounds as ordinary Value validation;
+       * external map currentness stays at the existing execution boundary. */
+      case V_ANIMATION_TREE:case V_NAMESPACED_ANIMATION:
+        return animation_namespace_identity_valid(r,v->kind,v->u.reference.id,v->u.reference.token);
       case V_ARRAY:
         return gsc_runtime_r238_array_value_cow_selected(r)&&r->sparse_numeric_arrays_enabled&&
             r238_array_reference_valid(r,v->u.reference.id,v->u.reference.token);

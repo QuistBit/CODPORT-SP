@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0265/0263 — ABI/layout unchanged.** Shared static namespace identity predicate plus two explicit private archive cases. Value32/classic280/provider signatures unchanged; changed GAME60TUs/link PASS. [E0265 / Runtime-copied animation namespace archive](evidence/iteration-0263/README.md)
+
 **E0264/0262 — no production/ABI/layout change.** Original Function9 versus animation11 resolved; no comparison helper added. New component executables compile real VM/Session; accepted identical-source E0263 GAME reused without rebuild. [E0264 / original Function comparison refusal](evidence/iteration-0262/README.md)
 
 **E0263/0261 — no interface or layout change.** Static canonical array predicate forward declaration plus typed EQ/NE; no raw array handle export, Value32/classic280/provider signatures unchanged. Changed GAME60TUs/link PASS. [E0263 / owned COW Array reference comparison](evidence/iteration-0261/README.md)

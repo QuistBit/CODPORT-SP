@@ -1,5 +1,7 @@
 # Нативный серверный runtime GAME
 
+**Итерация0263/E0265 — архивирование анимационных метаданных Runtime.** Реальные R232 Session namespace/tree Values ссылаются на скопированные декларации, не на загруженные клипы. Общая чистая проверка ID/token/Program/Runtime позволяет удержать их в частном архиве; проверки внешней карты остаются на границе исполнения.2baseline/12candidate Session plain+ASan и GAME60TUs/link PASS. [Доказательства](native-game-runtime/evidence/iteration-0263/README.md). Playback/V_ANIMATION/V_ANIM/полная игра/SAVE не приняты, queue off.
+
 **Итерация0262/E0264 — Function EQ/NE в оригинале запрещены.** Функциональный литерал создаёт tag9, обе ветви сравнения завершаются ошибкой; tag11 и32-битное сравнение принадлежат animation. Поддержку сравнения функций добавлять не следует.12новых Session plain+ASan, реальные aliases/distinct/cross-module/mixed и classic/results/provenance PASS. Production без изменений, E0263 GAME переиспользован. [Доказательства](native-game-runtime/evidence/iteration-0262/README.md).
 
 **Итерация0261/E0263 — сравнение массивов по идентичности.** Для уже выбранных Runtime-owned R238 COW-массивов сохранены cookie, разделение при записи и перенумерация всех живых корней GC.3Session/config plain+ASan доказывают реальное4→3, aliases/parameter-copy/COW401/402 и отказ чужому Runtime; GAME60TUs/link PASS. [Доказательства и границы](native-game-runtime/evidence/iteration-0261/README.md). Tokenless/no-COW и Function ещё строги; raw unrooted handles, полноценная игра/SAVE и ускорение не приняты.

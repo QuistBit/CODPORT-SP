@@ -1,0 +1,40 @@
+diff --git a/src/game/cod1_gsc/gsc_stack_wait_archive.inc b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+index ebc89f7..2d0c2ee 100644
+--- a/src/game/cod1_gsc/gsc_stack_wait_archive.inc
++++ b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+@@ -52,6 +52,12 @@ static int stack_wait_archive_value_valid(const GscRuntime *r,const StackValue *
+        * Preserve the complete issued identity without provider/refcount work. */
+       case V_STRUCT:
+         return struct_identity_valid(r,v->u.reference.id,v->u.reference.token);
++      /* These are immutable declarations copied into this Runtime, not a
++       * borrowed loaded clip or actor state. Keep the same namespace token,
++       * Program/Runtime scope and typed bounds as ordinary Value validation;
++       * external map currentness stays at the existing execution boundary. */
++      case V_ANIMATION_TREE:case V_NAMESPACED_ANIMATION:
++        return animation_namespace_identity_valid(r,v->kind,v->u.reference.id,v->u.reference.token);
+       case V_ARRAY:
+         return gsc_runtime_r238_array_value_cow_selected(r)&&r->sparse_numeric_arrays_enabled&&
+             r238_array_reference_valid(r,v->u.reference.id,v->u.reference.token);
+diff --git a/src/game/cod1_gsc/gsc_vm_animation_namespace.inc b/src/game/cod1_gsc/gsc_vm_animation_namespace.inc
+index ce48623..418c4b8 100644
+--- a/src/game/cod1_gsc/gsc_vm_animation_namespace.inc
++++ b/src/game/cod1_gsc/gsc_vm_animation_namespace.inc
+@@ -82,11 +82,14 @@ static int animation_namespace_scope(const GscRuntime *r){
+         space->map_certificate.receipt==r->anim_data.receipt&&space->map_certificate.current==r->anim_data.current&&
+         space->map_certificate.receipt&&space->map_certificate.current;
+ }
++static int animation_namespace_identity_valid(const GscRuntime *r,int kind,uint32_t object,uint64_t token){
++    if(!animation_namespace_kind(kind)||!animation_namespace_scope(r)||
++       token!=r->animation_namespace.identity||!object)return 0;
++    return kind==V_ANIMATION_TREE?object<=(uint32_t)animation_namespace_count(r->program):
++        object<=(uint32_t)r->animation_namespace.entry_count;
++}
+ static int animation_namespace_value_valid(const GscRuntime *r,const Value *v){
+-    if(!v||!animation_namespace_kind(v->kind)||!animation_namespace_scope(r)||
+-       v->object_token!=r->animation_namespace.identity||!v->object)return 0;
+-    return v->kind==V_ANIMATION_TREE?v->object<=(uint32_t)animation_namespace_count(r->program):
+-        v->object<=(uint32_t)r->animation_namespace.entry_count;
++    return v&&animation_namespace_identity_valid(r,v->kind,v->object,v->object_token);
+ }
+ static int animation_namespace_context(const GscProgram *g,const Expr *e){
+     const StringLiteral *context=NULL;int n;

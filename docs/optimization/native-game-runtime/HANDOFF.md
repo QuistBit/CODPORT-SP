@@ -1,5 +1,7 @@
 # Передача работы по серверному runtime
 
+**E0265/0263 — two private VM files, ABI/layout unchanged.** Runtime namespace/tree identity copied into private archives, no borrowed clip/resource/lifetime edge. External execution certificate checks retained, loaded V_ANIMATION/V_ANIM still strict. Plain+ASan actual Session and changed GAME PASS; playback/campaign/SAVE pending. Isolated E0260 vehicle review lacks later Struct/Array/namespace work, remains NOT_APPLIED. [E0265 / Runtime-copied animation namespace archive](evidence/iteration-0263/README.md)
+
 **E0264/0262 — production/interface unchanged.** Preserve Function EQ/NE refusal: actual original tag9 errors even for aliases; tag11 comparisons belong to animation. New plain+ASan genuine reference/Session cleanup witnesses prevent an incorrect mechanical opaque comparison. E0263 GAME reused; no new game acceptance batch. Frozen vehicle/FS/server-owner/OFF/user artifacts untouched. [E0264 / original Function comparison refusal](evidence/iteration-0262/README.md)
 
 **E0263/0261 — Array EQ/NE in3private VM sources.** Existing Runtime token/r238_array_value_valid; selected owned COW game arrays only. GC rewrites supported roots, no new ownership/lifetime/arena/layout/ABI. Struct/Array/Entity namespaces disjoint; Function/legacy modes stay strict. Plain+ASan consumers and GAME PASS, campaign/SAVE pending. E0260 isolated vehicle proposal remains NOT_APPLIED and lacks later Struct/Array changes; no automatic composition. [E0263 / owned COW Array reference comparison](evidence/iteration-0261/README.md)

@@ -82,11 +82,14 @@ static int animation_namespace_scope(const GscRuntime *r){
         space->map_certificate.receipt==r->anim_data.receipt&&space->map_certificate.current==r->anim_data.current&&
         space->map_certificate.receipt&&space->map_certificate.current;
 }
+static int animation_namespace_identity_valid(const GscRuntime *r,int kind,uint32_t object,uint64_t token){
+    if(!animation_namespace_kind(kind)||!animation_namespace_scope(r)||
+       token!=r->animation_namespace.identity||!object)return 0;
+    return kind==V_ANIMATION_TREE?object<=(uint32_t)animation_namespace_count(r->program):
+        object<=(uint32_t)r->animation_namespace.entry_count;
+}
 static int animation_namespace_value_valid(const GscRuntime *r,const Value *v){
-    if(!v||!animation_namespace_kind(v->kind)||!animation_namespace_scope(r)||
-       v->object_token!=r->animation_namespace.identity||!v->object)return 0;
-    return v->kind==V_ANIMATION_TREE?v->object<=(uint32_t)animation_namespace_count(r->program):
-        v->object<=(uint32_t)r->animation_namespace.entry_count;
+    return v&&animation_namespace_identity_valid(r,v->kind,v->object,v->object_token);
 }
 static int animation_namespace_context(const GscProgram *g,const Expr *e){
     const StringLiteral *context=NULL;int n;

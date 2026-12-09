@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 262,
+  "last_completed_development_iteration": 263,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 198,
+    "completed_iterations_since_anchor": 199,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 262
+      "last_checked_iteration": 263
     }
   },
   "last_full_training_attempt": {
@@ -1019,37 +1019,55 @@
         "actual_game_runs": 0,
         "performance_claim": false,
         "evidence": "evidence/iteration-0261/README.md"
+      },
+      {
+        "id": "E0265-namespace-metadata-private-archive",
+        "iteration": 263,
+        "source_parent": "dd34fe35010dc749205178c8f9d46100cec38459",
+        "production_src_tree": "aee41edd9ce21fa1d648b1b354b3626220a06d17",
+        "status": "PRIVATE_NAMESPACE_METADATA_ARCHIVE_PASS",
+        "active_production_changed": true,
+        "shared_client_ABI_changed": false,
+        "private_Runtime_layout_changed": false,
+        "candidate_Sessions": 12,
+        "archive_queue_active": false,
+        "new_original_runs": 0,
+        "actual_game_runs": 0,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0263/README.md"
       }
     ],
     "last_research_result": {
-      "id": "E0264-original-Function-EQ-NE-refusal",
-      "iteration": 262,
-      "source_parent": "e60b0b06710d34c9ca2390dd5e9bebac590e4506",
-      "production_src_tree": "054765503a4a75cd067dc7978d90470ceb115727",
-      "status": "ORIGINAL_FUNCTION_EQ_NE_REFUSAL_CONFIRMED",
-      "active_production_changed": false,
+      "id": "E0265-namespace-metadata-private-archive",
+      "iteration": 263,
+      "source_parent": "dd34fe35010dc749205178c8f9d46100cec38459",
+      "production_src_tree": "aee41edd9ce21fa1d648b1b354b3626220a06d17",
+      "status": "PRIVATE_NAMESPACE_METADATA_ARCHIVE_PASS",
+      "active_production_changed": true,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
-      "component_Sessions": 12,
+      "candidate_Sessions": 12,
+      "archive_queue_active": false,
       "new_original_runs": 0,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0262/README.md"
+      "evidence": "evidence/iteration-0263/README.md"
     },
     "last_component_result": {
-      "id": "E0264-original-Function-EQ-NE-refusal",
-      "iteration": 262,
-      "source_parent": "e60b0b06710d34c9ca2390dd5e9bebac590e4506",
-      "production_src_tree": "054765503a4a75cd067dc7978d90470ceb115727",
-      "status": "ORIGINAL_FUNCTION_EQ_NE_REFUSAL_CONFIRMED",
-      "active_production_changed": false,
+      "id": "E0265-namespace-metadata-private-archive",
+      "iteration": 263,
+      "source_parent": "dd34fe35010dc749205178c8f9d46100cec38459",
+      "production_src_tree": "aee41edd9ce21fa1d648b1b354b3626220a06d17",
+      "status": "PRIVATE_NAMESPACE_METADATA_ARCHIVE_PASS",
+      "active_production_changed": true,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
-      "component_Sessions": 12,
+      "candidate_Sessions": 12,
+      "archive_queue_active": false,
       "new_original_runs": 0,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0262/README.md"
+      "evidence": "evidence/iteration-0263/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1095,19 +1113,20 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0264-original-Function-EQ-NE-refusal",
-      "iteration": 262,
-      "source_parent": "e60b0b06710d34c9ca2390dd5e9bebac590e4506",
-      "production_src_tree": "054765503a4a75cd067dc7978d90470ceb115727",
-      "status": "ORIGINAL_FUNCTION_EQ_NE_REFUSAL_CONFIRMED",
-      "active_production_changed": false,
+      "id": "E0265-namespace-metadata-private-archive",
+      "iteration": 263,
+      "source_parent": "dd34fe35010dc749205178c8f9d46100cec38459",
+      "production_src_tree": "aee41edd9ce21fa1d648b1b354b3626220a06d17",
+      "status": "PRIVATE_NAMESPACE_METADATA_ARCHIVE_PASS",
+      "active_production_changed": true,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
-      "component_Sessions": 12,
+      "candidate_Sessions": 12,
+      "archive_queue_active": false,
       "new_original_runs": 0,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0262/README.md"
+      "evidence": "evidence/iteration-0263/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1350,10 +1369,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NCR-100A4AN_ARCHIVE",
+      "id": "NCR-100A4AN_OWNER",
       "status": "IN_PROGRESS",
       "priority": "P1/P4",
-      "next_concrete_step": "NCR-100A4AN_ARCHIVE / P1/P4: qualify the next genuine animation-reference operand held across a nested wait under actual supported Session/GAME selectors. First identify whether the real producer yields V_ANIMATION or namespaced/tree animation kinds; do not assume original tag11 maps one-to-one to an old isolated port profile. Trace gsc_vm_animation_refs.inc and actual namespace producers, canonical value predicates, catalog/bank token/resource owner lifetime and existing callback/reentry/currentness boundaries, then compact make/read and private archive refusal. Use a valid authored control and installed original ATR witnesses with genuine owners; no fabricated bindings/flags/receipts. If pure same-Runtime identity is sufficient, implement bounded private capture/restore and meaningful alias/owner-invalid/resume/cancel/teardown checks plus changed GAME; otherwise document exact owner blocker and continue independent P1-P9. Reuse E0262/E0263 native/Struct/Array/GC-COW cases and E0264 Function refusal; Function tag9 EQ/NE must stay forbidden (tag11=animation). E6C BLOCKED genuine ENGINE SV/spatial/FS/DObj owner; E0260 e44369d/base80a891a/780f2cca untouched NOT_APPLIED, lacks newer Struct/Array work. Queue off/raw SAVE/frozen FS-server-owner-OFF/user artifacts unchanged."
+      "next_concrete_step": "NCR-100A4AN_OWNER / P1/P4: qualify the mutable Runtime-owned V_ANIM object across a nested wait, starting from actual anim_data_read/anim_data_value_valid and state-field owner/lifetime consumers. Establish a genuine supported public Session/control expression before any archive admission; do not broaden whole-anim argument/export/receiver/comparison restrictions merely to make a fixture run. If supported, preserve shared field mutation/array roots, full Runtime token and existing anim_data_current/map/reentry/time-root semantics, then bounded pure capture/restore with alias/owner-invalid/cancel/teardown checks and changed GAME. If the real control is unsupported, record its exact frontier and choose the next independent real Node/HUD owner rather than fabricating state. Reuse E0265 six namespace Sessions/config and earlier Struct/Array/Function/native matrices. V_ANIMATION loaded clips remain separate/unqualified; Function tag9 EQ/NE remains forbidden, tag11=animation. E6C BLOCKED genuine ENGINE SV/spatial/FS/DObj owner; E0260 e44369d/base80a891a/780f2cca untouched NOT_APPLIED and lacks later Struct/Array/namespace changes. Queue off/raw SAVE/frozen FS-server-owner-OFF/user artifacts unchanged."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -1401,9 +1420,9 @@
       "evidence": "evidence/iteration-0240/README.md"
     },
     "native_wait_archive_core": {
-      "status": "PRIVATE_STRUCT_ARCHIVE_IDENTITY_PASS",
-      "iteration": 259,
-      "source_src_tree": "034e1632be75dfd55c0772b92ea4df9defd9de3e",
+      "status": "PRIVATE_NAMESPACE_METADATA_ARCHIVE_PASS",
+      "iteration": 263,
+      "source_src_tree": "aee41edd9ce21fa1d648b1b354b3626220a06d17",
       "checkpoint_same_Runtime_clock_queue": true,
       "automatic_wait_parking": true,
       "private_R237_queue_profile_only": true,
@@ -1413,7 +1432,7 @@
       "opaque_operand_roots_accepted": false,
       "other_opaque_operand_kinds": "entity/struct/animation/HUD/node/vehicle still refuse before allocation",
       "disk_SAVE_accepted": false,
-      "evidence": "evidence/iteration-0259/README.md",
+      "evidence": "evidence/iteration-0263/README.md",
       "function_and_level_operand_owners_accepted": true,
       "physical_R243_VM_bootstrap_accepted": true,
       "full_controller_Session_acceptance": false,
@@ -1446,14 +1465,15 @@
       "entity_identity_self_owned": true,
       "entity_archive_provider_callbacks": false,
       "entity_field_retirement_scope": "Committed R204 exact full identity only",
-      "Struct_identity_admitted": true
+      "Struct_identity_admitted": true,
+      "namespace_metadata_admitted": true
     },
     "last_compiled_GAME": {
-      "iteration": 261,
-      "source_src_tree": "054765503a4a75cd067dc7978d90470ceb115727",
-      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0261\\game-v1-windows-x86\\bin\\qagamex86.dll",
-      "bytes": 4071936,
-      "sha256": "3e5cde760ccd2e9e6b9573b77c246d8fd5a6ec9bb45011c3b54ecaa286a056e0",
+      "iteration": 263,
+      "source_src_tree": "aee41edd9ce21fa1d648b1b354b3626220a06d17",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0263\\game-v1-windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4072448,
+      "sha256": "fe5318e16c65e24ab7df76f8958bfa5daa1e5e5c8498b62fe235b1a24c9e1943",
       "distributed": false,
       "game_acceptance": false
     },
@@ -1631,6 +1651,15 @@
       "enablement_rejected": true,
       "production_changed": false,
       "evidence": "evidence/iteration-0262/README.md"
+    },
+    "namespace_metadata_archive": {
+      "status": "PRIVATE_NAMESPACE_METADATA_ARCHIVE_PASS",
+      "iteration": 263,
+      "scope": "V_ANIMATION_TREE/V_NAMESPACED_ANIMATION copied Runtime declarations only",
+      "loaded_clip_V_ANIMATION": false,
+      "mutable_V_ANIM": false,
+      "provider_validation_added": false,
+      "evidence": "evidence/iteration-0263/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -2134,6 +2163,14 @@
       "blocks_independent_P1_to_P9": false,
       "automatic_next_iteration_requirement": false,
       "evidence": "evidence/iteration-0261/README.md"
+    },
+    {
+      "id": "E0265-namespace-metadata-private-archive",
+      "status": "TESTING_PRIVATE_QUEUE_OFF",
+      "scope": "Copied namespace/tree metadata only, not loaded clip/playback/mutable anim/native heap/game/SAVE",
+      "blocks_independent_P1_to_P9": false,
+      "automatic_next_iteration_requirement": false,
+      "evidence": "evidence/iteration-0263/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
