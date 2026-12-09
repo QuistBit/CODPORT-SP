@@ -1,0 +1,38 @@
+{
+  "parent": "c80ba9fea772e467d2ba1729b19d1e2dedc0dd15",
+  "source_before": "3ea2cbe8305ece13f1f2662cb49d0b81723f1c43",
+  "source_after": "034e1632be75dfd55c0772b92ea4df9defd9de3e",
+  "game_after": "6b375e0cc7e93d07666087d1c87fcfba8e0b9d33",
+  "tools_unchanged": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "production_files": [
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_struct.inc",
+      "sha256": "fc2c178e1d758594823b1f5676eacb5c2b03816a14c928c661152f291f0e0b3c"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "sha256": "f160b50daa89300a7225cc183501669ba7f1f9ed299cd4a344fe74a315db4484"
+    }
+  ],
+  "baseline_sources": [
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_struct.inc",
+      "snapshot": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0259\\baseline-gsc_vm_struct.inc",
+      "sha256": "657253e952975e19b03487760df032f12a7e3e34e8b163a99edc6a102c0f8875"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "snapshot": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0259\\baseline-gsc_stack_wait_archive.inc",
+      "sha256": "2e2cba404a3439921faf5759c7b00ed50bcbff3c0a03999f222e9bb69af4ee95"
+    }
+  ],
+  "patch": {
+    "path": "struct-identity-archive.patch",
+    "sha256": "c36df409ebd2ad6506b3f1b576c3ba6ebfd11a47a97dbad59c84f08162074177"
+  },
+  "fixture_sha256": "3383cd6cda8e9123d975361d9aa201544d9680c7b723055a588c07a04ea510b6",
+  "runner_sha256": "19ddd60955c9fb69d56e660b10e9fd432a749982dc4dfe37874d9007e0429718",
+  "shared_interface_changed": false,
+  "private_Runtime_layout_changed": false,
+  "source_tree": "04d259cff8f152c8a2c66aa06f4d547a36fbdf66"
+}

@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0261/0259 — semantic admission, no timing comparison.**2baseline/14candidate Sessions total; saved401 versus mutated Struct402 and direct GC/COW roots verified. GAME SHA1bb1cec44e870456cdb875d253b5e5e23528669717e27769aa756b5472c5781d. Compiler/component CPU and wall receipts are not full tick performance; no speed claim. [E0261 / Runtime-owned Struct wait identities](evidence/iteration-0259/README.md)
+
 **E0260/0258 — architectural owner restoration, no CPU/wall A/B.** In isolated candidate actual child fields3→0, orphan root1→0, sharedrefs2→1;44Session checks across plain/ASan VM/Session. Candidate GAME60TUs/link SHA780f2cca9f31e34f68ee9ce3315e5951fbc61a880018019604b5d7dac98344cc, inactive. Resource receipts describe components/builds, not full server tick cost; no performance gain claimed. [E0260 / isolated child-retirement facade patch](evidence/iteration-0258/README.md)
 
 **E0259/0257 — functional owner baseline, no timing comparison.** Actual external GAME free leaves3old fields, orphan mark/root1 and sharedrefs2;3plain processes PASS. Component executable SHA6a90645647e2e6949d2076de5cc60699ea7938d85aa74e9dd4bf1ce5f757a720, src3ea2cbe8305ece13f1f2662cb49d0b81723f1c43. Compiler/process CPU/wall/memory receipts describe this diagnostic, not full GAME tick cost; no performance A/B or speed claim. [E0259 / actual GAME free and Session field roots](evidence/iteration-0257/README.md)

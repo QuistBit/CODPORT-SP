@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0261/0259 — ABI/layout unchanged.** Canonical static struct identity predicate plus private archive kind admission; Value32/classic280 and public providers unchanged. Existing x8612-byte delete facade remains active; isolated E0260's20-byte facade is not applied. Changed GAME60TUs/link PASS. [E0261 / Runtime-owned Struct wait identities](evidence/iteration-0259/README.md)
+
 **E0260/0258 — proposed internal GAME C facade ABI12→20 on x86; active ABI unchanged.** GscDeleteTransactionServices appends begin/commit callbacks, both VM and Session producers initialize them; actual vehicle consumer rebuilds/copies full new facade. Runtime persistent and Value32/classic280 layouts unchanged; all60GAME TUs and dllEntry/vmMain link PASS. Keep paired source patch isolated until actual caller qualification. [E0260 / isolated child-retirement facade patch](evidence/iteration-0258/README.md)
 
 **E0259/0257 — active interfaces unchanged.** New diagnostic links60actual GAME objects plus authored main;3bridges only expose real map-prefix and read-only inspection. Existing GscDeleteTransactionServices unchanged. Per-entity child capability still requires the separate E6B patch and compilation of all actual VM/Session/GAME consumers. [E0259 / actual GAME free and Session field roots](evidence/iteration-0257/README.md)

@@ -47,6 +47,11 @@ static int stack_wait_archive_value_valid(const GscRuntime *r,const StackValue *
         return r->entities_enabled&&v->u.entity.epoch&&v->u.entity.generation;
       case V_STRING:case V_LOCALIZED_STRING:
         return stack_string_atom(&r->stack_strings,v->u.string)!=NULL;
+      /* Structure IDs and their field records belong to this Runtime until
+       * it ends. They are not array-container handles or a native heap loan.
+       * Preserve the complete issued identity without provider/refcount work. */
+      case V_STRUCT:
+        return struct_identity_valid(r,v->u.reference.id,v->u.reference.token);
       case V_ARRAY:
         return gsc_runtime_r238_array_value_cow_selected(r)&&r->sparse_numeric_arrays_enabled&&
             r238_array_reference_valid(r,v->u.reference.id,v->u.reference.token);

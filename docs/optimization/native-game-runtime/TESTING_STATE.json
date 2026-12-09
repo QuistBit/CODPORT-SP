@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 258,
+  "last_completed_development_iteration": 259,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 194,
+    "completed_iterations_since_anchor": 195,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 258
+      "last_checked_iteration": 259
     }
   },
   "last_full_training_attempt": {
@@ -974,35 +974,52 @@
         "actual_game_runs": 0,
         "performance_claim": false,
         "evidence": "evidence/iteration-0255/README.md"
+      },
+      {
+        "id": "E0261-struct-archive-issued-identity",
+        "iteration": 259,
+        "source_parent": "c80ba9fea772e467d2ba1729b19d1e2dedc0dd15",
+        "production_src_tree": "034e1632be75dfd55c0772b92ea4df9defd9de3e",
+        "status": "PRIVATE_STRUCT_ARCHIVE_IDENTITY_PASS",
+        "active_production_changed": true,
+        "shared_client_ABI_changed": false,
+        "private_Runtime_layout_changed": false,
+        "candidate_Sessions": 14,
+        "archive_queue_active": false,
+        "actual_game_runs": 0,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0259/README.md"
       }
     ],
     "last_research_result": {
-      "id": "E0260-child-retirement-review-proposal",
-      "iteration": 258,
-      "source_parent": "80a891a3825d7c4850c3bf36bfc7e7cdf7a5a25f",
-      "production_src_tree": "3ea2cbe8305ece13f1f2662cb49d0b81723f1c43",
-      "candidate_src_tree": "e44369d37d788fd10ea8e68e998f61373a0bb0e1",
-      "status": "COMPONENT_ACCEPTED_REVIEW_PATCH_NOT_APPLIED",
-      "active_production_changed": false,
-      "proposal_shared_interface_changed": true,
-      "new_component_Sessions": 44,
+      "id": "E0261-struct-archive-issued-identity",
+      "iteration": 259,
+      "source_parent": "c80ba9fea772e467d2ba1729b19d1e2dedc0dd15",
+      "production_src_tree": "034e1632be75dfd55c0772b92ea4df9defd9de3e",
+      "status": "PRIVATE_STRUCT_ARCHIVE_IDENTITY_PASS",
+      "active_production_changed": true,
+      "shared_client_ABI_changed": false,
+      "private_Runtime_layout_changed": false,
+      "candidate_Sessions": 14,
+      "archive_queue_active": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0258/README.md"
+      "evidence": "evidence/iteration-0259/README.md"
     },
     "last_component_result": {
-      "id": "E0260-child-retirement-review-proposal",
-      "iteration": 258,
-      "source_parent": "80a891a3825d7c4850c3bf36bfc7e7cdf7a5a25f",
-      "production_src_tree": "3ea2cbe8305ece13f1f2662cb49d0b81723f1c43",
-      "candidate_src_tree": "e44369d37d788fd10ea8e68e998f61373a0bb0e1",
-      "status": "COMPONENT_ACCEPTED_REVIEW_PATCH_NOT_APPLIED",
-      "active_production_changed": false,
-      "proposal_shared_interface_changed": true,
-      "new_component_Sessions": 44,
+      "id": "E0261-struct-archive-issued-identity",
+      "iteration": 259,
+      "source_parent": "c80ba9fea772e467d2ba1729b19d1e2dedc0dd15",
+      "production_src_tree": "034e1632be75dfd55c0772b92ea4df9defd9de3e",
+      "status": "PRIVATE_STRUCT_ARCHIVE_IDENTITY_PASS",
+      "active_production_changed": true,
+      "shared_client_ABI_changed": false,
+      "private_Runtime_layout_changed": false,
+      "candidate_Sessions": 14,
+      "archive_queue_active": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0258/README.md"
+      "evidence": "evidence/iteration-0259/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1048,18 +1065,19 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0260-child-retirement-review-proposal",
-      "iteration": 258,
-      "source_parent": "80a891a3825d7c4850c3bf36bfc7e7cdf7a5a25f",
-      "production_src_tree": "3ea2cbe8305ece13f1f2662cb49d0b81723f1c43",
-      "candidate_src_tree": "e44369d37d788fd10ea8e68e998f61373a0bb0e1",
-      "status": "COMPONENT_ACCEPTED_REVIEW_PATCH_NOT_APPLIED",
-      "active_production_changed": false,
-      "proposal_shared_interface_changed": true,
-      "new_component_Sessions": 44,
+      "id": "E0261-struct-archive-issued-identity",
+      "iteration": 259,
+      "source_parent": "c80ba9fea772e467d2ba1729b19d1e2dedc0dd15",
+      "production_src_tree": "034e1632be75dfd55c0772b92ea4df9defd9de3e",
+      "status": "PRIVATE_STRUCT_ARCHIVE_IDENTITY_PASS",
+      "active_production_changed": true,
+      "shared_client_ABI_changed": false,
+      "private_Runtime_layout_changed": false,
+      "candidate_Sessions": 14,
+      "archive_queue_active": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0258/README.md"
+      "evidence": "evidence/iteration-0259/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1302,10 +1320,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NCR-100A4E6C",
+      "id": "NCR-100A4S_EQ",
       "status": "IN_PROGRESS",
       "priority": "P1/P4",
-      "next_concrete_step": "NCR-100A4E6C / P1/P4: qualify the isolated E0260 per-entity retirement proposal at the actual two-helper vehicle/DObj caller before active integration. Use proposal e44369d37d788fd10ea8e68e998f61373a0bb0e1 in build/native-game-runtime/iteration-0258/proposal, base80a891a, patch/evidence258 and candidate GAME780f2cca9f31e34f68ee9ce3315e5951fbc61a880018019604b5d7dac98344cc. Reuse the completed16child+6primary cases/config; do not repeat their matrix or original numeric/native-object/GUI audits. New coverage must execute actual GscVehicleDeleteBeforeFree/phase fences and sequential distinct helper identities with genuine resource/DObj owner, or identify its exact remaining provider dependency and continue independent supported VM owners. No fake vehicle/MAIN/ready rows or success stubs. The current component executes real GAME collection/free with a fixture-owned selected R204/time-root Session, not global mode43/vehicle factory/native armed notify graph. Child owned MAIN receipts and busy allocator nested-commit phase are only source/build qualified; add only genuinely available owner witnesses. Preserve partial-commit semantics, full identities, current map/clock/Task serial, direct root release and public Session reentry refusal. Interface patch remains NOT_APPLIED until caller contract is sufficient; no automatic generic hook/merge/rebase/force or client changes. Queue off/raw SAVE/frozen FS-server-owner-OFF/user archives unchanged."
+      "next_concrete_step": "NCR-100A4S_EQ / P1/P4: restore original VM object-reference comparison semantics from the new genuine control frontier. E0261 private Struct archive support is complete for issued Runtime IDs; do not repeat its7cases/config or vehicle primitive matrix. Use the authored a==b control and actual common comparison producers in gsc_fixture.c/gsc_vm_results.inc. Establish the original tag7 object-reference equality branch and type/mixed-object rules before implementing a shared typed comparison path; do not assume port namespaces share numeric IDs or enable all opaque tags mechanically. Preserve valid Runtime token/issued ID, entity full epoch/slot/generation, arrays/functions and existing numeric semantics. Run meaningful control/stack/public Session alias/distinct/cross-owner/refusal checks and changed GAME. NCR-100A4E6C is BLOCKED on genuine ENGINE server table/spatial/FS/DObj ownership, not GPU/assets/audio; leave E0260 e44369d proposal/base80a891a/GAME780f2cca untouched and NOT_APPLIED. It does not include new Struct support. Queue off/raw SAVE/frozen FS-server-owner-OFF/user artifacts unchanged."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -1353,9 +1371,9 @@
       "evidence": "evidence/iteration-0240/README.md"
     },
     "native_wait_archive_core": {
-      "status": "COMMITTED_R204_EXACT_ENTITY_FIELD_RETIREMENT_PASS",
-      "iteration": 255,
-      "source_src_tree": "3ea2cbe8305ece13f1f2662cb49d0b81723f1c43",
+      "status": "PRIVATE_STRUCT_ARCHIVE_IDENTITY_PASS",
+      "iteration": 259,
+      "source_src_tree": "034e1632be75dfd55c0772b92ea4df9defd9de3e",
       "checkpoint_same_Runtime_clock_queue": true,
       "automatic_wait_parking": true,
       "private_R237_queue_profile_only": true,
@@ -1365,7 +1383,7 @@
       "opaque_operand_roots_accepted": false,
       "other_opaque_operand_kinds": "entity/struct/animation/HUD/node/vehicle still refuse before allocation",
       "disk_SAVE_accepted": false,
-      "evidence": "evidence/iteration-0255/README.md",
+      "evidence": "evidence/iteration-0259/README.md",
       "function_and_level_operand_owners_accepted": true,
       "physical_R243_VM_bootstrap_accepted": true,
       "full_controller_Session_acceptance": false,
@@ -1397,14 +1415,15 @@
       "full_native_entity_notify_graph_qualified": false,
       "entity_identity_self_owned": true,
       "entity_archive_provider_callbacks": false,
-      "entity_field_retirement_scope": "Committed R204 exact full identity only"
+      "entity_field_retirement_scope": "Committed R204 exact full identity only",
+      "Struct_identity_admitted": true
     },
     "last_compiled_GAME": {
-      "iteration": 255,
-      "source_src_tree": "3ea2cbe8305ece13f1f2662cb49d0b81723f1c43",
-      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0255\\game-v1-windows-x86\\bin\\qagamex86.dll",
+      "iteration": 259,
+      "source_src_tree": "034e1632be75dfd55c0772b92ea4df9defd9de3e",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0259\\game-v1-windows-x86\\bin\\qagamex86.dll",
       "bytes": 4070400,
-      "sha256": "ab33333237807f245c546bdb53d1735f8cb8836dd226d5bd28771d51072de37a",
+      "sha256": "1bb1cec44e870456cdb875d253b5e5e23528669717e27769aa756b5472c5781d",
       "distributed": false,
       "game_acceptance": false
     },
@@ -1503,6 +1522,63 @@
       "owned_child_MAIN_executed": false,
       "evidence": "evidence/iteration-0258/README.md",
       "next_concrete_step": "NCR-100A4E6C / P1/P4: qualify the isolated E0260 per-entity retirement proposal at the actual two-helper vehicle/DObj caller before active integration. Use proposal e44369d37d788fd10ea8e68e998f61373a0bb0e1 in build/native-game-runtime/iteration-0258/proposal, base80a891a, patch/evidence258 and candidate GAME780f2cca9f31e34f68ee9ce3315e5951fbc61a880018019604b5d7dac98344cc. Reuse the completed16child+6primary cases/config; do not repeat their matrix or original numeric/native-object/GUI audits. New coverage must execute actual GscVehicleDeleteBeforeFree/phase fences and sequential distinct helper identities with genuine resource/DObj owner, or identify its exact remaining provider dependency and continue independent supported VM owners. No fake vehicle/MAIN/ready rows or success stubs. The current component executes real GAME collection/free with a fixture-owned selected R204/time-root Session, not global mode43/vehicle factory/native armed notify graph. Child owned MAIN receipts and busy allocator nested-commit phase are only source/build qualified; add only genuinely available owner witnesses. Preserve partial-commit semantics, full identities, current map/clock/Task serial, direct root release and public Session reentry refusal. Interface patch remains NOT_APPLIED until caller contract is sufficient; no automatic generic hook/merge/rebase/force or client changes. Queue off/raw SAVE/frozen FS-server-owner-OFF/user archives unchanged."
+    },
+    "struct_archive_identity": {
+      "status": "PRIVATE_STRUCT_ARCHIVE_IDENTITY_PASS",
+      "iteration": 259,
+      "struct_field_lifetime": "Runtime-owned unchanged",
+      "event_archive_enabled": false,
+      "equality_restored": false,
+      "evidence": "evidence/iteration-0259/README.md"
+    },
+    "vehicle_retirement_owner_blocker": {
+      "task": "NCR-100A4E6C",
+      "status": "BLOCKED_ENGINE_PROVIDER_OWNERSHIP",
+      "external_asset_or_GPU_blocker": false,
+      "reason": "The addressed GAME-only adapter has no actual ENGINE SV_LocateGameData/CS_TableReady, server spatial/owned-hull association, FS-owned model/parts decode or server DObj pool/transaction owner. Actual C47 factory/deletion needs that combined owner; a fabricated topology/status/vehicle row would not qualify the caller.",
+      "retry_when": "A genuine ENGINE-GAME provider bootstrap or existing live owner supplies those exact receipts; do not repeat primitive matrix or invent success stubs",
+      "available_resources": [
+        {
+          "path": "vehicles/C47",
+          "bytes": 532,
+          "sha256": "e566983a0da3858f1046be948e6b93e9fd89b3ffe3bcda0b09d16e38d0595a91",
+          "populated_sound_keys": [
+            "lowIdleSnd",
+            "highIdleSnd",
+            "lowEngineSnd",
+            "highEngineSnd"
+          ]
+        },
+        {
+          "path": "xmodel/c47",
+          "bytes": 71,
+          "sha256": "db95fe6da28546f3c22cafb823904cb1addea4f2d3753d9efc7dbb9e4d6ee483"
+        }
+      ],
+      "source_inputs": [
+        {
+          "path": "src/game/gsc_host/g_cod1_vehicle_host.inc",
+          "sha256": "159379447d220b8b94b3e55efca2775af4dc035d58c98495d3a45eac9c8fa035"
+        },
+        {
+          "path": "src/game/gsc_host/g_cod1_vehicle_delete.inc",
+          "sha256": "7e9c3e386bbc2aaa36d988694edf006b10dc91ce262d5d3ec859c76f0d32e542"
+        },
+        {
+          "path": "src/server/sv_game.c",
+          "sha256": "ba7b2cfe280ab5a1e801b29435e431ff3472d55fbc77b7eb1fcb6199fdb36c33"
+        },
+        {
+          "path": "src/server/sv_cod1_dobj.inc",
+          "sha256": "ca75f17008e416a7e21775abc433ed38456408c12751520537faf552ac1ae25c"
+        },
+        {
+          "path": "src/server/sv_cod1_spatial.inc",
+          "sha256": "5460d32e5917134c2f24cc66d732f793ed880c6b6359bf8df762480020deb486"
+        }
+      ],
+      "audio_device_required_for_alias_registration": false,
+      "candidate_stays_not_applied": true
     }
   },
   "pending_game_acceptance": [
@@ -1982,6 +2058,14 @@
       "blocks_independent_P1_to_P9": false,
       "automatic_next_iteration_requirement": false,
       "evidence": "evidence/iteration-0255/README.md"
+    },
+    {
+      "id": "E0261-struct-archive-issued-identity",
+      "status": "TESTING_PRIVATE_QUEUE_OFF",
+      "scope": "Issued Struct operand identity only; no event archive/equality/native heap/game/SAVE claim",
+      "blocks_independent_P1_to_P9": false,
+      "automatic_next_iteration_requirement": false,
+      "evidence": "evidence/iteration-0259/README.md"
     }
   ],
   "preserved_gameplay_evidence": [

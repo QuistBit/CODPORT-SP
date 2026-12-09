@@ -1,0 +1,49 @@
+{
+  "task": "NCR-100A4E6C",
+  "status": "BLOCKED_ENGINE_PROVIDER_OWNERSHIP",
+  "external_asset_or_GPU_blocker": false,
+  "reason": "The addressed GAME-only adapter has no actual ENGINE SV_LocateGameData/CS_TableReady, server spatial/owned-hull association, FS-owned model/parts decode or server DObj pool/transaction owner. Actual C47 factory/deletion needs that combined owner; a fabricated topology/status/vehicle row would not qualify the caller.",
+  "retry_when": "A genuine ENGINE-GAME provider bootstrap or existing live owner supplies those exact receipts; do not repeat primitive matrix or invent success stubs",
+  "available_resources": [
+    {
+      "path": "vehicles/C47",
+      "bytes": 532,
+      "sha256": "e566983a0da3858f1046be948e6b93e9fd89b3ffe3bcda0b09d16e38d0595a91",
+      "populated_sound_keys": [
+        "lowIdleSnd",
+        "highIdleSnd",
+        "lowEngineSnd",
+        "highEngineSnd"
+      ]
+    },
+    {
+      "path": "xmodel/c47",
+      "bytes": 71,
+      "sha256": "db95fe6da28546f3c22cafb823904cb1addea4f2d3753d9efc7dbb9e4d6ee483"
+    }
+  ],
+  "source_inputs": [
+    {
+      "path": "src/game/gsc_host/g_cod1_vehicle_host.inc",
+      "sha256": "159379447d220b8b94b3e55efca2775af4dc035d58c98495d3a45eac9c8fa035"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_vehicle_delete.inc",
+      "sha256": "7e9c3e386bbc2aaa36d988694edf006b10dc91ce262d5d3ec859c76f0d32e542"
+    },
+    {
+      "path": "src/server/sv_game.c",
+      "sha256": "ba7b2cfe280ab5a1e801b29435e431ff3472d55fbc77b7eb1fcb6199fdb36c33"
+    },
+    {
+      "path": "src/server/sv_cod1_dobj.inc",
+      "sha256": "ca75f17008e416a7e21775abc433ed38456408c12751520537faf552ac1ae25c"
+    },
+    {
+      "path": "src/server/sv_cod1_spatial.inc",
+      "sha256": "5460d32e5917134c2f24cc66d732f793ed880c6b6359bf8df762480020deb486"
+    }
+  ],
+  "audio_device_required_for_alias_registration": false,
+  "candidate_stays_not_applied": true
+}

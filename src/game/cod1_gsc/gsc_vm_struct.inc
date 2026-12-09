@@ -2,10 +2,13 @@
  * field ownership; no engine entity, original heap/refcount/GC or save format.
  * The runtime token prevents a handle from another runtime being accepted.
  * Objects and their fixed field records live until the owning runtime ends. */
+static int struct_identity_valid(const GscRuntime *r,uint32_t object,uint64_t token) {
+    return r&&r->structs_enabled&&r->array_token&&token==r->array_token&&
+        object&&object<=(uint32_t)r->struct_count;
+}
 static int struct_value_valid(const GscRuntime *r,const Value *value) {
     return r&&r->structs_enabled&&value&&value->kind==V_STRUCT&&
-        r->array_token&&value->object_token==r->array_token&&
-        value->object&&value->object<=(uint32_t)r->struct_count;
+        struct_identity_valid(r,value->object,value->object_token);
 }
 static int struct_call(GscRuntime *r,const Value *args,int argc,int line,Value *out) {
     Value result;

@@ -1,0 +1,36 @@
+diff --git a/src/game/cod1_gsc/gsc_stack_wait_archive.inc b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+index 4ce785c..ebc89f7 100644
+--- a/src/game/cod1_gsc/gsc_stack_wait_archive.inc
++++ b/src/game/cod1_gsc/gsc_stack_wait_archive.inc
+@@ -47,6 +47,11 @@ static int stack_wait_archive_value_valid(const GscRuntime *r,const StackValue *
+         return r->entities_enabled&&v->u.entity.epoch&&v->u.entity.generation;
+       case V_STRING:case V_LOCALIZED_STRING:
+         return stack_string_atom(&r->stack_strings,v->u.string)!=NULL;
++      /* Structure IDs and their field records belong to this Runtime until
++       * it ends. They are not array-container handles or a native heap loan.
++       * Preserve the complete issued identity without provider/refcount work. */
++      case V_STRUCT:
++        return struct_identity_valid(r,v->u.reference.id,v->u.reference.token);
+       case V_ARRAY:
+         return gsc_runtime_r238_array_value_cow_selected(r)&&r->sparse_numeric_arrays_enabled&&
+             r238_array_reference_valid(r,v->u.reference.id,v->u.reference.token);
+diff --git a/src/game/cod1_gsc/gsc_vm_struct.inc b/src/game/cod1_gsc/gsc_vm_struct.inc
+index 2f55e06..3ffa956 100644
+--- a/src/game/cod1_gsc/gsc_vm_struct.inc
++++ b/src/game/cod1_gsc/gsc_vm_struct.inc
+@@ -2,10 +2,13 @@
+  * field ownership; no engine entity, original heap/refcount/GC or save format.
+  * The runtime token prevents a handle from another runtime being accepted.
+  * Objects and their fixed field records live until the owning runtime ends. */
++static int struct_identity_valid(const GscRuntime *r,uint32_t object,uint64_t token) {
++    return r&&r->structs_enabled&&r->array_token&&token==r->array_token&&
++        object&&object<=(uint32_t)r->struct_count;
++}
+ static int struct_value_valid(const GscRuntime *r,const Value *value) {
+     return r&&r->structs_enabled&&value&&value->kind==V_STRUCT&&
+-        r->array_token&&value->object_token==r->array_token&&
+-        value->object&&value->object<=(uint32_t)r->struct_count;
++        struct_identity_valid(r,value->object,value->object_token);
+ }
+ static int struct_call(GscRuntime *r,const Value *args,int argc,int line,Value *out) {
+     Value result;
