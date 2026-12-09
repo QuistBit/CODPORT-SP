@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0240/0238 — no new performance measurement.** Reused source-qualified E0022 arg expansion101.476..149.479ns/call of sampled exclusive QPC wall in four historical stance stack cells.3complete source blobs match; fresh32/280layout is a diagnostic only. No CPU/tick estimate, updated native-handler weighting, A/B candidate or speed claim. See [evidence/native argument boundary](evidence/iteration-0238/README.md); keep original timing/overhead/memory records in iteration0020 rather than relabelling them current.
+
 **E0239/0237 — Required CRC cost, no acceleration claim.4ABBA blocks/8runs per source at64KiB: CPU medians0.914062/3.601562s, wall0.924877/3.645468s, paired+287.49%; zone peak/count unchanged. Control lacks native stream checks, so this is not an optional optimization gate or full-tick estimate. [Raw comparison](evidence/iteration-0237/benchmark.json). E0238 retained as historical source-qualified16KiB result.** [evidence/native stream CRC restoration](evidence/iteration-0237/README.md)
 
 **E0238/0236 — 16KiB REJECTED.8release runs/variant in4ABBA blocks: CPU medians0.953125/1.125000s, wall0.966897/1.120280s; paired CPU+17.14%. Peak requested zone288432→140976bytes, allocations4632unchanged. Retain64KiB under5% regression gate; no full-engine/tick inference. [Raw metrics/commands/hardware/hashes](evidence/iteration-0236/benchmark.json).** [evidence/native current-open and rejected16KiB](evidence/iteration-0236/README.md)

@@ -1,5 +1,7 @@
 # Нативный серверный runtime GAME
 
+**Итерация0238/E0240 — граница аргументов GSC не требует спекулятивной переделки.** Сохранённое измерение E0022 относится к тем же трём неизменённым файлам; свежий x86 probe подтвердил32байта StackValue и280байт Value. Преобразование не выделяет heap; historical sampled wall101.476..149.479ns/call нельзя переносить на текущую кампанию или CPU. ABI сохранён, повтор профилирования не нужен. [Доказательства и границы](native-game-runtime/evidence/iteration-0238/README.md). Следующий P1 — оригинальная публикация числового результата native-функций.
+
 **Итерация0237/E0239 — восстановлен native stream CRC32.** В порте были отключены накопление CRC и проверка при полном close; восстановлены stored/deflate updates и error-105, partial cleanup/64KiB сохранены.40groups/profile/plain+ASan,105VFS/ENGINE1TU+link;12state/2error misses→0/0. [Evidence/стоимость/границы](native-game-runtime/evidence/iteration-0237/README.md). Bulk paired CPU+287.49% к control без проверок, не полный тик. Review16files не активирован. Следующий приоритет — P1/P7 native VM argument boundary.
 
 **Итерация0236/E0238 — native current-open подтверждён,16KiB отклонён.**20groups/plain+ASan/800B/25jumps/live0.4ABBA blocks/8runs per variant:147456requested-zone bytes экономии для3streams при paired CPU+17.14%; порог5% превышен,64KiB сохранён. [Evidence/границы/сырые измерения](native-game-runtime/evidence/iteration-0236/README.md). Production/review без правок; full tick/игровое ускорение не заявлены. Следующий H4C — native read/close owner.
