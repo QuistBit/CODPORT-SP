@@ -199,14 +199,22 @@ static int stack_wait_queue_boundary(const GscRuntime *r,uint64_t stamp) {
         !r->placed_cohort&&!r->placed_cohort_post&&!r->placed_return&&
         r237_owner_current(r,stamp);
 }
-static int stack_wait_queue_suspend(GscRuntime *r,Task *t,uint64_t stamp) {
+static int stack_wait_queue_suspend_at(GscRuntime *r,Task *t,uint64_t stamp,int quiet) {
     StackWaitArchiveHandle h={0};
     if(!r->stack_wait_queue_enabled||t->status!=TASK_SLEEP)return 1;
-    if(!stack_wait_queue_boundary(r,stamp)||t->wait_archive||!t->r237_enqueued||
+    if(!(quiet?(stack_wait_archive_quiet(r)&&r237_owner_current(r,stamp)):
+         stack_wait_queue_boundary(r,stamp))||t->wait_archive||!t->r237_enqueued||
        !t->r237_insertion||t->r243_time_root_incarnation!=stamp||t->wake_ms<r237_bucket(r)||
        !stack_wait_archive_capture_owned(r,t,&h))return rfail(r,0,"timed-wait archive capture refused");
     /* Capture commits every owning cell before execution storage retires. */
     t->wait_archive=h.owner;stack_task_free(t);return 1;
+}
+/* Distinct real caller shapes; never synthesize an advancing scheduler scope. */
+static int stack_wait_queue_suspend(GscRuntime *r,Task *t,uint64_t stamp) {
+    return stack_wait_queue_suspend_at(r,t,stamp,0);
+}
+static int stack_wait_queue_suspend_quiet(GscRuntime *r,Task *t,uint64_t stamp) {
+    return stack_wait_queue_suspend_at(r,t,stamp,1);
 }
 static int stack_wait_queue_resume(GscRuntime *r,Task *t,uint64_t stamp) {
     StackWaitArchive *a=t->wait_archive;

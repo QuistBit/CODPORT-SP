@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0250/0248 — private quiet initial-stop handoff; public ABI unchanged.**2private source files, no public header/layout/export change. Actual Session/VM consumers compile in separate TUs; GAME60TUs/link/dllEntry-vmMain PASS. Queue selector remains off. [E0250 / initial-stop quiet handoff](evidence/iteration-0248/README.md)
+
 **E0249/0247 — released owned phase6 entry, public ABI unchanged.**2private source files; actual Session factory/VM compiled separately and GAME60TUs/link/dllEntry-vmMain PASS. No export/header/layout change; archive private selector remains off. [E0249 / released owned Actor entry](evidence/iteration-0247/README.md)
 
 **E0248/0246 — private Task layout changed; public ABI unchanged.** Separate retained_archive_refs repairs exact-one MAIN composition without altering exported interfaces. Real33-parameter Session factory and actual consumers compiled in separate TUs; fresh GAME60TUs/link exports dllEntry/vmMain PASS. Queue profile remains unselected by GAME/Session. [E0248 / Session MAIN archive ownership](evidence/iteration-0246/README.md)
