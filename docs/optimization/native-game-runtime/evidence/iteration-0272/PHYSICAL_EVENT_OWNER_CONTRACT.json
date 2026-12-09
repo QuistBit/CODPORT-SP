@@ -1,0 +1,91 @@
+{
+  "status": "PHYSICAL_EVENT_OWNER_DIAGNOSTIC_PASS",
+  "prior_owner_proofs": [
+    {
+      "path": "../iteration-0250/README.md",
+      "sha256": "2160b0712a18956dd2c14e10e7c3c95f998a8c22fe4753f5bcae2606867cf1b2"
+    },
+    {
+      "path": "../iteration-0268/README.md",
+      "sha256": "a9fb8792e3ec697dff25a472756123d4b653767af4268f42f5cfc386d8e436b3"
+    },
+    {
+      "path": "../iteration-0271/MATCH_EVENT_OWNER_CONTRACT.json",
+      "sha256": "5c7476a9942191e50900e0884d491862a51dc73000066490b7542411a0c7bd03"
+    }
+  ],
+  "source_inputs": [
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.c",
+      "sha256": "43adafc22db7e0a31a32a7f8c65a45aa053343741a66cdbb6a487d38365d45a0"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.h",
+      "sha256": "284e3f1875665328e16ff0b824114a30db15ce9e2f5a54f7e696a5702ff80efd"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session.c",
+      "sha256": "6c1dc00a3d56d7e29e490c9080d67f69d09dcd9ad31ce95ea5b405584c48fd16"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session.h",
+      "sha256": "f3c3cb2cee95d47cb42a97bc385d907a5fab9161940409a03fd8aae34669e8bc"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_modules.inc",
+      "sha256": "7f6c84a33422f20648948c2e511ee7d148739f2208016530ccefdcb20660364a"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "sha256": "b85d868dc96dab2ee0ad6c162493c363277c69314ac66c509bf11f8b2118784e"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_event_payloads.inc",
+      "sha256": "3e5830ce4934712146fd2922c7af3dc1009a0df45e2a95a75040fac1f3a5871b"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_waittillmatch.inc",
+      "sha256": "44c9b2c37707a7bc407614377ebcefc22034ac2967c193f18eefdf85647b8346"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r243_thread_start.inc",
+      "sha256": "15605c638bdca2ec463b7350f06e136b4aedeb4593c80bad2aceb1df17d6c07a"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r243_time_root.inc",
+      "sha256": "2002ba0bb07fc994a4d0237093a9662934c69386c708729c4be37f4ac4f4eaf2"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r237_queue_admission.inc",
+      "sha256": "e6bf6c6b2a7c473f04f4d7c74157b2e492bace37f474db3849c251d1cc21f3db"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc",
+      "sha256": "ac1640efb6d9891ec4d416bda73387bf126df8465c33fb9c625f5846bff0f892"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc",
+      "sha256": "8df35416fc38841ac5ef0cf7fb8fb3d0b1f0be321063ff7cdee2cd2b2be6f29a"
+    }
+  ],
+  "fixture_sources": [
+    {
+      "path": "physical_event_test.c",
+      "sha256": "d3d1ec64991d1fe8cd05dcd8ac709d8676a31101cd2b9996bfb11f0857284cbe"
+    },
+    {
+      "path": "run_physical_event.py",
+      "sha256": "fca962c8950f80ef513f07e789b5f1c31b895bdb5df18d09cfa12ad870da384e"
+    }
+  ],
+  "actual_owner": "Existing public R198/R203/R232/R243 Session configured-map/bootstrap/prepare contract creates the actual VM R243TimeRoot allocation through genuine first zero-time bootstrap. No root constructor/current/readiness/Task row is called or injected by the fixture.",
+  "host_limit": "Map lease77, diagnostic actors/source/certificates and unused-failing controller services are authored fixtures reused from E0252. Original ATR metadata is private/pinned. No GAME object, real native Actor/ENGINE owner, original GSC/heap/3D/campaign acceptance.",
+  "pending": "Real child/newborn or later real dispatcher owns Frame depth2/map77/live StackTask; Task queue membership/insertion/row-root all0 while actual ambient root incarnation is nonzero/current. Parent Task can return or be notified dead and its physical slot is reused with new birth; physical time-root and child Frame/map stay independent.",
+  "delivery": "Matching notify validates current map/frame, offers actual row in the same ambient physical root then commits locals (simple payload) or consumes copied Task filters (matcher), makes READY without executing child. Row-root becomes actual nonzero root with fresh insertion. The same Frame/locals/PC are retained until real current-bucket execution. Held arrays41/41 remain distinct from shared402.",
+  "selection": "Private timed queue flag1 works for later ordinary sleeps. Current event bit2 selector is refused in this planned physical controller namespace even before allocation, without mutation/error; current event archival scope remains false after actual allocation. All event stacks stay live. This is diagnostic acceptance only.",
+  "rejected": "Mechanical reuse of pending Task row-root0 as event owner loses the actual nonzero ambient namespace. Removing stamp/scope guards alone also ignores prestart profile selection versus post-bootstrap authority. No such candidate was applied.",
+  "implementation_contract": "Future private event admission must authenticate immutable ambient root at capture/delivery/resume, independently of pending row0 and future READY row. Separate prestart planned-profile selection from actual active-root authority; no missing-root fallback. Preserve actual released dispatcher/child caller/Frame/Task/map seals. Reusing the existing archive time_root field is allowed only with an explicit phase-valid meaning; avoid extra fields/copies without need.",
+  "layout_changed": false,
+  "public_ABI_changed": false,
+  "physical_event_archive_implemented": false
+}

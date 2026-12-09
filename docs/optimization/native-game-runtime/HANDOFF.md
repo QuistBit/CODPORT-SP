@@ -1,5 +1,7 @@
 # Передача работы по серверному runtime
 
+**E0274/0272 — production/layout/ABI unchanged.** Physical VM event owner now qualified by configured-map control: row0 versus independent ambient root, actual matched READY insertion/Frame and parent Task-slot reuse.32Sessions/ASan PASS; authored certificate/actor contracts are not GAME/ENGINE/full Actor acceptance. Physical event archives remain refused; default off, existing GAME reused. [E0274 / allocated R243 event owner diagnostic](evidence/iteration-0272/README.md)
+
 **E0273/0271 —1private VM source; layouts/public ABI unchanged.** Finite filters stay in the pinned Task, distinct matcher kind reuses existing archive int. New owner checks preserve matching/nonmatching/retirement; existing Frame/queue transaction unchanged.32Sessions/ASan VM/Session + GAME fresh PASS, default off. No physical Actor/prepared/cadence/game/SAVE acceptance. [E0273 / Task-owned waittillmatch filter archive](evidence/iteration-0271/README.md)
 
 **E0272/0270 —2private VM files; all layouts/public ABI unchanged.** New causal child release retires child operands only; preserves live/dead parent and ancestor borrows, real inherited map/Frame lifetime.28Sessions/ASan VM/Session + GAME fresh PASS, existing common transaction matrices reused. No physical Actor/prepared/matcher/game/SAVE acceptance, default off. [E0272 / released immediate child event archive](evidence/iteration-0270/README.md)

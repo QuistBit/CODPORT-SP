@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0274/0272 — production/ABI/layout unchanged.** Fresh component compilation verifies current public Session/bootstrap selectors and actual R243 allocation/notify owner. No export/provider/selector/header/schema change. Existing GAME reused. [E0274 / allocated R243 event owner diagnostic](evidence/iteration-0272/README.md)
+
 **E0273/0271 — ABI and all layouts unchanged.** One static private registration validator and constants distinguish matcher versus payload kind in the existing int; no exports/provider/selector or public schema change. GAME60TUs/link PASS. [E0273 / Task-owned waittillmatch filter archive](evidence/iteration-0271/README.md)
 
 **E0272/0270 — public/private layouts and ABI unchanged.** One new static child-boundary declaration/call and private typed guard; no provider/selector/export/schema change. Existing event archive storage reused; GAME60TUs/link PASS. [E0272 / released immediate child event archive](evidence/iteration-0270/README.md)
