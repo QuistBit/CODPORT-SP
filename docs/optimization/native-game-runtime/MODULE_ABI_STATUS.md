@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0247/0245 — public factory signature and allocated-root component checked, ABI unchanged.** Actual35-parameter Runtime factory and production selectors/bootstrap are exercised with real allocated ownership, without synthetic public structs/ready fields. No production/interface/export delta; full Session/controller roles remain pending. [evidence/public VM root bootstrap](evidence/iteration-0245/README.md)
+
 **E0246/0244 — private function-identity predicate only; ABI/layout unchanged.** Archive retains full Program token/Runtime cookie/module/function identity; existing Value validation keeps its Runtime/capability/value/kind guards. V_LEVEL uses existing Runtime state ownership. No public header/signature/syscall/export change or native binary archive claim. [evidence/function and level archive owners](evidence/iteration-0244/README.md)
 
 **E0245/0243 — opaque private Task/Runtime layout only.** Added Task scheduler-archive pointer, private Runtime selector and archive Runtime owner. No public header, syscall, signature or export delta; dllEntry/vmMain unchanged. Same-checkpoint and actual queue-consumption authority are separate internal paths. GAME/Session does not select the new profile. [evidence/queue-owned timed-wait continuation](evidence/iteration-0243/README.md)

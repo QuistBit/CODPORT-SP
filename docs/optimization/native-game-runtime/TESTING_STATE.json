@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 244,
+  "last_completed_development_iteration": 245,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 180,
+    "completed_iterations_since_anchor": 181,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 244
+      "last_checked_iteration": 245
     }
   },
   "last_full_training_attempt": {
@@ -589,81 +589,100 @@
         "actual_game_runs": 0,
         "performance_claim": false,
         "evidence": "evidence/iteration-0244/README.md"
+      },
+      {
+        "id": "E0247-public-VM-physical-root-bootstrap",
+        "iteration": 245,
+        "source_parent": "3712e1dd03dea09d99358f337629979d006d611e",
+        "production_src_tree": "0f0854cfb29743dc6d1055c46f7a58e58b7c0fa5",
+        "previous_src_tree": "0f0854cfb29743dc6d1055c46f7a58e58b7c0fa5",
+        "status": "PHYSICAL_R243_VM_ROOT_PUBLIC_BOOTSTRAP_PASS",
+        "active_production_changed": false,
+        "physical_R243_VM_bootstrap_accepted": true,
+        "full_controller_Session_acceptance": false,
+        "actor_provider_callbacks_executed": 0,
+        "GAME_activation": false,
+        "disk_save_integration": false,
+        "public_factories_per_configuration": 5,
+        "successful_hook_births_per_configuration": 4,
+        "natural_results": [
+          7,
+          10
+        ],
+        "configurations": [
+          "plain",
+          "ASan"
+        ],
+        "GAME_build": "REUSED E0246 same production source",
+        "GAME_sha256": "6b896273a383629b4f960a4880c25d7d98d6d3f5641583eb4176bdc9b7cf37db",
+        "GAME_warning_count_reused": 2090,
+        "shared_client_ABI_changed": false,
+        "actual_game_runs": 0,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0245/README.md"
       }
     ],
     "last_research_result": {
-      "id": "E0246-function-level-archive-owners",
-      "iteration": 244,
-      "source_parent": "58fcd5c943a2070ce952866bc7130ac5f80797ba",
+      "id": "E0247-public-VM-physical-root-bootstrap",
+      "iteration": 245,
+      "source_parent": "3712e1dd03dea09d99358f337629979d006d611e",
       "production_src_tree": "0f0854cfb29743dc6d1055c46f7a58e58b7c0fa5",
-      "previous_src_tree": "96075192467f41d8802215ab236238741ca11554",
-      "status": "ARCHIVE_FUNCTION_LEVEL_OWNERS_PASS_PRIVATE_PROFILE",
-      "active_production_changed": true,
-      "automatic_wait_parking": true,
-      "private_queue_profile_only": true,
+      "previous_src_tree": "0f0854cfb29743dc6d1055c46f7a58e58b7c0fa5",
+      "status": "PHYSICAL_R243_VM_ROOT_PUBLIC_BOOTSTRAP_PASS",
+      "active_production_changed": false,
+      "physical_R243_VM_bootstrap_accepted": true,
+      "full_controller_Session_acceptance": false,
+      "actor_provider_callbacks_executed": 0,
       "GAME_activation": false,
-      "physical_R243_time_root_acceptance": false,
       "disk_save_integration": false,
-      "new_operand_kinds": [
-        "V_FUNCTION",
-        "V_LEVEL"
-      ],
-      "natural_paths": 6,
+      "public_factories_per_configuration": 5,
+      "successful_hook_births_per_configuration": 4,
       "natural_results": [
         7,
-        91,
-        7
+        10
       ],
-      "invalid_identity_refusals": 20,
       "configurations": [
         "plain",
         "ASan"
       ],
-      "E0245_queue_regression": "PASS plain+ASan",
-      "GAME_build": "PASS60freshTUs/link",
+      "GAME_build": "REUSED E0246 same production source",
       "GAME_sha256": "6b896273a383629b4f960a4880c25d7d98d6d3f5641583eb4176bdc9b7cf37db",
-      "GAME_warning_count": 2090,
+      "GAME_warning_count_reused": 2090,
       "shared_client_ABI_changed": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0244/README.md"
+      "evidence": "evidence/iteration-0245/README.md"
     },
     "last_component_result": {
-      "id": "E0246-function-level-archive-owners",
-      "iteration": 244,
-      "source_parent": "58fcd5c943a2070ce952866bc7130ac5f80797ba",
+      "id": "E0247-public-VM-physical-root-bootstrap",
+      "iteration": 245,
+      "source_parent": "3712e1dd03dea09d99358f337629979d006d611e",
       "production_src_tree": "0f0854cfb29743dc6d1055c46f7a58e58b7c0fa5",
-      "previous_src_tree": "96075192467f41d8802215ab236238741ca11554",
-      "status": "ARCHIVE_FUNCTION_LEVEL_OWNERS_PASS_PRIVATE_PROFILE",
-      "active_production_changed": true,
-      "automatic_wait_parking": true,
-      "private_queue_profile_only": true,
+      "previous_src_tree": "0f0854cfb29743dc6d1055c46f7a58e58b7c0fa5",
+      "status": "PHYSICAL_R243_VM_ROOT_PUBLIC_BOOTSTRAP_PASS",
+      "active_production_changed": false,
+      "physical_R243_VM_bootstrap_accepted": true,
+      "full_controller_Session_acceptance": false,
+      "actor_provider_callbacks_executed": 0,
       "GAME_activation": false,
-      "physical_R243_time_root_acceptance": false,
       "disk_save_integration": false,
-      "new_operand_kinds": [
-        "V_FUNCTION",
-        "V_LEVEL"
-      ],
-      "natural_paths": 6,
+      "public_factories_per_configuration": 5,
+      "successful_hook_births_per_configuration": 4,
       "natural_results": [
         7,
-        91,
-        7
+        10
       ],
-      "invalid_identity_refusals": 20,
       "configurations": [
         "plain",
         "ASan"
       ],
-      "E0245_queue_regression": "PASS plain+ASan",
-      "GAME_build": "PASS60freshTUs/link",
+      "GAME_build": "REUSED E0246 same production source",
       "GAME_sha256": "6b896273a383629b4f960a4880c25d7d98d6d3f5641583eb4176bdc9b7cf37db",
-      "GAME_warning_count": 2090,
+      "GAME_warning_count_reused": 2090,
       "shared_client_ABI_changed": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0244/README.md"
+      "evidence": "evidence/iteration-0245/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -709,41 +728,35 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0246-function-level-archive-owners",
-      "iteration": 244,
-      "source_parent": "58fcd5c943a2070ce952866bc7130ac5f80797ba",
+      "id": "E0247-public-VM-physical-root-bootstrap",
+      "iteration": 245,
+      "source_parent": "3712e1dd03dea09d99358f337629979d006d611e",
       "production_src_tree": "0f0854cfb29743dc6d1055c46f7a58e58b7c0fa5",
-      "previous_src_tree": "96075192467f41d8802215ab236238741ca11554",
-      "status": "ARCHIVE_FUNCTION_LEVEL_OWNERS_PASS_PRIVATE_PROFILE",
-      "active_production_changed": true,
-      "automatic_wait_parking": true,
-      "private_queue_profile_only": true,
+      "previous_src_tree": "0f0854cfb29743dc6d1055c46f7a58e58b7c0fa5",
+      "status": "PHYSICAL_R243_VM_ROOT_PUBLIC_BOOTSTRAP_PASS",
+      "active_production_changed": false,
+      "physical_R243_VM_bootstrap_accepted": true,
+      "full_controller_Session_acceptance": false,
+      "actor_provider_callbacks_executed": 0,
       "GAME_activation": false,
-      "physical_R243_time_root_acceptance": false,
       "disk_save_integration": false,
-      "new_operand_kinds": [
-        "V_FUNCTION",
-        "V_LEVEL"
-      ],
-      "natural_paths": 6,
+      "public_factories_per_configuration": 5,
+      "successful_hook_births_per_configuration": 4,
       "natural_results": [
         7,
-        91,
-        7
+        10
       ],
-      "invalid_identity_refusals": 20,
       "configurations": [
         "plain",
         "ASan"
       ],
-      "E0245_queue_regression": "PASS plain+ASan",
-      "GAME_build": "PASS60freshTUs/link",
+      "GAME_build": "REUSED E0246 same production source",
       "GAME_sha256": "6b896273a383629b4f960a4880c25d7d98d6d3f5641583eb4176bdc9b7cf37db",
-      "GAME_warning_count": 2090,
+      "GAME_warning_count_reused": 2090,
       "shared_client_ABI_changed": false,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0244/README.md"
+      "evidence": "evidence/iteration-0245/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -986,10 +999,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NCR-100A3B",
-      "status": "IN_PROGRESS",
+      "id": "NCR-100A3B2",
+      "status": "TODO",
       "priority": "P1/P4",
-      "next_concrete_step": "NCR-100A3B / P1/P4: finish genuine allocated R243 root/controller admission before GAME activation. E0246 mapped the actual chain and closed function/level operand provenance; do not repeat that map or fabricate flags from old actor_main_owned/mirror-root fixtures. Reuse production Session/Runtime construction and existing original-resource namespace witnesses: select the admitted scripted prefix/state/start/thread/controller capabilities, then obtain root birth only through gsc_start_entity_hooks with real map/resource certificates. First close this bounded factory/bootstrap/root case, then exercise queued nested waits/GC, cancellation, teardown/replacement and genuine controller source/actor previous-clock/partial-frame scopes. Remaining entity/struct/animation/HUD/node operands still refuse; establish their actual owners before admitting any required kind. Reuse E0243/E0244/E0245 array/checkpoint/queue evidence. Keep strict checkpoint authority distinct from due-row restore, full typed identities/physical Frames, live-GSC G_SaveGame refusal and separate FS/server-owner/OFF reviews; compile GAME for source changes."
+      "next_concrete_step": "NCR-100A3B2 / P1/P4: qualify actual Session/controller source and actor previous-clock scopes with queued archives. Reuse E0247 public VM factory/hook birth and pinned namespace witnesses; do not repeat root birth/legacy queue/numeric audits or copy hand-filled Session fields. Construct and prepare a real Session through its public factory and resource/actor-bootstrap/prefix/state/start/thread/controller selectors, then enable only the private component queue profile on its genuinely prepared Runtime. Obtain a real hook-created root and one genuine controller source/retained-MAIN or actor-clock entry with actual execution certificates; observe cancellation, callback reentry, partial-frame return and owner release across Session terminal/replacement boundaries. Start with the smallest meaningful role; fail unused provider services rather than accepting empty effects. Diagnostic sources/certificates must remain explicitly bounded, not original actor/campaign proof. If required opaque kinds refuse, establish their actual owners before admission. No production GAME/Session activation, portable SAVE or FS/server-owner/OFF composition; compile GAME only for source changes."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -1037,8 +1050,8 @@
       "evidence": "evidence/iteration-0240/README.md"
     },
     "native_wait_archive_core": {
-      "status": "ARCHIVE_FUNCTION_LEVEL_OWNERS_PASS_PRIVATE_PROFILE",
-      "iteration": 244,
+      "status": "PHYSICAL_R243_VM_ROOT_PUBLIC_BOOTSTRAP_PASS",
+      "iteration": 245,
       "source_src_tree": "0f0854cfb29743dc6d1055c46f7a58e58b7c0fa5",
       "checkpoint_same_Runtime_clock_queue": true,
       "automatic_wait_parking": true,
@@ -1049,8 +1062,10 @@
       "opaque_operand_roots_accepted": false,
       "other_opaque_operand_kinds": "entity/struct/animation/HUD/node/vehicle still refuse before allocation",
       "disk_SAVE_accepted": false,
-      "evidence": "evidence/iteration-0244/README.md",
-      "function_and_level_operand_owners_accepted": true
+      "evidence": "evidence/iteration-0245/README.md",
+      "function_and_level_operand_owners_accepted": true,
+      "physical_R243_VM_bootstrap_accepted": true,
+      "full_controller_Session_acceptance": false
     },
     "last_compiled_GAME": {
       "iteration": 244,
@@ -1431,6 +1446,18 @@
       "blocks_independent_P1_to_P9": false,
       "automatic_next_iteration_requirement": false,
       "evidence": "evidence/iteration-0244/README.md"
+    },
+    {
+      "id": "E0247-public-VM-physical-root-bootstrap",
+      "status": "TESTING_PENDING_SESSION_CONTROLLER_ROLE_AND_ACTOR_CLOCK",
+      "scope": [
+        "Actual Session/bootstrap/controller source/retained MAIN and actor previous-clock/partial-frame/callback lifetime",
+        "Authored diagnostic VM root profile is not original scripted::init/actor behavior or a full campaign",
+        "Remaining opaque operand owners and GAME activation remain separate"
+      ],
+      "blocks_independent_P1_to_P9": false,
+      "automatic_next_iteration_requirement": false,
+      "evidence": "evidence/iteration-0245/README.md"
     }
   ],
   "preserved_gameplay_evidence": [

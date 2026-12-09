@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0247/0245 — new root-owner functional acceptance, no timing series.** Fresh actual VM fixture plain+ASan; results7,10/control and selected, root ownership/refusal/lifetime PASS. Production/source unchanged, E0246 GAME SHA6b896273a383629b4f960a4880c25d7d98d6d3f5641583eb4176bdc9b7cf37db/60TUs/link/2090existing warnings reused. Child CPU/wall/memory describe compile/function accounting, not an A/B or server-tick estimate. [evidence/public VM root bootstrap](evidence/iteration-0245/README.md)
+
 **E0246/0244 — architecture/provenance, no performance series.** Six real VM paths return7,91,7; identity refusal and queue regression plain+ASan PASS. GAME60TUs/link,4059648bytes/SHA6b896273a383629b4f960a4880c25d7d98d6d3f5641583eb4176bdc9b7cf37db,2090existing warnings. Direct compact identity validation is an ownership boundary change, without a measured optimization/full-tick claim. Receipt CPU/wall/memory are compile/function accounting. [evidence/function and level archive owners](evidence/iteration-0244/README.md)
 
 **E0245/0243 — architecture/correctness, no timing series.** Selected actual R237 queue parks/resumes against control with equal18,42,17,11,99, two array profiles/plain+ASan; fresh relevant regressions PASS. GAME60TUs/link,4059648bytes/SHA74580f515e6f450e0600743cb0e8482bf82079bd2ecb2316b834c2441acdc54a,2090existing warnings. Receipt CPU/wall/memory describe compile/function execution, not acceleration/full-tick cost. [evidence/queue-owned timed-wait continuation](evidence/iteration-0243/README.md)
