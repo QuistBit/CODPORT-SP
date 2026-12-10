@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0281/0279 — private interface proposal only.** New private Actor-initial header/selector and fixed Session grant, private Runtime/Session fields; no active ABI change or public module export change.5file patch compiled with both VM/Session consumers and GAME. Outer handoff pending, NOT_APPLIED. [E0281 / isolated initial Task-owner proposal](evidence/iteration-0279/README.md)
+
 **E0280/0278 — no port ABI/layout change.** Actual original API43 at4693F0 uses entity/class/cached function offset/argc and returns low16thread ID; API83 at469560 releases its reference, separate GAME WORD238 MAIN retention.7selected spans/18edges/2tables verified; no new native execution or complete factory ABI claim. Exact-source E0279 GAME reused. [E0280 / original postinit and constructor owner](evidence/iteration-0278/README.md)
 
 **E0279/0277 — private archive layout changed; public ABI unchanged.** x86 header680→168, aligned frame+seal record32 per actual depth, cell32. No stored interior pointers, new allocation, Runtime/StackTask/Value/header/export/provider change or disk format. GAME60TUs/link PASS; private consumers/GC/restore/privacy adapted and ASan checked. [E0279 / variable live-depth ledger](evidence/iteration-0277/README.md)

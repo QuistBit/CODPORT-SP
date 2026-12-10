@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0281/0279 — architecture proposal, no benchmark.**10Sessions plain+ASan, proposal GAME `f0bd24ec1e3862a4756f934f189d5e294ad80c7238e183535741717d54d359d9`; active source/build reused. No CPU/full-tick gain or new retained-memory claim. [E0281 / isolated initial Task-owner proposal](evidence/iteration-0279/README.md)
+
 **E0280/0278 — owner diagnostic, no performance experiment.**4new constructor Sessions plain+ASan and pinned original boundary verification PASS. E0279 source/build/32comparison trials are unchanged and reused; process metadata from this probe is not throughput or a full-tick result. [E0280 / original postinit and constructor owner](evidence/iteration-0278/README.md)
 
 **E0279/0277 — fixed archive A versus variable ledger B.** KVM4vCPU/Windows Server2025/MSVC x86 /O2, candidate src `8d4fbe69f7bdd68705ace41a48a6b234d6522be0`.32fresh trials,4/variant/depth2/4/8/14,100Sessions+2warmups,ABBA BAAB. Child776→328/392/520/712bytes; checkpoint max1456→528/592/720/912 (not lifetime peak), same calloc calls/requested bytes −1408/1344/1216/1024 per Session. Whole-Session paired CPU medians .9928/1.0256/1.0265/.9489, all ranges cross1; CPU gain/full-tick not established. CPU/wall/process peaks/raw binary/input hashes in [E0279 / variable live-depth ledger](evidence/iteration-0277/README.md).

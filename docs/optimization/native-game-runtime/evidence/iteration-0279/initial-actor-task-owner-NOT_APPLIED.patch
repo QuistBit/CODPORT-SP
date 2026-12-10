@@ -1,0 +1,188 @@
+diff --git a/src/game/cod1_gsc/gsc_actor_initial_private.h b/src/game/cod1_gsc/gsc_actor_initial_private.h
+new file mode 100644
+index 0000000..dcd3c7e
+--- /dev/null
++++ b/src/game/cod1_gsc/gsc_actor_initial_private.h
+@@ -0,0 +1,16 @@
++/* Proposed private Session/VM bridge. No GAME caller selects this yet. */
++#ifndef GSC_ACTOR_INITIAL_PRIVATE_H
++#define GSC_ACTOR_INITIAL_PRIVATE_H
++#include "gsc_fixture.h"
++typedef struct GscSession GscSession;
++typedef struct {
++ const void *lease;GscRuntime *runtime;uint64_t session,program;
++ const GscPreparedEntityEntry *entry;GscEntityScriptEntry seal;
++ GscMapExecutionCertificate map;
++} GscActorInitialAuthority;
++typedef struct {const GscActorInitialAuthority *authority;} GscActorInitialScope;
++int gsc_session_select_initial_actor_tasks(GscSession*,uint64_t,char*,size_t);
++int gsc_session_actor_initial_scope(const GscActorInitialAuthority*);
++int gsc_session_actor_initial_admit(const GscActorInitialAuthority*);
++int gsc_execute_actor_initial_prepared(GscRuntime*,const GscPreparedEntityEntry*,const GscPreparedEntityEntryHost*,const GscActorInitialAuthority*,GscPreparedEntityEntryRun*,char*,size_t);
++#endif
+diff --git a/src/game/cod1_gsc/gsc_actor_initial_tasks.inc b/src/game/cod1_gsc/gsc_actor_initial_tasks.inc
+new file mode 100644
+index 0000000..b492394
+--- /dev/null
++++ b/src/game/cod1_gsc/gsc_actor_initial_tasks.inc
+@@ -0,0 +1,52 @@
++/* Initial admission transfers no external MAIN reference. Each genuine child
++ * already owns its Frame/self/map and R237 registration. No mutable snapshot. */
++static int actor_initial_task_shape(GscRuntime*r,Task*t,uint64_t root,const GscMapExecutionCertificate*map){
++ int n;StackTask*s=t->stack;StackWaitArchive*a=t->wait_archive;
++ if(!stack_archive_task_frames(r,t)||memcmp(&t->map_certificate,map,sizeof(*map))||!!s==!!a)return 0;
++ switch(t->initial_self.kind){
++ case V_ENTITY:if(!t->certificate.serial||!t->certificate.current||!state_ref_equal(&t->certificate.owner,&t->initial_self.entity))return 0;break;
++ case V_LEVEL:case V_UNDEFINED:if(t->certificate.serial||t->certificate.current)return 0;break;
++ case V_STRUCT:if(t->certificate.serial||t->certificate.current||!struct_value_valid(r,&t->initial_self))return 0;break;
++ default:return 0;
++ }
++ if(a){if(a->task!=t||a->time_root!=root||!stack_archive_owners_current(r,a))return 0;}
++ else{
++  if(s->strings!=&r->stack_strings||s->count<0||s->capacity<s->count||(s->count&&!s->values))return 0;
++  for(n=0;n<t->depth;n++){int fn=t->frames[n].fn;if(s->frames[n].pc<r->stack_program.entry[fn]||s->frames[n].pc>=r->stack_program.entry[fn+1]||s->frames[n].base<0||s->frames[n].base>s->count)return 0;}
++ }
++ if(t->status==TASK_EVENT)return stack_event_archive_task(r,t)&&(!a||!a->event_delivered);
++ if(t->status!=TASK_READY&&t->status!=TASK_SLEEP)return 0;
++ return t->r237_enqueued&&t->r237_insertion&&t->r243_time_root_incarnation==root&&
++  (!a||(a->enqueued&&a->insertion==t->r237_insertion&&a->wake_ms==t->wake_ms));
++}
++static int actor_initial_children(GscRuntime*r,uint64_t birth,const GscActorInitialAuthority*a){
++ int n,count=r->task_count,live=0,expected=0;uint64_t next=r->next_serial,insertion=r->r237_next_insertion,root=r237_owner_stamp(r);int now=r->now_ms,bucket=r237_bucket(r);
++ if(!root||!r237_owner_current(r,root)||!r->owned_wait_delivery_enabled||!r243_controller_lane_selected(r)||
++    !r->stack_program.words||!r->anim_data_enabled||memcmp(&r->anim_data,&a->map,sizeof(a->map)))return 0;
++ for(n=0;n<count;n++){Task*t=task_at(r,n);if(t->status!=TASK_DEAD&&t->serial>=birth)++expected;}
++ for(n=0;n<count;n++){Task*t=task_at(r,n);uint64_t serial;
++  if(t->status==TASK_DEAD||t->serial<birth)continue;
++  serial=t->serial;
++  if(!actor_initial_task_shape(r,t,root,&a->map)||!entity_certificate_current(r,t)||
++     !task_member(r,t)||t->serial!=serial||!actor_initial_task_shape(r,t,root,&a->map)||
++     r->task_count!=count||r->next_serial!=next||r->r237_next_insertion!=insertion||r->now_ms!=now||r237_bucket(r)!=bucket||!r237_owner_current(r,root))return 0;
++  ++live;
++ }
++ if(live!=expected)return 0;
++ /* Recheck every born member after all foreign currentness callbacks. Those
++  * callbacks cannot execute/spawn scripts under the owned sequence boundary. */
++ for(n=0;n<count;n++){Task*t=task_at(r,n);if(t->status!=TASK_DEAD&&t->serial>=birth){if(!actor_initial_task_shape(r,t,root,&a->map))return 0;--live;}}
++ return live==0&&!r->error[0]&&gsc_session_actor_initial_scope(a);
++}
++int gsc_execute_actor_initial_prepared(GscRuntime*r,const GscPreparedEntityEntry*q,const GscPreparedEntityEntryHost*h,const GscActorInitialAuthority*a,GscPreparedEntityEntryRun*out,char*error,size_t cap){
++ GscActorInitialScope scope;uint64_t birth;int ok=0;
++ if(!r||!q||!h||!a||!out||!gsc_session_actor_initial_admit(a)||a->runtime!=r||a->entry!=q||r->actor_initial_scope)return inherited_entry_error(error,cap,"initial Actor entry lacks its actual Session grant");
++ birth=r->next_serial;scope.authority=a;r->actor_initial_scope=&scope;
++ if(!gsc_execute_prepared_entity_entry(r,q,h,out,error,cap))goto done;
++ if(out->stage!=GSC_PREPARED_ENTRY_ENTERED||out->entry.status!=GSC_ENTITY_ENTRY_RETURNED||out->entry.task_serial!=birth||!state_ref_equal(&out->entry.entity,&a->seal.entity)||r->entity_sequence_busy||r->advancing||r->executing_task||r->entity_entry_depth)goto refused;
++ r->entity_sequence_busy=1;ok=actor_initial_children(r,birth,a);r->entity_sequence_busy=0;
++ if(!ok)goto refused;
++ goto done;
++ refused:inherited_entry_error(error,cap,r->error[0]?r->error:"initial Actor child Task owner refused");
++ done:r->actor_initial_scope=NULL;return ok;
++}
+diff --git a/src/game/cod1_gsc/gsc_fixture.c b/src/game/cod1_gsc/gsc_fixture.c
+index 35dab43..3570aa2 100644
+--- a/src/game/cod1_gsc/gsc_fixture.c
++++ b/src/game/cod1_gsc/gsc_fixture.c
+@@ -1,4 +1,5 @@
+ #include "gsc_fixture.h"
++#include "gsc_actor_initial_private.h"
+ #include "gsc_native_turret_events.h"
+ #include "gsc_declaration_namespace.h"
+ #include "gsc_float32_randomfloat.h"
+@@ -305,7 +306,7 @@ static int r243_command_vm_private(const void*,size_t);
+ static int r243_critical_vm_private(const void*,size_t);
+ typedef struct StackWaitArchive StackWaitArchive;
+ static int stack_wait_archive_private(const GscRuntime *,const void *,size_t);
+-struct GscRuntime { StackProgram stack_program; StackStrings stack_strings; StackWaitArchive *stack_wait_archives; int stack_wait_queue_enabled; uintptr_t stack_owners_lo, stack_owners_hi; GscDeveloperScriptSelection developer_admission;int developer_admitted; uint64_t node_script_cache;unsigned node_script_count;struct {char name[64];FunctionIdentity identity;} node_scripts[GSC_NODE_SCRIPT_CAPACITY]; R243AnimTimeHost animtime_host;int animtime_enabled,animtime_busy; R243StanceHost stance_host;int stance_enabled,stance_busy;R243MoveDeltaHost move_delta;int move_delta_enabled,move_delta_busy; R243ActorFloatHost actor_float_host;int actor_float_enabled,actor_float_busy;unsigned actor_float_mask; R243SProfile r243s_profile; const GscProgram *program; GscFogCallback fog; void *user;
++struct GscRuntime { const GscActorInitialScope *actor_initial_scope; StackProgram stack_program; StackStrings stack_strings; StackWaitArchive *stack_wait_archives; int stack_wait_queue_enabled; uintptr_t stack_owners_lo, stack_owners_hi; GscDeveloperScriptSelection developer_admission;int developer_admitted; uint64_t node_script_cache;unsigned node_script_count;struct {char name[64];FunctionIdentity identity;} node_scripts[GSC_NODE_SCRIPT_CAPACITY]; R243AnimTimeHost animtime_host;int animtime_enabled,animtime_busy; R243StanceHost stance_host;int stance_enabled,stance_busy;R243MoveDeltaHost move_delta;int move_delta_enabled,move_delta_busy; R243ActorFloatHost actor_float_host;int actor_float_enabled,actor_float_busy;unsigned actor_float_mask; R243SProfile r243s_profile; const GscProgram *program; GscFogCallback fog; void *user;
+                     int endon_enabled,waittillmatch_enabled,owned_wait_delivery_enabled;
+                     int started, advancing, now_ms, task_count; uint64_t next_serial;
+                     int bootstrap_started,bootstrap_returned,configured_main_attempted;
+@@ -476,7 +477,7 @@ static int prepared_entry_script_scope_private(const GscRuntime*,const void*,siz
+ static GSC_STATE_INLINE int runtime_private_overlap(const GscRuntime*r,const void*p,size_t bytes){
+  if(!r||!bytes)return 0;
+  if(r->state_arena_busy){rfail((GscRuntime*)r,0,"state arena allocator reentered");return 1;}
+- return prepared_entry_script_scope_private(r,p,bytes)||native_turret_storage_overlap(r,p,bytes)||Cod1ModelStringOverlap(p,bytes,r,sizeof(*r))||
++ return (r->actor_initial_scope&&(Cod1ModelStringOverlap(p,bytes,r->actor_initial_scope,sizeof(*r->actor_initial_scope))||Cod1ModelStringOverlap(p,bytes,r->actor_initial_scope->authority,sizeof(*r->actor_initial_scope->authority))))||prepared_entry_script_scope_private(r,p,bytes)||native_turret_storage_overlap(r,p,bytes)||Cod1ModelStringOverlap(p,bytes,r,sizeof(*r))||
+   (r->r54_dirty_scope&&Cod1ModelStringOverlap(p,bytes,r->r54_dirty_scope,r->r54_dirty_scope_bytes))||
+   (r->r55_breakdown_scope&&Cod1ModelStringOverlap(p,bytes,r->r55_breakdown_scope,sizeof(*r->r55_breakdown_scope)))||
+   (r->extra_tasks && Cod1ModelStringOverlap(p,bytes,r->extra_tasks,(size_t)r->extra_capacity*sizeof(*r->extra_tasks)))||
+@@ -7200,6 +7201,7 @@ GscRuntime *gsc_runtime_new_with_keybinding(const GscProgram *program,GscFogCall
+ 
+ 
+ void gsc_runtime_free(GscRuntime *runtime) {
++    if(runtime&&runtime->actor_initial_scope){rfail(runtime,0,"initial Actor Task owner destruction during transaction");return;}
+     if(!runtime)return;
+     if(runtime->stack_program.words && (runtime->advancing || runtime->executing_task)){
+         rfail(runtime,0,"stack VM destruction during execution"); return;
+@@ -7900,3 +7902,5 @@ GscRuntime *gsc_runtime_promote_bsp_dynamic_randomfloat(GscRuntime *target,const
+ }
+ 
+ #include "gsc_program_function_cache.inc"
++
++#include "gsc_actor_initial_tasks.inc"
+diff --git a/src/game/cod1_gsc/gsc_session.c b/src/game/cod1_gsc/gsc_session.c
+index 4d1ae73..a0d0267 100644
+--- a/src/game/cod1_gsc/gsc_session.c
++++ b/src/game/cod1_gsc/gsc_session.c
+@@ -1,4 +1,5 @@
+ #include "gsc_session.h"
++#include "gsc_actor_initial_private.h"
+ #include "gsc_native_turret_events.h"
+ #include "gsc_actor_presence.h"
+ #include "gsc_declaration_namespace.h"
+@@ -51,7 +52,7 @@ static int r243_animtime_runtime_bind(GscSession*);
+ #ifndef GSC_SESSION_FREE
+ #define GSC_SESSION_FREE free
+ #endif
+-struct GscSession { int actor_graph_query,actor_graph_check_busy;GscEntityRef actor_graph_row;uint64_t actor_graph_program; uint64_t node_graph_id,node_graph_receipt,node_graph_pin,node_graph_pin_id;void (*node_graph_retire)(uint64_t); GscSessionNodeProgramPlan node_program;int node_program_enabled,node_program_busy,node_program_admitted,node_admission_attempted;GscSessionNodeScriptSelection node_script_selection;int node_scripts_enabled,node_script_phase,node_script_map_busy; int stance_query_enabled;R243StanceHost stance_provider;int move_delta_query_enabled;R243MoveDeltaHost move_delta_provider;int actor_float_query_enabled;unsigned actor_float_profile_mask;R243ActorFloatHost actor_float_provider;R243AnimTimeHost animtime_provider;int animtime_query_enabled;
++struct GscSession { int initial_actor_tasks_enabled; int actor_graph_query,actor_graph_check_busy;GscEntityRef actor_graph_row;uint64_t actor_graph_program; uint64_t node_graph_id,node_graph_receipt,node_graph_pin,node_graph_pin_id;void (*node_graph_retire)(uint64_t); GscSessionNodeProgramPlan node_program;int node_program_enabled,node_program_busy,node_program_admitted,node_admission_attempted;GscSessionNodeScriptSelection node_script_selection;int node_scripts_enabled,node_script_phase,node_script_map_busy; int stance_query_enabled;R243StanceHost stance_provider;int move_delta_query_enabled;R243MoveDeltaHost move_delta_provider;int actor_float_query_enabled;unsigned actor_float_profile_mask;R243ActorFloatHost actor_float_provider;R243AnimTimeHost animtime_provider;int animtime_query_enabled;
+     GscSessionHost host;
+     GscProgram *program;
+     GscRuntime *runtime;
+diff --git a/src/game/cod1_gsc/gsc_session_actor_bootstrap.inc b/src/game/cod1_gsc/gsc_session_actor_bootstrap.inc
+index 9a0b952..fb58395 100644
+--- a/src/game/cod1_gsc/gsc_session_actor_bootstrap.inc
++++ b/src/game/cod1_gsc/gsc_session_actor_bootstrap.inc
+@@ -245,6 +245,23 @@ static int session_actor_hooks(void *context,const GscEntityHookBootstrapEntry *
+     for(n=0;n<count;n++)if(result.runs[n].status!=GSC_ENTITY_ENTRY_RETURNED){l->failed=1;return session_reject(error,cap,"actor bootstrap hook did not return");}
+     l->hooks_returned=1;return 1;
+ }
++static const GscActorInitialAuthority *session_initial_actor_authority;
++int gsc_session_actor_initial_scope(const GscActorInitialAuthority*a){
++ if(!a||a!=session_initial_actor_authority)return 0;
++ SessionActorBootstrapLease*l=a?(SessionActorBootstrapLease*)a->lease:NULL;GscSession*s=l?l->session:NULL;
++ return a&&a==session_initial_actor_authority&&s&&s->initial_actor_tasks_enabled&&s->actor_program_enabled&&s->actor_admission_attempted&&s->owned_wait_delivery_enabled&&
++  l->runtime==a->runtime&&l->id==a->session&&l->service_busy&&!l->failed&&session_actor_scope(l,0)&&
++  a->program==gsc_runtime_program_identity(l->runtime)&&a->entry&&!memcmp(&a->entry->entry,&a->seal,sizeof(a->seal))&&
++  !memcmp(&a->map,&s->actor_bootstrap.map_certificate,sizeof(a->map));
++}
++int gsc_session_actor_initial_admit(const GscActorInitialAuthority*a){if(!gsc_session_actor_initial_scope(a))return 0;SessionActorBootstrapLease*l=(SessionActorBootstrapLease*)a->lease;GscSession*s=l->session;return session_actor_program_current(s)&&session_actor_cache_current(s)&&session_actor_map_current(s)&&gsc_session_actor_initial_scope(a);}
++int gsc_session_select_initial_actor_tasks(GscSession*s,uint64_t id,char*error,size_t cap){int ok;
++ if(!s||s->busy||s->view.state!=GSC_SESSION_PREPARED||s->view.session_id!=id||!s->runtime||s->initial_actor_tasks_enabled||
++    !s->actor_program_enabled||!s->actor_admission_attempted||!s->actor_bootstrap_enabled||!s->owned_wait_delivery_enabled||!s->r243_controller_enabled||!s->r237_frame_buckets_enabled)
++  return session_reject(error,cap,"initial Actor Tasks require an admitted actual Actor program/runtime");
++ s->busy=1;ok=session_actor_program_current(s)&&session_actor_cache_current(s)&&session_actor_map_current(s)&&!s->abort_requested;s->busy=0;
++ if(!ok)return session_reject(error,cap,"initial Actor Task owner retired");s->initial_actor_tasks_enabled=1;return 1;
++}
+ static int session_actor_prepared(void *context,const GscPreparedEntityEntry *entry,const GscPreparedEntityEntryHost *host,GscPreparedEntityEntryRun *out,char *error,size_t cap) {
+     SessionActorBootstrapLease *l=context;GscPreparedEntityEntry copy,expected;GscPreparedEntityEntryRun result;char canonical[128];uint32_t n;int ok;
+     if(!session_actor_scope(l,1))return session_reject(error,cap,"prepared actor outside bootstrap scope");
+@@ -261,12 +278,16 @@ static int session_actor_prepared(void *context,const GscPreparedEntityEntry *en
+     if(n==l->session->actor_bootstrap.module_count)return session_actor_bad_service(l,error,cap,"prepared actor module is outside selected roots");
+     /* Latch attempt before invoking any field/native callback. Failure is not
+      * replayable; the underlying GAME result keeps its exact retained lease. */
+-    l->prepared++;l->service_busy=1;memset(&result,0,sizeof(result));ok=gsc_execute_prepared_entity_entry(l->runtime,&copy,host,&result,error,cap);l->service_busy=0;
++    l->prepared++;l->service_busy=1;memset(&result,0,sizeof(result));
++    if(l->session->initial_actor_tasks_enabled){GscActorInitialAuthority grant;memset(&grant,0,sizeof(grant));grant.lease=l;grant.runtime=l->runtime;grant.session=l->id;grant.program=gsc_runtime_program_identity(l->runtime);grant.entry=&copy;grant.seal=copy.entry;grant.map=l->session->actor_bootstrap.map_certificate;
++     if(session_initial_actor_authority){ok=0;session_reject(error,cap,"initial Actor Task grant reentered");}else{session_initial_actor_authority=&grant;ok=gsc_execute_actor_initial_prepared(l->runtime,&copy,host,&grant,&result,error,cap);session_initial_actor_authority=NULL;}}
++    else ok=gsc_execute_prepared_entity_entry(l->runtime,&copy,host,&result,error,cap);
++    l->service_busy=0;
+     if(!session_actor_scope(l,1))return 0;
+     if(memcmp(&copy,&expected,sizeof(copy)))return session_actor_bad_service(l,error,cap,"prepared actor request mutated");
+     *out=result;
+     if(!ok){l->failed=1;return 0;}
+-    if(result.stage!=GSC_PREPARED_ENTRY_ENTERED||result.entry.status!=GSC_ENTITY_ENTRY_RETURNED||gsc_active_threads(l->runtime))
++    if(result.stage!=GSC_PREPARED_ENTRY_ENTERED||result.entry.status!=GSC_ENTITY_ENTRY_RETURNED||(!l->session->initial_actor_tasks_enabled&&gsc_active_threads(l->runtime)))
+         {l->failed=1;return session_reject(error,cap,"prepared actor must return without active children");}
+     return 1;
+ }

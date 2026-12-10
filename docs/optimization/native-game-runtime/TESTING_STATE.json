@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 278,
+  "last_completed_development_iteration": 279,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 214,
+    "completed_iterations_since_anchor": 215,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 278
+      "last_checked_iteration": 279
     }
   },
   "last_full_training_attempt": {
@@ -1252,56 +1252,30 @@
       }
     ],
     "last_research_result": {
-      "id": "E0280-public-convergent-constructor-owner",
-      "iteration": 278,
-      "source_parent": "e96e85014dcebbed6440e0953fb3e28be3be09b7",
-      "production_src_tree": "8d4fbe69f7bdd68705ace41a48a6b234d6522be0",
-      "status": "PUBLIC_CONVERGENT_CONSTRUCTOR_OWNER_PASS",
+      "id": "E0281-isolated-initial-task-owner",
+      "iteration": 279,
+      "status": "ISOLATED_INNER_ACTOR_TASK_OWNER_PASS_OUTER_HANDOFF_OPEN",
       "active_production_changed": false,
-      "shared_client_ABI_changed": false,
-      "private_Runtime_layout_changed": false,
-      "private_archive_header_changed": false,
-      "Sessions": 4,
-      "actual_public_Actor_plan": true,
-      "constructor_child_map": 77,
-      "constructor_child_certificate": 9,
-      "constructor_physical_root": true,
-      "constructor_converges_before_return": true,
-      "R203_surviving_children_admitted": false,
-      "archive_queue_active": false,
-      "actual_GAME_component_executed": false,
-      "actual_VM_Session_component_executed": true,
-      "new_original_runs": 0,
-      "actual_game_runs": 0,
-      "native_instructions_executed": false,
+      "proposal_applied": false,
+      "proposal_src_tree": "ac7dcce8b8c6c7fba5fde3af2d5856364657ac31",
+      "Sessions": 10,
+      "outer_guard_retained": true,
+      "later_queue_handoff_qualified": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0278/README.md"
+      "evidence": "evidence/iteration-0279/README.md"
     },
     "last_component_result": {
-      "id": "E0280-public-convergent-constructor-owner",
-      "iteration": 278,
-      "source_parent": "e96e85014dcebbed6440e0953fb3e28be3be09b7",
-      "production_src_tree": "8d4fbe69f7bdd68705ace41a48a6b234d6522be0",
-      "status": "PUBLIC_CONVERGENT_CONSTRUCTOR_OWNER_PASS",
+      "id": "E0281-isolated-initial-task-owner",
+      "iteration": 279,
+      "status": "ISOLATED_INNER_ACTOR_TASK_OWNER_PASS_OUTER_HANDOFF_OPEN",
       "active_production_changed": false,
-      "shared_client_ABI_changed": false,
-      "private_Runtime_layout_changed": false,
-      "private_archive_header_changed": false,
-      "Sessions": 4,
-      "actual_public_Actor_plan": true,
-      "constructor_child_map": 77,
-      "constructor_child_certificate": 9,
-      "constructor_physical_root": true,
-      "constructor_converges_before_return": true,
-      "R203_surviving_children_admitted": false,
-      "archive_queue_active": false,
-      "actual_GAME_component_executed": false,
-      "actual_VM_Session_component_executed": true,
-      "new_original_runs": 0,
-      "actual_game_runs": 0,
-      "native_instructions_executed": false,
+      "proposal_applied": false,
+      "proposal_src_tree": "ac7dcce8b8c6c7fba5fde3af2d5856364657ac31",
+      "Sessions": 10,
+      "outer_guard_retained": true,
+      "later_queue_handoff_qualified": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0278/README.md"
+      "evidence": "evidence/iteration-0279/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1347,30 +1321,17 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0280-public-convergent-constructor-owner",
-      "iteration": 278,
-      "source_parent": "e96e85014dcebbed6440e0953fb3e28be3be09b7",
-      "production_src_tree": "8d4fbe69f7bdd68705ace41a48a6b234d6522be0",
-      "status": "PUBLIC_CONVERGENT_CONSTRUCTOR_OWNER_PASS",
+      "id": "E0281-isolated-initial-task-owner",
+      "iteration": 279,
+      "status": "ISOLATED_INNER_ACTOR_TASK_OWNER_PASS_OUTER_HANDOFF_OPEN",
       "active_production_changed": false,
-      "shared_client_ABI_changed": false,
-      "private_Runtime_layout_changed": false,
-      "private_archive_header_changed": false,
-      "Sessions": 4,
-      "actual_public_Actor_plan": true,
-      "constructor_child_map": 77,
-      "constructor_child_certificate": 9,
-      "constructor_physical_root": true,
-      "constructor_converges_before_return": true,
-      "R203_surviving_children_admitted": false,
-      "archive_queue_active": false,
-      "actual_GAME_component_executed": false,
-      "actual_VM_Session_component_executed": true,
-      "new_original_runs": 0,
-      "actual_game_runs": 0,
-      "native_instructions_executed": false,
+      "proposal_applied": false,
+      "proposal_src_tree": "ac7dcce8b8c6c7fba5fde3af2d5856364657ac31",
+      "Sessions": 10,
+      "outer_guard_retained": true,
+      "later_queue_handoff_qualified": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0278/README.md"
+      "evidence": "evidence/iteration-0279/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1613,10 +1574,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NCR-100A7B_INITIAL_TASK_SET_OWNER",
+      "id": "NCR-100A7C_BOOTSTRAP_TASK_HANDOFF",
       "status": "IN_PROGRESS",
       "priority": "P1/P2",
-      "next_concrete_step": "NCR-100A7B_INITIAL_TASK_SET_OWNER / P1/P2: qualify the returned Actor-entry child Task set before changing any synchronous facade. E0280 supplies actual public Actor plan/cohort, map77/certificate9/physical root and released-child archive; original ordinary aitype/INIT drops its transient returned reference, unlike persistent MAIN+238. Map existing typed placed-cohort ownership first. Use actual selected initial-entry producer to identify exact Task births/self/certificate/map/root and parent borrow release, foreign Tasks, cancellation/deletion/reuse and later scheduler consumption. Keep R203 no-active-children/Session busy guards; do not replay its unchanged blocked survivor case as a new result or use only a count/profile bit as ownership. If a new cross-Session/VM interface is necessary, prepare a separate reviewable patch with consumers and real-owner regressions, not active API integration. No fake scenes/handles/rows or guessed native program heap. Reuse E0279 storage/compile and E0240-E0242 native boundary results. Full GAME/ENGINE Actor/native heap/HUD/SAVE remain separate; queue off, frozen E0260/FS/server-owner/OFF/userE0185 untouched."
+      "next_concrete_step": "NCR-100A7C_BOOTSTRAP_TASK_HANDOFF / P1/P2: continue isolated E0281 proposal, not active source. Inner prepared Actor entry now verifies exact born Task identities/self/certificate/map/root/frames/queue with fixed actual Session grant and clears borrowed scope. Both healthy selected cases pass inner service but the outer actor-bootstrap completion guard correctly refuses surviving Tasks. Define an actual typed handoff spanning remaining bootstrap host callbacks and first map-main entry; do not replace the outer no-child gate by the selector/count or reuse immutable placed-cohort byte snapshots as a mutable scheduler owner. Qualify foreign/preexisting Tasks, real cancellation/delete/slot reuse and later queue dispatch before any outer-gate change. Preserve legacy R203 behavior and source-private Scope/reentry/destruction fences; private API stays separate reviewable NOT_APPLIED patch. Reuse E0281 inner tests/build until dependencies change, expand only for new handoff risks. Default queues off, full Actor/ENGINE/native heap/HUD/SAVE separate; E0260/FS/server-owner/OFF/userE0185 untouched."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -1819,6 +1780,19 @@
         "native_instructions_executed": false,
         "performance_claim": false,
         "evidence": "evidence/iteration-0278/README.md"
+      },
+      "initial_task_owner_proposal": {
+        "id": "E0281-isolated-initial-task-owner",
+        "iteration": 279,
+        "status": "ISOLATED_INNER_ACTOR_TASK_OWNER_PASS_OUTER_HANDOFF_OPEN",
+        "active_production_changed": false,
+        "proposal_applied": false,
+        "proposal_src_tree": "ac7dcce8b8c6c7fba5fde3af2d5856364657ac31",
+        "Sessions": 10,
+        "outer_guard_retained": true,
+        "later_queue_handoff_qualified": false,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0279/README.md"
       }
     },
     "last_compiled_GAME": {
