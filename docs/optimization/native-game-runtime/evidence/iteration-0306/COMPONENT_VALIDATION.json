@@ -1,0 +1,27 @@
+{
+  "status": "PASS_UNAPPLIED_PROPOSAL_NOT_GAME_ACCEPTANCE",
+  "cases_per_configuration": 16,
+  "configurations": [
+    "plain",
+    "ASan"
+  ],
+  "controls_per_configuration": 4,
+  "issued_queries_per_configuration": 12,
+  "successful_VM_receipts_per_configuration": 12,
+  "deliberate_backend_refusals_per_configuration": 4,
+  "authored_transport_successes_per_configuration": 4,
+  "post_host_certificate_retirements_per_configuration": 4,
+  "GAME_backend": "not exercised; diagnostic vector transport/refusal only",
+  "foreign_certificate_receipt_refusal": "observed in each issued query; counter >0 asserted",
+  "expired_receipt_refusal": "12 per configuration after api.run_current returns",
+  "stdout_identical": true,
+  "compiler_local_dependencies": 322,
+  "source_generator_and_patch_exact": true,
+  "active_production_changed": false,
+  "original_execution": false,
+  "whole_GAME_ASan": false,
+  "new_GAME_compile": false,
+  "new_ABI_run": false,
+  "performance_measured": false,
+  "repeat_reason": "Initial8 all-refusing/control cases did not exercise Session successful final receipt fence. Changed diagnostic inputs add transport success and genuine VM retirement through controlled certificate generation; final16 supersede initial8, not additional independent acceptance."
+}

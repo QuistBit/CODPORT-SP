@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 305,
+  "last_completed_development_iteration": 306,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 241,
+    "completed_iterations_since_anchor": 242,
     "next_full_training_window": [
       70,
       72
@@ -1326,54 +1326,70 @@
       }
     ],
     "last_research_result": {
-      "iteration": 305,
-      "experiment": "E0307",
-      "status": "BOUNDED_ISSUED_CONTROLLER_VM_SESSION_GETEYE_REACHABILITY_PASS",
-      "source_parent": "a06448ed37b349294e3d1c48325d044383d5149b",
+      "iteration": 306,
+      "experiment": "E0308",
+      "status": "UNAPPLIED_VM_SESSION_QUERY_PROVENANCE_PROPOSAL_PASS",
+      "source_parent": "27585f40da13dcea5f2275713eeca615cc8d5786",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
-      "component_cases_per_configuration": 8,
+      "proposal_applied": false,
+      "proposed_files": [
+        "gsc_fixture.c",
+        "gsc_vm_spatial_natives.inc",
+        "gsc_session.c",
+        "gsc_spatial_borrow.h"
+      ],
+      "component_cases_per_configuration": 16,
       "configurations": [
         "plain",
         "ASan"
       ],
-      "controls_per_configuration": 4,
-      "deliberate_refusals_per_configuration": 4,
+      "VM_receipts_per_configuration": 12,
+      "authored_transport_successes": 4,
+      "post_host_certificate_retirements": 4,
+      "GAME_backend": "unqualified; diagnostic transport/refusal",
       "actual_GAME_busy_borrow": false,
-      "actual_original_execution": false,
       "new_GAME_compile": false,
       "new_ABI_run": false,
       "GAME_reused_from": 301,
       "game_acceptance": "PENDING_E0299_INPUT",
       "performance_claim": false,
-      "evidence": "evidence/iteration-0305/README.md",
-      "next": "USER-20261210_QUERY_BORROW_PROVENANCE / P1/P2: E0307 proves real issued API.notify/run_current -> actual VM waittill continuation -> Session GetEye, with deliberately refusing backend; do not repeat it or E0304/E0305/E0306 idle suites unchanged. Map private request provenance across spatial_native_invoke -> session_spatial_native -> GscTestTurretSpatialInvoke -> ActorEyeInvoke and final callback fences. VM entity_method_busy/current dynamic extent includes foreign certificate callbacks and is insufficient authority. Prepare the smallest request-bound readonly borrow interface/patch with actual consumers, exact request identity, runtime/task/entity/physical GAME time, source/header/resource lifetime and callback retirement. Keep clock ArmFrame/Step/Drain permission separate; no blanket busy/vm_running grant, enum whitelist, lazy clock advance or fabricated native entered/source/framePermit success. First qualify issuer/consumer and cancellation on actual issued API path; native GAME AnimationStep/bootstrap remains unqualified and must be explicit, not relabelled PASS. Reuse original GetEye GAME-time cache and saved1EEB0 ordering within their limits; preserve same-tick XYZ cache. Only activate a production correction with sufficient proof and relevant plain/ASan + GAME/ABI. MG/Jumper/closedphase6/source.claim and full coupled game remain separate. Original ENGINE/GAME performance reference,2ms not acceptance; cost/copy/alloc/check/traversal/scaling review after general semantics. E0299 desktop/input blocks logical7000/Look/Training->us_intro only; no unchanged paused/RDP/menu retry. Preserve frozen/user E0297/E0298 damage."
+      "evidence": "evidence/iteration-0306/README.md",
+      "next": "USER-20261210_SESSION_SPATIAL_BORROW_BRIDGE / P1/P2: E0308 is an UNAPPLIED VM/Session issuer proposal, not GAME permission. Reuse E0307 issued query/E0308 receipt cases and old idle/resource/original cache witnesses unchanged. Complete the Session-to-GAME readonly bridge in the separate patch: active Session spatial lease with exact original/forwarded request/current/context, issued VM receipt, runtime/Task/allocation identity, and logical-to-physical GAME time through actual GscTestTurretSpatialInvoke. Prove cancellation during foreign current/certificate callbacks and after return; reject copied/expired/mismatched requests, not genuine current reads. Use actual wrapper/producers, no manual GAME entered/source/busy/framePermit success. Only then separate readonly FrameRead borrow from ArmFrame/Step/Drain permission with owner/header/tree/resource/phase/final-callback fences intact. New private interface is not a retail structure claim; actual GAME AnimationStep/bootstrap and full busy query still unqualified. Review receipt copies/stack/work and task_member scans before activation; no performance gain claimed. Activate only after sufficient semantics proof, relevant components/ASan and GAME/ABI. MG/Jumper/closedphase6/source.claim separate. Original GAME-time eye XYZ cache/20Hz/order/partial/resume preserved; original ENGINE/GAME performance reference,2ms not acceptance. Logical7000/Look/Training->us_intro pending working E0299 desktop/input; no unchanged paused/RDP/menu retry. Preserve frozen/user E0297/E0298damage."
     },
     "last_component_result": {
-      "iteration": 305,
-      "experiment": "E0307",
-      "status": "BOUNDED_ISSUED_CONTROLLER_VM_SESSION_GETEYE_REACHABILITY_PASS",
-      "source_parent": "a06448ed37b349294e3d1c48325d044383d5149b",
+      "iteration": 306,
+      "experiment": "E0308",
+      "status": "UNAPPLIED_VM_SESSION_QUERY_PROVENANCE_PROPOSAL_PASS",
+      "source_parent": "27585f40da13dcea5f2275713eeca615cc8d5786",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
-      "component_cases_per_configuration": 8,
+      "proposal_applied": false,
+      "proposed_files": [
+        "gsc_fixture.c",
+        "gsc_vm_spatial_natives.inc",
+        "gsc_session.c",
+        "gsc_spatial_borrow.h"
+      ],
+      "component_cases_per_configuration": 16,
       "configurations": [
         "plain",
         "ASan"
       ],
-      "controls_per_configuration": 4,
-      "deliberate_refusals_per_configuration": 4,
+      "VM_receipts_per_configuration": 12,
+      "authored_transport_successes": 4,
+      "post_host_certificate_retirements": 4,
+      "GAME_backend": "unqualified; diagnostic transport/refusal",
       "actual_GAME_busy_borrow": false,
-      "actual_original_execution": false,
       "new_GAME_compile": false,
       "new_ABI_run": false,
       "GAME_reused_from": 301,
       "game_acceptance": "PENDING_E0299_INPUT",
       "performance_claim": false,
-      "evidence": "evidence/iteration-0305/README.md",
-      "next": "USER-20261210_QUERY_BORROW_PROVENANCE / P1/P2: E0307 proves real issued API.notify/run_current -> actual VM waittill continuation -> Session GetEye, with deliberately refusing backend; do not repeat it or E0304/E0305/E0306 idle suites unchanged. Map private request provenance across spatial_native_invoke -> session_spatial_native -> GscTestTurretSpatialInvoke -> ActorEyeInvoke and final callback fences. VM entity_method_busy/current dynamic extent includes foreign certificate callbacks and is insufficient authority. Prepare the smallest request-bound readonly borrow interface/patch with actual consumers, exact request identity, runtime/task/entity/physical GAME time, source/header/resource lifetime and callback retirement. Keep clock ArmFrame/Step/Drain permission separate; no blanket busy/vm_running grant, enum whitelist, lazy clock advance or fabricated native entered/source/framePermit success. First qualify issuer/consumer and cancellation on actual issued API path; native GAME AnimationStep/bootstrap remains unqualified and must be explicit, not relabelled PASS. Reuse original GetEye GAME-time cache and saved1EEB0 ordering within their limits; preserve same-tick XYZ cache. Only activate a production correction with sufficient proof and relevant plain/ASan + GAME/ABI. MG/Jumper/closedphase6/source.claim and full coupled game remain separate. Original ENGINE/GAME performance reference,2ms not acceptance; cost/copy/alloc/check/traversal/scaling review after general semantics. E0299 desktop/input blocks logical7000/Look/Training->us_intro only; no unchanged paused/RDP/menu retry. Preserve frozen/user E0297/E0298 damage."
+      "evidence": "evidence/iteration-0306/README.md",
+      "next": "USER-20261210_SESSION_SPATIAL_BORROW_BRIDGE / P1/P2: E0308 is an UNAPPLIED VM/Session issuer proposal, not GAME permission. Reuse E0307 issued query/E0308 receipt cases and old idle/resource/original cache witnesses unchanged. Complete the Session-to-GAME readonly bridge in the separate patch: active Session spatial lease with exact original/forwarded request/current/context, issued VM receipt, runtime/Task/allocation identity, and logical-to-physical GAME time through actual GscTestTurretSpatialInvoke. Prove cancellation during foreign current/certificate callbacks and after return; reject copied/expired/mismatched requests, not genuine current reads. Use actual wrapper/producers, no manual GAME entered/source/busy/framePermit success. Only then separate readonly FrameRead borrow from ArmFrame/Step/Drain permission with owner/header/tree/resource/phase/final-callback fences intact. New private interface is not a retail structure claim; actual GAME AnimationStep/bootstrap and full busy query still unqualified. Review receipt copies/stack/work and task_member scans before activation; no performance gain claimed. Activate only after sufficient semantics proof, relevant components/ASan and GAME/ABI. MG/Jumper/closedphase6/source.claim separate. Original GAME-time eye XYZ cache/20Hz/order/partial/resume preserved; original ENGINE/GAME performance reference,2ms not acceptance. Logical7000/Look/Training->us_intro pending working E0299 desktop/input; no unchanged paused/RDP/menu retry. Preserve frozen/user E0297/E0298damage."
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1492,29 +1508,37 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "iteration": 305,
-      "experiment": "E0307",
-      "status": "BOUNDED_ISSUED_CONTROLLER_VM_SESSION_GETEYE_REACHABILITY_PASS",
-      "source_parent": "a06448ed37b349294e3d1c48325d044383d5149b",
+      "iteration": 306,
+      "experiment": "E0308",
+      "status": "UNAPPLIED_VM_SESSION_QUERY_PROVENANCE_PROPOSAL_PASS",
+      "source_parent": "27585f40da13dcea5f2275713eeca615cc8d5786",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
-      "component_cases_per_configuration": 8,
+      "proposal_applied": false,
+      "proposed_files": [
+        "gsc_fixture.c",
+        "gsc_vm_spatial_natives.inc",
+        "gsc_session.c",
+        "gsc_spatial_borrow.h"
+      ],
+      "component_cases_per_configuration": 16,
       "configurations": [
         "plain",
         "ASan"
       ],
-      "controls_per_configuration": 4,
-      "deliberate_refusals_per_configuration": 4,
+      "VM_receipts_per_configuration": 12,
+      "authored_transport_successes": 4,
+      "post_host_certificate_retirements": 4,
+      "GAME_backend": "unqualified; diagnostic transport/refusal",
       "actual_GAME_busy_borrow": false,
-      "actual_original_execution": false,
       "new_GAME_compile": false,
       "new_ABI_run": false,
       "GAME_reused_from": 301,
       "game_acceptance": "PENDING_E0299_INPUT",
       "performance_claim": false,
-      "evidence": "evidence/iteration-0305/README.md",
-      "next": "USER-20261210_QUERY_BORROW_PROVENANCE / P1/P2: E0307 proves real issued API.notify/run_current -> actual VM waittill continuation -> Session GetEye, with deliberately refusing backend; do not repeat it or E0304/E0305/E0306 idle suites unchanged. Map private request provenance across spatial_native_invoke -> session_spatial_native -> GscTestTurretSpatialInvoke -> ActorEyeInvoke and final callback fences. VM entity_method_busy/current dynamic extent includes foreign certificate callbacks and is insufficient authority. Prepare the smallest request-bound readonly borrow interface/patch with actual consumers, exact request identity, runtime/task/entity/physical GAME time, source/header/resource lifetime and callback retirement. Keep clock ArmFrame/Step/Drain permission separate; no blanket busy/vm_running grant, enum whitelist, lazy clock advance or fabricated native entered/source/framePermit success. First qualify issuer/consumer and cancellation on actual issued API path; native GAME AnimationStep/bootstrap remains unqualified and must be explicit, not relabelled PASS. Reuse original GetEye GAME-time cache and saved1EEB0 ordering within their limits; preserve same-tick XYZ cache. Only activate a production correction with sufficient proof and relevant plain/ASan + GAME/ABI. MG/Jumper/closedphase6/source.claim and full coupled game remain separate. Original ENGINE/GAME performance reference,2ms not acceptance; cost/copy/alloc/check/traversal/scaling review after general semantics. E0299 desktop/input blocks logical7000/Look/Training->us_intro only; no unchanged paused/RDP/menu retry. Preserve frozen/user E0297/E0298 damage."
+      "evidence": "evidence/iteration-0306/README.md",
+      "next": "USER-20261210_SESSION_SPATIAL_BORROW_BRIDGE / P1/P2: E0308 is an UNAPPLIED VM/Session issuer proposal, not GAME permission. Reuse E0307 issued query/E0308 receipt cases and old idle/resource/original cache witnesses unchanged. Complete the Session-to-GAME readonly bridge in the separate patch: active Session spatial lease with exact original/forwarded request/current/context, issued VM receipt, runtime/Task/allocation identity, and logical-to-physical GAME time through actual GscTestTurretSpatialInvoke. Prove cancellation during foreign current/certificate callbacks and after return; reject copied/expired/mismatched requests, not genuine current reads. Use actual wrapper/producers, no manual GAME entered/source/busy/framePermit success. Only then separate readonly FrameRead borrow from ArmFrame/Step/Drain permission with owner/header/tree/resource/phase/final-callback fences intact. New private interface is not a retail structure claim; actual GAME AnimationStep/bootstrap and full busy query still unqualified. Review receipt copies/stack/work and task_member scans before activation; no performance gain claimed. Activate only after sufficient semantics proof, relevant components/ASan and GAME/ABI. MG/Jumper/closedphase6/source.claim separate. Original GAME-time eye XYZ cache/20Hz/order/partial/resume preserved; original ENGINE/GAME performance reference,2ms not acceptance. Logical7000/Look/Training->us_intro pending working E0299 desktop/input; no unchanged paused/RDP/menu retry. Preserve frozen/user E0297/E0298damage."
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -3194,6 +3218,39 @@
       "performance_claim": false,
       "evidence": "evidence/iteration-0305/README.md",
       "next": "USER-20261210_QUERY_BORROW_PROVENANCE / P1/P2: E0307 proves real issued API.notify/run_current -> actual VM waittill continuation -> Session GetEye, with deliberately refusing backend; do not repeat it or E0304/E0305/E0306 idle suites unchanged. Map private request provenance across spatial_native_invoke -> session_spatial_native -> GscTestTurretSpatialInvoke -> ActorEyeInvoke and final callback fences. VM entity_method_busy/current dynamic extent includes foreign certificate callbacks and is insufficient authority. Prepare the smallest request-bound readonly borrow interface/patch with actual consumers, exact request identity, runtime/task/entity/physical GAME time, source/header/resource lifetime and callback retirement. Keep clock ArmFrame/Step/Drain permission separate; no blanket busy/vm_running grant, enum whitelist, lazy clock advance or fabricated native entered/source/framePermit success. First qualify issuer/consumer and cancellation on actual issued API path; native GAME AnimationStep/bootstrap remains unqualified and must be explicit, not relabelled PASS. Reuse original GetEye GAME-time cache and saved1EEB0 ordering within their limits; preserve same-tick XYZ cache. Only activate a production correction with sufficient proof and relevant plain/ASan + GAME/ABI. MG/Jumper/closedphase6/source.claim and full coupled game remain separate. Original ENGINE/GAME performance reference,2ms not acceptance; cost/copy/alloc/check/traversal/scaling review after general semantics. E0299 desktop/input blocks logical7000/Look/Training->us_intro only; no unchanged paused/RDP/menu retry. Preserve frozen/user E0297/E0298 damage."
+    },
+    "VM_spatial_dispatch_provenance_proposal": {
+      "iteration": 306,
+      "experiment": "E0308",
+      "status": "UNAPPLIED_VM_SESSION_QUERY_PROVENANCE_PROPOSAL_PASS",
+      "source_parent": "27585f40da13dcea5f2275713eeca615cc8d5786",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+      "production_changed": false,
+      "proposal_applied": false,
+      "proposed_files": [
+        "gsc_fixture.c",
+        "gsc_vm_spatial_natives.inc",
+        "gsc_session.c",
+        "gsc_spatial_borrow.h"
+      ],
+      "component_cases_per_configuration": 16,
+      "configurations": [
+        "plain",
+        "ASan"
+      ],
+      "VM_receipts_per_configuration": 12,
+      "authored_transport_successes": 4,
+      "post_host_certificate_retirements": 4,
+      "GAME_backend": "unqualified; diagnostic transport/refusal",
+      "actual_GAME_busy_borrow": false,
+      "new_GAME_compile": false,
+      "new_ABI_run": false,
+      "GAME_reused_from": 301,
+      "game_acceptance": "PENDING_E0299_INPUT",
+      "performance_claim": false,
+      "evidence": "evidence/iteration-0306/README.md",
+      "next": "USER-20261210_SESSION_SPATIAL_BORROW_BRIDGE / P1/P2: E0308 is an UNAPPLIED VM/Session issuer proposal, not GAME permission. Reuse E0307 issued query/E0308 receipt cases and old idle/resource/original cache witnesses unchanged. Complete the Session-to-GAME readonly bridge in the separate patch: active Session spatial lease with exact original/forwarded request/current/context, issued VM receipt, runtime/Task/allocation identity, and logical-to-physical GAME time through actual GscTestTurretSpatialInvoke. Prove cancellation during foreign current/certificate callbacks and after return; reject copied/expired/mismatched requests, not genuine current reads. Use actual wrapper/producers, no manual GAME entered/source/busy/framePermit success. Only then separate readonly FrameRead borrow from ArmFrame/Step/Drain permission with owner/header/tree/resource/phase/final-callback fences intact. New private interface is not a retail structure claim; actual GAME AnimationStep/bootstrap and full busy query still unqualified. Review receipt copies/stack/work and task_member scans before activation; no performance gain claimed. Activate only after sufficient semantics proof, relevant components/ASan and GAME/ABI. MG/Jumper/closedphase6/source.claim separate. Original GAME-time eye XYZ cache/20Hz/order/partial/resume preserved; original ENGINE/GAME performance reference,2ms not acceptance. Logical7000/Look/Training->us_intro pending working E0299 desktop/input; no unchanged paused/RDP/menu retry. Preserve frozen/user E0297/E0298damage."
     }
   },
   "pending_game_acceptance": [
@@ -3880,7 +3937,8 @@
       "ordinary_query_component_evidence": "evidence/iteration-0302/README.md",
       "source_pose_query_component_evidence": "evidence/iteration-0303/README.md",
       "ASB_idle_query_component_evidence": "evidence/iteration-0304/README.md",
-      "issued_controller_query_reachability_evidence": "evidence/iteration-0305/README.md"
+      "issued_controller_query_reachability_evidence": "evidence/iteration-0305/README.md",
+      "VM_query_provenance_proposal_evidence": "evidence/iteration-0306/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -3914,9 +3972,9 @@
     }
   ],
   "next_architecture_task": {
-    "id": "USER-20261210_QUERY_BORROW_PROVENANCE",
+    "id": "USER-20261210_SESSION_SPATIAL_BORROW_BRIDGE",
     "status": "IN_PROGRESS",
-    "mechanism": "USER-20261210_QUERY_BORROW_PROVENANCE / P1/P2: E0307 proves real issued API.notify/run_current -> actual VM waittill continuation -> Session GetEye, with deliberately refusing backend; do not repeat it or E0304/E0305/E0306 idle suites unchanged. Map private request provenance across spatial_native_invoke -> session_spatial_native -> GscTestTurretSpatialInvoke -> ActorEyeInvoke and final callback fences. VM entity_method_busy/current dynamic extent includes foreign certificate callbacks and is insufficient authority. Prepare the smallest request-bound readonly borrow interface/patch with actual consumers, exact request identity, runtime/task/entity/physical GAME time, source/header/resource lifetime and callback retirement. Keep clock ArmFrame/Step/Drain permission separate; no blanket busy/vm_running grant, enum whitelist, lazy clock advance or fabricated native entered/source/framePermit success. First qualify issuer/consumer and cancellation on actual issued API path; native GAME AnimationStep/bootstrap remains unqualified and must be explicit, not relabelled PASS. Reuse original GetEye GAME-time cache and saved1EEB0 ordering within their limits; preserve same-tick XYZ cache. Only activate a production correction with sufficient proof and relevant plain/ASan + GAME/ABI. MG/Jumper/closedphase6/source.claim and full coupled game remain separate. Original ENGINE/GAME performance reference,2ms not acceptance; cost/copy/alloc/check/traversal/scaling review after general semantics. E0299 desktop/input blocks logical7000/Look/Training->us_intro only; no unchanged paused/RDP/menu retry. Preserve frozen/user E0297/E0298 damage.",
+    "mechanism": "USER-20261210_SESSION_SPATIAL_BORROW_BRIDGE / P1/P2: E0308 is an UNAPPLIED VM/Session issuer proposal, not GAME permission. Reuse E0307 issued query/E0308 receipt cases and old idle/resource/original cache witnesses unchanged. Complete the Session-to-GAME readonly bridge in the separate patch: active Session spatial lease with exact original/forwarded request/current/context, issued VM receipt, runtime/Task/allocation identity, and logical-to-physical GAME time through actual GscTestTurretSpatialInvoke. Prove cancellation during foreign current/certificate callbacks and after return; reject copied/expired/mismatched requests, not genuine current reads. Use actual wrapper/producers, no manual GAME entered/source/busy/framePermit success. Only then separate readonly FrameRead borrow from ArmFrame/Step/Drain permission with owner/header/tree/resource/phase/final-callback fences intact. New private interface is not a retail structure claim; actual GAME AnimationStep/bootstrap and full busy query still unqualified. Review receipt copies/stack/work and task_member scans before activation; no performance gain claimed. Activate only after sufficient semantics proof, relevant components/ASan and GAME/ABI. MG/Jumper/closedphase6/source.claim separate. Original GAME-time eye XYZ cache/20Hz/order/partial/resume preserved; original ENGINE/GAME performance reference,2ms not acceptance. Logical7000/Look/Training->us_intro pending working E0299 desktop/input; no unchanged paused/RDP/menu retry. Preserve frozen/user E0297/E0298damage.",
     "document": "ANIMATION_COMMAND_PHASE_REVIEW.md",
     "regression_subtask": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY",
     "previous_task": {
@@ -3937,17 +3995,17 @@
       "evidence": "evidence/iteration-0296/README.md"
     },
     "dependencies": [
-      "E0307 actual API/VM/Session GetEye reachability",
-      "E0306 actual ASB FrameRead/clock gate map",
-      "Saved original GetEye/cache and 1EEB0 ordering"
+      "E0308 unapplied VM/Session receipt issuer",
+      "E0307 issued controller query",
+      "E0306 actual read/clock gate map"
     ],
     "acceptance": [
-      "Exact request provenance across VM/Session/GAME and physical-time translation",
-      "Read borrow separate from clock permit; retain owner/header/resource/callback fences",
-      "No busy-only or fabricated native success; smallest reviewable interface patch before activation"
+      "Active Session lease binds original/forwarded query/current/issued VM receipt",
+      "Actual logical-to-physical wrapper and callback retirement qualified",
+      "No fabricated native GAME success or clock permission weakening; separate patch until semantics/build/ABI ready"
     ],
     "parent_task_id": "USER-20261210_ANIMATION_COMMAND_PHASE_ARCHITECTURE",
-    "current_subtask_id": "REQUEST_BOUND_READONLY_BORROW_PROVENANCE"
+    "current_subtask_id": "SESSION_TO_GAME_REQUEST_AND_PHYSICAL_TIME_BINDING"
   },
   "current_test_build": {
     "source_commit": "b80197ac7d19ee6dbeb936fffc3eaa28de6c0775",

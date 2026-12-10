@@ -1,5 +1,11 @@
 # Журнал опытов GAME
 
+## E0308 /0306 — request-bound VM/Session issuer proposal
+
+Гипотеза:active dispatch receipt может отличать actual spatial request отbusy/current extent,не выдавая clockpermission. Parent27585f40da13dcea5f2275713eeca615cc8d5786,unchangedsrc3ceeb3d9e35de33e46a14e4a81128693cc2e243b. Отдельныйнеприменённый4-filepatch создаётstack-local VMdispatch/receipt,guardedcurrent,pureidentitychecks,Sessionadoption/finalfence.16plain/16ASan:4controls/4refusals/4authoredtransport/4certretirements each,actualreceipts проходят;Sessioncopy/wrongsize/callback/context/changeddispatch/privateoutput/foreigncertificate/expiredreceipt отказывают.322compilerdeps exact,gitapplycheckPASS. [Методика/границы](evidence/iteration-0306/README.md).
+
+Принят bounded issuer prototype какreviewablepatch,неproductionactivation. GAMEprovider не квалифицирован;diagnostic transport/refusal/nativeproducerunqualified;FrameReadgateне менялся. Extra stack/copies/task_memberscans costpending,ускорение не заявляется. E0307publication восстановлена,безretеst/counter increment за recovery. GAME/ABIreuse,no game/original/performance rerun. СледомSession→actualclockwrapper→GAME readonlybridge,потомобщаясемантика/compile/acceptance.
+
 ## E0307 /0305 — issued controller API → VM → Session GetEye
 
 Гипотеза: synchronous getter реально достижим из API.run_current после notify,поэтому E0306unarmedbusy отказ нельзя принять как original prohibition. Исходный HEADa06448ed37b349294e3d1c48325d044383d5149b,src3ceeb3d9e35de33e46a14e4a81128693cc2e243b unchanged. Existing owned-MAIN fixture оставляет initial frame/map/cert/Session controlled,но runtime создаёт настоящий R243ControllerStep/API,notify scheduler и waittill continuation.8plain/8ASan:4no-notify controls безgetter,4expected deliberate backend refusals сactualGetEye. Native GAMEAnimationStep/entered/source иsuccessfulborrow не подделывались. Все11FrameRead directconsumers сопоставлены. [Методика/результаты/ограничения](evidence/iteration-0305/README.md).

@@ -1,5 +1,9 @@
 # Измерения нативной GAME
 
+## E0308 /0306 — неприменённый provenance prototype, не speed result
+
+VPS/Windows/MSVCx86,без3D процесса.16plain/16ASan functional groups,12actual VMreceipts/config;4transport/4retirement checks иexpectedGAMErefusals;322compilerdeps exact. [Validation](evidence/iteration-0306/COMPONENT_VALIDATION.json). CPU/wall/memory/scaling/alloc/copytime не измерялись;source-level issuer не выделяетheap,ноstack/receiptcopies/task_member scans pendingcostreviewbeforeactivation. Нетсравненияскоростисoriginal/целойигрой. ActiveGAME/ABIreuseunchanged;originalENGINE/GAMEreference,2мснеacceptance.
+
 ## E0307 /0305 — reachability, без измерения производительности
 
 Windows VPS/MSVC x86,без3D процесса.8plain/8ASan functional cases:4no-notify controls и4deliberate backend refusals. [Receipts](evidence/iteration-0305/COMPONENT_VALIDATION.json) содержат source/binary/input hashes;CPU/wall/memory/copy/alloc/scaling здесь не измерялись,matchedoriginal comparison отсутствует. Это не speed benchmark. GAME/ABI reused unchanged. Costreview послеобщейсемантики,originalENGINE/GAMEreference,2мснеacceptance.

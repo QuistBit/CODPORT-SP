@@ -1,5 +1,11 @@
 # Передача работы по серверному runtime
 
+## E0308 /0306 — private interface proposal, не активирован
+
+Separate [patch](evidence/iteration-0306/query_provenance.patch):gsc_fixture.c/gsc_vm_spatial_natives.inc/gsc_session.c/newgsc_spatial_borrow.h. Exact VMdispatchreceipt+Sessionadoption compile/test16plain/16ASan,322deps. Active src3ceeb3d9e35de33e46a14e4a81128693cc2e243b/tools15230c4472c9f8482d45d826e29322dd9438b0cb unchanged. Нетsharedclient/renderer/DObj изменений;GAMEproviderclockgate unchanged.
+
+Дляинтеграции нужныSession→GAME exactforwardedlease/physicaltime/callbackfences,проверкаactualnativeproducer иобщийreadonlyvsclock допуск. Interface portprivate,неretail-layoutclaim. Proto costcopies/stack/taskscans ещё не принят;no performanceclaim. GAME/ABIreuseE0303;пользовательскойсборкинет. FullLook/logical7000/Training→us_intro pendingE0299input;frozen/userE0297/E0298damage сохранены. [Limits](evidence/iteration-0306/README.md).
+
 ## E0307 /0305 — issued query evidence, без production/interface изменений
 
 Только docs/component runner/evidence. Src3ceeb3d9e35de33e46a14e4a81128693cc2e243b/tools15230c4472c9f8482d45d826e29322dd9438b0cb unchanged. РеальныйcontrollerAPI→VMnotify/currentbucket→SessionGetEye подтверждён8plain/8ASan с намеренно отказывающимbackend. Native GAMEbootstrap/AnimationStep иsuccessfulbusyquery не приняты. Общаякарта11FrameReadconsumers опубликована;дляreadonlyborrow нужнаrequestprovenance,аclockpermit сохраняется. [Scope](evidence/iteration-0305/SOURCE_REVIEW.json).
