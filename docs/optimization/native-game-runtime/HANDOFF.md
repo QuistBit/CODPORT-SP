@@ -1,5 +1,7 @@
 # Передача работы по серверному runtime
 
+**Общий phase-admission audit по указанию пользователя.** Pending contract covers VM/global frame,per-row readiness,operation footprints/providers and notify/cancellation. Runanim is one regression witness. No production/interface/client change in this administrative scope update; E0298 compiled internal module and E0297 user archive retained. [Общий аудит допуска анимационных команд](ANIMATION_COMMAND_PHASE_REVIEW.md)
+
 **E0298/0296 — one private GAME producer include.** Adds damage[damage,source] after contact before existing activation timer; retains all selection and allocation/brush fences and adds after-notify checks. Public ABI/client/render unchanged. Legacy trigger2/ceil not yet native activation; actual campaign/queue integration pending. Latest user E0297 failure is independent flagged runanim prephase at logical7000. New internal GAME not distributed; keep one batch after that user fix. [E0298 / контактный damage и новый runanim frontier](evidence/iteration-0296/README.md)
 
 **E0297/0295 — one accumulated Look batch; interfaces unchanged.**14route source matrix complete with behavioral blockers explicit. No production/client/renderer changes this iteration; no new common ABI. Exact GAME loaded but client loading deadline prevented connected Look acceptance. Root update for fa1c2ac includes only new GAME plus metadata/licenses. Test initial speech/head/eyes/retarget once; full Training/us_intro remains pending. [E0297 / связанный Look audit и batched acceptance](evidence/iteration-0295/README.md)

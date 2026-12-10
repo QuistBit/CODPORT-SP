@@ -2350,7 +2350,7 @@
         "performance_claim": false,
         "evidence": "evidence/iteration-0290/README.md"
       },
-      "next_task": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY",
+      "next_task": "USER-20261210_ANIMATION_COMMAND_PHASE_ARCHITECTURE",
       "state_composition_result": {
         "id": "E0293-look-stop-state-only-composition",
         "iteration": 291,
@@ -2584,6 +2584,17 @@
       "original_native_execution": false,
       "performance_claim": false,
       "evidence": "evidence/iteration-0296/README.md"
+    },
+    "animation_command_phase_review": {
+      "status": "IN_PROGRESS",
+      "user_requested_scope_expansion": "2026-12-10",
+      "source_src_tree": "7faeac251c455ab6a355a09a85a455e76145f20a",
+      "document": "ANIMATION_COMMAND_PHASE_REVIEW.md",
+      "regression_case": "FLAGGED_ALL164/runanim logical7000",
+      "initial_source_map": true,
+      "full_behavioral_matrix_qualified": false,
+      "production_changed": false,
+      "development_counter_incremented": false
     }
   },
   "pending_game_acceptance": [
@@ -3254,21 +3265,39 @@
     }
   ],
   "next_architecture_task": {
-    "id": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY",
-    "status": "TODO",
-    "mechanism": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY / P1/P2: новый user log SHAcce032e2c9bfb8210d1c4dfc33a3b424b7bd2f8d2ff5087b8493a4217d1d46f5 содержит два Training initializations: origin750→host7750 и origin16200→host23200, обе logical7000. Actual method12 FLAGGED_ALL/ordinal164/notify runanim из animscripts/run main2480 отказывает в GenericCore494 до mutator: selected face clock и stage.tick!=now; prephase classifier разрешает named только FLAGGED_RESTART/FLAGGED_KNOB, не ALL variants. Воспроизвести реальную GenericInvoke→locomotion/named transaction на original run resources/phase state; проверить связанное семейство FLAGGED_ALL/ALL_RESTART/RESTART/KNOB и stop/root/notify/cursor ownership. Квалифицировать общий command-only prephase без lazy clock advance, удаления494guard, раннего snap или method/actor/mission whitelist. Сохранить phase lease,deep clone,resources,current/final owner,existing named ancestors/notify и refusal atomicity. Changed GAME+relevant plain/ASan, затем одна batch acceptance; не повторять неизменный VPS420s/RDP/menu. E0298 contact damage принят отдельно, legacy trigger2/ceil/native queue-timer integration остаётся pending; не выдавать эту внутреннюю DLL пользователю до исправления его runanim frontier.",
+    "id": "USER-20261210_ANIMATION_COMMAND_PHASE_ARCHITECTURE",
+    "status": "IN_PROGRESS",
+    "mechanism": "USER-20261210_ANIMATION_COMMAND_PHASE_ARCHITECTURE / P1/P2/P4: по ANIMATION_COMMAND_PHASE_REVIEW.md проверить общую архитектуру допуска анимационных команд во всех реально достижимых фазах тика. Разделить global VM/frame phase, per-actor row/clock/partial readiness и operation writes/resource/notify authority; same host time не означает одинаковую готовность актёров. Охватить раннюю trigger/current VM, prepare, partial/notetrack callbacks и resume того же слота, последующую VM/POST,AI/think и publication границы. Связать actual descriptor→provider→mutator/kernel для CLEAR/SET/KNOB/ALL/restart/всехFLAGGED,Scripted/locomotion/face/eye/Look/MG и pose queries. Сверить saved original stage/command/clock/notify proofs; неизвестные rows явно UNVERIFIED/BLOCKED. Runanim12/164/logical7000 — обязательный regression witness, не предел задачи. Реализовать достаточное общее phase/row/operation правило при доказательствах; не добавлять enum whitelist, не удалять guard494, не переносить VM и не вводить lazy elapsed step. Сохранить legitimate restart/cancellation semantics,lease/resources/current/final owner,partial cursor,deletion/reuse,notify exactly-once. Реальные components/ресурсы и ASan по изменённым зависимостям,GAME compile затем одна batch game acceptance;без serial per-method probes/неизменного VPS420s/RDP/menu. E0298 first damage transaction и user E0297 bundle/frozen сохранены; full Training/us_intro pending.",
+    "document": "ANIMATION_COMMAND_PHASE_REVIEW.md",
+    "regression_subtask": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY",
+    "previous_task": {
+      "id": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY",
+      "status": "TODO",
+      "mechanism": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY / P1/P2: новый user log SHAcce032e2c9bfb8210d1c4dfc33a3b424b7bd2f8d2ff5087b8493a4217d1d46f5 содержит два Training initializations: origin750→host7750 и origin16200→host23200, обе logical7000. Actual method12 FLAGGED_ALL/ordinal164/notify runanim из animscripts/run main2480 отказывает в GenericCore494 до mutator: selected face clock и stage.tick!=now; prephase classifier разрешает named только FLAGGED_RESTART/FLAGGED_KNOB, не ALL variants. Воспроизвести реальную GenericInvoke→locomotion/named transaction на original run resources/phase state; проверить связанное семейство FLAGGED_ALL/ALL_RESTART/RESTART/KNOB и stop/root/notify/cursor ownership. Квалифицировать общий command-only prephase без lazy clock advance, удаления494guard, раннего snap или method/actor/mission whitelist. Сохранить phase lease,deep clone,resources,current/final owner,existing named ancestors/notify и refusal atomicity. Changed GAME+relevant plain/ASan, затем одна batch acceptance; не повторять неизменный VPS420s/RDP/menu. E0298 contact damage принят отдельно, legacy trigger2/ceil/native queue-timer integration остаётся pending; не выдавать эту внутреннюю DLL пользователю до исправления его runanim frontier.",
+      "dependencies": [
+        "New user log two equal logical7000 failures",
+        "Existing phase lease/named command ownership",
+        "Original run resources and related flagged commands"
+      ],
+      "acceptance": [
+        "Real GenericInvoke transaction control/candidate with full related flagged family",
+        "No clock advance/guard removal or actor/mission whitelist",
+        "Preserve named notify/cursor/ancestor ownership, partial phases and atomic refusal",
+        "Changed GAME+relevant plain/ASan then one batch acceptance"
+      ],
+      "evidence": "evidence/iteration-0296/README.md"
+    },
     "dependencies": [
-      "New user log two equal logical7000 failures",
-      "Existing phase lease/named command ownership",
-      "Original run resources and related flagged commands"
+      "Saved original global stage/partial VM/command/clock/notify proofs",
+      "Actual production descriptor/provider/mutator dispatch",
+      "Per-actor owner/resource/frame/notification lifetime"
     ],
     "acceptance": [
-      "Real GenericInvoke transaction control/candidate with full related flagged family",
-      "No clock advance/guard removal or actor/mission whitelist",
-      "Preserve named notify/cursor/ancestor ownership, partial phases and atomic refusal",
-      "Changed GAME+relevant plain/ASan then one batch acceptance"
-    ],
-    "evidence": "evidence/iteration-0296/README.md"
+      "Phase x per-row-state x operation authority matrix with source/original proof and explicit unknowns",
+      "General original-semantic correction instead of a method allowlist or lazy clock step",
+      "Actual production component witnesses for changed authority/callback boundaries; reuse unchanged suites",
+      "Changed GAME compile/relevant ASan then one batch acceptance, no per-method game probes"
+    ]
   },
   "current_test_build": {
     "source_commit": "b80197ac7d19ee6dbeb936fffc3eaa28de6c0775",

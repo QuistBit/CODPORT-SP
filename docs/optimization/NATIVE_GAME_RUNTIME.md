@@ -1,5 +1,7 @@
 # Нативный серверный runtime GAME
 
+**10декабря — общая архитектура phase admission.** User-expanded audit separates global VM/frame phase,per-actor clock/partial state and command resource/write/notify authority. Existing original stage3/current-VM/same-slot evidence reused; runanim is a regression witness. Source map prepared; behavioral matrix and general correction remain in progress. [Review](native-game-runtime/ANIMATION_COMMAND_PHASE_REVIEW.md)
+
 **E0298/0296 — immediate contact damage restored before activation cooldown.** One private GAME include; actual production components15control/23candidate cases/config plain+ASan,GAME/paired ABI PASS. Legacy activation queue/timer remains pending. New user log advances old Look4300 and identifies flagged runanim phase refusal at logical7000 in both Training initializations; connected phase family is next. [E0298](native-game-runtime/evidence/iteration-0296/README.md)
 
 **E0297/0295 — connected Look matrix and bounded integration attempt.**14descriptor routes and adjacent dependencies classified; one current-GAME software-client run reached native/GSC2000 then timed out during resource loading, before4300. No full-family/game/performance acceptance. One root GAME update contains accumulated E0292–E0296 corrections; unchanged compile/ABI/components reused. [E0297](native-game-runtime/evidence/iteration-0295/README.md)

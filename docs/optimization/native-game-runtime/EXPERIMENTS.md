@@ -1,5 +1,7 @@
 # Журнал опытов GAME
 
+**Уточнение scope10декабря — не новый E0299/technical iteration.** User requires global animation phase-admission architecture. Source inspection distinguishes NATIVE_TRIGGERS receipt, prior-row phase lease, same-tick transaction and partial note/cursor ownership; original saved stage3 resumes same slot after current VM. No new original execution, production change, suite/game or speed result. Runanim is a regression case; full normative matrix still IN_PROGRESS. [Общий аудит допуска анимационных команд](ANIMATION_COMMAND_PHASE_REVIEW.md)
+
 **E0298/0296 — contact damage independent of activation accepted.** Native segment ordering +E0291 payload proof;15control/23candidate cases/config plain+ASan,GAME/ABI PASS. Reuse old filter/timer/queue evidence, reject global payload reversal, fused rename-only and API39-as-busy-authority. Full legacy activation remains uncorrected. New user logical7000 failure narrows next named-phase work; no serial game probe. [E0298 / контактный damage и новый runanim frontier](evidence/iteration-0296/README.md)
 
 **E0297/0295 — batch functional hypothesis not reached.**14route connected matrix complete. One actual latest GAME run verified module/source, but420s deadline occurred in client resource loading after2000warmup. No4300/Look success, crash diagnosis, GUI/RDP cause, full Training or performance claim. Preserve partial evidence; reject unchanged repeat. One root batch update prepared for existing full fa1 build. [E0297 / связанный Look audit и batched acceptance](evidence/iteration-0295/README.md)
