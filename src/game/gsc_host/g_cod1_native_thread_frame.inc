@@ -85,7 +85,8 @@ enum { NATIVE_BEGIN,NATIVE_TRIGGERS,NATIVE_GOALS,NATIVE_RIG,NATIVE_JUMPER_BEGIN,
 int G_Cod1GscActorReadPhase(cod1ActorReadPhase_t*out){
  GscSessionSnapshot s;GscR237FrameView v;cod1ActorReadPhase_t p;uint64_t epoch;
  if(!out||!gscTestSession||!gscTestId||gscTestStopRequested||gscTestCompleted||level.spawning||level.restarted||
-    gscFrameCursor.stage!=GSC_FRAME_NATIVE||gscFrameCursor.nativeStage!=NATIVE_TRIGGERS||
+     gscFrameCursor.stage!=GSC_FRAME_NATIVE||gscFrameCursor.nativeStage<NATIVE_TRIGGERS||
+     gscFrameCursor.nativeStage>NATIVE_EXCLUSIVE||
     gscFrameCursor.sessionId!=gscTestId||!gscFrameCursor.generation||
     !(epoch=G_Cod1EntityMapEpoch())||!gsc_session_r237_frame_buckets_selected(gscTestSession)||
     !gsc_session_snapshot(gscTestSession,&s)||s.session_id!=gscTestId||s.state!=GSC_SESSION_RUNNING||
@@ -94,7 +95,10 @@ int G_Cod1GscActorReadPhase(cod1ActorReadPhase_t*out){
     !gsc_session_r237_frame_view(gscTestSession,gscTestId,&v)||!v.frame_open||
     v.frame_generation!=gscFrameCursor.generation||v.host_now_ms!=s.logical_ms)return 0;
  memset(&p,0,sizeof(p));p.instance=gscTestSession;p.epoch=epoch;p.session=gscTestId;p.generation=v.frame_generation;p.origin=s.origin_host_ms;
- p.now=level.time;p.previousTime=level.previousTime;p.gameFrame=level.framenum;p.logical=s.logical_ms;
+  /* A VM bucket may run between partial actor steps or in the later phases.
+   * This receipt seals that invocation context, not any actor's readiness.
+   * Row consumers still authenticate their own clock/notify/resource owner. */
+  p.now=level.time;p.previousTime=level.previousTime;p.gameFrame=level.framenum;p.logical=s.logical_ms;p.nativeStage=gscFrameCursor.nativeStage;
  *out=p;return 1;
 }
 static int GscTestNativeFrameAdvance(int now,int*advanced,int (*expired)(void),char*error,size_t cap){

@@ -1,5 +1,21 @@
 # Допуск анимационных команд по фазам игрового тика
 
+## E0303 — квалификация mixed native contexts
+
+[Actual producer→command/query row evidence](evidence/iteration-0301/README.md):24control/26candidate perplain+ASan,GAME/ABI PASS. Старая TRIGGERS-only граница исправлена для open native frame, stage включён в receipt. Это не глобальный VM busy grant: BEGIN/POST/AI/closed frame не получают receipt;row/header/resource/notify иtypedprovider права сохраняются. Fullphase IN_PROGRESS.
+
+| Граница | Итог E0303 | Непокрытая часть |
+|---|---|---|
+| Descriptor→Session→provider | Source map:map actor animation lease/FLAGGED_ALL take→selected animation host;Scripted/Face могут передать Generic | Реальный Session/VM не исполнен новым компонентом;прежние method proofs bounded |
+| Partial VM callback,другая previous row | FIXED:actual context/Generic command иpose receipt допустимы только для closed coherent previous owner | Actual query matrix sampling/whole scheduler |
+| Current/Exclusive VM,mixed rows | FIXED:prior/ready rows проверяются отдельно,prepared neighbour byte-identical | Полный наборprovider/notify interactions требуетcomposition |
+| Partial/current target row | Существующий actual Generic Core сохраняет own frame/queue/resource fences;E0300 clock/Drain reused | Не выдавать receipt предыдущей строки открытому frame |
+| Look/eye query | ActorLookPrepareQuery использует ActorPoseReadBegin для previous selected row;actual receipt qualified | ActualTagMatrixRead/ScriptedSampleFullRead/FaceUnmountedSampleRead,nexttask |
+| POST/AI/публикация | Receipt отказан;source.claim/controller иpurefinish — отдельный lifetime | Не объявлен original prohibition;нужно отдельное source ownership proof |
+| Mounted/detached MG | Commandprevious owner по-прежнему исключаетmount/detach;MGprovider отдельный | СемантикаMG/query не квалифицированаэтимpatch |
+
+Новых original execution/performance измерений нет.20Гц/50мс/order/partial/resume сохранены;costreviewpending общейсемантики,originalreference/2мснеacceptance.
+
 Область расширена по явному указанию пользователя10декабря2026. Общая задача — восстановить оригинальную архитектуру допуска, исполнения и публикации команд в разных фазах. `runanim`/FLAGGED_ALL164 — конкретный регрессионный пример. Исправление одного ordinal, notify имени, метода либо миссии не является критерием завершения.
 
 Статус: **IN_PROGRESS**. Ниже — проверенная начальная карта действующего source и существующих original proofs, а не утверждение о полной поведенческой эквивалентности. Production source7faeac251c455ab6a355a09a85a455e76145f20a на момент карты; published parent0b188be6343b6124027c5d7ebfc0e4a184d32638. Изменение регламента не увеличивает technical/cadence counters и не требует повторной сборки/игры.
@@ -38,7 +54,7 @@ Software OpenGL конкурирует с GAME за CPU; его FPS, frametime, 
 | Фаза/граница | Сохранённое оригинальное основание | Действующий путь порта | Что необходимо квалифицировать |
 |---|---|---|---|
 | До нового кадра, повтор того же physical time | GAME frame открывается один раз, previous/current время различаются | C1NativeThreadFrameDecision и generation/Session проверка в native frame | Начальная команда/повторный вызов не должны создавать второй шаг или заимствовать полномочие нового кадра |
-| Стадия1: trigger waves и current VM до анимаций | GAME1F24F/268/2BE, original source audit | NATIVE_TRIGGERS; G_Cod1GscActorReadPhase разрешает receipt именно здесь; ActorPhaseCommandBegin проверяет закрытую предыдущую строку | Полный command contract на предыдущем committed owner, включая named/untagged, actual provider selectors и ресурсные владения |
+| Стадия1: trigger waves и current VM до анимаций | GAME1F24F/268/2BE, original source audit | NATIVE_TRIGGERS; G_Cod1GscActorReadPhase выдаёт live native VM context; E0303 также квалифицирует partial/current/exclusive callbacks; ActorPhaseCommandBegin проверяет закрытую предыдущую строку | Полный command contract на предыдущем committed owner, включая named/untagged, actual provider selectors и ресурсные владения |
 | Стадия2: подготовка отдельных деревьев | GAME1F31E.., syscall123 | G_Cod1ActorFaceFrameBegin и профильные BEGIN producers; current transaction требует coherent row/face owner | Подготовка строк по очереди: уже подготовленный и ещё не подготовленный актёр в одном глобальном frame; семантика команд и чтений к каждому |
 | Стадия3: partial clock step/notetrack | GAME1F3xx..F459, syscall122; VM между шагами, повтор того же слота | FaceFrameStep/Drain, partial cursors, runtime frame owners | Команда после уже потреблённой ноты и до следующего шага; отмена/замена pending по оригинальному контракту; отсутствие повторной доставки |
 | Возобновление после budget yield | Стадия/индекс сохраняют тот же либо следующий слот по месту выхода | nativeStage,coursePaused,face frame/notes/frame generation | Receipt предыдущего вызова не переживает смену владельца; committed command не повторяется после resume |
@@ -53,8 +69,8 @@ Original stage map переиспользован из [ACTOR_ARCHITECTURE_AUDIT
 
 | Граница | Наблюдаемый source contract | Ограничение вывода |
 |---|---|---|
-| G_Cod1GscActorReadPhase, native frame | Только NATIVE_TRIGGERS, открытый current R237 frame, busy RUNNING Session, Session/logical/physical/generation совпадают | Receipt чтения переиспользуется командным lease; это не универсальное разрешение всех фаз или вложенных операций |
-| ActorPhaseCommandCurrent | Предыдущий committed tick, закрытый/unpoisoned face owner без queued notes, generation/resource/header identity; scripted cadence отдельно | Допуск раннего command-only stage; нельзя механически расширить его на уже открытый partial frame |
+| G_Cod1GscActorReadPhase, native frame | E0303: native context после BEGIN до EXCLUSIVE, открытый current R237 frame, busy RUNNING Session, Session/logical/physical/generation совпадают;nativeStage запечатан | Receipt чтения переиспользуется командным lease; это не универсальное разрешение всех фаз или вложенных операций |
+| ActorPhaseCommandCurrent | Предыдущий committed tick, закрытый/unpoisoned face owner без queued notes, generation/resource/header identity; scripted cadence отдельно | Допуск command-only stage к закрытой previous row в live native VM; открытый partial frame требует своего same-tick owner |
 | ActorGenericCore: direct/same-tick | Direct sparse transaction только при tick==now и действительном provider/closure; fallback deep clone сохраняет полные owner/final fences | Совпадение времени не заменяет ресурсное/notify полномочие |
 | ActorGenericCore: previous-tick | Look state-only; explicit command stage с ActorPhaseCommand lease; затем selected-clock guard494 | Исходное состояние доE0299: named classifier ограничивал RESTART/KNOB. E0299 заменяет этот список типизированной operation boundary и prospective provider closure; компонентный срез квалифицирован, actual GAME приёмка продолжается |
 | ActorFaceFrameCanMutateProposal | Проверяет ресурсы, mount exclusion, poisoned/count/tick/runtime/catalog/identity/lease и scripted closure | Не требует closed frame во всех same-tick случаях; нельзя заменить его универсальным запретом open либо универсальным допуском при count0 |

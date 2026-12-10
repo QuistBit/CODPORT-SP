@@ -1,5 +1,5 @@
 /* Original registered animation commands precede the dedicated clock step.
- * Only the live early Session phase may borrow that closed committed owner
+ * Only a live native-frame VM context may borrow that closed committed owner
  * for a synchronous command. The generic transaction still owns staging,
  * pure mutation, actual provider closure and final publication. */
 static void ActorPhaseCommandResources(uint64_t out[5]){

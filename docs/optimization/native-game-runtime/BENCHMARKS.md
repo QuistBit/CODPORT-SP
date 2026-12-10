@@ -1,5 +1,9 @@
 # Измерения нативной GAME
 
+## E0303 /0301 — функциональный контроль контекста, не runtime benchmark
+
+Тот же Windows VPS/software OpenGL environment;game/render не запускались. Parentaf5fd4f7706bbf0dc949d52e4fdb38ff752ae20b,candidate src3ceeb3d9e35de33e46a14e4a81128693cc2e243b,MSVC x86.24control/26candidate plain+ASan,три late command refusals→acceptances;GAME/ABI PASS. BuildSHA3d246f46e4865940b0c7d955d0f17cf669d498b0bcaafa7e6b0cec29a2974ae7/4079104B,60TUs,2090existingwarnings. Build wall67.264s; supervisor CPU отдельно в [receipt](evidence/iteration-0301/GAME-build.json),не whole compiler/runtime CPU. Нет повторных runtimeA/B/scaling/memorycost measurements иприростаигры. Producerне добавляетAnimTreeclone/аллокацию/elapsedstep; новый stage seal имеет необходимое lifetime назначение. Quantitativecost review после общей семантики,original ENGINE/GAME reference,2мснеacceptance.
+
 **0300/E0302 — performance NR.** Control3/candidate14 functional cases per plain+ASan:1vs2VM buckets доyield, одинаковые4actorbuckets+2latephases ипо1Begin послеfinish. Это гранулярность продолжения, не CPU speedup/снижение работы. GAME/ABI PASS; runtime A/B отсутствует. New receipt/check cost включить в последующий semantic cost review; softwareFPS/полныйSV/2мс claims отсутствуют. [Evidence](evidence/iteration-0300/README.md).
 
 **0299/E0301 — performance NR.** Qualitative control/candidate:2versus1currentVM buckets beforefirstyield;both completed witness5buckets/3actors/oneBegin each. Это budget granularity,неCPU speedup/снижение работы.35candidate cases perplain+ASan,GAME/ABI functional PASS. New receipt/check/copy cost pending semantic cost review;no A-B,no wholeSV/FPS/2мс claim. Build wall75.9859475s is compilation receipt,Python supervisorCPU не полныйcompiler tree инеGAME. [Build](evidence/iteration-0299/GAME-build.json).

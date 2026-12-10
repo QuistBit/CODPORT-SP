@@ -1,5 +1,13 @@
 # Журнал опытов GAME
 
+## E0303 /0301 — mixed native VM context и per-row readiness
+
+Гипотеза: TRIGGERS-only producer смешивает место вызова VM с готовностью конкретного дерева. Saved original stage3partial/current иstage4VM допускают скриптовый вызов,пока другая строка ещё previous committed. Контрольaf5fd4f7706bbf0dc949d52e4fdb38ff752ae20b;кандидатsrc3ceeb3d9e35de33e46a14e4a81128693cc2e243b. Producer расширен на открытый native frame послеBEGIN..EXCLUSIVE и запечатывает nativeStage; command/query row/resource/notify checks не удалены.
+
+Control24:три late previous commands refused. Candidate26/config plain+ASan:те же команды accepted без clock step/влияния на подготовленного соседа;cross-stage callback atomic refusal,stale/open/queued/poison/time/closed frame/POST/AI busy-only refusal PASS.7exact productionfunctions иcompiler inputs подтверждены;wholeVM/matrix/game excluded. GAME60TUs/2090existingwarnings/noC4013/ABI77-59 PASS. InternalGAME3d246f46e4865940b0c7d955d0f17cf669d498b0bcaafa7e6b0cec29a2974ae7,не выдана. [Методика и fixture corrections](evidence/iteration-0301/README.md).
+
+Принято только в bounded component scope. E0300/E0301/E0302 иранееуспешные proofs reused поunchanged source;новойигры/original probes/performanceA-B нет. E0299 desktop/input blocker сохраняется;полный phase matrix,logical7000/Look/Training/us_intro pending. Следомactualqueryprovidercomposition иclosed-frame source/MG authority;не broadbusy bypass. Originalreference/2мсnotacceptance сохраняются.
+
 ## E0302 /0300 — remaining native ends и сохранение return2
 
 Гипотеза E0301: remaining end consumers можно перевести на общее prepared-owner продолжение при сохранении существующих selectors. Исследование добавило точную причину: native switch и Moody selector сворачивали result в boolean и потеряли быYIELD2. Кандидат меняет3GAME source files; private pause member только переименован, layout равен.

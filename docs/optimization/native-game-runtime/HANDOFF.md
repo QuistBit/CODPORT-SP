@@ -1,5 +1,11 @@
 # Передача работы по серверному runtime
 
+## E0303 /0301 — GAME-private VM receipt
+
+Изменены privateheader `g_cod1_actor_read_phase.h`,producer вnative_thread_frame иcommentphase_command. Receipt содержитnativeStage;его internal layout требует совместной перекомпиляции обоих GAME consumers(entityhost/gsctest),что выполнено. Публичные DLL ABI/syscalls/clientinterfaces не менялись. Возможный конфликт только с параллельной правкой этих GAME receipts/gates;ветки не объединялись.
+
+Source3ceeb3d9e35de33e46a14e4a81128693cc2e243b,internalGAME3d246f46e4865940b0c7d955d0f17cf669d498b0bcaafa7e6b0cec29a2974ae7/4079104B;GAME/ABI и26plain/ASancases PASS. [Границы](evidence/iteration-0301/README.md):Snapshot/VM fixtures,actualposematrix/campaign notaccepted. Нужна coupled logical7000/Look/Training→us_intro приworkingdesktop,input blocker E0299. Новых пользовательских параметров/сборки/пакета нет;E0297/user/frozen artifacts retained. Next actualqueryprovider andclosed source/MG authority,безclient/render/GSC/Pathfinder edits.
+
 **E0302/0300 — три GAME source файла.** Добавлены2GAME-internal end entry; прежние signatures/exports и Engine/client ABI сохранены. Private cursor member переименован без layout change. Return2 проходит selector/native switch; same-stage resume и role cancellation component-tested. GAME/pairedABI/plain+ASan PASS. Full VM/game/Training/save/phase acceptance pending; user archives/frozen/client/render unchanged. [E0302](evidence/iteration-0300/README.md).
 
 **E0301/0299 — one private GAME include,ABI unchanged.** New private continuation andCourseClockCursor layout;not serialized/not shared between modules. Instructor/speaking sliced dispatch supports same-index return2;legacy synchronous/controller/source contracts retained. GAME/pairedABI/plain+ASan PASS. Remaining native end owners andcoupled game/Training/save/phase acceptance pending;old rawGSCsave guard retained. Client/render/frozen/userarchives unchanged. [E0301](evidence/iteration-0299/README.md).

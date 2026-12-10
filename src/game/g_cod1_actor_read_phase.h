@@ -6,7 +6,7 @@ typedef struct {
  const void *instance;
  uint64_t epoch,session,generation;
  int64_t origin;
- int now,previousTime,gameFrame,logical;
+ int now,previousTime,gameFrame,logical,nativeStage;
 } cod1ActorReadPhase_t;
 int G_Cod1GscActorReadPhase(cod1ActorReadPhase_t*);
 #endif

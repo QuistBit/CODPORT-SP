@@ -1,0 +1,38 @@
+{
+  "status": "BOUNDED_CONTEXT_CORRECTION_PENDING_GAME",
+  "source": {
+    "parent": "af5fd4f7706bbf0dc949d52e4fdb38ff752ae20b",
+    "source_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+    "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb"
+  },
+  "production_files": [
+    "src/game/g_cod1_actor_read_phase.h",
+    "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+    "src/game/gsc_host/g_cod1_actor_phase_command.inc"
+  ],
+  "original_reference": "ACTOR_ARCHITECTURE_AUDIT stage2/3 GAME2001F31E..F459 partial/current VM same slot; stage4 GAME2001F47B and R237 current/exclusive scheduling; saved proofs reused, no original rerun",
+  "changed": "Native VM receipt after Begin through Exclusive, not only TRIGGERS; seal nativeStage; per-row/resource/notify validators unchanged",
+  "reused": [
+    "E0299 typed Generic/Scripted/Face command semantics, exact unchanged Core",
+    "E0300 actual sparse clock/Drain command witness, no changed clock/helper source",
+    "E0301/E0302 continuation/source proofs; exact unchanged GscTestNativeFrameAdvance function",
+    "Earlier actual pose/tag witnesses remain bounded; this component does not sample a pose matrix"
+  ],
+  "not_accepted": [
+    "Full Session/VM coupled invocation and game acceptance",
+    "POST/AI closed-frame source claims, MG ownership and actual query provider composition",
+    "logical7000/Look/Training/us_intro; E0299 desktop/input blocker persists"
+  ],
+  "public_ABI_change": false,
+  "private_receipt_layout_change": true,
+  "private_receipt_layout_consumers": [
+    "GAME g_cod1_gsc_test.c",
+    "GAME g_cod1_entity_host.c"
+  ],
+  "no_renderer_client_GSC_Pathfinder_changes": true,
+  "no_new_clock_step_allocation_or_AnimTree_copy_in_producer": true,
+  "fixture_corrections": [
+    "Initial control compile refused duplicate G_Cod1EntityMapEpoch fixture definition; removed invented duplicate, uses existing actual producer from actor_float_core",
+    "First 24/26/26 runs PASS but reused generator had optional profiling wrappers in Core; source equality check refused these as final proof. Final runner emits exact unchanged production Core; all three final variants recompiled and passed. No production failure/rebuild caused by fixture corrections."
+  ]
+}
