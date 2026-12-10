@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 295,
+  "last_completed_development_iteration": 296,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 231,
+    "completed_iterations_since_anchor": 232,
     "next_full_training_window": [
       70,
       72
@@ -32,11 +32,11 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "No complete Training -> us_intro pass. E0297 batched current-GAME attempt loaded exact DLL but ended during client resource loading after2000/before Look4300. One root batch GAME update ready; connected acceptance pending. Full attempt69 remains the last full attempt.",
+      "reason": "No full Training/us_intro pass. Latest E0297 user log progresses4300; two Training initializations both fail logical7000 on FLAGGED_ALL164/runanim/Core494. Full pass pending common phase-family correction.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 295,
-      "retry_when": "New user log/current-GAME frontier or concrete changed loading dependency; do not repeat identical420s load/RDP/menu run."
+      "last_checked_iteration": 296,
+      "retry_when": "Qualified flagged phase-family correction/new evidence, then one batch acceptance; no unchanged420s/RDP/menu repetition."
     }
   },
   "last_full_training_attempt": {
@@ -108,7 +108,7 @@
   ],
   "architecture_work_state": {
     "head_before_policy_update": "d579cdcdf45d177aa699797a96eb431ef8ccade6",
-    "production_src_tree": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
+    "production_src_tree": "7faeac251c455ab6a355a09a85a455e76145f20a",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
     "integration_batch_changes": [
       {
@@ -1253,42 +1253,36 @@
       }
     ],
     "last_research_result": {
-      "id": "E0297-look-batch-functional-attempt",
-      "iteration": 295,
-      "status": "BLOCKED_CLIENT_RESOURCE_LOADING_BEFORE_LOOK_FRONTIER",
-      "active_production_changed": false,
-      "source_commit": "b80197ac7d19ee6dbeb936fffc3eaa28de6c0775",
-      "source_src_tree": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
-      "GAME_sha256": "63d5a7c1ef54b7cac9cc0ce3239d2826ba56fb8a116ae079871626fed04fcea8",
-      "game_runs": 1,
-      "exact_loaded_modules_verified": true,
-      "descriptor_routes_audited": 14,
-      "source_dependency_audit_complete": true,
-      "full_Look_family_accepted": false,
-      "game_acceptance": false,
-      "full_training_attempt": false,
-      "full_training": false,
-      "original_native_execution": false,
-      "performance_claim": false,
-      "owned_child_reaped": true,
-      "evidence": "evidence/iteration-0295/README.md"
-    },
-    "last_component_result": {
-      "id": "E0296-look-typed-bindings-eye-retiming",
-      "iteration": 294,
-      "status": "LOOK_TYPED_NO_NAMED_AND_ANCESTOR_RETIMING_COMPONENT_PASS",
+      "id": "E0298-contact-damage-transaction",
+      "iteration": 296,
+      "status": "BOUNDED_CONTACT_DAMAGE_TRANSACTION_COMPONENT_PASS",
       "active_production_changed": true,
-      "proposal_applied": false,
-      "source_src_tree": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
-      "cases_per_configuration": 198,
-      "control_cases": 54,
+      "source_src_tree": "7faeac251c455ab6a355a09a85a455e76145f20a",
+      "candidate_cases_per_configuration": 23,
+      "control_cases_per_configuration": 15,
       "component_ASan": true,
       "whole_GAME_ASan": false,
-      "original_native_execution": false,
-      "full_Look_family_accepted": false,
+      "full_native_activation": false,
       "game_acceptance": false,
+      "original_native_execution": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0294/README.md"
+      "evidence": "evidence/iteration-0296/README.md"
+    },
+    "last_component_result": {
+      "id": "E0298-contact-damage-transaction",
+      "iteration": 296,
+      "status": "BOUNDED_CONTACT_DAMAGE_TRANSACTION_COMPONENT_PASS",
+      "active_production_changed": true,
+      "source_src_tree": "7faeac251c455ab6a355a09a85a455e76145f20a",
+      "candidate_cases_per_configuration": 23,
+      "control_cases_per_configuration": 15,
+      "component_ASan": true,
+      "whole_GAME_ASan": false,
+      "full_native_activation": false,
+      "game_acceptance": false,
+      "original_native_execution": false,
+      "performance_claim": false,
+      "evidence": "evidence/iteration-0296/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1333,25 +1327,20 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0297-look-batch-functional-attempt",
-      "iteration": 295,
-      "status": "BLOCKED_CLIENT_RESOURCE_LOADING_BEFORE_LOOK_FRONTIER",
-      "active_production_changed": false,
-      "source_commit": "b80197ac7d19ee6dbeb936fffc3eaa28de6c0775",
-      "source_src_tree": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
-      "GAME_sha256": "63d5a7c1ef54b7cac9cc0ce3239d2826ba56fb8a116ae079871626fed04fcea8",
-      "game_runs": 1,
-      "exact_loaded_modules_verified": true,
-      "descriptor_routes_audited": 14,
-      "source_dependency_audit_complete": true,
-      "full_Look_family_accepted": false,
+      "id": "E0298-contact-damage-transaction",
+      "iteration": 296,
+      "status": "BOUNDED_CONTACT_DAMAGE_TRANSACTION_COMPONENT_PASS",
+      "active_production_changed": true,
+      "source_src_tree": "7faeac251c455ab6a355a09a85a455e76145f20a",
+      "candidate_cases_per_configuration": 23,
+      "control_cases_per_configuration": 15,
+      "component_ASan": true,
+      "whole_GAME_ASan": false,
+      "full_native_activation": false,
       "game_acceptance": false,
-      "full_training_attempt": false,
-      "full_training": false,
       "original_native_execution": false,
       "performance_claim": false,
-      "owned_child_reaped": true,
-      "evidence": "evidence/iteration-0295/README.md"
+      "evidence": "evidence/iteration-0296/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1370,42 +1359,19 @@
       "cause": "Selector omission plus missing owned misc_turret model transition and independent frame consumer; do not widen guards blindly"
     },
     "last_user_reported_game_attempt": {
-      "status": "USER_TRAINING_3800_PROGRESS_LOOK4300_FAILURE",
-      "filename": "console.log",
-      "bytes": 248957,
-      "sha256": "9150278e6e2b3838842f642cdf5fb4265b166523005d047258f7c34a0bf1049b",
-      "lines": 1823,
-      "reported_build": "fa1c2ac full bundle",
-      "identity_limit": "Renderer Dec10 compile stamp and console.log name match fresh delivery; exact GAME DLL hash is not printed in log.",
-      "native_map": "training",
-      "native_profile_observed": true,
-      "actual_scripted_init_return": true,
-      "voice_start_tick": 3800,
-      "VM_current_result_at3800": 1,
-      "native_note_progress_tick": 4100,
-      "failure_tick": 4300,
-      "method": 7,
-      "method_name": "KNOB_ALL",
-      "ordinal": 2044,
-      "animation_name": "stand_alertB_look_left_90",
-      "script_function": "animscripts/look::SetLookAnims",
-      "parent_function": "animscripts/look::lookAtTarget",
-      "slot": 199,
-      "generation": 228,
-      "logical_time": 3550,
-      "host_time": 4300,
-      "source_origin_offset": 750,
-      "clock_conversion_refused": false,
-      "source_refusal": "ActorGenericMutate: named-active guard returns only independent direct KNOB after independent idle-Look gate refuses; method7 KNOB_ALL returns0.",
-      "user_observation": "Only the beginning of Foley speech was audible, then it stopped; apparent stopping position is nearly unchanged.",
-      "later_failed0_not_success": true,
-      "saves_refused": 3,
-      "unsupported_FX_separate": true,
-      "full_training_pass": false,
-      "us_intro_transition_observed": false,
-      "performance_claim": false,
-      "raw_log_published": false,
-      "evidence": "evidence/iteration-0289/USER_LOG_DIAGNOSTIC.json"
+      "iteration_received": 296,
+      "status": "LOOK4300_PROGRESS_RUNANIM_LOGICAL7000_FAILURE",
+      "diagnostic": "evidence/iteration-0296/USER_LOG_DIAGNOSTIC.json",
+      "log_sha256": "cce032e2c9bfb8210d1c4dfc33a3b424b7bd2f8d2ff5087b8493a4217d1d46f5",
+      "training_initializations": 2,
+      "source_bundle": "E0297 Look batch, exact loaded GAME hash not logged",
+      "full_training": false,
+      "original_run": false,
+      "actual_user_report": "Two posters counted on first attempt; not confirmed by an objective-count trace",
+      "failure_logical_ms": [
+        7000,
+        7000
+      ]
     },
     "last_rejected_candidate": {
       "id": "E0238-ZIP-buffer16",
@@ -1940,14 +1906,13 @@
       }
     },
     "last_compiled_GAME": {
-      "iteration": 294,
-      "source_src_tree": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
-      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0294\\game\\windows-x86\\bin\\qagamex86.dll",
-      "bytes": 4076032,
-      "sha256": "63d5a7c1ef54b7cac9cc0ce3239d2826ba56fb8a116ae079871626fed04fcea8",
-      "distributed": true,
-      "game_acceptance": false,
-      "delivery_evidence": "evidence/iteration-0295/DELIVERY.json"
+      "iteration": 296,
+      "source_src_tree": "7faeac251c455ab6a355a09a85a455e76145f20a",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0296\\game\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4076544,
+      "sha256": "44c676f4c6b730ec178e65d7b80ea7b358720e163448b5efb0fdf158b395f01d",
+      "distributed": false,
+      "game_acceptance": false
     },
     "R203_surviving_child_dependency": {
       "status": "BLOCKED",
@@ -2385,7 +2350,7 @@
         "performance_claim": false,
         "evidence": "evidence/iteration-0290/README.md"
       },
-      "next_task": "NGR-0117B4C2V4C_NATIVE_DAMAGE_TRIGGER_TRANSACTIONS",
+      "next_task": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY",
       "state_composition_result": {
         "id": "E0293-look-stop-state-only-composition",
         "iteration": 291,
@@ -2479,6 +2444,21 @@
         "performance_claim": false,
         "owned_child_reaped": true,
         "evidence": "evidence/iteration-0295/README.md"
+      },
+      "last_user_progress": {
+        "iteration_received": 296,
+        "status": "LOOK4300_PROGRESS_RUNANIM_LOGICAL7000_FAILURE",
+        "diagnostic": "evidence/iteration-0296/USER_LOG_DIAGNOSTIC.json",
+        "log_sha256": "cce032e2c9bfb8210d1c4dfc33a3b424b7bd2f8d2ff5087b8493a4217d1d46f5",
+        "training_initializations": 2,
+        "source_bundle": "E0297 Look batch, exact loaded GAME hash not logged",
+        "full_training": false,
+        "original_run": false,
+        "actual_user_report": "Two posters counted on first attempt; not confirmed by an objective-count trace",
+        "failure_logical_ms": [
+          7000,
+          7000
+        ]
       }
     },
     "independent_named_ancestor_commands": {
@@ -2588,6 +2568,22 @@
       "performance_claim": false,
       "owned_child_reaped": true,
       "evidence": "evidence/iteration-0295/README.md"
+    },
+    "native_damage_trigger_transactions": {
+      "id": "E0298-contact-damage-transaction",
+      "iteration": 296,
+      "status": "BOUNDED_CONTACT_DAMAGE_TRANSACTION_COMPONENT_PASS",
+      "active_production_changed": true,
+      "source_src_tree": "7faeac251c455ab6a355a09a85a455e76145f20a",
+      "candidate_cases_per_configuration": 23,
+      "control_cases_per_configuration": 15,
+      "component_ASan": true,
+      "whole_GAME_ASan": false,
+      "full_native_activation": false,
+      "game_acceptance": false,
+      "original_native_execution": false,
+      "performance_claim": false,
+      "evidence": "evidence/iteration-0296/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -3190,15 +3186,41 @@
     },
     {
       "id": "E0297-look-batch",
-      "status": "BLOCKED",
+      "status": "TESTING",
       "scope": [
         "Current coupled SetLookAnims4300/eye SetAnim/finish/Stop/notify"
       ],
       "last_attempt_iteration": 295,
-      "blocker": "Client resource loading before4300 at420s deadline; no proof of input/GUI cause",
-      "retry_when": "New user log or changed loading dependency",
+      "blocker": "Runanim FLAGGED_ALL phase refusal at logical7000; full Look finish chain still uninstrumented",
+      "retry_when": "After flagged phase-family fix; no unchanged VPS420s load replay",
       "blocks_independent_P1_to_P9": false,
-      "evidence": "evidence/iteration-0295/README.md"
+      "evidence": "evidence/iteration-0295/README.md",
+      "latest_user_progress": {
+        "iteration_received": 296,
+        "status": "LOOK4300_PROGRESS_RUNANIM_LOGICAL7000_FAILURE",
+        "diagnostic": "evidence/iteration-0296/USER_LOG_DIAGNOSTIC.json",
+        "log_sha256": "cce032e2c9bfb8210d1c4dfc33a3b424b7bd2f8d2ff5087b8493a4217d1d46f5",
+        "training_initializations": 2,
+        "source_bundle": "E0297 Look batch, exact loaded GAME hash not logged",
+        "full_training": false,
+        "original_run": false,
+        "actual_user_report": "Two posters counted on first attempt; not confirmed by an objective-count trace",
+        "failure_logical_ms": [
+          7000,
+          7000
+        ]
+      }
+    },
+    {
+      "id": "E0298-contact-damage",
+      "status": "TESTING",
+      "scope": [
+        "Actual selected contact damage wakes waiters independently of activation cooldown",
+        "Source/receiver lifetime and subsequent legacy activation"
+      ],
+      "schedule_when": "Batch after actual flagged user frontier correction; component checks sufficient for intermediate change",
+      "blocks_independent_P1_to_P9": false,
+      "evidence": "evidence/iteration-0296/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -3232,21 +3254,21 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NGR-0117B4C2V4C_NATIVE_DAMAGE_TRIGGER_TRANSACTIONS",
+    "id": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY",
     "status": "TODO",
-    "mechanism": "NGR-0117B4C2V4C_NATIVE_DAMAGE_TRIGGER_TRANSACTIONS / P1/P4: переиспользовать E0290/E0291 physical archive и lexical wait-output proofs; квалифицировать общий native damage producer и отдельный последующий trigger через actual outer contact/deadline/wave/source ownership. Сопоставить fused R222 с реальными GAME producers до изменения production payload/доставки. Сначала минимальный source/production-component witness; не разворачивать все публичные vectors и не ограничиваться переименованием события. Registered fields/canonical/compiler/world owners остаются отдельными блокерами. Look batch E0297 уже упакован: ждать нового пользовательского лога либо новых данных о клиентской загрузке; неизменный420s run/RDP/menu не повторять. CanSee/overlapping named ownership/constructor original order остаются явными OPEN/BLOCKED, не считать14route audit полной поведенческой приёмкой.",
+    "mechanism": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY / P1/P2: новый user log SHAcce032e2c9bfb8210d1c4dfc33a3b424b7bd2f8d2ff5087b8493a4217d1d46f5 содержит два Training initializations: origin750→host7750 и origin16200→host23200, обе logical7000. Actual method12 FLAGGED_ALL/ordinal164/notify runanim из animscripts/run main2480 отказывает в GenericCore494 до mutator: selected face clock и stage.tick!=now; prephase classifier разрешает named только FLAGGED_RESTART/FLAGGED_KNOB, не ALL variants. Воспроизвести реальную GenericInvoke→locomotion/named transaction на original run resources/phase state; проверить связанное семейство FLAGGED_ALL/ALL_RESTART/RESTART/KNOB и stop/root/notify/cursor ownership. Квалифицировать общий command-only prephase без lazy clock advance, удаления494guard, раннего snap или method/actor/mission whitelist. Сохранить phase lease,deep clone,resources,current/final owner,existing named ancestors/notify и refusal atomicity. Changed GAME+relevant plain/ASan, затем одна batch acceptance; не повторять неизменный VPS420s/RDP/menu. E0298 contact damage принят отдельно, legacy trigger2/ceil/native queue-timer integration остаётся pending; не выдавать эту внутреннюю DLL пользователю до исправления его runanim frontier.",
     "dependencies": [
-      "E0290 physical archive/producer source proof",
-      "E0291 lexical wait-output order",
-      "Actual outer producer contact/deadline/wave/source ownership"
+      "New user log two equal logical7000 failures",
+      "Existing phase lease/named command ownership",
+      "Original run resources and related flagged commands"
     ],
     "acceptance": [
-      "Source-qualified separate native damage/trigger ownership",
-      "Actual production component witness before general correction",
-      "No fused event rename-only or global vector reversal",
-      "If production changes: changed GAME compile and relevant owner/notify components"
+      "Real GenericInvoke transaction control/candidate with full related flagged family",
+      "No clock advance/guard removal or actor/mission whitelist",
+      "Preserve named notify/cursor/ancestor ownership, partial phases and atomic refusal",
+      "Changed GAME+relevant plain/ASan then one batch acceptance"
     ],
-    "evidence": "evidence/iteration-0295/README.md"
+    "evidence": "evidence/iteration-0296/README.md"
   },
   "current_test_build": {
     "source_commit": "b80197ac7d19ee6dbeb936fffc3eaa28de6c0775",
@@ -3275,7 +3297,7 @@
         "upstream": "https://openal-soft.org/openal-binaries/openal-soft-1.25.2-bin.zip"
       }
     },
-    "status": "LOOK_BATCH_UPDATE_READY_GAME_ACCEPTANCE_BLOCKED_VPS_LOAD",
+    "status": "LOOK4300_PROGRESS_RUNANIM_LOGICAL7000_FAILURE",
     "commercial_assets_included": false,
     "launch": "Replace root qagamex86.dll in the separate game copy containing the full fa1c2ac root-layout build; close game first.",
     "arguments": "+set logfile 2 +set g_cod1FrameProfile 1",
@@ -3330,7 +3352,9 @@
       },
       "latest_user_log": "evidence/iteration-0289/USER_LOG_DIAGNOSTIC.json"
     },
-    "game_acceptance": false
+    "game_acceptance": false,
+    "latest_user_log": "evidence/iteration-0296/USER_LOG_DIAGNOSTIC.json",
+    "exact_loaded_GAME_hash_logged": false
   },
   "deferred_independent_map_acceptance": {
     "id": "NGR-0117B4T2B2B2B1C",

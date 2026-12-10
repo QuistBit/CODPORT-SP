@@ -1,5 +1,7 @@
 # Состояние восстановления кампании
 
+**E0298/0296 — latest user Training progress, new deterministic boundary.** Two initializations origins750/16200 fail hosts7750/23200,both logical7000,FLAGGED_ALL164/runanim/Core494. Old4300 progresses; user reports two posters counted. No full Training/us_intro/objective-count proof. Source clock/phase family next. [E0298 / контактный damage и новый runanim frontier](evidence/iteration-0296/README.md)
+
 **E0297/0295 — Training targeted attempt, not completion.** Actual latest GAME native/GSC2000warmup; deadline during client resources before old4300. No new full Training attempt/pass or us_intro evidence. Corrected batch packaged, connected acceptance pending. [E0297 / связанный Look audit и batched acceptance](evidence/iteration-0295/README.md)
 
 **2026-12-10 / E0291 — user Training partial run, NOT fullpass.** Fresh full-build renderer stamp/native Training admission observed; scripted init/voice and VM3800 result1, note4100 progress. Named KNOB_ALL Look2044 refuses at4300; user hears only first speech fragment, nearly same visible stopping location. Later failed0 is after VM shutdown. Objectives/full Training/us_intro transition unaccepted; three save refusals/unsupported FX remain separate. Exact loaded GAME hash absent. [E0291 / lexical outputs and new user frontier](evidence/iteration-0289/README.md)

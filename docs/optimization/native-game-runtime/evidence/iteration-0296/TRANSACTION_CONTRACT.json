@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "iteration": 296,
+  "experiment": "E0298",
+  "parent": "43602ca0940bf70647c78d655256fde72f15a5ea",
+  "source_before": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
+  "source_after": "7faeac251c455ab6a355a09a85a455e76145f20a",
+  "status": "BOUNDED_CONTACT_DAMAGE_TRANSACTION_COMPONENT_PASS",
+  "production_changed": true,
+  "original_GAME_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "original_ENGINE_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "captured_API_table_sha256": "b1caf78848d7212ffbba1045faf61aea2d5304a46ab46b86a87d970e19bd7588",
+  "spans": [
+    {
+      "role": "bullet_contact_damage",
+      "input": "GAME",
+      "address": "0x20044170",
+      "end_exclusive": "0x200442c2",
+      "sha256": "1e06d0f694f50fc3a6305562ffad9a5f28e7aab2150939b9b1c3ab15e4a99ab6",
+      "closed_function": true,
+      "instructions": 90,
+      "branches": [
+        {
+          "site": "0x200441dc",
+          "target": "0x200442b9"
+        },
+        {
+          "site": "0x200441e3",
+          "target": "0x200441f0"
+        },
+        {
+          "site": "0x2004420e",
+          "target": "0x200442ab"
+        },
+        {
+          "site": "0x2004423b",
+          "target": "0x200442ab"
+        },
+        {
+          "site": "0x2004429f",
+          "target": "0x200442ab"
+        },
+        {
+          "site": "0x200442b2",
+          "target": "0x200441f0"
+        }
+      ]
+    },
+    {
+      "role": "missile_contact_damage",
+      "input": "GAME",
+      "address": "0x200442d0",
+      "end_exclusive": "0x20044432",
+      "sha256": "91beb361a1344f33517e7b352d85dc68d9f974da2a02b54a8509e7181488dc52",
+      "closed_function": true,
+      "instructions": 92,
+      "branches": [
+        {
+          "site": "0x2004433c",
+          "target": "0x20044429"
+        },
+        {
+          "site": "0x20044343",
+          "target": "0x20044350"
+        },
+        {
+          "site": "0x2004436e",
+          "target": "0x2004441b"
+        },
+        {
+          "site": "0x2004437e",
+          "target": "0x2004441b"
+        },
+        {
+          "site": "0x200443ab",
+          "target": "0x2004441b"
+        },
+        {
+          "site": "0x2004440f",
+          "target": "0x2004441b"
+        },
+        {
+          "site": "0x20044422",
+          "target": "0x20044350"
+        }
+      ]
+    },
+    {
+      "role": "activation_offer_gate",
+      "input": "ENGINE",
+      "address": "0x469a60",
+      "end_exclusive": "0x469a6d",
+      "sha256": "0b91a6b89e6be32dc0d88d474b05c07a5a947a1a6a22e7516026632dfa0096b0",
+      "closed_function": true,
+      "instructions": 4,
+      "branches": []
+    },
+    {
+      "role": "runtime_root_initializer",
+      "input": "ENGINE",
+      "address": "0x469610",
+      "end_exclusive": "0x4696e3",
+      "sha256": "f907a55ffdd32fadd2672a0a331a1d4ad2d8f472b04b8a05584691359ffd01d0",
+      "closed_function": true,
+      "instructions": 53,
+      "branches": []
+    },
+    {
+      "role": "runtime_root_retirement_store",
+      "input": "ENGINE",
+      "address": "0x469a0a",
+      "end_exclusive": "0x469a14",
+      "sha256": "b46344c8426f7703c85b4c6891769476e594b9b38c994d2dcc2a4732d5de4c4b",
+      "closed_function": false,
+      "instructions": 2,
+      "branches": []
+    }
+  ],
+  "closed_functions": 4,
+  "activation_gate": {
+    "slot": "0x200e99d4",
+    "index": 39,
+    "target": "0x469a60",
+    "actual_predicate": "WORD at0x13f9d4c !=0",
+    "caller_argument_1_read": false,
+    "busy_or_VM_current_authority_granted": false,
+    "root_lifetime": "Initializer469610 writes allocated type6e index; retirement store469a0d clears the word. Full canonical/runtime lifecycle not executed."
+  },
+  "native_order": {
+    "contact": "Actual contact syscall result gates the entire damage+activation suffix.",
+    "first_transaction": "damage, logical [damage integer, source entity], before common activation.",
+    "second_transaction": "Common43eb0 owns nextthink/think exception25,threshold,mod-filter,accumulated health,activation queue and timer.",
+    "logical_order_evidence": "E0290+E0291 reused; no global payload reversal."
+  },
+  "accepted_change": "In the existing selected bullet/spawnflags0 domain: contact and damage notification are independent of activation cooldown. Revalidate exact map/time/source/receiver/brush after notify before activation.",
+  "retained_limits": [
+    "Legacy trigger2 activation/ceil deadline unchanged and not native-parity accepted.",
+    "No new grenade/blast/spawnflag/mod/negative-wait/world or busy callback authority.",
+    "No full magicbullet,queue/timer RNG,save/load or full campaign acceptance.",
+    "No original code execution; actual producers are included with observable service fixtures."
+  ],
+  "reused": [
+    {
+      "path": "evidence/iteration-0073/static-review.json",
+      "sha256": "26226064ad091ea3442b7ca91ca768e1fd065ca490fd50ba89623c8b4eee4f19"
+    },
+    {
+      "path": "evidence/iteration-0074/validation-summary.json",
+      "sha256": "23418124d8f0f68ea3331bcd30941c9f0659e7fda2a96a7a310c110c39a05cc4"
+    },
+    {
+      "path": "evidence/iteration-0078/original-world-object-contract.json",
+      "sha256": "673fd6e30084f862b500e386ae27bd1beb9d4a382cfca5ebce1ae38bfdcb717c"
+    },
+    {
+      "path": "evidence/iteration-0288/NOTIFY_ARGUMENT_FLOW.json",
+      "sha256": "f6cc50900ea537f870cebf736d9c3c4c9871a83147daa2ff9660fa45dda0bdf0"
+    },
+    {
+      "path": "evidence/iteration-0289/WAIT_SOURCE_ORDER.json",
+      "sha256": "e8102da9dd6b8cdbd2f976dc7096738fe3e1ed8a4ba40e567a7f52bed0775a09"
+    }
+  ],
+  "performance_claim": false
+}

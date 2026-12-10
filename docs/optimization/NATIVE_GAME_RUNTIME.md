@@ -1,5 +1,7 @@
 # Нативный серверный runtime GAME
 
+**E0298/0296 — immediate contact damage restored before activation cooldown.** One private GAME include; actual production components15control/23candidate cases/config plain+ASan,GAME/paired ABI PASS. Legacy activation queue/timer remains pending. New user log advances old Look4300 and identifies flagged runanim phase refusal at logical7000 in both Training initializations; connected phase family is next. [E0298](native-game-runtime/evidence/iteration-0296/README.md)
+
 **E0297/0295 — connected Look matrix and bounded integration attempt.**14descriptor routes and adjacent dependencies classified; one current-GAME software-client run reached native/GSC2000 then timed out during resource loading, before4300. No full-family/game/performance acceptance. One root GAME update contains accumulated E0292–E0296 corrections; unchanged compile/ABI/components reused. [E0297](native-game-runtime/evidence/iteration-0295/README.md)
 
 **E0296/0294 — typed no-named NODES and original eye-parent retiming.**42alternate typed cases now admit under unchanged resource/phase checks; arbitrary named bindings still bounded. Related original eyes_straight SET requires a remaining-only unnotified-ancestor retime; implemented without weight/rate/phase/notify changes.198cases/config plain+ASan/GAME/ABI PASS; actual connected game acceptance next. [E0296](native-game-runtime/evidence/iteration-0294/README.md)

@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0298/0296 — no interface change; paired ABI PASS.** GAME44c676f4c6b730ec178e65d7b80ea7b358720e163448b5efb0fdf158b395f01d,77/59,player1544/usercmd40,4bad sizes,0syscalls,no GAME init/audio device. One production include compiled into g_trigger consumer; no DLL export/header changes. [E0298 / контактный damage и новый runanim frontier](evidence/iteration-0296/README.md)
+
 **E0296/0294 — private implementation; actual paired ABI PASS.** GAME SHA63d5a7c1ef54b7cac9cc0ce3239d2826ba56fb8a116ae079871626fed04fcea8,GAME77/CGAME59/player1544/usercmd40/4bad sizes/zero syscalls/no GAME init. Public sizes/headers/exports unchanged; no gameplay/audio acceptance. [E0296 / typed NODES и eye retiming](evidence/iteration-0294/README.md)
 
 **E0295/0293 — private implementation, actual paired ABI PASS.** GAME SHA7e21ade9de364f42ddda97304f2952b3759137cbcc0da252b249d451c4a0176f,GAME77/CGAME59/player1544/usercmd40/4bad sizes/zero syscalls/no GAME init. Два server includes и test builder; public sizes/headers/exports прежние. Это не gameplay/audio acceptance. [E0295 / NODES command stage](evidence/iteration-0293/README.md)

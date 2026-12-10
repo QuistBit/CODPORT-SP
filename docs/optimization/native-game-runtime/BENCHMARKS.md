@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0298/0296 — functional restoration, no benchmark.**15control/23candidate cases/config plain+ASan; GAME60TUs/4076544B,build wall65.0056026s (supervisor accounting,not aggregate compiler CPU). Contact during cooldown does required work previously skipped; no speedup/full-tick/FPS/A-B claim. [E0298 / контактный damage и новый runanim frontier](evidence/iteration-0296/README.md)
+
 **E0297/0295 — diagnostic whole-process accounting ONLY.** Windows VPS,llvmpipe26.3.1,sourceb80197ac7d19ee6dbeb936fffc3eaa28de6c0775,GAME63d5a7c1ef54b7cac9cc0ce3239d2826ba56fb8a116ae079871626fed04fcea8,one420s owned run. CPU1191.015625s/user1164.671875/kernel26.34375,wall420.2811289s,peakWS561516544B/pagefile810668032B. No control/candidate,A-B/repeats or hardware-performance conclusion. Includes loading/CPU renderer; target4300 not reached. [E0297 / связанный Look audit и batched acceptance](evidence/iteration-0295/README.md)
 
 **E0296/0294 — functional restoration, no benchmark.**54control/198candidate cases/config plain+ASan; GAME60TUs/4076032B,build wall60.8304805s. Receipts CPU/wall/memory are accounting, no A/B/throughput/full-tick/FPS claim. [E0296 / typed NODES и eye retiming](evidence/iteration-0294/README.md)

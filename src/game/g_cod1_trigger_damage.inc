@@ -2,7 +2,8 @@
 #include <limits.h>
 /* R222 selected bullet-trigger lane. Original SP trigger_damage 20044050
  * binds an invisible inline brush; native segment producer 20044170 tests
- * exact brush contact before delivering trigger(attacker,damage). */
+ * contact and notifies damage before the separately gated activation.
+ * The legacy activation below still needs native queue/timer integration. */
 static unsigned char cod1DamageTriggerOwned[MAX_GENTITIES];
 static GscEntityRef cod1DamageTriggerRefs[MAX_GENTITIES];
 static int cod1DamageTriggerDeadline[MAX_GENTITIES];
@@ -86,7 +87,7 @@ void G_Cod1BulletDamageTriggers(const vec3_t start,const vec3_t end,gentity_t *a
     for(i=0;i<count;i++) {
         trace_t trace;gentity_t *e;int wait,model;vec3_t oldOrigin,oldAngles;
         if(epoch!=G_Cod1EntityMapEpoch()||now!=level.time||!G_Cod1GscTestCarbineActive()||!G_Cod1EntitySameAllocation(&player))return;
-        if(!Cod1DamageTriggerSame(&refs[i])||g_entities[refs[i].slot].spawnflags||now<cod1DamageTriggerDeadline[refs[i].slot])continue;
+        if(!Cod1DamageTriggerSame(&refs[i])||g_entities[refs[i].slot].spawnflags)continue;
         e=&g_entities[refs[i].slot];model=e->s.modelindex;VectorCopy(e->r.currentOrigin,oldOrigin);VectorCopy(e->r.currentAngles,oldAngles);
         trap_TraceUseEntity(&trace,start,end,(int)refs[i].slot);
         if(epoch!=G_Cod1EntityMapEpoch()||now!=level.time||!G_Cod1GscTestCarbineActive()||!G_Cod1EntitySameAllocation(&player))return;
@@ -94,6 +95,19 @@ void G_Cod1BulletDamageTriggers(const vec3_t start,const vec3_t end,gentity_t *a
            !VectorCompare(oldOrigin,g_entities[refs[i].slot].r.currentOrigin)||!VectorCompare(oldAngles,g_entities[refs[i].slot].r.currentAngles)||
            !isfinite(trace.fraction)||trace.fraction<0.f||trace.fraction>1.f)return;
         if(!trace.startsolid&&!trace.allsolid&&trace.fraction==1.f)continue;
+        /* Native 2004423D..20044292: contact damage precedes every
+         * activation-only threshold/filter/cooldown check. E0291 establishes
+         * the public logical payload order [damage, source]. */
+        e=&g_entities[refs[i].slot];
+        memset(values,0,sizeof(values));values[0].kind=GSC_EVENT_NUMBER;values[0].number=(float)damage;
+        values[1].kind=GSC_EVENT_ENTITY;values[1].entity=player;
+        if(!G_Cod1GscTestEntityEventWithPayload(e,"damage",values,2,&awakened))return;
+        /* Notification may invalidate the map, source or receiver through
+         * host validation. Never commit an activation for a newer owner. */
+        if(epoch!=G_Cod1EntityMapEpoch()||now!=level.time||!G_Cod1GscTestCarbineActive()||!G_Cod1EntitySameAllocation(&player))return;
+        if(!Cod1DamageTriggerSame(&refs[i])||model!=g_entities[refs[i].slot].s.modelindex||
+           !VectorCompare(oldOrigin,g_entities[refs[i].slot].r.currentOrigin)||!VectorCompare(oldAngles,g_entities[refs[i].slot].r.currentAngles))return;
+        if(now<cod1DamageTriggerDeadline[refs[i].slot])continue;
         e=&g_entities[refs[i].slot];if(!isfinite(e->wait)||e->wait<0.f||e->wait>3600.f)return;
         wait=(int)ceil((double)e->wait*1000.0);if(now>INT_MAX-wait)return;
         cod1DamageTriggerDeadline[refs[i].slot]=now+wait;

@@ -1,5 +1,7 @@
 # Связанная проверка управления взглядом актёров
 
+**E0298/0296 — user progresses past4300; adjacent flagged phase frontier.** Full14route audit remains source coverage. Real VM/actor progress beyond oldnamed failure; eyes/finish/Stop chain not fully instrumented. New logical7000FLAGGED_ALL/runanim refused at Core494 before mutator; prephase classifier lacks ALL forms. Qualify whole related named family/ownership, not enum whitelist. [E0298 / контактный damage и новый runanim frontier](evidence/iteration-0296/README.md)
+
 **0295/E0297 — матрица14Look routes завершена; один batched run упёрся в клиентскую загрузку до целевой точки.** Exact current GAME загружен, native/GSC до2000,420s owned deadline/reap;4300/eyes/finish не проверены. Единый корневой GAME-update E0292–E0296 подготовлен/CRC+HTTP hash PASS; source/build/components переиспользованы без изменений. [E0297 / связанный Look audit и batched acceptance](evidence/iteration-0295/README.md)
 
 См. [полную матрицу14routes](evidence/iteration-0295/LOOK_ACCEPTANCE_MATRIX.json). Каждый source row имеет covered/fixed/BLOCKED boundary; arbitrary named ownership/CanSee/coupled pose-events/constructor order не закрыты. Один пакет накопленных изменений, без serial user probes каждого метода.

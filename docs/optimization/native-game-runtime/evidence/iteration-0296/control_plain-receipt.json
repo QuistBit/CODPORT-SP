@@ -1,0 +1,62 @@
+{
+  "status": "PASS_CONTROL_MISSING_DAMAGE_REPRODUCED",
+  "cases": 15,
+  "asan": false,
+  "source_ref": "43602ca0940bf70647c78d655256fde72f15a5ea",
+  "producer_sha256": "1bb6e3ef5fce208c394fc7a1b1a1454f16f379868aea1a7eea8d6b1df66c4a32",
+  "original_native_execution": false,
+  "whole_GAME": false,
+  "service_fixtures_only": true,
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/DEXPECT_DAMAGE=0",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0296\\final-control-plain-v2\\include",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/MT",
+        "/W3",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0296\\bullet_trigger_frontier.c",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0296\\final-control-plain-v2\\frontier.exe",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0296\\final-control-plain-v2\\frontier.obj"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0296\\final-control-plain-v2",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.7492802999913692,
+      "user_cpu_seconds": 0.34375,
+      "kernel_cpu_seconds": 0.1875,
+      "cpu_seconds": 0.53125,
+      "peak_working_set_bytes": 29638656,
+      "peak_pagefile_bytes": 24170496,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0296\\final-control-plain-v2\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0296\\final-control-plain-v2\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0296\\final-control-plain-v2\\frontier.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0296\\final-control-plain-v2",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 30,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.08194059995003045,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.015625,
+      "cpu_seconds": 0.015625,
+      "peak_working_set_bytes": 6062080,
+      "peak_pagefile_bytes": 999424,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0296\\final-control-plain-v2\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0296\\final-control-plain-v2\\run.stderr.log"
+    }
+  ],
+  "stdout": "PASS production_bullet_damage cases=15 expected_damage=0 legacy_trigger2_retained=1 service_fixtures_only=1\n",
+  "executable_sha256": "a7379592e395cc012253ffaa0fbd5d76bee43bbe1508f2237c4cbf5d1d7f3f83"
+}
