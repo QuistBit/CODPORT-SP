@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0278/0276 — fixed archive B versus live StackTask A.** KVM4vCPU/Windows Server2025/MSVC x86 /O2, exact src `2344a0ea62df0f5380eea1a13ed756c43ab5587f`.4samples/profile at depths2/4/8/14,100Sessions+2warmups, ABBA BAAB. Fixed776 vs528child bytes; observed two-checkpoint max1456 vs1056, not lifetime peak; calloc-only +8calls/+3224requested bytes/Session. Full Session paired CPU B/A medians .9812/1.0759/.9617/.9940; no general gain and depth4 slower. CPU/wall/ranges/process memory/raw hashes in [E0278 / fixed frame ledger measurements](evidence/iteration-0276/README.md). No variable candidate or full-tick measurement.
+
 **E0277/0275 — owned transport reconstruction, no A/B.**32baseline/44candidate public Actor-plan Sessions; GAME `059fe49c1c76ea5d8691ba017fedb44e8b73cb76d9ec20766f634ab8c5e5a3bc`. Existing non-owned/common suites reused by unchanged branch/transaction proof. Process CPU/wall/memory metadata are not throughput or full-tick measurements; fixed-frame archive cost remains the next measured question. [E0277 / public Actor-plan owned event archive](evidence/iteration-0275/README.md)
 
 **E0276/0274 — typed ownership reconstruction, no A/B.**16baseline/36candidate+28fresh regressions; GAME `5c93048dad4bac774fc8098bd5fe1ec581ec5604eccdebe96cfec318c897930b`. Ordinary parent membership moved before typed predicate is the regression reason. CPU/wall/memory process receipts support reproducibility only, no full-tick speed result. [E0276 / typed prepared child event release](evidence/iteration-0274/README.md)

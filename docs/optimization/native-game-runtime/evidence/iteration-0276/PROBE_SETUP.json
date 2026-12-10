@@ -1,0 +1,12 @@
+{
+  "fixture_before": "438f89e6aa37b59666c8bed129f40d4a0a35d46edeab7ae2622fc030774fe5be",
+  "fixture_after": "823be750cc6c1c646d8d5db7b25b7c6d893801803f29325d54b128ffb226b4e1",
+  "result": "Authored diagnostic snprintf placeholder order corrected: optional child pre-wait precedes the new helper function name. Real parser refused the malformed expression; no parser/VM/production guard changed.",
+  "failed_receipt_sha256": "698ec54e1e4facc71a53895b1b02d1955cc5fdf2675f9c97ba22a48ab49eff72",
+  "second_correction": {
+    "fixture_before": "823be750cc6c1c646d8d5db7b25b7c6d893801803f29325d54b128ffb226b4e1",
+    "fixture_after": "1e7ab65bc43996577b3b5442321321a2d20f217e863a3ed38c6a5c70e6d500e5",
+    "result": "Mute fixture puts as well as printf during timing. First batch passed functional assertions but mixed diagnostic puts with JSON, so the runner correctly refused to parse it. Actual GAME/VM output and production source unchanged.",
+    "failed_receipt_sha256": "804d6f96557429cb3dff0b28733ad30960e37e88fd77e693f5a801dd404957bf"
+  }
+}

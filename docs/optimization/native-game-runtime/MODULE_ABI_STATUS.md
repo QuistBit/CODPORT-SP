@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0278/0276 — production ABI/layout unchanged.** x86 diagnostic sizeof archive680, StackTask272, StackFrame16, owner seal16, cell32; current frame/owner arrays remain16each. Planned private variable ledger has no accepted implementation. Public headers/exports/providers unchanged; exact-source GAME build reused. [E0278 / fixed frame ledger measurements](evidence/iteration-0276/README.md)
+
 **E0277/0275 — ABI/layout unchanged.** Only private profile/capture validation changes; existing public Actor-plan/cache/cohort admission APIs exercised in their real order. No header/export/provider/public selector or archive layout change. GAME60TUs/link PASS. [E0277 / public Actor-plan owned event archive](evidence/iteration-0275/README.md)
 
 **E0276/0274 — ABI/layout unchanged.** Existing static typed scope predicate reused after parent membership/birth validation; no provider/export/public selector/header/schema or scope-layout change. GAME60TUs/link PASS. [E0276 / typed prepared child event release](evidence/iteration-0274/README.md)

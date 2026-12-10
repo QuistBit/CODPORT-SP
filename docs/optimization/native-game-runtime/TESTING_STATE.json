@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 275,
+  "last_completed_development_iteration": 276,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 211,
+    "completed_iterations_since_anchor": 212,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 275
+      "last_checked_iteration": 276
     }
   },
   "last_full_training_attempt": {
@@ -1229,46 +1229,54 @@
       }
     ],
     "last_research_result": {
-      "id": "E0277-private-physical-owned-event-archive",
-      "iteration": 275,
-      "source_parent": "856acf824a39aae5e709aa8f74f79108ded9e30f",
+      "id": "E0278-fixed-frame-ledger-measurement",
+      "iteration": 276,
+      "source_parent": "cf1c946dfd76f045736b4a5e66aa513268ef60f2",
       "production_src_tree": "2344a0ea62df0f5380eea1a13ed756c43ab5587f",
-      "status": "PRIVATE_PHYSICAL_OWNED_EVENT_ARCHIVE_PASS",
-      "active_production_changed": true,
+      "status": "FIXED_FRAME_OWNER_OVERHEAD_MEASURED",
+      "active_production_changed": false,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
       "private_archive_header_changed": false,
-      "baseline_Sessions": 32,
-      "candidate_Sessions": 44,
+      "plain_trials": 32,
+      "ASan_trials": 8,
+      "measured_Sessions": 3208,
+      "warmup_Sessions": 80,
+      "total_Sessions": 3288,
+      "memory_overhead_measured": true,
+      "variable_layout_implemented": false,
       "archive_queue_active": false,
-      "physical_owned_event_archive_implemented": true,
       "actual_GAME_component_executed": false,
       "actual_VM_Session_component_executed": true,
       "new_original_runs": 0,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0275/README.md"
+      "evidence": "evidence/iteration-0276/README.md"
     },
     "last_component_result": {
-      "id": "E0277-private-physical-owned-event-archive",
-      "iteration": 275,
-      "source_parent": "856acf824a39aae5e709aa8f74f79108ded9e30f",
+      "id": "E0278-fixed-frame-ledger-measurement",
+      "iteration": 276,
+      "source_parent": "cf1c946dfd76f045736b4a5e66aa513268ef60f2",
       "production_src_tree": "2344a0ea62df0f5380eea1a13ed756c43ab5587f",
-      "status": "PRIVATE_PHYSICAL_OWNED_EVENT_ARCHIVE_PASS",
-      "active_production_changed": true,
+      "status": "FIXED_FRAME_OWNER_OVERHEAD_MEASURED",
+      "active_production_changed": false,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
       "private_archive_header_changed": false,
-      "baseline_Sessions": 32,
-      "candidate_Sessions": 44,
+      "plain_trials": 32,
+      "ASan_trials": 8,
+      "measured_Sessions": 3208,
+      "warmup_Sessions": 80,
+      "total_Sessions": 3288,
+      "memory_overhead_measured": true,
+      "variable_layout_implemented": false,
       "archive_queue_active": false,
-      "physical_owned_event_archive_implemented": true,
       "actual_GAME_component_executed": false,
       "actual_VM_Session_component_executed": true,
       "new_original_runs": 0,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0275/README.md"
+      "evidence": "evidence/iteration-0276/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1314,25 +1322,29 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0277-private-physical-owned-event-archive",
-      "iteration": 275,
-      "source_parent": "856acf824a39aae5e709aa8f74f79108ded9e30f",
+      "id": "E0278-fixed-frame-ledger-measurement",
+      "iteration": 276,
+      "source_parent": "cf1c946dfd76f045736b4a5e66aa513268ef60f2",
       "production_src_tree": "2344a0ea62df0f5380eea1a13ed756c43ab5587f",
-      "status": "PRIVATE_PHYSICAL_OWNED_EVENT_ARCHIVE_PASS",
-      "active_production_changed": true,
+      "status": "FIXED_FRAME_OWNER_OVERHEAD_MEASURED",
+      "active_production_changed": false,
       "shared_client_ABI_changed": false,
       "private_Runtime_layout_changed": false,
       "private_archive_header_changed": false,
-      "baseline_Sessions": 32,
-      "candidate_Sessions": 44,
+      "plain_trials": 32,
+      "ASan_trials": 8,
+      "measured_Sessions": 3208,
+      "warmup_Sessions": 80,
+      "total_Sessions": 3288,
+      "memory_overhead_measured": true,
+      "variable_layout_implemented": false,
       "archive_queue_active": false,
-      "physical_owned_event_archive_implemented": true,
       "actual_GAME_component_executed": false,
       "actual_VM_Session_component_executed": true,
       "new_original_runs": 0,
       "actual_game_runs": 0,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0275/README.md"
+      "evidence": "evidence/iteration-0276/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1575,10 +1587,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NCR-100A6_ARCHIVE_LIVE_DEPTH",
+      "id": "NCR-100A6B_VARIABLE_FRAME_LEDGER",
       "status": "IN_PROGRESS",
       "priority": "P1/P4",
-      "next_concrete_step": "NCR-100A6_ARCHIVE_LIVE_DEPTH / P1/P4: measure fixed MAX_FRAMES frame/owner arrays in every StackWaitArchive against actual suspended depth before a representation change. Reuse E0277 real public Actor-plan/owned-wait producer and original E0243 variable archive/independent local-owner proof. Record actual sizeof/allocation bytes, depth/held cells, allocations/peak live bytes and CPU/wall using comparable repeated A/B and B/A; no server-tick claim. Map all archive frame/owner/cell consumers, privacy/overlap and GC/restore/teardown before considering one variable live-depth allocation with proper alignment/overflow guards. Preserve exact Task/Frame allocation/birth/PC/local/root/receipt identities, OOM atomicity and public/private raw SAVE refusal; no packing, reduced frame limit, guessed owners or simplified GAME. Implement only if measured overhead/owner proof supports it, compile GAME and sufficient relevant ASan/regressions. Keep default queue off, full Actor/ENGINE/HUD/native heap blockers separate, R188/R237 mutual exclusion intact. E0260 e44369d/base80a891a/780f2cca NOT_APPLIED, frozen FS-server-owner-OFF/userE0185 unchanged; Pathfinder untouched."
+      "next_concrete_step": "NCR-100A6B_VARIABLE_FRAME_LEDGER / P1/P4: implement a private one-allocation live-depth frame/owner/cell ledger only after choosing aligned overflow-checked offsets and validating its own recorded shape. Compare candidate against current fixed archive, not queue-off control, with E0278 real public Actor-plan/owned-wait producer at depths2/4/8/14 and repeated ABBA/BAAB; CPU/wall separately, exact requested/retained bytes and calls. Preserve MAX_FRAMES16 and original Task/Frame allocation/birth/PC/local/root/receipt identities; GC/COW after Task retirement must use archive-owned depth/count, not current Task.depth. Keep privacy overlap over entire allocation, staged single-free capture/restore, roots/pins and OOM atomicity. Run relevant timed/event/owned/prepared GC/COW/privacy/OOM/lifecycle regressions and ASan; compile GAME after production change. No packing, guessed owners or new public ABI. Queue off, R188/R237 mutually exclusive; full Actor/ENGINE/HUD/native heap/SAVE separate. E0260/frozen FS-server-owner-OFF/userE0185 untouched."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -1691,7 +1703,32 @@
       "physical_R243_time_root_acceptance_scope": "Configured-map VM event storage only; not full Actor/ENGINE/native heap",
       "typed_prepared_event_release": true,
       "physical_owned_event_archive_implemented": true,
-      "R188_R237_mutually_exclusive": true
+      "R188_R237_mutually_exclusive": true,
+      "live_depth_measurement": {
+        "id": "E0278-fixed-frame-ledger-measurement",
+        "iteration": 276,
+        "source_parent": "cf1c946dfd76f045736b4a5e66aa513268ef60f2",
+        "production_src_tree": "2344a0ea62df0f5380eea1a13ed756c43ab5587f",
+        "status": "FIXED_FRAME_OWNER_OVERHEAD_MEASURED",
+        "active_production_changed": false,
+        "shared_client_ABI_changed": false,
+        "private_Runtime_layout_changed": false,
+        "private_archive_header_changed": false,
+        "plain_trials": 32,
+        "ASan_trials": 8,
+        "measured_Sessions": 3208,
+        "warmup_Sessions": 80,
+        "total_Sessions": 3288,
+        "memory_overhead_measured": true,
+        "variable_layout_implemented": false,
+        "archive_queue_active": false,
+        "actual_GAME_component_executed": false,
+        "actual_VM_Session_component_executed": true,
+        "new_original_runs": 0,
+        "actual_game_runs": 0,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0276/README.md"
+      }
     },
     "last_compiled_GAME": {
       "iteration": 275,
