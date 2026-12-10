@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "original_GAME_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "RVA": "0005ed10",
+  "bytes": 38,
+  "sha256": "6a3bdbbf19c6f0fbc3380c5aa607641458f6879dee3f0f97e8f4f34c0f2ec05d",
+  "semantics": "Closed leaf: reads speed argument, writes active=0, conditionally writes speed when >20; no calls, tree, clock, notify or nodes writes. Compare source raw labels2005ED10..2005ED35.",
+  "original_native_execution": false,
+  "status": "STATIC_CLOSED_LEAF_QUALIFIED",
+  "comparison_constant": {
+    "RVA": "0009a1e8",
+    "uint32_bits": "41a00000",
+    "value": 20
+  },
+  "observed_instructions": 9,
+  "calls": 0,
+  "branches": 1,
+  "write_cells": [
+    "Actor+1dc active",
+    "Actor+1f4 speed"
+  ],
+  "selected_port_state_offsets": [
+    0,
+    24
+  ],
+  "source_helper": "C1AL14_StopRaw",
+  "helper_file_sha256": "a760319fb70c21e643e17335bbb8726d602792ff4cb15a25cec334487fadc362",
+  "method": "Bounded dumpbin range0x2005ED10..0x2005ED35 plus original PE section/constant verification; original binary/code not published."
+}

@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "status": "IN_PROGRESS_PARTIAL_COMPONENT_CORRECTION_NOT_FAMILY_ACCEPTANCE",
-  "source_commit": "622254adca5969de60b176abf97024ba598415e6",
-  "production_src_tree": "e2a8f129c02692a1f71c62b5c597af8d97ad343d",
+  "status": "IN_PROGRESS_STOP_STATE_COMPOSITION_ACCEPTED_FRAME_PENDING",
+  "source_commit": "52ae59c1c55738031e87706b342ca2dfbdb06a53",
+  "production_src_tree": "4c191e9a9658f1adc4228c753ad1934d124ed5a4",
   "production_changed": true,
   "original_source": {
     "path": "animscripts/look.gsc",
@@ -135,13 +135,15 @@
     {
       "id": "LOOK-CANSEE-PROVIDER",
       "status": "BLOCKED",
-      "boundary": "Actual CanSee descriptor is registered, but ActorLookInvokeCore GSC_ACTOR_LOOK_CAN_SEE explicitly goes to refusal. Original script has a cansee call candidate. Its actual reachability/arguments still need source control-flow qualification.",
-      "required": "Genuine original perception/visibility-fraction provider and owner contract; source comments identify original676B0->6A680/6A2B0. A clear ray or constant answer is not equivalent."
+      "boundary": "Actual source TryToGlanceAtThePlayerNow calls CanSee(player) behind not-scripted/not-turret/time/distance gates. Core explicit refusal remains. This is source-gated reachability, not native execution or next user frontier.",
+      "required": "Genuine original perception/visibility-fraction provider and owner contract; source comments identify original676B0->6A680/6A2B0. A clear ray or constant answer is not equivalent.",
+      "source_flow": "evidence/iteration-0291/ORIGINAL_LOOK_FLOW.json"
     },
     {
       "id": "LOOK-PHASE-MATRIX",
       "status": "IN_PROGRESS",
-      "boundary": "TARGET/YAW_LIMITS state-only prephase differs from NODES/STOP that write nodes; do not extend shallow borrowed staging to node writers. Actual deep-clone/phase/step/stop composition is next."
+      "boundary": "STOP is state-only and now admitted alongside TARGET/YAW_LIMITS. Original Stop38B writes active/speed only. NODES/frame still write tree and need actual deep-clone/phase/frame composition.",
+      "evidence": "evidence/iteration-0291/README.md"
     }
   ],
   "limitations": [
@@ -180,9 +182,10 @@
       "method_id": 4,
       "name": "stoplookat",
       "consumer": "ActorLookApply/STOP",
-      "status": "SOURCE_CLASSIFIED_NOT_PARITY_ACCEPTED",
-      "boundary": "node writes; phase/deep-clone/reacquisition pending",
-      "source": "src/game/gsc_host/g_cod1_actor_look_host.inc"
+      "status": "TESTING_COMPONENT_FIXED",
+      "boundary": "Actual state-only Stop active/speed; no tree/clock writes;76cases/config plain+ASan with named/notify and27early admissions. Full dedicated decay/event sequence pending.",
+      "source": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "evidence": "evidence/iteration-0291/README.md"
     },
     {
       "method_id": 5,
@@ -273,5 +276,83 @@
     "GAME": "a172a8997a8f27012bb512da9adc26be7ebcb2c74bab2dd191484523fce4be54",
     "whole_family_complete": false,
     "evidence": "evidence/iteration-0290/README.md"
-  }
+  },
+  "source_pins_basis": "Initial historical inventory at6893f1b/8d4fbe6; see current_source_pins for current source.",
+  "current_source_pins": [
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.c",
+      "sha256": "43adafc22db7e0a31a32a7f8c65a45aa053343741a66cdbb6a487d38365d45a0"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r232_actor_look.inc",
+      "sha256": "da5e9716b517c73322b4fd0ea14e3172041e886ad18801fc38e7995d15a2b508"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r232_actor_animations.inc",
+      "sha256": "543fbbe534a8d928926a1a1b649a7da28e9f84adcde92258af6d85693949e7f1"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_r232_actor_look.inc",
+      "sha256": "fdd555a17b0aee13a649e9f8de8d45c6519baafd06bb979798a5d5775cdb9edf"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_map_actor_look.inc",
+      "sha256": "8f2bed28283311d516c3ebd379128174f99a983d6e1c98c650fdf372d1e80cd7"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_r402_source_look.inc",
+      "sha256": "f732d21dfa4b7c8cdc60746ea517a350329fee792002de410ebcb135ae333ea5"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_training_turret_host.inc",
+      "sha256": "57faeb4167d328880e0df0e80d8bd03624973139e3fe3088c20d44dca598d9d4"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "9f7d35998a25ad10d3ea88fcc9e3d22f9b810830c1727adaa344ce96e3de1481"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "sha256": "0d1aba4a05c83d6bc980d8bbe358016d075e2f227cb19568b6bd233cc6a2db9e"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
+      "sha256": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.inc",
+      "sha256": "040994166505639ded8fc9f634b49ebe8ac265a0cd067b22861d728b5ef336e9"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_immediate_host.inc",
+      "sha256": "1750f63d6031ee8fa7f237010dcc5e78fe23671d8b0910fcf4d7f6f3e70b9abb"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_scripted_frame.inc",
+      "sha256": "a8b4ef01484d5a121f004c5f1978704e269480b41ca4a4c77116643f3d0f5c1f"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_source_look.inc",
+      "sha256": "2b9f57beccf1bfe64072eaa46b59d8d403e91aec8fc9ab08a06d232a33a07d4a"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_source_dispatch.inc",
+      "sha256": "13ad85509018e9f84eafcb80916bd9c86aba3f330568f28b57dcc68ae685fdbe"
+    },
+    {
+      "path": "src/qcommon/cod1_actor_knob_all14.h",
+      "sha256": "b0296b75d1e5264cd1a34dde8366178f8a6d84532c1e2f415f82045ca682ad27"
+    }
+  ],
+  "partial_state_composition_result": {
+    "iteration": 291,
+    "experiment": "E0293",
+    "source_src_tree": "4c191e9a9658f1adc4228c753ad1934d124ed5a4",
+    "cases_per_config": 76,
+    "control_cases": 57,
+    "GAME": "b7ac718b2650151077e47edb8e39f3ea6f6ef94cd616aa51cfa17601b2c875bd",
+    "whole_family_complete": false,
+    "evidence": "evidence/iteration-0291/README.md"
+  },
+  "original_flow": "evidence/iteration-0291/ORIGINAL_LOOK_FLOW.json"
 }

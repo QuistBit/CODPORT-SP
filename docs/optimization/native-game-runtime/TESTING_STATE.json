@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 290,
+  "last_completed_development_iteration": 291,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 226,
+    "completed_iterations_since_anchor": 227,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 290
+      "last_checked_iteration": 291
     }
   },
   "last_full_training_attempt": {
@@ -107,7 +107,7 @@
   ],
   "architecture_work_state": {
     "head_before_policy_update": "d579cdcdf45d177aa699797a96eb431ef8ccade6",
-    "production_src_tree": "e2a8f129c02692a1f71c62b5c597af8d97ad343d",
+    "production_src_tree": "4c191e9a9658f1adc4228c753ad1934d124ed5a4",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
     "integration_batch_changes": [
       {
@@ -1252,38 +1252,40 @@
       }
     ],
     "last_research_result": {
-      "id": "E0292-independent-named-ancestor-commands",
-      "iteration": 290,
-      "status": "INDEPENDENT_NAMED_ANCESTOR_COMMANDS_COMPONENT_PASS",
+      "id": "E0293-look-stop-state-only-composition",
+      "iteration": 291,
+      "status": "LOOK_STOP_STATE_ONLY_COMPOSITION_COMPONENT_PASS",
       "active_production_changed": true,
       "proposal_applied": false,
-      "source_src_tree": "e2a8f129c02692a1f71c62b5c597af8d97ad343d",
-      "cases_per_configuration": 230,
-      "control_cases": 3,
+      "source_src_tree": "4c191e9a9658f1adc4228c753ad1934d124ed5a4",
+      "cases_per_configuration": 76,
+      "control_cases": 57,
       "component_ASan": true,
       "whole_GAME_ASan": false,
       "original_native_execution": false,
       "full_Look_family_accepted": false,
+      "dedicated_Look_frame_accepted": false,
       "game_acceptance": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0290/README.md"
+      "evidence": "evidence/iteration-0291/README.md"
     },
     "last_component_result": {
-      "id": "E0292-independent-named-ancestor-commands",
-      "iteration": 290,
-      "status": "INDEPENDENT_NAMED_ANCESTOR_COMMANDS_COMPONENT_PASS",
+      "id": "E0293-look-stop-state-only-composition",
+      "iteration": 291,
+      "status": "LOOK_STOP_STATE_ONLY_COMPOSITION_COMPONENT_PASS",
       "active_production_changed": true,
       "proposal_applied": false,
-      "source_src_tree": "e2a8f129c02692a1f71c62b5c597af8d97ad343d",
-      "cases_per_configuration": 230,
-      "control_cases": 3,
+      "source_src_tree": "4c191e9a9658f1adc4228c753ad1934d124ed5a4",
+      "cases_per_configuration": 76,
+      "control_cases": 57,
       "component_ASan": true,
       "whole_GAME_ASan": false,
       "original_native_execution": false,
       "full_Look_family_accepted": false,
+      "dedicated_Look_frame_accepted": false,
       "game_acceptance": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0290/README.md"
+      "evidence": "evidence/iteration-0291/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1329,21 +1331,22 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0292-independent-named-ancestor-commands",
-      "iteration": 290,
-      "status": "INDEPENDENT_NAMED_ANCESTOR_COMMANDS_COMPONENT_PASS",
+      "id": "E0293-look-stop-state-only-composition",
+      "iteration": 291,
+      "status": "LOOK_STOP_STATE_ONLY_COMPOSITION_COMPONENT_PASS",
       "active_production_changed": true,
       "proposal_applied": false,
-      "source_src_tree": "e2a8f129c02692a1f71c62b5c597af8d97ad343d",
-      "cases_per_configuration": 230,
-      "control_cases": 3,
+      "source_src_tree": "4c191e9a9658f1adc4228c753ad1934d124ed5a4",
+      "cases_per_configuration": 76,
+      "control_cases": 57,
       "component_ASan": true,
       "whole_GAME_ASan": false,
       "original_native_execution": false,
       "full_Look_family_accepted": false,
+      "dedicated_Look_frame_accepted": false,
       "game_acceptance": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0290/README.md"
+      "evidence": "evidence/iteration-0291/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1932,11 +1935,11 @@
       }
     },
     "last_compiled_GAME": {
-      "iteration": 290,
-      "source_src_tree": "e2a8f129c02692a1f71c62b5c597af8d97ad343d",
-      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0290\\game\\windows-x86\\bin\\qagamex86.dll",
+      "iteration": 291,
+      "source_src_tree": "4c191e9a9658f1adc4228c753ad1934d124ed5a4",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0291\\game\\windows-x86\\bin\\qagamex86.dll",
       "bytes": 4075008,
-      "sha256": "a172a8997a8f27012bb512da9adc26be7ebcb2c74bab2dd191484523fce4be54",
+      "sha256": "b7ac718b2650151077e47edb8e39f3ea6f6ef94cd616aa51cfa17601b2c875bd",
       "distributed": false,
       "game_acceptance": false
     },
@@ -2376,7 +2379,26 @@
         "performance_claim": false,
         "evidence": "evidence/iteration-0290/README.md"
       },
-      "next_task": "USER-20261210_LOOK_STATE_PHASE_COMPOSITION"
+      "next_task": "USER-20261210_LOOK_NODES_FRAME_COMPOSITION",
+      "state_composition_result": {
+        "id": "E0293-look-stop-state-only-composition",
+        "iteration": 291,
+        "status": "LOOK_STOP_STATE_ONLY_COMPOSITION_COMPONENT_PASS",
+        "active_production_changed": true,
+        "proposal_applied": false,
+        "source_src_tree": "4c191e9a9658f1adc4228c753ad1934d124ed5a4",
+        "cases_per_configuration": 76,
+        "control_cases": 57,
+        "component_ASan": true,
+        "whole_GAME_ASan": false,
+        "original_native_execution": false,
+        "full_Look_family_accepted": false,
+        "dedicated_Look_frame_accepted": false,
+        "game_acceptance": false,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0291/README.md"
+      },
+      "original_flow": "evidence/iteration-0291/ORIGINAL_LOOK_FLOW.json"
     },
     "independent_named_ancestor_commands": {
       "id": "E0292-independent-named-ancestor-commands",
@@ -2394,6 +2416,24 @@
       "game_acceptance": false,
       "performance_claim": false,
       "evidence": "evidence/iteration-0290/README.md"
+    },
+    "look_stop_state_composition": {
+      "id": "E0293-look-stop-state-only-composition",
+      "iteration": 291,
+      "status": "LOOK_STOP_STATE_ONLY_COMPOSITION_COMPONENT_PASS",
+      "active_production_changed": true,
+      "proposal_applied": false,
+      "source_src_tree": "4c191e9a9658f1adc4228c753ad1934d124ed5a4",
+      "cases_per_configuration": 76,
+      "control_cases": 57,
+      "component_ASan": true,
+      "whole_GAME_ASan": false,
+      "original_native_execution": false,
+      "full_Look_family_accepted": false,
+      "dedicated_Look_frame_accepted": false,
+      "game_acceptance": false,
+      "performance_claim": false,
+      "evidence": "evidence/iteration-0291/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -3005,21 +3045,21 @@
     }
   ],
   "next_architecture_task": {
-    "id": "USER-20261210_LOOK_STATE_PHASE_COMPOSITION",
+    "id": "USER-20261210_LOOK_NODES_FRAME_COMPOSITION",
     "status": "IN_PROGRESS",
-    "mechanism": "USER-20261210_LOOK_STATE_PHASE_COMPOSITION / P1/P2: проверить связанную последовательность SetLookAtAnimNodes → named face/body → SetLookAnims → SetLookAt/SetLookAtYawLimits → настоящий dedicated step → StopLookAt → повторное получение цели, с реальными фазами/ресурсами и владельцами событий. TARGET/YAW_LIMITS допускают state-only prephase; NODES/STOP изменяют узлы и требуют корректного deep-clone/commit, их нельзя добавить к shallow state-only пути. Для каждого связанного метода сохранить covered/fixed/BLOCKED evidence до новой пользовательской сборки. CanSee отдельно BLOCKED genuine perception provider, без константы/clear-ray fallback. Сохранить результат E0292 и ранее доказанные алгоритмы; никаких последовательных игровых probes каждого метода.",
+    "mechanism": "USER-20261210_LOOK_NODES_FRAME_COMPOSITION / P1/P2: по ORIGINAL_LOOK_FLOW.json связать реальный lookThread init/NODES и actual dedicated G_Cod1ActorLookFrame с текущей позой/eye/tag provider, фазами и named owner. NODES/frame действительно пишут дерево: нужен deep-clone/phase/current/resource/notify commit, не borrowed state-only staging. Stop уже state-only, его active/speed меняются сразу, decay принадлежит следующему dedicated шагу; не вводить lazy step. Учитывать настоящий порядок lookAtTarget: initial/refresh TARGET → GetEye/GetTagAngles → SetLookAnims/limits и eye SetAnim → wait0.05 → finish eye resets → Stop → stop-looking notify; повторный вход/endon и actual notify owner ещё pending. Повторно использовать E0292/E0293 и прежние pose witnesses без неизменных reruns. CanSee source-gated, но genuine perception provider всё ещё BLOCKED. Каждая связанная строка covered/fixed/BLOCKED перед одной batch user build/game acceptance; без actor/mission whitelist, original GSC/clientcamera/Pathfinder edits.",
     "dependencies": [
-      "E0292 disjoint named command component accepted",
-      "LOOK_CONTROL_REVIEW.md and LOOK_CONTROL_INVENTORY.json",
-      "Actual current phase/pose/notify owners; no shallow node staging"
+      "E0292 independent named ancestor commands",
+      "E0293 Stop state-only and source Look flow",
+      "Actual deep-clone/phase/current pose/notify owner"
     ],
     "acceptance": [
-      "Connected nodes/named/commands/target/limits/step/stop/reacquisition component with atomic refusal",
+      "Real source-relevant NODES and dedicated frame/pose/decay composition",
       "Each connected matrix row covered/fixed/BLOCKED before batch user game build",
-      "Compile changed GAME; reuse230cases/config unless changed dependency",
-      "No CanSee constant/clear-ray fallback; no full Training claim from components"
+      "No shallow grant to NODES/frame; no lazy clock/constant CanSee",
+      "Compile changed GAME; reuse existing proofs by dependency"
     ],
-    "evidence": "evidence/iteration-0290/README.md"
+    "evidence": "evidence/iteration-0291/README.md"
   },
   "current_test_build": {
     "source_commit": "fa1c2ac815dfe254e072a6ad8cc130b5ace64155",

@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "iteration": 291,
+  "experiment": "E0293",
+  "status": "LOOK_STOP_STATE_ONLY_COMPOSITION_COMPONENT_PASS",
+  "parent": "52ae59c1c55738031e87706b342ca2dfbdb06a53",
+  "source_before": "e2a8f129c02692a1f71c62b5c597af8d97ad343d",
+  "source_after": "4c191e9a9658f1adc4228c753ad1934d124ed5a4",
+  "production_changed": true,
+  "shared_interface_changed": false,
+  "original_stop_span": {
+    "schema": 1,
+    "original_GAME_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+    "RVA": "0005ed10",
+    "bytes": 38,
+    "sha256": "6a3bdbbf19c6f0fbc3380c5aa607641458f6879dee3f0f97e8f4f34c0f2ec05d",
+    "semantics": "Closed leaf: reads speed argument, writes active=0, conditionally writes speed when >20; no calls, tree, clock, notify or nodes writes. Compare source raw labels2005ED10..2005ED35.",
+    "original_native_execution": false,
+    "status": "STATIC_CLOSED_LEAF_QUALIFIED",
+    "comparison_constant": {
+      "RVA": "0009a1e8",
+      "uint32_bits": "41a00000",
+      "value": 20
+    },
+    "observed_instructions": 9,
+    "calls": 0,
+    "branches": 1,
+    "write_cells": [
+      "Actor+1dc active",
+      "Actor+1f4 speed"
+    ],
+    "selected_port_state_offsets": [
+      0,
+      24
+    ],
+    "source_helper": "C1AL14_StopRaw",
+    "helper_file_sha256": "a760319fb70c21e643e17335bbb8726d602792ff4cb15a25cec334487fadc362",
+    "method": "Bounded dumpbin range0x2005ED10..0x2005ED35 plus original PE section/constant verification; original binary/code not published."
+  },
+  "corrected_assumption": "Stop is state-only; only Nodes/frame emit tree commands. Earlier shared NODES/STOP write classification was incorrect.",
+  "results": {
+    "control": {
+      "cases": 57,
+      "path": "control-receipt.json",
+      "sha256": "bd0b4b99d0c64ed1d6b1c2a608ed0996eba2bc644c1911bc4b1af872ef66f442",
+      "binary_sha256": "b6792ac6443f37ed31c2dd2dca14d929b72d301596c0526f4431d1a704876436"
+    },
+    "plain": {
+      "cases": 76,
+      "path": "plain-receipt.json",
+      "sha256": "d99552d13a0ec6048262ef56237dc8257aa807cac911adc07d190f7ab5f2d996",
+      "binary_sha256": "bb2f077a8e77796b8d4f839502903555ac32035f3039c83d98b84149d3868c4a"
+    },
+    "asan": {
+      "cases": 76,
+      "path": "asan-receipt.json",
+      "sha256": "ee8cfaab2e106830d7bed7b3e3b0c820831fc06efa17e4ff698ff7eee5cfec4a",
+      "binary_sha256": "5caef7a9bf39bc976cf0aca51c8fe21aa68aa37421fa53eb0471513873c2ef0c"
+    }
+  },
+  "control_early_stop_refusals": 27,
+  "candidate_corresponding_early_acceptances": 27,
+  "same_tick_stop_controls": 24,
+  "unchanged_inputs": {
+    "src/game/bg_cod1_actor_look14.h": "a760319fb70c21e643e17335bbb8726d602792ff4cb15a25cec334487fadc362",
+    "src/game/gsc_host/g_cod1_actor_generic_host.inc": "9f7d35998a25ad10d3ea88fcc9e3d22f9b810830c1727adaa344ce96e3de1481",
+    "ActorLookApply": "fe6963d6c5930309700fec08ea0510506375757e18771673701abb6c92044776",
+    "ActorLookBinding": "cb5b2030b7f1196409c26f81d0f5ed6b7be84e540ac3ee8e9c3626569ce110c7",
+    "ActorLookInvokeCore": "d68d406c6827b5e8a70a2a9798ba7d71df6955769474f2fafc2dbabb68a9a119",
+    "G_Cod1ActorLookFrame": "26eef00b9bbfb08196b07742f55eddf977de64334cac17b6f8ea8d5452b4d636"
+  },
+  "limits": [
+    "Actual named registration and Look Apply/Core/Face predicates; outer LookInvokeCore, VM/Session/resource/controller lifecycle remain boundary services.",
+    "Current callback models actual LookScope time/epoch requirements; it is not the full map/pose owner.",
+    "Nodes initialized at committed tick; old selected tree/Face clock stays3750 while command host3800. No dedicated frame/pose/decay execution.",
+    "NODES prephase still refuses; do not extend borrowed state-only staging to node writers.",
+    "Full original look script/notify cancellation/CanSee/perception/Training/us_intro not accepted.",
+    "No original code/game/audio/GUI execution or performance benchmark."
+  ],
+  "attempts": [
+    "Control-v1 postphase accepted clone was incorrectly asserted to retain pointers; corrected baseline expectation, no production change.",
+    "Control-v2 first wrapper refused existing supervisor filename before child creation; used unique prefix.",
+    "Candidate-v1/v2 exposed authored current callback returning true after a time change. Corrected fixture to model real LookScope time/epoch fences; no production fence disabled. Final control/candidate rerun from identical final fixture.",
+    "dumpbin range initially omitted0x and refused; correct bounded range qualified actual38-byte native leaf."
+  ],
+  "distributed": false,
+  "performance_claim": false
+}
