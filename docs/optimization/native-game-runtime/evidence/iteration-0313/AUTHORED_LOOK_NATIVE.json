@@ -1,0 +1,193 @@
+{
+  "experiment": "E0315",
+  "source_head": "10653187287476d56cf84cc6d63c0a82fef84342",
+  "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "scope_question": "Which stock Look notification wakes the initial GetEye task, and is that notification or task dispatched during the observed native partial window?",
+  "scope_expected": "Correlate the authored sender, woken task, actual frame phase and GetEye receiver with the native Step/Drain/resume timeline.",
+  "scope_outside": "This launch supplies no gameplay input. It qualifies reached stock Look dispatch and excludes full Training/us_intro, unvisited Look senders, and performance.",
+  "sv_fps": 20,
+  "private_report": {
+    "bytes": 33602,
+    "sha256": "656364772aaecc7ffe47a99fae83e533ffa7f4f0cbe7f6de68e48156121ca8cf"
+  },
+  "private_raw_logs": {
+    "console.log": {
+      "bytes": 278648,
+      "sha256": "c4e03fdf90c37d6969516bfdda766637878b6d024d2e4c66ecda18720c72152c"
+    },
+    "stderr.log": {
+      "bytes": 48491,
+      "sha256": "556c398fac8a106b8af3a5402f7f7d33a958a4531867df36e5bbe8ea630a69c1"
+    },
+    "stdout.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "runtime_inputs": {
+    "WolfSP.exe": {
+      "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b",
+      "bytes": 1985536
+    },
+    "qagamex86.dll": {
+      "sha256": "1be31f0451c8e8d3464669724868c8a76415f79d20324496a6c76abdaa03919d",
+      "bytes": 4106240
+    },
+    "cgamex86.dll": {
+      "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+      "bytes": 1221632
+    },
+    "uix86.dll": {
+      "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+      "bytes": 320000
+    }
+  },
+  "loaded_modules": {
+    "libgallium_wgl.dll": {
+      "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+      "bytes": 52116480
+    },
+    "qagamex86.dll": {
+      "sha256": "1be31f0451c8e8d3464669724868c8a76415f79d20324496a6c76abdaa03919d",
+      "bytes": 4106240
+    },
+    "opengl32.dll": {
+      "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+      "bytes": 105472
+    },
+    "uix86.dll": {
+      "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+      "bytes": 320000
+    },
+    "cgamex86.dll": {
+      "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+      "bytes": 1221632
+    }
+  },
+  "original_inputs_unchanged": true,
+  "owned_child_reaped": true,
+  "wall_seconds_watchdog_only": 121.58387640002184,
+  "host_session_started": [
+    {
+      "line": 1469,
+      "text": "[GSC R77] started at game time 950ms"
+    }
+  ],
+  "game_events": [
+    {
+      "line": 1640,
+      "text": "[E0313 UI] active=8 menu=7 focused=pregame pause=1"
+    },
+    {
+      "line": 1641,
+      "text": "[E0313 UI] Escape left pause active; using the native menu close handler"
+    },
+    {
+      "line": 1642,
+      "text": "[E0313 UI] pause=0 catcher=0"
+    },
+    {
+      "line": 1739,
+      "text": "[E0313 EYE_COMPLETE] slot=199 tick=4000 reply=1 ok=1"
+    },
+    {
+      "line": 1743,
+      "text": "[E0313 PARTIAL] slot=199 frame=61 tick=4000 iteration=1 open=1 done=0 pending=0 next=0 permit=0"
+    },
+    {
+      "line": 1744,
+      "text": "[E0313 RESUME] slot=199 frame=61 iteration=1"
+    }
+  ],
+  "vm_events": [
+    {
+      "line": 127,
+      "text": "[E0314 NOTIFY] slot=199 frame=61 tick=3050 bucket=3000 event=single anim payload=dialogue woken=1"
+    },
+    {
+      "line": 128,
+      "text": "[E0314 BEGIN] slot=199 frame=61 bucket=3000"
+    },
+    {
+      "line": 129,
+      "text": "[E0314 TASK] frame=61 bucket=3000 serial=370 root=maps/_anim::animscriptDoNoteTracksThread current=animscripts/shared::DoNoteTracks pc=6043"
+    },
+    {
+      "line": 130,
+      "text": "[E0314 END] slot=199 frame=61 bucket=3000 ok=1"
+    }
+  ],
+  "last_successful_eye_host_ms": 34800,
+  "look_senders": [
+    {
+      "line": 2,
+      "text": "[E0315 NOTIFY] owner=199/228 task=189 root=maps/training::foley sender=animscripts/shared::LookAtEntity line=110 frame=0 tick=0 bucket=0 open=0 controller=0 event=look now woken=1"
+    }
+  ],
+  "look_wakes": [
+    {
+      "line": 1,
+      "text": "[E0315 WAKE] owner=199/228 task=22 cert_owner=199/228 frame=0 tick=0 bucket=0 event=look now"
+    }
+  ],
+  "look_children": [
+    {
+      "line": 3,
+      "text": "[E0315 CHILD] parent=22 child=239 caller=animscripts/look::lookThread line=38 cert_owner=199/228 frame=1 tick=50 bucket=0 open=1 controller=0"
+    }
+  ],
+  "look_eye_calls": 281,
+  "look_eye_first": [
+    {
+      "line": 4,
+      "text": "[E0315 EYE] receiver=0/1 task=239 cert_owner=199/228 root=animscripts/look::lookAtTarget call=lookAtTarget line=142 frame=1 tick=50 bucket=0 open=1 controller=0"
+    },
+    {
+      "line": 5,
+      "text": "[E0315 EYE] receiver=0/1 task=239 cert_owner=199/228 root=animscripts/look::lookAtTarget call=lookAtTarget line=176 frame=1 tick=50 bucket=0 open=1 controller=0"
+    },
+    {
+      "line": 6,
+      "text": "[E0315 EYE] receiver=199/228 task=239 cert_owner=199/228 root=animscripts/look::lookAtTarget call=lookAtTarget line=185 frame=1 tick=50 bucket=0 open=1 controller=0"
+    },
+    {
+      "line": 7,
+      "text": "[E0315 EYE] receiver=0/1 task=239 cert_owner=199/228 root=animscripts/look::lookAtTarget call=lookAtTarget line=176 frame=2 tick=100 bucket=50 open=1 controller=0"
+    },
+    {
+      "line": 8,
+      "text": "[E0315 EYE] receiver=199/228 task=239 cert_owner=199/228 root=animscripts/look::lookAtTarget call=lookAtTarget line=185 frame=2 tick=100 bucket=50 open=1 controller=0"
+    },
+    {
+      "line": 9,
+      "text": "[E0315 EYE] receiver=0/1 task=239 cert_owner=199/228 root=animscripts/look::lookAtTarget call=lookAtTarget line=176 frame=3 tick=150 bucket=100 open=1 controller=0"
+    }
+  ],
+  "look_linked_tasks": [
+    {
+      "task": 239,
+      "eye_calls": 281,
+      "first": {
+        "line": 4,
+        "text": "[E0315 EYE] receiver=0/1 task=239 cert_owner=199/228 root=animscripts/look::lookAtTarget call=lookAtTarget line=142 frame=1 tick=50 bucket=0 open=1 controller=0"
+      },
+      "last": {
+        "line": 288,
+        "text": "[E0315 EYE] receiver=199/228 task=239 cert_owner=199/228 root=animscripts/look::lookAtTarget call=lookAtTarget line=185 frame=140 tick=7000 bucket=6950 open=1 controller=0"
+      }
+    }
+  ],
+  "issued_partial_windows": 1,
+  "window_notify_woken": 1,
+  "window_geteye": 0,
+  "measured_performance": false,
+  "full_training_attempt": false,
+  "campaign_acceptance": false,
+  "preliminary_observer": {
+    "report": {
+      "bytes": 33571,
+      "sha256": "ac51355f6baf5d1a81875d5eba39fd7b6e5d2e3e435e465f25c912abdb47e306"
+    },
+    "note": "Sender/receiver and phase before explicit child-parent trace"
+  }
+}

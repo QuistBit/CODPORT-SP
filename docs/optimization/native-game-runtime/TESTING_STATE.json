@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 312,
+  "last_completed_development_iteration": 313,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 248,
+    "completed_iterations_since_anchor": 249,
     "next_full_training_window": [
       70,
       72
@@ -1326,116 +1326,70 @@
       }
     ],
     "last_research_result": {
-      "iteration": 312,
-      "experiment": "E0314",
-      "status": "NATIVE_PARTIAL_WAITER_IDENTIFIED_NO_GETEYE",
-      "source_parent": "3e55f32cf50ac2beee1d70af3c4b3ab18956ad23",
+      "iteration": 313,
+      "experiment": "E0315",
+      "status": "AUTHORED_LOOK_OPEN_AND_CROSS_OWNER_ISSUED_QUEUE_QUALIFIED",
+      "source_parent": "10653187287476d56cf84cc6d63c0a82fef84342",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
       "proposal_applied": false,
       "observation_GAME_compile": true,
       "ABI_run": true,
-      "observation_GAME_sha256": "256bf3c18e9b8bf865d5ea5044faedfded2b4c68f3a11ae56456fa061cd43346",
-      "reused_component_iteration": 311,
-      "native_partial_owner_slot": 199,
+      "observation_GAME_sha256": "1be31f0451c8e8d3464669724868c8a76415f79d20324496a6c76abdaa03919d",
+      "component_plain": 16,
+      "component_ASan": 16,
+      "component_physical_queries_per_configuration": 48,
+      "component_issued_queries_per_configuration": 24,
+      "assigned_identity_domains": [
+        "controller",
+        "task",
+        "receiver"
+      ],
+      "actual_startup_authored_look_open": true,
+      "actual_startup_actor_and_player_geteye": true,
       "native_partial_frame": 61,
       "native_partial_host_ms": 4000,
-      "native_partial_logical_ms": 3050,
-      "native_partial_bucket": 3000,
-      "notification": "single anim / dialogue",
-      "waiter_serial": 372,
-      "waiter": "animscripts/shared::DoNoteTracks",
-      "woken": 1,
-      "actual_issued_geteye": 0,
+      "actual_native_partial_look_calls": 0,
       "actual_closed_ASB_read": false,
-      "original_lexical_effective_modules": 809,
+      "stock_actor_to_actor_candidate": "maps/training::go_gate:316 Elder -> Foley",
       "full_training_attempt": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0312/README.md",
-      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0313. Сопоставить оригинальные отправители LookAtEntity/LookAtPosition с очередью фаз и владельцами lookThread/WaitForEyesOnlyLook. В Training точные штатные места есть в foley и go_gate. Выбрать событие, которое ставит такую задачу в выданный run_current одновременно с частичным шагом, и подтвердить естественные игровые предпосылки. Проверить self и targetEntity отдельно: у задачи, владельца шага и назначения запроса могут быть разные аллокации. Различать попадание в кэш того же тика и ASB-чтение при промахе. Сохранять отдельные SourcePose и ArmFrame/Step/Drain, общую архитектуру, 20 Гц и порядок. Полные Look, logical7000 и Training→us_intro остаются открытыми. Сравнение стоимости после квалификации общего допуска."
+      "evidence": "evidence/iteration-0313/README.md",
+      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0313. Штатный положительный кандидат для проверки двух актёров — Elder→Foley в training::go_gate:316 после objective2_complete, активации start_gate и реплики Elder. Для будущего прогона сначала обеспечить достижение этих целей естественным вводом. Сопоставить новый Look с текущей фазой и реальными окнами partial до и после постановки задачи. При промахе кэша отдельно проверить получателя с текущим и предыдущим деревом. Не присваивать получателю разрешения контроллера. Аргумент источника, ресурс и отзыв владения остаются самостоятельными проверками. Сеанс без игрового ввода оставляет logical7000 и полный переход Training→us_intro неподтверждёнными. Сохранять общий путь по картам, 20 Гц и семантику resume без активации экспериментального патча до живого подтверждения."
     },
     "last_component_result": {
-      "iteration": 311,
-      "experiment": "E0313",
-      "status": "CONNECTED_NATIVE_GETEYE_AND_PARTIAL_RESUME_WITHOUT_CLOSED_QUERY",
-      "source_parent": "88a7e78e40eb63029905a2262ea63f85c2305138",
+      "iteration": 313,
+      "experiment": "E0315",
+      "status": "AUTHORED_LOOK_OPEN_AND_CROSS_OWNER_ISSUED_QUEUE_QUALIFIED",
+      "source_parent": "10653187287476d56cf84cc6d63c0a82fef84342",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
       "proposal_applied": false,
-      "proposed_files": [
-        "src/game/cod1_gsc/gsc_fixture.c",
-        "src/game/cod1_gsc/gsc_vm_spatial_natives.inc",
-        "src/game/cod1_gsc/gsc_session.c",
-        "src/game/cod1_gsc/gsc_spatial_borrow.h",
-        "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
-        "src/game/gsc_host/g_cod1_training_turret_host.inc",
-        "src/game/g_cod1_spatial_borrow.h",
-        "src/game/gsc_host/g_cod1_actor_pose_read.h",
-        "src/game/gsc_host/g_cod1_actor_pose_read.inc",
-        "src/game/gsc_host/g_cod1_actor_face_frame.inc",
-        "src/game/gsc_host/g_cod1_actor_scripted_frame.inc",
-        "src/game/gsc_host/g_cod1_actor_look_host.inc",
-        "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc",
-        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc",
-        "src/game/gsc_host/g_cod1_actor_controller_animation.inc",
-        "src/game/gsc_host/g_cod1_actor_face_tags.inc"
+      "observation_GAME_compile": true,
+      "ABI_run": true,
+      "observation_GAME_sha256": "1be31f0451c8e8d3464669724868c8a76415f79d20324496a6c76abdaa03919d",
+      "component_plain": 16,
+      "component_ASan": 16,
+      "component_physical_queries_per_configuration": 48,
+      "component_issued_queries_per_configuration": 24,
+      "assigned_identity_domains": [
+        "controller",
+        "task",
+        "receiver"
       ],
-      "delta_from_E0312": [
-        "src/game/gsc_host/g_cod1_training_turret_host.inc",
-        "src/game/g_cod1_spatial_borrow.h",
-        "src/game/gsc_host/g_cod1_actor_pose_read.inc",
-        "src/game/gsc_host/g_cod1_actor_look_host.inc"
-      ],
-      "configurations": [
-        "plain",
-        "ASan"
-      ],
-      "ASB_regression_cases_per_configuration": 16,
-      "closed_without_native_owner_per_configuration": 4,
-      "initial_row_without_native_owner_per_configuration": 4,
-      "exact_completion_handoffs_per_configuration": 12,
-      "wrong_completion_arguments_refused_per_configuration": 36,
-      "connected_diagnostic_runs": 5,
-      "connected_pause_cleared": true,
-      "proposal_first_failure_host_ms": 1000,
-      "proposal_first_failure_phase": 1,
-      "actual_GAME_initial_row_admitted": true,
-      "diagnostic_stage": [
-        "slot=199 stage=completion_registration"
-      ],
-      "actual_GAME_first_eye_cache_publication": true,
-      "native_marker_counts": {
-        "UI": 3,
-        "INIT_ROW": 1,
-        "EYE": 2051,
-        "EYE_COMPLETE": 2051,
-        "TAG": 0,
-        "WIRE": 0,
-        "PREPARED": 16,
-        "PARTIAL": 1,
-        "QUERY": 0,
-        "COMMIT": 0,
-        "RESUME": 1
-      },
-      "actual_GAME_partial_resume_witness": {
-        "owner_slot": 199,
-        "frame": 61,
-        "host_ms": 4000
-      },
-      "actual_GAME_Phase6_pose": false,
-      "actual_GAME_busy_borrow": false,
-      "proposed_GAME_compile": true,
-      "proposed_ABI_run": true,
-      "proposed_GAME_sha256": "f6194b5e4d6beb87c9227097f959ec782e6dc223550fc73b493496c90513515d",
+      "actual_startup_authored_look_open": true,
+      "actual_startup_actor_and_player_geteye": true,
+      "native_partial_frame": 61,
+      "native_partial_host_ms": 4000,
+      "actual_native_partial_look_calls": 0,
+      "actual_closed_ASB_read": false,
+      "stock_actor_to_actor_candidate": "maps/training::go_gate:316 Elder -> Foley",
       "full_training_attempt": false,
-      "game_acceptance": "PENDING_NATURAL_OBJECTIVES_AND_LIVE_PARTIAL",
       "performance_claim": false,
-      "evidence": "evidence/iteration-0311/README.md",
-      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0313. По наблюдённой связке slot 199 / frame 61 исследовать выданный run_current и реально разбуженные задачи после Step→Drain. Трассировать вход issued GetEye перед проверкой кэша, поскольку в host 4000 мс обычный запрос того же актёра уже заполнил кэш до Step. Найти штатный путь с чтением закрытой строки при промахе кэша и проверить публикацию при том же owner/lease/frame/resource и отказ при отзыве. Сохранять отдельные SourcePose и ArmFrame/Step/Drain, общую архитектуру, 20 Гц и порядок. Следующая игровая попытка требует основания по reachable задаче. Полные Look, logical7000 и Training→us_intro проверяются отдельно при естественных целях. Перед активацией проверить общий путь по картам и профилям и измерить стоимость доступа относительно оригинального ENGINE/GAME при равной работе.",
-      "active_GAME_control_witness_host_ms": 67250,
-      "prototype_tower_note_witness_host_ms": 89950
+      "evidence": "evidence/iteration-0313/README.md",
+      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0313. Штатный положительный кандидат для проверки двух актёров — Elder→Foley в training::go_gate:316 после objective2_complete, активации start_gate и реплики Elder. Для будущего прогона сначала обеспечить достижение этих целей естественным вводом. Сопоставить новый Look с текущей фазой и реальными окнами partial до и после постановки задачи. При промахе кэша отдельно проверить получателя с текущим и предыдущим деревом. Не присваивать получателю разрешения контроллера. Аргумент источника, ресурс и отзыв владения остаются самостоятельными проверками. Сеанс без игрового ввода оставляет logical7000 и полный переход Training→us_intro неподтверждёнными. Сохранять общий путь по картам, 20 Гц и семантику resume без активации экспериментального патча до живого подтверждения."
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1554,34 +1508,37 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "iteration": 312,
-      "experiment": "E0314",
-      "status": "NATIVE_PARTIAL_WAITER_IDENTIFIED_NO_GETEYE",
-      "source_parent": "3e55f32cf50ac2beee1d70af3c4b3ab18956ad23",
+      "iteration": 313,
+      "experiment": "E0315",
+      "status": "AUTHORED_LOOK_OPEN_AND_CROSS_OWNER_ISSUED_QUEUE_QUALIFIED",
+      "source_parent": "10653187287476d56cf84cc6d63c0a82fef84342",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
       "proposal_applied": false,
       "observation_GAME_compile": true,
       "ABI_run": true,
-      "observation_GAME_sha256": "256bf3c18e9b8bf865d5ea5044faedfded2b4c68f3a11ae56456fa061cd43346",
-      "reused_component_iteration": 311,
-      "native_partial_owner_slot": 199,
+      "observation_GAME_sha256": "1be31f0451c8e8d3464669724868c8a76415f79d20324496a6c76abdaa03919d",
+      "component_plain": 16,
+      "component_ASan": 16,
+      "component_physical_queries_per_configuration": 48,
+      "component_issued_queries_per_configuration": 24,
+      "assigned_identity_domains": [
+        "controller",
+        "task",
+        "receiver"
+      ],
+      "actual_startup_authored_look_open": true,
+      "actual_startup_actor_and_player_geteye": true,
       "native_partial_frame": 61,
       "native_partial_host_ms": 4000,
-      "native_partial_logical_ms": 3050,
-      "native_partial_bucket": 3000,
-      "notification": "single anim / dialogue",
-      "waiter_serial": 372,
-      "waiter": "animscripts/shared::DoNoteTracks",
-      "woken": 1,
-      "actual_issued_geteye": 0,
+      "actual_native_partial_look_calls": 0,
       "actual_closed_ASB_read": false,
-      "original_lexical_effective_modules": 809,
+      "stock_actor_to_actor_candidate": "maps/training::go_gate:316 Elder -> Foley",
       "full_training_attempt": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0312/README.md",
-      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0313. Сопоставить оригинальные отправители LookAtEntity/LookAtPosition с очередью фаз и владельцами lookThread/WaitForEyesOnlyLook. В Training точные штатные места есть в foley и go_gate. Выбрать событие, которое ставит такую задачу в выданный run_current одновременно с частичным шагом, и подтвердить естественные игровые предпосылки. Проверить self и targetEntity отдельно: у задачи, владельца шага и назначения запроса могут быть разные аллокации. Различать попадание в кэш того же тика и ASB-чтение при промахе. Сохранять отдельные SourcePose и ArmFrame/Step/Drain, общую архитектуру, 20 Гц и порядок. Полные Look, logical7000 и Training→us_intro остаются открытыми. Сравнение стоимости после квалификации общего допуска."
+      "evidence": "evidence/iteration-0313/README.md",
+      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0313. Штатный положительный кандидат для проверки двух актёров — Elder→Foley в training::go_gate:316 после objective2_complete, активации start_gate и реплики Elder. Для будущего прогона сначала обеспечить достижение этих целей естественным вводом. Сопоставить новый Look с текущей фазой и реальными окнами partial до и после постановки задачи. При промахе кэша отдельно проверить получателя с текущим и предыдущим деревом. Не присваивать получателю разрешения контроллера. Аргумент источника, ресурс и отзыв владения остаются самостоятельными проверками. Сеанс без игрового ввода оставляет logical7000 и полный переход Training→us_intro неподтверждёнными. Сохранять общий путь по картам, 20 Гц и семантику resume без активации экспериментального патча до живого подтверждения."
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1830,8 +1787,8 @@
     "next_independent_task": {
       "id": "USER-20261210_READONLY_FRAME_VS_CLOCK_AUTHORITY",
       "status": "IN_PROGRESS",
-      "mechanism": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0313. Сопоставить оригинальные отправители LookAtEntity/LookAtPosition с очередью фаз и владельцами lookThread/WaitForEyesOnlyLook. В Training точные штатные места есть в foley и go_gate. Выбрать событие, которое ставит такую задачу в выданный run_current одновременно с частичным шагом, и подтвердить естественные игровые предпосылки. Проверить self и targetEntity отдельно: у задачи, владельца шага и назначения запроса могут быть разные аллокации. Различать попадание в кэш того же тика и ASB-чтение при промахе. Сохранять отдельные SourcePose и ArmFrame/Step/Drain, общую архитектуру, 20 Гц и порядок. Полные Look, logical7000 и Training→us_intro остаются открытыми. Сравнение стоимости после квалификации общего допуска.",
-      "evidence": "evidence/iteration-0312/README.md"
+      "mechanism": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0313. Штатный положительный кандидат для проверки двух актёров — Elder→Foley в training::go_gate:316 после objective2_complete, активации start_gate и реплики Elder. Для будущего прогона сначала обеспечить достижение этих целей естественным вводом. Сопоставить новый Look с текущей фазой и реальными окнами partial до и после постановки задачи. При промахе кэша отдельно проверить получателя с текущим и предыдущим деревом. Не присваивать получателю разрешения контроллера. Аргумент источника, ресурс и отзыв владения остаются самостоятельными проверками. Сеанс без игрового ввода оставляет logical7000 и полный переход Training→us_intro неподтверждёнными. Сохранять общий путь по картам, 20 Гц и семантику resume без активации экспериментального патча до живого подтверждения.",
+      "evidence": "evidence/iteration-0313/README.md"
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -3612,6 +3569,39 @@
       "performance_claim": false,
       "evidence": "evidence/iteration-0312/README.md",
       "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0313. Сопоставить оригинальные отправители LookAtEntity/LookAtPosition с очередью фаз и владельцами lookThread/WaitForEyesOnlyLook. В Training точные штатные места есть в foley и go_gate. Выбрать событие, которое ставит такую задачу в выданный run_current одновременно с частичным шагом, и подтвердить естественные игровые предпосылки. Проверить self и targetEntity отдельно: у задачи, владельца шага и назначения запроса могут быть разные аллокации. Различать попадание в кэш того же тика и ASB-чтение при промахе. Сохранять отдельные SourcePose и ArmFrame/Step/Drain, общую архитектуру, 20 Гц и порядок. Полные Look, logical7000 и Training→us_intro остаются открытыми. Сравнение стоимости после квалификации общего допуска."
+    },
+    "authored_look_phase_and_receiver_split": {
+      "iteration": 313,
+      "experiment": "E0315",
+      "status": "AUTHORED_LOOK_OPEN_AND_CROSS_OWNER_ISSUED_QUEUE_QUALIFIED",
+      "source_parent": "10653187287476d56cf84cc6d63c0a82fef84342",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+      "production_changed": false,
+      "proposal_applied": false,
+      "observation_GAME_compile": true,
+      "ABI_run": true,
+      "observation_GAME_sha256": "1be31f0451c8e8d3464669724868c8a76415f79d20324496a6c76abdaa03919d",
+      "component_plain": 16,
+      "component_ASan": 16,
+      "component_physical_queries_per_configuration": 48,
+      "component_issued_queries_per_configuration": 24,
+      "assigned_identity_domains": [
+        "controller",
+        "task",
+        "receiver"
+      ],
+      "actual_startup_authored_look_open": true,
+      "actual_startup_actor_and_player_geteye": true,
+      "native_partial_frame": 61,
+      "native_partial_host_ms": 4000,
+      "actual_native_partial_look_calls": 0,
+      "actual_closed_ASB_read": false,
+      "stock_actor_to_actor_candidate": "maps/training::go_gate:316 Elder -> Foley",
+      "full_training_attempt": false,
+      "performance_claim": false,
+      "evidence": "evidence/iteration-0313/README.md",
+      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0313. Штатный положительный кандидат для проверки двух актёров — Elder→Foley в training::go_gate:316 после objective2_complete, активации start_gate и реплики Elder. Для будущего прогона сначала обеспечить достижение этих целей естественным вводом. Сопоставить новый Look с текущей фазой и реальными окнами partial до и после постановки задачи. При промахе кэша отдельно проверить получателя с текущим и предыдущим деревом. Не присваивать получателю разрешения контроллера. Аргумент источника, ресурс и отзыв владения остаются самостоятельными проверками. Сеанс без игрового ввода оставляет logical7000 и полный переход Training→us_intro неподтверждёнными. Сохранять общий путь по картам, 20 Гц и семантику resume без активации экспериментального патча до живого подтверждения."
     }
   },
   "pending_game_acceptance": [
@@ -4336,7 +4326,7 @@
   "next_architecture_task": {
     "id": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION",
     "status": "IN_PROGRESS",
-    "mechanism": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0313. Сопоставить оригинальные отправители LookAtEntity/LookAtPosition с очередью фаз и владельцами lookThread/WaitForEyesOnlyLook. В Training точные штатные места есть в foley и go_gate. Выбрать событие, которое ставит такую задачу в выданный run_current одновременно с частичным шагом, и подтвердить естественные игровые предпосылки. Проверить self и targetEntity отдельно: у задачи, владельца шага и назначения запроса могут быть разные аллокации. Различать попадание в кэш того же тика и ASB-чтение при промахе. Сохранять отдельные SourcePose и ArmFrame/Step/Drain, общую архитектуру, 20 Гц и порядок. Полные Look, logical7000 и Training→us_intro остаются открытыми. Сравнение стоимости после квалификации общего допуска.",
+    "mechanism": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0313. Штатный положительный кандидат для проверки двух актёров — Elder→Foley в training::go_gate:316 после objective2_complete, активации start_gate и реплики Elder. Для будущего прогона сначала обеспечить достижение этих целей естественным вводом. Сопоставить новый Look с текущей фазой и реальными окнами partial до и после постановки задачи. При промахе кэша отдельно проверить получателя с текущим и предыдущим деревом. Не присваивать получателю разрешения контроллера. Аргумент источника, ресурс и отзыв владения остаются самостоятельными проверками. Сеанс без игрового ввода оставляет logical7000 и полный переход Training→us_intro неподтверждёнными. Сохранять общий путь по картам, 20 Гц и семантику resume без активации экспериментального патча до живого подтверждения.",
     "document": "ANIMATION_COMMAND_PHASE_REVIEW.md",
     "regression_subtask": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY",
     "previous_task": {
@@ -4357,9 +4347,9 @@
       "evidence": "evidence/iteration-0296/README.md"
     },
     "dependencies": [
-      "E0314 issued partial DoNoteTracks and original Look event sites",
-      "E0313 physical GetEye completion and actual partial Step/Drain/resume",
-      "E0311 exact VM issued-bucket provenance"
+      "E0315 exact authored Look startup, three-identity component and stock actor-to-actor sender",
+      "E0314 partial DoNoteTracks trace",
+      "E0313 physical GetEye completion and actual partial Step/Drain/resume"
     ],
     "acceptance": [
       "Typed synchronous query read bound to allocation/time/frame/tree/resource/final callback fences",
@@ -4367,7 +4357,7 @@
       "Actual producers/consumers qualified without fake native state, components/ASan then GAME/ABI before activation"
     ],
     "parent_task_id": "USER-20261210_ANIMATION_COMMAND_PHASE_ARCHITECTURE",
-    "current_subtask_id": "LOOK_WAITER_REACHABILITY_IN_NATIVE_PARTIAL_BUCKET"
+    "current_subtask_id": "ELDER_FOLEY_STOCK_LOOK_AND_CLOSED_RECEIVER_ADMISSION"
   },
   "current_test_build": {
     "source_commit": "b80197ac7d19ee6dbeb936fffc3eaa28de6c0775",
