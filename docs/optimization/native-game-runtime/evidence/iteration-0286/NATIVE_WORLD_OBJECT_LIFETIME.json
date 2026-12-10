@@ -1,0 +1,205 @@
+{
+  "schema": 1,
+  "iteration": 286,
+  "experiment": "E0288",
+  "status": "NATIVE_WORLD_CLASS_CACHE_ALIAS_PASS",
+  "parent": "f03b23b497b14574f12055a0a78a4bc218b1732a",
+  "active_src_tree": "8d4fbe69f7bdd68705ace41a48a6b234d6522be0",
+  "production_changed": false,
+  "original_bytes_published": false,
+  "original_ENGINE_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "original_GAME_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "API53": {
+    "index": 53,
+    "slot": "0x200e9a0c",
+    "actual_target": "0x45fad0",
+    "table_sha256": "b1caf78848d7212ffbba1045faf61aea2d5304a46ab46b86a87d970e19bd7588",
+    "GAME_tail_thunk": {
+      "address": "0x200300d0",
+      "end_exclusive": "0x200300d6",
+      "bytes": 6,
+      "sha256": "6e7f9f7fa114da12861eebe0fee1fc7dffff928b44cd4a007385f4f863583176"
+    },
+    "closed_ENGINE_body": {
+      "address": "0x45fad0",
+      "end_exclusive": "0x45fb99",
+      "bytes": 201,
+      "sha256": "15cc2533df4d3c7876f41d7350677ccaef855598142c2ea26773b8d096386742",
+      "instruction_count": 56,
+      "internal_direct_branches": [
+        {
+          "site": "0x45fad7",
+          "target": "0x45fb98"
+        },
+        {
+          "site": "0x45fae7",
+          "target": "0x45fb97"
+        },
+        {
+          "site": "0x45fb04",
+          "target": "0x45fb3b"
+        },
+        {
+          "site": "0x45fb4f",
+          "target": "0x45fb86"
+        },
+        {
+          "site": "0x45fb8e",
+          "target": "0x45faf0"
+        }
+      ],
+      "direct_calls": [
+        {
+          "site": "0x45faf9",
+          "target": "0x45def0"
+        },
+        {
+          "site": "0x45fb2f",
+          "target": "0x45e2c0"
+        },
+        {
+          "site": "0x45fb36",
+          "target": "0x45ead0"
+        },
+        {
+          "site": "0x45fb44",
+          "target": "0x45def0"
+        },
+        {
+          "site": "0x45fb7a",
+          "target": "0x45e2c0"
+        },
+        {
+          "site": "0x45fb81",
+          "target": "0x45ead0"
+        }
+      ],
+      "last_instruction_RET": true
+    }
+  },
+  "executed": {
+    "configurations": [
+      "plain",
+      "ASan-host"
+    ],
+    "cases_per_configuration": 1,
+    "actual_native_initializers": [
+      "MT45b670",
+      "VM462e30",
+      "class-directory45f9b0 with two real output rows"
+    ],
+    "world_entity_number": 2046,
+    "world_class": 0,
+    "cached_object_kind": 13,
+    "cached_metadata": "0x6d",
+    "same_world_cache_reuses_object": true,
+    "other_class_same_number_metadata": "0x16d",
+    "native_object_ids": {
+      "world": 8,
+      "other_class": 9,
+      "ordinary_entity": 10,
+      "rebuilt_world": 4
+    },
+    "Value_aliases": 2,
+    "after_actual_class_directory_retire": {
+      "cache_absent": true,
+      "world_kind": 13,
+      "world_extra_references": 1,
+      "world_entity_number": 2046
+    },
+    "rebuilt_cache_old_alias_distinct": true,
+    "final_old_Value_release_recycles_row": true,
+    "fresh_world_unchanged": true,
+    "object_rows_roots_or_ready_flags_seeded": false,
+    "actual_GAME_thunk_executed": false,
+    "full_map_VM_shutdown_executed": false,
+    "script_fields_or_armed_notify_executed": false,
+    "native_machine_code_ASan_instrumented": false
+  },
+  "interpretation": [
+    "World2046/class0 is an ordinary cached entity object of low kind13 and tag7 Value, not a separate retail world tag. Tag7 publication proof is reused from E0080.",
+    "The same number in another class is a distinct native object; a new cache can issue a different object even while old Values retain the original. Native object IDs need not increase.",
+    "API53 retires class-directory caches and their references. Retained world Values remain kind13 here; this is not API50 individual entity invalidation type13-to17.",
+    "The retained script object does not own a native gentity allocation. A native map-owned damage-source epoch is not by itself a complete VM cache/object/field lifetime.",
+    "Full map retirement also needs real thread/field/notify/Runtime teardown order; this test deliberately does not infer that from API53 alone."
+  ],
+  "relocation": {
+    "reused_header": "../iteration-0253/native_object_relocations.inc",
+    "header_sha256": "52b189467b4bbc4127a62a4d1a714d5a4c2e40ed4e31bfb807363cd9f26e00a3",
+    "count": 614,
+    "new_relocations": 0,
+    "class_retire_absolute_operands_already_covered": 13,
+    "conditional_instruction_sequences_unchanged": 206,
+    "compiled_table_exact_both_binaries": true,
+    "method": "Exact existing absolute operands only; native relative calls/conditionals and original code flow unchanged. No success/callback/allocator stub."
+  },
+  "source_pins": [
+    {
+      "path": "src/game/g_cod1_damage_source.h",
+      "sha256": "fc3e8b59e7d6250d98e413f6243af634f53b864b0e4fe95683aff72a002f1846",
+      "required_tokens": [
+        "WORLD belongs to the map",
+        "COD1_DAMAGE_SOURCE_WORLD",
+        "worldEpoch"
+      ]
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_damage_source.inc",
+      "sha256": "a72980222c9a1763e8f611500f64bc263990e549cccf1c04429ede3b95586fc7",
+      "required_tokens": [
+        "input==&g_entities[ENTITYNUM_WORLD]",
+        "copy.kind=COD1_DAMAGE_SOURCE_WORLD",
+        "copy.worldEpoch=cod1EntityEpoch",
+        "DamageSourceWorldCurrent(copy.worldEpoch)"
+      ]
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_combat_capture.inc",
+      "sha256": "8497e28f63845aa135e7025dcc70e9dded6aea895d6073677f0cd6105303ec92",
+      "required_tokens": [
+        "snapshot.attacker.kind = GSC_EVENT_UNDEFINED",
+        "snapshot.source.kind==COD1_DAMAGE_SOURCE_ENTITY",
+        "A proper VM world value is pending"
+      ]
+    }
+  ],
+  "results": {
+    "plain": {
+      "path": "native-plain-receipt.json",
+      "sha256": "22b93ad087ef8ddf3866f7b7c852502e44421590982875e03ebdd0568e6ac3df",
+      "cases": 1,
+      "build_dir": "world-v1-plain"
+    },
+    "asan": {
+      "path": "native-asan-receipt.json",
+      "sha256": "eaaaed5f62e1bb934088fe7212fa0af60f8693f47441c888936da0f1803e0177",
+      "cases": 1,
+      "build_dir": "world-v1-asan"
+    }
+  },
+  "reused": [
+    {
+      "path": "evidence/iteration-0078/original-world-object-contract.json",
+      "sha256": "673fd6e30084f862b500e386ae27bd1beb9d4a382cfca5ebce1ae38bfdcb717c"
+    },
+    {
+      "path": "evidence/iteration-0253/NATIVE_ENTITY_INVALIDATION.json",
+      "sha256": "ef81420802602b5fa1db3a3fcbe7675109927f02ab63ac9ef9dc7df1bc54ed85"
+    },
+    {
+      "path": "evidence/iteration-0254/ENTITY_ARCHIVE_OWNERSHIP.json",
+      "sha256": "b6a8ab52fd210d83136ccc17dfeb54c53912dc991677e895096537d0f179b07d"
+    },
+    {
+      "path": "evidence/iteration-0285/producer-contract.json",
+      "sha256": "b61319ecf54e17bf51fd35b9e07b214ea01fd74b84abe1794680e6ea31a5f790"
+    }
+  ],
+  "remaining": [
+    "Actual class0 WORLD script-field lookup/set/clear and native-field fallback versus ordinary object child ownership.",
+    "Logical notify payload order and actual waittill/endon/archive owners, not just outer API88 stack window.",
+    "Actual complete map/Runtime shutdown and new-map old Value invalidation; API53 alone is not that acceptance.",
+    "Typed common VM owner plus actual native WORLD combat projection; existing WORLD/NONE external payload stays undefined.",
+    "No magicbullet implementation, game/Training/save/full native Actor/performance acceptance."
+  ]
+}

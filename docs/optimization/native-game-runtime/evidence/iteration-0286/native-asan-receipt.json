@@ -1,0 +1,67 @@
+{
+  "status": "PASS",
+  "asan": true,
+  "fixture_sha256": "acdc4eb34daf65c71bfd036b11c33c619657822ce00cc88e98e6c6b5c1a85aab",
+  "relocations_sha256": "52b189467b4bbc4127a62a4d1a714d5a4c2e40ed4e31bfb807363cd9f26e00a3",
+  "runner_sha256": "2245efb228bf25ccf86f79dabc16e76bacb47ff6c859b6b71e0cab173bed9173",
+  "original_image_sha256": "16beb420c4da64f8a9a059d208fb08e766ec49965b5eebfac3fa9ac1def59375",
+  "original_bytes_published": false,
+  "native_code_ASan_instrumented": false,
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/MT",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/fsanitize=address",
+        "/Zi",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0286\\native_world_object_test.c",
+        "/FoC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0286\\world-v1-asan/",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0286\\world-v1-asan\\native.exe",
+        "/link",
+        "/BASE:0x10000000",
+        "/DYNAMICBASE:NO",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0286\\world-v1-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 120,
+      "owned_child_reaped": true,
+      "wall_seconds": 2.158971899887547,
+      "user_cpu_seconds": 0.640625,
+      "kernel_cpu_seconds": 0.1875,
+      "cpu_seconds": 0.828125,
+      "peak_working_set_bytes": 29339648,
+      "peak_pagefile_bytes": 24354816,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0286\\world-v1-asan\\build.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0286\\world-v1-asan\\build.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0286\\world-v1-asan\\native.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0078\\ENGINE-memory-image.bin"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0286\\world-v1-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 30,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.17361679999157786,
+      "user_cpu_seconds": 0.03125,
+      "kernel_cpu_seconds": 0.09375,
+      "cpu_seconds": 0.125,
+      "peak_working_set_bytes": 42905600,
+      "peak_pagefile_bytes": 316284928,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0286\\world-v1-asan\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0286\\world-v1-asan\\run.stderr.log"
+    }
+  ],
+  "result": "NATIVE_ENTITY original_image=private exact_operand_relocation=PASS native_control_flow_unchanged=1\nNATIVE_WORLD cached_type=13 world=8 other_class=9 entity=10 aliases=2 class_key_distinct=PASS native_rows=1\nNATIVE_WORLD after_class_retire type=13 extra_refs=1 entity_number=2046\nNATIVE_WORLD fresh=4 old_alias_distinct=PASS last_Value_release=PASS native_row_reuse=PASS current_world_preserved=PASS\nPASS native_world_object cases=1 real_initializers=1 actual_class_retirement=1 native_control_flow_unchanged=1 full_map_shutdown=UNTESTED fields_notify=UNTESTED\n",
+  "exe_sha256": "4f5b7ccee8f0bd8fc4a284144b8da4289f3c4f767fe209d40e7bfd8744c54b8a",
+  "compiled_relocation_table_exact": true,
+  "raw_runner_receipt_sha256": "9718744a95e9a67ba4fcc819cfce3c4b8107bba5aee66653c4065d716d414c28"
+}
