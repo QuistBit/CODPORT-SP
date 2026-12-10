@@ -9,21 +9,21 @@
     "control": {
       "cases": 24,
       "receipt": "control-receipt.json",
-      "sha256": "3b81516a5816ac0446efbfa2491e0291ba814f907a435e18f4f94f2c5744dc22",
+      "sha256": "8b0004f6c76d74cf0307078babd6ecbb11eef8018c10e2850f3662991f91d0dc",
       "actual_context_and_consumers": true,
       "compile_input_equality": true
     },
     "candidate": {
       "cases": 26,
       "receipt": "candidate-receipt.json",
-      "sha256": "3e06c7a60e73c0eb0c3b1239d231752f982d438a0f900983547cd6745adee3e8",
+      "sha256": "ebcf504661df75fbe18ba5320a73afefc92a5fa581c703892204d16a2b8c748c",
       "actual_context_and_consumers": true,
       "compile_input_equality": true
     },
     "candidate-asan": {
       "cases": 26,
       "receipt": "candidate-asan-receipt.json",
-      "sha256": "72741a7d9c51b4379c1be7fe4ad91517f075c8a9474971fd4555a9b0af865722",
+      "sha256": "40061ab78b55dace439869e9580188635df1d12b89019183a3d2ece9a195d2db",
       "actual_context_and_consumers": true,
       "compile_input_equality": true
     }
@@ -40,5 +40,6 @@
   "fixture_corrections": [
     "Initial control compile refused duplicate G_Cod1EntityMapEpoch fixture definition; removed invented duplicate, uses existing actual producer from actor_float_core",
     "First 24/26/26 runs PASS but reused generator had optional profiling wrappers in Core; source equality check refused these as final proof. Final runner emits exact unchanged production Core; all three final variants recompiled and passed. No production failure/rebuild caused by fixture corrections."
-  ]
+  ],
+  "published_hash_convention": "Canonical LF Git blobs"
 }

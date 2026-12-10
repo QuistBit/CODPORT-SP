@@ -34,5 +34,6 @@
   "fixture_corrections": [
     "Initial control compile refused duplicate G_Cod1EntityMapEpoch fixture definition; removed invented duplicate, uses existing actual producer from actor_float_core",
     "First 24/26/26 runs PASS but reused generator had optional profiling wrappers in Core; source equality check refused these as final proof. Final runner emits exact unchanged production Core; all three final variants recompiled and passed. No production failure/rebuild caused by fixture corrections."
-  ]
+  ],
+  "published_hash_convention": "SHA256 and byte counts describe canonical LF Git blobs. Initial Windows CRLF hashes were corrected in a documentation-only follow-up; production source and test/build executions unchanged."
 }

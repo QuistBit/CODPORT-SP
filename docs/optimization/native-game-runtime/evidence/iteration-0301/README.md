@@ -16,6 +16,8 @@ Producer теперь подтверждает открытый native frame п�
 
 Исполнены точные production bodies: context producer, Generic transaction, command Resources/Begin/Current, pose Begin/Allowed. Compiler dependencies и source equality проверены. Контроль заменяет только producer исходной функцией при нынешнем private layout, не является сборкой всего старого GAME. Session snapshot/view/selection и внешние controller/resource/closure services — явно заданные fixture leaves; full scheduler/VM не исполняется. Actual mutator/ATR/clip paths переиспользованы из E0299. Семантика прочих методов/Scripted/Face остаётся в пределах прежних сохранённых proofs, а не новых blanket claims.
 
+Хеши и byte counts в итоговых receipts/manifest относятся к canonical LF Git blobs, а не к преобразованной Windows working copy. После публикации исправлены исходные CRLF хеши; production source и executions не менялись.
+
 Финальные результаты: [контроль](control-receipt.json), [кандидат](candidate-receipt.json), [ASan](candidate-asan-receipt.json), [валидация](COMPONENT_VALIDATION.json), [source scope](SOURCE_REVIEW.json). Plain/ASan stdout одинаков. В подготовке fixture удалена дублирующая реализация epoch helper, затем source verifier выявил profiling wrappers в унаследованном Core generator. Финальный runner компилирует точный production Core; прежние попытки сохранены приватно, в итог не включены.
 
 Сохранённые E0300 sparse clock/Drain и E0301/E0302 continuation proofs переиспользованы по неизменным helpers/actual NativeFrameAdvance. Не повторялись original probes, уже успешные suites, GUI/RDP/game или performance A/B.
