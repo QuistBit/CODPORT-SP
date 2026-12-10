@@ -1,0 +1,50 @@
+{
+  "status": "PASS_BOUNDED_ACTUAL_ORDINARY_QUERY_PROVIDER",
+  "source": {
+    "parent": "40d131d761ec3b17333499f5eef51e2f8d2cf218",
+    "src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+    "tools": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+    "scope": "Actual native receipt -> Look query -> real non-scripted Face/sample/head matrix; Session and clock states controlled; scripted source/MG separate"
+  },
+  "results": {
+    "control": {
+      "cases": 22,
+      "receipt": "control-receipt.json",
+      "sha256": "da472b30601611efd8c3e75fe7b8f8521fe269431c9c085d434d7d753296b8e9",
+      "actual_functions": 39
+    },
+    "plain": {
+      "cases": 34,
+      "receipt": "plain-receipt.json",
+      "sha256": "e4f9bea349348e54552836257481a0f5108174e368873f8d20d26236c3b961c1",
+      "actual_functions": 39
+    },
+    "asan": {
+      "cases": 34,
+      "receipt": "asan-receipt.json",
+      "sha256": "51909021f15d595bddb38c4caec623ad260428e6c1c096ff4d455eb627228b4c",
+      "actual_functions": 39
+    }
+  },
+  "active_production_changed": false,
+  "body_and_compiler_input_equality": true,
+  "original_resource_witness": {
+    "models": 4,
+    "clips": 47,
+    "bones": 104,
+    "ATR_ordinals": 2078
+  },
+  "configurations": [
+    "legacy AnimTree/dense DObj",
+    "native AnimTree/dense DObj",
+    "native AnimTree/native DObj"
+  ],
+  "late_control_refusals_to_real_reads": 9,
+  "original_cache_hits": 3,
+  "callback_atomic_refusals": 3,
+  "whole_GAME": false,
+  "whole_GAME_ASan": false,
+  "original_native_execution": false,
+  "performance_claim": false,
+  "game_acceptance": false
+}

@@ -1,5 +1,11 @@
 # Передача работы по серверному runtime
 
+## E0304 /0302 — query evidence без production/ABI изменения
+
+Добавлены component runner/test/evidence;production3ceeb3d9e35de33e46a14e4a81128693cc2e243b/tools15230c4472c9f8482d45d826e29322dd9438b0cb unchanged. OrdinaryGetEye latequery используетactual context/receipt/resource/model/sample/headmatrix,34plain/ASanPASS. SourcePose/ASB/MG/closedphase не приняты;explicit fail-fast leaves preserved.39compiled functions не равны39executed gameplay mechanisms. [Scope](evidence/iteration-0302/README.md).
+
+GAME3d246f46e4865940b0c7d955d0f17cf669d498b0bcaafa7e6b0cec29a2974ae7 E0303/ABI reused,no newuserbundle. Integrationconflicts толькоdocumentation/evidence;code/client/render/GSC/Pathfinder/frozen/userarchives unchanged. НужныactualcoupledVM/logical7000/Look/Training→us_intro приworkingdesktop,inputblockerE0299. NextactualSourcePose querycomposition;no originalbehavior/speedclaim.
+
 ## E0303 /0301 — GAME-private VM receipt
 
 Изменены privateheader `g_cod1_actor_read_phase.h`,producer вnative_thread_frame иcommentphase_command. Receipt содержитnativeStage;его internal layout требует совместной перекомпиляции обоих GAME consumers(entityhost/gsctest),что выполнено. Публичные DLL ABI/syscalls/clientinterfaces не менялись. Возможный конфликт только с параллельной правкой этих GAME receipts/gates;ветки не объединялись.

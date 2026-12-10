@@ -1,5 +1,11 @@
 # Допуск анимационных команд по фазам игрового тика
 
+## E0304 — ordinary query provider qualification
+
+[Actual resource-backed query](evidence/iteration-0302/README.md) закрывает ordinary GetEye branch за producer/row receipt E0303:22control/34candidate plain+ASan,real head matrix,9late previous reads,3atomic callback refusals. Prepared/current rows — controlled inputs,неpublicclock/livegame replay.39compiled bodies/directpose dependencies verified;production unchanged.
+
+Per-GAME-tick eye cache по original timestamp сохраняет world XYZ после изменения placement/tree втомжеtick. Это отдельный контракт от DObj revision cache;он сохранён,аcoldrefresh видит изменение. FullSessionVM/actualScriptedSourcePose/ASB/MG иwholephase не приняты. Scripted source path требует real reachable source/resource maps,ASB requires actual FrameRead/Closure;closed phase6 requires genuine certificate and!frame_open/source.claim/purefinish. Ambient busy grant не добавлен. NextUSER_SOURCE_POSE_QUERY_CONTEXT;costreviewpending общейсемантики,originalref/2мснеacceptance.
+
 ## E0303 — квалификация mixed native contexts
 
 [Actual producer→command/query row evidence](evidence/iteration-0301/README.md):24control/26candidate perplain+ASan,GAME/ABI PASS. Старая TRIGGERS-only граница исправлена для open native frame, stage включён в receipt. Это не глобальный VM busy grant: BEGIN/POST/AI/closed frame не получают receipt;row/header/resource/notify иtypedprovider права сохраняются. Fullphase IN_PROGRESS.

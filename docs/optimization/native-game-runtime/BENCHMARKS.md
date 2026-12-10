@@ -1,5 +1,9 @@
 # Измерения нативной GAME
 
+## E0304 /0302 — функциональная композиция,не новый speed benchmark
+
+Тот же VPS/Windows/MSVC x86,без3D процесса.22control/34candidate plain+ASan,real4models/47clips/104bones,9late reads restored by priorE0303. [Receipts](evidence/iteration-0302/COMPONENT_VALIDATION.json) хранят отдельные processCPU/wall/memory как характеристики функционального запуска. Нет matched runtime performance A/B,actor scaling или общего прироста игры. GAME/ABI reused unchanged source;costreview послеобщейсемантики,original ENGINE/GAME reference,2мснеacceptance.
+
 ## E0303 /0301 — функциональный контроль контекста, не runtime benchmark
 
 Тот же Windows VPS/software OpenGL environment;game/render не запускались. Parentaf5fd4f7706bbf0dc949d52e4fdb38ff752ae20b,candidate src3ceeb3d9e35de33e46a14e4a81128693cc2e243b,MSVC x86.24control/26candidate plain+ASan,три late command refusals→acceptances;GAME/ABI PASS. BuildSHA3d246f46e4865940b0c7d955d0f17cf669d498b0bcaafa7e6b0cec29a2974ae7/4079104B,60TUs,2090existingwarnings. Build wall67.264s; supervisor CPU отдельно в [receipt](evidence/iteration-0301/GAME-build.json),не whole compiler/runtime CPU. Нет повторных runtimeA/B/scaling/memorycost measurements иприростаигры. Producerне добавляетAnimTreeclone/аллокацию/elapsedstep; новый stage seal имеет необходимое lifetime назначение. Quantitativecost review после общей семантики,original ENGINE/GAME reference,2мснеacceptance.

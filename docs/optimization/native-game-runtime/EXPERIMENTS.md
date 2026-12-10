@@ -1,5 +1,11 @@
 # Журнал опытов GAME
 
+## E0304 /0302 — actual resource-backed ordinary query вmixed contexts
+
+Гипотеза: E0303 producer correction должен согласоваться с настоящим GetEye→LookQuery→PoseReceipt→FaceMatrix→Sample/Resource/Bones,а не только validator. Parent40d131d761ec3b17333499f5eef51e2f8d2cf218,unchangedsrc3ceeb3d9e35de33e46a14e4a81128693cc2e243b. Production без правок. Контроль старымproducerизaf5:22cases/0late reads;candidate34/config plain+ASan:9late reads черезrealmatrix,3same-tick cache hits,3callback atomic refusals.4models/47clips/104bones/2078ATR,39compiledbody equality/directpose/compilerinputs,alloclive0 PASS. Ordinary previous/prepared inputs controlled;actualVM/publicclock/scripted/sourcePose/MG unexecuted. [Методика](evidence/iteration-0302/README.md).
+
+Принято ordinary composition;новойархитектурнойошибкивэтомпути не найдено. Original per-tick world-eye cache сознательно сохранён по saved nativeproof;без original rerun. Oldgenerator link failure corrected exactcurrent Look helpers/Core,не production/stub. ExistingGAME/ABI reused exactunchangedtrees; GUI/RDP/game/performanceA-B не повторялись. Fullphase/логический7000/Look/Training/us_intro pendingdesktopinput. Следом actualscripted SourcePose/ASB queryauthority,не новая ordinary testmatrix;2мснеacceptance/originalref.
+
 ## E0303 /0301 — mixed native VM context и per-row readiness
 
 Гипотеза: TRIGGERS-only producer смешивает место вызова VM с готовностью конкретного дерева. Saved original stage3partial/current иstage4VM допускают скриптовый вызов,пока другая строка ещё previous committed. Контрольaf5fd4f7706bbf0dc949d52e4fdb38ff752ae20b;кандидатsrc3ceeb3d9e35de33e46a14e4a81128693cc2e243b. Producer расширен на открытый native frame послеBEGIN..EXCLUSIVE и запечатывает nativeStage; command/query row/resource/notify checks не удалены.
