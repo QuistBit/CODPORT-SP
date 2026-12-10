@@ -1,5 +1,11 @@
 # Состояние Native Campaign Restoration
 
+**0316/E0318 — холодный GetEye по SourcePose.** В двух профилях GAME холодный GetEye к актёру 141 прочитал SourcePose и опубликовал координаты в живом окне Step→Drain актёра 199. Повторный запрос использовал кэш того же тика, после чего исходный шаг возобновился. Проверены обычное дерево и нативные XAnim/DObj. [E0318](evidence/iteration-0316/README.md)
+
+Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent f20f362e74f16a7a9fb5923228e292080d28807b. Technical316/count252/fullattempt69/passnull/frontier86/reject236/geometry118/review206. Plain/ASan, наблюдательный GAME x86, ABI 77/59 и два игровых диагностических профиля.
+
+**Следующий конкретный шаг.** USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Проверить поздний отзыв допуска после подготовки матрицы в настоящем VM/Session/GAME и отказ публикации координат при смене аллокации или ревизии в финальном callback. Отдельно найти холодного ASB-получателя и сохранить проверку неизменности тика и Step→Drain→resume. При доступном вводе пройти к Elder→Foley в training::go_gate:316 естественными целями. Закрытое ASB-чтение, logical7000 и полный Training→us_intro остаются открытыми.
+
 **0315/E0317 — GetEye в живом частичном шаге.** В двух диагностических сборках дочерняя задача через настоящую VM дважды получила кэш GetEye Foley в живом окне Step→Drain на 4000 мс. Тот же анимационный шаг возобновился. Подготовка дополнительного чтения позы владельца прошла. Выбран SourcePose, чей допуск к выборке в закрытом окне ещё требует проверки. Все девять завершённых соседних строк тоже выбрали SourcePose. [E0317](evidence/iteration-0315/README.md)
 
 Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent 9fb83ea010be84980be7d11f58224813d65d0606. Technical315/count251/fullattempt69/passnull/frontier86/reject236/geometry118/review206. Две приватные сборки GAME x86 и парный ABI 77/59. Игровой ввод к воротам остаётся недоступным.
