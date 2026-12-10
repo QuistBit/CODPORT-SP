@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "status": "INITIAL_SOURCE_INVENTORY_NOT_PARITY_ACCEPTANCE",
+  "source_commit": "6893f1b17855a1216bf1a17362bc96a2e222b6bf",
+  "production_src_tree": "8d4fbe69f7bdd68705ace41a48a6b234d6522be0",
+  "production_changed": false,
+  "original_source": {
+    "path": "animscripts/look.gsc",
+    "archive": "pak5.pk3",
+    "bytes": 17820,
+    "sha256": "46bc655a0a035d47fd57ade91f27e8ac0f7e910c896ad8c17ea99a89e9e6bead",
+    "functions": [
+      "SetLookAnims",
+      "TryToGlanceAtThePlayerNow",
+      "WaitForEyesOnlyLook",
+      "cleanUpThread",
+      "finishLookAt",
+      "lookAtTarget",
+      "lookThread",
+      "periodicallyGlanceAtThePlayer"
+    ],
+    "lexical_call_candidates": [
+      "anglestoright",
+      "anglestoup",
+      "asin",
+      "cansee",
+      "cleanupthread",
+      "endon",
+      "finishlookat",
+      "getcvarint",
+      "geteye",
+      "gettagangles",
+      "gettime",
+      "isalive",
+      "isdefined",
+      "issentient",
+      "lengthsquared",
+      "lookattarget",
+      "lookthread",
+      "notify",
+      "periodicallyglanceattheplayer",
+      "println",
+      "randomfloat",
+      "randomfloatrange",
+      "setanim",
+      "setanimknoball",
+      "setlookanims",
+      "setlookat",
+      "setlookatanimnodes",
+      "setlookatyawlimits",
+      "stoplookat",
+      "trytoglanceattheplayernow",
+      "vectordot",
+      "vectornormalize",
+      "vectortoangles",
+      "wait",
+      "waitforeyesonlylook",
+      "waittill"
+    ],
+    "original_source_published": false
+  },
+  "source_pins": [
+    {
+      "path": "src/game/cod1_gsc/gsc_fixture.c",
+      "sha256": "43adafc22db7e0a31a32a7f8c65a45aa053343741a66cdbb6a487d38365d45a0"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r232_actor_look.inc",
+      "sha256": "da5e9716b517c73322b4fd0ea14e3172041e886ad18801fc38e7995d15a2b508"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r232_actor_animations.inc",
+      "sha256": "543fbbe534a8d928926a1a1b649a7da28e9f84adcde92258af6d85693949e7f1"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_r232_actor_look.inc",
+      "sha256": "fdd555a17b0aee13a649e9f8de8d45c6519baafd06bb979798a5d5775cdb9edf"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_map_actor_look.inc",
+      "sha256": "8f2bed28283311d516c3ebd379128174f99a983d6e1c98c650fdf372d1e80cd7"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_r402_source_look.inc",
+      "sha256": "f732d21dfa4b7c8cdc60746ea517a350329fee792002de410ebcb135ae333ea5"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_training_turret_host.inc",
+      "sha256": "57faeb4167d328880e0df0e80d8bd03624973139e3fe3088c20d44dca598d9d4"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "0ec8d258f4d0d9bef7a4e8f9579e73eb50c53ec6aa50b1dfaa438d315119bb32"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "sha256": "39718b6bf110721ab6ea5e386ee780fc3fdec3cb2003ffba9af2b0c3eb665228"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
+      "sha256": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.inc",
+      "sha256": "040994166505639ded8fc9f634b49ebe8ac265a0cd067b22861d728b5ef336e9"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_immediate_host.inc",
+      "sha256": "1750f63d6031ee8fa7f237010dcc5e78fe23671d8b0910fcf4d7f6f3e70b9abb"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_scripted_frame.inc",
+      "sha256": "a8b4ef01484d5a121f004c5f1978704e269480b41ca4a4c77116643f3d0f5c1f"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_source_look.inc",
+      "sha256": "2b9f57beccf1bfe64072eaa46b59d8d403e91aec8fc9ab08a06d232a33a07d4a"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_source_dispatch.inc",
+      "sha256": "13ad85509018e9f84eafcb80916bd9c86aba3f330568f28b57dcc68ae685fdbe"
+    },
+    {
+      "path": "src/qcommon/cod1_actor_knob_all14.h",
+      "sha256": "b0296b75d1e5264cd1a34dde8366178f8a6d84532c1e2f415f82045ca682ad27"
+    }
+  ],
+  "findings": [
+    {
+      "id": "LOOK-KNOB-ALL-NAMED",
+      "status": "IN_PROGRESS",
+      "boundary": "ActorGenericMutate rejects KNOB_ALL when a named animation is active and old specialized idle-Look admission does not apply.",
+      "evidence": "evidence/iteration-0289/USER_LOG_DIAGNOSTIC.json"
+    },
+    {
+      "id": "LOOK-CANSEE-PROVIDER",
+      "status": "BLOCKED",
+      "boundary": "Actual CanSee descriptor is registered, but ActorLookInvokeCore GSC_ACTOR_LOOK_CAN_SEE explicitly goes to refusal. Original script has a cansee call candidate. Its actual reachability/arguments still need source control-flow qualification.",
+      "required": "Genuine original perception/visibility-fraction provider and owner contract; source comments identify original676B0->6A680/6A2B0. A clear ray or constant answer is not equivalent."
+    },
+    {
+      "id": "LOOK-PHASE-MATRIX",
+      "status": "TODO",
+      "boundary": "Only TARGET/YAW_LIMITS are admitted by ActorLookStateOnlyProposal. NODES/STOP/animation commands require composed testing around the actual clock/pose owner; this difference alone is not a proved defect."
+    }
+  ],
+  "limitations": [
+    "Lexical original call inventory plus current production source routes; no claim of complete cross-module call graph or native behavioral parity.",
+    "No new production code, compilation, tests or gameplay execution. Prior successful evidence must be reused unless changed dependency or uncovered composition risk justifies new checks.",
+    "Actor server Look scope only; player camera/client clocks/renderer/Pathfinder untouched."
+  ]
+}

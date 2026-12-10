@@ -1,5 +1,7 @@
 # Передача работы по серверному runtime
 
+**User scope10декабря — Actor Look family before next game batch.** Серверные команды/узлы/цель/лимиты/сброс/eye/tags/visibility и события проверяются совместно с named face/body state и владельцем часов. Все14descriptor branches классифицировать по реальным потребителям. Client camera/clock/renderer/Pathfinder вне изменения. Начальная карта не означает behavioral PASS; CanSee explicit refusal остаётся видимым блокером. [Связанная проверка Actor Look](LOOK_CONTROL_REVIEW.md)
+
 **E0291/0289 — no shared interface/production change.** Source wait outputs are lexical-forward; physical native argument reverse maps damage/source correctly. Fresh user fa1c2ac log confirms startup3800 and fails named KNOB_ALL2044 at4300; current build is partial runtime evidence, not full Training. Root-layout archive/old artifacts unchanged; next general disjoint-command fix must preserve named nodes/ancestors/phase/source owners. [E0291 / lexical outputs and new user frontier](evidence/iteration-0289/README.md)
 
 **2026-12-10 user full build — root layout, no scripts/CFG/path overrides.** Accepted sourcefa1c2ac, all modules freshly built together; original CoDSP.exe remains retail, user selects WolfSP.exe. Check startup3800+, natural event/objective progression and Training→us_intro; collect main/console.log. No frozen proposals, new damage/trigger patch, full audio or client branch integration. Old archives unchanged. [2026-12-10 user build](deliveries/2026-12-10-fa1c2ac/README.md)
