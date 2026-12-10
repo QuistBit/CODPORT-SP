@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0277/0275 — owned transport reconstruction, no A/B.**32baseline/44candidate public Actor-plan Sessions; GAME `059fe49c1c76ea5d8691ba017fedb44e8b73cb76d9ec20766f634ab8c5e5a3bc`. Existing non-owned/common suites reused by unchanged branch/transaction proof. Process CPU/wall/memory metadata are not throughput or full-tick measurements; fixed-frame archive cost remains the next measured question. [E0277 / public Actor-plan owned event archive](evidence/iteration-0275/README.md)
+
 **E0276/0274 — typed ownership reconstruction, no A/B.**16baseline/36candidate+28fresh regressions; GAME `5c93048dad4bac774fc8098bd5fe1ec581ec5604eccdebe96cfec318c897930b`. Ordinary parent membership moved before typed predicate is the regression reason. CPU/wall/memory process receipts support reproducibility only, no full-tick speed result. [E0276 / typed prepared child event release](evidence/iteration-0274/README.md)
 
 **E0275/0273 — namespace ownership reconstruction, no A/B.**16baseline/44candidate+46fresh inline regression Sessions; GAME `6d684871a5c2806a8f795ad9359638bab23e707863be47a877dcda10ebf4fda8`. Shared profile/root change is the inline rerun reason; unchanged timed/checkpoint suites reused. CPU/wall/memory process receipts support reproducibility only, no server-tick/renderer speed claim. [E0275 / immutable physical event root seal](evidence/iteration-0273/README.md)
