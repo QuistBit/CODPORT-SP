@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 308,
+  "last_completed_development_iteration": 309,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 244,
+    "completed_iterations_since_anchor": 245,
     "next_full_training_window": [
       70,
       72
@@ -1326,10 +1326,10 @@
       }
     ],
     "last_research_result": {
-      "iteration": 308,
-      "experiment": "E0310",
-      "status": "UNAPPLIED_OPEN_NATIVE_ASB_GETEYE_COMPONENT_PASS",
-      "source_parent": "c6d83ef4ef7e8e304ff691bd15f7e540ea927442",
+      "iteration": 309,
+      "experiment": "E0311",
+      "status": "UNAPPLIED_ISSUED_CLOSED_CONTROLLER_QUERY_ORIGIN_PASS",
+      "source_parent": "19aa10330bdd399d130d16e50144926053711d8a",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
@@ -1346,36 +1346,46 @@
         "src/game/gsc_host/g_cod1_actor_pose_read.inc",
         "src/game/gsc_host/g_cod1_actor_face_frame.inc",
         "src/game/gsc_host/g_cod1_actor_scripted_frame.inc",
-        "src/game/gsc_host/g_cod1_actor_look_host.inc"
+        "src/game/gsc_host/g_cod1_actor_look_host.inc",
+        "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc",
+        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc"
+      ],
+      "delta_from_E0310": [
+        "src/game/cod1_gsc/gsc_fixture.c",
+        "src/game/cod1_gsc/gsc_vm_spatial_natives.inc",
+        "src/game/cod1_gsc/gsc_spatial_borrow.h",
+        "src/game/gsc_host/g_cod1_training_turret_host.inc",
+        "src/game/g_cod1_spatial_borrow.h",
+        "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc",
+        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc"
       ],
       "configurations": [
         "plain",
         "ASan"
       ],
-      "phase_cases_per_configuration": 20,
-      "actual_ASB_cases_per_configuration": 16,
-      "matrix_matches": 4,
-      "same_tick_cache_hits": 4,
-      "late_certificate_discards": 4,
-      "late_resource_discards": 4,
-      "incomplete_row_refusals": 4,
-      "GAME_eye_FrameRead": true,
+      "phase_cases_per_configuration": 16,
+      "ASB_regression_cases_per_configuration": 16,
+      "issued_direct": 4,
+      "automatic_tail_without_receipt": 4,
+      "issued_late_retirements": 4,
+      "open_without_closed_receipt": 4,
+      "actual_GAME_Phase6_pose": false,
       "actual_GAME_busy_borrow": false,
       "actual_GAME_bootstrap": false,
       "proposed_GAME_compile": true,
       "proposed_ABI_run": true,
-      "proposed_GAME_sha256": "85824222c3f7195a43fa3f4591ded5c15d70438ad24d7243bd96b99ea13d6b3c",
+      "proposed_GAME_sha256": "2cc4676999e1be4b99c0c14de41b70e6a74471851cf20ccc8807c68dd364784a",
       "active_GAME_reused_from": 301,
       "game_acceptance": "PENDING_E0299_INPUT",
       "performance_claim": false,
-      "evidence": "evidence/iteration-0308/README.md",
-      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0310 и проверенный GetEye для предыдущей строки в открытой фазе. Далее собрать actual GAME bootstrap/ActorControllerAnimationStep → настоящий notify/partial/resume → issued VM/Session GetEye на подготовленной current/partial tree. Проверить допуск и final publication на реальном владельце и фазе при живых resource/actor receipts, включая отзыв между шагами. Closed phase6 отделить от open-native proof и от source.claim. Положительное доказательство должно получать framePermit, source, entered и busy от реальных владельцев. Сохранять общий gate мутаций, clock/notify/owner lifetime и 20Гц. Нужен общий путь across maps/profiles до активации, затем targeted components/ASan/GAME/ABI и измерение цены проверок. Logical7000/Look/Training→us_intro остаются pending E0299 desktop/input. Повторять игровой запуск после новых данных по paused/RDP. Эталон стоимости original ENGINE/GAME при равной работе, 2мс не критерий. Frozen/user E0297/E0298damage сохранить."
+      "evidence": "evidence/iteration-0309/README.md",
+      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённые E0310/E0311. Следом соединить чистое доказательство issued closed-frame VM с реальным владельцем GAME ActorControllerAnimationStep и с подготовленной current/partial строкой после Step→Drain. Начать с штатного placed/spawn INIT и durable lease из сохранённого E0287 пути; анимационный шаг должен сам выдать все внутренние флаги. ActorControllerAnimationCurrent вызывает api.current, которое требует !executing_task; внутри GetEye нужен чистый fence живого native owner, точные actor/runtime/catalog/frame/lease и повторная проверка строки/ресурса перед публикацией. Оставить отдельные source.claim, ArmFrame/Step/Drain, открытое чтение E0310 и automatic phase6 tail. До активации проверить живой notify/partial/resume и row retirement, общий маршрут по картам и профилям, необходимые ASan/GAME/ABI и стоимость. Logical7000/Look/Training→us_intro остаются pending E0299 desktop/input. Original ENGINE/GAME при равной работе остаётся эталоном, 20Гц и порядок сохраняются, 2мс не критерий."
     },
     "last_component_result": {
-      "iteration": 308,
-      "experiment": "E0310",
-      "status": "UNAPPLIED_OPEN_NATIVE_ASB_GETEYE_COMPONENT_PASS",
-      "source_parent": "c6d83ef4ef7e8e304ff691bd15f7e540ea927442",
+      "iteration": 309,
+      "experiment": "E0311",
+      "status": "UNAPPLIED_ISSUED_CLOSED_CONTROLLER_QUERY_ORIGIN_PASS",
+      "source_parent": "19aa10330bdd399d130d16e50144926053711d8a",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
@@ -1392,30 +1402,40 @@
         "src/game/gsc_host/g_cod1_actor_pose_read.inc",
         "src/game/gsc_host/g_cod1_actor_face_frame.inc",
         "src/game/gsc_host/g_cod1_actor_scripted_frame.inc",
-        "src/game/gsc_host/g_cod1_actor_look_host.inc"
+        "src/game/gsc_host/g_cod1_actor_look_host.inc",
+        "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc",
+        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc"
+      ],
+      "delta_from_E0310": [
+        "src/game/cod1_gsc/gsc_fixture.c",
+        "src/game/cod1_gsc/gsc_vm_spatial_natives.inc",
+        "src/game/cod1_gsc/gsc_spatial_borrow.h",
+        "src/game/gsc_host/g_cod1_training_turret_host.inc",
+        "src/game/g_cod1_spatial_borrow.h",
+        "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc",
+        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc"
       ],
       "configurations": [
         "plain",
         "ASan"
       ],
-      "phase_cases_per_configuration": 20,
-      "actual_ASB_cases_per_configuration": 16,
-      "matrix_matches": 4,
-      "same_tick_cache_hits": 4,
-      "late_certificate_discards": 4,
-      "late_resource_discards": 4,
-      "incomplete_row_refusals": 4,
-      "GAME_eye_FrameRead": true,
+      "phase_cases_per_configuration": 16,
+      "ASB_regression_cases_per_configuration": 16,
+      "issued_direct": 4,
+      "automatic_tail_without_receipt": 4,
+      "issued_late_retirements": 4,
+      "open_without_closed_receipt": 4,
+      "actual_GAME_Phase6_pose": false,
       "actual_GAME_busy_borrow": false,
       "actual_GAME_bootstrap": false,
       "proposed_GAME_compile": true,
       "proposed_ABI_run": true,
-      "proposed_GAME_sha256": "85824222c3f7195a43fa3f4591ded5c15d70438ad24d7243bd96b99ea13d6b3c",
+      "proposed_GAME_sha256": "2cc4676999e1be4b99c0c14de41b70e6a74471851cf20ccc8807c68dd364784a",
       "active_GAME_reused_from": 301,
       "game_acceptance": "PENDING_E0299_INPUT",
       "performance_claim": false,
-      "evidence": "evidence/iteration-0308/README.md",
-      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0310 и проверенный GetEye для предыдущей строки в открытой фазе. Далее собрать actual GAME bootstrap/ActorControllerAnimationStep → настоящий notify/partial/resume → issued VM/Session GetEye на подготовленной current/partial tree. Проверить допуск и final publication на реальном владельце и фазе при живых resource/actor receipts, включая отзыв между шагами. Closed phase6 отделить от open-native proof и от source.claim. Положительное доказательство должно получать framePermit, source, entered и busy от реальных владельцев. Сохранять общий gate мутаций, clock/notify/owner lifetime и 20Гц. Нужен общий путь across maps/profiles до активации, затем targeted components/ASan/GAME/ABI и измерение цены проверок. Logical7000/Look/Training→us_intro остаются pending E0299 desktop/input. Повторять игровой запуск после новых данных по paused/RDP. Эталон стоимости original ENGINE/GAME при равной работе, 2мс не критерий. Frozen/user E0297/E0298damage сохранить."
+      "evidence": "evidence/iteration-0309/README.md",
+      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённые E0310/E0311. Следом соединить чистое доказательство issued closed-frame VM с реальным владельцем GAME ActorControllerAnimationStep и с подготовленной current/partial строкой после Step→Drain. Начать с штатного placed/spawn INIT и durable lease из сохранённого E0287 пути; анимационный шаг должен сам выдать все внутренние флаги. ActorControllerAnimationCurrent вызывает api.current, которое требует !executing_task; внутри GetEye нужен чистый fence живого native owner, точные actor/runtime/catalog/frame/lease и повторная проверка строки/ресурса перед публикацией. Оставить отдельные source.claim, ArmFrame/Step/Drain, открытое чтение E0310 и automatic phase6 tail. До активации проверить живой notify/partial/resume и row retirement, общий маршрут по картам и профилям, необходимые ASan/GAME/ABI и стоимость. Logical7000/Look/Training→us_intro остаются pending E0299 desktop/input. Original ENGINE/GAME при равной работе остаётся эталоном, 20Гц и порядок сохраняются, 2мс не критерий."
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1534,10 +1554,10 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "iteration": 308,
-      "experiment": "E0310",
-      "status": "UNAPPLIED_OPEN_NATIVE_ASB_GETEYE_COMPONENT_PASS",
-      "source_parent": "c6d83ef4ef7e8e304ff691bd15f7e540ea927442",
+      "iteration": 309,
+      "experiment": "E0311",
+      "status": "UNAPPLIED_ISSUED_CLOSED_CONTROLLER_QUERY_ORIGIN_PASS",
+      "source_parent": "19aa10330bdd399d130d16e50144926053711d8a",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
@@ -1554,30 +1574,40 @@
         "src/game/gsc_host/g_cod1_actor_pose_read.inc",
         "src/game/gsc_host/g_cod1_actor_face_frame.inc",
         "src/game/gsc_host/g_cod1_actor_scripted_frame.inc",
-        "src/game/gsc_host/g_cod1_actor_look_host.inc"
+        "src/game/gsc_host/g_cod1_actor_look_host.inc",
+        "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc",
+        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc"
+      ],
+      "delta_from_E0310": [
+        "src/game/cod1_gsc/gsc_fixture.c",
+        "src/game/cod1_gsc/gsc_vm_spatial_natives.inc",
+        "src/game/cod1_gsc/gsc_spatial_borrow.h",
+        "src/game/gsc_host/g_cod1_training_turret_host.inc",
+        "src/game/g_cod1_spatial_borrow.h",
+        "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc",
+        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc"
       ],
       "configurations": [
         "plain",
         "ASan"
       ],
-      "phase_cases_per_configuration": 20,
-      "actual_ASB_cases_per_configuration": 16,
-      "matrix_matches": 4,
-      "same_tick_cache_hits": 4,
-      "late_certificate_discards": 4,
-      "late_resource_discards": 4,
-      "incomplete_row_refusals": 4,
-      "GAME_eye_FrameRead": true,
+      "phase_cases_per_configuration": 16,
+      "ASB_regression_cases_per_configuration": 16,
+      "issued_direct": 4,
+      "automatic_tail_without_receipt": 4,
+      "issued_late_retirements": 4,
+      "open_without_closed_receipt": 4,
+      "actual_GAME_Phase6_pose": false,
       "actual_GAME_busy_borrow": false,
       "actual_GAME_bootstrap": false,
       "proposed_GAME_compile": true,
       "proposed_ABI_run": true,
-      "proposed_GAME_sha256": "85824222c3f7195a43fa3f4591ded5c15d70438ad24d7243bd96b99ea13d6b3c",
+      "proposed_GAME_sha256": "2cc4676999e1be4b99c0c14de41b70e6a74471851cf20ccc8807c68dd364784a",
       "active_GAME_reused_from": 301,
       "game_acceptance": "PENDING_E0299_INPUT",
       "performance_claim": false,
-      "evidence": "evidence/iteration-0308/README.md",
-      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0310 и проверенный GetEye для предыдущей строки в открытой фазе. Далее собрать actual GAME bootstrap/ActorControllerAnimationStep → настоящий notify/partial/resume → issued VM/Session GetEye на подготовленной current/partial tree. Проверить допуск и final publication на реальном владельце и фазе при живых resource/actor receipts, включая отзыв между шагами. Closed phase6 отделить от open-native proof и от source.claim. Положительное доказательство должно получать framePermit, source, entered и busy от реальных владельцев. Сохранять общий gate мутаций, clock/notify/owner lifetime и 20Гц. Нужен общий путь across maps/profiles до активации, затем targeted components/ASan/GAME/ABI и измерение цены проверок. Logical7000/Look/Training→us_intro остаются pending E0299 desktop/input. Повторять игровой запуск после новых данных по paused/RDP. Эталон стоимости original ENGINE/GAME при равной работе, 2мс не критерий. Frozen/user E0297/E0298damage сохранить."
+      "evidence": "evidence/iteration-0309/README.md",
+      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённые E0310/E0311. Следом соединить чистое доказательство issued closed-frame VM с реальным владельцем GAME ActorControllerAnimationStep и с подготовленной current/partial строкой после Step→Drain. Начать с штатного placed/spawn INIT и durable lease из сохранённого E0287 пути; анимационный шаг должен сам выдать все внутренние флаги. ActorControllerAnimationCurrent вызывает api.current, которое требует !executing_task; внутри GetEye нужен чистый fence живого native owner, точные actor/runtime/catalog/frame/lease и повторная проверка строки/ресурса перед публикацией. Оставить отдельные source.claim, ArmFrame/Step/Drain, открытое чтение E0310 и automatic phase6 tail. До активации проверить живой notify/partial/resume и row retirement, общий маршрут по картам и профилям, необходимые ASan/GAME/ABI и стоимость. Logical7000/Look/Training→us_intro остаются pending E0299 desktop/input. Original ENGINE/GAME при равной работе остаётся эталоном, 20Гц и порядок сохраняются, 2мс не критерий."
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1826,8 +1856,8 @@
     "next_independent_task": {
       "id": "USER-20261210_READONLY_FRAME_VS_CLOCK_AUTHORITY",
       "status": "IN_PROGRESS",
-      "mechanism": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0310 и проверенный GetEye для предыдущей строки в открытой фазе. Далее собрать actual GAME bootstrap/ActorControllerAnimationStep → настоящий notify/partial/resume → issued VM/Session GetEye на подготовленной current/partial tree. Проверить допуск и final publication на реальном владельце и фазе при живых resource/actor receipts, включая отзыв между шагами. Closed phase6 отделить от open-native proof и от source.claim. Положительное доказательство должно получать framePermit, source, entered и busy от реальных владельцев. Сохранять общий gate мутаций, clock/notify/owner lifetime и 20Гц. Нужен общий путь across maps/profiles до активации, затем targeted components/ASan/GAME/ABI и измерение цены проверок. Logical7000/Look/Training→us_intro остаются pending E0299 desktop/input. Повторять игровой запуск после новых данных по paused/RDP. Эталон стоимости original ENGINE/GAME при равной работе, 2мс не критерий. Frozen/user E0297/E0298damage сохранить.",
-      "evidence": "evidence/iteration-0308/README.md"
+      "mechanism": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённые E0310/E0311. Следом соединить чистое доказательство issued closed-frame VM с реальным владельцем GAME ActorControllerAnimationStep и с подготовленной current/partial строкой после Step→Drain. Начать с штатного placed/spawn INIT и durable lease из сохранённого E0287 пути; анимационный шаг должен сам выдать все внутренние флаги. ActorControllerAnimationCurrent вызывает api.current, которое требует !executing_task; внутри GetEye нужен чистый fence живого native owner, точные actor/runtime/catalog/frame/lease и повторная проверка строки/ресурса перед публикацией. Оставить отдельные source.claim, ArmFrame/Step/Drain, открытое чтение E0310 и automatic phase6 tail. До активации проверить живой notify/partial/resume и row retirement, общий маршрут по картам и профилям, необходимые ASan/GAME/ABI и стоимость. Logical7000/Look/Training→us_intro остаются pending E0299 desktop/input. Original ENGINE/GAME при равной работе остаётся эталоном, 20Гц и порядок сохраняются, 2мс не критерий.",
+      "evidence": "evidence/iteration-0309/README.md"
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -3376,6 +3406,62 @@
       "performance_claim": false,
       "evidence": "evidence/iteration-0308/README.md",
       "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0310 и проверенный GetEye для предыдущей строки в открытой фазе. Далее собрать actual GAME bootstrap/ActorControllerAnimationStep → настоящий notify/partial/resume → issued VM/Session GetEye на подготовленной current/partial tree. Проверить допуск и final publication на реальном владельце и фазе при живых resource/actor receipts, включая отзыв между шагами. Closed phase6 отделить от open-native proof и от source.claim. Положительное доказательство должно получать framePermit, source, entered и busy от реальных владельцев. Сохранять общий gate мутаций, clock/notify/owner lifetime и 20Гц. Нужен общий путь across maps/profiles до активации, затем targeted components/ASan/GAME/ABI и измерение цены проверок. Logical7000/Look/Training→us_intro остаются pending E0299 desktop/input. Повторять игровой запуск после новых данных по paused/RDP. Эталон стоимости original ENGINE/GAME при равной работе, 2мс не критерий. Frozen/user E0297/E0298damage сохранить."
+    },
+    "closed_controller_query_origin_proposal": {
+      "iteration": 309,
+      "experiment": "E0311",
+      "status": "UNAPPLIED_ISSUED_CLOSED_CONTROLLER_QUERY_ORIGIN_PASS",
+      "source_parent": "19aa10330bdd399d130d16e50144926053711d8a",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+      "production_changed": false,
+      "proposal_applied": false,
+      "proposed_files": [
+        "src/game/cod1_gsc/gsc_fixture.c",
+        "src/game/cod1_gsc/gsc_vm_spatial_natives.inc",
+        "src/game/cod1_gsc/gsc_session.c",
+        "src/game/cod1_gsc/gsc_spatial_borrow.h",
+        "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+        "src/game/gsc_host/g_cod1_training_turret_host.inc",
+        "src/game/g_cod1_spatial_borrow.h",
+        "src/game/gsc_host/g_cod1_actor_pose_read.h",
+        "src/game/gsc_host/g_cod1_actor_pose_read.inc",
+        "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+        "src/game/gsc_host/g_cod1_actor_scripted_frame.inc",
+        "src/game/gsc_host/g_cod1_actor_look_host.inc",
+        "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc",
+        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc"
+      ],
+      "delta_from_E0310": [
+        "src/game/cod1_gsc/gsc_fixture.c",
+        "src/game/cod1_gsc/gsc_vm_spatial_natives.inc",
+        "src/game/cod1_gsc/gsc_spatial_borrow.h",
+        "src/game/gsc_host/g_cod1_training_turret_host.inc",
+        "src/game/g_cod1_spatial_borrow.h",
+        "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc",
+        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc"
+      ],
+      "configurations": [
+        "plain",
+        "ASan"
+      ],
+      "phase_cases_per_configuration": 16,
+      "ASB_regression_cases_per_configuration": 16,
+      "issued_direct": 4,
+      "automatic_tail_without_receipt": 4,
+      "issued_late_retirements": 4,
+      "open_without_closed_receipt": 4,
+      "actual_GAME_Phase6_pose": false,
+      "actual_GAME_busy_borrow": false,
+      "actual_GAME_bootstrap": false,
+      "proposed_GAME_compile": true,
+      "proposed_ABI_run": true,
+      "proposed_GAME_sha256": "2cc4676999e1be4b99c0c14de41b70e6a74471851cf20ccc8807c68dd364784a",
+      "active_GAME_reused_from": 301,
+      "game_acceptance": "PENDING_E0299_INPUT",
+      "performance_claim": false,
+      "evidence": "evidence/iteration-0309/README.md",
+      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённые E0310/E0311. Следом соединить чистое доказательство issued closed-frame VM с реальным владельцем GAME ActorControllerAnimationStep и с подготовленной current/partial строкой после Step→Drain. Начать с штатного placed/spawn INIT и durable lease из сохранённого E0287 пути; анимационный шаг должен сам выдать все внутренние флаги. ActorControllerAnimationCurrent вызывает api.current, которое требует !executing_task; внутри GetEye нужен чистый fence живого native owner, точные actor/runtime/catalog/frame/lease и повторная проверка строки/ресурса перед публикацией. Оставить отдельные source.claim, ArmFrame/Step/Drain, открытое чтение E0310 и automatic phase6 tail. До активации проверить живой notify/partial/resume и row retirement, общий маршрут по картам и профилям, необходимые ASan/GAME/ABI и стоимость. Logical7000/Look/Training→us_intro остаются pending E0299 desktop/input. Original ENGINE/GAME при равной работе остаётся эталоном, 20Гц и порядок сохраняются, 2мс не критерий."
     }
   },
   "pending_game_acceptance": [
@@ -4100,7 +4186,7 @@
   "next_architecture_task": {
     "id": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION",
     "status": "IN_PROGRESS",
-    "mechanism": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0310 и проверенный GetEye для предыдущей строки в открытой фазе. Далее собрать actual GAME bootstrap/ActorControllerAnimationStep → настоящий notify/partial/resume → issued VM/Session GetEye на подготовленной current/partial tree. Проверить допуск и final publication на реальном владельце и фазе при живых resource/actor receipts, включая отзыв между шагами. Closed phase6 отделить от open-native proof и от source.claim. Положительное доказательство должно получать framePermit, source, entered и busy от реальных владельцев. Сохранять общий gate мутаций, clock/notify/owner lifetime и 20Гц. Нужен общий путь across maps/profiles до активации, затем targeted components/ASan/GAME/ABI и измерение цены проверок. Logical7000/Look/Training→us_intro остаются pending E0299 desktop/input. Повторять игровой запуск после новых данных по paused/RDP. Эталон стоимости original ENGINE/GAME при равной работе, 2мс не критерий. Frozen/user E0297/E0298damage сохранить.",
+    "mechanism": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённые E0310/E0311. Следом соединить чистое доказательство issued closed-frame VM с реальным владельцем GAME ActorControllerAnimationStep и с подготовленной current/partial строкой после Step→Drain. Начать с штатного placed/spawn INIT и durable lease из сохранённого E0287 пути; анимационный шаг должен сам выдать все внутренние флаги. ActorControllerAnimationCurrent вызывает api.current, которое требует !executing_task; внутри GetEye нужен чистый fence живого native owner, точные actor/runtime/catalog/frame/lease и повторная проверка строки/ресурса перед публикацией. Оставить отдельные source.claim, ArmFrame/Step/Drain, открытое чтение E0310 и automatic phase6 tail. До активации проверить живой notify/partial/resume и row retirement, общий маршрут по картам и профилям, необходимые ASan/GAME/ABI и стоимость. Logical7000/Look/Training→us_intro остаются pending E0299 desktop/input. Original ENGINE/GAME при равной работе остаётся эталоном, 20Гц и порядок сохраняются, 2мс не критерий.",
     "document": "ANIMATION_COMMAND_PHASE_REVIEW.md",
     "regression_subtask": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY",
     "previous_task": {
@@ -4121,9 +4207,9 @@
       "evidence": "evidence/iteration-0296/README.md"
     },
     "dependencies": [
-      "E0310 issued open-native ASB/GetEye and deferred VM publication",
-      "E0309 issued controller/Session proof and E0300 partial/notify re-entry",
-      "E0303 genuine open native frame authority"
+      "E0311 exact issued closed-controller bucket provenance",
+      "E0310 open-native ASB/GetEye and deferred VM publication",
+      "E0287 genuine native GAME producer route and E0300 partial/notify re-entry"
     ],
     "acceptance": [
       "Typed synchronous query read bound to allocation/time/frame/tree/resource/final callback fences",
@@ -4131,7 +4217,7 @@
       "Actual producers/consumers qualified without fake native state, components/ASan then GAME/ABI before activation"
     ],
     "parent_task_id": "USER-20261210_ANIMATION_COMMAND_PHASE_ARCHITECTURE",
-    "current_subtask_id": "REAL_NATIVE_CONTROLLER_QUERY_PHASE"
+    "current_subtask_id": "REAL_NATIVE_CONTROLLER_READONLY_ROW"
   },
   "current_test_build": {
     "source_commit": "b80197ac7d19ee6dbeb936fffc3eaa28de6c0775",

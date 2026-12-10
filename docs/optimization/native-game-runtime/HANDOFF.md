@@ -1,5 +1,11 @@
 # Передача работы по серверному runtime
 
+## E0311 /0309 — выданное закрытое дренирование
+
+Неприменённый прототип подтверждает происхождение GetEye из явно вызванного run_current закрытой phase6 и отличает его от последующего автоматического дренирования той же VM. 16 plain и 16 ASan для различения фаз, ещё 16 plain и 16 ASan для сохранения открытого ASB E0310. GAME x86 с прототипом и парный ABI прошли. [E0311](evidence/iteration-0309/README.md)
+
+USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённые E0310/E0311. Следом соединить чистое доказательство issued closed-frame VM с реальным владельцем GAME ActorControllerAnimationStep и с подготовленной current/partial строкой после Step→Drain. Начать с штатного placed/spawn INIT и durable lease из сохранённого E0287 пути; анимационный шаг должен сам выдать все внутренние флаги. ActorControllerAnimationCurrent вызывает api.current, которое требует !executing_task; внутри GetEye нужен чистый fence живого native owner, точные actor/runtime/catalog/frame/lease и повторная проверка строки/ресурса перед публикацией. Оставить отдельные source.claim, ArmFrame/Step/Drain, открытое чтение E0310 и automatic phase6 tail. До активации проверить живой notify/partial/resume и row retirement, общий маршрут по картам и профилям, необходимые ASan/GAME/ABI и стоимость. Logical7000/Look/Training→us_intro остаются pending E0299 desktop/input. Original ENGINE/GAME при равной работе остаётся эталоном, 20Гц и порядок сохраняются, 2мс не критерий.
+
 ## E0310 /0308 — отдельный прототип GetEye/ASB
 
 Неприменённый прототип связывает выданный физический GetEye с readonly ASB для завершённой строки предыдущего тика в открытой native-фазе. Компонент с локальными ресурсами прошёл 16 plain и 16 ASan, отдельная проверка поколения и финальной публикации прошла 20 plain и 20 ASan. MSVC x86 собрал GAME с прототипом, парный ABI прошёл. [E0310](evidence/iteration-0308/README.md)

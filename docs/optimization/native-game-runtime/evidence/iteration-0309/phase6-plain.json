@@ -1,0 +1,28 @@
+{
+  "asan": false,
+  "cases": 16,
+  "exit_code": 0,
+  "binary": {
+    "sha256": "b0608f6db7b9da2744857af9d5d4a9cf5f773b7df32fe8ed370517a4a927ea86",
+    "bytes": 1112576
+  },
+  "stdout": "CLOSED_CONTROLLER_ORIGIN stack=0 owned=0 mode=0 provenance=1 status=1\r\nCLOSED_CONTROLLER_ORIGIN stack=0 owned=0 mode=1 provenance=0 status=1\r\nCLOSED_CONTROLLER_ORIGIN stack=0 owned=0 mode=2 provenance=1 status=0\r\nOPEN_PHASE stack=0 owned=0 case=1 status=1 copies=1 discards=0 retired=0 error=\r\nCLOSED_CONTROLLER_ORIGIN stack=0 owned=0 mode=3 provenance=0 status=1\r\nCLOSED_CONTROLLER_ORIGIN stack=0 owned=1 mode=0 provenance=1 status=1\r\nCLOSED_CONTROLLER_ORIGIN stack=0 owned=1 mode=1 provenance=0 status=1\r\nCLOSED_CONTROLLER_ORIGIN stack=0 owned=1 mode=2 provenance=1 status=0\r\nOPEN_PHASE stack=0 owned=1 case=1 status=1 copies=1 discards=0 retired=0 error=\r\nCLOSED_CONTROLLER_ORIGIN stack=0 owned=1 mode=3 provenance=0 status=1\r\nCLOSED_CONTROLLER_ORIGIN stack=1 owned=0 mode=0 provenance=1 status=1\r\nCLOSED_CONTROLLER_ORIGIN stack=1 owned=0 mode=1 provenance=0 status=1\r\nCLOSED_CONTROLLER_ORIGIN stack=1 owned=0 mode=2 provenance=1 status=0\r\nOPEN_PHASE stack=1 owned=0 case=1 status=1 copies=1 discards=0 retired=0 error=\r\nCLOSED_CONTROLLER_ORIGIN stack=1 owned=0 mode=3 provenance=0 status=1\r\nCLOSED_CONTROLLER_ORIGIN stack=1 owned=1 mode=0 provenance=1 status=1\r\nCLOSED_CONTROLLER_ORIGIN stack=1 owned=1 mode=1 provenance=0 status=1\r\nCLOSED_CONTROLLER_ORIGIN stack=1 owned=1 mode=2 provenance=1 status=0\r\nOPEN_PHASE stack=1 owned=1 case=1 status=1 copies=1 discards=0 retired=0 error=\r\nCLOSED_CONTROLLER_ORIGIN stack=1 owned=1 mode=3 provenance=0 status=1\r\nPHASE6_QUERY_ORIGIN cases=16 direct=4 tail=4 late_retire=4 open=4 GAME_pose=UNQUALIFIED\r\n",
+  "generated_component_sha256": "37679541b4e285f53527cc309d86f10fab15a4df99c1523c8eb1312990fcf467",
+  "sources": {
+    "src/game/cod1_gsc/gsc_fixture.c": "71ae5bc558d1ba783fdfa0d4245bad3e79e84741c2796fa50dab4529ebe76d0a",
+    "src/game/cod1_gsc/gsc_vm_spatial_natives.inc": "27c508be97e52f42317b56409a5530d688d41beaa746bd5c440836e43d2886a4",
+    "src/game/cod1_gsc/gsc_session.c": "0918ad58e1115d15f8563ee9e09abb939351ad1dd789e832ba9f4bb84e93b8eb",
+    "src/game/cod1_gsc/gsc_spatial_borrow.h": "2c54d08edf59367d1736bf15bc829c50431db0b24ff5bcf4952dc8e870fef2d3",
+    "src/game/cod1_gsc/gsc_session_animation_namespace.inc": "a6f329e85896d779e64c4d4a5714669508dc74ae9db0e5964901b0f32d3dd152",
+    "src/game/gsc_host/g_cod1_training_turret_host.inc": "9c36cb35c89159ebb615ccfe09185a0921052978c321517210fe8826a0481070",
+    "src/game/g_cod1_spatial_borrow.h": "cdb3985fa6d34a480dd9c9484bf60f33d0c41b3bd6a873a4bcc6289f8e452ae2",
+    "src/game/gsc_host/g_cod1_actor_pose_read.h": "0dd29f27cdc6e38c61c1b10a546d1c245c5bd4cd1f04b9583e8094a64f55360a",
+    "src/game/gsc_host/g_cod1_actor_pose_read.inc": "2665a2d44f68ef366b3e48323555f26881930ffc141a1f1b6045f269b6f0ad04",
+    "src/game/gsc_host/g_cod1_actor_face_frame.inc": "39c317e82a2b479a679e1176e5d372207fabdbf8cc2ac50a72cbfbcb788f4842",
+    "src/game/gsc_host/g_cod1_actor_scripted_frame.inc": "e7f22c489e4fd4f7094f07ad49f34ae93798ca2a49ece107ecfd6c1c212b1b57",
+    "src/game/gsc_host/g_cod1_actor_look_host.inc": "73bd099f068e51a4b92093413dba6a4a1866c954a5b09b144b7308db61eb0757",
+    "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc": "ec1ae060d4858866d70cc142700798b505b54ad716111bbb43aaded2e6da0dbf",
+    "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc": "10b5542490ae8c87412b3520b3608db1c92418d9059a2267d4245053103f5055"
+  },
+  "scope": "Actual VM/Session notify and current-bucket task execution; actual GAME physical request adapter. GAME controller/Actor/provider authored diagnostic leaf."
+}
