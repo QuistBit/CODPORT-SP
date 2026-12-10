@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 280,
+  "last_completed_development_iteration": 281,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 216,
+    "completed_iterations_since_anchor": 217,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 280
+      "last_checked_iteration": 281
     }
   },
   "last_full_training_attempt": {
@@ -1252,32 +1252,32 @@
       }
     ],
     "last_research_result": {
-      "id": "E0282-isolated-unsplit-task-handoff",
-      "iteration": 280,
-      "status": "ISOLATED_UNSPLIT_START_AND_DISPATCH_PASS_CONSUMERS_OPEN",
+      "id": "E0283-multi-row-consumer-proof",
+      "iteration": 281,
+      "status": "MULTI_ROW_VM_GENERATION_LIFETIME_PASS_ACTUAL_SPLIT_CONSUMER_IDENTIFIED",
       "active_production_changed": false,
       "proposal_applied": false,
       "proposal_src_tree": "6f981944c4af81dbc48fdf5c6fc2dd2a08f404bd",
-      "Sessions": 32,
-      "legacy_default_guards_retained": true,
-      "isolated_unsplit_later_queue_handoff": true,
-      "full_Actor_consumer_acceptance": false,
+      "Sessions": 16,
+      "multi_row_VM_generation_reuse_tested": true,
+      "native_GAME_Actor_deletion_tested": false,
+      "actual_GAME_split_bootstrap_accepted": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0280/README.md"
+      "evidence": "evidence/iteration-0281/README.md"
     },
     "last_component_result": {
-      "id": "E0282-isolated-unsplit-task-handoff",
-      "iteration": 280,
-      "status": "ISOLATED_UNSPLIT_START_AND_DISPATCH_PASS_CONSUMERS_OPEN",
+      "id": "E0283-multi-row-consumer-proof",
+      "iteration": 281,
+      "status": "MULTI_ROW_VM_GENERATION_LIFETIME_PASS_ACTUAL_SPLIT_CONSUMER_IDENTIFIED",
       "active_production_changed": false,
       "proposal_applied": false,
       "proposal_src_tree": "6f981944c4af81dbc48fdf5c6fc2dd2a08f404bd",
-      "Sessions": 32,
-      "legacy_default_guards_retained": true,
-      "isolated_unsplit_later_queue_handoff": true,
-      "full_Actor_consumer_acceptance": false,
+      "Sessions": 16,
+      "multi_row_VM_generation_reuse_tested": true,
+      "native_GAME_Actor_deletion_tested": false,
+      "actual_GAME_split_bootstrap_accepted": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0280/README.md"
+      "evidence": "evidence/iteration-0281/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1323,18 +1323,18 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0282-isolated-unsplit-task-handoff",
-      "iteration": 280,
-      "status": "ISOLATED_UNSPLIT_START_AND_DISPATCH_PASS_CONSUMERS_OPEN",
+      "id": "E0283-multi-row-consumer-proof",
+      "iteration": 281,
+      "status": "MULTI_ROW_VM_GENERATION_LIFETIME_PASS_ACTUAL_SPLIT_CONSUMER_IDENTIFIED",
       "active_production_changed": false,
       "proposal_applied": false,
       "proposal_src_tree": "6f981944c4af81dbc48fdf5c6fc2dd2a08f404bd",
-      "Sessions": 32,
-      "legacy_default_guards_retained": true,
-      "isolated_unsplit_later_queue_handoff": true,
-      "full_Actor_consumer_acceptance": false,
+      "Sessions": 16,
+      "multi_row_VM_generation_reuse_tested": true,
+      "native_GAME_Actor_deletion_tested": false,
+      "actual_GAME_split_bootstrap_accepted": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0280/README.md"
+      "evidence": "evidence/iteration-0281/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1577,10 +1577,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NCR-100A7C_BOOTSTRAP_TASK_HANDOFF",
+      "id": "NCR-100A7D_CONSTRUCTED_TASK_GRANT",
       "status": "IN_PROGRESS",
       "priority": "P1/P2",
-      "next_concrete_step": "NCR-100A7C_BOOTSTRAP_TASK_HANDOFF / P1/P2: qualify remaining real consumers of isolated E0282 proposal before active integration. Current unsplit actual Session/Actor-plan component now seals Runtime-issued birth intervals after host callbacks, consumes the exact receipt at first map main, and resumes genuine children through R237. Next inspect actual GAME bootstrap split construct/INIT/postcohort consumers and their provenance; current selector explicitly rejects construct/cohort composition. Exercise actual multi-Actor rows and entity deletion/generation reuse (current proof covers Task slot reuse, cancellation and expired certificates, not native Actor slot reuse). Preserve canonical cohort semantics, legacy guards, copied-grant/privacy/reentry/destruction fences; no count/bit authority or immutable snapshots. Keep proposal separate NOT_APPLIED until these consumers are proven; no active queues/full GAME/ENGINE/native heap/HUD/SAVE acceptance. Reuse unchanged E0282 build/suites unless a dependency changes; frozen proposals/user artifacts untouched."
+      "next_concrete_step": "NCR-100A7D_CONSTRUCTED_TASK_GRANT / P1/P2: implement a separate typed constructed-aitype entry bridge in the isolated E0282 private proposal. Both actual GAME host getters always select split construction and call enter_constructed_entity with an existing row lease/fresh certificate; the prepared field-import/reservation bridge cannot serve them. Bind a lexical actual Session grant to constructed_entries, exact row/entry/certificate/program/map/root and genuine returned Task births. Define its own released-child archive scope rather than forge PreparedEntryScriptScope, replay construction or bypass the legacy no-child guard. Qualify this bounded non-cohort constructed consumer before extending INIT/current-state/postcohort, each a distinct real operation. Keep canonical cohort/INIT owner, native Actor deletion and full GAME acceptance separate; patch NOT_APPLIED, no actual GAME selector integration. Reuse unchanged E0282 GAME and E0283 multi-row proof unless their dependencies change. Frozen proposals/user artifacts untouched."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -1810,6 +1810,20 @@
         "full_Actor_consumer_acceptance": false,
         "performance_claim": false,
         "evidence": "evidence/iteration-0280/README.md"
+      },
+      "initial_task_multi_consumer_proof": {
+        "id": "E0283-multi-row-consumer-proof",
+        "iteration": 281,
+        "status": "MULTI_ROW_VM_GENERATION_LIFETIME_PASS_ACTUAL_SPLIT_CONSUMER_IDENTIFIED",
+        "active_production_changed": false,
+        "proposal_applied": false,
+        "proposal_src_tree": "6f981944c4af81dbc48fdf5c6fc2dd2a08f404bd",
+        "Sessions": 16,
+        "multi_row_VM_generation_reuse_tested": true,
+        "native_GAME_Actor_deletion_tested": false,
+        "actual_GAME_split_bootstrap_accepted": false,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0281/README.md"
       }
     },
     "last_compiled_GAME": {

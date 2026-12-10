@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0283/0281 — no ABI/layout change.** Unchanged E0282 private proposal and compiled GAME reused.13source spans identify constructed-entry caller with existing row lease/fresh certificate; prepared import is not interchangeable. New constructed grant remains next reviewable proposal. [E0283 / multi-row lifetime and actual consumers](evidence/iteration-0281/README.md)
+
 **E0282/0280 — private interface proposal only.** Runtime-owned birth ledger, Session receipt and fixed lexical outer/start grants; private layouts changed, public module exports unchanged.5file patch compiled with both VM/Session consumers and GAME,32Sessions plain+ASan. Actual GAME consumer integration remains NOT_APPLIED. [E0282 / isolated Task lifetime handoff](evidence/iteration-0280/README.md)
 
 **E0281/0279 — private interface proposal only.** New private Actor-initial header/selector and fixed Session grant, private Runtime/Session fields; no active ABI change or public module export change.5file patch compiled with both VM/Session consumers and GAME. Outer handoff pending, NOT_APPLIED. [E0281 / isolated initial Task-owner proposal](evidence/iteration-0279/README.md)

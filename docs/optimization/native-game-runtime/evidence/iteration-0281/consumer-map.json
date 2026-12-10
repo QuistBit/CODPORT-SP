@@ -1,0 +1,186 @@
+{
+  "schema": 1,
+  "source_src_tree": "8d4fbe69f7bdd68705ace41a48a6b234d6522be0",
+  "functions": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+      "function": "G_Cod1ActorBootstrapHost",
+      "file_sha256": "969543b4c8f243b1f6f08b390d7a8c050f890586ace86cb9ec0fe35d6d9ae65a",
+      "first_line": 729,
+      "last_line": 757,
+      "normalized_span_sha256": "c93ea046d5f1b80af988b5356c668892abc5d8d0bb9e66f79b9a00eb524dd84c",
+      "required_tokens": [
+        "host.run=Cod1ActorPrefixRun;host.construct=Cod1ActorPrefixConstruct",
+        "host.placed_cohort="
+      ]
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+      "function": "G_Cod1ActorBspBootstrapHost",
+      "file_sha256": "969543b4c8f243b1f6f08b390d7a8c050f890586ace86cb9ec0fe35d6d9ae65a",
+      "first_line": 707,
+      "last_line": 728,
+      "normalized_span_sha256": "8fb55991218e18a00cc3f63259d60ac6a11a29ec6287f2e00294308b07f8715c",
+      "required_tokens": [
+        "host.run=Cod1ActorPrefixRun;host.construct=Cod1ActorPrefixAdoptBsp",
+        "host.placed_cohort="
+      ]
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+      "function": "Cod1ActorPrefixConstruct",
+      "file_sha256": "969543b4c8f243b1f6f08b390d7a8c050f890586ace86cb9ec0fe35d6d9ae65a",
+      "first_line": 207,
+      "last_line": 262,
+      "normalized_span_sha256": "63813663b7a0c7203b19e3067736b90e1c20a04526637a43052305d69ec61ad8",
+      "required_tokens": [
+        "G_Cod1ActorConstructPlacedAitype",
+        "COD1_ACTOR_ENTRY_LINKED",
+        "constructionComplete=1"
+      ]
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+      "function": "Cod1ActorPrefixRun",
+      "file_sha256": "969543b4c8f243b1f6f08b390d7a8c050f890586ace86cb9ec0fe35d6d9ae65a",
+      "first_line": 277,
+      "last_line": 374,
+      "normalized_span_sha256": "900a268c7fdc775f9803b0878e8c44bfe8fee9fea9a1e0a0eecc39ee8398a089",
+      "required_tokens": [
+        "G_Cod1ActorRunEntityHookPhaseViaServices",
+        "G_Cod1ActorEnterConstructedAitype",
+        "G_Cod1ActorPostinitPosition",
+        "G_Cod1ActorPlacedInitInitial",
+        "if(!api.placed_cohort)",
+        "++cod1ActorPrefix.returnedRows",
+        "api.postcohort_node_owners"
+      ]
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_aitype_resources.inc",
+      "function": "G_Cod1ActorEnterConstructedAitype",
+      "file_sha256": "9d35a26295c7787702f27d543f4c8ee41c916c128be6114123bef04f4095a781",
+      "first_line": 122,
+      "last_line": 140,
+      "normalized_span_sha256": "56b577f8f7de208719ccff72de9c06249475a684d96dcc70c90c07f4f12c2930",
+      "required_tokens": [
+        "ActorConstructedOriginalCurrent",
+        "certificate.current=ActorInheritedCertificate",
+        "s->enter_constructed_entity"
+      ]
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+      "function": "session_actor_enter_constructed",
+      "file_sha256": "8f37ea8f94fd346986adf94db26f64b011998830908f99d5aea877a6750ae1c3",
+      "first_line": 306,
+      "last_line": 329,
+      "normalized_span_sha256": "b45940b44a4a9f0824ad0d55d61c460cf05e52f53baa96551f145b30c1492836",
+      "required_tokens": [
+        "l->constructed_entries[l->prepared]",
+        "l->prepared++",
+        "gsc_execute_constructed_entity",
+        "gsc_execute_placed_cohort_aitype"
+      ]
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_actor_bootstrap.inc",
+      "function": "gsc_session_construct_actors",
+      "file_sha256": "8f37ea8f94fd346986adf94db26f64b011998830908f99d5aea877a6750ae1c3",
+      "first_line": 357,
+      "last_line": 387,
+      "normalized_span_sha256": "319bbc2c3cd2cd3f8e4d33fb802a732fd5af477be523ca9371d8554cda009653",
+      "required_tokens": [
+        "s->view.state!=GSC_SESSION_PREPARED",
+        "s->actor_bootstrap.construct",
+        "gsc_active_threads",
+        "actor_construct_complete=1"
+      ]
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_session_actor_placed_init.inc",
+      "function": "session_actor_placed_init",
+      "file_sha256": "f5db971ed3006572eda8511304803baf1f85c3e75c8edacf83994852da7f439e",
+      "first_line": 67,
+      "last_line": 115,
+      "normalized_span_sha256": "57499e0eccb498ec9dcd8e398a0cd9cf04ccaaedab4e5b0a7e5b3ca7544546fc",
+      "required_tokens": [
+        "gsc_execute_placed_cohort_init",
+        "gsc_active_threads",
+        "placed_init_attempted"
+      ]
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_stack_wait_archive.inc",
+      "function": "stack_event_queue_suspend_child",
+      "file_sha256": "9934b19b9a4aec1177df1ce4313f0937e988803827b6d8d8a2194f8400858fe7",
+      "first_line": 390,
+      "last_line": 412,
+      "normalized_span_sha256": "22a4f004d3e87f9d2d53ea1578472ff216e447d930a307133ea197068e06867a",
+      "required_tokens": [
+        "prepared_entry_script_scope_current",
+        "r->placed_cohort",
+        "r->placed_return"
+      ]
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r243_thread_start.inc",
+      "function": "prepared_entry_script_scope_current",
+      "file_sha256": "15605c638bdca2ec463b7350f06e136b4aedeb4593c80bad2aceb1df17d6c07a",
+      "first_line": 90,
+      "last_line": 101,
+      "normalized_span_sha256": "1b775021107101f6f839045d3067c513a50a60ff8c45dcb20495dcd4cad0d19f",
+      "required_tokens": [
+        "r->entity_entry_depth==1",
+        "parent->host_entry_pins==1",
+        "parent->certificate"
+      ]
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_entity_delete_runtime_actor.inc",
+      "function": "RuntimeActorDeletePrefix",
+      "file_sha256": "0cff7269b6f85e4ee65751dc55a56f78624cf25813cf503c65a2d49125a06857",
+      "first_line": 15,
+      "last_line": 25,
+      "normalized_span_sha256": "32fa06212e282e93de6284d8a1680a539864b142c66da1d4edd1a672cdb2cb14",
+      "required_tokens": [
+        "!p.runComplete",
+        "r->retired",
+        "r->startupConsumed",
+        "memcmp(&r->lease,lease"
+      ]
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_training_carbine_host.inc",
+      "function": "GscTestCarbineActorHost",
+      "file_sha256": "226dc66458d6a642fe4c7720bfa82e398920c834dc3d63695dc4504d017eb948",
+      "first_line": 113,
+      "last_line": 115,
+      "normalized_span_sha256": "d1708511747edd9802b19c5f329f4473af99acd70486ffcac42af22f13bd4f93",
+      "required_tokens": [
+        "gscTestCarbineActors=*actors",
+        "fields.read="
+      ]
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_training_turret_host.inc",
+      "function": "GscTestTurretActorHost",
+      "file_sha256": "57faeb4167d328880e0df0e80d8bd03624973139e3fe3088c20d44dca598d9d4",
+      "first_line": 59,
+      "last_line": 75,
+      "normalized_span_sha256": "4c6a88e713ca88683ea649ee8165e646f4b9bbd1a7f3c1989e1a97a152414fea",
+      "required_tokens": [
+        "GscTestCarbineActorHost",
+        "module_roots"
+      ]
+    }
+  ],
+  "actual_native_GAME_executed": false,
+  "findings": [
+    "Both actual GAME host getters always select split construction, unlike the authored E0282 unsplit producer. Existing capability wrappers preserve that construction/run protocol.",
+    "Actual constructed aitype entry supplies an existing row lease and fresh ActorInheritedCertificate through enter_constructed_entity; replaying prepared field import/reservation is incorrect.",
+    "Per-row aitype -> position/optional target -> INIT/current-state -> row advance and late postcohort ownership are separate operations; one prepared count cannot authenticate all births.",
+    "The existing event-release scope authenticates only the actual first-level prepared root. A constructed-entry bridge needs its own typed actual owner, not a forged prepared scope.",
+    "Actual native Actor deletion additionally requires the completed real prefix/row lease and retirement protocol. An authored allocation provider validates VM generation semantics only."
+  ]
+}
