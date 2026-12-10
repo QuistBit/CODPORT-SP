@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0290/0288 — original notify/archive/VM source contract.** API88 top/sentinel, five-byte archive to eight-byte restored values, literal1e named current-top store/pop and actual statement dispatch are pinned. Last native push reaches first visited output node; source lexical order remains OPEN. GAME string slots identify damage versus trigger. No port ABI/export/header change or armed notify execution. [E0290 / native notify source flow](evidence/iteration-0288/README.md)
+
 **E0289/0287 — bounded original field ABI evidence only.** Actual string constructor returns low16bits as consumed by native registry caller; authored host corrected to uint16_t. VM field resolve/store/read/clear call edges and registered type8 class/entity/field-ordinal descriptors traced to actual GAME callbacks. Dynamic scalar/tag7 ownership executed; registered callback/provider transaction is not accepted. No port export/header/ABI change. [E0289 / genuine WORLD dynamic fields](evidence/iteration-0287/README.md)
 
 **E0286/0284 — private interface proposal and GAME consumer.** Late-required/state/call fields and exact Session phase7, native dispatch chooses real ledger/legacy witness; failed-owner pure finish remains possible with exact active identity.11file patch compiles both consumers and real fixed GAME providers,78Session checks within documented negative scope. No active ABI/public export change. [E0286 / late protocol and native producer boundary](evidence/iteration-0284/README.md)

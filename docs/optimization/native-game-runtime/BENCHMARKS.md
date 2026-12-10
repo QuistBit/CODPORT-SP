@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0290/0288 — static notify/source qualification, no performance measurement.** Source verifier PASS,10ENGINE spans/4closed functions plus named original GAME event boundaries. No new compile, native component/game process or CPU/wall/memory A/B. Active GAME and existing component results reused; no speed claim. [E0290 / native notify source flow](evidence/iteration-0288/README.md)
+
 **E0289/0287 — functional native field case, not benchmark.** Final2x86 compile/link/run configurations,1case each,warnings0; earlier1rejected ABI/2scalar passes retained. Process CPU/wall/peak memory are accounting, not A/B or speed/full-tick/memory-gain proof. ASan instruments host only. GAME unchanged/results reused. [E0289 / genuine WORLD dynamic fields](evidence/iteration-0287/README.md)
 
 **E0288/0286 — functional original WORLD component, not benchmark.** Two fresh x86 host compile/link/run configurations,1case each, warnings0. Process CPU/wall/peak memory are in plain/ASan-host receipts; original code is uninstrumented. No A/B, full-server/component throughput or memory-gain claim. Production GAME unchanged/results reused. [E0288 / native WORLD class-cache aliases](evidence/iteration-0286/README.md)
