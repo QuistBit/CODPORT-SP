@@ -1,5 +1,14 @@
 # Журнал опытов GAME
 
+## E0300 /0298 — actual partial note/command composition и обнаруженный coarse yield
+
+Гипотеза: после E0299 typed command stage actual sparse clock/Drain и последующая команда должны сохранять prepared frame,читать обновлённый tree ине дублировать accepted note. Предыдущий open/count0 witness этот стык не исполнял;старые R43–R57/R45D иoriginal R237/budget proofs переиспользованы,не повторены.
+
+Без production edits:14actualfunctions,real2078ATR/clip166(+retained resources),8cases/config plain+ASan PASS,identical stdout/source/dependency equality. CLEAR/restart/KNOB после Drain→same full0.05 dt,frame3/tick1000,no repeated Begin. Первое crossingphase0.3515,continuation0.387499988 либоrestart0.075000003;one actual payload/registration receipt. Отказ finalcurrent после accepted delivery не допускает повторно вызватьполучателя при Drain retry. Принято только в bounded sparse component scope;Session/readiness/nativeclosure/globalVM/publicBeginStep остаются authored/unexecuted. [Receipts/fixture corrections](evidence/iteration-0298/README.md).
+
+Source review обнаружил более крупное remaining расхождение:original GAME2001F41F→F42A даёт deadline после partial/currentVM и сохраняеттотжеslot,currentFoleyDispatchFrame съедает actor целиком,CourseClockCursor.next++ до вызова/expired послеactor. Отклонена интерпретация existingCourseCursor как полногоoriginalsame-slotyield. Следующий private prepared-owner continuation должен исправитьэто с сохранением instructor/speaking lifetime,без Training bypass. Productionизменений/пересборки/игры/performanceопыта нет;GAME/ABI reuse exactsrc. Общий phase audit IN_PROGRESS,desktop/input gameblocker сохранён.
+
+
 ## E0299 /0297 — typed operation admission, компонентно принято
 
 Гипотеза: duplicate phase-method enum gates смешивают фазовое/ресурсное/методное полномочие и отказывают до реального mutator; general typed operation boundary плюс prospective provider closure сохранят необходимые владельцы. Контрольc3fb/src7fae;кандидатsrc23a84d8,2privateGAMEfiles. Phase receipt/lease unchanged,method lists removed; actual Generic/Scripted/Face command stage validates private mutation then closure. Clock/query/Look paths не получают новых произвольных прав.

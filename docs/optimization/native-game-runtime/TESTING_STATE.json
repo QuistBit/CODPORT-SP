@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 297,
+  "last_completed_development_iteration": 298,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 233,
+    "completed_iterations_since_anchor": 234,
     "next_full_training_window": [
       70,
       72
@@ -1278,42 +1278,62 @@
       }
     ],
     "last_research_result": {
-      "id": "E0299-typed-command-phase-stage",
-      "iteration": 297,
-      "status": "TYPED_PHASE_COMMAND_COMPONENT_PASS_PENDING_GAME",
-      "active_production_changed": true,
+      "id": "E0300-partial-note-command-composition",
+      "iteration": 298,
+      "status": "BOUNDED_SPARSE_PARTIAL_COMMAND_COMPOSITION_PASS",
+      "active_production_changed": false,
+      "source_parent": "6d99b4c7febf568723eff985457eb6153e1d753b",
       "source_src_tree": "23a84d823d6beaad0c38ad9fe53573a0aad9a489",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
-      "control_cases": 61,
-      "candidate_cases_per_configuration": 91,
-      "retained_phase_cases_per_configuration": 43,
-      "retained_scripted_cases_per_configuration": 139,
+      "cases_per_configuration": 8,
+      "configurations": [
+        "plain",
+        "ASan"
+      ],
+      "actual_extracted_functions": 14,
+      "source_equality": true,
+      "commands": [
+        "CLEAR",
+        "FLAGGED_RESTART",
+        "FLAGGED_KNOB"
+      ],
       "component_ASan": true,
       "whole_GAME_ASan": false,
       "full_phase_matrix_accepted": false,
       "game_acceptance": false,
       "original_native_execution": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0297/README.md"
+      "evidence": "evidence/iteration-0298/README.md",
+      "confirmed_scheduler_gap": "CONFIRMED_SELECTED_SCHEDULER_YIELD_GRANULARITY_MISMATCH"
     },
     "last_component_result": {
-      "id": "E0299-typed-command-phase-stage",
-      "iteration": 297,
-      "status": "TYPED_PHASE_COMMAND_COMPONENT_PASS_PENDING_GAME",
-      "active_production_changed": true,
+      "id": "E0300-partial-note-command-composition",
+      "iteration": 298,
+      "status": "BOUNDED_SPARSE_PARTIAL_COMMAND_COMPOSITION_PASS",
+      "active_production_changed": false,
+      "source_parent": "6d99b4c7febf568723eff985457eb6153e1d753b",
       "source_src_tree": "23a84d823d6beaad0c38ad9fe53573a0aad9a489",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
-      "control_cases": 61,
-      "candidate_cases_per_configuration": 91,
-      "retained_phase_cases_per_configuration": 43,
-      "retained_scripted_cases_per_configuration": 139,
+      "cases_per_configuration": 8,
+      "configurations": [
+        "plain",
+        "ASan"
+      ],
+      "actual_extracted_functions": 14,
+      "source_equality": true,
+      "commands": [
+        "CLEAR",
+        "FLAGGED_RESTART",
+        "FLAGGED_KNOB"
+      ],
       "component_ASan": true,
       "whole_GAME_ASan": false,
       "full_phase_matrix_accepted": false,
       "game_acceptance": false,
       "original_native_execution": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0297/README.md"
+      "evidence": "evidence/iteration-0298/README.md",
+      "confirmed_scheduler_gap": "CONFIRMED_SELECTED_SCHEDULER_YIELD_GRANULARITY_MISMATCH"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1432,23 +1452,33 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0299-typed-command-phase-stage",
-      "iteration": 297,
-      "status": "TYPED_PHASE_COMMAND_COMPONENT_PASS_PENDING_GAME",
-      "active_production_changed": true,
+      "id": "E0300-partial-note-command-composition",
+      "iteration": 298,
+      "status": "BOUNDED_SPARSE_PARTIAL_COMMAND_COMPOSITION_PASS",
+      "active_production_changed": false,
+      "source_parent": "6d99b4c7febf568723eff985457eb6153e1d753b",
       "source_src_tree": "23a84d823d6beaad0c38ad9fe53573a0aad9a489",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
-      "control_cases": 61,
-      "candidate_cases_per_configuration": 91,
-      "retained_phase_cases_per_configuration": 43,
-      "retained_scripted_cases_per_configuration": 139,
+      "cases_per_configuration": 8,
+      "configurations": [
+        "plain",
+        "ASan"
+      ],
+      "actual_extracted_functions": 14,
+      "source_equality": true,
+      "commands": [
+        "CLEAR",
+        "FLAGGED_RESTART",
+        "FLAGGED_KNOB"
+      ],
       "component_ASan": true,
       "whole_GAME_ASan": false,
       "full_phase_matrix_accepted": false,
       "game_acceptance": false,
       "original_native_execution": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0297/README.md"
+      "evidence": "evidence/iteration-0298/README.md",
+      "confirmed_scheduler_gap": "CONFIRMED_SELECTED_SCHEDULER_YIELD_GRANULARITY_MISMATCH"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -2722,7 +2752,38 @@
         "performance_claim": false,
         "evidence": "evidence/iteration-0297/README.md"
       },
-      "actual_game_status": "BLOCKED_DESKTOP_INPUT_PAUSED_BEFORE_TARGET"
+      "actual_game_status": "BLOCKED_DESKTOP_INPUT_PAUSED_BEFORE_TARGET",
+      "partial_note_composition": {
+        "id": "E0300-partial-note-command-composition",
+        "iteration": 298,
+        "status": "BOUNDED_SPARSE_PARTIAL_COMMAND_COMPOSITION_PASS",
+        "active_production_changed": false,
+        "source_parent": "6d99b4c7febf568723eff985457eb6153e1d753b",
+        "source_src_tree": "23a84d823d6beaad0c38ad9fe53573a0aad9a489",
+        "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+        "cases_per_configuration": 8,
+        "configurations": [
+          "plain",
+          "ASan"
+        ],
+        "actual_extracted_functions": 14,
+        "source_equality": true,
+        "commands": [
+          "CLEAR",
+          "FLAGGED_RESTART",
+          "FLAGGED_KNOB"
+        ],
+        "component_ASan": true,
+        "whole_GAME_ASan": false,
+        "full_phase_matrix_accepted": false,
+        "game_acceptance": false,
+        "original_native_execution": false,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0298/README.md",
+        "confirmed_scheduler_gap": "CONFIRMED_SELECTED_SCHEDULER_YIELD_GRANULARITY_MISMATCH"
+      },
+      "yield_granularity_status": "CONFIRMED_SELECTED_SCHEDULER_YIELD_GRANULARITY_MISMATCH",
+      "yield_granularity_evidence": "evidence/iteration-0298/SOURCE_REVIEW.json"
     },
     "typed_animation_command_phase_stage": {
       "id": "E0299-typed-command-phase-stage",
@@ -2742,6 +2803,35 @@
       "original_native_execution": false,
       "performance_claim": false,
       "evidence": "evidence/iteration-0297/README.md"
+    },
+    "partial_note_command_composition": {
+      "id": "E0300-partial-note-command-composition",
+      "iteration": 298,
+      "status": "BOUNDED_SPARSE_PARTIAL_COMMAND_COMPOSITION_PASS",
+      "active_production_changed": false,
+      "source_parent": "6d99b4c7febf568723eff985457eb6153e1d753b",
+      "source_src_tree": "23a84d823d6beaad0c38ad9fe53573a0aad9a489",
+      "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+      "cases_per_configuration": 8,
+      "configurations": [
+        "plain",
+        "ASan"
+      ],
+      "actual_extracted_functions": 14,
+      "source_equality": true,
+      "commands": [
+        "CLEAR",
+        "FLAGGED_RESTART",
+        "FLAGGED_KNOB"
+      ],
+      "component_ASan": true,
+      "whole_GAME_ASan": false,
+      "full_phase_matrix_accepted": false,
+      "game_acceptance": false,
+      "original_native_execution": false,
+      "performance_claim": false,
+      "evidence": "evidence/iteration-0298/README.md",
+      "confirmed_scheduler_gap": "CONFIRMED_SELECTED_SCHEDULER_YIELD_GRANULARITY_MISMATCH"
     }
   },
   "pending_game_acceptance": [
@@ -3425,9 +3515,9 @@
     }
   ],
   "next_architecture_task": {
-    "id": "USER-20261210_ANIMATION_COMMAND_PHASE_ARCHITECTURE",
+    "id": "USER-20261210_PARTIAL_COMMAND_YIELD_CURSOR",
     "status": "IN_PROGRESS",
-    "mechanism": "USER-20261210_ANIMATION_COMMAND_PHASE_ARCHITECTURE: квалифицировать actual partial/notetrack callback→command cancellation/replacement→resume того же actor slot на сохранённых original clock/notify proofs и производственном frame/dispatch коде. Разделить phase receipt,per-row readiness и operation writes; охватить mixed readiness/later VM/POST/AI/publication по реальным reachable consumers. Не начинать новый UI/RDP/renderer стенд: actual logical7000 batch остаётся BLOCKED до рабочего desktop/input или нового различающего evidence. После семантики — quantitative copy/allocation/check/traversal/scaling cost review с original reference,без2мс acceptance.",
+    "mechanism": "USER-20261210_PARTIAL_COMMAND_YIELD_CURSOR / P1/P2/P4: по E0300 SOURCE_REVIEW восстановить cooperative yield после partial step→drain→current VM,сохраняя тот же prepared actor/cursor. Сначала actual FoleyDispatchFrame/CourseClockCursor/instructor prepare-resume control/candidate witness; return2 сохраняет текущую lease,Begin/weights/oldPhase не повторяются,completed/retired owner двигает cursor отдельно. Протянуть private continuation через реально sliced callers,а не сделать исключение для Training; ActorControllerAnimationStep/source-claim остаётся отдельной синхронной authority. Сохранить deletion/reuse/map/time/resource/frame/current fences,20Гц/50мс/order/notify. При доказанном контракте реализовать private cursor/GAME compile/relevant ASan; actual logical7000 batch остаётся BLOCKED desktop/input. Затем mixed readiness/laterVM/POST/AI/publication и quantitative cost review с original reference.",
     "document": "ANIMATION_COMMAND_PHASE_REVIEW.md",
     "regression_subtask": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY",
     "previous_task": {
@@ -3448,16 +3538,17 @@
       "evidence": "evidence/iteration-0296/README.md"
     },
     "dependencies": [
-      "Saved original global stage/partial VM/command/clock/notify proofs",
-      "Actual production descriptor/provider/mutator dispatch",
-      "Per-actor owner/resource/frame/notification lifetime"
+      "E0300 actual sparse clock/drain/command witness and original same-slot budget proof",
+      "Private prepared actor/lease/cursor across deadline;instructor and speaking callers",
+      "Preserved current/resource/notify/deletion/reuse authority"
     ],
     "acceptance": [
-      "Phase x per-row-state x operation authority matrix with source/original proof and explicit unknowns",
-      "General original-semantic correction instead of a method allowlist or lazy clock step",
-      "Actual production component witnesses for changed authority/callback boundaries; reuse unchanged suites",
-      "Changed GAME compile/relevant ASan then one batch acceptance, no per-method game probes"
-    ]
+      "Actual control/candidate scheduler witness for deadline after partial/current VM and same-slot resume",
+      "Private continuation performs Begin/weights/oldPhase exactly once per frame",
+      "Correct completed/retired owner handling,current/final ownership and no new method/mission whitelist",
+      "Changed production GAME compile/relevant ASan;coupled game acceptance remains required when environment permits"
+    ],
+    "parent_task_id": "USER-20261210_ANIMATION_COMMAND_PHASE_ARCHITECTURE"
   },
   "current_test_build": {
     "source_commit": "b80197ac7d19ee6dbeb936fffc3eaa28de6c0775",

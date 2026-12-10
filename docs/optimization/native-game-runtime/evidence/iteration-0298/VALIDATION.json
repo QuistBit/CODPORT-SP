@@ -1,0 +1,56 @@
+{
+  "status": "PASS_BOUNDED_SPARSE_PARTIAL_COMMAND_COMPOSITION",
+  "source_parent": "6d99b4c7febf568723eff985457eb6153e1d753b",
+  "production_src_tree": "23a84d823d6beaad0c38ad9fe53573a0aad9a489",
+  "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "production_changed": false,
+  "configurations": [
+    "plain",
+    "ASan"
+  ],
+  "cases_per_configuration": 8,
+  "commands": [
+    "CLEAR",
+    "FLAGGED_RESTART",
+    "FLAGGED_KNOB"
+  ],
+  "storage_modes": [
+    "sparse cold owner",
+    "sparse already acquired owner"
+  ],
+  "actual_extracted_functions": 14,
+  "source_equality": true,
+  "actual_resources": "2078ATR/47base-face clips and11run descendants166..176;selected live witness166",
+  "actual_path": "ActorFaceFrameRead→ActorXAnimRunFrame/C1XAnimBegin/C1XAnimStep→ActorXAnimFrameCommit→G_Cod1ActorFaceFrameDrain→GenericInvoke/GenericMutate/LocomotionMutate→ActorXAnimRunFrame",
+  "receipt_stdout_sha256": "51df7a539838b306c5027e63ee4e29259036b680162b57244e1b14650b2af1c7",
+  "checks": [
+    "Actual first metadata payload delivered once under registration runanim",
+    "Command refused while queued or inside delivery callback without cancelling outer operation",
+    "After successful Drain,CLEAR/restart/replacement accepted in same open frame",
+    "Same full50ms consumed with no repeated Begin;frame3/tick1000 unchanged",
+    "CLEAR removes token/cursor;restart resets own phase/oldPhase;knob preserves phase and moves cursor forward",
+    "Final metadata current refusal after accepted note retains consumed receipt;successful retry does not redeliver",
+    "Source/context/ASan and final workspace idle"
+  ],
+  "authored_leaves": [
+    "Session/controller receipt/selectors inherited from E0299",
+    "Frame provider permit/readiness",
+    "Face closure entry inherited actual LocomotionClosure; native closure callback remains fixture leaf",
+    "Test drives exact ActorXAnimRunFrame; outer public Begin/Step dispatcher not executed"
+  ],
+  "whole_GAME": false,
+  "outer_VM_or_public_Begin_Step_executed": false,
+  "whole_GAME_ASan": false,
+  "full_phase_matrix_accepted": false,
+  "performance_claim": false,
+  "game_acceptance": false,
+  "original_native_execution": false,
+  "source_review": "SOURCE_REVIEW.json",
+  "compile_reused": {
+    "evidence": "../iteration-0297/GAME-build.json",
+    "reason": "Production src/tools unchanged",
+    "GAME_sha256": "5ed4a191689864f2b9f711f9cdbaf6df1020bf27205295a82758fd483933d5eb",
+    "translation_units": 60,
+    "ABI": "77/59 PASS retained"
+  }
+}

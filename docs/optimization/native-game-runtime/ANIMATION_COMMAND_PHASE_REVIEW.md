@@ -83,3 +83,13 @@ Original stage map переиспользован из [ACTOR_ARCHITECTURE_AUDIT
 Src23a84d8 заменяет phase method enum списки тремя существующими typed mutator boundaries Generic/Scripted/Face. Previous-row receipt не выдаёт method/resource/notify authority; чистая mutation и prospective actual clock closure остаются необходимыми до final owner publication. Clock/query/noChange и Look own contracts отделены. Same-tick/direct,prepare/partial clock scheduler и selected-clock guard не перенесены.
 
 Actual Generic→Locomotion/Face witnesses61control/91candidate perconfig и retained phase43/Scripted139 PASS plain+ASan;полный FaceFrameClosure/global scheduler в новом компоненте не исполнен. Actual GAME source-correlated,но CA_ACTIVE/UIpause и недоступный desktop/input не позволили пройти logical7000. [E0299/границы](evidence/iteration-0297/README.md). Весь audit **IN_PROGRESS**;remaining partial/notetrack cancellation/resume,later VM/POST/AI/publication,MG/pose и overlapping named domains не приняты. Performance cost review остаётся pending после semantic qualification.
+
+## E0300 /0298 — partial note/command и предел existing yield
+
+14actualfunctions/8cases perplain+ASan исполняют sparseRunFrame/C1XAnimStep→Drain→Generic/Locomotion command→next sparseRunFrame. На realclip166 подтверждены one-note receipt/no redelivery,queued/in-callback command refusal,послеDrain CLEAR/restart/KNOB иsameframe/full0.05dt continuation. Final metadata current refusal не возвращает accepted receipt. Source/dependency equality PASS;productionunchanged. [Scope/receipts](evidence/iteration-0298/README.md).
+
+Это не actual globalVM/publicBeginStep/fullFaceclosure или общий multi-owner/multi-notify proof. Source/controller source.claim/current остаются отдельным authority;vm_running не разрешает произвольные reentry.
+
+**CONFIRMED YIELD_GRANULARITY_MISMATCH:** original GAME2001F41F/F42A проверяетdeadlineпослеpartial+currentVM и2001F2E6 сохраняеттотжеslot. FoleyDispatchFrame do/while(resume) не принимаетdeadline,CourseClockSteps.next++ выполняетсядоdispatch,expired — послецелогоactor. Поэтому строка budget-resume начальнойматрицы не квалифицирована existing course cursor. Следующий USER-20261210_PARTIAL_COMMAND_YIELD_CURSOR должен сохранять preparedlease/frame/current actor доDONE и возвращатьYIELD2 послеpartial/VM/fences,не повторяяBegin. Instructor/speaking preparation иretirement/reuse требуют явного контракта;синхронный controller service не прерывать механически. [5sourcefunctions](evidence/iteration-0298/SOURCE_REVIEW.json).
+
+Cost review остаётся pendingsemanticqualification;никакогоускорения/2мс acceptance по этим компонентамне заявлено.
