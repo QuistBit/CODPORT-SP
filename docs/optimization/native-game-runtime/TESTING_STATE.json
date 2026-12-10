@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 299,
+  "last_completed_development_iteration": 300,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 235,
+    "completed_iterations_since_anchor": 236,
     "next_full_training_window": [
       70,
       72
@@ -112,7 +112,7 @@
   ],
   "architecture_work_state": {
     "head_before_policy_update": "d579cdcdf45d177aa699797a96eb431ef8ccade6",
-    "production_src_tree": "41230b990769cbe03fd7843ed08dfa1b430f5c3d",
+    "production_src_tree": "629e99d06950d2853fe4c2541e6d913a330485c9",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
     "integration_batch_changes": [
       {
@@ -1299,53 +1299,77 @@
         "evidence": "evidence/iteration-0299/README.md",
         "remaining": "NATIVE_MOODY_END/NATIVE_JUMPER_END and global phase/campaign acceptance",
         "mechanism": "Generic private prepared-owner continuation and same-index return2 in existing sliced course coordinator"
+      },
+      {
+        "id": "E0302-remaining-native-end-continuations",
+        "iteration": 300,
+        "status": "NATIVE_END_SLICES_COMPONENT_PASS_PENDING_GAME",
+        "active_production_changed": true,
+        "source_parent": "ceab0e506da65ac66655a38cb55a3767b043d02c",
+        "source_src_tree": "629e99d06950d2853fe4c2541e6d913a330485c9",
+        "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+        "control_cases": 3,
+        "candidate_cases_per_configuration": 14,
+        "component_ASan": true,
+        "whole_GAME_ASan": false,
+        "source_equality": true,
+        "public_ABI_changed": false,
+        "private_cursor_layout_changed": false,
+        "original_native_execution": false,
+        "performance_claim": false,
+        "game_acceptance": false,
+        "full_phase_matrix_accepted": false,
+        "GAME_sha256": "96ff0c9041450e32184900d821ca27c9f229f68a78d19813b9125756c71539ce",
+        "GAME_bytes": 4079104,
+        "evidence": "evidence/iteration-0300/README.md",
+        "mechanism": "Shared continuation for native end consumers and numeric result2 propagation"
       }
     ],
     "last_research_result": {
-      "id": "E0301-private-partial-clock-continuation",
-      "iteration": 299,
-      "status": "SELECTED_COURSE_PARTIAL_YIELD_COMPONENT_PASS_PENDING_GAME",
+      "id": "E0302-remaining-native-end-continuations",
+      "iteration": 300,
+      "status": "NATIVE_END_SLICES_COMPONENT_PASS_PENDING_GAME",
       "active_production_changed": true,
-      "source_parent": "f11976c5dfe9a4c7b02f92a140d1507474e70633",
-      "source_src_tree": "41230b990769cbe03fd7843ed08dfa1b430f5c3d",
+      "source_parent": "ceab0e506da65ac66655a38cb55a3767b043d02c",
+      "source_src_tree": "629e99d06950d2853fe4c2541e6d913a330485c9",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
-      "control_cases": 2,
-      "candidate_cases_per_configuration": 35,
+      "control_cases": 3,
+      "candidate_cases_per_configuration": 14,
       "component_ASan": true,
       "whole_GAME_ASan": false,
       "source_equality": true,
       "public_ABI_changed": false,
+      "private_cursor_layout_changed": false,
       "original_native_execution": false,
       "performance_claim": false,
       "game_acceptance": false,
       "full_phase_matrix_accepted": false,
-      "GAME_sha256": "d103c3b869aafbbb375a5ef8875aa0913864a259f44582fc70e860ea0a02f53b",
-      "GAME_bytes": 4078592,
-      "evidence": "evidence/iteration-0299/README.md",
-      "remaining": "NATIVE_MOODY_END/NATIVE_JUMPER_END and global phase/campaign acceptance"
+      "GAME_sha256": "96ff0c9041450e32184900d821ca27c9f229f68a78d19813b9125756c71539ce",
+      "GAME_bytes": 4079104,
+      "evidence": "evidence/iteration-0300/README.md"
     },
     "last_component_result": {
-      "id": "E0301-private-partial-clock-continuation",
-      "iteration": 299,
-      "status": "SELECTED_COURSE_PARTIAL_YIELD_COMPONENT_PASS_PENDING_GAME",
+      "id": "E0302-remaining-native-end-continuations",
+      "iteration": 300,
+      "status": "NATIVE_END_SLICES_COMPONENT_PASS_PENDING_GAME",
       "active_production_changed": true,
-      "source_parent": "f11976c5dfe9a4c7b02f92a140d1507474e70633",
-      "source_src_tree": "41230b990769cbe03fd7843ed08dfa1b430f5c3d",
+      "source_parent": "ceab0e506da65ac66655a38cb55a3767b043d02c",
+      "source_src_tree": "629e99d06950d2853fe4c2541e6d913a330485c9",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
-      "control_cases": 2,
-      "candidate_cases_per_configuration": 35,
+      "control_cases": 3,
+      "candidate_cases_per_configuration": 14,
       "component_ASan": true,
       "whole_GAME_ASan": false,
       "source_equality": true,
       "public_ABI_changed": false,
+      "private_cursor_layout_changed": false,
       "original_native_execution": false,
       "performance_claim": false,
       "game_acceptance": false,
       "full_phase_matrix_accepted": false,
-      "GAME_sha256": "d103c3b869aafbbb375a5ef8875aa0913864a259f44582fc70e860ea0a02f53b",
-      "GAME_bytes": 4078592,
-      "evidence": "evidence/iteration-0299/README.md",
-      "remaining": "NATIVE_MOODY_END/NATIVE_JUMPER_END and global phase/campaign acceptance"
+      "GAME_sha256": "96ff0c9041450e32184900d821ca27c9f229f68a78d19813b9125756c71539ce",
+      "GAME_bytes": 4079104,
+      "evidence": "evidence/iteration-0300/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1464,27 +1488,27 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0301-private-partial-clock-continuation",
-      "iteration": 299,
-      "status": "SELECTED_COURSE_PARTIAL_YIELD_COMPONENT_PASS_PENDING_GAME",
+      "id": "E0302-remaining-native-end-continuations",
+      "iteration": 300,
+      "status": "NATIVE_END_SLICES_COMPONENT_PASS_PENDING_GAME",
       "active_production_changed": true,
-      "source_parent": "f11976c5dfe9a4c7b02f92a140d1507474e70633",
-      "source_src_tree": "41230b990769cbe03fd7843ed08dfa1b430f5c3d",
+      "source_parent": "ceab0e506da65ac66655a38cb55a3767b043d02c",
+      "source_src_tree": "629e99d06950d2853fe4c2541e6d913a330485c9",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
-      "control_cases": 2,
-      "candidate_cases_per_configuration": 35,
+      "control_cases": 3,
+      "candidate_cases_per_configuration": 14,
       "component_ASan": true,
       "whole_GAME_ASan": false,
       "source_equality": true,
       "public_ABI_changed": false,
+      "private_cursor_layout_changed": false,
       "original_native_execution": false,
       "performance_claim": false,
       "game_acceptance": false,
       "full_phase_matrix_accepted": false,
-      "GAME_sha256": "d103c3b869aafbbb375a5ef8875aa0913864a259f44582fc70e860ea0a02f53b",
-      "GAME_bytes": 4078592,
-      "evidence": "evidence/iteration-0299/README.md",
-      "remaining": "NATIVE_MOODY_END/NATIVE_JUMPER_END and global phase/campaign acceptance"
+      "GAME_sha256": "96ff0c9041450e32184900d821ca27c9f229f68a78d19813b9125756c71539ce",
+      "GAME_bytes": 4079104,
+      "evidence": "evidence/iteration-0300/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -2732,7 +2756,7 @@
     "animation_command_phase_review": {
       "status": "IN_PROGRESS",
       "user_requested_scope_expansion": "2026-12-10",
-      "source_src_tree": "41230b990769cbe03fd7843ed08dfa1b430f5c3d",
+      "source_src_tree": "629e99d06950d2853fe4c2541e6d913a330485c9",
       "document": "ANIMATION_COMMAND_PHASE_REVIEW.md",
       "regression_case": "FLAGGED_ALL164/runanim logical7000",
       "initial_source_map": true,
@@ -2788,8 +2812,8 @@
         "evidence": "evidence/iteration-0298/README.md",
         "confirmed_scheduler_gap": "CONFIRMED_SELECTED_SCHEDULER_YIELD_GRANULARITY_MISMATCH"
       },
-      "yield_granularity_status": "SELECTED_COURSE_FIXED_REMAINING_NATIVE_END_OWNERS_PENDING",
-      "yield_granularity_evidence": "evidence/iteration-0299/SOURCE_REVIEW.json",
+      "yield_granularity_status": "EXISTING_SLICED_ACTOR_CLOCK_CONSUMERS_COMPONENT_QUALIFIED_GAME_PENDING",
+      "yield_granularity_evidence": "evidence/iteration-0300/SOURCE_REVIEW.json",
       "private_partial_clock_continuation": {
         "id": "E0301-private-partial-clock-continuation",
         "iteration": 299,
@@ -2812,6 +2836,29 @@
         "GAME_bytes": 4078592,
         "evidence": "evidence/iteration-0299/README.md",
         "remaining": "NATIVE_MOODY_END/NATIVE_JUMPER_END and global phase/campaign acceptance"
+      },
+      "remaining_native_end_continuations": {
+        "id": "E0302-remaining-native-end-continuations",
+        "iteration": 300,
+        "status": "NATIVE_END_SLICES_COMPONENT_PASS_PENDING_GAME",
+        "active_production_changed": true,
+        "source_parent": "ceab0e506da65ac66655a38cb55a3767b043d02c",
+        "source_src_tree": "629e99d06950d2853fe4c2541e6d913a330485c9",
+        "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+        "control_cases": 3,
+        "candidate_cases_per_configuration": 14,
+        "component_ASan": true,
+        "whole_GAME_ASan": false,
+        "source_equality": true,
+        "public_ABI_changed": false,
+        "private_cursor_layout_changed": false,
+        "original_native_execution": false,
+        "performance_claim": false,
+        "game_acceptance": false,
+        "full_phase_matrix_accepted": false,
+        "GAME_sha256": "96ff0c9041450e32184900d821ca27c9f229f68a78d19813b9125756c71539ce",
+        "GAME_bytes": 4079104,
+        "evidence": "evidence/iteration-0300/README.md"
       }
     },
     "typed_animation_command_phase_stage": {
@@ -2884,6 +2931,29 @@
       "GAME_bytes": 4078592,
       "evidence": "evidence/iteration-0299/README.md",
       "remaining": "NATIVE_MOODY_END/NATIVE_JUMPER_END and global phase/campaign acceptance"
+    },
+    "remaining_native_end_continuations": {
+      "id": "E0302-remaining-native-end-continuations",
+      "iteration": 300,
+      "status": "NATIVE_END_SLICES_COMPONENT_PASS_PENDING_GAME",
+      "active_production_changed": true,
+      "source_parent": "ceab0e506da65ac66655a38cb55a3767b043d02c",
+      "source_src_tree": "629e99d06950d2853fe4c2541e6d913a330485c9",
+      "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+      "control_cases": 3,
+      "candidate_cases_per_configuration": 14,
+      "component_ASan": true,
+      "whole_GAME_ASan": false,
+      "source_equality": true,
+      "public_ABI_changed": false,
+      "private_cursor_layout_changed": false,
+      "original_native_execution": false,
+      "performance_claim": false,
+      "game_acceptance": false,
+      "full_phase_matrix_accepted": false,
+      "GAME_sha256": "96ff0c9041450e32184900d821ca27c9f229f68a78d19813b9125756c71539ce",
+      "GAME_bytes": 4079104,
+      "evidence": "evidence/iteration-0300/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -3545,6 +3615,17 @@
       "blocker": "Existing desktop/input blocker E0299;full remaining native end owners not yet qualified",
       "blocks_independent_P1_to_P9": false,
       "evidence": "evidence/iteration-0299/README.md"
+    },
+    {
+      "id": "E0302-native-end-slices",
+      "status": "TESTING",
+      "scope": [
+        "Coupled actual VM/clock/notify across remaining native end yields",
+        "Selector lifetime, same native phase and no repeated tree preparation"
+      ],
+      "blocker": "Existing desktop/input blocker E0299",
+      "blocks_independent_P1_to_P9": false,
+      "evidence": "evidence/iteration-0300/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -3578,9 +3659,9 @@
     }
   ],
   "next_architecture_task": {
-    "id": "USER-20261210_PARTIAL_COMMAND_YIELD_CURSOR",
+    "id": "USER-20261210_ANIMATION_COMMAND_PHASE_ARCHITECTURE",
     "status": "IN_PROGRESS",
-    "mechanism": "USER-20261210_PARTIAL_COMMAND_YIELD_CURSOR / remaining native end owners: проследить NATIVE_MOODY_END/NATIVE_JUMPER_END→TrainingMoodyBeforeVm/Frame иTrainingJumperClock→shared SliceCore. Квалифицировать actual prepare/end/resume identity иreturn2 propagation в nativeStage без повторногоBegin,дублирования VM/нот инового mission-specific admission. Переиспользовать C1ActorClockContinuation;сохранить синхронные controller1EEB0/source.claim иlegacy wrappers. При достаточном контракте реализовать private continuation для этих реально sliced consumers,GAME/relevant components/ASan/ABI;coupled logical7000 game остаётся BLOCKED desktop/input. После этой части — mixed readiness/laterVM/POST/AI/publication/MG/pose иобщий copy/allocation/check/traversal/scaling cost review с original reference.",
+    "mechanism": "USER-20261210_ANIMATION_COMMAND_PHASE_ARCHITECTURE/MIXED_ROWS_LATER_PHASE_AUTHORITY: переиспользовать E0299 early typed commands,E0300 actual sparseclock/Drain,E0301/E0302 continuation/source proofs. Сопоставить реально reachable NATIVE_CURRENT/EXCLUSIVE→POST/AI/publication иmixed prepared/previous/partial/current actors с actual descriptor→Session→provider→mutator/query. При samehosttime не смешивать row readiness,source claim,resource/notify/write authority иread current-pose. Проверить uncovered scripted/Look/eye/MG/pose boundaries по original proofs;CanSee/constructed-owner внешние blockers не исследовать заново безevidence. При достаточном основании реализовать общий механизм сactual components/GAME/ASan/ABI;безenumwhitelist/globalVMbusygrant/lazyelapsedstep. Coupledlogical7000/Training/us_intro pendingworkingdesktop;неповторятьpausedRDP/menu. Послеобщейсемантики — quantitative copy/alloc/check/traversal/scaling costreview originalref,2мснеacceptance.",
     "document": "ANIMATION_COMMAND_PHASE_REVIEW.md",
     "regression_subtask": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY",
     "previous_task": {
@@ -3601,17 +3682,17 @@
       "evidence": "evidence/iteration-0296/README.md"
     },
     "dependencies": [
-      "E0301 generic private continuation and selected course acceptance",
-      "Actual MOODY_END/JUMPER_END prepare/end/return2 consumers and retirement/current ownership",
-      "Retained original partial step/currentVM/deadline proof"
+      "E0299 typed early stage,E0300 actual sparse clock/drain,E0301/E0302 continuation proofs",
+      "Retained original stage/command/clock/pose proofs and actual dispatch",
+      "Per-row readiness and operation-specific source/resource/notify authority"
     ],
     "acceptance": [
-      "Real native end caller control/candidate with same prepared row and no repeated Begin",
-      "No new actor/mission whitelist or source/current bypass",
-      "Changed production GAME/relevant components/ASan/ABI;coupled game still required"
+      "Reachable later-phase and mixed-row authority map with explicit unverified domains",
+      "Qualify uncovered actual scripted/Look/eye/MG/pose boundaries;general correction when proven",
+      "Relevant components/GAME/ASan/ABI after changes;coupled game still required"
     ],
     "parent_task_id": "USER-20261210_ANIMATION_COMMAND_PHASE_ARCHITECTURE",
-    "current_subtask_id": "REMAINING_NATIVE_END_OWNERS"
+    "current_subtask_id": "MIXED_ROWS_LATER_PHASE_AUTHORITY"
   },
   "current_test_build": {
     "source_commit": "b80197ac7d19ee6dbeb936fffc3eaa28de6c0775",

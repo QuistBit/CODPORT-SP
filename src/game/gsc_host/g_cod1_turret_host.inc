@@ -568,6 +568,37 @@ int TrainingMoodyFrame(const GscEntityRef *ref,int now,uint64_t generation,int p
  if(prepare)return CourseClockBegin46(ref,now,generation,current,ctx);
  {int ok=FoleyDispatchFrame(ref,now,generation,current,ctx,1,&lease);if(!ok)G_Printf("[382 frame] dispatch refused tick=%d prepare=%d\n",now,prepare);return ok;}
 }
+/* End consumers receive only a prepared row from their existing selector.
+ * Their native stage owns resume; the common slice retains all command,
+ * frame and resource checks. Legacy synchronous entries above stay intact. */
+int TrainingJumperClockEndSlice(int now,uint64_t generation,int resume,int(*current)(void*),void*ctx,int(*expired)(void)){
+ static C1ActorClockContinuation continuation;
+ GscEntityRef ref;cod1ActorLease_t lease;const C1FaceFrame*f;int result=0;
+ if(!resume)memset(&continuation,0,sizeof(continuation));
+ if(!TrainingJumperRead(&ref)){result=!resume;goto done;}
+ if((resume&&!continuation.active)||!ActorGoalLease(&ref,&lease)||
+    !ActorScriptedClockSelected(lease.actorIndex)||!current||current(ctx)!=1||now!=level.time)goto done;
+ f=cod1FaceFrames+lease.actorIndex;
+ if(!resume&&f->tick==now&&!f->frame&&!f->open){result=1;goto done;}
+ if(f->tick!=now||f->frame!=generation||!f->open||f->count||!ActorRefEqual(&f->lease.entity,&ref))goto done;
+ return FoleyDispatchFrameSlice(&ref,now,generation,current,ctx,1,&lease,&continuation,expired);
+ done:memset(&continuation,0,sizeof(continuation));return result;
+}
+int TrainingMoodyEndSlice(const GscEntityRef*ref,int now,uint64_t generation,int resume,
+ int(*current)(void*),void*ctx,int(*expired)(void)){
+ static C1ActorClockContinuation continuation;
+ cod1ActorLease_t lease;const C1FaceFrame*f;int result=0;
+ if(!resume)memset(&continuation,0,sizeof(continuation));
+ /* NULL is a cancellation from the owning native selector, not a row. */
+ if(!ref||(resume&&!continuation.active)||!ActorGoalLease(ref,&lease)||
+    !current||current(ctx)!=1||now!=level.time)goto done;
+ if(!ActorScriptedClockSelected(lease.actorIndex)){result=!resume;goto done;}
+ if(!MoodyIdleTree(cod1GenericActors+lease.actorIndex))goto done;
+ f=cod1FaceFrames+lease.actorIndex;
+ if(!resume&&f->tick==now&&!f->frame&&!f->open){result=1;goto done;}
+ return FoleyDispatchFrameSlice(ref,now,generation,current,ctx,1,&lease,&continuation,expired);
+ done:memset(&continuation,0,sizeof(continuation));return result;
+}
 static int FoleyPrivateSelectedBeforeVm(const GscEntityRef *ref,int now,uint64_t generation,int (*current)(void*),void *ctx,
  cod1ActorLease_t *lease,C1ActorClockContinuation*continuation,int(*expired)(void)){
  if(!ActorGoalLease(ref,lease) || current(ctx)!=1 || now!=level.time)return 0;

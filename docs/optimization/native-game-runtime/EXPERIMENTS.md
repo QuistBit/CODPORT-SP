@@ -1,5 +1,14 @@
 # Журнал опытов GAME
 
+## E0302 /0300 — remaining native ends и сохранение return2
+
+Гипотеза E0301: remaining end consumers можно перевести на общее prepared-owner продолжение при сохранении существующих selectors. Исследование добавило точную причину: native switch и Moody selector сворачивали result в boolean и потеряли быYIELD2. Кандидат меняет3GAME source files; private pause member только переименован, layout равен.
+
+Контрольceab3cases заканчивает первый actor после2VM buckets и меняетnativeStage. Кандидат14/config plain+ASan удерживает фазу после1bucket, продолжает обе роли без повторногоBegin, затем выполняет прежние4actorbuckets+2latephases. Отмена/потеря роли/current/epoch/generation/target swap, phantomresume/no-frame иlegacy paths проверены. Actual functions/for-loop/source dependencies и3compiler snapshots PASS. GAME60TUs/2090existingwarnings/noC4013, ABI77-59 PASS. [Receipts/ограничения](evidence/iteration-0300/README.md).
+
+Принято в component scope. Две новые entry только внутриGAME, old signatures/controller/source.claim/publicABI сохранены. E0301 девять функций/35case proof иE0300 realsparseclock witness переиспользованы по равенству source; original probes/GUI/RDP/game/benchmark не повторялись. Полная VM/кампания и desktop-blocked acceptance не объявляются PASS. Следом mixed readiness/laterVM/POST/AI/publication/query authority, затем semantic cost review; original reference и отмена2мс критерия сохраняются.
+
+
 ## E0301 /0299 — cooperative owner continuation принят в выбранном sliced пути
 
 Гипотеза E0300:whole-actor deadline boundary можно исправить private prepared-owner receipt исохранениемтекущегоcursor послеpartial/currentVM. Контроль f119/src23a84,кандидатsrc41230b990769cbe03fd7843ed08dfa1b430f5c3d,oneprivateGAMEinclude. Original GAME2001F41F/F42A/F2E6 proof иE0300 actual sparse clock/Drain→command reused,no original rerun. Новаяrecord не содержитAnimTree;ownership/time/resources/provider sealed доdeadline callback иперепроверяютсяпосле. Методы/персонажи/миссии не добавленывadmission whitelist;actor frequency/order/full0.05dt не менялись.

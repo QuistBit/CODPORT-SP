@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**0300/E0302 — performance NR.** Control3/candidate14 functional cases per plain+ASan:1vs2VM buckets доyield, одинаковые4actorbuckets+2latephases ипо1Begin послеfinish. Это гранулярность продолжения, не CPU speedup/снижение работы. GAME/ABI PASS; runtime A/B отсутствует. New receipt/check cost включить в последующий semantic cost review; softwareFPS/полныйSV/2мс claims отсутствуют. [Evidence](evidence/iteration-0300/README.md).
+
 **0299/E0301 — performance NR.** Qualitative control/candidate:2versus1currentVM buckets beforefirstyield;both completed witness5buckets/3actors/oneBegin each. Это budget granularity,неCPU speedup/снижение работы.35candidate cases perplain+ASan,GAME/ABI functional PASS. New receipt/check/copy cost pending semantic cost review;no A-B,no wholeSV/FPS/2мс claim. Build wall75.9859475s is compilation receipt,Python supervisorCPU не полныйcompiler tree инеGAME. [Build](evidence/iteration-0299/GAME-build.json).
 
 **0298/E0300 — performance NR;src unchanged.** New8case plain+ASan functional composition,not timedA/B. Original-resource sparse step/receipt/cancellation qualified;phase numeric witnesses are local test values,not campaign timing. Existing GAME/ABI reused,no repeated unchanged benchmark. Yield-granularity discrepancy is an architectural finding,not measured speedup. Whole-game/2мс claims absent. [Evidence](evidence/iteration-0298/README.md).

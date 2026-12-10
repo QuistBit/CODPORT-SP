@@ -24,12 +24,27 @@ static int FoleyPrivateBeforeVm(int now,uint64_t generation,int resume,int (*exp
 }
 int TrainingMoodyFrame(const GscEntityRef*,int,uint64_t,int,int(*)(void*),void*);
 int TrainingJumperClock(int,uint64_t,int,int(*)(void*),void*);
+int TrainingJumperClockEndSlice(int,uint64_t,int,int(*)(void*),void*,int(*)(void));
+int TrainingMoodyEndSlice(const GscEntityRef*,int,uint64_t,int,int(*)(void*),void*,int(*)(void));
 static int TrainingMoodyBeforeVm(int now,uint64_t generation,int prepare){
  const GscEntityRef *actor=&gscTestCarbine.moodyRef;
  if(!gscTestCarbine.moodyCharacter||!actor->epoch)return 1;
  return actor->epoch==gscTestCarbine.epoch && GscTestCarbineCurrent(NULL) &&
     G_Cod1EntitySameAllocation(actor) &&
     TrainingMoodyFrame(actor,now,generation,prepare,GscTestTurretCurrent,NULL);
+}
+/* Keep the selector's admission separate from numeric DONE/YIELD results. */
+static int TrainingMoodyEndBeforeVm(int now,uint64_t generation,int resume,int(*expired)(void)){
+ const GscEntityRef*actor=&gscTestCarbine.moodyRef;
+ if(!gscTestCarbine.moodyCharacter||!actor->epoch){
+  (void)TrainingMoodyEndSlice(NULL,now,generation,resume,GscTestTurretCurrent,NULL,expired);
+  return !resume;
+ }
+ if(actor->epoch!=gscTestCarbine.epoch||!GscTestCarbineCurrent(NULL)||!G_Cod1EntitySameAllocation(actor)){
+  (void)TrainingMoodyEndSlice(NULL,now,generation,resume,GscTestTurretCurrent,NULL,expired);
+  return 0;
+ }
+ return TrainingMoodyEndSlice(actor,now,generation,resume,GscTestTurretCurrent,NULL,expired);
 }
 int TrainingRigFrame(int,int(*)(const GscEntityRef*,const char*,const char*));
 static int TrainingRigNote(const GscEntityRef *ref,const char *event,const char *payload){
@@ -117,11 +132,17 @@ static int GscTestNativeFrameAdvance(int now,int*advanced,int (*expired)(void),c
    case NATIVE_JUMPER_BEGIN: result=!!TrainingJumperClock(now,generation,1,GscTestTurretCurrent,NULL);break;
    case NATIVE_MOODY_BEGIN: result=!!TrainingMoodyBeforeVm(now,generation,1);break;
    case NATIVE_COURSE:
-    result=FoleyPrivateBeforeVm(now,generation,gscFrameCursor.coursePaused,expired);
-    gscFrameCursor.coursePaused=result==2;
+    result=FoleyPrivateBeforeVm(now,generation,gscFrameCursor.actorClockPaused,expired);
+    gscFrameCursor.actorClockPaused=result==2;
     break;
-   case NATIVE_MOODY_END: result=!!TrainingMoodyBeforeVm(now,generation,0);break;
-   case NATIVE_JUMPER_END: result=!!TrainingJumperClock(now,generation,0,GscTestTurretCurrent,NULL);break;
+   case NATIVE_MOODY_END:
+    result=TrainingMoodyEndBeforeVm(now,generation,gscFrameCursor.actorClockPaused,expired);
+    gscFrameCursor.actorClockPaused=result==2;
+    break;
+   case NATIVE_JUMPER_END:
+    result=TrainingJumperClockEndSlice(now,generation,gscFrameCursor.actorClockPaused,GscTestTurretCurrent,NULL,expired);
+    gscFrameCursor.actorClockPaused=result==2;
+    break;
    case NATIVE_CURRENT:
    case NATIVE_EXCLUSIVE:
     result=GscProfilePhase53(gscTestSession,gscTestId,generation,

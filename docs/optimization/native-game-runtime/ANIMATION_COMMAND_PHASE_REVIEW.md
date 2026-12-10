@@ -101,3 +101,11 @@ Generic private C1ActorClockContinuation иsame-index return2 послеpartial/
 2control/35candidate perplain+ASan,actualfunction/compileinput equality,GAME60TUs/ABI77-59 PASS. Clock/VM/lease/role services иminimalrecordlayout вновомtest authored,неactualwholeGAME;E0300 realsparseclock/Draincomposition reused unchanged. [Scope](evidence/iteration-0299/README.md).
 
 **Remaining:** MOODY_END/JUMPER_END не несутpartialdeadline;проверитьactualprepare/end/resume ипротянуть shared receipt/return2 вреальноslicednativecallers. Не расширятьsynchronouscontroller/source.claim инеизобретатьmissiongates. Fullglobalphase/mixedreadiness/laterVM/POST/AI/publication/MG/pose/game/cost review остаются IN_PROGRESS. No performance/2мс claim.
+
+## E0302 /0300 — remaining native end consumers
+
+Два оставшихся native end-потребителя используют E0301 continuation. Исправлено сворачивание result вboolean вswitch иMoody selector;return2 сохраняет nativeStage. Между completed phases следующий owner fresh;внутриpartial сохранён oldowner. Legacy/controller/source contracts неизменны. Privatecursor field rename не меняетlayout. [Scope](evidence/iteration-0300/SOURCE_REVIEW.json).
+
+Control3/candidate14 perplain+ASan,actualfunction/for-loop/compilerinput equality,GAME60TUs/ABI77-59 PASS. В новомcomponent clock/VM/lease/roles/layout authored;initialNativeBegin Sessiongate не исполнен. E0301 shared9functions/35case proof иE0300 realsparseclock reusedunchanged. Sliced actor-clock continuation TESTING до coupledgame;общаяphase authority не закрыта.
+
+Далее actual mixed rows иreachable current/exclusive/POST/AI/publication/query authority,с разделением globalphase/per-row readiness/operation/source/resource/notify. Unknown rows явно UNVERIFIED/BLOCKED. CanSee/constructed-owner blockers без новых данных не повторять. После семантики — quantitative cost review с original reference;no speed/2мс claim.

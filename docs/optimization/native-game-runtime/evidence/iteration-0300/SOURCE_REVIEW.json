@@ -1,0 +1,40 @@
+{
+  "status": "EXISTING_SLICED_NATIVE_ACTOR_END_CONSUMERS_COMPONENT_QUALIFIED",
+  "source": {
+    "parent": "ceab0e506da65ac66655a38cb55a3767b043d02c",
+    "source_src_tree": "629e99d06950d2853fe4c2541e6d913a330485c9",
+    "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb"
+  },
+  "source_changed": [
+    "src/game/gsc_host/g_cod1_turret_host.inc",
+    "src/game/gsc_host/g_cod1_native_thread_frame.inc",
+    "src/game/gsc_host/g_cod1_gsc_test.c"
+  ],
+  "new_GAME_internal_entries": [
+    "TrainingJumperClockEndSlice",
+    "TrainingMoodyEndSlice"
+  ],
+  "public_ABI_changed": false,
+  "private_cursor_layout_changed": false,
+  "private_cursor_rename": "coursePaused→actorClockPaused only",
+  "restored": [
+    "Remaining end consumers reuse C1ActorClockContinuation/SliceCore",
+    "Raw DONE/YIELD result preserved through native selector and switch",
+    "Partial yield holds same nativeStage/row;between-stage deadline starts next owner fresh",
+    "Original selectors retained;resume without receipt/lost role/changed owner fails and clears",
+    "Legacy prepare/end synchronous calls unchanged"
+  ],
+  "original_proofs_reused": [
+    "E0300 original GAME2001F41F/F42A/F2E6 stage/budget map",
+    "E0300 actual sparse clock/drain/command witness",
+    "E0301 common continuation9functions/35case proof;source bodies unchanged"
+  ],
+  "remaining": [
+    "Initial NativeBegin Session/clock gate not executed by suffix component",
+    "Actual VM/Session/provider/clock coupled game and campaign acceptance",
+    "Mixed rows/later current/exclusive/POST/AI/publication and query authority",
+    "Full semantic/performance cost review"
+  ],
+  "original_native_execution_this_iteration": false,
+  "performance_claim": false
+}

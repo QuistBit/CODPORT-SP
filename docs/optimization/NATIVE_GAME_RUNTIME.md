@@ -1,5 +1,7 @@
 # Нативный серверный runtime GAME
 
+**0300/E0302 — remaining native end-пути используют shared continuation.** Исправлены числовой return2 через selector/switch и private pause flag; сохранены тот же stage/owner и однократныйBegin.3control/14candidate plain+ASan,GAME/ABI PASS. Изменения только вGAME, shared ABI/client/render unchanged. Полный phase audit, coupled game иcost review ещё pending. [Результат](native-game-runtime/evidence/iteration-0300/README.md).
+
 **0299/E0301 — private prepared-owner continuation введён в selected sliced course path.** Return2 послеpartial/currentVM сохраняет тотжеactorcursor иprepared tree;Begin/weights/oldPhase не повторяются,owner/resources/current-provider проверяются.2control/35candidate plain+ASan,GAME/ABI PASS. Wholephase/restorenativeend/campaign/cost review ещё pending;MOODY_END/JUMPER_END следующий bounded этап. Public ABI/client/render unchanged. [Результат](native-game-runtime/evidence/iteration-0299/README.md).
 
 **0298/E0300 — partial command composition квалифицирован;cooperative yield остаётся неполным.** Actual sparseclock/Drain→CLEAR/restart/KNOB→resume8cases/config plain+ASan PASS. Accepted note не повторяется при metadata retry;source/modules unchanged. Original deadline после каждого partial/currentVM сохраняеттотжеslot;currentselecteddispatch проверяет budget после целогоactor. Следующий private prepared-owner cursor должен устранитьэто с lifetime fences. Full phase/VM/Training и cost review ещё pending. [Результат](native-game-runtime/evidence/iteration-0298/README.md).

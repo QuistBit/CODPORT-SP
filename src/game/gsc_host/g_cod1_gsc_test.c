@@ -998,7 +998,7 @@ static struct {uint64_t id,epoch,receipt,string_incarnation;char owner[128];int 
  * operations are recorded here, all borrowed callbacks have unwound. */
 enum { GSC_FRAME_BEGIN, GSC_FRAME_NATIVE, GSC_FRAME_POST, GSC_FRAME_ACTORS };
 static struct {
-    int stage,nativeStage,coursePaused,nextRunner,profile;
+    int stage,nativeStage,actorClockPaused,nextRunner,profile;
     unsigned profileElapsed;
     uint64_t generation,sessionId;
 } gscFrameCursor;

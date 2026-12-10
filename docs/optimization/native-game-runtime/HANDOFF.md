@@ -1,5 +1,7 @@
 # Передача работы по серверному runtime
 
+**E0302/0300 — три GAME source файла.** Добавлены2GAME-internal end entry; прежние signatures/exports и Engine/client ABI сохранены. Private cursor member переименован без layout change. Return2 проходит selector/native switch; same-stage resume и role cancellation component-tested. GAME/pairedABI/plain+ASan PASS. Full VM/game/Training/save/phase acceptance pending; user archives/frozen/client/render unchanged. [E0302](evidence/iteration-0300/README.md).
+
 **E0301/0299 — one private GAME include,ABI unchanged.** New private continuation andCourseClockCursor layout;not serialized/not shared between modules. Instructor/speaking sliced dispatch supports same-index return2;legacy synchronous/controller/source contracts retained. GAME/pairedABI/plain+ASan PASS. Remaining native end owners andcoupled game/Training/save/phase acceptance pending;old rawGSCsave guard retained. Client/render/frozen/userarchives unchanged. [E0301](evidence/iteration-0299/README.md).
 
 **E0300/0298 — no production/interface change.** Actual sparse RunFrame/Drain→typed command→same-tree continuation qualified8cases/config plain+ASan,14functions/source equality. Current source/modules/user archive unchanged;fullVM/global phase/campaign not accepted. Found selected scheduler coarser yield than original;next private cursor/owner change must cover instructor and speaking consumers without public client ABI change. [E0300](evidence/iteration-0298/README.md).

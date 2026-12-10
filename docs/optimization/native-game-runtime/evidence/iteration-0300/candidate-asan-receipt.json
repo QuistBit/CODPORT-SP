@@ -1,0 +1,127 @@
+{
+  "status": "PASS",
+  "source_head": "ceab0e506da65ac66655a38cb55a3767b043d02c",
+  "control": false,
+  "asan": true,
+  "source_sha256": "33f5e317bd76e11ffb83aae348e970107da1b1650ca79e666a12b75dc5b8e14f",
+  "functions": [
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_turret_host.inc",
+      "name": "ActorClockContinuationCurrent",
+      "sha256": "fd5d8a93d7ff53fb2f81ee95467b129cba670bd4594a92ee85a077d91937a446"
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_turret_host.inc",
+      "name": "ActorClockContinuationSave",
+      "sha256": "d1c4de73cac2be4391cd9b83f51286ffa6d9de719f8b0ce45f13b88d71eccad9"
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_turret_host.inc",
+      "name": "FoleyDispatchFrameSliceCore",
+      "sha256": "01d8a28052cdde1b0ce67384648069ab79c7e06490af9b19fa205f306661b655"
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_turret_host.inc",
+      "name": "FoleyDispatchFrameSlice",
+      "sha256": "1e8f690a30a7ab83a3c83200e41a60963e24ecd922541b4e9cb83160243d0d2f"
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_turret_host.inc",
+      "name": "FoleyDispatchFrame",
+      "sha256": "6b05ac39b53f4228eb7bffb6c8d9ecd00651c9088b63cffc9e07d4ab09ceff52"
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_turret_host.inc",
+      "name": "FoleyPrivateSelectedBeforeVm",
+      "sha256": "c392d011e416a3cbfefd9bad399c81f7bdafe8c399772008093270b23ab0081d"
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_turret_host.inc",
+      "name": "TrainingJumperClock",
+      "sha256": "325d5290fdd2edffcd2dcf0fb719dd8100905a39cdccd953b1f04453d11d720c"
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_turret_host.inc",
+      "name": "TrainingMoodyFrame",
+      "sha256": "0018a5d5ad8dbb721eac3449ae24cc3848adab67cad0f9ed93213a00c0826a29"
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_turret_host.inc",
+      "name": "TrainingJumperClockEndSlice",
+      "sha256": "2e5d38fc26709b6b6ab7939f3213ec690100dc4465a13b38c681a9859615d1d4"
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_turret_host.inc",
+      "name": "TrainingMoodyEndSlice",
+      "sha256": "bafd098114483aeebbc616c465f6d97e60544a3b4804cf53cc251a0a8f255ccd"
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_native_thread_frame.inc",
+      "name": "TrainingMoodyBeforeVm",
+      "sha256": "915d67b8388ab3b11d41449457ee07516588ca29050392a415712483f498ac88"
+    },
+    {
+      "path": "src\\game\\gsc_host\\g_cod1_native_thread_frame.inc",
+      "name": "TrainingMoodyEndBeforeVm",
+      "sha256": "ada95ac4918a7c5572cc1ffca60642d26484ca299809e234f10ec25e18795b43"
+    }
+  ],
+  "native_loop_sha256": "0ba6dd3b74f90c64ce32454961dbc604da1b8b4cfb77f5f115a6c560fe59eaa5",
+  "steps": [
+    {
+      "command": [
+        "cl",
+        "/fsanitize=address",
+        "/Zi",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Oy-",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DSLICE_CANDIDATE=1",
+        "/DEND_CANDIDATE=1",
+        "/MD",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0300\\candidate-asan",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0300\\native_end_test.c",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0300\\candidate-asan\\end.obj",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0300\\candidate-asan\\end.exe",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0300\\candidate-asan\\dependencies.json"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0300\\candidate-asan",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0300\\candidate-asan",
+      "exit_code": 0,
+      "wall_seconds": 2.0741798998788,
+      "user_cpu_seconds": 0.796875,
+      "kernel_cpu_seconds": 0.15625,
+      "cpu_seconds": 0.953125,
+      "peak_working_set_bytes": 35975168,
+      "peak_pagefile_bytes": 30945280,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0300\\candidate-asan\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0300\\candidate-asan\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0300\\candidate-asan\\end.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0300\\candidate-asan",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0300\\candidate-asan",
+      "exit_code": 0,
+      "wall_seconds": 0.12858340004459023,
+      "user_cpu_seconds": 0.046875,
+      "kernel_cpu_seconds": 0.046875,
+      "cpu_seconds": 0.09375,
+      "peak_working_set_bytes": 22614016,
+      "peak_pagefile_bytes": 296419328,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0300\\candidate-asan\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0300\\candidate-asan\\run.stderr.log"
+    }
+  ],
+  "authored_leaves": [
+    "E0301 minimal GAME/clock/VM/lease model and role selectors",
+    "Exact native for-loop;initial NativeBegin Session/clock admission not executed",
+    "Profiler/late VM and unexecuted native stages are fixture services",
+    "No whole GAME/ABI/real GSC campaign claim"
+  ],
+  "stdout": "NATIVE_END_RESULT candidate=1 cases=14 initial_vm=1 numeric_yield=1 no_repeat_begin=1\n"
+}
