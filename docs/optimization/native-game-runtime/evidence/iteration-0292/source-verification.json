@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "status": "NODES_NATIVE_COMMAND_AND_PORT_PHASE_BOUNDARIES_QUALIFIED_STATIC",
+  "original_GAME_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "spans": [
+    {
+      "name": "registry_nodes",
+      "RVA": "00089590",
+      "bytes": 8,
+      "sha256": "08dcf191d5f2a33d5a8a5a61dc4a9e2cd5e3c6984e750f27af652ab6d6e29669"
+    },
+    {
+      "name": "registered_nodes_wrapper",
+      "RVA": "00067380",
+      "bytes": 132,
+      "sha256": "05e6dcad82827a4209ac71b10e3152b6293860515d253b76bf7b7b25311e3d4a"
+    },
+    {
+      "name": "nodes_command_helper",
+      "RVA": "0005ea40",
+      "bytes": 230,
+      "sha256": "0aeda428651bc312b6ebce5bebca9e3ef184385a35ae3d572328df588354a3cc"
+    },
+    {
+      "name": "look_step_entry_gates",
+      "RVA": "0005ed40",
+      "bytes": 91,
+      "sha256": "1c09591115db44b307488d5502ab1e87e891027d64bfabfab78905b9255a96a6"
+    },
+    {
+      "name": "AI_look_call_join",
+      "RVA": "0004e6ac",
+      "bytes": 60,
+      "sha256": "a4f26286de2529b01bd75e15e63321525dd099771bbeb37f9d3e40c4bbd49538"
+    }
+  ],
+  "closed_original_functions": 2,
+  "current_sources": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "bytes": 77564,
+      "sha256": "9f7d35998a25ad10d3ea88fcc9e3d22f9b810830c1727adaa344ce96e3de1481"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "bytes": 23162,
+      "sha256": "0d1aba4a05c83d6bc980d8bbe358016d075e2f227cb19568b6bd233cc6a2db9e"
+    },
+    {
+      "path": "src/game/bg_cod1_actor_look14.h",
+      "bytes": 39633,
+      "sha256": "a760319fb70c21e643e17335bbb8726d602792ff4cb15a25cec334487fadc362"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.inc",
+      "bytes": 2720,
+      "sha256": "040994166505639ded8fc9f634b49ebe8ac265a0cd067b22861d728b5ef336e9"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
+      "bytes": 1505,
+      "sha256": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_training_turret_host.inc",
+      "bytes": 71410,
+      "sha256": "57faeb4167d328880e0df0e80d8bd03624973139e3fe3088c20d44dca598d9d4"
+    },
+    {
+      "path": "src/game/cod1_gsc/gsc_vm_r232_actor_look.inc",
+      "bytes": 12113,
+      "sha256": "da5e9716b517c73322b4fd0ea14e3172041e886ad18801fc38e7995d15a2b508"
+    }
+  ],
+  "actual_head": "536a223d885e805ad60152e57d751a5d5d024a58",
+  "original_native_execution": false,
+  "whole_frame_order_accepted": false,
+  "pose_provider_supplied": false,
+  "full_Look_family_accepted": false,
+  "limitations": [
+    "Hashes/operands corroborate manual bounded disassembly, not a decoder/emulator/semantic execution.",
+    "Two closed functions are wrapper/helper; entry gates and AI join are bounded regions. No full AI/VM call-graph coverage claim.",
+    "Original VM/AI same-tick order, actual scripted/current pose provider and named cancellation remain separate requirements."
+  ]
+}

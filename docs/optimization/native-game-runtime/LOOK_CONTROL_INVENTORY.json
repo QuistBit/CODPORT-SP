@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "status": "IN_PROGRESS_STOP_STATE_COMPOSITION_ACCEPTED_FRAME_PENDING",
-  "source_commit": "52ae59c1c55738031e87706b342ca2dfbdb06a53",
+  "status": "IN_PROGRESS_NODES_NATIVE_SHAPE_QUALIFIED_PHASE_FRAME_PENDING",
+  "source_commit": "536a223d885e805ad60152e57d751a5d5d024a58",
   "production_src_tree": "4c191e9a9658f1adc4228c753ad1934d124ed5a4",
-  "production_changed": true,
+  "production_changed": false,
   "original_source": {
     "path": "animscripts/look.gsc",
     "archive": "pak5.pk3",
@@ -144,6 +144,30 @@
       "status": "IN_PROGRESS",
       "boundary": "STOP is state-only and now admitted alongside TARGET/YAW_LIMITS. Original Stop38B writes active/speed only. NODES/frame still write tree and need actual deep-clone/phase/frame composition.",
       "evidence": "evidence/iteration-0291/README.md"
+    },
+    {
+      "id": "NODES-PREPHASE",
+      "status": "COMPONENT_REPRODUCED_EXISTING_E0293",
+      "boundary": "Actual LookApply is not one of Generic/Scripted command-only mutators; selected old tree before now clones then refuses the clock mismatch.",
+      "evidence": "evidence/iteration-0292/README.md"
+    },
+    {
+      "id": "NODES-NAME-RESTRICTION",
+      "status": "CONFIRMED_BOUNDED_SOURCE_DIVERGENCE",
+      "boundary": "ActorLookApply requires look_straight/look_left/look_right names; original inspected wrapper/helper accepts three imported typed bindings without those literal comparisons. Full arbitrary resources/trees are not accepted by this finding.",
+      "evidence": "evidence/iteration-0292/README.md"
+    },
+    {
+      "id": "NODES-FIRST-LOOK-STEP",
+      "status": "OPEN_NATIVE_VM_AI_ORDER",
+      "boundary": "Actual port NODES success initializes LookClock=now and Frame returns before pose when same tick. This is a risk for NODES→TARGET→same-tick AI only if original order permits it; native local call site alone does not establish that order.",
+      "evidence": "evidence/iteration-0292/README.md"
+    },
+    {
+      "id": "LOOK-SCRIPTED-POSE-COMPOSITION",
+      "status": "PENDING_GENUINE_PROVIDER_COMPOSITION",
+      "boundary": "E0099 proves actual non-scripted resource sampling under authored Session receipt; it explicitly does not certify actual busy Session/scripted/source consumer. Topology/bind pose does not supply missing authority.",
+      "evidence": "evidence/iteration-0292/README.md"
     }
   ],
   "limitations": [
@@ -158,9 +182,10 @@
       "method_id": 1,
       "name": "setlookatanimnodes",
       "consumer": "ActorLookApply/NODES",
-      "status": "SOURCE_CLASSIFIED_NOT_PARITY_ACCEPTED",
-      "boundary": "node writes + Look cells; phase/deep-clone composition pending",
-      "source": "src/game/gsc_host/g_cod1_actor_look_host.inc"
+      "status": "NATIVE_COMMAND_SHAPE_QUALIFIED_PHASE_COMPOSITION_PENDING",
+      "boundary": "Original3typed bindings/97left/97right/109straight without step. Current three-name restriction differs; existing prephase refusal remains. Need deep-clone/phase/named resource composition.",
+      "source": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "evidence": "evidence/iteration-0292/README.md"
     },
     {
       "method_id": 2,
@@ -354,5 +379,15 @@
     "whole_family_complete": false,
     "evidence": "evidence/iteration-0291/README.md"
   },
-  "original_flow": "evidence/iteration-0291/ORIGINAL_LOOK_FLOW.json"
+  "original_flow": "evidence/iteration-0291/ORIGINAL_LOOK_FLOW.json",
+  "native_nodes_source_result": {
+    "iteration": 292,
+    "experiment": "E0294",
+    "spans": 5,
+    "closed_functions": 2,
+    "source_only": true,
+    "original_native_execution": false,
+    "first_step_order_accepted": false,
+    "evidence": "evidence/iteration-0292/README.md"
+  }
 }

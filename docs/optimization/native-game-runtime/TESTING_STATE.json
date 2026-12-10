@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 291,
+  "last_completed_development_iteration": 292,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 227,
+    "completed_iterations_since_anchor": 228,
     "next_full_training_window": [
       70,
       72
@@ -32,10 +32,11 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
+      "reason": "No complete Training -> us_intro pass. Latest user fa1c2ac run reaches native3800/4100 then refuses Generic named KNOB_ALL at4300. E0292/E0293 corrections are component accepted but not distributed; connected Look/NODES/frame/event matrix and one batched game acceptance are pending. Historical automated full attempt69 remains the last recorded full attempt; user partial run is tracked separately.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 291
+      "last_checked_iteration": 292,
+      "retry_when": "Connected Look batch is ready for specific functional acceptance, or new evidence fixes an actual full-run blocker. Do not repeat unchanged RDP/menu/input smoke."
     }
   },
   "last_full_training_attempt": {
@@ -1252,22 +1253,19 @@
       }
     ],
     "last_research_result": {
-      "id": "E0293-look-stop-state-only-composition",
-      "iteration": 291,
-      "status": "LOOK_STOP_STATE_ONLY_COMPOSITION_COMPONENT_PASS",
-      "active_production_changed": true,
+      "id": "E0294-native-NODES-frame-boundaries",
+      "iteration": 292,
+      "status": "NODES_NATIVE_COMMAND_AND_PORT_PHASE_BOUNDARIES_QUALIFIED_STATIC",
+      "active_production_changed": false,
       "proposal_applied": false,
-      "source_src_tree": "4c191e9a9658f1adc4228c753ad1934d124ed5a4",
-      "cases_per_configuration": 76,
-      "control_cases": 57,
-      "component_ASan": true,
-      "whole_GAME_ASan": false,
+      "source_only": true,
+      "original_spans": 5,
+      "closed_original_functions": 2,
       "original_native_execution": false,
+      "whole_frame_order_accepted": false,
       "full_Look_family_accepted": false,
-      "dedicated_Look_frame_accepted": false,
-      "game_acceptance": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0291/README.md"
+      "evidence": "evidence/iteration-0292/README.md"
     },
     "last_component_result": {
       "id": "E0293-look-stop-state-only-composition",
@@ -1331,22 +1329,19 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0293-look-stop-state-only-composition",
-      "iteration": 291,
-      "status": "LOOK_STOP_STATE_ONLY_COMPOSITION_COMPONENT_PASS",
-      "active_production_changed": true,
+      "id": "E0294-native-NODES-frame-boundaries",
+      "iteration": 292,
+      "status": "NODES_NATIVE_COMMAND_AND_PORT_PHASE_BOUNDARIES_QUALIFIED_STATIC",
+      "active_production_changed": false,
       "proposal_applied": false,
-      "source_src_tree": "4c191e9a9658f1adc4228c753ad1934d124ed5a4",
-      "cases_per_configuration": 76,
-      "control_cases": 57,
-      "component_ASan": true,
-      "whole_GAME_ASan": false,
+      "source_only": true,
+      "original_spans": 5,
+      "closed_original_functions": 2,
       "original_native_execution": false,
+      "whole_frame_order_accepted": false,
       "full_Look_family_accepted": false,
-      "dedicated_Look_frame_accepted": false,
-      "game_acceptance": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0291/README.md"
+      "evidence": "evidence/iteration-0292/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -2379,7 +2374,7 @@
         "performance_claim": false,
         "evidence": "evidence/iteration-0290/README.md"
       },
-      "next_task": "USER-20261210_LOOK_NODES_FRAME_COMPOSITION",
+      "next_task": "USER-20261210_LOOK_NODES_COMMAND_STAGE",
       "state_composition_result": {
         "id": "E0293-look-stop-state-only-composition",
         "iteration": 291,
@@ -2398,7 +2393,22 @@
         "performance_claim": false,
         "evidence": "evidence/iteration-0291/README.md"
       },
-      "original_flow": "evidence/iteration-0291/ORIGINAL_LOOK_FLOW.json"
+      "original_flow": "evidence/iteration-0291/ORIGINAL_LOOK_FLOW.json",
+      "native_nodes_result": {
+        "id": "E0294-native-NODES-frame-boundaries",
+        "iteration": 292,
+        "status": "NODES_NATIVE_COMMAND_AND_PORT_PHASE_BOUNDARIES_QUALIFIED_STATIC",
+        "active_production_changed": false,
+        "proposal_applied": false,
+        "source_only": true,
+        "original_spans": 5,
+        "closed_original_functions": 2,
+        "original_native_execution": false,
+        "whole_frame_order_accepted": false,
+        "full_Look_family_accepted": false,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0292/README.md"
+      }
     },
     "independent_named_ancestor_commands": {
       "id": "E0292-independent-named-ancestor-commands",
@@ -2434,6 +2444,21 @@
       "game_acceptance": false,
       "performance_claim": false,
       "evidence": "evidence/iteration-0291/README.md"
+    },
+    "look_native_nodes_contract": {
+      "id": "E0294-native-NODES-frame-boundaries",
+      "iteration": 292,
+      "status": "NODES_NATIVE_COMMAND_AND_PORT_PHASE_BOUNDARIES_QUALIFIED_STATIC",
+      "active_production_changed": false,
+      "proposal_applied": false,
+      "source_only": true,
+      "original_spans": 5,
+      "closed_original_functions": 2,
+      "original_native_execution": false,
+      "whole_frame_order_accepted": false,
+      "full_Look_family_accepted": false,
+      "performance_claim": false,
+      "evidence": "evidence/iteration-0292/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -3045,21 +3070,21 @@
     }
   ],
   "next_architecture_task": {
-    "id": "USER-20261210_LOOK_NODES_FRAME_COMPOSITION",
-    "status": "IN_PROGRESS",
-    "mechanism": "USER-20261210_LOOK_NODES_FRAME_COMPOSITION / P1/P2: по ORIGINAL_LOOK_FLOW.json связать реальный lookThread init/NODES и actual dedicated G_Cod1ActorLookFrame с текущей позой/eye/tag provider, фазами и named owner. NODES/frame действительно пишут дерево: нужен deep-clone/phase/current/resource/notify commit, не borrowed state-only staging. Stop уже state-only, его active/speed меняются сразу, decay принадлежит следующему dedicated шагу; не вводить lazy step. Учитывать настоящий порядок lookAtTarget: initial/refresh TARGET → GetEye/GetTagAngles → SetLookAnims/limits и eye SetAnim → wait0.05 → finish eye resets → Stop → stop-looking notify; повторный вход/endon и actual notify owner ещё pending. Повторно использовать E0292/E0293 и прежние pose witnesses без неизменных reruns. CanSee source-gated, но genuine perception provider всё ещё BLOCKED. Каждая связанная строка covered/fixed/BLOCKED перед одной batch user build/game acceptance; без actor/mission whitelist, original GSC/clientcamera/Pathfinder edits.",
+    "id": "USER-20261210_LOOK_NODES_COMMAND_STAGE",
+    "status": "TODO",
+    "mechanism": "USER-20261210_LOOK_NODES_COMMAND_STAGE / P1/P2: реализовать общий private NODES command stage через actual ActorPhaseCommand lease, deep clone, current/resource validation и сохранение named nodes/всех предков/notify. E0294 замыкает original registry→GetAnim(0,1,2)→5EA40: команды97(left),97(right),109(straight), без7a/7b/clock-step. NODES не добавлять в state-only path. Отдельно проверить original typed bindings против текущего hardcoded-three-names ограничения; расширение допуска требует настоящих ресурсов/ownership, не whitelist или отключение guards. Инициализация port LookClock=now и same-tick skip — OPEN original VM/AI ordering question, не доказанный дефект: не менять первый шаг/clock policy на основании одной локальной ветви. Actual scripted pose/tag/frame/notify composition ещё pending; E0099 non-scripted tags не закрывает её. Reuse E0292/E0293 и E0294 proofs, не повторять неизменные suites/game. Каждая связанная строка covered/fixed/BLOCKED перед одной batch user build/game acceptance;50ms/20Hz,original GSC/clientcamera/Pathfinder untouched.",
     "dependencies": [
-      "E0292 independent named ancestor commands",
-      "E0293 Stop state-only and source Look flow",
-      "Actual deep-clone/phase/current pose/notify owner"
+      "E0294 original registered NODES shape",
+      "Actual phase/resource/named owner",
+      "E0293 retained state and pending frame/pose/events"
     ],
     "acceptance": [
-      "Real source-relevant NODES and dedicated frame/pose/decay composition",
-      "Each connected matrix row covered/fixed/BLOCKED before batch user game build",
-      "No shallow grant to NODES/frame; no lazy clock/constant CanSee",
-      "Compile changed GAME; reuse existing proofs by dependency"
+      "Deep-clone general command-only NODES with atomic refusal and genuine typed resources",
+      "Keep named nodes/ancestors/notify ownership; no shallow write grant",
+      "Do not change first-step clock policy without native order proof",
+      "Compile changed GAME; reuse sufficient unchanged proofs; one batch game acceptance after connected matrix"
     ],
-    "evidence": "evidence/iteration-0291/README.md"
+    "evidence": "evidence/iteration-0292/README.md"
   },
   "current_test_build": {
     "source_commit": "fa1c2ac815dfe254e072a6ad8cc130b5ace64155",

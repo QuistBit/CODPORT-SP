@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "iteration": 292,
+  "experiment": "E0294",
+  "status": "NODES_NATIVE_COMMAND_AND_PORT_PHASE_BOUNDARIES_QUALIFIED_STATIC",
+  "parent": "536a223d885e805ad60152e57d751a5d5d024a58",
+  "source_src_tree": "4c191e9a9658f1adc4228c753ad1934d124ed5a4",
+  "production_changed": false,
+  "tools_changed": false,
+  "original_native_execution": false,
+  "whole_frame_order_accepted": false,
+  "registry": {
+    "row": "20089590",
+    "name": "setlookatanimnodes",
+    "string": "2008c948",
+    "method": "20067380",
+    "helper": "2005ea40"
+  },
+  "native_NODES": {
+    "argument_order": [
+      0,
+      1,
+      2
+    ],
+    "tree_source": "actual original actor-derived table entry passed to each imported GetAnim",
+    "registered_wrapper_bytes": 132,
+    "helper_bytes": 230,
+    "command_order": [
+      {
+        "opcode": 97,
+        "node": "argument1/left",
+        "blend": 0
+      },
+      {
+        "opcode": 97,
+        "node": "argument2/right",
+        "blend": 0
+      },
+      {
+        "opcode": 109,
+        "node": "argument0/straight",
+        "weight": 1,
+        "blend": 0,
+        "rate": 1,
+        "notify": 0,
+        "force": 0
+      }
+    ],
+    "actor_cells": {
+      "nodes": [
+        "204",
+        "208",
+        "20c"
+      ],
+      "slopes": [
+        "214",
+        "218"
+      ],
+      "stamp": "210",
+      "ready": "1f8"
+    },
+    "step_or_reconcile_emitted": false,
+    "API_does_not_compare_three_script_node_names": true,
+    "native_partial_write_order_not_port_commit_equivalence": true
+  },
+  "native_frame": {
+    "aligned_call": "2004e6e3",
+    "target": "2005ed40",
+    "entry_gates": "ready/active/limits/yaw numeric gates; no constructor-stamp equality check in the qualified entry region",
+    "whole_VM_AI_order": "UNVERIFIED"
+  },
+  "port_findings": [
+    {
+      "id": "NODES-PREPHASE",
+      "status": "COMPONENT_REPRODUCED_EXISTING_E0293",
+      "boundary": "Actual LookApply is not one of Generic/Scripted command-only mutators; selected old tree before now clones then refuses the clock mismatch.",
+      "evidence": "evidence/iteration-0291/README.md"
+    },
+    {
+      "id": "NODES-NAME-RESTRICTION",
+      "status": "CONFIRMED_BOUNDED_SOURCE_DIVERGENCE",
+      "boundary": "ActorLookApply requires look_straight/look_left/look_right names; original inspected wrapper/helper accepts three imported typed bindings without those literal comparisons. Full arbitrary resources/trees are not accepted by this finding."
+    },
+    {
+      "id": "NODES-FIRST-LOOK-STEP",
+      "status": "OPEN_NATIVE_VM_AI_ORDER",
+      "boundary": "Actual port NODES success initializes LookClock=now and Frame returns before pose when same tick. This is a risk for NODES→TARGET→same-tick AI only if original order permits it; native local call site alone does not establish that order."
+    },
+    {
+      "id": "LOOK-SCRIPTED-POSE-COMPOSITION",
+      "status": "PENDING_GENUINE_PROVIDER_COMPOSITION",
+      "boundary": "E0099 proves actual non-scripted resource sampling under authored Session receipt; it explicitly does not certify actual busy Session/scripted/source consumer. Topology/bind pose does not supply missing authority."
+    }
+  ],
+  "reused": {
+    "E0292_cases_per_configuration": 230,
+    "E0293_cases_per_configuration": 76,
+    "GAME": "b7ac718b2650151077e47edb8e39f3ea6f6ef94cd616aa51cfa17601b2c875bd",
+    "whole_GAME_ASan": false,
+    "full_Training": false
+  },
+  "rejected_inferences": [
+    "NODES as borrowed state-only write grant",
+    "Three familiar script names as universal native argument restriction",
+    "Same-tick first-frame defect from a bounded AI join without original VM/AI order",
+    "E0099 non-scripted tag witness as proof of actual scripted/current pose provider",
+    "Exploratory66830 arithmetic prefix as a script/VM entry; not qualified as that"
+  ],
+  "performance_claim": false
+}
