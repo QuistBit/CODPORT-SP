@@ -1,0 +1,239 @@
+{
+  "schema": 1,
+  "source_commit": "b80197ac7d19ee6dbeb936fffc3eaa28de6c0775",
+  "source_src_tree": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
+  "descriptor_rows": [
+    {
+      "method_id": 1,
+      "name": "setlookatanimnodes",
+      "consumer": "ActorLookApply/NODES",
+      "status": "FIXED_OR_COVERED_COMPONENT_PENDING_GAME",
+      "boundary": "Actual component domains and named limits as E0293/E0295/E0296; actual coupled game acceptance pending.",
+      "source": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "evidence": [
+        "evidence/iteration-0291/README.md",
+        "evidence/iteration-0293/README.md",
+        "evidence/iteration-0294/README.md"
+      ],
+      "source_route_audit": "COVERED",
+      "native_parity_accepted": false
+    },
+    {
+      "method_id": 2,
+      "name": "setlookat",
+      "consumer": "ActorLookApply/TARGET",
+      "status": "FIXED_OR_COVERED_COMPONENT_PENDING_GAME",
+      "boundary": "Actual component domains and named limits as E0293/E0295/E0296; actual coupled game acceptance pending.",
+      "source": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "source_route_audit": "COVERED",
+      "native_parity_accepted": false,
+      "evidence": [
+        "evidence/iteration-0291/README.md",
+        "evidence/iteration-0293/README.md",
+        "evidence/iteration-0294/README.md"
+      ]
+    },
+    {
+      "method_id": 3,
+      "name": "setlookatyawlimits",
+      "consumer": "ActorLookApply/YAW_LIMITS",
+      "status": "FIXED_OR_COVERED_COMPONENT_PENDING_GAME",
+      "boundary": "Actual component domains and named limits as E0293/E0295/E0296; actual coupled game acceptance pending.",
+      "source": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "source_route_audit": "COVERED",
+      "native_parity_accepted": false,
+      "evidence": [
+        "evidence/iteration-0291/README.md",
+        "evidence/iteration-0293/README.md",
+        "evidence/iteration-0294/README.md"
+      ]
+    },
+    {
+      "method_id": 4,
+      "name": "stoplookat",
+      "consumer": "ActorLookApply/STOP",
+      "status": "FIXED_OR_COVERED_COMPONENT_PENDING_GAME",
+      "boundary": "Actual component domains and named limits as E0293/E0295/E0296; actual coupled game acceptance pending.",
+      "source": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "evidence": [
+        "evidence/iteration-0291/README.md",
+        "evidence/iteration-0293/README.md",
+        "evidence/iteration-0294/README.md"
+      ],
+      "source_route_audit": "COVERED",
+      "native_parity_accepted": false
+    },
+    {
+      "method_id": 5,
+      "name": "gettagangles",
+      "consumer": "ActorLookPrepareQuery/ActorLookTagWorld",
+      "status": "COVERED_RETAINED_RESOURCE_COMPONENT_AND_SOURCE",
+      "boundary": "E0099 actual tag resource cases retained; getter source unchanged since last user build. Mandatory GetEye/GetTagAngles precede observed SetLookAnims in original lookAtTarget. No numerical pose parity/all scripted-provider acceptance.",
+      "source": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "source_route_audit": "COVERED",
+      "native_parity_accepted": false,
+      "evidence": [
+        "evidence/iteration-0097/README.md",
+        "evidence/iteration-0289/USER_LOG_DIAGNOSTIC.json"
+      ]
+    },
+    {
+      "method_id": 6,
+      "name": "cansee",
+      "consumer": "explicit refusal",
+      "status": "BLOCKED_GENUINE_NATIVE_PERCEPTION_PROVIDER",
+      "boundary": "Actual Core explicit refusal, original visibility-fraction owner676B0->6A680/6A2B0 not supplied; source-gated reachability, no clear-ray/constant fallback.",
+      "source": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "source_route_audit": "COVERED",
+      "native_parity_accepted": false,
+      "evidence": [
+        "evidence/iteration-0291/ORIGINAL_LOOK_FLOW.json"
+      ]
+    },
+    {
+      "method_id": 7,
+      "name": "gettagorigin",
+      "consumer": "ActorLookPrepareQuery/ActorLookTagMatrix",
+      "status": "COVERED_RETAINED_RESOURCE_COMPONENT_AND_SOURCE",
+      "boundary": "E0099 actual tag resource cases retained; getter source unchanged since last user build. Mandatory GetEye/GetTagAngles precede observed SetLookAnims in original lookAtTarget. No numerical pose parity/all scripted-provider acceptance.",
+      "source": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "source_route_audit": "COVERED",
+      "native_parity_accepted": false,
+      "evidence": [
+        "evidence/iteration-0097/README.md",
+        "evidence/iteration-0289/USER_LOG_DIAGNOSTIC.json"
+      ]
+    },
+    {
+      "method_id": 8,
+      "name": "canshoot",
+      "consumer": "ActorCanShoot",
+      "status": "COVERED_UNCHANGED_ADJACENT_SOURCE_DEPENDENCY",
+      "boundary": "Concrete dispatch/provider reviewed, source unchanged since fa1c2ac; no direct lexical call from original look.gsc. Nested provider/whole campaign reachability and native behavior not accepted by this dependency classification. Pathfinder untouched.",
+      "source": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "source_route_audit": "COVERED",
+      "native_parity_accepted": false,
+      "provider_source": "src/game/gsc_host/g_cod1_actor_canshoot.inc",
+      "provider_sha256": "b16dbcf71968b8d809ed9acce18e7a520748842ff5d13fe9191bf1c70882e681",
+      "behavioral_parity": "BLOCKED_NOT_QUALIFIED_BY_LOOK_BATCH"
+    },
+    {
+      "method_id": 9,
+      "name": "shoot",
+      "consumer": "ActorShoot",
+      "status": "COVERED_UNCHANGED_ADJACENT_SOURCE_DEPENDENCY",
+      "boundary": "Concrete dispatch/provider reviewed, source unchanged since fa1c2ac; no direct lexical call from original look.gsc. Nested provider/whole campaign reachability and native behavior not accepted by this dependency classification. Pathfinder untouched.",
+      "source": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "source_route_audit": "COVERED",
+      "native_parity_accepted": false,
+      "provider_source": "src/game/gsc_host/g_cod1_actor_shoot.inc",
+      "provider_sha256": "771c583f8f4c4bb2102e6c8ff2c9f12b6ae08bc2e367f809f096e079f8a37927",
+      "behavioral_parity": "BLOCKED_NOT_QUALIFIED_BY_LOOK_BATCH"
+    },
+    {
+      "method_id": 10,
+      "name": "aimatpos",
+      "consumer": "ActorAimAtPos",
+      "status": "COVERED_UNCHANGED_ADJACENT_SOURCE_DEPENDENCY",
+      "boundary": "Concrete dispatch/provider reviewed, source unchanged since fa1c2ac; no direct lexical call from original look.gsc. Nested provider/whole campaign reachability and native behavior not accepted by this dependency classification. Pathfinder untouched.",
+      "source": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "source_route_audit": "COVERED",
+      "native_parity_accepted": false,
+      "provider_source": "src/game/gsc_host/g_cod1_actor_aim_at_pos.inc",
+      "provider_sha256": "a07940eca51849dd1723bacee28599c15065a1decb18b4555869062914ef6ef9",
+      "behavioral_parity": "BLOCKED_NOT_QUALIFIED_BY_LOOK_BATCH"
+    },
+    {
+      "method_id": 11,
+      "name": "maymovetopoint",
+      "consumer": "ActorMayMoveToPoint",
+      "status": "COVERED_UNCHANGED_ADJACENT_SOURCE_DEPENDENCY",
+      "boundary": "Concrete dispatch/provider reviewed, source unchanged since fa1c2ac; no direct lexical call from original look.gsc. Nested provider/whole campaign reachability and native behavior not accepted by this dependency classification. Pathfinder untouched.",
+      "source": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "source_route_audit": "COVERED",
+      "native_parity_accepted": false,
+      "provider_source": "src/game/gsc_host/g_cod1_actor_may_move.inc",
+      "provider_sha256": "a5c2c2433d7f866a1e03b64085f1d74a2814343997247a95b0dd1be4a75e68e8",
+      "behavioral_parity": "BLOCKED_NOT_QUALIFIED_BY_LOOK_BATCH"
+    },
+    {
+      "method_id": 12,
+      "name": "checkprone",
+      "consumer": "ActorCheckProne",
+      "status": "COVERED_UNCHANGED_ADJACENT_SOURCE_DEPENDENCY",
+      "boundary": "Concrete dispatch/provider reviewed, source unchanged since fa1c2ac; no direct lexical call from original look.gsc. Nested provider/whole campaign reachability and native behavior not accepted by this dependency classification. Pathfinder untouched.",
+      "source": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "source_route_audit": "COVERED",
+      "native_parity_accepted": false,
+      "provider_source": "src/game/gsc_host/g_cod1_actor_check_prone.inc",
+      "provider_sha256": "def14b0e1dc21cfd1888d17ab75db666c7db0c6e83fa52a359a69b183b9b0c73",
+      "behavioral_parity": "BLOCKED_NOT_QUALIFIED_BY_LOOK_BATCH"
+    },
+    {
+      "method_id": 13,
+      "name": "traversemode",
+      "consumer": "ActorTraverseMethod",
+      "status": "COVERED_UNCHANGED_ADJACENT_SOURCE_DEPENDENCY",
+      "boundary": "Concrete dispatch/provider reviewed, source unchanged since fa1c2ac; no direct lexical call from original look.gsc. Nested provider/whole campaign reachability and native behavior not accepted by this dependency classification. Pathfinder untouched.",
+      "source": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "source_route_audit": "COVERED",
+      "native_parity_accepted": false,
+      "provider_source": "src/game/gsc_host/g_cod1_actor_traverse_methods.inc",
+      "provider_sha256": "2ce6e4da7cfe15d56578cd23ea31bcd25ca9662c6692f1d396db378647b8dfe4",
+      "behavioral_parity": "BLOCKED_NOT_QUALIFIED_BY_LOOK_BATCH"
+    },
+    {
+      "method_id": 14,
+      "name": "getnegotiationendpos",
+      "consumer": "ActorTraverseMethod",
+      "status": "COVERED_UNCHANGED_ADJACENT_SOURCE_DEPENDENCY",
+      "boundary": "Concrete dispatch/provider reviewed, source unchanged since fa1c2ac; no direct lexical call from original look.gsc. Nested provider/whole campaign reachability and native behavior not accepted by this dependency classification. Pathfinder untouched.",
+      "source": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "source_route_audit": "COVERED",
+      "native_parity_accepted": false,
+      "provider_source": "src/game/gsc_host/g_cod1_actor_traverse_methods.inc",
+      "provider_sha256": "2ce6e4da7cfe15d56578cd23ea31bcd25ca9662c6692f1d396db378647b8dfe4",
+      "behavioral_parity": "BLOCKED_NOT_QUALIFIED_BY_LOOK_BATCH"
+    }
+  ],
+  "unchanged_actual_functions_since_user_build": {
+    "ActorLookInvokeCore": "d68d406c6827b5e8a70a2a9798ba7d71df6955769474f2fafc2dbabb68a9a119",
+    "ActorLookScope": "2c5fc83015194cba4a13d2cea05cdf0959b49d0e60a0bab5d5855c01a21798f4",
+    "ActorLookFence": "1704d2e84596bc303881a0d8034e84a166055b42bf3d13fdba93dc5e7d7465bb",
+    "ActorLookBegin": "38fff522b38802e406ceee2ead145f413b9f402b0feeb615525c37d413bedd68",
+    "ActorLookPrepareQuery": "071dc9b36c4c41c808909db6aa9a1c40d26162aab50ed664f4017bc5cdecfb2d",
+    "ActorLookPreparePose": "6cf7d14947e32c5f1bf590c6200d4131a528d57248e986b2caf8feae136874a5",
+    "ActorLookTagWorld": "028c2b1643dd116bd67e0ab6b1296556e7809e230b8560ca6147f943829fe6b7",
+    "ActorLookTagMatrix": "243e23c8aa23cd236cb14594a63428a1f8696320f7854ac40bbf11b57cfca22c",
+    "ActorEyeInvoke": "4c6abeddfa287a1510a5f39079d759e430c262b0cff281c8cbc0d70d0afe94cf",
+    "G_Cod1ActorLookFrame": "26eef00b9bbfb08196b07742f55eddf977de64334cac17b6f8ea8d5452b4d636"
+  },
+  "adjacent_coverage_is_source_only": true,
+  "full_behavioral_family_accepted": false,
+  "original_source_flow": "evidence/iteration-0291/ORIGINAL_LOOK_FLOW.json",
+  "related": [
+    {
+      "group": "Generic commands and original eye SET/retime",
+      "status": "FIXED_OR_COVERED_COMPONENT",
+      "evidence": [
+        "evidence/iteration-0290/README.md",
+        "evidence/iteration-0294/README.md"
+      ]
+    },
+    {
+      "group": "GetEye cache/current tag source",
+      "status": "COVERED_RETAINED_SOURCE_RESOURCE_AND_USER_PATH_PROGRESS",
+      "evidence": "evidence/iteration-0097/README.md"
+    },
+    {
+      "group": "wait/waittill/notify/endon and actor retirement",
+      "status": "BLOCKED_FULL_COUPLED_GRAPH_PARITY",
+      "boundary": "Existing VM/ownership cases and static wait order retained; full native compiler/armed graph/cancellation was not executed. This batch can observe one real coupled path, not certify every graph."
+    },
+    {
+      "group": "constructor first-step/native VM-AI order",
+      "status": "BLOCKED_ORDER_RESEARCH_UNFINISHED_BASELINE_UNCHANGED",
+      "evidence": "evidence/iteration-0292/README.md"
+    }
+  ]
+}

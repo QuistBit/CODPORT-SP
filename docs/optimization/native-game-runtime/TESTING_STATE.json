@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 294,
+  "last_completed_development_iteration": 295,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 230,
+    "completed_iterations_since_anchor": 231,
     "next_full_training_window": [
       70,
       72
@@ -32,11 +32,11 @@
         72
       ],
       "status": "BLOCKED",
-      "reason": "No complete Training -> us_intro pass. Latest user fa1c2ac run reaches native3800/4100 then refuses Generic named KNOB_ALL at4300. E0292/E0293 corrections are component accepted but not distributed; connected Look/NODES/frame/event matrix and one batched game acceptance are pending. Historical automated full attempt69 remains the last recorded full attempt; user partial run is tracked separately.",
+      "reason": "No complete Training -> us_intro pass. E0297 batched current-GAME attempt loaded exact DLL but ended during client resource loading after2000/before Look4300. One root batch GAME update ready; connected acceptance pending. Full attempt69 remains the last full attempt.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 294,
-      "retry_when": "Connected Look batch is ready for specific functional acceptance, or new evidence fixes an actual full-run blocker. Do not repeat unchanged RDP/menu/input smoke."
+      "last_checked_iteration": 295,
+      "retry_when": "New user log/current-GAME frontier or concrete changed loading dependency; do not repeat identical420s load/RDP/menu run."
     }
   },
   "last_full_training_attempt": {
@@ -1253,21 +1253,25 @@
       }
     ],
     "last_research_result": {
-      "id": "E0296-look-typed-bindings-eye-retiming",
-      "iteration": 294,
-      "status": "LOOK_TYPED_NO_NAMED_AND_ANCESTOR_RETIMING_COMPONENT_PASS",
-      "active_production_changed": true,
-      "proposal_applied": false,
+      "id": "E0297-look-batch-functional-attempt",
+      "iteration": 295,
+      "status": "BLOCKED_CLIENT_RESOURCE_LOADING_BEFORE_LOOK_FRONTIER",
+      "active_production_changed": false,
+      "source_commit": "b80197ac7d19ee6dbeb936fffc3eaa28de6c0775",
       "source_src_tree": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
-      "cases_per_configuration": 198,
-      "control_cases": 54,
-      "component_ASan": true,
-      "whole_GAME_ASan": false,
-      "original_native_execution": false,
+      "GAME_sha256": "63d5a7c1ef54b7cac9cc0ce3239d2826ba56fb8a116ae079871626fed04fcea8",
+      "game_runs": 1,
+      "exact_loaded_modules_verified": true,
+      "descriptor_routes_audited": 14,
+      "source_dependency_audit_complete": true,
       "full_Look_family_accepted": false,
       "game_acceptance": false,
+      "full_training_attempt": false,
+      "full_training": false,
+      "original_native_execution": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0294/README.md"
+      "owned_child_reaped": true,
+      "evidence": "evidence/iteration-0295/README.md"
     },
     "last_component_result": {
       "id": "E0296-look-typed-bindings-eye-retiming",
@@ -1296,26 +1300,25 @@
       "evidence": "evidence/iteration-0069/README.md"
     },
     "last_addressed_GAME_mechanism_attempt": {
-      "id": "E0107-legacy-compatibility-route-qualification",
-      "iteration": 105,
-      "source_parent": "5b2455c2ded05be346427d4ebb46e99024ec8094",
-      "production_src_tree": "c4a6dffb4b87f22659a52ca016ed6f7a8421a1ef",
-      "proposal_src_tree": "d8d4e651304a3b86b9d1bc6967b3d4c854a54485",
-      "status": "ACCEPTED_BOUNDED_LEGACY_ONLY",
-      "production_changed": false,
-      "proposal_changed": false,
-      "integration_change_added": false,
-      "GAME_compile": "REUSED_UNCHANGED_E0106",
-      "component_tests": "REUSED_UNCHANGED_122",
+      "id": "E0297-look-batch-functional-attempt",
+      "iteration": 295,
+      "status": "BLOCKED_CLIENT_RESOURCE_LOADING_BEFORE_LOOK_FRONTIER",
+      "active_production_changed": false,
+      "source_commit": "b80197ac7d19ee6dbeb936fffc3eaa28de6c0775",
+      "source_src_tree": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
+      "GAME_sha256": "63d5a7c1ef54b7cac9cc0ce3239d2826ba56fb8a116ae079871626fed04fcea8",
       "game_runs": 1,
-      "legacy_completed_native_frames": 15,
-      "map_owner_runtime_observed": null,
-      "independent_map_accepted": false,
+      "exact_loaded_modules_verified": true,
+      "descriptor_routes_audited": 14,
+      "source_dependency_audit_complete": true,
+      "full_Look_family_accepted": false,
+      "game_acceptance": false,
+      "full_training_attempt": false,
       "full_training": false,
+      "original_native_execution": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0105/README.md",
       "owned_child_reaped": true,
-      "source_and_modules_verified": true
+      "evidence": "evidence/iteration-0295/README.md"
     },
     "last_addressed_original_ENGINE_attempt": {
       "iteration": 78,
@@ -1330,21 +1333,25 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0296-look-typed-bindings-eye-retiming",
-      "iteration": 294,
-      "status": "LOOK_TYPED_NO_NAMED_AND_ANCESTOR_RETIMING_COMPONENT_PASS",
-      "active_production_changed": true,
-      "proposal_applied": false,
+      "id": "E0297-look-batch-functional-attempt",
+      "iteration": 295,
+      "status": "BLOCKED_CLIENT_RESOURCE_LOADING_BEFORE_LOOK_FRONTIER",
+      "active_production_changed": false,
+      "source_commit": "b80197ac7d19ee6dbeb936fffc3eaa28de6c0775",
       "source_src_tree": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
-      "cases_per_configuration": 198,
-      "control_cases": 54,
-      "component_ASan": true,
-      "whole_GAME_ASan": false,
-      "original_native_execution": false,
+      "GAME_sha256": "63d5a7c1ef54b7cac9cc0ce3239d2826ba56fb8a116ae079871626fed04fcea8",
+      "game_runs": 1,
+      "exact_loaded_modules_verified": true,
+      "descriptor_routes_audited": 14,
+      "source_dependency_audit_complete": true,
       "full_Look_family_accepted": false,
       "game_acceptance": false,
+      "full_training_attempt": false,
+      "full_training": false,
+      "original_native_execution": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0294/README.md"
+      "owned_child_reaped": true,
+      "evidence": "evidence/iteration-0295/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1938,8 +1945,9 @@
       "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0294\\game\\windows-x86\\bin\\qagamex86.dll",
       "bytes": 4076032,
       "sha256": "63d5a7c1ef54b7cac9cc0ce3239d2826ba56fb8a116ae079871626fed04fcea8",
-      "distributed": false,
-      "game_acceptance": false
+      "distributed": true,
+      "game_acceptance": false,
+      "delivery_evidence": "evidence/iteration-0295/DELIVERY.json"
     },
     "R203_surviving_child_dependency": {
       "status": "BLOCKED",
@@ -2351,7 +2359,7 @@
       "evidence": "evidence/iteration-0289/README.md"
     },
     "look_control_family_review": {
-      "status": "IN_PROGRESS",
+      "status": "SOURCE_AUDIT_COMPLETE_GAME_ACCEPTANCE_BLOCKED",
       "requested_by_user": "2026-12-10",
       "scope": "Connected Actor Look family; current USER-20261210_LOOK_KNOB_ALL_NAMED scope extended",
       "document": "LOOK_CONTROL_REVIEW.md",
@@ -2377,7 +2385,7 @@
         "performance_claim": false,
         "evidence": "evidence/iteration-0290/README.md"
       },
-      "next_task": "USER-20261210_LOOK_BATCH_FUNCTIONAL_ACCEPTANCE",
+      "next_task": "NGR-0117B4C2V4C_NATIVE_DAMAGE_TRIGGER_TRANSACTIONS",
       "state_composition_result": {
         "id": "E0293-look-stop-state-only-composition",
         "iteration": 291,
@@ -2448,6 +2456,29 @@
         "game_acceptance": false,
         "performance_claim": false,
         "evidence": "evidence/iteration-0294/README.md"
+      },
+      "source_dependency_audit_complete": true,
+      "acceptance_matrix": "evidence/iteration-0295/LOOK_ACCEPTANCE_MATRIX.json",
+      "last_functional_attempt": {
+        "id": "E0297-look-batch-functional-attempt",
+        "iteration": 295,
+        "status": "BLOCKED_CLIENT_RESOURCE_LOADING_BEFORE_LOOK_FRONTIER",
+        "active_production_changed": false,
+        "source_commit": "b80197ac7d19ee6dbeb936fffc3eaa28de6c0775",
+        "source_src_tree": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
+        "GAME_sha256": "63d5a7c1ef54b7cac9cc0ce3239d2826ba56fb8a116ae079871626fed04fcea8",
+        "game_runs": 1,
+        "exact_loaded_modules_verified": true,
+        "descriptor_routes_audited": 14,
+        "source_dependency_audit_complete": true,
+        "full_Look_family_accepted": false,
+        "game_acceptance": false,
+        "full_training_attempt": false,
+        "full_training": false,
+        "original_native_execution": false,
+        "performance_claim": false,
+        "owned_child_reaped": true,
+        "evidence": "evidence/iteration-0295/README.md"
       }
     },
     "independent_named_ancestor_commands": {
@@ -2536,6 +2567,27 @@
       "game_acceptance": false,
       "performance_claim": false,
       "evidence": "evidence/iteration-0294/README.md"
+    },
+    "look_batch_functional_attempt": {
+      "id": "E0297-look-batch-functional-attempt",
+      "iteration": 295,
+      "status": "BLOCKED_CLIENT_RESOURCE_LOADING_BEFORE_LOOK_FRONTIER",
+      "active_production_changed": false,
+      "source_commit": "b80197ac7d19ee6dbeb936fffc3eaa28de6c0775",
+      "source_src_tree": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
+      "GAME_sha256": "63d5a7c1ef54b7cac9cc0ce3239d2826ba56fb8a116ae079871626fed04fcea8",
+      "game_runs": 1,
+      "exact_loaded_modules_verified": true,
+      "descriptor_routes_audited": 14,
+      "source_dependency_audit_complete": true,
+      "full_Look_family_accepted": false,
+      "game_acceptance": false,
+      "full_training_attempt": false,
+      "full_training": false,
+      "original_native_execution": false,
+      "performance_claim": false,
+      "owned_child_reaped": true,
+      "evidence": "evidence/iteration-0295/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -3135,6 +3187,18 @@
       "blocks_independent_P1_to_P9": false,
       "automatic_next_iteration_requirement": false,
       "evidence": "evidence/iteration-0277/README.md"
+    },
+    {
+      "id": "E0297-look-batch",
+      "status": "BLOCKED",
+      "scope": [
+        "Current coupled SetLookAnims4300/eye SetAnim/finish/Stop/notify"
+      ],
+      "last_attempt_iteration": 295,
+      "blocker": "Client resource loading before4300 at420s deadline; no proof of input/GUI cause",
+      "retry_when": "New user log or changed loading dependency",
+      "blocks_independent_P1_to_P9": false,
+      "evidence": "evidence/iteration-0295/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -3144,69 +3208,129 @@
       "evidence": "evidence/iteration-0063/README.md",
       "full_training": false,
       "repeat_only_for": "Affected dependency, new regression risk, necessary access replay, or scheduled full integration regression"
+    },
+    {
+      "id": "E0297-look-batch-functional-attempt",
+      "iteration": 295,
+      "status": "BLOCKED_CLIENT_RESOURCE_LOADING_BEFORE_LOOK_FRONTIER",
+      "active_production_changed": false,
+      "source_commit": "b80197ac7d19ee6dbeb936fffc3eaa28de6c0775",
+      "source_src_tree": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
+      "GAME_sha256": "63d5a7c1ef54b7cac9cc0ce3239d2826ba56fb8a116ae079871626fed04fcea8",
+      "game_runs": 1,
+      "exact_loaded_modules_verified": true,
+      "descriptor_routes_audited": 14,
+      "source_dependency_audit_complete": true,
+      "full_Look_family_accepted": false,
+      "game_acceptance": false,
+      "full_training_attempt": false,
+      "full_training": false,
+      "original_native_execution": false,
+      "performance_claim": false,
+      "owned_child_reaped": true,
+      "evidence": "evidence/iteration-0295/README.md"
     }
   ],
   "next_architecture_task": {
-    "id": "USER-20261210_LOOK_BATCH_FUNCTIONAL_ACCEPTANCE",
+    "id": "NGR-0117B4C2V4C_NATIVE_DAMAGE_TRIGGER_TRANSACTIONS",
     "status": "TODO",
-    "mechanism": "USER-20261210_LOOK_BATCH_FUNCTIONAL_ACCEPTANCE / P1/P2: завершить evidence matrix всех14descriptor routes и связанных original look.gsc consumers с covered/fixed/BLOCKED статусами; затем один batched functional run E0292–E0296 для реальной цепочки4300/SetLookAnims→eye SetAnim/eyes_straight277→finish eye resets/Stop/notify. Вопрос: проходит ли actual current VM этот connected frontier с GAME63d5a7c1ef54b7cac9cc0ce3239d2826ba56fb8a116ae079871626fed04fcea8 без нового named/phase refusal; minimum expectation — source-correlated progress beyond4300 and eye retiming, не full Training claim. Reuse user E0291 log/source flow: mandatory GetEye/GetTagAngles precede failing SetLookAnims; это real path progress, не численная pose parity или доказательство всех scripted providers. Source/typed components покрывают Generic lane; coupled VM/Session/pose/notify нужна адресная приёмка, без нового общего GUI/RDP/menu smoke. Genuine CanSee perception provider и arbitrary named NODES/parent weight/rate/cancellation BLOCKED; constructor LookClock first-step original VM/AI order OPEN, код не менялся. Не блокировать независимые proved fixes; если GUI/input действительно недоступен, сохранить exact blocker и подготовить одну root-layout batch DLL/build для прямого WolfSP.exe Proton со старыми2Steam args, безPS/BAT/CFG/path flags. Original resources/user archives не менять;50ms/20Hz,clientcamera/renderer/Pathfinder untouched. Full Training/us_intro остаётся pending.",
+    "mechanism": "NGR-0117B4C2V4C_NATIVE_DAMAGE_TRIGGER_TRANSACTIONS / P1/P4: переиспользовать E0290/E0291 physical archive и lexical wait-output proofs; квалифицировать общий native damage producer и отдельный последующий trigger через actual outer contact/deadline/wave/source ownership. Сопоставить fused R222 с реальными GAME producers до изменения production payload/доставки. Сначала минимальный source/production-component witness; не разворачивать все публичные vectors и не ограничиваться переименованием события. Registered fields/canonical/compiler/world owners остаются отдельными блокерами. Look batch E0297 уже упакован: ждать нового пользовательского лога либо новых данных о клиентской загрузке; неизменный420s run/RDP/menu не повторять. CanSee/overlapping named ownership/constructor original order остаются явными OPEN/BLOCKED, не считать14route audit полной поведенческой приёмкой.",
     "dependencies": [
-      "E0292–E0296 independently qualified changes",
-      "Complete related matrix with exact evidence/blockers",
-      "Actual coupled VM/Session/pose/notify functional path"
+      "E0290 physical archive/producer source proof",
+      "E0291 lexical wait-output order",
+      "Actual outer producer contact/deadline/wave/source ownership"
     ],
     "acceptance": [
-      "One source/module-sealed actual functional run beyond4300 and eye/finish chains",
-      "No unchanged menu/RDP infrastructure repetition; bounded owned watchdog",
-      "Record exact frontier/blocked provider, not full Training from startup",
-      "One root-layout batch delivery as appropriate, no commercial resources"
+      "Source-qualified separate native damage/trigger ownership",
+      "Actual production component witness before general correction",
+      "No fused event rename-only or global vector reversal",
+      "If production changes: changed GAME compile and relevant owner/notify components"
     ],
-    "evidence": "evidence/iteration-0294/README.md"
+    "evidence": "evidence/iteration-0295/README.md"
   },
   "current_test_build": {
-    "source_commit": "fa1c2ac815dfe254e072a6ad8cc130b5ace64155",
-    "production_src_tree": "8d4fbe69f7bdd68705ace41a48a6b234d6522be0",
+    "source_commit": "b80197ac7d19ee6dbeb936fffc3eaa28de6c0775",
+    "production_src_tree": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
     "GAME": {
-      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\delivery-fa1c2ac\\windows-x86\\bin\\qagamex86.dll",
-      "bytes": 4075008,
-      "sha256": "f7cf0d6f5e6a7318cf806e0ba1c5e6552b87098fbeb24d6e9e1604d42ee52e95"
+      "bytes": 4076032,
+      "sha256": "63d5a7c1ef54b7cac9cc0ce3239d2826ba56fb8a116ae079871626fed04fcea8"
     },
-    "modules": {
+    "unchanged_modules": {
       "WolfSP.exe": {
-        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\delivery-fa1c2ac\\windows-x86\\bin\\WolfSP.exe",
         "bytes": 1985536,
         "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b"
       },
-      "qagamex86.dll": {
-        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\delivery-fa1c2ac\\windows-x86\\bin\\qagamex86.dll",
-        "bytes": 4075008,
-        "sha256": "f7cf0d6f5e6a7318cf806e0ba1c5e6552b87098fbeb24d6e9e1604d42ee52e95"
-      },
       "cgamex86.dll": {
-        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\delivery-fa1c2ac\\windows-x86\\bin\\cgamex86.dll",
         "bytes": 1221632,
         "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2"
       },
       "uix86.dll": {
-        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\delivery-fa1c2ac\\windows-x86\\bin\\uix86.dll",
         "bytes": 318976,
         "sha256": "2a07bde9cc717469a6e2f62dcf4a4aef946de337d1680c6f1148506d2de0e9df"
+      },
+      "soft_oal.dll": {
+        "bytes": 4071950,
+        "sha256": "606cf8b4c22c7ae00813585279ac045115907bc66d1483eb26355907021ea4b0",
+        "version": "1.25.2",
+        "upstream": "https://openal-soft.org/openal-binaries/openal-soft-1.25.2-bin.zip"
       }
     },
-    "status": "USER_TRAINING_3800_PROGRESS_LOOK4300_FAILURE",
+    "status": "LOOK_BATCH_UPDATE_READY_GAME_ACCEPTANCE_BLOCKED_VPS_LOAD",
     "commercial_assets_included": false,
-    "launch": "Extract ZIP root directly into separate game copy; launch root WolfSP.exe under Proton, same game cwd, no PS/BAT/CFG/path flags",
+    "launch": "Replace root qagamex86.dll in the separate game copy containing the full fa1c2ac root-layout build; close game first.",
     "arguments": "+set logfile 2 +set g_cod1FrameProfile 1",
-    "archive": "CODPORT-SP-fa1c2ac-Proton-Windows-x86.zip",
-    "archive_sha256": "a67da0a18461e384336f89dc4486b11cd9b9a9dc7de27d1249593ab3d5ab1ad2",
-    "archive_bytes": 5269857,
-    "expires_utc": "2026-12-13T07:55:12.848211+00:00",
-    "release_manifest": "deliveries/2026-12-10-fa1c2ac/manifest.json",
-    "previous_archive_preserved": {
-      "name": "CODPORT-SP-E0185-34f3d38-GAME-update.zip",
-      "sha256": "ed4cc14daca8e17171429972cb80d00377b8fe8cd82f90f9bddfbfae920021bd"
+    "archive": "CODPORT-SP-E0297-b80197a-GAME-update.zip",
+    "archive_sha256": "72dd27ecd4af0210748ce23e1be23b424eb809cfaefbc0b5a8fcf92fa5a50855",
+    "archive_bytes": 1914958,
+    "expires_utc": "2026-12-13T11:31:02.743116+00:00",
+    "release_manifest": "evidence/iteration-0295/DELIVERY.json",
+    "required_existing_full_build": "fa1c2ac815dfe254e072a6ad8cc130b5ace64155",
+    "previous_test_build": {
+      "source_commit": "fa1c2ac815dfe254e072a6ad8cc130b5ace64155",
+      "production_src_tree": "8d4fbe69f7bdd68705ace41a48a6b234d6522be0",
+      "GAME": {
+        "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\delivery-fa1c2ac\\windows-x86\\bin\\qagamex86.dll",
+        "bytes": 4075008,
+        "sha256": "f7cf0d6f5e6a7318cf806e0ba1c5e6552b87098fbeb24d6e9e1604d42ee52e95"
+      },
+      "modules": {
+        "WolfSP.exe": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\delivery-fa1c2ac\\windows-x86\\bin\\WolfSP.exe",
+          "bytes": 1985536,
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b"
+        },
+        "qagamex86.dll": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\delivery-fa1c2ac\\windows-x86\\bin\\qagamex86.dll",
+          "bytes": 4075008,
+          "sha256": "f7cf0d6f5e6a7318cf806e0ba1c5e6552b87098fbeb24d6e9e1604d42ee52e95"
+        },
+        "cgamex86.dll": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\delivery-fa1c2ac\\windows-x86\\bin\\cgamex86.dll",
+          "bytes": 1221632,
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2"
+        },
+        "uix86.dll": {
+          "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\delivery-fa1c2ac\\windows-x86\\bin\\uix86.dll",
+          "bytes": 318976,
+          "sha256": "2a07bde9cc717469a6e2f62dcf4a4aef946de337d1680c6f1148506d2de0e9df"
+        }
+      },
+      "status": "USER_TRAINING_3800_PROGRESS_LOOK4300_FAILURE",
+      "commercial_assets_included": false,
+      "launch": "Extract ZIP root directly into separate game copy; launch root WolfSP.exe under Proton, same game cwd, no PS/BAT/CFG/path flags",
+      "arguments": "+set logfile 2 +set g_cod1FrameProfile 1",
+      "archive": "CODPORT-SP-fa1c2ac-Proton-Windows-x86.zip",
+      "archive_sha256": "a67da0a18461e384336f89dc4486b11cd9b9a9dc7de27d1249593ab3d5ab1ad2",
+      "archive_bytes": 5269857,
+      "expires_utc": "2026-12-13T07:55:12.848211+00:00",
+      "release_manifest": "deliveries/2026-12-10-fa1c2ac/manifest.json",
+      "previous_archive_preserved": {
+        "name": "CODPORT-SP-E0185-34f3d38-GAME-update.zip",
+        "sha256": "ed4cc14daca8e17171429972cb80d00377b8fe8cd82f90f9bddfbfae920021bd"
+      },
+      "latest_user_log": "evidence/iteration-0289/USER_LOG_DIAGNOSTIC.json"
     },
-    "latest_user_log": "evidence/iteration-0289/USER_LOG_DIAGNOSTIC.json"
+    "game_acceptance": false
   },
   "deferred_independent_map_acceptance": {
     "id": "NGR-0117B4T2B2B2B1C",

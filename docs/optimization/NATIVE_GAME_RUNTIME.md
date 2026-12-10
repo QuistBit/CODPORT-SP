@@ -1,5 +1,7 @@
 # Нативный серверный runtime GAME
 
+**E0297/0295 — connected Look matrix and bounded integration attempt.**14descriptor routes and adjacent dependencies classified; one current-GAME software-client run reached native/GSC2000 then timed out during resource loading, before4300. No full-family/game/performance acceptance. One root GAME update contains accumulated E0292–E0296 corrections; unchanged compile/ABI/components reused. [E0297](native-game-runtime/evidence/iteration-0295/README.md)
+
 **E0296/0294 — typed no-named NODES and original eye-parent retiming.**42alternate typed cases now admit under unchanged resource/phase checks; arbitrary named bindings still bounded. Related original eyes_straight SET requires a remaining-only unnotified-ancestor retime; implemented without weight/rate/phase/notify changes.198cases/config plain+ASan/GAME/ABI PASS; actual connected game acceptance next. [E0296](native-game-runtime/evidence/iteration-0294/README.md)
 
 **E0295/0293 — explicit NODES command owner.** Existing phase lease/deep clone/resources/current/final owner допускает независимую NODES команду без шага часов; exact named ancestors/notify защищены.45new/275total cases/config plain+ASan, GAME/ABI PASS. Реальный shared-ancestor counterexample сохраняет отказ. Name restriction/actual frame/pose/events/CanSee ещё pending; user build пока не заменён. [E0295](native-game-runtime/evidence/iteration-0293/README.md)

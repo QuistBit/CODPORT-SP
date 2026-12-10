@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "status": "COMPONENT_BATCH_READY_PENDING_CONNECTED_FUNCTIONAL_ACCEPTANCE",
-  "source_commit": "4b6b35a9ba7d2700aa72d5ab24d83576db8160b6",
+  "status": "SOURCE_DEPENDENCY_AUDIT_COMPLETE_CONNECTED_GAME_BLOCKED",
+  "source_commit": "b80197ac7d19ee6dbeb936fffc3eaa28de6c0775",
   "production_src_tree": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
-  "production_changed": true,
+  "production_changed": false,
   "original_source": {
     "path": "animscripts/look.gsc",
     "archive": "pak5.pk3",
@@ -415,5 +415,28 @@
     "eye_positive_cases_per_config": 78,
     "whole_family_complete": false,
     "evidence": "evidence/iteration-0294/README.md"
+  },
+  "full_behavioral_family_accepted": false,
+  "acceptance_matrix": "evidence/iteration-0295/LOOK_ACCEPTANCE_MATRIX.json",
+  "batch_attempt": {
+    "id": "E0297-look-batch-functional-attempt",
+    "iteration": 295,
+    "status": "BLOCKED_CLIENT_RESOURCE_LOADING_BEFORE_LOOK_FRONTIER",
+    "active_production_changed": false,
+    "source_commit": "b80197ac7d19ee6dbeb936fffc3eaa28de6c0775",
+    "source_src_tree": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
+    "GAME_sha256": "63d5a7c1ef54b7cac9cc0ce3239d2826ba56fb8a116ae079871626fed04fcea8",
+    "game_runs": 1,
+    "exact_loaded_modules_verified": true,
+    "descriptor_routes_audited": 14,
+    "source_dependency_audit_complete": true,
+    "full_Look_family_accepted": false,
+    "game_acceptance": false,
+    "full_training_attempt": false,
+    "full_training": false,
+    "original_native_execution": false,
+    "performance_claim": false,
+    "owned_child_reaped": true,
+    "evidence": "evidence/iteration-0295/README.md"
   }
 }

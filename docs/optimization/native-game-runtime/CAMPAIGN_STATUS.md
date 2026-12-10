@@ -1,5 +1,7 @@
 # Состояние восстановления кампании
 
+**E0297/0295 — Training targeted attempt, not completion.** Actual latest GAME native/GSC2000warmup; deadline during client resources before old4300. No new full Training attempt/pass or us_intro evidence. Corrected batch packaged, connected acceptance pending. [E0297 / связанный Look audit и batched acceptance](evidence/iteration-0295/README.md)
+
 **2026-12-10 / E0291 — user Training partial run, NOT fullpass.** Fresh full-build renderer stamp/native Training admission observed; scripted init/voice and VM3800 result1, note4100 progress. Named KNOB_ALL Look2044 refuses at4300; user hears only first speech fragment, nearly same visible stopping location. Later failed0 is after VM shutdown. Objectives/full Training/us_intro transition unaccepted; three save refusals/unsupported FX remain separate. Exact loaded GAME hash absent. [E0291 / lexical outputs and new user frontier](evidence/iteration-0289/README.md)
 
 **0136/E0138:** Training named facial early command repaired in actual Core/general provider components;12control refusals→38candidate cases/config plain/ASan and GAME PASS. [Evidence](evidence/iteration-0136/README.md). Corrected E0137 route to Generic→Locomotion map bank. Exact user3800 call/next frame still TESTING, no fresh game run/fullTraining/us_intro acceptance. Do not mark the mission restored from this result.
