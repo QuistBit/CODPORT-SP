@@ -1,5 +1,7 @@
 # Нативный серверный runtime GAME
 
+**0308/E0310.** Неприменённый прототип связывает выданный физический GetEye с readonly ASB для завершённой строки предыдущего тика в открытой native-фазе. Компонент с локальными ресурсами прошёл 16 plain и 16 ASan, отдельная проверка поколения и финальной публикации прошла 20 plain и 20 ASan. MSVC x86 собрал GAME с прототипом, парный ABI прошёл. [Границы проверки](native-game-runtime/evidence/iteration-0308/README.md).
+
 **0307/E0309:** отдельный неприменённый Session→physicalGAME request bridge,32plain/32ASan/2origins,actualclockadapter/full layouts/343deps. Exactqueryprovenance невыдаётActorEye/FrameRead/clockpermission;следомtypedpose read. Activeproduction3ceeb3d9e35de33e46a14e4a81128693cc2e243b unchanged,GAME/ABIreuse;no game/performanceclaim. [Scope](native-game-runtime/evidence/iteration-0307/README.md). Originalref/2мснеacceptance.
 
 **0306/E0308:** отдельныйнеприменённыйVM/Sessiondispatchreceiptpatch,16plain/16ASan/322deps. Actualissuedquery distinguishesoriginal/copy/foreign/expired request;GAMEprovider не квалифицирован;diagnostic transport/refusal,readonlytreepermissionневыдана. NextSession→actualphysicaltimewrapper→GAMEbridge. Activeproduction3ceeb3d9e35de33e46a14e4a81128693cc2e243b unchanged,GAME/ABIreuse;no game/performanceclaim. [Scope](native-game-runtime/evidence/iteration-0306/README.md). Originalref/2мснеacceptance.

@@ -1,5 +1,9 @@
 # Измерения нативной GAME
 
+## E0310 /0308 — функциональная проверка чтения ASB
+
+ASB 16 plain/16 ASan, фазовый допуск и финальная публикация 20 plain/20 ASan, отдельная GAME/ABI PASS. Измерений CPU, wall, памяти и масштабирования не проводилось. Перед активацией оценить повторные проверки VM task membership, свёрку заголовков и удержание snapshot до финальной точки публикации. [E0310](evidence/iteration-0308/README.md)
+
 ## E0309 /0307 — функциональный time/provenance bridge, не benchmark
 
 Windows VPS/MSVCx86,без3D процесса.32plain/32ASan groups,2origin offsets,actual clock bridge и authored vector transport/certificate retirement. [Validation](evidence/iteration-0307/COMPONENT_VALIDATION.json). CPU/wall/memory/copytime/actor scaling не измерялись;убраны толькоintroduced draft duplicate logical/reply stages,скоростнойэффект не заявляется. Remainingstack/receiptcopies/taskscans требуютcostreviewпослесемантики. ActiveGAME/ABIreuseunchanged;originalENGINE/GAMEreference,2мснеacceptance.

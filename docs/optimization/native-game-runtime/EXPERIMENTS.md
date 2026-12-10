@@ -1,5 +1,9 @@
 # Журнал опытов GAME
 
+## E0310 /0308 — GetEye и readonly ASB
+
+Неприменённый прототип связывает выданный физический GetEye с readonly ASB для завершённой строки предыдущего тика в открытой native-фазе. Компонент с локальными ресурсами прошёл 16 plain и 16 ASan, отдельная проверка поколения и финальной публикации прошла 20 plain и 20 ASan. MSVC x86 собрал GAME с прототипом, парный ABI прошёл. В 4 вариантах совпала реальная матрица головы и использован same-tick кэш. По 4 проверки позднего отзыва сертификата, смены ресурса и незавершённой строки. Реальный native GAME busy owner остаётся отдельной задачей. [E0310](evidence/iteration-0308/README.md)
+
 ## E0309 /0307 — Session → физический GAME request
 
 Гипотеза:Session lease и actual clock adapter могут сохранить exact query provenance при logical→physical time. Parente2a5d63d6d0f2be7e56afe71ea48f802ae3a75c6,active src3ceeb3d9e35de33e46a14e4a81128693cc2e243b unchanged. Separate UNAPPLIED7file patch связывает исходный/переданный request/VMreceipt/runtime/Task/session/host time и Game callback/context. Final32plain/32ASan:750/16200origins,8controls/8refusals/8authoredvector transport/8posthost certificate retirements. 343deps/full layouts/actual9clockbodies+CAR verified. [Методика/границы](evidence/iteration-0307/README.md).

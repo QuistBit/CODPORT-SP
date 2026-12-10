@@ -1,5 +1,11 @@
 # Передача работы по серверному runtime
 
+## E0310 /0308 — отдельный прототип GetEye/ASB
+
+Неприменённый прототип связывает выданный физический GetEye с readonly ASB для завершённой строки предыдущего тика в открытой native-фазе. Компонент с локальными ресурсами прошёл 16 plain и 16 ASan, отдельная проверка поколения и финальной публикации прошла 20 plain и 20 ASan. MSVC x86 собрал GAME с прототипом, парный ABI прошёл. [E0310](evidence/iteration-0308/README.md)
+
+USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0310 и проверенный GetEye для предыдущей строки в открытой фазе. Далее собрать actual GAME bootstrap/ActorControllerAnimationStep → настоящий notify/partial/resume → issued VM/Session GetEye на подготовленной current/partial tree. Проверить допуск и final publication на реальном владельце и фазе при живых resource/actor receipts, включая отзыв между шагами. Closed phase6 отделить от open-native proof и от source.claim. Положительное доказательство должно получать framePermit, source, entered и busy от реальных владельцев. Сохранять общий gate мутаций, clock/notify/owner lifetime и 20Гц. Нужен общий путь across maps/profiles до активации, затем targeted components/ASan/GAME/ABI и измерение цены проверок. Logical7000/Look/Training→us_intro остаются pending E0299 desktop/input. Повторять игровой запуск после новых данных по paused/RDP. Эталон стоимости original ENGINE/GAME при равной работе, 2мс не критерий. Frozen/user E0297/E0298damage сохранить.
+
 ## E0309 /0307 — неприменённый Session/physical GAME bridge
 
 Separate [patch](evidence/iteration-0307/query_provenance.patch):VM/Session private issuer/storage/header и Game clock adapter/newprivate header,7files. Final32plain/32ASan,actual9clockbodies/full layouts/343deps. Active src3ceeb3d9e35de33e46a14e4a81128693cc2e243b/tools15230c4472c9f8482d45d826e29322dd9438b0cb unchanged;sharedclient/renderer/DObj не менялись.
