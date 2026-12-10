@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0282/0280 — architecture proposal, no benchmark.**32Sessions plain+ASan and proposal GAME `c136b233f078da63a33dabdef61f7316b8220a299322ef805f838245201007f5`; active source/build reused. One bounded birth ledger allocation during opt-in startup; no retained Frame/Value copies/new MAIN pin. No CPU/full-tick gain or comparative memory claim. [E0282 / isolated Task lifetime handoff](evidence/iteration-0280/README.md)
+
 **E0281/0279 — architecture proposal, no benchmark.**10Sessions plain+ASan, proposal GAME `f0bd24ec1e3862a4756f934f189d5e294ad80c7238e183535741717d54d359d9`; active source/build reused. No CPU/full-tick gain or new retained-memory claim. [E0281 / isolated initial Task-owner proposal](evidence/iteration-0279/README.md)
 
 **E0280/0278 — owner diagnostic, no performance experiment.**4new constructor Sessions plain+ASan and pinned original boundary verification PASS. E0279 source/build/32comparison trials are unchanged and reused; process metadata from this probe is not throughput or a full-tick result. [E0280 / original postinit and constructor owner](evidence/iteration-0278/README.md)

@@ -1,5 +1,7 @@
 # Передача работы по серверному runtime
 
+**E0282/0280 — separate5file private Session/VM handoff patch, NOT_APPLIED.** Private layouts and new fixed outer/start interfaces; public headers/exports unchanged. Unsplit component proves mutable Task lifetime through map main/later R237 dispatch. Actual GAME split/cohort/multi-Actor/delete consumers pending; selector rejects unproven composition. No merge or user module replacement. [E0282 / isolated Task lifetime handoff](evidence/iteration-0280/README.md)
+
 **E0281/0279 — separate5file private Session/VM API patch, NOT_APPLIED.** Proposed private Runtime/Session layouts change; existing public headers/exports unchanged. Inner scoped Task-owner proof passes, outer bootstrap/later scheduler ownership incomplete; legacy/outer guards stay. Proposal GAME/ASan PASS, active code and user modules untouched. [E0281 / isolated initial Task-owner proposal](evidence/iteration-0279/README.md)
 
 **E0280/0278 — documentation/diagnostic only; interfaces/layouts unchanged.** Ordinary native postinit transient result release differs from persistent MAIN WORD238. Public prepared constructor map77/cert9/root and selected archive proven only with child cancellation before return; control deferred retirement must stay. R203 surviving-child/full Actor/ENGINE/native heap/SAVE integration still unqualified. Next typed child Task-set owner may need a separate reviewable API patch; no active guard/interface change. [E0280 / original postinit and constructor owner](evidence/iteration-0278/README.md)
