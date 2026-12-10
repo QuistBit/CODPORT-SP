@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0289/0287 — functional native field case, not benchmark.** Final2x86 compile/link/run configurations,1case each,warnings0; earlier1rejected ABI/2scalar passes retained. Process CPU/wall/peak memory are accounting, not A/B or speed/full-tick/memory-gain proof. ASan instruments host only. GAME unchanged/results reused. [E0289 / genuine WORLD dynamic fields](evidence/iteration-0287/README.md)
+
 **E0288/0286 — functional original WORLD component, not benchmark.** Two fresh x86 host compile/link/run configurations,1case each, warnings0. Process CPU/wall/peak memory are in plain/ASan-host receipts; original code is uninstrumented. No A/B, full-server/component throughput or memory-gain claim. Production GAME unchanged/results reused. [E0288 / native WORLD class-cache aliases](evidence/iteration-0286/README.md)
 
 **E0287/0285 — source investigation only.** No new execution or performance measurement. E0286 78Sessions and GAME receipts reused because source dependencies did not change;24source spans are not runtime tests or throughput evidence. [E0287 / genuine native producer route](evidence/iteration-0285/README.md)

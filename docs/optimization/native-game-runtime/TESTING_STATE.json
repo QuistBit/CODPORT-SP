@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 286,
+  "last_completed_development_iteration": 287,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 222,
+    "completed_iterations_since_anchor": 223,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 286
+      "last_checked_iteration": 287
     }
   },
   "last_full_training_attempt": {
@@ -1252,40 +1252,42 @@
       }
     ],
     "last_research_result": {
-      "id": "E0288-native-world-class-cache-alias",
-      "iteration": 286,
-      "status": "NATIVE_WORLD_CLASS_CACHE_ALIAS_PASS",
+      "id": "E0289-native-world-dynamic-field-reference",
+      "iteration": 287,
+      "status": "NATIVE_WORLD_DYNAMIC_FIELD_REFERENCE_OWNER_PASS",
       "active_production_changed": false,
       "proposal_applied": false,
       "native_cases_per_configuration": 1,
-      "new_original_native_component_processes": 2,
+      "accepted_final_native_component_processes": 2,
+      "total_native_host_processes": 5,
       "native_original_code_ASan_instrumented": false,
-      "world_cached_kind": 13,
-      "after_class_retire_kind": 13,
-      "old_alias_retargets_new_world": false,
+      "dynamic_scalar_and_reference_fields": true,
+      "old_field_or_peer_retargeted": false,
+      "registered_native_field_execution": "BLOCKED_GENUINE_CANONICAL_AND_GAME_CALLBACK_OWNER",
       "world_payload_projection_implemented": false,
       "full_map_VM_shutdown_accepted": false,
       "full_notify_graph_accepted": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0286/README.md"
+      "evidence": "evidence/iteration-0287/README.md"
     },
     "last_component_result": {
-      "id": "E0288-native-world-class-cache-alias",
-      "iteration": 286,
-      "status": "NATIVE_WORLD_CLASS_CACHE_ALIAS_PASS",
+      "id": "E0289-native-world-dynamic-field-reference",
+      "iteration": 287,
+      "status": "NATIVE_WORLD_DYNAMIC_FIELD_REFERENCE_OWNER_PASS",
       "active_production_changed": false,
       "proposal_applied": false,
       "native_cases_per_configuration": 1,
-      "new_original_native_component_processes": 2,
+      "accepted_final_native_component_processes": 2,
+      "total_native_host_processes": 5,
       "native_original_code_ASan_instrumented": false,
-      "world_cached_kind": 13,
-      "after_class_retire_kind": 13,
-      "old_alias_retargets_new_world": false,
+      "dynamic_scalar_and_reference_fields": true,
+      "old_field_or_peer_retargeted": false,
+      "registered_native_field_execution": "BLOCKED_GENUINE_CANONICAL_AND_GAME_CALLBACK_OWNER",
       "world_payload_projection_implemented": false,
       "full_map_VM_shutdown_accepted": false,
       "full_notify_graph_accepted": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0286/README.md"
+      "evidence": "evidence/iteration-0287/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1331,22 +1333,23 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0288-native-world-class-cache-alias",
-      "iteration": 286,
-      "status": "NATIVE_WORLD_CLASS_CACHE_ALIAS_PASS",
+      "id": "E0289-native-world-dynamic-field-reference",
+      "iteration": 287,
+      "status": "NATIVE_WORLD_DYNAMIC_FIELD_REFERENCE_OWNER_PASS",
       "active_production_changed": false,
       "proposal_applied": false,
       "native_cases_per_configuration": 1,
-      "new_original_native_component_processes": 2,
+      "accepted_final_native_component_processes": 2,
+      "total_native_host_processes": 5,
       "native_original_code_ASan_instrumented": false,
-      "world_cached_kind": 13,
-      "after_class_retire_kind": 13,
-      "old_alias_retargets_new_world": false,
+      "dynamic_scalar_and_reference_fields": true,
+      "old_field_or_peer_retargeted": false,
+      "registered_native_field_execution": "BLOCKED_GENUINE_CANONICAL_AND_GAME_CALLBACK_OWNER",
       "world_payload_projection_implemented": false,
       "full_map_VM_shutdown_accepted": false,
       "full_notify_graph_accepted": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0286/README.md"
+      "evidence": "evidence/iteration-0287/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1589,10 +1592,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NGR-0117B4C2V3_WORLD_FIELDS_NOTIFY",
+      "id": "NGR-0117B4C2V4_NOTIFY_ARGUMENT_ORDER",
       "status": "IN_PROGRESS",
       "priority": "P1/P4",
-      "next_concrete_step": "NGR-0117B4C2V3_WORLD_FIELDS_NOTIFY / P1/P4: qualify actual class0 WORLD script-field ownership before changing combat projection. Reuse E0080 actual API21/tag7/entity factory and API88 outer argument window, E0255 individual API50 live13-to-dead17/cache detach, E0256 typed entity retention, and E0288 real world2046/class0 factory plus API53 class-cache retirement/rebuild aliases. First trace the actual original type13 entity/class field resolver, dynamic child lookup/store/clear and native-field fallback using the saved ENGINE image and real registered class consumer; establish a valid world field producer, not injected rows. Keep individual entity invalidation, class-cache retirement and full Runtime/map shutdown distinct. Retained world stays type13 after API53 here; new cache object differs, so bare map epoch/number cannot replace VM object/Runtime ownership. Map current WORLD/NONE undefined combat payload and genuine port common field/object consumers; implement only a qualified typed common owner in a separate reviewable interface patch, with real alias/field/reset/notify consumers and GAME compile. Logical inner notify/armed waittill/endon/map shutdown remain unproved; do not infer them from outer push order or this empty-field test. No new retail V_WORLD, fabricated gentity generation, borrowed Actor/Task pin or no-op. No repeat native init/refcount/case grid, E0286 refusal/producer map or GUI capture; saved image is sufficient. Queue off, E0286/E0260/frozen/userE0185 artifacts untouched."
+      "next_concrete_step": "NGR-0117B4C2V4_NOTIFY_ARGUMENT_ORDER / P1/P4: establish actual logical notify payload order from original API88/468640 through inner467f50 and real waittill local/continuation restore. Reuse E0080 outer top/count*8 window and E0074/E0075 real bullet-trigger entity-then-integer pushes; do not infer logical GSC outputs from push order. Use the pinned saved ENGINE image and existing wait/archive contracts, close only relevant spans/dataflow. Map current production native-trigger/combat event argument construction and actual public Session notify/waittill binding. If an order/lifetime mismatch is proved, implement the common producer/consumer correction with meaningful two-distinct-value, nested wait/notify/endon and ownership tests plus changed GAME, preserving other established event producers. No guessed native heap/Frame/ready state, actual original execution needs genuine producers. E0289 proves real WORLD dynamic scalar/tag7 field ownership; do not repeat it or native init/refcount grids. Registered-field execution remains BLOCKED on genuine canonical-string/compiler table and original GAME callback/world owners; no pointer substitution/success stubs or additional generic harness. WORLD/NONE combat projection stays undefined until qualified common object owner; no retail V_WORLD or fake gentity generation. Full map/armed notify/Training/userE0185 remain pending, E0286/E0260/frozen artifacts untouched. No new GUI/original capture: saved image is sufficient for static proof."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -2269,6 +2272,25 @@
       "full_notify_graph_accepted": false,
       "performance_claim": false,
       "evidence": "evidence/iteration-0286/README.md"
+    },
+    "native_world_dynamic_fields": {
+      "id": "E0289-native-world-dynamic-field-reference",
+      "iteration": 287,
+      "status": "NATIVE_WORLD_DYNAMIC_FIELD_REFERENCE_OWNER_PASS",
+      "active_production_changed": false,
+      "proposal_applied": false,
+      "native_cases_per_configuration": 1,
+      "accepted_final_native_component_processes": 2,
+      "total_native_host_processes": 5,
+      "native_original_code_ASan_instrumented": false,
+      "dynamic_scalar_and_reference_fields": true,
+      "old_field_or_peer_retargeted": false,
+      "registered_native_field_execution": "BLOCKED_GENUINE_CANONICAL_AND_GAME_CALLBACK_OWNER",
+      "world_payload_projection_implemented": false,
+      "full_map_VM_shutdown_accepted": false,
+      "full_notify_graph_accepted": false,
+      "performance_claim": false,
+      "evidence": "evidence/iteration-0287/README.md"
     }
   },
   "pending_game_acceptance": [
