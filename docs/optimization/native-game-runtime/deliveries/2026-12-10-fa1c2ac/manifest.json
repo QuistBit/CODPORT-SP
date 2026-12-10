@@ -1,0 +1,82 @@
+{
+  "source_commit": "fa1c2ac815dfe254e072a6ad8cc130b5ace64155",
+  "production_src_tree": "8d4fbe69f7bdd68705ace41a48a6b234d6522be0",
+  "branch": "optimization/native-game-runtime",
+  "modules": {
+    "WolfSP.exe": {
+      "bytes": 1985536,
+      "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b"
+    },
+    "qagamex86.dll": {
+      "bytes": 4075008,
+      "sha256": "f7cf0d6f5e6a7318cf806e0ba1c5e6552b87098fbeb24d6e9e1604d42ee52e95"
+    },
+    "cgamex86.dll": {
+      "bytes": 1221632,
+      "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2"
+    },
+    "uix86.dll": {
+      "bytes": 318976,
+      "sha256": "2a07bde9cc717469a6e2f62dcf4a4aef946de337d1680c6f1148506d2de0e9df"
+    },
+    "soft_oal.dll": {
+      "bytes": 4071950,
+      "sha256": "606cf8b4c22c7ae00813585279ac045115907bc66d1483eb26355907021ea4b0",
+      "version": "1.25.2",
+      "upstream": "https://openal-soft.org/openal-binaries/openal-soft-1.25.2-bin.zip"
+    }
+  },
+  "compiler": {
+    "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+    "sha256": "9eb84a3507e079fb7da2da87aa7516da5b87f5fa633d632a3def890c95511e3d"
+  },
+  "linker": {
+    "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\link.exe",
+    "sha256": "59a0445cad5fbc30ba8aff10c05be84774fd332147c8aa2d0ca7781b542bfcae"
+  },
+  "configuration": "standard MSVC x86 manifest; no local overlays; no PGO; no ASan",
+  "build_command": "python tools/build_windows.py --output <fresh-output> --openal <OpenAL-Soft-1.25.2-Win32.dll>",
+  "build_manifests": {
+    "windows_x86_sha256": "cce70aeea6461902d9b1cfc9212a0f95a68071ea6f298015497bcb89142269f4",
+    "windows_headers_sha256": "3ed705f951179fd23eb590a11e7795a909a83accce653accd7ef11fb3eb22b95"
+  },
+  "compile_dependency_counts": {
+    "botlib": 29,
+    "renderer": 97,
+    "splines": 8,
+    "wolf": 62,
+    "game": 60,
+    "cgame": 33,
+    "ui": 10
+  },
+  "warning_counts": {
+    "botlib": 16,
+    "renderer": 13,
+    "splines": 0,
+    "wolf": 10,
+    "game": 2090,
+    "cgame": 3,
+    "ui": 0
+  },
+  "module_ABI_check": "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device",
+  "GAME_comparison": {
+    "equal_after_masking_COFF_and_debug_timestamps": true,
+    "timestamp_offsets": [
+      264,
+      3832852
+    ],
+    "raw_different_bytes": 4,
+    "prior_sha256": "52f05119e06c321e2db6e73dd182fcfd04ccd9302d40607fa01ef34522c0eeb3",
+    "new_sha256": "f7cf0d6f5e6a7318cf806e0ba1c5e6552b87098fbeb24d6e9e1604d42ee52e95",
+    "distributed_binary_unmodified": true,
+    "initial_exact_hash_assumption_rejected": true
+  },
+  "launch_arguments": "+set logfile 2 +set g_cod1FrameProfile 1",
+  "executable": "WolfSP.exe",
+  "working_directory": "Original game directory containing the extracted WolfSP.exe and original Main resources",
+  "installation": "Extract directly into the separate test copy of Call of Duty; EXE and DLL files are at ZIP root. No CFG, PK3, BAT or PowerShell files.",
+  "tests_reused": "E0279 variable archive plain/ASan suites; E0185 real ScriptedInvoke/ScriptedMutate command correction retained. No unchanged functional suite rerun.",
+  "limits": "No full Training/us_intro acceptance. No native late-session/frozen filesystem/server-owner/audio/vehicle proposal integration. No new damage/trigger production correction. Whole GAME not ASan; DroidDeck/Proton execution remains user acceptance.",
+  "original_assets_included": false,
+  "source_url": "https://github.com/QuistBit/CODPORT-SP/tree/fa1c2ac815dfe254e072a6ad8cc130b5ace64155"
+}

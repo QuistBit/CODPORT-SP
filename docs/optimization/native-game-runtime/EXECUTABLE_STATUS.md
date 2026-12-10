@@ -1,5 +1,7 @@
 # Native executable status
 
+**2026-12-10 — fresh accepted full x86 user build distributed.** EXE+3DLLs+OpenAL at ZIP root, direct WolfSP.exe/Proton, no BAT/PS/CFG; current root copy in user's separate game directory.299dependencies and exported load/ABI query checks PASS; no full gameplay acceptance. P9 executable/module naming remains unfinished; CoDSP.exe is not replaced. [2026-12-10 user build](deliveries/2026-12-10-fa1c2ac/README.md)
+
 **E0239/0237 — CRC review ENGINE rebuilt from unzip.c+61qualified objects/link/3DLLreuse/no warnings. Source/binary hashes retained; no new distribution or activation, E0185 user archives unchanged.** [evidence/native stream CRC restoration](evidence/iteration-0237/README.md)
 
 **E0238/0236 — No new production build/distribution. E0236 ENGINE/3DLL hashes reused because accepted source is unchanged; native/actual-unzip plain+ASan and two release benchmark executables compiled. E0185 user archives retained.** [evidence/native current-open and rejected16KiB](evidence/iteration-0236/README.md)
