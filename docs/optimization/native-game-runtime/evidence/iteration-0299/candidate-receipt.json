@@ -1,0 +1,99 @@
+{
+  "status": "PASS",
+  "source_head": "f11976c5dfe9a4c7b02f92a140d1507474e70633",
+  "production_source_sha256": "2df51c43d1aaa19f735afa163d6d417a0fc3512c94d72e97fafa8633c7384e78",
+  "control": false,
+  "asan": false,
+  "source_sha256": "ad9cf7b21d6b8ca693e0070427b0bba90cc4295cff3c99741fa113f19520dbb4",
+  "functions": [
+    {
+      "name": "ActorClockContinuationCurrent",
+      "sha256": "fd5d8a93d7ff53fb2f81ee95467b129cba670bd4594a92ee85a077d91937a446"
+    },
+    {
+      "name": "ActorClockContinuationSave",
+      "sha256": "d1c4de73cac2be4391cd9b83f51286ffa6d9de719f8b0ce45f13b88d71eccad9"
+    },
+    {
+      "name": "FoleyDispatchFrameSliceCore",
+      "sha256": "01d8a28052cdde1b0ce67384648069ab79c7e06490af9b19fa205f306661b655"
+    },
+    {
+      "name": "FoleyDispatchFrameSlice",
+      "sha256": "1e8f690a30a7ab83a3c83200e41a60963e24ecd922541b4e9cb83160243d0d2f"
+    },
+    {
+      "name": "FoleyDispatchFrame",
+      "sha256": "6b05ac39b53f4228eb7bffb6c8d9ecd00651c9088b63cffc9e07d4ab09ceff52"
+    },
+    {
+      "name": "FoleyPrivateSelectedBeforeVm",
+      "sha256": "c392d011e416a3cbfefd9bad399c81f7bdafe8c399772008093270b23ab0081d"
+    },
+    {
+      "name": "TrainingCourseClockStepsCore",
+      "sha256": "172530e9cfcc1614170d305a3cbade3396df3c1f47adfaa3c835d2f01bd9e2f7"
+    },
+    {
+      "name": "TrainingCourseClockSteps",
+      "sha256": "964ff85dd720a2ba23dd0752164545db6f2b63b322b7c0a1defe90c260f115e3"
+    },
+    {
+      "name": "TrainingCourseClocksBeforeVmSlice",
+      "sha256": "ade4fe01fcf7e56a842657db84faf23b2523b07834d5787c3ae939675a5108db"
+    }
+  ],
+  "authored_leaves": [
+    "Minimal record layouts;no ABI claim",
+    "Clock begin/step/drain,VM/deadline/current/lease and role collection services",
+    "Superset cursor layout in control;extra fields unused by old algorithm"
+  ],
+  "steps": [
+    {
+      "command": [
+        "cl",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Oy-",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DSLICE_CANDIDATE=1",
+        "/MT",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final2-candidate",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0299\\course_slice_test.c",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final2-candidate\\slice.obj",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final2-candidate\\slice.exe",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final2-candidate\\dependencies.json"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final2-candidate",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final2-candidate",
+      "exit_code": 0,
+      "wall_seconds": 1.0841429999563843,
+      "user_cpu_seconds": 0.765625,
+      "kernel_cpu_seconds": 0.15625,
+      "cpu_seconds": 0.921875,
+      "peak_working_set_bytes": 32366592,
+      "peak_pagefile_bytes": 24768512,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final2-candidate\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final2-candidate\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final2-candidate\\slice.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final2-candidate",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final2-candidate",
+      "exit_code": 0,
+      "wall_seconds": 0.057522499933838844,
+      "user_cpu_seconds": 0.0,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.03125,
+      "peak_working_set_bytes": 7127040,
+      "peak_pagefile_bytes": 2052096,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final2-candidate\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final2-candidate\\run.stderr.log"
+    }
+  ],
+  "stdout": "COURSE_SLICE_RESULT candidate=1 cases=35 initial_vm=1 native_deadline_after_partial=1 no_repeat_begin=1\n"
+}

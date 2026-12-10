@@ -93,3 +93,11 @@ Actual Generic→Locomotion/Face witnesses61control/91candidate perconfig и ret
 **CONFIRMED YIELD_GRANULARITY_MISMATCH:** original GAME2001F41F/F42A проверяетdeadlineпослеpartial+currentVM и2001F2E6 сохраняеттотжеslot. FoleyDispatchFrame do/while(resume) не принимаетdeadline,CourseClockSteps.next++ выполняетсядоdispatch,expired — послецелогоactor. Поэтому строка budget-resume начальнойматрицы не квалифицирована existing course cursor. Следующий USER-20261210_PARTIAL_COMMAND_YIELD_CURSOR должен сохранять preparedlease/frame/current actor доDONE и возвращатьYIELD2 послеpartial/VM/fences,не повторяяBegin. Instructor/speaking preparation иretirement/reuse требуют явного контракта;синхронный controller service не прерывать механически. [5sourcefunctions](evidence/iteration-0298/SOURCE_REVIEW.json).
 
 Cost review остаётся pendingsemanticqualification;никакогоускорения/2мс acceptance по этим компонентамне заявлено.
+
+## E0301 /0299 — selected sliced coordinator continuation
+
+Generic private C1ActorClockContinuation иsame-index return2 послеpartial/currentVM исправляют coarseyield в existing instructor/speaking coordinator. Lease/epoch/time/previousTime/frame/runtime/catalog/notifyidentity/catalogreceipt/resources/current-provider signature сохраняются иперепроверяются;node revision можетзаконноизменяться. Сохранённыеcallbacks черезold pointer не вызываются;incoming provider долженсовпадать. Prepared tree неготовитсяповторно. Refusal/DONE очищаютreceipt;committedretirement сохраняетстарыйbounded домен.
+
+2control/35candidate perplain+ASan,actualfunction/compileinput equality,GAME60TUs/ABI77-59 PASS. Clock/VM/lease/role services иminimalrecordlayout вновомtest authored,неactualwholeGAME;E0300 realsparseclock/Draincomposition reused unchanged. [Scope](evidence/iteration-0299/README.md).
+
+**Remaining:** MOODY_END/JUMPER_END не несутpartialdeadline;проверитьactualprepare/end/resume ипротянуть shared receipt/return2 вреальноslicednativecallers. Не расширятьsynchronouscontroller/source.claim инеизобретатьmissiongates. Fullglobalphase/mixedreadiness/laterVM/POST/AI/publication/MG/pose/game/cost review остаются IN_PROGRESS. No performance/2мс claim.

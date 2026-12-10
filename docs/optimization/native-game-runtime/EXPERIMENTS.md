@@ -1,5 +1,14 @@
 # Журнал опытов GAME
 
+## E0301 /0299 — cooperative owner continuation принят в выбранном sliced пути
+
+Гипотеза E0300:whole-actor deadline boundary можно исправить private prepared-owner receipt исохранениемтекущегоcursor послеpartial/currentVM. Контроль f119/src23a84,кандидатsrc41230b990769cbe03fd7843ed08dfa1b430f5c3d,oneprivateGAMEinclude. Original GAME2001F41F/F42A/F2E6 proof иE0300 actual sparse clock/Drain→command reused,no original rerun. Новаяrecord не содержитAnimTree;ownership/time/resources/provider sealed доdeadline callback иперепроверяютсяпосле. Методы/персонажи/миссии не добавленывadmission whitelist;actor frequency/order/full0.05dt не менялись.
+
+Control2cases выполняет2VM buckets доfirstyield. Candidate35/config plain+ASan yields after1,повторяет тотжеinstructor/speaking index,выполняетпо1Begin итеже5buckets на3actors послеfinish.23invalidations+generation/3deadlinefaults/live revision/preparation/publicstaticcursor/retirement/refusal cleanup PASS. Authoredclock/VM/lease/layout leaves explicit;actualfunctions/compiledfragments equal. GAME60TUs2090existingwarnings/noC4013,ABI77-59 PASS,finalinternalDLLnotdistributed. No A-B/общаяпроизводительность/actualgame claim. [Evidence,scope иsuperseded fixture/build attempts](evidence/iteration-0299/README.md).
+
+Принято только selected sliced course route. MOODY_END/JUMPER_END ещё требуютshared continuation propagation;controller/source.claim synchronous contracts не трогались. Не объявлять весьoriginal stage3/globalphase/campaign завершённым. Desktop/input blocker E0299 неизменен,новойигры/RDP нет;полное Training/us_intro pending. Далее — remaining native end consumers,затемlaterphase/costreview.
+
+
 ## E0300 /0298 — actual partial note/command composition и обнаруженный coarse yield
 
 Гипотеза: после E0299 typed command stage actual sparse clock/Drain и последующая команда должны сохранять prepared frame,читать обновлённый tree ине дублировать accepted note. Предыдущий open/count0 witness этот стык не исполнял;старые R43–R57/R45D иoriginal R237/budget proofs переиспользованы,не повторены.

@@ -1,0 +1,79 @@
+{
+  "status": "PASS",
+  "source_head": "f11976c5dfe9a4c7b02f92a140d1507474e70633",
+  "production_source_sha256": "fe97700720a01ad2ce62d3d15affaaed459731537eadeffdad70f38daf5a49c7",
+  "control": true,
+  "asan": false,
+  "source_sha256": "ad9cf7b21d6b8ca693e0070427b0bba90cc4295cff3c99741fa113f19520dbb4",
+  "functions": [
+    {
+      "name": "FoleyDispatchFrame",
+      "sha256": "4a59e1b1028833774adc21ac66f2153f5fd6c50ca1a587414678d1b9c5e86cc8"
+    },
+    {
+      "name": "FoleyPrivateSelectedBeforeVm",
+      "sha256": "e0ef19771f926abd9028bc34bac14fdf3e98d1ec6086a17f0f18102aa98c5653"
+    },
+    {
+      "name": "TrainingCourseClockSteps",
+      "sha256": "d5bd0c3b35ceb35b4d94d2eb70904b4e67e6127178eb67d9b22790b7a441597e"
+    },
+    {
+      "name": "TrainingCourseClocksBeforeVmSlice",
+      "sha256": "43784a73b65c794dd5392523e719958620451678ab2fa493fba6dfc08e3e686f"
+    }
+  ],
+  "authored_leaves": [
+    "Minimal record layouts;no ABI claim",
+    "Clock begin/step/drain,VM/deadline/current/lease and role collection services",
+    "Superset cursor layout in control;extra fields unused by old algorithm"
+  ],
+  "steps": [
+    {
+      "command": [
+        "cl",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Oy-",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/DSLICE_CANDIDATE=0",
+        "/MT",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final-control",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0299\\course_slice_test.c",
+        "/Fo:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final-control\\slice.obj",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final-control\\slice.exe",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final-control\\dependencies.json"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final-control",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final-control",
+      "exit_code": 0,
+      "wall_seconds": 0.7827171999961138,
+      "user_cpu_seconds": 0.390625,
+      "kernel_cpu_seconds": 0.171875,
+      "cpu_seconds": 0.5625,
+      "peak_working_set_bytes": 27746304,
+      "peak_pagefile_bytes": 24395776,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final-control\\compile.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final-control\\compile.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final-control\\slice.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final-control",
+      "log_directory": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final-control",
+      "exit_code": 0,
+      "wall_seconds": 0.05066219996660948,
+      "user_cpu_seconds": 0.015625,
+      "kernel_cpu_seconds": 0.03125,
+      "cpu_seconds": 0.046875,
+      "peak_working_set_bytes": 7094272,
+      "peak_pagefile_bytes": 2052096,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final-control\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0299\\final-control\\run.stderr.log"
+    }
+  ],
+  "stdout": "COURSE_SLICE_RESULT candidate=0 cases=2 initial_vm=2 native_deadline_after_partial=0 no_repeat_begin=1\n"
+}
