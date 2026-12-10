@@ -1,5 +1,9 @@
 # Измерения нативной GAME
 
+## E0309 /0307 — функциональный time/provenance bridge, не benchmark
+
+Windows VPS/MSVCx86,без3D процесса.32plain/32ASan groups,2origin offsets,actual clock bridge и authored vector transport/certificate retirement. [Validation](evidence/iteration-0307/COMPONENT_VALIDATION.json). CPU/wall/memory/copytime/actor scaling не измерялись;убраны толькоintroduced draft duplicate logical/reply stages,скоростнойэффект не заявляется. Remainingstack/receiptcopies/taskscans требуютcostreviewпослесемантики. ActiveGAME/ABIreuseunchanged;originalENGINE/GAMEreference,2мснеacceptance.
+
 ## E0308 /0306 — неприменённый provenance prototype, не speed result
 
 VPS/Windows/MSVCx86,без3D процесса.16plain/16ASan functional groups,12actual VMreceipts/config;4transport/4retirement checks иexpectedGAMErefusals;322compilerdeps exact. [Validation](evidence/iteration-0306/COMPONENT_VALIDATION.json). CPU/wall/memory/scaling/alloc/copytime не измерялись;source-level issuer не выделяетheap,ноstack/receiptcopies/task_member scans pendingcostreviewbeforeactivation. Нетсравненияскоростисoriginal/целойигрой. ActiveGAME/ABIreuseunchanged;originalENGINE/GAMEreference,2мснеacceptance.

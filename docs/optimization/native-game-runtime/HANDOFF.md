@@ -1,5 +1,11 @@
 # Передача работы по серверному runtime
 
+## E0309 /0307 — неприменённый Session/physical GAME bridge
+
+Separate [patch](evidence/iteration-0307/query_provenance.patch):VM/Session private issuer/storage/header и Game clock adapter/newprivate header,7files. Final32plain/32ASan,actual9clockbodies/full layouts/343deps. Active src3ceeb3d9e35de33e46a14e4a81128693cc2e243b/tools15230c4472c9f8482d45d826e29322dd9438b0cb unchanged;sharedclient/renderer/DObj не менялись.
+
+Перед активацией нужныtyped ActorEye/PoseRead/ASB readonly borrow,actual owner/resource/frame fences и GAME/ABI;clockmutationpermission не изменять. Pure Game request proof — provenance,неActor/clockauthority. NativeGamebootstrap/busyeye/fullcampaign unqualified. Prototypecostpending;GAME/ABIreuseE0303,нетuserbundle. FullLook/logical7000/Training→us_intro pendingE0299input;frozen/userE0297/E0298damage сохранены. [Limits](evidence/iteration-0307/README.md).
+
 ## E0308 /0306 — private interface proposal, не активирован
 
 Separate [patch](evidence/iteration-0306/query_provenance.patch):gsc_fixture.c/gsc_vm_spatial_natives.inc/gsc_session.c/newgsc_spatial_borrow.h. Exact VMdispatchreceipt+Sessionadoption compile/test16plain/16ASan,322deps. Active src3ceeb3d9e35de33e46a14e4a81128693cc2e243b/tools15230c4472c9f8482d45d826e29322dd9438b0cb unchanged. Нетsharedclient/renderer/DObj изменений;GAMEproviderclockgate unchanged.

@@ -1,5 +1,11 @@
 # Журнал опытов GAME
 
+## E0309 /0307 — Session → физический GAME request
+
+Гипотеза:Session lease и actual clock adapter могут сохранить exact query provenance при logical→physical time. Parente2a5d63d6d0f2be7e56afe71ea48f802ae3a75c6,active src3ceeb3d9e35de33e46a14e4a81128693cc2e243b unchanged. Separate UNAPPLIED7file patch связывает исходный/переданный request/VMreceipt/runtime/Task/session/host time и Game callback/context. Final32plain/32ASan:750/16200origins,8controls/8refusals/8authoredvector transport/8posthost certificate retirements. 343deps/full layouts/actual9clockbodies+CAR verified. [Методика/границы](evidence/iteration-0307/README.md).
+
+Принят bounded bridge proposal,не право читатьAnimTree. Убраны только новые duplicate logical snapshot/reply stage с сохранением Session owner/final publication;finalplain rerun justified changedcandidate,initial32не складываются. Speed не измерялся;remaining costreviewpending. ActorEye/FrameRead/nativeGamebootstrap не квалифицированы;profile/range/time/epoch inputs controlled. GAME/ABIreuse,no game/original/performance rerun. Следомtyped physical query PoseRead/admission,clockArms отдельные.
+
 ## E0308 /0306 — request-bound VM/Session issuer proposal
 
 Гипотеза:active dispatch receipt может отличать actual spatial request отbusy/current extent,не выдавая clockpermission. Parent27585f40da13dcea5f2275713eeca615cc8d5786,unchangedsrc3ceeb3d9e35de33e46a14e4a81128693cc2e243b. Отдельныйнеприменённый4-filepatch создаётstack-local VMdispatch/receipt,guardedcurrent,pureidentitychecks,Sessionadoption/finalfence.16plain/16ASan:4controls/4refusals/4authoredtransport/4certretirements each,actualreceipts проходят;Sessioncopy/wrongsize/callback/context/changeddispatch/privateoutput/foreigncertificate/expiredreceipt отказывают.322compilerdeps exact,gitapplycheckPASS. [Методика/границы](evidence/iteration-0306/README.md).

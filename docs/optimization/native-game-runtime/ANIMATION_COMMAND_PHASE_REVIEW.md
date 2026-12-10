@@ -1,5 +1,11 @@
 # Допуск анимационных команд по фазам игрового тика
 
+## E0309 — physical query provenance готова как неприменённый мост
+
+[Separate patch](evidence/iteration-0307/README.md):Session exact-forwarded lease/issuedVMreceipt/runtime/Task/time иactual Game clock adapter exactphysicalrequest/current/context.32plain/32ASan наorigins750/16200;foreign/copied/expired/privateoutput/time/epoch fences,transport success иlatecertificate retirement. Actual layouts/clockbodies compiled;profile/range/bootstrap dependencies controlled.
+
+ActorEye/PoseRead/FrameRead ещёнеполучаютgrant. Следомtyped read receipt через настоящиеpose/resource/frame fences,отдельноотclockArm/Step/Drain;общийreadergateмутацийне снимать. Pureprovenance неActor/resource/clockauthority. Same-GAME-timeeyeXYZcache unchanged. Fullphase/campaignpendingE0299input;remainingcostreview originalENGINE/GAME/2мснеacceptance.
+
 ## E0308 — VM/Session dispatch provenance отделена от будущего GAME borrow
 
 [Unapplied issuer patch](evidence/iteration-0306/README.md):exactactiveVMrequest/runtime/Task/dispatch/current-context receipt,guardedcurrent foreigncallbacks,Sessionadoption/finalcheck.16plain/16ASan/322deps. Copied/wrong/foreign/expired/privateoutput refusals qualified onE0307issuedAPI path;GAMEbackend намеренноотказывает. VMreceipt неActor/resource/phase/clockpermission. FrameRead/ArmFrame/Step/Drainне менялись.

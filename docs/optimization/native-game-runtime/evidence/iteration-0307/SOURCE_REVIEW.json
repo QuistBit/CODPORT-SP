@@ -1,0 +1,53 @@
+{
+  "status": "UNAPPLIED_SESSION_PHYSICAL_GAME_BRIDGE_COMPONENT_PASS",
+  "source": {
+    "parent": "e2a5d63d6d0f2be7e56afe71ea48f802ae3a75c6",
+    "src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+    "tools": "15230c4472c9f8482d45d826e29322dd9438b0cb"
+  },
+  "patch": "query_provenance.patch",
+  "patch_applied_to_active_checkout": false,
+  "proposed_files": {
+    "src/game/cod1_gsc/gsc_fixture.c": "5aaffc7434d71d78836d8d4c73f22bcbeef6f34f636362755881e6d8c8cd6072",
+    "src/game/cod1_gsc/gsc_vm_spatial_natives.inc": "d1a5e9950455317a5d3483aef0e9247a0c2fb0a970fb0d327ea0edf757aefc71",
+    "src/game/cod1_gsc/gsc_session.c": "b09eb3085e9e2bc37de9285f43aa285ce5b80ecc71d955dba3efe8fbc599f365",
+    "src/game/cod1_gsc/gsc_spatial_borrow.h": "d58271839e98aab41df6c6f041a08c9e2a5e7ed1d5d1c63bc37a9581c2c7da11",
+    "src/game/cod1_gsc/gsc_session_animation_namespace.inc": "a6f329e85896d779e64c4d4a5714669508dc74ae9db0e5964901b0f32d3dd152",
+    "src/game/gsc_host/g_cod1_training_turret_host.inc": "d22dde8a0df4e7762f9c0c68a703ab0b95d05f6ac3b3597e63bb8fc0f036901b",
+    "src/game/g_cod1_spatial_borrow.h": "dff5483aa7314192bbaa20674905bffc4c497a8dd06d2f50cd3575249b81723c"
+  },
+  "mechanism": [
+    "Session owns an active spatial lease binding exact original/forwarded requests, issued VM receipt, runtime/Task, callback/context, session identity and verified host time",
+    "Session pure receipt/check APIs and guarded current deny copied/mismatched/private-output/foreign/expired uses; active lease clears on every return",
+    "Actual GscTestTurretSpatialInvoke converts only now_ms, records exact physical input and exposes pure G_Cod1GscSpatialRequestCurrent for future readonly pose consumer",
+    "GAME bridge seals epoch/time/host/request/callback identity; all foreign current/profile callbacks run while bridge checking is set",
+    "Existing Session result stage owns final publication; final GAME adapter reuses it and the receipt logical snapshot, adding no second reply stage or duplicate logical source"
+  ],
+  "coverage": [
+    "2 host origins750/16200,logical1 -> physical751/16201 through actual ClockSet/Valid/Current and new wrapper",
+    "classic/compact VM x pointer/owned Session x 4 scenarios x2origins =32 cases per plain/ASan",
+    "8controls/8deliberate refusals/8authored finite-vector transport successes/8posthost controlled certificate-generation retirements",
+    "exact logical Session receipt and physical GAME proof pass; copies/wrongid/callback/context/time/epoch/modifiedreceipt/privateoutput refuse",
+    "real certificate/profile callbacks refuse receipt/proof without changing sentinel; old VM/Session/GAME scopes absent after return",
+    "actual level_locals_t header/full gscTestTurret/TrainingRunner and10 extracted bodies including CAR_Overlap compiled/verified"
+  ],
+  "boundaries": [
+    "Initial Session/frame/map/certificate/time root remain controlled E0307 inputs",
+    "Selected Developer/Carbine current callbacks, private range provider, GAME epoch/time/profile initialization are controlled dependencies",
+    "Authored transport vectors are not GAME eye matrices or actor behavior",
+    "No ActorEyeInvoke/PoseRead/ASB FrameRead, real GAME AnimationStep/native bootstrap/Actor allocation deletion or whole campaign qualified",
+    "GAME private proof API grants no Actor/resource/frame/clock permission; proposed consumers remain absent",
+    "Other spatial/Look/MG/source/closed-frame variants need their own compatibility and ownership proofs",
+    "Existing selected-profile WIP clock path only; activation must use a common bridge across authorized maps/profiles, not new mission/role whitelists"
+  ],
+  "original_reused": [
+    "E0096 registered GetEye/E0097 GAME-time cache",
+    "E0280 bounded original MAIN/1EEB0 ordering; no original execution repeated"
+  ],
+  "cost_review": [
+    "No heap allocation in new issuer/bridge itself; stack/receipt copies/task_member scans remain unmeasured",
+    "Removed only the new draft duplicate logical copy and reply stage after confirming Session already owns them; source-level architecture observation, not measured speedup"
+  ],
+  "repeat_reason": "Final plain rerun follows changed proposed ownership of logical snapshot/reply staging; final32 supersede initial32. ASan executes final candidate only.",
+  "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Extend the separate UNAPPLIED E0309 patch from authenticated physical spatial request to actual ActorEyeInvoke/ActorLookPrepareQuery/ActorPoseReadBegin and ASB FrameRead sampling. Carry a typed synchronous read receipt tied to exact GAME query/current/context, receiver allocation, physical GAME time/frame, immutable actor/tree/resource headers and post-callback validation. Keep ArmFrame/Step/Drain and source mutation permission separate; do not remove the common FrameRead gate used by mutators or allow all busy/vm_running queries. A VM/Session receipt is not Actor/resource/clock authority. Preserve the original same-GAME-tick eye XYZ cache and existing sparse tree/notify/partial rules. Reuse E0307/E0308/E0309 transport and E0304/E0305/E0306 resource witnesses unless changed dependencies justify new checks; E0309 did not execute ActorEye/FrameRead or native GAME AnimationStep/bootstrap, and controlled profile/range/epoch/time inputs are not genuine native ownership. Use actual producers; no manual entered/source/busy/framePermit success. Other Look/tag/source/MG/Jumper/closedphase6 authorities remain separate. Verify proposed consumers/readonly-mutation boundary with actual components/ASan; active production changes require GAME/ABI and sufficient semantics evidence. Review copy/stack/task scan cost before activation; no speed claim from transport tests. Original ENGINE/GAME reference,2ms not acceptance;20Hz/order/partial/resume preserved. Logical7000/Look/Training->us_intro pending E0299 working desktop/input; no unchanged paused/RDP/menu retry. Preserve frozen/user E0297/E0298damage. Activation must use a common authorized spatial/GSC bridge across maps/profiles; the current existing selected-profile adapter is a bounded component path, not a campaign-wide solution or a reason to add mission/role whitelists."
+}
