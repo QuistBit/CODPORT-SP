@@ -1,5 +1,7 @@
 # Передача работы по серверному runtime
 
+**E0284/0282 — separate7file private constructed-entry patch, NOT_APPLIED.** Proposed Session/VM lexical grant/scope and shared R243/archive predicates; existing public headers/exports unchanged. Exact constructed row and child lifetime qualified, INIT/current-state/cohort/late GAME consumer pending. Default queues/user modules unchanged; full native Actor/delete/campaign separate. [E0284 / constructed-aitype Task owner](evidence/iteration-0282/README.md)
+
 **E0283/0281 — actual consumer gap, no new interface patch.** Unchanged E0282 proposal proves two-row VM lifetime, not actual GAME split construction/INIT/cohort. Both GAME getters require constructed-entry owner and immutable cohort semantics stay separate. Native Actor deletion remains open despite production VM transaction/generation proof with authored allocator. Active code/user binaries untouched. [E0283 / multi-row lifetime and actual consumers](evidence/iteration-0281/README.md)
 
 **E0282/0280 — separate5file private Session/VM handoff patch, NOT_APPLIED.** Private layouts and new fixed outer/start interfaces; public headers/exports unchanged. Unsplit component proves mutable Task lifetime through map main/later R237 dispatch. Actual GAME split/cohort/multi-Actor/delete consumers pending; selector rejects unproven composition. No merge or user module replacement. [E0282 / isolated Task lifetime handoff](evidence/iteration-0280/README.md)

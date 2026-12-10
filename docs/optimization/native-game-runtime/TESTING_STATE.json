@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 281,
+  "last_completed_development_iteration": 282,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 217,
+    "completed_iterations_since_anchor": 218,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 281
+      "last_checked_iteration": 282
     }
   },
   "last_full_training_attempt": {
@@ -1252,32 +1252,38 @@
       }
     ],
     "last_research_result": {
-      "id": "E0283-multi-row-consumer-proof",
-      "iteration": 281,
-      "status": "MULTI_ROW_VM_GENERATION_LIFETIME_PASS_ACTUAL_SPLIT_CONSUMER_IDENTIFIED",
+      "id": "E0284-isolated-constructed-task-owner",
+      "iteration": 282,
+      "status": "ISOLATED_CONSTRUCTED_ENTRY_TASK_OWNER_PASS_INIT_CONSUMERS_OPEN",
       "active_production_changed": false,
       "proposal_applied": false,
-      "proposal_src_tree": "6f981944c4af81dbc48fdf5c6fc2dd2a08f404bd",
-      "Sessions": 16,
-      "multi_row_VM_generation_reuse_tested": true,
-      "native_GAME_Actor_deletion_tested": false,
-      "actual_GAME_split_bootstrap_accepted": false,
+      "proposal_src_tree": "b73abaf5fdf8817568a9f5f5631208a01d2caa83",
+      "Sessions": 38,
+      "constructed_Sessions": 22,
+      "prepared_regression_Sessions": 16,
+      "legacy_default_guards_retained": true,
+      "isolated_constructed_later_queue_handoff": true,
+      "placed_INIT_cohort_composition_admitted": false,
+      "full_Actor_consumer_acceptance": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0281/README.md"
+      "evidence": "evidence/iteration-0282/README.md"
     },
     "last_component_result": {
-      "id": "E0283-multi-row-consumer-proof",
-      "iteration": 281,
-      "status": "MULTI_ROW_VM_GENERATION_LIFETIME_PASS_ACTUAL_SPLIT_CONSUMER_IDENTIFIED",
+      "id": "E0284-isolated-constructed-task-owner",
+      "iteration": 282,
+      "status": "ISOLATED_CONSTRUCTED_ENTRY_TASK_OWNER_PASS_INIT_CONSUMERS_OPEN",
       "active_production_changed": false,
       "proposal_applied": false,
-      "proposal_src_tree": "6f981944c4af81dbc48fdf5c6fc2dd2a08f404bd",
-      "Sessions": 16,
-      "multi_row_VM_generation_reuse_tested": true,
-      "native_GAME_Actor_deletion_tested": false,
-      "actual_GAME_split_bootstrap_accepted": false,
+      "proposal_src_tree": "b73abaf5fdf8817568a9f5f5631208a01d2caa83",
+      "Sessions": 38,
+      "constructed_Sessions": 22,
+      "prepared_regression_Sessions": 16,
+      "legacy_default_guards_retained": true,
+      "isolated_constructed_later_queue_handoff": true,
+      "placed_INIT_cohort_composition_admitted": false,
+      "full_Actor_consumer_acceptance": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0281/README.md"
+      "evidence": "evidence/iteration-0282/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1323,18 +1329,21 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0283-multi-row-consumer-proof",
-      "iteration": 281,
-      "status": "MULTI_ROW_VM_GENERATION_LIFETIME_PASS_ACTUAL_SPLIT_CONSUMER_IDENTIFIED",
+      "id": "E0284-isolated-constructed-task-owner",
+      "iteration": 282,
+      "status": "ISOLATED_CONSTRUCTED_ENTRY_TASK_OWNER_PASS_INIT_CONSUMERS_OPEN",
       "active_production_changed": false,
       "proposal_applied": false,
-      "proposal_src_tree": "6f981944c4af81dbc48fdf5c6fc2dd2a08f404bd",
-      "Sessions": 16,
-      "multi_row_VM_generation_reuse_tested": true,
-      "native_GAME_Actor_deletion_tested": false,
-      "actual_GAME_split_bootstrap_accepted": false,
+      "proposal_src_tree": "b73abaf5fdf8817568a9f5f5631208a01d2caa83",
+      "Sessions": 38,
+      "constructed_Sessions": 22,
+      "prepared_regression_Sessions": 16,
+      "legacy_default_guards_retained": true,
+      "isolated_constructed_later_queue_handoff": true,
+      "placed_INIT_cohort_composition_admitted": false,
+      "full_Actor_consumer_acceptance": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0281/README.md"
+      "evidence": "evidence/iteration-0282/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1577,10 +1586,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NCR-100A7D_CONSTRUCTED_TASK_GRANT",
+      "id": "NCR-100A7E_PLACED_INIT_TASK_PROVENANCE",
       "status": "IN_PROGRESS",
       "priority": "P1/P2",
-      "next_concrete_step": "NCR-100A7D_CONSTRUCTED_TASK_GRANT / P1/P2: implement a separate typed constructed-aitype entry bridge in the isolated E0282 private proposal. Both actual GAME host getters always select split construction and call enter_constructed_entity with an existing row lease/fresh certificate; the prepared field-import/reservation bridge cannot serve them. Bind a lexical actual Session grant to constructed_entries, exact row/entry/certificate/program/map/root and genuine returned Task births. Define its own released-child archive scope rather than forge PreparedEntryScriptScope, replay construction or bypass the legacy no-child guard. Qualify this bounded non-cohort constructed consumer before extending INIT/current-state/postcohort, each a distinct real operation. Keep canonical cohort/INIT owner, native Actor deletion and full GAME acceptance separate; patch NOT_APPLIED, no actual GAME selector integration. Reuse unchanged E0282 GAME and E0283 multi-row proof unless their dependencies change. Frozen proposals/user artifacts untouched."
+      "next_concrete_step": "NCR-100A7E_PLACED_INIT_TASK_PROVENANCE / P1/P2: continue isolated E0284 review proposal toward actual placed INIT/current-state consumers. Constructed aitype now owns its real Session row/fresh certificate and distinct released-child scope, but selector still rejects placed_init_initial/return/cohort. Map exact canonical INIT invocation, native popped-return/current-state callbacks and later per-row/late consumers before adding operation-specific provenance. Aitype row count alone cannot authorize INIT/state births; preserve immutable cohort witness, borrowed native finish/reentry/deletion fences and original API43/83 reference distinction. Implement a bounded typed INIT handoff only when the actual consumer is proven; do not mechanically combine protocols or enable a GAME caller. Existing constructed22/prepared16 Session proofs and GAME may be reused until dependencies change. Keep patch NOT_APPLIED, active queues off; native GAME Actor allocator/delete/ENGINE/HUD/SAVE/full campaign remain separate. Direct VM-only link already fails with same15Session bridges in control/candidate: no stubs or repeat absent a real dependency change. Frozen proposals/user artifacts untouched."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -1824,6 +1833,23 @@
         "actual_GAME_split_bootstrap_accepted": false,
         "performance_claim": false,
         "evidence": "evidence/iteration-0281/README.md"
+      },
+      "constructed_task_owner_proposal": {
+        "id": "E0284-isolated-constructed-task-owner",
+        "iteration": 282,
+        "status": "ISOLATED_CONSTRUCTED_ENTRY_TASK_OWNER_PASS_INIT_CONSUMERS_OPEN",
+        "active_production_changed": false,
+        "proposal_applied": false,
+        "proposal_src_tree": "b73abaf5fdf8817568a9f5f5631208a01d2caa83",
+        "Sessions": 38,
+        "constructed_Sessions": 22,
+        "prepared_regression_Sessions": 16,
+        "legacy_default_guards_retained": true,
+        "isolated_constructed_later_queue_handoff": true,
+        "placed_INIT_cohort_composition_admitted": false,
+        "full_Actor_consumer_acceptance": false,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0282/README.md"
       }
     },
     "last_compiled_GAME": {

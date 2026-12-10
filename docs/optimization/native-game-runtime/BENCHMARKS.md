@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0284/0282 — architecture proposal, no benchmark.**38Sessions plain+ASan, proposal GAME `a607326dc1530b69baa991fe7415ff88b3891a1d19e330dab29b21faf8f5eb0d`; active source/build reused. CPU/wall receipts are process metadata; no throughput/full-server or comparative memory claim. [E0284 / constructed-aitype Task owner](evidence/iteration-0282/README.md)
+
 **E0283/0281 — functional ownership qualification, no benchmark.**16Sessions plain+ASan; CPU/wall in receipts describe processes, not throughput. Exact unchanged E0282 proposal GAME/build reused; no full-server or comparative memory claim. [E0283 / multi-row lifetime and actual consumers](evidence/iteration-0281/README.md)
 
 **E0282/0280 — architecture proposal, no benchmark.**32Sessions plain+ASan and proposal GAME `c136b233f078da63a33dabdef61f7316b8220a299322ef805f838245201007f5`; active source/build reused. One bounded birth ledger allocation during opt-in startup; no retained Frame/Value copies/new MAIN pin. No CPU/full-tick gain or comparative memory claim. [E0282 / isolated Task lifetime handoff](evidence/iteration-0280/README.md)
