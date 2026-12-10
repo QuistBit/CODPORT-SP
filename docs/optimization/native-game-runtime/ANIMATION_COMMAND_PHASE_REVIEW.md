@@ -1,5 +1,11 @@
 # Допуск анимационных команд по фазам игрового тика
 
+## E0307 — synchronous VM query подтверждён; readonly borrow требует provenance
+
+[Issued API witness](evidence/iteration-0305/README.md):8plain/8ASan,настоящиеcontrollerAPI/notify/run_current/VMwaittill/SessionGetEye,backend намеренноотказывает. Actual GAMEAnimationStep/entered/source иsuccessfulbusyborrow остаютсянепроверенными. [Все11FrameRead consumers](evidence/iteration-0305/SOURCE_REVIEW.json):readonly samplers/output publication отделеныотclock/frame/record/actor mutations;общийgate сниматьнельзя. Прямойsourcehead/tag query иSourcePoseSamplepacket имеютразныемаршруты.
+
+VM entity_method_busy/current extent включаетforeigncertificatecallbacks;она неunique dispatch certificate. Следующийминимальныйpatch должен связатьreadonlyborrow сexactVM/Session/GAMErequest иfinalowner/resource/header/physicaltimefences,сохранивone-shotclockArms. No blanketbusy/vm_running/enumwhitelist/lazytime. Сохранёнoriginalsame-GAME-tickeyeXYZcache. Fullphase/campaignpendingE0299input;costreview originalENGINE/GAME/2мснеacceptance послеобщейсемантики.
+
 ## E0306 — ASB idle query иразделение readonly/clock authority
 
 [Actual ASB query](evidence/iteration-0304/README.md):selector0/FrameRead/closure/workspace/ASBnumeric/headmatrix,18control/29candidate plain+ASan,82compiledbodies/source/deps. Idleprovider branch иunarmedbusy refusals observed;нетissuednativebusycontroller/query proof. Fullphase IN_PROGRESS.

@@ -1,0 +1,171 @@
+{
+  "status": "ISSUED_VM_SESSION_GETEYE_REACHABILITY_QUALIFIED_GAME_BORROW_UNQUALIFIED",
+  "source": {
+    "parent": "a06448ed37b349294e3d1c48325d044383d5149b",
+    "src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+    "tools": "15230c4472c9f8482d45d826e29322dd9438b0cb"
+  },
+  "consumers": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+      "signature": "static C1FaceFrameCall *ActorFaceFrameEnter(",
+      "line": 400,
+      "role": "tree mutation staging; full owned clone",
+      "body_sha256": "c461b6ca1b90e7c270460ac4a56199ed62d3873e3b1bca1df04f8a1f44a397ba"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+      "signature": "int G_Cod1ActorFaceClockSelect(",
+      "line": 425,
+      "role": "frame metadata mutation/selection",
+      "body_sha256": "f720719a001bd98e9fc742a073d9c3983ab4db7846bbcc872558b28ea69ff006"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+      "signature": "int G_Cod1ActorFaceFrameBegin(",
+      "line": 533,
+      "role": "clock begin/project/publish",
+      "body_sha256": "494ac74635dd1a79ded128908baf44bcd0673d7ec4feff71f740d58b72e05ed0"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+      "signature": "int G_Cod1ActorFaceFrameStep(",
+      "line": 563,
+      "role": "partial clock step/tree and notification mutation",
+      "body_sha256": "759e1e61de72de706348557b7308ccc95091351f017d1439ab7d4118a089706c"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+      "signature": "int G_Cod1ActorFaceFrameDrain(",
+      "line": 600,
+      "role": "external notify effects and frame cursor/poison mutation",
+      "body_sha256": "ce6ffb79a89718883ee27e09b86543a8e6c82cdb6d326864d2f5f02a9cbebf75"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_scripted_frame.inc",
+      "signature": "int G_Cod1ActorScriptedClockSelect(",
+      "line": 26,
+      "role": "frame metadata selection; provider-arm gate",
+      "body_sha256": "f006dd371f786c567d4a6c070e964bc53029484e2c7faf60588094190c2ecd81"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_scripted_frame.inc",
+      "signature": "static int ActorScriptedSampleFullRead(",
+      "line": 110,
+      "role": "readonly numeric sampler with final output publication",
+      "body_sha256": "ed51b275bb9927e9e3ac520c315006d909696748ada914ab4b4ebcaaa9c95b72"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_scripted_record.inc",
+      "signature": "int G_Cod1ActorScriptedRecordUpdate(",
+      "line": 193,
+      "role": "scripted record/actor pose mutation; provider-arm gate",
+      "body_sha256": "2156b59c6d7abc629fcb96038aed80bd80a0ddeb969acb7312f90d617d8af3e0"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_source_pose.inc",
+      "signature": "static int ActorSourcePoseSample(",
+      "line": 15,
+      "role": "readonly current-tree packet publication; profiling side effect",
+      "body_sha256": "ed179b0fc25e5f7dafa21e0b103e189089f34be58db52dc0be8d81459bacc3e7"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_turret_host.inc",
+      "signature": "int TrainingJumperRunRate(",
+      "line": 541,
+      "role": "readonly tree inspection but actor courseRunRate mutation",
+      "body_sha256": "2ff51b20188cc5a3420f8d3d8ec3bd9253173509c99afbcf29658e25c722b223"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_controller_animation.inc",
+      "signature": "static int ActorControllerPreparedInvoke(",
+      "line": 58,
+      "role": "frame metadata reopening; animation ArmFrame gate",
+      "body_sha256": "fdb6bb8b93ef3211e8e6eced8dacc1d478bdfdb6d705397784baeb0e708133f4"
+    }
+  ],
+  "all_direct_call_sites": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_controller_animation.inc",
+      "line": 61
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+      "line": 401
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+      "line": 426
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+      "line": 534
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+      "line": 566
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+      "line": 602
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_scripted_frame.inc",
+      "line": 30
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_scripted_frame.inc",
+      "line": 118
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_scripted_record.inc",
+      "line": 216
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_source_pose.inc",
+      "line": 20
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_turret_host.inc",
+      "line": 544
+    }
+  ],
+  "qualified": [
+    "actual VM-created R243ControllerStep/API and retained MAIN transfer",
+    "actual API.notify payload scheduler followed by run_current/current-bucket waittill resume",
+    "classic and compact VM dispatch through actual spatial_native_invoke and Session session_spatial_native",
+    "GET_EYE receiver/certificate/current/task/controller dynamic-extent checks at deliberately refusing backend",
+    "no-notify controls do not issue GetEye"
+  ],
+  "fixture_boundaries": [
+    "existing owned MAIN closed-frame/time-root/certificate/map initialization",
+    "authored diagnostic GSC; no original GSC changes",
+    "authored select_main and animation service consumer; not actual GAME AnimationStep",
+    "Session object created by existing component helper, not full production bootstrap",
+    "spatial backend always refuses; no fake successful matrix/query/clock grant"
+  ],
+  "conclusions": [
+    "Readonly and mutating consumers share common FrameRead; removing its global gate would change mutating clock admission",
+    "VM/Session can synchronously issue GetEye from real controller-issued run_current; unarmed busy refusal does not establish original prohibition",
+    "A separate request-bound readonly borrow needs dispatch provenance and post-callback fences, not vm_running/busy alone",
+    "spatial_native_invoke entity_method_busy includes foreign entity certificate/current callbacks; Session current is a lifetime fence, not a unique request certificate",
+    "GscTestTurretSpatialInvoke already translates logical request time to physical GAME time; no missing-conversion bug is claimed",
+    "ActorSourcePoseSample packet publication uses FrameRead, while source branch of tag/head matrix samples sealed graph directly; distinguish these paths"
+  ],
+  "original_reused": [
+    "../iteration-0094/original-eye-contract.json",
+    "../iteration-0095/head-cache-contract.json",
+    "../iteration-0278/NATIVE_POSTINIT_CONTRACT.json"
+  ],
+  "original_limits": [
+    "saved GetEye route/cache and 1EEB0 ordering are bounded witnesses, not a new successful original GetEye inside a complete 1EEB0 live tick",
+    "no original execution or disassembly repeated this iteration"
+  ],
+  "rejected": [
+    "blanket busy/vm_running success grant",
+    "remove common FrameRead gate",
+    "fake GAME entered/source/permit flags to claim native producer",
+    "reuse unchanged idle suites as evidence of busy query semantics"
+  ],
+  "next": "USER-20261210_QUERY_BORROW_PROVENANCE / P1/P2: E0307 proves real issued API.notify/run_current -> actual VM waittill continuation -> Session GetEye, with deliberately refusing backend; do not repeat it or E0304/E0305/E0306 idle suites unchanged. Map private request provenance across spatial_native_invoke -> session_spatial_native -> GscTestTurretSpatialInvoke -> ActorEyeInvoke and final callback fences. VM entity_method_busy/current dynamic extent includes foreign certificate callbacks and is insufficient authority. Prepare the smallest request-bound readonly borrow interface/patch with actual consumers, exact request identity, runtime/task/entity/physical GAME time, source/header/resource lifetime and callback retirement. Keep clock ArmFrame/Step/Drain permission separate; no blanket busy/vm_running grant, enum whitelist, lazy clock advance or fabricated native entered/source/framePermit success. First qualify issuer/consumer and cancellation on actual issued API path; native GAME AnimationStep/bootstrap remains unqualified and must be explicit, not relabelled PASS. Reuse original GetEye GAME-time cache and saved1EEB0 ordering within their limits; preserve same-tick XYZ cache. Only activate a production correction with sufficient proof and relevant plain/ASan + GAME/ABI. MG/Jumper/closedphase6/source.claim and full coupled game remain separate. Original ENGINE/GAME performance reference,2ms not acceptance; cost/copy/alloc/check/traversal/scaling review after general semantics. E0299 desktop/input blocks logical7000/Look/Training->us_intro only; no unchanged paused/RDP/menu retry. Preserve frozen/user E0297/E0298 damage."
+}

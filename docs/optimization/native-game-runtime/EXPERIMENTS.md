@@ -1,5 +1,11 @@
 # Журнал опытов GAME
 
+## E0307 /0305 — issued controller API → VM → Session GetEye
+
+Гипотеза: synchronous getter реально достижим из API.run_current после notify,поэтому E0306unarmedbusy отказ нельзя принять как original prohibition. Исходный HEADa06448ed37b349294e3d1c48325d044383d5149b,src3ceeb3d9e35de33e46a14e4a81128693cc2e243b unchanged. Existing owned-MAIN fixture оставляет initial frame/map/cert/Session controlled,но runtime создаёт настоящий R243ControllerStep/API,notify scheduler и waittill continuation.8plain/8ASan:4no-notify controls безgetter,4expected deliberate backend refusals сactualGetEye. Native GAMEAnimationStep/entered/source иsuccessfulborrow не подделывались. Все11FrameRead directconsumers сопоставлены. [Методика/результаты/ограничения](evidence/iteration-0305/README.md).
+
+Принято:bounded reachability иconsumer map. Отклонено:busy/vm_running-only grant,удалениеобщегоFrameReadgate,ручной native stateдляPASS. Ошибочныйinitialassertrequesttime0 исправленнаactualVMtime1/bucket0;productionclock неизменен. Gitmetadataimportfailure исправлен childenv;результаты техжеуспешныхbinaries собраны без rerun. GAME/ABIreuse,no game/original/performanceclaim. Следомrequest-bound borrow provenance/отдельный минимальный patch;полнаяигроваяприёмкаpendingE0299input.
+
 ## E0306 /0304 — actual ASB query иshared FrameRead clock gate
 
 Гипотеза:ASB fallback требует собственных FrameRead/Closure/ASBnumeric/resource proofs,аSourcePose ихне заменяет. Parent20c1c899147228b287a9e843c283ad6e6408d11f,unchangedsrc3ceeb3d9e35de33e46a14e4a81128693cc2e243b.18control/29candidate perplain+ASan,9late reads/2inneratomicrefusals/2unarmedbusyrefusals;fullactuallayouts/FrameRead/workspace/closure/ASB/headmatrix,82compiledbodies/source/deps PASS. No true selector/certificate grant;VM/clockinputs controlled. [Scope/corrections](evidence/iteration-0304/README.md).

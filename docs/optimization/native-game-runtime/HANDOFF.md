@@ -1,5 +1,11 @@
 # Передача работы по серверному runtime
 
+## E0307 /0305 — issued query evidence, без production/interface изменений
+
+Только docs/component runner/evidence. Src3ceeb3d9e35de33e46a14e4a81128693cc2e243b/tools15230c4472c9f8482d45d826e29322dd9438b0cb unchanged. РеальныйcontrollerAPI→VMnotify/currentbucket→SessionGetEye подтверждён8plain/8ASan с намеренно отказывающимbackend. Native GAMEbootstrap/AnimationStep иsuccessfulbusyquery не приняты. Общаякарта11FrameReadconsumers опубликована;дляreadonlyborrow нужнаrequestprovenance,аclockpermit сохраняется. [Scope](evidence/iteration-0305/SOURCE_REVIEW.json).
+
+GAME/ABI reusedE0303;пользовательскойсборкинет. Конфликтов productionне добавлено. FutureVM/Session/GAME interface сначала отдельный reviewablepatch сconsumers;sharedclient не менялся. Logical7000/Look/Training→us_intro иMG/closedsource/fullphase pending. Frozen/userE0297/E0298damage сохранены. Originalref/2мснеacceptance;общаяпроизводительность не измерялась.
+
 ## E0306 /0304 — ASB/frame evidence безproduction изменений
 
 Component runner/test/evidence only;src3ceeb3d9e35de33e46a14e4a81128693cc2e243b/tools15230c4472c9f8482d45d826e29322dd9438b0cb unchanged. ActualASB selector0/FrameRead/closure/workspace/idleprovider qualified18control/29plain+ASan. Полныеactualcontroller/gate layouts,ноactivearmedsource/nativebootstrap непроизведены. Busyunarmedrefusal не originalprohibition;next readonlyvsclock gate issue. [Source scope](evidence/iteration-0304/SOURCE_REVIEW.json).

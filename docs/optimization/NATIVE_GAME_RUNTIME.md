@@ -1,5 +1,7 @@
 # Нативный серверный runtime GAME
 
+**0305/E0307:** actualcontrollerAPI→notify/run_current→VMwaittill→SessionGetEye достижим.8plain/8ASan с4controls/4expectedbackendrefusals;successfulGAMEbusyborrow/nativebootstrap не приняты. Все11FrameRead consumers mapped;nextrequest-bound readonlyborrow provenance,clockpermit отдельный. Production3ceeb3d9e35de33e46a14e4a81128693cc2e243b unchanged,GAME/ABIreuse;no game/performanceclaim. [Scope](native-game-runtime/evidence/iteration-0305/README.md). Originalref/2мснеacceptance.
+
 **0304/E0306:** actual ASB selector0→FrameRead/closure/workspace/numericbank/headmatrix qualified18control/29candidate plain+ASan,82compiledbodies/source/deps;idle/default provider only. Sharedreadonly/one-shotclock entrygate identified;busyissuedVMquery semantics notaccepted,nexttask. Production3ceeb3d9e35de33e46a14e4a81128693cc2e243b unchanged,GAME/ABIreuse,no newgame/performanceclaim. [Scope](native-game-runtime/evidence/iteration-0304/README.md). Originalref/2мснеacceptance.
 
 **0303/E0305:** SourcePose selected run head query qualified18control/28candidate plain+ASan,58compiledbodies/source/deps. Full60 ScriptedAddReady иrealrun166→actualsourceCollect/Channels/Prone→dense/native headmatrix;actualnative source selection/SessionVM/ASB/MG остаются open. Production3ceeb3d9e35de33e46a14e4a81128693cc2e243b unchanged,GAME/ABI reused,no game/performanceclaim. [Scope](native-game-runtime/evidence/iteration-0303/README.md). NextASBquery context;originalref/2мснеacceptance.

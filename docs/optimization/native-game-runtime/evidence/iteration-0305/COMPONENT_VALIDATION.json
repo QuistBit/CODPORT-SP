@@ -1,0 +1,29 @@
+{
+  "status": "PASS_BOUNDED_REACHABILITY_NOT_GAME_BORROW",
+  "cases_per_configuration": 8,
+  "configurations": [
+    "plain",
+    "ASan"
+  ],
+  "no_notify_controls_per_configuration": 4,
+  "deliberate_backend_refusals_per_configuration": 4,
+  "stdout_identical": true,
+  "production_src_unchanged": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "production_tools_unchanged": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "local_production_dependencies_equal": true,
+  "GAME": "REUSED E0303 exact unchanged 60TU/2090 warnings/noC4013; internal DLL not distributed",
+  "ABI": "REUSED 77/59, no changed dependency",
+  "gameplay": "NOT_RUN: E0299 unchanged desktop/input blocker",
+  "performance": "NOT_MEASURED: semantic reachability only, no CPU/wall/speed claim",
+  "setup_corrections": [
+    "v1 expected request now0, but actual VM now1 remains fixed while current bucket is previous0; corrected diagnostic assertion, no production clock change",
+    "plain-v2 and ASan all8 cases passed; receipt collection hit counted Git config empty-value import error; metadata collected afterward from same binaries/logs/source snapshots without test/build rerun"
+  ],
+  "not_qualified": [
+    "native GAME INIT/controller producer",
+    "actual GAME animation busy borrow",
+    "full original equivalence",
+    "successful GetEye result",
+    "gameplay or performance"
+  ]
+}

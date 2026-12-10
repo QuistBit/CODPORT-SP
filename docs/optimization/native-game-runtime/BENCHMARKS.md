@@ -1,5 +1,9 @@
 # Измерения нативной GAME
 
+## E0307 /0305 — reachability, без измерения производительности
+
+Windows VPS/MSVC x86,без3D процесса.8plain/8ASan functional cases:4no-notify controls и4deliberate backend refusals. [Receipts](evidence/iteration-0305/COMPONENT_VALIDATION.json) содержат source/binary/input hashes;CPU/wall/memory/copy/alloc/scaling здесь не измерялись,matchedoriginal comparison отсутствует. Это не speed benchmark. GAME/ABI reused unchanged. Costreview послеобщейсемантики,originalENGINE/GAMEreference,2мснеacceptance.
+
 ## E0306 /0304 — semantic ASB/frame ownership component
 
 ТотжеVPS/Windows/MSVCx86,без3D процесса.18control/29candidate plain+ASan,realASB/full60bank/headmatrix,9late reads restored bypriorE0303. [Receipts](evidence/iteration-0304/COMPONENT_VALIDATION.json) раздельно хранятprocessCPU/wall/memory какfunctional-run характеристики. НетmatchedruntimeperformanceA-B/scaling/general speed claim. GAME/ABI reusedunchanged. Sharedreadonly/clockowner semantics ещёpending;costreviewпослеобщейсемантики,originalENGINE/GAME reference,2мснеacceptance.
