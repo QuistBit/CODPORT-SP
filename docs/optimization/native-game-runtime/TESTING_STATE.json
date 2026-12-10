@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 310,
+  "last_completed_development_iteration": 311,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 246,
+    "completed_iterations_since_anchor": 247,
     "next_full_training_window": [
       70,
       72
@@ -1326,10 +1326,10 @@
       }
     ],
     "last_research_result": {
-      "iteration": 310,
-      "experiment": "E0312",
-      "status": "UNAPPLIED_NATIVE_PARTIAL_POSE_GATE_AND_REAL_INIT",
-      "source_parent": "7534253fb3939a51dde422c8a09f9c797b206aea",
+      "iteration": 311,
+      "experiment": "E0313",
+      "status": "CONNECTED_NATIVE_GETEYE_AND_PARTIAL_RESUME_WITHOUT_CLOSED_QUERY",
+      "source_parent": "88a7e78e40eb63029905a2262ea63f85c2305138",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
@@ -1352,40 +1352,66 @@
         "src/game/gsc_host/g_cod1_actor_controller_animation.inc",
         "src/game/gsc_host/g_cod1_actor_face_tags.inc"
       ],
-      "delta_from_E0311": [
+      "delta_from_E0312": [
         "src/game/gsc_host/g_cod1_training_turret_host.inc",
-        "src/game/gsc_host/g_cod1_actor_pose_read.h",
+        "src/game/g_cod1_spatial_borrow.h",
         "src/game/gsc_host/g_cod1_actor_pose_read.inc",
-        "src/game/gsc_host/g_cod1_actor_look_host.inc",
-        "src/game/gsc_host/g_cod1_actor_controller_animation.inc",
-        "src/game/gsc_host/g_cod1_actor_face_tags.inc"
+        "src/game/gsc_host/g_cod1_actor_look_host.inc"
       ],
-      "native_placed_INIT_returned": 10,
-      "native_clock_selected": 10,
-      "native_controller_prepared": 0,
-      "native_partial_reads": 0,
       "configurations": [
         "plain",
         "ASan"
       ],
       "ASB_regression_cases_per_configuration": 16,
-      "closed_without_native_owner_cases_per_configuration": 4,
+      "closed_without_native_owner_per_configuration": 4,
+      "initial_row_without_native_owner_per_configuration": 4,
+      "exact_completion_handoffs_per_configuration": 12,
+      "wrong_completion_arguments_refused_per_configuration": 36,
+      "connected_diagnostic_runs": 5,
+      "connected_pause_cleared": true,
+      "proposal_first_failure_host_ms": 1000,
+      "proposal_first_failure_phase": 1,
+      "actual_GAME_initial_row_admitted": true,
+      "diagnostic_stage": [
+        "slot=199 stage=completion_registration"
+      ],
+      "actual_GAME_first_eye_cache_publication": true,
+      "native_marker_counts": {
+        "UI": 3,
+        "INIT_ROW": 1,
+        "EYE": 2051,
+        "EYE_COMPLETE": 2051,
+        "TAG": 0,
+        "WIRE": 0,
+        "PREPARED": 16,
+        "PARTIAL": 1,
+        "QUERY": 0,
+        "COMMIT": 0,
+        "RESUME": 1
+      },
+      "actual_GAME_partial_resume_witness": {
+        "owner_slot": 199,
+        "frame": 61,
+        "host_ms": 4000
+      },
       "actual_GAME_Phase6_pose": false,
       "actual_GAME_busy_borrow": false,
       "proposed_GAME_compile": true,
       "proposed_ABI_run": true,
-      "proposed_GAME_sha256": "394bf253696093e3b5cd09528e02f18e2d5a087c8c0dcbc0c9cf638ea04c2765",
-      "active_GAME_reused_from": 301,
-      "game_acceptance": "PENDING_E0299_INPUT",
+      "proposed_GAME_sha256": "f6194b5e4d6beb87c9227097f959ec782e6dc223550fc73b493496c90513515d",
+      "full_training_attempt": false,
+      "game_acceptance": "PENDING_NATURAL_OBJECTIVES_AND_LIVE_PARTIAL",
       "performance_claim": false,
-      "evidence": "evidence/iteration-0310/README.md",
-      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0312. Десять actual placed INIT и выбор scripted clock уже подтверждены native GAME; dedicated graph mode2 останавливается после них на maps/_load:51 без подключённого игрока. Следом нужен штатный ClientBegin→post-init→AnimationStep в наблюдаемом сеансе с живым current/partial деревом. Проверить реальную подготовку, Step→Drain→issued run_current→GetEye→resume и отзыв до публикации при точном owner/lease/frame/resource. Оставить ASB, SourcePose, source.claim и ArmFrame/Step/Drain самостоятельными путями. Не повторять dedicated graph и paused/RDP/menu без нового основания. Активация требует общего пути по картам и профилям, соответствующих компонентов, ASan, GAME/ABI и измерения стоимости. Logical7000/Look/Training→us_intro остаются pending E0299. Original ENGINE/GAME при равной работе остаётся эталоном; сохранять 20Гц, порядок и partial/resume."
+      "evidence": "evidence/iteration-0311/README.md",
+      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0313. По наблюдённой связке slot 199 / frame 61 исследовать выданный run_current и реально разбуженные задачи после Step→Drain. Трассировать вход issued GetEye перед проверкой кэша, поскольку в host 4000 мс обычный запрос того же актёра уже заполнил кэш до Step. Найти штатный путь с чтением закрытой строки при промахе кэша и проверить публикацию при том же owner/lease/frame/resource и отказ при отзыве. Сохранять отдельные SourcePose и ArmFrame/Step/Drain, общую архитектуру, 20 Гц и порядок. Следующая игровая попытка требует основания по reachable задаче. Полные Look, logical7000 и Training→us_intro проверяются отдельно при естественных целях. Перед активацией проверить общий путь по картам и профилям и измерить стоимость доступа относительно оригинального ENGINE/GAME при равной работе.",
+      "active_GAME_control_witness_host_ms": 67250,
+      "prototype_tower_note_witness_host_ms": 89950
     },
     "last_component_result": {
-      "iteration": 310,
-      "experiment": "E0312",
-      "status": "UNAPPLIED_NATIVE_PARTIAL_POSE_GATE_AND_REAL_INIT",
-      "source_parent": "7534253fb3939a51dde422c8a09f9c797b206aea",
+      "iteration": 311,
+      "experiment": "E0313",
+      "status": "CONNECTED_NATIVE_GETEYE_AND_PARTIAL_RESUME_WITHOUT_CLOSED_QUERY",
+      "source_parent": "88a7e78e40eb63029905a2262ea63f85c2305138",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
@@ -1408,34 +1434,60 @@
         "src/game/gsc_host/g_cod1_actor_controller_animation.inc",
         "src/game/gsc_host/g_cod1_actor_face_tags.inc"
       ],
-      "delta_from_E0311": [
+      "delta_from_E0312": [
         "src/game/gsc_host/g_cod1_training_turret_host.inc",
-        "src/game/gsc_host/g_cod1_actor_pose_read.h",
+        "src/game/g_cod1_spatial_borrow.h",
         "src/game/gsc_host/g_cod1_actor_pose_read.inc",
-        "src/game/gsc_host/g_cod1_actor_look_host.inc",
-        "src/game/gsc_host/g_cod1_actor_controller_animation.inc",
-        "src/game/gsc_host/g_cod1_actor_face_tags.inc"
+        "src/game/gsc_host/g_cod1_actor_look_host.inc"
       ],
-      "native_placed_INIT_returned": 10,
-      "native_clock_selected": 10,
-      "native_controller_prepared": 0,
-      "native_partial_reads": 0,
       "configurations": [
         "plain",
         "ASan"
       ],
       "ASB_regression_cases_per_configuration": 16,
-      "closed_without_native_owner_cases_per_configuration": 4,
+      "closed_without_native_owner_per_configuration": 4,
+      "initial_row_without_native_owner_per_configuration": 4,
+      "exact_completion_handoffs_per_configuration": 12,
+      "wrong_completion_arguments_refused_per_configuration": 36,
+      "connected_diagnostic_runs": 5,
+      "connected_pause_cleared": true,
+      "proposal_first_failure_host_ms": 1000,
+      "proposal_first_failure_phase": 1,
+      "actual_GAME_initial_row_admitted": true,
+      "diagnostic_stage": [
+        "slot=199 stage=completion_registration"
+      ],
+      "actual_GAME_first_eye_cache_publication": true,
+      "native_marker_counts": {
+        "UI": 3,
+        "INIT_ROW": 1,
+        "EYE": 2051,
+        "EYE_COMPLETE": 2051,
+        "TAG": 0,
+        "WIRE": 0,
+        "PREPARED": 16,
+        "PARTIAL": 1,
+        "QUERY": 0,
+        "COMMIT": 0,
+        "RESUME": 1
+      },
+      "actual_GAME_partial_resume_witness": {
+        "owner_slot": 199,
+        "frame": 61,
+        "host_ms": 4000
+      },
       "actual_GAME_Phase6_pose": false,
       "actual_GAME_busy_borrow": false,
       "proposed_GAME_compile": true,
       "proposed_ABI_run": true,
-      "proposed_GAME_sha256": "394bf253696093e3b5cd09528e02f18e2d5a087c8c0dcbc0c9cf638ea04c2765",
-      "active_GAME_reused_from": 301,
-      "game_acceptance": "PENDING_E0299_INPUT",
+      "proposed_GAME_sha256": "f6194b5e4d6beb87c9227097f959ec782e6dc223550fc73b493496c90513515d",
+      "full_training_attempt": false,
+      "game_acceptance": "PENDING_NATURAL_OBJECTIVES_AND_LIVE_PARTIAL",
       "performance_claim": false,
-      "evidence": "evidence/iteration-0310/README.md",
-      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0312. Десять actual placed INIT и выбор scripted clock уже подтверждены native GAME; dedicated graph mode2 останавливается после них на maps/_load:51 без подключённого игрока. Следом нужен штатный ClientBegin→post-init→AnimationStep в наблюдаемом сеансе с живым current/partial деревом. Проверить реальную подготовку, Step→Drain→issued run_current→GetEye→resume и отзыв до публикации при точном owner/lease/frame/resource. Оставить ASB, SourcePose, source.claim и ArmFrame/Step/Drain самостоятельными путями. Не повторять dedicated graph и paused/RDP/menu без нового основания. Активация требует общего пути по картам и профилям, соответствующих компонентов, ASan, GAME/ABI и измерения стоимости. Logical7000/Look/Training→us_intro остаются pending E0299. Original ENGINE/GAME при равной работе остаётся эталоном; сохранять 20Гц, порядок и partial/resume."
+      "evidence": "evidence/iteration-0311/README.md",
+      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0313. По наблюдённой связке slot 199 / frame 61 исследовать выданный run_current и реально разбуженные задачи после Step→Drain. Трассировать вход issued GetEye перед проверкой кэша, поскольку в host 4000 мс обычный запрос того же актёра уже заполнил кэш до Step. Найти штатный путь с чтением закрытой строки при промахе кэша и проверить публикацию при том же owner/lease/frame/resource и отказ при отзыве. Сохранять отдельные SourcePose и ArmFrame/Step/Drain, общую архитектуру, 20 Гц и порядок. Следующая игровая попытка требует основания по reachable задаче. Полные Look, logical7000 и Training→us_intro проверяются отдельно при естественных целях. Перед активацией проверить общий путь по картам и профилям и измерить стоимость доступа относительно оригинального ENGINE/GAME при равной работе.",
+      "active_GAME_control_witness_host_ms": 67250,
+      "prototype_tower_note_witness_host_ms": 89950
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1554,10 +1606,10 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "iteration": 310,
-      "experiment": "E0312",
-      "status": "UNAPPLIED_NATIVE_PARTIAL_POSE_GATE_AND_REAL_INIT",
-      "source_parent": "7534253fb3939a51dde422c8a09f9c797b206aea",
+      "iteration": 311,
+      "experiment": "E0313",
+      "status": "CONNECTED_NATIVE_GETEYE_AND_PARTIAL_RESUME_WITHOUT_CLOSED_QUERY",
+      "source_parent": "88a7e78e40eb63029905a2262ea63f85c2305138",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
@@ -1580,34 +1632,60 @@
         "src/game/gsc_host/g_cod1_actor_controller_animation.inc",
         "src/game/gsc_host/g_cod1_actor_face_tags.inc"
       ],
-      "delta_from_E0311": [
+      "delta_from_E0312": [
         "src/game/gsc_host/g_cod1_training_turret_host.inc",
-        "src/game/gsc_host/g_cod1_actor_pose_read.h",
+        "src/game/g_cod1_spatial_borrow.h",
         "src/game/gsc_host/g_cod1_actor_pose_read.inc",
-        "src/game/gsc_host/g_cod1_actor_look_host.inc",
-        "src/game/gsc_host/g_cod1_actor_controller_animation.inc",
-        "src/game/gsc_host/g_cod1_actor_face_tags.inc"
+        "src/game/gsc_host/g_cod1_actor_look_host.inc"
       ],
-      "native_placed_INIT_returned": 10,
-      "native_clock_selected": 10,
-      "native_controller_prepared": 0,
-      "native_partial_reads": 0,
       "configurations": [
         "plain",
         "ASan"
       ],
       "ASB_regression_cases_per_configuration": 16,
-      "closed_without_native_owner_cases_per_configuration": 4,
+      "closed_without_native_owner_per_configuration": 4,
+      "initial_row_without_native_owner_per_configuration": 4,
+      "exact_completion_handoffs_per_configuration": 12,
+      "wrong_completion_arguments_refused_per_configuration": 36,
+      "connected_diagnostic_runs": 5,
+      "connected_pause_cleared": true,
+      "proposal_first_failure_host_ms": 1000,
+      "proposal_first_failure_phase": 1,
+      "actual_GAME_initial_row_admitted": true,
+      "diagnostic_stage": [
+        "slot=199 stage=completion_registration"
+      ],
+      "actual_GAME_first_eye_cache_publication": true,
+      "native_marker_counts": {
+        "UI": 3,
+        "INIT_ROW": 1,
+        "EYE": 2051,
+        "EYE_COMPLETE": 2051,
+        "TAG": 0,
+        "WIRE": 0,
+        "PREPARED": 16,
+        "PARTIAL": 1,
+        "QUERY": 0,
+        "COMMIT": 0,
+        "RESUME": 1
+      },
+      "actual_GAME_partial_resume_witness": {
+        "owner_slot": 199,
+        "frame": 61,
+        "host_ms": 4000
+      },
       "actual_GAME_Phase6_pose": false,
       "actual_GAME_busy_borrow": false,
       "proposed_GAME_compile": true,
       "proposed_ABI_run": true,
-      "proposed_GAME_sha256": "394bf253696093e3b5cd09528e02f18e2d5a087c8c0dcbc0c9cf638ea04c2765",
-      "active_GAME_reused_from": 301,
-      "game_acceptance": "PENDING_E0299_INPUT",
+      "proposed_GAME_sha256": "f6194b5e4d6beb87c9227097f959ec782e6dc223550fc73b493496c90513515d",
+      "full_training_attempt": false,
+      "game_acceptance": "PENDING_NATURAL_OBJECTIVES_AND_LIVE_PARTIAL",
       "performance_claim": false,
-      "evidence": "evidence/iteration-0310/README.md",
-      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0312. Десять actual placed INIT и выбор scripted clock уже подтверждены native GAME; dedicated graph mode2 останавливается после них на maps/_load:51 без подключённого игрока. Следом нужен штатный ClientBegin→post-init→AnimationStep в наблюдаемом сеансе с живым current/partial деревом. Проверить реальную подготовку, Step→Drain→issued run_current→GetEye→resume и отзыв до публикации при точном owner/lease/frame/resource. Оставить ASB, SourcePose, source.claim и ArmFrame/Step/Drain самостоятельными путями. Не повторять dedicated graph и paused/RDP/menu без нового основания. Активация требует общего пути по картам и профилям, соответствующих компонентов, ASan, GAME/ABI и измерения стоимости. Logical7000/Look/Training→us_intro остаются pending E0299. Original ENGINE/GAME при равной работе остаётся эталоном; сохранять 20Гц, порядок и partial/resume."
+      "evidence": "evidence/iteration-0311/README.md",
+      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0313. По наблюдённой связке slot 199 / frame 61 исследовать выданный run_current и реально разбуженные задачи после Step→Drain. Трассировать вход issued GetEye перед проверкой кэша, поскольку в host 4000 мс обычный запрос того же актёра уже заполнил кэш до Step. Найти штатный путь с чтением закрытой строки при промахе кэша и проверить публикацию при том же owner/lease/frame/resource и отказ при отзыве. Сохранять отдельные SourcePose и ArmFrame/Step/Drain, общую архитектуру, 20 Гц и порядок. Следующая игровая попытка требует основания по reachable задаче. Полные Look, logical7000 и Training→us_intro проверяются отдельно при естественных целях. Перед активацией проверить общий путь по картам и профилям и измерить стоимость доступа относительно оригинального ENGINE/GAME при равной работе.",
+      "active_GAME_control_witness_host_ms": 67250,
+      "prototype_tower_note_witness_host_ms": 89950
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1856,8 +1934,8 @@
     "next_independent_task": {
       "id": "USER-20261210_READONLY_FRAME_VS_CLOCK_AUTHORITY",
       "status": "IN_PROGRESS",
-      "mechanism": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0312. Десять actual placed INIT и выбор scripted clock уже подтверждены native GAME; dedicated graph mode2 останавливается после них на maps/_load:51 без подключённого игрока. Следом нужен штатный ClientBegin→post-init→AnimationStep в наблюдаемом сеансе с живым current/partial деревом. Проверить реальную подготовку, Step→Drain→issued run_current→GetEye→resume и отзыв до публикации при точном owner/lease/frame/resource. Оставить ASB, SourcePose, source.claim и ArmFrame/Step/Drain самостоятельными путями. Не повторять dedicated graph и paused/RDP/menu без нового основания. Активация требует общего пути по картам и профилям, соответствующих компонентов, ASan, GAME/ABI и измерения стоимости. Logical7000/Look/Training→us_intro остаются pending E0299. Original ENGINE/GAME при равной работе остаётся эталоном; сохранять 20Гц, порядок и partial/resume.",
-      "evidence": "evidence/iteration-0310/README.md"
+      "mechanism": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0313. По наблюдённой связке slot 199 / frame 61 исследовать выданный run_current и реально разбуженные задачи после Step→Drain. Трассировать вход issued GetEye перед проверкой кэша, поскольку в host 4000 мс обычный запрос того же актёра уже заполнил кэш до Step. Найти штатный путь с чтением закрытой строки при промахе кэша и проверить публикацию при том же owner/lease/frame/resource и отказ при отзыве. Сохранять отдельные SourcePose и ArmFrame/Step/Drain, общую архитектуру, 20 Гц и порядок. Следующая игровая попытка требует основания по reachable задаче. Полные Look, logical7000 и Training→us_intro проверяются отдельно при естественных целях. Перед активацией проверить общий путь по картам и профилям и измерить стоимость доступа относительно оригинального ENGINE/GAME при равной работе.",
+      "evidence": "evidence/iteration-0311/README.md"
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -3526,6 +3604,88 @@
       "observed_GAME_sha256": "667d20f035eca2f40b4566971cca5a85b6c68173b03c91b71328a462f24c34c5",
       "scope": "dedicated mode2; init success before start refusal",
       "evidence": "evidence/iteration-0310/NATIVE_INIT.json"
+    },
+    "connected_native_spatial_frontier": {
+      "iteration": 311,
+      "experiment": "E0313",
+      "status": "CONNECTED_NATIVE_GETEYE_AND_PARTIAL_RESUME_WITHOUT_CLOSED_QUERY",
+      "source_parent": "88a7e78e40eb63029905a2262ea63f85c2305138",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+      "production_changed": false,
+      "proposal_applied": false,
+      "proposed_files": [
+        "src/game/cod1_gsc/gsc_fixture.c",
+        "src/game/cod1_gsc/gsc_vm_spatial_natives.inc",
+        "src/game/cod1_gsc/gsc_session.c",
+        "src/game/cod1_gsc/gsc_spatial_borrow.h",
+        "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+        "src/game/gsc_host/g_cod1_training_turret_host.inc",
+        "src/game/g_cod1_spatial_borrow.h",
+        "src/game/gsc_host/g_cod1_actor_pose_read.h",
+        "src/game/gsc_host/g_cod1_actor_pose_read.inc",
+        "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+        "src/game/gsc_host/g_cod1_actor_scripted_frame.inc",
+        "src/game/gsc_host/g_cod1_actor_look_host.inc",
+        "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc",
+        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc",
+        "src/game/gsc_host/g_cod1_actor_controller_animation.inc",
+        "src/game/gsc_host/g_cod1_actor_face_tags.inc"
+      ],
+      "delta_from_E0312": [
+        "src/game/gsc_host/g_cod1_training_turret_host.inc",
+        "src/game/g_cod1_spatial_borrow.h",
+        "src/game/gsc_host/g_cod1_actor_pose_read.inc",
+        "src/game/gsc_host/g_cod1_actor_look_host.inc"
+      ],
+      "configurations": [
+        "plain",
+        "ASan"
+      ],
+      "ASB_regression_cases_per_configuration": 16,
+      "closed_without_native_owner_per_configuration": 4,
+      "initial_row_without_native_owner_per_configuration": 4,
+      "exact_completion_handoffs_per_configuration": 12,
+      "wrong_completion_arguments_refused_per_configuration": 36,
+      "connected_diagnostic_runs": 5,
+      "connected_pause_cleared": true,
+      "proposal_first_failure_host_ms": 1000,
+      "proposal_first_failure_phase": 1,
+      "actual_GAME_initial_row_admitted": true,
+      "diagnostic_stage": [
+        "slot=199 stage=completion_registration"
+      ],
+      "actual_GAME_first_eye_cache_publication": true,
+      "native_marker_counts": {
+        "UI": 3,
+        "INIT_ROW": 1,
+        "EYE": 2051,
+        "EYE_COMPLETE": 2051,
+        "TAG": 0,
+        "WIRE": 0,
+        "PREPARED": 16,
+        "PARTIAL": 1,
+        "QUERY": 0,
+        "COMMIT": 0,
+        "RESUME": 1
+      },
+      "actual_GAME_partial_resume_witness": {
+        "owner_slot": 199,
+        "frame": 61,
+        "host_ms": 4000
+      },
+      "actual_GAME_Phase6_pose": false,
+      "actual_GAME_busy_borrow": false,
+      "proposed_GAME_compile": true,
+      "proposed_ABI_run": true,
+      "proposed_GAME_sha256": "f6194b5e4d6beb87c9227097f959ec782e6dc223550fc73b493496c90513515d",
+      "full_training_attempt": false,
+      "game_acceptance": "PENDING_NATURAL_OBJECTIVES_AND_LIVE_PARTIAL",
+      "performance_claim": false,
+      "evidence": "evidence/iteration-0311/README.md",
+      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0313. По наблюдённой связке slot 199 / frame 61 исследовать выданный run_current и реально разбуженные задачи после Step→Drain. Трассировать вход issued GetEye перед проверкой кэша, поскольку в host 4000 мс обычный запрос того же актёра уже заполнил кэш до Step. Найти штатный путь с чтением закрытой строки при промахе кэша и проверить публикацию при том же owner/lease/frame/resource и отказ при отзыве. Сохранять отдельные SourcePose и ArmFrame/Step/Drain, общую архитектуру, 20 Гц и порядок. Следующая игровая попытка требует основания по reachable задаче. Полные Look, logical7000 и Training→us_intro проверяются отдельно при естественных целях. Перед активацией проверить общий путь по картам и профилям и измерить стоимость доступа относительно оригинального ENGINE/GAME при равной работе.",
+      "active_GAME_control_witness_host_ms": 67250,
+      "prototype_tower_note_witness_host_ms": 89950
     }
   },
   "pending_game_acceptance": [
@@ -4250,7 +4410,7 @@
   "next_architecture_task": {
     "id": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION",
     "status": "IN_PROGRESS",
-    "mechanism": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0312. Десять actual placed INIT и выбор scripted clock уже подтверждены native GAME; dedicated graph mode2 останавливается после них на maps/_load:51 без подключённого игрока. Следом нужен штатный ClientBegin→post-init→AnimationStep в наблюдаемом сеансе с живым current/partial деревом. Проверить реальную подготовку, Step→Drain→issued run_current→GetEye→resume и отзыв до публикации при точном owner/lease/frame/resource. Оставить ASB, SourcePose, source.claim и ArmFrame/Step/Drain самостоятельными путями. Не повторять dedicated graph и paused/RDP/menu без нового основания. Активация требует общего пути по картам и профилям, соответствующих компонентов, ASan, GAME/ABI и измерения стоимости. Logical7000/Look/Training→us_intro остаются pending E0299. Original ENGINE/GAME при равной работе остаётся эталоном; сохранять 20Гц, порядок и partial/resume.",
+    "mechanism": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0313. По наблюдённой связке slot 199 / frame 61 исследовать выданный run_current и реально разбуженные задачи после Step→Drain. Трассировать вход issued GetEye перед проверкой кэша, поскольку в host 4000 мс обычный запрос того же актёра уже заполнил кэш до Step. Найти штатный путь с чтением закрытой строки при промахе кэша и проверить публикацию при том же owner/lease/frame/resource и отказ при отзыве. Сохранять отдельные SourcePose и ArmFrame/Step/Drain, общую архитектуру, 20 Гц и порядок. Следующая игровая попытка требует основания по reachable задаче. Полные Look, logical7000 и Training→us_intro проверяются отдельно при естественных целях. Перед активацией проверить общий путь по картам и профилям и измерить стоимость доступа относительно оригинального ENGINE/GAME при равной работе.",
     "document": "ANIMATION_COMMAND_PHASE_REVIEW.md",
     "regression_subtask": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY",
     "previous_task": {
@@ -4271,9 +4431,9 @@
       "evidence": "evidence/iteration-0296/README.md"
     },
     "dependencies": [
-      "E0312 actual native placed INIT and close-scope ASB refusal/regression",
-      "E0311 exact issued closed-controller bucket provenance",
-      "E0300 partial/notify re-entry and live ClientBegin route"
+      "E0313 paired connected native GAME control and exact private completion handoff",
+      "E0312 actual placed INIT and closed partial ASB proposal",
+      "E0311 exact issued closed-controller provenance"
     ],
     "acceptance": [
       "Typed synchronous query read bound to allocation/time/frame/tree/resource/final callback fences",
@@ -4281,7 +4441,7 @@
       "Actual producers/consumers qualified without fake native state, components/ASan then GAME/ABI before activation"
     ],
     "parent_task_id": "USER-20261210_ANIMATION_COMMAND_PHASE_ARCHITECTURE",
-    "current_subtask_id": "LIVE_NATIVE_CONTROLLER_PARTIAL_GETEYE"
+    "current_subtask_id": "REACHABLE_GETEYE_IN_OBSERVED_PARTIAL_RUN_CURRENT"
   },
   "current_test_build": {
     "source_commit": "b80197ac7d19ee6dbeb936fffc3eaa28de6c0775",

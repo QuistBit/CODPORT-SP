@@ -1,0 +1,684 @@
+{
+  "question": "First connected native GetEye and reachability of issued partial GetEye",
+  "cases": {
+    "connected": {
+      "status": "executed",
+      "sv_fps": 20,
+      "private_report": {
+        "bytes": 33372,
+        "sha256": "af4f26d699fd956d39494c80fbe6d9fcff3a42a62b406000c0217a2cc346b454"
+      },
+      "private_console": {
+        "bytes": 205290,
+        "sha256": "8701dc848e2342d6624dae442d79db3f9fbe89d9816fdfed476b10f584c41ce6"
+      },
+      "runtime_inputs": {
+        "WolfSP.exe": {
+          "bytes": 1985536,
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b"
+        },
+        "qagamex86.dll": {
+          "bytes": 4098560,
+          "sha256": "4c7abf6def956afd7d7dab76b5ae44b7cc1ad157457356889e52fdaca9970c55"
+        },
+        "cgamex86.dll": {
+          "bytes": 1221632,
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2"
+        },
+        "uix86.dll": {
+          "bytes": 320000,
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca"
+        }
+      },
+      "loaded_modules": {
+        "libgallium_wgl.dll": {
+          "bytes": 52116480,
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887"
+        },
+        "qagamex86.dll": {
+          "bytes": 4098560,
+          "sha256": "4c7abf6def956afd7d7dab76b5ae44b7cc1ad157457356889e52fdaca9970c55"
+        },
+        "opengl32.dll": {
+          "bytes": 105472,
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc"
+        },
+        "uix86.dll": {
+          "bytes": 320000,
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca"
+        },
+        "cgamex86.dll": {
+          "bytes": 1221632,
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2"
+        }
+      },
+      "original_inputs_unchanged": true,
+      "owned_child_reaped": true,
+      "wall_seconds_watchdog_only": 130.2964559001848,
+      "process_outcome": "owned_termination",
+      "graph": [
+        {
+          "line": 727,
+          "text": "[GSC R110] pre-player graph published receipt=1 nodes=199 links=2234 BeginRefs=20"
+        }
+      ],
+      "init_prefix": [
+        {
+          "line": 1423,
+          "text": "[GSC R203] ACTOR_PREFIX_COMPLETE placed=10 returned=10 resources=3 hooks=4"
+        }
+      ],
+      "session_started": [
+        {
+          "line": 1469,
+          "text": "[GSC R77] started at game time 950ms"
+        }
+      ],
+      "native_failures": [
+        {
+          "line": 1470,
+          "text": "[native frame] tick=1000 failed phase=1"
+        },
+        {
+          "line": 1471,
+          "text": "[GSC R77] frame failed: line 185: spatial native refused: host callback failed [animscripts/look::lookAtTarget/8319]"
+        }
+      ],
+      "observation": [
+        {
+          "line": 1560,
+          "text": "[E0313 UI] active=8 menu=7 focused=pregame pause=1"
+        },
+        {
+          "line": 1561,
+          "text": "[E0313 UI] Escape left pause active; using the native menu close handler"
+        },
+        {
+          "line": 1562,
+          "text": "[E0313 UI] pause=0 catcher=0"
+        }
+      ],
+      "marker_counts": {
+        "UI": 3,
+        "INIT_ROW": 0,
+        "EYE": 0,
+        "EYE_COMPLETE": 0,
+        "TAG": 0,
+        "WIRE": 0,
+        "PREPARED": 0,
+        "PARTIAL": 0,
+        "QUERY": 0,
+        "COMMIT": 0,
+        "RESUME": 0
+      },
+      "tower_note_count": 0,
+      "last_tower_note": null,
+      "full_training_attempt": false,
+      "campaign_acceptance": false,
+      "performance_claim": false
+    },
+    "active-control": {
+      "status": "executed",
+      "sv_fps": 20,
+      "private_report": {
+        "bytes": 33530,
+        "sha256": "0762f021a4d9b94de4cf0fbea5273930a9d151a5685e6e8451fe8025a0e23db3"
+      },
+      "private_console": {
+        "bytes": 217849,
+        "sha256": "411e1ee433c84241f4bcec942aee25a4f29811aad087c79610655f5ad88beeef"
+      },
+      "runtime_inputs": {
+        "WolfSP.exe": {
+          "bytes": 1985536,
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b"
+        },
+        "qagamex86.dll": {
+          "bytes": 4079104,
+          "sha256": "3d246f46e4865940b0c7d955d0f17cf669d498b0bcaafa7e6b0cec29a2974ae7"
+        },
+        "cgamex86.dll": {
+          "bytes": 1221632,
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2"
+        },
+        "uix86.dll": {
+          "bytes": 320000,
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca"
+        }
+      },
+      "loaded_modules": {
+        "libgallium_wgl.dll": {
+          "bytes": 52116480,
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887"
+        },
+        "qagamex86.dll": {
+          "bytes": 4079104,
+          "sha256": "3d246f46e4865940b0c7d955d0f17cf669d498b0bcaafa7e6b0cec29a2974ae7"
+        },
+        "opengl32.dll": {
+          "bytes": 105472,
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc"
+        },
+        "uix86.dll": {
+          "bytes": 320000,
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca"
+        },
+        "cgamex86.dll": {
+          "bytes": 1221632,
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2"
+        }
+      },
+      "original_inputs_unchanged": true,
+      "owned_child_reaped": true,
+      "wall_seconds_watchdog_only": 177.84417519997805,
+      "process_outcome": "owned_termination",
+      "graph": [
+        {
+          "line": 727,
+          "text": "[GSC R110] pre-player graph published receipt=1 nodes=199 links=2234 BeginRefs=20"
+        }
+      ],
+      "init_prefix": [
+        {
+          "line": 1423,
+          "text": "[GSC R203] ACTOR_PREFIX_COMPLETE placed=10 returned=10 resources=3 hooks=4"
+        }
+      ],
+      "session_started": [
+        {
+          "line": 1463,
+          "text": "[GSC R77] started at game time 950ms"
+        }
+      ],
+      "native_failures": [],
+      "observation": [
+        {
+          "line": 1591,
+          "text": "[E0313 UI] active=8 menu=7 focused=pregame pause=1"
+        },
+        {
+          "line": 1592,
+          "text": "[E0313 UI] Escape left pause active; using the native menu close handler"
+        },
+        {
+          "line": 1593,
+          "text": "[E0313 UI] pause=0 catcher=0"
+        }
+      ],
+      "marker_counts": {
+        "UI": 3,
+        "INIT_ROW": 0,
+        "EYE": 0,
+        "EYE_COMPLETE": 0,
+        "TAG": 0,
+        "WIRE": 0,
+        "PREPARED": 0,
+        "PARTIAL": 0,
+        "QUERY": 0,
+        "COMMIT": 0,
+        "RESUME": 0
+      },
+      "tower_note_count": 14,
+      "last_tower_note": {
+        "line": 1687,
+        "text": "[Training tower] note owner=238/1 host=78700 event=single anim payload=end woken=2 result=1 "
+      },
+      "full_training_attempt": false,
+      "campaign_acceptance": false,
+      "performance_claim": false,
+      "tower_note_witnesses": [
+        {
+          "line": 1676,
+          "text": "[Training tower] note owner=239/1 host=67250 event=single anim payload=end woken=2 result=1"
+        },
+        {
+          "line": 1677,
+          "text": "[Training tower] note owner=238/1 host=67250 event=single anim payload=end woken=2 result=1"
+        }
+      ]
+    },
+    "init-repair": {
+      "status": "executed",
+      "sv_fps": 20,
+      "private_report": {
+        "bytes": 33450,
+        "sha256": "c90adcdc1d02aa2622190eda136200c16568d475eb116df6eb21991c61ad82c3"
+      },
+      "private_console": {
+        "bytes": 205342,
+        "sha256": "8f8768b64df075568317632000f85f7d2cb7c230082fc41c9f5544a5d4ac4577"
+      },
+      "runtime_inputs": {
+        "WolfSP.exe": {
+          "bytes": 1985536,
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b"
+        },
+        "qagamex86.dll": {
+          "bytes": 4099072,
+          "sha256": "6204a3e1fa619d0b61a60ff90bca1d7e169090ccaa7af11c551c82741ba8068d"
+        },
+        "cgamex86.dll": {
+          "bytes": 1221632,
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2"
+        },
+        "uix86.dll": {
+          "bytes": 320000,
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca"
+        }
+      },
+      "loaded_modules": {
+        "libgallium_wgl.dll": {
+          "bytes": 52116480,
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887"
+        },
+        "qagamex86.dll": {
+          "bytes": 4099072,
+          "sha256": "6204a3e1fa619d0b61a60ff90bca1d7e169090ccaa7af11c551c82741ba8068d"
+        },
+        "opengl32.dll": {
+          "bytes": 105472,
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc"
+        },
+        "uix86.dll": {
+          "bytes": 320000,
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca"
+        },
+        "cgamex86.dll": {
+          "bytes": 1221632,
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2"
+        }
+      },
+      "original_inputs_unchanged": true,
+      "owned_child_reaped": true,
+      "wall_seconds_watchdog_only": 197.44301349995658,
+      "process_outcome": "owned_termination",
+      "graph": [
+        {
+          "line": 727,
+          "text": "[GSC R110] pre-player graph published receipt=1 nodes=199 links=2234 BeginRefs=20"
+        }
+      ],
+      "init_prefix": [
+        {
+          "line": 1423,
+          "text": "[GSC R203] ACTOR_PREFIX_COMPLETE placed=10 returned=10 resources=3 hooks=4"
+        }
+      ],
+      "session_started": [
+        {
+          "line": 1467,
+          "text": "[GSC R77] started at game time 950ms"
+        }
+      ],
+      "native_failures": [
+        {
+          "line": 1469,
+          "text": "[native frame] tick=1000 failed phase=1"
+        },
+        {
+          "line": 1470,
+          "text": "[GSC R77] frame failed: line 185: spatial native refused: host callback failed [animscripts/look::lookAtTarget/8319]"
+        }
+      ],
+      "observation": [
+        {
+          "line": 1468,
+          "text": "[E0313 INIT_ROW] slot=199 tick=1000 tree_tick=950 init_task=21 vm_frame=1"
+        },
+        {
+          "line": 1559,
+          "text": "[E0313 UI] active=8 menu=7 focused=pregame pause=1"
+        },
+        {
+          "line": 1560,
+          "text": "[E0313 UI] Escape left pause active; using the native menu close handler"
+        },
+        {
+          "line": 1561,
+          "text": "[E0313 UI] pause=0 catcher=0"
+        }
+      ],
+      "marker_counts": {
+        "UI": 3,
+        "INIT_ROW": 1,
+        "EYE": 0,
+        "EYE_COMPLETE": 0,
+        "TAG": 0,
+        "WIRE": 0,
+        "PREPARED": 0,
+        "PARTIAL": 0,
+        "QUERY": 0,
+        "COMMIT": 0,
+        "RESUME": 0
+      },
+      "tower_note_count": 0,
+      "last_tower_note": null,
+      "full_training_attempt": false,
+      "campaign_acceptance": false,
+      "performance_claim": false
+    },
+    "exact-gate": {
+      "status": "executed",
+      "sv_fps": 20,
+      "private_report": {
+        "bytes": 33419,
+        "sha256": "2a193cb6d38b0913a6bbbbb521f6f133697c016d9dae43739756564e3557de96"
+      },
+      "private_console": {
+        "bytes": 205353,
+        "sha256": "2987c230c8e90a09af65988bf332b74abe6442cf23fb85d251323da40f5a3956"
+      },
+      "runtime_inputs": {
+        "WolfSP.exe": {
+          "bytes": 1985536,
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b"
+        },
+        "qagamex86.dll": {
+          "bytes": 4099584,
+          "sha256": "f2ddd6a3d55792aa11fa66b0cb186e50a67e3f263e36e057df61e581ab129651"
+        },
+        "cgamex86.dll": {
+          "bytes": 1221632,
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2"
+        },
+        "uix86.dll": {
+          "bytes": 320000,
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca"
+        }
+      },
+      "loaded_modules": {
+        "libgallium_wgl.dll": {
+          "bytes": 52116480,
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887"
+        },
+        "qagamex86.dll": {
+          "bytes": 4099584,
+          "sha256": "f2ddd6a3d55792aa11fa66b0cb186e50a67e3f263e36e057df61e581ab129651"
+        },
+        "opengl32.dll": {
+          "bytes": 105472,
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc"
+        },
+        "uix86.dll": {
+          "bytes": 320000,
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca"
+        },
+        "cgamex86.dll": {
+          "bytes": 1221632,
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2"
+        }
+      },
+      "original_inputs_unchanged": true,
+      "owned_child_reaped": true,
+      "wall_seconds_watchdog_only": 161.39368170010857,
+      "process_outcome": "owned_termination",
+      "graph": [
+        {
+          "line": 727,
+          "text": "[GSC R110] pre-player graph published receipt=1 nodes=199 links=2234 BeginRefs=20"
+        }
+      ],
+      "init_prefix": [
+        {
+          "line": 1423,
+          "text": "[GSC R203] ACTOR_PREFIX_COMPLETE placed=10 returned=10 resources=3 hooks=4"
+        }
+      ],
+      "session_started": [
+        {
+          "line": 1465,
+          "text": "[GSC R77] started at game time 950ms"
+        }
+      ],
+      "native_failures": [
+        {
+          "line": 1468,
+          "text": "[native frame] tick=1000 failed phase=1"
+        },
+        {
+          "line": 1469,
+          "text": "[GSC R77] frame failed: line 185: spatial native refused: host callback failed [animscripts/look::lookAtTarget/8319]"
+        }
+      ],
+      "observation": [
+        {
+          "line": 1466,
+          "text": "[E0313 INIT_ROW] slot=199 tick=1000 tree_tick=950 init_task=21 vm_frame=1"
+        },
+        {
+          "line": 1467,
+          "text": "[E0313 EYE] slot=199 stage=completion_registration"
+        },
+        {
+          "line": 1558,
+          "text": "[E0313 UI] active=8 menu=7 focused=pregame pause=1"
+        },
+        {
+          "line": 1559,
+          "text": "[E0313 UI] Escape left pause active; using the native menu close handler"
+        },
+        {
+          "line": 1560,
+          "text": "[E0313 UI] pause=0 catcher=0"
+        }
+      ],
+      "marker_counts": {
+        "UI": 3,
+        "INIT_ROW": 1,
+        "EYE": 1,
+        "EYE_COMPLETE": 0,
+        "TAG": 0,
+        "WIRE": 0,
+        "PREPARED": 0,
+        "PARTIAL": 0,
+        "QUERY": 0,
+        "COMMIT": 0,
+        "RESUME": 0
+      },
+      "tower_note_count": 0,
+      "last_tower_note": null,
+      "full_training_attempt": false,
+      "campaign_acceptance": false,
+      "performance_claim": false
+    },
+    "handoff": {
+      "status": "executed",
+      "sv_fps": 20,
+      "private_report": {
+        "bytes": 33337,
+        "sha256": "8bfdb3e751023243b9349a438cc1c921dd19ca62facc1625dde010600c20d44a"
+      },
+      "private_console": {
+        "bytes": 400635,
+        "sha256": "f9fc3a23f3957c8a72789acdadddeddab0c0fb92418cf84370dfa6dc7bb75a3c"
+      },
+      "runtime_inputs": {
+        "WolfSP.exe": {
+          "bytes": 1985536,
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b"
+        },
+        "qagamex86.dll": {
+          "bytes": 4100096,
+          "sha256": "c0e6b17eb82e2879921a9f6b9ab0b2ea84cf0fefbba69a26aae8167bd854722a"
+        },
+        "cgamex86.dll": {
+          "bytes": 1221632,
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2"
+        },
+        "uix86.dll": {
+          "bytes": 320000,
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca"
+        }
+      },
+      "loaded_modules": {
+        "libgallium_wgl.dll": {
+          "bytes": 52116480,
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887"
+        },
+        "qagamex86.dll": {
+          "bytes": 4100096,
+          "sha256": "c0e6b17eb82e2879921a9f6b9ab0b2ea84cf0fefbba69a26aae8167bd854722a"
+        },
+        "opengl32.dll": {
+          "bytes": 105472,
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc"
+        },
+        "uix86.dll": {
+          "bytes": 320000,
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca"
+        },
+        "cgamex86.dll": {
+          "bytes": 1221632,
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2"
+        }
+      },
+      "original_inputs_unchanged": true,
+      "owned_child_reaped": true,
+      "wall_seconds_watchdog_only": 210.89195120008662,
+      "process_outcome": "owned_termination",
+      "graph": [
+        {
+          "line": 727,
+          "text": "[GSC R110] pre-player graph published receipt=1 nodes=199 links=2234 BeginRefs=20"
+        }
+      ],
+      "init_prefix": [
+        {
+          "line": 1423,
+          "text": "[GSC R203] ACTOR_PREFIX_COMPLETE placed=10 returned=10 resources=3 hooks=4"
+        }
+      ],
+      "session_started": [
+        {
+          "line": 1469,
+          "text": "[GSC R77] started at game time 950ms"
+        }
+      ],
+      "native_failures": [],
+      "observation": [
+        {
+          "line": 1470,
+          "text": "[E0313 INIT_ROW] slot=199 tick=1000 tree_tick=950 init_task=21 vm_frame=1"
+        },
+        {
+          "line": 1471,
+          "text": "[E0313 EYE] slot=199 stage=staged"
+        },
+        {
+          "line": 1472,
+          "text": "[E0313 EYE_COMPLETE] slot=199 tick=1000 reply=1 ok=1"
+        },
+        {
+          "line": 1492,
+          "text": "[E0313 EYE] slot=199 stage=staged"
+        },
+        {
+          "line": 1493,
+          "text": "[E0313 EYE_COMPLETE] slot=199 tick=1050 reply=1 ok=1"
+        },
+        {
+          "line": 1495,
+          "text": "[E0313 PREPARED] slot=223 generation=1 lease=8 frame=2 tick=1050"
+        },
+        {
+          "line": 1498,
+          "text": "[E0313 PREPARED] slot=221 generation=1 lease=6 frame=2 tick=1050"
+        },
+        {
+          "line": 1501,
+          "text": "[E0313 PREPARED] slot=141 generation=1 lease=1 frame=2 tick=1050"
+        },
+        {
+          "line": 1516,
+          "text": "[E0313 EYE] slot=199 stage=staged"
+        },
+        {
+          "line": 1517,
+          "text": "[E0313 EYE_COMPLETE] slot=199 tick=1100 reply=1 ok=1"
+        },
+        {
+          "line": 1640,
+          "text": "[E0313 UI] active=8 menu=7 focused=pregame pause=1"
+        },
+        {
+          "line": 1641,
+          "text": "[E0313 UI] Escape left pause active; using the native menu close handler"
+        },
+        {
+          "line": 1642,
+          "text": "[E0313 UI] pause=0 catcher=0"
+        },
+        {
+          "line": 1739,
+          "text": "[E0313 EYE_COMPLETE] slot=199 tick=4000 reply=1 ok=1"
+        },
+        {
+          "line": 1742,
+          "text": "[E0313 PREPARED] slot=199 generation=228 lease=3 frame=61 tick=4000"
+        },
+        {
+          "line": 1743,
+          "text": "[E0313 PARTIAL] slot=199 frame=61 tick=4000 iteration=1 open=1 done=0 pending=0 next=0 permit=0"
+        },
+        {
+          "line": 1744,
+          "text": "[E0313 RESUME] slot=199 frame=61 iteration=1"
+        },
+        {
+          "line": 5352,
+          "text": "[E0313 PREPARED] slot=233 generation=5 lease=19 frame=1664 tick=84150"
+        },
+        {
+          "line": 5825,
+          "text": "[E0313 EYE] slot=199 stage=staged"
+        },
+        {
+          "line": 5826,
+          "text": "[E0313 EYE_COMPLETE] slot=199 tick=94950 reply=1 ok=1"
+        }
+      ],
+      "marker_counts": {
+        "UI": 3,
+        "INIT_ROW": 1,
+        "EYE": 2051,
+        "EYE_COMPLETE": 2051,
+        "TAG": 0,
+        "WIRE": 0,
+        "PREPARED": 16,
+        "PARTIAL": 1,
+        "QUERY": 0,
+        "COMMIT": 0,
+        "RESUME": 1
+      },
+      "tower_note_count": 16,
+      "last_tower_note": {
+        "line": 5586,
+        "text": "[Training tower] note owner=238/1 host=89950 event=single anim payload=end woken=2 result=1 "
+      },
+      "full_training_attempt": false,
+      "campaign_acceptance": false,
+      "performance_claim": false,
+      "tower_note_witnesses": [
+        {
+          "line": 5585,
+          "text": "[Training tower] note owner=239/1 host=89950 event=single anim payload=end woken=2 result=1"
+        },
+        {
+          "line": 5586,
+          "text": "[Training tower] note owner=238/1 host=89950 event=single anim payload=end woken=2 result=1"
+        }
+      ]
+    }
+  },
+  "isolated_markers": [
+    "slot=199 stage=completion_registration"
+  ],
+  "matched_inputs": [
+    "WolfSP.exe",
+    "cgamex86.dll",
+    "uix86.dll",
+    "Mesa",
+    "Training"
+  ],
+  "reports_and_console_hash_basis": "exact private bytes"
+}
