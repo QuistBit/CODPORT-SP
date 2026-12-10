@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "reason": "Event parent membership moved before typed scope; ordinary physical child and historical typed-scope negative/refusal controls verified.",
+  "steps": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0273\\run_physical_archive.py",
+        "--root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\physical-plain-regression"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0274",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 420,
+      "owned_child_reaped": true,
+      "wall_seconds": 17.18460729997605,
+      "user_cpu_seconds": 0.390625,
+      "kernel_cpu_seconds": 0.453125,
+      "cpu_seconds": 0.84375,
+      "peak_working_set_bytes": 28856320,
+      "peak_pagefile_bytes": 18391040,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0274\\physical-plain-regression.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0274\\physical-plain-regression.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python315\\python.exe",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0251\\run_scoped_sequence.py",
+        "--root",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime",
+        "--build-dir",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\typed-timed-asan",
+        "--asan"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0274",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 420,
+      "owned_child_reaped": true,
+      "wall_seconds": 18.04794740001671,
+      "user_cpu_seconds": 0.5625,
+      "kernel_cpu_seconds": 0.390625,
+      "cpu_seconds": 0.953125,
+      "peak_working_set_bytes": 29728768,
+      "peak_pagefile_bytes": 19435520,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0274\\typed-timed-asan.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\2026-12-02\\new-chat\\work\\native-automation\\iteration-0274\\typed-timed-asan.stderr.log"
+    }
+  ]
+}

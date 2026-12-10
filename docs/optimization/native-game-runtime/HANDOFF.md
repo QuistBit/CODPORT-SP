@@ -1,5 +1,7 @@
 # Передача работы по серверному runtime
 
+**E0276/0274 —1private VM source; layouts/public ABI unchanged.** Only current lexical first-level prepared child can archive under sequence/entry depth. Actual parent/C scopes retain ownership, real notify/cancel and unchanged R203 facade verified.36target+28regression Session/ASan and GAME PASS. Surviving/deeper/general sequence/full Actor/owned delivery/cadence/native heap/game/SAVE pending; queue off/user artifacts unchanged. [E0276 / typed prepared child event release](evidence/iteration-0274/README.md)
+
 **E0275/0273 —1private VM source, all layouts/public ABI unchanged.** Existing root field now seals event ambient namespace, not absent pending row; no callback-time seal replacement or dense copy.44physical+46inline Session checks/GAME PASS; authored physical VM owner and ASan scopes explicit. Owned delivery/cadence/prepared/full Actor/native heap/game/SAVE pending, queue off; user binaries unchanged. [E0275 / immutable physical event root seal](evidence/iteration-0273/README.md)
 
 **E0274/0272 — production/layout/ABI unchanged.** Physical VM event owner now qualified by configured-map control: row0 versus independent ambient root, actual matched READY insertion/Frame and parent Task-slot reuse.32Sessions/ASan PASS; authored certificate/actor contracts are not GAME/ENGINE/full Actor acceptance. Physical event archives remain refused; default off, existing GAME reused. [E0274 / allocated R243 event owner diagnostic](evidence/iteration-0272/README.md)

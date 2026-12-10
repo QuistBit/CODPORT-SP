@@ -1,0 +1,106 @@
+{
+  "status": "PASS",
+  "asan": false,
+  "runner_sha256": "5cdcbfdc9a66484902663cc029a2d91b883e76965ec9aeae15109fd5e8970f45",
+  "fixture_sha256": "af1d54185301c2131d5c59467ea4397ea2f0baf95c75f2713135d7f5395b39a9",
+  "canonical_harness_sha256": "65c00ac4b6d77b5654d30752fe69683099ba1b8465e80d01fc6aa6549396194d",
+  "generated_trial_sha256": "88b85339084a04564d775026ce24864d0577f108a12973a63a83519620d7a91e",
+  "factory_sha256": "d7786e892f7d7fc12a82e637870ec685f7c7bad7d4002aef9e9d8af3c78eb452",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Gy",
+        "/MT",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\physical-plain-regression",
+        "/FoC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\physical-plain-regression/",
+        "/DTEST_PHYSICAL_EVENT_ARCHIVE",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0273\\physical_archive_test.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\src\\game\\cod1_gsc\\gsc_native_imports.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\physical-plain-regression\\session_bridge.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\physical-plain-regression\\dependencies/",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\physical-plain-regression\\archive.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\physical-plain-regression",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 15.37675890000537,
+      "user_cpu_seconds": 41.09375,
+      "kernel_cpu_seconds": 0.609375,
+      "cpu_seconds": 41.703125,
+      "peak_working_set_bytes": 96755712,
+      "peak_pagefile_bytes": 97587200,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\physical-plain-regression\\build.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\physical-plain-regression\\build.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\physical-plain-regression\\archive.exe",
+        "--candidate"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\codport-private-root-1zpk5yy9",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.7433795998804271,
+      "user_cpu_seconds": 0.46875,
+      "kernel_cpu_seconds": 0.140625,
+      "cpu_seconds": 0.609375,
+      "peak_working_set_bytes": 9834496,
+      "peak_pagefile_bytes": 7680000,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\physical-plain-regression\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\physical-plain-regression\\run.stderr.log"
+    }
+  ],
+  "resources": [
+    {
+      "path": "animtrees/generic_human.atr",
+      "bytes": 82787,
+      "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c",
+      "archive": "pak5.pk3",
+      "archive_bytes": 80540215,
+      "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+      "archive_mtime_ns": 1795688411644611700
+    },
+    {
+      "path": "animtrees/mg42.atr",
+      "bytes": 526,
+      "sha256": "144097629a23d7e350c4be4eaa6647aa31edb7df106462a12dcdef0ddb10c3ca",
+      "archive": "pak5.pk3",
+      "archive_bytes": 80540215,
+      "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+      "archive_mtime_ns": 1795688411644611700
+    }
+  ],
+  "commercial_bytes_published": false,
+  "temporary_assets_removed": true,
+  "result": "PHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=0\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=0\nPHYSICAL pending match=0 profile=0 root=1 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=1 archive=0 parent_slot_reused=0\nPHYSICAL pending match=0 profile=0 root=1 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=1 archive=0 parent_slot_reused=1\nPHYSICAL delivered match=0 root=1 row_root=1 insertion=3 READY=1 same_Frame=1 no_execution=1 filters_consumed=1\nPHYSICAL profile=0 match=0 scenario=0 allocated_root_event_owner=PASS destroy_release=PASS\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL pending match=0 profile=1 root=2 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=0\nPHYSICAL pending match=0 profile=1 root=2 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=1\nPHYSICAL delivered match=0 root=2 row_root=2 insertion=3 READY=1 same_Frame=1 no_execution=1 filters_consumed=1\nPHYSICAL profile=1 match=0 scenario=0 allocated_root_event_owner=PASS destroy_release=PASS\nPHYSICAL pending match=0 profile=1 root=3 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=0\nPHYSICAL pending match=0 profile=1 root=3 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=1\nPHYSICAL delivered match=0 root=3 row_root=3 insertion=3 READY=1 same_Frame=1 no_execution=1 filters_consumed=1\nPHYSICAL profile=1 match=0 scenario=1 allocated_root_event_owner=PASS destroy_release=PASS\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL pending match=0 profile=1 root=4 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=1\nPHYSICAL delivered match=0 root=4 row_root=4 insertion=4 READY=1 same_Frame=1 no_execution=1 filters_consumed=1\nPHYSICAL profile=1 match=0 scenario=2 allocated_root_event_owner=PASS destroy_release=PASS\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL pending match=0 profile=1 root=5 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=0\nPHYSICAL profile=1 match=0 scenario=3 allocated_root_event_owner=PASS destroy_release=PASS\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL pending match=0 profile=1 root=6 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=0\nPHYSICAL profile=1 match=0 scenario=4 allocated_root_event_owner=PASS destroy_release=PASS\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL pending match=0 profile=1 root=7 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=0\nPHYSICAL profile=1 match=0 scenario=5 allocated_root_event_owner=PASS destroy_release=PASS\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL pending match=0 profile=1 root=8 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=0\nPHYSICAL profile=1 match=0 scenario=6 allocated_root_event_owner=PASS destroy_release=PASS\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL pending match=0 profile=1 root=9 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=0\nPHYSICAL pending match=0 profile=1 root=9 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=1\nPHYSICAL delivered match=0 root=9 row_root=9 insertion=3 READY=1 same_Frame=1 no_execution=1 filters_consumed=1\nPHYSICAL delivered match=0 root=9 row_root=9 insertion=3 READY=1 same_Frame=1 no_execution=1 filters_consumed=1\nPHYSICAL restore_OOM exact_root_Frame_queue_archive retry=PASS\nPHYSICAL profile=1 match=0 scenario=7 allocated_root_event_owner=PASS destroy_release=PASS\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL pending match=0 profile=1 root=10 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=0\nPHYSICAL pending match=0 profile=1 root=10 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=1\nPHYSICAL delivered match=0 root=10 row_root=10 insertion=3 READY=1 same_Frame=1 no_execution=1 filters_consumed=1\nPHYSICAL delivered match=0 root=10 row_root=10 insertion=3 READY=1 same_Frame=1 no_execution=1 filters_consumed=1\nPHYSICAL restore_OOM exact_root_Frame_queue_archive retry=PASS\nPHYSICAL profile=1 match=0 scenario=8 allocated_root_event_owner=PASS destroy_release=PASS\nPASS physical_event capture_OOM unchanged_parent_child terminal_cleanup\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=0\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=0\nPHYSICAL pending match=1 profile=0 root=12 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=1 archive=0 parent_slot_reused=0\nPHYSICAL pending match=1 profile=0 root=12 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=1 archive=0 parent_slot_reused=1\nPHYSICAL delivered match=1 root=12 row_root=12 insertion=3 READY=1 same_Frame=1 no_execution=1 filters_consumed=1\nPHYSICAL profile=0 match=1 scenario=0 allocated_root_event_owner=PASS destroy_release=PASS\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL pending match=1 profile=1 root=13 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=0\nPHYSICAL pending match=1 profile=1 root=13 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=1\nPHYSICAL delivered match=1 root=13 row_root=13 insertion=3 READY=1 same_Frame=1 no_execution=1 filters_consumed=1\nPHYSICAL profile=1 match=1 scenario=0 allocated_root_event_owner=PASS destroy_release=PASS\nPHYSICAL pending match=1 profile=1 root=14 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=0\nPHYSICAL pending match=1 profile=1 root=14 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=1\nPHYSICAL delivered match=1 root=14 row_root=14 insertion=3 READY=1 same_Frame=1 no_execution=1 filters_consumed=1\nPHYSICAL profile=1 match=1 scenario=1 allocated_root_event_owner=PASS destroy_release=PASS\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL pending match=1 profile=1 root=15 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=1\nPHYSICAL delivered match=1 root=15 row_root=15 insertion=4 READY=1 same_Frame=1 no_execution=1 filters_consumed=1\nPHYSICAL profile=1 match=1 scenario=2 allocated_root_event_owner=PASS destroy_release=PASS\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL pending match=1 profile=1 root=16 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=0\nPHYSICAL profile=1 match=1 scenario=3 allocated_root_event_owner=PASS destroy_release=PASS\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL pending match=1 profile=1 root=17 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=0\nPHYSICAL profile=1 match=1 scenario=4 allocated_root_event_owner=PASS destroy_release=PASS\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL pending match=1 profile=1 root=18 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=0\nPHYSICAL profile=1 match=1 scenario=5 allocated_root_event_owner=PASS destroy_release=PASS\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL pending match=1 profile=1 root=19 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=0\nPHYSICAL profile=1 match=1 scenario=6 allocated_root_event_owner=PASS destroy_release=PASS\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL pending match=1 profile=1 root=20 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=0\nPHYSICAL pending match=1 profile=1 root=20 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=1\nPHYSICAL delivered match=1 root=20 row_root=20 insertion=3 READY=1 same_Frame=1 no_execution=1 filters_consumed=1\nPHYSICAL delivered match=1 root=20 row_root=20 insertion=3 READY=1 same_Frame=1 no_execution=1 filters_consumed=1\nPHYSICAL restore_OOM exact_root_Frame_queue_archive retry=PASS\nPHYSICAL profile=1 match=1 scenario=7 allocated_root_event_owner=PASS destroy_release=PASS\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL release sequence_busy=0 entry_depth=0 borrowed_parent_stack=preserved child_parked=1\nPHYSICAL pending match=1 profile=1 root=21 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=0\nPHYSICAL pending match=1 profile=1 root=21 ambient_current=1 row_root=0 insertion=0 enqueued=0 map=77 live_stack=0 archive=1 parent_slot_reused=1\nPHYSICAL delivered match=1 root=21 row_root=21 insertion=3 READY=1 same_Frame=1 no_execution=1 filters_consumed=1\nPHYSICAL delivered match=1 root=21 row_root=21 insertion=3 READY=1 same_Frame=1 no_execution=1 filters_consumed=1\nPHYSICAL restore_OOM exact_root_Frame_queue_archive retry=PASS\nPHYSICAL profile=1 match=1 scenario=8 allocated_root_event_owner=PASS destroy_release=PASS\nPASS physical_event capture_OOM unchanged_parent_child terminal_cleanup\nPASS physical_event baseSessions=16 real_allocated_root_nonmatches_parent_return_retire_slot_reuse_cancel_map_reentry_destroy\n",
+  "exe_sha256": "e9760affc7889afb83bb3e2efbae7bc4dc9e96085ecd6d6038296af6ee12b876",
+  "dependencies": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\physical-plain-regression\\dependencies\\gsc_native_imports.c.json",
+      "sha256": "3d4de52d68043c108ae9dd8f6f1eb509c1df4f5d6a46d4959e79d131893a6b4b"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\physical-plain-regression\\dependencies\\physical_archive_test.c.json",
+      "sha256": "92c3696f8d89656b08495da51edd9a385c92cc41e5223b7d3c29f4d1b3a0e9f9"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0274\\physical-plain-regression\\dependencies\\session_bridge.c.json",
+      "sha256": "6c60f152a4241296685356ac5be57f58a2b01452b106ee949d3bef81cfcb109c"
+    }
+  ]
+}

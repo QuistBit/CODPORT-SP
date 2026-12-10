@@ -367,10 +367,15 @@ static int stack_event_queue_suspend_child(GscRuntime *r,Task *t,uint64_t serial
     if(!(r->stack_wait_queue_enabled&STACK_WAIT_QUEUE_EVENTS)||!stack_event_archive_scope(r))return 1;
     if(!task_member(r,t)||t->serial!=serial)return rfail(r,0,"event child identity retired");
     if(t->status!=TASK_EVENT)return 1;
-    /* Prepared/Actor/sequence/placed owners need their own caller proof. */
-    if(r->entity_entry_depth||r->entity_sequence_busy||r->r243_actor_script_scope||
+    /* Authenticate the actual parent before the typed scope reads it. Only
+     * that first-level prepared script releases this child's storage; deeper
+     * or other sequence/Actor/placed owners keep their live event stacks. */
+    if(!task_member(r,parent)||parent->serial!=parent_serial)
+        return rfail(r,0,"event child parent identity retired");
+    if(((r->entity_entry_depth||r->entity_sequence_busy)&&
+        !prepared_entry_script_scope_current(r,parent))||r->r243_actor_script_scope||
        r->placed_cohort||r->placed_cohort_post||r->placed_return)return 1;
-    if(t==parent||!task_member(r,parent)||parent->serial!=parent_serial||
+    if(t==parent||
        r->executing_task!=parent||!r->advancing||!r->execution_budget||r->error[0]||
        r->entity_prepare_busy||r->entity_certificate_busy||r->entity_inheritance_busy||
        r->entity_field_busy||r->entity_method_busy||r->hud_elements_busy||

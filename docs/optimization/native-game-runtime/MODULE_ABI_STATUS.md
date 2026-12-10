@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0276/0274 — ABI/layout unchanged.** Existing static typed scope predicate reused after parent membership/birth validation; no provider/export/public selector/header/schema or scope-layout change. GAME60TUs/link PASS. [E0276 / typed prepared child event release](evidence/iteration-0274/README.md)
+
 **E0275/0273 — ABI/layout unchanged.** One new static profile predicate; existing private root field has explicit immutable event namespace meaning while timed row semantics stay unchanged. No export/provider/public selector/header/schema change. GAME60TUs/link PASS. [E0275 / immutable physical event root seal](evidence/iteration-0273/README.md)
 
 **E0274/0272 — production/ABI/layout unchanged.** Fresh component compilation verifies current public Session/bootstrap selectors and actual R243 allocation/notify owner. No export/provider/selector/header/schema change. Existing GAME reused. [E0274 / allocated R243 event owner diagnostic](evidence/iteration-0272/README.md)
