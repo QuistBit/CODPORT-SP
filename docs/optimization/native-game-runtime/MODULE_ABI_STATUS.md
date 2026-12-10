@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0280/0278 — no port ABI/layout change.** Actual original API43 at4693F0 uses entity/class/cached function offset/argc and returns low16thread ID; API83 at469560 releases its reference, separate GAME WORD238 MAIN retention.7selected spans/18edges/2tables verified; no new native execution or complete factory ABI claim. Exact-source E0279 GAME reused. [E0280 / original postinit and constructor owner](evidence/iteration-0278/README.md)
+
 **E0279/0277 — private archive layout changed; public ABI unchanged.** x86 header680→168, aligned frame+seal record32 per actual depth, cell32. No stored interior pointers, new allocation, Runtime/StackTask/Value/header/export/provider change or disk format. GAME60TUs/link PASS; private consumers/GC/restore/privacy adapted and ASan checked. [E0279 / variable live-depth ledger](evidence/iteration-0277/README.md)
 
 **E0278/0276 — production ABI/layout unchanged.** x86 diagnostic sizeof archive680, StackTask272, StackFrame16, owner seal16, cell32; current frame/owner arrays remain16each. Planned private variable ledger has no accepted implementation. Public headers/exports/providers unchanged; exact-source GAME build reused. [E0278 / fixed frame ledger measurements](evidence/iteration-0276/README.md)
