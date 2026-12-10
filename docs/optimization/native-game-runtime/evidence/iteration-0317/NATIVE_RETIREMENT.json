@@ -1,0 +1,284 @@
+{
+  "experiment": "E0319",
+  "controlled_final_callback": true,
+  "active_production_changed": false,
+  "unchanged_positive_control": "../iteration-0316/NATIVE_SOURCE_POSE.json",
+  "cases": {
+    "tree": {
+      "experiment": "E0319",
+      "source_head": "ec48b787226b6cd09646eb696237ea29f5e806e8",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "scope": {
+        "question": "Will the VM/GAME reject a staged cold SourcePose GetEye during the real issued window if final native validation retires the recipient's tree?",
+        "expected": "The physical wrapper stages a cold matrix. Final EntityValidate performs one controlled retirement. Production completion or VM discard rejects the matrix, with no new coordinates in VM output or the current-tick cache.",
+        "outside_scope": "The diagnostic intentionally produces a VM error and does not qualify subsequent gameplay, a natural retirement, closed ASB, or Training/us_intro.",
+        "retirement": "tree"
+      },
+      "sv_fps": 20,
+      "private_report": {
+        "bytes": 33676,
+        "sha256": "1e8ce67847eccfee797cefc563fb37ae7a20385a4ec8b2de3e965ece52287d92"
+      },
+      "private_raw_logs": {
+        "console.log": {
+          "bytes": 210408,
+          "sha256": "213d6da00dca06188e8f56e86e871309177a7e0aa20c0d6aa59a66141c3d1aad"
+        },
+        "stderr.log": {
+          "bytes": 172,
+          "sha256": "cbc415f9aa65dc3938f54a8ecf073575c11f558def9c0a6e5f86de36257d53ca"
+        },
+        "stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "runtime_inputs": {
+        "WolfSP.exe": {
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b",
+          "bytes": 1985536
+        },
+        "qagamex86.dll": {
+          "sha256": "df2a6da3055d77814665173d8c63e7a589800d70d2abe3fc705a0ec1888e51b8",
+          "bytes": 4110336
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        }
+      },
+      "loaded_modules": {
+        "libgallium_wgl.dll": {
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+          "bytes": 52116480
+        },
+        "qagamex86.dll": {
+          "sha256": "df2a6da3055d77814665173d8c63e7a589800d70d2abe3fc705a0ec1888e51b8",
+          "bytes": 4110336
+        },
+        "opengl32.dll": {
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+          "bytes": 105472
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        }
+      },
+      "original_inputs_unchanged": true,
+      "owned_child_reaped": true,
+      "termination_reason": "owned supervisor request",
+      "host_session_started": [
+        {
+          "line": 1465,
+          "text": "[GSC R77] started at game time 950ms"
+        }
+      ],
+      "game_events": [
+        {
+          "line": 1607,
+          "text": "[E0317 PARTIAL] owner=199 frame=61 tick=4000 iteration=1"
+        },
+        {
+          "line": 1608,
+          "text": "[E0317 ROWS] owner=199 frame=61 tick=4000 prior=0 current=9 asb=0 source=9 invalid=0 cold=8 target=141"
+        },
+        {
+          "line": 1609,
+          "text": "[E0317 EYE] receiver=199 owner=199 frame=61 tick=4000 hit=1"
+        },
+        {
+          "line": 1610,
+          "text": "[E0317 EYE] receiver=141 owner=199 frame=61 tick=4000 hit=0"
+        },
+        {
+          "line": 1611,
+          "text": "[E0319 STAGED] mode=3 receiver=141 owner=199 frame=61 tick=4000 cache_valid=0 native_revision=167"
+        },
+        {
+          "line": 1612,
+          "text": "[E0319 VALIDATOR] mode=3 receiver=141 lease_current=1 ref_current=1 native_before=167 native_after=0"
+        },
+        {
+          "line": 1613,
+          "text": "[E0319 COMPLETION] mode=3 receiver=141 reply=1 accepted=0 cache_preserved=1 current_cache=0 window=1"
+        }
+      ],
+      "vm_events": [
+        {
+          "line": 1,
+          "text": "[E0317 CHILD] parent=368 owner=199 target=141 frame=61 tick=3050 bucket=3000 open=0"
+        },
+        {
+          "line": 2,
+          "text": "[E0319 VM] receiver=141 validator_finished=1 callback_returned=0 published=0 status=0"
+        }
+      ],
+      "frame_errors": [],
+      "expected_deliberate_VM_refusal": true,
+      "full_training_attempt": false,
+      "measured_performance": false,
+      "controller_refusal": {
+        "line": 1614,
+        "text": "[400 controller refusal] owner=199 tick=4000 error=line 1: spatial completion lost its GAME owner [diag/partial_eye::probe/14984]"
+      },
+      "tree_revision_before": 167,
+      "tree_revision_after": 0,
+      "receiver_lease_live_after": true,
+      "completed_with_non_null_result": true,
+      "cache_accepted": false,
+      "VM_published_vector": false,
+      "VM_final_outcome": "GAME completion refused",
+      "controller_error_reported_by": "production VM",
+      "controller_window_still_live_at_completion": true
+    },
+    "allocation": {
+      "experiment": "E0319",
+      "source_head": "ec48b787226b6cd09646eb696237ea29f5e806e8",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "scope": {
+        "question": "Will the VM/GAME reject a staged cold SourcePose GetEye during the real issued window if final native validation retires the recipient's allocation?",
+        "expected": "The physical wrapper stages a cold matrix. Final EntityValidate performs one controlled retirement. Production completion or VM discard rejects the matrix, with no new coordinates in VM output or the current-tick cache.",
+        "outside_scope": "The diagnostic intentionally produces a VM error and does not qualify subsequent gameplay, a natural retirement, closed ASB, or Training/us_intro.",
+        "retirement": "allocation"
+      },
+      "sv_fps": 20,
+      "private_report": {
+        "bytes": 33704,
+        "sha256": "3b9b1e882828a57b4443f6f44a140e11300fa2885834724bd87235f9b2c53a32"
+      },
+      "private_raw_logs": {
+        "console.log": {
+          "bytes": 210549,
+          "sha256": "241d7c271d85a43c04b901d3f6f9d7d83502d20dcf0f46cb74e59eafcc8d77d2"
+        },
+        "stderr.log": {
+          "bytes": 230,
+          "sha256": "8818625eaa6457e202339d11d209fe0f4e97d5e03a6234cddb717f515d616e56"
+        },
+        "stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "runtime_inputs": {
+        "WolfSP.exe": {
+          "sha256": "976b18fcdbad7b827811ac7587156e95cd57eebbdf25aa3ce0c769d49669355b",
+          "bytes": 1985536
+        },
+        "qagamex86.dll": {
+          "sha256": "df2a6da3055d77814665173d8c63e7a589800d70d2abe3fc705a0ec1888e51b8",
+          "bytes": 4110336
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        }
+      },
+      "loaded_modules": {
+        "libgallium_wgl.dll": {
+          "sha256": "b8c29cc10e869d33965c4fc902f43b3083f6568932cd5f7e322af494e544a887",
+          "bytes": 52116480
+        },
+        "qagamex86.dll": {
+          "sha256": "df2a6da3055d77814665173d8c63e7a589800d70d2abe3fc705a0ec1888e51b8",
+          "bytes": 4110336
+        },
+        "opengl32.dll": {
+          "sha256": "439d3f1fd3a106e1067b7fe5e83f225471039305475ca6a670c1bdadc12df6bc",
+          "bytes": 105472
+        },
+        "uix86.dll": {
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "bytes": 320000
+        },
+        "cgamex86.dll": {
+          "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2",
+          "bytes": 1221632
+        }
+      },
+      "original_inputs_unchanged": true,
+      "owned_child_reaped": true,
+      "termination_reason": "owned supervisor request",
+      "host_session_started": [
+        {
+          "line": 1467,
+          "text": "[GSC R77] started at game time 950ms"
+        }
+      ],
+      "game_events": [
+        {
+          "line": 1609,
+          "text": "[E0317 PARTIAL] owner=199 frame=61 tick=4000 iteration=1"
+        },
+        {
+          "line": 1610,
+          "text": "[E0317 ROWS] owner=199 frame=61 tick=4000 prior=0 current=9 asb=0 source=9 invalid=0 cold=8 target=141"
+        },
+        {
+          "line": 1611,
+          "text": "[E0317 EYE] receiver=199 owner=199 frame=61 tick=4000 hit=1"
+        },
+        {
+          "line": 1612,
+          "text": "[E0317 EYE] receiver=141 owner=199 frame=61 tick=4000 hit=0"
+        },
+        {
+          "line": 1613,
+          "text": "[E0319 STAGED] mode=4 receiver=141 owner=199 frame=61 tick=4000 cache_valid=0 native_revision=0"
+        },
+        {
+          "line": 1614,
+          "text": "[E0319 VALIDATOR] mode=4 receiver=141 lease_current=0 ref_current=0 native_before=0 native_after=0"
+        },
+        {
+          "line": 1615,
+          "text": "[E0319 COMPLETION] mode=4 receiver=141 reply=0 accepted=0 cache_preserved=1 current_cache=0 window=1"
+        }
+      ],
+      "vm_events": [
+        {
+          "line": 1,
+          "text": "[E0317 CHILD] parent=366 owner=199 target=141 frame=61 tick=3050 bucket=3000 open=0"
+        },
+        {
+          "line": 2,
+          "text": "[E0319 VM] receiver=141 validator_finished=-2 callback_returned=1 published=0 status=1"
+        },
+        {
+          "line": 3,
+          "text": "[E0317 RETURN] parent=366 owner=199 target=141 result=0"
+        }
+      ],
+      "frame_errors": [],
+      "expected_deliberate_VM_refusal": true,
+      "full_training_attempt": false,
+      "measured_performance": false,
+      "controller_refusal": {
+        "line": 1616,
+        "text": "[400 controller refusal] owner=199 tick=4000 error=line 0: partial observer failed to receive a GetEye vector [animscripts/shared::DoNoteTracks/6043] [maps/_anim::animscriptDoNoteTracksThread/9621]"
+      },
+      "tree_revision_before": 0,
+      "tree_revision_after": 0,
+      "receiver_lease_live_after": false,
+      "completed_with_non_null_result": false,
+      "cache_accepted": false,
+      "VM_published_vector": false,
+      "VM_final_outcome": "task cancellation with no result",
+      "controller_error_reported_by": "diagnostic child requires V_VECTOR",
+      "controller_window_still_live_at_completion": true
+    }
+  }
+}

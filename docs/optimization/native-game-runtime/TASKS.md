@@ -1,5 +1,9 @@
 # Задачи Native Campaign Restoration
 
+**USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION IN_PROGRESS / final native receiver retirement.** В обоих контролируемых прогонах холодный GetEye успел подготовить матрицу. Поздний отзыв дерева остановил выдачу в GAME. Освобождение получателя отменило запрос на стороне VM. Координаты не попали ни в VM, ни в кэш текущего тика. [E0319](evidence/iteration-0317/README.md)
+
+**Следующий шаг.** USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Найти достижимую готовую строку ASB для холодного GetEye в выданном частичном окне. Проверить ветку с оригинальной facial1647 через штатные анимационные команды до Step и фактическую выборку ActorFaceFrameReadPose внутри окна. Использовать текущие критерии lease, кадра и ресурсов. При доступном вводе пройти к Elder→Foley в training::go_gate:316 естественными целями. Закрытое ASB-чтение, logical7000 и полный Training→us_intro остаются открытыми.
+
 **USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION IN_PROGRESS / cold native SourcePose.** В двух профилях GAME холодный GetEye к актёру 141 прочитал SourcePose и опубликовал координаты в живом окне Step→Drain актёра 199. Повторный запрос использовал кэш того же тика, после чего исходный шаг возобновился. Проверены обычное дерево и нативные XAnim/DObj. [E0318](evidence/iteration-0316/README.md)
 
 **Следующий шаг.** USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Проверить поздний отзыв допуска после подготовки матрицы в настоящем VM/Session/GAME и отказ публикации координат при смене аллокации или ревизии в финальном callback. Отдельно найти холодного ASB-получателя и сохранить проверку неизменности тика и Step→Drain→resume. При доступном вводе пройти к Elder→Foley в training::go_gate:316 естественными целями. Закрытое ASB-чтение, logical7000 и полный Training→us_intro остаются открытыми.

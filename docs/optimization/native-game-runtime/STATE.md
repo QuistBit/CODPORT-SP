@@ -1,5 +1,11 @@
 # Состояние Native Campaign Restoration
 
+**0317/E0319 — поздний отзыв допуска GetEye.** В обоих контролируемых прогонах холодный GetEye успел подготовить матрицу. Поздний отзыв дерева остановил выдачу в GAME. Освобождение получателя отменило запрос на стороне VM. Координаты не попали ни в VM, ни в кэш текущего тика. [E0319](evidence/iteration-0317/README.md)
+
+Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent ec48b787226b6cd09646eb696237ea29f5e806e8. Technical317/count253/fullattempt69/passnull/frontier86/reject236/geometry118/review206. Наблюдательный GAME x86, ABI 77/59 и два контролируемых отказа.
+
+**Следующий конкретный шаг.** USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Найти достижимую готовую строку ASB для холодного GetEye в выданном частичном окне. Проверить ветку с оригинальной facial1647 через штатные анимационные команды до Step и фактическую выборку ActorFaceFrameReadPose внутри окна. Использовать текущие критерии lease, кадра и ресурсов. При доступном вводе пройти к Elder→Foley в training::go_gate:316 естественными целями. Закрытое ASB-чтение, logical7000 и полный Training→us_intro остаются открытыми.
+
 **0316/E0318 — холодный GetEye по SourcePose.** В двух профилях GAME холодный GetEye к актёру 141 прочитал SourcePose и опубликовал координаты в живом окне Step→Drain актёра 199. Повторный запрос использовал кэш того же тика, после чего исходный шаг возобновился. Проверены обычное дерево и нативные XAnim/DObj. [E0318](evidence/iteration-0316/README.md)
 
 Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent f20f362e74f16a7a9fb5923228e292080d28807b. Technical316/count252/fullattempt69/passnull/frontier86/reject236/geometry118/review206. Plain/ASan, наблюдательный GAME x86, ABI 77/59 и два игровых диагностических профиля.
