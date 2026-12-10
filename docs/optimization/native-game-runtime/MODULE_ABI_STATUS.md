@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0279/0277 — private archive layout changed; public ABI unchanged.** x86 header680→168, aligned frame+seal record32 per actual depth, cell32. No stored interior pointers, new allocation, Runtime/StackTask/Value/header/export/provider change or disk format. GAME60TUs/link PASS; private consumers/GC/restore/privacy adapted and ASan checked. [E0279 / variable live-depth ledger](evidence/iteration-0277/README.md)
+
 **E0278/0276 — production ABI/layout unchanged.** x86 diagnostic sizeof archive680, StackTask272, StackFrame16, owner seal16, cell32; current frame/owner arrays remain16each. Planned private variable ledger has no accepted implementation. Public headers/exports/providers unchanged; exact-source GAME build reused. [E0278 / fixed frame ledger measurements](evidence/iteration-0276/README.md)
 
 **E0277/0275 — ABI/layout unchanged.** Only private profile/capture validation changes; existing public Actor-plan/cache/cohort admission APIs exercised in their real order. No header/export/provider/public selector or archive layout change. GAME60TUs/link PASS. [E0277 / public Actor-plan owned event archive](evidence/iteration-0275/README.md)
