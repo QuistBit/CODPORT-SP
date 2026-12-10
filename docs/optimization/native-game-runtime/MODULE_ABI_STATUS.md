@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0296/0294 — private implementation; actual paired ABI PASS.** GAME SHA63d5a7c1ef54b7cac9cc0ce3239d2826ba56fb8a116ae079871626fed04fcea8,GAME77/CGAME59/player1544/usercmd40/4bad sizes/zero syscalls/no GAME init. Public sizes/headers/exports unchanged; no gameplay/audio acceptance. [E0296 / typed NODES и eye retiming](evidence/iteration-0294/README.md)
+
 **E0295/0293 — private implementation, actual paired ABI PASS.** GAME SHA7e21ade9de364f42ddda97304f2952b3759137cbcc0da252b249d451c4a0176f,GAME77/CGAME59/player1544/usercmd40/4bad sizes/zero syscalls/no GAME init. Два server includes и test builder; public sizes/headers/exports прежние. Это не gameplay/audio acceptance. [E0295 / NODES command stage](evidence/iteration-0293/README.md)
 
 **E0293/0291 — новый GAME, прежний ABI.** GAME SHAb7ac718b2650151077e47edb8e39f3ea6f6ef94cd616aa51cfa17601b2c875bd; paired load/export/query GAME77/CGAME59/player1544/usercmd40/4bad sizes/zero syscalls PASS, no GAME init/audio device. Изменён только private Look classifier; public sizes/headers/exports прежние. [E0293 / Stop и исходная Look цепочка](evidence/iteration-0291/README.md)

@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 293,
+  "last_completed_development_iteration": 294,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 229,
+    "completed_iterations_since_anchor": 230,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "No complete Training -> us_intro pass. Latest user fa1c2ac run reaches native3800/4100 then refuses Generic named KNOB_ALL at4300. E0292/E0293 corrections are component accepted but not distributed; connected Look/NODES/frame/event matrix and one batched game acceptance are pending. Historical automated full attempt69 remains the last recorded full attempt; user partial run is tracked separately.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 293,
+      "last_checked_iteration": 294,
       "retry_when": "Connected Look batch is ready for specific functional acceptance, or new evidence fixes an actual full-run blocker. Do not repeat unchanged RDP/menu/input smoke."
     }
   },
@@ -108,7 +108,7 @@
   ],
   "architecture_work_state": {
     "head_before_policy_update": "d579cdcdf45d177aa699797a96eb431ef8ccade6",
-    "production_src_tree": "bcebc82fc2a567c5c7b9298d97ae3dc3a95aa9c3",
+    "production_src_tree": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
     "integration_batch_changes": [
       {
@@ -1253,44 +1253,38 @@
       }
     ],
     "last_research_result": {
-      "id": "E0295-look-NODES-phase-command",
-      "iteration": 293,
-      "status": "LOOK_NODES_PHASE_COMMAND_COMPONENT_PASS",
+      "id": "E0296-look-typed-bindings-eye-retiming",
+      "iteration": 294,
+      "status": "LOOK_TYPED_NO_NAMED_AND_ANCESTOR_RETIMING_COMPONENT_PASS",
       "active_production_changed": true,
       "proposal_applied": false,
-      "source_src_tree": "bcebc82fc2a567c5c7b9298d97ae3dc3a95aa9c3",
-      "tools_tree": "41e491171826e9391e0c8c6192b84d9dd5b43668",
-      "cases_per_configuration": 275,
-      "new_cases_per_configuration": 45,
-      "control_cases": 6,
+      "source_src_tree": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
+      "cases_per_configuration": 198,
+      "control_cases": 54,
       "component_ASan": true,
       "whole_GAME_ASan": false,
       "original_native_execution": false,
       "full_Look_family_accepted": false,
-      "dedicated_Look_frame_accepted": false,
       "game_acceptance": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0293/README.md"
+      "evidence": "evidence/iteration-0294/README.md"
     },
     "last_component_result": {
-      "id": "E0295-look-NODES-phase-command",
-      "iteration": 293,
-      "status": "LOOK_NODES_PHASE_COMMAND_COMPONENT_PASS",
+      "id": "E0296-look-typed-bindings-eye-retiming",
+      "iteration": 294,
+      "status": "LOOK_TYPED_NO_NAMED_AND_ANCESTOR_RETIMING_COMPONENT_PASS",
       "active_production_changed": true,
       "proposal_applied": false,
-      "source_src_tree": "bcebc82fc2a567c5c7b9298d97ae3dc3a95aa9c3",
-      "tools_tree": "41e491171826e9391e0c8c6192b84d9dd5b43668",
-      "cases_per_configuration": 275,
-      "new_cases_per_configuration": 45,
-      "control_cases": 6,
+      "source_src_tree": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
+      "cases_per_configuration": 198,
+      "control_cases": 54,
       "component_ASan": true,
       "whole_GAME_ASan": false,
       "original_native_execution": false,
       "full_Look_family_accepted": false,
-      "dedicated_Look_frame_accepted": false,
       "game_acceptance": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0293/README.md"
+      "evidence": "evidence/iteration-0294/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1336,24 +1330,21 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0295-look-NODES-phase-command",
-      "iteration": 293,
-      "status": "LOOK_NODES_PHASE_COMMAND_COMPONENT_PASS",
+      "id": "E0296-look-typed-bindings-eye-retiming",
+      "iteration": 294,
+      "status": "LOOK_TYPED_NO_NAMED_AND_ANCESTOR_RETIMING_COMPONENT_PASS",
       "active_production_changed": true,
       "proposal_applied": false,
-      "source_src_tree": "bcebc82fc2a567c5c7b9298d97ae3dc3a95aa9c3",
-      "tools_tree": "41e491171826e9391e0c8c6192b84d9dd5b43668",
-      "cases_per_configuration": 275,
-      "new_cases_per_configuration": 45,
-      "control_cases": 6,
+      "source_src_tree": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
+      "cases_per_configuration": 198,
+      "control_cases": 54,
       "component_ASan": true,
       "whole_GAME_ASan": false,
       "original_native_execution": false,
       "full_Look_family_accepted": false,
-      "dedicated_Look_frame_accepted": false,
       "game_acceptance": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0293/README.md"
+      "evidence": "evidence/iteration-0294/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1942,11 +1933,11 @@
       }
     },
     "last_compiled_GAME": {
-      "iteration": 293,
-      "source_src_tree": "bcebc82fc2a567c5c7b9298d97ae3dc3a95aa9c3",
-      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0293\\game\\windows-x86\\bin\\qagamex86.dll",
-      "bytes": 4075008,
-      "sha256": "7e21ade9de364f42ddda97304f2952b3759137cbcc0da252b249d451c4a0176f",
+      "iteration": 294,
+      "source_src_tree": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0294\\game\\windows-x86\\bin\\qagamex86.dll",
+      "bytes": 4076032,
+      "sha256": "63d5a7c1ef54b7cac9cc0ce3239d2826ba56fb8a116ae079871626fed04fcea8",
       "distributed": false,
       "game_acceptance": false
     },
@@ -2386,7 +2377,7 @@
         "performance_claim": false,
         "evidence": "evidence/iteration-0290/README.md"
       },
-      "next_task": "USER-20261210_LOOK_TYPED_NODE_BINDINGS",
+      "next_task": "USER-20261210_LOOK_BATCH_FUNCTIONAL_ACCEPTANCE",
       "state_composition_result": {
         "id": "E0293-look-stop-state-only-composition",
         "iteration": 291,
@@ -2440,6 +2431,23 @@
         "game_acceptance": false,
         "performance_claim": false,
         "evidence": "evidence/iteration-0293/README.md"
+      },
+      "typed_eye_result": {
+        "id": "E0296-look-typed-bindings-eye-retiming",
+        "iteration": 294,
+        "status": "LOOK_TYPED_NO_NAMED_AND_ANCESTOR_RETIMING_COMPONENT_PASS",
+        "active_production_changed": true,
+        "proposal_applied": false,
+        "source_src_tree": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
+        "cases_per_configuration": 198,
+        "control_cases": 54,
+        "component_ASan": true,
+        "whole_GAME_ASan": false,
+        "original_native_execution": false,
+        "full_Look_family_accepted": false,
+        "game_acceptance": false,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0294/README.md"
       }
     },
     "independent_named_ancestor_commands": {
@@ -2511,6 +2519,23 @@
       "game_acceptance": false,
       "performance_claim": false,
       "evidence": "evidence/iteration-0293/README.md"
+    },
+    "look_typed_eye_retiming": {
+      "id": "E0296-look-typed-bindings-eye-retiming",
+      "iteration": 294,
+      "status": "LOOK_TYPED_NO_NAMED_AND_ANCESTOR_RETIMING_COMPONENT_PASS",
+      "active_production_changed": true,
+      "proposal_applied": false,
+      "source_src_tree": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
+      "cases_per_configuration": 198,
+      "control_cases": 54,
+      "component_ASan": true,
+      "whole_GAME_ASan": false,
+      "original_native_execution": false,
+      "full_Look_family_accepted": false,
+      "game_acceptance": false,
+      "performance_claim": false,
+      "evidence": "evidence/iteration-0294/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -3122,21 +3147,21 @@
     }
   ],
   "next_architecture_task": {
-    "id": "USER-20261210_LOOK_TYPED_NODE_BINDINGS",
+    "id": "USER-20261210_LOOK_BATCH_FUNCTIONAL_ACCEPTANCE",
     "status": "TODO",
-    "mechanism": "USER-20261210_LOOK_TYPED_NODE_BINDINGS / P1/P2: по E0294 original GetAnim(0,1,2)→5EA40 квалифицировать реальный typed binding/resource domain против hardcoded-three-names ограничения ActorLookApply. При доказанном общем ресурсе заменить name whitelist проверенным binding/resource/ownership механизмом, сохраняя порядок3операндов, actual deep clone, phase lease, named ancestors/notify и атомарный отказ. E0295 stage принят только при независимости: freshly registered named1647 реально имеет blending shared ancestor4; NODES snaps it и такой prephase остаётся refused. Не подгонять source weights ради admission и не считать overlapping native ownership/cancellation восстановленными. Constructor LookClock=now/same-tick skip остаётся OPEN original VM/AI order; dedicated frame/scripted pose/eye/tag/events ещё pending, не подменять bind pose или lazy step. Reuse E0294 source/E0295 components; повтор только по изменённой зависимости. Каждая связанная строка covered/fixed/BLOCKED перед одной batch user build/game acceptance;50ms/20Hz,original GSC/clientcamera/Pathfinder untouched. CanSee genuine perception provider BLOCKED.",
+    "mechanism": "USER-20261210_LOOK_BATCH_FUNCTIONAL_ACCEPTANCE / P1/P2: завершить evidence matrix всех14descriptor routes и связанных original look.gsc consumers с covered/fixed/BLOCKED статусами; затем один batched functional run E0292–E0296 для реальной цепочки4300/SetLookAnims→eye SetAnim/eyes_straight277→finish eye resets/Stop/notify. Вопрос: проходит ли actual current VM этот connected frontier с GAME63d5a7c1ef54b7cac9cc0ce3239d2826ba56fb8a116ae079871626fed04fcea8 без нового named/phase refusal; minimum expectation — source-correlated progress beyond4300 and eye retiming, не full Training claim. Reuse user E0291 log/source flow: mandatory GetEye/GetTagAngles precede failing SetLookAnims; это real path progress, не численная pose parity или доказательство всех scripted providers. Source/typed components покрывают Generic lane; coupled VM/Session/pose/notify нужна адресная приёмка, без нового общего GUI/RDP/menu smoke. Genuine CanSee perception provider и arbitrary named NODES/parent weight/rate/cancellation BLOCKED; constructor LookClock first-step original VM/AI order OPEN, код не менялся. Не блокировать независимые proved fixes; если GUI/input действительно недоступен, сохранить exact blocker и подготовить одну root-layout batch DLL/build для прямого WolfSP.exe Proton со старыми2Steam args, безPS/BAT/CFG/path flags. Original resources/user archives не менять;50ms/20Hz,clientcamera/renderer/Pathfinder untouched. Full Training/us_intro остаётся pending.",
     "dependencies": [
-      "E0294 typed original3bindings",
-      "E0295 phase command owner and shared-ancestor refusal",
-      "Genuine current resources/pose/events, no arbitrary name or clock grant"
+      "E0292–E0296 independently qualified changes",
+      "Complete related matrix with exact evidence/blockers",
+      "Actual coupled VM/Session/pose/notify functional path"
     ],
     "acceptance": [
-      "Real alternate bindings/resource proof before name restriction removal",
-      "Keep phase lease/deep clone/named ancestors/notify and atomic refusal",
-      "Do not change constructor/first-step policy without original VM/AI order",
-      "Compile changed GAME; sufficient components then one batch game acceptance after connected matrix"
+      "One source/module-sealed actual functional run beyond4300 and eye/finish chains",
+      "No unchanged menu/RDP infrastructure repetition; bounded owned watchdog",
+      "Record exact frontier/blocked provider, not full Training from startup",
+      "One root-layout batch delivery as appropriate, no commercial resources"
     ],
-    "evidence": "evidence/iteration-0293/README.md"
+    "evidence": "evidence/iteration-0294/README.md"
   },
   "current_test_build": {
     "source_commit": "fa1c2ac815dfe254e072a6ad8cc130b5ace64155",

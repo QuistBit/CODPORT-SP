@@ -1,0 +1,30 @@
+diff --git a/src/game/gsc_host/g_cod1_actor_generic_host.inc b/src/game/gsc_host/g_cod1_actor_generic_host.inc
+index 24f3e0f..0bffc41 100644
+--- a/src/game/gsc_host/g_cod1_actor_generic_host.inc
++++ b/src/game/gsc_host/g_cod1_actor_generic_host.inc
+@@ -684 +684,3 @@ done:free(before);return ok;
+- * require every named node and ancestor to remain byte-identical. The caller
++ * require every named node and ancestor to remain byte-identical, except a
++ * duration-only retime of the requested unnotified ancestor. This cannot
++ * change its current/goal weight, rate, phase or cycles. The caller
+@@ -695 +697,6 @@ static int ActorIndependentNamedSet(C1GARecord *stage,const GscActorAnimationReq
+-   if(memcmp(before+p,stage->nodes+p,sizeof(*before)))goto done;
++   if(memcmp(before+p,stage->nodes+p,sizeof(*before))){
++    c1atl14Node_t retimed=before[p];
++    if(p!=n||stage->notify->flags[n].token||!cod1GenericDefinitions[n].children)goto done;
++    retimed.remaining=stage->nodes[p].remaining;
++    if(memcmp(&retimed,stage->nodes+p,sizeof(retimed)))goto done;
++   }
+diff --git a/src/game/gsc_host/g_cod1_actor_look_host.inc b/src/game/gsc_host/g_cod1_actor_look_host.inc
+index b8fc5c7..4504d5f 100644
+--- a/src/game/gsc_host/g_cod1_actor_look_host.inc
++++ b/src/game/gsc_host/g_cod1_actor_look_host.inc
+@@ -94 +94,7 @@ static int ActorLookApply(C1GARecord*r,void*user){C1ALMutation*m=user;c1al14Stat
+-  for(i=0;i<3;i++)if(!ActorLookBinding(m->q.animation+i,m->q.runtime_identity,nodes+i)||Q_stricmp(cod1GenericNames[nodes[i]].name,names[i]))return 0;
++  /* Original GetAnim(0,1,2) supplies typed bindings, not fixed role names.
++   * Without a named owner the normal resource/clock checks qualify them.
++   * Keep the existing named domain until general unflagged named writes
++   * have their own ownership/notification contract. */
++  int named=ActorGenericNamedActive(r);
++  for(i=0;i<3;i++)if(!ActorLookBinding(m->q.animation+i,m->q.runtime_identity,nodes+i)||
++     (named&&Q_stricmp(cod1GenericNames[nodes[i]].name,names[i])))return 0;

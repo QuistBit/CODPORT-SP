@@ -91,7 +91,13 @@ static int ActorLookApply(C1GARecord*r,void*user){C1ALMutation*m=user;c1al14Stat
  if(m->frame){for(i=0;i<3;i++){if(state.nodes[i]>=C1GA_COUNT)return 0;weights[i]=r->nodes[state.nodes[i]].currentWeight;}ok=C1AL14_Step(&state,m->q.now_ms,m->eye,m->yaw,weights,&result);}
  else if(m->q.method==GSC_ACTOR_LOOK_NODES){
   static const char*const names[3]={"look_straight","look_left","look_right"};
-  for(i=0;i<3;i++)if(!ActorLookBinding(m->q.animation+i,m->q.runtime_identity,nodes+i)||Q_stricmp(cod1GenericNames[nodes[i]].name,names[i]))return 0;
+  /* Original GetAnim(0,1,2) supplies typed bindings, not fixed role names.
+   * Without a named owner the normal resource/clock checks qualify them.
+   * Keep the existing named domain until general unflagged named writes
+   * have their own ownership/notification contract. */
+  int named=ActorGenericNamedActive(r);
+  for(i=0;i<3;i++)if(!ActorLookBinding(m->q.animation+i,m->q.runtime_identity,nodes+i)||
+     (named&&Q_stricmp(cod1GenericNames[nodes[i]].name,names[i])))return 0;
   ok=C1AL14_Nodes(&state,nodes,m->q.now_ms,&result);
  }else if(m->q.method==GSC_ACTOR_LOOK_TARGET){
   /* Original2006744B..20067460 requires configured Look nodes. The neutral

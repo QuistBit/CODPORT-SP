@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "status": "IN_PROGRESS_NODES_INDEPENDENT_PHASE_STAGE_COMPONENT_ACCEPTED",
-  "source_commit": "2878f7c7bf1b5268e5d8019dc0ab10e48f164e3b",
-  "production_src_tree": "bcebc82fc2a567c5c7b9298d97ae3dc3a95aa9c3",
+  "status": "COMPONENT_BATCH_READY_PENDING_CONNECTED_FUNCTIONAL_ACCEPTANCE",
+  "source_commit": "4b6b35a9ba7d2700aa72d5ab24d83576db8160b6",
+  "production_src_tree": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
   "production_changed": true,
   "original_source": {
     "path": "animscripts/look.gsc",
@@ -153,9 +153,9 @@
     },
     {
       "id": "NODES-NAME-RESTRICTION",
-      "status": "CONFIRMED_BOUNDED_SOURCE_DIVERGENCE",
-      "boundary": "ActorLookApply requires look_straight/look_left/look_right names; original inspected wrapper/helper accepts three imported typed bindings without those literal comparisons. Full arbitrary resources/trees are not accepted by this finding.",
-      "evidence": "evidence/iteration-0292/README.md"
+      "status": "TESTING_NO_NAMED_FIXED_NAMED_DOMAIN_BLOCKED",
+      "boundary": "No-named source accepts typed bindings under existing actual resources/phase;42old alternate refusals admit. Existing named role restriction remains until general unflagged named ownership is reconstructed.",
+      "evidence": "evidence/iteration-0294/README.md"
     },
     {
       "id": "NODES-FIRST-LOOK-STEP",
@@ -168,6 +168,12 @@
       "status": "PENDING_GENUINE_PROVIDER_COMPOSITION",
       "boundary": "E0099 proves actual non-scripted resource sampling under authored Session receipt; it explicitly does not certify actual busy Session/scripted/source consumer. Topology/bind pose does not supply missing authority.",
       "evidence": "evidence/iteration-0292/README.md"
+    },
+    {
+      "id": "EYE-PARENT-RETIME",
+      "status": "TESTING_COMPONENT_FIXED",
+      "boundary": "Original SetAnim eyes_straight1614/1/.1: only remaining at unnotified requested strict ancestor may differ. Other named weights/rate/phase/cycles/notify remain protected;4new admissions/2old journal successes.",
+      "evidence": "evidence/iteration-0294/README.md"
     }
   ],
   "limitations": [
@@ -334,11 +340,11 @@
     },
     {
       "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
-      "sha256": "738836431b2dcf281a08ba93e0f7e2800899f56ff99dd9f51cc0310080e2dac9"
+      "sha256": "846218f150965c975fd74ccad68fc10476b1badc0b4a1f7c18dc3294d3004e21"
     },
     {
       "path": "src/game/gsc_host/g_cod1_actor_look_host.inc",
-      "sha256": "265b86e4a2402ba0e659e8466249575b87fe9ae2ae44a809be5588a1ad0bce6d"
+      "sha256": "f33971b7edd086b41194726d5bb34a793bb57e6c87d5a29c899e53e9330520b7"
     },
     {
       "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
@@ -400,5 +406,14 @@
     "GAME": "7e21ade9de364f42ddda97304f2952b3759137cbcc0da252b249d451c4a0176f",
     "whole_family_complete": false,
     "evidence": "evidence/iteration-0293/README.md"
+  },
+  "typed_eye_result": {
+    "iteration": 294,
+    "experiment": "E0296",
+    "cases_per_config": 198,
+    "control_cases": 54,
+    "eye_positive_cases_per_config": 78,
+    "whole_family_complete": false,
+    "evidence": "evidence/iteration-0294/README.md"
   }
 }

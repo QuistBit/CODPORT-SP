@@ -681,7 +681,9 @@ done:free(before);return ok;
 
 /* ENGINE109 on preallocated nodes. A named animation does not lock a
  * disjoint branch: execute the original setter on the transaction clone and
- * require every named node and ancestor to remain byte-identical. The caller
+ * require every named node and ancestor to remain byte-identical, except a
+ * duration-only retime of the requested unnotified ancestor. This cannot
+ * change its current/goal weight, rate, phase or cycles. The caller
  * still owns the real tree, resources, frame and source receipt. No actor-name
  * or script-phase exception is needed for an independent body/eye write. */
 static int ActorIndependentNamedSet(C1GARecord *stage,const GscActorAnimationRequest *q){
@@ -692,7 +694,12 @@ static int ActorIndependentNamedSet(C1GARecord *stage,const GscActorAnimationReq
  if(!C1AGT14_SetAnim(cod1GenericDefinitions,stage->nodes,C1GA_COUNT,n,f[0],f[1],f[2],0))goto done;
  for(i=0;i<C1GA_COUNT;i++)if(stage->notify->flags[i].token){
   for(p=i;;p=cod1GenericDefinitions[p].parent){
-   if(memcmp(before+p,stage->nodes+p,sizeof(*before)))goto done;
+   if(memcmp(before+p,stage->nodes+p,sizeof(*before))){
+    c1atl14Node_t retimed=before[p];
+    if(p!=n||stage->notify->flags[n].token||!cod1GenericDefinitions[n].children)goto done;
+    retimed.remaining=stage->nodes[p].remaining;
+    if(memcmp(&retimed,stage->nodes+p,sizeof(retimed)))goto done;
+   }
    if(!p)break;
   }
  }

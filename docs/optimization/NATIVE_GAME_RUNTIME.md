@@ -1,5 +1,7 @@
 # Нативный серверный runtime GAME
 
+**E0296/0294 — typed no-named NODES and original eye-parent retiming.**42alternate typed cases now admit under unchanged resource/phase checks; arbitrary named bindings still bounded. Related original eyes_straight SET requires a remaining-only unnotified-ancestor retime; implemented without weight/rate/phase/notify changes.198cases/config plain+ASan/GAME/ABI PASS; actual connected game acceptance next. [E0296](native-game-runtime/evidence/iteration-0294/README.md)
+
 **E0295/0293 — explicit NODES command owner.** Existing phase lease/deep clone/resources/current/final owner допускает независимую NODES команду без шага часов; exact named ancestors/notify защищены.45new/275total cases/config plain+ASan, GAME/ABI PASS. Реальный shared-ancestor counterexample сохраняет отказ. Name restriction/actual frame/pose/events/CanSee ещё pending; user build пока не заменён. [E0295](native-game-runtime/evidence/iteration-0293/README.md)
 
 **E0294/0292 — native NODES constructor contract.** Actual registry/three typed bindings/ENGINE97,97,109 command order and separate Look AI call pinned;5regions/2closed functions/source verifier PASS. Next general private NODES phase stage requires deep clone and named/resource protection. Name restriction differs from original; first-step LookClock question remains unproved without actual VM/AI order. No code/build/game/performance change. [E0294](native-game-runtime/evidence/iteration-0292/README.md)
