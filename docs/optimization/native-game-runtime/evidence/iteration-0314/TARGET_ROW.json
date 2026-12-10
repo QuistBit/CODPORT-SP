@@ -1,0 +1,541 @@
+{
+  "receipts": {
+    "plain": {
+      "private_report": {
+        "bytes": 57649,
+        "sha256": "ce1c991dfd14b2293d89b03005b553b0f6d8db3b72d82e1cd1cb8844e0c84bd5"
+      },
+      "binary_sha256": "2426b9d428e7548d091a5267a073aa12fbf5d3f1eeccddb66559e8b375411a9b",
+      "compiled_fixture_inputs": {
+        "actor_eye_functions.inc": {
+          "bytes": 8450,
+          "sha256": "8a397adb8b26969cc53cc5f8d9fabe7bb43d0ea50abf6b33b688a2ac7680850c"
+        },
+        "actor_eye_goals.inc": {
+          "bytes": 2392,
+          "sha256": "96858a46fe92178b59205a320199f00d9024e9010285351d43848312f82693e1"
+        },
+        "actor_eye_layout.inc": {
+          "bytes": 5560,
+          "sha256": "b03d0904eb64a2749bc577e0d422700343ea30ac688048b204ad77bccd42a97e"
+        },
+        "actor_eye_world.inc": {
+          "bytes": 2521,
+          "sha256": "7c0c7293e7ccc6fd774f6b1c3e37b7018ed007b71c519a49789e00046f95f076"
+        },
+        "actor_float_core.inc": {
+          "bytes": 6188,
+          "sha256": "1901c7e8a33e1fc0922941f6560bdd0dcf8aacafe2318f7d0db9c7f902288944"
+        },
+        "actor_float_layout.inc": {
+          "bytes": 9446,
+          "sha256": "e3dd364972e6a47e1dc604decfc1a93f994cdac7a72324ef445e4f33fb6f1dcd"
+        },
+        "actor_float_query.inc": {
+          "bytes": 13574,
+          "sha256": "3671493cd2b008c4f90bc1ad7003a0a1c7362d7baad1c6be6e270c1f57fc4cd5"
+        },
+        "asb_actual.inc": {
+          "bytes": 24785,
+          "sha256": "f25e0de1074fb42122a359baa7c831f50a1f3c1f4c8dc758315ae6526a101925"
+        },
+        "eye_face_bank.inc": {
+          "bytes": 585,
+          "sha256": "a376e3b26e212acdc918f3e2f9570942d41ada19ae8261a95e88a6f42663550f"
+        },
+        "eye_face_build.inc": {
+          "bytes": 122,
+          "sha256": "40a7fd24be012e40da714336e3e41e3fc4776eb45b3d0c8c44224312c05b6d4e"
+        },
+        "eye_face_eye.inc": {
+          "bytes": 10434,
+          "sha256": "090112ce39bdd3d12c7fa12deae75d9d2fc1ae44826ce13e11730fb704883f73"
+        },
+        "eye_face_face_functions.inc": {
+          "bytes": 14565,
+          "sha256": "1bdf78576f71bd9d6cfd59ee2a1bd24d9f87e7c064a7f84e0530764567cabc24"
+        },
+        "eye_face_face_layout.inc": {
+          "bytes": 2762,
+          "sha256": "ef3878023b4f9018c40ae5448d12510625ef71cd74f5543a29b1450e5afaa003"
+        },
+        "eye_face_fence.inc": {
+          "bytes": 135,
+          "sha256": "5dd8b0df68ee449c403806d5ad519397ac0d8cc00d8ce210d318b9ec86babe4c"
+        },
+        "eye_face_frame.inc": {
+          "bytes": 1144,
+          "sha256": "69ba426ba756045538c937f015ec6f7c8de0d644901b7f4cc0ebe3f06aee5da2"
+        },
+        "eye_face_generic.inc": {
+          "bytes": 594,
+          "sha256": "51653e19eb75800f82d01b06bc269a750cb49485666f7b78255089e4b48bda07"
+        },
+        "eye_face_look_layout.inc": {
+          "bytes": 3072,
+          "sha256": "40e2d185397b3203cbb154b3828b876d4037be0784c6b2df594debd1ac248116"
+        },
+        "eye_face_resources_layout.inc": {
+          "bytes": 1069,
+          "sha256": "888ff4b36213bde271f9cb5909e71a09e7d6789829d2f0b2218fa7e6e366af33"
+        },
+        "eye_face_sample.inc": {
+          "bytes": 3853,
+          "sha256": "73c47341430b4c408b7204a09f1b4b57ff0e1dc5cfd0d8ef1712a3c358357462"
+        },
+        "eye_face_setanim.inc": {
+          "bytes": 31384,
+          "sha256": "ae9ffa2789b0d9a3dce9b66919716299fa42c4d602e4298a4345dfba05d8901e"
+        },
+        "eye_face_unmounted.inc": {
+          "bytes": 9635,
+          "sha256": "a5f30e0b5b331fc709d89ce20e60f765db91753a427f49cee2a42f8beb2f342c"
+        },
+        "eye_face_witness.inc": {
+          "bytes": 265,
+          "sha256": "35ebfa7748494a00f56574cef805011fecbe8c3b393ed8ffb9805e8b343dbb06"
+        },
+        "eye_head_face_fixture.inc": {
+          "bytes": 25013,
+          "sha256": "8965fc0951545d3759b1f7990af74d8ede550e69eb620e62e862130958a2481b"
+        },
+        "look_candidate_body.inc": {
+          "bytes": 30967,
+          "sha256": "85e2e2fb928af4c0d22d1154abfee1d436f7a85d840467f270a526b09d49c7ea"
+        },
+        "look_candidate_build.inc": {
+          "bytes": 192,
+          "sha256": "25fff3b7e114993e7b0df67a95f78f973c6f916e3207c23b5ab06d93108e743f"
+        },
+        "look_functions.inc": {
+          "bytes": 3922,
+          "sha256": "127f5f534fa8416b6fd64beb2a0a527628d883b1f65a9a3982c3aecaf822faa9"
+        },
+        "query_context_actual.inc": {
+          "bytes": 633,
+          "sha256": "9eabadaca9c4f559f277063bb591d33d59c15c277298023b9114964df625c7cd"
+        },
+        "setanim_ActorDismountTrees.inc": {
+          "bytes": 736,
+          "sha256": "8f872def1058377ee55338c2a3a324fdd90f78e6b2486b2349ee060bdfdd2d78"
+        },
+        "setanim_ActorGenericActiveAssets.inc": {
+          "bytes": 2186,
+          "sha256": "88707480985595e69e332014c298c3b263112567771784f3fa594e39d56b866a"
+        },
+        "setanim_ActorGenericBinding.inc": {
+          "bytes": 664,
+          "sha256": "857f580534bc555c41f622c1f31adc1887d89b4847c7b8d1544c1c006ee7e14e"
+        },
+        "setanim_ActorGenericBuild.inc": {
+          "bytes": 3394,
+          "sha256": "9b1d3f3000e0f8a570853049faabdb8ba416311f49d934056f105661bc7f8225"
+        },
+        "setanim_ActorGenericDt.inc": {
+          "bytes": 528,
+          "sha256": "c23ec738c44b92d2d7c88a7ec85655251b582441cde3c6e18d59989e5c88b979"
+        },
+        "setanim_ActorGenericFresh.inc": {
+          "bytes": 909,
+          "sha256": "9bb801516431ad18bc477341d089b59c9b32874074bf0f7a71466e6b67b7e0c2"
+        },
+        "setanim_ActorGenericInvoke.inc": {
+          "bytes": 1786,
+          "sha256": "2d7000d26ccfe8a62a14db0cad547c26294304d36ef04be2e285028dfa63abd5"
+        },
+        "setanim_ActorGenericMGMap.inc": {
+          "bytes": 1130,
+          "sha256": "fe0559d5e6d75ecdf79cfbab89cc74a4d8e6bab8950f7f12440a95496b055433"
+        },
+        "setanim_ActorGenericMutate.inc": {
+          "bytes": 2184,
+          "sha256": "87988cf8775fc4f25f9e5b3b408cb249dd46e2e4035d37cd487a0c1b92432e0a"
+        },
+        "setanim_ActorGenericOrdinal.inc": {
+          "bytes": 190,
+          "sha256": "ff19be7afe5972ff86c48c85241ff132f3d4cc880d544cfa86b45e83238b2af7"
+        },
+        "setanim_ActorGenericPrivate.inc": {
+          "bytes": 2733,
+          "sha256": "399b2b882906e381cd20db7f53558c4290815a595df197f65948256c60f57d4d"
+        },
+        "setanim_ActorGenericReset.inc": {
+          "bytes": 823,
+          "sha256": "3ffa280085b839c739f15466fc9c9e671671bbc82d3ba411045dc306cd95c4c5"
+        },
+        "setanim_ActorGenericShuffleIndex.inc": {
+          "bytes": 159,
+          "sha256": "717ee62ae2d5532ab3e3f3995d647d18de9f5ac735240a91f4a33844253efd38"
+        },
+        "setanim_ActorGenericTransaction.inc": {
+          "bytes": 894,
+          "sha256": "3e7a37be56ace4876d0c10f51255524055294e0e80f7c2524d61dcc5e3f7f754"
+        },
+        "setanim_ActorGenericTransactionCore.inc": {
+          "bytes": 15437,
+          "sha256": "71c2d41dde20bce99f823c8d3dff4c22efd03ec54a1da38aacb45fe3a57c6cac"
+        },
+        "setanim_ActorIndependentIdleLook.inc": {
+          "bytes": 2564,
+          "sha256": "d3d7461b5613c00c325834eb0e1900543c72114f3295dff7469240a61ee9a088"
+        },
+        "setanim_ActorIndependentNamedKnob.inc": {
+          "bytes": 1537,
+          "sha256": "506e5d815d2028f6379983f415976be0ea7231d35f3fdcc94210c7f51b54bfbd"
+        },
+        "setanim_ActorIndependentNamedSet.inc": {
+          "bytes": 1008,
+          "sha256": "27733a747e727f5c4400ddb85e33e6dfee97ccd6e3097e60c8051cbef783241d"
+        },
+        "setanim_ActorLocomotionClosure.inc": {
+          "bytes": 167,
+          "sha256": "e12f9db5688a09bb8752dfe23c3fae6855948ff37c8a3868e41b522a34cc479e"
+        },
+        "setanim_ActorLocomotionClosureView.inc": {
+          "bytes": 1347,
+          "sha256": "cc499edc170f431aa4d8094b2b0335fd8f07d2d6c42c1b388955f15c64c58382"
+        },
+        "setanim_ActorLocomotionCommandClosure.inc": {
+          "bytes": 1621,
+          "sha256": "525cea5ba5fb7e5cd6f4be10ef34e123988c42c605db03d5a05880b042393a38"
+        },
+        "setanim_ActorLocomotionFourInactive.inc": {
+          "bytes": 1035,
+          "sha256": "0edf12a3f531149effcfe8f98f81ab6412e9aed6e2e7c8941990974efce4737a"
+        },
+        "setanim_ActorLocomotionMutate.inc": {
+          "bytes": 3387,
+          "sha256": "e381cd04382d40301dc0605ba3f3b2eeb311215744ed4792def6ab6c89899da8"
+        },
+        "setanim_ActorSpecializedSetCanStage.inc": {
+          "bytes": 831,
+          "sha256": "525b77fa3b9a6de7fd27303ea4a423c3904fcd7fa51a7d73dcf7ebde0be2ef0a"
+        },
+        "setanim_ActorSpecializedSetCurrent.inc": {
+          "bytes": 126,
+          "sha256": "a015043231423a27c63f956b10fc282c47ac1bf9e1e476b7b0515e2606e225ea"
+        },
+        "setanim_ActorXAnimFinishSpecialized.inc": {
+          "bytes": 1018,
+          "sha256": "052eb18ed437e77586514a22c512942c7d5859fcbc56852b7736ad21f6fb1cbb"
+        },
+        "setanim_ActorXAnimStageSpecializedSet.inc": {
+          "bytes": 564,
+          "sha256": "10f6dc6e6515b73da089d6725b8f37caad6d072fae81e98e8fbfe3c2601c3285"
+        },
+        "setanim_layout.inc": {
+          "bytes": 7616,
+          "sha256": "07b7826ccd8233e1d17f59320d425a72caa8ef890f19cf661ff931ee6d942b4a"
+        },
+        "setanim_named.inc": {
+          "bytes": 3639,
+          "sha256": "29f66b9241768b3e5cb379a8009fe4240d40d87948a03163f556b83991d134e2"
+        },
+        "setanim_names.inc": {
+          "bytes": 3271,
+          "sha256": "dc88d25dff66fccf303575cfdb191ae451ef7d12f06732fd30a5efcb575c4bbf"
+        },
+        "setanim_profile_build.inc": {
+          "bytes": 148,
+          "sha256": "089f403042b7e57cf21730dec07413c0ef6840793b9a0dfd68c7afa7653fbbb1"
+        },
+        "setanim_xanim.inc": {
+          "bytes": 17777,
+          "sha256": "a0a02078cb1aa7fd1a812056a63ff19d409a0c79bd008a647f26ccf42e484c27"
+        },
+        "source_loco_actual.inc": {
+          "bytes": 8134,
+          "sha256": "303333e0872816045e1302d7b3290242b25cc00e2dc71fc1800f3f4aad0de4dd"
+        },
+        "source_pose_actual.inc": {
+          "bytes": 1232,
+          "sha256": "85790490948e8cf2cb3512bc3021b716312264387f1b63d535a43b19a542a7b0"
+        },
+        "source_support.inc": {
+          "bytes": 1023,
+          "sha256": "bf6e3bb6ca813fa47a89c094ea6ec625093a318c3f3fde1ca2f21f099b2452d9"
+        }
+      }
+    },
+    "asan": {
+      "private_report": {
+        "bytes": 57667,
+        "sha256": "10824b28c6a65edf7b5b1530a81c27972e90dabd61700be5d7ab5553638a116a"
+      },
+      "binary_sha256": "d56cefdb597d5258b0d5dd89d80e26a7ad3e8da0f9318f981fc42f3bdccca8e5",
+      "compiled_fixture_inputs": {
+        "actor_eye_functions.inc": {
+          "bytes": 8450,
+          "sha256": "8a397adb8b26969cc53cc5f8d9fabe7bb43d0ea50abf6b33b688a2ac7680850c"
+        },
+        "actor_eye_goals.inc": {
+          "bytes": 2392,
+          "sha256": "96858a46fe92178b59205a320199f00d9024e9010285351d43848312f82693e1"
+        },
+        "actor_eye_layout.inc": {
+          "bytes": 5559,
+          "sha256": "ee794a1e33b82b3333753d1639e82290f06e06a3763ea4be5822e73d05ca12b7"
+        },
+        "actor_eye_world.inc": {
+          "bytes": 2521,
+          "sha256": "7c0c7293e7ccc6fd774f6b1c3e37b7018ed007b71c519a49789e00046f95f076"
+        },
+        "actor_float_core.inc": {
+          "bytes": 6188,
+          "sha256": "1901c7e8a33e1fc0922941f6560bdd0dcf8aacafe2318f7d0db9c7f902288944"
+        },
+        "actor_float_layout.inc": {
+          "bytes": 9446,
+          "sha256": "e3dd364972e6a47e1dc604decfc1a93f994cdac7a72324ef445e4f33fb6f1dcd"
+        },
+        "actor_float_query.inc": {
+          "bytes": 13574,
+          "sha256": "3671493cd2b008c4f90bc1ad7003a0a1c7362d7baad1c6be6e270c1f57fc4cd5"
+        },
+        "asb_actual.inc": {
+          "bytes": 24785,
+          "sha256": "f25e0de1074fb42122a359baa7c831f50a1f3c1f4c8dc758315ae6526a101925"
+        },
+        "eye_face_bank.inc": {
+          "bytes": 585,
+          "sha256": "a376e3b26e212acdc918f3e2f9570942d41ada19ae8261a95e88a6f42663550f"
+        },
+        "eye_face_build.inc": {
+          "bytes": 122,
+          "sha256": "40a7fd24be012e40da714336e3e41e3fc4776eb45b3d0c8c44224312c05b6d4e"
+        },
+        "eye_face_eye.inc": {
+          "bytes": 10434,
+          "sha256": "090112ce39bdd3d12c7fa12deae75d9d2fc1ae44826ce13e11730fb704883f73"
+        },
+        "eye_face_face_functions.inc": {
+          "bytes": 14565,
+          "sha256": "1bdf78576f71bd9d6cfd59ee2a1bd24d9f87e7c064a7f84e0530764567cabc24"
+        },
+        "eye_face_face_layout.inc": {
+          "bytes": 2762,
+          "sha256": "ef3878023b4f9018c40ae5448d12510625ef71cd74f5543a29b1450e5afaa003"
+        },
+        "eye_face_fence.inc": {
+          "bytes": 135,
+          "sha256": "5dd8b0df68ee449c403806d5ad519397ac0d8cc00d8ce210d318b9ec86babe4c"
+        },
+        "eye_face_frame.inc": {
+          "bytes": 1144,
+          "sha256": "69ba426ba756045538c937f015ec6f7c8de0d644901b7f4cc0ebe3f06aee5da2"
+        },
+        "eye_face_generic.inc": {
+          "bytes": 594,
+          "sha256": "51653e19eb75800f82d01b06bc269a750cb49485666f7b78255089e4b48bda07"
+        },
+        "eye_face_look_layout.inc": {
+          "bytes": 3072,
+          "sha256": "40e2d185397b3203cbb154b3828b876d4037be0784c6b2df594debd1ac248116"
+        },
+        "eye_face_resources_layout.inc": {
+          "bytes": 1069,
+          "sha256": "888ff4b36213bde271f9cb5909e71a09e7d6789829d2f0b2218fa7e6e366af33"
+        },
+        "eye_face_sample.inc": {
+          "bytes": 3853,
+          "sha256": "73c47341430b4c408b7204a09f1b4b57ff0e1dc5cfd0d8ef1712a3c358357462"
+        },
+        "eye_face_setanim.inc": {
+          "bytes": 31384,
+          "sha256": "ae9ffa2789b0d9a3dce9b66919716299fa42c4d602e4298a4345dfba05d8901e"
+        },
+        "eye_face_unmounted.inc": {
+          "bytes": 9635,
+          "sha256": "a5f30e0b5b331fc709d89ce20e60f765db91753a427f49cee2a42f8beb2f342c"
+        },
+        "eye_face_witness.inc": {
+          "bytes": 265,
+          "sha256": "35ebfa7748494a00f56574cef805011fecbe8c3b393ed8ffb9805e8b343dbb06"
+        },
+        "eye_head_face_fixture.inc": {
+          "bytes": 25013,
+          "sha256": "8965fc0951545d3759b1f7990af74d8ede550e69eb620e62e862130958a2481b"
+        },
+        "look_candidate_body.inc": {
+          "bytes": 30967,
+          "sha256": "85e2e2fb928af4c0d22d1154abfee1d436f7a85d840467f270a526b09d49c7ea"
+        },
+        "look_candidate_build.inc": {
+          "bytes": 192,
+          "sha256": "25fff3b7e114993e7b0df67a95f78f973c6f916e3207c23b5ab06d93108e743f"
+        },
+        "look_functions.inc": {
+          "bytes": 3922,
+          "sha256": "127f5f534fa8416b6fd64beb2a0a527628d883b1f65a9a3982c3aecaf822faa9"
+        },
+        "query_context_actual.inc": {
+          "bytes": 633,
+          "sha256": "9eabadaca9c4f559f277063bb591d33d59c15c277298023b9114964df625c7cd"
+        },
+        "setanim_ActorDismountTrees.inc": {
+          "bytes": 736,
+          "sha256": "8f872def1058377ee55338c2a3a324fdd90f78e6b2486b2349ee060bdfdd2d78"
+        },
+        "setanim_ActorGenericActiveAssets.inc": {
+          "bytes": 2186,
+          "sha256": "88707480985595e69e332014c298c3b263112567771784f3fa594e39d56b866a"
+        },
+        "setanim_ActorGenericBinding.inc": {
+          "bytes": 664,
+          "sha256": "857f580534bc555c41f622c1f31adc1887d89b4847c7b8d1544c1c006ee7e14e"
+        },
+        "setanim_ActorGenericBuild.inc": {
+          "bytes": 3394,
+          "sha256": "9b1d3f3000e0f8a570853049faabdb8ba416311f49d934056f105661bc7f8225"
+        },
+        "setanim_ActorGenericDt.inc": {
+          "bytes": 528,
+          "sha256": "c23ec738c44b92d2d7c88a7ec85655251b582441cde3c6e18d59989e5c88b979"
+        },
+        "setanim_ActorGenericFresh.inc": {
+          "bytes": 909,
+          "sha256": "9bb801516431ad18bc477341d089b59c9b32874074bf0f7a71466e6b67b7e0c2"
+        },
+        "setanim_ActorGenericInvoke.inc": {
+          "bytes": 1786,
+          "sha256": "2d7000d26ccfe8a62a14db0cad547c26294304d36ef04be2e285028dfa63abd5"
+        },
+        "setanim_ActorGenericMGMap.inc": {
+          "bytes": 1130,
+          "sha256": "fe0559d5e6d75ecdf79cfbab89cc74a4d8e6bab8950f7f12440a95496b055433"
+        },
+        "setanim_ActorGenericMutate.inc": {
+          "bytes": 2184,
+          "sha256": "87988cf8775fc4f25f9e5b3b408cb249dd46e2e4035d37cd487a0c1b92432e0a"
+        },
+        "setanim_ActorGenericOrdinal.inc": {
+          "bytes": 190,
+          "sha256": "ff19be7afe5972ff86c48c85241ff132f3d4cc880d544cfa86b45e83238b2af7"
+        },
+        "setanim_ActorGenericPrivate.inc": {
+          "bytes": 2733,
+          "sha256": "399b2b882906e381cd20db7f53558c4290815a595df197f65948256c60f57d4d"
+        },
+        "setanim_ActorGenericReset.inc": {
+          "bytes": 823,
+          "sha256": "3ffa280085b839c739f15466fc9c9e671671bbc82d3ba411045dc306cd95c4c5"
+        },
+        "setanim_ActorGenericShuffleIndex.inc": {
+          "bytes": 159,
+          "sha256": "717ee62ae2d5532ab3e3f3995d647d18de9f5ac735240a91f4a33844253efd38"
+        },
+        "setanim_ActorGenericTransaction.inc": {
+          "bytes": 894,
+          "sha256": "3e7a37be56ace4876d0c10f51255524055294e0e80f7c2524d61dcc5e3f7f754"
+        },
+        "setanim_ActorGenericTransactionCore.inc": {
+          "bytes": 15437,
+          "sha256": "71c2d41dde20bce99f823c8d3dff4c22efd03ec54a1da38aacb45fe3a57c6cac"
+        },
+        "setanim_ActorIndependentIdleLook.inc": {
+          "bytes": 2564,
+          "sha256": "d3d7461b5613c00c325834eb0e1900543c72114f3295dff7469240a61ee9a088"
+        },
+        "setanim_ActorIndependentNamedKnob.inc": {
+          "bytes": 1537,
+          "sha256": "506e5d815d2028f6379983f415976be0ea7231d35f3fdcc94210c7f51b54bfbd"
+        },
+        "setanim_ActorIndependentNamedSet.inc": {
+          "bytes": 1008,
+          "sha256": "27733a747e727f5c4400ddb85e33e6dfee97ccd6e3097e60c8051cbef783241d"
+        },
+        "setanim_ActorLocomotionClosure.inc": {
+          "bytes": 167,
+          "sha256": "e12f9db5688a09bb8752dfe23c3fae6855948ff37c8a3868e41b522a34cc479e"
+        },
+        "setanim_ActorLocomotionClosureView.inc": {
+          "bytes": 1347,
+          "sha256": "cc499edc170f431aa4d8094b2b0335fd8f07d2d6c42c1b388955f15c64c58382"
+        },
+        "setanim_ActorLocomotionCommandClosure.inc": {
+          "bytes": 1621,
+          "sha256": "525cea5ba5fb7e5cd6f4be10ef34e123988c42c605db03d5a05880b042393a38"
+        },
+        "setanim_ActorLocomotionFourInactive.inc": {
+          "bytes": 1035,
+          "sha256": "0edf12a3f531149effcfe8f98f81ab6412e9aed6e2e7c8941990974efce4737a"
+        },
+        "setanim_ActorLocomotionMutate.inc": {
+          "bytes": 3387,
+          "sha256": "e381cd04382d40301dc0605ba3f3b2eeb311215744ed4792def6ab6c89899da8"
+        },
+        "setanim_ActorSpecializedSetCanStage.inc": {
+          "bytes": 831,
+          "sha256": "525b77fa3b9a6de7fd27303ea4a423c3904fcd7fa51a7d73dcf7ebde0be2ef0a"
+        },
+        "setanim_ActorSpecializedSetCurrent.inc": {
+          "bytes": 126,
+          "sha256": "a015043231423a27c63f956b10fc282c47ac1bf9e1e476b7b0515e2606e225ea"
+        },
+        "setanim_ActorXAnimFinishSpecialized.inc": {
+          "bytes": 1018,
+          "sha256": "052eb18ed437e77586514a22c512942c7d5859fcbc56852b7736ad21f6fb1cbb"
+        },
+        "setanim_ActorXAnimStageSpecializedSet.inc": {
+          "bytes": 564,
+          "sha256": "10f6dc6e6515b73da089d6725b8f37caad6d072fae81e98e8fbfe3c2601c3285"
+        },
+        "setanim_layout.inc": {
+          "bytes": 7615,
+          "sha256": "09b3db2dffa7ae9efba83faf40cb3f7d8b646ceb71ca5845c72aa4a6c253e0d5"
+        },
+        "setanim_named.inc": {
+          "bytes": 3639,
+          "sha256": "29f66b9241768b3e5cb379a8009fe4240d40d87948a03163f556b83991d134e2"
+        },
+        "setanim_names.inc": {
+          "bytes": 3271,
+          "sha256": "dc88d25dff66fccf303575cfdb191ae451ef7d12f06732fd30a5efcb575c4bbf"
+        },
+        "setanim_profile_build.inc": {
+          "bytes": 148,
+          "sha256": "089f403042b7e57cf21730dec07413c0ef6840793b9a0dfd68c7afa7653fbbb1"
+        },
+        "setanim_xanim.inc": {
+          "bytes": 17777,
+          "sha256": "a0a02078cb1aa7fd1a812056a63ff19d409a0c79bd008a647f26ccf42e484c27"
+        },
+        "source_loco_actual.inc": {
+          "bytes": 8134,
+          "sha256": "303333e0872816045e1302d7b3290242b25cc00e2dc71fc1800f3f4aad0de4dd"
+        },
+        "source_pose_actual.inc": {
+          "bytes": 1232,
+          "sha256": "85790490948e8cf2cb3512bc3021b716312264387f1b63d535a43b19a542a7b0"
+        },
+        "source_support.inc": {
+          "bytes": 1023,
+          "sha256": "bf6e3bb6ca813fa47a89c094ea6ec625093a318c3f3fde1ca2f21f099b2452d9"
+        }
+      }
+    }
+  },
+  "stdout": "ISSUED_ASB stack=0 owned=0 case=1 calls=2 status=1\r\nISSUED_ASB stack=0 owned=0 case=2 calls=1 status=1\r\nISSUED_ASB stack=0 owned=0 case=3 calls=1 status=0\r\nISSUED_ASB stack=0 owned=0 case=4 calls=1 status=0\r\nISSUED_ASB stack=0 owned=1 case=1 calls=2 status=1\r\nISSUED_ASB stack=0 owned=1 case=2 calls=1 status=1\r\nISSUED_ASB stack=0 owned=1 case=3 calls=1 status=0\r\nISSUED_ASB stack=0 owned=1 case=4 calls=1 status=0\r\nISSUED_ASB stack=1 owned=0 case=1 calls=2 status=1\r\nISSUED_ASB stack=1 owned=0 case=2 calls=1 status=1\r\nISSUED_ASB stack=1 owned=0 case=3 calls=1 status=0\r\nISSUED_ASB stack=1 owned=0 case=4 calls=1 status=0\r\nISSUED_ASB stack=1 owned=1 case=1 calls=2 status=1\r\nISSUED_ASB stack=1 owned=1 case=2 calls=1 status=1\r\nISSUED_ASB stack=1 owned=1 case=3 calls=1 status=0\r\nISSUED_ASB stack=1 owned=1 case=4 calls=1 status=0\r\nCLOSED_ASB_OWNER_REQUIRED stack=0 owned=0 calls=1 status=0\r\nCLOSED_ASB_OWNER_REQUIRED stack=0 owned=1 calls=1 status=0\r\nCLOSED_ASB_OWNER_REQUIRED stack=1 owned=0 calls=1 status=0\r\nCLOSED_ASB_OWNER_REQUIRED stack=1 owned=1 calls=1 status=0\r\nCLOSED_ASB_OWNER_RESULT cases=4 qualified_origin=4 refused_without_native_owner=4\r\nISSUED_ASB stack=0 owned=0 case=5 calls=1 status=0\r\nISSUED_ASB stack=0 owned=1 case=5 calls=1 status=0\r\nISSUED_ASB stack=1 owned=0 case=5 calls=1 status=0\r\nISSUED_ASB stack=1 owned=1 case=5 calls=1 status=0\r\nINIT_CLOCK_OWNER_RESULT cases=4 no_native_INIT=4 refused=4\r\nCOMPLETION_OWNER_RESULT handoffs=12 private=12 wrong_callback_refused=12 wrong_pointer_refused=12 wrong_size_refused=12\r\nCLOSED_TARGET_RESULT current_foreign=1 own_partial_shape=1 rejected_target_shapes=9 no_live_window=2 bytes_preserved=1\r\nISSUED_ASB_RESULT cases=16 same_tick_cache=4 late_discards=8 unready_rows=4\r\n",
+  "proposal_compiler_inputs": {
+    "src/game/cod1_gsc/gsc_fixture.c": "71ae5bc558d1ba783fdfa0d4245bad3e79e84741c2796fa50dab4529ebe76d0a",
+    "src/game/cod1_gsc/gsc_vm_spatial_natives.inc": "27c508be97e52f42317b56409a5530d688d41beaa746bd5c440836e43d2886a4",
+    "src/game/cod1_gsc/gsc_session.c": "0918ad58e1115d15f8563ee9e09abb939351ad1dd789e832ba9f4bb84e93b8eb",
+    "src/game/cod1_gsc/gsc_spatial_borrow.h": "2c54d08edf59367d1736bf15bc829c50431db0b24ff5bcf4952dc8e870fef2d3",
+    "src/game/cod1_gsc/gsc_session_animation_namespace.inc": "a6f329e85896d779e64c4d4a5714669508dc74ae9db0e5964901b0f32d3dd152",
+    "src/game/gsc_host/g_cod1_training_turret_host.inc": "cb061e58c0216790542cb852b8ffd203fd1bcf93a00424aa855bbbcd102fc258",
+    "src/game/g_cod1_spatial_borrow.h": "fc6acf6697e48eb6ac364858e1aa1cc6ae170e7fecdb432269b7e468a80ed026",
+    "src/game/gsc_host/g_cod1_actor_pose_read.h": "d66b12de6a7d76482863a5e2bbfe29ad94eddd0f17c0f3ac8b86cc8498cc21a0",
+    "src/game/gsc_host/g_cod1_actor_pose_read.inc": "b750a870bcf5f713ae062c93ae174201a865162b24fb88f5496ba71bb899f080",
+    "src/game/gsc_host/g_cod1_actor_face_frame.inc": "39c317e82a2b479a679e1176e5d372207fabdbf8cc2ac50a72cbfbcb788f4842",
+    "src/game/gsc_host/g_cod1_actor_scripted_frame.inc": "e7f22c489e4fd4f7094f07ad49f34ae93798ca2a49ece107ecfd6c1c212b1b57",
+    "src/game/gsc_host/g_cod1_actor_look_host.inc": "8f2460cab216146573a6ada1c0db8d5a873248a40fc8c417fcf878f9facf91eb",
+    "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc": "ec1ae060d4858866d70cc142700798b505b54ad716111bbb43aaded2e6da0dbf",
+    "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc": "10b5542490ae8c87412b3520b3608db1c92418d9059a2267d4245053103f5055",
+    "src/game/gsc_host/g_cod1_actor_controller_animation.inc": "2e4f268d2f3097ab11aeb428e8c21b15cd4b74671d5f5cabf98ad163d4b3780b",
+    "src/game/gsc_host/g_cod1_actor_face_tags.inc": "968ae0d33c00739d7be231725fb69910be514d48a8450016ef565777b5efa584"
+  },
+  "current_foreign_catalog_independent": true,
+  "target_fixture": true,
+  "actual_native_partial_window": false,
+  "production_actor_pose_control_distinct_origins": true
+}
