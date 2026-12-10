@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0285/0283 — architecture proposal, no benchmark.**58Sessions plain+ASan and GAME `1f9b675455dbb50c8fd71896578d4d4aa3574fd4dddcbc393c8db1b19e9fd90b`. Actual x86 two-row/four-operation ledger168B, record24B, without Frame/Value copies; no comparative memory/CPU/full-server claim. CPU/wall in receipts describe processes. [E0285 / canonical INIT operation provenance](evidence/iteration-0283/README.md)
+
 **E0284/0282 — architecture proposal, no benchmark.**38Sessions plain+ASan, proposal GAME `a607326dc1530b69baa991fe7415ff88b3891a1d19e330dab29b21faf8f5eb0d`; active source/build reused. CPU/wall receipts are process metadata; no throughput/full-server or comparative memory claim. [E0284 / constructed-aitype Task owner](evidence/iteration-0282/README.md)
 
 **E0283/0281 — functional ownership qualification, no benchmark.**16Sessions plain+ASan; CPU/wall in receipts describe processes, not throughput. Exact unchanged E0282 proposal GAME/build reused; no full-server or comparative memory claim. [E0283 / multi-row lifetime and actual consumers](evidence/iteration-0281/README.md)

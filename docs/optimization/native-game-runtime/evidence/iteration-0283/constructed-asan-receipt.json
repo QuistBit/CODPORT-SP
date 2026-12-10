@@ -1,0 +1,108 @@
+{
+  "status": "PASS",
+  "asan": true,
+  "runner_sha256": "fd75533c55d0fed1d3263566de53aa9510bd5cc18adefefe43bd575e93ff1162",
+  "fixture_sha256": "917063ebdef23c6959b388a140bba4e60fa5c56b7071f4fe78e5b257aa481be7",
+  "canonical_harness_sha256": "65c00ac4b6d77b5654d30752fe69683099ba1b8465e80d01fc6aa6549396194d",
+  "generated_trial_sha256": "88b85339084a04564d775026ce24864d0577f108a12973a63a83519620d7a91e",
+  "factory_sha256": "8f168734e8a46e910c48db319ad466d759d4025cc23ae067739d3cd064f084d0",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Gy",
+        "/MT",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0283\\proposal\\src\\game\\cod1_gsc",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0283\\constructed-regression-v1-asan",
+        "/FoC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0283\\constructed-regression-v1-asan/",
+        "/fsanitize=address",
+        "/Zi",
+        "/DTEST_OWNED_EVENT_ARCHIVE",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0282\\constructed_test.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0283\\proposal\\src\\game\\cod1_gsc\\gsc_native_imports.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0283\\constructed-regression-v1-asan\\session_bridge.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0283\\constructed-regression-v1-asan\\dependencies/",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0283\\constructed-regression-v1-asan\\archive.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0283\\constructed-regression-v1-asan",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 34.23901219991967,
+      "user_cpu_seconds": 53.609375,
+      "kernel_cpu_seconds": 1.046875,
+      "cpu_seconds": 54.65625,
+      "peak_working_set_bytes": 120602624,
+      "peak_pagefile_bytes": 118611968,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0283\\constructed-regression-v1-asan\\build.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0283\\constructed-regression-v1-asan\\build.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0283\\constructed-regression-v1-asan\\archive.exe",
+        "--candidate"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\codport-private-root-o_goj4ph",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.6482349000871181,
+      "user_cpu_seconds": 0.453125,
+      "kernel_cpu_seconds": 0.125,
+      "cpu_seconds": 0.578125,
+      "peak_working_set_bytes": 64954368,
+      "peak_pagefile_bytes": 368783360,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0283\\constructed-regression-v1-asan\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0283\\constructed-regression-v1-asan\\run.stderr.log"
+    }
+  ],
+  "resources": [
+    {
+      "path": "animtrees/generic_human.atr",
+      "bytes": 82787,
+      "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c",
+      "archive": "pak5.pk3",
+      "archive_bytes": 80540215,
+      "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+      "archive_mtime_ns": 1795688411644611700
+    },
+    {
+      "path": "animtrees/mg42.atr",
+      "bytes": 526,
+      "sha256": "144097629a23d7e350c4be4eaa6647aa31edb7df106462a12dcdef0ddb10c3ca",
+      "archive": "pak5.pk3",
+      "archive_bytes": 80540215,
+      "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+      "archive_mtime_ns": 1795688411644611700
+    }
+  ],
+  "commercial_bytes_published": false,
+  "temporary_assets_removed": true,
+  "result": "CONSTRUCTED legacy_no_child_guard=PASS\nPASS constructed_task_set archive=0 mode=0 rows=0 deleted=0 delivered=0/0 finished=0/0 fresh=0\nMULTI actual_rows=2 ordered_intervals=2 parent_slot_reused=1 cancelled_child_slot_reused=0\nPASS constructed_task_set archive=0 mode=0 rows=2 deleted=0 delivered=1/1 finished=1/1 fresh=0\nMULTI actual_rows=2 ordered_intervals=2 parent_slot_reused=1 cancelled_child_slot_reused=1\nPASS constructed_task_set archive=0 mode=1 rows=2 deleted=0 delivered=0/1 finished=0/1 fresh=0\nMULTI stale_previous_entity_generation_refused=PASS\nPASS constructed_task_set archive=0 mode=2 rows=1 deleted=0 delivered=0/0 finished=0/0 fresh=0\nMULTI actual_rows=2 ordered_intervals=2 parent_slot_reused=1 cancelled_child_slot_reused=0\nPASS constructed_task_set archive=0 mode=3 rows=2 deleted=1 delivered=0/1 finished=0/1 fresh=1\nMULTI actual_rows=2 ordered_intervals=2 parent_slot_reused=1 cancelled_child_slot_reused=0\nPASS constructed_task_set archive=0 mode=4 rows=2 deleted=0 delivered=1/1 finished=1/1 fresh=0\nMULTI actual_rows=2 ordered_intervals=2 parent_slot_reused=1 cancelled_child_slot_reused=0\nPASS constructed_task_set archive=1 mode=0 rows=2 deleted=0 delivered=1/1 finished=1/1 fresh=0\nMULTI actual_rows=2 ordered_intervals=2 parent_slot_reused=1 cancelled_child_slot_reused=1\nPASS constructed_task_set archive=1 mode=1 rows=2 deleted=0 delivered=0/1 finished=0/1 fresh=0\nMULTI stale_previous_entity_generation_refused=PASS\nPASS constructed_task_set archive=1 mode=2 rows=1 deleted=0 delivered=0/0 finished=0/0 fresh=0\nMULTI actual_rows=2 ordered_intervals=2 parent_slot_reused=1 cancelled_child_slot_reused=0\nPASS constructed_task_set archive=1 mode=3 rows=2 deleted=1 delivered=0/1 finished=0/1 fresh=1\nMULTI actual_rows=2 ordered_intervals=2 parent_slot_reused=1 cancelled_child_slot_reused=0\nPASS constructed_task_set archive=1 mode=4 rows=2 deleted=0 delivered=1/1 finished=1/1 fresh=0\nPASS constructed_task_set Sessions=11\n",
+  "exe_sha256": "19df3f0a99938ae2a215eb10a14a498a4ad1089e76a040396c6e571eaeabe024",
+  "dependencies": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0283\\constructed-regression-v1-asan\\dependencies\\constructed_test.c.json",
+      "sha256": "64f3f04cf5b2e86245869c3bb6599a8cf54993986dd92fb0772878e56fe2907e"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0283\\constructed-regression-v1-asan\\dependencies\\gsc_native_imports.c.json",
+      "sha256": "d7f9e1b080e6a25fbdcd4afa5f685ffee514b01fcd3904ea1c117ce6c0b98c26"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0283\\constructed-regression-v1-asan\\dependencies\\session_bridge.c.json",
+      "sha256": "0a3804fe0a44b0fd48ad0b1b7f82331eb724da6d2c073471577a629fef3855f4"
+    }
+  ]
+}

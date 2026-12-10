@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0285/0283 — private interface proposal only.** Row/kind operation records and steps/completed-return counters, private INIT/after-return grants, explicit canonical owned mode2 and typed live timed-child scope.9file proposal built with actual VM/Session consumers and GAME,58Sessions plain+ASan PASS. No active ABI/public export change; actual GAME integration deferred. [E0285 / canonical INIT operation provenance](evidence/iteration-0283/README.md)
+
 **E0284/0282 — private interface proposal only.** Expanded private authority/scope with actual constructed entry/cert/birth/function/root, new private VM entry and Session consumer.7file patch built with both real consumers and GAME,38Sessions plain+ASan PASS. Shared predicate adds no Session callback; direct VM-only link still fails same15preexisting bridge imports in both control/candidate. No active ABI/public export change. [E0284 / constructed-aitype Task owner](evidence/iteration-0282/README.md)
 
 **E0283/0281 — no ABI/layout change.** Unchanged E0282 private proposal and compiled GAME reused.13source spans identify constructed-entry caller with existing row lease/fresh certificate; prepared import is not interchangeable. New constructed grant remains next reviewable proposal. [E0283 / multi-row lifetime and actual consumers](evidence/iteration-0281/README.md)

@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 282,
+  "last_completed_development_iteration": 283,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 218,
+    "completed_iterations_since_anchor": 219,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 282
+      "last_checked_iteration": 283
     }
   },
   "last_full_training_attempt": {
@@ -1252,38 +1252,38 @@
       }
     ],
     "last_research_result": {
-      "id": "E0284-isolated-constructed-task-owner",
-      "iteration": 282,
-      "status": "ISOLATED_CONSTRUCTED_ENTRY_TASK_OWNER_PASS_INIT_CONSUMERS_OPEN",
+      "id": "E0285-isolated-canonical-INIT-provenance",
+      "iteration": 283,
+      "status": "ISOLATED_CANONICAL_INIT_AND_NATIVE_RETURN_PROVENANCE_PASS_LATE_OWNER_OPEN",
       "active_production_changed": false,
       "proposal_applied": false,
-      "proposal_src_tree": "b73abaf5fdf8817568a9f5f5631208a01d2caa83",
-      "Sessions": 38,
-      "constructed_Sessions": 22,
-      "prepared_regression_Sessions": 16,
+      "proposal_src_tree": "f6486a5a02a901b3cb57ec9ef2a8995b4b1500a7",
+      "Sessions": 58,
+      "INIT_Sessions": 20,
+      "regression_Sessions": 38,
       "legacy_default_guards_retained": true,
-      "isolated_constructed_later_queue_handoff": true,
-      "placed_INIT_cohort_composition_admitted": false,
+      "isolated_INIT_native_return_provenance": true,
+      "placed_cohort_composition_admitted": false,
       "full_Actor_consumer_acceptance": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0282/README.md"
+      "evidence": "evidence/iteration-0283/README.md"
     },
     "last_component_result": {
-      "id": "E0284-isolated-constructed-task-owner",
-      "iteration": 282,
-      "status": "ISOLATED_CONSTRUCTED_ENTRY_TASK_OWNER_PASS_INIT_CONSUMERS_OPEN",
+      "id": "E0285-isolated-canonical-INIT-provenance",
+      "iteration": 283,
+      "status": "ISOLATED_CANONICAL_INIT_AND_NATIVE_RETURN_PROVENANCE_PASS_LATE_OWNER_OPEN",
       "active_production_changed": false,
       "proposal_applied": false,
-      "proposal_src_tree": "b73abaf5fdf8817568a9f5f5631208a01d2caa83",
-      "Sessions": 38,
-      "constructed_Sessions": 22,
-      "prepared_regression_Sessions": 16,
+      "proposal_src_tree": "f6486a5a02a901b3cb57ec9ef2a8995b4b1500a7",
+      "Sessions": 58,
+      "INIT_Sessions": 20,
+      "regression_Sessions": 38,
       "legacy_default_guards_retained": true,
-      "isolated_constructed_later_queue_handoff": true,
-      "placed_INIT_cohort_composition_admitted": false,
+      "isolated_INIT_native_return_provenance": true,
+      "placed_cohort_composition_admitted": false,
       "full_Actor_consumer_acceptance": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0282/README.md"
+      "evidence": "evidence/iteration-0283/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1329,21 +1329,21 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0284-isolated-constructed-task-owner",
-      "iteration": 282,
-      "status": "ISOLATED_CONSTRUCTED_ENTRY_TASK_OWNER_PASS_INIT_CONSUMERS_OPEN",
+      "id": "E0285-isolated-canonical-INIT-provenance",
+      "iteration": 283,
+      "status": "ISOLATED_CANONICAL_INIT_AND_NATIVE_RETURN_PROVENANCE_PASS_LATE_OWNER_OPEN",
       "active_production_changed": false,
       "proposal_applied": false,
-      "proposal_src_tree": "b73abaf5fdf8817568a9f5f5631208a01d2caa83",
-      "Sessions": 38,
-      "constructed_Sessions": 22,
-      "prepared_regression_Sessions": 16,
+      "proposal_src_tree": "f6486a5a02a901b3cb57ec9ef2a8995b4b1500a7",
+      "Sessions": 58,
+      "INIT_Sessions": 20,
+      "regression_Sessions": 38,
       "legacy_default_guards_retained": true,
-      "isolated_constructed_later_queue_handoff": true,
-      "placed_INIT_cohort_composition_admitted": false,
+      "isolated_INIT_native_return_provenance": true,
+      "placed_cohort_composition_admitted": false,
       "full_Actor_consumer_acceptance": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0282/README.md"
+      "evidence": "evidence/iteration-0283/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1586,10 +1586,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NCR-100A7E_PLACED_INIT_TASK_PROVENANCE",
+      "id": "NCR-100A7F_POSTCOHORT_TASK_OWNER",
       "status": "IN_PROGRESS",
       "priority": "P1/P2",
-      "next_concrete_step": "NCR-100A7E_PLACED_INIT_TASK_PROVENANCE / P1/P2: continue isolated E0284 review proposal toward actual placed INIT/current-state consumers. Constructed aitype now owns its real Session row/fresh certificate and distinct released-child scope, but selector still rejects placed_init_initial/return/cohort. Map exact canonical INIT invocation, native popped-return/current-state callbacks and later per-row/late consumers before adding operation-specific provenance. Aitype row count alone cannot authorize INIT/state births; preserve immutable cohort witness, borrowed native finish/reentry/deletion fences and original API43/83 reference distinction. Implement a bounded typed INIT handoff only when the actual consumer is proven; do not mechanically combine protocols or enable a GAME caller. Existing constructed22/prepared16 Session proofs and GAME may be reused until dependencies change. Keep patch NOT_APPLIED, active queues off; native GAME Actor allocator/delete/ENGINE/HUD/SAVE/full campaign remain separate. Direct VM-only link already fails with same15Session bridges in control/candidate: no stubs or repeat absent a real dependency change. Frozen proposals/user artifacts untouched."
+      "next_concrete_step": "NCR-100A7F_POSTCOHORT_TASK_OWNER / P1/P2: continue isolated E0285 toward actual completed-row/late native consumers. New non-cohort Session INIT/pop/currentstate provenance works, but actual GAME still requires placed_cohort and postcohort_node_owners, and the selector refuses that composition. Inspect exact Session/VM/GAME late begin/check/pure-finish and node-graph pin lifetimes before defining a distinct typed owner from the actual fully completed Runtime operation ledger. Preserve existing immutable cohort path; do not set its flag, fabricate snapshots/rows or treat operation counts as native graph authority. Prepare a bounded separate reviewable late-consumer API patch if justified, with genuine producer/cancellation/reentry/generation checks. Actual native Actor controller/resources/delete/ENGINE/HUD/SAVE/full campaign remain unqualified. Reuse E0285 INIT20+constructed22+prepared16 proofs/build until dependencies change; no unchanged standalone-link retry, no GAME selector integration. Patch stays NOT_APPLIED, active queues off; frozen proposals/user artifacts untouched."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -1850,6 +1850,23 @@
         "full_Actor_consumer_acceptance": false,
         "performance_claim": false,
         "evidence": "evidence/iteration-0282/README.md"
+      },
+      "placed_INIT_task_provenance": {
+        "id": "E0285-isolated-canonical-INIT-provenance",
+        "iteration": 283,
+        "status": "ISOLATED_CANONICAL_INIT_AND_NATIVE_RETURN_PROVENANCE_PASS_LATE_OWNER_OPEN",
+        "active_production_changed": false,
+        "proposal_applied": false,
+        "proposal_src_tree": "f6486a5a02a901b3cb57ec9ef2a8995b4b1500a7",
+        "Sessions": 58,
+        "INIT_Sessions": 20,
+        "regression_Sessions": 38,
+        "legacy_default_guards_retained": true,
+        "isolated_INIT_native_return_provenance": true,
+        "placed_cohort_composition_admitted": false,
+        "full_Actor_consumer_acceptance": false,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0283/README.md"
       }
     },
     "last_compiled_GAME": {
