@@ -1,5 +1,11 @@
 # Состояние Native Campaign Restoration
 
+**0318/E0320 — доступность холодного ASB.** Холодные ASB-строки появились на старте Training и шесть раз при подготовке прыгуна. В живом Step→Drain на 4000 мс все десять строк выбрали SourcePose, а исходный шаг возобновился. Съёмка до 78,5 секунды GAME не зафиксировала совпадения холодной ASB-строки с выданным частичным окном. [E0320](evidence/iteration-0318/README.md)
+
+Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent 41340ecba1f97d271b63effd633cabc83a81bfce. Technical318/count254/fullattempt69/passnull/frontier86/reject236/geometry118/review206. Наблюдательный GAME x86, ABI 77/59, открытые холодные строки и один частичный Step→Drain→resume.
+
+**Следующий конкретный шаг.** USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сопоставить первый холодный кадр после подготовки прыгуна с достижимым выданным Step→Drain другого контроллера. Проверить приёмку на контролируемом анимационном событии, созданном штатной командой до Step. Сохранить фактический выбор ASB, lease и готовность строки. Отдельно разобрать владельца CourseClockBucket46/FoleyRunNoteBucket, если запрос поступает из открытого прохода. При доступном вводе пройти к Elder→Foley в training::go_gate:316 естественными целями. Закрытое ASB-чтение, logical7000 и полный Training→us_intro остаются открытыми.
+
 **0317/E0319 — поздний отзыв допуска GetEye.** В обоих контролируемых прогонах холодный GetEye успел подготовить матрицу. Поздний отзыв дерева остановил выдачу в GAME. Освобождение получателя отменило запрос на стороне VM. Координаты не попали ни в VM, ни в кэш текущего тика. [E0319](evidence/iteration-0317/README.md)
 
 Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent ec48b787226b6cd09646eb696237ea29f5e806e8. Technical317/count253/fullattempt69/passnull/frontier86/reject236/geometry118/review206. Наблюдательный GAME x86, ABI 77/59 и два контролируемых отказа.

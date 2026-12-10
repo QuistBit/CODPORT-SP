@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 317,
+  "last_completed_development_iteration": 318,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 253,
+    "completed_iterations_since_anchor": 254,
     "next_full_training_window": [
       70,
       72
@@ -1326,29 +1326,28 @@
       }
     ],
     "last_research_result": {
-      "iteration": 317,
-      "experiment": "E0319",
-      "status": "CLOSED_SOURCE_POSE_LATE_TREE_AND_ALLOCATION_REFUSALS",
-      "source_parent": "ec48b787226b6cd09646eb696237ea29f5e806e8",
+      "iteration": 318,
+      "experiment": "E0320",
+      "status": "COLD_ASB_OPEN_ROWS_FOUND_NO_OVERLAP_WITH_TYPED_PARTIAL",
+      "source_parent": "41340ecba1f97d271b63effd633cabc83a81bfce",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
       "proposal_applied": false,
       "private_GAME_builds": 1,
       "ABI_runs": 1,
-      "native_runs": 2,
-      "controlled_child_runs": 2,
-      "controlled_final_receiver_retirements": 2,
-      "actual_late_tree_refusal": true,
-      "actual_late_allocation_discard": true,
-      "VM_output_publications": 0,
-      "eye_cache_publications": 0,
+      "native_runs": 1,
+      "typed_closed_windows_observed": 1,
+      "open_cold_ASB_initial_max_rows": 8,
+      "open_cold_ASB_repeat_spawn_frames": 6,
+      "actual_partial_resume": true,
+      "last_observed_game_tick_ms": 78500,
       "actual_closed_ASB_read": false,
-      "natural_late_retirement": false,
+      "ASB_matrix_in_open_survey": false,
       "full_training_attempt": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0317/README.md",
-      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Найти достижимую готовую строку ASB для холодного GetEye в выданном частичном окне. Проверить ветку с оригинальной facial1647 через штатные анимационные команды до Step и фактическую выборку ActorFaceFrameReadPose внутри окна. Использовать текущие критерии lease, кадра и ресурсов. При доступном вводе пройти к Elder→Foley в training::go_gate:316 естественными целями. Закрытое ASB-чтение, logical7000 и полный Training→us_intro остаются открытыми."
+      "evidence": "evidence/iteration-0318/README.md",
+      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сопоставить первый холодный кадр после подготовки прыгуна с достижимым выданным Step→Drain другого контроллера. Проверить приёмку на контролируемом анимационном событии, созданном штатной командой до Step. Сохранить фактический выбор ASB, lease и готовность строки. Отдельно разобрать владельца CourseClockBucket46/FoleyRunNoteBucket, если запрос поступает из открытого прохода. При доступном вводе пройти к Elder→Foley в training::go_gate:316 естественными целями. Закрытое ASB-чтение, logical7000 и полный Training→us_intro остаются открытыми."
     },
     "last_component_result": {
       "iteration": 316,
@@ -1494,29 +1493,28 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "iteration": 317,
-      "experiment": "E0319",
-      "status": "CLOSED_SOURCE_POSE_LATE_TREE_AND_ALLOCATION_REFUSALS",
-      "source_parent": "ec48b787226b6cd09646eb696237ea29f5e806e8",
+      "iteration": 318,
+      "experiment": "E0320",
+      "status": "COLD_ASB_OPEN_ROWS_FOUND_NO_OVERLAP_WITH_TYPED_PARTIAL",
+      "source_parent": "41340ecba1f97d271b63effd633cabc83a81bfce",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
       "proposal_applied": false,
       "private_GAME_builds": 1,
       "ABI_runs": 1,
-      "native_runs": 2,
-      "controlled_child_runs": 2,
-      "controlled_final_receiver_retirements": 2,
-      "actual_late_tree_refusal": true,
-      "actual_late_allocation_discard": true,
-      "VM_output_publications": 0,
-      "eye_cache_publications": 0,
+      "native_runs": 1,
+      "typed_closed_windows_observed": 1,
+      "open_cold_ASB_initial_max_rows": 8,
+      "open_cold_ASB_repeat_spawn_frames": 6,
+      "actual_partial_resume": true,
+      "last_observed_game_tick_ms": 78500,
       "actual_closed_ASB_read": false,
-      "natural_late_retirement": false,
+      "ASB_matrix_in_open_survey": false,
       "full_training_attempt": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0317/README.md",
-      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Найти достижимую готовую строку ASB для холодного GetEye в выданном частичном окне. Проверить ветку с оригинальной facial1647 через штатные анимационные команды до Step и фактическую выборку ActorFaceFrameReadPose внутри окна. Использовать текущие критерии lease, кадра и ресурсов. При доступном вводе пройти к Elder→Foley в training::go_gate:316 естественными целями. Закрытое ASB-чтение, logical7000 и полный Training→us_intro остаются открытыми."
+      "evidence": "evidence/iteration-0318/README.md",
+      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сопоставить первый холодный кадр после подготовки прыгуна с достижимым выданным Step→Drain другого контроллера. Проверить приёмку на контролируемом анимационном событии, созданном штатной командой до Step. Сохранить фактический выбор ASB, lease и готовность строки. Отдельно разобрать владельца CourseClockBucket46/FoleyRunNoteBucket, если запрос поступает из открытого прохода. При доступном вводе пройти к Elder→Foley в training::go_gate:316 естественными целями. Закрытое ASB-чтение, logical7000 и полный Training→us_intro остаются открытыми."
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -3613,18 +3611,16 @@
       "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0316 рядом с E0313. При доступном игровом вводе дойти естественными целями до Elder→Foley в training::go_gate:316 и сопоставить фазу и поколение его дерева с реальным Step→Drain→resume. В диагностике различать владельца окна, владельца задачи и получателя. При попадании в кэш подтвердить неизменный контракт того же тика. При промахе различать завершённую текущую строку, предыдущую строку и SourcePose. Отдельно подтвердить финальный отзыв цели. Не повторять простаивающий Training или старый запуск RDP без нового основания. Полный Training→us_intro и logical7000 остаются открытыми. Сравнение стоимости после квалификации общей семантики."
     },
     "controlled_live_partial_query": {
-      "iteration": 317,
-      "experiment": "E0319",
+      "iteration": 318,
+      "experiment": "E0320",
       "actor_slot": 199,
-      "receiver_slot": 141,
       "frame": 61,
       "game_tick_ms": 4000,
-      "controlled_script": true,
-      "control_native_resume_iteration": 316,
-      "actual_late_tree_refusal": true,
-      "actual_late_allocation_discard": true,
-      "next_case": "cold ASB",
-      "evidence": "evidence/iteration-0317/README.md"
+      "real_resume": true,
+      "receiver_selected": false,
+      "open_candidates_observed": true,
+      "next_case": "align one open cold ASB receiver with a real issued partial controller",
+      "evidence": "evidence/iteration-0318/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -4349,7 +4345,7 @@
   "next_architecture_task": {
     "id": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION",
     "status": "IN_PROGRESS",
-    "mechanism": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Найти достижимую готовую строку ASB для холодного GetEye в выданном частичном окне. Проверить ветку с оригинальной facial1647 через штатные анимационные команды до Step и фактическую выборку ActorFaceFrameReadPose внутри окна. Использовать текущие критерии lease, кадра и ресурсов. При доступном вводе пройти к Elder→Foley в training::go_gate:316 естественными целями. Закрытое ASB-чтение, logical7000 и полный Training→us_intro остаются открытыми.",
+    "mechanism": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сопоставить первый холодный кадр после подготовки прыгуна с достижимым выданным Step→Drain другого контроллера. Проверить приёмку на контролируемом анимационном событии, созданном штатной командой до Step. Сохранить фактический выбор ASB, lease и готовность строки. Отдельно разобрать владельца CourseClockBucket46/FoleyRunNoteBucket, если запрос поступает из открытого прохода. При доступном вводе пройти к Elder→Foley в training::go_gate:316 естественными целями. Закрытое ASB-чтение, logical7000 и полный Training→us_intro остаются открытыми.",
     "document": "ANIMATION_COMMAND_PHASE_REVIEW.md",
     "regression_subtask": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY",
     "previous_task": {
