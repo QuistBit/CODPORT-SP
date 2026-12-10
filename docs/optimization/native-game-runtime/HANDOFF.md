@@ -1,5 +1,11 @@
 # Передача работы по серверному runtime
 
+## E0312 /0310 — native INIT наблюдался в ENGINE/GAME
+
+Серверный запуск подтвердил 10 реальных placed INIT с выбором scripted clock. Неприменённый прототип ограничивает закрытое ASB-чтение собственным живым окном после Step→Drain. Прошли 4 отказа без такого владельца и 16 регрессий открытой фазы в каждой конфигурации, plain и ASan. GAME x86 и ABI 77/59 прошли. [E0312](evidence/iteration-0310/README.md)
+
+USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0312. Десять actual placed INIT и выбор scripted clock уже подтверждены native GAME; dedicated graph mode2 останавливается после них на maps/_load:51 без подключённого игрока. Следом нужен штатный ClientBegin→post-init→AnimationStep в наблюдаемом сеансе с живым current/partial деревом. Проверить реальную подготовку, Step→Drain→issued run_current→GetEye→resume и отзыв до публикации при точном owner/lease/frame/resource. Оставить ASB, SourcePose, source.claim и ArmFrame/Step/Drain самостоятельными путями. Не повторять dedicated graph и paused/RDP/menu без нового основания. Активация требует общего пути по картам и профилям, соответствующих компонентов, ASan, GAME/ABI и измерения стоимости. Logical7000/Look/Training→us_intro остаются pending E0299. Original ENGINE/GAME при равной работе остаётся эталоном; сохранять 20Гц, порядок и partial/resume.
+
 ## E0311 /0309 — выданное закрытое дренирование
 
 Неприменённый прототип подтверждает происхождение GetEye из явно вызванного run_current закрытой phase6 и отличает его от последующего автоматического дренирования той же VM. 16 plain и 16 ASan для различения фаз, ещё 16 plain и 16 ASan для сохранения открытого ASB E0310. GAME x86 с прототипом и парный ABI прошли. [E0311](evidence/iteration-0309/README.md)

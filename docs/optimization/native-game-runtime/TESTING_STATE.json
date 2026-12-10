@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 309,
+  "last_completed_development_iteration": 310,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 245,
+    "completed_iterations_since_anchor": 246,
     "next_full_training_window": [
       70,
       72
@@ -1326,10 +1326,10 @@
       }
     ],
     "last_research_result": {
-      "iteration": 309,
-      "experiment": "E0311",
-      "status": "UNAPPLIED_ISSUED_CLOSED_CONTROLLER_QUERY_ORIGIN_PASS",
-      "source_parent": "19aa10330bdd399d130d16e50144926053711d8a",
+      "iteration": 310,
+      "experiment": "E0312",
+      "status": "UNAPPLIED_NATIVE_PARTIAL_POSE_GATE_AND_REAL_INIT",
+      "source_parent": "7534253fb3939a51dde422c8a09f9c797b206aea",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
@@ -1348,44 +1348,44 @@
         "src/game/gsc_host/g_cod1_actor_scripted_frame.inc",
         "src/game/gsc_host/g_cod1_actor_look_host.inc",
         "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc",
-        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc"
+        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc",
+        "src/game/gsc_host/g_cod1_actor_controller_animation.inc",
+        "src/game/gsc_host/g_cod1_actor_face_tags.inc"
       ],
-      "delta_from_E0310": [
-        "src/game/cod1_gsc/gsc_fixture.c",
-        "src/game/cod1_gsc/gsc_vm_spatial_natives.inc",
-        "src/game/cod1_gsc/gsc_spatial_borrow.h",
+      "delta_from_E0311": [
         "src/game/gsc_host/g_cod1_training_turret_host.inc",
-        "src/game/g_cod1_spatial_borrow.h",
-        "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc",
-        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc"
+        "src/game/gsc_host/g_cod1_actor_pose_read.h",
+        "src/game/gsc_host/g_cod1_actor_pose_read.inc",
+        "src/game/gsc_host/g_cod1_actor_look_host.inc",
+        "src/game/gsc_host/g_cod1_actor_controller_animation.inc",
+        "src/game/gsc_host/g_cod1_actor_face_tags.inc"
       ],
+      "native_placed_INIT_returned": 10,
+      "native_clock_selected": 10,
+      "native_controller_prepared": 0,
+      "native_partial_reads": 0,
       "configurations": [
         "plain",
         "ASan"
       ],
-      "phase_cases_per_configuration": 16,
       "ASB_regression_cases_per_configuration": 16,
-      "issued_direct": 4,
-      "automatic_tail_without_receipt": 4,
-      "issued_late_retirements": 4,
-      "open_without_closed_receipt": 4,
+      "closed_without_native_owner_cases_per_configuration": 4,
       "actual_GAME_Phase6_pose": false,
       "actual_GAME_busy_borrow": false,
-      "actual_GAME_bootstrap": false,
       "proposed_GAME_compile": true,
       "proposed_ABI_run": true,
-      "proposed_GAME_sha256": "2cc4676999e1be4b99c0c14de41b70e6a74471851cf20ccc8807c68dd364784a",
+      "proposed_GAME_sha256": "394bf253696093e3b5cd09528e02f18e2d5a087c8c0dcbc0c9cf638ea04c2765",
       "active_GAME_reused_from": 301,
       "game_acceptance": "PENDING_E0299_INPUT",
       "performance_claim": false,
-      "evidence": "evidence/iteration-0309/README.md",
-      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённые E0310/E0311. Следом соединить чистое доказательство issued closed-frame VM с реальным владельцем GAME ActorControllerAnimationStep и с подготовленной current/partial строкой после Step→Drain. Начать с штатного placed/spawn INIT и durable lease из сохранённого E0287 пути; анимационный шаг должен сам выдать все внутренние флаги. ActorControllerAnimationCurrent вызывает api.current, которое требует !executing_task; внутри GetEye нужен чистый fence живого native owner, точные actor/runtime/catalog/frame/lease и повторная проверка строки/ресурса перед публикацией. Оставить отдельные source.claim, ArmFrame/Step/Drain, открытое чтение E0310 и automatic phase6 tail. До активации проверить живой notify/partial/resume и row retirement, общий маршрут по картам и профилям, необходимые ASan/GAME/ABI и стоимость. Logical7000/Look/Training→us_intro остаются pending E0299 desktop/input. Original ENGINE/GAME при равной работе остаётся эталоном, 20Гц и порядок сохраняются, 2мс не критерий."
+      "evidence": "evidence/iteration-0310/README.md",
+      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0312. Десять actual placed INIT и выбор scripted clock уже подтверждены native GAME; dedicated graph mode2 останавливается после них на maps/_load:51 без подключённого игрока. Следом нужен штатный ClientBegin→post-init→AnimationStep в наблюдаемом сеансе с живым current/partial деревом. Проверить реальную подготовку, Step→Drain→issued run_current→GetEye→resume и отзыв до публикации при точном owner/lease/frame/resource. Оставить ASB, SourcePose, source.claim и ArmFrame/Step/Drain самостоятельными путями. Не повторять dedicated graph и paused/RDP/menu без нового основания. Активация требует общего пути по картам и профилям, соответствующих компонентов, ASan, GAME/ABI и измерения стоимости. Logical7000/Look/Training→us_intro остаются pending E0299. Original ENGINE/GAME при равной работе остаётся эталоном; сохранять 20Гц, порядок и partial/resume."
     },
     "last_component_result": {
-      "iteration": 309,
-      "experiment": "E0311",
-      "status": "UNAPPLIED_ISSUED_CLOSED_CONTROLLER_QUERY_ORIGIN_PASS",
-      "source_parent": "19aa10330bdd399d130d16e50144926053711d8a",
+      "iteration": 310,
+      "experiment": "E0312",
+      "status": "UNAPPLIED_NATIVE_PARTIAL_POSE_GATE_AND_REAL_INIT",
+      "source_parent": "7534253fb3939a51dde422c8a09f9c797b206aea",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
@@ -1404,38 +1404,38 @@
         "src/game/gsc_host/g_cod1_actor_scripted_frame.inc",
         "src/game/gsc_host/g_cod1_actor_look_host.inc",
         "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc",
-        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc"
+        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc",
+        "src/game/gsc_host/g_cod1_actor_controller_animation.inc",
+        "src/game/gsc_host/g_cod1_actor_face_tags.inc"
       ],
-      "delta_from_E0310": [
-        "src/game/cod1_gsc/gsc_fixture.c",
-        "src/game/cod1_gsc/gsc_vm_spatial_natives.inc",
-        "src/game/cod1_gsc/gsc_spatial_borrow.h",
+      "delta_from_E0311": [
         "src/game/gsc_host/g_cod1_training_turret_host.inc",
-        "src/game/g_cod1_spatial_borrow.h",
-        "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc",
-        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc"
+        "src/game/gsc_host/g_cod1_actor_pose_read.h",
+        "src/game/gsc_host/g_cod1_actor_pose_read.inc",
+        "src/game/gsc_host/g_cod1_actor_look_host.inc",
+        "src/game/gsc_host/g_cod1_actor_controller_animation.inc",
+        "src/game/gsc_host/g_cod1_actor_face_tags.inc"
       ],
+      "native_placed_INIT_returned": 10,
+      "native_clock_selected": 10,
+      "native_controller_prepared": 0,
+      "native_partial_reads": 0,
       "configurations": [
         "plain",
         "ASan"
       ],
-      "phase_cases_per_configuration": 16,
       "ASB_regression_cases_per_configuration": 16,
-      "issued_direct": 4,
-      "automatic_tail_without_receipt": 4,
-      "issued_late_retirements": 4,
-      "open_without_closed_receipt": 4,
+      "closed_without_native_owner_cases_per_configuration": 4,
       "actual_GAME_Phase6_pose": false,
       "actual_GAME_busy_borrow": false,
-      "actual_GAME_bootstrap": false,
       "proposed_GAME_compile": true,
       "proposed_ABI_run": true,
-      "proposed_GAME_sha256": "2cc4676999e1be4b99c0c14de41b70e6a74471851cf20ccc8807c68dd364784a",
+      "proposed_GAME_sha256": "394bf253696093e3b5cd09528e02f18e2d5a087c8c0dcbc0c9cf638ea04c2765",
       "active_GAME_reused_from": 301,
       "game_acceptance": "PENDING_E0299_INPUT",
       "performance_claim": false,
-      "evidence": "evidence/iteration-0309/README.md",
-      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённые E0310/E0311. Следом соединить чистое доказательство issued closed-frame VM с реальным владельцем GAME ActorControllerAnimationStep и с подготовленной current/partial строкой после Step→Drain. Начать с штатного placed/spawn INIT и durable lease из сохранённого E0287 пути; анимационный шаг должен сам выдать все внутренние флаги. ActorControllerAnimationCurrent вызывает api.current, которое требует !executing_task; внутри GetEye нужен чистый fence живого native owner, точные actor/runtime/catalog/frame/lease и повторная проверка строки/ресурса перед публикацией. Оставить отдельные source.claim, ArmFrame/Step/Drain, открытое чтение E0310 и automatic phase6 tail. До активации проверить живой notify/partial/resume и row retirement, общий маршрут по картам и профилям, необходимые ASan/GAME/ABI и стоимость. Logical7000/Look/Training→us_intro остаются pending E0299 desktop/input. Original ENGINE/GAME при равной работе остаётся эталоном, 20Гц и порядок сохраняются, 2мс не критерий."
+      "evidence": "evidence/iteration-0310/README.md",
+      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0312. Десять actual placed INIT и выбор scripted clock уже подтверждены native GAME; dedicated graph mode2 останавливается после них на maps/_load:51 без подключённого игрока. Следом нужен штатный ClientBegin→post-init→AnimationStep в наблюдаемом сеансе с живым current/partial деревом. Проверить реальную подготовку, Step→Drain→issued run_current→GetEye→resume и отзыв до публикации при точном owner/lease/frame/resource. Оставить ASB, SourcePose, source.claim и ArmFrame/Step/Drain самостоятельными путями. Не повторять dedicated graph и paused/RDP/menu без нового основания. Активация требует общего пути по картам и профилям, соответствующих компонентов, ASan, GAME/ABI и измерения стоимости. Logical7000/Look/Training→us_intro остаются pending E0299. Original ENGINE/GAME при равной работе остаётся эталоном; сохранять 20Гц, порядок и partial/resume."
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1554,10 +1554,10 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "iteration": 309,
-      "experiment": "E0311",
-      "status": "UNAPPLIED_ISSUED_CLOSED_CONTROLLER_QUERY_ORIGIN_PASS",
-      "source_parent": "19aa10330bdd399d130d16e50144926053711d8a",
+      "iteration": 310,
+      "experiment": "E0312",
+      "status": "UNAPPLIED_NATIVE_PARTIAL_POSE_GATE_AND_REAL_INIT",
+      "source_parent": "7534253fb3939a51dde422c8a09f9c797b206aea",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
@@ -1576,38 +1576,38 @@
         "src/game/gsc_host/g_cod1_actor_scripted_frame.inc",
         "src/game/gsc_host/g_cod1_actor_look_host.inc",
         "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc",
-        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc"
+        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc",
+        "src/game/gsc_host/g_cod1_actor_controller_animation.inc",
+        "src/game/gsc_host/g_cod1_actor_face_tags.inc"
       ],
-      "delta_from_E0310": [
-        "src/game/cod1_gsc/gsc_fixture.c",
-        "src/game/cod1_gsc/gsc_vm_spatial_natives.inc",
-        "src/game/cod1_gsc/gsc_spatial_borrow.h",
+      "delta_from_E0311": [
         "src/game/gsc_host/g_cod1_training_turret_host.inc",
-        "src/game/g_cod1_spatial_borrow.h",
-        "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc",
-        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc"
+        "src/game/gsc_host/g_cod1_actor_pose_read.h",
+        "src/game/gsc_host/g_cod1_actor_pose_read.inc",
+        "src/game/gsc_host/g_cod1_actor_look_host.inc",
+        "src/game/gsc_host/g_cod1_actor_controller_animation.inc",
+        "src/game/gsc_host/g_cod1_actor_face_tags.inc"
       ],
+      "native_placed_INIT_returned": 10,
+      "native_clock_selected": 10,
+      "native_controller_prepared": 0,
+      "native_partial_reads": 0,
       "configurations": [
         "plain",
         "ASan"
       ],
-      "phase_cases_per_configuration": 16,
       "ASB_regression_cases_per_configuration": 16,
-      "issued_direct": 4,
-      "automatic_tail_without_receipt": 4,
-      "issued_late_retirements": 4,
-      "open_without_closed_receipt": 4,
+      "closed_without_native_owner_cases_per_configuration": 4,
       "actual_GAME_Phase6_pose": false,
       "actual_GAME_busy_borrow": false,
-      "actual_GAME_bootstrap": false,
       "proposed_GAME_compile": true,
       "proposed_ABI_run": true,
-      "proposed_GAME_sha256": "2cc4676999e1be4b99c0c14de41b70e6a74471851cf20ccc8807c68dd364784a",
+      "proposed_GAME_sha256": "394bf253696093e3b5cd09528e02f18e2d5a087c8c0dcbc0c9cf638ea04c2765",
       "active_GAME_reused_from": 301,
       "game_acceptance": "PENDING_E0299_INPUT",
       "performance_claim": false,
-      "evidence": "evidence/iteration-0309/README.md",
-      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённые E0310/E0311. Следом соединить чистое доказательство issued closed-frame VM с реальным владельцем GAME ActorControllerAnimationStep и с подготовленной current/partial строкой после Step→Drain. Начать с штатного placed/spawn INIT и durable lease из сохранённого E0287 пути; анимационный шаг должен сам выдать все внутренние флаги. ActorControllerAnimationCurrent вызывает api.current, которое требует !executing_task; внутри GetEye нужен чистый fence живого native owner, точные actor/runtime/catalog/frame/lease и повторная проверка строки/ресурса перед публикацией. Оставить отдельные source.claim, ArmFrame/Step/Drain, открытое чтение E0310 и automatic phase6 tail. До активации проверить живой notify/partial/resume и row retirement, общий маршрут по картам и профилям, необходимые ASan/GAME/ABI и стоимость. Logical7000/Look/Training→us_intro остаются pending E0299 desktop/input. Original ENGINE/GAME при равной работе остаётся эталоном, 20Гц и порядок сохраняются, 2мс не критерий."
+      "evidence": "evidence/iteration-0310/README.md",
+      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0312. Десять actual placed INIT и выбор scripted clock уже подтверждены native GAME; dedicated graph mode2 останавливается после них на maps/_load:51 без подключённого игрока. Следом нужен штатный ClientBegin→post-init→AnimationStep в наблюдаемом сеансе с живым current/partial деревом. Проверить реальную подготовку, Step→Drain→issued run_current→GetEye→resume и отзыв до публикации при точном owner/lease/frame/resource. Оставить ASB, SourcePose, source.claim и ArmFrame/Step/Drain самостоятельными путями. Не повторять dedicated graph и paused/RDP/menu без нового основания. Активация требует общего пути по картам и профилям, соответствующих компонентов, ASan, GAME/ABI и измерения стоимости. Logical7000/Look/Training→us_intro остаются pending E0299. Original ENGINE/GAME при равной работе остаётся эталоном; сохранять 20Гц, порядок и partial/resume."
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1856,8 +1856,8 @@
     "next_independent_task": {
       "id": "USER-20261210_READONLY_FRAME_VS_CLOCK_AUTHORITY",
       "status": "IN_PROGRESS",
-      "mechanism": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённые E0310/E0311. Следом соединить чистое доказательство issued closed-frame VM с реальным владельцем GAME ActorControllerAnimationStep и с подготовленной current/partial строкой после Step→Drain. Начать с штатного placed/spawn INIT и durable lease из сохранённого E0287 пути; анимационный шаг должен сам выдать все внутренние флаги. ActorControllerAnimationCurrent вызывает api.current, которое требует !executing_task; внутри GetEye нужен чистый fence живого native owner, точные actor/runtime/catalog/frame/lease и повторная проверка строки/ресурса перед публикацией. Оставить отдельные source.claim, ArmFrame/Step/Drain, открытое чтение E0310 и automatic phase6 tail. До активации проверить живой notify/partial/resume и row retirement, общий маршрут по картам и профилям, необходимые ASan/GAME/ABI и стоимость. Logical7000/Look/Training→us_intro остаются pending E0299 desktop/input. Original ENGINE/GAME при равной работе остаётся эталоном, 20Гц и порядок сохраняются, 2мс не критерий.",
-      "evidence": "evidence/iteration-0309/README.md"
+      "mechanism": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0312. Десять actual placed INIT и выбор scripted clock уже подтверждены native GAME; dedicated graph mode2 останавливается после них на maps/_load:51 без подключённого игрока. Следом нужен штатный ClientBegin→post-init→AnimationStep в наблюдаемом сеансе с живым current/partial деревом. Проверить реальную подготовку, Step→Drain→issued run_current→GetEye→resume и отзыв до публикации при точном owner/lease/frame/resource. Оставить ASB, SourcePose, source.claim и ArmFrame/Step/Drain самостоятельными путями. Не повторять dedicated graph и paused/RDP/menu без нового основания. Активация требует общего пути по картам и профилям, соответствующих компонентов, ASan, GAME/ABI и измерения стоимости. Logical7000/Look/Training→us_intro остаются pending E0299. Original ENGINE/GAME при равной работе остаётся эталоном; сохранять 20Гц, порядок и partial/resume.",
+      "evidence": "evidence/iteration-0310/README.md"
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -3462,6 +3462,70 @@
       "performance_claim": false,
       "evidence": "evidence/iteration-0309/README.md",
       "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённые E0310/E0311. Следом соединить чистое доказательство issued closed-frame VM с реальным владельцем GAME ActorControllerAnimationStep и с подготовленной current/partial строкой после Step→Drain. Начать с штатного placed/spawn INIT и durable lease из сохранённого E0287 пути; анимационный шаг должен сам выдать все внутренние флаги. ActorControllerAnimationCurrent вызывает api.current, которое требует !executing_task; внутри GetEye нужен чистый fence живого native owner, точные actor/runtime/catalog/frame/lease и повторная проверка строки/ресурса перед публикацией. Оставить отдельные source.claim, ArmFrame/Step/Drain, открытое чтение E0310 и automatic phase6 tail. До активации проверить живой notify/partial/resume и row retirement, общий маршрут по картам и профилям, необходимые ASan/GAME/ABI и стоимость. Logical7000/Look/Training→us_intro остаются pending E0299 desktop/input. Original ENGINE/GAME при равной работе остаётся эталоном, 20Гц и порядок сохраняются, 2мс не критерий."
+    },
+    "native_partial_pose_window_proposal": {
+      "iteration": 310,
+      "experiment": "E0312",
+      "status": "UNAPPLIED_NATIVE_PARTIAL_POSE_GATE_AND_REAL_INIT",
+      "source_parent": "7534253fb3939a51dde422c8a09f9c797b206aea",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+      "production_changed": false,
+      "proposal_applied": false,
+      "proposed_files": [
+        "src/game/cod1_gsc/gsc_fixture.c",
+        "src/game/cod1_gsc/gsc_vm_spatial_natives.inc",
+        "src/game/cod1_gsc/gsc_session.c",
+        "src/game/cod1_gsc/gsc_spatial_borrow.h",
+        "src/game/cod1_gsc/gsc_session_animation_namespace.inc",
+        "src/game/gsc_host/g_cod1_training_turret_host.inc",
+        "src/game/g_cod1_spatial_borrow.h",
+        "src/game/gsc_host/g_cod1_actor_pose_read.h",
+        "src/game/gsc_host/g_cod1_actor_pose_read.inc",
+        "src/game/gsc_host/g_cod1_actor_face_frame.inc",
+        "src/game/gsc_host/g_cod1_actor_scripted_frame.inc",
+        "src/game/gsc_host/g_cod1_actor_look_host.inc",
+        "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc",
+        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc",
+        "src/game/gsc_host/g_cod1_actor_controller_animation.inc",
+        "src/game/gsc_host/g_cod1_actor_face_tags.inc"
+      ],
+      "delta_from_E0311": [
+        "src/game/gsc_host/g_cod1_training_turret_host.inc",
+        "src/game/gsc_host/g_cod1_actor_pose_read.h",
+        "src/game/gsc_host/g_cod1_actor_pose_read.inc",
+        "src/game/gsc_host/g_cod1_actor_look_host.inc",
+        "src/game/gsc_host/g_cod1_actor_controller_animation.inc",
+        "src/game/gsc_host/g_cod1_actor_face_tags.inc"
+      ],
+      "native_placed_INIT_returned": 10,
+      "native_clock_selected": 10,
+      "native_controller_prepared": 0,
+      "native_partial_reads": 0,
+      "configurations": [
+        "plain",
+        "ASan"
+      ],
+      "ASB_regression_cases_per_configuration": 16,
+      "closed_without_native_owner_cases_per_configuration": 4,
+      "actual_GAME_Phase6_pose": false,
+      "actual_GAME_busy_borrow": false,
+      "proposed_GAME_compile": true,
+      "proposed_ABI_run": true,
+      "proposed_GAME_sha256": "394bf253696093e3b5cd09528e02f18e2d5a087c8c0dcbc0c9cf638ea04c2765",
+      "active_GAME_reused_from": 301,
+      "game_acceptance": "PENDING_E0299_INPUT",
+      "performance_claim": false,
+      "evidence": "evidence/iteration-0310/README.md",
+      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0312. Десять actual placed INIT и выбор scripted clock уже подтверждены native GAME; dedicated graph mode2 останавливается после них на maps/_load:51 без подключённого игрока. Следом нужен штатный ClientBegin→post-init→AnimationStep в наблюдаемом сеансе с живым current/partial деревом. Проверить реальную подготовку, Step→Drain→issued run_current→GetEye→resume и отзыв до публикации при точном owner/lease/frame/resource. Оставить ASB, SourcePose, source.claim и ArmFrame/Step/Drain самостоятельными путями. Не повторять dedicated graph и paused/RDP/menu без нового основания. Активация требует общего пути по картам и профилям, соответствующих компонентов, ASan, GAME/ABI и измерения стоимости. Logical7000/Look/Training→us_intro остаются pending E0299. Original ENGINE/GAME при равной работе остаётся эталоном; сохранять 20Гц, порядок и partial/resume."
+    },
+    "actual_native_INIT_observation": {
+      "iteration": 310,
+      "returned": 10,
+      "clock_selected": 10,
+      "observed_GAME_sha256": "667d20f035eca2f40b4566971cca5a85b6c68173b03c91b71328a462f24c34c5",
+      "scope": "dedicated mode2; init success before start refusal",
+      "evidence": "evidence/iteration-0310/NATIVE_INIT.json"
     }
   },
   "pending_game_acceptance": [
@@ -4186,7 +4250,7 @@
   "next_architecture_task": {
     "id": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION",
     "status": "IN_PROGRESS",
-    "mechanism": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённые E0310/E0311. Следом соединить чистое доказательство issued closed-frame VM с реальным владельцем GAME ActorControllerAnimationStep и с подготовленной current/partial строкой после Step→Drain. Начать с штатного placed/spawn INIT и durable lease из сохранённого E0287 пути; анимационный шаг должен сам выдать все внутренние флаги. ActorControllerAnimationCurrent вызывает api.current, которое требует !executing_task; внутри GetEye нужен чистый fence живого native owner, точные actor/runtime/catalog/frame/lease и повторная проверка строки/ресурса перед публикацией. Оставить отдельные source.claim, ArmFrame/Step/Drain, открытое чтение E0310 и automatic phase6 tail. До активации проверить живой notify/partial/resume и row retirement, общий маршрут по картам и профилям, необходимые ASan/GAME/ABI и стоимость. Logical7000/Look/Training→us_intro остаются pending E0299 desktop/input. Original ENGINE/GAME при равной работе остаётся эталоном, 20Гц и порядок сохраняются, 2мс не критерий.",
+    "mechanism": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0312. Десять actual placed INIT и выбор scripted clock уже подтверждены native GAME; dedicated graph mode2 останавливается после них на maps/_load:51 без подключённого игрока. Следом нужен штатный ClientBegin→post-init→AnimationStep в наблюдаемом сеансе с живым current/partial деревом. Проверить реальную подготовку, Step→Drain→issued run_current→GetEye→resume и отзыв до публикации при точном owner/lease/frame/resource. Оставить ASB, SourcePose, source.claim и ArmFrame/Step/Drain самостоятельными путями. Не повторять dedicated graph и paused/RDP/menu без нового основания. Активация требует общего пути по картам и профилям, соответствующих компонентов, ASan, GAME/ABI и измерения стоимости. Logical7000/Look/Training→us_intro остаются pending E0299. Original ENGINE/GAME при равной работе остаётся эталоном; сохранять 20Гц, порядок и partial/resume.",
     "document": "ANIMATION_COMMAND_PHASE_REVIEW.md",
     "regression_subtask": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY",
     "previous_task": {
@@ -4207,9 +4271,9 @@
       "evidence": "evidence/iteration-0296/README.md"
     },
     "dependencies": [
+      "E0312 actual native placed INIT and close-scope ASB refusal/regression",
       "E0311 exact issued closed-controller bucket provenance",
-      "E0310 open-native ASB/GetEye and deferred VM publication",
-      "E0287 genuine native GAME producer route and E0300 partial/notify re-entry"
+      "E0300 partial/notify re-entry and live ClientBegin route"
     ],
     "acceptance": [
       "Typed synchronous query read bound to allocation/time/frame/tree/resource/final callback fences",
@@ -4217,7 +4281,7 @@
       "Actual producers/consumers qualified without fake native state, components/ASan then GAME/ABI before activation"
     ],
     "parent_task_id": "USER-20261210_ANIMATION_COMMAND_PHASE_ARCHITECTURE",
-    "current_subtask_id": "REAL_NATIVE_CONTROLLER_READONLY_ROW"
+    "current_subtask_id": "LIVE_NATIVE_CONTROLLER_PARTIAL_GETEYE"
   },
   "current_test_build": {
     "source_commit": "b80197ac7d19ee6dbeb936fffc3eaa28de6c0775",

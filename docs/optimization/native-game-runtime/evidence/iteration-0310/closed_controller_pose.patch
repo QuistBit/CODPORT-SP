@@ -1,0 +1,924 @@
+--- a/src/game/cod1_gsc/gsc_fixture.c
++++ b/src/game/cod1_gsc/gsc_fixture.c
+@@ -335,6 +335,8 @@
+                     GscEntityOriginMethodHost origin_method;int origin_method_enabled,origin_method_busy;
+     GscEntityLinkHost entity_links;int entity_links_enabled;
+                     GscSpatialNativeHost spatial_natives;int spatial_natives_enabled,entity_coordinates_enabled;
++                    struct GscSpatialDispatch*spatial_dispatch;uint64_t spatial_next_dispatch;
++                    const struct R243ControllerStep*r243_spatial_bucket_step;
+                     GscEntityMethodHost entity_methods; int entity_methods_enabled,entity_method_busy;
+                     GscSpawnerTeamMethodHost spawner_team;int spawner_team_enabled;
+                     GscActorCriticalHost actor_critical;int actor_critical_enabled;GscActorScriptStateHost r243_script_state;int r243_script_state_enabled;
+@@ -473,10 +475,11 @@
+ static int stack_frame_owners_private(const GscRuntime*,const void*,size_t);
+ static int native_turret_storage_overlap(const GscRuntime*,const void*,size_t);
+ static int prepared_entry_script_scope_private(const GscRuntime*,const void*,size_t);
++static int spatial_dispatch_private(const GscRuntime*,const void*,size_t);
+ static GSC_STATE_INLINE int runtime_private_overlap(const GscRuntime*r,const void*p,size_t bytes){
+  if(!r||!bytes)return 0;
+  if(r->state_arena_busy){rfail((GscRuntime*)r,0,"state arena allocator reentered");return 1;}
+- return prepared_entry_script_scope_private(r,p,bytes)||native_turret_storage_overlap(r,p,bytes)||Cod1ModelStringOverlap(p,bytes,r,sizeof(*r))||
++ return spatial_dispatch_private(r,p,bytes)||prepared_entry_script_scope_private(r,p,bytes)||native_turret_storage_overlap(r,p,bytes)||Cod1ModelStringOverlap(p,bytes,r,sizeof(*r))||
+   (r->r54_dirty_scope&&Cod1ModelStringOverlap(p,bytes,r->r54_dirty_scope,r->r54_dirty_scope_bytes))||
+   (r->r55_breakdown_scope&&Cod1ModelStringOverlap(p,bytes,r->r55_breakdown_scope,sizeof(*r->r55_breakdown_scope)))||
+   (r->extra_tasks && Cod1ModelStringOverlap(p,bytes,r->extra_tasks,(size_t)r->extra_capacity*sizeof(*r->extra_tasks)))||
+--- a/src/game/cod1_gsc/gsc_vm_spatial_natives.inc
++++ b/src/game/cod1_gsc/gsc_vm_spatial_natives.inc
+@@ -1,3 +1,68 @@
++#include "gsc_spatial_borrow.h"
++static int r243_spatial_controller_read(const GscRuntime*,GscSpatialControllerRead*);
++typedef struct GscSpatialDispatch {
++ GscRuntime*r;Task*task;void*budget;const GscSpatialNativeRequest*input;
++ GscSpatialNativeReceipt receipt;GscEntityExecutionCertificate actor;
++ GscMapExecutionCertificate map;GscSpatialNativeHost host;int checking;
++ GscSpatialComplete complete;void*completion;size_t completion_bytes;
++} GscSpatialDispatch;
++static int spatial_dispatch_private(const GscRuntime*r,const void*p,size_t n){
++ const GscSpatialDispatch*d=r?r->spatial_dispatch:NULL;
++ return d&&(Cod1ModelStringOverlap(p,n,d,sizeof(*d))||
++  Cod1ModelStringOverlap(p,n,d->input,sizeof(*d->input))||
++  (d->completion&&Cod1ModelStringOverlap(p,n,d->completion,d->completion_bytes)));
++}
++static int spatial_dispatch_scope(const GscSpatialDispatch*d){
++ GscRuntime*r=d?d->r:NULL;Task*t=d?d->task:NULL;
++ GscSpatialControllerRead controller;
++ return r&&t&&r->spatial_dispatch==d&&!d->checking&&!r->error[0]&&
++  r->entity_method_busy&&!r->entity_field_busy&&!r->entity_prepare_busy&&
++  !r->entity_certificate_busy&&!r->entity_inheritance_busy&&!r->state_arena_busy&&
++  r->executing_task==t&&task_member(r,t)&&t->status!=TASK_DEAD&&
++  t->serial==d->receipt.task_serial&&r->array_token==d->receipt.runtime_identity&&
++  r->execution_budget==d->budget&&r->now_ms==d->receipt.request.now_ms&&
++  r->r237_frame_generation==d->receipt.frame_generation&&
++  r->r237_frame_time_root==d->receipt.frame_time_root&&r->r237_frame_open==d->receipt.frame_open&&
++  !memcmp(&t->certificate,&d->actor,sizeof(d->actor))&&
++  !memcmp(&t->map_certificate,&d->map,sizeof(d->map))&&
++  !memcmp(&r->spatial_natives,&d->host,sizeof(d->host))&&
++  d->input&&!memcmp(d->input,&d->receipt.request,sizeof(*d->input))&&
++  (!d->receipt.controller.actor_serial||
++   (r243_spatial_controller_read(r,&controller)&&!memcmp(&controller,&d->receipt.controller,sizeof(controller))));
++}
++static int spatial_dispatch_current(void*context){
++ GscSpatialDispatch*d=context;int ok;
++ if(!spatial_dispatch_scope(d))return 0;
++ d->checking=1;ok=player_native_current(d->r);d->checking=0;
++ return ok&&spatial_dispatch_scope(d);
++}
++static int spatial_dispatch_input(const GscRuntime*r,const GscSpatialNativeRequest*q,
++ int(*current)(void*),void*context){
++ const GscSpatialDispatch*d=r?r->spatial_dispatch:NULL;
++ return d&&q==d->input&&current==spatial_dispatch_current&&context==d&&spatial_dispatch_scope(d);
++}
++int gsc_runtime_spatial_request_receipt(const GscRuntime*r,const GscSpatialNativeRequest*q,size_t n,
++ int(*current)(void*),void*context,GscSpatialNativeReceipt*out){
++ if(n!=sizeof(*q)||!out||!spatial_dispatch_input(r,q,current,context)||
++    !gsc_runtime_storage_separate(r,out,sizeof(*out))||
++    Cod1ModelStringOverlap(q,sizeof(*q),out,sizeof(*out)))return 0;
++ *out=r->spatial_dispatch->receipt;return 1;
++}
++int gsc_runtime_spatial_request_current(const GscRuntime*r,const GscSpatialNativeReceipt*receipt,
++ const GscSpatialNativeRequest*q,int(*current)(void*),void*context){
++ return receipt&&spatial_dispatch_input(r,q,current,context)&&
++  !memcmp(receipt,&r->spatial_dispatch->receipt,sizeof(*receipt));
++}
++int gsc_runtime_spatial_stage_completion(GscRuntime*r,const GscSpatialNativeReceipt*receipt,
++ const GscSpatialNativeRequest*q,int(*f)(void*),void*x,GscSpatialComplete complete,void*payload,size_t bytes){
++ GscSpatialDispatch*d;
++ if(!gsc_runtime_spatial_request_current(r,receipt,q,f,x)||q->kind!=GSC_SPATIAL_GET_EYE||
++    !complete||!payload||!bytes||!gsc_runtime_storage_separate(r,payload,bytes))return 0;
++ d=r->spatial_dispatch;
++ if(d->complete)return 0;
++ d->complete=complete;d->completion=payload;d->completion_bytes=bytes;
++ return 1;
++}
+ static int node_ref_live(GscRuntime *,const GscNodeRef *,int,int *);
+ /* Read-only typed engine queries. No native pointer escapes the callback and
+  * no result is published after cancellation or retirement of either entity. */
+@@ -14,14 +79,14 @@
+ }
+ static int spatial_native_invoke(GscRuntime *r,const Value *receiver,int descriptor,
+                                  const Value *args,int argc,int line,Value *out) {
+-    GscSpatialNativeRequest request,expected;
+-    GscSpatialNativeResult result;Value staged;char error[384];int kind,finished,ok,j;
++    GscSpatialNativeRequest request,expected;GscSpatialDispatch dispatch;
++    GscSpatialNativeResult result;Value staged;char error[384];int kind,finished,ok,j,status=0;
+     kind=spatial_method_kind(descriptor);
+     if(!r->spatial_natives_enabled||!kind||!receiver||receiver->kind!=V_ENTITY||
+        argc!=(kind==GSC_SPATIAL_IS_TOUCHING?1:0)||(argc&&!args))
+         return rfail(r,line,"spatial native capability, receiver or arity unavailable");
+     if(argc&&args[0].kind!=V_ENTITY)return rfail(r,line,"istouching requires an entity argument");
+-    if(r->entity_method_busy||r->entity_field_busy||r->entity_inheritance_busy||
++    if(r->spatial_dispatch||r->entity_method_busy||r->entity_field_busy||r->entity_inheritance_busy||
+        r->entity_prepare_busy||r->entity_certificate_busy)return rfail(r,line,"spatial native callback reentered");
+     memset(&request,0,sizeof(request));memset(&result,0,sizeof(result));memset(&staged,0,sizeof(staged));
+     request.receiver=receiver->entity;request.kind=kind;request.now_ms=r->now_ms;
+@@ -30,32 +95,67 @@
+     finished=entity_method_finish(r,&expected.receiver,line);
+     if(finished>=0&&argc)finished=entity_method_finish(r,&expected.other,line);
+     if(finished<0){r->entity_method_busy=0;return finished==-2;}
++    if(!r->executing_task||!r->executing_task->serial||r->spatial_next_dispatch==UINT64_MAX){
++        r->entity_method_busy=0;return rfail(r,line,"spatial dispatch lacks a live task or sequence");}
++    memset(&dispatch,0,sizeof(dispatch));dispatch.r=r;dispatch.task=r->executing_task;
++    dispatch.budget=r->execution_budget;dispatch.input=&request;dispatch.host=r->spatial_natives;
++    dispatch.actor=dispatch.task->certificate;dispatch.map=dispatch.task->map_certificate;
++    dispatch.receipt.dispatch=++r->spatial_next_dispatch;
++    dispatch.receipt.runtime_identity=r->array_token;dispatch.receipt.task_serial=dispatch.task->serial;
++    dispatch.receipt.frame_generation=r->r237_frame_generation;
++    dispatch.receipt.frame_time_root=r->r237_frame_time_root;
++    dispatch.receipt.frame_open=r->r237_frame_open;
++    if(kind==GSC_SPATIAL_GET_EYE&&r->r243_spatial_bucket_step)
++        (void)r243_spatial_controller_read(r,&dispatch.receipt.controller);
++    dispatch.receipt.request=request;r->spatial_dispatch=&dispatch;
+     error[0]=0;ok=r->spatial_natives.invoke(r->spatial_natives.user,&request,&result,
+-        error,sizeof(error),player_native_current,r);error[sizeof(error)-1]=0;
+-    if(r->error[0]){r->entity_method_busy=0;return 0;}
+-    if(!entity_task_current(r)){r->entity_method_busy=0;return !r->error[0];}
+-    if(ok!=1){r->entity_method_busy=0;return rfail(r,line,"spatial native refused: %s",error[0]?error:"host callback failed");}
+-    if(memcmp(&request,&expected,sizeof(request))){r->entity_method_busy=0;return rfail(r,line,"spatial native mutated its borrowed request");}
++        error,sizeof(error),spatial_dispatch_current,&dispatch);
++    if(dispatch.complete)dispatch.checking=1;else r->spatial_dispatch=NULL;
++    error[sizeof(error)-1]=0;
++    if(r->error[0])goto done;
++    if(!entity_task_current(r)){status=!r->error[0];goto done;}
++    if(ok!=1){rfail(r,line,"spatial native refused: %s",error[0]?error:"host callback failed");goto done;}
++    if(memcmp(&request,&expected,sizeof(request))){rfail(r,line,"spatial native mutated its borrowed request");goto done;}
+     finished=entity_method_finish(r,&expected.receiver,line);
+     if(finished>=0&&argc)finished=entity_method_finish(r,&expected.other,line);
+-    r->entity_method_busy=0;if(finished<0)return finished==-2;
++    if(finished<0){status=finished==-2;goto done;}
++    if(!dispatch.complete)r->entity_method_busy=0;
+     if(kind==GSC_SPATIAL_IS_TOUCHING){
+-        if(result.kind!=GSC_SPATIAL_RESULT_INT||(result.value!=0&&result.value!=1))
+-            return rfail(r,line,"spatial native returned an invalid boolean");
++        if(result.kind!=GSC_SPATIAL_RESULT_INT||(result.value!=0&&result.value!=1)){
++            rfail(r,line,"spatial native returned an invalid boolean");goto done;
++        }
+         scalar_integer(&staged,result.value);
+     }else if(kind==GSC_SPATIAL_STANDING_NODE){
+-        if(result.kind!=GSC_SPATIAL_RESULT_NODE)return rfail(r,line,"expected standing node result");
++        if(result.kind!=GSC_SPATIAL_RESULT_NODE){rfail(r,line,"expected standing node result");goto done;}
++        r->entity_method_busy=0;
+         if(result.value){
+             int alive;
+             staged.kind=V_NODE;
+             staged.node.epoch=((uint64_t)result.node.epochHi<<32)|result.node.epochLo;
+             staged.node.index=result.node.index;staged.node.generation=(uint32_t)result.value;
+-            if(!node_ref_live(r,&staged.node,line,&alive)||!alive)return rfail(r,line,"standing node retired");
++            if(!node_ref_live(r,&staged.node,line,&alive)||!alive){rfail(r,line,"standing node retired");goto done;}
+         }
+     }else{
+-        if(result.kind!=GSC_SPATIAL_RESULT_VECTOR)return rfail(r,line,"spatial native returned the wrong vector kind");
++        if(result.kind!=GSC_SPATIAL_RESULT_VECTOR){rfail(r,line,"spatial native returned the wrong vector kind");goto done;}
+         staged.kind=V_VECTOR;
+-        for(j=0;j<3;++j){if(!isfinite(result.vector[j]))return rfail(r,line,"spatial native returned a nonfinite vector");staged.vector[j]=result.vector[j];}
++        for(j=0;j<3;++j){
++            if(!isfinite(result.vector[j])){rfail(r,line,"spatial native returned a nonfinite vector");goto done;}
++            staged.vector[j]=result.vector[j];
++        }
+     }
+-    if(out)*out=staged;return 1;
++    if(dispatch.complete){
++        dispatch.checking=0;
++        ok=spatial_dispatch_scope(&dispatch);
++        dispatch.checking=1;
++        if(!ok){rfail(r,line,"spatial completion lost its VM owner");goto done;}
++        ok=dispatch.complete(dispatch.completion,&result);
++        dispatch.complete=NULL;dispatch.completion=NULL;dispatch.completion_bytes=0;
++        if(ok!=1){rfail(r,line,"spatial completion lost its GAME owner");goto done;}
++    }
++    if(out)*out=staged;
++    status=1;
++done:
++    if(dispatch.complete)dispatch.complete(dispatch.completion,NULL);
++    r->spatial_dispatch=NULL;r->entity_method_busy=0;
++    return status;
+ }
+--- a/src/game/cod1_gsc/gsc_session.c
++++ b/src/game/cod1_gsc/gsc_session.c
+@@ -1,4 +1,5 @@
+ #include "gsc_session.h"
++#include "gsc_spatial_borrow.h"
+ #include "gsc_native_turret_events.h"
+ #include "gsc_actor_presence.h"
+ #include "gsc_declaration_namespace.h"
+@@ -51,6 +52,7 @@
+ #ifndef GSC_SESSION_FREE
+ #define GSC_SESSION_FREE free
+ #endif
++static int session_spatial_private(const GscSession*,const void*,size_t);
+ struct GscSession { int actor_graph_query,actor_graph_check_busy;GscEntityRef actor_graph_row;uint64_t actor_graph_program; uint64_t node_graph_id,node_graph_receipt,node_graph_pin,node_graph_pin_id;void (*node_graph_retire)(uint64_t); GscSessionNodeProgramPlan node_program;int node_program_enabled,node_program_busy,node_program_admitted,node_admission_attempted;GscSessionNodeScriptSelection node_script_selection;int node_scripts_enabled,node_script_phase,node_script_map_busy; int stance_query_enabled;R243StanceHost stance_provider;int move_delta_query_enabled;R243MoveDeltaHost move_delta_provider;int actor_float_query_enabled;unsigned actor_float_profile_mask;R243ActorFloatHost actor_float_provider;R243AnimTimeHost animtime_provider;int animtime_query_enabled;
+     GscSessionHost host;
+     GscProgram *program;
+@@ -90,7 +92,7 @@
+     GscEntityLinkHost entity_links;int entity_links_enabled;
+     GscDeleteTransactionHost delete_transactions;int delete_transactions_enabled;
+     GscLoopFxHost loop_fx;int loop_fx_enabled;
+-    GscSpatialNativeHost spatial_natives;int spatial_natives_enabled;
++    GscSpatialNativeHost spatial_natives;int spatial_natives_enabled;struct SessionSpatialLease*spatial_dispatch;
+     GscNodeQueryHost node_queries;int node_queries_enabled;
+     GscVehicleNodeHost vehicle_nodes;int vehicle_nodes_enabled;
+     GscAiArrayHost ai_arrays;int ai_arrays_enabled;
+@@ -1622,18 +1624,77 @@
+  if(memcmp(&copy,&expected,sizeof(copy)))return session_reject(error,cap,"player host mutated its borrowed request");
+  *out=result;return 1;
+ }
++typedef struct SessionSpatialLease {
++ SessionPlayerLease base;GscRuntime*runtime;GscSpatialNativeHost host;
++ const GscSpatialNativeRequest*input,*forwarded;GscSpatialNativeRequest expected;
++ GscSessionSpatialReceipt receipt;int checking;
++} SessionSpatialLease;
++static int session_spatial_private(const GscSession*s,const void*p,size_t n){
++ const SessionSpatialLease*l=s?s->spatial_dispatch:NULL;
++ return l&&(session_animation_namespace_overlap(p,n,l,sizeof(*l))||
++  session_animation_namespace_overlap(p,n,l->input,sizeof(*l->input))||
++  session_animation_namespace_overlap(p,n,l->forwarded,sizeof(*l->forwarded)));
++}
++static int session_spatial_scope(const SessionSpatialLease*l){
++ const GscSession*s=l?l->base.session:NULL;int host;
++ return s&&s->spatial_dispatch==l&&!l->checking&&s->busy&&!s->abort_requested&&
++  s->view.state==GSC_SESSION_RUNNING&&!s->view.error[0]&&s->runtime==l->runtime&&
++  s->view.session_id==l->receipt.session_id&&l->base.id==l->receipt.session_id&&
++  !memcmp(&s->spatial_natives,&l->host,sizeof(l->host))&&
++  r243_command_host_time((GscSession*)s,l->expected.now_ms,&host)&&host==l->receipt.host_ms&&
++  !memcmp(&l->expected,&l->receipt.vm.request,sizeof(l->expected))&&
++  l->forwarded&&!memcmp(l->forwarded,&l->expected,sizeof(l->expected))&&
++  gsc_runtime_spatial_request_current(l->runtime,&l->receipt.vm,l->input,l->base.current,l->base.context);
++}
++static int session_spatial_current(void*context){
++ SessionSpatialLease*l=context;int ok;if(!session_spatial_scope(l))return 0;
++ l->checking=1;ok=session_player_current(&l->base);l->checking=0;
++ return ok&&session_spatial_scope(l);
++}
++static int session_spatial_input(const GscSession*s,const GscSpatialNativeRequest*q,int(*f)(void*),void*x){
++ const SessionSpatialLease*l=s?s->spatial_dispatch:NULL;
++ return l&&q==l->forwarded&&f==session_spatial_current&&x==l&&session_spatial_scope(l);
++}
++int gsc_session_spatial_request_receipt(const GscSession*s,uint64_t id,const GscSpatialNativeRequest*q,
++ int(*f)(void*),void*x,GscSessionSpatialReceipt*out){
++ if(!out||!session_spatial_input(s,q,f,x)||id!=s->spatial_dispatch->receipt.session_id||
++    session_animation_namespace_private(s,out,sizeof(*out))||
++    !gsc_runtime_storage_separate(s->runtime,out,sizeof(*out)))return 0;
++ *out=s->spatial_dispatch->receipt;return 1;
++}
++int gsc_session_spatial_request_current(const GscSession*s,const GscSessionSpatialReceipt*receipt,
++ const GscSpatialNativeRequest*q,int(*f)(void*),void*x){
++ return receipt&&session_spatial_input(s,q,f,x)&&
++  !memcmp(receipt,&s->spatial_dispatch->receipt,sizeof(*receipt));
++}
++int gsc_session_spatial_stage_completion(const GscSession*s,const GscSessionSpatialReceipt*receipt,
++ const GscSpatialNativeRequest*q,int(*f)(void*),void*x,GscSpatialComplete complete,void*payload,size_t bytes){
++ const SessionSpatialLease*l;
++ if(!gsc_session_spatial_request_current(s,receipt,q,f,x)||session_animation_namespace_private(s,payload,bytes))return 0;
++ l=s->spatial_dispatch;
++ return gsc_runtime_spatial_stage_completion(l->runtime,&receipt->vm,l->input,
++  l->base.current,l->base.context,complete,payload,bytes);
++}
+ static int session_spatial_native(void *user,const GscSpatialNativeRequest *request,
+  GscSpatialNativeResult *out,char *error,size_t cap,int (*current)(void *),void *context) {
+- GscSession *s=user;GscSpatialNativeRequest copy,expected;GscSpatialNativeResult result;SessionPlayerLease lease;int ok;
+- if(!s||!request||!out||!s->spatial_natives_enabled||!s->spatial_natives.invoke)
+-  return session_reject(error,cap,"spatial native outside selected session");
+- lease.session=s;lease.id=s->view.session_id;lease.current=current;lease.context=context;
+- if(!session_player_current(&lease))return session_reject(error,cap,"spatial native session lease expired");
+- copy=*request;memcpy(&expected,&copy,sizeof(copy));memset(&result,0,sizeof(result));
+- ok=s->spatial_natives.invoke(s->spatial_natives.user,&copy,&result,error,cap,session_player_current,&lease);
+- if(ok!=1||!session_player_current(&lease))return 0;
+- if(memcmp(&copy,&expected,sizeof(copy)))return session_reject(error,cap,"spatial host mutated its borrowed request");
+- *out=result;return 1;
++ GscSession*s=user;SessionSpatialLease lease;GscSpatialNativeRequest copy;
++ GscSpatialNativeResult result;int ok;
++ if(!s||!request||!out||!s->spatial_natives_enabled||!s->spatial_natives.invoke||s->spatial_dispatch)
++  return session_reject(error,cap,"spatial native outside selected or fresh session");
++ memset(&lease,0,sizeof(lease));lease.base.session=s;lease.base.id=s->view.session_id;
++ lease.base.current=current;lease.base.context=context;lease.runtime=s->runtime;lease.host=s->spatial_natives;
++ lease.input=request;lease.expected=copy=*request;lease.forwarded=&copy;
++ lease.receipt.session_id=s->view.session_id;
++ if(!gsc_runtime_spatial_request_receipt(s->runtime,request,sizeof(*request),current,context,&lease.receipt.vm)||
++    !r243_command_host_time(s,request->now_ms,&lease.receipt.host_ms))
++  return session_reject(error,cap,"spatial native lacks exact VM dispatch/time");
++ s->spatial_dispatch=&lease;
++ if(!session_spatial_current(&lease)){s->spatial_dispatch=NULL;return 0;}
++ memset(&result,0,sizeof(result));
++ ok=lease.host.invoke(lease.host.user,&copy,&result,error,cap,session_spatial_current,&lease);
++ ok=ok==1&&session_spatial_current(&lease)&&!memcmp(&copy,&lease.expected,sizeof(copy));
++ s->spatial_dispatch=NULL;
++ if(!ok)return 0;*out=result;return 1;
+ }
+ static int session_entity_delete(void *user,const GscEntityRef *owner,int now,char *error,
+  size_t cap,int (*current)(void *),void *context) {
+--- /dev/null
++++ b/src/game/cod1_gsc/gsc_spatial_borrow.h
+@@ -0,0 +1,42 @@
++/* Private GAME VM/Session interface. A receipt proves an active spatial
++ * dispatch, not Actor ownership, resource readiness or clock permission. */
++#ifndef COD1_GSC_SPATIAL_BORROW_H
++#define COD1_GSC_SPATIAL_BORROW_H
++#include "gsc_fixture.h"
++/* The controller actor owns the running bucket, independently of the
++ * spatial request's receiver. Times here are in the VM domain. */
++typedef struct {
++ GscEntityRef owner;
++ uint64_t actor_serial,catalog_identity;
++ int previous_ms,bucket_ms;
++} GscSpatialControllerRead;
++typedef struct {
++ uint64_t dispatch,runtime_identity,task_serial;
++ uint64_t frame_generation,frame_time_root;
++ int frame_open;
++ GscSpatialNativeRequest request;
++ GscSpatialControllerRead controller;
++} GscSpatialNativeReceipt;
++/* Pure checks. Exact original VM request/current/context, synchronous lifetime.
++ * Foreign current/certificate callbacks cannot issue or validate a receipt. */
++int gsc_runtime_spatial_request_receipt(const GscRuntime*,const GscSpatialNativeRequest*,size_t,
++ int(*)(void*),void*,GscSpatialNativeReceipt*);
++int gsc_runtime_spatial_request_current(const GscRuntime*,const GscSpatialNativeReceipt*,
++ const GscSpatialNativeRequest*,int(*)(void*),void*);
++
++struct GscSession;
++typedef struct {
++ uint64_t session_id;GscSpatialNativeReceipt vm;int host_ms;
++} GscSessionSpatialReceipt;
++int gsc_session_spatial_request_receipt(const struct GscSession*,uint64_t,
++ const GscSpatialNativeRequest*,int(*)(void*),void*,GscSessionSpatialReceipt*);
++int gsc_session_spatial_request_current(const struct GscSession*,const GscSessionSpatialReceipt*,
++ const GscSpatialNativeRequest*,int(*)(void*),void*);
++/* The callback consumes its private payload on publication or discard.
++ * It must perform no external callbacks. NULL result means discard. */
++typedef int (*GscSpatialComplete)(void*,const GscSpatialNativeResult*);
++int gsc_runtime_spatial_stage_completion(GscRuntime*,const GscSpatialNativeReceipt*,
++ const GscSpatialNativeRequest*,int(*)(void*),void*,GscSpatialComplete,void*,size_t);
++int gsc_session_spatial_stage_completion(const struct GscSession*,const GscSessionSpatialReceipt*,
++ const GscSpatialNativeRequest*,int(*)(void*),void*,GscSpatialComplete,void*,size_t);
++#endif
+--- a/src/game/cod1_gsc/gsc_session_animation_namespace.inc
++++ b/src/game/cod1_gsc/gsc_session_animation_namespace.inc
+@@ -7,7 +7,7 @@
+ }
+ static int session_animation_namespace_private(const GscSession *s,
+     const void *p,size_t n) {
+-    return s&&(r243_critical_session_private(p,n)||r243_command_session_private(p,n)||r243_move_delta_session_private(p,n)||r243_actor_float_session_private(p,n)||r243_stance_session_private(p,n)||r243_animtime_session_private(p,n)||session_animation_namespace_overlap(p,n,s,sizeof(*s))||session_source_private(s,p,n)||session_source_look_private(s,p,n)||
++    return s&&(session_spatial_private(s,p,n)||r243_critical_session_private(p,n)||r243_command_session_private(p,n)||r243_move_delta_session_private(p,n)||r243_actor_float_session_private(p,n)||r243_stance_session_private(p,n)||r243_animtime_session_private(p,n)||session_animation_namespace_overlap(p,n,s,sizeof(*s))||session_source_private(s,p,n)||session_source_look_private(s,p,n)||
+         session_animation_namespace_overlap(p,n,s->turret_program_bytes[0],s->turret_program_sizes[0])||
+         session_animation_namespace_overlap(p,n,s->turret_program_bytes[1],s->turret_program_sizes[1])||
+         session_animation_namespace_overlap(p,n,s->turret_program_bytes[2],s->turret_program_sizes[2])||
+--- a/src/game/gsc_host/g_cod1_training_turret_host.inc
++++ b/src/game/gsc_host/g_cod1_training_turret_host.inc
+@@ -144,7 +144,101 @@
+    return 0;
+  }{int ok=host.validate(host.user,input,runtime,t.actual,error,cap,GscTestTurretClockCurrent,&t);if(!ok)G_Printf("[Foley private] GscTestTurretActorValidate typed host refused request=%d actual=%d\n",t.logical,t.actual);return ok;}}
+ static int GscTestTurretLookValidate(void*u,const GscEntityRef*input,uint64_t runtime,int now,char*error,size_t cap,int(*current)(void*),void*ctx){GscEntityRef source;GscTestTurretClock t;GscActorLookHost host=gscTestTurret.realLook;(void)u;if(!host.validate||!GscTestTurretBuffers(input,sizeof(*input),NULL,0,error,cap))return 0;source=*input;GscTestTurretClockSet(&t,input,&source,sizeof(source),now,current,ctx);if(!GscTestTurretClockValid(&t))return 0;return host.validate(host.user,input,runtime,t.actual,error,cap,GscTestTurretClockCurrent,&t);}
+-static int GscTestTurretSpatialInvoke(void*u,const GscSpatialNativeRequest*input,GscSpatialNativeResult*out,char*error,size_t cap,int(*current)(void*),void*ctx){GscSpatialNativeRequest source,q;GscTestTurretClock t;GscSpatialNativeHost host=gscTestTurret.realSpatial;(void)u;if(!host.invoke||!GscTestTurretBuffers(input,sizeof(*input),out,sizeof(*out),error,cap))return 0;source=q=*input;GscTestTurretClockSet(&t,input,&source,sizeof(source),source.now_ms,current,ctx);if(!GscTestTurretClockValid(&t))return 0;q.now_ms=t.actual;return host.invoke(host.user,&q,out,error,cap,GscTestTurretClockCurrent,&t);}
++#include "../cod1_gsc/gsc_spatial_borrow.h"
++#include "../g_cod1_spatial_borrow.h"
++typedef struct {
++ GscTestTurretClock clock;GscSession*session;GscSessionSpatialReceipt receipt;GscSpatialNativeHost host;
++ const GscSpatialNativeRequest*physical;GscSpatialNativeRequest expected;
++ int checking,gameFrame,previousTime;
++} GscTestSpatialLease;
++static GscTestSpatialLease*gscTestSpatialActive;
++static int GscTestSpatialScope(const GscTestSpatialLease*l){
++ const GscTestTurretClock*t=l?&l->clock:NULL;
++ GscSpatialNativeRequest physical;if(!l)return 0;physical=l->receipt.vm.request;physical.now_ms=l->receipt.host_ms;
++ return l&&gscTestSpatialActive==l&&!l->checking&&l->session==gscTestSession&&
++  t->id==gscTestId&&t->epoch==G_Cod1EntityMapEpoch()&&t->actual==level.time&&
++  l->receipt.host_ms==t->actual&&l->receipt.vm.request.now_ms==t->logical&&
++  t->bytes==sizeof(l->receipt.vm.request)&&t->input&&t->copy&&
++  !memcmp(t->input,&l->receipt.vm.request,t->bytes)&&!memcmp(t->copy,&l->receipt.vm.request,t->bytes)&&
++  !memcmp(&gscTestTurret.realSpatial,&l->host,sizeof(l->host))&&
++  !memcmp(&l->expected,&physical,sizeof(physical))&&
++  l->physical&&!memcmp(l->physical,&l->expected,sizeof(l->expected))&&
++  l->expected.now_ms==t->actual&&
++  gsc_session_spatial_request_current(l->session,&l->receipt,t->input,t->current,t->context);
++}
++static int GscTestSpatialCurrent(void*context){
++ GscTestSpatialLease*l=context;int ok;if(!GscTestSpatialScope(l))return 0;
++ l->checking=1;ok=GscTestTurretClockCurrent(&l->clock);l->checking=0;
++ return ok&&GscTestSpatialScope(l);
++}
++int G_Cod1GscSpatialRequestCurrent(const GscSpatialNativeRequest*q,int(*f)(void*),void*x){
++ GscTestSpatialLease*l=gscTestSpatialActive;
++ return l&&q==l->physical&&f==GscTestSpatialCurrent&&x==l&&GscTestSpatialScope(l);
++}
++/* Spatial provenance still needs the actual open native frame, matching
++ * VM generation and physical frame identity. Closed phase6 is separate. */
++int G_Cod1GscSpatialActorReadPhase(const GscSpatialNativeRequest*q,int(*f)(void*),void*x,
++ uint64_t runtime,cod1ActorReadPhase_t*out){
++ const GscTestSpatialLease*l=gscTestSpatialActive;
++ cod1ActorReadPhase_t phase;
++ if(!out||!G_Cod1GscSpatialRequestCurrent(q,f,x)||q->kind!=GSC_SPATIAL_GET_EYE||
++    !runtime||l->receipt.vm.runtime_identity!=runtime||!l->receipt.vm.frame_open||
++    CAR_Overlap(out,sizeof(*out),l,sizeof(*l))||
++    !GscTestTurretBuffers(q,sizeof(*q),out,sizeof(*out),NULL,0)||
++    !G_Cod1GscActorReadPhase(&phase)||phase.instance!=l->session||phase.session!=l->clock.id||
++    phase.epoch!=l->clock.epoch||phase.now!=q->now_ms||phase.logical!=l->clock.logical||
++    phase.gameFrame!=l->gameFrame||phase.previousTime!=l->previousTime||
++    phase.generation!=l->receipt.vm.frame_generation)return 0;
++ *out=phase;
++ return 1;
++}
++int G_Cod1GscSpatialControllerRead(const GscSpatialNativeRequest*q,int(*f)(void*),void*x,
++ cod1SpatialControllerRead_t*out){
++ const GscTestSpatialLease*l=gscTestSpatialActive;
++ cod1SpatialControllerRead_t read;
++ if(!out||!G_Cod1GscSpatialRequestCurrent(q,f,x)||q->kind!=GSC_SPATIAL_GET_EYE||
++    l->receipt.vm.frame_open||!l->receipt.vm.frame_generation||!l->receipt.vm.controller.actor_serial||
++    level.framenum!=l->gameFrame||level.previousTime!=l->previousTime||
++    (int64_t)level.time-level.previousTime!=(int64_t)l->clock.logical-l->receipt.vm.controller.previous_ms||
++    CAR_Overlap(out,sizeof(*out),l,sizeof(*l))||
++    !GscTestTurretBuffers(q,sizeof(*q),out,sizeof(*out),NULL,0))return 0;
++ memset(&read,0,sizeof(read));read.controller=l->receipt.vm.controller;
++ read.runtime=l->receipt.vm.runtime_identity;read.generation=l->receipt.vm.frame_generation;
++ read.now=l->clock.actual;read.previousTime=l->previousTime;read.gameFrame=l->gameFrame;
++ *out=read;
++ return 1;
++}
++int G_Cod1GscSpatialStageCompletion(const GscSpatialNativeRequest*q,int(*f)(void*),void*x,
++ GscSpatialComplete complete,void*payload,size_t bytes){
++ const GscTestSpatialLease*l=gscTestSpatialActive;
++ cod1ActorReadPhase_t phase;
++ cod1SpatialControllerRead_t controller;
++ if(!l||(!G_Cod1GscSpatialActorReadPhase(q,f,x,l->receipt.vm.runtime_identity,&phase)&&
++          !G_Cod1GscSpatialControllerRead(q,f,x,&controller))||!payload||!bytes||
++    CAR_Overlap(payload,bytes,l,sizeof(*l))||
++    !GscTestTurretBuffers(q,sizeof(*q),payload,bytes,NULL,0))return 0;
++ return gsc_session_spatial_stage_completion(l->session,&l->receipt,l->clock.input,
++  l->clock.current,l->clock.context,complete,payload,bytes);
++}
++static int GscTestTurretSpatialInvoke(void*u,const GscSpatialNativeRequest*input,GscSpatialNativeResult*out,
++ char*error,size_t cap,int(*current)(void*),void*ctx){
++ GscSpatialNativeRequest q;GscTestSpatialLease lease;
++ GscSpatialNativeHost host=gscTestTurret.realSpatial;int ok;(void)u;
++ if(gscTestSpatialActive||!host.invoke||!GscTestTurretBuffers(input,sizeof(*input),out,sizeof(*out),error,cap))return 0;
++ memset(&lease,0,sizeof(lease));lease.session=gscTestSession;lease.host=host;
++ if(!gsc_session_spatial_request_receipt(gscTestSession,gscTestId,input,current,ctx,&lease.receipt))return 0;
++ q=lease.receipt.vm.request;
++ GscTestTurretClockSet(&lease.clock,input,&lease.receipt.vm.request,sizeof(q),q.now_ms,current,ctx);
++ q.now_ms=lease.clock.actual;lease.physical=&q;lease.expected=q;
++ lease.gameFrame=level.framenum;lease.previousTime=level.previousTime;
++ gscTestSpatialActive=&lease;
++ if(!GscTestSpatialCurrent(&lease)){gscTestSpatialActive=NULL;return 0;}
++ /* The issued Session owns result staging and its final publication fence.
++  * Do not add a second reply stage or duplicate the sealed logical request. */
++ ok=host.invoke(host.user,&q,out,error,cap,GscTestSpatialCurrent,&lease);
++ ok=ok==1&&GscTestSpatialCurrent(&lease);gscTestSpatialActive=NULL;
++ return ok;
++}
+ static const GscSpatialNativeHost*GscTestTurretSpatialHost(void){static const GscSpatialNativeHost host={NULL,GscTestTurretSpatialInvoke};gscTestTurret.realSpatial=*G_Cod1ActorSpatialNativeHost();return &host;}
+ /* Actual Avery aitype declares m1garand. Bind the complete current parsed CW
+  * definition table, and require its real nonempty model rather than a fallback. */
+--- /dev/null
++++ b/src/game/g_cod1_spatial_borrow.h
+@@ -0,0 +1,20 @@
++#ifndef G_COD1_SPATIAL_BORROW_H
++#define G_COD1_SPATIAL_BORROW_H
++#include "cod1_gsc/gsc_fixture.h"
++/* Private synchronous provenance query. No Actor/resource/clock grant. */
++int G_Cod1GscSpatialRequestCurrent(const GscSpatialNativeRequest*,int(*)(void*),void*);
++#include "g_cod1_actor_read_phase.h"
++#include "cod1_gsc/gsc_spatial_borrow.h"
++int G_Cod1GscSpatialActorReadPhase(const GscSpatialNativeRequest*,int(*)(void*),void*,
++ uint64_t,cod1ActorReadPhase_t*);
++int G_Cod1GscSpatialStageCompletion(const GscSpatialNativeRequest*,int(*)(void*),void*,
++ GscSpatialComplete,void*,size_t);
++/* Physical provenance of an issued closed controller bucket. The Actor
++ * receiver, resource ownership, sealed row and all clock permits are separate. */
++typedef struct {
++ GscSpatialControllerRead controller;
++ uint64_t runtime,generation;
++ int now,previousTime,gameFrame;
++} cod1SpatialControllerRead_t;
++int G_Cod1GscSpatialControllerRead(const GscSpatialNativeRequest*,int(*)(void*),void*,cod1SpatialControllerRead_t*);
++#endif
+--- a/src/game/gsc_host/g_cod1_actor_pose_read.h
++++ b/src/game/gsc_host/g_cod1_actor_pose_read.h
+@@ -2,15 +2,23 @@
+ #define G_COD1_ACTOR_POSE_READ_H
+ /* Include after the private generic record. Authority is passed explicitly
+  * down one synchronous getter, never installed as an ambient clock policy. */
+-#include "../g_cod1_actor_read_phase.h"
++#include "../g_cod1_spatial_borrow.h"
+ typedef struct {
+  cod1ActorReadPhase_t phase;
+  C1GARecord header;
+  uint64_t identity,frame;
+  int gameFrame,scripted;
++ const GscSpatialNativeRequest*spatial;
++ int(*spatialCurrent)(void*);
++ void*spatialContext;
++ uint64_t faceRevision,scriptedRevision;
++ cod1SpatialControllerRead_t controller;
++ int readIteration;
+ } C1ActorPoseRead;
+ static int ActorGenericReadOwnerCurrent(const C1GARecord*,const C1GARecord*,uint64_t);
+-static int ActorPoseReadBegin(const GscEntityRef*,int,C1ActorPoseRead*);
++static int ActorPoseReadBegin(const GscEntityRef*,int,const GscSpatialNativeRequest*,
++ int(*)(void*),void*,C1ActorPoseRead*);
++static int ActorControllerAnimationPoseWindow(const cod1SpatialControllerRead_t*);
+ static int ActorPoseReadAllowed(const C1GARecord*,int,const C1ActorPoseRead*);
+ static int ActorFaceUnmountedSampleRead(const GscEntityRef*,int,float[98],float[2][21],int(*)(void*),void*,const C1ActorPoseRead*);
+ static int ActorScriptedSampleFullRead(const GscEntityRef*,int,float[98],float[2][21],float[2][25],int(*)(void*),void*,const C1ActorPoseRead*);
+--- a/src/game/gsc_host/g_cod1_actor_pose_read.inc
++++ b/src/game/gsc_host/g_cod1_actor_pose_read.inc
+@@ -1,31 +1,103 @@
++#include "../g_cod1_spatial_borrow.h"
+ /* The preceding committed tree is current for the original pre-Actor query
+- * phase. Keep its tick distinct from physical GAME now; do not step it here. */
+-static int ActorPoseReadAllowed(const C1GARecord*r,int now,const C1ActorPoseRead*read){
+- cod1ActorReadPhase_t phase;const C1FaceFrame*f;cod1ActorLease_t lease;
+- if(!r||now!=level.time)return 0;
+- if(!read)return r->tick==now;
+- if(!G_Cod1GscActorReadPhase(&phase)||memcmp(&phase,&read->phase,sizeof(phase))||
+-    phase.now!=now||phase.epoch!=cod1EntityEpoch||!ActorGoalLease(&r->lease.entity,&lease)||
++ * phase-> Keep its tick distinct from physical GAME now; do not step it here. */
++static int ActorPoseReadRowAllowed(const C1GARecord*r,int now,const C1ActorPoseRead*read,
++ const cod1ActorReadPhase_t*phase,int spatial){
++ const C1FaceFrame*f;cod1ActorLease_t lease;
++ if(memcmp(phase,&read->phase,sizeof(*phase))||
++    phase->now!=now||phase->epoch!=cod1EntityEpoch||!ActorGoalLease(&r->lease.entity,&lease)||
+     memcmp(&lease,&read->header.lease,sizeof(lease))||
+     !ActorGenericReadOwnerCurrent(r,&read->header,read->identity)||
+-    r->tick!=phase.previousTime||r->tick>=now)return 0;
++    r->tick!=phase->previousTime||r->tick>=now)return 0;
+  f=cod1FaceFrames+lease.actorIndex;
+  if(!f->selected||f->open||f->poisoned||f->count||f->tick!=r->tick||
+     memcmp(&f->lease,&lease,sizeof(lease))||f->runtime!=r->runtime||f->catalog!=r->catalog||
+     f->identity!=read->identity||f->frame!=read->frame||f->gameFrame!=read->gameFrame||f->scripted!=read->scripted||
+-    (f->frame&&(f->frame==UINT64_MAX||phase.generation!=f->frame+1)))return 0;
+- if(f->scripted)return f->gameFrame>=0&&f->gameFrame<INT_MAX&&phase.gameFrame==f->gameFrame+1&&
++    (f->frame&&(f->frame==UINT64_MAX||phase->generation!=f->frame+1)))return 0;
++ if(spatial&&(!f->scripted||!f->done||!f->frame||f->nextNote))return 0;
++ if(f->scripted)return f->gameFrame>=0&&f->gameFrame<INT_MAX&&phase->gameFrame==f->gameFrame+1&&
+     ((int64_t)now-r->tick==50||(int64_t)now-r->tick==100||(int64_t)now-r->tick==150);
+  return (int64_t)now-r->tick==50;
+ }
+-static int ActorPoseReadBegin(const GscEntityRef*entity,int now,C1ActorPoseRead*out){
++static int ActorPoseReadResourcesCurrent(const C1ActorPoseRead*read){
++ uint64_t epoch=read->readIteration?read->header.lease.entity.epoch:read->phase.epoch;
++ return read->faceRevision==cod1FaceResources.revision&&read->scriptedRevision==cod1ScriptedResources.revision&&
++  ActorFaceReady(epoch)&&ActorScriptedReady(epoch);
++}
++static int ActorPoseReadClosedRowAllowed(const C1GARecord*r,int now,const C1ActorPoseRead*read){
++ const cod1SpatialControllerRead_t*controller=&read->controller;
++ const C1FaceFrame*frame;
++ cod1ActorLease_t lease;
++ if(!read->readIteration||now!=level.time||now!=controller->now||
++    ActorControllerAnimationPoseWindow(controller)!=read->readIteration||
++    !ActorRefEqual(&controller->controller.owner,&read->header.lease.entity)||
++    !ActorGoalLease(&read->header.lease.entity,&lease)||memcmp(&lease,&read->header.lease,sizeof(lease))||
++    r!=cod1GenericActors+lease.actorIndex||r->tick!=now||r->runtime!=controller->runtime||
++    r->catalog!=controller->controller.catalog_identity||!ActorGenericReadOwnerCurrent(r,&read->header,read->identity)||
++    !ActorPoseReadResourcesCurrent(read))return 0;
++ frame=cod1FaceFrames+lease.actorIndex;
++ return frame->scripted&&frame->frame==read->frame&&frame->gameFrame==read->gameFrame&&
++  frame->identity==read->identity&&frame->runtime==r->runtime&&frame->catalog==r->catalog;
++}
++static int ActorPoseReadPublicationCurrent(const C1GARecord*r,int now,const C1ActorPoseRead*read){
++ cod1ActorReadPhase_t phase;
++ if(read->readIteration)return ActorPoseReadClosedRowAllowed(r,now,read);
++ return G_Cod1GscActorReadPhase(&phase)&&ActorPoseReadResourcesCurrent(read)&&
++  ActorPoseReadRowAllowed(r,now,read,&phase,1);
++}
++static int ActorPoseReadAllowed(const C1GARecord*r,int now,const C1ActorPoseRead*read){
++ cod1ActorReadPhase_t phase;
++ if(!r||now!=level.time)return 0;
++ if(!read)return r->tick==now;
++ if(read->readIteration){
++  cod1SpatialControllerRead_t controller;
++  return G_Cod1GscSpatialControllerRead(read->spatial,read->spatialCurrent,read->spatialContext,&controller)&&
++   !memcmp(&controller,&read->controller,sizeof(controller))&&ActorPoseReadClosedRowAllowed(r,now,read);
++ }
++ if(read->spatial){
++  if(!ActorPoseReadResourcesCurrent(read)||
++     !G_Cod1GscSpatialActorReadPhase(read->spatial,read->spatialCurrent,read->spatialContext,
++      read->header.runtime,&phase))return 0;
++ }else if(!G_Cod1GscActorReadPhase(&phase))return 0;
++ return ActorPoseReadRowAllowed(r,now,read,&phase,read->spatial!=NULL);
++}
++static int ActorPoseReadBegin(const GscEntityRef*entity,int now,const GscSpatialNativeRequest*spatial,
++ int(*current)(void*),void*context,C1ActorPoseRead*out){
+  C1ActorPoseRead read;cod1ActorLease_t lease;const C1GARecord*r;const C1FaceFrame*f;
+  if(!entity||!out||!ActorGoalLease(entity,&lease)||cod1Actors[lease.actorIndex].turretMount.mounted)return 0;
+  r=cod1GenericActors+lease.actorIndex;f=cod1FaceFrames+lease.actorIndex;
+  if(!r->used||!r->nodes||!r->notify||!r->names)return 0;
+  memset(&read,0,sizeof(read));
+- if(!G_Cod1GscActorReadPhase(&read.phase))return 0;
+- read.header=*r;read.identity=r->notify->ownerIdentity;read.frame=f->frame;read.gameFrame=f->gameFrame;read.scripted=f->scripted;
+- if(!ActorPoseReadAllowed(r,now,&read))return 0;
+- *out=read;return 1;
++ if(spatial){
++  if(!f->scripted||!ActorRefEqual(entity,&spatial->receiver)||
++     !G_Cod1GscSpatialActorReadPhase(spatial,current,context,r->runtime,&read.phase))return 0;
++  read.spatial=spatial;read.spatialCurrent=current;read.spatialContext=context;
++  read.faceRevision=cod1FaceResources.revision;read.scriptedRevision=cod1ScriptedResources.revision;
++  if(!ActorPoseReadResourcesCurrent(&read))return 0;
++ }else if(!G_Cod1GscActorReadPhase(&read.phase))return 0;
++ read.header=*r;read.identity=r->notify->ownerIdentity;read.frame=f->frame;
++ read.gameFrame=f->gameFrame;read.scripted=f->scripted;
++ if(!ActorPoseReadRowAllowed(r,now,&read,&read.phase,spatial!=NULL))return 0;
++ *out=read;
++ return 1;
+ }
++static int ActorPoseReadBeginClosed(const GscEntityRef*entity,int now,
++ const GscSpatialNativeRequest*spatial,int(*current)(void*),void*context,
++ const cod1SpatialControllerRead_t*controller,C1ActorPoseRead*out){
++ C1ActorPoseRead read;
++ const C1GARecord*r;const C1FaceFrame*frame;
++ cod1ActorLease_t lease;
++ if(!spatial||!current||!controller||!out||!ActorRefEqual(entity,&spatial->receiver)||
++    !ActorRefEqual(entity,&controller->controller.owner)||!ActorGoalLease(entity,&lease))return 0;
++ memset(&read,0,sizeof(read));read.readIteration=ActorControllerAnimationPoseWindow(controller);
++ if(!read.readIteration)return 0;
++ r=cod1GenericActors+lease.actorIndex;frame=cod1FaceFrames+lease.actorIndex;
++ if(!r->used||!r->nodes||!r->notify||!r->names)return 0;
++ read.controller=*controller;read.header=*r;read.identity=r->notify->ownerIdentity;
++ read.frame=frame->frame;read.gameFrame=frame->gameFrame;read.scripted=frame->scripted;
++ read.faceRevision=cod1FaceResources.revision;read.scriptedRevision=cod1ScriptedResources.revision;
++ read.spatial=spatial;read.spatialCurrent=current;read.spatialContext=context;
++ if(!ActorPoseReadClosedRowAllowed(r,now,&read))return 0;
++ *out=read;
++ return 1;
++}
+--- a/src/game/gsc_host/g_cod1_actor_face_frame.inc
++++ b/src/game/gsc_host/g_cod1_actor_face_frame.inc
+@@ -359,10 +359,9 @@
+  cod1GenericOperation.busy=0;
+  ActorFaceFrameFree(c);
+ }
+-static C1FaceFrameCall *ActorFaceFrameRead(const GscEntityRef *input,int now,int(*current)(void*),void *ctx){
++static C1FaceFrameCall *ActorFaceFrameBorrow(const GscEntityRef *input,int now,int(*current)(void*),void *ctx){
+  C1FaceFrameCall *c;
+  const C1GARecord *r;
+- if(!ActorControllerProviderEnter(C1CP_FRAME_ENTER,input,now,current,ctx))return NULL;
+  if(!input||!current||now<0||now!=level.time||cod1GenericOperation.busy||
+     !ActorGoalBuffers(input,sizeof(*input),NULL,0,NULL,0)||ActorGenericPrivate(input,sizeof(*input)))return NULL;
+  c=ActorFaceFrameAllocate();
+@@ -388,6 +387,24 @@
+  ActorFaceFrameFree(c);
+  return NULL;
+ }
++static C1FaceFrameCall *ActorFaceFrameRead(const GscEntityRef *input,int now,int(*current)(void*),void *ctx){
++ if(!ActorControllerProviderEnter(C1CP_FRAME_ENTER,input,now,current,ctx))return NULL;
++ return ActorFaceFrameBorrow(input,now,current,ctx);
++}
++/* Only a typed synchronous ASB read enters here. The workspace and fences
++ * are shared with the clock path. This entry cannot consume a frame permit. */
++static C1FaceFrameCall *ActorFaceFrameReadPose(const GscEntityRef*input,int now,
++ int(*current)(void*),void*ctx,const C1ActorPoseRead*read){
++ const C1GARecord*r;C1FaceFrameCall*c;cod1ActorLease_t lease;
++ if(!input||!read||!read->spatial||!ActorGoalLease(input,&lease)||
++    memcmp(&lease,&read->header.lease,sizeof(lease)))return NULL;
++ r=cod1GenericActors+lease.actorIndex;
++ if(!ActorPoseReadAllowed(r,now,read))return NULL;
++ c=ActorFaceFrameBorrow(input,now,current,ctx);
++ if(!c||ActorPoseReadAllowed(r,now,read))return c;
++ ActorFaceFrameLeave(c);
++ return NULL;
++}
+ /* Fallible edits kept private until commit. Readers and metadata changes
+  * never allocate this workspace. */
+ static int ActorFaceFrameStage(C1FaceFrameCall *c){
+--- a/src/game/gsc_host/g_cod1_actor_scripted_frame.inc
++++ b/src/game/gsc_host/g_cod1_actor_scripted_frame.inc
+@@ -115,7 +115,9 @@
+     ActorOverlap(facial,sizeof(face),output,sizeof(weights)) || ActorOverlap(facial,sizeof(face),phases,sizeof(times)) ||
+     ActorGenericPrivate(facial,sizeof(face))))return 0;
+  /* The read lease covers sampling. Validate again before publishing the outputs. */
+- c=ActorFaceFrameRead(input,now,current,ctx);if(!c)return 0;
++ c=read&&read->spatial?ActorFaceFrameReadPose(input,now,current,ctx,read):
++  ActorFaceFrameRead(input,now,current,ctx);
++ if(!c)return 0;
+  if(!c->frame.scripted||!ActorPoseReadAllowed(c->tree,now,read)||!ActorScriptedReady(c->epoch))goto done;
+  for(i=0;i<C1ASB14_NODES;i++){
+   const c1afu14Definition_t*d=C1ASB14_Definition(i);unsigned source=d->ordinal;const char*name;
+--- a/src/game/gsc_host/g_cod1_actor_look_host.inc
++++ b/src/game/gsc_host/g_cod1_actor_look_host.inc
+@@ -40,11 +40,24 @@
+ /* A synchronous native getter can read the previously committed selected
+  * tree before its dedicated frame owner runs. Physical host time stays now;
+  * only this stack receipt certifies the distinct tree time and live owner. */
+-static int ActorLookPrepareQuery(C1ALCall*c,C1ActorPoseRead*read){
++static int ActorLookPrepareQuery(C1ALCall*c,C1ActorPoseRead*read,
++ const GscSpatialNativeRequest*spatial){
++ cod1SpatialControllerRead_t controller;
+  if(!c||!read||!ActorLookScope(c))return 0;
++ if(spatial&&G_Cod1GscSpatialControllerRead(spatial,c->current,c->ctx,&controller)&&
++    ActorRefEqual(&c->entity,&controller.controller.owner)){
++  cod1ActorLookOperation.readStage=read;cod1ActorLookOperation.readBytes=sizeof(*read);
++  if(!ActorPoseReadBeginClosed(&c->entity,c->now,spatial,c->current,c->ctx,&controller,read))return 0;
++  c->poseRead=read;
++  return 1;
++ }
+  if(!cod1Actors[c->lease.actorIndex].turretMount.mounted&&ActorFaceClockSelected(c->lease.actorIndex)&&cod1GenericActors[c->lease.actorIndex].tick<c->now){
+   cod1ActorLookOperation.readStage=read;cod1ActorLookOperation.readBytes=sizeof(*read);
+-  if(!ActorPoseReadBegin(&c->entity,c->now,read))return 0;c->poseRead=read;return 1;
++  if(spatial&&(!ActorScriptedClockSelected(c->lease.actorIndex)||
++     !G_Cod1GscSpatialRequestCurrent(spatial,c->current,c->ctx)))spatial=NULL;
++  if(!ActorPoseReadBegin(&c->entity,c->now,spatial,c->current,c->ctx,read))return 0;
++  c->poseRead=read;
++  return 1;
+  }
+  return ActorLookPreparePose(c);
+ }
+@@ -167,12 +180,12 @@
+  }else if(m.q.method==GSC_ACTOR_LOOK_TAG_ORIGIN){
+   if(!memchr(m.q.tag,0,sizeof(m.q.tag))||!m.q.tag[0])goto done;
+   native=cod1Actors[c.lease.actorIndex].nativeData;body=g_entities[c.entity.slot];
+-  if(!ActorLookPrepareQuery(&c,&read)||!ActorLookTagMatrix(&c,m.q.tag,matrix)||!ActorLookFence(&c)||
++  if(!ActorLookPrepareQuery(&c,&read,NULL)||!ActorLookTagMatrix(&c,m.q.tag,matrix)||!ActorLookFence(&c)||
+      memcmp(&body,g_entities+c.entity.slot,sizeof(body))||memcmp(&native,&cod1Actors[c.lease.actorIndex].nativeData,sizeof(native)))goto done;
+   reply.kind=GSC_ACTOR_LOOK_RESULT_VECTOR;memcpy(reply.vector_bits,matrix+12,12);ok=1;
+  }else if(m.q.method==GSC_ACTOR_LOOK_TAG_ANGLES){
+   if(!memchr(m.q.tag,0,sizeof(m.q.tag))||!m.q.tag[0])goto done;native=cod1Actors[c.lease.actorIndex].nativeData;body=g_entities[c.entity.slot];
+-  if(!ActorLookPrepareQuery(&c,&read)||!ActorLookTagWorld(&c,m.q.tag,origin,angles)||!ActorLookFence(&c)||memcmp(&body,&g_entities[c.entity.slot],sizeof(body))||memcmp(&native,&cod1Actors[c.lease.actorIndex].nativeData,sizeof(native)))goto done;
++  if(!ActorLookPrepareQuery(&c,&read,NULL)||!ActorLookTagWorld(&c,m.q.tag,origin,angles)||!ActorLookFence(&c)||memcmp(&body,&g_entities[c.entity.slot],sizeof(body))||memcmp(&native,&cod1Actors[c.lease.actorIndex].nativeData,sizeof(native)))goto done;
+   reply.kind=GSC_ACTOR_LOOK_RESULT_VECTOR;memcpy(reply.vector_bits,angles,12);ok=1;
+  }else if(m.q.method==GSC_ACTOR_LOOK_CAN_SEE){
+   /* Original676B0 returns a visibility fraction via6A680/6A2B0. An arbitrary
+@@ -215,7 +228,31 @@
+ /* Actor and player share the existing typed GetEye descriptor. The actor
+  * branch uses the native head/eye-cache contract; player dispatch is separate.
+  * Missing-head/native fallback semantics are not supplied by a bind pose. */
+-typedef struct {cod1ActorRecord_t actor;gentity_t body;} C1ALEyeSnapshot;
++typedef struct {
++ cod1ActorRecord_t actor;gentity_t body;
++ C1ActorPoseRead read;C1ActorEyeCache cache;uint64_t lookSerial;
++} C1ALEyeSnapshot;
++static int ActorEyeComplete(void*context,const GscSpatialNativeResult*reply){
++ C1ALEyeSnapshot*s=context;
++ const C1ActorPoseRead*read=&s->read;
++ const cod1ActorLease_t*lease=&s->cache.lease;
++ int ok=0;
++ /* Final VM validation may run callbacks after the GAME wrapper returns.
++  * The stack borrow has ended. Compare its sealed GAME state without
++  * invoking external code or following the old request/context pointers. */
++ if(reply&&reply->kind==GSC_SPATIAL_RESULT_VECTOR&&!memcmp(reply->vector,s->cache.origin,12)&&
++    s->lookSerial==cod1ActorLookOperation.serial&&!cod1ActorLookOperation.busy&&
++    !cod1ActorLookOperation.cancelled&&ActorLeaseValid(lease)&&
++    s->cache.tick==level.time&&
++    ActorPoseReadPublicationCurrent(cod1GenericActors+lease->actorIndex,s->cache.tick,read)&&
++    R242ExactATRBytesEqual(cod1Actors+lease->actorIndex,&s->actor,sizeof(s->actor))&&
++    R242ExactATRBytesEqual(g_entities+lease->entity.slot,&s->body,sizeof(s->body))){
++  cod1ActorEyes[lease->actorIndex]=s->cache;
++  ok=1;
++ }
++ free(s);
++ return ok;
++}
+ static int ActorEyeSnapshots(const C1ALCall*c,const C1ALEyeSnapshot*s){return ActorLookScope((C1ALCall*)c)&&R242ExactATRBytesEqual(&s->actor,cod1Actors+c->lease.actorIndex,sizeof(s->actor))&&R242ExactATRBytesEqual(&s->body,g_entities+c->entity.slot,sizeof(s->body));}
+ /* Preserve the World adapter's range and caller FP state while reading
+  * the translation consumed by GETEYE. All matrix entries share that gate. */
+@@ -259,7 +296,7 @@
+  hit=cache->valid&&cache->tick==c.now&&!memcmp(&cache->lease,&c.lease,sizeof(c.lease));
+  if(hit)memcpy(reply.vector,cache->origin,12);
+  else{
+-  if(!ActorLookPrepareQuery(&c,&read))goto done;
++  if(!ActorLookPrepareQuery(&c,&read,input))goto done;
+   if(!ActorLookTagMatrix(&c,"BIP01 HEAD",matrix)||!ActorEyeMatrixOrigin(matrix,reply.vector))goto done;
+  }
+  if(!ActorLookFence(&c)||!ActorEyeSnapshots(&c,s))goto done;
+@@ -268,7 +305,16 @@
+  if(!ActorGoalBuffers(input,sizeof(*input),out,sizeof(*out),error,cap)||ActorLookPrivate(out,sizeof(*out))||ActorLookPrivate(error,cap)||!ActorEyeSnapshots(&c,s))goto done;
+  /* Publish only after every fallible callback/buffer/owner check. A failed
+   * refresh cannot bless an old value with the new time or a recycled lease. */
+- if(!hit){memset(&next,0,sizeof(next));next.lease=c.lease;next.valid=1;next.tick=c.now;memcpy(next.origin,reply.vector,12);*cache=next;}
++ if(!hit){
++  memset(&next,0,sizeof(next));next.lease=c.lease;next.valid=1;next.tick=c.now;
++  memcpy(next.origin,reply.vector,12);
++  if(c.poseRead&&c.poseRead->spatial){
++   s->read=*c.poseRead;s->cache=next;s->lookSerial=c.serial;
++   s->read.spatial=NULL;s->read.spatialCurrent=NULL;s->read.spatialContext=NULL;
++   if(!G_Cod1GscSpatialStageCompletion(input,current,ctx,ActorEyeComplete,s,sizeof(*s)))goto done;
++   s=NULL;
++  }else *cache=next;
++ }
+  *out=reply;ok=1;
+ done:cod1ActorLookOperation.readStage=NULL;cod1ActorLookOperation.readBytes=0;cod1ActorLookOperation.stage=NULL;cod1ActorLookOperation.bytes=0;cod1ActorLookOperation.busy=0;free(s);return ok;
+ }
+--- a/src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc
++++ b/src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc
+@@ -35,14 +35,21 @@
+     if(current!=0&&current!=1)return rfail(r,0,"invalid actor-script scope certificate result");
+     return current;
+ }
+-static int r243_actor_script_run_current(void *context){
+-    R243ActorScriptScope *s=context;GscRuntime *r=s->runtime;
+-    if(r->executing_task||r->entity_method_busy||r->entity_field_busy||
++/* An issued controller is visible only to Tasks actually dispatched by this
++ * drain. Scope-current callbacks and the later exclusive tail see no offer. */
++static int r243_actor_script_drain_current(R243ActorScriptScope*s,const struct R243ControllerStep*step){
++    GscRuntime*r=s->runtime;int ok;
++    if(r->r243_spatial_bucket_step||r->executing_task||r->entity_method_busy||r->entity_field_busy||
+        r->entity_prepare_busy||r->entity_certificate_busy||r->entity_inheritance_busy)
+         return rfail(r,0,"reentrant actor-script current-bucket call");
+     if(!r243_actor_script_scope_current(s))return 0;
+-    if(!r237_drain_bucket(r,&r->r237_frame_budget))return 0;
+-    return r243_actor_script_scope_current(s);
++    r->r243_spatial_bucket_step=step;
++    ok=r237_drain_bucket(r,&r->r237_frame_budget);
++    r->r243_spatial_bucket_step=NULL;
++    return ok&&r243_actor_script_scope_current(s);
++}
++static int r243_actor_script_run_current(void *context){
++    return r243_actor_script_drain_current(context,NULL);
+ }
+ /* Trusted VM-only continuation, never a configured host callback/service. */
+ static int r243_actor_script_phase6_owned_hook(GscRuntime *r,uint64_t generation,
+--- a/src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc
++++ b/src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc
+@@ -88,7 +88,7 @@
+  }
+  return ok&&r243_controller_scope(l);
+ }
+-typedef struct {
++typedef struct R243ControllerStep {
+  R243ControllerLease*lease;int(*run_current)(void*);void*run_context;
+ } R243ControllerStep;
+ static int r243_controller_step_current(void*context){
+@@ -117,7 +117,33 @@
+ 
+ static int r243_controller_step_run(void*context){
+  R243ControllerStep*s=context;
+- return r243_controller_step_current(s)&&s->run_current(s->run_context)==1&&r243_controller_step_current(s);
++ if(!r243_controller_step_current(s))return 0;
++ if(s->run_current!=r243_actor_script_run_current)
++  return s->run_current(s->run_context)==1&&r243_controller_step_current(s);
++ return r243_actor_script_drain_current(s->run_context,s)&&r243_controller_step_current(s);
++}
++
++/* Pure: prove the actual issued closed-frame drain without calling GAME,
++ * replaying current, or consuming either of the source-command grants. */
++static int r243_spatial_controller_read(const GscRuntime*r,GscSpatialControllerRead*out){
++ const R243ControllerStep*step=r->r243_spatial_bucket_step;
++ const R243ActorScriptScope*scope;const R243ControllerLease*lease;
++ GscSpatialControllerRead read;int bucket;
++ if(!step||r->r243_source_step_owner!=step||r->r243_source_step_owner_bytes!=sizeof(*step)||
++    !r->r243_source_step_active||r->r243_source_failed||!r->executing_task||
++    !r->r243_actor_script_scope||!r->advancing||r->execution_budget!=&r->r237_frame_budget||
++    step->run_current!=r243_actor_script_run_current||!(scope=step->run_context)||!(lease=step->lease)||
++    r->r243_source_step_lease!=lease||lease->r!=r||lease->checking||!r243_controller_scope(lease)||
++    scope->runtime!=r||scope->instance!=lease->instance||scope->frame!=lease->q.frame_generation||
++    scope->time_root!=lease->time_root||scope->host_ms!=lease->now||scope->previous_ms!=r->r243_previous_host_ms||
++    scope->certificate.serial!=lease->q.actor_serial||!lease->q.actor_serial||
++    !state_ref_equal(&scope->certificate.owner,&lease->q.entity))return 0;
++ bucket=r237_bucket((GscRuntime*)r);
++ if(bucket<scope->previous_ms||bucket>scope->host_ms)return 0;
++ memset(&read,0,sizeof(read));read.owner=lease->q.entity;read.actor_serial=lease->q.actor_serial;
++ read.catalog_identity=lease->catalog;read.previous_ms=scope->previous_ms;read.bucket_ms=bucket;
++ *out=read;
++ return 1;
+ }
+ static int r243_controller_step_notify(void*context,const GscEntityRef*owner,const char*event,const char*payload){
+  R243ControllerStep*s=context;Value v;char name[128];size_t n;int count;GscRuntime*r=s->lease->r;
+--- a/src/game/gsc_host/g_cod1_actor_controller_animation.inc
++++ b/src/game/gsc_host/g_cod1_actor_controller_animation.inc
+@@ -1,7 +1,7 @@
+ /* Actual1EEB0 service: invoke122 again on SAME prepared tree. No repeated
+  * cmd123/weights/oldPhase preparation, no extra50ms frame. */
+ typedef struct {
+- int busy,cancelled,checking,vm_running,now,framePermit;uint64_t epoch,resources,controllerRevision;
++ int busy,cancelled,checking,vm_running,now,framePermit,readIteration;uint64_t epoch,resources,controllerRevision;
+  GscActorControllerRequest q;const GscActorControllerRequest*input;
+  GscActorControllerAnimationServices api;const GscActorControllerAnimationServices*borrowed;
+  cod1ActorLease_t lease;cod1ActorDObjState_t dobj;int(*current)(void*);void*context;
+@@ -48,6 +48,20 @@
+   !a->turretMount.mounted&&a->dobj.present&&!a->dobj.busy&&!memcmp(&a->dobj,&o->dobj,sizeof(o->dobj))&&r->used&&r->runtime==o->q.runtime_identity&&
+   r->catalog==o->q.catalog_identity&&r->tick==o->now&&!memcmp(&r->lease,&lease,sizeof(lease))&&
+   f->scripted&&f->frame==o->q.frame_generation&&f->tick==o->now&&!f->poisoned&&!memcmp(&f->lease,&lease,sizeof(lease));
++}
++/* Only the real partial Step/Drain invokes this read window. This check is
++ * pure because api.current is unavailable while the issued VM Task runs. */
++static int ActorControllerAnimationPoseWindow(const cod1SpatialControllerRead_t*read){
++ const C1ControllerAnimationOperation*o=&cod1ControllerAnimation;
++ const C1FaceFrame*frame;
++ if(!read||!o->readIteration||!o->vm_running||o->checking||o->framePermit||
++    read->now!=o->now||read->previousTime!=level.previousTime||read->gameFrame!=level.framenum||
++    read->runtime!=o->q.runtime_identity||read->generation!=o->q.frame_generation||
++    read->controller.actor_serial!=o->lease.serial||read->controller.catalog_identity!=o->q.catalog_identity||
++    !ActorRefEqual(&read->controller.owner,&o->lease.entity)||!ActorControllerAnimationScope(o))return 0;
++ frame=cod1FaceFrames+o->lease.actorIndex;
++ return frame->selected&&frame->open&&!frame->done&&!frame->count&&!frame->nextNote&&
++  frame->gameFrame==read->gameFrame?o->readIteration:0;
+ }
+ static int ActorControllerAnimationCurrent(void*context){
+  C1ControllerAnimationOperation*o=context;int ok;if(!ActorControllerAnimationScope(o))return 0;
+@@ -99,7 +113,9 @@
+      (!ActorControllerAnimationArmFrame(o,&owner,ActorControllerAnimationCurrent,o)||
+       !G_Cod1ActorFaceFrameDrain(&owner,o->now,o->q.frame_generation,ActorControllerAnimationCurrent,ActorControllerAnimationDeliver,o)))goto done;
+   if(resume){
++   o->readIteration=iterations;
+    o->vm_running=1;ok=o->api.run_current(o->api.context)==1;o->vm_running=0;
++   o->readIteration=0;
+    if(!ok||!ActorControllerAnimationCurrent(o))goto done;
+    if(cod1Actors[o->lease.actorIndex].nativeData.entity.nativeEntityFlags&0x10000u){ok=0;goto done;} /* mid-yield suppression receipt held */
+   }
+--- a/src/game/gsc_host/g_cod1_actor_face_tags.inc
++++ b/src/game/gsc_host/g_cod1_actor_face_tags.inc
+@@ -226,7 +226,7 @@
+  c->jumper=c->scripted&&TrainingJumperAllocation(actor);
+  if(c->jumper)c->jumperRevision=cod1JumperResources.revision;
+  c->sourcePose=c->scripted?(c->jumper?ActorJumperSourceTagSelected(&c->genericBefore):ActorSourcePoseSelection(&c->genericBefore)):0;
+- if(c->sourcePose<0)goto done;
++ if(c->sourcePose<0||(read&&read->readIteration&&c->sourcePose))goto done;
+  if(c->sourcePose){c->sourceRevision=ActorSourceTagRevision(actor->epoch);if(!c->sourceRevision||!ActorPoseReadAllowed(cod1GenericActors+c->lease.actorIndex,now,read))goto done;}
+  memcpy(c->origin,c->entityBefore.r.currentOrigin,12);memcpy(c->angles,c->entityBefore.r.currentAngles,12);
+  cod1FaceTagOperation=c;cod1FaceTagBusy=c->actor.epoch;
