@@ -1,5 +1,7 @@
 # Состояние восстановления кампании
 
+**2026-12-10 / E0291 — user Training partial run, NOT fullpass.** Fresh full-build renderer stamp/native Training admission observed; scripted init/voice and VM3800 result1, note4100 progress. Named KNOB_ALL Look2044 refuses at4300; user hears only first speech fragment, nearly same visible stopping location. Later failed0 is after VM shutdown. Objectives/full Training/us_intro transition unaccepted; three save refusals/unsupported FX remain separate. Exact loaded GAME hash absent. [E0291 / lexical outputs and new user frontier](evidence/iteration-0289/README.md)
+
 **0136/E0138:** Training named facial early command repaired in actual Core/general provider components;12control refusals→38candidate cases/config plain/ASan and GAME PASS. [Evidence](evidence/iteration-0136/README.md). Corrected E0137 route to Generic→Locomotion map bank. Exact user3800 call/next frame still TESTING, no fresh game run/fullTraining/us_intro acceptance. Do not mark the mission restored from this result.
 
 **0135 new user latest-DLL Training replay:** SHA3040f487…6b885, remote module hash unverified. Previous lookAtTarget refusal absent, native/current/exclusive3550..3750 PASS; at3800 named Face FLAGGED_RESTART refuses previous3750 selected clock in early phase. Save requests refused because GSC VM/Session is not serialized. No full Training/objective sequence/us_intro acceptance or VPS GUI unblock. Next NCR-200D3. [Diagnostic](evidence/iteration-0135/user-proton-log-diagnostic.json).

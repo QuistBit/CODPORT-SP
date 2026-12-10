@@ -1,5 +1,7 @@
 # Передача работы по серверному runtime
 
+**E0291/0289 — no shared interface/production change.** Source wait outputs are lexical-forward; physical native argument reverse maps damage/source correctly. Fresh user fa1c2ac log confirms startup3800 and fails named KNOB_ALL2044 at4300; current build is partial runtime evidence, not full Training. Root-layout archive/old artifacts unchanged; next general disjoint-command fix must preserve named nodes/ancestors/phase/source owners. [E0291 / lexical outputs and new user frontier](evidence/iteration-0289/README.md)
+
 **2026-12-10 user full build — root layout, no scripts/CFG/path overrides.** Accepted sourcefa1c2ac, all modules freshly built together; original CoDSP.exe remains retail, user selects WolfSP.exe. Check startup3800+, natural event/objective progression and Training→us_intro; collect main/console.log. No frozen proposals, new damage/trigger patch, full audio or client branch integration. Old archives unchanged. [2026-12-10 user build](deliveries/2026-12-10-fa1c2ac/README.md)
 
 **E0290/0288 — notify source evidence only, no interface change.** Native physical values survive archive ordering; VM top-pop to visited output node is pinned. Lexical names remain unproved. Original damage precedes separately gated trigger; R222 is still a partial fused path. Preserve other logical payload producers and idle activation queue ownership guards. No client/renderer/Pathfinder integration or common WORLD projection. [E0290 / native notify source flow](evidence/iteration-0288/README.md)

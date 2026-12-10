@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 288,
+  "last_completed_development_iteration": 289,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 224,
+    "completed_iterations_since_anchor": 225,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 288
+      "last_checked_iteration": 289
     }
   },
   "last_full_training_attempt": {
@@ -1252,23 +1252,21 @@
       }
     ],
     "last_research_result": {
-      "id": "E0290-native-notify-archive-source-flow",
-      "iteration": 288,
-      "status": "NATIVE_NOTIFY_ARCHIVE_OUTPUT_FLOW_QUALIFIED_SOURCE_LIST_ORDER_OPEN",
+      "id": "E0291-wait-lexical-output-order",
+      "iteration": 289,
+      "status": "WAIT_LEXICAL_OUTPUT_ORDER_QUALIFIED_STATIC",
       "active_production_changed": false,
       "proposal_applied": false,
       "source_only": true,
-      "ENGINE_spans": 10,
-      "closed_functions": 4,
+      "ENGINE_spans": 20,
+      "tables": 18,
+      "closed_functions": 6,
+      "static_paths": 3,
       "native_execution": false,
-      "logical_source_order_accepted": false,
-      "named_native_events": [
-        "damage",
-        "trigger"
-      ],
+      "logical_source_order_accepted": true,
       "full_notify_graph_accepted": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0288/README.md"
+      "evidence": "evidence/iteration-0289/README.md"
     },
     "last_component_result": {
       "id": "E0289-native-world-dynamic-field-reference",
@@ -1333,23 +1331,21 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0290-native-notify-archive-source-flow",
-      "iteration": 288,
-      "status": "NATIVE_NOTIFY_ARCHIVE_OUTPUT_FLOW_QUALIFIED_SOURCE_LIST_ORDER_OPEN",
+      "id": "E0291-wait-lexical-output-order",
+      "iteration": 289,
+      "status": "WAIT_LEXICAL_OUTPUT_ORDER_QUALIFIED_STATIC",
       "active_production_changed": false,
       "proposal_applied": false,
       "source_only": true,
-      "ENGINE_spans": 10,
-      "closed_functions": 4,
+      "ENGINE_spans": 20,
+      "tables": 18,
+      "closed_functions": 6,
+      "static_paths": 3,
       "native_execution": false,
-      "logical_source_order_accepted": false,
-      "named_native_events": [
-        "damage",
-        "trigger"
-      ],
+      "logical_source_order_accepted": true,
       "full_notify_graph_accepted": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0288/README.md"
+      "evidence": "evidence/iteration-0289/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1368,15 +1364,42 @@
       "cause": "Selector omission plus missing owned misc_turret model transition and independent frame consumer; do not widen guards blindly"
     },
     "last_user_reported_game_attempt": {
-      "received_iteration": 183,
-      "platform": "User-reported latest DLL / Proton",
-      "source_binary_identity": "No binary hash in supplied console log; source-correlated Core486",
-      "map": "training",
-      "status": "GSC_SCRIPTED_NAMED_FACE_PREPHASE_REFUSED_3800",
+      "status": "USER_TRAINING_3800_PROGRESS_LOOK4300_FAILURE",
+      "filename": "console.log",
+      "bytes": 248957,
+      "sha256": "9150278e6e2b3838842f642cdf5fb4265b166523005d047258f7c34a0bf1049b",
+      "lines": 1823,
+      "reported_build": "fa1c2ac full bundle",
+      "identity_limit": "Renderer Dec10 compile stamp and console.log name match fresh delivery; exact GAME DLL hash is not printed in log.",
+      "native_map": "training",
+      "native_profile_observed": true,
+      "actual_scripted_init_return": true,
+      "voice_start_tick": 3800,
+      "VM_current_result_at3800": 1,
+      "native_note_progress_tick": 4100,
+      "failure_tick": 4300,
+      "method": 7,
+      "method_name": "KNOB_ALL",
+      "ordinal": 2044,
+      "animation_name": "stand_alertB_look_left_90",
+      "script_function": "animscripts/look::SetLookAnims",
+      "parent_function": "animscripts/look::lookAtTarget",
+      "slot": 199,
+      "generation": 228,
+      "logical_time": 3550,
+      "host_time": 4300,
+      "source_origin_offset": 750,
+      "clock_conversion_refused": false,
+      "source_refusal": "ActorGenericMutate: named-active guard returns only independent direct KNOB after independent idle-Look gate refuses; method7 KNOB_ALL returns0.",
+      "user_observation": "Only the beginning of Foley speech was audible, then it stopped; apparent stopping position is nearly unchanged.",
+      "later_failed0_not_success": true,
+      "saves_refused": 3,
+      "unsupported_FX_separate": true,
       "full_training_pass": false,
-      "log_sha256": "086a70abf05af59b59ddf614dae97d891b0ae1f7114bf6881cad5080db720dc1",
-      "evidence": "evidence/iteration-0183/README.md",
-      "VPS_input_unblocked": false
+      "us_intro_transition_observed": false,
+      "performance_claim": false,
+      "raw_log_published": false,
+      "evidence": "evidence/iteration-0289/USER_LOG_DIAGNOSTIC.json"
     },
     "last_rejected_candidate": {
       "id": "E0238-ZIP-buffer16",
@@ -1592,10 +1615,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NGR-0117B4C2V4B_WAIT_OUTPUT_SOURCE_ORDER",
+      "id": "USER-20261210_LOOK_KNOB_ALL_NAMED",
       "status": "IN_PROGRESS",
-      "priority": "P1/P4",
-      "next_concrete_step": "NGR-0117B4C2V4B_WAIT_OUTPUT_SOURCE_ORDER / P1/P4: qualify real parser/list construction for AST kind54 waittill and56 notify, especially +8 argument-list shape, or reuse a genuinely qualified compiled-source witness. Follow actual dispatch459896 to458ec0, output helper458de0/name455d20 and VM1e current-top store/pop. Tie visited output-node names to lexical GSC order before changing payload construction. E0290 already closes inner467f50 archive/restore and native damage/trigger names; do not repeat it or infer lexical order from a forward list walk. Saved ENGINE image is sufficient for static research; no new GUI/capture or guessed AST/Frame/heap/readiness oracle. Then qualify the common native damage followed by separately gated trigger transaction, including contact/deadline/wave/source ownership; never reverse all public logical payload vectors or rename the fused R222 event alone. Registered fields remain blocked on genuine canonical/compiler and GAME/world owners; WORLD/NONE combat projection remains undefined. E0286/E0260/frozen/userE0185 artifacts stay untouched; full armed notify/map/Training acceptance remains pending."
+      "priority": "P1/P2_USER_REGRESSION",
+      "next_concrete_step": "USER-20261210_LOOK_KNOB_ALL_NAMED / P1/P2: address fresh user Training failure at4300ms after actual3800 progress. Log SHA9150278e6e2b3838842f642cdf5fb4265b166523005d047258f7c34a0bf1049b. Actual [376 generic named] identifies ActorGenericMutate named-active guard refusing method7 KNOB_ALL on ordinal2044 in SetLookAnims; this is not a clock conversion refusal (3550 logical+750origin=4300host). Compare existing ActorIndependentNamedKnob/direct-knob proof and actual C1AKR14_Select stop-ancestor semantics. Reproduce through real GenericInvoke/transaction/mutator with real original Look resources and a genuinely registered named clip; include user-shaped two-binding KNOB_ALL plus overlap/sync/pending/owner/reentry/refusal cases. If proven, implement a general disjoint subtree command that retains byte-identical named nodes/ancestors and full source/phase/resource/notification ownership. No actor/mission/name whitelist or removal of named-state guards; do not misdiagnose ScriptedInvoke again. Build changed GAME, retain existing suites unless dependencies change, issue root-layout DLL update for direct WolfSP.exe Proton with the same two diagnostic arguments. Full Training still pending. Reuse E0291 lexical wait order; native damage/activation transaction reconstruction is the next independent task after this addressed user blocker."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -2310,6 +2333,23 @@
       "full_notify_graph_accepted": false,
       "performance_claim": false,
       "evidence": "evidence/iteration-0288/README.md"
+    },
+    "wait_lexical_output_order": {
+      "id": "E0291-wait-lexical-output-order",
+      "iteration": 289,
+      "status": "WAIT_LEXICAL_OUTPUT_ORDER_QUALIFIED_STATIC",
+      "active_production_changed": false,
+      "proposal_applied": false,
+      "source_only": true,
+      "ENGINE_spans": 20,
+      "tables": 18,
+      "closed_functions": 6,
+      "static_paths": 3,
+      "native_execution": false,
+      "logical_source_order_accepted": true,
+      "full_notify_graph_accepted": false,
+      "performance_claim": false,
+      "evidence": "evidence/iteration-0289/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -2968,7 +3008,7 @@
         "sha256": "2a07bde9cc717469a6e2f62dcf4a4aef946de337d1680c6f1148506d2de0e9df"
       }
     },
-    "status": "PUBLISHED_VERIFIED_FULL_BUILD_PENDING_USER_DROIDDECK_GAMEPLAY",
+    "status": "USER_TRAINING_3800_PROGRESS_LOOK4300_FAILURE",
     "commercial_assets_included": false,
     "launch": "Extract ZIP root directly into separate game copy; launch root WolfSP.exe under Proton, same game cwd, no PS/BAT/CFG/path flags",
     "arguments": "+set logfile 2 +set g_cod1FrameProfile 1",
@@ -2980,7 +3020,8 @@
     "previous_archive_preserved": {
       "name": "CODPORT-SP-E0185-34f3d38-GAME-update.zip",
       "sha256": "ed4cc14daca8e17171429972cb80d00377b8fe8cd82f90f9bddfbfae920021bd"
-    }
+    },
+    "latest_user_log": "evidence/iteration-0289/USER_LOG_DIAGNOSTIC.json"
   },
   "deferred_independent_map_acceptance": {
     "id": "NGR-0117B4T2B2B2B1C",

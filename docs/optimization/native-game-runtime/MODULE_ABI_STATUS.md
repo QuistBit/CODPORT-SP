@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0291/0289 — original parser/AST/list source ABI only.** Native five-DWORD statement, pair/list constructors, real mode3 token records, LR semantic two-DWORD cells and AST+8 operand field are pinned. No execution with guessed native memory; public port ABI unchanged. Source lexical output order qualified, full compiler/notify execution separate. [E0291 / lexical outputs and new user frontier](evidence/iteration-0289/README.md)
+
 **2026-12-10 delivery — actual new DLL load/exports and ABI query PASS.** GAME77/CGAME59 with playerState1544/usercmd40, four bad sizes refuse, zero syscalls/no GAME initialization; UI exports and OpenAL load/exports checked. Complete fresh bundle avoids mixed binaries. This is not full gameplay or sound-device acceptance; no interface/source change. [2026-12-10 user build](deliveries/2026-12-10-fa1c2ac/README.md)
 
 **E0290/0288 — original notify/archive/VM source contract.** API88 top/sentinel, five-byte archive to eight-byte restored values, literal1e named current-top store/pop and actual statement dispatch are pinned. Last native push reaches first visited output node; source lexical order remains OPEN. GAME string slots identify damage versus trigger. No port ABI/export/header change or armed notify execution. [E0290 / native notify source flow](evidence/iteration-0288/README.md)
