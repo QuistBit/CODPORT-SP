@@ -45,6 +45,7 @@ static int ActorFaceLeafIndex(unsigned);
 static const c1ar14Root_t*ActorFaceRoot(unsigned);
 static const c1ab14Clip_t*ActorFaceBody(unsigned);
 static int ActorFaceFrameCanMutate(const C1GARecord*,int,int);
+static int ActorFaceFrameClosure(const C1GARecord*);
 static int ActorRunnerFaceOwner(const C1GARecord*);
 #include "g_cod1_actor_clone_storage45.h"
 static int ActorGenericNamedActive(const C1GARecord*);
@@ -418,6 +419,11 @@ static int ActorGenericTransactionCore(const GscEntityRef *ref,uint64_t runtime,
  C1ActorXAnimCommand command={0};int mutationOk;const char *compatReason=NULL;
  cod1ActorRecord_t *actorCopy=NULL;gentity_t *entityCopy=NULL;
  void *copy=NULL;uint64_t revision=0,epoch;int ok=0,lookState=0,phaseCommand=0,lookNodes=0;C1ActorPhaseCommand phaseOwner;
+ /* These typed adapters own command semantics on an unpublished tree. Their
+  * mutators validate methods/resources/registration; phase admission must not
+  * maintain a second method list. Clock/pose/other mutators do not acquire this
+  * operation class merely because they share the transaction implementation. */
+ const int animationCommand=user&&(mutate==ActorGenericMutate||mutate==ActorScriptedMutate||mutate==ActorFaceMutate);
  unsigned i,t,j,map[2][25];float dt;C1TRecord *gun=NULL;c1att14Tree_t mgBefore[2],mgAfter[2];int selected=-1,haveMG=0,gunClock=0,faceRequested=mutate==ActorFaceMutate||mutate==ActorScriptedMutate;
  if(!ref||!runtime||!catalog||!current||!mutate||now!=level.time||now<0||!borrowed||!bytes||
     cod1GenericOperation.busy||!ActorGoalBuffers(borrowed,bytes,NULL,0,error,cap)||
@@ -470,22 +476,21 @@ static int ActorGenericTransactionCore(const GscEntityRef *ref,uint64_t runtime,
   if(!ActorFaceFrameCanMutate(&stage,0,0)||!mutate(&stage,user))goto done;
   goto currentFence;
  }
- /* The current VM may issue a pure node or owned named knob command before the selected actor
+ /* The current VM may issue a typed animation command before the selected actor
   * clock runs. Authorize its unpublished stage explicitly; do not copy old
   * phases, advance weights/cursors, or acquire the dedicated clock here. */
-  /* The selected scripted bank owns named knob commands independently of
-   * ordinary MAIN/general-clock activity. Its mutator still authenticates
-   * the registered target, resources, notification and cursor contract. */
+  /* The operation changes a private command stage, not elapsed clock time.
+   * Authenticate the prior owner first and the prospective clock closure after
+   * mutation, instead of guessing that closure from the old active methods. */
   lookNodes=ActorLookNodeCommandProposal(mutate,user);
   if(old->used&&stage.tick<now&&ActorFaceClockSelected(lease.actorIndex)&&!gun&&!stage.detachedMG&&
-     ((mutate==ActorGenericMutate&&(ActorPhaseCommandMethod(user)||
-       (ActorGeneralClockActive(old)&&ActorPhaseNamedCommandMethod(user))))||
-      (mutate==ActorScriptedMutate&&ActorPhaseNamedCommandMethod(user))||lookNodes)){
+     (animationCommand||lookNodes)){
   if(!ActorPhaseCommandBegin(old,now,&phaseOwner))goto done;
   phaseCommand=1;cod1GenericOperation.proposalStage=&phaseOwner;cod1GenericOperation.proposalBytes=sizeof(phaseOwner);
   if(!ActorFaceFrameCanMutate(&stage,0,0)||!mutate(&stage,user)||
      !C1AGT14_Valid(cod1GenericDefinitions,stage.nodes,C1GA_COUNT)||
      !ActorGenericActiveAssets(&stage,0,0,map,NULL,epoch,NULL)||
+     (animationCommand&&!ActorFaceFrameClosure(&stage))||
      (lookNodes&&!ActorLookCommandPreservesNamed(old,&stage)))goto done;
   goto currentFence;
  }

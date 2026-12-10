@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 296,
+  "last_completed_development_iteration": 297,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 232,
+    "completed_iterations_since_anchor": 233,
     "next_full_training_window": [
       70,
       72
@@ -35,9 +35,13 @@
       "reason": "No full Training/us_intro pass. Latest E0297 user log progresses4300; two Training initializations both fail logical7000 on FLAGGED_ALL164/runanim/Core494. Full pass pending common phase-family correction.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 296,
-      "retry_when": "Qualified flagged phase-family correction/new evidence, then one batch acceptance; no unchanged420s/RDP/menu repetition."
-    }
+      "last_checked_iteration": 297,
+      "retry_when": "Working input desktop or new discriminating mechanism evidence; do not repeat unchanged paused run/RDP/menu setup"
+    },
+    "policy": "TECHNICAL_NECESSITY_OVERRIDES_ITERATION_WINDOWS",
+    "iteration_window_enforced": false,
+    "historical_window_only": true,
+    "game_duration_cap_is_acceptance_rule": false
   },
   "last_full_training_attempt": {
     "iteration": 69,
@@ -108,7 +112,7 @@
   ],
   "architecture_work_state": {
     "head_before_policy_update": "d579cdcdf45d177aa699797a96eb431ef8ccade6",
-    "production_src_tree": "7faeac251c455ab6a355a09a85a455e76145f20a",
+    "production_src_tree": "23a84d823d6beaad0c38ad9fe53573a0aad9a489",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
     "integration_batch_changes": [
       {
@@ -1250,39 +1254,66 @@
         "new_original_runs": 0,
         "actual_game_runs": 0,
         "evidence": "evidence/iteration-0277/README.md"
+      },
+      {
+        "id": "E0299-typed-command-phase-stage",
+        "iteration": 297,
+        "status": "TYPED_PHASE_COMMAND_COMPONENT_PASS_PENDING_GAME",
+        "active_production_changed": true,
+        "source_src_tree": "23a84d823d6beaad0c38ad9fe53573a0aad9a489",
+        "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+        "control_cases": 61,
+        "candidate_cases_per_configuration": 91,
+        "retained_phase_cases_per_configuration": 43,
+        "retained_scripted_cases_per_configuration": 139,
+        "component_ASan": true,
+        "whole_GAME_ASan": false,
+        "full_phase_matrix_accepted": false,
+        "game_acceptance": false,
+        "original_native_execution": false,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0297/README.md",
+        "GAME_sha256": "5ed4a191689864f2b9f711f9cdbaf6df1020bf27205295a82758fd483933d5eb",
+        "shared_client_ABI_changed": false
       }
     ],
     "last_research_result": {
-      "id": "E0298-contact-damage-transaction",
-      "iteration": 296,
-      "status": "BOUNDED_CONTACT_DAMAGE_TRANSACTION_COMPONENT_PASS",
+      "id": "E0299-typed-command-phase-stage",
+      "iteration": 297,
+      "status": "TYPED_PHASE_COMMAND_COMPONENT_PASS_PENDING_GAME",
       "active_production_changed": true,
-      "source_src_tree": "7faeac251c455ab6a355a09a85a455e76145f20a",
-      "candidate_cases_per_configuration": 23,
-      "control_cases_per_configuration": 15,
+      "source_src_tree": "23a84d823d6beaad0c38ad9fe53573a0aad9a489",
+      "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+      "control_cases": 61,
+      "candidate_cases_per_configuration": 91,
+      "retained_phase_cases_per_configuration": 43,
+      "retained_scripted_cases_per_configuration": 139,
       "component_ASan": true,
       "whole_GAME_ASan": false,
-      "full_native_activation": false,
+      "full_phase_matrix_accepted": false,
       "game_acceptance": false,
       "original_native_execution": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0296/README.md"
+      "evidence": "evidence/iteration-0297/README.md"
     },
     "last_component_result": {
-      "id": "E0298-contact-damage-transaction",
-      "iteration": 296,
-      "status": "BOUNDED_CONTACT_DAMAGE_TRANSACTION_COMPONENT_PASS",
+      "id": "E0299-typed-command-phase-stage",
+      "iteration": 297,
+      "status": "TYPED_PHASE_COMMAND_COMPONENT_PASS_PENDING_GAME",
       "active_production_changed": true,
-      "source_src_tree": "7faeac251c455ab6a355a09a85a455e76145f20a",
-      "candidate_cases_per_configuration": 23,
-      "control_cases_per_configuration": 15,
+      "source_src_tree": "23a84d823d6beaad0c38ad9fe53573a0aad9a489",
+      "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+      "control_cases": 61,
+      "candidate_cases_per_configuration": 91,
+      "retained_phase_cases_per_configuration": 43,
+      "retained_scripted_cases_per_configuration": 139,
       "component_ASan": true,
       "whole_GAME_ASan": false,
-      "full_native_activation": false,
+      "full_phase_matrix_accepted": false,
       "game_acceptance": false,
       "original_native_execution": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0296/README.md"
+      "evidence": "evidence/iteration-0297/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1294,25 +1325,99 @@
       "evidence": "evidence/iteration-0069/README.md"
     },
     "last_addressed_GAME_mechanism_attempt": {
-      "id": "E0297-look-batch-functional-attempt",
-      "iteration": 295,
-      "status": "BLOCKED_CLIENT_RESOURCE_LOADING_BEFORE_LOOK_FRONTIER",
-      "active_production_changed": false,
-      "source_commit": "b80197ac7d19ee6dbeb936fffc3eaa28de6c0775",
-      "source_src_tree": "db4f86c3e1b90b110a53de0a06752795fb032b7e",
-      "GAME_sha256": "63d5a7c1ef54b7cac9cc0ce3239d2826ba56fb8a116ae079871626fed04fcea8",
+      "schema": 1,
+      "experiment": "E0299",
+      "iteration": 297,
+      "status": "BLOCKED_DESKTOP_INPUT_PAUSED_BEFORE_TARGET",
+      "source": {
+        "parent": "c3fb259bff9eb5017f6c5e9fb8ecab8ff6168942",
+        "source_src_tree": "23a84d823d6beaad0c38ad9fe53573a0aad9a489",
+        "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb"
+      },
+      "GAME_sha256": "5ed4a191689864f2b9f711f9cdbaf6df1020bf27205295a82758fd483933d5eb",
+      "question": "Does actual current VM pass logical7000 FLAGGED_ALL164/runanim under the general typed command phase lease, with later native animation/VM work?",
       "game_runs": 1,
-      "exact_loaded_modules_verified": true,
-      "descriptor_routes_audited": 14,
-      "source_dependency_audit_complete": true,
-      "full_Look_family_accepted": false,
+      "source_correlated_modules": true,
       "game_acceptance": false,
       "full_training_attempt": false,
       "full_training": false,
       "original_native_execution": false,
       "performance_claim": false,
-      "owned_child_reaped": true,
-      "evidence": "evidence/iteration-0295/README.md"
+      "report_private": {
+        "bytes": 35562,
+        "sha256": "0820cf72300d6e0ddeba611d466b9f398a1d371eb75b31b481d3eed22ab19284"
+      },
+      "log_private": {
+        "bytes": 247325,
+        "sha256": "de74351a57fb997fb22fd67bd73b4fb3d983be7a5932ee317ccfc12edbfc9376"
+      },
+      "log_lines": 1964,
+      "last_profile_host_ms": 1750,
+      "visual_capture_error": "IGraphicsCaptureItemInterop.CreateForMonitor:0x80070057",
+      "input_error": "GetCursorPos failed:Access is denied:0x80070005",
+      "main_context": "Com_Frame→SCR_UpdateScreen→RE_EndFrame→RB_ExecuteRenderCommands→RB_SwapBuffers→Mesa wait",
+      "symbol_mapping": "Private relink from unchanged fa1 objects:identical .text; existing running EXE not replaced",
+      "read_only_samples": [
+        {
+          "utc": "2026-12-10T13:02:21.551850+00:00",
+          "com_frameNumber": 88127,
+          "cl_paused": 1,
+          "sv_paused": 1,
+          "cls_state": 8,
+          "keyCatchers": 2
+        },
+        {
+          "utc": "2026-12-10T13:03:51.605233+00:00",
+          "com_frameNumber": 92866,
+          "cl_paused": 1,
+          "sv_paused": 1,
+          "cls_state": 8,
+          "keyCatchers": 2
+        }
+      ],
+      "exception_streams": false,
+      "real_hang_proven": false,
+      "stop_reason": "Confirmed UI pause prevents target progress; real window input unavailable. Not an elapsed-time/watchdog/cadence stop.",
+      "watchdog": {
+        "initial_seconds": 3600,
+        "extensions": [
+          {
+            "elapsed_seconds": 43.8693647000473,
+            "previous_deadline_seconds": 3600,
+            "deadline_seconds": 3660.0
+          }
+        ],
+        "final_deadline_seconds": 3660,
+        "expired": false,
+        "restarted": false
+      },
+      "process": {
+        "exit_code": 1,
+        "owned_child_reaped": true,
+        "terminated": true,
+        "wall_seconds": 1761.44098319998,
+        "user_cpu_seconds": 5422.078125,
+        "kernel_cpu_seconds": 146.6875,
+        "cpu_seconds": 5568.765625,
+        "peak_working_set_bytes": 565334016,
+        "peak_pagefile_bytes": 811536384
+      },
+      "immutable_inputs_unchanged": true,
+      "raw_dumps_memory_or_commercial_data_published": false,
+      "retry_when": "Working input desktop or new discriminating mechanism evidence; do not repeat unchanged paused run/RDP/menu setup",
+      "next_architecture_task": "USER-20261210_ANIMATION_COMMAND_PHASE_ARCHITECTURE: квалифицировать actual partial/notetrack callback→command cancellation/replacement→resume того же actor slot на сохранённых original clock/notify proofs и производственном frame/dispatch коде. Разделить phase receipt,per-row readiness и operation writes; охватить mixed readiness/later VM/POST/AI/publication по реальным reachable consumers. Не начинать новый UI/RDP/renderer стенд: actual logical7000 batch остаётся BLOCKED до рабочего desktop/input или нового различающего evidence. После семантики — quantitative copy/allocation/check/traversal/scaling cost review с original reference,без2мс acceptance.",
+      "private_dumps": [
+        {
+          "sample": 1,
+          "bytes": 53075,
+          "sha256": "8ec8e85af1588272d6d26e5273c74f711abe14c416c64ed7f81b3034931d31ee"
+        },
+        {
+          "sample": 2,
+          "bytes": 47061,
+          "sha256": "375fa8beb4071cc84a347af8c2cf3bd2f94dccb387f4436948994e82d5ddcd4b"
+        }
+      ]
     },
     "last_addressed_original_ENGINE_attempt": {
       "iteration": 78,
@@ -1327,20 +1432,23 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0298-contact-damage-transaction",
-      "iteration": 296,
-      "status": "BOUNDED_CONTACT_DAMAGE_TRANSACTION_COMPONENT_PASS",
+      "id": "E0299-typed-command-phase-stage",
+      "iteration": 297,
+      "status": "TYPED_PHASE_COMMAND_COMPONENT_PASS_PENDING_GAME",
       "active_production_changed": true,
-      "source_src_tree": "7faeac251c455ab6a355a09a85a455e76145f20a",
-      "candidate_cases_per_configuration": 23,
-      "control_cases_per_configuration": 15,
+      "source_src_tree": "23a84d823d6beaad0c38ad9fe53573a0aad9a489",
+      "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+      "control_cases": 61,
+      "candidate_cases_per_configuration": 91,
+      "retained_phase_cases_per_configuration": 43,
+      "retained_scripted_cases_per_configuration": 139,
       "component_ASan": true,
       "whole_GAME_ASan": false,
-      "full_native_activation": false,
+      "full_phase_matrix_accepted": false,
       "game_acceptance": false,
       "original_native_execution": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0296/README.md"
+      "evidence": "evidence/iteration-0297/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -2588,13 +2696,52 @@
     "animation_command_phase_review": {
       "status": "IN_PROGRESS",
       "user_requested_scope_expansion": "2026-12-10",
-      "source_src_tree": "7faeac251c455ab6a355a09a85a455e76145f20a",
+      "source_src_tree": "23a84d823d6beaad0c38ad9fe53573a0aad9a489",
       "document": "ANIMATION_COMMAND_PHASE_REVIEW.md",
       "regression_case": "FLAGGED_ALL164/runanim logical7000",
       "initial_source_map": true,
       "full_behavioral_matrix_qualified": false,
-      "production_changed": false,
-      "development_counter_incremented": false
+      "production_changed": true,
+      "development_counter_incremented": true,
+      "first_component_slice": {
+        "id": "E0299-typed-command-phase-stage",
+        "iteration": 297,
+        "status": "TYPED_PHASE_COMMAND_COMPONENT_PASS_PENDING_GAME",
+        "active_production_changed": true,
+        "source_src_tree": "23a84d823d6beaad0c38ad9fe53573a0aad9a489",
+        "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+        "control_cases": 61,
+        "candidate_cases_per_configuration": 91,
+        "retained_phase_cases_per_configuration": 43,
+        "retained_scripted_cases_per_configuration": 139,
+        "component_ASan": true,
+        "whole_GAME_ASan": false,
+        "full_phase_matrix_accepted": false,
+        "game_acceptance": false,
+        "original_native_execution": false,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0297/README.md"
+      },
+      "actual_game_status": "BLOCKED_DESKTOP_INPUT_PAUSED_BEFORE_TARGET"
+    },
+    "typed_animation_command_phase_stage": {
+      "id": "E0299-typed-command-phase-stage",
+      "iteration": 297,
+      "status": "TYPED_PHASE_COMMAND_COMPONENT_PASS_PENDING_GAME",
+      "active_production_changed": true,
+      "source_src_tree": "23a84d823d6beaad0c38ad9fe53573a0aad9a489",
+      "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+      "control_cases": 61,
+      "candidate_cases_per_configuration": 91,
+      "retained_phase_cases_per_configuration": 43,
+      "retained_scripted_cases_per_configuration": 139,
+      "component_ASan": true,
+      "whole_GAME_ASan": false,
+      "full_phase_matrix_accepted": false,
+      "game_acceptance": false,
+      "original_native_execution": false,
+      "performance_claim": false,
+      "evidence": "evidence/iteration-0297/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -3232,6 +3379,19 @@
       "schedule_when": "Batch after actual flagged user frontier correction; component checks sufficient for intermediate change",
       "blocks_independent_P1_to_P9": false,
       "evidence": "evidence/iteration-0296/README.md"
+    },
+    {
+      "id": "E0299-typed-phase-command",
+      "status": "BLOCKED",
+      "scope": [
+        "Coupled actual VM/provider/clock/notify beyond logical7000",
+        "Common command phase/row/cancellation behavior"
+      ],
+      "last_attempt_iteration": 297,
+      "blocker": "BLOCKED_DESKTOP_INPUT_PAUSED_BEFORE_TARGET",
+      "retry_when": "Working input desktop or new discriminating mechanism evidence; do not repeat unchanged paused run/RDP/menu setup",
+      "blocks_independent_P1_to_P9": false,
+      "evidence": "evidence/iteration-0297/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -3267,7 +3427,7 @@
   "next_architecture_task": {
     "id": "USER-20261210_ANIMATION_COMMAND_PHASE_ARCHITECTURE",
     "status": "IN_PROGRESS",
-    "mechanism": "USER-20261210_ANIMATION_COMMAND_PHASE_ARCHITECTURE / P1/P2/P4: по ANIMATION_COMMAND_PHASE_REVIEW.md проверить общую архитектуру допуска анимационных команд во всех реально достижимых фазах тика. Разделить global VM/frame phase, per-actor row/clock/partial readiness и operation writes/resource/notify authority; same host time не означает одинаковую готовность актёров. Охватить раннюю trigger/current VM, prepare, partial/notetrack callbacks и resume того же слота, последующую VM/POST,AI/think и publication границы. Связать actual descriptor→provider→mutator/kernel для CLEAR/SET/KNOB/ALL/restart/всехFLAGGED,Scripted/locomotion/face/eye/Look/MG и pose queries. Сверить saved original stage/command/clock/notify proofs; неизвестные rows явно UNVERIFIED/BLOCKED. Runanim12/164/logical7000 — обязательный regression witness, не предел задачи. Реализовать достаточное общее phase/row/operation правило при доказательствах; не добавлять enum whitelist, не удалять guard494, не переносить VM и не вводить lazy elapsed step. Сохранить legitimate restart/cancellation semantics,lease/resources/current/final owner,partial cursor,deletion/reuse,notify exactly-once. Реальные components/ресурсы и ASan по изменённым зависимостям,GAME compile затем одна batch game acceptance;без serial per-method probes/неизменного VPS420s/RDP/menu. E0298 first damage transaction и user E0297 bundle/frozen сохранены; full Training/us_intro pending.",
+    "mechanism": "USER-20261210_ANIMATION_COMMAND_PHASE_ARCHITECTURE: квалифицировать actual partial/notetrack callback→command cancellation/replacement→resume того же actor slot на сохранённых original clock/notify proofs и производственном frame/dispatch коде. Разделить phase receipt,per-row readiness и operation writes; охватить mixed readiness/later VM/POST/AI/publication по реальным reachable consumers. Не начинать новый UI/RDP/renderer стенд: actual logical7000 batch остаётся BLOCKED до рабочего desktop/input или нового различающего evidence. После семантики — quantitative copy/allocation/check/traversal/scaling cost review с original reference,без2мс acceptance.",
     "document": "ANIMATION_COMMAND_PHASE_REVIEW.md",
     "regression_subtask": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY",
     "previous_task": {
@@ -3492,5 +3652,30 @@
       "blocks_independent_configuration": false,
       "evidence": "evidence/iteration-0194/README.md"
     }
+  },
+  "testing_policy_revision": "2026-12-10-original-performance-and-progress-aware-game-acceptance",
+  "game_wait_policy": {
+    "required_game_acceptance_independent_of_iteration_count": true,
+    "do_not_replace_required_game_with_components": true,
+    "extend_when_progress_confirmed": true,
+    "keep_owned_process_between_observations": true,
+    "slow_is_not_hang": true,
+    "watchdog_required": true,
+    "owned_identity_required": true,
+    "supervisor_command": "extend <positive integer seconds>",
+    "technical_immutable_limits_must_be_documented": true
+  },
+  "performance_policy": {
+    "reference": "Original Call of Duty2003 ENGINE/GAME at equivalent work",
+    "mandatory_2ms_acceptance": false,
+    "server_hz": 20,
+    "simulation_ms": 50,
+    "preserve_original_order_partial_resume": true,
+    "prefer_isolated_CPU_counters_memory_on_VPS": true,
+    "CPU_and_wall_separate": true,
+    "full_comparative_game_performance_requires_physical_GPU": true,
+    "no_GPU_does_not_block_reconstruction": true,
+    "no_general_game_speed_claim_from_components": true,
+    "cost_review": "ANIMATION_COMMAND_PHASE_REVIEW.md"
   }
 }

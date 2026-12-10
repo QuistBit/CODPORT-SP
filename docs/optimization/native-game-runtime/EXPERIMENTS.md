@@ -1,5 +1,15 @@
 # Журнал опытов GAME
 
+## E0299 /0297 — typed operation admission, компонентно принято
+
+Гипотеза: duplicate phase-method enum gates смешивают фазовое/ресурсное/методное полномочие и отказывают до реального mutator; general typed operation boundary плюс prospective provider closure сохранят необходимые владельцы. Контрольc3fb/src7fae;кандидатsrc23a84d8,2privateGAMEfiles. Phase receipt/lease unchanged,method lists removed; actual Generic/Scripted/Face command stage validates private mutation then closure. Clock/query/Look paths не получают новых произвольных прав.
+
+Проверка: actual Generic→Locomotion/Face original-resource component61control/91candidate (8extra baseline refusals→0),candidate plain+ASan;retained43phase/139actualScripted perconfig plain+ASan PASS. GAME60TUs/2090existingwarnings/noC4013,ABI77-59 PASS. Принято только в ограниченной component области,полный phase matrix остаётся IN_PROGRESS. Method whitelist/guard removal/lazy advance не использованы. Перечень authored boundaries и fixture corrections — в [E0299](evidence/iteration-0297/README.md).
+
+Необходимый actual batch1761.44s на одном процессе без restart/timeout: target не достигнут,CA_ACTIVE/UI/cl_paused1/sv_paused1. Framecount растёт;no exception/hang proof. Screenshot0x80070057,Escape AccessDenied0x80070005;после отказа pause сохраняется. Owned stop/reap,inputs unchanged. **BLOCKED_DESKTOP_INPUT_PAUSED_BEFORE_TARGET**,не functional PASS и не component замена игры. Повтор только с рабочим desktop/input/новым evidence. Продолжить independent partial/notetrack/cancellation/resume architecture. No A/B/performance claim;new prospective closure cost review после семантики.
+
+User performance/wait policy persisted once:originalref,2мсacceptancecancelled,requiredgameindependentofcadence/duration,sameprocess/extendonprogress,finitewatchdog/realhang/mutex. Supervisor extendN/12boundarycases/actualextension PASS;это конкретное снятие artificial wait limit,не новая бессрочная infrastructure задача.
+
 **Уточнение scope10декабря — не новый E0299/technical iteration.** User requires global animation phase-admission architecture. Source inspection distinguishes NATIVE_TRIGGERS receipt, prior-row phase lease, same-tick transaction and partial note/cursor ownership; original saved stage3 resumes same slot after current VM. No new original execution, production change, suite/game or speed result. Runanim is a regression case; full normative matrix still IN_PROGRESS. [Общий аудит допуска анимационных команд](ANIMATION_COMMAND_PHASE_REVIEW.md)
 
 **E0298/0296 — contact damage independent of activation accepted.** Native segment ordering +E0291 payload proof;15control/23candidate cases/config plain+ASan,GAME/ABI PASS. Reuse old filter/timer/queue evidence, reject global payload reversal, fused rename-only and API39-as-busy-authority. Full legacy activation remains uncorrected. New user logical7000 failure narrows next named-phase work; no serial game probe. [E0298 / контактный damage и новый runanim frontier](evidence/iteration-0296/README.md)

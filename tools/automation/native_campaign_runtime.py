@@ -12,6 +12,7 @@ from ctypes import wintypes
 import datetime
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import queue
@@ -31,6 +32,21 @@ from run_native_game_runtime import MemoryCounters, windows_api
 def need(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def extended_deadline(deadline, elapsed, command):
+    """Explicit supervisor extension; never shorten or disable the watchdog."""
+    parts = command.split()
+    if len(parts) != 2 or parts[0] != 'extend':
+        return None
+    try:
+        seconds = int(parts[1])
+        result = float(max(deadline, elapsed)) + seconds
+    except (ValueError, OverflowError):
+        return None
+    if seconds <= 0 or not math.isfinite(result):
+        return None
+    return result
 
 
 def pin(path):
@@ -371,7 +387,8 @@ def finish_report(kernel, handle, child, owner, report, plan, copied, profile, o
 def make_plan(args):
     need(os.name == 'nt', 'This launcher requires Windows')
     need(re.fullmatch(r'E[0-9]{4}', args.experiment) is not None, 'Canonical experiment identifier')
-    need(60 <= args.seconds <= 7200, 'Deadline must be 60..7200 seconds')
+    need(args.seconds > 0 and args.seconds <= sys.float_info.max,
+         'Deadline must be a positive finite number of seconds')
     need(re.fullmatch(r'[a-z0-9_]+', args.map) is not None, 'Canonical map identifier')
     extension_year = getattr(args, 'mesa_extension_max_year', None)
     if extension_year is not None:
@@ -596,6 +613,16 @@ def run(plan):
                 except queue.Empty:
                     command = ''
                 elapsed = time.perf_counter()-started
+                extension = extended_deadline(plan['deadline_seconds'], elapsed, command)
+                if extension is not None:
+                    previous_deadline = plan['deadline_seconds']
+                    plan['deadline_seconds'] = report['deadline_seconds'] = extension
+                    report.setdefault('watchdog_extensions', []).append({
+                        'elapsed_seconds': elapsed, 'previous_deadline_seconds': previous_deadline,
+                        'deadline_seconds': extension})
+                    save(out/'report.json', report)
+                    print(json.dumps({'status': 'watchdog_extended',
+                                      'deadline_seconds': extension, 'owner': owner}), flush=True)
                 if elapsed >= next_inventory or command == 'status':
                     inventory = loaded_modules(kernel, child.pid,
                                                [row['name'] for row in mesa['files']] if mesa else ())

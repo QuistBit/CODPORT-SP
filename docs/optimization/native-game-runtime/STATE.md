@@ -1,5 +1,17 @@
 # Состояние Native Campaign Restoration
 
+**0297/E0299 — общий typed command stage принят в компонентной области; actual GAME BLOCKED_DESKTOP_INPUT_PAUSED_BEFORE_TARGET.** Generic/Scripted/Face operation boundary заменяет duplicate method lists; previous-row lease→private mutate→prospective closure→final owner.61control/91candidate,retained43phase/139scripted perconfig plain+ASan,GAME60TUs/ABI77-59 PASS. Src23a84d823d6beaad0c38ad9fe53573a0aad9a489/tools15230c4472c9f8482d45d826e29322dd9438b0cb; parentc3fb259bff9eb5017f6c5e9fb8ecab8ff6168942,последний опубликованный commit — Git. InternalGAME5ed4a191689864f2b9f711f9cdbaf6df1020bf27205295a82758fd483933d5eb,4076544B,не выдан. [E0299](evidence/iteration-0297/README.md).
+
+**Actual run:**1761.44s на одном PID/без restart; finite watchdog продлён3600→3660 по прогрессу,не истёк. Main Com_Frame продолжает кадры88127→92866,но CA_ACTIVE/UI keyCatchers2/cl_paused1/sv_paused1 подтверждают штатную паузу. Screenshot CreateForMonitor0x80070057; Escape GetCursorPos/AccessDenied0x80070005,после отказа пауза сохранилась. Не slow/hang proof и не успех. После конкретного desktop/input блокера только owned child остановлен/reaped,inputs unchanged. Logical7000/full phase/Look/Training/us_intro остаются pending. Не повторять неизменный paused run/RDP/menu без новых данных.
+
+**Состояние:** technical297/count233/fullattempt69/passnull/frontier86/reject236/geometry118/review206. Изменённый production скомпилирован,компоненты PASS. Общая phase architecture IN_PROGRESS. User E0297 bundle и frozen proposals сохранены. Нового performance сравнения нет;CPU/wall полного процесса не GAME benchmark.
+
+**Правила пользователя10декабря сохранены в документах и automation:** original ENGINE/GAME — performance эталон;2мс не критерий приёмки. Необходимая игра независимо от cadence/длительности,тот же process/продление ожидания при прогрессе,real-hang/crash/watchdog/mutex. Full comparative game performance — физическийGPU;CPU/counters/memory — VPS. Дубликат применён один раз.
+
+**Следующий конкретный шаг:** USER-20261210_ANIMATION_COMMAND_PHASE_ARCHITECTURE: квалифицировать actual partial/notetrack callback→command cancellation/replacement→resume того же actor slot на сохранённых original clock/notify proofs и производственном frame/dispatch коде. Разделить phase receipt,per-row readiness и operation writes; охватить mixed readiness/later VM/POST/AI/publication по реальным reachable consumers. Не начинать новый UI/RDP/renderer стенд: actual logical7000 batch остаётся BLOCKED до рабочего desktop/input или нового различающего evidence. После семантики — quantitative copy/allocation/check/traversal/scaling cost review с original reference,без2мс acceptance.
+
+**Историческая scope-передача до0297 (заменена сводкой выше):**
+
 **Уточнение пользователя10декабря — общий фазовый контракт анимационных команд.** USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY включён в USER-20261210_ANIMATION_COMMAND_PHASE_ARCHITECTURE как регрессионный подслучай. Начальная source карта global phase/per-row clock/operation authority сохранена; original stage3 допускает current VM между partial шагами одного слота. Полный phase admission audit IN_PROGRESS, production/source/build не менялись. Technical296/count232 сохранены. [Общий аудит допуска анимационных команд](ANIMATION_COMMAND_PHASE_REVIEW.md)
 
 Last accepted published parent 0b188be6343b6124027c5d7ebfc0e4a184d32638; actual HEAD по Git. Src7faeac251c455ab6a355a09a85a455e76145f20a; актуальные результаты сборки/ASan/ABI E0298 и пользовательский GAME E0297 сохраняются.

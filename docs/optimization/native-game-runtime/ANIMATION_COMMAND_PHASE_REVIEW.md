@@ -4,6 +4,29 @@
 
 Статус: **IN_PROGRESS**. Ниже — проверенная начальная карта действующего source и существующих original proofs, а не утверждение о полной поведенческой эквивалентности. Production source7faeac251c455ab6a355a09a85a455e76145f20a на момент карты; published parent0b188be6343b6124027c5d7ebfc0e4a184d32638. Изменение регламента не увеличивает technical/cadence counters и не требует повторной сборки/игры.
 
+## Вычислительная стоимость и оригинальный эталон
+
+По уточнению пользователя10декабря2026 основной эталон — оригинальные ENGINE/GAME Call of Duty2003 при эквивалентной работе. **2мс полного активного серверного тика — необязательный ориентир, не критерий приёмки.** Сохраняются20Гц/50мс, оригинальный порядок исполнения, partial обработка и точка/семантика resume. Допускается ускорение относительно оригинала при сохранении его поведения; необходимая работа актёров, владение и уведомления не упрощаются.
+
+После восстановления общей семантики соответствующего этапа измерить итоговый command admission/transaction/clock consumer, а не только отдельный арифметический kernel:
+
+| Характеристика | Что фиксировать |
+|---|---|
+| Полные/частичные копирования AnimTree | Число копий и реально скопированные байты на команду, затронутые узлы, отдельно staging/commit/import/export |
+| Память | malloc/calloc/realloc/free, число/объём временных выделений, peak working set/commit и время жизни буферов |
+| Проверки | Число owner/phase/resource проверок и границы, на которых данные действительно могли измениться; не считать повтор избыточным только по одинаковому имени функции |
+| Обходы | Число полных и частичных проходов, проверенные/посещённые узлы, dependency closure и повторное вычисление неизменных данных |
+| Командная нагрузка в тике | Суммарная стоимость реальных команд с их порядком, named/notify/partial состояниями; отдельно приём/мутация/публикация/последующий clock consumer |
+| Масштабирование | Один и несколько актёров, одинаковые состояния и число команд на актора, общий throughput/память/пики; объяснять shared cache/resource эффекты |
+
+Сначала переиспользовать сохранённые замеры соответствующих механизмов. Повторять только при изменённой зависимости/новом вопросе, с указанием причины. Для сравнения контроль/кандидат использовать повторные чередующиеся A/B и B/A, фиксировать SHA/бинарные хеши, compiler/configuration, inputs, actor count, состояния, порядок команд, объём выполненной работы и функциональную эквивалентность. По возможности включать оригинальные ENGINE/GAME на **том же** оборудовании и сопоставимой границе. Несовпадающий объём работы или отсутствие оригинального counterpart явно ограничивает вывод; текущий портовый baseline не объявляется единственным эталоном.
+
+На VPS предпочтительны изолированные production components, чистое user/kernel CPU-время, счётчики операций и память. Wall time записывать отдельно: он включает ожидания/вытеснение/задержки VM scheduler и не является процессорной нагрузкой. При многопоточном измерении обозначать, суммируется ли CPU всех worker/child threads/processes; CPU одного supervisor не считать стоимостью всей сборки или GAME.
+
+Software OpenGL конкурирует с GAME за CPU; его FPS, frametime, аппаратный renderer и плавность камеры здесь объективно не оцениваются. **Полноценные сравнительные игровые испытания производительности отложены до физического устройства с аппаратным GPU.** Это не запрещает необходимые функциональные/визуальные software прогоны и не блокирует архитектурную реконструкцию либо изолированные CPU-опыты.
+
+Статус этого cost review — **PENDING_SEMANTIC_STAGE_ACCEPTANCE**. Здесь не объявляется ни новое измерение, ни ускорение. После квалификации устранять только доказанные лишние копии/аллокации/обходы/проверки, сохраняя reentry/deletion/reuse, ресурсы, время и exactly-once notify. Компонентный выигрыш не переносить на полный серверный тик или общую игровую производительность.
+
 ## Раздельные основания допуска
 
 1. **Глобальная фаза и право вызвать host.** Session identity, текущая/продвигаемая корзина VM, открытый GAME frame, поколение продолжения и монотонное время. Обычный вызов host из busy VM и рекурсивный вход в уже занятую animation transaction — разные случаи. Проверку одного нельзя использовать как разрешение другого.
@@ -33,7 +56,7 @@ Original stage map переиспользован из [ACTOR_ARCHITECTURE_AUDIT
 | G_Cod1GscActorReadPhase, native frame | Только NATIVE_TRIGGERS, открытый current R237 frame, busy RUNNING Session, Session/logical/physical/generation совпадают | Receipt чтения переиспользуется командным lease; это не универсальное разрешение всех фаз или вложенных операций |
 | ActorPhaseCommandCurrent | Предыдущий committed tick, закрытый/unpoisoned face owner без queued notes, generation/resource/header identity; scripted cadence отдельно | Допуск раннего command-only stage; нельзя механически расширить его на уже открытый partial frame |
 | ActorGenericCore: direct/same-tick | Direct sparse transaction только при tick==now и действительном provider/closure; fallback deep clone сохраняет полные owner/final fences | Совпадение времени не заменяет ресурсное/notify полномочие |
-| ActorGenericCore: previous-tick | Look state-only; explicit command stage с ActorPhaseCommand lease; затем selected-clock guard494 | Named phase classifier сейчас ограничен RESTART/KNOB; это реализация порта, не доказанный полный original перечень |
+| ActorGenericCore: previous-tick | Look state-only; explicit command stage с ActorPhaseCommand lease; затем selected-clock guard494 | Исходное состояние доE0299: named classifier ограничивал RESTART/KNOB. E0299 заменяет этот список типизированной operation boundary и prospective provider closure; компонентный срез квалифицирован, actual GAME приёмка продолжается |
 | ActorFaceFrameCanMutateProposal | Проверяет ресурсы, mount exclusion, poisoned/count/tick/runtime/catalog/identity/lease и scripted closure | Не требует closed frame во всех same-tick случаях; нельзя заменить его универсальным запретом open либо универсальным допуском при count0 |
 | FaceFrameDrain | Принятая note receipt потребляется сразу; packet/current/owner fence; invalid callback может poison только старого владельца | Глобальное сохранение/очистка всех notify не заменяет точную семантику command cancellation |
 | Generic currentFence | Проверка phase до и после внешнего current callback, immutable request/owner snapshots, actor/entity/revision; staged publish | Guard494 относится к выбору пути до этого fence; его удаление не восстанавливает недостающие права команд |
@@ -54,3 +77,9 @@ Original stage map переиспользован из [ACTOR_ARCHITECTURE_AUDIT
 Компоненты должны исполнять реальные dispatch/transaction/kernel пути с реальными ресурсными witnesses. Покрывать смысловые границы: ранняя команда, same-tick, mixed ready actors, partial/notetrack resume, before/after callback invalidation, notification replacement/cancellation, deletion/reuse/map reset и атомарный отказ. Не создавать формальный полный декартов набор ради количества. Сохранять существующие удачные suites, расширять только по изменённым зависимостям. После production change — GAME compile и релевантные plain/ASan/ABI проверки; после совместимых изменений — одна batch игровая приёмка. Полное Training по действующей политике.
 
 Повторно использовать E0094 ранний state-only Look, E0185 actual Scripted route, E0292–E0296 связанные mutation proofs и E0298 user diagnostic. Их ограниченные domains не превращать в доказательство всех фаз. Не повторять неизменные VPS420s/RDP/menu или успешные suites. Original GSC,50мс/20Гц,Pathfinder,client camera/render и frozen proposals сохраняются.
+
+## E0299 /0297 — первый реализованный component срез
+
+Src23a84d8 заменяет phase method enum списки тремя существующими typed mutator boundaries Generic/Scripted/Face. Previous-row receipt не выдаёт method/resource/notify authority; чистая mutation и prospective actual clock closure остаются необходимыми до final owner publication. Clock/query/noChange и Look own contracts отделены. Same-tick/direct,prepare/partial clock scheduler и selected-clock guard не перенесены.
+
+Actual Generic→Locomotion/Face witnesses61control/91candidate perconfig и retained phase43/Scripted139 PASS plain+ASan;полный FaceFrameClosure/global scheduler в новом компоненте не исполнен. Actual GAME source-correlated,но CA_ACTIVE/UIpause и недоступный desktop/input не позволили пройти logical7000. [E0299/границы](evidence/iteration-0297/README.md). Весь audit **IN_PROGRESS**;remaining partial/notetrack cancellation/resume,later VM/POST/AI/publication,MG/pose и overlapping named domains не приняты. Performance cost review остаётся pending после semantic qualification.
