@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0286/0284 — ownership protocol, no benchmark.**78Sessions plain+ASan, proposal GAME `a9e99350d1c4ea1fb6246fc40dcd2e1395794b054964b799fe67ddee8afb4110`. Native success unavailable in unit producer; no native graph throughput/CPU/full-server or comparative memory claim. [E0286 / late protocol and native producer boundary](evidence/iteration-0284/README.md)
+
 **E0285/0283 — architecture proposal, no benchmark.**58Sessions plain+ASan and GAME `1f9b675455dbb50c8fd71896578d4d4aa3574fd4dddcbc393c8db1b19e9fd90b`. Actual x86 two-row/four-operation ledger168B, record24B, without Frame/Value copies; no comparative memory/CPU/full-server claim. CPU/wall in receipts describe processes. [E0285 / canonical INIT operation provenance](evidence/iteration-0283/README.md)
 
 **E0284/0282 — architecture proposal, no benchmark.**38Sessions plain+ASan, proposal GAME `a607326dc1530b69baa991fe7415ff88b3891a1d19e330dab29b21faf8f5eb0d`; active source/build reused. CPU/wall receipts are process metadata; no throughput/full-server or comparative memory claim. [E0284 / constructed-aitype Task owner](evidence/iteration-0282/README.md)

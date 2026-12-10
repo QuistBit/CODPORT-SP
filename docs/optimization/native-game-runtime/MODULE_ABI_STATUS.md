@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0286/0284 — private interface proposal and GAME consumer.** Late-required/state/call fields and exact Session phase7, native dispatch chooses real ledger/legacy witness; failed-owner pure finish remains possible with exact active identity.11file patch compiles both consumers and real fixed GAME providers,78Session checks within documented negative scope. No active ABI/public export change. [E0286 / late protocol and native producer boundary](evidence/iteration-0284/README.md)
+
 **E0285/0283 — private interface proposal only.** Row/kind operation records and steps/completed-return counters, private INIT/after-return grants, explicit canonical owned mode2 and typed live timed-child scope.9file proposal built with actual VM/Session consumers and GAME,58Sessions plain+ASan PASS. No active ABI/public export change; actual GAME integration deferred. [E0285 / canonical INIT operation provenance](evidence/iteration-0283/README.md)
 
 **E0284/0282 — private interface proposal only.** Expanded private authority/scope with actual constructed entry/cert/birth/function/root, new private VM entry and Session consumer.7file patch built with both real consumers and GAME,38Sessions plain+ASan PASS. Shared predicate adds no Session callback; direct VM-only link still fails same15preexisting bridge imports in both control/candidate. No active ABI/public export change. [E0284 / constructed-aitype Task owner](evidence/iteration-0282/README.md)

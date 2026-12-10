@@ -1,0 +1,106 @@
+{
+  "status": "PASS",
+  "asan": false,
+  "runner_sha256": "5396535a2fa170c6c5f0bf403686ef61850545d75c6e1ff7454443587ace0037",
+  "fixture_sha256": "cce3dac0b9bb15f71b69624b4da4b83f716895658e6058df6687d234528e406b",
+  "canonical_harness_sha256": "65c00ac4b6d77b5654d30752fe69683099ba1b8465e80d01fc6aa6549396194d",
+  "generated_trial_sha256": "88b85339084a04564d775026ce24864d0577f108a12973a63a83519620d7a91e",
+  "factory_sha256": "45f504ee84c546c33e3feee95581954f6f5dc797815ad58b7c950e709bfc406a",
+  "steps": [
+    {
+      "command": [
+        "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe",
+        "/nologo",
+        "/std:c11",
+        "/O2",
+        "/Gy",
+        "/MT",
+        "/fp:precise",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\proposal\\src\\game\\cod1_gsc",
+        "/IC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\prepared-regression-v1-plain",
+        "/FoC:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\prepared-regression-v1-plain/",
+        "/DTEST_OWNED_EVENT_ARCHIVE",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\docs\\optimization\\native-game-runtime\\evidence\\iteration-0281\\multi_actor_test.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\proposal\\src\\game\\cod1_gsc\\gsc_native_imports.c",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\prepared-regression-v1-plain\\session_bridge.c",
+        "/sourceDependencies",
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\prepared-regression-v1-plain\\dependencies/",
+        "/Fe:C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\prepared-regression-v1-plain\\archive.exe",
+        "/link",
+        "/OPT:REF",
+        "/STACK:8388608"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\prepared-regression-v1-plain",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 40.93257230008021,
+      "user_cpu_seconds": 48.21875,
+      "kernel_cpu_seconds": 0.6875,
+      "cpu_seconds": 48.90625,
+      "peak_working_set_bytes": 100028416,
+      "peak_pagefile_bytes": 95576064,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\prepared-regression-v1-plain\\build.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\prepared-regression-v1-plain\\build.stderr.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\prepared-regression-v1-plain\\archive.exe",
+        "--candidate"
+      ],
+      "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\codport-private-root-uwxbd0m2",
+      "exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 180,
+      "owned_child_reaped": true,
+      "wall_seconds": 0.46688809990882874,
+      "user_cpu_seconds": 0.203125,
+      "kernel_cpu_seconds": 0.0625,
+      "cpu_seconds": 0.265625,
+      "peak_working_set_bytes": 9760768,
+      "peak_pagefile_bytes": 6660096,
+      "stdout": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\prepared-regression-v1-plain\\run.stdout.log",
+      "stderr": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\prepared-regression-v1-plain\\run.stderr.log"
+    }
+  ],
+  "resources": [
+    {
+      "path": "animtrees/generic_human.atr",
+      "bytes": 82787,
+      "sha256": "9c3f0585d21ddd196ee695f554c48ee432f4759c5104fba4b72e47d8b1ae774c",
+      "archive": "pak5.pk3",
+      "archive_bytes": 80540215,
+      "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+      "archive_mtime_ns": 1795688411644611700
+    },
+    {
+      "path": "animtrees/mg42.atr",
+      "bytes": 526,
+      "sha256": "144097629a23d7e350c4be4eaa6647aa31edb7df106462a12dcdef0ddb10c3ca",
+      "archive": "pak5.pk3",
+      "archive_bytes": 80540215,
+      "archive_sha256": "3c9cdf736a82d7ed1e0307b90fb2cfb32688a80666c3e7856710973856b890b1",
+      "archive_mtime_ns": 1795688411644611700
+    }
+  ],
+  "commercial_bytes_published": false,
+  "temporary_assets_removed": true,
+  "result": "MULTI actual_rows=2 ordered_intervals=2 parent_slot_reused=1 cancelled_child_slot_reused=0\nPASS multi_actor_task_set archive=0 mode=0 rows=2 deleted=0 delivered=1/1 finished=1/1 fresh=0\nMULTI actual_rows=2 ordered_intervals=2 parent_slot_reused=1 cancelled_child_slot_reused=1\nPASS multi_actor_task_set archive=0 mode=1 rows=2 deleted=0 delivered=0/1 finished=0/1 fresh=0\nMULTI stale_previous_entity_generation_refused=PASS\nPASS multi_actor_task_set archive=0 mode=2 rows=1 deleted=0 delivered=0/0 finished=0/0 fresh=0\nMULTI actual_rows=2 ordered_intervals=2 parent_slot_reused=1 cancelled_child_slot_reused=0\nPASS multi_actor_task_set archive=0 mode=3 rows=2 deleted=1 delivered=0/1 finished=0/1 fresh=1\nMULTI actual_rows=2 ordered_intervals=2 parent_slot_reused=1 cancelled_child_slot_reused=0\nPASS multi_actor_task_set archive=1 mode=0 rows=2 deleted=0 delivered=1/1 finished=1/1 fresh=0\nMULTI actual_rows=2 ordered_intervals=2 parent_slot_reused=1 cancelled_child_slot_reused=1\nPASS multi_actor_task_set archive=1 mode=1 rows=2 deleted=0 delivered=0/1 finished=0/1 fresh=0\nMULTI stale_previous_entity_generation_refused=PASS\nPASS multi_actor_task_set archive=1 mode=2 rows=1 deleted=0 delivered=0/0 finished=0/0 fresh=0\nMULTI actual_rows=2 ordered_intervals=2 parent_slot_reused=1 cancelled_child_slot_reused=0\nPASS multi_actor_task_set archive=1 mode=3 rows=2 deleted=1 delivered=0/1 finished=0/1 fresh=1\nPASS multi_actor_task_set Sessions=8\n",
+  "exe_sha256": "7f37d7c52e80f9a2872b383e81e9673130ae82dd6c2bd0abe9d72943192566db",
+  "dependencies": [
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\prepared-regression-v1-plain\\dependencies\\gsc_native_imports.c.json",
+      "sha256": "f4d2b03d9e993df7a4d74c23155ec9252cfbc08038980c9064707c470c510e9e"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\prepared-regression-v1-plain\\dependencies\\multi_actor_test.c.json",
+      "sha256": "67103b41dae560baf831dc0416401c4fd55c94d6d64a0f94a0b45e9871d78072"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0284\\prepared-regression-v1-plain\\dependencies\\session_bridge.c.json",
+      "sha256": "969c2e38bdd3a8608312bd731274e681e98d67693fa47d9c88540fe2ebef0b04"
+    }
+  ]
+}

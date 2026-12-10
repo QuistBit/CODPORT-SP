@@ -1,5 +1,7 @@
 # Передача работы по серверному runtime
 
+**E0286/0284 — separate11file late protocol patch, NOT_APPLIED.** New private late state/grants, existing fixed Session native dispatch and one GAME bootstrap consumer; public headers/exports unchanged. Graph pin failure lifecycle qualified, positive native Actor/graph/world producer blocked. Immutable cohort/fixed GAME providers/node algorithms untouched; no active selector integration or user module replacement. [E0286 / late protocol and native producer boundary](evidence/iteration-0284/README.md)
+
 **E0285/0283 — separate9file private INIT/after-return patch, NOT_APPLIED.** Proposed operation records/grants and Session/canonical VM/shared timed-child consumers; public headers/exports unchanged. Non-cohort Session handoff qualified with authored native leaf, actual GAME controller/resources/cohort/late graph still open. Immutable cohort unchanged, user modules/default queues untouched. [E0285 / canonical INIT operation provenance](evidence/iteration-0283/README.md)
 
 **E0284/0282 — separate7file private constructed-entry patch, NOT_APPLIED.** Proposed Session/VM lexical grant/scope and shared R243/archive predicates; existing public headers/exports unchanged. Exact constructed row and child lifetime qualified, INIT/current-state/cohort/late GAME consumer pending. Default queues/user modules unchanged; full native Actor/delete/campaign separate. [E0284 / constructed-aitype Task owner](evidence/iteration-0282/README.md)

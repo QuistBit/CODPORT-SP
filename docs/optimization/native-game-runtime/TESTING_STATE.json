@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 283,
+  "last_completed_development_iteration": 284,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 219,
+    "completed_iterations_since_anchor": 220,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 283
+      "last_checked_iteration": 284
     }
   },
   "last_full_training_attempt": {
@@ -1252,38 +1252,40 @@
       }
     ],
     "last_research_result": {
-      "id": "E0285-isolated-canonical-INIT-provenance",
-      "iteration": 283,
-      "status": "ISOLATED_CANONICAL_INIT_AND_NATIVE_RETURN_PROVENANCE_PASS_LATE_OWNER_OPEN",
+      "id": "E0286-isolated-late-refusal-cleanup",
+      "iteration": 284,
+      "status": "LATE_PROTOCOL_REFUSAL_CLEANUP_QUALIFIED_NATIVE_SUCCESS_BLOCKED",
       "active_production_changed": false,
       "proposal_applied": false,
-      "proposal_src_tree": "f6486a5a02a901b3cb57ec9ef2a8995b4b1500a7",
-      "Sessions": 58,
-      "INIT_Sessions": 20,
-      "regression_Sessions": 38,
+      "proposal_src_tree": "9e78cf320f7def1152f399b655e055532fa3158d",
+      "Sessions": 78,
+      "late_refusal_Sessions": 20,
+      "regression_Sessions": 58,
       "legacy_default_guards_retained": true,
-      "isolated_INIT_native_return_provenance": true,
-      "placed_cohort_composition_admitted": false,
+      "isolated_late_refusal_cleanup": true,
+      "positive_native_late_acceptance": false,
+      "native_producer_status": "BLOCKED_REAL_GAME_PRODUCER",
       "full_Actor_consumer_acceptance": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0283/README.md"
+      "evidence": "evidence/iteration-0284/README.md"
     },
     "last_component_result": {
-      "id": "E0285-isolated-canonical-INIT-provenance",
-      "iteration": 283,
-      "status": "ISOLATED_CANONICAL_INIT_AND_NATIVE_RETURN_PROVENANCE_PASS_LATE_OWNER_OPEN",
+      "id": "E0286-isolated-late-refusal-cleanup",
+      "iteration": 284,
+      "status": "LATE_PROTOCOL_REFUSAL_CLEANUP_QUALIFIED_NATIVE_SUCCESS_BLOCKED",
       "active_production_changed": false,
       "proposal_applied": false,
-      "proposal_src_tree": "f6486a5a02a901b3cb57ec9ef2a8995b4b1500a7",
-      "Sessions": 58,
-      "INIT_Sessions": 20,
-      "regression_Sessions": 38,
+      "proposal_src_tree": "9e78cf320f7def1152f399b655e055532fa3158d",
+      "Sessions": 78,
+      "late_refusal_Sessions": 20,
+      "regression_Sessions": 58,
       "legacy_default_guards_retained": true,
-      "isolated_INIT_native_return_provenance": true,
-      "placed_cohort_composition_admitted": false,
+      "isolated_late_refusal_cleanup": true,
+      "positive_native_late_acceptance": false,
+      "native_producer_status": "BLOCKED_REAL_GAME_PRODUCER",
       "full_Actor_consumer_acceptance": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0283/README.md"
+      "evidence": "evidence/iteration-0284/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1329,21 +1331,22 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0285-isolated-canonical-INIT-provenance",
-      "iteration": 283,
-      "status": "ISOLATED_CANONICAL_INIT_AND_NATIVE_RETURN_PROVENANCE_PASS_LATE_OWNER_OPEN",
+      "id": "E0286-isolated-late-refusal-cleanup",
+      "iteration": 284,
+      "status": "LATE_PROTOCOL_REFUSAL_CLEANUP_QUALIFIED_NATIVE_SUCCESS_BLOCKED",
       "active_production_changed": false,
       "proposal_applied": false,
-      "proposal_src_tree": "f6486a5a02a901b3cb57ec9ef2a8995b4b1500a7",
-      "Sessions": 58,
-      "INIT_Sessions": 20,
-      "regression_Sessions": 38,
+      "proposal_src_tree": "9e78cf320f7def1152f399b655e055532fa3158d",
+      "Sessions": 78,
+      "late_refusal_Sessions": 20,
+      "regression_Sessions": 58,
       "legacy_default_guards_retained": true,
-      "isolated_INIT_native_return_provenance": true,
-      "placed_cohort_composition_admitted": false,
+      "isolated_late_refusal_cleanup": true,
+      "positive_native_late_acceptance": false,
+      "native_producer_status": "BLOCKED_REAL_GAME_PRODUCER",
       "full_Actor_consumer_acceptance": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0283/README.md"
+      "evidence": "evidence/iteration-0284/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1586,10 +1589,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NCR-100A7F_POSTCOHORT_TASK_OWNER",
+      "id": "NCR-100A7G_NATIVE_BOOTSTRAP_PRODUCER",
       "status": "IN_PROGRESS",
       "priority": "P1/P2",
-      "next_concrete_step": "NCR-100A7F_POSTCOHORT_TASK_OWNER / P1/P2: continue isolated E0285 toward actual completed-row/late native consumers. New non-cohort Session INIT/pop/currentstate provenance works, but actual GAME still requires placed_cohort and postcohort_node_owners, and the selector refuses that composition. Inspect exact Session/VM/GAME late begin/check/pure-finish and node-graph pin lifetimes before defining a distinct typed owner from the actual fully completed Runtime operation ledger. Preserve existing immutable cohort path; do not set its flag, fabricate snapshots/rows or treat operation counts as native graph authority. Prepare a bounded separate reviewable late-consumer API patch if justified, with genuine producer/cancellation/reentry/generation checks. Actual native Actor controller/resources/delete/ENGINE/HUD/SAVE/full campaign remain unqualified. Reuse E0285 INIT20+constructed22+prepared16 proofs/build until dependencies change; no unchanged standalone-link retry, no GAME selector integration. Patch stays NOT_APPLIED, active queues off; frozen proposals/user artifacts untouched."
+      "next_concrete_step": "NCR-100A7G_NATIVE_BOOTSTRAP_PRODUCER / P0 for concrete P1/P2 acceptance: obtain a genuine production Actor-prefix/native-graph producer for E0286, rather than another authored success leaf. Inspect actual g_spawn construction, Actor native INIT/resource owner and node-graph staging/publication/late-world acquisition plus existing engine diagnostic harness. Minimum result is a reproducible route producing real native row leases, currentstate stores and published graph ownership, or a precise unsatisfied ENGINE/data boundary. Existing old graph diagnostic is pinned to obsolete source/build: do not run it as current proof. Preserve Pathfinder/renderer/client and all frozen artifacts; no native row/handle/flag injection, no success stubs, no active GAME selector integration. If producer cannot be built in allowed scope, retain native acceptance BLOCKED and choose an independent justified P1/P2 task; do not extend mock matrices. E0286 late20 refusal/cleanup + prior58 regression/build are reusable until dependencies change; proposal NOT_APPLIED, active queues off."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -1867,6 +1870,24 @@
         "full_Actor_consumer_acceptance": false,
         "performance_claim": false,
         "evidence": "evidence/iteration-0283/README.md"
+      },
+      "late_task_owner_proposal": {
+        "id": "E0286-isolated-late-refusal-cleanup",
+        "iteration": 284,
+        "status": "LATE_PROTOCOL_REFUSAL_CLEANUP_QUALIFIED_NATIVE_SUCCESS_BLOCKED",
+        "active_production_changed": false,
+        "proposal_applied": false,
+        "proposal_src_tree": "9e78cf320f7def1152f399b655e055532fa3158d",
+        "Sessions": 78,
+        "late_refusal_Sessions": 20,
+        "regression_Sessions": 58,
+        "legacy_default_guards_retained": true,
+        "isolated_late_refusal_cleanup": true,
+        "positive_native_late_acceptance": false,
+        "native_producer_status": "BLOCKED_REAL_GAME_PRODUCER",
+        "full_Actor_consumer_acceptance": false,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0284/README.md"
       }
     },
     "last_compiled_GAME": {
