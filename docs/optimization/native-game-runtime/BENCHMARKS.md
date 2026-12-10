@@ -1,5 +1,9 @@
 # Измерения нативной GAME
 
+## E0305 /0303 — semantic component,не новый speed benchmark
+
+Тот же Windows VPS/MSVC x86,без3D процесса.18control/28candidate plain+ASan;9late resource-backed source reads иowner refusals подтверждают priorE0303 semantics. Full60Scriptedbank иrun166,base47Face/4models/104bones. [Receipts](evidence/iteration-0303/COMPONENT_VALIDATION.json) раздельно хранятprocessCPU/wall/memory какfunctional-run характеристики;matched runtime A/B/scaling/general speed claim отсутствуют. GAME/ABI reusedunchanged. Costreview послеобщейсемантики,originalENGINE/GAME reference,2мснеacceptance.
+
 ## E0304 /0302 — функциональная композиция,не новый speed benchmark
 
 Тот же VPS/Windows/MSVC x86,без3D процесса.22control/34candidate plain+ASan,real4models/47clips/104bones,9late reads restored by priorE0303. [Receipts](evidence/iteration-0302/COMPONENT_VALIDATION.json) хранят отдельные processCPU/wall/memory как характеристики функционального запуска. Нет matched runtime performance A/B,actor scaling или общего прироста игры. GAME/ABI reused unchanged source;costreview послеобщейсемантики,original ENGINE/GAME reference,2мснеacceptance.

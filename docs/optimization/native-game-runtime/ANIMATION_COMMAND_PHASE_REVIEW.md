@@ -1,5 +1,11 @@
 # Допуск анимационных команд по фазам игрового тика
 
+## E0305 — SourcePose query slice
+
+[Actual SourcePose composition](evidence/iteration-0303/README.md):18control/28candidate perplain+ASan,9late reads,3reachable-body selection и3callback refusals;58compiled bodies/source/deps. Full60ScriptedAddReady prerequisite реальный,run166 Body/Root иSourceCollect/Channels/Prone/headmatrix исполняются. Resource initialization/row clocks/Session — controlled inputs;nativebootstrap/sourceclaim excluded.
+
+Ordinary/E0304 иSourcePose/E0305 covered тольковbounded scope. ASBfallback требуетactualselector0 +FrameRead/Closure/ReadCurrent/NumericSampler,его не заменяет loadedbank/PASSsourcePose. MG/Jumper/closedphase owners/fullVM/campaign pending. No newGAMEcompile/game/performance:A-B;originalref/costreviewaftergeneral semantics/2мсnotacceptance.
+
 ## E0304 — ordinary query provider qualification
 
 [Actual resource-backed query](evidence/iteration-0302/README.md) закрывает ordinary GetEye branch за producer/row receipt E0303:22control/34candidate plain+ASan,real head matrix,9late previous reads,3atomic callback refusals. Prepared/current rows — controlled inputs,неpublicclock/livegame replay.39compiled bodies/directpose dependencies verified;production unchanged.

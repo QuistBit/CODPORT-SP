@@ -1,5 +1,11 @@
 # Передача работы по серверному runtime
 
+## E0305 /0303 — SourcePose query evidence,production unchanged
+
+Component runner/test/resources witnesses only;src3ceeb3d9e35de33e46a14e4a81128693cc2e243b/tools15230c4472c9f8482d45d826e29322dd9438b0cb unchanged. SourceCollect/Channels/Prone/headmatrix сrealrun166/full60 Scriptedready qualified18control/28plain+ASan. ActualVM/clockBeginStep/nativecontroller/sourceclaim иASB/MG excluded. [Evidence](evidence/iteration-0303/README.md).
+
+GAME/ABI reuseE0303/no newuserbundle;sharedABI/client/render/GSC/Pathfinder/frozen/userarchives retained. Coupledlogical7000/Look/Training→us_intro pendingworkingdesktop/inputE0299. NextASB numericquery throughactualFrameRead/Closure,безfake sourcegrant. No original/game performance claim.
+
 ## E0304 /0302 — query evidence без production/ABI изменения
 
 Добавлены component runner/test/evidence;production3ceeb3d9e35de33e46a14e4a81128693cc2e243b/tools15230c4472c9f8482d45d826e29322dd9438b0cb unchanged. OrdinaryGetEye latequery используетactual context/receipt/resource/model/sample/headmatrix,34plain/ASanPASS. SourcePose/ASB/MG/closedphase не приняты;explicit fail-fast leaves preserved.39compiled functions не равны39executed gameplay mechanisms. [Scope](evidence/iteration-0302/README.md).

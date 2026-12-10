@@ -1,5 +1,11 @@
 # Журнал опытов GAME
 
+## E0305 /0303 — actual SourcePose query иполный Scripted resource prerequisite
+
+Гипотеза:E0303 context seal должен работать через другой actual source sampler,аordinaryE0304 не доказывает это. Parentf5887eaea3ae758b0c16db3ead37baceed7fbcb6,unchangedsrc3ceeb3d9e35de33e46a14e4a81128693cc2e243b.18control/28candidate perplain+ASan,9late reads/3reachable-bodycases/3callback refusals;actualrun166/full60 ScriptedAddReady/SourceCollect/Channels/Prone/headmatrix,58compiledbodies/source/dependencies,trackedfixturelive0 PASS. Controlledresource/Session/clockinputs explicit,ASB/MG/nativebootstrap unexecuted. [Scope/corrections](evidence/iteration-0303/README.md).
+
+Принято bounded runSourcePose composition;новойproductionошибкине найдено. Specializedmetadata/oldfixtureLookSET/newline corrections не превращены вproductionbypass:actual generic metadata/kernels/ready predicates используются. GAME/ABI reused unchanged,original/GUI/RDP/game/performanceA-B не повторялись. ПолнаяигроваяприёмкаpendingE0299desktopinput. СледомASBselector0→actualFrameRead/NumericSampler,затемremainingowners/costreview originalref/2мсnotacceptance.
+
 ## E0304 /0302 — actual resource-backed ordinary query вmixed contexts
 
 Гипотеза: E0303 producer correction должен согласоваться с настоящим GetEye→LookQuery→PoseReceipt→FaceMatrix→Sample/Resource/Bones,а не только validator. Parent40d131d761ec3b17333499f5eef51e2f8d2cf218,unchangedsrc3ceeb3d9e35de33e46a14e4a81128693cc2e243b. Production без правок. Контроль старымproducerизaf5:22cases/0late reads;candidate34/config plain+ASan:9late reads черезrealmatrix,3same-tick cache hits,3callback atomic refusals.4models/47clips/104bones/2078ATR,39compiledbody equality/directpose/compilerinputs,alloclive0 PASS. Ordinary previous/prepared inputs controlled;actualVM/publicclock/scripted/sourcePose/MG unexecuted. [Методика](evidence/iteration-0302/README.md).
