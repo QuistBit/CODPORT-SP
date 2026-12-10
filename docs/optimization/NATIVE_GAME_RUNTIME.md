@@ -1,5 +1,7 @@
 # Нативный серверный runtime GAME
 
+**E0295/0293 — explicit NODES command owner.** Existing phase lease/deep clone/resources/current/final owner допускает независимую NODES команду без шага часов; exact named ancestors/notify защищены.45new/275total cases/config plain+ASan, GAME/ABI PASS. Реальный shared-ancestor counterexample сохраняет отказ. Name restriction/actual frame/pose/events/CanSee ещё pending; user build пока не заменён. [E0295](native-game-runtime/evidence/iteration-0293/README.md)
+
 **E0294/0292 — native NODES constructor contract.** Actual registry/three typed bindings/ENGINE97,97,109 command order and separate Look AI call pinned;5regions/2closed functions/source verifier PASS. Next general private NODES phase stage requires deep clone and named/resource protection. Name restriction differs from original; first-step LookClock question remains unproved without actual VM/AI order. No code/build/game/performance change. [E0294](native-game-runtime/evidence/iteration-0292/README.md)
 
 **E0293/0291 — StopLookAt state-only и исходная Look цепочка.** Исправлена классификация STOP: original38B leaf меняет active/speed, decay принадлежит dedicated frame.76cases/config plain+ASan, GAME/ABI PASS; сохранены named/notify/clocks. Впервые связана source последовательность init/target/queries/animation/limits/finish/stop/notify и CanSee gates. Actual frame/pose/events/NODES prephase ещё pending; весь Look family не принят. [E0293](native-game-runtime/evidence/iteration-0291/README.md)

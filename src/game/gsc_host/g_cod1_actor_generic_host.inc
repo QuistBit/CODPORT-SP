@@ -409,13 +409,15 @@ static int ActorXAnimFinishSpecialized(C1ActorXAnimCommand *edit,int faceRequest
  * Until then this transaction refuses changes to mapped MG nodes rather than
  * creating an independent animation authority. */
 static int ActorLookStateOnlyProposal(int(*)(C1GARecord*,void*),void*);
+static int ActorLookNodeCommandProposal(int(*)(C1GARecord*,void*),void*);
+static int ActorLookCommandPreservesNamed(const C1GARecord*,const C1GARecord*);
 static int ActorGenericTransactionCore(const GscEntityRef *ref,uint64_t runtime,uint64_t catalog,int now,
  const void *borrowed,size_t bytes,char *error,size_t cap,int (*current)(void*),void *ctx,
  int (*mutate)(C1GARecord*,void*),void *user) {
  cod1ActorLease_t lease,after;C1GARecord stage,*old=NULL;GscEntityRef owner;
  C1ActorXAnimCommand command={0};int mutationOk;const char *compatReason=NULL;
  cod1ActorRecord_t *actorCopy=NULL;gentity_t *entityCopy=NULL;
- void *copy=NULL;uint64_t revision=0,epoch;int ok=0,lookState=0,phaseCommand=0;C1ActorPhaseCommand phaseOwner;
+ void *copy=NULL;uint64_t revision=0,epoch;int ok=0,lookState=0,phaseCommand=0,lookNodes=0;C1ActorPhaseCommand phaseOwner;
  unsigned i,t,j,map[2][25];float dt;C1TRecord *gun=NULL;c1att14Tree_t mgBefore[2],mgAfter[2];int selected=-1,haveMG=0,gunClock=0,faceRequested=mutate==ActorFaceMutate||mutate==ActorScriptedMutate;
  if(!ref||!runtime||!catalog||!current||!mutate||now!=level.time||now<0||!borrowed||!bytes||
     cod1GenericOperation.busy||!ActorGoalBuffers(borrowed,bytes,NULL,0,error,cap)||
@@ -474,15 +476,17 @@ static int ActorGenericTransactionCore(const GscEntityRef *ref,uint64_t runtime,
   /* The selected scripted bank owns named knob commands independently of
    * ordinary MAIN/general-clock activity. Its mutator still authenticates
    * the registered target, resources, notification and cursor contract. */
+  lookNodes=ActorLookNodeCommandProposal(mutate,user);
   if(old->used&&stage.tick<now&&ActorFaceClockSelected(lease.actorIndex)&&!gun&&!stage.detachedMG&&
      ((mutate==ActorGenericMutate&&(ActorPhaseCommandMethod(user)||
        (ActorGeneralClockActive(old)&&ActorPhaseNamedCommandMethod(user))))||
-      (mutate==ActorScriptedMutate&&ActorPhaseNamedCommandMethod(user)))){
+      (mutate==ActorScriptedMutate&&ActorPhaseNamedCommandMethod(user))||lookNodes)){
   if(!ActorPhaseCommandBegin(old,now,&phaseOwner))goto done;
   phaseCommand=1;cod1GenericOperation.proposalStage=&phaseOwner;cod1GenericOperation.proposalBytes=sizeof(phaseOwner);
   if(!ActorFaceFrameCanMutate(&stage,0,0)||!mutate(&stage,user)||
      !C1AGT14_Valid(cod1GenericDefinitions,stage.nodes,C1GA_COUNT)||
-     !ActorGenericActiveAssets(&stage,0,0,map,NULL,epoch,NULL))goto done;
+     !ActorGenericActiveAssets(&stage,0,0,map,NULL,epoch,NULL)||
+     (lookNodes&&!ActorLookCommandPreservesNamed(old,&stage)))goto done;
   goto currentFence;
  }
  /* The selected phase owner prepares this row exactly once before callbacks.

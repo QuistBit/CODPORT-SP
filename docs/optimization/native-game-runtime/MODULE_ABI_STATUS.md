@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0295/0293 — private implementation, actual paired ABI PASS.** GAME SHA7e21ade9de364f42ddda97304f2952b3759137cbcc0da252b249d451c4a0176f,GAME77/CGAME59/player1544/usercmd40/4bad sizes/zero syscalls/no GAME init. Два server includes и test builder; public sizes/headers/exports прежние. Это не gameplay/audio acceptance. [E0295 / NODES command stage](evidence/iteration-0293/README.md)
+
 **E0293/0291 — новый GAME, прежний ABI.** GAME SHAb7ac718b2650151077e47edb8e39f3ea6f6ef94cd616aa51cfa17601b2c875bd; paired load/export/query GAME77/CGAME59/player1544/usercmd40/4bad sizes/zero syscalls PASS, no GAME init/audio device. Изменён только private Look classifier; public sizes/headers/exports прежние. [E0293 / Stop и исходная Look цепочка](evidence/iteration-0291/README.md)
 
 **E0292/0290 — production private implementation only; actual paired ABI PASS.** New GAME SHAa172a8997a8f27012bb512da9adc26be7ebcb2c74bab2dd191484523fce4be54,GAME77/CGAME59/player1544/usercmd40/four bad-size refusals/zero syscalls/no GAME init. Другие DLL из согласованной fa1c2ac delivery загружены без перекомпиляции: интерфейсы не изменены. Ни full gameplay, ни sound-device acceptance этим не подтверждены. [E0292 / независимые команды Look](evidence/iteration-0290/README.md)

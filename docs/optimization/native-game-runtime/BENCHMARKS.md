@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0295/0293 — архитектурная команда, без benchmark.** Control6/candidate275cases/config plain+ASan; CPU/wall/memory в receipts — учёт процессов. GAME60TUs/4075008B,build wall63.7250052s. Нет A/B/CPU gain/full-tick/throughput claim. Дополнительные named checks — correctness fence для нового допуска, не заявленная оптимизация. [E0295 / NODES command stage](evidence/iteration-0293/README.md)
+
 **E0294/0292 — original-source qualification, no performance measurement.**5pinned regions/2closed functions/current source checks PASS. GAME/ABI and E0292/E0293 component results reused with unchanged dependencies. No new build/run CPU/wall/memory or A/B/full-tick claim. [E0294 / native NODES и границы Look frame](evidence/iteration-0292/README.md)
 
 **E0293/0291 — функциональная классификация, без benchmark.** Parent57/candidate76cases/config plain+ASan; сохранены CPU/wall/peak-memory receipts. GAME60TUs,build wall62.4025814s,4075008B. Ни сокращение active full-tick, ни CPU/throughput/memory gain не измерялись. E0292 неизменные230/config повторно не запускались. [E0293 / Stop и исходная Look цепочка](evidence/iteration-0291/README.md)

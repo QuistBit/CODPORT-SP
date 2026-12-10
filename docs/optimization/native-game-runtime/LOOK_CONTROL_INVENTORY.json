@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "status": "IN_PROGRESS_NODES_NATIVE_SHAPE_QUALIFIED_PHASE_FRAME_PENDING",
-  "source_commit": "536a223d885e805ad60152e57d751a5d5d024a58",
-  "production_src_tree": "4c191e9a9658f1adc4228c753ad1934d124ed5a4",
-  "production_changed": false,
+  "status": "IN_PROGRESS_NODES_INDEPENDENT_PHASE_STAGE_COMPONENT_ACCEPTED",
+  "source_commit": "2878f7c7bf1b5268e5d8019dc0ab10e48f164e3b",
+  "production_src_tree": "bcebc82fc2a567c5c7b9298d97ae3dc3a95aa9c3",
+  "production_changed": true,
   "original_source": {
     "path": "animscripts/look.gsc",
     "archive": "pak5.pk3",
@@ -147,9 +147,9 @@
     },
     {
       "id": "NODES-PREPHASE",
-      "status": "COMPONENT_REPRODUCED_EXISTING_E0293",
-      "boundary": "Actual LookApply is not one of Generic/Scripted command-only mutators; selected old tree before now clones then refuses the clock mismatch.",
-      "evidence": "evidence/iteration-0292/README.md"
+      "status": "TESTING_COMPONENT_FIXED_INDEPENDENT_DOMAIN",
+      "boundary": "Actual phase lease/deep clone/current/resources/final owner and exact named protection now admit no-named or stable independent named NODES. Transient shared ancestor reset is correctly refused by this extension.",
+      "evidence": "evidence/iteration-0293/README.md"
     },
     {
       "id": "NODES-NAME-RESTRICTION",
@@ -182,10 +182,10 @@
       "method_id": 1,
       "name": "setlookatanimnodes",
       "consumer": "ActorLookApply/NODES",
-      "status": "NATIVE_COMMAND_SHAPE_QUALIFIED_PHASE_COMPOSITION_PENDING",
-      "boundary": "Original3typed bindings/97left/97right/109straight without step. Current three-name restriction differs; existing prephase refusal remains. Need deep-clone/phase/named resource composition.",
+      "status": "TESTING_INDEPENDENT_PHASE_COMMAND_ACCEPTED",
+      "boundary": "E0295 command stage accepted,45new/config and275total/config. Three-name restriction/overlap/actual frame/pose/events still pending; no full native API acceptance.",
       "source": "src/game/gsc_host/g_cod1_actor_look_host.inc",
-      "evidence": "evidence/iteration-0292/README.md"
+      "evidence": "evidence/iteration-0293/README.md"
     },
     {
       "method_id": 2,
@@ -334,11 +334,11 @@
     },
     {
       "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
-      "sha256": "9f7d35998a25ad10d3ea88fcc9e3d22f9b810830c1727adaa344ce96e3de1481"
+      "sha256": "738836431b2dcf281a08ba93e0f7e2800899f56ff99dd9f51cc0310080e2dac9"
     },
     {
       "path": "src/game/gsc_host/g_cod1_actor_look_host.inc",
-      "sha256": "0d1aba4a05c83d6bc980d8bbe358016d075e2f227cb19568b6bd233cc6a2db9e"
+      "sha256": "265b86e4a2402ba0e659e8466249575b87fe9ae2ae44a809be5588a1ad0bce6d"
     },
     {
       "path": "src/game/gsc_host/g_cod1_actor_phase_command.h",
@@ -389,5 +389,16 @@
     "original_native_execution": false,
     "first_step_order_accepted": false,
     "evidence": "evidence/iteration-0292/README.md"
+  },
+  "nodes_phase_command_result": {
+    "iteration": 293,
+    "experiment": "E0295",
+    "source_src_tree": "bcebc82fc2a567c5c7b9298d97ae3dc3a95aa9c3",
+    "cases_per_config": 275,
+    "new_cases_per_config": 45,
+    "control_cases": 6,
+    "GAME": "7e21ade9de364f42ddda97304f2952b3759137cbcc0da252b249d451c4a0176f",
+    "whole_family_complete": false,
+    "evidence": "evidence/iteration-0293/README.md"
   }
 }

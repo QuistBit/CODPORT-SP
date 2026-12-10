@@ -1,0 +1,45 @@
+{
+  "parent": "2878f7c7bf1b5268e5d8019dc0ab10e48f164e3b",
+  "source_before": "4c191e9a9658f1adc4228c753ad1934d124ed5a4",
+  "source_after": "bcebc82fc2a567c5c7b9298d97ae3dc3a95aa9c3",
+  "tools_before": "1c3ae2d052ae519de08b765f8184485b6f5f9d46",
+  "tools_after": "41e491171826e9391e0c8c6192b84d9dd5b43668",
+  "production_files": [
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_generic_host.inc",
+      "sha256": "738836431b2dcf281a08ba93e0f7e2800899f56ff99dd9f51cc0310080e2dac9",
+      "snapshot_sha256": "738836431b2dcf281a08ba93e0f7e2800899f56ff99dd9f51cc0310080e2dac9",
+      "compiler_consumers": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0293\\game\\windows-x86\\obj\\game\\dependencies\\g_cod1_entity_host.c.json"
+      ]
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_look_host.inc",
+      "sha256": "265b86e4a2402ba0e659e8466249575b87fe9ae2ae44a809be5588a1ad0bce6d",
+      "snapshot_sha256": "265b86e4a2402ba0e659e8466249575b87fe9ae2ae44a809be5588a1ad0bce6d",
+      "compiler_consumers": [
+        "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0293\\game\\windows-x86\\obj\\game\\dependencies\\g_cod1_entity_host.c.json"
+      ]
+    }
+  ],
+  "tools_files": [
+    {
+      "path": "tools/tests/run_actor_look_phase_test.py",
+      "sha256": "001fd02688ddaa005118a1e2e9a42c9803993d15f980054844b634c6d2230e63"
+    }
+  ],
+  "fixture_sha256": "3b4683ae62855c3ffca094f937d6a30c73f59ebdd508cdf8d1598650e4c14f08",
+  "runner_sha256": "dcd75f576234640d41353d45e2b4a92e0fdd82f4154c6defe2e8294ae98255a9",
+  "patch_sha256": "61d41ac6567db58ad5634d9da284b3cd009615fb678c6175f49f797077f507d0",
+  "patch_unified_context_lines": 0,
+  "unchanged_inputs": {
+    "ActorLookApply": "fe6963d6c5930309700fec08ea0510506375757e18771673701abb6c92044776",
+    "ActorLookBinding": "cb5b2030b7f1196409c26f81d0f5ed6b7be84e540ac3ee8e9c3626569ce110c7",
+    "ActorLookStateOnlyProposal": "49b327a324874f3b8890a167c3df8045969e6de1a6d29ed8f4462ea22d5dc395",
+    "ActorLookInvokeCore": "d68d406c6827b5e8a70a2a9798ba7d71df6955769474f2fafc2dbabb68a9a119",
+    "G_Cod1ActorLookFrame": "26eef00b9bbfb08196b07742f55eddf977de64334cac17b6f8ea8d5452b4d636",
+    "src/game/bg_cod1_actor_look14.h": "a760319fb70c21e643e17335bbb8726d602792ff4cb15a25cec334487fadc362",
+    "src/game/gsc_host/g_cod1_actor_phase_command.inc": "040994166505639ded8fc9f634b49ebe8ac265a0cd067b22861d728b5ef336e9",
+    "src/game/gsc_host/g_cod1_actor_phase_command.h": "6195ae9ead11f6e35ea9e158c8bcf6e788738f95d876af7b5b6c9eef09734c3c"
+  }
+}

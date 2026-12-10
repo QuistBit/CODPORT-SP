@@ -25,7 +25,7 @@ def build(d,asan,expected,control_ref=None):
  for name in ['ActorFaceClockSelected','ActorScriptedClockSelected','ActorFaceFrameFinishSelection','ActorFaceFrameCanMutateProposal','ActorFaceFrameCanMutate']:
   prefix='static void 'if name=='ActorFaceFrameFinishSelection'else'static int '
   old=base.base.function(fixture.read_text(),prefix+name+'(');actual=base.base.function(face,prefix+name+'(');replace(old,(support if name=='ActorScriptedClockSelected'else'')+actual)
- replace('#define ActorGenericTransactionCore SAOriginalCore','static int ActorLookStateOnlyProposal(int(*)(C1GARecord*,void*),void*);\n#define ActorGenericTransactionCore SAOriginalCore')
+ replace('#define ActorGenericTransactionCore SAOriginalCore','static int ActorLookStateOnlyProposal(int(*)(C1GARecord*,void*),void*);\nstatic int ActorLookNodeCommandProposal(int(*)(C1GARecord*,void*),void*);\nstatic int ActorLookCommandPreservesNamed(const C1GARecord*,const C1GARecord*);\n#define ActorGenericTransactionCore SAOriginalCore')
  reverse=s
  for a,b in reversed(replacements):reverse=reverse.replace(b,a,1)
  assert reverse==fixture.read_text()
@@ -36,7 +36,7 @@ def build(d,asan,expected,control_ref=None):
  s=s.replace('"../qcommon/','"'+str(ROOT/'src/qcommon').replace('\\','/')+'/')
  (d/'phase_fixture.inc').write_text(s,encoding='utf-8')
  look=(HOST/'g_cod1_actor_look_host.inc').read_text();typedef=look[look.index('typedef struct {GscActorLookRequest q;'):look.index('static int ActorLookApply(')]
- functions='\n'.join(base.base.function(look,'static int '+n+'(')for n in ['ActorLookBinding','ActorLookApply','ActorLookStateOnlyProposal'])
+ functions='\n'.join(base.base.function(look,'static int '+n+'(')for n in ['ActorLookBinding','ActorLookApply','ActorLookStateOnlyProposal','ActorLookNodeCommandProposal','ActorLookCommandPreservesNamed'])
  control=None
  if control_ref:
   if not re.fullmatch('[0-9a-f]{40}',control_ref):raise ValueError('Full baseline SHA required')

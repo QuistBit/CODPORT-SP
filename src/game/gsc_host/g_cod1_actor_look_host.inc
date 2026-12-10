@@ -116,6 +116,24 @@ static int ActorLookStateOnlyProposal(int(*mutate)(C1GARecord*,void*),void*user)
  const C1ALMutation*m=user;return mutate==ActorLookApply&&m&&!m->frame&&
   (m->q.method==GSC_ACTOR_LOOK_TARGET||m->q.method==GSC_ACTOR_LOOK_YAW_LIMITS||m->q.method==GSC_ACTOR_LOOK_STOP);
 }
+/* Original5EA40 emits two clears and one SetAnim, without a clock step.
+ * It needs the command transaction's deep copy, never state-only borrowing. */
+static int ActorLookNodeCommandProposal(int(*mutate)(C1GARecord*,void*),void*user){
+ const C1ALMutation*m=user;return mutate==ActorLookApply&&m&&!m->frame&&m->q.method==GSC_ACTOR_LOOK_NODES;
+}
+static int ActorLookCommandPreservesNamed(const C1GARecord*before,const C1GARecord*after){
+ unsigned i,p;
+ if(!before||!after||!before->nodes||!after->nodes||!before->notify||!after->notify||!before->names||!after->names||
+    before->notify->nameCount>C1GA_COUNT||memcmp(before->notify,after->notify,sizeof(*before->notify))||
+    memcmp(before->names,after->names,(size_t)before->notify->nameCount*sizeof(*before->names)))return 0;
+ for(i=0;i<C1GA_COUNT;i++)if(before->notify->flags[i].token){
+  for(p=i;;p=cod1GenericDefinitions[p].parent){
+   if(memcmp(before->nodes+p,after->nodes+p,sizeof(*before->nodes)))return 0;
+   if(!p)break;
+  }
+ }
+ return 1;
+}
 #include "g_cod1_actor_may_move.inc"
 #include "g_cod1_actor_check_prone.inc"
 #include "g_cod1_actor_canshoot.inc"
