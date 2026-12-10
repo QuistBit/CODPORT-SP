@@ -1,5 +1,7 @@
 # Module ABI status
 
+**E0292/0290 — production private implementation only; actual paired ABI PASS.** New GAME SHAa172a8997a8f27012bb512da9adc26be7ebcb2c74bab2dd191484523fce4be54,GAME77/CGAME59/player1544/usercmd40/four bad-size refusals/zero syscalls/no GAME init. Другие DLL из согласованной fa1c2ac delivery загружены без перекомпиляции: интерфейсы не изменены. Ни full gameplay, ни sound-device acceptance этим не подтверждены. [E0292 / независимые команды Look](evidence/iteration-0290/README.md)
+
 **E0291/0289 — original parser/AST/list source ABI only.** Native five-DWORD statement, pair/list constructors, real mode3 token records, LR semantic two-DWORD cells and AST+8 operand field are pinned. No execution with guessed native memory; public port ABI unchanged. Source lexical output order qualified, full compiler/notify execution separate. [E0291 / lexical outputs and new user frontier](evidence/iteration-0289/README.md)
 
 **2026-12-10 delivery — actual new DLL load/exports and ABI query PASS.** GAME77/CGAME59 with playerState1544/usercmd40, four bad sizes refuse, zero syscalls/no GAME initialization; UI exports and OpenAL load/exports checked. Complete fresh bundle avoids mixed binaries. This is not full gameplay or sound-device acceptance; no interface/source change. [2026-12-10 user build](deliveries/2026-12-10-fa1c2ac/README.md)

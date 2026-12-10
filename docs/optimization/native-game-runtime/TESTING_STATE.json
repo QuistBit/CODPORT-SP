@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 289,
+  "last_completed_development_iteration": 290,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 225,
+    "completed_iterations_since_anchor": 226,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 289
+      "last_checked_iteration": 290
     }
   },
   "last_full_training_attempt": {
@@ -107,7 +107,7 @@
   ],
   "architecture_work_state": {
     "head_before_policy_update": "d579cdcdf45d177aa699797a96eb431ef8ccade6",
-    "production_src_tree": "cd156ae241e7cce6eb1bc0c781e7142f09023179",
+    "production_src_tree": "e2a8f129c02692a1f71c62b5c597af8d97ad343d",
     "current_head_authority": "Git; never infer a self-referential commit SHA from this file",
     "integration_batch_changes": [
       {
@@ -1252,40 +1252,38 @@
       }
     ],
     "last_research_result": {
-      "id": "E0291-wait-lexical-output-order",
-      "iteration": 289,
-      "status": "WAIT_LEXICAL_OUTPUT_ORDER_QUALIFIED_STATIC",
-      "active_production_changed": false,
+      "id": "E0292-independent-named-ancestor-commands",
+      "iteration": 290,
+      "status": "INDEPENDENT_NAMED_ANCESTOR_COMMANDS_COMPONENT_PASS",
+      "active_production_changed": true,
       "proposal_applied": false,
-      "source_only": true,
-      "ENGINE_spans": 20,
-      "tables": 18,
-      "closed_functions": 6,
-      "static_paths": 3,
-      "native_execution": false,
-      "logical_source_order_accepted": true,
-      "full_notify_graph_accepted": false,
+      "source_src_tree": "e2a8f129c02692a1f71c62b5c597af8d97ad343d",
+      "cases_per_configuration": 230,
+      "control_cases": 3,
+      "component_ASan": true,
+      "whole_GAME_ASan": false,
+      "original_native_execution": false,
+      "full_Look_family_accepted": false,
+      "game_acceptance": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0289/README.md"
+      "evidence": "evidence/iteration-0290/README.md"
     },
     "last_component_result": {
-      "id": "E0289-native-world-dynamic-field-reference",
-      "iteration": 287,
-      "status": "NATIVE_WORLD_DYNAMIC_FIELD_REFERENCE_OWNER_PASS",
-      "active_production_changed": false,
+      "id": "E0292-independent-named-ancestor-commands",
+      "iteration": 290,
+      "status": "INDEPENDENT_NAMED_ANCESTOR_COMMANDS_COMPONENT_PASS",
+      "active_production_changed": true,
       "proposal_applied": false,
-      "native_cases_per_configuration": 1,
-      "accepted_final_native_component_processes": 2,
-      "total_native_host_processes": 5,
-      "native_original_code_ASan_instrumented": false,
-      "dynamic_scalar_and_reference_fields": true,
-      "old_field_or_peer_retargeted": false,
-      "registered_native_field_execution": "BLOCKED_GENUINE_CANONICAL_AND_GAME_CALLBACK_OWNER",
-      "world_payload_projection_implemented": false,
-      "full_map_VM_shutdown_accepted": false,
-      "full_notify_graph_accepted": false,
+      "source_src_tree": "e2a8f129c02692a1f71c62b5c597af8d97ad343d",
+      "cases_per_configuration": 230,
+      "control_cases": 3,
+      "component_ASan": true,
+      "whole_GAME_ASan": false,
+      "original_native_execution": false,
+      "full_Look_family_accepted": false,
+      "game_acceptance": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0287/README.md"
+      "evidence": "evidence/iteration-0290/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1331,21 +1329,21 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0291-wait-lexical-output-order",
-      "iteration": 289,
-      "status": "WAIT_LEXICAL_OUTPUT_ORDER_QUALIFIED_STATIC",
-      "active_production_changed": false,
+      "id": "E0292-independent-named-ancestor-commands",
+      "iteration": 290,
+      "status": "INDEPENDENT_NAMED_ANCESTOR_COMMANDS_COMPONENT_PASS",
+      "active_production_changed": true,
       "proposal_applied": false,
-      "source_only": true,
-      "ENGINE_spans": 20,
-      "tables": 18,
-      "closed_functions": 6,
-      "static_paths": 3,
-      "native_execution": false,
-      "logical_source_order_accepted": true,
-      "full_notify_graph_accepted": false,
+      "source_src_tree": "e2a8f129c02692a1f71c62b5c597af8d97ad343d",
+      "cases_per_configuration": 230,
+      "control_cases": 3,
+      "component_ASan": true,
+      "whole_GAME_ASan": false,
+      "original_native_execution": false,
+      "full_Look_family_accepted": false,
+      "game_acceptance": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0289/README.md"
+      "evidence": "evidence/iteration-0290/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1934,11 +1932,11 @@
       }
     },
     "last_compiled_GAME": {
-      "iteration": 277,
-      "source_src_tree": "8d4fbe69f7bdd68705ace41a48a6b234d6522be0",
-      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0277\\game-v1-windows-x86\\bin\\qagamex86.dll",
+      "iteration": 290,
+      "source_src_tree": "e2a8f129c02692a1f71c62b5c597af8d97ad343d",
+      "path": "C:\\Users\\Administrator\\Documents\\Codex\\CODPORT-SP-native-game-runtime\\build\\native-game-runtime\\iteration-0290\\game\\windows-x86\\bin\\qagamex86.dll",
       "bytes": 4075008,
-      "sha256": "52f05119e06c321e2db6e73dd182fcfd04ccd9302d40607fa01ef34522c0eeb3",
+      "sha256": "a172a8997a8f27012bb512da9adc26be7ebcb2c74bab2dd191484523fce4be54",
       "distributed": false,
       "game_acceptance": false
     },
@@ -2358,9 +2356,44 @@
       "document": "LOOK_CONTROL_REVIEW.md",
       "inventory": "LOOK_CONTROL_INVENTORY.json",
       "CanSee": "BLOCKED_GENUINE_PERCEPTION_PROVIDER",
-      "initial_inventory_only": true,
+      "initial_inventory_only": false,
       "full_behavioral_audit_complete": false,
-      "production_changed": false
+      "production_changed": true,
+      "partial_component_result": {
+        "id": "E0292-independent-named-ancestor-commands",
+        "iteration": 290,
+        "status": "INDEPENDENT_NAMED_ANCESTOR_COMMANDS_COMPONENT_PASS",
+        "active_production_changed": true,
+        "proposal_applied": false,
+        "source_src_tree": "e2a8f129c02692a1f71c62b5c597af8d97ad343d",
+        "cases_per_configuration": 230,
+        "control_cases": 3,
+        "component_ASan": true,
+        "whole_GAME_ASan": false,
+        "original_native_execution": false,
+        "full_Look_family_accepted": false,
+        "game_acceptance": false,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0290/README.md"
+      },
+      "next_task": "USER-20261210_LOOK_STATE_PHASE_COMPOSITION"
+    },
+    "independent_named_ancestor_commands": {
+      "id": "E0292-independent-named-ancestor-commands",
+      "iteration": 290,
+      "status": "INDEPENDENT_NAMED_ANCESTOR_COMMANDS_COMPONENT_PASS",
+      "active_production_changed": true,
+      "proposal_applied": false,
+      "source_src_tree": "e2a8f129c02692a1f71c62b5c597af8d97ad343d",
+      "cases_per_configuration": 230,
+      "control_cases": 3,
+      "component_ASan": true,
+      "whole_GAME_ASan": false,
+      "original_native_execution": false,
+      "full_Look_family_accepted": false,
+      "game_acceptance": false,
+      "performance_claim": false,
+      "evidence": "evidence/iteration-0290/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -2972,22 +3005,21 @@
     }
   ],
   "next_architecture_task": {
-    "id": "NCR-200D3A",
-    "status": "TESTING",
-    "mechanism": "E0185 actual ScriptedInvoke prephase command and subsequent dedicated clock/notetrack at user3800+",
+    "id": "USER-20261210_LOOK_STATE_PHASE_COMPOSITION",
+    "status": "IN_PROGRESS",
+    "mechanism": "USER-20261210_LOOK_STATE_PHASE_COMPOSITION / P1/P2: проверить связанную последовательность SetLookAtAnimNodes → named face/body → SetLookAnims → SetLookAt/SetLookAtYawLimits → настоящий dedicated step → StopLookAt → повторное получение цели, с реальными фазами/ресурсами и владельцами событий. TARGET/YAW_LIMITS допускают state-only prephase; NODES/STOP изменяют узлы и требуют корректного deep-clone/commit, их нельзя добавить к shallow state-only пути. Для каждого связанного метода сохранить covered/fixed/BLOCKED evidence до новой пользовательской сборки. CanSee отдельно BLOCKED genuine perception provider, без константы/clear-ray fallback. Сохранить результат E0292 и ранее доказанные алгоритмы; никаких последовательных игровых probes каждого метода.",
     "dependencies": [
-      "New SHA086a70ab user log: E0138 still fails direct ScriptedMutate route",
-      "E0185 parent108 refusals/candidate139 perconfig, retained components and GAME accepted",
-      "E0185 exact source/module/archive published; actual user3800+ pending, delivery is not game acceptance"
+      "E0292 disjoint named command component accepted",
+      "LOOK_CONTROL_REVIEW.md and LOOK_CONTROL_INVENTORY.json",
+      "Actual current phase/pose/notify owners; no shallow node staging"
     ],
     "acceptance": [
-      "Publish accepted source and exact module/archive hashes",
-      "Observe native/current/exclusive3800+ or source-correlated next native refusal",
-      "No clock/guard/GSC/per-Training workaround; no full-game claim from components",
-      "After the minimal changed-mechanism check return to deferred audio native producer/real clock/endstamp; do independent work while user acceptance is pending"
+      "Connected nodes/named/commands/target/limits/step/stop/reacquisition component with atomic refusal",
+      "Each connected matrix row covered/fixed/BLOCKED before batch user game build",
+      "Compile changed GAME; reuse230cases/config unless changed dependency",
+      "No CanSee constant/clear-ray fallback; no full Training claim from components"
     ],
-    "evidence": "evidence/iteration-0183/README.md",
-    "return_to_after": "deferred_audio_architecture_task"
+    "evidence": "evidence/iteration-0290/README.md"
   },
   "current_test_build": {
     "source_commit": "fa1c2ac815dfe254e072a6ad8cc130b5ace64155",

@@ -1,5 +1,9 @@
 # Связанная проверка управления взглядом актёров
 
+**E0292 / частичный результат, не завершение семейства.** Общий независимый named KNOB_ALL/KNOB_ALL_RESTART исправлен и проверен вместе с120вариантами настоящих Look ресурсов. Control3refusals; candidate149family+38named+43phase/config plain+ASan; GAME/ABI PASS. Перекрывающиеся stop/sync области и pending named events по-прежнему отказывают. Набор не выдаётся пользователю до связанной проверки остальных строк. [E0292 / независимые команды Look](evidence/iteration-0290/README.md)
+
+**Актуальный следующий шаг:** USER-20261210_LOOK_STATE_PHASE_COMPOSITION / P1/P2: проверить связанную последовательность SetLookAtAnimNodes → named face/body → SetLookAnims → SetLookAt/SetLookAtYawLimits → настоящий dedicated step → StopLookAt → повторное получение цели, с реальными фазами/ресурсами и владельцами событий. TARGET/YAW_LIMITS допускают state-only prephase; NODES/STOP изменяют узлы и требуют корректного deep-clone/commit, их нельзя добавить к shallow state-only пути. Для каждого связанного метода сохранить covered/fixed/BLOCKED evidence до новой пользовательской сборки. CanSee отдельно BLOCKED genuine perception provider, без константы/clear-ray fallback. Сохранить результат E0292 и ранее доказанные алгоритмы; никаких последовательных игровых probes каждого метода.
+
 Уточнение пользователя от10декабря2026: перед исправлением остановки4300мс проверить связанное семейство, выявить общую архитектурную причину и сопутствующие дефекты. Это расширение текущей задачи USER-20261210_LOOK_KNOB_ALL_NAMED, а не новый отдельный инфраструктурный этап. Технический счётчик289/225 не меняется.
 
 [Начальная карта и хеши](LOOK_CONTROL_INVENTORY.json), [фактический новый игровой отказ](evidence/iteration-0289/USER_LOG_DIAGNOSTIC.json). Инвентаризация исходников не означает завершённый аудит или функциональное соответствие оригиналу.

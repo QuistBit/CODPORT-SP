@@ -643,16 +643,19 @@ static int ActorIndependentIdleLook(const C1GARecord *stage,const GscActorAnimat
  return 1;
 }
 static int MoodyStopped(const C1GARecord*);
-/* ENGINE100 with preallocated nodes: a direct knob clears sibling
- * goals and may copy a sync clock. Named animation state outside those
- * subtrees is independent. Validate every named ancestor after the real
- * operation; the surrounding transaction discards the clone on any change.
+/* ENGINE100/101 with preallocated nodes: knob commands clear sibling goals
+ * and may copy a sync clock. An ancestor knob writes below its exclusive stop.
+ * Named animation state outside those subtrees is independent. Validate every
+ * named ancestor after the real operation; the surrounding transaction
+ * discards the clone on any change.
  * No actor name, Training step, or animation-name exception is involved. */
 static int ActorIndependentNamedKnob(C1GARecord *stage,const GscActorAnimationRequest *q){
  unsigned n=q->animation[0].ordinal,root,sync,i,p;float f[3];
+ int all=q->method==GSC_ACTOR_ANIMATION_KNOB_ALL||q->method==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART;
  c1atl14Node_t *before;int ok=0;
- if(q->method!=GSC_ACTOR_ANIMATION_KNOB||!n||n>=C1GA_COUNT||ActorGenericNamedPending(stage))return 0;
- root=cod1GenericDefinitions[n].parent;
+ if((!all&&q->method!=GSC_ACTOR_ANIMATION_KNOB)||!n||n>=C1GA_COUNT||ActorGenericNamedPending(stage))return 0;
+ if(all){if(!ActorGenericBinding(q->animation+1,q->runtime_identity))return 0;root=q->animation[1].ordinal;}
+ else root=cod1GenericDefinitions[n].parent;
  sync=n;while(sync&&(!cod1GenericDefinitions[sync].children||!(cod1GenericDefinitions[sync].flags&4)))sync=cod1GenericDefinitions[sync].parent;
  for(i=0;i<C1GA_COUNT;i++)if(stage->notify->flags[i].token){
   if(C1AGT14_Descendant(cod1GenericDefinitions,i,root)||
@@ -660,7 +663,8 @@ static int ActorIndependentNamedKnob(C1GARecord *stage,const GscActorAnimationRe
  }
  before=malloc(C1GA_COUNT*sizeof(*before));if(!before)return 0;
  memcpy(before,stage->nodes,C1GA_COUNT*sizeof(*before));memcpy(f,q->scalar_bits,12);
- if(!C1AKA14_Select(cod1GenericDefinitions,stage->nodes,C1GA_COUNT,n,root,f[0],f[1],f[2],0))goto done;
+ if(all){if(!C1AKR14_Select(cod1GenericDefinitions,stage->nodes,C1GA_COUNT,n,root,f[0],f[1],f[2],q->method==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART))goto done;}
+ else if(!C1AKA14_Select(cod1GenericDefinitions,stage->nodes,C1GA_COUNT,n,root,f[0],f[1],f[2],0))goto done;
  for(i=0;i<C1GA_COUNT;i++)if(stage->notify->flags[i].token){
   for(p=i;;p=cod1GenericDefinitions[p].parent){
    if(memcmp(before+p,stage->nodes+p,sizeof(*before)))goto done;
@@ -705,7 +709,8 @@ static int ActorGenericMutate(C1GARecord *stage,void *user) {
  if(ActorGenericNamedActive(stage)&&q->method==GSC_ACTOR_ANIMATION_SET)return ActorIndependentNamedSet(stage,q);
  if(ActorGenericNamedActive(stage)&&!ActorIndependentIdleLook(stage,q)){
   G_Printf("[376 generic named] method=%u node=%u name=%s\n",q->method,n,cod1GenericNames[n].name);
-  return q->method==GSC_ACTOR_ANIMATION_KNOB?ActorIndependentNamedKnob(stage,q):0;
+  return (q->method==GSC_ACTOR_ANIMATION_KNOB||q->method==GSC_ACTOR_ANIMATION_KNOB_ALL||
+    q->method==GSC_ACTOR_ANIMATION_KNOB_ALL_RESTART)?ActorIndependentNamedKnob(stage,q):0;
  }
  if(q->method==GSC_ACTOR_ANIMATION_SET)return C1AGT14_SetAnim(cod1GenericDefinitions,stage->nodes,C1GA_COUNT,n,f[0],f[1],f[2],0);
  if(q->method==GSC_ACTOR_ANIMATION_KNOB && n)

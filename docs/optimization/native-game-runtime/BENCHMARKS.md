@@ -1,5 +1,7 @@
 # Измерения нативной GAME
 
+**E0292/0290 — функциональное исправление, benchmark отсутствует.** Control3, candidate230/config plain+ASan; CPU/wall/peak memory сохранены как учёт процессов. GAME build wall78.4794266s,60TUs/4075008B; это не нагрузка сервера. Нет A/B throughput/full-tick/ускорения/memory-gain. Архитектурный допуск принят по оригинальной stop semantics и компонентной корректности. [E0292 / независимые команды Look](evidence/iteration-0290/README.md)
+
 **E0291/0289 — static source proof and user functional log, no benchmark.**20spans/18tables/6closed helpers/3paths verified; no new native/GAME compile/run or A/B. User QPC/OPT_FRAME result after GSC failure is not active full-tick CPU evidence; no speed claim. Reuse fresh fa1c2ac full build/ABI and existing component results. [E0291 / lexical outputs and new user frontier](evidence/iteration-0289/README.md)
 
 **E0290/0288 — static notify/source qualification, no performance measurement.** Source verifier PASS,10ENGINE spans/4closed functions plus named original GAME event boundaries. No new compile, native component/game process or CPU/wall/memory A/B. Active GAME and existing component results reused; no speed claim. [E0290 / native notify source flow](evidence/iteration-0288/README.md)
