@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 303,
+  "last_completed_development_iteration": 304,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 239,
+    "completed_iterations_since_anchor": 240,
     "next_full_training_window": [
       70,
       72
@@ -1326,22 +1326,22 @@
       }
     ],
     "last_research_result": {
-      "id": "E0305-source-pose-query-context",
-      "iteration": 303,
-      "status": "SOURCE_POSE_QUERY_COMPONENT_PASS_PENDING_COUPLED_GAME",
+      "id": "E0306-ASB-idle-query-frame-authority",
+      "iteration": 304,
+      "status": "ASB_IDLE_QUERY_PASS_SHARED_READ_CLOCK_GATE_OPEN",
       "active_production_changed": false,
-      "source_parent": "f5887eaea3ae758b0c16db3ead37baceed7fbcb6",
+      "source_parent": "20c1c899147228b287a9e843c283ad6e6408d11f",
       "source_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "control_cases": 18,
-      "candidate_cases_per_configuration": 28,
-      "compiled_actual_bodies": 58,
+      "candidate_cases_per_configuration": 29,
+      "compiled_actual_bodies": 82,
       "component_ASan": true,
       "whole_GAME_ASan": false,
       "source_equality": true,
       "actual_Session_VM": false,
       "actual_clock_Begin_Step": false,
-      "actual_ASB_MG_Jumper": false,
+      "busy_armed_controller_query": false,
       "public_ABI_changed": false,
       "original_native_execution": false,
       "performance_claim": false,
@@ -1350,25 +1350,25 @@
       "GAME_compile_reused_unchanged_source": true,
       "GAME_sha256": "3d246f46e4865940b0c7d955d0f17cf669d498b0bcaafa7e6b0cec29a2974ae7",
       "GAME_bytes": 4079104,
-      "evidence": "evidence/iteration-0303/README.md"
+      "evidence": "evidence/iteration-0304/README.md"
     },
     "last_component_result": {
-      "id": "E0305-source-pose-query-context",
-      "iteration": 303,
-      "status": "SOURCE_POSE_QUERY_COMPONENT_PASS_PENDING_COUPLED_GAME",
+      "id": "E0306-ASB-idle-query-frame-authority",
+      "iteration": 304,
+      "status": "ASB_IDLE_QUERY_PASS_SHARED_READ_CLOCK_GATE_OPEN",
       "active_production_changed": false,
-      "source_parent": "f5887eaea3ae758b0c16db3ead37baceed7fbcb6",
+      "source_parent": "20c1c899147228b287a9e843c283ad6e6408d11f",
       "source_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "control_cases": 18,
-      "candidate_cases_per_configuration": 28,
-      "compiled_actual_bodies": 58,
+      "candidate_cases_per_configuration": 29,
+      "compiled_actual_bodies": 82,
       "component_ASan": true,
       "whole_GAME_ASan": false,
       "source_equality": true,
       "actual_Session_VM": false,
       "actual_clock_Begin_Step": false,
-      "actual_ASB_MG_Jumper": false,
+      "busy_armed_controller_query": false,
       "public_ABI_changed": false,
       "original_native_execution": false,
       "performance_claim": false,
@@ -1377,7 +1377,7 @@
       "GAME_compile_reused_unchanged_source": true,
       "GAME_sha256": "3d246f46e4865940b0c7d955d0f17cf669d498b0bcaafa7e6b0cec29a2974ae7",
       "GAME_bytes": 4079104,
-      "evidence": "evidence/iteration-0303/README.md"
+      "evidence": "evidence/iteration-0304/README.md"
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1496,22 +1496,22 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0305-source-pose-query-context",
-      "iteration": 303,
-      "status": "SOURCE_POSE_QUERY_COMPONENT_PASS_PENDING_COUPLED_GAME",
+      "id": "E0306-ASB-idle-query-frame-authority",
+      "iteration": 304,
+      "status": "ASB_IDLE_QUERY_PASS_SHARED_READ_CLOCK_GATE_OPEN",
       "active_production_changed": false,
-      "source_parent": "f5887eaea3ae758b0c16db3ead37baceed7fbcb6",
+      "source_parent": "20c1c899147228b287a9e843c283ad6e6408d11f",
       "source_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "control_cases": 18,
-      "candidate_cases_per_configuration": 28,
-      "compiled_actual_bodies": 58,
+      "candidate_cases_per_configuration": 29,
+      "compiled_actual_bodies": 82,
       "component_ASan": true,
       "whole_GAME_ASan": false,
       "source_equality": true,
       "actual_Session_VM": false,
       "actual_clock_Begin_Step": false,
-      "actual_ASB_MG_Jumper": false,
+      "busy_armed_controller_query": false,
       "public_ABI_changed": false,
       "original_native_execution": false,
       "performance_claim": false,
@@ -1520,7 +1520,7 @@
       "GAME_compile_reused_unchanged_source": true,
       "GAME_sha256": "3d246f46e4865940b0c7d955d0f17cf669d498b0bcaafa7e6b0cec29a2974ae7",
       "GAME_bytes": 4079104,
-      "evidence": "evidence/iteration-0303/README.md"
+      "evidence": "evidence/iteration-0304/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1767,10 +1767,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "USER-20261210_ASB_QUERY_PROVIDER_CONTEXT",
+      "id": "USER-20261210_READONLY_FRAME_VS_CLOCK_AUTHORITY",
       "status": "IN_PROGRESS",
-      "mechanism": "USER-20261210_ASB_QUERY_PROVIDER_CONTEXT / P1/P2: квалифицировать actual non-SourcePose ASB query fallback. Переиспользовать E0305 full60 Scripted Add/Ready/real resources,actual producer и E0300/E0304/E0305 qualified helpers без неизменных reruns. Установить genuine SourcePoseSelection==0 для подходящей original input tree,затем связать ActorScriptedSampleFullRead→actual ActorFaceFrameRead/Closure/ReadCurrent/Leave/workspace и C1ASB14_NodesFull→реальная dense/native head matrix при previous/partial/current rows и callback retirement. Не подменять selector/FrameRead/closure/ресурсы true leaf или искусственной матрицей. При доказанном общем пробеле реализовать механизм с actual components/GAME/ASan/ABI;если реальный native/source certificate не квалифицирован,обозначить точную границу вместо success. SourcePose PASS не квалифицирует ASB/MG/Jumper/closedphase6/source.claim/AIM_AT_POS/purefinish;их owners отдельно. Не повторять CanSee/constructed-owner внешние blockers без новых данных. После query matrix — remaining MG/closed-owner phase authority иобщий copy/alloc/check/traversal/scaling costreview originalENGINE/GAME,2мснеacceptance. Coupledlogical7000/Look/Training/us_intro pendingworkingdesktop/input,no unchangedpaused/RDP/menu retry. Frozen/userE0297/E0298damage сохранить.",
-      "evidence": "evidence/iteration-0303/README.md"
+      "mechanism": "USER-20261210_READONLY_FRAME_VS_CLOCK_AUTHORITY / P1/P2: исследовать shared ActorFaceFrameRead gate,не повторять idle query suites. Actual ASB GetEye→ScriptedSampleFullRead→FrameRead использует C1CP_FRAME_ENTER,тот же one-shot ArmFrame что Step/Drain/prepare. Actual ControllerAnimationStep потребляет grant передclock operation ивpartialresume вызывает api.run_current приvm_running. SourcePose query обходится sealed readonly graph безFrameRead. Квалифицировать synchronous ASB/eye/tag query в этой dynamic extent по actual issued controller/API/Session getter иsaved original1EEB0/GetEye proofs;не задавать busy/vm_running/framePermit как success fixture и не считать unarmed refusal original prohibition. Сопоставить все readonly/mutating FrameRead consumers. При доказанном расхождении отделить readonly borrow lifetime отclock permit ссохранением entity/resource/header/phase/final callback fences,без globalbusy/enumwhitelist/lazytime grant. Changedproduction→GAME/relevantcomponents/ASan/ABI;reuse E0304/E0305/E0306 idle/source/resource proofs поизменённымзависимостям. Native armed/source.claim/closedphase6/MG/Jumper owners остаются отдельными;CanSee/constructed-owner внешние blockers не повторять безданных. После общейсемантики costreview originalENGINE/GAME,2мснеacceptance. Coupledlogical7000/Look/Training/us_intro pendingworkingdesktop/input,no unchangedpaused/RDP/menu retry. Frozen/userE0297/E0298damage сохранить.",
+      "evidence": "evidence/iteration-0304/README.md"
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -2895,7 +2895,7 @@
         "GAME_bytes": 4079104,
         "evidence": "evidence/iteration-0301/README.md"
       },
-      "next": "USER-20261210_ASB_QUERY_PROVIDER_CONTEXT / P1/P2: квалифицировать actual non-SourcePose ASB query fallback. Переиспользовать E0305 full60 Scripted Add/Ready/real resources,actual producer и E0300/E0304/E0305 qualified helpers без неизменных reruns. Установить genuine SourcePoseSelection==0 для подходящей original input tree,затем связать ActorScriptedSampleFullRead→actual ActorFaceFrameRead/Closure/ReadCurrent/Leave/workspace и C1ASB14_NodesFull→реальная dense/native head matrix при previous/partial/current rows и callback retirement. Не подменять selector/FrameRead/closure/ресурсы true leaf или искусственной матрицей. При доказанном общем пробеле реализовать механизм с actual components/GAME/ASan/ABI;если реальный native/source certificate не квалифицирован,обозначить точную границу вместо success. SourcePose PASS не квалифицирует ASB/MG/Jumper/closedphase6/source.claim/AIM_AT_POS/purefinish;их owners отдельно. Не повторять CanSee/constructed-owner внешние blockers без новых данных. После query matrix — remaining MG/closed-owner phase authority иобщий copy/alloc/check/traversal/scaling costreview originalENGINE/GAME,2мснеacceptance. Coupledlogical7000/Look/Training/us_intro pendingworkingdesktop/input,no unchangedpaused/RDP/menu retry. Frozen/userE0297/E0298damage сохранить.",
+      "next": "USER-20261210_READONLY_FRAME_VS_CLOCK_AUTHORITY / P1/P2: исследовать shared ActorFaceFrameRead gate,не повторять idle query suites. Actual ASB GetEye→ScriptedSampleFullRead→FrameRead использует C1CP_FRAME_ENTER,тот же one-shot ArmFrame что Step/Drain/prepare. Actual ControllerAnimationStep потребляет grant передclock operation ивpartialresume вызывает api.run_current приvm_running. SourcePose query обходится sealed readonly graph безFrameRead. Квалифицировать synchronous ASB/eye/tag query в этой dynamic extent по actual issued controller/API/Session getter иsaved original1EEB0/GetEye proofs;не задавать busy/vm_running/framePermit как success fixture и не считать unarmed refusal original prohibition. Сопоставить все readonly/mutating FrameRead consumers. При доказанном расхождении отделить readonly borrow lifetime отclock permit ссохранением entity/resource/header/phase/final callback fences,без globalbusy/enumwhitelist/lazytime grant. Changedproduction→GAME/relevantcomponents/ASan/ABI;reuse E0304/E0305/E0306 idle/source/resource proofs поизменённымзависимостям. Native armed/source.claim/closedphase6/MG/Jumper owners остаются отдельными;CanSee/constructed-owner внешние blockers не повторять безданных. После общейсемантики costreview originalENGINE/GAME,2мснеacceptance. Coupledlogical7000/Look/Training/us_intro pendingworkingdesktop/input,no unchangedpaused/RDP/menu retry. Frozen/userE0297/E0298damage сохранить.",
       "ordinary_query_provider": {
         "id": "E0304-ordinary-query-provider-composition",
         "iteration": 302,
@@ -2949,6 +2949,33 @@
         "GAME_sha256": "3d246f46e4865940b0c7d955d0f17cf669d498b0bcaafa7e6b0cec29a2974ae7",
         "GAME_bytes": 4079104,
         "evidence": "evidence/iteration-0303/README.md"
+      },
+      "ASB_idle_query_frame_authority": {
+        "id": "E0306-ASB-idle-query-frame-authority",
+        "iteration": 304,
+        "status": "ASB_IDLE_QUERY_PASS_SHARED_READ_CLOCK_GATE_OPEN",
+        "active_production_changed": false,
+        "source_parent": "20c1c899147228b287a9e843c283ad6e6408d11f",
+        "source_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+        "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+        "control_cases": 18,
+        "candidate_cases_per_configuration": 29,
+        "compiled_actual_bodies": 82,
+        "component_ASan": true,
+        "whole_GAME_ASan": false,
+        "source_equality": true,
+        "actual_Session_VM": false,
+        "actual_clock_Begin_Step": false,
+        "busy_armed_controller_query": false,
+        "public_ABI_changed": false,
+        "original_native_execution": false,
+        "performance_claim": false,
+        "game_acceptance": false,
+        "full_phase_matrix_accepted": false,
+        "GAME_compile_reused_unchanged_source": true,
+        "GAME_sha256": "3d246f46e4865940b0c7d955d0f17cf669d498b0bcaafa7e6b0cec29a2974ae7",
+        "GAME_bytes": 4079104,
+        "evidence": "evidence/iteration-0304/README.md"
       }
     },
     "typed_animation_command_phase_stage": {
@@ -3121,6 +3148,33 @@
       "GAME_sha256": "3d246f46e4865940b0c7d955d0f17cf669d498b0bcaafa7e6b0cec29a2974ae7",
       "GAME_bytes": 4079104,
       "evidence": "evidence/iteration-0303/README.md"
+    },
+    "ASB_idle_query_frame_authority": {
+      "id": "E0306-ASB-idle-query-frame-authority",
+      "iteration": 304,
+      "status": "ASB_IDLE_QUERY_PASS_SHARED_READ_CLOCK_GATE_OPEN",
+      "active_production_changed": false,
+      "source_parent": "20c1c899147228b287a9e843c283ad6e6408d11f",
+      "source_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+      "control_cases": 18,
+      "candidate_cases_per_configuration": 29,
+      "compiled_actual_bodies": 82,
+      "component_ASan": true,
+      "whole_GAME_ASan": false,
+      "source_equality": true,
+      "actual_Session_VM": false,
+      "actual_clock_Begin_Step": false,
+      "busy_armed_controller_query": false,
+      "public_ABI_changed": false,
+      "original_native_execution": false,
+      "performance_claim": false,
+      "game_acceptance": false,
+      "full_phase_matrix_accepted": false,
+      "GAME_compile_reused_unchanged_source": true,
+      "GAME_sha256": "3d246f46e4865940b0c7d955d0f17cf669d498b0bcaafa7e6b0cec29a2974ae7",
+      "GAME_bytes": 4079104,
+      "evidence": "evidence/iteration-0304/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -3805,7 +3859,8 @@
       "blocks_independent_P1_to_P9": false,
       "evidence": "evidence/iteration-0301/README.md",
       "ordinary_query_component_evidence": "evidence/iteration-0302/README.md",
-      "source_pose_query_component_evidence": "evidence/iteration-0303/README.md"
+      "source_pose_query_component_evidence": "evidence/iteration-0303/README.md",
+      "ASB_idle_query_component_evidence": "evidence/iteration-0304/README.md"
     }
   ],
   "preserved_gameplay_evidence": [
@@ -3839,9 +3894,9 @@
     }
   ],
   "next_architecture_task": {
-    "id": "USER-20261210_ASB_QUERY_PROVIDER_CONTEXT",
+    "id": "USER-20261210_READONLY_FRAME_VS_CLOCK_AUTHORITY",
     "status": "IN_PROGRESS",
-    "mechanism": "USER-20261210_ASB_QUERY_PROVIDER_CONTEXT / P1/P2: квалифицировать actual non-SourcePose ASB query fallback. Переиспользовать E0305 full60 Scripted Add/Ready/real resources,actual producer и E0300/E0304/E0305 qualified helpers без неизменных reruns. Установить genuine SourcePoseSelection==0 для подходящей original input tree,затем связать ActorScriptedSampleFullRead→actual ActorFaceFrameRead/Closure/ReadCurrent/Leave/workspace и C1ASB14_NodesFull→реальная dense/native head matrix при previous/partial/current rows и callback retirement. Не подменять selector/FrameRead/closure/ресурсы true leaf или искусственной матрицей. При доказанном общем пробеле реализовать механизм с actual components/GAME/ASan/ABI;если реальный native/source certificate не квалифицирован,обозначить точную границу вместо success. SourcePose PASS не квалифицирует ASB/MG/Jumper/closedphase6/source.claim/AIM_AT_POS/purefinish;их owners отдельно. Не повторять CanSee/constructed-owner внешние blockers без новых данных. После query matrix — remaining MG/closed-owner phase authority иобщий copy/alloc/check/traversal/scaling costreview originalENGINE/GAME,2мснеacceptance. Coupledlogical7000/Look/Training/us_intro pendingworkingdesktop/input,no unchangedpaused/RDP/menu retry. Frozen/userE0297/E0298damage сохранить.",
+    "mechanism": "USER-20261210_READONLY_FRAME_VS_CLOCK_AUTHORITY / P1/P2: исследовать shared ActorFaceFrameRead gate,не повторять idle query suites. Actual ASB GetEye→ScriptedSampleFullRead→FrameRead использует C1CP_FRAME_ENTER,тот же one-shot ArmFrame что Step/Drain/prepare. Actual ControllerAnimationStep потребляет grant передclock operation ивpartialresume вызывает api.run_current приvm_running. SourcePose query обходится sealed readonly graph безFrameRead. Квалифицировать synchronous ASB/eye/tag query в этой dynamic extent по actual issued controller/API/Session getter иsaved original1EEB0/GetEye proofs;не задавать busy/vm_running/framePermit как success fixture и не считать unarmed refusal original prohibition. Сопоставить все readonly/mutating FrameRead consumers. При доказанном расхождении отделить readonly borrow lifetime отclock permit ссохранением entity/resource/header/phase/final callback fences,без globalbusy/enumwhitelist/lazytime grant. Changedproduction→GAME/relevantcomponents/ASan/ABI;reuse E0304/E0305/E0306 idle/source/resource proofs поизменённымзависимостям. Native armed/source.claim/closedphase6/MG/Jumper owners остаются отдельными;CanSee/constructed-owner внешние blockers не повторять безданных. После общейсемантики costreview originalENGINE/GAME,2мснеacceptance. Coupledlogical7000/Look/Training/us_intro pendingworkingdesktop/input,no unchangedpaused/RDP/menu retry. Frozen/userE0297/E0298damage сохранить.",
     "document": "ANIMATION_COMMAND_PHASE_REVIEW.md",
     "regression_subtask": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY",
     "previous_task": {

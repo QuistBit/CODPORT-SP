@@ -1,0 +1,48 @@
+{
+  "status": "PASS_BOUNDED_ACTUAL_ASB_IDLE_QUERY_SHARED_GATE_OPEN",
+  "source": {
+    "parent": "20c1c899147228b287a9e843c283ad6e6408d11f",
+    "src": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+    "tools": "15230c4472c9f8482d45d826e29322dd9438b0cb"
+  },
+  "results": {
+    "control": {
+      "cases": 18,
+      "receipt": "control-receipt.json",
+      "sha256": "4871b38af4756d9bf0dd5498c29c8258215503368e18017cc9823f8af236e2fe",
+      "compiled_actual_bodies": 82
+    },
+    "plain": {
+      "cases": 29,
+      "receipt": "plain-receipt.json",
+      "sha256": "fbaea3672f3711f8e5b97a43342208692fed408c5477c6e3a6ef00a999437723",
+      "compiled_actual_bodies": 82
+    },
+    "asan": {
+      "cases": 29,
+      "receipt": "asan-receipt.json",
+      "sha256": "8b9fcf14a6fbf78fa490ad14cb40c64a9b692ab7930efc75af0b1953499fbab5",
+      "compiled_actual_bodies": 82
+    }
+  },
+  "active_production_changed": false,
+  "body_and_compiler_input_equality": true,
+  "original_resource_witness": {
+    "base_Face_clips": 47,
+    "Scripted_bank_clips": 60,
+    "active_facial_ordinal": 1647,
+    "additional_files": 61,
+    "models": 4,
+    "bones": 104,
+    "ATR_ordinals": 2078
+  },
+  "late_control_refusals_to_real_reads": 9,
+  "inner_frame_atomic_refusals": 2,
+  "unarmed_busy_provider_refusals": 2,
+  "busy_query_original_semantics_accepted": false,
+  "whole_GAME": false,
+  "whole_GAME_ASan": false,
+  "original_native_execution": false,
+  "performance_claim": false,
+  "game_acceptance": false
+}

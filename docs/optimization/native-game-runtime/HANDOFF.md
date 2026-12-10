@@ -1,5 +1,11 @@
 # Передача работы по серверному runtime
 
+## E0306 /0304 — ASB/frame evidence безproduction изменений
+
+Component runner/test/evidence only;src3ceeb3d9e35de33e46a14e4a81128693cc2e243b/tools15230c4472c9f8482d45d826e29322dd9438b0cb unchanged. ActualASB selector0/FrameRead/closure/workspace/idleprovider qualified18control/29plain+ASan. Полныеactualcontroller/gate layouts,ноactivearmedsource/nativebootstrap непроизведены. Busyunarmedrefusal не originalprohibition;next readonlyvsclock gate issue. [Source scope](evidence/iteration-0304/SOURCE_REVIEW.json).
+
+GAME/ABIreuseE0303,no newuserbundle. Source/client/render/GSC/Pathfinder/frozen/E0297archives unchanged. Coupledlogical7000/Look/Training→us_intro pendingworkingdesktop/inputE0299. No original/game performance claim;2мснеacceptance.
+
 ## E0305 /0303 — SourcePose query evidence,production unchanged
 
 Component runner/test/resources witnesses only;src3ceeb3d9e35de33e46a14e4a81128693cc2e243b/tools15230c4472c9f8482d45d826e29322dd9438b0cb unchanged. SourceCollect/Channels/Prone/headmatrix сrealrun166/full60 Scriptedready qualified18control/28plain+ASan. ActualVM/clockBeginStep/nativecontroller/sourceclaim иASB/MG excluded. [Evidence](evidence/iteration-0303/README.md).

@@ -1,5 +1,11 @@
 # Журнал опытов GAME
 
+## E0306 /0304 — actual ASB query иshared FrameRead clock gate
+
+Гипотеза:ASB fallback требует собственных FrameRead/Closure/ASBnumeric/resource proofs,аSourcePose ихне заменяет. Parent20c1c899147228b287a9e843c283ad6e6408d11f,unchangedsrc3ceeb3d9e35de33e46a14e4a81128693cc2e243b.18control/29candidate perplain+ASan,9late reads/2inneratomicrefusals/2unarmedbusyrefusals;fullactuallayouts/FrameRead/workspace/closure/ASB/headmatrix,82compiledbodies/source/deps PASS. No true selector/certificate grant;VM/clockinputs controlled. [Scope/corrections](evidence/iteration-0304/README.md).
+
+Принято idle/defaultASB query. Sourcefinding:readonlysampler делитC1CP_FRAME_ENTER/AnimationFrameEnter сone-shotclockArms;actualControllerAnimationStep вызываетVMпослеихпотребления. Originalbusyquery refusal неaccepted,нуженissuedcontroller/API/Session witness beforegeneralfix. Productionunchanged,GAME/ABIreuse;новойигры/original/performanceопыта нет. Fullphase/campaign pendingE0299desktopinput. СледомREADONLY_FRAME_VS_CLOCK_AUTHORITY,не повторidlefixtures;2мснеacceptance/originalref.
+
 ## E0305 /0303 — actual SourcePose query иполный Scripted resource prerequisite
 
 Гипотеза:E0303 context seal должен работать через другой actual source sampler,аordinaryE0304 не доказывает это. Parentf5887eaea3ae758b0c16db3ead37baceed7fbcb6,unchangedsrc3ceeb3d9e35de33e46a14e4a81128693cc2e243b.18control/28candidate perplain+ASan,9late reads/3reachable-bodycases/3callback refusals;actualrun166/full60 ScriptedAddReady/SourceCollect/Channels/Prone/headmatrix,58compiledbodies/source/dependencies,trackedfixturelive0 PASS. Controlledresource/Session/clockinputs explicit,ASB/MG/nativebootstrap unexecuted. [Scope/corrections](evidence/iteration-0303/README.md).

@@ -1,5 +1,9 @@
 # Измерения нативной GAME
 
+## E0306 /0304 — semantic ASB/frame ownership component
+
+ТотжеVPS/Windows/MSVCx86,без3D процесса.18control/29candidate plain+ASan,realASB/full60bank/headmatrix,9late reads restored bypriorE0303. [Receipts](evidence/iteration-0304/COMPONENT_VALIDATION.json) раздельно хранятprocessCPU/wall/memory какfunctional-run характеристики. НетmatchedruntimeperformanceA-B/scaling/general speed claim. GAME/ABI reusedunchanged. Sharedreadonly/clockowner semantics ещёpending;costreviewпослеобщейсемантики,originalENGINE/GAME reference,2мснеacceptance.
+
 ## E0305 /0303 — semantic component,не новый speed benchmark
 
 Тот же Windows VPS/MSVC x86,без3D процесса.18control/28candidate plain+ASan;9late resource-backed source reads иowner refusals подтверждают priorE0303 semantics. Full60Scriptedbank иrun166,base47Face/4models/104bones. [Receipts](evidence/iteration-0303/COMPONENT_VALIDATION.json) раздельно хранятprocessCPU/wall/memory какfunctional-run характеристики;matched runtime A/B/scaling/general speed claim отсутствуют. GAME/ABI reusedunchanged. Costreview послеобщейсемантики,originalENGINE/GAME reference,2мснеacceptance.

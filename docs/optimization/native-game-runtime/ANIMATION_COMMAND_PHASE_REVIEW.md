@@ -1,5 +1,11 @@
 # Допуск анимационных команд по фазам игрового тика
 
+## E0306 — ASB idle query иразделение readonly/clock authority
+
+[Actual ASB query](evidence/iteration-0304/README.md):selector0/FrameRead/closure/workspace/ASBnumeric/headmatrix,18control/29candidate plain+ASan,82compiledbodies/source/deps. Idleprovider branch иunarmedbusy refusals observed;нетissuednativebusycontroller/query proof. Fullphase IN_PROGRESS.
+
+Actual readonly sampler callscommonFrameRead→C1CP_FRAME_ENTER→AnimationFrameEnter. Actual1EEB0 Step/Drain потребляютone-shotArmFrame,затемrun_current приvm_running. Это подтверждаетsharedgate,анеoriginalзапретgetterвэтойdynamicextent. SourcePose readssealedgraphdirectly;егоPASS неснимаетASBgate. Не разрешать всёпоbusy/vm_running ине сниматьgate изобщегоreadercall,используемогоclockmutators. NextREADONLY_FRAME_VS_CLOCK_AUTHORITY сgenuineissuedcall/originalproof,затемgeneralboundary ifjustified;MG/closedsource/fullgamepending. Costreviewaftersemantics,originalref/2мснеacceptance.
+
 ## E0305 — SourcePose query slice
 
 [Actual SourcePose composition](evidence/iteration-0303/README.md):18control/28candidate perplain+ASan,9late reads,3reachable-body selection и3callback refusals;58compiled bodies/source/deps. Full60ScriptedAddReady prerequisite реальный,run166 Body/Root иSourceCollect/Channels/Prone/headmatrix исполняются. Resource initialization/row clocks/Session — controlled inputs;nativebootstrap/sourceclaim excluded.
