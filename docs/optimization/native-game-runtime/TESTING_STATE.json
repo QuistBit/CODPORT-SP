@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 284,
+  "last_completed_development_iteration": 285,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 220,
+    "completed_iterations_since_anchor": 221,
     "next_full_training_window": [
       70,
       72
@@ -35,7 +35,7 @@
       "reason": "Existing E0071 input/session blocker unchanged; no successful full Training. E0211 isolated command-line configuration proposal does not supply an input fix. Actual user E0185 dedicated-clock/3800+ acceptance still pending.",
       "last_attempt": 69,
       "blocks_independent_P1_to_P9": false,
-      "last_checked_iteration": 284
+      "last_checked_iteration": 285
     }
   },
   "last_full_training_attempt": {
@@ -1252,22 +1252,21 @@
       }
     ],
     "last_research_result": {
-      "id": "E0286-isolated-late-refusal-cleanup",
-      "iteration": 284,
-      "status": "LATE_PROTOCOL_REFUSAL_CLEANUP_QUALIFIED_NATIVE_SUCCESS_BLOCKED",
+      "id": "E0287-native-producer-source-route",
+      "iteration": 285,
+      "status": "SOURCE_ROUTE_AND_MISSING_SELECTED_COMPOSITION_MAPPED",
       "active_production_changed": false,
       "proposal_applied": false,
-      "proposal_src_tree": "9e78cf320f7def1152f399b655e055532fa3158d",
-      "Sessions": 78,
-      "late_refusal_Sessions": 20,
-      "regression_Sessions": 58,
-      "legacy_default_guards_retained": true,
-      "isolated_late_refusal_cleanup": true,
+      "source_spans": 24,
+      "new_component_Sessions": 0,
+      "reused_component_Sessions": 78,
+      "new_compile": false,
+      "late_GAME_callers": 0,
+      "normal_full_ENGINE_route_exists": true,
       "positive_native_late_acceptance": false,
-      "native_producer_status": "BLOCKED_REAL_GAME_PRODUCER",
-      "full_Actor_consumer_acceptance": false,
+      "external_environment_failure_claimed": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0284/README.md"
+      "evidence": "evidence/iteration-0285/README.md"
     },
     "last_component_result": {
       "id": "E0286-isolated-late-refusal-cleanup",
@@ -1331,22 +1330,21 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "id": "E0286-isolated-late-refusal-cleanup",
-      "iteration": 284,
-      "status": "LATE_PROTOCOL_REFUSAL_CLEANUP_QUALIFIED_NATIVE_SUCCESS_BLOCKED",
+      "id": "E0287-native-producer-source-route",
+      "iteration": 285,
+      "status": "SOURCE_ROUTE_AND_MISSING_SELECTED_COMPOSITION_MAPPED",
       "active_production_changed": false,
       "proposal_applied": false,
-      "proposal_src_tree": "9e78cf320f7def1152f399b655e055532fa3158d",
-      "Sessions": 78,
-      "late_refusal_Sessions": 20,
-      "regression_Sessions": 58,
-      "legacy_default_guards_retained": true,
-      "isolated_late_refusal_cleanup": true,
+      "source_spans": 24,
+      "new_component_Sessions": 0,
+      "reused_component_Sessions": 78,
+      "new_compile": false,
+      "late_GAME_callers": 0,
+      "normal_full_ENGINE_route_exists": true,
       "positive_native_late_acceptance": false,
-      "native_producer_status": "BLOCKED_REAL_GAME_PRODUCER",
-      "full_Actor_consumer_acceptance": false,
+      "external_environment_failure_claimed": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0284/README.md"
+      "evidence": "evidence/iteration-0285/README.md"
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -1589,10 +1587,10 @@
       "evidence": "evidence/iteration-0118/README.md"
     },
     "next_independent_task": {
-      "id": "NCR-100A7G_NATIVE_BOOTSTRAP_PRODUCER",
+      "id": "NGR-0117B4C2V2_WORLD_OBJECT_LIFETIME",
       "status": "IN_PROGRESS",
-      "priority": "P1/P2",
-      "next_concrete_step": "NCR-100A7G_NATIVE_BOOTSTRAP_PRODUCER / P0 for concrete P1/P2 acceptance: obtain a genuine production Actor-prefix/native-graph producer for E0286, rather than another authored success leaf. Inspect actual g_spawn construction, Actor native INIT/resource owner and node-graph staging/publication/late-world acquisition plus existing engine diagnostic harness. Minimum result is a reproducible route producing real native row leases, currentstate stores and published graph ownership, or a precise unsatisfied ENGINE/data boundary. Existing old graph diagnostic is pinned to obsolete source/build: do not run it as current proof. Preserve Pathfinder/renderer/client and all frozen artifacts; no native row/handle/flag injection, no success stubs, no active GAME selector integration. If producer cannot be built in allowed scope, retain native acceptance BLOCKED and choose an independent justified P1/P2 task; do not extend mock matrices. E0286 late20 refusal/cleanup + prior58 regression/build are reusable until dependencies change; proposal NOT_APPLIED, active queues off."
+      "priority": "P1/P4",
+      "next_concrete_step": "NGR-0117B4C2V2_WORLD_OBJECT_LIFETIME / P1/P4: resume the unfinished real WORLD-to-VM owner contract needed by magicbullet. Reuse E0080 actual API21/tag7/class0/key0x8007fe factory and pinned saved ENGINE image, E0079 NONE/ENTITY/WORLD native source/capture/queue, and E0255/E0256 dead-row/entity retention results. Inspect only cached object internal type, class-map map teardown/retirement and actual field/notify consumers; do not redo caller/endpoint/filter/RNG/GetFloat/table capture. Map current gsc_host/g_cod1_combat_capture.inc WORLD/NONE undefined projection before proposing a typed common VM object owner. Native WORLD has map epoch, not fabricated slot/generation; original2046 is not automatically a port gentity index. Do not invent a retail V_WORLD or blanket-allow opaque values. Establish genuine producer/currentness/retirement and actual common consumers before implementation; then meaningful map reset/old alias/field/notify checks and changed GAME if code changes. Existing original image is hash-verified; no new original/GUI/RDP run is needed for static proof. E0286 native late remains NOT_APPLIED/BLOCKED addressed real composition; source route is mapped in E0287 and must not be re-audited or retried with mocks/old graph2. Full Training/userE0185/frozen artifacts remain pending/unchanged."
     },
     "native_ZIP_stream_CRC": {
       "status": "H4C_COMPONENT_PASS_INTEGRATION_PENDING",
@@ -1888,6 +1886,23 @@
         "full_Actor_consumer_acceptance": false,
         "performance_claim": false,
         "evidence": "evidence/iteration-0284/README.md"
+      },
+      "native_bootstrap_producer": {
+        "id": "E0287-native-producer-source-route",
+        "iteration": 285,
+        "status": "SOURCE_ROUTE_AND_MISSING_SELECTED_COMPOSITION_MAPPED",
+        "active_production_changed": false,
+        "proposal_applied": false,
+        "source_spans": 24,
+        "new_component_Sessions": 0,
+        "reused_component_Sessions": 78,
+        "new_compile": false,
+        "late_GAME_callers": 0,
+        "normal_full_ENGINE_route_exists": true,
+        "positive_native_late_acceptance": false,
+        "external_environment_failure_claimed": false,
+        "performance_claim": false,
+        "evidence": "evidence/iteration-0285/README.md"
       }
     },
     "last_compiled_GAME": {

@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "iteration": 285,
+  "experiment": "E0287",
+  "parent": "c66d5e1da4d3ca4693781e9f550db9f6d7e04815",
+  "production_changed": false,
+  "production_files": [],
+  "proposal_applied": false,
+  "proposal_unchanged_src": "9e78cf320f7def1152f399b655e055532fa3158d",
+  "contract_sha256": "b61319ecf54e17bf51fd35b9e07b214ea01fd74b84abe1794680e6ea31a5f790",
+  "verifier_sha256": "c9f3bf518d66aab3655318967b3c08f24f312156f4cc769771266c7aaae40b0f",
+  "source_files": [
+    {
+      "path": "src/game/g_cod1_late_disconnect_world.inc",
+      "sha256": "da181ca202d1d69559af956678da753bd8a690ed319213506107ad939b3b0b95"
+    },
+    {
+      "path": "src/game/g_cod1_node_graph_stage.inc",
+      "sha256": "ecd4132a8f63f2978d523d9c6a35f98306766206a7095c79e58a590b7c08c616"
+    },
+    {
+      "path": "src/game/g_cod1_node_prepare.inc",
+      "sha256": "a8f956f0f032a33d097694da1c79a0438dcadb27f817255a35b0456b18350762"
+    },
+    {
+      "path": "src/game/g_spawn.c",
+      "sha256": "2c8bed02013c7b28143af98c03c45a4b92dd6d3b8c9ba641af081fb0f5249046"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_bootstrap_host.inc",
+      "sha256": "969543b4c8f243b1f6f08b390d7a8c050f890586ace86cb9ec0fe35d6d9ae65a"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_placed_entry.inc",
+      "sha256": "555c211e803fb5560112f051acafe2271b4eacd5ab40873cc76499eeaccacdf9"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_placed_init.inc",
+      "sha256": "b0e110e599c9d5c8ec87a9a19c8331c200b4c4330d48daf2d3388a3da60cc83c"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_actor_postcohort.inc",
+      "sha256": "86cde12489069d7b01a2bfde30aef4f39ef3cb1a808afacb41fda22ff34d30c7"
+    },
+    {
+      "path": "src/game/gsc_host/g_cod1_gsc_test.c",
+      "sha256": "7ef842882ef9f08226155c92130fb41cb2e792366b8d03401a7a701d3fd51f4c"
+    },
+    {
+      "path": "src/qcommon/cm_cod1_navigation_resource.inc",
+      "sha256": "8fef97b9793c30977a5d355e04ada2f0b4d9addec9d7802c71be60359b07fe2f"
+    },
+    {
+      "path": "src/server/sv_cod1_spatial.inc",
+      "sha256": "5460d32e5917134c2f24cc66d732f793ed880c6b6359bf8df762480020deb486"
+    },
+    {
+      "path": "tools/tests/run_actor_engine_graph_diagnostic.py",
+      "sha256": "97554a24970ca370ac373e097539c4d0dc81e4db1cbdd089025373fa3c3581a1"
+    }
+  ],
+  "next_step": "NGR-0117B4C2V2_WORLD_OBJECT_LIFETIME / P1/P4: resume the unfinished real WORLD-to-VM owner contract needed by magicbullet. Reuse E0080 actual API21/tag7/class0/key0x8007fe factory and pinned saved ENGINE image, E0079 NONE/ENTITY/WORLD native source/capture/queue, and E0255/E0256 dead-row/entity retention results. Inspect only cached object internal type, class-map map teardown/retirement and actual field/notify consumers; do not redo caller/endpoint/filter/RNG/GetFloat/table capture. Map current gsc_host/g_cod1_combat_capture.inc WORLD/NONE undefined projection before proposing a typed common VM object owner. Native WORLD has map epoch, not fabricated slot/generation; original2046 is not automatically a port gentity index. Do not invent a retail V_WORLD or blanket-allow opaque values. Establish genuine producer/currentness/retirement and actual common consumers before implementation; then meaningful map reset/old alias/field/notify checks and changed GAME if code changes. Existing original image is hash-verified; no new original/GUI/RDP run is needed for static proof. E0286 native late remains NOT_APPLIED/BLOCKED addressed real composition; source route is mapped in E0287 and must not be re-audited or retried with mocks/old graph2. Full Training/userE0185/frozen artifacts remain pending/unchanged."
+}
