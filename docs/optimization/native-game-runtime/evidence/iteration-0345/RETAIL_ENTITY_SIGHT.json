@@ -1,0 +1,495 @@
+{
+  "engine_memory_image_sha256": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "cases": {
+    "cross_box": {
+      "hit": true,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          8
+        ],
+        [
+          "temporary_box",
+          8
+        ]
+      ]
+    },
+    "cross_capsule": {
+      "hit": true,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          8
+        ],
+        [
+          "temporary_capsule",
+          8
+        ]
+      ]
+    },
+    "miss_box": {
+      "hit": false,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          8
+        ],
+        [
+          "temporary_box",
+          8
+        ]
+      ]
+    },
+    "miss_capsule": {
+      "hit": false,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          8
+        ],
+        [
+          "temporary_capsule",
+          8
+        ]
+      ]
+    },
+    "end_tangent_box": {
+      "hit": false,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          8
+        ],
+        [
+          "temporary_box",
+          8
+        ]
+      ]
+    },
+    "end_tangent_capsule": {
+      "hit": false,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          8
+        ],
+        [
+          "temporary_capsule",
+          8
+        ]
+      ]
+    },
+    "parallel_boundary_box": {
+      "hit": true,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          8
+        ],
+        [
+          "temporary_box",
+          8
+        ]
+      ]
+    },
+    "parallel_boundary_capsule": {
+      "hit": true,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          8
+        ],
+        [
+          "temporary_capsule",
+          8
+        ]
+      ]
+    },
+    "stationary_inside_box": {
+      "hit": true,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          8
+        ],
+        [
+          "temporary_box",
+          8
+        ]
+      ]
+    },
+    "stationary_inside_capsule": {
+      "hit": true,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          8
+        ],
+        [
+          "temporary_capsule",
+          8
+        ]
+      ]
+    },
+    "offset_hull_box": {
+      "hit": true,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          8
+        ],
+        [
+          "temporary_box",
+          8
+        ]
+      ]
+    },
+    "offset_hull_capsule": {
+      "hit": true,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          8
+        ],
+        [
+          "temporary_capsule",
+          8
+        ]
+      ]
+    },
+    "wide_near_corner_box": {
+      "hit": true,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          8
+        ],
+        [
+          "temporary_box",
+          8
+        ]
+      ]
+    },
+    "wide_near_corner_capsule": {
+      "hit": false,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          8
+        ],
+        [
+          "temporary_capsule",
+          8
+        ]
+      ]
+    },
+    "wide_z_miss_box": {
+      "hit": false,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          8
+        ],
+        [
+          "temporary_box",
+          8
+        ]
+      ]
+    },
+    "wide_z_miss_capsule": {
+      "hit": false,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          8
+        ],
+        [
+          "temporary_capsule",
+          8
+        ]
+      ]
+    },
+    "asymmetric_target_midpoint_box": {
+      "hit": true,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          8
+        ],
+        [
+          "temporary_box",
+          8
+        ]
+      ]
+    },
+    "asymmetric_target_midpoint_capsule": {
+      "hit": true,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          8
+        ],
+        [
+          "temporary_capsule",
+          8
+        ]
+      ]
+    },
+    "skip_first": {
+      "engine_output": 0,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          2
+        ]
+      ]
+    },
+    "skip_second": {
+      "engine_output": 0,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          3
+        ]
+      ]
+    },
+    "owner_first": {
+      "engine_output": 0,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          8
+        ]
+      ]
+    },
+    "owner_second": {
+      "engine_output": 0,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          8
+        ]
+      ]
+    },
+    "same_owner_first": {
+      "engine_output": 0,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          8
+        ]
+      ]
+    },
+    "same_owner_second": {
+      "engine_output": 0,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          8
+        ]
+      ]
+    },
+    "none_owner_is_raw": {
+      "engine_output": 4294967295,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          8
+        ],
+        [
+          "temporary_box",
+          8
+        ]
+      ]
+    },
+    "contents_mismatch": {
+      "engine_output": 0,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          8
+        ]
+      ]
+    },
+    "world_before_targets": {
+      "engine_output": 29,
+      "calls": [
+        [
+          "world",
+          29
+        ]
+      ]
+    },
+    "first_dynamic_block_stops_walk": {
+      "engine_output": 4294967295,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          8
+        ],
+        [
+          "temporary_box",
+          8
+        ],
+        [
+          "target",
+          9
+        ],
+        [
+          "temporary_box",
+          9
+        ]
+      ]
+    },
+    "child_block_precedes_parent_list": {
+      "engine_output": 4294967295,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          9
+        ],
+        [
+          "temporary_box",
+          9
+        ]
+      ]
+    },
+    "child_clear_reaches_parent_list": {
+      "engine_output": 4294967295,
+      "calls": [
+        [
+          "world",
+          0
+        ],
+        [
+          "target",
+          9
+        ],
+        [
+          "temporary_box",
+          9
+        ],
+        [
+          "target",
+          8
+        ],
+        [
+          "temporary_box",
+          8
+        ]
+      ]
+    }
+  }
+}

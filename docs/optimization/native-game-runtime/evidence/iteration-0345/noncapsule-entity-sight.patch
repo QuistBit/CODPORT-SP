@@ -1,0 +1,31 @@
+--- a/src/qcommon/cod1_path_sight.h
++++ b/src/qcommon/cod1_path_sight.h
+@@ -98,0 +99,28 @@
++
++/* Original sight against a temporary entity model. A box target runs the
++ * ordinary brush interval. For a capsule target the original exchanges
++ * shapes and tests against the centered query box. No global temp model. */
++static int C1PS_BoxTarget(const float *start, const float *end, const float *mins,
++    const float *maxs, const float *origin, const float *targetMins,
++    const float *targetMaxs, int targetCapsule) {
++    C1PathSight shape;
++    float enter, leave;
++    float boxMin[3], boxMax[3];
++    int axis;
++
++    C1PS_PrepareBox(&shape, start, end, mins, maxs, origin);
++    if (!targetCapsule)
++        return C1PS_Axes(&shape, targetMins, targetMaxs, &enter, &leave);
++
++    for (axis = 0; axis < 3; ++axis) {
++        float center = C1PS_Store(((double)targetMins[axis] + targetMaxs[axis]) * 0.5);
++        boxMax[axis] = shape.extents[axis];
++        boxMin[axis] = -boxMax[axis];
++        shape.start[axis] = C1PS_Store((double)shape.start[axis] - center);
++        shape.end[axis] = C1PS_Store((double)shape.end[axis] - center);
++        shape.extents[axis] = C1PS_Store((double)targetMaxs[axis] - center);
++    }
++    shape.radius = shape.extents[0] < shape.extents[2] ? shape.extents[0] : shape.extents[2];
++    shape.extents[0] = shape.extents[1] = shape.radius;
++    return C1PS_Axes(&shape, boxMin, boxMax, &enter, &leave);
++}
