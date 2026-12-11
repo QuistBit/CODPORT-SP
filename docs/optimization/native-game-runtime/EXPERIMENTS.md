@@ -1,5 +1,9 @@
 # Журнал опытов GAME
 
+## E0331 /0329 — Две реплики Elder и штатный GetEye к Foley
+
+В Training обе реплики Elder прошли через штатный поток PCM и завершились через animscript facesound. После второго dialog_done исходный go_gate разбудил Look, дочерняя задача Elder получила GetEye к Foley в открытом кадре VM. [E0331](evidence/iteration-0329/README.md)
+
 ## E0330 /0328 — Штатное касание start_gate и ожидание реплики Elder
 
 В двух прогонах Training обычные команды игрока завершили первые две цели. GAME из текущего дерева восстановила start_gate, приняла контакт капсулы и завершила третью цель. Исходная задача go_gate дошла до ожидания dialog_done от Elder. [E0330](evidence/iteration-0328/README.md)

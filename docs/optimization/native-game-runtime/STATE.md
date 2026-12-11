@@ -1,5 +1,11 @@
 # Состояние Native Campaign Restoration
 
+**0329/E0331 — Две реплики Elder и штатный GetEye к Foley.** В Training обе реплики Elder прошли через штатный поток PCM и завершились через animscript facesound. После второго dialog_done исходный go_gate разбудил Look, дочерняя задача Elder получила GetEye к Foley в открытом кадре VM. [E0331](evidence/iteration-0329/README.md)
+
+Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent bdd861614980f885348791168310930f5b4dbeca. Technical329/count265/fullattempt69/passnull/frontier86/reject236/geometry118/review206. Один адресный прогон, компонент PCM plain/ASan, ABI 77/59.
+
+**Следующий конкретный шаг.** USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить E0331 как открытый контроль. С тем же изолированным программным выходом и обычным вводом проверить отдельную неприменённую композицию E0328 на штатном маршруте Elder→Foley в обычном и sparse XAnim/DObj профилях. Трассировать физический ActorEyeInvoke и ASB FrameRead, границы владения, Step/Drain/resume и distinct/cache ряды. Допуск в частичном окне требует отдельного действительного контроллера. Полный Training и естественный переход в us_intro остаются критериями этапа.
+
 **0328/E0330 — Штатное касание start_gate и ожидание реплики Elder.** В двух прогонах Training обычные команды игрока завершили первые две цели. GAME из текущего дерева восстановила start_gate, приняла контакт капсулы и завершила третью цель. Исходная задача go_gate дошла до ожидания dialog_done от Elder. [E0330](evidence/iteration-0328/README.md)
 
 Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent c7b7c543737f932a28f9bbea9f6ae7327cf00ae8. Technical328/count264/fullattempt69/passnull/frontier86/reject236/geometry118/review206. Два адресных прогона и два ABI 77/59.

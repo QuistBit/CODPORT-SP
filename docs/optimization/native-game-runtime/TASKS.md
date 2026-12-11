@@ -1,5 +1,9 @@
 # Задачи Native Campaign Restoration
 
+**USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION IN_PROGRESS / штатный Elder→Foley подтверждён в открытом кадре.** В Training обе реплики Elder прошли через штатный поток PCM и завершились через animscript facesound. После второго dialog_done исходный go_gate разбудил Look, дочерняя задача Elder получила GetEye к Foley в открытом кадре VM. [E0331](evidence/iteration-0329/README.md)
+
+**Следующий шаг.** USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить E0331 как открытый контроль. С тем же изолированным программным выходом и обычным вводом проверить отдельную неприменённую композицию E0328 на штатном маршруте Elder→Foley в обычном и sparse XAnim/DObj профилях. Трассировать физический ActorEyeInvoke и ASB FrameRead, границы владения, Step/Drain/resume и distinct/cache ряды. Допуск в частичном окне требует отдельного действительного контроллера. Полный Training и естественный переход в us_intro остаются критериями этапа.
+
 **USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION IN_PROGRESS / маршрут до первой реплики Elder.** В двух прогонах Training обычные команды игрока завершили первые две цели. GAME из текущего дерева восстановила start_gate, приняла контакт капсулы и завершила третью цель. Исходная задача go_gate дошла до ожидания dialog_done от Elder. [E0330](evidence/iteration-0328/README.md)
 
 **Следующий шаг.** USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Проследить настоящую голосовую очередь за репликами Elder через приём c1v, регистрацию PCM-потока, опустошение и возврат dialog_done для точной пары owner/sequence. Проверить найденный разрыв на работающем поддерживаемом звуковом пути и повторно пройти уже подтверждённый маршрут до training::go_gate:316. Затем связать исходный Look, задачу Foley, GetEye и Step/Drain/resume, отдельно сравнив E0328. Полный Training и естественный переход в us_intro остаются критериями этапа.
