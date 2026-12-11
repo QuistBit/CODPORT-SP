@@ -1,0 +1,551 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "cases": {
+    "grenade_brush": {
+      "calls": [
+        [
+          "bounce"
+        ],
+        [
+          "surface_event",
+          178,
+          7
+        ]
+      ],
+      "exit": "bounce_exit"
+    },
+    "grenade_brush_startsolid": {
+      "calls": [
+        [
+          "bounce"
+        ]
+      ],
+      "exit": "bounce_exit"
+    },
+    "grenade_brush_quiet": {
+      "calls": [
+        [
+          "bounce"
+        ]
+      ],
+      "exit": "bounce_exit"
+    },
+    "grenade_special_class": {
+      "calls": [
+        [
+          "bounce"
+        ],
+        [
+          "surface_event",
+          195,
+          0
+        ]
+      ],
+      "exit": "bounce_exit"
+    },
+    "other_projectile_with_owner": {
+      "calls": [
+        [
+          "ai_segment",
+          17
+        ],
+        [
+          "bounce"
+        ],
+        [
+          "surface_event",
+          178,
+          7
+        ]
+      ],
+      "exit": "bounce_exit"
+    },
+    "other_projectile_no_owner": {
+      "calls": [
+        [
+          "bounce"
+        ],
+        [
+          "surface_event",
+          178,
+          7
+        ]
+      ],
+      "exit": "bounce_exit"
+    },
+    "damageable_nonimpact": {
+      "calls": [
+        [
+          "direct_damage",
+          250,
+          3
+        ],
+        [
+          "bounce"
+        ]
+      ],
+      "exit": "return"
+    },
+    "damageable_zero_direct": {
+      "calls": [
+        [
+          "bounce"
+        ]
+      ],
+      "exit": "return"
+    },
+    "damageable_force_impact": {
+      "calls": [
+        [
+          "direct_damage",
+          250,
+          3
+        ]
+      ],
+      "exit": "explosion_entry"
+    },
+    "nondamageable_no_bounce": {
+      "calls": [],
+      "exit": "explosion_entry"
+    }
+  },
+  "timed_expiry": {
+    "type0_dry": {
+      "calls": [
+        [
+          "reset_actor_refs",
+          [
+            20.0,
+            20.0,
+            30.0
+          ]
+        ],
+        [
+          "floor",
+          [
+            20.0,
+            20.0,
+            30.0
+          ],
+          [
+            20.0,
+            20.0,
+            14.0
+          ]
+        ],
+        [
+          "surface_event",
+          179,
+          5
+        ],
+        [
+          "water",
+          false
+        ],
+        [
+          "radius",
+          [
+            20.0,
+            20.0,
+            30.0
+          ],
+          120.0,
+          24.0,
+          256.0
+        ],
+        [
+          "link"
+        ]
+      ],
+      "material": 7,
+      "direction": 0
+    },
+    "type1_wet": {
+      "calls": [
+        [
+          "reset_actor_refs",
+          [
+            20.0,
+            20.0,
+            30.0
+          ]
+        ],
+        [
+          "floor",
+          [
+            20.0,
+            20.0,
+            30.0
+          ],
+          [
+            20.0,
+            20.0,
+            14.0
+          ]
+        ],
+        [
+          "surface_event",
+          180,
+          5
+        ],
+        [
+          "water",
+          true
+        ],
+        [
+          "radius",
+          [
+            20.0,
+            20.0,
+            30.0
+          ],
+          120.0,
+          24.0,
+          256.0
+        ],
+        [
+          "link"
+        ]
+      ],
+      "material": 20,
+      "direction": 0
+    },
+    "type2_floor": {
+      "calls": [
+        [
+          "reset_actor_refs",
+          [
+            20.0,
+            20.0,
+            30.0
+          ]
+        ],
+        [
+          "floor",
+          [
+            20.0,
+            20.0,
+            30.0
+          ],
+          [
+            20.0,
+            20.0,
+            14.0
+          ]
+        ],
+        [
+          "surface_event",
+          182,
+          5
+        ],
+        [
+          "water",
+          false
+        ],
+        [
+          "radius",
+          [
+            20.0,
+            20.0,
+            30.0
+          ],
+          120.0,
+          24.0,
+          256.0
+        ],
+        [
+          "link"
+        ]
+      ],
+      "material": 7,
+      "direction": 54
+    },
+    "type2_no_floor": {
+      "calls": [
+        [
+          "reset_actor_refs",
+          [
+            20.0,
+            20.0,
+            30.0
+          ]
+        ],
+        [
+          "floor",
+          [
+            20.0,
+            20.0,
+            30.0
+          ],
+          [
+            20.0,
+            20.0,
+            14.0
+          ]
+        ],
+        [
+          "surface_event",
+          182,
+          5
+        ],
+        [
+          "water",
+          false
+        ],
+        [
+          "radius",
+          [
+            20.0,
+            20.0,
+            30.0
+          ],
+          120.0,
+          24.0,
+          256.0
+        ],
+        [
+          "link"
+        ]
+      ],
+      "material": 7,
+      "direction": 5
+    },
+    "type3_without_splash": {
+      "calls": [
+        [
+          "reset_actor_refs",
+          [
+            20.0,
+            20.0,
+            30.0
+          ]
+        ],
+        [
+          "floor",
+          [
+            20.0,
+            20.0,
+            30.0
+          ],
+          [
+            20.0,
+            20.0,
+            14.0
+          ]
+        ],
+        [
+          "surface_event",
+          184,
+          5
+        ],
+        [
+          "water",
+          false
+        ],
+        [
+          "link"
+        ]
+      ],
+      "material": 7,
+      "direction": 0
+    },
+    "special": {
+      "calls": [
+        [
+          "reset_actor_refs",
+          [
+            20.0,
+            20.0,
+            30.0
+          ]
+        ],
+        [
+          "link"
+        ]
+      ],
+      "material": 0,
+      "direction": 0
+    }
+  },
+  "impact_finish": {
+    "type0": {
+      "calls": [
+        [
+          "terminal_brush_damage",
+          [
+            12.0,
+            25.0,
+            30.75
+          ],
+          [
+            12.0,
+            25.0,
+            30.0
+          ],
+          250,
+          3
+        ],
+        [
+          "surface_event",
+          179,
+          5
+        ],
+        [
+          "radius",
+          [
+            12.0,
+            25.0,
+            30.0
+          ],
+          120.0,
+          24.0,
+          256.0
+        ],
+        [
+          "link"
+        ]
+      ],
+      "material": 7,
+      "direction": 0
+    },
+    "type1_marked": {
+      "calls": [
+        [
+          "terminal_brush_damage",
+          [
+            12.0,
+            25.0,
+            30.75
+          ],
+          [
+            12.0,
+            25.0,
+            30.0
+          ],
+          250,
+          3
+        ],
+        [
+          "surface_event",
+          181,
+          5
+        ],
+        [
+          "radius",
+          [
+            12.0,
+            25.0,
+            30.0
+          ],
+          120.0,
+          24.0,
+          256.0
+        ],
+        [
+          "link"
+        ]
+      ],
+      "material": 7,
+      "direction": 0
+    },
+    "type2": {
+      "calls": [
+        [
+          "terminal_brush_damage",
+          [
+            12.0,
+            25.0,
+            30.75
+          ],
+          [
+            12.0,
+            25.0,
+            30.0
+          ],
+          250,
+          3
+        ],
+        [
+          "surface_event",
+          182,
+          5
+        ],
+        [
+          "radius",
+          [
+            12.0,
+            25.0,
+            30.0
+          ],
+          120.0,
+          24.0,
+          256.0
+        ],
+        [
+          "link"
+        ]
+      ],
+      "material": 7,
+      "direction": 39
+    },
+    "type3_without_damage": {
+      "calls": [
+        [
+          "surface_event",
+          184,
+          5
+        ],
+        [
+          "link"
+        ]
+      ],
+      "material": 7,
+      "direction": 0
+    },
+    "direct_and_brush": {
+      "calls": [
+        [
+          "direct_damage",
+          250,
+          3
+        ],
+        [
+          "terminal_brush_damage",
+          [
+            12.0,
+            25.0,
+            30.75
+          ],
+          [
+            12.0,
+            25.0,
+            30.0
+          ],
+          250,
+          3
+        ],
+        [
+          "surface_event",
+          179,
+          5
+        ],
+        [
+          "radius",
+          [
+            12.0,
+            25.0,
+            30.0
+          ],
+          120.0,
+          24.0,
+          256.0
+        ],
+        [
+          "link"
+        ]
+      ],
+      "material": 7,
+      "direction": 0
+    }
+  }
+}
