@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 358,
+  "last_completed_development_iteration": 359,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 294,
+    "completed_iterations_since_anchor": 295,
     "next_full_training_window": [
       70,
       72
@@ -180,6 +180,20 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_dobj_location_trace": {
+    "iteration": 359,
+    "experiment": "E0361",
+    "status": "UNAPPLIED_ENGINE_TYPED_DOBJ_LOCATION_X86_ASAN",
+    "production_tu": "src/server/sv_world.c",
+    "server_fixture_cases": 24,
+    "retail_broad_phase_cases": 14,
+    "retail_model_rays": 30,
+    "retail_model_count": 5,
+    "grenade_queue_composition": "IDENTICAL_SOURCE_IN_TWO_ORDERS",
+    "grenade_queue_combined_files": 55,
+    "next": "CONNECT_TYPED_GAME_LOCATIONAL_ACTIVE_AND_PREDICTION",
+    "evidence": "evidence/iteration-0359/README.md"
   },
   "latest_dobj_physical_pose_transport": {
     "iteration": 358,

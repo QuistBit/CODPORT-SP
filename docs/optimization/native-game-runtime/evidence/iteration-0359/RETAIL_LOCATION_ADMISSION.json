@@ -1,0 +1,215 @@
+{
+  "engine_sha256": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "function": "0x41FAF0",
+  "bounds": [
+    [
+      -1,
+      -1,
+      -1
+    ],
+    [
+      1,
+      1,
+      1
+    ]
+  ],
+  "cases": {
+    "crossing": {
+      "start": [
+        -2,
+        0,
+        0
+      ],
+      "end": [
+        2,
+        0,
+        0
+      ],
+      "limit": 1,
+      "admitted": true
+    },
+    "crossing_limit_exact": {
+      "start": [
+        -2,
+        0,
+        0
+      ],
+      "end": [
+        2,
+        0,
+        0
+      ],
+      "limit": 0.25,
+      "admitted": false
+    },
+    "crossing_before_limit": {
+      "start": [
+        -2,
+        0,
+        0
+      ],
+      "end": [
+        2,
+        0,
+        0
+      ],
+      "limit": 0.125,
+      "admitted": false
+    },
+    "crossing_past_limit": {
+      "start": [
+        -2,
+        0,
+        0
+      ],
+      "end": [
+        2,
+        0,
+        0
+      ],
+      "limit": 0.5,
+      "admitted": true
+    },
+    "inside_negative": {
+      "start": [
+        0,
+        0,
+        0
+      ],
+      "end": [
+        0.5,
+        0,
+        0
+      ],
+      "limit": -0.02,
+      "admitted": true
+    },
+    "exit_negative": {
+      "start": [
+        0,
+        0,
+        0
+      ],
+      "end": [
+        2,
+        0,
+        0
+      ],
+      "limit": -0.02,
+      "admitted": true
+    },
+    "outside_negative": {
+      "start": [
+        -2,
+        0,
+        0
+      ],
+      "end": [
+        0,
+        0,
+        0
+      ],
+      "limit": -0.02,
+      "admitted": false
+    },
+    "boundary_stationary": {
+      "start": [
+        -1,
+        0,
+        0
+      ],
+      "end": [
+        -1,
+        0,
+        0
+      ],
+      "limit": 1,
+      "admitted": true
+    },
+    "boundary_through": {
+      "start": [
+        -2,
+        1,
+        0
+      ],
+      "end": [
+        2,
+        1,
+        0
+      ],
+      "limit": 1,
+      "admitted": true
+    },
+    "boundary_enter": {
+      "start": [
+        -1,
+        0,
+        0
+      ],
+      "end": [
+        0,
+        0,
+        0
+      ],
+      "limit": 1,
+      "admitted": true
+    },
+    "boundary_exit": {
+      "start": [
+        0,
+        0,
+        0
+      ],
+      "end": [
+        1,
+        0,
+        0
+      ],
+      "limit": 1,
+      "admitted": true
+    },
+    "boundary_end": {
+      "start": [
+        -2,
+        0,
+        0
+      ],
+      "end": [
+        -1,
+        0,
+        0
+      ],
+      "limit": 1,
+      "admitted": false
+    },
+    "corner_touch": {
+      "start": [
+        -2,
+        0,
+        0
+      ],
+      "end": [
+        0,
+        2,
+        0
+      ],
+      "limit": 1,
+      "admitted": false
+    },
+    "inside_zero_limit": {
+      "start": [
+        0,
+        0,
+        0
+      ],
+      "end": [
+        0.5,
+        0,
+        0
+      ],
+      "limit": 0,
+      "admitted": true
+    }
+  }
+}
