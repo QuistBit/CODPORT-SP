@@ -1,5 +1,9 @@
 # Журнал опытов GAME
 
+## E0330 /0328 — Штатное касание start_gate и ожидание реплики Elder
+
+В двух прогонах Training обычные команды игрока завершили первые две цели. GAME из текущего дерева восстановила start_gate, приняла контакт капсулы и завершила третью цель. Исходная задача go_gate дошла до ожидания dialog_done от Elder. [E0330](evidence/iteration-0328/README.md)
+
 ## E0329 /0327 — исходный FLAGGED_ALL164 и runanim на тике 7000
 
 В обоих профилях Training исходный animscripts/run::main выполнил FLAGGED_ALL164/runanim на логическом тике 7000 в ранней фазе. Полный FaceFrameClosure и публикация регистрации прошли на предыдущей строке, затем штатные Step и Drain доставили runanim в VM. [E0329](evidence/iteration-0327/README.md)

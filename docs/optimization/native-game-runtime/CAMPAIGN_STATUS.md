@@ -1,5 +1,7 @@
 # Состояние восстановления кампании
 
+**E0330 /0328 — Штатное касание start_gate и ожидание реплики Elder.** В двух прогонах Training обычные команды игрока завершили первые две цели. GAME из текущего дерева восстановила start_gate, приняла контакт капсулы и завершила третью цель. Исходная задача go_gate дошла до ожидания dialog_done от Elder. Четвёртая цель активна. Первая реплика Elder не получила подтверждения завершения в опыте с отказом DirectSound. Полный Training→us_intro остаётся открыт. [Доказательства](evidence/iteration-0328/README.md)
+
 **E0298/0296 — latest user Training progress, new deterministic boundary.** Two initializations origins750/16200 fail hosts7750/23200,both logical7000,FLAGGED_ALL164/runanim/Core494. Old4300 progresses; user reports two posters counted. No full Training/us_intro/objective-count proof. Source clock/phase family next. [E0298 / контактный damage и новый runanim frontier](evidence/iteration-0296/README.md)
 
 **E0297/0295 — Training targeted attempt, not completion.** Actual latest GAME native/GSC2000warmup; deadline during client resources before old4300. No new full Training attempt/pass or us_intro evidence. Corrected batch packaged, connected acceptance pending. [E0297 / связанный Look audit и batched acceptance](evidence/iteration-0295/README.md)

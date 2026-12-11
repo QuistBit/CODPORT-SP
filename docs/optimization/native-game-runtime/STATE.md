@@ -1,5 +1,11 @@
 # Состояние Native Campaign Restoration
 
+**0328/E0330 — Штатное касание start_gate и ожидание реплики Elder.** В двух прогонах Training обычные команды игрока завершили первые две цели. GAME из текущего дерева восстановила start_gate, приняла контакт капсулы и завершила третью цель. Исходная задача go_gate дошла до ожидания dialog_done от Elder. [E0330](evidence/iteration-0328/README.md)
+
+Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent c7b7c543737f932a28f9bbea9f6ae7327cf00ae8. Technical328/count264/fullattempt69/passnull/frontier86/reject236/geometry118/review206. Два адресных прогона и два ABI 77/59.
+
+**Следующий конкретный шаг.** USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Проследить настоящую голосовую очередь за репликами Elder через приём c1v, регистрацию PCM-потока, опустошение и возврат dialog_done для точной пары owner/sequence. Проверить найденный разрыв на работающем поддерживаемом звуковом пути и повторно пройти уже подтверждённый маршрут до training::go_gate:316. Затем связать исходный Look, задачу Foley, GetEye и Step/Drain/resume, отдельно сравнив E0328. Полный Training и естественный переход в us_intro остаются критериями этапа.
+
 **0327/E0329 — исходный FLAGGED_ALL164 и runanim на тике 7000.** В обоих профилях Training исходный animscripts/run::main выполнил FLAGGED_ALL164/runanim на логическом тике 7000 в ранней фазе. Полный FaceFrameClosure и публикация регистрации прошли на предыдущей строке, затем штатные Step и Drain доставили runanim в VM. [E0329](evidence/iteration-0327/README.md)
 
 Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent 305d57b1c318938120c40f31eeda96e4425f838d. Technical327/count263/fullattempt69/passnull/frontier86/reject236/geometry118/review206. Три диагностических сборки GAME x86 и ABI 77/59. Пять адресных прогонов.

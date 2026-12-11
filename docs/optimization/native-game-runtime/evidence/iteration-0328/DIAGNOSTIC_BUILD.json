@@ -1,0 +1,54 @@
+{
+  "GAME": {
+    "translation_units": 60,
+    "compiler_input_hash_basis": "exact raw bytes",
+    "diagnostic_compiler_inputs": {
+      "src/game/g_active.c": {
+        "bytes": 51567,
+        "sha256": "0e4ea7765d55013100c170ec24314f405ae97da2f86f0370237f729917ca07be"
+      },
+      "src/game/g_trigger.c": {
+        "bytes": 40065,
+        "sha256": "ff30cc616e2e03a39e24088a2c061b1d585b9e86ee487cad0311f5fadc6c3ee4"
+      },
+      "src/game/gsc_host/g_cod1_entity_host.c": {
+        "bytes": 71286,
+        "sha256": "b304448967dad37ecd9133337601899076d049dcbe679fdc3792fb38b952e02a"
+      },
+      "src/game/cod1_gsc/gsc_vm_event_payloads.inc": {
+        "bytes": 12438,
+        "sha256": "5e47fff4b88e2eb896471f54ad98869fd8d6ecf1ff69ab6b81e20c85f1720dc4"
+      }
+    },
+    "warnings": 2090,
+    "C4013": 0,
+    "binary": {
+      "bytes": 4084224,
+      "sha256": "e00e47bec3c965e812bb27e1cb37502f11239ec647335c76cfdc0b3e6d92b88d"
+    }
+  },
+  "CGAME": {
+    "translation_units": 33,
+    "compiler_input_hash_basis": "exact raw bytes",
+    "diagnostic_compiler_inputs": {
+      "src/cgame/cg_view.c": {
+        "bytes": 53154,
+        "sha256": "a9f3de725dbfe630abeaddd8df245fb35ac232880c5897b696dc283816034d35"
+      },
+      "src/cgame/cg_e0330_route.inc": {
+        "bytes": 3758,
+        "sha256": "10ca2af9c7d804e659c9bb97d12f982097de43b7eefe8e54498f88b97ce38612"
+      }
+    },
+    "warnings": 3,
+    "C4013": 0,
+    "binary": {
+      "bytes": 1223168,
+      "sha256": "da0e7611c8722b2f29606fed6b795b3051a6391b15bde5877a73a118f7a737bb"
+    }
+  },
+  "abi": [
+    "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device",
+    "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device"
+  ]
+}
