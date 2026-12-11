@@ -1,5 +1,11 @@
 # Состояние Native Campaign Restoration
 
+**0331/E0333 — Ранний UPDATE_PRONE и продолжение Training.** В обоих профилях Training исходная команда UPDATE_PRONE записала узлы 282 и 284 через общий допуск VM к предыдущей строке. Часы дерева остались у штатного владельца. GAME продолжила выполнение за прежней точкой отказа. [E0333](evidence/iteration-0331/README.md)
+
+Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent 5ba3f02227cd1919ac689d3863aac446c504e7f0. Technical331/count267/fullattempt69/passnull/frontier86/reject236/geometry118/review206. Два адресных прогона, компонент plain/ASan, GAME x86 и ABI 77/59. До участка труб довёл обычный ввод после принятого UPDATE_PRONE.
+
+**Следующий конкретный шаг.** P1/P2 и приёмка Training. Сохранить отдельные композиции E0333 и E0328. При включении E0333 проверить актуальный компонент SETANIM с новым внутренним параметром транзакции. В обычном вводе добавить штатные команды смены стойки и прыжка для прохождения участка труб, затем продолжить исходные цели Training до естественного us_intro и фиксировать реальную следующую остановку VM. Для закрытого GetEye остаётся нужен отдельный исходный источник с живым частичным контроллером и доступным ASB.
+
 **0330/E0332 — Штатный GetEye Elder→Foley и отдельное открытое чтение ASB.** В обычном и sparse XAnim/DObj профилях штатный Elder→Foley прочитал SourcePose предыдущего тика через допуск E0328. Повторы GetEye вернули побитово тот же XYZ из кэша. Открытое чтение ASB подтверждено отдельно на исходном первом Look Foley. [E0332](evidence/iteration-0330/README.md)
 
 Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent d2edbe511b5e369df7a0ebd4fb3a9fdb75051f56. Technical330/count266/fullattempt69/passnull/frontier86/reject236/geometry118/review206. Два адресных прогона, одна GAME x86 и ABI 77/59. После маршрута повторился отказ UPDATE_PRONE/282.
