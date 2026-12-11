@@ -1,0 +1,373 @@
+diff --git a/src/game/g_cod1_actor_grenade.h b/src/game/g_cod1_actor_grenade.h
+new file mode 100644
+--- /dev/null
++++ b/src/game/g_cod1_actor_grenade.h
+@@ -0,0 +1,26 @@
++/* Native grenade preparation interface. A cleared feasibility bit is distinct
++ * from a failure of the current Actor/weapon/trace transport. */
++#ifndef G_COD1_ACTOR_GRENADE_H
++#define G_COD1_ACTOR_GRENADE_H
++#include "g_cod1_entity_host.h"
++
++typedef enum {
++    COD1_ARC_MIN_ENERGY, COD1_ARC_MIN_TIME, COD1_ARC_MAX_TIME
++} cod1ActorArcMode_t;
++
++typedef enum {
++    COD1_ACTOR_GRENADE_UNAVAILABLE = -1,
++    COD1_ACTOR_GRENADE_UNDEFINED,
++    COD1_ACTOR_GRENADE_READY
++} cod1ActorGrenadeResult_t;
++
++typedef struct {
++    vec3_t launch, velocity;
++    int hasLaunch, hasVelocity;
++} cod1ActorGrenadeSolution_t;
++
++cod1ActorGrenadeResult_t G_Cod1ActorGrenadeCheck(const GscEntityRef *actor, const vec3_t offset,
++    cod1ActorArcMode_t mode, vec3_t result);
++cod1ActorGrenadeResult_t G_Cod1ActorGrenadeRecompute(const GscEntityRef *actor, const vec3_t base,
++    const vec3_t offset, cod1ActorArcMode_t mode, qboolean allowHeld, cod1ActorGrenadeSolution_t *out);
++#endif
+diff --git a/src/game/gsc_host/g_cod1_actor_grenade.inc b/src/game/gsc_host/g_cod1_actor_grenade.inc
+new file mode 100644
+--- /dev/null
++++ b/src/game/gsc_host/g_cod1_actor_grenade.inc
+@@ -0,0 +1,308 @@
++/* GAME 200685A0 and 2005D190. The receiver's existing nativeInteraction1170
++ * is the shared readiness cell. Missile ownership remains grenade1164. */
++#include "../g_cod1_actor_grenade.h"
++#include "../bg_cod1_weapondef.h"
++#include "g_cod1_actor_grenade_arc.h"
++
++typedef struct {
++    cod1ActorLease_t actor, target;
++    GscEntityRef held;
++    vec3_t actorOrigin, targetPosition;
++    int now, ammo;
++    unsigned team, weaponIndex, weaponRevision;
++    uint32_t previousReady;
++    float gravity;
++} cod1ActorGrenadeCall_t;
++
++static int ActorGrenadeSentient(const GscEntityRef *ref, cod1ActorLease_t *lease) {
++    const cod1SentientRecord_t *sentient;
++    unsigned index;
++
++    if (!G_Cod1EntitySameAllocation(ref) || !cod1SentientByEntity[ref->slot])
++        return 0;
++    index = cod1SentientByEntity[ref->slot] - 1;
++    if (index >= COD1_SENTIENT_CAPACITY)
++        return 0;
++    sentient = cod1Sentients + index;
++    memset(lease, 0, sizeof(*lease));
++    lease->entity = *ref;
++    lease->kind = sentient->kind;
++    lease->serial = sentient->serial;
++    lease->sentientIndex = index;
++    lease->actorIndex = sentient->actorIndex;
++    return ActorLeaseValid(lease);
++}
++
++static int ActorGrenadeTargetPoint(const cod1ActorLease_t *target, vec3_t point) {
++    const gentity_t *entity;
++    vec3_t velocity;
++    int i;
++
++    if (!ActorLeaseValid(target))
++        return 0;
++    entity = g_entities + target->entity.slot;
++    if (target->kind == COD1_ACTOR_LEASE_ACTOR) {
++        const cod1ActorRecord_t *actor = cod1Actors + target->actorIndex;
++        if (!actor->nativeDataInitialized)
++            return 0;
++        memcpy(velocity, actor->defaults.lifeWords + (0x278 - 0x26c) / 4, sizeof(velocity));
++    } else {
++        unsigned slot = target->entity.slot;
++        if (slot >= MAX_CLIENTS || slot >= (unsigned)level.maxclients || !level.clients ||
++            entity->client != level.clients + slot || entity->client->pers.connected != CON_CONNECTED)
++            return 0;
++        VectorCopy(entity->client->ps.velocity, velocity);
++    }
++    for (i = 0; i < 3; ++i)
++        point[i] = C1AG_Float((double)entity->r.currentOrigin[i] + velocity[i]);
++    return C1AG_FiniteVector(point);
++}
++
++static int ActorGrenadeBegin(const GscEntityRef *ref, cod1ActorGrenadeCall_t *call) {
++    const cod1SentientRecord_t *sentient;
++    cod1ActorRecord_t *actor;
++
++    memset(call, 0, sizeof(*call));
++    if (!cod1EntityReady || level.spawning || level.restarted ||
++        !ActorGrenadeSentient(ref, &call->actor) || call->actor.kind != COD1_ACTOR_LEASE_ACTOR ||
++        cod1ActorEngineSceneBusyEpoch == ref->epoch)
++        return 0;
++    actor = cod1Actors + call->actor.actorIndex;
++    sentient = cod1Sentients + call->actor.sentientIndex;
++    if (!actor->nativeDataInitialized || actor->grenadePreparation.busy || !sentient->enemyKnown ||
++        sentient->defaults.team > 4)
++        return 0;
++    actor->grenadePreparation.busy = 1;
++    call->now = level.time;
++    call->gravity = g_gravity.value;
++    call->ammo = actor->trainingFields.grenadeAmmo;
++    call->weaponIndex = actor->trainingFields.grenadeWeaponIndex;
++    call->team = sentient->defaults.team;
++    call->held = actor->grenade1164;
++    call->previousReady = actor->nativeInteraction1170;
++    VectorCopy(g_entities[ref->slot].r.currentOrigin, call->actorOrigin);
++    return 1;
++}
++
++static int ActorGrenadeCurrent(void *context) {
++    const cod1ActorGrenadeCall_t *call = context;
++    const cod1ActorRecord_t *actor;
++    const cod1SentientRecord_t *sentient;
++    vec3_t targetPosition;
++
++    if (!ActorLeaseValid(&call->actor) || !cod1EntityReady || level.spawning || level.restarted ||
++        level.time != call->now || g_gravity.value != call->gravity ||
++        cod1ActorEngineSceneBusyEpoch == call->actor.entity.epoch ||
++        (call->weaponRevision && (CW_RegistryRevision() != call->weaponRevision ||
++         cod1ActorWeaponFieldsEpoch != call->actor.entity.epoch ||
++         cod1ActorWeaponFields.receipt != call->weaponRevision)))
++        return 0;
++    actor = cod1Actors + call->actor.actorIndex;
++    sentient = cod1Sentients + call->actor.sentientIndex;
++    if (!actor->grenadePreparation.busy || !actor->nativeDataInitialized ||
++        actor->nativeInteraction1170 != call->previousReady ||
++        actor->trainingFields.grenadeAmmo != call->ammo || actor->trainingFields.grenadeWeaponIndex != call->weaponIndex ||
++        !ActorRefEqual(&actor->grenade1164, &call->held) || !sentient->enemyKnown ||
++        sentient->defaults.team != call->team ||
++        !VectorCompare(g_entities[call->actor.entity.slot].r.currentOrigin, call->actorOrigin))
++        return 0;
++    if (call->held.epoch && !G_Cod1EntitySameAllocation(&call->held))
++        return 0;
++    return !call->target.serial ||
++        (ActorRefEqual(&sentient->enemy, &call->target.entity) &&
++         ActorGrenadeTargetPoint(&call->target, targetPosition) &&
++         VectorCompare(targetPosition, call->targetPosition));
++}
++
++static int ActorGrenadeRadius(cod1ActorGrenadeCall_t *call, int *out) {
++    const cod1ActorRegisteredWeaponRow_t *row;
++    const cwDef_t *weapon;
++    double radius;
++    unsigned revision = CW_RegistryRevision();
++
++    if (!revision || cod1ActorWeaponFieldsEpoch != call->actor.entity.epoch ||
++        cod1ActorWeaponFields.receipt != revision || !cod1ActorWeaponFields.current ||
++        call->weaponIndex >= cod1ActorWeaponFields.table.rowCount)
++        return 0;
++    call->weaponRevision = revision;
++    if (cod1ActorWeaponFields.current(revision) != 1 || !ActorGrenadeCurrent(call))
++        return 0;
++    row = cod1ActorWeaponFields.table.rows + call->weaponIndex;
++    if (!row->definitionPresent || !row->namePresent || !memchr(row->name, 0, sizeof(row->name)))
++        return 0;
++    weapon = CW_Get(CW_Find(row->name));
++    if (!weapon || weapon->hash != row->resourceReceipt)
++        return 0;
++    radius = CW_Number(weapon, "explosionRadius");
++    if (!isfinite(radius) || radius < INT_MIN || radius > INT_MAX || radius != (int)radius)
++        return 0;
++    *out = (int)radius;
++    return 1;
++}
++
++static int ActorGrenadeSafety(const vec3_t target, int radius, unsigned hostileTeam) {
++    float limit = C1AG_Float((double)radius * 1.2f);
++    unsigned i;
++    for (i = 0; i < COD1_SENTIENT_CAPACITY; ++i) {
++        const cod1SentientRecord_t *row = cod1Sentients + i;
++        const float *origin;
++        double dy, dz;
++        float dx;
++
++        if (row->activation < 0 || row->defaults.team == hostileTeam)
++            continue;
++        if (!G_Cod1EntitySameAllocation(&row->owner) || cod1SentientByEntity[row->owner.slot] != i + 1)
++            return COD1_ACTOR_GRENADE_UNAVAILABLE;
++        origin = g_entities[row->owner.slot].r.currentOrigin;
++        if (!C1AG_FiniteVector(origin))
++            return COD1_ACTOR_GRENADE_UNAVAILABLE;
++        dx = C1AG_Float((double)target[0] - origin[0]);
++        dy = (double)target[1] - origin[1];
++        dz = (double)target[2] - origin[2];
++        if ((dz * dz + dy * dy) + (double)dx * dx <= limit)
++            return COD1_ACTOR_GRENADE_UNDEFINED;
++    }
++    return COD1_ACTOR_GRENADE_READY;
++}
++
++static int ActorGrenadeWorldTeam(void *context, int *team) {
++    GscEntityRef ref;
++    cod1ActorLease_t world;
++    (void)context;
++    if (!cod1SentientByEntity[ENTITYNUM_WORLD])
++        return 0;
++    if (!G_Cod1EntityCapture(g_entities + ENTITYNUM_WORLD, &ref) || !ActorGrenadeSentient(&ref, &world))
++        return -1;
++    *team = (int)cod1Sentients[world.sentientIndex].defaults.team;
++    return 1;
++}
++
++static cod1ActorGrenadeResult_t ActorGrenadeCalculate(cod1ActorGrenadeCall_t *call, const vec3_t base,
++    const vec3_t offset, cod1ActorArcMode_t mode, cod1ActorGrenadeSolution_t *solution) {
++    static const unsigned enemyTeams[5] = {0, 2, 1, 0, 0};
++    const GscEntityRef *target = &cod1Sentients[call->actor.sentientIndex].enemy;
++    cod1ActorArcOwner_t owner = {0};
++    cod1ActorArcPreparation_t prepared;
++    cod1ActorArcResult_t arc;
++    vec3_t aim;
++    int radius, safety;
++
++    if (!ActorGrenadeSentient(target, &call->target) ||
++        !ActorGrenadeTargetPoint(&call->target, call->targetPosition) ||
++        !ActorGrenadeRadius(call, &radius))
++        return COD1_ACTOR_GRENADE_UNAVAILABLE;
++    owner.shooterSlot = call->actor.entity.slot;
++    owner.hostileTeam = (int)enemyTeams[call->team];
++    owner.current = ActorGrenadeCurrent;
++    owner.worldTeam = ActorGrenadeWorldTeam;
++    owner.context = call;
++#if defined(_MSC_VER) && defined(_M_IX86)
++    {
++        unsigned char saved[108], discard[108];
++        unsigned mx, nearestMx = 0x1f80;
++        unsigned short nearest = 0x027f;
++        __asm fnsave saved
++        __asm stmxcsr mx
++        __asm fldcw nearest
++        __asm ldmxcsr nearestMx
++#endif
++        safety = ActorGrenadeSafety(call->targetPosition, radius, owner.hostileTeam);
++        if (safety == COD1_ACTOR_GRENADE_READY)
++            C1AG_Launch(base, call->targetPosition, offset, solution->launch, aim);
++#if defined(_MSC_VER) && defined(_M_IX86)
++        __asm fnsave discard
++        __asm ldmxcsr mx
++        __asm frstor saved
++    }
++#endif
++    if (safety != COD1_ACTOR_GRENADE_READY)
++        return (cod1ActorGrenadeResult_t)safety;
++    if (!C1AG_FiniteVector(solution->launch) || !C1AG_FiniteVector(aim))
++        return COD1_ACTOR_GRENADE_UNAVAILABLE;
++    solution->hasLaunch = 1;
++    arc = C1AG_Prepare(&owner, mode, solution->launch, aim, call->gravity, &prepared);
++    if (arc == COD1_ARC_UNAVAILABLE)
++        return COD1_ACTOR_GRENADE_UNAVAILABLE;
++    if (prepared.hasVelocity) {
++        solution->hasVelocity = 1;
++        VectorCopy(prepared.velocity, solution->velocity);
++    }
++    return arc == COD1_ARC_CLEAR ? COD1_ACTOR_GRENADE_READY : COD1_ACTOR_GRENADE_UNDEFINED;
++}
++
++static void ActorGrenadeEnd(const cod1ActorGrenadeCall_t *call) {
++    if (ActorLeaseValid(&call->actor))
++        cod1Actors[call->actor.actorIndex].grenadePreparation.busy = 0;
++}
++
++static int ActorGrenadeOutput(const GscEntityRef *ref, const float *offset, const void *out, size_t size) {
++    return ref && offset && out && !G_Cod1EntityStorageProtected(out, size) &&
++        !ActorOverlap(out, size, ref, sizeof(*ref)) && !ActorOverlap(out, size, offset, sizeof(vec3_t)) &&
++        C1AG_FiniteVector(offset);
++}
++
++cod1ActorGrenadeResult_t G_Cod1ActorGrenadeCheck(const GscEntityRef *ref, const vec3_t offset,
++    cod1ActorArcMode_t mode, vec3_t result) {
++    cod1ActorGrenadeCall_t call;
++    cod1ActorGrenadeSolution_t solution = {0};
++    cod1ActorGrenadeResult_t status = COD1_ACTOR_GRENADE_UNDEFINED;
++    const GscEntityRef *target;
++    vec3_t copiedOffset;
++
++    if (!ActorGrenadeOutput(ref, offset, result, sizeof(vec3_t)) ||
++        mode < COD1_ARC_MIN_ENERGY || mode > COD1_ARC_MAX_TIME || !ActorGrenadeBegin(ref, &call))
++        return COD1_ACTOR_GRENADE_UNAVAILABLE;
++    VectorCopy(offset, copiedOffset);
++    target = &cod1Sentients[call.actor.sentientIndex].enemy;
++    if (target->epoch && call.ammo > 0) {
++        if (!isfinite(call.gravity) || (call.held.epoch && !G_Cod1EntitySameAllocation(&call.held))) {
++            status = COD1_ACTOR_GRENADE_UNAVAILABLE;
++        } else if (call.gravity > 0.0f && !call.held.epoch) {
++            status = ActorGrenadeCalculate(&call, call.actorOrigin, copiedOffset, mode, &solution);
++        }
++        if (status != COD1_ACTOR_GRENADE_UNAVAILABLE && ActorGrenadeCurrent(&call)) {
++            cod1ActorRecord_t *actor = cod1Actors + call.actor.actorIndex;
++            actor->nativeInteraction1170 = status == COD1_ACTOR_GRENADE_READY;
++            if (solution.hasLaunch)
++                VectorCopy(solution.launch, actor->grenadePreparation.launch);
++            if (solution.hasVelocity)
++                VectorCopy(solution.velocity, actor->grenadePreparation.velocity);
++            if (status == COD1_ACTOR_GRENADE_READY) {
++                actor->grenadePreparation.mode = mode;
++                VectorCopy(copiedOffset, actor->grenadePreparation.offset);
++                VectorCopy(solution.velocity, result);
++            }
++        } else {
++            status = COD1_ACTOR_GRENADE_UNAVAILABLE;
++        }
++    }
++    ActorGrenadeEnd(&call);
++    return status;
++}
++
++cod1ActorGrenadeResult_t G_Cod1ActorGrenadeRecompute(const GscEntityRef *ref, const vec3_t base,
++    const vec3_t offset, cod1ActorArcMode_t mode, qboolean allowHeld, cod1ActorGrenadeSolution_t *out) {
++    cod1ActorGrenadeCall_t call;
++    cod1ActorGrenadeSolution_t solution = {0};
++    cod1ActorGrenadeResult_t status = COD1_ACTOR_GRENADE_UNDEFINED;
++    vec3_t copiedOffset, copiedBase;
++
++    if (!ActorGrenadeOutput(ref, offset, out, sizeof(*out)) || !base || !C1AG_FiniteVector(base) ||
++        ActorOverlap(base, sizeof(vec3_t), out, sizeof(*out)) ||
++        mode < COD1_ARC_MIN_ENERGY || mode > COD1_ARC_MAX_TIME || !ActorGrenadeBegin(ref, &call))
++        return COD1_ACTOR_GRENADE_UNAVAILABLE;
++    VectorCopy(offset, copiedOffset);
++    VectorCopy(base, copiedBase);
++    if (!isfinite(call.gravity) || (call.held.epoch && !G_Cod1EntitySameAllocation(&call.held))) {
++        status = COD1_ACTOR_GRENADE_UNAVAILABLE;
++    } else if (cod1Sentients[call.actor.sentientIndex].enemy.epoch && call.gravity > 0.0f &&
++               (!call.held.epoch || allowHeld)) {
++        status = ActorGrenadeCalculate(&call, copiedBase, copiedOffset, mode, &solution);
++    }
++    if (status != COD1_ACTOR_GRENADE_UNAVAILABLE && ActorGrenadeCurrent(&call))
++        *out = solution;
++    else
++        status = COD1_ACTOR_GRENADE_UNAVAILABLE;
++    ActorGrenadeEnd(&call);
++    return status;
++}
+diff --git a/src/game/gsc_host/g_cod1_actor_registry.inc b/src/game/gsc_host/g_cod1_actor_registry.inc
+--- a/src/game/gsc_host/g_cod1_actor_registry.inc
++++ b/src/game/gsc_host/g_cod1_actor_registry.inc
+@@ -109,0 +110,4 @@
++    struct {
++        vec3_t launch, offset, velocity;
++        int mode, busy;
++    } grenadePreparation;
+diff --git a/src/game/gsc_host/g_cod1_entity_host.c b/src/game/gsc_host/g_cod1_entity_host.c
+--- a/src/game/gsc_host/g_cod1_entity_host.c
++++ b/src/game/gsc_host/g_cod1_entity_host.c
+@@ -916,0 +917 @@
++#include "g_cod1_actor_grenade.inc"
+diff --git a/src/game/gsc_host/g_cod1_actor_grenade_arc.h b/src/game/gsc_host/g_cod1_actor_grenade_arc.h
+--- a/src/game/gsc_host/g_cod1_actor_grenade_arc.h
++++ b/src/game/gsc_host/g_cod1_actor_grenade_arc.h
+@@ -7,0 +8 @@
++#include "../g_cod1_actor_grenade.h"
+@@ -11,4 +11,0 @@
+-
+-typedef enum {
+-    COD1_ARC_MIN_ENERGY, COD1_ARC_MIN_TIME, COD1_ARC_MAX_TIME
+-} cod1ActorArcMode_t;
+@@ -267 +264 @@
+-    if (!owner->current(owner->context))
++    if (result < 0 || !owner->current(owner->context))
+@@ -269 +266 @@
+-    return result && team == owner->hostileTeam ? COD1_ARC_CLEAR : COD1_ARC_BLOCKED;
++    return result > 0 && team == owner->hostileTeam ? COD1_ARC_CLEAR : COD1_ARC_BLOCKED;
