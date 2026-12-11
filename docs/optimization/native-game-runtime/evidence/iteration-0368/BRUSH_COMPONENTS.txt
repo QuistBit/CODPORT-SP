@@ -1,0 +1,52 @@
+Terminal brush x86 and ASan
+empty
+area 12 25 30 12 25 30.75
+end
+mixed
+area 12 25 30 12 25 30.75
+contact 125
+damage 125 43
+queue 125 43
+contact 123
+damage 123 43
+queue 123 43
+rng 8192
+contact 124
+receiver 125 650 9 32000
+receiver 122 0 0 100
+receiver 123 800 15 32000
+receiver 124 0 0 100
+end
+filtered
+area 12 25 30 12 25 30.75
+contact 125
+damage 125 43
+contact 124
+damage 124 43
+contact 123
+damage 123 43
+contact 122
+damage 122 43
+contact 121
+damage 121 43
+queue 121 43
+receiver 125 0 0 32000
+receiver 124 0 0 32000
+receiver 123 999 9 32000
+receiver 122 701 15 32000
+receiver 121 650 9 32000
+end
+accumulated
+area 12 25 30 12 25 30.75
+contact 125
+damage 125 43
+queue 125 43
+contact 124
+damage 124 43
+receiver 125 650 9 32000
+receiver 124 0 0 3000
+end
+PASS terminal brush launcher, adjusted origin, cause, zero damage and lifetime
+
+GAME ABI
+PASS configured GAME ABI=78 paired location request=64 result=112 point=28 calls=0

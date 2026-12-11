@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 367,
+  "last_completed_development_iteration": 368,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 303,
+    "completed_iterations_since_anchor": 304,
     "next_full_training_window": [
       70,
       72
@@ -180,6 +180,25 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_native_terminal_brush": {
+    "iteration": 368,
+    "experiment": "E0370",
+    "status": "UNAPPLIED_TERMINAL_GRENADE_BRUSH_X86_ASAN_ABI78",
+    "original_cases": 4,
+    "ordinary_rechecked": 5,
+    "terminal_calls": {
+      "area": 4,
+      "contact": 10,
+      "damage": 9,
+      "queue": 4,
+      "rng": 1
+    },
+    "production_units": {
+      "game": 60
+    },
+    "next": "CONNECT_MOVEMENT_BRUSH_IMPACT_AND_EXPIRY",
+    "evidence": "evidence/iteration-0368/README.md"
   },
   "latest_original_missile_terminal": {
     "iteration": 367,
