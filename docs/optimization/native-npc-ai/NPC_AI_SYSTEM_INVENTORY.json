@@ -154,11 +154,13 @@
         "locomotion",
         "vm"
       ],
-      "evidence": [],
-      "functional": "инвентаризация открыта",
+      "evidence": [
+        "../native-game-runtime/evidence/iteration-0338/README.md"
+      ],
+      "functional": "границы checkGrenadeThrow, throwGrenade и pickupGrenade оригинала подтверждены контролируемым x86; общая цепочка порта открыта",
       "architecture": "полная сверка открыта",
       "integration": "требует проверки рабочего дерева",
-      "game_acceptance": "требует адресных игровых свидетельств"
+      "game_acceptance": "Pathfinder загружен естественно; основной GSC ожидает Actor native"
     },
     {
       "id": "groups",

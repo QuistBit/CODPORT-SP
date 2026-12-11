@@ -1,0 +1,59 @@
+{
+  "scope": "Lexical original GSC receiver method inventory. Call reachability and VM dispatch counts are unmeasured.",
+  "unique_gsc_files": 809,
+  "resources": [
+    {
+      "path": "animscripts/combat.gsc",
+      "archive": "pak5.pk3",
+      "sha256": "0af12f2ccebba5eaa2b0e970c869b691cf54b06228ad8231e65e3dc2bd6fc60e",
+      "sites": [
+        {
+          "line": 645,
+          "method": "checkgrenadethrow"
+        },
+        {
+          "line": 647,
+          "method": "checkgrenadethrow"
+        },
+        {
+          "line": 649,
+          "method": "checkgrenadethrow"
+        },
+        {
+          "line": 665,
+          "method": "throwgrenade"
+        }
+      ]
+    },
+    {
+      "path": "animscripts/grenade_return_kick.gsc",
+      "archive": "pak5.pk3",
+      "sha256": "dea5eddaf27a9a69aa874b47067673554f9366db0c46c4bac45f30f5a4bd87dd",
+      "sites": [
+        {
+          "line": 32,
+          "method": "pickupgrenade"
+        },
+        {
+          "line": 34,
+          "method": "throwgrenade"
+        }
+      ]
+    },
+    {
+      "path": "animscripts/grenade_return_throw.gsc",
+      "archive": "pak5.pk3",
+      "sha256": "11c0c4a19534a280504031e9e5ec316036b8c434b635561ca68507322a547115",
+      "sites": [
+        {
+          "line": 22,
+          "method": "pickupgrenade"
+        },
+        {
+          "line": 28,
+          "method": "throwgrenade"
+        }
+      ]
+    }
+  ]
+}

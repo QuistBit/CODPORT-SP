@@ -1,0 +1,675 @@
+{
+  "game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "methods": [
+    "0x200685a0",
+    "0x200687b0",
+    "0x200689c0"
+  ],
+  "cases": {
+    "null_receiver": {
+      "events": [
+        [
+          "entity_error"
+        ]
+      ],
+      "ammo_remaining": 4,
+      "ready_remaining": 1,
+      "target_remaining": 13,
+      "existing_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_trajectory_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_owner_slot": 0,
+      "existing_owner_is_actor": false
+    },
+    "dead_with_prepared_and_held": {
+      "events": [
+        [
+          "clear_target",
+          0
+        ]
+      ],
+      "ammo_remaining": 4,
+      "ready_remaining": 0,
+      "target_remaining": 0,
+      "existing_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_trajectory_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_owner_slot": 0,
+      "existing_owner_is_actor": false
+    },
+    "living_without_preparation": {
+      "events": [
+        [
+          "runtime_error"
+        ]
+      ],
+      "ammo_remaining": 4,
+      "ready_remaining": 0,
+      "target_remaining": 13,
+      "existing_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_trajectory_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_owner_slot": 0,
+      "existing_owner_is_actor": false
+    },
+    "new_using_saved_state": {
+      "events": [
+        [
+          "recompute",
+          false
+        ],
+        [
+          "create",
+          [
+            1.25,
+            2.5,
+            3.75
+          ],
+          [
+            4.25,
+            5.5,
+            6.75
+          ]
+        ],
+        [
+          "clear_target",
+          0
+        ]
+      ],
+      "ammo_remaining": 3,
+      "ready_remaining": 0,
+      "target_remaining": 0,
+      "existing_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_trajectory_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_owner_slot": 0,
+      "existing_owner_is_actor": false
+    },
+    "new_using_recomputed_state": {
+      "events": [
+        [
+          "recompute",
+          true
+        ],
+        [
+          "create",
+          [
+            7.25,
+            8.5,
+            9.75
+          ],
+          [
+            10.25,
+            11.5,
+            12.75
+          ]
+        ],
+        [
+          "clear_target",
+          0
+        ]
+      ],
+      "ammo_remaining": 3,
+      "ready_remaining": 0,
+      "target_remaining": 0,
+      "existing_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_trajectory_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_owner_slot": 0,
+      "existing_owner_is_actor": false
+    },
+    "new_with_zero_counter": {
+      "events": [
+        [
+          "recompute",
+          false
+        ],
+        [
+          "create",
+          [
+            1.25,
+            2.5,
+            3.75
+          ],
+          [
+            4.25,
+            5.5,
+            6.75
+          ]
+        ],
+        [
+          "clear_target",
+          0
+        ]
+      ],
+      "ammo_remaining": 0,
+      "ready_remaining": 0,
+      "target_remaining": 0,
+      "existing_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_trajectory_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_owner_slot": 0,
+      "existing_owner_is_actor": false
+    },
+    "reuse_existing_without_ready_flag": {
+      "events": [
+        [
+          "recompute",
+          true
+        ],
+        [
+          "release_held_entity"
+        ],
+        [
+          "republish_existing",
+          [
+            7.25,
+            8.5,
+            9.75
+          ],
+          [
+            10.25,
+            11.5,
+            12.75
+          ]
+        ],
+        [
+          "clear_target",
+          0
+        ]
+      ],
+      "ammo_remaining": 4,
+      "ready_remaining": 0,
+      "target_remaining": 0,
+      "existing_origin": [
+        7.25,
+        8.5,
+        9.75
+      ],
+      "existing_trajectory_origin": [
+        7.25,
+        8.5,
+        9.75
+      ],
+      "existing_velocity": [
+        10.25,
+        11.5,
+        12.75
+      ],
+      "existing_owner_slot": 19,
+      "existing_owner_is_actor": true
+    },
+    "second_new_throw_without_rearm": {
+      "events": [
+        [
+          "recompute",
+          false
+        ],
+        [
+          "create",
+          [
+            1.25,
+            2.5,
+            3.75
+          ],
+          [
+            4.25,
+            5.5,
+            6.75
+          ]
+        ],
+        [
+          "clear_target",
+          0
+        ],
+        [
+          "runtime_error"
+        ]
+      ],
+      "ammo_remaining": 3,
+      "ready_remaining": 0,
+      "target_remaining": 0,
+      "existing_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_trajectory_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_owner_slot": 0,
+      "existing_owner_is_actor": false
+    },
+    "check_without_target": {
+      "events": [
+        [
+          "read_script_vector"
+        ],
+        [
+          "read_script_mode"
+        ]
+      ],
+      "ammo_remaining": 4,
+      "ready_remaining": 1,
+      "target_remaining": 13,
+      "existing_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_trajectory_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_owner_slot": 0,
+      "existing_owner_is_actor": false
+    },
+    "check_without_ammo": {
+      "events": [
+        [
+          "read_script_vector"
+        ],
+        [
+          "read_script_mode"
+        ]
+      ],
+      "ammo_remaining": 0,
+      "ready_remaining": 1,
+      "target_remaining": 13,
+      "existing_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_trajectory_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_owner_slot": 0,
+      "existing_owner_is_actor": false
+    },
+    "check_while_holding": {
+      "events": [
+        [
+          "read_script_vector"
+        ],
+        [
+          "read_script_mode"
+        ]
+      ],
+      "ammo_remaining": 4,
+      "ready_remaining": 0,
+      "target_remaining": 13,
+      "existing_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_trajectory_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_owner_slot": 0,
+      "existing_owner_is_actor": false
+    },
+    "check_admits_mode_a": {
+      "events": [
+        [
+          "read_script_vector"
+        ],
+        [
+          "read_script_mode"
+        ],
+        [
+          "offset"
+        ],
+        [
+          "check_weapon"
+        ],
+        [
+          "check_vector"
+        ],
+        [
+          "choose_a",
+          true
+        ],
+        [
+          "store_target",
+          1
+        ],
+        [
+          "publish_vector",
+          [
+            10.25,
+            11.5,
+            12.75
+          ]
+        ]
+      ],
+      "ammo_remaining": 4,
+      "ready_remaining": 1,
+      "target_remaining": 23,
+      "existing_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_trajectory_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_owner_slot": 0,
+      "existing_owner_is_actor": false
+    },
+    "check_admits_mode_b": {
+      "events": [
+        [
+          "read_script_vector"
+        ],
+        [
+          "read_script_mode"
+        ],
+        [
+          "offset"
+        ],
+        [
+          "check_weapon"
+        ],
+        [
+          "check_vector"
+        ],
+        [
+          "choose_b",
+          true
+        ],
+        [
+          "store_target",
+          1
+        ],
+        [
+          "publish_vector",
+          [
+            10.25,
+            11.5,
+            12.75
+          ]
+        ]
+      ],
+      "ammo_remaining": 4,
+      "ready_remaining": 1,
+      "target_remaining": 24,
+      "existing_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_trajectory_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_owner_slot": 0,
+      "existing_owner_is_actor": false
+    },
+    "check_admits_alternate_mode_b": {
+      "events": [
+        [
+          "read_script_vector"
+        ],
+        [
+          "read_script_mode"
+        ],
+        [
+          "offset"
+        ],
+        [
+          "check_weapon"
+        ],
+        [
+          "check_vector"
+        ],
+        [
+          "choose_b",
+          true
+        ],
+        [
+          "store_target",
+          1
+        ],
+        [
+          "publish_vector",
+          [
+            10.25,
+            11.5,
+            12.75
+          ]
+        ]
+      ],
+      "ammo_remaining": 4,
+      "ready_remaining": 1,
+      "target_remaining": 25,
+      "existing_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_trajectory_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_owner_slot": 0,
+      "existing_owner_is_actor": false
+    },
+    "check_refuses_after_fallback": {
+      "events": [
+        [
+          "read_script_vector"
+        ],
+        [
+          "read_script_mode"
+        ],
+        [
+          "offset"
+        ],
+        [
+          "check_weapon"
+        ],
+        [
+          "check_vector"
+        ],
+        [
+          "choose_a",
+          false
+        ],
+        [
+          "fallback"
+        ]
+      ],
+      "ammo_remaining": 4,
+      "ready_remaining": 0,
+      "target_remaining": 13,
+      "existing_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_trajectory_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_owner_slot": 0,
+      "existing_owner_is_actor": false
+    },
+    "pickup_without_owned_grenade": {
+      "events": [],
+      "ammo_remaining": 4,
+      "ready_remaining": 1,
+      "target_remaining": 13,
+      "existing_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_trajectory_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_owner_slot": 0,
+      "existing_owner_is_actor": false
+    },
+    "pickup_held_grenade": {
+      "events": [
+        [
+          "pick_up_owned"
+        ]
+      ],
+      "ammo_remaining": 4,
+      "ready_remaining": 1,
+      "target_remaining": 13,
+      "existing_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_trajectory_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "existing_owner_slot": 0,
+      "existing_owner_is_actor": false
+    }
+  },
+  "scope": "Retail handler instructions. Query, allocation, engine publication and VM error leaves are controlled."
+}
