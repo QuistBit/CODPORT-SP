@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 340,
+  "last_completed_development_iteration": 341,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 276,
+    "completed_iterations_since_anchor": 277,
     "next_full_training_window": [
       70,
       72
@@ -89,6 +89,13 @@
     "status": "RETAIL_FORECAST_AND_ACTOR_LATE_GATE_17_CASES",
     "production_implementation": "PENDING_ENGINE_QUERY_AND_FORECAST_INVALIDATION_CONTRACT",
     "evidence": "evidence/iteration-0340/README.md"
+  },
+  "latest_actor_grenade_engine_paths": {
+    "iteration": 341,
+    "experiment": "E0343",
+    "status": "RETAIL_GAME_ENGINE_TRACE_BOUNCE_AND_RETIREMENT_12_CASES",
+    "production_implementation": "PENDING_SHARED_PREPARE_SOLVERS_AND_ACTOR_BINDING",
+    "evidence": "evidence/iteration-0341/README.md"
   },
   "major_architecture_changes_since_anchor": [
     {

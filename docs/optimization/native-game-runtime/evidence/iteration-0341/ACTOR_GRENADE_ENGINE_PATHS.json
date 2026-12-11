@@ -1,0 +1,389 @@
+{
+  "game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "engine_memory_image_sha256": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "geometry": "controlled collision leaves beneath the original GAME and ENGINE dispatcher / query owners",
+  "cases": {
+    "clear": {
+      "game_reject": 0,
+      "calls": [
+        [
+          "engine_sight",
+          [
+            10.0,
+            20.0,
+            66.0
+          ],
+          [
+            11.0,
+            20.0,
+            66.0
+          ]
+        ],
+        [
+          "world_sight",
+          0
+        ],
+        [
+          "entity_sight",
+          [
+            19,
+            2047,
+            42,
+            4294967295
+          ],
+          0
+        ],
+        [
+          "engine_sight_output",
+          0
+        ]
+      ]
+    },
+    "world_block": {
+      "game_reject": 1,
+      "calls": [
+        [
+          "engine_sight",
+          [
+            10.0,
+            20.0,
+            66.0
+          ],
+          [
+            11.0,
+            20.0,
+            66.0
+          ]
+        ],
+        [
+          "world_sight",
+          31
+        ],
+        [
+          "engine_sight_output",
+          31
+        ]
+      ]
+    },
+    "entity_block": {
+      "game_reject": 1,
+      "calls": [
+        [
+          "engine_sight",
+          [
+            10.0,
+            20.0,
+            66.0
+          ],
+          [
+            11.0,
+            20.0,
+            66.0
+          ]
+        ],
+        [
+          "world_sight",
+          0
+        ],
+        [
+          "entity_sight",
+          [
+            19,
+            2047,
+            42,
+            4294967295
+          ],
+          23
+        ],
+        [
+          "engine_sight_output",
+          23
+        ]
+      ]
+    },
+    "motion_and_floor_probe": {
+      "forecast": [
+        [
+          20.0,
+          20.0,
+          30.0
+        ],
+        750,
+        651
+      ],
+      "calls": [
+        [
+          "engine_motion",
+          [
+            10.0,
+            20.0,
+            30.0
+          ],
+          [
+            20.0,
+            20.0,
+            30.0
+          ]
+        ],
+        [
+          "world_motion"
+        ],
+        [
+          "motion_world_extra"
+        ],
+        [
+          "entity_motion",
+          43,
+          50
+        ],
+        [
+          "engine_motion_output",
+          1.0,
+          2047
+        ],
+        [
+          "engine_motion",
+          [
+            20.0,
+            20.0,
+            30.0
+          ],
+          [
+            20.0,
+            20.0,
+            28.5
+          ]
+        ],
+        [
+          "world_motion"
+        ],
+        [
+          "motion_world_extra"
+        ],
+        [
+          "entity_motion",
+          43,
+          50
+        ],
+        [
+          "engine_motion_output",
+          1.0,
+          2047
+        ]
+      ]
+    },
+    "motion_with_wall_bounce": {
+      "forecast": [
+        [
+          4.899999141693115,
+          20.0,
+          30.0
+        ],
+        800,
+        800
+      ],
+      "calls": [
+        [
+          "engine_motion",
+          [
+            10.0,
+            20.0,
+            30.0
+          ],
+          [
+            20.0,
+            20.0,
+            30.0
+          ]
+        ],
+        [
+          "world_motion"
+        ],
+        [
+          "motion_world_extra"
+        ],
+        [
+          "entity_motion",
+          43,
+          50
+        ],
+        [
+          "engine_motion_output",
+          0.5,
+          2046
+        ],
+        [
+          "bounce_at",
+          600
+        ],
+        [
+          "engine_motion",
+          [
+            15.0,
+            20.0,
+            30.0
+          ],
+          [
+            4.899999141693115,
+            20.0,
+            30.0
+          ]
+        ],
+        [
+          "world_motion"
+        ],
+        [
+          "motion_world_extra"
+        ],
+        [
+          "entity_motion",
+          43,
+          50
+        ],
+        [
+          "engine_motion_output",
+          1.0,
+          2047
+        ],
+        [
+          "engine_motion",
+          [
+            4.899999141693115,
+            20.0,
+            30.0
+          ],
+          [
+            4.899999141693115,
+            20.0,
+            28.5
+          ]
+        ],
+        [
+          "world_motion"
+        ],
+        [
+          "motion_world_extra"
+        ],
+        [
+          "entity_motion",
+          43,
+          50
+        ],
+        [
+          "engine_motion_output",
+          1.0,
+          2047
+        ]
+      ]
+    },
+    "held_release_then_recompute": {
+      "after_release": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        2001,
+        2002
+      ],
+      "forecast_after_next_query": [
+        [
+          96.25,
+          32.5,
+          64.75
+        ],
+        650,
+        650
+      ],
+      "same_actor_reference": true
+    },
+    "terminal_phase_retires_references_before_free": {
+      "removed_matching_references": 2,
+      "foreign_reference_preserved": true,
+      "forecast_during_terminal_prefix": [
+        [
+          1.0,
+          2.0,
+          3.0
+        ],
+        2001,
+        2002
+      ],
+      "trajectory_type": 0
+    },
+    "held_by_same_actor": {
+      "association_cleared": true,
+      "ref_kept": true,
+      "cache": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        2001,
+        2002
+      ],
+      "calls": [
+        [
+          "link_released_missile"
+        ]
+      ]
+    },
+    "associated_with_same_actor": {
+      "association_cleared": true,
+      "ref_kept": true,
+      "cache": [
+        [
+          1.0,
+          2.0,
+          3.0
+        ],
+        2001,
+        2002
+      ],
+      "calls": []
+    },
+    "held_by_different_actor": {
+      "association_cleared": false,
+      "ref_kept": true,
+      "cache": [
+        [
+          1.0,
+          2.0,
+          3.0
+        ],
+        2001,
+        2002
+      ],
+      "calls": []
+    },
+    "wall_reflect": {
+      "type": 2,
+      "time": 600,
+      "base": [
+        14.899999618530273,
+        20.0,
+        30.0
+      ],
+      "delta": [
+        -100.0,
+        0.0,
+        0.0
+      ]
+    },
+    "ground_half_stop": {
+      "type": 0,
+      "time": 0,
+      "base": [
+        15.0,
+        20.0,
+        30.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  }
+}
