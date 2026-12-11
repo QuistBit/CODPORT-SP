@@ -1,0 +1,9 @@
+ENGINE plain and ASan
+PASS native ENGINE location dispatch cases=8 signed_fraction_and_part=1 late_refusal=1
+PASS physical locational sectors, hits, and refusal: 24 cases
+
+GAME plain and ASan
+PASS GAME flight and forecast producer cases=14 masks=0280e091/0280e0b1/00802091
+
+GAME DLL
+PASS configured GAME ABI=78 paired location request=60 result=112 calls=0

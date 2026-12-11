@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 359,
+  "last_completed_development_iteration": 360,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 295,
+    "completed_iterations_since_anchor": 296,
     "next_full_training_window": [
       70,
       72
@@ -180,6 +180,22 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_paired_grenade_location_ray": {
+    "iteration": 360,
+    "experiment": "E0362",
+    "status": "UNAPPLIED_PAIRED_NATIVE_LOCATION_ENGINE_GAME_X86_ASAN_ABI78",
+    "engine_cases_plain_asan": 8,
+    "engine_reused_sector_cases_plain_asan": 24,
+    "game_cases_plain_asan": 14,
+    "retail_gravity_and_water_cases": 4,
+    "retail_medium_filter_cases": 5,
+    "production_units": {
+      "engine": 2,
+      "game": 60
+    },
+    "next": "CONNECT_MASKED_MEDIUM_ACTIVE_MISSILE_REPEAT_WATER_SUPPORT_AND_INDEPENDENT_100MS_FORECAST",
+    "evidence": "evidence/iteration-0360/README.md"
   },
   "latest_dobj_location_trace": {
     "iteration": 359,
