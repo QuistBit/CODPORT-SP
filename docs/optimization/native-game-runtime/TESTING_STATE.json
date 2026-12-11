@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 360,
+  "last_completed_development_iteration": 361,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 296,
+    "completed_iterations_since_anchor": 297,
     "next_full_training_window": [
       70,
       72
@@ -180,6 +180,21 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_masked_medium_native_forecast": {
+    "iteration": 361,
+    "experiment": "E0363",
+    "status": "UNAPPLIED_MASKED_MEDIUM_NATIVE_FORECAST_X86_ASAN_GAME_ABI78",
+    "masked_engine_cases_plain_asan": 12,
+    "retail_forecast_cases_plain_asan": 17,
+    "retail_forecast_rays": 39,
+    "forecast_tick_ms": 100,
+    "production_units": {
+      "engine": 2,
+      "game": 60
+    },
+    "next": "CONNECT_ROCKET_OWNED_FORECAST_CACHE_AND_LIVE_WATER_RETRY_SUPPORT",
+    "evidence": "evidence/iteration-0361/README.md"
   },
   "latest_paired_grenade_location_ray": {
     "iteration": 360,
