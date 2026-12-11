@@ -1,0 +1,118 @@
+{
+  "platform": "MSVC x86",
+  "game_build": {
+    "status": "PASS",
+    "translation_units": 60,
+    "warnings": 2090,
+    "C4013": 0,
+    "scope": "Native GAME binary with paired API. Arc consumer is exercised by the component fixture."
+  },
+  "component": {
+    "retail_comparisons_per_configuration": 19,
+    "owner_refusals_per_configuration": 2,
+    "transport_cases_per_configuration": 8,
+    "module_logic_controls_per_configuration": 3,
+    "plain_asan_same_parsed_receipts": true
+  },
+  "abi": {
+    "GAME": 78,
+    "CGAME": 59,
+    "player_state_size": 1544,
+    "usercmd_size": 40,
+    "bad_size_refusals": 4,
+    "system_calls": 0,
+    "GAME_init": false,
+    "reused_cgame": {
+      "bytes": 1221632,
+      "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2"
+    }
+  },
+  "raw_compiler_inputs": {
+    "candidate-src/src/game/g_local.h": {
+      "bytes": 57530,
+      "sha256": "9e53bf2fd2480c6825dfd1cd04bf4f72862fa1803fc862d01cd5c2c6833f5dba"
+    },
+    "candidate-src/src/game/g_syscalls.c": {
+      "bytes": 34436,
+      "sha256": "7e6a461ca30797818b0bba6a9aabdbb6515633d5973dbeab533d287fef969e90"
+    },
+    "candidate-src/src/game/q_shared.h": {
+      "bytes": 51888,
+      "sha256": "864b95d675bb7afc7679d49140dc21a0cf9b124c6e587d97335609ae220b430a"
+    },
+    "candidate-src/src/game/cod1_spatial.h": {
+      "bytes": 4053,
+      "sha256": "4529cd0d97e0a879073711c61bff91309924f9e44a065866406dc97589fdc485"
+    },
+    "candidate-src/src/game/gsc_host/g_cod1_actor_grenade_arc.h": {
+      "bytes": 8350,
+      "sha256": "c8283d24cdc93e5acf9fe4e23914af7f7bd19345362cda9f7ff60f1dfbab506c"
+    },
+    "candidate-src/src/server/sv_game.c": {
+      "bytes": 38491,
+      "sha256": "cde00bfce9ea0381814b61675bde724e2b9e783b6d63265c60496013347b5e11"
+    },
+    "candidate-src/src/server/sv_cod1_path_world_sight.inc": {
+      "bytes": 10122,
+      "sha256": "31f507dc2693732fc1001cfe9befa3537bdeeb1259312aa40af598a9dd3a2601"
+    },
+    "paired_arc_probe.c": {
+      "bytes": 6681,
+      "sha256": "f8c461ca66020b1a2951cb33a68dcc82242381cc49dc1f82edc7fe00bd82f31c"
+    },
+    "paired_game_stubs.c": {
+      "bytes": 159,
+      "sha256": "1e14ec63b33e0c619b4f18f344903527b4b26786535e6bb1cdabc8ab96563840"
+    },
+    "paired_box_sight_sections.inc": {
+      "bytes": 1498,
+      "sha256": "97b872bd7a0a604d0f5c0717fb23ed73a5aeffd8b8cb61f8d611c0400aa809e8"
+    },
+    "server_sight_sections.inc": {
+      "bytes": 5024,
+      "sha256": "5f43c8c372a5c9347bf1d2b4fef1a4ade0e07c78eff21e04cbbcd313303f6deb"
+    },
+    "check_abi78.c": {
+      "bytes": 2003,
+      "sha256": "c7753682d1af0e3470cb2135fa5464192c2a6a67d0b572c45e1f4322a8a4dc3e"
+    },
+    "game-abi78/obj/inputs/src/game/g_main.c": {
+      "bytes": 82497,
+      "sha256": "90a143ac8a8eb67c8ae5bc90e7b9a4b43eba6484159e1f269430f7fa6089144b"
+    }
+  },
+  "raw_build_outputs": {
+    "g_syscalls.obj": {
+      "bytes": 43342,
+      "sha256": "cdd9f3b79c8678b9dc48af66670caf150f883cd8180f6d6f7e34e4c92a43aad3"
+    },
+    "sv_game.obj": {
+      "bytes": 48744,
+      "sha256": "4cc3ef46c06502d9659694786e3ea37a2b627496ee39167dcbc2e1f003eedd85"
+    },
+    "sv_world.obj": {
+      "bytes": 171381,
+      "sha256": "49fe94bd0e6087271bb769c5627f8ab4f355c66d4394b0a49c9427664ad38d94"
+    },
+    "cm_v59.obj": {
+      "bytes": 24901,
+      "sha256": "2e34835b0a8dbcdb275e01a45397958a9fd9299fcbf3f00ce2a29945ee36602b"
+    },
+    "paired_arc_probe.exe": {
+      "bytes": 152576,
+      "sha256": "4a58b90304558eba3ec59dde533d4504cbe7aa5e4811ceafceef03b0f9c1d83a"
+    },
+    "paired_arc_probe_asan.exe": {
+      "bytes": 542208,
+      "sha256": "28519c0c7372f47de48cb4d719e22b3ce4a5c0b0fa1196fbab55689f3a635035"
+    },
+    "check_abi78.exe": {
+      "bytes": 117248,
+      "sha256": "730384a43eaaa6839f7bfd2453d8da69325c2429d1e2c1101ab0665baac64d05"
+    },
+    "game-abi78/bin/qagamex86.dll": {
+      "bytes": 4079104,
+      "sha256": "ea6daf73e845ba944b4f9efaa78442a1aa22d1dfdb778c407b9820a5df00f81c"
+    }
+  }
+}
