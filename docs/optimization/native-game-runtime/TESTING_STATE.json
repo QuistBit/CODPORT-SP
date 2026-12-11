@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 350,
+  "last_completed_development_iteration": 351,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 286,
+    "completed_iterations_since_anchor": 287,
     "next_full_training_window": [
       70,
       72
@@ -159,6 +159,13 @@
     "status": "RETAIL_FACTORY_12_X86_NEW_AND_HELD",
     "production_implementation": "PENDING_NATIVE_FACTORY_HELD_MODEL_TRACE_AND_VM",
     "evidence": "evidence/iteration-0350/README.md"
+  },
+  "latest_actor_native_grenade_factory": {
+    "iteration": 351,
+    "experiment": "E0353",
+    "status": "UNAPPLIED_FACTORY_26_PER_MODE_9_RETAIL_1_LIVE_ARC_17_OWNER_REGRESSION_X86_ASAN_GAME78_CGAME59",
+    "production_implementation": "PENDING_NATIVE_FLIGHT_FORECAST_HELD_AND_VM",
+    "evidence": "evidence/iteration-0351/README.md"
   },
   "major_architecture_changes_since_anchor": [
     {

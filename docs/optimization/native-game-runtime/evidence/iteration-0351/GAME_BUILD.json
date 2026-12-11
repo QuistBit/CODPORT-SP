@@ -1,0 +1,162 @@
+{
+  "platform": "MSVC x86",
+  "parent": "f46be4ca856c8924a40d981e1fab4fa86fc4143c",
+  "source_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "tool_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "ordered_private_patches": [
+    "E0346",
+    "E0347",
+    "E0348",
+    "E0349",
+    "E0350",
+    "E0351",
+    "E0353"
+  ],
+  "reconstructed_candidate_files": 28,
+  "game_builds": {
+    "game-final-verified": {
+      "translation_units": 60,
+      "warnings": 2090,
+      "C4013": 0
+    },
+    "probe-verified": {
+      "translation_units": 60,
+      "warnings": 2090,
+      "C4013": 0
+    },
+    "asan-final": {
+      "translation_units": 60,
+      "warnings": 2094,
+      "C4013": 0
+    }
+  },
+  "fixture_asan_compile_flags": [
+    "/O1",
+    "/fsanitize=address",
+    "/Zi"
+  ],
+  "factory_cases_per_build": 26,
+  "paired_factory_retail_conditions": 9,
+  "new_actor_factory_with_retail_qualified_live_arc": 1,
+  "prior_actor_preparation_comparisons_per_build": 13,
+  "prior_actor_preparation_lifetime_cases_per_build": 4,
+  "plain_asan_same_parsed_receipts": true,
+  "abi": {
+    "receipt": "GAME=78 CGAME=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0",
+    "abi_probe": {
+      "bytes": 117248,
+      "sha256": "730384a43eaaa6839f7bfd2453d8da69325c2429d1e2c1101ab0665baac64d05"
+    },
+    "reused_cgame": {
+      "bytes": 1221632,
+      "sha256": "b7f77763ef0c7692cd2e178635da77950c3be2340858255ca45b0580101d37a2"
+    }
+  },
+  "original_weapon": {
+    "vfs_path": "weapons/sp/fraggrenade",
+    "raw": {
+      "bytes": 2550,
+      "sha256": "e6c9f4d39655dfa315c6caca022699816dba2e28efa0e41f4a0cff0f40bc5409"
+    }
+  },
+  "raw_compiler_inputs": {
+    "game-final-verified/obj/inputs/src/game/bg_cod1_fire_event.h": {
+      "bytes": 1108,
+      "sha256": "55d4f4c8cd1fd13e19d40b8ecf47cc10bc19488559b33783fa3179aa1674054c"
+    },
+    "game-final-verified/obj/inputs/src/game/g_missile.c": {
+      "bytes": 45853,
+      "sha256": "e3a9c925f6fc7a59c9713c03bc90a75aa585b25b11f59249d1c9e02d4b3bd30f"
+    },
+    "game-final-verified/obj/inputs/src/game/g_weapon.c": {
+      "bytes": 63221,
+      "sha256": "9d6311b29603540c190a8c315f76825b43e21f8bb093f9398035bf55441f7515"
+    },
+    "game-final-verified/obj/inputs/src/game/g_cod1_native_grenade.h": {
+      "bytes": 609,
+      "sha256": "02a8b46acd970c1da604c010b59bba9868486b2f9ed51ddee86852d736666683"
+    },
+    "game-final-verified/obj/inputs/src/game/g_cod1_native_grenade.inc": {
+      "bytes": 13006,
+      "sha256": "29a68828d9e5f7228f6ed1c2323bed1f98bb4a0523a68c1315175a6ab1f52f28"
+    },
+    "game-final-verified/obj/inputs/src/game/gsc_host/g_cod1_entity_host.c": {
+      "bytes": 70543,
+      "sha256": "31fed1fb3a74115a15fd6cf1eb606f30adc76254865003e2e942f28adea611a4"
+    },
+    "game-final-verified/obj/inputs/src/game/gsc_host/g_cod1_actor_grenade.inc": {
+      "bytes": 16730,
+      "sha256": "9f86271c30a6fb207559f8ef75207b43a2ad3705b7839c83a6770a8427ba19ac"
+    },
+    "game-final-verified/obj/inputs/src/game/g_cod1_actor_grenade.h": {
+      "bytes": 1088,
+      "sha256": "0528ace9af7acc045d46e7cdb7ada13687f1d4a062a8112013eb2d7811de1b30"
+    },
+    "game-final-verified/obj/inputs/src/game/g_syscalls.c": {
+      "bytes": 34436,
+      "sha256": "7e6a461ca30797818b0bba6a9aabdbb6515633d5973dbeab533d287fef969e90"
+    },
+    "probe-verified/obj/inputs/src/game/g_spawn.c": {
+      "bytes": 46874,
+      "sha256": "c1a6302cf318cade617beaef8773e646f83389e7a849aedb8f6718c236ccf984"
+    },
+    "probe-verified/obj/inputs/src/game/gsc_host/g_cod1_entity_host.c": {
+      "bytes": 70580,
+      "sha256": "77d53e631f9383011ed2e179eb9fc8304b9d6c17062a1b26b9438a528a871577"
+    },
+    "probe-verified/obj/inputs/src/game/gsc_host/actor_grenade_fixture.inc": {
+      "bytes": 6816,
+      "sha256": "78145801a0050d27a1a5a65c38ef92d38949c9f50b003c3cb000cdae7a65e938"
+    },
+    "probe-verified/obj/inputs/src/game/gsc_host/grenade_factory_fixture.inc": {
+      "bytes": 8805,
+      "sha256": "6f6de8cfc8254a259416f69b8ae01104f8ea6630611c2683f908c601e34bb50e"
+    },
+    "asan-final/obj/inputs/src/game/g_spawn.c": {
+      "bytes": 46874,
+      "sha256": "c1a6302cf318cade617beaef8773e646f83389e7a849aedb8f6718c236ccf984"
+    },
+    "asan-final/obj/inputs/src/game/gsc_host/g_cod1_entity_host.c": {
+      "bytes": 70580,
+      "sha256": "77d53e631f9383011ed2e179eb9fc8304b9d6c17062a1b26b9438a528a871577"
+    },
+    "asan-final/obj/inputs/src/game/gsc_host/actor_grenade_fixture.inc": {
+      "bytes": 6816,
+      "sha256": "78145801a0050d27a1a5a65c38ef92d38949c9f50b003c3cb000cdae7a65e938"
+    },
+    "asan-final/obj/inputs/src/game/gsc_host/grenade_factory_fixture.inc": {
+      "bytes": 8805,
+      "sha256": "6f6de8cfc8254a259416f69b8ae01104f8ea6630611c2683f908c601e34bb50e"
+    },
+    "grenade_factory_driver.c": {
+      "bytes": 6220,
+      "sha256": "c2103d06711d6bb3b62b44d750a40e75ae53356b145e0362004835e2b20c7e3c"
+    },
+    "build_proposal_game.py": {
+      "bytes": 5745,
+      "sha256": "ded01c9cc1ce81e7eb390cf406ef8dfd497b3a711e32bd793441ae3b37f9919c"
+    },
+    "asan-src/tools/windows-x86.json": {
+      "bytes": 52822,
+      "sha256": "416c5b790c94ee74961c301ec1d81740a9825c0e6b77125ddac015b41c8662e1"
+    }
+  },
+  "raw_outputs": {
+    "game-final-verified/bin/qagamex86.dll": {
+      "bytes": 4080128,
+      "sha256": "aee2d9da3d91eeef43b3c6407e3272efb5dccebe5bc6c9f4f77bfdd4be7b41f9"
+    },
+    "probe-verified/bin/qagamex86.dll": {
+      "bytes": 4104192,
+      "sha256": "52926b3feaff4b964162fe9d7abd735d01fcd0416b41bf31dad02e4c7a2eddf7"
+    },
+    "asan-final/bin/qagamex86.dll": {
+      "bytes": 7364096,
+      "sha256": "7a878e3040f91ebc99e1fd1ed4c7b47dcd38ed635c64f2f39b8397c4fe9e4699"
+    },
+    "grenade_factory_driver.exe": {
+      "bytes": 128512,
+      "sha256": "306a1029abc2b315c7f8a4f07b73e6922d61faa00522b3dd57bb5b5fe2fd2b35"
+    }
+  }
+}
