@@ -1,0 +1,1164 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "original_engine_sha256": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "original_priority_address": "0x200a5aec",
+  "cases": {
+    "one_box": {
+      "fraction": 0.20000000298023224,
+      "events": [
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            10.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "part": 100,
+      "group": 2,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        -1.0,
+        -0.0,
+        -0.0
+      ]
+    },
+    "nearest_at_equal_priority": {
+      "fraction": 0.20000000298023224,
+      "events": [
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            10.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "part": 101,
+      "group": 2,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        -1.0,
+        -0.0,
+        -0.0
+      ]
+    },
+    "first_box_on_tie": {
+      "fraction": 0.20000000298023224,
+      "events": [
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            10.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "part": 100,
+      "group": 2,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        -1.0,
+        -0.0,
+        -0.0
+      ]
+    },
+    "farther_higher_priority": {
+      "fraction": 0.20000000298023224,
+      "events": [
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            10.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "part": 100,
+      "group": 2,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        -1.0,
+        -0.0,
+        -0.0
+      ]
+    },
+    "nearer_lower_priority": {
+      "fraction": 0.699999988079071,
+      "events": [
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            10.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "part": 100,
+      "group": 3,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        -1.0,
+        -0.0,
+        -0.0
+      ]
+    },
+    "zero_priority": {
+      "fraction": 0.699999988079071,
+      "events": [
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            10.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "part": 101,
+      "group": 2,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        -1.0,
+        -0.0,
+        -0.0
+      ]
+    },
+    "zero_broad_radius": {
+      "fraction": 0.699999988079071,
+      "events": [
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            10.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "part": 101,
+      "group": 2,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        -1.0,
+        -0.0,
+        -0.0
+      ]
+    },
+    "off_axis": {
+      "fraction": 0.699999988079071,
+      "events": [
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            10.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "part": 101,
+      "group": 2,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        -1.0,
+        -0.0,
+        -0.0
+      ]
+    },
+    "startsolid_exit": {
+      "fraction": 1.0,
+      "events": [
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            10.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "part": 0,
+      "group": 0,
+      "startsolid": 1,
+      "allsolid": 0,
+      "normal": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "allsolid": {
+      "fraction": 0.0,
+      "events": [
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.5,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "part": 100,
+      "group": 2,
+      "startsolid": 1,
+      "allsolid": 1,
+      "normal": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "dobj_world_hit": {
+      "fraction": 0.20000000298023224,
+      "events": [
+        [
+          "broad_phase",
+          [
+            -54.0,
+            -63.0,
+            -32.0
+          ],
+          [
+            74.0,
+            65.0,
+            72.0
+          ]
+        ],
+        [
+          "prepare_pose",
+          19
+        ],
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            10.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "entity": 19,
+      "part": 100,
+      "group": 2,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        -1.0,
+        -0.0,
+        0.0
+      ],
+      "endpos": [
+        12.0,
+        1.0,
+        0.0
+      ],
+      "contents": 16384,
+      "surface": 0
+    },
+    "dobj_server_incumbent": {
+      "fraction": 0.20000000298023224,
+      "events": [
+        [
+          "broad_phase",
+          [
+            -64.0,
+            -64.0,
+            -32.0
+          ],
+          [
+            64.0,
+            64.0,
+            72.0
+          ]
+        ],
+        [
+          "prepare_pose",
+          19
+        ],
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            10.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "entity": 19,
+      "part": 100,
+      "group": 2,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        -1.0,
+        -0.0,
+        0.0
+      ],
+      "endpos": [
+        2.0,
+        0.0,
+        0.0
+      ],
+      "contents": 16384,
+      "surface": 0
+    },
+    "dobj_pose_after_bounds": {
+      "fraction": 1.0,
+      "events": [
+        [
+          "broad_phase",
+          [
+            -54.0,
+            136.0,
+            -32.0
+          ],
+          [
+            74.0,
+            264.0,
+            72.0
+          ]
+        ]
+      ],
+      "entity": 2046,
+      "part": 0,
+      "group": 0,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "endpos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contents": 0,
+      "surface": 0
+    },
+    "dobj_surface_branch": {
+      "fraction": 0.30000001192092896,
+      "events": [
+        [
+          "has_surfaces"
+        ],
+        [
+          "model_bounds"
+        ],
+        [
+          "broad_phase",
+          [
+            -16.0,
+            -16.0,
+            -16.0
+          ],
+          [
+            16.0,
+            16.0,
+            16.0
+          ]
+        ],
+        [
+          "prepare_pose",
+          19
+        ],
+        [
+          "surfaces",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            10.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "entity": 19,
+      "part": 223,
+      "group": 17,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "endpos": [
+        3.0,
+        0.0,
+        0.0
+      ],
+      "contents": 16384,
+      "surface": 0
+    },
+    "dobj_no_surfaces": {
+      "fraction": 1.0,
+      "events": [
+        [
+          "has_surfaces"
+        ]
+      ],
+      "entity": 2046,
+      "part": 0,
+      "group": 0,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "endpos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contents": 0,
+      "surface": 0
+    },
+    "dobj_absent_contents": {
+      "fraction": 1.0,
+      "events": [],
+      "entity": 2046,
+      "part": 0,
+      "group": 0,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "endpos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contents": 0,
+      "surface": 0
+    },
+    "ignored_direct_owner": {
+      "fraction": 1.0,
+      "events": [],
+      "entity": 2046,
+      "part": 0,
+      "group": 0,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "endpos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contents": 0,
+      "surface": 0
+    },
+    "closer_higher_priority": {
+      "fraction": 0.20000000298023224,
+      "events": [
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            10.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "part": 101,
+      "group": 3,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        -1.0,
+        -0.0,
+        -0.0
+      ]
+    },
+    "higher_priority_tie": {
+      "fraction": 0.20000000298023224,
+      "events": [
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            10.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "part": 100,
+      "group": 2,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        -1.0,
+        -0.0,
+        -0.0
+      ]
+    },
+    "stock_disabled_groups": {
+      "fraction": 0.699999988079071,
+      "events": [
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            10.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "part": 102,
+      "group": 2,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        -1.0,
+        -0.0,
+        -0.0
+      ]
+    },
+    "stock_no_parent": {
+      "fraction": 0.699999988079071,
+      "events": [
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            10.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "part": 101,
+      "group": 2,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        -1.0,
+        -0.0,
+        -0.0
+      ]
+    },
+    "stock_parent_inheritance": {
+      "fraction": 0.20000000298023224,
+      "events": [
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            10.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "part": 101,
+      "group": 4,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        -1.0,
+        -0.0,
+        -0.0
+      ]
+    },
+    "stock_duplicate_inheritance": {
+      "fraction": 0.20000000298023224,
+      "events": [
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            10.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "part": 101,
+      "group": 4,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        -1.0,
+        -0.0,
+        -0.0
+      ]
+    },
+    "stock_attachment_inheritance": {
+      "fraction": 0.20000000298023224,
+      "events": [
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            10.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "part": 101,
+      "group": 4,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        -1.0,
+        -0.0,
+        -0.0
+      ]
+    },
+    "dobj_yaw": {
+      "fraction": 0.20000000298023224,
+      "events": [
+        [
+          "broad_phase",
+          [
+            -63.0,
+            -54.0,
+            -32.0
+          ],
+          [
+            65.0,
+            74.0,
+            72.0
+          ]
+        ],
+        [
+          "prepare_pose",
+          19
+        ],
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            10.0,
+            -4.37113897078234e-07,
+            0.0
+          ]
+        ]
+      ],
+      "entity": 19,
+      "part": 100,
+      "group": 2,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        4.371138828673793e-08,
+        -1.0,
+        0.0
+      ],
+      "endpos": [
+        1.0,
+        12.0,
+        0.0
+      ],
+      "contents": 16384,
+      "surface": 0
+    },
+    "dobj_bone_yaw": {
+      "fraction": 0.20000000298023224,
+      "events": [
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            10.0,
+            0.0
+          ]
+        ]
+      ],
+      "part": 100,
+      "group": 2,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        -0.0,
+        -1.0,
+        -0.0
+      ]
+    },
+    "dobj_world_tie": {
+      "fraction": 0.20000000298023224,
+      "events": [
+        [
+          "broad_phase",
+          [
+            -64.0,
+            -64.0,
+            -32.0
+          ],
+          [
+            64.0,
+            64.0,
+            72.0
+          ]
+        ],
+        [
+          "prepare_pose",
+          19
+        ],
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            10.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "entity": 2046,
+      "part": 0,
+      "group": 0,
+      "startsolid": 1,
+      "allsolid": 0,
+      "normal": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "endpos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contents": 0,
+      "surface": 0
+    },
+    "dobj_world_nearer": {
+      "fraction": 0.10000000149011612,
+      "events": [
+        [
+          "broad_phase",
+          [
+            -64.0,
+            -64.0,
+            -32.0
+          ],
+          [
+            64.0,
+            64.0,
+            72.0
+          ]
+        ],
+        [
+          "prepare_pose",
+          19
+        ],
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            10.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "entity": 2046,
+      "part": 0,
+      "group": 0,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "endpos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contents": 0,
+      "surface": 0
+    },
+    "dobj_allsolid_merge": {
+      "fraction": 0.0,
+      "events": [
+        [
+          "broad_phase",
+          [
+            -64.0,
+            -64.0,
+            -32.0
+          ],
+          [
+            64.0,
+            64.0,
+            72.0
+          ]
+        ],
+        [
+          "prepare_pose",
+          19
+        ],
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.5,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "entity": 19,
+      "part": 100,
+      "group": 2,
+      "startsolid": 1,
+      "allsolid": 0,
+      "normal": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "endpos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contents": 16384,
+      "surface": 0
+    },
+    "stationary_inside": {
+      "fraction": 0.0,
+      "events": [
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "part": 100,
+      "group": 2,
+      "startsolid": 1,
+      "allsolid": 1,
+      "normal": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "stationary_outside": {
+      "fraction": 1.0,
+      "events": [
+        [
+          "bone_boxes",
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "part": 0,
+      "group": 0,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "dobj_to_primitive_flag": {
+      "fraction": 1.0,
+      "events": [
+        [
+          "primitive"
+        ]
+      ],
+      "entity": 2046,
+      "part": 0,
+      "group": 0,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "endpos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contents": 0,
+      "surface": 0
+    },
+    "dobj_to_primitive_missing": {
+      "fraction": 1.0,
+      "events": [
+        [
+          "primitive"
+        ]
+      ],
+      "entity": 2046,
+      "part": 0,
+      "group": 0,
+      "startsolid": 0,
+      "allsolid": 0,
+      "normal": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "endpos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contents": 0,
+      "surface": 0
+    }
+  },
+  "assets": {
+    "FoleyHead1": {
+      "sha256": "bc5fc9e45151d53ea135e7355163cac4548489dcd2c04576aa93279e8c285012",
+      "bones": 24,
+      "nonzero_spheres": 22,
+      "classes": {
+        "2": 22,
+        "3": 1,
+        "4": 1
+      }
+    },
+    "british_commando1": {
+      "sha256": "6a69aec68cac23b4a88193a9d0ece31ac5a5827422dd58f2ec080dc13da13fac",
+      "bones": 73,
+      "nonzero_spheres": 49,
+      "classes": {
+        "0": 1,
+        "1": 2,
+        "2": 1,
+        "3": 1,
+        "4": 3,
+        "5": 11,
+        "6": 2,
+        "7": 2,
+        "8": 1,
+        "9": 1,
+        "10": 16,
+        "11": 16,
+        "12": 2,
+        "13": 2,
+        "14": 3,
+        "15": 3,
+        "16": 2,
+        "17": 2,
+        "18": 2
+      }
+    },
+    "character_soviet_coat1": {
+      "sha256": "e90f76e29b0901cbd6b9222c2485a1baf9cd25d52952ed566bbff32ef7b702e7",
+      "bones": 73,
+      "nonzero_spheres": 49,
+      "classes": {
+        "0": 1,
+        "1": 2,
+        "2": 1,
+        "3": 1,
+        "4": 3,
+        "5": 11,
+        "6": 2,
+        "7": 2,
+        "8": 1,
+        "9": 1,
+        "10": 16,
+        "11": 16,
+        "12": 2,
+        "13": 2,
+        "14": 3,
+        "15": 3,
+        "16": 2,
+        "17": 2,
+        "18": 2
+      }
+    },
+    "gear_german_helmet_falshrm1": {
+      "sha256": "d2c1b42699a9b0e4e94b78775ee82078aa0a4aad9f5d9dbe4ea7bec4df6bf8ec",
+      "bones": 1,
+      "nonzero_spheres": 1,
+      "classes": {
+        "2": 1
+      }
+    },
+    "gear_US_Elder1": {
+      "sha256": "3b19486fe4e593f4a5fcbe9733df1fb4ad506568bccece4d1ce49ba818d43c86",
+      "bones": 3,
+      "nonzero_spheres": 3,
+      "classes": {
+        "0": 2,
+        "4": 1
+      }
+    },
+    "basehead_axis11": {
+      "sha256": "abdb15ceaae4d3896a2b59187b4ebe7697b416a6f6d941ec5700b3364435391f",
+      "bones": 24,
+      "nonzero_spheres": 22,
+      "classes": {
+        "2": 22,
+        "3": 1,
+        "4": 1
+      }
+    }
+  },
+  "candidate_comparisons": {
+    "ray": 92,
+    "asset": 198
+  }
+}
