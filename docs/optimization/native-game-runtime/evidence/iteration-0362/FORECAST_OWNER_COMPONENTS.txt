@@ -1,0 +1,18 @@
+GAME component x86 and ASan
+cache_axis_0 2001 2002 1 0 0 0
+cache_axis_1 2001 2002 0 2 0 0
+cache_axis_2 2001 2002 0 0 3 0
+duration_100 650 650 10 20 30 0
+duration_101 750 651 20 20 30 2
+duration_250 850 800 30 20 30 4
+bounce_flag_return_tick_without_impact 800 800 30 20 30 4
+start_solid_uses_current_origin_and_tick 0 550 90 60 30 1
+non_bouncing_impact_writes_both_ticks 650 650 15 20 30 1
+no_impact_surface_uses_current_origin_and_tick 0 550 90 60 30 1
+PASS native cache owner, storage, reentry, dead slot, epoch and empty sentinel
+
+GAME with fixture DLL
+PASS factory link withholding, publication, retirement, legacy refusal, same-slot native reuse
+
+Configured GAME DLL
+PASS configured GAME ABI=78 paired location request=60 result=112 point=28 calls=0
