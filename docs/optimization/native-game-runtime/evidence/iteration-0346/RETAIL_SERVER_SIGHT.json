@@ -1,0 +1,75 @@
+{
+  "engine_memory_image_sha256": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "original_and_port": {
+    "world_first": {
+      "result": 29,
+      "visited_targets": []
+    },
+    "positive_then_negative": {
+      "result": -1,
+      "visited_targets": [
+        8
+      ]
+    },
+    "negative_then_positive": {
+      "result": -1,
+      "visited_targets": [
+        9
+      ]
+    },
+    "near_child_clear": {
+      "result": -1,
+      "visited_targets": [
+        8,
+        9
+      ]
+    },
+    "both_children_clear": {
+      "result": -1,
+      "visited_targets": [
+        8,
+        9,
+        10
+      ]
+    },
+    "one_side_prunes_far": {
+      "result": 0,
+      "visited_targets": [
+        8,
+        10
+      ]
+    },
+    "two_passes": {
+      "result": -1,
+      "visited_targets": [
+        8,
+        9,
+        10
+      ]
+    }
+  },
+  "port": {
+    "inline_angles_and_first_blocker": {
+      "result": -1,
+      "visited_targets": [
+        9
+      ]
+    },
+    "cm_refusal_preserves_output": {
+      "result": 123456,
+      "visited_targets": [
+        8
+      ]
+    },
+    "registered_native_capsule": {
+      "result": -1,
+      "visited_targets": [
+        8
+      ]
+    },
+    "invalid_bound_preserves_output": {
+      "result": 123456,
+      "visited_targets": []
+    }
+  }
+}

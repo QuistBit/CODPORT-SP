@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 345,
+  "last_completed_development_iteration": 346,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 281,
+    "completed_iterations_since_anchor": 282,
     "next_full_training_window": [
       70,
       72
@@ -124,6 +124,13 @@
     "status": "UNAPPLIED_RETAIL_DYNAMIC_SIGHT_18_PRIMITIVE_12_SERVER_X86_ASAN",
     "production_implementation": "PENDING_SERVER_ROUTING_AND_ROTATED_INLINE_MODEL_EQUIVALENCE",
     "evidence": "evidence/iteration-0345/README.md"
+  },
+  "latest_noncapsule_sight_server": {
+    "iteration": 346,
+    "experiment": "E0348",
+    "status": "UNAPPLIED_INLINE_15_SERVER_7_ORIGINAL_4_PORT_V59_549_X86_ASAN",
+    "production_implementation": "PENDING_GAME_BINDING_AND_SECTOR_CONTENTS_AGGREGATION",
+    "evidence": "evidence/iteration-0346/README.md"
   },
   "major_architecture_changes_since_anchor": [
     {

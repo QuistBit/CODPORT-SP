@@ -1,0 +1,332 @@
+diff --git a/src/qcommon/cod1_path_inline_sight.h b/src/qcommon/cod1_path_inline_sight.h
+new file mode 100644
+--- /dev/null
++++ b/src/qcommon/cod1_path_inline_sight.h
+@@ -0,0 +1,84 @@
++#ifndef COD1_PATH_INLINE_SIGHT_H
++#define COD1_PATH_INLINE_SIGHT_H
++#include <math.h>
++#include "cod1_path_sight.h"
++
++/* 41EF80 centers the box in world coordinates before rotating the path.
++ * The local half-extents stay axis-aligned. The 41E960 preparation then
++ * recenters the already rounded bounds before passing them to the clipper. */
++static void C1PS_InlineSinCos(float degrees, float *sine, float *cosine) {
++    float radians = C1PS_Store((double)degrees * 0.01745329238474369f);
++#if defined(_MSC_VER) && defined(_M_IX86)
++    __asm {
++        fld radians
++        fsincos
++        mov eax, cosine
++        fstp dword ptr [eax]
++        mov eax, sine
++        fstp dword ptr [eax]
++    }
++#else
++    *sine = C1PS_Store(sin((double)radians));
++    *cosine = C1PS_Store(cos((double)radians));
++#endif
++}
++
++static void C1PS_InlineAxis(const float *angles, float matrix[3][3]) {
++    float sp, cp, sy, cy, sr, cr, srsp, crsp;
++
++    C1PS_InlineSinCos(angles[1], &sy, &cy);
++    C1PS_InlineSinCos(angles[0], &sp, &cp);
++    C1PS_InlineSinCos(angles[2], &sr, &cr);
++    srsp = C1PS_Store((double)sr * sp);
++    crsp = C1PS_Store((double)cr * sp);
++    matrix[0][0] = C1PS_Store((double)cp * cy);
++    matrix[0][1] = C1PS_Store((double)cp * sy);
++    matrix[0][2] = -sp;
++    matrix[1][0] = -C1PS_Store((double)cr * sy - (double)srsp * cy);
++    matrix[1][1] = -C1PS_Store(-(double)cr * cy - (double)srsp * sy);
++    matrix[1][2] = -C1PS_Store(-(double)sr * cp);
++    matrix[2][0] = C1PS_Store((double)crsp * cy + (double)sr * sy);
++    matrix[2][1] = C1PS_Store((double)crsp * sy - (double)sr * cy);
++    matrix[2][2] = C1PS_Store((double)cr * cp);
++}
++
++static float C1PS_InlineDot(const float *point, const float *axis) {
++    return C1PS_Store(((double)point[0] * axis[0] + (double)point[1] * axis[1])
++                       + (double)point[2] * axis[2]);
++}
++
++static void C1PS_PrepareInlineBox(C1PathSight *shape, const float *start, const float *end,
++    const float *mins, const float *maxs, const float *origin, const float *angles) {
++    float axis[3][3], localStart[3], localEnd[3], localMins[3], localMaxs[3];
++    int i;
++
++    for (i = 0; i < 3; ++i) {
++        float center = C1PS_Store(((double)mins[i] + maxs[i]) * 0.5);
++        localStart[i] = C1PS_Store((double)C1PS_Store((double)start[i] + center) - origin[i]);
++        localEnd[i] = C1PS_Store((double)C1PS_Store((double)end[i] + center) - origin[i]);
++        localMins[i] = C1PS_Store((double)mins[i] - center);
++        localMaxs[i] = C1PS_Store((double)maxs[i] - center);
++    }
++    if (angles[0] != 0.0f || angles[1] != 0.0f || angles[2] != 0.0f) {
++        C1PS_InlineAxis(angles, axis);
++        for (i = 0; i < 3; ++i) {
++            shape->start[i] = C1PS_InlineDot(localStart, axis[i]);
++            shape->end[i] = C1PS_InlineDot(localEnd, axis[i]);
++        }
++    } else {
++        for (i = 0; i < 3; ++i) {
++            shape->start[i] = localStart[i];
++            shape->end[i] = localEnd[i];
++        }
++    }
++    for (i = 0; i < 3; ++i) {
++        double center = ((double)localMins[i] + localMaxs[i]) * 0.5;
++        shape->start[i] = C1PS_Store((double)shape->start[i] + center);
++        shape->end[i] = C1PS_Store((double)shape->end[i] + center);
++        shape->extents[i] = C1PS_Store((double)localMaxs[i] - center);
++    }
++    shape->radius = 0.0f;
++    shape->offset = 0.0f;
++}
++
++#endif
+diff --git a/src/qcommon/cm_public.h b/src/qcommon/cm_public.h
+--- a/src/qcommon/cm_public.h
++++ b/src/qcommon/cm_public.h
+@@ -67,0 +68,4 @@
++/* Original noncapsule sight. No angles for world, current angles for inline. */
++qboolean CM_Cod1BoxSight(const vec3_t start, const vec3_t end,
++    const vec3_t mins, const vec3_t maxs, const vec3_t origin, const vec3_t angles,
++    int model, unsigned mask, int *out);
+diff --git a/src/qcommon/cm_cod1_path_world_sight.inc b/src/qcommon/cm_cod1_path_world_sight.inc
+--- a/src/qcommon/cm_cod1_path_world_sight.inc
++++ b/src/qcommon/cm_cod1_path_world_sight.inc
+@@ -8,0 +9,12 @@
++
++qboolean CM_Cod1BoxSight(const vec3_t start, const vec3_t end,
++ const vec3_t mins, const vec3_t maxs, const vec3_t origin, const vec3_t angles,
++ int model, unsigned mask, int *out) {
++ if (!codWorld || !codContext || model < 0 || model >= CAPSULE_MODEL_HANDLE)
++  return qfalse;
++ if (model)
++  return v59_box_inline_sight(codContext,start,end,mins,maxs,origin,angles,mask,model,out) ? qtrue : qfalse;
++ if (angles)
++  return qfalse;
++ return v59_box_sight(codContext,start,end,mins,maxs,origin,mask,model,out) ? qtrue : qfalse;
++}
+diff --git a/src/qcommon/v59/v59_collision.h b/src/qcommon/v59/v59_collision.h
+--- a/src/qcommon/v59/v59_collision.h
++++ b/src/qcommon/v59/v59_collision.h
+@@ -51,0 +52,6 @@
++/* Same box query through original inline model coordinate preparation.
++ * Model must be a non-world inline handle. Zero angles still recenter. */
++V59_API int v59_box_inline_sight(v59_context *,const float start[3],const float end[3],
++ const float mins[3],const float maxs[3],const float origin[3],const float angles[3],
++ uint32_t mask,int model,int *result);
++
+diff --git a/src/qcommon/v59/v59_path_query.inc b/src/qcommon/v59/v59_path_query.inc
+--- a/src/qcommon/v59/v59_path_query.inc
++++ b/src/qcommon/v59/v59_path_query.inc
+@@ -2,0 +3 @@
++#include "../cod1_path_inline_sight.h"
+@@ -18 +19 @@
+-static int v59_path_native(v59_context*c,const float*s,const float*e,const float*mins,const float*maxs,const float*origin,uint32_t mask,int model_id,int box,int*out){
++static int v59_path_native(v59_context*c,const float*s,const float*e,const float*mins,const float*maxs,const float*origin,const float *angles,uint32_t mask,int model_id,int box,int*out){
+@@ -20,0 +22 @@
++ if(angles&&(!model_id||model_id>=510||!v59_path_value(angles)||v59_path_alias(out,4,angles,12)))return 0;
+@@ -34 +36,2 @@
+-  if(box)C1PS_PrepareBox(&q.shape,s,e,mins,maxs,origin);
++  if(angles)C1PS_PrepareInlineBox(&q.shape,s,e,mins,maxs,origin,angles);
++  else if(box)C1PS_PrepareBox(&q.shape,s,e,mins,maxs,origin);
+@@ -44 +47 @@
+-static int v59_sight(v59_context*c,const float*s,const float*e,const float*mins,const float*maxs,const float*origin,uint32_t mask,int model_id,int box,int*out){
++static int v59_sight(v59_context*c,const float*s,const float*e,const float*mins,const float*maxs,const float*origin,const float *angles,uint32_t mask,int model_id,int box,int*out){
+@@ -52 +55 @@
+- status=v59_path_native(c,s,e,mins,maxs,origin,mask,model_id,box,out);
++ status=v59_path_native(c,s,e,mins,maxs,origin,angles,mask,model_id,box,out);
+@@ -57 +60 @@
+- status=v59_path_native(c,s,e,mins,maxs,origin,mask,model_id,box,out);
++ status=v59_path_native(c,s,e,mins,maxs,origin,angles,mask,model_id,box,out);
+@@ -63 +66 @@
+- return v59_sight(context,start,end,mins,maxs,origin,mask,model,0,out);
++ return v59_sight(context,start,end,mins,maxs,origin,NULL,mask,model,0,out);
+@@ -67 +70 @@
+- return v59_sight(context,start,end,mins,maxs,origin,mask,model,1,out);
++ return v59_sight(context,start,end,mins,maxs,origin,NULL,mask,model,1,out);
+@@ -68,0 +72,6 @@
++V59_API int v59_box_inline_sight(v59_context *context, const float *start, const float *end,
++ const float *mins, const float *maxs, const float *origin, const float *angles,
++ uint32_t mask, int model, int *out){
++ if(!angles)return 0;
++ return v59_sight(context,start,end,mins,maxs,origin,angles,mask,model,1,out);
++}
+diff --git a/src/server/server.h b/src/server/server.h
+--- a/src/server/server.h
++++ b/src/server/server.h
+@@ -446,0 +447 @@
++int SV_Cod1BoxSight(const cod1SpatialTraceQuery_t *, int *);
+diff --git a/src/server/sv_cod1_path_world_sight.inc b/src/server/sv_cod1_path_world_sight.inc
+--- a/src/server/sv_cod1_path_world_sight.inc
++++ b/src/server/sv_cod1_path_world_sight.inc
+@@ -52 +52,148 @@
+-int SV_Cod1PathWorldSight(const cod1SpatialTraceQuery_t*q,int*out){
++
++typedef struct {
++    const cod1SpatialTraceQuery_t *query;
++    float sectorExtent[3];
++    int result;
++} C1BoxSightWalk;
++
++static int CS_BoxSightTarget(C1BoxSightWalk *walk, svEntity_t *entry) {
++    const cod1SpatialTraceQuery_t *q = walk->query;
++    int slot = (int)(entry - sv.svEntities), status;
++    sharedEntity_t *ent;
++    uint32_t contents;
++
++    if (slot < 0 || slot >= sv.num_entities || slot >= ENTITYNUM_WORLD)
++        return COD1_SPATIAL_INVALID;
++    ent = SV_GEntityForSvEntity(entry);
++    if (CS_Ignored(slot, ent, q->passEntity))
++        return COD1_SPATIAL_OK;
++    status = CS_Contents(slot, ent, &contents);
++    if (status != COD1_SPATIAL_OK || !(contents & q->contentsMask))
++        return status;
++    if (!ent->r.linked || !CS_Finite(ent->r.currentOrigin))
++        return COD1_SPATIAL_STALE;
++
++    if (ent->r.bmodel) {
++        if (ent->s.modelindex <= 0 || ent->s.modelindex >= CM_NumInlineModels())
++            return COD1_SPATIAL_INVALID;
++        if (!CM_Cod1BoxSight(q->start, q->end, q->mins, q->maxs, ent->r.currentOrigin,
++            ent->r.currentAngles, ent->s.modelindex, q->contentsMask, &walk->result))
++            return COD1_SPATIAL_UNAVAILABLE;
++    } else {
++        const cod1SpatialActorState_t *actor = &cod1SpatialActors[slot];
++        int capsule = actor->active ? (actor->flags & COD1_SPATIAL_NATIVE_CAPSULE_FLAG)
++                                    : (ent->r.svFlags & SVF_CAPSULE);
++        if (!CS_Bounds(ent->r.mins,ent->r.maxs))
++            return COD1_SPATIAL_INVALID;
++        walk->result = C1PS_BoxTarget(q->start, q->end, q->mins, q->maxs, ent->r.currentOrigin,
++                                    ent->r.mins, ent->r.maxs, capsule);
++    }
++    if (walk->result)
++        walk->result = -1;
++    return COD1_SPATIAL_OK;
++}
++
++static void CS_BoxSightPoint(const float *start, const float *end, double fraction, float *point) {
++    int i;
++    for (i = 0; i < 3; ++i)
++        point[i] = C1PS_Store(((double)end[i] - start[i]) * fraction + start[i]);
++}
++
++/* The split clips traversal only. Each target uses the full query. */
++static int CS_BoxSightSector(C1BoxSightWalk *walk, worldSector_t *node,
++                            const float *start, const float *end) {
++    svEntity_t *entry;
++    int axis = node->axis, status;
++
++    if (axis != -1) {
++        float first = C1PS_Store((double)start[axis] - node->dist);
++        float last = C1PS_Store((double)end[axis] - node->dist);
++        float extent = walk->sectorExtent[axis];
++        if (first >= extent && last >= extent) {
++            status = CS_BoxSightSector(walk, node->children[0], start, end);
++        } else if (first < -extent && last < -extent) {
++            status = CS_BoxSightSector(walk, node->children[1], start, end);
++        } else {
++            int side = 0;
++            double nearFraction = 1.0;
++            float farFraction = 0.0f, mid[3];
++
++            if (first < last) {
++                double inverse = 1.0 / ((double)first - last);
++                side = 1;
++                nearFraction = ((double)first - extent) * inverse;
++                farFraction = C1PS_Store(((double)first + extent) * inverse);
++            } else if (first > last) {
++                double inverse = 1.0 / ((double)first - last);
++                nearFraction = ((double)first + extent) * inverse;
++                farFraction = C1PS_Store(((double)first - extent) * inverse);
++            }
++
++            CS_BoxSightPoint(start, end, nearFraction > 1.0 ? 1.0 : nearFraction, mid);
++            status = CS_BoxSightSector(walk, node->children[side], start, mid);
++            if (status != COD1_SPATIAL_OK || walk->result)
++                return status;
++            CS_BoxSightPoint(start, end, farFraction < 0.0f ? 0.0 : farFraction, mid);
++            status = CS_BoxSightSector(walk, node->children[side ^ 1], mid, end);
++        }
++        if (status != COD1_SPATIAL_OK || walk->result)
++            return status;
++    }
++
++    for (entry = node->entities; entry; entry = entry->nextEntityInWorldSector) {
++        status = CS_BoxSightTarget(walk, entry);
++        if (status != COD1_SPATIAL_OK || walk->result)
++            return status;
++    }
++    return COD1_SPATIAL_OK;
++}
++
++static int CS_BoxSightNative(const cod1SpatialTraceQuery_t *query, int *out) {
++    cod1SpatialTraceQuery_t input;
++    C1BoxSightWalk walk = {0};
++    float start[3], end[3];
++    int status, i;
++
++    if (!query || !out)
++        return COD1_SPATIAL_INVALID;
++    {
++        uintptr_t a = (uintptr_t)query, b = (uintptr_t)out;
++        if (a <= b ? b - a < sizeof(*query) : a - b < sizeof(*out))
++            return COD1_SPATIAL_INVALID;
++    }
++    input = *query;
++    if (input.version != COD1_SPATIAL_VERSION || input.bytes != sizeof(input) ||
++        !CS_Finite(input.start) || !CS_Finite(input.end) || !CS_Bounds(input.mins, input.maxs))
++        return COD1_SPATIAL_INVALID;
++    for (i = 0; i < 3; ++i) {
++        if (input.mins[i] >= input.maxs[i])
++            return COD1_SPATIAL_INVALID;
++    }
++    if (!CS_TableReady() || !CM_HasV59() || !sv_numworldSectors)
++        return COD1_SPATIAL_UNAVAILABLE;
++    if (!CS_Passes(input.passEntity))
++        return COD1_SPATIAL_INVALID;
++
++    if (!CM_Cod1BoxSight(input.start, input.end, input.mins, input.maxs, vec3_origin, NULL,
++                        0, input.contentsMask, &walk.result))
++        return COD1_SPATIAL_UNAVAILABLE;
++    if (!walk.result) {
++        walk.query = &input;
++        /* The original SERVER wrapper spills the X midpoint to float. */
++        for (i = 0; i < 3; ++i) {
++            double center = ((double)input.mins[i] + input.maxs[i]) * 0.5;
++            if (i == 0)
++                center = C1PS_Store(center);
++            walk.sectorExtent[i] = C1PS_Store(((double)input.maxs[i] - input.mins[i]) * 0.5 + 1.0);
++            start[i] = C1PS_Store((double)input.start[i] + center);
++            end[i] = C1PS_Store((double)input.end[i] + center);
++        }
++        status = CS_BoxSightSector(&walk, sv_worldSectors, start, end);
++        if (status != COD1_SPATIAL_OK)
++            return status;
++    }
++    *out = walk.result;
++    return COD1_SPATIAL_OK;
++}
++
++static int CS_RunPathSight(const cod1SpatialTraceQuery_t *q, int *out, qboolean box) {
+@@ -60 +207 @@
+- status=CS_PathWorldNative(q,out);
++ status = box ? CS_BoxSightNative(q, out) : CS_PathWorldNative(q, out);
+@@ -65 +212 @@
+- status=CS_PathWorldNative(q,out);
++ status = box ? CS_BoxSightNative(q, out) : CS_PathWorldNative(q, out);
+@@ -68,0 +216,8 @@
++
++int SV_Cod1PathWorldSight(const cod1SpatialTraceQuery_t *q, int *out) {
++    return CS_RunPathSight(q, out, qfalse);
++}
++
++int SV_Cod1BoxSight(const cod1SpatialTraceQuery_t *q, int *out) {
++    return CS_RunPathSight(q, out, qtrue);
++}
