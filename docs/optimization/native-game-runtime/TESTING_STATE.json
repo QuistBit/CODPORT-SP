@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 355,
+  "last_completed_development_iteration": 356,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 291,
+    "completed_iterations_since_anchor": 292,
     "next_full_training_window": [
       70,
       72
@@ -180,6 +180,15 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_location_pose_owner": {
+    "iteration": 356,
+    "experiment": "E0358",
+    "status": "RETAIL_ENGINE_GAME_CALLBACK_20_CASES_UNAPPLIED_BULK_PLAN_X86_ASAN",
+    "production_tu": "src/game/gsc_host/g_cod1_entity_host.c",
+    "fixture_bones": [127, 104],
+    "next": "PAIRED_LIVE_SERVER_POSE_GENERATION_OWNER_AND_TYPED_HIT",
+    "evidence": "evidence/iteration-0356/README.md"
   },
   "latest_server_model_collision_owner": {
     "iteration": 355,

@@ -1,0 +1,1602 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "original_engine_sha256": "4ac885ef7c214904ea00c29dcc8f99064711131210d64ad35629125da3cf4e02",
+  "broad_miss": {
+    "events": [
+      [
+        "broad"
+      ]
+    ],
+    "matrix_rows_written": [],
+    "fraction": 1.0,
+    "part": 0,
+    "entity": 2046,
+    "point": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "cold": {
+    "events": [
+      [
+        "broad"
+      ],
+      [
+        "vm",
+        21
+      ],
+      [
+        "game_pose"
+      ],
+      [
+        "trap",
+        121,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "alloc",
+        240
+      ],
+      [
+        "trap",
+        125,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "local"
+      ],
+      [
+        "trap",
+        126,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "compose"
+      ],
+      [
+        "boxes"
+      ]
+    ],
+    "matrix_rows_written": [
+      0,
+      1
+    ],
+    "fraction": 0.10000000149011612,
+    "part": 202,
+    "entity": 19,
+    "point": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "state": {
+      "stamp": 12,
+      "game_time": 550,
+      "ready_bits": "ffffffffffffffffffffffffffffffff",
+      "axes": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "origins": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "arena_used_bytes": 256
+    }
+  },
+  "warm": {
+    "events": [
+      [
+        "broad"
+      ],
+      [
+        "vm",
+        21
+      ],
+      [
+        "game_pose"
+      ],
+      [
+        "trap",
+        121,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "boxes"
+      ]
+    ],
+    "matrix_rows_written": [],
+    "fraction": 0.10000000149011612,
+    "part": 202,
+    "entity": 19,
+    "point": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "state": {
+      "stamp": 12,
+      "game_time": 550,
+      "ready_bits": "ffffffffffffffffffffffffffffffff",
+      "axes": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "origins": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "arena_used_bytes": 256
+    }
+  },
+  "one_bone": {
+    "events": [
+      [
+        "trap",
+        120
+      ],
+      [
+        "alloc",
+        240
+      ],
+      [
+        "trap",
+        124
+      ],
+      [
+        "trap",
+        125,
+        "01000000000000000000000000000000"
+      ],
+      [
+        "local"
+      ],
+      [
+        "trap",
+        126,
+        "01000000000000000000000000000000"
+      ],
+      [
+        "compose"
+      ],
+      [
+        "trap",
+        132
+      ]
+    ],
+    "state": {
+      "stamp": 12,
+      "game_time": 550,
+      "ready_bits": "01000000000000000000000000000000",
+      "axes": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        null
+      ],
+      "origins": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        null
+      ],
+      "arena_used_bytes": 256
+    },
+    "matrix_rows_written": [
+      0
+    ]
+  },
+  "full_after_one_bone": {
+    "events": [
+      [
+        "broad"
+      ],
+      [
+        "vm",
+        21
+      ],
+      [
+        "game_pose"
+      ],
+      [
+        "trap",
+        121,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "trap",
+        125,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "local"
+      ],
+      [
+        "trap",
+        126,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "compose"
+      ],
+      [
+        "boxes"
+      ]
+    ],
+    "matrix_rows_written": [
+      1
+    ],
+    "fraction": 0.10000000149011612,
+    "part": 202,
+    "entity": 19,
+    "point": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "state": {
+      "stamp": 12,
+      "game_time": 550,
+      "ready_bits": "ffffffffffffffffffffffffffffffff",
+      "axes": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "origins": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "arena_used_bytes": 256
+    }
+  },
+  "child_with_parent": {
+    "events": [
+      [
+        "trap",
+        120
+      ],
+      [
+        "alloc",
+        240
+      ],
+      [
+        "trap",
+        124
+      ],
+      [
+        "trap",
+        125,
+        "03000000000000000000000000000000"
+      ],
+      [
+        "local"
+      ],
+      [
+        "trap",
+        126,
+        "03000000000000000000000000000000"
+      ],
+      [
+        "compose"
+      ],
+      [
+        "trap",
+        132
+      ]
+    ],
+    "state": {
+      "stamp": 12,
+      "game_time": 550,
+      "ready_bits": "03000000000000000000000000000000",
+      "axes": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "origins": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "arena_used_bytes": 256
+    },
+    "matrix_rows_written": [
+      0,
+      1
+    ]
+  },
+  "full_after_child": {
+    "events": [
+      [
+        "broad"
+      ],
+      [
+        "vm",
+        21
+      ],
+      [
+        "game_pose"
+      ],
+      [
+        "trap",
+        121,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "trap",
+        125,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "local"
+      ],
+      [
+        "trap",
+        126,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "compose"
+      ],
+      [
+        "boxes"
+      ]
+    ],
+    "matrix_rows_written": [],
+    "fraction": 0.10000000149011612,
+    "part": 202,
+    "entity": 19,
+    "point": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "state": {
+      "stamp": 12,
+      "game_time": 550,
+      "ready_bits": "ffffffffffffffffffffffffffffffff",
+      "axes": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "origins": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "arena_used_bytes": 256
+    }
+  },
+  "same_stamp_world_placement": {
+    "events": [
+      [
+        "broad"
+      ],
+      [
+        "vm",
+        21
+      ],
+      [
+        "game_pose"
+      ],
+      [
+        "trap",
+        121,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "boxes"
+      ]
+    ],
+    "matrix_rows_written": [],
+    "fraction": 0.10000000149011612,
+    "part": 202,
+    "entity": 19,
+    "point": [
+      10.0,
+      1.0,
+      0.0
+    ],
+    "state": {
+      "stamp": 12,
+      "game_time": 550,
+      "ready_bits": "ffffffffffffffffffffffffffffffff",
+      "axes": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "origins": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "arena_used_bytes": 256
+    }
+  },
+  "same_game_time_new_stamp": {
+    "events": [
+      [
+        "broad"
+      ],
+      [
+        "vm",
+        21
+      ],
+      [
+        "game_pose"
+      ],
+      [
+        "trap",
+        121,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "alloc",
+        240
+      ],
+      [
+        "trap",
+        125,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "local"
+      ],
+      [
+        "trap",
+        126,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "compose"
+      ],
+      [
+        "boxes"
+      ]
+    ],
+    "matrix_rows_written": [
+      0,
+      1
+    ],
+    "fraction": 0.20000000298023224,
+    "part": 202,
+    "entity": 19,
+    "point": [
+      2.0,
+      0.0,
+      0.0
+    ],
+    "state": {
+      "stamp": 13,
+      "game_time": 550,
+      "ready_bits": "ffffffffffffffffffffffffffffffff",
+      "axes": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "origins": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          3.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "arena_used_bytes": 256
+    }
+  },
+  "stamp_wrap": {
+    "events": [
+      [
+        "broad"
+      ],
+      [
+        "vm",
+        21
+      ],
+      [
+        "game_pose"
+      ],
+      [
+        "trap",
+        121,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "alloc",
+        240
+      ],
+      [
+        "trap",
+        125,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "local"
+      ],
+      [
+        "trap",
+        126,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "compose"
+      ],
+      [
+        "boxes"
+      ]
+    ],
+    "matrix_rows_written": [
+      0,
+      1
+    ],
+    "fraction": 0.20000000298023224,
+    "part": 202,
+    "entity": 19,
+    "point": [
+      2.0,
+      0.0,
+      0.0
+    ],
+    "state": {
+      "stamp": 1,
+      "game_time": 550,
+      "ready_bits": "ffffffffffffffffffffffffffffffff",
+      "axes": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "origins": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          3.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "arena_used_bytes": 256
+    }
+  },
+  "surface_no_mask": {
+    "events": [
+      [
+        "surface_gate"
+      ]
+    ],
+    "matrix_rows_written": [],
+    "fraction": 1.0,
+    "part": 0,
+    "entity": 2046,
+    "point": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "surface_cold": {
+    "events": [
+      [
+        "surface_gate"
+      ],
+      [
+        "broad"
+      ],
+      [
+        "vm",
+        21
+      ],
+      [
+        "game_pose"
+      ],
+      [
+        "trap",
+        121,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "alloc",
+        240
+      ],
+      [
+        "trap",
+        125,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "local"
+      ],
+      [
+        "trap",
+        126,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "compose"
+      ],
+      [
+        "surfaces"
+      ],
+      [
+        "group_broad"
+      ]
+    ],
+    "matrix_rows_written": [
+      0,
+      1
+    ],
+    "fraction": 0.2874999940395355,
+    "part": 202,
+    "entity": 19,
+    "point": [
+      2.875,
+      0.20000000298023224,
+      0.20000000298023224
+    ],
+    "state": {
+      "stamp": 12,
+      "game_time": 550,
+      "ready_bits": "ffffffffffffffffffffffffffffffff",
+      "axes": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "origins": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "arena_used_bytes": 256
+    }
+  },
+  "surface_warm_signed": {
+    "events": [
+      [
+        "surface_gate"
+      ],
+      [
+        "broad"
+      ],
+      [
+        "vm",
+        21
+      ],
+      [
+        "game_pose"
+      ],
+      [
+        "trap",
+        121,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "surfaces"
+      ],
+      [
+        "group_broad"
+      ]
+    ],
+    "matrix_rows_written": [],
+    "fraction": -0.01640513725578785,
+    "part": 202,
+    "entity": 19,
+    "point": [
+      2.875,
+      0.20000000298023224,
+      0.20000000298023224
+    ],
+    "state": {
+      "stamp": 12,
+      "game_time": 550,
+      "ready_bits": "ffffffffffffffffffffffffffffffff",
+      "axes": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "origins": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "arena_used_bytes": 256
+    }
+  },
+  "box_after_surface": {
+    "events": [
+      [
+        "broad"
+      ],
+      [
+        "vm",
+        21
+      ],
+      [
+        "game_pose"
+      ],
+      [
+        "trap",
+        121,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "boxes"
+      ]
+    ],
+    "matrix_rows_written": [],
+    "fraction": 0.10000000149011612,
+    "part": 202,
+    "entity": 19,
+    "point": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "state": {
+      "stamp": 12,
+      "game_time": 550,
+      "ready_bits": "ffffffffffffffffffffffffffffffff",
+      "axes": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "origins": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "arena_used_bytes": 256
+    }
+  },
+  "actor_controller_cold": {
+    "events": [
+      [
+        "broad"
+      ],
+      [
+        "vm",
+        21
+      ],
+      [
+        "game_pose"
+      ],
+      [
+        "trap",
+        121,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "alloc",
+        240
+      ],
+      [
+        "trap",
+        125,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "local"
+      ],
+      [
+        "actor_controller"
+      ],
+      [
+        "trap",
+        131
+      ],
+      [
+        "name_id"
+      ],
+      [
+        "trap",
+        140,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "trap",
+        139
+      ],
+      [
+        "trap",
+        126,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "compose"
+      ],
+      [
+        "boxes"
+      ]
+    ],
+    "matrix_rows_written": [
+      0,
+      1
+    ],
+    "fraction": 1.0,
+    "part": 0,
+    "entity": 2046,
+    "point": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "state": {
+      "stamp": 12,
+      "game_time": 550,
+      "ready_bits": "ffffffffffffffffffffffffffffffff",
+      "axes": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.9537169337272644,
+          0.0,
+          -0.30070579051971436,
+          0.0,
+          1.0,
+          0.0,
+          0.30070579051971436,
+          0.0,
+          0.9537169337272644
+        ]
+      ],
+      "origins": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0,
+          7.5
+        ]
+      ],
+      "arena_used_bytes": 256
+    }
+  },
+  "actor_controller_warm": {
+    "events": [
+      [
+        "broad"
+      ],
+      [
+        "vm",
+        21
+      ],
+      [
+        "game_pose"
+      ],
+      [
+        "trap",
+        121,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "boxes"
+      ]
+    ],
+    "matrix_rows_written": [],
+    "fraction": 1.0,
+    "part": 0,
+    "entity": 2046,
+    "point": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "state": {
+      "stamp": 12,
+      "game_time": 550,
+      "ready_bits": "ffffffffffffffffffffffffffffffff",
+      "axes": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.9537169337272644,
+          0.0,
+          -0.30070579051971436,
+          0.0,
+          1.0,
+          0.0,
+          0.30070579051971436,
+          0.0,
+          0.9537169337272644
+        ]
+      ],
+      "origins": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0,
+          7.5
+        ]
+      ],
+      "arena_used_bytes": 256
+    }
+  },
+  "actor_controller_game_time_only": {
+    "events": [
+      [
+        "broad"
+      ],
+      [
+        "vm",
+        21
+      ],
+      [
+        "game_pose"
+      ],
+      [
+        "trap",
+        121,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "boxes"
+      ]
+    ],
+    "matrix_rows_written": [],
+    "fraction": 1.0,
+    "part": 0,
+    "entity": 2046,
+    "point": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "state": {
+      "stamp": 12,
+      "game_time": 600,
+      "ready_bits": "ffffffffffffffffffffffffffffffff",
+      "axes": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.9537169337272644,
+          0.0,
+          -0.30070579051971436,
+          0.0,
+          1.0,
+          0.0,
+          0.30070579051971436,
+          0.0,
+          0.9537169337272644
+        ]
+      ],
+      "origins": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0,
+          7.5
+        ]
+      ],
+      "arena_used_bytes": 256
+    }
+  },
+  "actor_controller_new_stamp": {
+    "events": [
+      [
+        "broad"
+      ],
+      [
+        "vm",
+        21
+      ],
+      [
+        "game_pose"
+      ],
+      [
+        "trap",
+        121,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "alloc",
+        240
+      ],
+      [
+        "trap",
+        125,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "local"
+      ],
+      [
+        "actor_controller"
+      ],
+      [
+        "trap",
+        131
+      ],
+      [
+        "name_id"
+      ],
+      [
+        "trap",
+        140,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "trap",
+        139
+      ],
+      [
+        "trap",
+        126,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "compose"
+      ],
+      [
+        "boxes"
+      ]
+    ],
+    "matrix_rows_written": [
+      0,
+      1
+    ],
+    "fraction": 1.0,
+    "part": 0,
+    "entity": 2046,
+    "point": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "state": {
+      "stamp": 13,
+      "game_time": 600,
+      "ready_bits": "ffffffffffffffffffffffffffffffff",
+      "axes": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.8191520571708679,
+          0.0,
+          -0.5735764503479004,
+          0.0,
+          1.0,
+          0.0,
+          0.5735764503479004,
+          0.0,
+          0.8191520571708679
+        ]
+      ],
+      "origins": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0,
+          15.0
+        ]
+      ],
+      "arena_used_bytes": 256
+    }
+  },
+  "actor_controller_expiry_warm": {
+    "events": [
+      [
+        "broad"
+      ],
+      [
+        "vm",
+        21
+      ],
+      [
+        "game_pose"
+      ],
+      [
+        "trap",
+        121,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "boxes"
+      ]
+    ],
+    "matrix_rows_written": [],
+    "fraction": 1.0,
+    "part": 0,
+    "entity": 2046,
+    "point": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "state": {
+      "stamp": 12,
+      "game_time": 601,
+      "ready_bits": "ffffffffffffffffffffffffffffffff",
+      "axes": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.8191520571708679,
+          0.0,
+          -0.5735764503479004,
+          0.0,
+          1.0,
+          0.0,
+          0.5735764503479004,
+          0.0,
+          0.8191520571708679
+        ]
+      ],
+      "origins": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0,
+          15.0
+        ]
+      ],
+      "arena_used_bytes": 256
+    }
+  },
+  "actor_controller_expiry_new_stamp": {
+    "events": [
+      [
+        "broad"
+      ],
+      [
+        "vm",
+        21
+      ],
+      [
+        "game_pose"
+      ],
+      [
+        "trap",
+        121,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "alloc",
+        240
+      ],
+      [
+        "trap",
+        125,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "local"
+      ],
+      [
+        "actor_controller"
+      ],
+      [
+        "trap",
+        126,
+        "ffffffffffffffffffffffffffffffff"
+      ],
+      [
+        "compose"
+      ],
+      [
+        "boxes"
+      ]
+    ],
+    "matrix_rows_written": [
+      0,
+      1
+    ],
+    "fraction": 0.10000000149011612,
+    "part": 202,
+    "entity": 19,
+    "point": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "state": {
+      "stamp": 13,
+      "game_time": 601,
+      "ready_bits": "ffffffffffffffffffffffffffffffff",
+      "axes": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "origins": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "arena_used_bytes": 256
+    },
+    "controller_start_after": 0
+  }
+}
