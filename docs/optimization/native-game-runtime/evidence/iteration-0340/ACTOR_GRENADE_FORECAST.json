@@ -1,0 +1,461 @@
+{
+  "game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "controlled": [
+    "ENGINE results at GAME syscalls 0x34 and 0x3b",
+    "RNG choice",
+    "fixture entities, flags and times"
+  ],
+  "retail_constants": {
+    "radius_multiplier": 1.2000000476837158,
+    "trace_z_offset": 36.0,
+    "prediction_downward_probe_delta": 1.5
+  },
+  "cases": {
+    "cache_axis_0": {
+      "forecast": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "return_tick": 2001,
+      "out_tick": 2002,
+      "predictor_calls": [],
+      "trajectory_samples_ms": [],
+      "flight_traces": []
+    },
+    "cache_axis_1": {
+      "forecast": [
+        0.0,
+        2.0,
+        0.0
+      ],
+      "return_tick": 2001,
+      "out_tick": 2002,
+      "predictor_calls": [],
+      "trajectory_samples_ms": [],
+      "flight_traces": []
+    },
+    "cache_axis_2": {
+      "forecast": [
+        0.0,
+        0.0,
+        3.0
+      ],
+      "return_tick": 2001,
+      "out_tick": 2002,
+      "predictor_calls": [],
+      "trajectory_samples_ms": [],
+      "flight_traces": []
+    },
+    "duration_100": {
+      "forecast": [
+        10.0,
+        20.0,
+        30.0
+      ],
+      "return_tick": 650,
+      "out_tick": 650,
+      "predictor_calls": [
+        [
+          100,
+          11210223
+        ]
+      ],
+      "trajectory_samples_ms": [
+        550
+      ],
+      "flight_traces": []
+    },
+    "duration_101": {
+      "forecast": [
+        20.0,
+        20.0,
+        30.0
+      ],
+      "return_tick": 750,
+      "out_tick": 651,
+      "predictor_calls": [
+        [
+          101,
+          11210223
+        ]
+      ],
+      "trajectory_samples_ms": [
+        550,
+        650
+      ],
+      "flight_traces": [
+        [
+          [
+            10.0,
+            20.0,
+            30.0
+          ],
+          [
+            20.0,
+            20.0,
+            30.0
+          ]
+        ],
+        [
+          [
+            20.0,
+            20.0,
+            30.0
+          ],
+          [
+            20.0,
+            20.0,
+            28.5
+          ]
+        ]
+      ]
+    },
+    "duration_250": {
+      "forecast": [
+        30.0,
+        20.0,
+        30.0
+      ],
+      "return_tick": 850,
+      "out_tick": 800,
+      "predictor_calls": [
+        [
+          250,
+          11210223
+        ]
+      ],
+      "trajectory_samples_ms": [
+        550,
+        650,
+        750
+      ],
+      "flight_traces": [
+        [
+          [
+            10.0,
+            20.0,
+            30.0
+          ],
+          [
+            20.0,
+            20.0,
+            30.0
+          ]
+        ],
+        [
+          [
+            20.0,
+            20.0,
+            30.0
+          ],
+          [
+            20.0,
+            20.0,
+            28.5
+          ]
+        ],
+        [
+          [
+            20.0,
+            20.0,
+            30.0
+          ],
+          [
+            30.0,
+            20.0,
+            30.0
+          ]
+        ],
+        [
+          [
+            30.0,
+            20.0,
+            30.0
+          ],
+          [
+            30.0,
+            20.0,
+            28.5
+          ]
+        ]
+      ]
+    },
+    "bounce_flag_return_tick_without_impact": {
+      "forecast": [
+        30.0,
+        20.0,
+        30.0
+      ],
+      "return_tick": 800,
+      "out_tick": 800,
+      "predictor_calls": [
+        [
+          250,
+          11210223
+        ]
+      ],
+      "trajectory_samples_ms": [
+        550,
+        650,
+        750
+      ],
+      "flight_traces": [
+        [
+          [
+            10.0,
+            20.0,
+            30.0
+          ],
+          [
+            20.0,
+            20.0,
+            30.0
+          ]
+        ],
+        [
+          [
+            20.0,
+            20.0,
+            30.0
+          ],
+          [
+            20.0,
+            20.0,
+            28.5
+          ]
+        ],
+        [
+          [
+            20.0,
+            20.0,
+            30.0
+          ],
+          [
+            30.0,
+            20.0,
+            30.0
+          ]
+        ],
+        [
+          [
+            30.0,
+            20.0,
+            30.0
+          ],
+          [
+            30.0,
+            20.0,
+            28.5
+          ]
+        ]
+      ]
+    },
+    "start_solid_uses_current_origin_and_tick": {
+      "forecast": [
+        90.0,
+        60.0,
+        30.0
+      ],
+      "return_tick": 0,
+      "out_tick": 550,
+      "predictor_calls": [
+        [
+          250,
+          11210223
+        ]
+      ],
+      "trajectory_samples_ms": [
+        550,
+        650
+      ],
+      "flight_traces": [
+        [
+          [
+            10.0,
+            20.0,
+            30.0
+          ],
+          [
+            20.0,
+            20.0,
+            30.0
+          ]
+        ]
+      ]
+    },
+    "non_bouncing_impact_writes_both_ticks": {
+      "forecast": [
+        15.0,
+        20.0,
+        30.0
+      ],
+      "return_tick": 650,
+      "out_tick": 650,
+      "predictor_calls": [
+        [
+          250,
+          11210223
+        ]
+      ],
+      "trajectory_samples_ms": [
+        550,
+        650
+      ],
+      "flight_traces": [
+        [
+          [
+            10.0,
+            20.0,
+            30.0
+          ],
+          [
+            20.0,
+            20.0,
+            30.0
+          ]
+        ]
+      ]
+    },
+    "no_impact_surface_uses_current_origin_and_tick": {
+      "forecast": [
+        90.0,
+        60.0,
+        30.0
+      ],
+      "return_tick": 0,
+      "out_tick": 550,
+      "predictor_calls": [
+        [
+          250,
+          11210223
+        ]
+      ],
+      "trajectory_samples_ms": [
+        550,
+        650
+      ],
+      "flight_traces": [
+        [
+          [
+            10.0,
+            20.0,
+            30.0
+          ],
+          [
+            20.0,
+            20.0,
+            30.0
+          ]
+        ]
+      ]
+    },
+    "inside_clear": {
+      "reject": 0,
+      "path_traces": [
+        [
+          [
+            10.0,
+            20.0,
+            66.0
+          ],
+          [
+            13.800000190734863,
+            20.0,
+            66.0
+          ]
+        ]
+      ]
+    },
+    "inside_obstructed": {
+      "reject": 1,
+      "path_traces": [
+        [
+          [
+            10.0,
+            20.0,
+            66.0
+          ],
+          [
+            13.800000190734863,
+            20.0,
+            66.0
+          ]
+        ]
+      ]
+    },
+    "radius_equal": {
+      "reject": 0,
+      "path_traces": [
+        [
+          [
+            10.0,
+            20.0,
+            66.0
+          ],
+          [
+            14.800000190734863,
+            20.0,
+            66.0
+          ]
+        ]
+      ]
+    },
+    "radius_outside": {
+      "reject": 1,
+      "path_traces": []
+    },
+    "vertical_radius_outside": {
+      "reject": 1,
+      "path_traces": []
+    },
+    "writer_and_real_predictor_retain": {
+      "has_missile_reference": true,
+      "predictions": [
+        [
+          100,
+          11210223
+        ]
+      ],
+      "late_path_traces": [
+        [
+          [
+            10.0,
+            20.0,
+            66.0
+          ],
+          [
+            10.0,
+            20.0,
+            66.0
+          ]
+        ]
+      ],
+      "rng_calls": 1
+    },
+    "writer_and_real_predictor_clear": {
+      "has_missile_reference": false,
+      "predictions": [
+        [
+          100,
+          11210223
+        ]
+      ],
+      "late_path_traces": [
+        [
+          [
+            10.0,
+            20.0,
+            66.0
+          ],
+          [
+            10.0,
+            20.0,
+            66.0
+          ]
+        ]
+      ],
+      "rng_calls": 1
+    }
+  }
+}

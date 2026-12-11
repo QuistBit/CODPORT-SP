@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 339,
+  "last_completed_development_iteration": 340,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 275,
+    "completed_iterations_since_anchor": 276,
     "next_full_training_window": [
       70,
       72
@@ -82,6 +82,13 @@
     "status": "RETAIL_EVENT_ACQUISITION_HELD_STATE_AND_RESET_17_CASES",
     "production_implementation": "PENDING_FORECAST_ROUTE_AND_RETIREMENT_CONTRACT",
     "evidence": "evidence/iteration-0339/README.md"
+  },
+  "latest_actor_grenade_forecast": {
+    "iteration": 340,
+    "experiment": "E0342",
+    "status": "RETAIL_FORECAST_AND_ACTOR_LATE_GATE_17_CASES",
+    "production_implementation": "PENDING_ENGINE_QUERY_AND_FORECAST_INVALIDATION_CONTRACT",
+    "evidence": "evidence/iteration-0340/README.md"
   },
   "major_architecture_changes_since_anchor": [
     {
