@@ -1,0 +1,27 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "matched": [
+    "wall_dry",
+    "wet",
+    "body_both",
+    "trace_damping_only",
+    "target_refresh_only",
+    "slow_floor_body",
+    "speed_change_equal_100",
+    "floor_continuing",
+    "signed_hit_time"
+  ],
+  "x86_and_asan_stdout_identical": true,
+  "float32_vectors_identical": true,
+  "water_queries": 9,
+  "rng_calls": 8,
+  "forecast_recomputes": 2,
+  "original_observer_reaction": 2,
+  "observer_delivery_in_candidate": false,
+  "controls": [
+    "RNG refusal",
+    "target generation changed at draw",
+    "previous tick changed during water query",
+    "same-missile move, forecast, and bounce reentry refused"
+  ]
+}
