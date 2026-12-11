@@ -1,5 +1,11 @@
 # Допуск анимационных команд по фазам игрового тика
 
+## E0329 /0327 — исходный FLAGGED_ALL164 и runanim на тике 7000
+
+В обоих профилях Training исходный animscripts/run::main выполнил FLAGGED_ALL164/runanim на логическом тике 7000 в ранней фазе. Полный FaceFrameClosure и публикация регистрации прошли на предыдущей строке, затем штатные Step и Drain доставили runanim в VM. [E0329](evidence/iteration-0327/README.md)
+
+Пассивная GAME фиксирует реальный previous-row command, полное замыкание провайдера и переход от регистрации к доставке пакета. Контроль без подготовленного потомка отказывает внутри Locomotion до публикации. Семантика прочих фаз и полная кампания остаются в текущей очереди.
+
 ## E0309 — physical query provenance готова как неприменённый мост
 
 [Separate patch](evidence/iteration-0307/README.md):Session exact-forwarded lease/issuedVMreceipt/runtime/Task/time иactual Game clock adapter exactphysicalrequest/current/context.32plain/32ASan наorigins750/16200;foreign/copied/expired/privateoutput/time/epoch fences,transport success иlatecertificate retirement. Actual layouts/clockbodies compiled;profile/range/bootstrap dependencies controlled.
