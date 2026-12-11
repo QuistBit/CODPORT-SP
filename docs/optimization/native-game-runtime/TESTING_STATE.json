@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 370,
+  "last_completed_development_iteration": 371,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 306,
+    "completed_iterations_since_anchor": 307,
     "next_full_training_window": [
       70,
       72
@@ -180,6 +180,20 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_native_grenade_physical_phase": {
+    "iteration": 371,
+    "experiment": "E0373",
+    "status": "UNAPPLIED_NATIVE_PHYSICAL_FLIGHT_PHASE_X86_ASAN_GAME_CGAME_ABI",
+    "original_cases": 10,
+    "physical_cases": 13,
+    "engine_wire_profile": "118C",
+    "production_units": {
+      "game": 60,
+      "cgame": 33
+    },
+    "next": "CONNECT_PREMOTION_ACTOR_EVENT_OBSERVER_AND_MISSILE_DISPATCH",
+    "evidence": "evidence/iteration-0371/README.md"
   },
   "latest_original_actor_bounce_observer": {
     "iteration": 370,

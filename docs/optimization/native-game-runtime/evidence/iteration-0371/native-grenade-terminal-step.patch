@@ -1,0 +1,805 @@
+diff --git a/src/cgame/cg_cod1_grenade_feedback.h b/src/cgame/cg_cod1_grenade_feedback.h
+--- a/src/cgame/cg_cod1_grenade_feedback.h
++++ b/src/cgame/cg_cod1_grenade_feedback.h
+@@ -8,6 +8,7 @@
+ #define CG_COD1_GRENADE_FEEDBACK_H
+ #include "../game/bg_cod1_inventory.h"
+ #include "../game/bg_cod1_soundalias.h"
++#include "../game/bg_cod1_grenade_terminal.h"
+ 
+ #define CG_COD1_FEEDBACK_VARIANTS 16
+ #define CG_COD1_FEEDBACK_CSV_LIMIT (1024 * 1024)
+@@ -250,8 +251,35 @@
+     return le;
+ }
+ 
++static int CG_Cod1GrenadeMaterial(int material) {
++    switch (material) {
++    case 3: return CG_CF_CARPET;
++    case 6: return CG_CF_DIRT;
++    case 9: return CG_CF_GLASS;
++    case 10: return CG_CF_GRASS;
++    case 11: return CG_CF_GRAVEL;
++    case 13: return CG_CF_METAL;
++    case 19: return CG_CF_SNOW;
++    case 20: return CG_CF_WATER;
++    case 21: return CG_CF_WOOD;
++    default: return CG_CF_DEFAULT;
++    }
++}
++
++void CG_Cod1NativeGrenadeBounce(const entityState_t *state,const vec3_t origin) {
++    const cwDef_t *weapon=CW_WeaponDef(state->weapon);
++    int material;
++
++    if (!weapon || Q_stricmp(CW_String(weapon,"weaponType"),"grenade") ||
++        state->eventParm<0 || state->eventParm>31)
++        return;
++    material=CG_Cod1GrenadeMaterial(state->eventParm);
++    CG_Cod1RegisterGrenadeFeedback();
++    CG_Cod1FeedbackPlay(CG_Cod1FeedbackBank(cg_cod1Feedback.bounce,material),origin);
++}
++
+ static qboolean CG_Cod1GrenadeExplosion(int weapon, const vec3_t origin,
+-    const vec3_t direction, int surfFlags) {
++    const vec3_t direction, int surfFlags,const cod1GrenadeTerminalEvent_t *terminal) {
+     const cwDef_t *def = CW_WeaponDef(weapon);
+     const cgCod1FeedbackSounds *sound;
+     trace_t ground;
+@@ -264,13 +292,19 @@
+     CG_Cod1RegisterGrenadeFeedback();
+     VectorCopy(direction, up);
+     if (VectorNormalize(up) < 0.01f) VectorSet(up, 0, 0, 1);
+-    VectorCopy(origin, start); start[2] += 4;
+-    VectorCopy(origin, end); end[2] -= 28;
+-    CG_Trace(&ground, start, NULL, NULL, end, ENTITYNUM_NONE, MASK_SOLID);
+-    onGround = !ground.startsolid && !ground.allsolid && ground.fraction < 1.0f;
+-    wet = (CG_PointContents(origin, ENTITYNUM_NONE) & MASK_WATER) != 0;
+-    material = wet ? CG_CF_WATER : CG_Cod1FeedbackSurface(onGround ?
+-        (unsigned int)ground.surfaceFlags : (unsigned int)surfFlags);
++    if (terminal) {
++        onGround=qfalse;
++        wet=terminal->material==20;
++        material=CG_Cod1GrenadeMaterial(terminal->material);
++    } else {
++        VectorCopy(origin, start); start[2] += 4;
++        VectorCopy(origin, end); end[2] -= 28;
++        CG_Trace(&ground, start, NULL, NULL, end, ENTITYNUM_NONE, MASK_SOLID);
++        onGround = !ground.startsolid && !ground.allsolid && ground.fraction < 1.0f;
++        wet = (CG_PointContents(origin, ENTITYNUM_NONE) & MASK_WATER) != 0;
++        material = wet ? CG_CF_WATER : CG_Cod1FeedbackSurface(onGround ?
++            (unsigned int)ground.surfaceFlags : (unsigned int)surfFlags);
++    }
+     root = CW_WeaponRoot(weapon);
+     sound = CG_Cod1FeedbackBank(cg_cod1Feedback.explode, material);
+     if (root >= 0 && root < CW_MAX_DEFS && cg_cod1Feedback.weaponExplode[root].count)
+@@ -337,4 +371,17 @@
+     CG_StartShakeCamera(0.15f, 1000, start, 600);
+     return qtrue;
+ }
++
++void CG_Cod1GrenadeTerminal(const entityState_t *state,const vec3_t origin) {
++    cod1GrenadeTerminalEvent_t event;
++    vec3_t direction;
++
++    if (!CGT_ReadTerminal(state,&event))
++        return;
++    if (!event.surface && event.effect!=2)
++        VectorSet(direction,0,0,1);
++    else
++        ByteToDir(event.effect==2 ? event.direction : event.normal,direction);
++    CG_Cod1GrenadeExplosion(state->weapon,origin,direction,0,&event);
++}
+ #endif
+diff --git a/src/cgame/cg_event.c b/src/cgame/cg_event.c
+--- a/src/cgame/cg_event.c
++++ b/src/cgame/cg_event.c
+@@ -2296,6 +2296,14 @@
+ 		CG_MissileHitWall( es->weapon, 0, position, dir, 0 ); // (SA) modified to send missilehitwall surface parameters
+ 		break;
+ 
++    case EV_COD1_GRENADE_BOUNCE:
++        CG_Cod1NativeGrenadeBounce(es,position);
++        break;
++
++    case EV_COD1_GRENADE_TERMINAL:
++        CG_Cod1GrenadeTerminal(es,position);
++        break;
++
+     case EV_COD1_MATERIAL_IMPACT:
+         CG_Cod1MaterialImpact(es);
+         break;
+diff --git a/src/cgame/cg_local.h b/src/cgame/cg_local.h
+--- a/src/cgame/cg_local.h
++++ b/src/cgame/cg_local.h
+@@ -2640,6 +2640,8 @@
+ void CG_Cod1MuzzleInfo_f(void);
+ void CG_Cod1ResetGrenadeFeedback(void);
+ qboolean CG_Cod1GrenadeBounce(int weapon, const vec3_t origin, int packedFlags);
++void CG_Cod1GrenadeTerminal(const entityState_t *state,const vec3_t origin);
++void CG_Cod1NativeGrenadeBounce(const entityState_t *state,const vec3_t origin);
+ 
+ qhandle_t CG_Cod1ScopeShader(void);
+ void CG_Cod1ScopeCenter(float *x,float *y);
+diff --git a/src/cgame/cg_weapons.c b/src/cgame/cg_weapons.c
+--- a/src/cgame/cg_weapons.c
++++ b/src/cgame/cg_weapons.c
+@@ -4898,7 +4898,7 @@
+ 		return;
+ 	}
+ 
+-	if (CG_Cod1GrenadeExplosion(weapon, origin, dir, surfFlags)) return;
++	if (CG_Cod1GrenadeExplosion(weapon, origin, dir, surfFlags,NULL)) return;
+ 	if(weapon==WP_MK1 || weapon==WP_RGD33)weapon=WP_GRENADE_PINEAPPLE;
+ 	switch ( weapon ) {
+ 	case WP_KNIFE:
+@@ -5434,7 +5434,7 @@
+ 	vec3_t sprVel;
+ //	int				i,j;
+ 
+-	if (CG_Cod1GrenadeExplosion(weapon, origin, dir, 0)) return;
++	if (CG_Cod1GrenadeExplosion(weapon, origin, dir, 0,NULL)) return;
+ 
+ 	mark = 0;
+ 	radius = 32;
+@@ -5511,7 +5511,7 @@
+ void CG_MissileHitPlayer( centity_t *cent, int weapon, vec3_t origin, vec3_t dir, int entityNum ) {
+ 	int i;
+ 
+-	if (CG_Cod1GrenadeExplosion(weapon, origin, dir, 0)) return;
++	if (CG_Cod1GrenadeExplosion(weapon, origin, dir, 0,NULL)) return;
+ 	CG_Bleed( origin, entityNum );
+ 
+ 	// some weapons will make an explosion with the blood, while
+diff --git a/src/game/bg_cod1_grenade_terminal.h b/src/game/bg_cod1_grenade_terminal.h
+new file mode 100644
+--- /dev/null
++++ b/src/game/bg_cod1_grenade_terminal.h
+@@ -0,0 +1,38 @@
++/* CoD grenade terminal data uses the existing entity/event field widths. */
++#ifndef BG_COD1_GRENADE_TERMINAL_H
++#define BG_COD1_GRENADE_TERMINAL_H
++
++#define COD1_GRENADE_TERMINAL_TAG 0x47520000u
++
++typedef struct {
++    int effect, material, normal, direction;
++    qboolean markedHit, surface;
++} cod1GrenadeTerminalEvent_t;
++
++static ID_INLINE qboolean CGT_PackTerminal(entityState_t *state,const cod1GrenadeTerminalEvent_t *event) {
++    if (event->effect<0 || event->effect>3 || event->material<0 || event->material>31 ||
++        event->normal<0 || event->normal>=NUMVERTEXNORMALS ||
++        event->direction<0 || event->direction>=NUMVERTEXNORMALS)
++        return qfalse;
++    state->time2=(int)(COD1_GRENADE_TERMINAL_TAG|(unsigned)event->material|
++        ((unsigned)event->effect<<5)|(event->markedHit ? 0x80u : 0)|(event->surface ? 0x100u : 0));
++    state->frame=event->direction;
++    return qtrue;
++}
++
++/* Once CG_EntityEvent selects the event it supplies the sequential parameter. */
++static ID_INLINE qboolean CGT_ReadTerminal(const entityState_t *state,cod1GrenadeTerminalEvent_t *event) {
++    const unsigned tag=(unsigned)state->time2;
++
++    if ((tag&~0x1ffu)!=COD1_GRENADE_TERMINAL_TAG || state->eventParm<0 ||
++        state->eventParm>=NUMVERTEXNORMALS || state->frame<0 || state->frame>=NUMVERTEXNORMALS)
++        return qfalse;
++    event->effect=(tag>>5)&3u;
++    event->material=tag&31u;
++    event->markedHit=(tag&0x80u)!=0;
++    event->surface=(tag&0x100u)!=0;
++    event->normal=state->eventParm;
++    event->direction=state->frame;
++    return qtrue;
++}
++#endif
+diff --git a/src/game/bg_misc.c b/src/game/bg_misc.c
+--- a/src/game/bg_misc.c
++++ b/src/game/bg_misc.c
+@@ -4455,6 +4455,8 @@
+     "EV_COD1_TURRET_SHOT",
+     "EV_COD1_TURRET_IMPACT",
+     "EV_COD1_MATERIAL_IMPACT",
++    "EV_COD1_GRENADE_TERMINAL",
++    "EV_COD1_GRENADE_BOUNCE",
+ 	"EV_MAX_EVENTS"
+ };
+ 
+diff --git a/src/game/bg_public.h b/src/game/bg_public.h
+--- a/src/game/bg_public.h
++++ b/src/game/bg_public.h
+@@ -897,6 +897,8 @@
+ 	EV_COD1_TURRET_SHOT,
+     EV_COD1_TURRET_IMPACT,
+     EV_COD1_MATERIAL_IMPACT,
++    EV_COD1_GRENADE_TERMINAL,
++    EV_COD1_GRENADE_BOUNCE,
+ 
+ 	EV_MAX_EVENTS   // just added as an 'endcap'
+ 
+diff --git a/src/game/g_cod1_actor_grenade.h b/src/game/g_cod1_actor_grenade.h
+--- a/src/game/g_cod1_actor_grenade.h
++++ b/src/game/g_cod1_actor_grenade.h
+@@ -25,4 +25,7 @@
+ cod1ActorGrenadeResult_t G_Cod1ActorGrenadeRecompute(const GscEntityRef *actor, const vec3_t base,
+     const vec3_t offset, cod1ActorArcMode_t mode, qboolean allowHeld, cod1ActorGrenadeSolution_t *out);
+ cod1ActorGrenadeResult_t G_Cod1ActorGrenadeThrowNew(const GscEntityRef *actor, GscEntityRef *out);
++int G_Cod1ActorGrenadeClearObserved(const GscEntityRef *missile);
++int G_Cod1ActorGrenadeHasBounceObservers(const GscEntityRef *missile);
++
+ #endif
+diff --git a/src/game/g_cod1_native_grenade.h b/src/game/g_cod1_native_grenade.h
+--- a/src/game/g_cod1_native_grenade.h
++++ b/src/game/g_cod1_native_grenade.h
+@@ -30,7 +30,8 @@
+ 
+ typedef struct {
+     cod1LocationTraceResult_t contact;
+-    vec3_t start, direction;
++    vec3_t start, direction, published;
++    GscEntityRef target;
+ } cod1NativeGrenadeMove_t;
+ 
+ int G_Cod1NativeGrenadeSegment(const GscEntityRef *shot,const vec3_t start,const vec3_t end);
+@@ -63,5 +64,12 @@
+ int G_Cod1NativeGrenadeCachedForecast(const GscEntityRef *ref,cod1NativeGrenadeForecast_t *out);
+ int G_Cod1NativeGrenadeStorageProtected(const void *pointer,size_t bytes);
+ void G_Cod1NativeGrenadeRetire(const GscEntityRef *ref);
++/* Called by the checked native dispatcher after contact damage/bounce routing. */
++int G_Cod1NativeGrenadeImpactFinish(const GscEntityRef *ref,const cod1LocationTraceResult_t *contact,
++    const GscEntityRef *target,const vec3_t start,qboolean markedHit);
++/* Fuse returns 1 for an exact not-yet-due or fully dispatched grenade. */
++int G_Cod1NativeGrenadeFuse(const GscEntityRef *ref);
++/* Physical phase after the original pre-motion Actor event. */
++int G_Cod1NativeGrenadeFlightStep(const GscEntityRef *ref);
+ 
+ #endif
+diff --git a/src/game/g_cod1_native_grenade.inc b/src/game/g_cod1_native_grenade.inc
+--- a/src/game/g_cod1_native_grenade.inc
++++ b/src/game/g_cod1_native_grenade.inc
+@@ -19,6 +19,7 @@
+ 
+ static uint64_t cod1GrenadeCreationEpoch;
+ static void NativeGrenadeRegister(const GscEntityRef *ref);
++static void NativeGrenadeRecordLauncher(const GscEntityRef *ref,const GscEntityRef *launcher);
+ static int NativeGrenadeRegistered(const GscEntityRef *ref);
+ 
+ static int NativeGrenadeOverlap(const void *left, size_t leftSize, const void *right, size_t rightSize) {
+@@ -258,6 +259,7 @@
+         !NativeGrenadeLaunchCurrent(&creation, missile))
+         goto done;
+     NativeGrenadeRegister(&creation.missile);
++    NativeGrenadeRecordLauncher(&creation.missile,&creation.request.owner);
+     *out = creation.missile;
+     success = 1;
+ done:
+diff --git a/src/game/g_cod1_native_grenade_bounce.inc b/src/game/g_cod1_native_grenade_bounce.inc
+--- a/src/game/g_cod1_native_grenade_bounce.inc
++++ b/src/game/g_cod1_native_grenade_bounce.inc
+@@ -102,7 +102,7 @@
+     return 1;
+ }
+ 
+-int G_Cod1NativeGrenadeBounce(const GscEntityRef *ref,const cod1LocationTraceResult_t *contact,
++static int NativeGrenadeBounce(const GscEntityRef *ref,const cod1LocationTraceResult_t *contact,
+     const GscEntityRef *target,cod1NativeGrenadeBounce_t *out) {
+     C1GrenadeTraceOwner owner;
+     C1GrenadeForecastOwner *record=NativeGrenadeForecastOwner(ref);
+@@ -112,7 +112,7 @@
+     GscEntityRef hitTarget;
+     int success;
+ 
+-    if (!record || record->moving || record->calculating || record->bouncing || !contact || !out ||
++    if (!record || record->moving || record->calculating || record->bouncing || record->terminal || !contact || !out ||
+         !G_Cod1LocationImportReady() || G_Cod1EntityStorageProtected(out,sizeof(*out)) ||
+         G_Cod1NativeGrenadeStorageProtected(out,sizeof(*out)) ||
+         NativeGrenadeOverlap(out,sizeof(*out),g_entities,sizeof(g_entities)) ||
+@@ -149,3 +149,10 @@
+     }
+     return 0;
+ }
++
++int G_Cod1NativeGrenadeBounce(const GscEntityRef *ref,const cod1LocationTraceResult_t *contact,
++    const GscEntityRef *target,cod1NativeGrenadeBounce_t *out) {
++    const C1GrenadeForecastOwner *record=NativeGrenadeForecastOwner(ref);
++
++    return record && !record->stepping ? NativeGrenadeBounce(ref,contact,target,out) : 0;
++}
+diff --git a/src/game/g_cod1_native_grenade_forecast.inc b/src/game/g_cod1_native_grenade_forecast.inc
+--- a/src/game/g_cod1_native_grenade_forecast.inc
++++ b/src/game/g_cod1_native_grenade_forecast.inc
+@@ -125,9 +125,9 @@
+ /* Keep the forecast with its missile allocation without changing the existing
+  * gentity_t size or the legacy save record. */
+ typedef struct {
+-    GscEntityRef ref;
++    GscEntityRef ref,launcher;
+     cod1NativeGrenadeForecast_t forecast;
+-    qboolean calculating, moving, bouncing;
++    qboolean calculating, moving, bouncing, terminal, stepping;
+ } C1GrenadeForecastOwner;
+ 
+ static C1GrenadeForecastOwner nativeGrenadeForecasts[MAX_GENTITIES];
+@@ -153,6 +153,10 @@
+ 
+ static void NativeGrenadeRegister(const GscEntityRef *ref) {
+     nativeGrenadeForecasts[ref->slot]=(C1GrenadeForecastOwner){.ref=*ref};
++}
++
++static void NativeGrenadeRecordLauncher(const GscEntityRef *ref,const GscEntityRef *launcher) {
++    nativeGrenadeForecasts[ref->slot].launcher=*launcher;
+ }
+ 
+ void G_Cod1NativeGrenadeRetire(const GscEntityRef *ref) {
+@@ -201,5 +205,5 @@
+ int G_Cod1NativeGrenadeCachedForecast(const GscEntityRef *ref,cod1NativeGrenadeForecast_t *out) {
+     const C1GrenadeForecastOwner *record=NativeGrenadeForecastOwner(ref);
+ 
+-    return record && !record->bouncing && NativeGrenadeCachedForecast(ref,out);
+-}
++    return record && !record->bouncing && !record->terminal && NativeGrenadeCachedForecast(ref,out);
++}
+diff --git a/src/game/g_cod1_native_grenade_move.inc b/src/game/g_cod1_native_grenade_move.inc
+--- a/src/game/g_cod1_native_grenade_move.inc
++++ b/src/game/g_cod1_native_grenade_move.inc
+@@ -64,8 +64,14 @@
+         }
+     }
+ 
++    if (trace->fraction!=1 && trace->entityNum>=0 && trace->entityNum<ENTITYNUM_WORLD &&
++        trace->entityNum!=(int)owner->ref.slot)
++        G_Cod1EntityCapture(g_entities+trace->entityNum,&result->target);
++    VectorCopy(owner->origin,result->published);
+     trap_LinkEntity(missile);
+-    return NativeGrenadeRayCurrent(owner) ? COD1_NATIVE_GRENADE_RAY_READY : COD1_NATIVE_GRENADE_RAY_UNAVAILABLE;
++    return NativeGrenadeRayCurrent(owner) &&
++        (!result->target.epoch || G_Cod1EntitySameAllocation(&result->target)) ?
++        COD1_NATIVE_GRENADE_RAY_READY : COD1_NATIVE_GRENADE_RAY_UNAVAILABLE;
+ 
+ unavailable:
+     if (level.time==owner->now && G_Cod1EntitySameAllocation(&owner->ref) &&
+@@ -128,7 +134,7 @@
+     return 0;
+ }
+ 
+-int G_Cod1NativeGrenadeMove(const GscEntityRef *ref,
++static int NativeGrenadeMove(const GscEntityRef *ref,
+     int (*publishWater)(void *,const cod1NativeGrenadeWater_t *),void *context,
+     cod1NativeGrenadeMove_t *out) {
+     C1GrenadeTraceOwner owner;
+@@ -136,7 +142,7 @@
+     cod1NativeGrenadeMove_t move={0};
+     int status;
+ 
+-    if (!record || record->moving || record->bouncing || !publishWater || !out || !G_Cod1LocationImportReady() ||
++    if (!record || record->moving || record->bouncing || record->terminal || !publishWater || !out || !G_Cod1LocationImportReady() ||
+         G_Cod1EntityStorageProtected(out,sizeof(*out)) ||
+         NativeGrenadeOverlap(out,sizeof(*out),g_entities,sizeof(g_entities)) ||
+         NativeGrenadeOverlap(out,sizeof(*out),g_clients,sizeof(g_clients)) ||
+@@ -158,3 +164,11 @@
+     }
+     return status;
+ }
++
++int G_Cod1NativeGrenadeMove(const GscEntityRef *ref,
++    int (*publishWater)(void *,const cod1NativeGrenadeWater_t *),void *context,
++    cod1NativeGrenadeMove_t *out) {
++    const C1GrenadeForecastOwner *record=NativeGrenadeForecastOwner(ref);
++
++    return record && !record->stepping ? NativeGrenadeMove(ref,publishWater,context,out) : COD1_NATIVE_GRENADE_RAY_UNAVAILABLE;
++}
+diff --git a/src/game/g_cod1_native_grenade_step.inc b/src/game/g_cod1_native_grenade_step.inc
+new file mode 100644
+--- /dev/null
++++ b/src/game/g_cod1_native_grenade_step.inc
+@@ -0,0 +1,120 @@
++/* The native entity dispatcher supplies the pre-motion AI event before here.
++ * This physical path never runs the separate legacy RTCW missile owner. */
++static int NativeGrenadeStepBounce(const cod1GrenadeTerminal_t *terminal,
++    const cod1LocationTraceResult_t *contact,const GscEntityRef *target,qboolean notifySurface) {
++    cod1NativeGrenadeBounce_t bounce;
++    gentity_t *missile=g_entities+terminal->ref.slot;
++
++    if (!NativeGrenadeBounce(&terminal->ref,contact,target,&bounce) ||
++        level.time!=terminal->now || !G_Cod1EntitySameAllocation(&terminal->ref) ||
++        missile->s.eType!=ET_MISSILE)
++        return 0;
++    /* The observer selection is real. Delivering its state-specific
++     * callbacks is still required before admitting this body collision. */
++    if (bounce.observersPending && G_Cod1ActorGrenadeHasBounceObservers(&terminal->ref))
++        return 0;
++    if (notifySurface && bounce.audible && !contact->trace.startsolid) {
++        if (missile->classname && !strcmp(missile->classname,"flamebarrel"))
++            G_AddEvent(missile,EV_FLAMEBARREL_BOUNCE,0);
++        else
++            G_AddEvent(missile,EV_COD1_GRENADE_BOUNCE,NativeGrenadeTerminalMaterial(&contact->trace));
++    }
++    return 1;
++}
++
++static int NativeGrenadeStepImpact(cod1GrenadeTerminal_t *terminal,const cod1NativeGrenadeMove_t *move) {
++    gentity_t *missile=g_entities+terminal->ref.slot;
++    gentity_t *other;
++    const GscEntityRef *target=move->target.epoch ? &move->target : NULL;
++    const trace_t *trace=&move->contact.trace;
++    qboolean markedHit=qfalse,impact=missile->cod1ImpactExplode;
++    vec3_t velocity,point;
++
++    if (target) {
++        if (!G_Cod1EntitySameAllocation(target))
++            return 0;
++        other=g_entities+target->slot;
++    } else {
++        if (trace->entityNum!=ENTITYNUM_WORLD)
++            return 0;
++        other=&g_entities[ENTITYNUM_WORLD];
++    }
++    if (other->takedamage) {
++        if (missile->damage) {
++            gentity_t *launcher=g_entities+terminal->launcher.slot;
++
++            markedHit=(other!=launcher && launcher->client && other->client &&
++                other->client->ps.stats[STAT_HEALTH]>0);
++            BG_EvaluateTrajectoryDelta(&missile->s.pos,terminal->now,velocity);
++            if (!NativeGrenadeVector(velocity))
++                return 0;
++            if (VectorLength(velocity)==0)
++                velocity[2]=1;
++            VectorCopy(terminal->origin,point);
++            G_Damage(other,missile,launcher,velocity,point,missile->damage,0,missile->methodOfDeath);
++            if (!NativeGrenadeTerminalCurrent(terminal,ET_MISSILE) || !NativeGrenadeLauncherCurrent(terminal))
++                return 0;
++        }
++        if (!impact)
++            return NativeGrenadeStepBounce(terminal,&move->contact,target,qfalse);
++    } else if (missile->s.eFlags&(EF_BOUNCE|EF_BOUNCE_HALF)) {
++        if (!NativeGrenadeStepBounce(terminal,&move->contact,target,qtrue))
++            return 0;
++        if (!impact)
++            return 1;
++    }
++    if (!NativeGrenadeLauncherCurrent(terminal))
++        return 0;
++    return NativeGrenadeImpactFinish(&terminal->ref,&move->contact,target,move->start,markedHit);
++}
++
++static int NativeGrenadeStep(cod1GrenadeTerminal_t *terminal) {
++    cod1NativeGrenadeMove_t move;
++    gentity_t *missile=g_entities+terminal->ref.slot;
++    int motion=NativeGrenadeMove(&terminal->ref,G_Cod1NativeGrenadePublishWater,NULL,&move);
++
++    if (motion==COD1_NATIVE_GRENADE_RAY_STILL)
++        return NativeGrenadeFuse(&terminal->ref);
++    if (motion!=COD1_NATIVE_GRENADE_RAY_READY)
++        return 0;
++    VectorCopy(move.published,terminal->origin);
++    if (!NativeGrenadeTerminalCurrent(terminal,ET_MISSILE) || !NativeGrenadeLauncherCurrent(terminal) ||
++        !G_Cod1NativeGrenadeSegment(&terminal->ref,move.start,move.published) ||
++        !NativeGrenadeTerminalCurrent(terminal,ET_MISSILE) || !NativeGrenadeLauncherCurrent(terminal))
++        return 0;
++    if (move.contact.trace.fraction!=1) {
++        if (move.contact.trace.surfaceFlags&SURF_NOIMPACT) {
++            G_FreeEntity(missile);
++            return !G_Cod1EntitySameAllocation(&terminal->ref);
++        }
++        if (!NativeGrenadeStepImpact(terminal,&move))
++            return 0;
++        if (!G_Cod1EntitySameAllocation(&terminal->ref) || level.time!=terminal->now)
++            return 0;
++        if (missile->s.eType!=ET_MISSILE)
++            return 1;
++    }
++    return NativeGrenadeFuse(&terminal->ref);
++}
++
++int G_Cod1NativeGrenadeFlightStep(const GscEntityRef *ref) {
++    C1GrenadeForecastOwner *record=NativeGrenadeForecastOwner(ref);
++    cod1GrenadeTerminal_t terminal;
++    int result;
++
++    if (!record || record->stepping || record->moving || record->calculating || record->bouncing ||
++        record->terminal || !G_Cod1EntitySameAllocation(ref) || !record->launcher.epoch)
++        return 0;
++    terminal.ref=*ref;
++    terminal.launcher=record->launcher;
++    terminal.now=level.time;
++    VectorCopy(g_entities[ref->slot].r.currentOrigin,terminal.origin);
++    if (!NativeGrenadeTerminalCurrent(&terminal,ET_MISSILE) || !NativeGrenadeLauncherCurrent(&terminal))
++        return 0;
++    record->stepping=qtrue;
++    result=NativeGrenadeStep(&terminal);
++    record=NativeGrenadeForecastOwner(&terminal.ref);
++    if (record)
++        record->stepping=qfalse;
++    return result;
++}
+diff --git a/src/game/g_cod1_native_grenade_terminal.inc b/src/game/g_cod1_native_grenade_terminal.inc
+new file mode 100644
+--- /dev/null
++++ b/src/game/g_cod1_native_grenade_terminal.inc
+@@ -0,0 +1,227 @@
++#include "bg_cod1_grenade_terminal.h"
++#include "g_cod1_actor_grenade.h"
++
++typedef struct {
++    GscEntityRef ref,launcher;
++    vec3_t origin;
++    int now;
++} cod1GrenadeTerminal_t;
++
++static int NativeGrenadeTerminalCurrent(const cod1GrenadeTerminal_t *terminal,int type) {
++    const gentity_t *missile;
++
++    if (level.time!=terminal->now || !G_Cod1EntitySameAllocation(&terminal->ref))
++        return 0;
++    missile=g_entities+terminal->ref.slot;
++    return missile->s.eType==type && VectorCompare(missile->r.currentOrigin,terminal->origin);
++}
++
++static int NativeGrenadeLauncherCurrent(const cod1GrenadeTerminal_t *terminal) {
++    const gentity_t *missile=g_entities+terminal->ref.slot;
++
++    return G_Cod1EntitySameAllocation(&terminal->launcher) &&
++        missile->parent==g_entities+terminal->launcher.slot && missile->r.ownerNum==(int)terminal->launcher.slot;
++}
++
++static int NativeGrenadeTerminalBegin(const GscEntityRef *ref,cod1GrenadeTerminal_t *terminal) {
++    C1GrenadeForecastOwner *record=NativeGrenadeForecastOwner(ref);
++
++    if (!record || record->moving || record->calculating || record->bouncing || record->terminal ||
++        !record->launcher.epoch || !G_Cod1EntitySameAllocation(ref))
++        return 0;
++    terminal->ref=*ref;
++    terminal->launcher=record->launcher;
++    terminal->now=level.time;
++    VectorCopy(g_entities[ref->slot].r.currentOrigin,terminal->origin);
++    if (!NativeGrenadeTerminalCurrent(terminal,ET_MISSILE) || !NativeGrenadeLauncherCurrent(terminal))
++        return 0;
++    record->terminal=qtrue;
++    return 1;
++}
++
++static int NativeGrenadeTerminalEnd(const cod1GrenadeTerminal_t *terminal,int success) {
++    C1GrenadeForecastOwner *record=NativeGrenadeForecastOwner(&terminal->ref);
++
++    if (!record)
++        return 0;
++    record->terminal=qfalse;
++    return success;
++}
++
++static int NativeGrenadeTerminalMaterial(const trace_t *trace) {
++    const int bits=CI_TraceBits(trace);
++    return bits&CI_KNOWN ? bits&31 : 0;
++}
++
++static int NativeGrenadeTerminalDirection(const vec3_t start,const vec3_t end,const trace_t *trace) {
++    vec3_t reflected,normal;
++    float projection;
++
++    VectorCopy(trace->plane.normal,normal);
++    if (trace->fraction==1)
++        return DirToByte(normal);
++    VectorSubtract(end,start,reflected);
++    VectorNormalize(reflected);
++    projection=-2.0f*DotProduct(reflected,normal);
++    VectorMA(reflected,projection,normal,reflected);
++    return DirToByte(reflected);
++}
++
++static void NativeGrenadeTerminalState(cod1GrenadeTerminal_t *terminal,const vec3_t origin) {
++    gentity_t *missile=g_entities+terminal->ref.slot;
++
++    VectorCopy(origin,terminal->origin);
++    G_SetOrigin(missile,terminal->origin);
++    missile->s.eType=ET_GENERAL;
++    missile->nextthink=0;
++    missile->freeAfterEvent=qtrue;
++    missile->eventTime=terminal->now;
++    missile->r.eventTime=terminal->now;
++}
++
++static int NativeGrenadeTerminalLink(const cod1GrenadeTerminal_t *terminal,
++    const GscEntityRef *hit,qboolean timed,qboolean blast) {
++    gentity_t *missile=g_entities+terminal->ref.slot;
++    gentity_t *launcher=g_entities+terminal->launcher.slot;
++    gentity_t *ignore=timed ? missile : &g_entities[ENTITYNUM_WORLD];
++    vec3_t origin;
++
++    if (hit && G_Cod1EntitySameAllocation(hit))
++        ignore=g_entities+hit->slot;
++    if (blast && missile->splashDamage) {
++        if (!NativeGrenadeLauncherCurrent(terminal))
++            return 0;
++        VectorCopy(terminal->origin,origin);
++        G_Cod1RadiusDamage(origin,launcher,missile->splashDamage,missile->cod1ExplosionOuterDamage,
++            missile->splashRadius,ignore,missile->splashMethodOfDeath);
++        if (!NativeGrenadeTerminalCurrent(terminal,ET_GENERAL))
++            return 0;
++    }
++    trap_LinkEntity(missile);
++    return NativeGrenadeTerminalCurrent(terminal,ET_GENERAL);
++}
++
++static int NativeGrenadeExpire(cod1GrenadeTerminal_t *terminal) {
++    gentity_t *missile=g_entities+terminal->ref.slot;
++    cod1SpatialTraceQuery_t down={0};
++    cod1LocationPointRequest_t medium={COD1_LOCATION_POINT_VERSION,sizeof(medium),{0,0,0},-1,CONTENTS_WATER};
++    vec3_t point,previous,normal;
++    cod1GrenadeTerminalEvent_t event={0};
++    trace_t floor={0};
++    uint32_t water=0;
++
++    event.effect=missile->cod1ExplosionType;
++    if (event.effect<0 || event.effect>3 || !NativeGrenadeTrajectoryPosition(&missile->s.pos,terminal->now,point))
++        return 0;
++    VectorCopy(terminal->origin,previous);
++    VectorCopy(point,terminal->origin);
++    G_SetOrigin(missile,terminal->origin);
++    if (!G_Cod1ActorGrenadeClearObserved(&terminal->ref) || !NativeGrenadeTerminalCurrent(terminal,ET_MISSILE))
++        return 0;
++    NativeGrenadeTerminalState(terminal,point);
++    if (missile->classname && !strcmp(missile->classname,"flamebarrel"))
++        return NativeGrenadeTerminalLink(terminal,NULL,qtrue,qfalse);
++
++    down.version=COD1_SPATIAL_VERSION;
++    down.bytes=sizeof(down);
++    VectorCopy(point,down.start);
++    VectorCopy(point,down.end);
++    down.end[2]-=16.0f;
++    down.passEntity[0]=(int)terminal->ref.slot;
++    down.passEntity[1]=ENTITYNUM_NONE;
++    down.contentsMask=0x11;
++    if (trap_Cod1SpatialBoxTrace(&down,&floor)!=COD1_SPATIAL_OK ||
++        !NativeGrenadeTerminalCurrent(terminal,ET_GENERAL) || !NativeGrenadeVector(floor.plane.normal) ||
++        !(floor.fraction>=0 && floor.fraction<=1))
++        return 0;
++
++    VectorCopy(floor.plane.normal,normal);
++    event.normal=DirToByte(normal);
++    event.direction=event.effect==2 ? NativeGrenadeTerminalDirection(previous,point,&floor) : 0;
++    event.surface=floor.fraction<1;
++    G_AddEvent(missile,EV_COD1_GRENADE_TERMINAL,event.normal);
++    VectorCopy(point,medium.point);
++    if (trap_Cod1LocationPoint(&medium,&water)!=COD1_SPATIAL_OK || (water!=0 && water!=CONTENTS_WATER) ||
++        !NativeGrenadeTerminalCurrent(terminal,ET_GENERAL))
++        return 0;
++    event.material=water ? 20 : NativeGrenadeTerminalMaterial(&floor);
++    return CGT_PackTerminal(&missile->s,&event) && NativeGrenadeTerminalLink(terminal,NULL,qtrue,qtrue);
++}
++
++static int NativeGrenadeFuse(const GscEntityRef *ref) {
++    cod1GrenadeTerminal_t terminal;
++    gentity_t *missile;
++    int result;
++
++    if (!NativeGrenadeTerminalBegin(ref,&terminal))
++        return 0;
++    missile=g_entities+ref->slot;
++    if (missile->nextthink<=0 || missile->nextthink>terminal.now)
++        return NativeGrenadeTerminalEnd(&terminal,1);
++    /* Signed GAME deadline. A synchronous callback observes a consumed fuse. */
++    missile->nextthink=0;
++    result=NativeGrenadeExpire(&terminal);
++    return NativeGrenadeTerminalEnd(&terminal,result);
++}
++
++static int NativeGrenadeImpactFinish(const GscEntityRef *ref,const cod1LocationTraceResult_t *contact,
++    const GscEntityRef *target,const vec3_t start,qboolean markedHit) {
++    cod1GrenadeTerminal_t terminal;
++    cod1GrenadeTerminalEvent_t event={0};
++    cod1LocationTraceResult_t hit;
++    GscEntityRef targetIdentity;
++    gentity_t *missile;
++    vec3_t flightStart,normal;
++    int result=0;
++
++    if (!contact || !start || !NativeGrenadeVector(start))
++        return 0;
++    hit=*contact;
++    VectorCopy(start,flightStart);
++    if (!NativeGrenadeRayReply(&hit) || hit.trace.fraction==1 || (hit.trace.surfaceFlags&SURF_NOIMPACT) ||
++        (target ? (target->slot>=ENTITYNUM_WORLD || hit.trace.entityNum!=(int)target->slot) :
++                  hit.trace.entityNum!=ENTITYNUM_WORLD))
++        return 0;
++    if (target) {
++        targetIdentity=*target;
++        target=&targetIdentity;
++    }
++    if (!NativeGrenadeTerminalBegin(ref,&terminal))
++        return 0;
++
++    missile=g_entities+terminal.ref.slot;
++    event.effect=missile->cod1ExplosionType;
++    if (event.effect<0 || event.effect>3)
++        goto done;
++    if (missile->damage &&
++        (!G_Cod1NativeGrenadeImpactBrush(&terminal.ref,&terminal.launcher,terminal.origin,hit.trace.endpos) ||
++         !NativeGrenadeTerminalCurrent(&terminal,ET_MISSILE) || !NativeGrenadeLauncherCurrent(&terminal)))
++        goto done;
++    event.markedHit=markedHit;
++    event.surface=qtrue;
++    VectorCopy(hit.trace.plane.normal,normal);
++    event.normal=DirToByte(normal);
++    event.direction=event.effect==2 ? NativeGrenadeTerminalDirection(flightStart,terminal.origin,&hit.trace) : 0;
++    event.material=NativeGrenadeTerminalMaterial(&hit.trace);
++    G_AddEvent(missile,EV_COD1_GRENADE_TERMINAL,event.normal);
++    if (!CGT_PackTerminal(&missile->s,&event))
++        goto done;
++    NativeGrenadeTerminalState(&terminal,hit.trace.endpos);
++    result=NativeGrenadeTerminalLink(&terminal,target,qfalse,qtrue);
++
++done:
++    return NativeGrenadeTerminalEnd(&terminal,result);
++}
++
++int G_Cod1NativeGrenadeFuse(const GscEntityRef *ref) {
++    const C1GrenadeForecastOwner *record=NativeGrenadeForecastOwner(ref);
++
++    return record && !record->stepping && NativeGrenadeFuse(ref);
++}
++
++int G_Cod1NativeGrenadeImpactFinish(const GscEntityRef *ref,const cod1LocationTraceResult_t *contact,
++    const GscEntityRef *target,const vec3_t start,qboolean markedHit) {
++    const C1GrenadeForecastOwner *record=NativeGrenadeForecastOwner(ref);
++
++    return record && !record->stepping && NativeGrenadeImpactFinish(ref,contact,target,start,markedHit);
++}
+diff --git a/src/game/g_missile.c b/src/game/g_missile.c
+--- a/src/game/g_missile.c
++++ b/src/game/g_missile.c
+@@ -951,6 +951,8 @@
+ #include "g_cod1_native_grenade_forecast.inc"
+ #include "g_cod1_native_grenade_move.inc"
+ #include "g_cod1_native_grenade_bounce.inc"
++#include "g_cod1_native_grenade_terminal.inc"
++#include "g_cod1_native_grenade_step.inc"
+ #endif
+ 
+ gentity_t *fire_grenade( gentity_t *self, vec3_t start, vec3_t dir, int grenadeWPID ) {
+diff --git a/src/game/gsc_host/g_cod1_actor_grenade.inc b/src/game/gsc_host/g_cod1_actor_grenade.inc
+--- a/src/game/gsc_host/g_cod1_actor_grenade.inc
++++ b/src/game/gsc_host/g_cod1_actor_grenade.inc
+@@ -392,3 +392,41 @@
+     ActorGrenadeEnd(&call);
+     return status;
+ }
++
++
++static int ActorGrenadeObserverCurrent(const cod1ActorRecord_t *actor,unsigned index,
++    const GscEntityRef *missile) {
++    cod1ActorLease_t lease;
++
++    return actor->activation>=0 && ActorRefEqual(&actor->grenade1164,missile) &&
++        ActorGrenadeSentient(&actor->owner,&lease) && lease.kind==COD1_ACTOR_LEASE_ACTOR &&
++        lease.actorIndex==index && lease.serial==actor->serial;
++}
++
++/* Timed terminal entry removes observer references before the physical missile
++ * becomes an event entity. Slot retirement is separate. */
++int G_Cod1ActorGrenadeClearObserved(const GscEntityRef *missile) {
++    unsigned i;
++
++    if (!G_Cod1EntitySameAllocation(missile) || g_entities[missile->slot].s.eType!=ET_MISSILE)
++        return 0;
++    for (i=0;i<COD1_ACTOR_CAPACITY;++i) {
++        cod1ActorRecord_t *actor=cod1Actors+i;
++        if (ActorGrenadeObserverCurrent(actor,i,missile))
++            memset(&actor->grenade1164,0,sizeof(actor->grenade1164));
++    }
++    return 1;
++}
++
++int G_Cod1ActorGrenadeHasBounceObservers(const GscEntityRef *missile) {
++    unsigned i;
++
++    if (!G_Cod1EntitySameAllocation(missile))
++        return 0;
++    for (i=0;i<COD1_ACTOR_CAPACITY;++i) {
++        const cod1ActorRecord_t *actor=cod1Actors+i;
++        if (actor->critical.stack[0]==5 && ActorGrenadeObserverCurrent(actor,i,missile))
++            return 1;
++    }
++    return 0;
++}
