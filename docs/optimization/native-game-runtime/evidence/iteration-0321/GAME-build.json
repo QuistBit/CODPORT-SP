@@ -1,0 +1,351 @@
+{
+  "experiment": "E0323",
+  "production_changed": false,
+  "builds": {
+    "proposal": {
+      "experiment": "E0323",
+      "source_parent": "d7c492f9576fbf0bfae8f27b2e9d2cefa1ae5747",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "diagnostic_observer": false,
+      "translation_units": 60,
+      "warnings": 2090,
+      "C4013": 0,
+      "abi": "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device",
+      "dll": {
+        "bytes": 4099072,
+        "sha256": "96f263b6176227fba452191f9d2c1c13c7a768c401028d243f47766f419f5d55"
+      },
+      "build_input_hash_basis": "exact raw compiler bytes",
+      "inputs": {
+        "src/game/cod1_gsc/gsc_fixture.c": {
+          "bytes": 510353,
+          "sha256": "71ae5bc558d1ba783fdfa0d4245bad3e79e84741c2796fa50dab4529ebe76d0a",
+          "translation_units": [
+            "gsc_fixture.c.json"
+          ]
+        },
+        "src/game/cod1_gsc/gsc_vm_spatial_natives.inc": {
+          "bytes": 9799,
+          "sha256": "2c0a0a39e4acb5669f987194521e6d7b79ffa0c04b7892233d73af63b2dcb5ed",
+          "translation_units": [
+            "gsc_fixture.c.json"
+          ]
+        },
+        "src/game/cod1_gsc/gsc_session.c": {
+          "bytes": 218957,
+          "sha256": "0918ad58e1115d15f8563ee9e09abb939351ad1dd789e832ba9f4bb84e93b8eb",
+          "translation_units": [
+            "gsc_session.c.json"
+          ]
+        },
+        "src/game/cod1_gsc/gsc_spatial_borrow.h": {
+          "bytes": 2203,
+          "sha256": "2c54d08edf59367d1736bf15bc829c50431db0b24ff5bcf4952dc8e870fef2d3",
+          "translation_units": [
+            "gsc_fixture.c.json",
+            "gsc_session.c.json",
+            "g_cod1_entity_host.c.json",
+            "g_cod1_gsc_test.c.json"
+          ]
+        },
+        "src/game/cod1_gsc/gsc_session_animation_namespace.inc": {
+          "bytes": 19669,
+          "sha256": "a6f329e85896d779e64c4d4a5714669508dc74ae9db0e5964901b0f32d3dd152",
+          "translation_units": [
+            "gsc_session.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_training_turret_host.inc": {
+          "bytes": 69612,
+          "sha256": "a75267a30c71d0e1a057963b08e927946e225f2914047b8d9d4357edc30765db",
+          "translation_units": [
+            "g_cod1_gsc_test.c.json"
+          ]
+        },
+        "src/game/g_cod1_spatial_borrow.h": {
+          "bytes": 1150,
+          "sha256": "fc6acf6697e48eb6ac364858e1aa1cc6ae170e7fecdb432269b7e468a80ed026",
+          "translation_units": [
+            "g_cod1_entity_host.c.json",
+            "g_cod1_gsc_test.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_actor_pose_read.h": {
+          "bytes": 1624,
+          "sha256": "6a6d3315cea4eb8e7b4ac1168d82a13497aa3ab456134ab7e45753cea276ec1e",
+          "translation_units": [
+            "g_cod1_entity_host.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_actor_pose_read.inc": {
+          "bytes": 8217,
+          "sha256": "37e7da1def5540ce9f38ae7d2629319b9829176938138c898d32f498b6333552",
+          "translation_units": [
+            "g_cod1_entity_host.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_actor_face_frame.inc": {
+          "bytes": 41511,
+          "sha256": "39c317e82a2b479a679e1176e5d372207fabdbf8cc2ac50a72cbfbcb788f4842",
+          "translation_units": [
+            "g_cod1_entity_host.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_actor_scripted_frame.inc": {
+          "bytes": 17291,
+          "sha256": "e7f22c489e4fd4f7094f07ad49f34ae93798ca2a49ece107ecfd6c1c212b1b57",
+          "translation_units": [
+            "g_cod1_entity_host.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_actor_look_host.inc": {
+          "bytes": 27156,
+          "sha256": "16674a8345609dc6b58990a7ec056ef4e2bddc87d8c24785428ca97e2aef0109",
+          "translation_units": [
+            "g_cod1_entity_host.c.json"
+          ]
+        },
+        "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc": {
+          "bytes": 8302,
+          "sha256": "ec1ae060d4858866d70cc142700798b505b54ad716111bbb43aaded2e6da0dbf",
+          "translation_units": [
+            "gsc_fixture.c.json"
+          ]
+        },
+        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc": {
+          "bytes": 31219,
+          "sha256": "10b5542490ae8c87412b3520b3608db1c92418d9059a2267d4245053103f5055",
+          "translation_units": [
+            "gsc_fixture.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_actor_controller_animation.inc": {
+          "bytes": 9879,
+          "sha256": "2e4f268d2f3097ab11aeb428e8c21b15cd4b74671d5f5cabf98ad163d4b3780b",
+          "translation_units": [
+            "g_cod1_entity_host.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_actor_face_tags.inc": {
+          "bytes": 18365,
+          "sha256": "c2424c4a86be78e386d3dc07aa3d42e5ca5488869b8223b7a4e5ddd03f657706",
+          "translation_units": [
+            "g_cod1_entity_host.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_actor_source_pose.inc": {
+          "bytes": 4847,
+          "sha256": "8da8656c7b7e2c4854d287d51fbcd68f59a87636029299656c4b690c6c55f7d2",
+          "translation_units": [
+            "g_cod1_entity_host.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_actor_source_tags.inc": {
+          "bytes": 2426,
+          "sha256": "e29ad3019892152363a3c2758262d7f45e45e82df8b106eb45f02205d399cb56",
+          "translation_units": [
+            "g_cod1_entity_host.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_game_spatial.inc": {
+          "bytes": 7341,
+          "sha256": "6fa95a2488d7e25d9dd8d772e3cbf1745f65fe9184123f757d62064e4aa78740",
+          "translation_units": [
+            "g_cod1_gsc_test.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_gsc_test.c": {
+          "bytes": 188252,
+          "sha256": "5c761f8099c6721897dbd68ba956e20fc3abbf02183664baba0d6175a11e7ea7",
+          "translation_units": [
+            "g_cod1_gsc_test.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_native_thread_frame.inc": {
+          "bytes": 12629,
+          "sha256": "57f6e5779f6020664d39d181d9cea5b90da0aee31dbb567a0b3910450390abda",
+          "translation_units": [
+            "g_cod1_gsc_test.c.json"
+          ]
+        }
+      },
+      "distributed": false
+    },
+    "same_source_with_native_diagnostics": {
+      "experiment": "E0323",
+      "source_parent": "d7c492f9576fbf0bfae8f27b2e9d2cefa1ae5747",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "diagnostic_observer": true,
+      "translation_units": 60,
+      "warnings": 2090,
+      "C4013": 0,
+      "abi": "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device",
+      "dll": {
+        "bytes": 4108800,
+        "sha256": "dd5bd4e1351e2588a23ce5eee6abacd2c5994c9c33ca0297e4b4ad1357abb38b"
+      },
+      "build_input_hash_basis": "exact raw compiler bytes",
+      "inputs": {
+        "src/game/cod1_gsc/gsc_fixture.c": {
+          "bytes": 510353,
+          "sha256": "71ae5bc558d1ba783fdfa0d4245bad3e79e84741c2796fa50dab4529ebe76d0a",
+          "translation_units": [
+            "gsc_fixture.c.json"
+          ]
+        },
+        "src/game/cod1_gsc/gsc_vm_spatial_natives.inc": {
+          "bytes": 9799,
+          "sha256": "2c0a0a39e4acb5669f987194521e6d7b79ffa0c04b7892233d73af63b2dcb5ed",
+          "translation_units": [
+            "gsc_fixture.c.json"
+          ]
+        },
+        "src/game/cod1_gsc/gsc_session.c": {
+          "bytes": 219627,
+          "sha256": "61a0962443af62bb1bd9e9aab6e7735a40c9c2351c54a172e60790ca62427203",
+          "translation_units": [
+            "gsc_session.c.json"
+          ]
+        },
+        "src/game/cod1_gsc/gsc_spatial_borrow.h": {
+          "bytes": 2203,
+          "sha256": "2c54d08edf59367d1736bf15bc829c50431db0b24ff5bcf4952dc8e870fef2d3",
+          "translation_units": [
+            "gsc_fixture.c.json",
+            "gsc_session.c.json",
+            "g_cod1_entity_host.c.json",
+            "g_cod1_gsc_test.c.json"
+          ]
+        },
+        "src/game/cod1_gsc/gsc_session_animation_namespace.inc": {
+          "bytes": 19669,
+          "sha256": "a6f329e85896d779e64c4d4a5714669508dc74ae9db0e5964901b0f32d3dd152",
+          "translation_units": [
+            "gsc_session.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_training_turret_host.inc": {
+          "bytes": 69612,
+          "sha256": "a75267a30c71d0e1a057963b08e927946e225f2914047b8d9d4357edc30765db",
+          "translation_units": [
+            "g_cod1_gsc_test.c.json"
+          ]
+        },
+        "src/game/g_cod1_spatial_borrow.h": {
+          "bytes": 1150,
+          "sha256": "fc6acf6697e48eb6ac364858e1aa1cc6ae170e7fecdb432269b7e468a80ed026",
+          "translation_units": [
+            "g_cod1_entity_host.c.json",
+            "g_cod1_gsc_test.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_actor_pose_read.h": {
+          "bytes": 1624,
+          "sha256": "6a6d3315cea4eb8e7b4ac1168d82a13497aa3ab456134ab7e45753cea276ec1e",
+          "translation_units": [
+            "g_cod1_entity_host.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_actor_pose_read.inc": {
+          "bytes": 8217,
+          "sha256": "37e7da1def5540ce9f38ae7d2629319b9829176938138c898d32f498b6333552",
+          "translation_units": [
+            "g_cod1_entity_host.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_actor_face_frame.inc": {
+          "bytes": 41511,
+          "sha256": "39c317e82a2b479a679e1176e5d372207fabdbf8cc2ac50a72cbfbcb788f4842",
+          "translation_units": [
+            "g_cod1_entity_host.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_actor_scripted_frame.inc": {
+          "bytes": 17560,
+          "sha256": "0e9024003306e2f5150512d23d4a609d3db9f43b54c94af97fe11ec5d695644e",
+          "translation_units": [
+            "g_cod1_entity_host.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_actor_look_host.inc": {
+          "bytes": 34045,
+          "sha256": "01d02a6a66ea7009316de095dabab7665a0d5240f051fefb4f2de77d6c96a478",
+          "translation_units": [
+            "g_cod1_entity_host.c.json"
+          ]
+        },
+        "src/game/cod1_gsc/gsc_vm_r243_actor_script_context.inc": {
+          "bytes": 9605,
+          "sha256": "4c067aadd9ccaff60e60997c929c33e9fc2213193491905026a4b0497a858cf3",
+          "translation_units": [
+            "gsc_fixture.c.json"
+          ]
+        },
+        "src/game/cod1_gsc/gsc_vm_r243_controller_driver.inc": {
+          "bytes": 31219,
+          "sha256": "10b5542490ae8c87412b3520b3608db1c92418d9059a2267d4245053103f5055",
+          "translation_units": [
+            "gsc_fixture.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_actor_controller_animation.inc": {
+          "bytes": 10295,
+          "sha256": "4f675a9697c50257d9c42704469d933f192bd08602a85677ae6f5951ff002f7a",
+          "translation_units": [
+            "g_cod1_entity_host.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_actor_face_tags.inc": {
+          "bytes": 18365,
+          "sha256": "c2424c4a86be78e386d3dc07aa3d42e5ca5488869b8223b7a4e5ddd03f657706",
+          "translation_units": [
+            "g_cod1_entity_host.c.json"
+          ]
+        },
+        "src/game/cod1_gsc/gsc_vm_r237_frame_buckets.inc": {
+          "bytes": 17347,
+          "sha256": "9b899b51e119fd115430c3da4291ea46017c22ed989098dcdc523ef5b4e4a9c7",
+          "translation_units": [
+            "gsc_fixture.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_actor_source_pose.inc": {
+          "bytes": 4847,
+          "sha256": "8da8656c7b7e2c4854d287d51fbcd68f59a87636029299656c4b690c6c55f7d2",
+          "translation_units": [
+            "g_cod1_entity_host.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_actor_source_tags.inc": {
+          "bytes": 2426,
+          "sha256": "e29ad3019892152363a3c2758262d7f45e45e82df8b106eb45f02205d399cb56",
+          "translation_units": [
+            "g_cod1_entity_host.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_native_thread_frame.inc": {
+          "bytes": 12744,
+          "sha256": "b87131a49a42c21d175751db008f6dbf22a501e2d46642b475d3a350ff741626",
+          "translation_units": [
+            "g_cod1_gsc_test.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_game_spatial.inc": {
+          "bytes": 7935,
+          "sha256": "2bd6b61a6ccf274b8368bea17d6fd9f3ff515a8e9ff6e110386c470228780a38",
+          "translation_units": [
+            "g_cod1_gsc_test.c.json"
+          ]
+        },
+        "src/game/gsc_host/g_cod1_gsc_test.c": {
+          "bytes": 188947,
+          "sha256": "00d1b26d4793fe0e19ece64b268e3b075afa652f12fe4aafc8672f12f9805e44",
+          "translation_units": [
+            "g_cod1_gsc_test.c.json"
+          ]
+        }
+      },
+      "distributed": false
+    }
+  }
+}

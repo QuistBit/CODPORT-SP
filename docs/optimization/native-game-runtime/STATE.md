@@ -1,5 +1,11 @@
 # Состояние Native Campaign Restoration
 
+**0321/E0323 — общий пространственный адаптер GAME Session.** В отдельном патче обе точки установки spatial теперь используют один физический адаптер GAME Session. В Training холодный GetEye актёра прошёл ASB, повтор использовал кэш текущего тика, а частичный шаг возобновился. На us_intro тестовый GSC вызвал GetEye реального игрока через World backend в двух последовательных кадрах. [E0323](evidence/iteration-0321/README.md)
+
+Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent d7c492f9576fbf0bfae8f27b2e9d2cefa1ae5747. Technical321/count257/fullattempt69/passnull/frontier86/reject236/geometry118/review206. 64 plain/64 ASan, две окончательные сборки GAME x86 и ABI 77/59. Итоговые прогоны Training Actor и прямой us_intro World. Патч сохранён неприменённым.
+
+**Следующий конкретный шаг.** USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Разобрать стоимость цепочки Session→GAME→Actor при сопоставимой работе. Измерить объём и число копий заголовков и деревьев, аллокации снимков, вызовы проверки владельца и шаги task_member на запрос. Использовать отдельно открытый Actor GetEye, частичный ASB/SourcePose и кэш того же тика. World player и brush оставить самостоятельными потребителями; для иных карт допуск Actor должен идти от реально установленного владельца. Перед активацией провести достаточную общую игровую приёмку и проверить штатный Elder→Foley в training::go_gate:316 при доступном вводе. Logical7000 и полный Training→us_intro остаются открытыми.
+
 **0320/E0322 — поздний отзыв строки и банка ASB.** В двух контролируемых прогонах холодный GetEye успел выбрать ASB и подготовить матрицу на 1050 мс. Отзыв готовой строки или банка ASB в финальном EntityValidate остановил выдачу. Аллокация получателя осталась действующей. Отзыв общего банка закрыл допуск частичного окна. Байты выхода VM и кэша сохранились. VM завершила текущий шаг ошибкой владения. [E0322](evidence/iteration-0320/README.md)
 
 Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent 887bcd55791311cdd58b95fd29b80b16c323391d. Technical320/count256/fullattempt69/passnull/frontier86/reject236/geometry118/review206. Одна приватная сборка GAME x86, ABI 77/59 и два игровых отказа на финальной границе ASB.
