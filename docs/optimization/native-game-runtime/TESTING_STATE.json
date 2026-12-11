@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 335,
+  "last_completed_development_iteration": 336,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 271,
+    "completed_iterations_since_anchor": 272,
     "next_full_training_window": [
       70,
       72
@@ -44,16 +44,25 @@
     "game_duration_cap_is_acceptance_rule": false
   },
   "last_full_training_attempt": {
-    "iteration": 335,
-    "experiment": "E0337",
-    "status": "PLAYER_DIED_FROM_ORIGINAL_PLANTED_CHARGE",
-    "intended_scope": "Natural Training completion to us_intro and initial Pathfinder original-script execution",
-    "actual_scope": "Original objectives 1–9 completed, charge picked up and planted, player died",
+    "iteration": 336,
+    "experiment": "E0338",
+    "status": "TRAINING_AND_BRIEFING_PASS_PATHFINDER_SCRIPT_PENDING",
+    "intended_scope": "Natural Training completion, us_intro briefing and initial Pathfinder original-script execution",
+    "actual_scope": "All Training goals, stock victory UI, all 20 authored briefing clips, natural Pathfinder map load. Pathfinder GSC still pending.",
     "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
-    "evidence": "evidence/iteration-0335/README.md"
+    "evidence": "evidence/iteration-0336/README.md"
   },
-  "last_full_training_pass": null,
-  "full_training_baseline_status": "UNVERIFIED: no complete Training -> us_intro acceptance recorded",
+  "last_full_training_pass": {
+    "iteration": 336,
+    "experiment": "E0338",
+    "status": "PASS",
+    "intended_scope": "Natural Training completion, us_intro briefing and initial Pathfinder original-script execution",
+    "actual_scope": "All Training goals, stock victory UI, all 20 authored briefing clips, natural Pathfinder map load. Pathfinder GSC still pending.",
+    "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+    "evidence": "evidence/iteration-0336/README.md",
+    "scope": "Natural Training completion and transition into running original us_intro, diagnostic E0333 plus E0336 GAME; unrelated integrated build not yet accepted"
+  },
+  "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
   "major_architecture_changes_since_anchor": [
     {
       "id": "E0070-required-declarations-core",
