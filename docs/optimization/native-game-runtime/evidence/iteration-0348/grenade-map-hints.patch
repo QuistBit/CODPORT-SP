@@ -1,0 +1,247 @@
+diff --git a/src/game/g_cod1_grenade_hints.h b/src/game/g_cod1_grenade_hints.h
+new file mode 100644
+--- /dev/null
++++ b/src/game/g_cod1_grenade_hints.h
+@@ -0,0 +1,13 @@
++#ifndef G_COD1_GRENADE_HINTS_H
++#define G_COD1_GRENADE_HINTS_H
++#include "q_shared.h"
++#include <stdint.h>
++
++typedef struct {
++    uint64_t epoch;
++    unsigned count;
++} cod1GrenadeHintView_t;
++
++int G_Cod1GrenadeHintView(cod1GrenadeHintView_t *out);
++int G_Cod1GrenadeHintRead(const cod1GrenadeHintView_t *view, unsigned index, vec3_t out);
++#endif
+diff --git a/src/game/g_cod1_grenade_hints.inc b/src/game/g_cod1_grenade_hints.inc
+new file mode 100644
+--- /dev/null
++++ b/src/game/g_cod1_grenade_hints.inc
+@@ -0,0 +1,67 @@
++/* Map spawn owns the original copied coordinates (GAME 2005C7C0).
++ * A hint has no live entity after class dispatch. Only the map epoch
++ * can authorize a borrower of the authored-order list. */
++#include "g_cod1_grenade_hints.h"
++#include <math.h>
++
++#define COD1_GRENADE_HINT_CAPACITY 128
++
++static struct {
++    cod1GrenadeHintView_t view;
++    vec3_t locations[COD1_GRENADE_HINT_CAPACITY];
++    int ready;
++} cod1GrenadeHints;
++
++static void Cod1GrenadeHintsBegin(void) {
++    cod1GrenadeHints.view.epoch = g_cod1MapEntities ? G_Cod1EntityMapEpoch() : 0;
++    cod1GrenadeHints.view.count = 0;
++    cod1GrenadeHints.ready = 0;
++}
++
++static void Cod1GrenadeHintsFinish(void) {
++    cod1GrenadeHints.ready = cod1GrenadeHints.view.epoch &&
++                             cod1GrenadeHints.view.epoch == G_Cod1EntityMapEpoch();
++}
++
++static qboolean Cod1GrenadeHintSpawn(gentity_t *entity) {
++    GscEntityRef ref;
++    uint64_t epoch = cod1GrenadeHints.view.epoch;
++    unsigned count = cod1GrenadeHints.view.count;
++    const float *origin = entity->r.currentOrigin;
++
++    if (!epoch || !level.spawning || cod1GrenadeHints.ready ||
++        !G_Cod1EntityCapture(entity, &ref) || ref.epoch != epoch ||
++        !isfinite(origin[0]) || !isfinite(origin[1]) || !isfinite(origin[2])) {
++        G_Error("CoD1 info_grenade_hint has no current BSP allocation or valid origin");
++        return qfalse;
++    }
++    if (count >= COD1_GRENADE_HINT_CAPACITY) {
++        G_Error("MAX_GRENADE_HINTS (%d) exceeded\n", COD1_GRENADE_HINT_CAPACITY);
++        return qfalse;
++    }
++    VectorCopy(origin, cod1GrenadeHints.locations[count]);
++    cod1GrenadeHints.view.count = count + 1;
++    G_FreeEntity(entity);
++    if (G_Cod1EntitySameAllocation(&ref)) {
++        G_Error("CoD1 info_grenade_hint allocation survived class dispatch");
++        return qfalse;
++    }
++    return epoch == G_Cod1EntityMapEpoch();
++}
++
++int G_Cod1GrenadeHintView(cod1GrenadeHintView_t *out) {
++    if (!out || !cod1GrenadeHints.ready || level.spawning ||
++        cod1GrenadeHints.view.epoch != G_Cod1EntityMapEpoch())
++        return 0;
++    *out = cod1GrenadeHints.view;
++    return 1;
++}
++
++int G_Cod1GrenadeHintRead(const cod1GrenadeHintView_t *view, unsigned index, vec3_t out) {
++    cod1GrenadeHintView_t current;
++    if (!view || !out || !G_Cod1GrenadeHintView(&current) ||
++        view->epoch != current.epoch || view->count != current.count || index >= view->count)
++        return 0;
++    VectorCopy(cod1GrenadeHints.locations[index], out);
++    return 1;
++}
+diff --git a/src/game/g_spawn.c b/src/game/g_spawn.c
+--- a/src/game/g_spawn.c
++++ b/src/game/g_spawn.c
+@@ -43,0 +44 @@
++#include "g_cod1_grenade_hints.inc"
+@@ -739,0 +741,4 @@
++#if defined(COD1_GSC_TEST_WIP) && COD1_GSC_TEST_WIP
++		if ( !strcmp(ent->classname, "info_grenade_hint") )
++			return Cod1GrenadeHintSpawn(ent);
++#endif
+@@ -1174,0 +1180 @@
++	Cod1GrenadeHintsBegin();
+@@ -1235,0 +1242 @@
++	Cod1GrenadeHintsFinish();
+diff --git a/src/game/gsc_host/g_cod1_actor_grenade_arc.h b/src/game/gsc_host/g_cod1_actor_grenade_arc.h
+--- a/src/game/gsc_host/g_cod1_actor_grenade_arc.h
++++ b/src/game/gsc_host/g_cod1_actor_grenade_arc.h
+@@ -6,0 +7 @@
++#include "../g_cod1_grenade_hints.h"
+@@ -91,0 +93,80 @@
++    return 1;
++}
++
++static float C1AG_NormalizeXY(float *x, float *y) {
++    float length = C1AG_Float(sqrt(C1AG_Float((double)*x * *x + (double)*y * *y)));
++    if (length != 0.0f) {
++        float inverse = C1AG_Float(1.0 / length);
++        *x = C1AG_Float((double)*x * inverse);
++        *y = C1AG_Float((double)*y * inverse);
++    }
++    return length;
++}
++
++/* 2005CBE0 uses the direction back toward the shooter for the scripted XY
++ * offset. Z is added directly. The resulting target is 75% along the chord. */
++static void C1AG_Launch(const vec3_t origin, const vec3_t target, const vec3_t offset,
++                        vec3_t launch, vec3_t aim) {
++    float x = C1AG_Float((double)origin[0] - target[0]);
++    float y = C1AG_Float((double)origin[1] - target[1]);
++    double launchZ = (double)origin[2] + offset[2];
++    float delta;
++    int i;
++
++    C1AG_NormalizeXY(&x,&y);
++    launch[0] = C1AG_Float(((double)x * offset[0] + origin[0]) - (double)y * offset[1]);
++    launch[1] = C1AG_Float(((double)y * offset[0] + (double)x * offset[1]) + origin[1]);
++    launch[2] = C1AG_Float(launchZ);
++    for (i = 0; i < 2; ++i) {
++        delta = C1AG_Float(((double)target[i] - launch[i]) * 0.75);
++        aim[i] = C1AG_Float((double)delta + launch[i]);
++    }
++    delta = C1AG_Float((double)target[2] - launchZ);
++    aim[2] = C1AG_Float((double)C1AG_Float((double)delta * 0.75) + launchZ);
++}
++
++/* 2005CE20 chooses the first reachable hint in the map owner's order.
++ * 2000E0C0 normalizes XY and leaves the original Z difference. */
++static int C1AG_HintVelocity(const vec3_t start, const vec3_t target, const vec3_t hint,
++                            float gravity, vec3_t landing, vec3_t velocity) {
++    double height, forward, missX, missY, denominator, scale, vertical;
++    float dx, dy, dz, hx, hy, distance, hintDistance, speed;
++
++    if (!C1AG_FiniteVector(start) || !C1AG_FiniteVector(target) ||
++        !C1AG_FiniteVector(hint) || !isfinite(gravity) || gravity <= 0.0f)
++        return 0;
++    dx = C1AG_Float((double)target[0] - start[0]);
++    dy = C1AG_Float((double)target[1] - start[1]);
++    dz = C1AG_Float((double)target[2] - start[2]);
++    hx = C1AG_Float((double)hint[0] - start[0]);
++    hy = C1AG_Float((double)hint[1] - start[1]);
++    height = (double)hint[2] - start[2];
++    forward = (height * dz + (double)hy * dy) + (double)hx * dx;
++    if (forward < 0.0)
++        return 0;
++
++    distance = C1AG_Float(sqrt((double)dy * dy + (double)dx * dx));
++    hintDistance = C1AG_NormalizeXY(&hx,&hy);
++    if (hintDistance <= 0.0f || hintDistance >= distance)
++        return 0;
++    landing[0] = C1AG_Float((double)hx * distance + start[0]);
++    landing[1] = C1AG_Float((double)hy * distance + start[1]);
++    landing[2] = target[2];
++    missX = (double)target[0] - landing[0];
++    missY = (double)target[1] - landing[1];
++    if (missX * missX + missY * missY > 36864.0)
++        return 0;
++
++    height = C1AG_Float(height);
++    denominator = (double)hintDistance * dz - height * distance;
++    if (denominator >= 0.0)
++        return 0;
++    scale = ((double)gravity / denominator) * -0.5;
++    speed = C1AG_Float(sqrt((scale * ((double)distance - hintDistance)) * hintDistance * distance));
++    vertical = ((height * distance * distance - (double)hintDistance * hintDistance * dz) / speed) * scale;
++    if (!isfinite(vertical) || vertical * vertical + (double)speed * speed > 360000.0)
++        return 0;
++
++    velocity[0] = C1AG_Float((double)hx * speed);
++    velocity[1] = C1AG_Float((double)hy * speed);
++    velocity[2] = C1AG_Float(vertical);
+@@ -191,2 +272,3 @@
+-static cod1ActorArcResult_t C1AG_Prepare(const cod1ActorArcOwner_t *owner, cod1ActorArcMode_t mode,
+-                        const vec3_t start, const vec3_t target, float gravity, cod1ActorArcPreparation_t *out) {
++static cod1ActorArcResult_t C1AG_Try(const cod1ActorArcOwner_t *owner, cod1ActorArcMode_t mode,
++                const vec3_t start, const vec3_t target, float gravity, const float *hint,
++                cod1ActorArcPreparation_t *out) {
+@@ -194,0 +277,2 @@
++    vec3_t landing;
++    const float *aim = target;
+@@ -211,2 +295,7 @@
+-        prepared.hasVelocity = C1AG_Select(mode, start, target, gravity, prepared.velocity);
+-        planned = prepared.hasVelocity && C1AG_Plan(start, target, prepared.velocity, gravity, &plan);
++        if (hint) {
++            prepared.hasVelocity = C1AG_HintVelocity(start, target, hint, gravity, landing, prepared.velocity);
++            aim = landing;
++        } else {
++            prepared.hasVelocity = C1AG_Select(mode, start, target, gravity, prepared.velocity);
++        }
++        planned = prepared.hasVelocity && C1AG_Plan(start, aim, prepared.velocity, gravity, &plan);
+@@ -219 +308 @@
+-    status = planned ? C1AG_Trace(owner, start, target, &plan) : COD1_ARC_BLOCKED;
++    status = planned ? C1AG_Trace(owner, start, aim, &plan) : COD1_ARC_BLOCKED;
+@@ -223,0 +313,34 @@
++
++static cod1ActorArcResult_t C1AG_Prepare(const cod1ActorArcOwner_t *owner, cod1ActorArcMode_t mode,
++                        const vec3_t start, const vec3_t target, float gravity, cod1ActorArcPreparation_t *out) {
++    cod1GrenadeHintView_t hints;
++    cod1ActorArcPreparation_t prepared;
++    cod1ActorArcResult_t status;
++    unsigned i;
++
++    if (!out)
++        return COD1_ARC_UNAVAILABLE;
++    status = C1AG_Try(owner, mode, start, target, gravity, NULL, &prepared);
++    if (status == COD1_ARC_UNAVAILABLE)
++        return status;
++    if (status == COD1_ARC_BLOCKED) {
++        if (!G_Cod1GrenadeHintView(&hints))
++            return COD1_ARC_UNAVAILABLE;
++        for (i = 0; i < hints.count; ++i) {
++            cod1ActorArcPreparation_t candidate;
++            vec3_t hint;
++
++            if (!G_Cod1GrenadeHintRead(&hints, i, hint))
++                return COD1_ARC_UNAVAILABLE;
++            status = C1AG_Try(owner, mode, start, target, gravity, hint, &candidate);
++            if (status == COD1_ARC_UNAVAILABLE)
++                return status;
++            if (candidate.hasVelocity)
++                prepared = candidate;
++            if (status == COD1_ARC_CLEAR)
++                break;
++        }
++    }
++    *out = prepared;
++    return status;
++}
