@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 319,
+  "last_completed_development_iteration": 320,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 255,
+    "completed_iterations_since_anchor": 256,
     "next_full_training_window": [
       70,
       72
@@ -1326,26 +1326,28 @@
       }
     ],
     "last_research_result": {
-      "iteration": 319,
-      "experiment": "E0321",
-      "status": "CLOSED_COLD_ASB_DENSE_AND_SPARSE_NATIVE",
-      "source_parent": "2924283479dc6d99a37c2dbcc3ea7797bdd234a1",
+      "iteration": 320,
+      "experiment": "E0322",
+      "status": "CLOSED_COLD_ASB_FINAL_ROW_AND_BANK_RETIREMENT",
+      "source_parent": "887bcd55791311cdd58b95fd29b80b16c323391d",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
       "proposal_applied": false,
-      "private_GAME_builds": 3,
-      "ABI_runs": 3,
-      "native_runs": 4,
-      "refused_preparation_runs": 2,
-      "cold_native_ASB_publications": 2,
-      "same_tick_ASB_hits": 2,
-      "actual_partial_resume": true,
-      "late_ASB_retirement": false,
+      "private_GAME_builds": 1,
+      "ABI_runs": 1,
+      "native_runs": 2,
+      "ASB_cold_stages": 2,
+      "actual_late_ASB_retirement": true,
+      "refused_ASB_publications": 2,
+      "preserved_VM_buffers": 2,
+      "preserved_eye_caches": 2,
+      "receiver_allocation_current": 2,
+      "diagnostic_error_prevents_resume": true,
       "full_training_attempt": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0319/README.md",
-      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. На уже достижимом холодном ASB-получателе проверить отзыв его ресурса или ревизии в финальном callback между выборкой и выдачей GetEye. Убедиться, что VM и кэш текущего тика не получают координаты после отзыва, а выданный Step сохраняет свою последовательность. Сопоставить декодирование и жизненный цикл ASB с уже проверенными отказами SourcePose. Перед активацией оценить общий маршрут по картам и профилям и стоимость копирования, проверок и обходов с эталоном original ENGINE/GAME. При доступном вводе пройти к Elder→Foley в training::go_gate:316 естественными целями. Штатный Look, logical7000 и полный Training→us_intro остаются открытыми."
+      "evidence": "evidence/iteration-0320/README.md",
+      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Выделить общий физический spatial-адаптер уровня GAME Session из GscTestTurretSpatialInvoke и проверить обе стороны выбора GSC_TEST_R232_SPATIAL_HOST. Выдавать допуск к ASB и SourcePose только от существующего владельца фазы или выданного контроллера. Сохранить обычный World spatial для профиля без actor-ресурсов, точные clock/epoch/frame fences, кэш текущего тика и отдельные права мутаций. Сопоставить затраты на снимок, повторные проверки и task_member до активации. Для игровой приёмки нужны общий путь по картам и профилям и штатный Elder→Foley в training::go_gate:316 при доступном вводе. Logical7000 и полный Training→us_intro остаются открытыми."
     },
     "last_component_result": {
       "iteration": 316,
@@ -1491,26 +1493,28 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "iteration": 319,
-      "experiment": "E0321",
-      "status": "CLOSED_COLD_ASB_DENSE_AND_SPARSE_NATIVE",
-      "source_parent": "2924283479dc6d99a37c2dbcc3ea7797bdd234a1",
+      "iteration": 320,
+      "experiment": "E0322",
+      "status": "CLOSED_COLD_ASB_FINAL_ROW_AND_BANK_RETIREMENT",
+      "source_parent": "887bcd55791311cdd58b95fd29b80b16c323391d",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
       "proposal_applied": false,
-      "private_GAME_builds": 3,
-      "ABI_runs": 3,
-      "native_runs": 4,
-      "refused_preparation_runs": 2,
-      "cold_native_ASB_publications": 2,
-      "same_tick_ASB_hits": 2,
-      "actual_partial_resume": true,
-      "late_ASB_retirement": false,
+      "private_GAME_builds": 1,
+      "ABI_runs": 1,
+      "native_runs": 2,
+      "ASB_cold_stages": 2,
+      "actual_late_ASB_retirement": true,
+      "refused_ASB_publications": 2,
+      "preserved_VM_buffers": 2,
+      "preserved_eye_caches": 2,
+      "receiver_allocation_current": 2,
+      "diagnostic_error_prevents_resume": true,
       "full_training_attempt": false,
       "performance_claim": false,
-      "evidence": "evidence/iteration-0319/README.md",
-      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. На уже достижимом холодном ASB-получателе проверить отзыв его ресурса или ревизии в финальном callback между выборкой и выдачей GetEye. Убедиться, что VM и кэш текущего тика не получают координаты после отзыва, а выданный Step сохраняет свою последовательность. Сопоставить декодирование и жизненный цикл ASB с уже проверенными отказами SourcePose. Перед активацией оценить общий маршрут по картам и профилям и стоимость копирования, проверок и обходов с эталоном original ENGINE/GAME. При доступном вводе пройти к Elder→Foley в training::go_gate:316 естественными целями. Штатный Look, logical7000 и полный Training→us_intro остаются открытыми."
+      "evidence": "evidence/iteration-0320/README.md",
+      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Выделить общий физический spatial-адаптер уровня GAME Session из GscTestTurretSpatialInvoke и проверить обе стороны выбора GSC_TEST_R232_SPATIAL_HOST. Выдавать допуск к ASB и SourcePose только от существующего владельца фазы или выданного контроллера. Сохранить обычный World spatial для профиля без actor-ресурсов, точные clock/epoch/frame fences, кэш текущего тика и отдельные права мутаций. Сопоставить затраты на снимок, повторные проверки и task_member до активации. Для игровой приёмки нужны общий путь по картам и профилям и штатный Elder→Foley в training::go_gate:316 при доступном вводе. Logical7000 и полный Training→us_intro остаются открытыми."
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -3607,23 +3611,29 @@
       "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Сохранить неприменённый E0316 рядом с E0313. При доступном игровом вводе дойти естественными целями до Elder→Foley в training::go_gate:316 и сопоставить фазу и поколение его дерева с реальным Step→Drain→resume. В диагностике различать владельца окна, владельца задачи и получателя. При попадании в кэш подтвердить неизменный контракт того же тика. При промахе различать завершённую текущую строку, предыдущую строку и SourcePose. Отдельно подтвердить финальный отзыв цели. Не повторять простаивающий Training или старый запуск RDP без нового основания. Полный Training→us_intro и logical7000 остаются открытыми. Сравнение стоимости после квалификации общей семантики."
     },
     "controlled_live_partial_query": {
-      "iteration": 319,
-      "experiment": "E0321",
+      "iteration": 320,
+      "experiment": "E0322",
       "partial_owner": 223,
       "receiver": 141,
       "frame": 2,
       "game_tick_ms": 1050,
       "profiles": [
-        "dense",
-        "native_animtree_dobj"
+        "dense_row",
+        "native_animtree_dobj_bank"
       ],
-      "real_resume": true,
       "ASB_cold_sample": true,
-      "same_tick_cache_hit": true,
-      "diagnostic_notetrack": true,
+      "late_native_rejections": [
+        "scripted_row",
+        "ASB_resource_bank"
+      ],
+      "VM_and_cache_preserved": true,
+      "real_controller_window_live_after_row_retire": true,
+      "real_controller_window_live_after_bank_retire": false,
+      "real_resume": false,
       "receiver_animation_controlled": false,
-      "next_case": "retire the selected ASB row or resource in the final callback before publication",
-      "evidence": "evidence/iteration-0319/README.md"
+      "positive_control": "E0321",
+      "next_case": "common Session physical spatial adapter",
+      "evidence": "evidence/iteration-0320/README.md"
     }
   },
   "pending_game_acceptance": [
@@ -4348,7 +4358,7 @@
   "next_architecture_task": {
     "id": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION",
     "status": "IN_PROGRESS",
-    "mechanism": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. На уже достижимом холодном ASB-получателе проверить отзыв его ресурса или ревизии в финальном callback между выборкой и выдачей GetEye. Убедиться, что VM и кэш текущего тика не получают координаты после отзыва, а выданный Step сохраняет свою последовательность. Сопоставить декодирование и жизненный цикл ASB с уже проверенными отказами SourcePose. Перед активацией оценить общий маршрут по картам и профилям и стоимость копирования, проверок и обходов с эталоном original ENGINE/GAME. При доступном вводе пройти к Elder→Foley в training::go_gate:316 естественными целями. Штатный Look, logical7000 и полный Training→us_intro остаются открытыми.",
+    "mechanism": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Выделить общий физический spatial-адаптер уровня GAME Session из GscTestTurretSpatialInvoke и проверить обе стороны выбора GSC_TEST_R232_SPATIAL_HOST. Выдавать допуск к ASB и SourcePose только от существующего владельца фазы или выданного контроллера. Сохранить обычный World spatial для профиля без actor-ресурсов, точные clock/epoch/frame fences, кэш текущего тика и отдельные права мутаций. Сопоставить затраты на снимок, повторные проверки и task_member до активации. Для игровой приёмки нужны общий путь по картам и профилям и штатный Elder→Foley в training::go_gate:316 при доступном вводе. Logical7000 и полный Training→us_intro остаются открытыми.",
     "document": "ANIMATION_COMMAND_PHASE_REVIEW.md",
     "regression_subtask": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY",
     "previous_task": {
