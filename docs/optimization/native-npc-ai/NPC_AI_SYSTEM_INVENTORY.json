@@ -1,0 +1,238 @@
+{
+  "schema": 1,
+  "status": "initial_inventory_open",
+  "reference": "Call of Duty (2003) Windows x86 Single Player",
+  "systems": [
+    {
+      "id": "actor-sentient",
+      "name": "Жизненный цикл Actor и Sentient",
+      "dependencies": [],
+      "evidence": [
+        "../native-game-runtime/evidence/iteration-0334/README.md"
+      ],
+      "functional": "частичные свидетельства",
+      "architecture": "полная сверка открыта",
+      "integration": "требует проверки рабочего дерева",
+      "game_acceptance": "требует адресных игровых свидетельств"
+    },
+    {
+      "id": "think",
+      "name": "Серверный кадр, Think, приостановка и продолжение",
+      "dependencies": [
+        "actor-sentient"
+      ],
+      "evidence": [
+        "../ACTOR_ARCHITECTURE_AUDIT.md#cycle"
+      ],
+      "functional": "частичные свидетельства",
+      "architecture": "полная сверка открыта",
+      "integration": "требует проверки рабочего дерева",
+      "game_acceptance": "требует адресных игровых свидетельств"
+    },
+    {
+      "id": "ai-state",
+      "name": "Стек, переходы и обработчики состояний AI",
+      "dependencies": [
+        "actor-sentient",
+        "think"
+      ],
+      "evidence": [],
+      "functional": "инвентаризация открыта",
+      "architecture": "полная сверка открыта",
+      "integration": "требует проверки рабочего дерева",
+      "game_acceptance": "требует адресных игровых свидетельств"
+    },
+    {
+      "id": "perception",
+      "name": "Восприятие, память и реакции",
+      "dependencies": [
+        "actor-sentient",
+        "dobj"
+      ],
+      "evidence": [],
+      "functional": "инвентаризация открыта",
+      "architecture": "полная сверка открыта",
+      "integration": "требует проверки рабочего дерева",
+      "game_acceptance": "требует адресных игровых свидетельств"
+    },
+    {
+      "id": "navigation",
+      "name": "Граф путей, локальная навигация и движение",
+      "dependencies": [
+        "actor-sentient",
+        "ai-state"
+      ],
+      "evidence": [],
+      "functional": "инвентаризация открыта",
+      "architecture": "полная сверка открыта",
+      "integration": "требует проверки рабочего дерева",
+      "game_acceptance": "требует адресных игровых свидетельств"
+    },
+    {
+      "id": "locomotion",
+      "name": "Стойки, переходы, контакт и root motion",
+      "dependencies": [
+        "ai-state",
+        "navigation",
+        "animtree"
+      ],
+      "evidence": [
+        "../native-game-runtime/evidence/iteration-0331/README.md",
+        "../evidence/native-actor-runtime/stage-1/retail-pose-observer.md"
+      ],
+      "functional": "частичные свидетельства",
+      "architecture": "полная сверка открыта",
+      "integration": "требует проверки рабочего дерева",
+      "game_acceptance": "требует адресных игровых свидетельств"
+    },
+    {
+      "id": "animtree",
+      "name": "XAnim, AnimTree, часы и синхронизация",
+      "dependencies": [
+        "actor-sentient",
+        "think"
+      ],
+      "evidence": [
+        "../ACTOR_ARCHITECTURE_AUDIT.md#anim"
+      ],
+      "functional": "частичные свидетельства",
+      "architecture": "полная сверка открыта",
+      "integration": "требует проверки рабочего дерева",
+      "game_acceptance": "требует адресных игровых свидетельств"
+    },
+    {
+      "id": "notetrack",
+      "name": "Notetrack, события, очереди и пробуждение VM",
+      "dependencies": [
+        "animtree",
+        "vm"
+      ],
+      "evidence": [
+        "../evidence/native-actor-runtime/stage-4/presentation/notetrack/README.md"
+      ],
+      "functional": "частичные свидетельства",
+      "architecture": "полная сверка открыта",
+      "integration": "требует проверки рабочего дерева",
+      "game_acceptance": "требует адресных игровых свидетельств"
+    },
+    {
+      "id": "dobj",
+      "name": "DObj, модели, теги и вычисление костей",
+      "dependencies": [
+        "animtree",
+        "actor-sentient"
+      ],
+      "evidence": [
+        "../ACTOR_ARCHITECTURE_AUDIT.md#dobj"
+      ],
+      "functional": "частичные свидетельства",
+      "architecture": "полная сверка открыта",
+      "integration": "требует проверки рабочего дерева",
+      "game_acceptance": "требует адресных игровых свидетельств"
+    },
+    {
+      "id": "vm",
+      "name": "Оригинальные сценарии, задачи VM и нативные команды NPC",
+      "dependencies": [
+        "actor-sentient",
+        "think"
+      ],
+      "evidence": [
+        "../GSC_VM_ARCHITECTURE.md"
+      ],
+      "functional": "частичные свидетельства",
+      "architecture": "полная сверка открыта",
+      "integration": "требует проверки рабочего дерева",
+      "game_acceptance": "требует адресных игровых свидетельств"
+    },
+    {
+      "id": "combat",
+      "name": "Боевые состояния, оружие, атака и урон",
+      "dependencies": [
+        "ai-state",
+        "perception",
+        "locomotion",
+        "vm"
+      ],
+      "evidence": [],
+      "functional": "инвентаризация открыта",
+      "architecture": "полная сверка открыта",
+      "integration": "требует проверки рабочего дерева",
+      "game_acceptance": "требует адресных игровых свидетельств"
+    },
+    {
+      "id": "groups",
+      "name": "Группы, персонажи и взаимодействие с объектами",
+      "dependencies": [
+        "ai-state",
+        "navigation",
+        "vm"
+      ],
+      "evidence": [],
+      "functional": "инвентаризация открыта",
+      "architecture": "полная сверка открыта",
+      "integration": "требует проверки рабочего дерева",
+      "game_acceptance": "требует адресных игровых свидетельств"
+    },
+    {
+      "id": "dialogue",
+      "name": "Диалоги, доставка и завершение сценарных событий",
+      "dependencies": [
+        "vm",
+        "snapshot"
+      ],
+      "evidence": [],
+      "functional": "инвентаризация открыта",
+      "architecture": "полная сверка открыта",
+      "integration": "требует проверки рабочего дерева",
+      "game_acceptance": "требует адресных игровых свидетельств"
+    },
+    {
+      "id": "retire",
+      "name": "Смерть, удаление, отмена и повторное использование",
+      "dependencies": [
+        "actor-sentient",
+        "ai-state",
+        "combat",
+        "animtree"
+      ],
+      "evidence": [],
+      "functional": "инвентаризация открыта",
+      "architecture": "полная сверка открыта",
+      "integration": "требует проверки рабочего дерева",
+      "game_acceptance": "требует адресных игровых свидетельств"
+    },
+    {
+      "id": "save",
+      "name": "Сохранение и восстановление NPC, очередей и владения",
+      "dependencies": [
+        "actor-sentient",
+        "ai-state",
+        "vm",
+        "animtree",
+        "notetrack"
+      ],
+      "evidence": [],
+      "functional": "инвентаризация открыта",
+      "architecture": "полная сверка открыта",
+      "integration": "требует проверки рабочего дерева",
+      "game_acceptance": "требует адресных игровых свидетельств"
+    },
+    {
+      "id": "snapshot",
+      "name": "Серверная публикация, клиентские часы, поза и интерполяция",
+      "dependencies": [
+        "actor-sentient",
+        "animtree",
+        "dobj"
+      ],
+      "evidence": [
+        "../ACTOR_ARCHITECTURE_AUDIT.md#handoff"
+      ],
+      "functional": "частичные свидетельства",
+      "architecture": "полная сверка открыта",
+      "integration": "требует проверки рабочего дерева",
+      "game_acceptance": "требует адресных игровых свидетельств"
+    }
+  ]
+}

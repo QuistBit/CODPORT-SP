@@ -1,0 +1,287 @@
+{
+  "experiment": "E0337",
+  "source": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "tools": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "profiles": [
+    "dense"
+  ],
+  "arms": {
+    "e0330-weapon-selection": {
+      "experiment": "E0337",
+      "source_parent": "bd3368338c569f201287d26abceff254d017a467",
+      "cleanup": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "raw_modules": {
+        "WolfSP.exe": {
+          "bytes": 1987584,
+          "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7"
+        },
+        "qagamex86.dll": {
+          "bytes": 4086272,
+          "sha256": "da9cebb05c56ede91f19a080cdbf7f062fcf0c55a96898664ab770c156b2607e"
+        },
+        "cgamex86.dll": {
+          "bytes": 1224704,
+          "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+        },
+        "uix86.dll": {
+          "bytes": 320000,
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca"
+        }
+      },
+      "logs": {
+        "report.json": {
+          "bytes": 34696,
+          "sha256": "b2c37b04a9220129b22851780418783ac874716b82968a624391587802536d36"
+        },
+        "profile/main/console.log": {
+          "bytes": 667670,
+          "sha256": "83e4ce0db7d585cea147e6ee7879e70fc5eb5bc2af3b355fdc2c53ea5e7e451e"
+        }
+      }
+    },
+    "e0330-full-training": {
+      "experiment": "E0337",
+      "source_parent": "883089f3a5a9bc43663dc7e43e9f5920798de71d",
+      "cleanup": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "raw_modules": {
+        "WolfSP.exe": {
+          "bytes": 1987584,
+          "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7"
+        },
+        "qagamex86.dll": {
+          "bytes": 4086272,
+          "sha256": "da9cebb05c56ede91f19a080cdbf7f062fcf0c55a96898664ab770c156b2607e"
+        },
+        "cgamex86.dll": {
+          "bytes": 1224704,
+          "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+        },
+        "uix86.dll": {
+          "bytes": 320000,
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca"
+        }
+      },
+      "logs": {
+        "report.json": {
+          "bytes": 34515,
+          "sha256": "8f5efd0b5ca971f09caba249f8c46949d3d7c856b0d4c995a854440a25681648"
+        },
+        "profile/main/console.log": {
+          "bytes": 213578,
+          "sha256": "263096c358f0af867b6fdfe76a9d6250898770296fa60a1e38ee2a8a2d2eec45"
+        }
+      }
+    },
+    "e0330-full-route": {
+      "experiment": "E0337",
+      "source_parent": "883089f3a5a9bc43663dc7e43e9f5920798de71d",
+      "cleanup": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "raw_modules": {
+        "WolfSP.exe": {
+          "bytes": 1987584,
+          "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7"
+        },
+        "qagamex86.dll": {
+          "bytes": 4086272,
+          "sha256": "da9cebb05c56ede91f19a080cdbf7f062fcf0c55a96898664ab770c156b2607e"
+        },
+        "cgamex86.dll": {
+          "bytes": 1224704,
+          "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+        },
+        "uix86.dll": {
+          "bytes": 319488,
+          "sha256": "7ebedf8e7564d002b91faec7ec41e2819ece4f309f20084842499f7bcd8f41ec"
+        }
+      },
+      "logs": {
+        "report.json": {
+          "bytes": 34506,
+          "sha256": "c9bc017db3e5a91fd53ebb3ce52544e27124273239a6972460ff70517fa64e69"
+        },
+        "profile/main/console.log": {
+          "bytes": 2208963,
+          "sha256": "ff2b3f1eec5f45a95ae19df5e5afba35fa84ed6d0b3b14bd1c00c89546f8f12a"
+        }
+      }
+    }
+  },
+  "original_start_button": true,
+  "stale_predicted_inventory": {
+    "time": 309157,
+    "selected": 0,
+    "selection_time": 167271,
+    "zoom": 0.0,
+    "snap": {
+      "weapon": 0,
+      "state": 0,
+      "melee": false,
+      "eflags": "0x14",
+      "ai": 0,
+      "m1_owned": true,
+      "m1_clip": 15,
+      "m1_reserve": 165,
+      "slot1": 36,
+      "slot2": 0
+    },
+    "predicted": {
+      "weapon": 0,
+      "state": 1,
+      "melee": false,
+      "eflags": "0x0",
+      "ai": 0,
+      "m1_owned": false,
+      "m1_clip": 0,
+      "m1_reserve": 0,
+      "slot1": 0,
+      "slot2": 0
+    },
+    "cvars": {
+      "cg_norender": 1,
+      "cg_nopredict": 0,
+      "cg_gameType": 2,
+      "cg_weaponCycleDelay": 150,
+      "cg_autoswitch": 2,
+      "cg_useWeapsForZoom": 1
+    }
+  },
+  "after_stock_start": {
+    "time": 43435,
+    "selected": 0,
+    "selection_time": 1100,
+    "zoom": 0.0,
+    "snap": {
+      "weapon": 0,
+      "state": 0,
+      "melee": false,
+      "eflags": "0x14",
+      "ai": 0,
+      "m1_owned": false,
+      "m1_clip": 0,
+      "m1_reserve": 0,
+      "slot1": 0,
+      "slot2": 0
+    },
+    "predicted": {
+      "weapon": 0,
+      "state": 0,
+      "melee": false,
+      "eflags": "0x14",
+      "ai": 0,
+      "m1_owned": false,
+      "m1_clip": 0,
+      "m1_reserve": 0,
+      "slot1": 0,
+      "slot2": 0
+    },
+    "cvars": {
+      "cg_norender": 0,
+      "cg_nopredict": 0,
+      "cg_gameType": 2,
+      "cg_weaponCycleDelay": 150,
+      "cg_autoswitch": 2,
+      "cg_useWeapsForZoom": 1
+    }
+  },
+  "after_charge": {
+    "time": 1433205,
+    "selected": 12,
+    "selection_time": 1123572,
+    "zoom": 0.0,
+    "snap": {
+      "pm_type": 3,
+      "command_time": 1433061,
+      "weapon": 0,
+      "state": 0,
+      "melee": false,
+      "eflags": "0x15",
+      "ai": 0,
+      "m1_owned": false,
+      "m1_clip": 0,
+      "m1_reserve": 0,
+      "slot1": 12,
+      "slot2": 42
+    },
+    "predicted": {
+      "pm_type": 3,
+      "command_time": 1433062,
+      "weapon": 0,
+      "state": 0,
+      "melee": false,
+      "eflags": "0x15",
+      "ai": 0,
+      "m1_owned": false,
+      "m1_clip": 0,
+      "m1_reserve": 0,
+      "slot1": 12,
+      "slot2": 42
+    },
+    "cvars": {
+      "cg_norender": 0,
+      "cg_nopredict": 0,
+      "cg_gameType": 2,
+      "cg_weaponCycleDelay": 150,
+      "cg_autoswitch": 2,
+      "cg_useWeapsForZoom": 1
+    }
+  },
+  "original_objectives_completed_snapshot": {
+    "1": 95,
+    "2": 112,
+    "3": 134,
+    "4": 447,
+    "5": 835,
+    "6": 1024,
+    "7": 1121,
+    "8": 1144,
+    "9": 1308
+  },
+  "carbine_reload": {
+    "before": [
+      9,
+      165
+    ],
+    "after": [
+      15,
+      159
+    ]
+  },
+  "sniper_pickup_weapon": 42,
+  "weapon_at_rifle_target": 36,
+  "weapon_at_smg_followup": 42,
+  "grenade_range": true,
+  "charge_armed": true,
+  "charge_original_radius": 450,
+  "charge_original_delay_ms": 10000,
+  "death": true,
+  "natural_us_intro": false,
+  "natural_pathfinder": false,
+  "ai_simplified": false,
+  "source_assets_modified": false,
+  "gsc_save_supported": false,
+  "abi": [
+    "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device",
+    "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device"
+  ]
+}
