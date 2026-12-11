@@ -1,5 +1,11 @@
 # Состояние Native Campaign Restoration
 
+**0324/E0326 — синхронный GetEye из кэша без выделения памяти.** Повторный GetEye прошёл из кэша текущего тика без выделения 17 000 байт, с прежней побайтовой проверкой актёра и сущности. Холодные запросы сохранили собственный снимок до финального callback. Это подтверждено в dense и XAnim/DObj с настоящим частичным шагом. [E0326](evidence/iteration-0324/README.md)
+
+Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent 081d091250b86d7e22b27d9c51bed4b8cc55b9e6. Technical324/count260/fullattempt69/passnull/frontier86/reject236/geometry118/review206. Plain/ASan, две сборки GAME x86 и ABI 77/59. Три диагностических прогона. Патч неприменён.
+
+**Следующий конкретный шаг.** USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Разобрать 509 проверок VM dispatch в холодном частичном ASB GetEye. Отметить участки без внешних callbacks и сгруппировать только повторные чистые проверки одной неизменяемой цепочки. Вызовы с изменением владельца, времени, ресурсов или данных должны сохранить повторную проверку и право отказа. Сопоставимое CPU сравнение с original ENGINE/GAME, штатный Elder→Foley, logical7000 и полный Training→us_intro остаются открытыми.
+
 **0323/E0325 — снимок метаданных FrameRead при пустой очереди.** Объём снимка типизированного ASB FrameRead сократился с 66 304 до 768 байт в открытых и частичных GetEye, в плотном и разрежённом профилях. Изменение очереди после callback и поздний отзыв строки по-прежнему останавливают выдачу. [E0325](evidence/iteration-0323/README.md)
 
 Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent f944bffd218923593dc6e59118b14b9c05ca336c. Technical323/count259/fullattempt69/passnull/frontier86/reject236/geometry118/review206. Plain/ASan, две сборки GAME x86 и ABI 77/59. Два обычных прогона и два контролируемых отказа. Патч неприменён.
