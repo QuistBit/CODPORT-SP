@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 332,
+  "last_completed_development_iteration": 333,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 268,
+    "completed_iterations_since_anchor": 269,
     "next_full_training_window": [
       70,
       72
@@ -44,14 +44,14 @@
     "game_duration_cap_is_acceptance_rule": false
   },
   "last_full_training_attempt": {
-    "iteration": 332,
-    "experiment": "E0334",
-    "status": "BLOCKED_AT_CARBINE_INPUT",
+    "iteration": 333,
+    "experiment": "E0335",
+    "status": "BLOCKED_AFTER_FIRST_CARBINE_PICKUP",
     "intended_scope": "Natural Training objectives to us_intro",
-    "actual_scope": "Goals 1–4 complete, Moody carbine briefing, objective 5 current",
-    "blocker": "Aimed weapon pickup needs +activate. The scoped actuator supplied no use action; the disconnected Windows session denied GUI input and capture.",
+    "actual_scope": "Goals 1–4 complete, first carbine removed, goal 5 current",
+    "blocker": "Наблюдатель подтвердил отказ GscTestResolveInstructor внутри FoleyPrivateBeforeVm до входа в обход часов актёров. Разрешённый ранее Foley больше не проходит проверку той же аллокации. Оригинальный close_door на строках 1908–1934 запускается после удаления первого карабина и удаляет дружественных актёров, кроме Moody. Привязка отказа к конкретной записи транзакции удаления пока открыта.",
     "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
-    "evidence": "evidence/iteration-0332/README.md"
+    "evidence": "evidence/iteration-0333/README.md"
   },
   "last_full_training_pass": null,
   "full_training_baseline_status": "UNVERIFIED: no complete Training -> us_intro acceptance recorded",
@@ -1327,29 +1327,44 @@
       }
     ],
     "last_research_result": {
-      "iteration": 332,
-      "experiment": "E0334",
-      "status": "FOURTH_OBJECTIVE_COMPLETE_BLOCKED_AT_CARBINE_INPUT",
-      "source_parent": "6127d803030bb60ccec390c9d4b95597a8e61981",
+      "iteration": 333,
+      "experiment": "E0335",
+      "status": "FIRST_CARBINE_PICKUP_THEN_NATIVE_COURSE_REFUSAL",
+      "source_parent": "18aad6a5f1d1724b68478f16a60a11d788d7353e",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
-      "native_runs": 1,
-      "profile": "dense",
-      "cgame_translation_units": 33,
-      "abi": "77/59",
-      "latest_game_host_msec": 550950,
-      "objectives_first_five": [
-        3,
-        3,
-        3,
-        3,
-        4
+      "native_runs": 2,
+      "profiles": [
+        "dense"
       ],
+      "cgame_translation_units": 33,
+      "observed_game_translation_units": 60,
+      "abi": "77/59",
+      "objectives_first_six": [
+        3,
+        3,
+        3,
+        3,
+        4,
+        1
+      ],
+      "pickups_confirmed": 1,
+      "failed_native_phase": 6,
+      "failed_native_stage": "NATIVE_COURSE",
+      "observed_phase_failure": {
+        "host_ms": 264050,
+        "logical_ms": 263100,
+        "phase": 6,
+        "stage": "NATIVE_COURSE",
+        "observations": [
+          "[E0335 COURSE] gate=instructor tick=264050"
+        ]
+      },
       "full_training_attempt": true,
       "full_training": false,
-      "evidence": "evidence/iteration-0332/README.md",
-      "next": "Расширить частный ввод командами +activate, +attack и +reload. Подтвердить штатный подбор двух карабинов, попадания и переход к цели 6. Продолжить исходные цели до естественного us_intro. Сохранить отдельные композиции E0333 и E0328. При включении E0333 проверить SETANIM с новым параметром транзакции. Для закрытого GetEye нужен независимый исходный источник с живым частичным контроллером и доступным ASB."
+      "evidence": "evidence/iteration-0333/README.md",
+      "next": "P1/P2. Связать исходный close_door и удаление Foley с опубликованным receipt исходной аллокации. На входе NATIVE_COURSE принять только доказанное штатное завершение владельца; сохранить работу оставшихся актёров, частичный шаг, счётчик кадра и отказы чужой либо повторно занятой аллокации. Проверить реальные компоненты, ASan и GAME x86/ABI, затем продолжить Training со второго карабина до естественного us_intro. Сохранить отдельные композиции E0333 и E0328 и задачу закрытого GetEye."
     },
     "last_component_result": {
       "iteration": 326,
@@ -1394,30 +1409,45 @@
     },
     "last_addressed_GAME_mechanism_attempt": {
       "schema": 1,
-      "iteration": 332,
-      "experiment": "E0334",
-      "status": "FOURTH_OBJECTIVE_COMPLETE_BLOCKED_AT_CARBINE_INPUT",
-      "source_parent": "6127d803030bb60ccec390c9d4b95597a8e61981",
+      "iteration": 333,
+      "experiment": "E0335",
+      "status": "FIRST_CARBINE_PICKUP_THEN_NATIVE_COURSE_REFUSAL",
+      "source_parent": "18aad6a5f1d1724b68478f16a60a11d788d7353e",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
-      "native_runs": 1,
-      "profile": "dense",
-      "cgame_translation_units": 33,
-      "abi": "77/59",
-      "latest_game_host_msec": 550950,
-      "objectives_first_five": [
-        3,
-        3,
-        3,
-        3,
-        4
+      "native_runs": 2,
+      "profiles": [
+        "dense"
       ],
+      "cgame_translation_units": 33,
+      "observed_game_translation_units": 60,
+      "abi": "77/59",
+      "objectives_first_six": [
+        3,
+        3,
+        3,
+        3,
+        4,
+        1
+      ],
+      "pickups_confirmed": 1,
+      "failed_native_phase": 6,
+      "failed_native_stage": "NATIVE_COURSE",
+      "observed_phase_failure": {
+        "host_ms": 264050,
+        "logical_ms": 263100,
+        "phase": 6,
+        "stage": "NATIVE_COURSE",
+        "observations": [
+          "[E0335 COURSE] gate=instructor tick=264050"
+        ]
+      },
       "full_training_attempt": true,
       "full_training": false,
-      "evidence": "evidence/iteration-0332/README.md",
-      "next": "Расширить частный ввод командами +activate, +attack и +reload. Подтвердить штатный подбор двух карабинов, попадания и переход к цели 6. Продолжить исходные цели до естественного us_intro. Сохранить отдельные композиции E0333 и E0328. При включении E0333 проверить SETANIM с новым параметром транзакции. Для закрытого GetEye нужен независимый исходный источник с живым частичным контроллером и доступным ASB.",
-      "GAME_sha256": "60aa283a483c95e8585a925878e64417b0af6b09e1245febf84ebddb76f1a352",
+      "evidence": "evidence/iteration-0333/README.md",
+      "next": "P1/P2. Связать исходный close_door и удаление Foley с опубликованным receipt исходной аллокации. На входе NATIVE_COURSE принять только доказанное штатное завершение владельца; сохранить работу оставшихся актёров, частичный шаг, счётчик кадра и отказы чужой либо повторно занятой аллокации. Проверить реальные компоненты, ASan и GAME x86/ABI, затем продолжить Training со второго карабина до естественного us_intro. Сохранить отдельные композиции E0333 и E0328 и задачу закрытого GetEye.",
+      "GAME_sha256": "9fe42167f9d62f0c4093e462038a94db451c15c98fd55e77205758b288d27b9e",
       "original_GSC_execution": true,
       "original_ENGINE_executed": false,
       "performance_claim": false
@@ -1435,29 +1465,44 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "iteration": 332,
-      "experiment": "E0334",
-      "status": "FOURTH_OBJECTIVE_COMPLETE_BLOCKED_AT_CARBINE_INPUT",
-      "source_parent": "6127d803030bb60ccec390c9d4b95597a8e61981",
+      "iteration": 333,
+      "experiment": "E0335",
+      "status": "FIRST_CARBINE_PICKUP_THEN_NATIVE_COURSE_REFUSAL",
+      "source_parent": "18aad6a5f1d1724b68478f16a60a11d788d7353e",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
-      "native_runs": 1,
-      "profile": "dense",
-      "cgame_translation_units": 33,
-      "abi": "77/59",
-      "latest_game_host_msec": 550950,
-      "objectives_first_five": [
-        3,
-        3,
-        3,
-        3,
-        4
+      "native_runs": 2,
+      "profiles": [
+        "dense"
       ],
+      "cgame_translation_units": 33,
+      "observed_game_translation_units": 60,
+      "abi": "77/59",
+      "objectives_first_six": [
+        3,
+        3,
+        3,
+        3,
+        4,
+        1
+      ],
+      "pickups_confirmed": 1,
+      "failed_native_phase": 6,
+      "failed_native_stage": "NATIVE_COURSE",
+      "observed_phase_failure": {
+        "host_ms": 264050,
+        "logical_ms": 263100,
+        "phase": 6,
+        "stage": "NATIVE_COURSE",
+        "observations": [
+          "[E0335 COURSE] gate=instructor tick=264050"
+        ]
+      },
       "full_training_attempt": true,
       "full_training": false,
-      "evidence": "evidence/iteration-0332/README.md",
-      "next": "Расширить частный ввод командами +activate, +attack и +reload. Подтвердить штатный подбор двух карабинов, попадания и переход к цели 6. Продолжить исходные цели до естественного us_intro. Сохранить отдельные композиции E0333 и E0328. При включении E0333 проверить SETANIM с новым параметром транзакции. Для закрытого GetEye нужен независимый исходный источник с живым частичным контроллером и доступным ASB."
+      "evidence": "evidence/iteration-0333/README.md",
+      "next": "P1/P2. Связать исходный close_door и удаление Foley с опубликованным receipt исходной аллокации. На входе NATIVE_COURSE принять только доказанное штатное завершение владельца; сохранить работу оставшихся актёров, частичный шаг, счётчик кадра и отказы чужой либо повторно занятой аллокации. Проверить реальные компоненты, ASan и GAME x86/ABI, затем продолжить Training со второго карабина до естественного us_intro. Сохранить отдельные композиции E0333 и E0328 и задачу закрытого GetEye."
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -4025,6 +4070,76 @@
       "full_training": false,
       "performance_claim": false,
       "evidence": "evidence/iteration-0331/README.md"
+    },
+    "natural_training_first_carbine_clock_witness": {
+      "iteration": 333,
+      "experiment": "E0335",
+      "status": "FIRST_CARBINE_PICKUP_THEN_NATIVE_COURSE_REFUSAL",
+      "source_parent": "18aad6a5f1d1724b68478f16a60a11d788d7353e",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+      "production_changed": false,
+      "native_runs": 2,
+      "profiles": [
+        "dense"
+      ],
+      "cgame_translation_units": 33,
+      "observed_game_translation_units": 60,
+      "abi": "77/59",
+      "objectives_first_six": [
+        3,
+        3,
+        3,
+        3,
+        4,
+        1
+      ],
+      "pickups_confirmed": 1,
+      "failed_native_phase": 6,
+      "failed_native_stage": "NATIVE_COURSE",
+      "observed_phase_failure": {
+        "host_ms": 264050,
+        "logical_ms": 263100,
+        "phase": 6,
+        "stage": "NATIVE_COURSE",
+        "observations": [
+          "[E0335 COURSE] gate=instructor tick=264050"
+        ]
+      },
+      "full_training_attempt": true,
+      "full_training": false,
+      "evidence": "evidence/iteration-0333/README.md",
+      "next": "P1/P2. Связать исходный close_door и удаление Foley с опубликованным receipt исходной аллокации. На входе NATIVE_COURSE принять только доказанное штатное завершение владельца; сохранить работу оставшихся актёров, частичный шаг, счётчик кадра и отказы чужой либо повторно занятой аллокации. Проверить реальные компоненты, ASan и GAME x86/ABI, затем продолжить Training со второго карабина до естественного us_intro. Сохранить отдельные композиции E0333 и E0328 и задачу закрытого GetEye."
+    },
+    "E0334_game_mechanism_attempt": {
+      "schema": 1,
+      "iteration": 332,
+      "experiment": "E0334",
+      "status": "FOURTH_OBJECTIVE_COMPLETE_BLOCKED_AT_CARBINE_INPUT",
+      "source_parent": "6127d803030bb60ccec390c9d4b95597a8e61981",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+      "production_changed": false,
+      "native_runs": 1,
+      "profile": "dense",
+      "cgame_translation_units": 33,
+      "abi": "77/59",
+      "latest_game_host_msec": 550950,
+      "objectives_first_five": [
+        3,
+        3,
+        3,
+        3,
+        4
+      ],
+      "full_training_attempt": true,
+      "full_training": false,
+      "evidence": "evidence/iteration-0332/README.md",
+      "next": "Расширить частный ввод командами +activate, +attack и +reload. Подтвердить штатный подбор двух карабинов, попадания и переход к цели 6. Продолжить исходные цели до естественного us_intro. Сохранить отдельные композиции E0333 и E0328. При включении E0333 проверить SETANIM с новым параметром транзакции. Для закрытого GetEye нужен независимый исходный источник с живым частичным контроллером и доступным ASB.",
+      "GAME_sha256": "60aa283a483c95e8585a925878e64417b0af6b09e1245febf84ebddb76f1a352",
+      "original_GSC_execution": true,
+      "original_ENGINE_executed": false,
+      "performance_claim": false
     }
   },
   "pending_game_acceptance": [
@@ -4749,7 +4864,7 @@
   "next_architecture_task": {
     "id": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION",
     "status": "IN_PROGRESS",
-    "mechanism": "Расширить частный ввод командами +activate, +attack и +reload. Подтвердить штатный подбор двух карабинов, попадания и переход к цели 6. Продолжить исходные цели до естественного us_intro. Сохранить отдельные композиции E0333 и E0328. При включении E0333 проверить SETANIM с новым параметром транзакции. Для закрытого GetEye нужен независимый исходный источник с живым частичным контроллером и доступным ASB.",
+    "mechanism": "P1/P2. Связать исходный close_door и удаление Foley с опубликованным receipt исходной аллокации. На входе NATIVE_COURSE принять только доказанное штатное завершение владельца; сохранить работу оставшихся актёров, частичный шаг, счётчик кадра и отказы чужой либо повторно занятой аллокации. Проверить реальные компоненты, ASan и GAME x86/ABI, затем продолжить Training со второго карабина до естественного us_intro. Сохранить отдельные композиции E0333 и E0328 и задачу закрытого GetEye.",
     "document": "ANIMATION_COMMAND_PHASE_REVIEW.md",
     "regression_subtask": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY",
     "previous_task": {

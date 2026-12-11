@@ -1,0 +1,258 @@
+{
+  "experiment": "E0335",
+  "source_parent": "18aad6a5f1d1724b68478f16a60a11d788d7353e",
+  "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "tick_msec": 50,
+  "game_variants": [
+    {
+      "trial": "a",
+      "origin_ms": 950,
+      "phase_failure": {
+        "host_ms": 169050,
+        "logical_ms": 168100,
+        "phase": 6,
+        "stage": "NATIVE_COURSE",
+        "observations": []
+      },
+      "activation": {
+        "sequence": 278,
+        "client_time_ms": 168959,
+        "duration_ms": 160,
+        "picked_entity_slot": 171,
+        "preceding_snapshot": {
+          "snapshot_ms": 168750,
+          "weapon": 0,
+          "state": 0,
+          "clip": 0,
+          "reserve": 0,
+          "hint": 26,
+          "hint_value": 73
+        },
+        "following_snapshot": {
+          "snapshot_ms": 169250,
+          "weapon": 0,
+          "state": 0,
+          "clip": 0,
+          "reserve": 0,
+          "hint": 0,
+          "hint_value": 0
+        }
+      },
+      "objectives_first_six": [
+        3,
+        3,
+        3,
+        3,
+        4,
+        1
+      ],
+      "got1carbine": true,
+      "got2carbine": false,
+      "save_request_seen": true,
+      "playable_save_verified": false,
+      "moody_gesture": {
+        "slot": 174,
+        "generation": 1,
+        "ordinal": 887,
+        "admitted": 1
+      },
+      "moody_voice": {
+        "owner": 174,
+        "host_ms": 169050,
+        "sequence": 482,
+        "cg_finish": false
+      },
+      "shots_and_reload_executed": false,
+      "training_complete": false,
+      "natural_us_intro": false,
+      "loaded": {
+        "WolfSP.exe": {
+          "bytes": 1987584,
+          "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7",
+          "loaded_module_hash_verified": false
+        },
+        "qagamex86.dll": {
+          "bytes": 4086272,
+          "sha256": "60aa283a483c95e8585a925878e64417b0af6b09e1245febf84ebddb76f1a352",
+          "loaded_module_hash_verified": true
+        },
+        "cgamex86.dll": {
+          "bytes": 1224704,
+          "sha256": "238dac987f48338ebbf3438f5c693c409cff858d91bc16a2cebe123bdb47fc28",
+          "loaded_module_hash_verified": true
+        },
+        "uix86.dll": {
+          "bytes": 320000,
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "loaded_module_hash_verified": true
+        }
+      },
+      "flags": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "stop_reason": "owned supervisor request",
+      "private_logs": {
+        "supervisor": {
+          "bytes": 34013,
+          "sha256": "b13f45d32d156dcb3d9948509f1dfe0ac6504d3f1ca277a073f3669daeb9d207"
+        },
+        "console": {
+          "bytes": 568331,
+          "sha256": "1362a6378a8e998cb5422fd9f25d9ade7bdb25265a5a1a320ac99caeaadb2292"
+        },
+        "stderr": {
+          "bytes": 89488,
+          "sha256": "3f9355f0a974f4b87544bbfb0595a3d014bb99937dace3bdfca683037f634fee"
+        }
+      }
+    },
+    {
+      "trial": "trace",
+      "origin_ms": 950,
+      "phase_failure": {
+        "host_ms": 264050,
+        "logical_ms": 263100,
+        "phase": 6,
+        "stage": "NATIVE_COURSE",
+        "observations": [
+          "[E0335 COURSE] gate=instructor tick=264050"
+        ]
+      },
+      "activation": {
+        "sequence": 290,
+        "client_time_ms": 263912,
+        "duration_ms": 160,
+        "picked_entity_slot": 171,
+        "preceding_snapshot": {
+          "snapshot_ms": 263800,
+          "weapon": 0,
+          "state": 0,
+          "clip": 0,
+          "reserve": 0,
+          "hint": 26,
+          "hint_value": 73
+        },
+        "following_snapshot": {
+          "snapshot_ms": 264250,
+          "weapon": 0,
+          "state": 0,
+          "clip": 0,
+          "reserve": 0,
+          "hint": 0,
+          "hint_value": 0
+        }
+      },
+      "objectives_first_six": [
+        3,
+        3,
+        3,
+        3,
+        4,
+        1
+      ],
+      "got1carbine": true,
+      "got2carbine": false,
+      "save_request_seen": true,
+      "playable_save_verified": false,
+      "moody_gesture": {
+        "slot": 174,
+        "generation": 1,
+        "ordinal": 887,
+        "admitted": 1
+      },
+      "moody_voice": {
+        "owner": 174,
+        "host_ms": 264050,
+        "sequence": 619,
+        "cg_finish": false
+      },
+      "shots_and_reload_executed": false,
+      "training_complete": false,
+      "natural_us_intro": false,
+      "loaded": {
+        "WolfSP.exe": {
+          "bytes": 1987584,
+          "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7",
+          "loaded_module_hash_verified": false
+        },
+        "qagamex86.dll": {
+          "bytes": 4087296,
+          "sha256": "9fe42167f9d62f0c4093e462038a94db451c15c98fd55e77205758b288d27b9e",
+          "loaded_module_hash_verified": true
+        },
+        "cgamex86.dll": {
+          "bytes": 1224704,
+          "sha256": "238dac987f48338ebbf3438f5c693c409cff858d91bc16a2cebe123bdb47fc28",
+          "loaded_module_hash_verified": true
+        },
+        "uix86.dll": {
+          "bytes": 320000,
+          "sha256": "aad4e8be0df697e08535bc80bdcd664d00f252c6d7349ca1d7280882dafd8fca",
+          "loaded_module_hash_verified": true
+        }
+      },
+      "flags": {
+        "owned_child_reaped": true,
+        "original_assets_unchanged": true,
+        "original_runtime_unchanged": true,
+        "runtime_unchanged": true,
+        "steam_inputs_unchanged": true,
+        "mesa_inputs_unchanged": true
+      },
+      "stop_reason": "owned supervisor request",
+      "private_logs": {
+        "supervisor": {
+          "bytes": 34146,
+          "sha256": "daf049d7bce7ed0468297df139470fdee2bf0ae23d9e0048b761b9a2c1c753cf"
+        },
+        "console": {
+          "bytes": 589033,
+          "sha256": "2a454bf95e52066f01d51cc1893d775a7aa852bffb605753d61c0860427c077d"
+        },
+        "stderr": {
+          "bytes": 140971,
+          "sha256": "ac7035a49e3bed80741b53a9dd4580c29358ef4f22bbe5e4a4b39cf002056ba7"
+        }
+      }
+    }
+  ],
+  "builds": {
+    "cgame": {
+      "translation_units": 33,
+      "warnings": 3,
+      "abi": "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device",
+      "raw_input": {
+        "bytes": 5550,
+        "sha256": "a0311ae73459fbc7dd29c71a1895e9983f887a4d508981323cda578d107b050f"
+      }
+    },
+    "game_observer": {
+      "translation_units": 60,
+      "warnings": 2090,
+      "abi": "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device",
+      "changed_observer_compiler_inputs": {
+        "g_cod1_native_thread_frame.inc": {
+          "bytes": 13080,
+          "sha256": "d4ac5f6e67fe095915edfea57a3c32801c406317f69cb296b30315571515e3f5"
+        },
+        "g_cod1_turret_host.inc": {
+          "bytes": 61875,
+          "sha256": "9110ca08a66b0038f6332841b777e521275e416bb09d15a8104f85ae010f4eca"
+        },
+        "g_cod1_actor_face_frame.inc": {
+          "bytes": 41171,
+          "sha256": "29c60d9166694f1dd7b001fd498aa839d03d73bf3ced17ebfe92c9320feba369"
+        }
+      }
+    }
+  },
+  "shared_prone_patch_sha256": "69b639ea93c24e4aa37578bfc6bf6676a6f3617503bf5c652b8e29ccb790c92e",
+  "scope": "ordinary documented game controls and private observations",
+  "failure_analysis": "Наблюдатель подтвердил отказ GscTestResolveInstructor внутри FoleyPrivateBeforeVm до входа в обход часов актёров. Разрешённый ранее Foley больше не проходит проверку той же аллокации. Оригинальный close_door на строках 1908–1934 запускается после удаления первого карабина и удаляет дружественных актёров, кроме Moody. Привязка отказа к конкретной записи транзакции удаления пока открыта."
+}
