@@ -1,0 +1,177 @@
+{
+  "parent": "56f3f4e840554e5dc5ed26e881a23bfd9ab89bbb",
+  "src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "composition": "E0375 plus separate E0376 unapplied patch",
+  "candidate_source_inputs": 1897,
+  "changed_input_raw_bytes": {
+    "src/game/g_cod1_actor_grenade.h": {
+      "bytes": 1371,
+      "sha256": "89c05e90b264e3146903c035a7bb885c4acc2d14b16ecfe0e6da77556b5753fb"
+    },
+    "src/game/g_cod1_gsc_event_payload.h": {
+      "bytes": 1058,
+      "sha256": "13f18ee112844c7c2503e0d2f6c252b98924b1c50edffb57f080f8dd11aab0ba"
+    },
+    "src/game/g_cod1_native_grenade.h": {
+      "bytes": 3742,
+      "sha256": "59133afd76dd3c47376737c990e14b0dafc8110ed1a41a54d21392c2ce6cc4f5"
+    },
+    "src/game/g_cod1_native_grenade.inc": {
+      "bytes": 13378,
+      "sha256": "0b0af4c7e4e9f2ee4c0893adbe8769cbaa3352142bbf07eaa0516d598a3afaa0"
+    },
+    "src/game/g_cod1_native_grenade_forecast.inc": {
+      "bytes": 10759,
+      "sha256": "d5afd1a0a5faecc47b058a6a896005abba75ebd8bace081e439f089110fea5ca"
+    },
+    "src/game/g_cod1_native_grenade_bounce.inc": {
+      "bytes": 7462,
+      "sha256": "bd5e32dec7c1715a42269895ff264c1bd190be53bc123c9042bf97551b5786fa"
+    },
+    "src/game/g_cod1_native_grenade_move.inc": {
+      "bytes": 7573,
+      "sha256": "5167346b272bdcc224a5797af3973b14e33c13cf7bbd3d3141ea2ab106389618"
+    },
+    "src/game/g_cod1_native_grenade_step.inc": {
+      "bytes": 5323,
+      "sha256": "6468a40f8018133ab745d70ac8397e33853d71a0c61ece677c60b8e84718f3ce"
+    },
+    "src/game/g_cod1_native_grenade_terminal.inc": {
+      "bytes": 9285,
+      "sha256": "8258ba9d9fae49c45ef31145dc9b6e5e42fd8b36b4afd0a7d31456bc0080fda5"
+    },
+    "src/game/g_utils.c": {
+      "bytes": 26556,
+      "sha256": "3f344cc06153b91d4fb077028356813a45a929e3d58255d61fe2b9ebeb95d513"
+    },
+    "src/game/gsc_host/g_cod1_actor_grenade.inc": {
+      "bytes": 25209,
+      "sha256": "67042fc640a98e132002bbaf4506ad09f1f01588f832b39d20c78087380ce6b4"
+    },
+    "src/game/gsc_host/g_cod1_gsc_test.c": {
+      "bytes": 189961,
+      "sha256": "89dd5ef415ddaa3e3aa509b3292d0dd0493b518cc4ac2efdf97948f9a1dcd5c5"
+    }
+  },
+  "game": {
+    "units": 60,
+    "project_count": 1022,
+    "toolchain_count": 128,
+    "project_file_sha256_index": {
+      "bytes": 141016,
+      "sha256": "5c78fdedf034e7c1ac4946d596d0c1e2bef3394de57f6b2dfaeef6e97b7ca988"
+    },
+    "direct_project_inputs": {
+      "src/game/cod1_gsc/gsc_fixture.c": {
+        "bytes": 510068,
+        "sha256": "43adafc22db7e0a31a32a7f8c65a45aa053343741a66cdbb6a487d38365d45a0"
+      },
+      "src/game/cod1_gsc/gsc_session.c": {
+        "bytes": 215806,
+        "sha256": "10ae4b39b9c8a33fd75602b428bd5aec354491af37a25aa1b8b6da7822387794"
+      },
+      "src/game/g_cod1_native_grenade_forecast.inc": {
+        "bytes": 10759,
+        "sha256": "d5afd1a0a5faecc47b058a6a896005abba75ebd8bace081e439f089110fea5ca"
+      },
+      "src/game/g_cod1_native_grenade_move.inc": {
+        "bytes": 7573,
+        "sha256": "5167346b272bdcc224a5797af3973b14e33c13cf7bbd3d3141ea2ab106389618"
+      },
+      "src/game/g_cod1_native_grenade_step.inc": {
+        "bytes": 5323,
+        "sha256": "6468a40f8018133ab745d70ac8397e33853d71a0c61ece677c60b8e84718f3ce"
+      },
+      "src/game/g_cod1_native_grenade_terminal.inc": {
+        "bytes": 9285,
+        "sha256": "8258ba9d9fae49c45ef31145dc9b6e5e42fd8b36b4afd0a7d31456bc0080fda5"
+      },
+      "src/game/g_utils.c": {
+        "bytes": 26556,
+        "sha256": "3f344cc06153b91d4fb077028356813a45a929e3d58255d61fe2b9ebeb95d513"
+      },
+      "src/game/gsc_host/g_cod1_actor_grenade.inc": {
+        "bytes": 25209,
+        "sha256": "67042fc640a98e132002bbaf4506ad09f1f01588f832b39d20c78087380ce6b4"
+      },
+      "src/game/gsc_host/g_cod1_gsc_test.c": {
+        "bytes": 189961,
+        "sha256": "89dd5ef415ddaa3e3aa509b3292d0dd0493b518cc4ac2efdf97948f9a1dcd5c5"
+      }
+    },
+    "warnings": 2090,
+    "warnings_C4013": 0,
+    "game_dll": {
+      "bytes": 4093440,
+      "sha256": "7883fc4f931c1fdb140eaa4bad5f68622cf2b971c94fe9cb066e1d09eedf06b2"
+    },
+    "abi": 78
+  },
+  "components": {
+    "notice-plain": {
+      "units": 5,
+      "project_count": 367,
+      "toolchain_count": 46,
+      "project_file_sha256_index": {
+        "bytes": 71969,
+        "sha256": "046ace199298bd43a2a6574c3d29808a2cfd20ccd98c8ddc2ffd6ff96553881c"
+      },
+      "direct_project_inputs": {
+        "build/native-game-runtime/iteration-0374/actor_notice_bodies.inc": {
+          "bytes": 30782,
+          "sha256": "9083032c96a92d9ecf11976f1432e3ce4c1475e39f5607913a5d6cae067424de"
+        },
+        "build/native-game-runtime/iteration-0374/candidate-src/src/game/cod1_gsc/gsc_fixture.c": {
+          "bytes": 510068,
+          "sha256": "43adafc22db7e0a31a32a7f8c65a45aa053343741a66cdbb6a487d38365d45a0"
+        },
+        "build/native-game-runtime/iteration-0374/candidate-src/src/game/cod1_gsc/gsc_session.c": {
+          "bytes": 215806,
+          "sha256": "10ae4b39b9c8a33fd75602b428bd5aec354491af37a25aa1b8b6da7822387794"
+        }
+      },
+      "binary": {
+        "bytes": 1035776,
+        "sha256": "62ac2bebdc602ce9f7e4de12c36cfcac64598584d1ba2e605185afb4b4bcd5c6"
+      }
+    },
+    "notice-asan": {
+      "units": 5,
+      "project_count": 367,
+      "toolchain_count": 46,
+      "project_file_sha256_index": {
+        "bytes": 71969,
+        "sha256": "046ace199298bd43a2a6574c3d29808a2cfd20ccd98c8ddc2ffd6ff96553881c"
+      },
+      "direct_project_inputs": {
+        "build/native-game-runtime/iteration-0374/actor_notice_bodies.inc": {
+          "bytes": 30782,
+          "sha256": "9083032c96a92d9ecf11976f1432e3ce4c1475e39f5607913a5d6cae067424de"
+        },
+        "build/native-game-runtime/iteration-0374/candidate-src/src/game/cod1_gsc/gsc_fixture.c": {
+          "bytes": 510068,
+          "sha256": "43adafc22db7e0a31a32a7f8c65a45aa053343741a66cdbb6a487d38365d45a0"
+        },
+        "build/native-game-runtime/iteration-0374/candidate-src/src/game/cod1_gsc/gsc_session.c": {
+          "bytes": 215806,
+          "sha256": "10ae4b39b9c8a33fd75602b428bd5aec354491af37a25aa1b8b6da7822387794"
+        }
+      },
+      "binary": {
+        "bytes": 2022400,
+        "sha256": "10233fe84c07238c464460e09714ed14df74e79a9d1501d1adcc82ac7e790e78"
+      }
+    }
+  },
+  "retail_notice_cases": 4,
+  "retail_invalidation_cases": 1,
+  "candidate_cases_per_configuration": 18,
+  "genuine_controlled_session_wake_cases_per_configuration": 2,
+  "terminal_regression_E0373_raw_transcript": {
+    "bytes": 3204,
+    "sha256": "2de25a2c4a9d94be17f7906e4c3bc8e99140c05491d1435ef8fb790c4f388478"
+  },
+  "hardware_game_fps": null,
+  "qualification": "component and configured GAME ABI"
+}

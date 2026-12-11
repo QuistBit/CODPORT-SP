@@ -1,0 +1,23 @@
+ACTOR_NOTICE case=0 rng=1 forecast=1 sight=1 notify=0 report=0
+ACTOR_NOTICE case=1 rng=3 forecast=1 sight=3 notify=0 report=0
+ACTOR_NOTICE case=2 rng=1 forecast=1 sight=1 notify=0 report=0
+ACTOR_NOTICE case=3 rng=1 forecast=1 sight=1 notify=0 report=0
+ACTOR_NOTICE case=4 rng=1 forecast=0 sight=0 notify=0 report=0
+ACTOR_NOTICE case=5 rng=0 forecast=0 sight=0 notify=0 report=0
+ACTOR_NOTICE case=6 rng=1 forecast=1 sight=0 notify=0 report=0
+ACTOR_NOTICE case=7 rng=1 forecast=1 sight=1 notify=0 report=0
+ACTOR_NOTICE case=8 rng=1 forecast=1 sight=1 notify=0 report=0
+ACTOR_NOTICE case=9 rng=1 forecast=1 sight=1 notify=1 report=1
+ACTOR_NOTICE case=10 rng=1 forecast=1 sight=1 notify=1 report=1
+ACTOR_NOTICE case=11 rng=1 forecast=0 sight=0 notify=0 report=0
+ACTOR_NOTICE case=12 rng=1 forecast=1 sight=0 notify=0 report=0
+ACTOR_NOTICE case=13 rng=1 forecast=1 sight=1 notify=0 report=0
+ACTOR_NOTICE case=14 rng=2 forecast=1 sight=2 notify=0 report=0
+ACTOR_NOTICE case=15 rng=1 forecast=1 sight=1 notify=0 report=0
+ACTOR_NOTICE case=16 rng=2 forecast=1 sight=2 notify=0 report=0
+ACTOR_NOTICE case=17 rng=0 forecast=0 sight=0 notify=0 report=0
+PASS native Actor grenade notice cases=18
+
+PASS configured GAME ABI=78 paired location request=64 result=112 point=28 calls=0
+
+E0373 terminal transcript identical in x86 and ASan.

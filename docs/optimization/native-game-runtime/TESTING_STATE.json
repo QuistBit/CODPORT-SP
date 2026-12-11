@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 373,
+  "last_completed_development_iteration": 374,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 309,
+    "completed_iterations_since_anchor": 310,
     "next_full_training_window": [
       70,
       72
@@ -181,6 +181,19 @@
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
   },
+  "latest_native_actor_grenade_notice": {
+    "iteration": 374,
+    "experiment": "E0376",
+    "status": "UNAPPLIED_PREMOTION_ACTOR_NOTICE_VM_AND_PREFREE_X86_ASAN",
+    "retail_notice_cases": 4,
+    "retail_exact_invalidation_cases": 1,
+    "candidate_cases_per_configuration": 18,
+    "real_vm_wake_cases_per_configuration": 2,
+    "game_translation_units": 60,
+    "game_abi": 78,
+    "next": "CONNECT_BOUNCE_OBSERVER_5DB80_AND_OWNED_HELD_STATE_TO_MISSILE_DISPATCH",
+    "evidence": "evidence/iteration-0374/README.md"
+  },
   "latest_actor_grenade_entity_field": {
     "iteration": 373,
     "experiment": "E0375",
@@ -191,7 +204,7 @@
     "plain_scalar_regression_cases": 56,
     "game_translation_units": 60,
     "game_abi": 78,
-    "next": "CONNECT_EVENT8_PREDICTION_NOTIFY_AND_SOURCE_INVALIDATION_TO_CURRENT_ACTOR",
+    "next": "ATTACH_VERIFIED_NOTICE_AND_FIELD_TO_HELD_STATE_AND_DISPATCH",
     "evidence": "evidence/iteration-0373/README.md"
   },
   "latest_original_actor_grenade_notice": {
