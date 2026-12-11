@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 343,
+  "last_completed_development_iteration": 344,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 279,
+    "completed_iterations_since_anchor": 280,
     "next_full_training_window": [
       70,
       72
@@ -110,6 +110,13 @@
     "status": "UNAPPLIED_RETAIL_BRUSH_PARITY_32_V59_8_PLAIN_ASAN",
     "production_implementation": "PENDING_CURVE_MESH_AND_SERVER_ROUTING",
     "evidence": "evidence/iteration-0343/README.md"
+  },
+  "latest_noncapsule_sight_surfaces": {
+    "iteration": 344,
+    "experiment": "E0346",
+    "status": "UNAPPLIED_RETAIL_SURFACE_PARITY_28_BRUSH_REGRESSION_32_V59_AUTHORED_3378_X86_ASAN",
+    "production_implementation": "PENDING_SERVER_ENTITY_TARGETS_AND_GAME_ROUTING",
+    "evidence": "evidence/iteration-0344/README.md"
   },
   "major_architecture_changes_since_anchor": [
     {

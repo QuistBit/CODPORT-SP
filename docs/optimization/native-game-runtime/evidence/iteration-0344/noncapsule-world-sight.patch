@@ -1,0 +1,180 @@
+--- a/src/qcommon/cod1_path_sight.h
++++ b/src/qcommon/cod1_path_sight.h
+@@ -10,0 +11,12 @@
++static void C1PS_Center(C1PathSight *shape, const float *start, const float *end,
++    const float *mins, const float *maxs, const float *origin, float *half) {
++    int axis;
++
++    for (axis = 0; axis < 3; ++axis) {
++        float center = C1PS_Store(((double)mins[axis] + maxs[axis]) * 0.5);
++        half[axis] = C1PS_Store((double)maxs[axis] - center);
++        shape->start[axis] = C1PS_Store((double)C1PS_Store((double)start[axis] + center) - origin[axis]);
++        shape->end[axis] = C1PS_Store((double)C1PS_Store((double)end[axis] + center) - origin[axis]);
++    }
++}
++
+@@ -13,7 +25,2 @@
+-    int k;float half[3];
+-    for(k=0;k<3;k++){
+-        float center=C1PS_Store(((double)mins[k]+maxs[k])*.5);
+-        half[k]=C1PS_Store((double)maxs[k]-center);
+-        t->start[k]=C1PS_Store((double)C1PS_Store((double)s[k]+center)-origin[k]);
+-        t->end[k]=C1PS_Store((double)C1PS_Store((double)e[k]+center)-origin[k]);
+-    }
++    float half[3];
++    C1PS_Center(t,s,e,mins,maxs,origin,half);
+@@ -62,0 +70,29 @@
++
++/* Noncapsule brush sight (41D8F0). The minimum-support box corner
++ * expands each brush plane. This shares the unbiased sight interval
++ * with the capsule brush path but never changes its support shape. */
++static void C1PS_PrepareBox(C1PathSight *shape, const float *start, const float *end,
++    const float *mins, const float *maxs, const float *origin) {
++    C1PS_Center(shape, start, end, mins, maxs, origin, shape->extents);
++    shape->radius = 0.0f;
++    shape->offset = 0.0f;
++}
++
++/* The minimum support is also used by the noncapsule curve clipper. */
++static double C1PS_BoxSupport(const C1PathSight *shape, const float *normal) {
++    double x = normal[0] < 0.0f ? shape->extents[0] : -(double)shape->extents[0];
++    double y = normal[1] < 0.0f ? shape->extents[1] : -(double)shape->extents[1];
++    double z = normal[2] < 0.0f ? shape->extents[2] : -(double)shape->extents[2];
++    return (z * normal[2] + y * normal[1]) + x * normal[0];
++}
++
++static int C1PS_BoxPlane(const C1PathSight *shape, const float *normal, float distance,
++    float *enter, float *leave) {
++    double expanded = (double)distance - C1PS_BoxSupport(shape, normal);
++    float start = C1PS_Store(((double)shape->start[1] * normal[1] +
++        (double)shape->start[0] * normal[0]) + (double)shape->start[2] * normal[2] - expanded);
++    double end = (((double)shape->end[0] * normal[0] + (double)shape->end[1] * normal[1]) +
++        (double)shape->end[2] * normal[2]) - expanded;
++
++    return C1PS_Clip(start, end, enter, leave);
++}
+--- a/src/qcommon/v59/v59_collision.h
++++ b/src/qcommon/v59/v59_collision.h
+@@ -51,0 +52,6 @@
++/* Positive moving or stationary box in the world or an unrotated inline
++ * model. Native brush, curve and terrain results are selected by geometry.
++ * A failed query leaves its result untouched. */
++V59_API int v59_box_sight(v59_context *,const float start[3],const float end[3],
++ const float mins[3],const float maxs[3],const float origin[3],uint32_t mask,int model,int *result);
++
+--- a/src/qcommon/v59/v59_path_curve.h
++++ b/src/qcommon/v59/v59_path_curve.h
+@@ -15 +15 @@
+-static int C1VCPlane(const C1PathSight*t,const float*plane,int inward,float*enter,float*leave,int*hit){
++static int C1VCPlane(const C1PathSight*t,const float*plane,int inward,int box,float*enter,float*leave,int*hit){
+@@ -17,0 +18,4 @@
++ if(box){
++  p[3]=C1PS_Store((double)p[3]-C1PS_BoxSupport(t,p));
++  return C1VCClip(t->start,t->end,p,enter,leave,hit);
++ }
+@@ -23 +27 @@
+-static int C1VCCurve(const C1PathSight*t,const curve*c){
++static int C1VCCurve(const C1PathSight*t,const curve*c,int box){
+@@ -27 +31 @@
+-  if(!C1VCPlane(t,c->planes[f->plane].p,0,&enter,&leave,&hit))continue;
++  if(!C1VCPlane(t,c->planes[f->plane].p,0,box,&enter,&leave,&hit))continue;
+@@ -29 +33 @@
+-   if(!C1VCPlane(t,c->planes[f->planes[j]].p,f->inward[j],&enter,&leave,&hit))break;
++   if(!C1VCPlane(t,c->planes[f->planes[j]].p,f->inward[j],box,&enter,&leave,&hit))break;
+--- a/src/qcommon/v59/v59_path_mesh.h
++++ b/src/qcommon/v59/v59_path_mesh.h
+@@ -72,0 +73,10 @@
++
++/* Original box terrain dispatch sets the mesh radius to the X half-size.
++ * The terrain routine derives its vertical offset from height minus radius. */
++static int C1VMBoxMesh(const C1PathSight *shape,const mesh *m,
++    unsigned char *edgeSeen,unsigned char *vertexSeen){
++ C1PathSight terrain=*shape;
++ terrain.radius=shape->extents[0];
++ terrain.offset=C1PS_Store((double)shape->extents[2]-terrain.radius);
++ return C1VMMesh(&terrain,m,edgeSeen,vertexSeen);
++}
+--- a/src/qcommon/v59/v59_path_query.inc
++++ b/src/qcommon/v59/v59_path_query.inc
+@@ -5 +5 @@
+-static int v59_path_surface(void*context,const C1PathSight*t,const surface*s,int*out){
++static int v59_path_surface(void*context,const C1PathSight*t,const surface*s,int box,int*out){
+@@ -7 +7,3 @@
+- *out=s->type?C1VMMesh(t,&s->m,c->edgeseen,c->vertexseen):C1VCCurve(t,&s->c);
++ if(!s->type)*out=C1VCCurve(t,&s->c,box);
++ else if(box)*out=C1VMBoxMesh(t,&s->m,c->edgeseen,c->vertexseen);
++ else *out=C1VMMesh(t,&s->m,c->edgeseen,c->vertexseen);
+@@ -16 +18 @@
+-static int v59_path_native(v59_context*c,const float*s,const float*e,const float*mins,const float*maxs,const float*origin,uint32_t mask,int model_id,int*out){
++static int v59_path_native(v59_context*c,const float*s,const float*e,const float*mins,const float*maxs,const float*origin,uint32_t mask,int model_id,int box,int*out){
+@@ -20,2 +22,7 @@
+- if(mins[0]!=-15||mins[1]!=-15||(mins[2]!=17&&mins[2]!=18)||maxs[0]!=15||maxs[1]!=15||maxs[2]!=72)return 0;
+- if(mask!=0x820011u&&mask!=0x02820011u)return 0;
++ if(box){
++  if(!v59_path_value(mins)||!v59_path_value(maxs))return 0;
++  for(k=0;k<3;k++)if(mins[k]>=maxs[k])return 0;
++ }else{
++  if(mins[0]!=-15||mins[1]!=-15||(mins[2]!=17&&mins[2]!=18)||maxs[0]!=15||maxs[1]!=15||maxs[2]!=72)return 0;
++  if(mask!=0x820011u&&mask!=0x02820011u)return 0;
++ }
+@@ -24 +31 @@
+- memset(&q,0,sizeof(q));q.w=c->w;q.mask=mask;q.brushseen=c->brushseen;q.surfaceseen=c->surfaceseen;q.surfaceQuery=v59_path_surface;q.context=c;
++ memset(&q,0,sizeof(q));q.w=c->w;q.mask=mask;q.brushseen=c->brushseen;q.surfaceseen=c->surfaceseen;q.surfaceQuery=v59_path_surface;q.context=c;q.box=box;
+@@ -27 +34,3 @@
+-  C1PS_Prepare(&q.shape,s,e,mins,maxs,origin);m=c->w->models+model_id;
++  if(box)C1PS_PrepareBox(&q.shape,s,e,mins,maxs,origin);
++  else C1PS_Prepare(&q.shape,s,e,mins,maxs,origin);
++  m=c->w->models+model_id;
+@@ -35 +44 @@
+-V59_API int v59_path_sight(v59_context*c,const float*s,const float*e,const float*mins,const float*maxs,const float*origin,uint32_t mask,int model_id,int*out){
++static int v59_sight(v59_context*c,const float*s,const float*e,const float*mins,const float*maxs,const float*origin,uint32_t mask,int model_id,int box,int*out){
+@@ -43 +52 @@
+- status=v59_path_native(c,s,e,mins,maxs,origin,mask,model_id,out);
++ status=v59_path_native(c,s,e,mins,maxs,origin,mask,model_id,box,out);
+@@ -48 +57 @@
+- status=v59_path_native(c,s,e,mins,maxs,origin,mask,model_id,out);
++ status=v59_path_native(c,s,e,mins,maxs,origin,mask,model_id,box,out);
+@@ -51,0 +61,8 @@
++V59_API int v59_path_sight(v59_context *context, const float *start, const float *end,
++ const float *mins, const float *maxs, const float *origin, uint32_t mask, int model, int *out){
++ return v59_sight(context,start,end,mins,maxs,origin,mask,model,0,out);
++}
++V59_API int v59_box_sight(v59_context *context, const float *start, const float *end,
++ const float *mins, const float *maxs, const float *origin, uint32_t mask, int model, int *out){
++ return v59_sight(context,start,end,mins,maxs,origin,mask,model,1,out);
++}
+--- a/src/qcommon/v59/v59_path_sight.h
++++ b/src/qcommon/v59/v59_path_sight.h
+@@ -8 +8 @@
+-typedef int (*C1VSSurface)(void*,const C1PathSight*,const surface*,int*);
++typedef int (*C1VSSurface)(void*,const C1PathSight*,const surface*,int box,int*);
+@@ -12 +12 @@
+- C1VSSurface surfaceQuery;void*context;int failure;
++ C1VSSurface surfaceQuery;void*context;int failure,box;
+@@ -17 +17,2 @@
+-static int C1VSBrush(const C1PathSight*t,const brush*b){
++static int C1VSBrush(const C1VSQuery *query, const brush *b){
++ const C1PathSight *t=&query->shape;
+@@ -20 +21,6 @@
+- for(j=6;j<b->n;j++)if(!C1PS_Plane(t,b->planes[j].n,b->planes[j].d,&enter,&leave))return 0;
++ for(j=6;j<b->n;j++){
++  const brush_plane *plane=b->planes+j;
++  int hit=query->box ? C1PS_BoxPlane(t,plane->n,plane->d,&enter,&leave)
++                     : C1PS_Plane(t,plane->n,plane->d,&enter,&leave);
++  if(!hit)return 0;
++ }
+@@ -39 +45 @@
+-  if(C1VSBrush(&q->shape,q->w->brushes+i))return i+1;
++  if(C1VSBrush(q,q->w->brushes+i))return i+1;
+@@ -46 +52 @@
+-  if(!q->surfaceQuery||q->surfaceQuery(q->context,&q->shape,q->w->surfaces+i,&blocked)!=1||(blocked!=0&&blocked!=1)){
++  if(!q->surfaceQuery||q->surfaceQuery(q->context,&q->shape,q->w->surfaces+i,q->box,&blocked)!=1||(blocked!=0&&blocked!=1)){
+@@ -86,2 +92,6 @@
+- if(maxs[0]-mins[0]!=maxs[1]-mins[1])return 0;
+- C1PS_Prepare(&q->shape,s,e,mins,maxs,zero);q->failure=0;q->leaves=q->brushes=q->surfaces=0;q->boundsReady=0;
++ if(q->box)C1PS_PrepareBox(&q->shape,s,e,mins,maxs,zero);
++ else{
++  if(maxs[0]-mins[0]!=maxs[1]-mins[1])return 0;
++  C1PS_Prepare(&q->shape,s,e,mins,maxs,zero);
++ }
++ q->failure=0;q->leaves=q->brushes=q->surfaces=0;q->boundsReady=0;
