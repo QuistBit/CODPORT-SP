@@ -1,0 +1,14 @@
+ENGINE x86 and ASan
+PASS native ENGINE location dispatch cases=8 signed_fraction_and_part=1 late_refusal=1
+PASS native masked medium dispatch cases=12
+PASS native ENGINE exact suppressed slot cases=7; owned neighbor preserved
+PASS physical locational sectors, hits, and refusal: 24 cases
+
+GAME x86 and ASan
+PASS GAME forecast owner late refusal cases=1
+PASS GAME flight and forecast producer cases=14 masks=0280e091/0280e0b1/00802091
+PASS original GAME/native forecast cases=17 rays=39 times exact, coordinates within 3e-6
+PASS native GAME contents retry cases=9; exact lifetime and restore boundaries
+
+Configured GAME DLL
+PASS configured GAME ABI=78 paired location request=64 result=112 point=28 calls=0

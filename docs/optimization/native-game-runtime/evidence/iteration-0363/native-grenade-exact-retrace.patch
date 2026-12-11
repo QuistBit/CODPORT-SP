@@ -1,0 +1,365 @@
+diff --git a/src/game/cod1_location_trace.h b/src/game/cod1_location_trace.h
+--- a/src/game/cod1_location_trace.h
++++ b/src/game/cod1_location_trace.h
+@@ -9,9 +9,9 @@
+        GAME_COD1_LOCATION_TRACE_API = 41 };
+ enum { COD1_LOCATION_NONE, COD1_LOCATION_BOX, COD1_LOCATION_SURFACE };
+ 
+-#define COD1_LOCATION_TRACE_VERSION 1u
++#define COD1_LOCATION_TRACE_VERSION 2u
+ #define COD1_LOCATION_POINT_VERSION 1u
+-#define COD1_LOCATION_API 0x4c540102
++#define COD1_LOCATION_API 0x4c540103
+ #define COD1_LOCATION_PRIORITIES 20u
+ 
+ typedef struct {
+@@ -20,6 +20,9 @@
+     int32_t owner;
+     uint32_t mask;
+     unsigned char priorities[COD1_LOCATION_PRIORITIES];
++    /* See the immediate GAME contents suppression. This excludes one
++     * exact slot without changing the owner-family filter. */
++    int32_t suppressedEntity;
+ } cod1LocationTraceRequest_t;
+ 
+ typedef struct {
+@@ -42,7 +45,7 @@
+ } cod1LocationPointRequest_t;
+ 
+ _Static_assert(sizeof(cod1LocationPointRequest_t)==28,"native location point size");
+-_Static_assert(sizeof(cod1LocationTraceRequest_t)==60,"native location request size");
++_Static_assert(sizeof(cod1LocationTraceRequest_t)==64,"native location request size");
+ _Static_assert(sizeof(cod1LocationPart_t)==48,"native location part size");
+ _Static_assert(sizeof(cod1LocationTraceResult_t)==112,"native location result size");
+ 
+diff --git a/src/game/g_cod1_native_grenade.h b/src/game/g_cod1_native_grenade.h
+--- a/src/game/g_cod1_native_grenade.h
++++ b/src/game/g_cod1_native_grenade.h
+@@ -17,6 +17,8 @@
+ enum { COD1_NATIVE_GRENADE_RAY_UNAVAILABLE = -1,
+        COD1_NATIVE_GRENADE_RAY_STILL, COD1_NATIVE_GRENADE_RAY_READY };
+ int G_Cod1NativeGrenadeFlightRay(const GscEntityRef *ref,cod1LocationTraceResult_t *out);
++int G_Cod1NativeGrenadeRetrace(const GscEntityRef *ref,const vec3_t end,int suppressedEntity,
++    cod1LocationTraceResult_t *out);
+ int G_Cod1NativeGrenadeForecastRay(const GscEntityRef *ref,const vec3_t start,
+     const vec3_t end,cod1LocationTraceResult_t *out);
+ 
+diff --git a/src/game/g_cod1_native_grenade.inc b/src/game/g_cod1_native_grenade.inc
+--- a/src/game/g_cod1_native_grenade.inc
++++ b/src/game/g_cod1_native_grenade.inc
+@@ -19,6 +19,7 @@
+ 
+ static uint64_t cod1GrenadeCreationEpoch;
+ static void NativeGrenadeRegister(const GscEntityRef *ref);
++static int NativeGrenadeRegistered(const GscEntityRef *ref);
+ 
+ static int NativeGrenadeOverlap(const void *left, size_t leftSize, const void *right, size_t rightSize) {
+     uintptr_t a = (uintptr_t)left, b = (uintptr_t)right;
+diff --git a/src/game/g_cod1_native_grenade_forecast.inc b/src/game/g_cod1_native_grenade_forecast.inc
+--- a/src/game/g_cod1_native_grenade_forecast.inc
++++ b/src/game/g_cod1_native_grenade_forecast.inc
+@@ -83,7 +83,7 @@
+         vec3_t end;
+         int continuing=0;
+         if (!NativeGrenadePredictSample(&trajectory,sample,end) ||
+-            !NativeGrenadeLocationRay(&owner,result.origin,end,mask,&hit))
++            !NativeGrenadeLocationRay(&owner,result.origin,end,mask,NULL,&hit))
+             return 0;
+         VectorCopy(hit.trace.endpos,result.origin);
+         if (hit.trace.startsolid)
+@@ -91,7 +91,7 @@
+         if (hit.trace.fraction==1 || hit.trace.plane.normal[2]>0.7f) {
+             VectorCopy(result.origin,end);
+             end[2]-=1.5f;
+-            if (!NativeGrenadeLocationRay(&owner,result.origin,end,mask,&hit))
++            if (!NativeGrenadeLocationRay(&owner,result.origin,end,mask,NULL,&hit))
+                 return 0;
+             if (hit.trace.fraction==1)
+                 continue;
+@@ -155,6 +155,10 @@
+     return owner;
+ }
+ 
++static int NativeGrenadeRegistered(const GscEntityRef *ref) {
++    return NativeGrenadeForecastOwner(ref)!=NULL;
++}
++
+ static void NativeGrenadeRegister(const GscEntityRef *ref) {
+     nativeGrenadeForecasts[ref->slot]=(C1GrenadeForecastOwner){.ref=*ref};
+ }
+diff --git a/src/game/g_cod1_native_grenade_ray.inc b/src/game/g_cod1_native_grenade_ray.inc
+--- a/src/game/g_cod1_native_grenade_ray.inc
++++ b/src/game/g_cod1_native_grenade_ray.inc
+@@ -67,19 +67,34 @@
+ }
+ 
+ static int NativeGrenadeLocationRay(const C1GrenadeTraceOwner *owner,const vec3_t start,
+-    const vec3_t end,uint32_t mask,cod1LocationTraceResult_t *out) {
++    const vec3_t end,uint32_t mask,const GscEntityRef *suppress,cod1LocationTraceResult_t *out) {
+     cod1LocationTraceRequest_t request={0};
+     cod1LocationTraceResult_t result={0};
++    int contents=0,status;
+     if (!NativeGrenadeVector(start) || !NativeGrenadeVector(end) || !NativeGrenadeRayCurrent(owner))
+         return 0;
+     request.version=COD1_LOCATION_TRACE_VERSION;
+     request.bytes=sizeof(request);
+     request.owner=owner->owner;
+     request.mask=mask;
++    request.suppressedEntity=ENTITYNUM_NONE;
+     VectorCopy(start,request.start);
+     VectorCopy(end,request.end);
+     memcpy(request.priorities,cod1GrenadeHitPriorities,sizeof(request.priorities));
+-    if (trap_Cod1LocationTrace(&request,&result)!=COD1_SPATIAL_OK ||
++    if (suppress) {
++        if (suppress->slot==owner->ref.slot || !G_Cod1EntitySameAllocation(suppress))
++            return 0;
++        request.suppressedEntity=suppress->slot;
++        contents=g_entities[suppress->slot].r.contents;
++        g_entities[suppress->slot].r.contents=0;
++    }
++    status=trap_Cod1LocationTrace(&request,&result);
++    if (suppress) {
++        if (!G_Cod1EntitySameAllocation(suppress) || g_entities[suppress->slot].r.contents!=0)
++            return 0;
++        g_entities[suppress->slot].r.contents=contents;
++    }
++    if (status!=COD1_SPATIAL_OK ||
+         !NativeGrenadeRayCurrent(owner) || !NativeGrenadeRayReply(&result))
+         return 0;
+     *out=result;
+@@ -120,8 +135,25 @@
+         if (!contents)
+             mask|=CONTENTS_WATER;
+     }
+-    return NativeGrenadeLocationRay(&owner,owner.origin,end,mask,out) ?
++    return NativeGrenadeLocationRay(&owner,owner.origin,end,mask,NULL,out) ?
+         COD1_NATIVE_GRENADE_RAY_READY : COD1_NATIVE_GRENADE_RAY_UNAVAILABLE;
++}
++
++/* The caller supplies the original movement endpoint and the first hit.
++ * A registered target can bypass exactly its own contents for this retry. */
++int G_Cod1NativeGrenadeRetrace(const GscEntityRef *ref,const vec3_t end,int suppressedEntity,
++    cod1LocationTraceResult_t *out) {
++    C1GrenadeTraceOwner owner;
++    GscEntityRef target;
++    if (!G_Cod1LocationImportReady() || !end || !out ||
++        G_Cod1EntityStorageProtected(out,sizeof(*out)) ||
++        NativeGrenadeOverlap(out,sizeof(*out),g_entities,sizeof(g_entities)) ||
++        NativeGrenadeOverlap(out,sizeof(*out),g_clients,sizeof(g_clients)) ||
++        NativeGrenadeOverlap(out,sizeof(*out),&level,sizeof(level)) ||
++        !NativeGrenadeRayOwner(ref,&owner) || !NativeGrenadeRegistered(ref) ||
++        !GrenadeBypassTarget(suppressedEntity,&target))
++        return 0;
++    return NativeGrenadeLocationRay(&owner,owner.origin,end,owner.mask,&target,out);
+ }
+ 
+ int G_Cod1NativeGrenadeForecastRay(const GscEntityRef *ref,const vec3_t start,
+@@ -131,6 +163,6 @@
+         NativeGrenadeOverlap(out,sizeof(*out),g_entities,sizeof(g_entities)) ||
+         !NativeGrenadeRayOwner(ref,&owner))
+         return COD1_NATIVE_GRENADE_RAY_UNAVAILABLE;
+-    return NativeGrenadeLocationRay(&owner,start,end,(uint32_t)owner.mask&NATIVE_GRENADE_FORECAST_MASK,out) ?
++    return NativeGrenadeLocationRay(&owner,start,end,(uint32_t)owner.mask&NATIVE_GRENADE_FORECAST_MASK,NULL,out) ?
+         COD1_NATIVE_GRENADE_RAY_READY : COD1_NATIVE_GRENADE_RAY_UNAVAILABLE;
+ }
+diff --git a/src/game/g_missile.c b/src/game/g_missile.c
+--- a/src/game/g_missile.c
++++ b/src/game/g_missile.c
+@@ -616,15 +616,18 @@
+     noGrenadeBounce[ref->slot]=*ref;
+     return 1;
+ }
++static int GrenadeBypassTarget(int slot,GscEntityRef *ref) {
++    return slot>=0 && slot<ENTITYNUM_WORLD && noGrenadeBounce[slot].epoch &&
++        G_Cod1EntityCapture(g_entities+slot,ref) &&
++        !memcmp(ref,noGrenadeBounce+slot,sizeof(*ref));
++}
+ /* GAME 24B98 temporarily removes the first hit's contents, traces the
+  * original segment again and restores that same entity. The second hit,
+  * including solid geometry behind the flagged entity, remains binding. */
+ static void GrenadeRetrace(gentity_t *ent,const vec3_t start,const vec3_t end,trace_t *tr){
+     GscEntityRef ref;gentity_t *hit;int contents;
+-    if(tr->fraction==1||tr->entityNum<0||tr->entityNum>=ENTITYNUM_WORLD||
+-       !noGrenadeBounce[tr->entityNum].epoch||!G_Cod1Grenade(ent))return;
+-    hit=&g_entities[tr->entityNum];
+-    if(!G_Cod1EntityCapture(hit,&ref)||memcmp(&ref,noGrenadeBounce+ref.slot,sizeof(ref)))return;
++    if(tr->fraction==1||!G_Cod1Grenade(ent)||!GrenadeBypassTarget(tr->entityNum,&ref))return;
++    hit=&g_entities[ref.slot];
+     contents=hit->r.contents;hit->r.contents=0;
+     trap_Trace(tr,start,ent->r.mins,ent->r.maxs,end,ent->r.ownerNum,ent->clipmask);
+     if(G_Cod1EntitySameAllocation(&ref))hit->r.contents=contents;
+diff --git a/src/server/sv_cod1_location_game.inc b/src/server/sv_cod1_location_game.inc
+--- a/src/server/sv_cod1_location_game.inc
++++ b/src/server/sv_cod1_location_game.inc
+@@ -8,9 +8,15 @@
+     int status;
+     if (!borrowed || !out || CD_ExportOverlap(borrowed,sizeof(*borrowed),out,sizeof(*out)))
+         return COD1_SPATIAL_INVALID;
++    if (borrowed->version!=COD1_LOCATION_TRACE_VERSION || borrowed->bytes!=sizeof(request))
++        return COD1_SPATIAL_INVALID;
+     request=*borrowed;
+-    if (request.version!=COD1_LOCATION_TRACE_VERSION || request.bytes!=sizeof(request))
+-        return COD1_SPATIAL_INVALID;
++    if (request.suppressedEntity!=ENTITYNUM_NONE) {
++        const int slot=request.suppressedEntity;
++        if (!CS_TableReady() || slot<0 || slot>=sv.num_entities || slot>=ENTITYNUM_WORLD ||
++            SV_GentityNum(slot)->s.number!=slot || SV_GentityNum(slot)->r.contents!=0)
++            return COD1_SPATIAL_INVALID;
++    }
+     input.version=COD1_SPATIAL_VERSION;
+     input.bytes=sizeof(input);
+     input.passEntity[0]=request.owner == -1 ? ENTITYNUM_NONE : request.owner;
+@@ -19,7 +25,7 @@
+     VectorCopy(request.start,input.start);
+     VectorCopy(request.end,input.end);
+     status=SV_Cod1SpatialLocationTrace(&input,request.priorities,
+-        COD1_LOCATION_PRIORITIES,&hit);
++        COD1_LOCATION_PRIORITIES,request.suppressedEntity,&hit);
+     if (status!=COD1_SPATIAL_OK)
+         return status;
+     result.version=COD1_LOCATION_TRACE_VERSION;
+@@ -54,7 +60,7 @@
+     area.maxs=input.point;
+     area.mask=input.mask;
+     if (area.mask) {
+-        status=CS_Area_r(sv_worldSectors,&area);
++        status=CS_Area_r(sv_worldSectors,&area,ENTITYNUM_NONE);
+         if (status!=COD1_SPATIAL_OK)
+             return status;
+     }
+diff --git a/src/server/sv_cod1_location_trace.h b/src/server/sv_cod1_location_trace.h
+--- a/src/server/sv_cod1_location_trace.h
++++ b/src/server/sv_cod1_location_trace.h
+@@ -12,7 +12,7 @@
+ 
+ /* The query uses a point hull and the caller's classification table. */
+ int SV_Cod1SpatialLocationTrace(const cod1SpatialTraceQuery_t *query,
+-    const unsigned char *priorities,unsigned priorityCount,svCod1LocationTrace_t *output);
++    const unsigned char *priorities,unsigned priorityCount,int suppressedEntity,svCod1LocationTrace_t *output);
+ 
+ int SV_Cod1NativeLocationTrace(const cod1LocationTraceRequest_t *request,
+     cod1LocationTraceResult_t *out);
+diff --git a/src/server/sv_cod1_path_world_sight.inc b/src/server/sv_cod1_path_world_sight.inc
+--- a/src/server/sv_cod1_path_world_sight.inc
++++ b/src/server/sv_cod1_path_world_sight.inc
+@@ -24,7 +24,7 @@
+   high[k]=C1PS_Store((double)(q.start[k]>q.end[k]?q.start[k]:q.end[k])+q.maxs[k]+1.0);
+  }
+  area.mins=low;area.maxs=high;area.mask=q.contentsMask;
+- status=CS_Area_r(sv_worldSectors,&area);if(status!=COD1_SPATIAL_OK)return status;
++ status=CS_Area_r(sv_worldSectors,&area,ENTITYNUM_NONE);if(status!=COD1_SPATIAL_OK)return status;
+  for(i=0;i<area.count;i++){
+   int slot=area.slots[i];sharedEntity_t*ent=SV_GentityNum(slot);uint32_t contents;
+   if(CS_Ignored(slot,ent,q.passEntity))continue;
+diff --git a/src/server/sv_cod1_spatial.inc b/src/server/sv_cod1_spatial.inc
+--- a/src/server/sv_cod1_spatial.inc
++++ b/src/server/sv_cod1_spatial.inc
+@@ -114,13 +114,14 @@
+     int slots[MAX_GENTITIES], count;
+ } cod1SpatialArea_t;
+ 
+-static int CS_Area_r( worldSector_t *node, cod1SpatialArea_t *area ) {
++static int CS_Area_r( worldSector_t *node, cod1SpatialArea_t *area, int suppressedEntity ) {
+     svEntity_t *entry;
+     for (entry=node->entities;entry;entry=entry->nextEntityInWorldSector) {
+         int slot=(int)(entry-sv.svEntities), status;
+         uint32_t contents;
+         sharedEntity_t *ent;
+         if (slot<0 || slot>=MAX_GENTITIES) return COD1_SPATIAL_INVALID;
++        if (slot==suppressedEntity) continue;
+         ent=SV_GEntityForSvEntity(entry);
+         status=CS_Contents(slot,ent,&contents);
+         if (status!=COD1_SPATIAL_OK) return status;
+@@ -142,11 +143,11 @@
+     if (node->axis!=-1) {
+         int status;
+         if (area->maxs[node->axis]>node->dist) {
+-            status=CS_Area_r(node->children[0],area);
++            status=CS_Area_r(node->children[0],area,suppressedEntity);
+             if (status!=COD1_SPATIAL_OK) return status;
+         }
+         if (area->mins[node->axis]<node->dist) {
+-            status=CS_Area_r(node->children[1],area);
++            status=CS_Area_r(node->children[1],area,suppressedEntity);
+             if (status!=COD1_SPATIAL_OK) return status;
+         }
+     }
+@@ -165,7 +166,7 @@
+     if (!CS_TableReady() || !CM_HasV59() || !sv_numworldSectors) return COD1_SPATIAL_UNAVAILABLE;
+     memset(&area,0,sizeof(area));
+     area.mins=input.mins; area.maxs=input.maxs; area.mask=input.contentsMask;
+-    status=CS_Area_r(sv_worldSectors,&area);
++    status=CS_Area_r(sv_worldSectors,&area,ENTITYNUM_NONE);
+     if (status!=COD1_SPATIAL_OK) return status;
+     *count=area.count;
+     if (area.count>capacity) return COD1_SPATIAL_OVERFLOW;
+@@ -283,7 +284,7 @@
+ 
+ static int CS_QueryTrace( trace_t *output, const float *start, const float *end,
+     const float *mins, const float *maxs, const int32_t *passes, uint32_t mask, int capsule, int sight, int locational,
+-    const unsigned char *priorities,unsigned priorityCount,cod1LocationPart_t *part ) {
++    const unsigned char *priorities,unsigned priorityCount,cod1LocationPart_t *part,int suppressedEntity ) {
+     trace_t result;
+     cod1SpatialArea_t area;
+     int i, status;
+@@ -318,7 +319,7 @@
+             low[i]=(float)lo; high[i]=(float)hi;
+         }
+         area.mins=low; area.maxs=high; area.mask=mask;
+-        status=CS_Area_r(sv_worldSectors,&area);
++        status=CS_Area_r(sv_worldSectors,&area,suppressedEntity);
+         if (status!=COD1_SPATIAL_OK) return status;
+         /* The collected slot list owns no pointers into these local bounds. */
+         area.mins=zero; area.maxs=zero;
+@@ -389,7 +390,7 @@
+     if (!zeroHull&&!(widthX>0 && widthX==widthY && widthX<=FLT_MAX && height>0 && height<=FLT_MAX))
+         return COD1_SPATIAL_INVALID;
+     status=CS_QueryTrace(&result,input.start,input.end,input.mins,input.maxs,
+-        input.passEntity,input.contentsMask,qtrue,qfalse,qfalse,NULL,0,NULL);
++        input.passEntity,input.contentsMask,qtrue,qfalse,qfalse,NULL,0,NULL,ENTITYNUM_NONE);
+     if (status==COD1_SPATIAL_OK) *output=result;
+     return status;
+ }
+@@ -407,7 +408,7 @@
+  input=*query;
+  if(input.version!=COD1_SPATIAL_VERSION||input.bytes!=sizeof(input)||
+     !CS_Finite(input.start)||!CS_Finite(input.end)||!CS_Bounds(input.mins,input.maxs))return COD1_SPATIAL_INVALID;
+- status=CS_QueryTrace(&result,input.start,input.end,input.mins,input.maxs,input.passEntity,input.contentsMask,qfalse,qfalse,qfalse,NULL,0,NULL);
++ status=CS_QueryTrace(&result,input.start,input.end,input.mins,input.maxs,input.passEntity,input.contentsMask,qfalse,qfalse,qfalse,NULL,0,NULL,ENTITYNUM_NONE);
+  if(status==COD1_SPATIAL_OK)*output=result;
+  return status;
+ }
+@@ -423,13 +424,13 @@
+     for (i=0;i<3;++i)
+         if (input.mins[i]!=0.0f || input.maxs[i]!=0.0f) return COD1_SPATIAL_INVALID;
+     status=CS_QueryTrace(&result,input.start,input.end,input.mins,input.maxs,
+-        input.passEntity,input.contentsMask,qfalse,qfalse,qtrue,NULL,0,NULL);
++        input.passEntity,input.contentsMask,qfalse,qfalse,qtrue,NULL,0,NULL,ENTITYNUM_NONE);
+     if (status==COD1_SPATIAL_OK) *output=result;
+     return status;
+ }
+ 
+ int SV_Cod1SpatialLocationTrace(const cod1SpatialTraceQuery_t *query,
+-    const unsigned char *priorities,unsigned priorityCount,svCod1LocationTrace_t *output) {
++    const unsigned char *priorities,unsigned priorityCount,int suppressedEntity,svCod1LocationTrace_t *output) {
+     cod1SpatialTraceQuery_t input;
+     unsigned char table[256];
+     svCod1LocationTrace_t result={0};
+@@ -443,7 +444,7 @@
+         return COD1_SPATIAL_INVALID;
+     memcpy(table,priorities,priorityCount);
+     status=CS_QueryTrace(&result.trace,input.start,input.end,input.mins,input.maxs,
+-        input.passEntity,input.contentsMask,qfalse,qfalse,qtrue,table,priorityCount,&result.part);
++        input.passEntity,input.contentsMask,qfalse,qfalse,qtrue,table,priorityCount,&result.part,suppressedEntity);
+     if (status==COD1_SPATIAL_OK) *output=result;
+     return status;
+ }
+@@ -457,7 +458,7 @@
+     if (input.version!=COD1_SPATIAL_VERSION || input.bytes!=sizeof(input) ||
+         !CS_Finite(input.start) || !CS_Finite(input.end)) return COD1_SPATIAL_INVALID;
+     status=CS_QueryTrace(&result,input.start,input.end,vec3_origin,vec3_origin,
+-        input.passEntity,input.contentsMask,qfalse,qtrue,qtrue,NULL,0,NULL);
++        input.passEntity,input.contentsMask,qfalse,qtrue,qtrue,NULL,0,NULL,ENTITYNUM_NONE);
+     if (status==COD1_SPATIAL_OK)
+         *blocked=result.fraction<1.0f || result.startsolid || result.allsolid;
+     return status;

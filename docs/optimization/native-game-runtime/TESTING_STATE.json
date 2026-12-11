@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 362,
+  "last_completed_development_iteration": 363,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 298,
+    "completed_iterations_since_anchor": 299,
     "next_full_training_window": [
       70,
       72
@@ -180,6 +180,21 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_native_grenade_exact_retrace": {
+    "iteration": 363,
+    "experiment": "E0365",
+    "status": "UNAPPLIED_EXACT_CONTENTS_RETRACE_ENGINE_GAME_X86_ASAN_ABI78",
+    "engine_exact_retrace_cases_plain_asan": 7,
+    "game_exact_retrace_cases_plain_asan": 9,
+    "retail_water_direction_impact_cases": 4,
+    "paired_request_sizes": [
+      64,
+      112,
+      28
+    ],
+    "next": "CONNECT_MOVEMENT_WATER_BOUNCE_AND_TERMINAL_LIFETIME",
+    "evidence": "evidence/iteration-0363/README.md"
   },
   "latest_native_forecast_owner": {
     "iteration": 362,
