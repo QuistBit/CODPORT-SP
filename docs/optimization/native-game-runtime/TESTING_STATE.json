@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 365,
+  "last_completed_development_iteration": 366,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 301,
+    "completed_iterations_since_anchor": 302,
     "next_full_training_window": [
       70,
       72
@@ -180,6 +180,26 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_native_grenade_segment": {
+    "iteration": 366,
+    "experiment": "E0368",
+    "status": "UNAPPLIED_NATIVE_GRENADE_SEGMENT_ACTIVATION_X86_ASAN_ABI78",
+    "original_cases": 6,
+    "matched_cases": 5,
+    "original_only": "retains_special_think25",
+    "ordered_calls": {
+      "area": 5,
+      "contact": 11,
+      "damage": 10,
+      "queue": 5,
+      "rng": 2
+    },
+    "production_units": {
+      "game": 60
+    },
+    "next": "CONNECT_ACTIVE_MOVEMENT_SEGMENT_ACTOR_AND_TERMINAL_GAME",
+    "evidence": "evidence/iteration-0366/README.md"
   },
   "latest_native_material_event": {
     "iteration": 365,
