@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 325,
+  "last_completed_development_iteration": 326,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 261,
+    "completed_iterations_since_anchor": 262,
     "next_full_training_window": [
       70,
       72
@@ -1326,10 +1326,10 @@
       }
     ],
     "last_research_result": {
-      "iteration": 325,
-      "experiment": "E0327",
-      "status": "SPATIAL_VM_OWNER_CALLBACK_PROPOSAL",
-      "source_parent": "9b6f28440abb9eb2057f63bffa6cafff8a82eb3a",
+      "iteration": 326,
+      "experiment": "E0328",
+      "status": "GETEYE_LOOK_FACETAG_POSE_FENCE_PROPOSAL",
+      "source_parent": "905c0284a8d42cfc018aee529dde9428ececceef",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
@@ -1343,25 +1343,25 @@
         "plain",
         "asan"
       ],
-      "component_cases_per_profile": 64,
-      "VM_post_callback_refusals_per_component": 48,
-      "Session_post_callback_refusals_per_component": 48,
+      "component_callback_refusals": 10,
       "actual_final_row_refusal": true,
-      "partial_ASB_VM_checks_before": 509,
-      "partial_ASB_VM_checks_after": 405,
-      "partial_ASB_typed_owner_checks": 52,
+      "partial_ASB_pose_checks_before": 193,
+      "partial_ASB_pose_checks_after": 101,
+      "partial_ASB_VM_checks_before": 405,
+      "partial_ASB_VM_checks_after": 313,
+      "partial_ASB_shared_fences": 46,
       "dense_and_sparse_resumed": true,
       "same_tick_cache": true,
       "CPU_comparison": false,
       "full_training_attempt": false,
-      "evidence": "evidence/iteration-0325/README.md",
-      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Разобрать 193 проверки ActorPoseReadAllowed на холодном частичном ASB. Проследить общий участок ActorLookFence, ActorFaceTagCurrent и FrameRead, отметить точки изменения дерева, ресурсов или возраста физического кадра. Объединять только проверки того же допуска между вызовами без мутаций. Штатный Elder→Foley, logical7000, полный Training→us_intro и сравнение CPU с original ENGINE/GAME остаются открытыми."
+      "evidence": "evidence/iteration-0326/README.md",
+      "next": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY / P1/P2. Использовать принятые компоненты E0299 и подготовить адресный GAME-свидетель для прежнего отказа FLAGGED_ALL164/runanim на logical7000. Связать настоящий VM-вызов с выбранным Generic/Locomotion mutator, полным FaceFrameClosure и публикацией notify/cursor. Проверить живую предыдущую строку, положение относительно шага актёра и последующий натуральный Step/Drain. Зафиксировать различие между адресным вызовом и обычной последовательностью Training. Композиция typed GetEye остаётся кандидатом до общей приёмки. Штатный Elder→Foley, полный Training→us_intro и сравнение CPU с original ENGINE/GAME остаются открытыми."
     },
     "last_component_result": {
-      "iteration": 325,
-      "experiment": "E0327",
-      "status": "SPATIAL_VM_OWNER_CALLBACK_PROPOSAL",
-      "source_parent": "9b6f28440abb9eb2057f63bffa6cafff8a82eb3a",
+      "iteration": 326,
+      "experiment": "E0328",
+      "status": "GETEYE_LOOK_FACETAG_POSE_FENCE_PROPOSAL",
+      "source_parent": "905c0284a8d42cfc018aee529dde9428ececceef",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
@@ -1375,19 +1375,19 @@
         "plain",
         "asan"
       ],
-      "component_cases_per_profile": 64,
-      "VM_post_callback_refusals_per_component": 48,
-      "Session_post_callback_refusals_per_component": 48,
+      "component_callback_refusals": 10,
       "actual_final_row_refusal": true,
-      "partial_ASB_VM_checks_before": 509,
-      "partial_ASB_VM_checks_after": 405,
-      "partial_ASB_typed_owner_checks": 52,
+      "partial_ASB_pose_checks_before": 193,
+      "partial_ASB_pose_checks_after": 101,
+      "partial_ASB_VM_checks_before": 405,
+      "partial_ASB_VM_checks_after": 313,
+      "partial_ASB_shared_fences": 46,
       "dense_and_sparse_resumed": true,
       "same_tick_cache": true,
       "CPU_comparison": false,
       "full_training_attempt": false,
-      "evidence": "evidence/iteration-0325/README.md",
-      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Разобрать 193 проверки ActorPoseReadAllowed на холодном частичном ASB. Проследить общий участок ActorLookFence, ActorFaceTagCurrent и FrameRead, отметить точки изменения дерева, ресурсов или возраста физического кадра. Объединять только проверки того же допуска между вызовами без мутаций. Штатный Elder→Foley, logical7000, полный Training→us_intro и сравнение CPU с original ENGINE/GAME остаются открытыми."
+      "evidence": "evidence/iteration-0326/README.md",
+      "next": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY / P1/P2. Использовать принятые компоненты E0299 и подготовить адресный GAME-свидетель для прежнего отказа FLAGGED_ALL164/runanim на logical7000. Связать настоящий VM-вызов с выбранным Generic/Locomotion mutator, полным FaceFrameClosure и публикацией notify/cursor. Проверить живую предыдущую строку, положение относительно шага актёра и последующий натуральный Step/Drain. Зафиксировать различие между адресным вызовом и обычной последовательностью Training. Композиция typed GetEye остаётся кандидатом до общей приёмки. Штатный Elder→Foley, полный Training→us_intro и сравнение CPU с original ENGINE/GAME остаются открытыми."
     },
     "last_game_acceptance_attempt": {
       "iteration": 69,
@@ -1506,10 +1506,10 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "iteration": 325,
-      "experiment": "E0327",
-      "status": "SPATIAL_VM_OWNER_CALLBACK_PROPOSAL",
-      "source_parent": "9b6f28440abb9eb2057f63bffa6cafff8a82eb3a",
+      "iteration": 326,
+      "experiment": "E0328",
+      "status": "GETEYE_LOOK_FACETAG_POSE_FENCE_PROPOSAL",
+      "source_parent": "905c0284a8d42cfc018aee529dde9428ececceef",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
@@ -1523,19 +1523,19 @@
         "plain",
         "asan"
       ],
-      "component_cases_per_profile": 64,
-      "VM_post_callback_refusals_per_component": 48,
-      "Session_post_callback_refusals_per_component": 48,
+      "component_callback_refusals": 10,
       "actual_final_row_refusal": true,
-      "partial_ASB_VM_checks_before": 509,
-      "partial_ASB_VM_checks_after": 405,
-      "partial_ASB_typed_owner_checks": 52,
+      "partial_ASB_pose_checks_before": 193,
+      "partial_ASB_pose_checks_after": 101,
+      "partial_ASB_VM_checks_before": 405,
+      "partial_ASB_VM_checks_after": 313,
+      "partial_ASB_shared_fences": 46,
       "dense_and_sparse_resumed": true,
       "same_tick_cache": true,
       "CPU_comparison": false,
       "full_training_attempt": false,
-      "evidence": "evidence/iteration-0325/README.md",
-      "next": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Разобрать 193 проверки ActorPoseReadAllowed на холодном частичном ASB. Проследить общий участок ActorLookFence, ActorFaceTagCurrent и FrameRead, отметить точки изменения дерева, ресурсов или возраста физического кадра. Объединять только проверки того же допуска между вызовами без мутаций. Штатный Elder→Foley, logical7000, полный Training→us_intro и сравнение CPU с original ENGINE/GAME остаются открытыми."
+      "evidence": "evidence/iteration-0326/README.md",
+      "next": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY / P1/P2. Использовать принятые компоненты E0299 и подготовить адресный GAME-свидетель для прежнего отказа FLAGGED_ALL164/runanim на logical7000. Связать настоящий VM-вызов с выбранным Generic/Locomotion mutator, полным FaceFrameClosure и публикацией notify/cursor. Проверить живую предыдущую строку, положение относительно шага актёра и последующий натуральный Step/Drain. Зафиксировать различие между адресным вызовом и обычной последовательностью Training. Композиция typed GetEye остаётся кандидатом до общей приёмки. Штатный Elder→Foley, полный Training→us_intro и сравнение CPU с original ENGINE/GAME остаются открытыми."
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -3720,6 +3720,18 @@
       "actual_game_and_ASan": true,
       "correlated_VM_scope_counts": true,
       "CPU_comparison": false
+    },
+    "face_tag_look_pose_fence_proposal": {
+      "iteration": 326,
+      "experiment": "E0328",
+      "evidence": "evidence/iteration-0326/README.md",
+      "patch": "evidence/iteration-0326/pose-fence.patch",
+      "applied": false,
+      "pre_image": "E0327 typed Session/VM owner check",
+      "same_tick_native_GAME_positive": true,
+      "actual_game_and_ASan": true,
+      "correlated_pose_scope_counts": true,
+      "CPU_comparison": false
     }
   },
   "pending_game_acceptance": [
@@ -4444,7 +4456,7 @@
   "next_architecture_task": {
     "id": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION",
     "status": "IN_PROGRESS",
-    "mechanism": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Разобрать 193 проверки ActorPoseReadAllowed на холодном частичном ASB. Проследить общий участок ActorLookFence, ActorFaceTagCurrent и FrameRead, отметить точки изменения дерева, ресурсов или возраста физического кадра. Объединять только проверки того же допуска между вызовами без мутаций. Штатный Elder→Foley, logical7000, полный Training→us_intro и сравнение CPU с original ENGINE/GAME остаются открытыми.",
+    "mechanism": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY / P1/P2. Использовать принятые компоненты E0299 и подготовить адресный GAME-свидетель для прежнего отказа FLAGGED_ALL164/runanim на logical7000. Связать настоящий VM-вызов с выбранным Generic/Locomotion mutator, полным FaceFrameClosure и публикацией notify/cursor. Проверить живую предыдущую строку, положение относительно шага актёра и последующий натуральный Step/Drain. Зафиксировать различие между адресным вызовом и обычной последовательностью Training. Композиция typed GetEye остаётся кандидатом до общей приёмки. Штатный Elder→Foley, полный Training→us_intro и сравнение CPU с original ENGINE/GAME остаются открытыми.",
     "document": "ANIMATION_COMMAND_PHASE_REVIEW.md",
     "regression_subtask": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY",
     "previous_task": {

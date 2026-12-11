@@ -1,5 +1,11 @@
 # Состояние Native Campaign Restoration
 
+**0326/E0328 — общая проверка допуска позы в FaceTag и Look.** FaceTag повторно использует проверки владельца Look, когда совпадают активная запись допуска, получатель, аллокация, время и callback. Владелец Look продолжает проверять позу с обеих сторон текущего вызова GAME. У FaceTag остаются собственные проверки дерева, ресурсов и буферов. На холодном частичном ASB число проверок ActorPoseReadAllowed сократилось с 193 до 101, а проверок VM с 405 до 313 в обоих профилях GAME. [E0328](evidence/iteration-0326/README.md)
+
+Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent 905c0284a8d42cfc018aee529dde9428ececceef. Technical326/count262/fullattempt69/passnull/frontier86/reject236/geometry118/review206. Plain/ASan, две сборки GAME x86 и ABI 77/59. Три диагностических прогона. Патч неприменён.
+
+**Следующий конкретный шаг.** USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY / P1/P2. Использовать принятые компоненты E0299 и подготовить адресный GAME-свидетель для прежнего отказа FLAGGED_ALL164/runanim на logical7000. Связать настоящий VM-вызов с выбранным Generic/Locomotion mutator, полным FaceFrameClosure и публикацией notify/cursor. Проверить живую предыдущую строку, положение относительно шага актёра и последующий натуральный Step/Drain. Зафиксировать различие между адресным вызовом и обычной последовательностью Training. Композиция typed GetEye остаётся кандидатом до общей приёмки. Штатный Elder→Foley, полный Training→us_intro и сравнение CPU с original ENGINE/GAME остаются открытыми.
+
 **0325/E0327 — проверка владельца spatial-запроса на границе Session и VM.** Типизированная проверка владельца устраняет по две повторные проверки VM на вызов current. Session проверяет свои часы, запрос и reentry по обе стороны вызова. VM повторно подтверждает точный запрос и владельца после callback. На холодном частичном ASB число проверок VM сократилось с 509 до 405 в обоих профилях GAME. [E0327](evidence/iteration-0325/README.md)
 
 Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent 9b6f28440abb9eb2057f63bffa6cafff8a82eb3a. Technical325/count261/fullattempt69/passnull/frontier86/reject236/geometry118/review206. Plain/ASan, две сборки GAME x86 и ABI 77/59. Три диагностических прогона. Патч неприменён.

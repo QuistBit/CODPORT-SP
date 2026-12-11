@@ -1,5 +1,9 @@
 # Задачи Native Campaign Restoration
 
+**USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION IN_PROGRESS / FaceTag–Look shared pose fence.** На холодном частичном ASB число проверок ActorPoseReadAllowed сократилось с 193 до 101, а проверок VM с 405 до 313 в обоих профилях GAME. [E0328](evidence/iteration-0326/README.md)
+
+**Следующий шаг.** USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY / P1/P2. Использовать принятые компоненты E0299 и подготовить адресный GAME-свидетель для прежнего отказа FLAGGED_ALL164/runanim на logical7000. Связать настоящий VM-вызов с выбранным Generic/Locomotion mutator, полным FaceFrameClosure и публикацией notify/cursor. Проверить живую предыдущую строку, положение относительно шага актёра и последующий натуральный Step/Drain. Зафиксировать различие между адресным вызовом и обычной последовательностью Training. Композиция typed GetEye остаётся кандидатом до общей приёмки. Штатный Elder→Foley, полный Training→us_intro и сравнение CPU с original ENGINE/GAME остаются открытыми.
+
 **USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION IN_PROGRESS / Session–VM owner checks.** На холодном частичном ASB число проверок VM сократилось с 509 до 405 в обоих профилях GAME. [E0327](evidence/iteration-0325/README.md)
 
 **Следующий шаг.** USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Разобрать 193 проверки ActorPoseReadAllowed на холодном частичном ASB. Проследить общий участок ActorLookFence, ActorFaceTagCurrent и FrameRead, отметить точки изменения дерева, ресурсов или возраста физического кадра. Объединять только проверки того же допуска между вызовами без мутаций. Штатный Elder→Foley, logical7000, полный Training→us_intro и сравнение CPU с original ENGINE/GAME остаются открытыми.
