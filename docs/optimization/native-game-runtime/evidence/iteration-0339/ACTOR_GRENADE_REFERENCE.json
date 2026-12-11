@@ -1,0 +1,125 @@
+{
+  "game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "cases": {
+    "missile_499ms_no_broadcast": {
+      "events": [],
+      "last_broadcast_ms": 51
+    },
+    "missile_500ms_broadcast": {
+      "events": [
+        8
+      ],
+      "last_broadcast_ms": 550
+    },
+    "missile_class_other_branch": {
+      "events": [
+        9
+      ],
+      "last_broadcast_ms": 51
+    },
+    "observed_reference_committed": {
+      "calls": [
+        "draw",
+        "estimate",
+        "check_position"
+      ],
+      "reference": "observed"
+    },
+    "rejected_later_path_clears_reference": {
+      "calls": [
+        "draw",
+        "estimate",
+        "check_position"
+      ],
+      "reference": "null"
+    },
+    "excluded_before_publication": {
+      "calls": [
+        "draw"
+      ],
+      "reference": "null"
+    },
+    "existing_reference_avoids_draw": {
+      "calls": [],
+      "reference": "previous"
+    },
+    "same_team_notification_before_path_check": {
+      "calls": [
+        "draw",
+        "owner_team",
+        "push_entity",
+        "notify",
+        "estimate",
+        "check_position"
+      ],
+      "reference": "null"
+    },
+    "direct_ai_event_8": {
+      "calls": [
+        "draw",
+        "estimate",
+        "check_position"
+      ],
+      "reference_committed": true
+    },
+    "direct_ai_event_9": {
+      "calls": [
+        "draw",
+        "estimate",
+        "check_position"
+      ],
+      "reference_committed": true
+    },
+    "direct_ai_event_11": {
+      "calls": [],
+      "reference_committed": false
+    },
+    "broadcast_slot_order_and_filters": {
+      "confirmed_indices": [
+        0,
+        1,
+        4
+      ],
+      "exact_boundary_included": true,
+      "outside_range_excluded": true,
+      "other_team_excluded": true,
+      "draws": 3,
+      "shared_projectile_observation": true
+    },
+    "pick_up_existing": {
+      "calls": [
+        "detach_model",
+        "attach_model"
+      ],
+      "trajectory": 0,
+      "presentation": 9,
+      "gameplay_fuse_tick": 780
+    },
+    "release_preserves_projectile_identity": {
+      "calls": [
+        "detach_model",
+        "tag_index",
+        "tag_matrix"
+      ],
+      "trajectory": 5,
+      "presentation": 8,
+      "reference_retained": true,
+      "secondary_association_cleared": true,
+      "timestamp": 550,
+      "gameplay_fuse_tick": 780
+    },
+    "reset_projectile_associations": {
+      "exact_active_references_cleared": 2,
+      "unrelated_reference_retained": true,
+      "inactive_slot_outside_scan": true,
+      "secondary_association_cleared": true
+    },
+    "entity_invalidation_matching": {
+      "reference": "null"
+    },
+    "entity_invalidation_unrelated": {
+      "reference": "previous"
+    }
+  },
+  "scope": "Retail GAME instructions for AI broadcast and dispatch, the reference writer, held states and reference invalidation. The missile prefix supplies a recorded broadcast intent. Random, position estimation, the late path check, script events and DObj services are controlled."
+}

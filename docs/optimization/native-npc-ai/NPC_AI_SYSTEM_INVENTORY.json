@@ -155,9 +155,10 @@
         "vm"
       ],
       "evidence": [
-        "../native-game-runtime/evidence/iteration-0338/README.md"
+        "../native-game-runtime/evidence/iteration-0338/README.md",
+        "../native-game-runtime/evidence/iteration-0339/README.md"
       ],
-      "functional": "границы checkGrenadeThrow, throwGrenade и pickupGrenade оригинала подтверждены контролируемым x86; общая цепочка порта открыта",
+      "functional": "границы методов, источник AI-события, наблюдение, удержание и сброс проверены на оригинальных инструкциях; общий портовый путь открыт",
       "architecture": "полная сверка открыта",
       "integration": "требует проверки рабочего дерева",
       "game_acceptance": "Pathfinder загружен естественно; основной GSC ожидает Actor native"
