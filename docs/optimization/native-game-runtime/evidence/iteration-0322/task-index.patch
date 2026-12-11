@@ -1,0 +1,81 @@
+--- a/src/game/cod1_gsc/gsc_fixture.c
++++ b/src/game/cod1_gsc/gsc_fixture.c
+@@ -4751,6 +4751,7 @@
+ }
+ static Task*task_at(const GscRuntime*,int);
+ #include "gsc_vm_r237_dirty_scope54.inc"
++static int task_member_index(const GscRuntime*,const Task*);
+ static int task_member(const GscRuntime*,const Task*);
+ static int task_directory_limit(const GscRuntime *r){
+     return r->lifetime_enabled?GSC_LIFETIME_TASK_CAPACITY+r->extra_capacity:MAX_THREADS;
+--- a/src/game/cod1_gsc/gsc_vm_spatial_natives.inc
++++ b/src/game/cod1_gsc/gsc_vm_spatial_natives.inc
+@@ -5,6 +5,7 @@
+  GscSpatialNativeReceipt receipt;GscEntityExecutionCertificate actor;
+  GscMapExecutionCertificate map;GscSpatialNativeHost host;int checking;
+  GscSpatialComplete complete;void*completion;size_t completion_bytes;
++ int taskIndex;
+ } GscSpatialDispatch;
+ static int spatial_dispatch_private(const GscRuntime*r,const void*p,size_t n){
+  const GscSpatialDispatch*d=r?r->spatial_dispatch:NULL;
+@@ -18,7 +19,8 @@
+  return r&&t&&r->spatial_dispatch==d&&!d->checking&&!r->error[0]&&
+   r->entity_method_busy&&!r->entity_field_busy&&!r->entity_prepare_busy&&
+   !r->entity_certificate_busy&&!r->entity_inheritance_busy&&!r->state_arena_busy&&
+-  r->executing_task==t&&task_member(r,t)&&t->status!=TASK_DEAD&&
++  r->executing_task==t&&d->taskIndex>=0&&d->taskIndex<r->task_count&&
++  task_at(r,d->taskIndex)==t&&t->status!=TASK_DEAD&&
+   t->serial==d->receipt.task_serial&&r->array_token==d->receipt.runtime_identity&&
+   r->execution_budget==d->budget&&r->now_ms==d->receipt.request.now_ms&&
+   r->r237_frame_generation==d->receipt.frame_generation&&
+@@ -80,7 +82,7 @@
+ static int spatial_native_invoke(GscRuntime *r,const Value *receiver,int descriptor,
+                                  const Value *args,int argc,int line,Value *out) {
+     GscSpatialNativeRequest request,expected;GscSpatialDispatch dispatch;
+-    GscSpatialNativeResult result;Value staged;char error[384];int kind,finished,ok,j,status=0;
++    GscSpatialNativeResult result;Value staged;char error[384];int kind,finished,ok,j,taskIndex,status=0;
+     kind=spatial_method_kind(descriptor);
+     if(!r->spatial_natives_enabled||!kind||!receiver||receiver->kind!=V_ENTITY||
+        argc!=(kind==GSC_SPATIAL_IS_TOUCHING?1:0)||(argc&&!args))
+@@ -97,9 +99,13 @@
+     if(finished<0){r->entity_method_busy=0;return finished==-2;}
+     /* The first ordinary root has serial zero. The active task pointer,
+      * exact serial and unique dispatch still identify this synchronous borrow. */
+-    if(!r->executing_task||r->spatial_next_dispatch==UINT64_MAX){
++    if(!r->executing_task||(taskIndex=task_member_index(r,r->executing_task))<0||
++       r->spatial_next_dispatch==UINT64_MAX){
+         r->entity_method_busy=0;return rfail(r,line,"spatial dispatch lacks a live task or sequence");}
+     memset(&dispatch,0,sizeof(dispatch));dispatch.r=r;dispatch.task=r->executing_task;
++    /* The directory index is private to this synchronous dispatch. Recheck
++     * the live slot, current task and exact serial before each use. */
++    dispatch.taskIndex=taskIndex;
+     dispatch.budget=r->execution_budget;dispatch.input=&request;dispatch.host=r->spatial_natives;
+     dispatch.actor=dispatch.task->certificate;dispatch.map=dispatch.task->map_certificate;
+     dispatch.receipt.dispatch=++r->spatial_next_dispatch;
+--- a/src/game/cod1_gsc/gsc_vm_lifetime.inc
++++ b/src/game/cod1_gsc/gsc_vm_lifetime.inc
+@@ -10,16 +10,19 @@
+ }
+ /* Compare pointer values only: never dereference a borrowed Task until
+  * membership is established. Stable directories, no persistent index. */
+-static int task_member(const GscRuntime *r,const Task *task) {
++static int task_member_index(const GscRuntime *r,const Task *task) {
+     int n, count=r->task_count;
+     if(!r->lifetime_enabled) {
+-        for(n=0;n<count;n++)if(&r->tasks[n]==task)return 1;
++        for(n=0;n<count;n++)if(&r->tasks[n]==task)return n;
+     } else {
+         int embedded=count<GSC_LIFETIME_TASK_CAPACITY?count:GSC_LIFETIME_TASK_CAPACITY;
+-        for(n=0;n<embedded;n++)if(r->lifetime_tasks[n]==task)return 1;
+-        for(n=0;n<count-embedded;n++)if(r->extra_tasks[n]==task)return 1;
++        for(n=0;n<embedded;n++)if(r->lifetime_tasks[n]==task)return n;
++        for(n=0;n<count-embedded;n++)if(r->extra_tasks[n]==task)return embedded+n;
+     }
+-    return 0;
++    return -1;
++}
++static int task_member(const GscRuntime *r,const Task *task) {
++    return task_member_index(r,task)>=0;
+ }
+ static void task_results_clear(Task *task) {
+     task_frames_clear(task);

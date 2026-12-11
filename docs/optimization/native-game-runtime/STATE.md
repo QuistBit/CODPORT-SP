@@ -1,5 +1,11 @@
 # Состояние Native Campaign Restoration
 
+**0322/E0324 — стоимость GetEye и точечная проверка слота VM.** Холодный ASB прочитал 72 787 указателей каталога VM. Предложение с одним поиском и проверкой живого слота снизило это число до 652 в плотном и разрежённом профилях. Выбор позы, кэш текущего тика и resume сохранились. [E0324](evidence/iteration-0322/README.md)
+
+Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent 4f66dd441de162ff94a6ab3cafa244e0af366bd0. Technical322/count258/fullattempt69/passnull/frontier86/reject236/geometry118/review206. 64 plain/64 ASan, три сборки GAME x86 и ABI 77/59. Два сопоставления Task work и один World после изменения. Патч неприменён.
+
+**Следующий конкретный шаг.** USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Разобрать самый большой оставшийся снимок чтения ASB. Проверить, какие поля C1FaceFrame нужны в ActorFaceFrameBorrow для уже завершённой строки, и можно ли заменить полную копию кадра узким снимком без потери проверок очереди, ревизии и позднего отзыва. Отдельно оценить выделение C1ALEyeSnapshot на попадании в кэш, где выборка позы отсутствует. Сохранить общий адаптер и индекс задачи неприменёнными до достаточной приёмки. Сопоставимое CPU сравнение с original ENGINE/GAME, штатный Elder→Foley, logical7000 и полный Training→us_intro остаются открытыми.
+
 **0321/E0323 — общий пространственный адаптер GAME Session.** В отдельном патче обе точки установки spatial теперь используют один физический адаптер GAME Session. В Training холодный GetEye актёра прошёл ASB, повтор использовал кэш текущего тика, а частичный шаг возобновился. На us_intro тестовый GSC вызвал GetEye реального игрока через World backend в двух последовательных кадрах. [E0323](evidence/iteration-0321/README.md)
 
 Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent d7c492f9576fbf0bfae8f27b2e9d2cefa1ae5747. Technical321/count257/fullattempt69/passnull/frontier86/reject236/geometry118/review206. 64 plain/64 ASan, две окончательные сборки GAME x86 и ABI 77/59. Итоговые прогоны Training Actor и прямой us_intro World. Патч сохранён неприменённым.
