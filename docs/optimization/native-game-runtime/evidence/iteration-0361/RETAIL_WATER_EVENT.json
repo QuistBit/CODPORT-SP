@@ -1,0 +1,141 @@
+{
+  "original_game_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+  "original_cgame_sha256": "6e51c61f3780654cbaecdef149810ccf3ab665aaeafa5ae75a13f714abc0f29b",
+  "controlled_input": "GAME event bytes from the E0362 water-entry case; interpolated origin and resource handles supplied by fixture",
+  "event_name": "EV_BULLET_HIT_SMALL",
+  "e_type": 191,
+  "snapshot_dispatch": "0x300178a0",
+  "snapshot_impact_consumer": "0x3002d2b0",
+  "game_event_allocator": "0x20046530",
+  "cases": {
+    "next_state_water_small": [
+      [
+        "position_sample",
+        [
+          10.0,
+          20.0,
+          30.0
+        ]
+      ],
+      [
+        "decode",
+        5
+      ],
+      [
+        "decode",
+        60
+      ],
+      [
+        "impact",
+        174,
+        20,
+        99,
+        [
+          10.0,
+          20.0,
+          30.0
+        ]
+      ],
+      [
+        "alias",
+        1183745,
+        2046,
+        [
+          10.0,
+          20.0,
+          30.0
+        ]
+      ],
+      [
+        "fx",
+        236,
+        1183746,
+        [
+          10.0,
+          20.0,
+          30.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      [
+        "fx",
+        236,
+        1183747,
+        [
+          10.0,
+          20.0,
+          30.0
+        ],
+        [
+          0.8506510257720947,
+          0.0,
+          0.5257310271263123
+        ]
+      ],
+      [
+        "secondary_reaction",
+        99,
+        20
+      ]
+    ],
+    "already_consumed": [],
+    "current_state_general": [
+      [
+        "position_sample",
+        [
+          10.0,
+          20.0,
+          30.0
+        ]
+      ]
+    ],
+    "next_state_water_large_control": [
+      [
+        "position_sample",
+        [
+          10.0,
+          20.0,
+          30.0
+        ]
+      ],
+      [
+        "decode",
+        5
+      ],
+      [
+        "decode",
+        60
+      ],
+      [
+        "impact",
+        175,
+        20,
+        99,
+        [
+          10.0,
+          20.0,
+          30.0
+        ]
+      ],
+      [
+        "alias",
+        1187841,
+        2046,
+        [
+          10.0,
+          20.0,
+          30.0
+        ]
+      ],
+      [
+        "secondary_reaction",
+        99,
+        20
+      ]
+    ]
+  }
+}
