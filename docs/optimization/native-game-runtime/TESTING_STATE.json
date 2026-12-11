@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 333,
+  "last_completed_development_iteration": 334,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 269,
+    "completed_iterations_since_anchor": 270,
     "next_full_training_window": [
       70,
       72
@@ -44,14 +44,14 @@
     "game_duration_cap_is_acceptance_rule": false
   },
   "last_full_training_attempt": {
-    "iteration": 333,
-    "experiment": "E0335",
-    "status": "BLOCKED_AFTER_FIRST_CARBINE_PICKUP",
+    "iteration": 334,
+    "experiment": "E0336",
+    "status": "BLOCKED_AT_FIRING_LINE_NO_SELECTED_WEAPON",
     "intended_scope": "Natural Training objectives to us_intro",
-    "actual_scope": "Goals 1–4 complete, first carbine removed, goal 5 current",
-    "blocker": "Наблюдатель подтвердил отказ GscTestResolveInstructor внутри FoleyPrivateBeforeVm до входа в обход часов актёров. Разрешённый ранее Foley больше не проходит проверку той же аллокации. Оригинальный close_door на строках 1908–1934 запускается после удаления первого карабина и удаляет дружественных актёров, кроме Moody. Привязка отказа к конкретной записи транзакции удаления пока открыта.",
+    "actual_scope": "Goals 1–4 complete, both carbine pickups confirmed, goal 5 current",
+    "blocker": "After normal weapon selection and +attack the server publishes weapon=0",
     "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
-    "evidence": "evidence/iteration-0333/README.md"
+    "evidence": "evidence/iteration-0334/README.md"
   },
   "last_full_training_pass": null,
   "full_training_baseline_status": "UNVERIFIED: no complete Training -> us_intro acceptance recorded",
@@ -1327,19 +1327,19 @@
       }
     ],
     "last_research_result": {
-      "iteration": 333,
-      "experiment": "E0335",
-      "status": "FIRST_CARBINE_PICKUP_THEN_NATIVE_COURSE_REFUSAL",
-      "source_parent": "18aad6a5f1d1724b68478f16a60a11d788d7353e",
+      "iteration": 334,
+      "experiment": "E0336",
+      "status": "TWO_CARBINE_PICKUPS_NO_SELECTED_WEAPON",
+      "source_parent": "bd3368338c569f201287d26abceff254d017a467",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
-      "native_runs": 2,
+      "native_runs": 1,
       "profiles": [
         "dense"
       ],
-      "cgame_translation_units": 33,
-      "observed_game_translation_units": 60,
+      "owned_child_reaped": true,
+      "game_translation_units": 60,
       "abi": "77/59",
       "objectives_first_six": [
         3,
@@ -1349,22 +1349,12 @@
         4,
         1
       ],
-      "pickups_confirmed": 1,
-      "failed_native_phase": 6,
-      "failed_native_stage": "NATIVE_COURSE",
-      "observed_phase_failure": {
-        "host_ms": 264050,
-        "logical_ms": 263100,
-        "phase": 6,
-        "stage": "NATIVE_COURSE",
-        "observations": [
-          "[E0335 COURSE] gate=instructor tick=264050"
-        ]
-      },
+      "pickups_confirmed": 2,
+      "episode_phase_failure": false,
       "full_training_attempt": true,
       "full_training": false,
-      "evidence": "evidence/iteration-0333/README.md",
-      "next": "P1/P2. Связать исходный close_door и удаление Foley с опубликованным receipt исходной аллокации. На входе NATIVE_COURSE принять только доказанное штатное завершение владельца; сохранить работу оставшихся актёров, частичный шаг, счётчик кадра и отказы чужой либо повторно занятой аллокации. Проверить реальные компоненты, ASan и GAME x86/ABI, затем продолжить Training со второго карабина до естественного us_intro. Сохранить отдельные композиции E0333 и E0328 и задачу закрытого GetEye."
+      "evidence": "evidence/iteration-0334/README.md",
+      "next": "Продолжить естественную приёмку Training→us_intro. Наблюдать выбор М1 от события подбора и серверного инвентаря через CGAME и usercmd до PM_Weapon. Использовать только штатный игровой ввод. Сохранить исходные GSC, условия целей, поведение актёров, 20 Гц, частичное продолжение и очереди. После приёмки проверить совместимость накопленных доказанных патчей и последовательно интегрировать их. Для архитектурной сверки на плотном участке сопоставить оригинальный per-entity XAnim resume с вызовами и работой course/bucket_vm порта по одинаковому составу."
     },
     "last_component_result": {
       "iteration": 326,
@@ -1409,19 +1399,19 @@
     },
     "last_addressed_GAME_mechanism_attempt": {
       "schema": 1,
-      "iteration": 333,
-      "experiment": "E0335",
-      "status": "FIRST_CARBINE_PICKUP_THEN_NATIVE_COURSE_REFUSAL",
-      "source_parent": "18aad6a5f1d1724b68478f16a60a11d788d7353e",
+      "iteration": 334,
+      "experiment": "E0336",
+      "status": "TWO_CARBINE_PICKUPS_NO_SELECTED_WEAPON",
+      "source_parent": "bd3368338c569f201287d26abceff254d017a467",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
-      "native_runs": 2,
+      "native_runs": 1,
       "profiles": [
         "dense"
       ],
-      "cgame_translation_units": 33,
-      "observed_game_translation_units": 60,
+      "owned_child_reaped": true,
+      "game_translation_units": 60,
       "abi": "77/59",
       "objectives_first_six": [
         3,
@@ -1431,23 +1421,13 @@
         4,
         1
       ],
-      "pickups_confirmed": 1,
-      "failed_native_phase": 6,
-      "failed_native_stage": "NATIVE_COURSE",
-      "observed_phase_failure": {
-        "host_ms": 264050,
-        "logical_ms": 263100,
-        "phase": 6,
-        "stage": "NATIVE_COURSE",
-        "observations": [
-          "[E0335 COURSE] gate=instructor tick=264050"
-        ]
-      },
+      "pickups_confirmed": 2,
+      "episode_phase_failure": false,
       "full_training_attempt": true,
       "full_training": false,
-      "evidence": "evidence/iteration-0333/README.md",
-      "next": "P1/P2. Связать исходный close_door и удаление Foley с опубликованным receipt исходной аллокации. На входе NATIVE_COURSE принять только доказанное штатное завершение владельца; сохранить работу оставшихся актёров, частичный шаг, счётчик кадра и отказы чужой либо повторно занятой аллокации. Проверить реальные компоненты, ASan и GAME x86/ABI, затем продолжить Training со второго карабина до естественного us_intro. Сохранить отдельные композиции E0333 и E0328 и задачу закрытого GetEye.",
-      "GAME_sha256": "9fe42167f9d62f0c4093e462038a94db451c15c98fd55e77205758b288d27b9e",
+      "evidence": "evidence/iteration-0334/README.md",
+      "next": "Продолжить естественную приёмку Training→us_intro. Наблюдать выбор М1 от события подбора и серверного инвентаря через CGAME и usercmd до PM_Weapon. Использовать только штатный игровой ввод. Сохранить исходные GSC, условия целей, поведение актёров, 20 Гц, частичное продолжение и очереди. После приёмки проверить совместимость накопленных доказанных патчей и последовательно интегрировать их. Для архитектурной сверки на плотном участке сопоставить оригинальный per-entity XAnim resume с вызовами и работой course/bucket_vm порта по одинаковому составу.",
+      "GAME_sha256": "da9cebb05c56ede91f19a080cdbf7f062fcf0c55a96898664ab770c156b2607e",
       "original_GSC_execution": true,
       "original_ENGINE_executed": false,
       "performance_claim": false
@@ -1465,19 +1445,19 @@
       "evidence": "evidence/iteration-0078/README.md"
     },
     "last_completed_iteration": {
-      "iteration": 333,
-      "experiment": "E0335",
-      "status": "FIRST_CARBINE_PICKUP_THEN_NATIVE_COURSE_REFUSAL",
-      "source_parent": "18aad6a5f1d1724b68478f16a60a11d788d7353e",
+      "iteration": 334,
+      "experiment": "E0336",
+      "status": "TWO_CARBINE_PICKUPS_NO_SELECTED_WEAPON",
+      "source_parent": "bd3368338c569f201287d26abceff254d017a467",
       "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
       "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
       "production_changed": false,
-      "native_runs": 2,
+      "native_runs": 1,
       "profiles": [
         "dense"
       ],
-      "cgame_translation_units": 33,
-      "observed_game_translation_units": 60,
+      "owned_child_reaped": true,
+      "game_translation_units": 60,
       "abi": "77/59",
       "objectives_first_six": [
         3,
@@ -1487,22 +1467,12 @@
         4,
         1
       ],
-      "pickups_confirmed": 1,
-      "failed_native_phase": 6,
-      "failed_native_stage": "NATIVE_COURSE",
-      "observed_phase_failure": {
-        "host_ms": 264050,
-        "logical_ms": 263100,
-        "phase": 6,
-        "stage": "NATIVE_COURSE",
-        "observations": [
-          "[E0335 COURSE] gate=instructor tick=264050"
-        ]
-      },
+      "pickups_confirmed": 2,
+      "episode_phase_failure": false,
       "full_training_attempt": true,
       "full_training": false,
-      "evidence": "evidence/iteration-0333/README.md",
-      "next": "P1/P2. Связать исходный close_door и удаление Foley с опубликованным receipt исходной аллокации. На входе NATIVE_COURSE принять только доказанное штатное завершение владельца; сохранить работу оставшихся актёров, частичный шаг, счётчик кадра и отказы чужой либо повторно занятой аллокации. Проверить реальные компоненты, ASan и GAME x86/ABI, затем продолжить Training со второго карабина до естественного us_intro. Сохранить отдельные композиции E0333 и E0328 и задачу закрытого GetEye."
+      "evidence": "evidence/iteration-0334/README.md",
+      "next": "Продолжить естественную приёмку Training→us_intro. Наблюдать выбор М1 от события подбора и серверного инвентаря через CGAME и usercmd до PM_Weapon. Использовать только штатный игровой ввод. Сохранить исходные GSC, условия целей, поведение актёров, 20 Гц, частичное продолжение и очереди. После приёмки проверить совместимость накопленных доказанных патчей и последовательно интегрировать их. Для архитектурной сверки на плотном участке сопоставить оригинальный per-entity XAnim resume с вызовами и работой course/bucket_vm порта по одинаковому составу."
     },
     "current_graph_frontier": {
       "observed_iteration": 86,
@@ -4140,6 +4110,81 @@
       "original_GSC_execution": true,
       "original_ENGINE_executed": false,
       "performance_claim": false
+    },
+    "natural_training_course_retirement": {
+      "iteration": 334,
+      "experiment": "E0336",
+      "status": "TWO_CARBINE_PICKUPS_NO_SELECTED_WEAPON",
+      "source_parent": "bd3368338c569f201287d26abceff254d017a467",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+      "production_changed": false,
+      "native_runs": 1,
+      "profiles": [
+        "dense"
+      ],
+      "owned_child_reaped": true,
+      "game_translation_units": 60,
+      "abi": "77/59",
+      "objectives_first_six": [
+        3,
+        3,
+        3,
+        3,
+        4,
+        1
+      ],
+      "pickups_confirmed": 2,
+      "episode_phase_failure": false,
+      "full_training_attempt": true,
+      "full_training": false,
+      "evidence": "evidence/iteration-0334/README.md",
+      "next": "Продолжить естественную приёмку Training→us_intro. Наблюдать выбор М1 от события подбора и серверного инвентаря через CGAME и usercmd до PM_Weapon. Использовать только штатный игровой ввод. Сохранить исходные GSC, условия целей, поведение актёров, 20 Гц, частичное продолжение и очереди. После приёмки проверить совместимость накопленных доказанных патчей и последовательно интегрировать их. Для архитектурной сверки на плотном участке сопоставить оригинальный per-entity XAnim resume с вызовами и работой course/bucket_vm порта по одинаковому составу."
+    },
+    "E0335_game_mechanism_attempt": {
+      "schema": 1,
+      "iteration": 333,
+      "experiment": "E0335",
+      "status": "FIRST_CARBINE_PICKUP_THEN_NATIVE_COURSE_REFUSAL",
+      "source_parent": "18aad6a5f1d1724b68478f16a60a11d788d7353e",
+      "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+      "tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+      "production_changed": false,
+      "native_runs": 2,
+      "profiles": [
+        "dense"
+      ],
+      "cgame_translation_units": 33,
+      "observed_game_translation_units": 60,
+      "abi": "77/59",
+      "objectives_first_six": [
+        3,
+        3,
+        3,
+        3,
+        4,
+        1
+      ],
+      "pickups_confirmed": 1,
+      "failed_native_phase": 6,
+      "failed_native_stage": "NATIVE_COURSE",
+      "observed_phase_failure": {
+        "host_ms": 264050,
+        "logical_ms": 263100,
+        "phase": 6,
+        "stage": "NATIVE_COURSE",
+        "observations": [
+          "[E0335 COURSE] gate=instructor tick=264050"
+        ]
+      },
+      "full_training_attempt": true,
+      "full_training": false,
+      "evidence": "evidence/iteration-0333/README.md",
+      "next": "P1/P2. Связать исходный close_door и удаление Foley с опубликованным receipt исходной аллокации. На входе NATIVE_COURSE принять только доказанное штатное завершение владельца; сохранить работу оставшихся актёров, частичный шаг, счётчик кадра и отказы чужой либо повторно занятой аллокации. Проверить реальные компоненты, ASan и GAME x86/ABI, затем продолжить Training со второго карабина до естественного us_intro. Сохранить отдельные композиции E0333 и E0328 и задачу закрытого GetEye.",
+      "GAME_sha256": "9fe42167f9d62f0c4093e462038a94db451c15c98fd55e77205758b288d27b9e",
+      "original_GSC_execution": true,
+      "original_ENGINE_executed": false,
+      "performance_claim": false
     }
   },
   "pending_game_acceptance": [
@@ -4864,7 +4909,7 @@
   "next_architecture_task": {
     "id": "USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION",
     "status": "IN_PROGRESS",
-    "mechanism": "P1/P2. Связать исходный close_door и удаление Foley с опубликованным receipt исходной аллокации. На входе NATIVE_COURSE принять только доказанное штатное завершение владельца; сохранить работу оставшихся актёров, частичный шаг, счётчик кадра и отказы чужой либо повторно занятой аллокации. Проверить реальные компоненты, ASan и GAME x86/ABI, затем продолжить Training со второго карабина до естественного us_intro. Сохранить отдельные композиции E0333 и E0328 и задачу закрытого GetEye.",
+    "mechanism": "Продолжить естественную приёмку Training→us_intro. Наблюдать выбор М1 от события подбора и серверного инвентаря через CGAME и usercmd до PM_Weapon. Использовать только штатный игровой ввод. Сохранить исходные GSC, условия целей, поведение актёров, 20 Гц, частичное продолжение и очереди. После приёмки проверить совместимость накопленных доказанных патчей и последовательно интегрировать их. Для архитектурной сверки на плотном участке сопоставить оригинальный per-entity XAnim resume с вызовами и работой course/bucket_vm порта по одинаковому составу.",
     "document": "ANIMATION_COMMAND_PHASE_REVIEW.md",
     "regression_subtask": "USER-20261210_RUNANIM_FLAGGED_PHASE_FAMILY",
     "previous_task": {

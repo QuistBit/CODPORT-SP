@@ -1,0 +1,168 @@
+--- a/src/game/g_cod1_entity_host.h
++++ b/src/game/g_cod1_entity_host.h
+@@ -189,6 +189,7 @@
+ /* Internal synchronous GAME receipt operations. No public completion setter:
+  * Commit proves the actual exact-generation free and component retirement. */
+ int G_Cod1ActorBootstrapDeleteCandidate(const GscEntityRef *,cod1ActorLease_t *);
++int G_Cod1ActorBootstrapReadCommittedDelete(const GscEntityRef *,uint64_t,cod1ActorDeleteReceipt_t *);
+ int G_Cod1ActorBootstrapDeleteAdmit(const GscEntityRef *,const cod1ActorLease_t *,cod1ActorDeleteReceipt_t *);
+ int G_Cod1ActorBootstrapDeleteNotified(const cod1ActorDeleteReceipt_t *);
+ int G_Cod1ActorBootstrapDeleteCurrent(const cod1ActorDeleteReceipt_t *);
+--- a/src/game/gsc_host/g_cod1_actor_delete_receipts.inc
++++ b/src/game/gsc_host/g_cod1_actor_delete_receipts.inc
+@@ -73,6 +73,26 @@
+     Cod1ActorDeleteRecord *record=Cod1ActorDeleteFind(input);
+     if(record&&record->state!=COD1_ACTOR_DELETE_RETIRED)record->state=COD1_ACTOR_DELETE_FAILED;
+ }
++/* A caller can close responsibility for the original actor, never acquire a
++ * replacement lease. Check the original free state until the caller consumes
++ * the tombstone. The catalog retains the committed row across later reuse. */
++int G_Cod1ActorBootstrapReadCommittedDelete(const GscEntityRef *ref,uint64_t mapReceipt,
++                                            cod1ActorDeleteReceipt_t *out) {
++    uint32_t i;
++    if(!ref||!out||Cod1ActorPrefixPrivate(ref,sizeof(*ref))||
++       Cod1ActorPrefixPrivate(out,sizeof(*out))||Cod1AiOverlap(ref,sizeof(*ref),out,sizeof(*out))||
++       !Cod1ActorPrefixHeaderCurrent(mapReceipt)||!cod1ActorPrefix.selected||
++       !cod1ActorPrefix.runComplete||cod1ActorPrefixBusy||
++       ref->epoch!=cod1ActorPrefix.epoch||cod1ActorPrefix.placedRows>COD1_ACTOR_CAPACITY)return 0;
++    for(i=0;i<cod1ActorPrefix.placedRows;++i) {
++        const cod1ActorBootstrapRow_t *row=&cod1ActorPrefix.rows[i];
++        if(!Cod1AiRefEqual(ref,&row->entity))continue;
++        if(!Cod1ActorDeleteAuthorized(i)||!G_Cod1EntityDeleteRetiredIdentity(ref,&row->lease))return 0;
++        *out=cod1ActorDeletes[i].receipt;
++        return 1;
++    }
++    return 0;
++}
+ int G_Cod1ActorBootstrapDeleteRead(cod1ActorDeleteSnapshot_t *out,char *error,size_t size) {
+     cod1ActorDeleteSnapshot_t copy;uint32_t i;
+     if(!out||Cod1ActorPrefixPrivate(out,sizeof(*out))||Cod1ActorPrefixPrivate(error,size)||
+--- a/src/game/gsc_host/g_cod1_native_thread_frame.inc
++++ b/src/game/gsc_host/g_cod1_native_thread_frame.inc
+@@ -13,14 +13,23 @@
+  GscSessionSnapshot session;
+  const GscEntityRef *actor=&gscTestTurret.instructor;
+  if(!gscTestTurret.programSelected || gscTestTurret.instructorStopped)return !resume;
+- if(!resume && !GscTestResolveInstructor())return 0;
+- if(!actor->epoch)return !resume;
++ const int resolved=resume||gscTestTurret.instructorDeleteTransaction||GscTestResolveInstructor();
++ if(!actor->epoch)return resolved&&!resume;
+  if(!gsc_session_snapshot(gscTestSession,&session) || session.session_id!=gscTestId || session.busy ||
+     session.error[0] || session.last_host_ms!=now || session.origin_host_ms<0 ||
+     !gsc_session_r237_frame_view(gscTestSession,gscTestId,&view) || !view.frame_open ||
+     view.frame_generation!=generation || view.host_now_ms!=session.logical_ms ||
+     now-session.origin_host_ms!=session.logical_ms || actor->epoch!=gscTestTurret.epoch)return 0;
+- return TrainingCourseClocksBeforeVmSlice(actor,now,generation,GscTestTurretCurrent,NULL,resume,expired);
++ if(!resolved){
++  cod1ActorDeleteReceipt_t receipt;
++  if(!gscTestTurret.instructorResolved||!GscTestTurretCurrent(NULL)||
++     !GscTestReadPlacedRetirement(actor,&receipt))return 0;
++  gscTestTurret.instructorDeleteTransaction=receipt.transaction;
++  if(g_debugMove.integer)G_Printf("[course] original actor retired entity=%u/%u tick=%d transaction=%llu\n",
++    actor->slot,actor->generation,now,(unsigned long long)receipt.transaction);
++ }
++ return TrainingCourseClocksBeforeVmSlice(gscTestTurret.instructorDeleteTransaction?NULL:actor,
++                                         now,generation,GscTestTurretCurrent,NULL,resume,expired);
+ }
+ int TrainingMoodyFrame(const GscEntityRef*,int,uint64_t,int,int(*)(void*),void*);
+ int TrainingJumperClock(int,uint64_t,int,int(*)(void*),void*);
+--- a/src/game/gsc_host/g_cod1_training_turret_host.inc
++++ b/src/game/gsc_host/g_cod1_training_turret_host.inc
+@@ -49,6 +49,7 @@
+  GscEntityRef actor,gun;
+  GscEntityRef instructor;
+  int instructorResolved,instructorStopped;
++ uint64_t instructorDeleteTransaction;
+  TrainingRunner runners[TRAINING_RUNNER_COUNT];
+  GscActorControllerPrefixRun heldThink,moodyThink;
+  cod1ActorLease_t deleteLease;uint64_t deleteReceipt;uint32_t deleteRow;int actorRetired;
+@@ -402,30 +403,20 @@
+     note->entity.slot,note->entity.generation,note->produced_ms,note->ordinal,note->event,note->payload,ok,awakened,error);
+  return ok&&awakened>=0&&FoleyFrameNoteCurrent(note)&&GscTestTurretCurrent(NULL);
+ }
+-/* close_door can delete this instructor inside the resumed GSC bucket.
+- * Only the committed original row can discharge the pre-VM actor update. */
++/* Only the current map authority can present a committed placed-actor row
++ * to either the fresh course entry or the already-open note bucket. */
++static int GscTestReadPlacedRetirement(const GscEntityRef *actor,cod1ActorDeleteReceipt_t *out){
++ GscMapExecutionCertificate map=gscTestCarbineActors.map_certificate;
++ return map.current&&map.receipt&&map.current(map.receipt)==1&&
++    G_Cod1ActorBootstrapReadCommittedDelete(actor,map.receipt,out);
++}
+ int FoleySameBucketRetirement(const GscEntityRef *actor,const cod1ActorLease_t *lease){
+- cod1ActorDeleteSnapshot_t d;
+- cod1ActorBootstrapSnapshot_t p;
+- uint32_t row;
+- if(!lease||memcmp(actor,&lease->entity,sizeof(*actor))||
+-    !G_Cod1EntityDeleteRetiredIdentity(actor,lease))return 0;
++ cod1ActorDeleteReceipt_t receipt;
++ if(!lease||memcmp(actor,&lease->entity,sizeof(*actor)))return 0;
+  if(G_Cod1TrainingJumperDeleteCommitted(actor,lease))return 1;
+- if(!G_Cod1ActorBootstrapDeleteRead(&d,NULL,0)||!G_Cod1ActorBootstrapRead(&p,NULL,0)||
+-    !p.enabled||!p.declarationsReady||!p.sealed||!p.selected||!p.runComplete||p.closed||p.invalid||
+-    p.epoch!=actor->epoch||d.epoch!=p.epoch||!p.receipt||p.receipt!=d.receipt||
+-    d.count!=p.placedRows||d.count>COD1_ACTOR_CAPACITY||
+-    !gscTestCarbineActors.map_certificate.current||
+-    gscTestCarbineActors.map_certificate.receipt!=p.receipt||
+-    gscTestCarbineActors.map_certificate.current(p.receipt)!=1)return 0;
+- for(row=0;row<d.count;row++){
+-    if(memcmp(&p.rows[row].entity,actor,sizeof(*actor)))continue;
+-    return p.rows[row].retired&&d.rows[row].state==COD1_ACTOR_DELETE_RETIRED&&
+-       d.rows[row].transaction&&!memcmp(&d.rows[row].entity,actor,sizeof(*actor))&&
+-       !memcmp(&p.rows[row].lease,lease,sizeof(*lease))&&!memcmp(&d.rows[row].lease,lease,sizeof(*lease));
+- }
+- return 0;
+-}
++ return GscTestReadPlacedRetirement(actor,&receipt)&&!memcmp(&receipt.lease,lease,sizeof(*lease));
++}
++
+ static int FoleyBucketPost53(const GscEntityRef *actor,int now,uint64_t generation,
+                              const cod1ActorLease_t *retirementLease,int *retired,int ok,const char *error){
+  GscR237FrameView view;
+@@ -625,7 +616,7 @@
+     GscEntityRef *ref = &gscTestTurret.instructor;
+     int present;
+     const char *stage = "actor identity";
+-    if (gscTestTurret.instructorStopped || !gscTestTurret.programSelected) return;
++    if (gscTestTurret.instructorStopped || gscTestTurret.instructorDeleteTransaction || !gscTestTurret.programSelected) return;
+     if (!GscTestResolveInstructor()) goto stopped;
+     if (!ref->epoch) return;
+     present = G_Cod1ActorGenericPresent(ref);
+--- a/src/game/gsc_host/g_cod1_turret_host.inc
++++ b/src/game/gsc_host/g_cod1_turret_host.inc
+@@ -738,9 +738,9 @@
+  if(!frame||now!=level.time||!current||current(ctx)!=1)return 0;
+  if(cursor->stage==0){
+   if(instructor)cursor->instructor=*instructor;
++  else memset(&cursor->instructor,0,sizeof(cursor->instructor));
+   cursor->stage=1;
+- }else if(!instructor||instructor->epoch!=cursor->instructor.epoch||
+-          instructor->slot!=cursor->instructor.slot||instructor->generation!=cursor->instructor.generation)return 0;
++ }else if(instructor?!ActorRefEqual(instructor,&cursor->instructor):cursor->instructor.epoch!=0)return 0;
+  while(cursor->stage==1 && cursor->next<COD1_ACTOR_CAPACITY){
+   unsigned i=cursor->next++;
+   if(!cod1FaceFrames[i].selected||!cod1FaceFrames[i].scripted)continue;
+@@ -758,9 +758,11 @@
+  }
+  if(cursor->stage==2){cursor->stage=3;cursor->next=0;}
+  if(cursor->stage==3){
+-  int result=FoleyPrivateSelectedBeforeVm(instructor,now,frame,current,ctx,&cursor->instructorLease,&cursor->continuation,expired);
+-  if(!result||current(ctx)!=1){G_Printf("[474C course boundary] tick=%d line=%d\n",now,__LINE__);return 0;}
+-  if(result==2){if(!ActorClockContinuationCurrent(&cursor->continuation,instructor,now,frame,current,ctx))return 0;return 2;}
++  if(instructor){
++   int result=FoleyPrivateSelectedBeforeVm(instructor,now,frame,current,ctx,&cursor->instructorLease,&cursor->continuation,expired);
++   if(!result||current(ctx)!=1){G_Printf("[474C course boundary] tick=%d line=%d\n",now,__LINE__);return 0;}
++   if(result==2){if(!ActorClockContinuationCurrent(&cursor->continuation,instructor,now,frame,current,ctx))return 0;return 2;}
++  }
+   cursor->stage=4;cursor->next=0;
+   if(cursor->count && expired && expired())return 2;
+  }
+@@ -796,7 +798,7 @@
+  if(!resume){cursor.stage=cursor.next=cursor.count=0;memset(&cursor.continuation,0,sizeof(cursor.continuation));}
+  /* After Foley's step, the remaining runners own their individual leases.
+   * A note can commit the original instructor's deletion before we resume. */
+- if(!G_Cod1EntitySameAllocation(instructor)){
++ if(instructor&&!G_Cod1EntitySameAllocation(instructor)){
+   if(!resume || cursor.stage!=4 || !FoleySameBucketRetirement(instructor,&cursor.instructorLease)){memset(&cursor.continuation,0,sizeof(cursor.continuation));return 0;}
+   if(g_debugMove.integer)G_Printf("[Training course] resumed after committed instructor retirement tick=%d remaining=%u\n",
+                                   now,cursor.count-cursor.next);
