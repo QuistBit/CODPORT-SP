@@ -1,5 +1,9 @@
 # Задачи Native Campaign Restoration
 
+**USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION IN_PROGRESS / Session–VM owner checks.** На холодном частичном ASB число проверок VM сократилось с 509 до 405 в обоих профилях GAME. [E0327](evidence/iteration-0325/README.md)
+
+**Следующий шаг.** USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Разобрать 193 проверки ActorPoseReadAllowed на холодном частичном ASB. Проследить общий участок ActorLookFence, ActorFaceTagCurrent и FrameRead, отметить точки изменения дерева, ресурсов или возраста физического кадра. Объединять только проверки того же допуска между вызовами без мутаций. Штатный Elder→Foley, logical7000, полный Training→us_intro и сравнение CPU с original ENGINE/GAME остаются открытыми.
+
 **USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION IN_PROGRESS / GetEye cache workspace.** Повторный GetEye прошёл из кэша текущего тика без выделения 17 000 байт, с прежней побайтовой проверкой актёра и сущности. Холодные запросы сохранили собственный снимок до финального callback. Это подтверждено в dense и XAnim/DObj с настоящим частичным шагом. [E0326](evidence/iteration-0324/README.md)
 
 **Следующий шаг.** USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Разобрать 509 проверок VM dispatch в холодном частичном ASB GetEye. Отметить участки без внешних callbacks и сгруппировать только повторные чистые проверки одной неизменяемой цепочки. Вызовы с изменением владельца, времени, ресурсов или данных должны сохранить повторную проверку и право отказа. Сопоставимое CPU сравнение с original ENGINE/GAME, штатный Elder→Foley, logical7000 и полный Training→us_intro остаются открытыми.

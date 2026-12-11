@@ -1,5 +1,11 @@
 # Состояние Native Campaign Restoration
 
+**0325/E0327 — проверка владельца spatial-запроса на границе Session и VM.** Типизированная проверка владельца устраняет по две повторные проверки VM на вызов current. Session проверяет свои часы, запрос и reentry по обе стороны вызова. VM повторно подтверждает точный запрос и владельца после callback. На холодном частичном ASB число проверок VM сократилось с 509 до 405 в обоих профилях GAME. [E0327](evidence/iteration-0325/README.md)
+
+Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent 9b6f28440abb9eb2057f63bffa6cafff8a82eb3a. Technical325/count261/fullattempt69/passnull/frontier86/reject236/geometry118/review206. Plain/ASan, две сборки GAME x86 и ABI 77/59. Три диагностических прогона. Патч неприменён.
+
+**Следующий конкретный шаг.** USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Разобрать 193 проверки ActorPoseReadAllowed на холодном частичном ASB. Проследить общий участок ActorLookFence, ActorFaceTagCurrent и FrameRead, отметить точки изменения дерева, ресурсов или возраста физического кадра. Объединять только проверки того же допуска между вызовами без мутаций. Штатный Elder→Foley, logical7000, полный Training→us_intro и сравнение CPU с original ENGINE/GAME остаются открытыми.
+
 **0324/E0326 — синхронный GetEye из кэша без выделения памяти.** Повторный GetEye прошёл из кэша текущего тика без выделения 17 000 байт, с прежней побайтовой проверкой актёра и сущности. Холодные запросы сохранили собственный снимок до финального callback. Это подтверждено в dense и XAnim/DObj с настоящим частичным шагом. [E0326](evidence/iteration-0324/README.md)
 
 Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent 081d091250b86d7e22b27d9c51bed4b8cc55b9e6. Technical324/count260/fullattempt69/passnull/frontier86/reject236/geometry118/review206. Plain/ASan, две сборки GAME x86 и ABI 77/59. Три диагностических прогона. Патч неприменён.
