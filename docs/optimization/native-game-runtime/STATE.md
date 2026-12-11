@@ -1,5 +1,11 @@
 # Состояние Native Campaign Restoration
 
+**0323/E0325 — снимок метаданных FrameRead при пустой очереди.** Объём снимка типизированного ASB FrameRead сократился с 66 304 до 768 байт в открытых и частичных GetEye, в плотном и разрежённом профилях. Изменение очереди после callback и поздний отзыв строки по-прежнему останавливают выдачу. [E0325](evidence/iteration-0323/README.md)
+
+Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent f944bffd218923593dc6e59118b14b9c05ca336c. Technical323/count259/fullattempt69/passnull/frontier86/reject236/geometry118/review206. Plain/ASan, две сборки GAME x86 и ABI 77/59. Два обычных прогона и два контролируемых отказа. Патч неприменён.
+
+**Следующий конкретный шаг.** USER-20261210_PHYSICAL_QUERY_POSE_ADMISSION / P1/P2. Разобрать выделение 17 000 байт C1ALEyeSnapshot на попадании в кэш текущего тика. Проверить минимальную форму временного снимка для синхронного hit и отдельное владение payload холодного запроса до финального callback. Сохранить проверку состояния после callbacks, отсутствие повторной выборки при hit и отказ при отзыве цели. Патчи оставить отдельными до приёмки общего маршрута. Сопоставимое CPU сравнение с original ENGINE/GAME, штатный Elder→Foley, logical7000 и полный Training→us_intro остаются открытыми.
+
 **0322/E0324 — стоимость GetEye и точечная проверка слота VM.** Холодный ASB прочитал 72 787 указателей каталога VM. Предложение с одним поиском и проверкой живого слота снизило это число до 652 в плотном и разрежённом профилях. Выбор позы, кэш текущего тика и resume сохранились. [E0324](evidence/iteration-0322/README.md)
 
 Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent 4f66dd441de162ff94a6ab3cafa244e0af366bd0. Technical322/count258/fullattempt69/passnull/frontier86/reject236/geometry118/review206. 64 plain/64 ASan, три сборки GAME x86 и ABI 77/59. Два сопоставления Task work и один World после изменения. Патч неприменён.
