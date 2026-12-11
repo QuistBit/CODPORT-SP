@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 364,
+  "last_completed_development_iteration": 365,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 300,
+    "completed_iterations_since_anchor": 301,
     "next_full_training_window": [
       70,
       72
@@ -180,6 +180,19 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_native_material_event": {
+    "iteration": 365,
+    "experiment": "E0367",
+    "status": "UNAPPLIED_NATIVE_MATERIAL_EVENT_PRIMARY_GAME_CGAME_WIRE_X86_ASAN_ABI78_59",
+    "original_cgame_source_cases": 7,
+    "engine_delta_profile": "118C",
+    "production_units": {
+      "game": 60,
+      "cgame": 33
+    },
+    "next": "CONNECT_ROCKET_TERMINAL_GAME_AND_CURRENT_SOURCE_CGAME_REACTION",
+    "evidence": "evidence/iteration-0365/README.md"
   },
   "latest_native_grenade_move": {
     "iteration": 364,

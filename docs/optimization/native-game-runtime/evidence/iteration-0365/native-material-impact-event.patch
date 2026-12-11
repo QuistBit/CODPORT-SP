@@ -1,0 +1,254 @@
+diff --git a/src/cgame/cg_cod1_impacts.h b/src/cgame/cg_cod1_impacts.h
+--- a/src/cgame/cg_cod1_impacts.h
++++ b/src/cgame/cg_cod1_impacts.h
+@@ -6,7 +6,7 @@
+  */
+ #ifndef CG_COD1_IMPACTS_H
+ #define CG_COD1_IMPACTS_H
+-#include "../game/bg_cod1_impact.h"
++#include "../game/bg_cod1_material_impact.h"
+ #include "../game/bg_cod1_soundalias.h"
+ #include "cg_cod1_impact_table.h"
+ #define CI_FILES 512
+@@ -119,7 +119,7 @@
+ }
+ static float ciSoundUnit(void){ciState.seed=ciState.seed*1664525u+1013904223u;return ((ciState.seed>>8)&0xffffffu)*(1.0f/16777216.0f);}
+ static int ciSoundPick(ciSound *s){float total=0,pick;int i;if(!s||!s->count)return -1;for(i=0;i<s->count;i++)total+=s->variant[i].native.probability;if(total<=0)return (int)(ciSoundUnit()*s->count)%s->count;pick=ciSoundUnit()*total;for(i=0;i<s->count;i++){pick-=s->variant[i].native.probability;if(pick<=0)return i;}return s->count-1;}
+-static void ciPlay(const entityState_t *es,int test) {
++static void ciPlay(const entityState_t *es,qboolean allowShotTracer) {
+     int bits=es->time2&511,m=bits&31,rifle=!!(bits&CI_RIFLE),k,id;
+     vec3_t dirs[2],basis[3];ciSound *sound;
+     ++ciState.events;
+@@ -131,7 +131,7 @@
+     ByteToDir(es->frame,dirs[0]);ByteToDir(es->eventParm,dirs[1]);
+     /* Preserve legacy visible tracer generation once, not the retrace/puff.
+      * Its start is the shot segment already captured by game, not the current gun. */
+-    if(!test && cg_tracerChance.value>0 && es->otherEntityNum>=0 && es->otherEntityNum<ENTITYNUM_WORLD) {
++    if(allowShotTracer && cg_tracerChance.value>0 && es->otherEntityNum>=0 && es->otherEntityNum<ENTITYNUM_WORLD) {
+         vec3_t start,end;VectorCopy(es->origin2,start);VectorCopy(es->origin,end);
+         CG_SpawnTracer(es->otherEntityNum,start,end);
+     }
+@@ -177,7 +177,16 @@
+     if(!CI_IsEvent(es))return qfalse;
+     CG_Cod1ImpactPrepare();trap_Cvar_Update(&ciEnabled);
+     if(!ciState.capable||!ciEnabled.integer)return qfalse;
+-    ciPlay(es,0);return qtrue;
++    ciPlay(es,qtrue);return qtrue;
++}
++void CG_Cod1MaterialImpact(const entityState_t *es) {
++    cod1MaterialImpact_t impact;
++    if (!CI_ReadMaterialImpact(es,&impact))
++        return;
++    CG_Cod1ImpactPrepare();
++    trap_Cvar_Update(&ciEnabled);
++    if (ciState.capable && ciEnabled.integer)
++        ciPlay(es,qfalse);
+ }
+ void CG_Cod1ImpactInfo_f(void) {
+     int m;CG_Cod1ImpactPrepare();trap_Cvar_Update(&ciEnabled);
+@@ -204,7 +213,7 @@
+     memset(&es,0,sizeof(es));CI_WriteEvent(&es,&tr,tr.endpos,cg.refdef.vieworg,end,cg.snap->ps.weapon,ceEqual(size,"large"));
+     es.otherEntityNum=ENTITYNUM_NONE;
+     if(m>=0)es.time2=(es.time2&~63)|m|CI_KNOWN;
+-    ciPlay(&es,1);
++    ciPlay(&es,qfalse);
+     CG_Printf("CoD1 IMPACT_R1: cosmetic test only, no shot/ammo/damage.\n");
+ }
+ #endif
+diff --git a/src/cgame/cg_event.c b/src/cgame/cg_event.c
+--- a/src/cgame/cg_event.c
++++ b/src/cgame/cg_event.c
+@@ -2296,6 +2296,10 @@
+ 		CG_MissileHitWall( es->weapon, 0, position, dir, 0 ); // (SA) modified to send missilehitwall surface parameters
+ 		break;
+ 
++    case EV_COD1_MATERIAL_IMPACT:
++        CG_Cod1MaterialImpact(es);
++        break;
++
+ 	case EV_BULLET_HIT_WALL:
+ 		DEBUGNAME( "EV_BULLET_HIT_WALL" );
+         if(CG_Cod1BulletImpact(es))break;
+diff --git a/src/cgame/cg_local.h b/src/cgame/cg_local.h
+--- a/src/cgame/cg_local.h
++++ b/src/cgame/cg_local.h
+@@ -2613,6 +2613,7 @@
+ void CG_Cod1TurretShotLoop(const entityState_t*);
+ void CG_Cod1ImpactReset(void);
+ qboolean CG_Cod1BulletImpact(const entityState_t *);
++void CG_Cod1MaterialImpact(const entityState_t *);
+ qboolean CG_Cod1RocketImpact(const entityState_t *, const vec3_t);
+ void CG_Cod1RocketInfo_f(void);
+ void CG_Cod1RocketTest_f(void);
+diff --git a/src/game/bg_cod1_material_impact.h b/src/game/bg_cod1_material_impact.h
+new file mode 100644
+--- /dev/null
++++ b/src/game/bg_cod1_material_impact.h
+@@ -0,0 +1,64 @@
++/* Source-bearing material effects transported as temporary entities. */
++#ifndef BG_COD1_MATERIAL_IMPACT_H
++#define BG_COD1_MATERIAL_IMPACT_H
++#include "bg_cod1_impact.h"
++
++#define COD1_MATERIAL_IMPACT_TAG 0x49320000u
++#define COD1_MATERIAL_IMPACT_COUNT 23
++_Static_assert(ET_EVENTS+EV_COD1_MATERIAL_IMPACT<256,"temporary material impact eType");
++
++typedef struct {
++    vec3_t origin;
++    int source, material, normal, direction, large;
++} cod1MaterialImpact_t;
++
++static ID_INLINE qboolean CI_ValidMaterialImpact(const cod1MaterialImpact_t *impact) {
++    unsigned i;
++    if (impact->source<0 || impact->source>=ENTITYNUM_WORLD ||
++        impact->material<0 || impact->material>=COD1_MATERIAL_IMPACT_COUNT ||
++        impact->normal<0 || impact->normal>=NUMVERTEXNORMALS ||
++        impact->direction<0 || impact->direction>=NUMVERTEXNORMALS ||
++        (impact->large!=0 && impact->large!=1))
++        return qfalse;
++    for (i=0;i<3;++i)
++        if (!(impact->origin[i]>-1e6f && impact->origin[i]<1e6f))
++            return qfalse;
++    return qtrue;
++}
++
++/* Self-contained contact packet. The source slot remains distinct from the
++ * event entity's own slot and from the two direction bytes. */
++static ID_INLINE qboolean CI_WriteMaterialImpact(entityState_t *state,const cod1MaterialImpact_t *impact) {
++    if (!CI_ValidMaterialImpact(impact))
++        return qfalse;
++    state->eType=ET_EVENTS+EV_COD1_MATERIAL_IMPACT;
++    state->time2=(int)(COD1_MATERIAL_IMPACT_TAG|CI_KNOWN|(unsigned)impact->material|
++        (impact->large ? CI_RIFLE : 0));
++    state->otherEntityNum=impact->source;
++    state->frame=impact->normal;
++    state->eventParm=impact->direction;
++    VectorCopy(impact->origin,state->origin);
++    return qtrue;
++}
++
++static ID_INLINE qboolean CI_ReadMaterialImpact(const entityState_t *state,cod1MaterialImpact_t *out) {
++    const unsigned flags=(unsigned)state->time2;
++    const unsigned wireFlags=31u|CI_KNOWN|CI_RIFLE;
++    cod1MaterialImpact_t impact;
++
++    if (state->eType!=ET_EVENTS+EV_COD1_MATERIAL_IMPACT ||
++        (flags&~wireFlags)!=COD1_MATERIAL_IMPACT_TAG || !(flags&CI_KNOWN))
++        return qfalse;
++    impact.source=state->otherEntityNum;
++    impact.material=flags&31;
++    impact.normal=state->frame;
++    impact.direction=state->eventParm;
++    impact.large=(flags&CI_RIFLE)!=0;
++    VectorCopy(state->origin,impact.origin);
++    if (!CI_ValidMaterialImpact(&impact))
++        return qfalse;
++    *out=impact;
++    return qtrue;
++}
++
++#endif
+diff --git a/src/game/bg_misc.c b/src/game/bg_misc.c
+--- a/src/game/bg_misc.c
++++ b/src/game/bg_misc.c
+@@ -4454,6 +4454,7 @@
+     "EV_COD1_WEAPON_AMMO_PICKUP",
+     "EV_COD1_TURRET_SHOT",
+     "EV_COD1_TURRET_IMPACT",
++    "EV_COD1_MATERIAL_IMPACT",
+ 	"EV_MAX_EVENTS"
+ };
+ 
+diff --git a/src/game/bg_public.h b/src/game/bg_public.h
+--- a/src/game/bg_public.h
++++ b/src/game/bg_public.h
+@@ -896,6 +896,7 @@
+ 
+ 	EV_COD1_TURRET_SHOT,
+     EV_COD1_TURRET_IMPACT,
++    EV_COD1_MATERIAL_IMPACT,
+ 
+ 	EV_MAX_EVENTS   // just added as an 'endcap'
+ 
+diff --git a/src/game/g_cod1_native_grenade.h b/src/game/g_cod1_native_grenade.h
+--- a/src/game/g_cod1_native_grenade.h
++++ b/src/game/g_cod1_native_grenade.h
+@@ -38,6 +38,7 @@
+ int G_Cod1NativeGrenadeMove(const GscEntityRef *ref,
+     int (*publishWater)(void *,const cod1NativeGrenadeWater_t *),void *context,
+     cod1NativeGrenadeMove_t *out);
++int G_Cod1NativeGrenadePublishWater(void *context,const cod1NativeGrenadeWater_t *contact);
+ 
+ typedef struct {
+     vec3_t origin;
+diff --git a/src/game/g_cod1_native_grenade_move.inc b/src/game/g_cod1_native_grenade_move.inc
+--- a/src/game/g_cod1_native_grenade_move.inc
++++ b/src/game/g_cod1_native_grenade_move.inc
+@@ -1,4 +1,5 @@
+ #include <float.h>
++#include "bg_cod1_material_impact.h"
+ 
+ /* The same captured allocation feeds the initial ray, the two distinct
+  * retries and the optional support probe, in original GAME order. */
+@@ -73,6 +74,60 @@
+     return COD1_NATIVE_GRENADE_RAY_UNAVAILABLE;
+ }
+ 
++int G_Cod1NativeGrenadePublishWater(void *context,const cod1NativeGrenadeWater_t *contact) {
++    const C1GrenadeForecastOwner *record;
++    cod1MaterialImpact_t impact, published;
++    GscEntityRef owner,event;
++    gentity_t *entity;
++    vec3_t origin;
++    const int now=level.time;
++
++    (void)context;
++    if (!contact || contact->material!=20)
++        return 0;
++    owner=contact->missile;
++    record=NativeGrenadeForecastOwner(&owner);
++    if (!record || !record->moving || !G_Cod1EntitySameAllocation(&owner) ||
++        g_entities[owner.slot].s.eType!=ET_MISSILE ||
++        !VectorCompare(contact->origin,g_entities[owner.slot].r.currentOrigin) ||
++        (level.num_entities>=ENTITYNUM_MAX_NORMAL && !G_EntitiesFree()))
++        return 0;
++    impact.source=owner.slot;
++    impact.material=contact->material;
++    impact.normal=contact->normal;
++    impact.direction=contact->direction;
++    impact.large=0;
++    VectorCopy(contact->origin,impact.origin);
++    if (!CI_ValidMaterialImpact(&impact))
++        return 0;
++
++    entity=G_Spawn();
++    if (!G_Cod1EntityCapture(entity,&event))
++        return 0;
++    if (level.time!=now || !G_Cod1EntitySameAllocation(&owner) ||
++        !CI_WriteMaterialImpact(&entity->s,&impact))
++        goto stale;
++    entity->classname="tempEntity";
++    entity->eventTime=now;
++    entity->r.eventTime=now;
++    entity->freeAfterEvent=qtrue;
++    VectorCopy(impact.origin,origin);
++    G_SetOrigin(entity,origin);
++    trap_LinkEntity(entity);
++    if (G_Cod1EntitySameAllocation(&event) && G_Cod1EntitySameAllocation(&owner) &&
++        level.time==now && entity->freeAfterEvent && entity->eventTime==now &&
++        CI_ReadMaterialImpact(&entity->s,&published) &&
++        published.source==impact.source && published.material==impact.material &&
++        published.normal==impact.normal && published.direction==impact.direction &&
++        published.large==impact.large && VectorCompare(published.origin,impact.origin))
++        return 1;
++
++stale:
++    if (G_Cod1EntitySameAllocation(&event))
++        G_FreeEntity(entity);
++    return 0;
++}
++
+ int G_Cod1NativeGrenadeMove(const GscEntityRef *ref,
+     int (*publishWater)(void *,const cod1NativeGrenadeWater_t *),void *context,
+     cod1NativeGrenadeMove_t *out) {
