@@ -1,0 +1,387 @@
+diff --git a/src/game/cod1_gsc/gsc_fixture.h b/src/game/cod1_gsc/gsc_fixture.h
+--- a/src/game/cod1_gsc/gsc_fixture.h
++++ b/src/game/cod1_gsc/gsc_fixture.h
+@@ -1347,7 +1347,9 @@
+ void gsc_runtime_free(GscRuntime *runtime);
+ int gsc_start(GscRuntime *runtime);                 /* starts main at logical t=0 */
+ /* R168 explicitly selected entity field namespace, separate from the frozen
+- * pose/control hosts. classify is pure: 0=dynamic, 1=native, -1=unavailable.
++ * pose/control hosts. classify is pure and returns a GscEntityFieldKind or -1.
++ * A reference result is read-only. An all-zero reference means undefined.
++ * Nonzero results must identify an exact live entity in the receiver's map.
+  * A native field NEVER falls through to private StateFields after refusal.
+  * Semantic scalar/string/vector copies use raw Value type tags, not native
+  * addresses, object IDs or argument stack cells. Read supports 0/1/2/3/4/5;
+@@ -1357,11 +1359,17 @@
+  * any field callback is fatal; successful owner retirement cancels its task.
+  * Select once before start in a state/scalar/names profile. This does not add
+  * builtin names, prove every field, or admit completed actors/getaiarray. */
++typedef enum {
++    GSC_ENTITY_FIELD_DYNAMIC = 0,
++    GSC_ENTITY_FIELD_VALUE = 1,
++    GSC_ENTITY_FIELD_REFERENCE = 2
++} GscEntityFieldKind;
+ typedef struct {
+     void *user;
+     int (*classify)(void *,const GscEntityRef *,const char *,char *,size_t);
+     int (*read)(void *,const GscEntityRef *,const char *,GscStringCastValue *,char *,size_t);
+     int (*write)(void *,const GscEntityRef *,const char *,const GscStringCastValue *,char *,size_t);
++    int (*read_reference)(void *,const GscEntityRef *,const char *,GscEntityRef *,char *,size_t);
+ } GscEntityFieldHost;
+ int gsc_runtime_select_entity_fields(GscRuntime *,const GscEntityFieldHost *);
+ /* R170 explicit private attach/detach/detachAll gateway. Select the program
+diff --git a/src/game/cod1_gsc/gsc_session.c b/src/game/cod1_gsc/gsc_session.c
+--- a/src/game/cod1_gsc/gsc_session.c
++++ b/src/game/cod1_gsc/gsc_session.c
+@@ -318,7 +318,8 @@
+         !(s->blast_enabled&&s->blast_notify_completed&&s->view.state==GSC_SESSION_COMPLETED&&
+           s->runtime&&!gsc_active_threads(s->runtime)))||!entity)return 0;
+     ref=*entity;valid=s->entities.validate(s->entities.user,&ref);
+-    return valid==1&&!s->abort_requested;
++    return valid==1&&!s->abort_requested && ref.epoch==entity->epoch &&
++        ref.slot==entity->slot && ref.generation==entity->generation;
+ }
+ static int session_declaration_items_current(GscSession *);
+ static int session_entity_spawn_with_flags(void *,const char *,const float[3],int32_t,GscEntityRef *,char *,size_t);
+@@ -2285,9 +2286,20 @@
+             return session_failed(s,"R216 yaw runtime selection failed",err,cap);
+     }
+     if(s->actor_bootstrap_enabled){
+-        GscEntityFieldHost fields={s,session_actor_classify,session_actor_read,session_actor_write};
+-        if(s->composed_map_items_enabled){fields.classify=session_map_item_actor_classify;fields.read=session_map_item_actor_read;fields.write=session_map_item_actor_write;}
+-        if(s->declaration_items_enabled){fields.classify=session_declaration_item_classify;fields.read=session_declaration_item_read;fields.write=session_declaration_item_write;}
++        GscEntityFieldHost fields={s,session_actor_classify,session_actor_read,session_actor_write,NULL};
++        if(s->actor_bootstrap.fields.read_reference)fields.read_reference=session_actor_read_reference;
++        if(s->composed_map_items_enabled){
++            fields.classify=session_map_item_actor_classify;
++            fields.read=session_map_item_actor_read;
++            fields.write=session_map_item_actor_write;
++            if(fields.read_reference)fields.read_reference=session_map_item_actor_read_reference;
++        }
++        if(s->declaration_items_enabled){
++            fields.classify=session_declaration_item_classify;
++            fields.read=session_declaration_item_read;
++            fields.write=session_declaration_item_write;
++            if(fields.read_reference)fields.read_reference=session_declaration_item_read_reference;
++        }
+         GscEntityMethodHost methods={s,session_actor_method};
+         GscSpawnerTeamMethodHost teams={s,session_actor_team_validate,session_actor_team_set};
+         GscAttachmentQueryHost attachments={s,session_actor_attachment};
+diff --git a/src/game/cod1_gsc/gsc_session_actor_bootstrap.inc b/src/game/cod1_gsc/gsc_session_actor_bootstrap.inc
+--- a/src/game/cod1_gsc/gsc_session_actor_bootstrap.inc
++++ b/src/game/cod1_gsc/gsc_session_actor_bootstrap.inc
+@@ -180,6 +180,36 @@
+     if(ok!=1||!session_actor_ready(s))return 0;
+     if(!session_actor_ref_same(&copy,ref)||memcmp(field,expected,sizeof(field)))return session_reject(error,cap,"actor field reader mutated borrowed identity or name");
+     *out=result;return 1;
++}
++static int session_actor_read_reference(void *user,const GscEntityRef *ref,const char *name,
++    GscEntityRef *out,char *error,size_t cap) {
++    GscSession *s=user;
++    GscRuntime *runtime;
++    GscEntityFieldHost host;
++    GscEntityRef copy,result={0,0,0};
++    uint64_t id;
++    int now,ok;
++    char field[128],expected[128];
++
++    if(!ref || !out || !session_actor_name(name,field) || !session_actor_ready(s))
++        return session_reject(error,cap,"actor reference read outside current Session");
++    host=s->actor_bootstrap.fields;
++    if(!host.read_reference)return 0;
++    runtime=s->runtime;
++    id=s->view.session_id;
++    now=s->view.logical_ms;
++    copy=*ref;
++    result.slot=1;
++    memcpy(expected,field,sizeof(field));
++    ok=host.read_reference(host.user,&copy,field,&result,error,cap);
++    if(ok!=1 || !session_actor_ready(s) || s->runtime!=runtime || s->view.session_id!=id ||
++       s->view.logical_ms!=now || s->actor_bootstrap.fields.read_reference!=host.read_reference ||
++       s->actor_bootstrap.fields.user!=host.user)
++        return 0;
++    if(!session_actor_ref_same(&copy,ref) || memcmp(field,expected,sizeof(field)))
++        return session_reject(error,cap,"actor reference reader mutated borrowed identity or name");
++    *out=result;
++    return 1;
+ }
+ static int session_actor_write(void *user,const GscEntityRef *ref,const char *name,const GscStringCastValue *value,char *error,size_t cap) {
+     GscSession *s=user;GscEntityRef copy;GscStringCastValue borrowed,original;char field[128],expected[128];int ok;
+diff --git a/src/game/cod1_gsc/gsc_session_declaration_items.inc b/src/game/cod1_gsc/gsc_session_declaration_items.inc
+--- a/src/game/cod1_gsc/gsc_session_declaration_items.inc
++++ b/src/game/cod1_gsc/gsc_session_declaration_items.inc
+@@ -54,6 +54,20 @@
+  if(ok!=1||!session_declaration_item_current(s,&l)||memcmp(input,&ref,sizeof(ref))||memcmp(name,field,strlen(field)+1))return 0;
+  *out=result;return 1;
+ }
++static int session_declaration_item_read_reference(void *user,const GscEntityRef *ref,
++    const char *name,GscEntityRef *out,char *error,size_t cap) {
++    GscSession *s=user;
++    SessionDeclarationItemLease lease;
++    GscEntityRef result;
++
++    if(!s || !ref || !name || !out || session_map_item_count(name))return 0;
++    lease=session_declaration_item_lease(s);
++    if(!lease.actor || !session_declaration_item_current(s,&lease) ||
++       !session_actor_read_reference(s,ref,name,&result,error,cap) ||
++       !session_declaration_item_current(s,&lease))return 0;
++    *out=result;
++    return 1;
++}
+ static int session_declaration_item_write(void*u,const GscEntityRef*input,const char*name,const GscStringCastValue*value,char*error,size_t cap){
+  GscSession*s=u;SessionDeclarationItemLease l;GscEntityRef ref;char field[128];int ok;
+  if(!s||!input||!name||!value)return 0;l=session_declaration_item_lease(s);ref=*input;
+diff --git a/src/game/cod1_gsc/gsc_session_map_item_actor_fields.inc b/src/game/cod1_gsc/gsc_session_map_item_actor_fields.inc
+--- a/src/game/cod1_gsc/gsc_session_map_item_actor_fields.inc
++++ b/src/game/cod1_gsc/gsc_session_map_item_actor_fields.inc
+@@ -44,6 +44,20 @@
+  ok=session_map_item_count(field)?session_grenade_item_read(s,&ref,"count",&result,error,cap):session_actor_read(s,&ref,field,&result,error,cap);
+  if(ok!=1||!session_map_item_actor_current(s,&l)||memcmp(e,&ref,sizeof(ref))||memcmp(n,field,strlen(field)+1))return 0;*out=result;return 1;
+ }
++static int session_map_item_actor_read_reference(void *user,const GscEntityRef *ref,
++    const char *name,GscEntityRef *out,char *error,size_t cap) {
++    GscSession *s=user;
++    SessionMapItemActorLease lease;
++    GscEntityRef result;
++
++    if(!s || !ref || !name || !out || session_map_item_count(name))return 0;
++    lease=session_map_item_actor_lease(s);
++    if(!session_map_item_actor_current(s,&lease) ||
++       !session_actor_read_reference(s,ref,name,&result,error,cap) ||
++       !session_map_item_actor_current(s,&lease))return 0;
++    *out=result;
++    return 1;
++}
+ static int session_map_item_actor_write(void*u,const GscEntityRef*e,const char*n,const GscStringCastValue*v,char*error,size_t cap){
+  GscSession*s=u;SessionMapItemActorLease l;GscEntityRef ref;char field[128];int ok;if(!s||!e||!n||!v)return 0;l=session_map_item_actor_lease(s);
+  if(!session_map_item_actor_current(s,&l)||!session_actor_name(n,field))return 0;ref=*e;
+diff --git a/src/game/cod1_gsc/gsc_vm_entity_fields.inc b/src/game/cod1_gsc/gsc_vm_entity_fields.inc
+--- a/src/game/cod1_gsc/gsc_vm_entity_fields.inc
++++ b/src/game/cod1_gsc/gsc_vm_entity_fields.inc
+@@ -53,7 +53,10 @@
+     r->entity_field_busy=0;error[sizeof(error)-1]=0;
+     if(r->error[0])return -1;
+     if(!entity_task_current(r))return r->error[0]?-1:-2;
+-    if(native!=0&&native!=1){rfail(r,line,"native field namespace unavailable: %s",error);return -1;}
++    if(native!=GSC_ENTITY_FIELD_DYNAMIC && native!=GSC_ENTITY_FIELD_VALUE &&
++       (native!=GSC_ENTITY_FIELD_REFERENCE || !r->entity_fields.read_reference)){
++        rfail(r,line,"native field namespace unavailable: %s",error);return -1;
++    }
+     finished=entity_field_finish(r,owner,line);return finished<0?finished:native;
+ }
+ static int entity_field_export(const Value *v,GscStringCastValue *out) {
+@@ -106,6 +109,38 @@
+     if(!entity_field_import(&value,&copy))return rfail(r,line,"native field read returned an invalid value");
+     *out=copy;return 1;
+ }
++static int entity_field_read_reference(GscRuntime *r,const GscEntityRef *owner,
++    const char *name,int line,Value *out) {
++    GscEntityRef borrowed=*owner,target={0,0,0};
++    Value result;
++    char field[128],error[256]={0};
++    int ok,present,live=1;
++
++    str_copy(field,sizeof(field),name);
++    /* Leave an invalid result if the provider returns without setting it. */
++    target.slot=1;
++    if(!entity_field_begin(r,line))return 0;
++    ok=r->entity_fields.read_reference(r->entity_fields.user,&borrowed,field,&target,error,sizeof(error));
++    error[sizeof(error)-1]=0;
++    if(r->error[0] || !entity_task_current(r)){
++        r->entity_field_busy=0;
++        return 0;
++    }
++    if(ok!=1 || !state_ref_equal(&borrowed,owner) || !memchr(field,0,sizeof(field)) || strcmp(field,name)){
++        r->entity_field_busy=0;
++        return rfail(r,line,"native entity reference read refused: %s (field=%s)",error,name);
++    }
++    present=target.epoch || target.slot || target.generation;
++    if(present)
++        live=target.epoch==owner->epoch && target.generation && state_entity_live(r,&target)==1;
++    r->entity_field_busy=0;
++    if(!entity_task_current(r) || entity_field_finish(r,owner,line)!=1)return 0;
++    if(!live)return rfail(r,line,"native entity reference is stale or outside the receiver map");
++    memset(&result,0,sizeof(result));
++    if(present){result.kind=V_ENTITY;result.entity=target;}
++    *out=result;
++    return 1;
++}
+ static int entity_field_write(GscRuntime *r,const GscEntityRef *owner,const char *name,const Value *input,int line) {
+     GscEntityRef ref=*owner;GscStringCastValue value;char copied[128],error[256];int ok,finished;
+     if(!animation_value_exportable(r,input)||!entity_field_export(input,&value))return rfail(r,line,"native field operand is outside the admitted domain");
+diff --git a/src/game/cod1_gsc/gsc_vm_state.inc b/src/game/cod1_gsc/gsc_vm_state.inc
+--- a/src/game/cod1_gsc/gsc_vm_state.inc
++++ b/src/game/cod1_gsc/gsc_vm_state.inc
+@@ -169,7 +169,8 @@
+     if(receiver->kind==V_ENTITY) {
+         int native=entity_field_classify(r,&receiver->entity,name,line);
+         if(native<0)return 0;
+-        if(native)return entity_field_read(r,&receiver->entity,name,line,out);
++        if(native==GSC_ENTITY_FIELD_REFERENCE)return entity_field_read_reference(r,&receiver->entity,name,line,out);
++        if(native==GSC_ENTITY_FIELD_VALUE)return entity_field_read(r,&receiver->entity,name,line,out);
+     }
+     if(r->controls_enabled&&receiver->kind==V_ENTITY&&control_metadata_name(name))
+         return bridge_control_string(r,receiver,name,line,out);
+@@ -201,7 +202,8 @@
+     if(receiver->kind==V_ENTITY) {
+         int native=entity_field_classify(r,&receiver->entity,name,line);
+         if(native<0)return r->executing_task&&r->executing_task->status==TASK_DEAD&&!r->error[0];
+-        if(native)return entity_field_write(r,&receiver->entity,name,value,line);
++        if(native==GSC_ENTITY_FIELD_REFERENCE)return rfail(r,line,"native entity reference field is read-only");
++        if(native==GSC_ENTITY_FIELD_VALUE)return entity_field_write(r,&receiver->entity,name,value,line);
+     }
+     if(r->controls_enabled&&receiver->kind==V_ENTITY&&control_metadata_name(name))
+         return rfail(r,line,"entity target/targetname metadata is read-only");
+diff --git a/src/game/g_cod1_actor_animation.h b/src/game/g_cod1_actor_animation.h
+--- a/src/game/g_cod1_actor_animation.h
++++ b/src/game/g_cod1_actor_animation.h
+@@ -305,7 +305,13 @@
+ static int Cod1ActorAnimationFieldClassify(void *user,const GscEntityRef *owner,const char *name,char *error,size_t size) {
+     const GscEntityFieldHost *base=G_Cod1ActorConstructorFieldHost();(void)user;return base->classify(base->user,owner,name,error,size);
+ }
++static int Cod1ActorAnimationFieldReadReference(void *user,const GscEntityRef *ref,
++    const char *name,GscEntityRef *out,char *error,size_t size) {
++    const GscEntityFieldHost *base=G_Cod1ActorConstructorFieldHost();
++    (void)user;
++    return base->read_reference(base->user,ref,name,out,error,size);
++}
+ static const GscEntityFieldHost *G_Cod1ActorAnimationFieldHost(void) {
+-    static const GscEntityFieldHost host={NULL,Cod1ActorAnimationFieldClassify,Cod1ActorAnimationFieldRead,Cod1ActorAnimationFieldWrite};return &host;
++    static const GscEntityFieldHost host={NULL,Cod1ActorAnimationFieldClassify,Cod1ActorAnimationFieldRead,Cod1ActorAnimationFieldWrite,Cod1ActorAnimationFieldReadReference};return &host;
+ }
+ #endif
+diff --git a/src/game/gsc_host/g_cod1_actor_grenade.inc b/src/game/gsc_host/g_cod1_actor_grenade.inc
+--- a/src/game/gsc_host/g_cod1_actor_grenade.inc
++++ b/src/game/gsc_host/g_cod1_actor_grenade.inc
+@@ -32,6 +32,33 @@
+     lease->sentientIndex = index;
+     lease->actorIndex = sentient->actorIndex;
+     return ActorLeaseValid(lease);
++}
++
++/* Original Actor field type 6 reads the entity pointer stored at +1164. */
++static int ActorScriptReadReference(void *user,const GscEntityRef *ref,const char *name,
++    GscEntityRef *out,char *error,size_t size) {
++    cod1ActorLease_t lease;
++    const cod1ActorRecord_t *actor;
++    GscEntityRef grenade;
++    (void)user;
++
++    if(!ref || !name || !out || Q_stricmp(name,"grenade") ||
++       !ActorArguments(ref,sizeof(*ref),out,sizeof(*out),error,size) ||
++       ActorOverlap(ref,sizeof(*ref),out,sizeof(*out)) ||
++       !cod1EntityReady || level.spawning || level.restarted ||
++       cod1ActorEngineSceneBusyEpoch==ref->epoch || !ActorGrenadeSentient(ref,&lease) ||
++       lease.kind!=COD1_ACTOR_LEASE_ACTOR)
++        return 0;
++    actor=cod1Actors+lease.actorIndex;
++    if(actor->modelBusy || actor->modelMethodBusy)return 0;
++    grenade=actor->grenade1164;
++    if((grenade.epoch || grenade.slot || grenade.generation) &&
++       (grenade.epoch!=ref->epoch || !G_Cod1EntitySameAllocation(&grenade))){
++        EntityError(error,size,"actor grenade allocation is no longer current");
++        return 0;
++    }
++    *out=grenade;
++    return 1;
+ }
+ 
+ static int ActorGrenadeTargetPoint(const cod1ActorLease_t *target, vec3_t point) {
+diff --git a/src/game/gsc_host/g_cod1_actor_script_fields.inc b/src/game/gsc_host/g_cod1_actor_script_fields.inc
+--- a/src/game/gsc_host/g_cod1_actor_script_fields.inc
++++ b/src/game/gsc_host/g_cod1_actor_script_fields.inc
+@@ -19,7 +19,7 @@
+         "maxsightdistsqrd","visibilitythreshold","defaultsightlatency","followmin","followmax",
+         "chainfallback","interval","personalspace","damagetaken","damagedir","damageyaw",
+         "damagelocation","proneok","walkdist","desiredangle","bravery","pacifist","pacifistwait",
+-        "suppressionwait","name","weapon","dontavoidplayer","grenadeawareness","grenade",
++        "suppressionwait","name","weapon","dontavoidplayer","grenadeawareness",
+         "grenadeweapon","grenadeammo","favoriteenemy","allowdeath","useable","goalradiusonly",
+         "dropweapon","drawoncompass","scriptstate","lastscriptstate","statechangereason",
+         "groundtype","anim_pose","team","threatbias","scariness","node","chainnode",
+@@ -31,6 +31,7 @@
+     };
+     size_t n;(void)user;
+     if(!ref||!name||!EntityValidate(NULL,ref)){EntityError(error,size,"native field namespace requires current ready-map identity");return -1;}
++    if(!Q_stricmp(name,"grenade"))return GSC_ENTITY_FIELD_REFERENCE;
+     /* origin/angles/target/targetname retain their existing checked providers. */
+     for(n=0;n<sizeof(nativeNames)/sizeof(nativeNames[0]);++n)if(!Q_stricmp(name,nativeNames[n]))return 1;
+     return 0;
+@@ -288,8 +289,9 @@
+     else{EntityError(error,size,"native floating field requires an admitted float or exact integer");return 0;}
+     *number=converted;return 1;
+ }
++static int ActorScriptReadReference(void *,const GscEntityRef *,const char *,GscEntityRef *,char *,size_t);
+ const GscEntityFieldHost *G_Cod1ActorConstructorFieldHost(void) {
+-    static const GscEntityFieldHost host={NULL,ActorScriptClassify,ActorScriptFieldRead,ActorScriptFieldWrite};return &host;
++    static const GscEntityFieldHost host={NULL,ActorScriptClassify,ActorScriptFieldRead,ActorScriptFieldWrite,ActorScriptReadReference};return &host;
+ }
+ /* Original gamex86 2005b990: GetConstString, native prone predicate,
+  * AssignString(WORD+178), or ScriptError. Lease-owned semantic string copy;
+@@ -342,7 +344,7 @@
+     memset(strings->pose,0,sizeof(strings->pose));strcpy(strings->pose,value.string);strings->posePresent=1;return 1;
+ }
+ const GscEntityFieldHost *G_Cod1ActorPoseFieldHost(void) {
+-    static const GscEntityFieldHost host={NULL,ActorScriptClassify,ActorPoseRead,ActorPoseWrite};return &host;
++    static const GscEntityFieldHost host={NULL,ActorScriptClassify,ActorPoseRead,ActorPoseWrite,ActorScriptReadReference};return &host;
+ }
+ /* Original entity table2008a200 row2: BYTE+12d, typeC, read-only.
+  * Generic getter20041b60 typeC reads CS model name; do not use the hidden
+diff --git a/src/game/gsc_host/g_cod1_actor_weapon_fields.inc b/src/game/gsc_host/g_cod1_actor_weapon_fields.inc
+--- a/src/game/gsc_host/g_cod1_actor_weapon_fields.inc
++++ b/src/game/gsc_host/g_cod1_actor_weapon_fields.inc
+@@ -167,5 +167,5 @@
+     cod1ActorWeaponFieldsBusy=0;return ok;
+ }
+ const GscEntityFieldHost *G_Cod1ActorTrainingFieldHost(void) {
+-    static const GscEntityFieldHost host={NULL,ActorScriptClassify,ActorTrainingRead,ActorTrainingWrite};return &host;
++    static const GscEntityFieldHost host={NULL,ActorScriptClassify,ActorTrainingRead,ActorTrainingWrite,ActorScriptReadReference};return &host;
+ }
+diff --git a/src/game/gsc_host/g_cod1_training_carbine_host.inc b/src/game/gsc_host/g_cod1_training_carbine_host.inc
+--- a/src/game/gsc_host/g_cod1_training_carbine_host.inc
++++ b/src/game/gsc_host/g_cod1_training_carbine_host.inc
+@@ -30,6 +30,13 @@
+  if(gscTestCarbine.followup&&name&&!strcmp(name,"cod1_hint_string"))return 1;
+  if(gscTestCarbine.followup&&name&&!strcmp(name,"count")&&G_Cod1ItemLifecycleOwns(ref))return GscTestGrenadeFieldClassify(NULL,ref,name,error,size);
+  return fields->classify(fields->user,ref,name,error,size);
++}
++static int GscTestCarbineFieldReadReference(void *unused,const GscEntityRef *ref,
++    const char *name,GscEntityRef *out,char *error,size_t size) {
++    const GscEntityFieldHost *fields=G_Cod1ActorTrainingFieldHost();
++    (void)unused;
++    return GscTestCarbineCurrent(NULL) &&
++        fields->read_reference(fields->user,ref,name,out,error,size);
+ }
+ static int GscTestCarbineFieldRead(void *unused,const GscEntityRef *ref,const char *name,GscStringCastValue *out,char *error,size_t size) {
+     const GscEntityFieldHost *fields=G_Cod1ActorTrainingFieldHost();GscStringCastValue value;(void)unused;
+@@ -111,7 +118,8 @@
+     return fields->write(fields->user,ref,name,value,error,size);
+ }
+ static const GscSessionActorBootstrapHost *GscTestCarbineActorHost(const GscSessionActorBootstrapHost *actors) {
+-    if(!actors)return NULL;gscTestCarbineActors=*actors;if(gscTestCarbine.followup)gscTestCarbineActors.fields.classify=GscTestCarbineFieldClassify;gscTestCarbineActors.fields.read=GscTestCarbineFieldRead;gscTestCarbineActors.fields.write=GscTestCarbineFieldWrite;return &gscTestCarbineActors;
++    if(!actors)return NULL;gscTestCarbineActors=*actors;if(gscTestCarbine.followup)gscTestCarbineActors.fields.classify=GscTestCarbineFieldClassify;gscTestCarbineActors.fields.read=GscTestCarbineFieldRead;gscTestCarbineActors.fields.write=GscTestCarbineFieldWrite;
++    gscTestCarbineActors.fields.read_reference=GscTestCarbineFieldReadReference;return &gscTestCarbineActors;
+ }
+ int G_Cod1GscTestCarbineSpawnAllowed(const char *classname) {
+     cod1ItemDescriptor_t d;cod1WeaponRegistrationReceipt_t registration;cod1AmmoRegistryReceipt_t registry;
+diff --git a/tools/tests/gsc_declaration_items_test.c b/tools/tests/gsc_declaration_items_test.c
+--- a/tools/tests/gsc_declaration_items_test.c
++++ b/tools/tests/gsc_declaration_items_test.c
+@@ -52,7 +52,7 @@
+  return 1;
+ }
+ static void ItemCase(int stack,int k){
+- Trial t;GscEntityFieldHost fields;GscSessionActorProgramPlan plan;char body[512];int ok=0,selected=0,expect=1;
++ Trial t;GscEntityFieldHost fields={0};GscSessionActorProgramPlan plan;char body[512];int ok=0,selected=0,expect=1;
+  init(&t,"item_calls",stack?"stack":"control","items");itemFault=0;itemSelecting=NULL;
+  itemCalls=itemPlain=itemReads=itemWrites=0;itemCount=2;itemLive=0;itemRef.generation=7;itemNested=-1;
+  check(execution(&t),"actual selected entity execution");t.input.map_certificate.current=ItemCertificate;
+@@ -96,7 +96,7 @@
+  check(gsc_session_destroy(t.session,t.error,sizeof(t.error)),"selected item Session destroy");active=NULL;
+ }
+ static void ItemSelectorOrders(void){
+- GscProgram*g;Trial t;GscEntityFieldHost fields;
++ GscProgram*g;Trial t;GscEntityFieldHost fields={0};
+  g=gsc_program_create_with_modules();check(g&&gsc_program_select_r216_items(g)&&!gsc_program_select_declaration_items(g),"Program legacy item selection stays exclusive");gsc_program_free(g);
+  g=gsc_program_create_with_modules();check(g&&gsc_program_select_r222_carbine_items(g)&&!gsc_program_select_declaration_items(g),"Program carbine-first selection stays exclusive");gsc_program_free(g);
+  g=gsc_program_create_with_modules();check(g&&gsc_program_select_declaration_items(g)&&!gsc_program_select_r216_items(g)&&!gsc_program_select_r222_carbine_items(g),"Program independent-first cannot be overwritten");gsc_program_free(g);

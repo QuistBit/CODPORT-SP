@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 372,
+  "last_completed_development_iteration": 373,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 308,
+    "completed_iterations_since_anchor": 309,
     "next_full_training_window": [
       70,
       72
@@ -181,12 +181,25 @@
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
   },
+  "latest_actor_grenade_entity_field": {
+    "iteration": 373,
+    "experiment": "E0375",
+    "status": "UNAPPLIED_EXACT_ACTOR_GRENADE_REFERENCE_READ_VM_SESSION_GAME",
+    "retail_cases": 5,
+    "vm_session_cases_per_configuration": 88,
+    "game_owner_cases_per_configuration": 18,
+    "plain_scalar_regression_cases": 56,
+    "game_translation_units": 60,
+    "game_abi": 78,
+    "next": "CONNECT_EVENT8_PREDICTION_NOTIFY_AND_SOURCE_INVALIDATION_TO_CURRENT_ACTOR",
+    "evidence": "evidence/iteration-0373/README.md"
+  },
   "latest_original_actor_grenade_notice": {
     "iteration": 372,
     "experiment": "E0374",
     "status": "ORIGINAL_ONLY_ACTOR_GRENADE_NOTICE_RNG_AND_NOTIFY",
     "original_cases": 7,
-    "next": "CONNECT_ACTOR_GRENADE_NOTICE_AND_TYPED_VM_FIELD",
+    "next": "CONNECT_ACTOR_GRENADE_NOTICE_TO_VERIFIED_TYPED_VM_FIELD",
     "evidence": "evidence/iteration-0372/README.md"
   },
   "latest_native_grenade_physical_phase": {
