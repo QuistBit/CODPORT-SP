@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 357,
+  "last_completed_development_iteration": 358,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 293,
+    "completed_iterations_since_anchor": 294,
     "next_full_training_window": [
       70,
       72
@@ -180,6 +180,23 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_dobj_physical_pose_transport": {
+    "iteration": 358,
+    "experiment": "E0360",
+    "status": "UNAPPLIED_COMPOSED_NATIVE_POSE_BRIDGE_ENGINE_COMPONENT_GAME_BONE_COMPONENT_X86_ASAN_GAME_DLL_ABI77",
+    "engine_cases_plain_asan": 20,
+    "engine_dispatches": 15,
+    "engine_visitor_calls": 9,
+    "game_existing_bone_cases_plain_asan": 384,
+    "game_new_physical_bone_calls_plain_asan": 8,
+    "production_units": {
+      "engine": 3,
+      "game": 60
+    },
+    "game_bootstrap_and_map": "PENDING_LOCATIONAL_CONSUMER_AND_LINKED_NATIVE_STARTUP",
+    "next": "BIND_TYPED_HIT_TO_ADMITTED_LOCATIONAL_0X08_0X10",
+    "evidence": "evidence/iteration-0358/README.md"
   },
   "latest_dobj_frame_work_generation": {
     "iteration": 357,
