@@ -1,5 +1,11 @@
 # Состояние Native Campaign Restoration
 
+**0330/E0332 — Штатный GetEye Elder→Foley и отдельное открытое чтение ASB.** В обычном и sparse XAnim/DObj профилях штатный Elder→Foley прочитал SourcePose предыдущего тика через допуск E0328. Повторы GetEye вернули побитово тот же XYZ из кэша. Открытое чтение ASB подтверждено отдельно на исходном первом Look Foley. [E0332](evidence/iteration-0330/README.md)
+
+Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent d2edbe511b5e369df7a0ebd4fb3a9fdb75051f56. Technical330/count266/fullattempt69/passnull/frontier86/reject236/geometry118/review206. Два адресных прогона, одна GAME x86 и ABI 77/59. После маршрута повторился отказ UPDATE_PRONE/282.
+
+**Следующий конкретный шаг.** Общий допуск анимационных команд / P1/P2. Воспроизвести реальный ранний маршрут UPDATE_PRONE 282 из CrouchRunToProne через ActorProneRun→ActorProneApply→Generic Core. Проверить допуск предыдущей строки только для исходного вызова VM, сохранив отдельный ActorProneFrame, ground/capsule, обе записи дерева и prone sidecar, notify/clock/currentness и отказ с отзывом. Затем продолжить штатный курс. Для закрытого GetEye нужен независимый исходный отправитель с реальным частичным контроллером и доступным ASB. E0328 остаётся неприменённым до общей приёмки. Подтвердить полный Training и естественный переход в us_intro.
+
 **0329/E0331 — Две реплики Elder и штатный GetEye к Foley.** В Training обе реплики Elder прошли через штатный поток PCM и завершились через animscript facesound. После второго dialog_done исходный go_gate разбудил Look, дочерняя задача Elder получила GetEye к Foley в открытом кадре VM. [E0331](evidence/iteration-0329/README.md)
 
 Active src 3ceeb3d9e35de33e46a14e4a81128693cc2e243b, tools 15230c4472c9f8482d45d826e29322dd9438b0cb, parent bdd861614980f885348791168310930f5b4dbeca. Technical329/count265/fullattempt69/passnull/frontier86/reject236/geometry118/review206. Один адресный прогон, компонент PCM plain/ASan, ABI 77/59.

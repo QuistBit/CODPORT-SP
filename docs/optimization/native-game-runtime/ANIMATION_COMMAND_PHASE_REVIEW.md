@@ -1,5 +1,9 @@
 # Допуск анимационных команд по фазам игрового тика
 
+## E0332 /0330 — UPDATE_PRONE и отдельный допуск открытого GetEye
+
+В обычном и sparse XAnim/DObj профилях штатный Elder→Foley прочитал SourcePose предыдущего тика через допуск E0328. Повторы GetEye вернули побитово тот же XYZ из кэша. Открытое чтение ASB подтверждено отдельно на исходном первом Look Foley. Позднее UPDATE_PRONE/282 из CrouchRunToProne прошёл до Generic Core, где строка 499 отказала предыдущему тику. Ветви ActorProneRun и ActorProneFrame делят тот же mutator. Проверка допуска должна учитывать источник вызова, состояние земли и парную публикацию prone state. [E0332](evidence/iteration-0330/README.md)
+
 ## E0329 /0327 — исходный FLAGGED_ALL164 и runanim на тике 7000
 
 В обоих профилях Training исходный animscripts/run::main выполнил FLAGGED_ALL164/runanim на логическом тике 7000 в ранней фазе. Полный FaceFrameClosure и публикация регистрации прошли на предыдущей строке, затем штатные Step и Drain доставили runanim в VM. [E0329](evidence/iteration-0327/README.md)

@@ -1,5 +1,11 @@
 # Передача работы по серверному runtime
 
+## E0332 /0330 — Штатный GetEye Elder→Foley и отдельное открытое чтение ASB
+
+В обычном и sparse XAnim/DObj профилях штатный Elder→Foley прочитал SourcePose предыдущего тика через допуск E0328. Повторы GetEye вернули побитово тот же XYZ из кэша. Открытое чтение ASB подтверждено отдельно на исходном первом Look Foley. [E0332](evidence/iteration-0330/README.md)
+
+Общий допуск анимационных команд / P1/P2. Воспроизвести реальный ранний маршрут UPDATE_PRONE 282 из CrouchRunToProne через ActorProneRun→ActorProneApply→Generic Core. Проверить допуск предыдущей строки только для исходного вызова VM, сохранив отдельный ActorProneFrame, ground/capsule, обе записи дерева и prone sidecar, notify/clock/currentness и отказ с отзывом. Затем продолжить штатный курс. Для закрытого GetEye нужен независимый исходный отправитель с реальным частичным контроллером и доступным ASB. E0328 остаётся неприменённым до общей приёмки. Подтвердить полный Training и естественный переход в us_intro.
+
 ## E0331 /0329 — Две реплики Elder и штатный GetEye к Foley
 
 В Training обе реплики Elder прошли через штатный поток PCM и завершились через animscript facesound. После второго dialog_done исходный go_gate разбудил Look, дочерняя задача Elder получила GetEye к Foley в открытом кадре VM. [E0331](evidence/iteration-0329/README.md)
