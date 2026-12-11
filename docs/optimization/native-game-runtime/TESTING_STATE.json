@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 336,
+  "last_completed_development_iteration": 337,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 272,
+    "completed_iterations_since_anchor": 273,
     "next_full_training_window": [
       70,
       72
@@ -63,6 +63,12 @@
     "scope": "Natural Training completion and transition into running original us_intro, diagnostic E0333 plus E0336 GAME; unrelated integrated build not yet accepted"
   },
   "full_training_baseline_status": "PASS diagnostic E0338, native Pathfinder script start still pending",
+  "latest_pathfinder_start": {
+    "iteration": 337,
+    "experiment": "E0339",
+    "status": "DIRECT_NATIVE_PROVIDER_ADMITTED_ACTOR_GRENADE_NATIVE_PENDING",
+    "evidence": "evidence/iteration-0337/README.md"
+  },
   "major_architecture_changes_since_anchor": [
     {
       "id": "E0070-required-declarations-core",

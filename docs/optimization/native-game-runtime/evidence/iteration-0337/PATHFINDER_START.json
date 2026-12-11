@@ -1,0 +1,106 @@
+{
+  "experiment": "E0339",
+  "status": "DIRECT_PATHFINDER_OWNER_ADMITTED_ORIGINAL_RUNTIME_PREPARATION_REFUSED",
+  "scope": "Direct map load only, not the natural campaign sequence. No objective, script or actor behavior changed.",
+  "production_src_tree": "3ceeb3d9e35de33e46a14e4a81128693cc2e243b",
+  "production_tools_tree": "15230c4472c9f8482d45d826e29322dd9438b0cb",
+  "input_commit": "22ec704df2c248ab75f763efea0c6bb522fb714d",
+  "proofs": {
+    "components_plain": {
+      "entry_pairs": 208,
+      "feature_reads": 161,
+      "profile_values": 69,
+      "owner_cases": 10368,
+      "lane_cases": 2853,
+      "default_cases": 3584
+    },
+    "components_asan": {
+      "entry_pairs": 208,
+      "feature_reads": 161,
+      "profile_values": 69,
+      "owner_cases": 10368,
+      "lane_cases": 2853,
+      "default_cases": 3584
+    },
+    "game_x86": {
+      "translation_units": 60,
+      "warnings_existing": 2090,
+      "implicit_declaration_warnings": 0,
+      "abi": "PASS module_load_exports GAME_ABI=77 CGAME_ABI=59 player=1544 usercmd=40 bad_sizes=4 syscalls=0 no_GAME_init no_audio_device"
+    },
+    "direct_game": [
+      {
+        "line": 248,
+        "text": "[Campaign R47E] native map profile=pathfinder epoch=1"
+      },
+      {
+        "line": 258,
+        "text": "[GSC R76] program compiled before BSP allocation epoch=1 id=1"
+      },
+      {
+        "line": 331,
+        "text": "[GSC R203] prefix intake: placed=1 declarations=1; hidden pending originals, controller/publication held"
+      },
+      {
+        "line": 336,
+        "text": "[GSC R70] runtime preparation failed: animscripts/combat line 665: unsupported receiver method/thread throwGrenade"
+      }
+    ]
+  },
+  "exact_runtime_inputs": {
+    "WolfSP.exe": {
+      "bytes": 1987584,
+      "sha256": "f9ea5bd749f289a7700fe476ee904667123eb44a8dd0cc561180271128c868d7"
+    },
+    "qagamex86.dll": {
+      "bytes": 4081664,
+      "sha256": "54689daa20f66ada91cf7904fa5630e2b757811b74f8cb404409a66269afa61f"
+    },
+    "cgamex86.dll": {
+      "bytes": 1224704,
+      "sha256": "0762c90a2e5042bd5fe3a65df2cb705a2d0c86462c7969c8fae51cd0da82017d"
+    },
+    "uix86.dll": {
+      "bytes": 319488,
+      "sha256": "7ebedf8e7564d002b91faec7ec41e2819ece4f309f20084842499f7bcd8f41ec"
+    }
+  },
+  "private_artifact_hashes": {
+    "console": {
+      "bytes": 37820,
+      "sha256": "104a0c9ffbaad011e263221f3c92a10ba24967954e0d6143852d2820815bd3cf"
+    },
+    "supervisor": {
+      "bytes": 33589,
+      "sha256": "5c1fc91561b54248d90577468248eff510220bbcbf2faa8fea6f6aa6077f9c5f"
+    },
+    "components": {
+      "bytes": 2326,
+      "sha256": "b900ea29896b4c9cb1d0cf9c612a9fdd83e1b8f0746c839ad547101c05013c48"
+    }
+  },
+  "retail_method_table": {
+    "game_x86_sha256": "27930aa3f663d0af39a90e6956c980be1e599e0f0c98191a9fb7eaba61481577",
+    "rdata_raw_registration_offset": "0x89630",
+    "handlers": {
+      "checkgrenadethrow": "0x200685A0",
+      "throwgrenade": "0x200687B0",
+      "pickupgrenade": "0x200689C0"
+    },
+    "scratch_disassembly": {
+      "checkgrenadethrow": {
+        "bytes": 9247,
+        "sha256": "a53604bc2ca489078f539294ac5de7154db9b04cb7d3bd361d686a95dba4fce7"
+      },
+      "throwgrenade": {
+        "bytes": 8606,
+        "sha256": "d2e5dfb17395fc5a0ed6d1e2d38f3b443602f06f31d455154d4f714b28814fc4"
+      },
+      "pickupgrenade": {
+        "bytes": 1227,
+        "sha256": "bedc89b9c5676339cb7dd8431fd83c4c26651035603f3e6a6c9318d3e3fc5e31"
+      }
+    },
+    "scope": "Reviewed static instructions and GSC callsite. No dynamic original handler qualification."
+  }
+}
