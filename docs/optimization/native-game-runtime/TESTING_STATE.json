@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "policy_effective_after_development_iteration": 64,
-  "last_completed_development_iteration": 417,
+  "last_completed_development_iteration": 418,
   "cadence": {
     "minimum_iterations": 6,
     "maximum_iterations": 8,
     "anchor_iteration": 64,
-    "completed_iterations_since_anchor": 353,
+    "completed_iterations_since_anchor": 354,
     "next_full_training_window": [
       70,
       72
@@ -224,6 +224,29 @@
     "status": "UNAPPLIED_ENGINE_TARGET_33_RETAIL_BONE_RAYS_92_ASSET_SPHERES_198_X86_ASAN",
     "production_implementation": "PENDING_CURRENT_POSE_RESOURCE_BINDING_SURFACES_AND_ENGINE_GAME_ABI",
     "evidence": "evidence/iteration-0353/README.md"
+  },
+  "latest_mixed_scripted_dispatch": {
+    "iteration": 418,
+    "experiment": "E0420",
+    "status": "UNAPPLIED_MIXED_SCRIPTED_DISPATCH_PLACED_MATCH",
+    "evidence": "evidence/iteration-0418/README.md",
+    "game_abi": 82,
+    "cgame_abi": 59,
+    "game_tus": 60,
+    "backends": 2,
+    "cases_per_build": 28,
+    "placed_comparisons_per_build": 10560,
+    "old_snapshot_size": 6496,
+    "x86_asan": true,
+    "full_scripted_module_prepared": true,
+    "original_init_executed": true,
+    "original_scripted_main_executed": false,
+    "controlled": "Diagnostic root and face link dependency, controlled plan and allocation observations, Actor and Entity command counters. No BSP construction or physical record acceptance. Placed lookup uses controlled owner and private ranges.",
+    "map_pair_selected_in_game": false,
+    "active_src_changed": false,
+    "game_rerun": false,
+    "prone_cause_proven": false,
+    "next": "ACTOR_DIRECT_RECORD_CONDITIONS_TREE_CLOCK_AND_STOP"
   },
   "latest_dynamic_script_tree_phase": {
     "iteration": 417,

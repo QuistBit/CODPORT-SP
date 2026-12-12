@@ -1,0 +1,28 @@
+vm=0 case=0 ok=1 roles=4 model=1/1/1 prefix=1 direct=1
+vm=0 case=1 ok=1 roles=4 model=1/1/1 prefix=1 direct=1
+vm=0 case=2 ok=0 roles=3 model=1/1/1 prefix=1 direct=0 line 2: native scripted prefix refused:  [diagnostic/tree::main/5]
+vm=0 case=3 ok=0 roles=3 model=1/1/1 prefix=1 direct=0 line 2: scripted prefix returned invalid target/queue receipt [diagnostic/tree::main/5]
+vm=0 case=4 ok=0 roles=3 model=1/1/1 prefix=1 direct=0 line 2: scripted native prefix context retired (committed prefix is preserved) [diagnostic/tree::main/5]
+vm=0 case=5 ok=0 roles=3 model=1/1/1 prefix=0 direct=0 line 2: scripted receiver unavailable or retired [diagnostic/tree::main/5]
+vm=0 case=6 ok=0 roles=3 model=1/1/1 prefix=0 direct=0 line 2: scripted receiver unavailable or retired [diagnostic/tree::main/5]
+vm=0 case=7 ok=0 roles=3 model=1/1/1 prefix=0 direct=0 line 2: direct scripted start requires live Actor [diagnostic/tree::main/5]
+vm=0 case=8 ok=0 roles=3 model=1/1/1 prefix=0 direct=0 line 2: Actor stop requires AI stack and record ownership [diagnostic/tree::main/5]
+vm=0 case=9 ok=0 roles=4 model=1/1/1 prefix=1 direct=1 line 2: scripted start owner/context retired; actual effects retained [diagnostic/tree::main/6]
+vm=0 case=10 ok=0 roles=3 model=1/1/1 prefix=1 direct=0 line 2: native scripted prefix refused:  [diagnostic/tree::main/5]
+vm=0 case=11 ok=0 roles=1 model=1/1/0 prefix=0 direct=0 line 4: entity tree ownership retired during request [diagnostic/tree::model/8] [diagnostic/tree::main/4]
+vm=0 case=12 ok=0 roles=4 model=1/1/1 prefix=1 direct=1 line 2: native normal scripted start refused:  [diagnostic/tree::main/6]
+vm=0 case=13 ok=1 roles=3 model=1/1/1 prefix=0 direct=1
+vm=1 case=0 ok=1 roles=4 model=1/1/1 prefix=1 direct=1
+vm=1 case=1 ok=1 roles=4 model=1/1/1 prefix=1 direct=1
+vm=1 case=2 ok=0 roles=3 model=1/1/1 prefix=1 direct=0 line 2: native scripted prefix refused:  [diagnostic/tree::main/5]
+vm=1 case=3 ok=0 roles=3 model=1/1/1 prefix=1 direct=0 line 2: scripted prefix returned invalid target/queue receipt [diagnostic/tree::main/5]
+vm=1 case=4 ok=0 roles=3 model=1/1/1 prefix=1 direct=0 line 2: scripted native prefix context retired (committed prefix is preserved) [diagnostic/tree::main/5]
+vm=1 case=5 ok=0 roles=3 model=1/1/1 prefix=0 direct=0 line 2: scripted receiver unavailable or retired [diagnostic/tree::main/5]
+vm=1 case=6 ok=0 roles=3 model=1/1/1 prefix=0 direct=0 line 2: scripted receiver unavailable or retired [diagnostic/tree::main/5]
+vm=1 case=7 ok=0 roles=3 model=1/1/1 prefix=0 direct=0 line 2: direct scripted start requires live Actor [diagnostic/tree::main/5]
+vm=1 case=8 ok=0 roles=3 model=1/1/1 prefix=0 direct=0 line 2: Actor stop requires AI stack and record ownership [diagnostic/tree::main/5]
+vm=1 case=9 ok=0 roles=4 model=1/1/1 prefix=1 direct=1 line 2: scripted start owner/context retired; actual effects retained [diagnostic/tree::main/6]
+vm=1 case=10 ok=0 roles=3 model=1/1/1 prefix=1 direct=0 line 2: native scripted prefix refused:  [diagnostic/tree::main/5]
+vm=1 case=11 ok=0 roles=1 model=1/1/0 prefix=0 direct=0 line 4: entity tree ownership retired during request [diagnostic/tree::model/8] [diagnostic/tree::main/4]
+vm=1 case=12 ok=0 roles=4 model=1/1/1 prefix=1 direct=1 line 2: native normal scripted start refused:  [diagnostic/tree::main/6]
+vm=1 case=13 ok=1 roles=3 model=1/1/1 prefix=0 direct=1
